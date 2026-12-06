@@ -1,5 +1,5 @@
 import Mathlib.Util.CountHeartbeats
-import PDEResearchLib.EllipticRegularity.Abstract.Parabolic.Step
+import PDEResearchLib.EllipticRegularity.Parabolic.Step
 
 /-!
 # Oscillation decay and Hölder continuity for parabolic De Giorgi classes

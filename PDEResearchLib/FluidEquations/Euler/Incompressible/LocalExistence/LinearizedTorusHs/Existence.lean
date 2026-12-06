@@ -1,6 +1,6 @@
-import PDEResearchLib.Galerkin.Abstract.BasisExistence
+import PDEResearchLib.Galerkin.BasisExistence
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Torus.Solenoidal
-import PDEResearchLib.Galerkin.Abstract.Hyperbolic.FirstOrder.Pointwise
+import PDEResearchLib.Galerkin.Hyperbolic.FirstOrder.Pointwise
 import PDEResearchLib.FluidEquations.Euler.Incompressible.LocalExistence.LinearizedTorusHs.Transport
 
 /-!

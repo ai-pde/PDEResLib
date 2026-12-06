@@ -1,5 +1,5 @@
 import Mathlib.Util.CountHeartbeats
-import PDEResearchLib.EllipticRegularity.Abstract.Parabolic.Strip
+import PDEResearchLib.EllipticRegularity.Parabolic.Strip
 
 /-!
 # One step of the parabolic second lemma

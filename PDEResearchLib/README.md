@@ -12,7 +12,7 @@ lake build
 
 The default target builds every Lean module, including the paper formalizations and tests.
 Import individual modules by their new paths, for example
-`import PDEResearchLib.Galerkin.Abstract.Setting`. Existing declaration namespaces are preserved.
+`import PDEResearchLib.Galerkin.Setting`. Existing declaration namespaces are preserved.
 
 The inventory and migration history below describe the original source tree.
 

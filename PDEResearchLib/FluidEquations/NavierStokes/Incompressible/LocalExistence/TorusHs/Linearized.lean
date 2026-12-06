@@ -1,4 +1,4 @@
-import PDEResearchLib.Galerkin.Abstract.Parabolic.EnergyBound
+import PDEResearchLib.Galerkin.Parabolic.EnergyBound
 import PDEResearchLib.FluidEquations.Euler.Incompressible.LocalExistence.TorusHs.Space
 
 /-!
