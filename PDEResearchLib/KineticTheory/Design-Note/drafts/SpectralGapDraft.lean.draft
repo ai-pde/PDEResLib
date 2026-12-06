@@ -1,0 +1,255 @@
+import PDEResLib.KineticTheory.Boltzmann.Cutoff.Basic
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Basic
+import PDEResLib.KineticTheory.Landau.Coercivity
+import PDEResLib.KineticTheory.Landau.Trilinear.SigmaNorm
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
+import Mathlib.Analysis.Fourier.FourierTransform
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+
+/-! Spectral gap / coercivity of the linearized Boltzmann and Landau operators — DRAFT
+statements (design only; `sorry` everywhere). Normalization throughout: `μ = M_{1,0,1}`,
+`F = μ + μ^{1/2} g`, `L²(dv)`, projection `P = macroProj 0 1` (library, BCGJVY (2.21a)); this is
+the Guo / Mouhot–Strain / Gressman–Strain / AMUXY normalization. Mouhot 2006 and
+Baranger–Mouhot use `M = e^{−|v|²}`, `L²(M)`, `f = M(1 + h)`: translate by `g = M^{1/2} h` and
+`v ↦ v/√2` (Mouhot 2006 §1.6); weights `⟨v⟩` change by bounded factors only. -/
+
+open MeasureTheory Real Metric Filter Set
+open scoped RealInnerProductSpace ENNReal FourierTransform
+
+noncomputable section
+
+namespace KineticTheory.Boltzmann
+
+open PDEResLib (bracket)
+
+variable {d : ℕ}
+
+/-- The reference Maxwellian `μ = M_{1,0,1}`. -/
+abbrev μ₀ : Vel d → ℝ := maxwellian 1 0 1
+
+/-! ## Definitions -/
+
+/-- **Dirichlet form of the linearized Boltzmann operator** (MS §1.2; GS §2.1; AMUXY CMP (2.1.4)):
+`D_B(g) = ¼ ∭ B (μ'⋆^{1/2} g' + μ'^{1/2} g'⋆ − μ⋆^{1/2} g − μ^{1/2} g⋆)² dσ dv⋆ dv`
+(`= ⟨L g, g⟩`, `L g = −μ^{−1/2}[Q(μ, μ^{1/2}g) + Q(μ^{1/2}g, μ)]`). A lower integral: defined for
+every `g`, cutoff or not, no principal value needed. -/
+def linDirichlet (K : CollisionKernel d) (g : Vel d → ℝ) : ℝ≥0∞ :=
+  (1 / 4 : ℝ≥0∞) * ∫⁻ v, ∫⁻ vs, ∫⁻ σ, ENNReal.ofReal (K.B (v - vs) σ *
+    (√(μ₀ (postVelStar v vs σ)) * g (postVel v vs σ) +
+      √(μ₀ (postVel v vs σ)) * g (postVelStar v vs σ) - √(μ₀ vs) * g v - √(μ₀ v) * g vs) ^ 2)
+    ∂(sphereMeasure d)
+
+/-- Weighted `L²`: `‖⟨v⟩^{k/2} g‖²` (GS convention `|g|²_{L²_k} = ∫ ⟨v⟩^k g²`). -/
+def weightedL2Sq (k : ℝ) (g : Vel d → ℝ) : ℝ≥0∞ :=
+  ∫⁻ v, ENNReal.ofReal (bracket v ^ k * g v ^ 2)
+
+/-- Micro part `(I − P) g`. -/
+def microPart (g : Vel d → ℝ) : Vel d → ℝ := fun v => g v - macroProj 0 1 g v
+
+/-- Kinetic part bounded by a power (Mouhot 2006 (1.2)). -/
+def KinPowerBounds (K : CollisionKernel d) (γ : ℝ) : Prop :=
+  ∃ c C : ℝ, 0 < c ∧ ∀ r, 0 < r → c * r ^ γ ≤ K.kin r ∧ K.kin r ≤ C * r ^ γ
+
+/-- Symmetrized angular part `b(t) + b(−t)`: `D_B` only sees `{v', v⋆'}` as an unordered pair
+(`σ ↦ −σ`), so `linDirichlet K.symmAng = 2 linDirichlet K`. Needed because a forward-supported `b`
+(GS (1.3), AMUXY (1.2), `IsNonCutoff`) has `C_b = 0` (take `σ₂ = −σ₁`). -/
+def CollisionKernel.symmAng (K : CollisionKernel d) : CollisionKernel d where
+  kin := K.kin
+  ang t := K.ang t + K.ang (-t)
+  kin_nonneg := K.kin_nonneg
+  ang_nonneg t := add_nonneg (K.ang_nonneg t) (K.ang_nonneg (-t))
+
+/-- Baranger–Mouhot (1.3) / Mouhot 2006 (1.3): `C_b = inf_{σ₁,σ₂} ∫ min{b(σ₁·σ₃), b(σ₂·σ₃)} dσ₃ > 0`. -/
+def AngularMixing (K : CollisionKernel d) : Prop :=
+  Measurable K.ang ∧ ∃ c : ℝ, 0 < c ∧ ∀ σ₁ σ₂ : Vel d, ‖σ₁‖ = 1 → ‖σ₂‖ = 1 →
+    ENNReal.ofReal c ≤ ∫⁻ σ₃ : sphere (0 : Vel d) 1,
+      ENNReal.ofReal (min (K.ang ⟪σ₁, (σ₃ : Vel d)⟫) (K.ang ⟪σ₂, (σ₃ : Vel d)⟫)) ∂(sphereMeasure d)
+
+/-- Mouhot–Strain (1.5), lower half only (all their proofs use only `B ≥ K B_{γ,α} 1_{θ ≤ θ₀}`):
+`b(cos θ) ≥ c sin(θ/2)^{−(d−1)−2s}` on `(0, θ₀]`, with `α = 2s ∈ [0, 2)` (`s = 0` allowed). -/
+def AngularLowerBound (K : CollisionKernel d) (s : ℝ) : Prop :=
+  0 ≤ s ∧ s < 1 ∧ ∃ θ₀ c : ℝ, 0 < θ₀ ∧ 0 < c ∧ ∀ θ ∈ Ioc 0 θ₀,
+    c * sin (θ / 2) ^ (-((d : ℝ) - 1) - 2 * s) ≤ K.ang (cos θ)
+
+/-- The pseudo-Maxwellian kernel `B ≡ 1` (Baranger–Mouhot `B₀`). -/
+def CollisionKernel.one (d : ℕ) : CollisionKernel d :=
+  ⟨fun _ => 1, fun _ => 1, fun _ => zero_le_one, fun _ => zero_le_one⟩
+
+/-- AMUXY's non-isotropic norm (AMUXY CMP (2.2.1), JFA (2.1)):
+`|||g|||² = ∭ B μ⋆ (g' − g)² + ∭ B g⋆² (μ'^{1/2} − μ^{1/2})²`. -/
+def tripleNormSq (K : CollisionKernel d) (g : Vel d → ℝ) : ℝ≥0∞ :=
+  ∫⁻ v, ∫⁻ vs, ∫⁻ σ, ENNReal.ofReal (K.B (v - vs) σ *
+    (μ₀ vs * (g (postVel v vs σ) - g v) ^ 2 +
+      g vs ^ 2 * (√(μ₀ (postVel v vs σ)) - √(μ₀ v)) ^ 2)) ∂(sphereMeasure d)
+
+/-- GS's anisotropic distance on the lifted paraboloid (GS p. 4). -/
+def parabDist (v w : Vel d) : ℝ := √(‖v - w‖ ^ 2 + (‖v‖ ^ 2 - ‖w‖ ^ 2) ^ 2 / 4)
+
+/-- `|f|²_{N^{s,γ}}` (GS (1.8)). -/
+def nsgNormSq (s γ : ℝ) (f : Vel d → ℝ) : ℝ≥0∞ :=
+  weightedL2Sq (γ + 2 * s) f + ∫⁻ v, ∫⁻ w,
+    (Set.indicator {p : Vel d × Vel d | parabDist p.1 p.2 ≤ 1} (fun p => ENNReal.ofReal
+      ((bracket p.1 * bracket p.2) ^ ((γ + 2 * s + 1) / 2) * (f p.2 - f p.1) ^ 2 /
+        parabDist p.1 p.2 ^ ((d : ℝ) + 2 * s)))) (v, w)
+
+/-- Placeholder Bessel `Hˢ` norm `∫ ⟨ξ⟩^{2s} |f̂|²` — to be replaced by the canonical Meso `Hˢ`
+(pending Hˢ bundling decision). -/
+def besselSq (s : ℝ) (f : Vel d → ℝ) : ℝ≥0∞ :=
+  ∫⁻ ξ, ENNReal.ofReal (bracket ξ ^ (2 * s) * ‖𝓕 (fun v => (f v : ℂ)) ξ‖ ^ 2)
+
+/-! ## Identities (P1) -/
+
+/-- The strong cutoff linearized operator `L g = −μ^{−1/2}[Q(μ, μ^{1/2}g) + Q(μ^{1/2}g, μ)]`. -/
+def linCutoff (K : CollisionKernel d) (g : Vel d → ℝ) (v : Vel d) : ℝ :=
+  -(√(μ₀ v))⁻¹ * (Cutoff.collision K μ₀ (fun w => √(μ₀ w) * g w) v +
+    Cutoff.collision K (fun w => √(μ₀ w) * g w) μ₀ v)
+
+/-- `⟨L g, g⟩ = D_B(g)` (cutoff; four-fold symmetrization). Integrability hypothesis TBD. -/
+theorem integral_linCutoff_mul_self (hK : Cutoff.IsGradCutoff K) (hb : Measurable K.ang)
+    {g : Vel d → ℝ} (hg : ∃ φ : SchwartzMap (Vel d) ℝ, ⇑φ = g) :
+    ∫ v, linCutoff K g v * g v = (linDirichlet K g).toReal := by
+  sorry
+
+theorem linDirichlet_symmAng (K : CollisionKernel d) (g : Vel d → ℝ) :
+    linDirichlet K.symmAng g = 2 * linDirichlet K g := by
+  sorry
+
+/-- `D_B(g) = D_B((I − P) g)`; also `D_B(g) = 0` on the collision invariants. -/
+theorem linDirichlet_microPart (K : CollisionKernel d) {g : Vel d → ℝ} (hg : MemLp g 2) :
+    linDirichlet K (microPart g) = linDirichlet K g := by
+  sorry
+
+/-! ## The base case (P2–P3) -/
+
+/-- **Null space** (classical; stated, not proved, in every paper of the set): `D_B(g) = 0` iff
+`g ∈ μ^{1/2} span{1, v, |v|²}`; here with `b > 0` near `θ = 0` only. -/
+theorem eq_macroProj_of_linDirichlet_eq_zero {K : CollisionKernel d} (hd : 2 ≤ d)
+    (hK : ∀ r, 0 < r → 0 < K.kin r) {s : ℝ} (hb : AngularLowerBound K s)
+    {g : Vel d → ℝ} (hg : MemLp g 2) (h0 : linDirichlet K g = 0) :
+    g =ᵐ[volume] macroProj 0 1 g := by
+  sorry
+
+/-- **Spectral gap for `B ≡ 1`** (Wang Chang–Uhlenbeck; Bobylev 1975 (16); quoted as BM (1.5)).
+The single base fact every constructive estimate below rests on. -/
+theorem exists_linDirichlet_one_ge (hd : 2 ≤ d) :
+    ∃ lam : ℝ, 0 < lam ∧ ∀ g : Vel d → ℝ, MemLp g 2 →
+      ENNReal.ofReal lam * weightedL2Sq 0 (microPart g) ≤ linDirichlet (CollisionKernel.one d) g := by
+  sorry
+
+/-! ## Boltzmann targets -/
+
+/-- **Baranger–Mouhot Thm 1.1** (1.4): `D_B ≥ C D_{B≡1}` when `Φ ≥ c_Φ` on `[R, ∞)` and `C_b > 0`. -/
+theorem exists_linDirichlet_ge_linDirichlet_one {K : CollisionKernel d} (hd : 2 ≤ d)
+    (hΦ : ∃ R c : ℝ, 0 < c ∧ ∀ r, R ≤ r → c ≤ K.kin r) (hb : AngularMixing K) :
+    ∃ C : ℝ, 0 < C ∧ ∀ g : Vel d → ℝ,
+      ENNReal.ofReal C * linDirichlet (CollisionKernel.one d) g ≤ linDirichlet K g := by
+  sorry
+
+/-- **Mouhot 2006 Thm 1.1** (1.6): degenerate (`γ < 0`) or true (`γ ≥ 0`) gap with weight
+`⟨v⟩^γ`, cutoff or not (`C_b > 0`), `γ ∈ (−d, 1]`. -/
+theorem exists_weightedL2Sq_le_linDirichlet {K : CollisionKernel d} (hd : 2 ≤ d) {γ : ℝ}
+    (hγ : -(d : ℝ) < γ) (hγ1 : γ ≤ 1) (hK : KinPowerBounds K γ) (hb : AngularMixing K) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ g : Vel d → ℝ, MemLp g 2 →
+      ENNReal.ofReal δ * weightedL2Sq γ (microPart g) ≤ linDirichlet K g := by
+  sorry
+
+/-- **Mouhot–Strain Thm 1.1** (second point, `ε = 0`): weight `⟨v⟩^{γ+2s}`; a spectral gap iff
+`γ + 2s ≥ 0` (sufficiency). Kinetic lower bound only (monotonicity of `D_B` in `B`).
+`γ ≤ 1` inherited from Mouhot 2006 (MS states `γ > −d`; see report). -/
+theorem exists_weightedL2Sq_add_le_linDirichlet {K : CollisionKernel d} (hd : 2 ≤ d) {γ s : ℝ}
+    (hγ : -(d : ℝ) < γ) (hγ1 : γ ≤ 1) (hK : ∃ c : ℝ, 0 < c ∧ ∀ r, 0 < r → c * r ^ γ ≤ K.kin r)
+    (hb : AngularLowerBound K s) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ g : Vel d → ℝ, MemLp g 2 →
+      ENNReal.ofReal δ * weightedL2Sq (γ + 2 * s) (microPart g) ≤ linDirichlet K g := by
+  sorry
+
+/-- **AMUXY JFA 2012 Thm 1.1 / Prop 2.1** (`d = 3`, `γ > −3`, `0 < s < 1`):
+`C₁ |||(I − P)g|||² ≤ D_B(g) ≤ C₂ |||g|||²`. -/
+theorem exists_tripleNormSq_equiv {K : CollisionKernel 3} {γ s : ℝ} (hγ : -3 < γ)
+    (hΦ : ∀ r, 0 < r → K.kin r = r ^ γ) (hb : NonCutoff.IsNonCutoff K s) :
+    ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ g : Vel 3 → ℝ, MemLp g 2 →
+      ENNReal.ofReal C₁ * tripleNormSq K (microPart g) ≤ linDirichlet K g ∧
+        linDirichlet K g ≤ ENNReal.ofReal C₂ * tripleNormSq K g := by
+  sorry
+
+/-- **AMUXY JFA 2012 Prop 2.2**: `‖⟨v⟩^{γ/2}g‖²_{Hˢ} + ‖⟨v⟩^{s+γ/2}g‖² ≲ |||g|||² ≲ ‖⟨v⟩^{s+γ/2}g‖²_{Hˢ}`. -/
+theorem exists_tripleNormSq_sobolev_equiv {K : CollisionKernel 3} {γ s : ℝ} (hγ : -3 < γ)
+    (hΦ : ∀ r, 0 < r → K.kin r = r ^ γ) (hb : NonCutoff.IsNonCutoff K s) :
+    ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ g : Vel 3 → ℝ, MemLp g 2 →
+      ENNReal.ofReal C₁ * (besselSq s (fun v => bracket v ^ (γ / 2) * g v) +
+          weightedL2Sq (2 * s + γ) g) ≤ tripleNormSq K g ∧
+        tripleNormSq K g ≤ ENNReal.ofReal C₂ * besselSq s (fun v => bracket v ^ (s + γ / 2) * g v) := by
+  sorry
+
+/-- **Gressman–Strain (2.13) / Thm 8.1 + Lemma 2.4**: sharp two-sided bound in `N^{s,γ}`,
+`d ≥ 2`, `γ > −d`, kernel GS (1.3)–(1.5) (= library `IsNonCutoff`, exact power `C_Φ |z|^γ`). -/
+theorem exists_nsgNormSq_equiv {K : CollisionKernel d} (hd : 2 ≤ d) {γ s CΦ : ℝ}
+    (hγ : -(d : ℝ) < γ) (hCΦ : 0 < CΦ) (hΦ : ∀ r, 0 < r → K.kin r = CΦ * r ^ γ)
+    (hb : NonCutoff.IsNonCutoff K s) :
+    ∃ C : ℝ, 0 < C ∧ ∀ g : SchwartzMap (Vel d) ℝ,
+      ENNReal.ofReal C⁻¹ * nsgNormSq s γ (microPart g) ≤ linDirichlet K g ∧
+        linDirichlet K g ≤ ENNReal.ofReal C * nsgNormSq s γ (microPart g) := by
+  sorry
+
+end KineticTheory.Boltzmann
+
+/-! ## Landau targets (library `dirichletForm`, `linOp`, `sigmaNormSq`, `sigmaForm`) -/
+
+namespace KineticTheory.Landau
+
+open PDEResLib (bracket)
+
+variable {d : ℕ}
+
+/-- **Mouhot 2006 Thm 1.3 in `g`-variables = Mouhot–Strain (5.3)**:
+`D_L(g) ≥ C (‖⟨v⟩^{γ/2} ∇(I−P)g‖² + ‖⟨v⟩^{(γ+2)/2}(I−P)g‖²)`. Mouhot states `γ ∈ [−d, 1]`
+(Bakry–Émery); MS (5.3) and its IBP proof need no upper bound (see report). -/
+theorem exists_weighted_H1_le_dirichletForm (hd : 2 ≤ d) {γ : ℝ} (hγ : -(d : ℝ) ≤ γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ g : Vel d → ℝ, ContDiff ℝ 2 g → HasCompactSupport g →
+      δ * ((∫ v, bracket v ^ γ * ‖gradient (fun w => g w - macroProj 0 1 g w) v‖ ^ 2) +
+        ∫ v, bracket v ^ (γ + 2) * (g v - macroProj 0 1 g v) ^ 2) ≤ dirichletForm γ 1 0 1 g g := by
+  sorry
+
+/-- **Mouhot–Strain Thm 1.2** (Guo 2002 Lemma 5, constructive): σ-norm coercivity, explicit
+anisotropic `Σ = ⟨v⟩^γ Π_v + ⟨v⟩^{γ+2}(I − Π_v)` (library `sigmaForm 0 γ`). -/
+theorem exists_sigma_le_dirichletForm (hd : 2 ≤ d) {γ : ℝ} (hγ : -(d : ℝ) ≤ γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ g : Vel d → ℝ, ContDiff ℝ 2 g → HasCompactSupport g →
+      δ * ((∫ v, (1 + ‖v‖) ^ (γ + 2) * (g v - macroProj 0 1 g v) ^ 2) +
+        ∫ v, sigmaForm 0 γ v (gradient (fun w => g w - macroProj 0 1 g w) v)) ≤
+          dirichletForm γ 1 0 1 g g := by
+  sorry
+
+/-- **Landau spectral gap** for `γ ≥ −2` (MS §1.7; GS §2.3): corollary of the above. -/
+theorem exists_L2_le_dirichletForm (hd : 2 ≤ d) {γ : ℝ} (hγ : -2 ≤ γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ g : Vel d → ℝ, ContDiff ℝ 2 g → HasCompactSupport g →
+      δ * ∫ v, (g v - macroProj 0 1 g v) ^ 2 ≤ dirichletForm γ 1 0 1 g g := by
+  sorry
+
+/-- **Discharges the hypothesis of `landau_implosion`** (`hguo`), for every `γ ≥ 0`
+(σ-norm equivalence `exists_sigmaNormSq_equiv` exists for `γ ≥ 0`; `−1 < γ < 0` needs the
+`A[μ] ⪰ cΣ` bound for soft potentials). -/
+theorem exists_guoCoercive (hd : 2 ≤ d) {γ : ℝ} (hγ : 0 ≤ γ) : ∃ δ : ℝ, GuoCoercive d γ δ := by
+  sorry
+
+end KineticTheory.Landau
+
+/-! ## Abstract step (Toolkit/FunctionalAnalysis): coercivity from a compact defect (Grad, Guo) -/
+
+namespace PDEResLib
+
+/-- If `D ≥ c X − C Y` with `Y` compact relative to `X` on `N^⊥`, `D` weakly l.s.c. and
+`ker D ∩ N^⊥ = 0`, then `D ≥ δ X` on `N^⊥` (Guo 2002 Lemma 5 proof; MS §4; GS Thm 8.1 variant). -/
+theorem exists_coercive_of_compact_defect {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [CompleteSpace H] (N : Submodule ℝ H)
+    (D X Y : H → ℝ) (c C : ℝ) (hc : 0 < c) (hD : ∀ g ∈ Nᗮ, c * X g - C * Y g ≤ D g)
+    (hX : ∀ g, 0 ≤ X g) (hY : ∀ g, 0 ≤ Y g)
+    (hcpt : ∀ u : ℕ → H, (∀ n, u n ∈ Nᗮ) → (∃ B, ∀ n, X (u n) ≤ B) →
+      ∃ (φ : ℕ → ℕ) (g : H), StrictMono φ ∧ g ∈ Nᗮ ∧
+        Tendsto (fun n => Y (u (φ n) - g)) atTop (nhds 0) ∧ D g ≤ liminf (fun n => D (u (φ n))) atTop
+        ∧ Tendsto (fun n => Y (u (φ n))) atTop (nhds (Y g)))
+    (hker : ∀ g ∈ Nᗮ, D g = 0 → g = 0) (hhom : ∀ (t : ℝ) g, X (t • g) = t ^ 2 * X g ∧
+      D (t • g) = t ^ 2 * D g ∧ Y (t • g) = t ^ 2 * Y g) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ g ∈ Nᗮ, δ * X g ≤ D g := by
+  sorry
+
+end PDEResLib

@@ -1,0 +1,321 @@
+import PDEResearchLib.Galerkin.Abstract.BasisExistence
+import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Torus.Solenoidal
+import PDEResearchLib.Galerkin.Abstract.Hyperbolic.FirstOrder.Pointwise
+import PDEResearchLib.Galerkin.Tests.Problem104.Transport
+
+/-!
+# Problem 104 (existence): linearized incompressible Euler on `𝕋ᵈ` in `Hˢ`
+
+For `d ≥ 2`, `s > d/2 + 1`, a real divergence-free drift `v : ℝ → Hˢ_σ` (strongly measurable,
+`‖v(t)‖_{Hˢ} ≤ K`), a forcing `f ∈ L²(0,T; Hˢ_σ)` and data `u₀ ∈ Hˢ_σ`, consider
+
+  `∂ₜu + ℙ((v·∇)u) = f`,  `div u = 0`,  `u(0) = u₀`
+
+(equivalently `∂ₜu + (v·∇)u + ∇p = f`; `ℙ` is the Leray projector).
+
+**Theorem** (`problem104_existence`). There is `u ∈ L²(0,T; Hˢ_σ)` with
+`u(t) = u₀ − ∫₀ᵗ (ℙ((v·∇)u) − f)` in `H^{s−1}` for a.e. `t ∈ (0,T]` (`IsSolution104`), and
+`‖u(t)‖²_{Hˢ} ≤ e^{(2CK+1)T} (‖u₀‖² + ∫₀ᵀ ‖f‖²)` a.e., `C = transportEnergyConst d hs`.
+
+Proof:
+* the Gelfand triple `H^{s+1}_σ ⊂ Hˢ_σ` (`triple104`) and an abstract Galerkin basis
+  (`exists_basis104`: separable and infinite-dimensional for `d ≥ 2`);
+* the form `b(t; h, w) = Re ⟨(v(t)·∇)h, w⟩_{Hˢ}` (`form104`) is a `HyperbolicForm`
+  (`hyperbolicForm104`): `|b| ≤ C K ‖h‖_{Hˢ} ‖w‖_{H^{s+1}}` (product estimate in `H^{s−1}`) and
+  `b(t; w, w) ≥ −C K ‖w‖²_{Hˢ}` (Kato–Ponce commutator + cancellation,
+  `re_inner_transport_ge`);
+* the abstract theorem `exists_pointwiseSolution_hyperbolic` gives a solution with the primitive
+  identity in `V'` and the `L^∞(0,T; Hˢ)` energy bound;
+* pointwise ⇒ strong (`isSolution104_of_pointwise`): evaluating the primitive identity at every
+  `w ∈ H^{s+1}_σ` (one null set of times for all `w`), `Re⟨ℙF, w⟩ = Re⟨F, w⟩` for divergence-free
+  `w`, and `eq_zero_of_re_pair`.
+-/
+
+open MeasureTheory Set Filter Topology
+open scoped InnerProductSpace RealInnerProductSpace PDEResLib.TorusSobolev
+
+namespace GalerkinTests
+
+open AbstractGalerkin PDEResLib PDEResLib.TorusSobolev.VectorField
+open PDEResLib.TorusSobolev (VectorField Solenoidal)
+
+section Form104
+
+variable {d : Type*} [Fintype d] {s : ℝ}
+
+variable (d) in
+/-- The Gelfand triple `H^{s+1}_σ ⊂ Hˢ_σ`. -/
+noncomputable def triple104 (s : ℝ) : GelfandTriple (Solenoidal d (s + 1)) (Solenoidal d s) :=
+  ⟨TorusSobolev.Solenoidal.inclusion (by linarith), TorusSobolev.Solenoidal.inclusion_injective _,
+      TorusSobolev.Solenoidal.denseRange_inclusion _⟩
+
+theorem exists_basis104 (hd : 2 ≤ Fintype.card d) : Nonempty (Basis (triple104 d s)) :=
+  exists_basis _ (TorusSobolev.Solenoidal.not_finiteDimensional hd)
+
+/-- The drift `h ↦ (v·∇)h : Hˢ_σ → H^{s−1}`. -/
+noncomputable def drift104 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v : Solenoidal d s) :
+    Solenoidal d s →L[ℝ] VectorField d (s - 1) :=
+  (((transport (r := s - 1) (by linarith) (by linarith) (v : VectorField d s)).restrictScalars
+      ℝ).comp
+    ((VectorField.inclusion (t := s - 1 + 1) (s := s) (by linarith)).restrictScalars ℝ)).comp
+    (solenoidal d s).subtypeL
+
+/-- The form `b(t; h, w) = Re ⟨(v(t)·∇)h, w⟩_{Hˢ}` on `Hˢ_σ × H^{s+1}_σ`. -/
+noncomputable def form104 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v : ℝ → Solenoidal d s)
+    (t : ℝ) : Solenoidal d s →L[ℝ] Solenoidal d (s + 1) →L[ℝ] ℝ :=
+  (rpair (d := d) (s := s)).bilinearComp (drift104 hs (v t)) (solenoidal d (s + 1)).subtypeL
+
+theorem drift104_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v h : Solenoidal d s) :
+    drift104 hs v h = transport (r := s - 1) (by linarith) (by linarith) (v : VectorField d s)
+      (VectorField.inclusion (t := s - 1 + 1) (by linarith) (h : VectorField d s)) := rfl
+
+theorem norm_drift104_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v h : Solenoidal d s) :
+    ‖drift104 hs v h‖ ≤ transportConst d (s - 1) * ‖v‖ * ‖h‖ := by
+  rw [drift104_apply]
+  refine (norm_transport_le _ _ _ _).trans ?_
+  have := transportConst_nonneg (d := d) (s - 1)
+  gcongr
+  · exact le_rfl
+  · exact norm_inclusion_le _ _
+
+theorem form104_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v : ℝ → Solenoidal d s) (t : ℝ)
+    (h : Solenoidal d s) (w : Solenoidal d (s + 1)) :
+    form104 hs v t h w = (pair (drift104 hs (v t) h) (w : VectorField d (s + 1))).re := by
+  rw [form104, ContinuousLinearMap.bilinearComp_apply]
+  exact rpair_apply _ _
+
+/-- The transport form is a `HyperbolicForm` on `H^{s+1}_σ ⊂ Hˢ_σ`. -/
+theorem hyperbolicForm104 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {v : ℝ → Solenoidal d s}
+    (hv : StronglyMeasurable v) {K : ℝ} (hK : ∀ t, ‖v t‖ ≤ K) :
+    HyperbolicForm (triple104 d s) (form104 hs v) (transportConst d (s - 1) * K)
+      (transportEnergyConst d hs * K) := by
+  have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0)
+  have hC0 := transportEnergyConst_nonneg (d := d) hs
+  have hC := fun (v : VectorField d s) (hv : IsReal v) (hdiv : IsDivFree v)
+      (w : VectorField d (s + 1)) =>
+    re_inner_transport_ge hs hv hdiv w
+  generalize transportEnergyConst d hs = C at hC0 hC ⊢
+  refine ⟨fun h w => ?_, fun t h w => ?_, fun t w => ?_⟩
+  · -- measurability
+    have hc : Continuous fun x : Solenoidal d s => rpair (drift104 hs x h)
+        (w : VectorField d (s + 1)) := by
+      simp only [drift104_apply]
+      fun_prop
+    have he : (fun t => form104 hs v t h w)
+        = (fun x : Solenoidal d s => rpair (drift104 hs x h) (w : VectorField d (s + 1))) ∘ v := by
+      funext t
+      simp only [Function.comp_apply, form104_apply, rpair_apply]
+    rw [he]
+    exact (hc.comp_stronglyMeasurable hv).measurable
+  · -- bound
+    rw [form104_apply]
+    calc |(pair (drift104 hs (v t) h) (w : VectorField d (s + 1))).re|
+        ≤ ‖pair (drift104 hs (v t) h) (w : VectorField d (s + 1))‖ := Complex.abs_re_le_norm _
+      _ ≤ ‖drift104 hs (v t) h‖ * ‖(w : VectorField d (s + 1))‖ := norm_pair_le _ _
+      _ ≤ (transportConst d (s - 1) * ‖v t‖ * ‖h‖) * ‖w‖ := by
+          exact mul_le_mul_of_nonneg_right (norm_drift104_le hs _ _) (norm_nonneg _)
+      _ ≤ transportConst d (s - 1) * K * ‖h‖ * ‖w‖ := by
+          have := transportConst_nonneg (d := d) (s - 1)
+          gcongr
+          exact hK t
+  · -- lower bound
+    have hvt := mem_solenoidal.mp (v t).2
+    have key : drift104 hs (v t) ((triple104 d s).ι w)
+        = VectorField.inclusion (t := s - 1) (by linarith)
+            (transport (r := s) (by linarith) le_rfl (v t : VectorField d s)
+                (w : VectorField d (s + 1))) := by
+      rw [incl_transport (by linarith) (by linarith)]
+      show transport _ _ _ (VectorField.inclusion _ (VectorField.inclusion _ _)) = _
+      rw [VectorField.inclusion_inclusion]
+      rfl
+    rw [form104_apply, key, pair_inclusion_left]
+    have h1 := hC _ hvt.1 hvt.2 (w : VectorField d (s + 1))
+    have h2 : ‖(triple104 d s).ι w‖ = ‖(VectorField.inclusion (t := s) (by linarith)
+        (w : VectorField d (s + 1)))‖ := rfl
+    rw [h2]
+    refine le_trans ?_ h1
+    have := hK t
+    have : 0 ≤ ‖(VectorField.inclusion (t := s) (by linarith) (w : VectorField d (s + 1)))‖ ^ 2 :=
+        by positivity
+    have : C * ‖(v t : VectorField d s)‖ ≤ C * K := mul_le_mul_of_nonneg_left (hK t) hC0
+    nlinarith
+
+end Form104
+
+section Theorem104
+
+variable {d : Type*} [Fintype d] [DecidableEq d] {s : ℝ}
+
+/-- The right-hand side `ℙ((v·∇)u) − f` in `H^{s−1}`. -/
+noncomputable def rhs104 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v f u : ℝ → Solenoidal d s)
+    (t : ℝ) : VectorField d (s - 1) :=
+  leray (drift104 hs (v t) (u t)) - VectorField.inclusion (t := s - 1) (by linarith)
+      (f t : VectorField d s)
+
+/-- `u ∈ L²(0,T; Hˢ_σ)` solves `∂ₜu + ℙ((v·∇)u) = f`, `u(0) = u₀` in the strong sense:
+`u(t) = u₀ − ∫₀ᵗ (ℙ((v·∇)u) − f)` in `H^{s−1}` for a.e. `t ∈ (0,T]`. -/
+def IsSolution104 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (v f : ℝ → Solenoidal d s)
+    (u₀ : Solenoidal d s) (T : ℝ) (u : ℝ → Solenoidal d s) : Prop :=
+  MemLp u 2 (volume.restrict (Ioc 0 T)) ∧ IntegrableOn (rhs104 hs v f u) (Ioc 0 T) ∧
+    ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
+      VectorField.inclusion (t := s - 1) (by linarith) (u t : VectorField d s)
+        = VectorField.inclusion (t := s - 1) (by linarith) (u₀ : VectorField d s) - ∫ τ in
+            (0 : ℝ)..t, rhs104 hs v f u τ
+
+omit [DecidableEq d] in
+/-- `⟪x, ι w⟫_{Hˢ} = Re pair(VectorField.inclusion x, w)`. -/
+theorem inner_eq_rpair104 (x : Solenoidal d s) (w : Solenoidal d (s + 1)) :
+    ⟪x, (triple104 d s).ι w⟫ = rpair (VectorField.inclusion (t := s - 1) (by linarith)
+        (x : VectorField d s))
+      (w : VectorField d (s + 1)) := by
+  rw [rpair_apply, pair_inclusion_left, ← real_inner_eq]
+  rfl
+
+/-- `Re pair(ℙ F, w) = Re pair(F, w)` for divergence-free `w`. -/
+theorem rpair_leray (F : VectorField d (s - 1)) {w : VectorField d (s + 1)} (hw : IsDivFree w) :
+    rpair (leray F) w = rpair F w := by
+  set L : VectorField d (s - 1) →L[ℝ] ℝ :=
+    (rpair.flip w).comp ((leray (d := d) (s := s - 1)).restrictScalars ℝ) - rpair.flip w with hL
+  have hLapp : ∀ G, L G = rpair (leray G) w - rpair G w := fun G => rfl
+  have h0 : ∀ N, L (proj N F) = 0 := by
+    intro N
+    obtain ⟨G, hG⟩ := exists_proj_eq_inclusion N F (show s - 1 ≤ s by linarith)
+    rw [hLapp, ← hG, leray_incl, rpair_apply, rpair_apply, pair_inclusion_left, pair_inclusion_left,
+      inner_leray_left, leray_incl, leray_of_isDivFree hw, sub_self]
+  have hlim : Tendsto (fun N => L (proj N F)) atTop (𝓝 (L F)) :=
+    (L.continuous.tendsto F).comp (tendsto_proj F)
+  have : L F = 0 := tendsto_nhds_unique hlim (by simp only [h0]; exact tendsto_const_nhds)
+  rw [hLapp] at this
+  linarith
+
+omit [DecidableEq d] in
+/-- The interval integral of a function with values in `solenoidal` lies in `solenoidal`. -/
+theorem intervalIntegral_mem_sigma {r a b : ℝ} {g : ℝ → VectorField d r}
+    (hg : ∀ τ, g τ ∈ solenoidal d r) : ∫ τ in a..b, g τ ∈ solenoidal d r := by
+  by_cases hgi : IntervalIntegrable g volume a b
+  · set P := (solenoidal d r).starProjection
+    have h0 : (ContinuousLinearMap.id ℝ (VectorField d r) - P) (∫ τ in a..b, g τ) = 0 := by
+      rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ hgi]
+      have : ∀ τ, (ContinuousLinearMap.id ℝ (VectorField d r) - P) (g τ) = 0 := fun τ => by
+        rw [sub_apply, ContinuousLinearMap.id_apply,
+          Submodule.starProjection_eq_self_iff.2 (hg τ), sub_self]
+      simp only [this, intervalIntegral.integral_zero]
+    rw [sub_apply, ContinuousLinearMap.id_apply, sub_eq_zero] at h0
+    exact Submodule.starProjection_eq_self_iff.1 h0.symm
+  · rw [intervalIntegral.integral_undef hgi]
+    exact zero_mem _
+
+/-- **Pointwise ⇒ strong**: a pointwise solution of the abstract problem (primitive identity in
+`V' = (H^{s+1}_σ)'`) is a strong solution in `H^{s−1}`. -/
+theorem isSolution104_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
+    {v : ℝ → Solenoidal d s} (hv : StronglyMeasurable v) {K : ℝ} (hK : ∀ t, ‖v t‖ ≤ K)
+    {f : ℝ → Solenoidal d s} (hf : MemLp f 2 (volume.restrict (Ioc 0 T))) (u₀ : Solenoidal d s)
+    {u : ℝ → Solenoidal d s}
+    (hu : IsPointwiseSolutionHyperbolic (triple104 d s) (form104 hs v) f u₀ T u) :
+    IsSolution104 hs v f u₀ T u := by
+  obtain ⟨hu, hz2, -, hprim⟩ := hu
+  haveI : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) T)) :=
+    isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
+  have hui : Integrable u (volume.restrict (Ioc 0 T)) := hu.integrable one_le_two
+  have hfi : Integrable f (volume.restrict (Ioc 0 T)) := hf.integrable one_le_two
+  have hzi := hz2.integrable one_le_two
+  -- the VectorField.inclusion `Hˢ_σ → H^{s−1}`
+  obtain ⟨Φ, hΦ⟩ : ∃ Φ : Solenoidal d s →L[ℝ] VectorField d (s - 1),
+      ∀ x, Φ x = VectorField.inclusion (t := s - 1) (by linarith) (x : VectorField d s) :=
+    ⟨((VectorField.inclusion (d := d) (t := s - 1) (s := s) (by linarith)).restrictScalars ℝ).comp
+      (solenoidal d s).subtypeL, fun _ => rfl⟩
+  have hΦσ : ∀ x, Φ x ∈ solenoidal d (s - 1) := fun x => by
+    rw [hΦ]; exact (TorusSobolev.Solenoidal.inclusion (t := s - 1) (by linarith) x).2
+  -- (i) integrability of the right-hand side
+  have hRm : AEStronglyMeasurable (rhs104 hs v f u) (volume.restrict (Ioc 0 T)) := by
+    have hc : Continuous fun p : Solenoidal d s × Solenoidal d s × Solenoidal d s =>
+        leray (drift104 hs p.1 p.2.1) - VectorField.inclusion (t := s - 1) (by linarith)
+            (p.2.2 : VectorField d s) := by
+      simp only [drift104_apply]
+      fun_prop
+    have he : rhs104 hs v f u = (fun p : Solenoidal d s × Solenoidal d s × Solenoidal d s =>
+        leray (drift104 hs p.1 p.2.1) - VectorField.inclusion (t := s - 1) (by linarith)
+            (p.2.2 : VectorField d s)) ∘
+          fun t => (v t, u t, f t) := by
+      funext t
+      simp only [rhs104, Function.comp_apply]
+    rw [he]
+    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.1.prodMk hf.1))
+  have hRi : IntegrableOn (rhs104 hs v f u) (Ioc 0 T) := by
+    refine Integrable.mono' ((hui.norm.const_mul (transportConst d (s - 1) * K)).add hfi.norm) hRm
+      (.of_forall fun t => ?_)
+    have := transportConst_nonneg (d := d) (s - 1)
+    calc ‖rhs104 hs v f u t‖
+        ≤ ‖leray (drift104 hs (v t) (u t))‖ + ‖VectorField.inclusion (t := s - 1) (by linarith)
+            (f t : VectorField d s)‖ :=
+          norm_sub_le _ _
+      _ ≤ transportConst d (s - 1) * ‖v t‖ * ‖u t‖ + ‖f t‖ :=
+          add_le_add ((norm_leray_le _).trans (norm_drift104_le hs _ _)) (norm_inclusion_le _ _)
+      _ ≤ transportConst d (s - 1) * K * ‖u t‖ + ‖f t‖ := by
+          gcongr
+          exact hK t
+  have hRσ : ∀ τ, rhs104 hs v f u τ ∈ solenoidal d (s - 1) := by
+    intro τ
+    have hvτ := mem_solenoidal.mp (v τ).2
+    have huτ := mem_solenoidal.mp (u τ).2
+    have hfτ := mem_solenoidal.mp (f τ).2
+    refine sub_mem (leray_mem_sigma ?_) ⟨hfτ.1.inclusion, hfτ.2.inclusion⟩
+    rw [drift104_apply]
+    exact IsReal.transport _ _ hvτ.1 huτ.1.inclusion
+  -- (ii) evaluate the primitive identity at every `w ∈ H^{s+1}_σ`
+  refine ⟨hu, hRi, ?_⟩
+  filter_upwards [hprim, ae_restrict_mem measurableSet_Ioc] with t ht htI
+  have hIoc : Ioc 0 t ⊆ Ioc 0 T := Ioc_subset_Ioc_right htI.2
+  have hRt : IntervalIntegrable (rhs104 hs v f u) volume 0 t :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (hRi.mono_set hIoc)
+  have hzt : IntervalIntegrable (fun τ => (triple104 d s).j (f τ) - form104 hs v τ (u τ))
+      volume 0 t :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2 (IntegrableOn.mono_set hzi hIoc)
+  set z := Φ (u t) - Φ u₀ + ∫ τ in (0 : ℝ)..t, rhs104 hs v f u τ with hz_def
+  have hzσ : z ∈ solenoidal d (s - 1) :=
+    add_mem (sub_mem (hΦσ _) (hΦσ _)) (intervalIntegral_mem_sigma hRσ)
+  have hz : z = 0 := eq_zero_of_re_pair hzσ fun w hw => by
+    set L : VectorField d (s - 1) →L[ℝ] ℝ := rpair.flip w with hL
+    have hLapp : ∀ F, L F = rpair F w := fun F => rfl
+    have hgL : ∀ x : Solenoidal d s, (triple104 d s).j x ⟨w, hw⟩ = L (Φ x) := fun x => by
+      rw [GelfandTriple.j_apply, hLapp, hΦ, inner_eq_rpair104]
+    have hw' : IsDivFree w := (mem_solenoidal.mp hw).2
+    have hpt : ∀ τ, ((triple104 d s).j (f τ) - form104 hs v τ (u τ)) ⟨w, hw⟩
+        = -L (rhs104 hs v f u τ) := fun τ => by
+      rw [sub_apply, hgL, form104_apply, ← rpair_apply, hLapp, hLapp, rhs104, map_sub,
+        sub_apply, rpair_leray _ hw', hΦ]
+      ring
+    have h1 := congrArg (fun φ : StrongDual ℝ (Solenoidal d (s + 1)) => φ ⟨w, hw⟩) ht
+    simp only [add_apply] at h1
+    have hev := (ContinuousLinearMap.apply ℝ ℝ (⟨w, hw⟩ : Solenoidal d
+        (s + 1))).intervalIntegral_comp_comm hzt
+    simp only [ContinuousLinearMap.apply_apply] at hev
+    rw [← hev] at h1
+    simp only [hpt, hgL, intervalIntegral.integral_neg] at h1
+    rw [L.intervalIntegral_comp_comm hRt] at h1
+    rw [← rpair_apply, ← hLapp, hz_def, map_add, map_sub, h1]
+    ring
+  have : Φ (u t) = Φ u₀ - ∫ τ in (0 : ℝ)..t, rhs104 hs v f u τ := by
+    rw [eq_sub_iff_add_eq, ← sub_eq_zero, ← hz, hz_def]
+    abel
+  rwa [hΦ, hΦ] at this
+
+/-- **Problem 104, existence.** -/
+theorem problem104_existence (hd : 2 ≤ Fintype.card d) (hs : (Fintype.card d : ℝ) / 2 + 1 < s)
+    {T : ℝ} (hT : 0 < T) {v : ℝ → Solenoidal d s} (hv : StronglyMeasurable v) {K : ℝ}
+    (hK : ∀ t, ‖v t‖ ≤ K) {f : ℝ → Solenoidal d s} (hf : MemLp f 2 (volume.restrict (Ioc 0 T)))
+    (u₀ : Solenoidal d s) :
+    ∃ u, IsSolution104 hs v f u₀ T u ∧ ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
+      ‖u t‖ ^ 2 ≤ Real.exp ((2 * (transportEnergyConst d hs * K) + 1) * T)
+        * (‖u₀‖ ^ 2 + ∫ τ in (0 : ℝ)..T, ‖f τ‖ ^ 2) := by
+  obtain ⟨B⟩ := exists_basis104 (s := s) hd
+  have hb := hyperbolicForm104 hs hv hK
+  obtain ⟨u, hu, hbd⟩ := exists_pointwiseSolution_hyperbolic (triple104 d s) B hb hT hf u₀
+  have hγ : |transportEnergyConst d hs * K| = transportEnergyConst d hs * K :=
+    abs_of_nonneg (mul_nonneg (transportEnergyConst_nonneg hs) ((norm_nonneg _).trans (hK 0)))
+  rw [hγ] at hbd
+  exact ⟨u, isSolution104_of_pointwise hs hv hK hf u₀ hu, hbd⟩
+
+end Theorem104
+
+end GalerkinTests

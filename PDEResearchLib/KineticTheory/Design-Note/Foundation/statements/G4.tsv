@@ -1,0 +1,26 @@
+kind	name	file	source	note
+def	Spectral.IsExtensionAlong	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Domain and action compatibility
+theorem	Spectral.IsExtensionAlong.resolvent_comp	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Intertwining of common resolvents
+theorem	Spectral.IsExtensionAlong.hasEigenvalue	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Reference eigenvectors embed
+def	Spectral.enlargementResolvent	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	One-step resolvent candidate
+theorem	Spectral.enlargementResolvent_rightInverse	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Right inverse at constituent resolvent points
+private theorem	Spectral.hasResolventAt_enlargement_of_norm_lt	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Small-norm initialization
+private theorem	Spectral.differentiableOn_enlargementResolvent	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Analytic continuation of the candidate
+theorem	Spectral.hasResolventAt_enlargement	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Full inverse on a connected resolvent region
+private theorem	Spectral.isPreconnected_halfPlane_diff	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Half-plane with a countable set removed
+theorem	Spectral.spectrum_inter_halfPlane_addBounded	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Spectral localization and explicit resolvent
+theorem	Spectral.IsExtensionAlong.rieszProjClosed_comp	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Riesz projectors intertwine
+theorem	Spectral.range_rieszProjClosed_eq_image_of_enlargement	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Identification of Riesz subspaces
+theorem	Spectral.finiteDimensional_range_rieszProjClosed_of_enlargement	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Finite rank transfers
+theorem	Spectral.eigenvector_lift_of_enlargement	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/Enlargement.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Enlarged eigenvectors lift into the reference space
+theorem	Spectral.rieszProjClosed_apply_eq_self_of_eigen	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/ClosedRiesz.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Riesz projection fixes eigenvectors inside the contour
+theorem	C0Semigroup.comp_eq_of_generator_intertwines	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Resolvent.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Generator intertwining implies semigroup intertwining
+proof refactor	C0Semigroup.eq_of_generator_eq	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Resolvent.lean	Gualdani–Mischler–Mouhot §2.2, [11] §4.2	Apply the intertwining theorem to the identity
+theorem	C0Semigroup.commute_rieszProjClosed	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Stability/Enlargement.lean	Gualdani–Mischler–Mouhot §2.4, [11] Corollary 4.2	The Riesz projection commutes with the semigroup
+theorem	C0Semigroup.spectrum_inter_halfPlane_generator_addBounded	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Stability/Enlargement.lean	Gualdani–Mischler–Mouhot §2.4, [11] Corollary 4.2	The dissipative semigroup supplies the resolvent bounds
+theorem	C0Semigroup.apply_eq_add_integral_perturbation_left	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Stability/Enlargement.lean	Gualdani–Mischler–Mouhot §2.4, [11] Corollary 4.2	One-step Duhamel formula
+private theorem	C0Semigroup.integral_exp_mul_le	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Stability/Enlargement.lean	Gualdani–Mischler–Mouhot §2.4, [11] Corollary 4.2	Bound for the integrable exponential kernel
+theorem	C0Semigroup.norm_comp_sub_projection_le_of_enlargement	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Stability/Enlargement.lean	Gualdani–Mischler–Mouhot §2.4, [11] Corollary 4.2	Projected decay on the larger space
+theorem	C0Semigroup.norm_comp_sub_rieszProjClosed_le_of_enlargement	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Stability/Enlargement.lean	Gualdani–Mischler–Mouhot §2.4, [11] Corollary 4.2	Decay on the invariant Riesz complement
+private theorem	C0Semigroup.addBounded_neg_cancel	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Stability/Enlargement.lean	[11] §4.2	Undo the bounded perturbation
+theorem	C0Semigroup.exists_generators_of_dense_reference_resolvent	PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/Stability/Enlargement.lean	[11] §4.2	Derive the large-space range condition and generation

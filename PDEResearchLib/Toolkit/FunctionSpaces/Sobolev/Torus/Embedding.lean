@@ -1,0 +1,123 @@
+import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Torus.L2
+import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Torus.Bracket
+
+/-!
+# The Sobolev embedding `Hˢ(𝕋ᵈ) ⊂ C(𝕋ᵈ)` for `s > d/2`
+
+For `s > d/2` the Fourier coefficients of `u ∈ Hˢ(𝕋ᵈ) = PDEResLib.TorusSobolev d s` are absolutely
+summable (Cauchy–Schwarz with the lattice sum `Σ ⟨k⟩^{−2s} < ∞`), so the Fourier series converges
+absolutely and uniformly to a continuous function.
+
+## Main definitions
+
+* `TorusSobolev.sobolevConst d s = (Σₖ ⟨k⟩^{−2s})^{1/2}`, the embedding constant;
+* `TorusSobolev.wiener u = Σₖ |û(k)|`, the Wiener-algebra norm (meaningful when the series
+  converges, e.g. for `s > d/2`);
+* `TorusSobolev.toC hs : Hˢ →L C(𝕋ᵈ)` for `s > d/2`, `toC u = Σₖ û(k) e_k`.
+
+## Main statements
+
+* `summable_norm_coeff`, `wiener_le`: `Σ |û(k)| ≤ sobolevConst d s ‖u‖_{Hˢ}`;
+* `norm_toC_le`: `‖u‖_∞ ≤ sobolevConst d s ‖u‖_{Hˢ}`;
+* `mFourierCoeff_toC`: the Fourier coefficients of `toC u` are `û(k)`;
+* `toLp_toC`: `toC u` is a continuous representative of `toL2 u ∈ L²`;
+* `toC_inclusion`, `toC_ofEq`: compatibility with the inclusions and with equal exponents.
+-/
+
+noncomputable section
+
+open MeasureTheory UnitAddTorus
+open scoped ENNReal ComplexConjugate InnerProductSpace
+
+namespace PDEResLib
+
+namespace TorusSobolev
+
+variable {d : Type*} [Fintype d]
+
+variable (d) in
+/-- `sobolevConst d s = (Σₖ ⟨k⟩^{−2s})^{1/2}`, finite for `s > d/2`. -/
+def sobolevConst (s : ℝ) : ℝ := Real.sqrt (∑' k : d → ℤ, bracket k ^ (-2 * s))
+
+/-- The embedding constant is nonnegative. -/
+theorem sobolevConst_nonneg (s : ℝ) : 0 ≤ sobolevConst d s := Real.sqrt_nonneg _
+
+/-- `Σₖ ⟨k⟩^{−2s} < ∞` for `s > d/2`. -/
+theorem summable_rpow_bracket_neg_two_mul {s : ℝ} (hs : (Fintype.card d : ℝ) / 2 < s) :
+    Summable fun k : d → ℤ => bracket k ^ (-2 * s) := by
+  have h : (Fintype.card d : ℝ) < 2 * s := by linarith
+  simpa only [neg_mul] using summable_rpow_bracket_neg h
+
+variable {s : ℝ}
+
+/-- The Wiener norm `Σₖ |û(k)|`. -/
+def wiener (u : TorusSobolev d s) : ℝ := ∑' k, ‖coeff u k‖
+
+private theorem rpow_neg_sq (k : d → ℤ) :
+    (bracket k ^ (-s)) ^ (2 : ℝ) = bracket k ^ (-2 * s) := by
+  rw [← Real.rpow_mul (bracket_pos k).le]; ring_nf
+
+private theorem weighted_sq (u : TorusSobolev d s) (k : d → ℤ) :
+    (bracket k ^ s * ‖coeff u k‖) ^ (2 : ℝ) = bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2 := by
+  rw [Real.rpow_two, mul_pow, rpow_bracket_sq]
+
+private theorem weighted_mul (u : TorusSobolev d s) (k : d → ℤ) :
+    bracket k ^ (-s) * (bracket k ^ s * ‖coeff u k‖) = ‖coeff u k‖ := by
+  rw [← mul_assoc, ← Real.rpow_add (bracket_pos k)]; simp
+
+private theorem cs (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    (Summable fun k => ‖coeff u k‖) ∧ ∑' k, ‖coeff u k‖ ≤ sobolevConst d s * ‖u‖ := by
+  have h := Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg (Real.HolderConjugate.two_two)
+    (f := fun k => bracket k ^ (-s)) (g := fun k => bracket k ^ s * ‖coeff u k‖)
+    (fun k => (rpow_bracket_pos k _).le)
+    (fun k => mul_nonneg (rpow_bracket_pos k _).le (norm_nonneg _))
+    (by simpa only [rpow_neg_sq] using summable_rpow_bracket_neg_two_mul hs)
+    (by simpa only [weighted_sq] using summable_norm_sq u)
+  simp only [weighted_mul, rpow_neg_sq, weighted_sq] at h
+  refine ⟨h.1, h.2.trans (le_of_eq ?_)⟩
+  rw [← norm_sq_eq, sobolevConst, Real.sqrt_eq_rpow, ← Real.rpow_natCast,
+    ← Real.rpow_mul (norm_nonneg _)]
+  norm_num
+
+/-- For `s > d/2` the coefficients of `u ∈ Hˢ` are absolutely summable. -/
+theorem summable_norm_coeff (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    Summable fun k => ‖coeff u k‖ :=
+  (cs hs u).1
+
+/-- `Σ |û(k)| ≤ sobolevConst d s ‖u‖_{Hˢ}` (Cauchy–Schwarz). -/
+theorem wiener_le (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    wiener u ≤ sobolevConst d s * ‖u‖ :=
+  (cs hs u).2
+
+/-- For `s > d/2` the Fourier series `Σₖ û(k) e_k` converges absolutely in `C(𝕋ᵈ)`. -/
+theorem summable_coeff_smul_mFourier (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    Summable fun k => coeff u k • mFourier k :=
+  .of_norm (by simpa only [norm_smul, mFourier_norm, mul_one] using summable_norm_coeff hs u)
+
+/-- **Sobolev embedding** `Hˢ(𝕋ᵈ) ⊂ C(𝕋ᵈ)` for `s > d/2`: `u ↦ Σₖ û(k) e_k`. -/
+def toC (hs : (Fintype.card d : ℝ) / 2 < s) : TorusSobolev d s →L[ℂ] C(UnitAddTorus d, ℂ) :=
+  LinearMap.mkContinuous
+    { toFun := fun u => ∑' k, coeff u k • mFourier k
+      map_add' := fun u v => by
+        rw [← (summable_coeff_smul_mFourier hs u).tsum_add (summable_coeff_smul_mFourier hs v)]
+        refine tsum_congr fun k => ?_
+        ext x
+        simp only [coeff_add, ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul,
+          add_mul]
+      map_smul' := fun c u => by
+        simp only [coeff_smul, mul_smul, RingHom.id_apply]
+        exact Summable.tsum_const_smul c (summable_coeff_smul_mFourier hs u) }
+    (sobolevConst d s) fun u => by
+      refine (norm_tsum_le_tsum_norm ?_).trans ?_
+      · simpa only [norm_smul, mFourier_norm, mul_one] using summable_norm_coeff hs u
+      · simp only [norm_smul, mFourier_norm, mul_one]
+        exact wiener_le hs u
+
+/-- `s > d/2` implies `s ≥ 0`. -/
+theorem nonneg_of_half_card_lt (hs : (Fintype.card d : ℝ) / 2 < s) : 0 ≤ s := by
+  have : (0 : ℝ) ≤ Fintype.card d := Nat.cast_nonneg _
+  linarith
+
+end TorusSobolev
+
+end PDEResLib

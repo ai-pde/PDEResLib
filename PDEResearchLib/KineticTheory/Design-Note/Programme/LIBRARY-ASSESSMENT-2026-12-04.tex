@@ -1,0 +1,276 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\parskip}{3pt}
+
+\title{Two Lean PDE libraries through the eyes of a working analyst:\\
+PDEResLib (future \emph{Meso}) and Tau Ceti}
+\date{4 December 2026}
+\author{Assessment note}
+
+\begin{document}
+\maketitle
+
+\paragraph{Question.} What would an active PDE analyst --- not only a specialist in kinetic or
+fluid equations --- find useful in each library, and what would hold them back?
+
+\paragraph{Method and limits.} Sizes are measured (PDEResLib: line counts; Tau Ceti: byte sizes from
+the GitHub API converted at a sampled 60.4 bytes per line, $\pm 10\%$). For Tau Ceti, the complete
+list of its 56{,}961 Lean files was searched by path for PDE topics, and the \emph{full text} of all
+1{,}463 PDE-related files (35 MB: \texttt{Analysis/PDE}, \texttt{Analysis/Semigroups},
+\texttt{Analysis/Pseudodifferential}, \texttt{NumericalAnalysis}, \texttt{MarkovDiffusionOperators},
+and the BMO, John--Nirenberg, Campanato and Hardy files) was searched by topic, with headers and
+main statements read for the hits. Matched files (heat kernel, weak maximum principle, parabolic
+Galerkin, Carath\'eodory ODE) were compared side by side. No proofs were audited. ``Not found''
+means not found by this search; it is strong evidence of absence in the PDE part, not proof.
+
+\section*{Size at a glance}
+
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}LL@{}}
+\toprule
+& PDEResLib & Tau Ceti \\
+\midrule
+Whole library (Lean lines) & $\approx 580$k (incl.\ test/problem folders) & $\approx 11$M \\
+PDE-specific part & Kinetic 231k (Boltzmann 128k), elliptic regularity 64k, convex integration 29k, fluids 25k, hyperbolic 12k, Galerkin 9k & \texttt{Analysis/PDE} $\approx 412$k \\
+Supporting analysis & Toolkit 211k (function spaces 128k) & Sobolev 183k, pseudodifferential 141k, Besov 19k, H\"older 20k, BMO 6k, semigroups 14k, \dots \\
+\bottomrule
+\end{tabularx}
+
+\section{PDEResLib (future Meso)}
+
+\subsection*{Strengths}
+
+\begin{enumerate}
+\item \textbf{Formalized research papers, with their gaps found.} The library is driven by
+  recent research articles rather than textbooks: Alonso--Morimoto--Sun--Yang (non-cutoff
+  Boltzmann, Theorem 1.1 proved; Theorem 1.2 nearly finished), Landau blow-up, implosion,
+  Modena--Sz\'ekelyhidi convex integration, AMUXY roadmaps. Along the way it records verified
+  corrections to published proofs (a gap in a Hahn--Banach duality step, a weight error in an
+  iteration estimate, statement misprints). For an analyst, machine-checked long papers and a
+  record of what was actually wrong in them is the most distinctive asset.
+\item \textbf{A ``methods'' layer that matches research practice.}
+  \begin{itemize}
+  \item \emph{Linear evolution by duality} (4.3k lines): Lions-type existence for non-coercive
+    evolutions --- quasi-skew first-order terms that are not bounded on the solution space,
+    collision/coefficient forms only $L^2$ in time, G\aa rding coefficients only $L^1$ in time ---
+    with positivity (Stampacchia) and uniqueness in a weaker triple. This covers
+    transport--diffusion, Fokker--Planck, degenerate parabolic and linearized problems with drift,
+    not just Boltzmann.
+  \item \emph{Semigroups and spectral stability} (7.3k + 4.3k): Hille--Yosida, Lumer--Phillips,
+    Stone; compact perturbations, dissipative-plus-compact decay, enlargement of the functional
+    space, quasi-compactness, Riesz projections, Riesz--Schauder, analytic Fredholm theory --- the
+    standard toolkit for linear stability of waves, solitons and flows.
+  \item \emph{Abstract Galerkin} for elliptic, parabolic and first- and second-order hyperbolic
+    problems (4.75k), with a general construction of Galerkin bases.
+  \end{itemize}
+\item \textbf{Research-grade function spaces and harmonic analysis.} Fractional Sobolev spaces
+  with the Gagliardo seminorm, Fourier characterization and the Caffarelli--Silvestre extension;
+  weighted and Banach-valued Sobolev spaces; Rellich--Kondrachov (including cone and Lipschitz
+  versions); torus spaces; Besov spaces with tame product and commutator estimates; BMO with
+  John--Nirenberg, Calder\'on--Zygmund operators, Riesz transforms, and Fefferman's duality
+  $(H^1)^* = \mathrm{BMO}$; Mikhlin multipliers, Riesz potentials.
+\item \textbf{Specialized kinetic machinery} not available elsewhere: the non-isotropic norm,
+  coercivity and trilinear estimates for the non-cutoff collision operator, DMS hypocoercivity
+  without the condition $P T P = 0$.
+\item \textbf{Concrete numerics with proofs}: spectral convergence of the Fourier--Galerkin scheme
+  for Navier--Stokes on $\mathbb{T}^d$ (rate $N^{1-s}$), finite-difference accuracy and stability
+  facts.
+\end{enumerate}
+
+\subsection*{Weaknesses}
+
+\begin{enumerate}
+\item \textbf{Thin classical core in places.} H\"older spaces ($\approx 0.5$k lines in the Toolkit),
+  few concrete domains (no systematic Lipschitz-domain theory), only part of the Schauder /
+  Krylov--Safonov / De Giorgi canon in library form. An analyst looking for textbook elliptic and
+  parabolic regularity will find Tau Ceti more complete.
+\item \textbf{Almost no pseudodifferential calculus.} About 1k lines (a Cordes estimate, currently
+  unused), against Tau Ceti's 141k. Microlocal regularity arguments (for instance the full
+  regularity part of the AMUXY programme) would have to build this layer first.
+\item \textbf{Uneven quality across the reusable layers.} The best layers (\texttt{LinearEvolution},
+  the elliptic-regularity framework, most of the Sobolev theory) are at Mathlib standard; others are
+  not yet: docstring coverage of 48\% in the hyperbolic framework and 55--61\% in parts of the
+  kinetic library, raised heartbeat limits in the non-cutoff Boltzmann library, older imported Toolkit files
+  with cryptic names (example: the heat-kernel file has 1 docstring for 28 declarations).
+\item \textbf{Duplication and fragmentation.} Two parabolic existence theories (Galerkin and
+  duality) where one would do; two ``real Bessel space'' files; several parallel Sobolev settings
+  that force bridge lemmas.
+\item \textbf{Weaker than necessary interfaces in a few basic layers.} The Galerkin ODE layer
+  assumes uniformly bounded coefficients where integrable ones suffice; the duality framework
+  stops at weak solutions with an energy inequality even in the parabolic case (no continuous
+  representative or energy identity yet); no abstract Lax equivalence or Trotter--Kato theorem;
+  no abstract Galerkin error estimate.
+\item \textbf{Reusable results still inside paper folders.} Some general tools were first written
+  inside paper formalizations (hypocoercivity, phase-space calculus, conjugation lemmas, semigroup
+  stability estimates) and have not yet been promoted to the library, so they are hard to find and
+  reuse. The cleanup plan schedules their promotion.
+\item \textbf{Discoverability.} Few theorem maps from textbook or paper statements to Lean names,
+  patchy folder documentation, and some results still carry named hypotheses (e.g.\ the Landau
+  blow-up theorem). An outside analyst would need guidance to use it.
+\end{enumerate}
+
+\section{Tau Ceti}
+
+\subsection*{Strengths}
+
+\begin{enumerate}
+\item \textbf{Breadth of classical and graduate theory.} About 70\% of the PDE folder follows
+  textbooks and classical papers. Over all 1{,}011 PDE files: Gilbarg--Trudinger is cited in 261
+  files, Evans 143, Krylov 75, Tao 59, Brezis 28, Majda--Bertozzi 21. Content: interior and
+  boundary Schauder theory, Krylov--Safonov, VMO coefficients, De Giorgi exponents, the
+  Fefferman--Stein sharp-function method, Harnack, Caccioppoli, Campanato; maximum principles,
+  Hopf lemmas and Stampacchia-type global bounds; Perron's method, Green functions, the Poisson
+  integral; parabolic H\"older/Schauder theory, Rothe's method; heat kernels; Strichartz
+  estimates; symmetric hyperbolic systems; Stokes; Hopf--Lax.
+\item \textbf{Classical mathematical fluid dynamics} ($\approx 14.6$k lines): the Leray projection on
+  $L^p$, Biot--Savart, the $H^s$ energy estimate with the Kato--Ponce commutator, the
+  Beale--Kato--Majda logarithmic estimate, Yudovich solutions of 2D Euler, Leray--Hopf solutions
+  and the strong energy inequality, Prodi--Serrin uniqueness, Galerkin for linear Stokes.
+\item \textbf{A very large pseudodifferential calculus} ($\approx 141$k lines, 302 files): symbol
+  classes, composition, adjoints, proper support, $L^p$ bounds, operators on manifolds and vector
+  bundles, microlocal elliptic regularity and hypoellipticity (H\"ormander).
+\item \textbf{Uniform, Mathlib-grade style.} In every sampled file: complete docstrings, general
+  type-class settings (e.g.\ any finite-dimensional inner product space), Mathlib naming, no
+  heartbeat raises, no long lines. Statements are engineered for reuse (operators known only
+  almost everywhere, Banach-valued data).
+\item \textbf{Complete standard frameworks.} The Lions--Magenes package for parabolic equations
+  (time derivative in $L^2(V^*)$, continuous representative, energy equality, uniqueness, solution
+  operator, forcing in $L^2(V^*) + L^1(H)$); a linear Carath\'eodory ODE theory with integrable
+  coefficients (292 lines); a broad semigroup library (form-generated semigroups, Trotter--Kato,
+  Lax equivalence, groups, growth bounds).
+\item \textbf{Numerical analysis.} Galerkin error theory: C\'ea/quasi-optimality, Strang lemmas,
+  Aubin--Nitsche, Banach--Ne\v{c}as--Babu\v{s}ka, discrete inf-sup, Fortin operators, mixed methods.
+\item \textbf{Function spaces at scale.} Sobolev $\approx 183$k lines (many domains: Lipschitz,
+  strip, cylinder, circle; local and semiclassical spaces), Besov $\approx 19$k (duality, real
+  interpolation, endpoint and critical cases), H\"older $\approx 20$k, BMO with Campanato spaces and
+  Sarason's VMO.
+\item \textbf{A research-level block in gauge theory} ($\approx 125$k lines): abelian Higgs vortices,
+  Seiberg--Witten theory in Taubes's large-parameter regime, Yang--Mills (Taubes cited in 276
+  files, Jaffe--Taubes in 142). Of the 307 PDE files citing a journal article or arXiv preprint,
+  233 are in this block.
+\item \textbf{Process.} Human-written roadmaps and review rubrics, AI implementation, incubation by
+  the Lean FRO and the Mathlib Initiative.
+\end{enumerate}
+
+\subsection*{Weaknesses}
+
+\begin{enumerate}
+\item \textbf{Little of current analytic PDE research outside gauge theory.} No kinetic theory:
+  the full-text search finds Boltzmann, Vlasov, Fokker--Planck or hypocoercivity nowhere; every
+  ``Landau'' hit is the Ginzburg--Landau equation. Fluids stop at the classical theory: no
+  blow-up constructions, no convex integration or $h$-principle (no hits). The non-gauge journal
+  citations are mostly classical papers (Beale--Kato--Majda, Yudovich, Serrin, \dots), not recent
+  research.
+\item \textbf{Frameworks stop where research problems begin.} The parabolic existence theory needs
+  operators bounded on $V \times V$ uniformly in time: it cannot treat hypoelliptic transport or
+  time-integrable coefficients. No positivity result for evolution equations was found (truncation
+  arguments appear only in elliptic boundedness); transport theory is limited to constant-velocity
+  and Biot--Savart flows (no DiPerna--Lions renormalized solutions). Galerkin appears only for
+  elliptic, parabolic and linear Stokes problems (no hyperbolic Galerkin). There is no semigroup
+  stability theory (essential spectrum, compact-perturbation stability, enlargement,
+  quasi-compactness, Gearhart--Pr\"uss): the only spectral-gap statements are problem-specific
+  estimates in the gauge-theory files.
+\item \textbf{Gaps in harmonic-analysis tools used in nonlinear PDE.} The atomic Hardy space and
+  $(H^1)^* = \mathrm{BMO}$ duality were not found (the \texttt{Fourier/Hardy} files concern Hardy
+  spaces on the disc and Toeplitz operators); no fractional Laplacian or Caffarelli--Silvestre
+  extension in the PDE part; fractional Sobolev spaces mostly via Bessel potentials. Paraproducts
+  appear only in specific heat-kernel and fluid estimates, not as a Besov paraproduct calculus.
+\item \textbf{Navigability of sheer volume.} About 690 MB of Lean source. Finding the right statement
+  among many near-variants is itself a task, and volume generated at this rate carries a risk of
+  redundancy that is hard to see from outside.
+\item \textbf{Textbook orientation.} Excellent as a reference library; less directly useful to an
+  analyst whose daily work is new estimates for specific nonlinear equations.
+\end{enumerate}
+
+\section{Code quality, measured}
+
+Only the reusable layers are compared: Toolkit and the framework (library) part of each research
+stream. Paper and test folders are excluded on our side; they are applications, not library. The
+convex-integration library is not included: it has not yet been through an optimization pass. The
+same per-file checks were run on a random sample of 200 Tau Ceti PDE files. Docstring coverage is
+the share of all declarations (private ones included) preceded by a docstring; ``Doc'' is the share
+of lines inside comments and docstrings; HB, rT and Long are counts per 1{,}000 lines of
+\texttt{maxHeartbeats} settings above 200k, \texttt{respectTransparency false}, and lines over 100
+characters; L/decl is lines per declaration.
+
+\medskip
+\noindent{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}Lrrrrrrr@{}}
+\toprule
+Code & Lines & Cov. & Doc & L/decl & HB & rT & Long \\
+\midrule
+Tau Ceti PDE (200 random files) & 80.4k & \textbf{89\%} & \textbf{27\%} & 25.2 & 0 & 0 & 0 \\
+\midrule
+Toolkit (all) & 212.1k & 77\% & 17\% & 18.7 & 0.01 & 0 & 1.1 \\
+\quad Toolkit/PDE/LinearEvolution & 4.3k & \textbf{96\%} & 19\% & 21.9 & 0 & 0 & 0 \\
+Galerkin/Abstract & 4.8k & 73\% & 11\% & 37.9 & 0 & 0 & 5.9 \\
+EllipticRegularity (framework) & 18.6k & \textbf{96\%} & 11\% & 28.1 & 0.16 & 0 & 5.8 \\
+HyperbolicEquations (framework) & 12.4k & 48\% & 9\% & 16.2 & 0 & 0 & 0.1 \\
+FluidEquations (library) & 4.9k & 60\% & 14\% & 23.8 & 0.21 & 0 & 0 \\
+KineticTheory/Boltzmann/NonCutoff & 36.1k & 74\% & 7\% & 36.7 & \textbf{0.97} & 0 & 0 \\
+KineticTheory/Landau (library) & 7.0k & 55\% & 12\% & 17.7 & 0 & 0 & 0 \\
+KineticTheory, other library & 13.8k & 61\% & 14\% & 15.5 & 0.29 & 0 & 0 \\
+\bottomrule
+\end{tabularx}}
+
+\medskip
+\textbf{Matched files.} Two pairs on the same topic were compared side by side. Heat kernel: Tau Ceti
+(534 lines, 30 declarations, 30 docstrings) is stated on any finite-dimensional inner product space
+with Mathlib naming (\texttt{heatKernel}, \texttt{heatKernel\_pos}); ours (304 lines, 28 declarations,
+\emph{1} docstring; an older file imported into the Toolkit) is stated on $\mathbb{R}^n$ only, with
+helper names such as \texttt{heatKND}, \texttt{aND}. Weak maximum principle: both fully documented and
+clean; they prove different theorems (Tau Ceti: the variational comparison principle for weak
+solutions of general operators; ours: the classical $C^2$ principle). Linear Carath\'eodory ODE: Tau
+Ceti 292 lines with integrable coefficients on Banach spaces; ours about 1.9k lines through a general
+nonlinear theorem, with the stronger hypothesis of bounded coefficients.
+
+\medskip
+\textbf{Reading.}
+\begin{itemize}
+\item \emph{Proof density is comparable.} Lines per declaration: Tau Ceti 25.2, our layers 16--38.
+  Tau Ceti's extra length is documentation (27\% of its lines), not longer proofs.
+\item \emph{Tau Ceti is uniformly clean;} every sampled file meets the same standard (89\% docstring
+  coverage, no raised heartbeats, no transparency switches, no long lines).
+\item \emph{Our best layers match it on documentation:} \texttt{LinearEvolution} and the
+  EllipticRegularity framework both reach 96\% docstring coverage, and the Toolkit as a whole has
+  essentially no elaboration workarounds (0.01 raised heartbeats per 1{,}000 lines).
+\item \emph{The gaps are specific and fixable:} docstring coverage of 48\% in the hyperbolic
+  framework and 55--61\% in the kinetic library outside NonCutoff;
+  NonCutoff's raised heartbeat settings (about one per 1{,}000 lines); long lines in
+  Galerkin/Abstract and EllipticRegularity; and a lower share of explanatory text overall (7--19\%
+  of lines against 27\%). These are the items of the docstring and style passes in the cleanup plan.
+\end{itemize}
+
+\section{Summary for an analyst}
+
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}LL@{}}
+\toprule
+If you need \dots & PDEResLib & Tau Ceti \\
+\midrule
+textbook elliptic/parabolic regularity & partial & \textbf{strong} \\
+evolution equations beyond the coercive case (transport, degenerate, kinetic) & \textbf{strong} & weak \\
+spectral and semigroup stability analysis & \textbf{strong} & generation theory strong, stability weak \\
+function spaces & fractional, weighted, Banach-valued, $H^1$--BMO & broader overall (domains, Besov, H\"older) \\
+fluid mechanics & research (blow-up, convex integration), $H^s$ local existence, spectral scheme & \textbf{classical theory} (BKM, Yudovich, Leray--Hopf, Prodi--Serrin) \\
+pseudodifferential and microlocal analysis & almost none & \textbf{very strong} \\
+numerical analysis & concrete convergence results & \textbf{abstract error theory} \\
+verified research papers & \textbf{several, with corrections} & gauge theory only \\
+code quality and documentation & uneven & \textbf{uniform} \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+The two libraries are complementary. Tau Ceti is the better reference for classical theory and
+house style; PDEResLib is the better toolkit and evidence base for current research in nonlinear
+evolution equations. PDEResLib's value to analysts outside kinetic theory is real but partly
+latent: realizing it needs the planned cleanup (one canonical Sobolev setting, removal of
+duplicates, a style pass over older files, theorem maps and folder guides, promotion of the general
+frameworks out of paper folders). Since both libraries build on Mathlib, aligning names and
+settings where they overlap (function spaces, Galerkin, semigroups) would serve the same audience
+and avoid two incompatible versions of the same theory.
+
+\end{document}

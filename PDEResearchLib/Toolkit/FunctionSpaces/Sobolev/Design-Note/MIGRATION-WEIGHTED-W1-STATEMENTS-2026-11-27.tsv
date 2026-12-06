@@ -1,0 +1,102 @@
+file	declaration	old	new	reason
+Hk/Basic	Hk	abbrev Hkw n m k (Weight.one n) (completion of test functions)	abbrev WeightedWkpSpace volume (ContinuousWeight.one ⊤) 2 k (St m)	D2: no second weighted-space definition; completion = density theorem
+Hk/Basic	ofTestL_injective	Function.Injective (ofTestL k W)	deleted; use PDEResLib.WeightedWkpSpace.ofTestFunction_injective (new, Weighted/TestFunction.lean, any Ω, continuous weight)	general fact moved to library
+Hk/Basic	toL2one	Hk n m k →L[ℂ] L2 n m := sqrtIso ∘ toL2w	same type (new Hk); defined as MemLp.toLp transport (weight one measure = volume)	new space; Legacy sqrtIso/toL2w gone
+Hk/Basic	toL2one_ofTest	(U : testFns n m) toL2one k (ofTest U) = testToLp U.2	renamed toL2one_ofTestFunction; (U : 𝓓(⊤, St m)), RHS testToLp (isTest_testFunction U)	test functions = Mathlib TestFunction
+Hk/Basic	toL2one_injective	Function.Injective (toL2one k)	unchanged statement (new Hk)	mechanical
+Hk/Basic	SymmetricSystem.opTest	testFns n m →ₗ[ℂ] testFns n m	𝓓(⊤, St m) →ₗ[ℂ] 𝓓(⊤, St m)	Mathlib TestFunction
+Hk/Basic	SymmetricSystem.preOpHk	(k) (W : Weight n) : Hkw n m k W →ₗ.[ℂ] Hkw n m k W	(k) (w : ContinuousWeight ⊤) : WeightedWkpSpace volume w 2 k (St m) →ₗ.[ℂ] same	new space; no smoothness/derivative bounds needed (weaker)
+Hk/Basic	SymmetricSystem.preOpHk_apply	(W : Weight n) (U : testFns) ... = ofTest (S.opTest U)	(w : ContinuousWeight ⊤) (U : 𝓓) ... = ofTestFunction (S.opTest U)	mechanical
+Hk/Basic	hkInner (moved from Legacy Basic)	WeightedSobolev.hkInner k (W : Weight n) U V with iterPd	HyperbolicEquations.hkInner k (w : Sp n → ℝ) U V with iteratedFDeriv ℝ j U x (e_i)	energy functional in coordinates kept for the hyperbolic estimates; weight now a plain function
+Hk/Basic	hkNormSq (moved from Legacy Basic)	re (hkInner k W U U)	Σ_j Σ_i ∫ w x * ‖D^j U x (e_i)‖² (old hkNormSq_eq_sum_integral is now the definition; re_hkInner_self proves the old definition)	weight a plain function; iterPd removed
+Hk/Basic	norm_sq_ofTestFunction_eq_hkNormSq (new; replaces Legacy norm_ofTest_sq)	‖ofTest U : Hkw‖² = hkNormSq k W U	‖ofTestFunction U : WeightedWkpSpace volume w 2 k (St m)‖² = hkNormSq k w U, any continuous weight	bridge to the canonical norm
+Hk/Basic	inner_ofTestFunction_eq_hkInner (new; replaces Legacy PreHkw.inner_def / Generation.inner_ofTest)	⟪ofTest U, ofTest V⟫ = hkInner k W U V	same for any continuous weight w	bridge to canonical inner product
+Hk/Basic	iteratedFDeriv_cons_apply (new; replaces Legacy iterPd_cons)	(hU : ContDiff ℝ ∞ U) iterPd (cons a i) U x = fderiv (iterPd i U) x e_a	(hF : DifferentiableAt ℝ (iteratedFDeriv ℝ r F) x): D^{r+1} F x e_{cons a i} = pd a (fun y => D^r F y e_i) x	pointwise, minimal smoothness
+Hk/Basic	smulTest (new; replaces Legacy cutoffMul and HkWeighted.mulT)	cutoffMul χ (hχ : ContDiff ∞ χ ∧ HasCompactSupport χ) / mulT f (hf : ContDiff ∞ f) on testFns	smulTest f (hf : ContDiff ℝ ∞ f) : 𝓓 →ₗ[ℂ] 𝓓, x ↦ f x • U x (real smul)	one multiplication-by-function on test functions; compact support of χ not needed (weaker)
+Hk/Basic	instContinuousAddHkw/instT2SpaceHkw/instContinuousSMulHkw/instContinuousConstSMulHkw (new)	—	Prop-valued shortcut instances on WeightedWkpSpace volume w 2 k (St m)	generic instance search takes seconds and times out
+Hk/Energy	CoeffBound (moved from Legacy Leibniz, now HyperbolicEquations.CoeffBound)	contDiff : ContDiff ℝ ∞ a	contDiff : ContDiff ℝ k a	minimal finite order (weaker)
+Hk/Energy	SymmetricSystem.pd_iterPd_comm	(hF : ContDiff ∞ F) pd k (iterPd i F) = iterPd i (pd k F)	deleted; use PDEResLib.iteratedFDeriv_fderiv_apply_comm (Toolkit, pointwise, ContDiffAt (r+1))	duplicate of toolkit lemma
+Hk/Energy	SymmetricSystem.iterPd_pd	(hF : ContDiff ∞ F) iterPd i (pd k F) = iterPd (cons k i) F	renamed iteratedFDeriv_pd_apply (hF : ContDiffAt ℝ (r+1) F x) pointwise; old iterPd form kept TEMPORARILY in Legacy/Weighted/Leibniz.lean for LinearStability (InterpB, TimeDependent)	iterPd removed; minimal smoothness
+Hk/Energy	SymmetricSystem.commut	iterPd i (a·F) x - a x (iterPd i F x)	same with iteratedFDeriv ℝ r (·) x (e_i)	iterPd removed
+Hk/Energy	SymmetricSystem.continuous_commut	(ha : ContDiff ∞ a) (hF : ContDiff ∞ F)	(ha : ContDiff ℝ r a) (hF : ContDiff ℝ r F), r = |i|	minimal order (weaker)
+Hk/Energy	SymmetricSystem.iterPd_op	(hU : ContDiff ∞ U) iterPd i (S.op U) x = S.op (iterPd i U) x - (...)	renamed iteratedFDeriv_op_apply (hU : ContDiff ℝ (r+1) U)	minimal order (weaker); iterPd removed
+Hk/Energy	SymmetricSystem.hkNormSq_nonneg'/hkNormSq_mono/integral_le_hkNormSq	(W : Weight n)	(w : ContinuousWeight ⊤)	only positivity used (weaker)
+Hk/Energy	SymmetricSystem.hkNormSq_pd_le	(hU : ContDiff ∞ U) (j) (W) (k)	(j) (hU : ContDiff ℝ (j+1) U) (w : ContinuousWeight ⊤) (k)	minimal order (weaker); j moved before hU
+Hk/Energy	SymmetricSystem.integrable_weight_mul_norm_sq	(W : Weight n)	(w : ContinuousWeight ⊤)	only continuity used (weaker)
+Hk/Energy	SymmetricSystem.integrable_weight_inner	(W) (hF : Continuous F) (hV : IsTest V)	(w : ContinuousWeight ⊤) (hF) (hV : Continuous V) (hVc : HasCompactSupport V)	smoothness of V unused (weaker)
+Hk/Energy	SymmetricSystem.integral_re_weight_inner_op_le	(W : Weight n) (hW) (hV)	{w : Sp n → ℝ} (hg : WeightedL2.Good w) (hW) (hV)	only positivity + C^∞ (needed by WeightedL2.isTest_sqrt_smul); derivative bounds dropped (weaker)
+Hk/Energy	SymmetricSystem.pdT	testFns → testFns	𝓓 → 𝓓	Mathlib TestFunction
+Hk/Energy	SymmetricSystem.exists_integral_commut_le	(ha) (W : Weight n) (G : testFns → testFns) (hG)	(ha) (w : ContinuousWeight ⊤) (G : 𝓓 → 𝓓) (hG); proved with explicit commCst	weaker hypotheses
+Hk/Energy	SymmetricSystem.norm_commut_le (new; replaces Legacy norm_commutator_le_iteratedFDeriv + norm_commutator_le_sum)	(ha : CoeffBound) (hV : ContDiff ∞ V) bound ‖evalBil m‖ (2^j C) Σ‖D^r V‖	(ha) (hV : ContDiff ℝ j V) bound 2^j C Σ‖D^r V‖	via Weighted/Commutator norm_iteratedFDeriv_clm_apply_sub_le; minimal order
+Hk/Energy	SymmetricSystem.norm_commut_sq_le (replaces Legacy norm_commutator_sq_le)	(ha) (hV : ContDiff ∞ V); constant (‖evalBil m‖ 2^j C)² j (n+1)^j	(ha) (hV : ContDiff ℝ j V); constant commCst n j C = (2^j C)² j (n+1)^j	evalBil factor removed; minimal order
+Hk/Energy	SymmetricSystem.norm_sq_le_sum_norm_apply_single_sq (replaces Legacy norm_multilinear_sq_le)	‖f‖² ≤ n^r Σ ‖f e_i‖² (any normed G)	same, values in St m	via PDEResLib.norm_le_sum_norm_apply_single
+Hk/Energy	SymmetricSystem.integrable_weight_mul_norm_iteratedFDeriv_sq (replaces Legacy integrable_weight_mul_norm_iterPd_sq)	(W) (hV : ContDiff ∞ V) (hVc)	(w : ContinuousWeight ⊤) (V : 𝓓)	test functions bundled (same content)
+Hk/Energy	SymmetricSystem.commCst (moved from Generation)	commCst (n m j : ℕ) (C) = (‖evalBil m‖ (2^j C))² j (n+1)^j	commCst (n j : ℕ) (C) = (2^j C)² j (n+1)^j	evalBil factor gone (constant smaller)
+Hk/Energy	SymmetricSystem.integral_commut_le_cst (moved from Generation; replaces Legacy integral_commutator_le)	(ha) (W : Weight n) (hjk) (i) (V : testFns)	(ha) (w : ContinuousWeight ⊤) (hjk) (i) (V : 𝓓)	weaker
+Hk/Energy	SymmetricSystem.iterCst, hkCst (moved from Generation)	iterCst (n m j) C, hkCst (n m k) C	iterCst (n j) C, hkCst (n k) C	m no longer enters the constant
+Hk/Energy	SymmetricSystem.re_integral_iteratedFDeriv_op_le_cst (moved from Generation re_integral_iterPd_op_le_cst)	(W : Weight n) (hW) on testFns, iterPd	(w : ContinuousWeight ⊤) (hw : ContDiff ℝ ∞ w) (hW) on 𝓓, iteratedFDeriv	bundled Weight split; derivative bounds of w dropped (weaker)
+Hk/Energy	SymmetricSystem.exists_re_integral_iteratedFDeriv_op_le (was exists_re_integral_iterPd_op_le)	(W : Weight n) (hW)	(w : ContinuousWeight ⊤) (hw : ContDiff ℝ ∞ w) (hW); now derived from the _cst version	weaker
+Hk/Energy	SymmetricSystem.re_hkInner_op_le_cst (moved from Generation), exists_re_hkInner_op_le	(W : Weight n) (hW) (U : testFns); ∃ ω	(w : ContinuousWeight ⊤) (hw : ContDiff ℝ ∞ w) (hW) (U : 𝓓); ∃ K (bound variable renamed, ω is a ContDiff token)	weaker
+Hk/Mollifier	HkMollAux.norm_ofTest_sq_eq/inner_ofTest_eq/integral_sq_le_norm_sq/norm_ofTest_le_of_forall	testFns, ofTest, iterPd	𝓓, ofTestFunction, iteratedFDeriv ℝ j U x (e_i)	mechanical
+Hk/Mollifier	HkMollAux.IsBdd	(T : testFns →ₗ testFns)	(T : 𝓓 →ₗ 𝓓)	mechanical
+Hk/Mollifier	HkMollAux.preLin, HkMollAux.preOp	defs on PreHkw	deleted	replaced by WeightedWkpSpace.extendOfTestFunction
+Hk/Mollifier	HkMollAux.testOp	testOp T (h : IsBdd k k' T)	testOp k k' T := extendOfTestFunction ℂ (ofTestFunction ∘ₗ T) (boundedness only in lemmas)	library extension by continuity
+Hk/Mollifier	HkMollAux.testOp_ofTest, norm_testOp_le	testOp T h (ofTest U) = ofTest (T U); ‖testOp T h‖ ≤ C	testOp_ofTest T h U (h kept as hypothesis); norm_testOp_le T hC hb	mechanical
+Hk/Mollifier	HkMollAux.convT, mollT	testFns →ₗ testFns	𝓓 →ₗ 𝓓	mechanical
+Hk/Mollifier	HkMollAux.iterPd_convolution	(hκ) (hκc) (i) (U : testFns): function equality with iterPd	renamed iteratedFDeriv_convolution_apply, pointwise at x	iterPd removed
+Hk/Mollifier	HkMollAux.iterPd_cons_convolution	function equality	renamed iteratedFDeriv_cons_convolution_apply, pointwise	iterPd removed
+Hk/Mollifier	HkMollAux.integral_sq_iterPd_mollT_le	iterPd	renamed integral_sq_iteratedFDeriv_mollT_le	iterPd removed
+Hk/Mollifier	moll, moll_ofTest, norm_moll_le, inner_moll, tendsto_moll, toL2one_moll	Hk (completion), testFns	Hk (WeightedWkpSpace), 𝓓	mechanical
+Hk/Mollifier	exists_moll_up	∀ u, lower (Nat.le_succ k) (M u) = moll k ε u	∀ u, inclusion ℂ volume (one ⊤) 2 (St m) (Nat.le_succ k) (M u) = moll k ε u	Legacy lower = library inclusion
+Hk/Mollifier	HkMollAux.norm_iteratedFDeriv_cutoffMul_sq_le, norm_cutoffMul_le, exists_cutoffFn_bound, isBdd_cutMul	Leibniz bounds for cutoffMul on Hk	deleted	replaced by library WeightedWkpSpace.smulCLM / norm_smulCLM_apply_le
+Hk/Mollifier	HkMollAux.cutoffBound, norm_iteratedFDeriv_cutoffFn_le_cutoffBound, cutoffBound_le (new)	—	explicit derivative bound of χ_R used to build cutMul	needed for a uniform-in-R bound of smulCLM
+Hk/Mollifier	cutMul	testOp (cutoffMul χ_R) (isBdd_cutMul) on Hk	smulCLM ℂ volume one 2 k (St m) (χ_R smooth) (bound cutoffBound) on Hk	library multiplier
+Hk/Mollifier	cutMul_ofTest	= ofTest (cutoffMul (cutoffFn R) ⟨..⟩ U)	= ofTestFunction (smulTest (cutoffFn R) (contDiff_cutoffFn R) U)	smulTest replaces cutoffMul (equal functions)
+Hk/Mollifier	exists_norm_cutMul_le, tendsto_cutMul	Hk	Hk (new)	mechanical
+Hk/Friedrichs	exists_closure_eq_of_approx_inj	—	unchanged	—
+Hk/Friedrichs	private: isTest_coe, iterPdT, toL2one_ofTest', norm_toLpT_iterPdT_le, integral_inner_iterPd, iterPd_cons_eq, iterPdR, contDiff_iterPdR, hasCompactSupport_iterPdR, iterPdR_cons, iterPd_convolution, iterPd_kernel, iterPd_convolution_toL2one, integral_iterPd_mul_le	iterPd / testFns forms	deleted or renamed: isTest_testFunction (Basic), derivT, toL2one_ofTestFunction, norm_toLpT_derivT_le, integral_inner_iteratedFDeriv, iteratedFDeriv_cons_apply(_real), iteratedFDeriv_convolution_left, iteratedFDeriv_kernel, iteratedFDeriv_convolution_toL2one, integral_iteratedFDeriv_mul_le (constant 2C²+2 commCst n r C)	iterPd removed; evalBil factor gone
+Hk/Friedrichs	private exists_ext	via PreHkw completion	via extendOfTestFunction	library
+Hk/Friedrichs	private cutoffMul_eq_mulT	(hR : 0 < R) cutoffMul ... = mulT	renamed smulTest_eq_mulT (R) (no positivity needed)	weaker
+Hk/Friedrichs	private norm_toLpT_derivT_opTest_le (new)	—	extracted from exists_test_approx_hk	per-declaration heartbeat budget
+Hk/Friedrichs	mem_closure_preOpHk	∃ hU : U ∈ (S.preOpHk k (Weight.one n)).closure.domain, …	… (S.preOpHk k (ContinuousWeight.one ⊤)) …	mechanical
+Hk/Generation	commCst, integral_commut_le_cst, iterCst, hkCst, re_integral_iterPd_op_le_cst, re_hkInner_op_le_cst	in Generation	moved to Energy (see Energy rows)	explicit-constant versions now feed the existential ones (no duplicated proof)
+Hk/Generation	norm_iteratedFDeriv_cut_le, exists_cutSys_bound, cutSys, norm_cutSys_*, adjoint_op_cutSys_eq	—	unchanged statements (CoeffBound now ContDiff k)	mechanical
+Hk/Generation	integral_iterPd_op_sq_le	(W : Weight n) … iterPd; constant with commCst n m j C	renamed integral_iteratedFDeriv_op_sq_le, (w : ContinuousWeight ⊤); commCst n j C	weaker; iterPd removed
+Hk/Generation	exists_hkNormSq_op_le	(W : Weight n) (U : testFns)	(w : ContinuousWeight ⊤) (U : 𝓓)	weaker
+Hk/Generation	tL, toL2one_ofTest_eq	testFns	𝓓	mechanical
+Hk/Generation	inner_ofTest	⟪ofTest U, ofTest V⟫ = hkInner k W U V	deleted; = inner_ofTestFunction_eq_hkInner (Basic)	moved
+Hk/Generation	hkInner_zero_one	hkInner 0 (Weight.one n) U V = ∫ ⟪U, V⟫	hkInner 0 (ContinuousWeight.one ⊤) U V = ∫ ⟪U, V⟫	mechanical
+Hk/Generation	toL2w_lower, lower_injective	Legacy toL2w / lower	deleted	library toLp_inclusion used directly
+Hk/Generation	mollT	(hε) (U : testFns) : testFns (Generation-local def)	deleted; uses HkMollAux.mollT hε U	duplicate definition removed
+Hk/Generation	moll_ofTest_eq, integral_inner_mollT, mollUp_ofTest	testFns, lower	𝓓, inclusion ℂ volume one 2 (St m)	mechanical
+Hk/Generation	preToTest, opLin, exists_opLin_bound, opExt, opExt_ofTest	defs on PreHkw	deleted; replaced by HkMollAux.testOp (k+1) k T.opTest and isBdd_opTest (new)	library extension by continuity
+Hk/Generation	regOp	(T) (k) (h : ∃ c, ∀ U, ‖T.opLin k U‖ ≤ c * ‖U‖) (hε)	(T) (k) (hε) (boundedness only in lemmas)	h not needed for the definition
+Hk/Generation	regOp_ofTest', regOp_ofTest, re_inner_regOp_le, inner_toL2one_regOp	(h : ∃ c, ∀ U, ‖T.opLin k U‖ ≤ …)	(h : HkMollAux.IsBdd (k+1) k T.opTest)	equivalent boundedness hypothesis
+Hk/Generation	exists_opLin_bound_cutSys, exists_opLin_bound_cutSys_adjoint	∃ c, ∀ U, ‖(cutSys R).opLin k U‖ ≤ c ‖U‖	renamed isBdd_opTest_cutSys, isBdd_opTest_cutSys_adjoint : IsBdd (k+1) k (cutSys R).opTest	equivalent
+Hk/Generation	tendsto_moll_of_tendsto, tendsto_tL_adjoint	Hk, testFns	Hk, 𝓓 (proved via new generic tendsto_apply_of_tendsto)	mechanical
+Hk/Generation	tendsto_apply_of_tendsto, inner_eq_of_weak_clusterPt (new, generic Hilbert-space facts)	—	extracted	elaboration cost on concrete Hk
+Hk/Generation	exists_ofTest_of_domain	{W : Weight n}	{w : ContinuousWeight ⊤}	weaker
+Hk/Generation	weakGraphHk, closure_graph_preOpHk_subset, isClosable_preOpHk, re_inner_closure_preOpHk_le, exists_smul_sub_closure_eq, exists_c0Semigroup_hk	Weight.one n, testFns	ContinuousWeight.one ⊤, 𝓓	mechanical
+Hk/Generation	hW_one	‖S.A j x‖ * ‖fderiv (Weight.one n).toFun x‖ ≤ C * (Weight.one n).toFun x	same with ContinuousWeight.one ⊤	mechanical
+Hk/Generation	contDiff_one_weight (new)	—	ContDiff ℝ ∞ (ContinuousWeight.one ⊤)	replaces the bundled smoothness of Weight.one
+Hk/Weighted	HkWeighted.exists_norm_iteratedFDeriv_comp_div_le	(W : Weight n) {g} (hg) (k)	{w} (hg : WeightedL2.Good w) {k} (hwd : ∀ i ≤ k, ∃ C, ∀ x, ‖D^i w x‖ ≤ C w x) {g} (hgs)	bundled Weight split: only bounds up to order k (weaker)
+Hk/Weighted	HkWeighted.exists_norm_iteratedFDeriv_sqrt_le / inv_sqrt_le / log_le	(W : Weight n) (k)	(hg : Good w) {k} (hwd : orders ≤ k)	weaker
+Hk/Weighted	HkWeighted.contDiff_log_weight, norm_iteratedFDeriv_pdw_div_le, contDiff_pdw_div, contDiff_sqrtW, contDiff_inv_sqrtW	(W : Weight n)	{w} (hg : WeightedL2.Good w)	only positivity + smoothness
+Hk/Weighted	HkWeighted.exists_hkNormSq_smul_le	(k) (W₁ W₂ : Weight n) (hf : ContDiff ℝ ∞ f) (hCf) (U : testFns)	(k) (w₁ w₂ : ContinuousWeight ⊤) (hf : ContDiff ℝ k f) (hCf) (U : 𝓓)	weaker (finite order, continuous weights)
+Hk/Weighted	HkWeighted.pdSq, pdSq_nonneg, norm_iteratedFDeriv_sq_le, integrable_weight_pdSq, integral_weight_pdSq (moved from Legacy Rellich)	iterPd, Weight	iteratedFDeriv ℝ b U x (e_i), ContinuousWeight ⊤	Legacy helpers needed only here
+Hk/Weighted	HkWeighted.mulT, coe_mulT	defs on testFns	deleted; smulTest (Basic)	single definition
+Hk/Weighted	HkWeighted.mulH	(k) (W₁ W₂ : Weight n) f (hf) : Hkw W₁ →L Hkw W₂ (LinearMap.extendOfNorm)	(k) (w₁ w₂ : ContinuousWeight ⊤) f (hf) : WeightedWkpSpace w₁ →L WeightedWkpSpace w₂ (extendOfTestFunction)	mechanical
+Hk/Weighted	HkWeighted.mulH_ofTest	… = ofTest (mulT f hf U)	… = ofTestFunction (smulTest f hf U)	mechanical
+Hk/Weighted	HkWeighted.exists_hkNormSq_sqrt_smul_le / inv_sqrt_smul_le	(k) (W : Weight n)	{w : ContinuousWeight ⊤} {k} (hg : Good w) (hwd : orders ≤ k)	weaker
+Hk/Weighted	HkWeighted.mulT_inv_sqrt_mulT_sqrt / mulT_sqrt_mulT_inv_sqrt	(W) (U : testFns)	renamed smulTest_inv_sqrt_smulTest_sqrt / smulTest_sqrt_smulTest_inv_sqrt (hg) (U : 𝓓)	mechanical
+Hk/Weighted	HkWeighted.sqrtH, invSqrtH, sqrtH_ofTest, invSqrtH_ofTest, invSqrtH_sqrtH, sqrtH_invSqrtH, wIsoHk, wIsoHk_ofTest, wIsoHk_symm_ofTest	(m k) (W : Weight n)	(m k) (hg : WeightedL2.Good w) [+ (hwd : orders ≤ k) for the identities and wIsoHk]	bundled Weight split (weaker)
+Hk/Weighted	HkWeighted.good	(W : Weight n) : WeightedL2.Good W.toFun	deleted	Good is now a hypothesis
+Hk/Weighted	HkWeighted.exists_coeffBound_wSys_B	(W : Weight n) (hWA)	{w} (hg : Good w) (hwd : orders ≤ k) (hWA)	weaker
+Hk/Weighted	HkWeighted.opTest_wSys_mulT	(W) (U : testFns)	renamed opTest_wSys_smulTest (hg) (U : 𝓓)	mechanical
+Hk/Weighted	HkWeighted.preOpHk_eq_conj	(k) (W : Weight n)	(k) {w : ContinuousWeight ⊤} (hg) (hwd)	weaker
+Hk/Weighted	SymmetricSystem.exists_c0Semigroup_hkw	(W : Weight n) (hW) (hWA) : ∃ T : C0Semigroup ℂ (Hkw n m k W) …	(w : ContinuousWeight ⊤) (hw : ContDiff ℝ ∞ w) (hwd : ∀ i ≤ k, ∃ C, ∀ x, ‖D^i w x‖ ≤ C * w x) (hW) (hWA) : ∃ T : C0Semigroup ℂ (WeightedWkpSpace volume w 2 k (St m)) …	bundled Weight (all orders) split into smoothness + bounds up to order k (weaker)
+Hk/Weighted	SymmetricSystem.exists_stable_splitting_hkw	(W : Weight n) … hdiss with cutoffMul χ hχ U, Hkw	(w : ContinuousWeight ⊤) … hdiss with smulTest χ hχ.1 U (same function: real vs ℂ-cast scalar), WeightedWkpSpace	weaker (no smoothness of w); compact operator from library exists_isCompactOperator_smul
+Weighted/TestFunction	FrobeniusMultilinear.inner_eq_sum_inner_orthonormalBasis (new)	—	⟪A, B⟫_𝕜 = Σ_s ⟪A (b ∘ s), B (b ∘ s)⟫_𝕜 for any orthonormal basis b	general; needed for ℂ-valued coordinates
+Weighted/TestFunction	WeightedWkpSpace.ofTestFunction_injective (new)	—	Function.Injective ofTestFunction (any open Ω, continuous weight, Haar μ)	general (replaces Hk ofTestL_injective)
+Weighted/TestFunction	WeightedWkpSpace.inner_ofTestFunction_euclidean (new)	—	⟪φ, ψ⟫_𝕜 = Σ_j Σ_i ∫_Ω w ⟪∂ᵢφ, ∂ᵢψ⟫_𝕜 on ℝⁿ, 𝕜 = ℝ or ℂ, F any 𝕜-inner-product space	general; complex analogue of norm_sq_ofTestFunction_euclidean
+Legacy/Weighted/Leibniz	HyperbolicEquations.SymmetricSystem.iterPd_pd (moved here, transitional)	in Hk/Energy	unchanged statement, now in Legacy/Weighted/Leibniz.lean (+ imports Linear.Basic, IteratedFDerivSymmetry)	keeps LinearStability InterpB/TimeDependent building until W2; delete with Legacy

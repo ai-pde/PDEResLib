@@ -1,0 +1,14 @@
+kind	name	file	source	note
+def	Spectral.relativePerturbation	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Perturbation represented at a reference resolvent point
+theorem	Spectral.exists_compact_factor_of_graph	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Compact graph map gives ambient compact factor
+private def	Spectral.relativeFactor	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Compact factor of the shifted operator
+private theorem	Spectral.relativeFactor_compact	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Compactness at all reference resolvent points
+private theorem	Spectral.relativePerturbation_factor	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Factorization of the shifted operator
+private theorem	Spectral.hasResolventAt_relativePerturbation	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Explicit bounded inverse
+private theorem	Spectral.hasEigenvalue_relativePerturbation	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Eigenvector from compact Fredholm alternative
+private theorem	Spectral.relativePerturbation_resolvent_iff	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Resolvent criterion
+theorem	Spectral.finiteDimensional_range_rieszProjClosed_of_compact_resolvent_sub	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Finite rank from compact resolvent difference
+private theorem	Spectral.compact_resolvent_sub_relativePerturbation	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Compact resolvent difference
+theorem	Spectral.spectrum_relativePerturbation_discrete	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/RelativeCompact.lean	[11] Proposition 4.5	Countable isolated spectrum with finite Riesz multiplicity
+move and rename	Spectral.isCompactOperator_circleIntegral	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/CompactProjection.lean	[11] Proposition 4.5	Shared from QuasiCompact.qc_isCompactOperator_circleIntegral
+move and rename	Spectral.finiteDimensional_range_of_compact_idempotent	PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/CompactProjection.lean	[11] Proposition 4.5	Shared from QuasiCompact.qc_finiteDimensional_range

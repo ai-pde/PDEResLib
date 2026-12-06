@@ -1,0 +1,76 @@
+kind	name	file	source	hypotheses vs source	note
+move	KineticTheory.Boltzmann.Cutoff.weakCollision (was KineticTheory.Boltzmann.weakCollision)	KineticTheory/Boltzmann/Cutoff/Basic.lean	naive weak form; ADVW p.336, AMUXY 2008 p.2031	none (definition)	now E-valued test functions (decision 3, 4); old name now the cancellation form
+new	KineticTheory.Boltzmann.CollisionKernel.B_nonneg	KineticTheory/Boltzmann/Basic.lean	-	-	
+new	Continuous.postVel, Continuous.postVelStar (fun_prop)	KineticTheory/Boltzmann/Basic.lean	-	-	
+new	KineticTheory.Boltzmann.CollisionKernel.measurable_B_comp	KineticTheory/Boltzmann/Basic.lean	-	Measurable Φ, b	
+new	KineticTheory.Boltzmann.inner_div_norm_eq_inner_inv_smul	KineticTheory/Boltzmann/CollisionGeometry/Geometry.lean	collision geometry	|σ| = 1	cos θ = ⟪ẑ,σ⟫
+new	KineticTheory.Boltzmann.abs_inner_div_norm_le_one	KineticTheory/Boltzmann/CollisionGeometry/Geometry.lean	collision geometry	|σ| = 1	|cos θ| ≤ 1
+new	KineticTheory.Boltzmann.one_sub_inner_div_norm_nonneg	KineticTheory/Boltzmann/CollisionGeometry/Geometry.lean	collision geometry	|σ| = 1	1 − cos θ ≥ 0
+new	KineticTheory.Boltzmann.norm_postVelStar_zero_sq_eq	KineticTheory/Boltzmann/CollisionGeometry/Geometry.lean	collision geometry	|σ| = 1	|v′−v|² = |u|²(1−cos θ)/2
+new	KineticTheory.Boltzmann.norm_postVelStar_zero_le	KineticTheory/Boltzmann/CollisionGeometry/Geometry.lean	collision geometry	|σ| = 1	|v′−v| ≤ |u|
+new	PDEResLib.lintegral_lintegral_toSphere_swap	Toolkit/MeasureTheory/SphereIntegrals.lean	polar exchange (u,σ)↦(|u|σ,û)	F measurable, E nontrivial	core of the pre/post-collisional change of variables
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer	KineticTheory/Boltzmann/WeakForm.lean	ADVW (10)	= ADVW (10) + measurability of b	structure: measurable_ang, integrable (∀ unit e)
+new	KineticTheory.Boltzmann.CollisionKernel.angularTruncation	KineticTheory/Boltzmann/WeakForm.lean	AMUXY 2008 JFA §4 b_δ = χ(θ>δ)b	-	ang := Boltzmann.angularTruncation (fun _ t => b t) ε 0 (one notion with Cancellation.lean)
+new	KineticTheory.Boltzmann.CollisionKernel.angularTruncation_B	KineticTheory/Boltzmann/WeakForm.lean	-	-	link: (K.angularTruncation ε).B = angularTruncation (Φ·b) ε |z| cos θ
+new	KineticTheory.Boltzmann.measurable_B_sphere	KineticTheory/Boltzmann/WeakForm.lean	-	Measurable b	
+new	KineticTheory.Boltzmann.momentumTransfer	KineticTheory/Boltzmann/WeakForm.lean	design note D2 (M(z))	-	localized at |v′−v| ≤ 1 (decision 2); scalar component only
+new	KineticTheory.Boltzmann.angularRemainder	KineticTheory/Boltzmann/WeakForm.lean	design note D2	-	
+new	KineticTheory.Boltzmann.remainderWeight	KineticTheory/Boltzmann/WeakForm.lean	-	-	w(z) = ∫ B min(|v′−v|²,1) dσ; the moment weight of the truncation theorem
+new	KineticTheory.Boltzmann.weakCollision	KineticTheory/Boltzmann/WeakForm.lean	design note D2 (cancellation form); AMUXY 2010 after (2.1.3)	-	canonical weak form (decision 3)
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integrable_ang_mul	KineticTheory/Boltzmann/WeakForm.lean	-	FMT (ADVW (10))	
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integrable_B_smul	KineticTheory/Boltzmann/WeakForm.lean	-	FMT (ADVW (10))	domination by B(1−cos θ)
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integrable_momentumTransfer_integrand	KineticTheory/Boltzmann/WeakForm.lean	-	FMT (ADVW (10))	junk-free M
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integrable_remainderWeight_integrand	KineticTheory/Boltzmann/WeakForm.lean	-	FMT (ADVW (10))	
+new	KineticTheory.Boltzmann.remainderWeight_nonneg	KineticTheory/Boltzmann/WeakForm.lean	-	-	
+new	KineticTheory.Boltzmann.norm_sub_sub_ite_fderiv_le	KineticTheory/Boltzmann/WeakForm.lean	-	-	Taylor bound, W^{2,∞}
+new	KineticTheory.Boltzmann.integral_ite_B_smul_neg_postVelStar_eq	KineticTheory/Boltzmann/WeakForm.lean	azimuthal symmetry (F0)	integrability of B 1_p	general condition p on |v′−v|
+new	KineticTheory.Boltzmann.integral_indicator_B_smul_postVel_sub_eq	KineticTheory/Boltzmann/WeakForm.lean	-	integrability of B 1_{|v′−v|≤1}	∫ B 1 (v′−v) dσ = M(z)
+new	KineticTheory.Boltzmann.integral_B_smul_sub_eq	KineticTheory/Boltzmann/WeakForm.lean	-	σ ↦ B integrable, φ continuous, E complete	pointwise cancellation identity, any linear L
+new	KineticTheory.Boltzmann.Cutoff.IsGradCutoff.integrable_B	KineticTheory/Boltzmann/WeakForm.lean	-	Grad cutoff	
+new	KineticTheory.Boltzmann.weakCollision_eq_cutoff_weakCollision	KineticTheory/Boltzmann/WeakForm.lean	deliverable (b)	IsGradCutoff, φ continuous, E complete; no hypothesis on f, g	weaker than needed by any source
+new	KineticTheory.Boltzmann.CollisionKernel.angularTruncation_ang_le	KineticTheory/Boltzmann/WeakForm.lean	-	-	
+new	KineticTheory.Boltzmann.CollisionKernel.angularTruncation_B_le	KineticTheory/Boltzmann/WeakForm.lean	-	-	
+new	KineticTheory.Boltzmann.CollisionKernel.measurable_angularTruncation_ang	KineticTheory/Boltzmann/WeakForm.lean	-	-	
+new	KineticTheory.Boltzmann.CollisionKernel.eventually_angularTruncation_ang_eq	KineticTheory/Boltzmann/WeakForm.lean	-	-	
+new	KineticTheory.Boltzmann.CollisionKernel.isGradCutoff_angularTruncation	KineticTheory/Boltzmann/WeakForm.lean	AMUXY 2008 JFA §4	FMT, ε > 0	b 1_{θ>ε} ≤ b(1−cos θ)/(1−cos ε)
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.angularTruncation	KineticTheory/Boltzmann/WeakForm.lean	-	FMT	
+new	KineticTheory.Boltzmann.stronglyMeasurable_angularRemainder	KineticTheory/Boltzmann/WeakForm.lean	-	Measurable Φ, b (+ φ, Dφ continuous)	
+new	KineticTheory.Boltzmann.measurable_momentumTransfer	KineticTheory/Boltzmann/WeakForm.lean	-	Measurable Φ, b (+ φ, Dφ continuous)	
+new	KineticTheory.Boltzmann.measurable_remainderWeight	KineticTheory/Boltzmann/WeakForm.lean	-	Measurable Φ, b (+ φ, Dφ continuous)	
+new	KineticTheory.Boltzmann.norm_angularRemainder_le	KineticTheory/Boltzmann/WeakForm.lean	-	φ ∈ W^{2,∞}	|R| ≤ max(L,2|φ|∞) B min(|v′−v|²,1)
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integrable_angularRemainder	KineticTheory/Boltzmann/WeakForm.lean	junk-freeness	FMT, φ ∈ W^{2,∞} (φ bdd, Dφ Lipschitz)	
+new	KineticTheory.Boltzmann.norm_integral_angularRemainder_le	KineticTheory/Boltzmann/WeakForm.lean	-	FMT, K′ ≤ K, φ ∈ W^{2,∞}	
+new	KineticTheory.Boltzmann.norm_momentumTransfer_le	KineticTheory/Boltzmann/WeakForm.lean	-	FMT for K, K′, K′ ≤ K	|M(z)| ≤ |z|⁻¹ w(z)
+new	KineticTheory.Boltzmann.eventually_angularRemainder_angularTruncation_eq	KineticTheory/Boltzmann/WeakForm.lean	-	none	exact for each σ (σ = ẑ: integrand 0)
+new	KineticTheory.Boltzmann.eventually_momentumTransfer_integrand_angularTruncation_eq	KineticTheory/Boltzmann/WeakForm.lean	-	none	exact for each σ (σ = ẑ: integrand 0)
+new	KineticTheory.Boltzmann.tendsto_momentumTransfer_angularTruncation	KineticTheory/Boltzmann/WeakForm.lean	-	FMT	
+new	KineticTheory.Boltzmann.tendsto_integral_angularRemainder_angularTruncation	KineticTheory/Boltzmann/WeakForm.lean	-	FMT, φ ∈ W^{2,∞}	
+new	KineticTheory.Boltzmann.tendsto_weakCollision_angularTruncation	KineticTheory/Boltzmann/WeakForm.lean	deliverable (a); AMUXY 2010 after (2.1.3), AMUXY 2008 p.2031	FMT + Measurable Φ; f, g AEMeasurable; φ ∈ W^{2,∞} (differentiable, φ, Dφ bounded, Dφ Lipschitz), E complete; f(v⋆)g(v)(1+|v−v⋆|⁻¹)w(v−v⋆) integrable	moment: same order (γ+2s)⁺ as AMUXY 2010 Thm 2.1 for AMUXY kernels (paper computation, not formalized); joint condition weaker than f, g ∈ L¹_{(γ+2s)⁺}
+new	KineticTheory.Boltzmann.CollisionKernel.exists_integral_ang_mul_one_sub_eq	KineticTheory/Boltzmann/WeakForm.lean	ADVW (10) constant c_b	-	direction independence (rotation invariance)
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.remainderWeight_le	KineticTheory/Boltzmann/WeakForm.lean	-	FMT	w(z) ≤ (c_b/2) Φ(|z|)|z|²
+new	KineticTheory.Boltzmann.tendsto_weakCollision_angularTruncation_of_integrable_kin_mul	KineticTheory/Boltzmann/WeakForm.lean	deliverable (a), explicit moment	as main theorem but moment f⋆ g Φ(|z|)(|z|+|z|²)	stronger than AMUXY 2010 for γ+2s < 2; kernel-independent
+new	KineticTheory.Boltzmann.momentumTransferCrossSection	KineticTheory/Boltzmann/Conservation.lean	ADVW (10) cross-section Λ(z)	-	Λ(z) = c_b Φ(|z|), z ≠ 0
+new	KineticTheory.Boltzmann.momentumTransferCrossSection_eq_mul_kin	KineticTheory/Boltzmann/Conservation.lean	-	-	
+new	KineticTheory.Boltzmann.momentumTransferCrossSection_neg	KineticTheory/Boltzmann/Conservation.lean	-	-	
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integrable_B_mul_one_sub	KineticTheory/Boltzmann/Conservation.lean	-	FMT	
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integrable_ite_not_le_one	KineticTheory/Boltzmann/Conservation.lean	-	FMT	B 1_{|v′−v|>1} integrable
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integrable_ite_not_le_one_smul	KineticTheory/Boltzmann/Conservation.lean	-	FMT	
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integral_angularRemainder_inner_add	KineticTheory/Boltzmann/Conservation.lean	-	FMT	inner integrals for ⟪e,·⟫ = −½Λ⟪e,v−v⋆⟫
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.integral_angularRemainder_norm_sq_add	KineticTheory/Boltzmann/Conservation.lean	-	FMT	= ½Λ(|v⋆|²−|v|²)
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.weakCollision_inner	KineticTheory/Boltzmann/Conservation.lean	conservation laws	FMT; no hypothesis on f, g	closed form
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.weakCollision_norm_sq	KineticTheory/Boltzmann/Conservation.lean	conservation laws	FMT; no hypothesis on f, g	closed form
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.weakCollision_inner_add_swap	KineticTheory/Boltzmann/Conservation.lean	conservation laws	FMT; f⋆gΛ⟪e,v−v⋆⟫ integrable	deliverable (c): momentum for Q(f,g)+Q(g,f)
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.weakCollision_norm_sq_add_swap	KineticTheory/Boltzmann/Conservation.lean	conservation laws	FMT; f⋆gΛ(|v⋆|²−|v|²) integrable	deliverable (c): energy for Q(f,g)+Q(g,f)
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.weakCollision_self_inner	KineticTheory/Boltzmann/Conservation.lean	conservation laws	FMT; integrability	Q(f,f) momentum
+new	KineticTheory.Boltzmann.HasFiniteMomentumTransfer.weakCollision_self_norm_sq	KineticTheory/Boltzmann/Conservation.lean	conservation laws	FMT; integrability	Q(f,f) energy
+new	KineticTheory.Boltzmann.weakCollision_const	KineticTheory/Boltzmann/Conservation.lean	conservation laws	none	deliverable (c): mass, every K, f, g
+new	KineticTheory.Boltzmann.lintegral_lintegral_eq_center	KineticTheory/Boltzmann/CollisionGeometry/Involution.lean	center of mass	G measurable	
+new	KineticTheory.Boltzmann.lintegral_kernel_mul_exchange	KineticTheory/Boltzmann/CollisionGeometry/Involution.lean	pre/post-collisional change of variables (ADVW §2; Villani review)	Measurable Φ, b, H; any d	unit Jacobian, no choice of k at v = v⋆
+new	KineticTheory.Boltzmann.CollisionKernel.collisionMeasure	KineticTheory/Boltzmann/CollisionGeometry/Involution.lean	-	-	B dσ dv⋆ dv
+new	KineticTheory.Boltzmann.collisionPair, continuous_collisionPair	KineticTheory/Boltzmann/CollisionGeometry/Involution.lean	-	-	
+new	KineticTheory.Boltzmann.map_collisionPair_eq	KineticTheory/Boltzmann/CollisionGeometry/Involution.lean	-	Measurable Φ, b	image-measure form
+new	KineticTheory.Boltzmann.integral_comp_collisionPair_eq	KineticTheory/Boltzmann/CollisionGeometry/Involution.lean	-	Measurable Φ, b, Ψ strongly measurable	Bochner form, no integrability
+new	KineticTheory.Boltzmann.integrable_comp_collisionPair_iff	KineticTheory/Boltzmann/CollisionGeometry/Involution.lean	-	same	
+new	KineticTheory.Boltzmann.integral_collisionMeasure, integrable_collisionMeasure_iff	KineticTheory/Boltzmann/CollisionGeometry/Involution.lean	-	Measurable Φ, b	
+new	KineticTheory.Boltzmann.Cutoff.integral_collision_smul_eq_cutoff_weakCollision	KineticTheory/Boltzmann/Cutoff/StrongForm.lean	deliverable (b) link to Q⁺ − gLf	Measurable Φ, b, f, g; φ continuous bounded; ∫∫∫ B|f⋆ g| < ∞ (no Grad cutoff needed)	f, g Measurable (not AE): a.e. classes have measurable representatives
+new	KineticTheory.Boltzmann.Cutoff.weakCollision_eq_integral_collision	KineticTheory/Boltzmann/Cutoff/StrongForm.lean	deliverable (b)	+ IsGradCutoff	

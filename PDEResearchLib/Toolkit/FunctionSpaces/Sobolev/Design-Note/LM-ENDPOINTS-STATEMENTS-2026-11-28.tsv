@@ -1,0 +1,19 @@
+kind	name	old hypotheses	new hypotheses	file	note
+weakened	GelfandTriple.MemW.exists_continuousOn_norm_sq_eq	[p.HolderConjugate q] (hab : a < b) (hp : p ≠ ⊤) (hq : q ≠ ⊤) (h : G.MemW a b p q u w)	[p.HolderConjugate q] (hab : a < b) (h : G.MemW a b p q u w)	Toolkit/FunctionSpaces/TimeDependent/LionsMagenes.lean	endpoints (1,∞), (∞,1) now covered; conclusion unchanged; proof rewritten (L¹ average term, bounded×→0 cross term, DCT along a.e. subsequence)
+weakened	GelfandTriple.MemW.continuousOn_continuousRep	(hab) (hp : p ≠ ⊤) (hq : q ≠ ⊤) (h)	(hab) (h)	Toolkit/FunctionSpaces/TimeDependent/LionsMagenes.lean	[p.HolderConjugate q] kept
+weakened	GelfandTriple.MemW.continuousRep_ae_eq	(hab) (hp) (hq) (h)	(hab) (h)	Toolkit/FunctionSpaces/TimeDependent/LionsMagenes.lean	
+weakened	GelfandTriple.MemW.norm_continuousRep_sq_eq	(hab) (hp) (hq) (h) (hs) (ht)	(hab) (h) (hs) (ht)	Toolkit/FunctionSpaces/TimeDependent/LionsMagenes.lean	
+weakened	GelfandTriple.MemW.norm_continuousRep_sq_le	(hab) (hp) (hq) (h) (ht)	(hab) (h) (ht)	Toolkit/FunctionSpaces/TimeDependent/LionsMagenes.lean	sup bound; for p = ∞ the factor (b-a)^(-p.toReal⁻¹) is 1
+unchanged	GelfandTriple.continuousRep_spec	no finiteness hypotheses	no finiteness hypotheses	Toolkit/FunctionSpaces/TimeDependent/LionsMagenes.lean	listed in brief; never had hp/hq
+weakened	GelfandTriple.MemW.norm_continuousRep_sq_sub_eq	(hab) (hp) (hq) (h) (hs) (ht)	(hab) (h) (hs) (ht)	Toolkit/FunctionSpaces/TimeDependent/Calculus.lean	
+weakened	GelfandTriple.MemW.absolutelyContinuousOnInterval_norm_sq	(hab) (hp) (hq) (h)	(hab) (h)	Toolkit/FunctionSpaces/TimeDependent/Calculus.lean	
+weakened	GelfandTriple.MemW.ae_hasDerivAt_norm_sq	(hab) (hp) (hq) (h)	(hab) (h)	Toolkit/FunctionSpaces/TimeDependent/Calculus.lean	
+weakened	GelfandTriple.MemW.hasWeakLineDeriv_norm_sq	(hab) (hp) (hq) (h)	(hab) (h)	Toolkit/FunctionSpaces/TimeDependent/Calculus.lean	
+weakened	GelfandTriple.MemW.inner_continuousRep_eq	(hab) (hp) (hq) (h₁) (h₂) (hs) (ht)	(hab) (h₁) (h₂) (hs) (ht)	Toolkit/FunctionSpaces/TimeDependent/Calculus.lean	
+added	TimeDependent.tendsto_integral_norm_mul_norm	—	[p.HolderConjugate q] (hg : MemLp g p μ) (hF : ∀ n, MemLp (F n) q μ) (hFae : Fₙ → 0 a.e.) (hM : ∀ n, ‖Fₙ‖_q.toReal ≤ M) (hFq : q ≠ ⊤ → ‖Fₙ‖_q → 0) ⊢ ∫ ‖Fₙ‖‖g‖ → 0	Toolkit/FunctionSpaces/TimeDependent/Basic.lean	new helper (Hölder for q<∞, DCT for q=∞)
+added	TimeDependent.eLpNorm_restrict_normed_convolution_le	—	(φ : ContDiffBump 0) (hK : MeasurableSet K) (hKΩ : K ⊆ shrinkOpens Ω φ.rOut) (hp : 1 ≤ p) (hf : AEStronglyMeasurable f (volume.restrict Ω)) ⊢ ‖φ ⋆ f‖_{Lᵖ(K)} ≤ ‖f‖_{Lᵖ(Ω)}	Toolkit/FunctionSpaces/TimeDependent/LionsMagenes.lean	new helper on ℝ; general-E version would belong in Toolkit/MeasureTheory/Convolution/Mollifier.lean (not my lane)
+caller	Galerkin/Abstract/Parabolic/Pointwise.lean	exists_continuousOn_norm_sq_eq hT ENNReal.ofNat_ne_top ENNReal.ofNat_ne_top	exists_continuousOn_norm_sq_eq hT	Galerkin/Abstract/Parabolic/Pointwise.lean	p = q = 2
+caller	Galerkin/Abstract/Parabolic/Uniqueness.lean	same	same	Galerkin/Abstract/Parabolic/Uniqueness.lean	p = q = 2
+caller	Galerkin/Abstract/Parabolic/EnergyBound.lean	same	same	Galerkin/Abstract/Parabolic/EnergyBound.lean	p = q = 2
+caller	Galerkin/Abstract/Hyperbolic/SecondOrder/Pointwise.lean	same	same	Galerkin/Abstract/Hyperbolic/SecondOrder/Pointwise.lean	p = q = 2
+caller	Galerkin/Abstract/Hyperbolic/SecondOrder/UniquenessPrincipal.lean	same	same	Galerkin/Abstract/Hyperbolic/SecondOrder/UniquenessPrincipal.lean	p = q = 2

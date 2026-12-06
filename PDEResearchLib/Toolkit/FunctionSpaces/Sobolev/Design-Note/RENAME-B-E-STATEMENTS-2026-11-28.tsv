@@ -1,0 +1,8 @@
+kind	old_name	new_name	file	rule	note
+rename	EllipticRegularity.holder_unit_decay	EllipticRegularity.exists_le_of_half_volume_le_of_isNonlocalPucciSuper	EllipticRegularity/Abstract/Nonlocal/Viscosity/HolderProof.lean	3	step of the Hölder estimate, named after its statement; signature rewrapped only
+rename	EllipticRegularity.holder_unit_decay_growth	EllipticRegularity.exists_le_of_half_volume_le_of_isNonlocalPucciSuper_of_growth	EllipticRegularity/Abstract/Nonlocal/Viscosity/HolderProof.lean	3	
+rename	EllipticRegularity.holder_iterate	EllipticRegularity.exists_oscillation_decay_of_isNonlocalPucci	EllipticRegularity/Abstract/Nonlocal/Viscosity/HolderProof.lean	3	
+rename	KineticTheory.Implosion.Background.TopIBP.gauss_cs	KineticTheory.Implosion.Background.TopIBP.integrable_mul_and_abs_integral_mul_le	KineticTheory/Implosion/CrossTerms/TopIBPKernel.lean	3	cs = Cauchy-Schwarz initials
+rename	KineticTheory.Implosion.Background.CrossAux.kernel_cs	KineticTheory.Implosion.Background.CrossAux.exists_abs_integral_mul_le_of_abs_le_kerW	KineticTheory/Implosion/CrossTerms/Moments.lean	3	
+rename	KineticTheory.Implosion.Background.CrossAux.cs_aux	KineticTheory.Implosion.Background.CrossAux.abs_add_le_sqrt_mul_sqrt	KineticTheory/Implosion/CrossTerms/MicroForcing.lean	3	docstring added (had none)
+namespace	CaratheodoryFull	CaratheodoryExistence	Toolkit/ODE/CaratheodoryExistence.lean	3	Full suffix was a leftover; plain Caratheodory clashes with Mathlib; stale header rewritten

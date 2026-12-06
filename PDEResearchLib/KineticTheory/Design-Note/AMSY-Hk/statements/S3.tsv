@@ -1,0 +1,201 @@
+kind	name	file	source [11] / DMS	content	hypotheses vs paper
+theorem	C0Semigroup.re_inner_apply_le_of_lyapunov	Boltzmann/Papers/AMSY-Hk/Spectral/Hypocoercivity.lean	—	quadratic Lyapunov functional decays along all trajectories	generic
+theorem	C0Semigroup.norm_sub_starProjection_apply_le	Boltzmann/Papers/AMSY-Hk/Spectral/Hypocoercivity.lean	DMS / zero mode of §4.1	conservation P(Gf)=0 + gap ⇒ ‖(1-P)S t f‖ ≤ e^{-λt}‖(1-P)f‖	generic
+theorem	C0Semigroup.norm_apply_le_of_hypocoercive	Boltzmann/Papers/AMSY-Hk/Spectral/Hypocoercivity.lean	DMS 2015 Thm 2 (generalized)	abstract: DMS (H1),(H2)+(H3) replaced by macro coercivity with compensator A; (H4) weakened to √D(f) bound	generic Hilbert space; DMS (H3) dropped, (H4) in the weaker √D(f) form; needs the macroscopic transport B = (1−P)TP bounded (finite-dim. null space)
+def	waveVector	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The wave vector `n ∈ ℤᵈ` as a velocity, `(n₁, …, n_d)`.	auxiliary
+theorem	inner_waveVector	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+def	transportSymbol	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The symbol `-2πi ⟪n, v⟫` of the transport on the `n`-th mode.	auxiliary
+def	transportSymbolCLM	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The symbol as a real-linear map of the velocity.	auxiliary
+theorem	transportSymbolCLM_apply	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	continuous_transportSymbol	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	re_transportSymbol	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	conj_transportSymbol	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	norm_transportSymbol_le	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+def	transportGroup	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The transport group `e^{-2πi t ⟪n, v⟫}` on `L²(ℝᵈ; ℂ)`, a unitary multiplication group.	auxiliary
+def	transportOp	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The transport `Aₙ f = -2πi ⟪n, v⟫ f` on its maximal domain `{f | ⟪n, v⟫ f ∈ L²}`, as the generator of the transport group.	auxiliary
+theorem	mem_transportOp_domain_iff	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	coeFn_transportOp	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	inner_transportOp_left	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	`Aₙ` is skew-symmetric: `⟪Aₙ φ, g⟫ = -⟪φ, Aₙ g⟫`.	auxiliary
+theorem	re_inner_transportOp_self	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	`re ⟪Aₙ φ, φ⟫ = 0`.	auxiliary
+theorem	hasTemperateGrowth_transportSymbol	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+def	transportSchwartz	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The transport on Schwartz functions.	auxiliary
+theorem	transportSchwartz_apply	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	toLp_mem_transportOp_domain	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	transportOp_toLp	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	On Schwartz functions, `Aₙ` is the Schwartz transport.	auxiliary
+def	modeTestSpace	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The test space `D(T) ∩ D(Aₙ)` of the weak mode operator.	auxiliary
+abbrev	ModePairSpace	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The pair space `L²(µ_B) × L²(ℝᵈ)` of the weak formulation.	auxiliary
+def	modeTestOp	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The test operator `φ ↦ (T φ, Aₙ φ)` on `D(T) ∩ D(Aₙ)`.	auxiliary
+def	modeGraphOp	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The graph map `f ↦ (T f, f)` on the form domain.	auxiliary
+def	modeOperatorDomain	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The domain `{f ∈ D(T) | (T f, f) ∈ D((T, Aₙ)†)}` of the mode operator.	auxiliary
+def	modeOperator	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	§4.1, L(µ)−v·∇ₓ on mode n (Prop 4.3)	weak (maximal) realization L(µ) − 2πi v·n via form of L(µ)	none (definition)
+theorem	modeOperator_domain	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	modeOperator_domain_le	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	modeGraphOp_apply	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	inner_modeTestOp	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	mem_modeOperator_domain_iff	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+def	modeOperatorFormElem	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	The domain of `Lₙ` lies in the form domain; the form-domain element of `f ∈ D(Lₙ)`.	auxiliary
+theorem	modeOperator_apply	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	dense_modeTestSpace	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	auxiliary	auxiliary
+theorem	schwartzCore_le_modeTestSpace	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	—	Schwartz functions are test functions.	auxiliary
+theorem	inner_modeOperator	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	§4.1	weak identity ⟪φ,Lₙf⟫ = −⟪Tφ,Tf⟫ − ⟪Aₙφ,f⟫	(H↑)
+theorem	mem_modeOperator_domain_of	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	§4.1	converse of weak identity	(H↑)
+theorem	modeOperator_eq_add	Boltzmann/Papers/AMSY-Hk/Spectral/ModeOperator.lean	§4.1	Lₙ ⊇ L(µ) + Aₙ on D(L(µ)) ∩ D(Aₙ)	(H↑) upper kernel hyps only
+theorem	norm_macroBasisL2	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	auxiliary	auxiliary; S3b: moved from ModeGeneration
+theorem (removed S3b)	exists_lintegral_bracket_le	Boltzmann/Papers/AMSY-Hk/Spectral/ModeGeneration.lean	§1 coercivity (L²_{s+γ/2} gain)	S3b: generalized to exists_lintegral_bracket_rpow_le (CutoffStability, weight ⟨v⟩^{γ+2s}); the ⟨v⟩ version is no longer used	S3b: replaced; the new statement needs only (H↓) without tail bound (weaker than paper)
+theorem (removed S3b)	ofReal_abs_re_inner_transportOp_le	Boltzmann/Papers/AMSY-Hk/Spectral/ModeGeneration.lean	—	The transport pairing is controlled in `L²(⟨v⟩)`: `|re ⟪Aₙ φ, f⟫| ≤ 2π |n| ‖φ - f‖_{L²(⟨v⟩)} ‖f‖_{L²(⟨v⟩)}`, since `re ⟪Aₙ f, f⟫ = 0`.	auxiliary; S3b: deleted (served only the γ+2s ≥ 1 route)
+theorem	exists_seq_schwartz_tendsto	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	Every element of the form domain is a graph-norm limit of Schwartz functions.	auxiliary; S3b: moved from ModeGeneration
+theorem	re_inner_modeOperator_self	Boltzmann/Papers/AMSY-Hk/Spectral/ModeGeneration.lean	Prop 4.3 (dissipativity)	re⟪Lₙf,f⟫ = −‖Tf‖²	(H↓) with hγ : 0 ≤ γ+2s (weaker than paper); S3b: γ+2s ≥ 1 removed
+theorem	exists_sub_modeOperator_eq	Boltzmann/Papers/AMSY-Hk/Spectral/ModeGeneration.lean	Prop 4.3 (range, replaces viscosity Lax–Milgram)	1 − Lₙ onto (Lions projection lemma)	(H↑) only
+theorem	exists_modeSemigroup	Boltzmann/Papers/AMSY-Hk/Spectral/ModeGeneration.lean	Prop 4.3 / Cor 4.2 (generation, mode n)	Lₙ generates a contraction semigroup	(H↓) with hγ : 0 ≤ γ+2s (weaker than paper); S3b: γ+2s ≥ 1 removed
+theorem	integral_maxwellian_mul_inner_sub_sq_mul_norm_sub_pow_four	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	∫M⟪a,v−u⟫²|v−u|⁴ = ρθ³(d+2)(d+4)|a|²	—
+theorem	integral_maxwellian_mul_inner_sub_sq_mul_inner_sub_sq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	∫M⟪a,v−u⟫²⟪b,v−u⟫² = ρθ²(|a|²|b|²+2⟪a,b⟫²)	—
+theorem	integral_maxwellian_mul_of_odd	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	odd moments of centred Maxwellian vanish	—
+theorem	integral_maxwellian_mul_inner_mul_quad_mul_quad	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	`∫ M ⟪a, v⟫ (α + ⟪β, v⟫ + γ|v|²)(α' + ⟪β', v⟫ + γ'|v|²) = ⟪a, β⟫ (α' + (d + 2) γ') + ⟪a, β'⟫ (α + (d + 2) γ)` for the standard Maxwellian.	auxiliary
+theorem	integral_maxwellian_mul_inner_sq_mul_quad_sq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	`∫ M ⟪a, v⟫² (α + ⟪β, v⟫ + γ|v|²)² = |a|² (α² + 2(d + 2) α γ + (d + 2)(d + 4) γ²) + |a|² |β|² + 2 ⟪a, β⟫²` for the standard Maxwellian.	auxiliary
+def	quadA	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	Constant coefficient of `Σᵢ cᵢ pᵢ`, for the hydrodynamic polynomials `pᵢ` at `(u, θ) = (0, 1)`.	auxiliary
+def	quadB	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	Linear coefficient of `Σᵢ cᵢ pᵢ`.	auxiliary
+def	quadC	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	Quadratic coefficient of `Σᵢ cᵢ pᵢ`.	auxiliary
+theorem	sum_mul_hydroPoly	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	quadA_eq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	quadC_eq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	quadB_apply	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	inner_quadB	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	norm_quadB_sq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	quadA_add_three_mul_quadC	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	sum_sq_eq_quad	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	`Σᵢ cᵢ² = (α + 3γ)² + |β|² + 6 γ²` for `Σᵢ cᵢ pᵢ = α + ⟪β, v⟫ + γ |v|²`.	auxiliary
+def	transportCoeff	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	The macroscopic transport coefficient `∫ M ⟪a, v⟫ pᵢ P` of `P = α + ⟪β, v⟫ + γ |v|²`.	auxiliary
+theorem	transportCoeff_mass	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	transportCoeff_mom	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	sum_transportCoeff_sq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	`Σᵢ Lᵢ² = (5/3) ⟪a, β⟫² + |a|² (α + 5γ)²`.	auxiliary
+def	macroRe	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	Real parts of the coefficients `⟪Φᵢ, f⟫`.	auxiliary
+def	macroIm	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	Imaginary parts of the coefficients `⟪Φᵢ, f⟫`.	auxiliary
+def	quadPoly	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	The quadratic polynomial `Σᵢ cᵢ pᵢ` of real coefficients.	auxiliary
+theorem	coeFn_macroProjL2_quad	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	macroSubspace_le_transportOp_domain	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	macroProjL2_mem_transportOp_domain	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	auxiliary	auxiliary
+theorem	norm_macroProjL2_sq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	`‖Π h‖² = Σᵢ |⟪Φᵢ, h⟫|²`.	auxiliary
+theorem	norm_macroProjL2_sq'	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	`‖Π h‖² = Σᵢ (Re cᵢ)² + Σᵢ (Im cᵢ)²`.	auxiliary
+def	transportQuad	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	The quadratic form `Q(P) = ∫ M ⟪a, v⟫² P²` of `P = α + ⟪β, v⟫ + γ |v|²`.	auxiliary
+theorem	norm_transportOp_macroProjL2_sq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	§4.1 (transport of null space)	‖AₙΠf‖² = 4π²(Q(P_R)+Q(P_I))	—
+def	macroTransportCoeff	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	—	The macroscopic transport coefficient of a real coefficient vector.	auxiliary
+theorem	inner_macroBasisL2_transportOp_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/MacroTransport.lean	§4.1; shows P(v·n)P ≠ 0 (DMS H3 fails)	⟪Φᵢ,AₙΠf⟫ = −2πi(Lᵢ(P_R)+iLᵢ(P_I))	—
+def	unitWave	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The unit wave vectors `eₖ ∈ ℤ³`.	auxiliary
+theorem	transportSymbol_eq_sum	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	transportSchwartz_eq_sum	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	schwartzCore_le_transportOp_domain	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+def	coreTransport	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The transport on the Schwartz core, as a linear map into the Schwartz core.	auxiliary
+theorem	coe_coreTransport	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	coreTransport_eq_sum	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	macroSubspace_le_schwartzCore	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+def	coreMacroProj	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The macroscopic projection into the Schwartz core.	auxiliary
+theorem	coe_coreMacroProj	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+def	coreCollision	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The collision difference on the Schwartz core.	auxiliary
+def	coreBasis	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`Φᵢ` as an element of the Schwartz core.	auxiliary
+def	transportBasis	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`ζᵢ = Aₘ Φᵢ`.	auxiliary
+def	microTransport	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`ψᵢ = Π Aₘ Φᵢ - Aₘ Φᵢ`, the microscopic part of `-Aₘ Φᵢ`.	auxiliary
+theorem	transportBasis_eq_sum	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	microTransport_eq_sum	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	macroProjL2_microTransport	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	inner_microTransport_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`⟪ψ, Π g⟫ = 0` for `Π ψ = 0`.	auxiliary
+theorem	norm_sum_smul_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	Norm bound by the wave number: `‖Σₖ nₖ vₖ‖ ≤ |n| Σₖ ‖vₖ‖`.	auxiliary
+def	macroDynamics	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The macroscopic dynamics `N f = -Σᵢ ⟪Aₙ Φᵢ, f⟫ Φᵢ`; `Π (Lₙ f) = N f`.	auxiliary
+def	microTransportOp	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The microscopic transport of macroscopic states, `B f = Σᵢ ⟪Φᵢ, f⟫ ψᵢ` (DMS's `(1 - Π) T Π`).	auxiliary
+def	momentumVector	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The momentum vector `w = Σⱼ nⱼ Φ_momⱼ`.	auxiliary
+def	densityCompensator	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The density compensator `A f = -πi ⟪w, f⟫ Φ_mass`.	auxiliary
+theorem	macroDynamics_apply	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	microTransportOp_apply	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	densityCompensator_apply	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	adjoint_microTransportOp_apply	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`B† h = Σᵢ ⟪ψᵢ, h⟫ Φᵢ`.	auxiliary
+theorem	microTransportOp_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	macroProjL2_microTransportOp	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	momentumVector_mem	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	inner_momentumVector_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	densityCompensator_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	macroProjL2_densityCompensator	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	transportOp_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`Aₙ (Π f) = Σᵢ ⟪Φᵢ, f⟫ ζᵢ`.	auxiliary
+theorem	microTransportOp_apply_eq	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`B f = Π Aₙ Π f - Aₙ Π f`.	auxiliary
+theorem	inner_microTransport_microTransportOp	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	exists_formDomain_spectralGap	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	§1 coercivity / §4.1 gap	λ‖g−Πg‖² ≤ ‖Tg‖² on the form domain	(H↓) without tail bound; same as S1 exists_weighted_spectralGap
+theorem	inner_modeOperator_core	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The weak identity for a Schwartz test function.	auxiliary
+theorem	coreCollision_coreBasis	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	macroProjL2_modeOperator	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	DMS macro dynamics	Π(Lₙf) = N f	(H↑)
+theorem	inner_microTransport_modeOperator_add	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The auxiliary identity for one test function `ψᵢ`.	auxiliary
+theorem	adjoint_microTransportOp_modeOperator	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	DMS (H4)	B†Lₙf + B†Bf = −Σᵢ(⟪Tψᵢ,Tf⟫ + ⟪Aₙψᵢ,f−Πf⟫)Φᵢ	(H↑); no upper bound for L(µ) needed
+def	microQuad	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The part of `Q(P) - Σᵢ Lᵢ(P)²` seen by the microscopic transport: `|a|² |β|² + ⟪a, β⟫²/3 + 10 |a|² γ²`.	auxiliary
+theorem	macroDynamics_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`N (Π f) = Π Aₙ Π f`.	auxiliary
+theorem	norm_microTransportOp_macroProjL2_sq	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	DMS (H2) ingredient	‖BΠf‖² = 4π²Σ(|n|²|β|²+⟪n,β⟫²/3+10|n|²γ²)	—
+theorem	waveVector_apply	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	norm_waveVector_sq	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	inner_macroBasisL2_eq_macroRe_add	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	inner_momentumVector_transport	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`⟪w, Aₙ Π f⟫ = -2πi |n|² ((α + 5γ)_R + i (α + 5γ)_I)`.	auxiliary
+theorem	inner_momentumVector	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	`⟪w, f⟫ = ⟪n, β_R⟫ + i ⟪n, β_I⟫`.	auxiliary
+theorem	inner_macroBasisL2_mass	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	inner_macroBasisL2_mass_transport	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	re_inner_densityCompensator	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The compensator terms: `re (⟪A N Π f, Π f⟫ + ⟪A Π f, N Π f⟫) = Σ (-2π² |n|² (α + 5γ)(α + 3γ) + 2π² ⟪n, β⟫²)` over the real and imaginary par	auxiliary
+theorem	macro_coercivity	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	DMS (H2) for Boltzmann (5 conservation laws)	π²|n|²‖Πf‖² + re(⟪ANΠf,Πf⟫+⟪AΠf,NΠf⟫) ≤ ‖BΠf‖²	none (Gaussian moments)
+theorem	one_le_norm_waveVector	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	norm_microTransportOp_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	norm_macroDynamics_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	norm_densityCompensator_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	transportBasis_zero	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The transport of the zero mode vanishes.	auxiliary
+theorem	macroDynamics_zero	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	norm_coreCollision_microTransport_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	norm_coreTransport_microTransport_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+def	modeDissipation	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The dissipation `D f = ‖T f‖²` on the form domain.	auxiliary
+theorem	modeDissipation_of_mem	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+def	microConst	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The constant of `‖B‖ ≤ |n| b₀`.	auxiliary
+def	macroConst	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The constant of `‖N‖ ≤ |n| ν₀`.	auxiliary
+def	auxConstOne	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The constant `k₁` of the auxiliary bound `‖T ψᵢ‖ ≤ |n| k₁`.	auxiliary
+theorem	microConst_nonneg	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	macroConst_nonneg	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+def	auxConstTwo	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	The constant `k₂` of the auxiliary bound `‖Aₙ ψᵢ‖ ≤ |n|² k₂`.	auxiliary
+theorem	auxConstTwo_nonneg	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	—	auxiliary	auxiliary
+theorem	norm_adjoint_microTransportOp_modeOperator_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	DMS (H4)	‖B†Lₙf + B†Bf‖ ≤ |n|k₁√D(f) + |n|²k₂‖f−Πf‖	(H↑)
+theorem	norm_modeSemigroup_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	§4.1 decay (missing in paper, issue I4)	‖e^{tLₙ}f‖ ≤ 2e^{−κt}‖f‖, n ≠ 0	(H↓) with hγ : 0 ≤ γ+2s (weaker than paper); S3b: γ+2s ≥ 1 removed
+theorem	norm_sub_macroProjL2_modeSemigroup_zero_le	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	§4.1 zero mode	‖(1−Π)e^{tL₀}f‖ ≤ e^{−λt}‖(1−Π)f‖	(H↓) with hγ : 0 ≤ γ+2s (weaker than paper); S3b: γ+2s ≥ 1 removed
+theorem	exists_modeSemigroup_decay	Boltzmann/Papers/AMSY-Hk/Spectral/HypocoercivityModes.lean	§4.1 decay, uniform in n (issue I4)	∃κ,λ>0: n≠0 ⇒ ‖e^{tLₙ}‖ ≤ 2e^{−κt}; n=0 ⇒ ‖(1−Π)e^{tL₀}f‖ ≤ e^{−λt}‖(1−Π)f‖	(H↓) with hγ : 0 ≤ γ+2s (weaker than paper); S3b: γ+2s ≥ 1 removed
+def	lpDiag	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	The diagonal operator `(xᵢ) ↦ (Aᵢ xᵢ)` on `ℓ²(ι; H)`, for `‖Aᵢ‖ ≤ C`.	auxiliary
+theorem	norm_lpDiag_le	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	auxiliary	auxiliary
+theorem	lpDiag_apply	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	auxiliary	auxiliary
+def	torusParseval	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	The Parseval isometry `L²(𝕋^ι; H) ≃ ℓ²(ℤ^ι; H)`.	auxiliary
+theorem	torusParseval_apply	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	auxiliary	auxiliary
+def	modeDiag	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	The diagonal operator of the mode semigroups at time `max t 0`.	auxiliary
+def	phaseOp	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	The operators `e^{t 𝓛}` on `L²(𝕋^ι; H)` (for `t ≥ 0`; `t < 0` is sent to `t = 0`).	auxiliary
+theorem	torusModeCoeff_phaseOp	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	**The modes of `e^{t 𝓛}`**: `(e^{t 𝓛} f)^(n) = e^{t Lₙ} f̂(n)` for `t ≥ 0`.	auxiliary
+def	phaseSemigroup	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	§4 (L − v·∇ₓ on L²_{x,v}), Fourier reduction	semigroup on L²(𝕋^ι;H) from mode semigroups	generic
+theorem	torusModeCoeff_phaseSemigroup	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	auxiliary	auxiliary
+theorem	phaseSemigroup_isBound	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	auxiliary	auxiliary
+theorem	torusModeCoeff_generator	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	§4	generator acts mode by mode	generic
+theorem	mem_generator_domain_of_forall	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	§4	converse generator characterization	generic
+theorem	norm_sub_zeroModeProj_comp_le	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	Cor 4.2 small space (G4 hl)	‖(1−p)e^{t𝓛}‖ ≤ 2e^{−min(κ,λ)t}	generic
+theorem	norm_sub_macroProjL2_le	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	—	auxiliary	auxiliary
+theorem	exists_modeSemigroups	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	Cor 4.2 (generation in E)	family of mode semigroups with generators Lₙ	(H↓) with hγ : 0 ≤ γ+2s (weaker than paper); S3b: γ+2s ≥ 1 removed
+theorem	exists_phaseSemigroup_decay	Boltzmann/Papers/AMSY-Hk/Spectral/GaussianDecay.lean	Cor 4.2 in E = L²(µ^{−1/2}) (G4 hypothesis hl)	‖(1−π)e^{t(L−v·∇ₓ)}‖ ≤ 2e^{−κt}, π = phaseMacroProj 3	(H↓) with hγ : 0 ≤ γ+2s (weaker than paper); S3b: γ+2s ≥ 1 removed
+theorem	LinearPMap.exists_seq_adjointCompSelf_tendsto	Boltzmann/Papers/AMSY-Hk/Spectral/FormCore.lean	Kato V.3.24	D(T†T) is a core for closed densely defined T	generic [S3b]
+theorem	LinearPMap.tendsto_inner_apply_of_tendsto	Boltzmann/Papers/AMSY-Hk/Spectral/FormCore.lean	—	xₖ → y, ‖T xₖ‖ ≤ M ⇒ ⟪T xₖ, T z⟫ → ⟪T y, T z⟫	generic [S3b]
+def	forwardPowerKernel	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	kernel |r|^γ · (b(t)+b(−t)) 1_{t≥0} (forward symmetrization)	auxiliary [S3b]
+theorem	forwardPowerKernel_ang_le	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	b̃(t) ≤ b(t)+b(−t)	auxiliary [S3b]
+theorem	ang_le_forwardPowerKernel	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	b(t) ≤ b̃(t)+b̃(−t)	auxiliary [S3b]
+theorem	measurable_forwardPowerKernel_ang	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	measurability of b̃	auxiliary [S3b]
+theorem	measurable_forwardPowerKernel_kin	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	measurability of |r|^γ	auxiliary [S3b]
+theorem	isForwardSupported_forwardPowerKernel	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	b̃ is forward supported	auxiliary [S3b]
+theorem	hasAngularTailBound_forwardPowerKernel	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	tail bound of b̃ with constant 5C	tail bound of K, s < 1 [S3b]
+theorem	linearizedDirichletForm_le_two_mul_forwardPowerKernel	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	D_K ≤ 2 D_K̃ and D_K̃ ≤ 2 D_K	Measurable K.ang, kin = r^γ for r > 0 [S3b]
+theorem	exists_particleDirichletForm_le_of_power	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	AMUXY JFA 2012 (2.13), Lemma 2.15	single-particle form ≤ D + B‖g‖²_{L²_{s+γ/2}}	tail bound, forward support, kin = |r|^γ, −3 < γ, 0 ≤ s < 1 (forward support only applied to K̃); public form of a step private in TripleNormCoercivity/LowerBound [S3b]
+def	cutoffCommutatorEnergy	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	∫ (χ(v′)−χ(v))² µ(v⋆) g(v)² dµ_B	auxiliary [S3b]
+theorem	particleDirichletForm_mul_le	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	P(χg) ≤ 2P(g) + commutator energy	|χ| ≤ 1, g measurable [S3b]
+theorem	exists_cutoffCommutatorEnergy_le	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	—	commutator energy ≤ B ∫⟨v⟩^{γ+2s} g² for L-Lipschitz |χ| ≤ 1	tail bound, 0 < s < 1, −3 < γ+2s, kin = |r|^γ [S3b]
+theorem	exists_linearizedDirichletForm_mul_le	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffCommutator.lean	— (implicit in AMSY Prop 4.3, issue I5)	D(χg) ≤ A D(g) + B ∫⟨v⟩^{γ+2s} g², uniform in L-Lipschitz |χ| ≤ 1	tail bound, 0 < s < 1, −3 < γ, kin = r^γ (r > 0); no forward support (weaker than paper) [S3b]
+theorem	exists_lintegral_bracket_rpow_le	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	§1 coercivity (L²_{s+γ/2} gain)	∫⟨v⟩^{γ+2s}|g|² ≤ C(‖Tg‖²+‖g‖²) on D(T)	(H↓) without tail bound (weaker than paper); S3b: replaces exists_lintegral_bracket_le [S3b]
+theorem	exists_complexDirichletForm_mul_le	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	complex version of exists_linearizedDirichletForm_mul_le	as exists_linearizedDirichletForm_mul_le [S3b]
+theorem	abs_cutoff_le_one	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	|χₙ| ≤ 1 (Landau.cutoff)	auxiliary [S3b]
+theorem	exists_abs_cutoff_sub_le	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	χₙ Lipschitz uniformly in n	auxiliary [S3b]
+theorem	eventually_cutoff_eq_one	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	χₙ(v) = 1 for large n	auxiliary [S3b]
+theorem	hasTemperateGrowth_cutoff	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	complexified χₙ has temperate growth	auxiliary [S3b]
+def	cutoffL2	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	multiplication by χₙ on GaussianVelocitySpace 3	auxiliary [S3b]
+theorem	coeFn_cutoffL2	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	a.e. formula for χₙ f	auxiliary [S3b]
+theorem	cutoffL2_mem_schwartzCore	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	χₙ maps Schwartz to Schwartz	auxiliary [S3b]
+theorem	tendsto_cutoffL2	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	—	χₙ f → f in L²	auxiliary [S3b]
+theorem	exists_cutoffL2_mem_domain	Boltzmann/Papers/AMSY-Hk/Spectral/CutoffStability.lean	— (implicit in AMSY Prop 4.3, issue I5)	χₙ f ∈ D(T), ‖T(χₙ f)‖² ≤ M(‖Tf‖²+‖f‖²) uniformly in n	(H↓) (weaker than paper) [S3b]
+theorem	cutoffL2_mem_transportOp_domain	Boltzmann/Papers/AMSY-Hk/Spectral/ModeGeneration.lean	—	χₖ f ∈ D(Aₙ)	auxiliary [S3b]
+theorem	re_inner_transportOp_cutoffL2	Boltzmann/Papers/AMSY-Hk/Spectral/ModeGeneration.lean	—	re⟪Aₙ(χₖ f), f⟫ = 0	auxiliary [S3b]

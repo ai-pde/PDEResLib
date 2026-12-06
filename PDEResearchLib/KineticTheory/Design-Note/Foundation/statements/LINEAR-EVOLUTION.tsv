@@ -1,0 +1,191 @@
+kind	name	file	note
+theorem	memLp_toDual_symm	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+def	l2Rep	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	Riesz representative in L²(μ;E) of g∈L²(μ;E′)
+theorem	l2Rep_ae_eq	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	inner_l2Rep	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	norm_l2Rep	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	norm_sq_eq_integral_norm_sq	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	norm_l2Rep_sq	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	integrable_apply_of_memLp	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	l2Rep_add	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	l2Rep_smul	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+def	backwardTests	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	mem_backwardTests	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	differentiable_of_mem_backwardTests	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	continuous_deriv_of_mem_backwardTests	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	deriv_add_of_mem_backwardTests	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	deriv_smul_of_mem_backwardTests	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	abs_apply_self_le_zero_of_skew	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+structure	LinearEvolutionData	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	structure: V↪W↪H, horizon T, quasi-skew form σ (|σ(v,v)|≤C_σ‖v‖²_H), Gårding form b(t) on W×V in L²(0,T), c>0, 0≤a∈L¹
+def	ι	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	ι_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+def	gelfand	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	gelfand_ι	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+abbrev	μ	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	abs_skewForm_ι_self_le	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+def	adjointDual	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	adjointDual_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+def	viscousAdjointDual	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	viscousAdjointDual_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+def	dataFunctional	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+def	IsWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+def	IsViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Setting.lean	
+theorem	abs_exp_sub_exp_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	general real-analysis lemma
+def	expWeight	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	expWeight_zero	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	expWeight_pos	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	expWeight_spec	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	weight exp(2∫β): AC, 1≤w≤e^{2∫β}, w′=2βw a.e.
+theorem	memLp_gardingForm_flip	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	memLp_adjointDual	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	memLp_viscousAdjointDual	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	viscousAdjointDual_add	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	viscousAdjointDual_smul	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+def	viscousAdjoint	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	viscousAdjoint_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+def	backwardRate	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	intervalIntegrable_gardingCoeff	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	intervalIntegral_backwardCoeff	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+private theorem	integral_expWeight_mul_eq	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	
+theorem	backward_energy_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/BackwardEstimate.lean	Theorem 1: ‖h(0)‖²_H+2c∫‖h‖²_W+κ∫‖h‖²_V ≤ e^{4B}κ⁻¹‖𝒬_κh‖²_{L²(V′)}
+private theorem	le_sqrt_mul_of_sq_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/ViscousExistence.lean	
+private theorem	memLp_incVW_comp	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/ViscousExistence.lean	
+theorem	integral_source_eq_inner	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/ViscousExistence.lean	
+private theorem	norm_toLp_incVW_sq	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/ViscousExistence.lean	
+theorem	integrable_source	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/ViscousExistence.lean	
+private def	dataLinear	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/ViscousExistence.lean	
+theorem	exists_viscous_weak_solution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/ViscousExistence.lean	Theorem 2: regularized problem has a weak solution in L²(0,T;V) (duality)
+def	viscousDeriv	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	
+theorem	viscousDeriv_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	
+theorem	memLp_viscousDeriv	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	
+theorem	integral_deriv_mul_eq_of_isViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	
+theorem	memW_of_isViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	u′ ∈ L²(V′) in the triple V⊂H⊂V′ (b bounded)
+theorem	continuousRep_zero_of_isViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	initial value ũ(0)=u₀
+private theorem	intervalIntegrable_of_integrableOn	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	
+private theorem	two_mul_viscousDeriv_apply_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	
+theorem	energy_le_of_isViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyEstimate.lean	Theorem 3: energy estimate for regularized solutions when b is bounded in time
+def	coerciveForm	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	coerciveForm_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+def	truncatedForm	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	norm_truncatedForm_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	aestronglyMeasurable_truncatedForm	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+def	truncate	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	Gårding form truncated in time at level n (replaced by c⟪·,·⟫_W where ‖b(t)‖>n)
+theorem	truncate_T	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_μ	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_gelfand	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_incVW	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_incWH	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_ι	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_skewForm	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_skewConst	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_gardingForm	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_gardingConst	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_gardingCoeff	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	truncate_backwardRate	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	
+theorem	tendsto_integral_truncate_sub	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Truncation.lean	bₙ→b in L²(0,T) tested against a continuous h
+theorem	exists_weakTendsto_subseq_of_norm_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	general: bounded sequences in a (nonseparable) Hilbert space have weakly convergent subsequences; candidate for Toolkit/FunctionalAnalysis/WeakConvergence
+def	energyBound	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	
+private theorem	viscous_bounds	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	
+private theorem	pairing_identity	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	
+theorem	exists_weak_solution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	Theorem 4: weak solution in L²(W) with ess sup‖u‖²_H ≤ E and c∫‖u‖²_W ≤ E
+def	complexRotation	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Example.lean	
+def	complexRotationExample	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Example.lean	sanity instance: u′+iu+u=F in ℂ≅ℝ²
+theorem	complexRotationExample_exists_weak_solution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Example.lean	Theorem 4 applied to the sanity instance
+structure	ProjectedEvolutionData	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	data with an unbounded skew form σ : V →ₗ.[ℝ] H′ and orthogonal truncations P N on H
+def	ProjectedEvolutionData.ι	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+abbrev	ProjectedEvolutionData.μ	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.ι_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.ι_projV	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projV_projV	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.norm_proj_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.norm_comp_id_sub_proj_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.norm_comp_id_sub_proj_le_two_mul	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.tendsto_norm_comp_id_sub_proj	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+def	ProjectedEvolutionData.projSkewLinear	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	v ↦ σ(P_V N v), linear
+def	ProjectedEvolutionData.projSkewForm	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	truncated skew form σ_N(v,h)=σ(P_V N v,h), bounded on V×H
+theorem	ProjectedEvolutionData.projSkewForm_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projSkewForm_apply_of_mem	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projSkewForm_apply_of_projV_eq	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projSkewForm_apply_proj	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.abs_projSkewForm_self_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	σ_N quasi-skew with the constant of σ
+def	ProjectedEvolutionData.projected	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	truncated problem: LinearEvolutionData V W H with σ_N, same constants
+theorem	ProjectedEvolutionData.projected_T	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projected_incVW	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projected_incWH	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projected_ι	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projected_skewForm	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projected_gardingForm	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.projected_gardingConst	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+def	ProjectedEvolutionData.energyBound	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	E=(‖u₀‖²+c⁻¹∫‖F‖²)e^{2(∫a+C_σT)}
+theorem	ProjectedEvolutionData.projected_energyBound	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	energy bound uniform in N
+theorem	ProjectedEvolutionData.exists_projected_solution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	Theorem 4 for projected N with the uniform bound
+def	ProjectedEvolutionData.IsWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	weak form on C¹ tests valued in dom σ with t↦σ(h t) continuous
+theorem	ProjectedEvolutionData.IsWeakSolution.integral_eq_of_projV_eq	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	tests valued in a range of P_V N
+theorem	ProjectedEvolutionData.memLp_adjointDual_of_continuous	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+private theorem	ProjectedEvolutionData.tendsto_integral_norm_sq_error	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	
+theorem	ProjectedEvolutionData.exists_weak_solution	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Projection.lean	existence with unbounded σ: limit N→∞, ess sup‖u‖²_H ≤ E and c∫‖u‖²_W ≤ E
+structure	WeakerTriple	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	weaker triple W ↪ V₋ ↪ H₋ for uniqueness (σ₋ on V₋×W, b₋ ∈ L^∞ on W×V₋, Gårding in (V₋,H₋))
+def	WeakerTriple.gelfand	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+theorem	WeakerTriple.gelfand_ι	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+theorem	WeakerTriple.exists_norm_gardingForm_le	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+def	WeakerTriple.timeDeriv	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	u′ = σ₋(·,u) − b₋(t;u,·) ∈ V₋′
+theorem	WeakerTriple.timeDeriv_apply	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+theorem	WeakerTriple.memLp_timeDeriv	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+private theorem	WeakerTriple.integral_deriv_mul_eq	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+def	WeakerTriple.IsZeroDataSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	weak form with zero data tested by η(t)φ, φ ∈ D
+theorem	WeakerTriple.memW_of_isZeroDataSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+theorem	WeakerTriple.continuousRep_zero_of_isZeroDataSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+theorem	WeakerTriple.ae_eq_zero_of_isZeroDataSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	Theorem 5 (abstract): zero-data solution in L²(W) vanishes
+private theorem	integrable_apply_of_memLp_of_memLp	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+private theorem	integral_sub_eq_zero	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	
+theorem	LinearEvolutionData.ae_eq_of_isWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	Theorem 5: two weak solutions in L²(W) with the same data coincide
+theorem	ProjectedEvolutionData.ae_eq_of_isWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Uniqueness.lean	Theorem 5 for an unbounded skew form
+private theorem	TimeDependent.norm_smul_add_smul_sq_le	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyLimit.lean	
+private theorem	TimeDependent.norm_restrict_Ioc_sq	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyLimit.lean	
+private def	TimeDependent.energySet	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyLimit.lean	
+private theorem	TimeDependent.convex_energySet	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyLimit.lean	
+private theorem	TimeDependent.isClosed_energySet	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyLimit.lean	
+theorem	TimeDependent.ae_norm_sq_add_integral_le_of_weakTendsto	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/EnergyLimit.lean	weak limits in L²(0,T;W) preserve ‖Lu(t)‖²+c∫₀ᵗ‖u‖² ≤ E a.e.
+theorem	LinearEvolutionData.inner_complexRotation_self	PDEResLib/Toolkit/PDE/LinearEvolution/ExtensionExample.lean	
+def	LinearEvolutionData.complexRotationWeakerTriple	PDEResLib/Toolkit/PDE/LinearEvolution/ExtensionExample.lean	weaker triple ℂ↪ℂ↪ℂ for the sanity instance
+private theorem	LinearEvolutionData.dense_span_univ	PDEResLib/Toolkit/PDE/LinearEvolution/ExtensionExample.lean	
+theorem	LinearEvolutionData.complexRotationExample_existsUnique	PDEResLib/Toolkit/PDE/LinearEvolution/ExtensionExample.lean	existence + uniqueness for u′+iu+u=F
+def	LinearEvolutionData.complexRotationProjected	PDEResLib/Toolkit/PDE/LinearEvolution/ExtensionExample.lean	sanity instance of ProjectedEvolutionData
+theorem	LinearEvolutionData.complexRotationProjected_existsUnique	PDEResLib/Toolkit/PDE/LinearEvolution/ExtensionExample.lean	existence + uniqueness through the projection version
+theorem	TimeDependent.abs_intervalIntegral_sub_mul_le	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	|∫_y^z f − (z−y)c| ≤ ε(z−y) if |f−c| ≤ ε
+private theorem	TimeDependent.abs_inv_mul_sub_lt	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	
+theorem	TimeDependent.tendsto_average_sub_left	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	h⁻¹∫_{x−h}^x f → f(x), f continuous on [a,b]
+theorem	TimeDependent.tendsto_average_add_right	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	h⁻¹∫_x^{x+h} f → f(x)
+private def	steklovKernel	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	kernel h⁻¹𝟙_[0,h] of the backward Steklov average
+private theorem	integrable_steklovKernel	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	
+private theorem	integral_steklovKernel	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	
+private theorem	support_steklovKernel_subset	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	
+private theorem	tendsto_eLpNorm_steklov_sub	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	Steklov averages converge in Lᵖ (approximate identity)
+theorem	GelfandTriple.MemW.inner_continuousRep_sub_eq	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	⟪ũ(t) − ũ(s), ι v⟫ = ∫ₛᵗ ⟨w, v⟩
+theorem	GelfandTriple.MemW.le_add_two_mul_integral_of_subgradient	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/ChainRule.lean	chain rule inequality Φ(ũ(t)) ≤ Φ(ũ(a)) + 2∫⟨u′, N u⟩ for convex Φ (Steklov averages)
+theorem	L2.inner_nonpos_of_nonpos_of_nonneg	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	⟪f, g⟫ ≤ 0 if f ≤ 0 ≤ g in L²(ν)
+theorem	L2.inner_inf_zero_sup_zero	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	⟪f⊓0, f⊔0⟫ = 0
+theorem	L2.sub_inf_zero	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	f − f⊓0 = f⊔0
+theorem	L2.inner_sub_inf_zero_inf_zero	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	⟪v − v⊓0, v⊓0⟫ = 0
+theorem	L2.norm_inf_zero_sq_add_two_mul_inner_le	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	convexity of ‖min(·,0)‖² with gradient 2min(x,0)
+theorem	L2.norm_inf_zero_eq_zero_iff	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	‖f⊓0‖ = 0 ↔ 0 ≤ f
+theorem	LinearEvolutionData.le_mul_exp_of_isViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	abstract Stampacchia estimate Φ(ũ(t)) ≤ Φ(u₀)e^{2∫β} for regularized solutions
+theorem	LinearEvolutionData.integrableOn_viscous_integrand	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	weak-form integrand integrable for u ∈ L²(V)
+theorem	LinearEvolutionData.IsViscousWeakSolution.sub	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	linearity: difference of regularized solutions
+structure	NegPart	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	negative part on V compatible with ι : V → L²(ν) (lattice property)
+theorem	NegPart.ι_sub_negPart	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	ι(v − v₋) = max(ι v, 0)
+theorem	NegPart.viscousDeriv_negPart_le	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	⟨u′, u₋⟩ ≤ (a + C_σ + κC_r)‖ι u₋‖² from the structural hypotheses
+theorem	NegPart.nonneg_continuousRep_of_isViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	positivity of regularized solutions (Stampacchia), ũ(t) ≥ 0 on [0,T]
+theorem	NegPart.ae_nonneg_of_isViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	positivity of regularized solutions, a.e. form
+theorem	NegPart.ae_le_of_isViscousWeakSolution	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Stampacchia.lean	comparison principle for regularized solutions
+private def	TimeDependent.aeMemSet	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	
+private theorem	TimeDependent.convex_aeMemSet	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	
+private theorem	TimeDependent.isClosed_aeMemSet	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	
+theorem	TimeDependent.ae_mem_of_weakTendsto	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	weak limits in L²(0,T;W) preserve L u(t) ∈ K a.e. (K closed convex)
+theorem	L2.convex_Ici_zero	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Limit.lean	the nonnegative cone of L²(ν) is convex
+theorem	LinearEvolutionData.exists_weak_solution_ae_mem	PDEResLib/Toolkit/PDE/LinearEvolution/Duality/Limit.lean	Theorem 4 with values in a closed convex K ⊆ H
+theorem	NegPart.exists_nonneg_weak_solution	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Limit.lean	existence of a nonnegative weak solution (weak maximum principle)
+def	LinearEvolutionData.l2RelaxationExample	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Example.lean	sanity instance u′ + u = F in L²(ν)
+def	LinearEvolutionData.l2NegPart	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Example.lean	negative part v ↦ v⊓0 of L²(ν)
+theorem	LinearEvolutionData.l2RelaxationExample_exists_nonneg_weak_solution	PDEResLib/Toolkit/PDE/LinearEvolution/Positivity/Example.lean	nonnegative weak solution of u′ + u = F
+
+note	(seam fix 2026-12-03)	Duality/Limit.lean	exists_weak_solution is now the case K = H of exists_weak_solution_ae_mem; the duplicated private lemmas of Positivity/Limit were removed

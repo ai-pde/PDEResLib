@@ -1,0 +1,90 @@
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Existence.GlobalGaussianSpace
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spaces.VelocityRepresentative
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.WeightedMacroProjection
+
+/-! # Embedding the Gaussian component into the polynomial phase space -/
+
+open MeasureTheory Set PDEResLib FourierMultiplierL2
+open scoped NNReal SchwartzMap PDEResLib.TorusSobolev
+
+noncomputable section
+
+namespace KineticTheory.Boltzmann.AMSY
+
+theorem ae_velocityRepresentative_gaussianEmbedding (w : ℝ)
+    (u : GaussianVelocitySpace 3) :
+    velocityRepresentative (gaussianEmbedding 3 w u) =ᵐ[volume]
+      fun v => (Real.sqrt (stdMaxwellian 3 v) : ℂ) * u v := by
+  have he :
+      BesselPotentialSpace.besselLp (gaussianEmbedding 3 w u).toBessel =
+        mulL2 (gaussianWeightSymbol 3 w) u :=
+    weightedL2Equiv_gaussianEmbedding w u
+  filter_upwards [coeFn_mulL2 (gaussianWeightSymbol 3 w) u] with v hv
+  rw [velocityRepresentative, he, hv, bracketWeight_eq, gaussianWeightSymbol]
+  push_cast
+  have h := (Real.rpow_add (bracket_pos v) (-w) w).symm
+  rw [neg_add_cancel, Real.rpow_zero] at h
+  exact calc
+    _ = ((bracket v ^ (-w) * bracket v ^ w : ℝ) : ℂ) *
+        ((Real.sqrt (stdMaxwellian 3 v) : ℂ) * u v) := by push_cast; ring
+    _ = _ := by rw [h, Complex.ofReal_one, one_mul]
+
+private theorem toDistribution_gaussianEmbedding_eq (w z : ℝ)
+    (u : GaussianVelocitySpace 3) :
+    (gaussianEmbedding 3 w u).toDistribution = (gaussianEmbedding 3 z u).toDistribution := by
+  ext φ
+  rw [toDistribution_apply_eq_integral_velocityRepresentative,
+    toDistribution_apply_eq_integral_velocityRepresentative]
+  exact integral_congr_ae (((ae_velocityRepresentative_gaussianEmbedding w u).trans
+    (ae_velocityRepresentative_gaussianEmbedding z u).symm).mono fun _ h => congrArg (_ * ·) h)
+
+theorem phaseFourierCoeff_gaussianPhaseEmbedding (w : ℝ)
+    (u : GaussianPhaseSpace 3) (n : Fin 3 → ℤ) :
+    phaseFourierCoeff 0 w n (gaussianPhaseEmbedding 3 w u) =
+      gaussianEmbedding 3 w (torusModeCoeff (GaussianVelocitySpace 3) n u) := by
+  rw [phaseFourierCoeff_eq, ← torusModeCoeff_apply]
+  exact torusModeCoeff_compLpL (gaussianEmbedding 3 w) n u
+
+private theorem toDistribution_gaussianEmbedding_smul_eq (w z : ℝ)
+    (c : ℂ) (u : GaussianVelocitySpace 3) :
+    (gaussianEmbedding 3 w (c • u)).toDistribution =
+      c • (gaussianEmbedding 3 z u).toDistribution := by
+  rw [map_smul, WeightedBesselPotentialSpace.toDistribution_smul,
+    toDistribution_gaussianEmbedding_eq w z]
+
+set_option maxHeartbeats 950000 in
+set_option synthInstance.maxHeartbeats 170000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The Gaussian embedding on each of the spatial derivatives defining the
+polynomial norm, as used in (S2). -/
+def gaussianSpatialEmbedding (m₀ : ℝ≥0) (k : ℝ) :
+    GaussianSpatialSpace →L[ℂ] WeightedJet 0 m₀ k := by
+  let W (a : SpatialDerivative) := derivativeWeight m₀ k a
+  let L : GaussianSpatialSpace →L[ℂ] PhaseJet 0 m₀ k :=
+    (PiLp.continuousLinearEquiv 2 ℂ _).symm.toContinuousLinearMap.comp
+      (ContinuousLinearMap.pi fun a =>
+        (gaussianPhaseEmbedding 3 (W a)).comp (GaussianSpatialSpace.component a))
+  refine L.codRestrict _ fun u => ?_
+  apply (Submodule.mem_iInf _).mpr
+  intro a
+  apply (Submodule.mem_iInf _).mpr
+  intro n
+  apply sub_eq_zero.mpr
+  change WeightedBesselPotentialSpace.inclusionWeight ℂ (commonWeight_le m₀ k a)
+      (phaseFourierCoeff 0 (W a) n (gaussianPhaseEmbedding 3 (W a) (u.component a))) =
+    a.symbol n • WeightedBesselPotentialSpace.inclusionWeight ℂ (commonWeight_le m₀ k none)
+      (phaseFourierCoeff 0 (W none) n (gaussianPhaseEmbedding 3 (W none) (u.component none)))
+  apply WeightedBesselPotentialSpace.toDistribution_injective
+  simp only [phaseFourierCoeff_gaussianPhaseEmbedding,
+    WeightedBesselPotentialSpace.toDistribution_smul,
+    WeightedBesselPotentialSpace.toDistribution_inclusionWeight]
+  rw [GaussianSpatialSpace.coeff_component u a n]
+  exact toDistribution_gaussianEmbedding_smul_eq (W a) (W none) (a.symbol n)
+    (torusModeCoeff (GaussianVelocitySpace 3) n (u.component none))
+
+@[simp] theorem gaussianSpatialEmbedding_component (m₀ : ℝ≥0) (k : ℝ)
+    (u : GaussianSpatialSpace) (a : SpatialDerivative) :
+    (gaussianSpatialEmbedding m₀ k u).component a =
+      gaussianPhaseEmbedding 3 (derivativeWeight m₀ k a) (u.component a) := rfl
+
+end KineticTheory.Boltzmann.AMSY

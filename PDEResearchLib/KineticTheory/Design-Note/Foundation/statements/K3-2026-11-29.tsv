@@ -1,0 +1,62 @@
+kind	name	file	source (paper eq.)	note
+theorem	PDEResLib.hasStrictFDerivAt_norm	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic (used for (2.8))	x ≠ 0; general real inner product space
+def	PDEResLib.smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He (2.6)/(2.12) in relative variable	u ↦ a u + b|u|σ; any real a,b, any σ
+theorem	Continuous.smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	joint continuity in (a,b,σ,u); fun_prop
+theorem	PDEResLib.smulAddNormSmul_zero	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	simp
+theorem	PDEResLib.inner_smulAddNormSmul_left	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	|σ|=1
+theorem	PDEResLib.norm_smulAddNormSmul_sq	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	|σ|=1
+theorem	PDEResLib.norm_smulAddNormSmul_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He p.22 |u2−v*| ≲ |v−v*|	a,b≥0, |σ|≤1 (no a+b=1)
+theorem	PDEResLib.sub_mul_norm_le_norm_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	b≥0, |σ|≤1; any a
+theorem	PDEResLib.norm_smulAddNormSmul_sq_of_add_eq_one	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	|σ|=1, a+b=1, no signs
+theorem	PDEResLib.norm_smulAddNormSmul_half_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He p.22 |v'−v*| ≲ |u2−v*|	|σ|=1, a+b=1, no sign conditions; all angles
+theorem	PDEResLib.norm_smulAddNormSmul_le_norm	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He p.22	a,b≥0, a+b=1, |σ|≤1; all angles
+theorem	PDEResLib.norm_sq_le_two_mul_norm_smulAddNormSmul_sq	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He p.22 |v−v*| ≲ |u2−v*|	|σ|=1, a+b=1, no signs; forward ⟪u,σ⟫≥0 needed
+theorem	PDEResLib.smulAddNormSmul_sub_self	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He p.21 |κ(v)−v|	a+b=1
+theorem	PDEResLib.hasStrictFDerivAt_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	(2.8)	u≠0; any a,b,σ
+theorem	PDEResLib.det_smul_id_add_smulRight_innerSL	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	(2.8)	a≠0, E nontrivial finite-dim; all u (u=0 gives aⁿ)
+theorem	PDEResLib.det_fderiv_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	(2.8) general d	a≠0, u≠0; any b,σ
+theorem	PDEResLib.pow_mul_sub_le_pow_mul_add_mul_inner_div_norm	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	Jacobian bound	a,b≥0, |σ|≤1
+theorem	PDEResLib.pow_succ_le_pow_mul_add_mul_inner_div_norm	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	Jacobian bound forward	a,b≥0, ⟪u,σ⟫≥0; no |σ| condition
+theorem	PDEResLib.pow_mul_sub_le_det_fderiv_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	Jacobian bound all angles	a>0,b≥0,|σ|≤1
+theorem	PDEResLib.pow_finrank_le_det_fderiv_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	Jacobian bound forward (He uses ≥2^{-3})	a>0,b≥0,⟪u,σ⟫≥0; no |σ| condition
+theorem	PDEResLib.injective_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	change of variables	0≤b<a, |σ|≤1
+theorem	PDEResLib.injOn_smulAddNormSmul_self	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	κ endpoint (v↦v')	a=b≠0, |σ|=1, off the ray −ℝ₊σ
+theorem	PDEResLib.injOn_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	change of variables	0<a, 0≤b≤a, |σ|=1, off the ray
+def	PDEResLib.smulAddNormSmulInv	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	κ⁻¹ (implicit in He)	explicit closed form, total function
+theorem	PDEResLib.smulAddNormSmul_smulAddNormSmulInv	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	0≤b<a, |σ|=1
+theorem	PDEResLib.smulAddNormSmulInv_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	0≤b<a, |σ|=1
+theorem	PDEResLib.surjective_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	generic	0≤b<a, |σ|=1
+theorem	Measurable.smulAddNormSmulInv	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	joint measurability in κ	none on a,b (measurable)
+theorem	PDEResLib.lintegral_image_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	change of variables	a≠0, s measurable, 0∉s, InjOn on s; any additive Haar μ; g arbitrary
+theorem	PDEResLib.lintegral_jacobian_mul_comp_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	change of variables (exact)	0≤b<a, |σ|=1, Haar μ, g arbitrary
+theorem	PDEResLib.lintegral_jacobian_mul_smulAddNormSmul_eq	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He form G(v,κ(v))	0≤b<a, |σ|=1, G arbitrary
+theorem	PDEResLib.lintegral_comp_smulAddNormSmul_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He p.22 inequality	0<a, 0≤b≤a (includes a=b), |σ|=1; open half-space
+theorem	PDEResLib.lintegral_smulAddNormSmul_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	He p.22 inequality with G(v,κ(v))	0≤b<a, |σ|=1; closed half-space
+theorem	PDEResLib.integral_jacobian_smul_comp_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	Bochner	0≤b<a, |σ|=1; no integrability
+theorem	PDEResLib.integral_jacobian_smul_smulAddNormSmul_eq	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean	Bochner He form	0≤b<a, |σ|=1; no integrability
+theorem	KineticTheory.Boltzmann.postVel_sub_eq_smulAddNormSmul	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	bridge to Geometry.lean	none
+theorem	KineticTheory.Boltzmann.lineMap_postVel_sub	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	(2.12)	none (any κ)
+theorem	KineticTheory.Boltzmann.lineMap_postVel_left_sub	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	(2.6)	none (any κ)
+theorem	KineticTheory.Boltzmann.det_fderiv_lineMap_postVel	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	(2.8) (correct for (2.12)), any d	κ≠2, v≠v*; any σ (He: d=3, κ∈[0,1], |σ|=1)
+theorem	KineticTheory.Boltzmann.det_fderiv_lineMap_postVel_left	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	(2.8) corrected for (2.6)	κ≠−1, v≠v*; any σ
+theorem	KineticTheory.Boltzmann.half_pow_le_det_fderiv_lineMap_postVel	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	(2.8) lower bound	κ∈[0,1], v≠v*, ⟪v−v*,σ⟫≥0; no |σ| condition
+theorem	KineticTheory.Boltzmann.half_pow_le_det_fderiv_lineMap_postVel_left	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	(2.8) lower bound for (2.6)	same
+theorem	KineticTheory.Boltzmann.norm_postVel_sub_le_of_mem_segment	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 |v'−v*| ≤ |u2−v*|	|σ|=1; every point of [v,v']; all angles
+theorem	KineticTheory.Boltzmann.norm_sub_le_of_mem_segment_postVel	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 |u2−v*| ≤ |v−v*|	|σ|≤1; all angles
+theorem	KineticTheory.Boltzmann.norm_sub_sq_le_two_mul_of_mem_segment_postVel	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 |v−v*| ≲ |u2−v*|	|σ|=1, forward ⟪v−v*,σ⟫≥0 (needed: false at θ=π)
+theorem	KineticTheory.Boltzmann.norm_sub_self_le_of_mem_segment_postVel	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.21 |κ(v)−v| ≤ |v'−v|	none on σ
+theorem	KineticTheory.Boltzmann.lineMap_postVel_inv	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	κ⁻¹ at fixed v*	|σ|=1, κ∈[0,1)
+theorem	KineticTheory.Boltzmann.lintegral_jacobian_mul_lineMap_postVel_eq	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	(2.8) change u2=κ(v), exact	|σ|=1, κ∈[0,1); G arbitrary, no measurability
+theorem	KineticTheory.Boltzmann.integral_jacobian_smul_lineMap_postVel_eq	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	Bochner form	|σ|=1, κ∈[0,1); no integrability
+theorem	KineticTheory.Boltzmann.lintegral_comp_lineMap_postVel_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22/24 change of variables (2.12)	|σ|=1, κ∈[0,1] incl. endpoint v'; open forward half-space; F arbitrary
+theorem	KineticTheory.Boltzmann.lintegral_comp_lineMap_postVel_left_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 change of variables (2.6)	same, κ∈[0,1]
+theorem	KineticTheory.Boltzmann.lintegral_lineMap_postVel_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 with weights in v	|σ|=1, κ∈[0,1); closed forward half-space; G arbitrary
+theorem	KineticTheory.Boltzmann.lintegral_kernel_mul_comp_lineMap_postVel_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 kernel form	|σ|=1, κ∈[0,1); B, F arbitrary
+theorem	KineticTheory.Boltzmann.continuous_lineMap_postVel	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	joint (κ,v) regularity	none
+theorem	KineticTheory.Boltzmann.measurable_lineMap_postVel_inv	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	joint (κ,w) measurability of κ⁻¹	none
+theorem	KineticTheory.Boltzmann.lintegral_Icc_lintegral_comp_lineMap_postVel_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 ∫₀¹∫…dv dκ	|σ|=1; no measurability
+theorem	KineticTheory.Boltzmann.lintegral_Icc_lintegral_lineMap_postVel_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 ∫₀¹∫ G(κ,v,κ(v))	|σ|=1; no measurability (κ=1 null)
+theorem	KineticTheory.Boltzmann.lintegral_lintegral_Icc_comp_lineMap_postVel_le	PDEResLib/KineticTheory/Boltzmann/CollisionGeometry/SegmentGeometry.lean	p.22 after Tonelli	|σ|=1; F jointly measurable
+moved	PDEResLib.hasStrictFDerivAt_norm	Toolkit/Calculus/Differentiation/NormDerivative.lean (new; was in SmulAddNormSmul.lean)	—	statement unchanged
+deleted (duplicate)	PDEResLib.Laplace.hasFDerivAt_norm_of_ne_zero	Toolkit/PDE/ClassicalPDE/Elliptic/Laplace/Operator/Radial.lean	—	= (hasStrictFDerivAt_norm hx).hasFDerivAt; 2 callers repointed, no alias
+deleted (duplicate)	hasFDerivAt_norm' (R3)	FluidEquations/Euler/Compressible/Implosion/LinearStability/Coercivity/PrincipalPart.lean	—	special case of hasStrictFDerivAt_norm; 1 caller repointed, no alias

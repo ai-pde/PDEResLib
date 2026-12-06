@@ -1,0 +1,10 @@
+kind	name	file	source	note
+def	PDEResLib.TimeDependent.backwardEnergyConst	Toolkit/PDE/LinearEvolution/Duality/DualityExistence.lean	draft Part B (changed)	2√(b−a) e^{λ⁺(b−a)}; sharper than the draft 2e^{λ⁺L}√(L(λ⁺L+1)) (Grönwall bound integrated for the N term)
+theorem	PDEResLib.TimeDependent.backwardEnergyConst_nonneg	same	new	used by the existence theorem
+theorem	PDEResLib.TimeDependent.norm_le_of_backward_energy_le	same	draft Part B; JFA 2008 Prop 8.1 / CMP 2011 Thm 4.2 energy step	weakened vs draft: α ≥ 0 (was > 0), N ≥ 0 only on [a,b] (was everywhere); no integrability of N; draft hE had a parse bug (∫ swallowed + 2∫⟪f,h⟫), fixed by parentheses
+theorem	PDEResLib.TimeDependent.exists_inner_eq_of_backward_energy_le	same	draft Part B; Lions transposition	solution in Lp H 2 (volume.restrict (Ioo a b)) = L²(a,b;H) (HB-2); α ≥ 0, N ≥ 0 on [a,b]; same parse fix; ‖g‖ ≤ 2KM
+theorem	PDEResLib.TimeDependent.ae_eq_add_integral_of_forall_integral_mul_deriv_eq	same	draft Part B; JFA 2008 p. 2035 (initial datum)	weakened vs draft: no a < b; q only LocallyIntegrableOn (Ioo a b) (was IntegrableOn)
+private theorem	PDEResLib.TimeDependent.sq_norm_le_of_backward_energy_le	same	new (proof step)	pointwise bound ‖h t‖² ≤ 2S∫‖f‖ e^{λ⁺(b−t)} by Grönwall on t ↦ ‖h(−t)‖²
+def	KineticTheory.Boltzmann.collisionAdjointRight	KineticTheory/Boltzmann/CollisionAdjoint.lean	draft Part C′; CMP 2011 §4	generalized to φ : ℝᵈ → E (current E-valued weakCollision API); F vs • (…) instead of F vs * (…)
+theorem	KineticTheory.Boltzmann.weakCollision_eq_integral_smul_collisionAdjointRight	same	draft Part C′ (weakCollision_eq_integral_mul_collisionAdjointRight)	renamed _mul_ → _smul_ (E-valued); no hypotheses
+definition change (user-approved, decision i)	KineticTheory.Vlasov.IsTimeTestFunction T ψ → KineticTheory.IsTimeTestFunction I ψ	KineticTheory/Vlasov/Basic.lean → KineticTheory/PhaseSpace.lean	—	parametrized by a time set I (time support in I); IsWeakVlasov now uses I = Set.Ioo 0 T, definitionally the old class (meaning unchanged); Cauchy problem will use I = Set.Iio T; 3 uses, all in Vlasov/Basic

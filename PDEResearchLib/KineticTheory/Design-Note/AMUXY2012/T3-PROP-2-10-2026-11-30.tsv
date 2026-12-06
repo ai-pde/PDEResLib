@@ -1,0 +1,11 @@
+kind	name	file	source	note
+theorem	KineticTheory.Boltzmann.lintegral_finiteAngularMass_comp_lineMap_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/AngularTailEnergy.lean	AMUXY JFA 2012, Proposition 2.10	
+theorem	KineticTheory.Boltzmann.exists_lintegral_finiteAngularMass_gaussian_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/AngularTailEnergy.lean	AMUXY JFA 2012, Proposition 2.10	
+theorem	KineticTheory.Boltzmann.exists_collisionDifferenceEnergy_le_of_finiteAngularMass	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/AngularTailEnergy.lean	AMUXY JFA 2012, Proposition 2.10	
+def	KineticTheory.Boltzmann.CollisionKernel.angularRestrictLE	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/KineticRegularization.lean	AMUXY JFA 2012, Proposition 2.10	
+theorem	KineticTheory.Boltzmann.CollisionKernel.measurable_angularRestrictLE_ang	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/KineticRegularization.lean	AMUXY JFA 2012, Proposition 2.10	
+theorem	KineticTheory.Boltzmann.exists_hasAngularTailBound_zero_angularTruncation	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/KineticRegularization.lean	AMUXY JFA 2012, Proposition 2.10	
+theorem	KineticTheory.Boltzmann.collisionDifferenceEnergy_eq_add_angularRestrictLE_angularTruncation	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/KineticRegularization.lean	AMUXY JFA 2012, Proposition 2.10	
+theorem	KineticTheory.Boltzmann.exists_collisionDifferenceEnergy_add_weighted_regularized_comparable_of_local_bounds	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/KineticRegularization.lean	AMUXY JFA 2012, Proposition 2.10	
+theorem	KineticTheory.Boltzmann.exists_collisionDifferenceEnergy_add_weighted_regularized_comparable	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/CollisionEnergy/KineticRegularization.lean	AMUXY JFA 2012, Proposition 2.10	Full two-sided comparison
+theorem	KineticTheory.Boltzmann.radial_power_bracket_le_of_le_of_le_two_mul	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/Carleman/CarlemanDensity.lean	AMUXY JFA 2012, Proposition 2.10	

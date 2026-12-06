@@ -1,0 +1,6 @@
+import PDEResearchLib.FluidEquations.Euler.Incompressible.LocalExistence.LinearizedTorusHs.All
+import PDEResearchLib.FluidEquations.Euler.Incompressible.LocalExistence.TorusHs.All
+import PDEResearchLib.FluidEquations.NavierStokes.Incompressible.LocalExistence.TorusHs.All
+import PDEResearchLib.FluidEquations.NavierStokes.Incompressible.SpectralMethod.FourierGalerkinTorus.All
+import PDEResearchLib.FluidEquations.Euler.Compressible.LocalExistence.EuclideanHs.All
+import PDEResearchLib.FluidEquations.Euler.Compressible.Implosion.All

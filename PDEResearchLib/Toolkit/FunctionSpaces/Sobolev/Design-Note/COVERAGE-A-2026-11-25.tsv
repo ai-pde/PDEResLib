@@ -1,0 +1,842 @@
+id	folder	file	name	kind	headline	status	core_names	note
+3548	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm	def	def	covered	fracDiffENorm (Fractional/Defs.lean)	Ω = univ; any real s, p ≤ ∞, vector-valued
+3552	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm_eq_lintegral	theorem	Y	covered	fracDiffENorm_rpow_eq_lintegral, fracDiffENorm_eq_lintegral (Fractional/Seminorm.lean)	
+3554	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm_congr_ae	theorem	Y	covered	fracDiffENorm_congr_ae (Fractional/Seminorm.lean)	
+3555	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm_add_le	theorem	Y	covered	fracDiffENorm_add_le (Fractional/Seminorm.lean)	
+3556	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm_neg	theorem	Y	covered	fracDiffENorm_neg (Fractional/Seminorm.lean)	
+3557	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm_smul	theorem	Y	covered	fracDiffENorm_const_smul (Fractional/Seminorm.lean)	
+3560	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm_comp_add	theorem	Y	covered	fracDiffENorm_univ_comp_add_right (Fractional/Calculus/ChangeOfVariables.lean)	
+3561	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm_comp_smul	theorem	Y	covered	fracDiffENorm_univ_comp_smul (Fractional/Calculus/ChangeOfVariables.lean)	
+3562	Fractional	Fractional/Basic.lean	FractionalSobolev.seminorm_le_liminf	theorem	Y	covered	fracDiffENorm_le_liminf (Fractional/Seminorm.lean)	
+3565	Fractional	Fractional/Basic.lean	FractionalSobolev.Wsp	def	def	covered	Wsp (Fractional/Space.lean)	Ω = ⊤
+3566	Fractional	Fractional/Basic.lean	FractionalSobolev.W	def	def	covered	WspSpace (Fractional/Space.lean)	ℓᵖ-form norm (R6) instead of ‖u‖_p+[u]
+3567	Fractional	Fractional/Basic.lean	FractionalSobolev.W.instance@220	instance	def	covered	WspSpace.instAddCommGroup (Fractional/Space.lean)	
+3568	Fractional	Fractional/Basic.lean	FractionalSobolev.W.instance@221	instance	def	covered	WspSpace.instModule (Fractional/Space.lean)	
+3569	Fractional	Fractional/Basic.lean	FractionalSobolev.W.toLp	def	def	covered	WspSpace.toLp (Fractional/Space.lean)	
+3577	Fractional	Fractional/Basic.lean	FractionalSobolev.W.addGroupNorm	def	def	superseded	WspSpace.instNormedAddCommGroup (Fractional/Space.lean)	norm built via toProdLp, no separate AddGroupNorm
+3578	Fractional	Fractional/Basic.lean	FractionalSobolev.W.instance@258	instance	def	covered	WspSpace.instNormedAddCommGroup (Fractional/Space.lean)	
+3580	Fractional	Fractional/Basic.lean	FractionalSobolev.W.instance@262	instance	def	covered	WspSpace.instNormedSpace (Fractional/Space.lean)	
+3581	Fractional	Fractional/Basic.lean	FractionalSobolev.W.instCompleteSpace	instance	def	covered	WspSpace.instCompleteSpace (Fractional/Space.lean)	
+3582	Fractional	Fractional/Basic.lean	FractionalSobolev.W.mk	def	def	covered	WspSpace.ofMemWsp (Fractional/Space.lean)	
+3584	Fractional	Fractional/Basic.lean	FractionalSobolev.W.toLpCLM	def	def	covered	WspSpace.toLpCLM (Fractional/Space.lean)	
+3586	Fractional	Fractional/ConcentratingBumpSobolev.lean	Sobolev.weakDeriv_contDiffCompactSupportElemU_ae	theorem	Y	covered	weakIteratedFDeriv_ae_eq_iteratedFDeriv (MemWkp.lean)	any ContDiffOn function on open Ω
+3587	Fractional	Fractional/ConcentratingBumpSobolev.lean	Sobolev.derivELpNorm_contDiffCompactSupportElemU	theorem	Y	covered-corollary	weakIteratedFDeriv_ae_eq_iteratedFDeriv + eLpNorm_congr_ae (MemWkp.lean)	old derivELpNorm plumbing
+3588	Fractional	Fractional/ConcentratingBumpSobolev.lean	Sobolev.topComponent_contDiffCompactSupportElemU_ae	theorem	Y	covered-corollary	weakIteratedFDeriv_ae_eq_iteratedFDeriv (MemWkp.lean)	topComponent = top weak derivative
+3589	Fractional	Fractional/ConcentratingBumpSobolev.lean	Sobolev.iterDerivAlong_comp_affMap_const	theorem	Y	superseded		old iterDerivAlong/affMap coordinates; Mathlib iteratedFDeriv of comp with affine map
+3591	Fractional	Fractional/ConcentratingBumpSobolev.lean	Sobolev.eLpNorm_comp_affMap_const_volume	theorem	Y	covered	eLpNorm_comp_add_smul (Fractional/Calculus/ChangeOfVariables.lean)	Haar μ
+3592	Fractional	Fractional/ConcentratingBumpSobolev.lean	Sobolev.slobENorm_comp_affMap_const_univ	theorem	Y	covered	fracDiffENorm_comp_add_smul, fracDiffENorm_univ_comp_smul (Fractional/Calculus/ChangeOfVariables.lean)	
+3593	Fractional	Fractional/ConcentratingBumpSobolev.lean	Sobolev.slobENorm_const_smul	theorem	Y	covered	fracDiffENorm_const_smul (Fractional/Seminorm.lean)	
+3599	Fractional	Fractional/Density.lean	FractionalSobolev.seminorm_lt_top_of_lipschitz	theorem	Y	covered	fracDiffENorm_lt_top_of_lipschitzWith (Fractional/Calculus/Multiplier.lean)	
+3600	Fractional	Fractional/Density.lean	FractionalSobolev.exists_eLpNorm_convolution_translate_sub_le	theorem	Y	covered	exists_eLpNorm_convolution_comp_add_sub_le_of_lipschitzWith (Fractional/Calculus/DensityGeneral.lean)	
+3602	Fractional	Fractional/Density.lean	FractionalSobolev.tendsto_seminorm_convolution_sub	theorem	Y	covered	tendsto_fracDiffENorm_convolution_sub (Fractional/Calculus/DensityGeneral.lean)	general kernels
+3603	Fractional	Fractional/Density.lean	FractionalSobolev.tendsto_truncation	theorem	Y	covered	tendsto_cutoff_smul_sub (Fractional/Calculus/Density.lean)	
+3604	Fractional	Fractional/Density.lean	FractionalSobolev.W.ofLipschitz	def	def	superseded	memWsp_testFunction (Fractional/Calculus/Density.lean)	element constructor not needed; test functions used instead
+3605	Fractional	Fractional/Density.lean	FractionalSobolev.W.smooth	def	def	superseded	WspSpace.dense_setOf_testFunction (Fractional/Calculus/Density.lean)	set of smooth elements stated inline
+3607	Fractional	Fractional/Density.lean	FractionalSobolev.W.dense_smooth	theorem	Y	covered	WspSpace.dense_setOf_testFunction (Fractional/Calculus/Density.lean)	all real s
+3608	Fractional	Fractional/Domain.lean	FractionalSobolev.seminormOn	def	def	covered	fracDiffENorm (Fractional/Defs.lean)	on any Set
+3610	Fractional	Fractional/Domain.lean	FractionalSobolev.seminormOn_mono	theorem	Y	covered	fracDiffENorm_mono_set (Fractional/Seminorm.lean)	
+3612	Fractional	Fractional/Domain.lean	FractionalSobolev.seminormOn_congr_ae	theorem	Y	covered	fracDiffENorm_congr_ae (Fractional/Seminorm.lean)	
+3613	Fractional	Fractional/Domain.lean	FractionalSobolev.seminormOn_add_le	theorem	Y	covered	fracDiffENorm_add_le (Fractional/Seminorm.lean)	
+3614	Fractional	Fractional/Domain.lean	FractionalSobolev.seminormOn_smul	theorem	Y	covered	fracDiffENorm_const_smul (Fractional/Seminorm.lean)	
+3619	Fractional	Fractional/Domain.lean	FractionalSobolev.seminormOn_le_liminf	theorem	Y	covered	fracDiffENorm_le_liminf (Fractional/Seminorm.lean)	
+3624	Fractional	Fractional/Domain.lean	FractionalSobolev.eLpNorm_sub_average_le	theorem	Y	covered	eLpNorm_sub_average_le (Fractional/Indicator.lean)	
+3625	Fractional	Fractional/Domain.lean	FractionalSobolev.WspOn	def	def	covered	Wsp (Fractional/Space.lean)	space on Opens only (R6 decision); old allowed measurable Ω
+3626	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn	def	def	covered	WspSpace (Fractional/Space.lean)	space on Opens only (R6 decision); old allowed measurable Ω
+3627	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn.instance@227	instance	def	covered	WspSpace.instAddCommGroup (Fractional/Space.lean)	
+3628	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn.instance@228	instance	def	covered	WspSpace.instModule (Fractional/Space.lean)	
+3629	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn.toLp	def	def	covered	WspSpace.toLp (Fractional/Space.lean)	
+3637	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn.addGroupNorm	def	def	superseded	WspSpace.instNormedAddCommGroup	norm via toProdLp
+3638	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn.instance@264	instance	def	covered	WspSpace.instNormedAddCommGroup (Fractional/Space.lean)	
+3640	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn.instance@268	instance	def	covered	WspSpace.instNormedSpace (Fractional/Space.lean)	
+3641	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn.instCompleteSpace	instance	def	covered	WspSpace.instCompleteSpace (Fractional/Space.lean)	
+3642	Fractional	Fractional/Domain.lean	FractionalSobolev.WOn.mk	def	def	covered	WspSpace.ofMemWsp (Fractional/Space.lean)	
+3644	Fractional	Fractional/Domain.lean	FractionalSobolev.W.restrictFun	def	def	covered	WspSpace.restrictₗ (Fractional/Restrict.lean)	
+3647	Fractional	Fractional/Domain.lean	FractionalSobolev.W.restrict	def	def	covered	WspSpace.restrict (Fractional/Restrict.lean)	
+3650	Fractional	Fractional/FractionalEmbeddingContinuousRep.lean	Sobolev.ae_prod_abs_sub_le_of_slobENorm_top	theorem	Y	covered	ae_norm_sub_le_of_fracDiffENorm_top_le (Fractional/Embeddings/Holder.lean)	
+3651	Fractional	Fractional/FractionalEmbeddingContinuousRep.lean	Sobolev.exists_subset_ae_holder_of_ae_prod	theorem	Y	covered	exists_holderOnWith_of_ae_prod, exists_subset_holderOnWith_of_fracDiffENorm_top_le (Fractional/Embeddings/Holder.lean)	
+3652	Fractional	Fractional/FractionalEmbeddingContinuousRep.lean	Sobolev.exists_holder_extension	theorem	Y	covered	exists_holderWith_eqOn_of_holderOnWith (Fractional/Embeddings/Holder.lean)	any metric space
+3654	Fractional	Fractional/FractionalEmbeddingContinuousRep.lean	Sobolev.exists_continuous_ae_eq_of_slobENorm_top_lt_top	theorem	Y	covered	exists_continuous_ae_eq_of_fracDiffENorm_top_lt_top (Fractional/Embeddings/Holder.lean)	
+3660	Fractional	Fractional/FractionalEmbeddingContinuousRep.lean	Sobolev.C1Domain.exists_continuous_rep_of_memWsq	theorem	Y	missing		W^{r,2}(Ω) ⊂ C⁰, r > n/2, bounded C¹ (→Lipschitz) domain; Wave L2C; Fractional/LipschitzHolder.lean
+3661	Fractional	Fractional/FractionalEmbeddingIntegerOrderFractionalGain.lean	Sobolev.exists_forall_eLpNorm_componentToLp_le_of_wsqENorm_le	theorem	Y	superseded		old WkpU componentToLp plumbing (Core: weakIteratedFDeriv, WspSpace norm)
+3662	Fractional	Fractional/FractionalEmbeddingIntegerOrderFractionalGain.lean	Sobolev.tendstoWsq_of_fract_eq_zero_of_succ_lt_fractional_gain	theorem	Y	missing		L2 regime of H^{2+ε}(Ω) ⋐ W^{s,q}(Ω) (integer s, fractional gain); no TendstoWsq in Core (R6), restate as compact inclusion
+3663	Fractional	Fractional/FractionalEmbeddingIntegerOrderHighExponent.lean	Sobolev.WkpU.exists_H1_ae_eq_weakDeriv	theorem	Y	superseded		old WkpU element plumbing; Core MemWkp.weakIteratedFDeriv membership
+3664	Fractional	Fractional/FractionalEmbeddingIntegerOrderHighExponent.lean	Sobolev.WkpU.raiseExp	def	def	superseded		old exponent-raising constructor; Core works with MemWkp at any p
+3668	Fractional	Fractional/FractionalEmbeddingIntegerOrderHighExponent.lean	Sobolev.WkpU.derivELpNorm_raiseExp_le	theorem	Y	superseded		raiseExp plumbing
+3669	Fractional	Fractional/FractionalEmbeddingIntegerOrderHighExponent.lean	Sobolev.WkpU.norm_raiseExp_le	theorem	Y	superseded		raiseExp plumbing
+3670	Fractional	Fractional/FractionalEmbeddingIntegerOrderHighExponent.lean	Sobolev.tendstoWsq_of_tendsto_succ_of_embedding	theorem	Y	missing		L2 regime glue (W^{s,q} convergence from an embedding hypothesis)
+3671	Fractional	Fractional/FractionalEmbeddingIntegerOrderHighExponent.lean	Sobolev.tendstoWsq_of_floor_add_one_lt_of_embedding	theorem	Y	missing		L2 regime (integer s, high q) of H^{2+ε} ⋐ W^{s,q}
+3672	Fractional	Fractional/FractionalEmbeddingIntegerOrderLowExponent.lean	Sobolev.natCast_floor_eq_self_of_fract_eq_zero	theorem	Y	superseded		arithmetic helper (Int.fract/Nat.floor)
+3673	Fractional	Fractional/FractionalEmbeddingIntegerOrderLowExponent.lean	Sobolev.slobENorm_topComponent_le_of_wsqENorm_le'	theorem	Y	covered	WspSpace.norm_fracDiffQuotLp_le, WspSpace.homogeneousWspENorm_le_enorm (Fractional/Space.lean)	
+3674	Fractional	Fractional/FractionalEmbeddingIntegerOrderLowExponent.lean	Sobolev.tendsto_toLower_of_forall_exists_subseq	theorem	Y	superseded		subsequence principle; Mathlib tendsto_of_subseq_tendsto
+3675	Fractional	Fractional/FractionalEmbeddingIntegerOrderLowExponent.lean	Sobolev.exists_subseq_tendsto_toLower_of_wsqENorm_le	theorem	Y	covered	WspSpace.exists_subseq_tendsto_toWkpSpace_of_hasLipschitzBoundary (Fractional/Cone/LipschitzDomain.lean), exists_subseq_tendsto_inclusion_of_hasLipschitzBoundary (Compactness/Lipschitz/LowerOrder.lean)	all p<∞; fract=0 case via integer Rellich
+3676	Fractional	Fractional/FractionalEmbeddingIntegerOrderLowExponent.lean	Sobolev.tendstoWsq_of_tendsto_toLower_two_of_fract_eq_zero	theorem	Y	missing		L2 regime (integer s, q ≤ 2) of H^{2+ε} ⋐ W^{s,q}
+3677	Fractional	Fractional/FractionalEmbeddingIntegerOrderMultiDerivative.lean	Sobolev.WkpU.exists_Hk_ae_eq_topComponent_toLower	theorem	Y	superseded		old WkpU component plumbing
+3678	Fractional	Fractional/FractionalEmbeddingIntegerOrderMultiDerivative.lean	Sobolev.WkpU.exists_Hk_ae_eq_weakDeriv	theorem	Y	superseded		old WkpU component plumbing
+3679	Fractional	Fractional/FractionalEmbeddingIntegerOrderMultiDerivative.lean	Sobolev.mem_WkpU_of_forall_memLp_order	theorem	Y	superseded	memWkp_iff (MemWkp.lean)	predicate MemWkp replaces element construction
+3680	Fractional	Fractional/FractionalEmbeddingIntegerOrderMultiDerivative.lean	Sobolev.WkpU.raiseExpOrder	def	def	superseded		raiseExpOrder plumbing
+3683	Fractional	Fractional/FractionalEmbeddingIntegerOrderMultiDerivative.lean	Sobolev.WkpU.derivELpNorm_raiseExpOrder_le	theorem	Y	superseded		raiseExpOrder plumbing
+3684	Fractional	Fractional/FractionalEmbeddingIntegerOrderMultiDerivative.lean	Sobolev.WkpU.norm_raiseExpOrder_le	theorem	Y	superseded		raiseExpOrder plumbing
+3685	Fractional	Fractional/FractionalEmbeddingIntegerOrderMultiDerivative.lean	Sobolev.tendstoWsq_of_tendsto_add_of_embedding	theorem	Y	missing		L2 regime glue
+3686	Fractional	Fractional/FractionalEmbeddingIntegerOrderMultiDerivative.lean	Sobolev.tendstoWsq_of_floor_add_lt_of_embedding	theorem	Y	missing		L2 regime (multi-derivative) of H^{2+ε} ⋐ W^{s,q}
+3687	Fractional	Fractional/FractionalEmbeddingLowOrderLinfty.lean	Sobolev.enorm_slobKernel_rpow_le_of_abs_le	theorem	Y	covered	enorm_fracDiffQuot_rpow_le_of_enorm_le (Fractional/Interpolation/Basic.lean)	
+3689	Fractional	Fractional/FractionalEmbeddingLowOrderLinfty.lean	Sobolev.slobENorm_rpow_le_of_ae_le	theorem	Y	covered	fracDiffENorm_rpow_le_of_ae_enorm_le (Fractional/Interpolation/Basic.lean)	
+3690	Fractional	Fractional/FractionalEmbeddingLowOrderLinfty.lean	Sobolev.exists_slobENorm_le_enorm_two_of_hasLipschitzBoundary_low_dim	theorem	Y	missing		W^{2,2}(Ω) ⊂ W^{s,q}(Ω), sq<2, n ≤ 3, Lipschitz Ω (L2 low-dim L^∞ route)
+3692	Fractional	Fractional/FractionalEmbeddingLowOrderLinfty.lean	Sobolev.tendstoWsq_of_tendsto_two_of_slob_le	theorem	Y	missing		L2 regime glue
+3693	Fractional	Fractional/FractionalEmbeddingLowOrderLinfty.lean	Sobolev.tendstoWsq_of_floor_eq_zero_low_dim	theorem	Y	missing		L2 regime (floor s = 0, low dim)
+3694	Fractional	Fractional/FractionalEmbeddingSharpSlobodeckij.lean	Sobolev.exists_sharp_exponents	theorem	Y	superseded		exponent arithmetic for L2 sharp regime
+3696	Fractional	Fractional/FractionalEmbeddingSharpSlobodeckij.lean	Sobolev.mul_rpow_mul_mul_rpow_eq	theorem	Y	superseded		real arithmetic helper
+3697	Fractional	Fractional/FractionalEmbeddingSharpSlobodeckij.lean	Sobolev.le_rpow_mul_of_rpow_le	theorem	Y	superseded		real arithmetic helper
+3698	Fractional	Fractional/FractionalEmbeddingSharpSlobodeckij.lean	Sobolev.slobENorm_le_of_shift_cover_bound	theorem	Y	covered	exists_fracDiffENorm_rpow_le_of_shift_cover (Fractional/Interpolation/NearPart.lean)	
+3699	Fractional	Fractional/FractionalEmbeddingSharpSlobodeckij.lean	Sobolev.WkpU.exists_enorm_raiseExpOrder_le	theorem	Y	superseded		raiseExpOrder plumbing
+3700	Fractional	Fractional/FractionalEmbeddingSharpSlobodeckij.lean	Sobolev.exists_slobENorm_le_enorm_Hk_succ_sharp_of_hasLipschitzBoundary	theorem	Y	missing		W^{k+1,2}(Ω) ⊂ W^{s,q}(Ω) sharp exponent, Lipschitz Ω (needs W^{k,p}→L^q on domains + shift cover)
+3702	Fractional	Fractional/FractionalEmbeddingSharpSlobodeckij.lean	Sobolev.tendstoWsq_of_fract_ne_zero_sharp	theorem	Y	missing		L2 regime (fractional s, sharp)
+3703	Fractional	Fractional/FractionalEmbeddingTopOrderH1.lean	Sobolev.WkpU.exists_H1_ae_eq_topComponent_toLower	theorem	Y	superseded		old WkpU component plumbing
+3704	Fractional	Fractional/FractionalEmbeddingTopOrderH1.lean	Sobolev.tendstoWsq_two_of_floor_lt	theorem	Y	missing		L2 regime (q = 2, s < floor)
+3707	Fractional	Fractional/FractionalEmbeddingTopOrderHolder.lean	Sobolev.slobENorm_top_le_of_le	theorem	Y	covered-corollary	fracDiffENorm_top_le_iff (Fractional/Embeddings/Holder.lean)	Hölder order lowering on a set of diameter ≤ R: a few lines from the iff
+3709	Fractional	Fractional/FractionalEmbeddingTopOrderHolder.lean	Sobolev.tendstoWsq_of_fract_ne_zero_of_components_tendsto	theorem	Y	covered	tendsto_iff_forall_derivLp, tendsto_fracDiffENorm_derivLp_sub (Fractional/Convergence.lean)	convergence in W^{s,q} via components
+3710	Fractional	Fractional/FractionalEmbeddingTopOrderHolder.lean	Sobolev.tendstoWsq_top_of_fract_ne_zero_of_tendsto_of_top_slob_le_floor_eq	theorem	Y	missing		L2 regime (q = ∞, Hölder target)
+3711	Fractional	Fractional/FractionalEmbeddingTopOrderHolder.lean	Sobolev.tendstoWsq_top_of_fract_ne_zero_of_floor_eq	theorem	Y	missing		L2 regime (q = ∞, Hölder target)
+3712	Fractional	Fractional/FractionalEmbeddingTopOrderHolderGain.lean	Sobolev.exists_components_bound_of_embedding_slob	theorem	Y	missing		L2 helper: component bounds from Hölder embedding
+3713	Fractional	Fractional/FractionalEmbeddingTopOrderHolderGain.lean	Sobolev.exists_slobENorm_top_le_enorm_W1p_of_hasLipschitzBoundary	theorem	Y	missing		W^{1,p}(Ω) ⊂ C^{0,1-n/p} with seminorm bound, Lipschitz Ω (domain Morrey Hölder)
+3714	Fractional	Fractional/FractionalEmbeddingTopOrderHolderGain.lean	Sobolev.exists_slobENorm_top_le_of_hasLipschitzBoundary_Wkp	theorem	Y	missing		W^{k,p}(Ω) ⊂ C^{0,α}, Lipschitz Ω (domain Morrey for higher order)
+3715	Fractional	Fractional/FractionalEmbeddingTopOrderHolderGain.lean	Sobolev.exists_forall_slobENorm_top_topComponent_toLower_le	theorem	Y	missing		L2 helper
+3717	Fractional	Fractional/FractionalEmbeddingTopOrderHolderGain.lean	Sobolev.tendstoWsq_top_of_fract_ne_zero_of_tendsto_of_top_slob_le	theorem	Y	missing		L2 regime (q = ∞, Hölder gain)
+3718	Fractional	Fractional/FractionalEmbeddingTopOrderHolderGain.lean	Sobolev.tendstoWsq_top_of_fract_ne_zero	theorem	Y	missing		L2 regime (q = ∞, Hölder gain)
+3719	Fractional	Fractional/FractionalEmbeddingTopOrderL2.lean	Sobolev.WkpU.coeFn_topComponent_sub	theorem	Y	superseded		old topComponent plumbing
+3720	Fractional	Fractional/FractionalEmbeddingTopOrderL2.lean	Sobolev.WkpU.eLpNorm_topComponent_sub_eq	theorem	Y	superseded		old topComponent plumbing
+3721	Fractional	Fractional/FractionalEmbeddingTopOrderL2.lean	Sobolev.tendstoWsq_two_of_tendsto_of_top_slob_le	theorem	Y	covered	tendsto_iff, tendsto_iff_homogeneousWspENorm (Fractional/Limits.lean)	generic W^{s,2} convergence criterion
+3722	Fractional	Fractional/FractionalEmbeddingTopOrderL2.lean	Sobolev.tendstoWsq_two_of_floor_eq	theorem	Y	missing		L2 regime (q = 2, floor s = floor t)
+3723	Fractional	Fractional/FractionalEmbeddingTopOrderLinfty.lean	Sobolev.tendstoWsq_of_fract_eq_zero_of_components_tendsto	theorem	Y	covered	tendsto_iff_forall_derivLp (Fractional/Convergence.lean)	
+3725	Fractional	Fractional/FractionalEmbeddingTopOrderLinfty.lean	Sobolev.exists_eLpNorm_top_le_of_hasLipschitzBoundary_Wkp	theorem	Y	missing		W^{k,p}(Ω) ⊂ L^∞ for kp > n, Lipschitz/cone Ω, k ≥ 2 (only k = 1 in Core)
+3726	Fractional	Fractional/FractionalEmbeddingTopOrderLinfty.lean	Sobolev.exists_forall_eLpNorm_top_componentToLp_toLower_le	theorem	Y	missing		L2 helper
+3727	Fractional	Fractional/FractionalEmbeddingTopOrderLinfty.lean	Sobolev.tendstoWsq_top_of_fract_eq_zero_of_tendsto_of_top_slob_le	theorem	Y	missing		L2 regime (q = ∞, integer s)
+3728	Fractional	Fractional/FractionalEmbeddingTopOrderLinfty.lean	Sobolev.tendstoWsq_top_of_fract_eq_zero	theorem	Y	missing		L2 regime (q = ∞, integer s)
+3732	Fractional	Fractional/FractionalEmbeddingTopOrderLq.lean	Sobolev.WkpU.raiseExpOfComponents	def	def	superseded		raiseExp plumbing
+3736	Fractional	Fractional/FractionalEmbeddingTopOrderLq.lean	Sobolev.WkpU.exists_H1_ae_eq_componentToLp_of_lt	theorem	Y	superseded		old WkpU plumbing
+3737	Fractional	Fractional/FractionalEmbeddingTopOrderLq.lean	Sobolev.tendstoWsq_of_fract_eq_zero_of_tendsto_of_components_bound	theorem	Y	missing		L2 regime glue
+3738	Fractional	Fractional/FractionalEmbeddingTopOrderLq.lean	Sobolev.tendstoWsq_of_fract_eq_zero_of_two_add_le_succ	theorem	Y	missing		L2 regime (integer s, L^q target)
+3739	Fractional	Fractional/FractionalEmbeddingW1qSlobodeckij.lean	Sobolev.WkpU.exists_Hk_ae_eq_topComponent_raiseExpOrder	theorem	Y	superseded		old WkpU plumbing
+3740	Fractional	Fractional/FractionalEmbeddingW1qSlobodeckij.lean	Sobolev.tendstoWsq_of_tendsto_add_of_slob_le	theorem	Y	missing		L2 regime glue
+3741	Fractional	Fractional/FractionalEmbeddingW1qSlobodeckij.lean	Sobolev.exists_slobENorm_le_enorm_Hk_succ_of_hasLipschitzBoundary	theorem	Y	missing		W^{k+1,2}(Ω) ⊂ W^{s,q}(Ω), Lipschitz Ω (W^{1,q} ⊂ W^{σ,q} after W^{k,2} ⊂ W^{1,q})
+3742	Fractional	Fractional/FractionalEmbeddingW1qSlobodeckij.lean	Sobolev.tendstoWsq_of_fract_ne_zero_of_W1q	theorem	Y	missing		L2 regime (fractional s via W^{1,q})
+3744	Fractional	Fractional/FractionalHolderLipschitz.lean	Sobolev.coneAvg_sub_coneAvg_enorm_rpow_le_holder	theorem	Y	missing		cone-average Hölder difference bound (fractional Hölder embedding route)
+3745	Fractional	Fractional/FractionalHolderLipschitz.lean	Sobolev.exists_null_holder_of_hasConeCondition_holder	theorem	Y	missing		W^{θ,p}(Ω) ⊂ C^{0,θ-n/p} on cone domains (null-set Hölder rep)
+3746	Fractional	Fractional/FractionalHolderLipschitz.lean	Sobolev.exists_slobENorm_top_le_of_hasLipschitzBoundary_slob	theorem	Y	missing		W^{θ,p}(Ω) ⊂ C^{0,θ-n/p}, Lipschitz Ω (status table: Hölder to do)
+3747	Fractional	Fractional/FractionalRellichLipschitz.lean	Sobolev.exists_subseq_tendsto_of_topComponent_slobENorm_le	theorem	Y	covered	MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_hasLipschitzBoundary (Fractional/Cone/LipschitzDomain.lean)	also cone condition
+3750	Fractional	Fractional/FractionalRellichLipschitz.lean	Sobolev.fractionalRellich_two_add	theorem	Y	covered	WspSpace.exists_subseq_tendsto_toWkpSpace_of_hasLipschitzBoundary (Fractional/Cone/LipschitzDomain.lean)	W^{k+σ,p} ⋐ W^{k,p}, all p<∞
+3751	Fractional	Fractional/FractionalRellichLipschitzShift.lean	Sobolev.exists_measurable_selector	theorem	Y	covered	exists_measurable_index (Fractional/Compactness/Rellich.lean)	
+3754	Fractional	Fractional/FractionalRellichLipschitzShift.lean	Sobolev.closedBall_toPi_subset	theorem	Y	superseded		toPi coordinates
+3757	Fractional	Fractional/FractionalRellichLipschitzShift.lean	Sobolev.BandData.shiftVec	def	def	superseded		old band chart structure
+3760	Fractional	Fractional/FractionalRellichLipschitzShift.lean	Sobolev.hasUniformInteriorShift_of_hasLipschitzBoundary	theorem	Y	covered	HasLipschitzBoundary.hasUniformInteriorShift (Fractional/Cone/LipschitzDomain.lean)	also HasConeCondition.hasUniformInteriorShift
+3761	Fractional	Fractional/FractionalRellichLipschitzShift.lean	Sobolev.exists_subseq_tendsto_of_slobENorm_le_of_hasLipschitzBoundary	theorem	Y	covered	exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le_of_hasLipschitzBoundary (Fractional/Cone/LipschitzDomain.lean)	
+3763	Fractional	Fractional/FractionalRellichMollification.lean	Sobolev.FractionalRellich.compLp	def	def	superseded		proof internal of mollification route
+3767	Fractional	Fractional/FractionalRellichMollification.lean	Sobolev.FractionalRellich.totallyBounded_compLp_image_of_lipschitz	theorem	Y	covered	totallyBounded_setOf_ae_eq_of_lipschitzOn (Compactness/TotallyBounded.lean)	
+3768	Fractional	Fractional/FractionalRellichMollification.lean	Sobolev.FractionalRellich.moll	def	def	superseded		proof internal
+3775	Fractional	Fractional/FractionalRellichMollification.lean	Sobolev.FractionalRellich.eLpNorm_sub_moll_comp_le	theorem	Y	superseded		proof internal (Core Rellich.lean uses averages)
+3780	Fractional	Fractional/FractionalRellichMollification.lean	Sobolev.FractionalRellich.HasUniformInteriorShift	def	def	covered	HasUniformInteriorShift (Fractional/Defs.lean)	
+3782	Fractional	Fractional/FractionalRellichMollification.lean	Sobolev.FractionalRellich.exists_subseq_tendsto_of_slobENorm_le	theorem	Y	covered	exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le (Fractional/Compactness/Rellich.lean)	all p<∞
+3784	Fractional	Fractional/FractionalSourceLinftyLipschitz.lean	Sobolev.exists_eLpNorm_top_restrict_le_of_hasConeCondition_holder	theorem	Y	covered	HasConeCondition.exists_eLpNorm_le_fracDiffENorm (Fractional/Cone/Embedding.lean)	q = ∞ case (sp > n) included
+3785	Fractional	Fractional/FractionalSourceLinftyLipschitz.lean	Sobolev.exists_eLpNorm_top_sub_coneAvg_le_of_hasConeCondition_holder	theorem	Y	covered-corollary	exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate (Fractional/Cone/Embedding.lean)	L^∞ distance to cone average
+3786	Fractional	Fractional/FractionalSourceLinftyLipschitz.lean	Sobolev.exists_eLpNorm_top_le_of_hasLipschitzBoundary_slob	theorem	Y	covered	HasLipschitzBoundary.exists_eLpNorm_le_fracDiffENorm (Fractional/Cone/LipschitzDomain.lean)	q = ∞
+3787	Fractional	Fractional/FractionalSourceLqLipschitz.lean	Sobolev.ballTranslationConst	def	def	superseded	hasBallTranslationEstimate_fracDiffENorm (Fractional/Interpolation/TranslationEstimate.lean)	explicit constant inline
+3789	Fractional	Fractional/FractionalSourceLqLipschitz.lean	Sobolev.hasBallTranslationEstimate_of_slobENorm	theorem	Y	covered	hasBallTranslationEstimate_fracDiffENorm (Fractional/Interpolation/TranslationEstimate.lean)	
+3790	Fractional	Fractional/FractionalSourceLqLipschitz.lean	Sobolev.exists_eLpNorm_le_of_hasLipschitzBoundary_slob	theorem	Y	covered	HasLipschitzBoundary.exists_eLpNorm_le_fracDiffENorm (Fractional/Cone/LipschitzDomain.lean)	
+3793	Fractional	Fractional/FractionalSourceSlobodeckijLipschitz.lean	Sobolev.hasBallTranslationEstimate_lyapunov	theorem	Y	covered	HasBallTranslationEstimate.interp (Fractional/Interpolation/TranslationEstimate.lean)	
+3794	Fractional	Fractional/FractionalSourceSlobodeckijLipschitz.lean	Sobolev.exists_slobENorm_le_of_hasLipschitzBoundary_slob_same	theorem	Y	covered	fracDiffENorm_rpow_le_interp (Fractional/Interpolation/Basic.lean)	any finite-measure Ω, no geometry
+3795	Fractional	Fractional/FractionalSourceSlobodeckijLipschitz.lean	Sobolev.exists_slobENorm_le_of_hasLipschitzBoundary_slob_lyapunov	theorem	Y	missing		Lyapunov W^{θ,p} ∩ L^{q₂} ⊂ W^{σ,q}, Lipschitz Ω (needs cone-cover near part 4022/4023)
+3798	Fractional	Fractional/FractionalSourceSlobodeckijLipschitz.lean	Sobolev.tendstoWsq_of_fract_ne_zero_of_tendsto_of_components_bound	theorem	Y	missing		L2 regime glue (Lyapunov)
+3800	Fractional	Fractional/FractionalSourceSlobodeckijLipschitz.lean	Sobolev.tendstoWsq_of_fract_ne_zero_of_floor_eq_lyapunov	theorem	Y	missing		L2 regime (fractional s, q > 2, Lyapunov)
+3803	Fractional	Fractional/H1LqLipschitz.lean	Sobolev.exists_eLpNorm_le_enorm_of_hasLipschitzBoundary	theorem	Y	covered	HasConeCondition.exists_eLpNorm_le_enorm (Embeddings/Cone/AveragingLp.lean) + HasLipschitzBoundary.hasConeCondition	
+3808	Fractional	Fractional/H1SlobodeckijLipschitz.lean	Sobolev.lintegral_prod_sub_sq_le_of_shift_cover	theorem	Y	covered-corollary	lintegral_enorm_sub_rpow_le_of_shift_cover (Fractional/Interpolation/NearPart.lean)	p = 2 case
+3812	Fractional	Fractional/H1SlobodeckijLipschitz.lean	Sobolev.exists_slobENorm_two_le_enorm_of_hasLipschitzBoundary	theorem	Y	covered	HasLipschitzBoundary.exists_fracDiffENorm_le (Fractional/Embeddings/LipschitzEmbedding.lean)	p = 2 case
+3813	Fractional	Fractional/H2LqLipschitz.lean	Sobolev.two_step_exponents	theorem	Y	superseded		exponent arithmetic
+3814	Fractional	Fractional/H2LqLipschitz.lean	Sobolev.exists_eLpNorm_le_enorm_two_of_hasLipschitzBoundary	theorem	Y	missing		W^{2,2}(Ω) ⊂ L^q, Lipschitz/cone Ω (higher-order domain embedding)
+3815	Fractional	Fractional/HkLqLipschitz.lean	Sobolev.exists_eLpNorm_le_enorm_W1p_of_hasLipschitzBoundary	theorem	Y	covered	HasConeCondition.exists_eLpNorm_le_enorm (Embeddings/Cone/AveragingLp.lean)	via HasLipschitzBoundary.hasConeCondition
+3817	Fractional	Fractional/HkLqLipschitz.lean	Sobolev.exists_intermediate_exponent	theorem	Y	superseded		exponent arithmetic
+3819	Fractional	Fractional/HkLqLipschitz.lean	Sobolev.exists_eLpNorm_le_enorm_Hk_of_hasLipschitzBoundary	theorem	Y	missing		W^{k,2}(Ω) ⊂ L^q, k ≥ 2, Lipschitz/cone Ω
+3820	Fractional	Fractional/Indicator.lean	FractionalSobolev.setLIntegral_comp_midpoint_le	theorem	Y	covered	setLIntegral_comp_midpoint_le (Fractional/Indicator.lean)	
+3821	Fractional	Fractional/Indicator.lean	FractionalSobolev.indicatorKernel	def	def	superseded		proof internal
+3833	Fractional	Fractional/Indicator.lean	FractionalSobolev.volume_inter_eq_zero_or_volume_diff_eq_zero	theorem	Y	covered	measure_inter_eq_zero_or_measure_diff_eq_zero_of_fracDiffENorm_lt_top (Fractional/Indicator.lean)	
+3834	Fractional	Fractional/Indicator.lean	FractionalSobolev.seminormOn_indicator_eq_top	theorem	Y	covered	fracDiffENorm_indicator_eq_top (Fractional/Indicator.lean)	
+3835	Fractional	Fractional/Indicator.lean	FractionalSobolev.WOn.not_ae_eq_indicator	theorem	Y	covered	not_memWsp_of_ae_eq_indicator (Fractional/Indicator.lean)	
+3836	Fractional	Fractional/Interpolation.lean	FractionalSobolev.truncKernel	def	def	superseded	fracLipKernel (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+3839	Fractional	Fractional/Interpolation.lean	FractionalSobolev.lintegral_truncKernel_lt_top	theorem	Y	covered	lintegral_min_rpow_div_lt_top (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+3840	Fractional	Fractional/Interpolation.lean	FractionalSobolev.lintegral_min_rpow_div_eq	theorem	Y	covered	lintegral_min_rpow_div_eq (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+3841	Fractional	Fractional/Interpolation.lean	FractionalSobolev.seminorm_rpow_eq_lintegral_translation	theorem	Y	covered	fracDiffENorm_rpow_eq_lintegral_translation (Fractional/Seminorm.lean)	
+3844	Fractional	Fractional/Interpolation.lean	FractionalSobolev.seminorm_le_of_translation	theorem	Y	covered	fracDiffENorm_le_of_translation (Fractional/Interpolation/Translation.lean)	
+3845	Fractional	Fractional/Interpolation.lean	FractionalSobolev.seminorm_le_of_le	theorem	Y	covered	fracDiffENorm_le_add_of_le (Fractional/Interpolation/Basic.lean)	
+3846	Fractional	Fractional/L2.lean	FractionalSobolev.toEuc	def	def	superseded		EuclideanSpace transport; Core basis-free
+3848	Fractional	Fractional/L2.lean	FractionalSobolev.fourierConst	def	def	covered	fracFourierConst (Fractional/Fourier/Kernel.lean)	
+3851	Fractional	Fractional/L2.lean	FractionalSobolev.fourierConst_lt_top	theorem	Y	covered	fracFourierConst_lt_top (Fractional/Fourier/Kernel.lean)	
+3852	Fractional	Fractional/L2.lean	FractionalSobolev.fourierConst_pos	theorem	Y	covered	fracFourierConst_pos (Fractional/Fourier/Kernel.lean)	
+3857	Fractional	Fractional/L2.lean	FractionalSobolev.seminorm_two_sq_eq	theorem	Y	covered	fracDiffENorm_two_sq_eq (Fractional/Fourier/Basic.lean)	
+3868	Fractional	Fractional/L2.lean	FractionalSobolev.mem_Wsp_two_iff	theorem	Y	covered	memWsp_two_iff_memSobolev (Fractional/Fourier/Basic.lean)	all s
+3870	Fractional	Fractional/L2.lean	FractionalSobolev.W.hsENorm_le_norm	theorem	Y	covered	norm_le_norm_equivBesselPotentialSpace (Fractional/Fourier/Space.lean)	
+3871	Fractional	Fractional/L2.lean	FractionalSobolev.W.norm_le_hsENorm	theorem	Y	covered	norm_equivBesselPotentialSpace_le (Fractional/Fourier/Space.lean)	
+3872	Fractional	Fractional/Localization.lean	FractionalSobolev.lipKernel	def	def	covered	fracLipKernel (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+3878	Fractional	Fractional/Localization.lean	FractionalSobolev.eLpNorm_lipKernel	theorem	Y	covered	eLpNorm_fracLipKernel (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+3879	Fractional	Fractional/Localization.lean	FractionalSobolev.eLpNorm_lipKernel_one_lt_top	theorem	Y	covered	eLpNorm_fracLipKernel_lt_top (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+3881	Fractional	Fractional/Localization.lean	FractionalSobolev.eLpNorm_prod_le_of_le_mul	theorem	Y	covered	eLpNorm_prod_le_of_le_mul (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+3886	Fractional	Fractional/Localization.lean	FractionalSobolev.seminorm_mul_le	theorem	Y	covered	fracDiffENorm_smul_le_of_lipschitzWith (Fractional/Calculus/Multiplier.lean)	
+3887	Fractional	Fractional/Localization.lean	FractionalSobolev.seminorm_mul_le_of_domain	theorem	Y	covered	fracDiffENorm_univ_smul_le_of_thickening_subset (Fractional/Calculus/Multiplier.lean)	
+3889	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.slobENorm_smul	theorem	Y	covered	fracDiffENorm_const_smul (Fractional/Seminorm.lean)	
+3890	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WkpU.coeFn_topComponent_smul	theorem	Y	superseded		topComponent plumbing
+3893	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WkpU.wsqENorm_smul	theorem	Y	covered	homogeneousWspENorm_const_smul (Fractional/Homogeneous.lean)	
+3894	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WkpU.wsqENorm_add_le	theorem	Y	covered	homogeneousWspENorm_add_le (Fractional/Homogeneous.lean)	
+3895	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WkpU.wsqENorm_neg	theorem	Y	covered	homogeneousWspENorm_neg (Fractional/Homogeneous.lean)	
+3896	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WkpU.wsqENorm_zero	theorem	Y	covered	homogeneousWspENorm_zero (Fractional/Homogeneous.lean)	
+3904	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.wsqSubmodule	def	def	covered	Wsp (Fractional/Space.lean)	
+3906	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU	def	def	covered	WspSpace (Fractional/Space.lean)	p = 2
+3907	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.instAddCommGroup	instance	def	covered	WspSpace.instAddCommGroup	
+3908	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.instModule	instance	def	covered	WspSpace.instModule	
+3909	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.toHk	def	def	covered	WspSpace.toWkpSpace (Fractional/Space.lean)	
+3910	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.mk	def	def	covered	WspSpace.ofMemWsp	
+3919	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.addGroupNorm	def	def	superseded	WspSpace.instNormedAddCommGroup	norm via toProdLp
+3920	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.instNormedAddCommGroup	instance	def	covered	WspSpace.instNormedAddCommGroup	
+3924	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.instNormedSpace	instance	def	covered	WspSpace.instNormedSpace	
+3926	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.toHkₗ	def	def	covered	WspSpace.toWkpSpaceₗ	
+3927	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.toHkCLM	def	def	covered	WspSpace.toWkpSpaceCLM	
+3931	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WkpU.wsqENorm_le_of_tendsto	theorem	Y	covered	homogeneousWspENorm_le_of_tendsto, norm_le_of_tendsto (Fractional/Limits.lean)	
+3933	Fractional	Fractional/SlobodeckijBanach.lean	Sobolev.WsqU.instCompleteSpace	instance	def	covered	WspSpace.instCompleteSpace	
+3938	Fractional	Fractional/SlobodeckijBumpFinite.lean	Sobolev.slobBump_profile	def	def	superseded		proof internal (radial profile)
+3942	Fractional	Fractional/SlobodeckijBumpFinite.lean	Sobolev.slobBump_lintegral_radial_lt_top	theorem	Y	covered	lintegral_ball_norm_rpow_lt_top (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+3943	Fractional	Fractional/SlobodeckijBumpFinite.lean	Sobolev.slobBump_kernel_sq_le	theorem	Y	superseded	norm_fracDiffQuot_le_fracLipKernel	proof internal
+3946	Fractional	Fractional/SlobodeckijBumpFinite.lean	Sobolev.slobENorm_univ_lt_top_of_contDiff	theorem	Y	covered	fracDiffENorm_lt_top_of_contDiff (Fractional/Calculus/Multiplier.lean)	
+3947	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.eucDist	def	def	superseded		Core uses the norm of E
+3951	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.slobKernel	def	def	covered	fracDiffQuot (Fractional/Defs.lean)	
+3952	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.slobENorm	def	def	covered	fracDiffENorm (Fractional/Defs.lean)	
+3953	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.WkpU.topComponent	def	def	superseded	weakIteratedFDeriv	top component = weakIteratedFDeriv μ Ω ⌊s⌋₊
+3954	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.WkpU.wsqENorm	def	def	covered	WspSpace norm, homogeneousWspENorm (Fractional/Defs.lean, Space.lean)	
+3955	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.WkpU.MemWsq	def	def	covered	MemWsp (Fractional/Defs.lean)	
+3959	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.TendstoWsq	def	def	superseded	tendsto_iff (Fractional/Limits.lean)	R6: no TendstoWsq
+3960	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.two_le_floor_two_add	theorem	Y	superseded		arithmetic helper
+3964	Fractional	Fractional/SlobodeckijDomain.lean	Sobolev.sobolev_exponent_iff	theorem	Y	superseded		exponent arithmetic for L2 (re-derive with L2)
+3969	Fractional	Fractional/SlobodeckijL2Interpolation.lean	Sobolev.aemeasurable_slobKernel	theorem	Y	covered	AEStronglyMeasurable.fracDiffQuot (Fractional/Seminorm.lean)	
+3971	Fractional	Fractional/SlobodeckijL2Interpolation.lean	Sobolev.slobENorm_sub_le	theorem	Y	covered	fracDiffENorm_sub_le (Fractional/Seminorm.lean)	
+3974	Fractional	Fractional/SlobodeckijL2Interpolation.lean	Sobolev.slobENorm_two_sq_le_interp	theorem	Y	covered	fracDiffENorm_rpow_le_interp (Fractional/Interpolation/Basic.lean)	all p
+3976	Fractional	Fractional/SlobodeckijL2Interpolation.lean	Sobolev.tendsto_slobENorm_two_of_tendsto_eLpNorm	theorem	Y	covered	tendsto_fracDiffENorm_of_tendsto_eLpNorm (Fractional/Interpolation/Basic.lean)	
+3977	Fractional	Fractional/SlobodeckijL2Interpolation.lean	Sobolev.slobENorm_two_le_of_tendsto_ae	theorem	Y	covered	fracDiffENorm_le_of_tendsto_ae (Fractional/Seminorm.lean)	
+3978	Fractional	Fractional/SlobodeckijLipschitzBound.lean	Sobolev.eLpNorm_le_of_abs_le_of_support_subset	theorem	Y	superseded		generic Lᵖ helper (Mathlib eLpNorm_le_of_ae_bound)
+3980	Fractional	Fractional/SlobodeckijLipschitzBound.lean	Sobolev.sum_eLpNorm_rpow_restrict_le	theorem	Y	superseded	eLpNorm_restrict_le_sum (Embeddings/Cone/AveragingLp.lean)	generic helper
+3981	Fractional	Fractional/SlobodeckijLipschitzBound.lean	Sobolev.slobA	def	def	superseded		constants absorbed in fracLipKernel norms
+3982	Fractional	Fractional/SlobodeckijLipschitzBound.lean	Sobolev.slobB	def	def	superseded		constants absorbed in fracLipKernel norms
+3988	Fractional	Fractional/SlobodeckijLipschitzBound.lean	Sobolev.slobENorm_univ_sq_le_of_lipschitz	theorem	Y	covered	fracDiffENorm_rpow_le_of_support_subset (Fractional/Calculus/Multiplier.lean)	
+3990	Fractional	Fractional/SlobodeckijLipschitzBound.lean	Sobolev.slobENorm_univ_le_of_lipschitz_scaled	theorem	Y	covered-corollary	fracDiffENorm_rpow_le_of_support_subset + fracDiffENorm_univ_comp_smul	
+3993	Fractional	Fractional/SlobodeckijLipschitzMultiplier.lean	Sobolev.slobKernel_mul	theorem	Y	covered	fracDiffQuot_smul (Fractional/Calculus/Multiplier.lean)	
+3994	Fractional	Fractional/SlobodeckijLipschitzMultiplier.lean	Sobolev.slobKernel_sq_le_profile	theorem	Y	covered	norm_fracDiffQuot_le_fracLipKernel (Fractional/Calculus/Multiplier.lean)	
+3997	Fractional	Fractional/SlobodeckijLipschitzMultiplier.lean	Sobolev.slobENorm_two_sq_mul_le_of_lipschitzOn	theorem	Y	covered	fracDiffENorm_smul_le_of_lipschitzOnWith (Fractional/Calculus/Multiplier.lean)	all p
+3998	Fractional	Fractional/SlobodeckijLipschitzMultiplier.lean	Sobolev.slobENorm_two_mul_lt_top_of_lipschitzOn	theorem	Y	covered	fracDiffENorm_smul_lt_top_of_lipschitzOnWith (Fractional/Calculus/Multiplier.lean)	
+4001	Fractional	Fractional/SlobodeckijLowerExponent.lean	Sobolev.eucDist_rpow_neg_le	theorem	Y	superseded		eucDist
+4003	Fractional	Fractional/SlobodeckijLowerExponent.lean	Sobolev.lintegral_prod_eucDist_rpow_neg_lt_top	theorem	Y	covered	lintegral_prod_norm_sub_rpow_lt_top (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+4004	Fractional	Fractional/SlobodeckijLowerExponent.lean	Sobolev.slobKernel_eq_weight_smul	theorem	Y	covered	fracDiffQuot_eq_smul (Fractional/Interpolation/Basic.lean)	
+4009	Fractional	Fractional/SlobodeckijLowerExponent.lean	Sobolev.WkpU.coeFn_topComponent_toLowerExp	theorem	Y	superseded		topComponent plumbing
+4010	Fractional	Fractional/SlobodeckijLowerExponent.lean	Sobolev.tendstoWsq_of_tendsto_of_top_slob	theorem	Y	covered	tendsto_iff_forall_derivLp (Fractional/Convergence.lean)	
+4012	Fractional	Fractional/SlobodeckijLowerExponent.lean	Sobolev.tendstoWsq_of_tendstoWsq_two	theorem	Y	covered-corollary	exists_fracDiffENorm_le_mul (Fractional/Interpolation/Basic.lean), MemWsp.mono_order_exponent (Fractional/Convergence.lean)	
+4013	Fractional	Fractional/SlobodeckijMeasurePreservingPullback.lean	Sobolev.abs_slobKernel_comp_le_of_eucDist_le	theorem	Y	covered	norm_fracDiffQuot_comp_le (Fractional/Seminorm.lean)	
+4014	Fractional	Fractional/SlobodeckijMeasurePreservingPullback.lean	Sobolev.slobENorm_comp_le_of_measurePreserving	theorem	Y	covered	fracDiffENorm_comp_le_of_measurePreserving (Fractional/Calculus/ChangeOfVariables.lean)	
+4017	Fractional	Fractional/SlobodeckijMeasurePreservingPullback.lean	Sobolev.VolDiffeo.slobENorm_comp_le	theorem	Y	superseded	fracDiffENorm_comp_le_of_measurePreserving	old VolDiffeo structure
+4019	Fractional	Fractional/SlobodeckijNearPartAbstract.lean	Sobolev.exists_slobENorm_rpow_le_of_near_bound	theorem	Y	covered	exists_fracDiffENorm_rpow_le_of_near_bound (Fractional/Interpolation/NearPart.lean)	
+4022	Fractional	Fractional/SlobodeckijNearPartBallRoom.lean	Sobolev.lintegral_prod_sub_rpow_le_of_cone_cover	theorem	Y	missing		cone-cover near part from a ball translation estimate (Core has only the shift-cover version); needed for 3795
+4023	Fractional	Fractional/SlobodeckijNearPartBallRoom.lean	Sobolev.exists_slobENorm_rpow_le_of_hasLipschitzBoundary_ball	theorem	Y	missing		Lipschitz-domain seminorm bound from HasBallTranslationEstimate; needed for 3795
+4027	Fractional	Fractional/SlobodeckijScaling.lean	Sobolev.measurable_slobKernel	theorem	Y	covered	StronglyMeasurable.fracDiffQuot (Fractional/Seminorm.lean)	
+4028	Fractional	Fractional/SlobodeckijScaling.lean	Sobolev.slobENorm_mono_set	theorem	Y	covered	fracDiffENorm_mono_set (Fractional/Seminorm.lean)	
+4030	Fractional	Fractional/SlobodeckijScaling.lean	Sobolev.slobENorm_congr_ae	theorem	Y	covered	fracDiffENorm_congr_ae (Fractional/Seminorm.lean)	
+4033	Fractional	Fractional/SlobodeckijScaling.lean	Sobolev.slobENorm_comp_affMap_const	theorem	Y	covered	fracDiffENorm_comp_add_smul (Fractional/Calculus/ChangeOfVariables.lean)	
+4038	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.translateLp	def	def	superseded		proof internal (Lp translation)
+4040	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.diffSymbol	def	def	covered	translationDiffSymbol (Fractional/Fourier/Kernel.lean)	
+4045	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.multiplier_diffSymbol_eq	theorem	Y	covered	fourier_sub_comp_add_right_ae_eq (Fractional/Fourier/Kernel.lean)	
+4046	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.lintegral_translate_sub_sq	theorem	Y	covered	lintegral_enorm_sub_comp_add_right_sq (Fractional/Fourier/Kernel.lean)	
+4047	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.enorm_diffSymbol_sq_le	theorem	Y	covered	enorm_translationDiffSymbol_sq_le (Fractional/Fourier/Kernel.lean)	
+4048	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.kernel	def	def	superseded		kernel inline
+4049	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.slobConst	def	def	covered	fracFourierConst (Fractional/Fourier/Kernel.lean)	
+4051	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.lintegral_kernel_eq	theorem	Y	covered	lintegral_translationDiffSymbol_eq (Fractional/Fourier/Kernel.lean)	
+4052	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.slobConst_lt_top	theorem	Y	covered	fracFourierConst_lt_top (Fractional/Fourier/Kernel.lean)	
+4053	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.lintegral_slobodeckij_le	theorem	Y	covered	lintegral_lintegral_enorm_sub_comp_add_right_sq, fracDiffENorm_two_sq_eq	identity, stronger
+4054	Fractional	Fractional/SlobodeckijSeminormFourier.lean	SlobodeckijFourier.lintegral_slobodeckij_lt_top	theorem	Y	covered	lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top (Fractional/Fourier/Kernel.lean)	
+4056	Fractional	Fractional/SlobodeckijSmoothMultiplier.lean	Sobolev.exists_abs_le_on_of_isBounded	theorem	Y	covered	exists_norm_le_of_isBounded (Fractional/Calculus/Multiplier.lean)	
+4057	Fractional	Fractional/SlobodeckijSmoothMultiplier.lean	Sobolev.exists_lipschitzOn_eucDist_of_contDiff	theorem	Y	covered	exists_lipschitzOnWith_of_isBounded (Fractional/Calculus/Multiplier.lean)	
+4058	Fractional	Fractional/SlobodeckijSmoothMultiplier.lean	Sobolev.slobENorm_mul_lt_top_of_contDiff	theorem	Y	covered	fracDiffENorm_smul_lt_top_of_contDiff (Fractional/Calculus/Multiplier.lean)	
+4059	Fractional	Fractional/SlobodeckijSmoothMultiplier.lean	Sobolev.slobENorm_mul_lt_top_of_contDiff_aemeasurable	theorem	Y	covered	fracDiffENorm_smul_lt_top_of_contDiff (Fractional/Calculus/Multiplier.lean)	
+4063	Fractional	Fractional/SlobodeckijSmoothMultiplier.lean	Sobolev.WkpU.topComponent_eq_derivElem	theorem	Y	superseded		topComponent plumbing
+4065	Fractional	Fractional/SlobodeckijSmoothMultiplier.lean	Sobolev.derivElem_contMulElem	theorem	Y	superseded		old element-level Leibniz; Core Leibniz/ product rules
+4066	Fractional	Fractional/SlobodeckijSmoothMultiplier.lean	Sobolev.slobENorm_topComponent_contMulElem_lt_top	theorem	Y	covered	MemWsp.contDiffOn_smul (Fractional/Calculus/SmoothMultiplier.lean)	
+4068	Fractional	Fractional/SlobodeckijSmoothMultiplier.lean	Sobolev.WkpU.memWsq_contMulElem_of_hasLipschitzBoundary	theorem	Y	covered-corollary	MemWsp.contDiff_smul_of_isBounded (Fractional/Calculus/SmoothMultiplier.lean) + MemWkp.fracDiffENorm_lt_top_of_hasLipschitzBoundary	hlow from W^{1,p} ⊂ W^{σ,p}
+4071	Fractional	Fractional/SlobodeckijTranslationEstimate.lean	Sobolev.enorm_sub_rpow_le_of_eucDist_le	theorem	Y	covered	enorm_sub_rpow_le_mul_div_of_norm_le (Fractional/Interpolation/TranslationEstimate.lean)	
+4074	Fractional	Fractional/SlobodeckijTranslationEstimate.lean	Sobolev.lintegral_sub_comp_add_rpow_le_of_closedBall_subset	theorem	Y	covered	lintegral_sub_comp_add_rpow_le_of_closedBall_subset (Fractional/Interpolation/TranslationEstimate.lean)	
+4077	Fractional	Fractional/SlobodeckijTranslationEstimate.lean	Sobolev.lintegral_sub_comp_add_rpow_le_of_midpoint_ball_subset	theorem	Y	covered	lintegral_sub_comp_add_rpow_le_of_midpoint_ball_subset (Fractional/Interpolation/TranslationEstimate.lean)	
+4078	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.tsum_le_of_le_half	theorem	Y	covered	tsum_le_of_le_half (Fractional/Embeddings/SobolevInequality.lean)	
+4079	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.rpow_one_sub_le	theorem	Y	covered	rpow_one_sub_le (Fractional/Embeddings/SobolevInequality.lean)	
+4080	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.dyadicSlice	def	def	covered	dyadicSlice (Fractional/Embeddings/SobolevInequality.lean)	
+4084	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.gagliardoKernel	def	def	superseded		kernel inline in fracDiffENorm
+4085	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.gagliardo	def	def	superseded		replaced by fracDiffENorm
+4087	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.tsum_gagliardo_le	theorem	Y	covered	tsum_fracDiffENorm_rpow_le (Fractional/Embeddings/SobolevInequality.lean)	
+4088	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.le_gagliardo_of_level	theorem	Y	covered	enorm_rpow_mul_div_le_fracDiffENorm_rpow (Fractional/Embeddings/SobolevInequality.lean)	
+4089	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.dyadicRatio	def	def	superseded		constant inline
+4093	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.sobConst	def	def	covered	fracSobolevConst (Fractional/Embeddings/SobolevInequality.lean)	
+4097	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.lintegral_rpow_le_dyadic	theorem	Y	covered	lintegral_rpow_le_dyadic (Fractional/Embeddings/SobolevInequality.lean)	
+4100	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.sobolevExponent	def	def	covered	fracSobolevConjugate (Fractional/Embeddings/SobolevConjugate.lean)	
+4101	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.eLpNorm_le_seminorm	theorem	Y	covered	eLpNorm_le_fracSobolevConst_mul_fracDiffENorm (Fractional/Embeddings/SobolevInequality.lean)	
+4103	Fractional	Fractional/SobolevInequality.lean	FractionalSobolev.W.eLpNorm_le_norm	theorem	Y	covered	eLpNorm_le_enorm (Fractional/Embeddings/SobolevEmbedding.lean)	
+4106	Fractional	Fractional/W1pLinftyLipschitz.lean	Sobolev.exists_eLpNorm_top_restrict_le_of_hasConeCondition_Lp	theorem	Y	covered	HasConeCondition.exists_eLpNorm_top_le (Embeddings/Cone/AveragingLp.lean)	
+4107	Fractional	Fractional/W1pLinftyLipschitz.lean	Sobolev.exists_eLpNorm_top_le_enorm_W1p_of_hasLipschitzBoundary	theorem	Y	covered	HasConeCondition.exists_eLpNorm_top_le + HasLipschitzBoundary.hasConeCondition	
+4108	Fractional	Fractional/W1pLinftyLipschitz.lean	Sobolev.exists_eLpNorm_top_le_enorm_two_of_hasLipschitzBoundary_low_dim	theorem	Y	missing		W^{2,2}(Ω) ⊂ L^∞, n ≤ 3, Lipschitz/cone Ω (higher-order domain embedding)
+4112	Fractional	Fractional/W1pSlobodeckijLipschitz.lean	Sobolev.lintegral_prod_sub_rpow_le_of_shift_cover	theorem	Y	covered	lintegral_enorm_sub_rpow_le_of_shift_cover (Fractional/Interpolation/NearPart.lean)	
+4115	Fractional	Fractional/W1pSlobodeckijLipschitz.lean	Sobolev.exists_slobENorm_le_enorm_W1p_of_hasLipschitzBoundary	theorem	Y	covered	HasLipschitzBoundary.exists_fracDiffENorm_le (Fractional/Embeddings/LipschitzEmbedding.lean)	
+4120	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.WkpU.derivELpNorm_derivElem	theorem	Y	superseded		old derivElem plumbing
+4123	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.WkpU.enorm_le_sum_derivELpNorm	theorem	Y	superseded		old norm plumbing (Core norm defined from weakIteratedFDeriv)
+4124	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.WkpU.componentCount	def	def	superseded		component counting
+4128	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.WkpU.exists_ae_eq_weakDeriv_toLower_of_derivELpNorm_le	theorem	Y	superseded		old WkpU plumbing
+4129	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.WkpU.raiseExpOfWeakDeriv	def	def	superseded		raiseExp plumbing
+4133	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.WkpU.exists_raise_of_componentToLp_le	theorem	Y	superseded		raiseExp plumbing
+4134	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.exists_intermediate_exponent_general	theorem	Y	superseded		exponent arithmetic
+4139	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.exists_eLpNorm_le_of_hasLipschitzBoundary_Wkp	theorem	Y	missing		W^{k,p}(Ω) ⊂ L^q, k ≥ 2, Lipschitz/cone Ω (component form); Core only k = 1
+4140	Fractional	Fractional/WkpLqLipschitz.lean	Sobolev.exists_components_bound_of_embedding	theorem	Y	missing		L2 helper (component bounds from embedding)
+4141	Fractional	Fractional/HarmonicExtension/FourierRep.lean	FractionalSobolev.dampedFT	def	def	covered	dampedFourier (Fractional/Extension/Harmonic.lean)	
+4146	Fractional	Fractional/HarmonicExtension/FourierRep.lean	FractionalSobolev.poissonExt_eq_fourierInv	theorem	Y	covered	poissonExtension_eq_fourierInv (Fractional/Extension/Harmonic.lean)	
+4147	Fractional	Fractional/HarmonicExtension/FourierRep.lean	FractionalSobolev.fderiv_poissonExt_apply	theorem	Y	covered	fderiv_poissonExtension_apply (Fractional/Extension/Harmonic.lean)	
+4150	Fractional	Fractional/HarmonicExtension/FourierRep.lean	FractionalSobolev.lintegral_enorm_fderiv_poissonExt	theorem	Y	covered	lintegral_enorm_fderiv_poissonExtension (Fractional/Extension/Harmonic.lean)	
+4151	Fractional	Fractional/HarmonicExtension/HarmonicExtension.lean	FractionalSobolev.ofRealL2	def	def	superseded	ofRealₗᵢ (Fractional/Fourier/SpaceReal.lean)	real→complex L² isometry; Core statements real-valued
+4154	Fractional	Fractional/HarmonicExtension/HarmonicExtension.lean	FractionalSobolev.lintegral_fderiv_poissonExt	theorem	Y	covered	lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier (Fractional/Extension/Harmonic.lean)	
+4155	Fractional	Fractional/HarmonicExtension/HarmonicExtension.lean	FractionalSobolev.homHsENormSq_restrict_le	theorem	Y	covered	homogeneousSobolevENorm_trace_sq_le (Fractional/Extension/Harmonic.lean)	R8 rename
+4159	Fractional	Fractional/HarmonicExtension/HarmonicExtension.lean	FractionalSobolev.dtnIntegrand	def	def	covered	dirichletFormIntegrand (Fractional/Extension/Harmonic.lean)	
+4163	Fractional	Fractional/HarmonicExtension/HarmonicExtension.lean	FractionalSobolev.integral_inner_gradient_poissonExt	theorem	Y	covered	integral_inner_gradient_poissonExtension (Fractional/Extension/Harmonic.lean)	
+4164	Fractional	Fractional/HarmonicExtension/Prelim.lean	FractionalSobolev.dirSymbol	def	def	covered	dirDerivSymbol (Fractional/Extension/HarmonicPrelim.lean)	
+4165	Fractional	Fractional/HarmonicExtension/Prelim.lean	FractionalSobolev.sum_dirSymbol_mul_conj	theorem	Y	covered	sum_dirDerivSymbol_mul_conj (Fractional/Extension/HarmonicPrelim.lean)	
+4169	Fractional	Fractional/HarmonicExtension/Prelim.lean	FractionalSobolev.lintegral_upperHalfSpace	theorem	Y	covered	lintegral_upperHalfSpace (Fractional/Extension/HarmonicPrelim.lean)	
+4170	Fractional	Fractional/HarmonicExtension/Prelim.lean	FractionalSobolev.integral_upperHalfSpace	theorem	Y	covered	integral_upperHalfSpace (Fractional/Extension/HarmonicPrelim.lean)	
+4172	Fractional	Fractional/HarmonicExtension/Prelim.lean	FractionalSobolev.integrable_norm_pow_mul_exp_neg	theorem	Y	covered	integrable_norm_pow_mul_exp_neg (Fractional/Extension/HarmonicPrelim.lean)	
+4173	Fractional	Fractional/HarmonicExtension/Prelim.lean	FractionalSobolev.lintegral_enorm_fourierInv_sq	theorem	Y	covered	lintegral_enorm_fourierInv_sq_of_integrable (Fractional/Extension/HarmonicPrelim.lean)	
+4174	Fractional	Fractional/HarmonicExtension/Prelim.lean	FractionalSobolev.integral_fourierInv_mul_conj	theorem	Y	covered	integral_fourierInv_mul_conj (Fractional/Extension/HarmonicPrelim.lean)	
+4175	Fractional	Fractional/HarmonicExtension/Slices.lean	FractionalSobolev.pft	def	def	covered	partialFourier (Fractional/Extension/Slices.lean)	R8 rename
+4176	Fractional	Fractional/HarmonicExtension/Slices.lean	FractionalSobolev.dz	def	def	covered	vertDeriv (Fractional/Extension/Slices.lean)	R8 rename
+4189	Fractional	Fractional/HarmonicExtension/Slices.lean	FractionalSobolev.hasDerivAt_pft	theorem	Y	covered	hasDerivAt_partialFourier (Fractional/Extension/Slices.lean)	
+4190	Fractional	Fractional/HarmonicExtension/Slices.lean	FractionalSobolev.embX	def	def	covered	horizontalInclusion (Fractional/Extension/Slices.lean)	R8 rename
+4194	Fractional	Fractional/HarmonicExtension/Slices.lean	FractionalSobolev.fourier_fderiv_apply_slice	theorem	Y	covered	fourier_fderiv_apply_slice (Fractional/Extension/Slices.lean)	
+4196	Fractional	Fractional/HarmonicExtension/Slices.lean	FractionalSobolev.lintegral_enorm_fderiv_slice	theorem	Y	covered	lintegral_enorm_fderiv_slice (Fractional/Extension/Slices.lean)	
+4198	Fractional	Fractional/HarmonicExtension/Slices.lean	FractionalSobolev.lintegral_mul_enorm_pft_zero_le	theorem	Y	covered	lintegral_mul_enorm_partialFourier_zero_le (Fractional/Extension/Slices.lean)	
+4199	Fractional	Fractional/LipschitzExtension/LipschitzExtension.lean	FractionalSobolev.exists_extension	theorem	Y	covered	WspSpace.exists_extension_of_hasLipschitzBoundary (Fractional/Extension/Lipschitz.lean)	not sharp (measure density deferred)
+4200	Fractional	Fractional/LipschitzExtension/LipschitzExtension.lean	FractionalSobolev.WOn.eLpNorm_le_norm_of_lipschitz	theorem	Y	covered	HasLipschitzBoundary.exists_eLpNorm_le_of_le_fracSobolevConjugate (Fractional/Extension/Lipschitz.lean)	
+4201	Fractional	Fractional/LipschitzExtension/LipschitzExtension.lean	FractionalSobolev.WOn.dense_restrict_smooth	theorem	Y	covered	WspSpace.dense_setOf_testFunction_of_hasLipschitzBoundary (Fractional/Extension/Lipschitz.lean)	
+4202	Fractional	Fractional/LipschitzExtension/Pullback.lean	FractionalSobolev.eLpNorm_comp_le_of_map_le	theorem	Y	covered	eLpNorm_comp_le_of_map_le (Calculus/ChangeOfVariables/Lp.lean)	
+4203	Fractional	Fractional/LipschitzExtension/Pullback.lean	FractionalSobolev.slobENorm_comp_le_of_map_le	theorem	Y	covered	fracDiffENorm_comp_le_of_map_le (Fractional/Calculus/ChangeOfVariables.lean)	
+4204	Fractional	Fractional/LipschitzExtension/Pullback.lean	FractionalSobolev.map_ite_le_two_smul	theorem	Y	covered	map_ite_le_two_smul (Fractional/Calculus/ChangeOfVariables.lean)	
+4206	Fractional	Fractional/LipschitzExtension/Pullback.lean	FractionalSobolev.exists_localizedPullback	theorem	Y	covered	exists_fracDiffENorm_univ_smul_comp_le (Fractional/Extension/Lipschitz.lean)	
+4207	Fractional	Fractional/LipschitzExtension/Pullback.lean	FractionalSobolev.exists_extension_of_localizedPullbacks	theorem	Y	covered	LipschitzAtlas.exists_fracDiffENorm_extension_le (Fractional/Extension/Lipschitz.lean)	
+4211	Fractional	Fractional/LipschitzExtension/Reflection.lean	FractionalSobolev.graphRefl	def	def	superseded	fold (Fractional/LipschitzExtension/Reflection.lean)	old chart reflection
+4218	Fractional	Fractional/LipschitzExtension/Reflection.lean	FractionalSobolev.chartCoord	def	def	superseded		old chart coordinates
+4219	Fractional	Fractional/LipschitzExtension/Reflection.lean	FractionalSobolev.chartRefl	def	def	superseded	foldMap (Fractional/LipschitzExtension/Reflection.lean)	old chart reflection
+4228	Fractional	Fractional/LipschitzExtension/Reflection.lean	FractionalSobolev.exists_chartPullback	theorem	Y	covered	map_foldMap_le, LipschitzAtlas.lipschitzOnWith_foldMap (Fractional/LipschitzExtension/Reflection.lean)	
+4229	Fractional	Fractional/LipschitzExtension/Reflection.lean	FractionalSobolev.cutoff_toPi	theorem	Y	superseded		toPi coordinates
+4230	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.upperHalfSpace	def	def	covered	upperHalfSpace (Fractional/Extension/Poisson.lean)	
+4231	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonKernel	def	def	covered	poissonKernel (Fractional/Extension/PoissonKernel.lean)	
+4232	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonKernel_nonneg	theorem	Y	covered	poissonKernel_nonneg (Fractional/Extension/PoissonKernel.lean)	
+4233	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonConst_eq	theorem	Y	covered	poissonConst_eq (Fractional/Extension/PoissonKernel.lean)	
+4234	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonKernel_sub_eq	theorem	Y	covered	poissonKernel_sub_eq (Fractional/Extension/PoissonKernel.lean)	
+4242	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.integral_subordination	theorem	Y	covered	integral_subordination (Fractional/Extension/PoissonKernel.lean)	
+4243	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonWeight	def	def	covered	poissonWeight (Fractional/Extension/PoissonKernel.lean)	
+4248	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.fourier_poissonKernel	theorem	Y	covered	fourier_poissonKernel (Fractional/Extension/PoissonKernel.lean)	
+4249	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.integral_poissonKernel	theorem	Y	covered	integral_poissonKernel (Fractional/Extension/PoissonKernel.lean)	
+4252	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonKernel_conv	theorem	Y	covered	poissonKernel_conv (Fractional/Extension/PoissonKernel.lean)	
+4255	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonExt	def	def	covered	poissonExtension (Fractional/Extension/Poisson.lean)	R8 rename
+4263	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonExt_add	theorem	Y	covered	poissonExtension_add (Fractional/Extension/Poisson.lean)	
+4267	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.harmonicOnNhd_poissonExt	theorem	Y	covered	harmonicOnNhd_poissonExtension (Fractional/Extension/Poisson.lean)	
+4268	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.eLpNorm_poissonExt_le	theorem	Y	covered	eLpNorm_poissonExtension_le (Fractional/Extension/Poisson.lean)	
+4270	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.tendsto_poissonExt	theorem	Y	covered	tendsto_poissonExtension (Fractional/Extension/Poisson.lean)	
+4271	Fractional	Fractional/PoissonExtension/PoissonExtension.lean	FractionalSobolev.poissonExt_le_of_ae_le	theorem	Y	covered	poissonExtension_le_of_ae_le (Fractional/Extension/Poisson.lean)	
+1742	Embeddings	Embeddings/ConeAveragingEmbedding.lean	Sobolev.HasConeCondition	def	def	covered	HasConeCondition, ConeConditionOn (Domains/Cone.lean)	weakest cone notion, basis-free
+1743	Embeddings	Embeddings/ConeAveragingEmbedding.lean	Sobolev.coneAvgBall	def	def	covered	coneBall (Embeddings/Cone/Averaging.lean)	
+1750	Embeddings	Embeddings/ConeAveragingEmbedding.lean	Sobolev.coneAvg	def	def	covered	coneAverage (Embeddings/Cone/Averaging.lean)	
+1771	Embeddings	Embeddings/ConeAveragingEmbedding.lean	Sobolev.exists_eLpNorm_restrict_le_of_hasConeCondition	theorem	Y	covered	exists_eLpNorm_restrict_le_of_coneConditionOn, HasConeCondition.exists_eLpNorm_le (Embeddings/Cone/AveragingLp.lean)	
+1772	Embeddings	Embeddings/ConeAveragingEmbeddingHolder.lean	Sobolev.HasBallTranslationEstimate	def	def	covered	HasBallTranslationEstimate (Fractional/Defs.lean)	
+1775	Embeddings	Embeddings/ConeAveragingEmbeddingHolder.lean	Sobolev.coneAvg_lintegral_sub_rpow_le_holder	theorem	Y	covered	lintegral_sub_coneAverage_rpow_le (Embeddings/Cone/Averaging.lean)	
+1777	Embeddings	Embeddings/ConeAveragingEmbeddingHolder.lean	Sobolev.coneAvg_enorm_sub_half_rpow_le_holder	theorem	Y	covered	enorm_coneAverage_half_sub_rpow_le (Embeddings/Cone/Averaging.lean)	
+1778	Embeddings	Embeddings/ConeAveragingEmbeddingHolder.lean	Sobolev.coneAvg_real_exponent_holder	theorem	Y	superseded	rpow_mul_rpow_le_add (Toolkit/FunctionalInequalities/Elementary.lean)	real arithmetic helper
+1779	Embeddings	Embeddings/ConeAveragingEmbeddingHolder.lean	Sobolev.coneAvg_alpha_pos_holder	theorem	Y	superseded		exponent arithmetic
+1781	Embeddings	Embeddings/ConeAveragingEmbeddingHolder.lean	Sobolev.exists_eLpNorm_restrict_le_of_hasConeCondition_holder	theorem	Y	covered	exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate, exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn (Fractional/Cone/Embedding.lean)	
+1782	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.HasSegmentEstimate	def	def	superseded	MemWkp.eLpNorm_sub_coneAverage_le (Embeddings/Cone/AveragingLp.lean)	abstract segment-estimate hypothesis replaced by MemWkp
+1783	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_eLpNorm_rpow_Lp	theorem	Y	superseded	eLpNorm_le_iff_lintegral_rpow_le (Embeddings/Cone/Averaging.lean)	generic helper
+1784	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_lintegral_rpow_le_Lp	theorem	Y	superseded		generic Jensen/Hölder helper
+1785	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_enorm_integral_rpow_le_Lp	theorem	Y	superseded		generic Jensen/Hölder helper
+1786	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_enorm_double_integral_rpow_le_Lp	theorem	Y	superseded		generic helper
+1787	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_inv_rpow_mul_Lp	theorem	Y	superseded		arithmetic helper
+1788	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_integrable_comp_add_Lp	theorem	Y	covered	integrableOn_comp_add_of_memLp (Embeddings/Cone/Averaging.lean)	
+1789	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_enorm_rpow_le_Lp	theorem	Y	covered	enorm_coneAverage_rpow_le (Embeddings/Cone/Averaging.lean)	
+1790	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_lintegral_sub_rpow_le_Lp	theorem	Y	covered	lintegral_sub_coneAverage_rpow_le (Embeddings/Cone/Averaging.lean)	
+1791	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_enorm_sub_half_rpow_le_Lp	theorem	Y	covered	enorm_coneAverage_half_sub_rpow_le (Embeddings/Cone/Averaging.lean)	
+1792	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_eLpNorm_le_of_bounds_Lp	theorem	Y	covered	eLpNorm_restrict_le_of_forall_enorm_le, eLpNorm_le_of_tendstoInMeasure_of_dyadic (Embeddings/Cone/Averaging.lean)	
+1793	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_rpow_algebra_Lp	theorem	Y	superseded	ofReal_mul_rpow_mul_ofReal_mul_rpow (Embeddings/Cone/Averaging.lean)	arithmetic helper
+1794	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_real_exponent_Lp	theorem	Y	superseded		arithmetic helper
+1795	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_two_rpow_mul_Lp	theorem	Y	superseded		arithmetic helper
+1796	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.coneAvg_alpha_pos_Lp	theorem	Y	superseded		exponent arithmetic
+1797	Embeddings	Embeddings/ConeAveragingEmbeddingLp.lean	Sobolev.exists_eLpNorm_restrict_le_of_hasConeCondition_Lp	theorem	Y	covered	exists_eLpNorm_restrict_le_of_coneConditionOn (Embeddings/Cone/AveragingLp.lean)	
+1807	Embeddings	Embeddings/ContinuousWeakDerivativesCkRep.lean	SobolevClassical.exists_contDiffOn_rep_of_continuous_weakDerivs	theorem	Y	covered	HasWeakFTaylorSeriesUpTo.contDiffOn_of_ae_eq (Embeddings/Representatives/ContDiff.lean)	
+1814	Embeddings	Embeddings/DifferentiableAEW1p.lean	SobolevClassical.differentiable_ae_of_W1p	theorem	Y	covered	MemWkp.ae_hasFDerivAt, MemWkp.ae_differentiableAt_fderiv_eq (Embeddings/Holder/DifferentiableAE.lean)	
+1815	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.sobolevConjugate	def	def	covered	sobolevConjugate (Embeddings/SobolevInequality/Conjugate.lean)	
+1825	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_endpoint_eLpNorm	theorem	Y	covered	eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint, MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint (Embeddings/SobolevInequality/Endpoint.lean)	
+1826	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_endpoint	theorem	Y	covered	MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint (Embeddings/SobolevInequality/Endpoint.lean)	
+1827	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_eLpNorm	theorem	Y	covered	MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq (Embeddings/SobolevInequality/Basic.lean)	
+1828	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns	theorem	Y	covered	MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq (Embeddings/SobolevInequality/Basic.lean)	
+1829	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_le_eLpNorm	theorem	Y	covered	exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_isBounded (Embeddings/SobolevInequality/Basic.lean)	
+1830	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_euclidean	theorem	Y	superseded	MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq	EuclideanSpace coordinate version of the basis-free statement
+1831	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_endpoint_euclidean	theorem	Y	superseded	MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_endpoint	EuclideanSpace coordinate version
+1832	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_pi	theorem	Y	superseded	MemWkp.eLpNorm_le_sum_eLpNorm_weakPartialDeriv_of_eq (Embeddings/SobolevInequality/Euclidean.lean)	Fin n → ℝ coordinate version
+1833	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_endpoint_pi	theorem	Y	superseded	MemWkp.eLpNorm_le_sum_eLpNorm_weakPartialDeriv_of_endpoint (Embeddings/SobolevInequality/Euclidean.lean)	coordinate version
+1836	Embeddings	Embeddings/GagliardoNirenbergSobolev.lean	Inequalities.gns_of_endpoint	theorem	Y	covered	eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint (Embeddings/SobolevInequality/Endpoint.lean)	
+1838	Embeddings	Embeddings/GagliardoNirenbergSobolevEndpoint.lean	Sobolev.sum_eLpNorm_weakDeriv_le_gradNormW1	theorem	Y	covered	sum_eLpNorm_apply_single_le (Embeddings/SobolevInequality/Euclidean.lean)	
+1839	Embeddings	Embeddings/GagliardoNirenbergSobolevEndpoint.lean	Sobolev.eLpNorm_gradNormW1_le_sum	theorem	Y	covered	eLpNorm_le_sum_eLpNorm_apply_single (Embeddings/SobolevInequality/Euclidean.lean)	
+1840	Embeddings	Embeddings/GagliardoNirenbergSobolevEndpoint.lean	Inequalities.gns_Wkp_of_endpoint_sum	theorem	Y	covered	eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp_sum (Embeddings/SobolevInequality/Euclidean.lean)	
+1841	Embeddings	Embeddings/GagliardoNirenbergSobolevEndpoint.lean	Inequalities.gns_Wkp_of_endpoint_gradNorm	theorem	Y	covered	eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp (Embeddings/SobolevInequality/TestFunctionBound.lean)	
+1842	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.enorm_le_lintegral_partial_update	theorem	Y	covered	enorm_le_lintegral_fderiv_line (Embeddings/SobolevInequality/Plane.lean)	
+1843	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.lintegral_enorm_sq_le_mul_lintegral_partials	theorem	Y	covered	lintegral_enorm_sq_le_mul_lintegral_fderiv_single (Embeddings/SobolevInequality/Plane.lean)	
+1844	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.sum_sq_apply_single_le_opNorm_sq	theorem	Y	superseded	norm_sq_eq_sum_sq_apply (Embeddings/SobolevInequality/Plane.lean)	coordinate helper
+1845	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.abs_apply_single_zero_add_abs_apply_single_one_le	theorem	Y	covered	abs_apply_single_zero_add_abs_apply_single_one_le (Embeddings/SobolevInequality/Plane.lean)	
+1854	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.integral_sq_le_mul_integral_partials_plane	theorem	Y	covered	integral_sq_le_mul_integral_fderiv_single (Embeddings/SobolevInequality/Plane.lean)	
+1856	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.gns_plane_sq	theorem	Y	covered	integral_sq_le_sq_integral_norm_fderiv_div_two (Embeddings/SobolevInequality/Plane.lean)	
+1857	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.gns_plane	theorem	Y	covered	rpow_integral_sq_le_inv_sqrt_two_mul (Embeddings/SobolevInequality/Plane.lean)	
+1858	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.integral_abs_fderiv_apply_single_le_integral_norm_fderiv	theorem	Y	covered	integral_abs_fderiv_apply_single_le_integral_norm_fderiv (Embeddings/SobolevInequality/Plane.lean)	
+1859	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.gns_plane_sq_one	theorem	Y	covered	integral_sq_le_sq_integral_norm_fderiv (Embeddings/SobolevInequality/Plane.lean)	
+1860	Embeddings	Embeddings/GagliardoNirenbergSobolevPlane.lean	Inequalities.gns_plane_one	theorem	Y	covered	rpow_integral_sq_le_integral_norm_fderiv (Embeddings/SobolevInequality/Plane.lean)	
+1861	Embeddings	Embeddings/GagliardoNirenbergSobolevWkp.lean	Inequalities.opNorm_le_sum_abs	theorem	Y	covered	ContinuousMultilinearMap.norm_le_sum_norm_apply_single (Embeddings/SobolevInequality/UnitCubeBound.lean)	
+1864	Embeddings	Embeddings/GagliardoNirenbergSobolevWkp.lean	Inequalities.gns_test	theorem	Y	covered	MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq (Embeddings/SobolevInequality/Basic.lean)	test functions are MemWkp
+1866	Embeddings	Embeddings/GagliardoNirenbergSobolevWkp.lean	Inequalities.tendsto_eLpNorm_of_tendsto_sub	theorem	Y	superseded		generic Lᵖ limit helper (Mathlib)
+1868	Embeddings	Embeddings/GagliardoNirenbergSobolevWkp.lean	Inequalities.eLpNorm_le_of_mem_closure_baseSet	theorem	Y	covered	MemWkpZero.eLpNorm_le_of_forall_testFunction (Embeddings/SobolevInequality/TestFunctionBound.lean)	
+1869	Embeddings	Embeddings/GagliardoNirenbergSobolevWkp.lean	Inequalities.eLpNorm_le_sum_of_forall_contDiff	theorem	Y	covered	MemWkp.eLpNorm_le_of_forall_contDiff (Embeddings/SobolevInequality/TestFunctionBound.lean)	
+1870	Embeddings	Embeddings/GagliardoNirenbergSobolevWkp.lean	Inequalities.eLpNorm_le_fderiv_of_forall_Wkp	theorem	Y	covered	eLpNorm_le_eLpNorm_fderiv_of_forall_memWkp (Embeddings/SobolevInequality/TestFunctionBound.lean)	
+1871	Embeddings	Embeddings/GagliardoNirenbergSobolevWkp.lean	Inequalities.gns_Wkp	theorem	Y	covered	WkpSpace.eLpNorm_le_enorm_derivLp_of_eq, MemWkp.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq (Embeddings/SobolevInequality/Basic.lean)	
+1874	Embeddings	Embeddings/GagliardoNirenbergSobolevWkp.lean	Inequalities.gns_WkpU0	theorem	Y	covered	MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le, WkpZero.eLpNorm_le_enorm_derivLp_of_le (Embeddings/SobolevInequality/Basic.lean)	
+1875	Embeddings	Embeddings/GeneralSobolevEmbeddingC1Domain.lean	SobolevClassical.general_sobolev_subcritical	theorem	Y	missing		W^{k,p}(Ω) ⊂ L^q, kp < n, bounded C¹/Lipschitz/cone Ω, k ≥ 2 (Core only k = 1: HasConeCondition.exists_eLpNorm_le, ..._sobolevConjugate_le); Embeddings/ConeHigherOrder.lean
+1881	Embeddings	Embeddings/GeneralSobolevEmbeddingC1Domain.lean	SobolevClassical.general_sobolev_supercritical	theorem	Y	missing		W^{k,p}(Ω) ⊂ C^{k-⌊n/p⌋-1,γ}(Ω̄), bounded C¹ Ω (Core: whole space only, MemWkp.exists_contDiff_holder)
+1883	Embeddings	Embeddings/GradientInterpolationH2.lean	Sobolev.grad	def	def	superseded	weakFDeriv	old coordinate gradient
+1899	Embeddings	Embeddings/GradientInterpolationH2.lean	Sobolev.sum_norm_grad_sq_le_norm_mul_norm_laplacian	theorem	Y	covered	MemWkp.setIntegral_norm_weakFDeriv_sq_le (Embeddings/GradientInterpolation/Basic.lean)	Laplacian as trace over an orthonormal basis
+1900	Embeddings	Embeddings/GradientInterpolationH2.lean	Sobolev.sum_norm_grad_sq_le_norm_mul_sqrt_hess	theorem	Y	covered	MemWkp.setIntegral_norm_weakFDeriv_sq_le_finrank_mul (Embeddings/GradientInterpolation/Basic.lean)	
+1901	Embeddings	Embeddings/GradientInterpolationH2.lean	Sobolev.testElemH2	def	def	superseded		old test-function element constructor
+1908	Embeddings	Embeddings/GradientInterpolationH2.lean	Sobolev.integral_sum_sq_fderiv_le	theorem	Y	covered	integral_norm_fderiv_sq_le (Embeddings/GradientInterpolation/Basic.lean)	
+1911	Embeddings	Embeddings/GradientInterpolationH2.lean	Sobolev.toH1	def	def	superseded	WkpSpace.inclusion (Space.lean)	
+1915	Embeddings	Embeddings/GradientInterpolationH2.lean	Sobolev.gradElem	def	def	superseded		old element-level derivative
+1923	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.abs_integral_mul_le_of_memLp	theorem	Y	superseded		Hölder inequality (Mathlib)
+1928	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.toW1	def	def	superseded	WkpSpace.inclusion (Space.lean)	
+1930	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.weakGrad	def	def	superseded	weakFDeriv	
+1932	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.weakHess	def	def	superseded	weakIteratedFDeriv	
+1935	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.gradNorm	def	def	superseded		norm of weakFDeriv
+1936	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.hessNorm	def	def	superseded		norm of weakIteratedFDeriv 2
+1937	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.powerField	def	def	superseded		proof internal (power field)
+1948	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.integral_weakGrad_mul_fderiv_eq_neg	theorem	Y	covered	MemWkp.setIntegral_fderiv_apply_gradient_eq_neg (Embeddings/GradientInterpolation/Basic.lean)	
+1954	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.integral_sum_weakDeriv_mul_eq_neg_of_mem_WkpU0	theorem	Y	covered	MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg (Embeddings/GradientInterpolation/Basic.lean)	
+1955	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.PowerFieldWeakDivergence	def	def	superseded		conditional chain-rule hypothesis; Core proves the W₀^{2,p} case without it
+1956	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.powerFieldWeakDivergence_two	theorem	Y	superseded		p = 2 instance of the hypothesis
+1958	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.integral_gradNorm_rpow_le_of_powerFieldWeakDivergence	theorem	Y	missing	MemWkpZero.eLpNorm_weakFDeriv_le (Embeddings/GradientInterpolation/Lp.lean)	Core has u ∈ W₀^{2,p} (p ≥ 2) and p = 2 on W^{2,2}∩W₀^{1,2}; W^{2,p}∩W₀^{1,p}, p > 2 open (REVIEW §5 item 4; needs chain rule for 
+1959	Embeddings	Embeddings/GradientInterpolationLp.lean	Sobolev.integral_gradNorm_sq_le	theorem	Y	covered	MemWkp.setIntegral_norm_weakFDeriv_sq_le_finrank_mul (Embeddings/GradientInterpolation/Basic.lean)	
+1960	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.integral_rpow_mul_le	theorem	Y	covered	integral_prod_rpow_le (Embeddings/GradientInterpolation/Lp.lean)	
+1961	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.integral_mul_rpow_mul_le	theorem	Y	covered	integral_prod_rpow_le (Embeddings/GradientInterpolation/Lp.lean)	
+1962	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.rpow_inv_le_rpow_half_of_le_mul_rpow	theorem	Y	covered	rpow_one_div_le_of_le_mul_rpow (Embeddings/GradientInterpolation/Lp.lean)	
+1963	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.pd	def	def	superseded		coordinate partial derivative
+1964	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.gradSq	def	def	superseded		coordinate helper
+1965	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.gradNorm	def	def	superseded		coordinate helper
+1966	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.pd2	def	def	superseded		coordinate helper
+1967	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.hessNorm	def	def	superseded		coordinate helper
+1990	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.weight	def	def	superseded		proof internal
+1991	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.field	def	def	superseded		proof internal
+1999	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.fderiv_field_apply	theorem	Y	superseded		proof internal
+2000	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.abs_sum_fderiv_field_le	theorem	Y	superseded		proof internal
+2001	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.integral_weight_mul_gradSq_le	theorem	Y	superseded		proof internal
+2002	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.integral_gradSq_rpow_le	theorem	Y	covered	integral_norm_fderiv_rpow_le (Embeddings/GradientInterpolation/Lp.lean)	
+2003	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.integral_gradNorm_rpow_le	theorem	Y	covered	integral_norm_fderiv_rpow_le (Embeddings/GradientInterpolation/Lp.lean)	
+2010	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.norm_grad_le_sqrt_norm_mul_norm_hess	theorem	Y	covered	eLpNorm_fderiv_le, rpow_integral_norm_fderiv_rpow_le (Embeddings/GradientInterpolation/Lp.lean)	
+2012	Embeddings	Embeddings/GradientInterpolationLpClassical.lean	GradientInterpolationClassical.norm_grad_le_sqrt_supNorm_mul_norm_hess	theorem	Y	covered	rpow_integral_norm_fderiv_rpow_le_eLpNorm_top (Embeddings/GradientInterpolation/Lp.lean)	
+2014	Embeddings	Embeddings/H1LinftyOneDim.lean	Sobolev.exists_eLpNorm_top_restrict_le_of_hasConeCondition_one_dim	theorem	Y	covered	HasConeCondition.exists_eLpNorm_top_le (Embeddings/Cone/AveragingLp.lean)	n = 1 < p = 2
+2015	Embeddings	Embeddings/H1LinftyOneDim.lean	Sobolev.exists_eLpNorm_top_le_enorm_of_hasLipschitzBoundary_one_dim	theorem	Y	covered	HasConeCondition.exists_eLpNorm_top_le + HasLipschitzBoundary.hasConeCondition	
+2016	Embeddings	Embeddings/HardyInequalityBall.lean	Hardy.normSq	def	def	superseded		coordinate helper
+2017	Embeddings	Embeddings/HardyInequalityBall.lean	Hardy.euclBall	def	def	superseded		Metric.ball
+2018	Embeddings	Embeddings/HardyInequalityBall.lean	Hardy.gradSq	def	def	superseded		coordinate helper
+2026	Embeddings	Embeddings/HardyInequalityBall.lean	Hardy.psi	def	def	superseded		proof internal
+2036	Embeddings	Embeddings/HardyInequalityBall.lean	Hardy.integral_sq_div_normSq_le	theorem	Y	covered	integral_sq_div_norm_sq_le (Embeddings/Hardy/Basic.lean)	
+2037	Embeddings	Embeddings/HardyInequalityBall.lean	Hardy.hardy_ball_of_tsupport_subset	theorem	Y	covered	setIntegral_sq_div_norm_sq_le_of_tsupport_subset (Embeddings/Hardy/Basic.lean)	
+2045	Embeddings	Embeddings/HardyInequalityBallH1.lean	Hardy.ballConst	def	def	missing		Hardy on a ball without support condition (REVIEW §5 item 5)
+2047	Embeddings	Embeddings/HardyInequalityBallH1.lean	Hardy.integral_identity_ball	theorem	Y	missing		ball integral identity with boundary term (Hardy on ball)
+2048	Embeddings	Embeddings/HardyInequalityBallH1.lean	Hardy.integral_reg_ball_le	theorem	Y	missing		Hardy on ball, regularised
+2049	Embeddings	Embeddings/HardyInequalityBallH1.lean	Hardy.integrable_sq_div_normSq_of_reg_le	theorem	Y	missing		Hardy on ball helper
+2051	Embeddings	Embeddings/HardyInequalityBallH1.lean	Hardy.hardy_euclidBallAt_contDiff	theorem	Y	missing		Hardy on ball for C¹ functions without support condition
+2053	Embeddings	Embeddings/HardyInequalityBallH1.lean	Hardy.hardy_euclidBallAt_H1	theorem	Y	missing		Hardy on ball for H¹(B) (consumer Problem1352)
+2055	Embeddings	Embeddings/HardyInequalityWholeSpace.lean	SobolevClassical.hardy_inequality	theorem	Y	covered	MemWkp.integral_sq_div_norm_sq_le (Embeddings/Hardy/Basic.lean)	
+2056	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.holderTriple_ofReal	theorem	Y	superseded		generic ENNReal Hölder-triple helper
+2057	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.holderConjugate_ofReal	theorem	Y	superseded		generic helper
+2059	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.integrable_mul_of_memLp	theorem	Y	superseded		Mathlib MemLp.integrable_mul
+2060	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.abs_integral_mul_le	theorem	Y	superseded		Mathlib Hölder
+2062	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.exists_sobolev_embedding_H1U0	theorem	Y	covered	MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le (Embeddings/SobolevInequality/Basic.lean)	
+2063	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.exists_lpData_bound	theorem	Y	covered	MemWkpZero.eLpNorm_smul_le (Embeddings/SobolevInequality/HolderPairing.lean)	
+2064	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.integrable_lpData_mul	theorem	Y	covered	MemWkpZero.integrableOn_smul (Embeddings/SobolevInequality/HolderPairing.lean)	
+2065	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.exists_lpDataCLM	theorem	Y	covered	exists_h1Neg_eq_setIntegral (Embeddings/SobolevInequality/HolderPairing.lean)	
+2066	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.exists_potential_bound	theorem	Y	covered	MemWkpZero.eLpNorm_mul_mul_le (Embeddings/SobolevInequality/HolderPairing.lean)	
+2067	Embeddings	Embeddings/HolderSobolevPairing.lean	Inequalities.exists_drift_bound	theorem	Y	covered	MemWkpZero.eLpNorm_weakFDeriv_apply_mul_le (Embeddings/SobolevInequality/HolderPairing.lean)	
+2068	Embeddings	Embeddings/L1EmbeddingFiniteMeasure.lean	Sobolev.isFiniteMeasure_μU_of_isBounded	theorem	Y	superseded		μU
+2070	Embeddings	Embeddings/L1EmbeddingFiniteMeasure.lean	Sobolev.WkpU.toL1	def	def	superseded	MemWkp.mono_exponent (MemWkpDeriv.lean)	old WkpU → L¹ map
+2072	Embeddings	Embeddings/L1EmbeddingFiniteMeasure.lean	Sobolev.WkpU.toL1_toLower	theorem	Y	superseded		old toLower plumbing
+2075	Embeddings	Embeddings/L1EmbeddingFiniteMeasure.lean	Sobolev.WkpU.norm_toL1	theorem	Y	superseded		old plumbing
+2076	Embeddings	Embeddings/L1EmbeddingFiniteMeasure.lean	Sobolev.WkpU.norm_toL1_le_norm_toLp	theorem	Y	superseded		Mathlib eLpNorm_le_eLpNorm_mul_rpow_measure_univ
+2077	Embeddings	Embeddings/L1EmbeddingFiniteMeasure.lean	Sobolev.WkpU.norm_toL1_le	theorem	Y	superseded		old plumbing
+2078	Embeddings	Embeddings/L1EmbeddingFiniteMeasure.lean	Sobolev.WkpU.toL1CLM	def	def	superseded		old plumbing
+2080	Embeddings	Embeddings/L1EmbeddingFiniteMeasure.lean	Sobolev.WkpU.toL1_injective	theorem	Y	superseded		old plumbing
+2088	Embeddings	Embeddings/LipschitzInW12Ball.lean	Sobolev.LipschitzBall.exists_mem_WkpU_eball_of_lipschitz	theorem	Y	missing		Lipschitz function on a ball lies in W^{1,2}(ball) (Lipschitz ⇒ W^{1,∞}_loc; consumer Problem467)
+2089	Embeddings	Embeddings/LipschitzInW12Ball.lean	Sobolev.LipschitzBall.memLp_two_eball_of_lipschitz	theorem	Y	covered-corollary	memLp_of_bounded on bounded sets (Mathlib)	Lipschitz on bounded ball ⇒ bounded ⇒ L²
+2092	Embeddings	Embeddings/LipschitzRepresentativeC1Domain.lean	HolderSpace.supENorm_le_of_abs_le	theorem	Y	superseded		old HolderSpace norms; Mathlib eHolderNorm
+2093	Embeddings	Embeddings/LipschitzRepresentativeC1Domain.lean	HolderSpace.holderSeminorm_one_le_of_lipschitzOnWith	theorem	Y	superseded		old HolderSpace norms
+2094	Embeddings	Embeddings/LipschitzRepresentativeC1Domain.lean	HolderSpace.holderENorm_one_le_of_lipschitzOnWith	theorem	Y	superseded		old HolderSpace norms
+2095	Embeddings	Embeddings/LipschitzRepresentativeC1Domain.lean	Sobolev.lipschitzWith_toPi	theorem	Y	superseded		toPi coordinates
+2096	Embeddings	Embeddings/LipschitzRepresentativeC1Domain.lean	Sobolev.C1Domain.exists_lipschitz_representative	theorem	Y	covered-corollary	exists_lipschitzOnWith_ae_eq_top (Embeddings/Representatives/LipschitzDomain.lean) + LipschitzOnWith.extend_real	C¹ ⇒ Lipschitz boundary
+2097	Embeddings	Embeddings/LipschitzRepresentativeC1Domain.lean	Sobolev.C1Domain.exists_lipschitz_representative_holderENorm	theorem	Y	covered-corollary	exists_lipschitzOnWith_ae_eq_top (Embeddings/Representatives/LipschitzDomain.lean)	Hölder-1 norm bound
+2099	Embeddings	Embeddings/LipschitzRepresentativeLipschitzDomain.lean	Sobolev.exists_lipschitz_representatives_of_hasLipschitzBoundary	theorem	Y	covered	exists_lipschitz_ae_eq_top_of_dist_lt (Embeddings/Representatives/LipschitzDomain.lean)	
+2101	Embeddings	Embeddings/LipschitzRepresentativeWinfty.lean	Sobolev.ae_abs_le_norm	theorem	Y	superseded		old norm plumbing
+2102	Embeddings	Embeddings/LipschitzRepresentativeWinfty.lean	Sobolev.ae_abs_weakDeriv_le_norm	theorem	Y	superseded		old norm plumbing
+2103	Embeddings	Embeddings/LipschitzRepresentativeWinfty.lean	Sobolev.abs_mollify_univ_le	theorem	Y	covered	norm_normed_convolution_le_of_ae_le (Embeddings/Representatives/Lipschitz.lean)	
+2104	Embeddings	Embeddings/LipschitzRepresentativeWinfty.lean	Sobolev.norm_fderiv_mollify_le_of_weakDeriv_bounded	theorem	Y	superseded		proof internal
+2105	Embeddings	Embeddings/LipschitzRepresentativeWinfty.lean	Sobolev.lipschitzWith_mollify_of_weakDeriv_bounded	theorem	Y	superseded		proof internal
+2106	Embeddings	Embeddings/LipschitzRepresentativeWinfty.lean	Sobolev.exists_lipschitz_representative_univ	theorem	Y	covered	MemWkp.exists_lipschitzWith_ae_eq_top, HasWeakFDeriv.exists_lipschitzWith_ae_eq (Embeddings/Representatives/Lipschitz.lean)	
+2107	Embeddings	Embeddings/LipschitzRepresentativeWinfty.lean	Sobolev.exists_lipschitz_representative_ball	theorem	Y	covered-corollary	exists_lipschitzOnWith_ae_eq_top + hasLipschitzBoundary_ball	
+2109	Embeddings	Embeddings/LipschitzW1inftyC1Domain.lean	Sobolev.exists_mem_WkpU_top_of_lipschitzWith	theorem	Y	missing		Lipschitz ⇒ W^{1,∞}(U) on bounded open U (Rademacher + weak derivative); no Core statement
+2110	Embeddings	Embeddings/LipschitzW1inftyC1Domain.lean	SobolevClassical.lipschitz_W1infty	theorem	Y	missing		LipschitzOnWith on Ω ⇒ W^{1,∞}(Ω)
+2111	Embeddings	Embeddings/LipschitzW1inftyC1Domain.lean	SobolevClassical.lipschitz_iff_W1infty	theorem	Y	missing		Lipschitz ⇔ W^{1,∞} on bounded C¹/Lipschitz Ω (⇐ is exists_lipschitzOnWith_ae_eq_top; ⇒ needs 2110)
+2112	Embeddings	Embeddings/LipschitzW1inftyC1Domain.lean	SobolevClassical.lipschitz_iff_W1infty_literal_false	theorem	Y	superseded		documents a pitfall of the old literal statement
+2113	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.u_eq_log_log_one_div	theorem	Y	superseded		old coordinate definitions
+2114	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.g_eq_neg_div_mul_log_one_div	theorem	Y	superseded		old coordinate definitions
+2115	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.Ω_eq_setOf	theorem	Y	superseded		old coordinate definitions
+2117	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.lt_u_of_ρ_lt_exp_neg_exp	theorem	Y	superseded		proof internal
+2120	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.hasC1Boundary_preimage_toPi_eball	theorem	Y	covered	hasCkBoundary_ball (Domains/Examples.lean)	
+2121	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.hasC1Boundary_preimage_toPi_Ω	theorem	Y	covered	hasCkBoundary_ball (Domains/Examples.lean)	
+2123	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.not_eLpNorm_uW_le_ofReal_mul_norm	theorem	Y	covered	not_exists_eLpNorm_top_le (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2124	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.not_exists_pos_sup_bound	theorem	Y	covered	not_exists_eLpNorm_top_le (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2125	Embeddings	Embeddings/LogLogSobolevC1Domain.lean	LogLogSobolev.exists_C1Domain_W1n_not_memLp_top	theorem	Y	covered-corollary	memWkp_log_neg_log_norm, not_memLp_top_log_neg_log_norm (Embeddings/Sharpness/LogLogCounterexample.lean) + hasCkBoundary_ball	
+2126	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.sqNorm	def	def	superseded		coordinate helper
+2127	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.ρ	def	def	superseded		norm
+2128	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.eball	def	def	superseded		Metric.ball
+2147	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.integrableOn_radial_iff	theorem	Y	covered	integrableOn_ball_norm_rpow_iff (Embeddings/Sharpness/RadialPower.lean), lintegral_fun_norm_addHaar (Toolkit/MeasureTheory/RadialIntegrals.lean)	
+2149	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.integrableOn_inv_mul_neg_log_rpow	theorem	Y	covered	integrableOn_inv_mul_neg_log_rpow (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2151	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.L	def	def	superseded		inline in log_neg_log_norm
+2152	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.u	def	def	superseded		inline
+2153	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.g	def	def	superseded		inline
+2154	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.Lε	def	def	superseded		proof internal
+2155	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.uε	def	def	superseded		proof internal
+2156	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.gε	def	def	superseded		proof internal
+2157	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.R₀	def	def	superseded		constant
+2159	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.Ω	def	def	superseded		ball
+2209	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.uLoc	def	def	superseded		old Lp_loc plumbing
+2210	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.gLoc	def	def	superseded		old Lp_loc plumbing
+2213	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.isWeakMultiDerivU_uLoc	theorem	Y	covered	hasWeakFDeriv_log_neg_log_norm (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2215	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.uW	def	def	covered	memWkp_log_neg_log_norm (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2217	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.weakDeriv_uW_ae_eq	theorem	Y	covered	weakFDeriv_log_neg_log_norm_ae_eq (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2218	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.eLpNorm_u_top_eq_top	theorem	Y	covered	eLpNorm_log_neg_log_norm_top (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2221	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.not_memLp_top_uW	theorem	Y	covered	not_memLp_top_log_neg_log_norm (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2222	Embeddings	Embeddings/LogLogSobolevCounterexample.lean	LogLogSobolev.not_exists_sup_bound	theorem	Y	covered	not_exists_eLpNorm_top_le (Embeddings/Sharpness/LogLogCounterexample.lean)	
+2223	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.toLower	def	def	covered	WkpSpace.inclusion (Space.lean)	
+2230	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.toLp_toLower	theorem	Y	covered	WkpSpace.inclusion (Space.lean)	coercion lemma
+2232	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.derivtoLp_toLower	theorem	Y	superseded		old component plumbing
+2234	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.componentToLp_toLower	theorem	Y	superseded		old component plumbing
+2236	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.norm_sq_eq_sum_components	theorem	Y	superseded		old component norm
+2237	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.norm_sq_eq_top_add_toLower_sq	theorem	Y	superseded		old component norm
+2238	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.norm_toLower_le	theorem	Y	covered	WkpSpace.inclusion (Space.lean)	norm bound of the CLM
+2240	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.toLowerCLM	def	def	covered	WkpSpace.inclusion (Space.lean)	
+2245	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.derivElem	def	def	superseded		old element-level derivative
+2254	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.derivtoLp_derivElem	theorem	Y	superseded		old plumbing
+2255	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.consIndex	def	def	superseded		index combinatorics
+2258	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.norm_derivElem_le	theorem	Y	superseded		old plumbing
+2259	Embeddings	Embeddings/LowerOrderInclusion.lean	Sobolev.WkpU.norm_sq_le_toLower_add_derivElem	theorem	Y	superseded		old plumbing
+2260	Embeddings	Embeddings/MorreyEstimateC1Domain.lean	SobolevClassical.morrey_holder_seminorm	theorem	Y	covered	MemWkp.exists_eHolderNorm_le (Embeddings/Holder/Basic.lean)	
+2261	Embeddings	Embeddings/MorreyEstimateC1Domain.lean	SobolevClassical.morrey_exists_sup_bound_memLp	theorem	Y	covered	MemWkp.eLpNorm_top_le (Embeddings/Holder/Basic.lean)	
+2262	Embeddings	Embeddings/MorreyEstimateC1Domain.lean	SobolevClassical.morrey_inequality	theorem	Y	covered	MemWkp.exists_continuous_ae_eq_estimates (Embeddings/Holder/Basic.lean)	
+2267	Embeddings	Embeddings/MorreyEstimateC1Domain.lean	SobolevClassical.morrey_estimate_W1p	theorem	Y	missing		Morrey W^{1,p}(Ω) ⊂ C^{0,1-n/p}(Ω̄) with Hölder-norm bound, bounded C¹/Lipschitz Ω (domain Hölder; Core has the L^∞ bound only)
+2268	Embeddings	Embeddings/MorreyHolderEstimate.lean	Morrey.shellCutoff	def	def	superseded		proof internal
+2276	Embeddings	Embeddings/MorreyHolderEstimate.lean	Morrey.integral_abs_sub_le_of_mem_ball	theorem	Y	covered	setLIntegral_enorm_sub_le_lintegral_segment (Embeddings/Holder/OscillationEstimate.lean)	
+2277	Embeddings	Embeddings/MorreyHolderEstimate.lean	Morrey.abs_sub_average_le	theorem	Y	covered	enorm_sub_setAverage_le_of_contDiffOn (Poincare/Mean/PotentialEstimate.lean)	
+2280	Embeddings	Embeddings/MorreyHolderEstimate.lean	Morrey.exists_holder_bound	theorem	Y	covered	enorm_sub_le_of_ball (Embeddings/Holder/OscillationEstimate.lean), MemWkp.exists_eHolderNorm_le	
+2288	Embeddings	Embeddings/MorreyInequalityCc.lean	Morrey.exists_sup_bound	theorem	Y	covered	MemWkp.eLpNorm_top_le (Embeddings/Holder/Basic.lean)	
+2289	Embeddings	Embeddings/MorreyInequalityWkp.lean	Morrey.exists_sup_bound_eLpNorm	theorem	Y	covered	MemWkp.eLpNorm_top_le (Embeddings/Holder/Basic.lean)	
+2290	Embeddings	Embeddings/MorreyInequalityWkp.lean	Morrey.eucl	abbrev	def	superseded		EuclideanSpace transport
+2292	Embeddings	Embeddings/MorreyInequalityWkp.lean	Morrey.exists_abs_le_of_test	theorem	Y	covered	MemWkp.eLpNorm_top_le (Embeddings/Holder/Basic.lean)	
+2296	Embeddings	Embeddings/MorreyInequalityWkp.lean	Morrey.exists_abs_le_norm_of_ae_eq_test	theorem	Y	covered	MemWkp.exists_continuous_ae_eq_estimates (Embeddings/Holder/Basic.lean)	
+2297	Embeddings	Embeddings/MorreyInequalityWkp.lean	Morrey.exists_eLpNorm_top_le_norm	theorem	Y	covered	MemWkp.eLpNorm_top_le (Embeddings/Holder/Basic.lean)	
+2298	Embeddings	Embeddings/MorreyInequalityWkpEuclidean.lean	Morrey.integrableOn_div_norm_pow_ball_of_mem	theorem	Y	covered-corollary	integrableOn_ball_norm_rpow_iff (Embeddings/Sharpness/RadialPower.lean)	
+2299	Embeddings	Embeddings/MorreyInequalityWkpEuclidean.lean	Morrey.norm_le_norm_toLp	theorem	Y	superseded		coordinate norm comparison
+2300	Embeddings	Embeddings/MorreyInequalityWkpEuclidean.lean	Morrey.sum_toReal_eLpNorm_pd_le	theorem	Y	superseded	sum_eLpNorm_apply_single_le (Embeddings/SobolevInequality/Euclidean.lean)	coordinate helper
+2301	Embeddings	Embeddings/MorreyInequalityWkpEuclidean.lean	Morrey.exists_holder_bound_Wkp_euclidean	theorem	Y	covered	MemWkp.exists_eHolderNorm_le (Embeddings/Holder/Basic.lean)	
+2302	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.eballAt	def	def	superseded		Metric.ball
+2314	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.kernel	def	def	superseded		Riesz kernel inline
+2321	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.eLpNorm_kernel_eball	theorem	Y	covered	eLpNorm_norm_rpow_ball (Embeddings/Sharpness/RadialPower.lean)	
+2323	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.localConst	def	def	superseded		constant inline
+2325	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.abs_sub_le_of_mem_Wkp	theorem	Y	covered	MemWkp.enorm_sub_le_of_closedBall_subset (Embeddings/Holder/Local.lean)	
+2326	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.tendsto_eLpNorm_eballAt	theorem	Y	covered	tendsto_eLpNorm_restrict_ball (Embeddings/Holder/Basic.lean)	
+2327	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.secondDiff_tendsto_zero_univ	theorem	Y	covered	MemWkp.tendsto_secondDiff_div_rpow (Embeddings/Holder/Basic.lean)	
+2329	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.exists_extension_W1p_ball	theorem	Y	missing		W^{1,p}(B) → W^{1,p}(E) extension for a ball (E2 extension theme; Core localises instead)
+2330	Embeddings	Embeddings/MorreyLittleOSecondDifference.lean	Morrey.secondDiff_tendsto_zero_ball	theorem	Y	covered-corollary	MemWkp.exists_memWkp_top_eqOn (Embeddings/Holder/Local.lean) + MemWkp.tendsto_secondDiff_div_rpow	local version on any open Ω
+2332	Embeddings	Embeddings/MorreyLocalEstimate.lean	Morrey.integral_abs_sub_le_of_contDiff	theorem	Y	covered	setLIntegral_enorm_sub_le_riesz_of_starShaped (Embeddings/Holder/OscillationEstimate.lean)	
+2335	Embeddings	Embeddings/MorreyLocalEstimateWkp.lean	Inequalities.ae_eq_of_tendsto_eLpNorm_of_tendsto	theorem	Y	superseded		generic a.e.-limit helper
+2336	Embeddings	Embeddings/MorreyLocalEstimateWkp.lean	Inequalities.tendsto_integral_mul_of_tendsto_eLpNorm	theorem	Y	superseded		generic Hölder limit helper
+2340	Embeddings	Embeddings/MorreyLocalEstimateWkp.lean	Morrey.norm_fderiv_comp_eucl_eq_gradNorm	theorem	Y	superseded		coordinate gradient
+2341	Embeddings	Embeddings/MorreyLocalEstimateWkp.lean	Morrey.exists_continuous_representative_of_test_approx	theorem	Y	covered	MemWkp.exists_continuous_ae_eq_estimates (Embeddings/Holder/Basic.lean)	
+2342	Embeddings	Embeddings/MorreyLocalEstimateWkp.lean	Morrey.tendsto_eLpNorm_gradNorm_sub_gradNorm	theorem	Y	superseded		coordinate gradient
+2343	Embeddings	Embeddings/MorreyLocalEstimateWkp.lean	Morrey.memLp_kernel_ball	theorem	Y	covered	memLp_norm_rpow_iff (Embeddings/Sharpness/RadialPower.lean)	
+2344	Embeddings	Embeddings/MorreyLocalEstimateWkp.lean	Morrey.integral_abs_sub_le_of_mem_Wkp	theorem	Y	covered	MemWkp.ae_enorm_sub_setAverage_le (Poincare/Mean/PotentialEstimate.lean)	
+2345	Embeddings	Embeddings/RieszPotentialEstimateBall.lean	RieszBall.abs_fderiv_apply_le_gradLen_mul_ρ	theorem	Y	superseded		coordinate helper
+2347	Embeddings	Embeddings/RieszPotentialEstimateBall.lean	RieszBall.lintegral_Ioc_inv_pow_succ_le	theorem	Y	covered	lintegral_Ioc_rpow_neg (Embeddings/Holder/OscillationEstimate.lean)	
+2348	Embeddings	Embeddings/RieszPotentialEstimateBall.lean	RieszBall.rieszConst	def	def	superseded		constant inline
+2350	Embeddings	Embeddings/RieszPotentialEstimateBall.lean	RieszBall.ofReal_abs_sub_average_le	theorem	Y	covered	enorm_sub_setAverage_le_of_contDiffOn (Poincare/Mean/PotentialEstimate.lean)	
+2351	Embeddings	Embeddings/SegmentLipschitzRepresentativeWinfty.lean	Sobolev.abs_mollify_le_of_ae_abs_le	theorem	Y	covered	norm_normed_convolution_le_of_ae_le (Embeddings/Representatives/Lipschitz.lean)	
+2353	Embeddings	Embeddings/SegmentLipschitzRepresentativeWinfty.lean	Sobolev.abs_mollify_sub_le_of_segment	theorem	Y	covered	MemWkp.enorm_sub_le_of_segment_subset (Embeddings/Representatives/LipschitzLocal.lean)	
+2355	Embeddings	Embeddings/SegmentLipschitzRepresentativeWinfty.lean	Sobolev.exists_segment_lipschitz_representative	theorem	Y	covered	MemWkp.exists_segment_lipschitz_ae_eq (Embeddings/Representatives/LipschitzLocal.lean)	
+2356	Embeddings	Embeddings/SobolevEmbeddingC0C1Domain.lean	Sobolev.mem_WkpU_of_le_exponent	theorem	Y	covered	MemWkp.mono_exponent (MemWkpDeriv.lean)	
+2357	Embeddings	Embeddings/SobolevEmbeddingC0C1Domain.lean	Sobolev.mem_WkpU_of_forall_memLp	theorem	Y	superseded		old bootstrapping plumbing
+2358	Embeddings	Embeddings/SobolevEmbeddingC0C1Domain.lean	Sobolev.C1Domain.mem_WkpU_sobolevConjugate	theorem	Y	covered	MemWkp.memLp_sobolevConjugate_of_hasConeCondition (Embeddings/Cone/Critical.lean)	L^{p*} membership; W^{k-1,p*} version for k ≥ 2 missing (see 1875)
+2360	Embeddings	Embeddings/SobolevEmbeddingC0C1Domain.lean	Sobolev.C1Domain.exists_mem_WkpU_one_of_mem	theorem	Y	missing		W^{k,p}(Ω) ⊂ W^{1,q}(Ω) bootstrapping on bounded C¹/Lipschitz Ω (higher-order domain embedding)
+2361	Embeddings	Embeddings/SobolevEmbeddingC0C1Domain.lean	Sobolev.C1Domain.exists_continuous_rep_of_mem_WkpU_one	theorem	Y	missing		W^{1,q}(Ω), q > n ⇒ continuous on E rep (uniformly continuous on Ω̄), bounded C¹/Lipschitz Ω; Core only ContinuousOn Ω (MemWkp.exists_continuousOn_ae_eq)
+2362	Embeddings	Embeddings/SobolevEmbeddingC0C1Domain.lean	Sobolev.C1Domain.exists_continuous_rep_of_mem_Hk	theorem	Y	missing		H^r(Ω), 2r > n ⇒ continuous rep, bounded C¹/Lipschitz Ω (many consumers)
+2363	Embeddings	Embeddings/SobolevEmbeddingDomainEN.lean	Sobolev.DomainEN.MemAllHk	def	def	superseded		old EN wrapper predicate
+2364	Embeddings	Embeddings/SobolevEmbeddingDomainEN.lean	Sobolev.DomainEN.HasLocalC2Rep	def	def	superseded		old EN wrapper predicate
+2365	Embeddings	Embeddings/SobolevEmbeddingDomainEN.lean	Sobolev.DomainEN.exists_interior_rep	theorem	Y	covered-corollary	MemWkp.exists_contDiffOn_ae_eq (Embeddings/Representatives/Smooth.lean)	glue the C^N reps for all N (continuous a.e.-equal reps agree)
+2367	Embeddings	Embeddings/SobolevEmbeddingDomainEN.lean	Sobolev.DomainEN.exists_contDiff_rep_of_hasLocalC2Rep	theorem	Y	missing		C² rep on closure from local boundary C² reps (gluing; tied to old Domains/BoundaryC2Representative, part B)
+2368	Embeddings	Embeddings/SobolevEmbeddingDomainEN.lean	Sobolev.DomainEN.exists_smooth_nhd_rep_of_hasLocalC2Rep	theorem	Y	missing		smooth-neighbourhood rep from local boundary C² reps (as 2367)
+2369	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.exists_eq_dN	theorem	Y	superseded		dN coordinates
+2371	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.image_toPi_preimage_eball	theorem	Y	superseded		toPi coordinates
+2376	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.memLp_sobolevConjugate_W1p	theorem	Y	covered	MemWkp.memLp_sobolevConjugate_of_hasConeCondition + hasConeCondition_ball	
+2377	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.exists_continuous_rep_W1p	theorem	Y	covered-corollary	MemWkp.enorm_sub_le_of_closedBall_subset / OscillationEstimate.enorm_sub_le_of_convex + exists_holderWith_eqOn_of_holderOnWith	global continuous rep on the ball: Hölder on the convex ball, then McShane
+2380	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.exists_continuous_rep_W1p_one	theorem	Y	covered-corollary	MemWkp.exists_continuousOn_ae_eq_integral (Embeddings/Representatives/OneDimensional.lean)	
+2384	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.ρ_secondDiff_ge	theorem	Y	missing		
+2385	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.integrableOn_rpow_ρ_eball_iff	theorem	Y	covered	integrableOn_ball_norm_rpow_iff (Embeddings/Sharpness/RadialPower.lean)	
+2386	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.mul_lt_of_memLp_of_ae_le	theorem	Y	missing		singular lower bound vs L^q (exercise-level)
+2387	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.not_ae_le_of_continuous_rep	theorem	Y	missing		continuous rep excludes singular lower bound (exercise-level)
+2389	Embeddings	Embeddings/SobolevEmbeddingEuclideanBall.lean	Sobolev.EuclideanBall.lt_of_W1p_ae_le	theorem	Y	missing		W^{1,p}(B) ∌ functions ≥ c
+2390	Embeddings	Embeddings/SobolevLineBridge.lean	WeakDeriv1D.IsWeakDerivLine	def	def	covered	HasWeakLineDeriv (Basic/Defs.lean)	
+2393	Embeddings	Embeddings/SobolevLineBridge.lean	SobolevOneDim.integral_comp_emb	theorem	Y	superseded		bridge ℝ ↔ old 1-D model R1
+2395	Embeddings	Embeddings/SobolevLineBridge.lean	SobolevOneDim.integral_ofLine_mul	theorem	Y	superseded		bridge to R1
+2397	Embeddings	Embeddings/SobolevLineBridge.lean	SobolevOneDim.memLp_ofLine	theorem	Y	superseded		bridge to R1
+2404	Embeddings	Embeddings/SobolevLineBridge.lean	SobolevOneDim.lineClassLp	def	def	superseded		bridge to R1
+2407	Embeddings	Embeddings/SobolevLineBridge.lean	SobolevOneDim.isWeakMultiDerivU_univ_of_isWeakDerivLine	theorem	Y	superseded		bridge to R1
+2409	Embeddings	Embeddings/SobolevLineBridge.lean	SobolevOneDim.lineElem	def	def	superseded		bridge to R1
+2410	Embeddings	Embeddings/SobolevLineBridge.lean	SobolevOneDim.lineElem_coe	theorem	Y	superseded		bridge to R1
+2411	Embeddings	Embeddings/SobolevLineBridge.lean	SobolevOneDim.lineElem_weakDeriv_ae	theorem	Y	superseded		bridge to R1
+2412	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.R1	abbrev	def	superseded		old 1-D model type; Core uses E = ℝ
+2413	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.Ioo1	def	def	superseded		old 1-D model
+2414	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.emb	def	def	superseded		old 1-D model
+2427	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.isFiniteMeasure_μU_Ioo1	instance	def	superseded		μU
+2428	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.uniformContinuousOn_Ioo1	theorem	Y	superseded		Mathlib uniform continuity on compacts
+2438	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.integral_primitive_mul_deriv	theorem	Y	covered	setIntegral_deriv_smul_primitive (Embeddings/Representatives/OneDimensional.lean)	
+2439	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.isWeakMultiDerivU_sub	theorem	Y	superseded		Core HasWeakFDeriv.sub
+2440	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.gExt	def	def	superseded		proof internal
+2444	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.primitive	def	def	superseded		primitive inline
+2447	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.isWeakMultiDerivU_primitive	theorem	Y	covered	hasWeakFDeriv_primitive (Embeddings/Representatives/OneDimensional.lean)	
+2448	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.exists_continuous_rep	theorem	Y	covered	HasWeakFDeriv.exists_continuousOn_ae_eq_integral (Embeddings/Representatives/OneDimensional.lean)	
+2449	Embeddings	Embeddings/SobolevOneDim.lean	SobolevOneDim.WkpU.exists_continuous_rep	theorem	Y	covered-corollary	MemWkp.exists_continuousOn_ae_eq_integral (Embeddings/Representatives/OneDimensional.lean)	global continuity on the bounded interval from the integral formula
+2757	Extension	Extension/CompactSupportInW0.lean	Sobolev.mollify_mem_Cc_inftyU_of_compact	theorem	Y	covered	MemWkp.contDiff_normed_convolution (Calculus/Mollification/Basic.lean)	
+2758	Extension	Extension/CompactSupportInW0.lean	Sobolev.weakDeriv_ae_zero_outside	theorem	Y	covered-corollary	HasWeakFDeriv.mono (WeakDeriv.lean)	restrict to the open set Ω \ K where f = 0
+2759	Extension	Extension/CompactSupportInW0.lean	Sobolev.fderiv_mollify_eq_mollify_weakDeriv_of_compact	theorem	Y	covered	HasWeakFDeriv.fderiv_normed_convolution (Calculus/Mollification/Basic.lean)	
+2760	Extension	Extension/CompactSupportInW0.lean	Sobolev.mem_WkpU0_of_ae_zero_outside_compact	theorem	Y	covered	MemWkp.memWkpZero_of_ae_eq_zero (Density.lean)	all k
+2761	Extension	Extension/CompactSupportInW0.lean	Sobolev.smoothMulElem	def	def	superseded	MemWkp.contDiffOn_smul (Leibniz/)	old element constructor
+2764	Extension	Extension/CompactSupportInW0.lean	Sobolev.smoothMulElem_mem_WkpU0	theorem	Y	covered	MemWkp.memWkpZero_contDiffOn_smul (Calculus/Leibniz/Zero.lean)	all k
+2765	Extension	Extension/ExtensionGluing.lean	Sobolev.norm_finset_sum_apply_le	theorem	Y	superseded		generic CLM norm helper
+2766	Extension	Extension/ExtensionGluing.lean	Sobolev.IsLocalExtensionPiece	def	def	missing		local extension piece predicate (E2: W^{1,p} extension gluing)
+2767	Extension	Extension/ExtensionGluing.lean	Sobolev.glue_isExtension	theorem	Y	missing		gluing local extension pieces into an extension operator (E2)
+2768	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.dilX0	def	def	missing		E2 internal (higher-order reflection)
+2769	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.dilR	def	def	missing		E2 internal
+2775	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.dil	def	def	missing		E2 internal
+2778	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.sRefl	def	def	missing		E2 internal
+2781	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.sReflInv	def	def	missing		E2 internal
+2792	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.sReflHomeo	def	def	missing		E2 internal
+2810	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.tj	def	def	missing		E2 internal
+2814	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.negSide	abbrev	def	missing		E2 internal
+2815	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.posSide	abbrev	def	missing		E2 internal
+2820	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.ext	def	def	missing		E2 internal (Babich/Hestenes higher-order reflection)
+2821	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.coef	def	def	missing		E2 internal
+2822	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.GoodBox	def	def	missing		E2 internal
+2825	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.integral_ext_eq	theorem	Y	missing		higher-order reflection: integral identity (E2)
+2828	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.extClass	def	def	missing		E2 internal
+2833	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.VandCond	def	def	missing		E2 internal (Vandermonde condition)
+2836	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.VandCond.coef	theorem	Y	missing		E2 internal
+2837	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.ext_mem_WkpU	theorem	Y	missing		higher-order reflection preserves W^{k,p} across a hyperplane (E2)
+2840	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.exists_vandCond	theorem	Y	missing		Vandermonde coefficients exist (E2)
+2841	Extension	Extension/HalfSpaceHigherReflection.lean	Sobolev.Babich.exists_contDiffOn_rep_half	theorem	Y	missing		C^N rep up to a flat boundary from H^{2j} on half box (boundary regularity of reps)
+2846	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.extConst	def	def	missing		E2 internal (H^k extension constant)
+2854	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.BPiece	structure	def	missing		E2 internal (old boundary piece structure; redesign on HasCkBoundary charts)
+2855	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.BPiece.B	abbrev	def	missing		E2 internal
+2856	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.BPiece.A	abbrev	def	missing		E2 internal
+2857	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.BPiece.W	abbrev	def	missing		E2 internal
+2864	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.BPiece.D₃	def	def	missing		E2 internal (old VolDiffeo)
+2865	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.BPiece.D₄	def	def	missing		E2 internal
+2871	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.BPiece.pieceFun	def	def	missing		E2 internal
+2878	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup	structure	def	missing		E2 internal (setup structure)
+2879	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.extFun	def	def	missing		E2 internal
+2880	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.Kset	def	def	missing		E2 internal
+2882	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.C	def	def	missing		E2 internal
+2893	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.glueClass	def	def	missing		E2 internal
+2898	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.L2map	def	def	missing		E2 internal
+2900	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.L2lin	def	def	missing		E2 internal
+2902	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.L2CLM	def	def	missing		E2 internal
+2904	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.Tfun	def	def	missing		E2 internal
+2906	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.Tlin	def	def	missing		E2 internal
+2909	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.HkExtension.Setup.ECLM	def	def	missing		E2 internal
+2913	Extension	Extension/HkExtensionOperatorSmoothDomain.lean	SobolevClassical.exists_extension_operator_Hk	theorem	Y	missing		H^k extension operators (all j ≤ k simultaneously) on bounded smooth domains; Core target HasCkBoundary k
+2914	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtFun	def	def	missing		E2 internal (flat W^{1,p} reflection)
+2915	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtFunS	def	def	missing		E2 internal
+2924	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtDerivClass	def	def	missing		E2 internal
+2926	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtClass	def	def	missing		E2 internal
+2929	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtElem	def	def	missing		W^{1,p} even reflection across a hyperplane (E2)
+2931	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtElem_coe	theorem	Y	missing		E2 (reflection API)
+2932	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.weakDeriv_reflectExtElem_ae	theorem	Y	missing		E2 (reflection weak derivative)
+2933	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtElem_ae_eq_on	theorem	Y	missing		E2 (reflection API)
+2934	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.norm_reflectExtElem_le	theorem	Y	missing		E2 (reflection norm ≤ 2)
+2935	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtElem_add	theorem	Y	missing		E2 (reflection linear)
+2936	Extension	Extension/ReflectionExtensionElem.lean	Sobolev.reflectExtElem_smul	theorem	Y	missing		E2 (reflection linear)
+2937	Extension	Extension/SobolevExtensionBall.lean	Sobolev.reflect	def	def	covered	reflectAlong (Domains/Flatten.lean)	basis-free reflection
+2938	Extension	Extension/SobolevExtensionBall.lean	Sobolev.refSign	def	def	superseded		coordinate sign helper
+2956	Extension	Extension/SobolevExtensionBall.lean	Sobolev.reflectEquiv	def	def	covered	reflectAlong, measurable_reflectAlong, measurePreserving_reflectAlong (Domains/Flatten.lean)	
+2959	Extension	Extension/SobolevExtensionBall.lean	Sobolev.reflectHomeomorph	def	def	covered	reflectAlong, continuous_reflectAlong (Domains/Flatten.lean)	
+2970	Extension	Extension/SobolevExtensionBall.lean	Sobolev.sideArg	def	def	missing		E2 internal (side cutoff)
+2971	Extension	Extension/SobolevExtensionBall.lean	Sobolev.sideCutoff	def	def	missing		E2 internal
+3005	Extension	Extension/SobolevExtensionBall.lean	Sobolev.exists_reflectExt	theorem	Y	missing		W^{1,p} reflection extension across a hyperplane with bound (E2)
+3006	Extension	Extension/SobolevExtensionBall.lean	Sobolev.cubeK	def	def	missing		E2 internal (cubes)
+3007	Extension	Extension/SobolevExtensionBall.lean	Sobolev.cubeHalf	def	def	missing		E2 internal
+3021	Extension	Extension/SobolevExtensionBall.lean	Sobolev.exists_ext_cubeK	theorem	Y	missing		extension from the unit cube (E2)
+3022	Extension	Extension/SobolevExtensionBall.lean	Sobolev.cutoffMulElem	def	def	superseded	MemWkp.contDiffOn_smul (Leibniz/)	old element constructor
+3026	Extension	Extension/SobolevExtensionBall.lean	Sobolev.exists_zeroExt	theorem	Y	covered	MemWkp.memWkp_indicator_of_ae_eq_zero, MemWkpZero.memWkp_indicator	
+3027	Extension	Extension/SobolevExtensionBall.lean	Sobolev.exists_extension_ball	theorem	Y	missing		W^{1,p} extension from the unit ball with norm bound (E2; ball is C^∞)
+3028	Extension	Extension/SobolevExtensionBall.lean	Sobolev.restrictClass	def	def	superseded	WkpSpace.restrict (Space.lean)	old Lp_loc plumbing
+3031	Extension	Extension/SobolevExtensionBall.lean	Sobolev.WkpU.restrict	def	def	covered	WkpSpace.restrict (Space.lean)	all k
+3037	Extension	Extension/SobolevExtensionBall.lean	Sobolev.restrict_mem_WkpU0	theorem	Y	covered	MemWkp.memWkpZero_of_ae_eq_zero (Density.lean)	
+3039	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.zeroExtOf	def	def	covered	MemWkp.memWkp_indicator_of_ae_eq_zero	
+3047	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.interiorPiece	def	def	covered-corollary	MemWkp.memWkpZero_contDiffOn_smul + MemWkpZero.memWkp_indicator, MemWkpZero.memWkp_indicator_eLpNorm	
+3052	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.exists_interior_piece	theorem	Y	covered-corollary	MemWkp.memWkpZero_contDiffOn_smul + MemWkpZero.memWkp_indicator_eLpNorm	bounded linear interior piece
+3055	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.lowerCyl	abbrev	def	missing		E2 internal (old CylinderChart; redesign on GraphChart)
+3056	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.pieceSupport	def	def	missing		E2 internal
+3063	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.stage2	def	def	missing		E2 internal
+3064	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.stage3	def	def	missing		E2 internal
+3065	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.stage4	def	def	missing		E2 internal
+3066	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.stage5	def	def	missing		E2 internal
+3076	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.boundaryPiece	def	def	missing		E2 internal
+3090	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.exists_boundary_piece	theorem	Y	missing		boundary piece of the C¹ extension (E2)
+3091	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.chartReflect	def	def	missing		E2 internal
+3095	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.chartNhd	def	def	missing		E2 internal
+3102	Extension	Extension/SobolevExtensionC1Domain.lean	Sobolev.C1Domain.exists_extension_operator	theorem	Y	missing		W^{1,p} extension operator on bounded C¹ domains, support in a given V ⊇ Ω̄ (Evans 5.4; E2)
+3105	Extension	Extension/ZeroExtensionW0.lean	Sobolev.integral_weakDeriv_mul_eq_neg_of_mem_WkpU0	theorem	Y	covered	MemWkpZero.hasWeakFTaylorSeriesUpTo_indicator (Zero.lean)	
+3106	Extension	Extension/ZeroExtensionW0.lean	Sobolev.zeroExtClass	def	def	superseded		old Lp_loc plumbing
+3111	Extension	Extension/ZeroExtensionW0.lean	Sobolev.zeroExtElem	def	def	covered	MemWkpZero.memWkp_indicator (Zero.lean)	all k
+3112	Extension	Extension/ZeroExtensionW0.lean	Sobolev.zeroExtElem_coe	theorem	Y	covered	MemWkpZero.memWkp_indicator (Zero.lean)	
+3113	Extension	Extension/ZeroExtensionW0.lean	Sobolev.weakDeriv_zeroExtElem_ae	theorem	Y	covered	MemWkpZero.weakIteratedFDeriv_indicator_ae_eq (Zero.lean)	
+3114	Extension	Extension/ZeroExtensionW0.lean	Sobolev.zeroExtElem_ae_eq_of_ae_eq	theorem	Y	superseded		old plumbing
+3118	Extension	Extension/ZeroExtensionW0.lean	Sobolev.norm_zeroExtElem	theorem	Y	covered	MemWkpZero.memWkp_indicator_eLpNorm (Embeddings/Holder/Basic.lean)	
+3119	Extension	Extension/ZeroExtensionW0.lean	Sobolev.zeroExtElem_sub	theorem	Y	superseded		linearity of indicator
+3120	Extension	Extension/ZeroExtensionW0.lean	Sobolev.tendsto_zeroExtElem	theorem	Y	covered-corollary	MemWkpZero.weakIteratedFDeriv_indicator_ae_eq + eLpNorm_indicator	
+4858	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.cylinderDomain	def	def	missing		T: flat cylinder domain (basis-free: ball(ker ℓ) × interval via GraphCoordinates)
+4859	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.halfBallDomain	def	def	missing		T: flat half-ball domain
+4863	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.isOpen_cylinderDomain	theorem	Y	missing		T (trivial once 4858 exists)
+4867	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.isBounded_cylinderDomain	theorem	Y	missing		T (trivial)
+4869	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.convex_cylinderDomain	theorem	Y	missing		T (trivial)
+4873	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.nonempty_cylinderDomain	theorem	Y	missing		T (trivial)
+4876	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.L2Gamma	abbrev	def	missing		T: L² of the flat boundary piece
+4877	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.flatRestrict	def	def	missing		T: flat restriction
+4881	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.flatTraceC1	def	def	missing		T: flat trace of continuous functions
+4884	Traces	Traces/FlatTraceDomainsEN.lean	Sobolev.FlatTrace.norm_flatTraceC1_sq	theorem	Y	missing		T
+4890	Traces	Traces/HalfLineTraceInequality.lean	HalfLineTrace.norm_sq_zero_eq_neg_intervalIntegral	theorem	Y	covered	norm_sq_zero_eq_neg_intervalIntegral (Fractional/Extension/Slices.lean)	
+4891	Traces	Traces/HalfLineTraceInequality.lean	HalfLineTrace.norm_sq_zero_le_two_integral	theorem	Y	covered	norm_sq_zero_le_two_integral_Ioi (Fractional/Extension/Slices.lean)	
+4893	Traces	Traces/HalfLineTraceInequality.lean	HalfLineTrace.norm_sq_zero_le_div_add_mul	theorem	Y	covered	norm_sq_zero_le_integral_Ioi_div_add_mul (Fractional/Extension/Slices.lean)	
+4895	Traces	Traces/HalfLineTraceInequality.lean	HalfLineTrace.enorm_sq_zero_le_two_lintegral	theorem	Y	covered	enorm_sq_zero_le_two_lintegral_Ioi (Fractional/Extension/Slices.lean)	
+4896	Traces	Traces/HalfLineTraceInequality.lean	HalfLineTrace.enorm_sq_zero_le_two_mul_sqrt_mul_sqrt	theorem	Y	covered	enorm_sq_zero_le_two_mul_sqrt_mul_sqrt (Fractional/Extension/Slices.lean)	
+4900	Traces	Traces/NormalDerivativeTraceEN.lean	Sobolev.DomainEN.eq_c1Class_of_mem_baseSet	theorem	Y	superseded		old baseSet plumbing (Core: testFunction approximations)
+4902	Traces	Traces/NormalDerivativeTraceEN.lean	Sobolev.DomainEN.traceOpFull_eq_zero_of_mem_WkpU0	theorem	Y	missing		T: trace of W₀^{1,2} is zero
+4903	Traces	Traces/NormalDerivativeTraceEN.lean	Sobolev.DomainEN.normalDerivTrace	def	def	missing		T: normal-derivative trace of H²
+4906	Traces	Traces/NormalDerivativeTraceEN.lean	Sobolev.DomainEN.normalDerivTrace_ae_zero_of_mem_WkpU0	theorem	Y	missing		T: normal-derivative trace of H²₀ is zero
+4908	Traces	Traces/TraceGreenFormulaEN.lean	Sobolev.DomainEN.normalWeight	def	def	missing		T: Green formula (normal weight)
+4913	Traces	Traces/TraceGreenFormulaEN.lean	Sobolev.DomainEN.boundaryPairing	def	def	missing		T: boundary pairing
+4925	Traces	Traces/TraceGreenFormulaEN.lean	Sobolev.DomainEN.boundaryPairing_traceOpFull	theorem	Y	missing		T: Green formula for the H¹ trace
+4926	Traces	Traces/TraceGreenFormulaEN.lean	Sobolev.DomainEN.boundaryVolForm_eq_zero_of_traceOpFull_eq_zero	theorem	Y	missing		T
+4932	Traces	Traces/TraceGreenFormulaEN.lean	Sobolev.DomainEN.boundaryPairing_traceOpFull_enBasis	theorem	Y	missing		T
+4942	Traces	Traces/TraceInequality.lean	Sobolev.Trace.lowerHalfSpace	def	def	superseded	upperHalfSpace (Fractional/Extension/Poisson.lean)	sign convention "above" (Domains Q8)
+4959	Traces	Traces/TraceInequalityBall.lean	Sobolev.Trace.Ball.radialDeriv	def	def	missing		T: trace on spheres (radial derivative)
+4964	Traces	Traces/TraceInequalityCylinder.lean	Trace.dy	def	def	superseded	vertDeriv (Fractional/Extension/Slices.lean)	
+4966	Traces	Traces/TraceInequalityCylinder.lean	Trace.trace_sq_integral_le_cylinder	theorem	Y	missing		T: trace inequality on a flat cylinder E' × (0,1) without compact support
+4972	Traces	Traces/TraceInequalityCylinderEN.lean	Sobolev.FlatTrace.abs_dy_toLp_le_norm_gradient	theorem	Y	superseded		coordinate gradient bound
+4974	Traces	Traces/TraceInequalityCylinderEN.lean	Sobolev.FlatTrace.setIntegral_cylinderDomain_eq	theorem	Y	missing		T: Fubini on the flat cylinder (GraphCoordinates has the general Fubini)
+4976	Traces	Traces/TraceInequalityCylinderEN.lean	Sobolev.FlatTrace.cylinder_trace_sq_le	theorem	Y	missing		T: cylinder trace inequality (EN form)
+5005	Traces	Traces/TraceInequalityLp.lean	Sobolev.Trace.sqrtApprox	def	def	missing		T internal (√ approximation for the L^p trace)
+5014	Traces	Traces/TraceInequalityLp.lean	Sobolev.Trace.reflectLinear	def	def	covered	reflectAlong (Domains/Flatten.lean)	
+5016	Traces	Traces/TraceInequalityLp.lean	Sobolev.Trace.reflect	def	def	covered	reflectAlong, measurePreserving_reflectAlong (Domains/Flatten.lean)	
+5019	Traces	Traces/TraceInequalityLp.lean	Sobolev.Trace.upperHalfSpace	def	def	covered	upperHalfSpace (Fractional/Extension/Poisson.lean)	
+5030	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.tendsto_integral_mul_of_tendsto_eLpNorm_of_ae_bound	theorem	Y	superseded		generic Lᵖ limit helper
+5031	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.WkpU.eLpNorm_sub_le_norm	theorem	Y	superseded		old norm plumbing
+5032	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.WkpU.eLpNorm_weakDeriv_sub_le_norm	theorem	Y	superseded		old norm plumbing
+5035	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.DomainEN.exists_contDiff_field_eqOn_closure	theorem	Y	missing		T helper: C¹ field on a neighbourhood of Ω̄ extends to a global C¹ field (cutoff)
+5036	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.DomainEN.div_eq_of_eqOn_closure	theorem	Y	superseded		trivial helper
+5037	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.DomainEN.c1ClassP	def	def	superseded	memWkp_of_contDiffOn (MemWkp.lean)	
+5041	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.DomainEN.integral_fderiv_mul_eq_frontier_sub	theorem	Y	missing		T: Gauss–Green ∫_Ω ∂ᵢw G = boundary − ∫ w div G on C¹ domains with outward normal
+5045	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.DomainEN.c1ClassP_integral_weakDeriv_mul_eq_trace_sub	theorem	Y	missing		T: integration by parts with the Lᵖ trace (C¹ functions)
+5047	Traces	Traces/TraceIntegrationByPartsLp.lean	Sobolev.DomainEN.integral_weakDeriv_mul_eq_trace_sub_of_isTraceRestriction	theorem	Y	missing		T: integration by parts with the Lᵖ trace (W^{1,p})
+5048	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.norm_toLp_sq_eq_integral_sq	theorem	Y	superseded		generic Mathlib Lp norm identity
+5049	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.norm_sq_eq_toLp_add_dirichletEnergy	theorem	Y	superseded		old H¹ norm/energy plumbing (Elliptic.dirichletEnergy)
+5050	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.continuous_dirichletEnergy	theorem	Y	superseded		old energy plumbing
+5051	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.dirichletEnergy_c1Class	theorem	Y	superseded		old energy plumbing
+5052	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.L2Boundary	abbrev	def	missing		T: L²(∂Ω, surface measure) type
+5054	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.traceC1	def	def	missing		T: trace of C¹ functions
+5059	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.eqOn_closure_of_c1Class_eq	theorem	Y	superseded		old c1Class plumbing
+5061	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.C1Range.rep	def	def	superseded		old C1Range plumbing
+5064	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.traceLin	def	def	missing		T: trace as linear map on C¹ range
+5067	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.TraceBound	def	def	missing		T: trace bound predicate
+5070	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.traceBound_of_transversal	theorem	Y	missing		T: trace bound from a transversal field (divergence argument)
+5072	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.traceCLM	def	def	missing		T: trace CLM on C¹ range
+5075	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.trace	def	def	missing		T: H¹ trace operator on the closure of C¹ (old H1Bar)
+5077	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.trace_c1Class	theorem	Y	missing		T
+5078	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.norm_trace_le	theorem	Y	missing		T
+5080	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.tracePoincare_H1Bar	theorem	Y	missing		T: trace Poincaré
+5081	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.norm_sq_le_tracePoincare_H1Bar	theorem	Y	missing		T: trace Poincaré
+5082	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.dirichletForm_c1Class	theorem	Y	superseded		old energy plumbing
+5083	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.inner_traceC1	theorem	Y	missing		T: inner product of C¹ traces = surface integral
+5084	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.exists_traceBound	theorem	Y	missing		T: existence of the trace bound on C¹ domains
+5085	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.traceConst	def	def	missing		T
+5088	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.traceOp	def	def	missing		T: trace operator (old EN form)
+5089	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.traceOp_c1Class	theorem	Y	missing		T
+5091	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.norm_traceOp_le	theorem	Y	missing		T
+5092	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.tracePoincare_L2	theorem	Y	missing		T: trace Poincaré (L² part)
+5093	Traces	Traces/TraceOperatorEN.lean	Sobolev.DomainEN.tracePoincare	theorem	Y	missing		T: trace Poincaré
+5094	Traces	Traces/TraceOperatorH1Full.lean	Sobolev.DomainEN.toH1Bar	def	def	superseded	WkpSpace.dense_setOf_testFunction_of_hasCkBoundary (Calculus/Approximation/SegmentCondition.lean)	old H1Bar = ⊤ is the density of C¹(Ω̄); Core proves density outright
+5098	Traces	Traces/TraceOperatorH1Full.lean	Sobolev.DomainEN.traceOpFull	def	def	missing		T: trace on all of H¹(Ω)
+5100	Traces	Traces/TraceOperatorH1Full.lean	Sobolev.DomainEN.traceOpFull_c1Class	theorem	Y	missing		T
+5101	Traces	Traces/TraceOperatorH1Full.lean	Sobolev.DomainEN.norm_traceOpFull_le	theorem	Y	missing		T
+5102	Traces	Traces/TraceOperatorH1Full.lean	Sobolev.DomainEN.boundaryPoincare_traceOpFull	theorem	Y	missing		T: boundary Poincaré for the trace
+5111	Traces	Traces/TraceOperatorLpC1Domain.lean	SobolevClassical.TraceLp.C1Fun	def	def	missing		T internal (C¹ functions submodule)
+5113	Traces	Traces/TraceOperatorLpC1Domain.lean	SobolevClassical.TraceLp.toWkp	def	def	missing		T internal
+5115	Traces	Traces/TraceOperatorLpC1Domain.lean	SobolevClassical.TraceLp.toLpBdry	def	def	missing		T internal
+5118	Traces	Traces/TraceOperatorLpC1Domain.lean	SobolevClassical.trace_theorem	theorem	Y	missing		T: W^{1,p} trace theorem on bounded C¹ domains (Evans 5.5 Thm 1), 1 ≤ p < ∞
+5119	Traces	Traces/TracePairingVolumeEN.lean	Sobolev.DomainEN.exists_finite_ck_chart_cover	theorem	Y	covered	HasCkBoundary.nonempty_ckAtlas (Domains/Atlas.lean)	finite Cᵏ chart cover = atlas
+5120	Traces	Traces/TracePairingVolumeEN.lean	Sobolev.DomainEN.contDiff_jac_of_contDiff_two	theorem	Y	missing		T: surface Jacobian of C² graphs
+5123	Traces	Traces/TracePairingVolumeEN.lean	Sobolev.DomainEN.exists_unit_transversal_field	theorem	Y	missing		T: unit transversal field on C² domains
+5126	Traces	Traces/TracePairingVolumeEN.lean	Sobolev.DomainEN.fieldCoord	def	def	superseded		coordinate helper
+5127	Traces	Traces/TracePairingVolumeEN.lean	Sobolev.DomainEN.divCoord	def	def	superseded		coordinate helper
+5131	Traces	Traces/TracePairingVolumeEN.lean	Sobolev.DomainEN.boundaryVolForm	def	def	missing		T: boundary volume form
+5149	Traces	Traces/TracePairingVolumeEN.lean	Sobolev.DomainEN.inner_traceOp_eq_boundaryVolForm	theorem	Y	missing		T: trace pairing as volume integral
+5151	Traces	Traces/TracePairingVolumeEN.lean	Elliptic.RobinND.IsWeakSolution.volume_form	theorem	Y	missing		T consumer: Robin/Neumann weak solution volume form (Elliptic)
+5153	Traces	Traces/TracePoincareCompactEmbedding.lean	Sobolev.tendsto_toLp_of_weakL2_of_compact	theorem	Y	covered	WkpSpace.tendsto_toLp_of_hasConeCondition_of_weak, WkpSpace.tendsto_toLp_of_weak_of_totallyBounded (Compactness/)	concrete domain classes instead of an abstract compact-embedding hypothesis
+5154	Traces	Traces/TracePoincareCompactEmbedding.lean	Sobolev.tendsto_toLp_of_weakTendsto_of_compact	theorem	Y	covered	WkpSpace.tendsto_toLp_of_hasConeCondition_of_forall_dual (Compactness/)	
+5155	Traces	Traces/TracePoincareCompactEmbedding.lean	Sobolev.exists_poincare_const_of_closed_subspace_of_one_notMem	theorem	Y	covered	exists_eLpNorm_le_of_isClosed_of_compact (Poincare/Compactness/Abstract.lean), exists_eLpNorm_le_of_hasConeCondition_of_isClosed (Compactness/Cone/Poincare.lean)	
+5156	Traces	Traces/TracePoincareCompactEmbedding.lean	Sobolev.poincare_wirtinger_grad_of_compact	theorem	Y	covered	exists_eLpNorm_sub_setAverage_le_of_hasConeCondition (Compactness/Cone/Poincare.lean), exists_eLpNorm_sub_setAverage_le_of_compact	
+5157	Traces	Traces/TracePoincareCompactEmbedding.lean	Sobolev.exists_poincare_const_of_trace	theorem	Y	covered-corollary	exists_eLpNorm_le_of_isClosed_of_compact (Poincare/Compactness/Abstract.lean)	S = ker T (closed, scale-invariant, no nonzero constants)
+5163	Traces	Traces/TracePoincareDivergence.lean	Sobolev.TracePoincare.integral_sq_identity	theorem	Y	missing		T: divergence identity for ∫ u² on C¹ domains
+5164	Traces	Traces/TracePoincareDivergence.lean	Sobolev.TracePoincare.trace_poincare_of_bounds	theorem	Y	missing		T: trace Poincaré from bounds
+5165	Traces	Traces/TracePoincareDivergence.lean	Sobolev.TracePoincare.exists_trace_poincare_const	theorem	Y	missing		T: trace Poincaré constant on C¹ domains
+5166	Traces	Traces/TracePoincareDivergence.lean	Sobolev.TracePoincare.dirichlet_poincare_of_bounds	theorem	Y	missing		T: Dirichlet Poincaré via divergence identity (C¹ functions vanishing on part of ∂Ω)
+5167	Traces	Traces/TracePoincareDivergence.lean	Sobolev.TracePoincare.exists_dirichlet_poincare_const	theorem	Y	missing		T
+5168	Traces	Traces/TraceZeroPoincareLipschitzDomain.lean	Sobolev.DomainEN.IsTraceRestriction	def	def	missing		T: trace-restriction predicate
+5169	Traces	Traces/TraceZeroPoincareLipschitzDomain.lean	Sobolev.DomainEN.trace_constClassP_of_isTraceRestriction	theorem	Y	missing		T
+5170	Traces	Traces/TraceZeroPoincareLipschitzDomain.lean	Sobolev.DomainEN.exists_poincare_const_of_trace_zero_of_compactEmbedding	theorem	Y	covered-corollary	exists_eLpNorm_le_of_isClosed_of_compact (Poincare/Compactness/Abstract.lean)	abstract (trace and compactness are hypotheses)
+5171	Traces	Traces/TraceZeroPoincareLipschitzDomain.lean	Sobolev.DomainEN.exists_poincare_const_of_trace_zero_two	theorem	Y	missing		Poincaré for W^{1,2} functions with zero trace on S ⊆ ∂Ω, 
+5172	Traces	Traces/TraceZeroPoincareLp.lean	Sobolev.lpZeroOn	def	def	superseded		old submodule plumbing
+5175	Traces	Traces/TraceZeroPoincareLp.lean	Sobolev.traceZeroSubspace	def	def	superseded		kernel of a CLM
+5179	Traces	Traces/TraceZeroPoincareLp.lean	Sobolev.exists_poincare_const_of_trace_zero	theorem	Y	covered-corollary	exists_eLpNorm_le_of_isClosed_of_compact (Poincare/Compactness/Abstract.lean)	abstract
+5183	Traces	Traces/TraceZeroW0LpC1Domain.lean	SobolevClassical.TraceZeroW0.HasIBP	def	def	missing		T internal (old IBP predicate)
+5185	Traces	Traces/TraceZeroW0LpC1Domain.lean	SobolevClassical.TraceZeroW0.zeroExtElem'	def	def	missing		T internal
+5191	Traces	Traces/TraceZeroW0LpC1Domain.lean	SobolevClassical.trace_zero_iff	theorem	Y	missing		T: W₀^{1,p}(Ω) = ker(trace) on bounded C¹ domains (Evans 5.5 Thm 2)
+5192	Traces	Traces/ZeroTraceContinuousRep1D.lean	exists_continuous_tendstoUniformly_of_uniformCauchySeqOn_univ	theorem	Y	superseded		generic uniform-limit helper (Mathlib)
+5193	Traces	Traces/ZeroTraceContinuousRep1D.lean	Sobolev.tendsto_eLpNorm_one_sub_of_tendstoUniformly	theorem	Y	superseded		generic helper
+5194	Traces	Traces/ZeroTraceContinuousRep1D.lean	Sobolev.eq_testElem_of_ae_eq	theorem	Y	superseded		old testElem plumbing
+5196	Traces	Traces/ZeroTraceContinuousRep1D.lean	Sobolev.WkpU.norm_derivtoLp_one_eq_integral	theorem	Y	superseded		old norm plumbing
+5197	Traces	Traces/ZeroTraceContinuousRep1D.lean	SobolevOneDim.abs_le_integral_abs_fderiv_of_tsupport_subset	theorem	Y	covered	enorm_le_lintegral_enorm_deriv (Embeddings/SobolevInequality/OneDimensional.lean)	
+5198	Traces	Traces/ZeroTraceContinuousRep1D.lean	SobolevOneDim.abs_le_norm_of_ae_eq	theorem	Y	covered	MemWkpZero.eLpNorm_top_le_of_real (Embeddings/SobolevInequality/OneDimensional.lean)	
+5199	Traces	Traces/ZeroTraceContinuousRep1D.lean	SobolevOneDim.WkpU0.exists_continuous_rep	theorem	Y	covered-corollary	MemWkpZero.memWkp_indicator (Zero.lean) + MemWkp.exists_continuousOn_ae_eq_integral (Embeddings/Representatives/OneDimensional.lean)	zero-extend to ℝ, continuous rep vanishes outside (a,b)
+5206	Traces	Traces/ZeroTraceGradientH2.lean	Sobolev.toH1_mem_WkpU0	theorem	Y	covered	MemWkpZero.of_le (Zero.lean)	
+5207	Traces	Traces/ZeroTraceGradientH2.lean	Sobolev.gradElem_mem_WkpU0	theorem	Y	covered-corollary	memWkpZero_of_forall_tendsto (Zero.lean)	derivatives of approximating test functions (~20 lines)
+5210	Traces	Traces/ZeroTraceGradientH2.lean	Sobolev.exists_poincare_H20	theorem	Y	covered-corollary	HkZero.exists_norm_toLp_sq_le_of_isBounded (Poincare/Zero.lean)	iterate Poincaré
+5211	Traces	Traces/ZeroTraceGradientH2.lean	Sobolev.norm_le_toLp_add_grad_add_hess	theorem	Y	superseded		old norm plumbing
+5213	Traces	Traces/ZeroTraceGradientH2.lean	Sobolev.exists_norm_le_norm_weakLaplacian	theorem	Y	covered-corollary	MemWkpZero.setIntegral_sum_sq_eq_frobeniusInner (Basic/WeakDerivatives/LaplacianHessian.lean) + HkZero.exists_norm_toLp_sq_le_of_isBounded	‖D²u‖ = ‖Δu‖ on H²₀ plus Poincaré

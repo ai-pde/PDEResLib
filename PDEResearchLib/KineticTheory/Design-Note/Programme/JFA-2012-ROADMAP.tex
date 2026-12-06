@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+\setlength{\parskip}{4pt}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\tn}[1]{|\!|\!|#1|\!|\!|}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\done}{\textcolor{green!45!black}{\textbf{done}}}
+\newcommand{\inprog}{\textcolor{orange!80!black}{\textbf{in progress}}}
+\newcommand{\todo}{\textcolor{gray}{\textbf{open}}}
+\newenvironment{cp}[2]{\par\smallskip\noindent\textbf{#1}\quad\textit{#2}\par\vspace{-2pt}\begin{itemize}\setlength{\itemsep}{1pt}}{\end{itemize}}
+
+\title{Formalization roadmap: AMUXY, J.\ Funct.\ Anal.\ 262 (2012)\\[2pt]
+\large Phases and major checkpoints}
+\author{PDEResLib}
+\date{4 December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent R.~Alexandre, Y.~Morimoto, S.~Ukai, C.-J.~Xu, T.~Yang, \emph{The Boltzmann equation
+without angular cutoff in the whole space: I, Global existence for soft potential}, J.\ Funct.\
+Anal.\ 262 (2012) 915--1010. This is a readable version of
+\lean{Boltzmann/Papers/AMUXY-JFA-2012/ROADMAP.md}, with each phase broken into checkpoints. Line
+figures are budgets: at $1.5\times$ a phase's upper figure the formalization stops and reports.
+
+\section{The paper}
+
+Perturbation $F=\mu+\sqrt\mu\,g$ of the standard Maxwellian on $\mathbb R^3_x\times\mathbb R^3_v$:
+\[
+\partial_t g+v\cdot\nabla_x g+Lg=\Gamma(g,g),\qquad g(0)=g_0,
+\]
+with $\Gamma(f,g)=\mu^{-1/2}Q(\sqrt\mu f,\sqrt\mu g)$, $L=L_1+L_2$, $L_1g=-\Gamma(\sqrt\mu,g)$,
+$L_2g=-\Gamma(g,\sqrt\mu)$, kernel $B=|v-v_*|^\gamma b(\cos\theta)$,
+$b(\cos\theta)\sim\theta^{-2-2s}$, $0<s<1$, $\gamma>-3$.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+& Statement & Section\\
+\midrule
+Thm 1.1 & $C_1\tn{(I-P)g}^2\le(Lg,g)\le C_2\tn{g}^2$ & \S2\\
+Thm 1.2 & $|(\Gamma(f,g),h)|\lesssim\big(\|f\|_{L^2_{s+\gamma/2}}\tn g+\|g\|_{L^2_{s+\gamma/2}}\tn f+\min(\dots)\big)\tn h$,\ \ $\gamma>\max(-3,-\tfrac32-2s)$ & \S3\\
+Thm 1.3 & local existence in $L^\infty([0,T];H^N_\ell)$, small data; $\gamma+2s\le0$, $N\ge6$, $\ell\ge N$ & \S5.1\\
+Thm 1.4 & global existence in $L^\infty([0,\infty);H^N_xL^2_v)$, $N\ge4$, $\gamma+2s\le0$, $\gamma>\max(-3,-\tfrac32-2s)$ & \S5.2, \S6.1\\
+Thm 1.5 & global existence in $L^\infty([0,\infty);\widetilde H^N_\ell)$, $N\ge4$, $\ell\ge N$, same $s,\gamma$ & \S6.2\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The paper claims neither uniqueness nor non-negativity, and the formalization does not add them.
+
+\section{Design rules}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{One linear solver.} Every frozen problem is an instance of
+  \lean{Toolkit/PDE/LinearEvolution} (\lean{LinearEvolutionData}, Hahn--Banach/Lions duality in
+  $L^2(0,T;V)$). No Galerkin truncation in $x$, no mild solutions.
+\item \textbf{Three spaces} $V\subset W\subset H$. $H$ is the energy space. $W=H\cap D$ with
+  $\|u\|_W^2=\|u\|_H^2+\|u\|_D^2$, $D$ the non-isotropic dissipation; in the soft range $D$ does not
+  embed into $H$. $V$ adds one $x$-derivative \emph{and} one power of $\br v$, so that $v\cdot\nabla_x$
+  is bounded $V\to H$.
+\item \textbf{Real spaces, typed, with named instances.} Real Hilbert spaces of real functions.
+  Each space is a one-field structure with its normed-group, inner-product and completeness
+  instances declared once, globally.
+\item \textbf{One object, one definition.} One collision form, used both in Thm 1.2 and in the
+  frozen operator $b_f(t)(u,h)=\langle L_1u-\Gamma(f(t),u),h\rangle$; one weak formulation, the
+  paper's, identified with the framework's pairings when the solver is built.
+\item \textbf{Placement.} The generic weighted phase Sobolev space lives in
+  \lean{KineticTheory/Boltzmann/PhaseSobolev/} (shared Boltzmann folder: framework-generic, not Toolkit; Landau does not need it), stated for
+  $\mathbb R^{d_x}\times\mathbb R^{d_v}$; everything else in the paper folder.
+\item \textbf{Hygiene.} No \lean{sorry}/\lean{axiom}; hypotheses never stronger than the paper's;
+  statements need approval; heartbeats at most $10^6$; every declaration in
+  \lean{STATEMENTS.tsv}; a stuck step becomes a named hypothesis after 30 minutes.
+\end{itemize}
+
+\section{Phases and checkpoints}
+
+Each checkpoint is passed when its files build, contain no \lean{sorry}, its declarations are
+logged in \lean{STATEMENTS.tsv}, and the README (theorem map, open hypotheses) is current.
+
+\subsection*{Phase 0. Setup and audit \hfill 0.5--1k lines \quad \done}
+\begin{cp}{C0.1}{Records and kernel}
+\item \lean{README.md}, \lean{LOG.md}, \lean{STATEMENTS.tsv}; \lean{Kernel.lean}:
+  \lean{JFAKernel} records (1.2) with a positive grazing coefficient and derives the angular tail
+  and two-sided grazing bounds; \lean{SoftPotential}, \lean{AdmissibleSoft}.
+\end{cp}
+\begin{cp}{C0.2}{Audit of \S\S2--3 against the library}
+\item Table paper result $\to$ Lean name $\to$ status in the README. Thm 1.1 (Schwartz core, and
+  $L^2$ inputs in the soft range) and Thm 1.2 (finite-energy extension) wrapped from the library.
+\end{cp}
+
+\subsection*{Phase 1. Spaces in the whole space \hfill 3--5k \quad \inprog\ ($\approx$0.5k used)}
+\begin{cp}{C1.1}{Energy spaces}\item
+  Closed weak-derivative graph in a finite product of weighted real $L^2$ spaces; completeness;
+  identification with the physical weak-derivative class; the norm as the sum of weighted
+  integrals; specializations $H^N_xL^2_v$, $H^N_\ell$, $\widetilde H^N_\ell$. \done\ in the paper
+  folder.
+\item \textbf{Required before C1.2:} move the generic part to
+  \lean{Boltzmann/PhaseSobolev/} for $\mathbb R^{d_x}\times\mathbb R^{d_v}$, and turn
+  \lean{PhaseSobolevSpace} from an \lean{abbrev} of a submodule into a structure with named
+  instances.
+\end{cp}
+\begin{cp}{C1.2}{Dissipation energy and the middle space $W=H\cap D$}
+\item Measurability of $x\mapsto\tn{g(x,\cdot)}^2$ (once).
+\item Dissipation energies $B^N_\ell$, $X^N$, $\widetilde B^N_\ell$ as extended-real sums
+  $\sum\int\tn{W^{\ell-|\beta|}\partial^\alpha_\beta g(x,\cdot)}^2dx$.
+\item $W$: finite-dissipation elements with the sum norm; completeness; density of the smooth
+  core; continuous inclusion $W\hookrightarrow H$. The G\aa rding bound
+  $c\|u\|_D^2-a\|u\|_H^2$ used as $c\|u\|_W^2-(a+c)\|u\|_H^2$.
+\end{cp}
+\begin{cp}{C1.3}{The regularization space $V$ and transport}
+\item $V$ with one more derivative and one more velocity weight (same construction, other weight).
+\item $v\cdot\nabla_x$ bounded $V\to H$; quasi-skew bound $|\sigma(u,u)|\le C\|u\|_H^2$, checked on
+  the commutator components $(\alpha+e_i,\beta-e_i)$ against the component weights.
+\end{cp}
+\begin{cp}{C1.4}{Embeddings}
+\item $H^2_x\subset L^\infty_x$ with values in $L^2_v$ and in the triple-norm space (Lemma 4.2);
+  product and Gagliardo--Nirenberg estimates in $\mathbb R^3_x$ (Lemma 6.1). Toolkit first.
+\end{cp}
+\begin{cp}{C1.5}{Statement approval (gate)}
+\item Present the target statements (Thms 1.3--1.5), the weak formulation \lean{IsWeakSolution}
+  in the paper's form, and the space definitions for approval before Phase 5.
+\end{cp}
+
+\subsection*{Phase 2. \S2: the non-isotropic norm \hfill 2--5k \quad \todo}
+\begin{cp}{C2.1}{Gaps from the audit}
+\item Prop 2.3 (regularized kinetic factor), Prop 2.4 (change of kinetic factor and weight),
+  Prop 2.10, Lemmas 2.14--2.15 ($(L_1g,g)\ge\frac12(Lg,g)$; bound on $L_2$),
+  Prop 2.16, Lemma 2.17 / Cor 2.18.
+\end{cp}
+\begin{cp}{C2.2}{Off the Schwartz core}
+\item Extend Schwartz-core statements to the needed domains by density and lower semicontinuity,
+  including the $H^s_{\gamma/2}$ lower bound of Prop 2.2 (known risk 1).
+\item Thm 1.1 stated on the paper's domain (paper-facing statement in the theorem map).
+\end{cp}
+
+\subsection*{Phase 3. \S3: nonlinear estimates in velocity \hfill 5--7k (re-baselined 2026-12-05) \quad \inprog}
+\begin{cp}{C3.1}{The collision form and Theorem 1.2}
+\item One continuous trilinear form (the library's finite-energy extension); Thm 1.2 as a bound on
+  that form, on the paper's domain, with the minimum term.
+\item Props 3.1, 3.3, 3.4 (incl.\ 3.4(ii)) and Cor 3.5, reusing existing trilinear estimates.
+\end{cp}
+\begin{cp}{C3.2}{Weighted commutators (\S3.4)}
+\item Prop 3.13 $|(W^l\Gamma(f,g)-\Gamma(f,W^lg),h)|\lesssim\dots$ for
+  $\gamma>\max(-3,-\frac32-2s)$, and Cor 3.15 for $\gamma>-3$ (new).
+\end{cp}
+
+\subsection*{Phase 4. \S4: estimates in the full space \hfill 4--8k \quad \todo}
+\begin{cp}{C4.1}{Leibniz identities for $\Gamma$}
+\item In $x$ (plain) and in $v$, with derivatives falling on $\sqrt\mu$:
+  $\partial_v^\beta\Gamma(f,g)=\sum C\,\Gamma_{\beta_0}(\partial^{\beta_1}f,\partial^{\beta_2}g)$;
+  proved once on Schwartz functions.
+\end{cp}
+\begin{cp}{C4.2}{Full-space coercivity and the macroscopic part}
+\item Lemma 4.1 (Thm 1.1 integrated in $x$; bounds on $P$), Lemma 4.2 (via C1.4).
+\end{cp}
+\begin{cp}{C4.3}{Nonlinear estimates in the energy spaces}
+\item Props 4.3--4.7 ($\partial_x^\alpha\Gamma$ in $H^N_xL^2_v$; $L_2$ terms;
+  $W^{\ell-|\beta|}\partial^\alpha_\beta\Gamma$ in $H^N_\ell$, $N\ge6$; the same with $\widetilde W$,
+  $N\ge4$), split over the cases of the paper (pp.\ 64--69).
+\item Prop 4.8: weighted coercivity $(W^lL_1g,W^lg)\ge\eta_0\tn{W^lg}^2-C\|g\|^2_{L^2(B_C)}$.
+\end{cp}
+
+\subsection*{Phase 5. \S5: local existence (Thm 1.3) \hfill 3--6k \quad \todo}
+\begin{cp}{C5.1}{The frozen linear problem as a framework instance}
+\item \lean{LinearEvolutionData} with $H=H^N_\ell$, $W=H\cap B^N_\ell$, $V$ from C1.3;
+  skew form $(v\cdot\nabla_xu,h)_H$; G\aa rding form $b_f(t)$ from Prop 4.8, Prop 4.6 and Thm 1.1
+  ($c=\eta_0/4$, $a(t)=C(1+\|f(t)\|^2_{B^N_\ell})$); source $-L_2f$ (Prop 4.5).
+\item In the same step: agreement of the framework's pairings with the paper's weak identity on
+  smooth tests. Existence by \lean{exists\_weak\_solution} (no projections).
+\end{cp}
+\begin{cp}{C5.2}{Energy estimate (Prop 5.1)}
+\item The framework's energy bound plus the estimate of $\Gamma(f,g)$, in the paper's form.
+\end{cp}
+\begin{cp}{C5.3}{Iteration and Theorem 1.3}
+\item $g^{n+1}$ solves the frozen problem with $f=g^n$; invariant small ball; contraction in a
+  lower norm via Thm 1.2 / Prop 3.3; limit using the Toolkit iteration and bounded-lift lemmas.
+\item Thm 1.3 (= Thm 5.2) with the paper's hypotheses.
+\end{cp}
+\begin{cp}{C5.4}{The $x$-only space (Prop 5.4, Thm 5.5)}
+\item The same in $H^N_xL^2_v$ with $X^N$; the transport is exactly skew there.
+\end{cp}
+
+\subsection*{Phase 6. \S6.1: global $L^2$ solutions (Thm 1.4) \hfill 5--9k \quad \todo}
+\begin{cp}{C6.1}{Trace and restart (decided first)}
+\item Continuity in time from the Gelfand chain rule in a weaker triple
+  ($u\in L^2(W)$, $\partial_tu\in L^2(V_-')$ gives $u\in C([0,T];H_-)$); the Toolkit lemma named;
+  the gluing identity stated.
+\end{cp}
+\begin{cp}{C6.2}{Macroscopic equations}
+\item $Pg=(a+b\cdot v+c|v|^2)\sqrt\mu$; moment identities; Lemma 6.2 (the coefficients $r,l,h$ of
+  (6.4) and their bounds); Lemma 6.1 in $\mathbb R^3_x$.
+\end{cp}
+\begin{cp}{C6.3}{Interaction and microscopic energies}
+\item Lemma 6.3 (interaction functional; dissipation of $\nabla_x\partial^\alpha(a,b,c)$),
+  Lemma 6.4 ($\frac{d}{dt}E_N+\|g_2\|^2_{X^N}\lesssim E_N^{1/2}D_N$); the combined functional
+  (p.\ 85).
+\end{cp}
+\begin{cp}{C6.4}{Justification for the constructed solution}
+\item The combined energy inequality proved for the framework's regularized solutions and passed
+  to the limit by lower semicontinuity (no separate regularization of the solution).
+\end{cp}
+\begin{cp}{C6.5}{Continuation and Theorem 1.4}
+\item Uniform small energy bound, repeated local construction (C5.4) from the trace, gluing;
+  one solution on $[0,\infty)$ satisfying the weak identity on every finite interval.
+\end{cp}
+
+\subsection*{Phase 7. \S6.2: classical global solutions (Thm 1.5) \hfill 5--9k \quad \todo}
+\begin{cp}{C7.1}{Modified-weight microscopic energy}
+\item Lemma 6.6 and the estimates of pp.\ 86--92 in $\widetilde H^N_\ell$ with mixed derivatives,
+  Prop 4.7 for the nonlinear term, Prop 4.8 for coercivity; reuse C6.2--C6.3; the endpoint
+  $\gamma+2s=0$ checked.
+\end{cp}
+\begin{cp}{C7.2}{Theorem 1.5}
+\item Local existence by Remark 5.3 (same iteration as C5.3), continuation as in C6.5.
+\end{cp}
+
+\subsection*{Phase 8. Assembly and verification \hfill 0.5--1k \quad \todo}
+\begin{cp}{C8.1}{Main theorems}
+\item \lean{Main.lean} with Thms 1.1--1.5 in the paper's form; \lean{\#print axioms} lists only
+  \lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}; no open hypotheses; theorem-to-source
+  map; line counts.
+\end{cp}
+
+\section{Order, budgets and status}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Phase & Content & Budget (lines) & Status (4 Dec.)\\
+\midrule
+0 & setup, audit & 0.5--1k & done\\
+1 & spaces & 3--5k & C1.1 done (move + typed instances pending)\\
+2 & \S2 gaps & 2--5k & open\\
+3 & \S3 gaps, commutators & 5--7k & in progress ($\approx$5.4k new); re-baselined from 2--4k\\
+4 & \S4 full-space estimates & 4--8k & open\\
+5 & local existence, Thm 1.3 & 3--6k & open\\
+6 & Thm 1.4 & 5--9k & open\\
+7 & Thm 1.5 & 5--9k & open\\
+8 & assembly & 0.5--1k & open\\
+\midrule
+& \textbf{total} & \textbf{28--48k} & 0.6k new today, 4.1k in folder\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Order: $0\to1\to2\to3\to4\to5\to6\to7\to8$. Phases 2 and 3 are velocity-only and may run in
+parallel with Phase 1. Phase 6 needs Phases 4 and 5; Phase 7 needs Phase 6. Gate C1.5 (statement
+approval) precedes Phase 5. Calibration from earlier projects (bottom-up estimates running
+$1.5$--$1.9\times$ low) suggests planning for 40--80k.
+
+\section{Known risks}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item The $H^s_{\gamma/2}$ lower bound of Prop 2.2 exists in the library only on the Schwartz core
+  (C2.2).
+\item ``As in [9]'' hides the linear existence; replaced by the framework (C5.1).
+\item Leibniz in $v$ for $\Gamma$ with derivatives on $\sqrt\mu$, and the many cases of
+  Props 4.6--4.7 (Phase 4).
+\item Whole-space macro--micro: no Poincar\'e inequality, only $\nabla_xA$ is dissipated; Sobolev
+  inequalities in $\mathbb R^3_x$ needed (C1.4).
+\item Measurability in $x$ of the triple norm and of the collision pairings (C1.2).
+\item Statement errors in the paper: corrected statements only with approval.
+\end{enumerate}
+
+\end{document}

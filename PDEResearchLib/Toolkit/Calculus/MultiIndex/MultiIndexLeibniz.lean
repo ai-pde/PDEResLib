@@ -1,0 +1,436 @@
+import PDEResearchLib.Toolkit.Calculus.Differentiation.PartialDerivativeCalculus
+import PDEResearchLib.Toolkit.Calculus.MultiIndex.MultiIndexBasic
+import Mathlib.Data.Pi.Interval
+import Mathlib.Algebra.Order.Sub.Prod
+import PDEResearchLib.Toolkit.DeclarationCompatibility
+import PDEResearchLib.Toolkit.FunctionSpaces.Holder.Library.HolderSpaces
+import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Library.HigherOrderSobolev
+
+/-!
+# Multi-index derivatives and the Leibniz formula
+
+For a multi-index `α : Fin n → ℕ` we define the higher partial derivative of a function
+`f : ℝⁿ → ℝ` in Evans's convention
+
+`D^α f = ∂₁^{α₁} ∂₂^{α₂} ⋯ ∂ₙ^{αₙ} f`
+
+(`MultiIndex.multiDeriv`), built from the project partial derivative `Elliptic.pd`, as well as
+the multinomial binomial coefficient `binom(α, β) = ∏ᵢ choose(αᵢ, βᵢ)` (`MultiIndex.multiChoose`),
+and prove:
+
+* smooth functions have smooth multi-index derivatives (`MultiIndex.contDiff_multiDeriv`), and
+  compactly supported functions have compactly supported multi-index derivatives
+  (`MultiIndex.hasCompactSupport_multiDeriv`);
+* `D^{α + eᵢ} f = ∂ᵢ D^α f` for smooth `f` (`MultiIndex.multiDeriv_add_single`), which uses the
+  symmetry of mixed partials to move `∂ᵢ` past the other factors;
+* the Leibniz formula for smooth `u v : ℝⁿ → ℝ`
+  (`MultiIndex.multiDeriv_mul`, Evans, *PDE*, Chapter 1, Problem 4):
+
+  `D^α (u v) = ∑_{β ≤ α} binom(α, β) D^β u D^{α - β} v`.
+
+The sum runs over `Finset.Iic α = {β | β ≤ α}`, where `β ≤ α` is the pointwise order on
+`Fin n → ℕ`, and `α - β` is the pointwise (truncated, but here exact) difference.
+-/
+
+open scoped ContDiff
+open Elliptic
+
+namespace MultiIndex
+
+variable {n : ℕ}
+
+local notation "E" => EuclideanSpace ℝ (Fin n)
+
+/-- The multi-index derivative along a list of coordinates: `foldrDeriv [i₁, …, iₘ] α f =
+∂_{i₁}^{α i₁} ⋯ ∂_{iₘ}^{α iₘ} f`. -/
+noncomputable def foldrDeriv (L : List (Fin n)) (α : Fin n → ℕ) (f : E → ℝ) : E → ℝ :=
+  L.foldr (fun i g => (pd i)^[α i] g) f
+
+/-- Evans's multi-index derivative `D^α f = ∂₁^{α₁} ∂₂^{α₂} ⋯ ∂ₙ^{αₙ} f`. -/
+noncomputable def multiDeriv (α : Fin n → ℕ) (f : E → ℝ) : E → ℝ :=
+  toolkit_unfold% (_root_.Library.HolderSpace.multiDeriv α f)
+
+/-- The multi-index binomial coefficient `binom(α, β) = ∏ᵢ choose(αᵢ, βᵢ)`; it equals
+`α! / (β! (α - β)!)` when `β ≤ α` and vanishes otherwise. -/
+def multiChoose (α β : Fin n → ℕ) : ℕ :=
+  toolkit_unfold% (_root_.Library.MultiIndex.multiChoose α β)
+
+
+@[simp] theorem foldrDeriv_nil (α : Fin n → ℕ) (f : E → ℝ) : foldrDeriv [] α f = f := rfl
+
+@[simp] theorem foldrDeriv_cons (i : Fin n) (L : List (Fin n)) (α : Fin n → ℕ) (f : E → ℝ) :
+    foldrDeriv (i :: L) α f = (pd i)^[α i] (foldrDeriv L α f) := rfl
+
+/-! ### Smoothness -/
+
+theorem contDiff_pd_top {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin n) : ContDiff ℝ ∞ (pd i f) :=
+  contDiff_infty.mpr fun k =>
+    contDiff_pd (n := k) (hf.of_le (by exact_mod_cast le_top)) i
+
+theorem contDiff_pd_iterate {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin n) (k : ℕ) :
+    ContDiff ℝ ∞ ((pd i)^[k] f) := by
+  induction k with
+  | zero => simpa using hf
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    exact contDiff_pd_top ih i
+
+theorem contDiff_foldrDeriv {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List (Fin n))
+    (α : Fin n → ℕ) : ContDiff ℝ ∞ (foldrDeriv L α f) := by
+  induction L with
+  | nil => simpa using hf
+  | cons i L ih =>
+    rw [foldrDeriv_cons]
+    exact contDiff_pd_iterate ih i (α i)
+
+theorem contDiff_multiDeriv {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (α : Fin n → ℕ) :
+    ContDiff ℝ ∞ (multiDeriv α f) :=
+  contDiff_foldrDeriv hf _ α
+
+theorem differentiable_of_contDiff_top {f : E → ℝ} (hf : ContDiff ℝ ∞ f) :
+    Differentiable ℝ f :=
+  hf.differentiable (by simp)
+
+/-! ### Commutation of `∂ᵢ` with iterated derivatives -/
+
+theorem pd_iterate_comm {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i j : Fin n) (k : ℕ) :
+    pd i ((pd j)^[k] f) = (pd j)^[k] (pd i f) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
+    funext x
+    exact pd_comm ((contDiff_pd_iterate hf j k).of_le (WithTop.coe_le_coe.mpr le_top)) i j x
+
+/-- The fold only depends on the values of `α` on the list. -/
+theorem foldrDeriv_congr {α α' : Fin n → ℕ} (L : List (Fin n)) (h : ∀ j ∈ L, α j = α' j)
+    (f : E → ℝ) : foldrDeriv L α f = foldrDeriv L α' f := by
+  induction L with
+  | nil => rfl
+  | cons j L ih =>
+    rw [foldrDeriv_cons, foldrDeriv_cons, h j (List.mem_cons_self ..),
+      ih fun k hk => h k (List.mem_cons_of_mem _ hk)]
+
+theorem foldrDeriv_add_single {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List (Fin n))
+    (hL : L.Nodup) (α : Fin n → ℕ) {i : Fin n} (hi : i ∈ L) :
+    foldrDeriv L (α + Pi.single i 1) f = pd i (foldrDeriv L α f) := by
+  induction L with
+  | nil => simp at hi
+  | cons j L ih =>
+    rw [foldrDeriv_cons, foldrDeriv_cons]
+    rcases List.nodup_cons.mp hL with ⟨hjL, hL'⟩
+    by_cases hij : j = i
+    · subst hij
+      have hcongr : foldrDeriv L (α + Pi.single j 1) f = foldrDeriv L α f := by
+        refine foldrDeriv_congr L (fun k hk => ?_) f
+        have hkj : k ≠ j := fun h => hjL (h ▸ hk)
+        simp [hkj]
+      rw [hcongr]
+      simp only [Pi.add_apply, Pi.single_eq_same]
+      exact Function.iterate_succ_apply' (pd j) (α j) _
+    · have hi' : i ∈ L := by
+        rcases List.mem_cons.mp hi with h | h
+        · exact absurd h.symm hij
+        · exact h
+      rw [ih hL' hi', pd_iterate_comm (contDiff_foldrDeriv hf L α) i j]
+      simp [hij]
+
+@[simp] theorem multiDeriv_zero (f : E → ℝ) : multiDeriv 0 f = f :=
+  _root_.Library.HolderSpace.multiDeriv_zero_eq f
+
+/-- `D^{α + eᵢ} f = ∂ᵢ D^α f` for smooth `f`. -/
+theorem multiDeriv_add_single {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (α : Fin n → ℕ) (i : Fin n) :
+    multiDeriv (α + Pi.single i 1) f = pd i (multiDeriv α f) :=
+  foldrDeriv_add_single hf _ (List.nodup_finRange n) α (List.mem_finRange i)
+
+/-! ### Linearity of `∂ᵢ` -/
+
+theorem pd_finset_sum {ι : Type*} (s : Finset ι) (g : ι → E → ℝ) {x : E}
+    (hg : ∀ β ∈ s, DifferentiableAt ℝ (g β) x) (i : Fin n) :
+    pd i (fun y => ∑ β ∈ s, g β y) x = ∑ β ∈ s, pd i (g β) x :=
+  _root_.Library.HolderSpace.partialDeriv_finset_sum s g hg i
+
+theorem pd_const_mul_mul (c : ℝ) {f g : E → ℝ} {x : E} (hf : DifferentiableAt ℝ f x)
+    (hg : DifferentiableAt ℝ g x) (i : Fin n) :
+    pd i (fun y => c * f y * g y) x = c * pd i f x * g x + c * f x * pd i g x :=
+  _root_.Library.HolderSpace.partialDeriv_const_mul_mul c hf hg i
+
+/-! ### Multi-index binomial coefficients -/
+
+theorem multiChoose_eq_zero_of_not_le {α β : Fin n → ℕ} (h : ¬ β ≤ α) : multiChoose α β = 0 := by
+  obtain ⟨j, hj⟩ : ∃ j, α j < β j := by
+    by_contra hcon
+    exact h fun j => not_lt.mp fun hlt => hcon ⟨j, hlt⟩
+  exact Finset.prod_eq_zero (Finset.mem_univ j) (Nat.choose_eq_zero_of_lt hj)
+
+@[simp] theorem multiChoose_zero_right (α : Fin n → ℕ) : multiChoose α 0 = 1 := by
+  simp [multiChoose]
+
+/-- Pascal's rule for multi-index binomial coefficients:
+`binom(α + eᵢ, γ) = binom(α, γ - eᵢ) + binom(α, γ)`, the first term being read as `0` when
+`γᵢ = 0`. -/
+theorem multiChoose_add_single (α γ : Fin n → ℕ) (i : Fin n) :
+    multiChoose (α + Pi.single i 1) γ =
+      (if γ i = 0 then 0 else multiChoose α (γ - Pi.single i 1)) + multiChoose α γ :=
+  _root_.Library.MultiIndex.multiChoose_add_single α γ i
+
+/-! ### Decomposing a nonzero multi-index as `α' + eᵢ` -/
+
+theorem exists_ne_zero_of_order_ne_zero {α : Fin n → ℕ} (h : order α ≠ 0) : ∃ i, α i ≠ 0 := by
+  obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+  exact ⟨i, hi⟩
+
+theorem update_add_single {α : Fin n → ℕ} {i : Fin n} (hi : α i ≠ 0) :
+    Function.update α i (α i - 1) + Pi.single i 1 = α := by
+  funext j
+  by_cases hj : j = i
+  · subst hj
+    simp only [Pi.add_apply, Function.update_self, Pi.single_eq_same]
+    omega
+  · simp [hj]
+
+theorem order_add_single (α : Fin n → ℕ) (i : Fin n) :
+    order (α + Pi.single i 1) = order α + 1 := by
+  unfold order
+  simp [Finset.sum_add_distrib]
+
+theorem eq_zero_of_order_eq_zero {α : Fin n → ℕ} (h : order α = 0) : α = 0 := by
+  funext j
+  exact (Finset.sum_eq_zero_iff.mp h) j (Finset.mem_univ j)
+
+/-! ### The Leibniz formula -/
+
+/-- Leibniz's formula as an equality of functions, by induction on the order `|α|`. -/
+theorem multiDeriv_mul_of_order {u v : E → ℝ} (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v) :
+    ∀ m : ℕ, ∀ α : Fin n → ℕ, order α = m →
+      multiDeriv α (fun y => u y * v y) = fun x =>
+        ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * multiDeriv β u x * multiDeriv (α - β) v x := by
+  intro m
+  induction m with
+  | zero =>
+    intro α hα
+    rw [eq_zero_of_order_eq_zero hα]
+    funext x
+    have h0 : Finset.Iic (0 : Fin n → ℕ) = {0} := by
+      rw [show (0 : Fin n → ℕ) = ⊥ from rfl]
+      exact Finset.Iic_bot
+    simp [h0]
+  | succ m ih =>
+    intro α hα
+    obtain ⟨i, hi⟩ := exists_ne_zero_of_order_ne_zero (by omega : order α ≠ 0)
+    set α' := Function.update α i (α i - 1) with hα'
+    have hαα' : α' + Pi.single i 1 = α := update_add_single hi
+    have hord : order α' = m := by
+      have := order_add_single α' i
+      rw [hαα'] at this
+      omega
+    have hIH := ih α' hord
+    rw [← hαα', multiDeriv_add_single (hu.mul hv) α' i, hIH]
+    funext x
+    -- differentiability of the summands
+    have hdu : ∀ β, Differentiable ℝ (multiDeriv β u) := fun β =>
+      differentiable_of_contDiff_top (contDiff_multiDeriv hu β)
+    have hdv : ∀ β, Differentiable ℝ (multiDeriv β v) := fun β =>
+      differentiable_of_contDiff_top (contDiff_multiDeriv hv β)
+    rw [pd_finset_sum (Finset.Iic α')
+      (fun β y => (multiChoose α' β : ℝ) * multiDeriv β u y * multiDeriv (α' - β) v y)
+      (fun β _ => (((hdu β).const_mul _).mul (hdv _)).differentiableAt) i]
+    -- product rule in each summand, and `∂ᵢ D^β = D^{β + eᵢ}`
+    have hterm : ∀ β ∈ Finset.Iic α',
+        pd i (fun y => (multiChoose α' β : ℝ) * multiDeriv β u y * multiDeriv (α' - β) v y) x =
+          (multiChoose α' β : ℝ) * multiDeriv (β + Pi.single i 1) u x * multiDeriv (α' - β) v x +
+          (multiChoose α' β : ℝ) * multiDeriv β u x *
+            multiDeriv (α' + Pi.single i 1 - β) v x := by
+      intro β hβ
+      have hβ' : β ≤ α' := Finset.mem_Iic.mp hβ
+      have hsub : α' - β + Pi.single i 1 = α' + Pi.single i 1 - β := by
+        funext j
+        simp only [Pi.sub_apply, Pi.add_apply]
+        have := Pi.le_def.mp hβ' j
+        omega
+      rw [pd_const_mul_mul _ ((hdu β).differentiableAt) ((hdv _).differentiableAt) i,
+        ← multiDeriv_add_single hu β i, ← multiDeriv_add_single hv (α' - β) i, hsub]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
+    -- Pascal's rule on the right-hand side
+    have hpascal : ∀ γ ∈ Finset.Iic (α' + Pi.single i 1),
+        (multiChoose (α' + Pi.single i 1) γ : ℝ) * multiDeriv γ u x *
+            multiDeriv (α' + Pi.single i 1 - γ) v x =
+          (if γ i = 0 then (0 : ℝ) else (multiChoose α' (γ - Pi.single i 1) : ℝ)) *
+              multiDeriv γ u x * multiDeriv (α' + Pi.single i 1 - γ) v x +
+            (multiChoose α' γ : ℝ) * multiDeriv γ u x *
+              multiDeriv (α' + Pi.single i 1 - γ) v x := by
+      intro γ _
+      rw [multiChoose_add_single, Nat.cast_add, Nat.cast_ite, Nat.cast_zero, add_mul, add_mul]
+    rw [Finset.sum_congr rfl hpascal, Finset.sum_add_distrib]
+    have hsubset : Finset.Iic α' ⊆ Finset.Iic (α' + Pi.single i 1) := by
+      intro β hβ
+      rw [Finset.mem_Iic] at hβ ⊢
+      intro j
+      exact le_trans (hβ j) (Nat.le_add_right _ _)
+    congr 1
+    · -- the `D^{β + eᵢ} u` terms: shift `β ↦ β + eᵢ`
+      have hR1 : ∑ γ ∈ Finset.Iic (α' + Pi.single i 1),
+          (if γ i = 0 then (0 : ℝ) else (multiChoose α' (γ - Pi.single i 1) : ℝ)) *
+            multiDeriv γ u x * multiDeriv (α' + Pi.single i 1 - γ) v x =
+          ∑ γ ∈ (Finset.Iic (α' + Pi.single i 1)).filter (fun γ => γ i ≠ 0),
+            (multiChoose α' (γ - Pi.single i 1) : ℝ) * multiDeriv γ u x *
+              multiDeriv (α' + Pi.single i 1 - γ) v x := by
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl fun γ _ => ?_
+        by_cases h0 : γ i = 0 <;> simp [h0]
+      rw [hR1]
+      refine Finset.sum_nbij' (fun β => β + Pi.single i 1) (fun γ => γ - Pi.single i 1)
+        ?_ ?_ ?_ ?_ ?_
+      · intro β hβ
+        rw [Finset.mem_Iic, Pi.le_def] at hβ
+        refine Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr (Pi.le_def.mpr fun j => ?_), by simp⟩
+        simp only [Pi.add_apply]
+        exact Nat.add_le_add_right (hβ j) _
+      · intro γ hγ
+        obtain ⟨hγ, hγi⟩ := Finset.mem_filter.mp hγ
+        rw [Finset.mem_Iic, Pi.le_def] at hγ ⊢
+        intro j
+        have := hγ j
+        by_cases hj : j = i
+        · subst hj
+          simp only [Pi.add_apply, Pi.single_eq_same, Pi.sub_apply] at this ⊢
+          omega
+        · simp only [Pi.sub_apply, Pi.add_apply, Pi.single_eq_of_ne hj, add_zero,
+            Nat.sub_zero] at this ⊢
+          exact this
+      · intro β _
+        exact add_tsub_cancel_right β _
+      · intro γ hγ
+        obtain ⟨-, hγi⟩ := Finset.mem_filter.mp hγ
+        funext j
+        by_cases hj : j = i
+        · subst hj
+          simp only [Pi.add_apply, Pi.sub_apply, Pi.single_eq_same]
+          omega
+        · simp [hj]
+      · intro β _
+        rw [add_tsub_cancel_right, add_tsub_add_eq_tsub_right]
+    · -- the `D^{α' + eᵢ - β} v` terms: extend the sum to `Iic (α' + eᵢ)`
+      refine Finset.sum_subset hsubset fun γ _ hγ => ?_
+      rw [multiChoose_eq_zero_of_not_le (fun h => hγ (Finset.mem_Iic.mpr h))]
+      simp
+
+/-- **Leibniz's formula** (Evans, Chapter 1, Problem 4). For smooth `u v : ℝⁿ → ℝ` and every
+multi-index `α`,
+
+`D^α (u v) = ∑_{β ≤ α} binom(α, β) D^β u D^{α - β} v`. -/
+theorem multiDeriv_mul {u v : E → ℝ} (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v)
+    (α : Fin n → ℕ) (x : E) :
+    multiDeriv α (fun y => u y * v y) x =
+      ∑ β ∈ Finset.Iic α, (multiChoose α β : ℝ) * multiDeriv β u x * multiDeriv (α - β) v x :=
+  congrFun (multiDeriv_mul_of_order hu hv (order α) α rfl) x
+
+/-! ### The inductive step of the Leibniz formula, abstractly -/
+
+/-- **Inductive step of the Leibniz formula**, abstracted from the derivatives: for families
+`a b : (Fin n → ℕ) → R` (`a β` playing the role of `D^β u`, `b γ` of `D^γ v`), the two sums
+obtained by differentiating `∑_{β ≤ α} binom(α, β) a(β) b(α − β)` once more in direction `i`
+(product rule: the derivative falls on `b` or on `a`) recombine, by Pascal's rule
+`multiChoose_add_single`, into the sum over `β ≤ α + eᵢ`. -/
+theorem sum_multiChoose_mul_add_single {R : Type*} [CommSemiring R] (a b : (Fin n → ℕ) → R)
+    (α : Fin n → ℕ) (i : Fin n) :
+    (∑ β ∈ Finset.Iic α, (multiChoose α β : R) * a β * b (α - β + Pi.single i 1)) +
+      ∑ β ∈ Finset.Iic α, (multiChoose α β : R) * a (β + Pi.single i 1) * b (α - β) =
+    ∑ γ ∈ Finset.Iic (α + Pi.single i 1),
+      (multiChoose (α + Pi.single i 1) γ : R) * a γ * b (α + Pi.single i 1 - γ) := by
+  symm
+  -- Pascal's rule on the right-hand side
+  have hpascal : ∀ γ ∈ Finset.Iic (α + Pi.single i 1),
+      (multiChoose (α + Pi.single i 1) γ : R) * a γ * b (α + Pi.single i 1 - γ) =
+        (if γ i = 0 then (0 : R) else (multiChoose α (γ - Pi.single i 1) : R)) * a γ *
+            b (α + Pi.single i 1 - γ) +
+          (multiChoose α γ : R) * a γ * b (α + Pi.single i 1 - γ) := by
+    intro γ _
+    rw [multiChoose_add_single, Nat.cast_add, Nat.cast_ite, Nat.cast_zero, add_mul, add_mul]
+  rw [Finset.sum_congr rfl hpascal, Finset.sum_add_distrib, add_comm]
+  have hsubset : Finset.Iic α ⊆ Finset.Iic (α + Pi.single i 1) := by
+    intro β hβ
+    rw [Finset.mem_Iic] at hβ ⊢
+    intro j
+    exact le_trans (hβ j) (Nat.le_add_right _ _)
+  congr 1
+  · -- the `b(α − β + eᵢ)` terms: the sum over `Iic (α + eᵢ)` is a sum over `Iic α`
+    rw [← Finset.sum_subset hsubset fun γ _ hγ => by
+      rw [multiChoose_eq_zero_of_not_le fun h => hγ (Finset.mem_Iic.mpr h)]; simp]
+    refine Finset.sum_congr rfl fun β hβ => ?_
+    have hβ' : β ≤ α := Finset.mem_Iic.mp hβ
+    have hsub : α + Pi.single i 1 - β = α - β + Pi.single i 1 := by
+      funext j
+      simp only [Pi.sub_apply, Pi.add_apply]
+      have := Pi.le_def.mp hβ' j
+      omega
+    rw [hsub]
+  · -- the `a(β + eᵢ)` terms: shift `β ↦ β + eᵢ`
+    symm
+    have hR1 : ∑ γ ∈ Finset.Iic (α + Pi.single i 1),
+        (if γ i = 0 then (0 : R) else (multiChoose α (γ - Pi.single i 1) : R)) * a γ *
+          b (α + Pi.single i 1 - γ) =
+        ∑ γ ∈ (Finset.Iic (α + Pi.single i 1)).filter (fun γ => γ i ≠ 0),
+          (multiChoose α (γ - Pi.single i 1) : R) * a γ * b (α + Pi.single i 1 - γ) := by
+      rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl fun γ _ => ?_
+      by_cases h0 : γ i = 0 <;> simp [h0]
+    rw [hR1]
+    refine Finset.sum_nbij' (fun β => β + Pi.single i 1) (fun γ => γ - Pi.single i 1)
+      ?_ ?_ ?_ ?_ ?_
+    · intro β hβ
+      rw [Finset.mem_Iic, Pi.le_def] at hβ
+      refine Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr (Pi.le_def.mpr fun j => ?_), by simp⟩
+      simp only [Pi.add_apply]
+      exact Nat.add_le_add_right (hβ j) _
+    · intro γ hγ
+      obtain ⟨hγ, hγi⟩ := Finset.mem_filter.mp hγ
+      rw [Finset.mem_Iic, Pi.le_def] at hγ ⊢
+      intro j
+      have := hγ j
+      by_cases hj : j = i
+      · subst hj
+        simp only [Pi.add_apply, Pi.single_eq_same, Pi.sub_apply] at this ⊢
+        omega
+      · simp only [Pi.sub_apply, Pi.add_apply, Pi.single_eq_of_ne hj, add_zero,
+          Nat.sub_zero] at this ⊢
+        exact this
+    · intro β _
+      exact add_tsub_cancel_right β _
+    · intro γ hγ
+      obtain ⟨-, hγi⟩ := Finset.mem_filter.mp hγ
+      funext j
+      by_cases hj : j = i
+      · subst hj
+        simp only [Pi.add_apply, Pi.sub_apply, Pi.single_eq_same]
+        omega
+      · simp [hj]
+    · intro β _
+      rw [add_tsub_cancel_right, add_tsub_add_eq_tsub_right]
+
+/-! ### Compact support -/
+
+theorem hasCompactSupport_pd_iterate {f : E → ℝ} (hf : HasCompactSupport f) (i : Fin n)
+    (k : ℕ) : HasCompactSupport ((pd i)^[k] f) := by
+  induction k with
+  | zero => simpa using hf
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    exact hasCompactSupport_pd ih i
+
+theorem hasCompactSupport_foldrDeriv {f : E → ℝ} (hf : HasCompactSupport f) (L : List (Fin n))
+    (α : Fin n → ℕ) : HasCompactSupport (foldrDeriv L α f) := by
+  induction L with
+  | nil => simpa using hf
+  | cons i L ih =>
+    rw [foldrDeriv_cons]
+    exact hasCompactSupport_pd_iterate ih i (α i)
+
+/-- `D^α f` has compact support whenever `f` does. -/
+theorem hasCompactSupport_multiDeriv {f : E → ℝ} (hf : HasCompactSupport f) (α : Fin n → ℕ) :
+    HasCompactSupport (multiDeriv α f) :=
+  hasCompactSupport_foldrDeriv hf _ α
+
+/-! ### Constant multiples -/
+
+end MultiIndex

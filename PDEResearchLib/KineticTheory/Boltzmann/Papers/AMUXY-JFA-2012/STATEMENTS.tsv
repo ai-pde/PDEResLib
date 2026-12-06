@@ -1,0 +1,384 @@
+kind	name	file	note
+structure	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel	Kernel.lean	AMUXY JFA 2012 (1.2), line 15
+def	KineticTheory.Boltzmann.AMUXY.JFA.SoftPotential	Kernel.lean	AMUXY JFA 2012 (1.2), line 28
+def	KineticTheory.Boltzmann.AMUXY.JFA.AdmissibleSoft	Kernel.lean	AMUXY JFA 2012 (1.2), line 31
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.trilinear_range_iff	Kernel.lean	AMUXY JFA 2012 (1.2), line 35
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_angular_tail_bound	Kernel.lean	AMUXY JFA 2012 (1.2), line 42
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_angular_power_bounds	Kernel.lean	AMUXY JFA 2012 (1.2), line 50
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_measurable_kinetic_representative	Kernel.lean	AMUXY JFA 2012 (1.2), line 60
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_microscopic_energy_bounds_on_schwartz	VelocityEstimates.lean	AMUXY JFA 2012 Theorems 1.1 and 1.2, line 22
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_microscopic_energy_bounds_of_softPotential	VelocityEstimates.lean	AMUXY JFA 2012 Theorems 1.1 and 1.2, line 38
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_trilinear_energy_pairing	VelocityEstimates.lean	AMUXY JFA 2012 Theorems 1.1 and 1.2, line 95
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_compact_sliceDissipation_comparable	Spaces/Density/CompactSupport.lean	AMUXY JFA 2012 roadmap, Phase 1, line 19
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseMollifierBump	Spaces/Density/CompactSupport.lean	AMUXY JFA 2012 roadmap, Phase 1, line 62
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseMollifierBump_rOut	Spaces/Density/CompactSupport.lean	AMUXY JFA 2012 roadmap, Phase 1, line 66
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_phaseMollifierBump_rOut	Spaces/Density/CompactSupport.lean	AMUXY JFA 2012 roadmap, Phase 1, line 71
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseMollifier	Spaces/Density/CompactSupport.lean	AMUXY JFA 2012 roadmap, Phase 1, line 76
+def	KineticTheory.Boltzmann.AMUXY.JFA.mollifyPhaseComponent	Spaces/Density/CompactSupport.lean	AMUXY JFA 2012 roadmap, Phase 1, line 80
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.mollifyPhaseComponent_converges_of_support	Spaces/Density/CompactSupport.lean	AMUXY JFA 2012 roadmap, Phase 1, line 85
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseComponentNorm	Spaces/Density/ComponentNorm.lean	AMUXY JFA 2012 roadmap, Phase 1, line 13
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseComponentNorm_ne_top	Spaces/Density/ComponentNorm.lean	AMUXY JFA 2012 roadmap, Phase 1, line 17
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_phaseComponentNorm_zero_iff	Spaces/Density/ComponentNorm.lean	AMUXY JFA 2012 roadmap, Phase 1, line 25
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseComponentNorm_add_le	Spaces/Density/ComponentNorm.lean	AMUXY JFA 2012 roadmap, Phase 1, line 49
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseComponentNorm_zero	Spaces/Density/ComponentNorm.lean	AMUXY JFA 2012 roadmap, Phase 1, line 61
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.sq_velocityDifference_le	Spaces/Density/ComponentNorm.lean	AMUXY JFA 2012 roadmap, Phase 1, line 71
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_componentNorm_mul_le	Spaces/Density/ComponentNorm.lean	AMUXY JFA 2012 roadmap, Phase 1, line 88
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.componentNorm_mul_of_tendsto_zero	Spaces/Density/ComponentNorm.lean	AMUXY JFA 2012 roadmap, Phase 1, line 134
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.correctionMultiplier_bounds	Spaces/Density/DerivativeCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 17 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.cutoff_phaseDerivatives	Spaces/Density/DerivativeCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 69
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.cutIndex	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 16 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.fromCutIndex	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 18 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.toCutIndex	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 20 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.from_toCutIndex	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 22 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.to_fromCutIndex	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 26 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.fromCutIndex_add_single	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 30 (private)
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.phaseCoordinates	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 35 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseCoordinates_single	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 38 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.smoothPhaseDerivatives	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 66
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.smoothPhaseDerivatives_zero	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 70
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.contDiff_smoothPhaseDerivatives	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 77
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.hasCompactSupport_smoothPhaseDerivatives	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 83
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.fderiv_smoothPhaseDerivatives	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 90
+def	KineticTheory.Boltzmann.AMUXY.JFA.weakPhaseProduct	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 106
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.weakPhaseProduct_zero	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 112
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.weakPhaseProduct_sub	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 121
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.weakPhaseProduct_cases	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 148
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.HasPhaseWeakDerivatives.weakPhaseProduct	Spaces/Density/DerivativeProduct.lean	AMUXY JFA 2012 roadmap, Phase 1, line 174
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_dissipation_representative	Spaces/Density/DissipationDensity.lean	AMUXY JFA 2012 roadmap, Phase 1, line 17
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.norm_sub_le_of_componentNorm_le	Spaces/Density/DissipationDensity.lean	AMUXY JFA 2012 roadmap, Phase 1, line 46 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.smoothDissipationCore	Spaces/Density/DissipationDensity.lean	AMUXY JFA 2012 roadmap, Phase 1, line 84
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.dense_smooth_dissipationSpace	Spaces/Density/DissipationDensity.lean	AMUXY JFA 2012 roadmap, Phase 1, line 91
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.dense_spatialDissipationCore	Spaces/Density/DissipationDensity.lean	AMUXY JFA 2012 roadmap, Phase 1, line 189
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.dense_polynomialDissipationCore	Spaces/Density/DissipationDensity.lean	AMUXY JFA 2012 roadmap, Phase 1, line 205
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.dense_modifiedDissipationCore	Spaces/Density/DissipationDensity.lean	AMUXY JFA 2012 roadmap, Phase 1, line 214
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseBump	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 15 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.cutoffScale	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 17 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.cutoffScale_pos	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 19 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.cutoffScale_le_one	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 23 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseCutoffDerivatives	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 28
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.contDiff_phaseCutoffDerivatives	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 33
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.hasCompactSupport_phaseCutoffDerivatives	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 39
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.fderiv_phaseCutoffDerivatives	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 45
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseCutoffCorrection	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 62
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_phaseCutoffCorrection	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 66
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_phaseCutoffCorrection_bounds	Spaces/Density/ExpandingCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 85
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.mollifyPhaseComponent_weighted_converges	Spaces/Density/Mollification.lean	AMUXY JFA 2012 roadmap, Phase 1, line 18
+instance	KineticTheory.Boltzmann.AMUXY.JFA.phaseVolumeIsAddHaarMeasure	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 18
+instance	KineticTheory.Boltzmann.AMUXY.JFA.phaseVolumeIsNegInvariant	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 22
+def	KineticTheory.Boltzmann.AMUXY.JFA.velocityIncrement	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 29
+def	KineticTheory.Boltzmann.AMUXY.JFA.velocityFractionalEnergy	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 33
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.measurable_velocityFractionalIntegrand	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 37
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.velocityFractionalEnergy_data	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 49 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.measurable_velocityFractionalSlice	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 103
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.velocityFractionalEnergy_eq_slices	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 108
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.velocityIncrement_normed_convolution	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 114
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_velocityFractionalEnergy_mollification	Spaces/Density/Translation.lean	AMUXY JFA 2012 roadmap, Phase 1, line 123
+def	KineticTheory.Boltzmann.AMUXY.JFA.velocityCutoffError	Spaces/Density/VelocityCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 20 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.measurable_velocityCutoffError	Spaces/Density/VelocityCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 26 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_velocityCutoffError_le_weighted	Spaces/Density/VelocityCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 32 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_velocityCutoffError_le	Spaces/Density/VelocityCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 71 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.enorm_cutoff_collision_sq_le	Spaces/Density/VelocityCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 86 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_sliceDissipation_mul_le_weighted	Spaces/Density/VelocityCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 136
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_sliceDissipation_mul_le	Spaces/Density/VelocityCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 165
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_sliceDissipation_mul_of_tendsto_zero	Spaces/Density/VelocityCutoff.lean	AMUXY JFA 2012 roadmap, Phase 1, line 194
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.mollify_hasPhaseWeakDerivatives	Spaces/Density/WeakConvolution.lean	AMUXY JFA 2012 roadmap, Phase 1, line 16
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.lipschitzWith_bracket_rpow_nonpos	Spaces/Density/WeightMultipliers.lean	AMUXY JFA 2012 roadmap, Phase 1, line 14
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_bounded_lipschitz_eq_bracket_rpow	Spaces/Density/WeightMultipliers.lean	AMUXY JFA 2012 roadmap, Phase 1, line 35
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.ae_collision_velocities	Spaces/Dissipation/CollisionGraph.lean	AMUXY JFA 2012 roadmap, Phase 1, line 20 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.ae_phaseCollision_velocities	Spaces/Dissipation/CollisionGraph.lean	AMUXY JFA 2012 roadmap, Phase 1, line 54
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseCollisionVector_congr_ae	Spaces/Dissipation/CollisionGraph.lean	AMUXY JFA 2012 roadmap, Phase 1, line 78
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.CollisionL2	Spaces/Dissipation/CollisionGraph.lean	AMUXY JFA 2012 roadmap, Phase 1, line 85
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.isClosed_componentCollisionGraph	Spaces/Dissipation/CollisionGraph.lean	AMUXY JFA 2012 roadmap, Phase 1, line 90
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseDissipation	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 16
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseDissipation_ne_top_iff	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 20
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationProduct	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 29
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseCollisionVector_smul	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 33 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseDissipationGraph	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 40
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.isClosed_phaseDissipationGraph	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 70
+structure	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 90
+def	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.coordinates	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 97
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.coordinates_injective	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 101
+def	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.equivGraph	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 105
+instance	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.instAddCommGroup	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 112
+instance	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.instSMul	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 116
+instance	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.instModule	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 120
+def	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.coordinatesLinear	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 128
+instance	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.instNormedAddCommGroup	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 135
+instance	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.instNormedSpace	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 139
+instance	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.instInnerProductSpace	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 144
+def	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.coordinatesIsometry	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 152
+instance	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.instCompleteSpace	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 158
+def	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.toEnergy	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 168
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.toEnergy_injective	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 179
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.norm_toEnergy_le	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 193
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.finite_dissipation	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 197
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.exists_toEnergy_eq	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 204
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.range_toEnergy	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 213
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.component_norm_sq	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 219 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.PhaseDissipationSpace.norm_sq	Spaces/Dissipation/DissipationSpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 228
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.Phase	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 16
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.PhaseCollision	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 19
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseCollisionMeasure	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 22
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseCollisionVector	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 26
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseCollisionVector_add	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 36
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.measurable_phaseCollisionVector	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 42
+def	KineticTheory.Boltzmann.AMUXY.JFA.sliceDissipation	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 49
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.measurable_sliceEnergy	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 53
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.sliceEnergy_eq_lintegral_collisionVector	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 68
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.sliceDissipation_eq_eLpNorm_sq	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 89
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.memLp_phaseCollisionVector_iff	Spaces/Dissipation/SliceEnergy.lean	AMUXY JFA 2012 roadmap, Phase 1, line 101
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.enorm_collisionVector_sq_split	Spaces/Embeddings/CollisionEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 19 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_sliceEnergy_le_spatialDerivatives_of_compact	Spaces/Embeddings/CollisionEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 27
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseDissipation_eq_enorm_coordinates_sq	Spaces/Embeddings/CollisionEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 97
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.sliceEnergy_ae_le_dissipation_of_core	Spaces/Embeddings/CollisionEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 107 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_sliceEnergy_le_spatialDissipation	Spaces/Embeddings/CollisionEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 161
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.multiDeriv_eq_iterated	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 21 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.multiDeriv_add_sub	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 38 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_testFunction_spatialPartials	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 56 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.memLp_multiDeriv_of_compact	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 84 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.hasWeakLineDeriv_multiDeriv	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 89 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_eLpNorm_two	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 97 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_multiDeriv_square	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 105 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.hasWeakLineDeriv_of_strongL2	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 210 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.order_add_single	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 230 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_weakPartialDeriv_square_le	Spaces/Embeddings/MacroDensity.lean	AMUXY JFA 2012 Lemma 6.1, line 237
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.positiveOrder_iff	Spaces/Embeddings/MacroProduct.lean	AMUXY JFA 2012 Lemma 6.1, line 15 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.order_add_indices	Spaces/Embeddings/MacroProduct.lean	AMUXY JFA 2012 Lemma 6.1, line 19 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.order_sub_add	Spaces/Embeddings/MacroProduct.lean	AMUXY JFA 2012 Lemma 6.1, line 22 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.idx_mem_spatialOrders	Spaces/Embeddings/MacroProduct.lean	AMUXY JFA 2012 Lemma 6.1, line 27 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.multiDeriv_le_spatialDerivativeSum	Spaces/Embeddings/MacroProduct.lean	AMUXY JFA 2012 Lemma 6.1, line 30 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.macroProduct_term_le	Spaces/Embeddings/MacroProduct.lean	AMUXY JFA 2012 Lemma 6.1, line 35 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_compact_macroProduct_le	Spaces/Embeddings/MacroProduct.lean	AMUXY JFA 2012 Lemma 6.1, line 92
+def	KineticTheory.Boltzmann.AMUXY.JFA.spatialDerivativeSum	Spaces/Embeddings/MacroSobolev.lean	AMUXY JFA 2012 Lemma 6.1, line 22
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.spatialOrders	Spaces/Embeddings/MacroSobolev.lean	AMUXY JFA 2012 Lemma 6.1, line 26
+def	KineticTheory.Boltzmann.AMUXY.JFA.spatialPositiveOrders	Spaces/Embeddings/MacroSobolev.lean	AMUXY JFA 2012 Lemma 6.1, line 29
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.mem_spatialPositiveOrders	Spaces/Embeddings/MacroSobolev.lean	AMUXY JFA 2012 Lemma 6.1, line 31 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.derivativeSum_le_of_mem	Spaces/Embeddings/MacroSobolev.lean	AMUXY JFA 2012 Lemma 6.1, line 35 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_eLpNorm_top_le_spatialDerivativeSum	Spaces/Embeddings/MacroSobolev.lean	AMUXY JFA 2012 Lemma 6.1, line 41
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_eLpNorm_six_le_firstSpatialDerivatives	Spaces/Embeddings/MacroSobolev.lean	AMUXY JFA 2012 Lemma 6.1, line 97
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatialL2_limit	Spaces/Embeddings/OrdinarySliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 21 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatial_cutoff_L2	Spaces/Embeddings/OrdinarySliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 58 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatial_tuple_sum_le	Spaces/Embeddings/OrdinarySliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 122 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_compact_velocityL2_slice_bound	Spaces/Embeddings/OrdinarySliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 132 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_velocityL2_slice_le_spatialPartials	Spaces/Embeddings/OrdinarySliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 150
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.unitPhaseWeight	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 18 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_phaseWeightedSq_le_sliceDissipation	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 21 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.velocityCutoff	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 50 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.contDiff_velocityCutoff	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 52 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.velocityCutoff_eq_zero_of_notMem	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 55 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_velocityCutoff_bounds	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 62 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.velocityCutoff_weakDerivatives	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 80 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.memLp_velocityCutoff	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 107 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_velocityCutoff	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 144 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_sliceEnergy_le_of_weakDerivatives	Spaces/Embeddings/PureSpatialEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 151
+def	KineticTheory.Boltzmann.AMUXY.JFA.spatialTupleIndex	Spaces/Embeddings/SliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 21
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatialTupleIndex_cons	Spaces/Embeddings/SliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 24 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatialTupleIndex_zero	Spaces/Embeddings/SliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 31 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatialTupleIndex_mem_orders	Spaces/Embeddings/SliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 38
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatial_sample_weakDerivative	Spaces/Embeddings/SliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 43 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.smoothPhaseDerivatives_hasWeakDerivatives	Spaces/Embeddings/SliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 71
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_spatialSlice_sq_le	Spaces/Embeddings/SliceEmbedding.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 83
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_eLpNorm_top_le_spatialH2_complex	Spaces/Embeddings/SpatialSobolev.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 21 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_eLpNorm_top_le_spatialH2_real	Spaces/Embeddings/SpatialSobolev.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 43
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_spatialSobolev_of_partials	Spaces/Embeddings/SpatialSobolev.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 64
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_pointwise_sq_le_spatialPartials	Spaces/Embeddings/SpatialSobolev.lean	AMUXY JFA 2012 Lemma 4.2 and Phase 1 spatial embeddings, line 104
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.SpatialSobolevSpace	Spaces/Energy/EnergySpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 13
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.PolynomialSobolevSpace	Spaces/Energy/EnergySpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 17
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.ModifiedSobolevSpace	Spaces/Energy/EnergySpace.lean	AMUXY JFA 2012 roadmap, Phase 1, line 22
+def	KineticTheory.Boltzmann.AMUXY.JFA.velocityOrder	Spaces/Energy/WeakDerivatives.lean	AMUXY JFA 2012 roadmap, Phase 1, line 13
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.velocityOrder_mono	Spaces/Energy/WeakDerivatives.lean	AMUXY JFA 2012 roadmap, Phase 1, line 16
+def	KineticTheory.Boltzmann.AMUXY.JFA.derivativeOrders	Spaces/Energy/WeakDerivatives.lean	AMUXY JFA 2012 roadmap, Phase 1, line 21
+def	KineticTheory.Boltzmann.AMUXY.JFA.polynomialWeightExponent	Spaces/Energy/WeakDerivatives.lean	AMUXY JFA 2012 roadmap, Phase 1, line 37
+def	KineticTheory.Boltzmann.AMUXY.JFA.modifiedWeightExponent	Spaces/Energy/WeakDerivatives.lean	AMUXY JFA 2012 roadmap, Phase 1, line 41
+def	KineticTheory.Boltzmann.AMUXY.JFA.phaseL2Weight	Spaces/Energy/WeightedL2.lean	AMUXY JFA 2012 roadmap, Phase 1, line 14
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.WeightedVelocityL2	Spaces/Energy/WeightedL2.lean	AMUXY JFA 2012 roadmap, Phase 1, line 20
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.WeightedPhaseL2	Spaces/Energy/WeightedL2.lean	AMUXY JFA 2012 roadmap, Phase 1, line 24
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.eLpNorm_phaseL2Weight	Spaces/Energy/WeightedL2.lean	AMUXY JFA 2012 roadmap, Phase 1, line 27
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.integral_mul_directionalDerivative_eq_zero	Spaces/Transport/DirectionalSkew.lean	AMUXY JFA 2012 roadmap, lesson 10, line 16
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.add_spatial_mem_derivativeOrders	Spaces/Transport/TransportDerivatives.lean	AMUXY JFA 2012 roadmap, lesson 10, line 18
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.sub_velocity_add_cancel	Spaces/Transport/TransportDerivatives.lean	AMUXY JFA 2012 roadmap, lesson 10, line 29 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.transport_commutator_mem_derivativeOrders	Spaces/Transport/TransportDerivatives.lean	AMUXY JFA 2012 roadmap, lesson 10, line 38
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.fderiv_velocityCoordinate	Spaces/Transport/TransportDerivatives.lean	AMUXY JFA 2012 roadmap, lesson 10, line 52
+def	KineticTheory.Boltzmann.AMUXY.JFA.transportDerivatives	Spaces/Transport/TransportDerivatives.lean	AMUXY JFA 2012 roadmap, lesson 10, line 63
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.transportDerivatives_zero	Spaces/Transport/TransportDerivatives.lean	AMUXY JFA 2012 roadmap, lesson 10, line 67
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.sub_velocity_add_single_comm	Spaces/Transport/TransportDerivatives.lean	AMUXY JFA 2012 roadmap, lesson 10, line 71 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.hasPhaseWeakDerivatives_transport	Spaces/Transport/TransportDerivatives.lean	AMUXY JFA 2012 roadmap, lesson 10, line 82
+structure	KineticTheory.Boltzmann.AMUXY.JFA.IsTransportWeight	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 19
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.isTransportWeight_spatial	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 23
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.isTransportWeight_polynomial	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 26
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.isTransportWeight_modified	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 37
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.transport_memPhaseSobolev	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 43 (private)
+def	KineticTheory.Boltzmann.AMUXY.JFA.spatialTransport	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 81
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatialTransport_representative	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 86
+def	KineticTheory.Boltzmann.AMUXY.JFA.transportToEnergy	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 93
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.transportToEnergy_representative	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 96
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.energy_components_ae_eq	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 101
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.transportToEnergy_partials	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 112
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatialTransport_components	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 123
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.spatialTransport_component_le	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 132
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.norm_le_of_component_bound	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 173 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.norm_transportToEnergy_le	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 185
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseComponent_add_ae	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 205 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.phaseComponent_smul_ae	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 215 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.norm_spatialTransport_le	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 227
+def	KineticTheory.Boltzmann.AMUXY.JFA.spatialTransportCLM	Spaces/Transport/TransportOperator.lean	AMUXY JFA 2012 roadmap, lesson 10, line 251
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.fderiv_bracket_phaseDirection_spatial	Spaces/Transport/TransportSkew.lean	AMUXY JFA 2012 roadmap, lesson 10, line 18 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.integral_transport_leading_mul_eq_zero	Spaces/Transport/TransportSkew.lean	AMUXY JFA 2012 roadmap, lesson 10, line 29
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.abs_inner_spatialTransport_le	Spaces/Transport/TransportSkew.lean	AMUXY JFA 2012 roadmap, lesson 10, line 79
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.TransportSpace	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 21
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.SpatialTransportSpace	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 25
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.PolynomialTransportSpace	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 28
+abbrev	KineticTheory.Boltzmann.AMUXY.JFA.ModifiedTransportSpace	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 32
+def	KineticTheory.Boltzmann.AMUXY.JFA.transportComponentRepresentative	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 36
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.transportComponent_estimate	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 41
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.mem_enlarged_orders	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 79 (private)
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.memPhaseSobolev_of_transportSpace	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 83
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.transport_leading_estimate	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 97
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.transport_commutator_estimate	Spaces/Transport/TransportSpace.lean	AMUXY JFA 2012 roadmap, lesson 10, line 117
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_microscopic_energy_bounds_on_formDomain	VelocityEstimates.lean	AMUXY Theorem 1.1, form domain, line 54
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.regularized_zero	Velocity/Background.lean	AMUXY Corollary 2.18, line 18
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_background_energy_le	Velocity/Background.lean	AMUXY Corollary 2.18, line 26
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.postVel_scale	Velocity/BackgroundWidth.lean	AMUXY Lemma 2.17, line 19
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.maxwellKernel_scale	Velocity/BackgroundWidth.lean	AMUXY Lemma 2.17, line 24
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.collisionDifferenceEnergyWith_scale	Velocity/BackgroundWidth.lean	AMUXY Lemma 2.17, line 31
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.weightedVelocityEnergy_scale_le	Velocity/BackgroundWidth.lean	AMUXY Lemma 2.17, line 72
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_background_energy_le_gaussian	Velocity/BackgroundWidth.lean	AMUXY Lemma 2.17, line 104
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_regularized_energy_comparison	Velocity/Comparisons.lean	AMUXY Propositions 2.2, 2.3 and 2.10, line 18
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_regularized_difference_comparison	Velocity/Comparisons.lean	AMUXY Propositions 2.2, 2.3 and 2.10, line 30
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_weightedVelocityEnergy_le	Velocity/Comparisons.lean	AMUXY Propositions 2.2, 2.3 and 2.10, line 46
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_damped_weightedVelocityEnergy_le	Velocity/DampedCancellation.lean	AMUXY Lemma 2.15, line 23
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_damped_mixedCancellation_le	Velocity/DampedCancellation.lean	AMUXY Lemma 2.15, line 76
+private def	KineticTheory.Boltzmann.AMUXY.JFA.partnerSliceEquiv	Velocity/DiagonalCancellation.lean	AMUXY Proposition 2.16, line 21
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.measurePreserving_partnerSliceEquiv	Velocity/DiagonalCancellation.lean	AMUXY Proposition 2.16, line 25
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.integrable_partner_slices	Velocity/DiagonalCancellation.lean	AMUXY Proposition 2.16, line 32
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.integral_partner_slices	Velocity/DiagonalCancellation.lean	AMUXY Proposition 2.16, line 43
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_cutoff_diagonal_cancellation_bound	Velocity/DiagonalCancellation.lean	AMUXY Proposition 2.16, line 53
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.weightedVelocityEnergy_eq_eLpNorm_sq	Velocity/FormApproximation.lean	AMUXY §2, measurable form domain, line 20
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_velocityFormCore	Velocity/FormApproximation.lean	AMUXY §2, measurable form domain, line 30
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.ae_velocity_collision_evaluations	Velocity/FormApproximation.lean	AMUXY §2, measurable form domain, line 79
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.collisionDifferenceEnergyWith_le_liminf	Velocity/FormApproximation.lean	AMUXY §2, measurable form domain, line 91
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.nonIsotropicEnergy_le_liminf	Velocity/FormApproximation.lean	AMUXY §2, measurable form domain, line 108
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.lintegral_mul_partner_sq_le_of_slice_le	Velocity/GaussianIntegration.lean	AMUXY Lemma 2.15 and Proposition 2.16, line 21
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.integrable_cutoff_gaussian_partner_sq	Velocity/GaussianIntegration.lean	AMUXY Lemma 2.15 and Proposition 2.16, line 63
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.postVel_sub_orthogonal_displacement	Velocity/GaussianIntegration.lean	AMUXY Lemma 2.15 and Proposition 2.16, line 102
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.norm_displacement_le_postVel_sub	Velocity/GaussianIntegration.lean	AMUXY Lemma 2.15 and Proposition 2.16, line 115
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_evenMixedGaussianRemainder_bound	Velocity/GaussianIntegration.lean	AMUXY Lemma 2.15 and Proposition 2.16, line 129
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.collisionMeasure_ae_forward	Velocity/GaussianIntegration.lean	AMUXY Lemma 2.15 and Proposition 2.16, line 140
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_damped_even_gaussian_bound	Velocity/GaussianIntegration.lean	AMUXY Lemma 2.15 and Proposition 2.16, line 155
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_cutoff_maxwell_difference_le	Velocity/MaxwellSobolevUpper.lean	AMUXY Lemma 2.13, line 26
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.weightedSchwartz_toL2_le	Velocity/MaxwellSobolevUpper.lean	AMUXY Lemma 2.13, line 124
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.cutoff_weakCollision_real	Velocity/MaxwellSobolevUpper.lean	AMUXY Lemma 2.13, line 151
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_maxwellSchwartz_energy_le_forward	Velocity/MaxwellSobolevUpper.lean	AMUXY Lemma 2.13, line 159
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_maxwellSchwartz_energy_le	Velocity/MaxwellSobolevUpper.lean	AMUXY Lemma 2.13, line 273
+private def	KineticTheory.Boltzmann.AMUXY.JFA.mixedGaussianWeight	Velocity/MixedExtension.lean	AMUXY Lemma 2.15, line 21
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.mixedGaussianWeight_apply	Velocity/MixedExtension.lean	AMUXY Lemma 2.15, line 24
+def	KineticTheory.Boltzmann.AMUXY.JFA.mixedGaussianSchwartzToLp	Velocity/MixedExtension.lean	AMUXY Lemma 2.15, line 30
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.coeFn_mixedGaussianSchwartzToLp	Velocity/MixedExtension.lean	AMUXY Lemma 2.15, line 34
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.denseRange_mixedGaussianSchwartzToLp	Velocity/MixedExtension.lean	AMUXY Lemma 2.15, line 43
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_continuous_mixed_pairing	Velocity/MixedExtension.lean	AMUXY Lemma 2.15, line 60
+def	KineticTheory.Boltzmann.AMUXY.JFA.mixedGaussianNorm	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 24
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.mixedGaussianNorm_sq	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 27
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.weightedVelocityEnergy_mono	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 33
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.mixedGaussianNorm_ne_top	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 38
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.measurePreserving_exchange_labels	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 81
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.memLp_swapped_particleTestDifference	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 91
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.integrable_mixed_difference	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 102
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_mixed_pairing_quadratic_le_normalized	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 117
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.mixedGaussianNorm_smul	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 173
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.mixedGaussianNorm_add_le	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 182
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.memLp_particle_smul	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 191
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.memLp_particle_add	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 199
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.finite_weight_of_memLp	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 207
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.weighted_memLp_smul	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 214
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.weighted_memLp_add	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 221
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.mixed_pairing_smul	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 227
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.mixed_pairing_polarization	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 241
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.mixed_pairing_le_of_normalized	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 278
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_mixed_pairing_le	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 321
+def	KineticTheory.Boltzmann.AMUXY.JFA.mixedPairingSchwartz	Velocity/MixedForm.lean	AMUXY Lemma 2.15, line 396
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.cutoff_maxwellianDifferenceEnergy_le	Velocity/ParticleCoercivity.lean	AMUXY Lemma 2.14 and Proposition 2.16, line 22
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_particle_energy_comparisons	Velocity/ParticleCoercivity.lean	AMUXY Lemma 2.14 and Proposition 2.16, line 126
+def	KineticTheory.Boltzmann.AMUXY.JFA.weightedSobolevToL2	Velocity/SobolevCoercivity.lean	AMUXY Proposition 2.2, lower bound, line 19
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.weightedSobolevToL2_ofSchwartz_ae	Velocity/SobolevCoercivity.lean	AMUXY Proposition 2.2, lower bound, line 26
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.cauchySeq_weightedSobolev_of_formCore	Velocity/SobolevCoercivity.lean	AMUXY Proposition 2.2, lower bound, line 42
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_weightedSobolev_of_nonIsotropicEnergy	Velocity/SobolevCoercivity.lean	AMUXY Proposition 2.2, lower bound, line 90
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.weighted_schwartz_norm_shift	Velocity/SobolevUpper.lean	AMUXY Proposition 2.2, upper bound, line 19
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_schwartz_energy_le_weightedSobolev	Velocity/SobolevUpper.lean	AMUXY Proposition 2.2, upper bound, line 51
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_nonIsotropicEnergy_le_weightedSobolev	Velocity/SobolevUpper.lean	AMUXY Proposition 2.2, upper bound, line 78
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.tendsto_nonIsotropicEnergy_of_formCore	Velocity/WeightTransfer.lean	AMUXY Proposition 2.4, line 18
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_bracket_weight_energy_le	Velocity/WeightTransfer.lean	AMUXY Proposition 2.4, line 30
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_bracket_weight_energy_comparison	Velocity/WeightTransfer.lean	AMUXY Proposition 2.4, line 67
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.squared_difference_le_min	Trilinear/BoundedInput.lean	AMUXY JFA 2012 Prop. 3.1, line 23
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_lintegral_gaussian_min_partner_difference_le	Trilinear/BoundedInput.lean	AMUXY JFA 2012 Prop. 3.1, line 39
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.gaussianWeightedInputEnergy_one_le	Trilinear/BoundedInput.lean	AMUXY JFA 2012 Prop. 3.1, line 91
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_symmetricPairing_le_of_lipschitz	Trilinear/BoundedInput.lean	AMUXY JFA 2012 Prop. 3.1, line 155
+def	KineticTheory.Boltzmann.AMUXY.JFA.smoothCollisionPairing	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 19
+structure	KineticTheory.Boltzmann.AMUXY.JFA.IsCollisionFormLimit	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 25
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.IsCollisionFormLimit.unique	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 35
+def	KineticTheory.Boltzmann.AMUXY.JFA.collisionForm	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 45
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.IsCollisionFormLimit.collisionForm_eq	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 51
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_energy_approximation	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 60
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.const_energy_approximation	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 74
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.collisionForm_eq_smoothCollisionPairing	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 88
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.tendsto_symmetricPairing_schwartz	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 105
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.collisionForm_eq_symmetricPairing	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 126
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.tendsto_smoothCollisionPairing	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 133
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_collisionForm_le	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 142
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_collisionForm_le_of_gamma_gt_neg_three_halves	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 165
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.enorm_weightedVelocityL2	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 178
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_norm_collisionForm_le	Trilinear/CollisionForm.lean	AMUXY JFA 2012 Theorem 1.2 and Prop. 3.4(i), line 195
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_lintegral_regularized_maxwellian_rpow_difference_le_of_angular	Trilinear/GaussianInputEnergy.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 546
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_kinetic_representative_eq_ang	Trilinear/GaussianTestBound.lean	AMUXY JFA 2012 Props. 3.3–3.4 and Cor. 3.5, line 24
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.gaussianWeightedTestEnergy_one_le	Trilinear/GaussianTestBound.lean	AMUXY JFA 2012 Props. 3.3–3.4 and Cor. 3.5, line 37
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_collisionDifferenceEnergyWith_maxwellianPower_le	Trilinear/GaussianTestBound.lean	AMUXY JFA 2012 Props. 3.3–3.4 and Cor. 3.5, line 95
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.volume_ball_vel	Trilinear/LocalHardy.lean	AMUXY JFA 2012 Prop. 3.3, line 19
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.eventually_vel_ne	Trilinear/LocalHardy.lean	AMUXY JFA 2012 Prop. 3.3, line 29
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_lintegral_norm_rpow_sq_le_fractional_difference	Trilinear/LocalHardy.lean	AMUXY JFA 2012 Prop. 3.3, line 37
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.lintegral_norm_rpow_mul_schwartz_ne_top	Trilinear/LocalHardy.lean	AMUXY JFA 2012 Prop. 3.3, line 229
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_lintegral_relative_rpow_schwartz_le_bessel	Trilinear/LocalHardy.lean	AMUXY JFA 2012 Prop. 3.3, line 266
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.enorm_ofSchwartz_lineDeriv_le	Trilinear/LocalHardy.lean	AMUXY JFA 2012 Prop. 3.3, line 319
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_lintegral_relative_rpow_fderiv_le_bessel	Trilinear/LocalHardy.lean	AMUXY JFA 2012 Prop. 3.3, line 353
+def	KineticTheory.Boltzmann.AMUXY.JFA.gaussianLocalized	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 27
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.gaussianLocalized_apply	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 31
+private def	KineticTheory.Boltzmann.AMUXY.JFA.localKernel	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 38
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.localKernel_collisionMeasure_le	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 44
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.ae_localKernel	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 59
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.localGaussianFactor_le	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 79
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.lintegral_local_increment_le	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 121
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_gaussianWeightedInputEnergy_local_le	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 187
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.collisionMeasure_le_local_add_regularized	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 329
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.gaussianLocalized_enorm_bessel_le	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 394
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_gaussianWeightedTestEnergy_one_le	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 421
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_collisionForm_le_local	Trilinear/LocalInputEnergy.lean	AMUXY JFA 2012 Prop. 3.3, line 447
+private def	KineticTheory.Boltzmann.AMUXY.JFA.localSecondMoment	Trilinear/LocalSegmentMoment.lean	AMUXY JFA 2012 Prop. 3.3, line 20
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.measurable_localSecondMoment	Trilinear/LocalSegmentMoment.lean	AMUXY JFA 2012 Prop. 3.3, line 24
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.localSecondMoment_eq_zero	Trilinear/LocalSegmentMoment.lean	AMUXY JFA 2012 Prop. 3.3, line 33
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.lintegral_localSecondMoment_at_inverse_le	Trilinear/LocalSegmentMoment.lean	AMUXY JFA 2012 Prop. 3.3, line 40
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.lintegral_localSecondMoment_segment_le	Trilinear/LocalSegmentMoment.lean	AMUXY JFA 2012 Prop. 3.3, line 109
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.enorm_sub_sq_le_segment	Trilinear/LocalSegmentMoment.lean	AMUXY JFA 2012 Prop. 3.3, line 177
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.lintegral_localCollisionDifference_sq_le	Trilinear/LocalSegmentMoment.lean	AMUXY JFA 2012 Prop. 3.3, line 214
+private theorem	KineticTheory.Boltzmann.NonCutoff.regularized_input_sq_bound	Trilinear/RegularizedInputEstimate.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 34
+theorem	KineticTheory.Boltzmann.NonCutoff.exists_lintegral_regularizedPower_maxwellian_mul_perturbationInputDifference_sq_le_weighted	Trilinear/RegularizedInputEstimate.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 249
+private theorem	KineticTheory.Boltzmann.NonCutoff.min_sq_le_bracket_scaled	Trilinear/ScaledGaussianMoment.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 15
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_lintegral_postMaxwellian_rpow_diff_sq_le_weighted	Trilinear/ScaledGaussianMoment.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 48
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_lintegral_regularized_maxwellian_rpow_difference_le_weighted	Trilinear/ScaledGaussianMoment.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 172
+private def	KineticTheory.Boltzmann.AMUXY.JFA.purePower	Trilinear/TestKineticProfiles.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 21
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.purePower_kin	Trilinear/TestKineticProfiles.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 25
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.collisionMeasure_le_add_of_kin	Trilinear/TestKineticProfiles.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 30
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_quarterDifferenceEnergy_le_of_kin	Trilinear/TestKineticProfiles.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 73
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_gaussianWeightedTestEnergy_regularizedPower_le	Trilinear/TestKineticProfiles.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 120
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.redistributedTestPower_le	Trilinear/TestKineticProfiles.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 157
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_gaussianWeightedTestEnergy_redistributed_le	Trilinear/TestKineticProfiles.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 193
+def	KineticTheory.Boltzmann.AMUXY.JFA.collisionWeightCommutator	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 24
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_norm_perturbationTest_le	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 29
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.cutoff_pairing_eq_incoming	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 39
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.cutoff_weightCommutator_eq_integral	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 85
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.tendsto_cutoff_weightCommutator	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 117
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.integral_gain_weightDifference_eq_sum	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 133
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.integral_gain_weightDifference_eq_post_sub	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 157
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_bracket_postVel_sub_le_min	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 174
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.exists_enorm_local_bracketTaylorRemainder_le	Trilinear/WeightCommutator.lean	AMUXY JFA 2012 §3.4 commutator identities, line 224
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.gaussianWeightedInputEnergy_regularizedKineticRatio_eq	Trilinear/WeightedPairing.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 21
+private theorem	KineticTheory.Boltzmann.AMUXY.JFA.two_weight_pairing_bound	Trilinear/WeightedPairing.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 69
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_symmetricPairing_regularized_le_weighted	Trilinear/WeightedPairing.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 111
+theorem	KineticTheory.Boltzmann.AMUXY.JFA.JFAKernel.exists_collisionForm_le_weighted_of_gamma_gt_neg_three_halves	Trilinear/WeightedPairing.lean	AMUXY JFA 2012 Prop. 3.4(ii) and Cor. 3.5, line 145

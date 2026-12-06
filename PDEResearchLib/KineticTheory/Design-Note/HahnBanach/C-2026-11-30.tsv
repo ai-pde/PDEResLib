@@ -1,0 +1,23 @@
+kind	name	file	source	note
+theorem	PDEResLib.TimeDependent.hasCompactSupport_prodMk_left	PDEResLib/Toolkit/FunctionSpaces/TimeDependent/JointLp.lean	new (generic)	sections f(t,·) of a compactly supported f have compact support; any topological T, Y
+theorem	PDEResLib.TimeDependent.memLp_prodMk_left_of_hasCompactSupport	PDEResLib/Toolkit/FunctionSpaces/TimeDependent/JointLp.lean	new (generic)	sections of continuous compactly supported f are in every Lp(ν), ν finite on compacts
+theorem	PDEResLib.TimeDependent.continuous_sectionLp_of_hasCompactSupport	PDEResLib/Toolkit/FunctionSpaces/TimeDependent/JointLp.lean	new (generic)	t ↦ sectionLp p ν f t continuous, 1 ≤ p ≤ ∞, f continuous compact support; generalizes SpaceTimeTest.continuous_toLp_slice (volume, ℝⁿ, p = 2)
+def	KineticTheory.timeTestFunctions	PDEResLib/KineticTheory/PhaseSpace.lean	draft testFunctions (Part C), generalized to any time set I	submodule of IsTimeTestFunction I (decision (i)); Cauchy problem uses I = Iio T
+theorem	KineticTheory.mem_timeTestFunctions	PDEResLib/KineticTheory/PhaseSpace.lean	new	membership iff IsTimeTestFunction I
+def	KineticTheory.LinearCauchy.transportAdjoint	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	draft Part C	−(∂ₜψ + v·∇ₓψ) via transportDeriv (draft: −∂ₜψ − v·∇ₓψ, same value)
+def	KineticTheory.LinearCauchy.formalAdjoint	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new (draft inline in IsWeakSolution)	P†ψ = transportAdjoint ψ − Ladj t ψ(t,·)
+def	KineticTheory.LinearCauchy.IsWeakSolution	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	draft Part C, reshaped per decision (ii)=(a)	args ν Ladj S f₀ f T; f : ℝ → phase → ℝ, iterated integrals as IsWeakVlasov; test class Iio T; adds integrability of f·P†ψ on (0,T)×ν; source S a function
+theorem	KineticTheory.LinearCauchy.transportAdjoint_eq_fderiv	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	transportAdjoint ψ q = −Dψ(q)(1,(v,0)) for ψ differentiable at q
+theorem	KineticTheory.LinearCauchy.transportAdjoint_add	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	additivity at differentiability points
+theorem	KineticTheory.LinearCauchy.transportAdjoint_smul	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	homogeneity at differentiability points
+theorem	KineticTheory.IsTimeTestFunction.isTestFunction_prodMk_left	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	time slices of time test functions are phase-space test functions
+theorem	KineticTheory.LinearCauchy.continuous_transportAdjoint	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	for IsTimeTestFunction I ψ
+theorem	KineticTheory.LinearCauchy.hasCompactSupport_transportAdjoint	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	for IsTimeTestFunction I ψ
+theorem	KineticTheory.LinearCauchy.memLp_transportAdjoint	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	in every Lp(μ), μ finite on compacts
+theorem	KineticTheory.LinearCauchy.formalAdjoint_add	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	additivity on time test functions given additivity of Ladj q.1 on test functions
+theorem	KineticTheory.LinearCauchy.formalAdjoint_smul	PDEResLib/KineticTheory/LinearCauchy/WeakSolution.lean	new	homogeneity on time test functions given homogeneity of Ladj q.1 on test functions
+private theorem	KineticTheory.LinearCauchy.inner_toLp	PDEResLib/KineticTheory/LinearCauchy/DualityExistence.lean	new	⟪toLp g, toLp h⟫ = ∫ g h dν (real L²)
+private theorem	KineticTheory.LinearCauchy.norm_sectionLp_sq	PDEResLib/KineticTheory/LinearCauchy/DualityExistence.lean	new	‖[ψ(t,·)]‖² = ∫ ψ(t,·)² dν
+theorem	KineticTheory.LinearCauchy.exists_integral_mul_formalAdjoint_eq	PDEResLib/KineticTheory/LinearCauchy/DualityExistence.lean	new (general data functional)	Part B via lpUncurry; f ∈ L²((0,T)×ν), ‖f‖ ≤ 2KM, ∫₀ᵀ∫ f P†ψ = ℓ ψ (absolutely convergent)
+theorem	KineticTheory.LinearCauchy.exists_isWeakSolution_of_adjoint_estimate	PDEResLib/KineticTheory/LinearCauchy/DualityExistence.lean	draft Part C, restated via Part B (energy inequality + data bound) instead of draft weighted-L² adjoint estimate	data f₀, S need only pair integrably with test functions; general ν finite on compacts; no time-dependent weight
+theorem	KineticTheory.LinearCauchy.exists_isWeakSolution_of_memLp	PDEResLib/KineticTheory/LinearCauchy/DualityExistence.lean	new corollary	f₀ ∈ L²(ν), S = 0, M = ‖f₀‖_{L²(ν)}

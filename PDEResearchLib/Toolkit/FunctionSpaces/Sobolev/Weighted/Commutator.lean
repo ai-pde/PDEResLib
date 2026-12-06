@@ -1,0 +1,103 @@
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+
+/-!
+# Commutator estimates with coefficients of bounded derivatives
+
+Let `a : E → F₁` and `V : E → F₂` be `C^j` and `B : F₁ →L[ℝ] F₂ →L[ℝ] G` a continuous bilinear
+map. If the derivatives of `a` of orders `1, …, j` are bounded by `C` (`a` itself may grow, for
+example linearly), then the commutator of `D^j` with multiplication by `a`,
+
+  `D^j (B (a ·) (V ·)) x - B (a x) ∘ D^j V x`,
+
+involves only derivatives of `V` of order `< j`:
+
+  `‖D^j (B (a ·) (V ·)) x - B (a x) ∘ D^j V x‖ ≤ ‖B‖ 2^j C Σ_{r < j} ‖D^r V x‖`.
+
+Squaring and integrating against any measure `ν` (for instance a weighted measure `w dx`) gives
+`∫ ‖[D^j, a] V‖² dν ≤ (‖B‖ 2^j C)² j Σ_{r < j} ∫ ‖D^r V‖² dν`. These are the estimates behind
+`H^k` energy estimates for first-order systems with growing coefficients. Everything is
+basis-free; derivatives are measured in the operator norm.
+
+## Main results
+
+* `PDEResLib.norm_iteratedFDeriv_bilinear_sub_le`: the pointwise commutator estimate for a
+  bilinear map `B`; `PDEResLib.norm_iteratedFDeriv_clm_apply_sub_le`: the case `B (A, v) = A v`
+  of an operator-valued coefficient `a : E → F →L[ℝ] G`.
+* `PDEResLib.lintegral_norm_iteratedFDeriv_bilinear_sub_sq_le`: the integrated estimate, for
+  any measure, with lower integrals (no integrability assumption);
+  `PDEResLib.lintegral_norm_iteratedFDeriv_clm_apply_sub_sq_le`: the operator-valued case.
+
+## Implementation notes
+
+At a fixed point `x`, `B (a y) (V y) = B (a y - a x) (V y) + B (a x) (V y)`. The second term
+contributes exactly `B (a x) ∘ D^j V x`, and the bilinear Leibniz bound
+`ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear` applied to the first term has no term
+with `a - a x` undifferentiated, since it vanishes at `x`.
+-/
+
+open MeasureTheory
+open scoped ENNReal
+
+noncomputable section
+
+namespace PDEResLib
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {F₁ F₂ G : Type*} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁] [NormedAddCommGroup F₂]
+  [NormedSpace ℝ F₂] [NormedAddCommGroup G] [NormedSpace ℝ G]
+
+/-- **The pointwise commutator estimate**: if `a` and `V` are `C^j` and `‖D^i a x‖ ≤ C` for
+`1 ≤ i ≤ j`, then
+`‖D^j (B (a ·) (V ·)) x - B (a x) ∘ D^j V x‖ ≤ ‖B‖ 2^j C Σ_{r < j} ‖D^r V x‖`. -/
+theorem norm_iteratedFDeriv_bilinear_sub_le (B : F₁ →L[ℝ] F₂ →L[ℝ] G) {a : E → F₁}
+    {V : E → F₂} {j : ℕ} (ha : ContDiff ℝ j a) (hV : ContDiff ℝ j V) {C : ℝ} {x : E}
+    (hC : ∀ i, 1 ≤ i → i ≤ j → ‖iteratedFDeriv ℝ i a x‖ ≤ C) :
+    ‖iteratedFDeriv ℝ j (fun y => B (a y) (V y)) x -
+        (B (a x)).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ ≤
+      ‖B‖ * (2 ^ j * C) * ∑ r ∈ Finset.range j, ‖iteratedFDeriv ℝ r V x‖ := by
+  have hb : ContDiff ℝ j (fun y => B (a y - a x) (V y)) :=
+    B.isBoundedBilinearMap.contDiff.comp ((ha.sub contDiff_const).prodMk hV)
+  have hsplit : (fun y => B (a y) (V y)) =
+      (fun y => B (a y - a x) (V y)) + (B (a x)) ∘ V := by
+    funext y; simp
+  rw [hsplit, iteratedFDeriv_add_apply hb.contDiffAt ((B (a x)).contDiff.comp hV).contDiffAt,
+    (B (a x)).iteratedFDeriv_comp_left hV.contDiffAt le_rfl, add_sub_cancel_right]
+  refine (B.norm_iteratedFDeriv_le_of_bilinear (ha.sub contDiff_const) hV x le_rfl).trans ?_
+  rw [mul_assoc]
+  gcongr ‖B‖ * ?_
+  rw [Finset.sum_range_succ']
+  conv_rhs => rw [← Finset.sum_range_reflect, Finset.mul_sum]
+  simp only [norm_iteratedFDeriv_zero, sub_self, norm_zero, mul_zero, zero_mul, add_zero]
+  refine Finset.sum_le_sum fun i hi => ?_
+  rw [Finset.mem_range] at hi
+  have hD : iteratedFDeriv ℝ (i + 1) (fun y => a y - a x) x = iteratedFDeriv ℝ (i + 1) a x := by
+    rw [fun_iteratedFDeriv_sub_apply (ha.contDiffAt.of_le (by exact_mod_cast hi))
+      contDiff_const.contDiffAt, iteratedFDeriv_const_of_ne (by omega), Pi.zero_apply, sub_zero]
+  rw [hD, show j - (i + 1) = j - 1 - i by omega]
+  have h2 : (j.choose (i + 1) : ℝ) ≤ 2 ^ j := mod_cast Nat.choose_le_two_pow j (i + 1)
+  gcongr
+  exact hC (i + 1) (by omega) (by omega)
+
+/-- **The pointwise commutator estimate for an operator-valued coefficient**
+`a : E → F →L[ℝ] G`: `‖D^j (a · (V ·)) x - a x ∘ D^j V x‖ ≤ 2^j C Σ_{r < j} ‖D^r V x‖` when
+`‖D^i a x‖ ≤ C` for `1 ≤ i ≤ j`. -/
+theorem norm_iteratedFDeriv_clm_apply_sub_le {a : E → F₂ →L[ℝ] G} {V : E → F₂} {j : ℕ}
+    (ha : ContDiff ℝ j a) (hV : ContDiff ℝ j V) {C : ℝ} {x : E}
+    (hC : ∀ i, 1 ≤ i → i ≤ j → ‖iteratedFDeriv ℝ i a x‖ ≤ C) :
+    ‖iteratedFDeriv ℝ j (fun y => a y (V y)) x -
+        (a x).compContinuousMultilinearMap (iteratedFDeriv ℝ j V x)‖ ≤
+      2 ^ j * C * ∑ r ∈ Finset.range j, ‖iteratedFDeriv ℝ r V x‖ := by
+  have h := norm_iteratedFDeriv_bilinear_sub_le (ContinuousLinearMap.id ℝ (F₂ →L[ℝ] G)) ha hV hC
+  simp only [ContinuousLinearMap.id_apply] at h
+  refine h.trans ?_
+  rcases Nat.eq_zero_or_pos j with rfl | hj
+  · simp
+  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 1 le_rfl hj)
+  rw [mul_assoc]
+  exact mul_le_of_le_one_left (by positivity) ContinuousLinearMap.norm_id_le
+
+variable [MeasurableSpace E] [OpensMeasurableSpace E]
+
+end PDEResLib

@@ -1,0 +1,1398 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\setmonofont{Menlo}[Scale=0.80]
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,longtable}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\.}
+\makeatother
+\Urlmuskip=0mu plus 1mu
+\emergencystretch=3em
+
+% Lean names (no spaces) and files
+\newcommand{\D}[1]{\nolinkurl{#1}}
+\newcommand{\F}[1]{{\footnotesize\textsf{#1}}}
+\newcommand{\Lsub}{\textsubscript{\ttfamily l}}
+\newcommand{\cb}{\discretionary{}{}{}}
+\newenvironment{decl}[2]{\par\medskip\noindent{\raggedright #1\unskip\nobreak\hfil\penalty50\hskip1.5em\hbox{}\nobreak\hfil\F{#2}\parfillskip=0pt\par}\nopagebreak
+  \begin{list}{}{\leftmargin=1.5em\rightmargin=0pt\topsep=1pt\parsep=2pt}\item[]}{\end{list}}
+\newcommand{\he}[1]{\begin{quote}\small\textbf{He.} #1\end{quote}}
+\newcommand{\cmp}[1]{\par\smallskip\noindent\textbf{Compared with He.} #1\par}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\Fo}{\mathcal{F}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\vs}{v_\ast}
+\newcommand{\cds}{c_{d,s}}
+\newcommand{\Sa}{\abs{\Sph^{d-2}}}
+
+\title{He (2018), \emph{Sharp bounds for Boltzmann and Landau collision operators}:\\
+the declarations formalized so far}
+\author{PDEResLib, Boltzmann programme --- statement inventory}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Summary}
+
+\paragraph{What this document is.} It lists, in mathematical language, every public Lean declaration
+written so far for L.-B.~He, \emph{Sharp bounds for Boltzmann and Landau collision operators},
+Ann.\ Sci.\ \'ENS 2018 (cited below as ``He''; equation numbers are He's). Each entry gives the Lean name,
+the file, and the statement with all its hypotheses, read from the Lean source (not from the docstring).
+Section~\ref{sec:main} follows He's order; the generic Toolkit material that is not tied to one equation of He
+is in Appendix~\ref{app:generic}. Private declarations are omitted.
+
+\paragraph{Size.} The He work consists of
+\begin{itemize}
+\item 26 kinetic files (\F{KineticTheory/Boltzmann/\{NonCutoff, Bobylev\}/\dots},
+  \F{SegmentGeometry}, \F{FirstOrderTerms}): 7{,}409 lines including documentation, 5{,}956 lines of code
+  (non-blank, non-comment); 214 public and 50 private declarations;
+\item 21 new Toolkit files: 7{,}113 lines including documentation, 5{,}473 lines of code;
+  341 public and 21 private declarations;
+\item 28 He-related public declarations added to 10 existing files (\F{Elementary}, \F{RadialIntegrals},
+  \F{Blocks}, \F{ScaledSchwartzKernel}, \F{FourierDecayTopOrder}, \F{DyadicGeometricSums},
+  \F{SphereIntegrals}, \F{YoungInequality}, \F{LpInterpolation}, and two in \F{Boltzmann/Geometry}).
+\end{itemize}
+In total 583 public declarations are covered: 216 kinetic and 367 Toolkit.
+
+\paragraph{Status by batch.}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Batch & Content & Status\\
+\midrule
+S1 & weighted spaces $H^m_\ell$, order equivalence $\norm{\br{v}^\ell\br{D}^m f}\approx\norm{\br{D}^m\br{v}^\ell f}$ (He, Remark 5.1) & done\\
+S2, S3, S5 & commutator $[\br{D}^m,\varphi]$ (Lemma 5.3), Bernstein (5.1)--(5.2), velocity dyadic partition & done\\
+S4 & Theorem 5.1 (all real $m,\ell$) and (2.16) & done\\
+K1 & Bobylev's formula; He (2.2) for integrable $\Phi$ & done\\
+K2, K5 & kernel classes (tail bound, forward support), signed weak form, angular moments & done\\
+K3 & the $\kappa$-family of changes of variables, (2.8) & done\\
+K4, K4b & (2.7), (2.13), $U$-vector, angle comparison and (2.9) under the tail bound & done\\
+H1 & Prop.~2.1, Prop.~2.2, (2.5), (2.10) & done (2.2(i) only where true)\\
+H2, H3 & (2.1) velocity localization, (2.3) frequency localization & done (iterated limits)\\
+H4 & Lemma 2.1 ($W^1$) & in progress\\
+H5 & Lemma 2.2 ($W^4$) & started\\
+H6, H7, H8, S6 & Lemma 2.3; (2.14)--(2.15); Theorem 1.1; bilinear extension & open\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Main remaining gap.} Every \emph{ingredient} of the proofs of Lemmas 2.1 and 2.2 that operates
+on a single dyadic piece is formalized (velocity and frequency decompositions, Taylor formulas, changes of variables,
+angular moments, the kinetic-factor multipliers of Prop.~2.2 and (2.10), the cancellation term $D_2$ for the
+singular low block). What is missing is the \emph{assembly}: the estimates have not yet been combined into
+the bounds of Lemma 2.1 and Lemma 2.2 for the actual test product $(F_l h)(\tilde F_p f)$, passed to the
+angular limit, summed in (2.14)--(2.15), and turned into Theorem 1.1 on the function spaces of He's
+statement. Lemma 2.3 ($W^2,W^3$) has not been started.
+
+\paragraph{Problems found in He's paper} (details in the design note
+\F{Programme/PROGRAMME-2026-11-29.md}, \S4a, \S4c).
+\begin{enumerate}
+\item \textbf{Prop.~2.2(i) is false for windows containing the lowest frequency block.} If the frequency
+  window symbol $m$ equals $1$ at $0$ (this happens for $\tilde F_p$ when the window contains $F_{-1}$), then
+  $2^{-k\gamma}(\tilde F_p\Phi^\gamma_k)(2^k v_0)\to\Phi^\gamma_0(v_0)\neq0$, so the weighted supremum is
+  $\gtrsim 2^{k(\gamma+2\varpi)}$, contradicting the printed rate $2^{k(\gamma+3/2-N)}$ (take $N=2$).
+  Formalized as \texttt{tendsto\_\allowbreak{}fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}rescaled} (\S\ref{sec:prop22i}).
+\item \textbf{Lemma 2.3 misses a Hardy--Littlewood--Sobolev case} ($k=-1$, $\gamma+2s\le-1/2$, passage from
+  $L^1$ to $L^2$ for the singular low block).
+\item \textbf{(2.7) and (2.13) are not absolutely convergent for $s\ge1/2$}; the ``$=0$'' and the vector
+  integral only make sense for angular truncations. The Lean route proves them for truncated kernels and passes
+  to the limit.
+\item \textbf{(2.6) and (2.12): the factor $\tfrac12$ is a misprint.} The exact Taylor remainder is
+  $\int_0^1(1-\kappa)\,D^2h(\dots)[x,x]\dd\kappa$ with coefficient $1$ (check on a quadratic).
+\item \textbf{(2.8) is quoted for the wrong parametrization}: it is the Jacobian of $\kappa(v)=v+\kappa(v'-v)$
+  of (2.12), but is used for $\kappa(v)=v'+\kappa(v-v')$ of (2.6). Harmless (both Jacobians are $\ge2^{-3}$ on the
+  forward hemisphere).
+\item \textbf{(2.2) is cited without proof} for general $\Phi$ (Bobylev proved it for Maxwell molecules);
+  likewise (2.10) (cited from AMUXY), Lemma 5.2 (cited) and Lemma 5.3 for $s\ne0$ (``treated similarly'').
+\item \textbf{Typos}: (1.33) ``$0\le\psi,\varphi\le0$'' should be ``$\le1$''; (2.14) $H^{b_2}$ should be $H^{b_1}$;
+  Prop.~2.2(ii), Case~2: ``$\gamma+2s$'' should be ``$\gamma+2\varpi$''.
+\item Minor: the three conditions in (2.1) ($j\le k-N_0$, $j\ge k+N_0$, $\abs{j-k}\le N_0$) overlap at equality;
+  in (2.3) the grouped display uses the output threshold $m<p-N_0$ while the four-sector split before it uses
+  $m<p-2N_0$; the ``without loss of generality'' symmetrization to $\theta\le\pi/2$ is valid only for $Q(f,f)$,
+  so forward support is a genuine hypothesis for the bilinear estimates.
+\end{enumerate}
+
+\paragraph{Hypotheses compared with He (global).} The lower angular bound in (A2) is never used; the only angular
+hypothesis is the integrated tail bound $\int_x^\pi\sin^{d-2}\theta\, b(\cos\theta)\dd\theta\le Cx^{-2s}$ (implied by
+(A2)), with forward support where it is genuinely needed. $\gamma\le2$ is never used. Most results hold in every
+dimension $d$, and the Toolkit results in every finite-dimensional real inner product space.
+
+\section{Conventions}\label{sec:conv}
+
+\paragraph{Files.} Kinetic files are under \F{PDEResLib/KineticTheory/Boltzmann/} and are cited as
+\F{NonCutoff/X}, \F{Bobylev/X}, \F{SegmentGeometry}, \F{FirstOrderTerms}. Toolkit files are under
+\F{PDEResLib/Toolkit/} and are cited by their last path component (e.g.\ \F{Weighted/DyadicProfile},
+\F{Fourier/LocalizedPowers}, \F{LittlewoodPaley/Bernstein}).
+
+\paragraph{Velocity space, sphere, Fourier transform.} $V=\R^d$ (\texttt{Vel d}, Euclidean). $\Sph^{d-1}$ carries
+Mathlib's surface measure $\dd\sigma$ (\texttt{sphere\cb Measure d}, the measure for which polar coordinates hold);
+$\Sa$ is the area of the unit sphere of $\R^{d-1}$. $\hat z=z/\abs z$ with the convention $\hat 0=0$, so
+$\ip{\hat z}{\sigma}=0$ at $z=0$. The Fourier transform is Mathlib's
+$\Fo f(\xi)=\int e^{-2\pi i\ip v\xi}f(v)\dd v$, $e_\xi(v)=e^{-2\pi i\ip v\xi}$, $\br v=(1+\abs v^2)^{1/2}$.
+Integrals of $[0,\infty]$-valued integrands are lower (Lebesgue) integrals and need no measurability
+unless stated; Bochner integrals of non-integrable functions are $0$ in Lean, so identities stated
+``without integrability'' are identities of Bochner integrals. $\norm{\cdot}_{L^p}$ is Mathlib's
+$[0,\infty]$-valued \texttt{e\cb Lp\cb Norm}. ``$\exists C<\infty$'' means a constant independent of everything quantified
+after it.
+
+\paragraph{Collision kernel and geometry.} A kernel \texttt{Collision\cb Kernel d} is a pair of functions
+$\Phi,b:\R\to[0,\infty)$ (no measurability built in), $B(z,\sigma)=\Phi(\abs z)\,b(\ip{\hat z}\sigma)$.
+Post-collisional velocities: $v'=\frac{v+\vs}2+\frac{\abs{v-\vs}}2\sigma$,
+$\vs'=\frac{v+\vs}2-\frac{\abs{v-\vs}}2\sigma$; for a vector $\xi$, $\xi^+=\frac{\xi+\abs\xi\sigma}2$,
+$\xi^-=\frac{\xi-\abs\xi\sigma}2$ (\texttt{post\cb Vel ξ 0 σ}, \texttt{post\cb Vel\cb Star ξ 0 σ}). With $z=v-\vs$: $v-v'=z^-$,
+$\abs{v'-v}=\abs z\sin(\theta/2)$, $\cos\theta=\ip{\hat z}\sigma$.
+The angular kernel $K^b$ (\texttt{Collision\cb Kernel.\allowbreak{}angular\cb Kernel}) has $\Phi\equiv1$ and the same $b$.
+
+\paragraph{Angular classes.}
+\begin{itemize}
+\item \emph{Grad cutoff} \texttt{Is\cb Grad\cb Cutoff}: $\sigma\mapsto b(\ip e\sigma)$ integrable for every unit $e$.
+\item \emph{Finite momentum transfer} \texttt{Has\cb Finite\cb Momentum\cb Transfer}: $b$ measurable and
+  $\sigma\mapsto b(\ip e\sigma)(1-\ip e\sigma)$ integrable for every unit $e$ (ADVW (10)).
+\item \emph{Angular truncation} $K_\eps$ (\texttt{angular\cb Truncation ε}): $b_\eps(t)=b(t)\one_{\arccos t>\eps}$, same $\Phi$.
+\item \emph{Tail bound} \texttt{Has\cb Angular\cb Tail\cb Bound K s C} ($s\in\R$, $C\in[0,\infty)$): $b$ is measurable and,
+  for all $0<x\le\pi$, \ $\int_{(x,\pi]}\sin^{d-2}\theta\,b(\cos\theta)\dd\theta\le Cx^{-2s}$.
+\item \emph{Forward support} \texttt{Is\cb Forward\cb Supported}: $b(\cos\theta)=0$ for $\theta\in(\pi/2,\pi]$.
+\item \emph{Near-zero upper bound} \texttt{Is\cb Angular\cb Upper\cb Bound\cb Near\cb Zero K s}: $b$ measurable, and for some
+  $\theta_0\in(0,\pi]$ and $C$: $\sin^{d-2}\theta\,b(\cos\theta)\le C\theta^{-1-2s}$ on $(0,\theta_0]$ and
+  $\int_{\theta_0}^\pi\sin^{d-2}\theta\,b(\cos\theta)\dd\theta<\infty$.
+\item \emph{Gressman--Strain class} \texttt{Is\cb Non\cb Cutoff K s} (pre-existing): $0<s<1$, $\exists\,0<c\le C$ with
+  $c\theta^{-1-2s}\le\sin^{d-2}\theta\,b(\cos\theta)\le C\theta^{-1-2s}$ on $(0,\pi/2]$, and forward support.
+  For $d=3$ this is exactly He's (A2) plus his support convention.
+\end{itemize}
+The constant of all angular moment bounds is
+$\cds=\Sa\big(\pi^{2-2s}/(4(1-s))+2^{-2s}\big)$ (\texttt{angular\cb Moment\cb Const d s}, $\ge0$ for $s<1$).
+
+\paragraph{Weak forms.} For $\varphi:V\to E$ ($E$ a real Banach space; test functions with bounded $\varphi$,
+$D\varphi$ and Lipschitz $D\varphi$, i.e.\ $W^{2,\infty}$), the \emph{cancellation form} (pre-existing,
+\texttt{weak\cb Collision K f g φ}) is
+\[\textstyle\br{Q(f,g),\varphi}=\int_v\!\int_{\vs} f(\vs)g(v)\Big[\int_\sigma B\big(\varphi(v')-\varphi(v)-D\varphi(v)(v'-v)\one_{\abs{v'-v}\le1}\big)\dd\sigma
++D\varphi(v)\,M(v-\vs)\Big],\]
+$M(z)=-\frac12\big(\int B(z,\sigma)\one_{\abs{z^-}\le1}(1-\ip{\hat z}\sigma)\dd\sigma\big)z$. The \emph{naive (cutoff) form}
+\texttt{Cutoff.\allowbreak{}weak\cb Collision} is $\int_v\int_{\vs}\int_\sigma B\,f(\vs)g(v)(\varphi(v')-\varphi(v))$. The remainder
+weight is $w(z)=\int_\sigma B(z,\sigma)\min(\abs{z^-}^2,1)\dd\sigma$ (\texttt{remainder\cb Weight}).
+Note the order: Lean's $(f,g,\varphi)$ (partner, input, test) is He's $(g,h,f)$ in $\br{Q(g,h),f}$; the Lean
+statements about He's terms use He's letters where possible.
+
+The \emph{signed weak forms} \texttt{signed\cb Weak\cb Collision K Φ f g φ} and \texttt{Cutoff.\allowbreak{}signed\cb Weak\cb Collision K Φ f g φ} are the
+same expressions with the kinetic factor replaced by an arbitrary real function $\Phi:\R\to\R$ and the angular
+part $b$ of $K$ (the kinetic part of $K$ is ignored). They carry He's signed localized kinetic factors
+$\tilde F_p\Phi^\gamma_k$.
+
+\paragraph{Littlewood--Paley conventions.} A \texttt{Besov.\allowbreak{}Cutoff} $\chi$ is a smooth $\chi:V\to\R$ with $\chi=1$ on
+$\abs\xi\le1$ and $\chi=0$ on $\abs\xi\ge2$ (no radiality, sign or monotonicity assumed). Then
+$\chi_{\mathrm{low},N}(\xi)=\chi(2^{-N}\xi)$ (\texttt{χ.\allowbreak{}low N}), $\theta_0=\chi_{\mathrm{low},0}$,
+$\theta_j=\chi_{\mathrm{low},j}-\chi_{\mathrm{low},j-1}$ for $j\ge1$ (\texttt{χ.\allowbreak{}block j}; supported in
+$2^{j-1}\le\abs\xi\le2^{j+1}$), and the window of $k$ is $\{k-1,k,k+1\}\cap\N$ (\texttt{window k}).
+The same $\chi$ is used in velocity ($\theta_j(v)$ is He's $P_j$, \texttt{dyadic\cb Block}) and in frequency
+($\Delta_j=\theta_j(D)$ is He's $F_j$, \texttt{block\cb Op}; \texttt{low\cb Op N} $=\chi_{\mathrm{low},N}(D)$).
+\textbf{Index shift:} library indices start at $0$; library index $0$ is He's index $-1$ ($\psi$), and the library
+uses the separation $5$ where He uses an unspecified $N_0$. \texttt{weight s j}$=2^{sj}$. Schwartz versions:
+\texttt{low\cb Schwartz N}, \texttt{block\cb Schwartz j}; $\theta_j\br v^\sigma$ is \texttt{bessel\cb Block\cb Schwartz σ j}.
+
+\paragraph{Annular cutoffs.} \texttt{Annular\cb Cutoff.\allowbreak{}Is\cb Profile ρ}: $\rho\in C^\infty(\R)$, $\rho=1$ on $[1,\infty)$,
+$\rho=0$ on $(-\infty,1/2]$. \texttt{Annular\cb Cutoff.\allowbreak{}cutoff ρ ε w}$=\rho(\abs w/\eps)\rho(1/(\eps\abs w))$ equals $1$ on
+$\eps<\abs w<\eps^{-1}$ and vanishes outside $\eps/2<\abs w<2\eps^{-1}$. With $\eps=1/16$ and scale $R$,
+$m_R(z)=\mathrm{cutoff}_{\rho,1/16}(z/R)$ is $1$ on $R/16<\abs z<16R$ and supported in $R/32<\abs z<32R$.
+\texttt{separated\cb Kinetic\cb Symbol ρ p F}$=m_{2^p}\cdot F$. These replace He's $\tilde F_p$ acting on the kinetic factor in $W^1$, $W^4$.
+
+\paragraph{Kinetic blocks.} The singular low block is $\Phi_{\mathrm{low}}(v)=\abs v^\gamma\chi_{\mathrm{low},0}(v)$
+(He's $\Phi^\gamma_{-1}$, supported in $\abs v\le2$). A regular block at physical scale $L\ge1$ is
+$\Phi_L(y)=\abs y^\gamma\varphi(y/L)$ with $\varphi$ Schwartz, compactly supported and vanishing near $0$
+(He's $\Phi^\gamma_k$ with $L=2^k$). \texttt{Fourier\cb Schwartz.\allowbreak{}scaled\cb Kernel m N}$(x)=N^d(\Fo^{-1}m)(Nx)$ is the
+convolution kernel of $m(\cdot/N)$.
+
+\paragraph{Weighted Sobolev spaces.} \texttt{Mem\cb Weighted\cb Sobolev m $\ell$ p f}: the tempered distribution $f$ has
+$\br v^\ell f\in H^{m,p}$ (Bessel potential space). \texttt{Weighted\cb Bessel\cb Potential\cb Space E F m $\ell$ p} is the
+corresponding normed space with $\norm f=\norm{\br D^m(\br v^\ell f)}_{L^p}$; for $p=2$, $E=\R^3$ this is He's $H^m_\ell$.
+
+\section{The formalization, in He's order}\label{sec:main}
+
+\subsection{Hypotheses (A1)--(A3) and the meaning of \texorpdfstring{$\br{Q(g,h),f}$}{<Q(g,h),f>}}\label{sec:A}
+
+\he{(A1) $B(v-\vs,\sigma)=\Phi(\abs{v-\vs})b(\cos\theta)$, $\Phi,b\ge0$. (A2) for $\theta\in[0,\pi/2]$,
+$K\theta^{-1-2s}\le\sin\theta\,b(\cos\theta)\le K^{-1}\theta^{-1-2s}$, $0<s<1$; $B$ supported in $\theta\le\pi/2$
+``without loss of generality'' (1.3). (A3) $\Phi=\abs{v-\vs}^\gamma$, $\gamma+2s>-1$, $\gamma\le2$.
+$\br{Q(g,h),f}$ is used formally; for $s\ge1/2$ the triple integral does not converge absolutely.}
+
+\subsubsection*{Kernel classes}
+\begin{decl}{\texttt{Is\cb Forward\cb Supported}, \texttt{Has\cb Angular\cb Tail\cb Bound}, \texttt{Is\cb Angular\cb Upper\cb Bound\cb Near\cb Zero}}{NonCutoff/KernelClasses}
+Definitions, see \S\ref{sec:conv}.
+\end{decl}
+\begin{decl}{\texttt{Is\cb Angular\cb Upper\cb Bound\cb Near\cb Zero.\allowbreak{}exists\_\allowbreak{}has\cb Angular\cb Tail\cb Bound}}{NonCutoff/KernelClasses}
+If $K$ has the near-zero upper bound of order $s$ and $s>0$, then $K$ has a tail bound of order $s$ with some
+constant $C$ (explicitly $C'/(2s)+\pi^{2s}\int_{\theta_0}^\pi\cdots$).
+\end{decl}
+\begin{decl}{\texttt{Is\cb Non\cb Cutoff.\allowbreak{}is\cb Forward\cb Supported}, \texttt{Is\cb Non\cb Cutoff.\allowbreak{}is\cb Angular\cb Upper\cb Bound\cb Near\cb Zero}, \texttt{Is\cb Non\cb Cutoff.\allowbreak{}exists\_\allowbreak{}has\cb Angular\cb Tail\cb Bound}}{NonCutoff/KernelClasses}
+A kernel in the Gressman--Strain class is forward supported; if moreover $b$ is measurable, it has the
+near-zero upper bound (with $\theta_0=\pi/2$) and a tail bound of order $s$ for some $C$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}of\_\allowbreak{}ang\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}mono}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}angular\cb Truncation}}{NonCutoff/KernelClasses}
+If $K$ has the tail bound $(s,C)$, then so does every $K'$ with measurable $b'\le b$ (same $C$); the bound holds
+with any $C'\ge C$; every angular truncation $K_\eps$ ($\eps\in\R$) has the tail bound with the \emph{same} $C$.
+\end{decl}
+\begin{decl}{\texttt{Is\cb Forward\cb Supported.\allowbreak{}ang\_\allowbreak{}eq\_\allowbreak{}zero}, \texttt{Is\cb Forward\cb Supported.\allowbreak{}ang\_\allowbreak{}div\_\allowbreak{}norm\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}inner\_\allowbreak{}neg}, \texttt{Is\cb Forward\cb Supported.\allowbreak{}of\_\allowbreak{}ang\_\allowbreak{}le}, \texttt{Is\cb Forward\cb Supported.\allowbreak{}angular\cb Truncation}}{NonCutoff/KernelClasses}
+Forward support gives $b(t)=0$ for $t\in[-1,0)$, and $b(\ip u\sigma/\abs u)=0$ whenever $\abs\sigma=1$ and
+$\ip u\sigma<0$; it passes to every $K'$ with $b'\le b$ and to every truncation $K_\eps$.
+\end{decl}
+\cmp{He's (A2) is two-sided and pointwise; the formalization never uses the lower bound and replaces the upper
+bound by the integrated tail bound, implied by (A2) (\texttt{Is\cb Non\cb Cutoff.\allowbreak{}exists\_\allowbreak{}has\cb Angular\cb Tail\cb Bound}, which adds
+measurability of $b$). Forward support is a separate hypothesis, used only where the bilinear proof needs it.}
+
+\subsubsection*{The signed weak form}
+\begin{decl}{\texttt{Collision\cb Kernel.\allowbreak{}angular\cb Kernel}, \texttt{angular\cb Kernel\_\allowbreak{}kin}, \texttt{angular\cb Kernel\_\allowbreak{}ang}, \texttt{angular\cb Kernel\_\allowbreak{}B}, \texttt{B\_\allowbreak{}eq\_\allowbreak{}kin\_\allowbreak{}mul\_\allowbreak{}angular\cb Kernel\_\allowbreak{}B}, \texttt{angular\cb Kernel\_\allowbreak{}congr}, \texttt{angular\cb Kernel\_\allowbreak{}angular\cb Truncation}}{NonCutoff/SignedForm}
+$K^b$ has $\Phi\equiv1$ and angular part $b$; $K^b$'s kernel is $b(\ip z\sigma/\abs z)$;
+$B(z,\sigma)=\Phi(\abs z)B^b(z,\sigma)$; $K^b$ depends only on $b$; $(K_\eps)^b=(K^b)_\eps$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Finite\cb Momentum\cb Transfer.\allowbreak{}angular\cb Kernel}, \texttt{Cutoff.\allowbreak{}Is\cb Grad\cb Cutoff.\allowbreak{}angular\cb Kernel}}{NonCutoff/SignedForm}
+Finite momentum transfer and Grad's cutoff pass from $K$ to $K^b$.
+\end{decl}
+\begin{decl}{\texttt{angular\cb Remainder\_\allowbreak{}eq\_\allowbreak{}kin\_\allowbreak{}smul}, \texttt{momentum\cb Transfer\_\allowbreak{}eq\_\allowbreak{}kin\_\allowbreak{}smul}, \texttt{remainder\cb Weight\_\allowbreak{}eq\_\allowbreak{}kin\_\allowbreak{}mul}}{NonCutoff/SignedForm}
+With no hypotheses, $\Phi(\abs{v-\vs})$ factors out of the angular remainder, of the localized momentum
+transfer $M$ and of the remainder weight: e.g.\ $w_K(z)=\Phi(\abs z)\,w_{K^b}(z)$.
+\end{decl}
+\begin{decl}{\texttt{signed\cb Weak\cb Collision}, \texttt{Cutoff.\allowbreak{}signed\cb Weak\cb Collision}}{NonCutoff/SignedForm}
+Definitions, see \S\ref{sec:conv}.
+\end{decl}
+\begin{decl}{\texttt{signed\cb Weak\cb Collision\_\allowbreak{}congr\_\allowbreak{}ang}, \texttt{weak\cb Collision\_\allowbreak{}eq\_\allowbreak{}signed\cb Weak\cb Collision}, \texttt{weak\cb Collision\_\allowbreak{}eq\_\allowbreak{}signed\cb Weak\cb Collision\_\allowbreak{}of\_\allowbreak{}ang\_\allowbreak{}eq}, \texttt{Cutoff.\allowbreak{}weak\cb Collision\_\allowbreak{}eq\_\allowbreak{}signed\cb Weak\cb Collision}}{NonCutoff/SignedForm}
+The signed forms depend only on $b$; with $\Phi=\Phi_K$ they are $\br{Q_K(f,g),\varphi}$ (cancellation form, resp.\
+naive form); for $K'$ with $b'=b$, $\br{Q_{K'}(f,g),\varphi}$ is the signed form of $K$ with $\Phi=\Phi_{K'}$. No hypotheses.
+\end{decl}
+\begin{decl}{\texttt{signed\cb Weak\cb Collision\_\allowbreak{}eq\_\allowbreak{}cutoff\_\allowbreak{}signed\cb Weak\cb Collision}}{NonCutoff/SignedForm}
+Under Grad's cutoff, for continuous $\varphi$ and every $\Phi,f,g$, the signed cancellation form equals the
+signed naive form (the inner $\sigma$-integrals agree for every $(v,\vs)$).
+\end{decl}
+\begin{decl}{\texttt{norm\_\allowbreak{}signed\cb Weak\cb Collision\_\allowbreak{}le}, \texttt{signed\cb Weak\cb Collision\_\allowbreak{}add}, \texttt{signed\cb Weak\cb Collision\_\allowbreak{}neg}, \texttt{signed\cb Weak\cb Collision\_\allowbreak{}sub}}{NonCutoff/SignedForm}
+Assume finite momentum transfer, $\Phi$ measurable, $f,g$ a.e.-measurable, $\varphi$ differentiable with
+$\abs\varphi\le C_0$, $\norm{D\varphi}\le C_1$, $D\varphi$ $L$-Lipschitz, and
+$f(\vs)g(v)\Phi(\abs z)(1+\abs z^{-1})w_{K^b}(z)\in L^1(\dd v\dd\vs)$, $z=v-\vs$. Then
+$\norm{\br{Q_\Phi(f,g),\varphi}}\le\max(L,2C_0,C_1)\int\!\!\int\abs{f(\vs)g(v)\Phi(\abs z)}(1+\abs z^{-1})w_{K^b}(z)$;
+$\Phi\mapsto\br{Q_\Phi(f,g),\varphi}$ is additive and subtractive when both moments are integrable; negation needs no hypothesis.
+\end{decl}
+\begin{decl}{\texttt{tendsto\_\allowbreak{}signed\cb Weak\cb Collision\_\allowbreak{}angular\cb Truncation}, \texttt{norm\_\allowbreak{}signed\cb Weak\cb Collision\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}angular\cb Truncation}, \texttt{norm\_\allowbreak{}weak\cb Collision\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}angular\cb Truncation}}{NonCutoff/SignedForm}
+Under the hypotheses of the previous entry ($E$ complete), the naive signed forms of $K_\eps$ converge to the
+signed cancellation form as $\eps\to0^+$; hence a bound $M$ valid for the naive forms of all $K_\eps$, $\eps>0$,
+holds for the limit. The unsigned version requires $\Phi_K$ measurable and $f(\vs)g(v)(1+\abs z^{-1})w_K(z)\in L^1$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}tendsto\_\allowbreak{}weak\cb Collision\_\allowbreak{}angular\cb Truncation}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}tendsto\_\allowbreak{}signed\cb Weak\cb Collision\_\allowbreak{}angular\cb Truncation}}{NonCutoff/AngularMoments}
+Under the tail bound with $d\ge2$, $s<1$, the truncation limit holds with the moment hypothesis
+$f(\vs)g(v)\Phi(\abs z)(\abs z+\abs z^{2s})\in L^1$ (and $\varphi\in W^{2,\infty}$, $f,g$ a.e.-measurable, $\Phi$ measurable).
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}norm\_\allowbreak{}weak\cb Collision\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}forall}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}norm\_\allowbreak{}signed\cb Weak\cb Collision\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}forall}}{NonCutoff/AngularMoments}
+Assembly over the class: under the tail bound $(s,C)$, forward support, $d\ge2$, $s<1$ and the hypotheses of the
+previous entry, if $\norm{\br{Q_{K'}(f,g),\varphi}_{\mathrm{naive}}}\le M$ for \emph{every} Grad-cutoff,
+forward-supported $K'$ with tail bound $(s,C)$ (and $\Phi_{K'}=\Phi_K$ in the unsigned version), then
+$\norm{\br{Q_K(f,g),\varphi}}\le M$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}has\cb Finite\cb Momentum\cb Transfer}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}remainder\cb Weight\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}angular\cb Kernel}}{NonCutoff/AngularMoments}
+For $d\ge2$, $s<1$, the tail bound $(s,C)$ implies finite momentum transfer and
+$w_K(z)\le C\cds\,\Phi(\abs z)\min(\abs z^2,\abs z^{2s})$ for every $z$; it passes to $K^b$.
+\end{decl}
+\cmp{He uses $\br{Q(g,h),f}$ formally. Here it is a defined object (the cancellation form), equal to the
+limit of the naive forms of the truncations, which is the meaning of the formal expression; every He estimate
+is to be proved for truncated kernels with constants uniform in $\eps$ and transferred by the assembly lemmas.
+The moment order $\Phi(\abs z)(\abs z+\abs z^{2s})$ is that of AMUXY 2010, Thm 2.1.}
+
+\subsection{(1.33), Theorem 5.1 and (2.16): dyadic profile of \texorpdfstring{$H^m_\ell$}{H\^{}m\_l}}\label{sec:thm51}
+
+\he{(1.33): radial $\psi\in C_0^\infty(B_{4/3})$, $\varphi\in C_0^\infty(\{3/4\le\abs\xi\le8/3\})$,
+$\psi+\sum_{j\ge0}\varphi(2^{-j}\cdot)=1$; $P_{-1}f=\psi f$, $P_jf=\varphi(2^{-j}\cdot)f$.
+Theorem 5.1: for $m,l\in\R$ and $f\in H^m_l$, $\sum_{k\ge-1}2^{2kl}\norm{P_kf}^2_{H^m}\sim\norm f^2_{H^m_l}$.
+Lemma 5.2 (cited): symbols $a(v)\in S^r$, $b(\xi)\in S^s$ give $\norm{a\,b(D)f}_{L^2}\lesssim\norm{\br D^sW_rf}_{L^2}$.
+Lemma 5.3: $\norm{[M(D),\Phi]f}_{H^s}\lesssim\norm f_{H^{r+s-1}_{l-1}}$ for $M\in S^r$, $\Phi\in S^l$
+(proved for $s=0$ only). (2.16): $\norm{U_{k+N_0}h}_{H^a}\lesssim2^{k(-w_1)^+}\norm h_{H^a_{w_1}}$.}
+
+\subsubsection*{Velocity partition, $m=0$}
+\begin{decl}{\texttt{two\_\allowbreak{}pow\_\allowbreak{}le\_\allowbreak{}two\_\allowbreak{}mul\_\allowbreak{}bracket\_\allowbreak{}of\_\allowbreak{}block\_\allowbreak{}ne\_\allowbreak{}zero}, \texttt{bracket\_\allowbreak{}le\_\allowbreak{}four\_\allowbreak{}mul\_\allowbreak{}two\_\allowbreak{}pow\_\allowbreak{}of\_\allowbreak{}block\_\allowbreak{}ne\_\allowbreak{}zero}, \texttt{bracket\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}block\_\allowbreak{}ne\_\allowbreak{}zero}, \texttt{two\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}block\_\allowbreak{}ne\_\allowbreak{}zero}}{Weighted/DyadicPartition}
+For any cutoff $\chi$, on $\{\theta_j\ne0\}$: $2^j\le2\br v$, $\br v\le4\cdot2^j$, and for every real $\ell$:
+$\br v^\ell\le4^{\abs\ell}2^{\ell j}$ and $2^{\ell j}\le4^{\abs\ell}\br v^\ell$.
+\end{decl}
+\begin{decl}{\texttt{tsum\_\allowbreak{}weight\_\allowbreak{}sq\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}block\_\allowbreak{}sq\_\allowbreak{}le}, \texttt{of\cb Real\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}tsum\_\allowbreak{}weight\_\allowbreak{}sq\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}block\_\allowbreak{}sq}}{Weighted/DyadicPartition}
+Pointwise, for all real $\ell$ and $v$:
+$\sum_j2^{2\ell j}\abs{\theta_j(v)}^2\le3\,(2\sup\abs\chi)^2\,16^{\abs\ell}\br v^{2\ell}$ and
+$\br v^{2\ell}\le3\cdot16^{\abs\ell}\sum_j2^{2\ell j}\abs{\theta_j(v)}^2$.
+\end{decl}
+\begin{decl}{\texttt{tsum\_\allowbreak{}weight\_\allowbreak{}mul\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}block\_\allowbreak{}smul\_\allowbreak{}sq}, \texttt{exists\_\allowbreak{}tsum\_\allowbreak{}weight\_\allowbreak{}mul\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}block\_\allowbreak{}smul\_\allowbreak{}sq\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}bracket\_\allowbreak{}smul\_\allowbreak{}sq\_\allowbreak{}le\_\allowbreak{}tsum\_\allowbreak{}weight\_\allowbreak{}mul\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}block\_\allowbreak{}smul}}{Weighted/DyadicPartition}
+For a.e.-strongly measurable $f:V\to F$ ($F$ any real normed space):
+$\sum_j(2^{\ell j}\norm{\theta_jf}_{L^2})^2=\int(\sum_j2^{2\ell j}\abs{\theta_j}^2)\norm f^2$, and there are
+$C,C'<\infty$ (depending on $\chi,\ell$) with $\sum_j(2^{\ell j}\norm{\theta_jf}_{L^2})^2\le C\norm{\br v^\ell f}^2_{L^2}$
+and $\norm{\br v^\ell f}_{L^2}^2\le C'\sum_j(2^{\ell j}\norm{\theta_jf}_{L^2})^2$.
+\end{decl}
+\cmp{Theorem 5.1 with $m=0$, for every measurable $f$ (no Sobolev hypothesis), any dimension, any cutoff.}
+
+\subsubsection*{Lemma 5.2 for the weighted blocks; Lemma 5.3}
+\begin{decl}{\texttt{exists\_\allowbreak{}lintegral\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}fourier\_\allowbreak{}le\_\allowbreak{}seminorm}}{Weighted/DyadicPartition}
+For every real $a$ there are finitely many Schwartz seminorms $p_i$ and $C$ with
+$\int\br u^a\abs{\Fo m(u)}\dd u\le C\sum_ip_i(m)$ for all Schwartz $m$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}lintegral\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}fourier\_\allowbreak{}bessel\cb Block\cb Schwartz\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}integral\_\allowbreak{}one\_\allowbreak{}add\_\allowbreak{}norm\_\allowbreak{}sq\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\_\allowbreak{}bessel\cb Block\cb Schwartz\_\allowbreak{}le}}{Weighted/DyadicPartition}
+For real $\sigma$ and $a\ge0$ there is $C<\infty$ with $\int\br\zeta^a\abs{\Fo(\theta_j\br\cdot^\sigma)(\zeta)}\dd\zeta\le C2^{\sigma j}$ for all $j$;
+Bochner form with weight $(1+\abs\zeta^2)^{\abs s/2}$, every real $s$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}norm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bessel\cb Block\cb Schwartz\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}of\cb Mem\cb Sobolev\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bessel\cb Block\cb Schwartz\_\allowbreak{}le}, \texttt{bessel\cb Block\cb Schwartz\_\allowbreak{}zero}}{Weighted/DyadicPartition}
+For all real $\sigma,s$ there is $C$ with $\norm{\theta_j\br v^\sigma u}_{H^s}\le C2^{\sigma j}\norm u_{H^s}$ for all $j$,
+first for Schwartz $u$ ($F$ a complex Hilbert space), then for every tempered $u\in H^s$; and $\theta_j\br v^0=\theta_j$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}enorm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}bessel\cb Potential\cb Commutator\_\allowbreak{}block\cb Schwartz\_\allowbreak{}le}}{Products/MultiplicationCommutator}
+For any cutoff $\chi$ and all real $m,s$ there is $C<\infty$ with
+$\norm{[\br D^m,\theta_j]f}_{H^s}\le C\,2^{-j}\norm f_{H^{s+m-1}}$ for all $j$ and Schwartz $f$.
+\end{decl}
+\cmp{He cites Lemma 5.2 and proves Lemma 5.3 only for $s=0$ via the pseudo-differential expansion. Here the
+special cases actually used (weighted blocks; the symbol $\br\xi^m$ against a Schwartz multiplier) are proved
+for all real orders by an elementary kernel estimate. The general $S^r\times S^l$ Lemma 5.3 is not formalized
+(see Appendix~\ref{app:generic} for the general commutator estimate with a Schwartz multiplier).}
+
+\subsubsection*{Theorem 5.1 and (2.16)}
+\begin{decl}{\texttt{bracket\cb Weight\_\allowbreak{}mul\_\allowbreak{}bessel\cb Block\cb Schwartz\_\allowbreak{}neg}, \texttt{Bessel\cb Potential\cb Space.\allowbreak{}enorm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}eq\_\allowbreak{}e\cb Lp\cb Norm}, \texttt{Bessel\cb Potential\cb Space.\allowbreak{}enorm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}zero}}{Weighted/DyadicProfile}
+$\br v^\ell\cdot\theta_j\br v^{-\ell}=\theta_j$; for Schwartz $f$, $\norm f_{H^s}=\norm{J^sf}_{L^2}$ and $\norm f_{H^0}=\norm f_{L^2}$.
+\end{decl}
+\begin{decl}{\texttt{mem\cb Sobolev\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}block\cb Schwartz}, \texttt{dyadic\cb Block}, \texttt{to\cb Distribution\_\allowbreak{}dyadic\cb Block}, \texttt{dyadic\cb Block\_\allowbreak{}of\cb Schwartz}, \texttt{dyadic\cb Block\_\allowbreak{}eq\_\allowbreak{}of\cb Mem\cb Sobolev}}{Weighted/DyadicProfile}
+For $u\in H^m_\ell$ ($p=2$, $F$ complex Hilbert), $\theta_ju\in H^m$; \texttt{dyadic\cb Block} is the bounded linear map
+$H^m_\ell\to H^m$, $u\mapsto\theta_ju$ (He's $P_j$); as a distribution it is the product $\theta_j\cdot u$;
+on Schwartz functions it is the Schwartz product; and $\theta_ju=(\theta_j\br v^{-\ell})(\br v^\ell u)$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}norm\_\allowbreak{}dyadic\cb Block\_\allowbreak{}le}}{Weighted/DyadicProfile}
+For real $m,\ell$ there is $C\ge0$ with $\norm{\theta_ju}_{H^m}\le C2^{-\ell j}\norm u_{H^m_\ell}$ for all $j$, $u$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}tsum\_\allowbreak{}enorm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}block\cb Schwartz\_\allowbreak{}sq\_\allowbreak{}le}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}block\cb Schwartz\_\allowbreak{}eq\_\allowbreak{}sum\_\allowbreak{}window}, \texttt{exists\_\allowbreak{}tsum\_\allowbreak{}weight\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}block\cb Schwartz\_\allowbreak{}sq\_\allowbreak{}le}}{Weighted/DyadicProfile}
+Upper bound on Schwartz functions, the window identity, and the weighted upper bound (all real $m,\ell$):
+\[\textstyle\sum_j\norm{\theta_jg}^2_{H^m}\le C\norm g^2_{H^m},\quad
+\theta_jf=\sum_{i\in\mathrm{window}(j)}(\theta_j\br v^{-\ell})(\theta_i\br v^\ell f),\quad
+\sum_j(2^{\ell j}\norm{\theta_jf}_{H^m})^2\le C\norm f^2_{H^m_\ell}.\]
+\end{decl}
+\begin{decl}{\texttt{integrable\_\allowbreak{}inner\_\allowbreak{}schwartz}, \texttt{Weighted\cb Bessel\cb Potential\cb Space.\allowbreak{}norm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}of\_\allowbreak{}eq\_\allowbreak{}zero}, \texttt{enorm\_\allowbreak{}integral\_\allowbreak{}inner\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}schwartz\_\allowbreak{}integral\_\allowbreak{}inner\_\allowbreak{}eq}, \texttt{enorm\_\allowbreak{}integral\_\allowbreak{}inner\_\allowbreak{}le\_\allowbreak{}tsum}}{Weighted/DyadicProfile}
+Duality tools on Schwartz functions: $\ip{f(x)}{g(x)}$ is integrable; $\norm f_{H^s_\ell}=\norm f_{H^s}$ when $\ell=0$;
+$\abs{\int\ip\varphi\psi}\le\norm\varphi_{H^m}\norm\psi_{H^{-m}}$; for each $f$ there is $g$ with
+$\norm g_{H^{-m}_{-\ell}}=\norm f_{H^m_\ell}$ and $\int\ip fg=\norm f^2_{H^m_\ell}$; and
+$\abs{\int\ip fg}\le\sum_j\norm{\theta_jf}_{H^m}\sum_{i\in\mathrm{window}(j)}\norm{\theta_ig}_{H^{-m}}$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}enorm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}sq\_\allowbreak{}le\_\allowbreak{}tsum\_\allowbreak{}weight\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}sq}, \texttt{Weighted\cb Bessel\cb Potential\cb Space.\allowbreak{}of\cb Real\_\allowbreak{}two\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}sq}}{Weighted/DyadicProfile}
+Lower bound on Schwartz functions: $\norm f^2_{H^m_\ell}\le C\sum_j(2^{\ell j}\norm{\theta_jf}_{H^m})^2$, all real $m,\ell$; and a real/$[0,\infty]$ conversion.
+\end{decl}
+\begin{decl}{\texttt{Weighted\cb Bessel\cb Potential\cb Space.\allowbreak{}exists\_\allowbreak{}summable\_\allowbreak{}and\_\allowbreak{}tsum\_\allowbreak{}sq\_\allowbreak{}norm\_\allowbreak{}dyadic\cb Block\_\allowbreak{}le}, \texttt{Weighted\cb Bessel\cb Potential\cb Space.\allowbreak{}exists\_\allowbreak{}sq\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}tsum\_\allowbreak{}sq\_\allowbreak{}norm\_\allowbreak{}dyadic\cb Block}}{Weighted/DyadicProfile}
+\textbf{Theorem 5.1.} For all real $m,\ell$ there are $C,C'\ge0$ such that for every $u\in H^m_\ell$ the series
+$\sum_j(2^{\ell j}\norm{\theta_ju}_{H^m})^2$ converges, is $\le C\norm u^2_{H^m_\ell}$, and $\norm u^2_{H^m_\ell}\le C'$ times it.
+\end{decl}
+\begin{decl}{\texttt{Weighted\cb Bessel\cb Potential\cb Space.\allowbreak{}exists\_\allowbreak{}norm\_\allowbreak{}sum\_\allowbreak{}dyadic\cb Block\_\allowbreak{}le}}{Weighted/DyadicProfile}
+\textbf{(2.16).} For all real $a,w$ there is $C\ge0$ with
+$\norm{\sum_{j\le N}\theta_ju}_{H^a}\le C\,2^{N\max(-w,0)}\norm u_{H^a_w}$ for all $N$ and $u\in H^a_w$.
+\end{decl}
+\cmp{Equal statements, any dimension, any cutoff (He needs radial $\psi,\varphi$ with (1.33); nonnegativity is
+unused). The lower bound is proved by duality for every real $m$ (He: iteration for $m\ge0$, duality for $m<0$),
+and the proof avoids Lemma 5.3. (2.16) is uniform in $N$; He's shift $N_0$ is absorbed in $C$.}
+
+\subsection{Lemma 5.1, (5.1)--(5.2): Bernstein inequalities}\label{sec:bernstein}
+\he{(5.1) $C^{-1}2^{js}\norm{F_jf}_{L^2}\le\norm{F_jf}_{H^s}\le C2^{js}\norm{F_jf}_{L^2}$, $s\in\R$, $j\ge0$.
+(5.2) for $p,q\in[1,\infty]$, $\sup_{\abs\alpha=k}\norm{\partial^\alpha F_jf}_{L^q}\lesssim2^{jk}2^{3j(1/p-1/q)}\norm{F_jf}_{L^p}$
+and $2^{jk}\norm{F_jf}_{L^p}\lesssim\sup\norm{\partial^\alpha F_jf}_{L^p}\lesssim2^{jk}\norm{F_jf}_{L^p}$.}
+\begin{decl}{\texttt{fourier\cb Multiplier\cb CLM\_\allowbreak{}block\cb Op\_\allowbreak{}eq\_\allowbreak{}sum\_\allowbreak{}window}, \texttt{dist\cb Lp\cb Norm\_\allowbreak{}fourier\cb Multiplier\cb CLM\_\allowbreak{}block\cb Op\_\allowbreak{}le}}{LittlewoodPaley/Bernstein}
+For a symbol $a$ of temperate growth and Schwartz $m_i=\theta_ia$: $a(D)\Delta_ju=\sum_{i\in\mathrm{window}(j)}m_i(D)\Delta_ju$
+for every tempered $u$; and if $\norm{\Fo^{-1}m_i}_{L^1}\le C2^{\sigma i}$ for all $i$, then
+$\norm{a(D)\Delta_ju}_{L^p}\le3\cdot2^{\abs\sigma}C\,2^{\sigma j}\norm{\Delta_ju}_{L^p}$ for every $p\ge1$ (distributional $L^p$ norm).
+\end{decl}
+\begin{decl}{\texttt{bessel\cb Potential\_\allowbreak{}block\cb Op}, \texttt{exists\_\allowbreak{}dist\cb Lp\cb Norm\_\allowbreak{}bessel\cb Potential\_\allowbreak{}block\cb Op\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}dist\cb Lp\cb Norm\_\allowbreak{}block\cb Op\_\allowbreak{}le\_\allowbreak{}bessel\cb Potential}}{LittlewoodPaley/Bernstein}
+$J^\sigma\Delta_j=\Delta_jJ^\sigma$; and for every $p\ge1$ and real $\sigma$ there are $C,C'<\infty$ with
+$\norm{J^\sigma\Delta_ju}_{L^p}\le C2^{\sigma j}\norm{\Delta_ju}_{L^p}$ and $\norm{\Delta_ju}_{L^p}\le C'2^{-\sigma j}\norm{J^\sigma\Delta_ju}_{L^p}$, all $j\ge0$, all tempered $u$.
+\end{decl}
+\begin{decl}{\texttt{line\cb Deriv\cb Op\_\allowbreak{}block\cb Op}, \texttt{dist\cb Lp\cb Norm\_\allowbreak{}line\cb Deriv\_\allowbreak{}block\cb Op\_\allowbreak{}le}, \texttt{dist\cb Lp\cb Norm\_\allowbreak{}line\cb Deriv\_\allowbreak{}line\cb Deriv\_\allowbreak{}block\cb Op\_\allowbreak{}le}}{LittlewoodPaley/Bernstein}
+$\partial_e\Delta_j=\Delta_j\partial_e$; $\norm{\partial_e\Delta_ju}_{L^p}\le K_e2^j\norm{\Delta_ju}_{L^p}$ with
+$K_e=2\pi\cdot3\cdot2\cdot C_e$ ($C_e$ the derivative constant of $\chi$); and
+$\norm{\partial_{e'}\partial_e\Delta_ju}_{L^p}\le(K_{e'}2^j)(K_e2^j)\norm{\Delta_ju}_{L^p}$.
+\end{decl}
+\begin{decl}{\texttt{symmetrize}, \texttt{symmetrize\_\allowbreak{}apply}, \texttt{symmetrize\_\allowbreak{}neg}, \texttt{low\_\allowbreak{}neg}, \texttt{block\_\allowbreak{}neg}, \texttt{Is\cb Real.\allowbreak{}block\cb Op}, \texttt{Is\cb Real.\allowbreak{}low\cb Op}}{LittlewoodPaley/Bernstein}
+$\chi^{\mathrm{sym}}(\xi)=(\chi(\xi)+\chi(-\xi))/2$ is again a cutoff and is even; for an even cutoff the low
+cutoffs and blocks are even, and $\Delta_ju$, $S_Nu$ of a real tempered distribution $u$ are real.
+\end{decl}
+\cmp{(5.1) both directions for all $p\in[1,\infty]$ and real $\sigma$ (He: $p=2$); (5.2) only $k=1,2$ and $q=p$
+(the $L^p\to L^q$ gain is not formalized; nor the lower bound in (5.2)). (5.3) is the pre-existing
+Littlewood--Paley characterization of $H^s$ (Besov library).}
+
+\subsection{Proposition 2.1}\label{sec:prop21}
+\he{For $\varpi\in(0,1]$, $y\ne0$: $\abs{\abs x^{2\varpi}-\abs y^{2\varpi}}\lesssim\abs{x-y}\abs y^{2\varpi-1}$ if
+$\varpi\le1/2$, and $\lesssim\abs{x-y}\abs y^{2\varpi-1}+\abs{x-y}^{2\varpi}$ if $1/2<\varpi\le1$.}
+\begin{decl}{\texttt{abs\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}mul\_\allowbreak{}of\_\allowbreak{}le\_\allowbreak{}one}, \texttt{abs\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}mul\_\allowbreak{}add\_\allowbreak{}of\_\allowbreak{}one\_\allowbreak{}le}}{Toolkit/FunctionalInequalities/Elementary}
+For reals $a\ge0$, $b>0$: if $0<p\le1$ then $\abs{a^p-b^p}\le\abs{a-b}b^{p-1}$; if $1\le p\le2$ then
+$\abs{a^p-b^p}\le p(\abs{a-b}b^{p-1}+\abs{a-b}^p)$.
+\end{decl}
+\begin{decl}{\texttt{abs\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}mul\_\allowbreak{}of\_\allowbreak{}le\_\allowbreak{}one}, \texttt{abs\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}mul\_\allowbreak{}add\_\allowbreak{}of\_\allowbreak{}one\_\allowbreak{}le}}{Toolkit/FunctionalInequalities/Elementary}
+In any seminormed group, for $\norm y>0$: if $0<p\le1$, $\abs{\norm x^p-\norm y^p}\le\norm{x-y}\norm y^{p-1}$;
+if $1\le p\le2$, $\abs{\norm x^p-\norm y^p}\le p(\norm{x-y}\norm y^{p-1}+\norm{x-y}^p)$.
+\end{decl}
+\cmp{Equal, with explicit constants $1$ and $p=2\varpi$, in any seminormed group; the second branch includes $p=1$.}
+
+\subsection{(2.2): Bobylev's formula}\label{sec:bobylev}
+\he{$\br{\Fo(Q_k(g,h)),\Fo f}=\iiint b(\tfrac\xi{\abs\xi}\cdot\sigma)[\Fo\Phi^\gamma_k(\eta_*-\xi^-)-\Fo\Phi^\gamma_k(\eta_*)]
+\Fo g(\eta_*)\Fo h(\xi-\eta_*)\overline{\Fo f(\xi)}\dd\sigma\dd\eta_*\dd\xi$ (cited, no proof).}
+
+\subsubsection*{Fourier identities on $V\times V$}
+\begin{decl}{\texttt{integral\_\allowbreak{}integral\_\allowbreak{}fourier\cb Char\_\allowbreak{}mul\_\allowbreak{}mul}}{Fourier/FourierCharacter}
+For all $g,h:V\to\mathbb C$ (no integrability), $\int_x\int_ye^{-2\pi i(\ip xa+\ip yb)}h(x)g(y)=\Fo h(a)\Fo g(b)$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}prod\_\allowbreak{}fourier\cb Char\_\allowbreak{}mul\_\allowbreak{}mul\_\allowbreak{}sub}}{Fourier/FourierCharacter}
+For $g,k\in L^1(V)$: $\iint e^{-2\pi i(\ip xa+\ip yb)}g(y)k(x-y)\dd(x,y)=\Fo g(a+b)\Fo k(a)$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}prod\_\allowbreak{}fourier\cb Char\_\allowbreak{}mul\_\allowbreak{}mul\_\allowbreak{}mul\_\allowbreak{}sub}}{Fourier/FourierCharacter}
+For $g,k\in L^1$ and $h\in L^1$ continuous with $\Fo h\in L^1$:
+$\iint e^{-2\pi i(\ip xa+\ip yb)}g(y)h(x)k(x-y)=\int\Fo g(\eta)\Fo h(a+b-\eta)\Fo k(\eta-b)\dd\eta$.
+\end{decl}
+\begin{decl}{\texttt{differentiable\_\allowbreak{}fourier\cb Char\_\allowbreak{}neg\_\allowbreak{}inner}, \texttt{norm\_\allowbreak{}fderiv\_\allowbreak{}fourier\cb Char\_\allowbreak{}neg\_\allowbreak{}inner\_\allowbreak{}le}, \texttt{lipschitz\cb With\_\allowbreak{}fderiv\_\allowbreak{}fourier\cb Char\_\allowbreak{}neg\_\allowbreak{}inner}}{Fourier/FourierCharacter}
+In any real inner product space, $e_\xi$ is differentiable, $\norm{De_\xi}\le2\pi\abs\xi$, and $De_\xi$ is
+$(2\pi\abs\xi)^2$-Lipschitz; so $e_\xi$ is an admissible $W^{2,\infty}$ test function.
+\end{decl}
+
+\subsubsection*{Bobylev's formula}
+\begin{decl}{\texttt{Cutoff.\allowbreak{}Is\cb Grad\cb Cutoff.\allowbreak{}integrable\_\allowbreak{}ang}, \texttt{inner\_\allowbreak{}post\cb Vel\_\allowbreak{}zero\_\allowbreak{}add\_\allowbreak{}inner\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}zero\_\allowbreak{}self}}{Bobylev/Basic}
+Under Grad's cutoff, $\sigma\mapsto b(\ip{\hat z}\sigma)$ is integrable for every $z$ (including $z=0$);
+$\ip v{\xi^+}+\ip v{\xi^-}=\ip v\xi$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}B\_\allowbreak{}smul\_\allowbreak{}fourier\cb Char\_\allowbreak{}post\cb Vel\_\allowbreak{}sub}}{Bobylev/Basic}
+For every kernel and all $v,\vs,\xi$ (no hypotheses):
+$\int_\sigma B(v-\vs,\sigma)(e_\xi(v')-e_\xi(v))\dd\sigma=\Phi(\abs{v-\vs})\int_\sigma b(\ip{\hat\xi}\sigma)
+(e^{-2\pi i(\ip v{\xi^+}+\ip{\vs}{\xi^-})}-e_\xi(v))\dd\sigma$.
+\end{decl}
+\begin{decl}{\texttt{Cutoff.\allowbreak{}weak\cb Collision\_\allowbreak{}fourier\cb Char\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}sphere}}{Bobylev/Basic}
+Under Grad's cutoff and $f(\vs)g(v)\Phi(\abs{v-\vs})\in L^1(\dd v\dd\vs)$, for every $\xi$:
+$\br{Q(f,g),e_\xi}_{\mathrm{naive}}=\int_\sigma b(\ip{\hat\xi}\sigma)\iint f(\vs)g(v)\Phi(\abs{v-\vs})
+(e^{-2\pi i(\ip v{\xi^+}+\ip\vs{\xi^-})}-e_\xi(v))\dd(v,\vs)\dd\sigma$.
+\end{decl}
+\begin{decl}{\texttt{Cutoff.\allowbreak{}weak\cb Collision\_\allowbreak{}fourier\cb Char\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}kin\_\allowbreak{}eq\_\allowbreak{}one}, \texttt{Cutoff.\allowbreak{}weak\cb Collision\_\allowbreak{}self\_\allowbreak{}fourier\cb Char\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}kin\_\allowbreak{}eq\_\allowbreak{}one}}{Bobylev/Maxwellian}
+Grad's cutoff, $\Phi\equiv1$, $f,g\in L^1$: for every $\xi$,
+$\br{Q(f,g),e_\xi}=\int b(\ip{\hat\xi}\sigma)(\hat f(\xi^-)\hat g(\xi^+)-\hat f(0)\hat g(\xi))\dd\sigma$; the
+quadratic case $d=3$, $f=g$ is Bobylev 1975 (5).
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}fourier\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}zero\_\allowbreak{}mul\_\allowbreak{}sub\_\allowbreak{}eq\_\allowbreak{}zero}, \texttt{Cutoff.\allowbreak{}weak\cb Collision\_\allowbreak{}fourier\cb Char\_\allowbreak{}zero}}{Bobylev/Maxwellian}
+At $\xi=0$ both sides vanish for every kernel and all $f,g$ (conservation of mass).
+\end{decl}
+\begin{decl}{\texttt{tendsto\_\allowbreak{}integral\_\allowbreak{}angular\cb Truncation\_\allowbreak{}fourier\_\allowbreak{}of\_\allowbreak{}kin\_\allowbreak{}eq\_\allowbreak{}one}, \texttt{tendsto\_\allowbreak{}integral\_\allowbreak{}angular\cb Truncation\_\allowbreak{}fourier\_\allowbreak{}of\_\allowbreak{}has\cb Finite\cb Moments}, \texttt{weak\cb Collision\_\allowbreak{}fourier\cb Char\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}kin\_\allowbreak{}eq\_\allowbreak{}one}}{Bobylev/Maxwellian}
+$\Phi\equiv1$, finite momentum transfer, $f,g\in L^1$ and $f(\vs)g(v)(1+\abs z^{-1})w_K(z)\in L^1$ (or simply
+$f,g\in L^1_2$): the Bobylev right-hand sides of $K_\eps$ converge to the cancellation form
+$\br{Q(f,g),e_\xi}$ as $\eps\to0^+$; if moreover the $\sigma$-integrand of Bobylev's formula is integrable,
+the formula holds as one absolutely convergent integral.
+\end{decl}
+\begin{decl}{\texttt{Cutoff.\allowbreak{}weak\cb Collision\_\allowbreak{}fourier\cb Char\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}fourier\_\allowbreak{}kin}}{Bobylev/KineticFactor}
+\textbf{(2.2) at a fixed frequency.} Grad's cutoff, $z\mapsto\Phi(\abs z)\in L^1$, $g\in L^1$, $h\in L^1$
+continuous with $\hat h\in L^1$: for every $\xi$,
+$\br{Q(g,h),e_\xi}_{\mathrm{naive}}=\int_\sigma b(\ip{\hat\xi}\sigma)\int_\eta[\hat\Phi(\eta-\xi^-)-\hat\Phi(\eta)]\hat g(\eta)\hat h(\xi-\eta)\dd\eta\dd\sigma$,
+$\hat\Phi=\Fo(\Phi(\abs\cdot))$. No measurability of $\Phi$ or $b$, no forward support.
+\end{decl}
+\begin{decl}{\texttt{Collision\cb Kernel.\allowbreak{}exists\_\allowbreak{}integral\_\allowbreak{}ang\_\allowbreak{}le}, \texttt{Cutoff.\allowbreak{}Is\cb Grad\cb Cutoff.\allowbreak{}integrable\_\allowbreak{}B\_\allowbreak{}mul\_\allowbreak{}mul}}{Bobylev/KineticFactor}
+$\int_\sigma b(\ip{\hat z}\sigma)\dd\sigma$ is bounded uniformly in $z$ (no hypotheses); under Grad's cutoff with $b$
+measurable, $\Phi(\abs\cdot)$, $g$, $h$ a.e.-measurable and $g(\vs)h(v)\Phi(\abs{v-\vs})\in L^1$, the loss integrand
+$B(v-\vs,\sigma)g(\vs)h(v)$ is integrable on $V\times V\times\Sph^{d-1}$.
+\end{decl}
+\begin{decl}{\texttt{Cutoff.\allowbreak{}weak\cb Collision\_\allowbreak{}conj\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}fourier\_\allowbreak{}kin}}{Bobylev/KineticFactor}
+\textbf{(2.2).} In addition $b$ measurable and the test $f\in L^1$ continuous with $\hat f\in L^1$:
+$\br{Q(g,h),\bar f}_{\mathrm{naive}}=\int_\xi\overline{\hat f(\xi)}\int_\sigma b(\ip{\hat\xi}\sigma)\int_\eta[\hat\Phi(\eta-\xi^-)-\hat\Phi(\eta)]\hat g(\eta)\hat h(\xi-\eta)$.
+\end{decl}
+\begin{decl}{\texttt{tendsto\_\allowbreak{}integral\_\allowbreak{}angular\cb Truncation\_\allowbreak{}fourier\_\allowbreak{}kin}, \texttt{tendsto\_\allowbreak{}integral\_\allowbreak{}conj\_\allowbreak{}angular\cb Truncation\_\allowbreak{}fourier\_\allowbreak{}kin}}{Bobylev/KineticFactor}
+\textbf{(2.2) without cutoff.} Finite momentum transfer, $\Phi$ measurable with $\Phi(\abs\cdot)\in L^1$, $g,h$ as
+above and $g(\vs)h(v)(1+\abs z^{-1})w_K(z)\in L^1$: the right-hand sides for $K_\eps$ converge to
+$\br{Q(g,h),e_\xi}$ (cancellation form); tested against $f\in L^1$ with $\hat f\in L^1$ and $\bar f\in W^{2,\infty}$,
+they converge to $\br{Q(g,h),\bar f}$.
+\end{decl}
+\cmp{He states (2.2) for smooth $\Phi^\gamma_k$, forward-supported non-cutoff $b$, $d=3$, Schwartz data, without
+proof. Here: any $d$, no forward support, integrable $\Phi(\abs\cdot)$ (any sign is handled by the signed version in
+\S\ref{sec:23}), $h,f\in L^1\cap C$ with integrable Fourier transform; without cutoff only as the limit of
+truncations (He's formula is not absolutely convergent for $s\ge1/2$). Not covered: the absolutely convergent
+$\sigma$-integral for $s<1/2$.}
+
+\subsection{(2.1): localization in velocity}\label{sec:21}
+\he{\vspace{-\baselineskip}\begin{align*}\br{Q(g,h),f}&=\textstyle\sum_{j\le k-N_0}\br{Q_k(P_jg,\tilde P_kh),\tilde P_kf}+\sum_{j\ge k+N_0}\br{Q_k(P_jg,\tilde P_jh),\tilde P_jf}\\
+&\quad\textstyle+\sum_{\abs{j-k}\le N_0}\br{Q_k(P_jg,U_{k+N_0}h),U_{k+N_0}f},\end{align*}
+and the first sum is regrouped as $\sum_k\br{Q_k(U_{k-N_0}g,\tilde P_kh),\tilde P_kf}$.}
+\begin{decl}{\texttt{half\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}norm\_\allowbreak{}post\cb Vel\_\allowbreak{}zero}, \texttt{norm\_\allowbreak{}post\cb Vel\_\allowbreak{}zero\_\allowbreak{}le}}{Boltzmann/Geometry}
+For $\abs\sigma=1$: $\abs{u^+}\le\abs u$; if $\ip u\sigma\ge0$, $\abs u/2\le\abs{u^+}$.
+\end{decl}
+\begin{decl}{\texttt{collision\cb Velocity\cb Cutoff}}{NonCutoff/VelocityLocalization}
+For kinetic index $k$ and first-input index $j$: $\chi_{\mathrm{low},k+2}-\chi_{\mathrm{low},k-4}$ if $j+5\le k$;
+$\chi_{\mathrm{low},j+2}-\chi_{\mathrm{low},j-4}$ if $k+5\le j$; $\chi_{\mathrm{low},k+6}$ otherwise (He's $\tilde P_k$, $\tilde P_j$, $U_{k+N_0}$).
+\end{decl}
+\begin{decl}{\texttt{collision\cb Velocity\cb Cutoff\_\allowbreak{}eq\_\allowbreak{}one\_\allowbreak{}pair}}{NonCutoff/VelocityLocalization}
+If $\theta_k(v-\vs)\ne0$, $\theta_j(\vs)\ne0$, $\abs\sigma=1$ and $\ip{v-\vs}\sigma\ge0$, the cutoff equals $1$ at $v$ and at $v'$.
+\end{decl}
+\begin{decl}{\texttt{cutoff\cb Collision\cb Density}, \texttt{velocity\cb Localized\cb Collision\cb Density}, \texttt{velocity\cb Interaction}, \texttt{velocity\cb Interaction\cb Partial\cb Sum}}{NonCutoff/VelocityLocalization}
+The integrand $B\,g(\vs)h(v)(f(v')-f(v))$ on $(V\times V)\times\Sph^{d-1}$; its $(k,j)$ term
+$\theta_k(v-\vs)\times$(density with $g\to\theta_jg$, $h\to\mathrm{cut}\cdot h$, $f\to\mathrm{cut}\cdot f$); the
+sector index ($0$: $j+5\le k$; $1$: $k+5\le j$; $2$: otherwise); and the grouped rectangular partial sums over $k,j\le N$.
+\end{decl}
+\begin{decl}{\texttt{velocity\cb Localized\cb Collision\cb Density\_\allowbreak{}eq}}{NonCutoff/VelocityLocalization}
+For forward-supported $K$: the $(k,j)$ term equals $\theta_k(v-\vs)\theta_j(\vs)\times$ the unlocalized density, pointwise.
+\end{decl}
+\begin{decl}{\texttt{tendsto\_\allowbreak{}sum\_\allowbreak{}velocity\cb Localized\cb Collision\cb Density}, \texttt{tendsto\_\allowbreak{}sum\_\allowbreak{}velocity\cb Interactions}}{NonCutoff/VelocityLocalization}
+For forward-supported $K$ and integrable unlocalized density: $\sum_{k,j\le N}\int(\text{term})\to\br{Q(g,h),f}_{\mathrm{naive}}$,
+and likewise for the three grouped sectors.
+\end{decl}
+\begin{decl}{\texttt{sum\_\allowbreak{}velocity\cb Localized\cb Collision\cb Density\_\allowbreak{}eq\_\allowbreak{}low}}{NonCutoff/VelocityLocalization}
+If $J+5\le k$: $\sum_{j\le J}(\text{term}_{k,j})=\theta_k(v-\vs)\times$ density with $g\to\chi_{\mathrm{low},J}\,g$ (He's $U_{k-N_0}g$). No hypotheses.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}velocity\cb Localized\cb Collision\cb Density\_\allowbreak{}eq\_\allowbreak{}signed\cb Weak\cb Collision}}{NonCutoff/VelocityLocalization}
+If $K$ is forward supported, $\theta_k(u)=\psi(\abs u)$ is radial and the density is integrable, then
+$\int(\text{term}_{k,j})=\br{Q_{\psi\Phi}(\theta_jg,\mathrm{cut}\cdot h),\mathrm{cut}\cdot f}_{\mathrm{naive, signed}}$.
+\end{decl}
+\begin{decl}{\texttt{integrable\_\allowbreak{}cutoff\cb Collision\cb Density}}{NonCutoff/VelocityLocalization}
+Grad's cutoff, $b$ measurable, $\Phi(\abs\cdot),g,h$ a.e.-measurable, $g(\vs)h(v)\Phi(\abs{v-\vs})\in L^1$, $f$
+strongly measurable and bounded $\Rightarrow$ the density is integrable.
+\end{decl}
+\begin{decl}{\texttt{velocity\cb Interactions\_\allowbreak{}angular\cb Truncation}}{NonCutoff/VelocityLocalization}
+\textbf{(2.1) without cutoff.} Finite momentum transfer, $b,\Phi$ measurable, forward support, $g,h$
+a.e.-measurable, $f\in W^{2,\infty}$ bounded, $g(\vs)h(v)\Phi\in L^1$ and $g(\vs)h(v)(1+\abs z^{-1})w_K(z)\in L^1$.
+Then for every $\eps>0$ the three-sector partial sums for $K_\eps$ converge to $\br{Q_{K_\eps}(g,h),f}$, and
+$\br{Q_{K_\eps}(g,h),f}\to\br{Q_K(g,h),f}$ (cancellation form) as $\eps\to0^+$.
+\end{decl}
+\begin{decl}{\texttt{Besov.\allowbreak{}Cutoff.\allowbreak{}exists\_\allowbreak{}norm\_\allowbreak{}low\_\allowbreak{}le}, \texttt{Besov.\allowbreak{}Cutoff.\allowbreak{}eventually\_\allowbreak{}low\_\allowbreak{}eq\_\allowbreak{}one}, \texttt{Besov.\allowbreak{}Cutoff.\allowbreak{}integrable\_\allowbreak{}block\_\allowbreak{}smul}, \texttt{Besov.\allowbreak{}Cutoff.\allowbreak{}tendsto\_\allowbreak{}integral\_\allowbreak{}prod\_\allowbreak{}low\_\allowbreak{}smul}}{LittlewoodPaley/IntegralPartition}
+$\abs{\chi_{\mathrm{low},n}}\le C$ uniformly; $\chi_{\mathrm{low},n}(v)=1$ for large $n$; $\theta_n(z(x))F(x)$ is integrable
+for measurable $z$ and integrable $F$; and $\int\prod_i\chi_{\mathrm{low},n}(z_i(x))F(x)\to\int F$ (finitely many measurable $z_i$).
+\end{decl}
+\cmp{Equal content, any $d$; the series is a limit of rectangular partial sums, the three conditions are made
+disjoint (separation exactly $5$ goes to the separated sector), and without cutoff it is an iterated limit
+(blocks first, then $\eps\to0$). No pointwise bound on $b$ is used.}
+
+\subsection{(2.3): localization in frequency}\label{sec:23}
+\he{With $F_pg$, $F_lh$ in annuli $\{\frac34 2^p\le\abs\xi\le\frac832^p\}$: if $l\le p-N_0$ then
+$\abs{\eta_*-\xi^-}\sim2^p$; $\br{Q_k(g,h),f}=\sum_{l\le p-N_0}W^1+\sum_lW^2+\sum_pW^3+\sum_{m<p-N_0}W^4$, where $W^1$, $W^4$
+carry the localized kinetic factor $\tilde F_p\Phi^\gamma_k$.}
+\begin{decl}{\texttt{norm\_\allowbreak{}sub\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}mem\_\allowbreak{}Icc\_\allowbreak{}of\_\allowbreak{}close}, \texttt{norm\_\allowbreak{}sub\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}mem\_\allowbreak{}Icc\_\allowbreak{}of\_\allowbreak{}small}}{Bobylev/FrequencyLocalization}
+If $a\ge0$, $a\le\abs\eta\le b$, $\abs\sigma=1$ and either $\abs{\xi-\eta}\le a/8$ with $\ip\xi\sigma\ge0$, or $\abs\xi\le a/2$
+(any $\sigma$), then $a/4\le\abs{\eta-\xi^-}\le3b$.
+\end{decl}
+\begin{decl}{\texttt{sub\_\allowbreak{}kinetic\cb Symbol\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}annular\_\allowbreak{}multiplier}, \texttt{sub\_\allowbreak{}kinetic\cb Symbol\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}scaled\_\allowbreak{}annular\_\allowbreak{}cutoff}, \texttt{sub\_\allowbreak{}kinetic\cb Symbol\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}dyadic\_\allowbreak{}annular\_\allowbreak{}cutoff}}{Bobylev/FrequencyLocalization}
+Under the same separation, any $m$ equal to $1$ on $a/4\le\abs z\le3b$ reproduces both kinetic-symbol evaluations:
+$m(\eta-\xi^-)F(\eta-\xi^-)-m(\eta)F(\eta)=F(\eta-\xi^-)-F(\eta)$ for every $F$. Realizations: $m=\mathrm{cutoff}_{\rho,\eps}(\cdot/R)$
+with $\eps<a/4$, $3b<\eps^{-1}$, $aR\le\abs\eta\le bR$; and with He's radii: $p,q\in\mathbb Z$, $q+5\le p$,
+$\frac342^p\le\abs\eta\le\frac832^p$, $\abs{\xi-\eta}\le\frac832^q$ (forward) or $\abs\xi\le\frac832^q$, and $m=m_{2^p}$.
+\end{decl}
+\begin{decl}{\texttt{sub\_\allowbreak{}kinetic\cb Symbol\_\allowbreak{}smul\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}scaled\_\allowbreak{}annular\_\allowbreak{}cutoff}, \texttt{sub\_\allowbreak{}kinetic\cb Symbol\_\allowbreak{}smul\_\allowbreak{}eq\_\allowbreak{}of\_\allowbreak{}dyadic\_\allowbreak{}annular\_\allowbreak{}cutoff}}{Bobylev/FrequencyLocalization}
+If $R/2\le\abs\xi\le3R$ (resp.\ $\frac342^p\le\abs\xi\le\frac832^p$) and $c\in[1/2,1]$, then
+$m_R(c\xi)F(c\xi)-m_R(\xi)F(\xi)=F(c\xi)-F(\xi)$ (the contraction $c=\cos(\theta/2)$ of the cancellation term).
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}dyadic\_\allowbreak{}annular\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{Bobylev/FrequencyLocalization}
+For $\varphi$ Schwartz, compactly supported, vanishing near $0$, real $\gamma$ and $n\in\N$ there is $C$ with
+$\abs v^a\abs{\Fo^{-1}(m_{2^p}\Fo\Phi_L)(v)}\le CL^{\gamma-n}2^{-pn}$ for all $L\ge1$, integers $p\ge0$, $a\in[0,2]$, $v$.
+\end{decl}
+\begin{decl}{\texttt{frequency\cb Interaction}, \texttt{separated\cb Output\cb Cutoff}, \texttt{fourier\cb Collision\cb Density}, \texttt{separated\cb Kinetic\cb Symbol}, \texttt{localized\cb Fourier\cb Collision\cb Density}, \texttt{fourier\cb Interaction\cb Partial\cb Sum}}{Bobylev/FrequencyDecomposition}
+Sector index for $(p,l,m)$ (incoming $\eta$, second input $\xi-\eta$, output $\xi$): $W^1$ if $l+5\le p$, $W^2$ if
+$p+5\le l$, $W^3$ if $p\le m+10$, else $W^4$; output multiplier $\chi_{\mathrm{low},p+2}-\chi_{\mathrm{low},p-4}$;
+the density $\overline{T(\xi)}\,b(\ip{\hat\xi}\sigma)(F(\eta-\xi^-)-F(\eta))G(\eta)H(\xi-\eta)$; the localized
+kinetic symbol $m_{2^p}F$; the blocked densities (separated sectors carry the output multiplier, $W^1$ and $W^4$
+the symbol $m_{2^p}F$, $W^3$ is set to $0$ when $m>p+10$); and the four grouped partial sums over $p,l,m\le N$.
+\end{decl}
+\begin{decl}{\texttt{separated\cb Output\cb Cutoff\_\allowbreak{}eq\_\allowbreak{}one}, \texttt{output\_\allowbreak{}block\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}above\_\allowbreak{}comparable}}{Bobylev/FrequencyDecomposition}
+If $l+5\le p$, $\theta_p(\eta)\ne0$, $\theta_l(\tau)\ne0$, the output multiplier is $1$ at $\eta+\tau$; if $l<p+5$ and $p+10<m$, then $\theta_m(\eta+\tau)=0$.
+\end{decl}
+\begin{decl}{\texttt{localized\cb Fourier\cb Collision\cb Density\_\allowbreak{}eq}}{Bobylev/FrequencyDecomposition}
+For forward-supported $K$ and a profile $\rho$: every blocked localized density equals $\theta_p(\eta)\theta_l(\xi-\eta)\theta_m(\xi)\times$ the unlocalized density.
+\end{decl}
+\begin{decl}{\texttt{sum\_\allowbreak{}localized\cb Fourier\cb Collision\cb Density\_\allowbreak{}W2\_\allowbreak{}eq\_\allowbreak{}low}, \texttt{sum\_\allowbreak{}localized\cb Fourier\cb Collision\cb Density\_\allowbreak{}comparable}}{Bobylev/FrequencyDecomposition}
+Regroupings: for $J+5\le l$, $\sum_{p\le J}$ gives $G\to\chi_{\mathrm{low},J}G$ (He's $S_{l-N_0}g$); for $m\le p+10$ and a finite set of $l$
+with $\abs{l-p}<5$, $\sum_l$ gives $H\to(\sum_l\theta_l)H$ (He's $\tilde F_ph$), keeping $m_{2^p}F$ exactly when $p>m+10$.
+\end{decl}
+\begin{decl}{\texttt{tendsto\_\allowbreak{}sum\_\allowbreak{}localized\cb Fourier\cb Collision\cb Density}, \texttt{integrable\_\allowbreak{}fourier\cb Collision\cb Density}, \texttt{integral\_\allowbreak{}fourier\cb Collision\cb Density\_\allowbreak{}eq}}{Bobylev/FrequencyDecomposition}
+For forward support and integrable density, the four partial sums converge to its integral. The density is
+integrable under Grad's cutoff, $b$ measurable, $F,G,H,T$ measurable, $H,T\in L^1$, $\abs F\le A$, $\abs G\le B$; and its
+integral is the iterated integral $\int_\xi\overline{T}\int_\sigma b\int_\eta(\dots)$.
+\end{decl}
+\begin{decl}{\texttt{Cutoff.\allowbreak{}tendsto\_\allowbreak{}fourier\cb Interaction\cb Partial\cb Sum}}{Bobylev/FrequencyDecomposition}
+\textbf{(2.3) for cutoff kernels.} Grad's cutoff, $b$ measurable, forward support, $\rho$ a profile,
+$\Phi(\abs\cdot)\in L^1$, $g\in L^1$, $h,f\in L^1\cap C$ with $\hat h,\hat f\in L^1$: the four-sector partial sums
+for $F=\hat\Phi$, $G=\hat g$, $H=\hat h$, $T=\hat f$ converge to $\br{Q(g,h),\bar f}_{\mathrm{naive}}$.
+\end{decl}
+\begin{decl}{\texttt{fourier\cb Interactions\_\allowbreak{}angular\cb Truncation}}{Bobylev/FrequencyDecomposition}
+\textbf{(2.3) without cutoff.} Finite momentum transfer, $b,\Phi$ measurable, forward support, data as above,
+$\bar f\in W^{2,\infty}$ and $g(\vs)h(v)(1+\abs z^{-1})w_K(z)\in L^1$: for each $\eps>0$ the partial sums for $K_\eps$
+converge to $\br{Q_{K_\eps}(g,h),\bar f}$, which converges to $\br{Q_K(g,h),\bar f}$.
+\end{decl}
+\begin{decl}{\texttt{Cutoff.\allowbreak{}signed\cb Weak\cb Collision\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}fourier\cb Collision\cb Density}}{Bobylev/FrequencyDecomposition}
+Signed (2.2): Grad's cutoff, $b$ measurable, $\phi$ measurable with $\phi(\abs\cdot)\in L^1$, $g,h,f$ as above and
+$g(\vs)h(v)\phi(\abs{v-\vs})\in L^1$: $\br{Q_\phi(g,h),\bar f}_{\mathrm{naive}}=\int$ density with $F=\Fo(\phi(\abs\cdot))$.
+\end{decl}
+\begin{decl}{\texttt{Besov.\allowbreak{}Cutoff.\allowbreak{}exists\_\allowbreak{}radial}}{LittlewoodPaley/RadialCutoff}
+If a profile $\rho$ exists, there is a cutoff $\chi$ invariant under all linear isometries of $V$.
+\end{decl}
+\cmp{Equal content, any $d$, as limits of partial sums; the kinetic symbol in $W^1,W^4$ is localized by an
+independent smooth annular cutoff $m_{2^p}$ that is exactly $1$ at both evaluations, so the test window is
+unchanged and no angular pointwise bound is used. The output gap $10$ follows He's four-sector split
+(not the threshold printed in the grouped display).}
+
+\subsection{(2.5): scaling of the kinetic blocks}\label{sec:25}
+\he{$\Fo(\Phi^\gamma_k)(\xi)=2^{(\gamma+3)k}\Fo(\Phi^\gamma_0)(2^k\xi)$.}
+\begin{decl}{\texttt{fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}rescaled}}{Fourier/LocalizedPowers}
+In any finite-dimensional real inner product space $E$, for any $\varphi:E\to\mathbb C$, real $\gamma$ and $r>0$:
+$\Fo(\abs v^\gamma\varphi(v/r))(\xi)=r^{\gamma+\dim E}\Fo(\abs v^\gamma\varphi)(r\xi)$.
+\end{decl}
+\begin{decl}{\texttt{fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}rescaled}}{Fourier/LocalizedPowers}
+For any $\varphi,m$, $r>0$: $\Fo^{-1}(m\,\Fo(\abs y^\gamma\varphi(y/r)))(rv)=r^\gamma\,\Fo^{-1}(m(\cdot/r)\Fo(\abs y^\gamma\varphi))(v)$.
+\end{decl}
+\cmp{More general: any scale $r>0$, any dimension, any cutoff (no integrability needed).}
+
+\subsection{(2.6)--(2.13): the geometric facts in the proofs of Lemmas 2.1 and 2.2}\label{sec:26}
+
+\subsubsection{(2.6) and (2.12): Taylor formulas along the collision segment}
+\he{(2.6) $(F_lh)(v)-(F_lh)(v')=(v-v')\cdot\nabla F_lh(v')+\frac12\int_0^1(1-\kappa)(v-v')\otimes(v-v'):\nabla^2F_lh(\kappa(v))\dd\kappa$,
+$\kappa(v)=v'+\kappa(v-v')$; (2.12) the same with $v,v'$ exchanged, $\kappa(v)=v+\kappa(v'-v)$.}
+\begin{decl}{\texttt{sub\_\allowbreak{}sub\_\allowbreak{}fderiv\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}fderiv\_\allowbreak{}fderiv}}{Differentiation/TaylorSegment}
+For $f\in C^2(E,F)$ ($E$ normed, $F$ Banach) and $x,u\in E$:
+$f(x+u)-f(x)-Df(x)u=\int_0^1(1-t)\,D^2f(x+tu)[u,u]\dd t$.
+\end{decl}
+\begin{decl}{\texttt{post\cb Vel\_\allowbreak{}sub\_\allowbreak{}eq\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}sub}, \texttt{line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}left\_\allowbreak{}sub}}{SegmentGeometry}
+With $u=v-\vs$ and $T_{a,b}(u)=au+b\abs u\sigma$ (\texttt{smul\cb Add\cb Norm\cb Smul}): $v'-\vs=T_{1/2,1/2}(u)$;
+for every $\kappa$, $v+\kappa(v'-v)-\vs=T_{1-\kappa/2,\kappa/2}(u)$ (He (2.12)) and
+$v'+\kappa(v-v')-\vs=T_{(1+\kappa)/2,(1-\kappa)/2}(u)$ (He (2.6)).
+\end{decl}
+\begin{decl}{\texttt{sub\_\allowbreak{}post\cb Vel\_\allowbreak{}eq\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}zero}}{FirstOrderTerms}
+$v-v'=(v-\vs)^-$.
+\end{decl}
+\cmp{The exact remainder has coefficient $1$ in front of $\int_0^1(1-\kappa)\cdots$; He's $\frac12$ in (2.6) and (2.12) is a
+misprint. Any dimension, any Banach target.}
+
+\subsubsection{(2.7): the first-order term vanishes}
+\he{$\iint\Gamma(\abs{v-\vs})b(\tfrac{v-\vs}{\abs{v-\vs}}\cdot\sigma)w(\abs{v'-v})(v-v')\rho(v')\dd\sigma\dd v=0$ (by the change $v\mapsto v'$).}
+\begin{decl}{\texttt{map\_\allowbreak{}prod\_\allowbreak{}to\cb Sphere\_\allowbreak{}swap}, \texttt{integral\_\allowbreak{}prod\_\allowbreak{}to\cb Sphere\_\allowbreak{}swap}}{Toolkit/MeasureTheory/SphereIntegrals}
+In a nontrivial finite-dimensional inner product space $E$, the map $(u,\sigma)\mapsto(\abs u\sigma,\hat u)$ preserves
+$\dd u\,\dd\sigma$ (as image measures in $E\times E$); hence $\iint F(\abs u\sigma,\hat u)=\iint F(u,\sigma)$ whenever
+$(u,\sigma)\mapsto F(u,\sigma)$ is integrable on $E\times\Sph$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}prod\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}odd}, \texttt{integral\_\allowbreak{}integral\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}odd}}{FirstOrderTerms}
+At fixed $\vs$, if $F(x,r,t,y)$ is odd in $y$ and $(v,\sigma)\mapsto F(v',\abs{v-\vs},\ip{\widehat{v-\vs}}\sigma,v-v')$
+is integrable, then its integral over $V\times\Sph^{d-1}$ is $0$; also in the iterated order $\int_\sigma\int_v$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}integral\_\allowbreak{}smul\_\allowbreak{}sub\_\allowbreak{}post\cb Vel\_\allowbreak{}eq\_\allowbreak{}zero}}{FirstOrderTerms}
+\textbf{(2.7).} For arbitrary $\Gamma,b,w:\R\to\R$, $\rho:V\to\R$, if
+$(v,\sigma)\mapsto\Gamma(\abs{v-\vs})b(\ip{\widehat{v-\vs}}\sigma)w(\abs{v'-v})\rho(v')(v-v')$ is integrable, then
+$\int_\sigma\int_v(\dots)=0$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}integral\_\allowbreak{}sub\_\allowbreak{}post\cb Vel\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}clm}}{FirstOrderTerms}
+The same for $L(v')(v-v')$ with an arbitrary field of linear maps $L:V\to(V\to_L G)$ ($G$ Banach), e.g.\
+$L(v')=(\tilde F_pf)(v')\nabla(F_lh)(v')$ with $w=\psi(2^l\cdot)$ or $1-\psi(2^l\cdot)$.
+\end{decl}
+\cmp{He uses the change of variables $v\mapsto v'$, smooth $w,\rho$ and forward support. Here the polar exchange
+$(u,\sigma)\mapsto(\abs u\sigma,\hat u)$ suffices; no forward support, any $d$, only absolute integrability, which
+for non-cutoff $b$ with $s\ge1/2$ holds only after angular truncation (He's gap).}
+
+\subsubsection{(2.8): Jacobians and the change of variables \texorpdfstring{$v\mapsto\kappa(v)$}{v -> kappa(v)}}
+\he{$\abs{\partial u_2/\partial v}=(1-\frac\kappa2)^2\{(1-\frac\kappa2)+\frac\kappa2\frac{v-\vs}{\abs{v-\vs}}\cdot\sigma\}$
+for $u_2=\kappa(v)$; $\abs{v-\vs}\sim\abs{u_1-\vs}\sim\abs{u_2-\vs}$.}
+\begin{decl}{\texttt{has\cb Strict\cb FDeriv\cb At\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{det\_\allowbreak{}smul\_\allowbreak{}id\_\allowbreak{}add\_\allowbreak{}smul\cb Right\_\allowbreak{}inner\cb SL}, \texttt{det\_\allowbreak{}fderiv\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}}{Integration/SmulAddNormSmul}
+In a real inner product space $E$ ($n=\dim E$ finite for determinants): at $u\ne0$, $DT_{a,b}(u)h=ah+b\ip{\hat u}h\sigma$,
+and for $a\ne0$, $\det DT_{a,b}(u)=a^{n-1}(a+b\ip{\hat u}\sigma)$ (any $b$, any $\sigma$).
+\end{decl}
+\begin{decl}{\texttt{pow\_\allowbreak{}mul\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}pow\_\allowbreak{}mul\_\allowbreak{}add\_\allowbreak{}mul\_\allowbreak{}inner\_\allowbreak{}div\_\allowbreak{}norm}, \texttt{pow\_\allowbreak{}succ\_\allowbreak{}le\_\allowbreak{}pow\_\allowbreak{}mul\_\allowbreak{}add\_\allowbreak{}mul\_\allowbreak{}inner\_\allowbreak{}div\_\allowbreak{}norm}, \texttt{pow\_\allowbreak{}mul\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}det\_\allowbreak{}fderiv\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{pow\_\allowbreak{}finrank\_\allowbreak{}le\_\allowbreak{}det\_\allowbreak{}fderiv\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}}{Integration/SmulAddNormSmul}
+For $a>0$, $b\ge0$, $u\ne0$: $a^{n-1}(a-b)\le\det DT_{a,b}(u)$ if $\abs\sigma\le1$; $a^n\le\det DT_{a,b}(u)$ if
+$\ip u\sigma\ge0$ (no condition on $\abs\sigma$); with the scalar inequalities behind them.
+\end{decl}
+\begin{decl}{\texttt{injective\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{inj\cb On\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}self}, \texttt{inj\cb On\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{surjective\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}}{Integration/SmulAddNormSmul}
+$T_{a,b}$ is injective for $0\le b<a$, $\abs\sigma\le1$, and bijective if moreover $\abs\sigma=1$; for $0<a$, $0\le b\le a$,
+$\abs\sigma=1$ (including $a=b$, the endpoint $\kappa(v)=v'$) it is injective off the ray $\{\abs u+\ip u\sigma=0\}$.
+\end{decl}
+\begin{decl}{\texttt{smul\cb Add\cb Norm\cb Smul\cb Inv}, \texttt{norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\cb Inv}, \texttt{inner\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\cb Inv}, \texttt{smul\cb Add\cb Norm\cb Smul\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\cb Inv}, \texttt{smul\cb Add\cb Norm\cb Smul\cb Inv\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{Measurable.\allowbreak{}smul\cb Add\cb Norm\cb Smul\cb Inv}}{Integration/SmulAddNormSmul}
+Explicit inverse $T^{-1}_{a,b}(w)=a^{-1}(w-br\sigma)$, $r$ the nonnegative root of $(a^2-b^2)r^2+2b\ip w\sigma r=\abs w^2$; for
+$0\le b<a$, $\abs\sigma=1$: $\abs{T^{-1}w}=r$, $\ip{T^{-1}w}\sigma=(\ip w\sigma-b\abs{T^{-1}w})/a$, and $T^{-1}$ is a two-sided
+inverse; jointly measurable in $(a,b,w)$ (no condition on $a,b$).
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}image\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{lintegral\_\allowbreak{}jacobian\_\allowbreak{}mul\_\allowbreak{}comp\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{lintegral\_\allowbreak{}jacobian\_\allowbreak{}mul\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}eq}, \texttt{integral\_\allowbreak{}jacobian\_\allowbreak{}smul\_\allowbreak{}comp\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{integral\_\allowbreak{}jacobian\_\allowbreak{}smul\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}eq}}{Integration/SmulAddNormSmul}
+For any additive Haar measure: on a measurable $s\not\ni0$ where $T_{a,b}$ is injective ($a\ne0$),
+$\int_{T(s)}g=\int_s\abs{a^{n-1}(a+b\ip{\hat u}\sigma)}g(Tu)\dd u$; for $0\le b<a$, $\abs\sigma=1$ on the whole space,
+$\int J(u)g(Tu)\dd u=\int g$ and $\int J(u)G(u,Tu)\dd u=\int G(T^{-1}w,w)\dd w$, for arbitrary $g,G$ (lower integrals), and
+the same as Bochner integrals with no integrability hypothesis.
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}comp\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}le}}{Integration/SmulAddNormSmul}
+For $0<a$, $0\le b\le a$, $\abs\sigma=1$: $\int_{\ip u\sigma>0}g(Tu)\dd u\le a^{-n}\int g$ (includes $a=b$); for $0\le b<a$:
+$\int_{\ip u\sigma\ge0}G(u,Tu)\dd u\le a^{-n}\int G(T^{-1}w,w)\dd w$.
+\end{decl}
+\begin{decl}{\texttt{det\_\allowbreak{}fderiv\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel}, \texttt{det\_\allowbreak{}fderiv\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}left}}{SegmentGeometry}
+\textbf{(2.8)} in dimension $d$, any $\sigma$, $v\ne\vs$: for $\kappa\ne2$,
+$\det\partial_v(v+\kappa(v'-v))=(1-\frac\kappa2)^{d-1}((1-\frac\kappa2)+\frac\kappa2\ip{\widehat{v-\vs}}\sigma)$; for $\kappa\ne-1$,
+$\det\partial_v(v'+\kappa(v-v'))=(\frac{1+\kappa}2)^{d-1}(\frac{1+\kappa}2+\frac{1-\kappa}2\ip{\widehat{v-\vs}}\sigma)$.
+\end{decl}
+\begin{decl}{\texttt{half\_\allowbreak{}pow\_\allowbreak{}le\_\allowbreak{}det\_\allowbreak{}fderiv\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel}, \texttt{half\_\allowbreak{}pow\_\allowbreak{}le\_\allowbreak{}det\_\allowbreak{}fderiv\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}left}}{SegmentGeometry}
+For $\kappa\in[0,1]$, $v\ne\vs$ and $\ip{v-\vs}\sigma\ge0$, both Jacobians are $\ge2^{-d}$.
+\end{decl}
+\begin{decl}{\texttt{line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}inv}, \texttt{lintegral\_\allowbreak{}jacobian\_\allowbreak{}mul\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}eq}, \texttt{integral\_\allowbreak{}jacobian\_\allowbreak{}smul\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}eq}}{SegmentGeometry}
+For $\abs\sigma=1$, $\kappa\in[0,1)$: $v\mapsto\kappa(v)=v+\kappa(v'-v)$ is inverted by $w\mapsto\vs+T^{-1}_{1-\kappa/2,\kappa/2}(w-\vs)$, and
+$\int J_\kappa(v)G(v,\kappa(v))\dd v=\int G(\kappa^{-1}(w),w)\dd w$ for arbitrary $G$ (lower integral), also as Bochner integrals without integrability.
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}left\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}kernel\_\allowbreak{}mul\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}le}}{SegmentGeometry}
+For $\abs\sigma=1$ and arbitrary nonnegative $F,G,B$: $\int_{\ip{v-\vs}\sigma>0}F(\kappa(v))\dd v\le2^d\int F$ for every $\kappa\in[0,1]$,
+for both parametrizations (including $\kappa(v)=v'$); for $\kappa\in[0,1)$,
+$\int_{\ip{v-\vs}\sigma\ge0}G(v,\kappa(v))\le2^d\int G(\kappa^{-1}w,w)$ and
+$\int_{\cos\theta\ge0}B(\abs{v-\vs},\cos\theta)F(\kappa(v))\le2^d\int B(\abs{\tilde u},\ip{\hat{\tilde u}}\sigma)F(w)\dd w$, $\tilde u=\kappa^{-1}(w)-\vs$.
+\end{decl}
+\begin{decl}{\texttt{continuous\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel}, \texttt{measurable\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}inv}, \texttt{lintegral\_\allowbreak{}Icc\_\allowbreak{}lintegral\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}Icc\_\allowbreak{}lintegral\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}lintegral\_\allowbreak{}Icc\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}le}}{SegmentGeometry}
+$(\kappa,v)\mapsto\kappa(v)$ is continuous and $(\kappa,w)\mapsto\kappa^{-1}(w)$ measurable; integrated over $\kappa\in[0,1]$:
+$\int_0^1\int_{\ip{v-\vs}\sigma>0}F(\kappa,\kappa(v))\le2^d\int_0^1\int F(\kappa,w)$ and the analogue for $G(\kappa,v,\kappa(v))$ (no measurability),
+and with the $\kappa$-integral inside for jointly measurable $F$.
+\end{decl}
+\cmp{(2.8) holds in every dimension; the printed formula is the Jacobian of (2.12), not of (2.6) for which it is
+used (both are $\ge2^{-d}$ on the forward hemisphere). He's inequality form is proved uniformly in $\kappa\in[0,1]$
+including the endpoint.}
+
+\subsubsection{The distance comparisons on p.~22 and the angle comparison \texorpdfstring{$\theta/2\le\tilde\theta\le\theta$}{theta/2 <= theta~ <= theta}}
+\begin{decl}{\texttt{smul\cb Add\cb Norm\cb Smul}, \texttt{Continuous.\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{smul\cb Add\cb Norm\cb Smul\_\allowbreak{}zero}, \texttt{inner\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}left}, \texttt{norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}sq}, \texttt{norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}le}, \texttt{sub\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul}, \texttt{norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}sq\_\allowbreak{}of\_\allowbreak{}add\_\allowbreak{}eq\_\allowbreak{}one}, \texttt{norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}half\_\allowbreak{}le}, \texttt{norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}le\_\allowbreak{}norm}, \texttt{norm\_\allowbreak{}sq\_\allowbreak{}le\_\allowbreak{}two\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}sq}, \texttt{smul\cb Add\cb Norm\cb Smul\_\allowbreak{}sub\_\allowbreak{}self}, \texttt{abs\_\allowbreak{}inner\_\allowbreak{}div\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}one}}{Integration/SmulAddNormSmul}
+Algebra of $w=T_{a,b}(u)=au+b\abs u\sigma$ in a real inner product space: joint continuity; $T(0)=0$; for $\abs\sigma=1$,
+$\ip w\sigma=a\ip u\sigma+b\abs u$ and $\abs w^2=(a^2+b^2)\abs u^2+2ab\abs u\ip u\sigma$; $\abs w\le(a+b)\abs u$ ($a,b\ge0$, $\abs\sigma\le1$);
+$(a-b)\abs u\le\abs w$ ($b\ge0$, $\abs\sigma\le1$); for $a+b=1$, $\abs w^2=\abs u^2-2ab(\abs u^2-\abs u\ip u\sigma)$, the midpoint
+$T_{1/2,1/2}(u)$ has the smallest norm on the segment, $\abs w\le\abs u$ if $a,b\ge0$, $\abs u^2\le2\abs w^2$ if
+$\ip u\sigma\ge0$, and $w-u=b(\abs u\sigma-u)$; $\abs{\ip u\sigma/\abs u}\le1$ for $\abs\sigma=1$.
+\end{decl}
+\begin{decl}{\texttt{norm\_\allowbreak{}post\cb Vel\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment}, \texttt{norm\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment\_\allowbreak{}post\cb Vel}, \texttt{norm\_\allowbreak{}sub\_\allowbreak{}sq\_\allowbreak{}le\_\allowbreak{}two\_\allowbreak{}mul\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment\_\allowbreak{}post\cb Vel}, \texttt{norm\_\allowbreak{}sub\_\allowbreak{}self\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment\_\allowbreak{}post\cb Vel}}{SegmentGeometry}
+For every $w$ on the segment $[v,v']$: $\abs{v'-\vs}\le\abs{w-\vs}$ ($\abs\sigma=1$), $\abs{w-\vs}\le\abs{v-\vs}$
+($\abs\sigma\le1$), $\abs{v-\vs}^2\le2\abs{w-\vs}^2$ ($\abs\sigma=1$, $\ip{v-\vs}\sigma\ge0$; false at $\theta=\pi$),
+$\abs{w-v}\le\abs{v'-v}$.
+\end{decl}
+\begin{decl}{\texttt{inner\_\allowbreak{}div\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}inner\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}div\_\allowbreak{}norm}, \texttt{inner\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}div\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}sqrt}, \texttt{norm\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\_\allowbreak{}sq\_\allowbreak{}mul\_\allowbreak{}one\_\allowbreak{}sub\_\allowbreak{}le}, \texttt{norm\_\allowbreak{}sq\_\allowbreak{}mul\_\allowbreak{}one\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}eight\_\allowbreak{}mul}}{Integration/SmulAddNormSmul}
+For $\abs\sigma=1$: $\ip{\hat u}\sigma\le\ip{\hat w}\sigma$ ($a>0$, $b\ge0$); $\ip{\hat w}\sigma\le\sqrt{(1+\ip{\hat u}\sigma)/2}$ ($b\le a$);
+$\abs w^2(1-\ip{\hat w}\sigma)\le\abs u^2(1-\ip{\hat u}\sigma)$ ($a>0$, $b\ge0$, $a+b\le1$); and
+$\abs u^2(1-\ip{\hat u}\sigma)\le8\abs w^2(1-\ip{\hat w}\sigma)$ ($b\le a$, $a+b=1$, $\ip u\sigma\ge0$).
+\end{decl}
+\begin{decl}{\texttt{inner\_\allowbreak{}div\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}inner\_\allowbreak{}div\_\allowbreak{}norm\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment\_\allowbreak{}post\cb Vel}, \texttt{inner\_\allowbreak{}div\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}sqrt\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment\_\allowbreak{}post\cb Vel}, \texttt{arccos\_\allowbreak{}inner\_\allowbreak{}div\_\allowbreak{}norm\_\allowbreak{}mem\_\allowbreak{}Icc\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment\_\allowbreak{}post\cb Vel}}{SegmentGeometry}
+\textbf{(2.9), $\theta/2\le\tilde\theta\le\theta$.} For $\abs\sigma=1$ and every $w\in[v,v']$, with
+$\cos\theta=\ip{\widehat{v-\vs}}\sigma$, $\cos\tilde\theta=\ip{\widehat{w-\vs}}\sigma$: $\cos\theta\le\cos\tilde\theta\le\cos(\theta/2)$, i.e.\
+$\tilde\theta\in[\theta/2,\theta]$, for every $\sigma$ (no forward hemisphere).
+\end{decl}
+\begin{decl}{\texttt{norm\_\allowbreak{}sub\_\allowbreak{}sq\_\allowbreak{}mul\_\allowbreak{}one\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment\_\allowbreak{}post\cb Vel}, \texttt{norm\_\allowbreak{}post\cb Vel\_\allowbreak{}sub\_\allowbreak{}self\_\allowbreak{}sq\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}mem\_\allowbreak{}segment}}{SegmentGeometry}
+For $w\in[v,v']$: $\abs{w-\vs}^2\sin^2(\tilde\theta/2)\le\abs{v'-v}^2$; and on the forward hemisphere
+$\abs{v'-v}^2\le8\abs{w-\vs}^2\sin^2(\tilde\theta/2)$.
+\end{decl}
+\cmp{He states these comparisons for $d=3$ on the forward hemisphere; here any $d$, and the angle comparison for all $\sigma$.}
+
+\subsubsection{(2.9) and (2.11): angular moments}
+\he{(2.9) $\abs{v-\vs}^{2-2s}\int b(\cos\theta)\sin^2(\theta/2)\psi(2^l\abs{v-\vs}\sin(\theta/2))\dd\sigma$\\
+$\lesssim\abs{u_2-\vs}^{2-2s}\int_0^{\frac832^{-l}\abs{u_2-\vs}^{-1}}b(\cos\theta)\theta^2\sin\tilde\theta\dd\tilde\theta\lesssim2^{-(2-2s)l}$;
+(2.11) $\abs{v-\vs}^{-2s}\int b(\cos\theta)(1-\psi(2^l\abs{v-\vs}\sin(\theta/2)))\dd\sigma\lesssim2^{2sl}$,
+also after the change to $u_2$.}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}Ioc\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}tail}}{NonCutoff/AngularMoments}
+Layer cake: for measurable $g:\R\to[0,\infty]$, $a>0$, $p<a$, $y>0$, if $\int_{(x,y]}g\le Cx^{-p}$ for all $x\in(0,y)$, then
+$\int_{(0,y]}\theta^ag(\theta)\dd\theta\le C\frac a{a-p}y^{a-p}$.
+\end{decl}
+\begin{decl}{\texttt{angular\cb Moment\cb Const}, \texttt{angular\cb Moment\cb Const\_\allowbreak{}nonneg}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}Ioc\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le}}{NonCutoff/AngularMoments}
+$\cds$ (see \S\ref{sec:conv}), nonnegative for $s<1$. Under the tail bound $(s,C)$: for $a>0$, $a>2s$, $y\in(0,\pi]$,
+$\int_0^y\theta^a\sin^{d-2}\theta\,b(\cos\theta)\dd\theta\le C\frac a{a-2s}y^{a-2s}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}min\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}min\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}le}}{NonCutoff/AngularMoments}
+Tail bound $(s,C)$, $d\ge2$, $s<1$: for unit $e$ and $\rho>0$,
+$\int b(\ip e\sigma)\min(\frac{1-\ip e\sigma}2,\rho^2)\dd\sigma\le C\cds\rho^{2-2s}$; in collision variables, for all $z$ and $r>0$,
+$\int b(\ip{\hat z}\sigma)\min(\abs{v'-v}^2,r^2)\dd\sigma\le C\cds r^{2-2s}\abs z^{2s}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}le\_\allowbreak{}mul\_\allowbreak{}sq\_\allowbreak{}le}}{NonCutoff/AngularMoments}
+\textbf{(2.9), small deviations.} $\int_{\abs{v'-v}\le r}b(\ip{\hat z}\sigma)\abs{v'-v}^2\dd\sigma\le C\cds r^{2-2s}\abs z^{2s}$ ($d\ge2$, $s<1$, $r>0$).
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}gt\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}angular\cb Truncation\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}arccos\_\allowbreak{}rpow\_\allowbreak{}le}}{NonCutoff/AngularMoments}
+\textbf{(2.11).} $\int_{\abs{v'-v}>r}b(\ip{\hat z}\sigma)\dd\sigma\le C\cds r^{-2s}\abs z^{2s}$ ($d\ge2$, $s<1$, $r>0$);
+$\int b_\eps(\ip e\sigma)\dd\sigma\le C\Sa\eps^{-2s}$ ($\eps>0$, no $s<1$); and for $a>0$, $a>2s$:
+$\int b(\ip e\sigma)\theta^a\dd\sigma\le C\Sa\frac a{a-2s}\pi^{a-2s}$.
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}to\cb Sphere\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\cb Inv}, \texttt{lintegral\_\allowbreak{}to\cb Sphere\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\cb Inv\_\allowbreak{}le}}{Integration/SmulAddNormSmul}
+Zonal substitution $\tilde\theta\mapsto\theta$ at a fixed image point $w\ne0$ ($\dim E\ge2$, $0\le b<a$): with $u=T^{-1}_{a,b}(w)$,
+$q(\theta)=\sqrt{a^2+2ab\cos\theta+b^2}$, for jointly measurable $f\ge0$,
+$\int_\sigma f(\ip{\hat u}\sigma,\abs u)\dd\sigma=\Sa\int_0^\pi(\frac{a\sin\theta}q)^{n-2}\frac{a(a+b\cos\theta)}{q^2}f(\cos\theta,\abs w/q)\dd\theta$;
+if moreover $f(t,\cdot)=0$ for $t\in(-1,0)$, then $\int_\sigma f(\ip{\hat u}\sigma,\abs u)\le\int_\sigma f(\ip e\sigma,\abs w/q(\ip e\sigma))$ for every unit $e$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\cb Inv\_\allowbreak{}le}}{NonCutoff/SegmentMoments}
+\textbf{(2.9) after the change to a segment point.} Tail bound $(s,C)$, forward support, $d\ge2$, $s<1$,
+$0\le b<a$, $a+b=1$, any $w$; $\abs\psi\le M$, $\psi=0$ on $(R,\infty)$, $R,r>0$. With $u=T^{-1}_{a,b}(w)$, $\cos\theta=\ip{\hat u}\sigma$:
+$\int b(\cos\theta)\sin^2(\theta/2)\abs{\psi(r\abs u\sin(\theta/2))}\abs u^{2-2s}\dd\sigma\le C\,2^{1-s}\cds M(R/r)^{2-2s}$, uniformly in $w,a,b$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}smul\cb Add\cb Norm\cb Smul\cb Inv\_\allowbreak{}gt\_\allowbreak{}le}}{NonCutoff/SegmentMoments}
+\textbf{(2.11) after the change.} Same setting with $0\le s<1$, $r>0$:
+$\int\one_{r<\abs u\sin(\theta/2)}b(\cos\theta)\abs u^{-2s}\dd\sigma\le C2^s\cds r^{-2s}$.
+\end{decl}
+\cmp{He uses the pointwise bound (A2); here only the integrated tail bound (and forward support after the change of
+variables), any $d$, explicit constants uniform in the segment point, the truncation and the parameters $a,b$.
+He's smooth $\psi(2^l\cdot)$ is replaced by any bounded measurable compactly supported profile, or by the sharp cutoff.}
+
+\subsubsection{(2.13): azimuthal symmetry and the \texorpdfstring{$U$}{U}-vector}
+\he{$\int b(\ip{\hat z}\sigma)(v-v')\psi(2^m\abs{v-v'})\dd\sigma=\int b\frac{1-\ip{\hat z}\sigma}2\psi(\dots)\dd\sigma\,z$ and
+$2^{(2-2s)m}\abs z^{-2s}\abs{\int\dots}\lesssim\abs z^{-1}$; $U(v)=2^{(2-2s)m}\abs v^{-2s}v\int b\frac{1-\ip{\hat v}\sigma}2\psi(\dots)\dd\sigma$, $\abs U\lesssim\abs v^{-1}$.}
+\begin{decl}{\texttt{integral\_\allowbreak{}to\cb Sphere\_\allowbreak{}smul\_\allowbreak{}sub\_\allowbreak{}inner\_\allowbreak{}smul\_\allowbreak{}eq\_\allowbreak{}zero}, \texttt{integral\_\allowbreak{}to\cb Sphere\_\allowbreak{}smul\_\allowbreak{}sub\_\allowbreak{}eq}}{Toolkit/MeasureTheory/SphereIntegrals}
+For unit $e$ and \emph{any} $F$: $\int F(\ip e\sigma)(\sigma-\ip e\sigma e)\dd\sigma=0$; if
+$\sigma\mapsto F(\ip e\sigma)(e-\sigma)$ is integrable, $\int F(\ip e\sigma)(e-\sigma)\dd\sigma=(\int F(\ip e\sigma)(1-\ip e\sigma))\,e$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}smul\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}zero\_\allowbreak{}eq}, \texttt{integral\_\allowbreak{}mul\_\allowbreak{}smul\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}zero\_\allowbreak{}eq}}{FirstOrderTerms}
+For $z=v-\vs$ and $g$ (resp.\ $b,\psi$) such that the vector integrand is integrable:
+$\int g(\ip{\hat z}\sigma)(v-v')\dd\sigma=(\int g(\ip{\hat z}\sigma)\frac{1-\ip{\hat z}\sigma}2\dd\sigma)z$ and
+$\int b(\ip{\hat z}\sigma)\psi(\abs{v-v'})(v-v')\dd\sigma=(\int b\frac{1-\ip{\hat z}\sigma}2\psi(\abs{v-v'})\dd\sigma)z$.
+\end{decl}
+\begin{decl}{\texttt{scaled\cb Momentum\cb Transfer}, \texttt{smul\_\allowbreak{}integral\_\allowbreak{}smul\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}zero\_\allowbreak{}eq\_\allowbreak{}scaled\cb Momentum\cb Transfer}}{NonCutoff/ScaledMomentumTransfer}
+\[U_r(z)=r^{2-2s}\abs z^{-2s}\Big(\int b(\ip{\hat z}\sigma)\frac{1-\ip{\hat z}\sigma}2\psi(r\abs{z^-})\dd\sigma\Big)z\]
+(He's $U$ with $r=2^m$); it equals $r^{2-2s}\abs z^{-2s}\int b\,\psi(r\abs{v-v'})(v-v')\dd\sigma$ whenever that vector integral converges absolutely.
+\end{decl}
+\begin{decl}{\texttt{norm\_\allowbreak{}scaled\cb Momentum\cb Transfer\_\allowbreak{}le}}{NonCutoff/ScaledMomentumTransfer}
+Tail bound $(s,C)$, $d\ge2$, $s<1$, $\abs\psi\le M$, $\psi=0$ on $(R,\infty)$, $R>0$ (no measurability of $\psi$): for all $r>0$, $z$,
+$\abs{U_r(z)}\le MC\cds R^{2-2s}\abs z^{-1}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}norm\_\allowbreak{}scaled\_\allowbreak{}integral\_\allowbreak{}displacement\_\allowbreak{}cutoff\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}le}}{NonCutoff/TruncatedFirstMoment}
+Same hypotheses plus $\psi$ measurable, $\eps>0$, $r>0$, $z\ne0$: for the truncation $b_\eps$ (whose vector integral converges),
+$\abs{r^{2-2s}\abs z^{-2s}\int b_\eps(\ip{\hat z}\sigma)\psi(r\abs{z^-})z^-\dd\sigma}\le MC\cds R^{2-2s}\abs z^{-1}$, uniformly in $\eps$.
+\end{decl}
+\cmp{Equal content, any $d$, under the tail bound only. The vector identity is proved whenever the left side converges
+absolutely; for $s\ge1/2$ this needs the truncation, and the bound is uniform in it (He's gap in (2.13)).}
+
+\subsection{Proposition 2.2(i): regular kinetic blocks in a frequency window}\label{sec:prop22i}
+\he{For $\varpi\in(0,1]$, $N\in\N$, $A^\varpi_k=(\tilde F_p\Phi^\gamma_k)\abs v^{2\varpi}$: for $k\ge0$,\\
+$\norm{A^\varpi_k}_{L^\infty}\lesssim2^{k(\gamma+\frac32-N)}2^{-pN}\norm{\Phi^\gamma_0}_{H^{N+2}}\norm\varphi^N_{W^{2,\infty}}$; for
+$\gamma=0$ and $k=-1$:\\ $\norm{A^\varpi_{-1}}_{L^\infty}\lesssim2^{-pN}\norm\psi_{H^{N+2}}\norm\varphi^N_{W^{2,\infty}}$.}
+
+\subsubsection*{Generic Fourier decay}
+\begin{decl}{\texttt{cont\cb Diff\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}of\_\allowbreak{}eventually\cb Eq\_\allowbreak{}zero}, \texttt{pow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}rescaled\_\allowbreak{}le}}{Fourier/LocalizedPowers}
+If $\varphi\in C^N$ vanishes near $0$, then $\abs v^\gamma\varphi\in C^N$ (any real $\gamma$). If moreover $\varphi$ has compact support
+and $r>0$: $(2\pi)^N(r\abs\xi)^N\abs{\Fo(\abs v^\gamma\varphi(v/r))(\xi)}\le r^{\gamma+n}\int\norm{D^N(\abs u^\gamma\varphi(u))}\dd u$.
+\end{decl}
+\begin{decl}{\texttt{Fourier\cb Decay\cb Top\cb Order.\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}le}}{Fourier/FourierDecayTopOrder}
+For $0\le a\le N$ and $f\in C^N$ with $D^nf\in L^1$ for $n\le N$ (values in a complex normed space):
+$\abs w^a\abs{\Fo^{-1}f(w)}\le\int\abs f+\int\norm{D^Nf}$ for every $w$.
+\end{decl}
+\begin{decl}{\texttt{Fourier\cb Decay\cb Top\cb Order.\allowbreak{}exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}dilate\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}support\_\allowbreak{}lower\_\allowbreak{}bound}, \texttt{Fourier\cb Decay\cb Top\cb Order.\allowbreak{}exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}dilate\_\allowbreak{}le}}{Fourier/AnnularMultipliers}
+For Schwartz $m,f$ with $m$ compactly supported and $\abs\xi\ge r>0$ on $\operatorname{tsupp}m$ (resp.\ $r=1$), and $n\in\N$:
+there is $C$ with $\abs x^a\abs{\Fo^{-1}(m\cdot f(\rho\,\cdot))(x)}\le C\rho^{-n}$ for all $\rho\ge1$, $a\in[0,2]$, $x$.
+\end{decl}
+\begin{decl}{\texttt{Fourier\cb Decay\cb Top\cb Order.\allowbreak{}exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}dilate\_\allowbreak{}mul\_\allowbreak{}dilate\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}support\_\allowbreak{}lower\_\allowbreak{}bound}, \texttt{Fourier\cb Decay\cb Top\cb Order.\allowbreak{}exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}dilate\_\allowbreak{}mul\_\allowbreak{}dilate\_\allowbreak{}le}}{Fourier/AnnularMultipliers}
+Same hypotheses: $\abs x^a\abs{\Fo^{-1}(m(\cdot/N)f(L\,\cdot))(x)}\le C/(L^{\dim V+n}N^n)$ for all $L,N\ge1$, $a\in[0,2]$, $x$.
+\end{decl}
+\begin{decl}{\texttt{Fourier\cb Decay\cb Top\cb Order.\allowbreak{}tendsto\_\allowbreak{}fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}smul\_\allowbreak{}of\_\allowbreak{}eq\_\allowbreak{}one}, \texttt{Fourier\cb Decay\cb Top\cb Order.\allowbreak{}exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}smul\_\allowbreak{}mul\_\allowbreak{}le}}{Fourier/AnnularMultipliers}
+For Schwartz $m,f$: if $m(0)=1$ then $\Fo^{-1}(m(t\cdot)f)(x)\to\Fo^{-1}f(x)$ as $t\to0$; and there is $C$ with
+$\abs x^a\abs{\Fo^{-1}(m(t\cdot)f)(x)}\le C$ for all $t\in[0,1]$, $a\in[0,2]$, $x$.
+\end{decl}
+
+\subsubsection*{The kinetic statements}
+\begin{decl}{\texttt{exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}annular\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/RegularKineticWindow}
+For Schwartz $m$ compactly supported with $\abs\xi\ge r>0$ on its support, $\varphi$ Schwartz, compactly supported, vanishing
+near $0$, real $\gamma$, $n\in\N$: there is $C\ge0$ with
+$\abs v^a\abs{\Fo^{-1}(m(\cdot/N)\Fo\Phi_L)(v)}\le CL^{\gamma-n}N^{-n}$ for all $L,N\ge1$, $a\in[0,2]$, $v$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}window\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/RegularKineticWindow}
+\textbf{Prop.~2.2(i), $k\ge0$, annular windows.} For a cutoff $\chi$, $\varphi$ as above, $\gamma$, $n$: there is $C\ge0$ such that
+for all $j,k\in\N$, $a\in[0,2]$, $v$, with $L=2^k$, $N=2^j$ and $m=\sum_{i\in\mathrm{window}(j+2)}\theta_i$:
+$\abs v^a\abs{\Fo^{-1}(m\Fo\Phi_L)(v)}\le CL^{\gamma+d/2-n}N^{-n}$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}window\_\allowbreak{}schwartz\_\allowbreak{}le}}{NonCutoff/RegularKineticWindow}
+\textbf{Prop.~2.2(i), $\gamma=0$, $k=-1$.} For any Schwartz $\varphi$ and $n$: there is $C$ with
+$\abs v^a\abs{\Fo^{-1}(m_j\Fo\varphi)(v)}\le C(2^{j-2})^{-n}$ for \emph{every} window $m_j=\sum_{i\in\mathrm{window}(j)}\theta_i$
+(natural subtraction, so the low windows $j\le2$ get $C$), $a\in[0,2]$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/RegularKineticWindow}
+\textbf{Replacement for low-containing windows.} For any Schwartz $m$ (e.g.\ a window containing the low block) and $\varphi$
+as above: there is $C$ with $\abs v^a\abs{\Fo^{-1}(m\Fo\Phi_L)(v)}\le CL^{\gamma+a}$ for all $L\ge1$, $a\in[0,2]$, $v$.
+\end{decl}
+\begin{decl}{\texttt{tendsto\_\allowbreak{}fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}rescaled}}{NonCutoff/RegularKineticWindow}
+\textbf{Counterexample to Prop.~2.2(i) as printed.} If $m(0)=1$ and $\varphi$ as above, then for every $v$,
+$L^{-\gamma}\Fo^{-1}(m\Fo\Phi_L)(Lv)\to\abs v^\gamma\varphi(v)$ as $L\to\infty$.
+\end{decl}
+\cmp{For annular windows the rate is He's $2^{k(\gamma+3/2-N)}2^{-pN}$ (with $d=3$), with a constant depending on the
+fixed cutoffs rather than He's explicit Sobolev norms. For windows containing the lowest block He's bound is false; the
+Lean files give the physical-scale bound $L^{\gamma+2\varpi}$, and the separated interactions avoid the issue by the
+independent annular cutoff of \S\ref{sec:23} (\texttt{exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}dyadic\_\allowbreak{}annular\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}).}
+
+\subsection{Proposition 2.2(ii): the singular low block}\label{sec:prop22ii}
+\he{$B^\varpi_{-1}=(\tilde F_p\Phi^\gamma_{-1})\abs v^{2\varpi}-\tilde F_p\Phi^{\gamma+2\varpi}_{-1}$. If $\gamma+2\varpi>0$:
+$\abs{B^\varpi_{-1}}\le\abs{B_1}+\abs{B_2}$, $\norm{B_1}_{L^2}\le2^{-(\eta_1+\frac32)p}$, $\norm{B_2}_{L^\infty}\lesssim2^{-\eta_1p}$,
+$\eta_1=\min(\gamma+2\varpi,1)$. If $\gamma+2\varpi>-1$: $\norm{B^\varpi_{-1}}_{L^2}\lesssim2^{-(\eta_2+\frac12)p}$ with $\eta_2=\frac12$,
+$\frac12-\frac{\log_2p}p$, $\gamma+2\varpi+1$ for $\gamma+2\varpi>-\frac12$, $=-\frac12$, $\in(-1,-\frac12)$.}
+
+\subsubsection*{Radial integrals, kernels and Young}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}annulus\_\allowbreak{}norm\_\allowbreak{}rpow}, \texttt{lintegral\_\allowbreak{}eq\_\allowbreak{}ball\_\allowbreak{}add\_\allowbreak{}annulus\_\allowbreak{}of\_\allowbreak{}support\_\allowbreak{}subset\_\allowbreak{}closed\cb Ball}}{Toolkit/MeasureTheory/RadialIntegrals}
+For an additive Haar measure $\mu$ on a nontrivial finite-dimensional normed space ($n=\dim$) and $0<a\le R$:
+$\int_{a<\abs x\le R}\abs x^b\dd\mu=n\mu(B_1)\cdot A$ with $A=\log(R/a)$ if $n+b=0$, else $(R^{n+b}-a^{n+b})/(n+b)$;
+and for measurable $F\ge0$ supported in $\bar B_R$: $\int F=\int_{B_r}F+\int_{r<\abs x\le R}F$.
+\end{decl}
+\begin{decl}{\texttt{annulus\_\allowbreak{}rpow\_\allowbreak{}factor\_\allowbreak{}le}, \texttt{rpow\_\allowbreak{}neg\_\allowbreak{}mul\_\allowbreak{}max\_\allowbreak{}rpow\_\allowbreak{}le}, \texttt{rpow\_\allowbreak{}mul\_\allowbreak{}sqrt\_\allowbreak{}annulus\_\allowbreak{}rpow\_\allowbreak{}factor\_\allowbreak{}le}, \texttt{rpow\_\allowbreak{}mul\_\allowbreak{}sqrt\_\allowbreak{}annulus\_\allowbreak{}rpow\_\allowbreak{}factor\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}one\_\allowbreak{}le}}{Toolkit/MeasureTheory/RadialIntegrals}
+With $A_q(N,R)=\log(RN)$ if $q=0$, $(R^q-N^{-q})/q$ otherwise ($N,R>0$): $A_q\le R^q/q$, $\log R+\log N$, $N^{-q}/(-q)$ for
+$q>0$, $=0$, $<0$; for $N\ge1$, $a\ge1$: $N^{-a}\max(N^{-q},R^q)\le\max(1,R^q)N^{-\min(a+q,1)}$; for $R\ge1$ there is $C$ with
+$N^{-a}\sqrt{A_q}\le C\,(N^{-a-q/2},\ N^{-a}\sqrt{1+\log N},\ N^{-a})$ for $q<0,=0,>0$, all $N\ge1$; and if $a\ge1$,
+$\le C\,\mathrm{rate}(a+q/2,N)$ where $\mathrm{rate}(b,N)=N^{-b}$, $N^{-1}\sqrt{1+\log N}$, $N^{-1}$ for $b<1$, $=1$, $>1$.
+\end{decl}
+\begin{decl}{\texttt{Besov.\allowbreak{}Cutoff.\allowbreak{}fourier\cb Inv\_\allowbreak{}sum\_\allowbreak{}window\_\allowbreak{}block\cb Schwartz}, \texttt{Besov.\allowbreak{}Cutoff.\allowbreak{}sum\_\allowbreak{}window\_\allowbreak{}block\cb Schwartz\_\allowbreak{}eq\_\allowbreak{}low\cb Schwartz}, \texttt{Besov.\allowbreak{}Cutoff.\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}sum\_\allowbreak{}window}}{LittlewoodPaley/Blocks}
+$\Fo^{-1}\sum_{i\in\mathrm{window}(j+2)}\theta_i$ is the scaled kernel of $\chi_{\mathrm{low},3}-\chi_{\mathrm{low},0}$ at scale $2^j$; for $j\le1$,
+$\sum_{\mathrm{window}(j)}\theta_i=\chi_{\mathrm{low},j+1}$; and
+$\norm{\abs x^a\abs{\Fo^{-1}\sum_{\mathrm{window}(j+2)}\theta_i}}_{L^s}=(2^j)^{n(1-1/s)-a}\norm{\abs x^a\abs{\Fo^{-1}(\chi_{\mathrm{low},3}-\chi_{\mathrm{low},0})}}_{L^s}$, any $s,a$.
+\end{decl}
+\begin{decl}{\texttt{Fourier\cb Schwartz.\allowbreak{}mem\cb Lp\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}schwartz}, \texttt{Fourier\cb Schwartz.\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}scaled\cb Kernel}}{Toolkit/HarmonicAnalysis/Schwartz/ScaledSchwartzKernel}
+For Schwartz $f$ and $a\ge0$, $\abs x^a\abs f\in L^s$ for every $s$; for $N>0$:
+$\norm{\abs x^a\abs{K_N}}_{L^s}=N^{n(1-1/s)-a}\norm{\abs x^a\abs{\Fo^{-1}m}}_{L^s}$ (any real $a$).
+\end{decl}
+\begin{decl}{\texttt{Young\cb Convolution.\allowbreak{}enorm\_\allowbreak{}convolution\_\allowbreak{}eq\_\allowbreak{}lintegral\_\allowbreak{}of\_\allowbreak{}nonneg}, \texttt{Young\cb Convolution.\allowbreak{}ae\_\allowbreak{}enorm\_\allowbreak{}convolution\_\allowbreak{}eq\_\allowbreak{}lintegral\_\allowbreak{}of\_\allowbreak{}nonneg}}{Toolkit/MeasureTheory/Convolution/YoungInequality}
+For real $k,f\ge0$: if $k*f$ exists at $x$, $\abs{k*f(x)}=\int k(x-y)f(y)\dd y$; this holds a.e.\ when $k\in L^r$, $f\in L^p$,
+$1\le p,r$, $q>0$, $1/p+1/r=1+1/q$.
+\end{decl}
+
+\subsubsection*{The power commutator for a general kernel}
+In this group $E$ is a nontrivial finite-dimensional real inner product space, $n=\dim E$, $\varphi:E\to\mathbb C$ measurable with
+$\abs\varphi\le M$, and the commutator is $\mathcal C_\kappa(v)=\int\kappa(v-y)\abs y^\gamma\varphi(y)(\abs v^p-\abs y^p)\dd y$.
+\begin{decl}{\texttt{integrable\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}of\_\allowbreak{}support\_\allowbreak{}subset\_\allowbreak{}ball}, \texttt{lintegral\_\allowbreak{}ball\_\allowbreak{}enorm\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}annulus\_\allowbreak{}enorm\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}sq\_\allowbreak{}le}}{Fourier/LocalizedPowers}
+For $\gamma>-n$ and $\operatorname{supp}\varphi\subset B_R$: $\abs v^\gamma\varphi\in L^1$; $\int_{B_r}\abs{\abs v^\gamma\varphi}\le
+M\frac{nr^{n+\gamma}}{n+\gamma}\abs{B_1}$ ($r>0$); and for $0<a\le R$, $\int_{a<\abs v\le R}\abs{\abs v^\gamma\varphi}^2\le M^2n\abs{B_1}A_{n+2\gamma}$.
+\end{decl}
+\begin{decl}{\texttt{e\cb Lp\cb Norm\_\allowbreak{}convolution\_\allowbreak{}indicator\_\allowbreak{}ball\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}convolution\_\allowbreak{}indicator\_\allowbreak{}annulus\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}convolution\_\allowbreak{}indicator\_\allowbreak{}annulus\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le\_\allowbreak{}top}}{Fourier/LocalizedPowers}
+For a.e.-measurable real $k$: $\norm{k*(\one_{B_r}\abs{\abs v^\gamma\varphi})}_{L^2}\le\norm k_{L^2}M\frac{nr^{n+\gamma}}{n+\gamma}\abs{B_1}$ ($\gamma>-n$, $r>0$);
+$\norm{k*(\one_{a<\abs v\le R}\abs{\abs v^\gamma\varphi})}_{L^2}\le\norm k_{L^1}(M^2n\abs{B_1}A_{n+2\gamma})^{1/2}$;
+and $\norm{k*(\one_{r<\abs v\le R}\cdots)}_{L^\infty}\le\norm k_{L^1}M\max(r^\gamma,R^\gamma)$ (no measurability of $\varphi$).
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}integral\_\allowbreak{}eq}, \texttt{enorm\_\allowbreak{}integral\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}le}}{Fourier/LocalizedPowers}
+If $y\mapsto\kappa(v-y)\Phi(y)$ and $y\mapsto\kappa(v-y)\Phi(y)\abs y^p$ are integrable, the commutator is the single integral
+$\int\kappa(v-y)\Phi(y)(\abs v^p-\abs y^p)$; for $0<p\le2$ its modulus is at most
+$\int\abs{\kappa(v-y)}\abs{\Phi(y)}\,[\abs{v-y}\abs y^{p-1}$ if $p\le1$, $p(\abs{v-y}\abs y^{p-1}+\abs{v-y}^p)$ if $p>1]$ (Prop.~2.1).
+\end{decl}
+\begin{decl}{\texttt{enorm\_\allowbreak{}integral\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}ball\_\allowbreak{}add\_\allowbreak{}annulus}, \texttt{ae\_\allowbreak{}ball\_\allowbreak{}add\_\allowbreak{}annulus\_\allowbreak{}power\_\allowbreak{}eq\_\allowbreak{}convolution}}{Fourier/LocalizedPowers}
+For measurable $\kappa,\varphi$, $\operatorname{supp}\varphi\subset\bar B_R$, $0<p\le2$: $\abs{\mathcal C_\kappa(v)}\le\mathcal B_{1,\gamma+p-1}$ ($p\le1$) or
+$p(\mathcal B_{1,\gamma+p-1}+\mathcal B_{p,\gamma})$, where $\mathcal B_{a,q}$ is the sum of the ball ($\abs y<r$) and annulus ($r<\abs y\le R$)
+integrals of $\abs{\kappa(v-y)}\abs{v-y}^a\abs y^q\abs{\varphi(y)}$; for Schwartz $\kappa$, $a\ge0$, $\gamma>-n$, $0<r\le R$, these
+lower integrals equal the two positive convolutions a.e.
+\end{decl}
+\begin{decl}{\texttt{e\cb Lp\cb Norm\_\allowbreak{}integral\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}le}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}integral\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}ne\_\allowbreak{}top}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}integral\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}near\_\allowbreak{}add\_\allowbreak{}far}}{Fourier/LocalizedPowers}
+For Schwartz $\kappa$, $0<r\le R$, $\operatorname{supp}\varphi\subset\bar B_R$, $0<p\le2$, $\gamma>-n$, $\gamma+p-1>-n$:
+$\norm{\mathcal C_\kappa}_{L^2}$ is bounded by the corresponding sums of $L^2$ norms of the near and far convolutions of
+$k_a=\abs x^a\abs\kappa$ with $\abs y^q\abs\varphi$; it is finite (when $R\ge1$); and $\abs{\mathcal C_\kappa}\le\abs{B_1}+\abs{B_2}$ a.e.\
+with $\norm{B_1}_{L^2}$ bounded by the near $L^2$ norms and $\norm{B_2}_{L^\infty}$ by the far $L^\infty$ norms.
+\end{decl}
+
+\subsubsection*{Scaled kernels}
+In this group $V$ is as above and $K_N$ is the scaled kernel of a Schwartz symbol $m$, $K_0=\Fo^{-1}m$.
+\begin{decl}{\texttt{rpow\_\allowbreak{}neg\_\allowbreak{}le\_\allowbreak{}scaled\cb Power\cb Commutator\cb Rate}, \texttt{scaled\cb Power\cb Commutator\cb Rate\_\allowbreak{}le\_\allowbreak{}rpow}}{Fourier/ScaledPowerCommutator}
+For $N\ge1$: $N^{-b}\le\mathrm{rate}(b,N)\le2N^{-\min(b,3/4)}$.
+\end{decl}
+\begin{decl}{\texttt{e\cb Lp\cb Norm\_\allowbreak{}scaled\cb Kernel\_\allowbreak{}convolution\_\allowbreak{}ball\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}le}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}scaled\cb Kernel\_\allowbreak{}convolution\_\allowbreak{}annulus\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}le}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}scaled\cb Kernel\_\allowbreak{}convolution\_\allowbreak{}annulus\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}top}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}scaled\cb Kernel\_\allowbreak{}convolution\_\allowbreak{}annulus\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}le}}{Fourier/ScaledPowerCommutator}
+For $N>0$: $\norm{(\abs x^a\abs{K_N})*(\one_{B_{1/N}}\abs{\abs v^\gamma\varphi})}_{L^2}\le N^{-a-\gamma-n/2}\norm{\abs x^a\abs{K_0}}_{L^2}M\frac n{n+\gamma}\abs{B_1}$ ($\gamma>-n$);
+for $N^{-1}\le R$ the far term is $\le N^{-a}\norm{\abs x^aK_0}_{L^1}(M^2n\abs{B_1}A_{n+2\gamma}(N,R))^{1/2}$ in $L^2$ and
+$\le N^{-a}\norm{\abs x^aK_0}_{L^1}M\max(N^{-\gamma},R^\gamma)$ in $L^\infty$; for $a\ge1$, $R\ge1$ there is $C$ with far $L^2$ term
+$\le C\,\mathrm{rate}(a+\gamma+n/2,N)$ for all $N\ge1$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}scaled\cb Kernel\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}scaled\cb Kernel\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}near\_\allowbreak{}add\_\allowbreak{}far}}{Fourier/ScaledPowerCommutator}
+For $R\ge1$, $\operatorname{supp}\varphi\subset\bar B_R$, $0<p\le2$, $\gamma>-n$: if $\gamma+p-1>-n$ there is $C$ with
+$\norm{\mathcal C_{K_N}}_{L^2}\le C\,\mathrm{rate}(\gamma+p+n/2,N)$ for all $N\ge1$; if $\gamma+p>0$ there are $C,D$ such that for all
+$N\ge1$, $\abs{\mathcal C_{K_N}}\le\abs{B_1}+\abs{B_2}$ a.e.\ with $\norm{B_1}_{L^2}\le CN^{-b-n/2}$, $\norm{B_2}_{L^\infty}\le DN^{-b}$, $b=\min(\gamma+p,1)$.
+\end{decl}
+\begin{decl}{\texttt{e\cb Lp\cb Norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}dilate\_\allowbreak{}mul\_\allowbreak{}le}, \texttt{fourier\cb Inv\_\allowbreak{}dilate\_\allowbreak{}mul\_\allowbreak{}fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}eq\_\allowbreak{}integral}}{Fourier/ScaledPowerLocalization}
+For $N>0$, measurable $F$ with $\abs F\le A$ where $m(\cdot/N)\ne0$: $\norm{\Fo^{-1}(m(\cdot/N)F)}_{L^2}\le AN^{n/2}\norm m_{L^2}$. If
+$\abs v^\gamma\varphi$, $\abs v^{\gamma+p}\varphi\in L^1$, then with $W_q=\Fo^{-1}(m(\cdot/N)\Fo(\abs y^q\varphi))$:
+$W_\gamma(v)\abs v^p-W_{\gamma+p}(v)=\mathcal C_{K_N}(v)$.
+\end{decl}
+
+\subsubsection*{Dyadic windows, library cutoff}
+Here $d$ is any positive dimension, $N=2^j$, $K=\Fo^{-1}\sum_{i\in\mathrm{window}(j+2)}\theta_i$, $K_0=\Fo^{-1}(\chi_{\mathrm{low},3}-\chi_{\mathrm{low},0})$.
+\begin{decl}{\texttt{e\cb Lp\cb Norm\_\allowbreak{}window\_\allowbreak{}convolution\_\allowbreak{}near\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}window\_\allowbreak{}convolution\_\allowbreak{}annulus\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}window\_\allowbreak{}convolution\_\allowbreak{}annulus\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le\_\allowbreak{}top}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}window\_\allowbreak{}convolution\_\allowbreak{}annulus\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/DyadicKineticFactor}
+The four estimates of the previous group with $K_N=K$ (near: $\gamma>-d$; far $L^2$: $R\ge N^{-1}$; far $L^\infty$: no hypothesis;
+uniform far rate: $a\ge1$, $R\ge1$), $\varphi$ measurable and bounded.
+\end{decl}
+\begin{decl}{\texttt{e\cb Lp\cb Norm\_\allowbreak{}window\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}window\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}window\_\allowbreak{}localized\cb Power\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}near\_\allowbreak{}add\_\allowbreak{}far}, \texttt{inv\_\allowbreak{}mul\_\allowbreak{}max\_\allowbreak{}rpow\_\allowbreak{}le}}{NonCutoff/DyadicKineticFactor}
+For $\varphi$ measurable, bounded, supported in $\bar B_R$, $0<p\le2$, $\gamma>-d$, $\gamma+p-1>-d$: an explicit bound for
+$\norm{\mathcal C_K}_{L^2}$ at each $j$ ($R\ge2^{-j}$), and $\norm{\mathcal C_K}_{L^2}\le C\,\mathrm{rate}(\gamma+p+d/2,2^j)$ uniformly in $j$ ($R\ge1$);
+if $\gamma+p>0$, the near/far split with $\norm{B_1}_{L^2}\le CN^{-b-d/2}$, $\norm{B_2}_{L^\infty}\le DN^{-b}$, $b=\min(\gamma+p,1)$;
+and $N^{-1}\max(N^{1-\beta},R^{\beta-1})\le\max(1,R^{\beta-1})N^{-\min(\beta,1)}$ for $N\ge1$.
+\end{decl}
+\begin{decl}{\texttt{commutator\cb L2Rate}, \texttt{window\cb Low\cb Kinetic\cb Commutator}, \texttt{window\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power\_\allowbreak{}sub\_\allowbreak{}eq\_\allowbreak{}integral}}{NonCutoff/DyadicKineticFactor}
+$\mathrm{rate}(b,N)$ as above. $B_{j}(v)=W_\gamma(v)\abs v^p-W_{\gamma+p}(v)$ with $W_q=\Fo^{-1}(m_j\Fo(\abs y^q\chi_{\mathrm{low},0}))$,
+$m_j=\sum_{i\in\mathrm{window}(j)}\theta_i$ (He's $B^\varpi_{-1}$, $p=2\varpi$). For $\gamma>-d$, $p>0$ and every $j$ (including the low windows),
+$B_j=\mathcal C_{\Fo^{-1}m_j}$ pointwise.
+\end{decl}
+\begin{decl}{\texttt{e\cb Lp\cb Norm\_\allowbreak{}window\cb Low\cb Kinetic\cb Commutator\_\allowbreak{}ne\_\allowbreak{}top}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}window\cb Low\cb Kinetic\cb Commutator\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}window\cb Low\cb Kinetic\cb Commutator\_\allowbreak{}le\_\allowbreak{}add}}{NonCutoff/DyadicKineticFactor}
+\textbf{Prop.~2.2(ii).} For $0<p\le2$, $\gamma>-d$: if $\gamma+p-1>-d$, $\norm{B_j}_{L^2}<\infty$ and
+$\norm{B_j}_{L^2}\le C\,\mathrm{rate}(\gamma+p+d/2,2^{j-2})$ for all $j$ (natural subtraction); if $\gamma+p>0$, then for all $j$,
+$\abs{B_j(v)}\le\abs{B_1(v)}+\abs{B_2(v)}$ for \emph{every} $v$ with $\norm{B_1}_{L^2}\le CN^{-b-d/2}$, $\norm{B_2}_{L^\infty}\le DN^{-b}$,
+$N=2^{j-2}$, $b=\min(\gamma+p,1)$.
+\end{decl}
+
+\subsubsection*{The independent annular cutoff of (2.3)}
+\begin{decl}{\texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}dilate\_\allowbreak{}mul\_\allowbreak{}fourier\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/AnnularLowKineticFactor}
+For Schwartz $m$ with $\abs\xi\ge r>0$ wherever $m(\xi)\ne0$, and $\gamma>-d$, there is $C$ with
+$\norm{\Fo^{-1}(m(\cdot/N)\Fo\Phi_{\mathrm{low}})}_{L^2}\le CN^{-(\gamma+d/2)}$ for all $N\ge1$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}fourier\cb Inv\_\allowbreak{}annular\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}fourier\cb Inv\_\allowbreak{}cutoff\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/AnnularLowKineticFactor}
+For such $m$ (resp.\ $m=m_{2^j}$ built from a profile $\rho$), $\gamma>-d$, $0<p\le2$, $\gamma+p-1>-d$: there is $C$ with
+$\norm{\abs v^p\Fo^{-1}(m(\cdot/N)\Fo\Phi_{\mathrm{low}})}_{L^2}\le C\,\mathrm{rate}(\gamma+p+d/2,N)$ for all $N\ge1$ (resp.\ $N=2^j$, all $j$).
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}norm\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}fourier\cb Inv\_\allowbreak{}cutoff\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le\_\allowbreak{}add}}{NonCutoff/AnnularLowKineticFactor}
+For $m=m_{2^j}$, $\gamma>-d$, $0<p\le2$, $\gamma+p>0$: there are $C,D,E$ such that for all $j$ ($N=2^j$, $b=\min(\gamma+p,1)$),
+$\abs v^p\abs{W_\gamma(v)}\le\abs{B_1(v)}+\abs{W_{\gamma+p}(v)}+\abs{B_2(v)}$ a.e., with $\norm{B_1}_{L^2}\le CN^{-b-d/2}$,
+$\norm{W_{\gamma+p}}_{L^2}\le DN^{-b-d/2}$, $\norm{B_2}_{L^\infty}\le EN^{-b}$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}fourier\cb Inv\_\allowbreak{}cutoff\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le\_\allowbreak{}dyadic}}{NonCutoff/AnnularLowKineticFactor}
+In $d=3$, for $\gamma>-3$, $0<s<1$, $\gamma+2s>-1$: there are $\eta>0$ and $C$ with
+$\norm{\abs v^{2s}\Fo^{-1}(m_{2^j}\Fo\Phi_{\mathrm{low}})}_{L^2}\le C2^{-(1/2+\eta)j}$ for all $j$.
+\end{decl}
+\cmp{Both conclusions of Prop.~2.2(ii) are proved for every library window (including the low ones) and in any
+dimension, with the explicit three-regime rate. At the critical exponent $\gamma+2\varpi=-1/2$ ($d=3$) the rate is
+$N^{-1}\sqrt{1+\log N}$, sharper than He's $2^{-p}p$. The radial input of the general statements need only be bounded and
+measurable. The same bounds are proved for the independent annular cutoff that (2.3) actually uses, and
+$\gamma+2s>-1$ gives the gain $2^{-(1/2+\eta)j}$ needed in Lemmas 2.1 and 2.2.}
+
+\subsection{(2.10): Fourier decay of the singular low block}\label{sec:210}
+\he{For $\gamma>-3$ and $\abs\alpha=k$: $\abs{\partial^\alpha_\xi\Fo(\Phi^\gamma_{-1})(\xi)}\lesssim\br\xi^{-3-\gamma-k}$ (cited from [5]).}
+\begin{decl}{\texttt{sum\_\allowbreak{}range\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}cutoff\_\allowbreak{}sub}, \texttt{fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}eq\_\allowbreak{}sum\_\allowbreak{}annular\_\allowbreak{}add}, \texttt{enorm\_\allowbreak{}fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}support\_\allowbreak{}subset\_\allowbreak{}ball}}{Fourier/LocalizedPowers}
+Telescoping $\abs x^\gamma(\varphi(x)-\varphi(2^Nx))=\sum_{j<N}\abs x^\gamma(\varphi(2^jx)-\varphi(2^{j+1}x))$; the corresponding Fourier
+decomposition into $N$ annular pieces plus the small-ball remainder (for $\gamma>-n$, $\varphi$ measurable, bounded, supported in $B_R$);
+and the remainder bound $\abs{\Fo(\abs v^\gamma\varphi)(\xi)}\le M\frac{nr^{n+\gamma}}{n+\gamma}\abs{B_1}$ uniformly in $\xi$ when
+$\operatorname{supp}\varphi\subset B_r$.
+\end{decl}
+\begin{decl}{\texttt{Dyadic\cb Sums.\allowbreak{}sum\_\allowbreak{}range\_\allowbreak{}pow\_\allowbreak{}rpow\_\allowbreak{}le}, \texttt{Dyadic\cb Sums.\allowbreak{}norm\_\allowbreak{}zero\_\allowbreak{}le\_\allowbreak{}dyadic\_\allowbreak{}of\_\allowbreak{}norm\_\allowbreak{}sub\_\allowbreak{}le}, \texttt{Dyadic\cb Sums.\allowbreak{}le\_\allowbreak{}mul\_\allowbreak{}one\_\allowbreak{}add\_\allowbreak{}rpow\_\allowbreak{}of\_\allowbreak{}le\_\allowbreak{}dyadic}}{Toolkit/Calculus/Series/DyadicGeometricSums}
+$\sum_{j<n}(2^j)^a\le(2^n)^a/(2^a-1)$ ($a>0$); if $\norm{f_j-f_{j+1}}\le C(2^n)^{-m}(2^j)^{m-b}$ for $j<n$ and $\norm{f_n}\le D(2^n)^{-b}$
+with $b<m$, $C\ge0$, then $\norm{f_0}\le(C/(2^{m-b}-1)+D)(2^n)^{-b}$; and a uniform bound $y\le D$ together with $y\le C(2^n)^{-b}$ whenever
+$2^n\le x$ give $y\le(C+D)4^b(1+x)^{-b}$ ($x,b,C,D\ge0$).
+\end{decl}
+\begin{decl}{\texttt{norm\_\allowbreak{}iterated\cb FDeriv\_\allowbreak{}fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}dyadic\_\allowbreak{}le}, \texttt{norm\_\allowbreak{}fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}dyadic\_\allowbreak{}le}, \texttt{norm\_\allowbreak{}iterated\cb FDeriv\_\allowbreak{}fourier\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}le}}{Fourier/LocalizedPowers}
+Let $\gamma>-n$, $k\in\N$, $m\in\N$ with $n+\gamma+k<m$, $\varphi\in C^m$, $\abs\varphi\le M$, $\operatorname{supp}\varphi\subset B_R$, $\varphi$
+constant near $0$. Then there is $C$ with $\norm{D^k\Fo(\abs v^\gamma\varphi)(\xi)}\le C$ for all $\xi$ and $\le C(2^j)^{-(n+\gamma+k)}$ when
+$\abs\xi\ge2^j$; hence $\norm{D^k\Fo(\abs v^\gamma\varphi)(\xi)}\le C\br\xi^{-(n+\gamma+k)}$ (the case $k=0$ stated separately).
+\end{decl}
+\begin{decl}{\texttt{norm\_\allowbreak{}iterated\cb FDeriv\_\allowbreak{}fourier\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/DyadicKineticFactor}
+\textbf{(2.10).} For any cutoff $\chi$, $\gamma>-d$, $k\in\N$: there is $C$ with
+$\norm{D^k\Fo(\abs v^\gamma\chi_{\mathrm{low},0})(\xi)}\le C\br\xi^{-(d+\gamma+k)}$ for all $\xi$.
+\end{decl}
+\cmp{Equal statement, any dimension, full range $\gamma>-d$; proved, not cited. For each fixed $k$ only finitely many
+derivatives of the cutoff are needed.}
+
+\subsection{Lemma 2.1: the term \texorpdfstring{$W^1$}{W1}}\label{sec:lem21}
+\he{For $l<p-N_0$: bounds on $W^1_{k,p,l}$ in terms of $\norm{F_pg}_{L^1}$ (or $L^{3/2}$, $L^2$ for $k=-1$), $\norm{F_lh}_{L^2}$,
+$\norm{\tilde F_pf}_{L^2}$, with rates $2^{2s(l-p)}$ and rapid decay in $p,k$. Proof: $W^1=D^1+D^2$,
+$D^1=\iiint(\tilde F_p\Phi^\gamma_k)b\,(F_pg)_*[(F_lh)-(F_lh)']({\tilde F_pf})'$, $D^2=\iiint(\tilde F_p\Phi^\gamma_k)b\,(F_pg)_*[(F_lh)'(\tilde F_pf)'-(F_lh)\tilde F_pf]$;
+$D^1=D^{1,1}+D^{1,2}$ by (2.6), (2.7) and the cutoff $\psi(2^l(v'-v))$ (Step 1.1, Step 1.2); $D^2$ by the cancellation lemma and
+$C_k(\theta,\xi)$ (Step 2).}
+
+\subsubsection*{The split $W^1=D^1+D^2$ and the Taylor form of $D^1$}
+\begin{decl}{\texttt{Cutoff.\allowbreak{}signed\cb Weak\cb Collision\_\allowbreak{}eq\_\allowbreak{}add\_\allowbreak{}input\cb Difference\_\allowbreak{}product\cb Difference}}{NonCutoff/SeparatedWeakForm}
+For any $K$, real $\Phi$, $g,h:V\to\R$, $f:V\to E$ ($E$ Banach): if $D_1=\Phi\,b\,g_*\,(h-h')f'$ and $D_2=\Phi\,b\,g_*\,(h'f'-hf)$ are
+integrable on $V\times V\times\Sph^{d-1}$, then $\br{Q_\Phi(g,h),f}_{\mathrm{naive,signed}}=\int D_1+\int D_2$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}input\cb Difference\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}taylor}}{NonCutoff/SeparatedWeakForm}
+\textbf{(2.6)+(2.7) at fixed $\vs$.} For arbitrary $\Phi,b,\psi:\R\to\R$, $h\in C^2(V,\R)$, $f:V\to E$, with
+$W=\Phi(\abs{v-\vs})b(\ip{\widehat{v-\vs}}\sigma)\psi(\abs{v'-v})$: if $W(h(v)-h(v'))f(v')$ and $W\,Dh(v')(v-v')f(v')$ are integrable in $(v,\sigma)$, then
+$\iint W(h-h')f'=\iint W\big(\int_0^1(1-t)D^2h(v'+t(v-v'))[v-v',v-v']\dd t\big)f(v')$.
+\end{decl}
+
+\subsubsection*{Step 1: the input difference $D^1$}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}lintegral\_\allowbreak{}mul\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}le}}{NonCutoff/SegmentIntegralBounds}
+Let $B:\R\times\R\to[0,\infty)$ be measurable with $B(\rho,t)=0$ for $t\in[-1,0)$, and assume
+$\int_\sigma B(\abs u,\ip{\hat u}\sigma)\dd\sigma\le A$ with $u=T^{-1}_{a,b}(w)$, for all $0\le b<a$, $a+b=1$, $w$. Then for every $\vs$,
+continuous $F\ge0$ and $\kappa\in[0,1]$: $\int_v\int_\sigma B(\abs{v-\vs},\cos\theta)F(v+\kappa(v'-v))\le2^dA\int F$ (the endpoint $\kappa=1$ by Fatou).
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}lintegral\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}mul\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}lintegral\_\allowbreak{}segment\cb Parameter\_\allowbreak{}le}}{NonCutoff/SegmentIntegralBounds}
+If a measurable weight $W(v,\sigma)$ satisfies $\iint W\,F(\kappa\text{-point})\le A\int F$ for all $\kappa\in[0,1]$ and continuous $F\ge0$,
+then $\iint W\,F(k\text{-point})G(l\text{-point})\le A\norm F_{L^2}\norm G_{L^2}$ for continuous $F,G\ge0$, $k,l\in[0,1]$.
+A bound $\iint G(t,\cdot,\cdot)\le A$ uniform in $t\in[0,1]$ (jointly measurable $G$) passes to $\iint\int_0^1G\le A$.
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}lintegral\_\allowbreak{}relative\_\allowbreak{}mul\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}eq}}{NonCutoff/SegmentIntegralBounds}
+For measurable $B(z,\sigma)\ge0$, measurable $F\ge0$ and any $\kappa$:
+$\int_{\vs}\int_v\int_\sigma B(v-\vs,\sigma)F(v+\kappa(v'-v))=(\int_u\int_\sigma B(u,\sigma))\int F$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}lintegral\_\allowbreak{}small\_\allowbreak{}displacement\_\allowbreak{}comp\_\allowbreak{}post\cb Vel\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}lintegral\_\allowbreak{}large\_\allowbreak{}displacement\_\allowbreak{}comp\_\allowbreak{}post\cb Vel\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}lintegral\_\allowbreak{}relative\_\allowbreak{}min\_\allowbreak{}comp\_\allowbreak{}post\cb Vel\_\allowbreak{}le}}{NonCutoff/SegmentIntegralBounds}
+Tail bound $(s,C)$, forward support, $d\ge2$, $s<1$ ($0\le s$ for the last two), $r>0$, continuous $F\ge0$, $\kappa\in[0,1]$, fixed $\vs$:
+\[\textstyle\iint\one_{\abs{v'-v}\le r}b\abs{v'-v}^2\abs{v-\vs}^{-2s}F(\cdot)\le2^dC2^{1-s}\cds r^{2-2s}\!\int\! F,\]
+\[\textstyle\iint\one_{\abs{v'-v}>r}b\abs{v-\vs}^{-2s}F(\cdot)\le2^dC2^s\cds r^{-2s}\!\int\! F,\]
+and $\iint b\min(\abs{v'-v}^2,r^2)\abs{v-\vs}^{-2s}F(\cdot)\le2^dC(2^{1-s}+2^s)\cds r^{2-2s}\int F$, $F$ evaluated at $v+\kappa(v'-v)$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}lintegral\_\allowbreak{}relative\_\allowbreak{}min\_\allowbreak{}mul\_\allowbreak{}le}}{NonCutoff/SegmentIntegralBounds}
+Tail bound, $d\ge2$, $s<1$, $r>0$, any $F\ge0$: $\int_z\int_\sigma b(\ip{\hat z}\sigma)\min(\abs{z^-}^2,r^2)\abs z^{-2s}F(z)\le C\cds r^{2-2s}\int F$.
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}relative\_\allowbreak{}mul\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}mul\_\allowbreak{}le}}{NonCutoff/RelativeVelocityPairing}
+For measurable $B(z,\sigma),A,f,g,H\ge0$ and reals $\kappa,\iota$: if $\int_v\int_\sigma B(v-\vs,\sigma)H(\kappa\text{-pt})^2\le C\int H^2$ for every $\vs$, then
+$\int_{\vs}\int_v\int_\sigma B(v-\vs,\sigma)A(v-\vs)f(\iota\text{-pt})g(\vs)H(\kappa\text{-pt})\le
+\big((\iint BA^2)\int f^2\big)^{1/2}\big((\int g^2)C\int H^2\big)^{1/2}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}relative\_\allowbreak{}min\_\allowbreak{}comp\_\allowbreak{}line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}mul\_\allowbreak{}le}}{NonCutoff/RelativeVelocityPairing}
+\textbf{Singular-block pairing.} Tail bound, forward support, $d\ge2$, $0\le s<1$, $r>0$, $\kappa\in[0,1]$, any $\iota$, measurable $A,f,g\ge0$,
+continuous $H\ge0$, $B=b\min(\abs{z^-}^2,r^2)\abs z^{-2s}$: the triple integral above is
+$\le\big(C\cds r^{2-2s}\int A^2\int f^2\big)^{1/2}\big(\int g^2\cdot2^dC(2^{1-s}+2^s)\cds r^{2-2s}\int H^2\big)^{1/2}$.
+\end{decl}
+\begin{decl}{\texttt{Inequalities.\allowbreak{}lintegral\_\allowbreak{}mul\_\allowbreak{}mul\_\allowbreak{}le}}{Toolkit/MeasureTheory/LpInterpolation}
+For a.e.-measurable $w,F,G\ge0$: $\int wFG\le(\int wF^2)^{1/2}(\int wG^2)^{1/2}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}enorm\_\allowbreak{}integral\_\allowbreak{}small\_\allowbreak{}input\cb Difference\_\allowbreak{}le}}{NonCutoff/TaylorRemainderBound}
+\textbf{$D^{1,1}$ for a regular kinetic factor, at fixed $\vs$.} Tail bound, forward support, $d\ge2$, $s<1$, $r>0$; $\Phi$ measurable with
+$\abs{\Phi(u)}\le Mu^{-2s}$ for $u>0$; $g\in C^2$ real, $f$ continuous; $\psi=\one_{[0,r]}$. If $D=W(g-g')f'$ and the first-order term are
+integrable, then $\abs{\iint D}\le M\,2^dC2^{1-s}\cds r^{2-2s}\norm{D^2g}_{L^2}\norm f_{L^2}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}small\_\allowbreak{}input\cb Difference\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}small\_\allowbreak{}input\cb Difference\_\allowbreak{}segment\_\allowbreak{}le}}{NonCutoff/InputDifferenceBounds}
+Same angular hypotheses, $\abs{\Phi(u)}\le Mu^{-2s}$, continuous $G$ (real) and $f$: for every $t\in[0,1]$,
+$\iint\one_{\abs{v'-v}\le r}b\abs{v'-v}^2\abs{\Phi}\,\abs{G(v+t(v'-v))}\abs{f(v')}\le M2^dC2^{1-s}\cds r^{2-2s}\norm G_{L^2}\norm f_{L^2}$, and the same bound
+for the $t$-integral of the majorant with $G$ at $v'+t(v-v')$ ($\Phi$ measurable).
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}large\_\allowbreak{}input\cb Difference\_\allowbreak{}le}}{NonCutoff/InputDifferenceBounds}
+\textbf{$D^{1,2}$, at fixed $\vs$.} Tail bound, forward support, $d\ge2$, $0\le s<1$, $r>0$, $\abs{\Phi(u)}\le Mu^{-2s}$, $g,f$ continuous:
+$\iint\one_{\abs{v'-v}>r}b\abs\Phi\abs{g(v)-g(v')}\abs{f(v')}\le M\cdot2\cdot2^dC2^s\cds r^{-2s}\norm g_{L^2}\norm f_{L^2}$.
+\end{decl}
+\cmp{These are He's Step 1.1 and Step 1.2 at fixed partner velocity, with $r=2^{-l}$, the kinetic factor in the form
+$A^s_k\abs z^{-2s}$ with $A^s_k$ bounded (He's case $\norm{A^s_k}_\infty$), and the singular low block with the kinetic factor
+in $L^2$ (the pairing lemmas). He's smooth $\psi(2^l\cdot)$ is replaced by the sharp cutoff. Not yet done: integrating
+these against $(F_pg)_*$ for the actual blocks, and the combination with $\norm{A^s_k}_\infty$ from Prop.~2.2.}
+
+\subsubsection*{Step 2: the product difference $D^2$ (cancellation)}
+\begin{decl}{\texttt{integral\_\allowbreak{}cutoff\_\allowbreak{}product\cb Difference\_\allowbreak{}eq\_\allowbreak{}cancellation\cb Kernel}}{NonCutoff/CancellationPairing}
+\textbf{Cancellation lemma at fixed $\vs$.} $d\ge2$, forward support, $b$ measurable, $\eps\ge0$, $\phi$ measurable, $p$ measurable real;
+with $W=\phi(\abs{v-\vs})b_\eps(\cos\theta)$, if $Wp(v')$ and $Wp(v)$ are integrable in $(v,\sigma)$, then
+$\int_v\int_\sigma W(p(v')-p(v))=\int_vp(v)S_\eps(\abs{v-\vs})\dd v$, where
+$S_\eps(r)=\Sa\int_\eps^{\pi/2}\sin^{d-2}\theta\,[\cos^{-d}(\tfrac\theta2)\phi(r/\cos\tfrac\theta2)-\phi(r)]\,b(\cos\theta)\dd\theta$ (\texttt{cancellation\cb Kernel}).
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}integrable\_\allowbreak{}cutoff\_\allowbreak{}mul\_\allowbreak{}bounded}}{NonCutoff/CancellationPairing}
+Tail bound, $d\ge2$, $\eps>0$, $\phi$ measurable with $\phi(\abs\cdot)\in L^1$, $p(v,\sigma)$ measurable and bounded:
+$\phi(\abs{v-\vs})b_\eps(\cos\theta)p$ is integrable on $V\times\Sph^{d-1}$.
+\end{decl}
+\begin{decl}{\texttt{fourier\_\allowbreak{}cancellation\cb Dilate\_\allowbreak{}apply}, \texttt{integrable\_\allowbreak{}weighted\_\allowbreak{}cancellation\cb Dilate}, \texttt{fourier\_\allowbreak{}integral\_\allowbreak{}cancellation\cb Dilate\_\allowbreak{}apply}}{NonCutoff/CancellationMultiplier}
+For $\Phi\in L^1$, $c>0$: $\Fo(c^{-d}\Phi(\cdot/c)-\Phi)(\xi)=\Fo\Phi(c\xi)-\Fo\Phi(\xi)$. For measurable $c>0$ a.e.\ and $b\in L^1(\mu)$
+($\mu$ s-finite), $(z,t)\mapsto b(t)(c(t)^{-d}\Phi(z/c(t))-\Phi(z))$ is integrable; and then $\Fo$ commutes with the $t$-integral.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}fourier\_\allowbreak{}cancellation\cb Kernel\_\allowbreak{}apply}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}integrable\_\allowbreak{}cancellation\cb Kernel}}{NonCutoff/CancellationMultiplier}
+Tail bound, $0<\eps<\pi/2$, $\phi$ measurable, $\Phi=\phi(\abs\cdot)\in L^1$: $S_\eps(\abs\cdot)\in L^1$ and
+$\Fo S_\eps(\xi)=\Sa\int_{(\eps,\pi/2]}\sin^{d-2}\theta\,b(\cos\theta)(\Fo\Phi(\cos\tfrac\theta2\,\xi)-\Fo\Phi(\xi))\dd\theta$.
+\end{decl}
+\begin{decl}{\texttt{integral\_\allowbreak{}cancellation\_\allowbreak{}convolution\_\allowbreak{}mul\_\allowbreak{}eq}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}integral\_\allowbreak{}cancellation\cb Kernel\_\allowbreak{}convolution\_\allowbreak{}mul\_\allowbreak{}eq}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}integral\_\allowbreak{}cutoff\_\allowbreak{}product\cb Difference\_\allowbreak{}eq\_\allowbreak{}fourier}}{NonCutoff/CancellationPairing}
+For $S,g\in L^1$ and Schwartz $f$: $\int(S*g)f=\int\Fo S\,\Fo g\,\Fo^{-1}f$; with $S=S_\eps$ (tail bound, $0<\eps<\pi/2$) this is the angular integral of
+$\Fo\Phi(\cos\frac\theta2\xi)-\Fo\Phi(\xi)$. With forward support, $d\ge2$, real $g\in L^1$ and $p$ measurable equal to a Schwartz $P$:
+$\int_{\vs} g(\vs)\int_v\int_\sigma W(p(v')-p(v))=\int_\xi\big(\Sa\int_\eps^{\pi/2}\sin^{d-2}\theta\,b(\Fo\Phi(\cos\frac\theta2\xi)-\Fo\Phi(\xi))\big)\Fo g(\xi)\Fo^{-1}P(\xi)$.
+\end{decl}
+\begin{decl}{\texttt{norm\_\allowbreak{}sub\_\allowbreak{}smul\_\allowbreak{}le\_\allowbreak{}mul\_\allowbreak{}of\_\allowbreak{}norm\_\allowbreak{}fderiv\_\allowbreak{}le}}{Toolkit/Calculus/Differentiation/RadialContraction}
+For $c\le1$ and $f$ differentiable at $tx$ with $\norm{Df(tx)}\le M$ for $t\in[c,1]$: $\abs{f(cx)-f(x)}\le M(1-c)\abs x$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}norm\_\allowbreak{}sub\_\allowbreak{}fourier\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/CancellationMultiplier}
+\textbf{Low block.} For $\gamma>-d$ there is $C$ with $\abs{\Fo\Phi_{\mathrm{low}}(c\xi)-\Fo\Phi_{\mathrm{low}}(\xi)}\le C(1-c)\br\xi^{-(d+\gamma)}$
+for all $c\in[1/2,1]$ and all $\xi$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}norm\_\allowbreak{}sub\_\allowbreak{}fourier\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le}}{NonCutoff/RegularKineticWindow}
+\textbf{High blocks.} For $\varphi$ Schwartz, compactly supported, vanishing near $0$, $\gamma$, $n$: there is $C\ge0$ with
+$\abs{\Fo\Phi_L(c\xi)-\Fo\Phi_L(\xi)}\le C(1-c)L^{\gamma+d-n}N^{-n}$ for all $L,N>0$, $c\in[1/2,1]$, $\abs\xi\ge N/2$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}norm\_\allowbreak{}sub\_\allowbreak{}cos\_\allowbreak{}smul\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}sphere\_\allowbreak{}norm\_\allowbreak{}fourier\_\allowbreak{}cancellation\cb Dilate\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}lintegral\_\allowbreak{}fourier\_\allowbreak{}cancellation\cb Dilate\_\allowbreak{}mul\_\allowbreak{}le}}{NonCutoff/CancellationMultiplier}
+Tail bound $(s,C)$, forward support, $d\ge2$, $s<1$, unit $e$, $\theta=\arccos\ip e\sigma$, $\Gamma_s=C\Sa\frac2{2-2s}\pi^{2-2s}$.
+If $\abs{F(c\xi)-F(\xi)}\le A(1-c)$ for $c\in[1/2,1]$ then $\int b(\ip e\sigma)\abs{F(\cos\frac\theta2\xi)-F(\xi)}\le\frac A8\Gamma_s$; the same for
+$\abs{\Fo(c^{-d}\Phi(\cdot/c)-\Phi)(\xi)}$ when $\Phi\in L^1$, $\Fo\Phi=m_RF$ ($\rho$ a profile, $R>0$) and $R/2\le\abs\xi\le3R$; and for
+$G,H$ (with $(A/8)G$, $H$ a.e.-measurable, $G$ supported in the shell, the contraction bound with $A(\xi)$ there):
+$\int_\xi(\int_\sigma b\abs{\Fo(\dots)(\xi)})\abs{G(\xi)}\abs{H(\xi)}\le\Gamma_s\norm{(A/8)G}_{L^2}\norm H_{L^2}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}enorm\_\allowbreak{}fourier\_\allowbreak{}cancellation\cb Kernel\_\allowbreak{}le}, \texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}enorm\_\allowbreak{}integral\_\allowbreak{}cancellation\cb Kernel\_\allowbreak{}convolution\_\allowbreak{}mul\_\allowbreak{}le}}{NonCutoff/CancellationKernelBound}
+Tail bound, $s<1$, $0<\eps<\pi/2$, $\phi$ measurable, $\Phi=\phi(\abs\cdot)\in L^1$, $\Gamma'_s=C\Sa\frac2{2-2s}(\pi/2)^{2-2s}$: if
+$\abs{\Fo\Phi(c\xi)-\Fo\Phi(\xi)}\le A(1-c)$ on $[1/2,1]$ then $\abs{\Fo S_\eps(\xi)}\le\frac A8\Gamma'_s$; and for $g\in L^1$, Schwartz $f$ and
+measurable $A(\xi)\ge0$ satisfying the contraction bound wherever $\Fo g(\xi)\ne0$:
+$\abs{\int(S_\eps*g)f}\le\Gamma'_s\norm{(A/8)\Fo g}_{L^2}\norm f_{L^2}$. Uniform in $\eps$.
+\end{decl}
+\begin{decl}{\texttt{fourier\_\allowbreak{}of\cb Real\_\allowbreak{}neg\_\allowbreak{}eq\_\allowbreak{}conj}, \texttt{exists\_\allowbreak{}real\_\allowbreak{}profile\_\allowbreak{}fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}fourier}}{Fourier/RadialMultiplierProfile}
+For real $f$, $\Fo f(-\xi)=\overline{\Fo f(\xi)}$. If $V$ has a unit vector, $m$ is a real-valued, isometry-invariant Schwartz symbol and
+$f$ is real, isometry-invariant and integrable, then $\Fo^{-1}(m\Fo f)=\psi(\abs\cdot)$ for a continuous $\psi:\R\to\R$ with $\psi(\abs\cdot)\in L^1$
+and $\Fo(\psi(\abs\cdot))=m\Fo f$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}real\_\allowbreak{}profile\_\allowbreak{}fourier\_\allowbreak{}annular\_\allowbreak{}low\_\allowbreak{}kinetic\cb Power}}{NonCutoff/AnnularLowKineticFactor}
+For a radial cutoff $\chi$, a profile $\rho$, $\gamma>-d$ and $j$: $\Fo^{-1}(m_{2^j}\Fo\Phi_{\mathrm{low}})=\phi(\abs\cdot)$ with $\phi$ real,
+continuous, $\phi(\abs\cdot)\in L^1$, and $\Fo(\phi(\abs\cdot))=m_{2^j}\Fo\Phi_{\mathrm{low}}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}exists\_\allowbreak{}enorm\_\allowbreak{}integral\_\allowbreak{}low\_\allowbreak{}cancellation\cb Kernel\_\allowbreak{}convolution\_\allowbreak{}mul\_\allowbreak{}le}}{Bobylev/SeparatedCancellationBound}
+Tail bound, $s<1$, cutoff $\chi$, profile $\rho$, $\gamma>-d$: there is $B<\infty$ such that for all $j$, $\eps\in(0,\pi/2)$, measurable
+$\phi$ with $\phi(\abs\cdot)\in L^1$ and $\Fo(\phi(\abs\cdot))=m_{2^j}\Fo\Phi_{\mathrm{low}}$, all $g\in L^1$ with $\Fo g$ supported in
+$2^j/2\le\abs\xi\le3\cdot2^j$, and Schwartz $f$: $\abs{\int(S_\eps*g)f}\le B\,2^{-(d+\gamma)j}\norm g_{L^2}\norm f_{L^2}$.
+\end{decl}
+\begin{decl}{\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}exists\_\allowbreak{}enorm\_\allowbreak{}integral\_\allowbreak{}low\_\allowbreak{}cutoff\_\allowbreak{}product\cb Difference\_\allowbreak{}le}}{Bobylev/SeparatedCancellationBound}
+\textbf{$D^2$ for the singular low block.} Tail bound, forward support, $d\ge2$, $s<1$, radial $\chi$, profile $\rho$, $\gamma>-d$: there is
+$B<\infty$ such that for every $j$ there is a real continuous radial profile $\phi$ ($\phi(\abs\cdot)\in L^1$,
+$\phi(\abs\cdot)=\Fo^{-1}(m_{2^j}\Fo\Phi_{\mathrm{low}})$) with: for all $\eps\in(0,\pi/2)$, real $g\in L^1$ with $\Fo g$ in the shell, and $p$
+measurable equal to a Schwartz $P$,
+$\big\lvert\int_{\vs} g(\vs)\int_v\int_\sigma\phi(\abs{v-\vs})b_\eps(\cos\theta)(p(v')-p(v))\big\rvert\le B\,2^{-(d+\gamma)j}\norm g_{L^2}\norm P_{L^2}$.
+\end{decl}
+\cmp{He's Step 2 for $k=-1$ ($\abs{D^2_{-1}}\lesssim2^{-(\gamma+3)p}\norm{F_pg}_{L^2}\norm{(F_lh)(\tilde F_pf)}_{L^2}$) is proved for every
+positive truncation with a constant uniform in $\eps$, in any $d$, with $P$ the Schwartz test product. For $k\ge0$ only the
+multiplier bound (He's $C_k$ estimate, pointwise instead of $L^2$) is proved. Open: estimating $\norm P_{L^2}$ for the actual test
+product, the high-block $D^2$, and combining $D^1,D^2$ into Lemma 2.1 and passing to $\eps\to0$.}
+
+\subsection{Lemma 2.2: the term \texorpdfstring{$W^4$}{W4} (first step)}\label{sec:lem22}
+\he{For $m<p-N_0$: bounds on $W^4_{k,p,m}$ with rate $2^{2s(m-p)}$. Proof: split by $\psi(2^m(v'-v))$ into $E^1+E^2$; Taylor (2.12) gives
+$E^1=E^{1,1}+E^{1,2}$; $E^{1,2},E^2$ ``are almost the same as'' $D^{1,1},D^{1,2}$; $E^{1,1}$ uses (2.13): $\abs U\lesssim\abs v^{-1}$, then Hardy and HLS.}
+Formalized so far (all listed above): the Taylor formula (2.12) (\texttt{sub\_\allowbreak{}sub\_\allowbreak{}fderiv\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}fderiv\_\allowbreak{}fderiv},
+\texttt{line\cb Map\_\allowbreak{}post\cb Vel\_\allowbreak{}sub}); the change of variables for the (2.12) parametrization (\S\ref{sec:26}); the azimuthal identity (2.13)
+(\texttt{integral\_\allowbreak{}mul\_\allowbreak{}smul\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}zero\_\allowbreak{}eq}); the $U$-vector and $\abs{U_r(z)}\lesssim\abs z^{-1}$ uniformly in the scale
+(\texttt{norm\_\allowbreak{}scaled\cb Momentum\cb Transfer\_\allowbreak{}le}) and uniformly in the angular truncation
+(\texttt{Has\cb Angular\cb Tail\cb Bound.\allowbreak{}norm\_\allowbreak{}scaled\_\allowbreak{}integral\_\allowbreak{}displacement\_\allowbreak{}cutoff\_\allowbreak{}post\cb Vel\cb Star\_\allowbreak{}le}); the frequency localization of $W^4$ (\S\ref{sec:23});
+and the low-block multiplier bounds with the gain $2^{-(1/2+\eta)j}$ (\S\ref{sec:prop22ii}).
+\cmp{The near Hessian ($E^{1,2}$), far ($E^2$) and first-order ($E^{1,1}$) velocity pairings, the Hardy/HLS steps and the assembly of
+Lemma 2.2 are open.}
+
+\section{Open items}\label{sec:open}
+\begin{center}\small
+\begin{longtable}{@{}p{0.2\textwidth}p{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+Item & What exists & What is missing\\
+\midrule
+\endhead
+Lemma 2.1 assembly (H4) & $D^1/D^2$ split; Taylor form of $D^1$; near/far $D^1$ bounds at fixed $\vs$ for bounded $A^s_k$; singular-block $L^2$ pairing; $D^2$ for the low block on the incoming shell, uniform in $\eps$; Prop.~2.2(ii), (2.10), high-block multiplier & integrating in $\vs$ against $(F_pg)_*$ for the actual blocks; $\norm{(F_lh)(\tilde F_pf)}_{L^2}$ and Bernstein; high-block $D^2$; the four cases of Lemma 2.1 with the rates $2^{\tilde\eta(l-p)}$; passage $\eps\to0$\\
+Lemma 2.2 (H5) & (2.12), (2.13), $U$-vector bound uniform in scale and truncation; frequency localization & $E^{1,1}$ with Hardy/HLS, $E^{1,2}$, $E^2$; all cases of Lemma 2.2\\
+Lemma 2.3 (H6) & --- & $W^2$, $W^3$; including the HLS case missing from He ($k=-1$, $\gamma+2s\le-1/2$)\\
+(2.14)--(2.15) (H7) & four-sector decomposition (2.3) as limits & summation of Lemmas 2.1--2.3 over $p,l,m$ into $\br{Q_k(g,h),f}$ bounds\\
+Theorem 1.1 (H8) & (2.1) as limits; Theorem 5.1; (2.16) & $U_1,U_2,U_3$ and the three cases (1.24)--(1.26)\\
+S6 & Theorem 5.1 on $H^m_\ell$; (2.16) & bilinear extension to $H^a_{w_1}\times H^b_{w_2}$ (density from Schwartz data); window form of Theorem 5.1; $L^1$ dyadic profile of $g$\\
+Prop.~2.2(i), low windows & counterexample; physical-scale bound $L^{\gamma+2\varpi}$; independent annular cutoff for $W^1$, $W^4$ & use of the weaker bound in H4--H6 wherever a low-containing window occurs\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Remarks: docstrings, logs and other observations}\label{sec:remarks}
+No docstring was found that states a different mathematical result from its declaration. Minor points:
+\begin{enumerate}
+\item \texttt{integral\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}integral\_\allowbreak{}eq} (\F{Fourier/LocalizedPowers}): the docstring says the two integrability conditions
+``follow from local integrability''; the statement assumes them (they are discharged elsewhere).
+\item \texttt{Fourier\cb Decay\cb Top\cb Order.\allowbreak{}tendsto\_\allowbreak{}fourier\cb Inv\_\allowbreak{}mul\_\allowbreak{}smul\_\allowbreak{}of\_\allowbreak{}eq\_\allowbreak{}one}: the docstring speaks of ``a bounded continuous symbol''; the
+statement requires $m$ Schwartz.
+\item \F{Fourier/AnnularMultipliers}: the general-radius theorems (\texttt{.\allowbreak{}.\allowbreak{}.\allowbreak{}\_\allowbreak{}of\_\allowbreak{}support\_\allowbreak{}lower\_\allowbreak{}bound}) carry the same docstring as their
+$r=1$ corollaries (``on a fixed compact annulus''), which does not mention the radius.
+\item \F{NonCutoff/CancellationMultiplier}: the module docstring (``Fourier multiplier for the low kinetic block'') is narrower than the
+file, which also contains the general dilation and angular-integration results.
+\item \texttt{exists\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}window\_\allowbreak{}high\_\allowbreak{}kinetic\cb Power\_\allowbreak{}le} has physical exponent $L^{\gamma+d/2-n}$ (He's $\gamma+3/2-N$),
+while the annular-cutoff versions have the stronger $L^{\gamma-n}$; not an error, but the window version is not the strongest available.
+\item Statement logs are partly stale after the Besov regrouping: \F{BOLTZMANN-HE-S2S3S5} gives \F{Besov/Bernstein.lean} (now
+\F{Besov/LittlewoodPaley/Bernstein.lean}); \F{BOLTZMANN-HE-S4} lists in \F{DyadicProfile} the lemmas \texttt{ENNReal.\allowbreak{}add\_\allowbreak{}sq\_\allowbreak{}le\_\allowbreak{}two\_\allowbreak{}mul},
+\texttt{ENNReal.\allowbreak{}tsum\_\allowbreak{}inv\_\allowbreak{}two\_\allowbreak{}pow\_\allowbreak{}sq\_\allowbreak{}le}, \texttt{ENNReal.\allowbreak{}tsum\_\allowbreak{}mul\_\allowbreak{}sq\_\allowbreak{}le} (now \F{Series/ENNRealSquareSums}), \texttt{smul\cb Left\cb CLM\_\allowbreak{}coe\_\allowbreak{}schwartz} (now
+\F{Weighted/Space}) and several \texttt{Besov.\allowbreak{}Cutoff} lemmas (now in the Besov folder, outside this inventory).
+\item The task description counts 22 new Toolkit files; there are 21 in the list (5 weighted, 7 Fourier, 1 product commutator, 3 Littlewood--Paley,
+1 series, 1 integration, 3 differentiation).
+\item \texttt{Is\cb Angular\cb Upper\cb Bound\cb Near\cb Zero} asks integrability on $(\theta_0,\pi]$, not $(\theta_0,\pi/2]$, because forward support is a separate class.
+\end{enumerate}
+
+\appendix
+\section{Generic support}\label{app:generic}
+Toolkit declarations not tied to a single equation of He. $E$ is a finite-dimensional real inner product space with Lebesgue
+measure, $F$ a complex Banach (for $p=2$ statements: complex Hilbert) space, $H^{m,p}$ the Bessel potential space,
+$J^m=\br D^m$.
+
+\subsection{The weighted spaces \texorpdfstring{$H^{m,p}_\ell$}{H\^{}\{m,p\}\_l} (He \S1.2(2), \S5.1)}
+\he{$H^m_l=\{f:\norm{\br D^m\br\cdot^lf}_{L^2}<\infty\}$; Remark 5.1: $\norm{\br D^mW_lf}_{L^2}\sim\norm{W_l\br D^mf}_{L^2}\sim\norm f_{H^m_l}$.}
+\begin{decl}{\texttt{bracket\cb Weight}, \texttt{bracket\cb Weight\_\allowbreak{}def}, \texttt{bracket\cb Weight\_\allowbreak{}eq}, \texttt{norm\_\allowbreak{}bracket\cb Weight}, \texttt{bracket\cb Weight\_\allowbreak{}mul\_\allowbreak{}bracket\cb Weight}, \texttt{bracket\cb Weight\_\allowbreak{}zero}, \texttt{has\cb Temperate\cb Growth\_\allowbreak{}bracket\cb Weight}}{Weighted/Space}
+$\br v^\ell=(1+\abs v^2)^{\ell/2}$ as a complex function; its modulus is $\br v^\ell$; $\br v^a\br v^b=\br v^{a+b}$; $\br v^0=1$; it has temperate growth.
+\end{decl}
+\begin{decl}{\texttt{smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}zero}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}neg\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}neg}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}coe\_\allowbreak{}schwartz}}{Weighted/Space}
+On tempered distributions: $\br v^{\ell'}(\br v^\ell f)=\br v^{\ell+\ell'}f$, $\br v^0f=f$, $\br v^{\mp\ell}\br v^{\pm\ell}f=f$; multiplication of
+the distribution of a Schwartz function by a temperate-growth function is the distribution of the Schwartz product.
+\end{decl}
+\begin{decl}{\texttt{Mem\cb Weighted\cb Sobolev}, \texttt{mem\cb Weighted\cb Sobolev\_\allowbreak{}iff}, \texttt{mem\cb Weighted\cb Sobolev\_\allowbreak{}zero\_\allowbreak{}iff}, \texttt{mem\cb Weighted\cb Sobolev\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}iff}, \texttt{Mem\cb Weighted\cb Sobolev.\allowbreak{}add}, \texttt{Mem\cb Weighted\cb Sobolev.\allowbreak{}neg}, \texttt{Mem\cb Weighted\cb Sobolev.\allowbreak{}sub}, \texttt{Mem\cb Weighted\cb Sobolev.\allowbreak{}smul}, \texttt{mem\cb Weighted\cb Sobolev\_\allowbreak{}zero}, \texttt{Schwartz\cb Map.\allowbreak{}mem\cb Weighted\cb Sobolev}, \texttt{Mem\cb Weighted\cb Sobolev.\allowbreak{}mono}, \texttt{weighted\cb Sobolev\cb Submodule}, \texttt{mem\_\allowbreak{}weighted\cb Sobolev\cb Submodule\_\allowbreak{}iff}}{Weighted/Space}
+$f\in H^{m,p}_\ell$ iff $\br v^\ell f\in H^{m,p}$ (any $p\ge1$); $H^{m,p}_0=H^{m,p}$; $\br v^af\in H^{m,p}_\ell\iff f\in H^{m,p}_{\ell+a}$; a linear
+subspace containing all Schwartz functions; $H^{m'}_\ell\subset H^m_\ell$ for $m\le m'$ ($p=2$).
+\end{decl}
+\begin{decl}{\texttt{Weighted\cb Bessel\cb Potential\cb Space}, \texttt{equiv}, \texttt{inst\cb Add\cb Comm\cb Group}, \texttt{inst\cb Module}, \texttt{to\cb Distribution}, \texttt{to\cb Distribution\_\allowbreak{}injective}, \texttt{ext}, \texttt{mem\cb Weighted\cb Sobolev}, \texttt{of\cb Mem\cb Weighted\cb Sobolev}, \texttt{to\cb Distribution\_\allowbreak{}of\cb Mem\cb Weighted\cb Sobolev}, \texttt{to\cb Distribution\_\allowbreak{}zero}, \texttt{to\cb Distribution\_\allowbreak{}add}, \texttt{to\cb Distribution\_\allowbreak{}smul}, \texttt{to\cb Distribution\_\allowbreak{}neg}, \texttt{to\cb Distribution\_\allowbreak{}sub}, \texttt{of\cb Schwartz}, \texttt{to\cb Distribution\_\allowbreak{}of\cb Schwartz}}{Weighted/Space}
+The type $H^{m,p}_\ell(E;F)$ (namespace \texttt{Weighted\cb Bessel\cb Potential\cb Space}): a one-field structure over the submodule, with its group and
+module structures, the injective linear map to $\mathcal S'$, and the embeddings of members and of Schwartz functions.
+\end{decl}
+\begin{decl}{\texttt{to\cb Bessel}, \texttt{to\cb Distribution\_\allowbreak{}to\cb Bessel}, \texttt{of\cb Bessel}, \texttt{to\cb Distribution\_\allowbreak{}of\cb Bessel}, \texttt{to\cb Bessel\_\allowbreak{}of\cb Bessel}, \texttt{of\cb Bessel\_\allowbreak{}to\cb Bessel}, \texttt{toBessel}\Lsub, \texttt{toBessel}\Lsub\texttt{\_apply}}{Weighted/Space}
+$u\mapsto\br v^\ell u$ is a linear equivalence $H^{m,p}_\ell\cong H^{m,p}$ with inverse $g\mapsto\br v^{-\ell}g$.
+\end{decl}
+\begin{decl}{\texttt{inst\cb Normed\cb Add\cb Comm\cb Group}, \texttt{inst\cb Normed\cb Space}, \texttt{norm\_\allowbreak{}def}, \texttt{enorm\_\allowbreak{}def}, \texttt{norm\_\allowbreak{}eq\_\allowbreak{}norm\_\allowbreak{}bessel\cb Lp}, \texttt{toBessel}\Lsub\texttt{ᵢ}, \texttt{toBessel}\Lsub\texttt{ᵢ\_apply}, \texttt{toBessel}\Lsub\texttt{ᵢ\_symm\_apply}, \texttt{inst\cb Complete\cb Space}, \texttt{continuous\_\allowbreak{}to\cb Distribution}, \texttt{to\cb Bessel\_\allowbreak{}of\cb Schwartz}, \texttt{of\cb Bessel\_\allowbreak{}of\cb Schwartz}, \texttt{dense\cb Range\_\allowbreak{}of\cb Schwartz}, \texttt{to\cb Distribution\_\allowbreak{}to\cb Bessel\_\allowbreak{}of\_\allowbreak{}zero}, \texttt{to\cb Distribution\_\allowbreak{}eq\_\allowbreak{}bessel\cb Lp\_\allowbreak{}of\_\allowbreak{}zero}, \texttt{lp}\Lsub\texttt{ᵢ}, \texttt{toDistribution\_eq\_lp}\Lsub\texttt{ᵢ}}{Weighted/Space}
+$\norm u=\norm{\br D^m(\br v^\ell u)}_{L^p}$; $u\mapsto\br v^\ell u$ is a linear isometric equivalence onto $H^{m,p}$; the space is complete;
+the map to $\mathcal S'$ is continuous; Schwartz functions are dense for $1\le p<\infty$; $H^{m,p}_0=H^{m,p}$ isometrically and
+$H^{0,p}_0\cong L^p$ isometrically.
+\end{decl}
+\begin{decl}{\texttt{inst\cb Inner\cb Product\cb Space}, \texttt{inner\_\allowbreak{}def}}{Weighted/Space}
+For $p=2$ and $F$ a complex Hilbert space, $H^m_\ell$ is a Hilbert space with $\ip uv=\ip{\br v^\ell u}{\br v^\ell v}_{H^m}$.
+\end{decl}
+\begin{decl}{\texttt{inclusion}, \texttt{to\cb Distribution\_\allowbreak{}inclusion}, \texttt{norm\_\allowbreak{}inclusion\_\allowbreak{}apply\_\allowbreak{}le}, \texttt{norm\_\allowbreak{}inclusion\_\allowbreak{}le}}{Weighted/Space}
+For $m\le m'$ the identity on distributions is a contraction $H^{m'}_\ell\to H^m_\ell$.
+\end{decl}
+\begin{decl}{\texttt{dual\cb Pairing}, \texttt{norm\_\allowbreak{}dual\cb Pairing\_\allowbreak{}le}, \texttt{dual\cb Pairing\_\allowbreak{}add\_\allowbreak{}left}, \texttt{dual\cb Pairing\_\allowbreak{}add\_\allowbreak{}right}, \texttt{dual\cb Pairing\_\allowbreak{}smul\_\allowbreak{}left}, \texttt{dual\cb Pairing\_\allowbreak{}smul\_\allowbreak{}right}, \texttt{inner\_\allowbreak{}bracket\cb Weight\_\allowbreak{}smul\_\allowbreak{}bracket\cb Weight\_\allowbreak{}neg\_\allowbreak{}smul}, \texttt{fourier\_\allowbreak{}fourier\cb Multiplier\cb CLM\_\allowbreak{}bracket\cb Weight}, \texttt{dual\cb Pairing\_\allowbreak{}of\cb Schwartz}}{Weighted/Space}
+The pairing $\br{u,v}=\ip{\br D^m\br v^\ell u}{\br D^{-m}\br v^{-\ell}v}_{L^2}$ of $H^m_\ell\times H^{-m}_{-\ell}$: sesquilinear,
+$\abs{\br{u,v}}\le\norm u\norm v$, and equal to $\int\ip{u(x)}{v(x)}\dd x$ on Schwartz functions.
+\end{decl}
+
+\begin{decl}{\texttt{norm\_\allowbreak{}iterated\cb FDeriv\_\allowbreak{}inner\cb SL\_\allowbreak{}le}, \texttt{fderiv\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}eq}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}iterated\cb FDeriv\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}iterated\cb FDeriv\_\allowbreak{}bracket\cb Weight\_\allowbreak{}le}, \texttt{bracket\_\allowbreak{}rpow\_\allowbreak{}le\_\allowbreak{}one\_\allowbreak{}add\_\allowbreak{}pow}, \texttt{one\_\allowbreak{}add\_\allowbreak{}norm\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}mul}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}iterated\cb FDeriv\_\allowbreak{}le\_\allowbreak{}inv\_\allowbreak{}one\_\allowbreak{}add\_\allowbreak{}pow}, \texttt{bracket\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}inv\_\allowbreak{}le}}{Weighted/Modulation}
+Symbol estimates: derivatives of $y\mapsto\ip y\cdot$ bounded by $\br y$; $\br y^\ell$ (real and complex) is a symbol of order $\ell$
+($\norm{D^i\br y^\ell}\le C\br y^\ell$, $i\le k$); $\br u^{\abs c}\le(1+\abs u)^{\lceil\abs c\rceil}$; $1+\abs{x-x'}\le(1+\abs{y-x})(1+\abs{y-x'})$;
+Schwartz derivative decay $\norm{D^iw(u)}\le S(1+\abs u)^{-M}$; Peetre's inequality
+$\br x^a(1+\abs{x-x'})^{-(\lceil\abs a\rceil+k)}\le2^{\abs a/2}\br{x'}^a(1+\abs{x-x'})^{-k}$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}norm\_\allowbreak{}iterated\cb FDeriv\_\allowbreak{}stft\cb Kernel\_\allowbreak{}le}, \texttt{cont\cb Diff\_\allowbreak{}stft\cb Kernel}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}fourier\cb Inv\_\allowbreak{}stft\cb Kernel\_\allowbreak{}le}}{Weighted/Modulation}
+For a Schwartz window $w$ and a smooth symbol $\varphi$ of order $c$ (derivatives up to order $N$), the phase-space kernel
+$\psi(y)=w(y-x)\varphi(y)\overline{w(y-x')}$ is smooth and $\abs{\Fo^{-1}\psi(\eta)}\le K\br{x'}^c(1+\abs{x-x'})^{-M}(1+\abs\eta)^{-N}$.
+\end{decl}
+\begin{decl}{\texttt{modulation\cb Norm}, \texttt{enorm\_\allowbreak{}bracket\_\allowbreak{}smul}, \texttt{integral\_\allowbreak{}norm\_\allowbreak{}sq\_\allowbreak{}pos}, \texttt{measure\cb Preserving\_\allowbreak{}swap\_\allowbreak{}neg}, \texttt{le\_\allowbreak{}rpow\_\allowbreak{}inv\_\allowbreak{}two\_\allowbreak{}mul\_\allowbreak{}of\_\allowbreak{}sq\_\allowbreak{}le}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}bracket\_\allowbreak{}smul\_\allowbreak{}sq}, \texttt{modulation\cb Norm\_\allowbreak{}sq\_\allowbreak{}eq}, \texttt{lintegral\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}sq\_\allowbreak{}ne\_\allowbreak{}top}, \texttt{lintegral\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}sq\_\allowbreak{}pos}, \texttt{gaussian\cb Window}, \texttt{gaussian\cb Window\_\allowbreak{}ne\_\allowbreak{}zero}, \texttt{fourier\cb Inv\_\allowbreak{}ne\_\allowbreak{}zero}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}neg\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}schwartz}, \texttt{fourier\_\allowbreak{}fourier\cb Multiplier\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}eq}}{Weighted/Modulation}
+The weighted phase-space norm $\norm{\br x^a\br\xi^bV_wf}_{L^2(E\times E)}$ of a Schwartz $f$, and auxiliary facts: $\int\abs w^2>0$ for $w\ne0$;
+$(x,\xi)\mapsto(\xi,-x)$ is measure preserving; $x^2\le Ky^2\Rightarrow x\le K^{1/2}y$; the formula
+$\norm{\br x^aV_wf}^2=\int\norm{f(y)}^2\int\br x^{2a}\abs{w(y-x)}^2\dd x\dd y$; $0<\int\br u^s\abs w^2<\infty$; the Gaussian window $e^{-\abs x^2}\ne0$;
+$\Fo^{-1}w\ne0$ for $w\ne0$; $\br v^{-\ell}\br v^\ell f=f$ on Schwartz; $\Fo(J^mf)=\br\xi^m\Fo f$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}modulation\cb Norm\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}le}}{Weighted/Modulation}
+For a window $w\ne0$, $\varphi$ of temperate growth with $\norm{D^i\varphi(y)}\le A\br y^c$ for $i\le\lceil\abs b\rceil+\dim E+1$, and real $a,b$:
+there is $C<\infty$ with $\norm{\br x^a\br\xi^bV_w(\varphi f)}\le C\norm{\br x^{a+c}\br\xi^bV_wf}$ for all Schwartz $f$.
+\end{decl}
+\begin{decl}{\texttt{modulation\cb Norm\_\allowbreak{}fourier}, \texttt{modulation\cb Norm\_\allowbreak{}le\_\allowbreak{}e\cb Lp\cb Norm}, \texttt{e\cb Lp\cb Norm\_\allowbreak{}le\_\allowbreak{}modulation\cb Norm}, \texttt{exists\_\allowbreak{}modulation\cb Norm\_\allowbreak{}le\_\allowbreak{}e\cb Lp\cb Norm}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}le\_\allowbreak{}modulation\cb Norm}, \texttt{exists\_\allowbreak{}modulation\cb Norm\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}modulation\cb Norm\_\allowbreak{}le\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight}}{Weighted/Modulation}
+$\norm{\br x^a\br\xi^bV_wf}=\norm{\br x^b\br\xi^aV_{\Fo^{-1}w}(\Fo f)}$; $\norm{\br x^aV_wf}\le C\norm{\br y^af}_{L^2}$ and (for $w\ne0$) the converse;
+multiplication by $\br v^\ell$ shifts the position weight by $\ell$ in both directions.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}bracket\_\allowbreak{}smul\_\allowbreak{}fourier\cb Multiplier\cb CLM\_\allowbreak{}le\_\allowbreak{}modulation\cb Norm}, \texttt{exists\_\allowbreak{}modulation\cb Norm\_\allowbreak{}le\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}bracket\_\allowbreak{}smul\_\allowbreak{}fourier\cb Multiplier\cb CLM}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}bracket\_\allowbreak{}smul\_\allowbreak{}fourier\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}le\_\allowbreak{}modulation\cb Norm}, \texttt{exists\_\allowbreak{}modulation\cb Norm\_\allowbreak{}le\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}bracket\_\allowbreak{}smul\_\allowbreak{}fourier\_\allowbreak{}smul\cb Left\cb CLM}}{Weighted/Modulation}
+$\norm{\br v^\ell\br D^mf}_{L^2}\approx\norm{\br x^\ell\br\xi^mV_wf}$ and $\norm{\br D^m(\br v^\ell f)}_{L^2}\approx\norm{\br x^\ell\br\xi^mV_wf}$ (four one-sided bounds, all real $m,\ell$, Schwartz $f$).
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}bracket\_\allowbreak{}smul\_\allowbreak{}fourier\cb Multiplier\cb CLM\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}e\cb Lp\cb Norm\_\allowbreak{}bracket\_\allowbreak{}smul\_\allowbreak{}fourier\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}le}}{Weighted/Modulation}
+\textbf{Remark 5.1 on Schwartz functions.} For all real $m,\ell$ there are $C,C'<\infty$ with
+$\norm{\br v^\ell\br D^mf}_{L^2}\le C\norm{\br\xi^m\Fo(\br v^\ell f)}_{L^2}$ and the converse, for all Schwartz $f$.
+\end{decl}
+\begin{decl}{\texttt{bessel\cb Potential\_\allowbreak{}coe}, \texttt{enorm\_\allowbreak{}bessel\cb Potential\cb Space\_\allowbreak{}of\cb Schwartz}, \texttt{enorm\_\allowbreak{}of\cb Schwartz}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}apply}, \texttt{enorm\_\allowbreak{}to\cb Lp\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight}, \texttt{norm\_\allowbreak{}le\_\allowbreak{}to\cb Real\_\allowbreak{}mul\_\allowbreak{}of\_\allowbreak{}enorm\_\allowbreak{}le}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}neg\_\allowbreak{}schwartz}, \texttt{fourier\cb Multiplier\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}fourier\cb Multiplier\cb CLM\_\allowbreak{}bracket\cb Weight\_\allowbreak{}neg}, \texttt{dense\cb Range\_\allowbreak{}to\cb Lp\cb CLM\_\allowbreak{}two}}{Weighted/OrderEquivalence}
+For Schwartz $f$: $J^mf=\Fo^{-1}(\br\xi^m\Fo f)$, $\norm f_{H^m}=\norm{\br\xi^m\Fo f}_{L^2}$, $\norm f_{H^m_\ell}=\norm{\br\xi^m\Fo(\br v^\ell f)}_{L^2}$;
+inverse weights and multipliers; Schwartz functions are dense in $L^2$.
+\end{decl}
+\begin{decl}{\texttt{bracket\cb Bessel\cb Schwartz}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}bracket\cb Bessel\cb Schwartz\_\allowbreak{}le}, \texttt{bracket\cb Bessel\cb Of\cb Bessel}, \texttt{bracket\cb Bessel\cb Of\cb Bessel\_\allowbreak{}of\cb Schwartz}, \texttt{coe\_\allowbreak{}bracket\cb Bessel\cb Of\cb Bessel}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}bracket\cb Bessel\cb Of\cb Bessel\_\allowbreak{}le}, \texttt{of\cb Bracket\cb Bessel\cb Schwartz}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}of\cb Bracket\cb Bessel\cb Schwartz\_\allowbreak{}le}, \texttt{of\cb Bracket\cb Bessel\cb Lp}, \texttt{of\cb Bracket\cb Bessel\cb Lp\_\allowbreak{}to\cb Lp}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}of\cb Bracket\cb Bessel\cb Lp\_\allowbreak{}le}, \texttt{to\cb Distribution\_\allowbreak{}of\cb Bracket\cb Bessel\cb Lp}}{Weighted/OrderEquivalence}
+The operators $g\mapsto\br v^\ell\br D^m\br v^{-\ell}g$, bounded $H^m\to L^2$, and $k\mapsto\br D^{-m}\br v^{-\ell}k$, bounded $L^2\to H^m_\ell$, first on
+Schwartz functions then extended, and identified with the distributional operators.
+\end{decl}
+\begin{decl}{\texttt{Weighted\cb Bessel\cb Potential\cb Space.\allowbreak{}bracket\cb Bessel\cb Lp}, \texttt{smul\cb Left\cb CLM\_\allowbreak{}bessel\cb Potential\_\allowbreak{}to\cb Distribution}, \texttt{bracket\cb Bessel\cb Lp\_\allowbreak{}add}, \texttt{bracket\cb Bessel\cb Lp\_\allowbreak{}smul}, \texttt{of\cb Bracket\cb Bessel\cb Lp\_\allowbreak{}bracket\cb Bessel\cb Lp}, \texttt{bracket\cb Bessel\cb Lp\_\allowbreak{}of\cb Bracket\cb Bessel\cb Lp}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}bracket\cb Bessel\cb Lp\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}norm\_\allowbreak{}bracket\cb Bessel\cb Lp}, \texttt{bracketBesselLp}\Lsub, \texttt{bracketBesselLp}\Lsub\texttt{\_apply}, \texttt{mem\cb Weighted\cb Sobolev\_\allowbreak{}two\_\allowbreak{}iff}, \texttt{bracket\cb Bessel\cb Lp\_\allowbreak{}eq\_\allowbreak{}iff}}{Weighted/OrderEquivalence}
+\textbf{Remark 5.1 on $H^m_\ell$.} For $u\in H^m_\ell$, $\br v^\ell\br D^mu$ is an $L^2$ function (unique), with
+$\norm{\br v^\ell\br D^mu}_{L^2}\le C\norm u_{H^m_\ell}$ and $\norm u_{H^m_\ell}\le C'\norm{\br v^\ell\br D^mu}_{L^2}$; $u\mapsto\br v^\ell\br D^mu$ is a
+continuous linear equivalence $H^m_\ell\cong L^2$; and for every tempered $f$: $f\in H^m_\ell\iff\br v^\ell J^mf\in L^2$. All real $m,\ell$.
+\end{decl}
+\begin{decl}{\texttt{exists\_\allowbreak{}lp\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}bracket\cb Weight}, \texttt{Mem\cb Weighted\cb Sobolev.\allowbreak{}mono\_\allowbreak{}weight}, \texttt{exists\_\allowbreak{}norm\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}weight\_\allowbreak{}le}, \texttt{inclusion\cb Weight}, \texttt{to\cb Distribution\_\allowbreak{}inclusion\cb Weight}}{Weighted/OrderEquivalence}
+For $a\le0$, $\br v^ak\in L^2$ with $\norm{\br v^ak}\le\norm k$; $H^m_{\ell'}\subset H^m_\ell$ for $\ell\le\ell'$ with a norm bound, as a bounded inclusion.
+\end{decl}
+\cmp{He states Remark 5.1 as a consequence of the cited Lemma 5.2 (pseudo-differential calculus). Here it is proved for all real $m,\ell$
+with the short-time Fourier transform, any finite-dimensional $E$; the $L^p$ version is not formalized.}
+
+\begin{decl}{\texttt{rpow\_\allowbreak{}le\_\allowbreak{}rpow\_\allowbreak{}abs\_\allowbreak{}mul\_\allowbreak{}rpow}, \texttt{sq\_\allowbreak{}bracket\_\allowbreak{}rpow}}{Weighted/DyadicPartition}
+If $a,b>0$, $c\ge1$, $b\le ca$, $a\le cb$, then $b^\ell\le c^{\abs\ell}a^\ell$ for real $\ell$; $(\br v^\ell)^2=\br v^{2\ell}$.
+\end{decl}
+
+\subsection{Short-time Fourier transform}
+\begin{decl}{\texttt{window\cb Mul}, \texttt{window\cb Mul\_\allowbreak{}apply}, \texttt{short\cb Time\cb Fourier}, \texttt{short\cb Time\cb Fourier\_\allowbreak{}apply}, \texttt{continuous\_\allowbreak{}short\cb Time\cb Fourier}}{Fourier/ShortTimeFourier}
+$V_wf(x,\xi)=\Fo(w(\cdot-x)f)(\xi)=\int e^{-2\pi i\ip y\xi}w(y-x)f(y)\dd y$ for Schwartz $w$ (complex) and $f$ ($F$-valued); jointly continuous.
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}enorm\_\allowbreak{}sq\_\allowbreak{}fourier\_\allowbreak{}schwartz}, \texttt{lintegral\_\allowbreak{}enorm\_\allowbreak{}sq\_\allowbreak{}short\cb Time\cb Fourier}, \texttt{short\cb Time\cb Fourier\_\allowbreak{}eq\_\allowbreak{}fourier}}{Fourier/ShortTimeFourier}
+Plancherel $\int\norm{\Fo h}^2=\int\norm h^2$ for Schwartz $h$ with Hilbert values; $\int\norm{V_wf(x,\xi)}^2\dd\xi=\int\abs{w(y-x)}^2\norm{f(y)}^2\dd y$;
+$V_wf(x,\xi)=e^{-2\pi i\ip x\xi}V_{\Fo^{-1}w}(\Fo f)(\xi,-x)$.
+\end{decl}
+\begin{decl}{\texttt{stft\cb Kernel}, \texttt{integral\_\allowbreak{}fourier\cb Inv\_\allowbreak{}smul\_\allowbreak{}eq\_\allowbreak{}integral\_\allowbreak{}smul\_\allowbreak{}fourier\cb Inv}, \texttt{integral\_\allowbreak{}conj\_\allowbreak{}smul\_\allowbreak{}window\cb Mul}, \texttt{smul\_\allowbreak{}short\cb Time\cb Fourier\_\allowbreak{}smul\cb Left\cb CLM}}{Fourier/ShortTimeFourier}
+$\int\Fo^{-1}\Psi\cdot g=\int\Psi\cdot\Fo^{-1}g$ for $\Psi,g\in L^1$; $\norm w_2^2f(y)=\int\overline{w(y-x')}w(y-x')f(y)\dd x'$; reproducing formula: for
+$\varphi$ of temperate growth, $\norm w_2^2V_w(\varphi f)(x,\xi)=\iint\Fo^{-1}\psi_{x,x'}(\xi'-\xi)V_wf(x',\xi')\dd\xi'\dd x'$,
+$\psi_{x,x'}(y)=w(y-x)\varphi(y)\overline{w(y-x')}$.
+\end{decl}
+
+\subsection{Commutator of \texorpdfstring{$\br D^m$}{<D>\^{}m} with a Schwartz multiplier (He, Lemma 5.3, special case)}
+\begin{decl}{\texttt{abs\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}rpow\_\allowbreak{}le}, \texttt{abs\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}le}, \texttt{bracket\_\allowbreak{}smul\_\allowbreak{}le}, \texttt{bracket\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}abs\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}sub\_\allowbreak{}le}}{Products/MultiplicationCommutator}
+For $x,y>0$ and real $m$: $\abs{x^m-y^m}\le\abs m\max(x^{m-1},y^{m-1})\abs{x-y}$;
+$\abs{\br\xi^m-\br\eta^m}\le\abs m2^{\abs{m-1}/2}\abs{\xi-\eta}\br{\xi-\eta}^{\abs{m-1}}\br\eta^{m-1}$; $\br{c\xi}\le\br\xi$ for $\abs c\le1$;
+$\br\xi^s\abs{\br\xi^m-\br{\xi-\eta}^m}\le\abs m2^{\abs{m-1}/2}2^{\abs s/2}\abs\eta\br\eta^{\abs{m-1}+\abs s}\br{\xi-\eta}^{s+m-1}$.
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}fourier\_\allowbreak{}comp\_\allowbreak{}smul}, \texttt{lintegral\_\allowbreak{}norm\_\allowbreak{}mul\_\allowbreak{}bracket\_\allowbreak{}rpow\_\allowbreak{}mul\_\allowbreak{}enorm\_\allowbreak{}fourier\_\allowbreak{}lt\_\allowbreak{}top}}{Products/MultiplicationCommutator}
+For any weight $w\ge0$, any $\phi$, $t>0$: $\int w(\zeta)\abs{\Fo(\phi(\cdot/t))(\zeta)}=\int w(u/t)\abs{\Fo\phi(u)}$; and
+$\int\abs u\br u^a\abs{\Fo\phi(u)}<\infty$ for Schwartz $\phi$, any real $a$.
+\end{decl}
+\begin{decl}{\texttt{lintegral\_\allowbreak{}enorm\_\allowbreak{}bessel\cb Comm\cb Conv\_\allowbreak{}sq\_\allowbreak{}le}}{Products/MultiplicationCommutator}
+For a bounded bilinear $B$, a.e.-measurable $G_1,G_2$ and all real $m,s$, the commutator kernel
+$\mathcal K(\xi)=\int(\br\xi^m-\br{\xi-\eta}^m)B(G_1(\eta),G_2(\xi-\eta))\dd\eta$ satisfies
+\[\textstyle\int\br\xi^{2s}\abs{\mathcal K}^2\le\big(C_0\norm B\int\abs\eta\br\eta^{\abs{m-1}+\abs s}\abs{G_1}\big)^2\int\br\eta^{2(s+m-1)}\abs{G_2}^2,\]
+$C_0=\abs m2^{\abs{m-1}/2}2^{\abs s/2}$.
+\end{decl}
+\begin{decl}{\texttt{bessel\cb Potential\cb Commutator}, \texttt{bessel\cb Potential\cb Commutator\_\allowbreak{}apply}, \texttt{fourier\_\allowbreak{}smul\cb Left\cb CLM\_\allowbreak{}apply}, \texttt{integrable\_\allowbreak{}smul\_\allowbreak{}comp\_\allowbreak{}sub}, \texttt{fourier\_\allowbreak{}bessel\cb Potential\cb Commutator\_\allowbreak{}apply}}{Products/MultiplicationCommutator}
+$[\br D^m,\varphi]f=\br D^m(\varphi f)-\varphi\br D^mf$ on Schwartz functions (continuous linear); $\Fo(\varphi g)=\Fo\varphi*\Fo g$; its Fourier
+transform is the kernel above with $B$ = scalar multiplication, $G_1=\Fo\varphi$, $G_2=\Fo f$.
+\end{decl}
+\begin{decl}{\texttt{enorm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}bessel\cb Potential\cb Commutator\_\allowbreak{}le}, \texttt{enorm\_\allowbreak{}of\cb Schwartz\_\allowbreak{}bessel\cb Potential\cb Commutator\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}dilate}}{Products/MultiplicationCommutator}
+For all real $m,s$ and Schwartz $\varphi,f$: $\norm{[\br D^m,\varphi]f}_{H^s}\le C_0(\int\abs\zeta\br\zeta^{\abs{m-1}+\abs s}\abs{\Fo\varphi})\norm f_{H^{s+m-1}}$;
+if $\varphi=\phi(\cdot/t)$ with $t\ge1$, the bound gains the factor $t^{-1}$ (with $\Fo\phi$ in the integral).
+\end{decl}
+\cmp{He's Lemma 5.3 is for general symbols $M\in S^r$, $\Phi\in S^l$ (proved for $s=0$); here $M=\br\xi^m$, $\Phi$ Schwartz, all real $m,s$, any dimension.}
+
+\subsection{Elementary analysis}
+\begin{decl}{\texttt{ENNReal.\allowbreak{}add\_\allowbreak{}sq\_\allowbreak{}le\_\allowbreak{}two\_\allowbreak{}mul}, \texttt{ENNReal.\allowbreak{}tsum\_\allowbreak{}inv\_\allowbreak{}two\_\allowbreak{}pow\_\allowbreak{}sq\_\allowbreak{}le}, \texttt{ENNReal.\allowbreak{}tsum\_\allowbreak{}mul\_\allowbreak{}sq\_\allowbreak{}le}}{Series/ENNRealSquareSums}
+In $[0,\infty]$: $(a+b)^2\le2(a^2+b^2)$; $\sum_j(2^{-j})^2\le2$; $(\sum a_jb_j)^2\le(\sum a_j^2)(\sum b_j^2)$.
+\end{decl}
+\begin{decl}{\texttt{has\cb Strict\cb FDeriv\cb At\_\allowbreak{}norm}}{Differentiation/NormDerivative}
+In a real inner product space, at $x\ne0$ the norm has strict derivative $h\mapsto\ip xh/\abs x$.
+\end{decl}
+
+\end{document}

@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+\usepackage{fontspec}
+\setmonofont{Menlo}[Scale=0.82]
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{Mathlib-grade Lean in PDEResLib/Meso:\\ linters, conventions and the checks we run}
+\author{Written for contributors to PDEResLib (people and AI agents)}
+\date{2026-12-04}
+
+\sloppy
+\begin{document}
+\maketitle
+
+\section*{Purpose}
+
+PDEResLib will become the public library \emph{Meso}. Its code should read like Mathlib: general
+statements, descriptive names, complete documentation, fast and robust proofs. This note collects
+the Mathlib linters, the Mathlib conventions, and the working rules we apply, with the commands that
+check them. It complements \lean{Design-Note/FORMALIZATION-RULES.md} (project rules: where to work,
+statements versus papers, process), which it does not repeat except where a rule is about code.
+
+Each rule is marked \textbf{[gate]} (a batch is not done until it holds), \textbf{[Mathlib]}
+(Mathlib convention, followed by default) or \textbf{[practice]} (our working practice, learned from
+earlier batches).
+
+\section{Hard gates}
+
+\begin{enumerate}
+\item \textbf{[gate]} The file compiles with no errors and no warnings.
+\item \textbf{[gate]} No \lean{sorry}, \lean{axiom}, \lean{admit} or \lean{native_decide}.
+  \texttt{\#print axioms} on every main theorem shows only \lean{propext},
+  \lean{Classical.choice}, \lean{Quot.sound}.
+\item \textbf{[gate]} No \lean{import Mathlib}, not even in demos or tests. Imports are minimal:
+  run \texttt{\#min\_imports}, use its list, delete the command, recompile.
+\item \textbf{[gate]} Lines at most 100 characters, counted as Unicode characters (not bytes:
+  \lean{awk length} on macOS counts bytes and over-reports lines with symbols). Files at most
+  1{,}500 lines (Mathlib's \lean{longFile} default); longer files are split by section.
+\item \textbf{[gate]} Heartbeats at the default (200{,}000). No \lean{set_option maxHeartbeats}:
+  fix the proof (\S\ref{sec:perf}). If a declaration cannot get under the default, stop and report
+  it (declaration, measured count, what was tried) before raising; never above 1{,}000{,}000.
+\item \textbf{[gate]} Never \lean{set_option backward.isDefEq.respectTransparency false}; no
+  \lean{local}/\lean{scoped} instance overrides or \lean{attribute [local instance]} to force
+  elaboration.
+\item \textbf{[gate]} Every public declaration has a docstring; every file has a module docstring
+  (\S\ref{sec:doc}).
+\item \textbf{[gate]} Existing statements and definitions are not changed without the user's
+  approval; new public declarations are recorded where the folder keeps its records (design note,
+  statement log).
+\end{enumerate}
+
+\section{Mathlib's standard syntax linters}
+
+Mathlib bundles its style linters in the linter set \lean{linter.mathlibStandardSet}
+(\lean{Mathlib/Init.lean}). We run them on every new or edited file:
+\begin{verbatim}
+cd /Users/weiran/pde_ai
+lake env lean -Dweak.linter.mathlibStandardSet=true PDEResLib/<path>/<File>.lean
+\end{verbatim}
+(Run from the repository root; a file compiled from inside \lean{PDEResLib/} does not find its
+dependencies.)
+
+\begin{longtable}{@{}p{0.27\textwidth}p{0.68\textwidth}@{}}
+\toprule
+\textbf{Linter} & \textbf{What it flags, and how we comply} \\
+\midrule
+\endhead
+\lean{style.longLine} & Lines over 100 characters. Break after an operator or before \lean{:=};
+  indent continuation lines by 4 spaces in signatures, 2 in proofs. \\
+\lean{style.longFile} & Files over 1{,}500 lines. Split by section into a folder. \\
+\lean{style.header} & Mathlib's copyright/import/module-doc header. \emph{Only active for files
+  imported by the library root file} (\lean{PDEResLib.lean}), so it does not fire here; the
+  copyright block is needed only for code upstreamed to Mathlib. The module docstring is required
+  regardless. \\
+\lean{style.docString} & Docstring formatting (starts with a capital or code, ends with a full stop,
+  no trailing or leading blank). \\
+\lean{style.maxHeartbeats} & Any \lean{set_option maxHeartbeats n in} without a comment giving the
+  reason. Stricter here: no raises at all (gate 5). \\
+\lean{style.setOption} & \lean{set_option} of \lean{pp.*}, \lean{profiler}, \lean{trace.*} left in
+  the file. Remove debugging options before finishing. \\
+\lean{style.nativeDecide} & \lean{native_decide} (forbidden here anyway). \\
+\lean{style.lambdaSyntax} & \lean{λ x =>}; write \lean{fun x =>}. Note that \lean{λ} is a keyword,
+  so it cannot be a variable name either: the library writes \lean{lam}. \\
+\lean{style.dollarSyntax} & \lean{$}; write \lean{<|}. \\
+\lean{style.cdot} & Focusing dots typed as \lean{.} or isolated on their own line; use \lean{·}
+  followed by the tactic. \\
+\lean{style.refine}, \lean{style.cases}, \lean{style.induction} & The Lean 3 compatibility tactics
+  \lean{refine'}, \lean{cases'}, \lean{induction'}. Use \lean{refine ?_}, \lean{obtain},
+  \lean{rcases}, \lean{cases ... with}, \lean{induction ... with}. \\
+\lean{style.multiGoal} & A tactic run while several goals are open (other than one closing all).
+  Focus each goal with \lean{·}. \\
+\lean{style.missingEnd} & A \lean{section}/\lean{namespace} without its \lean{end}. \\
+\lean{style.openClassical} & \lean{open Classical} at file level; use \lean{open scoped Classical in}
+  for the declaration that needs it, or \lean{classical} inside the proof. \\
+\lean{style.show} & \lean{show} used to change the goal by unfolding; use \lean{change} for that,
+  \lean{show} only to state the current goal. \\
+\lean{style.whitespace}, \lean{style.emptyLine} & Commands not at the start of a line, signatures
+  that do not match their pretty-printed form, empty lines inside a declaration. \\
+\lean{flexible} & A rigid tactic (\lean{rw}, \lean{exact}) acting on the output of a flexible one
+  (\lean{simp}, \lean{norm_num}) whose result can change with the simp set. Make the non-terminal
+  call \lean{simp only [...]}, or restructure. \\
+\lean{oldObtain} & \lean{obtain h : P} followed by a proof on later lines; give the proof:
+  \lean{obtain ⟨...⟩ := proof}. \\
+\lean{hashCommand} & \texttt{\#check}, \texttt{\#eval}, \texttt{\#print}, \texttt{\#min\_imports} left in a
+  library file. Use scratch files. \\
+\lean{auxLemma} & References to generated names (\lean{_proof_1}, \lean{match_1}). \\
+\lean{privateModule} & A module whose declarations are all private. \\
+\lean{unusedDecidableInType}, \lean{unusedFintypeInType} & \lean{Decidable}/\lean{Fintype} instance
+  arguments the statement does not use. \\
+\bottomrule
+\end{longtable}
+
+\textbf{Core Lean linters} (always on, no flag needed) that we also treat as errors:
+\lean{unusedVariables} (rename to \lean{_} or delete), \lean{unusedSectionVars} (add
+\lean{omit [...] in} before the declaration, or restructure the \lean{variable} lines),
+\lean{unnecessarySimpa}, \lean{unusedSimpArgs} (``This simp argument is unused''), and
+deprecation warnings (switch to the replacement the warning names).
+
+\textbf{Recommendation (open decision).} Adding \lean{weak.linter.mathlibStandardSet = true} to the
+\lean{leanOptions} of the \lean{PDEResLib} library in the lakefile would run these linters in every
+\lean{lake build}, instead of on request.
+
+\section{Batteries environment linters (\texttt{\#lint})}
+
+These inspect the compiled declarations. Run them from a scratch file (never in the library):
+\begin{verbatim}
+import PDEResLib.<Module>
+import Batteries.Tactic.Lint
+#lint only docBlame simpNF unusedArguments checkType synTaut simpComm
+  impossibleInstance nonClassInstance unusedHavesSuffices in PDEResLib
+\end{verbatim}
+Name the \emph{package} after \lean{in}. \texttt{\#lint ... in <Namespace>} looked at 0 declarations in
+our test (2026-12-04) and is not a check.
+
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}L@{}}
+\toprule
+\textbf{Linter} & \textbf{What it checks} \\
+\midrule
+\lean{docBlame} & Every public definition, structure and instance has a docstring. We extend this
+  to theorems (gate 7); \lean{docBlameThm} checks that and is off by default. \\
+\lean{simpNF} & \lean{@[simp]} lemmas whose left side is not in simp normal form, or that simp can
+  prove itself. \\
+\lean{unusedArguments} & Hypotheses or variables a declaration never uses; drop them (a theorem with
+  unused hypotheses states less than it could). \\
+\lean{checkType} & Declarations whose stated type differs from the elaborated one. \\
+\lean{synTaut} & Theorems that are syntactic tautologies (\lean{a = a}). \\
+\lean{simpComm} & Commutativity lemmas tagged \lean{@[simp]} (simp loops). \\
+\lean{impossibleInstance}, \lean{nonClassInstance} & Instances whose arguments can never be
+  inferred, or whose type is not a class. \\
+\lean{unusedHavesSuffices} & \lean{have}/\lean{suffices} whose result is unused. \\
+\lean{dupNamespace} & Names like \lean{Foo.Foo.bar} (Mathlib linter). \\
+\bottomrule
+\end{tabularx}
+
+\section{Names}
+
+\begin{enumerate}
+\item \textbf{[Mathlib]} Theorems and other proofs of propositions: \lean{snake_case}. Types,
+  structures, classes and \lean{Prop}-valued definitions: \lean{UpperCamelCase}. Other definitions:
+  \lean{lowerCamelCase}. Inside a \lean{snake_case} name, a reference to an \lean{UpperCamelCase} object
+  becomes \lean{lowerCamelCase} (\lean{tendstoUniformlyOn}, \lean{hasCore}).
+\item \textbf{[Mathlib]} A theorem name describes its statement, conclusion first:
+  \lean{norm_resolventCLM_le}, \lean{tendsto_resolvent_of_hasCore},
+  \lean{tendsto_resolvent_iff_tendstoUniformlyOn}. Hypotheses are introduced by \lean{_of_}, the
+  relation by \lean{_le}, \lean{_lt}, \lean{_eq}, \lean{_iff_}, \lean{_comm}, \lean{_mono}.
+\item \textbf{[Mathlib]} Put a lemma in the namespace of the head symbol of its main hypothesis or
+  conclusion, so that dot notation works: \lean{HasDerivWithinAt.clm_apply_of_bounded} is used as
+  \lean{hB.clm_apply_of_bounded ...}. General lemmas declared inside a project namespace use
+  \lean{_root_.}.
+\item \textbf{[Mathlib, project]} No person's name in a declaration unless Mathlib uses it
+  (\lean{SchwartzMap}, \lean{young_*}); the classical name (``Trotter--Kato'', ``Hille--Yosida'') goes
+  in the docstring and may appear in the file name. No ``jet'' in new names (project rule).
+\item \textbf{[Mathlib]} Hypothesis names start with \lean{h} and say what they are about
+  (\lean{hlam : ω < lam}, \lean{hT : T.IsBound M ω}).
+\end{enumerate}
+
+\section{Statements}
+
+\begin{enumerate}
+\item \textbf{[Mathlib]} \emph{As general as the proof allows.} Limits along an arbitrary
+  \lean{Filter} rather than sequences; any \lean{RCLike} field rather than \lean{ℝ} or \lean{ℂ} when the
+  proof works for both; the weakest type classes the proof uses (the \lean{unusedSectionVars} warning
+  shows the surplus). Choosing a proof that avoids a restriction is part of the design: the
+  Trotter--Kato theorems use equicontinuity instead of dominated convergence, and so hold along any
+  filter, not only countably generated ones.
+\item \textbf{[Mathlib]} \emph{No proof terms in statements.} State with plain functions and
+  predicates (\lean{T.resolvent lam x}, \lean{(S i).HasGenAt x y}) rather than objects that carry
+  proofs (\lean{T.resolventCLM hT hlam}, \lean{⟨x, hx⟩ : domain}); these belong in proofs.
+\item \textbf{[Mathlib]} \emph{Use Mathlib's notions} for standard concepts:
+  \lean{TendstoUniformlyOn}, \lean{LinearPMap.HasCore}, \lean{Equicontinuous}, \lean{IsCompact},
+  \lean{Dense}. A new notion needs a reason.
+\item \textbf{[project]} Never stronger than the source; weaker where the proof allows, with the
+  difference stated in the docstring.
+\item \textbf{[practice]} Known statement traps: \texttt{ContDiff ℝ }$\top$ means analytic (write \lean{∞} for
+  smooth); \lean{∫⁻} without \lean{∂} swallows a following \lean{+}; a dimension binder can be
+  shadowed; add \lean{AEMeasurable} hypotheses when lower integrals of arbitrary functions are
+  compared.
+\end{enumerate}
+
+\section{Documentation}\label{sec:doc}
+
+\textbf{[Mathlib]} Each file starts, after the imports, with a module docstring:
+\begin{verbatim}
+/-!
+# Title
+
+One paragraph: the mathematics, in words and formulas.
+
+## Main definitions
+## Main results          (each item: `name`: statement in words)
+## Implementation notes  (design choices a reader needs: why this proof, generality)
+## References            (author, title, journal or publisher, year; section numbers)
+-/
+\end{verbatim}
+Every public declaration has a docstring that states the result in mathematical language; the
+classical name is in bold (\lean{**Trotter–Kato approximation theorem.**}). Private helpers get a
+one-line docstring too. Sections inside a file use \lean{/-! ### Heading -/}.
+
+\section{Proofs and performance}\label{sec:perf}
+
+\begin{enumerate}
+\item \textbf{[practice]} \emph{Measure first.} \texttt{\#count\_heartbeats in} (with
+  \lean{import Mathlib.Util.CountHeartbeats} and \lean{set_option Elab.async false in} so that the
+  proof is counted), and \lean{set_option profiler true in} with \lean{profiler.threshold 100} to see
+  which tactic is slow. Do this in a scratch copy, never in the library file.
+\item \textbf{[practice]} \emph{The usual culprits and their fixes} (2026-12-04: four raises removed
+  this way, e.g.\ 364k $\to$ 82k):
+  \begin{itemize}
+  \item \lean{nlinarith} over a large context: give the nonlinear fact and use \lean{linarith}
+    (\lean{linarith [mul_nonneg hδ.le (sq_nonneg R)]}), or an explicit term
+    (\lean{mul_le_mul_of_nonneg_right h (sq_nonneg _)}). \lean{linarith} multiplies out products,
+    so monomials such as \lean{lam * t} are matched; a \lean{set} variable is an opaque atom;
+  \item \lean{positivity} on a \lean{set}-defined constant: prove nonnegativity once, by an explicit
+    term, and reuse it;
+  \item \lean{gcongr} on large goals: give the monotonicity lemma
+    (\lean{mul_le_mul'}, \lean{ENNReal.ofReal_le_ofReal});
+  \item a long \lean{refine (a.trans (b ...))} unifying large terms: split into named
+    \lean{have}s, or into separate lemmas.
+  \end{itemize}
+\item \textbf{[practice]} \emph{Structure over brute force.} When a statement about a composite
+  object times out, introduce named intermediate objects with \lean{_apply}/decomposition lemmas,
+  and make the composite \lean{irreducible}. Split proofs over about 50 lines into lemmas.
+\item \textbf{[practice]} Rewriting a term that occurs inside a dependent argument (a subtype
+  \lean{⟨x, hx⟩}) fails with ``motive is not type correct''. Use \lean{congrArg} with \lean{exact},
+  or state the equation so that the dependent term is untouched.
+\item \textbf{[practice]} Inside a namespace that defines \lean{map_add} or \lean{map_sub}
+  (\lean{C0Semigroup}), the generic lemma is \lean{_root_.map_add}.
+\item \textbf{[practice]} Large instance terms make every restatement expensive: obtain from a
+  lemma with \lean{have h := @lemma args; obtain ... := h}, not \lean{obtain ... := @lemma args}.
+\item \textbf{[Mathlib]} Terminal \lean{simp} may be unrestricted; non-terminal \lean{simp} is
+  \lean{simp only [...]} (the \lean{flexible} linter). Prefer \lean{fun_prop}, \lean{positivity},
+  \lean{gcongr}, \lean{module}, \lean{abel}, \lean{ring}, \lean{field_simp} for their domains.
+\end{enumerate}
+
+\section{Reuse and placement}
+
+\begin{enumerate}
+\item \textbf{[project, Mathlib]} Search before writing: Mathlib, then PDEResLib. A lemma duplicating
+  Mathlib is deleted and its callers repointed, without an alias. A private helper that turns out to
+  be general is made public in the right place, and its private copies are deleted (example:
+  \lean{ContinuousLinearMap.tendsto_apply_of_dense} replaced a private lemma in Hille--Yosida).
+\item \textbf{[project]} General mathematics goes in \lean{Toolkit/} (which imports no research
+  area); a result specific to one equation stays with that equation. A folder with more than about
+  15 flat files is reviewed and grouped.
+\item \textbf{[project]} New areas: design note with exact Lean statements and the decisions marked,
+  then a pilot, then batches with line budgets. Every new file is added to its folder's
+  \lean{All.lean} and \lean{README.md}.
+\end{enumerate}
+
+\section{Checklist before a batch is called done}
+
+\begin{verbatim}
+cd /Users/weiran/pde_ai
+lake build PDEResLib.<Module>                                   # and its dependents
+lake env lean -Dweak.linter.mathlibStandardSet=true PDEResLib/<path>.lean
+# scratch file: #print axioms <main theorems>; #lint ... in PDEResLib
+python3 -c "import sys; [print(f, i+1) for f in sys.argv[1:]
+  for i, l in enumerate(open(f)) if len(l.rstrip('\n')) > 100]" <files>
+grep -n "sorry\|^axiom\|native_decide\|maxHeartbeats\|respectTransparency" <files>
+\end{verbatim}
+Then: docstrings complete, design note and README updated, statement log updated, report with the
+line counts (with and without comments/blank lines where relevant).
+
+\end{document}

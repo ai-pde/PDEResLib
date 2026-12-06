@@ -1,0 +1,39 @@
+kind	name	file	source	hypotheses vs source	note
+def	NonCutoff.IsForwardSupported	NonCutoff/KernelClasses.lean	He (A2) support convention; IsNonCutoff.vanish	same as IsNonCutoff.vanish	separate class (not inside the tail bound): moment lemmas do not use it; He's bilinear estimates do
+structure	NonCutoff.HasAngularTailBound K s C	NonCutoff/KernelClasses.lean	He §2 (survey §4a); integrated form of (A2) upper bound	weaker than He (A2): only measurability + ∫_x^π sin^{d-2}θ b(cos θ) ≤ C x^{-2s}, 0<x≤π; no lower bound, no forward support, no range of s	explicit constant C : ℝ≥0 (Mathlib LipschitzWith-style) so uniformity over truncations is expressible
+structure	NonCutoff.IsAngularUpperBoundNearZero K s	NonCutoff/KernelClasses.lean	design note decision 5; ADVW (8)/AMUXY (1.3) near-zero form	upper bound on some (0,θ₀] + lintegral on (θ₀,π] finite; measurable	integrability over (θ₀,π] (not (θ₀,π/2]) since forward support is separate
+theorem	NonCutoff.IsAngularUpperBoundNearZero.exists_hasAngularTailBound	NonCutoff/KernelClasses.lean	—	needs s>0 (∫ θ^{-1-2s})	constant c/(2s) + I π^{2s}
+theorem	NonCutoff.IsNonCutoff.isForwardSupported	NonCutoff/KernelClasses.lean	GS (1.3)	—	= vanish
+theorem	NonCutoff.IsNonCutoff.isAngularUpperBoundNearZero	NonCutoff/KernelClasses.lean	GS (1.3)	+ Measurable K.ang (IsNonCutoff has no measurability)	θ₀ = π/2
+theorem	NonCutoff.IsNonCutoff.exists_hasAngularTailBound	NonCutoff/KernelClasses.lean	He (A2) ⇒ tail bound	+ Measurable K.ang	
+theorem	NonCutoff.HasAngularTailBound.of_ang_le / .mono / .angularTruncation	NonCutoff/KernelClasses.lean	—	K'.ang ≤ K.ang, K' measurable	same constant C (uniformity for H-5)
+theorem	NonCutoff.IsForwardSupported.of_ang_le / .angularTruncation	NonCutoff/KernelClasses.lean	—	—	
+def	CollisionKernel.angularKernel	NonCutoff/SignedForm.lean	—	—	kernel with Φ ≡ 1 and the angular part of K
+theorem	CollisionKernel.B_eq_kin_mul_angularKernel_B, angularKernel_congr, angularKernel_angularTruncation (rfl)	NonCutoff/SignedForm.lean	—	—	
+theorem	angularRemainder_eq_kin_smul, momentumTransfer_eq_kin_smul, remainderWeight_eq_kin_mul	NonCutoff/SignedForm.lean	—	none	Φ(|z|) factors out of the σ-integrals
+theorem	HasFiniteMomentumTransfer.angularKernel, Cutoff.IsGradCutoff.angularKernel	NonCutoff/SignedForm.lean	—	—	
+def	signedWeakCollision K Φ f g φ	NonCutoff/SignedForm.lean	He §2 (2.3) W¹, W⁴ with F̃_pΦ_k	Φ : ℝ → ℝ arbitrary (signed); K.kin unused	cancellation form (decision D2) with Φ factored out
+def	Cutoff.signedWeakCollision K Φ f g φ	NonCutoff/SignedForm.lean	He (2.3) naive form	—	∫∫∫ Φ b f⋆ g (φ′−φ)
+theorem	weakCollision_eq_signedWeakCollision	NonCutoff/SignedForm.lean	—	none	Φ = K.kin
+theorem	weakCollision_eq_signedWeakCollision_of_ang_eq; signedWeakCollision_congr_ang; Cutoff.weakCollision_eq_signedWeakCollision	NonCutoff/SignedForm.lean	—	none	
+theorem	signedWeakCollision_eq_cutoff_signedWeakCollision	NonCutoff/SignedForm.lean	—	IsGradCutoff K, φ continuous; all Φ, f, g	per-(v,v⋆) identity via integral_B_smul_sub_eq
+theorem	norm_signedWeakCollision_le	NonCutoff/SignedForm.lean	—	FMT, Φ measurable, φ ∈ W^{2,∞}, moment f⋆ g Φ (1+|z|⁻¹) w_b ∈ L¹	
+theorem	signedWeakCollision_add / _neg / _sub	NonCutoff/SignedForm.lean	—	add/sub: moments for both factors; neg: none	
+theorem	tendsto_signedWeakCollision_angularTruncation	NonCutoff/SignedForm.lean	AMUXY 2010 after (2.1.3) (limit of cutoff cross-sections)	FMT, Φ measurable (no sign), moment with |Φ|	
+theorem	norm_signedWeakCollision_le_of_angularTruncation; norm_weakCollision_le_of_angularTruncation	NonCutoff/SignedForm.lean	H-5 (He (2.7) gap)	as the truncation theorems; bound for every ε > 0	assembly lemma
+theorem	NonCutoff.lintegral_Ioc_rpow_mul_le_of_tail	NonCutoff/AngularMoments.lean	layer cake (Mathlib lintegral_rpow_eq_lintegral_meas_lt_mul)	tail bound on (x,y], a > max(p,0)	generic; candidate for Toolkit/MeasureTheory
+def	NonCutoff.angularMomentConst d s	NonCutoff/AngularMoments.lean	—	—	|S^{d-2}|(π^{2-2s}/(4(1-s)) + 2^{-2s}); nonneg for s<1
+theorem	HasAngularTailBound.lintegral_Ioc_rpow_mul_le	NonCutoff/AngularMoments.lean	He Lemma 2.1 Step 2 (θ² moment), "∫ b θ^a, a > 2s"	tail bound; 0<a, 2s<a, y ∈ (0,π]	constant C a/(a-2s)
+theorem	HasAngularTailBound.lintegral_sphere_min_le	NonCutoff/AngularMoments.lean	He (2.9)+(2.11) combined (unit direction form)	tail bound, d ≥ 2, s < 1	≤ C c ρ^{2-2s}; no s>0, no forward support
+theorem	HasAngularTailBound.lintegral_sphere_min_postVelStar_le	NonCutoff/AngularMoments.lean	He (2.9)+(2.11): ∫ b min(|v′−v|², r²) ≲ r^{2-2s}|z|^{2s}	tail bound, d ≥ 2, s < 1, r > 0	all z (z = 0 trivial)
+theorem	HasAngularTailBound.lintegral_sphere_gt_le	NonCutoff/AngularMoments.lean	He (2.11)	tail bound, d ≥ 2, s < 1	∫_{|v′−v|>r} b ≤ C c r^{-2s}|z|^{2s}
+theorem	HasAngularTailBound.lintegral_sphere_le_mul_sq_le	NonCutoff/AngularMoments.lean	He (2.9), (2.13) scalar part	tail bound, d ≥ 2, s < 1	∫_{|v′−v|≤r} b|v′−v|² ≤ C c r^{2-2s}|z|^{2s}; vector (2.13) = this + azimuthal symmetry (integral_ite_B_smul_neg_postVelStar_eq)
+theorem	HasAngularTailBound.lintegral_sphere_angularTruncation_le	NonCutoff/AngularMoments.lean	He (2.11) in θ: ∫_{θ>ε} b ≲ ε^{-2s}	tail bound, d ≥ 2, ε > 0	no s<1 needed
+theorem	HasAngularTailBound.lintegral_sphere_arccos_rpow_le	NonCutoff/AngularMoments.lean	∫ b θ^a dσ, a > 2s	tail bound, d ≥ 2, 0<a, 2s<a	
+theorem	HasAngularTailBound.hasFiniteMomentumTransfer	NonCutoff/AngularMoments.lean	ADVW (10)	tail bound, d ≥ 2, s < 1	
+theorem	HasAngularTailBound.remainderWeight_le	NonCutoff/AngularMoments.lean	WeakForm docstring (AMUXY 2010 kernel computation) — flagged missing	tail bound, d ≥ 2, s < 1	w(z) ≤ C c Φ(|z|) min(|z|², |z|^{2s})
+theorem	HasAngularTailBound.angularKernel	NonCutoff/AngularMoments.lean	—	—	
+theorem	HasAngularTailBound.tendsto_weakCollision_angularTruncation	NonCutoff/AngularMoments.lean	AMUXY 2010 Thm 2.1 moment order	tail bound, d ≥ 2, s < 1, Φ measurable; moment f⋆g Φ(|z|)(|z|+|z|^{2s})	
+theorem	HasAngularTailBound.tendsto_signedWeakCollision_angularTruncation	NonCutoff/AngularMoments.lean	—	same, Φ signed	
+theorem	HasAngularTailBound.norm_weakCollision_le_of_forall	NonCutoff/AngularMoments.lean	H-5 assembly	+ IsForwardSupported K; bound for all K' cutoff, forward supported, tail const C, K'.kin = K.kin	
+theorem	HasAngularTailBound.norm_signedWeakCollision_le_of_forall	NonCutoff/AngularMoments.lean	H-5 assembly (signed)	+ IsForwardSupported K; bound for all K' cutoff, forward supported, tail const C	

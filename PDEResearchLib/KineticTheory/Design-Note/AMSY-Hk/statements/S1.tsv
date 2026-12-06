@@ -1,0 +1,92 @@
+kind	name	file	source [11]	content	hypotheses vs paper
+abbrev	GaussianVelocitySpace	Boltzmann/Papers/AMSY-Hk/Spaces/GaussianSpace.lean	§4.1 (f = µ + µ^{1/2}h)	L²(ℝᵈ_v; ℂ), conjugated Gaussian space	—
+abbrev	GaussianPhaseSpace	Boltzmann/Papers/AMSY-Hk/Spaces/GaussianSpace.lean	§4 (L²_{x,v})	L²(𝕋ᵈ; L²(ℝᵈ_v; ℂ)), torus outside	—
+def	torusModeCoeff	Boltzmann/Papers/AMSY-Hk/Spaces/GaussianSpace.lean	§4.1 (Fourier in x)	n-th Fourier coefficient on L²(𝕋^ι; H) as a CLM	—
+theorem	torusModeCoeff_apply	Boltzmann/Papers/AMSY-Hk/Spaces/GaussianSpace.lean	—	torusModeCoeff = mFourierCoeff	—
+theorem	hasSum_sq_norm_torusModeCoeff	Boltzmann/Papers/AMSY-Hk/Spaces/GaussianSpace.lean	—	Parseval Σ‖f̂(n)‖² = ‖f‖²	—
+theorem	torusModeCoeff_injective	Boltzmann/Papers/AMSY-Hk/Spaces/GaussianSpace.lean	—	f determined by its Fourier coefficients	—
+def	LinearPMap.adjointCompSelfDomain	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	domain {x ∈ D(T) | Tx ∈ D(T†)}	generic (no paper hypothesis)
+theorem	LinearPMap.mem_adjointCompSelfDomain	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	membership in that domain	generic (no paper hypothesis)
+def	LinearPMap.adjointCompSelf	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	the operator T†T	generic (no paper hypothesis)
+theorem	LinearPMap.adjointCompSelf_domain	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	domain of T†T	generic (no paper hypothesis)
+theorem	LinearPMap.mem_adjointCompSelf_domain	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	membership in D(T†T)	generic (no paper hypothesis)
+theorem	LinearPMap.adjointCompSelf_domain_le	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	D(T†T) ≤ D(T)	generic (no paper hypothesis)
+theorem	LinearPMap.adjointCompSelf_apply	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	T†T x = T†(T x)	generic (no paper hypothesis)
+theorem	LinearPMap.inner_adjointCompSelf	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	⟪T†T x, y⟫ = ⟪Tx, Ty⟫ (dense D(T))	generic (no paper hypothesis)
+theorem	LinearPMap.inner_adjointCompSelf_self	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	⟪T†T x, x⟫ = ‖Tx‖²	generic (no paper hypothesis)
+theorem	LinearPMap.isFormalAdjoint_adjointCompSelf	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	T†T symmetric	generic (no paper hypothesis)
+theorem	LinearPMap.exists_add_adjointCompSelf_eq	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	1 + T†T onto for closed densely defined T	generic (no paper hypothesis)
+theorem	LinearPMap.dense_adjointCompSelf_domain	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	D(T†T) dense	generic (no paper hypothesis)
+theorem	LinearPMap.isSelfAdjoint_adjointCompSelf	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	von Neumann: T†T self-adjoint	generic (no paper hypothesis)
+theorem	LinearPMap.re_inner_adjointCompSelf_nonneg	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	T†T ≥ 0	generic (no paper hypothesis)
+theorem	LinearPMap.adjoint_neg	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	(-A)† = -A†	generic (no paper hypothesis)
+theorem	LinearPMap.isSelfAdjoint_neg	Boltzmann/Papers/AMSY-Hk/Spectral/FormOperator.lean	§4.1 ([13] CIP Ch.7 replaced; Kato V.3.24)	-A self-adjoint if A is	generic (no paper hypothesis)
+def	pairDifference	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	collision difference of q(v⋆)g(v)+q(v)g(v⋆)	no kernel hypothesis
+def	collisionDifference	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	Δh = µ^{1/2}(v⋆′)h(v′)+µ^{1/2}(v′)h(v⋆′)−µ^{1/2}(v⋆)h(v)−µ^{1/2}(v)h(v⋆)	no kernel hypothesis
+def	complexDirichletForm	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	¼∫|Δg|² dµ_B = −⟨L(µ)g,g⟩	no kernel hypothesis
+theorem	pairDifference_add	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	additivity	no kernel hypothesis
+theorem	pairDifference_smul	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	homogeneity	no kernel hypothesis
+theorem	pairDifference_zero	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	Δ0 = 0	no kernel hypothesis
+theorem	measurable_pairDifference	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	measurability	no kernel hypothesis
+theorem	measurable_sqrt_stdMaxwellian	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	µ^{1/2} measurable	no kernel hypothesis
+theorem	ae_collisionMeasure_of_ae	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	a.e.-velocity property holds at all four collision velocities µ_B-a.e.	no kernel hypothesis
+theorem	ae_pairDifference_congr	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	Δ respects a.e. equality	no kernel hypothesis
+def	collisionDifferenceDomain	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	maximal domain {h ∈ L² | Δh ∈ L²(µ_B)}	no kernel hypothesis
+theorem	mem_collisionDifferenceDomain	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	membership	no kernel hypothesis
+def	collisionDifferenceOp	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	maximal operator h ↦ Δh/2	no kernel hypothesis
+theorem	collisionDifferenceOp_domain	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	domain	no kernel hypothesis
+theorem	coeFn_collisionDifferenceOp	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	T h = Δh/2 a.e.	no kernel hypothesis
+theorem	enorm_collisionDifferenceOp_sq	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	‖Th‖ₑ² = ¼∫|Δh|²	no kernel hypothesis
+theorem	norm_collisionDifferenceOp_sq	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	‖Th‖² = (¼∫|Δh|²).toReal	no kernel hypothesis
+theorem	complexDirichletForm_ne_top	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	form finite on the maximal domain	no kernel hypothesis
+theorem	isClosed_collisionDifferenceOp	Boltzmann/Papers/AMSY-Hk/Spectral/CollisionDifference.lean	§4.1 (L(µ), quadratic form)	maximal operator closed	no kernel hypothesis
+theorem	memLp_pairDifference_schwartz	Boltzmann/Papers/AMSY-Hk/Spectral/SchwartzEnergy.lean	§4.1 (L(µ) on a dense subset)	Δ(q⊗φ) ∈ L²(µ_B) for Schwartz q, φ	weaker: tail bound, s<1, γ+2s≥0, kin=r^γ off diagonal; no lower bound
+def	macroBasisL2	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	Φᵢ = pᵢ µ^{1/2} in L²(ℝᵈ;ℂ)	d > 0 only
+theorem	coeFn_macroBasisL2	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	a.e. formula	d > 0 only
+theorem	inner_macroBasisL2_left	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	⟪Φᵢ,g⟫ = ∫Φᵢ g	d > 0 only
+theorem	inner_macroBasisL2	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	orthonormality	d > 0 only
+def	macroSubspace	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	Ker L(µ) = span{Φᵢ}	d > 0 only
+instance	instFiniteDimensional (macroSubspace)	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	finite-dimensional	d > 0 only
+def	macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	Π g = Σ⟪Φᵢ,g⟫Φᵢ	d > 0 only
+theorem	macroProjL2_apply	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	formula	d > 0 only
+theorem	macroProjL2_mem	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	Πg ∈ span	d > 0 only
+theorem	inner_macroBasisL2_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	⟪Φⱼ,Πg⟫ = ⟪Φⱼ,g⟫	d > 0 only
+theorem	inner_sub_macroProjL2_eq_zero	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	g−Πg ⊥ span	d > 0 only
+theorem	macroProjL2_eq_starProjection	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	Π = orthogonal projection onto Ker	d > 0 only
+theorem	macroProjL2_eq_self_iff	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	Πg = g ↔ g ∈ span	d > 0 only
+theorem	inner_macroBasisL2_eq	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	coefficients via re/im parts	d > 0 only
+theorem	coeFn_macroProjL2	Boltzmann/Papers/AMSY-Hk/Spectral/MacroProjection.lean	§4.1 p.19 (π, Ker L(µ)); I3	Πg = macroProj(re g) + i macroProj(im g) a.e.	d > 0 only
+def	schwartzCore	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	complex Schwartz functions in L²	—
+theorem	mem_schwartzCore	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	membership	—
+theorem	dense_schwartzCore	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	Schwartz core dense	—
+theorem	coe_sqrtMaxwellianSchwartz	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	µ^{1/2} as Schwartz map	—
+theorem	schwartzCore_le_collisionDifferenceDomain	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	Schwartz ⊆ maximal domain	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+def	coreCollisionDifferenceOp	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	closure of Δ/2 on the Schwartz core (form domain)	—
+theorem	isClosable_domRestrict_schwartzCore	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	closable	—
+theorem	isClosed_coreCollisionDifferenceOp	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	closed	—
+theorem	coreCollisionDifferenceOp_le	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	core closure ≤ maximal operator	—
+theorem	schwartzCore_le_coreCollisionDifferenceOp_domain	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	Schwartz ⊆ form domain	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	dense_coreCollisionDifferenceOp_domain	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	form domain dense	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	norm_coreCollisionDifferenceOp_sq	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	‖Tg‖² = (¼∫|Δg|²).toReal	—
+theorem	enorm_coreCollisionDifferenceOp_sq	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	‖Tg‖ₑ² = ¼∫|Δg|²	—
+def	linearizedOperator	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	L(µ) = −T†T	—
+theorem	linearizedOperator_domain_le	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	D(L) ≤ form domain	—
+theorem	isSelfAdjoint_linearizedOperator	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	L(µ) self-adjoint	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	inner_linearizedOperator	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	⟪L g, f⟫ = −⟪Tg, Tf⟫	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	re_inner_linearizedOperator_self	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	re⟪Lg,g⟫ = −¼∫|Δg|²	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	re_inner_linearizedOperator_self_nonpos	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	L(µ) ≤ 0	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	inner_linearizedOperator_comm	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18 (L(µ) self-adjoint, [13])	⟪Lg,f⟫ = ⟪g,Lf⟫	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	re_collisionDifference	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	re Δg = linearizedDifference (re g)	—
+theorem	im_collisionDifference	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	im Δg = linearizedDifference (im g)	—
+theorem	enorm_collisionDifference_sq	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	|Δg|² = (Δ re g)² + (Δ im g)²	—
+theorem	complexDirichletForm_eq	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	complex form = D(re g) + D(im g)	—
+theorem	complexDirichletForm_congr_ae	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	form respects a.e. equality	—
+theorem	exists_weighted_gap_schwartz	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	weighted gap on Schwartz functions (B2 on re/im parts)	weaker: d=3, lower bound, 0<s<1, γ+2s≥0, kin=r^γ (no tail bound)
+theorem	exists_weighted_spectralGap	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	∫⟨v⟩^{γ+2s}|g−Πg|² ≤ D·¼∫|Δg|² on the form domain	weaker: d=3, no tail bound, lower bound cθ^{-1-2s} ≤ sinθ b(cosθ) on (0,a], 0<s<1, γ+2s≥0, kin=r^γ
+theorem	exists_spectralGap	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	λ‖g−Πg‖² ≤ −re⟪L(µ)g,g⟫ on D(L(µ))	weaker: d=3, tail bound, lower bound cθ^{-1-2s} ≤ sinθ b(cosθ) on (0,a], 0<s<1, γ+2s≥0, kin=r^γ
+theorem	macroBasisL2_mem_schwartzCore	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	Φᵢ Schwartz	—
+theorem	exists_coreCollisionDifferenceOp_eq_zero	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	T vanishes on span{Φᵢ}	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	macroSubspace_le_linearizedOperator_domain	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	span{Φᵢ} ⊆ D(L(µ))	weaker: tail bound order 2s, 2≤d, s<1, γ+2s≥0, kin=r^γ (r>0)
+theorem	linearizedOperator_eq_zero_iff	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedGap.lean	§4.1 p.18 (Ker L(µ)); §1 p.2 coercivity	Ker L(µ) = span{√µ, v√µ, |v|²√µ}	weaker: d=3, tail bound, lower bound cθ^{-1-2s} ≤ sinθ b(cosθ) on (0,a], 0<s<1, γ+2s≥0, kin=r^γ
+theorem	linearizedOperator_domain	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18	D(L(µ)) = D(T†T)	—
+theorem	linearizedOperator_apply	Boltzmann/Papers/AMSY-Hk/Spectral/LinearizedOperator.lean	§4.1 p.18	L(µ) g = −T†T g	—

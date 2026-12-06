@@ -1,0 +1,166 @@
+import PDEResLib.KineticTheory.Boltzmann.WeakForm
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Basic
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Space
+
+/-!
+# DRAFT (scratch only): He 2018, Theorem 1.1 — sharp weighted Sobolev upper bounds
+
+L.-B. He, *Sharp bounds for Boltzmann and Landau collision operators*, Ann. Sci. ÉNS 51 (2018);
+arXiv version Thm 1.1 p. 8, (1.24)–(1.26); proof §2. Signatures only; `sorry` = placeholder.
+
+Convention: He's `⟨Q(g, h), f⟩` (`g` at `v⋆`, `h` at `v`, `f` the test function) is
+`weakCollision K g h f` (cancellation form; equals the naive form for cutoff kernels).
+
+Kernel hypotheses (audit, see report): only an *integrated upper bound* on the angular part
+(`HasAngularTailBound`), measurability, and forward support; no lower bound, no `γ ≤ 2`.
+-/
+
+open MeasureTheory Real Metric Set
+open scoped ENNReal NNReal ContDiff SchwartzMap
+
+noncomputable section
+
+namespace KineticTheory.Boltzmann.NonCutoff
+
+variable {d : ℕ}
+
+/-! ### Angular classes (weakest form used by §2 of the paper) -/
+
+/-- **Angular tail bound of order `2s`**: `b` measurable, forward supported, and
+`∫_x^{π/2} sin^{d−2}θ b(cos θ) dθ ≤ C x^{−2s}` for `0 < x ≤ π/2`. Everything §2 of He uses about `b`
+((2.9), (2.11), (2.13), the `θ²`-moment in Lemma 2.1 Step 2) follows from this by layer-cake. -/
+structure HasAngularTailBound (K : CollisionKernel d) (s : ℝ) : Prop where
+  s_pos : 0 < s
+  s_lt_one : s < 1
+  measurable_ang : Measurable K.ang
+  tail : ∃ C : ℝ, ∀ x ∈ Ioc (0 : ℝ) (π / 2),
+    ∫⁻ θ in Ioc x (π / 2), ENNReal.ofReal (Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)) ≤
+      ENNReal.ofReal (C * x ^ (-2 * s))
+  vanish : ∀ θ ∈ Ioc (π / 2) π, K.ang (Real.cos θ) = 0
+
+/-- The user's near-zero class (design note decision 5): the upper bound only on some `(0, θ₀]`,
+integrability of `sin^{d−2}θ b(cos θ)` on `[θ₀, π/2]`, forward support. -/
+structure IsAngularUpperBoundNearZero (K : CollisionKernel d) (s : ℝ) : Prop where
+  s_pos : 0 < s
+  s_lt_one : s < 1
+  measurable_ang : Measurable K.ang
+  near : ∃ θ₀ ∈ Ioc (0 : ℝ) (π / 2), ∃ C : ℝ, (∀ θ ∈ Ioc (0 : ℝ) θ₀,
+      Real.sin θ ^ (d - 2) * K.ang (Real.cos θ) ≤ C * θ ^ (-1 - 2 * s)) ∧
+    ∫⁻ θ in Ioc θ₀ (π / 2), ENNReal.ofReal (Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)) ≠ (⊤ : ℝ≥0∞)
+  vanish : ∀ θ ∈ Ioc (π / 2) π, K.ang (Real.cos θ) = 0
+
+theorem IsAngularUpperBoundNearZero.hasAngularTailBound {K : CollisionKernel d} {s : ℝ}
+    (h : IsAngularUpperBoundNearZero K s) : HasAngularTailBound K s := by
+  sorry
+
+theorem IsNonCutoff.isAngularUpperBoundNearZero {K : CollisionKernel d} {s : ℝ}
+    (h : IsNonCutoff K s) (hb : Measurable K.ang) : IsAngularUpperBoundNearZero K s := by
+  sorry
+
+/-! ### Kinetic factors -/
+
+/-- `Φ(r) = r^γ` for `r > 0` (He (A3), AMUXY 2011/2012). -/
+def IsPowerKinetic (K : CollisionKernel d) (γ : ℝ) : Prop := ∀ r : ℝ, 0 < r → K.kin r = r ^ γ
+
+/-- OPTIONAL generalisation (decision O2): homogeneous symbol of order `γ` up to order `N`:
+`z ↦ Φ(|z|)` is `C^N` on `ℝᵈ ∖ {0}` and `‖D^n Φ(|z|)‖ ≤ C |z|^{γ−n}`, `n ≤ N`. The proof of Thm 1.1
+only uses the scaling family `2^{−γk} Φ(2^k ·) φ` being bounded in `C^N_c(annulus)` and the near
+part's Fourier decay `|∂^α 𝓕(Φ ψ)(ξ)| ≲ ⟨ξ⟩^{−d−γ−|α|}`, both of which hold in this class. -/
+structure IsHomogeneousSymbolKinetic (K : CollisionKernel d) (γ : ℝ) (N : ℕ) : Prop where
+  contDiffOn : ContDiffOn ℝ N (fun z : Vel d => K.kin ‖z‖) {0}ᶜ
+  bound : ∀ n ≤ N, ∃ C : ℝ, ∀ z : Vel d, z ≠ 0 →
+    ‖iteratedFDeriv ℝ n (fun z : Vel d => K.kin ‖z‖) z‖ ≤ C * ‖z‖ ^ (γ - n)
+
+/-! ### Weights and norms (to be shared with AMUXY T1/T2: piece M1) -/
+
+/-- `W_ℓ(v) = ⟨v⟩^ℓ`. -/
+def velWeight (ℓ : ℝ) (v : Vel d) : ℝ := (1 + ‖v‖ ^ 2) ^ (ℓ / 2)
+
+/-- `‖f‖_{L¹_ℓ} = ∫ ⟨v⟩^ℓ |f|` (`∞` off the space). -/
+def weightedL1Norm (ℓ : ℝ) (f : Vel d → ℝ) : ℝ≥0∞ :=
+  ∫⁻ v, ENNReal.ofReal (velWeight ℓ v * |f v|)
+
+/-- `‖f‖_{L²_ℓ} = (∫ ⟨v⟩^{2ℓ} f²)^{1/2}`. -/
+def weightedL2Norm (ℓ : ℝ) (f : Vel d → ℝ) : ℝ≥0∞ :=
+  (∫⁻ v, ENNReal.ofReal ((velWeight ℓ v * f v) ^ 2)) ^ (1 / 2 : ℝ)
+
+/-- `u ∈ H^m_ℓ`, He §1.2 (2): `⟨D⟩^m ⟨·⟩^ℓ u ∈ L²`, via Mathlib's `MemSobolev`. -/
+def MemWeightedSobolev (m ℓ : ℝ) (u : 𝓢'(Vel d, ℂ)) : Prop :=
+  TemperedDistribution.MemSobolev m 2
+    (TemperedDistribution.smulLeftCLM ℂ (fun v => (velWeight ℓ v : ℂ)) u)
+
+/-- `‖u‖_{H^m_ℓ} = ‖⟨D⟩^m ⟨·⟩^ℓ u‖_{L²}`, `∞` off the space. -/
+def weightedSobolevNorm (m ℓ : ℝ) (u : 𝓢'(Vel d, ℂ)) : ℝ≥0∞ := by
+  classical exact if h : MemWeightedSobolev m ℓ u then
+    ‖(PDEResLib.BesselPotentialSpace.ofMemSobolev h :
+      PDEResLib.BesselPotentialSpace (Vel d) ℂ m 2)‖ₑ
+  else (⊤ : ℝ≥0∞)
+
+/-- A real Schwartz function as a complex tempered distribution. -/
+def schwartzToDist (g : 𝓢(Vel d, ℝ)) : 𝓢'(Vel d, ℂ) :=
+  ((SchwartzMap.postcompCLM (𝕜 := ℝ) Complex.ofRealCLM g : 𝓢(Vel d, ℂ)) : 𝓢'(Vel d, ℂ))
+
+/-- `‖h‖_{H^m_ℓ}` of a real Schwartz function. -/
+abbrev hNorm (m ℓ : ℝ) (h : 𝓢(Vel d, ℝ)) : ℝ≥0∞ := weightedSobolevNorm m ℓ (schwartzToDist h)
+
+/-! ### Theorem 1.1 -/
+
+variable {K : CollisionKernel 3} {s γ : ℝ}
+
+/-- **He 2018, Thm 1.1 (1), (1.24)**: `γ + 2s > 0`, `a, b ∈ [0, 2s]`, `a + b = 2s`,
+`w₁ + w₂ = γ + 2s`:
+`|⟨Q(g,h),f⟩| ≲ (‖g‖_{L¹_{γ+2s+(−w₁)⁺+(−w₂)⁺}} + ‖g‖_{L²}) ‖h‖_{H^a_{w₁}} ‖f‖_{H^b_{w₂}}`.
+Hypotheses weaker than the paper: tail bound instead of (A2), no `γ ≤ 2`; `g` only measurable
+(the paper: smooth). -/
+theorem abs_weakCollision_le_of_pos (hb : HasAngularTailBound K s) (hΦ : IsPowerKinetic K γ)
+    (hγs : 0 < γ + 2 * s) {a b w₁ w₂ : ℝ} (ha : a ∈ Icc 0 (2 * s)) (hb' : b ∈ Icc 0 (2 * s))
+    (hab : a + b = 2 * s) (hw : w₁ + w₂ = γ + 2 * s) :
+    ∃ C : ℝ≥0, ∀ (g : Vel 3 → ℝ) (h f : 𝓢(Vel 3, ℝ)), AEStronglyMeasurable g →
+      ‖weakCollision K g h f‖ₑ ≤
+        C * (weightedL1Norm (γ + 2 * s + max (-w₁) 0 + max (-w₂) 0) g + weightedL2Norm 0 g) *
+          hNorm a w₁ h * hNorm b w₂ f := by
+  sorry
+
+/-- **He 2018, Thm 1.1 (2), (1.25)**: `γ + 2s = 0`; for every `δ > 0`
+(the paper: "`δ > 0` sufficiently small"; larger `δ` only weakens the bound),
+`w₃ = max(δ, (−w₁)⁺ + (−w₂)⁺)`. -/
+theorem abs_weakCollision_le_of_eq_zero (hb : HasAngularTailBound K s)
+    (hΦ : IsPowerKinetic K γ) (hγs : γ + 2 * s = 0) {a b w₁ w₂ δ : ℝ}
+    (ha : a ∈ Icc 0 (2 * s)) (hb' : b ∈ Icc 0 (2 * s)) (hab : a + b = 2 * s)
+    (hw : w₁ + w₂ = γ + 2 * s) (hδ : 0 < δ) :
+    ∃ C : ℝ≥0, ∀ (g : Vel 3 → ℝ) (h f : 𝓢(Vel 3, ℝ)), AEStronglyMeasurable g →
+      ‖weakCollision K g h f‖ₑ ≤
+        C * (weightedL1Norm (max δ (max (-w₁) 0 + max (-w₂) 0)) g + weightedL2Norm 0 g) *
+          hNorm a w₁ h * hNorm b w₂ f := by
+  sorry
+
+/-- **He 2018, Thm 1.1 (3), (1.26)**: `−1 < γ + 2s < 0`,
+`w₄ = max(−(γ+2s), γ + 2s + (−w₁)⁺ + (−w₂)⁺)`, `g ∈ L¹_{w₄} ∩ L²_{−(γ+2s)}`. -/
+theorem abs_weakCollision_le_of_neg (hb : HasAngularTailBound K s) (hΦ : IsPowerKinetic K γ)
+    (hγs : -1 < γ + 2 * s) (hγs' : γ + 2 * s < 0) {a b w₁ w₂ : ℝ}
+    (ha : a ∈ Icc 0 (2 * s)) (hb' : b ∈ Icc 0 (2 * s)) (hab : a + b = 2 * s)
+    (hw : w₁ + w₂ = γ + 2 * s) :
+    ∃ C : ℝ≥0, ∀ (g : Vel 3 → ℝ) (h f : 𝓢(Vel 3, ℝ)), AEStronglyMeasurable g →
+      ‖weakCollision K g h f‖ₑ ≤
+        C * (weightedL1Norm (max (-(γ + 2 * s)) (γ + 2 * s + max (-w₁) 0 + max (-w₂) 0)) g +
+            weightedL2Norm (-(γ + 2 * s)) g) *
+          hNorm a w₁ h * hNorm b w₂ f := by
+  sorry
+
+/-! ### Decision 15: extension to `H^a_{w₁} × H^b_{w₂}` (signature sketch) -/
+
+/-- For fixed `g` with finite `g`-norm, `(h, f) ↦ ⟨Q(g,h),f⟩` on Schwartz functions extends to a
+bounded bilinear form on `H^a_{w₁} × H^b_{w₂}` (case (1) shown; (2), (3) identical). The bundled
+weighted space and `extendOfSchwartz`-style bilinear extension are piece H1/H13. -/
+theorem exists_bilinear_extension_of_pos (hb : HasAngularTailBound K s) (hΦ : IsPowerKinetic K γ)
+    (hγs : 0 < γ + 2 * s) {a b w₁ w₂ : ℝ} (ha : a ∈ Icc 0 (2 * s)) (hb' : b ∈ Icc 0 (2 * s))
+    (hab : a + b = 2 * s) (hw : w₁ + w₂ = γ + 2 * s) (g : Vel 3 → ℝ)
+    (hg : AEStronglyMeasurable g)
+    (hfin : weightedL1Norm (γ + 2 * s + max (-w₁) 0 + max (-w₂) 0) g + weightedL2Norm 0 g ≠ (⊤ : ℝ≥0∞)) :
+    ∃ (T : 𝓢'(Vel 3, ℂ) → 𝓢'(Vel 3, ℂ) → ℂ) (C : ℝ≥0),
+      (∀ h f : 𝓢(Vel 3, ℝ), T (schwartzToDist h) (schwartzToDist f) = weakCollision K g h f) ∧
+      ∀ u v, MemWeightedSobolev a w₁ u → MemWeightedSobolev b w₂ v →
+        ‖T u v‖ₑ ≤ C * weightedSobolevNorm a w₁ u * weightedSobolevNorm b w₂ v := by
+  sorry
+
+end KineticTheory.Boltzmann.NonCutoff

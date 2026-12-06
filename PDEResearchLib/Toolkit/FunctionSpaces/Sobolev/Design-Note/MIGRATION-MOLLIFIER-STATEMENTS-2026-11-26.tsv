@@ -1,0 +1,23 @@
+file	declaration	old	new	reason
+HyperbolicEquations/SymmetricSystems/Linear/L2/Friedrichs	inner_op_kerConv_sub → inner_op_convolution_sub	kerConv κ U, kerConv κ F	κ ⋆[lsmul ℝ ℝ, volume] U, κ ⋆[lsmul ℝ ℝ, volume] F	kerConv κ f x = ∫ κ(x−y) f y = (κ ⋆ f) x
+HyperbolicEquations/SymmetricSystems/Linear/L2/Friedrichs	enorm_commInt_le	hM₀/hM₁/commInt about mollifier (Sp n) ε; EuclideanSobolev.boxKernel	(bumpOfRadius (Sp n) ε).normed volume; PDEResLib.boxKernel	equal for 0 < ε (bumpOfRadius_normed_eq); identical boxKernel; keeps 0 < ε
+HyperbolicEquations/SymmetricSystems/Linear/L2/Friedrichs	enorm_op_kerConv_sub_le → enorm_op_convolution_sub_le	kerConv (mollifier ε) U/F	ρ_ε ⋆[lsmul] U/F	same; keeps 0 < ε
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.kerConv_smul → convolution_lsmul_complex_smul	kerConv κ (c • f) = c • kerConv κ f	κ ⋆[lsmul] (c • f) = c • (κ ⋆[lsmul] f), c : ℂ	kerConv = convolution
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.convT (def)	kerConv κ U	κ ⋆[lsmul] U	same function
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.iterPd_kerConv → iterPd_convolution	kerConv	⋆[lsmul]	kerConv = convolution
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.iterPd_cons_kerConv → iterPd_cons_convolution	kerConv (∂ₐκ) (iterPd i U)	(∂ₐκ) ⋆[lsmul] iterPd i U	kerConv = convolution
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.integral_sq_kerConv_le → integral_sq_convolution_le	∫‖kerConv κ g‖² ≤ (∫|κ|)² ∫‖g‖²	same with ⋆[lsmul]	kerConv = convolution
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.integral_inner_kerConv_comm → integral_inner_convolution_comm	kerConv κ f / g	κ ⋆[lsmul] f / g	kerConv = convolution
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.mollT (def)	convT (mollifier ε)	convT ((bumpOfRadius ε).normed volume)	equal for 0 < ε (hε still required)
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.mollT_coe	kerConv (mollifier (Sp n) ε) U	ρ_ε ⋆[lsmul] U	same; 0 < ε
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	moll_ofTest	EuclideanSobolev.kerConv (EuclideanSobolev.mollifier (Sp n) ε) U	ρ_ε ⋆[lsmul] U	same; 0 < ε
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.tendsto_integral_sq_kerConv_sub → tendsto_integral_sq_convolution_sub	along 𝓝[>] 0 with mollifier ε	along 𝓝[>] 0 with ρ_ε	same on 𝓝[>] 0; placeholder unused
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.memLp_kerConv_mollifier → memLp_convolution_mollifier	MemLp (kerConv (mollifier ε) g) 2	MemLp (ρ_ε ⋆[lsmul] g) 2	same; 0 < ε
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	HkMollAux.convL2 (def) / convL2_apply	via memLp_kerConv_mollifier	via memLp_convolution_mollifier	same map
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	toL2one_moll	=ᵐ kerConv (mollifier ε) (toL2one k u)	=ᵐ ρ_ε ⋆[lsmul] toL2one k u	same; 0 < ε
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Mollifier	mollifier_neg (deleted)	mollifier (Sp n) ε (-z) = mollifier (Sp n) ε z, all ε	Mathlib ContDiffBump.normed_neg (every bump)	holds for every ε without the placeholder
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Friedrichs	exists_eLpNorm_op_kerConv_le → exists_eLpNorm_op_convolution_le	kerConv (mollifier ε) V	ρ_ε ⋆[lsmul] V	same; 0 < ε
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Friedrichs	(private) iterPd_kerConv, iterPd_kerConv_toL2one, isTest_kerConv_of_ae → *_convolution*	kerConv	⋆[lsmul]	kerConv = convolution; 0 < ε kept
+HyperbolicEquations/SymmetricSystems/Linear/Hk/Generation	SymmetricSystem.mollT (def)	kerConv (mollifier (Sp n) ε) U	ρ_ε ⋆[lsmul] U	same; 0 < ε
+Toolkit/MeasureTheory/Convolution/Mollifier	eLpNorm_normed_convolution_le	(φ) (hp : 1 ≤ p) (_hp' : p ≠ ⊤) (hf)	(φ) (hp : 1 ≤ p) (hf)	unused hypothesis dropped (2026-11-26, approved); now 1 ≤ p ≤ ∞; 11 callers updated
+Toolkit/MeasureTheory/Convolution/Mollifier	tendsto_eLpNorm_normed_convolution_sub_of_continuous (+ private tendsto_zero_of_forall_eventually_le)	continuous compactly supported g, p ≠ ⊤	DELETED	special case of tendsto_eLpNorm_normed_convolution_sub with Continuous.memLp_of_hasCompactSupport (2026-11-26, approved); 2 Hyperbolic callers repointed

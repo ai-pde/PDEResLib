@@ -1,0 +1,172 @@
+import PDEResLib.KineticTheory.Boltzmann.NonCutoff.Basic
+import PDEResLib.KineticTheory.Maxwellian
+import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Space
+
+/-!
+# DRAFT (scratch only): AMUXY trilinear upper bounds — definitions and target statements
+
+Signatures only; every `sorry` here is a placeholder. Not for the library.
+
+Kernel conventions (`KineticTheory.Boltzmann`): `B(z, σ) = Φ(|z|) b(⟪ẑ, σ⟫)`, `K.kin = Φ`,
+`K.ang = b`, `b(cos θ) = 0` for `θ > π/2`. `Q(f, g)` has `f` at `v⋆` and `g` at `v`, as in AMUXY.
+
+Paper ↔ draft:
+* 2010 ARMA Thm 2.1 / (2.1.9)            ↦ `abs_collisionForm_le_of_isSmoothKineticOfOrder`
+* 2011 ARMA Prop 2.9                      ↦ `abs_collisionForm_le_of_isPowerKinetic`
+* 2011 ARMA Remark 2.2 (+ Prop 2.1)       ↦ `abs_collisionForm_nearPart_le_l1`
+* 2012 JFA Thm 1.2                        ↦ `abs_gammaForm_le_tripleNorm`
+* 2012 JFA Prop 3.4 (second statement)    ↦ `abs_gammaForm_le_tripleNorm_of_le`
+* 2012 JFA Prop 2.2                       ↦ `tripleNormSq_equiv_weightedSobolev`
+* 2011 CMP Prop 2.9, Hard-Pot. Prop 2.3   ↦ corollaries of `abs_gammaForm_le_tripleNorm`
+-/
+
+open MeasureTheory Real Metric
+open scoped ENNReal ContDiff SchwartzMap
+
+noncomputable section
+
+namespace KineticTheory.Boltzmann.NonCutoff
+
+variable {d : ℕ}
+
+/-! ### Kernel classes (to be reconciled with the shared foundation) -/
+
+/-- Upper half of `IsNonCutoff`: `sin^{d−2}θ b(cos θ) ≤ C θ^{−1−2s}` on `(0, π/2]`, `b = 0` beyond.
+The only angular hypothesis the upper bounds of 2010 ARMA §2.1 use ((2.1.5)–(2.1.6)). -/
+structure IsAngularUpperBound (K : CollisionKernel d) (s : ℝ) : Prop where
+  s_pos : 0 < s
+  s_lt_one : s < 1
+  bound : ∃ C : ℝ, ∀ θ ∈ Set.Ioc (0 : ℝ) (π / 2),
+    Real.sin θ ^ (d - 2) * K.ang (Real.cos θ) ≤ C * θ ^ (-1 - 2 * s)
+  vanish : ∀ θ ∈ Set.Ioc (π / 2) π, K.ang (Real.cos θ) = 0
+
+/-- Smooth kinetic factor of order `γ` (symbol class): `z ↦ Φ(|z|)` is `C^∞` and
+`‖D^n Φ(|z|)‖ ≤ C_n ⟨z⟩^{γ−n}`. Contains AMUXY's mollified `⟨z⟩^γ` (2010 ARMA (1.2)) and the
+far part `|z|^γ (1 − φ(z))` used in 2011 ARMA §2, KRM §4, Kyoto §3, Hard-Pot. §2. -/
+structure IsSmoothKineticOfOrder (K : CollisionKernel d) (γ : ℝ) : Prop where
+  contDiff : ContDiff ℝ ∞ (fun z : Vel d => K.kin ‖z‖)
+  bound : ∀ n : ℕ, ∃ C : ℝ, ∀ z : Vel d,
+    ‖iteratedFDeriv ℝ n (fun z : Vel d => K.kin ‖z‖) z‖ ≤ C * (1 + ‖z‖ ^ 2) ^ ((γ - n) / 2)
+
+/-- The singular power kinetic factor `Φ(|z|) = |z|^γ` (2011 ARMA (1.2), 2012 JFA (1.2)). -/
+def IsPowerKinetic (K : CollisionKernel d) (γ : ℝ) : Prop := ∀ r : ℝ, 0 < r → K.kin r = r ^ γ
+
+/-! ### Weights and norms -/
+
+/-- The velocity weight `W_ℓ(v) = ⟨v⟩^ℓ = (1 + |v|²)^{ℓ/2}`. -/
+def velWeight (ℓ : ℝ) (v : Vel d) : ℝ := (1 + ‖v‖ ^ 2) ^ (ℓ / 2)
+
+/-- `‖f‖_{L¹_ℓ} = ∫ ⟨v⟩^ℓ |f|` (lower integral; `∞` off the space). -/
+def weightedL1Norm (ℓ : ℝ) (f : Vel d → ℝ) : ℝ≥0∞ :=
+  ∫⁻ v, ENNReal.ofReal (velWeight ℓ v * |f v|)
+
+/-- `‖f‖_{L²_ℓ} = (∫ ⟨v⟩^{2ℓ} f²)^{1/2}`. -/
+def weightedL2Norm (ℓ : ℝ) (f : Vel d → ℝ) : ℝ≥0∞ :=
+  (∫⁻ v, ENNReal.ofReal ((velWeight ℓ v * f v) ^ 2)) ^ (1 / 2 : ℝ)
+
+/-- `u ∈ H^m_ℓ` (AMUXY: `W_ℓ u ∈ H^m`), via Mathlib's `MemSobolev` (`m ∈ ℝ`, `ℓ ∈ ℝ`). -/
+def MemWeightedSobolev (m ℓ : ℝ) (u : 𝓢'(Vel d, ℂ)) : Prop :=
+  TemperedDistribution.MemSobolev m 2 (TemperedDistribution.smulLeftCLM ℂ (fun v => (velWeight ℓ v : ℂ)) u)
+
+/-- `‖u‖_{H^m_ℓ} = ‖W_ℓ u‖_{H^m}` (`BesselPotentialSpace` norm), `∞` off the space. -/
+def weightedSobolevNorm (m ℓ : ℝ) (u : 𝓢'(Vel d, ℂ)) : ℝ≥0∞ := by
+  classical exact if h : MemWeightedSobolev m ℓ u then
+    ‖(PDEResLib.BesselPotentialSpace.ofMemSobolev h : PDEResLib.BesselPotentialSpace (Vel d) ℂ m 2)‖ₑ
+  else (⊤ : ℝ≥0∞)
+
+/-- A real Schwartz function as a complex tempered distribution. -/
+def schwartzToDist (g : 𝓢(Vel d, ℝ)) : 𝓢'(Vel d, ℂ) :=
+  ((SchwartzMap.postcompCLM (𝕜 := ℝ) Complex.ofRealCLM g : 𝓢(Vel d, ℂ)) : 𝓢'(Vel d, ℂ))
+
+/-! ### The pairings (owned by the shared foundation) -/
+
+/-- PLACEHOLDER for the foundation's corrected weak form `(Q(f, g), h)_{L²}`. -/
+def collisionForm (K : CollisionKernel d) (f g h : Vel d → ℝ) : ℝ := sorry
+
+/-- PLACEHOLDER: `(Γ(f, g), h)_{L²}`, `Γ(f, g) = μ^{−1/2} Q(μ^{1/2} f, μ^{1/2} g)`, i.e. the
+two-particle weak form `∫∫ f⋆ g ∫ B (√μ(v⋆') h(v') − √μ(v⋆) h(v)) dσ` (2011 CMP (2.1.3)). -/
+def gammaForm (K : CollisionKernel d) (f g h : Vel d → ℝ) : ℝ := sorry
+
+/-- The AMUXY non-isotropic norm (2012 JFA §1, 2011 CMP (2.2.1) for `Φ = 1`):
+`|||g|||² = ∫∫∫ B μ⋆ (g' − g)² + ∫∫∫ B g⋆² (√μ' − √μ)²`. -/
+def tripleNormSq (K : CollisionKernel d) (g : Vel d → ℝ) : ℝ≥0∞ :=
+  (∫⁻ v, ∫⁻ vs, ∫⁻ σ, ENNReal.ofReal (K.B (v - vs) σ * stdMaxwellian d vs *
+      (g (postVel v vs σ) - g v) ^ 2) ∂sphereMeasure d) +
+  ∫⁻ v, ∫⁻ vs, ∫⁻ σ, ENNReal.ofReal (K.B (v - vs) σ * g vs ^ 2 *
+      (Real.sqrt (stdMaxwellian d (postVel v vs σ)) - Real.sqrt (stdMaxwellian d v)) ^ 2)
+      ∂sphereMeasure d
+
+/-- `|||g|||`. -/
+def tripleNorm (K : CollisionKernel d) (g : Vel d → ℝ) : ℝ≥0∞ := tripleNormSq K g ^ (1 / 2 : ℝ)
+
+variable {K : CollisionKernel 3} {s γ : ℝ}
+
+/-! ### T1: 2010 ARMA Theorem 2.1, trilinear form (2.1.9) = 2011 ARMA (2.1) -/
+
+/-- **Upper bound for a smooth kinetic factor** (2010 ARMA Thm 2.1, as restated in 2011 ARMA
+(2.1)): for `0 < s < 1`, `γ ∈ ℝ`, all `m, ℓ ∈ ℝ`,
+`|(Q(f, g), h)| ≤ C ‖f‖_{L¹_{ℓ⁺+(γ+2s)⁺}} ‖g‖_{H^{m+s}_{(ℓ+γ+2s)⁺}} ‖h‖_{H^{s−m}_{−ℓ}}`. -/
+theorem abs_collisionForm_le_of_isSmoothKineticOfOrder (hb : IsAngularUpperBound K s)
+    (hΦ : IsSmoothKineticOfOrder K γ) (m ℓ : ℝ) :
+    ∃ C : ℝ≥0∞, C ≠ (⊤ : ℝ≥0∞) ∧ ∀ (f : Vel 3 → ℝ) (g h : 𝓢(Vel 3, ℝ)), AEStronglyMeasurable f →
+      ENNReal.ofReal |collisionForm K f g h| ≤
+        C * weightedL1Norm (max ℓ 0 + max (γ + 2 * s) 0) f *
+          weightedSobolevNorm (m + s) (max (ℓ + γ + 2 * s) 0) (schwartzToDist g) *
+          weightedSobolevNorm (s - m) (-ℓ) (schwartzToDist h) := by
+  sorry
+
+/-! ### T2: 2011 ARMA Proposition 2.9 (singular kinetic factor `|z|^γ`) -/
+
+/-- **Upper bound for `Φ = |z|^γ`** (2011 ARMA Prop 2.9): `0 < s < 1`,
+`γ > max(−3, −2s − 3/2)`, `ℓ ∈ ℝ`, `m ∈ [s − 1, s]`, `ε > 0`:
+`|(Q(f,g),h)| ≲ (‖f‖_{L¹_{ℓ⁺+(γ+2s)⁺}} + ‖f‖_{L²}) ‖g‖_{H^{max(s+m,(2s−1+ε)⁺)}_{(ℓ+γ+2s)⁺}}
+‖h‖_{H^{s−m}_{−ℓ}}`. (The paper's `ε` is implicit; `C` depends on it.)
+NOTE: the `g`-weight is `max(ℓ, (ℓ+γ+2s)⁺)`, what the written proof gives (Prop 2.1 is applied
+to `W_ℓ g`); the paper states `(ℓ+γ+2s)⁺`, which differs only when `γ + 2s < 0` and `ℓ > 0`. -/
+theorem abs_collisionForm_le_of_isPowerKinetic (hb : IsAngularUpperBound K s)
+    (hΦ : IsPowerKinetic K γ) (hγ : -3 < γ) (hγs : -2 * s - 3 / 2 < γ) (ℓ m ε : ℝ)
+    (hm : m ∈ Set.Icc (s - 1) s) (hε : 0 < ε) :
+    ∃ C : ℝ≥0∞, C ≠ (⊤ : ℝ≥0∞) ∧ ∀ (f : Vel 3 → ℝ) (g h : 𝓢(Vel 3, ℝ)), AEStronglyMeasurable f →
+      ENNReal.ofReal |collisionForm K f g h| ≤
+        C * (weightedL1Norm (max ℓ 0 + max (γ + 2 * s) 0) f + weightedL2Norm 0 f) *
+          weightedSobolevNorm (max (s + m) (max (2 * s - 1 + ε) 0))
+            (max ℓ (max (ℓ + γ + 2 * s) 0)) (schwartzToDist g) *
+          weightedSobolevNorm (s - m) (-ℓ) (schwartzToDist h) := by
+  sorry
+
+/-! ### T3: 2012 JFA Theorem 1.2 and Proposition 3.4 (`Γ` and the triple norm) -/
+
+/-- The norm `L²_{s+γ/2}` appearing in the `Γ` bounds. -/
+abbrev l2sγ (s γ : ℝ) (f : Vel 3 → ℝ) : ℝ≥0∞ := weightedL2Norm (s + γ / 2) f
+
+/-- **Upper bound for `Γ`** (2012 JFA Thm 1.2): `0 < s < 1`, `γ > max(−3, −3/2 − 2s)`,
+`|(Γ(f,g),h)| ≲ {‖f‖_{L²_{s+γ/2}} |||g||| + ‖g‖_{L²_{s+γ/2}} |||f|||
+  + min(‖f‖_{L²} ‖g‖_{L²_{s+γ/2}}, ‖f‖_{L²_{s+γ/2}} ‖g‖_{L²})} |||h|||`.
+The angular class needs the two-sided bound (lower bound used via JFA Prop 2.2). -/
+theorem abs_gammaForm_le_tripleNorm (hb : IsNonCutoff K s) (hΦ : IsPowerKinetic K γ)
+    (hγ : -3 < γ) (hγs : -3 / 2 - 2 * s < γ) :
+    ∃ C : ℝ≥0∞, C ≠ (⊤ : ℝ≥0∞) ∧ ∀ f g h : 𝓢(Vel 3, ℝ),
+      ENNReal.ofReal |gammaForm K f g h| ≤ C * tripleNorm K h *
+        (l2sγ s γ f * tripleNorm K g + l2sγ s γ g * tripleNorm K f +
+          min (weightedL2Norm 0 f * l2sγ s γ g) (l2sγ s γ f * weightedL2Norm 0 g)) := by
+  sorry
+
+/-- **Without the `min` term** (2012 JFA Prop 3.4, second statement): `γ > −3/2`, `γ ≥ −3s`. -/
+theorem abs_gammaForm_le_tripleNorm_of_le (hb : IsNonCutoff K s) (hΦ : IsPowerKinetic K γ)
+    (hγ : -3 / 2 < γ) (hγs : -3 * s ≤ γ) :
+    ∃ C : ℝ≥0∞, C ≠ (⊤ : ℝ≥0∞) ∧ ∀ f g h : 𝓢(Vel 3, ℝ),
+      ENNReal.ofReal |gammaForm K f g h| ≤ C * tripleNorm K h *
+        (l2sγ s γ f * tripleNorm K g + l2sγ s γ g * tripleNorm K f) := by
+  sorry
+
+/-- **The triple norm vs weighted Sobolev norms** (2012 JFA Prop 2.2), `γ > −3`:
+`‖g‖²_{H^s_{γ/2}} + ‖g‖²_{L²_{s+γ/2}} ≲ |||g|||² ≲ ‖g‖²_{H^s_{s+γ/2}}`. -/
+theorem tripleNormSq_equiv_weightedSobolev (hb : IsNonCutoff K s) (hΦ : IsPowerKinetic K γ)
+    (hγ : -3 < γ) :
+    ∃ c C : ℝ≥0∞, c ≠ 0 ∧ C ≠ (⊤ : ℝ≥0∞) ∧ ∀ g : 𝓢(Vel 3, ℝ),
+      c * (weightedSobolevNorm s (γ / 2) (schwartzToDist g) ^ 2 + l2sγ s γ g ^ 2) ≤
+          tripleNormSq K g ∧
+        tripleNormSq K g ≤ C * weightedSobolevNorm s (s + γ / 2) (schwartzToDist g) ^ 2 := by
+  sorry
+
+end KineticTheory.Boltzmann.NonCutoff

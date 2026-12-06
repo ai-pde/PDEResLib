@@ -1,0 +1,109 @@
+kind	name	file	source	note
+theorem	KineticTheory.Boltzmann.comparable_of_small_test	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyDecomposition.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.fourierCollisionDensity_mul_real_symbols	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyDecomposition.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.integral_low_mul_eq_fourierInteractionPartialSum	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyDecomposition.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.separatedOutputCutoff_eq_one_of_small_test	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyDecomposition.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.sum_localizedFourierCollisionDensity_W4_eq_low_wide	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyDecomposition.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.sum_localizedFourierCollisionDensity_separated_eq_low_test	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyDecomposition.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.sum_sum_localizedFourierCollisionDensity_W2_eq_low	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyDecomposition.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.sum_sum_localizedFourierCollisionDensity_W3_eq_windows	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyDecomposition.lean	He, (2.3)	
+private theorem	KineticTheory.Boltzmann.Cutoff.integral_fourierCollisionDensity_eq_signed_schwartz	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/SchwartzFrequencyDecomposition.lean	He, (2.2)–(2.3)	
+private theorem	KineticTheory.Boltzmann.fourier_schwartz_fourierLow	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/SchwartzFrequencyDecomposition.lean	He, (2.2)–(2.3)	
+theorem	KineticTheory.Boltzmann.tendsto_integral_fourierCollisionDensity_angularTruncation	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/SchwartzFrequencyDecomposition.lean	He, (2.2)–(2.3)	
+theorem	KineticTheory.Boltzmann.tendsto_integral_projected_fourierCollisionDensity_angularTruncation	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/SchwartzFrequencyDecomposition.lean	He, (2.2)–(2.3)	
+theorem	KineticTheory.Boltzmann.tendsto_signed_fourierInteractionPartialSum_angular_first	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/SchwartzFrequencyDecomposition.lean	He, (2.2)–(2.3)	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.integrable_signed_remainderWeight_of_moment	PDEResLib/KineticTheory/Boltzmann/NonCutoff/AngularKernel/AngularMoments.lean	He, (2.9)	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.tendsto_velocityInteractionPartialSum_rpow	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/SchwartzVelocityDecomposition.lean	He, (2.1)	
+theorem	KineticTheory.Boltzmann.tendsto_velocityInteractionPartialSum_angular_first	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/SchwartzVelocityDecomposition.lean	He, (2.1)	
+private def	KineticTheory.Boltzmann.collisionTestSeminorms	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+private theorem	KineticTheory.Boltzmann.collisionTestSeminorms_controls	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+private theorem	KineticTheory.Boltzmann.continuous_collisionTestSeminorms	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+private theorem	KineticTheory.Boltzmann.norm_signedWeakCollision_le_integrable_radial_moment	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+private theorem	KineticTheory.Boltzmann.signedWeakCollision_schwartz_sub	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+private theorem	KineticTheory.Boltzmann.signedWeight_integrable_bound	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.tendsto_signedWeakCollision_angularTruncation_of_integrable_radial_moment	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.tendsto_signedWeakCollision_angularTruncation_with_schwartz_test	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.tendsto_signedWeakCollision_mul_of_tendsto_one	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.tendsto_signedWeakCollision_of_schwartz	PDEResLib/KineticTheory/Boltzmann/NonCutoff/WeakForm/SignedForm.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.integral_low_mul_eq_sum_velocityLocalizedCollisionDensity	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/VelocityLocalization.lean	He, (2.1)	
+theorem	KineticTheory.Boltzmann.NonCutoff.exists_tsum_enorm_comparable_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/ComparableFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.exists_tsum_enorm_lowHigh_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/ComparableFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.dyadic_ratio_rpow_eq_pow_gap	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/FrequencyRates.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.rpow_mul_rpow_neg_le_sobolev_weights_mul_gap	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/FrequencyRates.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.fourierInteractionPartialSum_eq_grouped	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyRegrouping.lean	He, (2.3)	
+private theorem	KineticTheory.Boltzmann.integrable_localized_fourier_density	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyRegrouping.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.sum_filter_gap_le_tsum	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyRegrouping.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.sum_frequencyInteraction_one	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyRegrouping.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.sum_frequencyInteraction_three	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyRegrouping.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.sum_frequencyInteraction_two	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyRegrouping.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.sum_frequencyInteraction_zero	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/FrequencyRegrouping.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.enorm_groupedWeakCollisionSum_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/GroupedNormBound.lean	He, §2.3	
+private theorem	KineticTheory.Boltzmann.conjSymmetric_cutoff_symbols	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/GroupedWeakForm.lean	He, (2.3)	
+def	KineticTheory.Boltzmann.groupedWeakCollisionSum	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/GroupedWeakForm.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.tendsto_fourierInteractionPartialSum_grouped_angularTruncation	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/GroupedWeakForm.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.tendsto_groupedWeakCollisionSum	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/GroupedWeakForm.lean	He, (2.3)	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_tsum_enorm_separated_high_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/HighFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_tsum_enorm_separated_maxwell_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/HighFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_tsum_enorm_small_output_high_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/HighFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_tsum_enorm_small_output_maxwell_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/HighFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_tsum_enorm_separated_low_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/SeparatedFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_tsum_enorm_small_output_low_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/SeparatedFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.exists_tsum_enorm_low_wide_collision_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/SeparatedFrequencySum.lean	He, §2.3	
+private theorem	KineticTheory.Boltzmann.NonCutoff.tsum_shifted_enorm_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/SeparatedFrequencySum.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.exists_sum_range_kineticWeight_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/VelocityRates.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.tsum_velocity_weight_mul_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/VelocityRates.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.weight_mul_lowCutoff_weights_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/VelocityRates.lean	He, §2.3	
+private theorem	PDEResLib.integrable_one_add_norm_pow_mul_schwartz	PDEResLib/KineticTheory/Boltzmann/NonCutoff/KineticBlocks/SchwartzRelativePower.lean	He, §2.3	
+theorem	PDEResLib.integrable_schwartz_mul_schwartz_relative_rpow	PDEResLib/KineticTheory/Boltzmann/NonCutoff/KineticBlocks/SchwartzRelativePower.lean	He, §2.3	
+theorem	ENNReal.tsum_sum_finite_windows_sq_le	PDEResLib/Toolkit/Calculus/Series/ShiftedSquareSums.lean	He, §2.3	
+theorem	ENNReal.tsum_weighted_shift_mul_sq_le	PDEResLib/Toolkit/Calculus/Series/ShiftedSquareSums.lean	He, §2.3	
+theorem	Besov.Cutoff.exists_sum_range_weight_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Calculations/WeightSums.lean	He, §2.3	
+theorem	Besov.Cutoff.tsum_weight_mul_sum_window_sq_le	PDEResLib/Toolkit/FunctionSpaces/Besov/LittlewoodPaley/WindowSums.lean	He, Theorem 5.1	
+theorem	Besov.Cutoff.weight_le_of_mem_Icc	PDEResLib/Toolkit/FunctionSpaces/Besov/LittlewoodPaley/WindowSums.lean	He, Theorem 5.1	
+private theorem	Besov.Cutoff.distLpNorm_fourierMultiplier_schwartz	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+private theorem	Besov.Cutoff.distLpNorm_toTemperedDistribution_schwartz	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.eLpNorm_schwartz_fourierBlock_le	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.eLpNorm_schwartz_fourierLow_le	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.enorm_besselPotential_ofSchwartz_fourierLow_le	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.exists_tsum_weight_mul_eLpNorm_fourierBlock_sq_le	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.exists_tsum_weight_mul_eLpNorm_fourierLow_sub_sq_le	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.exists_tsum_weight_mul_eLpNorm_sum_fourierBlock_sq_le	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.fourierMultiplier_block_sum	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.lowSchwartz_sub_eq_sum_blockSchwartz	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	Besov.Cutoff.tendsto_schwartz_fourierLow	PDEResLib/Toolkit/FunctionSpaces/Besov/Space/SchwartzFrequencyNorm.lean	He, (5.1)	
+theorem	PDEResLib.exists_tsum_weight_mul_eLpNorm_block_smul_one_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Calculations/DyadicL1.lean	He, §2.3	
+theorem	PDEResLib.exists_tsum_weight_mul_enorm_ofSchwartz_sum_window_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Calculations/DyadicWindows.lean	He, Theorem 5.1	
+theorem	ENNReal.le_rpow_half_mul_of_sq_le	PDEResLib/Toolkit/Calculus/Series/ShiftedSquareSums.lean	He, §2.3	
+theorem	PDEResLib.exists_enorm_ofSchwartz_smulLeftCLM_lowSchwartz_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Calculations/DyadicWindows.lean	He, (2.1), (2.16)	
+theorem	PDEResLib.exists_tsum_weight_mul_enorm_ofSchwartz_smulLeftCLM_annulus_sq_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Calculations/DyadicWindows.lean	He, (2.1), (2.16)	
+theorem	KineticTheory.Boltzmann.NonCutoff.integrable_norm_pow_mul_low_kineticPower	PDEResLib/KineticTheory/Boltzmann/NonCutoff/KineticBlocks/AnnularLowKineticFactor.lean	He, (2.15)	
+theorem	KineticTheory.Boltzmann.NonCutoff.integrable_radial_remainderWeight_of_moments	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/GroupedWeakForm.lean	He, (2.14)–(2.15)	
+theorem	KineticTheory.Boltzmann.NonCutoff.integrable_radial_schwartz_remainderWeight	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/GroupedWeakForm.lean	He, (2.14)–(2.15)	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_high_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/HighKineticAssembly.lean	He, (2.14)	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_signedWeakCollision_high_kineticPower_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/HighKineticAssembly.lean	He, (2.14)	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/LowKineticAssembly.lean	He, (2.15)	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_signedWeakCollision_low_kineticPower_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/LowKineticAssembly.lean	He, (2.15)	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_groupedWeakCollisionSum_low_maxwell_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/MaxwellKineticAssembly.lean	He, (2.14), Maxwellian low block	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_signedWeakCollision_low_maxwell_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/MaxwellKineticAssembly.lean	He, (2.14), Maxwellian low block	
+def	KineticTheory.Boltzmann.collisionVelocitySymbol	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/VelocityAssembly.lean	He, (2.1), §2.3	
+theorem	KineticTheory.Boltzmann.collisionVelocitySymbol_apply	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/VelocityAssembly.lean	He, (2.1), §2.3	
+def	KineticTheory.Boltzmann.mulVelocitySchwartz	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/VelocityAssembly.lean	He, (2.1), §2.3	
+theorem	KineticTheory.Boltzmann.mulVelocitySchwartz_apply	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/VelocityAssembly.lean	He, (2.1), §2.3	
+def	KineticTheory.Boltzmann.signedVelocityPartialSum	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/VelocityAssembly.lean	He, (2.1), §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.tendsto_signedVelocityPartialSum_rpow	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Decompositions/VelocityAssembly.lean	He, (2.1), §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.sum_velocity_kinetic_dominant_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/VelocityRates.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.exists_sum_velocity_input_dominant_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/VelocityRates.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.exists_sum_velocity_comparable_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/VelocityRates.lean	He, §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.exists_sum_velocity_matrix_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/DyadicMethod/Assembly/VelocityRates.lean	He, §2.3	
+private abbrev	KineticTheory.Boltzmann.NonCutoff.sobolevNorm	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+private abbrev	KineticTheory.Boltzmann.NonCutoff.weightedSobolevNorm	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+private abbrev	KineticTheory.Boltzmann.NonCutoff.weightedInputNorm	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+private theorem	KineticTheory.Boltzmann.NonCutoff.im_mulVelocitySchwartz_eq_zero	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+private theorem	KineticTheory.Boltzmann.NonCutoff.eLpNorm_mulVelocitySchwartz_block_eq	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+private theorem	KineticTheory.Boltzmann.NonCutoff.exists_weighted_bound_of_localized_estimates	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+private theorem	KineticTheory.Boltzmann.NonCutoff.exists_weighted_bound_of_kinetic_estimates	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_weakCollision_weighted_le	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_weakCollision_maxwell_weighted_le	PDEResLib/KineticTheory/Boltzmann/Papers/He2018/WeightedCollision.lean	He, (1.24)–(1.27), §2.3	
+private theorem	KineticTheory.Boltzmann.NonCutoff.weakCollision_eq_power_kernel	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/SharpUpperBound.lean	He, Theorem 1.1	
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_weakCollision_power_weighted_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/SharpUpperBound.lean	He, Theorem 1.1	Real Schwartz core
+theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_enorm_weakCollision_maxwell_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/TrilinearEstimates/SharpUpperBound.lean	He, Theorem 1.1	Real Schwartz core

@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\setmonofont{Menlo}[Scale=0.80]
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,longtable}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ip}[2]{\langle #1, #2\rangle}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\sloppy
+\setlength{\emergencystretch}{3em}
+\newcommand{\tn}{|\!|\!|}
+
+\title{PDEResLib: overnight progress and the Boltzmann--Landau programme}
+\author{Coordinator report}
+\date{29 November 2026 (covers the evening of 28 November and the night)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Since your departure the library-level work you approved is finished: the Mathlib-style naming
+pass (125 theorems), the complete time-dependent layer (Lions--Magenes for all conjugate exponents,
+energy calculus, integral Grönwall, Aubin--Lions--Simon, Galerkin migrated), and a series of
+cleanups. The full build is green. For the Boltzmann programme, all three topics you set have been
+surveyed against the PDFs, and the three foundation batches that need no decision from you have
+been built: the sphere-integration toolkit, the collision geometry, and the cancellation lemma
+(ADVW Lemma 1, both forms, with the limit and the power law), about 1{,}800 lines in total.
+The main finding is that the coercivity hypothesis \code{hguo} of the Landau implosion theorem is
+exactly the Mouhot--Strain / Guo coercivity estimate, so topic 2 can discharge it. Section~\ref{sec:decisions}
+lists the decisions needed before the next batches. Nothing has been committed.
+\end{abstract}
+
+\tableofcontents
+
+\section{Summary}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Item & Outcome \\
+\midrule
+Naming & 125 theorems renamed library-wide to Mathlib convention; Young names kept where Mathlib
+keeps them; implicit binders for Lax--Milgram and Ehrling; \code{IsCaratheodory} structure. \\
+Time-dependent layer & Complete: Gelfand triple (Banach $V$), Lions--Magenes for \emph{all}
+Hölder-conjugate $(p,q)$ incl.\ $p\in\{1,\infty\}$, energy calculus, integral Grönwall,
+Aubin--Lions--Simon (Simon's general Banach form), Galerkin migrated (its private copies deleted). \\
+Cleanup & No wholesale \texttt{import Mathlib} left; duplicates removed (incl.\ the gradient lemma,
+\code{ApproximateIdentityLp}, three sphere areas); \code{PDE.Background.*} namespaces retired. \\
+HLS & Already in the library (\code{Toolkit/HarmonicAnalysis/Potential}); deferred as you asked. \\
+Boltzmann foundation & Built: sphere toolkit (F0), collision geometry (F1), cancellation lemma. \\
+Boltzmann design & Three surveys with elaborating draft statements; design note
+\code{KineticTheory/Design-Note/Programme/PROGRAMME-2026-11-29.md}. \\
+Build & Full \texttt{lake build PDEResLib} green (5{,}067 jobs; see \S\ref{sec:build}). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Library work}
+
+\subsection{Naming (Mathlib convention)}
+Rules applied: (1) keep a person's name exactly where Mathlib keeps it for the same or an analogous
+theorem; (2) mirror Mathlib's descriptive pattern when an analogue exists; (3) otherwise name the
+statement and put the classical name in the docstring. 125 theorems were renamed in three rounds
+(ClassicalPDE 33, rest of Toolkit 37, outside Toolkit 50, plus Schaefer and seven leftovers; three
+Young names restored at your request). The unused outer normal $\nu$ was dropped from 30 Neumann
+theorems (8 now have strictly weaker hypotheses). \code{IsCoercive.existsUnique_forall_eq} and the
+Ehrling lemma take their operator implicitly, so dot notation works as in Mathlib.
+Logs: \code{RENAME-B-[A-E]-STATEMENTS-2026-11-28.tsv}.
+
+\subsection{Time-dependent layer}
+All under \code{Toolkit/FunctionSpaces/TimeDependent/} and \code{Toolkit/FunctionalAnalysis/GelfandTriple.lean}.
+\begin{itemize}
+\item \textbf{Lions--Magenes} (\code{GelfandTriple.MemW.exists_continuousOn_norm_sq_eq}): $V$ Banach,
+  $H$ Hilbert, no reflexivity or separability; for every Hölder-conjugate pair $(p,q)$ including
+  $(1,\infty)$ and $(\infty,1)$, $\iota u$ has a representative in $C([a,b];H)$ and
+  $\|\tilde u(t)\|^2=\|\tilde u(s)\|^2+2\int_s^t\ip{w}{u}$. The endpoints needed no extra hypothesis:
+  mollifiers converge in $L^1$ and stay bounded in the infinite exponent.
+\item \textbf{Energy calculus}: product rule for a bounded bilinear map, weak derivative of
+  $\|u\|^2$, integration by parts.
+\item \textbf{Integral Grönwall} (\code{Toolkit/ODE/GronwallIntegral.lean}); new to Mathlib and the library.
+\item \textbf{Aubin--Lions--Simon} in Simon's general form ($X \Subset B \subset Y$; $r=1$ allowed for
+  $p<\infty$), set and subsequence forms; route via cell averages instead of translations.
+\item \textbf{Galerkin migration}: Galerkin's triple, three weak-derivative predicates, its
+  Lions--Magenes proof, \code{Primitive.lean} and \code{Resolvent.lean} (about 1{,}180 lines) replaced
+  by the layer. No hypothesis became stronger. Kept: \code{IsTimeTest} (replacing it would change
+  definitions) and Galerkin's \code{Ioc} interval convention.
+\end{itemize}
+
+\subsection{Cleanups}
+Heat files on minimal imports (about 340 long lines wrapped, one file split); the last
+\texttt{import Mathlib} (CV2010 Zygmund core) replaced by seven imports; duplicates deleted: the
+gradient lemma (one copy now in \code{Laplace/Operator/Basic}), five approximate-identity and $L^p$
+lemmas, \code{ApproximateIdentityLp.lean} (your approval), three sphere-area definitions, two polar
+lemmas; \code{EvansStandardMollifier.lean} renamed \code{StandardMollifier.lean}; all
+\code{PDE.Background.*} namespaces renamed to \code{PDEResLib.<Topic>}.
+
+\subsection{Build}\label{sec:build}
+The full build (after all overnight batches) is green with 5{,}067 jobs. The earlier count of about 10{,}000 included roughly
+5{,}000 Mathlib modules pulled in by the last \texttt{import Mathlib}; with it gone, Lake builds only the
+Mathlib modules actually used. Every library module has an up-to-date build.
+
+\section{The Boltzmann--Landau programme}
+
+Your three topics: (1) Bobylev's formula and the cancellation lemma; (2) spectral gap and coercivity
+of the linearized Boltzmann and Landau operators for all kernel ranges; (3) the AMUXY trilinear
+estimates in the most general form. Sources: ADVW 2000, Bobylev 1975, the eight AMUXY papers,
+Mouhot 2006, Mouhot--Strain 2007, Baranger--Mouhot 2005, Gressman--Strain 2011.
+
+\subsection{Foundation built tonight (no decision needed)}
+\begin{description}
+\item[F0 sphere toolkit] \code{Toolkit/MeasureTheory/SphereIntegrals.lean} (400 lines): exchange identity
+  $\int F(\ip k\sigma,\ip\ell\sigma)\,d\sigma=\int F(\ip\ell\sigma,\ip k\sigma)\,d\sigma$ for
+  $|k|=|\ell|$ (Bobylev's key remark); azimuthal symmetry; zonal formula
+  $\int_{S^{n-1}}F(\ip e\sigma)=|S^{n-2}|\int_0^\pi F(\cos\theta)\sin^{n-2}\theta\,d\theta$.
+  The draft of azimuthal symmetry without an integrability hypothesis was false ($F(t)=1/t$).
+\item[F1 collision geometry] \code{KineticTheory/Boltzmann/CollisionGeometry/Geometry.lean} (395 lines): the identities
+  for $v'-v$, $\xi^\pm$, the Fourier phase; both changes of variables $v\mapsto v'$ and
+  $v_\star\mapsto v_\star'$ with Jacobian $(k'\cdot\sigma)^2/2^{d-1}$, matching ADVW pp.~336--338.
+\item[Cancellation lemma] \code{KineticTheory/Boltzmann/NonCutoff/CancellationLemma/Cancellation.lean} (940 lines, 15 public
+  theorems, standard axioms). For a general measurable forward-supported kernel $B(|z|,\cos\theta)$,
+  $d\ge2$, with $S_\varepsilon$ given by ADVW (28) restricted to $\theta>\varepsilon$:
+  \begin{itemize}
+  \item exact identity for every truncation $B\mathbf 1_{\theta>\varepsilon}$, in ADVW's form
+    ($v_\star$ fixed, $\int\!\!\int B(f'-f)\,dv\,d\sigma=(f*S_\varepsilon)(v_\star)$) and AMUXY's form
+    ($v$ fixed, $f(v_\star')-f(v_\star)$);
+  \item the limit $\varepsilon\to0^+$, i.e.\ ADVW (27), under explicit integrability (ADVW instead take
+    the right side as the definition of the left);
+  \item $S=c_{\gamma,b}|z|^\gamma$ for $B=r^\gamma b$ and $c\ge0$ for $\gamma\ge-d$ (ADVW: $\gamma>-N$);
+  \item Corollary 2(1) at every $v_\star$, and the bound $|\int g\,(f*S)|\le C\|g\|_{L^1_2}\|f\|_{L^1_2}$.
+  \end{itemize}
+  Not done: ADVW's bound (14)--(15) (optional) and Corollary 2(2) (the HLS case).
+\end{description}
+
+\subsection{Two corrections to earlier assessments}
+\begin{itemize}
+\item The existing \code{IsNonCutoff} (two-sided bound on all of $(0,\pi/2]$) is \emph{exactly}
+  Gressman--Strain (1.3). It is faithful for Gressman--Strain-based results and stronger than
+  ADVW (8) and AMUXY (1.3), which constrain only $\theta\to0$. Proposal: keep it and add the weaker
+  classes, with implication theorems.
+\item The hypothesis $f,g\in L^1_2$ for the non-cutoff Bobylev formula matches Bobylev 1975 (13),
+  his own minimal restriction.
+\end{itemize}
+
+\subsection{Definition of the non-cutoff operator}
+The papers define $Q$ for non-cutoff kernels only formally, as a limit of angular cutoffs with gain
+and loss kept together (ADVW p.~336; AMUXY 2010 after (2.1.3); Bobylev 1975 (4)). Today
+\code{weakCollision} is a naive Bochner integral that returns the junk value $0$ for $s\ge1/2$. The
+recommended definition is the \emph{cancellation form}
+\[
+\langle Q(f,g),\varphi\rangle=\iint f_\star g\Big[\int_\sigma B\big(\varphi'-\varphi-D\varphi(v)(v'-v)\mathbf 1_{|v'-v|\le1}\big)
+ + D\varphi(v)\cdot M(v-v_\star)\Big],
+\]
+$M(z)=-\tfrac12\big(\int B\,\mathbf 1_{|v'-v|\le1}(1-\ip{\hat z}{\sigma})\,d\sigma\big)z$, absolutely
+convergent for $\varphi\in W^{2,\infty}$, with theorems that it equals the limit of the truncations
+$b\,\mathbf 1_{\theta>\varepsilon}$ (the papers' meaning) and the naive form under Grad's cutoff.
+
+\subsection{Topic 1: Bobylev and cancellation}
+Bobylev's formula, cutoff: for $\Phi\equiv1$ and $f,g\in L^1$, any $d$,
+$\langle Q(f,g),e^{-i\ip\cdot\xi}\rangle=\int b(\ip{\hat\xi}{\sigma})\big(\hat f(\xi^-)\hat g(\xi^+)-\hat f(0)\hat g(\xi)\big)d\sigma$;
+non-cutoff as the limit of truncations under finite momentum transfer. Our version is bilinear, any
+$d$, and needs no forward support, so it is more general than Bobylev's quadratic $d=3$ formula.
+Not yet covered: ADVW Prop.~1's $L^1\times L^2$ use. Size of the remaining topic-1 work: about
+1.4--2.3k lines bottom-up (weak form, kernel classes, Bobylev).
+
+\subsection{Topic 2: spectral gap and coercivity}
+A true gap holds for cutoff Boltzmann with $\gamma\ge0$, non-cutoff with $\gamma+2s\ge0$, Landau with
+$\gamma\ge-2$; elsewhere there is only degenerate coercivity with weights $\langle v\rangle^{\gamma}$,
+$\langle v\rangle^{\gamma+2s}$, $\langle v\rangle^{\gamma+2}$. Targets matched to sources:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Target & Source & Content \\
+\midrule
+B0 & Wang Chang--Uhlenbeck / Bobylev (no proof in the set) & gap for $B\equiv1$ \\
+B1 & Mouhot 2006 Thm 1.1 & weight $\langle v\rangle^{\gamma/2}$, $\gamma\in(-N,1]$ \\
+B2 & Mouhot--Strain Thm 1.1 ($\varepsilon=0$) & weight $\langle v\rangle^{(\gamma+2s)/2}$ \\
+B3 & AMUXY JFA 2012 Thm 1.1, Prop 2.2 & $(Lg,g)\approx\tn(I-P)g\tn^2$, $d=3$ \\
+B4 & Gressman--Strain (2.13) & sharp two-sided $N^{s,\gamma}$ bound \\
+L1, L2 & Mouhot Thm 1.3, Mouhot--Strain Thm 1.2 & Landau: weighted $H^1$, $\sigma$-norm \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Key finding: the Landau hypothesis.} \code{landau_implosion}
+(\code{KineticTheory/Landau/Implosion/Statement.lean:60}) assumes
+\texttt{hguo : ∃ δ, Landau.GuoCoercive 3 γ δ} for $\gamma\in(\sqrt3,2]$. \code{GuoCoercive} is exactly the
+coercivity estimate of Mouhot--Strain Thm 1.2 / Guo 2002 Lemma 5: kernel, Maxwellian, projection
+and sign all match. Discharging it (batch SG1, 2.8--4.7k lines bottom-up, needs only the existing
+library) removes the hypothesis from the theorem and transitively from \code{LandauCoercive}.
+Caveats: (a) the library's $\sigma$-norm is equivalent to Mouhot--Strain's only for $\gamma\ge0$ on
+$C^2_c$, so a density extension is needed; (b) $\gamma\in(\sqrt3,2]$ is outside Mouhot 2006's range
+$\gamma\le1$, which the Mouhot--Strain proof uses; the integration-by-parts step appears to work for
+all $\gamma$ but must be checked; (c) Guo 2002 is not in the References folder.
+
+Size: core 15--25k bottom-up (23--48k calibrated); Gressman--Strain 8--14k, shared with topic 3.
+
+\subsection{Topic 3: AMUXY trilinear estimates}
+There is \emph{no single most general estimate}: bounds on $(Q(f,g),h)$ and bounds on
+$(\Gamma(f,g),h)$, $\Gamma(f,g)=\mu^{-1/2}Q(\sqrt\mu f,\sqrt\mu g)$, are incomparable (each would need
+Gaussian weights the other lacks), and each splits by the range of $\gamma$. Maximal statements the
+papers prove:
+\begin{description}
+\item[T1] AMUXY ARMA 2010 Thm 2.1 (2011 layout), for $\Phi$ in the symbol class
+  $|\partial^\alpha\Phi|\lesssim\langle z\rangle^{\gamma-|\alpha|}$ (what the proof uses):
+  $|(Q(f,g),h)|\lesssim\|f\|_{L^1_{\ell^++(\gamma+2s)^+}}\|g\|_{H^{m+s}_{(\ell+\gamma+2s)^+}}\|h\|_{H^{s-m}_{-\ell}}$, all $m,\ell$.
+\item[T2] AMUXY ARMA 2011 Prop 2.9, $\Phi=|z|^\gamma$, $\gamma>\max(-3,-2s-3/2)$, $m\in[s-1,s]$, with the
+  $g$-weight the proof gives.
+\item[T3] AMUXY JFA 2012 Thm 1.2 and Prop 3.4(ii) (triple norm); CMP 2011 Prop 2.9 and the
+  hard-potential Prop 2.3 follow.
+\end{description}
+Size: 12.6k bottom-up (18.9--23.9k calibrated) after the foundation.
+
+\subsection{Problems found in the papers}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Paper & Issue \\
+\midrule
+AMUXY ARMA 2011 Prop 2.9 & States $g$-weight $(\ell+\gamma+2s)^+$; the proof gives $\max(\ell,(\ell+\gamma+2s)^+)$
+  (different iff $\gamma+2s<0$, $\ell>0$). \\
+AMUXY ARMA 2010 Thm 2.1 & Case $\alpha<0$: ``details omitted'', but used downstream (CMP Lemma 2.4,
+  JFA Lemma 2.13, hard-potential Prop 2.4). We must supply the proof. \\
+AMUXY Kyoto 2012 Prop 3.8 & Recalled ($f\in L^1$ only, hard potentials) but proved nowhere in the series. \\
+AMUXY ARMA 2011 Lemma 2.3 & Typo: $\|f\|_{H^{s+m}}$ should be $\|g\|_{H^{s+m}}$. \\
+Mouhot 2006 / Mouhot--Strain & Mouhot--Strain state Landau for $\gamma\in[-N,\infty)$ but use Mouhot 2006,
+  stated for $\gamma\le1$; Gressman--Strain, Mouhot--Strain and AMUXY all cite Mouhot Thm 1.1 beyond $\gamma=1$. \\
+ADVW 2000 Cor.~2(1) & Hypothesis $\Lambda+\Lambda'\le C(|z|^\gamma+|z|^2)$ should read $\Lambda+|z|\Lambda'$
+  (the form Lemma 1's bound and Thm 1 use); as printed it fails near $z=0$ for $|z|^\gamma b$. \\
+ADVW 2000 Rem.~6 & Kernel printed as $|v-v_\star|^\gamma\cos\theta$; should be $|v-v_\star|^\gamma b(\cos\theta)$. \\
+ADVW 2000 (14)--(15) & Constant $2^{N/2}$ should be $2^{(N+1)/2}$ (affects only $C_N$). \\
+ADVW 2000 p.~336 & Harmless slip: $|k|$ redundant for unit $k$; also ADVW's symmetrization to
+  $\theta\le\pi/2$ is valid for $Q(f,f)$, not for the bilinear $Q(g,f)$. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Decisions for you}\label{sec:decisions}
+Recommendations in brackets. Full context in the design note, \S7.
+
+\begin{enumerate}
+\item[] \textbf{Foundation.}
+\item Non-cutoff operator in cancellation form plus the truncation theorem [yes].
+\item Drift localized at $|v'-v|\le1$ [localized; allows AMUXY's $2s$-moment version] or full Taylor form.
+\item Naming: \code{weakCollision} becomes the cancellation form; the naive form moves to \code{Cutoff} [yes].
+\item Complex-valued test functions (needed for Fourier characters) [yes].
+\item Keep \code{IsNonCutoff} (= Gressman--Strain (1.3)) and add the weaker kernel classes with
+  implication theorems [yes; names to choose].
+\item Dimension: general $d$ for foundation and definitions; $d=3$ for the AMUXY theorems [yes].
+\item Kinetic Sobolev spaces $H^m_\ell=\langle v\rangle^{-\ell}H^m$ on \code{BesselPotentialSpace} [yes].
+\item The Carleman representation and the two-particle weak form belong to the foundation [yes].
+\item[] \textbf{Topic 1.}
+\item Optional pieces: $L^1\times L^2$ Bobylev (ADVW Prop.~1), exact $s<1/2$ version, quadratic
+  Bobylev 1975 (5) as a corollary, ADVW's bound $|S|\le C(\Lambda+|z|\Lambda')$.
+\item[] \textbf{Topic 2.}
+\item Base gap by the compactness route (non-constructive) [yes] or Bobylev's diagonalization (6--10k more).
+\item Please add: Guo 2002 (CMP), Grad 1963 or Cercignani--Illner--Pulvirenti Ch.~7, Cercignani 1988
+  Ch.~III, Degond--Lemou 1997, Bobylev 1988. No proof of either null space is in the current set.
+\item $\gamma>1$: state B1/B2 only for $\gamma\le1$ (faithful), or prove an extension; Landau
+  $\gamma\in(\sqrt3,2]$: accept our own check of the integration-by-parts step.
+\item Start SG1 (discharge \code{hguo} in the Landau theorem) first [yes].
+\item[] \textbf{Topic 3.}
+\item Symbol-class form of T1 [yes].
+\item Function classes (measurable $f$, Schwartz $g,h$; Schwartz for T3) and a density extension.
+\item T2 with the proven weight [yes]; Kyoto Prop 3.8 excluded [yes].
+\item Scope of the optional estimates.
+\end{enumerate}
+
+\section{Suggested next steps}
+\begin{enumerate}
+\item Commit the current state (everything since commit \code{3e015094} is uncommitted, full build green).
+\item With decisions 1--8: kernel classes and the weak form, then Bobylev's formula.
+\item With decision 13: SG1, the Landau coercivity milestone.
+\item Then topic 3 (T1, T2) and topic 2 (Boltzmann), with Gressman--Strain and the triple norm last.
+\end{enumerate}
+
+\appendix
+\section{Where things are}
+\begin{itemize}
+\item Design notes: \code{KineticTheory/Design-Note/Programme/PROGRAMME-2026-11-29.md};
+  \code{Toolkit/FunctionSpaces/Sobolev/Design-Note/TIME-DEPENDENT-2026-11-28.md}.
+\item Statement logs: \code{Toolkit/FunctionSpaces/Sobolev/Design-Note/*-2026-11-28.tsv} (renames,
+  migration, endpoints, cleanup, namespaces) and \code{KineticTheory/Design-Note/*.tsv}.
+\item Survey reports and elaborating draft statements (session scratchpad, temporary):
+  \code{boltzmann-design/}, \code{amuxy-trilinear/}, \code{spectral-gap/}.
+\item References: \code{/Users/weiran/pde_ai/references/Boltzmann/}.
+\end{itemize}
+
+\end{document}

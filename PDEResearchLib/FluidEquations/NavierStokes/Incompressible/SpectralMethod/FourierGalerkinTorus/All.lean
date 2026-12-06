@@ -1,0 +1,3 @@
+import PDEResearchLib.FluidEquations.NavierStokes.Incompressible.SpectralMethod.FourierGalerkinTorus.Scheme
+import PDEResearchLib.FluidEquations.NavierStokes.Incompressible.SpectralMethod.FourierGalerkinTorus.Error
+import PDEResearchLib.FluidEquations.NavierStokes.Incompressible.SpectralMethod.FourierGalerkinTorus.Convergence
