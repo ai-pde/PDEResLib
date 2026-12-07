@@ -1,4 +1,5 @@
-import VersoBlueprint.Docstring.Manual
+import VersoManual.Markdown
+import VersoManual
 import PDEBlueprint.Generated
 
 open Lean Verso Doc Elab ArgParse
@@ -14,8 +15,11 @@ block_extension Block.pdeMarkdown where
     pure <| .raw (rendered.asString.replace "\\href{../api/" "\\href{api/")
 
 
-def statementBlock (markdown : String) : Verso.Doc.Block Manual :=
-  .other Block.pdeMarkdown (Informal.Docstring.manualBlocks (.inl markdown))
+private meta def markdownBlocks (source : String) : DocElabM (Array Term) := do
+  let some doc := MD4Lean.parse source MD4Lean.MD_FLAG_LATEXMATHSPANS
+    | throwError "Could not parse blueprint Markdown"
+  doc.blocks.mapM fun block =>
+    Markdown.blockFromMarkdown block Markdown.strongEmphHeaders
 
 structure PDEStatementConfig where
   name : String
@@ -27,8 +31,8 @@ instance : FromArgs PDEStatementConfig DocElabM where
 meta def pdeStatement : BlockCommandOf PDEStatementConfig := fun cfg => do
   let some (_, markdown) := pdeStatements.find? (·.1 == cfg.name)
     | throwError "Declaration is missing from the public API catalog: {cfg.name}"
-  `(statementBlock $(quote markdown))
+  ``(Verso.Doc.Block.other Block.pdeMarkdown #[$[$(← markdownBlocks markdown)],*])
 
 @[block_command]
-meta def pdeBibliography : BlockCommandOf Unit := fun _ =>
-  `(Verso.Doc.Block.concat (Informal.Docstring.manualBlocks (.inl $(quote pdeReferences))))
+meta def pdeBibliography : BlockCommandOf Unit := fun _ => do
+  ``(Verso.Doc.Block.concat #[$[$(← markdownBlocks pdeReferences)],*])

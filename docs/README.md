@@ -9,7 +9,7 @@ lake exe cache get docbuild/Catalog.lean
 ./scripts/docs serve
 ```
 
-Open <http://127.0.0.1:8000/>. The first build downloads the pinned toolchains and
+Open <http://127.0.0.1:8000/>. The first build downloads the pinned toolchain and
 dependencies and compiles both documentation tools. Subsequent builds reuse their Lake artifacts.
 The Ubuntu packages for the PDF build are listed in the [workflow](../.github/workflows/docs.yml).
 
@@ -49,7 +49,7 @@ arXiv abstract URL when available.
    that is still referenced by a chapter causes an elaboration error. Each API generation
    starts from a fresh database, so search and navigation track removals as well as additions.
 
-## Toolchain boundary
+## Toolchain
 
 **Library and API** use the repository's Lean pin. The CLI fetches doc-gen4 by commit into
 `.lake/pde-docs/`, applies [the versioned patch](../docbuild/api/doc-gen4.patch), and
@@ -59,21 +59,25 @@ It also filters module members before indexing. The wrapper analyzes only catalo
 sets `DOCGEN_LOCAL_MODULE_ROOTS=PDEResearchLib`, and sets `DOCGEN_DEPS_DOCS_URL` to
 Mathlib's hosted documentation. External constants in the selected types can link there.
 
-**Blueprint** uses its own Elan pin and committed manifest in `docbuild/blueprint/`.
-The catalog exporter runs in the library environment. It passes checked declaration data
-across the toolchain boundary as text. The wrapper writes a git-ignored Lean data module,
-then runs `lake exe vbp build` (with `--pdf` for a full build). The statement directive
-uses Verso Blueprint's Markdown-to-Manual converter for both renderers. Graph edges are
-authored in the chapter. Lean proof bodies and proof-completion metadata are not imported
-across the two compiler versions.
+**Blueprint** also builds with the repository's Lean `v4.33.0-rc1`. Its separate Lake project
+pins a commit on Verso Blueprint's 4.33 maintenance line and rc1-compatible revisions of Verso,
+Verso Slides, and ProofWidgets. Keep the blueprint and library toolchain files in sync. Use
+`lake --keep-toolchain update` in `docbuild/blueprint` when intentionally refreshing its lockfile.
 
-On a library upgrade, select a matching doc-gen4 revision, refresh the patch, and rerun
-the catalog checks. On a blueprint upgrade, update its toolchain, dependency revision, and
-manifest together. Review an inline formula, display formula, citation, graph edge, and
+The catalog exporter passes checked statements and references as text to the blueprint job.
+The wrapper writes a git-ignored Lean data module. The chapter directives use Verso's
+Markdown parser with LaTeX math enabled. The renderer builds HTML and PDF with
+`lake exe vbp build --pdf`.
+
+On a Lean upgrade, update both toolchain files, both documentation tools, and their dependencies
+together, refresh the doc-gen4 patch, and rerun the catalog checks. Review an inline formula, display formula, citation, graph edge, and
 API link in the output before merging.
 
 ## Publication
 
+The Documentation workflow uses two fresh runners. The API job exports the generated API,
+checked catalog, and bibliography as the `docs-input` artifact. The blueprint job consumes
+that artifact from the same run, renders HTML and PDF, and checks the assembled site.
 Pull requests build and check the site. The main-branch workflow uploads the same directory
 as one GitHub Pages artifact. Select **Settings → Pages → Source → GitHub Actions** in
 the repository to enable deployment. The root Lake library build remains independent of

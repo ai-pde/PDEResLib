@@ -174,7 +174,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["api", "blueprint", "pdf", "build", "check", "serve"])
     parser.add_argument("--port", type=int, default=8000)
+    handoff = parser.add_mutually_exclusive_group()
+    handoff.add_argument("--export", type=Path, help="Export API and blueprint inputs for another runner")
+    handoff.add_argument("--from-export", type=Path, help="Build from a previously exported API")
     args = parser.parse_args()
+    if args.export and args.action != "api":
+        parser.error("--export requires the api action")
+    if args.from_export and args.action != "build":
+        parser.error("--from-export requires the build action")
     if args.action == "serve":
         if not (SITE / "index.html").is_file():
             parser.error("Build the documentation first")
@@ -185,18 +192,29 @@ def main():
     with (CACHE / "build.lock").open("a") as lock, tempfile.TemporaryDirectory(dir=SITE.parent) as tmp:
         fcntl.flock(lock, fcntl.LOCK_EX)
         stage = Path(tmp)
-        entries = read_catalog(stage)
-        if args.action == "check":
-            check(SITE, entries)
-            return
-        exe = tool()
-        run([exe, "bibPrepass", "--build", stage, ROOT / "docs/references.bib"])
-        refs = json.loads((stage / "doc-data/references.json").read_text())
         output = stage / "site"
         output.mkdir()
-        if args.action in ("api", "build"):
-            build_api(exe, stage, entries)
-            (stage / "doc").rename(output / "api")
+        if args.from_export:
+            entries = json.loads((args.from_export / "catalog.json").read_text())
+            refs = json.loads((args.from_export / "references.json").read_text())
+            shutil.copytree(args.from_export / "api", output / "api")
+        else:
+            entries = read_catalog(stage)
+            if args.action == "check":
+                check(SITE, entries)
+                return
+            exe = tool()
+            run([exe, "bibPrepass", "--build", stage, ROOT / "docs/references.bib"])
+            references = stage / "doc-data/references.json"
+            refs = json.loads(references.read_text())
+            if args.action in ("api", "build"):
+                build_api(exe, stage, entries)
+                (stage / "doc").rename(output / "api")
+            if args.export:
+                args.export.mkdir(parents=True)
+                shutil.copytree(output / "api", args.export / "api")
+                shutil.copy2(stage / "catalog.json", args.export)
+                shutil.copy2(references, args.export)
         if args.action in ("blueprint", "pdf", "build"):
             blueprint_data(entries, refs)
             verso = stage / "verso"

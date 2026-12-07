@@ -9,27 +9,44 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  api:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install Elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the Mathlib artifacts needed by the catalog
+        run: lake exe cache get docbuild/Catalog.lean
+      - run: ./scripts/docs api --export "$RUNNER_TEMP/docs-input"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-input
+          path: ${{ runner.temp }}/docs-input
+  blueprint:
+    needs: api
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-input
+          path: ${{ runner.temp }}/docs-input
       - name: Install Elan and PDF tools
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texlive-plain-generic lmodern fonts-dejavu python3-pygments
-      - name: Fetch the Mathlib artifacts needed by the catalog
-        run: lake exe cache get docbuild/Catalog.lean
-      - run: ./scripts/docs build
-      - run: ./scripts/docs check
+      - run: ./scripts/docs build --from-export "$RUNNER_TEMP/docs-input"
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: .lake/build/docs-site
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: blueprint
     runs-on: ubuntu-24.04
     permissions:
       pages: write

@@ -1,4 +1,10 @@
+# Lake dependencies, compiler outputs, documentation tools, and assembled site.
 /.lake/
 /docbuild/blueprint/.lake/
+
+# Local API export for the two-job documentation workflow.
+/docs-input/
+
+# Standalone Verso output and statement data regenerated from the catalog.
 /docbuild/blueprint/_out/
 /docbuild/blueprint/PDEBlueprint/Generated.lean
