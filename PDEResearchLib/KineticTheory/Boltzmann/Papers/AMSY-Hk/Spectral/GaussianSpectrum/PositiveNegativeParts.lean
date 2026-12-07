@@ -49,6 +49,8 @@ variable {d : ℕ}
 def realL2 {f : Vel d → ℝ} (hf : MemLp f 2 volume) : Lp ℂ 2 (volume : Measure (Vel d)) :=
   (hf.ofReal (K := ℂ)).toLp fun v => (f v : ℂ)
 
+/-- If `f` belongs to $L^2$ with respect to `volume`, then `(realL2 hf : Vel d → ℂ)` agrees with
+the map `fun v => (f v : ℂ)` almost everywhere with respect to `volume`. -/
 theorem coeFn_realL2 {f : Vel d → ℝ} (hf : MemLp f 2 volume) :
     (realL2 hf : Vel d → ℂ) =ᵐ[volume] fun v => (f v : ℂ) :=
   MemLp.coeFn_toLp _
@@ -79,6 +81,7 @@ private theorem translationEnergy_eq {f : Vel d → ℝ} (hf : MemLp f 2 volume)
   rw [homogeneousSobolevENorm_lp_sq]
   rfl
 
+/-- If `|a - b| ≤ |c - e|`, then `‖(a : ℂ) - b‖ₑ ^ 2` is bounded above by `‖(c : ℂ) - e‖ₑ ^ 2`. -/
 private theorem enorm_sub_sq_mono {a b c e : ℝ} (h : |a - b| ≤ |c - e|) :
     ‖(a : ℂ) - b‖ₑ ^ 2 ≤ ‖(c : ℂ) - e‖ₑ ^ 2 := by
   have h' : ‖((a - b : ℝ) : ℂ)‖ₑ ≤ ‖((c - e : ℝ) : ℂ)‖ₑ := by
@@ -86,16 +89,21 @@ private theorem enorm_sub_sq_mono {a b c e : ℝ} (h : |a - b| ≤ |c - e|) :
     exact ENNReal.ofReal_le_ofReal h
   simpa only [Complex.ofReal_sub] using pow_le_pow_left₀ (zero_le) h' 2
 
+/-- If `∀ x y, |g x - g y| ≤ |f x - f y|`, then `translationEnergy s (fun v => (g v : ℂ))` is
+bounded above by `translationEnergy s (fun v => (f v : ℂ))`. -/
 private theorem translationEnergy_mono {f g : Vel d → ℝ}
     (h : ∀ x y, |g x - g y| ≤ |f x - f y|) (s : ℝ) :
     translationEnergy s (fun v => (g v : ℂ)) ≤ translationEnergy s (fun v => (f v : ℂ)) :=
   lintegral_mono fun _ => mul_le_mul_left (lintegral_mono fun _ => enorm_sub_sq_mono (h _ _)) _
 
+/-- `max a 0 - max (-a) 0` equals `a`. -/
 private theorem max_sub_max_neg_eq (a : ℝ) : max a 0 - max (-a) 0 = a := by
   rcases le_total 0 a with h | h
   · rw [max_eq_left h, max_eq_right (by linarith)]; ring
   · rw [max_eq_right h, max_eq_left (by linarith)]; ring
 
+/-- `‖(a : ℂ) - b‖ₑ ^ 2` is bounded above by `2 * ‖((max a 0 : ℝ) : ℂ) - (max b 0 : ℝ)‖ₑ ^ 2 + 2 *
+‖((max (-a) 0 : ℝ) : ℂ) - (max (-b) 0 : ℝ)‖ₑ ^ 2`. -/
 private theorem enorm_sub_sq_le_posPart_negPart (a b : ℝ) :
     ‖(a : ℂ) - b‖ₑ ^ 2 ≤
       2 * ‖((max a 0 : ℝ) : ℂ) - (max b 0 : ℝ)‖ₑ ^ 2 +
@@ -112,11 +120,16 @@ private theorem enorm_sub_sq_le_posPart_negPart (a b : ℝ) :
   rw [hab]
   nlinarith [sq_nonneg ((max a 0 - max b 0) + (max (-a) 0 - max (-b) 0))]
 
+/-- If `u` is measurable, then `fun z : Vel d => (∫⁻ x, ‖u (x + z) - u x‖ₑ ^ 2) * (‖z‖ₑ ^ ((d : ℝ)
++ 2 * s))⁻¹` is measurable. -/
 private theorem measurable_translationIntegrand (s : ℝ) {u : Vel d → ℂ} (hu : Measurable u) :
     Measurable fun z : Vel d => (∫⁻ x, ‖u (x + z) - u x‖ₑ ^ 2) * (‖z‖ₑ ^ ((d : ℝ) + 2 * s))⁻¹ :=
   Measurable.mul (Measurable.lintegral_prod_right' (f := fun p : Vel d × Vel d =>
     ‖u (p.2 + p.1) - u p.2‖ₑ ^ 2) (by fun_prop)) (by fun_prop)
 
+/-- If `f` is measurable, then `translationEnergy s (fun v => (f v : ℂ))` is bounded above by `2 *
+(translationEnergy s (fun v => ((max (f v) 0 : ℝ) : ℂ)) + translationEnergy s (fun v => ((max (-f
+v) 0 : ℝ) : ℂ)))`. -/
 private theorem translationEnergy_le_two_mul {f : Vel d → ℝ} (hfm : Measurable f) (s : ℝ) :
     translationEnergy s (fun v => (f v : ℂ)) ≤
       2 * (translationEnergy s (fun v => ((max (f v) 0 : ℝ) : ℂ)) +
@@ -143,6 +156,7 @@ private theorem translationEnergy_le_two_mul {f : Vel d → ℝ} (hfm : Measurab
     ← lintegral_add_left (hpx.const_mul _)]
   exact lintegral_mono fun x => enorm_sub_sq_le_posPart_negPart _ _
 
+/-- `fracFourierConst 3 s` is nonzero. -/
 private theorem fracFourierConst_three_ne_zero (s : ℝ) : fracFourierConst 3 s ≠ 0 :=
   (fracFourierConst_pos (by norm_num) s).ne'
 
@@ -186,6 +200,8 @@ theorem velocityFrequencyEnergy_le_two_mul_posPart_add_negPart (hs : s ∈ Ioo (
   exact (ENNReal.mul_le_mul_iff_right (fracFourierConst_three_ne_zero s)
     (fracFourierConst_ne_top 3 hs.1 hs.2)).1 h
 
+/-- If `f` is measurable, then `(∫⁻ v, ‖max (f v) 0‖ₑ ^ 2) + (∫⁻ v, ‖max (-f v) 0‖ₑ ^ 2)` is the
+integral `∫⁻ v, ‖f v‖ₑ ^ 2`. -/
 private theorem lintegral_sq_posPart_add_negPart (f : Vel 3 → ℝ) (hfm : Measurable f) :
     (∫⁻ v, ‖max (f v) 0‖ₑ ^ 2) + (∫⁻ v, ‖max (-f v) 0‖ₑ ^ 2) = ∫⁻ v, ‖f v‖ₑ ^ 2 := by
   rw [← lintegral_add_left (by fun_prop)]

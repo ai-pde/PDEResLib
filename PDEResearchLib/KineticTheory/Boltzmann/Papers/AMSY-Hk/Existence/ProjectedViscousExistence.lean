@@ -12,10 +12,14 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option maxHeartbeats 400000 in
+/-- A bounded projected adjoint functional admits an $L^2$ transposition solution on the
+finite-mode test space. -/
 private theorem exists_projected_L2_transposition_solution {T : ℝ} {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] {ν : Measure ℝ}
     {A : Finset Λ} (U : Submodule ℝ H) [U.HasOrthogonalProjection]

@@ -37,11 +37,13 @@ def bas : Fin dx ⊕ Fin dv → Vel dx × Vel dv := Sum.elim eX eV
 def coord (c : Fin dx ⊕ Fin dv) (v : Vel dx × Vel dv) : ℝ := Sum.elim (fun i => v.1 i)
   (fun i => v.2 i) c
 
+/-- The absolute value of `coord c v` is bounded above by the norm of `v`. -/
 theorem abs_coord_le (c : Fin dx ⊕ Fin dv) (v : Vel dx × Vel dv) : |coord c v| ≤ ‖v‖ := by
   rcases c with i | i
   · exact ((PiLp.norm_apply_le v.1 i).trans (norm_fst_le v) : _)
   · exact ((PiLp.norm_apply_le v.2 i).trans (norm_snd_le v) : _)
 
+/-- `v` expands as the sum `∑ c : Fin dx ⊕ Fin dv, coord c v • bas c`. -/
 theorem eq_sum_coord (v : Vel dx × Vel dv) :
     v = ∑ c : Fin dx ⊕ Fin dv, coord c v • bas c := by
   rw [Fintype.sum_sum_type]
@@ -291,6 +293,7 @@ theorem sa_M1_weight_le (B : Background) : ∃ c : ℝ, 0 < c ∧ ∀ B', B.Sibl
         gcongr
     _ = _ := by ring
 
+/-- `√(Real.exp y)` equals the exponential of `y / 2`. -/
 theorem sa_sqrt_exp (y : ℝ) : √(Real.exp y) = Real.exp (y / 2) := by
   rw [show Real.exp y = Real.exp (y / 2) ^ 2 by rw [← Real.exp_nat_mul]; congr 1; push_cast; ring,
     Real.sqrt_sq (Real.exp_pos _).le]

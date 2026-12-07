@@ -10,9 +10,14 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The space of square-integrable functions `Lp L 2 (volume : Measure Position)`. -/
 local notation "P" => Lp L 2 (volume : Measure Position)
 
 open scoped PhaseReal
@@ -26,6 +31,9 @@ def lowerRealPhasePivot {m₀ : ℝ≥0} {k w : ℝ} (hw : w ≤ derivativeWeigh
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `w ≤ derivativeWeight m₀ k none` and `f.IsReal`, then for almost every `x : Position` with
+respect to `volume`, for almost every `v : V` with respect to `volume`, `lowerRealPhasePivot hw f
+x v` equals `bracket v ^ w * f.perturbation x v`. -/
 theorem ae_lowerRealPhasePivot {m₀ : ℝ≥0} {k w : ℝ} (hw : w ≤ derivativeWeight m₀ k none)
     (f : WeightedJet 0 m₀ k) (hf : f.IsReal) :
     ∀ᵐ x : Position ∂volume, ∀ᵐ v : V ∂volume,
@@ -48,6 +56,9 @@ theorem ae_lowerRealPhasePivot {m₀ : ℝ≥0} {k w : ℝ} (hw : w ≤ derivati
 
 set_option maxHeartbeats 620000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `0 ≤ s`, `w ≤ r`, `w ≤ derivativeWeight m₀ k none`, `r ≤ derivativeWeight m₀ l none`,
+`f.IsReal`, `u.IsReal`, and `f.SameTopCoeffs u`. Then `(phaseSignGelfandBetween (volume : Measure
+Position) hs hw).ι (lowerPhaseEnergyComponent hl u)` equals `lowerRealPhasePivot hk f`. -/
 theorem phaseSignGelfand_lowerPhaseEnergyComponent {m₀ : ℝ≥0} {s k l w r : ℝ}
     (hs : 0 ≤ s) (hw : w ≤ r)
     (hk : w ≤ derivativeWeight m₀ k none) (hl : r ≤ derivativeWeight m₀ l none)
@@ -78,6 +89,9 @@ theorem phaseSignGelfand_lowerPhaseEnergyComponent {m₀ : ℝ≥0} {s k l w r :
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `d ≤ e`, `e ≤ derivativeWeight m₀ l none`, and `u.IsReal`. Then `(realVelocityInclusion
+(s := s) le_rfl hde).compLpL 2 (volume : Measure Position) (lowerPhaseEnergyComponent he u)`
+equals `lowerPhaseEnergyComponent (hde.trans he) u`. -/
 theorem lowerPhaseEnergyComponent_weight_comp {m₀ : ℝ≥0} {s l d e : ℝ}
     (hde : d ≤ e) (he : e ≤ derivativeWeight m₀ l none)
     (u : WeightedJet s m₀ l) (hu : u.IsReal) :
@@ -122,6 +136,9 @@ theorem eq_of_lowerRealPhasePivot_eq {m₀ : ℝ≥0} {k w : ℝ}
 
 set_option maxHeartbeats 680000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `0 ≤ s` and `w ≤ r`, then the norm of `(phaseSignGelfandBetween (volume : Measure Position)
+hs hw).ι u` equals the norm of `(realVelocityInclusion (t := s) (v := r) (w := w) hs hw).compLpL 2
+volume u`. -/
 theorem norm_phaseSignGelfandBetween_ι {s w r : ℝ} (hs : 0 ≤ s) (hw : w ≤ r)
     (u : Lp (Hᵣ s r) 2 (volume : Measure Position)) :
     ‖(phaseSignGelfandBetween (volume : Measure Position) hs hw).ι u‖ =

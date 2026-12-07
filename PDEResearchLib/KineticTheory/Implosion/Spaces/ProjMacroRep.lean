@@ -40,12 +40,15 @@ def Sn (B' : Background) (Wt : SpatialWeight) (s : ℝ) (n : ℕ) (f : PhaseFn) 
     ℝ≥0∞ :=
   ∑ p ∈ miPairs n, ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)
 
+/-- If `p ∈ miPairs n`, then `∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)` is bounded
+above by `Sn B' Wt s n f X`. -/
 theorem le_Sn (B' : Background) (Wt : SpatialWeight) (s : ℝ) {n : ℕ} (f : PhaseFn) (X : Vel 3)
     {p : MI × MI} (hp : p ∈ miPairs n) :
     ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2) ≤ Sn B' Wt s n f X :=
   Finset.single_le_sum (f := fun p : MI × MI =>
     ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 f X V ^ 2)) (fun _ _ => zero_le) hp
 
+/-- If `m ≤ n`, then `Sn B' Wt s m f X` is bounded above by `Sn B' Wt s n f X`. -/
 theorem Sn_mono (B' : Background) (Wt : SpatialWeight) (s : ℝ) {m n : ℕ} (h : m ≤ n)
     (f : PhaseFn) (X : Vel 3) : Sn B' Wt s m f X ≤ Sn B' Wt s n f X :=
   Finset.sum_le_sum_of_subset_of_nonneg (miPairs_mono h) fun _ _ _ => zero_le

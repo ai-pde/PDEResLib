@@ -194,6 +194,8 @@ def ScalarReg (η : ℝ) (u : Vel 3 → ℝ) : Prop :=
   ContDiff ℝ ∞ u ∧ ∀ j : ℕ, ∫⁻ X, ENNReal.ofReal (bracket X ^ (η + 2 * j) *
     ‖iteratedFDeriv ℝ j u X‖ ^ 2) < ⊤
 
+/-- Each scalar component of a regular macro field satisfies the scalar weighted regularity
+estimates. -/
 theorem scalarReg_wc {η : ℝ} {W : MacroField} (hW : IsMacroRegular η W) (i : Fin 5) :
     ScalarReg η (FMAux.wc W i) := by
   refine ⟨FMAux.contDiff_wc hW.1 i, fun j => ?_⟩
@@ -246,6 +248,8 @@ theorem lintegral_dXL_sq_lt_top {η : ℝ} {u : Vel 3 → ℝ} (hu : ScalarReg �
           ‖iteratedFDeriv ℝ l.length u X‖ ^ 2) := by gcongr
     _ = _ := by ring
 
+/-- If `ScalarReg η u`, then `∫⁻ X, ENNReal.ofReal (bracket X ^ η * FMAux.En Wt m (dXL extra u)
+X)` is finite. -/
 theorem lintegral_En_lt_top {η : ℝ} {u : Vel 3 → ℝ} (hu : ScalarReg η u) (m : ℕ)
     (extra : List (Fin 3)) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η * FMAux.En Wt m (dXL extra u) X) < ⊤ := by
@@ -355,6 +359,8 @@ theorem yfin_of_sum (B' : Background) (s : ℝ) {η : ℝ} {ι : Type*} [Fintype
 def Gf (t : Option (Fin 3) × Fin 5) : Idx → PhaseFn := fun j =>
   t.1.elim (freeTransport (j.1.basis t.2 j.2)) fun k => mulV k (j.1.basis t.2 j.2)
 
+/-- The family `Gf t` has a Gaussian symbol majorant bounded on admissible indices by a fixed
+multiple of the fifth power of the velocity bracket times the square root of the Maxwellian. -/
 theorem gsym_Gf (t : Option (Fin 3) × Fin 5) : ∃ (m : Idx → PhaseFn) (K0 : ℝ), 0 ≤ K0 ∧
     GaussSym B Wt m (Gf t) ∧
     ∀ j : Idx, SpAux.Adm B j → ∀ X V, m j X V ≤ K0 * jv j X V ^ 5 * √(j.1.M1 j.2 X V) := by

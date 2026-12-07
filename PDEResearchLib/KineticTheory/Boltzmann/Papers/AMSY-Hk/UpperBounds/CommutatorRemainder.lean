@@ -12,15 +12,23 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
 
+/-- If `u` is measurable, then `(∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S, u ((v, w), σ) ∂sphereMeasure 3)` is
+the integral `∫⁻ w : V, ∫⁻ v : V, ∫⁻ σ : S, u ((v, w), σ) ∂sphereMeasure 3`. -/
 private theorem lintegral_swap_velocity_integrals {u : Z → ℝ≥0∞} (hu : Measurable u) :
     (∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S, u ((v, w), σ) ∂sphereMeasure 3) =
       ∫⁻ w : V, ∫⁻ v : V, ∫⁻ σ : S, u ((v, w), σ) ∂sphereMeasure 3 :=
   lintegral_lintegral_swap (hu.lintegral_prod_right' (ν := sphereMeasure 3)).aemeasurable
 
+/-- If `R` is measurable and `P` is measurable, then `(∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S, R ((v, w), σ)
+* P w ∂sphereMeasure 3)` is the integral `∫⁻ w : V, (∫⁻ v : V, ∫⁻ σ : S, R ((v, w), σ)
+∂sphereMeasure 3) * P w`. -/
 private theorem lintegral_partner_mul {R : Z → ℝ≥0∞} (hR : Measurable R)
     {P : V → ℝ≥0∞} (hP : Measurable P) :
     (∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S, R ((v, w), σ) * P w ∂sphereMeasure 3) =
@@ -38,6 +46,8 @@ private theorem lintegral_partner_mul {R : Z → ℝ≥0∞} (hR : Measurable R)
   exact (lintegral_congr hs).trans (lintegral_mul_const
     (f := fun v => ∫⁻ σ : S, R ((v, w), σ) ∂sphereMeasure 3) _ (hm.lintegral_prod_right'))
 
+/-- The angular-power trilinear integral is controlled by weighted velocity seminorms of the three
+inputs. -/
 private theorem lintegral_angular_power_triple_le {K : CollisionKernel 3}
     {γ a : ℝ} (hKm : Measurable K.ang) (hfwd : IsForwardSupported K)
     (hγ : 0 ≤ γ) :
@@ -80,6 +90,8 @@ private theorem lintegral_angular_power_triple_le {K : CollisionKernel 3}
       lintegral_partner_mul hR hP
     _ ≤ _ := hb
 
+/-- The angular-power triple integral is controlled by weighted $L^2$ norms of the tests and a
+weighted $L^1$ norm of the background. -/
 private theorem exists_lintegral_angular_power_triple_le {K : CollisionKernel 3}
     {s γ a : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hγ : 0 ≤ γ) (ha₀ : 0 < a) (ha : 2 * s < a) :
@@ -96,6 +108,8 @@ private theorem exists_lintegral_angular_power_triple_le {K : CollisionKernel 3}
       commutatorAngularMoment K a,
     by finiteness, lintegral_angular_power_triple_le hK.measurable_ang hfwd hγ⟩
 
+/-- If `u` is measurable, then `(∫⁻ x, u x ∂((volume.prod volume).prod (sphereMeasure 3)))` is the
+integral `∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S, u ((v, w), σ) ∂sphereMeasure 3`. -/
 private theorem lintegral_velocityTriple_eq {u : Z → ℝ≥0∞} (hu : Measurable u) :
     (∫⁻ x, u x ∂((volume.prod volume).prod (sphereMeasure 3))) =
       ∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S, u ((v, w), σ) ∂sphereMeasure 3 := by
@@ -248,6 +262,8 @@ theorem exists_lintegral_kinetic_commutator_remainder_moment_le
         simp only [mul_assoc, u, u₁, w₁, w₂]
         exact add_le_add (le_add_right le_rfl) (le_add_left le_rfl))
 
+/-- The kinetic commutator remainder admits a weighted integral estimate in terms of velocity
+norms. -/
 theorem exists_lintegral_kinetic_commutator_remainder_le {K : CollisionKernel 3}
     {s γ k : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hs₀ : 0 ≤ s) (hs : s < 1) (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
@@ -341,6 +357,8 @@ theorem lintegral_diagonal_commutator_moment_le {K : CollisionKernel 3}
       change (∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S, R ((v, w), σ) ∂sphereMeasure 3) ≤ _ at hb
       simpa only [mul_assoc] using mul_le_mul_right hb (ENNReal.ofReal (k / 8))
 
+/-- The diagonal commutator admits a weighted integral estimate in terms of the velocity norms of
+its three inputs. -/
 theorem exists_lintegral_diagonal_commutator_le {K : CollisionKernel 3}
     {s γ k : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hs : s < 1) (hγ : 0 ≤ γ) (hk : 1 ≤ k) :

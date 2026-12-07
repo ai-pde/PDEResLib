@@ -11,10 +11,15 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The Gaussian velocity space in dimension three. -/
 local notation "G" => GaussianVelocitySpace 3
+/-- The spatial Gaussian Hilbert space. -/
 local notation "G₂" => GaussianSpatialSpace
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
+/-- If `t ≤ T` and `∀ᵐ r ∂volume.restrict (Ioo 0 T), p r`, then for almost every `r` with respect
+to `volume.restrict (Ioc 0 t)`, `p r`. -/
 private theorem ae_Ioc_of_ae_Ioo {T t : ℝ} {p : ℝ → Prop} (ht : t ≤ T)
     (h : ∀ᵐ r ∂volume.restrict (Ioo 0 T), p r) :
     ∀ᵐ r ∂volume.restrict (Ioc 0 t), p r := by
@@ -57,6 +62,8 @@ theorem norm_gaussianSpatialVolterra_le {m₀ : ℝ≥0} {k T M rate ρ : ℝ}
     ring
   exact (congrArg norm he).le.trans (hb.trans_eq (hscalar ‖L‖))
 
+/-- `Real.exp r * x` is bounded above by `y` if and only if `x` is bounded above by `Real.exp (-r)
+* y`. -/
 private theorem exp_mul_le_iff_le_exp_neg (x y r : ℝ) :
     Real.exp r * x ≤ y ↔ x ≤ Real.exp (-r) * y := by
   have h := (le_div_iff₀ (Real.exp_pos r) (a := x) (b := y)).symm

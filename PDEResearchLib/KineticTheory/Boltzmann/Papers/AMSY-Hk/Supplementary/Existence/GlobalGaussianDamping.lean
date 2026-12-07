@@ -18,8 +18,10 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The Gaussian velocity space in dimension three. -/
 local notation "V" => GaussianVelocitySpace 3
 
+/-- The norm of `macroBasisL2 i` equals one. -/
 private theorem norm_macroBasis_three (i : HydroIdx 3) : ‖macroBasisL2 i‖ = 1 := by
   have h : RCLike.re ⟪macroBasisL2 i, macroBasisL2 i⟫_ℂ = 1 := by
     rw [inner_macroBasisL2 (by norm_num : 0 < 3), if_pos rfl]
@@ -27,6 +29,8 @@ private theorem norm_macroBasis_three (i : HydroIdx 3) : ‖macroBasisL2 i‖ = 
   rw [inner_self_eq_norm_sq (𝕜 := ℂ)] at h
   nlinarith [norm_nonneg (macroBasisL2 i)]
 
+/-- Eventually along `atTop` in the variable `R : ℕ`, for every `x : V`, the norm of `macroProjL2
+x` is bounded above by `2 * ‖cutoffL2 R (macroProjL2 x)‖`. -/
 private theorem eventually_cutoff_preserves_macro :
     ∀ᶠ R : ℕ in atTop, ∀ x : V, ‖macroProjL2 x‖ ≤ 2 * ‖cutoffL2 R (macroProjL2 x)‖ := by
   let J := Fintype.card (HydroIdx 3)
@@ -77,6 +81,8 @@ private theorem eventually_cutoff_preserves_macro :
   rw [sub_add_cancel] at h
   linarith
 
+/-- The squared norm of `cutoffL2 R u` is bounded above by the real part of `⟪cutoffL2 R u, u⟫_ℂ`.
+-/
 private theorem sq_norm_cutoffL2_le_inner (R : ℕ) (u : V) :
     ‖cutoffL2 R u‖ ^ 2 ≤ RCLike.re ⟪cutoffL2 R u, u⟫_ℂ := by
   rw [L2NormSq.norm_sq_eq_integral, L2.inner_def, ← integral_re (L2.integrable_inner _ _)]

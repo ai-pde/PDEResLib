@@ -58,6 +58,8 @@ end CompLp
 
 /-! ### Multiplication symbols -/
 
+/-- The square root of `stdMaxwellian d v` is bounded above by the exponential of `-(1 / 4 * ‖v‖ ^
+2)`. -/
 theorem sqrt_stdMaxwellian_le_exp (v : Vel d) :
     Real.sqrt (stdMaxwellian d v) ≤ Real.exp (-(1 / 4 * ‖v‖ ^ 2)) := by
   have hc0 : 0 ≤ (2 * Real.pi) ^ (-(d : ℝ) / 2) := Real.rpow_nonneg (by positivity) _
@@ -136,6 +138,8 @@ def gaussianEmbedding (d : ℕ) (k : ℝ) : GaussianVelocitySpace d →L[ℂ] We
   (weightedL2Equiv d k).symm.toLinearIsometry.toContinuousLinearMap ∘L
     mulL2CLM (gaussianWeightSymbol d k)
 
+/-- `weightedL2Equiv d k (gaussianEmbedding d k h)` equals `mulL2 (gaussianWeightSymbol d k) h`.
+-/
 theorem weightedL2Equiv_gaussianEmbedding (k : ℝ) (h : GaussianVelocitySpace d) :
     weightedL2Equiv d k (gaussianEmbedding d k h) = mulL2 (gaussianWeightSymbol d k) h := by
   simp [gaussianEmbedding]

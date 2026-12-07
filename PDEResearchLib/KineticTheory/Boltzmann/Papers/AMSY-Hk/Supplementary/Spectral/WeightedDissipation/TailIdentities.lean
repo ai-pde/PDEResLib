@@ -57,8 +57,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
 
 /-! ### The pairing and the angular coefficient -/
@@ -172,25 +175,33 @@ theorem tail_integrand_le {B B₁ B₂ mv mw fv fw fp wv wp ww a sk skm skp E₀
 
 /-! ### Angular facts -/
 
+/-- `collisionCos x` belongs to `Icc (-1 : ℝ) 1`. -/
 theorem collisionCos_mem_Icc (x : Z) : collisionCos x ∈ Icc (-1 : ℝ) 1 :=
   abs_le.1 (abs_inner_div_norm_le_one _ (norm_eq_of_mem_sphere x.2))
 
+/-- If `t ∈ Icc (-1 : ℝ) 1`, then `Real.sin (Real.arccos t / 2)` equals `sinHalf t`. -/
 theorem sin_arccos_div_two {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
     Real.sin (Real.arccos t / 2) = sinHalf t := by
   rw [Real.sin_half_eq_sqrt (Real.arccos_nonneg t)
     (by linarith [Real.arccos_le_pi t, Real.pi_pos]), Real.cos_arccos ht.1 ht.2]
   rfl
 
+/-- If `t ∈ Icc (-1 : ℝ) 1`, then `Real.cos (Real.arccos t / 2)` equals the square root of `(1 +
+t) / 2`. -/
 theorem cos_arccos_div_two {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
     Real.cos (Real.arccos t / 2) = Real.sqrt ((1 + t) / 2) := by
   rw [Real.cos_half (by linarith [Real.arccos_nonneg t, Real.pi_pos]) (Real.arccos_le_pi t),
     Real.cos_arccos ht.1 ht.2]
 
+/-- `sinHalf t` is nonnegative. -/
 theorem sinHalf_nonneg (t : ℝ) : 0 ≤ sinHalf t := Real.sqrt_nonneg _
 
+/-- If `-1 ≤ t`, then `sinHalf t` is bounded above by `1`. -/
 theorem sinHalf_le_one {t : ℝ} (ht : -1 ≤ t) : sinHalf t ≤ 1 :=
   Real.sqrt_le_one.2 (by linarith)
 
+/-- If `K` is forward supported and `t ∈ Ico (-1 : ℝ) 0`, then `(K.angularTruncation ε).ang t`
+vanishes. -/
 theorem angularTruncation_ang_eq_zero_of_neg {K : CollisionKernel 3} (hfwd : IsForwardSupported K)
     (ε : ℝ) {t : ℝ} (ht : t ∈ Ico (-1 : ℝ) 0) : (K.angularTruncation ε).ang t = 0 := by
   change Boltzmann.angularTruncation (fun _ t => K.ang t) ε 0 t = 0
@@ -199,6 +210,7 @@ theorem angularTruncation_ang_eq_zero_of_neg {K : CollisionKernel 3} (hfwd : IsF
   · exact hfwd.ang_eq_zero ht
   · rfl
 
+/-- If `0 < ε`, then `(K.angularTruncation ε).ang 1` vanishes. -/
 theorem angularTruncation_ang_one (K : CollisionKernel 3) {ε : ℝ} (hε : 0 < ε) :
     (K.angularTruncation ε).ang 1 = 0 := by
   change Boltzmann.angularTruncation (fun _ t => K.ang t) ε 0 1 = 0
@@ -216,6 +228,7 @@ theorem angularTruncation_B_eq {K : CollisionKernel 3} {γ : ℝ}
 
 /-! ### Weights -/
 
+/-- `∫⁻ v : V, ENNReal.ofReal (bracket v ^ (-4 : ℝ))` is finite. -/
 theorem lintegral_bracket_rpow_neg_four_ne_top :
     ∫⁻ v : V, ENNReal.ofReal (bracket v ^ (-4 : ℝ)) ≠ ⊤ := by
   have hi := integrable_rpow_neg_one_add_norm_sq (E := V) (μ := volume) (r := 4)
@@ -223,6 +236,7 @@ theorem lintegral_bracket_rpow_neg_four_ne_top :
   refine (hi.congr (ae_of_all _ fun v => ?_)).lintegral_lt_top.ne
   rw [bracket_rpow_eq]
 
+/-- `∫⁻ v, ENNReal.ofReal (bracket v ^ q * f v ^ 2)` is finite. -/
 theorem lintegral_bracket_rpow_mul_sq_ne_top (q : ℝ) (f : 𝓢(V, ℝ)) :
     ∫⁻ v, ENNReal.ofReal (bracket v ^ q * f v ^ 2) ≠ ⊤ := by
   let g := SchwartzMap.smulLeftCLM ℝ f f

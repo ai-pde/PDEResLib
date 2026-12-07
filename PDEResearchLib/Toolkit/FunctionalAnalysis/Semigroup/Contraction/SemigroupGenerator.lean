@@ -42,11 +42,14 @@ namespace HasGeneratorAt
 
 variable {S : ℝ → X →L[ℝ] X}
 
+/-- The generator of `S` takes `0` to `0`. -/
 theorem zero : HasGeneratorAt S 0 0 := by
   have : (fun h : ℝ => h⁻¹ • (S h 0 - 0)) = fun _ => 0 := by
     funext h; simp
   unfold HasGeneratorAt; rw [this]; exact tendsto_const_nhds
 
+/-- If the generator of `S` takes `u` to `v` and the generator of `S` takes `u'` to `v'`, then the
+generator of `S` takes `u + u'` to `v + v'`. -/
 theorem add {u v u' v' : X} (h : HasGeneratorAt S u v) (h' : HasGeneratorAt S u' v') :
     HasGeneratorAt S (u + u') (v + v') := by
   have := Filter.Tendsto.add h h'
@@ -54,6 +57,8 @@ theorem add {u v u' v' : X} (h : HasGeneratorAt S u v) (h' : HasGeneratorAt S u'
   simp only [map_add, smul_sub, smul_add]
   abel
 
+/-- If the generator of `S` takes `u` to `v`, then the generator of `S` takes `c • u` to `c • v`.
+-/
 theorem smul {u v : X} (c : ℝ) (h : HasGeneratorAt S u v) : HasGeneratorAt S (c • u) (c • v) := by
   have := Filter.Tendsto.const_smul h c
   refine this.congr fun r => ?_

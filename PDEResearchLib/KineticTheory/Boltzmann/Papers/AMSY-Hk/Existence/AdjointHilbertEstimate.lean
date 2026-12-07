@@ -10,6 +10,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Assume `0 ≤ C`, `0 ≤ D`, and `‖u‖ ^ 2 ≤ C * D`. Then the absolute value of `⟪A, u⟫_ℝ` is
+bounded above by `√D * (√C * ‖A‖)`. -/
 private theorem adjoint_residual_abs_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {u A : H} {C D : ℝ} (hC : 0 ≤ C) (_hD : 0 ≤ D) (hU : ‖u‖ ^ 2 ≤ C * D) :
     |⟪A, u⟫_ℝ| ≤ √D * (√C * ‖A‖) := by

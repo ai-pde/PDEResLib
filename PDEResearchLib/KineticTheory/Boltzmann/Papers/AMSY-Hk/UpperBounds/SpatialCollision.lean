@@ -12,8 +12,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
 variable {m₀ : ℝ≥0}

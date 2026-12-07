@@ -57,21 +57,37 @@ theorem Rs_eq_eps_rpow {γ r δ : ℝ} (hδ : 0 < δ) (hω : omega γ r ≠ 0) (
 `k` (4.36), the `Y`-norm parameter `ν` (Theorem 6.3), the decay exponent `η_` and the rates
 `ω < λ₁ < λ_{η_}`, `(2/3 − ℓ)ω < λ_s < λ_u < (2/3)ω`. -/
 structure Parameters (B : Background) (Q : CollisionOperator) where
+  /-- The integer specifying the derivative order in the macro energy estimates. -/
   k : ℕ
+  /-- The small positive parameter bounded above by one in the iteration. -/
   ν : ℝ
+  /-- `ν` is positive. -/
   ν_pos : 0 < ν
+  /-- `ν` is bounded above by `1`. -/
   ν_le_one : ν ≤ 1
+  /-- `omega Q.γ B.r` is positive. -/
   omega_pos : 0 < omega Q.γ B.r
+  /-- The lower spatial weight exponent used alongside the upper exponent. -/
   etaLow : ℝ
+  /-- `4 * omega Q.γ B.r * B.r` is strictly less than `etaBar B.r - etaLow`. -/
   etaLow_gt : 4 * omega Q.γ B.r * B.r < etaBar B.r - etaLow
+  /-- `etaBar B.r - etaLow` is strictly less than `(1 + omega Q.γ B.r) * B.r / 2`. -/
   etaLow_lt : etaBar B.r - etaLow < (1 + omega Q.γ B.r) * B.r / 2
+  /-- The spectral rate between the background rate and the decay rate at the lower weight. -/
   lam1 : ℝ
+  /-- The lower of the two rates separating the stable and unstable estimates. -/
   lamS : ℝ
+  /-- The upper of the two rates separating the stable and unstable estimates. -/
   lamU : ℝ
+  /-- `omega Q.γ B.r` is strictly less than `lam1`. -/
   lam1_gt : omega Q.γ B.r < lam1
+  /-- `lam1` is strictly less than `B.lamEta etaLow`. -/
   lam1_lt : lam1 < B.lamEta etaLow
+  /-- `(2 / 3 - ell) * omega Q.γ B.r` is strictly less than `lamS`. -/
   lamS_gt : (2 / 3 - ell) * omega Q.γ B.r < lamS
+  /-- `lamS` is strictly less than `lamU`. -/
   lamS_lt : lamS < lamU
+  /-- `lamU` is strictly less than `2 / 3 * omega Q.γ B.r`. -/
   lamU_lt : lamU < 2 / 3 * omega Q.γ B.r
 
 /-! ### Macro families and symmetry -/
@@ -231,13 +247,18 @@ theorem Background.Lmic_estimate_at_bs (B : Background) (Q : CollisionOperator)
   siblings, `R₀ ≥ 1`, which part B does not provide.) -/
 structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
     (P : Parameters B Q) where
+  /-- The energy weight as a function of the derivative order and spatial weight exponent. -/
   ϖ : ℕ → ℝ → ℝ
   /-- The weights of the `X`-norms are positive (BCGJVY choose `ϖ > 0`; without it the energy
   does not control the norms, and `YNorm_FM_comparable` needs `0 < ϖ`). -/
   ϖ_pos : ∀ n η, 0 < ϖ n η
+  /-- The energy weight used for the auxiliary space. -/
   ϖZ : ℝ
+  /-- `ϖZ` is positive. -/
   ϖZ_pos : 0 < ϖZ
+  /-- The time-dependent linearized Euler operator for the given background. -/
   LEs : Background → ℝ → MacroField → MacroField
+  /-- The autonomous linearized Euler operator on macro fields. -/
   LE : MacroField → MacroField
   /-- The compact part `K_k` (Prop. 4.6), a linear map. -/
   K : MacroField →ₗ[ℝ] MacroField
@@ -249,9 +270,11 @@ structure MacroStability (B : Background) (Q : CollisionOperator) (Wt : SpatialW
   K_bound : ∃ C : ℝ, ∀ f, IsMacroRegular (etaBar B.r) f →
     XnNorm Wt (2 * P.k + 6) P.etaLow (ϖ (2 * P.k + 6) P.etaLow) (K f) ≤
       C * XnNorm Wt 0 P.etaLow (ϖ 0 P.etaLow) f
+  /-- The time-dependent correction operator applied to a macro family. -/
   A2 : (ℝ → MacroField) → ℝ → MacroField
   /-- The threshold `R₀₁` of (4.2a) above which part B's coercivity estimates hold. -/
   R01 : ℝ
+  /-- `1` is bounded above by `R01`. -/
   one_le_R01 : 1 ≤ R01
   /-- (3.11): the hydrodynamic fields of any smooth `F̃` satisfy
   `∂_s F_E(F̃) − L_{E,s} F_E(F̃) − (−I₁, −I₂, I₂)(P_m F̃) + (C̄_s³E_U, C̄_s³E_P, 0) =

@@ -33,6 +33,7 @@ def etaBar : ℝ := -3 + 6 * (P.r - 1)
 /-- The decay rate `λ_η = −½(3c̄_v + ½c̄_x(η + 3))` of Theorem 4.2 (4.5b). -/
 def lamEta (η : ℝ) : ℝ := -(1 / 2) * (3 * P.cv + P.cx / 2 * (η + 3))
 
+/-- `P.cx` is positive. -/
 theorem cx_pos : 0 < P.cx := by
   unfold ImplodingProfile.cx
   have := P.one_lt_r
@@ -45,6 +46,7 @@ theorem lamEta_eq (η : ℝ) : lamEta P η = P.cx / 4 * (etaBar P - η) := by
   field_simp
   ring
 
+/-- If `η < etaBar P`, then `lamEta P η` is positive. -/
 theorem lamEta_pos {η : ℝ} (h : η < etaBar P) : 0 < lamEta P η := by
   rw [lamEta_eq]
   exact mul_pos (by linarith [cx_pos P]) (by linarith)
@@ -54,8 +56,10 @@ theorem lamEta_pos {η : ℝ} (h : η < etaBar P) : 0 < lamEta P η := by
 /-- The sonic point `ξ* > 0`, the unique root of `c̄_x ξ + Ū(ξ) − C̄(ξ) = 0` (3.2). -/
 def sonicPt : ℝ := P.sonic.exists.choose
 
+/-- `sonicPt P` is positive. -/
 theorem sonicPt_pos : 0 < sonicPt P := P.sonic.exists.choose_spec.1
 
+/-- `P.cx * sonicPt P + P.U (sonicPt P) - P.C (sonicPt P)` vanishes. -/
 theorem sonicPt_eq : P.cx * sonicPt P + P.U (sonicPt P) - P.C (sonicPt P) = 0 := by
   have := P.sonic.exists.choose_spec.2
   simpa [ImplodingProfile.cx, sonicPt] using this
@@ -64,11 +68,17 @@ theorem sonicPt_eq : P.cx * sonicPt P + P.U (sonicPt P) - P.C (sonicPt P) = 0 :=
 
 /-- The cutoff of (2.14): `χ ∈ C^∞_c(ℝ³)` radial with `1_{B₁} ≤ χ ≤ 1_{B₂}`. -/
 structure IsRadialCutoff (χ : R3 → ℝ) : Prop where
+  /-- `χ` is smooth. -/
   contDiff : ContDiff ℝ ∞ χ
+  /-- For every `X Y : R3`, if the norm of `X` equals the norm of `Y`, then `χ X` equals `χ Y`. -/
   radial : ∀ X Y : R3, ‖X‖ = ‖Y‖ → χ X = χ Y
+  /-- For every `X`, `χ X` is nonnegative. -/
   nonneg : ∀ X, 0 ≤ χ X
+  /-- For every `X`, `χ X` is bounded above by `1`. -/
   le_one : ∀ X, χ X ≤ 1
+  /-- For every `X`, if the norm of `X` is bounded above by `1`, then `χ X` equals one. -/
   eq_one : ∀ X, ‖X‖ ≤ 1 → χ X = 1
+  /-- For every `X`, if `2` is bounded above by the norm of `X`, then `χ X` vanishes. -/
   eq_zero : ∀ X, 2 ≤ ‖X‖ → χ X = 0
 
 /-- The unit vector `e₀`, used to read off radial profiles. -/
@@ -82,12 +92,14 @@ def CsRad (χ : R3 → ℝ) (R0 s : ℝ) : ℝ → ℝ := radAt (modSound P χ R
 
 /-! ### Lemma 3.2: the modified profile -/
 
+/-- Assume `0 < x`, `x ≤ y`, and `e ≤ 0`. Then `y ^ e` is bounded above by `x ^ e`. -/
 theorem rpow_le_of_nonpos {x y e : ℝ} (hx : 0 < x) (hxy : x ≤ y) (he : e ≤ 0) :
     y ^ e ≤ x ^ e := by
   have hy : 0 < y := hx.trans_le hxy
   rw [show e = -(-e) by ring, Real.rpow_neg hy.le, Real.rpow_neg hx.le]
   exact inv_anti₀ (Real.rpow_pos_of_pos hx _) (Real.rpow_le_rpow hx.le hxy (by linarith))
 
+/-- If `1 ≤ R0` and `0 ≤ s`, then `1` is bounded above by `Rs R0 P.cx s`. -/
 theorem one_le_Rs {R0 s : ℝ} (hR0 : 1 ≤ R0) (hs : 0 ≤ s) : 1 ≤ Rs R0 P.cx s := by
   unfold Rs
   exact one_le_mul_of_one_le_of_one_le hR0 (Real.one_le_exp (mul_nonneg (cx_pos P).le hs))
@@ -186,6 +198,8 @@ theorem modSound_comparable {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
     have h4 : b ≤ max K0 1 * b := le_mul_of_one_le_left hb.le hK1
     nlinarith
 
+/-- Assume `IsRadialCutoff χ`, `1 ≤ i`, and `‖Y‖ < 1 ∨ 2 < ‖Y‖`. Then `iteratedFDeriv ℝ i χ Y`
+vanishes. -/
 theorem iteratedFDeriv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {i : ℕ} (hi : 1 ≤ i)
     {Y : R3} (hY : ‖Y‖ < 1 ∨ 2 < ‖Y‖) : iteratedFDeriv ℝ i χ Y = 0 := by
   have hc : ∀ a : ℝ, χ =ᶠ[nhds Y] (fun _ => a) → iteratedFDeriv ℝ i χ Y = 0 := fun a h => by
@@ -198,6 +212,7 @@ theorem iteratedFDeriv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ
     filter_upwards [(continuous_norm.isOpen_preimage _ isOpen_Ioi).mem_nhds hY] with Z hZ
     exact hχ.eq_zero Z (le_of_lt hZ)
 
+/-- If `IsRadialCutoff χ`, then `cutoffR χ R` is smooth. -/
 theorem contDiff_cutoffR {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (R : ℝ) :
     ContDiff ℝ ∞ (cutoffR χ R) :=
   hχ.contDiff.comp (contDiff_const_smul _)
@@ -307,6 +322,9 @@ theorem Rpow_le_of_norm_le {R : ℝ} (hR : 1 ≤ R) {X : R3} (hX : ‖X‖ ≤ 2
   rw [div_eq_mul_inv, ← Real.rpow_neg h5.le, mul_comm]
   ring_nf
 
+/-- `modSound P χ R0 s` is given pointwise by `fun X => (soundField P.C X * cutoffR χ (Rs R0 P.cx
+s) X + (-(Rs R0 P.cx s ^ (-P.r + 1))) • cutoffR χ (Rs R0 P.cx s) X) + Rs R0 P.cx s ^ (-P.r + 1)`.
+-/
 theorem modSound_eq_fun {χ : R3 → ℝ} (R0 s : ℝ) : modSound P χ R0 s = fun X =>
     (soundField P.C X * cutoffR χ (Rs R0 P.cx s) X +
       (-(Rs R0 P.cx s ^ (-P.r + 1))) • cutoffR χ (Rs R0 P.cx s) X) +
@@ -429,9 +447,11 @@ theorem modSound_repulsive {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
 
 /-! #### The integrated repulsivity (3.5) -/
 
+/-- The derivative of `P.U` at `ξ` is `deriv P.U ξ`. -/
 theorem hasDerivAt_U (ξ : ℝ) : HasDerivAt P.U (deriv P.U ξ) ξ :=
   (P.contDiff_U.differentiable (by simp) ξ).hasDerivAt
 
+/-- The derivative of `P.C` at `ξ` is `deriv P.C ξ`. -/
 theorem hasDerivAt_C (ξ : ℝ) : HasDerivAt P.C (deriv P.C ξ) ξ :=
   (P.contDiff_C.differentiable (by simp) ξ).hasDerivAt
 

@@ -69,6 +69,7 @@ noncomputable def c (α : ℝ) (t : ℝ) : ℝ := 1 / Real.sqrt ((heatK α) * t)
 /-! ## Basic Properties and Positivity -/
 
 
+/-- If `α > 0` and `t > 0`, then `c α t` is strictly greater than `0`. -/
 lemma c_pos {α t : ℝ} (hα : α > 0) (ht : t > 0) : c α t > 0 := by
   unfold c heatK; positivity
 
@@ -171,6 +172,8 @@ following ONE-LINE proof was verified to compile on this toolchain:
 (the `_root_.` prefix is REQUIRED inside `namespace Heat` to avoid
 self-reference; the `.of_le` downgrades `ContDiff ℝ ∞ f` to
 `ContDiff ℝ (↑m) f`). -/
+/-- If `f` is smooth, then `iteratedDeriv m (fun x' ↦ f (c * x')) x` equals `c ^ m * iteratedDeriv
+m f (c * x)`. -/
 theorem iteratedDeriv_comp_const_mul {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (c : ℝ)
     (m : ℕ) (x : ℝ) :
     iteratedDeriv m (fun x' ↦ f (c * x')) x = c ^ m * iteratedDeriv m f (c * x) := by

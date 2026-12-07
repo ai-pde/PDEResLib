@@ -10,7 +10,9 @@ noncomputable section
 namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-- The angular cutoff drops a measurable subset of the original collision

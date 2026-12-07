@@ -93,6 +93,7 @@ theorem denseRange_compLpL {L : E →L[ℂ] F} (hL : DenseRange L) :
   have hd := Submodule.dense_iff_topologicalClosure_eq_top.2 (eq_top_iff.2 fun f _ => hall f)
   rwa [LinearMap.coe_range] at hd
 
+/-- `(L.compLpL 2 μ).comp (M.compLpL 2 μ)` equals `(L.comp M).compLpL 2 μ`. -/
 theorem compLpL_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] (L : F →L[ℂ] G)
     (M : E →L[ℂ] F) : (L.compLpL 2 μ).comp (M.compLpL 2 μ) = (L.comp M).compLpL 2 μ := by
   ext1 f
@@ -106,10 +107,12 @@ end CompLp
 
 /-! ### Multiplication symbols -/
 
+/-- If `0 ≤ s.bound`, then the norm of `mulL2CLM s` is bounded above by `s.bound`. -/
 theorem norm_mulL2CLM_le (s : BoundedSymbol (Vel d)) (hs : 0 ≤ s.bound) :
     ‖mulL2CLM s‖ ≤ s.bound :=
   ContinuousLinearMap.opNorm_le_bound _ hs fun g => norm_mulL2_le s g
 
+/-- If `∀ v, s.m v ≠ 0`, then `mulL2CLM s` is injective. -/
 theorem mulL2_injective {s : BoundedSymbol (Vel d)} (hs : ∀ v, s.m v ≠ 0) :
     Function.Injective (mulL2CLM s) := by
   refine (injective_iff_map_eq_zero _).2 fun g hg => ?_
@@ -159,19 +162,23 @@ theorem denseRange_mulL2 {s : BoundedSymbol (Vel d)} {r : Vel d → ℝ} (hr : �
 
 /-! ### The weighted spaces and the embedding `i h = µ^{1/2} h` -/
 
+/-- `Real.sqrt (stdMaxwellian d v) * bracket v ^ k` is positive. -/
 theorem gaussianWeightSymbol_pos (k : ℝ) (v : Vel d) :
     0 < Real.sqrt (stdMaxwellian d v) * bracket v ^ k :=
   mul_pos (Real.sqrt_pos.2 (stdMaxwellian_pos v)) (Real.rpow_pos_of_pos (bracket_pos v) k)
 
+/-- `gaussianEmbedding d k` is injective. -/
 theorem gaussianEmbedding_injective (k : ℝ) : Function.Injective (gaussianEmbedding d k) :=
   (weightedL2Equiv d k).symm.injective.comp
     (mulL2_injective fun v => Complex.ofReal_ne_zero.2 (gaussianWeightSymbol_pos k v).ne')
 
+/-- `gaussianEmbedding d k` has dense range. -/
 theorem denseRange_gaussianEmbedding (k : ℝ) : DenseRange (gaussianEmbedding d k) :=
   (weightedL2Equiv d k).symm.surjective.denseRange.comp
     (denseRange_mulL2 (gaussianWeightSymbol_pos k) fun _ => rfl)
     (weightedL2Equiv d k).symm.continuous
 
+/-- The norm of `weightedToL2 d k` is bounded above by `1`. -/
 theorem norm_weightedToL2_le (k : ℝ≥0) : ‖weightedToL2 d k‖ ≤ 1 := by
   refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
   calc ‖mulL2CLM (invBracketSymbol d k)‖ *
@@ -235,10 +242,12 @@ end Proposition48
 
 /-! ### The phase space -/
 
+/-- `gaussianPhaseEmbedding d k` is injective. -/
 theorem gaussianPhaseEmbedding_injective (k : ℝ) :
     Function.Injective (gaussianPhaseEmbedding d k) :=
   compLpL_injective (gaussianEmbedding_injective k)
 
+/-- `gaussianPhaseEmbedding d k` has dense range. -/
 theorem denseRange_gaussianPhaseEmbedding (k : ℝ) : DenseRange (gaussianPhaseEmbedding d k) :=
   denseRange_compLpL (denseRange_gaussianEmbedding k)
 
@@ -252,6 +261,8 @@ def gaussianPhaseBoundedPart (K : CollisionKernel d) (χ : SpeedCutoff) (ε : �
     GaussianPhaseSpace d →L[ℂ] GaussianPhaseSpace d :=
   (gaussianBoundedPart K χ ε).compLpL 2 volume
 
+/-- `weightedPhaseBoundedPart K χ ε k ∘L gaussianPhaseEmbedding d k` equals
+`gaussianPhaseBoundedPart K χ ε`. -/
 theorem weightedPhaseBoundedPart_comp_gaussianPhaseEmbedding (K : CollisionKernel d)
     (χ : SpeedCutoff) (ε : ℝ) (k : ℝ≥0) :
     weightedPhaseBoundedPart K χ ε k ∘L gaussianPhaseEmbedding d k =

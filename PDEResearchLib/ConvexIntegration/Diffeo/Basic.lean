@@ -47,9 +47,11 @@ section det
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- `(f.comp g).det` equals `f.det * g.det`. -/
 theorem det_clm_comp (f g : E →L[ℝ] E) : (f.comp g).det = f.det * g.det :=
   LinearMap.det_comp (f : E →ₗ[ℝ] E) (g : E →ₗ[ℝ] E)
 
+/-- `(ContinuousLinearMap.id ℝ E).det` equals one. -/
 theorem det_clm_id : (ContinuousLinearMap.id ℝ E).det = 1 := by
   simp [ContinuousLinearMap.det]
 
@@ -64,41 +66,60 @@ structure SDiff (ι : Type*) [Fintype ι] where
   toFun : (ι → ℝ) → ι → ℝ
   /-- the inverse map `Ψ = Φ⁻¹` -/
   invFun : (ι → ℝ) → ι → ℝ
+  /-- For every `x`, `invFun (toFun x)` equals `x`. -/
   left_inv : ∀ x, invFun (toFun x) = x
+  /-- For every `y`, `toFun (invFun y)` equals `y`. -/
   right_inv : ∀ y, toFun (invFun y) = y
+  /-- `toFun` is smooth. -/
   contDiff_toFun : ContDiff ℝ ∞ toFun
+  /-- `invFun` is smooth. -/
   contDiff_invFun : ContDiff ℝ ∞ invFun
+  /-- For every `(x : ι → ℝ) (m : ι → ℤ)`, `toFun (x + latticePt m)` equals `toFun x + latticePt
+  m`. -/
   toFun_add_latticePt : ∀ (x : ι → ℝ) (m : ι → ℤ), toFun (x + latticePt m) = toFun x + latticePt m
+  /-- For every `x`, the absolute value of `(fderiv ℝ toFun x).det` equals one. -/
   abs_det_fderiv : ∀ x, |(fderiv ℝ toFun x).det| = 1
 
 namespace SDiff
 
+/-- Elements of `SDiff ι` can be evaluated as functions of type `(ι → ℝ) → ι → ℝ`. -/
 instance : CoeFun (SDiff ι) fun _ => (ι → ℝ) → ι → ℝ := ⟨SDiff.toFun⟩
 
 variable (Φ : SDiff ι)
 
+/-- `Φ.invFun (Φ x)` equals `x`. -/
 @[simp] theorem invFun_apply (x : ι → ℝ) : Φ.invFun (Φ x) = x := Φ.left_inv x
 
+/-- `Φ (Φ.invFun y)` equals `y`. -/
 @[simp] theorem apply_invFun (y : ι → ℝ) : Φ (Φ.invFun y) = y := Φ.right_inv y
 
+/-- `Φ` is smooth. -/
 theorem contDiff : ContDiff ℝ ∞ Φ := Φ.contDiff_toFun
 
+/-- `Φ` is differentiable. -/
 theorem differentiable : Differentiable ℝ Φ := Φ.contDiff.differentiable (by simp)
 
+/-- `Φ` is continuous. -/
 theorem continuous : Continuous Φ := Φ.contDiff.continuous
 
+/-- `Φ.invFun` is differentiable. -/
 theorem differentiable_invFun : Differentiable ℝ Φ.invFun :=
   Φ.contDiff_invFun.differentiable (by simp)
 
+/-- `Φ.invFun` is continuous. -/
 theorem continuous_invFun : Continuous Φ.invFun := Φ.contDiff_invFun.continuous
 
+/-- `Φ` is injective. -/
 theorem injective : Function.Injective Φ := Function.LeftInverse.injective Φ.left_inv
 
+/-- `Φ` is surjective. -/
 theorem surjective : Function.Surjective Φ := Function.RightInverse.surjective Φ.right_inv
 
+/-- `Φ (x + latticePt m)` equals `Φ x + latticePt m`. -/
 theorem apply_add_latticePt (x : ι → ℝ) (m : ι → ℤ) : Φ (x + latticePt m) = Φ x + latticePt m :=
   Φ.toFun_add_latticePt x m
 
+/-- `Φ.invFun (y + latticePt m)` equals `Φ.invFun y + latticePt m`. -/
 theorem invFun_add_latticePt (y : ι → ℝ) (m : ι → ℤ) :
     Φ.invFun (y + latticePt m) = Φ.invFun y + latticePt m := by
   apply Φ.injective
@@ -145,13 +166,16 @@ theorem isPeriodic_fderiv : IsPeriodic (fderiv ℝ Φ) := fun m x => by
   rw [h2, fderiv_add_const] at h1
   exact h1.symm
 
+/-- The Fréchet derivative of `Φ` is continuous. -/
 theorem continuous_fderiv : Continuous (fderiv ℝ Φ) := Φ.contDiff.continuous_fderiv (by simp)
 
 /-- `‖DΦ‖_{C⁰} = sup_x ‖DΦ(x)‖`. -/
 noncomputable def normD : ℝ := supNorm (fderiv ℝ Φ)
 
+/-- `Φ.normD` is nonnegative. -/
 theorem normD_nonneg : 0 ≤ Φ.normD := supNorm_nonneg _
 
+/-- The norm of `fderiv ℝ Φ x` is bounded above by `Φ.normD`. -/
 theorem norm_fderiv_le (x : ι → ℝ) : ‖fderiv ℝ Φ x‖ ≤ Φ.normD :=
   Φ.isPeriodic_fderiv.norm_le_supNorm Φ.continuous_fderiv x
 
@@ -168,17 +192,22 @@ def symm : SDiff ι where
   toFun_add_latticePt := Φ.invFun_add_latticePt
   abs_det_fderiv := Φ.abs_det_fderiv_invFun
 
+/-- `Φ.symm y` equals `Φ.invFun y`. -/
 @[simp] theorem symm_apply (y : ι → ℝ) : Φ.symm y = Φ.invFun y := rfl
 
+/-- `Φ.symm.invFun` equals `Φ.toFun`. -/
 @[simp] theorem symm_invFun : Φ.symm.invFun = Φ.toFun := rfl
 
+/-- `Φ.symm.symm` equals `Φ`. -/
 @[simp] theorem symm_symm : Φ.symm.symm = Φ := rfl
 
 /-- `‖DΨ‖_{C⁰} = ‖(DΦ)⁻¹‖_{C⁰}`. -/
 noncomputable def normDinv : ℝ := Φ.symm.normD
 
+/-- `Φ.normDinv` is nonnegative. -/
 theorem normDinv_nonneg : 0 ≤ Φ.normDinv := Φ.symm.normD_nonneg
 
+/-- The norm of `fderiv ℝ Φ.invFun y` is bounded above by `Φ.normDinv`. -/
 theorem norm_fderiv_invFun_le (y : ι → ℝ) : ‖fderiv ℝ Φ.invFun y‖ ≤ Φ.normDinv :=
   Φ.symm.norm_fderiv_le y
 
@@ -193,8 +222,10 @@ protected def refl (ι : Type*) [Fintype ι] : SDiff ι where
   toFun_add_latticePt _ _ := rfl
   abs_det_fderiv x := by rw [fderiv_id, det_clm_id, abs_one]
 
+/-- `SDiff.refl ι x` equals `x`. -/
 @[simp] theorem refl_apply (x : ι → ℝ) : SDiff.refl ι x = x := rfl
 
+/-- `(SDiff.refl ι).invFun` equals `id`. -/
 @[simp] theorem refl_invFun : (SDiff.refl ι).invFun = id := rfl
 
 /-- The composition `Φ' ∘ Φ`. -/
@@ -213,6 +244,7 @@ def trans (Φ' : SDiff ι) : SDiff ι where
       fderiv_comp x (Φ'.differentiable (Φ x)) (Φ.differentiable x)
     rw [h, det_clm_comp, abs_mul, Φ'.abs_det_fderiv, Φ.abs_det_fderiv, one_mul]
 
+/-- `Φ.trans Φ' x` equals `Φ' (Φ x)`. -/
 @[simp] theorem trans_apply (Φ' : SDiff ι) (x : ι → ℝ) : Φ.trans Φ' x = Φ' (Φ x) := rfl
 
 /-- The translation `x ↦ x + a`. -/
@@ -227,6 +259,7 @@ def translate (a : ι → ℝ) : SDiff ι where
   abs_det_fderiv x := by
     rw [fderiv_add_const, fderiv_fun_id, det_clm_id, abs_one]
 
+/-- `SDiff.translate a x` equals `x + a`. -/
 @[simp] theorem translate_apply (a x : ι → ℝ) : SDiff.translate a x = x + a := rfl
 
 /-! ### Measure preservation -/
@@ -243,10 +276,13 @@ def toHomeomorph : (ι → ℝ) ≃ₜ (ι → ℝ) where
 /-- `Φ` as a measurable equivalence of `ℝ^ι`. -/
 noncomputable def toMeasurableEquiv : (ι → ℝ) ≃ᵐ (ι → ℝ) := Φ.toHomeomorph.toMeasurableEquiv
 
+/-- The underlying function of `Φ.toMeasurableEquiv` equals `Φ`. -/
 @[simp] theorem coe_toMeasurableEquiv : ⇑Φ.toMeasurableEquiv = Φ := rfl
 
+/-- `Φ` is measurable. -/
 theorem measurable : Measurable Φ := Φ.continuous.measurable
 
+/-- `Φ` is a measurable embedding. -/
 theorem measurableEmbedding : MeasurableEmbedding Φ := Φ.toMeasurableEquiv.measurableEmbedding
 
 /-- `|Φ(s)| = |s|` (change of variables with `|det DΦ| = 1`). -/

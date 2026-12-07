@@ -22,9 +22,14 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
 /-- A bounded, measurable, time-dependent bilinear form on `V` with the Gårding inequality. -/
 structure ParabolicForm (G : GelfandTriple V H) (a : ℝ → V →L[ℝ] V →L[ℝ] ℝ) (M θ γ : ℝ) :
     Prop where
+  /-- Evaluating the parabolic form at fixed vectors gives a measurable function of time. -/
   meas : ∀ u v, Measurable fun t => a t u v
+  /-- The bilinear bound with constant `M` holds uniformly in time. -/
   bound : ∀ t u v, |a t u v| ≤ M * ‖u‖ * ‖v‖
+  /-- The parabolic form controls the squared energy norm up to a multiple of the squared
+  pivot-space norm. -/
   garding : ∀ t v, θ * ‖v‖ ^ 2 - γ * ‖G.ι v‖ ^ 2 ≤ a t v v
+  /-- The coefficient of the energy norm in the Gårding inequality is positive. -/
   θ_pos : 0 < θ
 
 /-- Weak solution of `u' + A(t)u = f`, `u(0) = u₀`, with `u(t) ∈ V`: for all `v ∈ V` and time tests

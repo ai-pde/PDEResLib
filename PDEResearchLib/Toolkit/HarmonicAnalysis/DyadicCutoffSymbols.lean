@@ -39,14 +39,19 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- A dyadic cutoff of radius `r`: smooth, `= 1` on `‖ξ‖ ≤ r`, `= 0` for `‖ξ‖ > 2r`. -/
 structure IsCutoff (φ : V → ℝ) (r : ℝ) : Prop where
+  /-- `r` is positive. -/
   r_pos : 0 < r
+  /-- `φ` is smooth. -/
   smooth : ContDiff ℝ ∞ φ
+  /-- For every `ξ : V`, if the norm of `ξ` is bounded above by `r`, then `φ ξ` equals one. -/
   eq_one : ∀ ξ : V, ‖ξ‖ ≤ r → φ ξ = 1
+  /-- For every `ξ : V`, if `2 * r` is strictly less than the norm of `ξ`, then `φ ξ` vanishes. -/
   eq_zero : ∀ ξ : V, 2 * r < ‖ξ‖ → φ ξ = 0
 
 /-- Dyadic dilation `φ_N(ξ) = φ(ξ / 2^N)`. -/
 def dil (φ : V → ℝ) (N : ℤ) (ξ : V) : ℝ := φ (((2 : ℝ) ^ N)⁻¹ • ξ)
 
+/-- `(2 : ℝ) ^ N` is positive. -/
 theorem two_zpow_pos (N : ℤ) : (0 : ℝ) < (2 : ℝ) ^ N := zpow_pos (by norm_num) N
 
 /-! ### Telescoping -/
@@ -64,9 +69,13 @@ end IsCutoff
 
 /-- A smooth compactly supported real function vanishing on the ball `‖ξ‖ ≤ ρ` (`ρ > 0`). -/
 structure IsAnnularBump (θ : V → ℝ) (ρ : ℝ) : Prop where
+  /-- `ρ` is positive. -/
   ρ_pos : 0 < ρ
+  /-- `θ` is smooth. -/
   smooth : ContDiff ℝ ∞ θ
+  /-- `θ` has compact support. -/
   compact : HasCompactSupport θ
+  /-- For every `ξ : V`, if the norm of `ξ` is bounded above by `ρ`, then `θ ξ` vanishes. -/
   eq_zero : ∀ ξ : V, ‖ξ‖ ≤ ρ → θ ξ = 0
 
 /-- `|ξ|^σ θ(ξ)` is smooth when `θ` vanishes near the origin. -/
@@ -83,6 +92,7 @@ theorem IsAnnularBump.contDiff_rpow_mul {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnn
   · exact ((contDiffAt_norm ℝ hξ).rpow_const_of_ne (norm_ne_zero_iff.mpr hξ)).mul
       hθ.smooth.contDiffAt
 
+/-- If `IsAnnularBump θ ρ`, then `fun ξ : V => ‖ξ‖ ^ σ * θ ξ` has compact support. -/
 theorem IsAnnularBump.hasCompactSupport_rpow_mul {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnnularBump θ ρ)
     (σ : ℝ) : HasCompactSupport fun ξ : V => ‖ξ‖ ^ σ * θ ξ :=
   hθ.compact.mul_left
@@ -92,6 +102,7 @@ def powSymbol (σ : ℝ) {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnnularBump θ ρ)
   ((hθ.hasCompactSupport_rpow_mul σ).comp_left Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (hθ.contDiff_rpow_mul σ))
 
+/-- If `IsAnnularBump θ ρ`, then `powSymbol σ hθ ξ` equals `((‖ξ‖ ^ σ * θ ξ : ℝ) : ℂ)`. -/
 @[simp] theorem powSymbol_apply (σ : ℝ) {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnnularBump θ ρ) (ξ : V) :
     powSymbol σ hθ ξ = ((‖ξ‖ ^ σ * θ ξ : ℝ) : ℂ) := rfl
 
@@ -115,14 +126,18 @@ def annular {r : ℝ} (hr : 0 < r) (ξ : V) : ℝ := bumpOut V hr ξ - bumpIn V 
 
 variable {r : ℝ} (hr : 0 < r)
 
+/-- `(wide hr : V → ℝ)` is smooth. -/
 theorem contDiff_wide : ContDiff ℝ ∞ (wide hr : V → ℝ) := (bumpOut V hr).contDiff
 
+/-- `(wide hr : V → ℝ)` has compact support. -/
 theorem hasCompactSupport_wide : HasCompactSupport (wide hr : V → ℝ) :=
   (bumpOut V hr).hasCompactSupport
 
+/-- `(annular hr : V → ℝ)` is smooth. -/
 theorem contDiff_annular : ContDiff ℝ ∞ (annular hr : V → ℝ) :=
   (bumpOut V hr).contDiff.sub (bumpIn V hr).contDiff
 
+/-- `(annular hr : V → ℝ)` has compact support. -/
 theorem hasCompactSupport_annular : HasCompactSupport (annular hr : V → ℝ) :=
   (bumpOut V hr).hasCompactSupport.sub (bumpIn V hr).hasCompactSupport
 
@@ -131,6 +146,7 @@ def wideS : 𝓢(V, ℂ) :=
   ((hasCompactSupport_wide hr).comp_left Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (contDiff_wide hr))
 
+/-- `wideS hr ξ` equals `(wide hr ξ : ℂ)`. -/
 @[simp] theorem wideS_apply (ξ : V) : wideS hr ξ = (wide hr ξ : ℂ) := rfl
 
 /-- The annular cutoff as a complex Schwartz function. -/
@@ -138,6 +154,7 @@ def annularS : 𝓢(V, ℂ) :=
   ((hasCompactSupport_annular hr).comp_left Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (contDiff_annular hr))
 
+/-- `annularS hr ξ` equals `(annular hr ξ : ℂ)`. -/
 @[simp] theorem annularS_apply (ξ : V) : annularS hr ξ = (annular hr ξ : ℂ) := rfl
 
 variable {φ : V → ℝ}

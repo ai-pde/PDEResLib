@@ -43,15 +43,20 @@ noncomputable def l2emb (hs : (Fintype.card d : ℝ) / 2 + 1 < s) : Solenoidal d
       (by linarith [one_le_of_half_card_add_one_lt hs])).restrictScalars ℝ).comp
     (solenoidal d s).subtypeL
 
+/-- The embedding into $L^2$ is the order-zero Sobolev inclusion on the underlying vector field.
+-/
 theorem l2emb_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (x : Solenoidal d s) :
     l2emb hs x = VectorField.inclusion (t := 0)
         (by linarith [one_le_of_half_card_add_one_lt hs]) (x : VectorField d s) :=
   rfl
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `l2emb (d := d) hs` is injective. -/
 theorem l2emb_injective (hs : (Fintype.card d : ℝ) / 2 + 1 < s) :
     Function.Injective (l2emb (d := d) hs) := fun _ _ h =>
   Subtype.ext (VectorField.inclusion_injective _ h)
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then the norm of `l2emb hs x` is bounded above by the
+norm of `x`. -/
 theorem norm_l2emb_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (x : Solenoidal d s) :
     ‖l2emb hs x‖ ≤ ‖x‖ :=
   norm_inclusion_le _ _
@@ -133,9 +138,12 @@ variable (d) in
 noncomputable def l2DriftConst (hs : (Fintype.card d : ℝ) / 2 + 1 < s) : ℝ :=
   Classical.choose (exists_norm_drift_L2_le (d := d) hs)
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `l2DriftConst d hs` is nonnegative. -/
 theorem l2DriftConst_nonneg (hs : (Fintype.card d : ℝ) / 2 + 1 < s) : 0 ≤ l2DriftConst d hs :=
   (Classical.choose_spec (exists_norm_drift_L2_le (d := d) hs)).1
 
+/-- The $L^2$ norm of the drift is bounded by the $L^2$ norm of the advecting field times the
+Sobolev norm of the advected field, with constant `l2DriftConst`. -/
 theorem norm_drift_L2_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (a b : Solenoidal d s) :
     ‖(VectorField.inclusion (t := 0) (by linarith [one_le_of_half_card_add_one_lt hs])
         (drift hs a b) : VectorField d 0)‖

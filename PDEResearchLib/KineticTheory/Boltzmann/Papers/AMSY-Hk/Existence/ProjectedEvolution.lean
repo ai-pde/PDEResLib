@@ -13,21 +13,30 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
+/-- The weighted jet space `WeightedJet 1 m (k + 3 * m)`. -/
 local notation "V[" m "," k "]" => WeightedJet 1 m (k + 3 * m)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "U[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
 open scoped PhaseReal
 
 open scoped ProjectedSpace
 
+/-- Restriction of a continuous real functional by precomposition with `P`. -/
 private def restrictDual {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (P : E →L[ℝ] F) :
     (F →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) :=
   (ContinuousLinearMap.compL ℝ E F ℝ).flip P
 
+/-- The transport, collision, source, and viscous terms of the evolution equation restricted to
+the test space. -/
 private def evolutionRHS {E F Y : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (P : E →L[ℝ] F) (Tr D : F →L[ℝ] (F →L[ℝ] ℝ))
@@ -35,6 +44,9 @@ private def evolutionRHS {E F Y : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     (μ : Y) (κ : ℝ) (g : Y) (u : E) : E →L[ℝ] ℝ :=
   restrictDual P (Tr (P u) + B (g + μ) (P u) + S₀ g - (2 * κ) • D (P u))
 
+/-- Assume `0 ≤ M`, `g` belongs to $L^2$ with respect to `ν`, `∀ᵐ t ∂ν, ‖g t‖ ≤ M`, and `u`
+belongs to $L^2$ with respect to `ν`. Then the map `fun t => evolutionRHS P Tr D B S₀ μ κ (g t) (u
+t)` belongs to $L^2$ with respect to `ν`. -/
 private theorem memLp_evolutionRHS {E F Y : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {ν : Measure ℝ} [IsFiniteMeasure ν]
@@ -71,6 +83,9 @@ def projectedEvolutionRHS {K : CollisionKernel 3} {m₀ : ℝ≥0} {k : ℝ} (A 
 set_option maxHeartbeats 4000000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Assume `1 ≤ 2 * (3 * (m₀ : ℝ))`, `0 ≤ M`, `g` belongs to $L^2$ with respect to `ν`, `∀ᵐ t ∂ν,
+‖g t‖ ≤ M`, and `u` belongs to $L^2$ with respect to `ν`. Then the map `fun t =>
+projectedEvolutionRHS A hr κ lam Q (g t) (u t)` belongs to $L^2$ with respect to `ν`. -/
 theorem memLp_projectedEvolutionRHS {K : CollisionKernel 3} {m₀ : ℝ≥0} {k : ℝ}
     (A : Finset Λ) (hr : 1 ≤ 2 * (3 * (m₀ : ℝ))) (κ lam : ℝ)
     (Q : ProjectedVelocityCollision K m₀ k) {ν : Measure ℝ} [IsFiniteMeasure ν]
@@ -125,6 +140,8 @@ theorem projectedEvolutionRHS_eq_moments {K : CollisionKernel 3}
     ← Finset.mul_sum]
   ring
 
+/-- If `P` is injective, then `(projectedEnergyGelfand P hP).j ((projectedEnergyRange
+P).orthogonalProjectionOnto F) x` equals `⟪P x, F⟫_ℝ`. -/
 private theorem projectedEnergyGelfand_j_projected {E H : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -134,6 +151,7 @@ private theorem projectedEnergyGelfand_j_projected {E H : Type*}
   rw [GelfandTriple.j_apply, real_inner_comm]
   exact Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left _ _
 
+/-- If `P` is injective, then `(projectedEnergyGelfand P hP).jι u x` equals `⟪P x, P u⟫_ℝ`. -/
 private theorem projectedEnergyGelfand_jι {E H : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]

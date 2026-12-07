@@ -109,10 +109,13 @@ noncomputable abbrev boundaryMeasure (Ω : Set E) : Measure E :=
 
 variable {Ω : Set E}
 
+/-- `boundaryMeasure Ω s` equals `μHE[finrank ℝ E - 1] (s ∩ frontier Ω)`. -/
 theorem boundaryMeasure_apply (s : Set E) :
     boundaryMeasure Ω s = μHE[finrank ℝ E - 1] (s ∩ frontier Ω) :=
   restrict_apply' isClosed_frontier.measurableSet
 
+/-- For almost every `x` with respect to `boundaryMeasure Ω`, `x` belongs to the boundary of `Ω`.
+-/
 theorem ae_mem_frontier_boundaryMeasure : ∀ᵐ x ∂boundaryMeasure Ω, x ∈ frontier Ω :=
   ae_restrict_mem isClosed_frontier.measurableSet
 
@@ -132,21 +135,25 @@ variable (ℓ : E →L[ℝ] ℝ) (v : E) (g : LinearMap.ker (ℓ : E →ₗ[ℝ]
 /-- The **graph map** `y ↦ y + g y • v` of `g : ker ℓ → ℝ` along `v`. -/
 def graphAlong (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) : E := (y : E) + g y • v
 
+/-- `graphAlong ℓ v g y` equals `(y : E) + g y • v`. -/
 theorem graphAlong_apply (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     graphAlong ℓ v g y = (y : E) + g y • v := rfl
 
 variable {ℓ v g}
 
+/-- If `ℓ v = 1`, then `kerProjAlong ℓ hv (graphAlong ℓ v g y)` equals `y`. -/
 @[simp]
 theorem kerProjAlong_graphAlong (hv : ℓ v = 1) (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     kerProjAlong ℓ hv (graphAlong ℓ v g y) = y :=
   kerProjAlong_coe_add_smul hv y (g y)
 
+/-- If `ℓ v = 1`, then `ℓ (graphAlong ℓ v g y)` equals `g y`. -/
 @[simp]
 theorem apply_graphAlong (hv : ℓ v = 1) (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     ℓ (graphAlong ℓ v g y) = g y := by
   simp [graphAlong, hv]
 
+/-- If `g` is continuous, then `graphAlong ℓ v g` is continuous. -/
 theorem continuous_graphAlong (hg : Continuous g) : Continuous (graphAlong ℓ v g) :=
   continuous_subtype_val.add (hg.smul continuous_const)
 
@@ -294,6 +301,9 @@ private theorem restrict_cylinder_apply (c : GraphChart R Ω) {A : Set E} (hA : 
   simp only [mem_inter_iff]
   tauto
 
+/-- If `A` is measurable, then `(ν.restrict (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map
+(graphAlong c.ℓ c.v c.g) A` equals `ν (graphAlong c.ℓ c.v c.g ⁻¹' A ∩ ball (kerProjAlong c.ℓ c.hv
+c.center) ρ)`. -/
 private theorem map_restrict_ball_apply (c : GraphChart R Ω) {A : Set E} (hA : MeasurableSet A)
     (ν : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))) (ρ : ℝ) :
     (ν.restrict (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map (graphAlong c.ℓ c.v c.g) A =

@@ -10,8 +10,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- Eventually along `atTop` in the variable `R : ℕ`, `angularRemainder K (hydroMomentTest R i : V
+→ ℂ) v w σ` equals `angularRemainder K (fun x => (hydroPoly (0 : V) 1 i x : ℂ)) v w σ`. -/
 private theorem angularRemainder_hydroMomentTest_eventually_eq (K : CollisionKernel 3)
     (i : HydroIdx 3) (v w : V) (σ : sphere (0 : V) 1) :
     ∀ᶠ R : ℕ in atTop, angularRemainder K (hydroMomentTest R i : V → ℂ) v w σ =
@@ -26,6 +29,10 @@ def hydroMomentPairMajorant (K : CollisionKernel 3) (L M : ℝ) (v w : V) : ℝ 
   (M + L * ‖v‖ + L) * (‖v - w‖ ^ 2 / 2) * momentumTransferCrossSection K (v - w) +
     (M + L * ‖v‖) * ‖momentumTransfer K (v - w)‖
 
+/-- Assume `HasFiniteMomentumTransfer K`, `φ` is differentiable, `fderiv ℝ φ` is Lipschitz with
+constant `L`, and `‖fderiv ℝ φ 0‖ ≤ M`. Then the norm of `(∫ σ, angularRemainder K φ v w σ
+∂sphereMeasure 3) + fderiv ℝ φ v (momentumTransfer K (v - w))` is bounded above by
+`hydroMomentPairMajorant K L M v w`. -/
 private theorem norm_hydroMomentPair_le {K : CollisionKernel 3}
     (hK : HasFiniteMomentumTransfer K) {φ : V → ℂ} (hφ : Differentiable ℝ φ)
     {L : ℝ≥0} (hL : LipschitzWith L (fderiv ℝ φ)) {M : ℝ} (hM : ‖fderiv ℝ φ 0‖ ≤ M)
@@ -221,6 +228,8 @@ theorem exists_hydroMomentPairMajorant_le_bracket {K : CollisionKernel 3} {γ L 
       _ ≤ _ := mul_le_mul_of_nonneg_left hb₄ (by positivity)
   exact (add_le_add hFirst hSecond).trans_eq (by dsimp [b]; ring)
 
+/-- If `K.kin` is measurable and `K.ang` is measurable, then `momentumTransferCrossSection K` is
+measurable. -/
 theorem measurable_momentumTransferCrossSection {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) :
     Measurable (momentumTransferCrossSection K) := by

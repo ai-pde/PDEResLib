@@ -13,14 +13,23 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `F` belongs to $L^2$ with respect to `ν` and `∀ᵐ t ∂ν, (F t).IsReal`, then there exists `u
+: Lp Y[s, m₀, k] 2 ν` such that the map `fun t => (timeL2Value u t).val` agrees with `F` almost
+everywhere with respect to `ν`. -/
 theorem exists_real_timeL2 {s k : ℝ} {m₀ : ℝ≥0} {ν : Measure ℝ}
     {F : ℝ → WeightedJet s m₀ k} (hF : MemLp F 2 ν) (hR : ∀ᵐ t ∂ν, (F t).IsReal) :
     ∃ u : Lp Y[s, m₀, k] 2 ν, (fun t => (timeL2Value u t).val) =ᵐ[ν] F := by
@@ -33,6 +42,8 @@ theorem exists_real_timeL2 {s k : ℝ} {m₀ : ℝ≥0} {ν : Measure ℝ}
   filter_upwards [hP.coeFn_toLp, hR] with t ht hr
   exact (congrArg Subtype.val ht).trans (Y.starProjection_eq_self_iff.mpr hr)
 
+/-- If `∀ z, P z = S (J z)` and the map `fun n => J.compLpL 2 ν (u n)` is a Cauchy sequence, then
+the map `fun n => P.compLpL 2 ν (u n)` is a Cauchy sequence. -/
 private theorem cauchySeq_compLpL_of_factorization {E F G : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]

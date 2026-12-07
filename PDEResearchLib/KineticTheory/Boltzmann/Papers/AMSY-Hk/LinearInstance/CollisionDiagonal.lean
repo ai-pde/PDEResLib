@@ -17,10 +17,16 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
 
+/-- Assume `0 ≤ z`, `0 ≤ d`, `0 ≤ α`, `0 ≤ A`, `g ≤ δ`, `x + α * d + β * e ≤ A * (1 + g + (1 + G)
+^ 2) * z`, and `y ≤ α / 2 * d + α / 256 * d + B * z`. Then `(x + y) + α / 4 * d + β * e` is
+bounded above by `(A * (3 + δ) + B + 2 * A * G ^ 2) * z`. -/
 private theorem add_forward_collision_diagonals {x y z d e g G α β A B δ : ℝ}
     (hz : 0 ≤ z) (hd : 0 ≤ d) (hα : 0 ≤ α) (hA : 0 ≤ A) (hg : g ≤ δ)
     (hx : x + α * d + β * e ≤ A * (1 + g + (1 + G) ^ 2) * z)
@@ -90,6 +96,9 @@ theorem exists_forward_collision_diagonal_on_core
   exact (congrArg (fun x => x + α / 4 * (J u.val).energy + β * u.val.energy) hq).le.trans
     (h.trans_eq (congrArg (fun x => (A * (3 + δ) + D₀ + 2 * A * ‖G.val‖ ^ 2) * x) hE.symm))
 
+/-- Assume `core` is dense, `e` is continuous, `d` is continuous, and `∀ v ∈ core, A (I v) v + a *
+e (I v) + b * d (I v) ≤ C * ‖L (I v)‖ ^ 2`. Then for every `v`, `A (I v) v + a * e (I v) + b * d
+(I v)` is bounded above by `C * ‖L (I v)‖ ^ 2`. -/
 private theorem collision_diagonal_of_dense {V W H : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
     [NormedAddCommGroup H] [NormedSpace ℝ H] {core : Set V} (hS : Dense core)

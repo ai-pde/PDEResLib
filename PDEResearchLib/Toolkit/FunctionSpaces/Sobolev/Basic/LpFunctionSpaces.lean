@@ -8,6 +8,7 @@ open ENNReal
 
 /-! ## Locally Lp function spaces -/
 
+/-- Lebesgue measure restricted to the spatial set `U`. -/
 noncomputable def μU (d : ℕ+) (U : Set (Fin d → ℝ)) : Measure (Fin d → ℝ) :=
   volume.restrict U
 

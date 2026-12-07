@@ -12,16 +12,28 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume`. -/
 local notation "N[" w "," p "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "n[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 
@@ -29,15 +41,26 @@ local notation "n[" w "," p "," f "]" =>
 kept separate for the adjoint at orders zero and two. -/
 structure AdjointDiagonalProfileEstimate (K : CollisionKernel 3) (s γ w : ℝ)
     (hs : 0 ≤ s) where
+  /-- The admissible smallness threshold for the frozen background. -/
   δ : ℝ
+  /-- The coercivity coefficient of the velocity norm. -/
   α : ℝ
+  /-- The coercivity coefficient of the fractional dissipation. -/
   β : ℝ
+  /-- The constant multiplying the lower-order error. -/
   A : ℝ
+  /-- `δ` is positive. -/
   smallness_pos : 0 < δ
+  /-- `α` is positive. -/
   velocity_pos : 0 < α
+  /-- `α` equals `angularCosineLoss K 2 / 16`. -/
   velocity_eq : α = angularCosineLoss K 2 / 16
+  /-- `β` is positive. -/
   fractional_pos : 0 < β
+  /-- `A` is positive. -/
   error_pos : 0 < A
+  /-- The integrated second-order diagonal estimate bounds the collision and dissipative
+  contributions by the two profile integrals. -/
   estimate :
     let d := w + γ / 2
     let μ := J s d (stdMaxwellianPowerRealSchwartz 3 1 one_pos)
@@ -78,6 +101,7 @@ def realFrozenSlice {s w : ℝ} (F : PhaseL2 s w) (x : Position) : Hᵣ s w := b
   classical
   exact if h : (F x).toDistribution.IsReal then ⟨F x, h⟩ else 0
 
+/-- If `(F x).toDistribution.IsReal`, then `(realFrozenSlice F x : H s w 2)` equals `F x`. -/
 theorem realFrozenSlice_eq_of_isReal {s w : ℝ} (F : PhaseL2 s w) {x : Position}
     (hx : (F x).toDistribution.IsReal) : (realFrozenSlice F x : H s w 2) = F x := by
   classical
@@ -96,6 +120,7 @@ theorem ae_realFrozenSlice_mem_closure {s d : ℝ} (F : PhaseL2 s d)
     Subtype.ext ((realFrozenSlice_eq_of_isReal F hx).trans hz.symm)
   exact he.symm ▸ hzA
 
+/-- Lowering Sobolev regularity and velocity weight by inclusion preserves reality of the jet. -/
 private theorem toDistribution_inclusion_real {s t k l : ℝ} {m₀ : ℝ≥0}
     {U : WeightedJet t m₀ l} (hU : U.IsReal) (hs : s ≤ t) (hk : k ≤ l) :
     (WeightedJet.inclusion hs hk U).IsReal := by
@@ -103,6 +128,9 @@ private theorem toDistribution_inclusion_real {s t k l : ℝ} {m₀ : ℝ≥0}
   filter_upwards [U.toDistribution_component_inclusion hs hk a, hU a] with x hx hRx
   rwa [hx]
 
+/-- Assume `P` represents the top spatial Fourier coefficients of `U` by Schwartz functions, `s ≤
+t`, and `k ≤ l`. Then `P` represents the top spatial Fourier coefficients of
+`WeightedJet.inclusion hs hk U` by Schwartz functions. -/
 private theorem HasSchwartzTopCoeffs.of_inclusion {s t k l : ℝ} {m₀ : ℝ≥0}
     {U : WeightedJet t m₀ l} {P : Λ → S} (hP : HasSchwartzTopCoeffs U P)
     (hs : s ≤ t) (hk : k ≤ l) :
@@ -111,6 +139,8 @@ private theorem HasSchwartzTopCoeffs.of_inclusion {s t k l : ℝ} {m₀ : ℝ≥
   rw [WeightedJet.toDistribution_coeff_inclusion]
   exact hP n
 
+/-- The diagonal collision integrand agrees almost everywhere in position with the real part of
+the weak collision pairing on its velocity slice. -/
 private theorem ae_second_diagonal_realFrozenSlice {K : CollisionKernel 3}
     {s γ k : ℝ} {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hfwd : IsForwardSupported K) (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -164,6 +194,8 @@ private theorem ae_second_diagonal_realFrozenSlice {K : CollisionKernel 3}
   rw [h, hrew]
   exact congrArg Complex.re hR
 
+/-- Assume `p` belongs to $L^2$ with respect to `ν`, `∀ x, 0 ≤ p x`, and `(eLpNorm p 2 ν).toReal =
+a`. Then `(∫ x, p x ^ 2 ∂ν)` equals `a ^ 2`. -/
 private theorem integral_sq_eq_of_profile_norm {X : Type*} [MeasurableSpace X] {ν : Measure X}
     {p : X → ℝ} {a : ℝ} (hp : MemLp p 2 ν) (h0 : ∀ x, 0 ≤ p x)
     (ha : (eLpNorm p 2 ν).toReal = a) :
@@ -213,6 +245,8 @@ theorem adjoint_test_profiles {s γ k : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 ≤ s)
   refine ⟨hY, hYn, hW, hWn, hqi, ?_⟩
   exact U.integral_weightedSchwartz_dissipation_eq hU j D hP hD
 
+/-- The second-order diagonal rate is bounded by a multiple of the squared base norm and a mixed
+product of the base and dissipative norms. -/
 private theorem second_diagonal_rate_le {X P R A₀ B L M₀ M₁ Y W : ℝ}
     (hA₀ : 0 ≤ A₀) (hB : 0 ≤ B) (hL : 0 ≤ L) (hM₀ : 0 ≤ M₀) (hM₁ : 0 ≤ M₁)
     (hY : 0 ≤ Y) (hW : 0 ≤ W)
@@ -229,6 +263,8 @@ private theorem second_diagonal_rate_le {X P R A₀ B L M₀ M₁ Y W : ℝ}
     mul_le_mul_of_nonneg_right hA1 (mul_nonneg (mul_nonneg hM₁ hY) hW),
     mul_le_mul_of_nonneg_right hA2 (sq_nonneg Y)]
 
+/-- The second-order diagonal test profiles are square integrable and recover the norms of the
+corresponding jet components. -/
 private theorem second_diagonal_test_profiles {s γ k : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 ≤ s)
     (h : WeightedJet 0 m₀ k) (U : WeightedJet s m₀ (k + γ / 2)) (hh : h.SameTopCoeffs U)
     (hU : U.IsReal) (D : Finset Λ) (P : Λ → S) (hP : HasSchwartzTopCoeffs U P)
@@ -251,6 +287,8 @@ private theorem second_diagonal_test_profiles {s γ k : ℝ} {m₀ : ℝ≥0} (h
     simp [j, w, derivativeWeight, SpatialDerivative.order, mul_comm]
   simpa only [hw] using adjoint_test_profiles hs₀ h U hh hU D P hP hD j
 
+/-- Integrating the second-order diagonal profile estimate gives a bound in terms of the base and
+mixed energy norms. -/
 private theorem integral_second_diagonal_of_profiles {K : CollisionKernel 3}
     {s γ w : ℝ} {hs : 0 ≤ s} (diag : AdjointDiagonalProfileEstimate K s γ w hs)
     (u : Position → Hᵣ s (w + γ / 2)) (f : Position → 𝓢(V, ℝ))
@@ -291,6 +329,8 @@ private theorem integral_second_diagonal_of_profiles {K : CollisionKernel 3}
   exact second_diagonal_rate_le diag.error_pos.le ENNReal.toReal_nonneg hL hM₀ hM₁
     hY₀ hW₀ hbnd hPb hRb
 
+/-- The second-order diagonal estimate tested on real jets with finitely supported Schwartz
+coefficients. -/
 private def SecondDiagonalFiniteTest (K : CollisionKernel 3)
     {s : ℝ} (hs₀ : 0 ≤ s) (γ k : ℝ) (m₀ : ℝ≥0) (L : ℝ) : Prop :=
   let w := k - 2 * (m₀ : ℝ)
@@ -317,6 +357,8 @@ private def SecondDiagonalFiniteTest (K : CollisionKernel 3)
       (∫ x, E x) + diag.α * ‖U₀.component j‖ ^ 2 + diag.β * ‖U.component j‖ ^ 2 ≤
         A * (1 + M₀) * ‖h.component j‖ ^ 2 + A * M₁ * ‖h.component j‖ * ‖U₀.component j‖
 
+/-- If `0 ≤ s` and `5 / 2 + γ < k - 2 * (m₀ : ℝ)`, then there exists `L : ℝ` such that `L` is
+nonnegative and `SecondDiagonalFiniteTest K hs₀ γ k m₀ L`. -/
 private theorem second_diagonal_finite_test_le {K : CollisionKernel 3}
     {s γ k : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 ≤ s) (hw : 5 / 2 + γ < k - 2 * (m₀ : ℝ)) :
     ∃ L : ℝ, 0 ≤ L ∧ SecondDiagonalFiniteTest K hs₀ γ k m₀ L := by

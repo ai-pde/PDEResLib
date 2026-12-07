@@ -11,9 +11,13 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Local notation for `(nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)`. -/
 local notation "J(" K ", " f ")" => (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (β / 2) * f v) 2 volume`. -/
 local notation "N(" β ", " f ")" => eLpNorm (fun v : V => bracket v ^ (β / 2) * f v) 2 volume
 
 /-- AMUXY JFA 2012, §3. On the Schwartz core, telescope the three differences

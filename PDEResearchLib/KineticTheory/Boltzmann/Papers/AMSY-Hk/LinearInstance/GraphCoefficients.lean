@@ -9,7 +9,10 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Ordered coordinate pairs indexing distinct second-order partial derivatives in dimension
+three. -/
 private abbrev SecondIndex := {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2}
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
 set_option maxHeartbeats 750000 in

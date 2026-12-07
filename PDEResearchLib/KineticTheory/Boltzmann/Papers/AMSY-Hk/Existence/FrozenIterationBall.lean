@@ -14,25 +14,42 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Local notation for `(some (Sum.inl i) : SpatialDerivative)`. -/
 local notation "a[" i "]" => (some (Sum.inl i) : SpatialDerivative)
 
 /-- The pair of representatives used in the iteration. The second
 component records the time-integrated Sobolev dissipation. -/
 structure FrozenIterationBall (s γ T α β R : ℝ) (hs : 0 ≤ s)
     (m₀ : ℝ≥0) (k : ℝ) where
+  /-- The time-dependent background in the base energy space. -/
   f : ℝ → WeightedJet 0 m₀ k
+  /-- The more regular time-dependent representative in the dissipative jet space. -/
   F : ℝ → WeightedJet s m₀ (k + γ / 2)
+  /-- `f` belongs to $L^\infty$ with respect to `volume.restrict (Ioo 0 T)`. -/
   bounded : MemLp f ⊤ (volume.restrict (Ioo 0 T))
+  /-- `F` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`. -/
   dissipation : MemLp F 2 (volume.restrict (Ioo 0 T))
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `(f t).IsReal` and `(F
+  t).IsReal`. -/
   real : ∀ᵐ t ∂volume.restrict (Ioo 0 T), (f t).IsReal ∧ (F t).IsReal
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `(f t).SameTopCoeffs (F
+  t)`. -/
   same : ∀ᵐ t ∂volume.restrict (Ioo 0 T), (f t).SameTopCoeffs (F t)
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `(f
+  t).HasNonnegativeDensity`. -/
   nonnegative : ∀ᵐ t ∂volume.restrict (Ioo 0 T), (f t).HasNonnegativeDensity
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `(f t).energy / 2` is
+  bounded above by `R`. -/
   energy : ∀ᵐ t ∂volume.restrict (Ioo 0 T), (f t).energy / 2 ≤ R
+  /-- The time integral of the two weighted dissipative energies is bounded by the prescribed
+  remainder. -/
   integrated : let I := WeightedJet.inclusion (m₀ := m₀) (k := k + γ / 2) hs le_rfl
     (∫ t in Ioo 0 T, α / 2 * (I (F t)).energy + β * (F t).energy) ≤ R
 
 set_option synthInstance.maxHeartbeats 650000 in
 set_option maxHeartbeats 1700000 in
+/-- `(phaseFourierCoeff s (derivativeWeight m₀ k none) n ((WeightedJet.component none) (0 :
+WeightedJet s m₀ k))).toDistribution` vanishes. -/
 private theorem zero_component_distribution (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) :
     (phaseFourierCoeff s (derivativeWeight m₀ k none) n
       ((WeightedJet.component none) (0 : WeightedJet s m₀ k))).toDistribution = 0 := by
@@ -40,6 +57,7 @@ private theorem zero_component_distribution (s : ℝ) (m₀ : ℝ≥0) (k : ℝ)
 
 set_option synthInstance.maxHeartbeats 650000 in
 set_option maxHeartbeats 1700000 in
+/-- `(0 : WeightedJet s m₀ k).energy` vanishes. -/
 private theorem zero_phase_energy (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     (0 : WeightedJet s m₀ k).energy = 0 := by
   rw [← norm_sq_weightedEnergyEmbedding, map_zero, norm_zero]
@@ -48,6 +66,7 @@ private theorem zero_phase_energy (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- If `0 ≤ s` and `0 ≤ R`, then `FrozenIterationBall s γ T α β R hs m₀ k` is nonempty. -/
 theorem FrozenIterationBall.nonempty {s γ T α β R : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     (hs : 0 ≤ s) (hR : 0 ≤ R) :
     Nonempty (FrozenIterationBall s γ T α β R hs m₀ k) := by

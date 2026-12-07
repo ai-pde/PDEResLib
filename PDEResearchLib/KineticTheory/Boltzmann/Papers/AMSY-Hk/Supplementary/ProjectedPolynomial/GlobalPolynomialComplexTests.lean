@@ -12,9 +12,13 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
+/-- If `∀ x, (a x).re = 0` and `∀ x, a (Complex.I • x) = Complex.I * a x`, then for every `x`, `a
+x` vanishes. -/
 private theorem complex_eq_zero_of_real_tests {X : Type*} [SMul ℂ X]
     (a : X → ℂ) (h : ∀ x, (a x).re = 0) (hI : ∀ x, a (Complex.I • x) = Complex.I * a x) :
     ∀ x, a x = 0 := by
@@ -25,6 +29,8 @@ private theorem complex_eq_zero_of_real_tests {X : Type*} [SMul ℂ X]
 
 set_option maxHeartbeats 450000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `u` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`, then `fun t =>
+viscousPhaseTestResidual m₀ lam n φ η t (u t)` is integrable on `Ioo 0 T`. -/
 private theorem integrable_viscousPhaseTest {T w m₀ lam : ℝ}
     (u : ℝ → PhaseL2 0 w) (hu : MemLp u 2 (volume.restrict (Ioo 0 T)))
     (n : Modes) (φ : S) (η : 𝓢(ℝ, ℝ)) :
@@ -41,6 +47,9 @@ private theorem integrable_viscousPhaseTest {T w m₀ lam : ℝ}
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `HasAngularTailBound K s B`, `K.kin` is measurable, `s < 1`, `0 ≤ γ`, `γ ≤ 1`, `∀ r ≥
+0, K.kin r = r ^ γ`, and `9 / 2 < w`. Then `polynomialPhaseCorrection K R M n (c • φ) u` equals `c
+* polynomialPhaseCorrection K R M n φ u`. -/
 private theorem polynomialPhaseCorrection_smul_test {K : CollisionKernel 3} {s γ w : ℝ}
     {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -100,6 +109,8 @@ theorem polynomial_viscous_test_re {K : CollisionKernel 3} {m₀ : ℝ≥0} {k �
 
 set_option maxHeartbeats 625000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The polynomial viscous test residual is homogeneous under real scaling of the velocity test.
+-/
 private theorem polynomial_viscous_test_smul {K : CollisionKernel 3}
     {s γ k κ lam M : ℝ} {m₀ B : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)

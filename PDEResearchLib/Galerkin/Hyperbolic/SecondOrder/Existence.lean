@@ -32,6 +32,8 @@ open PDEResLib (GelfandTriple)
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
+/-- A uniform norm bound on the closed time interval gives an `L²` bound with the square root of
+the measure of the interval. -/
 private lemma norm_toLp_le {E : Type*} [NormedAddCommGroup E] {z : ℝ → E} (hz : Continuous z)
     {T R : ℝ} (hR : 0 ≤ R) (h : ∀ t ∈ Icc 0 T, ‖z t‖ ≤ R) :
     ‖(memLp_of_continuous_Ioc hz T).toLp z‖ ≤

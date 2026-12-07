@@ -10,6 +10,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `P` belongs to $L^2$ with respect to `ν`, then there exists `A : ℝ → H` such that `A`
+belongs to $L^2$ with respect to `ν` and for every `t u`, `⟪A t, u⟫_ℝ` equals `P t (J u)`. -/
 private theorem exists_memLp_riesz_precomp {H E : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -26,6 +28,8 @@ private theorem exists_memLp_riesz_precomp {H E : Type*}
   rw [LinearIsometryEquiv.apply_symm_apply]
   rfl
 
+/-- If `P` belongs to $L^2$ with respect to `ν`, then there exists `A : ℝ → H` such that `A`
+belongs to $L^2$ with respect to `ν` and for every `t u`, `(⟪A t, u⟫_ℂ).re` equals `P t (J u)`. -/
 private theorem exists_memLp_riesz_precomp_complex {H E : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedSpace ℝ E] [IsScalarTower ℝ ℂ E]
@@ -44,10 +48,14 @@ private theorem exists_memLp_riesz_precomp_complex {H E : Type*}
 
 open NonCutoff
 
+/-- The weighted jet space of regularity one. -/
 local notation "U" => WeightedJet 1
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- The inner product space structure over `ℂ` on `WeightedJet s m₀ k`. -/
 local instance weightedJetComplexInnerProductSpace (s k : ℝ) (m₀ : ℝ≥0) :
     InnerProductSpace ℂ (WeightedJet s m₀ k) := by
   letI (a : SpatialDerivative) : InnerProductSpace ℂ (PhaseL2 s (derivativeWeight m₀ k a)) :=
@@ -85,7 +93,9 @@ theorem exists_viscous_adjoint_riesz {K : CollisionKernel 3}
   obtain ⟨A, hA, hAeq⟩ := exists_memLp_riesz_precomp_complex J hP
   exact ⟨A, hA, fun t u => (hAeq t u).trans (he t (J u))⟩
 
+/-- The real subspace of a weighted jet space. -/
 local notation "RJet" => WeightedJet.realSubmodule
+/-- Local notation for `fun m₀ k => PhaseL2 0 (derivativeWeight m₀ k none)`. -/
 local notation "P₀" => fun m₀ k => PhaseL2 0 (derivativeWeight m₀ k none)
 
 set_option synthInstance.maxHeartbeats 150000 in

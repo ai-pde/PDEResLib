@@ -23,18 +23,25 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The inner product space structure over `ℝ` on `WeightedJet.realSubmodule s m₀ k`. -/
 local instance (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (WeightedJet.realSubmodule s m₀ k) :=
   WeightedJet.realSubmoduleInnerProductSpace s m₀ k
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- The real weighted jet space `WeightedJet.realSubmodule 1 m (w + 3 * m)`. -/
 local notation "RJet(" m ", " w ")" => WeightedJet.realSubmodule 1 m (w + 3 * m)
 
+/-- If `∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) T), p t`, then for almost every `t` with respect to
+`volume.restrict (Icc (0 : ℝ) T)`, `p t`. -/
 private theorem ae_Icc_of_ae_Ioo {T : ℝ} {p : ℝ → Prop}
     (h : ∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) T), p t) :
     ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), p t := by

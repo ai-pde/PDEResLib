@@ -11,10 +11,15 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
 
+/-- The real-linear inclusion of complex Schwartz functions into the weighted velocity Sobolev
+space. -/
 private def schwartzWeightedLinear (s w : ℝ) : S →ₗ[ℝ] H s w 2 where
   toFun := WeightedBesselPotentialSpace.ofSchwartz
   map_add' x y := by
@@ -27,6 +32,7 @@ private def schwartzWeightedLinear (s w : ℝ) : S →ₗ[ℝ] H s w 2 where
       RCLike.real_smul_eq_coe_smul (K := ℂ), WeightedBesselPotentialSpace.toDistribution_smul,
       RingHom.id_apply, map_smul]
 
+/-- `schwartzWeightedLinear s w` has dense range. -/
 private theorem denseRange_schwartzWeightedLinear (s w : ℝ) :
     DenseRange (schwartzWeightedLinear s w) :=
   WeightedBesselPotentialSpace.denseRange_ofSchwartz ENNReal.ofNat_ne_top
@@ -38,6 +44,8 @@ def spatialCollisionWeakInclusion {s t w v : ℝ} (hst : s ≤ t) (hwv : w ≤ v
   (WeightedBesselPotentialSpace.inclusion ℂ hst).comp
     (WeightedBesselPotentialSpace.inclusionWeight ℂ hwv)
 
+/-- If `s ≤ t` and `w ≤ v`, then `(spatialCollisionWeakInclusion hst hwv u).toDistribution` equals
+`u.toDistribution`. -/
 @[simp]
 theorem toDistribution_spatialCollisionWeakInclusion {s t w v : ℝ}
     (hst : s ≤ t) (hwv : w ≤ v) (u : H t v 2) :
@@ -46,6 +54,8 @@ theorem toDistribution_spatialCollisionWeakInclusion {s t w v : ℝ}
     WeightedBesselPotentialSpace.toDistribution_inclusion,
     WeightedBesselPotentialSpace.toDistribution_inclusionWeight]
 
+/-- If `s ≤ t` and `w ≤ v`, then `spatialCollisionWeakInclusion hst hwv (schwartzWeightedLinear t
+v φ)` equals `schwartzWeightedLinear s w φ`. -/
 private theorem spatialCollisionWeakInclusion_schwartz {s t w v : ℝ}
     (hst : s ≤ t) (hwv : w ≤ v) (φ : S) :
     spatialCollisionWeakInclusion hst hwv (schwartzWeightedLinear t v φ) =
@@ -120,6 +130,8 @@ theorem exists_weightedCollisionFourierTest_extension {K : CollisionKernel 3}
   rw [hQ]
   exact hb' f' g' h'
 
+/-- If `s ≤ t` and `w ≤ v`, then the norm of `schwartzWeightedLinear s w f` is bounded above by
+`‖spatialCollisionWeakInclusion hst hwv‖ * ‖schwartzWeightedLinear t v f‖`. -/
 private theorem norm_schwartzWeightedLinear_le {s t w v : ℝ}
     (hst : s ≤ t) (hwv : w ≤ v) (f : S) :
     ‖schwartzWeightedLinear s w f‖ ≤
@@ -127,6 +139,8 @@ private theorem norm_schwartzWeightedLinear_le {s t w v : ℝ}
   rw [← spatialCollisionWeakInclusion_schwartz hst hwv f]
   exact (spatialCollisionWeakInclusion hst hwv).le_opNorm _
 
+/-- The weighted collision core bound follows from the norms of the velocity inclusion operators.
+-/
 private theorem weightedL2_collision_core_bound {s k d e A : ℝ}
     (hs : 0 ≤ s) (hkd : k ≤ d) (hke : k ≤ e) (hde : d ≤ e) (hA : 0 ≤ A)
     (f g v : S) :
@@ -147,9 +161,15 @@ private theorem weightedL2_collision_core_bound {s k d e A : ℝ}
       gcongr
     _ = _ := by ring
 
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
 
+/-- If `0 ≤ B` and `∀ f g v, ‖P f g v‖ ≤ B * ‖J 0 d f‖ * ‖J s e g‖ * ‖J s d v‖`, then there exists
+`Q : Hᵣ 0 d →L[ℝ] Hᵣ s e →L[ℝ] Hᵣ s d →L[ℝ] ℂ` such that for every `f g h : 𝓢(V, ℝ)`, `Q (J 0 d f)
+(J s e g) (J s d h)` equals `P f g h`. -/
 private theorem exists_extend_real_schwartz_trilinear {s d e : ℝ} {B : ℝ}
     (P : 𝓢(V, ℝ) →ₗ[ℝ] 𝓢(V, ℝ) →ₗ[ℝ] 𝓢(V, ℝ) →ₗ[ℝ] ℂ)
     (hB : 0 ≤ B) (h : ∀ f g v, ‖P f g v‖ ≤ B * ‖J 0 d f‖ * ‖J s e g‖ * ‖J s d v‖) :
@@ -161,6 +181,8 @@ private theorem exists_extend_real_schwartz_trilinear {s d e : ℝ} {B : ℝ}
     (hj 0 d) (hj s e) (hj s d) hB h
   exact ⟨Q, hQ⟩
 
+/-- The collision pairing on real Schwartz velocity tests is bounded by the product of three
+weighted Sobolev norms. -/
 private theorem exists_real_weightedL2_collision_bound {K : CollisionKernel 3}
     {s γ k : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
@@ -192,8 +214,13 @@ private theorem exists_real_weightedL2_collision_bound {K : CollisionKernel 3}
 
 /-- The continuous real collision form for the velocity spaces of (7.10). -/
 structure RealWeightedCollisionForm (K : CollisionKernel 3) (s γ k : ℝ) where
+  /-- The continuous real trilinear collision pairing of the three weighted velocity spaces, with
+  complex values. -/
   pairing : Hᵣ 0 (k + γ / 2) →L[ℝ] Hᵣ s (k + γ / 2 + 2 * s) →L[ℝ]
     Hᵣ s (k + γ / 2) →L[ℝ] ℂ
+  /-- `pairing (J 0 (k + γ / 2) f) (J s (k + γ / 2 + 2 * s) g) (J s (k + γ / 2) h)` equals
+  `weakCollision K f g ((weightedSchwartzCLM k (weightedSchwartzCLM k h)) |>.postcompCLM
+  Complex.ofRealCLM)`. -/
   agrees (f g h : 𝓢(V, ℝ)) :
     pairing (J 0 (k + γ / 2) f) (J s (k + γ / 2 + 2 * s) g) (J s (k + γ / 2) h) =
       weakCollision K f g ((weightedSchwartzCLM k (weightedSchwartzCLM k h))

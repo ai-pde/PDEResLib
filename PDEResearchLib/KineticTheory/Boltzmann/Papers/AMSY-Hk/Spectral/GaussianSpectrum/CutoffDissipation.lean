@@ -43,7 +43,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel 3 => Real.sqrt (stdMaxwellian 3 v)
 
 /-! ### Angular masses -/
@@ -64,6 +66,7 @@ def backwardAngular (K : CollisionKernel 3) (t : ℝ) : ℝ :=
 def backwardAngularMass (K : CollisionKernel 3) : ℝ≥0∞ :=
   angularMass (backwardAngular K)
 
+/-- If `K.ang` is measurable, then `(K.angularTruncation ε).ang` is measurable. -/
 theorem measurable_angularTruncation_ang {K : CollisionKernel 3} (hb : Measurable K.ang)
     (ε : ℝ) : Measurable (K.angularTruncation ε).ang := by
   change Measurable fun t => Boltzmann.angularTruncation (fun _ t => K.ang t) ε 0 t
@@ -71,14 +74,17 @@ theorem measurable_angularTruncation_ang {K : CollisionKernel 3} (hb : Measurabl
   exact Measurable.ite (measurableSet_lt measurable_const Real.continuous_arccos.measurable) hb
     measurable_const
 
+/-- If `K.ang` is measurable, then `backwardAngular K` is measurable. -/
 theorem measurable_backwardAngular {K : CollisionKernel 3} (hb : Measurable K.ang) :
     Measurable (backwardAngular K) :=
   Measurable.ite (measurableSet_lt measurable_id measurable_const) hb measurable_const
 
+/-- `(K.angularTruncation ε).ang t` is nonnegative. -/
 theorem angularTruncation_ang_nonneg (K : CollisionKernel 3) (ε t : ℝ) :
     0 ≤ (K.angularTruncation ε).ang t :=
   (K.angularTruncation ε).ang_nonneg t
 
+/-- `backwardAngular K t` is nonnegative. -/
 theorem backwardAngular_nonneg (K : CollisionKernel 3) (t : ℝ) : 0 ≤ backwardAngular K t := by
   unfold backwardAngular; split_ifs
   exacts [K.ang_nonneg t, le_rfl]
@@ -125,6 +131,8 @@ theorem lintegral_angular_mul_fst {A : ℝ → ℝ} (hA : Measurable A)
   simp only [inner_div_norm_eq_inner_inv_smul]
   exact lintegral_sphere_eq_angularMass hA he
 
+/-- If `HasAngularTailBound K s C` and `ε ∈ Ioc 0 Real.pi`, then `cutoffAngularMass K ε` is
+bounded above by `C * ENNReal.ofReal (ε ^ (-2 * s))`. -/
 theorem cutoffAngularMass_le {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) {ε : ℝ} (hε : ε ∈ Ioc 0 Real.pi) :
     cutoffAngularMass K ε ≤ C * ENNReal.ofReal (ε ^ (-2 * s)) := by
@@ -143,6 +151,8 @@ theorem cutoffAngularMass_le {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     · simp
   · rw [indicator_of_notMem hθ]; exact zero_le
 
+/-- If `HasAngularTailBound K s C`, then `backwardAngularMass K` is bounded above by `C *
+ENNReal.ofReal ((Real.pi / 2) ^ (-2 * s))`. -/
 theorem backwardAngularMass_le {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) :
     backwardAngularMass K ≤ C * ENNReal.ofReal ((Real.pi / 2) ^ (-2 * s)) := by
@@ -165,20 +175,24 @@ theorem backwardAngularMass_le {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
 
 /-! ### Pointwise bounds -/
 
+/-- Local notation for `(2 * Real.pi) ^ (-((3 : ℕ) : ℝ) / 2)`. -/
 local notation "c₀" => (2 * Real.pi) ^ (-((3 : ℕ) : ℝ) / 2)
 
 /-- The Gaussian weight `⟨v⟩² e^{-|v|²/8}` collecting the `v⋆`-dependence of the error terms. -/
 def cutoffGaussianWeight (v : Vel 3) : ℝ :=
   bracket v ^ 2 * Real.exp (-(‖v‖ ^ 2 / 8))
 
+/-- `cutoffGaussianWeight v` is nonnegative. -/
 theorem cutoffGaussianWeight_nonneg (v : Vel 3) : 0 ≤ cutoffGaussianWeight v := by
   unfold cutoffGaussianWeight; positivity
 
+/-- `cutoffGaussianWeight` is measurable. -/
 theorem measurable_cutoffGaussianWeight : Measurable cutoffGaussianWeight := by
   unfold cutoffGaussianWeight
   have := continuous_bracket (E := Vel 3)
   fun_prop
 
+/-- `∫⁻ v : Vel 3, ENNReal.ofReal (cutoffGaussianWeight v)` is finite. -/
 theorem lintegral_cutoffGaussianWeight_ne_top :
     ∫⁻ v : Vel 3, ENNReal.ofReal (cutoffGaussianWeight v) ≠ ⊤ := by
   obtain ⟨C, hC, hb⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le (E := Vel 3)
@@ -310,6 +324,7 @@ theorem sq_bracket_rpow_mul_exp_le {γ t : ℝ} (hγ : 0 ≤ γ) (hγ' : γ ≤ 
     _ ≤ t ^ (-2 * γ) * 64 := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left h2 htn
     _ = 64 * t ^ (-2 * γ) := mul_comm _ _
 
+/-- If `γ ≤ 1`, then `(bracket v ^ γ) ^ 2` is bounded above by `bracket v ^ 2`. -/
 theorem rpow_sq_le_sq_bracket {γ : ℝ} (hγ' : γ ≤ 1) (v : Vel 3) :
     (bracket v ^ γ) ^ 2 ≤ bracket v ^ 2 :=
   pow_le_pow_left₀ (Real.rpow_nonneg (bracket_pos v).le _)
@@ -374,6 +389,8 @@ variable {J : CollisionKernel 3} (hk : Measurable J.kin) (hb : Measurable J.ang)
 include hk hb
 
 omit hk hb in
+/-- If `J.kin` is measurable and `J.ang` is measurable, then `exchangeParticleLabels` pushes
+`J.collisionMeasure` forward to `J.collisionMeasure`. -/
 private theorem measurePreserving_exchange (hk : Measurable J.kin) (hb : Measurable J.ang) :
     MeasurePreserving exchangeParticleLabels J.collisionMeasure J.collisionMeasure := by
   apply measurePreserving_exchangeParticleLabels_withDensity
@@ -832,6 +849,7 @@ theorem norm_postVel_sub_ge_or {t : ℝ} (ht : t ≤ 1 / 2) (x : Z) :
 
 /-! ### Proposition 4.2 -/
 
+/-- `UnitSphereArea.unitSphereArea (3 - 1)` is positive. -/
 private theorem unitSphereArea_two_pos : 0 < UnitSphereArea.unitSphereArea (3 - 1) := by
   rw [UnitSphereArea.unitSphereArea_eq _ (by omega)]
   exact div_pos (mul_pos two_pos (Real.rpow_pos_of_pos Real.pi_pos _)) (Real.Gamma_pos_of_pos

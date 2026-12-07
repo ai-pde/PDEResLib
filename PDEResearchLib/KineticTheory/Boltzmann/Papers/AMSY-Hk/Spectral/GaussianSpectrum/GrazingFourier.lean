@@ -47,6 +47,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
 
 /-! ### The Maxwell-molecule grazing kernel -/
@@ -59,21 +60,27 @@ def maxwellGrazingKernel (K : CollisionKernel 3) (ε : ℝ) : CollisionKernel 3 
   kin_nonneg _ := zero_le_one
   ang_nonneg := (grazingKernel K ε).ang_nonneg
 
+/-- `(grazingKernel K ε).ang t` is bounded above by `K.ang t`. -/
 theorem grazingKernel_ang_le (K : CollisionKernel 3) (ε t : ℝ) :
     (grazingKernel K ε).ang t ≤ K.ang t := by
   simp only [grazingKernel]
   split_ifs
   exacts [K.ang_nonneg t, le_rfl]
 
+/-- If `θ ∈ Icc 0 Real.pi`, then `(grazingKernel K ε).ang (Real.cos θ)` equals `if ε < θ then 0
+else K.ang (Real.cos θ)`. -/
 theorem grazingKernel_ang_cos {K : CollisionKernel 3} {ε θ : ℝ} (hθ : θ ∈ Icc 0 Real.pi) :
     (grazingKernel K ε).ang (Real.cos θ) = if ε < θ then 0 else K.ang (Real.cos θ) := by
   simp only [grazingKernel, Real.arccos_cos hθ.1 hθ.2]
 
+/-- The Maxwell grazing kernel satisfies the angular tail bound under the stated truncation
+hypotheses. -/
 theorem hasAngularTailBound_maxwellGrazingKernel {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (ε : ℝ) :
     HasAngularTailBound (maxwellGrazingKernel K ε) s C :=
   h.of_ang_le (measurable_grazingKernel_ang ε h.measurable_ang) (grazingKernel_ang_le K ε)
 
+/-- If `ε ≤ Real.pi / 2`, then `maxwellGrazingKernel K ε` is forward supported. -/
 theorem isForwardSupported_maxwellGrazingKernel (K : CollisionKernel 3) {ε : ℝ}
     (hε : ε ≤ Real.pi / 2) : IsForwardSupported (maxwellGrazingKernel K ε) := by
   intro θ hθ
@@ -81,6 +88,9 @@ theorem isForwardSupported_maxwellGrazingKernel (K : CollisionKernel 3) {ε : �
   rw [grazingKernel_ang_cos ⟨by linarith [hθ.1, Real.pi_pos], hθ.2⟩,
     if_pos (hε.trans_lt hθ.1)]
 
+/-- If `∀ θ ∈ Ioc 0 a, c * θ ^ (-1 - 2 * s) ≤ Real.sin θ * K.ang (Real.cos θ)` and `ε ≤ Real.pi`,
+then for every `θ ∈ Ioc 0 (min a ε)`, `c * θ ^ (-1 - 2 * s)` is bounded above by `Real.sin θ ^ (3
+- 2) * (maxwellGrazingKernel K ε).ang (Real.cos θ)`. -/
 theorem maxwellGrazingKernel_lower {K : CollisionKernel 3} {s a c ε : ℝ}
     (hlow : ∀ θ ∈ Ioc 0 a, c * θ ^ (-1 - 2 * s) ≤ Real.sin θ * K.ang (Real.cos θ))
     (hεπ : ε ≤ Real.pi) :
@@ -97,6 +107,8 @@ theorem maxwellGrazingKernel_lower {K : CollisionKernel 3} {s a c ε : ℝ}
 /-- Translate both incoming velocities by `y`. -/
 def translateIncoming (y : Vel 3) (x : Z) : Z := ((x.1.1 + y, x.1.2 + y), x.2)
 
+/-- `postVel (translateIncoming y x).1.1 (translateIncoming y x).1.2 (translateIncoming y x).2`
+equals `postVel x.1.1 x.1.2 x.2 + y`. -/
 theorem postVel_translateIncoming (y : Vel 3) (x : Z) :
     postVel (translateIncoming y x).1.1 (translateIncoming y x).1.2 (translateIncoming y x).2 =
       postVel x.1.1 x.1.2 x.2 + y := by
@@ -165,12 +177,15 @@ theorem ofReal_sq_integral_mul_le {ρ a : Vel 3 → ℝ} (hρm : Measurable ρ) 
 def gaussianMollify (θ : ℝ) (G : Vel 3 → ℝ) (v : Vel 3) : ℝ :=
   ∫ y, maxwellian 1 0 θ y * G (v - y)
 
+/-- `gaussianMollify θ G` equals `(maxwellian 1 0 θ) ⋆[ContinuousLinearMap.mul ℝ ℝ] G`. -/
 theorem gaussianMollify_eq_convolution (θ : ℝ) (G : Vel 3 → ℝ) :
     gaussianMollify θ G = (maxwellian 1 0 θ) ⋆[ContinuousLinearMap.mul ℝ ℝ] G := by
   funext v
   rw [convolution_def]
   rfl
 
+/-- If `0 < θ`, then `maxwellian 1 0 θ v` is bounded above by `(2 * Real.pi * θ) ^ (-((3 : ℕ) : ℝ)
+/ 2)`. -/
 theorem maxwellian_le_const {θ : ℝ} (hθ : 0 < θ) (v : Vel 3) :
     maxwellian 1 0 θ v ≤ (2 * Real.pi * θ) ^ (-((3 : ℕ) : ℝ) / 2) := by
   rw [maxwellian_def, one_mul]
@@ -178,6 +193,8 @@ theorem maxwellian_le_const {θ : ℝ} (hθ : 0 < θ) (v : Vel 3) :
     have : 0 ≤ ‖v - 0‖ ^ 2 / (2 * θ) := by positivity
     linarith [neg_div (2 * θ) (‖v - 0‖ ^ 2)]))
 
+/-- If `0 < θ` and `G` is integrable, then `fun y => maxwellian 1 0 θ y * G (v - y)` is
+integrable. -/
 theorem integrable_mul_comp_sub {θ : ℝ} (hθ : 0 < θ) {G : Vel 3 → ℝ} (hG : Integrable G)
     (v : Vel 3) : Integrable fun y => maxwellian 1 0 θ y * G (v - y) := by
   refine (hG.comp_sub_left v).bdd_mul (c := (2 * Real.pi * θ) ^ (-((3 : ℕ) : ℝ) / 2))
@@ -185,6 +202,7 @@ theorem integrable_mul_comp_sub {θ : ℝ} (hθ : 0 < θ) {G : Vel 3 → ℝ} (h
   rw [Real.norm_of_nonneg (maxwellian_nonneg zero_le_one hθ.le y)]
   exact maxwellian_le_const hθ y
 
+/-- If `0 < θ` and `G` is integrable, then `gaussianMollify θ G` is continuous. -/
 theorem continuous_gaussianMollify {θ : ℝ} (hθ : 0 < θ) {G : Vel 3 → ℝ} (hG : Integrable G) :
     Continuous (gaussianMollify θ G) := by
   rw [gaussianMollify_eq_convolution]
@@ -195,6 +213,7 @@ theorem continuous_gaussianMollify {θ : ℝ} (hθ : 0 < θ) {G : Vel 3 → ℝ}
   rw [Real.norm_of_nonneg (maxwellian_nonneg zero_le_one hθ.le v)]
   exact maxwellian_le_const hθ v
 
+/-- If `0 < θ` and `G` is integrable, then `gaussianMollify θ G` is integrable. -/
 theorem integrable_gaussianMollify {θ : ℝ} (hθ : 0 < θ) {G : Vel 3 → ℝ} (hG : Integrable G) :
     Integrable (gaussianMollify θ G) := by
   rw [gaussianMollify_eq_convolution]
@@ -209,6 +228,8 @@ theorem ofReal_gaussianMollify_sq_le {θ : ℝ} (hθ : 0 < θ) {G : Vel 3 → �
     (maxwellian_nonneg zero_le_one hθ.le) (integral_maxwellian hθ)
     (hGm.comp (measurable_const.sub measurable_id))
 
+/-- Assume `0 < θ`, `G` is measurable, `G` is integrable, and `fun v => G v ^ 2` is integrable.
+Then `fun v => gaussianMollify θ G v ^ 2` is integrable. -/
 theorem integrable_gaussianMollify_sq {θ : ℝ} (hθ : 0 < θ) {G : Vel 3 → ℝ} (hGm : Measurable G)
     (hG : Integrable G) (hG₂ : Integrable fun v => G v ^ 2) :
     Integrable fun v => gaussianMollify θ G v ^ 2 := by
@@ -260,6 +281,8 @@ theorem integrable_exp_neg_mul_norm_sq {b : ℝ} (hb : 0 < b) :
   norm_num
   field_simp
 
+/-- If `0 < θ` and `G` is integrable, then `𝓕 fun v => (gaussianMollify θ G v : ℂ)` is integrable.
+-/
 theorem integrable_fourier_gaussianMollify {θ : ℝ} (hθ : 0 < θ) {G : Vel 3 → ℝ}
     (hG : Integrable G) : Integrable (𝓕 fun v => (gaussianMollify θ G v : ℂ)) := by
   have hb : 0 < 2 * θ * Real.pi ^ 2 := by positivity
@@ -326,9 +349,11 @@ theorem collisionDifferenceEnergyWith_gaussianMollify_le (J : CollisionKernel 3)
 /-- The background `e^{-3|v|²/4}`, narrower than the standard Maxwellian. -/
 def narrowGaussian (v : Vel 3) : ℝ := Real.exp (-(3 / 4 * ‖v‖ ^ 2))
 
+/-- `narrowGaussian` is measurable. -/
 theorem measurable_narrowGaussian : Measurable narrowGaussian := by
   unfold narrowGaussian; fun_prop
 
+/-- `narrowGaussian v` is nonnegative. -/
 theorem narrowGaussian_nonneg (v : Vel 3) : 0 ≤ narrowGaussian v := (Real.exp_pos _).le
 
 /-- The translates of `M_{1,0,1/2} = π^{-3/2} e^{-|v|²}` are below `e^{3|y|²}` times the narrow
@@ -387,6 +412,8 @@ theorem lintegral_maxwellian_mul_exp_le {θ : ℝ} (hθ : 0 < θ) (hθ' : θ ≤
 
 /-! ### The extended Fourier lower bound -/
 
+/-- If `∀ w, m w ≤ m' w`, then `collisionDifferenceEnergyWith J m g` is bounded above by
+`collisionDifferenceEnergyWith J m' g`. -/
 theorem collisionDifferenceEnergyWith_mono_background (J : CollisionKernel 3) {m m' g : Vel 3 → ℝ}
     (hm : ∀ w, m w ≤ m' w) : collisionDifferenceEnergyWith J m g ≤
       collisionDifferenceEnergyWith J m' g :=

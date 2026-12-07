@@ -16,7 +16,10 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
 set_option maxHeartbeats 950000 in
@@ -60,6 +63,8 @@ theorem projectedVelocityDamping_diagonal {m₀ : ℝ≥0} {k : ℝ}
   change ⟪weightedEnergyToRange 0 m₀ k Z, weightedEnergyToRange 0 m₀ k z⟫_ℝ = _
   rw [real_inner_comm, inner_weightedEnergyToRange]
 
+/-- The scalar forward energy inequality bounding the rate-weighted energy, right-hand side, and
+dissipation by growth times energy plus forcing. -/
 irreducible_def polynomialForwardComparison
     (rate energy rhs dissipation growth forcing : ℝ) : Prop :=
   rate * energy + rhs + dissipation ≤ growth * energy + forcing
@@ -104,6 +109,8 @@ def ProjectedPolynomialForwardBound
         0 ≤ projectedViscosity (m₀ := m₀) (k := k) A lam f f →
         projectedPolynomialDiagonalAt A hm hk₀ hs₀ hs hr R M κ lam rate α β C Q g G u 0
 
+/-- `polynomialForwardComparison rate energy (rhs + F) d b F` if and only if
+`polynomialForwardComparison rate energy rhs d b 0`. -/
 private theorem polynomialForwardComparison_add_source (rate energy rhs d b F : ℝ) :
     polynomialForwardComparison rate energy (rhs + F) d b F ↔
       polynomialForwardComparison rate energy rhs d b 0 := by

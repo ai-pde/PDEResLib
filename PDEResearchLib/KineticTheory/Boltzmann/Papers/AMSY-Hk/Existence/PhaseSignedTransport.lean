@@ -15,15 +15,26 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Volume measure on `V`. -/
 local notation "ν" => (volume : Measure V)
+/-- The space of square-integrable functions `Lp ℝ 2 ν`. -/
 local notation "L" => Lp ℝ 2 ν
+/-- The space of square-integrable functions `Lp L 2 μ`. -/
 local notation "P" => Lp L 2 μ
+/-- Local notation for `(some (Sum.inl i) : SpatialDerivative)`. -/
 local notation "a[" i "]" => (some (Sum.inl i) : SpatialDerivative)
 
+/-- Assume `f` is almost everywhere measurable with respect to `Measure.prod μ ν`, `g` is almost
+everywhere measurable with respect to `Measure.prod μ ν`, and `∀ᵐ x ∂μ, ∀ᵐ v ∂ν, f (x, v) = g (x,
+v)`. Then `f` agrees with `g` almost everywhere with respect to `Measure.prod μ ν`. -/
 private theorem ae_eq_prod_of_sections {f g : Position × V → ℝ}
     (hf : AEMeasurable f (Measure.prod μ ν)) (hg : AEMeasurable g (Measure.prod μ ν))
     (h : ∀ᵐ x ∂μ, ∀ᵐ v ∂ν, f (x, v) = g (x, v)) : f =ᵐ[Measure.prod μ ν] g := by
@@ -41,6 +52,9 @@ private theorem ae_eq_prod_of_sections {f g : Position × V → ℝ}
     ((measure_eq_zero_iff_ae_notMem).mp hAz).mono fun _ hz => Classical.not_not.mp hz
   exact hf.ae_eq_mk.trans (hfg.trans hg.ae_eq_mk.symm)
 
+/-- Assume `a` is measurable, `b` is measurable, `∀ᵐ x ∂μ, ∀ᵐ v ∂ν, A x v = a (x, v)`, and `∀ᵐ x
+∂μ, ∀ᵐ v ∂ν, B x v = b (x, v)`. Then `⟪A, B⟫_ℝ` is the integral `∫ v : V, ∫ x : Position, a (x, v)
+* b (x, v)`. -/
 private theorem inner_phase_eq_integral_swapped (A B : P) {a b : Position × V → ℝ}
     (ha : Measurable a) (hb : Measurable b)
     (hA : ∀ᵐ x ∂μ, ∀ᵐ v ∂ν, A x v = a (x, v))
@@ -63,6 +77,8 @@ private theorem inner_phase_eq_integral_swapped (A B : P) {a b : Position × V �
     exact (mul_comm _ _).trans (show uncurry A z * uncurry B z = _ from hz))
   exact h.trans ((integral_prod _ hI).trans (integral_integral_swap hI))
 
+/-- `∫ x : Position, min (finiteSchwartzField D φ x v).re 0 * (finiteSchwartzField D (fun n =>
+SpatialDerivative.symbol a[i] n • φ n) x v).re` vanishes. -/
 private theorem integral_finiteSchwartz_sign_transport (D : Finset Λ) (φ : Λ → S)
     (i : Fin 3) (v : V) :
     ∫ x : Position, min (finiteSchwartzField D φ x v).re 0 *
@@ -112,6 +128,9 @@ private theorem integral_finiteSchwartz_sign_transport (D : Finset Λ) (φ : Λ 
 
 set_option maxHeartbeats 950000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `w ≤ derivativeWeight m₀ k none`, `∀ i : Fin 3, w + 1 ≤ derivativeWeight m₀ k a[i]`,
+and `f.IsReal`. Then `⟪phaseTransport m₀ k w h f, fiberNegativePartL2 (lowerRealPhasePivot hw
+f)⟫_ℝ` vanishes. -/
 theorem phaseTransport_inner_negativePart_eq_zero {m₀ : ℝ≥0} {k w : ℝ}
     (hw : w ≤ derivativeWeight m₀ k none) (h : ∀ i : Fin 3, w + 1 ≤ derivativeWeight m₀ k a[i])
     (f : WeightedJet 0 m₀ k) (hf : f.IsReal) :
@@ -167,6 +186,7 @@ theorem phaseTransport_inner_negativePart_eq_zero {m₀ : ℝ≥0} {k w : ℝ}
   rw [hv, integral_const_mul, integral_finiteSchwartz_sign_transport D φ i v, mul_zero]
   rfl
 
+/-- `fiberNegativePartL2 u - fiberNegativePartL2 (-u)` equals `u`. -/
 private theorem fiberNegativePart_sub_neg (u : P) :
     fiberNegativePartL2 u - fiberNegativePartL2 (-u) = u := by
   apply Lp.ext

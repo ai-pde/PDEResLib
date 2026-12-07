@@ -11,9 +11,13 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : Type*} [Fintype d]
 
+/-- The integer frequency lattice indexed by `d`. -/
 local notation "Λ" => (d → ℤ)
+/-- Local notation for `TorusSobolev.bracket (d := d)`. -/
 local notation "b" => TorusSobolev.bracket (d := d)
 
+/-- If `0 ≤ r` and `0 ≤ t`, then `b n ^ (-2 * r) * b m ^ (-2 * t)` is bounded above by `b n ^ (-2
+* (r + t)) + b m ^ (-2 * (r + t))`. -/
 private theorem inv_power_mul_le_add {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (n m : Λ) :
     b n ^ (-2 * r) * b m ^ (-2 * t) ≤
       b n ^ (-2 * (r + t)) + b m ^ (-2 * (r + t)) := by
@@ -31,6 +35,9 @@ private theorem inv_power_mul_le_add {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (
       _ = b m ^ (-2 * (r + t)) := by rw [← Real.rpow_add hm]; congr 1; ring
       _ ≤ _ := le_add_of_nonneg_left (Real.rpow_nonneg hn.le _)
 
+/-- Assume `0 ≤ r`, `0 ≤ t`, and `(Fintype.card d : ℝ) / 2 < r + t`. Then `(∑ nm ∈ S with nm.1 +
+nm.2 = k, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t))` is bounded above by `2 * ∑' n : Λ, b n ^ (-2 *
+(r + t))`. -/
 private theorem sum_pair_fiber_inv_power_le {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t)
     (hst : (Fintype.card d : ℝ) / 2 < r + t) (S : Finset (Λ × Λ)) (k : Λ) :
     (∑ nm ∈ S with nm.1 + nm.2 = k, b nm.1 ^ (-2 * r) * b nm.2 ^ (-2 * t)) ≤
@@ -142,6 +149,8 @@ theorem exists_finset_sum_frequency_product_le {r t : ℝ} (hr : 0 ≤ r) (ht : 
   exact h'.trans_eq (by ring)
 
 
+/-- `(∫ x : UnitAddTorus d, UnitAddTorus.mFourier n x * UnitAddTorus.mFourier m x *
+UnitAddTorus.mFourier (-k) x)` equals `if n + m = k then 1 else 0`. -/
 private theorem integral_mFourier_triple (n m k : Λ) [DecidableEq Λ] :
     (∫ x : UnitAddTorus d, UnitAddTorus.mFourier n x * UnitAddTorus.mFourier m x *
       UnitAddTorus.mFourier (-k) x) = if n + m = k then 1 else 0 := by

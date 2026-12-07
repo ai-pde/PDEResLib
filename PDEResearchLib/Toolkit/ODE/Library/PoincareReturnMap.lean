@@ -97,6 +97,7 @@ section
 open Set Filter Topology MeasureTheory intervalIntegral
 open scoped RealInnerProductSpace Interval
 
+/-- The real Euclidean space of dimension `2`. -/
 local notation "E2" => EuclideanSpace ℝ (Fin 2)
 
 namespace Library

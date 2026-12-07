@@ -13,9 +13,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "G" => GaussianVelocitySpace 3
+/-- The spatial Gaussian Hilbert space. -/
 local notation "G₂" => GaussianSpatialSpace
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
 /-- The two linearized collision terms tested in a spatial Fourier mode. -/
@@ -28,6 +32,8 @@ def gaussianPhysicalCollisionMoment (K : CollisionKernel 3) (n : Modes)
 
 set_option maxHeartbeats 850000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- On the graph of the Gaussian mode operator the collision pairing equals the physical
+Fourier-mode collision moment. -/
 private theorem gaussianCollision_graphMode_eq_moment {K : CollisionKernel 3}
     {s γ : ℝ} {B : ℝ≥0}
     (hK : NonCutoff.HasAngularTailBound K s B) (hk : Measurable K.kin)

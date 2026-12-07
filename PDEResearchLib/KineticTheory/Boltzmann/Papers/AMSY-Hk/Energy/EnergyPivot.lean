@@ -11,10 +11,14 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
 
+/-- The spatial derivative index associated to an optional second-order index. -/
 private def energyDerivative (a : Option Second) : SpatialDerivative := a.map Sum.inr
 
+/-- The Hilbert product of phase spaces for the undifferentiated and second-order energy
+components. -/
 private abbrev EnergyComponents (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :=
   PiLp 2 (fun a : Option Second => PhaseL2 s (derivativeWeight m₀ k (energyDerivative a)))
 
@@ -28,6 +32,7 @@ def weightedEnergyEmbedding (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     (ContinuousLinearMap.pi fun a : Option Second => WeightedJet.component (energyDerivative a))
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The squared norm of `weightedEnergyEmbedding s m₀ k u` equals `u.energy`. -/
 theorem norm_sq_weightedEnergyEmbedding {s k : ℝ} {m₀ : ℝ≥0} (u : WeightedJet s m₀ k) :
     ‖weightedEnergyEmbedding s m₀ k u‖ ^ 2 = u.energy := by
   rw [PiLp.norm_sq_eq_of_L2]
@@ -37,6 +42,8 @@ theorem norm_sq_weightedEnergyEmbedding {s k : ℝ} {m₀ : ℝ≥0} (u : Weight
 
 set_option maxHeartbeats 420000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `f` belongs to $L^2$ with respect to `ν`, then `fun t => (f t).energy` is integrable with
+respect to `ν`. -/
 theorem WeightedJet.integrable_energy {s k : ℝ} {m₀ : ℝ≥0} {ν : Measure ℝ}
     {f : ℝ → WeightedJet s m₀ k} (hf : MemLp f 2 ν) :
     Integrable (fun t => (f t).energy) ν := by
@@ -45,11 +52,15 @@ theorem WeightedJet.integrable_energy {s k : ℝ} {m₀ : ℝ≥0} {ν : Measure
   simpa only [Function.comp_apply, ENNReal.toReal_ofNat, Real.rpow_ofNat,
     norm_sq_weightedEnergyEmbedding] using h
 
+/-- Assume `0 ≤ a`, `0 ≤ b`, `0 ≤ C`, and `a ^ 2 ≤ C * b ^ 2`. Then `a` is bounded above by `√C *
+b`. -/
 private theorem norm_le_sqrt_mul_of_sq_le {a b C : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hC : 0 ≤ C) (h : a ^ 2 ≤ C * b ^ 2) : a ≤ √C * b := by
   simpa only [Real.sqrt_sq ha, Real.sqrt_mul hC, Real.sqrt_sq hb] using Real.sqrt_le_sqrt h
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- There exists `C : ℝ≥0` such that for every `u : WeightedJet s m₀ k`, the norm of `u` is
+bounded above by `C * ‖weightedEnergyEmbedding s m₀ k u‖`. -/
 private theorem exists_norm_le_weightedEnergyEmbedding (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     ∃ C : ℝ≥0, ∀ u : WeightedJet s m₀ k, ‖u‖ ≤ C * ‖weightedEnergyEmbedding s m₀ k u‖ := by
   obtain ⟨C, hC, h⟩ := exists_norm_sq_le_energy (s := s) (m₀ := m₀) (k := k)
@@ -58,6 +69,7 @@ private theorem exists_norm_le_weightedEnergyEmbedding (s : ℝ) (m₀ : ℝ≥0
   rw [← norm_sq_weightedEnergyEmbedding u] at hsq
   exact norm_le_sqrt_mul_of_sq_le (norm_nonneg u) (norm_nonneg _) (zero_le_one.trans hC) hsq
 
+/-- If `∀ u, ‖u‖ ≤ C * ‖A u‖`, then `A` is antilipschitz with constant `C`. -/
 private theorem antilipschitz_of_le_norm {E F : Type*}
     [NormedAddCommGroup E] [NormedAddCommGroup F] [NormedSpace ℂ E] [NormedSpace ℂ F]
     (A : E →L[ℂ] F) {C : ℝ≥0} (hC : ∀ u, ‖u‖ ≤ C * ‖A u‖) : AntilipschitzWith C A :=
@@ -65,6 +77,8 @@ private theorem antilipschitz_of_le_norm {E F : Type*}
     simpa only [dist_eq_norm, map_sub] using hC (x - y)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- There exists `C : ℝ≥0` such that `weightedEnergyEmbedding s m₀ k` is antilipschitz with
+constant `C`. -/
 theorem exists_antilipschitz_weightedEnergyEmbedding (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     ∃ C : ℝ≥0, AntilipschitzWith C (weightedEnergyEmbedding s m₀ k) := by
   obtain ⟨C, hC⟩ := exists_norm_le_weightedEnergyEmbedding s m₀ k
@@ -77,12 +91,14 @@ def weightedEnergyRange (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Submodule ℂ (En
 
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(weightedEnergyRange s m₀ k : Set (EnergyComponents s m₀ k))` is closed. -/
 theorem isClosed_weightedEnergyRange (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     IsClosed (weightedEnergyRange s m₀ k : Set (EnergyComponents s m₀ k)) := by
   obtain ⟨C, hC⟩ := exists_antilipschitz_weightedEnergyEmbedding s m₀ k
   exact hC.isClosed_range (weightedEnergyEmbedding s m₀ k).lipschitz.uniformContinuous
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `weightedEnergyRange s m₀ k` is complete. -/
 instance weightedEnergyRange_complete (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     CompleteSpace (weightedEnergyRange s m₀ k) :=
   (isClosed_weightedEnergyRange s m₀ k).completeSpace_coe
@@ -95,17 +111,20 @@ def weightedEnergyToRange (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
   (weightedEnergyEmbedding s m₀ k).codRestrict _ (fun u => ⟨u, rfl⟩)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `weightedEnergyToRange s m₀ k` is surjective. -/
 theorem weightedEnergyToRange_surjective (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     Function.Surjective (weightedEnergyToRange s m₀ k) := by
   rintro ⟨y, u, hu⟩
   exact ⟨u, Subtype.ext hu⟩
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The squared norm of `weightedEnergyToRange s m₀ k u` equals `u.energy`. -/
 theorem norm_sq_weightedEnergyToRange {s k : ℝ} {m₀ : ℝ≥0} (u : WeightedJet s m₀ k) :
     ‖weightedEnergyToRange s m₀ k u‖ ^ 2 = u.energy :=
   norm_sq_weightedEnergyEmbedding u
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℂ` on `weightedEnergyRange s m₀ k`. -/
 instance weightedEnergyRange_complex_inner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℂ (weightedEnergyRange s m₀ k) := by
   letI (a : Option Second) : InnerProductSpace ℂ
@@ -114,6 +133,7 @@ instance weightedEnergyRange_complex_inner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) 
   exact Submodule.innerProductSpace _
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `weightedEnergyRange s m₀ k`. -/
 instance weightedEnergyRange_real_inner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (weightedEnergyRange s m₀ k) := InnerProductSpace.complexToReal
 
@@ -134,6 +154,7 @@ theorem inner_weightedEnergyToRange {s k : ℝ} {m₀ : ℝ≥0} (f g : Weighted
 namespace PhaseReal
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `WeightedJet s m₀ k`. -/
 scoped instance phaseNormedSpaceReal (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedSpace ℝ (WeightedJet s m₀ k) :=
   NormedSpace.restrictScalars ℝ ℂ (WeightedJet s m₀ k)
@@ -183,6 +204,7 @@ variable {V H : Type*}
 def projectedEnergyRange (J : V →L[ℝ] H) : Submodule ℝ H :=
   J.toLinearMap.range.topologicalClosure
 
+/-- `projectedEnergyRange J` is complete. -/
 instance projectedEnergyRange_complete (J : V →L[ℝ] H) :
     CompleteSpace (projectedEnergyRange J) :=
   J.toLinearMap.range.isClosed_topologicalClosure.completeSpace_coe

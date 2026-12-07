@@ -22,8 +22,11 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
 
 /-- A bounded coercive bilinear form. -/
 structure EllipticForm (a : V →L[ℝ] V →L[ℝ] ℝ) (M α : ℝ) : Prop where
+  /-- The elliptic form is bounded by `M` times the product of the two norms. -/
   bound : ∀ u v, |a u v| ≤ M * ‖u‖ * ‖v‖
+  /-- The diagonal of the elliptic form controls the squared energy norm with coefficient `α`. -/
   coercive : ∀ v, α * ‖v‖ ^ 2 ≤ a v v
+  /-- The coercivity coefficient is strictly positive. -/
   α_pos : 0 < α
 
 omit [CompleteSpace V] in

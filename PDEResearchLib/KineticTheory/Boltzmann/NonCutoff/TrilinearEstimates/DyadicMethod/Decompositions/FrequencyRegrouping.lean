@@ -88,6 +88,10 @@ theorem sum_frequencyInteraction_three {E : Type*} [AddCommMonoid E]
   intro m _
   by_cases hm : m + 10 < p <;> simp [hm]
 
+/-- Assume `K` is forward supported, `AnnularCutoff.IsProfile ρ`, and `fourierCollisionDensity K F
+G H T` is integrable with respect to `volume.prod ((sphereMeasure d).prod volume)`. Then
+`localizedFourierCollisionDensity χ K ρ F G H T p l m` is integrable with respect to `volume.prod
+((sphereMeasure d).prod volume)`. -/
 private theorem integrable_localized_fourier_density {d : ℕ}
     (χ : Besov.Cutoff (Vel d)) (K : CollisionKernel d) (hforward : NonCutoff.IsForwardSupported K)
     {ρ : ℝ → ℝ} (hρ : AnnularCutoff.IsProfile ρ) (F G H T : Vel d → ℂ)

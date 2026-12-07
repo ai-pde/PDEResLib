@@ -45,6 +45,8 @@ theorem integrable_form_apply {u : ℝ → V} (hu : MemLp u 2 (volume.restrict (
   calc |a t (u t) (v t)| ≤ M * ‖u t‖ * ‖v t‖ := ha.bound t (u t) (v t)
     _ = M * (‖u t‖ * ‖v t‖) := by ring
 
+/-- Testing the parabolic form on a square-integrable energy-space path and a fixed vector gives
+an integrable time function. -/
 theorem integrable_form_apply_const {u : ℝ → V}
     (hu : MemLp u 2 (volume.restrict (Ioc (0 : ℝ) T)))
     (ha : ParabolicForm G a M θ γ) (v : V) :

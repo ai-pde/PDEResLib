@@ -11,6 +11,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff KineticTheory.AveragingLemma
 
+/-- The Gaussian velocity space in dimension three. -/
 local notation "V" => GaussianVelocitySpace 3
 
 set_option maxHeartbeats 850000 in

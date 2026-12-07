@@ -31,9 +31,16 @@ kinetic framework: `φ₁ ≍ ⟨X⟩`, `|∇φ₁| ≲ 1`, `|D^α_X φ₁| ≲_
 structure SpatialWeight where
   /-- The weight `φ₁`. -/
   φ : Vel 3 → ℝ
+  /-- `φ` is smooth. -/
   contDiff : ContDiff ℝ ∞ φ
+  /-- For every `X Y : Vel 3`, if the norm of `X` equals the norm of `Y`, then `φ X` equals `φ Y`.
+  -/
   radial : ∀ X Y : Vel 3, ‖X‖ = ‖Y‖ → φ X = φ Y
+  /-- There exists `c C : ℝ` such that `c` is positive and for every `X`, `c * bracket X` is
+  bounded above by `φ X` and `φ X` is bounded above by `C * bracket X`. -/
   comparable : ∃ c C : ℝ, 0 < c ∧ ∀ X, c * bracket X ≤ φ X ∧ φ X ≤ C * bracket X
+  /-- For every `k : ℕ`, there exists `C : ℝ` such that for every `X`, the norm of `iteratedFDeriv
+  ℝ k φ X` is bounded above by `C * φ X ^ (1 - (k : ℝ))`. -/
   deriv_le : ∀ k : ℕ, ∃ C : ℝ, ∀ X, ‖iteratedFDeriv ℝ k φ X‖ ≤ C * φ X ^ (1 - (k : ℝ))
   /-- BCGJVY (4.4b), `X·∇log φ₁ = 1 + O(⟨X⟩⁻¹)`, in the form `|X·∇φ − φ| ≤ C`. Needed for
   (C.10): without it, `φ = ⟨X⟩(2 + sin log⟨X⟩)` satisfies the other fields but violates (C.10). -/
@@ -133,6 +140,8 @@ namespace Background.LapAux
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+/-- The iterated Laplacian of `(fun _ : Vel 3 => (0 : F))` at order `k` is given pointwise by `fun
+_ => 0`. -/
 theorem lapIter_zero (k : ℕ) : lapIter k (fun _ : Vel 3 => (0 : F)) = fun _ => 0 :=
   Function.iterate_fixed (f := fun g : Vel 3 → F => Δ g) InnerProductSpace.laplacian_const k
 
@@ -146,15 +155,18 @@ theorem laplacian_eq_sum {f : Vel 3 → F} :
   simp only [iteratedFDeriv_two_apply, EuclideanSpace.basisFun_apply]
   rfl
 
+/-- If `f` is smooth, then `Δ f` is smooth. -/
 theorem contDiff_laplacian {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (Δ f) := by
   rw [laplacian_eq_sum]
   have h2 : ContDiff ℝ ∞ (fderiv ℝ (fderiv ℝ f)) :=
     (hf.fderiv_right (m := ∞) le_rfl).fderiv_right (m := ∞) le_rfl
   exact ContDiff.sum fun i _ => (h2.clm_apply contDiff_const).clm_apply contDiff_const
 
+/-- The iterated Laplacian of `f` at order `k + 1` equals `Δ (lapIter k f)`. -/
 theorem lapIter_succ (k : ℕ) (f : Vel 3 → F) : lapIter (k + 1) f = Δ (lapIter k f) :=
   Function.iterate_succ_apply' _ _ _
 
+/-- If `f` is smooth, then the iterated Laplacian of `f` at order `k` is smooth. -/
 theorem contDiff_lapIter {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k : ℕ) :
     ContDiff ℝ ∞ (lapIter k f) := by
   induction k with
@@ -162,6 +174,8 @@ theorem contDiff_lapIter {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k : ℕ) :
   | succ k ih => rw [lapIter_succ]; exact contDiff_laplacian ih
 
 
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ j (Δ f) x` is bounded above by `3 *
+‖iteratedFDeriv ℝ (j + 2) f x‖`. -/
 theorem norm_iteratedFDeriv_laplacian_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (j : ℕ)
     (x : Vel 3) :
     ‖iteratedFDeriv ℝ j (Δ f) x‖ ≤ 3 * ‖iteratedFDeriv ℝ (j + 2) f x‖ := by
@@ -188,6 +202,8 @@ theorem norm_iteratedFDeriv_laplacian_le {f : Vel 3 → F} (hf : ContDiff ℝ �
   calc _ ≤ ∑ _i : Fin 3, ‖iteratedFDeriv ℝ (j + 2) f x‖ := Finset.sum_le_sum fun i _ => hb i
     _ = _ := by simp
 
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ j (lapIter k f) x` is bounded above by `3
+^ k * ‖iteratedFDeriv ℝ (j + 2 * k) f x‖`. -/
 theorem norm_iteratedFDeriv_lapIter_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k j : ℕ)
     (x : Vel 3) :
     ‖iteratedFDeriv ℝ j (lapIter k f) x‖ ≤ 3 ^ k * ‖iteratedFDeriv ℝ (j + 2 * k) f x‖ := by
@@ -200,6 +216,8 @@ theorem norm_iteratedFDeriv_lapIter_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ 
     rw [show j + 2 + 2 * k = j + 2 * (k + 1) by ring] at h
     rw [pow_succ]; nlinarith [norm_nonneg (iteratedFDeriv ℝ (j + 2 * (k + 1)) f x)]
 
+/-- If `f` is smooth, then the norm of `lapIter k f x` is bounded above by `3 ^ k *
+‖iteratedFDeriv ℝ (2 * k) f x‖`. -/
 theorem norm_lapIter_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k : ℕ) (x : Vel 3) :
     ‖lapIter k f x‖ ≤ 3 ^ k * ‖iteratedFDeriv ℝ (2 * k) f x‖ := by
   have h := norm_iteratedFDeriv_lapIter_le hf k 0 x
@@ -241,6 +259,8 @@ def IsMacroRegular (η : ℝ) (W : MacroField) : Prop :=
 
 namespace PhaseCalc
 
+/-- If `p.1.abs + p.2.abs = n`, then the absolute value of `B'.Dab Wt s p.1 p.2 f X V` is bounded
+above by `∑ q ∈ miPairs n, if q.1.abs + q.2.abs = n then |B'.Dab Wt s q.1 q.2 f X V| else 0`. -/
 theorem abs_Dab_le_sum {B' : Background} {Wt : SpatialWeight} {s : ℝ} {f : PhaseFn}
     {X V : Vel 3} {n : ℕ} {p : MI × MI} (hp : p.1.abs + p.2.abs = n) :
     |B'.Dab Wt s p.1 p.2 f X V| ≤ ∑ q ∈ miPairs n, if q.1.abs + q.2.abs = n then

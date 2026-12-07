@@ -50,18 +50,25 @@ namespace ConvexIntegration
 /-- The open time interval `I_σ = (σ, 1 - σ)`. -/
 def Iσ (σ : ℝ) : Set ℝ := Ioo σ (1 - σ)
 
+/-- `t` belongs to `Iσ σ` if and only if `σ` is strictly less than `t` and `t` is strictly less
+than `1 - σ`. -/
 lemma mem_Iσ {σ t : ℝ} : t ∈ Iσ σ ↔ σ < t ∧ t < 1 - σ := Iff.rfl
 
+/-- `Iσ σ` is open. -/
 lemma isOpen_Iσ (σ : ℝ) : IsOpen (Iσ σ) := isOpen_Ioo
 
+/-- If `σ ≤ σ'`, then `Iσ σ'` is contained in `Iσ σ`. -/
 lemma Iσ_subset_Iσ {σ σ' : ℝ} (h : σ ≤ σ') : Iσ σ' ⊆ Iσ σ :=
   fun _ ht => ⟨h.trans_lt ht.1, ht.2.trans_le (by linarith)⟩
 
+/-- If `1 / 2 ≤ σ`, then `Iσ σ` is empty. -/
 lemma Iσ_eq_empty {σ : ℝ} (h : 1 / 2 ≤ σ) : Iσ σ = ∅ := Ioo_eq_empty (by linarith)
 
+/-- If `0 ≤ σ`, then `Iσ σ` is contained in `Ioo 0 1`. -/
 lemma Iσ_subset_Ioo {σ : ℝ} (h : 0 ≤ σ) : Iσ σ ⊆ Ioo 0 1 :=
   fun _ ht => ⟨h.trans_lt ht.1, ht.2.trans_le (by linarith)⟩
 
+/-- `t` belongs to `Iσ σ` if and only if `σ` is strictly less than `min t (1 - t)`. -/
 lemma mem_Iσ_iff_lt_min {σ t : ℝ} : t ∈ Iσ σ ↔ σ < min t (1 - t) := by
   rw [mem_Iσ, lt_min_iff]
   constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by linarith⟩
@@ -69,53 +76,73 @@ lemma mem_Iσ_iff_lt_min {σ t : ℝ} : t ∈ Iσ σ ↔ σ < min t (1 - t) := b
 /-- The dyadic scale `dyad q = 2^{-q}` (the `δ_q = σ_q` of the paper). -/
 noncomputable def dyad (q : ℕ) : ℝ := (1 / 2 : ℝ) ^ q
 
+/-- `dyad q` is positive. -/
 lemma dyad_pos (q : ℕ) : 0 < dyad q := pow_pos (by norm_num) q
 
+/-- `dyad q` is bounded above by `1`. -/
 lemma dyad_le_one (q : ℕ) : dyad q ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
 
+/-- `dyad 0` equals one. -/
 @[simp] lemma dyad_zero : dyad 0 = 1 := pow_zero _
 
+/-- `dyad 1` equals `1 / 2`. -/
 lemma dyad_one : dyad 1 = 1 / 2 := pow_one _
 
+/-- `dyad (q + 1)` equals `dyad q / 2`. -/
 lemma dyad_succ (q : ℕ) : dyad (q + 1) = dyad q / 2 := by
   simp only [dyad, pow_succ]; ring
 
+/-- `dyad (q + 1)` is bounded above by `dyad q`. -/
 lemma dyad_succ_le (q : ℕ) : dyad (q + 1) ≤ dyad q := by
   rw [dyad_succ]; linarith [dyad_pos q]
 
+/-- `dyad` is antitone. -/
 lemma dyad_antitone : Antitone dyad := antitone_nat_of_succ_le dyad_succ_le
 
+/-- `dyad q ^ c` equals `((1 / 2 : ℝ) ^ c) ^ q`. -/
 lemma dyad_rpow (q : ℕ) (c : ℝ) : dyad q ^ c = ((1 / 2 : ℝ) ^ c) ^ q := by
   rw [dyad, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), mul_comm,
     Real.rpow_mul (by norm_num), Real.rpow_natCast]
 
+/-- `dyad` converges to `0` at infinity. -/
 lemma tendsto_dyad : Tendsto dyad atTop (𝓝 0) :=
   tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
 
+/-- If `0 < m`, then there exists `q` such that `dyad q` is strictly less than `m`. -/
 lemma exists_dyad_lt {m : ℝ} (hm : 0 < m) : ∃ q, dyad q < m :=
   (tendsto_dyad.eventually (gt_mem_nhds hm)).exists
 
 /-- The intervals `J q = I_{2^{-q}} = (2^{-q}, 1 - 2^{-q})` (the `I_q` of the paper). -/
 def J (q : ℕ) : Set ℝ := Iσ (dyad q)
 
+/-- `t` belongs to `J q` if and only if `dyad q` is strictly less than `t` and `t` is strictly
+less than `1 - dyad q`. -/
 lemma mem_J {q : ℕ} {t : ℝ} : t ∈ J q ↔ dyad q < t ∧ t < 1 - dyad q := Iff.rfl
 
+/-- `t` belongs to `J q` if and only if `dyad q` is strictly less than `min t (1 - t)`. -/
 lemma mem_J_iff_lt_min {q : ℕ} {t : ℝ} : t ∈ J q ↔ dyad q < min t (1 - t) := mem_Iσ_iff_lt_min
 
+/-- `J` is monotone. -/
 lemma J_mono : Monotone J := fun _ _ h => Iσ_subset_Iσ (dyad_antitone h)
 
+/-- `J q` is open. -/
 lemma isOpen_J (q : ℕ) : IsOpen (J q) := isOpen_Ioo
 
+/-- `J 0` is empty. -/
 lemma J_zero : J 0 = ∅ := Iσ_eq_empty (by rw [dyad_zero]; norm_num)
 
+/-- `J 1` is empty. -/
 lemma J_one : J 1 = ∅ := Iσ_eq_empty (by rw [dyad_one])
 
+/-- `J q` is contained in `Ioo 0 1`. -/
 lemma J_subset_Ioo (q : ℕ) : J q ⊆ Ioo 0 1 := Iσ_subset_Ioo (dyad_pos q).le
 
+/-- If `t ∈ Ioo 0 1`, then there exists `q` such that `t` belongs to `J q`. -/
 lemma exists_mem_J {t : ℝ} (ht : t ∈ Ioo 0 1) : ∃ q, t ∈ J q := by
   obtain ⟨q, hq⟩ := exists_dyad_lt (lt_min ht.1 (by linarith [ht.2]) : 0 < min t (1 - t))
   exact ⟨q, mem_J_iff_lt_min.2 hq⟩
 
+/-- `⋃ q, J q` equals `Ioo 0 1`. -/
 lemma iUnion_J : ⋃ q, J q = Ioo 0 1 := by
   ext t
   simp only [mem_iUnion]
@@ -128,19 +155,24 @@ lemma Iσ_dyad_half (q : ℕ) : Iσ (dyad (q + 1) / 2) = J (q + 1 + 1) := by
 /-- The geometric ratio `ratio c = 2^{-c}`, so that `dyad q ^ c = ratio c ^ q`. -/
 noncomputable def ratio (c : ℝ) : ℝ := (1 / 2 : ℝ) ^ c
 
+/-- `ratio c` is positive. -/
 lemma ratio_pos (c : ℝ) : 0 < ratio c := Real.rpow_pos_of_pos (by norm_num) c
 
+/-- If `0 < c`, then `ratio c` is strictly less than `1`. -/
 lemma ratio_lt_one {c : ℝ} (hc : 0 < c) : ratio c < 1 :=
   Real.rpow_lt_one (by norm_num) (by norm_num) hc
 
+/-- `dyad q ^ c` equals `ratio c ^ q`. -/
 lemma dyad_rpow_eq (q : ℕ) (c : ℝ) : dyad q ^ c = ratio c ^ q := dyad_rpow q c
 
+/-- If `0 < c`, then the map `fun q => dyad (q + 1) ^ c` is summable. -/
 lemma summable_dyad_rpow {c : ℝ} (hc : 0 < c) : Summable fun q => dyad (q + 1) ^ c := by
   have : (fun q => dyad (q + 1) ^ c) = fun q => ratio c * ratio c ^ q := by
     funext q; rw [dyad_rpow_eq, pow_succ, mul_comm]
   rw [this]
   exact (summable_geometric_of_lt_one (ratio_pos c).le (ratio_lt_one hc)).mul_left _
 
+/-- If `0 < c`, then `∑' q, dyad (q + 1) ^ c` is bounded above by `(1 - ratio c)⁻¹`. -/
 lemma tsum_dyad_rpow_le {c : ℝ} (hc : 0 < c) : ∑' q, dyad (q + 1) ^ c ≤ (1 - ratio c)⁻¹ := by
   have h0 := (ratio_pos c).le
   have h1 := ratio_lt_one hc
@@ -212,18 +244,30 @@ variable {X : Type*} [NormedAddCommGroup X]
 on `J q` the increment is `≤ K 2^{-(q+1)c}`, on `J (q+1) \ J q` it is `≤ K (D t + 2^{-(q+1)})^c`,
 on `J (q+2) \ J (q+1)` it is `≤ K (D t)^c`, and outside `J (q+2)` it vanishes. -/
 structure DyadicIncrements (G : ℕ → ℝ → X) (D : ℝ → ℝ) (K c : ℝ) : Prop where
+  /-- `K` is nonnegative. -/
   K_nonneg : 0 ≤ K
+  /-- `c` is positive. -/
   c_pos : 0 < c
+  /-- For every `t`, `D t` is nonnegative. -/
   D_nonneg : ∀ t, 0 ≤ D t
+  /-- For every `q`, for every `t ∈ J q`, the norm of `G (q + 1) t - G q t` is bounded above by `K
+  * dyad (q + 1) ^ c`. -/
   on : ∀ q, ∀ t ∈ J q, ‖G (q + 1) t - G q t‖ ≤ K * dyad (q + 1) ^ c
+  /-- For every `q`, for every `t ∈ J (q + 1)`, if `t` lies outside `J q`, then the norm of `G (q
+  + 1) t - G q t` is bounded above by `K * (D t + dyad (q + 1)) ^ c`. -/
   mid : ∀ q, ∀ t ∈ J (q + 1), t ∉ J q → ‖G (q + 1) t - G q t‖ ≤ K * (D t + dyad (q + 1)) ^ c
+  /-- For every `q`, for every `t ∈ J (q + 2)`, if `t` lies outside `J (q + 1)`, then the norm of
+  `G (q + 1) t - G q t` is bounded above by `K * D t ^ c`. -/
   out : ∀ q, ∀ t ∈ J (q + 2), t ∉ J (q + 1) → ‖G (q + 1) t - G q t‖ ≤ K * D t ^ c
+  /-- For every `q`, for every `t ∉ J (q + 2)`, `G (q + 1) t` equals `G q t`. -/
   eq : ∀ q, ∀ t ∉ J (q + 2), G (q + 1) t = G q t
 
 namespace DyadicIncrements
 
 variable {G : ℕ → ℝ → X} {D : ℝ → ℝ} {K c : ℝ}
 
+/-- Geometrically decaying dyadic increment bounds give locally summable increments on the
+intervals `J`. -/
 lemma locallySummableIncrements (h : DyadicIncrements G D K c) :
     LocallySummableIncrements G J fun q => K * dyad (q + 1) ^ c where
   mono := J_mono
@@ -236,6 +280,8 @@ noncomputable def bound (D : ℝ → ℝ) (K c : ℝ) (t : ℝ) (q : ℕ) : ℝ 
     + (if t ∈ J (q + 1) ∧ t ∉ J q then K * (D t + dyad (q + 1)) ^ c else 0)
     + (if t ∈ J (q + 2) ∧ t ∉ J (q + 1) then K * D t ^ c else 0)
 
+/-- If `DyadicIncrements G D K c`, then the norm of `G (q + 1) t - G q t` is bounded above by
+`bound D K c t q`. -/
 lemma norm_sub_le_bound (h : DyadicIncrements G D K c) (q : ℕ) (t : ℝ) :
     ‖G (q + 1) t - G q t‖ ≤ bound D K c t q := by
   have h1 : 0 ≤ K * dyad (q + 1) ^ c :=
@@ -259,6 +305,7 @@ lemma norm_sub_le_bound (h : DyadicIncrements G D K c) (q : ℕ) (t : ℝ) :
       if_neg fun h' => hq2 h'.1]
     simp
 
+/-- If `DyadicIncrements G D K c`, then `bound D K c t q` is nonnegative. -/
 lemma bound_nonneg (h : DyadicIncrements G D K c) (t : ℝ) (q : ℕ) : 0 ≤ bound D K c t q :=
   (norm_nonneg _).trans (h.norm_sub_le_bound q t)
 
@@ -452,12 +499,19 @@ structure Scheme (S X Y Z : Type*) [NormedAddCommGroup X] [NormedAddCommGroup Y]
   w : S → ℝ → Z
   /-- the size of the defect, `‖R(t)‖_{L¹}` in the paper -/
   defect : S → ℝ → ℝ
+  /-- For every `s t`, `defect s t` is nonnegative. -/
   defect_nonneg : ∀ s t, 0 ≤ defect s t
+  /-- The common constant in the density and velocity increment estimates. -/
   M : ℝ
+  /-- `M` is positive. -/
   M_pos : 0 < M
+  /-- The power of the previous defect in the density increment bound. -/
   a : ℝ
+  /-- `a` is positive. -/
   a_pos : 0 < a
+  /-- The power of the previous defect in the velocity increment bound. -/
   b : ℝ
+  /-- `b` is positive. -/
   b_pos : 0 < b
 
 namespace Scheme
@@ -468,14 +522,25 @@ variable (sch : Scheme S X Y Z)
 /-- The estimates (26a)–(26d) of Proposition 3.1 for one step `s₀ ↦ s₁` with parameters
 `η, δ, σ`. -/
 structure StepEstimates (η δ σ : ℝ) (s₀ s₁ : S) : Prop where
+  /-- For every `t ∈ Iσ (σ / 2)`, the norm of `sch.ρ s₁ t - sch.ρ s₀ t` is bounded above by `sch.M
+  * η * sch.defect s₀ t ^ sch.a`. -/
   ρ_le : ∀ t ∈ Iσ (σ / 2), ‖sch.ρ s₁ t - sch.ρ s₀ t‖ ≤ sch.M * η * sch.defect s₀ t ^ sch.a
+  /-- For every `t ∉ Iσ (σ / 2)`, `sch.ρ s₁ t` equals `sch.ρ s₀ t`. -/
   ρ_eq : ∀ t ∉ Iσ (σ / 2), sch.ρ s₁ t = sch.ρ s₀ t
+  /-- For every `t ∈ Iσ (σ / 2)`, the norm of `sch.u s₁ t - sch.u s₀ t` is bounded above by `sch.M
+  * η⁻¹ * sch.defect s₀ t ^ sch.b`. -/
   u_le : ∀ t ∈ Iσ (σ / 2), ‖sch.u s₁ t - sch.u s₀ t‖ ≤ sch.M * η⁻¹ * sch.defect s₀ t ^ sch.b
+  /-- For every `t ∉ Iσ (σ / 2)`, `sch.u s₁ t` equals `sch.u s₀ t`. -/
   u_eq : ∀ t ∉ Iσ (σ / 2), sch.u s₁ t = sch.u s₀ t
+  /-- For every `t`, the norm of `sch.w s₁ t - sch.w s₀ t` is bounded above by `δ`. -/
   w_le : ∀ t, ‖sch.w s₁ t - sch.w s₀ t‖ ≤ δ
+  /-- For every `t ∉ Iσ (σ / 2)`, `sch.w s₁ t` equals `sch.w s₀ t`. -/
   w_eq : ∀ t ∉ Iσ (σ / 2), sch.w s₁ t = sch.w s₀ t
+  /-- For every `t ∈ Iσ σ`, `sch.defect s₁ t` is bounded above by `δ`. -/
   defect_le : ∀ t ∈ Iσ σ, sch.defect s₁ t ≤ δ
+  /-- For every `t ∈ Iσ (σ / 2)`, `sch.defect s₁ t` is bounded above by `sch.defect s₀ t + δ`. -/
   defect_le_add : ∀ t ∈ Iσ (σ / 2), sch.defect s₁ t ≤ sch.defect s₀ t + δ
+  /-- For every `t ∉ Iσ (σ / 2)`, `sch.defect s₁ t` is bounded above by `sch.defect s₀ t`. -/
   defect_le_self : ∀ t ∉ Iσ (σ / 2), sch.defect s₁ t ≤ sch.defect s₀ t
 
 /-- Proposition 3.1: every state can be improved with the estimates `StepEstimates`. -/
@@ -492,6 +557,8 @@ variable (hs : sch.HasStep) {η : ℝ} (hη : 0 < η)
 noncomputable def next (q : ℕ) (s : S) : S :=
   Classical.choose (hs hη (dyad_pos (q + 2)) (dyad_pos (q + 1)) s)
 
+/-- Consecutive states of the dyadic iteration satisfy the one-step estimates for the
+corresponding dyadic tolerances. -/
 lemma next_spec (q : ℕ) (s : S) :
     sch.StepEstimates η (dyad (q + 2)) (dyad (q + 1)) s (next hs hη q s) :=
   Classical.choose_spec (hs hη (dyad_pos (q + 2)) (dyad_pos (q + 1)) s)
@@ -501,18 +568,26 @@ noncomputable def seq (s₀ : S) : ℕ → S
   | 0 => s₀
   | q + 1 => next hs hη q (seq s₀ q)
 
+/-- `seq hs hη s₀ 0` equals `s₀`. -/
 @[simp] lemma seq_zero (s₀ : S) : seq hs hη s₀ 0 = s₀ := rfl
 
+/-- `seq hs hη s₀ (q + 1)` equals `next hs hη q (seq hs hη s₀ q)`. -/
 lemma seq_succ (s₀ : S) (q : ℕ) : seq hs hη s₀ (q + 1) = next hs hη q (seq hs hη s₀ q) := rfl
 
+/-- Consecutive states of the dyadic iteration satisfy the one-step estimates for the
+corresponding dyadic tolerances. -/
 lemma seq_succ_spec (s₀ : S) (q : ℕ) :
     sch.StepEstimates η (dyad (q + 2)) (dyad (q + 1)) (seq hs hη s₀ q) (seq hs hη s₀ (q + 1)) :=
   next_spec hs hη q _
 
 /-- The inductive defect estimates (28d). -/
 structure DefectEstimates (s₀ : S) (q : ℕ) (s : S) : Prop where
+  /-- For every `t ∈ J q`, `sch.defect s t` is bounded above by `dyad (q + 1)`. -/
   on : ∀ t ∈ J q, sch.defect s t ≤ dyad (q + 1)
+  /-- For every `t ∈ J (q + 1)`, if `t` lies outside `J q`, then `sch.defect s t` is bounded above
+  by `sch.defect s₀ t + dyad (q + 1)`. -/
   mid : ∀ t ∈ J (q + 1), t ∉ J q → sch.defect s t ≤ sch.defect s₀ t + dyad (q + 1)
+  /-- For every `t ∉ J (q + 1)`, `sch.defect s t` is bounded above by `sch.defect s₀ t`. -/
   off : ∀ t ∉ J (q + 1), sch.defect s t ≤ sch.defect s₀ t
 
 /-- Lemma 3.2, estimate (28d). -/
@@ -632,15 +707,21 @@ variable [CompleteSpace X]
 /-- The limiting density `ρ_∞ = lim_q ρ(s_q)`. -/
 noncomputable def limitρ : ℝ → X := limit fun q => sch.ρ (seq hs hη s₀ q)
 
+/-- If `t ∈ Ioo 0 1`, then the map `fun q => sch.ρ (seq hs hη s₀ q) t` converges to `limitρ hs hη
+s₀ t` at infinity. -/
 theorem tendsto_limitρ {t : ℝ} (ht : t ∈ Ioo 0 1) :
     Tendsto (fun q => sch.ρ (seq hs hη s₀ q) t) atTop (𝓝 (limitρ hs hη s₀ t)) :=
   (dyadicIncrements_ρ hs hη s₀).tendsto_limit ht
 
+/-- The map `fun q => sch.ρ (seq hs hη s₀ q)` converges locally uniformly to `limitρ hs hη s₀` on
+`Ioo 0 1` along `atTop`. -/
 theorem tendstoLocallyUniformlyOn_ρ :
     TendstoLocallyUniformlyOn (fun q => sch.ρ (seq hs hη s₀ q)) (limitρ hs hη s₀) atTop
       (Ioo 0 1) :=
   (dyadicIncrements_ρ hs hη s₀).tendstoLocallyUniformlyOn
 
+/-- If `∀ q, ContinuousOn (sch.ρ (seq hs hη s₀ q)) (Ioo 0 1)`, then `limitρ hs hη s₀` is
+continuous on `Ioo 0 1`. -/
 theorem continuousOn_limitρ (hρ : ∀ q, ContinuousOn (sch.ρ (seq hs hη s₀ q)) (Ioo 0 1)) :
     ContinuousOn (limitρ hs hη s₀) (Ioo 0 1) :=
   (dyadicIncrements_ρ hs hη s₀).continuousOn_limit hρ
@@ -668,24 +749,34 @@ variable [CompleteSpace Y]
 /-- The limiting field `u_∞ = lim_q u(s_q)` (in the first norm). -/
 noncomputable def limitu : ℝ → Y := limit fun q => sch.u (seq hs hη s₀ q)
 
+/-- If `t ∈ Ioo 0 1`, then the map `fun q => sch.u (seq hs hη s₀ q) t` converges to `limitu hs hη
+s₀ t` at infinity. -/
 theorem tendsto_limitu {t : ℝ} (ht : t ∈ Ioo 0 1) :
     Tendsto (fun q => sch.u (seq hs hη s₀ q) t) atTop (𝓝 (limitu hs hη s₀ t)) :=
   (dyadicIncrements_u hs hη s₀).tendsto_limit ht
 
+/-- The map `fun q => sch.u (seq hs hη s₀ q)` converges locally uniformly to `limitu hs hη s₀` on
+`Ioo 0 1` along `atTop`. -/
 theorem tendstoLocallyUniformlyOn_u :
     TendstoLocallyUniformlyOn (fun q => sch.u (seq hs hη s₀ q)) (limitu hs hη s₀) atTop
       (Ioo 0 1) :=
   (dyadicIncrements_u hs hη s₀).tendstoLocallyUniformlyOn
 
+/-- If `∀ q, ContinuousOn (sch.u (seq hs hη s₀ q)) (Ioo 0 1)`, then `limitu hs hη s₀` is
+continuous on `Ioo 0 1`. -/
 theorem continuousOn_limitu (hu : ∀ q, ContinuousOn (sch.u (seq hs hη s₀ q)) (Ioo 0 1)) :
     ContinuousOn (limitu hs hη s₀) (Ioo 0 1) :=
   (dyadicIncrements_u hs hη s₀).continuousOn_limit hu
 
+/-- If `t ∈ Ioo 0 1`, then the norm of `limitu hs hη s₀ t - sch.u s₀ t` is bounded above by `sch.M
+* η⁻¹ * ((1 - ratio sch.b)⁻¹ + 2 * (sch.defect s₀ t + 1) ^ sch.b)`. -/
 theorem norm_limitu_sub_le {t : ℝ} (ht : t ∈ Ioo 0 1) :
     ‖limitu hs hη s₀ t - sch.u s₀ t‖
       ≤ sch.M * η⁻¹ * ((1 - ratio sch.b)⁻¹ + 2 * (sch.defect s₀ t + 1) ^ sch.b) :=
   (dyadicIncrements_u hs hη s₀).norm_limit_sub_zero_le ht
 
+/-- If `t ∈ Ioo 0 1` and `sch.defect s₀ t = 0`, then the norm of `limitu hs hη s₀ t - sch.u s₀ t`
+is bounded above by `sch.M * η⁻¹ * (1 + (1 - ratio sch.b)⁻¹) * min t (1 - t) ^ sch.b`. -/
 theorem norm_limitu_sub_le_of_defect_eq_zero {t : ℝ} (ht : t ∈ Ioo 0 1)
     (hR : sch.defect s₀ t = 0) :
     ‖limitu hs hη s₀ t - sch.u s₀ t‖
@@ -701,15 +792,19 @@ variable [CompleteSpace Z]
 /-- The limiting field `w_∞ = lim_q w(s_q)` (in the second norm). -/
 noncomputable def limitw : ℝ → Z := limit fun q => sch.w (seq hs hη s₀ q)
 
+/-- The map `fun q => sch.w (seq hs hη s₀ q) t` converges to `limitw hs hη s₀ t` at infinity. -/
 theorem tendsto_limitw (t : ℝ) :
     Tendsto (fun q => sch.w (seq hs hη s₀ q) t) atTop (𝓝 (limitw hs hη s₀ t)) :=
   (locallySummableIncrements_w hs hη s₀).tendsto_limit (q := 0) (mem_univ t)
 
+/-- The map `fun q => sch.w (seq hs hη s₀ q)` converges uniformly to `limitw hs hη s₀` along
+`atTop`. -/
 theorem tendstoUniformly_w :
     TendstoUniformly (fun q => sch.w (seq hs hη s₀ q)) (limitw hs hη s₀) atTop := by
   rw [← tendstoUniformlyOn_univ]
   exact (locallySummableIncrements_w hs hη s₀).tendstoUniformlyOn 0
 
+/-- If `∀ q, Continuous (sch.w (seq hs hη s₀ q))`, then `limitw hs hη s₀` is continuous. -/
 theorem continuous_limitw (hw : ∀ q, Continuous (sch.w (seq hs hη s₀ q))) :
     Continuous (limitw hs hη s₀) :=
   (tendstoUniformly_w hs hη s₀).continuous (Eventually.of_forall hw).frequently

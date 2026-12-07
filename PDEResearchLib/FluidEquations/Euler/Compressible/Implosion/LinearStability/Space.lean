@@ -48,6 +48,7 @@ open HyperbolicEquations (pd)
 /-- The symmetrizer weights `(w_U, w_P, w_B) = (1, 1, 3/2)` (2.27). -/
 def wt (c : Fin 5) : ℝ := if c = 4 then 3 / 2 else 1
 
+/-- `wt c` is positive. -/
 theorem wt_pos (c : Fin 5) : 0 < wt c := by unfold wt; split_ifs <;> norm_num
 
 /-- The pointwise form `Σ_c w_c v̄_c u_c`. -/
@@ -56,14 +57,17 @@ def wInner (v u : St5) : ℂ := ∑ c, (wt c : ℂ) * (conj (v c) * u c)
 /-- The pointwise squared norm `Σ_c w_c |v_c|²`. -/
 def wNormSq (v : St5) : ℝ := ∑ c, wt c * ‖v c‖ ^ 2
 
+/-- `wInner v v` equals `(wNormSq v : ℂ)`. -/
 theorem wInner_self (v : St5) : wInner v v = (wNormSq v : ℂ) := by
   simp only [wInner, wNormSq, Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_pow]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [mul_comm (conj _), Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
 
+/-- `wNormSq v` is nonnegative. -/
 theorem wNormSq_nonneg (v : St5) : 0 ≤ wNormSq v :=
   Finset.sum_nonneg fun c _ => mul_nonneg (wt_pos c).le (sq_nonneg _)
 
+/-- If `wNormSq v = 0`, then `v` vanishes. -/
 theorem wNormSq_eq_zero {v : St5} (h : wNormSq v = 0) : v = 0 := by
   rw [wNormSq, Finset.sum_eq_zero_iff_of_nonneg fun c _ =>
     mul_nonneg (wt_pos c).le (sq_nonneg _)] at h
@@ -71,22 +75,27 @@ theorem wNormSq_eq_zero {v : St5} (h : wNormSq v = 0) : v = 0 := by
   have := h c (Finset.mem_univ _)
   simpa [(wt_pos c).ne'] using this
 
+/-- The complex conjugate of `wInner v u` equals `wInner u v`. -/
 theorem conj_wInner (v u : St5) : conj (wInner v u) = wInner u v := by
   simp only [wInner, map_sum, map_mul, Complex.conj_ofReal, Complex.conj_conj]
   refine Finset.sum_congr rfl fun c _ => by ring
 
+/-- `wInner` preserves addition in the first argument. -/
 theorem wInner_add_left (v v' u : St5) : wInner (v + v') u = wInner v u + wInner v' u := by
   simp only [wInner, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun c _ => ?_
   simp only [PiLp.add_apply, map_add]
   ring
 
+/-- `wInner (c • v) u` equals `conj c * wInner v u`. -/
 theorem wInner_smul_left (c : ℂ) (v u : St5) : wInner (c • v) u = conj c * wInner v u := by
   simp only [wInner, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [PiLp.smul_apply, smul_eq_mul, map_mul]
   ring
 
+/-- If `f` is continuous and `g` is continuous, then the map `fun X => wInner (f X) (g X)` is
+continuous. -/
 theorem continuous_wInner {f g : R3 → St5} (hf : Continuous f) (hg : Continuous g) :
     Continuous fun X => wInner (f X) (g X) := by
   unfold wInner
@@ -105,13 +114,17 @@ section Smooth
 
 variable {V W : R3 → St5}
 
+/-- If `W` is smooth, then the partial derivative of `W` in direction `i` is smooth. -/
 theorem contDiff_pd (hW : ContDiff ℝ ∞ W) (i : Fin 3) : ContDiff ℝ ∞ (pd i W) :=
   (hW.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
+/-- If `W` has compact support, then the partial derivative of `W` in direction `i` has compact
+support. -/
 theorem hasCompactSupport_pd (hW : HasCompactSupport W) (i : Fin 3) :
     HasCompactSupport (pd i W) :=
   hW.fderiv_apply (𝕜 := ℝ) _
 
+/-- If `V` is smooth and `W` is smooth, then `pd i` preserves addition. -/
 theorem pd_add (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) (i : Fin 3) :
     pd i (V + W) = pd i V + pd i W := by
   funext X
@@ -119,43 +132,53 @@ theorem pd_add (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) (i : Fin 3) :
   rw [fderiv_add (hV.differentiable (by simp) X) (hW.differentiable (by simp) X)]
   rfl
 
+/-- If `W` is smooth, then `pd i` preserves scalar multiplication. -/
 theorem pd_smul (hW : ContDiff ℝ ∞ W) (c : ℂ) (i : Fin 3) : pd i (c • W) = c • pd i W := by
   funext X
   simp only [pd, Pi.smul_apply]
   rw [fderiv_const_smul (hW.differentiable (by simp) X)]
   rfl
 
+/-- The Laplacian of `W` is given pointwise by `fun X => ∑ i : Fin 3, pd i (pd i W) X`. -/
 theorem lap_eq (W : R3 → St5) : lap W = fun X => ∑ i : Fin 3, pd i (pd i W) X := by
   funext X
   simp only [lap, Finset.sum_apply]
 
+/-- If `W` is smooth, then the Laplacian of `W` is smooth. -/
 theorem contDiff_lap (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (lap W) := by
   rw [lap_eq]
   exact ContDiff.sum fun i _ => contDiff_pd (contDiff_pd hW i) i
 
+/-- If `W` has compact support, then the Laplacian of `W` has compact support. -/
 theorem hasCompactSupport_lap (hW : HasCompactSupport W) : HasCompactSupport (lap W) := by
   unfold lap
   exact HasCompactSupport.finset_sum fun i _ =>
     hasCompactSupport_pd (hasCompactSupport_pd hW i) i
 
+/-- If `V` is smooth and `W` is smooth, then `lap` preserves addition. -/
 theorem lap_add (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) : lap (V + W) = lap V + lap W := by
   simp only [lap, pd_add hV hW, pd_add (contDiff_pd hV _) (contDiff_pd hW _),
     Finset.sum_add_distrib]
 
+/-- If `W` is smooth, then `lap` preserves scalar multiplication. -/
 theorem lap_smul (hW : ContDiff ℝ ∞ W) (c : ℂ) : lap (c • W) = c • lap W := by
   simp only [lap, pd_smul hW, pd_smul (contDiff_pd hW _), Finset.smul_sum]
 
+/-- If `W` is smooth, then the iterated Laplacian of `W` at order `k` is smooth. -/
 theorem contDiff_lapIter (k : ℕ) (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (lapIter k W) := by
   induction k generalizing W with
   | zero => exact hW
   | succ k ih => exact ih (contDiff_lap hW)
 
+/-- If `W` has compact support, then the iterated Laplacian of `W` at order `k` has compact
+support. -/
 theorem hasCompactSupport_lapIter (k : ℕ) (hW : HasCompactSupport W) :
     HasCompactSupport (lapIter k W) := by
   induction k generalizing W with
   | zero => exact hW
   | succ k ih => exact ih (hasCompactSupport_lap hW)
 
+/-- If `V` is smooth and `W` is smooth, then `lapIter k` preserves addition. -/
 theorem lapIter_add (k : ℕ) (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W) :
     lapIter k (V + W) = lapIter k V + lapIter k W := by
   induction k generalizing V W with
@@ -164,6 +187,7 @@ theorem lapIter_add (k : ℕ) (hV : ContDiff ℝ ∞ V) (hW : ContDiff ℝ ∞ W
     change lapIter k (lap (V + W)) = lapIter k (lap V) + lapIter k (lap W)
     rw [lap_add hV hW, ih (contDiff_lap hV) (contDiff_lap hW)]
 
+/-- If `W` is smooth, then `lapIter k` preserves scalar multiplication. -/
 theorem lapIter_smul (k : ℕ) (hW : ContDiff ℝ ∞ W) (c : ℂ) :
     lapIter k (c • W) = c • lapIter k W := by
   induction k generalizing W with
@@ -201,10 +225,15 @@ def xNormSq (φ1 : R3 → ℝ) (η ϖ : ℝ) (n : ℕ) (W : R3 → St5) : ℝ :=
 
 /-- The parameters of `X^n_η`: the weight `φ₁ > 0`, the exponent `η`, and `ϖ > 0`. -/
 structure XPar where
+  /-- The spatial weight used on the highest-order derivatives. -/
   φ1 : R3 → ℝ
+  /-- `φ1` is continuous. -/
   continuous_φ1 : Continuous φ1
+  /-- The exponent of the polynomial spatial weight. -/
   η : ℝ
+  /-- The coefficient of the lower-order $L^2$ term in the energy. -/
   ϖ : ℝ
+  /-- `ϖ` is positive. -/
   ϖ_pos : 0 < ϖ
 
 /-! #### Algebraic properties on radial test fields -/
@@ -213,6 +242,7 @@ section Props
 
 variable (p : XPar) (n : ℕ)
 
+/-- `φ ^ (2 * n)` is nonnegative. -/
 theorem phi_pow_nonneg (φ : ℝ) (n : ℕ) : 0 ≤ φ ^ (2 * n) := by
   rw [pow_mul]; positivity
 
@@ -223,6 +253,7 @@ theorem l2Inner_self (η : ℝ) (W : R3 → St5) :
   simp only [wInner_self, ← Complex.ofReal_mul]
   exact integral_complex_ofReal
 
+/-- `∫ X, bracket X ^ η * wNormSq (W X)` is nonnegative. -/
 theorem l2_density_nonneg (η : ℝ) (W : R3 → St5) :
     0 ≤ ∫ X, bracket X ^ η * wNormSq (W X) :=
   integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) η).le
@@ -264,6 +295,8 @@ theorem xInner_self_eq (W : R3 → St5) :
   rw [this]
   exact ⟨he, ha⟩
 
+/-- Assume `c` is continuous, `F` is continuous, `G` is continuous, and `G` has compact support.
+Then `fun X => (c X : ℂ) * wInner (F X) (G X)` is integrable. -/
 theorem integrable_wInner {c : R3 → ℝ} (hc : Continuous c) {F G : R3 → St5}
     (hF : Continuous F) (hG : Continuous G) (hGc : HasCompactSupport G) :
     Integrable fun X => (c X : ℂ) * wInner (F X) (G X) := by
@@ -271,12 +304,16 @@ theorem integrable_wInner {c : R3 → ℝ} (hc : Continuous c) {F G : R3 → St5
     (continuous_wInner hF hG)).integrable_of_hasCompactSupport (hGc.mono fun X hX h0 => hX ?_)
   simp [h0, wInner]
 
+/-- The complex conjugate of `(∫ X, (c X : ℂ) * wInner (F X) (G X))` is the integral `∫ X, (c X :
+ℂ) * wInner (G X) (F X)`. -/
 theorem conj_integral_mul_wInner (c : R3 → ℝ) (F G : R3 → St5) :
     conj (∫ X, (c X : ℂ) * wInner (F X) (G X)) = ∫ X, (c X : ℂ) * wInner (G X) (F X) := by
   rw [← integral_conj]
   congr 1; funext X
   rw [map_mul, Complex.conj_ofReal, conj_wInner]
 
+/-- The complex conjugate of `xInner p.φ1 p.η p.ϖ n (W : R3 → St5) V` equals `xInner p.φ1 p.η p.ϖ
+n (V : R3 → St5) W`. -/
 theorem xInner_conj (V W : radialTest) :
     conj (xInner p.φ1 p.η p.ϖ n (W : R3 → St5) V) = xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W := by
   cases n with
@@ -295,14 +332,21 @@ section Lin
 
 variable (U V W : radialTest)
 
+/-- The iterated Laplacian of `((U + V : radialTest) : R3 → St5)` at order `k` equals `lapIter k
+(U : R3 → St5) + lapIter k (V : R3 → St5)`. -/
 theorem lapIter_add' (k : ℕ) : lapIter k ((U + V : radialTest) : R3 → St5) =
     lapIter k (U : R3 → St5) + lapIter k (V : R3 → St5) :=
   lapIter_add k U.2.1 V.2.1
 
+/-- The iterated Laplacian of `((c • V : radialTest) : R3 → St5)` at order `k` equals `c • lapIter
+k (V : R3 → St5)`. -/
 theorem lapIter_smul' (k : ℕ) (c : ℂ) : lapIter k ((c • V : radialTest) : R3 → St5) =
     c • lapIter k (V : R3 → St5) :=
   lapIter_smul k V.2.1 c
 
+/-- Assume `c` is continuous, `F1` is continuous, `F2` is continuous, `G` is continuous, and `G`
+has compact support. Then `∫ X, (c X : ℂ) * wInner (F1 X + F2 X) (G X)` equals `(∫ X, (c X : ℂ) *
+wInner (F1 X) (G X)) + ∫ X, (c X : ℂ) * wInner (F2 X) (G X)`. -/
 theorem integral_mul_wInner_add {c : R3 → ℝ} (hc : Continuous c) {F1 F2 G : R3 → St5}
     (h1 : Continuous F1) (h2 : Continuous F2) (hG : Continuous G) (hGc : HasCompactSupport G) :
     ∫ X, (c X : ℂ) * wInner (F1 X + F2 X) (G X) =
@@ -310,10 +354,14 @@ theorem integral_mul_wInner_add {c : R3 → ℝ} (hc : Continuous c) {F1 F2 G : 
   simp only [wInner_add_left, mul_add]
   exact integral_add (integrable_wInner hc h1 hG hGc) (integrable_wInner hc h2 hG hGc)
 
+/-- If `φ1` is continuous, then the map `fun X => φ1 X ^ (2 * n) * bracket X ^ η` is continuous.
+-/
 theorem cont_phi (φ1 : R3 → ℝ) (hφ : Continuous φ1) (η : ℝ) (n : ℕ) :
     Continuous fun X => φ1 X ^ (2 * n) * bracket X ^ η :=
   (hφ.pow _).mul (continuous_bracket_rpow η)
 
+/-- `xInner p.φ1 p.η p.ϖ n ((U + V : radialTest) : R3 → St5) W` equals `xInner p.φ1 p.η p.ϖ n (U :
+R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_add_left' :
     xInner p.φ1 p.η p.ϖ n ((U + V : radialTest) : R3 → St5) W =
       xInner p.φ1 p.η p.ϖ n (U : R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W := by
@@ -353,6 +401,8 @@ theorem xInner_add_left' :
         exact integral_add (hint _ cU) (hint _ cV)
     rw [ht]; ring
 
+/-- `xInner p.φ1 p.η p.ϖ n ((c • V : radialTest) : R3 → St5) W` equals `conj c * xInner p.φ1 p.η
+p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_smul_left' (c : ℂ) :
     xInner p.φ1 p.η p.ϖ n ((c • V : radialTest) : R3 → St5) W =
       conj c * xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W := by
@@ -384,16 +434,21 @@ theorem xInner_smul_left' (c : ℂ) :
 
 end Lin
 
+/-- `xInner p.φ1 p.η p.ϖ n ((U + V : radialTest) : R3 → St5) W` equals `xInner p.φ1 p.η p.ϖ n (U :
+R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_add_left (U V W : radialTest) :
     xInner p.φ1 p.η p.ϖ n ((U + V : radialTest) : R3 → St5) W =
       xInner p.φ1 p.η p.ϖ n (U : R3 → St5) W + xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W :=
   xInner_add_left' p n U V W
 
+/-- `xInner p.φ1 p.η p.ϖ n ((c • V : radialTest) : R3 → St5) W` equals `conj c * xInner p.φ1 p.η
+p.ϖ n (V : R3 → St5) W`. -/
 theorem xInner_smul_left (V W : radialTest) (c : ℂ) :
     xInner p.φ1 p.η p.ϖ n ((c • V : radialTest) : R3 → St5) W =
       conj c * xInner p.φ1 p.η p.ϖ n (V : R3 → St5) W :=
   xInner_smul_left' p n V W c
 
+/-- If `xInner p.φ1 p.η p.ϖ n (W : R3 → St5) W = 0`, then `W` vanishes. -/
 theorem eq_zero_of_xInner_self (W : radialTest)
     (h : xInner p.φ1 p.η p.ϖ n (W : R3 → St5) W = 0) : W = 0 := by
   have hL : ∫ X, bracket X ^ p.η * wNormSq ((W : R3 → St5) X) = 0 := by
@@ -433,8 +488,10 @@ namespace PreX
 
 variable {p : XPar} {n : ℕ}
 
+/-- The additive commutative group structure on `PreX p n`. -/
 instance : AddCommGroup (PreX p n) := inferInstanceAs (AddCommGroup ↥radialTest)
 
+/-- The module structure over `ℂ` on `PreX p n`. -/
 instance : Module ℂ (PreX p n) := inferInstanceAs (Module ℂ ↥radialTest)
 
 /-- The underlying field. -/
@@ -451,9 +508,11 @@ def toFun (W : PreX p n) : R3 → St5 := (show ↥radialTest from W).1
   smul_left V W c := xInner_smul_left p n V W c
   definite W h := eq_zero_of_xInner_self p n W h
 
+/-- The normed additive group structure on `PreX p n`. -/
 instance : NormedAddCommGroup (PreX p n) :=
   @InnerProductSpace.Core.toNormedAddCommGroup ℂ _ _ _ _ core
 
+/-- The inner product space structure over `ℂ` on `PreX p n`. -/
 instance : InnerProductSpace ℂ (PreX p n) := InnerProductSpace.ofCore core.toCore
 
 end PreX
@@ -475,19 +534,23 @@ def ofRadL (p : XPar) (n : ℕ) : radialTest →ₗ[ℂ] XC p n where
     simp only [ofRad, RingHom.id_apply]
     exact UniformSpace.Completion.coe_smul c (show PreX p n from W)
 
+/-- `ofRadL p n` is injective. -/
 theorem ofRadL_injective (p : XPar) (n : ℕ) : Function.Injective (ofRadL p n) :=
   UniformSpace.Completion.coe_injective (PreX p n)
 
+/-- The squared norm of `(ofRad W : XC p n)` equals `xNormSq p.φ1 p.η p.ϖ n W`. -/
 theorem norm_ofRad_sq {p : XPar} {n : ℕ} (W : radialTest) :
     ‖(ofRad W : XC p n)‖ ^ 2 = xNormSq p.φ1 p.η p.ϖ n W := by
   rw [ofRad, UniformSpace.Completion.norm_coe, ← inner_self_eq_norm_sq (𝕜 := ℂ)]
   rfl
 
+/-- `inner ℂ (ofRad V : XC p n) (ofRad W)` equals `xInner p.φ1 p.η p.ϖ n V W`. -/
 theorem inner_ofRad {p : XPar} {n : ℕ} (V W : radialTest) :
     inner ℂ (ofRad V : XC p n) (ofRad W) = xInner p.φ1 p.η p.ϖ n V W := by
   rw [ofRad, ofRad, UniformSpace.Completion.inner_coe]
   rfl
 
+/-- `(ofRad : radialTest → XC p n)` has dense range. -/
 theorem denseRange_ofRad (p : XPar) (n : ℕ) : DenseRange (ofRad : radialTest → XC p n) :=
   UniformSpace.Completion.denseRange_coe (α := PreX p n)
 
@@ -499,6 +562,9 @@ def XReal (p : XPar) (n : ℕ) : Submodule ℝ (XC p n) :=
 
 /-! #### Integration by parts and the ladder `N_j = ∫⟨X⟩^{2j+η}|∇ʲW|²` -/
 
+/-- If `Φ` is differentiable at `X` and `Ψ` is differentiable at `X`, then `fun Y => wInner (Φ Y)
+(Ψ Y)` is differentiable at `X` and `fderiv ℝ (fun Y => wInner (Φ Y) (Ψ Y)) X v` equals `wInner
+(fderiv ℝ Φ X v) (Ψ X) + wInner (Φ X) (fderiv ℝ Ψ X v)`. -/
 theorem fderiv_wInner_apply {Φ Ψ : R3 → St5} {X : R3} (hΦ : DifferentiableAt ℝ Φ X)
     (hΨ : DifferentiableAt ℝ Ψ X) (v : R3) :
     DifferentiableAt ℝ (fun Y => wInner (Φ Y) (Ψ Y)) X ∧
@@ -527,6 +593,7 @@ theorem fderiv_wInner_apply {Φ Ψ : R3 → St5} {X : R3} (hΦ : DifferentiableA
   simp
   ring
 
+/-- If `F` is smooth and `G` is smooth, then the map `fun X => wInner (F X) (G X)` is smooth. -/
 theorem contDiff_wInner {F G : R3 → St5} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) :
     ContDiff ℝ ∞ fun X => wInner (F X) (G X) := by
   unfold wInner
@@ -534,11 +601,13 @@ theorem contDiff_wInner {F G : R3 → St5} (hF : ContDiff ℝ ∞ F) (hG : ContD
   exact (Complex.conjCLE.contDiff.comp ((contDiff_piLp (p := 2)).1 hF c)).mul
     ((contDiff_piLp (p := 2)).1 hG c)
 
+/-- `wInner v (∑ i ∈ s, u i)` expands as the sum `∑ i ∈ s, wInner v (u i)`. -/
 theorem wInner_sum_right {ι : Type*} (s : Finset ι) (v : St5) (u : ι → St5) :
     wInner v (∑ i ∈ s, u i) = ∑ i ∈ s, wInner v (u i) := by
   simp only [wInner, WithLp.ofLp_sum, Finset.sum_apply, Finset.mul_sum]
   exact Finset.sum_comm
 
+/-- If `X` lies outside the topological support of `F`, then `pd i F X` vanishes. -/
 theorem pd_eq_zero_of_notMem {F : R3 → St5} {X : R3} (hX : X ∉ tsupport F) (i : Fin 3) :
     pd i F X = 0 := by
   simp [pd, fderiv_of_notMem_tsupport ℝ hX]
@@ -617,12 +686,15 @@ theorem integral_wInner_lap {w : R3 → ℝ} (hw : ContDiff ℝ ∞ w) {F H : R3
 
 /-! ### Pointwise bounds -/
 
+/-- If `0 < s`, then `x * y` is bounded above by `(s * x ^ 2 + s⁻¹ * y ^ 2) / 2`. -/
 theorem norm_mul_le_amgm (x y s : ℝ) (hs : 0 < s) : x * y ≤ (s * x ^ 2 + s⁻¹ * y ^ 2) / 2 := by
   have h : 0 ≤ (s * x - y) ^ 2 / s := div_nonneg (sq_nonneg _) hs.le
   have e : (s * x - y) ^ 2 / s = s * x ^ 2 + s⁻¹ * y ^ 2 - 2 * (x * y) := by
     field_simp; ring
   linarith
 
+/-- If `0 < s`, then the norm of `wInner a b` is bounded above by `(s * wNormSq a + s⁻¹ * wNormSq
+b) / 2`. -/
 theorem norm_wInner_le_amgm (a b : St5) {s : ℝ} (hs : 0 < s) :
     ‖wInner a b‖ ≤ (s * wNormSq a + s⁻¹ * wNormSq b) / 2 := by
   unfold wInner wNormSq
@@ -636,11 +708,15 @@ theorem norm_wInner_le_amgm (a b : St5) {s : ℝ} (hs : 0 < s) :
   have := mul_le_mul_of_nonneg_left this hw.le
   linarith
 
+/-- The map `fun X => bracket X ^ e` is given pointwise by `fun X => gsq X ^ (e / 2)`. -/
 theorem bracket_rpow_eq_gsq (e : ℝ) : (fun X => bracket X ^ e) = fun X => gsq X ^ (e / 2) := by
   funext X
   rw [bracket, Real.sqrt_eq_rpow, ← Real.rpow_mul (by positivity)]
   congr 1; ring
 
+/-- There exists `M : ℝ` such that `M` is nonnegative and for every `X (i : Fin 3)`, the absolute
+value of `fderiv ℝ (fun X => bracket X ^ e) X (e3 i)` is bounded above by `M * bracket X ^ (e -
+1)`. -/
 theorem exists_deriv_bracket_rpow (e : ℝ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ X (i : Fin 3),
     |fderiv ℝ (fun X => bracket X ^ e) X (e3 i)| ≤ M * bracket X ^ (e - 1) := by
   obtain ⟨C, hC⟩ := norm_iteratedFDeriv_gpow_le 1 (e / 2)
@@ -668,17 +744,21 @@ def ladD (W : R3 → St5) (j : ℕ) (X : R3) : ℝ :=
 /-- `N_j = ∫ ⟨X⟩^{2j+η} hd_j`. -/
 def ladN (η : ℝ) (W : R3 → St5) (j : ℕ) : ℝ := ∫ X, bracket X ^ (2 * (j : ℝ) + η) * ladD W j X
 
+/-- `ladD W j X` is nonnegative. -/
 theorem hd_nonneg (W : R3 → St5) (j : ℕ) (X : R3) : 0 ≤ ladD W j X := by
   unfold ladD; split_ifs
   · exact wNormSq_nonneg _
   · exact Finset.sum_nonneg fun _ _ => wNormSq_nonneg _
 
+/-- If `F` is continuous, then the map `fun X => wNormSq (F X)` is continuous. -/
 theorem continuous_wNormSq' {F : R3 → St5} (hF : Continuous F) :
     Continuous fun X => wNormSq (F X) := by
   unfold wNormSq
   exact continuous_finsetSum _ fun c _ => continuous_const.mul
     ((continuous_norm.comp ((PiLp.continuous_apply 2 _ c).comp hF)).pow 2)
 
+/-- If `W` is smooth and `W` has compact support, then `fun X => bracket X ^ e * ladD W j X` is
+integrable. -/
 theorem integrable_dens {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hWc : HasCompactSupport W)
     (j : ℕ) (e : ℝ) : Integrable fun X => bracket X ^ e * ladD W j X := by
   have hG := contDiff_lapIter (j / 2) hW
@@ -696,12 +776,16 @@ theorem integrable_dens {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hWc : HasCom
     · simp [h0, wNormSq]
     · simp [pd_eq_zero_of_notMem h, wNormSq]
 
+/-- `ladN η W j` is nonnegative. -/
 theorem ladN_nonneg (η : ℝ) (W : R3 → St5) (j : ℕ) : 0 ≤ ladN η W j :=
   integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (hd_nonneg W j X)
 
+/-- The iterated Laplacian of `W` at order `k + 1` equals the Laplacian of `lapIter k W`. -/
 theorem lapIter_succ' (k : ℕ) (W : R3 → St5) : lapIter (k + 1) W = lap (lapIter k W) :=
   Function.iterate_succ_apply' lap k W
 
+/-- Assume `G` has compact support, `f` is continuous, and `∀ X, X ∉ tsupport G → f X = 0`. Then
+`f` is integrable. -/
 theorem integrable_of_vanish' {G : R3 → St5} (hGc : HasCompactSupport G) {f : R3 → ℂ}
     (hf : Continuous f) (h0 : ∀ X, X ∉ tsupport G → f X = 0) : Integrable f :=
   hf.integrable_of_hasCompactSupport (hGc.mono' fun X hX => by
@@ -732,6 +816,8 @@ theorem le_of_ibp {N : ℝ} {T1 T2 : R3 → ℂ} {b : R3 → ℝ} (h1 : Integrab
   have a2 := Complex.abs_re_le_norm (T2 X)
   linarith [neg_abs_le (T1 X).re, neg_abs_le (T2 X).re]
 
+/-- An odd-order ladder energy is controlled by its neighboring orders with an adjustable
+coefficient on the higher-order term. -/
 theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : ℝ, 0 < t → 0 < t' →
     ∀ W : R3 → St5, ContDiff ℝ ∞ W → HasCompactSupport W →
       ladN η W (2 * k + 1) ≤ t / 2 * ladN η W (2 * k + 2) +
@@ -837,6 +923,8 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
   · rw [ib]
     simp only [ladN, e1, e0, show (2 * ((2 * k + 1 : ℕ) : ℝ) + η) = e from rfl]
 
+/-- An even-order ladder energy is controlled by its neighboring orders with an adjustable
+coefficient on the higher-order term. -/
 theorem ladder_even (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : ℝ, 0 < t → 0 < t' →
     ∀ W : R3 → St5, ContDiff ℝ ∞ W → HasCompactSupport W →
       ladN η W (2 * k + 2) ≤ t / 2 * ladN η W (2 * k + 3) +
@@ -1031,6 +1119,8 @@ theorem ladder_interp {ι : Type*} (N : ι → ℕ → ℝ) (hN0 : ∀ a j, 0 �
 
 /-! ### Assembly: Lemma 4.5 -/
 
+/-- Assume `W` is smooth, `W` has compact support, and `g` is continuous. Then `fun X => g X *
+ladD W j X` is integrable. -/
 theorem integrable_mul_hd {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hWc : HasCompactSupport W)
     (j : ℕ) {g : R3 → ℝ} (hg : Continuous g) : Integrable fun X => g X * ladD W j X := by
   have hG := contDiff_lapIter (j / 2) hW
@@ -1048,14 +1138,17 @@ theorem integrable_mul_hd {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hWc : HasC
     · simp [h0, wNormSq]
     · simp [pd_eq_zero_of_notMem h, wNormSq]
 
+/-- `ladD W 0 X` equals `wNormSq (W X)`. -/
 theorem hd_zero (W : R3 → St5) (X : R3) : ladD W 0 X = wNormSq (W X) := by
   simp [ladD, lapIter]
 
+/-- `xNormSq φ η ϖ 0 W` equals `ladN η W 0`. -/
 theorem xNormSq_zero_eq (φ : R3 → ℝ) (η ϖ : ℝ) (W : R3 → St5) :
     xNormSq φ η ϖ 0 W = ladN η W 0 := by
   simp only [xNormSq, xInner, l2Inner_self, RCLike.re_to_complex, Complex.ofReal_re, ladN,
     hd_zero, CharP.cast_eq_zero, mul_zero, zero_add]
 
+/-- `topInner φ η r W W` equals `((∫ X, φ X ^ (2 * r) * bracket X ^ η * ladD W r X : ℝ) : ℂ)`. -/
 theorem topInner_eq (φ : R3 → ℝ) (η : ℝ) (r : ℕ) (W : R3 → St5) :
     topInner φ η r W W = ((∫ X, φ X ^ (2 * r) * bracket X ^ η * ladD W r X : ℝ) : ℂ) := by
   unfold topInner ladD
@@ -1065,6 +1158,8 @@ theorem topInner_eq (φ : R3 → ℝ) (η : ℝ) (r : ℕ) (W : R3 → St5) :
   · simp only [wInner_self, ← Complex.ofReal_sum, ← Complex.ofReal_mul]
     exact integral_complex_ofReal
 
+/-- `xNormSq φ η ϖ (r + 1) W` equals `(∫ X, φ X ^ (2 * (r + 1)) * bracket X ^ η * ladD W (r + 1)
+X) + ϖ * ladN η W 0`. -/
 theorem xNormSq_succ_eq (φ : R3 → ℝ) (η ϖ : ℝ) (r : ℕ) (W : R3 → St5) :
     xNormSq φ η ϖ (r + 1) W =
       (∫ X, φ X ^ (2 * (r + 1)) * bracket X ^ η * ladD W (r + 1) X) + ϖ * ladN η W 0 := by
@@ -1072,12 +1167,17 @@ theorem xNormSq_succ_eq (φ : R3 → ℝ) (η ϖ : ℝ) (r : ℕ) (W : R3 → St
   simp only [xNormSq, xInner, l2Inner_self, RCLike.re_to_complex] at h0 ⊢
   rw [topInner_eq, Complex.add_re, Complex.ofReal_re, Complex.re_ofReal_mul, h0]
 
+/-- Assume `η1 ≤ η2`, `W` is smooth, and `W` has compact support. Then `ladN η1 W j` is bounded
+above by `ladN η2 W j`. -/
 theorem ladN_mono {η1 η2 : ℝ} (h : η1 ≤ η2) {W : R3 → St5} (hW : ContDiff ℝ ∞ W)
     (hWc : HasCompactSupport W) (j : ℕ) : ladN η1 W j ≤ ladN η2 W j :=
   integral_mono (integrable_dens hW hWc j _) (integrable_dens hW hWc j _) fun X =>
     mul_le_mul_of_nonneg_right
       (Real.rpow_le_rpow_of_exponent_le (one_le_bracket X) (by linarith)) (hd_nonneg W j X)
 
+/-- Assume `φ` is continuous, `∀ X, 0 ≤ φ X ∧ φ X ≤ K * bracket X`, `W` is smooth, and `W` has
+compact support. Then `∫ X, φ X ^ (2 * r) * bracket X ^ η * ladD W r X` is bounded above by `K ^
+(2 * r) * ladN η W r`. -/
 theorem top_le_ladN {φ : R3 → ℝ} (hφ : Continuous φ) {K : ℝ}
     (hK : ∀ X, 0 ≤ φ X ∧ φ X ≤ K * bracket X) (η : ℝ) (r : ℕ) {W : R3 → St5}
     (hW : ContDiff ℝ ∞ W) (hWc : HasCompactSupport W) :
@@ -1096,6 +1196,9 @@ theorem top_le_ladN {φ : R3 → ℝ} (hφ : Continuous φ) {K : ℝ}
       ≤ K ^ (2 * r) * bracket X ^ (2 * r) * bracket X ^ η * ladD W r X := by gcongr
     _ = _ := by ring
 
+/-- Assume `φ` is continuous, `0 < c`, `∀ X, c * bracket X ≤ φ X`, `W` is smooth, and `W` has
+compact support. Then `c ^ (2 * r) * ladN η W r` is bounded above by `∫ X, φ X ^ (2 * r) * bracket
+X ^ η * ladD W r X`. -/
 theorem ladN_le_top {φ : R3 → ℝ} (hφ : Continuous φ) {c : ℝ} (hc : 0 < c)
     (hcφ : ∀ X, c * bracket X ≤ φ X) (η : ℝ) (r : ℕ) {W : R3 → St5}
     (hW : ContDiff ℝ ∞ W) (hWc : HasCompactSupport W) :
@@ -1214,6 +1317,8 @@ def incl (p q : XPar) (n m : ℕ) (h : ∃ C : ℝ, 0 ≤ C ∧ ∀ W : radialTe
     rw [h3, mul_pow, Real.sq_sqrt h.choose_spec.1, h2]
     exact h1).extend UniformSpace.Completion.toComplL
 
+/-- If `∃ C : ℝ, 0 ≤ C ∧ ∀ W : radialTest, xNormSq q.φ1 q.η q.ϖ m W ≤ C * xNormSq p.φ1 p.η p.ϖ n
+W`, then `incl p q n m h (ofRad W)` equals `ofRad W`. -/
 theorem incl_ofRad (p q : XPar) (n m : ℕ) (h : ∃ C : ℝ, 0 ≤ C ∧ ∀ W : radialTest,
     xNormSq q.φ1 q.η q.ϖ m W ≤ C * xNormSq p.φ1 p.η p.ϖ n W) (W : radialTest) :
     incl p q n m h (ofRad W) = ofRad W :=
@@ -1237,12 +1342,14 @@ def Phi1Weight.par {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weight P χ
 
 /-! ### Operators on `X^n_{ℂ,η}` -/
 
+/-- If `V` is smooth and `W` is smooth, then `opE bg s` preserves addition. -/
 theorem opE_add (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : ContDiff ℝ ∞ V)
     (hW : ContDiff ℝ ∞ W) : opE bg s (V + W) = opE bg s V + opE bg s W := by
   funext X
   simp only [opE, pd_add hV hW, Pi.add_apply, map_add, Finset.sum_add_distrib]
   abel
 
+/-- If `W` is smooth, then `opE bg s` preserves scalar multiplication. -/
 theorem opE_smul (bg : Background) (s : ℝ) {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (c : ℂ) :
     opE bg s (c • W) = c • opE bg s W := by
   funext X
@@ -1262,6 +1369,7 @@ def preOpX (p : XPar) (n : ℕ) (T : radialTest →ₗ[ℂ] radialTest) : XC p n
     (ofRadL p n ∘ₗ T) ∘ₗ
       (LinearEquiv.ofInjective (ofRadL p n) (ofRadL_injective p n)).symm.toLinearMap⟩
 
+/-- `preOpX p n T ⟨ofRad W, ⟨W, rfl⟩⟩` equals `ofRad (T W)`. -/
 theorem preOpX_apply (p : XPar) (n : ℕ) (T : radialTest →ₗ[ℂ] radialTest) (W : radialTest) :
     preOpX p n T ⟨ofRad W, ⟨W, rfl⟩⟩ = ofRad (T W) := by
   have h : (LinearEquiv.ofInjective (ofRadL p n) (ofRadL_injective p n)).symm

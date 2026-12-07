@@ -19,13 +19,21 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
 
 set_option maxHeartbeats 550000 in
+/-- If `0 < s` and `s < 1`, then `(phaseSignGelfand μ hs₀.le).ι (phaseNegativePart hs₀ hs u)`
+equals `fiberNegativePartL2 ((phaseSignGelfand μ hs₀.le).ι u)`. -/
 theorem phaseSignGelfand_negativePart {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1) (u : Lp (Hᵣ s w) 2 μ) :
     (phaseSignGelfand μ hs₀.le).ι (phaseNegativePart hs₀ hs u) =

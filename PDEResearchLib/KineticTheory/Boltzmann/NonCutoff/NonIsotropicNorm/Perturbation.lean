@@ -18,9 +18,13 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- The standard Maxwellian in dimension `d`. -/
 local notation "μ" => stdMaxwellian d
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+/-- An ordered pair of velocities. -/
 local notation "P" => (Vel d × Vel d)
+/-- Local notation for `(P × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => (P × sphere (0 : Vel d) 1)
 
 /-- The square of the non-isotropic norm of AMUXY JFA (2012), p. 919. -/

@@ -12,17 +12,22 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- The square root of the nonisotropic collision energy. -/
 private def energySize (K : CollisionKernel 3) (f : V → ℝ) : ℝ≥0∞ :=
   (nonIsotropicEnergy K f) ^ (1 / 2 : ℝ)
 
+/-- The velocity $L^2$ seminorm after multiplication by the bracket weight of exponent $β/2$. -/
 private def weightedSize (β : ℝ) (f : V → ℝ) : ℝ≥0∞ :=
   eLpNorm (fun v => bracket v ^ (β / 2) * f v) 2 volume
 
+/-- The collision energy seminorm, augmented by the unweighted $L^2$ seminorm when requested. -/
 private def inputSize (K : CollisionKernel 3) (unweighted : Bool) (f : V → ℝ) : ℝ≥0∞ :=
   energySize K f + if unweighted then eLpNorm f 2 volume else 0
 
+/-- `energySize K f` is finite if and only if `nonIsotropicEnergy K f` is finite. -/
 private theorem energySize_ne_top_iff (K : CollisionKernel 3) (f : V → ℝ) :
     energySize K f ≠ ⊤ ↔ nonIsotropicEnergy K f ≠ ⊤ := by
   constructor
@@ -30,6 +35,8 @@ private theorem energySize_ne_top_iff (K : CollisionKernel 3) (f : V → ℝ) :
     exact h (by unfold energySize; rw [ht, ENNReal.top_rpow_of_pos (by norm_num)])
   · exact ENNReal.rpow_ne_top_of_nonneg (by norm_num)
 
+/-- Assume `f` is measurable, `g` is measurable, and `r` is measurable. Then `energySize K (f -
+g)` is bounded above by `energySize K (f - r) + energySize K (g - r)`. -/
 private theorem energySize_sub_le (K : CollisionKernel 3) {f g r : V → ℝ}
     (hf : Measurable f) (hg : Measurable g) (hr : Measurable r) :
     energySize K (f - g) ≤ energySize K (f - r) + energySize K (g - r) := by
@@ -42,6 +49,9 @@ private theorem energySize_sub_le (K : CollisionKernel 3) {f g r : V → ℝ}
   unfold energySize
   rw [nonIsotropicEnergy_rpow_half_neg K (hg.sub hr)]
 
+/-- Assume `f` is measurable, `g` is measurable, and `r` is measurable. Then `inputSize K
+unweighted (f - g)` is bounded above by `inputSize K unweighted (f - r) + inputSize K unweighted
+(g - r)`. -/
 private theorem inputSize_sub_le (K : CollisionKernel 3) (unweighted : Bool)
     {f g r : V → ℝ} (hf : Measurable f) (hg : Measurable g) (hr : Measurable r) :
     inputSize K unweighted (f - g) ≤
@@ -60,6 +70,9 @@ private theorem inputSize_sub_le (K : CollisionKernel 3) (unweighted : Bool)
     exact (eLpNorm_add_le (hf.sub hr).aestronglyMeasurable
       (hg.sub hr).neg.aestronglyMeasurable (by norm_num)).trans_eq (by rw [eLpNorm_neg])
 
+/-- Assume `fun n => energySize K ((F n : V → ℝ) - f)` converges to `0` along `l` and `unweighted
+= true → Tendsto (fun n => eLpNorm ((F n : V → ℝ) - f) 2 volume) l (𝓝 0)`. Then `fun n =>
+inputSize K unweighted ((F n : V → ℝ) - f)` converges to `0` along `l`. -/
 private theorem inputSize_tendsto_sub_zero
     (K : CollisionKernel 3) {ι : Type*} {l : Filter ι} {f : V → ℝ}
     {F : ι → 𝓢(V, ℝ)} (unweighted : Bool)
@@ -71,6 +84,7 @@ private theorem inputSize_tendsto_sub_zero
   · simpa only [inputSize, Bool.false_eq_true, if_false, add_zero] using hJ
   · simpa only [inputSize, if_true, add_zero] using hJ.add (hL rfl)
 
+/-- Approximation in the input seminorm implies convergence of the input sizes. -/
 private theorem inputSize_tendsto
     (K : CollisionKernel 3) {ι : Type*} {l : Filter ι} {f : V → ℝ}
     {F : ι → 𝓢(V, ℝ)} (hf : Measurable f) (hE : nonIsotropicEnergy K f ≠ ⊤)
@@ -90,6 +104,9 @@ private theorem inputSize_tendsto
       (hm rfl) (hL rfl)
     exact hu.add hl
 
+/-- Assume `∀ f : V → ℝ, Measurable f → (∫⁻ v : V, ENNReal.ofReal (bracket v ^ β * f v ^ 2)) ≤ A *
+nonIsotropicEnergy K f` and `f` is measurable. Then `weightedSize β f` is bounded above by `A ^ (1
+/ 2 : ℝ) * energySize K f`. -/
 private theorem weightedSize_le_energySize (K : CollisionKernel 3) {β : ℝ}
     {A : ℝ≥0∞}
     (h : ∀ f : V → ℝ, Measurable f →
@@ -101,6 +118,8 @@ private theorem weightedSize_le_energySize (K : CollisionKernel 3) {β : ℝ}
     ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   exact ENNReal.rpow_le_rpow (h f hf) (by norm_num)
 
+/-- The weighted velocity seminorms converge along an approximation converging in the indicated
+weighted norm. -/
 private theorem tendsto_weightedSize
     (K : CollisionKernel 3) {β : ℝ} {A : ℝ≥0∞} (hA : A ≠ ⊤)
     (h : ∀ f : V → ℝ, Measurable f →
@@ -131,23 +150,35 @@ private theorem tendsto_weightedSize
   exact tendsto_eLpNorm_of_tendsto_eLpNorm_sub
     (fun n => (hm _ (F n).continuous.measurable (hF n)).1) (hm _ hf hE) hdiff
 
+/-- The angularly truncated symmetric perturbation pairings converge to `p` as the cutoff tends to
+zero from above. -/
 private def IsAngularPairingLimit (K : CollisionKernel 3)
     (f g u : 𝓢(V, ℝ)) (p : ℝ) : Prop :=
   Tendsto (fun ε => symmetricPerturbationPairing (K.angularTruncation ε) f g u)
     (𝓝[>] (0 : ℝ)) (𝓝 p)
 
+/-- Approximation by Schwartz functions in the collision energy seminorm, with the additional
+unweighted control specified by the flag. -/
 private structure Approximation (K : CollisionKernel 3) {ι : Type*}
     (l : Filter ι) (unweighted : Bool) (f : V → ℝ) (F : ι → 𝓢(V, ℝ)) : Prop where
+  /-- For every `i`, `nonIsotropicEnergy K (F i)` is finite. -/
   finite_energy : ∀ i, nonIsotropicEnergy K (F i) ≠ ⊤
+  /-- `fun i => inputSize K unweighted ((F i : V → ℝ) - f)` converges to `0` along `l`. -/
   error_tendsto : Tendsto (fun i => inputSize K unweighted ((F i : V → ℝ) - f)) l (𝓝 0)
+  /-- The map `fun i => inputSize K unweighted (F i)` converges to `inputSize K unweighted f`
+  along `l`. -/
   size_tendsto : Tendsto (fun i => inputSize K unweighted (F i)) l (𝓝 (inputSize K unweighted f))
 
+/-- Reindexing a Schwartz approximation along a map tending to its filter preserves approximation.
+-/
 private theorem Approximation.comp {ι κ : Type*} {l : Filter ι} {m : Filter κ}
     {K : CollisionKernel 3} {flag : Bool} {f : V → ℝ} {F : ι → 𝓢(V, ℝ)}
     (h : Approximation K l flag f F) {j : κ → ι} (hj : Tendsto j m l) :
     Approximation K m flag f (F ∘ j) :=
   ⟨fun n => h.finite_energy (j n), h.error_tendsto.comp hj, h.size_tendsto.comp hj⟩
 
+/-- Assume `f` is measurable, `Approximation K l flag f F`, and `Approximation K l flag f G`. Then
+`fun i => inputSize K flag (((F i - G i : 𝓢(V, ℝ)) : V → ℝ))` converges to `0` along `l`. -/
 private theorem tendsto_inputSize_sub_zero_of_approximation
     {K : CollisionKernel 3} {ι : Type*} {l : Filter ι} {flag : Bool} {f : V → ℝ}
     {F G : ι → 𝓢(V, ℝ)} (hf : Measurable f)
@@ -158,6 +189,8 @@ private theorem tendsto_inputSize_sub_zero_of_approximation
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ => bot_le)
     (fun i => inputSize_sub_le K flag (F i).continuous.measurable (G i).continuous.measurable hf)
 
+/-- If `nonIsotropicEnergy K f ≠ ⊤` and `nonIsotropicEnergy K g ≠ ⊤`, then `nonIsotropicEnergy K
+((f - g : 𝓢(V, ℝ)) : V → ℝ)` is finite. -/
 private theorem finite_energy_sub (K : CollisionKernel 3) {f g : 𝓢(V, ℝ)}
     (hf : nonIsotropicEnergy K f ≠ ⊤) (hg : nonIsotropicEnergy K g ≠ ⊤) :
     nonIsotropicEnergy K ((f - g : 𝓢(V, ℝ)) : V → ℝ) ≠ ⊤ := by
@@ -170,6 +203,8 @@ private theorem finite_energy_sub (K : CollisionKernel 3) {f g : 𝓢(V, ℝ)}
   exact ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr
     ⟨(energySize_ne_top_iff K _).2 hf, (energySize_ne_top_iff K _).2 hg⟩) h
 
+/-- The difference between the two approximating collision pairings tends to zero under the mixed
+continuity and convergence estimates. -/
 private theorem pairing_sub_tendsto_zero
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hγ : -3 < γ) (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -224,10 +259,14 @@ private theorem pairing_sub_tendsto_zero
   exact (enorm_add_le _ _).trans (add_le_add
     ((enorm_add_le _ _).trans (add_le_add hAbnd hBbnd)) hCbnd)
 
+/-- The product of an unweighted and a weighted velocity seminorm. The flag selects which input
+carries the weight. -/
 private def oneSidedTerm (β : ℝ) (left : Bool) (f g : V → ℝ) : ℝ≥0∞ :=
   if left then eLpNorm f 2 volume * weightedSize β g
   else weightedSize β f * eLpNorm g 2 volume
 
+/-- If `f` is measurable and `weightedSize β f = 0`, then the $L^2$ seminorm of `f` for `volume`
+vanishes. -/
 private theorem eLpNorm_eq_zero_of_weightedSize_eq_zero {β : ℝ} {f : V → ℝ}
     (hf : Measurable f) (h : weightedSize β f = 0) : eLpNorm f 2 volume = 0 := by
   have hm := (continuous_bracket_rpow (β / 2)).measurable.mul hf
@@ -236,6 +275,8 @@ private theorem eLpNorm_eq_zero_of_weightedSize_eq_zero {β : ℝ} {f : V → �
   filter_upwards [hz] with v hv
   exact (mul_eq_zero.mp hv).resolve_left (bracket_rpow_pos _ _).ne'
 
+/-- One of the two orientations of the one-sided term realizes the smaller of the two mixed
+weighted products. -/
 private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
     (hf : Measurable f) (hg : Measurable g) (hm : MemLp f 2 volume ∨ MemLp g 2 volume) :
     ∃ left : Bool, (left = true → MemLp f 2 volume) ∧ (left = false → MemLp g 2 volume) ∧
@@ -272,12 +313,19 @@ function. When the target has finite ordinary L² norm, the same
 sequence also approximates in ordinary L². -/
 structure IsSchwartzEnergyApproximation (K : CollisionKernel 3) (f : V → ℝ)
     (F : ℕ → 𝓢(V, ℝ)) : Prop where
+  /-- For every `n`, `nonIsotropicEnergy K (F n)` is finite. -/
   finite_energy : ∀ n, nonIsotropicEnergy K (F n) ≠ ⊤
+  /-- `fun n => (nonIsotropicEnergy K ((F n : V → ℝ) - f)) ^ (1 / 2 : ℝ)` converges to `0` at
+  infinity. -/
   energy_tendsto : Tendsto (fun n => (nonIsotropicEnergy K ((F n : V → ℝ) - f)) ^ (1 / 2 : ℝ))
     atTop (𝓝 0)
+  /-- If `f` belongs to $L^2$ with respect to `volume`, then `fun n => eLpNorm ((F n : V → ℝ) - f)
+  2 volume` converges to `0` at infinity. -/
   lp_tendsto : MemLp f 2 volume →
     Tendsto (fun n => eLpNorm ((F n : V → ℝ) - f) 2 volume) atTop (𝓝 0)
 
+/-- A Schwartz energy approximation also gives an approximation for the input size under the
+stated unweighted integrability condition. -/
 private theorem IsSchwartzEnergyApproximation.approximation
     {K : CollisionKernel 3} {f : V → ℝ} {F : ℕ → 𝓢(V, ℝ)}
     (h : IsSchwartzEnergyApproximation K f F) (hf : Measurable f)
@@ -288,6 +336,8 @@ private theorem IsSchwartzEnergyApproximation.approximation
     inputSize_tendsto K hf hE h.finite_energy flag h.energy_tendsto hm
       (fun h' => h.lp_tendsto (hm h'))⟩
 
+/-- If `nonIsotropicEnergy K f ≠ ⊤` and `flag = true → MemLp f 2 volume`, then `inputSize K flag
+f` is finite. -/
 private theorem inputSize_ne_top (K : CollisionKernel 3) {f : V → ℝ}
     (hE : nonIsotropicEnergy K f ≠ ⊤) (flag : Bool) (hm : flag = true → MemLp f 2 volume) :
     inputSize K flag f ≠ ⊤ := by
@@ -296,6 +346,8 @@ private theorem inputSize_ne_top (K : CollisionKernel 3) {f : V → ℝ}
   · simpa only [inputSize, Bool.false_eq_true, if_false, add_zero] using hJ
   · exact ENNReal.add_ne_top.mpr ⟨hJ, (hm rfl).2.ne⟩
 
+/-- The angularly truncated pairings admit a limit controlled by the energy and weighted velocity
+seminorms of the inputs. -/
 private theorem exists_angularPairingLimit_with_norm_bound
     (K : CollisionKernel 3) {s γ b₀ : ℝ} (hs : 0 < s) (hs' : s < 1)
     (hγ : -3 < γ) (hβ : -(3 / 2 : ℝ) < γ + 2 * s)

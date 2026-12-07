@@ -13,14 +13,24 @@ open NonCutoff
 measurable and integrable away from grazing. The kinetic law is imposed
 at positive relative speeds. -/
 structure JFAKernel (K : CollisionKernel 3) (s γ : ℝ) : Prop where
+  /-- `s` is positive. -/
   s_pos : 0 < s
+  /-- `s` is strictly less than `1`. -/
   s_lt_one : s < 1
+  /-- `-3` is strictly less than `γ`. -/
   neg_three_lt_gamma : -3 < γ
+  /-- `K` is forward supported. -/
   forward_supported : IsForwardSupported K
+  /-- `K.ang` is measurable. -/
   measurable_angular : Measurable K.ang
+  /-- For every `ε > 0`, `(∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal (Real.sin θ * K.ang (Real.cos
+  θ)))` is finite. -/
   angular_mass_finite : ∀ ε > 0,
     (∫⁻ θ in Ioc ε Real.pi, ENNReal.ofReal (Real.sin θ * K.ang (Real.cos θ))) ≠ ⊤
+  /-- For every `r > 0`, `K.kin r` equals `r ^ γ`. -/
   kinetic_power : ∀ r > 0, K.kin r = r ^ γ
+  /-- There exists `b₀ > (0 : ℝ)` such that the map `fun θ => θ ^ (2 + 2 * s) * K.ang (Real.cos
+  θ)` converges to `b₀` along `𝓝[>] 0`. -/
   grazing_asymptotic : ∃ b₀ > (0 : ℝ),
     Tendsto (fun θ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ)) (𝓝[>] 0) (𝓝 b₀)
 

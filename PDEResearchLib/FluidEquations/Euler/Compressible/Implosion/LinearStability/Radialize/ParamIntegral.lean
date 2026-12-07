@@ -38,6 +38,7 @@ variable {G : Type} [TopologicalSpace G] [CompactSpace G] [MeasurableSpace G]
 variable {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {j : G → M}
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [ProperSpace P]
 
+/-- If `f` is continuous, then `f` is integrable with respect to `μ`. -/
 theorem integrable_of_continuous {F : Type} [NormedAddCommGroup F] {f : G → F}
     (hf : Continuous f) : Integrable f μ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
@@ -50,6 +51,8 @@ theorem exists_bound {F : Type} [NormedAddCommGroup F] (hj : Continuous j) {Ψ :
   exact ⟨max C 0, le_max_right _ _, fun q hq g =>
     (hC (q, j g) ⟨hq, mem_range_self g⟩).trans (le_max_left _ _)⟩
 
+/-- If `j` is continuous and `Ψ` is continuous, then the map `fun g => Ψ (q, j g)` is continuous.
+-/
 theorem continuous_comp {F : Type} [NormedAddCommGroup F] (hj : Continuous j) {Ψ : P × M → F}
     (hΨ : Continuous Ψ) (q : P) : Continuous fun g => Ψ (q, j g) :=
   hΨ.comp (continuous_const.prodMk hj)
@@ -66,11 +69,14 @@ theorem continuous_integral {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F
   · exact Eventually.of_forall fun g =>
       (hΦ.comp (continuous_id.prodMk continuous_const)).continuousAt
 
+/-- The norm of `ContinuousLinearMap.inl ℝ P M` is bounded above by `1`. -/
 theorem norm_inl_le_one : ‖ContinuousLinearMap.inl ℝ P M‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
     rw [ContinuousLinearMap.inl_apply, Prod.norm_def, norm_zero, one_mul]
     exact max_le le_rfl (norm_nonneg v)
 
+/-- If `Φ` is differentiable, then the Fréchet derivative of `fun y => Φ (y, a)` at `q` equals
+`(fderiv ℝ Φ (q, a)).comp (ContinuousLinearMap.inl ℝ P M)`. -/
 theorem fderiv_slice {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {Φ : P × M → F}
     (hΦ : Differentiable ℝ Φ) (q : P) (a : M) :
     fderiv ℝ (fun y => Φ (y, a)) q = (fderiv ℝ Φ (q, a)).comp (ContinuousLinearMap.inl ℝ P M) :=
@@ -100,6 +106,9 @@ theorem hasFDerivAt_integral (hj : Continuous j) {Φ : P × M → F} (hΦ : Cont
   · exact Eventually.of_forall fun g q _ =>
       (hΦd (q, j g)).hasFDerivAt.comp q (hasFDerivAt_prodMk_left q (j g))
 
+/-- If `j` is continuous and `Φ` is continuously differentiable, then the Fréchet derivative of
+`(fun q => ∫ g, Φ (q, j g) ∂μ)` at `q` is the integral `∫ g, fderiv ℝ (fun y => Φ (y, j g)) q ∂μ`.
+-/
 theorem fderiv_integral (hj : Continuous j) {Φ : P × M → F} (hΦ : ContDiff ℝ 1 Φ) (q : P) :
     fderiv ℝ (fun q => ∫ g, Φ (q, j g) ∂μ) q = ∫ g, fderiv ℝ (fun y => Φ (y, j g)) q ∂μ := by
   rw [(hasFDerivAt_integral hj hΦ q).fderiv]
@@ -119,6 +128,8 @@ theorem iteratedFDeriv_slice {Φ : P × M → F} (hΦ : ContDiff ℝ ∞ Φ) (n 
     iteratedFDeriv_comp_add_right]
   simp
 
+/-- If `Φ` is smooth, then `fun p : P × M => iteratedFDeriv ℝ n (fun y => Φ (y, p.2)) p.1` is
+smooth. -/
 theorem contDiff_slice_iter {Φ : P × M → F} (hΦ : ContDiff ℝ ∞ Φ) (n : ℕ) :
     ContDiff ℝ ∞ fun p : P × M => iteratedFDeriv ℝ n (fun y => Φ (y, p.2)) p.1 := by
   simp only [iteratedFDeriv_slice hΦ]
@@ -150,6 +161,8 @@ theorem iteratedFDeriv_integral (hj : Continuous j) {Φ : P × M → F} (hΦ : C
         (fun g => fderiv ℝ (iteratedFDeriv ℝ n (fun y => Φ (y, j g))) q)).symm.trans ?_
     congr 1
 
+/-- If `j` is continuous and `Φ` is smooth, then the map `fun q => ∫ g, Φ (q, j g) ∂μ` is smooth.
+-/
 theorem contDiff_integral (hj : Continuous j) {Φ : P × M → F} (hΦ : ContDiff ℝ ∞ Φ) :
     ContDiff ℝ ∞ fun q => ∫ g, Φ (q, j g) ∂μ := by
   refine contDiff_of_differentiable_iteratedFDeriv fun m _ => ?_

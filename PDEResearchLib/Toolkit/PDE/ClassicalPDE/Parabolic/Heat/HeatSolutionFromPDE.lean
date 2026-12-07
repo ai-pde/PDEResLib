@@ -42,6 +42,7 @@ shorthand notation for the partial derivatives of the heat kernel.
 -/
 
 
+/-- `(y - x)^2` equals `(x - y)^2`. -/
 @[simp] lemma sq_sub_comm (x y : ℝ) : (y - x)^2 = (x - y)^2 := by ring
 
 
@@ -76,6 +77,7 @@ noncomputable section Bounds
 -- Technical lemmas for bounds
 
 
+/-- `x * Real.exp (-x)` is bounded above by the exponential of `-1`. -/
 lemma bound_x_exp_neg_x {x : ℝ} :
   x * Real.exp (-x) ≤ Real.exp (-1) := by
   have hx : x ≤ Real.exp (x - 1) := by

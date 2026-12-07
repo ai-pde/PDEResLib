@@ -12,7 +12,9 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- Lebesgue measure on velocity space. -/
 local notation "μ" => (volume : Measure (Vel d))
 
 /-- The kernel of the cross-loss term after conjugating by the velocity weight. -/
@@ -22,6 +24,8 @@ def smallDisplacementCrossLossKernel (q θ₀ p : ℝ) (x : P) : ℝ :=
     (Real.sqrt (stdMaxwellian d x.1) * bracket x.1 ^ (-(p / 2))) *
     (Real.sqrt (stdMaxwellian d x.2) * bracket x.2 ^ (-(p / 2)))
 
+/-- `(fun v : Vel d => bracket v ^ p)` is continuous and grows at most polynomially in velocity.
+-/
 private theorem polyGrowth_bracket_rpow (p : ℝ) : PolyGrowth (fun v : Vel d => bracket v ^ p) := by
   refine ⟨continuous_bracket_rpow p, 1, ⌈max p 0⌉₊, fun v => ?_⟩
   have hp : p ≤ (⌈max p 0⌉₊ : ℕ) := (le_max_left _ _).trans (Nat.le_ceil _)
@@ -31,6 +35,8 @@ private theorem polyGrowth_bracket_rpow (p : ℝ) : PolyGrowth (fun v : Vel d =>
     _ = bracket v ^ ⌈max p 0⌉₊ := Real.rpow_natCast _ _
     _ ≤ _ := pow_le_pow_left₀ (bracket_pos v).le (bracket_le_one_add v) _
 
+/-- If `-(d : ℝ) < a`, then `(fun x : P => ‖x.1 - x.2‖ ^ a * (bracket x.1 ^ p * stdMaxwellian d
+x.1) * (bracket x.2 ^ p * stdMaxwellian d x.2))` is integrable with respect to `(μ).prod μ`. -/
 private theorem integrable_weighted_relativePower_mul_maxwellians {a : ℝ}
     (ha : -(d : ℝ) < a) (p : ℝ) :
     Integrable (fun x : P => ‖x.1 - x.2‖ ^ a * (bracket x.1 ^ p * stdMaxwellian d x.1) *
@@ -177,14 +183,19 @@ theorem isCompactOperator_smallDisplacementCrossLoss (hd : 2 ≤ d) {q : ℝ}
     letI : SecondCountableTopology (Lp ℝ 2 μ) := MeasureTheory.Lp.SecondCountableTopology
     exact isCompactOperator_squareIntegrableKernelOperator _
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
+/-- The total small-displacement density at a fixed velocity pair, integrated over scattering
+directions. -/
 private def angularMass (q θ₀ : ℝ) (x : P) : ℝ≥0∞ :=
   ∫⁻ σ : sphere (0 : Vel d) 1, smallDisplacementDensity q θ₀ (x, σ) ∂sphereMeasure d
 
+/-- `angularMass (d := d) q θ₀` is measurable. -/
 private theorem measurable_angularMass (q θ₀ : ℝ) : Measurable (angularMass (d := d) q θ₀) :=
   (measurable_smallDisplacementDensity _ _).lintegral_prod_right' (ν := sphereMeasure d)
 
+/-- `angularMass q θ₀ x` is finite. -/
 private theorem angularMass_lt_top (q θ₀ : ℝ) (x : P) : angularMass q θ₀ x < ⊤ := by
   refine lt_of_le_of_lt (lintegral_mono fun σ => ?_)
     (show (∫⁻ _ : sphere (0 : Vel d) 1, ENNReal.ofReal (‖x.1 - x.2‖ ^ q)
@@ -194,6 +205,8 @@ private theorem angularMass_lt_top (q θ₀ : ℝ) (x : P) : angularMass q θ₀
   unfold smallDisplacementDensity
   split <;> simp
 
+/-- `(smallDisplacementMeasure (d := d) q θ₀).map Prod.fst` equals `((μ).prod μ).withDensity
+(angularMass q θ₀)`. -/
 private theorem map_fst_smallDisplacementMeasure (q θ₀ : ℝ) :
     (smallDisplacementMeasure (d := d) q θ₀).map Prod.fst =
       ((μ).prod μ).withDensity (angularMass q θ₀) :=

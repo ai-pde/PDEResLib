@@ -20,6 +20,7 @@ def HydroCollisionPrimitivesVanish (K : CollisionKernel 3) (T : ℝ) {m₀ : ℝ
     Tendsto (fun R : ℕ => ∫ r in (0 : ℝ)..t,
       collisionMoment K 0 (hydroMomentTest R i) (f r).density (f r).density) atTop (𝓝 0)
 
+/-- `(fun v : Vel 3 => bracket v ^ 4 * stdMaxwellian 3 v)` is integrable. -/
 private theorem integrable_fourthMaxwellianMoment :
     Integrable (fun v : Vel 3 => bracket v ^ 4 * stdMaxwellian 3 v) := by
   let M := stdMaxwellianPowerRealSchwartz 3 1 one_pos
@@ -130,6 +131,7 @@ theorem IsWeakSolution.hydroCollisionPrimitivesVanish {K : CollisionKernel 3}
       (Eventually.of_forall fun R => (hgMeas R).aestronglyMeasurable.mono_measure hμ)
       (hBound.mono fun _ hR => ae_mono hμ hR) hInt (ae_mono hμ hLim)
 
+/-- `transportTest 0 φ` vanishes. -/
 private theorem transportTest_zero_mode (φ : 𝓢(Vel 3, ℂ)) : transportTest 0 φ = 0 := by
   simp [transportTest]
 

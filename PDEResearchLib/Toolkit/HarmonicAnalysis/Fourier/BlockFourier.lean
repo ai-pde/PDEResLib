@@ -12,6 +12,7 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+/-- Local notation for `WithLp 2 (E × E)`. -/
 local notation "P" => WithLp 2 (E × E)
 
 /-- The Fourier weight associated with the operator one minus the Laplacian. -/

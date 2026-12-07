@@ -40,6 +40,7 @@ def evalLE (P : ImplodingProfile) (X : R3) : XC (w.par η ϖ hϖ) (2 * k) →L[�
   -(∑ a : Fin 3, (Acoef (limBg P) 0 a X).comp (evalC w η hϖ k (idx1 a) X)) +
     (Zcoef (limBg P) 0 X).comp (evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) X)
 
+/-- If `3 ≤ k`, then `evalLE w η hϖ k P X (ofRad W)` equals `LE P (W : R3 → St5) X`. -/
 theorem evalLE_ofRad (hk : 3 ≤ k) (X : R3) (W : radialTest) :
     evalLE w η hϖ k P X (ofRad W) = LE P (W : R3 → St5) X := by
   simp only [evalLE, add_apply, neg_apply,
@@ -48,6 +49,7 @@ theorem evalLE_ofRad (hk : 3 ≤ k) (X : R3) (W : radialTest) :
   simp_rw [evalC_ofRad (show 1 + 4 ≤ 2 * k by omega), iteratedFDeriv_idx1_apply]
   rfl
 
+/-- If `4 ≤ k`, then `evalLE w η hϖ k P X y` equals `LE P (repr y) X`. -/
 theorem evalLE_eq (hk : 4 ≤ k) (X : R3) (y : XC (w.par η ϖ hϖ) (2 * k)) :
     evalLE w η hϖ k P X y = LE P (repr y) X := by
   simp only [evalLE, add_apply, neg_apply,

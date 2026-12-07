@@ -60,6 +60,7 @@ def rieszSymbol (j : Fin n) : BoundedSymbol (EuclideanSpace ℝ (Fin n)) where
 /-- The real profile `ξ_j / |ξ|` of the Riesz symbol. -/
 def rieszReal (j : Fin n) (ξ : EuclideanSpace ℝ (Fin n)) : ℝ := ξ j / ‖ξ‖
 
+/-- `(rieszSymbol j).m ξ` equals `-Complex.I * ((rieszReal j ξ : ℝ) : ℂ)`. -/
 theorem rieszSymbol_m (j : Fin n) (ξ : EuclideanSpace ℝ (Fin n)) :
     (rieszSymbol j).m ξ = -Complex.I * ((rieszReal j ξ : ℝ) : ℂ) := by
   simp only [rieszSymbol, rieszReal, Complex.ofReal_div]
@@ -82,6 +83,7 @@ theorem contDiffAt_rieszReal (j : Fin n) {ξ : EuclideanSpace ℝ (Fin n)} (hξ 
   (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin n) j).contDiff.contDiffAt.div (contDiffAt_norm ℝ hξ)
     (norm_ne_zero_iff.2 hξ)
 
+/-- If `ξ ≠ 0`, then `(rieszSymbol j).m` is smooth at `ξ`. -/
 theorem contDiffAt_rieszSymbol (j : Fin n) {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ ≠ 0) :
     ContDiffAt ℝ ∞ (rieszSymbol j).m ξ := by
   have hfun : (rieszSymbol j).m =
@@ -90,6 +92,7 @@ theorem contDiffAt_rieszSymbol (j : Fin n) {ξ : EuclideanSpace ℝ (Fin n)} (h�
   exact contDiffAt_const.mul
     (Complex.ofRealCLM.contDiff.contDiffAt.comp ξ (contDiffAt_rieszReal j hξ))
 
+/-- There exists `A : ℕ → ℝ` such that `SymbolClassZero.IsSymbolZero N A (rieszSymbol j).m`. -/
 theorem exists_isSymbolZero_rieszSymbol (j : Fin n) (N : ℕ) :
     ∃ A : ℕ → ℝ, SymbolClassZero.IsSymbolZero N A (rieszSymbol j).m := by
   refine SymbolClassZero.isSymbolZero_of_homogeneous N (fun ξ hξ => ?_) fun t ht ξ =>
@@ -109,6 +112,7 @@ def rieszCLM (j : Fin n) :
       Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
   multiplierCLM (rieszSymbol j)
 
+/-- `rieszCLM j g` equals `riesz j g`. -/
 @[simp] theorem rieszCLM_apply (j : Fin n)
     (g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) :
     rieszCLM j g = riesz j g := rfl

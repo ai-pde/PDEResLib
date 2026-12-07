@@ -111,15 +111,18 @@ variable (j)
 /-! The algebraic rules for `continuousMultilinearCurryLeftEquiv` used below; they are stated
 explicitly since instance unification through `Fin (j + 1)` defeats the generic `map_add`. -/
 
+/-- `continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F 0` vanishes. -/
 private theorem curryLeft_zero :
     continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F 0 = 0 := by
   ext v m; rfl
 
+/-- `continuousMultilinearCurryLeftEquiv` commutes with negation. -/
 private theorem curryLeft_neg (A : E [×(j + 1)]→L[ℝ] F) :
     continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F (-A) =
       -continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F A := by
   ext v m; rfl
 
+/-- `continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F` preserves addition. -/
 private theorem curryLeft_add (A B : E [×(j + 1)]→L[ℝ] F) :
     continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F (A + B) =
       continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F A +
@@ -289,6 +292,7 @@ theorem weakIteratedFDeriv_zero :
   rw [weakIteratedFDeriv, dif_pos h]
   exact h.choose_spec.zero_eq
 
+/-- `weakIteratedFDeriv μ Ω 0 f x` equals `(continuousMultilinearCurryFin0 ℝ E F).symm (f x)`. -/
 theorem weakIteratedFDeriv_zero_apply (x : E) :
     weakIteratedFDeriv μ Ω 0 f x = (continuousMultilinearCurryFin0 ℝ E F).symm (f x) := by
   simp
@@ -426,6 +430,8 @@ theorem memWkp_zero_iff : MemWkp μ Ω p 0 f ↔ MemLp f p (μ.restrict Ω) := b
 theorem MemWkp.memLp (h : MemWkp μ Ω p k f) : MemLp f p (μ.restrict Ω) :=
   memWkp_zero_iff.1 (h.of_le (Nat.zero_le k))
 
+/-- If `MemWkp μ Ω p k f`, then `f` is almost everywhere strongly measurable with respect to
+`μ.restrict Ω`. -/
 theorem MemWkp.aestronglyMeasurable (h : MemWkp μ Ω p k f) :
     AEStronglyMeasurable f (μ.restrict Ω) :=
   h.memLp.1
@@ -596,6 +602,9 @@ theorem weakIteratedFDeriv_add (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p k 
       weakIteratedFDeriv μ Ω j f + weakIteratedFDeriv μ Ω j g :=
   (hf.hasWeakFTaylorSeriesUpTo.add hg.hasWeakFTaylorSeriesUpTo).weakIteratedFDeriv_ae_eq hj
 
+/-- Assume `MemWkp μ Ω p k f`, `MemWkp μ Ω p k g`, and `j ≤ k`. Then `weakIteratedFDeriv μ Ω j (f
+- g)` agrees with `weakIteratedFDeriv μ Ω j f - weakIteratedFDeriv μ Ω j g` almost everywhere with
+respect to `μ.restrict Ω`. -/
 theorem weakIteratedFDeriv_sub (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p k g) (hj : j ≤ k) :
     weakIteratedFDeriv μ Ω j (f - g) =ᵐ[μ.restrict Ω]
       weakIteratedFDeriv μ Ω j f - weakIteratedFDeriv μ Ω j g :=

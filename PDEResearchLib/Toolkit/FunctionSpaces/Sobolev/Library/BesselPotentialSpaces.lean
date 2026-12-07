@@ -100,6 +100,7 @@ open Finset
 namespace BinomialCoeff
 /-- `coeff a k = (−1)^k · C(a, k)`: the coefficients of `(1 − y)^a = Σ_k coeff a k · y^k`. -/
 noncomputable def coeff (a : ℝ) (k : ℕ) : ℝ := (-1) ^ k * Ring.choose a k
+/-- `coeff a 0` equals one. -/
 @[simp] theorem coeff_zero (a : ℝ) : coeff a 0 = 1 := by simp [coeff]
 /-- The partial sums `P_N = Σ_{k ≤ N} coeff a k`. -/
 noncomputable def partialSum (a : ℝ) (N : ℕ) : ℝ := ∑ k ∈ range (N + 1), coeff a k

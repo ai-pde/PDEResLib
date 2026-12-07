@@ -35,6 +35,7 @@ variable {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weight P χ} {η ϖ :
 
 /-! ### Weighted derivative norms of the representation -/
 
+/-- `wNormSq (embL (reSt5 v))` is bounded above by `wNormSq v`. -/
 theorem wNormSq_embL_reSt5_le (v : St5) : wNormSq (embL (reSt5 v)) ≤ wNormSq v := by
   unfold wNormSq
   refine Finset.sum_le_sum fun c _ => mul_le_mul_of_nonneg_left ?_ (wt_pos c).le
@@ -42,6 +43,8 @@ theorem wNormSq_embL_reSt5_le (v : St5) : wNormSq (embL (reSt5 v)) ≤ wNormSq v
   fin_cases c <;>
     simp [reSt5, embL, partUL, compL, uIdx, Complex.norm_real, Complex.abs_re_le_norm]
 
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ n (st5ToMacro f) X` is bounded above by
+`‖reSt5‖ * ‖iteratedFDeriv ℝ n f X‖`. -/
 theorem norm_reSt5_iteratedFDeriv_le {f : R3 → St5} (hf : ContDiff ℝ ∞ f) (n : ℕ) (X : R3) :
     ‖iteratedFDeriv ℝ n (st5ToMacro f) X‖ ≤ ‖reSt5‖ * ‖iteratedFDeriv ℝ n f X‖ := by
   have h := reSt5.norm_iteratedFDeriv_comp_left (x := X) (hf.contDiffAt) (n := n)
@@ -50,8 +53,11 @@ theorem norm_reSt5_iteratedFDeriv_le {f : R3 → St5} (hf : ContDiff ℝ ∞ f) 
 
 /-! ### The `X^{2k₀}_η` norm of the representation -/
 
+/-- The iterated Laplacian on the linear stability fields. -/
 local notation "lapB" => FluidEquations.CompressibleEuler.Implosion.LinearStability.lapIter
 
+/-- If `f` is smooth, then `lapB m (macroToSt5 (st5ToMacro f)) X` equals `embL (reSt5 (lapB m f
+X))`. -/
 theorem lapIter_embL_reSt5 {f : R3 → St5} (hf : ContDiff ℝ ∞ f) (m : ℕ) (X : R3) :
     lapB m (macroToSt5 (st5ToMacro f)) X = embL (reSt5 (lapB m f X)) := by
   have hL : ContDiff ℝ ∞ (macroToSt5 (st5ToMacro f)) :=
@@ -86,6 +92,7 @@ theorem xnDens_st5ToMacro_le {f : R3 → St5} (hf : ContDiff ℝ ∞ f) {ϖ₀ :
   have := mul_le_mul_of_nonneg_left h2 (mul_nonneg hϖ₀.le hj)
   nlinarith
 
+/-- If `0 < ϖ₀` and `A` is smooth, then `xnDens Wt n η ϖ₀ A A X` is nonnegative. -/
 theorem xnDens_nonneg (Wt : SpatialWeight) (n : ℕ) {ϖ₀ : ℝ} (hϖ₀ : 0 < ϖ₀) (A : MacroField)
     (hA : ContDiff ℝ ∞ A) (X : R3) : 0 ≤ xnDens Wt n η ϖ₀ A A X := by
   have ht : 0 ≤ topPair n A A X := by

@@ -13,27 +13,40 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "Ω" => sphere (0 : V) 1
+/-- Local notation for `(V × V) × Ω`. -/
 local notation "Z" => (V × V) × Ω
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
+/-- Configurations with incoming relative speed strictly greater than one. -/
 private def farVelocities : Set Z := {x | 1 < ‖x.1.1 - x.1.2‖}
 
+/-- `farVelocities` is measurable. -/
 private theorem farVelocities_measurable : MeasurableSet farVelocities :=
   measurableSet_lt measurable_const (by fun_prop)
 
+/-- `weightedVelocityEnergy (2 * p) f ^ (1 / 2 : ℝ)` equals the $L^2$ seminorm of `fun v =>
+bracket v ^ p * f v` for `volume`. -/
 private theorem root_weightedVelocityEnergy (p : ℝ) (f : V → ℝ) :
     weightedVelocityEnergy (2 * p) f ^ (1 / 2 : ℝ) =
       eLpNorm (fun v => bracket v ^ p * f v) 2 volume :=
   (eLpNorm_two_bracket_mul_eq p f).symm
 
+/-- If `a ≤ b`, then `weightedVelocityEnergy a f ^ (1 / 2 : ℝ)` is bounded above by
+`weightedVelocityEnergy b f ^ (1 / 2 : ℝ)`. -/
 private theorem root_weightedVelocityEnergy_mono (f : V → ℝ) {a b : ℝ} (hab : a ≤ b) :
     weightedVelocityEnergy a f ^ (1 / 2 : ℝ) ≤ weightedVelocityEnergy b f ^ (1 / 2 : ℝ) := by
   refine ENNReal.rpow_le_rpow (lintegral_mono fun v => ENNReal.ofReal_le_ofReal ?_) (by norm_num)
   exact mul_le_mul_of_nonneg_right (bracket_rpow_mono hab) (sq_nonneg _)
 
+/-- Integrating the far-velocity angular term gives the iterated velocity integral of the angular
+bracket increment. -/
 private theorem integral_far_angularTerm {J : CollisionKernel 3} {γ ℓ ρ : ℝ}
     (hk : Measurable J.kin) (hb : Measurable J.ang) (hkin : ∀ r ≥ 0, J.kin r = r ^ γ)
     (f g h : V → ℝ)

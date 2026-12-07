@@ -10,11 +10,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- `a.symbol (-n)` equals the complex conjugate of `a.symbol n`. -/
 theorem spatialDerivative_symbol_neg (a : SpatialDerivative) (n : Λ) :
     a.symbol (-n) = conj (a.symbol n) := by
   have hc (i : Fin 3) :
@@ -30,6 +35,8 @@ theorem spatialDerivative_symbol_neg (a : SpatialDerivative) (n : Λ) :
     | inl i => exact hc i
     | inr ij => simp only [SpatialDerivative.symbol, map_mul, hc]
 
+/-- A single spatial mode has velocity distribution equal almost everywhere to the torus character
+times the differentiated Schwartz amplitude. -/
 private theorem ae_mode_component_toDistribution {s k : ℝ} {m₀ : ℝ≥0} (n : Λ) (φ : S)
     (a : SpatialDerivative) :
     let f := WeightedJet.singleSpatialMode (s := s) (m₀ := m₀) (k := k) n

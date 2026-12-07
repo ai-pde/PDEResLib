@@ -261,6 +261,7 @@ open EllipticSymbol TemperedConstCoeff
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "Eᵈ" => EuclideanSpace ℝ (Fin d)
 
 /-- **The Fourier transform of `P(∂)u`** is `P(2πiξ) 𝓕u` almost everywhere: if `𝓕u` and

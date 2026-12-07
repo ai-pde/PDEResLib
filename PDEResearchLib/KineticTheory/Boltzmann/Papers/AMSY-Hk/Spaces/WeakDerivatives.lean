@@ -10,9 +10,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real Euclidean space of dimension `3`. -/
 local notation "X" => EuclideanSpace ℝ (Fin 3)
 
+/-- Evaluation of the velocity distribution on a fixed Schwartz test, as a continuous linear
+functional. -/
 private def velocityTestCLM (s w : ℝ) (φ : S) :
     WeightedBesselPotentialSpace (Vel 3) ℂ s w 2 →L[ℂ] ℂ :=
   { toFun := fun u => u.toDistribution φ
@@ -27,12 +31,16 @@ def WeightedJet.testComponent {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     Lp ℂ 2 (volume : Measure Position) :=
   (velocityTestCLM s (derivativeWeight m₀ k a) φ).compLpL 2 volume (f.component a)
 
+/-- The underlying function of `f.testComponent a φ` agrees with the map `fun x => (f.component a
+x).toDistribution φ` almost everywhere with respect to `volume`. -/
 theorem WeightedJet.coeFn_testComponent {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     (f : WeightedJet s m₀ k) (a : SpatialDerivative) (φ : S) :
     (⇑(f.testComponent a φ)) =ᵐ[volume]
       fun x => (f.component a x).toDistribution φ :=
   (velocityTestCLM s (derivativeWeight m₀ k a) φ).coeFn_compLpL (f.component a)
 
+/-- `UnitAddTorus.mFourierCoeff (⇑(f.testComponent a φ)) n` equals `(phaseFourierCoeff s
+(derivativeWeight m₀ k a) n (f.component a)).toDistribution φ`. -/
 theorem coefficient_testComponent {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     (f : WeightedJet s m₀ k) (a : SpatialDerivative) (n : Fin 3 → ℤ) (φ : S) :
     UnitAddTorus.mFourierCoeff (⇑(f.testComponent a φ)) n =
@@ -87,6 +95,8 @@ theorem WeightedJet.sameTopCoeffs_of_ae_eq {s t k l : ℝ} {m₀ : ℝ≥0}
   exact (coefficient_testComponent f none n φ).symm.trans
     (he.trans (coefficient_testComponent g none n φ))
 
+/-- `UnitAddTorus.mFourierCoeff (⇑(f.testComponent a φ)) n` equals `a.symbol n *
+UnitAddTorus.mFourierCoeff (⇑(f.testComponent none φ)) n`. -/
 theorem WeightedJet.mFourierCoeff_testComponent {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     (f : WeightedJet s m₀ k) (a : SpatialDerivative) (n : Fin 3 → ℤ) (φ : S) :
     UnitAddTorus.mFourierCoeff (⇑(f.testComponent a φ)) n =
@@ -95,6 +105,8 @@ theorem WeightedJet.mFourierCoeff_testComponent {s : ℝ} {m₀ : ℝ≥0} {k : 
     f.toDistribution_phaseFourierCoeff_component]
   rfl
 
+/-- The Fourier differentiation identity for the jet components gives the corresponding weak line
+derivative in position. -/
 private theorem weakLineDeriv_of_symbol {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     (f : WeightedJet s m₀ k) (φ : S) (a b : SpatialDerivative) (i : Fin 3)
     (h : ∀ n : Fin 3 → ℤ, b.symbol n = (2 * Real.pi * Complex.I * (n i : ℂ)) * a.symbol n)

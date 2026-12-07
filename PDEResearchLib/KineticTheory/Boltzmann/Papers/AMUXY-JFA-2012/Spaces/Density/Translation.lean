@@ -11,7 +11,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real scalar multiplication as a continuous bilinear map. -/
 local notation "L" => ContinuousLinearMap.lsmul ℝ ℝ
 
 /-- Phase volume is the product of the two Lebesgue Haar measures. -/

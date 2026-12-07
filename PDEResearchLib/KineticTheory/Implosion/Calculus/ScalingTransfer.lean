@@ -113,16 +113,20 @@ variable (B : Background) (Q : CollisionOperator)
 /-- The local-frame rescaling at `(s, X)`: `h̊ = h(Ū(X) + C̄_s(s, X) ·)`. -/
 abbrev rescV (s : ℝ) (X : Vel 3) (h : Vel 3 → ℝ) : Vel 3 → ℝ := resc (B.Ubar X) (B.Cs s X) h
 
+/-- `B.rescV s X h W` equals `h (B.Ubar X + B.Cs s X • W)`. -/
 @[simp] theorem rescV_apply (s : ℝ) (X : Vel 3) (h : Vel 3 → ℝ) (W : Vel 3) :
     B.rescV s X h W = h (B.Ubar X + B.Cs s X • W) := rfl
 
+/-- `B.Vring s X V` equals `toRef (B.Ubar X) (B.Cs s X) V`. -/
 theorem Vring_eq_toRef (s : ℝ) (X V : Vel 3) :
     B.Vring s X V = toRef (B.Ubar X) (B.Cs s X) V := rfl
 
+/-- `B.Vring s X (B.Ubar X + B.Cs s X • W)` equals `W`. -/
 @[simp] theorem Vring_add_smul (s : ℝ) (X W : Vel 3) :
     B.Vring s X (B.Ubar X + B.Cs s X • W) = W :=
   toRef_add_smul (B.Cs_pos s X).ne' W
 
+/-- If `h` is a Schwartz function, then `B.rescV s X h` is a Schwartz function. -/
 theorem isSchwartzFn_rescV (s : ℝ) (X : Vel 3) {h : Vel 3 → ℝ} (hh : IsSchwartzFn h) :
     IsSchwartzFn (B.rescV s X h) :=
   isSchwartzFn_resc hh _ (B.Cs_pos s X).ne'
@@ -270,6 +274,9 @@ theorem scaleHomENN_sigmaNormSq (s : ℝ) (X : Vel 3) :
     ScaleHomogeneousENN (fun _ => True) (B.rescV s X) (B.Cs s X) (Q.γ + 6)
       (B.sigmaNormSq Q s X) Q.dissNormSq := fun _ _ => rfl
 
+/-- The map `fun h => (B.sigmaNormSq Q s X h).toReal` on the map `fun _ => True` scales with
+exponent `Q.γ + 6` into the map `fun h => (Q.dissNormSq h).toReal` under the rescaling `B.rescV s
+X` with factor `B.Cs s X`. -/
 theorem scaleHom_sigmaNormSq (s : ℝ) (X : Vel 3) :
     ScaleHomogeneous (fun _ => True) (B.rescV s X) (B.Cs s X) (Q.γ + 6)
       (fun h => (B.sigmaNormSq Q s X h).toReal) (fun h => (Q.dissNormSq h).toReal) :=

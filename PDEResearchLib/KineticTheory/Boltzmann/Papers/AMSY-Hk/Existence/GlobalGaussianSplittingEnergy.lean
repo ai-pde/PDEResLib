@@ -10,10 +10,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- The Gaussian velocity space in dimension three. -/
 local notation "G" => GaussianVelocitySpace 3
+/-- The spatial Gaussian Hilbert space. -/
 local notation "G₂" => GaussianSpatialSpace
 
+/-- Assume `u` belongs to $L^2$ with respect to `ν`, `f` belongs to $L^2$ with respect to `ν`, `0
+≤ C`, and `eLpNorm u 2 ν ≤ ENNReal.ofReal C * eLpNorm f 2 ν`. Then `(∫ t, ‖u t‖ ^ 2 ∂ν)` is
+bounded above by `C ^ 2 * ∫ t, ‖f t‖ ^ 2 ∂ν`. -/
 private theorem integral_sq_le_of_eLpNorm_bound
     {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y] {ν : Measure ℝ}
     {u : ℝ → X} {f : ℝ → Y} (hu : MemLp u 2 ν) (hf : MemLp f 2 ν)
@@ -25,6 +31,7 @@ private theorem integral_sq_le_of_eLpNorm_bound
   have hb := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hf.eLpNorm_ne_top) h
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hC] at hb
 
+/-- The norm of `a • L x` is bounded above by `‖L‖ * ‖a • x‖`. -/
 private theorem norm_weighted_apply_le {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedAddCommGroup Y] [NormedSpace ℂ Y]
     (L : X →L[ℂ] Y) {a : ℝ} (x : X) :
@@ -32,6 +39,10 @@ private theorem norm_weighted_apply_le {X Y : Type*}
   rw [← show L (a • x) = a • L x from (L.restrictScalars ℝ).map_smul a x]
   exact L.le_opNorm (a • x)
 
+/-- Assume the map `fun t => Real.exp (lam * t) • f t` belongs to $L^2$ with respect to `μ` and
+the map `fun t => Real.exp (lam * t) • L (f t)` belongs to $L^2$ with respect to `μ`. Then `(∫ t,
+‖Real.exp (lam * t) • L (f t)‖ ^ 2 ∂μ)` is bounded above by `‖L‖ ^ 2 * ∫ t, ‖Real.exp (lam * t) •
+f t‖ ^ 2 ∂μ`. -/
 private theorem integral_sq_weighted_apply_le {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedAddCommGroup Y] [NormedSpace ℂ Y]
     {μ : Measure ℝ} {lam : ℝ} (L : X →L[ℂ] Y) (f : ℝ → X)
@@ -48,6 +59,7 @@ private theorem integral_sq_weighted_apply_le {X Y : Type*}
     rw [← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) (norm_weighted_apply_le L (f t)) 2
 
+/-- If `0 ≤ t`, then `(∫ r in (0 : ℝ)..t, v r)` is the integral `∫ r in Ioo 0 t, v r`. -/
 private theorem intervalDuhamel_eq_Ioo {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] {t : ℝ} (ht : 0 ≤ t) (v : ℝ → X) :
     (∫ r in (0 : ℝ)..t, v r) = ∫ r in Ioo 0 t, v r := by

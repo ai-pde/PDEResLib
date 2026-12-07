@@ -39,10 +39,12 @@ def vUnit : EM m × ℝ := (0, 1)
 noncomputable def refl (δ : EM m × ℝ → ℝ) (μ : ℝ) (x : EM m × ℝ) : EM m × ℝ :=
   x - (μ * δ x) • vUnit
 
+/-- `(refl δ μ x).1` equals `x.1`. -/
 @[simp] theorem refl_fst (δ : EM m × ℝ → ℝ) (μ : ℝ) (x : EM m × ℝ) :
     (refl δ μ x).1 = x.1 := by
   simp [refl, vUnit]
 
+/-- `(refl δ μ x).2` equals `x.2 - μ * δ x`. -/
 @[simp] theorem refl_snd (δ : EM m × ℝ → ℝ) (μ : ℝ) (x : EM m × ℝ) :
     (refl δ μ x).2 = x.2 - μ * δ x := by
   simp [refl, vUnit]
@@ -53,9 +55,13 @@ noncomputable def refl (δ : EM m × ℝ → ℝ) (μ : ℝ) (x : EM m × ℝ) :
 
 /-- A term `sgn · C_Γ(x) · S_{l,β}(x)` of the derivative formula for `𝔈F`. -/
 structure Term (m : ℕ) where
+  /-- The scalar prefactor of the term in the extension derivative formula. -/
   sgn : ℝ
+  /-- The order index of the factor indexed by `β` in the derivative formula. -/
   l : ℕ
+  /-- The ordered derivative directions of the factor indexed by `β`. -/
   β : List (EM m × ℝ)
+  /-- The groups of derivative directions contributing to the coefficient of the term. -/
   Γs : List (List (EM m × ℝ))
 
 /-! ### Bookkeeping invariants of the terms -/

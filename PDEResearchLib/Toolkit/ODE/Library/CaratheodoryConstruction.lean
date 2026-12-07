@@ -90,16 +90,27 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 /-- The Carathéodory data on the interval `[t0 - h, t0 + h]`, together with the
 smallness condition `∫ m ≤ b` making the closed ball invariant. -/
 structure IsSetup (t0 h b : ℝ) (x0 : E) (f : ℝ → E → E) (m : ℝ → ℝ) : Prop where
+  /-- `h` is positive. -/
   h_pos : 0 < h
+  /-- `b` is nonnegative. -/
   b_nonneg : 0 ≤ b
+  /-- For every `x ∈ closedBall x0 b`, `fun t => f t x` is almost everywhere strongly measurable
+  with respect to `volume.restrict (Icc (t0 - h) (t0 + h))`. -/
   meas : ∀ x ∈ closedBall x0 b,
     AEStronglyMeasurable (fun t => f t x) (volume.restrict (Icc (t0 - h) (t0 + h)))
+  /-- For almost every `t` with respect to `volume.restrict (Icc (t0 - h) (t0 + h))`, `f t` is
+  continuous on `closedBall x0 b`. -/
   cont : ∀ᵐ t ∂volume.restrict (Icc (t0 - h) (t0 + h)),
     ContinuousOn (f t) (closedBall x0 b)
+  /-- For every `s`, `m s` is nonnegative. -/
   m_nonneg : ∀ s, 0 ≤ m s
+  /-- `m` is integrable on `Icc (t0 - h) (t0 + h)`. -/
   m_int : IntegrableOn m (Icc (t0 - h) (t0 + h))
+  /-- For almost every `t` with respect to `volume.restrict (Icc (t0 - h) (t0 + h))`, for every `x
+  ∈ closedBall x0 b`, the norm of `f t x` is bounded above by `m t`. -/
   bound : ∀ᵐ t ∂volume.restrict (Icc (t0 - h) (t0 + h)),
     ∀ x ∈ closedBall x0 b, ‖f t x‖ ≤ m t
+  /-- `∫ s in Icc (t0 - h) (t0 + h), m s` is bounded above by `b`. -/
   small : ∫ s in Icc (t0 - h) (t0 + h), m s ≤ b
 
 variable {t0 h b δ : ℝ} {x0 : E} {f : ℝ → E → E} {m : ℝ → ℝ}

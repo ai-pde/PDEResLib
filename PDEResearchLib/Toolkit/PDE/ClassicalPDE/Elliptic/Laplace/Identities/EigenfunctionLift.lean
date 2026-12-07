@@ -52,12 +52,14 @@ def lift (g : E → ℝ) (φ : ℝ → ℝ) (p : WithLp 2 (E × ℝ)) : ℝ :=
 /-- The same product function on the plain product `E × ℝ`. -/
 def prodFun (g : E → ℝ) (φ : ℝ → ℝ) (q : E × ℝ) : ℝ := g q.1 * φ q.2
 
+/-- `lift g φ (WithLp.toLp 2 (x, t))` equals `g x * φ t`. -/
 theorem lift_toLp (g : E → ℝ) (φ : ℝ → ℝ) (x : E) (t : ℝ) :
     lift g φ (WithLp.toLp 2 (x, t)) = g x * φ t := rfl
 
 /-- The cylinder `{(y,t) : y ∈ Ω}` over `Ω` in `E ×₂ ℝ`. -/
 def cylinder (Ω : Set E) : Set (WithLp 2 (E × ℝ)) := {p | (WithLp.ofLp p).1 ∈ Ω}
 
+/-- `p` belongs to `cylinder Ω` if and only if `(WithLp.ofLp p).1` belongs to `Ω`. -/
 theorem mem_cylinder {Ω : Set E} {p : WithLp 2 (E × ℝ)} :
     p ∈ cylinder Ω ↔ (WithLp.ofLp p).1 ∈ Ω :=
   Iff.rfl
@@ -65,30 +67,41 @@ theorem mem_cylinder {Ω : Set E} {p : WithLp 2 (E × ℝ)} :
 /-- The product set `Ω × I` seen inside `E ×₂ ℝ`. -/
 def prodSet (Ω : Set E) (I : Set ℝ) : Set (WithLp 2 (E × ℝ)) := WithLp.ofLp ⁻¹' (Ω ×ˢ I)
 
+/-- `p` belongs to `prodSet Ω I` if and only if `(WithLp.ofLp p).1` belongs to `Ω` and
+`(WithLp.ofLp p).2` belongs to `I`. -/
 theorem mem_prodSet {Ω : Set E} {I : Set ℝ} {p : WithLp 2 (E × ℝ)} :
     p ∈ prodSet Ω I ↔ (WithLp.ofLp p).1 ∈ Ω ∧ (WithLp.ofLp p).2 ∈ I := Iff.rfl
 
+/-- If `Ω ⊆ Ω'` and `I ⊆ I'`, then `prodSet Ω I` is contained in `prodSet Ω' I'`. -/
 theorem prodSet_mono {Ω Ω' : Set E} {I I' : Set ℝ} (hΩ : Ω ⊆ Ω') (hI : I ⊆ I') :
     prodSet Ω I ⊆ prodSet Ω' I' := fun _ hp => ⟨hΩ hp.1, hI hp.2⟩
 
+/-- `prodSet Ω I` is contained in `cylinder Ω`. -/
 theorem prodSet_subset_cylinder (Ω : Set E) (I : Set ℝ) : prodSet Ω I ⊆ cylinder Ω :=
   fun _ hp => hp.1
 
 variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+/-- `prodFun g φ` equals `lift g φ ∘ (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).symm`. -/
 theorem prodFun_eq_comp (g : E → ℝ) (φ : ℝ → ℝ) :
     prodFun g φ = lift g φ ∘ (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).symm := rfl
 
+/-- `lift g φ` equals `prodFun g φ ∘ (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ)`. -/
 theorem lift_eq_comp (g : E → ℝ) (φ : ℝ → ℝ) :
     lift g φ = prodFun g φ ∘ (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ) := rfl
 
+/-- If `g` is of differentiability order `k` at `x` and `φ` is of differentiability order `k`,
+then `prodFun g φ` is of differentiability order `k` at `(x, t)`. -/
 theorem contDiffAt_prodFun {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} {x : E} {t : ℝ}
     (hg : ContDiffAt ℝ k g x) (hφ : ContDiff ℝ k φ) : ContDiffAt ℝ k (prodFun g φ) (x, t) :=
   (hg.comp (x, t) contDiffAt_fst).mul (hφ.contDiffAt.comp (x, t) contDiffAt_snd)
 
+/-- If `Ω` is open, then `cylinder Ω` is open. -/
 theorem isOpen_cylinder {Ω : Set E} (hΩ : IsOpen Ω) : IsOpen (cylinder Ω) :=
   hΩ.preimage (continuous_fst.comp (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).continuous)
 
+/-- Assume `g` is of differentiability order `k` at `(WithLp.ofLp p).1` and `φ` is of
+differentiability order `k`. Then `lift g φ` is of differentiability order `k` at `p`. -/
 theorem contDiffAt_lift {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} {p : WithLp 2 (E × ℝ)}
     (hg : ContDiffAt ℝ k g (WithLp.ofLp p).1) (hφ : ContDiff ℝ k φ) :
     ContDiffAt ℝ k (lift g φ) p := by
@@ -96,6 +109,8 @@ theorem contDiffAt_lift {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} 
   exact (contDiffAt_prodFun hg hφ).comp p
     (WithLp.prodContinuousLinearEquiv 2 ℝ E ℝ).contDiff.contDiffAt
 
+/-- Assume `Ω` is open, `g` is of differentiability order `k` on `Ω`, and `φ` is of
+differentiability order `k`. Then `lift g φ` is of differentiability order `k` on `cylinder Ω`. -/
 theorem contDiffOn_lift {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} {Ω : Set E}
     (hΩ : IsOpen Ω) (hg : ContDiffOn ℝ k g Ω) (hφ : ContDiff ℝ k φ) :
     ContDiffOn ℝ k (lift g φ) (cylinder Ω) := fun _p hp =>
@@ -106,6 +121,8 @@ theorem contDiffOn_lift {g : E → ℝ} {φ : ℝ → ℝ} {k : WithTop ℕ∞} 
 variable [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
+/-- `iteratedFDeriv ℝ 2 (lift g φ) (WithLp.toLp 2 q) ![WithLp.toLp 2 a, WithLp.toLp 2 a]` equals
+`iteratedFDeriv ℝ 2 (prodFun g φ) q ![a, a]`. -/
 theorem iteratedFDeriv_two_lift (g : E → ℝ) (φ : ℝ → ℝ) (q a : E × ℝ) :
     iteratedFDeriv ℝ 2 (lift g φ) (WithLp.toLp 2 q) ![WithLp.toLp 2 a, WithLp.toLp 2 a] =
       iteratedFDeriv ℝ 2 (prodFun g φ) q ![a, a] := by
@@ -179,10 +196,13 @@ section Fubini
 variable [MeasurableSpace E] [BorelSpace E]
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- `(WithLp.ofLp : WithLp 2 (E × ℝ) → E × ℝ)` is a measurable embedding. -/
 theorem measurableEmbedding_ofLp :
     MeasurableEmbedding (WithLp.ofLp : WithLp 2 (E × ℝ) → E × ℝ) :=
   (MeasurableEquiv.toLp 2 (E × ℝ)).symm.measurableEmbedding
 
+/-- If `fun x => g x ^ 2` is integrable on `Ω` and `fun t => φ t ^ 2` is integrable on `I`, then
+`fun p => lift g φ p ^ 2` is integrable on `prodSet Ω I`. -/
 theorem integrableOn_lift_sq {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set E} {I : Set ℝ}
     (hg : IntegrableOn (fun x => g x ^ 2) Ω) (hφ : IntegrableOn (fun t => φ t ^ 2) I) :
     IntegrableOn (fun p => lift g φ p ^ 2) (prodSet Ω I) := by
@@ -198,6 +218,7 @@ theorem integrableOn_lift_sq {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set E} {I 
   rw [heq]
   exact h'
 
+/-- `∫ p in prodSet Ω I, lift g φ p ^ 2` equals `(∫ x in Ω, g x ^ 2) * ∫ t in I, φ t ^ 2`. -/
 theorem setIntegral_lift_sq (g : E → ℝ) (φ : ℝ → ℝ) (Ω : Set E) (I : Set ℝ) :
     ∫ p in prodSet Ω I, lift g φ p ^ 2 = (∫ x in Ω, g x ^ 2) * ∫ t in I, φ t ^ 2 := by
   have h := (WithLp.volume_preserving_ofLp E ℝ).setIntegral_preimage_emb
@@ -215,11 +236,15 @@ end Fubini
 /-! ### Balls in `E ×₂ ℝ` inside cylinders -/
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- `p - WithLp.toLp 2 (x, 0)` equals `WithLp.toLp 2 ((WithLp.ofLp p).1 - x, (WithLp.ofLp p).2 -
+0)`. -/
 theorem sub_toLp_eq (p : WithLp 2 (E × ℝ)) (x : E) :
     p - WithLp.toLp 2 (x, 0) =
       WithLp.toLp 2 ((WithLp.ofLp p).1 - x, (WithLp.ofLp p).2 - 0) := rfl
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- The norm of `(WithLp.ofLp p).1 - x` is bounded above by the norm of `p - WithLp.toLp 2 (x,
+0)`. -/
 theorem norm_fst_sub_le (p : WithLp 2 (E × ℝ)) (x : E) :
     ‖(WithLp.ofLp p).1 - x‖ ≤ ‖p - WithLp.toLp 2 (x, 0)‖ := by
   have h := WithLp.norm_fst_le (p := 2) (α := E) (β := ℝ) (p - WithLp.toLp 2 (x, 0))
@@ -227,6 +252,8 @@ theorem norm_fst_sub_le (p : WithLp 2 (E × ℝ)) (x : E) :
   rwa [sub_toLp_eq]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- The absolute value of `(WithLp.ofLp p).2` is bounded above by the norm of `p - WithLp.toLp 2
+(x, 0)`. -/
 theorem abs_snd_le (p : WithLp 2 (E × ℝ)) (x : E) :
     |(WithLp.ofLp p).2| ≤ ‖p - WithLp.toLp 2 (x, 0)‖ := by
   have h := WithLp.norm_snd_le (p := 2) (α := E) (β := ℝ) (p - WithLp.toLp 2 (x, 0))
@@ -234,6 +261,8 @@ theorem abs_snd_le (p : WithLp 2 (E × ℝ)) (x : E) :
   rwa [sub_toLp_eq, sub_zero]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- `Metric.ball (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) r` is contained in `prodSet
+(Metric.ball x r) (Ioo (-r) r)`. -/
 theorem ball_toLp_subset_prodSet (x : E) (r : ℝ) :
     Metric.ball (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) r ⊆
       prodSet (Metric.ball x r) (Ioo (-r) r) := by
@@ -244,6 +273,8 @@ theorem ball_toLp_subset_prodSet (x : E) (r : ℝ) :
   · exact abs_lt.mp (lt_of_le_of_lt (abs_snd_le p x) hp)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- If `Metric.closedBall x r ⊆ Ω`, then `Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E ×
+ℝ)) r` is contained in `cylinder Ω`. -/
 theorem closedBall_toLp_subset_cylinder {x : E} {r : ℝ} {Ω : Set E}
     (h : Metric.closedBall x r ⊆ Ω) :
     Metric.closedBall (WithLp.toLp 2 (x, 0) : WithLp 2 (E × ℝ)) r ⊆ cylinder Ω := by
@@ -293,6 +324,7 @@ theorem sq_le_integral_mul {g : E → ℝ} {φ : ℝ → ℝ} {σ : ℝ}
 /-! ### The model profiles `cos` (for `Δg = g`) and `cosh` (for `Δg = −g`) -/
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- The derivative of `deriv Real.cos` at `t` equals `-1 * Real.cos t`. -/
 theorem deriv_deriv_cos (t : ℝ) : deriv (deriv Real.cos) t = -1 * Real.cos t := by
   rw [Real.deriv_cos']
   have : (fun x => -Real.sin x) = -Real.sin := rfl
@@ -300,11 +332,14 @@ theorem deriv_deriv_cos (t : ℝ) : deriv (deriv Real.cos) t = -1 * Real.cos t :
   ring
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- The derivative of `deriv Real.cosh` at `t` equals `-(-1) * Real.cosh t`. -/
 theorem deriv_deriv_cosh (t : ℝ) : deriv (deriv Real.cosh) t = -(-1) * Real.cosh t := by
   rw [Real.deriv_cosh, Real.deriv_sinh]
   ring
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `x ∈ Metric.closedBall (0 : E) (5 / 8)`, then `Metric.closedBall x (1 / 4)` is contained in
+`Metric.ball (0 : E) 1`. -/
 theorem closedBall_quarter_subset {x : E} (hx : x ∈ Metric.closedBall (0 : E) (5 / 8)) :
     Metric.closedBall x (1 / 4) ⊆ Metric.ball (0 : E) 1 := by
   intro z hz
@@ -367,25 +402,30 @@ def sliceEmb : E →L[ℝ] WithLp 2 (E × ℝ) :=
     (ContinuousLinearMap.inl ℝ E ℝ)
 
 omit [FiniteDimensional ℝ E] in
+/-- `sliceEmb E y` equals `WithLp.toLp 2 (y, 0)`. -/
 theorem sliceEmb_apply (y : E) : sliceEmb E y = WithLp.toLp 2 (y, 0) := rfl
 
 omit [FiniteDimensional ℝ E] in
+/-- The norm of `sliceEmb E y` equals the norm of `y`. -/
 theorem norm_sliceEmb_apply (y : E) : ‖sliceEmb E y‖ = ‖y‖ := by
   rw [sliceEmb_apply]
   exact WithLp.norm_toLp_fst 2 E ℝ y
 
 omit [FiniteDimensional ℝ E] in
+/-- The norm of `sliceEmb E` is bounded above by `1`. -/
 theorem norm_sliceEmb_le : ‖sliceEmb E‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun y => by
     rw [norm_sliceEmb_apply, one_mul]
 
 omit [FiniteDimensional ℝ E] in
+/-- If `φ 0 = 1`, then `lift g φ ∘ sliceEmb E` equals `g`. -/
 theorem lift_comp_sliceEmb (g : E → ℝ) {φ : ℝ → ℝ} (hφ0 : φ 0 = 1) :
     lift g φ ∘ sliceEmb E = g := by
   funext y
   simp [lift, sliceEmb_apply, hφ0]
 
 omit [FiniteDimensional ℝ E] in
+/-- `sliceEmb E ⁻¹' cylinder Ω` equals `Ω`. -/
 theorem sliceEmb_preimage_cylinder (Ω : Set E) : sliceEmb E ⁻¹' cylinder Ω = Ω := by
   ext y
   simp [cylinder, sliceEmb_apply]

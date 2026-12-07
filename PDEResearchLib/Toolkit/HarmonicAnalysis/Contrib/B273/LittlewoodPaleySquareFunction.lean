@@ -67,9 +67,14 @@ symbols form a partition of unity `Σ_k 𝓕ψ(2^{−k}ξ) = 1` for `ξ ≠ 0`.
 Reference: `LittlewoodPaleySquare.IsSmoothDecomposition`
 (`PDE/Background/HarmonicAnalysis/LittlewoodPaleySquareFunction.lean`). -/
 structure IsSmoothDecomposition (ψ : 𝓢(V, ℂ)) : Prop where
+  /-- `ψ` is nonzero. -/
   ne_zero : ψ ≠ 0
+  /-- The Fourier transform of `ψ` vanishes outside a closed annulus with strictly positive inner
+  radius. -/
   annular : ∃ r₁ r₂ : ℝ, 0 < r₁ ∧ r₁ < r₂ ∧
     ∀ ξ : V, 𝓕 (ψ : V → ℂ) ξ ≠ 0 → r₁ ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ r₂
+  /-- For every `ξ : V`, if `ξ` is nonzero, then `(fun k : ℤ => 𝓕 (ψ : V → ℂ) ((2 : ℝ) ^ (-k) •
+  ξ))` has sum `1`. -/
   partition : ∀ ξ : V, ξ ≠ 0 → HasSum (fun k : ℤ => 𝓕 (ψ : V → ℂ) ((2 : ℝ) ^ (-k) • ξ)) 1
 
 end Smooth

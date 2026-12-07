@@ -11,19 +11,26 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "G" => GaussianVelocitySpace 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
+/-- Pointwise complex conjugation on Gaussian $L^2$, viewed as a real-linear map. -/
 def gaussianLpConj {α : Type*} [MeasurableSpace α] (μ : Measure α) :
     Lp ℂ 2 μ →L[ℝ] Lp ℂ 2 μ :=
   Complex.conjCLE.toContinuousLinearMap.compLpL 2 μ
 
+/-- The underlying function of `gaussianLpConj μ u` agrees with the map `fun x => (starRingEnd ℂ)
+(u x)` almost everywhere with respect to `μ`. -/
 private theorem ae_gaussianLpConj {α : Type*} [MeasurableSpace α]
     {μ : Measure α} (u : Lp ℂ 2 μ) :
     ⇑(gaussianLpConj μ u) =ᵐ[μ] fun x => (starRingEnd ℂ) (u x) :=
   Complex.conjCLE.toContinuousLinearMap.coeFn_compLpL u
 
+/-- `gaussianLpConj volume (g.toLp 2 volume)` equals `(SchwartzMap.conjCLM g).toLp 2 volume`. -/
 private theorem gaussianLpConj_schwartz (g : 𝓢(V, ℂ)) :
     gaussianLpConj volume (g.toLp 2 volume) = (SchwartzMap.conjCLM g).toLp 2 volume := by
   apply Lp.ext
@@ -35,11 +42,16 @@ private theorem gaussianLpConj_schwartz (g : 𝓢(V, ℂ)) :
   change ((SchwartzMap.conjCLM g).toLp 2 volume) v = SchwartzMap.conjCLM g v at hc
   rw [hv, hg, hc, SchwartzMap.conjCLM_apply]
 
+/-- `collisionDifference (fun v => (starRingEnd ℂ) (g v)) x` equals `(starRingEnd ℂ)
+(collisionDifference g x)`. -/
 private theorem collisionDifference_conj (g : V → ℂ) (x : Z) :
     collisionDifference (fun v => (starRingEnd ℂ) (g v)) x =
       (starRingEnd ℂ) (collisionDifference g x) := by
   simp only [collisionDifference, pairDifference, map_sub, map_add, map_mul, Complex.conj_ofReal]
 
+/-- Assume `NonCutoff.HasAngularTailBound K s B`, `s < 1`, `0 ≤ γ + 2 * s`, and `∀ r > 0, K.kin r
+= r ^ γ`. Then `(gaussianLpConj volume u.val, gaussianLpConj K.collisionMeasure (coreCollision hK
+hs hγ hkin u))` belongs to `(coreCollisionDifferenceOp K).graph`. -/
 private theorem gaussianLpConj_schwartz_graph {K : CollisionKernel 3} {s γ : ℝ} {B : ℝ≥0}
     (hK : NonCutoff.HasAngularTailBound K s B) (hs : s < 1)
     (hγ : 0 ≤ γ + 2 * s) (hkin : ∀ r > 0, K.kin r = r ^ γ)
@@ -85,6 +97,7 @@ theorem gaussianLpConj_collision_graph {K : CollisionKernel 3} {s γ : ℝ} {B :
   exact (isClosed_coreCollisionDifferenceOp K).mem_of_tendsto (hx.prodMk_nhds hy)
     (Eventually.of_forall fun j => gaussianLpConj_schwartz_graph hK hs hγ hkin ⟨g j, hg j⟩)
 
+/-- `⟪gaussianLpConj μ a, gaussianLpConj μ b⟫_ℂ` equals `(starRingEnd ℂ) ⟪a, b⟫_ℂ`. -/
 private theorem inner_gaussianLpConj {α : Type*} [MeasurableSpace α] {μ : Measure α}
     (a b : Lp ℂ 2 μ) :
     ⟪gaussianLpConj μ a, gaussianLpConj μ b⟫_ℂ = (starRingEnd ℂ) ⟪a, b⟫_ℂ := by
@@ -96,6 +109,7 @@ private theorem inner_gaussianLpConj {α : Type*} [MeasurableSpace α] {μ : Mea
     (starRingEnd ℂ) (b v * (starRingEnd ℂ) (a v))
   rw [map_mul]
 
+/-- `gaussianLpConj μ (gaussianLpConj μ a)` equals `a`. -/
 private theorem gaussianLpConj_involutive {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (a : Lp ℂ 2 μ) : gaussianLpConj μ (gaussianLpConj μ a) = a := by
   apply Lp.ext
@@ -103,6 +117,7 @@ private theorem gaussianLpConj_involutive {α : Type*} [MeasurableSpace α] (μ 
   rw [hx', hx]
   exact star_star _
 
+/-- `transportSymbol (-n) v` equals `(starRingEnd ℂ) (transportSymbol n v)`. -/
 private theorem transportSymbol_neg_mode (n : Fin 3 → ℤ) (v : V) :
     transportSymbol (-n) v = (starRingEnd ℂ) (transportSymbol n v) := by
   rw [conj_transportSymbol]
@@ -111,6 +126,9 @@ private theorem transportSymbol_neg_mode (n : Fin 3 → ℤ) (v : V) :
   simp only [Pi.neg_apply, Int.cast_neg, neg_mul, Finset.sum_neg_distrib, mul_neg, neg_neg,
     Complex.ofReal_neg]
 
+/-- If `∀ v, transportSymbol m v = (starRingEnd ℂ) (transportSymbol n v)`, then there exists `hf :
+gaussianLpConj volume f.val ∈ (transportOp m).domain` such that `transportOp m ⟨gaussianLpConj
+volume f.val, hf⟩` equals `gaussianLpConj volume (transportOp n f)`. -/
 private theorem gaussianLpConj_transport {n m : Fin 3 → ℤ}
     (hSymbol : ∀ v, transportSymbol m v = (starRingEnd ℂ) (transportSymbol n v))
     (f : (transportOp n).domain) :
@@ -129,6 +147,8 @@ private theorem gaussianLpConj_transport {n m : Fin 3 → ℤ}
 
 set_option maxHeartbeats 850000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Complex conjugation takes the Gaussian mode test and its transport action to those at the
+opposite frequency. -/
 private theorem gaussianLpConj_modeTest {K : CollisionKernel 3} {s γ : ℝ} {B : ℝ≥0}
     (hK : NonCutoff.HasAngularTailBound K s B) (hs : s < 1)
     (hγ : 0 ≤ γ + 2 * s) (hkin : ∀ r > 0, K.kin r = r ^ γ)
@@ -248,6 +268,7 @@ theorem gaussianLpConj_modeSemigroup {K : CollisionKernel 3} {s γ : ℝ} {B : �
     simpa only [hb, C0Semigroup.mild, map_zero, intervalIntegral.integral_zero, add_zero] using hh
   exact closure_minimal hcore hc (S.dense_domain u)
 
+/-- `gaussianLpConj μ` preserves scalar multiplication. -/
 private theorem gaussianLpConj_complex_smul {α : Type*} [MeasurableSpace α]
     {μ : Measure α} (c : ℂ) (z : Lp ℂ 2 μ) :
     gaussianLpConj μ (c • z) = (starRingEnd ℂ) c • gaussianLpConj μ z := by
@@ -301,6 +322,7 @@ theorem ae_im_gaussianPhase_eq_zero {u : GaussianPhaseSpace 3}
   rw [Complex.conj_im] at hi
   linarith
 
+/-- If `∀ᵐ v : V ∂volume, (u v).im = 0`, then `gaussianLpConj volume u` equals `u`. -/
 private theorem gaussianLpConj_eq_self_of_im {u : G}
     (hu : ∀ᵐ v : V ∂volume, (u v).im = 0) : gaussianLpConj volume u = u := by
   apply Lp.ext
@@ -364,6 +386,7 @@ theorem gaussianSpatialCutoff_gaussianSpatialEmbedding_component {m₀ : ℝ≥0
     Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (stdMaxwellian_pos v)).ne'
   field_simp
 
+/-- `gaussianLpConj volume (cutoffL2 R u)` equals `cutoffL2 R (gaussianLpConj volume u)`. -/
 private theorem gaussianLpConj_cutoffL2 (R : ℕ) (u : G) :
     gaussianLpConj volume (cutoffL2 R u) = cutoffL2 R (gaussianLpConj volume u) := by
   apply Lp.ext
@@ -373,6 +396,8 @@ private theorem gaussianLpConj_cutoffL2 (R : ℕ) (u : G) :
 
 set_option maxHeartbeats 700000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- `gaussianPhaseConj ((cutoffL2 R).compLpL 2 volume u)` equals `(cutoffL2 R).compLpL 2 volume
+(gaussianPhaseConj u)`. -/
 private theorem gaussianPhaseConj_cutoffL2 (R : ℕ) (u : GaussianPhaseSpace 3) :
     gaussianPhaseConj ((cutoffL2 R).compLpL 2 volume u) =
       (cutoffL2 R).compLpL 2 volume (gaussianPhaseConj u) := by

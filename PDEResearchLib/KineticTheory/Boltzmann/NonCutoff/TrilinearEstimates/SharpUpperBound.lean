@@ -15,6 +15,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- If `∀ r ≥ 0, K.kin r = r ^ γ`, then `weakCollision K g h f` equals `weakCollision (⟨fun r =>
+|r| ^ γ, K.ang, fun _ => Real.rpow_nonneg (abs_nonneg _) _, K.ang_nonneg⟩ : CollisionKernel 3) g h
+f`. -/
 private theorem weakCollision_eq_power_kernel {K : CollisionKernel 3} {γ : ℝ}
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (g h : Vel 3 → ℝ) (f : Vel 3 → ℂ) :
     weakCollision K g h f =

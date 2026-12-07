@@ -78,6 +78,7 @@ theorem torusModeCoeff_compLpL (T : H →L[ℂ] H') (n : ι → ℤ)
   filter_upwards [T.coeFn_compLpL (p := 2) (μ := volume) f] with x hx
   rw [hx, map_smul]
 
+/-- The norm of `torusModeCoeff H n f` is bounded above by the norm of `f`. -/
 theorem norm_torusModeCoeff_apply_le (n : ι → ℤ)
     (f : Lp H 2 (volume : Measure (UnitAddTorus ι))) : ‖torusModeCoeff H n f‖ ≤ ‖f‖ := by
   have h := le_hasSum (hasSum_sq_norm_torusModeCoeff f) n fun _ _ => sq_nonneg _
@@ -120,6 +121,9 @@ theorem memLp_hydroPoly_mul_bracket_rpow (hk : (d : ℝ) / 2 + 2 < k) (i : Hydro
 def macroDualL2 (hk : (d : ℝ) / 2 + 2 < k) (i : HydroIdx d) : Lp ℂ 2 (volume : Measure (Vel d)) :=
   ((memLp_hydroPoly_mul_bracket_rpow hk i).ofReal (K := ℂ)).toLp _
 
+/-- If `(d : ℝ) / 2 + 2 < k`, then the underlying function of `macroDualL2 hk i` agrees with the
+map `fun v => ((hydroPoly 0 1 i v * bracket v ^ (-k) : ℝ) : ℂ)` almost everywhere with respect to
+`volume`. -/
 theorem coeFn_macroDualL2 (hk : (d : ℝ) / 2 + 2 < k) (i : HydroIdx d) :
     ⇑(macroDualL2 hk i) =ᵐ[volume] fun v => ((hydroPoly 0 1 i v * bracket v ^ (-k) : ℝ) : ℂ) :=
   MemLp.coeFn_toLp _
@@ -155,6 +159,8 @@ def weightedPhaseMacroCoeff (hk : (d : ℝ) / 2 + 2 < k) (i : HydroIdx d) :
     WeightedPhaseSpace d k →L[ℂ] ℂ :=
   weightedMacroCoeff hk i ∘L torusModeCoeff (WeightedVelocitySpace d k) 0
 
+/-- If `(d : ℝ) / 2 + 2 < k`, then `weightedPhaseMacroCoeff hk i (gaussianPhaseEmbedding d k g)`
+equals `⟪phaseMacroBasis i, g⟫_ℂ`. -/
 theorem weightedPhaseMacroCoeff_gaussianPhaseEmbedding (hk : (d : ℝ) / 2 + 2 < k)
     (i : HydroIdx d) (g : GaussianPhaseSpace d) :
     weightedPhaseMacroCoeff hk i (gaussianPhaseEmbedding d k g) = ⟪phaseMacroBasis i, g⟫_ℂ := by
@@ -168,6 +174,8 @@ def weightedMacroPart (hk : (d : ℝ) / 2 + 2 < k) :
     WeightedPhaseSpace d k →L[ℂ] GaussianPhaseSpace d :=
   ∑ i : HydroIdx d, (weightedPhaseMacroCoeff hk i).smulRight (phaseMacroBasis i)
 
+/-- If `(d : ℝ) / 2 + 2 < k`, then `weightedMacroPart hk f` expands as the sum `∑ i,
+weightedPhaseMacroCoeff hk i f • phaseMacroBasis i`. -/
 theorem weightedMacroPart_apply (hk : (d : ℝ) / 2 + 2 < k) (f : WeightedPhaseSpace d k) :
     weightedMacroPart hk f = ∑ i, weightedPhaseMacroCoeff hk i f • phaseMacroBasis i := by
   simp [weightedMacroPart]

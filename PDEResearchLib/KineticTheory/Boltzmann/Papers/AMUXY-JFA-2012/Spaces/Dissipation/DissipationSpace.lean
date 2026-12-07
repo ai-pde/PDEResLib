@@ -30,6 +30,7 @@ abbrev PhaseDissipationProduct (K : CollisionKernel 3) (I : PhaseDerivativeSet 3
     (weight : PhaseWeight 3 3) :=
   WithLp 2 (PhaseSobolevSpace I weight × PiLp 2 (fun _ : PhaseDerivativeIndex I => CollisionL2 K))
 
+/-- `phaseCollisionVector (r • f) y` equals `r • phaseCollisionVector f y`. -/
 private theorem phaseCollisionVector_smul (r : ℝ) (f : Phase → ℝ) (y : PhaseCollision) :
     phaseCollisionVector (r • f) y = r • phaseCollisionVector f y := by
   apply WithLp.ofLp_injective
@@ -89,6 +90,7 @@ theorem isClosed_phaseDissipationGraph (K : CollisionKernel 3) (I : PhaseDerivat
 /-- The phase dissipation space with its own real Hilbert structure. -/
 structure PhaseDissipationSpace (K : CollisionKernel 3) (I : PhaseDerivativeSet 3 3)
     (weight : PhaseWeight 3 3) where
+  /-- The weighted graph data realizing the phase dissipation space. -/
   ofGraph : phaseDissipationGraph K I weight
 
 namespace PhaseDissipationSpace

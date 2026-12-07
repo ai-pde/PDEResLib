@@ -12,6 +12,7 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- A Maxwell kinetic factor with the same angular profile as the input kernel. -/

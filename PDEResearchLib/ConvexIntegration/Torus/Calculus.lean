@@ -31,6 +31,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### Derivatives of periodic functions are periodic -/
 
+/-- If `f` is periodic, then `_root_.iteratedFDeriv ℝ n f` is periodic. -/
 theorem IsPeriodic.iteratedFDeriv {f : (ι → ℝ) → E} (hf : IsPeriodic f) (n : ℕ) :
     IsPeriodic (_root_.iteratedFDeriv ℝ n f) := fun m x => by
   rw [← _root_.iteratedFDeriv_comp_add_right n (latticePt m) x]
@@ -38,6 +39,7 @@ theorem IsPeriodic.iteratedFDeriv {f : (ι → ℝ) → E} (hf : IsPeriodic f) (
   funext z
   exact hf m z
 
+/-- If `f` is periodic, then `_root_.fderiv ℝ f` is periodic. -/
 theorem IsPeriodic.fderiv {f : (ι → ℝ) → E} (hf : IsPeriodic f) :
     IsPeriodic (_root_.fderiv ℝ f) := fun m x => by
   rw [← _root_.fderiv_comp_add_right (latticePt m)]
@@ -45,6 +47,7 @@ theorem IsPeriodic.fderiv {f : (ι → ℝ) → E} (hf : IsPeriodic f) :
   funext z
   exact hf m z
 
+/-- If `f` is periodic, then the map `fun x => _root_.fderiv ℝ f x v` is periodic. -/
 theorem IsPeriodic.fderiv_apply {f : (ι → ℝ) → E} (hf : IsPeriodic f) (v : ι → ℝ) :
     IsPeriodic (fun x => _root_.fderiv ℝ f x v) :=
   hf.fderiv.comp' fun L => L v
@@ -63,6 +66,8 @@ theorem iteratedFDeriv_const_smul_apply {f : (ι → ℝ) → E} {k : ℕ} (hf :
     iteratedFDeriv ℝ k (fun z => f (c • z)) x = c ^ k • iteratedFDeriv ℝ k f (c • x) :=
   congrFun (iteratedFDeriv_comp_const_smul c hf) x
 
+/-- If `f` is of differentiability order `k`, then the norm of `iteratedFDeriv ℝ k (fun z => f (c
+• z)) x` equals `|c| ^ k * ‖iteratedFDeriv ℝ k f (c • x)‖`. -/
 theorem norm_iteratedFDeriv_const_smul {f : (ι → ℝ) → E} {k : ℕ} (hf : ContDiff ℝ k f) (c : ℝ)
     (x : ι → ℝ) :
     ‖iteratedFDeriv ℝ k (fun z => f (c • z)) x‖ = |c| ^ k * ‖iteratedFDeriv ℝ k f (c • x)‖ := by
@@ -113,27 +118,34 @@ noncomputable def lap (f : (ι → ℝ) → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ i, pd i (pd i f) x
 
 omit [Fintype ι] in
+/-- `pd i f x` equals `fderiv ℝ f x (Pi.single i 1)`. -/
 lemma pd_apply (i : ι) (f : (ι → ℝ) → E) (x : ι → ℝ) :
     pd i f x = fderiv ℝ f x (Pi.single i 1) := rfl
 
 omit [Fintype ι] in
+/-- `grad f x i` equals `pd i f x`. -/
 lemma grad_apply (f : (ι → ℝ) → ℝ) (x : ι → ℝ) (i : ι) : grad f x i = pd i f x := rfl
 
+/-- The Laplacian of `f` equals the divergence of `grad f`. -/
 lemma lap_eq_div_grad (f : (ι → ℝ) → ℝ) : lap f = div (grad f) := rfl
 
 section properties
 
 variable {f g : (ι → ℝ) → E}
 
+/-- If `f` is periodic, then `Torus.pd i f` is periodic. -/
 theorem IsPeriodic.pd (hf : IsPeriodic f) (i : ι) : IsPeriodic (Torus.pd i f) :=
   hf.fderiv_apply _
 
+/-- If `f` is periodic, then `Torus.grad f` is periodic. -/
 theorem IsPeriodic.grad {f : (ι → ℝ) → ℝ} (hf : IsPeriodic f) : IsPeriodic (Torus.grad f) :=
   IsPeriodic.pi fun i => hf.pd i
 
+/-- If `F` is periodic, then `Torus.div F` is periodic. -/
 theorem IsPeriodic.div {F : (ι → ℝ) → ι → ℝ} (hF : IsPeriodic F) : IsPeriodic (Torus.div F) :=
   IsPeriodic.sum Finset.univ fun i _ => (hF.apply i).pd i
 
+/-- If `f` is periodic, then `Torus.lap f` is periodic. -/
 theorem IsPeriodic.lap {f : (ι → ℝ) → ℝ} (hf : IsPeriodic f) : IsPeriodic (Torus.lap f) :=
   IsPeriodic.sum Finset.univ fun i _ => (hf.pd i).pd i
 
@@ -151,21 +163,27 @@ theorem contDiff_grad {f : (ι → ℝ) → ℝ} {k n : WithTop ℕ∞} (hf : Co
     ContDiff ℝ k (grad f) :=
   contDiff_pi.2 fun i => contDiff_pd hf hkn i
 
+/-- If `f` is smooth, then the gradient of `f` is smooth. -/
 theorem contDiff_grad_smooth {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (grad f) :=
   contDiff_pi.2 fun i => contDiff_pd_smooth hf i
 
+/-- If `F` is smooth, then the divergence of `F` is smooth. -/
 theorem contDiff_div_smooth {F : (ι → ℝ) → ι → ℝ} (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ ∞ (div F) :=
   ContDiff.sum fun i _ => contDiff_pd_smooth ((contDiff_apply ℝ ℝ i).comp hF) i
 
+/-- If `f` is smooth, then the Laplacian of `f` is smooth. -/
 theorem contDiff_lap_smooth {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (lap f) :=
   ContDiff.sum fun i _ => contDiff_pd_smooth (contDiff_pd_smooth hf i) i
 
+/-- If `f` is of differentiability order `n` and `1 ≤ n`, then the partial derivative of `f` in
+direction `i` is continuous. -/
 theorem continuous_pd {n : WithTop ℕ∞} (hf : ContDiff ℝ n f) (hn : 1 ≤ n) (i : ι) :
     Continuous (pd i f) :=
   (contDiff_pd (k := 0) hf (by simpa using hn) i).continuous
 
+/-- If `f` is differentiable and `g` is differentiable, then `pd i` preserves addition. -/
 theorem pd_add (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) :
     pd i (f + g) = pd i f + pd i g := by
   funext x
@@ -173,6 +191,7 @@ theorem pd_add (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) 
   rw [fderiv_add (hf x) (hg x)]
   rfl
 
+/-- If `f` is differentiable and `g` is differentiable, then `pd i` preserves subtraction. -/
 theorem pd_sub (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) :
     pd i (f - g) = pd i f - pd i g := by
   funext x
@@ -180,12 +199,14 @@ theorem pd_sub (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) (i : ι) 
   rw [fderiv_sub (hf x) (hg x)]
   rfl
 
+/-- `pd` commutes with negation. -/
 theorem pd_neg (i : ι) : pd i (-f) = -pd i f := by
   funext x
   simp only [pd, Pi.neg_apply]
   rw [fderiv_neg]
   rfl
 
+/-- If `f` is differentiable, then `pd i` preserves scalar multiplication. -/
 theorem pd_const_smul (hf : Differentiable ℝ f) (c : ℝ) (i : ι) : pd i (c • f) = c • pd i f := by
   funext x
   simp only [pd, Pi.smul_apply]
@@ -193,10 +214,13 @@ theorem pd_const_smul (hf : Differentiable ℝ f) (c : ℝ) (i : ι) : pd i (c �
   rfl
 
 omit [Fintype ι] in
+/-- The partial derivative of `(fun _ : ι → ℝ => a)` in direction `i` vanishes. -/
 theorem pd_const (a : E) (i : ι) : pd i (fun _ : ι → ℝ => a) = 0 := by
   funext x
   simp [pd]
 
+/-- If `∀ j ∈ s, Differentiable ℝ (F j)`, then the partial derivative of `(fun x => ∑ j ∈ s, F j
+x)` in direction `i` is given pointwise by `fun x => ∑ j ∈ s, pd i (F j) x`. -/
 theorem pd_sum {δ : Type*} (s : Finset δ) {F : δ → (ι → ℝ) → E}
     (hF : ∀ j ∈ s, Differentiable ℝ (F j)) (i : ι) :
     pd i (fun x => ∑ j ∈ s, F j x) = fun x => ∑ j ∈ s, pd i (F j) x := by

@@ -124,6 +124,8 @@ theorem hasDerivAt_line {g : G → V} (hg : Differentiable ℝ g) (p d : G) (t :
     simpa using ((hasDerivAt_id t).smul_const d).const_add p
   exact (hg (p + t • d)).hasFDerivAt.comp_hasDerivAt t hl
 
+/-- If `g` is differentiable, then the derivative of `(fun t : ℝ => g (p + t • d))` is given
+pointwise by `fun t => fderiv ℝ g (p + t • d) d`. -/
 theorem deriv_line {g : G → V} (hg : Differentiable ℝ g) (p d : G) :
     deriv (fun t : ℝ => g (p + t • d)) = fun t => fderiv ℝ g (p + t • d) d :=
   funext fun t => (hasDerivAt_line hg p d t).deriv
@@ -233,6 +235,7 @@ theorem decay_iteratedFDeriv_apply_of_forward {g : ℕ → ℝ × E → V}
 def basisConst {ι : Type*} [Fintype ι] [FiniteDimensional ℝ G] (b : Module.Basis ι ℝ G) : ℝ :=
   ∑ i, ‖LinearMap.toContinuousLinearMap (b.coord i)‖
 
+/-- `basisConst b` is nonnegative. -/
 theorem basisConst_nonneg {ι : Type*} [Fintype ι] [FiniteDimensional ℝ G]
     (b : Module.Basis ι ℝ G) : 0 ≤ basisConst b :=
   Finset.sum_nonneg fun _ _ => norm_nonneg _

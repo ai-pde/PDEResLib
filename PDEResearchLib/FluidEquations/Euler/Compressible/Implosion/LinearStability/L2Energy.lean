@@ -41,15 +41,19 @@ def Dm : St5 →L[ℂ] St5 := matOf fun i j => if i = j then wt i else 0
 def Sm (k : Fin 3) : St5 →L[ℂ] St5 :=
   matOf fun i j => if (i = uIdx k ∧ j = 3) ∨ (i = 3 ∧ j = uIdx k) then 1 else 0
 
+/-- `uIdx k` differs from `3`. -/
 theorem uIdx_ne_three (k : Fin 3) : uIdx k ≠ 3 := by
   intro h; have := congrArg Fin.val h; simp [uIdx] at this; omega
 
+/-- `uIdx k` differs from `4`. -/
 theorem uIdx_ne_four (k : Fin 3) : uIdx k ≠ 4 := by
   intro h; have := congrArg Fin.val h; simp [uIdx] at this; omega
 
+/-- `Dm v i` equals `wt i * v i`. -/
 theorem Dm_apply (v : St5) (i : Fin 5) : Dm v i = wt i * v i := by
   simp [Dm, matOf_apply, apply_ite (fun x : ℝ => (x : ℂ)), ite_mul]
 
+/-- `Sm k v i` equals `if i = uIdx k then v 3 else if i = 3 then v (uIdx k) else 0`. -/
 theorem Sm_apply (k : Fin 3) (v : St5) (i : Fin 5) :
     Sm k v i = if i = uIdx k then v 3 else if i = 3 then v (uIdx k) else 0 := by
   simp only [Sm, matOf_apply]
@@ -59,19 +63,23 @@ theorem Sm_apply (k : Fin 3) (v : St5) (i : Fin 5) :
     · subst h2; simp [h1, apply_ite (fun x : ℝ => (x : ℂ)), ite_mul]
     · simp [h1, h2]
 
+/-- `⟪Dm y, u⟫_ℂ` equals `wInner y u`. -/
 theorem inner_Dm_left (y u : St5) : ⟪Dm y, u⟫_ℂ = wInner y u := by
   simp only [PiLp.inner_apply, Dm_apply, RCLike.inner_apply, wInner, map_mul,
     Complex.conj_ofReal]
   refine Finset.sum_congr rfl fun c _ => by ring
 
+/-- The squared norm of `v` is bounded above by `wNormSq v`. -/
 theorem norm_sq_le_wNormSq (v : St5) : ‖v‖ ^ 2 ≤ wNormSq v := by
   rw [EuclideanSpace.norm_sq_eq, wNormSq]
   refine Finset.sum_le_sum fun c _ => ?_
   have : 1 ≤ wt c := by unfold wt; split_ifs <;> norm_num
   nlinarith [sq_nonneg ‖v c‖]
 
+/-- The norm of `v i` is bounded above by the norm of `v`. -/
 theorem norm_apply_le (v : St5) (i : Fin 5) : ‖v i‖ ≤ ‖v‖ := PiLp.norm_apply_le v i
 
+/-- The real part of `⟪matOf M v, v⟫_ℂ` is bounded above by `(∑ i, ∑ j, |M i j|) * ‖v‖ ^ 2`. -/
 theorem re_inner_matOf_le (M : Fin 5 → Fin 5 → ℝ) (v : St5) :
     RCLike.re ⟪matOf M v, v⟫_ℂ ≤ (∑ i, ∑ j, |M i j|) * ‖v‖ ^ 2 := by
   simp only [PiLp.inner_apply, matOf_apply, RCLike.inner_apply]
@@ -87,6 +95,7 @@ theorem re_inner_matOf_le (M : Fin 5 → Fin 5 → ℝ) (v : St5) :
           (Finset.sum_nonneg fun j _ => by positivity)
     _ = (∑ j, |M i j|) * ‖v‖ ^ 2 := by rw [Finset.sum_mul, Finset.sum_mul]; congr 1; funext j; ring
 
+/-- If `∀ i j, M i j = M j i`, then `matOf M` is self-adjoint. -/
 theorem isSelfAdjoint_matOf {M : Fin 5 → Fin 5 → ℝ} (hM : ∀ i j, M i j = M j i) :
     IsSelfAdjoint (matOf M) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
@@ -98,15 +107,18 @@ theorem isSelfAdjoint_matOf {M : Fin 5 → Fin 5 → ℝ} (hM : ∀ i j, M i j =
   rw [hM]
   ring
 
+/-- `Dm` is self-adjoint. -/
 theorem isSelfAdjoint_Dm : IsSelfAdjoint Dm :=
   isSelfAdjoint_matOf fun i j => by by_cases h : i = j <;> simp [h, eq_comm]
 
+/-- `Sm k` is self-adjoint. -/
 theorem isSelfAdjoint_Sm (k : Fin 3) : IsSelfAdjoint (Sm k) :=
   isSelfAdjoint_matOf fun i j => by
     congr 1
     exact propext ⟨fun h => h.symm.imp (fun h => ⟨h.2, h.1⟩) (fun h => ⟨h.2, h.1⟩),
       fun h => h.symm.imp (fun h => ⟨h.2, h.1⟩) (fun h => ⟨h.2, h.1⟩)⟩
 
+/-- `matOf (aMat k a c) v` equals `(a : ℂ) • v + (c : ℂ) • Sm k v`. -/
 theorem matOf_aMat (k : Fin 3) (a c : ℝ) (v : St5) :
     matOf (aMat k a c) v = (a : ℂ) • v + (c : ℂ) • Sm k v := by
   ext i
@@ -121,6 +133,7 @@ theorem matOf_aMat (k : Fin 3) (a c : ℝ) (v : St5) :
     · subst h2; simp [h1]
     · simp [h1, h2]
 
+/-- `(wt i : ℂ) * Sm k v i` equals `Sm k v i`. -/
 theorem wt_mul_Sm (k : Fin 3) (v : St5) (i : Fin 5) : (wt i : ℂ) * Sm k v i = Sm k v i := by
   rw [Sm_apply]
   by_cases h1 : i = uIdx k
@@ -133,11 +146,17 @@ theorem wt_mul_Sm (k : Fin 3) (v : St5) (i : Fin 5) : (wt i : ℂ) * Sm k v i = 
 
 /-- Smoothness of the coefficients of `opE bg s`. -/
 structure CoeffSmooth (bg : Background) (s : ℝ) : Prop where
+  /-- `bg.Ub` is smooth. -/
   Ub : ContDiff ℝ ∞ bg.Ub
+  /-- `bg.C` is smooth. -/
   C : ContDiff ℝ ∞ bg.C
+  /-- `bg.Cs s` is smooth. -/
   Cs : ContDiff ℝ ∞ (bg.Cs s)
+  /-- For every `X`, `bg.Cs s X` is positive. -/
   Cs_pos : ∀ X, 0 < bg.Cs s X
+  /-- `bg.EC s` is smooth. -/
   EC : ContDiff ℝ ∞ (bg.EC s)
+  /-- `bg.EU s` is smooth. -/
   EU : ContDiff ℝ ∞ (bg.EU s)
 
 /-- The entries of the zero-order matrix `Z` of `opE bg s`. -/
@@ -154,10 +173,12 @@ section SD
 variable {bg : Background} {s : ℝ} (h : CoeffSmooth bg s)
 include h
 
+/-- `aFun bg k` is smooth. -/
 theorem contDiff_aFun (k : Fin 3) : ContDiff ℝ ∞ (aFun bg k) :=
   (contDiff_const.mul (EuclideanSpace.proj k : R3 →L[ℝ] ℝ).contDiff).add
     ((EuclideanSpace.proj k : R3 →L[ℝ] ℝ).contDiff.comp h.Ub)
 
+/-- The map `fun X => zEnt bg s X i j` is smooth. -/
 theorem contDiff_zEnt (i j : Fin 5) : ContDiff ℝ ∞ fun X => zEnt bg s X i j := by
   have hgU : ∀ a b : Fin 3, ContDiff ℝ ∞ fun X => fderiv ℝ bg.Ub X (e3 b) a := fun a b =>
     (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).contDiff.comp
@@ -214,6 +235,7 @@ def SD : HyperbolicEquations.SymmetricSystem 3 5 where
       smul_apply, inner_add_left, inner_add_right, inner_smul_left,
       inner_smul_right, Complex.conj_ofReal, e1, e2]
 
+/-- `(SD h).op W X` equals `Dm (opE bg s W X)`. -/
 theorem SD_op (W : R3 → St5) (X : R3) : (SD h).op W X = Dm (opE bg s W X) := by
   ext i
   rw [Dm_apply]
@@ -235,6 +257,7 @@ end SD
 
 /-! ### The weight `⟨X⟩^η` -/
 
+/-- Every real power of the Japanese bracket is a smooth positive weight. -/
 theorem good_bracket_rpow (η : ℝ) : HyperbolicEquations.WeightedL2.Good fun X : R3 =>
     bracket X ^ η :=
   ⟨fun X => Real.rpow_pos_of_pos (bracket_pos X) η,
@@ -276,26 +299,32 @@ theorem re_l2Inner_opE_eq {bg : Background} {s : ℝ} (h : CoeffSmooth bg s) (η
 
 /-! ### Pointwise algebra -/
 
+/-- The real part of `⟪(c : ℂ) • y, v⟫_ℂ` equals `c * RCLike.re ⟪y, v⟫_ℂ`. -/
 theorem re_inner_ofReal_smul (c : ℝ) (y v : St5) :
     RCLike.re ⟪(c : ℂ) • y, v⟫_ℂ = c * RCLike.re ⟪y, v⟫_ℂ := by
   rw [inner_smul_left, Complex.conj_ofReal, RCLike.re_to_complex, Complex.re_ofReal_mul]
   rfl
 
+/-- The real part of `⟪Dm v, v⟫_ℂ` equals `wNormSq v`. -/
 theorem re_inner_Dm (v : St5) : RCLike.re ⟪Dm v, v⟫_ℂ = wNormSq v := by
   rw [inner_Dm_left, wInner_self]
   simp
 
+/-- `matOf (fun i j => -M i j)` equals `-matOf M`. -/
 theorem matOf_neg (M : Fin 5 → Fin 5 → ℝ) : matOf (fun i j => -M i j) = -matOf M := by
   ext v i
   simp only [matOf_apply, neg_apply, PiLp.neg_apply, Complex.ofReal_neg, neg_mul,
     Finset.sum_neg_distrib]
 
+/-- If `∀ i j, |M i j| ≤ c`, then `∑ i, ∑ j, |M i j|` is bounded above by `25 * c`. -/
 theorem sum_abs_le_of_le {M : Fin 5 → Fin 5 → ℝ} {c : ℝ} (h : ∀ i j, |M i j| ≤ c) :
     ∑ i, ∑ j, |M i j| ≤ 25 * c := by
   calc ∑ i, ∑ j, |M i j| ≤ ∑ _i : Fin 5, ∑ _j : Fin 5, c :=
         Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => h i j
     _ = 25 * c := by simp; ring
 
+/-- If `∀ i j, |M i j| ≤ c`, then the absolute value of `RCLike.re ⟪matOf M v, v⟫_ℂ` is bounded
+above by `25 * c * ‖v‖ ^ 2`. -/
 theorem abs_re_inner_matOf_le {M : Fin 5 → Fin 5 → ℝ} {c : ℝ} (h : ∀ i j, |M i j| ≤ c)
     (v : St5) : |RCLike.re ⟪matOf M v, v⟫_ℂ| ≤ 25 * c * ‖v‖ ^ 2 := by
   have h1 := (re_inner_matOf_le M v).trans
@@ -306,12 +335,15 @@ theorem abs_re_inner_matOf_le {M : Fin 5 → Fin 5 → ℝ} {c : ℝ} (h : ∀ i
   rw [matOf_neg, neg_apply, inner_neg_left, map_neg] at h2
   exact abs_le.2 ⟨by linarith, h1⟩
 
+/-- The absolute value of `RCLike.re ⟪Sm k v, v⟫_ℂ` is bounded above by `25 * ‖v‖ ^ 2`. -/
 theorem abs_re_inner_Sm_le (k : Fin 3) (v : St5) : |RCLike.re ⟪Sm k v, v⟫_ℂ| ≤ 25 * ‖v‖ ^ 2 := by
   have := abs_re_inner_matOf_le (c := 1) (M := fun i j =>
     if (i = uIdx k ∧ j = 3) ∨ (i = 3 ∧ j = uIdx k) then 1 else 0)
     (fun i j => by split_ifs <;> simp) v
   simpa [Sm] using this
 
+/-- If `bg.Ub` is smooth, then `fderiv ℝ (aFun bg k) X v` equals `bg.cx * v k + fderiv ℝ bg.Ub X v
+k`. -/
 theorem fderiv_aFun (bg : Background) (hU : ContDiff ℝ ∞ bg.Ub) (k : Fin 3) (X v : R3) :
     fderiv ℝ (aFun bg k) X v = bg.cx * v k + fderiv ℝ bg.Ub X v k := by
   have h1 : HasFDerivAt (fun Y : R3 => Y k) (EuclideanSpace.proj k : R3 →L[ℝ] ℝ) X :=
@@ -336,12 +368,14 @@ theorem pdw_bracket (η : ℝ) (k : Fin 3) (X : R3) :
   have hp : 0 < bracket X ^ η := Real.rpow_pos_of_pos hj η
   field_simp
 
+/-- `matOf (fun i j => M i j + N i j)` equals `matOf M + matOf N`. -/
 theorem matOf_add (M N : Fin 5 → Fin 5 → ℝ) :
     matOf (fun i j => M i j + N i j) = matOf M + matOf N := by
   ext v i
   simp only [matOf_apply, add_apply, PiLp.add_apply, Complex.ofReal_add, add_mul,
     Finset.sum_add_distrib]
 
+/-- `matOf (fun i j => c * (if i = j then wt i else 0))` equals `(c : ℂ) • Dm`. -/
 theorem matOf_diag (c : ℝ) : matOf (fun i j => c * (if i = j then wt i else 0)) =
     (c : ℂ) • Dm := by
   simp only [matOf, Dm, Finset.smul_sum, smul_smul]
@@ -352,6 +386,8 @@ theorem matOf_diag (c : ℝ) : matOf (fun i j => c * (if i = j then wt i else 0)
 def zErr (bg : Background) (s : ℝ) (X : R3) : ℝ :=
   ∑ i, ∑ j, |wt i * zEnt bg s X i j - 3 * bg.cv * (if i = j then wt i else 0)|
 
+/-- The real part of `⟪matOf (fun i j => wt i * zEnt bg s X i j) v, v⟫_ℂ` is bounded above by `3 *
+bg.cv * wNormSq v + 25 * zErr bg s X * ‖v‖ ^ 2`. -/
 theorem re_inner_zero_order_le (bg : Background) (s : ℝ) (X : R3) (v : St5) :
     RCLike.re ⟪matOf (fun i j => wt i * zEnt bg s X i j) v, v⟫_ℂ ≤
       3 * bg.cv * wNormSq v + 25 * zErr bg s X * ‖v‖ ^ 2 := by
@@ -378,6 +414,8 @@ section SDbound
 variable {bg : Background} {s : ℝ} (h : CoeffSmooth bg s)
 include h
 
+/-- `fderiv ℝ ((SD h).A k) X v` equals `((fderiv ℝ (aFun bg k) X v : ℝ) : ℂ) • Dm + ((fderiv ℝ
+(bg.Cs s) X v : ℝ) : ℂ) • Sm k`. -/
 theorem fderiv_SDA (k : Fin 3) (X v : R3) :
     fderiv ℝ ((SD h).A k) X v = ((fderiv ℝ (aFun bg k) X v : ℝ) : ℂ) • Dm +
       ((fderiv ℝ (bg.Cs s) X v : ℝ) : ℂ) • Sm k := by
@@ -398,6 +436,7 @@ def errFun (bg : Background) (s η : ℝ) (X : R3) : ℝ :=
     25 * (1 / 2 * ∑ k : Fin 3, |fderiv ℝ (bg.Cs s) X (e3 k)| +
       ∑ k : Fin 3, |η * X k / (2 * (1 + ‖X‖ ^ 2))| * |bg.Cs s X| + zErr bg s X)
 
+/-- `zErr bg s X` is nonnegative. -/
 theorem zErr_nonneg (bg : Background) (s : ℝ) (X : R3) : 0 ≤ zErr bg s X :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
 
@@ -406,6 +445,8 @@ section SDbound2
 variable {bg : Background} {s : ℝ} (h : CoeffSmooth bg s)
 include h
 
+/-- The real part of `⟪(SD h).A k X v, v⟫_ℂ` equals `aFun bg k X * wNormSq v + bg.Cs s X *
+RCLike.re ⟪Sm k v, v⟫_ℂ`. -/
 theorem re_inner_SDA (k : Fin 3) (X : R3) (v : St5) :
     RCLike.re ⟪(SD h).A k X v, v⟫_ℂ =
       aFun bg k X * wNormSq v + bg.Cs s X * RCLike.re ⟪Sm k v, v⟫_ℂ := by
@@ -413,6 +454,8 @@ theorem re_inner_SDA (k : Fin 3) (X : R3) (v : St5) :
   rw [add_apply, smul_apply, smul_apply, inner_add_left, map_add, re_inner_ofReal_smul,
     re_inner_ofReal_smul, re_inner_Dm]
 
+/-- The real part of `⟪(SD h).divA X v, v⟫_ℂ` expands as the sum `∑ k : Fin 3, ((bg.cx + fderiv ℝ
+bg.Ub X (e3 k) k) * wNormSq v + fderiv ℝ (bg.Cs s) X (e3 k) * RCLike.re ⟪Sm k v, v⟫_ℂ)`. -/
 theorem re_inner_divA (X : R3) (v : St5) :
     RCLike.re ⟪(SD h).divA X v, v⟫_ℂ = ∑ k : Fin 3, ((bg.cx + fderiv ℝ bg.Ub X (e3 k) k) *
       wNormSq v + fderiv ℝ (bg.Cs s) X (e3 k) * RCLike.re ⟪Sm k v, v⟫_ℂ) := by
@@ -537,6 +580,7 @@ end SDbound2
 
 /-! ### The integrated estimate -/
 
+/-- If `W` has compact support and `∀ X, W X = 0 → f X = 0`, then `f` has compact support. -/
 theorem hasCompactSupport_of_zero {f : R3 → ℝ} {W : R3 → St5} (hW : HasCompactSupport W)
     (h : ∀ X, W X = 0 → f X = 0) : HasCompactSupport f :=
   hW.mono fun X hX hW0 => hX (h X hW0)
@@ -584,6 +628,8 @@ def zSize (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC : Fin 3 → ℝ
   |divU| + 2 * |EC| + ∑ a, ∑ b, |gU a b| + 2 * ∑ a, |dCs a| + 3 * |ratio| * ∑ a, |dC a| +
     ∑ a, |EU a|
 
+/-- The absolute value of `zMat gU divU EC dCs dC ratio EU cv i j - (if i = j then 3 * cv else 0)`
+is bounded above by `zSize gU divU EC dCs dC ratio EU`. -/
 theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC : Fin 3 → ℝ)
     (ratio : ℝ) (EU : Fin 3 → ℝ) (cv : ℝ) (i j : Fin 5) :
     |zMat gU divU EC dCs dC ratio EU cv i j - (if i = j then 3 * cv else 0)| ≤
@@ -658,6 +704,9 @@ theorem abs_zMat_sub_le (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC :
       rw [abs_le]
       constructor <;> nlinarith [abs_le.1 (le_refl |divU|), n2 dCs, n2 EU]
 
+/-- `zErr bg s X` is bounded above by `25 * (3 / 2 * zSize (fun i j => fderiv ℝ bg.Ub X (e3 j) i)
+(div3 bg.Ub X) (bg.EC s X) (fun i => fderiv ℝ (bg.Cs s) X (e3 i)) (fun i => fderiv ℝ bg.C X (e3
+i)) (bg.C X / bg.Cs s X) (fun i => bg.EU s X i))`. -/
 theorem zErr_le (bg : Background) (s : ℝ) (X : R3) :
     zErr bg s X ≤ 25 * (3 / 2 * zSize (fun i j => fderiv ℝ bg.Ub X (e3 j) i) (div3 bg.Ub X)
       (bg.EC s X) (fun i => fderiv ℝ (bg.Cs s) X (e3 i)) (fun i => fderiv ℝ bg.C X (e3 i))
@@ -675,18 +724,22 @@ theorem zErr_le (bg : Background) (s : ℝ) (X : R3) :
   have h0 := (abs_nonneg _).trans h1
   exact (mul_le_mul_of_nonneg_left h1 hw.le).trans (mul_le_mul_of_nonneg_right hw' h0)
 
+/-- The absolute value of `fderiv ℝ f X (e3 k) i` is bounded above by the norm of `fderiv ℝ f X`.
+-/
 theorem abs_fderiv_vec_le {f : R3 → R3} (X : R3) (k i : Fin 3) :
     |fderiv ℝ f X (e3 k) i| ≤ ‖fderiv ℝ f X‖ := by
   rw [← Real.norm_eq_abs]
   refine (PiLp.norm_apply_le _ i).trans ((ContinuousLinearMap.le_opNorm _ _).trans ?_)
   simp [e3]
 
+/-- The absolute value of `fderiv ℝ f X (e3 k)` is bounded above by the norm of `fderiv ℝ f X`. -/
 theorem abs_fderiv_scalar_le {f : R3 → ℝ} (X : R3) (k : Fin 3) :
     |fderiv ℝ f X (e3 k)| ≤ ‖fderiv ℝ f X‖ := by
   rw [← Real.norm_eq_abs]
   refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
   simp [e3]
 
+/-- The absolute value of `div3 f X` is bounded above by `3 * ‖fderiv ℝ f X‖`. -/
 theorem abs_div3_le {f : R3 → R3} (X : R3) : |div3 f X| ≤ 3 * ‖fderiv ℝ f X‖ := by
   unfold div3
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_

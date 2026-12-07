@@ -178,6 +178,8 @@ def map (A : TorusSobolev d s →L[ℂ] TorusSobolev d t) : VectorField d s →L
 theorem coeff_map (A : TorusSobolev d s →L[ℂ] TorusSobolev d t) (u : VectorField d s) (i : d)
     (k : d → ℤ) : coeff (map A u) i k = TorusSobolev.coeff (A (component i u)) k := rfl
 
+/-- If `0 ≤ C` and `∀ x, ‖A x‖ ≤ C * ‖x‖`, then the norm of `map A u` is bounded above by `C *
+‖u‖`. -/
 private theorem norm_map_le_of (A : TorusSobolev d s →L[ℂ] TorusSobolev d t) {C : ℝ}
     (hC : 0 ≤ C) (hA : ∀ x, ‖A x‖ ≤ C * ‖x‖) (u : VectorField d s) : ‖map A u‖ ≤ C * ‖u‖ := by
   refine le_of_pow_le_pow_left₀ two_ne_zero (by positivity) ?_
@@ -348,9 +350,11 @@ def divergence : VectorField d s →L[ℂ] TorusSobolev d (s - 1) :=
   rw [← TorusSobolev.coeffCLM_apply, divergence, _root_.sum_apply, map_sum]
   exact Finset.sum_congr rfl fun j _ => TorusSobolev.coeff_partialDeriv j _ k
 
+/-- `projSymbol N (-k)` equals `projSymbol N k`. -/
 private theorem projSymbol_neg (N : ℕ) (k : d → ℤ) : projSymbol N (-k) = projSymbol N k := by
   simp only [projSymbol, normSq_neg]
 
+/-- The complex conjugate of `projSymbol N k` equals `projSymbol (d := d) N k`. -/
 private theorem conj_projSymbol (N : ℕ) (k : d → ℤ) :
     conj (projSymbol N k) = projSymbol (d := d) N k := by
   unfold projSymbol; split_ifs <;> simp

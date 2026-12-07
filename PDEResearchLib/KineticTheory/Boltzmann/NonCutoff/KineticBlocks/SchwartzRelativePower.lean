@@ -13,6 +13,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
 
 omit [Nontrivial E] in
+/-- `fun x => (1 + ‖x‖) ^ n * ‖f x‖` is integrable. -/
 private theorem integrable_one_add_norm_pow_mul_schwartz (f : 𝓢(E, ℝ)) (n : ℕ) :
     Integrable (fun x => (1 + ‖x‖) ^ n * ‖f x‖) := by
   have hi := (f.integrable.norm.add (f.integrable_pow_mul volume n)).const_mul (2 ^ n)

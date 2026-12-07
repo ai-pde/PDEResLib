@@ -42,6 +42,8 @@ def IsMixedWeakSolution (A : EllipticCoeffs d lam Lam) (c : EuclideanSpace ℝ (
     (u : WkpSpace volume Ω 2 1 ℝ) : Prop :=
   u ∈ V ∧ ∀ v ∈ V, mixedForm A c u v = ⟪f, v.toLp⟫_ℝ
 
+/-- If `c` is measurable and `∀ x, |c x| ≤ C₁`, then `weightForm` preserves addition in the second
+argument. -/
 private theorem weightForm_add_right {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c)
     {C₁ : ℝ} (hc : ∀ x, |c x| ≤ C₁) (u v w : WkpSpace volume Ω 2 1 ℝ) :
     weightForm c u (v + w) = weightForm c u v + weightForm c u w := by
@@ -52,6 +54,7 @@ private theorem weightForm_add_right {c : EuclideanSpace ℝ (Fin d) → ℝ} (h
   filter_upwards [Lp.coeFn_add v.toLp w.toLp] with x hx
   rw [hx, Pi.add_apply]; ring
 
+/-- `weightForm c u (r • v)` equals `r * weightForm c u v`. -/
 private theorem weightForm_smul_right (c : EuclideanSpace ℝ (Fin d) → ℝ) (r : ℝ)
     (u v : WkpSpace volume Ω 2 1 ℝ) : weightForm c u (r • v) = r * weightForm c u v := by
   simp only [weightForm, WkpSpace.toLp_smul]
@@ -60,11 +63,14 @@ private theorem weightForm_smul_right (c : EuclideanSpace ℝ (Fin d) → ℝ) (
   filter_upwards [Lp.coeFn_smul r v.toLp] with x hx
   rw [hx, Pi.smul_apply, smul_eq_mul]; ring
 
+/-- `weightForm c` is symmetric in its last two arguments. -/
 private theorem weightForm_comm (c : EuclideanSpace ℝ (Fin d) → ℝ)
     (u v : WkpSpace volume Ω 2 1 ℝ) : weightForm c u v = weightForm c v u := by
   simp only [weightForm]
   congr 1; ext x; ring
 
+/-- If `c` is measurable and `∀ x, |c x| ≤ C₁`, then the absolute value of `weightForm c u v` is
+bounded above by `C₁ * ‖u‖ * ‖v‖`. -/
 private theorem abs_weightForm_le {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c)
     {C₁ : ℝ} (hc : ∀ x, |c x| ≤ C₁) (u v : WkpSpace volume Ω 2 1 ℝ) :
     |weightForm c u v| ≤ C₁ * ‖u‖ * ‖v‖ := by
@@ -74,6 +80,7 @@ private theorem abs_weightForm_le {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm 
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul u.norm_toLp_le v.norm_toLp_le (norm_nonneg _) (norm_nonneg _)) hC₁
 
+/-- The square root of `dirichletEnergy u` is bounded above by the norm of `u`. -/
 private lemma sqrt_dirichletEnergy_le (u : WkpSpace volume Ω 2 1 ℝ) :
     Real.sqrt (dirichletEnergy u) ≤ ‖u‖ :=
   calc Real.sqrt (dirichletEnergy u)
@@ -138,17 +145,21 @@ theorem mixedForm_self_ge (A : EllipticCoeffs d lam Lam) (hlam : 0 < lam)
     _ ≤ weightForm c u u + coeffForm A u u := add_le_add hweight hcoeff
     _ = coeffForm A u u + weightForm c u u := add_comm _ _
 
+/-- If `c` is measurable and `∀ x, |c x| ≤ C₁`, then `mixedForm` preserves addition in the second
+argument. -/
 private theorem mixedForm_add_right (A : EllipticCoeffs d lam Lam)
     {c : EuclideanSpace ℝ (Fin d) → ℝ} (hcm : Measurable c) {C₁ : ℝ} (hc : ∀ x, |c x| ≤ C₁)
     (u v w : WkpSpace volume Ω 2 1 ℝ) :
     mixedForm A c u (v + w) = mixedForm A c u v + mixedForm A c u w := by
   simp only [mixedForm, coeffForm_add_right, weightForm_add_right hcm hc]; ring
 
+/-- `mixedForm A c u (r • v)` equals `r * mixedForm A c u v`. -/
 private theorem mixedForm_smul_right (A : EllipticCoeffs d lam Lam)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (r : ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     mixedForm A c u (r • v) = r * mixedForm A c u v := by
   simp only [mixedForm, coeffForm_smul_right, weightForm_smul_right]; ring
 
+/-- `mixedForm A c` is symmetric in its last two arguments. -/
 private theorem mixedForm_comm (A : EllipticCoeffs d lam Lam)
     (c : EuclideanSpace ℝ (Fin d) → ℝ) (u v : WkpSpace volume Ω 2 1 ℝ) :
     mixedForm A c u v = mixedForm A c v u := by

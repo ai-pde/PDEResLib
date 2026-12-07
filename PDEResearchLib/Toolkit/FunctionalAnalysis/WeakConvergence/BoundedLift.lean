@@ -42,6 +42,7 @@ theorem exists_weakTendsto_subseq_of_norm_le {E : Type*} [NormedAddCommGroup E]
   obtain ⟨s, y₀, hs, hconv⟩ := bounded_seq_weak_subseq (x := y) h
   exact ⟨s, y₀, hs, (weakTendsto_of_tendsto_inner hconv).map S.subtypeL⟩
 
+/-- If `WeakTendsto f u` and `WeakTendsto f v`, then `u` equals `v`. -/
 private theorem eq_of_weakTendsto_of_weakTendsto {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] {f : ℕ → Y} {u v : Y} (hu : WeakTendsto f u) (hv : WeakTendsto f v) :
     u = v := by

@@ -11,10 +11,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
 
+/-- If `0 < θ` and `θ < 1`, then the $L^2$ seminorm of `fun v => bracket v ^ (θ * a + (1 - θ) * b)
+• g v` for `volume` is bounded above by `eLpNorm (fun v => bracket v ^ a • g v) 2 volume ^ θ *
+eLpNorm (fun v => bracket v ^ b • g v) 2 volume ^ (1 - θ)`. -/
 private theorem eLpNorm_bracketWeight_interpolate (g : S) (a b : ℝ) {θ : ℝ}
     (hθ₀ : 0 < θ) (hθ₁ : θ < 1) :
     eLpNorm (fun v => bracket v ^ (θ * a + (1 - θ) * b) • g v) 2 volume ≤
@@ -67,6 +73,9 @@ theorem exists_enorm_ofSchwartz_weight_interpolate (s a b : ℝ) {θ : ℝ}
       ac_rfl
 
 
+/-- Assume `b = c`, `b ≤ a`, and `c ≤ a`. Then the extended norm of
+`WeightedBesselPotentialSpace.inclusionWeight ℂ hb u` equals the extended norm of
+`WeightedBesselPotentialSpace.inclusionWeight ℂ hc u`. -/
 private theorem enorm_inclusionWeight_congr {s a b c : ℝ} (h : b = c)
     (hb : b ≤ a) (hc : c ≤ a) (u : H s a 2) :
     ‖WeightedBesselPotentialSpace.inclusionWeight ℂ hb u‖ₑ =

@@ -254,6 +254,7 @@ weighted derivatives `D_{a,b}` (at `B'`, `s`). -/
 def YLin (B' : Background) (Wt : SpatialWeight) (s η : ℝ) (f : PhaseFn) : Prop :=
   Sm f ∧ ∀ a b : MI, YNormSq η (B'.Dab Wt s a b f) < ⊤
 
+/-- The linear weighted phase class is closed under constant scalar multiplication. -/
 theorem YLin.const_mul {B' : Background} {Wt : SpatialWeight} {s η : ℝ} {f : PhaseFn}
     (hf : YLin B' Wt s η f) (c : ℝ) : YLin B' Wt s η (fun X V => c * f X V) := by
   refine ⟨hf.1.smul c, fun a b => ?_⟩
@@ -262,6 +263,7 @@ theorem YLin.const_mul {B' : Background} {Wt : SpatialWeight} {s η : ℝ} {f : 
   rw [e, PairSplit.YNormSq_const_mul]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hf.2 a b)
 
+/-- The linear weighted phase class is closed under addition. -/
 theorem YLin.add {B' : Background} {Wt : SpatialWeight} {s η : ℝ} {f h : PhaseFn}
     (hf : YLin B' Wt s η f) (hh : YLin B' Wt s η h) :
     YLin B' Wt s η (fun X V => f X V + h X V) := by

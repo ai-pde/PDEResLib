@@ -72,11 +72,13 @@ def weakGraph : Set (L2 n m × L2 n m) :=
   {p | ∀ (φ : Sp n → St m) (hφ : IsTest φ),
     ⟪p.2, testToLp hφ⟫_ℂ = ⟪p.1, testToLp (IsTest.op S.adjoint hφ)⟫_ℂ}
 
+/-- `S.weakGraph` is closed. -/
 theorem isClosed_weakGraph : IsClosed S.weakGraph := by
   simp only [weakGraph, Set.setOf_forall]
   exact isClosed_iInter fun φ => isClosed_iInter fun hφ =>
     isClosed_eq (continuous_snd.inner continuous_const) (continuous_fst.inner continuous_const)
 
+/-- `(S.preOp.graph.topologicalClosure : Set (L2 n m × L2 n m))` is contained in `S.weakGraph`. -/
 theorem topologicalClosure_graph_subset :
     (S.preOp.graph.topologicalClosure : Set (L2 n m × L2 n m)) ⊆ S.weakGraph := by
   rw [Submodule.topologicalClosure_coe]

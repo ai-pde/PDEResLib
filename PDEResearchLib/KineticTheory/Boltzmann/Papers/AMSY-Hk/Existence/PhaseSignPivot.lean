@@ -10,12 +10,20 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
 
+/-- If `0 ≤ s`, then `velocitySignPivot s w hs (J s w (weightedSchwartzCLM (-w) φ))` equals
+`φ.toLp 2`. -/
 private theorem velocitySignPivot_schwartz_without_weight {s w : ℝ} (hs : 0 ≤ s) (φ : S) :
     velocitySignPivot s w hs (J s w (weightedSchwartzCLM (-w) φ)) = φ.toLp 2 := by
   let u := J s w (weightedSchwartzCLM (-w) φ)
@@ -29,6 +37,8 @@ private theorem velocitySignPivot_schwartz_without_weight {s w : ℝ} (hs : 0 �
   rw [h₂]
   exact Complex.ofReal_injective (h₀.symm.trans (h₁.trans (congrArg Complex.ofReal (hw x))))
 
+/-- If `0 ≤ s`, then `(velocitySignPivot s w hs (J s w φ) : V → ℝ)` agrees with the map `fun v =>
+bracket v ^ w * φ v` almost everywhere with respect to `volume`. -/
 theorem ae_velocitySignPivot_of_schwartz {s w : ℝ} (hs : 0 ≤ s) (φ : S) :
     (velocitySignPivot s w hs (J s w φ) : V → ℝ) =ᵐ[volume]
       fun v => bracket v ^ w * φ v := by
@@ -36,6 +46,7 @@ theorem ae_velocitySignPivot_of_schwartz {s w : ℝ} (hs : 0 ≤ s) (φ : S) :
     weightedVelocityProfile_ofSchwartz s w hs φ] with v h₀ h₁
   exact Complex.ofReal_injective (h₀.symm.trans h₁)
 
+/-- If `0 ≤ s`, then `velocitySignPivot s w hs` has dense range. -/
 private theorem denseRange_velocitySignPivot {s w : ℝ} (hs : 0 ≤ s) :
     DenseRange (velocitySignPivot s w hs) := by
   apply Dense.mono (hd := SchwartzMap.denseRange_toLpCLM (E := V) (F := ℝ)
@@ -43,6 +54,7 @@ private theorem denseRange_velocitySignPivot {s w : ℝ} (hs : 0 ≤ s) :
   rintro _ ⟨φ, rfl⟩
   exact ⟨J s w (weightedSchwartzCLM (-w) φ), velocitySignPivot_schwartz_without_weight hs φ⟩
 
+/-- If `A` has dense range, then `A.compLpL 2 μ` has dense range. -/
 private theorem denseRange_compLp_of_denseRange {X E F : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (μ : Measure X) (A : E →L[ℝ] F) (hA : DenseRange A) :
@@ -82,6 +94,7 @@ private theorem denseRange_compLp_of_denseRange {X E F : Type*} [MeasurableSpace
   rw [Submodule.topologicalClosure_coe] at hu
   exact hu
 
+/-- `Hᵣ s w` is complete. -/
 instance realVelocitySign_complete (s w : ℝ) : CompleteSpace (Hᵣ s w) :=
   (WeightedBesselPotentialSpace.isClosed_realSubmodule (E := V) s w).isComplete.completeSpace_coe
 
@@ -132,6 +145,8 @@ def phaseSignGelfandBetween {X : Type*} [MeasurableSpace X]
   have hxy := congrArg (fun U : Lp L 2 μ => U x) huv
   exact hi (velocitySignPivot_injective hs (hx.symm.trans (hxy.trans hy)))
 
+/-- If `0 < s` and `s < 1`, then the map `fun x => velocityNegativePart hs₀ hs (u x)` belongs to
+$L^2$ with respect to `μ`. -/
 private theorem memLp_velocityNegativePart {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1) (u : Lp (Hᵣ s w) 2 μ) :
     MemLp (fun x => velocityNegativePart hs₀ hs (u x)) 2 μ := by
@@ -150,12 +165,17 @@ def phaseNegativePart {X : Type*} [MeasurableSpace X]
     Lp (Hᵣ s w) 2 μ :=
   (memLp_velocityNegativePart hs₀ hs u).toLp _
 
+/-- If `0 < s` and `s < 1`, then `(phaseNegativePart hs₀ hs u : X → Hᵣ s w)` agrees with the map
+`fun x => velocityNegativePart hs₀ hs (u x)` almost everywhere with respect to `μ`. -/
 theorem coeFn_phaseNegativePart {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1) (u : Lp (Hᵣ s w) 2 μ) :
     (phaseNegativePart hs₀ hs u : X → Hᵣ s w) =ᵐ[μ] fun x => velocityNegativePart hs₀ hs (u x) :=
   (memLp_velocityNegativePart hs₀ hs u).coeFn_toLp
 
 set_option maxHeartbeats 650000 in
+/-- Assume `0 < s`, `s < 1`, and `w ≤ r`. Then `(phaseSignGelfandBetween μ hs₀.le hw).ι
+(phaseNegativePart hs₀ hs u)` equals `fiberNegativePartL2 ((phaseSignGelfandBetween μ hs₀.le hw).ι
+u)`. -/
 theorem phaseSignGelfandBetween_negativePart {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {s w r : ℝ} (hs₀ : 0 < s) (hs : s < 1) (hw : w ≤ r)
     (u : Lp (Hᵣ s r) 2 μ) :
@@ -176,6 +196,8 @@ theorem phaseSignGelfandBetween_negativePart {X : Type*} [MeasurableSpace X]
     rw [hN', velocityNegativePart_weight_inclusion hs₀ hs hw, velocitySignPivot_negativePart]
   exact hN.trans (hpart.trans ((congrArg signedNegativePartL2 hu.symm).trans hf.symm))
 
+/-- If `0 < s` and `s < 1`, then there exists `C : ℝ` such that `C` is nonnegative and for every
+`u : Lp (Hᵣ s w) 2 μ`, the norm of `phaseNegativePart hs₀ hs u` is bounded above by `C * ‖u‖`. -/
 theorem exists_norm_phaseNegativePart_le {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Lp (Hᵣ s w) 2 μ, ‖phaseNegativePart hs₀ hs u‖ ≤ C * ‖u‖ := by
@@ -194,6 +216,9 @@ theorem exists_norm_phaseNegativePart_le {X : Type*} [MeasurableSpace X]
   have ht := ENNReal.toReal_mono (ENNReal.mul_ne_top enorm_ne_top (Lp.memLp u).eLpNorm_ne_top) hle
   simpa only [ENNReal.toReal_mul, toReal_enorm, Real.norm_of_nonneg hC] using ht
 
+/-- Assume `0 < s`, `s < 1`, and `u` converges to `v` at infinity. Then there exists `ns : ℕ → ℕ`
+such that `ns` is strictly increasing and the map `fun n => phaseNegativePart hs₀ hs (u (ns n))`
+converges to `phaseNegativePart hs₀ hs v` at infinity. -/
 private theorem exists_subseq_phaseNegativePart_tendsto {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1)
     {u : ℕ → Lp (Hᵣ s w) 2 μ} {v : Lp (Hᵣ s w) 2 μ} (hu : Tendsto u atTop (𝓝 v)) :
@@ -214,6 +239,7 @@ private theorem exists_subseq_phaseNegativePart_tendsto {X : Type*} [MeasurableS
   exact eLpNorm_congr_ae ((memLp_velocityNegativePart hs₀ hs (u (ns n))).coeFn_toLp.sub
     (memLp_velocityNegativePart hs₀ hs v).coeFn_toLp)
 
+/-- If `0 < s` and `s < 1`, then `phaseNegativePart (μ := μ) (w := w) hs₀ hs` is continuous. -/
 theorem continuous_phaseNegativePart {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1) :
     Continuous (phaseNegativePart (μ := μ) (w := w) hs₀ hs) := by

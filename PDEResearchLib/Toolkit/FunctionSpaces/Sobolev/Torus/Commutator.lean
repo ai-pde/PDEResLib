@@ -193,19 +193,24 @@ end Sequences
 
 variable {s : ℝ}
 
+/-- The norm of `coeff (bessel 1 f) k` equals `bracket k * ‖coeff f k‖`. -/
 private theorem norm_coeff_bessel_one (f : TorusSobolev d s) (k : d → ℤ) :
     ‖coeff (bessel 1 f) k‖ = bracket k * ‖coeff f k‖ := by
   rw [coeff_bessel, norm_mul, Complex.norm_real, Real.rpow_one,
     Real.norm_of_nonneg (bracket_pos k).le]
 
+/-- If `(Fintype.card d : ℝ) / 2 < s - 1`, then the map `fun k => bracket k * ‖coeff f k‖` is
+summable. -/
 private theorem summable_bracket_mul_norm_coeff (hs : (Fintype.card d : ℝ) / 2 < s - 1)
     (f : TorusSobolev d s) : Summable fun k => bracket k * ‖coeff f k‖ := by
   simpa only [norm_coeff_bessel_one] using summable_norm_coeff hs (bessel 1 f)
 
+/-- `(∑' k, bracket k * ‖coeff f k‖)` equals `wiener (bessel 1 f)`. -/
 private theorem tsum_bracket_mul_norm_coeff (f : TorusSobolev d s) :
     (∑' k, bracket k * ‖coeff f k‖) = wiener (bessel 1 f) := by
   simp only [wiener, norm_coeff_bessel_one]
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `1` is bounded above by `s`. -/
 private theorem one_le_of_half_card_add_one_lt (hs : (Fintype.card d : ℝ) / 2 + 1 < s) :
     1 ≤ s := by
   have : (0 : ℝ) ≤ (Fintype.card d : ℝ) / 2 := by positivity

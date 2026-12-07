@@ -18,8 +18,12 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
 set_option maxHeartbeats 600000 in
@@ -40,6 +44,8 @@ theorem projectedPolynomialPivot_eq_moments {k : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Testing the polynomial viscous correction against a Schwartz time factor gives an integrable
+function. -/
 private theorem integrable_polynomialViscousCorrection_test {K : CollisionKernel 3}
     {s γ k T M : ℝ} {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hk : Measurable K.kin) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
@@ -69,6 +75,7 @@ private theorem integrable_polynomialViscousCorrection_test {K : CollisionKernel
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- A projected polynomial trial input has real velocity distributions. -/
 private theorem projectedPolynomialInput_isReal {k : ℝ} {m₀ : ℝ≥0}
     (A : Finset Modes) (u : Trial[m₀, k, A]) :
     (projectedPolynomialInput m₀ k A u).IsReal := by
@@ -83,6 +90,8 @@ private theorem projectedPolynomialInput_isReal {k : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 475000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The polynomial viscous residual with its correction is integrable on the open time interval.
+-/
 private theorem integrable_polynomialViscousResidual {K : CollisionKernel 3}
     {s γ k T κ lam M : ℝ} {m₀ B : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin) (hs : s < 1)
@@ -100,6 +109,8 @@ private theorem integrable_polynomialViscousResidual {K : CollisionKernel 3}
 set_option maxHeartbeats 675000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Testing the projected polynomial viscous equation with time-dependent Fourier coefficients
+gives the differentiated moment and source identity. -/
 private theorem projectedPolynomial_viscous_derivative_test {K : CollisionKernel 3}
     {s γ k κ lam M : ℝ} {m₀ B : ℝ≥0} {ν : Measure ℝ}
     (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)

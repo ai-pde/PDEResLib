@@ -55,12 +55,17 @@ variable {d : ℕ}
 structure SpeedCutoff where
   /-- The cutoff as a function of the relative speed `|u|`. -/
   toFun : ℝ → ℝ
+  /-- `toFun` is measurable. -/
   measurable_toFun : Measurable toFun
+  /-- For every `r`, `toFun r` is nonnegative. -/
   nonneg : ∀ r, 0 ≤ toFun r
+  /-- For every `r`, `toFun r` is bounded above by `1`. -/
   le_one : ∀ r, toFun r ≤ 1
 
+/-- Elements of `SpeedCutoff` can be evaluated as functions of type `ℝ → ℝ`. -/
 instance : CoeFun SpeedCutoff fun _ => ℝ → ℝ := ⟨SpeedCutoff.toFun⟩
 
+/-- `1 - χ r` is nonnegative. -/
 theorem SpeedCutoff.one_sub_nonneg (χ : SpeedCutoff) (r : ℝ) : 0 ≤ 1 - χ r :=
   sub_nonneg.2 (χ.le_one r)
 
@@ -93,6 +98,7 @@ section Kernels
 
 variable (K : CollisionKernel d) (χ : SpeedCutoff) (ε : ℝ)
 
+/-- `(K.angularTruncation ε).ang t + (grazingKernel K ε).ang t` equals `K.ang t`. -/
 theorem angularTruncation_ang_add_grazingKernel_ang (t : ℝ) :
     (K.angularTruncation ε).ang t + (grazingKernel K ε).ang t = K.ang t := by
   simp only [CollisionKernel.angularTruncation, Boltzmann.angularTruncation, grazingKernel]
@@ -109,14 +115,17 @@ theorem B_eq_cutoffKernel_add (z σ : Vel d) :
 
 variable {K}
 
+/-- If `K.ang` is measurable, then `(grazingKernel K ε).ang` is measurable. -/
 theorem measurable_grazingKernel_ang (hb : Measurable K.ang) :
     Measurable (grazingKernel K ε).ang :=
   Measurable.ite (measurableSet_lt measurable_const Real.continuous_arccos.measurable)
     measurable_const hb
 
+/-- If `K.kin` is measurable, then `(cutoffKernel K χ ε).kin` is measurable. -/
 theorem measurable_cutoffKernel_kin (hk : Measurable K.kin) : Measurable (cutoffKernel K χ ε).kin :=
   hk.mul χ.measurable_toFun
 
+/-- If `K.kin` is measurable, then `(tailKernel K χ ε).kin` is measurable. -/
 theorem measurable_tailKernel_kin (hk : Measurable K.kin) : Measurable (tailKernel K χ ε).kin :=
   hk.mul (measurable_const.sub χ.measurable_toFun)
 

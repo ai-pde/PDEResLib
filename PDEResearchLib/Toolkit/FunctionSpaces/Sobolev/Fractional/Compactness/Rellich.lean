@@ -94,6 +94,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Set E} {p : ℝ≥0∞} {σ : ℝ}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]

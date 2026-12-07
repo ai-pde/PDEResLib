@@ -33,6 +33,7 @@ variable {𝕜 E F : Type*} [RCLike 𝕜]
   [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F]
   {T : E →ₗ.[𝕜] F}
 
+/-- Local notation for `inner 𝕜 x y`. -/
 local notation "⟪" x ", " y "⟫" => inner 𝕜 x y
 
 /-- **`D(T†T)` is a core for `T`.** For closed densely defined `T`, every `(y, T y)` is a limit

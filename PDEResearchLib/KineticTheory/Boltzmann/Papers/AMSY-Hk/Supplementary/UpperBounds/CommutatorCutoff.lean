@@ -12,12 +12,17 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
 
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" => eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 
 /-- The integral expression in (3.2), which is absolutely integrable in the mild regime

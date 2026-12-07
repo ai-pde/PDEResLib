@@ -29,6 +29,7 @@ variable {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight} {P : Para
 
 /-! ### The zero field -/
 
+/-- The iterated Laplacian of `(0 : Vel 3 → F)` at order `k` vanishes. -/
 theorem lapIter_zero_fpi {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ) :
     lapIter k (0 : Vel 3 → F) = 0 := by
   induction k with
@@ -52,12 +53,14 @@ theorem XnNorm_zero_fpi (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) : XnNorm Wt
   rw [XnNorm, XnInner]
   simp [hT, hM]
 
+/-- `iterDtW j (0 : ℝ → MacroField) s` vanishes. -/
 theorem iterDtW_zero_fpi (j : ℕ) (s : ℝ) : iterDtW j (0 : ℝ → MacroField) s = 0 := by
   funext X
   simp only [iterDtW, Pi.zero_apply]
   rw [show (fun _ : ℝ => (0 : Vel 3 × ℝ × ℝ)) = fun _ => 0 from rfl, iteratedDeriv_const]
   split_ifs <;> rfl
 
+/-- The zero time-dependent macro field is a macro family at every spatial weight. -/
 theorem isMacroFamily_zero_fpi (η : ℝ) : IsMacroFamily η (0 : ℝ → MacroField) := by
   refine ⟨contDiff_const, fun s => ⟨isMacroRegular_zero_df η, fun R X => ?_⟩,
     fun j s _ => ?_⟩
@@ -76,6 +79,7 @@ def AdmissibleInput (δ : ℝ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) (Cb : ℕ → 
     (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W s) < ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)) ∧
     H.InputBounds Cb W
 
+/-- The zero macroscopic field is an admissible input for the fixed-point iteration. -/
 theorem admissibleInput_zero_fpi {δ : ℝ} (hδ : 0 < δ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r))
     {Cb : ℕ → ℕ → ℝ → ℝ} (hCb : ∀ n j T, 0 ≤ Cb n j T) : H.AdmissibleInput δ hR Cb 0 := by
   refine ⟨isMacroFamily_zero_fpi _, fun s _ => ?_, fun n j T s _ => ?_⟩
@@ -90,19 +94,31 @@ theorem admissibleInput_zero_fpi {δ : ℝ} (hδ : 0 < δ) (hR : 1 ≤ δ ^ (-el
 outputs with margin `θ < 1` (Proposition 9.5) and the contraction (Proposition 9.6). -/
 structure FPContext (δ : ℝ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) (W1in : MacroField) (Fmin : PhaseFn)
     (Cb : ℕ → ℕ → ℝ → ℝ) (θ : ℝ) : Prop where
+  /-- `δ` is positive. -/
   δ_pos : 0 < δ
+  /-- `θ` is nonnegative. -/
   θ_nonneg : 0 ≤ θ
+  /-- `θ` is strictly less than `1`. -/
   θ_lt : θ < 1
+  /-- For every `n j T`, `Cb n j T` is nonnegative. -/
   Cb_nonneg : ∀ n j T, 0 ≤ Cb n j T
+  /-- The initial macro and micro fields satisfy the smallness assumptions at the chosen scale. -/
   init : H.InitialSmall (B.atScale Q δ hR) δ W1in Fmin
+  /-- For every `W1hat`, if `H.AdmissibleInput δ hR Cb W1hat`, then there exists `W1 Fm` such that
+  `H.IsSystem (B.atScale Q δ hR) δ W1hat W1 Fm` and `W1 0` equals `W1in` and `Fm 0` equals `Fmin`
+  and `H.SolutionBounds (B.atScale Q δ hR) Cb W1 Fm`. -/
   solve : ∀ W1hat, H.AdmissibleInput δ hR Cb W1hat → ∃ W1 Fm,
     H.IsSystem (B.atScale Q δ hR) δ W1hat W1 Fm ∧ W1 0 = W1in ∧ Fm 0 = Fmin ∧
       H.SolutionBounds (B.atScale Q δ hR) Cb W1 Fm
+  /-- The macro solution remains in the bootstrap ball with radius proportional to the two-thirds
+  power of the scale. -/
   ball : ∀ W1hat, IsMacroFamily (etaBar B.r) W1hat →
     (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1hat s) <
       ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)) →
     ∀ W1 Fm, H.IsSystem (B.atScale Q δ hR) δ W1hat W1 Fm → W1 0 = W1in → Fm 0 = Fmin →
     ∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W1 s) ≤ θ * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)
+  /-- The difference of the macro outputs obeys the same weighted estimate with the input constant
+  reduced by a factor of two. -/
   contr : ∀ Wa Wb, IsMacroFamily (etaBar B.r) Wa → IsMacroFamily (etaBar B.r) Wb →
     (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (Wa s) < ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)) →
     (∀ s, 0 ≤ s → H.X (2 * P.k) P.etaLow (Wb s) < ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)) →
@@ -179,15 +195,26 @@ theorem exists_fpContext (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstim
 /-- **The iteration** `Ŵ⁰ = 0`, `Ŵⁿ⁺¹ = W₁(Ŵⁿ)`, with outputs `F̃ₘⁿ⁺¹`. -/
 structure FPIter (δ : ℝ) (hR : 1 ≤ δ ^ (-ellR Q.γ B.r)) (W1in : MacroField) (Fmin : PhaseFn)
     (Cb : ℕ → ℕ → ℝ → ℝ) (θ : ℝ) where
+  /-- The macroscopic path at each fixed-point iteration. -/
   W : ℕ → ℝ → MacroField
+  /-- The microscopic phase-space path at each fixed-point iteration. -/
   Fm : ℕ → ℝ → PhaseFn
+  /-- `W 0` vanishes. -/
   W_zero : W 0 = 0
+  /-- For every `n`, `H.AdmissibleInput δ hR Cb (W n)`. -/
   adm : ∀ n, H.AdmissibleInput δ hR Cb (W n)
+  /-- For every `n s`, if `s` is nonnegative, then `H.X (2 * P.k) P.etaLow (W n s)` is bounded
+  above by `θ * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)`. -/
   ball : ∀ n s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W n s) ≤
     θ * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)
+  /-- For every `n`, `H.IsSystem (B.atScale Q δ hR) δ (W n) (W (n + 1)) (Fm (n + 1))` and `W (n +
+  1) 0` equals `W1in` and `Fm (n + 1) 0` equals `Fmin` and `H.SolutionBounds (B.atScale Q δ hR) Cb
+  (W (n + 1)) (Fm (n + 1))`. -/
   sys : ∀ n, H.IsSystem (B.atScale Q δ hR) δ (W n) (W (n + 1)) (Fm (n + 1)) ∧
     W (n + 1) 0 = W1in ∧ Fm (n + 1) 0 = Fmin ∧
     H.SolutionBounds (B.atScale Q δ hR) Cb (W (n + 1)) (Fm (n + 1))
+  /-- For every `n s`, if `s` is nonnegative, then `H.X (2 * P.k) P.etaLow (W (n + 1) s - W n s)`
+  is bounded above by `(1 / 2) ^ n * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)`. -/
   contr : ∀ n s, 0 ≤ s → H.X (2 * P.k) P.etaLow (W (n + 1) s - W n s) ≤
     (1 / 2) ^ n * ((B.atScale Q δ hR).eps Q δ s) ^ (2 / 3 : ℝ)
 

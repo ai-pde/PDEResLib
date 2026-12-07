@@ -66,19 +66,23 @@ theorem norm_sq_eq_toLp_add_dirichletEnergy (u : WkpSpace volume Ω 2 1 ℝ) :
   rw [WkpSpace.norm_sq_eq_sum, Fin.sum_univ_two]
   exact congrArg₂ (· + ·) (by rw [← WkpSpace.norm_derivLp_zero u]; rfl) rfl
 
+/-- `dirichletForm` is symmetric in its last two arguments. -/
 theorem dirichletForm_comm (u w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u w = dirichletForm w u :=
   real_inner_comm _ _
 
+/-- `dirichletForm u u` equals `dirichletEnergy u`. -/
 theorem dirichletForm_self (u : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u u = dirichletEnergy u :=
   real_inner_self_eq_norm_sq _
 
+/-- `dirichletForm` preserves addition in the second argument. -/
 theorem dirichletForm_add_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm u (v + w) = dirichletForm u v + dirichletForm u w := by
   rw [dirichletForm, WkpSpace.derivLp_add, inner_add_right]
   rfl
 
+/-- `dirichletForm u (c • w)` equals `c * dirichletForm u w`. -/
 theorem dirichletForm_smul_right (u : WkpSpace volume Ω 2 1 ℝ) (c : ℝ)
     (w : WkpSpace volume Ω 2 1 ℝ) : dirichletForm u (c • w) = c * dirichletForm u w := by
   rw [dirichletForm, WkpSpace.derivLp_smul, real_inner_smul_right]
@@ -90,6 +94,7 @@ theorem dirichletEnergy_add (u w : WkpSpace volume Ω 2 1 ℝ) :
   rw [dirichletEnergy, WkpSpace.derivLp_add, norm_add_sq_real]
   rfl
 
+/-- `dirichletEnergy u` is nonnegative. -/
 theorem dirichletEnergy_nonneg (u : WkpSpace volume Ω 2 1 ℝ) : 0 ≤ dirichletEnergy u :=
   sq_nonneg _
 
@@ -254,6 +259,8 @@ theorem dirichletForm_eq_integral_of_ae_eq (u w : WkpSpace volume Ω 2 1 ℝ) {�
   exact ((Lp.memLp _).integrable_mul (Lp.memLp (w.partialDerivLp i le_rfl))).congr
     ((ae_eq_refl _).mul (partialDerivLp_ae_eq_of_ae_eq w hw i))
 
+/-- `dirichletForm u (testFunctionToWkpSpace volume Ω 2 1 ℝ φ)` is the integral `∫ x in Ω, ∑ i,
+u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1)`. -/
 theorem dirichletForm_testFunctionToWkpSpace (u : WkpSpace volume Ω 2 1 ℝ) (φ : 𝓓(Ω, ℝ)) :
     dirichletForm u (testFunctionToWkpSpace volume Ω 2 1 ℝ φ) =
       ∫ x in Ω, ∑ i, u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1) :=

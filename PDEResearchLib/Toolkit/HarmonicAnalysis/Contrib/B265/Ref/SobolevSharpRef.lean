@@ -43,6 +43,7 @@ variable (V) in
 /-- The Gaussian `ξ ↦ exp(−b‖ξ‖²)`, as a complex-valued function on `V`. -/
 def gaussianFn (b : ℝ) : V → ℂ := fun ξ => cexp (-(b : ℂ) * ‖ξ‖ ^ 2)
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `gaussianFn V b ξ` equals `((Real.exp (-b * ‖ξ‖ ^ 2) : ℝ) : ℂ)`. -/
 theorem gaussianFn_eq_ofReal (b : ℝ) (ξ : V) :
     gaussianFn V b ξ = ((Real.exp (-b * ‖ξ‖ ^ 2) : ℝ) : ℂ) := by
   unfold gaussianFn
@@ -50,8 +51,10 @@ theorem gaussianFn_eq_ofReal (b : ℝ) (ξ : V) :
   push_cast
   ring_nf
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The norm of `gaussianFn V b ξ` equals the exponential of `-b * ‖ξ‖ ^ 2`. -/
 theorem norm_gaussianFn (b : ℝ) (ξ : V) : ‖gaussianFn V b ξ‖ = Real.exp (-b * ‖ξ‖ ^ 2) := by
   rw [gaussianFn_eq_ofReal, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+/-- If `0 < b`, then `gaussianFn V b` is integrable. -/
 theorem integrable_gaussianFn {b : ℝ} (hb : 0 < b) : Integrable (gaussianFn V b) := by
   have h := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := V) (b := (b : ℂ))
     (by simpa using hb) 0 0

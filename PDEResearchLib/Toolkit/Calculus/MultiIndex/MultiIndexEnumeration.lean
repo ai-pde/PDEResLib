@@ -48,6 +48,7 @@ theorem mem_ofOrderLE {k : ℕ} {α : Fin n → ℕ} : α ∈ ofOrderLE n k ↔ 
 def toList (α : Fin n → ℕ) : List (Fin n) :=
   (List.finRange n).flatMap fun i => List.replicate (α i) i
 
+/-- `(toList α).length` equals `order α`. -/
 @[simp] theorem length_toList (α : Fin n → ℕ) : (toList α).length = order α := by
   simp [toList, List.length_flatMap, order, Fin.sum_univ_def]
 

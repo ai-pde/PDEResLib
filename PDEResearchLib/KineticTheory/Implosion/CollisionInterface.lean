@@ -109,11 +109,15 @@ structure CollisionOperator where
     ∀ (f g : 𝓢(Vel 3, ℝ)) (v : Vel 3), ‖v‖ ^ k * ‖iteratedFDeriv ℝ n (Q f g) v‖ ≤
       C * (s.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) f *
         (s.sup (schwartzSeminormFamily ℝ (Vel 3) ℝ)) g
+  /-- The pairing is additive in its first Schwartz argument. -/
   add_left : ∀ {f₁ f₂ g}, IsSchwartzFn f₁ → IsSchwartzFn f₂ → IsSchwartzFn g →
     Q (f₁ + f₂) g = Q f₁ g + Q f₂ g
+  /-- The pairing commutes with real scalar multiplication in its first Schwartz argument. -/
   smul_left : ∀ (c : ℝ) {f g}, IsSchwartzFn f → IsSchwartzFn g → Q (c • f) g = c • Q f g
+  /-- The pairing is additive in its second Schwartz argument. -/
   add_right : ∀ {f g₁ g₂}, IsSchwartzFn f → IsSchwartzFn g₁ → IsSchwartzFn g₂ →
     Q f (g₁ + g₂) = Q f g₁ + Q f g₂
+  /-- The pairing commutes with real scalar multiplication in its second Schwartz argument. -/
   smul_right : ∀ (c : ℝ) {f g}, IsSchwartzFn f → IsSchwartzFn g → Q f (c • g) = c • Q f g
   /-- **Homogeneity** under velocity dilations (BCGJVY §2.1, first display). -/
   dilation : ∀ {f g}, IsSchwartzFn f → IsSchwartzFn g → ∀ l : ℝ, 0 < l → ∀ v : Vel 3,
@@ -138,7 +142,10 @@ structure CollisionOperator where
   dissNormSq : (Vel 3 → ℝ) → ℝ≥0∞
   /-- The velocity gain of the dissipation: Landau `γ + 2` ((5.7)–(5.8)), cutoff Boltzmann `γ`. -/
   gain : ℝ
+  /-- For every `{g}`, if `g` is a Schwartz function, then `dissNormSq g` is finite. -/
   dissNormSq_lt_top : ∀ {g}, IsSchwartzFn g → dissNormSq g < ⊤
+  /-- For every `(c : ℝ) (g : Vel 3 → ℝ)`, `dissNormSq (c • g)` equals `ENNReal.ofReal (c ^ 2) *
+  dissNormSq g`. -/
   dissNormSq_smul : ∀ (c : ℝ) (g : Vel 3 → ℝ),
     dissNormSq (c • g) = ENNReal.ofReal (c ^ 2) * dissNormSq g
   /-- `g ↦ ‖g‖_σ` satisfies the triangle inequality on Schwartz functions. (Restricted to
@@ -213,9 +220,13 @@ end CollisionOperator
 
 Fails for cutoff Boltzmann (`gain = γ ≤ 2`). -/
 structure TransportAdmissible (Q : CollisionOperator) (r : ℝ) : Prop where
+  /-- `3` is strictly less than `Q.gain`. -/
   three_lt_gain : 3 < Q.gain
+  /-- `(r - 1) * (3 * (Q.γ + 3) / Q.gain - 1)` is bounded above by `1`. -/
   spatial_cubic : (r - 1) * (3 * (Q.γ + 3) / Q.gain - 1) ≤ 1
+  /-- `(r - 1) * (Q.γ + 3) / 2` is bounded above by `1`. -/
   spatial_linear : (r - 1) * (Q.γ + 3) / 2 ≤ 1
+  /-- `Q.γ` is bounded above by `3`. -/
   γ_le_three : Q.γ ≤ 3
 
 /-- For a Landau-type operator (`gain = γ + 2`) with `1 < γ ≤ 2` and `1 < r < 4/3`, the

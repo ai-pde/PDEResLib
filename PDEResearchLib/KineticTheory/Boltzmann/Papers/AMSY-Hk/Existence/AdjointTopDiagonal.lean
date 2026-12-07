@@ -11,11 +11,16 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
+/-- The continuous velocity inclusion for the top adjoint component at weight $k+γ/2$. -/
 private def adjointTopVelocityInclusion (s γ k : ℝ) (m₀ : ℝ≥0) :
     H s (derivativeWeight m₀ (k + γ / 2) none) 2 →L[ℂ] H s (k + γ / 2) 2 :=
   spatialCollisionWeakInclusion le_rfl (by simp [derivativeWeight, SpatialDerivative.order])
@@ -25,6 +30,8 @@ def adjointTopPhase {s γ k : ℝ} {m₀ : ℝ≥0} (G : WeightedJet s m₀ (k +
     PhaseL2 s (k + γ / 2) :=
   (adjointTopVelocityInclusion s γ k m₀).compLpL 2 volume (G.component none)
 
+/-- For almost every `x : Position` with respect to `volume`, `((adjointTopPhase G)
+x).toDistribution` equals `(G.component none x).toDistribution`. -/
 theorem adjointTopPhase_toDistribution {s γ k : ℝ} {m₀ : ℝ≥0}
     (G : WeightedJet s m₀ (k + γ / 2)) :
     ∀ᵐ x : Position ∂volume, ((adjointTopPhase G) x).toDistribution =
@@ -35,6 +42,8 @@ theorem adjointTopPhase_toDistribution {s γ k : ℝ} {m₀ : ℝ≥0}
   rw [hx]
   exact toDistribution_spatialCollisionWeakInclusion _ _ _
 
+/-- Restoring the background gives real velocity distributions with the same distributional
+representatives almost everywhere in position. -/
 private theorem adjointTop_density_distributions {s γ k : ℝ} {m₀ : ℝ≥0}
     {g : WeightedJet 0 m₀ k} {G : WeightedJet s m₀ (k + γ / 2)}
     (hg : g.SameTopCoeffs G) (hG : G.IsReal) :

@@ -10,6 +10,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
 variable {m₀ : ℝ≥0}
@@ -26,6 +27,8 @@ theorem interpolatedJetWeight_eq (m₀ : ℝ≥0) (k θ : ℝ) :
     mul_zero, sub_zero]
   ring
 
+/-- If `θ ≤ 1`, then `interpolatedJetWeight m₀ k θ` is bounded above by `derivativeWeight m₀ k
+none`. -/
 private theorem interpolatedJetWeight_le_top (k : ℝ) {θ : ℝ} (hθ : θ ≤ 1) :
     interpolatedJetWeight m₀ k θ ≤ derivativeWeight m₀ k none := by
   unfold interpolatedJetWeight
@@ -41,6 +44,10 @@ def WeightedJet.interpolatedDerivativeCoeff {s k θ : ℝ} (hθ : θ ≤ 1)
     (phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.component none))
 
 set_option synthInstance.maxHeartbeats 120000 in
+/-- If `0 ≤ θ` and `θ < 1`, then there exists `D : ℝ` such that `D` is nonnegative and for every
+`(f : WeightedJet s m₀ k) (S : Finset Λ)`, the square root of `(∑ n ∈ S, TorusSobolev.bracket n ^
+(2 * (2 - 2 * θ - a.order)) * ‖f.interpolatedDerivativeCoeff hθ₁.le a n‖ ^ 2)` is bounded above by
+`D * ‖f‖`. -/
 private theorem sqrt_sum_interpolatedDerivativeCoeff_le {s k θ : ℝ}
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ < 1) (a : SpatialDerivative) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (f : WeightedJet s m₀ k) (S : Finset Λ),
@@ -145,6 +152,8 @@ theorem spatial_commutator_orders {s m : ℝ} (hm : 0 < m) (hms : 4 * s < m)
   exact ⟨by linarith, by linarith, by linarith⟩
 
 
+/-- If `∀ p, 0 ≤ u p` and `∀ S T : Finset Λ, (∑ n ∈ S, ∑ m ∈ T, u (n, m)) ≤ D`, then `u` is
+summable and `∑' p, u p` is bounded above by `D`. -/
 private theorem summable_pairProduct_of_rect_bounds
     {u : Λ × Λ → ℝ} (hu : ∀ p, 0 ≤ u p) {D : ℝ}
     (h : ∀ S T : Finset Λ, (∑ n ∈ S, ∑ m ∈ T, u (n, m)) ≤ D) :
@@ -195,6 +204,8 @@ theorem exists_tsum_interpolated_jet_triple_le {s₁ s₂ s₃ k₁ k₂ k₃ θ
   refine Finset.sum_congr rfl fun n hn => ?_
   rw [he n hn]
 
+/-- The square root of `(∑ n ∈ D, ‖phaseFourierCoeff s w n F‖ ^ 2)` is bounded above by the norm
+of `F`. -/
 private theorem sqrt_sum_phase_coeff_le {s w : ℝ} (F : PhaseL2 s w) (D : Finset Λ) :
     Real.sqrt (∑ n ∈ D, ‖phaseFourierCoeff s w n F‖ ^ 2) ≤ ‖F‖ := by
   have h : HasSum (fun n => ‖phaseFourierCoeff s w n F‖ ^ 2) (‖F‖ ^ 2) := by

@@ -143,6 +143,7 @@ def bracketWt : SpatialWeight where
     rw [fderiv_bracket_apply_self, abs_neg, abs_of_pos (inv_pos.2 (bracket_pos X))]
     exact inv_le_one_of_one_le₀ (one_le_bracket X)⟩
 
+/-- `bracketWt.φ X` equals the velocity bracket of `X`. -/
 @[simp] theorem bracketWt_φ (X : Vel 3) : bracketWt.φ X = bracket X := rfl
 
 open SymCalc in

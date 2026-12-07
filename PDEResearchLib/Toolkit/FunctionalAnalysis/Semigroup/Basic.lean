@@ -40,34 +40,46 @@ Values at `t < 0` are not constrained. -/
 structure C0Semigroup (𝕜 X : Type*) [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X] where
   /-- The operators `T t`. -/
   toFun : ℝ → X →L[𝕜] X
+  /-- `toFun 0` equals one. -/
   map_zero' : toFun 0 = 1
+  /-- The operator at the sum of two nonnegative times is the product of the operators at the
+  individual times. -/
   map_add' : ∀ s t : ℝ, 0 ≤ s → 0 ≤ t → toFun (s + t) = toFun s * toFun t
+  /-- For every `x : X`, `fun t => toFun t x` is continuous on `Ici 0`. -/
   continuousOn_apply' : ∀ x : X, ContinuousOn (fun t => toFun t x) (Ici 0)
 
 namespace C0Semigroup
 
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
+/-- Elements of `C0Semigroup 𝕜 X` can be evaluated as functions of type `ℝ → X →L[𝕜] X`. -/
 instance : CoeFun (C0Semigroup 𝕜 X) fun _ => ℝ → X →L[𝕜] X := ⟨toFun⟩
 
 variable (T : C0Semigroup 𝕜 X)
 
+/-- `T.toFun` equals the underlying function of `T`. -/
 @[simp] theorem toFun_eq_coe : T.toFun = ⇑T := rfl
 
+/-- `T 0` equals one. -/
 @[simp] theorem map_zero : T 0 = 1 := T.map_zero'
 
+/-- `T 0 x` equals `x`. -/
 theorem map_zero_apply (x : X) : T 0 x = x := by simp
 
+/-- If `0 ≤ s` and `0 ≤ t`, then `T (s + t)` equals `T s * T t`. -/
 theorem map_add {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) : T (s + t) = T s * T t :=
   T.map_add' s t hs ht
 
+/-- If `0 ≤ s` and `0 ≤ t`, then `T (s + t) x` equals `T s (T t x)`. -/
 theorem map_add_apply {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : X) :
     T (s + t) x = T s (T t x) := by
   rw [T.map_add hs ht]; rfl
 
+/-- If `0 ≤ s` and `0 ≤ t`, then `T s * T t` equals `T t * T s`. -/
 theorem commute {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) : T s * T t = T t * T s := by
   rw [← T.map_add hs ht, ← T.map_add ht hs, add_comm]
 
+/-- `fun t => T t x` is continuous on `Ici 0`. -/
 theorem continuousOn_apply (x : X) : ContinuousOn (fun t => T t x) (Ici 0) :=
   T.continuousOn_apply' x
 
@@ -76,6 +88,8 @@ def IsBound (M ω : ℝ) : Prop := ∀ t : ℝ, 0 ≤ t → ‖T t‖ ≤ M * Re
 
 variable {T}
 
+/-- If `T.IsBound M ω` and `0 ≤ t`, then the norm of `T t x` is bounded above by `M * Real.exp (ω
+* t) * ‖x‖`. -/
 theorem IsBound.norm_apply_le {M ω : ℝ} (h : T.IsBound M ω) {t : ℝ} (ht : 0 ≤ t) (x : X) :
     ‖T t x‖ ≤ M * Real.exp (ω * t) * ‖x‖ :=
   (T t).le_of_opNorm_le (h t ht) x
@@ -170,6 +184,7 @@ def rescale (μ : ℝ) : C0Semigroup 𝕜 X where
         (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg)).continuousOn
     exact (h.smul (T.continuousOn_apply x)).congr fun t _ => rfl
 
+/-- `T.rescale μ t x` equals `((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t x`. -/
 theorem rescale_apply (μ t : ℝ) (x : X) :
     T.rescale μ t x = ((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t x := rfl
 
@@ -190,6 +205,7 @@ def ofContraction {S : ℝ → X →L[ℝ] X} (hS : ContractionSemigroup.IsContr
   map_add' s t hs ht := hS.map_add s t hs ht
   continuousOn_apply' := hS.continuousOn
 
+/-- If `ContractionSemigroup.IsContractionSemigroup S`, then `ofContraction hS t` equals `S t`. -/
 @[simp] theorem ofContraction_apply {S : ℝ → X →L[ℝ] X}
     (hS : ContractionSemigroup.IsContractionSemigroup S) (t : ℝ) : ofContraction hS t = S t :=
   rfl

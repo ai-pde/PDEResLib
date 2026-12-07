@@ -12,11 +12,17 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
 
+/-- If `0 ≤ s`, then `u` equals `p + q`. -/
 private theorem eq_add_of_velocityProfile_sign_parts {s w : ℝ} (hs : 0 ≤ s)
     (u p q : Hᵣ s w) (F : V → ℝ)
     (hu : (BesselPotentialSpace.toL2 ℂ hs u.val.toBessel : V → ℂ) =ᵐ[volume]

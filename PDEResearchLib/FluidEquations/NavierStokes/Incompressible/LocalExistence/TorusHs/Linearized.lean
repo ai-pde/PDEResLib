@@ -75,18 +75,25 @@ private theorem incl_of_eq {t t' : ℝ} (e : t = t') (h : t ≤ t') (x : VectorF
       coeff_inclusion h z i k
   exact ⟨by rw [hid], fun y => by rw [hid, hid]⟩
 
+/-- `viscForm d s u w` expands as the sum `∑ j, (⟪partialDeriv (s := s + 1) j (u : VectorField d
+(s + 1)), partialDeriv (s := s + 1) j (w : VectorField d (s + 1))⟫_ℂ).re`. -/
 private theorem viscForm_apply (u w : Solenoidal d (s + 1)) :
     viscForm d s u w = ∑ j, (⟪partialDeriv (s := s + 1) j (u : VectorField d (s + 1)),
       partialDeriv (s := s + 1) j (w : VectorField d (s + 1))⟫_ℂ).re := by
   rw [viscForm, sum_apply, sum_apply]
   rfl
 
+/-- The real transport form is the real part of the Sobolev inner product of the transported field
+with the test field. -/
 private theorem transportForm_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (x : Solenoidal d s)
     (u w : Solenoidal d (s + 1)) :
     transportForm hs x u w = (⟪transport (r := s) (by linarith) le_rfl (x : VectorField d s)
       (u : VectorField d (s + 1)), VectorField.inclusion (t := s) (by linarith)
           (w : VectorField d (s + 1))⟫_ℂ).re := rfl
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `linNSForm hs ν v t u w` equals `ν * ∑ j,
+(⟪partialDeriv (s := s + 1) j (u : VectorField d (s + 1)), partialDeriv (s := s + 1) j (w :
+VectorField d (s + 1))⟫_ℂ).re + transportForm hs (v t) u w`. -/
 private theorem linNSForm_apply (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ)
     (v : ℝ → Solenoidal d s) (t : ℝ) (u w : Solenoidal d (s + 1)) :
     linNSForm hs ν v t u w = ν * ∑ j, (⟪partialDeriv (s := s + 1) j (u : VectorField d (s + 1)),
@@ -249,6 +256,8 @@ private theorem memLp_zero_dual {V : Type*} [NormedAddCommGroup V] [InnerProduct
   memLp_const (0 : StrongDual ℝ V)
 
 omit [DecidableEq d] in
+/-- If `t ≤ r`, then the norm of `TorusSobolev.Solenoidal.inclusion h x` is bounded above by the
+norm of `x`. -/
 private theorem norm_solenoidal_incl_le {t r : ℝ} (h : t ≤ r) (x : Solenoidal d r) :
     ‖TorusSobolev.Solenoidal.inclusion h x‖ ≤ ‖x‖ := by
   rw [Submodule.coe_norm, Submodule.coe_norm, TorusSobolev.Solenoidal.coe_inclusion]

@@ -15,10 +15,17 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "GaussianL2" => GaussianVelocitySpace 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
+/-- Assume `J.kin` is measurable, `J.ang` is measurable, and `(fun x : Z => f x.1.2 * g x.1.1 * (φ
+(postVel x.1.1 x.1.2 x.2) - φ x.1.1))` is integrable with respect to `J.collisionMeasure`. Then
+`Cutoff.weakCollision J f g φ` is the integral `∫ x : Z, f x.1.2 * g x.1.1 * (φ (postVel x.1.1
+x.1.2 x.2) - φ x.1.1) ∂J.collisionMeasure`. -/
 private theorem cutoff_weakCollision_eq_collisionMeasure {J : CollisionKernel 3}
     (hk : Measurable J.kin) (hb : Measurable J.ang) {f g φ : V → ℝ}
     (hi : Integrable (fun x : Z => f x.1.2 * g x.1.1 *
@@ -118,6 +125,9 @@ theorem gaussianCollision_test_of_schwartz {K : CollisionKernel 3} {s γ : ℝ} 
   refine tendsto_nhds_unique hOne (hTwo.congr fun j => ?_)
   exact (hCore ⟨g j, hSchwartz j⟩).symm
 
+/-- Assume `NonCutoff.HasAngularTailBound K s B`, `K.kin` is measurable, `∀ r ≥ 0, K.kin r = r ^
+γ`, `0 ≤ γ`, and `0 < ε`. Then `(fun x : Z => f x.1.2 * g x.1.1)` is integrable with respect to
+`K.angularTruncation ε` with respect to `.collisionMeasure`. -/
 private theorem integrable_angularTruncation_schwartz_pair {K : CollisionKernel 3}
     {s γ ε : ℝ} {B : ℝ≥0} (hK : NonCutoff.HasAngularTailBound K s B)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -141,18 +151,23 @@ private theorem integrable_angularTruncation_schwartz_pair {K : CollisionKernel 
   · rw [norm_mul, norm_mul, hGs, Real.norm_eq_abs (g x.1.1), Real.norm_eq_abs |g x.1.1|,
       abs_abs]
 
+/-- The square root of the standard three-dimensional Maxwellian as a Schwartz test. -/
 private def sqrtMaxwellianRealTest : 𝓢(V, ℝ) :=
   stdMaxwellianPowerRealSchwartz 3 (1 / 2) one_half_pos
 
+/-- Multiplication of a real Schwartz test by the square root of the standard Maxwellian. -/
 private def sqrtMaxwellianTimesTest (g : 𝓢(V, ℝ)) : 𝓢(V, ℝ) :=
   SchwartzMap.smulLeftCLM ℝ (sqrtMaxwellianRealTest : V → ℝ) g
 
+/-- `sqrtMaxwellianTimesTest g v` equals `Real.sqrt (stdMaxwellian 3 v) * g v`. -/
 private theorem sqrtMaxwellianTimesTest_apply (g : 𝓢(V, ℝ)) (v : V) :
     sqrtMaxwellianTimesTest g v = Real.sqrt (stdMaxwellian 3 v) * g v := by
   rw [sqrtMaxwellianTimesTest,
     SchwartzMap.smulLeftCLM_apply_apply sqrtMaxwellianRealTest.hasTemperateGrowth, smul_eq_mul]
   exact congrArg (· * g v) (congrFun (coe_sqrtMaxwellianSchwartz (d := 3)) v)
 
+/-- Assume `NonCutoff.HasAngularTailBound K s B`, `s < 1`, `0 ≤ γ + 2 * s`, and `∀ r > 0, K.kin r
+= r ^ γ`. Then `linearizedDifference g` belongs to $L^2$ with respect to `K.collisionMeasure`. -/
 private theorem memLp_linearizedDifference_schwartz {K : CollisionKernel 3}
     {s γ : ℝ} {B : ℝ≥0} (hK : NonCutoff.HasAngularTailBound K s B)
     (hs : s < 1) (hγ : 0 ≤ γ + 2 * s) (hkin : ∀ r > 0, K.kin r = r ^ γ)
@@ -170,6 +185,7 @@ private theorem memLp_linearizedDifference_schwartz {K : CollisionKernel 3}
     rw [re_collisionDifference]
     rfl)
 
+/-- `fun v => bracket v ^ γ * g v ^ 2` is integrable. -/
 private theorem integrable_weightedSchwartz_sq (γ : ℝ) (g : 𝓢(V, ℝ)) :
     Integrable (fun v => bracket v ^ γ * g v ^ 2) := by
   let G := SchwartzMap.smulLeftCLM ℝ (g : V → ℝ) g
@@ -179,6 +195,7 @@ private theorem integrable_weightedSchwartz_sq (γ : ℝ) (g : 𝓢(V, ℝ)) :
   rw [weightedSchwartzCLM_apply, SchwartzMap.smulLeftCLM_apply_apply g.hasTemperateGrowth,
     smul_eq_mul, pow_two]
 
+/-- `fun v => bracket v ^ γ * |g v|` is integrable. -/
 private theorem integrable_weightedSchwartz_abs (γ : ℝ) (g : 𝓢(V, ℝ)) :
     Integrable (fun v => bracket v ^ γ * |g v|) := by
   refine ((weightedSchwartzCLM γ g).integrable.norm).congr (ae_of_all _ fun v => ?_)
@@ -315,9 +332,12 @@ theorem linearizedCollision_schwartz_eq_gaussianForm {K : CollisionKernel 3}
   exact (linearizedCollision_schwartz_angularTruncation hK hk hkin hs₀ hs hγ.le
     (show 0 < ε from hε) g φ).symm
 
+/-- The complex $L^2$ class of a real Schwartz test, bundled as a member of the Schwartz core. -/
 private def realSchwartzCore (g : 𝓢(V, ℝ)) : schwartzCore 3 :=
   ⟨(g.postcompCLM Complex.ofRealCLM).toLp 2 volume, ⟨_, rfl⟩⟩
 
+/-- On the real Schwartz core the collision map is represented almost everywhere by half the
+collision difference. -/
 theorem ae_coreCollision_schwartz {K : CollisionKernel 3}
     {s γ : ℝ} {B : ℝ≥0} (hK : NonCutoff.HasAngularTailBound K s B)
     (hs : s < 1) (hγ : 0 ≤ γ + 2 * s) (hkin : ∀ r > 0, K.kin r = r ^ γ)
@@ -405,6 +425,7 @@ theorem gaussian_form_eq_linearizedCollision_schwartz_real {K : CollisionKernel 
   push_cast at hr'
   simpa only [neg_mul, Complex.ofReal_add] using hr'
 
+/-- `gaussianMomentTest` preserves addition. -/
 private theorem gaussianMomentTest_add (φ χ : 𝓢(V, ℂ)) :
     gaussianMomentTest (φ + χ) = gaussianMomentTest φ + gaussianMomentTest χ := by
   have he : gaussianTestFun (φ + χ) = gaussianTestFun φ + gaussianTestFun χ := by
@@ -416,6 +437,7 @@ private theorem gaussianMomentTest_add (φ χ : 𝓢(V, ℂ)) :
   rw [he]
   exact map_add (SchwartzMap.toLpCLM ℂ ℂ 2 volume) _ _
 
+/-- `gaussianMomentTest` preserves scalar multiplication. -/
 private theorem gaussianMomentTest_smul (c : ℂ) (φ : 𝓢(V, ℂ)) :
     gaussianMomentTest (c • φ) = (starRingEnd ℂ) c • gaussianMomentTest φ := by
   have he : gaussianTestFun (c • φ) = (starRingEnd ℂ) c • gaussianTestFun φ := by

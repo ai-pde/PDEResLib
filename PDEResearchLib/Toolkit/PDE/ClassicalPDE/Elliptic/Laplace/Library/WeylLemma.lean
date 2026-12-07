@@ -60,6 +60,7 @@ open scoped RealInnerProductSpace ENNReal ContDiff Convolution
 
 variable {m : ℕ}
 
+/-- Local notation for `(ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)`. -/
 local notation "𝓛" => (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)
 
 /-! ### Preliminaries on the Laplacian -/
@@ -138,6 +139,7 @@ open MeasureTheory Set Filter Topology WeylL1loc
 open scoped RealInnerProductSpace ENNReal ContDiff Convolution
 open Laplace.GreenOneDim
 
+/-- Local notation for `(ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)`. -/
 local notation "𝓛" => (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)
 
 /-! ### The line `EN 0`: mean value property and `∫ Δφ = 0` -/

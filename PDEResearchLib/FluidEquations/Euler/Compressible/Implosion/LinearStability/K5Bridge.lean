@@ -66,11 +66,13 @@ def LEsys : SymmetricSystem 3 5 where
       j).neg
   isSelfAdjoint_A k X := isSelfAdjoint_matOf (aMat_symm k _ _)
 
+/-- `(LEsys P).op W` equals `LE P W`. -/
 theorem LEsys_op (W : R3 → St5) : (LEsys P).op W = LE P W := by
   funext X
   simp only [SymmetricSystem.op, LEsys, LE, opE, neg_apply, neg_add,
     neg_neg]
 
+/-- If `a ≤ b`, then `gsq X ^ a` is bounded above by `gsq X ^ b`. -/
 theorem gsq_rpow_le_of_le {a b : ℝ} (hab : a ≤ b) (X : R3) : gsq X ^ a ≤ gsq X ^ b :=
   Real.rpow_le_rpow_of_exponent_le (one_le_gsq X) hab
 
@@ -96,6 +98,7 @@ theorem exists_norm_iteratedFDeriv_bracketRpow_le (η : ℝ) (j : ℕ) :
           have : (0 : ℝ) ≤ j / 2 := by positivity
           linarith) X) (abs_nonneg C)
 
+/-- The norm of `matOf M` is bounded above by `∑ i, ∑ j, |M i j|`. -/
 theorem norm_matOf_le (M : Fin 5 → Fin 5 → ℝ) : ‖matOf M‖ ≤ ∑ i, ∑ j, |M i j| := by
   unfold matOf
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ =>
@@ -152,9 +155,14 @@ namespace DBnd
 
 variable {lo k : ℕ} {f g : R3 → ℝ} {C D : ℝ}
 
+/-- If `f` is smooth with derivatives of orders `lo` through `k` bounded by `C` and `C ≤ D`, then
+`f` is smooth with derivatives of orders `lo` through `k` bounded by `D`. -/
 theorem mono (h : DBnd lo k f C) (hCD : C ≤ D) : DBnd lo k f D :=
   ⟨h.1, fun j h1 h2 X => (h.2 j h1 h2 X).trans hCD⟩
 
+/-- Assume `f` is smooth with derivatives of orders `lo` through `k` bounded by `C` and `g` is
+smooth with derivatives of orders `lo` through `k` bounded by `D`. Then the map `fun X => f X + g
+X` is smooth with derivatives of orders `lo` through `k` bounded by `C + D`. -/
 theorem add (hf : DBnd lo k f C) (hg : DBnd lo k g D) : DBnd lo k (fun X => f X + g X) (C + D) := by
   refine ⟨hf.1.add hg.1, fun j h1 h2 X => ?_⟩
   rw [show (fun X => f X + g X) = f + g from rfl,
@@ -162,6 +170,8 @@ theorem add (hf : DBnd lo k f C) (hg : DBnd lo k g D) : DBnd lo k (fun X => f X 
       (hg.1.contDiffAt.of_le (by exact_mod_cast le_top))]
   exact (norm_add_le _ _).trans (add_le_add (hf.2 j h1 h2 X) (hg.2 j h1 h2 X))
 
+/-- If `f` is smooth with derivatives of orders `lo` through `k` bounded by `C`, then the map `fun
+X => c * f X` is smooth with derivatives of orders `lo` through `k` bounded by `|c| * C`. -/
 theorem const_mul (hf : DBnd lo k f C) (c : ℝ) : DBnd lo k (fun X => c * f X) (|c| * C) := by
   refine ⟨contDiff_const.mul hf.1, fun j h1 h2 X => ?_⟩
   rw [show (fun X => c * f X) = fun X => c • f X from rfl,
@@ -169,21 +179,30 @@ theorem const_mul (hf : DBnd lo k f C) (c : ℝ) : DBnd lo k (fun X => c * f X) 
     norm_smul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (hf.2 j h1 h2 X) (abs_nonneg c)
 
+/-- If `f` is smooth with derivatives of orders `lo` through `k` bounded by `C`, then the map `fun
+X => -f X` is smooth with derivatives of orders `lo` through `k` bounded by `C`. -/
 theorem neg (hf : DBnd lo k f C) : DBnd lo k (fun X => -f X) C := by
   have := hf.const_mul (-1)
   simp only [neg_mul, one_mul, abs_neg, abs_one] at this
   exact this
 
+/-- Assume `f` is smooth with derivatives of orders `lo` through `k` bounded by `C` and `g` is
+smooth with derivatives of orders `lo` through `k` bounded by `D`. Then the map `fun X => f X - g
+X` is smooth with derivatives of orders `lo` through `k` bounded by `C + D`. -/
 theorem sub (hf : DBnd lo k f C) (hg : DBnd lo k g D) : DBnd lo k (fun X => f X - g X) (C + D) := by
   have := hf.add hg.neg
   simpa [sub_eq_add_neg] using this
 
+/-- The map `fun _ => c` is smooth with derivatives of orders `lo` through `k` bounded by the
+absolute value of `c`. -/
 theorem const (c : ℝ) : DBnd lo k (fun _ => c) |c| := by
   refine ⟨contDiff_const, fun j _ _ X => ?_⟩
   rcases j with _ | j
   · simp
   · rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero j)]; simp
 
+/-- Assume `h` is smooth, `‖L‖ ≤ 1`, and `∀ j, lo ≤ j → j ≤ k → ∀ X, ‖iteratedFDeriv ℝ j h X‖ ≤
+c`. Then `L ∘ h` is smooth with derivatives of orders `lo` through `k` bounded by `c`. -/
 theorem comp_clm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {h : R3 → F}
     (hh : ContDiff ℝ ∞ h) (L : F →L[ℝ] ℝ) (hL : ‖L‖ ≤ 1) {c : ℝ}
     (hb : ∀ j, lo ≤ j → j ≤ k → ∀ X, ‖iteratedFDeriv ℝ j h X‖ ≤ c) : DBnd lo k (L ∘ h) c := by
@@ -203,16 +222,32 @@ def DB (lo k : ℕ) (f : R3 → ℝ) : Prop := ∃ C, DBnd lo k f C
 
 namespace DB
 variable {lo k : ℕ} {f g : R3 → ℝ}
+/-- Assume `f` is smooth with uniformly bounded derivatives of orders `lo` through `k` and `g` is
+smooth with uniformly bounded derivatives of orders `lo` through `k`. Then the map `fun X => f X +
+g X` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem add (hf : DB lo k f) (hg : DB lo k g) : DB lo k (fun X => f X + g X) :=
   let ⟨_, h1⟩ := hf; let ⟨_, h2⟩ := hg; ⟨_, h1.add h2⟩
+/-- Assume `f` is smooth with uniformly bounded derivatives of orders `lo` through `k` and `g` is
+smooth with uniformly bounded derivatives of orders `lo` through `k`. Then the map `fun X => f X -
+g X` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem sub (hf : DB lo k f) (hg : DB lo k g) : DB lo k (fun X => f X - g X) :=
   let ⟨_, h1⟩ := hf; let ⟨_, h2⟩ := hg; ⟨_, h1.sub h2⟩
+/-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k`, then the map
+`fun X => -f X` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem neg (hf : DB lo k f) : DB lo k (fun X => -f X) := let ⟨_, h1⟩ := hf; ⟨_, h1.neg⟩
+/-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k`, then the map
+`fun X => c * f X` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem const_mul (hf : DB lo k f) (c : ℝ) : DB lo k (fun X => c * f X) :=
   let ⟨_, h1⟩ := hf; ⟨_, h1.const_mul c⟩
+/-- The map `fun _ => c` is smooth with uniformly bounded derivatives of orders `lo` through `k`.
+-/
 theorem const (c : ℝ) : DB lo k (fun _ => c) := ⟨_, DBnd.const c⟩
+/-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k`, then the map
+`fun X => f X * c` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem mul_const (hf : DB lo k f) (c : ℝ) : DB lo k (fun X => f X * c) := by
   have := hf.const_mul c; simpa [mul_comm] using this
+/-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k` and `∀ X, f X =
+g X`, then `g` is smooth with uniformly bounded derivatives of orders `lo` through `k`. -/
 theorem of_eq (hf : DB lo k f) (h : ∀ X, f X = g X) : DB lo k g := by
   rw [show g = f from (funext h).symm]; exact hf
 end DB
@@ -241,10 +276,13 @@ theorem exists_profile_deriv_bounds (k : ℕ) : ∃ KK : ℝ, ∀ j, j ≤ k →
       _ ≤ |Ks j| * 1 := mul_le_mul (le_abs_self _) hp hp0 (abs_nonneg _)
       _ ≤ _ := by linarith [abs_nonneg (Kv j)]
 
+/-- The norm of `(EuclideanSpace.proj a : R3 →L[ℝ] ℝ)` is bounded above by `1`. -/
 theorem norm_proj_le (a : Fin 3) : ‖(EuclideanSpace.proj a : R3 →L[ℝ] ℝ)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
     simpa using PiLp.norm_apply_le v a
 
+/-- The map `fun X => fderiv ℝ (velField P.U) X (e3 b) a` is smooth with uniformly bounded
+derivatives of orders `0` through `k`. -/
 theorem db_gU (k : ℕ) (a b : Fin 3) : DB 0 k fun X => fderiv ℝ (velField P.U) X (e3 b) a := by
   obtain ⟨KK, hKK⟩ := exists_profile_deriv_bounds P (k + 1)
   set L : (R3 →L[ℝ] R3) →L[ℝ] ℝ := (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).comp
@@ -261,6 +299,8 @@ theorem db_gU (k : ℕ) (a b : Fin 3) : DB 0 k fun X => fderiv ℝ (velField P.U
   rw [norm_iteratedFDeriv_fderiv]
   exact (hKK (j + 1) (by omega) X).1
 
+/-- The map `fun X => fderiv ℝ (soundField P.C) X (e3 a)` is smooth with uniformly bounded
+derivatives of orders `0` through `k`. -/
 theorem db_dC (k : ℕ) (a : Fin 3) : DB 0 k fun X => fderiv ℝ (soundField P.C) X (e3 a) := by
   obtain ⟨KK, hKK⟩ := exists_profile_deriv_bounds P (k + 1)
   set L : (R3 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (e3 a)
@@ -272,15 +312,20 @@ theorem db_dC (k : ℕ) (a : Fin 3) : DB 0 k fun X => fderiv ℝ (soundField P.C
   rw [norm_iteratedFDeriv_fderiv]
   exact (hKK (j + 1) (by omega) X).2
 
+/-- The map `fun X => velField P.U X a` is smooth with uniformly bounded derivatives of orders `0`
+through `k`. -/
 theorem db_vel (k : ℕ) (a : Fin 3) : DB 0 k fun X => velField P.U X a := by
   obtain ⟨KK, hKK⟩ := exists_profile_deriv_bounds P k
   exact ⟨KK, DBnd.comp_clm P.contDiff_vel (EuclideanSpace.proj a) (norm_proj_le a)
     fun j _ hj X => (hKK j hj X).1⟩
 
+/-- `soundField P.C` is smooth with uniformly bounded derivatives of orders `0` through `k`. -/
 theorem db_sound (k : ℕ) : DB 0 k (soundField P.C) := by
   obtain ⟨KK, hKK⟩ := exists_profile_deriv_bounds P k
   exact ⟨KK, P.contDiff_sound, fun j _ hj X => (hKK j hj X).2⟩
 
+/-- `fun X : R3 => c * X a` is smooth with uniformly bounded derivatives of orders `1` through
+`k`. -/
 theorem db_coord (k : ℕ) (a : Fin 3) (c : ℝ) : DB 1 k fun X : R3 => c * X a := by
   set L : R3 →L[ℝ] ℝ := c • (EuclideanSpace.proj a : R3 →L[ℝ] ℝ)
   refine ⟨‖L‖, L.contDiff, fun j hj _ X => ?_⟩
@@ -291,6 +336,8 @@ theorem db_coord (k : ℕ) (a : Fin 3) (c : ℝ) : DB 1 k fun X : R3 => c * X a 
       linarith)
   nlinarith [norm_nonneg L, (Real.rpow_pos_of_pos (gsq_pos X) ((1 - (j : ℝ)) / 2)).le]
 
+/-- If `f` is smooth with uniformly bounded derivatives of orders `lo` through `k` and `lo ≤ lo'`,
+then `f` is smooth with uniformly bounded derivatives of orders `lo'` through `k`. -/
 theorem DB.lower {lo k : ℕ} {f : R3 → ℝ} (h : DB lo k f) {lo' : ℕ} (hlo : lo ≤ lo') :
     DB lo' k f :=
   let ⟨C, h1, h2⟩ := h; ⟨C, h1, fun j hj hjk X => h2 j (hlo.trans hj) hjk X⟩
@@ -306,10 +353,14 @@ theorem db_matOf {lo k : ℕ} {M : R3 → Fin 5 → Fin 5 → ℝ} (hM : ∀ i l
     (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun l _ => (hC i l).2 j h1 h2 X)
 
 
+/-- The map `fun X => div3 (velField P.U) X` is smooth with uniformly bounded derivatives of
+orders `0` through `k`. -/
 theorem db_div (k : ℕ) : DB 0 k fun X => div3 (velField P.U) X := by
   refine ((db_gU P k 0 0).add (db_gU P k 1 1)).add (db_gU P k 2 2) |>.of_eq fun X => ?_
   simp [div3, Fin.sum_univ_three, e3]
 
+/-- The map `fun X => aMat q (P.cx * X q + velField P.U X q) (soundField P.C X) i m` is smooth
+with uniformly bounded derivatives of orders `1` through `k`. -/
 theorem db_A (k : ℕ) (i m : Fin 5) (q : Fin 3) :
     DB 1 k fun X => aMat q (P.cx * X q + velField P.U X q) (soundField P.C X) i m := by
   have ha : DB 1 k fun X => P.cx * X q + velField P.U X q :=
@@ -322,6 +373,8 @@ theorem db_A (k : ℕ) (i m : Fin 5) (q : Fin 3) :
   · exact hc.of_eq fun X => by ring
   · exact (DB.const 0).of_eq fun X => by ring
 
+/-- The map `fun X => zEnt (limBg P) 0 X i m` is smooth with uniformly bounded derivatives of
+orders `0` through `k`. -/
 theorem db_Z (k : ℕ) (i m : Fin 5) : DB 0 k fun X => zEnt (limBg P) 0 X i m := by
   have hz : ∀ X, zMat (fun a b => fderiv ℝ (velField P.U) X (e3 b) a) (div3 (velField P.U) X) 0
       (fun a => fderiv ℝ (soundField P.C) X (e3 a)) (fun a => fderiv ℝ (soundField P.C) X (e3 a))

@@ -20,6 +20,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ} {lam Lam : ℝ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- `a ≤ ofReal (K (s + η))` for all `η > 0` gives `a ≤ ofReal (K s)` (`K > 0`, `s ≥ 0`). -/

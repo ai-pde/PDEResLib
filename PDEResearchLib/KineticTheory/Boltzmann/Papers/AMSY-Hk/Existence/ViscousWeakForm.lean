@@ -11,7 +11,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
 /-- The transpose of `⟨v⟩^(6*m₀) (λ - Δᵥ)` in the unweighted weak
@@ -25,11 +27,14 @@ def viscosityTestCLM (m₀ lam : ℝ) : S →L[ℂ] S :=
   ((lam : ℂ) • ContinuousLinearMap.id ℂ S - LineDeriv.laplacianCLM ℂ V S).comp
     (SchwartzMap.smulLeftCLM ℂ (bracketWeight (6 * m₀)))
 
+/-- `viscosityTestCLM m₀ lam φ` equals `viscosityTest m₀ lam φ`. -/
 @[simp] theorem viscosityTestCLM_apply (m₀ lam : ℝ) (φ : S) :
     viscosityTestCLM m₀ lam φ = viscosityTest m₀ lam φ := by
   simp only [viscosityTestCLM, viscosityTest, ContinuousLinearMap.comp_apply, sub_apply,
     smul_apply, ContinuousLinearMap.id_apply, SchwartzMap.laplacianCLM_eq]
 
+/-- `viscosityTest m₀ lam φ v` equals `(lam : ℂ) * (bracketWeight (6 * m₀) v * φ v) - Δ (fun w : V
+=> bracketWeight (6 * m₀) w * φ w) v`. -/
 theorem viscosityTest_apply (m₀ lam : ℝ) (φ : S) (v : V) :
     viscosityTest m₀ lam φ v =
       (lam : ℂ) * (bracketWeight (6 * m₀) v * φ v) -

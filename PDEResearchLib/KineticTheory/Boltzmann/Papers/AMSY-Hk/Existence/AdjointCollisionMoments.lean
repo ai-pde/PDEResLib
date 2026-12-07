@@ -12,10 +12,16 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Local notation for `(fun (x : Position) (v : V) => Complex.re (velocityRepresentative (f x)
+v))`. -/
 local notation "u[" f "]" =>
   (fun (x : Position) (v : V) => Complex.re (velocityRepresentative (f x) v))
 

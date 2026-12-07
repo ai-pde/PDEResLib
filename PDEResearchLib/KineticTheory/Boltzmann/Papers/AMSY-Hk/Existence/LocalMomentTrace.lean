@@ -37,6 +37,8 @@ theorem ae_eq_initial_of_conserved_time_tests {T x₀ : ℝ} {f : ℝ → ℝ}
     (fun η hη hηT => by simpa using h η hη hηT)
   simpa using he
 
+/-- Projecting the separated time-test identities onto real functionals recovers the real weak
+time identity with its initial trace term. -/
 private theorem real_projection_separated_time_tests {T : ℝ} {x₀ : ℂ}
     {f g : ℝ → ℂ} (hf : IntegrableOn f (Ioo 0 T)) (hg : IntegrableOn g (Ioo 0 T))
     (L : ℂ →L[ℝ] ℝ)

@@ -72,8 +72,10 @@ def kernelLin (γ : ℝ) (z : Vel d) : Vel d →ₗ[ℝ] Vel d where
     simp only [kernel_eq, inner_add_right, smul_add, mul_add, add_smul]; abel
   map_smul' a w := kernel_smul_right γ a z w
 
+/-- `kernelLin γ z w` equals `kernel γ z w`. -/
 @[simp] theorem kernelLin_apply (γ : ℝ) (z w : Vel d) : kernelLin γ z w = kernel γ z w := rfl
 
+/-- If `γ ≠ -2`, then `kernel γ 0 w` vanishes. -/
 theorem kernel_zero_left {γ : ℝ} (hγ : γ ≠ -2) (w : Vel d) : kernel γ 0 w = 0 := by
   simp [kernel, zero_rpow (show γ + 2 ≠ 0 by contrapose! hγ; linarith)]
 
@@ -107,6 +109,8 @@ def kernelDeriv (γ : ℝ) (z e : Vel d) : Vel d →L[ℝ] Vel d :=
     - ‖z‖ ^ γ • (innerSL ℝ e).smulRight z
     - (‖z‖ ^ γ * ⟪z, e⟫) • ContinuousLinearMap.id ℝ (Vel d)
 
+/-- `kernelDeriv γ z e h` equals `((γ + 2) * ‖z‖ ^ γ * ⟪z, h⟫) • e - (γ * ‖z‖ ^ (γ - 2) * ⟪z, e⟫ *
+⟪z, h⟫ + ‖z‖ ^ γ * ⟪e, h⟫) • z - (‖z‖ ^ γ * ⟪z, e⟫) • h`. -/
 theorem kernelDeriv_apply (γ : ℝ) (z e h : Vel d) :
     kernelDeriv γ z e h = ((γ + 2) * ‖z‖ ^ γ * ⟪z, h⟫) • e
       - (γ * ‖z‖ ^ (γ - 2) * ⟪z, e⟫ * ⟪z, h⟫ + ‖z‖ ^ γ * ⟪e, h⟫) • z
@@ -115,6 +119,7 @@ theorem kernelDeriv_apply (γ : ℝ) (z e h : Vel d) :
     ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, ContinuousLinearMap.id_apply]
   module
 
+/-- `kernelDeriv γ 0 e` vanishes. -/
 theorem kernelDeriv_zero (γ : ℝ) (e : Vel d) : kernelDeriv γ 0 e = 0 := by
   ext1 h; simp [kernelDeriv_apply]
 
@@ -241,14 +246,19 @@ section IBP
 
 variable {γ : ℝ} {f : Vel d → ℝ}
 
+/-- If `-1 < γ`, then `fun z : Vel d => kernel γ z e` is continuous. -/
 theorem continuous_kernel (hγ : -1 < γ) (e : Vel d) : Continuous fun z : Vel d => kernel γ z e :=
   continuous_iff_continuousAt.2 fun z => (hasFDerivAt_kernel hγ z e).continuousAt
 
+/-- If `-1 < γ`, then the Fréchet derivative of `fun x => kernel γ (v - x) e` at `w` is
+`(kernelDeriv γ (v - w) e).comp (-ContinuousLinearMap.id ℝ (Vel d))`. -/
 theorem hasFDerivAt_kernel_sub (hγ : -1 < γ) (v e w : Vel d) :
     HasFDerivAt (fun x => kernel γ (v - x) e)
       ((kernelDeriv γ (v - w) e).comp (-ContinuousLinearMap.id ℝ (Vel d))) w :=
   (hasFDerivAt_kernel hγ (v - w) e).comp w ((hasFDerivAt_id w).const_sub v)
 
+/-- If `-1 < γ`, then `fderiv ℝ (fun x => kernel γ (v - x) e) w h` equals `-kernelDeriv γ (v - w)
+e h`. -/
 theorem fderiv_kernel_sub_apply (hγ : -1 < γ) (v e w h : Vel d) :
     fderiv ℝ (fun x => kernel γ (v - x) e) w h = -kernelDeriv γ (v - w) e h := by
   rw [(hasFDerivAt_kernel_sub hγ v e w).fderiv]; simp
@@ -324,6 +334,8 @@ theorem kernel_gradient_eq_sum {ι : Type*} [Fintype ι] (b : OrthonormalBasis �
   rw [← kernelLin_apply, map_sum]
   simp only [map_smul, kernelLin_apply, real_inner_comm, inner_gradient_left]
 
+/-- If `-1 < γ` and `fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖` is integrable, then `fun w =>
+kernel γ (v - w) (gradient f w)` is integrable. -/
 theorem integrable_kernel_gradient (hγ : -1 < γ)
     (hgi : Integrable (fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖)) (v : Vel d) :
     Integrable (fun w => kernel γ (v - w) (gradient f w)) := by

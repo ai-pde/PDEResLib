@@ -10,31 +10,42 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
+/-- Six-coordinate derivative multi-indices. -/
 local notation "B" => (Fin 6 → ℕ)
 
+/-- The equivalence indexing three position and three velocity coordinates by `Fin 6`. -/
 private abbrev cutIndex : Fin 3 ⊕ Fin 3 ≃ Fin 6 := finSumFinEquiv
 
+/-- Pullback of a six-coordinate multi-index to position and velocity indices. -/
 private def fromCutIndex (a : B) : A := a ∘ cutIndex
 
+/-- Assembly of a position-velocity multi-index into a six-coordinate multi-index. -/
 private def toCutIndex (a : A) : B := a ∘ cutIndex.symm
 
+/-- `fromCutIndex (toCutIndex a)` equals `a`. -/
 private theorem from_toCutIndex (a : A) : fromCutIndex (toCutIndex a) = a := by
   funext i
   simp [fromCutIndex, toCutIndex]
 
+/-- `toCutIndex (fromCutIndex a)` equals `a`. -/
 private theorem to_fromCutIndex (a : B) : toCutIndex (fromCutIndex a) = a := by
   funext i
   simp [fromCutIndex, toCutIndex]
 
+/-- `fromCutIndex (a + Pi.single (cutIndex i) 1)` equals `fromCutIndex a + Pi.single i 1`. -/
 private theorem fromCutIndex_add_single (a : B) (i : Fin 3 ⊕ Fin 3) :
     fromCutIndex (a + Pi.single (cutIndex i) 1) = fromCutIndex a + Pi.single i 1 := by
   funext j
   simp [fromCutIndex, Pi.single_apply]
 
+/-- The isometric coordinate splitting of six-dimensional velocity space into three position and
+three velocity coordinates, as a continuous linear equivalence. -/
 private abbrev phaseCoordinates : Vel 6 ≃L[ℝ] Phase :=
   EuclideanSpace.finAddEquivProd (𝕜 := ℝ) (n := 3) (m := 3)
 
+/-- `phaseCoordinates (EuclideanSpace.single (cutIndex i) (1 : ℝ))` equals `phaseDirection i`. -/
 private theorem phaseCoordinates_single (i : Fin 3 ⊕ Fin 3) :
     phaseCoordinates (EuclideanSpace.single (cutIndex i) (1 : ℝ)) = phaseDirection i := by
   change EuclideanSpace.sumEquivProd

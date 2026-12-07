@@ -55,8 +55,11 @@ structure SymmetricSystem (n m : ℕ) where
   A : Fin n → Sp n → (St m →L[ℂ] St m)
   /-- The lower-order coefficient `B(x)`. -/
   B : Sp n → (St m →L[ℂ] St m)
+  /-- For every `k`, `A k` is smooth. -/
   contDiff_A : ∀ k, ContDiff ℝ ∞ (A k)
+  /-- `B` is smooth. -/
   contDiff_B : ContDiff ℝ ∞ B
+  /-- For every `k x`, `A k x` is self-adjoint. -/
   isSelfAdjoint_A : ∀ k x, IsSelfAdjoint (A k x)
 
 /-- The partial derivative `∂ₖU`. -/
@@ -104,8 +107,11 @@ def adjoint : SymmetricSystem n m where
 
 /-- Regularity: `‖∇Aₖ‖ ≤ C` (so `Aₖ` may grow linearly) and `‖B‖ ≤ C`. -/
 structure Regular (C : ℝ) : Prop where
+  /-- `C` is nonnegative. -/
   nonneg : 0 ≤ C
+  /-- For every `k x`, the norm of `fderiv ℝ (S.A k) x` is bounded above by `C`. -/
   fderiv_A_le : ∀ k x, ‖fderiv ℝ (S.A k) x‖ ≤ C
+  /-- For every `x`, the norm of `S.B x` is bounded above by `C`. -/
   B_le : ∀ x, ‖S.B x‖ ≤ C
 
 /-- `‖Σₖ ∂ₖAₖ‖ ≤ n C`. -/
@@ -118,6 +124,8 @@ theorem Regular.norm_divA_le {C : ℝ} (h : S.Regular C) (x : Sp n) : ‖S.divA 
           simpa using h.fderiv_A_le k x)
     _ = n * C := by simp
 
+/-- Taking the formal adjoint preserves coefficient regularity with the bound enlarged by the
+factor `n + 1`. -/
 theorem Regular.adjoint {C : ℝ} (h : S.Regular C) : S.adjoint.Regular ((n + 1) * C) := by
   have hC := h.nonneg
   refine ⟨by positivity, fun k x => ?_, fun x => ?_⟩
@@ -132,6 +140,8 @@ theorem Regular.adjoint {C : ℝ} (h : S.Regular C) : S.adjoint.Regular ((n + 1)
 
 end SymmetricSystem
 
+/-- If `U` is a smooth compactly supported test function, then `U` belongs to $L^2$ with respect
+to `volume`. -/
 theorem IsTest.memLp {n m : ℕ} {U : Sp n → St m} (hU : IsTest U) : MemLp U 2 volume :=
   hU.1.continuous.memLp_of_hasCompactSupport hU.2
 
@@ -145,16 +155,21 @@ theorem contDiff_clm_apply_complex {n m : ℕ} {T : Sp n → St m →L[ℂ] St m
     (ContinuousLinearMap.restrictScalarsL ℂ (St m) (St m) ℝ ℝ).contDiff.comp hT
   exact hT'.clm_apply hu
 
+/-- If `U` is a smooth compactly supported test function, then the partial derivative of `U` in
+direction `k` is smooth. -/
 theorem IsTest.contDiff_pd {n m : ℕ} {U : Sp n → St m} (hU : IsTest U) (k : Fin n) :
     ContDiff ℝ ∞ (pd k U) :=
   (hU.1.fderiv_right le_rfl).clm_apply contDiff_const
 
+/-- If `x` lies outside the topological support of `U`, then `pd k U x` vanishes. -/
 theorem pd_eq_zero_of_notMem_tsupport {n m : ℕ} {U : Sp n → St m} {x : Sp n}
     (hx : x ∉ tsupport U) (k : Fin n) : pd k U x = 0 := by
   have : fderiv ℝ U x = 0 :=
     image_eq_zero_of_notMem_tsupport fun h => hx (tsupport_fderiv_subset ℝ h)
   simp [pd, this]
 
+/-- If `U` is a smooth compactly supported test function, then `S.op U` is a smooth compactly
+supported test function. -/
 theorem IsTest.op {n m : ℕ} (S : SymmetricSystem n m) {U : Sp n → St m} (hU : IsTest U) :
     IsTest (S.op U) := by
   refine ⟨?_, hU.2.mono' fun x hx => ?_⟩
@@ -165,18 +180,26 @@ theorem IsTest.op {n m : ℕ} (S : SymmetricSystem n m) {U : Sp n → St m} (hU 
     apply hx
     simp [SymmetricSystem.op, pd_eq_zero_of_notMem_tsupport h, image_eq_zero_of_notMem_tsupport h]
 
+/-- Assume `U` is a smooth compactly supported test function and `V` is a smooth compactly
+supported test function. Then `U + V` is a smooth compactly supported test function. -/
 theorem IsTest.add {n m : ℕ} {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V) :
     IsTest (U + V) :=
   ⟨hU.1.add hV.1, hU.2.add hV.2⟩
 
+/-- If `U` is a smooth compactly supported test function, then `c • U` is a smooth compactly
+supported test function. -/
 theorem IsTest.const_smul {n m : ℕ} {U : Sp n → St m} (hU : IsTest U) (c : ℂ) :
     IsTest (c • U) :=
   ⟨hU.1.const_smul c, hU.2.mono (Function.support_const_smul_subset c U)⟩
 
+/-- Assume `U` is a smooth compactly supported test function and `V` is a smooth compactly
+supported test function. Then `testToLp (hU.add hV)` equals `testToLp hU + testToLp hV`. -/
 theorem testToLp_add {n m : ℕ} {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V) :
     testToLp (hU.add hV) = testToLp hU + testToLp hV :=
   MemLp.toLp_add _ _
 
+/-- If `U` is a smooth compactly supported test function, then `testToLp (hU.const_smul c)` equals
+`c • testToLp hU`. -/
 theorem testToLp_const_smul {n m : ℕ} {U : Sp n → St m} (hU : IsTest U) (c : ℂ) :
     testToLp (hU.const_smul c) = c • testToLp hU :=
   MemLp.toLp_const_smul _ _
@@ -187,6 +210,8 @@ theorem eq_of_testToLp_eq {n m : ℕ} {U V : Sp n → St m} {hU : IsTest U} {hV 
   (Continuous.ae_eq_iff_eq volume hU.1.continuous hV.1.continuous).1
     ((MemLp.toLp_eq_toLp_iff _ _).1 h)
 
+/-- Assume `U` is a smooth compactly supported test function, `V` is a smooth compactly supported
+test function, and `U = V`. Then `testToLp hU` equals `testToLp hV`. -/
 theorem testToLp_congr {n m : ℕ} {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V)
     (h : U = V) : testToLp hU = testToLp hV := by
   subst h; rfl
@@ -202,6 +227,7 @@ def testDomain (n m : ℕ) : Submodule ℂ (L2 n m) where
     rintro c _ ⟨U, hU, rfl⟩
     exact ⟨c • U, hU.const_smul c, testToLp_const_smul hU c⟩
 
+/-- `(testDomain n m : Set (L2 n m))` is dense. -/
 theorem dense_testDomain (n m : ℕ) : Dense (testDomain n m : Set (L2 n m)) := by
   refine (Lp.dense_hasCompactSupport_contDiff (by norm_num : (2 : ENNReal) ≠ ⊤)).mono ?_
   rintro f ⟨g, hfg, hg, hgs⟩
@@ -213,35 +239,48 @@ namespace SymmetricSystem
 
 variable {n m : ℕ} (S : SymmetricSystem n m)
 
+/-- Assume `U` is a smooth compactly supported test function and `V` is a smooth compactly
+supported test function. Then `pd k (U + V) x` equals `pd k U x + pd k V x`. -/
 theorem pd_add {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V) (k : Fin n) (x : Sp n) :
     pd k (U + V) x = pd k U x + pd k V x := by
   simp only [pd]
   rw [fderiv_add (hU.1.differentiable (by simp) x) (hV.1.differentiable (by simp) x)]
   rfl
 
+/-- If `U` is a smooth compactly supported test function, then `pd k (c • U) x` equals `c • pd k U
+x`. -/
 theorem pd_const_smul {U : Sp n → St m} (hU : IsTest U) (c : ℂ) (k : Fin n) (x : Sp n) :
     pd k (c • U) x = c • pd k U x := by
   simp only [pd]
   rw [fderiv_const_smul (hU.1.differentiable (by simp) x) c]
   rfl
 
+/-- Assume `U` is a smooth compactly supported test function and `V` is a smooth compactly
+supported test function. Then `S.op` preserves addition. -/
 theorem op_add {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V) :
     S.op (U + V) = S.op U + S.op V := by
   funext x
   simp only [op, pd_add hU hV, Pi.add_apply, map_add, Finset.sum_add_distrib]
   abel
 
+/-- If `U` is a smooth compactly supported test function, then `S.op` preserves scalar
+multiplication. -/
 theorem op_const_smul {U : Sp n → St m} (hU : IsTest U) (c : ℂ) :
     S.op (c • U) = c • S.op U := by
   funext x
   simp only [op, pd_const_smul hU c, Pi.smul_apply, map_smul, Finset.smul_sum, smul_add,
     smul_neg]
 
+/-- Assume `U` is a smooth compactly supported test function, `V` is a smooth compactly supported
+test function, and `testToLp hU = testToLp hV`. Then `testToLp (IsTest.op S hU)` equals `testToLp
+(IsTest.op S hV)`. -/
 theorem testToLp_op_congr {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V)
     (h : testToLp hU = testToLp hV) : testToLp (IsTest.op S hU) = testToLp (IsTest.op S hV) := by
   obtain rfl := eq_of_testToLp_eq h
   rfl
 
+/-- If `U` is a smooth compactly supported test function and `testToLp hU = f`, then `testToLp
+(IsTest.op S f.2.choose_spec.choose)` equals `testToLp (IsTest.op S hU)`. -/
 theorem testToLp_op_choose (f : testDomain n m) {U : Sp n → St m} (hU : IsTest U)
     (h : testToLp hU = f) :
     testToLp (IsTest.op S f.2.choose_spec.choose) = testToLp (IsTest.op S hU) :=
@@ -274,6 +313,8 @@ def preOp : L2 n m →ₗ.[ℂ] L2 n m where
         rw [testToLp_op_choose S (c • f) _ hcf, testToLp_op_choose S f hU hf]
         exact (testToLp_congr _ _ (S.op_const_smul hU c)).trans (testToLp_const_smul _ c) }
 
+/-- If `U` is a smooth compactly supported test function, then `S.preOp ⟨testToLp hU, ⟨U, hU,
+rfl⟩⟩` equals `testToLp (IsTest.op S hU)`. -/
 theorem preOp_apply {U : Sp n → St m} (hU : IsTest U) :
     S.preOp ⟨testToLp hU, ⟨U, hU, rfl⟩⟩ = testToLp (IsTest.op S hU) :=
   testToLp_op_choose S ⟨testToLp hU, ⟨U, hU, rfl⟩⟩ hU rfl

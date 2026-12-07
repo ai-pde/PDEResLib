@@ -60,6 +60,8 @@ theorem contDiffOn_orbit {x : ℕ → E}
     refine (ih (j + 1)).congr fun t ht => ?_
     exact (hasDerivWithinAt_orbit T hx j ht).derivWithin ((uniqueDiffOn_Ici 0) t ht)
 
+/-- If `∀ j, ∃ h : x j ∈ T.generator.domain, T.generator ⟨x j, h⟩ = x (j + 1)`, then the map `fun
+t => T t (x j)` is smooth on `Ici 0`. -/
 theorem contDiffOn_orbit_infty {x : ℕ → E}
     (hx : ∀ j, ∃ h : x j ∈ T.generator.domain, T.generator ⟨x j, h⟩ = x (j + 1)) (j : ℕ) :
     ContDiffOn ℝ ∞ (fun t => T t (x j)) (Ici 0) :=
@@ -108,12 +110,16 @@ end Abstract
 
 variable (P : ImplodingProfile) {p : XPar} {n : ℕ}
 
+/-- If `T.generator = (preOpX p n (LERad P)).closure`, then `(ofRad W : XC p n)` belongs to
+`T.generator.domain`. -/
 theorem ofRad_mem_domain {T : C0Semigroup ℂ (XC p n)}
     (hT : T.generator = (preOpX p n (LERad P)).closure) (W : radialTest) :
     (ofRad W : XC p n) ∈ T.generator.domain := by
   rw [hT]
   exact (LinearPMap.le_closure _).1 ⟨W, rfl⟩
 
+/-- If `T.generator = (preOpX p n (LERad P)).closure`, then `T.generator ⟨ofRad W,
+ofRad_mem_domain P hT W⟩` equals `ofRad (LERad P W)`. -/
 theorem generator_ofRad {T : C0Semigroup ℂ (XC p n)}
     (hT : T.generator = (preOpX p n (LERad P)).closure) (W : radialTest) :
     T.generator ⟨ofRad W, ofRad_mem_domain P hT W⟩ = ofRad (LERad P W) := by

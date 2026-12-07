@@ -88,11 +88,14 @@ lemma integrable_energy {u : EN m → ℝ} (hu : ContDiff ℝ 1 u) (hcs : HasCom
 /-- The smooth approximation `ψ_ε(t) = √(t² + ε²) − ε` of `|t|`. -/
 def sqrtApprox (ε t : ℝ) : ℝ := Real.sqrt (t ^ 2 + ε ^ 2) - ε
 
+/-- The absolute value of `t` is bounded above by `sqrtApprox ε t + ε`. -/
 lemma abs_le_sqrtApprox_add (ε t : ℝ) : |t| ≤ sqrtApprox ε t + ε := by
   unfold sqrtApprox
   have : |t| ≤ Real.sqrt (t ^ 2 + ε ^ 2) := Real.abs_le_sqrt (by nlinarith)
   linarith
 
+/-- If `0 < ε`, then the derivative of `sqrtApprox ε` at `t` is `t / Real.sqrt (t ^ 2 + ε ^ 2)`.
+-/
 lemma hasDerivAt_sqrtApprox {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     HasDerivAt (sqrtApprox ε) (t / Real.sqrt (t ^ 2 + ε ^ 2)) t := by
   have hpos : t ^ 2 + ε ^ 2 ≠ 0 := by positivity
@@ -106,12 +109,15 @@ lemma hasDerivAt_sqrtApprox {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
   rw [← h3]
   exact h2
 
+/-- If `0 < ε`, then the absolute value of `t / Real.sqrt (t ^ 2 + ε ^ 2)` is bounded above by
+`1`. -/
 lemma abs_deriv_sqrtApprox_le {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     |t / Real.sqrt (t ^ 2 + ε ^ 2)| ≤ 1 := by
   have hs : 0 < Real.sqrt (t ^ 2 + ε ^ 2) := Real.sqrt_pos.mpr (by positivity)
   rw [abs_div, abs_of_pos hs, div_le_one hs]
   exact Real.abs_le_sqrt (by nlinarith)
 
+/-- If `0 < ε`, then `sqrtApprox ε` is continuously differentiable. -/
 lemma contDiff_sqrtApprox {ε : ℝ} (hε : 0 < ε) : ContDiff ℝ 1 (sqrtApprox ε) := by
   unfold sqrtApprox
   refine ContDiff.sub ?_ contDiff_const
@@ -131,6 +137,7 @@ def reflectLinear (m : ℕ) : EN m ≃ₗ[ℝ] EN m :=
     (((LinearEquiv.refl ℝ (EM m)).prodCongr (LinearEquiv.neg ℝ)).trans
       (WithLp.linearEquiv 2 ℝ (EM m × ℝ)).symm)
 
+/-- `reflectLinear m x` equals `WithLp.toLp 2 (horiz x, -vert x)`. -/
 lemma reflectLinear_apply (x : EN m) :
     reflectLinear m x = WithLp.toLp 2 (horiz x, -vert x) := rfl
 
@@ -141,6 +148,7 @@ def reflect (m : ℕ) : EN m ≃ₗᵢ[ℝ] EN m :=
       WithLp.prod_inner_apply]
     simp [horiz, vert]
 
+/-- `reflect m (WithLp.toLp 2 (z, a))` equals `WithLp.toLp 2 (z, -a)`. -/
 @[simp] lemma reflect_toLp (z : EM m) (a : ℝ) :
     reflect m (WithLp.toLp 2 (z, a)) = WithLp.toLp 2 (z, -a) := rfl
 

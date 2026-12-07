@@ -208,14 +208,24 @@ theorem heat_dirichlet_drift_eq_zero (b : E) (hΩ : IsOpen Ω) (hb : IsBounded �
 `u(·,0) = g`, with the continuity up to the boundary needed for the energy method. -/
 structure IsDirichletDriftHeatSolution (Ω O : Set E) (b : E) (T : ℝ) (f : E → ℝ → ℝ)
     (g : E → ℝ) (u : E → ℝ → ℝ) : Prop where
+  /-- For every `t ∈ Ioo 0 T`, the map `fun y => u y t` is twice continuously differentiable on
+  `O`. -/
   slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y => u y t) O
+  /-- For every `x ∈ Ω`, for every `t ∈ Ioo 0 T`, the derivative of `u x` at `t` is `Δ (fun y => u
+  y t) x - fderiv ℝ (fun y => u y t) x b + f x t`. -/
   heat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T, HasDerivAt (u x)
     (Δ (fun y => u y t) x - fderiv ℝ (fun y => u y t) x b + f x t) t
+  /-- For every `x ∈ frontier Ω`, for every `t ∈ Icc 0 T`, `u x t` vanishes. -/
   bc : ∀ x ∈ frontier Ω, ∀ t ∈ Icc 0 T, u x t = 0
+  /-- For every `x ∈ Ω`, `u x 0` equals `g x`. -/
   init : ∀ x ∈ Ω, u x 0 = g x
+  /-- `(fun p : E × ℝ => u p.1 p.2)` is continuous on `closure Ω ×ˢ Icc 0 T`. -/
   cont : ContinuousOn (fun p : E × ℝ => u p.1 p.2) (closure Ω ×ˢ Icc 0 T)
+  /-- `(fun p : E × ℝ => Δ (fun y => u y p.2) p.1)` is continuous on `closure Ω ×ˢ Ioo 0 T`. -/
   lap_cont : ContinuousOn (fun p : E × ℝ => Δ (fun y => u y p.2) p.1)
     (closure Ω ×ˢ Ioo 0 T)
+  /-- `(fun p : E × ℝ => fderiv ℝ (fun y => u y p.2) p.1 b)` is continuous on `closure Ω ×ˢ Ioo 0
+  T`. -/
   drift_cont : ContinuousOn (fun p : E × ℝ => fderiv ℝ (fun y => u y p.2) p.1 b)
     (closure Ω ×ˢ Ioo 0 T)
 

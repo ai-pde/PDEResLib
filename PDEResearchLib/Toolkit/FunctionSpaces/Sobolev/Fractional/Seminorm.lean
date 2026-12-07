@@ -67,6 +67,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {G' : Type*} [NormedAddCommGroup G'] [NormedSpace ℝ G']
   {p : ℝ≥0∞} {s : ℝ} {f g : E → G}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- Unfolding `fracDiffQuot`. -/
@@ -209,6 +210,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G' : Type*} [NormedAddCommGroup G'] [NormedSpace ℝ G']
   {μ : Measure E} {Ω Ω' : Set E} {p : ℝ≥0∞} {s : ℝ} {f g : E → G}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- On the whole space, `[g]_{W^{s,p}(E)} = ‖fracDiffQuot p s g‖_{Lᵖ(μ ⊗ μ)}`. -/
@@ -362,6 +364,7 @@ theorem fracDiffENorm_le_of_tendsto_ae {f : ℕ → E → G}
     (hS : ∀ j, fracDiffENorm μ Ω p s (f j) ≤ S) : fracDiffENorm μ Ω p s g ≤ S :=
   (fracDiffENorm_le_liminf hf h).trans (liminf_le_of_frequently_le' (Frequently.of_forall hS))
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 variable [SFinite μ]
@@ -386,6 +389,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} [SFinite μ] {p : ℝ≥0∞} {s : ℝ} {g : E → G}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **The translation form** on the whole space, for a left-invariant `μ`, `0 < p < ∞` and a.e.

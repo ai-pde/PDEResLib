@@ -49,18 +49,21 @@ variable {k : ℕ} (c : Fin k → X →L[ℂ] ℂ) (e : Fin k → X)
 /-- The finite-rank operator `x ↦ ∑ i, c i x • e i`. -/
 def frk : X →L[ℂ] X := ∑ i, (c i).smulRight (e i)
 
+/-- `frk c e x` expands as the sum `∑ i, c i x • e i`. -/
 theorem frk_apply (x : X) : frk c e x = ∑ i, c i x • e i := by
   simp [frk]
 
 /-- `v ↦ ∑ i, v i • e i`. -/
 def lin (v : Fin k → ℂ) : X := ∑ i, v i • e i
 
+/-- `lin e` preserves subtraction. -/
 theorem lin_sub (v w : Fin k → ℂ) : lin e (v - w) = lin e v - lin e w := by
   simp [lin, sub_smul, Finset.sum_sub_distrib]
 
 /-- The matrix `(c i (Minv (e j)))`. -/
 def cmat (Minv : X →L[ℂ] X) : Matrix (Fin k) (Fin k) ℂ := Matrix.of fun i j => c i (Minv (e j))
 
+/-- `frk c e (∑ i, v i • Minv (e i))` equals `lin e (cmat c e Minv *ᵥ v)`. -/
 theorem frk_sum_smul (Minv : X →L[ℂ] X) (v : Fin k → ℂ) :
     frk c e (∑ i, v i • Minv (e i)) = lin e (cmat c e Minv *ᵥ v) := by
   rw [frk_apply]
@@ -70,10 +73,12 @@ theorem frk_sum_smul (Minv : X →L[ℂ] X) (v : Fin k → ℂ) :
   simp only [mulVec, dotProduct, cmat, Matrix.of_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
+/-- `frk c e x` equals `lin e (fun j => c j x)`. -/
 theorem frk_apply_eq_lin (x : X) : frk c e x = lin e (fun j => c j x) := frk_apply c e x
 
 variable {c e}
 
+/-- If `M * Minv = 1`, then `M (∑ i, v i • Minv (e i))` equals `lin e v`. -/
 theorem apply_sum_smul {M Minv : X →L[ℂ] X} (h1 : M * Minv = 1) (v : Fin k → ℂ) :
     M (∑ i, v i • Minv (e i)) = lin e v := by
   simp only [map_sum, map_smul, lin]
@@ -81,6 +86,7 @@ theorem apply_sum_smul {M Minv : X →L[ℂ] X} (h1 : M * Minv = 1) (v : Fin k �
   congr 1
   exact DFunLike.congr_fun h1 _
 
+/-- `∑ i, ∑ j, a i j • (w j • y i)` expands as the sum `∑ i, (a *ᵥ w) i • y i`. -/
 theorem sum_double_smul (a : Matrix (Fin k) (Fin k) ℂ) (w : Fin k → ℂ) (y : Fin k → X) :
     ∑ i, ∑ j, a i j • (w j • y i) = ∑ i, (a *ᵥ w) i • y i := by
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -90,6 +96,8 @@ theorem sum_double_smul (a : Matrix (Fin k) (Fin k) ℂ) (w : Fin k → ℂ) (y 
 def ginv (Minv : X →L[ℂ] X) (Ainv : Matrix (Fin k) (Fin k) ℂ) : X →L[ℂ] X :=
   Minv + ∑ i, ∑ j, Ainv i j • ((c j).smulRight (Minv (e i))).comp Minv
 
+/-- `ginv (c := c) (e := e) Minv Ainv x` equals `Minv x + ∑ i, (Ainv *ᵥ fun j => c j (Minv x)) i •
+Minv (e i)`. -/
 theorem ginv_apply (Minv : X →L[ℂ] X) (Ainv : Matrix (Fin k) (Fin k) ℂ) (x : X) :
     ginv (c := c) (e := e) Minv Ainv x =
       Minv x + ∑ i, (Ainv *ᵥ fun j => c j (Minv x)) i • Minv (e i) := by
@@ -159,6 +167,8 @@ theorem det_ne_zero_of_isUnit [CompleteSpace X] (he : LinearIndependent ℂ e)
 
 /-! ### Analyticity of determinants and of the reduced data -/
 
+/-- If `∀ i j, AnalyticAt ℂ (fun z => A z i j) z₀`, then `fun z => (A z).det` is analytic at `z₀`.
+-/
 theorem analyticAt_det {n : ℕ} {A : ℂ → Matrix (Fin n) (Fin n) ℂ} {z₀ : ℂ}
     (h : ∀ i j, AnalyticAt ℂ (fun z => A z i j) z₀) :
     AnalyticAt ℂ (fun z => (A z).det) z₀ := by
@@ -167,6 +177,8 @@ theorem analyticAt_det {n : ℕ} {A : ℂ → Matrix (Fin n) (Fin n) ℂ} {z₀ 
   simp only [Units.smul_def, zsmul_eq_mul]
   exact analyticAt_const.mul (Finset.analyticAt_fun_prod _ fun i _ => h _ _)
 
+/-- If `∀ i j, AnalyticAt ℂ (fun z => A z i j) z₀`, then `fun z => (A z).adjugate i j` is analytic
+at `z₀`. -/
 theorem analyticAt_adjugate {n : ℕ} {A : ℂ → Matrix (Fin n) (Fin n) ℂ} {z₀ : ℂ}
     (h : ∀ i j, AnalyticAt ℂ (fun z => A z i j) z₀) (i j : Fin n) :
     AnalyticAt ℂ (fun z => (A z).adjugate i j) z₀ := by
@@ -179,10 +191,12 @@ theorem analyticAt_adjugate {n : ℕ} {A : ℂ → Matrix (Fin n) (Fin n) ℂ} {
   · simp only [Matrix.updateRow_ne hij]
     exact h _ _
 
+/-- If `Mi` is analytic at `z`, then `fun w => Mi w x` is analytic at `z`. -/
 theorem analyticAt_apply_vec {Mi : ℂ → X →L[ℂ] X} {z : ℂ} (h : AnalyticAt ℂ Mi z) (x : X) :
     AnalyticAt ℂ (fun w => Mi w x) z :=
   ((ContinuousLinearMap.apply ℂ X x).analyticAt _).comp h
 
+/-- If `Mi` is analytic at `z`, then `fun w => (1 - cmat c e (Mi w)) i j` is analytic at `z`. -/
 theorem analyticAt_entry {Mi : ℂ → X →L[ℂ] X} {z : ℂ} (h : AnalyticAt ℂ Mi z) (i j : Fin k) :
     AnalyticAt ℂ (fun w => (1 - cmat c e (Mi w)) i j) z := by
   simp only [Matrix.sub_apply, cmat, Matrix.of_apply]
@@ -193,18 +207,23 @@ variable (c e) in
 def bop (Mi : X →L[ℂ] X) (adj : Matrix (Fin k) (Fin k) ℂ) : X →L[ℂ] X :=
   ∑ i, ∑ j, adj i j • ((c j).smulRight (Mi (e i))).comp Mi
 
+/-- `ginv (c := c) (e := e) Minv Ainv` equals `Minv + bop c e Minv Ainv`. -/
 theorem ginv_eq (Minv : X →L[ℂ] X) (Ainv : Matrix (Fin k) (Fin k) ℂ) :
     ginv (c := c) (e := e) Minv Ainv = Minv + bop c e Minv Ainv := rfl
 
+/-- `bop c e Mi` preserves scalar multiplication. -/
 theorem bop_smul (Mi : X →L[ℂ] X) (r : ℂ) (adj : Matrix (Fin k) (Fin k) ℂ) :
     bop c e Mi (r • adj) = r • bop c e Mi adj := by
   simp only [bop, Finset.smul_sum, Matrix.smul_apply, smul_eq_mul, mul_smul]
 
+/-- `bop c e Mi adj x` expands as the sum `∑ i, (adj *ᵥ fun j => c j (Mi x)) i • Mi (e i)`. -/
 theorem bop_apply (Mi : X →L[ℂ] X) (adj : Matrix (Fin k) (Fin k) ℂ) (x : X) :
     bop c e Mi adj x = ∑ i, (adj *ᵥ fun j => c j (Mi x)) i • Mi (e i) := by
   rw [← sum_double_smul]
   simp [bop]
 
+/-- If `Mi` is analytic at `z` and `∀ i j, AnalyticAt ℂ (fun w => adj w i j) z`, then `fun w =>
+bop c e (Mi w) (adj w)` is analytic at `z`. -/
 theorem analyticAt_bop {Mi : ℂ → X →L[ℂ] X} {adj : ℂ → Matrix (Fin k) (Fin k) ℂ} {z : ℂ}
     (h : AnalyticAt ℂ Mi z) (hadj : ∀ i j, AnalyticAt ℂ (fun w => adj w i j) z) :
     AnalyticAt ℂ (fun w => bop c e (Mi w) (adj w)) z := by
@@ -225,16 +244,21 @@ section Riesz
 variable [CompleteSpace X]
 
 omit [CompleteSpace X] in
+/-- `(S ^ (a + b)) x` equals `(S ^ a) ((S ^ b) x)`. -/
 theorem pow_add_apply (S : X →L[ℂ] X) (a b : ℕ) (x : X) :
     (S ^ (a + b)) x = (S ^ a) ((S ^ b) x) := by
   rw [pow_add]; rfl
 
 omit [CompleteSpace X] in
+/-- `x` belongs to the kernel of `RieszSchauder.powSub K 1 n` if and only if `((K - (1 : ℂ) • 1) ^
+n) x` vanishes. -/
 theorem mem_ker_powSub (K : X →L[ℂ] X) (n : ℕ) (x : X) :
     x ∈ LinearMap.ker (RieszSchauder.powSub K 1 n) ↔ ((K - (1 : ℂ) • 1) ^ n) x = 0 :=
   LinearMap.mem_ker
 
 omit [CompleteSpace X] in
+/-- `x` belongs to the range of `RieszSchauder.powSub K 1 n` if and only if there exists `u` such
+that `((K - (1 : ℂ) • 1) ^ n) u` equals `x`. -/
 theorem mem_range_powSub (K : X →L[ℂ] X) (n : ℕ) (x : X) :
     x ∈ LinearMap.range (RieszSchauder.powSub K 1 n) ↔ ∃ u, ((K - (1 : ℂ) • 1) ^ n) u = x :=
   LinearMap.mem_range
@@ -391,12 +415,16 @@ structure LocalData (F : ℂ → X →L[ℂ] X) (z₁ : ℂ) where
   v : Fin k → ℂ → X
   /-- The coefficients of `B z x`. -/
   θ : X → Fin k → ℂ → ℂ
+  /-- The inverse operator family admits a local meromorphic representation whose singular part
+  factors through a finite sum of vectors. -/
   ev : ∀ᶠ z in 𝓝 z₁, AnalyticAt ℂ d z ∧ AnalyticAt ℂ Mi z ∧ AnalyticAt ℂ B z ∧
     (∀ i, AnalyticAt ℂ (v i) z) ∧ (∀ x i, AnalyticAt ℂ (θ x i) z) ∧
     (IsUnit (1 - F z) ↔ d z ≠ 0) ∧
     (d z ≠ 0 → Ring.inverse (1 - F z) = Mi z + (d z)⁻¹ • B z) ∧
     ∀ x, B z x = ∑ i, θ x i z • v i z
 
+/-- If `F` is analytic at `z₁` and `F z₁` is a compact operator, then `LocalData F z₁` is
+nonempty. -/
 theorem nonempty_localData {F : ℂ → X →L[ℂ] X} {z₁ : ℂ} (hF : AnalyticAt ℂ F z₁)
     (hK : IsCompactOperator (F z₁)) : Nonempty (LocalData F z₁) := by
   obtain ⟨k, c, e, he, hU⟩ := exists_frk_isUnit hK
@@ -433,6 +461,8 @@ theorem nonempty_localData {F : ℂ → X →L[ℂ] X} {z₁ : ℂ} (hF : Analyt
       Ring.inverse_eq_inv']
   · rw [bop_apply]
 
+/-- If `F` is analytic at `z₁` and `F z₁` is a compact operator, then `(∀ᶠ z in 𝓝 z₁, ¬ IsUnit (1
+- F z))` or eventually along `𝓝[≠] z₁` in the variable `z`, `1 - F z` is a unit. -/
 theorem local_dichotomy {F : ℂ → X →L[ℂ] X} {z₁ : ℂ} (hF : AnalyticAt ℂ F z₁)
     (hK : IsCompactOperator (F z₁)) :
     (∀ᶠ z in 𝓝 z₁, ¬ IsUnit (1 - F z)) ∨ ∀ᶠ z in 𝓝[≠] z₁, IsUnit (1 - F z) := by
@@ -445,6 +475,8 @@ theorem local_dichotomy {F : ℂ → X →L[ℂ] X} {z₁ : ℂ} (hF : AnalyticA
     filter_upwards [h, nhdsWithin_le_nhds D.ev] with z hz hev
     exact hev.2.2.2.2.2.1.mpr hz
 
+/-- The inverse of the operator family is meromorphic at the indicated point under the local
+finite-rank representation. -/
 theorem meromorphicAt_inverse {F : ℂ → X →L[ℂ] X} {z₁ : ℂ} (hF : AnalyticAt ℂ F z₁)
     (hK : IsCompactOperator (F z₁)) :
     MeromorphicAt (fun z => Ring.inverse (1 - F z)) z₁ := by
@@ -501,6 +533,7 @@ section Circle
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
   {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℂ F'] [CompleteSpace F']
 
+/-- `(∮ z in C(c, R), L (f z))` equals `L (∮ z in C(c, R), f z)`. -/
 theorem circleIntegral_clm (L : E →L[ℂ] F') {f : ℂ → E} {c : ℂ} {R : ℝ}
     (hf : CircleIntegrable f c R) : (∮ z in C(c, R), L (f z)) = L (∮ z in C(c, R), f z) := by
   simp only [circleIntegral]

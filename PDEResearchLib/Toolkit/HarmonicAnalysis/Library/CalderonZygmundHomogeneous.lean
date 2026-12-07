@@ -37,6 +37,7 @@ open scoped ContDiff FourierTransform SchwartzMap ENNReal
 namespace AnnularCutoff
 variable {V : Type*} [NormedAddCommGroup V]
 variable {η : ℝ → ℝ}
+/-- Assume `IsProfile η`, `0 < ε`, `ε < ‖w‖`, and `‖w‖ < ε⁻¹`. Then `cutoff η ε w` equals one. -/
 theorem cutoff_eq_one (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V} (h1 : ε < ‖w‖)
     (h2 : ‖w‖ < ε⁻¹) : cutoff η ε w = 1 := by
   have hw : 0 < ‖w‖ := hε.trans h1
@@ -304,6 +305,7 @@ end Polar
 section Estimate
 open Heat HomogeneousKernelAnnulus
 variable {n : ℕ}
+/-- `ℝⁿ` is nontrivial for `n ≥ 1`. -/
 theorem nontrivial_E (hn : 1 ≤ n) : Nontrivial (E n) := by
   have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ) : E n) ≠ 0 := by
     intro h

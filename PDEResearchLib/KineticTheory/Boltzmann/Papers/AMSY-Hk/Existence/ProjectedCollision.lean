@@ -17,9 +17,12 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace (Vel 3) ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace (Vel 3) ℂ
 
+/-- Precomposition of the collision pairing with maps into its argument spaces. -/
 private def precompose_collision {F G J U V X : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     [NormedAddCommGroup J] [NormedSpace ℝ J] [NormedAddCommGroup U] [NormedSpace ℝ U]
@@ -36,6 +39,7 @@ open scoped PhaseReal
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Projection of a weighted jet onto its top coefficient in the specified velocity space. -/
 private def projectedTopCoefficient {s k w : ℝ} {m₀ : ℝ≥0} (hw : w ≤ k) (n : Λ) :
     WeightedJet s m₀ k →L[ℝ] H s w 2 := by
   have hw' : w ≤ derivativeWeight m₀ k none := by
@@ -52,6 +56,7 @@ private def projectedTopCoefficient {s k w : ℝ} {m₀ : ℝ≥0} (hw : w ≤ k
   exact A.map_smul _ _
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The zeroth jet component viewed at the weaker velocity weight `w`. -/
 private def phaseAtWeight {s k w : ℝ} {m₀ : ℝ≥0} (hw : w ≤ k)
     (u : WeightedJet s m₀ k) : PhaseL2 s w :=
   let hw' : w ≤ derivativeWeight m₀ k none := by
@@ -61,6 +66,8 @@ private def phaseAtWeight {s k w : ℝ} {m₀ : ℝ≥0} (hw : w ≤ k)
   E.compLpL 2 volume (u.component none)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `w ≤ k`, then for almost every `x : Position` with respect to `volume`, `(phaseAtWeight hw
+u x).toDistribution` equals `(u.component none x).toDistribution`. -/
 private theorem phaseAtWeight_toDistribution {s k w : ℝ} {m₀ : ℝ≥0}
     (hw : w ≤ k) (u : WeightedJet s m₀ k) :
     ∀ᵐ x : Position ∂volume, (phaseAtWeight hw u x).toDistribution =
@@ -75,6 +82,8 @@ private theorem phaseAtWeight_toDistribution {s k w : ℝ} {m₀ : ℝ≥0}
   rw [hx, WeightedBesselPotentialSpace.toDistribution_inclusionWeight]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `w ≤ k`, then `projectedTopCoefficient hw n u` equals `phaseFourierCoeff s w n
+(phaseAtWeight hw u)`. -/
 private theorem projectedTopCoefficient_eq_phaseAtWeight {s k w : ℝ} {m₀ : ℝ≥0}
     (hw : w ≤ k) (u : WeightedJet s m₀ k) (n : Λ) :
     projectedTopCoefficient hw n u = phaseFourierCoeff s w n (phaseAtWeight hw u) := by
@@ -83,6 +92,9 @@ private theorem projectedTopCoefficient_eq_phaseAtWeight {s k w : ℝ} {m₀ : �
   rfl
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `w ≤ k` and `φ` represents the top spatial Fourier coefficients of `u` by Schwartz
+functions, then `projectedTopCoefficient hw n u` equals `WeightedBesselPotentialSpace.ofSchwartz
+(φ n)`. -/
 private theorem projectedTopCoefficient_ofSchwartz {s k w : ℝ} {m₀ : ℝ≥0} (hw : w ≤ k)
     {u : WeightedJet s m₀ k} {φ : Λ → 𝓢(Vel 3, ℂ)} (hφ : HasSchwartzTopCoeffs u φ) (n : Λ) :
     projectedTopCoefficient hw n u = WeightedBesselPotentialSpace.ofSchwartz (φ n) := by
@@ -97,11 +109,13 @@ private theorem projectedTopCoefficient_ofSchwartz {s k w : ℝ} {m₀ : ℝ≥0
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The space of continuous real trilinear collision forms on the projected jet spaces. -/
 abbrev ProjectedCollisionForm (m₀ : ℝ≥0) (k : ℝ) :=
   WeightedJet 0 m₀ k →L[ℝ] WeightedJet 1 m₀ (k + 3 * m₀) →L[ℝ]
     StrongDual ℝ (WeightedJet 1 m₀ (k + 3 * m₀))
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The projected collision pairing as a continuous trilinear form. -/
 private def projectedCollisionPair {k : ℝ} {m₀ : ℝ≥0} (a : SpatialDerivative)
     (Q : H 0 (derivativeWeight m₀ k a) 2 →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2
       →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2 →L[ℝ] ℂ) (n j : Λ) :
@@ -112,6 +126,8 @@ private def projectedCollisionPair {k : ℝ} {m₀ : ℝ≥0} (a : SpatialDeriva
   exact precompose_collision Q (projectedTopCoefficient hw₀ (n - j))
     (projectedTopCoefficient hw₁ j) (projectedTopCoefficient hw₁ n)
 
+/-- The weighted sum of component pairings, taking values in the continuous dual of the test
+space. -/
 private def weighted_pair_sum {U V : Type*}
     [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
     (A : Finset Λ) (b : Λ → ℝ) (L : Λ → Λ → U →L[ℝ] V →L[ℝ] StrongDual ℝ V) :
@@ -124,6 +140,7 @@ private def weighted_pair_sum {U V : Type*}
     ContinuousLinearMap.continuousSMul (σ := RingHom.id ℝ) (E := V) (F := StrongDual ℝ V)
   exact ∑ n ∈ A, ∑ j ∈ A, b n • L n j
 
+/-- `weighted_pair_sum A b L g f h` expands as the sum `∑ n ∈ A, ∑ j ∈ A, b n * L n j g f h`. -/
 private theorem weighted_pair_sum_apply {U V : Type*}
     [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
     (A : Finset Λ) (b : Λ → ℝ) (L : Λ → Λ → U →L[ℝ] V →L[ℝ] StrongDual ℝ V)
@@ -146,6 +163,8 @@ def projectedCollisionComponent {k : ℝ} {m₀ : ℝ≥0} (a : SpatialDerivativ
     A (fun n => ‖a.symbol n‖ ^ 2) (projectedCollisionPair a Q)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The projected collision pairing is a finite Fourier sum of the real velocity collision
+pairings of its coefficients. -/
 private theorem projectedCollisionPair_apply {k : ℝ} {m₀ : ℝ≥0} (a : SpatialDerivative)
     (Q : H 0 (derivativeWeight m₀ k a) 2 →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2
       →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2 →L[ℝ] ℂ)
@@ -158,6 +177,8 @@ private theorem projectedCollisionPair_apply {k : ℝ} {m₀ : ℝ≥0} (a : Spa
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The projected collision pairing is a finite Fourier sum of the real velocity collision
+pairings of its coefficients. -/
 theorem projectedCollisionComponent_apply {k : ℝ} {m₀ : ℝ≥0} (a : SpatialDerivative) (A : Finset Λ)
     (Q : H 0 (derivativeWeight m₀ k a) 2 →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2
       →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2 →L[ℝ] ℂ)
@@ -176,6 +197,8 @@ theorem projectedCollisionComponent_apply {k : ℝ} {m₀ : ℝ≥0} (a : Spatia
     Finset.sum_congr rfl fun j _ => congrArg (‖a.symbol n‖ ^ 2 * ·)
       (projectedCollisionPair_apply a Q n j g f h)
 
+/-- `(WeightedBesselPotentialSpace.ofSchwartz ((r : ℂ) • φ) : H s w 2)` equals `r •
+WeightedBesselPotentialSpace.ofSchwartz φ`. -/
 private theorem ofSchwartz_real_smul {s w : ℝ} (r : ℝ) (φ : 𝓢(Vel 3, ℂ)) :
     (WeightedBesselPotentialSpace.ofSchwartz ((r : ℂ) • φ) : H s w 2) =
       r • WeightedBesselPotentialSpace.ofSchwartz φ := by
@@ -184,6 +207,8 @@ private theorem ofSchwartz_real_smul {s w : ℝ} (r : ℝ) (φ : 𝓢(Vel 3, ℂ
   simp only [WeightedBesselPotentialSpace.toDistribution_smul,
     WeightedBesselPotentialSpace.toDistribution_ofSchwartz, map_smul]
 
+/-- `(L (WeightedBesselPotentialSpace.ofSchwartz ((r : ℂ) • φ))).re` equals `r * (L
+(WeightedBesselPotentialSpace.ofSchwartz φ)).re`. -/
 private theorem re_schwartz_scaled_arg {s w : ℝ} (L : H s w 2 →L[ℝ] ℂ)
     (r : ℝ) (φ : 𝓢(Vel 3, ℂ)) :
     (L (WeightedBesselPotentialSpace.ofSchwartz ((r : ℂ) • φ))).re =
@@ -193,6 +218,8 @@ private theorem re_schwartz_scaled_arg {s w : ℝ} (L : H s w 2 →L[ℝ] ℂ)
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- A projected collision component on finite Schwartz data equals the spatial integral of the
+velocity pairing of the reconstructed fields. -/
 theorem projectedCollisionComponent_eq_integral {K : CollisionKernel 3} {s γ k : ℝ}
     {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -288,8 +315,10 @@ theorem projectedCollision_weight_conditions {s γ k : ℝ} {m₀ : ℝ≥0}
   · rcases le_total s (1 / 4) with h | h <;> linarith
   · exact (show 3 * (m₀ : ℝ) ≤ k - 2 * m₀ by linarith).trans (commonWeight_le m₀ k a)
 
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
+/-- The standard Maxwellian at exponent one as a complex Schwartz mode. -/
 private def maxwellianSchwartzMode : S :=
   (stdMaxwellianPowerRealSchwartz 3 1 one_pos).postcompCLM Complex.ofRealCLM
 
@@ -299,6 +328,7 @@ def maxwellianState (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : WeightedJet s m₀ k 
   WeightedJet.singleSpatialMode 0 (WeightedBesselPotentialSpace.ofSchwartz maxwellianSchwartzMode)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Adding the Maxwellian state preserves reality of the jet. -/
 theorem maxwellianState_isReal (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     (maxwellianState s m₀ k).IsReal := by
   rw [← WeightedJet.conjugation_eq_self_iff, maxwellianState,
@@ -309,6 +339,8 @@ theorem maxwellianState_isReal (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
   rw [h]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The map `fun n => if n = 0 then maxwellianSchwartzMode else 0` represents the top spatial
+Fourier coefficients of `maxwellianState s m₀ k` by Schwartz functions. -/
 theorem hasSchwartzTopCoeffs_maxwellianState (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     HasSchwartzTopCoeffs (maxwellianState s m₀ k)
       (fun n => if n = 0 then maxwellianSchwartzMode else 0) := by
@@ -319,6 +351,8 @@ theorem hasSchwartzTopCoeffs_maxwellianState (s : ℝ) (m₀ : ℝ≥0) (k : ℝ
     simp only [if_true, WeightedBesselPotentialSpace.toDistribution_ofSchwartz]
   · simp [hn, Ne.symm hn, WeightedBesselPotentialSpace.toDistribution_zero]
 
+/-- `UnitAddTorus.mFourierModeLp (0 : Λ) u` equals `(memLp_const (μ := (volume : Measure
+Position)) (p := 2) u).toLp _`. -/
 private theorem mFourierModeLp_zero_const {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℂ U]
     (u : U) : UnitAddTorus.mFourierModeLp (0 : Λ) u =
       (memLp_const (μ := (volume : Measure Position)) (p := 2) u).toLp _ := by
@@ -334,6 +368,8 @@ private theorem mFourierModeLp_zero_const {U : Type*} [NormedAddCommGroup U] [In
 
 set_option maxHeartbeats 520000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(maxwellianState s m₀ k).component none` equals `maxwellianPhaseAt s (derivativeWeight m₀ k
+none)`. -/
 theorem maxwellianState_component_none (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     (maxwellianState s m₀ k).component none = maxwellianPhaseAt s (derivativeWeight m₀ k none) := by
   let μ : H s (derivativeWeight m₀ k none) 2 :=
@@ -348,6 +384,7 @@ theorem maxwellianState_component_none (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     WeightedBesselPotentialSpace.inclusionWeight ℂ le_rfl μ) = _
   rw [one_smul, hI, hμ]
 
+/-- The sum of the projected component forms as a dual-valued bilinear map. -/
 private def sum_projected_components {U V : Type*}
     [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
     (P : SpatialDerivative → U →L[ℝ] V →L[ℝ] StrongDual ℝ V) :
@@ -370,6 +407,8 @@ def projectedCollisionSum {k : ℝ} {m₀ : ℝ≥0} (A : Finset Λ)
   sum_projected_components (U := WeightedJet 0 m₀ k) (V := WeightedJet 1 m₀ (k + 3 * m₀))
     (fun a => projectedCollisionComponent a A (Q a))
 
+/-- `sum_projected_components P g f h` equals `P none g f h + ∑ a : {ij : Fin 3 × Fin 3 // ij.1 ≤
+ij.2}, P (some (.inr a)) g f h`. -/
 private theorem sum_projected_components_apply {U V : Type*}
     [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
     (P : SpatialDerivative → U →L[ℝ] V →L[ℝ] StrongDual ℝ V) (g : U) (f h : V) :
@@ -380,6 +419,8 @@ private theorem sum_projected_components_apply {U V : Type*}
 
 set_option maxHeartbeats 950000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The sum of the projected collision components is the real finite-mode collision moment of the
+perturbations. -/
 theorem projectedCollisionSum_eq_moments {K : CollisionKernel 3} {s γ k : ℝ}
     {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
@@ -419,6 +460,8 @@ theorem projectedCollisionSum_eq_moments {K : CollisionKernel 3} {s γ k : ℝ}
     (Finset.sum_congr rfl fun a _ => hC (some (.inr a)))).trans he.symm
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t` and `k ≤ l`, then `WeightedJet.inclusion hs hk (maxwellianState t m₀ l)` equals
+`maxwellianState s m₀ k`. -/
 theorem inclusion_maxwellianState {s t k l : ℝ} {m₀ : ℝ≥0} (hs : s ≤ t) (hk : k ≤ l) :
     WeightedJet.inclusion hs hk (maxwellianState t m₀ l) = maxwellianState s m₀ k := by
   apply WeightedJet.component_none_injective s m₀ k
@@ -432,14 +475,22 @@ theorem inclusion_maxwellianState {s t k l : ℝ} {m₀ : ℝ≥0} (hs : s ≤ t
 set_option synthInstance.maxHeartbeats 150000 in
 /-- Continuous velocity forms for the derivative weights in the Galerkin equation. -/
 structure ProjectedVelocityCollision (K : CollisionKernel 3) (m₀ : ℝ≥0) (k : ℝ) where
+  /-- For every `a : SpatialDerivative`, `H 0 (derivativeWeight m₀ k a) 2 →L[ℝ] H 1
+  (derivativeWeight m₀ k a + 3 * m₀) 2 →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2 →L[ℝ] ℂ`. -/
   form : ∀ a : SpatialDerivative, H 0 (derivativeWeight m₀ k a) 2
     →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2
     →L[ℝ] H 1 (derivativeWeight m₀ k a + 3 * m₀) 2 →L[ℝ] ℂ
+  /-- For every `a (F f h : S)`, `form a (WeightedBesselPotentialSpace.ofSchwartz F)
+  (WeightedBesselPotentialSpace.ofSchwartz f) (WeightedBesselPotentialSpace.ofSchwartz h)` equals
+  `weightedCollisionFourierTest K (derivativeWeight m₀ k a) F f h`. -/
   eq_schwartz : ∀ a (F f h : S), form a (WeightedBesselPotentialSpace.ofSchwartz F)
     (WeightedBesselPotentialSpace.ofSchwartz f) (WeightedBesselPotentialSpace.ofSchwartz h) =
       weightedCollisionFourierTest K (derivativeWeight m₀ k a) F f h
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `HasAngularTailBound K s B`, `K` is forward supported, `0 < s`, `s < 1`, `0 < γ`, `γ ≤
+1`, `∀ r ≥ 0, K.kin r = r ^ γ`, `1 < (m₀ : ℝ)`, `4 * s < (m₀ : ℝ)`, and `5 * (m₀ : ℝ) ≤ k`. Then
+`ProjectedVelocityCollision K m₀ k` is nonempty. -/
 theorem nonempty_projectedVelocityCollision {K : CollisionKernel 3} {s γ k : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
@@ -452,6 +503,7 @@ theorem nonempty_projectedVelocityCollision {K : CollisionKernel 3} {s γ k : �
   exact ⟨⟨Q, hQ⟩⟩
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Adding the Maxwellian background to a real jet preserves reality. -/
 theorem maxwellianState_add_isReal {s k : ℝ} {m₀ : ℝ≥0}
     {g : WeightedJet s m₀ k} (hg : g.IsReal) : (g + maxwellianState s m₀ k).IsReal := by
   rw [← WeightedJet.conjugation_eq_self_iff, map_add, WeightedJet.conjugation_eq_self_iff.2 hg,
@@ -459,6 +511,8 @@ theorem maxwellianState_add_isReal {s k : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 680000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The projected frozen collision form is the real finite-mode moment with the restored density
+in the background slot. -/
 theorem projectedFrozenCollision_eq_moments {K : CollisionKernel 3} {s γ k : ℝ}
     {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
@@ -492,6 +546,8 @@ theorem projectedFrozenCollision_eq_moments {K : CollisionKernel 3} {s γ k : �
 
 set_option maxHeartbeats 680000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The projected Maxwellian source equals the finite sum of its real Fourier-mode collision
+moments. -/
 theorem projectedMaxwellianSource_eq_moments {K : CollisionKernel 3} {s γ k : ℝ}
     {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)

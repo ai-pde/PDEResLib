@@ -42,6 +42,7 @@ theorem isAddFundamentalDomain_preimage_cube :
   isAddFundamentalDomain_cube.preimage_of_equiv Φ.measurePreserving_invFun.quasiMeasurePreserving
     Function.bijective_id fun z x => Φ.symm.apply_vadd z x
 
+/-- `Φ ⁻¹' (Φ.invFun ⁻¹' cube ι)` equals `cube ι`. -/
 theorem preimage_preimage_cube : Φ ⁻¹' (Φ.invFun ⁻¹' cube ι) = cube ι := by
   ext x; simp
 

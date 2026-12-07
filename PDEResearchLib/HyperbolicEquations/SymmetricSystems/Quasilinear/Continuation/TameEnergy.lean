@@ -36,25 +36,33 @@ variable {n m : ℕ} {s : ℝ}
 
 namespace TameEnergy
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `s` is nonnegative. -/
 theorem nonneg_of_lt (hs : (n : ℝ) / 2 + 1 < s) : 0 ≤ s := by
   have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   linarith
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `s` is positive. -/
 theorem pos_of_lt (hs : (n : ℝ) / 2 + 1 < s) : 0 < s := by
   have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   linarith
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `(Module.finrank ℝ (Sp n) : ℝ)` is strictly less than `2 * (s -
+1)`. -/
 theorem finrank_lt' (hs : (n : ℝ) / 2 + 1 < s) :
     (Module.finrank ℝ (Sp n) : ℝ) < 2 * (s - 1) :=
   finrank_lt (r := s - 1) (by linarith)
 
 /-! ### The components `compFn` -/
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `compFn hs v i x` equals `(((toZeroAtInfty (E := Sp n) ℂ
+(finrank_lt (n := n) (half_lt_of_half_add_one_lt hs)) (component i v)) x).re : ℂ)`. -/
 theorem compFn_apply (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) (x : Sp n) :
     compFn hs v i x =
       (((toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) (half_lt_of_half_add_one_lt hs)) (component i v)) x).re :
         ℂ) := rfl
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `v` is real, then `compFn hs v i` equals `toZeroAtInfty (E := Sp
+n) ℂ (finrank_lt (n := n) (half_lt_of_half_add_one_lt hs)) (component i v)`. -/
 theorem compFn_eq_toZeroAtInfty (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s}
     (hv : IsRealVector v) (i : Fin m) :
     compFn hs v i =
@@ -63,16 +71,23 @@ theorem compFn_eq_toZeroAtInfty (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s}
   rw [compFn_apply]
   exact Complex.ext rfl (by rw [(hv i).im_toZeroAtInfty_eq_zero _ x, Complex.ofReal_im])
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `v` is real, then `compFn hs v i` agrees with `(toL2 ℂ
+(nonneg_of_lt hs) (component i v) : Sp n → ℂ)` almost everywhere with respect to `volume`. -/
 theorem compFn_ae_eq (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
     (i : Fin m) :
     compFn hs v i =ᵐ[volume] (toL2 ℂ (nonneg_of_lt hs) (component i v) : Sp n → ℂ) := by
   rw [compFn_eq_toZeroAtInfty hs hv]
   exact (coeFn_toL2_ae_eq_toZeroAtInfty _ (component i v)).symm
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `v` is real, then `compFn hs v i` belongs to $L^2$ with respect
+to `volume`. -/
 theorem memLp_compFn (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
     (i : Fin m) : MemLp (compFn hs v i) 2 volume :=
   (Lp.memLp _).ae_eq (compFn_ae_eq hs hv i).symm
 
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `v` is real, and `compFn hs v i` belongs to $L^2$ with respect
+to `volume`. Then `Besov.ofFun 2 h` equals `((toL2 ℂ (nonneg_of_lt hs) (component i v) : Lp ℂ 2
+(volume : Measure (Sp n))) : 𝓢'(Sp n, ℂ))`. -/
 theorem ofFun_compFn (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
     (i : Fin m) (h : MemLp (compFn hs v i) 2 volume) :
     Besov.ofFun 2 h =
@@ -80,10 +95,13 @@ theorem ofFun_compFn (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRea
         𝓢'(Sp n, ℂ)) := by
   rw [Besov.ofFun, MemLp.toLp_congr h (Lp.memLp _) (compFn_ae_eq hs hv i), Lp.toLp_coeFn]
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `compFn hs v i` is continuously differentiable. -/
 theorem contDiff_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     ContDiff ℝ 1 (compFn hs v i) :=
   Complex.ofRealCLM.contDiff.comp ((contDiff_pi.1 (contDiff_pointwise hs v)) i)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `compFn hs v i` belongs to $L^\infty$ with respect to `volume`.
+-/
 theorem memLp_top_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     MemLp (compFn hs v i) ⊤ volume := by
   refine memLp_top_of_bound (contDiff_compFn hs v i).continuous.aestronglyMeasurable
@@ -92,6 +110,9 @@ theorem memLp_top_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fi
   exact (Complex.abs_re_le_norm _).trans
     (norm_fourierInv_fourierRep_le (finrank_lt (n := n) (half_lt_of_half_add_one_lt hs)) _ x)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the Fréchet derivative of `compFn hs v i` at `x` equals
+`Complex.ofRealCLM.comp ((ContinuousLinearMap.proj i).comp (fderiv ℝ (pointwise n m
+(half_lt_of_half_add_one_lt hs) v) x))`. -/
 theorem fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) (x : Sp n) :
     fderiv ℝ (compFn hs v i) x = Complex.ofRealCLM.comp
       ((ContinuousLinearMap.proj i).comp
@@ -103,6 +124,7 @@ theorem fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m
       hd.hasFDerivAt))
   exact h.fderiv
 
+/-- The norm of `L` is bounded above by `∑ k, ‖L (ek k)‖`. -/
 theorem norm_le_sum_norm_apply_ek (L : Sp n →L[ℝ] ℂ) : ‖L‖ ≤ ∑ k, ‖L (ek k)‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (Finset.sum_nonneg fun _ _ => norm_nonneg _)
     fun h => ?_
@@ -115,6 +137,8 @@ theorem norm_le_sum_norm_apply_ek (L : Sp n →L[ℝ] ℂ) : ‖L‖ ≤ ∑ k, 
   gcongr
   exact PiLp.norm_apply_le h k
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the norm of `fderiv ℝ (compFn hs v i) x` is bounded above by
+the norm of `fderiv ℝ (pointwise n m (half_lt_of_half_add_one_lt hs) v) x`. -/
 theorem norm_fderiv_compFn_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m)
     (x : Sp n) :
     ‖fderiv ℝ (compFn hs v i) x‖ ≤
@@ -125,19 +149,26 @@ theorem norm_fderiv_compFn_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i
     Complex.ofRealCLM_apply, Complex.norm_real]
   exact (norm_le_pi_norm _ i).trans (ContinuousLinearMap.le_opNorm _ h)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the $L^\infty$ seminorm of `fun x => fderiv ℝ (compFn hs v i)
+x` for `volume` is bounded above by `lipNorm hs v`. -/
 theorem eLpNorm_fderiv_compFn_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     eLpNorm (fun x => fderiv ℝ (compFn hs v i) x) ⊤ volume ≤ lipNorm hs v :=
   eLpNorm_mono fun x => norm_fderiv_compFn_le hs v i x
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `lipNorm hs v` is finite. -/
 theorem lipNorm_ne_top (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) : lipNorm hs v ≠ ⊤ := by
   obtain ⟨C, -, hC⟩ := exists_lipNorm_le (m := m) hs
   exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hC v)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the map `fun x => fderiv ℝ (compFn hs v i) x` belongs to
+$L^\infty$ with respect to `volume`. -/
 theorem memLp_top_fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     MemLp (fun x => fderiv ℝ (compFn hs v i) x) ⊤ volume :=
   ⟨((contDiff_compFn hs v i).continuous_fderiv one_ne_zero).aestronglyMeasurable,
     (eLpNorm_fderiv_compFn_le hs v i).trans_lt (lipNorm_ne_top hs v).lt_top⟩
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `fderiv ℝ (compFn hs v i) x h` equals `((toZeroAtInfty (E := Sp
+n) ℂ (finrank_lt' (n := n) hs) (lineDerivCLM ℂ h (component i v)) x).re : ℂ)`. -/
 theorem fderiv_compFn_apply (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m)
     (x h : Sp n) :
     fderiv ℝ (compFn hs v i) x h =
@@ -153,6 +184,8 @@ theorem fderiv_compFn_apply (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i :
   exact congrArg (fun z : ℂ => (z.re : ℂ))
     (fderiv_toZeroAtInfty (finrank_lt' (n := n) hs) (component i v) x h)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the map `fun x => fderiv ℝ (compFn hs v i) x` belongs to $L^2$
+with respect to `volume`. -/
 theorem memLp_fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     MemLp (fun x => fderiv ℝ (compFn hs v i) x) 2 volume := by
   have hg : MemLp (fun x => ∑ k, ‖toZeroAtInfty (E := Sp n) ℂ (finrank_lt' (n := n) hs)
@@ -169,6 +202,7 @@ theorem memLp_fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i :
 
 /-! ### The Besov energy `B = Σ_i ‖v_i‖²_{B^s_{2,2}} = Σ_j 2^{2js} E_j` -/
 
+/-- `eLpNorm a 2 Measure.count ^ 2` expands as the sum `∑' j, a j ^ 2`. -/
 theorem eLpNorm_count_two_sq (a : ℕ → ℝ≥0∞) :
     eLpNorm a 2 Measure.count ^ 2 = ∑' j, a j ^ 2 := by
   rw [Besov.eLpNorm_count_eq _ two_ne_zero ENNReal.ofNat_ne_top]
@@ -189,11 +223,15 @@ def besovEnergy (χ : Besov.Cutoff (Sp n)) (hs : (n : ℝ) / 2 + 1 < s) (v : �
 
 variable (χ : Besov.Cutoff (Sp n))
 
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `v` is real, and `compFn hs v i` belongs to $L^2$ with respect
+to `volume`. Then `besovComp χ hs v i` equals `χ.besovNorm s 2 2 (Besov.ofFun 2 h)`. -/
 theorem besovComp_eq (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
     (i : Fin m) (h : MemLp (compFn hs v i) 2 volume) :
     besovComp χ hs v i = χ.besovNorm s 2 2 (Besov.ofFun 2 h) := by
   rw [ofFun_compFn hs hv i h, besovComp]
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `v` is real, then `besovComp χ hs v i ^ 2` expands as the sum `∑'
+j, Besov.Cutoff.weight s j ^ 2 * eLpNorm (χ.blockFn j (compFn hs v i)) 2 volume ^ 2`. -/
 theorem besovComp_sq (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
     (i : Fin m) :
     besovComp χ hs v i ^ 2 = ∑' j, Besov.Cutoff.weight s j ^ 2 *
@@ -204,6 +242,9 @@ theorem besovComp_sq (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRea
   funext j
   rw [Besov.Cutoff.besovSeq, mul_pow, χ.distLpNorm_blockOp_ofFun]
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `v` is real, then the nonnegative extended-real value of
+`blockEnergy χ hs j v` expands as the sum `∑ i, eLpNorm (χ.blockFn j (compFn hs v i)) 2 volume ^
+2`. -/
 theorem ofReal_blockEnergy (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
     (j : ℕ) :
     ENNReal.ofReal (blockEnergy χ hs j v) =
@@ -213,16 +254,21 @@ theorem ofReal_blockEnergy (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv :
   rw [ENNReal.ofReal_pow ENNReal.toReal_nonneg,
     ENNReal.ofReal_toReal (χ.memLp_blockFn j (memLp_compFn hs hv i)).eLpNorm_ne_top]
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `v` is real, then `besovEnergy χ hs v` expands as the sum `∑' j,
+Besov.Cutoff.weight s j ^ 2 * ENNReal.ofReal (blockEnergy χ hs j v)`. -/
 theorem besovEnergy_eq (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v) :
     besovEnergy χ hs v =
       ∑' j, Besov.Cutoff.weight s j ^ 2 * ENNReal.ofReal (blockEnergy χ hs j v) := by
   simp_rw [besovEnergy, besovComp_sq χ hs hv, ofReal_blockEnergy χ hs hv, Finset.mul_sum]
   exact (Summable.tsum_finsetSum fun _ _ => ENNReal.summable).symm
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `blockEnergy χ hs j v` is nonnegative. -/
 theorem blockEnergy_nonneg (hs : (n : ℝ) / 2 + 1 < s) (j : ℕ) (v : 𝐇[n, m] s) :
     0 ≤ blockEnergy χ hs j v :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `besovComp χ hs u i` is bounded above by `besovComp χ hs (u -
+u') i + besovComp χ hs u' i`. -/
 theorem besovComp_le_add (hs : (n : ℝ) / 2 + 1 < s) (u u' : 𝐇[n, m] s) (i : Fin m) :
     besovComp χ hs u i ≤ besovComp χ hs (u - u') i + besovComp χ hs u' i := by
   have e : component i u = component i (u - u') + component i u' := by simp
@@ -230,6 +276,8 @@ theorem besovComp_le_add (hs : (n : ℝ) / 2 + 1 < s) (u u' : 𝐇[n, m] s) (i :
   rw [e, map_add, Besov.coe_Lp_add]
   exact χ.besovNorm_add_le (by norm_num) _ _
 
+/-- The dyadic Besov component norm is equivalent to the Sobolev norm of the corresponding
+component, uniformly over component indices. -/
 theorem exists_besovComp_equiv (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (v : 𝐇[n, m] s) (i : Fin m),
       ENNReal.ofReal (c * ‖component i v‖) ≤ besovComp χ hs v i ∧
@@ -237,21 +285,28 @@ theorem exists_besovComp_equiv (hs : (n : ℝ) / 2 + 1 < s) :
   obtain ⟨c, C, hc, hC, h⟩ := exists_besovNorm_toL2_equiv χ (nonneg_of_lt hs)
   exact ⟨c, C, hc, hC, fun v i => h (component i v)⟩
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `besovComp χ hs v i` is finite. -/
 theorem besovComp_ne_top (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     besovComp χ hs v i ≠ ⊤ := by
   obtain ⟨c, C, -, -, h⟩ := exists_besovComp_equiv χ (m := m) hs
   exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (h v i).2
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `(besovEnergy χ hs v).toReal` expands as the sum `∑ i,
+(besovComp χ hs v i).toReal ^ 2`. -/
 theorem besovEnergy_toReal (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) :
     (besovEnergy χ hs v).toReal = ∑ i, (besovComp χ hs v i).toReal ^ 2 := by
   rw [besovEnergy, ENNReal.toReal_sum fun i _ =>
     ENNReal.pow_ne_top (besovComp_ne_top χ hs v i)]
   simp only [ENNReal.toReal_pow]
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `besovEnergy χ hs v` is finite. -/
 theorem besovEnergy_ne_top (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) :
     besovEnergy χ hs v ≠ ⊤ :=
   ENNReal.sum_ne_top.2 fun i _ => ENNReal.pow_ne_top (besovComp_ne_top χ hs v i)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then there exists `c C : ℝ` such that `c` is positive and `C` is
+positive and for every `v : 𝐇[n, m] s`, `c ^ 2 * ‖v‖ ^ 2` is bounded above by `(besovEnergy χ hs
+v).toReal` and `(besovEnergy χ hs v).toReal` is bounded above by `C ^ 2 * ‖v‖ ^ 2`. -/
 theorem exists_besovEnergy_equiv (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ v : 𝐇[n, m] s,
       c ^ 2 * ‖v‖ ^ 2 ≤ (besovEnergy χ hs v).toReal ∧
@@ -269,6 +324,9 @@ theorem exists_besovEnergy_equiv (hs : (n : ℝ) / 2 + 1 < s) :
     exact pow_le_pow_left₀ ENNReal.toReal_nonneg
       (ENNReal.toReal_le_of_le_ofReal (by positivity) (h v i).2) 2
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then there exists `C : ℝ` such that `C` is positive and for every
+`(u u' : 𝐇[n, m] s) (i : Fin m)`, the absolute value of `(besovComp χ hs u i).toReal - (besovComp
+χ hs u' i).toReal` is bounded above by `C * ‖u - u'‖`. -/
 theorem exists_lipschitz_besovComp (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ C : ℝ, 0 < C ∧ ∀ (u u' : 𝐇[n, m] s) (i : Fin m),
       |(besovComp χ hs u i).toReal - (besovComp χ hs u' i).toReal| ≤ C * ‖u - u'‖ := by
@@ -288,6 +346,8 @@ theorem exists_lipschitz_besovComp (hs : (n : ℝ) / 2 + 1 < s) :
     rw [norm_sub_rev] at this
     linarith
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `IsSolutionOn a hs T w`, then `fun t => (besovEnergy χ hs (w t :
+𝐇[n, m] s)).toReal` is continuous on `Icc 0 T`. -/
 theorem continuousOn_besovEnergy {a : AffineCoeff n m} (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) :
     ContinuousOn (fun t => (besovEnergy χ hs (w t : 𝐇[n, m] s)).toReal) (Icc 0 T) := by
@@ -319,26 +379,33 @@ theorem tsum_mul_le (f g : ℕ → ℝ≥0∞) :
         norm_num
 
 omit χ in
+/-- `∑' j, ∑ p` belongs to `t, f p j = ∑ p ∈ t, ∑' j, f p j`. -/
 theorem tsum_finsetSum' {ι : Type*} (t : Finset ι) (f : ι → ℕ → ℝ≥0∞) :
     ∑' j, ∑ p ∈ t, f p j = ∑ p ∈ t, ∑' j, f p j :=
   Summable.tsum_finsetSum fun _ _ => ENNReal.summable
 
 omit χ in
+/-- The nonnegative extended-real value of `(∑ p ∈ t, f p)` is bounded above by `∑ p ∈ t,
+ENNReal.ofReal (f p)`. -/
 theorem ofReal_sum_le {ι : Type*} (t : Finset ι) (f : ι → ℝ) :
     ENNReal.ofReal (∑ p ∈ t, f p) ≤ ∑ p ∈ t, ENNReal.ofReal (f p) :=
   Finset.le_sum_of_subadditive _ ENNReal.ofReal_zero.le
     (fun _ _ => ENNReal.ofReal_add_le) t f
 
 omit χ in
+/-- `(x ^ 2) ^ (1 / (2 : ℝ))` equals `x`. -/
 theorem eq_rpow_half_sq (x : ℝ≥0∞) : (x ^ 2) ^ (1 / (2 : ℝ)) = x := by
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
 omit χ in
+/-- `x ^ (1 / (2 : ℝ)) * x ^ (1 / (2 : ℝ))` equals `x`. -/
 theorem rpow_half_mul_self (x : ℝ≥0∞) : x ^ (1 / (2 : ℝ)) * x ^ (1 / (2 : ℝ)) = x := by
   rw [← sq, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `besovComp χ hs v i` is bounded above by `besovEnergy χ hs v ^
+(1 / (2 : ℝ))`. -/
 theorem besovComp_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     besovComp χ hs v i ≤ besovEnergy χ hs v ^ (1 / (2 : ℝ)) := by
   rw [← eq_rpow_half_sq (besovComp χ hs v i)]
@@ -346,6 +413,9 @@ theorem besovComp_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m)
   exact Finset.single_le_sum (f := fun i => besovComp χ hs v i ^ 2) (fun _ _ => bot_le)
     (Finset.mem_univ i)
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `v` is real, then the $L^2$ seminorm of `fun j =>
+Besov.Cutoff.weight s j * ENNReal.ofReal (Real.sqrt (blockEnergy χ hs j v))` for `Measure.count`
+equals `besovEnergy χ hs v ^ (1 / (2 : ℝ))`. -/
 theorem eLpNorm_weight_sqrt_blockEnergy (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s}
     (hv : IsRealVector v) :
     eLpNorm (fun j => Besov.Cutoff.weight s j *
@@ -452,6 +522,8 @@ theorem exists_tsum_blockComm_le (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 <
 /-! ### Summing the block inequalities -/
 
 omit χ in
+/-- If `∀ x, 0 ≤ f x`, then the nonnegative extended-real value of `(∫ x, f x ∂μ)` is bounded
+above by `∫⁻ x, ENNReal.ofReal (f x) ∂μ`. -/
 theorem ofReal_integral_le {α : Type*} [MeasurableSpace α] (μ : Measure α) {f : α → ℝ}
     (hf : ∀ x, 0 ≤ f x) : ENNReal.ofReal (∫ x, f x ∂μ) ≤ ∫⁻ x, ENNReal.ofReal (f x) ∂μ := by
   by_cases hi : Integrable f μ
@@ -460,6 +532,7 @@ theorem ofReal_integral_le {α : Type*} [MeasurableSpace α] (μ : Measure α) {
     exact bot_le
 
 omit χ in
+/-- `∑' j, ∫⁻ x, f j x ∂μ` is bounded above by `∫⁻ x, ∑' j, f j x ∂μ`. -/
 theorem tsum_lintegral_le {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (f : ℕ → α → ℝ≥0∞) : ∑' j, ∫⁻ x, f j x ∂μ ≤ ∫⁻ x, ∑' j, f j x ∂μ := by
   have h : ∀ N, ∑ j ∈ Finset.range N, ∫⁻ x, f j x ∂μ ≤

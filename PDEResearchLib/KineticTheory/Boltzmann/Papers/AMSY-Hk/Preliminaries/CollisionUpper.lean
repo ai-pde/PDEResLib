@@ -9,7 +9,10 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule (Vel 3)`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule (Vel 3)
+/-- Real Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℝ)
 
 /-- AMSY Proposition 2.2 for the orders used in §§3 and 7. The pairing is extended

@@ -151,6 +151,7 @@ theorem temperedConjugation_schwartz (φ : 𝓢(E, ℂ)) :
   rw [SchwartzMap.conjCLM_apply, SchwartzMap.conjCLM_apply, smul_eq_mul, smul_eq_mul, map_mul,
     RCLike.conj_conj]
 
+/-- The norm of `star f` equals the norm of `f`. -/
 private theorem norm_star_lp {p : ℝ≥0∞} (f : Lp ℂ p (volume : Measure E)) : ‖star f‖ = ‖f‖ := by
   rw [Lp.norm_def, Lp.norm_def]
   congr 1
@@ -163,12 +164,16 @@ private theorem norm_star_lp {p : ℝ≥0∞} (f : Lp ℂ p (volume : Measure E)
 variable {m ℓ : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `TemperedDistribution.smulLeftCLM ℂ (bracketWeight ℓ) (temperedConjugation u)` equals
+`temperedConjugation (TemperedDistribution.smulLeftCLM ℂ (bracketWeight ℓ) u)`. -/
 private theorem toBessel_temperedConjugation {u : 𝓢'(E, ℂ)} :
     TemperedDistribution.smulLeftCLM ℂ (bracketWeight ℓ) (temperedConjugation u) =
       temperedConjugation (TemperedDistribution.smulLeftCLM ℂ (bracketWeight ℓ) u) :=
   (temperedConjugation_smulLeftCLM (hasTemperateGrowth_bracketWeight ℓ)
     (fun v => by rw [bracketWeight_eq, Complex.conj_ofReal]) u).symm
 
+/-- Tempered conjugation preserves weighted Sobolev membership at the same order, weight, and
+exponent. -/
 private theorem memWeightedSobolev_temperedConjugation {u : 𝓢'(E, ℂ)}
     (hu : MemWeightedSobolev m ℓ p u) : MemWeightedSobolev m ℓ p (temperedConjugation u) := by
   obtain ⟨g, hg⟩ := hu
@@ -292,6 +297,8 @@ private def lpConjugation (μ : Measure X) (e : H ≃ₗᵢ⋆[ℂ] H) : Lp H 2 
     rw [hx]
     exact e.norm_map (u x)
 
+/-- The underlying function of `lpConjugation μ e u` agrees with the map `fun x => e (u x)` almost
+everywhere with respect to `μ`. -/
 private theorem coeFn_lpConjugation (μ : Measure X) (e : H ≃ₗᵢ⋆[ℂ] H) (u : Lp H 2 μ) :
     ⇑(lpConjugation μ e u) =ᵐ[μ] fun x => e (u x) :=
   ContinuousLinearMap.coeFn_compLpL (p := 2) (μ := μ)
@@ -334,6 +341,7 @@ theorem phaseConjugation_eq_self_iff {u : PhaseL2 s w} :
     rw [h₁]
     exact weightedConjugation_eq_self_iff.2 h₂
 
+/-- `(fun x : Position => UnitAddTorus.mFourier n x • u x)` is integrable. -/
 private theorem integrable_mFourier_smul (u : PhaseL2 s w) (n : Fin 3 → ℤ) :
     Integrable (fun x : Position => UnitAddTorus.mFourier n x • u x) := by
   have hi := (Lp.memLp u).integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
@@ -379,6 +387,7 @@ variable {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
 defining `WeightedJet` use the same bound. -/
 set_option synthInstance.maxHeartbeats 150000
 
+/-- `a.symbol (-n)` equals the complex conjugate of `a.symbol n`. -/
 private theorem symbol_neg (a : SpatialDerivative) (n : Fin 3 → ℤ) :
     a.symbol (-n) = conj (a.symbol n) := by
   rcases a with _ | (i | ij) <;>
@@ -396,6 +405,8 @@ private theorem toDistribution_phaseFourierCoeff_phaseConjugation {w z : ℝ}
     toDistribution_weightedConjugation, toDistribution_weightedConjugation, h,
     temperedConjugation_smul, symbol_neg, RCLike.conj_conj]
 
+/-- `(WithLp.toLp 2 (fun a => phaseConjugation s (derivativeWeight m₀ k a) (f.component a)) :
+PhaseJet s m₀ k)` belongs to `weightedJetSubmodule s m₀ k`. -/
 private theorem conjugation_mem (f : WeightedJet s m₀ k) :
     (WithLp.toLp 2 (fun a => phaseConjugation s (derivativeWeight m₀ k a) (f.component a)) :
       PhaseJet s m₀ k) ∈ weightedJetSubmodule s m₀ k := by
@@ -415,14 +426,17 @@ private theorem conjugation_mem (f : WeightedJet s m₀ k) :
   exact toDistribution_phaseFourierCoeff_phaseConjugation a
     (f.toDistribution_phaseFourierCoeff_component a) n
 
+/-- Complex conjugation of a weighted jet in each component. -/
 private def conjugationFun (f : WeightedJet s m₀ k) : WeightedJet s m₀ k :=
   ⟨_, conjugation_mem f⟩
 
+/-- `(conjugationFun f).component a` equals `phaseConjugation s _ (f.component a)`. -/
 private theorem component_conjugationFun (f : WeightedJet s m₀ k) (a : SpatialDerivative) :
     (conjugationFun f).component a = phaseConjugation s _ (f.component a) :=
   rfl
 
 set_option maxHeartbeats 800000 in
+/-- `conjugationFun` preserves addition. -/
 private theorem conjugationFun_add (f g : WeightedJet s m₀ k) :
     conjugationFun (f + g) = conjugationFun f + conjugationFun g := by
   apply WeightedJet.component_none_injective
@@ -433,6 +447,7 @@ private theorem conjugationFun_add (f g : WeightedJet s m₀ k) :
   exact (phaseConjugation s (derivativeWeight m₀ k none)).map_add _ _
 
 set_option maxHeartbeats 800000 in
+/-- `conjugationFun` preserves scalar multiplication. -/
 private theorem conjugationFun_smul (c : ℂ) (f : WeightedJet s m₀ k) :
     conjugationFun (c • f) = conj c • conjugationFun f := by
   apply WeightedJet.component_none_injective
@@ -442,11 +457,13 @@ private theorem conjugationFun_smul (c : ℂ) (f : WeightedJet s m₀ k) :
   rw [h₁, component_conjugationFun, component_conjugationFun, h₂]
   exact (phaseConjugation s (derivativeWeight m₀ k none)).map_smulₛₗ _ _
 
+/-- `conjugationFun` is an involution. -/
 private theorem conjugationFun_conjugationFun (f : WeightedJet s m₀ k) :
     conjugationFun (conjugationFun f) = f := by
   apply WeightedJet.component_none_injective
   rw [component_conjugationFun, component_conjugationFun, phaseConjugation_phaseConjugation]
 
+/-- The norm of `conjugationFun f` equals the norm of `f`. -/
 private theorem norm_conjugationFun (f : WeightedJet s m₀ k) : ‖conjugationFun f‖ = ‖f‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
   rw [WeightedJet.norm_sq_eq, WeightedJet.norm_sq_eq]
@@ -615,6 +632,8 @@ theorem WeightedJet.IsReal.map {T : WeightedJet s m₀ k → WeightedJet t m₁ 
   rw [← WeightedJet.conjugation_eq_self_iff] at hf ⊢
   rw [← WeightedJet.conjugation_commute hT hA, hf]
 
+/-- `phaseFourierCoeff s w j (UnitAddTorus.mFourierModeLp n u)` equals `if n = j then u else 0`.
+-/
 private theorem phaseFourierCoeff_mFourierModeLp (s w : ℝ) (n j : Fin 3 → ℤ)
     (u : WeightedBesselPotentialSpace (Vel 3) ℂ s w 2) :
     phaseFourierCoeff s w j (UnitAddTorus.mFourierModeLp n u) = if n = j then u else 0 := by

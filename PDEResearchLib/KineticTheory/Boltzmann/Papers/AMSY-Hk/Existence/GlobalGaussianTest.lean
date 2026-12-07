@@ -13,13 +13,18 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "G" => GaussianVelocitySpace 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- The square root of the standard three-dimensional Maxwellian as a Schwartz test. -/
 private def sqrtMaxwellianTest : S :=
   (stdMaxwellianPowerRealSchwartz 3 (1 / 2) one_half_pos).postcompCLM Complex.ofRealCLM
 
+/-- `sqrtMaxwellianTest v` equals `(Real.sqrt (stdMaxwellian 3 v) : ℂ)`. -/
 private theorem sqrtMaxwellianTest_apply (v : V) :
     sqrtMaxwellianTest v = (Real.sqrt (stdMaxwellian 3 v) : ℂ) := by
   exact congrArg Complex.ofReal (congrFun (coe_sqrtMaxwellianSchwartz (d := 3)) v)
@@ -28,6 +33,7 @@ private theorem sqrtMaxwellianTest_apply (v : V) :
 def gaussianTestFun (φ : S) : S :=
   SchwartzMap.smulLeftCLM ℂ (sqrtMaxwellianTest : V → ℂ) (SchwartzMap.conjCLM φ)
 
+/-- `gaussianTestFun φ v` equals `(Real.sqrt (stdMaxwellian 3 v) : ℂ) * (starRingEnd ℂ) (φ v)`. -/
 theorem gaussianTestFun_apply (φ : S) (v : V) :
     gaussianTestFun φ v = (Real.sqrt (stdMaxwellian 3 v) : ℂ) * (starRingEnd ℂ) (φ v) := by
   rw [gaussianTestFun, SchwartzMap.smulLeftCLM_apply_apply sqrtMaxwellianTest.hasTemperateGrowth,
@@ -70,6 +76,7 @@ theorem moment_gaussianSpatialEmbedding {m₀ : ℝ≥0} {k : ℝ}
       (phaseFourierCoeff_gaussianPhaseEmbedding w (x.component none) n)
   exact he.trans (hf.trans (toDistribution_gaussianEmbedding_eq_inner w _ φ))
 
+/-- `transportTest n φ` equals `transportSchwartz n φ`. -/
 private theorem transportTest_eq_transportSchwartz (n : Fin 3 → ℤ) (φ : S) :
     transportTest n φ = transportSchwartz n φ := by
   ext v
@@ -104,6 +111,7 @@ theorem gaussianMomentTest_transport (n : Fin 3 → ℤ) (φ : S) :
   rw [hconj]
   ring
 
+/-- `evolve.mild 0 F t` is the integral `∫ r in (0 : ℝ)..t, evolve (t - r) (F r)`. -/
 private theorem mode_mild_zero_eq_integral (evolve : C0Semigroup ℂ G) (F : ℝ → G) (t : ℝ) :
     evolve.mild 0 F t = ∫ r in (0 : ℝ)..t, evolve (t - r) (F r) := by
   simp only [C0Semigroup.mild, map_zero, zero_add]

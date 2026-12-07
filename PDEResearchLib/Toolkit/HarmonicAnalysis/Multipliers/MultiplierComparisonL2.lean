@@ -38,6 +38,8 @@ def BoundedSymbol.ofReal (m : V → ℝ) (hm : Measurable m) (B : ℝ) (hB : ∀
   ⟨s.m, s.measurable, s.bound, s.norm_le⟩
 
 omit [NormedAddCommGroup V] [InnerProductSpace ℝ V] [BorelSpace V] in
+/-- If `m` is measurable and `∀ x, |m x| ≤ B`, then `(BoundedSymbol.ofReal m hm B hB).m x` equals
+`(m x : ℂ)`. -/
 @[simp] lemma BoundedSymbol.ofReal_m (m : V → ℝ) (hm : Measurable m) (B : ℝ) (hB : ∀ x, |m x| ≤ B)
     (x : V) : (BoundedSymbol.ofReal m hm B hB).m x = (m x : ℂ) := rfl
 
@@ -53,6 +55,8 @@ def heatSymbol (t : ℝ) (ht : 0 ≤ t) : BoundedSymbol V :=
       nlinarith)
 
 omit [InnerProductSpace ℝ V] in
+/-- If `0 ≤ t`, then `(heatSymbol t ht).m ξ` equals `((Real.exp (-(4 * π ^ 2 * t) * ‖ξ‖ ^ 2) : ℝ)
+: ℂ)`. -/
 @[simp] lemma heatSymbol_m (t : ℝ) (ht : 0 ≤ t) (ξ : V) :
     (heatSymbol t ht).m ξ = ((Real.exp (-(4 * π ^ 2 * t) * ‖ξ‖ ^ 2) : ℝ) : ℂ) := rfl
 

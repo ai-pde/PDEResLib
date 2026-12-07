@@ -11,9 +11,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
+/-- Local notation for `fun i : Fin 3 => (Pi.single (Sum.inl i) 1 : A)`. -/
 local notation "X" => fun i : Fin 3 => (Pi.single (Sum.inl i) 1 : A)
+/-- Local notation for `fun i : Fin 3 => (Pi.single (Sum.inr i) 1 : A)`. -/
 local notation "B" => fun i : Fin 3 => (Pi.single (Sum.inr i) 1 : A)
+/-- The polynomial bracket weight on three-dimensional velocity space. -/
 local notation "w" => ContinuousWeight.bracketRpow (Vel 3)
 
 /-- The transport space has one additional spatial order and one extra bracket power.
@@ -76,6 +80,8 @@ theorem transportComponent_estimate {N M : ℕ} {p : A → ℝ} (u : TransportSp
   refine ⟨⟨(hm.mul hD).aestronglyMeasurable, ?_⟩, hle.trans (mul_le_mul_right hEN c)⟩
   exact hle.trans_lt (ENNReal.mul_lt_top hc.lt_top (Lp.memLp _).2)
 
+/-- If `a ∈ (derivativeOrders N M).indices`, then `a` belongs to `(derivativeOrders (N + 1)
+M).indices`. -/
 private theorem mem_enlarged_orders {N M : ℕ} {a : A} (ha : a ∈ (derivativeOrders N M).indices) :
     a ∈ (derivativeOrders (N + 1) M).indices := ⟨ha.1.trans (Nat.le_succ _), ha.2⟩
 

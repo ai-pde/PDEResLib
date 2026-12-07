@@ -74,6 +74,7 @@ section Phase
 variable {ι : Type*} [Fintype ι] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H]
 
+/-- The space of square-integrable functions `Lp H 2 (volume : Measure (UnitAddTorus ι))`. -/
 local notation "L²H" => Lp H 2 (volume : Measure (UnitAddTorus ι))
 
 variable (S : (ι → ℤ) → C0Semigroup ℂ H) (hS : ∀ n, (S n).IsBound 1 0)

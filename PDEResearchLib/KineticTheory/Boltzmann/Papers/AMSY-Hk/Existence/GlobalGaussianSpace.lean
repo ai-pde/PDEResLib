@@ -11,11 +11,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The Gaussian phase space in dimension three. -/
 local notation "G" => GaussianPhaseSpace 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "V" => GaussianVelocitySpace 3
+/-- A spatial derivative index of order zero, one, or two. -/
 local notation "D" => SpatialDerivative
+/-- Local notation for `PiLp 2 (fun _ : SpatialDerivative => GaussianPhaseSpace 3)`. -/
 local notation "Components" => PiLp 2 (fun _ : SpatialDerivative => GaussianPhaseSpace 3)
 
+/-- The spatial Fourier coefficient at mode `n` of the selected Gaussian component. -/
 private def gaussianCoeff (a : D) (n : Fin 3 → ℤ) : Components →L[ℂ] V :=
   (torusModeCoeff V n).comp (PiLp.proj 2 (𝕜 := ℂ) (fun _ : D => G) a)
 
@@ -24,6 +29,8 @@ def gaussianSpatialSubmodule : Submodule ℂ Components :=
   ⨅ (a : D) (n : Fin 3 → ℤ),
     (gaussianCoeff a n - a.symbol n • gaussianCoeff none n).ker
 
+/-- `x` belongs to `gaussianSpatialSubmodule` if and only if for every `a n`, `torusModeCoeff V n
+(x a)` equals `a.symbol n • torusModeCoeff V n (x none)`. -/
 theorem mem_gaussianSpatialSubmodule (x : Components) :
     x ∈ gaussianSpatialSubmodule ↔ ∀ a n,
       torusModeCoeff V n (x a) = a.symbol n • torusModeCoeff V n (x none) := by
@@ -35,6 +42,7 @@ theorem mem_gaussianSpatialSubmodule (x : Components) :
 /-- Gaussian velocity space with the same two spatial derivatives as the polynomial energy. -/
 abbrev GaussianSpatialSpace := ↥gaussianSpatialSubmodule
 
+/-- `(gaussianSpatialSubmodule : Set Components)` is closed. -/
 private theorem isClosed_gaussianSpatialSubmodule :
     IsClosed (gaussianSpatialSubmodule : Set Components) := by
   unfold gaussianSpatialSubmodule
@@ -42,6 +50,7 @@ private theorem isClosed_gaussianSpatialSubmodule :
   exact isClosed_iInter fun a => isClosed_iInter fun n =>
     (gaussianCoeff a n - a.symbol n • gaussianCoeff none n).isClosed_ker
 
+/-- `GaussianSpatialSpace` is complete. -/
 instance instCompleteGaussianSpatialSpace : CompleteSpace GaussianSpatialSpace :=
   isClosed_gaussianSpatialSubmodule.completeSpace_coe
 
@@ -49,6 +58,8 @@ instance instCompleteGaussianSpatialSpace : CompleteSpace GaussianSpatialSpace :
 def GaussianSpatialSpace.component (a : D) : GaussianSpatialSpace →L[ℂ] G :=
   (PiLp.proj 2 (𝕜 := ℂ) (fun _ : D => G) a).comp gaussianSpatialSubmodule.subtypeL
 
+/-- `torusModeCoeff V n (x.component a)` equals `a.symbol n • torusModeCoeff V n (x.component
+none)`. -/
 theorem GaussianSpatialSpace.coeff_component (x : GaussianSpatialSpace)
     (a : D) (n : Fin 3 → ℤ) :
     torusModeCoeff V n (x.component a) =
@@ -66,6 +77,7 @@ theorem GaussianSpatialSpace.continuousOn_of_component
     (PiLp.continuous_toLp 2 (fun _ : D => G)).comp_continuousOn hPi
   exact Topology.IsInducing.subtypeVal.continuousOn_iff.mpr hL
 
+/-- The squared norm of `x` expands as the sum `∑ a : D, ‖x.component a‖ ^ 2`. -/
 theorem GaussianSpatialSpace.norm_sq_eq (x : GaussianSpatialSpace) :
     ‖x‖ ^ 2 = ∑ a : D, ‖x.component a‖ ^ 2 :=
   PiLp.norm_sq_eq_of_L2 _ x.val
@@ -90,6 +102,8 @@ def GaussianSpatialSpace.lift (A : G →L[ℂ] G)
 
 set_option maxHeartbeats 650000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- If `∀ n x, torusModeCoeff V n (A x) = B n (torusModeCoeff V n x)`, then `(lift A B hB
+x).component a` equals `A (x.component a)`. -/
 @[simp] theorem GaussianSpatialSpace.component_lift (A : G →L[ℂ] G)
     (B : (Fin 3 → ℤ) → V →L[ℂ] V)
     (hB : ∀ n x, torusModeCoeff V n (A x) = B n (torusModeCoeff V n x))
@@ -98,6 +112,8 @@ set_option backward.isDefEq.respectTransparency false in
 
 set_option maxHeartbeats 750000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- If `∀ n x, torusModeCoeff V n (A x) = B n (torusModeCoeff V n x)`, then the norm of `lift A B
+hB` is bounded above by the norm of `A`. -/
 theorem GaussianSpatialSpace.norm_lift_le (A : G →L[ℂ] G)
     (B : (Fin 3 → ℤ) → V →L[ℂ] V)
     (hB : ∀ n x, torusModeCoeff V n (A x) = B n (torusModeCoeff V n x)) :

@@ -13,13 +13,21 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Local notation for `fun s w => Lp (Hᵣ s w) 2 μ`. -/
 local notation "F₂" => fun s w => Lp (Hᵣ s w) 2 μ
+/-- Local notation for `fun s w => Lp (Hᵣ s w) ⊤ μ`. -/
 local notation "F∞" => fun s w => Lp (Hᵣ s w) ⊤ μ
 
+/-- `(∫ x, ‖A (u x)‖ ^ 2 ∂μ)` equals the squared norm of `A.compLpL 2 μ u`. -/
 private theorem integral_norm_sq_compLpL {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (A : E →L[ℝ] F) (u : Lp E 2 μ) :
@@ -28,6 +36,7 @@ private theorem integral_norm_sq_compLpL {E F : Type*}
     (Lp.memLp (A.compLpL 2 μ u))]
   exact integral_congr_ae ((A.coeFn_compLpL u).mono fun _ hx => congrArg (‖·‖ ^ (2 : ℕ)) hx.symm)
 
+/-- `fun x => ‖A (u x)‖ ^ 2` is integrable with respect to `μ`. -/
 private theorem integrable_phase_norm_sq {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (A : E →L[ℝ] F) (u : Lp E 2 μ) : Integrable (fun x => ‖A (u x)‖ ^ 2) μ := by

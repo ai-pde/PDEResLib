@@ -22,9 +22,12 @@ variable {n : ℕ}
 /-- The open sup-norm cube `{y ∈ ℝⁿ : ∀ i, |yᵢ| < a}` (a sup-norm ball, not a Euclidean ball). -/
 def openCube (n : ℕ) (a : ℝ) : Set (EuclideanSpace ℝ (Fin n)) := {y | ∀ i, |y i| < a}
 
+/-- `y` belongs to `openCube n a` if and only if for every `i`, the absolute value of `y i` is
+strictly less than `a`. -/
 theorem mem_openCube {a : ℝ} {y : EuclideanSpace ℝ (Fin n)} :
     y ∈ openCube n a ↔ ∀ i, |y i| < a := Iff.rfl
 
+/-- `openCube n a` is open. -/
 theorem isOpen_openCube (a : ℝ) : IsOpen (openCube n a) := by
   have : openCube n a = ⋂ i, {y : EuclideanSpace ℝ (Fin n) | |y i| < a} := by
     ext y; simp [openCube]
@@ -32,6 +35,7 @@ theorem isOpen_openCube (a : ℝ) : IsOpen (openCube n a) := by
   exact isOpen_iInter_of_finite fun i =>
     isOpen_lt (continuous_abs.comp (PiLp.continuous_apply 2 _ i)) continuous_const
 
+/-- `{y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤ a}` is closed. -/
 theorem isClosed_closedCube (a : ℝ) :
     IsClosed {y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤ a} := by
   have : {y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤ a} =
@@ -41,6 +45,8 @@ theorem isClosed_closedCube (a : ℝ) :
   exact isClosed_iInter fun i =>
     isClosed_le (continuous_abs.comp (PiLp.continuous_apply 2 _ i)) continuous_const
 
+/-- The closure of `openCube n a` is contained in `{y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤
+a}`. -/
 theorem closure_openCube_subset (a : ℝ) :
     closure (openCube n a) ⊆ {y : EuclideanSpace ℝ (Fin n) | ∀ i, |y i| ≤ a} :=
   closure_minimal (fun _ hy i => (hy i).le) (isClosed_closedCube a)
@@ -55,6 +61,7 @@ theorem norm_sq_le_of_forall_abs_le {a : ℝ} {y : EuclideanSpace ℝ (Fin n)}
         nlinarith [abs_nonneg (y i), sq_abs (y i)]
     _ = (n : ℝ) * a ^ 2 := by simp
 
+/-- `openCube n a` is bounded. -/
 theorem isBounded_openCube (a : ℝ) : Bornology.IsBounded (openCube n a) := by
   refine (Metric.isBounded_closedBall (x := (0 : EuclideanSpace ℝ (Fin n)))
     (r := Real.sqrt ((n : ℝ) * a ^ 2))).subset fun y hy => ?_

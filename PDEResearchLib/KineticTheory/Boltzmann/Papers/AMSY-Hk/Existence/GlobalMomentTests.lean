@@ -10,8 +10,10 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- `hydroPoly (0 : V) 1 i` is smooth. -/
 theorem contDiff_hydroPoly_standard (i : HydroIdx 3) :
     ContDiff ℝ ∞ (hydroPoly (0 : V) 1 i) := by
   cases i with
@@ -35,6 +37,7 @@ def hydroMomentTest (R : ℕ) (i : HydroIdx 3) : 𝓢(V, ℂ) :=
   hs.toSchwartzMap ((Complex.ofRealCLM.contDiff.comp (Landau.contDiff_cutoff R)).mul
     (Complex.ofRealCLM.contDiff.comp (contDiff_hydroPoly_standard i)))
 
+/-- `hydroMomentTest R i v` equals `(Landau.cutoff R v : ℂ) * (hydroPoly (0 : V) 1 i v : ℂ)`. -/
 theorem hydroMomentTest_apply (R : ℕ) (i : HydroIdx 3) (v : V) :
     hydroMomentTest R i v = (Landau.cutoff R v : ℂ) * (hydroPoly (0 : V) 1 i v : ℂ) := rfl
 

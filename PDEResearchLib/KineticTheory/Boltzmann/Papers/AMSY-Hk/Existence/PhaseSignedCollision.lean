@@ -14,9 +14,14 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- Local notation for `fun s w => Lp (Hᵣ s w) 2 (volume : Measure Position)`. -/
 local notation "F₂" => fun s w => Lp (Hᵣ s w) 2 (volume : Measure Position)
+/-- Local notation for `fun s w => Lp (Hᵣ s w) ⊤ (volume : Measure Position)`. -/
 local notation "F∞" => fun s w => Lp (Hᵣ s w) ⊤ (volume : Measure Position)
 
 set_option maxHeartbeats 1200000 in

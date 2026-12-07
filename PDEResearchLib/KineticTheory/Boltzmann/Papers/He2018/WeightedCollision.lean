@@ -18,21 +18,29 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- The extended $H^m$ norm of a Schwartz velocity test. -/
 private abbrev sobolevNorm (m : ℝ) (u : 𝓢(Vel 3, ℂ)) : ℝ≥0∞ :=
   ‖(BesselPotentialSpace.ofSchwartz u : BesselPotentialSpace (Vel 3) ℂ m 2)‖ₑ
 
+/-- The extended weighted Sobolev norm of a Schwartz velocity test. -/
 private abbrev weightedSobolevNorm (m w : ℝ) (u : 𝓢(Vel 3, ℂ)) : ℝ≥0∞ :=
   ‖(WeightedBesselPotentialSpace.ofSchwartz u :
     WeightedBesselPotentialSpace (Vel 3) ℂ m w 2)‖ₑ
 
+/-- The velocity $L^p$ seminorm of the real part of `g` after multiplication by the weight of
+order `w`. -/
 private abbrev weightedInputNorm (p : ℝ≥0∞) (w : ℝ) (g : 𝓢(Vel 3, ℂ)) : ℝ≥0∞ :=
   eLpNorm (fun v => bracket v ^ w * (g v).re) p volume
 
+/-- If `∀ v, (m v).im = 0` and `∀ v, (g v).im = 0`, then `(mulVelocitySchwartz m g v).im`
+vanishes. -/
 private theorem im_mulVelocitySchwartz_eq_zero {m g : 𝓢(Vel 3, ℂ)}
     (hm : ∀ v, (m v).im = 0) (hg : ∀ v, (g v).im = 0) (v : Vel 3) :
     (mulVelocitySchwartz m g v).im = 0 := by
   rw [mulVelocitySchwartz_apply, Complex.mul_im, hm, hg, mul_zero, zero_mul, add_zero]
 
+/-- If `∀ v, (g v).im = 0`, then the $L^{p}$ seminorm of `mulVelocitySchwartz (χ.blockSchwartz j)
+g` for `volume` equals the $L^{p}$ seminorm of `fun v => χ.block j v * (g v).re` for `volume`. -/
 private theorem eLpNorm_mulVelocitySchwartz_block_eq (χ : Besov.Cutoff (Vel 3))
     (g : 𝓢(Vel 3, ℂ)) (hg : ∀ v, (g v).im = 0) (p : ℝ≥0∞) (j : ℕ) :
     eLpNorm (mulVelocitySchwartz (χ.blockSchwartz j) g) p volume =
@@ -44,6 +52,8 @@ private theorem eLpNorm_mulVelocitySchwartz_block_eq (χ : Besov.Cutoff (Vel 3))
     Complex.norm_real, Complex.ofReal_re]
 
 set_option maxHeartbeats 950000 in
+/-- The localized low- and high-frequency estimates imply the global collision bound with separate
+velocity weights on the two Sobolev test factors. -/
 private theorem exists_weighted_bound_of_localized_estimates_of_weights
     {K : CollisionKernel 3} {s γ a b : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
@@ -182,6 +192,8 @@ private theorem exists_weighted_bound_of_localized_estimates_of_weights
   dsimp only [U, V]
   ac_rfl
 
+/-- The localized collision estimates give a global trilinear estimate in the weighted Sobolev and
+input norms. -/
 private theorem exists_weighted_bound_of_localized_estimates
     {K : CollisionKernel 3} {s γ a b : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
@@ -283,6 +295,8 @@ theorem HasAngularTailBound.exists_weighted_bound_of_kinetic_estimates_of_weight
         _ ≤ _ := mul_le_mul_left le_add_self _
     exact (hest k g h f hg hh hf).trans (mul_le_mul_left he _)
 
+/-- The kinetic estimates yield the global weighted collision bound with combined velocity
+exponent $γ+2s$. -/
 private theorem exists_weighted_bound_of_kinetic_estimates
     {K : CollisionKernel 3} {s γ a b : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)

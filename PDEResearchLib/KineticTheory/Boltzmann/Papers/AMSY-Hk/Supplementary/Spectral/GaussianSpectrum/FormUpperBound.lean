@@ -106,6 +106,7 @@ section FirstEnergy
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-- The angular kernel at a fixed partner velocity: `Λ^{γ+2s} b(t) (1 - t)/2 1_{ρ sin ≤ Λ}
@@ -114,6 +115,7 @@ private def segmentKernel (K : CollisionKernel d) (s γ Λ ρ t : ℝ) : ℝ≥0
   ENNReal.ofReal (Λ ^ (γ + 2 * s)) * ENNReal.ofReal (K.ang t * ((1 - t) / 2) *
     |(Iic Λ).indicator (fun _ => (1 : ℝ)) (1 * (ρ * √((1 - t) / 2)))| * ρ ^ (2 - 2 * s))
 
+/-- If `K.ang` is measurable, then the uncurried form of `segmentKernel K s γ Λ` is measurable. -/
 private theorem measurable_segmentKernel {K : CollisionKernel d} (hb : Measurable K.ang)
     (s γ Λ : ℝ) : Measurable (Function.uncurry (segmentKernel K s γ Λ)) := by
   unfold segmentKernel

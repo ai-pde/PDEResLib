@@ -10,10 +10,15 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The Gaussian velocity space in dimension three. -/
 local notation "V" => GaussianVelocitySpace 3
+/-- The Gaussian phase space in dimension three. -/
 local notation "G" => GaussianPhaseSpace 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
+/-- If `f` belongs to $L^2$ with respect to `μ`, then `∑ n` belongs to `A, (∫ t, ‖torusModeCoeff V
+n (f t)‖ ^ 2 ∂μ) ≤ ∫ t, ‖f t‖ ^ 2 ∂μ`. -/
 theorem sum_integral_sq_norm_mode_le {μ : Measure ℝ} {f : ℝ → G}
     (hf : MemLp f 2 μ) (A : Finset Modes) :
     ∑ n ∈ A, (∫ t, ‖torusModeCoeff V n (f t)‖ ^ 2 ∂μ) ≤ ∫ t, ‖f t‖ ^ 2 ∂μ := by

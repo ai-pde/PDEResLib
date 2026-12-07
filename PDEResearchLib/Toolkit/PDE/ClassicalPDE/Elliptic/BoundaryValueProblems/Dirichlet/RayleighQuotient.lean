@@ -35,22 +35,27 @@ def IsWeakEigenfunction (lam : ℝ) (u : WkpSpace volume Ω 2 1 ℝ) : Prop :=
 def IsRayleighMinimizer (u : WkpSpace volume Ω 2 1 ℝ) : Prop :=
   u ∈ WkpZero volume Ω 2 1 ℝ ∧ u ≠ 0 ∧ ∀ v ∈ WkpZero volume Ω 2 1 ℝ, v ≠ 0 → rayleigh u ≤ rayleigh v
 
+/-- `l2Inner` preserves addition in the second argument. -/
 theorem l2Inner_add_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
     l2Inner u (v + w) = l2Inner u v + l2Inner u w := by
   simp only [l2Inner, WkpSpace.toLp_add, inner_add_right]
 
+/-- `l2Inner u (c • v)` equals `c * l2Inner u v`. -/
 theorem l2Inner_smul_right (u : WkpSpace volume Ω 2 1 ℝ) (c : ℝ) (v : WkpSpace volume Ω 2 1 ℝ) :
     l2Inner u (c • v) = c * l2Inner u v := by
   simp only [l2Inner, WkpSpace.toLp_smul, real_inner_smul_right]
 
+/-- `l2Inner` is symmetric in its last two arguments. -/
 theorem l2Inner_comm (u v : WkpSpace volume Ω 2 1 ℝ) : l2Inner u v = l2Inner v u := by
   simp only [l2Inner, real_inner_comm]
 
+/-- If `u ≠ 0`, then `l2Inner u u` is positive. -/
 theorem l2Inner_self_pos {u : WkpSpace volume Ω 2 1 ℝ} (hu : u ≠ 0) : 0 < l2Inner u u := by
   unfold l2Inner; rw [real_inner_self_eq_norm_sq]; apply sq_pos_of_pos; rw [norm_pos_iff]
   intro h; apply hu
   exact WkpSpace.toLp_injective h
 
+/-- If `∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M`, then `K` vanishes. -/
 private lemma linear_coeff_eq_zero {K M : ℝ} (h : ∀ t : ℝ, 0 ≤ 2 * t * K + t ^ 2 * M) :
     K = 0 :=
   _root_.GraduateBatchB30.Library.Elliptic.linear_coeff_eq_zero h

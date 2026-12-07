@@ -26,14 +26,19 @@ namespace EllipticRegularity
 
 variable {d : ℕ} {lam Lam : ℝ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ### Dyadic cubes: membership, center, diameter, volume -/
 
+/-- Membership in a dyadic cube is given coordinatewise by half-open intervals of length `(2 ^ k :
+ℝ)⁻¹`. -/
 theorem mem_dyadicCube_iff {k : ℕ} {m : Fin d → ℤ} {x : E} :
     x ∈ dyadicCube k m ↔ ∀ i, (m i : ℝ) / 2 ^ k ≤ x i ∧ x i < ((m i : ℝ) + 1) / 2 ^ k := by
   simp [dyadicCube, dyadicInterval]
 
+/-- A point belongs to the top Euclidean dyadic cube exactly when each coordinate lies in `Ico 0
+1`. -/
 theorem mem_euclideanUnitCube_top_iff {y : E} :
     y ∈ (euclideanUnitCube d).top ↔ ∀ i, 0 ≤ y i ∧ y i < 1 := by
   simp [euclideanUnitCube, dyadicCube, dyadicInterval]
@@ -62,6 +67,7 @@ theorem ball_dyadicCenter_subset (k : ℕ) (m : Fin d → ℤ) :
     field_simp at this ⊢
     linarith
 
+/-- The center of a dyadic cube lies in the cube. -/
 theorem dyadicCenter_mem (k : ℕ) (m : Fin d → ℤ) : dyadicCenter k m ∈ dyadicCube k m :=
   ball_dyadicCenter_subset k m (mem_ball_self (by positivity))
 
@@ -71,6 +77,7 @@ theorem norm_sub_le_of_mem_dyadicCube {k : ℕ} {m : Fin d → ℤ} {x y : E}
   rw [dyadicCube_eq_set] at hx hy
   simpa [zpow_neg, zpow_natCast] using DyadicCube.norm_sub_le_of_mem hx hy
 
+/-- The volume of a dyadic cube of generation `k` is its side length raised to the dimension. -/
 theorem volume_dyadicCube (k : ℕ) (m : Fin d → ℤ) :
     volume (dyadicCube k m) = ENNReal.ofReal (((2 : ℝ) ^ k)⁻¹ ^ d) := by
   rw [dyadicCube_eq_set, DyadicCube.volume_set, ENNReal.ofReal_pow (by positivity)]

@@ -70,18 +70,23 @@ namespace CollisionKernel
 
 variable (K : CollisionKernel d)
 
+/-- `K.angularKernel.kin r` equals one. -/
 @[simp] theorem angularKernel_kin (r : ℝ) : K.angularKernel.kin r = 1 := rfl
 
+/-- `K.angularKernel.ang` equals `K.ang`. -/
 @[simp] theorem angularKernel_ang : K.angularKernel.ang = K.ang := rfl
 
+/-- `K.angularKernel.B z σ` equals `K.ang (⟪z, σ⟫ / ‖z‖)`. -/
 theorem angularKernel_B (z σ : Vel d) : K.angularKernel.B z σ = K.ang (⟪z, σ⟫ / ‖z‖) :=
   one_mul _
 
+/-- `K.B z σ` equals `K.kin ‖z‖ * K.angularKernel.B z σ`. -/
 theorem B_eq_kin_mul_angularKernel_B (z σ : Vel d) :
     K.B z σ = K.kin ‖z‖ * K.angularKernel.B z σ := by
   rw [angularKernel_B]
   rfl
 
+/-- If `K.ang = K'.ang`, then `K.angularKernel` equals `K'.angularKernel`. -/
 theorem angularKernel_congr {K K' : CollisionKernel d} (h : K.ang = K'.ang) :
     K.angularKernel = K'.angularKernel := by
   cases K
@@ -89,15 +94,20 @@ theorem angularKernel_congr {K K' : CollisionKernel d} (h : K.ang = K'.ang) :
   cases h
   rfl
 
+/-- `(K.angularTruncation ε).angularKernel` equals `K.angularKernel.angularTruncation ε`. -/
 theorem angularKernel_angularTruncation (ε : ℝ) :
     (K.angularTruncation ε).angularKernel = K.angularKernel.angularTruncation ε := rfl
 
 end CollisionKernel
 
+/-- The angular part of a collision kernel with finite momentum transfer also has finite momentum
+transfer. -/
 theorem HasFiniteMomentumTransfer.angularKernel {K : CollisionKernel d}
     (hK : HasFiniteMomentumTransfer K) : HasFiniteMomentumTransfer K.angularKernel :=
   ⟨hK.measurable_ang, hK.integrable⟩
 
+/-- If `K` satisfies the Grad angular cutoff condition, then `K.angularKernel` satisfies the Grad
+angular cutoff condition. -/
 theorem Cutoff.IsGradCutoff.angularKernel {K : CollisionKernel d} (hK : Cutoff.IsGradCutoff K) :
     Cutoff.IsGradCutoff K.angularKernel :=
   hK
@@ -174,6 +184,7 @@ theorem weakCollision_eq_signedWeakCollision_of_ang_eq (h : K'.ang = K.ang) (f g
     (φ : Vel d → E) : weakCollision K' f g φ = signedWeakCollision K K'.kin f g φ :=
   (weakCollision_eq_signedWeakCollision K' f g φ).trans (signedWeakCollision_congr_ang h)
 
+/-- `Cutoff.weakCollision K f g φ` equals `Cutoff.signedWeakCollision K K.kin f g φ`. -/
 theorem Cutoff.weakCollision_eq_signedWeakCollision (K : CollisionKernel d) (f g : Vel d → ℝ)
     (φ : Vel d → E) : Cutoff.weakCollision K f g φ = Cutoff.signedWeakCollision K K.kin f g φ := by
   simp only [Cutoff.weakCollision, Cutoff.signedWeakCollision, K.B_eq_kin_mul_angularKernel_B]
@@ -214,6 +225,10 @@ private def signedWeight (K : CollisionKernel d) (Φ : ℝ → ℝ) (f g : Vel d
   f p.2 * g p.1 * (Φ ‖p.1 - p.2‖ *
     ((1 + ‖p.1 - p.2‖⁻¹) * remainderWeight K.angularKernel (p.1 - p.2)))
 
+/-- Assume `K.ang` is measurable, `Φ` is measurable, `f` is almost everywhere measurable, `g` is
+almost everywhere measurable, `φ` is continuous, and the Fréchet derivative of `φ` is continuous.
+Then `signedIntegrand K Φ f g φ` is almost everywhere strongly measurable with respect to `(volume
+: Measure (Vel d)).prod volume`. -/
 private theorem aestronglyMeasurable_signedIntegrand (hb : Measurable K.ang) (hΦ : Measurable Φ)
     (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Continuous φ)
     (hφ' : Continuous (fderiv ℝ φ)) :
@@ -227,6 +242,8 @@ private theorem aestronglyMeasurable_signedIntegrand (hb : Measurable K.ang) (h�
           ((measurable_momentumTransfer K.angularKernel measurable_const hb).comp
             (measurable_fst.sub measurable_snd)).stronglyMeasurable))).aestronglyMeasurable
 
+/-- The norm of the signed collision integrand is controlled pointwise by the signed weight and
+the test regularity constants. -/
 private theorem norm_signedIntegrand_le (hK : HasFiniteMomentumTransfer K)
     (hK' : HasFiniteMomentumTransfer K') (hle : ∀ t, K'.ang t ≤ K.ang t)
     (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁)
@@ -260,6 +277,8 @@ private theorem norm_signedIntegrand_le (hK : HasFiniteMomentumTransfer K)
         mul_le_mul_of_nonneg_left hsum (by positivity)
     _ = _ := by ring
 
+/-- The signed collision integrand is integrable under the stated bounds on the kernel, inputs,
+and test. -/
 private theorem integrable_signedIntegrand (hK : HasFiniteMomentumTransfer K)
     (hK' : HasFiniteMomentumTransfer K') (hle : ∀ t, K'.ang t ≤ K.ang t) (hΦ : Measurable Φ)
     (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
@@ -269,6 +288,9 @@ private theorem integrable_signedIntegrand (hK : HasFiniteMomentumTransfer K)
   (hfg.norm.const_mul _).mono' (aestronglyMeasurable_signedIntegrand hK'.measurable_ang hΦ hf hg
     hφ.continuous hφ₂.continuous) (ae_of_all _ (norm_signedIntegrand_le hK hK' hle hφ hφ₀ hφ₁ hφ₂))
 
+/-- If `signedIntegrand K Φ f g φ` is integrable with respect to `(volume : Measure (Vel d)).prod
+volume`, then `signedWeakCollision K Φ f g φ` is the integral `∫ p, signedIntegrand K Φ f g φ p
+∂(volume : Measure (Vel d)).prod volume`. -/
 private theorem signedWeakCollision_eq_integral
     (hint : Integrable (signedIntegrand K Φ f g φ) ((volume : Measure (Vel d)).prod volume)) :
     signedWeakCollision K Φ f g φ =
@@ -313,10 +335,12 @@ theorem signedWeakCollision_add (hK : HasFiniteMomentumTransfer K) (hΦ : Measur
     signedWeakCollision_eq_integral (h12 ▸ h1.add h2), h12]
   exact integral_add h1 h2
 
+/-- `signedWeakCollision` commutes with negation. -/
 theorem signedWeakCollision_neg (K : CollisionKernel d) (Φ : ℝ → ℝ) (f g : Vel d → ℝ)
     (φ : Vel d → E) : signedWeakCollision K (-Φ) f g φ = -signedWeakCollision K Φ f g φ := by
   simp only [signedWeakCollision, Pi.neg_apply, neg_mul, neg_smul, integral_neg]
 
+/-- The signed weak collision pairing is additive under subtraction in its kinetic weight. -/
 theorem signedWeakCollision_sub (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
     (hΨ : Measurable Ψ) (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Differentiable ℝ φ)
     (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁) (hφ₂ : LipschitzWith L (fderiv ℝ φ))
@@ -410,6 +434,7 @@ private def collisionTestSeminorms (T : 𝓢(Vel d, ℂ)) : ℝ :=
       (SchwartzMap.fderivCLM ℝ (Vel d) (Vel d →L[ℝ] ℂ)
         (SchwartzMap.fderivCLM ℝ (Vel d) ℂ T))
 
+/-- `(collisionTestSeminorms : 𝓢(Vel d, ℂ) → ℝ)` is continuous. -/
 private theorem continuous_collisionTestSeminorms :
     Continuous (collisionTestSeminorms : 𝓢(Vel d, ℂ) → ℝ) := by
   unfold collisionTestSeminorms
@@ -426,6 +451,8 @@ private theorem continuous_collisionTestSeminorms :
   exact (((hc 2 0).add ((hc 0 0).const_mul 2)).add (hD.comp D.continuous)).add
     (hD₂.comp (D₂.continuous.comp D.continuous))
 
+/-- The collision test seminorms control the test, its first derivative, and the Lipschitz
+constant of that derivative. -/
 private theorem collisionTestSeminorms_controls (T : 𝓢(Vel d, ℂ)) :
     let S := collisionTestSeminorms T
     (∀ v, ‖T v‖ ≤ S / 2) ∧ (∀ v, ‖fderiv ℝ T v‖ ≤ S) ∧
@@ -454,6 +481,8 @@ private theorem collisionTestSeminorms_controls (T : 𝓢(Vel d, ℂ)) :
       SchwartzMap.seminorm ℝ 0 0 D + SchwartzMap.seminorm ℝ 0 0 D₂
     linarith
 
+/-- The weighted velocity remainder has an integral estimate in terms of the input norms and the
+radial integral of the kernel weight. -/
 private theorem signedWeight_integrable_bound {g H : Vel d → ℝ}
     (hg : Integrable g) (hH : Measurable H) {M : ℝ} (hM : ∀ v, ‖H v‖ ≤ M)
     (hI : Integrable (fun z : Vel d => Φ ‖z‖ *
@@ -515,6 +544,8 @@ private theorem norm_signedWeakCollision_le_integrable_radial_moment
   simp only [he, max_self] at h
   exact h.trans (mul_le_mul_of_nonneg_left hb ((norm_nonneg _).trans (h1 0)))
 
+/-- Subtracting two signed weak collision pairings on Schwartz inputs gives the sum of three
+pairings with the difference taken in one slot at a time. -/
 private theorem signedWeakCollision_schwartz_sub
     (hK : HasFiniteMomentumTransfer K) (hΦ : Measurable Φ)
     (hI : Integrable (fun z : Vel d => Φ ‖z‖ *

@@ -41,6 +41,7 @@ def rStar : ℝ := 3 - √3
 /-- `k_L = 2d + 16` with `d = 3` (BCGJVY (4.36a), Theorem 8.1). -/
 def kL : ℕ := 2 * 3 + 16
 
+/-- `kL` equals `22`. -/
 theorem kL_eq : kL = 22 := rfl
 
 /-- `k_L ≥ d` (used in Lemma 10.5) and `k_L − 3 ≥ 2d` (Sobolev in the proof of Theorem 8.1). -/
@@ -50,21 +51,28 @@ theorem kL_ge : 3 ≤ kL ∧ 2 * 3 ≤ kL - 3 := by decide
 (BCGJVY (9.15a)): `l = 3(r − 1) + 1`. -/
 def lInit (r : ℝ) : ℝ := 3 * (r - 1) + 1
 
+/-- `3 * (r - 1)` is strictly less than `lInit r`. -/
 theorem lInit_gt (r : ℝ) : 3 * (r - 1) < lInit r := by unfold lInit; linarith
 
 /-! ### `√3` -/
 
+/-- `(1732 : ℝ) / 1000` is strictly less than `√3`. -/
 theorem sqrt_three_gt : (1732 : ℝ) / 1000 < √3 := by
   rw [Real.lt_sqrt (by norm_num)]; norm_num
 
+/-- `√3` is strictly less than `(17321 : ℝ) / 10000`. -/
 theorem sqrt_three_lt : √3 < (17321 : ℝ) / 10000 := by
   rw [Real.sqrt_lt' (by norm_num)]; norm_num
 
+/-- `√3 ^ 2` equals `3`. -/
 theorem sqrt_three_sq : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
 
+/-- `(1267 : ℝ) / 1000` is strictly less than `rStar` and `rStar` is strictly less than `(1268 :
+ℝ) / 1000`. -/
 theorem rStar_bounds : (1267 : ℝ) / 1000 < rStar ∧ rStar < (1268 : ℝ) / 1000 := by
   unfold rStar; constructor <;> linarith [sqrt_three_gt, sqrt_three_lt]
 
+/-- `rStar` is strictly less than `4 / 3`. -/
 theorem rStar_lt_four_thirds : rStar < 4 / 3 := by linarith [rStar_bounds.2]
 
 /-- **Why `γ > √3`**: `(γ + 3)/(γ + 2) < 3 − √3 ⟺ γ > √3` (for `γ > −2`), because
@@ -89,9 +97,13 @@ theorem typeII_window_iff {γ : ℝ} (hγ : -2 < γ) : (γ + 3) / (γ + 2) < rSt
 /-- The range of `(γ, r)` covered by BCGJVY Theorem 1.1: `√3 < γ ≤ 2` and
 `(γ + 3)/(γ + 2) < r < 3 − √3` (`ω > 0` and `r` below the supremum of the profile speeds). -/
 structure Admissible (γ r : ℝ) : Prop where
+  /-- `√3` is strictly less than `γ`. -/
   sqrt3_lt : √3 < γ
+  /-- `γ` is bounded above by `2`. -/
   le_two : γ ≤ 2
+  /-- `(γ + 3) / (γ + 2)` is strictly less than `r`. -/
   typeII : (γ + 3) / (γ + 2) < r
+  /-- `r` is strictly less than `rStar`. -/
   lt_rStar : r < rStar
 
 namespace Admissible
@@ -99,21 +111,28 @@ namespace Admissible
 variable {γ r : ℝ} (h : Admissible γ r)
 include h
 
+/-- `1` is strictly less than `γ`. -/
 theorem one_lt_γ : 1 < γ := by linarith [h.sqrt3_lt, sqrt_three_gt]
 
+/-- `γ` is positive. -/
 theorem γ_pos : 0 < γ := by linarith [h.one_lt_γ]
 
+/-- `1` is strictly less than `r`. -/
 theorem one_lt_r : 1 < r := by
   have h2 : 0 < γ + 2 := by linarith [h.γ_pos]
   have : 1 < (γ + 3) / (γ + 2) := by rw [one_lt_div h2]; linarith
   linarith [h.typeII]
 
+/-- `r` is positive. -/
 theorem r_pos : 0 < r := by linarith [h.one_lt_r]
 
+/-- `r` is strictly less than `4 / 3`. -/
 theorem r_lt_four_thirds : r < 4 / 3 := lt_trans h.lt_rStar rStar_lt_four_thirds
 
+/-- `r` is strictly less than `3 / 2`. -/
 theorem r_lt_three_halves : r < 3 / 2 := by linarith [h.r_lt_four_thirds]
 
+/-- `r` is strictly less than `2`. -/
 theorem r_lt_two : r < 2 := by linarith [h.r_lt_four_thirds]
 
 /-- `ω > 0` (Type II scaling, (2.11a)). -/
@@ -157,6 +176,7 @@ theorem two_lt_ellR : 2 < ellR γ r := by
   rw [div_div, lt_div_iff₀ (mul_pos hr0 hω)]
   linarith
 
+/-- `ellR γ r` is positive. -/
 theorem ellR_pos : 0 < ellR γ r := by linarith [h.two_lt_ellR]
 
 end Admissible
@@ -172,6 +192,7 @@ theorem one_le_R0 {γ r δ : ℝ} (hℓ : 0 ≤ ellR γ r) (hδ : 0 < δ) (hδ1 
 theorem ell_lt : ell < 2 / 3 - 1 / 2 ∧ ell < 1 / 10 := by
   unfold ell; constructor <;> norm_num
 
+/-- `ell` is positive. -/
 theorem ell_pos : 0 < ell := by unfold ell; norm_num
 
 /-- (2.42a): `η̄ − η > 4ωr` gives `λ_η = (c̄_x/4)(η̄ − η) > ω`. -/

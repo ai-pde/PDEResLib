@@ -48,10 +48,12 @@ variable {T : ℝ}
 noncomputable def ext (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) (t : ℝ) : X := u (projIcc 0 T hT t)
 
 omit [NormedSpace ℝ X] in
+/-- If `0 ≤ T`, then `ext hT u` is continuous. -/
 lemma continuous_ext (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) : Continuous (ext hT u) :=
   u.continuous.comp continuous_projIcc
 
 omit [NormedSpace ℝ X] in
+/-- If `0 ≤ T` and `t ∈ Icc 0 T`, then `ext hT u t` equals `u ⟨t, ht⟩`. -/
 lemma ext_of_mem (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) {t : ℝ} (ht : t ∈ Icc 0 T) :
     ext hT u t = u ⟨t, ht⟩ := by
   simp [ext, projIcc_of_mem hT ht]
@@ -61,6 +63,7 @@ variable (hT : 0 ≤ T) (S : ℝ → X →L[ℝ] X) (hSc : Continuous fun p : �
 
 omit [NormedSpace ℝ X] in
 include hN in
+/-- `N` is continuous. -/
 lemma continuous_N : Continuous N :=
   (LipschitzWith.of_dist_le_mul fun a b => by
     rw [dist_eq_norm, dist_eq_norm, NNReal.coe_one, one_mul]; exact hN a b).continuous

@@ -13,10 +13,17 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V s w`. -/
 local notation "R[" s "," w "]" => WeightedBesselPotentialSpace.realSubmodule V s w
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
+/-- Ordered coordinate pairs indexing distinct second-order partial derivatives in dimension
+three. -/
 private abbrev SecondIndex := {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2}
 
 set_option maxHeartbeats 750000 in
@@ -38,6 +45,9 @@ def forwardSquareComponent {s t k b : ℝ} {m₀ : ℝ≥0} (hst : t ≤ s)
 
 set_option maxHeartbeats 625000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `t ≤ s` and `b ≤ derivativeWeight m₀ k a`, then for almost every `x` with respect to `μ`,
+`(forwardSquareComponent hst a hb u x).val.toDistribution` equals `(u.val.component a
+x).toDistribution`. -/
 theorem ae_forwardSquareComponent_distribution {s t k b : ℝ} {m₀ : ℝ≥0} (hst : t ≤ s)
     (a : SpatialDerivative) (hb : b ≤ derivativeWeight m₀ k a) (u : Y[s, m₀, k]) :
     ∀ᵐ x ∂μ, (forwardSquareComponent hst a hb u x).val.toDistribution =
@@ -52,6 +62,9 @@ theorem ae_forwardSquareComponent_distribution {s t k b : ℝ} {m₀ : ℝ≥0} 
 
 set_option maxHeartbeats 625000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `t ≤ s` and `b ≤ k - 2 * (m₀ : ℝ)`, then for almost every `x` with respect to `μ`,
+`(forwardBoundedComponent hst hb u x).val.toDistribution` equals `(u.val.component none
+x).toDistribution`. -/
 theorem ae_forwardBoundedComponent_distribution {s t k b : ℝ} {m₀ : ℝ≥0} (hst : t ≤ s)
     (hb : b ≤ k - 2 * (m₀ : ℝ)) (u : Y[s, m₀, k]) :
     ∀ᵐ x ∂μ, (forwardBoundedComponent hst hb u x).val.toDistribution =
@@ -98,6 +111,7 @@ def pullbackForwardSpatialForm (Q : F →L[ℝ] G →L[ℝ] J →L[ℝ] ℂ)
   let Q' := S.comp ((integrateVelocityForm μ Q).comp A)
   ((ContinuousLinearMap.compL ℝ U (StrongDual ℝ (Lp J 2 μ)) (StrongDual ℝ X)) R).comp Q'
 
+/-- `pullbackForwardSpatialForm Q A B C g u v` equals `(∫ x, Q (A g x) (B u x) (C v x) ∂μ).re`. -/
 theorem pullbackForwardSpatialForm_apply (Q : F →L[ℝ] G →L[ℝ] J →L[ℝ] ℂ)
     (A : E →L[ℝ] Lp F ⊤ μ) (B : U →L[ℝ] Lp G 2 μ) (C : X →L[ℝ] Lp J 2 μ)
     (g : E) (u : U) (v : X) :

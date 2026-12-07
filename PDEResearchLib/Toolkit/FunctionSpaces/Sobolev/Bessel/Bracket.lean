@@ -49,18 +49,23 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 /-- The **Japanese bracket** `⟨ξ⟩ = (1 + ‖ξ‖²)^{1/2}`. -/
 def bracket (ξ : E) : ℝ := Real.sqrt (1 + ‖ξ‖ ^ 2)
 
+/-- `1` is bounded above by the velocity bracket of `ξ`. -/
 theorem one_le_bracket (ξ : E) : 1 ≤ bracket ξ :=
   Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ‖ξ‖])
 
+/-- The velocity bracket of `ξ` is positive. -/
 theorem bracket_pos (ξ : E) : 0 < bracket ξ :=
   zero_lt_one.trans_le (one_le_bracket ξ)
 
+/-- The norm of `ξ` is bounded above by the velocity bracket of `ξ`. -/
 theorem norm_le_bracket (ξ : E) : ‖ξ‖ ≤ bracket ξ :=
   Real.le_sqrt_of_sq_le (by linarith)
 
+/-- `bracket ξ ^ 2` equals `1 + ‖ξ‖ ^ 2`. -/
 theorem bracket_sq (ξ : E) : bracket ξ ^ 2 = 1 + ‖ξ‖ ^ 2 :=
   Real.sq_sqrt (by positivity)
 
+/-- `bracket ξ ^ (2 * s)` equals `(1 + ‖ξ‖ ^ 2) ^ s`. -/
 theorem rpow_bracket_two_mul (ξ : E) (s : ℝ) : bracket ξ ^ (2 * s) = (1 + ‖ξ‖ ^ 2) ^ s := by
   rw [Real.rpow_mul (bracket_pos ξ).le, Real.rpow_two, bracket_sq]
 
@@ -70,9 +75,11 @@ theorem bracket_rpow_eq (ξ : E) (g : ℝ) : bracket ξ ^ g = (1 + ‖ξ‖ ^ 2)
   rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (by positivity)]
   ring_nf
 
+/-- The velocity bracket of `(0 : E)` equals one. -/
 theorem bracket_zero : bracket (0 : E) = 1 := by
   simp [bracket]
 
+/-- The velocity bracket of `-ξ` equals the velocity bracket of `ξ`. -/
 theorem bracket_neg (ξ : E) : bracket (-ξ) = bracket ξ := by
   rw [bracket, bracket, norm_neg]
 
@@ -80,6 +87,7 @@ theorem bracket_neg (ξ : E) : bracket (-ξ) = bracket ξ := by
 theorem bracket_sub_comm (ξ η : E) : bracket (ξ - η) = bracket (η - ξ) := by
   rw [bracket, bracket, norm_sub_rev]
 
+/-- `(bracket : E → ℝ)` is continuous. -/
 theorem continuous_bracket : Continuous (bracket : E → ℝ) :=
   (continuous_const.add (continuous_norm.pow 2)).sqrt
 
@@ -168,6 +176,7 @@ theorem abs_rpow_bracket_sub_le (ξ η : E) {s : ℝ} (hs : 1 ≤ s) :
 
 /-! ### Elementary bounds -/
 
+/-- The velocity bracket of `ξ` is bounded above by `1 + ‖ξ‖`. -/
 theorem bracket_le_one_add (ξ : E) : bracket ξ ≤ 1 + ‖ξ‖ :=
   Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith [norm_nonneg ξ]⟩
 
@@ -176,6 +185,7 @@ theorem norm_lt_bracket (ξ : E) : ‖ξ‖ < bracket ξ := by
   calc ‖ξ‖ = √(‖ξ‖ ^ 2) := (Real.sqrt_sq (norm_nonneg ξ)).symm
     _ < √(1 + ‖ξ‖ ^ 2) := Real.sqrt_lt_sqrt (by positivity) (by linarith)
 
+/-- `1 + ‖ξ‖` is bounded above by `2 * bracket ξ`. -/
 theorem one_add_norm_le_two_bracket (ξ : E) : 1 + ‖ξ‖ ≤ 2 * bracket ξ := by
   linarith [norm_le_bracket ξ, one_le_bracket ξ]
 
@@ -202,16 +212,19 @@ theorem bracket_le_four_mul {ξ η : E} (h : ‖η - ξ‖ ≤ 2) : bracket ξ �
     have := norm_sub_norm_le ξ η; rw [norm_sub_rev] at h; linarith
   linarith [bracket_le_one_add ξ, norm_le_bracket η, one_le_bracket η]
 
+/-- If `‖ξ‖ ≤ 1`, then the velocity bracket of `ξ` is bounded above by `2`. -/
 theorem bracket_le_two_of_norm_le_one {ξ : E} (h : ‖ξ‖ ≤ 1) : bracket ξ ≤ 2 := by
   unfold bracket
   rw [Real.sqrt_le_left (by norm_num)]
   nlinarith [norm_nonneg ξ]
 
+/-- If `1 ≤ ‖ξ‖`, then the velocity bracket of `ξ` is bounded above by `2 * ‖ξ‖`. -/
 theorem bracket_le_two_mul_norm {ξ : E} (h : 1 ≤ ‖ξ‖) : bracket ξ ≤ 2 * ‖ξ‖ := by
   unfold bracket
   rw [Real.sqrt_le_left (by linarith)]
   nlinarith
 
+/-- If `‖ξ‖ ≤ R + 2`, then the velocity bracket of `ξ` is bounded above by `R + 3`. -/
 theorem bracket_le_add_three {ξ : E} {R : ℝ} (h : ‖ξ‖ ≤ R + 2) : bracket ξ ≤ R + 3 := by
   have h0 : 0 ≤ ‖ξ‖ := norm_nonneg ξ
   unfold bracket
@@ -247,18 +260,23 @@ theorem bracket_inv_four_le (ξ : E) : (bracket ξ ^ 4)⁻¹ ≤ 4 * (1 + ‖ξ�
 
 /-! ### Real powers -/
 
+/-- `bracket ξ ^ p` is positive. -/
 theorem bracket_rpow_pos (ξ : E) (p : ℝ) : 0 < bracket ξ ^ p :=
   Real.rpow_pos_of_pos (bracket_pos ξ) p
 
+/-- `bracket ξ ^ p` is nonnegative. -/
 theorem bracket_rpow_nonneg (ξ : E) (p : ℝ) : 0 ≤ bracket ξ ^ p :=
   (bracket_rpow_pos ξ p).le
 
+/-- `bracket ξ ^ n` is nonnegative. -/
 theorem bracket_pow_nonneg (ξ : E) (n : ℕ) : 0 ≤ bracket ξ ^ n :=
   pow_nonneg (bracket_pos ξ).le n
 
+/-- If `a ≤ b`, then `bracket ξ ^ a` is bounded above by `bracket ξ ^ b`. -/
 theorem bracket_rpow_mono {ξ : E} {a b : ℝ} (h : a ≤ b) : bracket ξ ^ a ≤ bracket ξ ^ b :=
   Real.rpow_le_rpow_of_exponent_le (one_le_bracket ξ) h
 
+/-- `bracket ξ ^ g` is bounded above by `bracket ξ ^ (2 * ⌈|g|⌉₊)`. -/
 theorem bracket_rpow_le_pow (ξ : E) (g : ℝ) : bracket ξ ^ g ≤ bracket ξ ^ (2 * ⌈|g|⌉₊) := by
   rw [← Real.rpow_natCast]
   refine Real.rpow_le_rpow_of_exponent_le (one_le_bracket ξ) ?_
@@ -268,17 +286,21 @@ theorem bracket_rpow_le_pow (ξ : E) (g : ℝ) : bracket ξ ^ g ≤ bracket ξ ^
   have h3 := abs_nonneg g
   linarith
 
+/-- `bracket ξ ^ (e + 2)` equals `bracket ξ ^ e * bracket ξ ^ 2`. -/
 theorem bracket_rpow_add_two (ξ : E) (e : ℝ) :
     bracket ξ ^ (e + 2) = bracket ξ ^ e * bracket ξ ^ 2 := by
   rw [Real.rpow_add (bracket_pos ξ), Real.rpow_two]
 
+/-- `bracket ξ ^ (e - 2)` equals `bracket ξ ^ e / bracket ξ ^ 2`. -/
 theorem bracket_rpow_sub_two (ξ : E) (e : ℝ) :
     bracket ξ ^ (e - 2) = bracket ξ ^ e / bracket ξ ^ 2 := by
   rw [Real.rpow_sub (bracket_pos ξ), Real.rpow_two]
 
+/-- `bracket ξ ^ (e - 1)` equals `bracket ξ ^ e / bracket ξ`. -/
 theorem bracket_rpow_sub_one (ξ : E) (e : ℝ) : bracket ξ ^ (e - 1) = bracket ξ ^ e / bracket ξ := by
   rw [Real.rpow_sub (bracket_pos ξ), Real.rpow_one]
 
+/-- `bracket ξ ^ e * (bracket ξ)⁻¹` equals `bracket ξ ^ (e - 1)`. -/
 theorem bracket_rpow_mul_inv (ξ : E) (e : ℝ) :
     bracket ξ ^ e * (bracket ξ)⁻¹ = bracket ξ ^ (e - 1) := by
   rw [Real.rpow_sub (bracket_pos ξ), Real.rpow_one, div_eq_mul_inv]
@@ -305,6 +327,8 @@ theorem bracket_weight_split (ξ : E) (η : ℝ) (n a : ℕ) :
     congr 1; push_cast; ring
   rw [e, inv_pow, inv_pow, mul_assoc, mul_inv_cancel₀ (by positivity), mul_one]
 
+/-- `bracket ξ ^ ((a + b + c + 3) / 2)` equals `bracket ξ ^ ((b + 3) / 2) * bracket ξ ^ (c / 2) *
+bracket ξ ^ (a / 2)`. -/
 theorem bracket_rpow_split (ξ : E) (a b c : ℝ) :
     bracket ξ ^ ((a + b + c + 3) / 2)
       = bracket ξ ^ ((b + 3) / 2) * bracket ξ ^ (c / 2) * bracket ξ ^ (a / 2) := by
@@ -337,6 +361,7 @@ theorem one_add_norm_rpow_le_bracket {p : ℝ} (hp : 0 ≤ p) (ξ : E) :
           ← Real.rpow_mul (by norm_num)]
         ring_nf
 
+/-- If `0 ≤ p`, then `bracket ξ ^ p` is bounded above by `(1 + ‖ξ‖) ^ p`. -/
 theorem bracket_rpow_le_one_add_norm {p : ℝ} (hp : 0 ≤ p) (ξ : E) :
     bracket ξ ^ p ≤ (1 + ‖ξ‖) ^ p :=
   Real.rpow_le_rpow (bracket_pos ξ).le (bracket_le_one_add ξ) hp
@@ -410,9 +435,11 @@ section Calculus
 
 variable {E : Type*} [SeminormedAddCommGroup E]
 
+/-- `fun ξ : E => bracket ξ ^ η` is continuous. -/
 theorem continuous_bracket_rpow (η : ℝ) : Continuous fun ξ : E => bracket ξ ^ η :=
   continuous_bracket.rpow_const fun ξ => Or.inl (bracket_pos ξ).ne'
 
+/-- `fun ξ : E => ENNReal.ofReal (bracket ξ ^ η)` is measurable. -/
 theorem measurable_ofReal_bracket [MeasurableSpace E] [OpensMeasurableSpace E] (η : ℝ) :
     Measurable fun ξ : E => ENNReal.ofReal (bracket ξ ^ η) :=
   ENNReal.measurable_ofReal.comp (continuous_bracket_rpow η).measurable
@@ -446,9 +473,11 @@ theorem bracket_pow_mul_exp_le (N : ℕ) {b : ℝ} (hb : 0 < b) : ∃ K : ℝ, 0
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+/-- `(bracket : E → ℝ)` is smooth. -/
 theorem contDiff_bracket : ContDiff ℝ ∞ (bracket : E → ℝ) :=
   (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun ξ => by positivity
 
+/-- `fun ξ : E => bracket ξ ^ e` is smooth. -/
 theorem contDiff_bracket_rpow (e : ℝ) : ContDiff ℝ ∞ fun ξ : E => bracket ξ ^ e :=
   contDiff_bracket.rpow_const_of_ne fun ξ => (bracket_pos ξ).ne'
 

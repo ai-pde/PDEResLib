@@ -82,6 +82,8 @@ theorem eHolderNorm_le_interp (hf : IsPeriodic f) (hc : ContDiff ℝ 1 f) (hα :
     _ = (2 * M) ^ (1 - (α : ℝ)) * L ^ (α : ℝ) * dist x y ^ (α : ℝ) := by
         rw [Real.mul_rpow hL dist_nonneg]; ring
 
+/-- A continuously differentiable periodic function is Hölder continuous in the indicated exponent
+range. -/
 theorem IsPeriodic.memHolder (hf : IsPeriodic f) (hc : ContDiff ℝ 1 f) (hα : α ≤ 1) :
     MemHolder α f :=
   eHolderNorm_ne_top.1 (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (eHolderNorm_le_interp hf hc hα))
@@ -141,6 +143,8 @@ theorem ofReal_abs_le_eHolderNorm_of_integral_eq_zero {n : ℕ} {f : (Fin (n + 1
   obtain ⟨x₀, hx₀⟩ : ∃ x₀, f x₀ = 0 := intermediate_value_univ y₁ y₂ hc ⟨hy₁, hy₂⟩
   exact ofReal_abs_le_eHolderNorm_of_eq_zero hf hx₀ x
 
+/-- Assume `f` is periodic, `f` is continuous, and `∫ x, f x ∂(vol (Fin (n + 1))) = 0`. Then the
+nonnegative extended-real value of `supNorm f` is bounded above by `eHolderNorm α f`. -/
 theorem ofReal_supNorm_le_eHolderNorm_of_integral_eq_zero {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℝ}
     (hf : IsPeriodic f) (hc : Continuous f) (h0 : ∫ x, f x ∂(vol (Fin (n + 1))) = 0) :
     ENNReal.ofReal (supNorm f) ≤ eHolderNorm α f := by
@@ -206,6 +210,7 @@ theorem eHolderNorm_mul_le (hf : IsPeriodic f) (hfc : Continuous f) (hg : IsPeri
       rw [this, hzero g f h0 hgb]; exact bot_le
     · rw [hF, ENNReal.top_mul (hne g h0)]; simp
 
+/-- `eHolderNorm α (fun x => f (x + x₀))` equals `eHolderNorm α f`. -/
 theorem eHolderNorm_comp_add (f : (Fin d → ℝ) → ℝ) (x₀ : Fin d → ℝ) :
     eHolderNorm α (fun x => f (x + x₀)) = eHolderNorm α f := by
   have key : ∀ C, HolderWith C α (fun x => f (x + x₀)) ↔ HolderWith C α f := by

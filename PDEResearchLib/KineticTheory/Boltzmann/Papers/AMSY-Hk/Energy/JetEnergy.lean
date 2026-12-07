@@ -16,6 +16,8 @@ def WeightedJet.energy {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : WeightedJet s m
   ‖f.component none‖ ^ 2 + ∑ ij : {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2},
     ‖f.component (some (.inr ij))‖ ^ 2
 
+/-- If `a = b`, then `((h ▸ u : WeightedBesselPotentialSpace (Vel 3) ℂ s b 2)).toDistribution`
+equals `u.toDistribution`. -/
 private theorem toDistribution_weight_cast {s a b : ℝ} (h : a = b)
     (u : WeightedBesselPotentialSpace (Vel 3) ℂ s a 2) :
     ((h ▸ u : WeightedBesselPotentialSpace (Vel 3) ℂ s b 2)).toDistribution =
@@ -23,6 +25,8 @@ private theorem toDistribution_weight_cast {s a b : ℝ} (h : a = b)
   subst b
   rfl
 
+/-- If `a = b`, then the norm of `(h ▸ u : WeightedBesselPotentialSpace (Vel 3) ℂ s b 2)` equals
+the norm of `u`. -/
 private theorem norm_weight_cast {s a b : ℝ} (h : a = b)
     (u : WeightedBesselPotentialSpace (Vel 3) ℂ s a 2) :
     ‖(h ▸ u : WeightedBesselPotentialSpace (Vel 3) ℂ s b 2)‖ = ‖u‖ := by
@@ -31,6 +35,9 @@ private theorem norm_weight_cast {s a b : ℝ} (h : a = b)
 
 set_option maxHeartbeats 1500000 in
 set_option synthInstance.maxHeartbeats 130000 in
+/-- There exists `D : ℝ` such that `D` is nonnegative and for every `(f : WeightedJet s m₀ k) (i :
+Fin 3)`, the squared norm of `f.component (some (.inl i))` is bounded above by `D * (‖f.component
+none‖ ^ 2 + ‖f.component (some (.inr ⟨(i, i), le_rfl⟩))‖ ^ 2)`. -/
 private theorem exists_norm_sq_first_le {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (f : WeightedJet s m₀ k) (i : Fin 3),
       ‖f.component (some (.inl i))‖ ^ 2 ≤ D *

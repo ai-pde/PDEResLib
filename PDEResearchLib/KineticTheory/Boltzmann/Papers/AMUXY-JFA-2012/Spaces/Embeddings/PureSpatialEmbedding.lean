@@ -12,12 +12,19 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "Idx" => PhaseMultiIndex 3 3
+/-- The derivative index set of spatial order at most two and velocity order zero. -/
 local notation "I" => derivativeOrders 2 0
+/-- The constant unit weight on phase space for every derivative component. -/
 private abbrev unitPhaseWeight : PhaseWeight 3 3 := fun _ => ContinuousWeight.one ⊤
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
+/-- For a JFA collision kernel, the slice dissipation controls the integral of $|f|^2$ with
+velocity weight $\langle v\rangle^{\gamma+2s}$. -/
 private theorem exists_phaseWeightedSq_le_sliceDissipation {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ {f : Phase → ℝ}, Measurable f →
@@ -47,11 +54,15 @@ private theorem exists_phaseWeightedSq_le_sliceDissipation {K : CollisionKernel 
   rw [hE]
   exact h _ (hf.comp (measurable_const.prodMk measurable_id))
 
+/-- The zeroth phase-cutoff component evaluated at position zero and velocity `z.2`. -/
 private def velocityCutoff (n : ℕ) (z : Phase) : ℝ := phaseCutoffDerivatives n 0 (0, z.2)
 
+/-- `velocityCutoff n` is smooth. -/
 private theorem contDiff_velocityCutoff (n : ℕ) : ContDiff ℝ ∞ (velocityCutoff n) :=
   (contDiff_phaseCutoffDerivatives n 0).comp (contDiff_const.prodMk contDiff_snd)
 
+/-- For each `n`, the velocity cutoff vanishes outside a compact set of velocities, uniformly in
+the spatial variable. -/
 private theorem velocityCutoff_eq_zero_of_notMem (n : ℕ) :
     ∃ S : Set V, IsCompact S ∧ ∀ z : Phase, z.2 ∉ S → velocityCutoff n z = 0 := by
   have hc := hasCompactSupport_phaseCutoffDerivatives n 0
@@ -59,6 +70,8 @@ private theorem velocityCutoff_eq_zero_of_notMem (n : ℕ) :
     fun z hz => Function.notMem_support.mp fun h => hz ?_⟩
   exact ⟨(0, z.2), subset_tsupport _ h, rfl⟩
 
+/-- There exists `A₀ L : ℝ≥0` such that `(∀ n z, |velocityCutoff n z| ≤ A₀)` and for every `n x`,
+`(fun v : V => velocityCutoff n (x, v))` is Lipschitz with constant `L`. -/
 private theorem exists_velocityCutoff_bounds :
     ∃ A₀ L : ℝ≥0, (∀ n z, |velocityCutoff n z| ≤ A₀) ∧
       ∀ n x, LipschitzWith L (fun v : V => velocityCutoff n (x, v)) := by
@@ -77,6 +90,8 @@ private theorem exists_velocityCutoff_bounds :
     have h := (hL n).dist_le_mul ((0, v) : Phase) (0, w)
     simpa only [Real.dist_eq, Prod.dist_eq, dist_self, max_eq_right dist_nonneg] using h
 
+/-- Multiplication by the velocity cutoff preserves the weak phase derivative identities under the
+indicated derivative-index hypotheses. -/
 private theorem velocityCutoff_weakDerivatives {D : Idx → Phase → ℝ}
     (hD : HasPhaseWeakDerivatives I D) (n : ℕ) :
     HasPhaseWeakDerivatives I (fun a => velocityCutoff n * D a) := by
@@ -104,6 +119,8 @@ private theorem velocityCutoff_weakDerivatives {D : Idx → Phase → ℝ}
     rw [Pi.add_apply, Pi.single_eq_same] at hh
     omega
 
+/-- If `f` is measurable and `(∫⁻ z : Phase, ENNReal.ofReal (bracket z.2 ^ b * f z ^ 2)) ≠ ⊤`,
+then `velocityCutoff n * f` belongs to $L^2$ with respect to `volume`. -/
 private theorem memLp_velocityCutoff {f : Phase → ℝ} (hf : Measurable f)
     (b : ℝ) (hfin : (∫⁻ z : Phase, ENNReal.ofReal (bracket z.2 ^ b * f z ^ 2)) ≠ ⊤)
     (n : ℕ) : MemLp (velocityCutoff n * f) 2 volume := by
@@ -141,6 +158,7 @@ private theorem memLp_velocityCutoff {f : Phase → ℝ} (hf : Measurable f)
   rw [htop, ENNReal.top_pow (by decide : (2 : ℕ) ≠ 0)] at hle
   exact (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin) (top_le_iff.mp hle)
 
+/-- The map `fun k => velocityCutoff k n` converges to `1` at infinity. -/
 private theorem tendsto_velocityCutoff (n : Phase) :
     Tendsto (fun k => velocityCutoff k n) atTop (𝓝 1) := by
   have h := (tendsto_phaseCutoffCorrection (0 : Idx) (0, n.2)).add_const 1

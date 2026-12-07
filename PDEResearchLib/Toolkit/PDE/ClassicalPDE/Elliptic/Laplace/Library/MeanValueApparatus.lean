@@ -432,6 +432,7 @@ section DimOne
 
 open Laplace.LiouvilleEuclidean EuclideanLine
 
+/-- The real Euclidean space of dimension `1`. -/
 local notation "E1" => EuclideanSpace ℝ (Fin 1)
 
 end DimOne
@@ -489,6 +490,7 @@ open GeneralizedDivergenceStandalone Laplace.LiouvilleEuclidean Laplace.BallEucl
 
 section DimOne
 
+/-- The real Euclidean space of dimension `1`. -/
 local notation "E1" => EuclideanSpace ℝ (Fin 1)
 
 end DimOne
@@ -632,6 +634,7 @@ end OneDim
 
 section DimOne
 
+/-- The real Euclidean space of dimension `1`. -/
 local notation "E1" => EuclideanSpace ℝ (Fin 1)
 
 end DimOne

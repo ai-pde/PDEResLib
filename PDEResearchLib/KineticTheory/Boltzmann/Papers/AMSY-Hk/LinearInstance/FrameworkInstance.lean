@@ -14,13 +14,18 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace ForwardFormInstances
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "E[" m "," k "]" => forwardEnergySubmodule 0 m k
+/-- The forward trial space `ForwardTrialSpace m k`. -/
 local notation "V[" m "," k "]" => ForwardTrialSpace m k
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
   WeightedJet.realSubmoduleCompleteSpace
 
+/-- If `Q` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`, then the map `fun t => -Q
+t + A` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`. -/
 theorem memLp_forward_gardingForm {F : Type*} [NormedAddCommGroup F] {T : ℝ}
     {Q : ℝ → F} (hQ : MemLp Q 2 (volume.restrict (Ioo 0 T))) (A : F) :
     MemLp (fun t => -Q t + A) 2 (volume.restrict (Ioo 0 T)) := by
@@ -28,6 +33,8 @@ theorem memLp_forward_gardingForm {F : Type*} [NormedAddCommGroup F] {T : ℝ}
     isFiniteMeasure_restrict.mpr (by simp [Real.volume_Ioo])
   exact hQ.neg.add (memLp_const A)
 
+/-- If `G` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`, then the map `fun t => Q
+(G t) + A` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`. -/
 private theorem memLp_map_add_const {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {T : ℝ} {G : ℝ → E} (hG : MemLp G 2 (volume.restrict (Ioo 0 T)))
@@ -55,6 +62,8 @@ theorem memLp_forwardCollisionInTime {K : CollisionKernel 3} {s γ k T : ℝ} {m
   refine MemLp.ae_eq ?_ h
   exact ae_of_all _ fun _ => rfl
 
+/-- If `G` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`, then `fun t => 2 * A * ‖G
+t‖ ^ 2` is integrable on `Ioo 0 T`. -/
 private theorem integrable_forwardGardingCoeff {W : Type*} [NormedAddCommGroup W]
     {G : ℝ → W} {T A : ℝ} (hG : MemLp G 2 (volume.restrict (Ioo 0 T))) :
     IntegrableOn (fun t => 2 * A * ‖G t‖ ^ 2) (Ioo 0 T) :=
@@ -71,6 +80,8 @@ theorem integrable_forwardCollisionCoeff {s γ k T A : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 825000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The localized forward form satisfies the diagonal Gårding lower bound with an energy-norm
+error. -/
 theorem forward_gardingForm_diagonal {s γ k a β D M c T rate : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hs₁ : s ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ / 2 ≤ 3 * (m₀ : ℝ))
     (R : ℕ) (hk : 0 ≤ k - 2 * m₀) (hG : ForwardGardingBound hs hs₁ hγ hγ₁ R hk a β D M c)
@@ -124,6 +135,7 @@ def assembleForwardData {V W H : Type*}
 
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Linear evolution data on the forward trial, form, and pivot spaces. -/
 abbrev ForwardEvolutionData (s γ k : ℝ) (m₀ : ℝ≥0) :=
   @LinearEvolutionData V[m₀, k] W[s, γ, m₀, k] E[m₀, k]
     (forwardTrialNorm m₀ k) (forwardTrialInner m₀ k) inferInstance
@@ -142,6 +154,8 @@ def ForwardDataMatches {V W H : Type*}
   P.T = T ∧ P.incVW = I ∧ P.incWH = L ∧ P.skewConst = 0 ∧ P.skewForm = S ∧
     P.gardingConst = c ∧ P.gardingCoeff = C ∧ P.gardingForm = A
 
+/-- The prescribed inclusions and forms assemble into forward linear evolution data satisfying the
+matching conditions. -/
 private theorem exists_assembleForwardData {V W H : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
@@ -160,6 +174,8 @@ private theorem exists_assembleForwardData {V W H : Type*}
 
 set_option maxHeartbeats 1900000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The prescribed inclusions and forms assemble into forward linear evolution data satisfying the
+matching conditions. -/
 private theorem exists_forwardDataOfForms {s γ k : ℝ} {m₀ : ℝ≥0} {T c : ℝ}
     (hT : 0 < T) (hc : 0 < c)
     (I : V[m₀, k] →L[ℝ] W[s, γ, m₀, k])

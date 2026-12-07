@@ -92,6 +92,7 @@ def toSpatialWeight : KineticTheory.Implosion.SpatialWeight where
   deriv_le := w.iteratedFDeriv_le_rpow
   log_deriv := w.log_deriv_bound
 
+/-- `w.toSpatialWeight.φ` equals `w.field`. -/
 @[simp] theorem toSpatialWeight_φ : w.toSpatialWeight.φ = w.field := rfl
 
 end FluidEquations.CompressibleEuler.Implosion.LinearStability.Phi1Weight
@@ -146,6 +147,7 @@ def reSt5 : St5 →L[ℝ] Vel 3 × ℝ × ℝ :=
 /-- A `ℂ⁵`-valued field as a real macro field (real parts). -/
 def st5ToMacro (W : R3 → St5) : MacroField := fun X => reSt5 (W X)
 
+/-- `reSt5 (embL t)` equals `t`. -/
 theorem reSt5_embL (t : Vel 3 × ℝ × ℝ) : reSt5 (embL t) = t := by
   obtain ⟨U, p, b⟩ := t
   simp only [reSt5, ContinuousLinearMap.prod_apply, Prod.mk.injEq]
@@ -158,6 +160,7 @@ theorem reSt5_embL (t : Vel 3 × ℝ × ℝ) : reSt5 (embL t) = t := by
   · simp [compL,
       embL_4]
 
+/-- `st5ToMacro (macroToSt5 W)` equals `W`. -/
 @[simp] theorem st5ToMacro_macroToSt5 (W : MacroField) : st5ToMacro (macroToSt5 W) = W :=
   funext fun X => reSt5_embL (W X)
 
@@ -213,12 +216,16 @@ theorem lsLapIter_eq {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (k : ℕ) :
     exact lap_eq_laplacian
       (FluidEquations.CompressibleEuler.Implosion.LinearStability.contDiff_lapIter k hW)
 
+/-- If `W` is smooth, then `FluidEquations.CompressibleEuler.Implosion.LinearStability.lapIter k
+(macroToSt5 W)` equals `macroToSt5 (KineticTheory.Implosion.lapIter k W)`. -/
 theorem lsLapIter_macroToSt5 {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ) :
     FluidEquations.CompressibleEuler.Implosion.LinearStability.lapIter k (macroToSt5 W) =
       macroToSt5 (KineticTheory.Implosion.lapIter k W) := by
   rw [lsLapIter_eq (W := macroToSt5 W) (embL.contDiff.comp hW)]
   exact Background.FMAux.lapIter_clm embL hW k
 
+/-- If `g` is differentiable at `Y`, then `fderiv ℝ (fun Z => L (g Z)) Y v` equals `L (fderiv ℝ g
+Y v)`. -/
 theorem fderiv_clm_apply' {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (L : (Vel 3 × ℝ × ℝ) →L[ℝ] G) {g : Vel 3 → Vel 3 × ℝ × ℝ} {Y : Vel 3}
     (hg : DifferentiableAt ℝ g Y) (v : Vel 3) :
@@ -312,6 +319,8 @@ theorem l2Inner_macroToSt5 (η : ℝ) (A B : MacroField) :
   rw [Complex.ofReal_mul, macroToSt5, macroToSt5, wInner_embL]
   rfl
 
+/-- Assume `φ` is continuous, `A` is smooth, `B` is smooth, and `B` has compact support. Then `fun
+X => φ X ^ (2 * n) * bracket X ^ η * topPair n A B X` is integrable. -/
 theorem integrable_topPair {φ : R3 → ℝ} (hφ : Continuous φ) (η : ℝ) {A B : MacroField}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) (hBc : HasCompactSupport B) (n : ℕ) :
     Integrable fun X => φ X ^ (2 * n) * bracket X ^ η * topPair n A B X := by
@@ -340,6 +349,8 @@ theorem integrable_topPair {φ : R3 → ℝ} (hφ : Continuous φ) (η : ℝ) {A
           (hasCompactSupport_pd hLBc i)
   simpa [← Complex.ofReal_mul] using hC.re
 
+/-- Assume `A` is continuous, `B` is continuous, and `B` has compact support. Then `fun X =>
+bracket X ^ η * macroPair id id A B X` is integrable. -/
 theorem integrable_macroPair (η : ℝ) {A B : MacroField} (hA : Continuous A) (hB : Continuous B)
     (hBc : HasCompactSupport B) :
     Integrable fun X => bracket X ^ η * macroPair id id A B X := by
@@ -368,6 +379,8 @@ theorem XnInner_eq_re_xInner (Wt : SpatialWeight) {n : ℕ} (hn : 1 ≤ n) (η �
     ((integrable_macroPair η hA.continuous hB.continuous hBc).const_mul ϖ)]
   congr 1; funext X; ring
 
+/-- `XnInner Wt 0 η ϖ A B` equals `(1 + ϖ) * RCLike.re (l2Inner η (macroToSt5 A) (macroToSt5 B))`.
+-/
 theorem XnInner_zero_eq (Wt : SpatialWeight) (η ϖ : ℝ) (A B : MacroField) :
     XnInner Wt 0 η ϖ A B = (1 + ϖ) * RCLike.re (l2Inner η (macroToSt5 A) (macroToSt5 B)) := by
   rw [l2Inner_macroToSt5, RCLike.re_to_complex, Complex.ofReal_re, ← integral_const_mul]
@@ -403,11 +416,14 @@ theorem XnNorm_st5ToMacro {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weig
   rw [← h]
   exact Real.sqrt_sq (norm_nonneg _)
 
+/-- `(st5ToMacro W X).1` equals `WithLp.toLp 2 fun i => (W X (uIdx i)).re`. -/
 theorem st5ToMacro_fst (W : R3 → St5) (X : R3) :
     (st5ToMacro W X).1 = WithLp.toLp 2 fun i => (W X (uIdx i)).re := rfl
 
+/-- `(st5ToMacro W X).2.1` equals `(W X 3).re`. -/
 theorem st5ToMacro_snd_fst (W : R3 → St5) (X : R3) : (st5ToMacro W X).2.1 = (W X 3).re := rfl
 
+/-- `(st5ToMacro W X).2.2` equals `(W X 4).re`. -/
 theorem st5ToMacro_snd_snd (W : R3 → St5) (X : R3) : (st5ToMacro W X).2.2 = (W X 4).re := rfl
 
 /-- The real part of a radial `ℂ⁵` field is a radial macro field. -/

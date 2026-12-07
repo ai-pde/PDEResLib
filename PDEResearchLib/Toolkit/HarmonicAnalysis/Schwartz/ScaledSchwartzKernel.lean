@@ -37,10 +37,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) : 𝓢(V, ℂ) :=
   toolkit_unfold% (_root_.Library.FourierSchwartz.scaledKernel_ref m hN)
 
+/-- If `0 < N`, then `scaledKernel m hN x` equals `((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m :
+𝓢(V, ℂ)) (N • x)`. -/
 theorem scaledKernel_apply (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (x : V) :
     scaledKernel m hN x = ((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m : 𝓢(V, ℂ)) (N • x) :=
   _root_.Library.FourierSchwartz.scaledKernel_apply m hN x
 
+/-- `𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ` equals `m ξ`. -/
 theorem fourier_fourierInv_apply (m : 𝓢(V, ℂ)) (ξ : V) :
     𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ = m ξ :=
   _root_.Library.FourierSchwartz.fourier_fourierInv_apply_ref m ξ

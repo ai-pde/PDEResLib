@@ -35,6 +35,8 @@ theorem exists_weak_subseq_of_bounded {E : Type*} [NormedAddCommGroup E] [InnerP
     exact ⟨s, a, hs, fun y => hlim.inner tendsto_const_nhds⟩
   · exact bounded_seq_weak_subseq_in_hilbert hfin hb
 
+/-- A bounded sequence in time-dependent `L²` has a subsequence converging weakly against every
+test vector. -/
 theorem exists_weak_subseq_L2 {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [CompleteSpace X] [TopologicalSpace.SeparableSpace X] [Nontrivial X] {T : ℝ} (hT : 0 < T)
     {x : ℕ → Lp X 2 (volume.restrict (Ioc (0 : ℝ) T))} {C : ℝ} (hb : ∀ n, ‖x n‖ ≤ C) :
@@ -48,12 +50,16 @@ theorem exists_weak_subseq_L2 {X : Type*} [NormedAddCommGroup X] [InnerProductSp
     Lp.SecondCountableTopology
   exact exists_weak_subseq_of_bounded hb
 
+/-- Weak convergence against inner products implies convergence under every continuous linear
+functional. -/
 theorem tendsto_clm_of_weak {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {x : ℕ → E} {a : E}
     (h : ∀ y, Tendsto (fun k => ⟪x k, y⟫) atTop (𝓝 ⟪a, y⟫)) (ℓ : E →L[ℝ] ℝ) :
     Tendsto (fun k => ℓ (x k)) atTop (𝓝 (ℓ a)) :=
   clm_tendsto_of_weak ℓ h
 
+/-- Pairing pointwise with a square-integrable dual-valued function and integrating defines a
+continuous linear functional on `L²`. -/
 theorem exists_clm_integral {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {T : ℝ}
     (g : ℝ → StrongDual ℝ X) (hg : MemLp g 2 (volume.restrict (Ioc (0 : ℝ) T))) :
     ∃ ℓ : Lp X 2 (volume.restrict (Ioc (0 : ℝ) T)) →L[ℝ] ℝ,

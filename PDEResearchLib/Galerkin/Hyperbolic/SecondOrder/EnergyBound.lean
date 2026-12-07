@@ -23,6 +23,7 @@ open PDEResLib (GelfandTriple)
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
+/-- Evaluating the form on two Galerkin sums expands both arguments in the Galerkin basis. -/
 private theorem form_approx' {G : GelfandTriple V H} (B : Basis G) (L : V →L[ℝ] V →L[ℝ] ℝ) {m : ℕ}
     (d e : Fin m → ℝ) :
     L (B.approx d) (B.approx e) = ∑ j, ∑ k, d j * e k * L (B.w j) (B.w k) := by
@@ -174,6 +175,8 @@ private theorem energy_explicit {G : GelfandTriple V H} (B : Basis G)
         exact hgr.trans (mul_le_mul hexp hδD (by linarith) (Real.exp_pos _).le)
     _ = _ := by ring
 
+/-- A uniform norm bound on the closed time interval gives an `L²` bound with the square root of
+the measure of the interval. -/
 private lemma norm_toLp_le {E : Type*} [NormedAddCommGroup E] {z : ℝ → E} (hz : Continuous z)
     {T R : ℝ} (hR : 0 ≤ R) (h : ∀ t ∈ Icc 0 T, ‖z t‖ ≤ R) :
     ‖(memLp_of_continuous_Ioc hz T).toLp z‖ ≤

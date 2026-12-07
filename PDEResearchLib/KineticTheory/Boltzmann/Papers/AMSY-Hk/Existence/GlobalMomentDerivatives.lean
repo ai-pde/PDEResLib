@@ -10,6 +10,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- A compactly supported test dilated with a prefactor of degree at most two
@@ -37,6 +38,7 @@ theorem exists_norm_secondDerivative_dilation_le (φ : 𝓢(V, ℂ)) {j : ℕ} (
         simpa using SchwartzMap.le_seminorm ℝ 0 2 φ (r⁻¹ • v)) (by positivity)
     _ ≤ C := mul_le_of_le_one_left (apply_nonneg _ _) hp
 
+/-- `Landau.cutoff 0 (((R : ℝ) + 1)⁻¹ • v)` equals `Landau.cutoff R v`. -/
 private theorem cutoff_rescale (R : ℕ) (v : V) :
     Landau.cutoff 0 (((R : ℝ) + 1)⁻¹ • v) = Landau.cutoff R v := by
   unfold Landau.cutoff

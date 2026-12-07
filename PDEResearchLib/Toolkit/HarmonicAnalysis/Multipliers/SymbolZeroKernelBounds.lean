@@ -49,14 +49,19 @@ theorem natCast_le_infty (n : ℕ) : ((n : ℕ) : ℕ∞ω) ≤ ∞ :=
 
 /-! ### Linearity, differentiability and derivative of `𝓕⁻` -/
 
+/-- If `f` is integrable and `g` is integrable, then the inverse Fourier transform of `f + g`
+equals `𝓕⁻ f + 𝓕⁻ g`. -/
 theorem fourierInv_add {f g : V → E} (hf : Integrable f) (hg : Integrable g) :
     𝓕⁻ (f + g) = 𝓕⁻ f + 𝓕⁻ g :=
   _root_.Library.SymbolZeroKernel.fourierInv_add hf hg
 
+/-- If `f` is integrable and `g` is integrable, then the inverse Fourier transform of `f - g`
+equals `𝓕⁻ f - 𝓕⁻ g`. -/
 theorem fourierInv_sub {f g : V → E} (hf : Integrable f) (hg : Integrable g) :
     𝓕⁻ (f - g) = 𝓕⁻ f - 𝓕⁻ g :=
   _root_.Library.SymbolZeroKernel.fourierInv_sub hf hg
 
+/-- If `f` is continuous and `f` has compact support, then `𝓕⁻ f` is differentiable. -/
 theorem differentiable_fourierInv_of_hasCompactSupport {f : V → E} (hf : Continuous f)
     (hc : HasCompactSupport f) : Differentiable ℝ (𝓕⁻ f) :=
   _root_.Library.SymbolZeroKernel.differentiable_fourierInv_of_hasCompactSupport hf hc

@@ -13,8 +13,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
 set_option maxHeartbeats 900000 in
@@ -100,6 +103,7 @@ theorem gaussianPhysicalCollisionMoment_eq_polynomial {K : CollisionKernel 3}
       (ae_of_all _ fun x => (χ.norm_coe_le_norm x).trans UnitAddTorus.mFourier_norm.le)
   exact integral_add (hi _ hA) (hi _ h₂)
 
+/-- `Q (u + μ) u + L u - (Q μ v + L v)` equals `Q (u + μ) (u - v) + L (u - v) + Q u v`. -/
 private theorem affine_collision_difference {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (Q : E →L[ℝ] E →L[ℝ] ℂ) (L : E →L[ℝ] ℂ) (μ u v : E) :
@@ -110,6 +114,8 @@ private theorem affine_collision_difference {E : Type*}
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The phase collision moment with a Maxwellian in the left slot agrees with the physical
+velocity representative formulation. -/
 private theorem phase_maxwellian_collision_left {K : CollisionKernel 3} {s γ w : ℝ}
     {B : ℝ≥0} (hK : NonCutoff.HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

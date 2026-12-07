@@ -53,6 +53,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
 
 /-! ### Continuity of `𝓕⁻` of an integrable function -/
 
+/-- If `f` is integrable, then the inverse Fourier transform of `f` is continuous. -/
 theorem continuous_fourierInv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : V → E}
     (hf : Integrable f) : Continuous (𝓕⁻ f) :=
   _root_.Library.FourierCutoffApproxIdentity.continuous_fourierInv hf
@@ -90,6 +91,7 @@ theorem exists_isSymbolZero_profileDiv (N : ℕ) :
   simp only [AnnularCutoff.IsProfile.iffMigrated, SymbolClassZero.IsSymbolZero.iffMigrated] at *
   exact _root_.Library.FourierCutoffApproxIdentity.exists_isSymbolZero_profileDiv hη N
 
+/-- If `0 < ε`, then `(fun w : V => η (‖w‖ / ε))` is smooth. -/
 theorem contDiff_profileDiv {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (fun w : V => η (‖w‖ / ε)) := by
   simp only [AnnularCutoff.IsProfile.iffMigrated] at *

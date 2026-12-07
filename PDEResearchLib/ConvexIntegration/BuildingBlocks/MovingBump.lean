@@ -35,13 +35,16 @@ namespace ConvexIntegration
 
 /-- A smooth one-dimensional profile supported in `(0, 1)` (no mean or `L²` normalization). -/
 structure IsBumpProfile (φ : ℝ → ℝ) : Prop where
+  /-- `φ` is smooth. -/
   smooth : ContDiff ℝ ∞ φ
+  /-- For every `s`, if `φ s` is nonzero, then `s` belongs to `Ioo (0 : ℝ) 1`. -/
   support : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1
 
 namespace IsBumpProfile
 
 variable {φ : ℝ → ℝ}
 
+/-- If `φ` is a bump profile, then `_root_.deriv φ` is a bump profile. -/
 theorem deriv (h : IsBumpProfile φ) : IsBumpProfile (_root_.deriv φ) := by
   refine ⟨?_, ?_⟩
   · have h' : ContDiff ℝ (((⊤ : ℕ∞) : WithTop ℕ∞) + 1) φ := by simpa using h.smooth
@@ -71,6 +74,7 @@ theorem deriv (h : IsBumpProfile φ) : IsBumpProfile (_root_.deriv φ) := by
       have hmem : s ∈ closure (Ioi (1 : ℝ)) := by rw [closure_Ioi]; exact hle
       exact hs ((hclosed.closure_subset_iff.2 fun y hy => hzero y (Or.inr hy)) hmem)
 
+/-- If `φ` is a bump profile, then `_root_.deriv^[k] φ` is a bump profile. -/
 theorem iterate_deriv (h : IsBumpProfile φ) (k : ℕ) : IsBumpProfile (_root_.deriv^[k] φ) := by
   induction k with
   | zero => simpa using h
@@ -78,6 +82,7 @@ theorem iterate_deriv (h : IsBumpProfile φ) (k : ℕ) : IsBumpProfile (_root_.d
     rw [Function.iterate_succ_apply']
     exact ih.deriv
 
+/-- If `φ` is a bump profile, then `φ` is continuous. -/
 theorem continuous (h : IsBumpProfile φ) : Continuous φ := h.smooth.continuous
 
 /-- A bump profile is bounded. -/
@@ -92,6 +97,7 @@ theorem exists_bound (h : IsBumpProfile φ) : ∃ K, 0 ≤ K ∧ ∀ s, |φ s| �
 
 end IsBumpProfile
 
+/-- `P.φ` is a bump profile. -/
 theorem Profile.isBumpProfile (P : Profile) : IsBumpProfile P.φ := ⟨P.smooth, P.support_subset⟩
 
 variable {d : ℕ}
@@ -108,6 +114,8 @@ section helpers
 
 variable {φ ψ : ℝ → ℝ} {μ : ℝ}
 
+/-- Assume `φ` is a bump profile, `2 ≤ μ`, and the derivative of `g` at `t` is `g'`. Then the
+derivative of `fun s => pbump μ φ (g s)` at `t` is `μ * pbump μ (deriv φ) (g t) * g'`. -/
 private lemma hasDerivAt_pbump_comp (hφ : IsBumpProfile φ) (hμ : 2 ≤ μ) {g : ℝ → ℝ}
     {g' t : ℝ} (hg : HasDerivAt g g' t) :
     HasDerivAt (fun s => pbump μ φ (g s)) (μ * pbump μ (deriv φ) (g t) * g') t := by
@@ -116,12 +124,16 @@ private lemma hasDerivAt_pbump_comp (hφ : IsBumpProfile φ) (hμ : 2 ≤ μ) {g
   rw [pbump.deriv_eq hφ.smooth hφ.support hμ] at hd
   exact hd.comp t hg
 
+/-- `gbump ψs μ lam c x` equals `pbump μ (ψs i) (lam * x i - c i) * ∏ k ∈ Finset.univ.erase i,
+pbump μ (ψs k) (lam * x k - c k)`. -/
 private lemma gbump_eq_mul_prod_erase (ψs : Fin d → ℝ → ℝ) (μ lam : ℝ) (c x : Fin d → ℝ)
     (i : Fin d) :
     gbump ψs μ lam c x = pbump μ (ψs i) (lam * x i - c i)
       * ∏ k ∈ Finset.univ.erase i, pbump μ (ψs k) (lam * x k - c k) :=
   (Finset.mul_prod_erase _ _ (Finset.mem_univ i)).symm
 
+/-- `gbump (Function.update φs i ψ) μ lam c x` equals `pbump μ ψ (lam * x i - c i) * ∏ k ∈
+Finset.univ.erase i, pbump μ (φs k) (lam * x k - c k)`. -/
 private lemma gbump_update (φs : Fin d → ℝ → ℝ) (ψ : ℝ → ℝ) (μ lam : ℝ) (c x : Fin d → ℝ)
     (i : Fin d) :
     gbump (Function.update φs i ψ) μ lam c x = pbump μ ψ (lam * x i - c i)
@@ -161,6 +173,9 @@ private lemma integral_Ico_comp_mul {F : ℝ → ℝ} (hF : ∀ s, F s ≠ 0 →
   have h' := hF _ h
   exact hs ⟨h'.1, h'.2.le.trans hμ⟩
 
+/-- Assume `φ` is a bump profile, `ψ` is a bump profile, `2 ≤ μ`, the uncurried form of `H` is
+continuous, `∀ b, H 0 b = 0`, and `lam ≠ 0`. Then `∫ t in Ico (0 : ℝ) 1, H (pbump μ φ (lam * t -
+c)) (pbump μ ψ (lam * t - c))` equals `μ⁻¹ * ∫ s, H (φ s) (ψ s)`. -/
 private lemma integral_Ico_pbump2 (hφ : IsBumpProfile φ) (hψ : IsBumpProfile ψ) (hμ : 2 ≤ μ)
     {H : ℝ → ℝ → ℝ} (hH : Continuous (Function.uncurry H)) (hH0 : ∀ b, H 0 b = 0) {lam : ℕ}
     (hlam : lam ≠ 0) (c : ℝ) :
@@ -184,6 +199,9 @@ private lemma integral_Ico_pbump2 (hφ : IsBumpProfile φ) (hψ : IsBumpProfile 
   apply hs
   simp only [h0, hH0]
 
+/-- Assume `Int.fract (a - (u + p)) < ε`, `Int.fract a < ε`, `Int.fract b < ε`, and `Int.fract (b
+- (u + q)) < ε`. Then there exists `n : ℤ` such that the absolute value of `q - p - n` is strictly
+less than `2 * ε`. -/
 private lemma fract_four {a b u p q ε : ℝ} (h1 : Int.fract (a - (u + p)) < ε)
     (h2 : Int.fract a < ε) (h3 : Int.fract b < ε) (h4 : Int.fract (b - (u + q)) < ε) :
     ∃ n : ℤ, |q - p - n| < 2 * ε := by
@@ -236,12 +254,14 @@ section gbump
 
 variable {φs φs' : Fin d → ℝ → ℝ} {μ : ℝ}
 
+/-- If `∀ i, IsBumpProfile (φs i)` and `2 ≤ μ`, then `gbump φs μ lam c` is smooth. -/
 theorem contDiff_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : ℝ)
     (c : Fin d → ℝ) : ContDiff ℝ ∞ (gbump φs μ lam c) := by
   show ContDiff ℝ ∞ (fun x : Fin d → ℝ => ∏ i, pbump μ (φs i) (lam * x i - c i))
   exact contDiff_prod fun i _ => (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
     ((contDiff_const.mul (contDiff_apply ℝ ℝ i)).sub contDiff_const)
 
+/-- `gbump φs μ lam c` is periodic. -/
 theorem isPeriodic_gbump (lam : ℕ) (c : Fin d → ℝ) : IsPeriodic (gbump φs μ lam c) := by
   intro m x
   unfold gbump
@@ -264,6 +284,7 @@ theorem isSmoothPeriodic_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤
     ((contDiff_const.mul ((contDiff_apply ℝ ℝ i).comp contDiff_snd)).sub
       ((contDiff_apply ℝ ℝ i).comp (hc.comp contDiff_fst)))
 
+/-- The map `fun t => mshift κ t j` is smooth. -/
 theorem contDiff_mshift (κ : ℝ) (j : Fin d) : ContDiff ℝ ∞ fun t => mshift κ t j := by
   refine contDiff_pi.2 fun i => ?_
   unfold mshift
@@ -388,6 +409,8 @@ theorem integral_gbump_mul_gbump (hφ : ∀ i, IsBumpProfile (φs i))
   exact integral_Ico_pbump2 (hφ i) (hφ' i) hμ (H := fun a b => a * b)
     (continuous_fst.mul continuous_snd) (fun _ => by simp) hlam (c i)
 
+/-- If `∀ i s, |φs i s| ≤ K`, then the absolute value of `gbump φs μ lam c x` is bounded above by
+`K ^ d`. -/
 theorem abs_gbump_le {K : ℝ} (hK : ∀ i s, |φs i s| ≤ K) (lam : ℝ) (c : Fin d → ℝ)
     (x : Fin d → ℝ) : |gbump φs μ lam c x| ≤ K ^ d := by
   rw [gbump, Finset.abs_prod]

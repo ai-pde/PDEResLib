@@ -15,11 +15,15 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Local notation for `(some (Sum.inl i) : SpatialDerivative)`. -/
 local notation "a[" i "]" => (some (Sum.inl i) : SpatialDerivative)
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- A local solution provides compatible real energy and dissipation representatives with a small
+time-integrated squared norm. -/
 private theorem local_solution_bounds {K : CollisionKernel 3}
     {s γ T ζ : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     {f₀ : WeightedJet 0 m₀ k} {f : ℝ → WeightedJet 0 m₀ k}
@@ -44,6 +48,8 @@ private theorem local_solution_bounds {K : CollisionKernel 3}
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- A difference energy bounded by half of itself forces equality of the two solution paths almost
+everywhere in time. -/
 private theorem local_eq_of_differenceEnergy_self {m₀ : ℝ≥0} {k w α β : ℝ} {ν : Measure ℝ}
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hw : w ≤ derivativeWeight m₀ k none)
     {f g : ℝ → WeightedJet 0 m₀ k} (hf : MemLp f ⊤ ν) (hg : MemLp g ⊤ ν)
@@ -61,6 +67,7 @@ private theorem local_eq_of_differenceEnergy_self {m₀ : ℝ≥0} {k w α β : 
 
 set_option maxHeartbeats 590000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The squared norm of `u` is the integral `∫ t, ‖F t‖ ^ 2 ∂ν`. -/
 private theorem real_timeL2_norm_sq {s k : ℝ} {m₀ : ℝ≥0} {ν : Measure ℝ}
     (u : Lp (WeightedJet.realSubmodule s m₀ k) 2 ν) {F : ℝ → WeightedJet s m₀ k}
     (h : (fun t => (timeL2Value u t).val) =ᵐ[ν] F) :
@@ -72,6 +79,9 @@ private theorem real_timeL2_norm_sq {s k : ℝ} {m₀ : ℝ≥0} {ν : Measure �
 set_option maxHeartbeats 780000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Assume `0 ≤ s`, `k ≤ l`, `∀ᵐ t ∂ν, (f t).SameTopCoeffs (timeL2Value u t).val`, and `∀ᵐ t ∂ν,
+‖f t‖ ≤ ζ`. Then for almost every `t` with respect to `ν`, the norm of `(realPhaseInclusion m₀ hs
+hkl).compLpL 2 ν u t` is bounded above by `ζ`. -/
 private theorem ae_norm_realPhaseInclusion_le {s k l ζ : ℝ} {m₀ : ℝ≥0} {ν : Measure ℝ}
     (hs : 0 ≤ s) (hkl : k ≤ l) (u : Lp (WeightedJet.realSubmodule s m₀ l) 2 ν)
     {f : ℝ → WeightedJet 0 m₀ k}
@@ -89,11 +99,14 @@ private theorem ae_norm_realPhaseInclusion_le {s k l ζ : ℝ} {m₀ : ℝ≥0} 
   have hn₂ : ‖I (u t)‖ = ‖f t‖ := congrArg (fun v : WeightedJet 0 m₀ k => ‖v‖) he
   exact (hn₁.trans hn₂).le.trans ht
 
+/-- `c * (x / 2)` equals `(1 / 2) * (c * x)`. -/
 private theorem rescale_half (c x : ℝ) : c * (x / 2) = (1 / 2) * (c * x) := by ring
 
 set_option maxHeartbeats 2200000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- A contracting iteration on the prescribed solution ball yields a local solution with the given
+initial jet. -/
 private theorem exists_localSolution_of_contracting_ball {K : CollisionKernel 3}
     {s γ k w d e T ζ α β α₀ β₀ R : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)

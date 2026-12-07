@@ -13,18 +13,25 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff WeakConv
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `[s, m₀, k]`. -/
 local instance instUniformRealNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedAddCommGroup Y[s, m₀, k] := (WeightedJet.realSubmodule s m₀ k).normedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `[s, m₀, k]`. -/
 local instance instUniformRealInner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ Y[s, m₀, k] := WeightedJet.realSubmoduleInnerProductSpace s m₀ k
 
+/-- Assume `0 ≤ R`, `∀ n, ∀ᵐ t ∂ν, ‖A (u n t)‖ ^ 2 / 2 ≤ R`, and `WeakTendsto u U`. Then for
+almost every `t` with respect to `ν`, `‖A (U t)‖ ^ 2 / 2` is bounded above by `R`. -/
 private theorem ae_sq_norm_le_of_mapped_weakTendsto {H E : Type*}
     [NormedAddCommGroup H] [NormedSpace ℝ H] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E]
@@ -71,6 +78,8 @@ theorem ae_energy_le_of_weakTendsto {s k l R : ℝ} {m₀ : ℝ≥0} (hs : 0 ≤
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- A bound on the sum of two nonnegative dissipations controls the integrated squared norm
+through the coefficient of the second dissipation. -/
 theorem integral_norm_sq_le_of_two_dissipations {s k a b R C : ℝ} {m₀ : ℝ≥0}
     {ν : Measure ℝ} (hs : 0 ≤ s) {f : ℝ → WeightedJet s m₀ k}
     (hf : MemLp f 2 ν) (ha : 0 ≤ a) (hb : 0 < b) (hC : 0 ≤ C)

@@ -49,16 +49,30 @@ and `‖F‖ ≤ M` on `closedBall x₀ 2`; for every initial point `x ∈ close
 `Y x : ℝ → (E →L[ℝ] E)` solves the variational equation `Y' = DF (α x t) ∘ Y`, `Y 0 = id`. -/
 structure FlowSetup (F : E → E) (x₀ : E) (C M ε : ℝ) (α : E → ℝ → E)
     (Y : E → ℝ → E →L[ℝ] E) : Prop where
+  /-- `F` is continuously differentiable. -/
   contDiff : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y)
+  /-- `C` is positive. -/
   C_pos : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff)
+  /-- `M` is nonnegative. -/
   M_nonneg : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos)
+  /-- `ε` is positive. -/
   ε_pos : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos M_nonneg)
+  /-- For every `p ∈ closedBall x₀ 2`, the norm of `F p` is bounded above by `M`. -/
   normF : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos M_nonneg ε_pos)
+  /-- For every `p ∈ closedBall x₀ 2`, the norm of `fderiv ℝ F p` is bounded above by `C`. -/
   normDF : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos M_nonneg ε_pos normF)
+  /-- For every `x ∈ closedBall x₀ 1`, `α x 0` equals `x`. -/
   init : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos M_nonneg ε_pos normF normDF)
+  /-- For every `x ∈ closedBall x₀ 1`, for every `t ∈ Icc (-ε) ε`, the derivative of `α x` within
+  `Icc (-ε) ε` at `t` is `F (α x t)`. -/
   deriv : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos M_nonneg ε_pos normF normDF init)
+  /-- For every `x ∈ closedBall x₀ 1`, for every `t ∈ Icc (-ε) ε`, `α x t` belongs to `closedBall
+  x₀ 2`. -/
   mem : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos M_nonneg ε_pos normF normDF init deriv)
+  /-- For every `x ∈ closedBall x₀ 1`, `Y x 0` equals `ContinuousLinearMap.id ℝ E`. -/
   Yinit : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos M_nonneg ε_pos normF normDF init deriv mem)
+  /-- For every `x ∈ closedBall x₀ 1`, for every `t ∈ Icc (-ε) ε`, the derivative of `Y x` within
+  `Icc (-ε) ε` at `t` is `(fderiv ℝ F (α x t)).comp (Y x t)`. -/
   Yderiv : toolkit_field% (@_root_.Library.ODE.FlowSetup.mk E _ _ F x₀ C M ε α Y contDiff C_pos M_nonneg ε_pos normF normDF init deriv mem Yinit)
 
 /-- Fieldwise conversion to the migrated predicate. -/
@@ -89,6 +103,7 @@ noncomputable def jointDeriv (F : E → E) (α : E → ℝ → E) (Y : E → ℝ
     (p : E × ℝ) : E × ℝ →L[ℝ] E :=
   toolkit_unfold% (_root_.Library.ODE.FlowSetup.jointDeriv F α Y p)
 
+/-- `jointDeriv F α Y p v` equals `Y p.1 p.2 v.1 + v.2 • F (α p.1 p.2)`. -/
 theorem jointDeriv_apply (F : E → E) (α : E → ℝ → E) (Y : E → ℝ → E →L[ℝ] E) (p : E × ℝ)
     (v : E × ℝ) : jointDeriv F α Y p v = Y p.1 p.2 v.1 + v.2 • F (α p.1 p.2) :=
   _root_.Library.ODE.FlowSetup.jointDeriv_apply F α Y p v

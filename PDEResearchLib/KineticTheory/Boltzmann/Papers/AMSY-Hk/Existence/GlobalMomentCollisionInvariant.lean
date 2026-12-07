@@ -10,8 +10,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- If `φ` is differentiable, then `weakCollision K f g (fun v => c * φ v + a)` equals `c *
+weakCollision K f g φ`. -/
 private theorem weakCollision_const_mul_add_test (K : CollisionKernel 3)
     (f g φ : V → ℝ) (hφ : Differentiable ℝ φ) (c a : ℝ) :
     weakCollision K f g (fun v => c * φ v + a) = c * weakCollision K f g φ := by
@@ -68,6 +71,8 @@ theorem weakCollision_hydroPoly_eq_zero {K : CollisionKernel 3}
     rw [hφ, weakCollision_const_mul_add_test K f f _ hd,
       hK.weakCollision_self_norm_sq he, mul_zero]
 
+/-- The incoming momentum-transfer integrand is integrable against product velocity measure under
+the moment hypotheses. -/
 private theorem integrable_incoming_momentumTransfer {K : CollisionKernel 3} {γ : ℝ}
     (hk : Measurable K.kin) (hb : Measurable K.ang)
     (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

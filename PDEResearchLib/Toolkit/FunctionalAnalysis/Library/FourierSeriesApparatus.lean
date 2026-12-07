@@ -80,11 +80,18 @@ noncomputable def coeff (a b : ℝ) (e : ℕ → ℝ → ℝ) (ν : ℕ → ℝ)
 /-- **Complete orthogonal system on `(a, b)`**: continuous `eₙ` with `|eₙ| ≤ 1`, orthogonal with
 `∫_a^b eₙ² = νₙ > 0`, and Parseval's identity for every `f ∈ L²(a, b)`. -/
 structure IsCompleteOrthogonal (a b : ℝ) (e : ℕ → ℝ → ℝ) (ν : ℕ → ℝ) : Prop where
+  /-- `a` is strictly less than `b`. -/
   lt : a < b
+  /-- For every `n`, `e n` is continuous. -/
   continuous : ∀ n, Continuous (e n)
+  /-- For every `n x`, the absolute value of `e n x` is bounded above by `1`. -/
   abs_le_one : ∀ n x, |e n x| ≤ 1
+  /-- For every `n`, `ν n` is positive. -/
   pos : ∀ n, 0 < ν n
+  /-- For every `m n`, `∫ x in a..b, e m x * e n x` equals `if m = n then ν m else 0`. -/
   orth : ∀ m n, ∫ x in a..b, e m x * e n x = if m = n then ν m else 0
+  /-- For every `f : ℝ → ℝ`, if `f` belongs to $L^2$ with respect to `volume.restrict (Ioc a b)`,
+  then `fun n => ν n * coeff a b e ν f n ^ 2` has sum `(∫ x in a..b, f x ^ 2)`. -/
   parseval : ∀ f : ℝ → ℝ, MemLp f 2 (volume.restrict (Ioc a b)) →
     HasSum (fun n => ν n * coeff a b e ν f n ^ 2) (∫ x in a..b, f x ^ 2)
 variable {a b : ℝ} {e : ℕ → ℝ → ℝ} {ν : ℕ → ℝ} {f g : ℝ → ℝ} {c : ℕ → ℝ}
@@ -126,13 +133,22 @@ namespace FourierDecayRef
 `a = x₀ < x₁ < ⋯ < x_{m+1} = b` and `C¹` functions `piece j` on `ℝ` with `f = piece j` on the open
 piece `(x_j, x_{j+1})` (so `f` and `f'` have one-sided limits at every node). -/
 structure PiecewiseC1 (f : ℝ → ℝ) (a b : ℝ) where
+  /-- The number of interior breakpoints in the piecewise differentiable representation. -/
   m : ℕ
+  /-- The ordered partition points, including the two endpoints. -/
   pts : Fin (m + 2) → ℝ
+  /-- `pts` is strictly increasing. -/
   strictMono : StrictMono pts
+  /-- `pts 0` equals `a`. -/
   first : pts 0 = a
+  /-- `pts (Fin.last (m + 1))` equals `b`. -/
   last : pts (Fin.last (m + 1)) = b
+  /-- The differentiable branch on each partition interval. -/
   piece : Fin (m + 1) → ℝ → ℝ
+  /-- For every `j`, `piece j` is continuously differentiable. -/
   piece_contDiff : ∀ j, ContDiff ℝ 1 (piece j)
+  /-- For every `j`, for every `t ∈ Ioo (pts j.castSucc) (pts j.succ)`, `f t` equals `piece j t`.
+  -/
   eq_piece : ∀ j, ∀ t ∈ Ioo (pts j.castSucc) (pts j.succ), f t = piece j t
 namespace PiecewiseC1
 variable {f : ℝ → ℝ} {a b : ℝ} (P : PiecewiseC1 f a b)
@@ -158,7 +174,9 @@ open FourierSeriesRealRef
 namespace FourierSeriesRef
 section Coefficients
 variable {f : ℝ → ℝ}
+/-- `2 * π` is positive. -/
 local instance : Fact (0 < 2 * π) := ⟨by positivity⟩
+/-- If `f` has period `2 * π`, then `fun x => (f x : ℂ)` has period `2 * π`. -/
 theorem periodic_ofReal (hper : Function.Periodic f (2 * π)) :
     Function.Periodic (fun x => (f x : ℂ)) (2 * π) := fun x => by simp [hper x]
 /-- The complexification of a continuous `2π`-periodic function, as a continuous function on the
@@ -219,6 +237,7 @@ namespace Library
 open Real Filter Topology Set MeasureTheory
 open FourierSeriesRealRef
 namespace FourierSeriesRef
+/-- `2 * π` is positive. -/
 local instance : Fact (0 < 2 * π) := ⟨by positivity⟩
 variable {f g : ℝ → ℝ}
 section ODE

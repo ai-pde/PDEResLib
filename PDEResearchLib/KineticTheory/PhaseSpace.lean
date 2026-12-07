@@ -52,6 +52,7 @@ def timeTestFunctions (I : Set ℝ) : Submodule ℝ (ℝ × (Vel d × Vel d) →
   smul_mem' c ψ h := ⟨h.1.const_smul c, h.2.1.smul_left (f := fun _ => c),
     fun q hq => h.2.2 q (right_ne_zero_of_mul hq)⟩
 
+/-- `ψ` belongs to `timeTestFunctions d I` if and only if `IsTimeTestFunction I ψ`. -/
 theorem mem_timeTestFunctions {I : Set ℝ} {ψ : ℝ × (Vel d × Vel d) → ℝ} :
     ψ ∈ timeTestFunctions d I ↔ IsTimeTestFunction I ψ :=
   Iff.rfl

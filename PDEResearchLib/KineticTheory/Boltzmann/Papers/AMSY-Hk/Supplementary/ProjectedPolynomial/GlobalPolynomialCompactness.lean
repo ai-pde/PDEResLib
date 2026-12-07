@@ -25,24 +25,32 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `[s, m₀, k]`. -/
 local instance polynomialRealNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : NormedAddCommGroup Y[s, m₀, k] :=
   (WeightedJet.realSubmodule s m₀ k).normedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `[s, m₀, k]`. -/
 local instance polynomialRealInner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : InnerProductSpace ℝ Y[s, m₀, k] :=
   WeightedJet.realSubmoduleInnerProductSpace s m₀ k
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `[s, m₀, k]` is complete. -/
 local instance polynomialRealComplete (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : CompleteSpace Y[s, m₀, k] :=
   WeightedJet.realSubmoduleCompleteSpace s m₀ k
 
 set_option maxHeartbeats 5000000 in
 set_option synthInstance.maxHeartbeats 1500000 in
+/-- If `∀ j, ‖u j‖ ≤ D`, then there exists `(ns : ℕ → ℕ) (U : Lp Y[s, m₀, k] 2 ν)` such that `ns`
+is strictly increasing and `WeakTendsto (fun j => u (ns j)) U`. -/
 private theorem exists_polynomial_weak_subsequence {s k D : ℝ} {m₀ : ℝ≥0} {ν : Measure ℝ}
     (u : ℕ → Lp Y[s, m₀, k] 2 ν)
     (hu : ∀ j, ‖u j‖ ≤ D) :
@@ -54,6 +62,7 @@ private theorem exists_polynomial_weak_subsequence {s k D : ℝ} {m₀ : ℝ≥0
   letI : CompleteSpace H := inferInstanceAs (CompleteSpace (Lp E 2 ν))
   exact exists_weak_subseq_of_bounded_span (H := H) hu
 
+/-- Weak convergence is preserved by the maps into the two polynomial spaces. -/
 private theorem weakTendsto_map_two_polynomial_spaces {V W X : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
     [NormedAddCommGroup X] [NormedSpace ℝ X] {v : ℕ → V} {u : V}

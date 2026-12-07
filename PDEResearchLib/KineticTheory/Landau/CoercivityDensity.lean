@@ -36,14 +36,18 @@ def cutoffBump (d : ℕ) : ContDiffBump (0 : Vel d) := ⟨1, 2, one_pos, one_lt_
 /-- The cutoffs `χₙ(v) = χ(v/(n + 1))`. -/
 def cutoff (n : ℕ) (v : Vel d) : ℝ := cutoffBump d (((n : ℝ) + 1)⁻¹ • v)
 
+/-- `cutoff (d := d) n` is smooth. -/
 theorem contDiff_cutoff (n : ℕ) : ContDiff ℝ ∞ (cutoff (d := d) n) :=
   (cutoffBump d).contDiff.comp (contDiff_const_smul _)
 
+/-- `cutoff (d := d) n` has compact support. -/
 theorem hasCompactSupport_cutoff (n : ℕ) : HasCompactSupport (cutoff (d := d) n) :=
   (cutoffBump d).hasCompactSupport.comp_smul (inv_ne_zero (by positivity))
 
+/-- `cutoff n v` is nonnegative. -/
 theorem cutoff_nonneg (n : ℕ) (v : Vel d) : 0 ≤ cutoff n v := (cutoffBump d).nonneg
 
+/-- `cutoff n v` is bounded above by `1`. -/
 theorem cutoff_le_one (n : ℕ) (v : Vel d) : cutoff n v ≤ 1 := (cutoffBump d).le_one
 
 /-- For large `n`, `χₙ = 1` near any fixed `v`. -/
@@ -97,10 +101,13 @@ theorem exists_norm_fderiv_cutoff_le :
 /-- The approximation error `(χₙ − 1) g`. -/
 def cutoffErr (n : ℕ) (g : Vel d → ℝ) (v : Vel d) : ℝ := (cutoff n v - 1) * g v
 
+/-- `cutoff n v * g v` equals `g v + cutoffErr n g v`. -/
 theorem cutoff_mul_eq (n : ℕ) (g : Vel d → ℝ) (v : Vel d) :
     cutoff n v * g v = g v + cutoffErr n g v := by
   rw [cutoffErr]; ring
 
+/-- If `g` is of differentiability order `m`, then `cutoffErr n g` is of differentiability order
+`m`. -/
 theorem contDiff_cutoffErr {m : ℕ∞} (n : ℕ) {g : Vel d → ℝ} (hg : ContDiff ℝ m g) :
     ContDiff ℝ m (cutoffErr n g) :=
   (((contDiff_cutoff n).of_le (by exact_mod_cast le_top)).sub contDiff_const).mul hg
@@ -112,6 +119,7 @@ theorem cutoffErr_eventually_zero (g : Vel d → ℝ) (v : Vel d) :
   filter_upwards [hn] with x hx
   rw [cutoffErr, hx, sub_self, zero_mul]
 
+/-- The absolute value of `cutoffErr n g v` is bounded above by the absolute value of `g v`. -/
 theorem abs_cutoffErr_le (n : ℕ) (g : Vel d → ℝ) (v : Vel d) :
     |cutoffErr n g v| ≤ |g v| := by
   rw [cutoffErr, abs_mul]
@@ -206,6 +214,7 @@ theorem cutoffErrH1_le {B : ℝ} (hB : ∀ (n : ℕ) (v : Vel d), ‖fderiv ℝ 
         gcongr
     _ = _ := by ring
 
+/-- If `g` is continuously differentiable, then `cutoffErrH1 p n g` is continuous. -/
 theorem continuous_cutoffErrH1 {p : ℝ} (n : ℕ) {g : Vel d → ℝ} (hg : ContDiff ℝ 1 g) :
     Continuous (cutoffErrH1 p n g) := by
   have he := contDiff_cutoffErr (m := 1) n hg
@@ -213,6 +222,7 @@ theorem continuous_cutoffErrH1 {p : ℝ} (n : ℕ) {g : Vel d → ℝ} (hg : Con
     Or.inl (by positivity : (1 : ℝ) + ‖v‖ ≠ 0)).mul
     ((he.continuous.pow 2).add ((he.continuous_fderiv one_ne_zero).norm.pow 2))
 
+/-- If `0 ≤ p`, then `cutoffErrH1 p n g` is integrable. -/
 theorem integrable_cutoffErrH1 (g : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) (n : ℕ) :
     Integrable (cutoffErrH1 p n g) := by
   obtain ⟨B, -, hB⟩ := exists_norm_fderiv_cutoff_le (d := d)

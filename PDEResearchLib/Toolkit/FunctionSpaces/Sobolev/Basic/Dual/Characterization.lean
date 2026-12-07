@@ -183,6 +183,7 @@ private def ofPiLpₗ :
   map_add' g g' := by ext v; simp
   map_smul' c g := by ext v; simp
 
+/-- The norm of `ofPiLpₗ μ Ω k F g` is bounded above by the norm of `g`. -/
 private theorem norm_ofPiLpₗ_le
     (g : PiLp 2 (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω))) :
     ‖ofPiLpₗ μ Ω k F g‖ ≤ ‖g‖ :=
@@ -256,6 +257,8 @@ private def ofDerivLpₗ (j : ℕ) (hj : j ≤ k) :
   map_add' f f' := by ext v; simp
   map_smul' c f := by ext v; simp
 
+/-- If `j ≤ k`, then the norm of `ofDerivLpₗ μ Ω k F j hj f` is bounded above by the norm of `f`.
+-/
 private theorem norm_ofDerivLpₗ_le (j : ℕ) (hj : j ≤ k)
     (f : Lp (FrobeniusMultilinear E F j) 2 (μ.restrict Ω)) :
     ‖ofDerivLpₗ μ Ω k F j hj f‖ ≤ ‖f‖ :=
@@ -291,6 +294,7 @@ private def lineDerivₗ (w : E) : Lp F 2 (μ.restrict Ω) →ₗ[ℝ] H1Neg μ 
   map_add' f f' := by ext v; simp; ring
   map_smul' c f := by ext v; simp
 
+/-- The norm of `lineDerivₗ μ Ω F w f` is bounded above by `‖w‖ * ‖f‖`. -/
 private theorem norm_lineDerivₗ_le (w : E) (f : Lp F 2 (μ.restrict Ω)) :
     ‖lineDerivₗ μ Ω F w f‖ ≤ ‖w‖ * ‖f‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_

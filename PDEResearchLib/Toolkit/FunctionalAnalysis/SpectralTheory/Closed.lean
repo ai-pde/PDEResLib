@@ -56,6 +56,7 @@ def HasEigenvalue (A : X →ₗ.[ℂ] X) (z : ℂ) : Prop :=
 variable {A : X →ₗ.[ℂ] X} {z w : ℂ}
 
 omit [CompleteSpace X] in
+/-- The inverse operator at a resolvent point satisfies the two resolvent identities. -/
 theorem hasResolventAt_resolvent (hz : z ∈ resolventSet A) :
     HasResolventAt A z (resolvent A z) := by
   unfold resolvent
@@ -63,15 +64,19 @@ theorem hasResolventAt_resolvent (hz : z ∈ resolventSet A) :
   exact hz.choose_spec
 
 omit [CompleteSpace X] in
+/-- If `z ∈ resolventSet A`, then `resolvent A z y` belongs to `A.domain`. -/
 theorem resolvent_mem_domain (hz : z ∈ resolventSet A) (y : X) : resolvent A z y ∈ A.domain :=
   ((hasResolventAt_resolvent hz).1 y).1
 
 omit [CompleteSpace X] in
+/-- If `z ∈ resolventSet A`, then `z • resolvent A z y - A ⟨_, resolvent_mem_domain hz y⟩` equals
+`y`. -/
 theorem smul_sub_apply_resolvent (hz : z ∈ resolventSet A) (y : X) :
     z • resolvent A z y - A ⟨_, resolvent_mem_domain hz y⟩ = y :=
   ((hasResolventAt_resolvent hz).1 y).2
 
 omit [CompleteSpace X] in
+/-- If `z ∈ resolventSet A`, then `resolvent A z (z • (x : X) - A x)` equals `x`. -/
 theorem resolvent_smul_sub (hz : z ∈ resolventSet A) (x : A.domain) :
     resolvent A z (z • (x : X) - A x) = x :=
   (hasResolventAt_resolvent hz).2 x
@@ -79,21 +84,25 @@ theorem resolvent_smul_sub (hz : z ∈ resolventSet A) (x : A.domain) :
 /-! ### Elementary consequences of `HasResolventAt` -/
 
 omit [CompleteSpace X] in
+/-- If `HasResolventAt A z R`, then `R y` belongs to `A.domain`. -/
 private theorem HasResolventAt.mem {R : X →L[ℂ] X} (h : HasResolventAt A z R) (y : X) :
     R y ∈ A.domain :=
   (h.1 y).1
 
 omit [CompleteSpace X] in
+/-- If `HasResolventAt A z R`, then `z • R y - A ⟨R y, h.mem y⟩` equals `y`. -/
 private theorem HasResolventAt.apply_sub {R : X →L[ℂ] X} (h : HasResolventAt A z R) (y : X) :
     z • R y - A ⟨R y, h.mem y⟩ = y :=
   (h.1 y).2
 
 omit [CompleteSpace X] in
+/-- If `HasResolventAt A z R` and `x ∈ A.domain`, then `R (z • x - A ⟨x, hx⟩)` equals `x`. -/
 private theorem HasResolventAt.apply_mk {R : X →L[ℂ] X} (h : HasResolventAt A z R) (x : X)
     (hx : x ∈ A.domain) : R (z • x - A ⟨x, hx⟩) = x :=
   h.2 ⟨x, hx⟩
 
 omit [CompleteSpace X] in
+/-- If `HasResolventAt A z R` and `HasResolventAt A z R'`, then `R` equals `R'`. -/
 theorem HasResolventAt.unique {R R' : X →L[ℂ] X} (h : HasResolventAt A z R)
     (h' : HasResolventAt A z R') : R = R' := by
   ext y
@@ -102,6 +111,7 @@ theorem HasResolventAt.unique {R R' : X →L[ℂ] X} (h : HasResolventAt A z R)
   exact h2.symm
 
 omit [CompleteSpace X] in
+/-- If `HasResolventAt A z R`, then `resolvent A z` equals `R`. -/
 theorem HasResolventAt.resolvent_eq {R : X →L[ℂ] X} (h : HasResolventAt A z R) :
     resolvent A z = R :=
   (hasResolventAt_resolvent ⟨R, h⟩).unique h
@@ -135,6 +145,7 @@ private theorem HasResolventAt.of_norm_lt {R : X →L[ℂ] X} (h : HasResolventA
       rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
     rw [e, ← hu, hinvu, h.2 x]
 
+/-- `resolventSet A` is open. -/
 theorem isOpen_resolventSet (A : X →ₗ.[ℂ] X) : IsOpen (resolventSet A) := by
   rw [Metric.isOpen_iff]
   rintro z ⟨R, hR⟩
@@ -168,6 +179,8 @@ theorem resolvent_sub_resolvent (hz : z ∈ resolventSet A) (hw : w ∈ resolven
   (hasResolventAt_resolvent hz).sub_eq (hasResolventAt_resolvent hw)
 
 omit [CompleteSpace X] in
+/-- If `z ∈ resolventSet A` and `w ∈ resolventSet A`, then `resolvent A z` commutes with
+`resolvent A w`. -/
 theorem commute_resolvent (hz : z ∈ resolventSet A) (hw : w ∈ resolventSet A) :
     Commute (resolvent A z) (resolvent A w) := by
   have h1 := (hasResolventAt_resolvent hz).sub_eq (hasResolventAt_resolvent hw)
@@ -183,6 +196,7 @@ theorem commute_resolvent (hz : z ∈ resolventSet A) (hw : w ∈ resolventSet A
     show resolvent A z * resolvent A w = resolvent A w * resolvent A z
     simpa only [smul_smul, inv_mul_cancel₀ hne, one_smul] using this
 
+/-- `resolvent A` is analytic on a neighborhood of `resolventSet A`. -/
 theorem analyticOnNhd_resolvent (A : X →ₗ.[ℂ] X) :
     AnalyticOnNhd ℂ (resolvent A) (resolventSet A) := by
   intro z hz
@@ -203,6 +217,7 @@ theorem analyticOnNhd_resolvent (A : X →ₗ.[ℂ] X) :
   exact ((hR.of_norm_lt hw).resolvent_eq).symm
 
 omit [CompleteSpace X] in
+/-- If `HasEigenvalue A z`, then `z` belongs to `spectrum A`. -/
 theorem HasEigenvalue.mem_spectrum (h : HasEigenvalue A z) : z ∈ spectrum A := by
   rintro ⟨R, hR⟩
   obtain ⟨x, hx0, hAx⟩ := h

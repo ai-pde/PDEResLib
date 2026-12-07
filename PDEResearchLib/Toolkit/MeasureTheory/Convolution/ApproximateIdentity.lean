@@ -55,6 +55,7 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {p : ℝ≥0∞}
 
+/-- Real scalar multiplication as a continuous bilinear map. -/
 local notation "lsm" => ContinuousLinearMap.lsmul ℝ ℝ
 
 /-! ### Young's inequality for scalar kernels -/

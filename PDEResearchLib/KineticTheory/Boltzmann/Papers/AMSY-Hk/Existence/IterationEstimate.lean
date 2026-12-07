@@ -14,9 +14,13 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Local notation for `(some (Sum.inl i) : SpatialDerivative)`. -/
 local notation "a[" i "]" => (some (Sum.inl i) : SpatialDerivative)
 
+/-- Small radius and time caps can be chosen simultaneously so that the difference estimate is
+contractive and its exponential factor is at most two. -/
 private theorem exists_difference_caps {ε β b A B C S r : ℝ}
     (hε : 0 < ε) (hβ : 0 < β) (hb : 0 ≤ b) (hA : 0 ≤ A) (hB : 0 ≤ B)
     (hC : 0 ≤ C) (hS : 0 ≤ S) :

@@ -37,6 +37,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Vel d → E}
 /-- The constant `I_d = ∫ (1 + |w|)^{−(d+1)} dw` of the convolution bounds. -/
 def convConst (d : ℕ) : ℝ := ∫ w : Vel d, (1 + ‖w‖) ^ (-((d : ℝ) + 1))
 
+/-- `convConst d` is nonnegative. -/
 theorem convConst_nonneg : 0 ≤ convConst d :=
   integral_nonneg fun w => by positivity
 

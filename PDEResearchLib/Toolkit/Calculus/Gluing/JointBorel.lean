@@ -82,6 +82,7 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 def borelTermSmul (ψ : ℝ → ℝ) (ε : ℝ) (j : ℕ) (v : E → V) (p : ℝ × E) : V :=
   borelTerm ψ ε j p.1 • v p.2
 
+/-- If `ψ` is smooth and `v` is smooth, then `borelTermSmul ψ ε j v` is smooth. -/
 theorem contDiff_borelTermSmul (hψ : ContDiff ℝ ∞ ψ) (ε : ℝ) (j : ℕ) {v : E → V}
     (hv : ContDiff ℝ ∞ v) : ContDiff ℝ ∞ (borelTermSmul ψ ε j v) :=
   ((contDiff_borelTerm hψ ε j).comp contDiff_fst).smul (hv.comp contDiff_snd)

@@ -75,6 +75,7 @@ variable {ι : Type*} [Fintype ι] (Φ : SDiff ι)
 noncomputable def pullback (G : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) : ι → ℝ :=
   fderiv ℝ Φ.invFun (Φ x) (G (Φ x))
 
+/-- `Φ.pullback G x` equals `fderiv ℝ Φ.invFun (Φ x) (G (Φ x))`. -/
 theorem pullback_apply (G : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) :
     Φ.pullback G x = fderiv ℝ Φ.invFun (Φ x) (G (Φ x)) := rfl
 
@@ -100,21 +101,26 @@ theorem fderiv_apply_pullback {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   rw [h, Φ.invFun_apply]
   rfl
 
+/-- If `G` is periodic, then `Φ.pullback G` is periodic. -/
 theorem isPeriodic_pullback {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G) :
     IsPeriodic (Φ.pullback G) := fun m x => by
   simp only [pullback, Φ.apply_add_latticePt, hG m]
   rw [show fderiv ℝ Φ.invFun (Φ x + latticePt m) = fderiv ℝ Φ.invFun (Φ x) from
     Φ.symm.isPeriodic_fderiv m (Φ x)]
 
+/-- The Fréchet derivative of `Φ.invFun` is smooth. -/
 theorem contDiff_fderiv_invFun : ContDiff ℝ ∞ (fderiv ℝ Φ.invFun) :=
   Φ.contDiff_invFun.fderiv_right (by simp)
 
+/-- If `G` is of differentiability order `k`, then `Φ.pullback G` is of differentiability order
+`k`. -/
 theorem contDiff_pullback {k : ℕ} {G : (ι → ℝ) → ι → ℝ} (hG : ContDiff ℝ k G) :
     ContDiff ℝ k (Φ.pullback G) :=
   ((Φ.contDiff_fderiv_invFun.of_le (by exact_mod_cast le_top)).comp
     (Φ.contDiff.of_le (by exact_mod_cast le_top))).clm_apply
     (hG.comp (Φ.contDiff.of_le (by exact_mod_cast le_top)))
 
+/-- If `G` is smooth, then `Φ.pullback G` is smooth. -/
 theorem contDiff_pullback_smooth {G : (ι → ℝ) → ι → ℝ} (hG : ContDiff ℝ ∞ G) :
     ContDiff ℝ ∞ (Φ.pullback G) :=
   (Φ.contDiff_fderiv_invFun.comp Φ.contDiff).clm_apply (hG.comp Φ.contDiff)
@@ -122,13 +128,16 @@ theorem contDiff_pullback_smooth {G : (ι → ℝ) → ι → ℝ} (hG : ContDif
 /-- `‖D²Ψ‖_{C⁰}`. -/
 noncomputable def normD2inv : ℝ := supNorm (fderiv ℝ (fderiv ℝ Φ.invFun))
 
+/-- `Φ.normD2inv` is nonnegative. -/
 theorem normD2inv_nonneg : 0 ≤ Φ.normD2inv := supNorm_nonneg _
 
+/-- The norm of `fderiv ℝ (fderiv ℝ Φ.invFun) y` is bounded above by `Φ.normD2inv`. -/
 theorem norm_fderiv_fderiv_invFun_le (y : ι → ℝ) :
     ‖fderiv ℝ (fderiv ℝ Φ.invFun) y‖ ≤ Φ.normD2inv :=
   Φ.symm.isPeriodic_fderiv.fderiv.norm_le_supNorm
     (Φ.contDiff_fderiv_invFun.continuous_fderiv (by simp)) y
 
+/-- If `G` is continuous, then `Φ.pullback G` is continuous. -/
 theorem continuous_pullback {G : (ι → ℝ) → ι → ℝ} (hG : Continuous G) :
     Continuous (Φ.pullback G) :=
   (Φ.contDiff_fderiv_invFun.continuous.comp Φ.continuous).clm_apply (hG.comp Φ.continuous)

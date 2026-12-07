@@ -87,52 +87,71 @@ def cnt (t : List (Fin 3)) : MI := fun j => t.count j
 def lX (α : MI) : List (Fin 3) :=
   List.replicate (α 0) 0 ++ List.replicate (α 1) 1 ++ List.replicate (α 2) 2
 
+/-- The spatial partial derivative of `g` in direction `i` equals `PhaseSpace.pdX i g`. -/
 theorem pdX_gen (i : Fin 3) (g : PhaseFn) : pdX i g = PhaseSpace.pdX i g := rfl
 
+/-- `α.abs` equals `PhaseSpace.mabs α`. -/
 theorem abs_gen (α : MI) : α.abs = PhaseSpace.mabs α := rfl
 
+/-- `cnt t` equals `PhaseSpace.cnt t`. -/
 theorem cnt_gen (t : List (Fin 3)) : cnt t = PhaseSpace.cnt t := rfl
 
+/-- `lX α` equals `PhaseSpace.lX α`. -/
 theorem lX_gen (α : MI) : lX α = PhaseSpace.lX α := by
   simp [lX, PhaseSpace.lX, List.finRange_succ]
 
+/-- `lst α β` equals `PhaseSpace.lst α β`. -/
 theorem lst_gen (α β : MI) : lst α β = PhaseSpace.lst α β := by
   simp [lst, PhaseSpace.lst, ← lX_gen, lX, List.map_replicate]
 
+/-- `(List.replicate n i).foldr f x` equals `(f i)^[n] x`. -/
 theorem foldr_replicate {γ : Type*} (f : Fin 3 → γ → γ) (n : ℕ) (i : Fin 3) (x : γ) :
     (List.replicate n i).foldr f x = (f i)^[n] x := by
   induction n with
   | zero => rfl
   | succ n ih => rw [List.replicate_succ, List.foldr_cons, ih, Function.iterate_succ_apply']
 
+/-- `pdXV α β g` equals `PhaseSpace.pdXV α β g`. -/
 theorem pdXV_gen (α β : MI) (g : PhaseFn) : pdXV α β g = PhaseSpace.pdXV α β g := by
   simp only [pdXV, PhaseSpace.pdXV, ← lX_gen, lX, List.foldr_append, foldr_replicate]
   rfl
 
 /-! ### The lemmas involving `pdXV`, `lst`, `lX`, `cnt`, `MI.abs` -/
 
+/-- If `g` is jointly smooth, then the spatial partial derivative of `g` in direction `i` equals
+`dd (eX i) g`. -/
 theorem pdX_eq {g : PhaseFn} (hg : Sm g) (i : Fin 3) : pdX i g = dd (eX i) g :=
   PhaseSpace.pdX_eq hg i
 
+/-- If `g` is jointly smooth, then the velocity partial derivative of `g` in direction `i` equals
+`dd (eV i) g`. -/
 theorem pdV_eq {g : PhaseFn} (hg : Sm g) (i : Fin 3) : pdV i g = dd (eV i) g :=
   PhaseSpace.pdV_eq hg i
 
+/-- If `g` is jointly smooth, then `pdXV α β g` equals `ddL (lst α β) g`. -/
 theorem pdXV_eq {g : PhaseFn} (hg : Sm g) (α β : MI) : pdXV α β g = ddL (lst α β) g := by
   rw [pdXV_gen, lst_gen]; exact PhaseSpace.pdXV_eq hg α β
 
+/-- Increasing a spatial derivative count by one prepends the corresponding spatial direction up
+to permutation. -/
 theorem lst_perm_X (α β : MI) (i : Fin 3) :
     (lst (α + Pi.single i 1) β).Perm (eX i :: lst α β) := by
   rw [lst_gen, lst_gen]; exact PhaseSpace.lst_perm_X α β i
 
+/-- All occurrences of a given velocity direction can be moved to the front of the phase
+derivative word. -/
 theorem lst_perm_V (α β : MI) (i : Fin 3) :
     (lst α β).Perm (List.replicate (β i) (eV i) ++ lst α (Function.update β i 0)) := by
   rw [lst_gen, lst_gen]; exact PhaseSpace.lst_perm_V α β i
 
+/-- After removing one velocity derivative, the remaining copies of that direction can be moved to
+the front of the derivative word. -/
 theorem lst_perm_V' (α β : MI) (i : Fin 3) :
     (lst α (β - Pi.single i 1)).Perm
       (List.replicate (β i - 1) (eV i) ++ lst α (Function.update β i 0)) := by
   rw [lst_gen, lst_gen]; exact PhaseSpace.lst_perm_V' α β i
 
+/-- If `u ∈ lst α (Function.update β i 0)`, then `u.2 i` vanishes. -/
 theorem mem_lst_update {α β : MI} {i : Fin 3} {u : Vel 3 × Vel 3}
     (hu : u ∈ lst α (Function.update β i 0)) : u.2 i = 0 := by
   rw [lst_gen] at hu; exact PhaseSpace.mem_lst_update hu
@@ -142,14 +161,17 @@ theorem dd_eX_pdXV {g : PhaseFn} (hg : Sm g) (α β : MI) (i : Fin 3) :
     dd (eX i) (pdXV α β g) = pdXV (α + Pi.single i 1) β g := by
   simp only [pdXV_gen]; exact PhaseSpace.dd_eX_pdXV hg α β i
 
+/-- If `g` is jointly smooth, then `pdXV α β (dd u g)` equals `dd u (pdXV α β g)`. -/
 theorem pdXV_dd {g : PhaseFn} (hg : Sm g) (α β : MI) (u : Vel 3 × Vel 3) :
     pdXV α β (dd u g) = dd u (pdXV α β g) := by
   simp only [pdXV_gen]; exact PhaseSpace.pdXV_dd hg α β u
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `pdXV α β` preserves addition. -/
 theorem pdXV_add {f g : PhaseFn} (hf : Sm f) (hg : Sm g) (α β : MI) :
     pdXV α β (f + g) = pdXV α β f + pdXV α β g := by
   simp only [pdXV_gen]; exact PhaseSpace.pdXV_add hf hg α β
 
+/-- If `f` is jointly smooth, then `pdXV α β` preserves scalar multiplication. -/
 theorem pdXV_smul {f : PhaseFn} (hf : Sm f) (c : ℝ) (α β : MI) :
     pdXV α β (c • f) = c • pdXV α β f := by
   simp only [pdXV_gen]; exact PhaseSpace.pdXV_smul hf c α β
@@ -159,9 +181,11 @@ theorem pdXV_mulV {h : PhaseFn} (hh : Sm h) (i : Fin 3) (α β : MI) :
     pdXV α β (mulV i h) = mulV i (pdXV α β h) + (β i : ℝ) • pdXV α (β - Pi.single i 1) h := by
   simp only [pdXV_gen]; exact PhaseSpace.pdXV_mulV hh i α β
 
+/-- `(α + Pi.single i 1).abs` equals `α.abs + 1`. -/
 theorem abs_add_single (α : MI) (i : Fin 3) : (α + Pi.single i 1).abs = α.abs + 1 :=
   PhaseSpace.abs_add_single α i
 
+/-- If `1 ≤ β i`, then `(β - Pi.single i 1).abs + 1` equals `β.abs`. -/
 theorem abs_sub_single {β : MI} {i : Fin 3} (h : 1 ≤ β i) :
     (β - Pi.single i 1).abs + 1 = β.abs :=
   PhaseSpace.abs_sub_single h
@@ -171,45 +195,61 @@ theorem pdXV_pdX {f : PhaseFn} (hf : Sm f) (α β : MI) (i : Fin 3) :
     pdXV α β (pdX i f) = pdXV (α + Pi.single i 1) β f := by
   simp only [pdXV_gen, pdX_gen]; exact PhaseSpace.pdXV_pdX hf α β i
 
+/-- `cnt []` vanishes. -/
 theorem cnt_nil : cnt [] = 0 := PhaseSpace.cnt_nil
 
+/-- `cnt (i :: t)` equals `cnt t + Pi.single i 1`. -/
 theorem cnt_cons (i : Fin 3) (t : List (Fin 3)) : cnt (i :: t) = cnt t + Pi.single i 1 :=
   PhaseSpace.cnt_cons i t
 
+/-- For every `p ∈ partsNE l`, `p.1` differs from `[]` and `cnt p.1 + cnt p.2` equals `cnt l` and
+`p.1.length` is bounded above by `l.length`. -/
 theorem partsNE_spec (l : List (Fin 3)) : ∀ p ∈ partsNE l,
     p.1 ≠ [] ∧ cnt p.1 + cnt p.2 = cnt l ∧ p.1.length ≤ l.length :=
   PhaseSpace.partsNE_spec l
 
+/-- If `cnt t = 0`, then `t` equals `[]`. -/
 theorem cnt_eq_zero {t : List (Fin 3)} (h : cnt t = 0) : t = [] := PhaseSpace.cnt_eq_zero h
 
+/-- `cnt (lX α)` equals `α`. -/
 theorem cnt_lX (α : MI) : cnt (lX α) = α := by
   rw [cnt_gen, lX_gen]; exact PhaseSpace.cnt_lX α
 
+/-- `lst α β` equals `(lX α).map eX ++ (lX β).map eV`. -/
 theorem lst_eq (α β : MI) : lst α β = (lX α).map eX ++ (lX β).map eV := by
   rw [lst_gen, lX_gen, lX_gen]; rfl
 
+/-- Increasing a velocity derivative count by one prepends that velocity direction up to
+permutation. -/
 theorem lst_perm_V2 (α β : MI) (i : Fin 3) :
     (lst α (β + Pi.single i 1)).Perm (eV i :: lst α β) := by
   rw [lst_gen, lst_gen]; exact PhaseSpace.lst_perm_V2 α β i
 
+/-- If `f` is jointly smooth, then `ddL (t.map eX) (pdXV α β f)` equals `pdXV (α + cnt t) β f`. -/
 theorem ddL_eX_pdXV {f : PhaseFn} (hf : Sm f) (t : List (Fin 3)) (α β : MI) :
     ddL (t.map eX) (pdXV α β f) = pdXV (α + cnt t) β f := by
   simp only [pdXV_gen]; exact PhaseSpace.ddL_eX_pdXV hf t α β
 
+/-- If `f` is jointly smooth, then `ddL (t.map eV) (pdXV α β f)` equals `pdXV α (β + cnt t) f`. -/
 theorem ddL_eV_pdXV {f : PhaseFn} (hf : Sm f) (t : List (Fin 3)) (α β : MI) :
     ddL (t.map eV) (pdXV α β f) = pdXV α (β + cnt t) f := by
   simp only [pdXV_gen]; exact PhaseSpace.ddL_eV_pdXV hf t α β
 
+/-- `(α + β).abs` equals `α.abs + β.abs`. -/
 theorem miabs_add (α β : MI) : (α + β).abs = α.abs + β.abs := PhaseSpace.miabs_add α β
 
+/-- `(cnt t).abs` equals `t.length`. -/
 theorem miabs_cnt (t : List (Fin 3)) : (cnt t).abs = t.length := PhaseSpace.miabs_cnt t
 
+/-- `(lX α).length` equals `α.abs`. -/
 theorem length_lX (α : MI) : (lX α).length = α.abs := by
   rw [lX_gen]; exact PhaseSpace.length_lX α
 
+/-- `(lst α β).length` equals `α.abs + β.abs`. -/
 theorem length_lst (α β : MI) : (lst α β).length = α.abs + β.abs := by
   rw [lst_gen]; exact PhaseSpace.length_lst α β
 
+/-- If `u ∈ lst α β`, then the norm of `u` is bounded above by `1`. -/
 theorem norm_mem_lst {α β : MI} {u : Vel 3 × Vel 3} (hu : u ∈ lst α β) : ‖u‖ ≤ 1 := by
   rw [lst_gen] at hu; exact PhaseSpace.norm_mem_lst hu
 
@@ -225,14 +265,20 @@ theorem pdXV_sc {g : PhaseFn} (hg : Sm g) (a b : ℝ) (α β : MI) :
     pdXV α β (sc a b g) = sc a b (pdXV α β g) + (a * α.abs + b * β.abs) • pdXV α β g := by
   simp only [pdXV_gen]; exact PhaseSpace.pdXV_sc hg a b α β
 
+/-- If `f` is jointly smooth in time, position, and velocity, then the map `fun τ => pdXV α β (f
+τ)` is jointly smooth in time, position, and velocity. -/
 theorem SmT.pdXVs {f : ℝ → PhaseFn} (hf : SmT f) (α β : MI) :
     SmT (fun τ => pdXV α β (f τ)) := by
   simp only [pdXV_gen]; exact PhaseSpace.SmT.pdXVs hf α β
 
+/-- If `f` is jointly smooth in time, position, and velocity, then `pdXV α β (dt f s)` equals `dt
+(fun τ => pdXV α β (f τ)) s`. -/
 theorem pdXV_dt {f : ℝ → PhaseFn} (hf : SmT f) (s : ℝ) (α β : MI) :
     pdXV α β (dt f s) = dt (fun τ => pdXV α β (f τ)) s := by
   simp only [pdXV_gen]; exact PhaseSpace.pdXV_dt hf s α β
 
+/-- For every `p ∈ partsNR l`, `p.2` differs from `[]` and `cnt p.1 + cnt p.2` equals `cnt l` and
+`p.1.length` is strictly less than `l.length`. -/
 theorem partsNR_spec (l : List (Fin 3)) : ∀ p ∈ partsNR l,
     p.2 ≠ [] ∧ cnt p.1 + cnt p.2 = cnt l ∧ p.1.length < l.length :=
   PhaseSpace.partsNR_spec l
@@ -247,11 +293,14 @@ theorem pdXV_mulX' {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {g : PhaseFn} (
 theorem Sm.liftX {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) : Sm (liftX (dv := 3) w) :=
   PhaseSpace.Sm.liftX hw
 
+/-- A derivative word can be permuted into the canonical word determined by its coordinate
+multiplicities. -/
 theorem perm_lX_cnt (t : List (Fin 3)) : t.Perm (lX (cnt t)) := by
   rw [lX_gen, cnt_gen]; exact PhaseSpace.perm_lX_cnt t
 
 /-! ### Multi-index pairs and free transport -/
 
+/-- `p` belongs to `miPairs k` if and only if `p.1.abs + p.2.abs` is bounded above by `k`. -/
 theorem mem_miPairs {k : ℕ} {p : MI × MI} : p ∈ miPairs k ↔ p.1.abs + p.2.abs ≤ k := by
   constructor
   · intro h; exact (Finset.mem_filter.1 h).2
@@ -272,6 +321,8 @@ theorem freeTransport_eq_sum (g : PhaseFn) (X V : Vel 3) :
     rw [← Background.vec_eq_sum]]
   simp [map_sum, map_smul]
 
+/-- `freeTransport g` equals `PhaseCalc.mulV 0 (pdX 0 g) + PhaseCalc.mulV 1 (pdX 1 g) +
+PhaseCalc.mulV 2 (pdX 2 g)`. -/
 theorem freeTransport_eq_mulV (g : PhaseFn) :
     freeTransport g = PhaseCalc.mulV 0 (pdX 0 g) + PhaseCalc.mulV 1 (pdX 1 g) +
       PhaseCalc.mulV 2 (pdX 2 g) := by

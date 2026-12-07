@@ -12,12 +12,19 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
+/-- The outgoing velocity of the first particle in the collision configuration. -/
 private def outgoingVelocity (x : Z) : V := postVel x.1.1 x.1.2 x.2
+/-- The angle between the incoming relative velocity and the scattering direction. -/
 private def scatteringAngle (x : Z) : ℝ := deviationAngle (x.1.1 - x.1.2) x.2
+/-- The outgoing velocity of the first particle. -/
 local notation "out" => outgoingVelocity
+/-- The scattering angle of the velocity configuration. -/
 local notation "ang" => scatteringAngle
 
 /-- The angular and radial powers in Cauchy–Schwarz for AMSY (3.10).
@@ -200,6 +207,8 @@ theorem lintegral_angular_power_gain_sq_le {K : CollisionKernel 3}
       ← Real.rpow_add_one (bracket_pos v).ne', ← ofReal_norm, Real.norm_eq_abs, abs_mul,
       abs_of_nonneg (bracket_rpow_nonneg _ _), add_comm γ 1]
 
+/-- The angular-power gain integral is bounded by weighted velocity norms with the indicated gain
+and partner weights. -/
 private theorem lintegral_angular_power_gain_sq {K : CollisionKernel 3}
     {s γ a : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -213,6 +222,8 @@ private theorem lintegral_angular_power_gain_sq {K : CollisionKernel 3}
   exact ⟨ENNReal.ofReal ((Real.sqrt (1 / 2)) ^ (-γ - 3)) * commutatorAngularMoment K a,
     by finiteness, lintegral_angular_power_gain_sq_le hK.measurable_ang hfwd hk hkin hγ⟩
 
+/-- Reweighting the kernel by the commutator factor expresses its difference energy as an integral
+against the original collision measure. -/
 private theorem collisionDifferenceEnergyWith_commutatorKernel_eq
     {K : CollisionKernel 3} {γ q : ℝ} (hk : Measurable K.kin) (hb : Measurable K.ang)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hγ : 0 ≤ γ) {F G : V → ℝ}
@@ -259,6 +270,7 @@ private theorem collisionDifferenceEnergyWith_commutatorKernel_eq
   rw [abs_of_nonneg hr, hkin _ hr, Real.rpow_add' hr (by linarith : 2 + γ ≠ 0), Real.rpow_two]
   ring
 
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
 
 /-- The absolute integral bound for the surviving odd term of AMSY (3.13).

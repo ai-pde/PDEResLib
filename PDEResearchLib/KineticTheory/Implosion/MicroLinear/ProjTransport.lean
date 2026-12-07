@@ -26,9 +26,12 @@ namespace SymCalc
 
 variable (B : Background) (Wt : SpatialWeight)
 
+/-- For every `j X V`, `gX Wt j X V` is nonnegative and `gX Wt j X V` is bounded above by `Wt.φ
+X`. -/
 theorem gX_adm' : ∀ j X V, 0 ≤ gX Wt j X V ∧ gX Wt j X V ≤ Wt.φ X :=
   fun j X V => ⟨gX_nonneg Wt j X V, gX_le Wt j X V⟩
 
+/-- `gX Wt j X V` is positive. -/
 theorem gX_pos (j : Idx) (X V : Vel 3) : 0 < gX Wt j X V := by
   have := phi_pos Wt X; have := jv_pos j X V; simp only [gX]; positivity
 
@@ -74,6 +77,8 @@ variable (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
 
 open PhaseCalc FMAux
 
+/-- If `g` is jointly smooth and `G` is jointly smooth, then `pdX k (fun Y W => g Y W * G Y W) X
+W` equals `pdX k g X W * G X W + g X W * pdX k G X W`. -/
 theorem pdX_mul_ml {g G : PhaseFn} (hg : Sm g) (hG : Sm G) (k : Fin 3) (X W : Vel 3) :
     pdX k (fun Y W => g Y W * G Y W) X W = pdX k g X W * G X W + g X W * pdX k G X W := by
   show fderiv ℝ (fun Y => g Y W * G Y W) X _ = fderiv ℝ (fun Y => g Y W) X _ * G X W +
@@ -98,12 +103,14 @@ theorem dXL_single_Iv {g G : PhaseFn} (hg : Sm g) (hG : Sm G)
   rw [show ddL [eX k] (fun Y W => g Y W * G Y W) = dd (eX k) (fun Y W => g Y W * G Y W) from rfl,
     ← pdX_eq hgG, pdX_mul_ml hg hG]
 
+/-- `fun Y W => W k * B'.basis i s Y W` is jointly smooth. -/
 theorem sm_VPhi (B' : Background) (s : ℝ) (i : Fin 5) (k : Fin 3) :
     Sm (fun Y W => W k * B'.basis i s Y W) := by
   have h : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => p.2 k * B'.basis i s p.1 p.2) :=
     (PhaseSpace.contDiff_coordV k).mul (sm_basis B' i s)
   exact h
 
+/-- `pdX k (fun Y W => W k * B'.basis i s Y W) X W` equals `W k * pdX k (B'.basis i s) X W`. -/
 theorem pdX_VPhi (B' : Background) (s : ℝ) (i : Fin 5) (k : Fin 3) (X W : Vel 3) :
     pdX k (fun Y W => W k * B'.basis i s Y W) X W = W k * pdX k (B'.basis i s) X W := by
   have hc : Sm (fun (_ : Vel 3) (W : Vel 3) => W k) := PhaseSpace.contDiff_coordV k
@@ -231,6 +238,8 @@ theorem sq_terms_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (B' : Background) (s : 
         ring
 
 open SymCalc in
+/-- Derivatives of a velocity coordinate times a basis mode admit a Gaussian bound with polynomial
+exponent `2 * a.abs + 3`, uniformly over sibling backgrounds and nonnegative times. -/
 theorem VPhi_gauss (i : Fin 5) (k : Fin 3) (a : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' →
     ∀ s, 0 ≤ s → ∀ X W, |B'.Dab Wt s a 0 (fun Y W => W k * B'.basis i s Y W) X W| ≤
       K * B'.Cs s X * (bracket (B'.Vring s X W) ^ (2 * a.abs + 3) * √(B'.M1 s X W)) := by
@@ -240,6 +249,8 @@ theorem VPhi_gauss (i : Fin 5) (k : Fin 3) (a : MI) : ∃ K : ℝ, 0 ≤ K ∧ �
   ring
 
 open SymCalc in
+/-- The transformed coefficient family satisfies the Gaussian-scale bound at the indicated
+velocity bracket order. -/
 theorem FTPhi_gauss (i : Fin 5) (a : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' →
     ∀ s, 0 ≤ s → ∀ X W, |B'.Dab Wt s a 0 (freeTransport (B'.basis i s)) X W| ≤
       K * (B'.Cs s X * (Wt.φ X)⁻¹) * (bracket (B'.Vring s X W) ^ (2 * a.abs + 5) *
@@ -250,6 +261,8 @@ theorem FTPhi_gauss (i : Fin 5) (a : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Si
   ring
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `fun Y W => W k * B'.basis i s Y W` has locally uniform
+polynomial velocity bounds on its derivatives. -/
 theorem locPoly_VPhi {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (i : Fin 5)
     (k : Fin 3) : LocPoly (fun Y W => W k * B'.basis i s Y W) := by
   refine locPoly_of_gauss B' Wt s (w := fun X => B'.Cs s X)
@@ -258,6 +271,8 @@ theorem locPoly_VPhi {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 �
   exact ⟨K, 2 * a.abs + 3, fun X W => hK B' hB' s hs X W⟩
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `freeTransport (B'.basis i s)` has locally uniform
+polynomial velocity bounds on its derivatives. -/
 theorem locPoly_FTPhi {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (i : Fin 5) :
     LocPoly (freeTransport (B'.basis i s)) := by
   have hφ : ∀ X, 0 < Wt.φ X := SymCalc.phi_pos Wt
@@ -287,6 +302,7 @@ def ψT (B' : Background) (s : ℝ) (α β : MI) (X : Vel 3) : TIdx α → Vel 3
   | .inl (i, _, o) => fun V => (Wt.φ X)⁻¹ * B'.Dab Wt s (lstPart α o).2 β (B'.basis i s) X V
   | .inr (i, o) => fun V => -B'.Dab Wt s (lstPart α o).2 β (B'.basis i s) X V
 
+/-- `dXL (l₁ ++ l₂) w` equals `dXL l₁ (dXL l₂ w)`. -/
 theorem dXL_append_ml (l₁ l₂ : List (Fin 3)) (w : Vel 3 → ℝ) :
     dXL (l₁ ++ l₂) w = dXL l₁ (dXL l₂ w) := by
   simp [dXL, List.foldr_append]
@@ -420,6 +436,7 @@ theorem abs_integral_le_of_sq_pt {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1) : ∃ C 
   calc √K * (√cd * √P * (1 * √P)) = √K * √cd * (√P * √P) := by ring
     _ = _ := by rw [hPP, hP]; ring
 
+/-- If `∀ a, 0 ≤ f a` and `a.abs ≤ n`, then `f a` is bounded above by `∑ q ∈ miPairs n, f q.1`. -/
 theorem le_sum_miPairs {f : MI → ℝ} (hf : ∀ a, 0 ≤ f a) {n : ℕ} {a : MI} (ha : a.abs ≤ n) :
     f a ≤ ∑ q ∈ miPairs n, f q.1 :=
   Finset.single_le_sum (f := fun q : MI × MI => f q.1) (fun q _ => hf q.1)
@@ -651,6 +668,8 @@ theorem pairV_micro_zero (B' : Background) {s : ℝ} {g : PhaseFn} (hm : B'.proj
   rw [← e, hP, integral_zero]
 
 include Wt in
+/-- If `0 ≤ s`, then `B'.basis i s` has locally uniform polynomial velocity bounds on its
+derivatives. -/
 theorem locPoly_basis (B' : Background) {s : ℝ} (hs : 0 ≤ s) (i : Fin 5) :
     LocPoly (B'.basis i s) := fun X₀ a => basis_bound_X B' Wt i hs X₀ a
 
@@ -778,6 +797,9 @@ theorem abs_le_of_gauss_bound (B' : Background) (s : ℝ) (X : Vel 3) (M : ℕ) 
           (mul_nonneg (pow_nonneg (bracket_pos _).le _) (Real.sqrt_nonneg _))
     _ ≤ _ := mul_le_mul_of_nonneg_left hJM (abs_nonneg _)
 
+/-- Assume `g` belongs to the phase regularity class of spatial weight exponent `η`, `ψ` is
+continuous, and `∀ W, |ψ W| ≤ C * bracket W ^ 0`. Then `fun V => c * ψ V * B'.Dab Wt s α β g X V`
+is integrable. -/
 theorem integrable_mul_Dab_of_bdd {B' : Background} {s : ℝ} {η : ℝ} {g : PhaseFn}
     (hg : IsPhaseRegular η g) (α β : MI) (X : Vel 3) {ψ : Vel 3 → ℝ} (hc : Continuous ψ)
     {C : ℝ} (hC : ∀ W, |ψ W| ≤ C * bracket W ^ 0) (c : ℝ) :
@@ -856,6 +878,7 @@ theorem integrable_of_sq_bound (η : ℝ) {F : Vel 3 → ℝ} (hF : AEStronglyMe
   exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top)
     (ENNReal.add_lt_top.2 ⟨hS, hA⟩)
 
+/-- `fun p : Vel 3 × Vel 3 => ψT Wt B' s α β p.1 t p.2` is continuous. -/
 theorem continuous_ψT (B' : Background) (s : ℝ) (α β : MI) (t : TIdx α) :
     Continuous fun p : Vel 3 × Vel 3 => ψT Wt B' s α β p.1 t p.2 := by
   rcases t with ⟨i, k, o⟩ | ⟨i, o⟩
@@ -863,12 +886,15 @@ theorem continuous_ψT (B' : Background) (s : ℝ) (α β : MI) (t : TIdx α) :
       (SymCalc.phi_pos Wt p.1).ne').mul (SpAux.continuous_Dab B' Wt s _ β (sm_basis B' i s))
   · exact (SpAux.continuous_Dab B' Wt s _ β (sm_basis B' i s)).neg
 
+/-- `GT B' s α t` is jointly smooth. -/
 theorem sm_GT (B' : Background) (s : ℝ) (α : MI) (t : TIdx α) : Sm (GT B' s α t) := by
   rcases t with ⟨i, k, o⟩ | ⟨i, o⟩
   · exact sm_VPhi B' s i k
   · exact sm_freeTransport_ml (sm_basis B' i s)
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `GT B' s α t` has locally uniform polynomial velocity
+bounds on its derivatives. -/
 theorem locPoly_GT {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (α : MI)
     (t : TIdx α) : LocPoly (GT B' s α t) := by
   rcases t with ⟨i, k, o⟩ | ⟨i, o⟩

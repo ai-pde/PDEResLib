@@ -114,10 +114,12 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂]
   {F₂ : Type*} [NormedAddCommGroup F₂] [InnerProductSpace ℝ F₂] {j : ℕ}
   {ι : Type*} [Fintype ι] {ι' : Type*} [Fintype ι']
 
+/-- `∏ i, ⟪b (s i), b (s i)⟫` equals one. -/
 private lemma prod_inner_self (b : OrthonormalBasis ι ℝ E₂) (s : Fin j → ι) :
     ∏ i, ⟪b (s i), b (s i)⟫ = 1 :=
   Finset.prod_eq_one fun i _ => by rw [real_inner_self_eq_norm_sq, b.norm_eq_one, one_pow]
 
+/-- If `s ≠ s'`, then `∏ i, ⟪b (s i), b (s' i)⟫` vanishes. -/
 private lemma prod_inner_of_ne (b : OrthonormalBasis ι ℝ E₂) {s s' : Fin j → ι} (h : s ≠ s') :
     ∏ i, ⟪b (s i), b (s' i)⟫ = 0 := by
   obtain ⟨i, hi⟩ : ∃ i, s i ≠ s' i := by
@@ -156,24 +158,29 @@ section Algebra
 variable (b : OrthonormalBasis ι ℝ E₂)
   (A A₁ A₂ B B₁ B₂ : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂)
 
+/-- `frobeniusInnerWith b j` is symmetric in its last two arguments. -/
 theorem frobeniusInnerWith_comm :
     frobeniusInnerWith b j A B = frobeniusInnerWith b j B A := by
   simp_rw [frobeniusInnerWith, real_inner_comm]
 
+/-- `frobeniusInnerWith` preserves addition in the first argument. -/
 theorem frobeniusInnerWith_add_left :
     frobeniusInnerWith b j (A₁ + A₂) B =
       frobeniusInnerWith b j A₁ B + frobeniusInnerWith b j A₂ B := by
   simp [frobeniusInnerWith, inner_add_left, Finset.sum_add_distrib]
 
+/-- `frobeniusInnerWith` preserves addition in the second argument. -/
 theorem frobeniusInnerWith_add_right :
     frobeniusInnerWith b j A (B₁ + B₂) =
       frobeniusInnerWith b j A B₁ + frobeniusInnerWith b j A B₂ := by
   simp [frobeniusInnerWith, inner_add_right, Finset.sum_add_distrib]
 
+/-- `frobeniusInnerWith b j (c • A) B` equals `c * frobeniusInnerWith b j A B`. -/
 theorem frobeniusInnerWith_smul_left (c : ℝ) :
     frobeniusInnerWith b j (c • A) B = c * frobeniusInnerWith b j A B := by
   simp [frobeniusInnerWith, real_inner_smul_left, Finset.mul_sum]
 
+/-- `frobeniusInnerWith b j A (c • B)` equals `c * frobeniusInnerWith b j A B`. -/
 theorem frobeniusInnerWith_smul_right (c : ℝ) :
     frobeniusInnerWith b j A (c • B) = c * frobeniusInnerWith b j A B := by
   simp [frobeniusInnerWith, real_inner_smul_right, Finset.mul_sum]
@@ -183,10 +190,12 @@ theorem frobeniusInnerWith_self :
     frobeniusInnerWith b j A A = ∑ s : Fin j → ι, ‖A (fun i => b (s i))‖ ^ 2 := by
   simp_rw [frobeniusInnerWith, real_inner_self_eq_norm_sq]
 
+/-- `frobeniusInnerWith b j A A` is nonnegative. -/
 theorem frobeniusInnerWith_self_nonneg : 0 ≤ frobeniusInnerWith b j A A := by
   rw [frobeniusInnerWith_self]
   positivity
 
+/-- `frobeniusInnerWith b j A A` vanishes if and only if `A` vanishes. -/
 theorem frobeniusInnerWith_self_eq_zero : frobeniusInnerWith b j A A = 0 ↔ A = 0 := by
   refine ⟨fun h => ?_, fun h => by simp [h, frobeniusInnerWith]⟩
   rw [frobeniusInnerWith_self, Finset.sum_eq_zero_iff_of_nonneg fun _ _ => by positivity] at h
@@ -209,28 +218,35 @@ theorem frobeniusInner_eq_frobeniusInnerWith (b : OrthonormalBasis ι ℝ E₂) 
     frobeniusInner j A B = frobeniusInnerWith b j A B :=
   frobeniusInnerWith_eq _ _ _ _ _
 
+/-- `frobeniusInner j` is symmetric in its last two arguments. -/
 theorem frobeniusInner_comm : frobeniusInner j A B = frobeniusInner j B A :=
   frobeniusInnerWith_comm _ _ _
 
+/-- `frobeniusInner` preserves addition in the first argument. -/
 theorem frobeniusInner_add_left :
     frobeniusInner j (A₁ + A₂) B = frobeniusInner j A₁ B + frobeniusInner j A₂ B :=
   frobeniusInnerWith_add_left _ _ _ _
 
+/-- `frobeniusInner` preserves addition in the second argument. -/
 theorem frobeniusInner_add_right :
     frobeniusInner j A (B₁ + B₂) = frobeniusInner j A B₁ + frobeniusInner j A B₂ :=
   frobeniusInnerWith_add_right _ _ _ _
 
+/-- `frobeniusInner j (c • A) B` equals `c * frobeniusInner j A B`. -/
 theorem frobeniusInner_smul_left (c : ℝ) :
     frobeniusInner j (c • A) B = c * frobeniusInner j A B :=
   frobeniusInnerWith_smul_left _ _ _ _
 
+/-- `frobeniusInner j A (c • B)` equals `c * frobeniusInner j A B`. -/
 theorem frobeniusInner_smul_right (c : ℝ) :
     frobeniusInner j A (c • B) = c * frobeniusInner j A B :=
   frobeniusInnerWith_smul_right _ _ _ _
 
+/-- `frobeniusInner j A A` is nonnegative. -/
 theorem frobeniusInner_self_nonneg : 0 ≤ frobeniusInner j A A :=
   frobeniusInnerWith_self_nonneg _ _
 
+/-- `frobeniusInner j A A` vanishes if and only if `A` vanishes. -/
 theorem frobeniusInner_self_eq_zero : frobeniusInner j A A = 0 ↔ A = 0 :=
   frobeniusInnerWith_self_eq_zero _ _
 
@@ -243,6 +259,7 @@ def frobeniusInnerₗ :
     (fun c A B => frobeniusInner_smul_left A B c) frobeniusInner_add_right
     (fun c A B => frobeniusInner_smul_right A B c)
 
+/-- `frobeniusInnerₗ E₂ F₂ j A B` equals `frobeniusInner j A B`. -/
 @[simp]
 theorem frobeniusInnerₗ_apply : frobeniusInnerₗ E₂ F₂ j A B = frobeniusInner j A B := rfl
 
@@ -282,6 +299,7 @@ protected def equiv :
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- The additive commutative group structure on `FrobeniusMultilinear E₂ F₂ j`. -/
 instance instAddCommGroup : AddCommGroup (FrobeniusMultilinear E₂ F₂ j) :=
   (FrobeniusMultilinear.equiv E₂ F₂ j).addCommGroup
 
@@ -292,12 +310,15 @@ instance instModule {𝕜 : Type*} [Semiring 𝕜] [Module 𝕜 F₂] [SMulCommC
     [ContinuousConstSMul 𝕜 F₂] : Module 𝕜 (FrobeniusMultilinear E₂ F₂ j) :=
   fast_instance% (FrobeniusMultilinear.equiv E₂ F₂ j).module 𝕜
 
+/-- The successive scalar actions of `R` and `𝕜` are compatible with scalar multiplication on
+`FrobeniusMultilinear E₂ F₂ j`. -/
 instance instIsScalarTower {R 𝕜 : Type*} [Semiring R] [Semiring 𝕜] [Module R F₂] [Module 𝕜 F₂]
     [SMulCommClass ℝ R F₂] [SMulCommClass ℝ 𝕜 F₂] [ContinuousConstSMul R F₂]
     [ContinuousConstSMul 𝕜 F₂] [SMul R 𝕜] [IsScalarTower R 𝕜 F₂] :
     IsScalarTower R 𝕜 (FrobeniusMultilinear E₂ F₂ j) :=
   ⟨fun c d A => congrArg toFrobenius (smul_assoc c d A.ofFrobenius)⟩
 
+/-- The scalar actions of `R` and `𝕜` commute on `FrobeniusMultilinear E₂ F₂ j`. -/
 instance instSMulCommClass {R 𝕜 : Type*} [Semiring R] [Semiring 𝕜] [Module R F₂] [Module 𝕜 F₂]
     [SMulCommClass ℝ R F₂] [SMulCommClass ℝ 𝕜 F₂] [ContinuousConstSMul R F₂]
     [ContinuousConstSMul 𝕜 F₂] [SMulCommClass R 𝕜 F₂] :
@@ -306,28 +327,35 @@ instance instSMulCommClass {R 𝕜 : Type*} [Semiring R] [Semiring 𝕜] [Module
 
 variable {E₂ F₂ j}
 
+/-- `(toFrobenius A).ofFrobenius` equals `A`. -/
 @[simp]
 theorem ofFrobenius_toFrobenius (A : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂) :
     (toFrobenius A).ofFrobenius = A := rfl
 
+/-- `toFrobenius A.ofFrobenius` equals `A`. -/
 @[simp]
 theorem toFrobenius_ofFrobenius (A : FrobeniusMultilinear E₂ F₂ j) :
     toFrobenius A.ofFrobenius = A := rfl
 
+/-- If `A.ofFrobenius = B.ofFrobenius`, then `A` equals `B`. -/
 @[ext]
 theorem ext {A B : FrobeniusMultilinear E₂ F₂ j} (h : A.ofFrobenius = B.ofFrobenius) : A = B := by
   cases A; cases B; cases h; rfl
 
+/-- `(0 : FrobeniusMultilinear E₂ F₂ j).ofFrobenius` vanishes. -/
 @[simp] theorem ofFrobenius_zero : (0 : FrobeniusMultilinear E₂ F₂ j).ofFrobenius = 0 := rfl
 
+/-- `(A + B).ofFrobenius` equals `A.ofFrobenius + B.ofFrobenius`. -/
 @[simp]
 theorem ofFrobenius_add (A B : FrobeniusMultilinear E₂ F₂ j) :
     (A + B).ofFrobenius = A.ofFrobenius + B.ofFrobenius := rfl
 
+/-- `(-A).ofFrobenius` equals `-A.ofFrobenius`. -/
 @[simp]
 theorem ofFrobenius_neg (A : FrobeniusMultilinear E₂ F₂ j) :
     (-A).ofFrobenius = -A.ofFrobenius := rfl
 
+/-- `(A - B).ofFrobenius` equals `A.ofFrobenius - B.ofFrobenius`. -/
 @[simp]
 theorem ofFrobenius_sub (A B : FrobeniusMultilinear E₂ F₂ j) :
     (A - B).ofFrobenius = A.ofFrobenius - B.ofFrobenius := rfl
@@ -338,17 +366,21 @@ theorem ofFrobenius_smul {𝕜 : Type*} [Semiring 𝕜] [Module 𝕜 F₂] [SMul
     [ContinuousConstSMul 𝕜 F₂] (c : 𝕜) (A : FrobeniusMultilinear E₂ F₂ j) :
     (c • A).ofFrobenius = c • A.ofFrobenius := rfl
 
+/-- `toFrobenius (0 : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂)` vanishes. -/
 @[simp] theorem toFrobenius_zero :
     toFrobenius (0 : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂) = 0 := rfl
 
+/-- `toFrobenius` preserves addition. -/
 @[simp]
 theorem toFrobenius_add (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂) :
     toFrobenius (A + B) = toFrobenius A + toFrobenius B := rfl
 
+/-- `toFrobenius` commutes with negation. -/
 @[simp]
 theorem toFrobenius_neg (A : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂) :
     toFrobenius (-A) = -toFrobenius A := rfl
 
+/-- `toFrobenius` preserves subtraction. -/
 @[simp]
 theorem toFrobenius_sub (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂) :
     toFrobenius (A - B) = toFrobenius A - toFrobenius B := rfl
@@ -387,6 +419,7 @@ def toPiLpStd : FrobeniusMultilinear E₂ F₂ j →ₗ[ℝ]
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- `toPiLpStd E₂ F₂ j A s` equals `A.ofFrobenius fun i => stdOrthonormalBasis ℝ E₂ (s i)`. -/
 @[simp]
 theorem toPiLpStd_apply (A : FrobeniusMultilinear E₂ F₂ j) (s : Fin j → Fin (finrank ℝ E₂)) :
     toPiLpStd E₂ F₂ j A s = A.ofFrobenius fun i => stdOrthonormalBasis ℝ E₂ (s i) := rfl
@@ -404,6 +437,7 @@ theorem toPiLpStd_injective : Function.Injective (toPiLpStd E₂ F₂ j) := by
 instance instNormedAddCommGroup : NormedAddCommGroup (FrobeniusMultilinear E₂ F₂ j) :=
   NormedAddCommGroup.induced _ _ (toPiLpStd E₂ F₂ j) toPiLpStd_injective
 
+/-- The norm of `A` equals the norm of `toPiLpStd E₂ F₂ j A`. -/
 theorem norm_def (A : FrobeniusMultilinear E₂ F₂ j) : ‖A‖ = ‖toPiLpStd E₂ F₂ j A‖ := rfl
 
 /-- The normed space structure over any normed field `𝕜` acting on `F₂` (commuting with the real
@@ -429,6 +463,8 @@ theorem norm_eq_sqrt_sum_std (A : FrobeniusMultilinear E₂ F₂ j) :
   rw [norm_def, PiLp.norm_eq_of_L2]
   rfl
 
+/-- The squared Frobenius norm is the sum of the squared norms of the values on tuples from the
+standard orthonormal basis. -/
 theorem norm_sq_eq_sum_std (A : FrobeniusMultilinear E₂ F₂ j) :
     ‖A‖ ^ 2 = ∑ s : Fin j → Fin (finrank ℝ E₂),
       ‖A.ofFrobenius (fun i => stdOrthonormalBasis ℝ E₂ (s i))‖ ^ 2 := by
@@ -500,18 +536,24 @@ protected def continuousLinearEquiv :
     √((finrank ℝ E₂ : ℝ) ^ j) (fun A => by simpa using norm_ofFrobenius_le A)
     norm_toFrobenius_le
 
+/-- The underlying function of `FrobeniusMultilinear.continuousLinearEquiv E₂ F₂ j` equals
+`ofFrobenius`. -/
 @[simp]
 theorem coe_continuousLinearEquiv :
     ⇑(FrobeniusMultilinear.continuousLinearEquiv E₂ F₂ j) = ofFrobenius := rfl
 
+/-- The underlying function of `(FrobeniusMultilinear.continuousLinearEquiv E₂ F₂ j).symm` equals
+`toFrobenius`. -/
 @[simp]
 theorem coe_continuousLinearEquiv_symm :
     ⇑(FrobeniusMultilinear.continuousLinearEquiv E₂ F₂ j).symm = toFrobenius := rfl
 
+/-- `(ofFrobenius : FrobeniusMultilinear E₂ F₂ j → _)` is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_ofFrobenius : Continuous (ofFrobenius : FrobeniusMultilinear E₂ F₂ j → _) :=
   (FrobeniusMultilinear.continuousLinearEquiv E₂ F₂ j).continuous
 
+/-- `(toFrobenius : _ → FrobeniusMultilinear E₂ F₂ j)` is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_toFrobenius :
     Continuous (toFrobenius : _ → FrobeniusMultilinear E₂ F₂ j) :=
@@ -626,9 +668,11 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [
   {F₂ : Type*} [NormedAddCommGroup F₂] [InnerProductSpace ℝ F₂] {j : ℕ}
   {ι : Type*} [Fintype ι]
 
+/-- `⟪A, B⟫` equals `frobeniusInner j A.ofFrobenius B.ofFrobenius`. -/
 theorem inner_def (A B : FrobeniusMultilinear E₂ F₂ j) :
     ⟪A, B⟫ = frobeniusInner j A.ofFrobenius B.ofFrobenius := rfl
 
+/-- `⟪toFrobenius A, toFrobenius B⟫` equals `frobeniusInner j A B`. -/
 @[simp]
 theorem inner_toFrobenius (A B : ContinuousMultilinearMap ℝ (fun _ : Fin j => E₂) F₂) :
     ⟪toFrobenius A, toFrobenius B⟫ = frobeniusInner j A B := rfl
@@ -645,6 +689,8 @@ theorem norm_sq_eq_sum (b : OrthonormalBasis ι ℝ E₂) (A : FrobeniusMultilin
     ‖A‖ ^ 2 = ∑ s : Fin j → ι, ‖A.ofFrobenius (fun i => b (s i))‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_eq_frobeniusInnerWith b, frobeniusInnerWith_self]
 
+/-- The Frobenius norm is the square root of the sum of the squared norms of the values on tuples
+from the orthonormal basis `b`. -/
 theorem norm_eq_sqrt_sum (b : OrthonormalBasis ι ℝ E₂) (A : FrobeniusMultilinear E₂ F₂ j) :
     ‖A‖ = √(∑ s : Fin j → ι, ‖A.ofFrobenius (fun i => b (s i))‖ ^ 2) := by
   rw [← norm_sq_eq_sum b, Real.sqrt_sq (norm_nonneg _)]
@@ -660,6 +706,7 @@ def toPiLp (b : OrthonormalBasis ι ℝ E₂) :
     rw [PiLp.norm_eq_of_L2, norm_eq_sqrt_sum b]
     rfl
 
+/-- `toPiLp b A s` equals `A.ofFrobenius fun i => b (s i)`. -/
 @[simp]
 theorem toPiLp_apply (b : OrthonormalBasis ι ℝ E₂) (A : FrobeniusMultilinear E₂ F₂ j)
     (s : Fin j → ι) : toPiLp b A s = A.ofFrobenius fun i => b (s i) := rfl

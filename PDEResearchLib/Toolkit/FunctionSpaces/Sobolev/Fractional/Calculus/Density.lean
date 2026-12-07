@@ -66,6 +66,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G] {p : ℝ≥0∞} {s : ℝ}
 
+/-- Real scalar multiplication as a continuous bilinear map. -/
 local notation "lsm" => ContinuousLinearMap.lsmul ℝ ℝ
 
 /-! ### Mollification converges in the seminorm -/

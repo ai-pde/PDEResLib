@@ -279,6 +279,7 @@ theorem isPucciSuper_neg_iff :
     rw [pucciMinus_eq_neg_pucciPlus]
     linarith
 
+/-- A nonnegative affine change of a Pucci subsolution scales the forcing by its slope. -/
 theorem IsPucciSub.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSub lam Lam f Ω u)
     {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
     IsPucciSub lam Lam (fun x => a * f x) Ω (fun x => a * u x + b) := by
@@ -300,6 +301,7 @@ theorem IsPucciSub.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSub la
     have := mul_nonneg ha.le h
     rwa [mul_sub, ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul] at this
 
+/-- A nonnegative affine change of a Pucci supersolution scales the forcing by its slope. -/
 theorem IsPucciSuper.affine (hl : 0 < lam) (hlL : lam ≤ Lam) (hu : IsPucciSuper lam Lam f Ω u)
     {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :
     IsPucciSuper lam Lam (fun x => a * f x) Ω (fun x => a * u x + b) := by

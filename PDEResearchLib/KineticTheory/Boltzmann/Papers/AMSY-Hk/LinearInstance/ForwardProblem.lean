@@ -16,9 +16,12 @@ open scoped ProjectedSpace ForwardFormInstances
 
 set_option synthInstance.maxHeartbeats 150000
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
 
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "E[" m "," k "]" => forwardEnergySubmodule 0 m k
+/-- The forward trial space `ForwardTrialSpace m k`. -/
 local notation "V[" m "," k "]" => ForwardTrialSpace m k
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace

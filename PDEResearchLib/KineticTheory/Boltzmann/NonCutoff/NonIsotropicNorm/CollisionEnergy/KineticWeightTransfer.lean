@@ -48,6 +48,8 @@ private theorem postVel_bracket_comparable {v vs σ : Vel d} (hσ : ‖σ‖ = 1
     linarith [bracket_le_one_add x, norm_le_bracket y, norm_le_bracket vs]
   exact ⟨hp w v (by linarith [norm_nonneg v]), hp v w (by linarith)⟩
 
+/-- Assume `0 < x`, `0 < y`, `1 ≤ R`, `x ≤ R * y`, and `y ≤ R * x`. Then `x ^ a` is bounded above
+by `R ^ |a| * y ^ a`. -/
 private theorem rpow_le_of_comparable {x y R : ℝ} (hx : 0 < x) (hy : 0 < y)
     (hR : 1 ≤ R) (hxy : x ≤ R * y) (hyx : y ≤ R * x) (a : ℝ) :
     x ^ a ≤ R ^ |a| * y ^ a := by

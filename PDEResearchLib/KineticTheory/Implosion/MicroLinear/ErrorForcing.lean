@@ -91,6 +91,8 @@ theorem lintegral_bracket_rpow_lt_top {p : ℝ} (hp : p < -3) :
 
 /-! ### §6.6: the error forcing in closed form -/
 
+/-- `∑ j : Fin 3, ⟪EuclideanSpace.single j (1 : ℝ), w⟫ * ⟪A (EuclideanSpace.single j (1 : ℝ)), w⟫`
+equals `⟪w, A w⟫`. -/
 theorem inner_sum_single_ml (w : Vel 3) (A : Vel 3 →L[ℝ] Vel 3) :
     ∑ j : Fin 3, ⟪EuclideanSpace.single j (1 : ℝ), w⟫ * ⟪A (EuclideanSpace.single j (1 : ℝ)), w⟫ =
       ⟪w, A w⟫ := by
@@ -273,6 +275,7 @@ theorem errorForcing_eq_ml (s : ℝ) (X V : Vel 3) :
   rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5 / 3), h6]
   ring
 
+/-- `B.errorForcing s` is jointly smooth. -/
 theorem sm_errorForcing_ml (s : ℝ) : PhaseCalc.Sm (B.errorForcing s) := by
   have e : PhaseCalc.jt (B.errorForcing s) = fun p : Vel 3 × Vel 3 =>
       5 / 3 * B.Cs s p.1 ^ 3 * √(B.M1 s p.1 p.2) *

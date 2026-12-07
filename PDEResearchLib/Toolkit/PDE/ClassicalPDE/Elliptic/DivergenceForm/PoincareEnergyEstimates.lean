@@ -279,6 +279,7 @@ noncomputable def divDataCLM (f : Lp ℝ 2 (volume.restrict (Ω : Set (Euclidean
       exact (abs_real_inner_le_norm _ _).trans
         (mul_le_mul_of_nonneg_left (v.1.norm_partialDerivLp_le i le_rfl) (norm_nonneg _)))
 
+/-- `divDataCLM f G v` equals `⟪f, v.1.toLp⟫_ℝ + ∑ i, ⟪G i, v.1.partialDerivLp i le_rfl⟫_ℝ`. -/
 theorem divDataCLM_apply (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
     (G : Fin d → Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
     (v : H1Zero volume Ω ℝ) :
@@ -371,11 +372,15 @@ noncomputable def EllipticCoeffs.withDrift (A : EllipticCoeffs d lam Lam)
   bMeasurable := hb
   cMeasurable := measurable_const
 
+/-- Adding drift to the elliptic coefficients preserves the parabolicity bound on the principal
+part. -/
 theorem EllipticCoeffs.withDrift_isUniformlyParabolic (A : EllipticCoeffs d lam Lam)
     (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ) (hb : ∀ j, Measurable (b j)) (hlam : 0 < lam) :
     (A.withDrift b hb).IsUniformlyParabolic Ω lam :=
   ⟨hlam, Eventually.of_forall fun x ξ => A.lower x ξ⟩
 
+/-- Bounded measurable drift added to bounded elliptic coefficients gives bounded parabolic
+coefficients. -/
 theorem EllipticCoeffs.withDrift_isBounded [NeZero d] (A : EllipticCoeffs d lam Lam)
     (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ) (hb : ∀ j, Measurable (b j)) (hlam : 0 ≤ lam)
     {Mb : ℝ} (hMb : ∀ j x, |b j x| ≤ Mb) : (A.withDrift b hb).IsBounded (max Lam Mb) := by
@@ -405,14 +410,17 @@ noncomputable def EllipticCoeffs.toParabolicCoeffs (A : EllipticCoeffs d lam Lam
     ParabolicCoeffs d :=
   A.withDrift (fun _ _ => 0) (fun _ => measurable_const)
 
+/-- `A.toParabolicCoeffs` has only a second-order part. -/
 theorem EllipticCoeffs.toParabolicCoeffs_isSecondOrderOnly (A : EllipticCoeffs d lam Lam) :
     IsSecondOrderOnly A.toParabolicCoeffs :=
   ⟨fun _ _ => rfl, fun _ => rfl⟩
 
+/-- Passing from elliptic to parabolic coefficients preserves the lower ellipticity bound. -/
 theorem EllipticCoeffs.toParabolicCoeffs_isUniformlyParabolic (A : EllipticCoeffs d lam Lam)
     (hlam : 0 < lam) : A.toParabolicCoeffs.IsUniformlyParabolic Ω lam :=
   A.withDrift_isUniformlyParabolic _ _ hlam
 
+/-- If `0 ≤ lam`, then `Lam` is bounded. -/
 theorem EllipticCoeffs.toParabolicCoeffs_isBounded [NeZero d] (A : EllipticCoeffs d lam Lam)
     (hlam : 0 ≤ lam) : A.toParabolicCoeffs.IsBounded Lam := by
   have h := A.withDrift_isBounded (fun _ _ => (0 : ℝ)) (fun _ => measurable_const) hlam

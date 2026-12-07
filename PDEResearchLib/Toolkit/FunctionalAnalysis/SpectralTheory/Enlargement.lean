@@ -86,6 +86,7 @@ theorem enlargementResolvent_rightInverse
     exact congrArg i (smul_sub_apply_resolvent hl f)
   rw [add_sub_add_comm, hu, hw, sub_add_cancel]
 
+/-- The norm-smallness condition gives a resolvent for the enlarged operator. -/
 private theorem hasResolventAt_enlargement_of_norm_lt
     (h : IsExtensionAlong (C0Semigroup.addBounded B (i.comp A)) l i)
     {z : ℂ} (hB : z ∈ resolventSet B) (hl : z ∈ resolventSet l)
@@ -124,6 +125,8 @@ private theorem hasResolventAt_enlargement_of_norm_lt
 
 variable [CompleteSpace E] [CompleteSpace X]
 
+/-- If `Ω ⊆ resolventSet B` and `Ω ⊆ resolventSet l`, then `enlargementResolvent B l i A` is
+differentiable on `Ω`. -/
 private theorem differentiableOn_enlargementResolvent {Ω : Set ℂ}
     (hB : Ω ⊆ resolventSet B) (hl : Ω ⊆ resolventSet l) :
     DifferentiableOn ℂ (enlargementResolvent B l i A) Ω := by
@@ -163,6 +166,7 @@ theorem hasResolventAt_enlargement
       ((congrArg (resolvent L w) he).trans (resolvent_smul_sub hwL x))
   exact hF.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const hc hz₀ he hz
 
+/-- `{z : ℂ | a < z.re} \ s` is preconnected. -/
 private theorem isPreconnected_halfPlane_diff {a : ℝ} {s : Set ℂ} (hs : s.Countable) :
     IsPreconnected ({z : ℂ | a < z.re} \ s) := by
   let f (z : ℂ) : ℂ := ⟨a + Real.exp z.re, z.im⟩

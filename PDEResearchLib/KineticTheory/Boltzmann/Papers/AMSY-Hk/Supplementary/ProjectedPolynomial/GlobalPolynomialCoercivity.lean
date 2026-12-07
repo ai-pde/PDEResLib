@@ -37,13 +37,18 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The weighted jet space `WeightedJet 1 m (k + 3 * m)`. -/
 local notation "Trial[" m "," k "]" => WeightedJet 1 m (k + 3 * m)
 
 set_option maxHeartbeats 950000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The projected polynomial collision form on the core satisfies a diagonal bound after adding
+the two coercive energy terms. -/
 private theorem projected_polynomial_collision_core_le
     {K : CollisionKernel 3} {s γ k α β δ C D : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)

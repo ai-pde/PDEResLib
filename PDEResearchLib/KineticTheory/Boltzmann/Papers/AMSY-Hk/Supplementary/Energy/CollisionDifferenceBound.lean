@@ -17,9 +17,14 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- Local notation for `‖(WeightedBesselPotentialSpace.ofSchwartz (cS f) :
+WeightedBesselPotentialSpace V ℂ s w 2)‖ₑ`. -/
 local notation "Hnorm[" s "," w "," f "]" =>
   ‖(WeightedBesselPotentialSpace.ofSchwartz (cS f) :
     WeightedBesselPotentialSpace V ℂ s w 2)‖ₑ

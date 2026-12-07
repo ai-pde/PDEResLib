@@ -23,6 +23,7 @@ open KineticTheory.Implosion
 
 variable {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
 section L55proof
@@ -38,6 +39,7 @@ namespace L55
 
 /-! #### Coordinates of phase space -/
 
+/-- `p` expands as the sum `∑ k : Idx, coords p.1 p.2 k • ed k`. -/
 theorem eq_sum_coords (p : Vel 3 × Vel 3) : p = ∑ k : Idx, coords p.1 p.2 k • ed k := by
   have h : coords p.1 p.2 = ∑ k : Idx, coords p.1 p.2 k • (Pi.single k 1 : Idx → ℝ) := by
     funext j; simp [Finset.sum_apply, Pi.single_apply]
@@ -111,9 +113,12 @@ def smP : PhaseFn := fun X V => √(B'.M1 s X V)
 /-- `log M₁^{1/2}`. -/
 def lq : PhaseFn := fun X V => Real.log (√(B'.M1 s X V))
 
+/-- The map `fun X => (B'.Cs s X)⁻¹` is smooth. -/
 theorem contDiff_Cs_inv : ContDiff ℝ ∞ fun X => (B'.Cs s X)⁻¹ :=
   (Background.SpAux.contDiff_Cs B' s).inv fun X => (B'.Cs_pos s X).ne'
 
+/-- `jt fun X V => B'.Vring s X V i` has locally uniform polynomial velocity bounds on its
+derivatives. -/
 theorem locPoly_Vring (i : Fin 3) : LocPoly (jt fun X V => B'.Vring s X V i) := by
   have e : jt (fun X V => B'.Vring s X V i) = fun p =>
       (B'.Cs s p.1)⁻¹ * ((EuclideanSpace.proj i : Vel 3 →L[ℝ] ℝ).comp
@@ -148,6 +153,7 @@ theorem lq_eq (X V : Vel 3) : lq B' s X V =
   push_cast
   ring
 
+/-- `jt (lq B' s)` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem locPoly_lq : LocPoly (jt (lq B' s)) := by
   have e : jt (lq B' s) = fun p =>
       (fun X => (1 / 2) * (Real.log ((B'.Cs s X)⁻¹ ^ 3) +
@@ -171,19 +177,24 @@ theorem locPoly_lq : LocPoly (jt (lq B' s)) := by
       exact ((locPoly_Vring B' s a).mul (locPoly_Vring B' s a)).add ih
   exact this Finset.univ
 
+/-- `smP B' s X V` is positive. -/
 theorem smP_pos (X V : Vel 3) : 0 < smP B' s X V :=
   Real.sqrt_pos.2 ((Background.SpAux.sm_M1 B' s).2 (X, V))
 
+/-- `smP B' s X V` equals the exponential of `lq B' s X V`. -/
 theorem smP_eq_exp (X V : Vel 3) : smP B' s X V = Real.exp (lq B' s X V) :=
   (Real.exp_log (smP_pos B' s X V)).symm
 
+/-- `lq B' s` is jointly smooth. -/
 theorem sm_lq : Sm (lq B' s) := (locPoly_lq B' s).1
 
+/-- `smP B' s` is jointly smooth. -/
 theorem sm_smP : Sm (smP B' s) := by
   have e : jt (smP B' s) = fun p => Real.exp (jt (lq B' s) p) :=
     funext fun p => smP_eq_exp B' s p.1 p.2
   unfold Sm; rw [e]; exact Real.contDiff_exp.comp (sm_lq B' s)
 
+/-- `dd u (smP B' s)` equals `smP B' s * dd u (lq B' s)`. -/
 theorem dd_smP (u : Vel 3 × Vel 3) : dd u (smP B' s) = smP B' s * dd u (lq B' s) := by
   funext X V
   have e : jt (smP B' s) = fun p => Real.exp (jt (lq B' s) p) :=
@@ -199,12 +210,14 @@ def Rl : List (Vel 3 × Vel 3) → PhaseFn
   | [] => fun _ _ => 1
   | u :: l => dd u (Rl l) + Rl l * dd u (lq B' s)
 
+/-- `jt (Rl B' s l)` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem locPoly_Rl (l : List (Vel 3 × Vel 3)) : LocPoly (jt (Rl B' s l)) := by
   induction l with
   | nil => exact LocPoly.const 1
   | cons u l ih =>
     exact (ih.fderiv_apply u).add (ih.mul ((locPoly_lq B' s).fderiv_apply u))
 
+/-- `ddL l (smP B' s)` equals `smP B' s * Rl B' s l`. -/
 theorem ddL_smP (l : List (Vel 3 × Vel 3)) : ddL l (smP B' s) = smP B' s * Rl B' s l := by
   induction l with
   | nil => funext X V; simp [ddL, Rl]
@@ -236,6 +249,8 @@ theorem locPoly_of_ddL {g : PhaseFn} (hg : Sm g)
         gcongr
         exact le_abs_self _
 
+/-- There exists `M : ℝ` such that for every `X V`, if the norm of `X` is bounded above by `R`,
+then `smP B' s X V` is bounded above by `M`. -/
 theorem exists_smP_le (R : ℝ) : ∃ M : ℝ, ∀ X V, ‖X‖ ≤ R → smP B' s X V ≤ M := by
   have ha : Continuous fun X => (1 / 2) * (Real.log ((B'.Cs s X)⁻¹ ^ 3) +
       Real.log ((2 * π * (3 / 5)) ^ (-((3 : ℕ) : ℝ) / 2))) :=
@@ -250,6 +265,7 @@ theorem exists_smP_le (R : ℝ) : ∃ M : ℝ, ∀ X V, ‖X‖ ≤ R → smP B'
   have h2 : 0 ≤ ∑ i, B'.Vring s X V i ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
   nlinarith
 
+/-- `jt (smP B' s)` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem locPoly_smP : LocPoly (jt (smP B' s)) := by
   refine locPoly_of_ddL (sm_smP B' s) fun l R => ?_
   obtain ⟨M, hM⟩ := exists_smP_le B' s R
@@ -264,6 +280,9 @@ theorem locPoly_smP : LocPoly (jt (smP B' s)) := by
     _ = _ := by ring
 
 omit B' s in
+/-- If `jt F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position, then `jt (ddL l F)` is smooth with derivatives rapidly decreasing in velocity locally
+uniformly in position. -/
 theorem locDecay_ddL {F : PhaseFn} (hF : LocDecay (jt F)) (l : List (Vel 3 × Vel 3)) :
     LocDecay (jt (ddL l F)) := by
   induction l with
@@ -277,6 +296,10 @@ def Fs (f P : PhaseFn) : PhaseFn := smP B' s * (f * P)
 def fpr (f P : PhaseFn) (t : List (Vel 3 × Vel 3)) : PhaseFn :=
   ((splits t).map fun q => ddL q.2 (f * P) * Rl B' s q.1).sum
 
+/-- Assume `jt f` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position and `jt P` has locally uniform polynomial velocity bounds on its derivatives. Then `jt
+(Fs B' s f P)` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position. -/
 theorem locDecay_Fs {f P : PhaseFn} (hf : LocDecay (jt f)) (hP : LocPoly (jt P)) :
     LocDecay (jt (Fs B' s f P)) := by
   have h := (hf.mul hP).mul (locPoly_smP B' s)
@@ -284,6 +307,8 @@ theorem locDecay_Fs {f P : PhaseFn} (hf : LocDecay (jt f)) (hP : LocPoly (jt P))
     funext p; show smP B' s p.1 p.2 * (f p.1 p.2 * P p.1 p.2) = _; ring
   rw [e]; exact h
 
+/-- If `f` is jointly smooth and `P` is jointly smooth, then `ddL t (Fs B' s f P)` equals `smP B'
+s * fpr B' s f P t`. -/
 theorem ddL_Fs {f P : PhaseFn} (hf : Sm f) (hP : Sm P) (t : List (Vel 3 × Vel 3)) :
     ddL t (Fs B' s f P) = smP B' s * fpr B' s f P t := by
   have hB : DerivB Sm Sm fun F g => F * g :=
@@ -298,6 +323,7 @@ theorem ddL_Fs {f P : PhaseFn} (hf : Sm f) (hP : Sm P) (t : List (Vel 3 × Vel 3
     funext X V; simp only [Pi.add_apply, Pi.mul_apply]; ring
 
 omit B' s in
+/-- `jt L.sum` is given pointwise by `fun p => ((L.map jt).map fun F => F p).sum`. -/
 theorem jt_list_sum (L : List PhaseFn) :
     jt L.sum = fun p => ((L.map jt).map fun F => F p).sum := by
   induction L with
@@ -307,6 +333,10 @@ theorem jt_list_sum (L : List PhaseFn) :
     simp only [List.sum_cons, List.map_cons]
     rw [← congrFun ih p]; rfl
 
+/-- Assume `jt f` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position and `jt P` has locally uniform polynomial velocity bounds on its derivatives. Then `jt
+(fpr B' s f P t)` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position. -/
 theorem locDecay_fpr {f P : PhaseFn} (hf : LocDecay (jt f)) (hP : LocPoly (jt P))
     (t : List (Vel 3 × Vel 3)) : LocDecay (jt (fpr B' s f P t)) := by
   have hfP : LocDecay (jt (f * P)) := hf.mul hP
@@ -326,8 +356,10 @@ variable {γ : ℝ}
 /-- The class of `f`-slots: smooth with locally uniform rapid decay in `V`. -/
 def SFc (F : PhaseFn) : Prop := LocDecay (jt F)
 
+/-- The class `SFc` is closed under coordinate differentiation. -/
 theorem sfc_closed : DdClosed SFc := fun _ hF u => LocDecay.fderiv_apply hF u
 
+/-- Jointly smooth phase functions are closed under coordinate differentiation. -/
 theorem sm_closed : DdClosed Sm := fun _ hF u => hF.deriv u
 
 /-- `⟪eⱼ, A[F] eₖ⟫` as a phase function. -/
@@ -338,6 +370,8 @@ def Acoef (γ : ℝ) (j k : Fin 3) (F : PhaseFn) : PhaseFn :=
 def Bcoef (γ : ℝ) (j : Fin 3) (F : PhaseFn) : PhaseFn :=
   fun X V => vconv (kerD γ (𝔟 j)) (jt F) (X, V)
 
+/-- The diffusion coefficient map obeys the unary differentiation rule on the specified velocity
+test class. -/
 theorem derivU_Acoef (hγ : 0 ≤ γ) (j k : Fin 3) : DerivU SFc (Acoef γ j k) := by
   intro F hF
   have hK := abs_kerC_le hγ (𝔟 j) (𝔟 k)
@@ -346,6 +380,8 @@ theorem derivU_Acoef (hγ : 0 ≤ γ) (j k : Fin 3) : DerivU SFc (Acoef γ j k) 
   funext X V
   exact fderiv_vconv_apply hKc hK hF (X, V) u
 
+/-- The drift coefficient map obeys the unary differentiation rule on the specified velocity test
+class. -/
 theorem derivU_Bcoef (hγ : 0 ≤ γ) (j : Fin 3) : DerivU SFc (Bcoef γ j) := by
   intro F hF
   have hK := abs_kerD_le hγ (𝔟 j)
@@ -370,31 +406,37 @@ def P4 (γ : ℝ) (j k : Fin 3) (F g : PhaseFn) : PhaseFn := g * Acoef γ j k F
 /-- `g ⟪b[F], eₖ⟫`. -/
 def P5 (γ : ℝ) (k : Fin 3) (F g : PhaseFn) : PhaseFn := g * Bcoef γ k F
 
+/-- If `0 ≤ γ`, then `P0 γ` obeys the bilinear product rule on the classes `SFc` and `Sm`. -/
 theorem derivB_P0 (hγ : 0 ≤ γ) : DerivB SFc Sm (P0 γ) := by
   unfold P0
   refine DerivB.finsum _ fun j _ => DerivB.dd ?_ sfc_closed sm_closed _
   exact DerivB.finsum _ fun k _ =>
     DerivB.mulU (derivU_Acoef hγ j k) (DerivU.dd (fun _ h => h) _)
 
+/-- If `0 ≤ γ`, then `P1 γ` obeys the bilinear product rule on the classes `SFc` and `Sm`. -/
 theorem derivB_P1 (hγ : 0 ≤ γ) : DerivB SFc Sm (P1 γ) := by
   unfold P1
   exact DerivB.finsum _ fun j _ => DerivB.dd
     (DerivB.mulU' (derivU_Bcoef hγ j) (DerivU.id fun _ h => h)) sfc_closed sm_closed _
 
+/-- If `0 ≤ γ`, then `P2 γ k` obeys the bilinear product rule on the classes `SFc` and `Sm`. -/
 theorem derivB_P2 (hγ : 0 ≤ γ) (k : Fin 3) : DerivB SFc Sm (P2 γ k) := by
   unfold P2
   exact DerivB.finsum _ fun j _ => DerivB.dd
     (DerivB.mulU' (derivU_Acoef hγ j k) (DerivU.id fun _ h => h)) sfc_closed sm_closed _
 
+/-- If `0 ≤ γ`, then `P3 γ k` obeys the bilinear product rule on the classes `SFc` and `Sm`. -/
 theorem derivB_P3 (hγ : 0 ≤ γ) (k : Fin 3) : DerivB SFc Sm (P3 γ k) := by
   unfold P3
   exact DerivB.finsum _ fun j _ =>
     DerivB.mulU (derivU_Acoef hγ k j) (DerivU.dd (fun _ h => h) _)
 
+/-- If `0 ≤ γ`, then `P4 γ j k` obeys the bilinear product rule on the classes `SFc` and `Sm`. -/
 theorem derivB_P4 (hγ : 0 ≤ γ) (j k : Fin 3) : DerivB SFc Sm (P4 γ j k) := by
   unfold P4
   exact DerivB.mulU' (derivU_Acoef hγ j k) (DerivU.id fun _ h => h)
 
+/-- If `0 ≤ γ`, then `P5 γ k` obeys the bilinear product rule on the classes `SFc` and `Sm`. -/
 theorem derivB_P5 (hγ : 0 ≤ γ) (k : Fin 3) : DerivB SFc Sm (P5 γ k) := by
   unfold P5
   exact DerivB.mulU' (derivU_Bcoef hγ k) (DerivU.id fun _ h => h)
@@ -408,9 +450,11 @@ variable {γ : ℝ}
 
 /-! #### Moving `V̊` into the `f`-slot -/
 
+/-- `kerC γ e e' z` equals `kerC γ e' e z`. -/
 theorem kerC_symm (e e' z : Vel 3) : kerC γ e e' z = kerC γ e' e z := by
   unfold kerC; rw [← inner_kernel_comm, real_inner_comm]
 
+/-- `∑ k, kerC γ (𝔟 j) (𝔟 k) z * a k` equals `⟪𝔟 j, kernel γ z a⟫`. -/
 theorem sum_kerC_mul (j : Fin 3) (z a : Vel 3) :
     ∑ k, kerC γ (𝔟 j) (𝔟 k) z * a k = ⟪𝔟 j, kernel γ z a⟫ := by
   have ha : a = ∑ k, a k • 𝔟 k := by
@@ -421,11 +465,13 @@ theorem sum_kerC_mul (j : Fin 3) (z a : Vel 3) :
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, inner_smul_right, kernelLin_apply, kerC, mul_comm]
 
+/-- `∑ k, kerD γ (𝔟 k) z * a k` equals `⟪kernelDiv γ z, a⟫`. -/
 theorem sum_kerD_mul (z a : Vel 3) : ∑ k, kerD γ (𝔟 k) z * a k = ⟪kernelDiv γ z, a⟫ := by
   simp only [kerD, EuclideanSpace.basisFun_apply]
   rw [real_inner_comm]
   simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three, mul_comm]
 
+/-- If `0 ≤ γ`, then `∑ j, kerC γ (𝔟 j) (𝔟 j) z` equals `2 * ‖z‖ ^ (γ + 2)`. -/
 theorem trace_kernel (hγ : 0 ≤ γ) (z : Vel 3) :
     ∑ j, kerC γ (𝔟 j) (𝔟 j) z = 2 * ‖z‖ ^ (γ + 2) := by
   by_cases hz : z = 0
@@ -447,6 +493,7 @@ theorem trace_kernel (hγ : 0 ≤ γ) (z : Vel 3) :
       norm_num
     rw [h1]; ring
 
+/-- If `0 ≤ γ`, then `⟪kernelDiv γ z, z⟫` equals `-∑ j, kerC γ (𝔟 j) (𝔟 j) z`. -/
 theorem inner_kernelDiv_self (hγ : 0 ≤ γ) (z : Vel 3) :
     ⟪kernelDiv γ z, z⟫ = -∑ j, kerC γ (𝔟 j) (𝔟 j) z := by
   rw [trace_kernel hγ, kernelDiv, real_inner_smul_left, real_inner_self_eq_norm_sq]
@@ -457,6 +504,9 @@ theorem inner_kernelDiv_self (hγ : 0 ≤ γ) (z : Vel 3) :
     rw [Real.rpow_add hp, Real.rpow_two]
     push_cast; ring
 
+/-- Assume `K` is continuous, `∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k`, and `F` is smooth with
+derivatives rapidly decreasing in velocity locally uniformly in position. Then `fun w => F (X, V -
+w) * K w` is integrable. -/
 theorem integrable_vconv_of_locDecay {K : Vel 3 → ℝ} (hKc : Continuous K) {CK : ℝ} {k : ℕ}
     (hK : ∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k) {F : Vel 3 × Vel 3 → ℝ} (hF : LocDecay F)
     (X V : Vel 3) : Integrable fun w => F (X, V - w) * K w := by
@@ -543,6 +593,7 @@ theorem fderiv_slice {H : PhaseFn} (hH : Sm H) (X V : Vel 3) (j : Fin 3) :
     ContinuousLinearMap.inr_apply, EuclideanSpace.basisFun_apply]
   rfl
 
+/-- If `∀ W, F (X, W) = G (X, W)`, then `vconv K F (X, V)` equals `vconv K G (X, V)`. -/
 theorem vconv_congr {K : Vel 3 → ℝ} {F G : Vel 3 × Vel 3 → ℝ} {X : Vel 3}
     (h : ∀ W, F (X, W) = G (X, W)) (V : Vel 3) : vconv K F (X, V) = vconv K G (X, V) := by
   unfold vconv; simp only [h]
@@ -560,10 +611,15 @@ def one : PhaseFn := fun _ _ => 1
 /-- `V̊ₖ`. -/
 def Vk (k : Fin 3) : PhaseFn := fun X V => B'.Vring s X V k
 
+/-- `jt one` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem locPoly_one : LocPoly (jt one) := LocPoly.const 1
 
+/-- `jt (Vk B' s k)` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem locPoly_Vk (k : Fin 3) : LocPoly (jt (Vk B' s k)) := locPoly_Vring B' s k
 
+/-- Assume `jt P` has locally uniform polynomial velocity bounds on its derivatives and `jt Q` has
+locally uniform polynomial velocity bounds on its derivatives. Then `jt (P * Q)` has locally
+uniform polynomial velocity bounds on its derivatives. -/
 theorem locPoly_mul {P Q : PhaseFn} (hP : LocPoly (jt P)) (hQ : LocPoly (jt Q)) :
     LocPoly (jt (P * Q)) := hP.mul hQ
 
@@ -581,6 +637,7 @@ theorem locPoly_ringV_const (c : ℝ) (u : Vel 3) (k : Fin 3) :
   exact ((LocPoly.const _).mul (LocPoly.clm _ (K := 1) fun p => by
     simpa using PiLp.norm_apply_le p.2 k)).add (LocPoly.const _)
 
+/-- `ringV c u V - ringV c u (V - w)` equals `c⁻¹ • w`. -/
 theorem ringV_sub (c : ℝ) (u V w : Vel 3) : ringV c u V - ringV c u (V - w) = c⁻¹ • w := by
   simp only [ringV, ← smul_sub]; congr 1; abel
 
@@ -590,6 +647,9 @@ section Decomp
 
 variable {f g : PhaseFn} (X : Vel 3)
 
+/-- Assume `0 ≤ γ` and `jt f` is smooth with derivatives rapidly decreasing in velocity locally
+uniformly in position. Then `⟪𝔟 j, Aloc γ (B'.Cs s X) (B'.Ubar X) (f X) V (𝔟 k)⟫` equals `Acoef γ
+j k (Fs B' s f one) X V`. -/
 theorem inner_Aloc_basis (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (j k : Fin 3) (V : Vel 3) :
     ⟪𝔟 j, Aloc γ (B'.Cs s X) (B'.Ubar X) (f X) V (𝔟 k)⟫ =
       Acoef γ j k (Fs B' s f one) X V := by
@@ -601,6 +661,9 @@ theorem inner_Aloc_basis (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (j k : Fin 3) (
   show √(M1loc _ _ W) * f X W = √(B'.M1 s X W) * (f X W * 1)
   rw [mul_one]; rfl
 
+/-- Assume `0 ≤ γ` and `jt f` is smooth with derivatives rapidly decreasing in velocity locally
+uniformly in position. Then `⟪𝔟 j, bloc γ (B'.Cs s X) (B'.Ubar X) (f X) V⟫` equals `Bcoef γ j (Fs
+B' s f one) X V`. -/
 theorem inner_bloc_basis (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (j : Fin 3) (V : Vel 3) :
     ⟪𝔟 j, bloc γ (B'.Cs s X) (B'.Ubar X) (f X) V⟫ = Bcoef γ j (Fs B' s f one) X V := by
   have h := inner_drift_eq_vconv hγ (locDecay_Fs B' s hf locPoly_one) X V (𝔟 j)
@@ -611,14 +674,17 @@ theorem inner_bloc_basis (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (j : Fin 3) (V 
   show √(M1loc _ _ W) * f X W = √(B'.M1 s X W) * (f X W * 1)
   rw [mul_one]; rfl
 
+/-- `ξ` expands as the sum `∑ k, ⟪𝔟 k, ξ⟫ • 𝔟 k`. -/
 theorem vec_eq_sum (ξ : Vel 3) : ξ = ∑ k, ⟪𝔟 k, ξ⟫ • 𝔟 k := by
   ext i
   simp [Finset.sum_apply, EuclideanSpace.basisFun_apply, Pi.single_apply,
     EuclideanSpace.inner_single_left]
 
+/-- `⟪𝔟 k, ξ⟫` equals `ξ k`. -/
 theorem inner_basis_eq (k : Fin 3) (ξ : Vel 3) : ⟪𝔟 k, ξ⟫ = ξ k := by
   simp [EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left]
 
+/-- `Acoef γ j k F` equals `Acoef γ k j F`. -/
 theorem Acoef_symm (j k : Fin 3) (F : PhaseFn) : Acoef γ j k F = Acoef γ k j F := by
   have e : kerC γ (𝔟 j) (𝔟 k) = kerC γ (𝔟 k) (𝔟 j) := funext fun z => kerC_symm _ _ z
   unfold Acoef; rw [e]
@@ -652,6 +718,9 @@ theorem moveB (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) {P : PhaseFn} (hP : LocPol
     √(B'.M1 s X W) * (f X W * (P X W * B'.Vring s X W k))
   rw [show ringV (B'.Cs s X) (B'.Ubar X) W = B'.Vring s X W from rfl]; ring
 
+/-- Assume `0 ≤ γ`, `jt f` is smooth with derivatives rapidly decreasing in velocity locally
+uniformly in position, and `f X` is a Schwartz function. Then `⟪𝔟 j, Aloc γ (B'.Cs s X) (B'.Ubar
+X) (f X) x ξ⟫` expands as the sum `∑ k, ⟪𝔟 k, ξ⟫ * Acoef γ j k (Fs B' s f one) X x`. -/
 theorem inner_Aloc_vec (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (hfX : IsSchwartzFn (f X))
     (j : Fin 3) (x ξ : Vel 3) :
     ⟪𝔟 j, Aloc γ (B'.Cs s X) (B'.Ubar X) (f X) x ξ⟫ =
@@ -662,6 +731,9 @@ theorem inner_Aloc_vec (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (hfX : IsSchwartz
   rw [inner_smul_right, ← inner_Aloc_basis B' s X hγ hf j k x]
   rfl
 
+/-- Assume `0 ≤ γ` and `jt f` is smooth with derivatives rapidly decreasing in velocity locally
+uniformly in position. Then `⟪bloc γ (B'.Cs s X) (B'.Ubar X) (f X) x, ξ⟫` expands as the sum `∑ k,
+Bcoef γ k (Fs B' s f one) X x * ⟪𝔟 k, ξ⟫`. -/
 theorem inner_bloc_vec (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (x ξ : Vel 3) :
     ⟪bloc γ (B'.Cs s X) (B'.Ubar X) (f X) x, ξ⟫ =
       ∑ k, Bcoef γ k (Fs B' s f one) X x * ⟪𝔟 k, ξ⟫ := by
@@ -670,10 +742,13 @@ theorem inner_bloc_vec (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (x ξ : Vel 3) :
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [inner_smul_right, real_inner_comm (𝔟 k), inner_bloc_basis B' s X hγ hf k x, mul_comm]
 
+/-- If `g` is jointly smooth, then `⟪𝔟 k, gradient (g X) x⟫` equals `Dv k g X x`. -/
 theorem inner_gradient_basis {g : PhaseFn} (hg : Sm g) (k : Fin 3) (x : Vel 3) :
     ⟪𝔟 k, gradient (g X) x⟫ = Dv k g X x := by
   rw [real_inner_comm, inner_gradient_left, fderiv_slice hg]
 
+/-- Assume `Ψ` is differentiable at `V`, `∀ j, Sm (H j)`, and `∀ j x, ⟪𝔟 j, Ψ x⟫ = H j X x`. Then
+`divergence Ψ V` expands as the sum `∑ j, Dv j (H j) X V`. -/
 theorem divergence_coord {Ψ : Vel 3 → Vel 3} {V : Vel 3} (hΨ : DifferentiableAt ℝ Ψ V)
     {H : Fin 3 → PhaseFn} (hH : ∀ j, Sm (H j)) (hΨH : ∀ j x, ⟪𝔟 j, Ψ x⟫ = H j X x) :
     divergence Ψ V = ∑ j, Dv j (H j) X V := by
@@ -681,12 +756,15 @@ theorem divergence_coord {Ψ : Vel 3 → Vel 3} {V : Vel 3} (hΨ : Differentiabl
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [show (fun x => ⟪𝔟 j, Ψ x⟫) = fun x => H j X x from funext (hΨH j), fderiv_slice (hH j)]
 
+/-- If `0 ≤ γ` and `SFc F`, then `Acoef γ j k F` is jointly smooth. -/
 theorem sm_Acoef (hγ : 0 ≤ γ) {F : PhaseFn} (hF : SFc F) (j k : Fin 3) : Sm (Acoef γ j k F) :=
   (derivU_Acoef hγ j k F hF).1
 
+/-- If `0 ≤ γ` and `SFc F`, then `Bcoef γ j F` is jointly smooth. -/
 theorem sm_Bcoef (hγ : 0 ≤ γ) {F : PhaseFn} (hF : SFc F) (j : Fin 3) : Sm (Bcoef γ j F) :=
   (derivU_Bcoef hγ j F hF).1
 
+/-- `(∑ i ∈ t, H i) X V` expands as the sum `∑ i ∈ t, H i X V`. -/
 theorem finsum_apply' {ι : Type*} (t : Finset ι) (H : ι → PhaseFn) (X V : Vel 3) :
     (∑ i ∈ t, H i) X V = ∑ i ∈ t, H i X V := by
   rw [Finset.sum_apply, Finset.sum_apply]
@@ -708,8 +786,10 @@ variable {f g : PhaseFn} (X : Vel 3) (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (hg
 include hγ hf hg hfX hgX
 
 omit hγ hg hfX hgX in
+/-- The rescaled weighted input belongs to the collision test class. -/
 theorem sfc_Fs {P : PhaseFn} (hP : LocPoly (jt P)) : SFc (Fs B' s f P) := locDecay_Fs B' s hf hP
 
+/-- `Nloc γ (B'.Cs s X) (B'.Ubar X) 0 (f X) (g X) V` equals `P0 γ (Fs B' s f one) g X V`. -/
 theorem N0_eq (V : Vel 3) :
     Nloc γ (B'.Cs s X) (B'.Ubar X) 0 (f X) (g X) V = P0 γ (Fs B' s f one) g X V := by
   have hc := B'.Cs_pos s X
@@ -724,6 +804,7 @@ theorem N0_eq (V : Vel 3) :
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [inner_gradient_basis X hg, Pi.mul_apply, Pi.mul_apply, mul_comm]
 
+/-- `Nloc γ (B'.Cs s X) (B'.Ubar X) 1 (f X) (g X) V` equals `-P1 γ (Fs B' s f one) g X V`. -/
 theorem N1_eq (V : Vel 3) :
     Nloc γ (B'.Cs s X) (B'.Ubar X) 1 (f X) (g X) V = -P1 γ (Fs B' s f one) g X V := by
   have hc := B'.Cs_pos s X
@@ -737,12 +818,15 @@ theorem N1_eq (V : Vel 3) :
   · rw [inner_smul_right, inner_bloc_basis B' s X hγ hf j x]; rfl
 
 omit hγ hf hg hfX hgX in
+/-- `⟪r, y⟫` expands as the sum `∑ j, r j * ⟪𝔟 j, y⟫`. -/
 theorem inner_vec_eq (r y : Vel 3) : ⟪r, y⟫ = ∑ j, r j * ⟪𝔟 j, y⟫ := by
   conv_lhs => rw [vec_eq_sum r]
   rw [sum_inner]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [real_inner_smul_left, inner_basis_eq]
 
+/-- `Nloc γ (B'.Cs s X) (B'.Ubar X) 2 (f X) (g X) V` equals `-(kappa2 * (B'.Cs s X)⁻¹) * ∑ k, P2 γ
+k (Fs B' s f (one * Vk B' s k)) g X V`. -/
 theorem N2_eq (V : Vel 3) :
     Nloc γ (B'.Cs s X) (B'.Ubar X) 2 (f X) (g X) V = -(kappa2 * (B'.Cs s X)⁻¹) *
       ∑ k, P2 γ k (Fs B' s f (one * Vk B' s k)) g X V := by
@@ -769,6 +853,8 @@ theorem N2_eq (V : Vel 3) :
     rw [inner_basis_eq, mul_comm]
 
 omit hgX in
+/-- `Nloc γ (B'.Cs s X) (B'.Ubar X) 3 (f X) (g X) V` equals `-(kappa2 * (B'.Cs s X)⁻¹) * ∑ j, P3 γ
+j (Fs B' s f (one * Vk B' s j)) g X V`. -/
 theorem N3_eq (V : Vel 3) :
     Nloc γ (B'.Cs s X) (B'.Ubar X) 3 (f X) (g X) V = -(kappa2 * (B'.Cs s X)⁻¹) *
       ∑ j, P3 γ j (Fs B' s f (one * Vk B' s j)) g X V := by
@@ -793,6 +879,8 @@ theorem N3_eq (V : Vel 3) :
   rw [Acoef_symm k j]; ring
 
 omit hg hgX in
+/-- `Nloc γ (B'.Cs s X) (B'.Ubar X) 4 (f X) (g X) V` equals `kappa2 ^ 2 * (B'.Cs s X)⁻¹ ^ 2 * ∑ k,
+∑ j, P4 γ k j (Fs B' s f (one * Vk B' s k * Vk B' s j)) g X V`. -/
 theorem N4_eq (V : Vel 3) :
     Nloc γ (B'.Cs s X) (B'.Ubar X) 4 (f X) (g X) V = kappa2 ^ 2 * (B'.Cs s X)⁻¹ ^ 2 *
       ∑ k, ∑ j, P4 γ k j (Fs B' s f (one * Vk B' s k * Vk B' s j)) g X V := by
@@ -824,6 +912,9 @@ theorem N4_eq (V : Vel 3) :
   simp only [mul_assoc]
 
 omit hg hfX hgX in
+/-- `Nloc γ (B'.Cs s X) (B'.Ubar X) 5 (f X) (g X) V` equals `kappa2 * (B'.Cs s X)⁻¹ * ∑ k, P5 γ k
+(Fs B' s f (one * Vk B' s k)) g X V - kappa2 * (B'.Cs s X)⁻¹ ^ 2 * ∑ j, P4 γ j j (Fs B' s f one) g
+X V`. -/
 theorem N5_eq (V : Vel 3) :
     Nloc γ (B'.Cs s X) (B'.Ubar X) 5 (f X) (g X) V =
       kappa2 * (B'.Cs s X)⁻¹ * ∑ k, P5 γ k (Fs B' s f (one * Vk B' s k)) g X V -
@@ -851,12 +942,15 @@ variable {γ : ℝ}
 
 /-! #### Splittings: images, the extreme splittings -/
 
+/-- `splits (l.map g)` equals `(splits l).map fun s => (s.1.map g, s.2.map g)`. -/
 theorem splits_map {α β : Type*} (g : α → β) (l : List α) :
     splits (l.map g) = (splits l).map fun s => (s.1.map g, s.2.map g) := by
   induction l with
   | nil => rfl
   | cons u l ih => simp [splits, ih, List.map_append, List.map_map, Function.comp_def]
 
+/-- There exists `L` such that `splits l` equals `L ++ [([], l)]` and for every `s ∈ L`, `s.1`
+differs from `[]`. -/
 theorem splits_eq_append {α : Type*} (l : List α) :
     ∃ L, splits l = L ++ [([], l)] ∧ ∀ s ∈ L, s.1 ≠ [] := by
   induction l with
@@ -872,6 +966,8 @@ theorem splits_eq_append {α : Type*} (l : List α) :
       · simp
       · exact hL1 t ht
 
+/-- There exists `L` such that `splits l` equals `(l, []) :: L` and for every `s ∈ L`, `s.2`
+differs from `[]`. -/
 theorem splits_eq_cons {α : Type*} (l : List α) :
     ∃ L, splits l = (l, []) :: L ∧ ∀ s ∈ L, s.2 ≠ [] := by
   induction l with
@@ -887,6 +983,7 @@ theorem splits_eq_cons {α : Type*} (l : List α) :
       · exact hL1 t ht
       · simp
 
+/-- If `s ∈ splits l`, then `s.1.length + s.2.length` equals `l.length`. -/
 theorem mem_splits_length {α : Type*} {l : List α} {s : List α × List α} (hs : s ∈ splits l) :
     s.1.length + s.2.length = l.length := by
   induction l generalizing s with
@@ -905,29 +1002,37 @@ def aX (t : List Idx) : MI := fun i => @List.count Idx instBEqOfDecidableEq (Sum
 /-- The `V`-multi-index of a list of coordinate directions. -/
 def aV (t : List Idx) : MI := fun i => @List.count Idx instBEqOfDecidableEq (Sum.inr i) t
 
+/-- A phase derivative word is a permutation of the canonical word for its position and velocity
+multiplicities. -/
 theorem perm_idx (t : List Idx) : t.Perm (PhaseEmbedding.idxList (aX t) (aV t)) :=
   PhaseEmbedding.perm_idxList t
 
+/-- If `H` is jointly smooth, then `ddL (t.map ed) H` equals `pdXV (aX t) (aV t) H`. -/
 theorem ddL_map_ed {H : PhaseFn} (hH : Sm H) (t : List Idx) :
     ddL (t.map ed) H = pdXV (aX t) (aV t) H := by
   rw [pdXV_eq hH, ddL_perm hH ((perm_idx t).map ed), ← PhaseEmbedding.dirList_eq]
   rfl
 
+/-- If `s ∈ splits t`, then `aX s.1 + aX s.2` equals `aX t`. -/
 theorem aX_add {t : List Idx} {s : List Idx × List Idx} (hs : s ∈ splits t) :
     aX s.1 + aX s.2 = aX t := funext fun i => mem_splits_count hs (Sum.inl i)
 
+/-- If `s ∈ splits t`, then `aV s.1 + aV s.2` equals `aV t`. -/
 theorem aV_add {t : List Idx} {s : List Idx × List Idx} (hs : s ∈ splits t) :
     aV s.1 + aV s.2 = aV t := funext fun i => mem_splits_count hs (Sum.inr i)
 
+/-- `(aX t).abs + (aV t).abs` equals `t.length`. -/
 theorem abs_aX_add_aV (t : List Idx) : (aX t).abs + (aV t).abs = t.length := by
   have h := (perm_idx t).length_eq
   rw [h]
   simp [PhaseEmbedding.idxList, MI.abs, Fin.sum_univ_three]
   ring
 
+/-- `aX (PhaseEmbedding.idxList α β)` equals `α`. -/
 theorem aX_idxList (α β : MI) : aX (PhaseEmbedding.idxList α β) = α := by
   funext i; fin_cases i <;> simp [aX, PhaseEmbedding.idxList, List.count_replicate]
 
+/-- `aV (PhaseEmbedding.idxList α β)` equals `β`. -/
 theorem aV_idxList (α β : MI) : aV (PhaseEmbedding.idxList α β) = β := by
   funext i; fin_cases i <;> simp [aV, PhaseEmbedding.idxList, List.count_replicate]
 
@@ -935,6 +1040,8 @@ theorem aV_idxList (α β : MI) : aV (PhaseEmbedding.idxList α β) = β := by
 
 variable (B' : Background) (Wt : SpatialWeight) (s : ℝ)
 
+/-- If `H` is jointly smooth, then `B'.Dab Wt s (aX t) (aV t) H X V` equals `Wt.φ X ^ (aX t).abs *
+B'.Cs s X ^ (aV t).abs * ddL (t.map ed) H X V`. -/
 theorem Dab_eq_ddL {H : PhaseFn} (hH : Sm H) (t : List Idx) (X V : Vel 3) :
     B'.Dab Wt s (aX t) (aV t) H X V =
       Wt.φ X ^ (aX t).abs * B'.Cs s X ^ (aV t).abs * ddL (t.map ed) H X V := by
@@ -944,6 +1051,7 @@ theorem Dab_eq_ddL {H : PhaseFn} (hH : Sm H) (t : List Idx) (X V : Vel 3) :
 
 variable (B : Background)
 
+/-- `Vk B' s k` is jointly smooth. -/
 theorem sm_Vk (B' : Background) (s : ℝ) (k : Fin 3) : Sm (Vk B' s k) := (locPoly_Vk B' s k).1
 
 /-- `|D_{α,β} V̊ₖ| ≲ ⟨V̊⟩`. -/
@@ -954,6 +1062,7 @@ theorem deriv_Vk_le (α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' → ∀ s, 
     (mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun k _ => hC k) (Finset.mem_univ k))
       (bracket_pos _).le)⟩
 
+/-- `fun Y (_ : Vel 3) => (B'.Cs s Y)⁻¹ ^ p` is jointly smooth. -/
 theorem sm_cinv_pow (B' : Background) (s : ℝ) (p : ℕ) :
     Sm (fun Y (_ : Vel 3) => (B'.Cs s Y)⁻¹ ^ p) :=
   ((contDiff_Cs_inv B' s).pow p).comp contDiff_fst

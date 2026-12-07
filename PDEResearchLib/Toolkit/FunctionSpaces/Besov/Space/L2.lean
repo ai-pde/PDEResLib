@@ -45,14 +45,17 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def supNorm : ℝ := SchwartzMap.seminorm ℝ 0 0 (χ.lowSchwartz 0)
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `χ.supNorm` is nonnegative. -/
 theorem supNorm_nonneg : 0 ≤ χ.supNorm := apply_nonneg _ _
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- The absolute value of `χ.low N ξ` is bounded above by `χ.supNorm`. -/
 theorem abs_low_le (N : ℕ) (ξ : V) : |χ.low N ξ| ≤ χ.supNorm := by
   have h := norm_le_seminorm ℝ (χ.lowSchwartz 0) (((2 : ℝ) ^ N)⁻¹ • ξ)
   simpa [low, supNorm, Complex.norm_real] using h
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- The absolute value of `χ.block j ξ` is bounded above by `2 * χ.supNorm`. -/
 theorem abs_block_le (j : ℕ) (ξ : V) : |χ.block j ξ| ≤ 2 * χ.supNorm := by
   rcases j with _ | j
   · rw [block_zero]
@@ -89,12 +92,15 @@ theorem exists_window (ξ : V) : ∃ k, (∀ j, χ.block j ξ ≠ 0 → j ∈ wi
       _ ≤ ‖ξ‖ := hge hk1
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `‖(χ.block j ξ : ℂ)‖ₑ ^ 2` equals the nonnegative extended-real value of `χ.block j ξ ^ 2`. -/
 theorem enorm_block_sq (j : ℕ) (ξ : V) :
     ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 = ENNReal.ofReal (χ.block j ξ ^ 2) := by
   rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
     sq_abs]
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `∑' j, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2` is bounded above by `3 * ENNReal.ofReal ((2 * χ.supNorm) ^
+2)`. -/
 theorem tsum_enorm_block_sq_le (ξ : V) :
     ∑' j, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 ≤ 3 * ENNReal.ofReal ((2 * χ.supNorm) ^ 2) := by
   obtain ⟨k, hk, -⟩ := χ.exists_window ξ
@@ -115,6 +121,7 @@ theorem tsum_enorm_block_sq_le (ξ : V) :
         exact_mod_cast card_window_le k
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `1` is bounded above by `3 * ∑' j, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2`. -/
 theorem one_le_three_mul_tsum_enorm_block_sq (ξ : V) :
     1 ≤ 3 * ∑' j, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2 := by
   obtain ⟨k, hk, hsum⟩ := χ.exists_window ξ
@@ -159,6 +166,7 @@ theorem tsum_enorm_block_le (v : V) :
 
 /-! ### Plancherel for a block -/
 
+/-- `eLpNorm f 2 volume ^ 2` is the integral `∫⁻ ξ, ‖f ξ‖ₑ ^ 2`. -/
 theorem eLpNorm_two_sq (f : V → ℂ) : eLpNorm f 2 volume ^ 2 = ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
   have h := eLpNorm_nnreal_pow_eq_lintegral (f := f) (μ := volume) (p := 2) two_ne_zero
   simp only [NNReal.coe_ofNat, ENNReal.coe_ofNat] at h
@@ -180,6 +188,7 @@ theorem blockOp_coe_Lp_two (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
     MeasureTheory.Lp.fourierInv_toTemperedDistribution_eq]
   rfl
 
+/-- The norm of `𝓕⁻ f` equals the norm of `f`. -/
 theorem norm_fourierInv_Lp_two (f : Lp ℂ 2 (volume : Measure V)) : ‖𝓕⁻ f‖ = ‖f‖ :=
   (MeasureTheory.Lp.fourierTransformₗᵢ V ℂ).symm.norm_map f
 
@@ -203,6 +212,7 @@ theorem distLpNorm_blockOp_sq (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
 /-! ### The `B^0_{2,2}` norm on the Fourier side -/
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `1` is bounded above by `χ.supNorm`. -/
 theorem one_le_supNorm : 1 ≤ χ.supNorm := by
   have h := χ.abs_low_le 0 0
   rwa [low, smul_zero, χ.eq_one 0 (by simp), abs_one] at h
@@ -215,6 +225,7 @@ theorem besovNorm_sq (u : 𝓢'(V, ℂ)) :
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
+/-- `‖h‖ₑ ^ 2` is the integral `∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2`. -/
 theorem enorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :
     ‖h‖ₑ ^ 2 = ∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2 := by
   rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def,

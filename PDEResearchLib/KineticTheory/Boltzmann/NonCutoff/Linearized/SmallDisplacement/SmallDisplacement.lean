@@ -17,10 +17,15 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- Product of Lebesgue measure on the incoming velocity pair and surface measure on the
+scattering sphere. -/
 private abbrev collisionBaseMeasure (d : ℕ) : Measure ((Vel d × Vel d) × sphere (0 : Vel d) 1) :=
   ((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)
 
+/-- If `‖σ‖ = 1`, then the norm of `postVel v vs σ - v` equals `‖v - vs‖ * Real.sin
+(deviationAngle (v - vs) σ / 2)`. -/
 private theorem norm_postVel_sub_eq_norm_mul_sin_half (v vs σ : Vel d) (hσ : ‖σ‖ = 1) :
     ‖postVel v vs σ - v‖ = ‖v - vs‖ * Real.sin (deviationAngle (v - vs) σ / 2) := by
   let t := deviationAngle (v - vs) σ
@@ -44,6 +49,7 @@ def smallDisplacementDensity (q θ₀ : ℝ) (x : Z) : ℝ≥0∞ :=
   then ENNReal.ofReal (‖x.1.1 - x.1.2‖ ^ q)
   else 0
 
+/-- `smallDisplacementDensity (d := d) q θ₀` is measurable. -/
 theorem measurable_smallDisplacementDensity (q θ₀ : ℝ) :
     Measurable (smallDisplacementDensity (d := d) q θ₀) := by
   have hz : Continuous (fun x : Z => x.1.1 - x.1.2) := by fun_prop
@@ -67,6 +73,8 @@ def smallDisplacementDirichletForm (q θ₀ : ℝ) (g : Vel d → ℝ) : ℝ≥0
   (1 / 4 : ℝ≥0∞) * ∫⁻ x : Z, ENNReal.ofReal (linearizedDifference g x ^ 2)
     ∂smallDisplacementMeasure q θ₀
 
+/-- The collision kernel dominates a multiple of the small-displacement density on the prescribed
+angular range. -/
 private theorem smallDisplacementDensity_mul_le {K : CollisionKernel d}
     {γ α θ₀ c : ℝ} (hα : 0 ≤ α) (hd : 1 ≤ d)
     (hK : ∀ z σ : Vel d, 0 < ‖z‖ → ‖σ‖ = 1 → deviationAngle z σ ∈ Ioc 0 θ₀ →
@@ -134,36 +142,47 @@ theorem smallDisplacementDirichletForm_le {K : CollisionKernel d} {γ α θ₀ c
     exact lintegral_mono' hμ le_rfl
   exact mul_le_mul' le_rfl h
 
+/-- Local notation for `(Vel d × Vel d) × (Vel d × Vel d)`. -/
 local notation "Pairs" => (Vel d × Vel d) × (Vel d × Vel d)
 
+/-- The power-law collision kernel restricted to angles in $(0,θ₀]$, with kinetic factor zero at
+nonpositive radii. -/
 private def angularPowerKernel (q θ₀ : ℝ) : CollisionKernel d where
   kin r := if 0 < r then r ^ q else 0
   ang t := if Real.arccos t ∈ Ioc 0 θ₀ then 1 else 0
   kin_nonneg r := by split_ifs with h; exacts [Real.rpow_nonneg h.le _, le_rfl]
   ang_nonneg t := by split_ifs <;> norm_num
 
+/-- `(angularPowerKernel (d := d) q θ₀).kin` is measurable. -/
 private theorem measurable_angularPowerKernel_kin (q θ₀ : ℝ) :
     Measurable (angularPowerKernel (d := d) q θ₀).kin :=
   Measurable.ite (measurableSet_lt measurable_const measurable_id)
     (measurable_id.pow measurable_const) measurable_const
 
+/-- `(angularPowerKernel (d := d) q θ₀).ang` is measurable. -/
 private theorem measurable_angularPowerKernel_ang (q θ₀ : ℝ) :
     Measurable (angularPowerKernel (d := d) q θ₀).ang :=
   Measurable.ite (measurableSet_Ioc.preimage Real.continuous_arccos.measurable)
     measurable_const measurable_const
 
+/-- Collision pairs for which the first particle moves by at most one. -/
 private def displacementSet : Set Pairs := {p | ‖p.2.1 - p.1.1‖ ≤ 1}
 
+/-- `displacementSet (d := d)` is measurable. -/
 private theorem measurableSet_displacementSet : MeasurableSet (displacementSet (d := d)) :=
   measurableSet_le (by fun_prop : Measurable (fun p : Pairs => ‖p.2.1 - p.1.1‖))
     measurable_const
 
+/-- `Prod.swap ⁻¹' (displacementSet (d := d))` equals `displacementSet`. -/
 private theorem displacementSet_preimage_swap :
     Prod.swap ⁻¹' (displacementSet (d := d)) = displacementSet := by
   ext p
   change ‖p.1.1 - p.2.1‖ ≤ 1 ↔ ‖p.2.1 - p.1.1‖ ≤ 1
   rw [norm_sub_rev]
 
+/-- `(collisionBaseMeasure d).withDensity (smallDisplacementDensity q θ₀)` equals
+`((angularPowerKernel (d := d) q θ₀).collisionMeasure).restrict (collisionPair ⁻¹'
+displacementSet)`. -/
 private theorem withDensity_smallDisplacementDensity (q θ₀ : ℝ) :
     (collisionBaseMeasure d).withDensity (smallDisplacementDensity q θ₀) =
       ((angularPowerKernel (d := d) q θ₀).collisionMeasure).restrict
@@ -370,6 +389,8 @@ theorem smallDisplacementAngularMass_lower (hd : 2 ≤ d) (q : ℝ) {θ₀ : ℝ
   rw [lintegral_const, Measure.restrict_apply_univ, hAvol, mul_comm] at hl
   exact hl.trans (lintegral_mono_set hA)
 
+/-- `smallDisplacementDensity q θ₀ (exchangeParticleLabels x)` equals `smallDisplacementDensity q
+θ₀ x`. -/
 private theorem smallDisplacementDensity_exchangeParticleLabels (q θ₀ : ℝ) (x : Z) :
     smallDisplacementDensity q θ₀ (exchangeParticleLabels x) =
       smallDisplacementDensity q θ₀ x := by
@@ -462,14 +483,18 @@ theorem lintegral_displacementWindowDensity_sphere (hd : 2 ≤ d) (q θ₀ lo hi
   simp_rw [he]
   exact lintegral_deviationAngle hd hr hF
 
+/-- Collision pairs for which the first particle's displacement has norm in `Icc lo hi`. -/
 private def displacementWindowSet (lo hi : ℝ) : Set Pairs :=
   {p | ‖p.2.1 - p.1.1‖ ∈ Icc lo hi}
 
+/-- `displacementWindowSet (d := d) lo hi` is measurable. -/
 private theorem measurableSet_displacementWindowSet (lo hi : ℝ) :
     MeasurableSet (displacementWindowSet (d := d) lo hi) :=
   (continuous_norm.comp (continuous_snd.fst.sub continuous_fst.fst)).measurable
     measurableSet_Icc
 
+/-- `displacementWindowMeasure (d := d) q θ₀ lo hi` equals `((angularPowerKernel (d := d) q
+θ₀).collisionMeasure).restrict (collisionPair ⁻¹' displacementWindowSet lo hi)`. -/
 private theorem displacementWindowMeasure_eq_restrict (q θ₀ lo hi : ℝ) :
     displacementWindowMeasure (d := d) q θ₀ lo hi =
       ((angularPowerKernel (d := d) q θ₀).collisionMeasure).restrict

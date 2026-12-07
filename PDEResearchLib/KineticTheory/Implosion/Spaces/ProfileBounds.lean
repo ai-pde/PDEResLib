@@ -30,12 +30,15 @@ namespace SpAux
 /-! Auxiliary bounds on `⟨X⟩`, `R_s`, `C̄_s`, `Ū`, `φ₁` (uniform over siblings). -/
 
 
+/-- If `0 ≤ s`, then `1` is bounded above by `B.Rs s`. -/
 theorem one_le_Rs {s : ℝ} (hs : 0 ≤ s) : 1 ≤ B.Rs s := by
   unfold Rs
   have : 1 ≤ Real.exp (s / B.r) :=
     Real.one_le_exp (div_nonneg hs (by linarith [B.P.one_lt_r]))
   nlinarith [B.one_le_R0]
 
+/-- If `∀ X, c * bracket X ^ (-B.r + 1) ≤ soundField B.P.C X`, then `min c 1 * bracket X ^ (-B.r +
+1)` is bounded above by `B.Cs s X`. -/
 theorem Cs_lower_of {c : ℝ}
     (h : ∀ X, c * bracket X ^ (-B.r + 1) ≤ soundField B.P.C X) (s : ℝ) (X : Vel 3) :
     min c 1 * bracket X ^ (-B.r + 1) ≤ B.Cs s X := by
@@ -70,6 +73,8 @@ theorem Cs_lower_of {c : ℝ}
   rw [← ht]
   nlinarith
 
+/-- If `∀ X, soundField B.P.C X ≤ K * bracket X ^ (-B.r + 1)` and `0 ≤ s`, then `B.Cs s X` is
+bounded above by `max K 1`. -/
 theorem Cs_le_of {K : ℝ} (h : ∀ X, soundField B.P.C X ≤ K * bracket X ^ (-B.r + 1)) {s : ℝ}
     (hs : 0 ≤ s) (X : Vel 3) : B.Cs s X ≤ max K 1 := by
   set t := B.χ ((B.Rs s)⁻¹ • X) with ht
@@ -109,6 +114,8 @@ theorem Cs_bounds : ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ B', B.Sibling B' → 
   exact ⟨Cs_lower_of B' (fun X => (h' X).1) s X,
     fun hs => Cs_le_of B' (fun X => (h' X).2) hs X⟩
 
+/-- The background velocity is bounded in norm by a constant times the local sound speed,
+uniformly over sibling backgrounds and nonnegative times. -/
 theorem Ubar_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → ∀ s X,
     ‖B'.Ubar X‖ ≤ K * B'.Cs s X := by
   obtain ⟨c, K', hc, -, hb⟩ := Cs_bounds B
@@ -156,6 +163,8 @@ theorem bracket_inv_le_Cs_rpow (a : ℝ) (ha : (B.r - 1) * a ≤ 1) : ∃ C : �
     nlinarith
 
 
+/-- `B.Lam Q s X V ^ p` equals `B.Cs s X ^ ((Q.γ + 3) * p) * bracket (B.Vring s X V) ^ (Q.gain *
+p)`. -/
 theorem Lam_rpow (s : ℝ) (X V : Vel 3) (p : ℝ) :
     B.Lam Q s X V ^ p = B.Cs s X ^ ((Q.γ + 3) * p) * bracket (B.Vring s X V) ^ (Q.gain * p) := by
   have hC := B.Cs_pos s X
@@ -327,6 +336,7 @@ theorem phi_bounds (Wt : SpatialWeight) : ∃ c C C1 : ℝ, 0 < c ∧ 0 ≤ C1 �
   exact e.trans (le_max_left _ _)
 
 
+/-- `(n • x ^ (n - 1)) * x` equals `n * x ^ n`. -/
 theorem nsmul_pow_pred_mul (x : ℝ) (n : ℕ) : (n • x ^ (n - 1)) * x = n * x ^ n := by
   rcases n with _ | n
   · simp
@@ -410,6 +420,7 @@ def SymbFam {ι : Type*} (P : ι → Prop) (f F : ι → Vel 3 → ℝ) : Prop :
   (∀ j, P j → ContDiff ℝ ∞ (f j)) ∧ ∀ k : ℕ, ∃ A : ℝ, ∀ j, P j → ∀ X,
     ‖iteratedFDeriv ℝ k (f j) X‖ ≤ A * F j X * (bracket X)⁻¹ ^ k
 
+/-- Products of uniform symbol families are bounded by the product of their order functions. -/
 theorem SymbFam.mul {ι : Type*} {P : ι → Prop} {f F g G : ι → Vel 3 → ℝ}
     (hf : SymbFam P f F) (hg : SymbFam P g G) (hF : ∀ j X, 0 ≤ F j X)
     (hG : ∀ j X, 0 ≤ G j X) :
@@ -441,6 +452,8 @@ theorem SymbFam.mul {ι : Type*} {P : ι → Prop} {f F g G : ι → Vel 3 → �
             (pow_nonneg hJ _)))
     _ = _ := by rw [e]; ring
 
+/-- The derivatives of `fun _ _ => 1` satisfy the symbol bounds with weight `fun _ _ => 1`
+uniformly on `P`. -/
 theorem SymbFam.one {ι : Type*} (P : ι → Prop) :
     SymbFam P (fun _ _ => 1) (fun _ _ => 1) := by
   refine ⟨fun _ _ => contDiff_const, fun k => ⟨1, fun j _ X => ?_⟩⟩
@@ -449,6 +462,9 @@ theorem SymbFam.one {ι : Type*} (P : ι → Prop) :
   · simp
   · rw [iteratedFDeriv_const_of_ne hk.ne']; simpa using hJ
 
+/-- Assume the derivatives of `f` satisfy the symbol bounds with weight `F` uniformly on `P` and
+`∀ j X, 0 ≤ F j X`. Then the derivatives of `fun j X => f j X ^ n` satisfy the symbol bounds with
+weight `fun j X => F j X ^ n` uniformly on `P`. -/
 theorem SymbFam.pow {ι : Type*} {P : ι → Prop} {f F : ι → Vel 3 → ℝ} (hf : SymbFam P f F)
     (hF : ∀ j X, 0 ≤ F j X) (n : ℕ) :
     SymbFam P (fun j X => f j X ^ n) (fun j X => F j X ^ n) := by
@@ -556,6 +572,9 @@ theorem rpow_le_of_bracket_le {R : ℝ} (_hR : 0 < R) {X : Vel 3} (hJR : bracket
 /-- The index set of the uniform estimates: siblings `B'` of `B` and times `s ≥ 0`. -/
 def Adm (j : Background × ℝ) : Prop := B.Sibling j.1 ∧ 0 ≤ j.2
 
+/-- For every `y : Vel 3`, if the norm of `y` is strictly less than `1` or `2` is strictly less
+than the norm of `y`, then there exists `c` such that `B.χ` agrees with the map `fun _ => c`
+eventually along `nhds y`. -/
 theorem locConst_χ : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ c, B.χ =ᶠ[nhds y] fun _ => c := by
   intro y hy
   rcases hy with hy | hy

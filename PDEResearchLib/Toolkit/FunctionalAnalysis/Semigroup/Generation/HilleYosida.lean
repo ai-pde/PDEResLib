@@ -58,8 +58,13 @@ variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜
 
 /-- The resolvent conditions of the Hille–Yosida theorem for growth rate `ω`. -/
 structure HYConditions (A : X →ₗ.[𝕜] X) (ω : ℝ) : Prop where
+  /-- `(A.domain : Set X)` is dense. -/
   dense : Dense (A.domain : Set X)
+  /-- For every `lam : ℝ`, if `ω` is strictly less than `lam`, then for every `x : A.domain`,
+  `(lam - ω) * ‖(x : X)‖` is bounded above by the norm of `lam • (x : X) - A x`. -/
   lower : ∀ lam : ℝ, ω < lam → ∀ x : A.domain, (lam - ω) * ‖(x : X)‖ ≤ ‖lam • (x : X) - A x‖
+  /-- For every `lam : ℝ`, if `ω` is strictly less than `lam`, then for every `y : X`, there
+  exists `x : A.domain` such that `lam • (x : X) - A x` equals `y`. -/
   surj : ∀ lam : ℝ, ω < lam → ∀ y : X, ∃ x : A.domain, lam • (x : X) - A x = y
 
 /-- `R` is a bounded two-sided inverse of `λ − A : D(A) → X`, for a real `λ`. -/
@@ -71,7 +76,11 @@ def HasRealResolventAt (A : X →ₗ.[𝕜] X) (lam : ℝ) (R : X →L[𝕜] X) 
 `D(A)` is dense and, for every real `λ > ω`, `λ − A` has a bounded inverse `R(λ)` with
 `‖R(λ) ^ n‖ ≤ M / (λ − ω) ^ n` for all `n`. -/
 structure HYPowerConditions (A : X →ₗ.[𝕜] X) (M ω : ℝ) : Prop where
+  /-- `(A.domain : Set X)` is dense. -/
   dense : Dense (A.domain : Set X)
+  /-- For every `lam : ℝ`, if `ω` is strictly less than `lam`, then there exists `R : X →L[𝕜] X`
+  such that `HasRealResolventAt A lam R` and for every `n : ℕ`, the norm of `R ^ n` is bounded
+  above by `M / (lam - ω) ^ n`. -/
   exists_resolvent : ∀ lam : ℝ, ω < lam → ∃ R : X →L[𝕜] X,
     HasRealResolventAt A lam R ∧ ∀ n : ℕ, ‖R ^ n‖ ≤ M / (lam - ω) ^ n
 
@@ -116,6 +125,7 @@ section ResolventOne
 variable {A : X →ₗ.[𝕜] X} {ω : ℝ}
 
 omit [CompleteSpace X] in
+/-- `L (r • x)` equals `r • L x`. -/
 private theorem hy_map_rsmul (L : X →L[𝕜] X) (r : ℝ) (x : X) : L (r • x) = r • L x := by
   rw [RCLike.real_smul_eq_coe_smul (K := 𝕜), map_smul, ← RCLike.real_smul_eq_coe_smul]
 
@@ -124,17 +134,21 @@ private def hyShift (A : X →ₗ.[𝕜] X) (lam : ℝ) : A.domain →ₗ[𝕜] 
   (lam : 𝕜) • A.domain.subtype - A.toFun
 
 omit [CompleteSpace X] in
+/-- `hyShift A lam x` equals `lam • (x : X) - A x`. -/
 private theorem hyShift_apply (A : X →ₗ.[𝕜] X) (lam : ℝ) (x : A.domain) :
     hyShift A lam x = lam • (x : X) - A x := by
   rw [RCLike.real_smul_eq_coe_smul (K := 𝕜)]; rfl
 
 omit [CompleteSpace X] in
+/-- If `ω < lam` and `HYConditions A ω`, then the norm of `(x : X)` is bounded above by `(lam -
+ω)⁻¹ * ‖hyShift A lam x‖`. -/
 private theorem hy_norm_le (hA : HYConditions A ω) {lam : ℝ} (hlam : ω < lam) (x : A.domain) :
     ‖(x : X)‖ ≤ (lam - ω)⁻¹ * ‖hyShift A lam x‖ := by
   rw [hyShift_apply, inv_mul_eq_div, le_div_iff₀ (sub_pos.2 hlam), mul_comm]
   exact hA.lower lam hlam x
 
 omit [CompleteSpace X] in
+/-- If `ω < lam` and `HYConditions A ω`, then `hyShift A lam` is bijective. -/
 private theorem hyShift_bijective (hA : HYConditions A ω) {lam : ℝ} (hlam : ω < lam) :
     Function.Bijective (hyShift A lam) := by
   refine ⟨fun x y hxy => ?_, fun y => ?_⟩
@@ -150,11 +164,13 @@ private def hyResD (hA : HYConditions A ω) {lam : ℝ} (hlam : ω < lam) : X �
   (LinearEquiv.ofBijective (hyShift A lam) (hyShift_bijective hA hlam)).symm.toLinearMap
 
 omit [CompleteSpace X] in
+/-- If `ω < lam` and `HYConditions A ω`, then `hyShift A lam (hyResD hA hlam y)` equals `y`. -/
 private theorem hyShift_hyResD (hA : HYConditions A ω) {lam : ℝ} (hlam : ω < lam) (y : X) :
     hyShift A lam (hyResD hA hlam y) = y :=
   (LinearEquiv.ofBijective _ (hyShift_bijective hA hlam)).apply_symm_apply y
 
 omit [CompleteSpace X] in
+/-- If `ω < lam` and `HYConditions A ω`, then `hyResD hA hlam (hyShift A lam z)` equals `z`. -/
 private theorem hyResD_hyShift (hA : HYConditions A ω) {lam : ℝ} (hlam : ω < lam)
     (z : A.domain) : hyResD hA hlam (hyShift A lam z) = z :=
   (LinearEquiv.ofBijective _ (hyShift_bijective hA hlam)).symm_apply_apply z
@@ -166,6 +182,8 @@ private def hyResOne (hA : HYConditions A ω) {lam : ℝ} (hlam : ω < lam) : X 
     rwa [hyShift_hyResD] at h
 
 omit [CompleteSpace X] in
+/-- The rescaled Hille–Yosida resolvent satisfies the real resolvent identity at the indicated
+parameter. -/
 private theorem hasRealResolventAt_hyResOne (hA : HYConditions A ω) {lam : ℝ}
     (hlam : ω < lam) : HasRealResolventAt A lam (hyResOne hA hlam) := by
   refine ⟨fun y => ⟨(hyResD hA hlam y).2, ?_⟩, fun z => ?_⟩
@@ -175,6 +193,8 @@ private theorem hasRealResolventAt_hyResOne (hA : HYConditions A ω) {lam : ℝ}
     rw [← hyShift_apply, hyResD_hyShift]
 
 omit [CompleteSpace X] in
+/-- If `ω < lam` and `HYConditions A ω`, then the norm of `hyResOne hA hlam` is bounded above by
+`(lam - ω)⁻¹`. -/
 private theorem norm_hyResOne_le (hA : HYConditions A ω) {lam : ℝ} (hlam : ω < lam) :
     ‖hyResOne hA hlam‖ ≤ (lam - ω)⁻¹ :=
   LinearMap.mkContinuous_norm_le _ (inv_nonneg.2 (sub_pos.2 hlam).le) _
@@ -212,31 +232,39 @@ private def hyRes {lam : ℝ} (hlam : ω < lam) : X →L[𝕜] X :=
   (hA.exists_resolvent lam hlam).choose
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `ω < lam`, then `HasRealResolventAt A lam (hyRes hA hlam)` and for every `n : ℕ`, the norm
+of `hyRes hA hlam ^ n` is bounded above by `M / (lam - ω) ^ n`. -/
 private theorem hyRes_spec {lam : ℝ} (hlam : ω < lam) :
     HasRealResolventAt A lam (hyRes hA hlam) ∧
       ∀ n : ℕ, ‖hyRes hA hlam ^ n‖ ≤ M / (lam - ω) ^ n :=
   (hA.exists_resolvent lam hlam).choose_spec
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `ω < lam`, then `hyRes hA hlam y` belongs to `A.domain`. -/
 private theorem hyRes_mem {lam : ℝ} (hlam : ω < lam) (y : X) : hyRes hA hlam y ∈ A.domain :=
   ((hyRes_spec hA hlam).1.1 y).1
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `ω < lam`, then `lam • hyRes hA hlam y - A ⟨hyRes hA hlam y, hyRes_mem hA hlam y⟩` equals
+`y`. -/
 private theorem hyShift_hyRes {lam : ℝ} (hlam : ω < lam) (y : X) :
     lam • hyRes hA hlam y - A ⟨hyRes hA hlam y, hyRes_mem hA hlam y⟩ = y :=
   ((hyRes_spec hA hlam).1.1 y).2
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `ω < lam`, then `hyRes hA hlam (lam • (z : X) - A z)` equals `z`. -/
 private theorem hyRes_hyShift {lam : ℝ} (hlam : ω < lam) (z : A.domain) :
     hyRes hA hlam (lam • (z : X) - A z) = z :=
   (hyRes_spec hA hlam).1.2 z
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `ω < lam`, then the norm of `hyRes hA hlam ^ k` is bounded above by `M / (lam - ω) ^ k`. -/
 private theorem norm_hyRes_pow_le {lam : ℝ} (hlam : ω < lam) (k : ℕ) :
     ‖hyRes hA hlam ^ k‖ ≤ M / (lam - ω) ^ k :=
   (hyRes_spec hA hlam).2 k
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `ω < lam`, then the norm of `hyRes hA hlam` is bounded above by `M / (lam - ω)`. -/
 private theorem norm_hyRes_le {lam : ℝ} (hlam : ω < lam) : ‖hyRes hA hlam‖ ≤ M / (lam - ω) := by
   simpa using norm_hyRes_pow_le hA hlam 1
 
@@ -268,6 +296,7 @@ private theorem hyRes_identity {lam mu : ℝ} (hlam : ω < lam) (hmu : ω < mu) 
   rw [← hy_map_rsmul, h2]
 
 omit [CompleteSpace X] in
+/-- If `ω < lam` and `ω < mu`, then `hyRes hA hlam` commutes with `hyRes hA hmu`. -/
 private theorem hyRes_commute {lam mu : ℝ} (hlam : ω < lam) (hmu : ω < mu) :
     Commute (hyRes hA hlam) (hyRes hA hmu) := by
   rcases eq_or_ne lam mu with h | h
@@ -313,6 +342,7 @@ private theorem hy_norm_exp_smul_le {K : X →L[ℝ] X} {M c s : ℝ} (hs : 0 �
 /-- `μₙ = n + 2|ω| + 1`. -/
 private def hyMu (ω : ℝ) (n : ℕ) : ℝ := n + (2 * |ω| + 1)
 
+/-- `ω` is strictly less than `hyMu ω n`. -/
 private theorem hyMu_gt (ω : ℝ) (n : ℕ) : ω < hyMu ω n := by
   unfold hyMu
   have := le_abs_self ω
@@ -320,15 +350,18 @@ private theorem hyMu_gt (ω : ℝ) (n : ℕ) : ω < hyMu ω n := by
   have : (0 : ℝ) ≤ n := n.cast_nonneg
   linarith
 
+/-- `hyMu ω n` is positive. -/
 private theorem hyMu_pos (ω : ℝ) (n : ℕ) : 0 < hyMu ω n := by
   unfold hyMu; positivity
 
+/-- `hyMu ω n` is bounded above by `2 * (hyMu ω n - ω)`. -/
 private theorem hyMu_le (ω : ℝ) (n : ℕ) : hyMu ω n ≤ 2 * (hyMu ω n - ω) := by
   unfold hyMu
   have := le_abs_self ω
   have : (0 : ℝ) ≤ n := n.cast_nonneg
   linarith
 
+/-- The map `fun n => hyMu ω n - ω` tends to `atTop` at infinity. -/
 private theorem tendsto_hyMu_sub (ω : ℝ) : Tendsto (fun n => hyMu ω n - ω) atTop atTop := by
   unfold hyMu
   exact tendsto_atTop_add_const_right _ _
@@ -337,6 +370,7 @@ private theorem tendsto_hyMu_sub (ω : ℝ) : Tendsto (fun n => hyMu ω n - ω) 
 /-- The exponential rate `rₙ = μₙ ω / (μₙ − ω)` of the approximants. -/
 private def hyRate (ω : ℝ) (n : ℕ) : ℝ := hyMu ω n * ω / (hyMu ω n - ω)
 
+/-- `hyRate ω n` is bounded above by `2 * |ω|`. -/
 private theorem hyRate_le (ω : ℝ) (n : ℕ) : hyRate ω n ≤ 2 * |ω| := by
   unfold hyRate
   have hd := sub_pos.2 (hyMu_gt ω n)
@@ -347,6 +381,7 @@ private theorem hyRate_le (ω : ℝ) (n : ℕ) : hyRate ω n ≤ 2 * |ω| := by
   · rw [abs_of_nonneg h]; nlinarith
   · rw [abs_of_neg h]; nlinarith
 
+/-- `hyRate ω` converges to `ω` at infinity. -/
 private theorem tendsto_hyRate (ω : ℝ) : Tendsto (hyRate ω) atTop (𝓝 ω) := by
   have h : Tendsto (fun n => ω + ω ^ 2 / (hyMu ω n - ω)) atTop (𝓝 (ω + 0)) :=
     tendsto_const_nhds.add (tendsto_const_nhds.div_atTop (tendsto_hyMu_sub ω))
@@ -363,13 +398,16 @@ variable (hA : HYPowerConditions A M ω)
 private def hyRn (n : ℕ) : X →L[ℝ] X := (hyRes hA (hyMu_gt ω n)).restrictScalars ℝ
 
 omit [CompleteSpace X] in
+/-- `hyRn hA n y` equals `hyRes hA (hyMu_gt ω n) y`. -/
 private theorem hyRn_apply (n : ℕ) (y : X) : hyRn hA n y = hyRes hA (hyMu_gt ω n) y := rfl
 
 omit [CompleteSpace X] in
+/-- The norm of `hyRn hA n` is bounded above by `M / (hyMu ω n - ω)`. -/
 private theorem norm_hyRn_le (n : ℕ) : ‖hyRn hA n‖ ≤ M / (hyMu ω n - ω) := by
   rw [hyRn, ContinuousLinearMap.norm_restrictScalars]; exact norm_hyRes_le hA _
 
 omit [CompleteSpace X] in
+/-- `(hyRn hA n ^ k) y` equals `(hyRes hA (hyMu_gt ω n) ^ k) y`. -/
 private theorem hyRn_pow_apply (n k : ℕ) (y : X) :
     (hyRn hA n ^ k) y = (hyRes hA (hyMu_gt ω n) ^ k) y := by
   induction k generalizing y with
@@ -377,6 +415,7 @@ private theorem hyRn_pow_apply (n k : ℕ) (y : X) :
   | succ k ih => rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, hyRn_apply, ih]
 
 omit [CompleteSpace X] in
+/-- The norm of `hyRn hA n ^ k` is bounded above by `M * ((hyMu ω n - ω)⁻¹) ^ k`. -/
 private theorem norm_hyRn_pow_le (n k : ℕ) :
     ‖hyRn hA n ^ k‖ ≤ M * ((hyMu ω n - ω)⁻¹) ^ k := by
   have hd := sub_pos.2 (hyMu_gt ω n)
@@ -389,6 +428,7 @@ private theorem norm_hyRn_pow_le (n k : ℕ) :
   exact norm_hyRes_pow_le hA _ k
 
 omit [CompleteSpace X] in
+/-- `hyRn hA n` commutes with `hyRn hA m`. -/
 private theorem hyRn_commute (n m : ℕ) : Commute (hyRn hA n) (hyRn hA m) := by
   have h := hyRes_commute hA (hyMu_gt ω n) (hyMu_gt ω m)
   ext y
@@ -398,10 +438,12 @@ private theorem hyRn_commute (n m : ℕ) : Commute (hyRn hA n) (hyRn hA m) := by
 private def hyY (n : ℕ) : X →L[ℝ] X := hyMu ω n ^ 2 • hyRn hA n - hyMu ω n • 1
 
 omit [CompleteSpace X] in
+/-- `hyY hA n y` equals `hyMu ω n ^ 2 • hyRes hA (hyMu_gt ω n) y - hyMu ω n • y`. -/
 private theorem hyY_apply (n : ℕ) (y : X) :
     hyY hA n y = hyMu ω n ^ 2 • hyRes hA (hyMu_gt ω n) y - hyMu ω n • y := rfl
 
 omit [CompleteSpace X] in
+/-- `hyY hA n` commutes with `hyY hA m`. -/
 private theorem hyY_commute (n m : ℕ) : Commute (hyY hA n) (hyY hA m) := by
   have h := hyRn_commute hA n m
   have h1 := (h.smul_left (hyMu ω n ^ 2)).smul_right (hyMu ω m ^ 2)
@@ -453,25 +495,31 @@ private theorem tendsto_hyY (z : A.domain) :
 private def hyU (n : ℕ) (t : ℝ) : X →L[ℝ] X := exp (t • hyY hA n)
 
 omit [CompleteSpace X] in
+/-- `hyU hA n 0` equals one. -/
 private theorem hyU_zero (n : ℕ) : hyU hA n 0 = 1 := by
   simp [hyU]
 
+/-- `hyU hA n (s + t)` equals `hyU hA n s * hyU hA n t`. -/
 private theorem hyU_add (n : ℕ) (s t : ℝ) : hyU hA n (s + t) = hyU hA n s * hyU hA n t := by
   rw [hyU, add_smul]
   exact exp_add_of_commute (((Commute.refl _).smul_left s).smul_right t)
 
+/-- The derivative of `fun s => hyU hA n s` at `t` is `hyU hA n t * hyY hA n`. -/
 private theorem hasDerivAt_hyU (n : ℕ) (t : ℝ) :
     HasDerivAt (fun s => hyU hA n s) (hyU hA n t * hyY hA n) t :=
   hasDerivAt_exp_smul_const (hyY hA n) t
 
+/-- The derivative of `fun s => hyU hA n s y` at `t` is `hyU hA n t (hyY hA n y)`. -/
 private theorem hasDerivAt_hyU_apply (n : ℕ) (y : X) (t : ℝ) :
     HasDerivAt (fun s => hyU hA n s y) (hyU hA n t (hyY hA n y)) t := by
   simpa using (hasDerivAt_hyU hA n t).clm_apply (hasDerivAt_const t y)
 
+/-- The map `fun s => hyU hA n s y` is continuous. -/
 private theorem continuous_hyU_apply (n : ℕ) (y : X) : Continuous fun s => hyU hA n s y :=
   continuous_iff_continuousAt.2 fun t => (hasDerivAt_hyU_apply hA n y t).continuousAt
 
 omit [CompleteSpace X] in
+/-- `hyY hA m` commutes with `hyU hA n s`. -/
 private theorem hyY_hyU_commute (m n : ℕ) (s : ℝ) : Commute (hyY hA m) (hyU hA n s) :=
   ((hyY_commute hA m n).smul_right s).exp_right
 
@@ -502,11 +550,14 @@ private theorem norm_hyU_le (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
         field_simp
         ring
 
+/-- If `0 ≤ t`, then the norm of `hyU hA n t` is bounded above by `M * Real.exp (2 * |ω| * t)`. -/
 private theorem norm_hyU_le' (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     ‖hyU hA n t‖ ≤ M * Real.exp (2 * |ω| * t) :=
   (norm_hyU_le hA n ht).trans (mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right (hyRate_le ω n) ht)) hA.nonneg)
 
+/-- If `0 ≤ t`, then the norm of `hyU hA n t y` is bounded above by `M * Real.exp (2 * |ω| * t) *
+‖y‖`. -/
 private theorem norm_hyU_apply_le (n : ℕ) {t : ℝ} (ht : 0 ≤ t) (y : X) :
     ‖hyU hA n t y‖ ≤ M * Real.exp (2 * |ω| * t) * ‖y‖ :=
   (hyU hA n t).le_of_opNorm_le (norm_hyU_le' hA n ht) y
@@ -562,6 +613,7 @@ private theorem cauchySeq_hyU_dom {t : ℝ} (ht : 0 ≤ t) (z : A.domain) :
     _ < K * (ε / K) := mul_lt_mul_of_pos_left hmn hK
     _ = ε := by field_simp
 
+/-- If `0 ≤ t`, then the map `fun n => hyU hA n t y` is a Cauchy sequence. -/
 private theorem cauchySeq_hyU {t : ℝ} (ht : 0 ≤ t) (y : X) :
     CauchySeq fun n => hyU hA n t y :=
   hy_cauchySeq_apply_of_dense (fun n => norm_hyU_le' hA n ht) hA.dense
@@ -587,6 +639,8 @@ private def hyUk (n : ℕ) (t : ℝ) : X →L[𝕜] X where
   map_smul' := hyU_smul hA n t
   cont := (hyU hA n t).continuous
 
+/-- If `0 ≤ t`, then `fun n y => hyUk hA n t y` converges to `fun y => limUnder atTop fun n => hyU
+hA n t y` at infinity. -/
 private theorem tendsto_hyUk {t : ℝ} (ht : 0 ≤ t) :
     Tendsto (fun n y => hyUk hA n t y) atTop
       (𝓝 fun y => limUnder atTop fun n => hyU hA n t y) :=
@@ -597,12 +651,14 @@ private def hyS (t : ℝ) : X →L[𝕜] X :=
   if ht : 0 ≤ t then continuousLinearMapOfTendsto (fun n => hyUk hA n t) (tendsto_hyUk hA ht)
   else 1
 
+/-- If `0 ≤ t`, then the map `fun n => hyU hA n t y` converges to `hyS hA t y` at infinity. -/
 private theorem tendsto_hyS {t : ℝ} (ht : 0 ≤ t) (y : X) :
     Tendsto (fun n => hyU hA n t y) atTop (𝓝 (hyS hA t y)) := by
   have h : hyS hA t y = limUnder atTop fun n => hyU hA n t y := by
     rw [hyS, dif_pos ht]; rfl
   rw [h]; exact (cauchySeq_hyU hA ht y).tendsto_limUnder
 
+/-- If `0 ≤ t`, then the norm of `hyS hA t y` is bounded above by `M * Real.exp (ω * t) * ‖y‖`. -/
 private theorem norm_hyS_apply_le {t : ℝ} (ht : 0 ≤ t) (y : X) :
     ‖hyS hA t y‖ ≤ M * Real.exp (ω * t) * ‖y‖ := by
   refine le_of_tendsto_of_tendsto' (tendsto_hyS hA ht y).norm
@@ -610,6 +666,8 @@ private theorem norm_hyS_apply_le {t : ℝ} (ht : 0 ≤ t) (y : X) :
       M).mul_const ‖y‖) fun n => ?_
   exact (hyU hA n t).le_of_opNorm_le (norm_hyU_le hA n ht) y
 
+/-- If `0 ≤ t` and `t ≤ τ`, then the norm of `hyS hA t y` is bounded above by `M * Real.exp (2 *
+|ω| * τ) * ‖y‖`. -/
 private theorem norm_hyS_apply_le' {t τ : ℝ} (ht : 0 ≤ t) (htτ : t ≤ τ) (y : X) :
     ‖hyS hA t y‖ ≤ M * Real.exp (2 * |ω| * τ) * ‖y‖ := by
   refine (norm_hyS_apply_le hA ht y).trans (mul_le_mul_of_nonneg_right
@@ -625,6 +683,8 @@ private theorem norm_hyU_sub_hyS_le (n : ℕ) {t : ℝ} (ht : 0 ≤ t) (w : A.do
     ((((tendsto_const_nhds.sub (tendsto_hyY hA w)).norm).const_mul _).mul_const t)
     fun m => norm_hyU_sub_le hA n m ht w
 
+/-- `fun n t => hyU hA n t y` converges uniformly to the map `fun t => hyS hA t y` on `Icc 0 τ`
+along `atTop`. -/
 private theorem tendstoUniformlyOn_hyU (y : X) (τ : ℝ) :
     TendstoUniformlyOn (fun n t => hyU hA n t y) (fun t => hyS hA t y) atTop (Icc 0 τ) := by
   rw [Metric.tendstoUniformlyOn_iff]
@@ -669,6 +729,7 @@ private theorem tendstoUniformlyOn_hyU (y : X) (τ : ℝ) :
         norm_add₃_le
     _ < ε := by linarith
 
+/-- `fun t => hyS hA t y` is continuous on `Ici 0`. -/
 private theorem continuousOn_hyS (y : X) : ContinuousOn (fun t => hyS hA t y) (Ici 0) := by
   intro t ht
   have hc : ContinuousOn (fun t => hyS hA t y) (Icc 0 (t + 1)) :=
@@ -705,6 +766,7 @@ private def hyT : C0Semigroup 𝕜 X where
     exact h4.congr fun n => (h1 n).symm
   continuousOn_apply' y := continuousOn_hyS hA y
 
+/-- The Hille–Yosida semigroup satisfies the exponential bound with constants `M` and `ω`. -/
 private theorem hyT_isBound : (hyT hA).IsBound M ω := fun _ ht =>
   ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg hA.nonneg (Real.exp_pos _).le) fun y =>
     norm_hyS_apply_le hA ht y
@@ -774,6 +836,7 @@ private theorem hyT_hasGenAt (z : A.domain) : (hyT hA).HasGenAt z (A z) := by
   refine hF.congr fun h => ?_
   rw [slope_def_module, sub_zero, T.map_zero_apply]
 
+/-- `(hyT hA).generator` equals `A`. -/
 private theorem hyT_generator : (hyT hA).generator = A := by
   set T := hyT hA
   have hT : T.IsBound M ω := hyT_isBound hA

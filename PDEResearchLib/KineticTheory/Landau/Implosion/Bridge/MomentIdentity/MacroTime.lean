@@ -31,21 +31,26 @@ variable (B : KineticTheory.Implosion.Background)
 /-- The quadratic weight `α + β·w + γ|w|²`. -/
 def qpsi (α : ℝ) (β : Vel 3) (γ : ℝ) (w : Vel 3) : ℝ := α + ⟪β, w⟫ + γ * ‖w‖ ^ 2
 
+/-- `qpsi α β γ` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_qpsi (α : ℝ) (β : Vel 3) (γ : ℝ) : PolyGrowth (qpsi α β γ) := by
   unfold qpsi; poly_growth
 
+/-- `qpsi α β γ` is smooth. -/
 theorem contDiff_qpsi (α : ℝ) (β : Vel 3) (γ : ℝ) : ContDiff ℝ ∞ (qpsi α β γ) := by
   unfold qpsi
   exact (contDiff_const.add ((innerSL ℝ β).contDiff)).add
     (contDiff_const.mul (contDiff_norm_sq ℝ))
 
+/-- `qpsi 0 (EuclideanSpace.single j 1) 0` is given pointwise by `fun w => w j`. -/
 theorem qpsi_coord (j : Fin 3) :
     qpsi 0 (EuclideanSpace.single j 1) 0 = fun w => w j := by
   funext w; simp [qpsi, EuclideanSpace.inner_single_left]
 
+/-- `qpsi 0 0 (1 / 3)` is given pointwise by `fun w => ‖w‖ ^ 2 / 3`. -/
 theorem qpsi_P : qpsi 0 0 (1 / 3) = fun w => ‖w‖ ^ 2 / 3 := by
   funext w; simp [qpsi]; ring
 
+/-- `qpsi 1 0 0` is given pointwise by `fun _ => 1`. -/
 theorem qpsi_one : qpsi 1 0 0 = fun _ => 1 := by
   funext w; simp [qpsi]
 

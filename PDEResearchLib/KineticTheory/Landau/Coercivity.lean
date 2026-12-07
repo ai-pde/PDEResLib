@@ -92,19 +92,25 @@ section Normalize
 
 variable {γ θ : ℝ} {u : Vel d}
 
+/-- If `0 < θ`, then `(√θ) ^ d` equals `θ ^ ((d : ℝ) / 2)`. -/
 theorem sqrt_pow_eq_rpow (hθ : 0 < θ) : (√θ) ^ d = θ ^ ((d : ℝ) / 2) := by
   rw [Real.sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul hθ.le]; ring_nf
 
+/-- If `0 < θ`, then `maxwellian ρ u θ (u + √θ • ξ)` equals `ρ * θ ^ (-(d : ℝ) / 2) * maxwellian 1
+0 1 ξ`. -/
 theorem maxwellian_affine (hθ : 0 < θ) (ρ : ℝ) (ξ : Vel d) :
     maxwellian ρ u θ (u + √θ • ξ) = ρ * θ ^ (-(d : ℝ) / 2) * maxwellian 1 0 1 ξ := by
   rw [maxwellian_add_smul hθ, stdMaxwellian]
 
+/-- If `0 < θ`, then `sqrtMaxwellian u θ (u + √θ • ξ)` equals `θ ^ (-(d : ℝ) / 4) * sqrtMaxwellian
+0 1 ξ`. -/
 theorem sqrtMaxwellian_affine (hθ : 0 < θ) (ξ : Vel d) :
     sqrtMaxwellian u θ (u + √θ • ξ) = θ ^ (-(d : ℝ) / 4) * sqrtMaxwellian 0 1 ξ := by
   rw [sqrtMaxwellian, maxwellian_affine hθ, one_mul, Real.sqrt_mul (by positivity),
     sqrtMaxwellian, Real.sqrt_eq_rpow, ← rpow_mul hθ.le]
   ring_nf
 
+/-- If `0 < θ`, then `hydroPoly u θ i (u + √θ • ξ)` equals `hydroPoly 0 1 i ξ`. -/
 theorem hydroPoly_affine (hθ : 0 < θ) (i : HydroIdx d) (ξ : Vel d) :
     hydroPoly u θ i (u + √θ • ξ) = hydroPoly 0 1 i ξ := by
   have hs : √θ ≠ 0 := (Real.sqrt_pos.2 hθ).ne'
@@ -119,6 +125,8 @@ theorem hydroPoly_affine (hθ : 0 < θ) (i : HydroIdx d) (ξ : Vel d) :
       abs_of_nonneg (Real.sqrt_nonneg θ), mul_pow, Real.sq_sqrt hθ.le, div_one]
     field_simp
 
+/-- If `0 < θ`, then `macroBasis u θ i (u + √θ • ξ)` equals `θ ^ (-(d : ℝ) / 4) * macroBasis 0 1 i
+ξ`. -/
 theorem macroBasis_affine (hθ : 0 < θ) (i : HydroIdx d) (ξ : Vel d) :
     macroBasis u θ i (u + √θ • ξ) = θ ^ (-(d : ℝ) / 4) * macroBasis 0 1 i ξ := by
   have h := sqrtMaxwellian_affine (u := u) hθ ξ
@@ -231,7 +239,11 @@ every `γ ≥ −3`, by a compactness argument (non-explicit `δ`; constructive 
 Mouhot–Strain, Baranger–Mouhot). Our kernel omits the paper's factor `1/(8π)`, which only
 rescales `δ`. -/
 structure GuoCoercive (d : ℕ) (γ δ : ℝ) : Prop where
+  /-- `δ` is positive. -/
   pos : 0 < δ
+  /-- For compactly supported $C^2$ tests, the negative linearized collision pairing controls the
+  squared sigma norm of the component orthogonal to the macroscopic modes with coercivity constant
+  $\delta$. -/
   coercive : ∀ g : Vel d → ℝ, ContDiff ℝ 2 g → HasCompactSupport g →
     δ * sigmaNormSq γ 1 0 1 (fun v => g v - macroProj 0 1 g v) ≤
       -∫ v, linOp γ 1 0 1 g v * g v

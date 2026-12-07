@@ -54,13 +54,17 @@ local notation:67 F:68 " ⋆ₘ " G:68 =>
 /-- The scalar multiplication `ℂ × ℂ → ℂ`, as a bilinear map. -/
 local notation "μℂ" => ContinuousLinearMap.mul ℂ ℂ
 
+/-- `(fourierRep F : V → ℂ)` is measurable. -/
 theorem measurable_fourierRep {t : ℝ} (F : 𝐇ᵥ[t]) : Measurable (fourierRep F : V → ℂ) :=
   (Lp.stronglyMeasurable _).measurable
 
+/-- If `0 ≤ t`, then `(fourierRep F : V → ℂ)` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_fourierRep {t : ℝ} (ht : 0 ≤ t) (F : 𝐇ᵥ[t]) :
     MemLp (fourierRep F : V → ℂ) 2 volume :=
   (Lp.memLp _).mono_measure (volume_le_hsMeasure ht)
 
+/-- `⟪F, G⟫_ℂ` is the integral `∫ ξ, ((bracket ξ ^ (2 * t) : ℝ) : ℂ) * (conj (fourierRep F ξ) *
+fourierRep G ξ)`. -/
 theorem inner_hs_eq {t : ℝ} (F G : 𝐇ᵥ[t]) :
     ⟪F, G⟫_ℂ =
       ∫ ξ, ((bracket ξ ^ (2 * t) : ℝ) : ℂ) * (conj (fourierRep F ξ) * fourierRep G ξ) := by
@@ -74,11 +78,14 @@ theorem inner_hs_eq {t : ℝ} (F G : 𝐇ᵥ[t]) :
   simp only [RCLike.inner_apply, Complex.real_smul]
   ring
 
+/-- `⟪F, G⟫_ℂ` is the integral `∫ ξ, conj (fourierRep F ξ) * fourierRep G ξ`. -/
 theorem inner_hs0_eq (F G : 𝐇ᵥ[0]) :
     ⟪F, G⟫_ℂ = ∫ ξ, conj (fourierRep F ξ) * fourierRep G ξ := by
   rw [inner_hs_eq]
   simp
 
+/-- If `F` belongs to $L^2$ and `G` belongs to $L^2$, then `fun ξ => conj (F ξ) * G ξ` is
+integrable. -/
 theorem integrable_conj_mul {F G : V → ℂ} (hF : MemLp F 2) (hG : MemLp G 2) :
     Integrable fun ξ => conj (F ξ) * G ξ := by
   have : MemLp (fun ξ => conj (F ξ)) 2 := hF.star
@@ -125,10 +132,13 @@ theorem integral_conj_conv_mul {b G H : V → ℂ} (hbm : Measurable b) (hb : In
 def dsym (e ξ : V) : ℂ := 2 * (Real.pi : ℂ) * Complex.I * ((⟪ξ, e⟫_ℝ : ℝ) : ℂ)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The complex conjugate of `dsym e ξ` equals `-dsym e ξ`. -/
 theorem conj_dsym (e ξ : V) : conj (dsym e ξ) = -dsym e ξ := by
   simp only [dsym, map_mul, Complex.conj_ofReal, Complex.conj_I, map_ofNat]
   ring
 
+/-- `(fourierRep (lineDerivCLM ℂ e F) : V → ℂ)` agrees with the map `fun ξ => dsym e ξ *
+fourierRep F ξ` almost everywhere with respect to `volume`. -/
 theorem fourierRep_lineDerivCLM_ae {t : ℝ} (e : V) (F : 𝐇ᵥ[t]) :
     (fourierRep (lineDerivCLM ℂ e F) : V → ℂ) =ᵐ[volume]
       fun ξ => dsym e ξ * fourierRep F ξ := by
@@ -159,14 +169,19 @@ def Dop (e : V) : 𝐇ᵥ[1] →L[ℂ] 𝐇ᵥ[0] :=
 /-- The inclusion `H¹ ⊂ L²`. -/
 def Jop : 𝐇ᵥ[1] →L[ℂ] 𝐇ᵥ[0] := inclusion ℂ zero_le_one
 
+/-- `(fourierRep (Dop e G) : V → ℂ)` agrees with the map `fun ξ => dsym e ξ * fourierRep G ξ`
+almost everywhere with respect to `volume`. -/
 theorem coeFn_Dop (e : V) (G : 𝐇ᵥ[1]) :
     (fourierRep (Dop e G) : V → ℂ) =ᵐ[volume] fun ξ => dsym e ξ * fourierRep G ξ :=
   (fourierRep_inclusion (F := ℂ) (by norm_num : (0 : ℝ) ≤ 1 - 1) (lineDerivCLM ℂ e G)).trans
     (fourierRep_lineDerivCLM_ae e G)
 
+/-- `(fourierRep (Jop G) : V → ℂ)` agrees with `fourierRep G` almost everywhere with respect to
+`volume`. -/
 theorem coeFn_Jop (G : 𝐇ᵥ[1]) : (fourierRep (Jop G) : V → ℂ) =ᵐ[volume] fourierRep G :=
   fourierRep_inclusion _ _
 
+/-- The map `fun ξ => dsym e ξ * fourierRep G ξ` belongs to $L^2$. -/
 theorem memLp_dsym (e : V) (G : 𝐇ᵥ[1]) : MemLp (fun ξ => dsym e ξ * fourierRep G ξ) 2 :=
   (memLp_fourierRep_zero (Dop e G)).ae_eq (coeFn_Dop e G)
 
@@ -245,6 +260,8 @@ theorem inner_mulL2_Dop {t : ℝ} (ht : 0 ≤ t) (b : 𝐇ᵥ[t]) (hb : Integrab
 
 /-! ### Symmetrization -/
 
+/-- If `A.IsSymm` and `∀ i l, z i l + conj (z l i) = y i l`, then `2 * (∑ i, ∑ l, (A i l : ℂ) * z
+i l).re` equals `(∑ i, ∑ l, (A i l : ℂ) * y i l).re`. -/
 theorem two_re_sum_eq {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (hA : A.IsSymm)
     (z y : Fin m → Fin m → ℂ) (h : ∀ i l, z i l + conj (z l i) = y i l) :
     2 * (∑ i, ∑ l, (A i l : ℂ) * z i l).re = (∑ i, ∑ l, (A i l : ℂ) * y i l).re := by
@@ -322,12 +339,15 @@ theorem abs_re_sum_mulL2_Dop_le {m : ℕ} {t : ℝ} (ht : (Module.finrank ℝ V 
 def Lb (t : ℝ) : 𝐇ᵥ[t] →L[ℂ] 𝐇ᵥ[0] :=
   (inclusion ℂ (s := t - t) (s' := 0) (by simp)).comp (bessel ℂ t)
 
+/-- `(fourierRep (Lb t F) : V → ℂ)` agrees with the map `fun ξ => ((bracket ξ ^ t : ℝ) : ℂ) *
+fourierRep F ξ` almost everywhere with respect to `volume`. -/
 theorem coeFn_Lb {t : ℝ} (F : 𝐇ᵥ[t]) :
     (fourierRep (Lb t F) : V → ℂ) =ᵐ[volume]
       fun ξ => ((bracket ξ ^ t : ℝ) : ℂ) * fourierRep F ξ :=
   (fourierRep_inclusion (F := ℂ) (by simp : (0 : ℝ) ≤ t - t) (bessel ℂ t F)).trans
     (fourierRep_bessel t F)
 
+/-- The norm of `Lb t F` is bounded above by the norm of `F`. -/
 theorem norm_Lb_le {t : ℝ} (F : 𝐇ᵥ[t]) : ‖Lb t F‖ ≤ ‖F‖ := by
   rw [Lb, ContinuousLinearMap.comp_apply]
   exact (norm_inclusion_apply_le _ _).trans (norm_bessel t F).le
@@ -350,10 +370,14 @@ variable {n m : ℕ} (a : AffineCoeff n m) {s : ℝ}
 /-- The scalar multiplication `ℂ × ℂ → ℂ`, as a bilinear map. -/
 local notation "μℂ" => ContinuousLinearMap.mul ℂ ℂ
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `(Module.finrank ℝ (Sp n) : ℝ)` is strictly less than `2 * (s -
+1)`. -/
 theorem finrank_lt_sub_one (hs : (n : ℝ) / 2 + 1 < s) :
     (Module.finrank ℝ (Sp n) : ℝ) < 2 * (s - 1) :=
   finrank_lt (n := n) (r := s - 1) (by linarith)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `(Module.finrank ℝ (Sp n) : ℝ)` is strictly less than `2 * s`.
+-/
 theorem finrank_lt_self (hs : (n : ℝ) / 2 + 1 < s) : (Module.finrank ℝ (Sp n) : ℝ) < 2 * s :=
   finrank_lt (n := n) (r := s) (by linarith)
 
@@ -370,12 +394,15 @@ def quasiK (s : ℝ) : ℝ :=
   ∑ k, ∑ j, (∑ i, ∑ l, |a.A1 k j i l|) *
     ((sobolevEmbeddingConst (Sp n) (s - 1)).toReal * (2 * Real.pi * ‖ek k‖))
 
+/-- `quasiK a s` is nonnegative. -/
 theorem quasiK_nonneg (s : ℝ) : 0 ≤ quasiK a s := by
   have := (sobolevEmbeddingConst (Sp n) (s - 1)).toReal_nonneg
   refine Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun j _ => mul_nonneg
     (Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun l _ => abs_nonneg _) ?_
   positivity
 
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `v` is real, and `∀ i, ‖Jop (f i)‖ ≤ B`. Then the absolute value
+of `(Qform a hs v f).re` is bounded above by `quasiK a s * ‖v‖ * B ^ 2`. -/
 theorem abs_re_Qform_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
     (f : Fin m → BesselPotentialSpace (Sp n) ℂ 1 2) {B : ℝ} (hB : ∀ i, ‖Jop (f i)‖ ≤ B) :
     |(Qform a hs v f).re| ≤ quasiK a s * ‖v‖ * B ^ 2 := by
@@ -417,6 +444,10 @@ theorem abs_re_Qform_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : Is
 def fW (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) : Fin m → BesselPotentialSpace (Sp n) ℂ 1 2 :=
   fun l => inclusion ℂ (one_lt_of_half_add_one_lt hs).le (component l w)
 
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `(0 : ℝ) ≤ s - 1`, `s - 1 ≤ s - 1 + 1 - 1`, and `s - 1 + 1 ≤ s`.
+Then `inclusion ℂ (s' := 0) h1 (inclusion ℂ (s' := s - 1) (s := s - 1 + 1 - 1) h2 (lineDerivCLM ℂ
+e (component l (inclusion _ (s' := s - 1 + 1) h3 w : 𝐇[n, m] (s - 1 + 1)))))` equals `Dop e (fW hs
+w l)`. -/
 theorem incl_deriv_eq_Dop (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) (l : Fin m)
     (e : Sp n) (h1 : (0 : ℝ) ≤ s - 1) (h2 : s - 1 ≤ s - 1 + 1 - 1) (h3 : s - 1 + 1 ≤ s) :
     inclusion ℂ (s' := 0) h1 (inclusion ℂ (s' := s - 1) (s := s - 1 + 1 - 1) h2
@@ -425,6 +456,8 @@ theorem incl_deriv_eq_Dop (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) (l : F
   ext (by simp only [Dop, fW, ContinuousLinearMap.comp_apply, toDistribution_inclusion,
     toDistribution_lineDerivCLM, component_inclusion])
 
+/-- The Sobolev product in the transport term agrees with its $L^2$ realization after inclusion.
+-/
 theorem incl_mulCLM_eq_mulL2 (hs : (n : ℝ) / 2 + 1 < s) (v w : 𝐇[n, m] s) (j l : Fin m)
     (e : Sp n) (hr : (Module.finrank ℝ (Sp n) : ℝ) < 2 * (s - 1)) (hrs : s - 1 ≤ s)
     (h1 : (0 : ℝ) ≤ s - 1) (h2 : s - 1 ≤ s - 1 + 1 - 1) (h3 : s - 1 + 1 ≤ s) :
@@ -448,11 +481,15 @@ theorem incl_mulCLM_eq_mulL2 (hs : (n : ℝ) / 2 + 1 < s) (v w : 𝐇[n, m] s) (
 def fB (w : 𝐇[n, m] (s + 1)) : Fin m → BesselPotentialSpace (Sp n) ℂ 1 2 :=
   fun l => inclusion ℂ (s' := 1) (s := s + 1 - s) (by linarith) (bessel ℂ s (component l w))
 
+/-- `(fourierRep (fB w l) : Sp n → ℂ)` agrees with the map `fun ξ => ((bracket ξ ^ s : ℝ) : ℂ) *
+fourierRep (component l w) ξ` almost everywhere with respect to `MeasureTheory.volume`. -/
 theorem coeFn_fB (w : 𝐇[n, m] (s + 1)) (l : Fin m) :
     (fourierRep (fB w l) : Sp n → ℂ) =ᵐ[MeasureTheory.volume]
       fun ξ => ((bracket ξ ^ s : ℝ) : ℂ) * fourierRep (component l w) ξ :=
   (fourierRep_inclusion _ _).trans (fourierRep_bessel s _)
 
+/-- If `s ≤ s + 1 - 1`, then `Lb s (inclusion ℂ (s' := s) (s := s + 1 - 1) h1 (lineDerivCLM ℂ e
+(component l w)))` equals `Dop e (fB w l)`. -/
 theorem Lb_incl_deriv_eq_Dop (w : 𝐇[n, m] (s + 1)) (l : Fin m) (e : Sp n)
     (h1 : s ≤ s + 1 - 1) :
     Lb s (inclusion ℂ (s' := s) (s := s + 1 - 1) h1 (lineDerivCLM ℂ e (component l w)))
@@ -466,6 +503,8 @@ theorem Lb_incl_deriv_eq_Dop (w : 𝐇[n, m] (s + 1)) (l : Fin m) (e : Sp n)
   rw [c1, c2, c3, c4, c5]
   ring
 
+/-- The Bessel multiplier applied to the transport product agrees with the differentiated
+component formula. -/
 theorem Lb_mulCLM_eq (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (w : 𝐇[n, m] (s + 1))
     (j l : Fin m) (e : Sp n) (hr : (Module.finrank ℝ (Sp n) : ℝ) < 2 * s) (hrs : s ≤ s)
     (h1 : s ≤ s + 1 - 1) (hw : s ≤ s + 1) :
@@ -498,6 +537,7 @@ def quasiK2 (s : ℝ) : ℝ :=
   ∑ i, ∑ k, ∑ j, ∑ l, |a.A1 k j i l| *
     (2 ^ (s + 1) * s * (sobolevEmbeddingConst (Sp n) (s - 1)).toReal * (2 * Real.pi * ‖ek k‖))
 
+/-- If `0 ≤ s`, then `quasiK2 a s` is nonnegative. -/
 theorem quasiK2_nonneg (hs : 0 ≤ s) : 0 ≤ quasiK2 a s := by
   have := (sobolevEmbeddingConst (Sp n) (s - 1)).toReal_nonneg
   refine Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun j _ =>
@@ -626,9 +666,13 @@ theorem exists_re_inner_quasiOp_ge (hs : (n : ℝ) / 2 + 1 < s) :
 def quasiL2Const (hs : (n : ℝ) / 2 + 1 < s) : ℝ :=
   Classical.choose (exists_abs_re_inner_quasiOp_L2_le a hs)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `quasiL2Const a hs` is nonnegative. -/
 theorem quasiL2Const_nonneg (hs : (n : ℝ) / 2 + 1 < s) : 0 ≤ quasiL2Const a hs :=
   (Classical.choose_spec (exists_abs_re_inner_quasiOp_L2_le a hs)).1
 
+/-- For real Sobolev fields with $s>n/2+1$, the absolute real part of the quasilinear $L^2$ energy
+pairing is bounded by the background Sobolev norm times the squared $L^2$ norm of the test field,
+up to `quasiL2Const`. -/
 theorem abs_re_inner_quasiOp_L2_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s}
     (hv : IsRealVector v) {w : 𝐇[n, m] s} (hw : IsRealVector w) :
     |(⟪inclusion _ (s' := 0) (by linarith [one_lt_of_half_add_one_lt hs])
@@ -643,9 +687,12 @@ theorem abs_re_inner_quasiOp_L2_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] 
 def quasiEnergyConst (hs : (n : ℝ) / 2 + 1 < s) : ℝ :=
   Classical.choose (exists_re_inner_quasiOp_ge a hs)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `quasiEnergyConst a hs` is nonnegative. -/
 theorem quasiEnergyConst_nonneg (hs : (n : ℝ) / 2 + 1 < s) : 0 ≤ quasiEnergyConst a hs :=
   (Classical.choose_spec (exists_re_inner_quasiOp_ge a hs)).1
 
+/-- The real part of the Sobolev energy pairing is bounded below by minus the quasilinear energy
+constant times the background norm and the squared solution norm. -/
 theorem re_inner_quasiOp_ge (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
     {w : 𝐇[n, m] (s + 1)} (hw : IsRealVector w) :
     -(quasiEnergyConst a hs * ‖v‖ * ‖(inclusion _ (s' := s) (by linarith) w : 𝐇[n, m] s)‖ ^ 2)

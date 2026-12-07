@@ -38,11 +38,15 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(polynomialPhaseCorrection K R M n φ (f.component none)).re` equals
+`polynomialViscousCorrection K R M f n φ`. -/
 theorem polynomialPhaseCorrection_re {K : CollisionKernel 3}
     {m₀ : ℝ≥0} {k : ℝ} (R : ℕ) (M : ℝ) (n : Modes) (φ : S)
     (f : WeightedJet 0 m₀ k) :

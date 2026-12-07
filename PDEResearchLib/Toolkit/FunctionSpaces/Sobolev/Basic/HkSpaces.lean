@@ -14,8 +14,10 @@ open Filter Topology
 
 -- Cache typeclass instances to avoid repeated deep Submodule propagation when
 -- elaborating Bochner spaces below.
+/-- `(1 : ℝ≥0∞)` is bounded above by `2`. -/
 instance : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
 
+/-- `(2 : ℝ≥0∞)` is finite. -/
 instance : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.ofNat_ne_top⟩
 
 /-- Second countability of the L two space over an open subset of euclidean space with the
@@ -33,6 +35,7 @@ noncomputable instance instSecondCountableTopologyLp_ℝ_2_μU
   haveI : SFinite ((volume : Measure (Fin d → ℝ)).restrict U) := inferInstance
   exact inferInstance
 
+/-- `Lp ℝ 2 (μU d U)` is separable. -/
 noncomputable instance instSeparableSpaceLp_ℝ_2_μU
     {d : ℕ+} (U : Set (Fin d → ℝ)) :
     TopologicalSpace.SeparableSpace (Lp ℝ 2 (μU d U)) :=

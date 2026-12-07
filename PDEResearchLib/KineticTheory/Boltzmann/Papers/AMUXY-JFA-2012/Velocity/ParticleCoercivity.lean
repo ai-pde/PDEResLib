@@ -13,12 +13,19 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- Local notation for `(V × V) × (V × V)`. -/
 local notation "P" => (V × V) × (V × V)
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : V => Real.sqrt (M v)
 
+/-- The cutoff Maxwellian difference energy is controlled by the particle Dirichlet form and a
+weighted velocity energy. -/
 private theorem cutoff_maxwellianDifferenceEnergy_le
     {K : CollisionKernel 3} {s γ ε : ℝ} (hK : JFAKernel K s γ) (hk : Measurable K.kin)
     (hε : 0 < ε) {g : V → ℝ} (hg : Measurable g) (hW : weightedVelocityEnergy γ g ≠ ⊤)

@@ -140,10 +140,12 @@ theorem hasDerivAt_re_Ufn {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weig
   rw [map_add]
   exact congrArg (· + reSt5 _) (congrFun (st5ToMacro_LE P hUs) X)
 
+/-- If `fun q : ℝ × R3 => F q.1 q.2` is smooth, then `F s` is smooth. -/
 theorem contDiff_slice {F : ℝ → R3 → St5} (hF : ContDiff ℝ ∞ fun q : ℝ × R3 => F q.1 q.2)
     (s : ℝ) : ContDiff ℝ ∞ (F s) :=
   hF.comp (contDiff_const.prodMk contDiff_id)
 
+/-- `duhFn c O 0 X` vanishes. -/
 theorem duhFn_zero (c : ℝ → ℝ) (O : ℝ → R3 → St5) (X : R3) : duhFn c O 0 X = 0 :=
   intervalIntegral.integral_same
 

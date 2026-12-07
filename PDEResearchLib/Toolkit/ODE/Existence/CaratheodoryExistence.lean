@@ -111,12 +111,14 @@ section Lemmas
 
 variable {t0 h δ t τ : ℝ}
 
+/-- `clampI t0 h` is Lipschitz with constant `1`. -/
 lemma lipschitzWith_clampI (t0 h : ℝ) : LipschitzWith 1 (clampI t0 h) := by
   have : LipschitzWith 1 fun t : ℝ => min (t0 + h) t := by
     simpa using (LipschitzWith.const' (K := 1) (t0 + h)).min LipschitzWith.id
   have h3 := (LipschitzWith.const' (K := 1) (t0 - h)).max this
   rwa [max_self] at h3
 
+/-- `pull t0 δ` is Lipschitz with constant `1`. -/
 lemma lipschitzWith_pull (t0 δ : ℝ) : LipschitzWith 1 (pull t0 δ) := by
   have h1 : LipschitzWith 1 fun τ : ℝ => τ - δ :=
     LipschitzWith.of_dist_le_mul fun x y => by
@@ -129,11 +131,13 @@ lemma lipschitzWith_pull (t0 δ : ℝ) : LipschitzWith 1 (pull t0 δ) := by
   have h3 := h1.max h2
   rwa [max_self] at h3
 
+/-- `delayedProj t0 h δ` is Lipschitz with constant `1`. -/
 lemma lipschitzWith_delayedProj (t0 h δ : ℝ) :
     LipschitzWith 1 (delayedProj t0 h δ) := by
   have h3 := (lipschitzWith_pull t0 δ).comp (lipschitzWith_clampI t0 h)
   rwa [mul_one] at h3
 
+/-- `delayedProj t0 h δ` is continuous. -/
 lemma continuous_delayedProj (t0 h δ : ℝ) : Continuous (delayedProj t0 h δ) :=
   (lipschitzWith_delayedProj t0 h δ).continuous
 
@@ -143,17 +147,20 @@ lemma abs_delayedProj_sub_delayedProj (t0 h δ s t : ℝ) :
   have := (lipschitzWith_delayedProj t0 h δ).dist_le_mul s t
   simpa [Real.dist_eq] using this
 
+/-- If `0 ≤ h`, then `clampI t0 h t` belongs to `Icc (t0 - h) (t0 + h)`. -/
 lemma clampI_mem (hh : 0 ≤ h) (t : ℝ) : clampI t0 h t ∈ Icc (t0 - h) (t0 + h) := by
   unfold clampI
   refine ⟨le_max_left _ _, ?_⟩
   rw [max_le_iff]
   exact ⟨by linarith, min_le_left _ _⟩
 
+/-- If `t ∈ Icc (t0 - h) (t0 + h)`, then `clampI t0 h t` equals `t`. -/
 lemma clampI_of_mem (ht : t ∈ Icc (t0 - h) (t0 + h)) : clampI t0 h t = t := by
   obtain ⟨h1, h2⟩ := ht
   unfold clampI
   rw [min_eq_right h2, max_eq_right h1]
 
+/-- If `0 ≤ h`, then the absolute value of `clampI t0 h t - t0` is bounded above by `h`. -/
 lemma abs_clampI_sub_center (hh : 0 ≤ h) (t : ℝ) : |clampI t0 h t - t0| ≤ h := by
   have := clampI_mem (t0 := t0) hh t
   rw [abs_le]
@@ -161,10 +168,12 @@ lemma abs_clampI_sub_center (hh : 0 ≤ h) (t : ℝ) : |clampI t0 h t - t0| ≤ 
   · linarith [this.1]
   · linarith [this.2]
 
+/-- If `0 ≤ δ` and `τ ≤ t0`, then `pull t0 δ τ` equals `min (τ + δ) t0`. -/
 lemma pull_eq_of_le (hδ : 0 ≤ δ) (hτ : τ ≤ t0) : pull t0 δ τ = min (τ + δ) t0 := by
   unfold pull
   exact max_eq_right (le_min (by linarith) (by linarith))
 
+/-- If `0 ≤ δ` and `t0 ≤ τ`, then `pull t0 δ τ` equals `max (τ - δ) t0`. -/
 lemma pull_eq_of_ge (hδ : 0 ≤ δ) (hτ : t0 ≤ τ) : pull t0 δ τ = max (τ - δ) t0 := by
   unfold pull
   rw [min_eq_right (show t0 ≤ τ + δ by linarith)]
@@ -195,10 +204,14 @@ lemma abs_pull_sub_self (hδ : 0 ≤ δ) (τ : ℝ) : |pull t0 δ τ - τ| ≤ �
     · rw [max_eq_right h']; constructor <;> linarith
     · rw [max_eq_left h']; constructor <;> linarith
 
+/-- If `0 ≤ δ`, then the absolute value of `delayedProj t0 h δ t - t0` equals `max (|clampI t0 h t
+- t0| - δ) 0`. -/
 lemma abs_delayedProj_sub_center (hδ : 0 ≤ δ) (t : ℝ) :
     |delayedProj t0 h δ t - t0| = max (|clampI t0 h t - t0| - δ) 0 :=
   abs_pull_sub_center hδ _
 
+/-- If `0 ≤ h` and `0 ≤ δ`, then the absolute value of `delayedProj t0 h δ t - t0` is bounded
+above by `h`. -/
 lemma abs_delayedProj_sub_center_le (hh : 0 ≤ h) (hδ : 0 ≤ δ) (t : ℝ) :
     |delayedProj t0 h δ t - t0| ≤ h := by
   rw [abs_delayedProj_sub_center hδ]
@@ -206,6 +219,7 @@ lemma abs_delayedProj_sub_center_le (hh : 0 ≤ h) (hδ : 0 ≤ δ) (t : ℝ) :
   rw [max_le_iff]
   exact ⟨by linarith, hh⟩
 
+/-- If `0 ≤ h` and `0 ≤ δ`, then `delayedProj t0 h δ t` belongs to `Icc (t0 - h) (t0 + h)`. -/
 lemma delayedProj_mem (hh : 0 ≤ h) (hδ : 0 ≤ δ) (t : ℝ) :
     delayedProj t0 h δ t ∈ Icc (t0 - h) (t0 + h) := by
   have := abs_delayedProj_sub_center_le (t0 := t0) hh hδ t
@@ -258,6 +272,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
 /-- The grid-snap map used to approximate the identity from a countable set. -/
 private noncomputable def snap (n : ℕ) (s : ℝ) : ℝ := (⌊s * ((n : ℝ) + 1)⌋ : ℤ) / ((n : ℝ) + 1)
 
+/-- The absolute value of `snap n s - s` is bounded above by `1 / ((n : ℝ) + 1)`. -/
 private lemma abs_snap_sub_le (n : ℕ) (s : ℝ) : |snap n s - s| ≤ 1 / ((n : ℝ) + 1) := by
   have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   have h1 : (⌊s * ((n : ℝ) + 1)⌋ : ℝ) ≤ s * ((n : ℝ) + 1) := Int.floor_le _
@@ -269,6 +284,7 @@ private lemma abs_snap_sub_le (n : ℕ) (s : ℝ) : |snap n s - s| ≤ 1 / ((n :
   rw [abs_le]
   constructor <;> linarith
 
+/-- The map `fun n => snap n s` converges to `s` at infinity. -/
 private lemma tendsto_snap (s : ℝ) : Tendsto (fun n => snap n s) atTop (𝓝 s) := by
   have h0 : Tendsto (fun n : ℕ => snap n s - s) atTop (𝓝 0) := by
     apply squeeze_zero_norm (fun n => abs_snap_sub_le n s)
@@ -343,16 +359,27 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 /-- The Carathéodory data on the interval `[t0 - h, t0 + h]`, together with the
 smallness condition `∫ m ≤ b` making the closed ball invariant. -/
 structure IsSetup (t0 h b : ℝ) (x0 : E) (f : ℝ → E → E) (m : ℝ → ℝ) : Prop where
+  /-- `h` is positive. -/
   h_pos : 0 < h
+  /-- `b` is nonnegative. -/
   b_nonneg : 0 ≤ b
+  /-- For every `x ∈ closedBall x0 b`, `fun t => f t x` is almost everywhere strongly measurable
+  with respect to `volume.restrict (Icc (t0 - h) (t0 + h))`. -/
   meas : ∀ x ∈ closedBall x0 b,
     AEStronglyMeasurable (fun t => f t x) (volume.restrict (Icc (t0 - h) (t0 + h)))
+  /-- For almost every `t` with respect to `volume.restrict (Icc (t0 - h) (t0 + h))`, `f t` is
+  continuous on `closedBall x0 b`. -/
   cont : ∀ᵐ t ∂volume.restrict (Icc (t0 - h) (t0 + h)),
     ContinuousOn (f t) (closedBall x0 b)
+  /-- For every `s`, `m s` is nonnegative. -/
   m_nonneg : ∀ s, 0 ≤ m s
+  /-- `m` is integrable on `Icc (t0 - h) (t0 + h)`. -/
   m_int : IntegrableOn m (Icc (t0 - h) (t0 + h))
+  /-- For almost every `t` with respect to `volume.restrict (Icc (t0 - h) (t0 + h))`, for every `x
+  ∈ closedBall x0 b`, the norm of `f t x` is bounded above by `m t`. -/
   bound : ∀ᵐ t ∂volume.restrict (Icc (t0 - h) (t0 + h)),
     ∀ x ∈ closedBall x0 b, ‖f t x‖ ≤ m t
+  /-- `∫ s in Icc (t0 - h) (t0 + h), m s` is bounded above by `b`. -/
   small : ∫ s in Icc (t0 - h) (t0 + h), m s ≤ b
 
 /-- A candidate curve: continuous and valued in the closed ball. -/
@@ -368,10 +395,13 @@ section Basic
 variable (S : IsSetup t0 h b x0 f m)
 include S
 
+/-- `t0` belongs to `Icc (t0 - h) (t0 + h)`. -/
 lemma t0_mem : t0 ∈ Icc (t0 - h) (t0 + h) := by
   have := S.h_pos
   constructor <;> linarith
 
+/-- If `c ∈ Icc (t0 - h) (t0 + h)` and `d ∈ Icc (t0 - h) (t0 + h)`, then `uIcc c d` is contained
+in `Icc (t0 - h) (t0 + h)`. -/
 lemma uIcc_subset {c d : ℝ} (hc : c ∈ Icc (t0 - h) (t0 + h))
     (hd : d ∈ Icc (t0 - h) (t0 + h)) : uIcc c d ⊆ Icc (t0 - h) (t0 + h) :=
   Set.ordConnected_Icc.uIcc_subset hc hd
@@ -386,6 +416,8 @@ lemma integrableOn_comp {u : ℝ → E} (hu : GoodFun x0 b u) :
   filter_upwards [S.bound] with s hs
   exact hs _ (hu.2 s)
 
+/-- Assume `c ∈ Icc (t0 - h) (t0 + h)`, `d ∈ Icc (t0 - h) (t0 + h)`, and `GoodFun x0 b u`. Then
+the map `fun s => f s (u s)` is integrable between `c` and `d` with respect to `volume`. -/
 lemma intervalIntegrable_comp {u : ℝ → E} (hu : GoodFun x0 b u) {c d : ℝ}
     (hc : c ∈ Icc (t0 - h) (t0 + h)) (hd : d ∈ Icc (t0 - h) (t0 + h)) :
     IntervalIntegrable (fun s => f s (u s)) volume c d := by
@@ -393,6 +425,8 @@ lemma intervalIntegrable_comp {u : ℝ → E} (hu : GoodFun x0 b u) {c d : ℝ}
   exact (S.integrableOn_comp hu).mono_set
     (le_trans uIoc_subset_uIcc (S.uIcc_subset hc hd))
 
+/-- If `c ∈ Icc (t0 - h) (t0 + h)` and `d ∈ Icc (t0 - h) (t0 + h)`, then `m` is integrable between
+`c` and `d` with respect to `volume`. -/
 lemma intervalIntegrable_m {c d : ℝ}
     (hc : c ∈ Icc (t0 - h) (t0 + h)) (hd : d ∈ Icc (t0 - h) (t0 + h)) :
     IntervalIntegrable m volume c d := by
@@ -415,13 +449,17 @@ section Prim
 variable (S : IsSetup t0 h b x0 f m)
 include S
 
+/-- `(Icc (t0 - h) (t0 + h)).indicator m` is integrable with respect to `volume`. -/
 lemma integrable_indicator_m :
     Integrable ((Icc (t0 - h) (t0 + h)).indicator m) volume :=
   (integrable_indicator_iff measurableSet_Icc).mpr S.m_int
 
+/-- `prim t0 h m` is continuous. -/
 lemma continuous_prim : Continuous (prim t0 h m) :=
   S.integrable_indicator_m.continuous_primitive t0
 
+/-- `prim t0 h m d - prim t0 h m c` is the integral `∫ s in c..d, (Icc (t0 - h) (t0 +
+h)).indicator m s`. -/
 lemma prim_sub_eq {c d : ℝ} :
     prim t0 h m d - prim t0 h m c =
       ∫ s in c..d, (Icc (t0 - h) (t0 + h)).indicator m s := by
@@ -510,6 +548,7 @@ noncomputable def delayOp (t0 h δ : ℝ) (x0 : E) (f : ℝ → E → E) (u : �
 noncomputable def delayIter (t0 h δ : ℝ) (x0 : E) (f : ℝ → E → E) (k : ℕ) : ℝ → E :=
   (delayOp t0 h δ x0 f)^[k] (fun _ => x0)
 
+/-- `delayIter t0 h δ x0 f (k + 1)` equals `delayOp t0 h δ x0 f (delayIter t0 h δ x0 f k)`. -/
 lemma delayIter_succ (t0 h δ : ℝ) (x0 : E) (f : ℝ → E → E) (k : ℕ) :
     delayIter t0 h δ x0 f (k + 1) = delayOp t0 h δ x0 f (delayIter t0 h δ x0 f k) := by
   rw [delayIter, delayIter, Function.iterate_succ_apply']
@@ -521,6 +560,7 @@ section Iterates
 variable (S : IsSetup t0 h b x0 f m)
 include S
 
+/-- If `0 ≤ δ`, then `delayedProj t0 h δ t` belongs to `Icc (t0 - h) (t0 + h)`. -/
 lemma delayedProj_mem_Icc (hδ : 0 ≤ δ) (t : ℝ) :
     delayedProj t0 h δ t ∈ Icc (t0 - h) (t0 + h) :=
   delayedProj_mem S.h_pos.le hδ t
@@ -558,6 +598,8 @@ lemma goodFun_delayOp (hδ : 0 ≤ δ) {u : ℝ → E} (hu : GoodFun x0 b u) :
     _ ≤ ∫ s in Icc (t0 - h) (t0 + h), m s := S.abs_prim_le _
     _ ≤ b := S.small
 
+/-- Each delayed iterate stays in the admissible path class under the delay and growth hypotheses.
+-/
 lemma goodFun_delayIter (hδ : 0 ≤ δ) (k : ℕ) : GoodFun x0 b (delayIter t0 h δ x0 f k) := by
   induction k with
   | zero =>
@@ -641,9 +683,11 @@ section Tonelli
 variable (S : IsSetup t0 h b x0 f m)
 include S
 
+/-- `h / ((k : ℝ) + 1)` is positive. -/
 lemma delta_pos (k : ℕ) : 0 < h / ((k : ℝ) + 1) :=
   div_pos S.h_pos (by positivity)
 
+/-- Each Tonelli approximation satisfies the path bounds in the delayed existence construction. -/
 lemma goodFun_tonelli (k : ℕ) : GoodFun x0 b (tonelli t0 h x0 f k) :=
   S.goodFun_delayIter (S.delta_pos k).le (k + 2)
 

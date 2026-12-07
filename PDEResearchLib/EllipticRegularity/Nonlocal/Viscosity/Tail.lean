@@ -20,6 +20,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- `δ(c − 16|·|², x, y) = −32|y|²`. -/

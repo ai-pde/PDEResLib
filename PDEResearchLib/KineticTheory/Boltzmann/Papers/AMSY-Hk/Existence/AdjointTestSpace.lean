@@ -12,32 +12,45 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
 /-- One separated test in the initial-value formulation in §7. -/
 structure AdjointSeparatedTest (T : ℝ) where
+  /-- The spatial Fourier frequency of the separated test. -/
   mode : Λ
+  /-- The Schwartz velocity factor of the separated test. -/
   velocity : S
+  /-- The real Schwartz time factor of the separated test. -/
   time : 𝓢(ℝ, ℝ)
+  /-- `time` has compact support. -/
   compact : HasCompactSupport time
+  /-- The topological support of `time` is contained in `Iio T`. -/
   tsupport_subset : tsupport time ⊆ Iio T
 
 /-- The real vector space spanned by the real combinations of the
 separated tests and their conjugate reflected tests. -/
 abbrev AdjointTestSpace (T : ℝ) := AdjointSeparatedTest T →₀ ℝ
 
+/-- The original test frequency or its negative, as selected by the reflection flag. -/
 def AdjointSeparatedTest.reflectedMode {T : ℝ} (i : AdjointSeparatedTest T) (b : Bool) : Λ :=
   if b then -i.mode else i.mode
 
+/-- The original Schwartz velocity test or its complex conjugate, as selected by the reflection
+flag. -/
 def AdjointSeparatedTest.reflectedVelocity {T : ℝ} (i : AdjointSeparatedTest T) (b : Bool) : S :=
   if b then SchwartzMap.conjCLM i.velocity else i.velocity
 
+/-- The support indices of the test together with both choices of reflection. -/
 def AdjointTestSpace.indices {T : ℝ} (F : AdjointTestSpace T) :
     Finset (AdjointSeparatedTest T × Bool) :=
   F.support ×ˢ Finset.univ
 
+/-- The time factor of a separated test multiplied by its coefficient in `F`. -/
 def AdjointTestSpace.scalarTime {T : ℝ} (F : AdjointTestSpace T)
     (i : AdjointSeparatedTest T × Bool) (t : ℝ) : ℝ :=
   F i.1 * i.1.time t
@@ -50,6 +63,7 @@ def AdjointTestSpace.realized {T : ℝ} (F : AdjointTestSpace T) (s : ℝ) (m₀
   adjointTimeTestJet s m₀ k F.indices
     (fun i => i.1.reflectedMode i.2) F.scalarTime (fun i => i.1.reflectedVelocity i.2) t
 
+/-- A finite sum of real jets is real. -/
 private theorem isReal_finsetSum {ι : Type*} {s k : ℝ} {m₀ : ℝ≥0}
     (A : Finset ι) (f : ι → WeightedJet s m₀ k) (hf : ∀ i ∈ A, (f i).IsReal) :
     (∑ i ∈ A, f i).IsReal := by
@@ -61,17 +75,21 @@ private theorem isReal_finsetSum {ι : Type*} {s k : ℝ} {m₀ : ℝ≥0}
     exact (hf i (Finset.mem_insert_self _ _)).add
       (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
 
+/-- `r • (v + w)` equals `r • w + r • v`. -/
 private theorem smul_add_reversed {R E : Type*} [AddCommMonoid E] [DistribSMul R E]
     (r : R) (v w : E) : r • (v + w) = r • w + r • v :=
   (smul_add r v w).trans (add_comm _ _)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Pairing a mode with its conjugate reflection and scaling by a real coefficient gives a real
+jet. -/
 private theorem isReal_smul_mode_pair {s k : ℝ} {m₀ : ℝ≥0}
     (v w : WeightedJet s m₀ k) (h : (v + w).IsReal) (r : ℝ) :
     (((r : ℂ) • w) + ((r : ℂ) • v)).IsReal :=
   smul_add_reversed (r : ℂ) v w ▸ h.real_smul r
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The jet realized by a finite sum of real separated adjoint tests is real. -/
 theorem AdjointTestSpace.realized_isReal {T : ℝ} (F : AdjointTestSpace T)
     (s : ℝ) (m₀ : ℝ≥0) (k t : ℝ) : (F.realized s m₀ k t).IsReal := by
   unfold AdjointTestSpace.realized adjointTimeTestJet AdjointTestSpace.indices
@@ -86,15 +104,18 @@ theorem AdjointTestSpace.realized_isReal {T : ℝ} (F : AdjointTestSpace T)
   change ((((F i * i.time t : ℝ) : ℂ) • w) + (((F i * i.time t : ℝ) : ℂ) • v)).IsReal
   exact isReal_smul_mode_pair v w (WeightedJet.isReal_add_conjugate_mode i.mode i.velocity) _
 
+/-- `F.scalarTime i` is continuously differentiable. -/
 theorem AdjointTestSpace.scalarTime_contDiff {T : ℝ} (F : AdjointTestSpace T)
     (i : AdjointSeparatedTest T × Bool) : ContDiff ℝ 1 (F.scalarTime i) :=
   contDiff_const.mul (i.1.time.smooth 1)
 
+/-- `F.scalarTime i T` vanishes. -/
 theorem AdjointTestSpace.scalarTime_terminal {T : ℝ} (F : AdjointTestSpace T)
     (i : AdjointSeparatedTest T × Bool) : F.scalarTime i T = 0 := by
   have hT : T ∉ tsupport i.1.time := fun h => (lt_irrefl T) (i.1.tsupport_subset h)
   simp only [AdjointTestSpace.scalarTime, image_eq_zero_of_notMem_tsupport hT, mul_zero]
 
+/-- If `∀ i ∈ A, Continuous (c i)`, then `(fun t => ∑ i ∈ A, c i t • u i)` is continuous. -/
 private theorem continuous_finsetSum_smul {ι E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] (A : Finset ι) (c : ι → ℝ → ℂ) (u : ι → E)
     (hc : ∀ i ∈ A, Continuous (c i)) :
@@ -102,6 +123,7 @@ private theorem continuous_finsetSum_smul {ι E : Type*} [NormedAddCommGroup E]
   continuous_finsetSum A fun i hi => (hc i hi).smul continuous_const
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `F.realized s m₀ k` is continuous. -/
 theorem AdjointTestSpace.continuous_realized {T : ℝ} (F : AdjointTestSpace T)
     (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Continuous (F.realized s m₀ k) := by
   let u (i : AdjointSeparatedTest T × Bool) : WeightedJet s m₀ k :=
@@ -112,6 +134,7 @@ theorem AdjointTestSpace.continuous_realized {T : ℝ} (F : AdjointTestSpace T)
     Complex.continuous_ofReal.comp (F.scalarTime_contDiff i).continuous
   exact continuous_finsetSum_smul F.indices c u (fun i _ => hc i)
 
+/-- The derivative of `F.scalarTime i` at `t` equals `F i.1 * deriv i.1.time t`. -/
 private theorem deriv_adjoint_scalarTime {T : ℝ} (F : AdjointTestSpace T)
     (i : AdjointSeparatedTest T × Bool) (t : ℝ) :
     deriv (F.scalarTime i) t = F i.1 * deriv i.1.time t := by
@@ -120,6 +143,8 @@ private theorem deriv_adjoint_scalarTime {T : ℝ} (F : AdjointTestSpace T)
   exact deriv_const_mul (d := η) (F i.1) (i.1.time.differentiable t)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Summing the reflected terms of a finite adjoint test recovers the sum of the real separated
+residuals. -/
 private theorem AdjointTestSpace.sum_reflected_residual {K : CollisionKernel 3} {T κ lam k : ℝ}
     {m₀ : ℝ≥0} (F : AdjointTestSpace T) (g f : WeightedJet 0 m₀ k) (hf : f.IsReal) (t : ℝ) :
     (∑ i ∈ F.indices,
@@ -139,6 +164,7 @@ private theorem AdjointTestSpace.sum_reflected_residual {K : CollisionKernel 3} 
   unfold separatedAdjointResidual
   ring
 
+/-- `(⇑(∑ i ∈ D, A i)) =ᵐ[ν] fun t => ∑ i` belongs to `D, A i t`. -/
 private theorem coeFn_finsetSum_lp {ι H X : Type*} [NormedAddCommGroup H] [MeasurableSpace X]
     {ν : Measure X} (D : Finset ι) (A : ι → Lp H 2 ν) :
     (⇑(∑ i ∈ D, A i)) =ᵐ[ν] fun t => ∑ i ∈ D, A i t := by
@@ -152,6 +178,8 @@ private theorem coeFn_finsetSum_lp {ι H X : Type*} [NormedAddCommGroup H] [Meas
     filter_upwards [Lp.coeFn_add (A i) (∑ j ∈ D, A j), ih] with t ht hD
     rw [ht, Pi.add_apply, hD, Finset.sum_insert hi]
 
+/-- `(⇑(Finsupp.linearCombination ℝ A F)) =ᵐ[ν] fun t => ∑ i` belongs to `F.support, F i • A i t`.
+-/
 private theorem coeFn_linearCombination_lp {ι H X : Type*} [NormedAddCommGroup H]
     [NormedSpace ℝ H] [MeasurableSpace X] {ν : Measure X} (A : ι → Lp H 2 ν)
     (F : ι →₀ ℝ) :
@@ -164,6 +192,9 @@ private theorem coeFn_linearCombination_lp {ι H X : Type*} [NormedAddCommGroup 
   filter_upwards [coeFn_finsetSum_lp F.support (fun i => F i • A i), hA] with t ht hf
   exact ht.trans (Finset.sum_congr rfl hf)
 
+/-- If `∀ i, ∃ R : ℝ → H, MemLp R 2 μ ∧ ∀ t u, ⟪R t, u⟫_ℝ = a i t u`, then there exists `L : (ι →₀
+ℝ) →ₗ[ℝ] Lp H 2 μ` such that for every `F`, for almost every `t` with respect to `μ`, for every `u
+: H`, `⟪L F t, u⟫_ℝ` expands as the sum `∑ i ∈ F.support, (2 * F i) * a i t u`. -/
 theorem exists_l2_linearCombination_real_representation
     {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {μ : Measure ℝ} {a : ι → ℝ → H → ℝ}
@@ -185,6 +216,7 @@ theorem exists_l2_linearCombination_real_representation
   intro i hi
   rw [hAt i hi, smul_smul, real_inner_smul_left, hRe i t u, mul_comm (F i) 2]
 
+/-- The real weighted jet space `WeightedJet.realSubmodule 1 m (w + 3 * m)`. -/
 local notation "RJet(" m ", " w ")" => WeightedJet.realSubmodule 1 m (w + 3 * m)
 
 /-- Pointwise action of a linear test image on a finite sum of separated tests. -/
@@ -234,6 +266,8 @@ theorem exists_adjoint_testSpace_image {K : CollisionKernel 3}
     (WeightedJet.realSubmoduleInnerProductSpace 1 m₀ (k + 3 * m₀)) ν _ hR
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ r` and `k ≤ l`, then `WeightedJet.inclusion hs hk (F.realized r m₀ l t)` equals
+`F.realized s m₀ k t`. -/
 theorem AdjointTestSpace.inclusion_realized {T : ℝ} (F : AdjointTestSpace T)
     {s r k l : ℝ} {m₀ : ℝ≥0} (hs : s ≤ r) (hk : k ≤ l) (t : ℝ) :
     WeightedJet.inclusion hs hk (F.realized r m₀ l t) = F.realized s m₀ k t := by
@@ -309,10 +343,13 @@ theorem AdjointTestSpace.adjointResidualEnergy_eq_inner {K : CollisionKernel 3}
   exact F.adjointResidualEnergy_eq_generatorSum hK hk hs hγ hγ₁ hkin hw g t
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `WeightedJet.realSubmodule s m₀ k`. -/
 local instance (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (WeightedJet.realSubmodule s m₀ k) :=
   WeightedJet.realSubmoduleInnerProductSpace s m₀ k
 
+/-- Assume `0 ≤ E`, `0 ≤ D`, `0 ≤ κ`, and `E + 2 * κ * D ≤ b`. Then `E` is bounded above by `b`
+and `κ * D` is bounded above by `b`. -/
 private theorem split_adjoint_energy_bound {E D κ b : ℝ} (hE : 0 ≤ E) (hD : 0 ≤ D)
     (hκ : 0 ≤ κ) (h : E + 2 * κ * D ≤ b) : E ≤ b ∧ κ * D ≤ b := by
   have hd := mul_nonneg hκ hD
@@ -320,6 +357,8 @@ private theorem split_adjoint_energy_bound {E D κ b : ℝ} (hE : 0 ≤ E) (hD :
 
 set_option maxHeartbeats 400000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The adjoint residual controls both the initial energy and the time-integrated viscous energy
+of the realized test. -/
 theorem AdjointTestSpace.energy_le_residual {K : CollisionKernel 3}
     {s γ k T κ lam δ A₀ C : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hk : Measurable K.kin) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)

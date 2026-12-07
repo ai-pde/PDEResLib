@@ -13,12 +13,20 @@ open NonCutoff
 open scoped PhaseReal ProjectedSpace ForwardFormInstances
   KineticTheory.Boltzmann.AMSY.ForwardProfileInstances
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "H[" m "," k "]" => forwardEnergySubmodule 0 m k
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
+/-- The space of square-integrable functions `Lp (WeightedBesselPotentialSpace.realSubmodule (Vel
+3) s w) 2 μ`. -/
 local notation "V₋[" s "," w "]" => Lp (WeightedBesselPotentialSpace.realSubmodule (Vel 3) s w) 2 μ
+/-- The space of square-integrable functions `Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ`. -/
 local notation "H₋" => Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
@@ -27,6 +35,10 @@ attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
 set_option synthInstance.maxHeartbeats 150000
 
 set_option maxHeartbeats 975000 in
+/-- Assume `0 ≤ s`, `0 ≤ γ`, and `WeightedProfileMemLp A.μ C.rate F`. Then there exists `u : ℝ →
+W[s, γ, m₀, k]` such that `ForwardPhysicalLift hs hγ T u p` and `u` belongs to $L^2$ with respect
+to `ν[T]` and `WeightedProfileMemLp ν[T] C.rate u` and `FrameworkProfileEnergyBounds T C f₀ p u₀ F
+u`. -/
 private theorem profile_energy_of_identified {K : CollisionKernel 3} {s γ k T : ℝ}
     {m₀ : ℝ≥0} (hs : 0 ≤ s) (hγ : 0 ≤ γ) (C : FrameworkProfileConstants)
     (f p : ℝ → J[m₀, k]) (f₀ : J[m₀, k]) (R : ℕ) (M : ℝ)
@@ -51,6 +63,8 @@ private theorem profile_energy_of_identified {K : CollisionKernel 3} {s γ k T :
   exact ⟨u, hPhysical, hu, hWeighted', energySolution hPhysical⟩
 
 set_option maxHeartbeats 975000 in
+/-- The positive framework supplies velocity dissipation bounds for the two solution profiles at
+every threshold above the corresponding energy bound. -/
 private theorem positive_framework_profiles {K : CollisionKernel 3} {s γ k : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hγ : 0 ≤ γ) (C : FrameworkProfileConstants)
     (ha : FrameworkMixedSource K (k := k) (m₀ := m₀) hs hγ C)

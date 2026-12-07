@@ -39,11 +39,13 @@ theorem fracDiffENorm_sq_eq_velocityFrequencyEnergy {u : Vel 3 → ℂ} (hu : Me
   rw [fracDiffENorm_two_sq_eq hu s, finrank_euclideanSpace_fin, homogeneousSobolevENorm_lp_sq]
   rfl
 
+/-- `(a + b)² ≤ 2 (a² + b²)` in `ℝ≥0∞`. -/
 private theorem add_sq_le_two_mul (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2) := by
   have h := ENNReal.rpow_add_le_mul_rpow_add_rpow a b (p := 2) one_le_two
   norm_num [ENNReal.rpow_two] at h
   exact h
 
+/-- `fracFourierConst 3 s` is nonzero. -/
 private theorem fracFourierConst_three_ne_zero' (s : ℝ) : fracFourierConst 3 s ≠ 0 :=
   (fracFourierConst_pos (by norm_num) s).ne'
 

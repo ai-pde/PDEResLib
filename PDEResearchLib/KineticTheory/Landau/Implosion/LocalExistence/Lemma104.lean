@@ -47,10 +47,13 @@ theorem lwp_pdV_eq {f : PhaseFn} (hf : Differentiable ℝ (fun p : Vel 3 × Vel 
   unfold pdV
   exact congrArg (fun L : Vel 3 →L[ℝ] ℝ => L (EuclideanSpace.single i 1)) h
 
+/-- If `f` is smooth, then the map `fun p => fderiv ℝ f p u` is smooth. -/
 theorem lwp_contDiff_fderiv_apply {f : Vel 3 × Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f)
     (u : Vel 3 × Vel 3) : ContDiff ℝ ∞ (fun p => fderiv ℝ f p u) :=
   (hf.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
 
+/-- `miPairs 1` equals `{((0 : MI), (0 : MI)), (Pi.single 0 1, 0), (Pi.single 1 1, 0), (Pi.single
+2 1, 0), (0, Pi.single 0 1), (0, Pi.single 1 1), (0, Pi.single 2 1)}`. -/
 theorem lwp_miPairs_one : miPairs 1 = {((0 : MI), (0 : MI)),
     (Pi.single 0 1, 0), (Pi.single 1 1, 0), (Pi.single 2 1, 0),
     (0, Pi.single 0 1), (0, Pi.single 1 1), (0, Pi.single 2 1)} := by
@@ -60,6 +63,7 @@ theorem lwp_miPairs_one : miPairs 1 = {((0 : MI), (0 : MI)),
   simp [Pi.single_apply]
   omega
 
+/-- `(fun p : Vel 3 × Vel 3 => bracket p.1 ^ η)` is continuous. -/
 theorem lwp_continuous_bracket_rpow (η : ℝ) :
     Continuous (fun p : Vel 3 × Vel 3 => bracket p.1 ^ η) :=
   (contDiff_bracket_rpow η).continuous.comp continuous_fst
@@ -87,16 +91,22 @@ theorem lwp_YNormSq_eq {g : PhaseFn} (η : ℝ)
   refine lintegral_congr fun V => ?_
   rw [← ENNReal.ofReal_mul (Real.rpow_nonneg (bracket_pos _).le _)]
 
+/-- `MI.fact (Pi.single i 1)` equals one. -/
 theorem lwp_fact_single (i : Fin 3) : MI.fact (Pi.single i 1) = 1 := by
   fin_cases i <;> simp [MI.fact, Fin.prod_univ_three]
 
+/-- `MI.fact 0` equals one. -/
 theorem lwp_fact_zero : MI.fact 0 = 1 := by simp [MI.fact]
 
+/-- If `0 ≤ ν`, then `Background.yCoeff ν k α β` is nonnegative. -/
 theorem lwp_yCoeff_nonneg {ν : ℝ} (hν : 0 ≤ ν) (k : ℕ) (α β : MI) :
     0 ≤ Background.yCoeff ν k α β := by
   unfold Background.yCoeff
   exact mul_nonneg (zpow_nonneg hν _) (by positivity)
 
+/-- If `0 ≤ ν` and `∀ p ∈ miPairs k, YNormSq η (B'.Dab Wt s p.1 p.2 g) ≠ ⊤`, then `(B'.YkNormSq Wt
+s ν k η g).toReal` expands as the sum `∑ p ∈ miPairs k, Background.yCoeff ν k p.1 p.2 * (YNormSq η
+(B'.Dab Wt s p.1 p.2 g)).toReal`. -/
 theorem lwp_YkNormSq_toReal (B' : Background) (Wt : SpatialWeight) (s : ℝ) {ν : ℝ} (hν : 0 ≤ ν)
     (k : ℕ) (η : ℝ) (g : PhaseFn)
     (hfin : ∀ p ∈ miPairs k, YNormSq η (B'.Dab Wt s p.1 p.2 g) ≠ ⊤) :

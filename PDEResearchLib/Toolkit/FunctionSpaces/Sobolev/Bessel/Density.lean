@@ -103,12 +103,15 @@ def ofSchwartzCLM : 𝓢(E, F) →L[ℂ] BesselPotentialSpace E F s p :=
     SchwartzMap.toLpCLM ℂ F p volume ∘L
       SchwartzMap.fourierMultiplierCLM F (fun ξ : E ↦ (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ))
 
+/-- `ofSchwartzCLM E F s p f` equals `ofSchwartz f`. -/
 @[simp]
 theorem ofSchwartzCLM_apply (f : 𝓢(E, F)) : ofSchwartzCLM E F s p f = ofSchwartz f := by
   refine besselLp_injective ?_
   rw [besselLp_ofSchwartz]
   exact besselLp_ofLp _
 
+/-- The underlying function of `ofSchwartzCLM E F s p` equals `(ofSchwartz : 𝓢(E, F) →
+BesselPotentialSpace E F s p)`. -/
 theorem coe_ofSchwartzCLM :
     ⇑(ofSchwartzCLM E F s p) = (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) :=
   funext ofSchwartzCLM_apply
@@ -134,6 +137,7 @@ theorem denseRange_ofSchwartz (hp : p ≠ ⊤) :
   rintro _ ⟨f, rfl⟩
   exact ⟨_, (ofLp_toLp_eq_ofSchwartz f).symm⟩
 
+/-- If `p ≠ ⊤`, then `ofSchwartzCLM E F s p` has dense range. -/
 theorem denseRange_ofSchwartzCLM (hp : p ≠ ⊤) : DenseRange (ofSchwartzCLM E F s p) := by
   rw [coe_ofSchwartzCLM]
   exact denseRange_ofSchwartz hp
@@ -171,6 +175,8 @@ Schwartz functions (`extendOfSchwartz_ofSchwartz`) and has norm at most `C`
 def extendOfSchwartz (T : 𝓢(E, F) →ₗ[ℂ] G) : BesselPotentialSpace E F s p →L[ℂ] G :=
   T.extendOfNorm (ofSchwartzCLM E F s p).toLinearMap
 
+/-- If `p ≠ ⊤` and `∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖`, then
+`extendOfSchwartz s p T (ofSchwartz f)` equals `T f`. -/
 theorem extendOfSchwartz_ofSchwartz (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ] G) {C : ℝ}
     (hT : ∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖) (f : 𝓢(E, F)) :
     extendOfSchwartz s p T (ofSchwartz f) = T f := by
@@ -178,12 +184,16 @@ theorem extendOfSchwartz_ofSchwartz (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ]
     (denseRange_ofSchwartzCLM hp) ⟨C, fun f => by simpa using hT f⟩ f
   rwa [ContinuousLinearMap.coe_coe, ofSchwartzCLM_apply] at h
 
+/-- If `p ≠ ⊤` and `∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖`, then the
+norm of `extendOfSchwartz s p T u` is bounded above by `C * ‖u‖`. -/
 theorem norm_extendOfSchwartz_apply_le (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ] G) {C : ℝ}
     (hT : ∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖)
     (u : BesselPotentialSpace E F s p) : ‖extendOfSchwartz s p T u‖ ≤ C * ‖u‖ :=
   LinearMap.norm_extendOfNorm_apply_le (denseRange_ofSchwartzCLM hp) C
     (fun f => by simpa using hT f) u
 
+/-- Assume `p ≠ ⊤`, `0 ≤ C`, and `∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s
+p)‖`. Then the norm of `extendOfSchwartz s p T` is bounded above by `C`. -/
 theorem norm_extendOfSchwartz_le (hp : p ≠ ⊤) (T : 𝓢(E, F) →ₗ[ℂ] G) {C : ℝ} (hC : 0 ≤ C)
     (hT : ∀ f, ‖T f‖ ≤ C * ‖(ofSchwartz f : BesselPotentialSpace E F s p)‖) :
     ‖extendOfSchwartz s p T‖ ≤ C :=

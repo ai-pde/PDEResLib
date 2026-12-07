@@ -10,10 +10,15 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
 
+/-- If `0 < α`, then `A * g * y * z` is bounded above by `α * z ^ 2 + A ^ 2 / (4 * α) * g ^ 2 * y
+^ 2`. -/
 private theorem mul_le_diagonal_dissipation {α A g y z : ℝ} (hα : 0 < α) :
     A * g * y * z ≤ α * z ^ 2 + A ^ 2 / (4 * α) * g ^ 2 * y ^ 2 := by
   apply le_of_mul_le_mul_left _ (show 0 < 4 * α by positivity)

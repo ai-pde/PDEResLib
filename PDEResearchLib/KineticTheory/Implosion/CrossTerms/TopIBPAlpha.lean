@@ -31,8 +31,11 @@ namespace TopIBP
 
 open PhaseCalc CrossAux
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
+/-- If `h` is jointly smooth, then `(fun p : Vel 3 × Vel 3 => freeTransport h p.1 p.2)` is
+continuous. -/
 theorem cont_ft {h : PhaseFn} (hh : Sm h) :
     Continuous (fun p : Vel 3 × Vel 3 => freeTransport h p.1 p.2) := by
   have e : (fun p : Vel 3 × Vel 3 => freeTransport h p.1 p.2) =
@@ -43,10 +46,12 @@ theorem cont_ft {h : PhaseFn} (hh : Sm h) :
   rw [pdX_eq hh k]
   exact (hh.deriv _).continuous
 
+/-- If `h` is jointly smooth, then the map `fun V => freeTransport h X V` is continuous. -/
 theorem cont_ft_slice {h : PhaseFn} (hh : Sm h) (X : Vel 3) :
     Continuous (fun V => freeTransport h X V) :=
   (cont_ft hh).comp (continuous_const.prodMk continuous_id)
 
+/-- If `h` is jointly smooth, then `h X` is continuous. -/
 theorem cont_slice {h : PhaseFn} (hh : Sm h) (X : Vel 3) : Continuous (h X) :=
   hh.continuous.comp (continuous_const.prodMk continuous_id)
 
@@ -74,6 +79,8 @@ theorem kerW_le_wG (N : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' →
         gcongr
     _ = _ := by ring
 
+/-- If `f` belongs to the phase regularity class of spatial weight exponent `η`, then `∫⁻ X,
+ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (f X V ^ 2)` is finite. -/
 theorem lint_YN {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (f X V ^ 2) < ⊤ :=
   YNormSq_lt_top_ml hf
@@ -89,15 +96,19 @@ theorem wc_mf_eq {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
   simp only [Fin.sum_univ_five, CrossAux.mfM]
   fin_cases i <;> simp [h0]
 
+/-- If `m ≤ m'`, then `FMAux.En Wt m u X` is bounded above by `FMAux.En Wt m' u X`. -/
 theorem En_mono (u : Vel 3 → ℝ) (X : Vel 3) {m m' : ℕ} (h : m ≤ m') :
     FMAux.En Wt m u X ≤ FMAux.En Wt m' u X :=
   Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (by omega))
     fun _ _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- If `m ≤ m'`, then `PW Wt m W X` is bounded above by `PW Wt m' W X`. -/
 theorem PW_mono (W : MacroField) (X : Vel 3) {m m' : ℕ} (h : m ≤ m') :
     PW Wt m W X ≤ PW Wt m' W X :=
   Finset.sum_le_sum fun _ _ => En_mono Wt _ X h
 
+/-- If `f` is jointly smooth and `G` is jointly smooth, then `pdX j (fun Y W => W j * (f Y W * G Y
+W)) X V` equals `pdX j f X V * (V j * G X V) + f X V * (V j * pdX j G X V)`. -/
 theorem pdX_mul3 {f G : PhaseFn} (hf : Sm f) (hG : Sm G) (j : Fin 3) (X V : Vel 3) :
     pdX j (fun Y W => W j * (f Y W * G Y W)) X V =
       pdX j f X V * (V j * G X V) + f X V * (V j * pdX j G X V) := by
@@ -111,6 +122,8 @@ theorem pdX_mul3 {f G : PhaseFn} (hf : Sm f) (hG : Sm G) (j : Fin 3) (X V : Vel 
   simp only [smul_apply, add_apply, smul_eq_mul, pdX]
   ring
 
+/-- If `W` is smooth, then `pdX j (Gt Wt B' s W α) X V` expands as the sum `∑ i, (dX (ê j) (aC Wt
+W α i) X * B'.basis i s X V + aC Wt W α i X * pdX j (B'.basis i s) X V)`. -/
 theorem pdX_Gt (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ ∞ W) (α : MI)
     (j : Fin 3) (X V : Vel 3) :
     pdX j (Gt Wt B' s W α) X V = ∑ i, (dX (ê j) (aC Wt W α i) X * B'.basis i s X V +
@@ -130,10 +143,14 @@ theorem pdX_Gt (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ �
     dX]
   ring
 
+/-- `aC Wt W α i` is given pointwise by `fun Y => Wt.φ Y ^ (lX α).length * dXL (lX α) (FMAux.wc W
+i) Y`. -/
 theorem aC_eq (W : MacroField) (α : MI) (i : Fin 5) :
     aC Wt W α i = fun Y => Wt.φ Y ^ (lX α).length * dXL (lX α) (FMAux.wc W i) Y := by
   funext Y; simp only [aC, length_lX]
 
+/-- If `a - b = c - d` and `|c| ≤ J`, then the absolute value of `b` is bounded above by `|a| + J
++ |d|`. -/
 theorem abs_aux {a b c d J : ℝ} (h : a - b = c - d) (hc : |c| ≤ J) :
     |b| ≤ |a| + J + |d| := by
   have e : b = a - c + d := by linarith

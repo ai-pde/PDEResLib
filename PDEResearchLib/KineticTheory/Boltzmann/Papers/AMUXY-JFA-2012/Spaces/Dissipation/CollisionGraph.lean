@@ -11,7 +11,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
 /-- Pre- and post-collisional evaluation preserves properties that hold

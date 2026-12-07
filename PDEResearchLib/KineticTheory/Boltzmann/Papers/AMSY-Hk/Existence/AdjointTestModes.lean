@@ -39,10 +39,14 @@ theorem WeightedJet.inner_component_spatialMode_eq_moment {k : ℝ} {m₀ : ℝ�
     g.toDistribution_phaseFourierCoeff_component, two_mul]
   rfl
 
+/-- `((c • φ : 𝓢(Vel 3, ℂ)) : 𝓢'(Vel 3, ℂ))` equals `c • (φ : 𝓢'(Vel 3, ℂ))`. -/
 private theorem schwartz_toDistribution_smul (c : ℂ) (φ : 𝓢(Vel 3, ℂ)) :
     ((c • φ : 𝓢(Vel 3, ℂ)) : 𝓢'(Vel 3, ℂ)) = c • (φ : 𝓢'(Vel 3, ℂ)) :=
   map_smul (SchwartzMap.toTemperedDistributionCLM (Vel 3) ℂ) c φ
 
+/-- Assume `phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.component none)` equals
+`WeightedBesselPotentialSpace.ofSchwartz φ`. Then `phaseFourierCoeff s (derivativeWeight m₀ k a) n
+(f.component a)` equals `WeightedBesselPotentialSpace.ofSchwartz (a.symbol n • φ)`. -/
 theorem phaseFourierCoeff_ofSchwartz_derivative {s k : ℝ} {m₀ : ℝ≥0}
     (f : WeightedJet s m₀ k) (a : SpatialDerivative) (n : Fin 3 → ℤ)
     (φ : 𝓢(Vel 3, ℂ))
@@ -55,6 +59,7 @@ theorem phaseFourierCoeff_ofSchwartz_derivative {s k : ℝ} {m₀ : ℝ≥0}
   rw [WeightedBesselPotentialSpace.toDistribution_ofSchwartz,
     WeightedBesselPotentialSpace.toDistribution_ofSchwartz, schwartz_toDistribution_smul]
 
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 /-- The velocity test associated to one component of the weighted energy. -/
@@ -70,6 +75,9 @@ def weightedAdjointModeTest (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) (φ :
     ∑ ij : {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2},
       adjointComponentTest m₀ k (some (.inr ij)) n φ
 
+/-- Assume `phaseFourierCoeff 0 (derivativeWeight m₀ k none) n (f.component none)` equals
+`WeightedBesselPotentialSpace.ofSchwartz φ`. Then `⟪(f.spatialMode n).component a, g.component
+a⟫_ℂ` equals `g.moment n (adjointComponentTest m₀ k a n φ)`. -/
 private theorem WeightedJet.inner_component_eq_adjointComponentTest {k : ℝ} {m₀ : ℝ≥0}
     (f g : WeightedJet 0 m₀ k) (a : SpatialDerivative) (n : Fin 3 → ℤ) (φ : S)
     (hφ : phaseFourierCoeff 0 (derivativeWeight m₀ k none) n (f.component none) =
@@ -98,10 +106,13 @@ theorem WeightedJet.inner_energy_spatialMode_eq_moment {k : ℝ} {m₀ : ℝ≥0
     L (weightedAdjointModeTest m₀ k n φ)
   rw [weightedAdjointModeTest, map_add, map_sum]
 
+/-- The squared Fourier derivative symbol times the squared velocity weight of the component. -/
 private def adjointComponentWeight (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative)
     (n : Fin 3 → ℤ) (v : Vel 3) : ℝ :=
   ‖a.symbol n‖ ^ 2 * bracket v ^ (2 * derivativeWeight m₀ k a)
 
+/-- `adjointComponentTest m₀ k a n φ v` equals `(adjointComponentWeight m₀ k a n v : ℂ) *
+(starRingEnd ℂ) (φ v)`. -/
 private theorem adjointComponentTest_apply (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative)
     (n : Fin 3 → ℤ) (φ : S) (v : Vel 3) :
     adjointComponentTest m₀ k a n φ v =
@@ -112,11 +123,14 @@ private theorem adjointComponentTest_apply (m₀ : ℝ≥0) (k : ℝ) (a : Spati
   rw [← Complex.normSq_eq_norm_sq, ← Complex.mul_conj]
   ring
 
+/-- The combined velocity weight of the adjoint jet components at spatial frequency `n`. -/
 private def adjointModeWeight (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) (v : Vel 3) : ℝ :=
   adjointComponentWeight m₀ k none n v +
     ∑ ij : {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2},
       adjointComponentWeight m₀ k (some (.inr ij)) n v
 
+/-- `weightedAdjointModeTest m₀ k n φ v` equals `(adjointModeWeight m₀ k n v : ℂ) * (starRingEnd
+ℂ) (φ v)`. -/
 theorem weightedAdjointModeTest_apply (m₀ : ℝ≥0) (k : ℝ)
     (n : Fin 3 → ℤ) (φ : S) (v : Vel 3) :
     weightedAdjointModeTest m₀ k n φ v =
@@ -138,6 +152,7 @@ def weightedAdjointModeTestₗ (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) : 
       Complex.conj_ofReal, RingHom.id_apply]
     ring
 
+/-- `weightedAdjointModeTestₗ m₀ k n φ` equals `weightedAdjointModeTest m₀ k n φ`. -/
 @[simp]
 theorem weightedAdjointModeTestₗ_apply (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) (φ : S) :
     weightedAdjointModeTestₗ m₀ k n φ = weightedAdjointModeTest m₀ k n φ := rfl
@@ -159,6 +174,7 @@ theorem sum_modulated_adjointComponentTest (m₀ : ℝ≥0) (k : ℝ)
   rw [← UnitAddTorus.mFourier_neg]
   ring
 
+/-- `adjointModeWeight m₀ k n v` is positive. -/
 private theorem adjointModeWeight_pos (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) (v : Vel 3) :
     0 < adjointModeWeight m₀ k n v := by
   apply add_pos_of_pos_of_nonneg
@@ -166,6 +182,7 @@ private theorem adjointModeWeight_pos (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → 
     exact bracket_rpow_pos v _
   · exact Finset.sum_nonneg fun ij _ => mul_nonneg (sq_nonneg _) (bracket_rpow_nonneg v _)
 
+/-- `adjointModeWeight m₀ k n` is of differentiability order `↑(⊤ : ℕ∞)`. -/
 private theorem contDiff_adjointModeWeight (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) :
     ContDiff ℝ (↑(⊤ : ℕ∞)) (adjointModeWeight m₀ k n) := by
   have hc (a : SpatialDerivative) : ContDiff ℝ (↑(⊤ : ℕ∞)) (adjointComponentWeight m₀ k a n) :=
@@ -204,6 +221,8 @@ theorem exists_weightedAdjointModeTest_eq_of_hasCompactSupport (m₀ : ℝ≥0) 
   rw [show (starRingEnd ℂ) (w v) = w v by exact Complex.conj_ofReal _]
   exact mul_div_cancel₀ _ (hw v)
 
+/-- There exists `ψ : ℝ → ℝ` such that `ψ.HasTemperateGrowth` and `ψ` agrees with `Inv.inv` on
+`Set.Icc 1 b`. -/
 private theorem exists_temperate_inverse_on_Icc {b : ℝ} :
     ∃ ψ : ℝ → ℝ, ψ.HasTemperateGrowth ∧ Set.EqOn ψ Inv.inv (Set.Icc 1 b) := by
   obtain ⟨χ, hχ, hcomp, hsup, hone⟩ := exists_contDiff_eqOn_one_tsupport_subset
@@ -224,6 +243,7 @@ private theorem exists_temperate_inverse_on_Icc {b : ℝ} :
   change χ t * t⁻¹ = t⁻¹
   rw [show χ t = 1 from hone ht, one_mul]
 
+/-- The reciprocal of the adjoint mode weight has temperate growth in velocity. -/
 private theorem hasTemperateGrowth_inv_adjointModeWeight (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) :
     (fun v : Vel 3 => (adjointModeWeight m₀ k n v)⁻¹).HasTemperateGrowth := by
   let C := ∑ ij : {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2},
@@ -314,12 +334,16 @@ theorem WeightedJet.re_moment_transport_weightedAdjointModeTest {k : ℝ} {m₀ 
     simp [Complex.mul_re]
   · simp
 
+/-- The viscous energy contribution of a single derivative component at one spatial frequency. -/
 private def modeComponentViscousEnergy (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative)
     (n : Fin 3 → ℤ) (φ : S) : ℝ :=
   ‖a.symbol n‖ ^ 2 *
     ‖(WeightedBesselPotentialSpace.ofSchwartz φ :
       WeightedBesselPotentialSpace (Vel 3) ℂ 1 (derivativeWeight m₀ (k + 3 * m₀) a) 2)‖ ^ 2
 
+/-- If `1 + (derivativeWeight m₀ k a + 3 * m₀) ^ 2 ≤ lam`, then `modeComponentViscousEnergy m₀ k a
+n φ` is bounded above by `(∫ v, φ v * viscosityTest m₀ lam (adjointComponentTest m₀ k a n φ)
+v).re`. -/
 private theorem modeComponentViscousEnergy_le {m₀ : ℝ≥0} {k lam : ℝ}
     (a : SpatialDerivative) (n : Fin 3 → ℤ) (φ : S)
     (hLambda : 1 + (derivativeWeight m₀ k a + 3 * m₀) ^ 2 ≤ lam) :
@@ -359,6 +383,10 @@ def modeViscousEnergy (m₀ : ℝ≥0) (k : ℝ) (n : Fin 3 → ℤ) (φ : S) : 
     ∑ ij : {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2},
       modeComponentViscousEnergy m₀ k (some (.inr ij)) n φ
 
+/-- Assume `phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.component none)` equals
+`WeightedBesselPotentialSpace.ofSchwartz φ`. Then the squared norm of `(f.spatialMode n).component
+a` equals `‖a.symbol n‖ ^ 2 * ‖(WeightedBesselPotentialSpace.ofSchwartz φ :
+WeightedBesselPotentialSpace (Vel 3) ℂ s (derivativeWeight m₀ k a) 2)‖ ^ 2`. -/
 private theorem norm_sq_spatialMode_component_ofSchwartz {s k : ℝ} {m₀ : ℝ≥0}
     (f : WeightedJet s m₀ k) (a : SpatialDerivative) (n : Fin 3 → ℤ) (φ : S)
     (hφ : phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.component none) =
@@ -412,9 +440,14 @@ theorem WeightedJet.modeViscousEnergy_le_re_moment {m₀ : ℝ≥0} {k lam : ℝ
   rw [weightedAdjointModeTest, map_add, map_sum, Complex.add_re, Complex.re_sum, modeViscousEnergy]
   exact add_le_add (h none) (Finset.sum_le_sum fun ij _ => h (some (.inr ij)))
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
 
+/-- If `∀ n ∉ D, phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.component a) = 0`, then the
+squared norm of `f.component a` expands as the sum `∑ n ∈ D, ‖(f.spatialMode n).component a‖ ^ 2`.
+-/
 private theorem WeightedJet.norm_sq_component_eq_sum_spatialMode {s k : ℝ} {m₀ : ℝ≥0}
     (f : WeightedJet s m₀ k) (a : SpatialDerivative) (D : Finset Λ)
     (hD : ∀ n ∉ D, phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.component a) = 0) :

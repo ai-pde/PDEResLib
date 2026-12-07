@@ -13,20 +13,30 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted embedding of Schwartz functions into the velocity Lebesgue space. -/
 local notation "j" => weightedSchwartzToLp (E := V)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "jH" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * g v) q volume`. -/
 local notation "N[" p "," q "," g "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * g v) q volume
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (p : ℝ) * g
+v) q volume)`. -/
 local notation "n[" p "," q "," g "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (p : ℝ) * g v) q volume)
 
+/-- If `p ≤ q`, then `n[p,r,f]` is bounded above by `n[q,r,f]`. -/
 private theorem norm_weighted_schwartz_mono {p q : ℝ} (hpq : p ≤ q)
     (r : ℝ≥0∞) [Fact (1 ≤ r)] (f : S) : n[p,r,f] ≤ n[q,r,f] :=
   ENNReal.toReal_mono (weightedSchwartz_eLpNorm_ne_top _ _ _) (weightedNorm_mono hpq _ _)
 
+/-- The norm of `jH 0 0 h` equals the norm of `j 0 2 h`. -/
 private theorem norm_ofRealSchwartz_zero_zero (h : S) : ‖jH 0 0 h‖ = ‖j 0 2 h‖ := by
   rw [WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ, ← toReal_enorm,
     WeightedBesselPotentialSpace.enorm_def, WeightedBesselPotentialSpace.toBessel_ofSchwartz]
@@ -97,6 +107,7 @@ theorem weakCollision_ofReal_schwartz_test (K : CollisionKernel 3) (F G φ : V �
     integral_complex_ofReal, ← Complex.ofReal_add, smul_eq_mul]
   simp_rw [← Complex.ofReal_mul, integral_complex_ofReal]
 
+/-- `N[0,1,stdMaxwellianPowerRealSchwartz 3 1 one_pos]` equals one. -/
 private theorem maxwellian_mass :
     N[0,1,stdMaxwellianPowerRealSchwartz 3 1 one_pos] = 1 := by
   simp only [Real.rpow_zero, one_mul]
@@ -108,6 +119,8 @@ private theorem maxwellian_mass :
   · exact (stdMaxwellianPowerRealSchwartz 3 1 one_pos).integrable.congr (ae_of_all _ h)
   · exact ae_of_all _ fun v => (stdMaxwellian_pos v).le
 
+/-- If `p + 3 / 2 < k`, then there exists `D : ℝ` such that `D` is nonnegative and for every `g :
+S`, `n[p,1,g]` is bounded above by `D * ‖j k 2 g‖`. -/
 private theorem weighted_one_le_two_schwartz {p k : ℝ} (hw : p + 3 / 2 < k) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ g : S, n[p,1,g] ≤ D * ‖j k 2 g‖ := by
   obtain ⟨D, hD, h⟩ := exists_eLpNorm_weighted_one_le_two (p := p) (k := k) (by linarith)
@@ -117,6 +130,8 @@ private theorem weighted_one_le_two_schwartz {p k : ℝ} (hw : p + 3 / 2 < k) :
   simpa only [ENNReal.toReal_mul, norm_weightedSchwartzToLp] using hb
 
 set_option maxHeartbeats 1000000 in
+/-- The odd commutator against the Maxwellian is bounded by the weighted norms of its velocity
+tests. -/
 private theorem exists_norm_maxwellian_odd_le {K : CollisionKernel 3}
     {s γ k : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

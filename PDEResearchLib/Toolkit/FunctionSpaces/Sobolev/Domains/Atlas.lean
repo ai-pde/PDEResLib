@@ -56,6 +56,7 @@ cylinder charts whose half-size cylinders cover `frontier Ω`, and a compact sub
 structure GraphAtlas (R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop) (Ω : Set E) where
   /-- The index type of the charts. -/
   ι : Type
+  /-- The atlas has finitely many chart indices. -/
   [fintype : Fintype ι]
   /-- The charts. -/
   chart : ι → GraphChart R Ω
@@ -63,15 +64,24 @@ structure GraphAtlas (R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop) (Ω : S
   r : ℝ
   /-- The common height of the charts. -/
   h : ℝ
+  /-- `r` is positive. -/
   r_pos : 0 < r
+  /-- `h` is positive. -/
   h_pos : 0 < h
+  /-- For every `i`, `(chart i).r` equals `r`. -/
   chart_r : ∀ i, (chart i).r = r
+  /-- For every `i`, `(chart i).h` equals `h`. -/
   chart_h : ∀ i, (chart i).h = h
+  /-- The boundary of `Ω` is contained in `⋃ i, (chart i).cylinder (r / 2) (h / 2)`. -/
   frontier_subset : frontier Ω ⊆ ⋃ i, (chart i).cylinder (r / 2) (h / 2)
   /-- A compact piece of the interior, covering `closure Ω` away from the half-size cylinders. -/
   interiorPiece : Set E
+  /-- `interiorPiece` is compact. -/
   isCompact_interiorPiece : IsCompact interiorPiece
+  /-- `interiorPiece` is contained in the interior of `Ω`. -/
   interiorPiece_subset : interiorPiece ⊆ interior Ω
+  /-- The closure of `Ω` is contained in `interiorPiece ∪ ⋃ i, (chart i).cylinder (r / 2) (h /
+  2)`. -/
   closure_subset : closure Ω ⊆ interiorPiece ∪ ⋃ i, (chart i).cylinder (r / 2) (h / 2)
 
 attribute [instance] GraphAtlas.fintype
@@ -80,6 +90,7 @@ attribute [instance] GraphAtlas.fintype
 structure LipschitzAtlas (Ω : Set E) extends GraphAtlas (fun _ _ => True) Ω where
   /-- The common Lipschitz constant of the graphs. -/
   L : ℝ≥0
+  /-- For every `i`, `LipschitzWith L (chart i).g`. -/
   lipschitzWith : ∀ i, LipschitzWith L (chart i).g
 
 /-- A **`C^k` atlas** for `Ω` (`k : ℕ`): a finite atlas of class `C^k` whose graph functions have
@@ -87,6 +98,8 @@ all derivatives of order `≤ k` bounded by a common constant `M` on the whole h
 structure CkAtlas (k : ℕ) (Ω : Set E) extends GraphAtlas (fun _ g => ContDiff ℝ k g) Ω where
   /-- The common bound of the derivatives of order `≤ k` of the graphs. -/
   M : ℝ
+  /-- For every `i`, for every `j ≤ k`, for every `y`, the norm of `iteratedFDeriv ℝ j (chart i).g
+  y` is bounded above by `M`. -/
   norm_iteratedFDeriv_le : ∀ i, ∀ j ≤ k, ∀ y, ‖iteratedFDeriv ℝ j (chart i).g y‖ ≤ M
 
 namespace GraphAtlas

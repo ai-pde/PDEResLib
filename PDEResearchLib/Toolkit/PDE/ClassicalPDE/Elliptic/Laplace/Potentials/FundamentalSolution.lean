@@ -69,12 +69,16 @@ irrelevant to every statement. -/
 def fundamentalSolution (x : E) : ℝ := fundamentalSolutionRadial E ‖x‖
 
 omit [FiniteDimensional ℝ E] in
+/-- If `finrank ℝ E = 2`, then `fundamentalSolutionRadial E r` equals `-Real.log r / (μHE[finrank
+ℝ E - 1] : Measure E).real (sphere 0 1)`. -/
 theorem fundamentalSolutionRadial_of_finrank_eq_two (h : finrank ℝ E = 2) (r : ℝ) :
     fundamentalSolutionRadial E r =
       -Real.log r / (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) := by
   rw [fundamentalSolutionRadial, if_pos h]
 
 omit [FiniteDimensional ℝ E] in
+/-- If `finrank ℝ E ≠ 2`, then `fundamentalSolutionRadial E r` equals `r ^ (2 - (finrank ℝ E : ℝ))
+/ (((finrank ℝ E : ℝ) - 2) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))`. -/
 theorem fundamentalSolutionRadial_of_finrank_ne_two (h : finrank ℝ E ≠ 2) (r : ℝ) :
     fundamentalSolutionRadial E r = r ^ (2 - (finrank ℝ E : ℝ)) /
       (((finrank ℝ E : ℝ) - 2) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1)) := by
@@ -241,6 +245,9 @@ theorem hasGradientAt_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
   rw [hasGradientAt_iff_hasFDerivAt]
   exact h
 
+/-- If `x ≠ x₀`, then the gradient of `(fun y : E => fundamentalSolution (y - x₀))` at `x` equals
+`-(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * ‖x - x₀‖ ^ finrank ℝ E)) • (x -
+x₀)`. -/
 theorem gradient_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
     gradient (fun y : E => fundamentalSolution (y - x₀)) x =
       -(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * ‖x - x₀‖ ^ finrank ℝ E)) •

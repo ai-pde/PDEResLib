@@ -71,6 +71,7 @@ theorem bounded_of_vanish {E : Type*} [NormedAddCommGroup E] {W : Vel 3 → E} (
   · rw [hR X ((le_max_left R 0).trans (not_le.mp hX).le), norm_zero]
     exact le_max_right _ _
 
+/-- `(fun w : Vel 3 × ℝ × ℝ => Background.fmCoef w i)` is smooth. -/
 theorem contDiff_fmCoef (i : Fin 5) :
     ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ => Background.fmCoef w i) := by
   have hU : ∀ j : Fin 3, ContDiff ℝ ∞ (fun w : Vel 3 × ℝ × ℝ => w.1 j) := fun j =>
@@ -84,6 +85,7 @@ theorem contDiff_fmCoef (i : Fin 5) :
   · exact contDiff_const.mul (hU 2)
   · exact ((contDiff_const.mul hP).sub (contDiff_const.mul hB)).div_const _
 
+/-- If `f` is a Schwartz function, then `f` is smooth. -/
 theorem contDiff_of_isSchwartzFn {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) : ContDiff ℝ ∞ f := by
   obtain ⟨φ, rfl⟩ := hf; exact φ.smooth ⊤
 
@@ -123,9 +125,11 @@ theorem contDiff_FmPos (B' : Background) (l : ℝ) :
 
 /-! ### Weighted norms of `F_{m,pos}` -/
 
+/-- `gauss c w ^ 2` equals `gauss (2 * c) w`. -/
 theorem gauss_sq (c : ℝ) (w : Vel 3) : gauss c w ^ 2 = gauss (2 * c) w := by
   unfold gauss; rw [sq, ← Real.exp_add]; ring_nf
 
+/-- `gauss c w` is nonnegative. -/
 theorem gauss_nonneg (c : ℝ) (w : Vel 3) : 0 ≤ gauss c w := (Real.exp_pos _).le
 
 /-- **The derivatives of `F_{m,pos}`**: `|∂^α_X ∂^β_V F_{m,pos}| ≲_{α,β}
@@ -496,11 +500,13 @@ theorem FmPos_normSq_le (B : Background) (Wt : SpatialWeight) {l : ℝ} (hl : 3 
   rw [ENNReal.ofReal_mul (hc p)]
   exact mul_le_mul_right (YNormSq_Dab_FmPos_le B' Wt l _ p.1 p.2 (K p) (hK p B' hB) hint) _
 
+/-- `(0 : MacroField)` is a radially symmetric macroscopic field. -/
 theorem isRadialMacro_zero : IsRadialMacro (0 : MacroField) := fun R X => by
   simp [Prod.ext_iff]
 
 /-! ### Elementary inequalities for the positivity of the initial datum -/
 
+/-- The absolute value of `refPoly i w` is bounded above by `2 * (1 + ‖w‖ ^ 2)`. -/
 theorem refPoly_abs_le (i : Fin 5) (w : Vel 3) : |refPoly i w| ≤ 2 * (1 + ‖w‖ ^ 2) := by
   have hk : √kappa ≤ 2 := by
     rw [Real.sqrt_le_left (by norm_num)]; unfold kappa; norm_num
@@ -528,6 +534,7 @@ theorem refPoly_abs_le (i : Fin 5) (w : Vel 3) : |refPoly i w| ≤ 2 * (1 + ‖w
     have h32 : (3 / 2 : ℝ) ≤ √6 := by rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
     nlinarith [sq_nonneg ‖w‖]
 
+/-- The absolute value of `Background.fmCoef w i` is bounded above by `4 * ‖w‖`. -/
 theorem fmCoef_abs_le (w : Vel 3 × ℝ × ℝ) (i : Fin 5) :
     |Background.fmCoef w i| ≤ 4 * ‖w‖ := by
   have hP : |w.2.1| ≤ ‖w‖ := (norm_fst_le w.2).trans (norm_snd_le w)
@@ -670,6 +677,8 @@ theorem macro_pointwise_le (B : Background) (Wt : SpatialWeight) (η : ℝ) {ν 
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) hnn two_ne_zero).1 hsq
 
 
+/-- If `W` is a regular macro field at weight exponent `η` and `η' ≤ η`, then `W` is a regular
+macro field at weight exponent `η'`. -/
 theorem isMacroRegular_mono_eta {η η' : ℝ} {W : MacroField} (hW : IsMacroRegular η W)
     (h : η' ≤ η) : IsMacroRegular η' W := by
   refine ⟨hW.1, fun n => lt_of_le_of_lt (lintegral_mono fun X => ?_) (hW.2 n)⟩
@@ -731,6 +740,8 @@ theorem isPhaseRegular_FM (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} 
   -- a time slice of the family version, which holds for all times (`hs` is not needed)
   have _ := hs; exact (B'.isRegularFamily_FM_rf hW).isPhaseRegular s
 
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η` and `η' ≤ η`, then
+`g` belongs to the phase regularity class of spatial weight exponent `η'`. -/
 theorem isPhaseRegular_mono_eta {η η' : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g)
     (h : η' ≤ η) : IsPhaseRegular η' g := by
   refine ⟨hg.1, fun α β m => lt_of_le_of_lt (lintegral_mono fun X => lintegral_mono fun V => ?_)

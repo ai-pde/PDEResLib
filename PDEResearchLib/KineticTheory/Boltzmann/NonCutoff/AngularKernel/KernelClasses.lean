@@ -61,7 +61,10 @@ def IsForwardSupported (K : CollisionKernel d) : Prop :=
 `∫_x^π sin^{d−2}θ b(cos θ) dθ ≤ C x^{−2s}` for `0 < x ≤ π`. Every angular estimate of He 2018 §2
 ((2.9), (2.11), (2.13)) follows from it by layer-cake (`NonCutoff/AngularMoments`). -/
 structure HasAngularTailBound (K : CollisionKernel d) (s : ℝ) (C : ℝ≥0) : Prop where
+  /-- `K.ang` is measurable. -/
   measurable_ang : Measurable K.ang
+  /-- For every `x ∈ Ioc (0 : ℝ) π`, `∫⁻ θ in Ioc x π, ENNReal.ofReal (sin θ ^ (d - 2) * K.ang
+  (cos θ))` is bounded above by `C * ENNReal.ofReal (x ^ (-2 * s))`. -/
   lintegral_Ioc_le : ∀ x ∈ Ioc (0 : ℝ) π,
     ∫⁻ θ in Ioc x π, ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) ≤
       C * ENNReal.ofReal (x ^ (-2 * s))
@@ -70,7 +73,11 @@ structure HasAngularTailBound (K : CollisionKernel d) (s : ℝ) (C : ℝ≥0) : 
 `sin^{d−2}θ b(cos θ) ≤ C θ^{−1−2s}` on some `(0, θ₀]`, and `sin^{d−2}θ b(cos θ)` is integrable
 on `(θ₀, π]` (design note, decision 5). -/
 structure IsAngularUpperBoundNearZero (K : CollisionKernel d) (s : ℝ) : Prop where
+  /-- `K.ang` is measurable. -/
   measurable_ang : Measurable K.ang
+  /-- There exists `θ₀ ∈ Ioc (0 : ℝ) π` such that there exists `C : ℝ` such that `(∀ θ ∈ Ioc (0 :
+  ℝ) θ₀, sin θ ^ (d - 2) * K.ang (cos θ) ≤ C * θ ^ (-1 - 2 * s))` and `∫⁻ θ in Ioc θ₀ π,
+  ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ))` is finite. -/
   exists_bound : ∃ θ₀ ∈ Ioc (0 : ℝ) π, ∃ C : ℝ,
     (∀ θ ∈ Ioc (0 : ℝ) θ₀, sin θ ^ (d - 2) * K.ang (cos θ) ≤ C * θ ^ (-1 - 2 * s)) ∧
       ∫⁻ θ in Ioc θ₀ π, ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) ≠ ∞
@@ -145,6 +152,7 @@ namespace IsNonCutoff
 
 variable {K : CollisionKernel d} {s : ℝ}
 
+/-- If `IsNonCutoff K s`, then `K` is forward supported. -/
 theorem isForwardSupported (h : IsNonCutoff K s) : IsForwardSupported K := h.vanish
 
 /-- The Gressman–Strain class (`IsNonCutoff`) has the near-zero upper bound, with `θ₀ = π/2`. -/
@@ -156,6 +164,8 @@ theorem isAngularUpperBoundNearZero (h : IsNonCutoff K s) (hb : Measurable K.ang
     simp [h.vanish θ hθ]]
   simp
 
+/-- If `IsNonCutoff K s` and `K.ang` is measurable, then there exists `C` such that
+`HasAngularTailBound K s C`. -/
 theorem exists_hasAngularTailBound (h : IsNonCutoff K s) (hb : Measurable K.ang) :
     ∃ C, HasAngularTailBound K s C :=
   (h.isAngularUpperBoundNearZero hb).exists_hasAngularTailBound h.s_pos
@@ -175,6 +185,7 @@ theorem HasAngularTailBound.of_ang_le (h : HasAngularTailBound K s C) (hK' : Mea
       (pow_nonneg (sin_nonneg_of_nonneg_of_le_pi (hx.1.trans hθ.1).le hθ.2) _))).trans
     (h.lintegral_Ioc_le x hx)
 
+/-- An angular tail bound persists on increasing its constant. -/
 theorem HasAngularTailBound.mono (h : HasAngularTailBound K s C) {C' : ℝ≥0} (hC : C ≤ C') :
     HasAngularTailBound K s C' where
   measurable_ang := h.measurable_ang
@@ -213,6 +224,7 @@ theorem IsForwardSupported.ang_div_norm_eq_zero_of_inner_neg (h : IsForwardSuppo
   exact h.ang_eq_zero ⟨(abs_le.mp (PDEResLib.abs_inner_div_norm_le_one u hσ)).1,
     div_neg_of_neg_of_pos hneg hu⟩
 
+/-- If `K` is forward supported and `∀ t, K'.ang t ≤ K.ang t`, then `K'` is forward supported. -/
 theorem IsForwardSupported.of_ang_le (h : IsForwardSupported K)
     (hle : ∀ t, K'.ang t ≤ K.ang t) : IsForwardSupported K' := fun θ hθ =>
   le_antisymm ((hle _).trans_eq (h θ hθ)) (K'.ang_nonneg _)
@@ -223,6 +235,7 @@ theorem HasAngularTailBound.angularTruncation (h : HasAngularTailBound K s C) (�
   h.of_ang_le (K.measurable_angularTruncation_ang h.measurable_ang ε)
     (K.angularTruncation_ang_le ε)
 
+/-- If `K` is forward supported, then `K.angularTruncation ε` is forward supported. -/
 theorem IsForwardSupported.angularTruncation (h : IsForwardSupported K) (ε : ℝ) :
     IsForwardSupported (K.angularTruncation ε) :=
   h.of_ang_le (K.angularTruncation_ang_le ε)

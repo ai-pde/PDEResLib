@@ -90,6 +90,7 @@ theorem HasGraphBoundary.hasSegmentCondition {R : ∀ H : Submodule ℝ E, (H �
       add_zero]
     nlinarith
 
+/-- A domain with Lipschitz boundary satisfies the segment condition. -/
 theorem HasLipschitzBoundary.hasSegmentCondition (h : HasLipschitzBoundary Ω) :
     HasSegmentCondition Ω :=
   HasGraphBoundary.hasSegmentCondition h

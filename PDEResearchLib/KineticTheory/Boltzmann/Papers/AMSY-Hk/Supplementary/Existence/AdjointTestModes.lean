@@ -11,6 +11,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 /-- The sum of the modulated test modes is the weighted conjugate of the
@@ -30,7 +31,9 @@ theorem sum_modulated_weightedAdjointModeTest (m₀ : ℝ≥0) (k : ℝ)
     (Finset.sum_congr rfl fun ij _ =>
       sum_modulated_adjointComponentTest m₀ k (some (.inr ij)) D φ x)
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
 
 end KineticTheory.Boltzmann.AMSY

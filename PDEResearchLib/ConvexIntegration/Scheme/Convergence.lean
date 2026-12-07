@@ -40,8 +40,12 @@ namespace ConvexIntegration
 and on `I q` the `q`-th increment of `F` is bounded by `ε q`. -/
 structure LocallySummableIncrements {α X : Type*} [PseudoMetricSpace X] (F : ℕ → α → X)
     (I : ℕ → Set α) (ε : ℕ → ℝ) : Prop where
+  /-- `I` is monotone. -/
   mono : Monotone I
+  /-- `ε` is summable. -/
   summable : Summable ε
+  /-- For every `q`, for every `t ∈ I q`, `dist (F (q + 1) t) (F q t)` is bounded above by `ε q`.
+  -/
   dist_le : ∀ q, ∀ t ∈ I q, dist (F (q + 1) t) (F q t) ≤ ε q
 
 /-- The limit of the scheme, `limit F t = lim_q F q t` (defined as `limUnder`, hence meaningful
@@ -54,10 +58,14 @@ namespace LocallySummableIncrements
 
 variable {α X : Type*} [PseudoMetricSpace X] {F : ℕ → α → X} {I : ℕ → Set α} {ε : ℕ → ℝ}
 
+/-- Assume `q ≤ n`, `t ∈ I q`, and `LocallySummableIncrements F I ε`. Then `dist (F (n + 1) t) (F
+n t)` is bounded above by `ε n`. -/
 lemma dist_le_of_le (h : LocallySummableIncrements F I ε) {q n : ℕ} (hqn : q ≤ n) {t : α}
     (ht : t ∈ I q) : dist (F (n + 1) t) (F n t) ≤ ε n :=
   h.dist_le n t (h.mono hqn ht)
 
+/-- Assume `t ∈ I q`, `q ≤ n`, and `LocallySummableIncrements F I ε`. Then `ε n` is nonnegative.
+-/
 lemma ε_nonneg (h : LocallySummableIncrements F I ε) {q : ℕ} {t : α} (ht : t ∈ I q) (n : ℕ)
     (hqn : q ≤ n) : 0 ≤ ε n :=
   dist_nonneg.trans (h.dist_le_of_le hqn ht)
@@ -69,6 +77,7 @@ lemma dist_shift_le (h : LocallySummableIncrements F I ε) {q : ℕ} {t : α} (h
   rw [dist_comm, show (n + 1) + q = (n + q) + 1 by ring]
   exact h.dist_le_of_le (by omega) ht
 
+/-- If `LocallySummableIncrements F I ε`, then the map `fun n => ε (n + q)` is summable. -/
 lemma summable_shift (h : LocallySummableIncrements F I ε) (q : ℕ) :
     Summable fun n => ε (n + q) :=
   (summable_nat_add_iff q).2 h.summable

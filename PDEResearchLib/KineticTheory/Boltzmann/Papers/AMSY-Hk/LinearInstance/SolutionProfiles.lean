@@ -13,6 +13,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped ProjectedSpace
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
 
 set_option maxHeartbeats 875000 in

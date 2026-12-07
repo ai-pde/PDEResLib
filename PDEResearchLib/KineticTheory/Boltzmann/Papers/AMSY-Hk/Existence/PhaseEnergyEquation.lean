@@ -14,13 +14,23 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
+/-- Local notation for `(some (Sum.inl i) : SpatialDerivative)`. -/
 local notation "a[" i "]" => (some (Sum.inl i) : SpatialDerivative)
 
+/-- Assume `a` is integrable on `Ioo 0 T`, `b` is integrable on `Ioo 0 T`, `r` is integrable on
+`Ioo 0 T`, `(∫ t in Ioo 0 T, r t) = z`, and `∀ᵐ t ∂volume.restrict (Ioo 0 T), (star c * r t).re =
+-(a t + b t)`. Then `(∫ t in Ioo 0 T, a t) + (∫ t in Ioo 0 T, b t)` equals `-(star c * z).re`. -/
 private theorem combine_real_time_tests {T : ℝ} {a b : ℝ → ℝ} {r : ℝ → ℂ}
     (ha : IntegrableOn a (Ioo 0 T)) (hb : IntegrableOn b (Ioo 0 T))
     (hr : IntegrableOn r (Ioo 0 T))
@@ -37,6 +47,8 @@ private theorem combine_real_time_tests {T : ℝ} {a b : ℝ → ℝ} {r : ℝ �
     ((congrArg Neg.neg (integral_add ha hb)).symm.trans (integral_neg ..).symm).trans he'
   simpa only [neg_neg] using congrArg (fun t : ℝ => -t) he''
 
+/-- If `g` belongs to $L^\infty$ with respect to `ν` and `u` belongs to $L^2$ with respect to `ν`,
+then the map `fun t => Q (g t) (u t)` belongs to $L^2$ with respect to `ν`. -/
 private theorem memLp_bounded_collision {E F G : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup G] [NormedSpace ℝ G] {ν : Measure ℝ}
@@ -45,10 +57,13 @@ private theorem memLp_bounded_collision {E F G : Type*}
     MemLp (fun t => Q (g t) (u t)) 2 ν :=
   Q.memLp_of_bilin 2 hg hu
 
+/-- `(star c * ((a : ℂ) * z)).re` equals `a * (star c * z).re`. -/
 private theorem real_test_mul (a : ℝ) (c z : ℂ) :
     (star c * ((a : ℂ) * z)).re = a * (star c * z).re := by
   rw [mul_left_comm, Complex.re_ofReal_mul]
 
+/-- `(star c * (-(a : ℂ) * z - (b : ℂ) * (y + q))).re` equals `-(a * (star c * z).re + b * ((star
+c * q).re - (-(star c * y).re)))`. -/
 private theorem real_test_residual (a b : ℝ) (c z y q : ℂ) :
     (star c * (-(a : ℂ) * z - (b : ℂ) * (y + q))).re =
       -(a * (star c * z).re + b * ((star c * q).re - (-(star c * y).re))) := by
@@ -59,6 +74,9 @@ private theorem real_test_residual (a b : ℝ) (c z y q : ℂ) :
 set_option maxHeartbeats 1200000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Assume `g` belongs to $L^\infty$ with respect to `ν`, `u` belongs to $L^2$ with respect to
+`ν`, and `v` belongs to $L^2$ with respect to `ν`. Then the map `fun t => B (g t) (u t) - v t`
+belongs to $L^2$ with respect to `ν`. -/
 private theorem memLp_phaseEquationRHS {s d e : ℝ}
     (B : Lp (Hᵣ 0 d) ⊤ μ →L[ℝ] Lp (Hᵣ s e) 2 μ →L[ℝ] StrongDual ℝ (Lp (Hᵣ s d) 2 μ))
     {ν : Measure ℝ} {g : ℝ → Lp (Hᵣ 0 d) ⊤ μ} {u : ℝ → Lp (Hᵣ s e) 2 μ}

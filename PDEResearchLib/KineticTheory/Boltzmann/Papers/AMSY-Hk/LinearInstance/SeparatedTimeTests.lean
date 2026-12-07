@@ -93,6 +93,8 @@ variable {V W H : Type*}
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
+/-- If `A` belongs to $L^2$ with respect to `μ` and `u` belongs to $L^2$ with respect to `μ`, then
+`fun t => A t (u t)` is integrable with respect to `μ`. -/
 private theorem integrable_forward_eval {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {μ : Measure ℝ} {A : ℝ → E →L[ℝ] F} {u : ℝ → E}
@@ -202,6 +204,8 @@ variable {V W H : Type*}
   [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
+/-- `forwardWeakRhs P (fun t => a t • F t) (fun t => a t • u t) t v` equals `a t * forwardWeakRhs
+P F u t v`. -/
 private theorem forwardWeakRhs_scale (P : LinearEvolutionData V W H)
     (a : ℝ → ℝ) (F : ℝ → StrongDual ℝ W) (u : ℝ → W) (t : ℝ) (v : V) :
     forwardWeakRhs P (fun t => a t • F t) (fun t => a t • u t) t v =
@@ -210,6 +214,9 @@ private theorem forwardWeakRhs_scale (P : LinearEvolutionData V W H)
     ContinuousLinearMap.flip_apply, smul_apply, smul_eq_mul]
   ring
 
+/-- If `F` belongs to $L^2$ with respect to `P.μ` and `u` belongs to $L^2$ with respect to `P.μ`,
+then `fun t => deriv η t * ⟪P.incWH (u t), P.ι v⟫_ℝ` is integrable on `Ioo 0 P.T` and `fun t => η
+t * forwardWeakRhs P F u t v` is integrable on `Ioo 0 P.T`. -/
 private theorem forward_test_time_integrable (P : LinearEvolutionData V W H)
     (F : ℝ → StrongDual ℝ W) (u : ℝ → W) (v : V) (η : 𝓢(ℝ, ℝ))
     (hF : MemLp F 2 P.μ) (hu : MemLp u 2 P.μ) :
@@ -242,6 +249,8 @@ private theorem forward_test_time_integrable (P : LinearEvolutionData V W H)
         Pi.add_apply, Pi.sub_apply, Function.comp_apply])
   exact hR.mul_of_top_right hη
 
+/-- If `(∑ n ∈ A, m n) = p` and `R = (∑ n ∈ A, (b n - c n + f n)) + rate * p`, then `(∑ n ∈ A,
+(-((d + rate * η) * m n + η * b n) + η * c n))` equals `-(d * p + η * R) + ∑ n ∈ A, η * f n`. -/
 private theorem sum_weighted_forward_residual {ι : Type*} (A : Finset ι)
     (m b c f : ι → ℝ) (rate d η p R : ℝ)
     (hm : (∑ n ∈ A, m n) = p)

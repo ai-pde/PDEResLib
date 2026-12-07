@@ -38,10 +38,12 @@ namespace PDEResLib.TaylorSubtractedExtension
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ## Integrability of powers of the norm -/
 
+/-- If `1 ≤ d`, then `E` contains at least two distinct elements. -/
 theorem nontrivial_euclideanSpace (hd : 1 ≤ d) : Nontrivial E := by
   refine nontrivial_of_ne (EuclideanSpace.single ⟨0, hd⟩ (1 : ℝ)) 0 ?_
   intro h
@@ -122,6 +124,7 @@ theorem norm_taylorTerm_mul_le {lam : ℝ} (hlam : lam ≠ 0) (j : ℕ) (φ : E 
       _ = ‖iteratedFDeriv ℝ j φ 0‖ * ‖x‖ ^ ((j : ℝ) - lam) := by
           rw [mul_assoc, sub_eq_add_neg, Real.rpow_add hx0, Real.rpow_natCast]
 
+/-- `(fun x : E => iteratedFDeriv ℝ j φ 0 (fun _ => x) * ‖x‖ ^ (-lam))` is measurable. -/
 theorem continuous_taylorTerm_mul {lam : ℝ} (j : ℕ) (φ : E → ℝ) :
     Measurable (fun x : E => iteratedFDeriv ℝ j φ 0 (fun _ => x) * ‖x‖ ^ (-lam)) :=
   (((iteratedFDeriv ℝ j φ 0).coe_continuous.comp
@@ -439,6 +442,7 @@ namespace PDEResLib.TaylorSubtractedExtension
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ## Test functions supported away from the origin -/

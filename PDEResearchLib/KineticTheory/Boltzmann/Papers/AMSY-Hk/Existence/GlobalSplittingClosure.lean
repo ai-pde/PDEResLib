@@ -11,6 +11,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `(Real.exp (rate * t) * ‖u‖) ^ 2 ≤ B`, then the norm of `u` is bounded above by `Real.exp
+(-rate * t) * Real.sqrt B`. -/
 private theorem decay_norm_of_weighted_sq {X : Type*} [NormedAddCommGroup X]
     {rate t B : ℝ} {u : X} (h : (Real.exp (rate * t) * ‖u‖) ^ 2 ≤ B) :
     ‖u‖ ≤ Real.exp (-rate * t) * Real.sqrt B := by
@@ -20,6 +22,8 @@ private theorem decay_norm_of_weighted_sq {X : Type*} [NormedAddCommGroup X]
   rwa [← mul_assoc, ← Real.exp_add, show -rate * t + rate * t = 0 by ring,
     Real.exp_zero, one_mul] at hmul
 
+/-- Splitting the dissipation estimate into its component budgets yields the velocity dissipation
+bound. -/
 private theorem dissipation_budget_of_splitting {s γ T k D G P Q A : ℝ} {m₀ : ℝ≥0}
     {f p q : ℝ → WeightedJet 0 m₀ k}
     (hf : f =ᵐ[volume.restrict (Ioo 0 T)] fun t => p t + q t)

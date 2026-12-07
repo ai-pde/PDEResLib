@@ -10,6 +10,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- `(fun t : ℝ => Real.exp (rate * t))` belongs to $L^\infty$ with respect to `volume.restrict
+(Ioo 0 T)`. -/
 theorem memLp_exp_time {T rate : ℝ} :
     MemLp (fun t : ℝ => Real.exp (rate * t)) ⊤ (volume.restrict (Ioo 0 T)) := by
   refine memLp_top_of_bound (Real.continuous_exp.comp

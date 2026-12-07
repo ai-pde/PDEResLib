@@ -11,9 +11,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- The correction multipliers are uniformly Lipschitz in velocity and converge pointwise to zero.
+-/
 private theorem correctionMultiplier_bounds (a : A) {p : ℝ} (hp : p ≤ 0) (r : ℝ) :
     let q := fun n (z : Phase) => r * phaseCutoffCorrection n a z * bracket z.2 ^ p
     ∃ B L : ℝ≥0, (∀ n, Measurable (q n)) ∧ (∀ n z, |q n z| ≤ B) ∧

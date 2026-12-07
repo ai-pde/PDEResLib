@@ -11,6 +11,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
 
 /-- A weak derivative family of finite component norms defines a dissipation-space element. -/
@@ -43,6 +44,9 @@ theorem exists_dissipation_representative {K : CollisionKernel 3}
   obtain ⟨u, hu⟩ := PhaseDissipationSpace.exists_toEnergy_eq v hDiss
   exact ⟨u, hu ▸ hv, fun a => hu ▸ hW a⟩
 
+/-- Assume `∀ a, ⇑((v - u).toEnergy.components a) =ᵐ[volume] f a`, `0 ≤ δ`, and `∀ a,
+phaseComponentNorm K (f a) ≤ ENNReal.ofReal δ`. Then the norm of `v - u` is bounded above by `2 *
+((Fintype.card (PhaseDerivativeIndex I) : ℝ) + 1) * δ`. -/
 private theorem norm_sub_le_of_componentNorm_le {K : CollisionKernel 3}
     {I : PhaseDerivativeSet 3 3} {wt : PhaseWeight 3 3}
     (u v : PhaseDissipationSpace K I wt) {f : PhaseDerivativeIndex I → Phase → ℝ}

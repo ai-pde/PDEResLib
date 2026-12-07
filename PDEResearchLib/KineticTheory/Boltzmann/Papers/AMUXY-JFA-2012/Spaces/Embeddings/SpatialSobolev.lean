@@ -14,6 +14,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- Spatial Sobolev embedding used in AMUXY JFA (2012), Lemmas 4.2 and 6.1.

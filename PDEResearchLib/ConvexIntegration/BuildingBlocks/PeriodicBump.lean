@@ -32,17 +32,23 @@ namespace ConvexIntegration
 structure Profile where
   /-- the profile -/
   φ : ℝ → ℝ
+  /-- `φ` is smooth. -/
   smooth : ContDiff ℝ ∞ φ
+  /-- The topological support of `φ` is contained in `Ioo (0 : ℝ) 1`. -/
   tsupport_subset : tsupport φ ⊆ Ioo (0 : ℝ) 1
+  /-- The profile has mean zero. -/
   integral_eq_zero : ∫ t, φ t = 0
+  /-- The squared profile has integral one. -/
   integral_sq_eq_one : ∫ t, φ t ^ 2 = 1
 
 namespace Profile
 
 variable (P : Profile)
 
+/-- `P.φ` is continuous. -/
 theorem continuous : Continuous P.φ := P.smooth.continuous
 
+/-- For every `t`, if `P.φ t` is nonzero, then `t` belongs to `Ioo (0 : ℝ) 1`. -/
 theorem support_subset : ∀ t, P.φ t ≠ 0 → t ∈ Ioo (0 : ℝ) 1 := fun _ ht =>
   P.tsupport_subset (subset_tsupport _ ht)
 
@@ -50,25 +56,31 @@ theorem support_subset : ∀ t, P.φ t ≠ 0 → t ∈ Ioo (0 : ℝ) 1 := fun _ 
 theorem deriv_support_subset : ∀ t, deriv P.φ t ≠ 0 → t ∈ Ioo (0 : ℝ) 1 := fun _ ht =>
   P.tsupport_subset (tsupport_deriv_subset (subset_tsupport _ ht))
 
+/-- The derivative of `P.φ` is smooth. -/
 theorem deriv_smooth : ContDiff ℝ ∞ (deriv P.φ) := by
   have h : ContDiff ℝ (∞ + 1) P.φ := by simpa using P.smooth
   exact h.deriv'
 
+/-- The derivative of `P.φ` is continuous. -/
 theorem deriv_continuous : Continuous (deriv P.φ) := P.deriv_smooth.continuous
 
+/-- If `t ≤ 0`, then `P.φ t` vanishes. -/
 theorem eq_zero_of_nonpos {t : ℝ} (ht : t ≤ 0) : P.φ t = 0 := by
   by_contra h
   exact absurd (P.support_subset t h).1 (not_lt.2 ht)
 
+/-- If `1 ≤ t`, then `P.φ t` vanishes. -/
 theorem eq_zero_of_one_le {t : ℝ} (ht : 1 ≤ t) : P.φ t = 0 := by
   by_contra h
   exact absurd (P.support_subset t h).2 (not_lt.2 ht)
 
+/-- `P.φ` has compact support. -/
 theorem hasCompactSupport : HasCompactSupport P.φ := by
   refine HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := (0 : ℝ)) (b := 1)) ?_
   intro t ht
   exact Ioo_subset_Icc_self (P.support_subset t ht)
 
+/-- If `G` is continuous and `G 0 = 0`, then `fun t => G (P.φ t)` is integrable. -/
 theorem integrable_comp {G : ℝ → ℝ} (hG : Continuous G) (hG0 : G 0 = 0) :
     Integrable (fun t => G (P.φ t)) := by
   refine (hG.comp P.continuous).integrable_of_hasCompactSupport ?_
@@ -151,9 +163,11 @@ namespace pbump
 
 variable {μ : ℝ} {φ : ℝ → ℝ}
 
+/-- `pbump μ φ` has period `1`. -/
 theorem periodic (μ : ℝ) (φ : ℝ → ℝ) : Function.Periodic (pbump μ φ) 1 := fun t => by
   simp [pbump, Int.fract_add_one]
 
+/-- If `t ∈ Ico (0 : ℝ) 1`, then `pbump μ φ t` equals `φ (μ * t)`. -/
 theorem apply_of_mem_Ico {t : ℝ} (ht : t ∈ Ico (0 : ℝ) 1) : pbump μ φ t = φ (μ * t) := by
   simp [pbump, Int.fract_eq_self.2 ht]
 
@@ -182,6 +196,8 @@ theorem eq_on_Ioo (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 2
       nlinarith [hμ]
     rw [h1, h2]
 
+/-- If `∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1` and `2 ≤ μ`, then `pbump μ φ` agrees with the map `fun t
+=> φ (μ * (t - ⌊t₀⌋))` eventually along `𝓝 t₀`. -/
 theorem eventuallyEq (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 2 ≤ μ) (t₀ : ℝ) :
     pbump μ φ =ᶠ[𝓝 t₀] fun t => φ (μ * (t - ⌊t₀⌋)) := by
   have hmem : t₀ ∈ Ioo ((⌊t₀⌋ : ℝ) - 1 / 2) ((⌊t₀⌋ : ℝ) + 1) :=
@@ -189,6 +205,8 @@ theorem eventuallyEq (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ 
   filter_upwards [Ioo_mem_nhds hmem.1 hmem.2] with t ht
   exact eq_on_Ioo hsupp hμ _ ht
 
+/-- Assume `φ` is smooth, `∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1`, and `2 ≤ μ`. Then `pbump μ φ` is
+smooth. -/
 theorem contDiff (hφ : ContDiff ℝ ∞ φ) (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 2 ≤ μ) :
     ContDiff ℝ ∞ (pbump μ φ) := by
   rw [contDiff_iff_contDiffAt]
@@ -196,6 +214,8 @@ theorem contDiff (hφ : ContDiff ℝ ∞ φ) (hsupp : ∀ s, φ s ≠ 0 → s �
   refine ContDiffAt.congr_of_eventuallyEq ?_ (eventuallyEq hsupp hμ t₀)
   exact (hφ.comp (contDiff_const.mul (contDiff_id.sub contDiff_const))).contDiffAt
 
+/-- Assume `φ` is smooth, `∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1`, and `2 ≤ μ`. Then `pbump μ φ` is
+continuous. -/
 theorem continuous (hφ : ContDiff ℝ ∞ φ) (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1)
     (hμ : 2 ≤ μ) : Continuous (pbump μ φ) :=
   (contDiff hφ hsupp hμ).continuous
@@ -212,6 +232,8 @@ theorem deriv_eq (hφ : ContDiff ℝ ∞ φ) (hsupp : ∀ s, φ s ≠ 0 → s �
     (hφ.differentiable (by simp) _).hasDerivAt.comp t₀ hinner
   rw [hd.deriv, sub_zero, mul_one, mul_comm, pbump, ← Int.self_sub_floor]
 
+/-- Assume `∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1`, `0 < μ`, and `μ⁻¹ ≤ Int.fract t`. Then `pbump μ φ
+t` vanishes. -/
 theorem eq_zero_of_inv_le_fract (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 0 < μ) {t : ℝ}
     (ht : μ⁻¹ ≤ Int.fract t) : pbump μ φ t = 0 := by
   unfold pbump
@@ -221,6 +243,8 @@ theorem eq_zero_of_inv_le_fract (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : �
   rw [mul_inv_cancel₀ hμ.ne'] at this
   linarith
 
+/-- Assume `∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1`, `0 < μ`, and `pbump μ φ t ≠ 0`. Then `Int.fract t`
+is strictly less than `μ⁻¹`. -/
 theorem fract_lt_of_ne_zero (hsupp : ∀ s, φ s ≠ 0 → s ∈ Ioo (0 : ℝ) 1) (hμ : 0 < μ) {t : ℝ}
     (ht : pbump μ φ t ≠ 0) : Int.fract t < μ⁻¹ := by
   by_contra h

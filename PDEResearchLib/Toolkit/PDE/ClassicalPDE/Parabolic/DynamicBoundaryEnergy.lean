@@ -131,15 +131,27 @@ neighbourhood `O` of `closure Ω`, time derivative `wt` on `closure Ω × (0,∞
 dynamic boundary condition, the initial condition, and joint continuity of `w` on
 `closure Ω × [0,∞)` and of `wt` on `closure Ω × (0,∞)`. -/
 structure IsDynamicBCHeatSolution (Ω O : Set E) (a b : E → ℝ) (w wt : E → ℝ → ℝ) : Prop where
+  /-- For every `t : ℝ`, if `t` is positive, then the map `fun y => w y t` is twice continuously
+  differentiable on `O`. -/
   slice : ∀ t : ℝ, 0 < t → ContDiffOn ℝ 2 (fun y => w y t) O
+  /-- For every `x ∈ closure Ω`, for every `t : ℝ`, if `t` is positive, then the derivative of `w
+  x` at `t` is `wt x t`. -/
   deriv_t : ∀ x ∈ closure Ω, ∀ t : ℝ, 0 < t → HasDerivAt (w x) (wt x t) t
+  /-- For every `x ∈ Ω`, for every `t : ℝ`, if `t` is positive, then `wt x t - LinearMap.trace ℝ E
+  (fderiv ℝ (fun y => a y • gradient (fun y => w y t) y) x : E →ₗ[ℝ] E) + b x * w x t` vanishes.
+  -/
   pde : ∀ x ∈ Ω, ∀ t : ℝ, 0 < t →
     wt x t - LinearMap.trace ℝ E
       (fderiv ℝ (fun y => a y • gradient (fun y => w y t) y) x : E →ₗ[ℝ] E) + b x * w x t = 0
+  /-- For every `x ∈ frontier Ω`, for every `t : ℝ`, if `t` is positive, then `wt x t + ⟪gradient
+  (fun y => w y t) x, PDEResLib.outwardNormal Ω x⟫ + w x t` vanishes. -/
   bc : ∀ x ∈ frontier Ω, ∀ t : ℝ, 0 < t →
     wt x t + ⟪gradient (fun y => w y t) x, PDEResLib.outwardNormal Ω x⟫ + w x t = 0
+  /-- For every `x ∈ Ω`, `w x 0` vanishes. -/
   init : ∀ x ∈ Ω, w x 0 = 0
+  /-- `(fun p : E × ℝ => w p.1 p.2)` is continuous on `closure Ω ×ˢ Ici 0`. -/
   cont : ContinuousOn (fun p : E × ℝ => w p.1 p.2) (closure Ω ×ˢ Ici 0)
+  /-- `(fun p : E × ℝ => wt p.1 p.2)` is continuous on `closure Ω ×ˢ Ioi 0`. -/
   cont_t : ContinuousOn (fun p : E × ℝ => wt p.1 p.2) (closure Ω ×ˢ Ioi 0)
 
 namespace IsDynamicBCHeatSolution

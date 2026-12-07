@@ -68,6 +68,8 @@ lemma hasCompactSupport_smul {α β : Type*}
     HasCompactSupport (c • f) :=
      hf.mono (Function.support_const_smul_subset c f)
 
+/-- The real submodule of smooth compactly supported functions whose topological support lies in
+`U`. -/
 noncomputable def Cc_inftyU (d : ℕ+) (U : Set (Fin d → ℝ)) : Submodule ℝ ((Fin d → ℝ) → ℝ) where
   carrier := {f | HasCompactSupport f ∧ tsupport f ⊆ U ∧ ContDiff ℝ ((⊤: ℕ∞) : WithTop ℕ∞) f}
 
@@ -96,6 +98,7 @@ noncomputable abbrev Cc_infty (d : ℕ+) : Submodule ℝ ((Fin d → ℝ) → �
 
 /-! ## Locally Lp function spaces -/
 
+/-- Lebesgue measure restricted to the spatial set `U`. -/
 noncomputable def μU (d : ℕ+) (U : Set (Fin d → ℝ)) : Measure (Fin d → ℝ) :=
   volume.restrict U
 
@@ -156,6 +159,8 @@ lemma IntMulLocalintComp {d : ℕ+} (U : Set (Fin d → ℝ))
     (((hf.integrableOn_compact_subset ψ_supp ψ_comp.isCompact).continuousOn_smul
       ψ_cont.continuousOn) ψ_comp)
 
+/-- If `U` is open and `ψ ∈ Cc_inftyU d U`, then `∫ x, ψ x • g x ∂ μU d U` is the integral `∫ x, ψ
+x • g x ∂ volume`. -/
 @[simp]
 lemma integral_muU_eq_volume_of_Cc
     {d : ℕ+} {U : Set (Fin d → ℝ)}
@@ -290,6 +295,7 @@ noncomputable def WeakmultiderivU {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ))
     (f : Lp_locU d 1 U) (s : Fin n → Fin d) (h : HasWeakMultiDerivU U f s) : Lp_locU d 1 U :=
   Classical.choose h
 
+/-- The chosen Sobolev weak derivative satisfies the defining weak multi-derivative identity. -/
 theorem WeakmultiderivU_spec {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ))
     (f : Lp_locU d 1 U) (s : Fin n → Fin d) (h : HasWeakMultiDerivU U f s) :
     IsWeakMultiDerivU U s f (WeakmultiderivU U f s h) :=
@@ -309,6 +315,9 @@ theorem WeakmultiderivU_unique {d : ℕ+} {n : ℕ} {U : Set (Fin d → ℝ)} (h
 
 /-! ## Linear structure of weak derivatives on U-/
 
+/-- If `U` is open, then there exists `h : HasWeakMultiDerivU U (0 : Lp_locU d 1 U) s` such that
+`WeakmultiderivU U (0 : Lp_locU d 1 U) s h` agrees with `(0 : (Fin d → ℝ) →ₘ[μU d U] ℝ)` almost
+everywhere with respect to `μU d U`. -/
 lemma zeroWeakmultiDerivU {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : IsOpen U)
     (s : Fin n → Fin d) :
     ∃ h : HasWeakMultiDerivU U (0 : Lp_locU d 1 U) s,
@@ -330,6 +339,10 @@ lemma zeroWeakmultiDerivU {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : I
     exact ⟨h0, WeakmultiderivU_unique hU s 0 h0 0 hzero⟩
 
 
+/-- Assume `U` is open, `HasWeakMultiDerivU U f s`, and `HasWeakMultiDerivU U g s`. Then there
+exists `h_add : HasWeakMultiDerivU U (f + g) s` such that `WeakmultiderivU U (f + g) s h_add`
+agrees with `(WeakmultiderivU U f s hf + WeakmultiderivU U g s hg : (Fin d → ℝ) →ₘ[μU d U] ℝ)`
+almost everywhere with respect to `μU d U`. -/
 lemma WeakmultiDerivU_add {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : IsOpen U)
     (s : Fin n → Fin d) (f g : Lp_locU d 1 U)
     (hf : HasWeakMultiDerivU U f s) (hg : HasWeakMultiDerivU U g s) :
@@ -411,6 +424,9 @@ lemma WeakmultiDerivU_add {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : I
                WeakmultiderivU_unique hU s (f+g) ⟨fdev + gdev, dev_sum⟩ (fdev + gdev) dev_sum⟩
 
 
+/-- If `U` is open and `HasWeakMultiDerivU U f s`, then there exists `h_smul : HasWeakMultiDerivU
+U (c • f) s` such that `WeakmultiderivU U (c • f) s h_smul` agrees with `(c • WeakmultiderivU U f
+s hf : (Fin d → ℝ) →ₘ[μU d U] ℝ)` almost everywhere with respect to `μU d U`. -/
 lemma WeakmultiDerivU_smul {d : ℕ+} {n : ℕ} (U : Set (Fin d → ℝ)) (hU : IsOpen U)
     (s : Fin n → Fin d) (f : Lp_locU d 1 U) (c : ℝ)
     (hf : HasWeakMultiDerivU U f s) :
@@ -873,6 +889,7 @@ noncomputable def WkpU.addGroupNorm {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
   eq_zero_of_map_eq_zero' := fun _ => WkpU.eq_zero_of_norm_zero hp
 
 
+/-- The normed additive group structure on `WkpU d k p U hU`. -/
 noncomputable instance instNormedAddCommGroup {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} [hp : Fact (1 ≤ p)] :
     NormedAddCommGroup (WkpU d k p U hU) :=
@@ -885,6 +902,7 @@ noncomputable instance instNormedSpace {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     NormedSpace ℝ (WkpU d k p U hU) where
   norm_smul_le c f := (WkpUNorm_smul hp.out c f).le
 
+/-- Elements of `WkpU d k p U hU` can be evaluated as functions of type `(Fin d → ℝ) → ℝ`. -/
 noncomputable instance instCoeFunWkpU {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     CoeFun (WkpU d k p U hU) (fun _ ↦ (Fin d → ℝ) → ℝ) where
@@ -988,6 +1006,7 @@ lemma WkpU.norm_derivtoLp_le
     exact WkpU.derivELpNorm_le_eNorm f n hn s
 
 
+/-- `WkpU.toLp` preserves subtraction. -/
 lemma WkpU.toLp_sub (f g : WkpU d k p U hU) :
     WkpU.toLp (f - g) = WkpU.toLp f - WkpU.toLp g := by
   apply Lp.ext
@@ -1210,6 +1229,8 @@ lemma WkpU.tendsto_iff_all_derivELpNorm
       tendsto_finsetSum Finset.univ fun s _ =>
         (ENNReal.tendsto_toReal zero_ne_top).comp (h n s)
 
+/-- `WkpU.derivELpNorm (f - g) 0 Fin.elim0` equals `ENNReal.ofReal ‖WkpU.toLp f - WkpU.toLp g‖`.
+-/
 lemma WkpU.derivELpNorm_zero_sub_eq_toLp_norm
     [Fact (1 ≤ p)]
     (f g : WkpU d k p U hU) :
@@ -1221,6 +1242,8 @@ lemma WkpU.derivELpNorm_zero_sub_eq_toLp_norm
   exact (ENNReal.ofReal_toReal
     (Lp.memLp (WkpU.toLp (f - g))).eLpNorm_lt_top.ne).symm
 
+/-- If `n ≤ k`, then `WkpU.derivELpNorm (f - g) n.val s` equals `ENNReal.ofReal ‖WkpU.derivtoLp f
+n hn s - WkpU.derivtoLp g n hn s‖`. -/
 lemma WkpU.derivELpNorm_sub_eq_derivtoLp_norm
     [Fact (1 ≤ p)]
     (f g : WkpU d k p U hU)
@@ -1238,6 +1261,7 @@ lemma WkpU.derivELpNorm_sub_eq_derivtoLp_norm
       ⟨n.val, Nat.lt_succ_of_le hn⟩ s)).symm
 
 
+/-- `(f : (Fin d → ℝ) →ₘ[μU d U] ℝ)` belongs to `Lp_locU d 1 U`. -/
 lemma Lp_mem_Lp_locU [Fact (1 ≤ p)]
     (f : Lp ℝ p (μU d U)) :
     (f : (Fin d → ℝ) →ₘ[μU d U] ℝ) ∈ Lp_locU d 1 U :=
@@ -1489,6 +1513,7 @@ noncomputable def WkpU.toLpCLM {d : ℕ+} {k : ℕ} {p : ℝ≥0∞} {U : Set (F
     rw [one_mul]
     exact WkpU.norm_toLp_le f)
 
+/-- `WkpU.toLpCLM f` equals `WkpU.toLp f`. -/
 @[simp] lemma WkpU.toLpCLM_apply {d : ℕ+} {k : ℕ} {p : ℝ≥0∞} {U : Set (Fin d → ℝ)}
     {hU : IsOpen U} [Fact (1 ≤ p)] (f : WkpU d k p U hU) :
     WkpU.toLpCLM f = WkpU.toLp f := rfl
@@ -1515,6 +1540,8 @@ open Filter Topology
 noncomputable def HkU (d : ℕ+) (k : ℕ) (U : Set (Fin d → ℝ)) (hU : IsOpen U) :=
   WkpU d k 2 U hU
 
+/-- If `phi` belongs to $L^2$ with respect to `μ`, then `(eLpNorm phi 2 μ ^ (2 : ℝ)).toReal` is
+the integral `∫ x, phi x * phi x ∂μ`. -/
 lemma eLpNorm_sq_toReal_mul {d : ℕ+}
     {μ : Measure (Fin d → ℝ)} (phi : (Fin d → ℝ) → ℝ) (hphi : MemLp phi 2 μ) :
     (eLpNorm phi 2 μ ^ (2 : ℝ)).toReal = ∫ x, phi x * phi x ∂μ := by
@@ -1594,6 +1621,8 @@ lemma WkpU.weakDeriv_smul {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
   exact (huniq.trans eq_smul).trans
     (AEEqFun.coeFn_smul c (WkpU.weakDeriv f n hn s))
 
+/-- The Sobolev inner product written as a sum of integrals of the functions and their weak
+derivatives. -/
 noncomputable def HkU.innerFormula {d : ℕ+} {k : ℕ}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} (f g : HkU d k U hU) : ℝ :=
   (∫ x, f x * g x ∂(μU d U)) +
@@ -1767,6 +1796,7 @@ lemma WkpU0.smul_mem' {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
     with x hsmul hψx
   simp only [Pi.smul_apply, ← hψx]; exact hsmul
 
+/-- The closed Sobolev subspace generated by compactly supported smooth test functions in `U`. -/
 noncomputable def WkpU0 (d : ℕ+) (k : ℕ) (p : ℝ≥0∞)
     (U : Set (Fin d → ℝ)) (hU : IsOpen U) [Fact (1 ≤ p)] :
     Submodule ℝ (WkpU d k p U hU) where
@@ -1776,6 +1806,7 @@ noncomputable def WkpU0 (d : ℕ+) (k : ℕ) (p : ℝ≥0∞)
   smul_mem' := WkpU0.smul_mem'
 
 -- The Hilbert version H^k_0(U) on an open set U.
+/-- The homogeneous Dirichlet Sobolev space of order `k` at exponent two. -/
 noncomputable def HkU0 (d : ℕ+) (k : ℕ) (U : Set (Fin d → ℝ)) (hU : IsOpen U) :=
   WkpU0 d k 2 U hU
 
@@ -1787,12 +1818,14 @@ instance instCompleteHKU0 {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} {hU : I
     isClosed_closure.completeSpace_coe
 
 
+/-- The continuous real dual of the homogeneous Dirichlet Sobolev space. -/
 noncomputable abbrev HkU0_dual
     (d : ℕ+) (k : ℕ) (U : Set (Fin d → ℝ)) (hU : IsOpen U) :=
     HkU0 d k U hU →L[ℝ] ℝ
 
 -- The Riesz isomorphism (for converting functionals to representers and back)
 
+/-- The Riesz isometry between the homogeneous Dirichlet Sobolev space and its continuous dual. -/
 noncomputable def HkU0_riesz {d : ℕ+} {k : ℕ}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     HkU0 d k U hU ≃ₗᵢ⋆[ℝ] HkU0_dual d k U hU :=
@@ -1814,6 +1847,7 @@ noncomputable abbrev H1U0_dual (d : ℕ+) (U : Set (Fin d → ℝ)) (hU : IsOpen
 
 -- Cache typeclass instances to avoid repeated deep Submodule propagation when
 -- elaborating Bochner spaces below.
+/-- `(1 : ℝ≥0∞)` is bounded above by `2`. -/
 instance instFact : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
 
 /-- **The dimension is an admissible Sobolev exponent**: `1 ≤ d` in `ℝ≥0∞` for `d : ℕ+`, so that
@@ -1824,10 +1858,12 @@ embedding, its failure, Trudinger) needs this instance at statement level. -/
 instance fact_one_le_natCast_pnat (d : ℕ+) : Fact ((1 : ℝ≥0∞) ≤ ((d : ℕ) : ℝ≥0∞)) :=
   ⟨by exact_mod_cast d.pos⟩
 
+/-- The normed additive group structure on `H1U0 d U hU`. -/
 noncomputable instance instNormedAddCommGroupH1U0 {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     NormedAddCommGroup (H1U0 d U hU) := inferInstance
 
+/-- The normed vector space structure over `ℝ` on `H1U0 d U hU`. -/
 noncomputable instance instNormedSpaceH1U0 {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     NormedSpace ℝ (H1U0 d U hU) := inferInstance
@@ -1835,14 +1871,17 @@ noncomputable instance instNormedSpaceH1U0 {d : ℕ+}
 -- Cache typeclass instances on `H1U0_dual` analogous to those on `H1U0`, so
 -- that downstream Bochner-space elaboration (`Lp (H1U0_dual ...) p μ`) does not
 -- repeatedly chase the CLM instance chain through `HkU0 →L[ℝ] ℝ`.
+/-- The normed additive group structure on `H1U0_dual d U hU`. -/
 noncomputable instance instNormedAddCommGroupH1U0_dual {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     NormedAddCommGroup (H1U0_dual d U hU) := inferInstance
 
+/-- The normed vector space structure over `ℝ` on `H1U0_dual d U hU`. -/
 noncomputable instance instNormedSpaceH1U0_dual {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     NormedSpace ℝ (H1U0_dual d U hU) := inferInstance
 
+/-- `H1U0_dual d U hU` is complete. -/
 noncomputable instance instCompleteSpaceH1U0_dual {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     CompleteSpace (H1U0_dual d U hU) := inferInstance
@@ -1871,6 +1910,7 @@ noncomputable instance instInnerProductSpaceH1U0_dual {d : ℕ+}
     rw [map_smulₛₗ, inner_smul_left]
     simp [starRingEnd_apply, star_trivial]
 
+/-- `(2 : ℝ≥0∞)` is finite. -/
 instance instFactENNReal : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.ofNat_ne_top⟩
 
 /-- The L two norm of the underlying L two representative of a Sobolev function is bounded
@@ -1976,12 +2016,16 @@ noncomputable def H1U0_inclusion_Hinv
               · exact H1U0.l2_norm_le_norm u
               · exact H1U0.l2_norm_le_norm v)
 
+/-- Square-integrable time paths with values in the homogeneous Dirichlet energy space on `U`. -/
 noncomputable abbrev L2TH10U (d : ℕ+) (U : Set (Fin d → ℝ)) (hU : IsOpen U) (T : ℝ) :=
   Lp (H1U0 d U hU) (2 : ℝ≥0∞) (volume.restrict (Set.Icc 0 T))
 
+/-- Square-integrable time paths with values in the dual of the homogeneous Dirichlet energy
+space. -/
 noncomputable abbrev L2TH10U_dual (d : ℕ+) (U : Set (Fin d → ℝ)) (hU : IsOpen U) (T : ℝ) :=
   Lp (H1U0_dual d U hU) (2 : ℝ≥0∞) (volume.restrict (Set.Icc 0 T))
 
+/-- Square-integrable time paths with values in spatial $L^2(U)$. -/
 noncomputable abbrev L2TL2 (d : ℕ+) (U : Set (Fin d → ℝ)) (T : ℝ) :=
   Lp (Lp ℝ (2 : ℝ≥0∞) (μU d U)) (2 : ℝ≥0∞) (volume.restrict (Set.Icc 0 T))
 
@@ -2206,9 +2250,11 @@ noncomputable def WkpU.toLower {k₁ k₂ : ℕ} {p : ℝ≥0∞} (h : k₁ ≤ 
 section toLower
 variable {k₁ k₂ : ℕ} {p : ℝ≥0∞} (h : k₁ ≤ k₂)
 
+/-- `WkpU.toLower h` preserves addition. -/
 theorem WkpU.toLower_add (u v : WkpU d k₂ p U hU) :
     WkpU.toLower h (u + v) = WkpU.toLower h u + WkpU.toLower h v := rfl
 
+/-- `WkpU.toLower h` preserves scalar multiplication. -/
 theorem WkpU.toLower_smul (c : ℝ) (u : WkpU d k₂ p U hU) :
     WkpU.toLower h (c • u) = c • WkpU.toLower h u := rfl
 
@@ -2241,6 +2287,7 @@ theorem WkpU.norm_sq_eq_top_add_toLower_sq {k : ℕ} (u : WkpU d (k + 1) 2 U hU)
     | (refine Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun s _ => ?_
        rw [WkpU.componentToLp_toLower_succ])
 
+/-- The norm of `WkpU.toLower (Nat.le_succ k) u` is bounded above by the norm of `u`. -/
 theorem WkpU.norm_toLower_le {k : ℕ} (u : WkpU d (k + 1) 2 U hU) :
     ‖WkpU.toLower (Nat.le_succ k) u‖ ≤ ‖u‖ := by
   obtain ⟨S, hS0, hu⟩ : ∃ S : ℝ, 0 ≤ S ∧ ‖u‖ ^ 2 = S + ‖WkpU.toLower (Nat.le_succ k) u‖ ^ 2 :=
@@ -2304,6 +2351,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 noncomputable def H2H10.toH1U0CLM : H2H10 d U hU →L[ℝ] H1U0 d U hU :=
   (H2H10.toH1CLM (d := d) (U := U) (hU := hU)).codRestrict (H1U0 d U hU) fun w => w.property
 
+/-- `H2H10.toH1U0CLM w` equals `H2H10.toH1U0 w`. -/
 @[simp] theorem H2H10.toH1U0CLM_apply (w : H2H10 d U hU) :
     H2H10.toH1U0CLM w = H2H10.toH1U0 w := rfl
 
@@ -2327,6 +2375,7 @@ noncomputable def H1U0.toL2CLM {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     H1U0 d U hU →L[ℝ] Lp ℝ 2 (μU d U) :=
   WkpU.toLpCLM.comp (Submodule.subtypeL (WkpU0 d 1 2 U hU))
 
+/-- `H1U0.toL2CLM u` equals `WkpU.toLp u.val`. -/
 @[simp] lemma H1U0.toL2CLM_apply {U : Set (Fin d → ℝ)} {hU : IsOpen U}
     (u : H1U0 d U hU) : H1U0.toL2CLM u = WkpU.toLp u.val := rfl
 end
@@ -2335,6 +2384,8 @@ section
 -- Adapted from reference `PDE/Methods/Galerkin/Parabolic/ParabolicOperator.lean` (selected declarations)
 open MeasureTheory ENNReal Filter Topology NNReal
 variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
+/-- A representative of the weak partial derivative in direction `i` of a Dirichlet energy-space
+function. -/
 noncomputable def partialU (i : Fin d) (u : H1U0 d U hU) : (Fin d → ℝ) → ℝ :=
   ((WkpU.weakDeriv u.val 1 (by norm_num) (fun _ => i)
       : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
@@ -2364,6 +2415,7 @@ noncomputable def dirichletEnergy (u : WkpU d 1 2 U hU) : ℝ := ∑ i, ‖gradC
 /-- The Dirichlet form `a(u,w) = Σᵢ ⟪∂ᵢu, ∂ᵢw⟫_{L²} = ∫_U Du · Dw`. -/
 noncomputable def dirichletForm (u w : WkpU d 1 2 U hU) : ℝ := ∑ i, ⟪gradComp u i, gradComp w i⟫_ℝ
 
+/-- `gradComp (u + w) i` equals `gradComp u i + gradComp w i`. -/
 theorem gradComp_add (u w : WkpU d 1 2 U hU) (i : Fin d) :
     gradComp (u + w) i = gradComp u i + gradComp w i := by
   simp only [gradComp, WkpU.derivtoLp]
@@ -2378,6 +2430,7 @@ theorem gradComp_add (u w : WkpU d 1 2 U hU) (i : Fin d) :
   simp only [Pi.add_apply] at *
   linarith
 
+/-- `gradComp (c • u) i` equals `c • gradComp u i`. -/
 theorem gradComp_smul (c : ℝ) (u : WkpU d 1 2 U hU) (i : Fin d) :
     gradComp (c • u) i = c • gradComp u i := by
   simp only [gradComp, WkpU.derivtoLp]
@@ -2389,22 +2442,27 @@ theorem gradComp_smul (c : ℝ) (u : WkpU d 1 2 U hU) (i : Fin d) :
     WkpU.weakDeriv_smul c u 1 le_rfl (fun _ => i)] with x h1 h2 h3 h4
   simp only [h3, Pi.smul_apply, smul_eq_mul, h1, h4, h2]
 
+/-- `dirichletForm` is symmetric in its last two arguments. -/
 theorem dirichletForm_comm (u w : WkpU d 1 2 U hU) : dirichletForm u w = dirichletForm w u := by
   simp only [dirichletForm]
   congr 1; ext i; exact real_inner_comm _ _
 
+/-- `dirichletForm u u` equals `dirichletEnergy u`. -/
 theorem dirichletForm_self (u : WkpU d 1 2 U hU) : dirichletForm u u = dirichletEnergy u := by
   simp only [dirichletForm, dirichletEnergy]
   congr 1; ext i; exact real_inner_self_eq_norm_sq _
 
+/-- `dirichletForm` preserves addition in the second argument. -/
 theorem dirichletForm_add_right (u v w : WkpU d 1 2 U hU) :
     dirichletForm u (v + w) = dirichletForm u v + dirichletForm u w := by
   simp only [dirichletForm, gradComp_add, inner_add_right, Finset.sum_add_distrib]
 
+/-- `dirichletForm u (c • w)` equals `c * dirichletForm u w`. -/
 theorem dirichletForm_smul_right (u : WkpU d 1 2 U hU) (c : ℝ) (w : WkpU d 1 2 U hU) :
     dirichletForm u (c • w) = c * dirichletForm u w := by
   simp only [dirichletForm, gradComp_smul, real_inner_smul_right, Finset.mul_sum]
 
+/-- `dirichletEnergy u` is nonnegative. -/
 theorem dirichletEnergy_nonneg (u : WkpU d 1 2 U hU) : 0 ≤ dirichletEnergy u :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
@@ -2454,10 +2512,12 @@ open MeasureTheory Set Filter Topology
 open scoped ENNReal InnerProductSpace
 namespace Elliptic
 variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
+/-- `dirichletForm` preserves addition in the first argument. -/
 theorem dirichletForm_add_left (u v w : WkpU d 1 2 U hU) :
     dirichletForm (u + v) w = dirichletForm u w + dirichletForm v w := by
   rw [dirichletForm_comm, dirichletForm_add_right, dirichletForm_comm w u, dirichletForm_comm w v]
 
+/-- `dirichletForm (c • u) w` equals `c * dirichletForm u w`. -/
 theorem dirichletForm_smul_left (c : ℝ) (u w : WkpU d 1 2 U hU) :
     dirichletForm (c • u) w = c * dirichletForm u w := by
   rw [dirichletForm_comm, dirichletForm_smul_right, dirichletForm_comm]
@@ -2567,8 +2627,9 @@ noncomputable def ccClass {U : Set (Fin d → ℝ)} {g : (Fin d → ℝ) → ℝ
       (AEEqFun.coeFn_mk _ _))).mpr
       ((hgc.memLp_of_hasCompactSupport hgs).mono_measure Measure.restrict_le_self)⟩
 
-/-- 
--/
+/-- If `g` is continuous and `g` has compact support, then `(((ccClass (U := U) hgc hgs : Lp_locU
+d 1 U) : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)` agrees with `g` almost everywhere with
+respect to `μU d U`. -/
 lemma ccClass_coe {U : Set (Fin d → ℝ)} {g : (Fin d → ℝ) → ℝ}
     (hgc : Continuous g) (hgs : HasCompactSupport g) :
     (((ccClass (U := U) hgc hgs : Lp_locU d 1 U) : (Fin d → ℝ) →ₘ[μU d U] ℝ) :
@@ -2932,8 +2993,9 @@ section
 open MeasureTheory ENNReal Filter Topology NNReal Metric
 open scoped Convolution
 variable {d : ℕ+} {U : Set (Fin d → ℝ)}
-/-- 
--/
+/-- If `g` is continuous and `g` has compact support, then `(((ccClass (U := U) hgc hgs : Lp_locU
+d 1 U) : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)` belongs to $L^{p}$ with respect to `μU d
+U`. -/
 lemma ccClass_memLp {U : Set (Fin d → ℝ)} {g : (Fin d → ℝ) → ℝ}
     (hgc : Continuous g) (hgs : HasCompactSupport g) {p : ℝ≥0∞} :
     MemLp (((ccClass (U := U) hgc hgs : Lp_locU d 1 U) :
@@ -3516,9 +3578,11 @@ namespace H1U0Grad
 
 variable (hb : Bornology.IsBounded U)
 
+/-- The additive commutative group structure on `H1U0Grad d U hU hb`. -/
 noncomputable instance instAddCommGroupH1U0Grad : AddCommGroup (H1U0Grad d U hU hb) :=
   inferInstanceAs (AddCommGroup (H1U0 d U hU))
 
+/-- The module structure over `ℝ` on `H1U0Grad d U hU hb`. -/
 noncomputable instance instModuleH1U0Grad : Module ℝ (H1U0Grad d U hU hb) := inferInstanceAs (Module ℝ (H1U0 d U hU))
 
 /-- The underlying element of `H¹₀(U)` (the identity map). -/
@@ -3529,16 +3593,20 @@ def ofH1 (u : H1U0 d U hU) : H1U0Grad d U hU hb := u
 
 variable {hb}
 
+/-- `toH1` preserves addition. -/
 theorem toH1_add (x y : H1U0Grad d U hU hb) : toH1 (x + y) = toH1 x + toH1 y := rfl
 
+/-- `toH1` preserves scalar multiplication. -/
 theorem toH1_smul (r : ℝ) (x : H1U0Grad d U hU hb) : toH1 (r • x) = r • toH1 x := rfl
 
+/-- `toH1 x` vanishes if and only if `x` vanishes. -/
 theorem toH1_eq_zero_iff (x : H1U0Grad d U hU hb) : toH1 x = 0 ↔ x = 0 := Iff.rfl
 
 /-- The gradient inner product `(v, w) = ∫_U Dv · Dw dx`. -/
 noncomputable instance instInnerH1U0Grad : Inner ℝ (H1U0Grad d U hU hb) :=
   ⟨fun x y => dirichletForm (toH1 x).val (toH1 y).val⟩
 
+/-- `⟪x, y⟫_ℝ` equals `dirichletForm (toH1 x).val (toH1 y).val`. -/
 theorem inner_def (x y : H1U0Grad d U hU hb) :
     ⟪x, y⟫_ℝ = dirichletForm (toH1 x).val (toH1 y).val := rfl
 
@@ -3563,6 +3631,7 @@ noncomputable instance instNormedAddCommGroupH1U0Grad : NormedAddCommGroup (H1U0
       rw [inner_def, dirichletForm_self] at hx
       exact (toH1_eq_zero_iff x).mp (H1U0.eq_zero_of_dirichletEnergy_eq_zero hb hx) }
 
+/-- The inner product space structure over `ℝ` on `H1U0Grad d U hU hb`. -/
 noncomputable instance instInnerProductSpaceH1U0Grad : InnerProductSpace ℝ (H1U0Grad d U hU hb) :=
   InnerProductSpace.ofCore _
 
@@ -3604,6 +3673,7 @@ noncomputable def toH1CLM (hb : Bornology.IsBounded U) : H1U0Grad d U hU hb →L
       map_smul' := fun _ _ => rfl }
     (exists_norm_toH1_le.imp fun _ h => h.2)
 
+/-- `toH1CLM hb x` equals `toH1 x`. -/
 @[simp] theorem toH1CLM_apply (x : H1U0Grad d U hU hb) : toH1CLM hb x = toH1 x := rfl
 
 /-- The identity `H1U0Grad ≃ H¹₀(U)` as an equivalence of types. -/

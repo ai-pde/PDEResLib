@@ -20,6 +20,7 @@ open PDEResLib (bracket bracket_pos one_le_bracket)
 
 variable {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
 section L55proof
@@ -36,6 +37,7 @@ variable {γ : ℝ}
 
 /-! #### Homogeneity of the local norms -/
 
+/-- `sigmaLoc γ c u (fun V => a * φ V)` equals `|a| * sigmaLoc γ c u φ`. -/
 theorem sigmaLoc_smul (c : ℝ) (u : Vel 3) (a : ℝ) (φ : Vel 3 → ℝ) :
     sigmaLoc γ c u (fun V => a * φ V) = |a| * sigmaLoc γ c u φ := by
   unfold sigmaLoc sigmaLocSq
@@ -44,6 +46,7 @@ theorem sigmaLoc_smul (c : ℝ) (u : Vel 3) (a : ℝ) (φ : Vel 3 → ℝ) :
     mul_assoc, ENNReal.toReal_mul, ENNReal.toReal_ofReal (sq_nonneg _), Real.sqrt_mul
     (sq_nonneg _), Real.sqrt_sq_eq_abs]
 
+/-- `wL2 N c u (fun V => a * φ V)` equals `|a| * wL2 N c u φ`. -/
 theorem wL2_smul (N c : ℝ) (u : Vel 3) (a : ℝ) (φ : Vel 3 → ℝ) :
     wL2 N c u (fun V => a * φ V) = |a| * wL2 N c u φ := by
   unfold wL2
@@ -55,6 +58,7 @@ theorem wL2_smul (N c : ℝ) (u : Vel 3) (a : ℝ) (φ : Vel 3 → ℝ) :
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (sq_nonneg _), Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
 
+/-- If `∀ i ∈ T, 0 ≤ a i`, then `√(∑ i ∈ T, a i)` is bounded above by `∑ i ∈ T, √(a i)`. -/
 theorem sqrt_sum_le_sum_sqrt {ι : Type*} (T : Finset ι) {a : ι → ℝ} (ha : ∀ i ∈ T, 0 ≤ a i) :
     √(∑ i ∈ T, a i) ≤ ∑ i ∈ T, √(a i) := by
   rw [Real.sqrt_le_left (Finset.sum_nonneg fun i hi => Real.sqrt_nonneg _)]
@@ -120,10 +124,18 @@ variable {γ : ℝ}
 
 /-- The pieces of the decomposition (5.10) after moving `V̊` into the `f`-slot. -/
 inductive Pc
-  | p0 | p1
+  /-- The diffusion term given by the velocity divergence of the collision matrix applied to the
+  gradient. -/
+  | p0
+  /-- The velocity divergence of the input times the collision drift. -/
+  | p1
+  /-- The velocity divergence of the input times column `k` of the collision matrix. -/
   | p2 (k : Fin 3)
+  /-- Component `k` of the collision matrix applied to the velocity gradient. -/
   | p3 (k : Fin 3)
+  /-- Entry `(j, k)` of the collision matrix multiplied by the input. -/
   | p4 (j k : Fin 3)
+  /-- Component `k` of the collision drift multiplied by the input. -/
   | p5 (k : Fin 3)
 
 /-- The bilinear phase operator of a piece. -/
@@ -144,6 +156,8 @@ def Pc.cp : Pc → ℕ
   | .p4 _ _ => 2
   | .p5 _ => 1
 
+/-- Each bilinear piece of the collision decomposition obeys the product rule on the collision and
+smooth test classes for nonnegative kinetic exponent. -/
 theorem Pc.derivB (hγ : 0 ≤ γ) : ∀ τ : Pc, DerivB SFc Sm (τ.op γ)
   | .p0 => derivB_P0 hγ
   | .p1 => derivB_P1 hγ
@@ -154,6 +168,7 @@ theorem Pc.derivB (hγ : 0 ≤ γ) : ∀ τ : Pc, DerivB SFc Sm (τ.op γ)
 
 variable (B' : Background) (s : ℝ)
 
+/-- `Fs B' s f P` equals `Fs B' s (f * P) one`. -/
 theorem Fs_eq (f P : PhaseFn) : Fs B' s f P = Fs B' s (f * P) one := by
   funext X V; simp [Fs, one]
 
@@ -163,6 +178,8 @@ variable {f g : PhaseFn} (X : Vel 3) (hγ : 0 ≤ γ) (hf : LocDecay (jt f)) (hg
   (hfX : IsSchwartzFn (f X)) (hgX : IsSchwartzFn (g X))
 include hγ hf hg hfX hgX
 
+/-- `Npc γ (B'.Cs s X) (B'.Ubar X) 0 (𝔟 k) e' (f X) (g X) V` equals `(B'.Cs s X)⁻¹ * P2 γ k (Fs B'
+s f one) g X V`. -/
 theorem Npc0_eq (k : Fin 3) (e' V : Vel 3) :
     Npc γ (B'.Cs s X) (B'.Ubar X) 0 (𝔟 k) e' (f X) (g X) V =
       (B'.Cs s X)⁻¹ * P2 γ k (Fs B' s f one) g X V := by
@@ -178,6 +195,8 @@ theorem Npc0_eq (k : Fin 3) (e' V : Vel 3) :
   · rw [inner_smul_right, inner_Aloc_basis B' s X hγ hf j k x]; rfl
 
 omit hgX in
+/-- `Npc γ (B'.Cs s X) (B'.Ubar X) 1 (𝔟 k) e' (f X) (g X) V` equals `(B'.Cs s X)⁻¹ * P3 γ k (Fs B'
+s f one) g X V`. -/
 theorem Npc1_eq (k : Fin 3) (e' V : Vel 3) :
     Npc γ (B'.Cs s X) (B'.Ubar X) 1 (𝔟 k) e' (f X) (g X) V =
       (B'.Cs s X)⁻¹ * P3 γ k (Fs B' s f one) g X V := by
@@ -188,6 +207,8 @@ theorem Npc1_eq (k : Fin 3) (e' V : Vel 3) :
   rw [inner_gradient_basis X hg, mul_comm]; rfl
 
 omit hg hfX hgX in
+/-- `Npc γ (B'.Cs s X) (B'.Ubar X) 2 (𝔟 j) (𝔟 k) (f X) (g X) V` equals `(B'.Cs s X)⁻¹ ^ 2 * P4 γ j
+k (Fs B' s f one) g X V`. -/
 theorem Npc2_eq (j k : Fin 3) (V : Vel 3) :
     Npc γ (B'.Cs s X) (B'.Ubar X) 2 (𝔟 j) (𝔟 k) (f X) (g X) V =
       (B'.Cs s X)⁻¹ ^ 2 * P4 γ j k (Fs B' s f one) g X V := by
@@ -195,6 +216,8 @@ theorem Npc2_eq (j k : Fin 3) (V : Vel 3) :
   rw [inner_Aloc_basis B' s X hγ hf j k V]; ring
 
 omit hg hfX hgX in
+/-- `Npc γ (B'.Cs s X) (B'.Ubar X) 3 (𝔟 k) e' (f X) (g X) V` equals `(B'.Cs s X)⁻¹ * P5 γ k (Fs B'
+s f one) g X V`. -/
 theorem Npc3_eq (k : Fin 3) (e' V : Vel 3) :
     Npc γ (B'.Cs s X) (B'.Ubar X) 3 (𝔟 k) e' (f X) (g X) V =
       (B'.Cs s X)⁻¹ * P5 γ k (Fs B' s f one) g X V := by
@@ -204,6 +227,8 @@ theorem Npc3_eq (k : Fin 3) (e' V : Vel 3) :
 end Pieces
 
 omit B' s in
+/-- If `jt F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position, then `F X` is a Schwartz function. -/
 theorem isSchwartzFn_of_locDecay {F : PhaseFn} (hF : LocDecay (jt F)) (X : Vel 3) :
     IsSchwartzFn (F X) := by
   have hs : ContDiff ℝ ∞ (F X) := by
@@ -315,12 +340,15 @@ def wt (t : List Idx) (X : Vel 3) : ℝ := Wt.φ X ^ (aX t).abs * B'.Cs s X ^ (a
 /-- The weighted derivative along a list of coordinate directions. -/
 def Dt (t : List Idx) (H : PhaseFn) (X V : Vel 3) : ℝ := wt B' Wt s t X * ddL (t.map ed) H X V
 
+/-- If `q ∈ splits t`, then `wt B' Wt s t X` equals `wt B' Wt s q.1 X * wt B' Wt s q.2 X`. -/
 theorem wt_split {t : List Idx} {q : List Idx × List Idx} (hq : q ∈ splits t) (X : Vel 3) :
     wt B' Wt s t X = wt B' Wt s q.1 X * wt B' Wt s q.2 X := by
   unfold wt
   rw [← aX_add hq, ← aV_add hq, Implosion.PhaseCalc.miabs_add, Implosion.PhaseCalc.miabs_add,
       pow_add, pow_add]; ring
 
+/-- If `H` is jointly smooth, then `Dt B' Wt s t H X V` equals `B'.Dab Wt s (aX t) (aV t) H X V`.
+-/
 theorem Dt_eq_Dab {H : PhaseFn} (hH : Sm H) (t : List Idx) (X V : Vel 3) :
     Dt B' Wt s t H X V = B'.Dab Wt s (aX t) (aV t) H X V := by
   rw [Dab_eq_ddL B' Wt s hH]; rfl
@@ -350,6 +378,7 @@ theorem Dt_mul {A Bf : PhaseFn} (hA : Sm A) (hB : Sm Bf) (t : List Idx) (X V : V
   exact e _ fun q hq => hq
 
 omit B' Wt s in
+/-- The absolute value of `(L.map F).sum` is bounded above by `(L.map fun i => |F i|).sum`. -/
 theorem list_abs_sum_le {ι : Type*} (L : List ι) (F : ι → ℝ) :
     |(L.map F).sum| ≤ (L.map fun i => |F i|).sum := by
   induction L with
@@ -358,6 +387,9 @@ theorem list_abs_sum_le {ι : Type*} (L : List ι) (F : ι → ℝ) :
     simp only [List.map_cons, List.sum_cons]
     exact (abs_add_le _ _).trans (add_le_add le_rfl ih)
 
+/-- If `A` is jointly smooth and `Bf` is jointly smooth, then the absolute value of `Dt B' Wt s t
+(A * Bf) X V` is bounded above by `((splits t).map fun q => |Dt B' Wt s q.1 A X V| * |Dt B' Wt s
+q.2 Bf X V|).sum`. -/
 theorem abs_Dt_mul_le {A Bf : PhaseFn} (hA : Sm A) (hB : Sm Bf) (t : List Idx) (X V : Vel 3) :
     |Dt B' Wt s t (A * Bf) X V| ≤
       ((splits t).map fun q => |Dt B' Wt s q.1 A X V| * |Dt B' Wt s q.2 Bf X V|).sum := by
@@ -380,6 +412,7 @@ theorem wL2_le_list {ι : Type*} (L : List ι) {N c : ℝ} {u : Vel 3} {φ : Vel
     at this
 
 omit B' Wt s in
+/-- If `φ` is a Schwartz function, then `(∫⁻ V, ENNReal.ofReal (φ V ^ 2))` is finite. -/
 theorem lintegral_sq_ne_top {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
     (∫⁻ V, ENNReal.ofReal (φ V ^ 2)) ≠ ⊤ := by
   have hi := schwartzFn_integrable_sq hφ
@@ -395,6 +428,7 @@ def UB (B : Background) (n : ℕ) (H : Background → ℝ → PhaseFn)
     |Dt B' Wt s t (H B' s) X V| ≤ K * W B' s X V
 
 omit B' s in
+/-- Multiplication combines uniform derivative bounds with the product weight. -/
 theorem UB.mul (B : Background) (n : ℕ) {H₁ H₂ : Background → ℝ → PhaseFn}
     {W₁ W₂ : Background → ℝ → Vel 3 → Vel 3 → ℝ} (hW₁ : ∀ B' s X V, 0 ≤ W₁ B' s X V)
     (hW₂ : ∀ B' s X V, 0 ≤ W₂ B' s X V)
@@ -426,6 +460,8 @@ theorem UB.mul (B : Background) (n : ℕ) {H₁ H₂ : Background → ℝ → Ph
         exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) ht) this
 
 omit B' s in
+/-- A uniform derivative bound persists under domination by the new weight with the stated
+constant. -/
 theorem UB.mono (B : Background) (n : ℕ) {H : Background → ℝ → PhaseFn}
     {W W' : Background → ℝ → Vel 3 → Vel 3 → ℝ} (hW : ∀ B' s X V, W B' s X V ≤ W' B' s X V)
     (h : UB Wt B n H W) : UB Wt B n H W' := by
@@ -462,6 +498,7 @@ theorem UB.of_Dab' (B : Background) (n : ℕ) {H : Background → ℝ → PhaseF
           (fun _ _ => abs_nonneg _) hmem) (hW B' s X V)
 
 omit B' Wt s in
+/-- `ddL l one` equals `if l = [] then one else 0`. -/
 theorem ddL_one (l : List (Vel 3 × Vel 3)) : ddL l one = if l = [] then one else 0 := by
   induction l with
   | nil => rfl
@@ -474,6 +511,7 @@ theorem ddL_one (l : List (Vel 3 × Vel 3)) : ddL l one = if l = [] then one els
     · exact h0 0
 
 omit s in
+/-- The constant multiplier one satisfies uniform weighted derivative bounds with unit weight. -/
 theorem UB_one (B : Background) (n : ℕ) :
     UB Wt B n (fun _ _ => one) (fun _ _ _ _ => 1) := by
   refine ⟨1, zero_le_one, fun B' _ s _ X V t _ => ?_⟩
@@ -485,6 +523,8 @@ theorem UB_one (B : Background) (n : ℕ) :
   · rw [if_neg ht]; simp
 
 omit s in
+/-- The normalized velocity coordinate satisfies the uniform derivative bounds with its indicated
+bracket weight. -/
 theorem UB_Vk (B : Background) (n : ℕ) (k : Fin 3) :
     UB Wt B n (fun B' s => Vk B' s k) (fun B' s X V => bracket (B'.Vring s X V)) :=
   UB.of_Dab' Wt B n (fun B' s X V => (bracket_pos _).le)
@@ -493,6 +533,8 @@ theorem UB_Vk (B : Background) (n : ℕ) (k : Fin 3) :
       exact ⟨C, fun B' hB' s hs X V => hC B' hB' s hs X V k⟩
 
 omit s in
+/-- The inverse sound speed satisfies the uniform derivative bounds at the indicated spatial and
+velocity weights. -/
 theorem UB_cinv (B : Background) (n p : ℕ) :
     UB Wt B n (fun B' s => fun Y (_ : Vel 3) => (B'.Cs s Y)⁻¹ ^ p)
       (fun B' s X _ => (B'.Cs s X)⁻¹ ^ p) :=
@@ -500,6 +542,7 @@ theorem UB_cinv (B : Background) (n p : ℕ) :
     (fun B' s => sm_cinv_pow B' s p) fun α β _ => deriv_cinv_le Wt B α β p
 
 omit s in
+/-- The multiplier `smP` satisfies the uniform weighted derivative bounds. -/
 theorem UB_smP (B : Background) (n : ℕ) :
     UB Wt B n (fun B' s => smP B' s)
       (fun B' s X V => bracket (B'.Vring s X V) ^ (2 * n) * smP B' s X V) := by
@@ -528,8 +571,12 @@ variable {γ : ℝ}
 
 /-- The `f`-slot multipliers `1`, `V̊ₖ`, `V̊ₖV̊ⱼ`. -/
 inductive Sl
+  /-- The constant multiplier one in the first argument. -/
   | one
+  /-- Multiplication by the normalized relative velocity coordinate `k` in the first argument. -/
   | v (k : Fin 3)
+  /-- Multiplication by the product of the normalized relative velocity coordinates `k` and `j`.
+  -/
   | vv (k j : Fin 3)
 
 /-- The multiplier as a phase function. -/
@@ -538,6 +585,8 @@ def Sl.P (B' : Background) (s : ℝ) : Sl → PhaseFn
   | .v k => L55.one * Vk B' s k
   | .vv k j => L55.one * Vk B' s k * Vk B' s j
 
+/-- Each first-slot velocity multiplier has locally uniform polynomial derivative bounds in
+velocity. -/
 theorem Sl.locPoly (B' : Background) (s : ℝ) : ∀ σ : Sl, LocPoly (jt (σ.P B' s))
   | .one => locPoly_one
   | .v k => locPoly_mul locPoly_one (locPoly_Vk B' s k)
@@ -585,12 +634,15 @@ namespace L55
 
 variable {γ : ℝ} (Wt : SpatialWeight)
 
+/-- `(L.map F).sum X V` equals `(L.map fun i => F i X V).sum`. -/
 theorem list_sum_apply {ι : Type*} (L : List ι) (F : ι → PhaseFn) (X V : Vel 3) :
     (L.map F).sum X V = (L.map fun i => F i X V).sum := by
   induction L with
   | nil => rfl
   | cons a L ih => simp only [List.map_cons, List.sum_cons, Pi.add_apply, ih]
 
+/-- Each slot multiplier satisfies the uniform derivative estimates with its corresponding bracket
+weight. -/
 theorem UB_slot (B : Background) (n : ℕ) (σ : Sl) :
     UB Wt B n (fun B' s => σ.P B' s) (fun B' s X V => bracket (B'.Vring s X V) ^ 2) := by
   have hJ : ∀ B' s X V, 1 ≤ bracket (Background.Vring B' s X V) := fun B' s X V =>
@@ -612,19 +664,23 @@ theorem UB_slot (B : Background) (n : ℕ) (σ : Sl) :
       (fun B' s => sm_Vk B' s j) h1 (UB_Vk Wt B n j)
     exact UB.mono Wt B n (fun B' s X V => by nlinarith [hJ B' s X V]) h2
 
+/-- `((L.flatMap F).map g).sum` equals `(L.map fun x => ((F x).map g).sum).sum`. -/
 theorem sum_flatMap' {α β : Type*} (L : List α) (F : α → List β) (g : β → ℝ) :
     ((L.flatMap F).map g).sum = (L.map fun x => ((F x).map g).sum).sum := by
   induction L with
   | nil => rfl
   | cons a L ih => simp [List.flatMap_cons, List.sum_append, ih]
 
+/-- If `∀ i ∈ L, F i ≤ G i`, then `(L.map F).sum` is bounded above by `(L.map G).sum`. -/
 theorem list_sum_le_sum {ι : Type*} (L : List ι) {F G : ι → ℝ} (h : ∀ i ∈ L, F i ≤ G i) :
     (L.map F).sum ≤ (L.map G).sum := List.sum_le_sum fun i hi => h i hi
 
+/-- If `∀ i ∈ L, 0 ≤ F i`, then `(L.map F).sum` is nonnegative. -/
 theorem list_sum_nonneg {ι : Type*} (L : List ι) {F : ι → ℝ} (h : ∀ i ∈ L, 0 ≤ F i) :
     0 ≤ (L.map F).sum := List.sum_nonneg fun x hx => by
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx; exact h i hi
 
+/-- `a * (L.map F).sum` equals `(L.map fun i => a * F i).sum`. -/
 theorem list_mul_sum {ι : Type*} (L : List ι) (F : ι → ℝ) (a : ℝ) :
     a * (L.map F).sum = (L.map fun i => a * F i).sum := by
   induction L with
@@ -635,6 +691,8 @@ theorem list_mul_sum {ι : Type*} (L : List ι) (F : ι → ℝ) (a : ℝ) :
 def fL (t : List Idx) : List (List Idx) :=
   (splits t).flatMap fun q => (splits q.2).map fun r => r.1
 
+/-- If `r ∈ fL t`, then there exists `q ∈ splits t` such that there exists `r' ∈ splits q.2` such
+that `r'.1` equals `r`. -/
 theorem mem_fL {t r : List Idx} (hr : r ∈ fL t) : ∃ q ∈ splits t, ∃ r' ∈ splits q.2, r'.1 = r := by
   simp only [fL, List.mem_flatMap, List.mem_map] at hr
   obtain ⟨q, hq, r', hr', rfl⟩ := hr
@@ -716,6 +774,8 @@ namespace L55
 
 variable {γ : ℝ} (Wt : SpatialWeight)
 
+/-- If `a` is smooth, then there exists `b : Vel 3 → ℝ` such that `b` is smooth and `ddL l (fun X
+_ => a X)` is given pointwise by `fun X _ => b X`. -/
 theorem ddL_liftX' {a : Vel 3 → ℝ} (ha : ContDiff ℝ ∞ a) (l : List (Vel 3 × Vel 3)) :
     ∃ b : Vel 3 → ℝ, ContDiff ℝ ∞ b ∧ ddL l (fun X _ => a X) = fun X _ => b X := by
   induction l with
@@ -730,6 +790,7 @@ theorem ddL_liftX' {a : Vel 3 → ℝ} (ha : ContDiff ℝ ∞ a) (l : List (Vel 
     rw [fderiv_comp (X, V) (hb.differentiable (by simp) X) differentiableAt_fst, fderiv_fst]
     rfl
 
+/-- `(fL t).length` is bounded above by `4 ^ t.length`. -/
 theorem length_fL_le (t : List Idx) : (fL t).length ≤ 4 ^ t.length := by
   rw [fL, List.length_flatMap]
   calc ((splits t).map fun q => ((splits q.2).map fun r => r.1).length).sum
@@ -882,9 +943,13 @@ variable {γ : ℝ} (Wt : SpatialWeight)
 /-- `C̄_s^{−p}` as a phase function. -/
 def kap (B' : Background) (s : ℝ) (p : ℕ) : PhaseFn := fun Y _ => (B'.Cs s Y)⁻¹ ^ p
 
+/-- `Tm B' s γ d f g` equals `d.1 • (kap B' s d.2.1.cp * d.2.1.op γ (Fs B' s f (d.2.2.P B' s))
+g)`. -/
 theorem Tm_eq (B' : Background) (s : ℝ) (d : ℝ × Pc × Sl) (f g : PhaseFn) :
     Tm B' s γ d f g = d.1 • (kap B' s d.2.1.cp * d.2.1.op γ (Fs B' s f (d.2.2.P B' s)) g) := rfl
 
+/-- Assume `0 ≤ γ`, `jt f` is smooth with derivatives rapidly decreasing in velocity locally
+uniformly in position, and `g` is jointly smooth. Then `Tm B' s γ d f g` is jointly smooth. -/
 theorem sm_Tm (hγ : 0 ≤ γ) (B' : Background) (s : ℝ) (d : ℝ × Pc × Sl) {f g : PhaseFn}
     (hf : LocDecay (jt f)) (hg : Sm g) : Sm (Tm B' s γ d f g) := by
   rw [Tm_eq]
@@ -909,6 +974,7 @@ theorem ddL_Tm (hγ : 0 ≤ γ) (B' : Background) (s : ℝ) (d : ℝ × Pc × Sl
   rw [Pi.mul_apply, Pi.mul_apply, DerivB.ddL_eq_sum (Pc.derivB hγ d.2.1) sfc_closed sm_closed hF hg,
     list_sum_apply]
 
+/-- `wt B' Wt s [] X` equals one. -/
 theorem wt_nil (B' : Background) (s : ℝ) (X : Vel 3) : wt B' Wt s [] X = 1 := by
   simp [wt, aX, aV, MI.abs]
 

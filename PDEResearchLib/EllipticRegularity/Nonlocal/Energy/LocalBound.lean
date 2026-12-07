@@ -26,6 +26,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- The fractional Caccioppoli inequalities with tail for `(u − k)₊`, `k ≥ 0`, on all concentric

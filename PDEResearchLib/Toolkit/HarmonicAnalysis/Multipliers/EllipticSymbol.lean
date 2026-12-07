@@ -32,6 +32,7 @@ namespace EllipticSymbol
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- The degree `|α| = Σ α i` of a multi-index. -/
@@ -49,6 +50,7 @@ def indicesEq (d m : ℕ) : Finset (Fin d → ℕ) :=
 def indicesLT (d m : ℕ) : Finset (Fin d → ℕ) :=
   (indicesLE d m).filter fun α => ¬ degree α = m
 
+/-- `α` belongs to `indicesLE d m` if and only if `degree α` is bounded above by `m`. -/
 theorem mem_indicesLE {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLE d m ↔ degree α ≤ m := by
   unfold indicesLE
   rw [mem_filter, Fintype.mem_piFinset]
@@ -59,6 +61,7 @@ theorem mem_indicesLE {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLE d m ↔ 
     rw [mem_range, Nat.lt_succ_iff]
     exact le_trans (Finset.single_le_sum (fun j _ => Nat.zero_le (α j)) (mem_univ i)) h
 
+/-- `α` belongs to `indicesEq d m` if and only if `degree α` equals `m`. -/
 theorem mem_indicesEq {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesEq d m ↔ degree α = m := by
   unfold indicesEq
   rw [mem_filter, mem_indicesLE]
@@ -66,6 +69,7 @@ theorem mem_indicesEq {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesEq d m ↔ 
   · exact fun h => h.2
   · exact fun h => ⟨h.le, h⟩
 
+/-- `α` belongs to `indicesLT d m` if and only if `degree α` is strictly less than `m`. -/
 theorem mem_indicesLT {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLT d m ↔ degree α < m := by
   unfold indicesLT
   rw [mem_filter, mem_indicesLE]
@@ -76,10 +80,12 @@ theorem mem_indicesLT {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLT d m ↔ 
 /-- The monomial `ξ^α = ∏ ξᵢ^{αᵢ}`. -/
 def monomial (α : Fin d → ℕ) (ξ : E) : ℝ := ∏ i, ξ i ^ α i
 
+/-- `monomial α (r • ξ)` equals `r ^ degree α * monomial α ξ`. -/
 theorem monomial_smul (α : Fin d → ℕ) (r : ℝ) (ξ : E) :
     monomial α (r • ξ) = r ^ degree α * monomial α ξ :=
   _root_.MultiIndex.monomial_smul α r ξ
 
+/-- The absolute value of `monomial α ξ` is bounded above by `‖ξ‖ ^ degree α`. -/
 theorem abs_monomial_le (α : Fin d → ℕ) (ξ : E) : |monomial α ξ| ≤ ‖ξ‖ ^ degree α := by
   unfold monomial degree
   rw [abs_prod, ← prod_pow_eq_pow_sum]
@@ -89,6 +95,7 @@ theorem abs_monomial_le (α : Fin d → ℕ) (ξ : E) : |monomial α ξ| ≤ ‖
   have := PiLp.norm_apply_le ξ i
   rwa [Real.norm_eq_abs] at this
 
+/-- `monomial α` is continuous. -/
 theorem continuous_monomial (α : Fin d → ℕ) : Continuous (monomial α) := by
   unfold monomial
   exact continuous_finsetProd _ fun i _ => (by fun_prop : Continuous fun ξ : E => ξ i).pow _
@@ -113,6 +120,7 @@ def lower (c : (Fin d → ℕ) → 𝕜) (m : ℕ) (ξ : E) : 𝕜 :=
 def IsElliptic (c : (Fin d → ℕ) → 𝕜) (m : ℕ) : Prop :=
   ∀ ξ : E, ξ ≠ 0 → principal c m ξ ≠ 0
 
+/-- `symbol c m ξ` equals `principal c m ξ + lower c m ξ`. -/
 theorem symbol_eq_principal_add_lower (c : (Fin d → ℕ) → 𝕜) (m : ℕ) (ξ : E) :
     symbol c m ξ = principal c m ξ + lower c m ξ := by
   unfold symbol principal lower indicesEq indicesLT
@@ -129,6 +137,7 @@ theorem principal_smul (c : (Fin d → ℕ) → 𝕜) (m : ℕ) (r : ℝ) (ξ : 
   push_cast
   ring
 
+/-- `principal c m` is continuous. -/
 theorem continuous_principal (c : (Fin d → ℕ) → 𝕜) (m : ℕ) : Continuous (principal c m) := by
   unfold principal
   exact continuous_finsetSum _ fun α _ =>
@@ -240,6 +249,7 @@ end symbol
 def fourierCoeff (c : (Fin d → ℕ) → ℝ) (α : Fin d → ℕ) : ℂ :=
   (c α : ℂ) * Complex.I ^ degree α
 
+/-- `principal (fourierCoeff c) m ξ` equals `Complex.I ^ m * ((principal c m ξ : ℝ) : ℂ)`. -/
 theorem principal_fourierCoeff (c : (Fin d → ℕ) → ℝ) (m : ℕ) (ξ : E) :
     principal (fourierCoeff c) m ξ = Complex.I ^ m * ((principal c m ξ : ℝ) : ℂ) := by
   unfold principal

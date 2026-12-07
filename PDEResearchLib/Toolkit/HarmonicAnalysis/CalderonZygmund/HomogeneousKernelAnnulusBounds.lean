@@ -42,8 +42,10 @@ section General
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Nontrivial E] [MeasureSpace E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure]
 
+/-- Local notation for `Module.finrank ℝ`. -/
 local notation "dim" => Module.finrank ℝ
 
+/-- `{y : E | s < ‖y‖ ∧ ‖y‖ < t}` is measurable. -/
 theorem measurableSet_openAnnulus (s t : ℝ) : MeasurableSet {y : E | s < ‖y‖ ∧ ‖y‖ < t} :=
   (measurableSet_lt measurable_const measurable_norm).inter
     (measurableSet_lt measurable_norm measurable_const)

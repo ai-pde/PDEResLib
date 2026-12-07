@@ -13,6 +13,7 @@ variable {dx dv : ℕ}
 
 /-- The weighted kinetic energy space with its own global Hilbert instances. -/
 structure PhaseSobolevSpace (I : PhaseDerivativeSet dx dv) (weight : PhaseWeight dx dv) where
+  /-- The graph data representing the weak derivatives of a phase-space Sobolev element. -/
   ofGraph : phaseSobolevGraph I weight
 
 namespace PhaseSobolevSpace

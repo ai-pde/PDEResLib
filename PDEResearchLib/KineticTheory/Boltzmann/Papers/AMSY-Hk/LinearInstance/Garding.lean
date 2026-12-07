@@ -12,9 +12,13 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped ProjectedSpace
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "E[" m "," k "]" => forwardEnergySubmodule 0 m k
 
+/-- The pivot pairing induced by the shifted operator `M • A - rate • ContinuousLinearMap.id ℝ H`.
+-/
 private def forwardPivotForm {V W H : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -23,6 +27,7 @@ private def forwardPivotForm {V W H : Type*}
   let B := M • A - rate • ContinuousLinearMap.id ℝ H
   ((ContinuousLinearMap.compL ℝ V H ℝ).flip J).comp ((innerSL ℝ).comp (B.comp L))
 
+/-- `forwardPivotForm L J A M rate u v` equals `M * ⟪A (L u), J v⟫_ℝ - rate * ⟪L u, J v⟫_ℝ`. -/
 private theorem forwardPivotForm_apply {V W H : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -45,6 +50,8 @@ def forwardLocalizedForm {s γ k : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The localized forward form is the localization pairing scaled by `M` minus the pivot pairing
+scaled by the rate. -/
 theorem forwardLocalizedForm_apply {s γ k : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hs₁ : s ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ / 2 ≤ 3 * (m₀ : ℝ))
     (R : ℕ) (hk : 0 ≤ k - 2 * m₀) (M rate : ℝ)
@@ -57,6 +64,8 @@ theorem forwardLocalizedForm_apply {s γ k : ℝ} {m₀ : ℝ≥0}
   exact forwardPivotForm_apply L (L.comp (forwardTrialToDissipation m₀ k hs₁ hγ₁))
     (forwardLocalization R hk) M rate u v
 
+/-- Assume `0 ≤ e`, `rate ≤ 1`, `q + a * z + β * j ≤ (D + C) * e`, and `(D + 1) * e ≤ a * z + M *
+χ`. Then `β * j - C * e` is bounded above by `-q + (M * χ - rate * e)`. -/
 private theorem localization_garding_arithmetic {D C a β rate M q e j z χ : ℝ}
     (he : 0 ≤ e) (hrate : rate ≤ 1)
     (hQ : q + a * z + β * j ≤ (D + C) * e)
@@ -67,6 +76,8 @@ private theorem localization_garding_arithmetic {D C a β rate M q e j z χ : �
 
 set_option maxHeartbeats 675000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- On a trial vector the localized diagonal correction splits into a localization quadratic form
+and a multiple of the squared pivot norm. -/
 private theorem forwardLocalizedForm_self_apply {s γ k : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hs₁ : s ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ / 2 ≤ 3 * (m₀ : ℝ))
     (R : ℕ) (hk : 0 ≤ k - 2 * m₀) (M rate : ℝ)
@@ -83,6 +94,7 @@ private theorem forwardLocalizedForm_self_apply {s γ k : ℝ} {m₀ : ℝ≥0}
   exact congrArg (-Q u v + ·) (hLoc.trans (congrArg
     (fun x => M * ⟪forwardLocalization R hk z, z⟫_ℝ - rate * x) hMass))
 
+/-- Assume `0 < N`, `0 ≤ β`, and `x ≤ N * E`. Then `β / N * x` is bounded above by `β * E`. -/
 private theorem scaled_energy_controls_norm {N β x E : ℝ}
     (hN : 0 < N) (hβ : 0 ≤ β) (h : x ≤ N * E) : β / N * x ≤ β * E := by
   rw [div_mul_eq_mul_div]
@@ -90,6 +102,8 @@ private theorem scaled_energy_controls_norm {N β x E : ℝ}
 
 set_option maxHeartbeats 775000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The trial-vector estimate gives the Gårding bound for the sum of the collision and localized
+forward forms. -/
 private theorem forwardGarding_at_trial {s γ k a β D N rate C M : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hs₁ : s ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ / 2 ≤ 3 * (m₀ : ℝ))
     (R : ℕ) (hk : 0 ≤ k - 2 * m₀) (hN : 0 < N) (hβ : 0 ≤ β) (hrate : rate ≤ 1)

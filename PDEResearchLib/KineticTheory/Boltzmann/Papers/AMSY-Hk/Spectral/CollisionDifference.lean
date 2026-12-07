@@ -39,6 +39,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-- The collision difference of the symmetrized product `(v, v⋆) ↦ q(v⋆) g(v) + q(v) g(v⋆)`:
@@ -57,22 +58,26 @@ integral allows infinite energy. -/
 def complexDirichletForm (K : CollisionKernel d) (g : Vel d → ℂ) : ℝ≥0∞ :=
   (1 / 4 : ℝ≥0∞) * ∫⁻ x, ‖collisionDifference g x‖ₑ ^ 2 ∂K.collisionMeasure
 
+/-- `pairDifference q` preserves addition. -/
 theorem pairDifference_add (q : Vel d → ℝ) (g h : Vel d → ℂ) :
     pairDifference q (g + h) = pairDifference q g + pairDifference q h := by
   funext x
   simp only [pairDifference, Pi.add_apply]
   ring
 
+/-- `pairDifference q` preserves scalar multiplication. -/
 theorem pairDifference_smul (q : Vel d → ℝ) (c : ℂ) (g : Vel d → ℂ) :
     pairDifference q (c • g) = c • pairDifference q g := by
   funext x
   simp only [pairDifference, Pi.smul_apply, smul_eq_mul]
   ring
 
+/-- `pairDifference q (0 : Vel d → ℂ)` vanishes. -/
 theorem pairDifference_zero (q : Vel d → ℝ) : pairDifference q (0 : Vel d → ℂ) = 0 := by
   funext x
   simp [pairDifference]
 
+/-- If `q` is measurable and `g` is measurable, then `pairDifference q g` is measurable. -/
 theorem measurable_pairDifference {q : Vel d → ℝ} {g : Vel d → ℂ} (hq : Measurable q)
     (hg : Measurable g) : Measurable (pairDifference q g) := by
   have hv : Measurable fun x : Z => x.1.1 := measurable_fst.fst
@@ -87,6 +92,7 @@ theorem measurable_pairDifference {q : Vel d → ℝ} {g : Vel d → ℂ} (hq : 
   exact (((hQ _ hs).mul (hg.comp hp)).add ((hQ _ hp).mul (hg.comp hs))).sub
     (((hQ _ hw).mul (hg.comp hv)).add ((hQ _ hv).mul (hg.comp hw)))
 
+/-- `fun v : Vel d => Real.sqrt (stdMaxwellian d v)` is measurable. -/
 theorem measurable_sqrt_stdMaxwellian : Measurable fun v : Vel d => Real.sqrt (stdMaxwellian d v) :=
   (continuous_maxwellian (ρ := 1) (u := 0) (θ := 1)).sqrt.measurable
 
@@ -142,6 +148,8 @@ theorem ae_pairDifference_congr (K : CollisionKernel d) (q : Vel d → ℝ) {g h
 
 /-! ### The maximal operator -/
 
+/-- `collisionDifference ⇑(g + h)` agrees with `collisionDifference ⇑g + collisionDifference ⇑h`
+almost everywhere with respect to `K.collisionMeasure`. -/
 private theorem collisionDifference_coeFn_add (K : CollisionKernel d)
     (g h : GaussianVelocitySpace d) :
     collisionDifference ⇑(g + h) =ᵐ[K.collisionMeasure]
@@ -152,6 +160,8 @@ private theorem collisionDifference_coeFn_add (K : CollisionKernel d)
   rw [hx, pairDifference_add]
   rfl
 
+/-- `collisionDifference ⇑(c • g)` agrees with `c • collisionDifference ⇑g` almost everywhere with
+respect to `K.collisionMeasure`. -/
 private theorem collisionDifference_coeFn_smul (K : CollisionKernel d) (c : ℂ)
     (g : GaussianVelocitySpace d) :
     collisionDifference ⇑(c • g) =ᵐ[K.collisionMeasure] c • collisionDifference ⇑g := by
@@ -177,6 +187,8 @@ def collisionDifferenceDomain (K : CollisionKernel d) :
   smul_mem' c g hg := by
     exact (hg.const_smul c).ae_eq (collisionDifference_coeFn_smul K c g).symm
 
+/-- `g` belongs to `collisionDifferenceDomain K` if and only if `collisionDifference (g : Vel d →
+ℂ)` belongs to $L^2$ with respect to `K.collisionMeasure`. -/
 theorem mem_collisionDifferenceDomain {K : CollisionKernel d} {g : GaussianVelocitySpace d} :
     g ∈ collisionDifferenceDomain K ↔
       MemLp (collisionDifference (g : Vel d → ℂ)) 2 K.collisionMeasure :=
@@ -199,10 +211,13 @@ def collisionDifferenceOp (K : CollisionKernel d) :
         rw [← MemLp.toLp_const_smul]
         exact MemLp.toLp_congr _ _ (collisionDifference_coeFn_smul K c g) }
 
+/-- `(collisionDifferenceOp K).domain` equals `collisionDifferenceDomain K`. -/
 theorem collisionDifferenceOp_domain (K : CollisionKernel d) :
     (collisionDifferenceOp K).domain = collisionDifferenceDomain K :=
   rfl
 
+/-- The underlying function of `collisionDifferenceOp K g` agrees with `fun x => (1 / 2 : ℂ) *
+collisionDifference (g : Vel d → ℂ) x` almost everywhere with respect to `K.collisionMeasure`. -/
 theorem coeFn_collisionDifferenceOp (K : CollisionKernel d)
     (g : (collisionDifferenceOp K).domain) :
     ⇑(collisionDifferenceOp K g) =ᵐ[K.collisionMeasure]
@@ -234,6 +249,7 @@ theorem norm_collisionDifferenceOp_sq (K : CollisionKernel d)
     ‖collisionDifferenceOp K g‖ ^ 2 = (complexDirichletForm K (g : Vel d → ℂ)).toReal := by
   rw [← enorm_collisionDifferenceOp_sq, ENNReal.toReal_pow, toReal_enorm]
 
+/-- `complexDirichletForm K (g : Vel d → ℂ)` is finite. -/
 theorem complexDirichletForm_ne_top (K : CollisionKernel d)
     (g : (collisionDifferenceOp K).domain) :
     complexDirichletForm K (g : Vel d → ℂ) ≠ ⊤ := by

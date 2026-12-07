@@ -15,9 +15,13 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+/-- The unit sphere centered at the origin of `X`. -/
 local notation "S(" X ")" => sphere (0 : X) 1
+/-- Local notation for `WithLp 2 (ℝ × X)`. -/
 local notation "L(" X ")" => WithLp 2 (ℝ × X)
 
+/-- The nonnegative integral on the Euclidean product splits into radial, polar-angle, and
+spherical integrals. -/
 private theorem lintegral_withLp_prod_eq_polar [Nontrivial E]
     {F : L(E) → ℝ≥0∞} (hF : Measurable F) :
     let m := Module.finrank ℝ E
@@ -179,6 +183,7 @@ noncomputable def unitAxisIsometry {e : E} (he : ‖e‖ = 1) :
     (LinearIsometryEquiv.refl ℝ _)).trans (ℝ ∙ e).orthogonalDecomposition.symm
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `‖e‖ = 1`, then `unitAxisIsometry he (WithLp.toLp 2 (t, y))` equals `t • e + (y : E)`. -/
 @[simp]
 theorem unitAxisIsometry_toLp {e : E} (he : ‖e‖ = 1) (t : ℝ) (y : (ℝ ∙ e)ᗮ) :
     unitAxisIsometry he (WithLp.toLp 2 (t, y)) = t • e + (y : E) := by

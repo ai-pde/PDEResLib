@@ -85,9 +85,11 @@ def phiLin : (Idx → ℝ) →ₗ[ℝ] Vel 3 × Vel 3 where
 /-- The coordinate map `ℝ^{Fin 3 ⊕ Fin 3} → ℝ³ × ℝ³`. -/
 def phi : (Idx → ℝ) →L[ℝ] Vel 3 × Vel 3 := LinearMap.toContinuousLinearMap phiLin
 
+/-- `phi z` equals `(WithLp.toLp 2 fun i => z (.inl i), WithLp.toLp 2 fun i => z (.inr i))`. -/
 theorem phi_apply (z : Idx → ℝ) :
     phi z = (WithLp.toLp 2 fun i => z (.inl i), WithLp.toLp 2 fun i => z (.inr i)) := rfl
 
+/-- `phi` pushes `volume` forward to `volume`. -/
 theorem measurePreserving_phi : MeasurePreserving phi volume volume := by
   have e : (phi : (Idx → ℝ) → Vel 3 × Vel 3) =
       Prod.map (WithLp.toLp 2) (WithLp.toLp 2) ∘ MeasurableEquiv.sumPiEquivProdPi fun _ => ℝ :=
@@ -99,12 +101,15 @@ theorem measurePreserving_phi : MeasurePreserving phi volume volume := by
 /-- The coordinate directions. -/
 def ed (k : Idx) : Vel 3 × Vel 3 := phi (Pi.single k 1)
 
+/-- `ed (.inl i)` equals `eX i`. -/
 theorem ed_inl (i : Fin 3) : ed (.inl i) = eX i := by
   refine Prod.ext ?_ ?_ <;> ext j <;> simp [ed, phi_apply, eX, Pi.single_apply]
 
+/-- `ed (.inr i)` equals `eV i`. -/
 theorem ed_inr (i : Fin 3) : ed (.inr i) = eV i := by
   refine Prod.ext ?_ ?_ <;> ext j <;> simp [ed, phi_apply, eV, Pi.single_apply]
 
+/-- `dirList α β` equals `(idxList α β).map ed`. -/
 theorem dirList_eq (α β : Fin 3 → ℕ) : dirList α β = (idxList α β).map ed := by
   simp [dirList, idxList, List.map_append, List.map_replicate, ed_inl, ed_inr]
 
@@ -112,6 +117,7 @@ theorem dirList_eq (α β : Fin 3 → ℕ) : dirList α β = (idxList α β).map
 
 /-! ### Unit cubes in phase space -/
 
+/-- If `∀ i, |a i - b i| ≤ 1`, then the norm of `a - b` is bounded above by `2`. -/
 theorem norm_sub_le_two {a b : Vel 3} (h : ∀ i, |a i - b i| ≤ 1) : ‖a - b‖ ≤ 2 := by
   have hs : ∀ i, ‖(a - b) i‖ ^ 2 ≤ 1 := fun i => by
     rw [PiLp.sub_apply, Real.norm_eq_abs]; exact pow_le_one₀ (abs_nonneg _) (h i)
@@ -119,16 +125,19 @@ theorem norm_sub_le_two {a b : Vel 3} (h : ∀ i, |a i - b i| ≤ 1) : ‖a - b�
   refine Real.sqrt_le_iff.2 ⟨by norm_num, ?_⟩
   rw [Fin.sum_univ_three]; linarith [hs 0, hs 1, hs 2]
 
+/-- If `y ∈ Icc z (z + 1)`, then the absolute value of `y k - z k` is bounded above by `1`. -/
 theorem abs_sub_le_one_of_mem {z y : Idx → ℝ} (hy : y ∈ Icc z (z + 1)) (k : Idx) :
     |y k - z k| ≤ 1 := by
   have h1 : z k ≤ y k := hy.1 k
   have h2 : y k ≤ z k + 1 := hy.2 k
   rw [abs_le]; constructor <;> linarith
 
+/-- If `y ∈ Icc z (z + 1)`, then the norm of `(phi y).1 - (phi z).1` is bounded above by `2`. -/
 theorem norm_fst_sub_le {z y : Idx → ℝ} (hy : y ∈ Icc z (z + 1)) :
     ‖(phi y).1 - (phi z).1‖ ≤ 2 :=
   norm_sub_le_two fun i => by simpa [phi_apply] using abs_sub_le_one_of_mem hy (.inl i)
 
+/-- If `y ∈ Icc z (z + 1)`, then the norm of `(phi y).2 - (phi z).2` is bounded above by `2`. -/
 theorem norm_snd_sub_le {z y : Idx → ℝ} (hy : y ∈ Icc z (z + 1)) :
     ‖(phi y).2 - (phi z).2‖ ≤ 2 :=
   norm_sub_le_two fun i => by simpa [phi_apply] using abs_sub_le_one_of_mem hy (.inr i)
@@ -136,6 +145,7 @@ theorem norm_snd_sub_le {z y : Idx → ℝ} (hy : y ∈ Icc z (z + 1)) :
 /-- The coordinates of `(X, V)`. -/
 def coords (X V : Vel 3) : Idx → ℝ := Sum.elim (fun i => X i) (fun i => V i)
 
+/-- `phi (coords X V)` equals `(X, V)`. -/
 theorem phi_coords (X V : Vel 3) : phi (coords X V) = (X, V) := by
   refine Prod.ext ?_ ?_ <;> ext i <;> simp [phi_apply, coords]
 

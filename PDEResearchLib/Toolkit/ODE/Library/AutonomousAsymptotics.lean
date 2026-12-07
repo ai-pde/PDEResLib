@@ -120,7 +120,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A global flow of `F` in the ODE sense: `φ 0 = id` and `∂_t φ_t(x) = F (φ_t x)`. -/
 structure IsGlobalFlow (F : E → E) (φ : ℝ → E → E) : Prop where
+  /-- For every `x`, `φ 0 x` equals `x`. -/
   init : ∀ x, φ 0 x = x
+  /-- For every `t x`, the derivative of `fun s => φ s x` at `t` is `F (φ t x)`. -/
   hasDerivAt : ∀ t x, HasDerivAt (fun s => φ s x) (F (φ t x)) t
 
 /-- **Global existence**: a globally Lipschitz field on a complete space has a global flow. -/

@@ -96,6 +96,7 @@ theorem neumann_compatibility_general (hΩ : IsOpen Ω) (hb : IsBounded Ω)
 noncomputable def northPole : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 2 1
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- `Δ (fun y => ⟪e, y⟫) x` vanishes. -/
 theorem laplacian_inner_const (e x : E) : Δ (fun y => ⟪e, y⟫) x = 0 := by
   rw [← PDEResLib.trace_fderiv_gradient_eq_laplacian (u := fun y : E => ⟪e, y⟫)
     (innerSL ℝ e).contDiff.contDiffAt]
@@ -104,6 +105,7 @@ theorem laplacian_inner_const (e x : E) : Δ (fun y => ⟪e, y⟫) x = 0 := by
   rw [this, fderiv_fun_const]
   simp
 
+/-- The norm of `northPole` equals one. -/
 theorem norm_northPole : ‖northPole‖ = 1 := by
   simp [northPole]
 

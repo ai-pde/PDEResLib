@@ -10,7 +10,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The spatial Gaussian Hilbert space. -/
 local notation "G₂" => GaussianSpatialSpace
+/-- The Gaussian velocity space in dimension three. -/
 local notation "V" => GaussianVelocitySpace 3
 
 set_option maxHeartbeats 850000
@@ -25,6 +27,7 @@ theorem weightedMacroPart_eq_zero_of_hasZeroHydroMoments {m₀ : ℝ≥0} {k : �
   rw [weightedMacroPart_apply]
   simp [h]
 
+/-- If `a ≠ none`, then `(gaussianSpatialMacroProj u).component a` vanishes. -/
 private theorem gaussianSpatialMacroProj_component_eq_zero (u : G₂)
     {a : SpatialDerivative} (ha : a ≠ none) : (gaussianSpatialMacroProj u).component a = 0 := by
   have hs : a.symbol 0 = 0 := by
@@ -49,6 +52,8 @@ private theorem gaussianSpatialMacroProj_component_eq_zero (u : G₂)
       · exact if_neg hn
     _ = torusModeCoeff V n 0 := (map_zero (torusModeCoeff V n)).symm
 
+/-- The norm of `gaussianSpatialMacroProj u` equals the norm of `(gaussianSpatialMacroProj
+u).component none`. -/
 private theorem norm_gaussianSpatialMacroProj_eq (u : G₂) :
     ‖gaussianSpatialMacroProj u‖ = ‖(gaussianSpatialMacroProj u).component none‖ := by
   let x := gaussianSpatialMacroProj u

@@ -17,8 +17,11 @@ abbrev PhaseComponents (I : PhaseDerivativeSet dx dv) :=
 
 /-- A coordinate derivative with a target in the admissible index family. -/
 structure PhaseDerivativeStep (I : PhaseDerivativeSet dx dv) where
+  /-- The multi-index before taking one more coordinate derivative. -/
   index : PhaseMultiIndex dx dv
+  /-- The position or velocity coordinate in which the derivative is taken. -/
   direction : Fin dx ⊕ Fin dv
+  /-- `index + Pi.single direction 1` belongs to `I.indices`. -/
   target_mem : index + Pi.single direction 1 ∈ I.indices
 
 namespace PhaseDerivativeStep

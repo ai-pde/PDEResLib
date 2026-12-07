@@ -58,12 +58,15 @@ section Cutoff
 
 open scoped ContDiff
 
+/-- The absolute value of `cutoffFn R x` is bounded above by `1`. -/
 theorem abs_cutoffFn_le (R : ℝ) (x : Sp n) : |cutoffFn R x| ≤ 1 := by
   unfold cutoffFn
   rw [abs_le]
   exact ⟨by linarith [EuclideanBallCutoff.cutoff_nonneg (0 : Sp n) (2 * R) x],
     EuclideanBallCutoff.cutoff_le_one (0 : Sp n) (2 * R) x⟩
 
+/-- If `0 < R`, then the topological support of `cutoffFn (n := n) R` is contained in
+`Metric.closedBall 0 (3 * R)`. -/
 theorem tsupport_cutoffFn_subset {R : ℝ} (hR : 0 < R) :
     tsupport (cutoffFn (n := n) R) ⊆ Metric.closedBall 0 (3 * R) := by
   refine closure_minimal (fun x hx => ?_) Metric.isClosed_closedBall
@@ -222,6 +225,7 @@ theorem norm_cutSys_A_le (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular C) 
     positivity
 
 
+/-- If `S.Regular C`, then the norm of `(S.cutSys R).B x` is bounded above by `C`. -/
 theorem norm_cutSys_B_le (S : SymmetricSystem n m) {C : ℝ} (hS : S.Regular C) (R : ℝ)
     (x : Sp n) : ‖(S.cutSys R).B x‖ ≤ C := by
   change ‖cutoffFn R x • S.B x‖ ≤ C
@@ -405,14 +409,19 @@ section Glue
 /-- The `L²` class of a test function. -/
 def tL (U : 𝓓((⊤ : Opens (Sp n)), St m)) : L2 n m := testToLp (isTest_testFunction U)
 
+/-- `toL2one k (ofTestFunction U : Hk n m k)` equals `tL U`. -/
 theorem toL2one_ofTest_eq (k : ℕ) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     toL2one k (ofTestFunction U : Hk n m k) = tL U :=
   toL2one_ofTestFunction k U
 
+/-- `hkInner 0 (ContinuousWeight.one (⊤ : Opens (Sp n))) U V` is the integral `∫ x, ⟪U x, V x⟫_ℂ`.
+-/
 theorem hkInner_zero_one (U V : Sp n → St m) :
     hkInner 0 (ContinuousWeight.one (⊤ : Opens (Sp n))) U V = ∫ x, ⟪U x, V x⟫_ℂ := by
   simp [hkInner]
 
+/-- If `0 < ε`, then `moll k ε (ofTestFunction U : Hk n m k)` equals `ofTestFunction (mollT hε
+U)`. -/
 theorem moll_ofTest_eq (k : ℕ) {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     moll k ε (ofTestFunction U : Hk n m k) = ofTestFunction (mollT hε U) := by
   rw [moll_eq k hε, testOp_ofTest _ (isBdd_mollT k hε)]
@@ -425,6 +434,9 @@ theorem integral_inner_mollT {ε : ℝ} (hε : 0 < ε) (U V : 𝓓((⊤ : Opens 
   rwa [moll_ofTest_eq, moll_ofTest_eq, inner_ofTestFunction_eq_hkInner,
     inner_ofTestFunction_eq_hkInner, hkInner_zero_one, hkInner_zero_one] at h
 
+/-- Assume `0 < ε` and `∀ u, inclusion ℂ (volume : Measure (Sp n)) (ContinuousWeight.one (⊤ :
+Opens (Sp n))) 2 (St m) (Nat.le_succ k) (M u) = moll k ε u`. Then `M (ofTestFunction U)` equals
+`ofTestFunction (mollT hε U)`. -/
 theorem mollUp_ofTest {k : ℕ} {ε : ℝ} (hε : 0 < ε) {M : Hk n m k →L[ℂ] Hk n m (k + 1)}
     (hM : ∀ u, inclusion ℂ (volume : Measure (Sp n)) (ContinuousWeight.one (⊤ : Opens (Sp n)))
       2 (St m) (Nat.le_succ k) (M u) = moll k ε u) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
@@ -582,6 +594,8 @@ section Reg
 def regOp (T : SymmetricSystem n m) (k : ℕ) {ε : ℝ} (hε : 0 < ε) : Hk n m k →L[ℂ] Hk n m k :=
   moll k ε ∘L (testOp (k + 1) k T.opTest ∘L (exists_moll_up (n := n) (m := m) k hε).choose)
 
+/-- If `0 < ε`, then `T.regOp k hε (ofTestFunction U)` equals `moll k ε (ofTestFunction (T.opTest
+(mollT hε U)))`. -/
 theorem regOp_ofTest' (T : SymmetricSystem n m) (k : ℕ)
     (h : IsBdd (n := n) (m := m) (k + 1) k T.opTest) {ε : ℝ} (hε : 0 < ε)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
@@ -589,6 +603,8 @@ theorem regOp_ofTest' (T : SymmetricSystem n m) (k : ℕ)
   simp only [regOp, ContinuousLinearMap.comp_apply]
   rw [mollUp_ofTest hε (exists_moll_up k hε).choose_spec, testOp_ofTest _ h]
 
+/-- If `0 < ε`, then `T.regOp k hε (ofTestFunction U)` equals `ofTestFunction (mollT hε (T.opTest
+(mollT hε U)))`. -/
 theorem regOp_ofTest (T : SymmetricSystem n m) (k : ℕ)
     (h : IsBdd (n := n) (m := m) (k + 1) k T.opTest) {ε : ℝ} (hε : 0 < ε)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
@@ -638,17 +654,22 @@ section Conv
 /-- The mollification parameters `εₙ = 1/(N+1)`. -/
 def epsN (N : ℕ) : ℝ := 1 / ((N : ℝ) + 1)
 
+/-- `epsN N` is positive. -/
 theorem epsN_pos (N : ℕ) : 0 < epsN N := by unfold epsN; positivity
 
+/-- `epsN N` is bounded above by `1`. -/
 theorem epsN_le_one (N : ℕ) : epsN N ≤ 1 := by
   unfold epsN
   rw [div_le_one (by positivity)]
   linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
 
+/-- `epsN` tends to `𝓝[>] 0` at infinity. -/
 theorem tendsto_epsN : Tendsto epsN atTop (𝓝[>] 0) :=
   tendsto_nhdsWithin_iff.2 ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
     Eventually.of_forall epsN_pos⟩
 
+/-- If `0 < ε` and `tsupport (U : Sp n → St m) ⊆ Metric.closedBall 0 r`, then the topological
+support of `(mollT hε U : Sp n → St m)` is contained in `Metric.closedBall 0 (r + ε)`. -/
 theorem tsupport_mollT_subset {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens (Sp n)), St m)) {r : ℝ}
     (hr : tsupport (U : Sp n → St m) ⊆ Metric.closedBall 0 r) :
     tsupport (mollT hε U : Sp n → St m) ⊆ Metric.closedBall 0 (r + ε) := by
@@ -777,6 +798,9 @@ section Closure
 
 variable (S : SymmetricSystem n m)
 
+/-- There exists `U : 𝓓((⊤ : Opens (Sp n)), St m)` such that `(x : WeightedWkpSpace (volume :
+Measure (Sp n)) w 2 k (St m))` equals `ofTestFunction U` and `S.preOpHk k w x` equals
+`ofTestFunction (S.opTest U)`. -/
 theorem exists_ofTest_of_domain {k : ℕ} {w : ContinuousWeight (⊤ : Opens (Sp n))}
     (x : (S.preOpHk k w).domain) :
     ∃ U : 𝓓((⊤ : Opens (Sp n)), St m),
@@ -791,6 +815,8 @@ def weakGraphHk (k : ℕ) : Set (Hk n m k × Hk n m k) :=
   {p | ∀ φ : 𝓓((⊤ : Opens (Sp n)), St m),
     ⟪toL2one k p.2, tL φ⟫_ℂ = ⟪toL2one k p.1, tL (S.adjoint.opTest φ)⟫_ℂ}
 
+/-- `((S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).graph.topologicalClosure : Set (Hk n
+m k × Hk n m k))` is contained in `S.weakGraphHk k`. -/
 theorem closure_graph_preOpHk_subset (k : ℕ) :
     ((S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).graph.topologicalClosure :
       Set (Hk n m k × Hk n m k)) ⊆ S.weakGraphHk k := by
@@ -805,6 +831,7 @@ theorem closure_graph_preOpHk_subset (k : ℕ) :
       (((toL2one k).continuous.comp continuous_snd).inner continuous_const)
       (((toL2one k).continuous.comp continuous_fst).inner continuous_const)
 
+/-- The unweighted Sobolev preoperator of the symmetric system is closable. -/
 theorem isClosable_preOpHk (k : ℕ) :
     (S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).IsClosable := by
   refine ⟨(S.preOpHk k (ContinuousWeight.one (⊤ : Opens (Sp n)))).graph.topologicalClosure
@@ -818,6 +845,8 @@ theorem isClosable_preOpHk (k : ℕ) :
   change ⟪tL hψ.toTestFunction, toL2one k x.2⟫_ℂ = 0
   rw [← inner_conj_symm, h1, map_zero]
 
+/-- The real part of the symmetric preoperator's diagonal pairing is bounded above by the growth
+rate times the squared Sobolev norm. -/
 private theorem re_inner_preOpHk_le {k : ℕ} {ω : ℝ}
     (hω : ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
       RCLike.re (hkInner k (ContinuousWeight.one (⊤ : Opens (Sp n))) (S.op (U : Sp n → St m))
@@ -830,6 +859,7 @@ private theorem re_inner_preOpHk_le {k : ℕ} {ω : ℝ}
   rw [hU1, hU2, inner_ofTestFunction_eq_hkInner, norm_sq_ofTestFunction_eq_hkNormSq]
   exact hω U
 
+/-- `{p : Hk n m k × Hk n m k | RCLike.re ⟪p.2, p.1⟫_ℂ ≤ ω * ‖p.1‖ ^ 2}` is closed. -/
 private theorem isClosed_setOf_re_inner_le {k : ℕ} (ω : ℝ) :
     IsClosed {p : Hk n m k × Hk n m k | RCLike.re ⟪p.2, p.1⟫_ℂ ≤ ω * ‖p.1‖ ^ 2} :=
   isClosed_le (RCLike.continuous_re.comp ((continuous_snd : Continuous (fun p : Hk n m k × Hk n m k => p.2)).inner
@@ -883,12 +913,16 @@ theorem le_norm_smul_sub_of_re_inner_le {E : Type*} [NormedAddCommGroup E]
 
 /-! ### The range condition and generation -/
 
+/-- If `0 ≤ C`, then `‖S.A j x‖ * ‖fderiv ℝ (ContinuousWeight.one (⊤ : Opens (Sp n))) x‖` is
+bounded above by `C * (ContinuousWeight.one (⊤ : Opens (Sp n))) x`. -/
 theorem hW_one (S : SymmetricSystem n m) {C : ℝ} (hC : 0 ≤ C) (j : Fin n) (x : Sp n) :
     ‖S.A j x‖ * ‖fderiv ℝ (ContinuousWeight.one (⊤ : Opens (Sp n))) x‖ ≤
       C * (ContinuousWeight.one (⊤ : Opens (Sp n))) x := by
   have h : (⇑(ContinuousWeight.one (⊤ : Opens (Sp n))) : Sp n → ℝ) = fun _ => 1 := rfl
   simp [h, hC]
 
+/-- `(ContinuousWeight.one (⊤ : Opens (Sp n)) : Sp n → ℝ)` is of differentiability order `((⊤ :
+ℕ∞) : WithTop ℕ∞)`. -/
 theorem contDiff_one_weight :
     ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (ContinuousWeight.one (⊤ : Opens (Sp n)) : Sp n → ℝ) :=
   contDiff_const

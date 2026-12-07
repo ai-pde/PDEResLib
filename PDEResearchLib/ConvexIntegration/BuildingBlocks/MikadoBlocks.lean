@@ -38,20 +38,26 @@ variable {a b : ℝ}
 noncomputable def mikadoQuad (P : Profile) (a b μ : ℝ) (j : Fin d) (y : Fin d → ℝ) : ℝ :=
   μ ^ a * μ ^ b * pipe P μ j y ^ 2
 
+/-- `mikadoDensity P a μ j y • mikadoField P b μ j y` equals `mikadoQuad P a b μ j y • unitVec j`.
+-/
 theorem mikadoDensity_smul_mikadoField (j : Fin d) (y : Fin d → ℝ) :
     mikadoDensity P a μ j y • mikadoField P b μ j y = mikadoQuad P a b μ j y • unitVec j := by
   simp only [mikadoDensity, mikadoField, mikadoQuad, smul_smul]
   ring_nf
 
+/-- If `2 ≤ μ`, then `mikadoQuad P a b μ j` is smooth. -/
 theorem contDiff_mikadoQuad (hμ : 2 ≤ μ) (j : Fin d) : ContDiff ℝ ∞ (mikadoQuad P a b μ j) :=
   contDiff_const.mul ((contDiff_pipe P hμ j).pow 2)
 
+/-- `mikadoQuad P a b μ j` is periodic. -/
 theorem isPeriodic_mikadoQuad (j : Fin d) : IsPeriodic (mikadoQuad P a b μ j) :=
   fun m x => by simp only [mikadoQuad, IsPeriodic.pipe P μ j m x]
 
+/-- If `0 ≤ μ`, then `mikadoQuad P a b μ j y` is nonnegative. -/
 theorem mikadoQuad_nonneg (hμ : 0 ≤ μ) (j : Fin d) (y : Fin d → ℝ) : 0 ≤ mikadoQuad P a b μ j y :=
   mul_nonneg (mul_nonneg (Real.rpow_nonneg hμ _) (Real.rpow_nonneg hμ _)) (sq_nonneg _)
 
+/-- `mikadoQuad P a b μ j (y + s • unitVec j)` equals `mikadoQuad P a b μ j y`. -/
 theorem mikadoQuad_add_smul_unitVec (j : Fin d) (y : Fin d → ℝ) (s : ℝ) :
     mikadoQuad P a b μ j (y + s • unitVec j) = mikadoQuad P a b μ j y := by
   simp only [mikadoQuad, pipe_add_smul_unitVec]
@@ -72,6 +78,8 @@ theorem integral_mikadoQuad (hμ : 2 ≤ μ) (hab : a + b = d - 1) (hd : 1 ≤ d
   simp only [Pi.smul_apply, smul_eq_mul, unitVec_apply, if_true, mul_one] at h2
   exact h2.symm
 
+/-- Assume `2 ≤ μ`, `a + b = d - 1`, `1 ≤ d`, and `l ≠ 0`. Then `∫ y, mikadoQuad P a b μ j ((l :
+ℝ) • y) ∂(vol (Fin d))` equals one. -/
 theorem integral_mikadoQuad_nsmul (hμ : 2 ≤ μ) (hab : a + b = d - 1) (hd : 1 ≤ d) {l : ℕ}
     (hl : l ≠ 0) (j : Fin d) :
     ∫ y, mikadoQuad P a b μ j ((l : ℝ) • y) ∂(vol (Fin d)) = 1 := by
@@ -81,6 +89,8 @@ theorem integral_mikadoQuad_nsmul (hμ : 2 ≤ μ) (hab : a + b = d - 1) (hd : 1
       (contDiff_mikadoQuad P hμ j).continuous.aestronglyMeasurable hl]
   exact integral_mikadoQuad P hμ hab hd j
 
+/-- Assume `2 ≤ μ`, `a + b = d - 1`, `1 ≤ d`, and `l ≠ 0`. Then `∫ y, (mikadoQuad P a b μ j ((l :
+ℝ) • y) - 1) ∂(vol (Fin d))` vanishes. -/
 theorem integral_mikadoQuad_nsmul_sub_one (hμ : 2 ≤ μ) (hab : a + b = d - 1) (hd : 1 ≤ d)
     {l : ℕ} (hl : l ≠ 0) (j : Fin d) :
     ∫ y, (mikadoQuad P a b μ j ((l : ℝ) • y) - 1) ∂(vol (Fin d)) = 0 := by
@@ -167,11 +177,15 @@ theorem integral_mikadoDensity_nsmul (hd : 2 ≤ d) (hμ : 2 ≤ μ) {l : ℕ} (
       (contDiff_mikadoDensity P hμ a j).continuous.aestronglyMeasurable hl]
   exact integral_density P hd hμ j
 
+/-- If `2 ≤ μ`, then the partial derivative of `mikadoDensity P a μ j` in direction `i` equals `(μ
+^ a) • pd i (pipe P μ j)`. -/
 theorem pd_mikadoDensity (hμ : 2 ≤ μ) (i j : Fin d) :
     pd i (mikadoDensity P a μ j) = (μ ^ a) • pd i (pipe P μ j) := by
   have : mikadoDensity P a μ j = (μ ^ a) • pipe P μ j := by funext x; simp [mikadoDensity]
   rw [this, pd_const_smul ((contDiff_pipe P hμ j).differentiable (by simp))]
 
+/-- If `2 ≤ μ`, then the partial derivative of `mikadoDensity P a μ j` in direction `j` vanishes.
+-/
 theorem pd_mikadoDensity_self (hμ : 2 ≤ μ) (j : Fin d) : pd j (mikadoDensity P a μ j) = 0 := by
   rw [pd_mikadoDensity P hμ j j, pd_pipe_self P hμ j, smul_zero]
 
@@ -179,6 +193,7 @@ theorem pd_mikadoDensity_self (hμ : 2 ≤ μ) (j : Fin d) : pd j (mikadoDensity
 noncomputable def pipeDerivConst (n : ℕ) (r : ℝ) : ℝ :=
   (∫ s, |deriv P.φ s| ^ r) ^ (1 / r) * (∫ s, |P.φ s| ^ r) ^ (((n : ℝ) - 1) / r)
 
+/-- `pipeDerivConst P n r` is nonnegative. -/
 theorem pipeDerivConst_nonneg (n : ℕ) (r : ℝ) : 0 ≤ pipeDerivConst P n r :=
   mul_nonneg (Real.rpow_nonneg (integral_nonneg fun _ => Real.rpow_nonneg (abs_nonneg _) _) _)
     (Real.rpow_nonneg (integral_nonneg fun _ => Real.rpow_nonneg (abs_nonneg _) _) _)

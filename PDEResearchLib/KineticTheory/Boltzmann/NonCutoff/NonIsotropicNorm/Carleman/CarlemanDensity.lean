@@ -19,6 +19,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann
 
+/-- Assume `0 < x`, `x ≤ y`, and `y ≤ 2 * x`. Then `x ^ p` is bounded above by `2 ^ |p| * y ^ p`
+and `y ^ p` is bounded above by `2 ^ |p| * x ^ p`. -/
 private theorem rpow_pair_compare {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) (hyx : y ≤ 2 * x)
     (p : ℝ) : x ^ p ≤ 2 ^ |p| * y ^ p ∧ y ^ p ≤ 2 ^ |p| * x ^ p := by
   have hy := hx.trans_le hxy

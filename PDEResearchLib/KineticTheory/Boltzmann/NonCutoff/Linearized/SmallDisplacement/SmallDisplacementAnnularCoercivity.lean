@@ -12,8 +12,11 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
+/-- The annular squared test is controlled by the collision test difference and an outgoing
+contribution on the displacement window. -/
 private theorem annular_sq_le_difference_add_outgoing (q θ₀ R : ℝ) (hR : 1 ≤ R)
     {g : Vel d → ℝ} (hg : Measurable g) (hs : ∀ v : Vel d, ‖v‖ ≤ 4 * R + 1 → g v = 0) :
     (∫⁻ x : Z, (if ‖x.1.2‖ ≤ 1 then

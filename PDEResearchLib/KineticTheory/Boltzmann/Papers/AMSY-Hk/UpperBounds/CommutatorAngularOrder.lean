@@ -14,6 +14,8 @@ open NonCutoff
 
 variable {d : ℕ}
 
+/-- If `0 < q` and `0 < x`, then `(∫⁻ t in Ioc 0 x, ENNReal.ofReal (t ^ (q - 1)))` equals the
+nonnegative extended-real value of `x ^ q / q`. -/
 private theorem lintegral_Ioc_rpow_of_pos {q x : ℝ} (hq : 0 < q) (hx : 0 < x) :
     (∫⁻ t in Ioc 0 x, ENNReal.ofReal (t ^ (q - 1))) =
       ENNReal.ofReal (x ^ q / q) := by

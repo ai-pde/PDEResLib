@@ -44,6 +44,7 @@ namespace Mollifier
 
 variable {d : ℕ+}
 
+/-- Local notation for `(Fin d → ℝ)`. -/
 local notation "X" => (Fin d → ℝ)
 
 end Mollifier

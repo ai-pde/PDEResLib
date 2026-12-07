@@ -161,21 +161,32 @@ end Library
 namespace Library
 open MeasureTheory ENNReal Filter Topology NNReal
 variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
+/-- A Galerkin basis for the homogeneous Dirichlet energy space, orthonormal in $L^2$ and
+orthogonal in $H^1$. -/
 structure GalerkinBasis (d : ℕ+) (U : Set (Fin d → ℝ)) (hU : IsOpen U) where
 
+  /-- The sequence of Galerkin trial functions with homogeneous Dirichlet boundary data. -/
   w : ℕ → H1U0 d U hU
+  /-- The family `(fun k : ℕ => WkpU.toLp (w k).val)` is orthonormal over `ℝ`. -/
   orthonormal_L2 :
     Orthonormal ℝ (fun k : ℕ => WkpU.toLp (w k).val)
+  /-- For every `{k j : ℕ}`, if `k` differs from `j`, then `inner ℝ (w k) (w j)` equals `(0 : ℝ)`.
+  -/
   orthogonal_H1 :
     ∀ {k j : ℕ}, k ≠ j → inner ℝ (w k) (w j) = (0 : ℝ)
+  /-- `(Submodule.span ℝ (Set.range (fun k : ℕ => WkpU.toLp (w k).val))).topologicalClosure`
+  equals `⊤`. -/
   dense_L2 :
     (Submodule.span ℝ
       (Set.range (fun k : ℕ => WkpU.toLp (w k).val))).topologicalClosure = ⊤
+  /-- `(Submodule.span ℝ (Set.range w)).topologicalClosure` equals `⊤`. -/
   dense_H1 :
     (Submodule.span ℝ (Set.range w)).topologicalClosure = ⊤
   -- The L²-orthogonal projection onto span{w₀,…,w_{m-1}} is non-expansive in the H¹ norm.
   -- (Holds for the eigenfunction basis Evans uses; not derivable from the two orthogonalities
   -- alone, so it is recorded as a defining property of the Galerkin basis.)
+  /-- For every `(m : ℕ) (v : H1U0 d U hU)`, the norm of `∑ k : Fin m, (inner ℝ (WkpU.toLp v.val)
+  (WkpU.toLp (w (k : ℕ)).val) : ℝ) • w (k : ℕ)` is bounded above by the norm of `v`. -/
   projL2_H1_le :
     ∀ (m : ℕ) (v : H1U0 d U hU),
       ‖∑ k : Fin m,
@@ -212,6 +223,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 noncomputable def GalerkinBasis.hilbertBasisL2 (G : GalerkinBasis d U hU) :
     HilbertBasis ℕ ℝ (Lp ℝ 2 (μU d U)) :=
   HilbertBasis.mk G.orthonormal_L2 (le_of_eq G.dense_L2.symm)
+/-- `G.hilbertBasisL2 k` equals `WkpU.toLp (G.w k).val`. -/
 @[simp] lemma GalerkinBasis.hilbertBasisL2_apply (G : GalerkinBasis d U hU) (k : ℕ) :
     G.hilbertBasisL2 k = WkpU.toLp (G.w k).val := by
   unfold GalerkinBasis.hilbertBasisL2

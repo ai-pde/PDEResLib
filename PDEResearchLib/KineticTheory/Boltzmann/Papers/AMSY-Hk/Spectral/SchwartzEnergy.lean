@@ -31,6 +31,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-- Power decay and a Lipschitz bound for a Schwartz function. -/
@@ -73,15 +74,19 @@ private theorem exists_schwartz_decay_lipschitz {F : Type*} [NormedAddCommGroup 
 /-- The energy weight of a pair of velocities. -/
 private def energyWeight (v w : Vel d) : ℝ := 1 + ‖v‖ ^ 2 + ‖w‖ ^ 2
 
+/-- `energyWeight v w` is positive. -/
 private theorem energyWeight_pos (v w : Vel d) : 0 < energyWeight v w := by
   unfold energyWeight
   positivity
 
+/-- If `‖σ‖ = 1`, then `energyWeight (postVel v w σ) (postVelStar v w σ)` equals `energyWeight v
+w`. -/
 private theorem energyWeight_post (v w σ : Vel d) (hσ : ‖σ‖ = 1) :
     energyWeight (postVel v w σ) (postVelStar v w σ) = energyWeight v w := by
   unfold energyWeight
   rw [add_assoc, norm_sq_postVel_add hσ, ← add_assoc]
 
+/-- `energyWeight v w` is bounded above by `(1 + ‖v‖ ^ 2) * (1 + ‖w‖ ^ 2)`. -/
 private theorem energyWeight_le_mul (v w : Vel d) :
     energyWeight v w ≤ (1 + ‖v‖ ^ 2) * (1 + ‖w‖ ^ 2) := by
   unfold energyWeight
@@ -210,6 +215,7 @@ private theorem collisionMeasure_eq_powerKernel [NeZero d] {K : CollisionKernel 
   have hz : 0 < ‖x.1.1 - x.1.2‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
   simp only [CollisionKernel.B, powerKernel, hk _ hz, abs_of_pos hz]
 
+/-- `pairDifference q φ ((v, v), σ)` vanishes. -/
 private theorem pairDifference_diag (q : Vel d → ℝ) (φ : Vel d → ℂ) (v : Vel d)
     (σ : sphere (0 : Vel d) 1) : pairDifference q φ ((v, v), σ) = 0 := by
   have h1 : postVel v v σ = v := by simp [postVel, ← two_smul ℝ v, smul_smul]

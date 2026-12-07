@@ -82,6 +82,7 @@ theorem lintegral_ofReal_le_mul_mul_mul {Z A F1 F2 : Vel 3 → ℝ} (hA0 : ∀ X
 /-! ### Single terms against the full norms (`ν ≤ 1`) -/
 
 omit hγ hc ht B Wt in
+/-- If `I ≠ ⊤`, then the nonnegative extended-real value of `√I.toReal ^ 2` equals `I`. -/
 theorem ofReal_sq_sqrt_toReal {I : ℝ≥0∞} (hI : I ≠ ⊤) : ENNReal.ofReal (√I.toReal ^ 2) = I := by
   rw [Real.sq_sqrt ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hI]
 
@@ -132,10 +133,13 @@ def Gn (B' : Background) (s : ℝ) (n : ℕ) (g : PhaseFn) (X : Vel 3) : ℝ :=
   √(PMRep.Sn B' Wt s n g X).toReal
 
 omit hγ hc ht B in
+/-- `Gn Wt B' s n g X` is nonnegative. -/
 theorem Gn_nonneg (B' : Background) (s : ℝ) (n : ℕ) (g : PhaseFn) (X : Vel 3) :
     0 ≤ Gn Wt B' s n g X := Real.sqrt_nonneg _
 
 omit hγ hc ht B in
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η`, then `PMRep.Sn B'
+Wt s n g X` is finite. -/
 theorem Sn_ne_top (B' : Background) (s : ℝ) (n : ℕ) {η : ℝ} {g : PhaseFn}
     (hg : IsPhaseRegular η g) (X : Vel 3) : PMRep.Sn B' Wt s n g X ≠ ⊤ := by
   unfold PMRep.Sn
@@ -143,6 +147,7 @@ theorem Sn_ne_top (B' : Background) (s : ℝ) (n : ℕ) {η : ℝ} {g : PhaseFn}
     (isSchwartzFn_Dab_slice Wt hg B' s p.1 p.2 X)).lt_top).ne
 
 omit hγ hc ht B in
+/-- If `g` is jointly smooth, then `Gn Wt B' s n g` is measurable. -/
 theorem measurable_Gn (B' : Background) (s : ℝ) (n : ℕ) {g : PhaseFn} (hg : Sm g) :
     Measurable (Gn Wt B' s n g) := by
   have h : Measurable fun X => PMRep.Sn B' Wt s n g X := by
@@ -182,6 +187,7 @@ theorem lint_Gn_le (B' : Background) (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ 
   exact ENNReal.ofReal_le_ofReal (Implosion.Background.CrossAux.one_le_yCoeff hν hν1 hp)
 
 omit hγ hc ht B Wt in
+/-- If `∀ i, 0 ≤ a i`, then `√(∑ i ∈ S, a i)` is bounded above by `∑ i ∈ S, √(a i)`. -/
 theorem sqrt_sum_le_sum_sqrt {ι : Type*} (S : Finset ι) (a : ι → ℝ) (ha : ∀ i, 0 ≤ a i) :
     √(∑ i ∈ S, a i) ≤ ∑ i ∈ S, √(a i) := by
   have h0 : 0 ≤ ∑ i ∈ S, √(a i) := Finset.sum_nonneg fun i _ => Real.sqrt_nonneg _
@@ -779,6 +785,9 @@ def landauYEstimates (hadm : Admissible γ B.r) (etaLow : ℝ) (h1 : etaLow < et
   nonlinear_macro' ν hν hν1 k η hk hη :=
     nonlinear_macro' hγ hc ht B Wt hadm h1 h2 ν hν hν1 hη k (by rw [kL_eq]; exact hk)
 
+/-- Assume `etaLow < etaBar B.r`, `etaBar B.r - etaLow ≤ (1 + omega γ B.r) * B.r / 2`, and
+`Admissible γ B.r`. Then `(landauYEstimates hγ hc ht B Wt hadm etaLow h1 h2).etaLow` equals
+`etaLow`. -/
 @[simp] theorem landauYEstimates_etaLow (hadm : Admissible γ B.r) (etaLow : ℝ)
     (h1 : etaLow < etaBar B.r) (h2 : etaBar B.r - etaLow ≤ (1 + omega γ B.r) * B.r / 2) :
     (landauYEstimates hγ hc ht B Wt hadm etaLow h1 h2).etaLow = etaLow := rfl

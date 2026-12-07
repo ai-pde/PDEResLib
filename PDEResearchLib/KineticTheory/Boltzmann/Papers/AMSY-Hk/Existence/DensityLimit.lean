@@ -9,6 +9,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `f` converges to `u` at infinity and `∀ j, ∀ᵐ x ∂μ, 0 ≤ M x + f j x`, then for almost every
+`x` with respect to `μ`, `M x + u x` is nonnegative. -/
 private theorem ae_add_nonneg_of_tendsto_L2 {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {f : ℕ → Lp ℝ 2 μ} {u : Lp ℝ 2 μ} {M : X → ℝ}
     (hu : Tendsto f atTop (𝓝 u)) (h : ∀ j, ∀ᵐ x ∂μ, 0 ≤ M x + f j x) :
@@ -17,6 +19,9 @@ private theorem ae_add_nonneg_of_tendsto_L2 {X : Type*} [MeasurableSpace X] {μ 
   filter_upwards [ht, ae_all_iff.mpr h] with x hx hN
   exact ge_of_tendsto' (tendsto_const_nhds.add hx) (fun n => hN (ns n))
 
+/-- Assume `f` converges to `u` at infinity and `∀ j, ∀ᵐ v : Vel 3 ∂volume, 0 ≤ stdMaxwellian 3 v
++ (velocityRepresentative (f j) v).re`. Then for almost every `v : Vel 3` with respect to
+`volume`, `stdMaxwellian 3 v + (velocityRepresentative u v).re` is nonnegative. -/
 private theorem velocity_density_nonneg_limit {w : ℝ}
     {f : ℕ → WeightedBesselPotentialSpace (Vel 3) ℂ 0 w 2}
     {u : WeightedBesselPotentialSpace (Vel 3) ℂ 0 w 2} (hu : Tendsto f atTop (𝓝 u))

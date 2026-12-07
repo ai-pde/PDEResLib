@@ -100,6 +100,7 @@ theorem two_rpow_le_of_block_ne_zero (ℓ : ℝ) {j : ℕ} {v : E} (h : χ.block
     (h1.trans (by linarith [bracket_pos v])) h2 ℓ
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `(bracket v ^ ℓ) ^ 2` equals `bracket v ^ (2 * ℓ)`. -/
 theorem sq_bracket_rpow (ℓ : ℝ) (v : E) : (bracket v ^ ℓ) ^ 2 = bracket v ^ (2 * ℓ) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
   norm_num [mul_comm]

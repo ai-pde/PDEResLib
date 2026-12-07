@@ -35,6 +35,7 @@ namespace Basis
 /-- `span {w₀, …, w_{m−1}}` in `V`. -/
 noncomputable def spanV (m : ℕ) : Submodule ℝ V := Submodule.span ℝ (Set.range fun k : Fin m => B.w k)
 
+/-- The span of the first `m` Galerkin vectors is finite dimensional. -/
 instance (m : ℕ) : FiniteDimensional ℝ (B.spanV m) :=
   FiniteDimensional.span_of_finite ℝ (Set.finite_range _)
 
@@ -44,15 +45,20 @@ noncomputable def projV (m : ℕ) : V →L[ℝ] V := (B.spanV m).starProjection
 /-- Coefficients of `projV m u` in the basis `w₀, …, w_{m−1}`. -/
 noncomputable def coeffV (m : ℕ) (u : V) : Fin m → ℝ := B.coeffH m (G.ι (B.projV m u))
 
+/-- The Galerkin sum with the energy projection coefficients equals the orthogonal projection in
+the energy space. -/
 theorem approx_coeffV (m : ℕ) (u : V) : B.approx (B.coeffV m u) = B.projV m u := by
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1
     ((B.spanV m).starProjection_apply_mem u)
   have hc' : B.approx c = B.projV m u := hc
   rw [← hc']; congr 1; funext k; rw [coeffV, ← hc']; exact B.inner_approx_w c k
 
+/-- The orthogonal Galerkin projection is contractive in the energy norm. -/
 theorem norm_projV_le (m : ℕ) (u : V) : ‖B.projV m u‖ ≤ ‖u‖ :=
   (B.spanV m).norm_starProjection_apply_le u
 
+/-- The Galerkin projections converge in the energy norm as the number of modes tends to infinity.
+-/
 theorem tendsto_projV (u : V) : Tendsto (fun m => B.projV m u) atTop (𝓝 u) := by
   refine Submodule.starProjection_tendsto_self B.spanV
     (fun n n' h => Submodule.span_mono ?_) u ?_

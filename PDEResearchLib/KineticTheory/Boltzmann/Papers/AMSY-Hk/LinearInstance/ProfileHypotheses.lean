@@ -15,12 +15,20 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace ForwardFormInstances
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "H[" m "," k "]" => forwardEnergySubmodule 0 m k
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
+/-- The space of square-integrable functions `Lp (WeightedBesselPotentialSpace.realSubmodule (Vel
+3) s w) 2 μ`. -/
 local notation "V₋[" s "," w "]" => Lp (WeightedBesselPotentialSpace.realSubmodule (Vel 3) s w) 2 μ
+/-- The space of square-integrable functions `Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ`. -/
 local notation "H₋" => Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
@@ -30,15 +38,18 @@ set_option synthInstance.maxHeartbeats 150000
 
 namespace ForwardProfileInstances
 
+/-- The action of `ℝ` by scalar multiplication on `WeightedJet.realSubmodule s m₀ k`. -/
 scoped instance (priority := 5000) profileForwardSMul (s k : ℝ) (m₀ : ℝ≥0) :
     SMul ℝ (WeightedJet.realSubmodule s m₀ k) :=
   (ProjectedSpace.instProjectedRealScalar s m₀ k).toModule.toSMul
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `[s, w]`. -/
 scoped instance (priority := 4000) profileLowerTrialNorm (s w : ℝ) :
     NormedAddCommGroup V₋[s, w] := Lp.instNormedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `[s, w]`. -/
 scoped instance (priority := 4000) profileLowerTrialScalar (s w : ℝ) :
     NormedSpace ℝ V₋[s, w] := Lp.instNormedSpace
 
@@ -48,30 +59,55 @@ open scoped ForwardProfileInstances
 
 /-- Constants in the finite-horizon energy and absorption estimates. -/
 structure FrameworkProfileConstants where
+  /-- The allowed radius in the forward profile bounds. -/
   radius : ℝ
+  /-- The exponential rate used to weight the profile in time. -/
   rate : ℝ
+  /-- The error coefficient absorbed into the supremum and dissipation estimates. -/
   small : ℝ
+  /-- The coefficient of the Gaussian energy in the absorption estimate. -/
   gaussianEnergy : ℝ
+  /-- The available coercivity constant for the forward profile estimate. -/
   coercivity : ℝ
+  /-- The constant controlling the contribution of the initial data. -/
   datum : ℝ
+  /-- The coefficient of the Gaussian dissipation bound. -/
   gaussianDissipation : ℝ
+  /-- The coefficient of the Gaussian supremum bound. -/
   gaussianSup : ℝ
+  /-- The pivot-space comparison constant, at least one. -/
   pivot : ℝ
+  /-- The growth constant in the profile estimate. -/
   growth : ℝ
+  /-- `radius` is positive. -/
   radius_pos : 0 < radius
+  /-- `rate` is positive. -/
   rate_pos : 0 < rate
+  /-- `small` is nonnegative. -/
   small_nonneg : 0 ≤ small
+  /-- `gaussianEnergy` is nonnegative. -/
   gaussianEnergy_nonneg : 0 ≤ gaussianEnergy
+  /-- `coercivity` is positive. -/
   coercivity_pos : 0 < coercivity
+  /-- `datum` is positive. -/
   datum_pos : 0 < datum
+  /-- `gaussianDissipation` is nonnegative. -/
   gaussianDissipation_nonneg : 0 ≤ gaussianDissipation
+  /-- `gaussianSup` is nonnegative. -/
   gaussianSup_nonneg : 0 ≤ gaussianSup
+  /-- `1` is bounded above by `pivot`. -/
   pivot_ge_one : 1 ≤ pivot
+  /-- `growth` is positive. -/
   growth_pos : 0 < growth
+  /-- `4 * small` is bounded above by `1`. -/
   absorb_sup : 4 * small ≤ 1
+  /-- `4 * small * gaussianEnergy` is bounded above by `coercivity`. -/
   absorb_diss : 4 * small * gaussianEnergy ≤ coercivity
+  /-- The radius at which the velocity cutoff is applied. -/
   cutoffRadius : ℕ
+  /-- The strength of the localized velocity damping. -/
   cutoffStrength : ℝ
+  /-- `cutoffStrength` is positive. -/
   cutoffStrength_pos : 0 < cutoffStrength
 
 /-- Weighted square dissipation of the polynomial trajectory on a finite horizon. -/

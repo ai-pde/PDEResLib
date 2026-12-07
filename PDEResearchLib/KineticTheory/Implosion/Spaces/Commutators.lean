@@ -462,6 +462,7 @@ theorem sibling_eq {B' : Background} (h : B.Sibling B') : B' = B.withR0 B'.R0 B'
   subst hP hχ
   rfl
 
+/-- If `x ≠ 0`, then `(n : ℝ) * x ^ (n - 1)` equals `n * x ^ n / x`. -/
 theorem natCast_mul_pow_pred {x : ℝ} (hx : x ≠ 0) (n : ℕ) :
     (n : ℝ) * x ^ (n - 1) = n * x ^ n / x := by
   rcases n with _ | n

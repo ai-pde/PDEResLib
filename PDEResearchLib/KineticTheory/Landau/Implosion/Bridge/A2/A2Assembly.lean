@@ -35,6 +35,8 @@ open FluidEquations.CompressibleEuler.Implosion.LinearStability
 def duhFn (c : ℝ → ℝ) (O : ℝ → R3 → St5) (s : ℝ) (X : R3) : St5 :=
   ∫ s' in (0 : ℝ)..s, c s' • O (s - s') X
 
+/-- If `c` is smooth and `fun q : ℝ × R3 => O q.1 q.2` is smooth, then `fun q : ℝ × R3 => duhFn c
+O q.1 q.2` is smooth. -/
 theorem contDiff_duhFn {c : ℝ → ℝ} {O : ℝ → R3 → St5} (hc : ContDiff ℝ ∞ c)
     (hO : ContDiff ℝ ∞ fun q : ℝ × R3 => O q.1 q.2) :
     ContDiff ℝ ∞ fun q : ℝ × R3 => duhFn c O q.1 q.2 := by
@@ -52,6 +54,8 @@ theorem contDiff_duhFn {c : ℝ → ℝ} {O : ℝ → R3 → St5} (hc : ContDiff
     hF.contDiffOn 0 1
   exact contDiff_fst.smul (contDiffOn_univ.1 hI)
 
+/-- If `∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → O τ X = 0`, then for every `s ∈ Icc (-T) T`, for
+every `X : R3`, if `R` is strictly less than the norm of `X`, then `duhFn c O s X` vanishes. -/
 theorem duhFn_eq_zero_far {c : ℝ → ℝ} {O : ℝ → R3 → St5} {T R : ℝ}
     (hO : ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → O τ X = 0) :
     ∀ s ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → duhFn c O s X = 0 := by
@@ -74,6 +78,9 @@ def Ufn {L N : ℕ} (O : Fin L → ℝ → R3 → St5) (Oh : Fin N → ℝ → R
     (c : Fin N → ℝ → ℝ) (s : ℝ) (X : R3) : St5 :=
   ∑ l, α l • O l s X + ∑ i, duhFn (c i) (Oh i) s X
 
+/-- Assume `∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l q.1 q.2`, `∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 =>
+Oh i q.1 q.2`, and `∀ i, ContDiff ℝ ∞ (c i)`. Then `fun q : ℝ × R3 => Ufn O Oh α c q.1 q.2` is
+smooth. -/
 theorem contDiff_Ufn {L N : ℕ} {O : Fin L → ℝ → R3 → St5} {Oh : Fin N → ℝ → R3 → St5}
     (hO : ∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l q.1 q.2)
     (hOh : ∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 => Oh i q.1 q.2) (α : Fin L → ℂ)
@@ -85,6 +92,8 @@ theorem contDiff_Ufn {L N : ℕ} {O : Fin L → ℝ → R3 → St5} {Oh : Fin N 
     ContDiff.sum fun i _ => contDiff_duhFn (hc i) (hOh i)
   exact h1.add h2
 
+/-- The coefficient field vanishes outside a common spatial ball uniformly on the compact time
+window. -/
 theorem Ufn_eq_zero_far {L N : ℕ} {O : Fin L → ℝ → R3 → St5} {Oh : Fin N → ℝ → R3 → St5}
     {T R : ℝ} (hO : ∀ l, ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → O l τ X = 0)
     (hOh : ∀ i, ∀ τ ∈ Icc (-T) T, ∀ X : R3, R < ‖X‖ → Oh i τ X = 0) (α : Fin L → ℂ)
@@ -106,6 +115,9 @@ def extC (T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))) (ψ : ℝ → ℝ)
   if 0 ≤ s then T s (ofRad h)
   else Toolkit.Calculus.borel ψ ε (fun j => (ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * k))) s
 
+/-- Assume `T.generator = (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).closure`, `ψ` is smooth, `∀ t,
+|t| ≤ 1 / 2 → ψ t = 1`, `∀ t, 1 ≤ |t| → ψ t = 0`, and `EpsOK w η hϖ h ε`. Then `extC w η hϖ k T ψ
+ε h` is continuous. -/
 theorem continuous_extC {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))}
     (hT : T.generator = (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).closure) {ψ : ℝ → ℝ}
     (hψ : ContDiff ℝ ∞ ψ) (hψ1 : ∀ t, |t| ≤ 1 / 2 → ψ t = 1) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0)
@@ -117,6 +129,9 @@ theorem continuous_extC {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))}
   simp only [pow_zero, Module.End.one_apply] at hext
   exact hext.continuous
 
+/-- Assume `2 ≤ k`, `T.generator = (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).closure`, `ψ` is
+smooth, `∀ t, 1 ≤ |t| → ψ t = 0`, and `EpsOK w η hϖ h ε`. Then `repr (extC w η hϖ k T ψ ε h s)`
+equals `orbitFn w η hϖ k T ψ ε h s`. -/
 theorem repr_extC (hk : 2 ≤ k) {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))}
     (hT : T.generator = (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).closure) {ψ : ℝ → ℝ}
     (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {h : radialTest} {ε : ℕ → ℝ}
@@ -137,24 +152,37 @@ def Yc {L N : ℕ} (T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))) (ψ : �
 structure UData (T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))) (ψ : ℝ → ℝ) {L N : ℕ}
     (φ : Fin L → radialTest) (εφ : Fin L → ℕ → ℝ) (h : Fin N → radialTest)
     (εh : Fin N → ℕ → ℝ) : Prop where
+  /-- `4` is bounded above by `k`. -/
   hk : 4 ≤ k
+  /-- `T.generator` equals `(preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).closure`. -/
   hT : T.generator = (preOpX (w.par η ϖ hϖ) (2 * k) (LERad P)).closure
+  /-- `ψ` is smooth. -/
   hψ : ContDiff ℝ ∞ ψ
+  /-- For every `t`, if the absolute value of `t` is bounded above by `1 / 2`, then `ψ t` equals
+  one. -/
   hψ1 : ∀ t, |t| ≤ 1 / 2 → ψ t = 1
+  /-- For every `t`, if `1` is bounded above by the absolute value of `t`, then `ψ t` vanishes. -/
   hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0
+  /-- For every `l`, `EpsOK w η hϖ (φ l) (εφ l)`. -/
   hεφ : ∀ l, EpsOK w η hϖ (φ l) (εφ l)
+  /-- For every `i`, `EpsOK w η hϖ (h i) (εh i)`. -/
   hεh : ∀ i, EpsOK w η hϖ (h i) (εh i)
 
 variable {T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))} {ψ : ℝ → ℝ} {L N : ℕ}
   {φ : Fin L → radialTest} {εφ : Fin L → ℕ → ℝ} {h : Fin N → radialTest}
   {εh : Fin N → ℕ → ℝ}
 
+/-- If `f` is integrable between `a` and `b` with respect to `volume`, then `repr (∫ s in a..b, f
+s) X` is the integral `∫ s in a..b, repr (f s) X`. -/
 theorem repr_apply_intervalIntegral {f : ℝ → XC (w.par η ϖ hϖ) (2 * k)} {a b : ℝ}
     (hf : IntervalIntegrable f volume a b) (X : R3) :
     repr (∫ s in a..b, f s) X = ∫ s in a..b, repr (f s) X :=
   (((evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) X).restrictScalars ℝ).intervalIntegral_comp_comm
     hf).symm
 
+/-- If `∀ i, Continuous (c i)` and `UData T ψ φ εφ h εh`, then `repr (Yc w η hϖ k T ψ φ εφ h εh α
+c s)` equals `Ufn (fun l => orbitFn w η hϖ k T ψ (εφ l) (φ l)) (fun i => orbitFn w η hϖ k T ψ (εh
+i) (h i)) α c s`. -/
 theorem repr_Yc (D : UData T ψ φ εφ h εh) (α : Fin L → ℂ) {c : Fin N → ℝ → ℝ}
     (hc : ∀ i, Continuous (c i)) (s : ℝ) :
     repr (Yc w η hϖ k T ψ φ εφ h εh α c s) =

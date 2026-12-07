@@ -94,6 +94,7 @@ theorem div_enorm_sub_rpow_le (a : ℝ≥0∞) {e r : ℝ} (he : 0 ≤ e) (hr : 
 
 variable [NormedSpace ℝ G] {p : ℝ≥0∞} {s : ℝ}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 end Pointwise
@@ -106,6 +107,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {p : ℝ≥0∞} {s : ℝ}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- The ball-averaging estimate for a strongly measurable `g`. -/
@@ -322,6 +324,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 variable [FiniteDimensional ℝ E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   [NormedSpace ℝ G] {p : ℝ≥0∞} {θ L : ℝ}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **The Gagliardo seminorm gives a translation estimate with ball room**: for `1 ≤ p < ∞`,

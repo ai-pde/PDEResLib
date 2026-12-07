@@ -35,6 +35,8 @@ open PhaseCalc
 def nTup (k : ℕ) (α : MI) : ℝ :=
   ∑ r : Fin k → Fin 3, if cnt (List.ofFn r) = α then 1 else 0
 
+/-- `x + Pi.single c 1` equals `α` if and only if `1` is bounded above by `α c` and `x` equals `α
+- Pi.single c 1`. -/
 theorem add_single_eq_iff (x α : MI) (c : Fin 3) :
     x + Pi.single c 1 = α ↔ 1 ≤ α c ∧ x = α - Pi.single c 1 := by
   constructor
@@ -48,6 +50,8 @@ theorem add_single_eq_iff (x α : MI) (c : Fin 3) :
     · subst hi; simp; omega
     · simp [hi]
 
+/-- `nTup (k + 1) α` expands as the sum `∑ c : Fin 3, if 1 ≤ α c then nTup k (α - Pi.single c 1)
+else 0`. -/
 theorem nTup_succ (k : ℕ) (α : MI) :
     nTup (k + 1) α = ∑ c : Fin 3, if 1 ≤ α c then nTup k (α - Pi.single c 1) else 0 := by
   unfold nTup
@@ -58,6 +62,7 @@ theorem nTup_succ (k : ℕ) (α : MI) :
   · simp [hc]
   · simp [hc]
 
+/-- If `1 ≤ α c`, then `(α.fact : ℝ)` equals `(α - Pi.single c 1).fact * α c`. -/
 theorem fact_eq_sub_single {α : MI} {c : Fin 3} (h : 1 ≤ α c) :
     (α.fact : ℝ) = (α - Pi.single c 1).fact * α c := by
   unfold MI.fact
@@ -75,6 +80,7 @@ theorem fact_eq_sub_single {α : MI} {c : Fin 3} (h : 1 ≤ α c) :
   congr 1
   rw [Finset.prod_ite_eq']; simp
 
+/-- For every `α : MI`, if `α.abs` equals `k`, then `nTup k α * α.fact` equals `k.factorial`. -/
 theorem nTup_fact (k : ℕ) : ∀ α : MI, α.abs = k → nTup k α * α.fact = k.factorial := by
   induction k with
   | zero =>
@@ -100,6 +106,7 @@ theorem nTup_fact (k : ℕ) : ∀ α : MI, α.abs = k → nTup k α * α.fact = 
     rw [hs, Nat.factorial_succ]
     push_cast; ring
 
+/-- `α.fact` is positive. -/
 theorem fact_pos (α : MI) : (0 : ℝ) < α.fact := by
   unfold MI.fact
   exact_mod_cast Finset.prod_pos fun i _ => Nat.factorial_pos _
@@ -160,6 +167,8 @@ theorem sum_tuple_append {M : Type*} [AddCommMonoid M] (b : ℕ) :
 
 /-! ### `Δⁿ` as a sum of coordinate derivatives -/
 
+/-- For smooth `u`, differentiating its iterated Laplacian expands into a sum of coordinate
+derivatives in which each Laplacian direction occurs twice. -/
 theorem dXL_lapIter : ∀ (n : ℕ) {u : Vel 3 → ℝ}, ContDiff ℝ ∞ u → ∀ (l : List (Fin 3)) X,
     dXL l (lapIter n u) X =
       ∑ s : Fin n → Fin 3, dXL (List.ofFn s ++ List.ofFn s ++ l) u X := by
@@ -181,6 +190,8 @@ theorem dXL_lapIter : ∀ (n : ℕ) {u : Vel 3 → ℝ}, ContDiff ℝ ∞ u → 
     simp only [List.cons_append, List.append_assoc]
     exact (List.perm_middle).symm.cons c
 
+/-- The iterated Laplacian of a smooth function is the sum of the coordinate derivatives indexed
+by two copies of each direction tuple. -/
 theorem lapIter_eq_sum (n : ℕ) {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) (X : Vel 3) :
     lapIter n u X = ∑ s : Fin n → Fin 3, dXL (List.ofFn s ++ List.ofFn s) u X := by
   have h := dXL_lapIter n hu [] X
@@ -191,12 +202,15 @@ theorem lapIter_eq_sum (n : ℕ) {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) (
 
 variable (Wt : SpatialWeight)
 
+/-- If `t < 1`, then the derivative of `WEAux.zeta` at `t` vanishes. -/
 theorem deriv_zeta_eq_zero_of_lt {t : ℝ} (ht : t < 1) : deriv WEAux.zeta t = 0 := by
   have h1 : WEAux.zeta =ᶠ[nhds t] fun _ => 1 := by
     filter_upwards [Iio_mem_nhds ht] with x hx
     exact WEAux.zeta_of_le_one hx.le
   rw [h1.deriv_eq]; simp
 
+/-- Eventually along `Filter.atTop` in the variable `n : ℕ`, `WEAux.cut Wt ((n : ℝ) + 1) X` equals
+one and for every `v`, `dX v (WEAux.cut Wt ((n : ℝ) + 1)) X` vanishes. -/
 theorem cut_eventually (X : Vel 3) : ∀ᶠ n : ℕ in Filter.atTop,
     WEAux.cut Wt ((n : ℝ) + 1) X = 1 ∧ ∀ v, dX v (WEAux.cut Wt ((n : ℝ) + 1)) X = 0 := by
   obtain ⟨N, hN⟩ := exists_nat_gt (Wt.φ X)
@@ -307,6 +321,8 @@ theorem ibp_w {F G : Vel 3 → ℝ} (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ
 
 /-! ### The weights `⟨X⟩^η φ₁^N` -/
 
+/-- Every spatial directional derivative in a direction of norm at most one of $\langle
+X\rangle^\eta\phi^{M+1}$ is bounded by a constant times $\langle X\rangle^\eta\phi^M$. -/
 theorem dX_wN_le (η : ℝ) (M : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ X (v : Vel 3), ‖v‖ ≤ 1 →
     |dX v (fun X => bracket X ^ η * Wt.φ X ^ (M + 1)) X| ≤ C * (bracket X ^ η * Wt.φ X ^ M) := by
   obtain ⟨cφ, Cφ, C1, hcφ, hC1, hφ⟩ := SpAux.phi_bounds Wt
@@ -350,6 +366,8 @@ def WReg (η : ℝ) (u : Vel 3 → ℝ) : Prop :=
   ContDiff ℝ ∞ u ∧ ∀ l : List (Fin 3),
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η * (Wt.φ X ^ l.length * dXL l u X) ^ 2) < ⊤
 
+/-- Assume `f` is continuous, `∀ X, 0 ≤ f X`, and `∫⁻ X, ENNReal.ofReal (f X) < ⊤`. Then `f` is
+integrable. -/
 theorem integrable_of_lint {f : Vel 3 → ℝ} (hf : Continuous f) (h0 : ∀ X, 0 ≤ f X)
     (h : ∫⁻ X, ENNReal.ofReal (f X) < ⊤) : Integrable f := by
   refine ⟨hf.aestronglyMeasurable, ?_⟩
@@ -357,6 +375,8 @@ theorem integrable_of_lint {f : Vel 3 → ℝ} (hf : Continuous f) (h0 : ∀ X, 
   simp_rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (h0 _)]
   exact h
 
+/-- If `WReg Wt η u`, then `fun X => bracket X ^ η * (Wt.φ X ^ l.length * dXL l u X) ^ 2` is
+integrable. -/
 theorem WReg.integrable_sq {η : ℝ} {u : Vel 3 → ℝ} (hu : WReg Wt η u) (l : List (Fin 3)) :
     Integrable (fun X => bracket X ^ η * (Wt.φ X ^ l.length * dXL l u X) ^ 2) :=
   integrable_of_lint ((contDiff_bracket_rpow η).continuous.mul
@@ -386,15 +406,21 @@ theorem intP {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt 
       by gcongr; exact hM X
     _ = M * (bracket X ^ η * a ^ 2 + bracket X ^ η * b ^ 2) := by ring
 
+/-- Assume `p.length + q.length = N`, `h` is continuous, `∀ X, |h X| ≤ M`, `WReg Wt η u`, and
+`WReg Wt η v`. Then `fun X => bracket X ^ η * Wt.φ X ^ N * h X * dXL p u X * dXL q v X` is
+integrable. -/
 theorem intP' {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt η v)
     (p q : List (Fin 3)) {N : ℕ} (hN : p.length + q.length = N) {h : Vel 3 → ℝ}
     (hc : Continuous h) {M : ℝ} (hM : ∀ X, |h X| ≤ M) :
     Integrable (fun X => bracket X ^ η * Wt.φ X ^ N * h X * dXL p u X * dXL q v X) := by
   subst hN; exact intP Wt hu hv p q hc hM
 
+/-- `dX (EuclideanSpace.single a 1) (dXL l u)` equals `dXL (a :: l) u`. -/
 theorem dXL_cons' (a : Fin 3) (l : List (Fin 3)) (u : Vel 3 → ℝ) :
     dX (EuclideanSpace.single a 1) (dXL l u) = dXL (a :: l) u := rfl
 
+/-- If `WReg Wt η u`, then `∫⁻ X, ENNReal.ofReal (bracket X ^ η * FMAux.En Wt m u X)` is finite.
+-/
 theorem WReg.lint_En {η : ℝ} {u : Vel 3 → ℝ} (hu : WReg Wt η u) (m : ℕ) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η * FMAux.En Wt m u X) < ⊤ := by
   have hpt : ∀ X : Vel 3, ENNReal.ofReal (bracket X ^ η * FMAux.En Wt m u X) =
@@ -421,9 +447,11 @@ theorem WReg.lint_En {η : ℝ} {u : Vel 3 → ℝ} (hu : WReg Wt η u) (m : ℕ
 def Jf (η : ℝ) (m₁ m₂ : ℕ) (u v : Vel 3 → ℝ) (X : Vel 3) : ℝ :=
   bracket X ^ η * (√(FMAux.En Wt m₁ u X) * √(FMAux.En Wt m₂ v X))
 
+/-- `Jf Wt η m₁ m₂ u v X` is nonnegative. -/
 theorem Jf_nonneg (η : ℝ) (m₁ m₂ : ℕ) (u v : Vel 3 → ℝ) (X : Vel 3) : 0 ≤ Jf Wt η m₁ m₂ u v X :=
   mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (by positivity)
 
+/-- If `WReg Wt η u` and `WReg Wt η v`, then `Jf Wt η m₁ m₂ u v` is integrable. -/
 theorem integrable_Jf {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv : WReg Wt η v)
     (m₁ m₂ : ℕ) : Integrable (Jf Wt η m₁ m₂ u v) := by
   have hE : ∀ {w : Vel 3 → ℝ}, WReg Wt η w → ∀ m, Integrable (fun X =>
@@ -447,11 +475,15 @@ theorem integrable_Jf {η : ℝ} {u v : Vel 3 → ℝ} (hu : WReg Wt η u) (hv :
       Real.sqrt_nonneg (FMAux.En Wt m₁ u X), Real.sqrt_nonneg (FMAux.En Wt m₂ v X)]
   nlinarith [mul_le_mul_of_nonneg_left hs hJ]
 
+/-- If `g` is integrable and `∀ X, |f X| ≤ g X`, then the absolute value of `∫ X, f X` is bounded
+above by `∫ X, g X`. -/
 theorem abs_int_le {f g : Vel 3 → ℝ} (hg : Integrable g) (h : ∀ X, |f X| ≤ g X) :
     |∫ X, f X| ≤ ∫ X, g X :=
   norm_integral_le_of_norm_le hg (Filter.Eventually.of_forall fun X => by
     rw [Real.norm_eq_abs]; exact h X)
 
+/-- If `l.length ≤ m`, then the absolute value of `Wt.φ X ^ l.length * dXL l u X` is bounded above
+by `√(FMAux.En Wt m u X)`. -/
 theorem abs_phi_dXL_le_sqrt_En (u : Vel 3 → ℝ) (X : Vel 3) {l : List (Fin 3)} {m : ℕ}
     (hl : l.length ≤ m) : |Wt.φ X ^ l.length * dXL l u X| ≤ √(FMAux.En Wt m u X) := by
   rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt (FMAux.le_En Wt u X hl)
@@ -462,14 +494,18 @@ theorem abs_phi_dXL_le_sqrt_En (u : Vel 3 → ℝ) (X : Vel 3) {l : List (Fin 3)
 def Qf (η : ℝ) (N : ℕ) (u v : Vel 3 → ℝ) (p q : List (Fin 3)) (X : Vel 3) : ℝ :=
   bracket X ^ η * Wt.φ X ^ N * dXL p u X * dXL q v X
 
+/-- If `u` is smooth and `v` is smooth, then `∫ X, Qf Wt η N u v p q X` is the integral `∫ X, Qf
+Wt η N u v p' q' X`. -/
 theorem integral_Qf_perm {η : ℝ} (N : ℕ) {u v : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u)
     (hv : ContDiff ℝ ∞ v) {p p' q q' : List (Fin 3)} (hp : p.Perm p') (hq : q.Perm q') :
     ∫ X, Qf Wt η N u v p q X = ∫ X, Qf Wt η N u v p' q' X :=
   integral_congr_ae (Filter.Eventually.of_forall fun X => by
     simp only [Qf]; rw [dXL_perm hu hp X, dXL_perm hv hq X])
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
+/-- The norm of `ê i` is bounded above by `1`. -/
 theorem norm_single_le (i : Fin 3) : ‖(ê i)‖ ≤ 1 := by simp
 
 

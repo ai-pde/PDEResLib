@@ -315,6 +315,7 @@ theorem cmp_sigmaForm_self_le {γ c : ℝ} (hc : 0 < c) (u V : Vel 3) :
 
 /-! ### The weight `⟨V⟩^{−p}` -/
 
+/-- `cmpWeight p X` is given pointwise by `fun W => bracket X * (1 + ‖W‖ ^ 2) ^ (-p / 2)`. -/
 theorem cmpWeight_eq (p : ℝ) (X : Vel 3) :
     cmpWeight p X = fun W => bracket X * (1 + ‖W‖ ^ 2) ^ (-p / 2) := by
   funext W; rw [cmpWeight, bracket_rpow_eq]

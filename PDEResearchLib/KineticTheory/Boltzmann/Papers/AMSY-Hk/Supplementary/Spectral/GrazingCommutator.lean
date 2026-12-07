@@ -13,7 +13,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 
 /-- Both the angular normalization and the cutoff power in the grazing moment. -/
@@ -64,6 +66,8 @@ theorem commutatorAngularMoment_grazing_le {K : CollisionKernel 3} {s ε : ℝ}
       exact zero_le
   · simpa only [F, show (3 : ℕ) - 2 = 1 by decide, pow_one] using hbound
 
+/-- If `0 ≤ k` and `0 < η`, then `ENNReal.ofReal k * (E ^ (1 / 2 : ℝ) * L ^ (1 / 2 : ℝ))` is
+bounded above by `ENNReal.ofReal η * E + ENNReal.ofReal (k ^ 2 / η) * L`. -/
 private theorem absorb_odd_weight_factor {k η : ℝ} (hk : 0 ≤ k) (hη : 0 < η)
     (E L : ℝ≥0∞) :
     ENNReal.ofReal k * (E ^ (1 / 2 : ℝ) * L ^ (1 / 2 : ℝ)) ≤
@@ -84,6 +88,7 @@ private theorem absorb_odd_weight_factor {k η : ℝ} (hk : 0 ≤ k) (hη : 0 < 
   rw [← he]
   ac_rfl
 
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 

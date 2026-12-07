@@ -9,6 +9,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Real scalar multiplication as a continuous bilinear map. -/
 local notation "L" => ContinuousLinearMap.lsmul ℝ ℝ
 
 /-- Convolving all components with the same smooth compact kernel preserves the

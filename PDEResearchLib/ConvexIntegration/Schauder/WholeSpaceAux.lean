@@ -33,6 +33,7 @@ namespace Schauder.WholeSpaceAux
 
 variable {n : ℕ}
 
+/-- The real Euclidean space of dimension `n`. -/
 local notation "Eu" => EuclideanSpace ℝ (Fin n)
 
 /-! ### Uniform kernel bounds for truncated homogeneous symbols -/
@@ -86,9 +87,11 @@ theorem kernelBounds_of_homogeneous {η : ℝ → ℝ} (hη : IsProfile η) {g :
 /-- The constant `δᵢⱼ/n`. -/
 def cst (n : ℕ) (i j : Fin n) : ℝ := if i = j then (n : ℝ)⁻¹ else 0
 
+/-- `cst n i j` is nonnegative. -/
 theorem cst_nonneg (i j : Fin n) : 0 ≤ cst n i j := by
   unfold cst; split_ifs <;> positivity
 
+/-- `cst n i j` is bounded above by `1`. -/
 theorem cst_le_one (i j : Fin n) : cst n i j ≤ 1 := by
   unfold cst
   split_ifs
@@ -100,12 +103,15 @@ theorem cst_le_one (i j : Fin n) : cst n i j ≤ 1 := by
 /-- The trace-free symbol `g_{ij}(ξ) = ξᵢξⱼ/|ξ|² − δᵢⱼ/n`. -/
 def gsym (i j : Fin n) (w : Eu) : ℝ := CZLaplacianSchwartz.symbol i j w - cst n i j
 
+/-- If `w ≠ 0`, then `gsym i j` is smooth at `w`. -/
 theorem contDiffAt_gsym (i j : Fin n) {w : Eu} (hw : w ≠ 0) : ContDiffAt ℝ ∞ (gsym i j) w :=
   (CZLaplacianSchwartz.contDiffAt_symbol i j hw).sub contDiffAt_const
 
+/-- If `t ≠ 0`, then `gsym i j (t • w)` equals `gsym i j w`. -/
 theorem gsym_smul (i j : Fin n) {t : ℝ} (ht : t ≠ 0) (w : Eu) : gsym i j (t • w) = gsym i j w := by
   simp only [gsym, CZLaplacianSchwartz.symbol_smul i j ht]
 
+/-- `(CZLaplacianSchwartz.symbol i j : Eu → ℝ)` is measurable. -/
 theorem measurable_symbol (i j : Fin n) : Measurable (CZLaplacianSchwartz.symbol i j : Eu → ℝ) := by
   have hc : ∀ k : Fin n, Continuous fun v : Eu => v k :=
     fun k => (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin n) k).continuous
@@ -113,9 +119,11 @@ theorem measurable_symbol (i j : Fin n) : Measurable (CZLaplacianSchwartz.symbol
   exact ((hc i).measurable.mul (hc j).measurable).div
     (Finset.measurable_sum _ fun k _ => (hc k).measurable.pow_const 2)
 
+/-- `(gsym i j : Eu → ℝ)` is measurable. -/
 theorem measurable_gsym (i j : Fin n) : Measurable (gsym i j : Eu → ℝ) :=
   (measurable_symbol i j).sub measurable_const
 
+/-- The absolute value of `gsym i j w` is bounded above by `2`. -/
 theorem abs_gsym_le (i j : Fin n) (w : Eu) : |gsym i j w| ≤ 2 := by
   unfold gsym
   calc |CZLaplacianSchwartz.symbol i j w - cst n i j|
@@ -128,6 +136,8 @@ theorem abs_gsym_le (i j : Fin n) (w : Eu) : |gsym i j w| ≤ 2 := by
 
 /-! ### Vanishing spherical means of the symbol -/
 
+/-- If `i ≠ j`, then `CZLaplacianSchwartz.symbol i j (PDEResLib.Laplace.coordReflection i w)`
+equals `-CZLaplacianSchwartz.symbol i j w`. -/
 theorem symbol_coordReflection {i j : Fin n} (hij : i ≠ j) (w : Eu) :
     CZLaplacianSchwartz.symbol i j (PDEResLib.Laplace.coordReflection i w) =
       -CZLaplacianSchwartz.symbol i j w := by
@@ -145,10 +155,12 @@ theorem symbol_coordReflection {i j : Fin n} (hij : i ≠ j) (w : Eu) :
 def swapIso (i k : Fin n) : Eu ≃ₗᵢ[ℝ] Eu :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.swap i k)
 
+/-- `swapIso i k w l` equals `w (Equiv.swap i k l)`. -/
 theorem swapIso_apply (i k : Fin n) (w : Eu) (l : Fin n) :
     swapIso i k w l = w (Equiv.swap i k l) := by
   simp [swapIso, LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
 
+/-- `CZLaplacianSchwartz.symbol i i (swapIso i k w)` equals `CZLaplacianSchwartz.symbol k k w`. -/
 theorem symbol_swapIso (i k : Fin n) (w : Eu) :
     CZLaplacianSchwartz.symbol i i (swapIso i k w) = CZLaplacianSchwartz.symbol k k w := by
   unfold CZLaplacianSchwartz.symbol
@@ -156,6 +168,7 @@ theorem symbol_swapIso (i k : Fin n) (w : Eu) :
   congr 1
   exact Equiv.sum_comp (Equiv.swap i k) (fun l => w l ^ 2)
 
+/-- `fun θ : sphere (0 : Eu) 1 => CZLaplacianSchwartz.symbol i j θ` is continuous. -/
 theorem continuous_symbol_sphere (i j : Fin n) :
     Continuous fun θ : sphere (0 : Eu) 1 => CZLaplacianSchwartz.symbol i j θ := by
   rw [continuous_iff_continuousAt]
@@ -163,12 +176,15 @@ theorem continuous_symbol_sphere (i j : Fin n) :
   exact (CZLaplacianSchwartz.contDiffAt_symbol i j
     (ne_zero_of_mem_sphere one_ne_zero θ)).continuousAt.comp continuous_subtype_val.continuousAt
 
+/-- `(fun θ : sphere (0 : Eu) 1 => CZLaplacianSchwartz.symbol i j θ)` is integrable with respect
+to `(volume : Measure Eu)` with respect to `.toSphere`. -/
 theorem integrable_symbol_sphere (i j : Fin n) :
     Integrable (fun θ : sphere (0 : Eu) 1 => CZLaplacianSchwartz.symbol i j θ)
       (volume : Measure Eu).toSphere :=
   integrableOn_univ.1 ((continuous_symbol_sphere i j).continuousOn.integrableOn_compact
     isCompact_univ)
 
+/-- If `w ≠ 0`, then `∑ k, CZLaplacianSchwartz.symbol k k w` equals one. -/
 theorem sum_symbol_diag {w : Eu} (hw : w ≠ 0) :
     ∑ k, CZLaplacianSchwartz.symbol k k w = 1 := by
   unfold CZLaplacianSchwartz.symbol
@@ -234,10 +250,13 @@ theorem integral_sphere_kernel_eq_zero [Nontrivial Eu] {η : ℝ → ℝ} (hη :
       (measure_ne_top _ _)).ne'
   exact (mul_eq_zero.1 h).resolve_left hσ
 
+/-- If `IsProfile η` and `0 < ε`, then `(fun w : Eu => ((cutoff η ε w * gsym i j w : ℝ) : ℂ))` is
+integrable. -/
 theorem integrable_cutoff_gsym {η : ℝ → ℝ} (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε)
     (i j : Fin n) : Integrable (fun w : Eu => ((cutoff η ε w * gsym i j w : ℝ) : ℂ)) :=
   integrable_ofReal_cutoff_mul hη hε fun _ hw => contDiffAt_gsym i j hw
 
+/-- If `IsProfile η` and `0 < ε`, then `kernel η i j ε` is integrable. -/
 theorem integrable_kernel {η : ℝ → ℝ} (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) (i j : Fin n) :
     Integrable (kernel η i j ε) := by
   have hcd : ContDiff ℝ ∞ (fun w : Eu => ((cutoff η ε w * gsym i j w : ℝ) : ℂ)) :=
@@ -250,6 +269,9 @@ theorem integrable_kernel {η : ℝ → ℝ} (hη : IsProfile η) {ε : ℝ} (h�
 
 /-! ### The multiplier identity and the pointwise limit -/
 
+/-- `((gsym i j ξ : ℝ) : ℂ) * 𝓕 (CZLaplacianSchwartz.lap u : Eu → ℂ) ξ` equals `𝓕
+(CZLaplacianSchwartz.hess i j u : Eu → ℂ) ξ - ((cst n i j : ℝ) : ℂ) * 𝓕 (CZLaplacianSchwartz.lap u
+: Eu → ℂ) ξ`. -/
 theorem gsym_mul_fourier_lap (i j : Fin n) (u : 𝓢(Eu, ℂ)) (ξ : Eu) :
     ((gsym i j ξ : ℝ) : ℂ) * 𝓕 (CZLaplacianSchwartz.lap u : Eu → ℂ) ξ =
       𝓕 (CZLaplacianSchwartz.hess i j u : Eu → ℂ) ξ -
@@ -296,6 +318,8 @@ theorem tendsto_conv_kernel [Nontrivial Eu] {η : ℝ → ℝ} (hη : IsProfile 
 
 /-! ### The Hölder estimate for one pair `(i, j)` -/
 
+/-- For a fixed coordinate pair the Hölder norm of that Hessian entry is controlled by the Hölder
+norm of the Laplacian on smooth compactly supported functions. -/
 theorem exists_holder_pair (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) (i j : Fin n) :
     ∃ C : ℝ≥0, ∀ w : Eu → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w →
       eHolderNorm α (CZLaplacian.coordHessian w i j)

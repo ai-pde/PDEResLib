@@ -9,8 +9,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- If `φ` is differentiable and `fderiv ℝ φ` is Lipschitz with constant `L`, then the norm of `φ
+y - φ x - fderiv ℝ φ x (y - x)` is bounded above by `(L : ℝ) * ‖y - x‖ ^ 2`. -/
 private theorem norm_sub_sub_fderiv_le {φ : V → ℂ} (hφ : Differentiable ℝ φ)
     {L : ℝ≥0} (hL : LipschitzWith L (fderiv ℝ φ)) (x y : V) :
     ‖φ y - φ x - fderiv ℝ φ x (y - x)‖ ≤ (L : ℝ) * ‖y - x‖ ^ 2 := by

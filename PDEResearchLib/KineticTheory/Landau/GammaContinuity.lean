@@ -35,9 +35,11 @@ section Defs
 def weightS (m f : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, ℝ) :=
   SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℝ ℝ) m.hasTemperateGrowth f
 
+/-- `weightS m f x` equals `m x * f x`. -/
 theorem weightS_apply (m f : 𝓢(Vel d, ℝ)) (x : Vel d) : weightS m f x = m x * f x := by
   simp [weightS, mul_comm]
 
+/-- The underlying function of `weightS m f` is given pointwise by `fun x => m x * f x`. -/
 theorem coe_weightS (m f : 𝓢(Vel d, ℝ)) : ⇑(weightS m f) = fun x => m x * f x :=
   funext (weightS_apply m f)
 
@@ -46,11 +48,13 @@ def velMulS (g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, Vel d) :=
   SchwartzMap.bilinLeftCLM (ContinuousLinearMap.lsmul ℝ ℝ)
     (Function.HasTemperateGrowth.id' (E := Vel d)) g
 
+/-- `velMulS g x` equals `g x • x`. -/
 theorem velMulS_apply (g : 𝓢(Vel d, ℝ)) (x : Vel d) : velMulS g x = g x • x := rfl
 
 /-- The conjugated gradient `∇g − κ g v`. -/
 def conjGradS (κ : ℝ) (g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, Vel d) := gradS g - κ • velMulS g
 
+/-- `conjGradS κ g x` equals `gradient g x - κ • (g x • x)`. -/
 theorem conjGradS_apply (κ : ℝ) (g : 𝓢(Vel d, ℝ)) (x : Vel d) :
     conjGradS κ g x = gradient g x - κ • (g x • x) := rfl
 
@@ -61,6 +65,8 @@ def guoFluxS (hγ : 0 ≤ γ) (m : 𝓢(Vel d, ℝ)) (κ : ℝ) (f g : 𝓢(Vel 
     SchwartzMap.bilinLeftCLM (ContinuousLinearMap.lsmul ℝ ℝ)
       (hasTemperateGrowth_drift hγ (weightS m f)) g
 
+/-- If `0 ≤ γ`, then `guoFluxS hγ m κ f g x` equals `diffCLM γ (weightS m f) x (conjGradS κ g x) -
+g x • drift γ (weightS m f) x`. -/
 theorem guoFluxS_apply (hγ : 0 ≤ γ) (m : 𝓢(Vel d, ℝ)) (κ : ℝ) (f g : 𝓢(Vel d, ℝ))
     (x : Vel d) : guoFluxS hγ m κ f g x =
       diffCLM γ (weightS m f) x (conjGradS κ g x) - g x • drift γ (weightS m f) x := rfl

@@ -13,12 +13,20 @@ open NonCutoff
 open scoped PhaseReal ProjectedSpace ForwardFormInstances
   KineticTheory.Boltzmann.AMSY.ForwardProfileInstances
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "H[" m "," k "]" => forwardEnergySubmodule 0 m k
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
+/-- The space of square-integrable functions `Lp (WeightedBesselPotentialSpace.realSubmodule (Vel
+3) s w) 2 μ`. -/
 local notation "V₋[" s "," w "]" => Lp (WeightedBesselPotentialSpace.realSubmodule (Vel 3) s w) 2 μ
+/-- The space of square-integrable functions `Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ`. -/
 local notation "H₋" => Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
@@ -28,6 +36,7 @@ set_option synthInstance.maxHeartbeats 150000
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 650000 in
+/-- The zero phase profile satisfies the velocity dissipation bound for a nonnegative budget. -/
 private theorem zero_profile_dissipation {s γ T R k : ℝ} {m₀ : ℝ≥0} (hR : 0 < R) :
     HasVelocityDissipation s γ T (fun _ => (0 : J[m₀, k])) R := by
   let u : ℝ → WeightedJet s m₀ (k + γ / 2) := fun _ => 0
@@ -90,6 +99,8 @@ def FrameworkProfileEnergyBounds {X W H F : Type*} [Norm X] [Norm W] [Norm H] [N
     E ≤ C.datum * ‖f₀‖ ^ 2 + C.pivot * (J / C.coercivity * C.growth)
 
 set_option maxHeartbeats 975000 in
+/-- The forward profile assumptions yield the framework energy bounds on the stated time horizon.
+-/
 private theorem frameworkProfileEnergy {V W H X Vm Hm : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]

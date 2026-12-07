@@ -51,26 +51,32 @@ variable {χ : R3 → ℝ}
 def cutApprox (χ : R3 → ℝ) (f : MacroField) (n : ℕ) : MacroField :=
   fun X => cutoffR χ ((n : ℝ) + 1) X • f X
 
+/-- Assume `IsRadialCutoff χ`, `0 < R`, and `‖X‖ ≤ R`. Then `cutoffR χ R X` equals one. -/
 theorem cutoffR_eq_one (hχ : IsRadialCutoff χ) {R : ℝ} (hR : 0 < R) {X : R3} (hX : ‖X‖ ≤ R) :
     cutoffR χ R X = 1 := by
   refine hχ.eq_one _ ?_
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR, inv_mul_le_iff₀ hR, mul_one]
   exact hX
 
+/-- Assume `IsRadialCutoff χ`, `0 < R`, and `2 * R ≤ ‖X‖`. Then `cutoffR χ R X` vanishes. -/
 theorem cutoffR_eq_zero (hχ : IsRadialCutoff χ) {R : ℝ} (hR : 0 < R) {X : R3}
     (hX : 2 * R ≤ ‖X‖) : cutoffR χ R X = 0 := by
   refine hχ.eq_zero _ ?_
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR, le_inv_mul_iff₀ hR]
   linarith
 
+/-- If `IsRadialCutoff χ`, then `cutoffR χ R X` is nonnegative and `cutoffR χ R X` is bounded
+above by `1`. -/
 theorem cutoffR_mem_Icc (hχ : IsRadialCutoff χ) (R : ℝ) (X : R3) :
     0 ≤ cutoffR χ R X ∧ cutoffR χ R X ≤ 1 :=
   ⟨hχ.nonneg _, hχ.le_one _⟩
 
+/-- If `IsRadialCutoff χ` and `f` is smooth, then `cutApprox χ f n` is smooth. -/
 theorem contDiff_cutApprox (hχ : IsRadialCutoff χ) {f : MacroField} (hf : ContDiff ℝ ∞ f)
     (n : ℕ) : ContDiff ℝ ∞ (cutApprox χ f n) :=
   (contDiff_cutoffR hχ _).smul hf
 
+/-- If `IsRadialCutoff χ`, then `cutApprox χ f n` has compact support. -/
 theorem hasCompactSupport_cutApprox (hχ : IsRadialCutoff χ) (f : MacroField) (n : ℕ) :
     HasCompactSupport (cutApprox χ f n) := by
   have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
@@ -80,12 +86,16 @@ theorem hasCompactSupport_cutApprox (hχ : IsRadialCutoff χ) (f : MacroField) (
     simp only [Metric.mem_closedBall, dist_zero_right, not_le] at hX; exact hX.le
   simp [cutApprox, cutoffR_eq_zero hχ hR h]
 
+/-- If `IsRadialCutoff χ` and `‖X‖ < (n : ℝ) + 1`, then `cutApprox χ f n` agrees with `f`
+eventually along `𝓝 X`. -/
 theorem cutApprox_eventuallyEq (hχ : IsRadialCutoff χ) (f : MacroField) {n : ℕ} {X : R3}
     (h : ‖X‖ < (n : ℝ) + 1) : cutApprox χ f n =ᶠ[𝓝 X] f := by
   have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds h] with Y hY
   simp only [cutApprox, cutoffR_eq_one hχ hR (le_of_lt hY), one_smul]
 
+/-- If `IsRadialCutoff χ`, then eventually along `atTop` in the variable `n`, `cutApprox χ f n`
+agrees with `f` eventually along `𝓝 X`. -/
 theorem eventually_cutApprox (hχ : IsRadialCutoff χ) (f : MacroField) (X : R3) :
     ∀ᶠ n in atTop, cutApprox χ f n =ᶠ[𝓝 X] f := by
   obtain ⟨N, hN⟩ := exists_nat_gt ‖X‖
@@ -94,6 +104,8 @@ theorem eventually_cutApprox (hχ : IsRadialCutoff χ) (f : MacroField) (X : R3)
   have : (N : ℝ) ≤ n := by exact_mod_cast hn
   linarith
 
+/-- If `IsRadialCutoff χ` and `f` is a radially symmetric macroscopic field, then `cutApprox χ f
+n` is a radially symmetric macroscopic field. -/
 theorem isRadialMacro_cutApprox (hχ : IsRadialCutoff χ) {f : MacroField} (hf : IsRadialMacro f)
     (n : ℕ) : IsRadialMacro (cutApprox χ f n) := by
   intro R X
@@ -124,6 +136,7 @@ theorem isRadialField_macroToSt5 {f : MacroField} (hf : IsRadialMacro f) :
   · have h1 : (f X).2.2 = b ‖X‖ := (h X).2.2
     rw [macroToSt5, embL_4, h1]
 
+/-- `macroToSt5 f` is real-valued. -/
 theorem isRealField_macroToSt5 (f : MacroField) : IsRealField (macroToSt5 f) := by
   intro X c
   fin_cases c <;> simp [macroToSt5, embL]
@@ -140,11 +153,14 @@ end Cutoff
 
 /-! ### Jets of macro fields -/
 
+/-- If `g` is smooth, then `jet N g` is continuous. -/
 theorem continuous_jet {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {g : R3 → F}
     (hg : ContDiff ℝ ∞ g) (N : ℕ) : Continuous (jet N g) :=
   continuous_finsetSum _ fun i _ => (continuous_bracket.pow i).mul
     (hg.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm
 
+/-- If `f` is smooth and `g` is smooth, then `jet N (f - g) X` is bounded above by `jet N f X +
+jet N g X`. -/
 theorem jet_sub_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f g : R3 → F}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (N : ℕ) (X : R3) :
     jet N (f - g) X ≤ jet N f X + jet N g X := by
@@ -173,11 +189,14 @@ theorem jet_cutApprox_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (N : ℕ) :
 
 /-! ### The integrand of `XnInner` -/
 
+/-- `macroPair id id A B X` equals the real part of `wInner (macroToSt5 A X) (macroToSt5 B X)`. -/
 theorem macroPair_eq_re_wInner (A B : MacroField) (X : Vel 3) :
     macroPair id id A B X = RCLike.re (wInner (macroToSt5 A X) (macroToSt5 B X)) := by
   rw [macroToSt5, macroToSt5, wInner_embL, RCLike.re_to_complex, Complex.ofReal_re]
   rfl
 
+/-- The norm of `HyperbolicEquations.pd i F X` is bounded above by the norm of `iteratedFDeriv ℝ 1
+F X`. -/
 theorem norm_pd_le {F : R3 → St5} (i : Fin 3) (X : R3) :
     ‖HyperbolicEquations.pd i F X‖ ≤ ‖iteratedFDeriv ℝ 1 F X‖ := by
   rw [norm_iteratedFDeriv_one]
@@ -393,6 +412,8 @@ theorem integrable_jet_sq {η η' : ℝ} (hη : η ≤ η') {f : MacroField} (hf
         refine Finset.sum_congr rfl fun i _ => ?_
         simp only [c]; ring
 
+/-- If `fun X => bracket X ^ η * x X ^ 2` is integrable, then `fun X => bracket X ^ η * (C * x X)
+^ 2` is integrable. -/
 theorem integrable_wsq_const_mul {x : Vel 3 → ℝ} (η C : ℝ)
     (hxi : Integrable fun X => bracket X ^ η * x X ^ 2) :
     Integrable fun X => bracket X ^ η * (C * x X) ^ 2 := by

@@ -38,7 +38,9 @@ regularity and the variational equation are theorems for `b ∈ C¹` (`IsODEFlow
 manufacture them. Existence of a global flow is not asserted (it fails for fields with blow-up).
 Source: `PDE/Basics/Transport/FlowRegularityFromODE.lean` (`Transport.IsODEFlow`). -/
 structure IsODEFlow (b : E → E) (φ : ℝ → E → E) : Prop where
+  /-- For every `x`, `φ 0 x` equals `x`. -/
   init : ∀ x, φ 0 x = x
+  /-- For every `t x`, the derivative of `fun s => φ s x` at `t` is `b (φ t x)`. -/
   hasDerivAt : ∀ t x, HasDerivAt (fun s => φ s x) (b (φ t x)) t
 
 namespace IsODEFlow

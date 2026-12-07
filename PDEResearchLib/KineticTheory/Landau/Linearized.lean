@@ -73,6 +73,8 @@ def sqrtMaxwellian (u : Vel d) (θ : ℝ) (v : Vel d) : ℝ := √(maxwellian 1 
 
 variable {u : Vel d} {θ : ℝ}
 
+/-- If `0 < θ`, then `sqrtMaxwellian u θ v` equals `(2 * π * θ) ^ (-(d : ℝ) / 4) * exp (-‖v - u‖ ^
+2 / (4 * θ))`. -/
 theorem sqrtMaxwellian_eq (hθ : 0 < θ) (v : Vel d) :
     sqrtMaxwellian u θ v = (2 * π * θ) ^ (-(d : ℝ) / 4) * exp (-‖v - u‖ ^ 2 / (4 * θ)) := by
   have hc : 0 < 2 * π * θ := by positivity
@@ -84,13 +86,16 @@ theorem sqrtMaxwellian_eq (hθ : 0 < θ) (v : Vel d) :
     ← rpow_add hc, ← exp_add]
   congr 2 <;> ring
 
+/-- If `0 < θ`, then `sqrtMaxwellian u θ v` is positive. -/
 theorem sqrtMaxwellian_pos (hθ : 0 < θ) (v : Vel d) : 0 < sqrtMaxwellian u θ v :=
   Real.sqrt_pos.2 (maxwellian_pos one_pos hθ v)
 
+/-- If `0 < θ`, then `sqrtMaxwellian u θ v * sqrtMaxwellian u θ v` equals `maxwellian 1 u θ v`. -/
 theorem sqrtMaxwellian_mul_self (hθ : 0 < θ) (v : Vel d) :
     sqrtMaxwellian u θ v * sqrtMaxwellian u θ v = maxwellian 1 u θ v :=
   Real.mul_self_sqrt (maxwellian_pos one_pos hθ v).le
 
+/-- If `0 < θ`, then `sqrtMaxwellian (d := d) u θ` is of differentiability order `n`. -/
 theorem contDiff_sqrtMaxwellian (hθ : 0 < θ) {n : ℕ∞} :
     ContDiff ℝ n (sqrtMaxwellian (d := d) u θ) := by
   have : sqrtMaxwellian (d := d) u θ =
@@ -99,10 +104,13 @@ theorem contDiff_sqrtMaxwellian (hθ : 0 < θ) {n : ℕ∞} :
   rw [this]
   exact contDiff_const.mul (((contDiff_id.sub contDiff_const).norm_sq ℝ).neg.div_const _).exp
 
+/-- If `0 < θ`, then `(fun v : Vel d => (sqrtMaxwellian u θ v)⁻¹)` is of differentiability order
+`n`. -/
 theorem contDiff_inv_sqrtMaxwellian (hθ : 0 < θ) {n : ℕ∞} :
     ContDiff ℝ n (fun v : Vel d => (sqrtMaxwellian u θ v)⁻¹) :=
   (contDiff_sqrtMaxwellian hθ).inv fun v => (sqrtMaxwellian_pos hθ v).ne'
 
+/-- `maxwellian (d := d) ρ u θ` is of differentiability order `n`. -/
 theorem contDiff_maxwellian {ρ : ℝ} {n : ℕ∞} : ContDiff ℝ n (maxwellian (d := d) ρ u θ) := by
   have : maxwellian (d := d) ρ u θ =
       fun v => ρ * (2 * π * θ) ^ (-(d : ℝ) / 2) * exp (-‖v - u‖ ^ 2 / (2 * θ)) := rfl
@@ -149,10 +157,13 @@ theorem continuous_kernelDeriv (hγ : -1 < γ) (e : Vel d) :
         (h1.mul (continuousAt_const.inner continuousAt_const))).smul continuousAt_id)).sub
       ((h1.mul (hi e)).smul continuousAt_const)
 
+/-- If `-1 < γ`, then `fun z : Vel d => kernelDeriv γ z e` is measurable. -/
 theorem measurable_kernelDeriv (hγ : -1 < γ) (e : Vel d) :
     Measurable fun z : Vel d => kernelDeriv γ z e :=
   (continuous_kernelDeriv hγ e).measurable
 
+/-- If `-1 < γ` and `x ∈ ball v 1`, then the norm of `f w • kernelDeriv γ (x - w) e` is bounded
+above by `(|γ + 2| + |γ| + 2) * (2 + ‖v‖) ^ (γ + 2) * ‖e‖ * ‖(1 + ‖w‖) ^ (γ + 2) * f w‖`. -/
 theorem norm_smul_kernelDeriv_le_of_mem_ball (hγ : -1 < γ) (f : Vel d → ℝ) {v x : Vel d}
     (hx : x ∈ ball v 1) (w e : Vel d) :
     ‖f w • kernelDeriv γ (x - w) e‖ ≤
@@ -199,6 +210,9 @@ theorem hasFDerivAt_integral_smul_kernel (hγ : -1 < γ) {f : Vel d → ℝ}
     simp only [ContinuousLinearMap.comp_id] at h
     exact h
 
+/-- Assume `-1 < γ`, `f` is almost everywhere strongly measurable, and `fun w => (1 + ‖w‖) ^ (γ +
+2) * f w` is integrable. Then the map `fun v => ∫ w, f w • kernelDeriv γ (v - w) e` is continuous.
+-/
 theorem continuous_integral_smul_kernelDeriv (hγ : -1 < γ) {f : Vel d → ℝ}
     (hf : AEStronglyMeasurable f) (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w)
     (e : Vel d) : Continuous fun v => ∫ w, f w • kernelDeriv γ (v - w) e := by
@@ -224,6 +238,8 @@ theorem contDiff_diffMatrix (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AEStrongly
   contDiff_one_iff_hasFDerivAt.2 ⟨_, continuous_integral_smul_kernelDeriv hγ hf hfi e,
     fun v => hasFDerivAt_integral_smul_kernel hγ hf hfi e v⟩
 
+/-- If `-1 < γ` and `fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖` is integrable, then `fun w =>
+(1 + ‖w‖) ^ (γ + 2) * fderiv ℝ f w e` is integrable. -/
 theorem integrable_weight_mul_fderiv_apply (hγ : -1 < γ) {f : Vel d → ℝ}
     (hgi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * ‖gradient f w‖) (e : Vel d) :
     Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * fderiv ℝ f w e := by
@@ -279,6 +295,7 @@ theorem diffMatrix_gradient_eq_sum (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AES
 def landauFlux (γ : ℝ) (f g : Vel d → ℝ) (v : Vel d) : Vel d :=
   diffMatrix γ f v (gradient g v) - g v • drift γ f v
 
+/-- `collision γ f g` equals the divergence of `landauFlux γ f g`. -/
 theorem collision_eq_divergence (γ : ℝ) (f g : Vel d → ℝ) :
     collision γ f g = divergence (landauFlux γ f g) := rfl
 
@@ -388,6 +405,8 @@ def dirichletForm (γ ρ : ℝ) (u : Vel d) (θ : ℝ) (g g' : Vel d → ℝ) : 
     ⟪kernel γ (v - w) (gradient (ratioM u θ g) v - gradient (ratioM u θ g) w),
       gradient (ratioM u θ g') v - gradient (ratioM u θ g') w⟫
 
+/-- If `f` is differentiable at `x` and `g` is differentiable at `x`, then the gradient of `fun y
+=> f y * g y` at `x` equals `f x • gradient g x + g x • gradient f x`. -/
 theorem gradient_mul_eq {f g : Vel d → ℝ} {x : Vel d} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) :
     gradient (fun y => f y * g y) x = f x • gradient g x + g x • gradient f x := by
@@ -441,6 +460,7 @@ end Operator
 
 section Aux
 
+/-- If `F` is continuously differentiable, then the divergence of `F` is continuous. -/
 theorem continuous_divergence {F : Vel d → Vel d} (hF : ContDiff ℝ 1 F) :
     Continuous (divergence F) := by
   have h : divergence F = fun v => ∑ j, fderiv ℝ (fun x => ⟪𝔟 j, F x⟫) v (𝔟 j) :=
@@ -449,13 +469,17 @@ theorem continuous_divergence {F : Vel d → Vel d} (hF : ContDiff ℝ 1 F) :
   exact continuous_finsetSum _ fun j _ =>
     ((contDiff_const.inner ℝ hF).continuous_fderiv one_ne_zero).clm_apply continuous_const
 
+/-- If `φ` is continuously differentiable, then the gradient of `φ` is continuous. -/
 theorem continuous_gradient {φ : Vel d → ℝ} (hφ : ContDiff ℝ 1 φ) : Continuous (gradient φ) :=
   (InnerProductSpace.toDual ℝ (Vel d)).symm.continuous.comp (hφ.continuous_fderiv one_ne_zero)
 
+/-- If `φ` has compact support, then the gradient of `φ` has compact support. -/
 theorem hasCompactSupport_gradient {φ : Vel d → ℝ} (hφ : HasCompactSupport φ) :
     HasCompactSupport (gradient φ) :=
   (hφ.fderiv (𝕜 := ℝ)).comp_left (g := (InnerProductSpace.toDual ℝ (Vel d)).symm) (map_zero _)
 
+/-- Assume `0 ≤ k`, `φ` is continuous, and `φ` has compact support. Then `fun w => (1 + ‖w‖) ^ k *
+φ w` is integrable. -/
 theorem integrable_weight_mul_of_hasCompactSupport {k : ℝ} (hk : 0 ≤ k) {φ : Vel d → ℝ}
     (hφ : Continuous φ) (hφc : HasCompactSupport φ) :
     Integrable fun w => (1 + ‖w‖) ^ k * φ w :=
@@ -464,19 +488,25 @@ theorem integrable_weight_mul_of_hasCompactSupport {k : ℝ} (hk : 0 ≤ k) {φ 
 
 variable {γ : ℝ}
 
+/-- `kernel γ (-z) e` equals `kernel γ z e`. -/
 theorem kernel_neg_left (γ : ℝ) (z e : Vel d) : kernel γ (-z) e = kernel γ z e := by
   simp only [kernel_eq, norm_neg, inner_neg_left, mul_neg, neg_smul, smul_neg, neg_neg]
 
+/-- `kernel` commutes with negation in its second argument. -/
 theorem kernel_neg_right (γ : ℝ) (z e : Vel d) : kernel γ z (-e) = -kernel γ z e := by
   rw [← kernelLin_apply, map_neg, kernelLin_apply]
 
+/-- `⟪kernel γ z a, b⟫` equals `⟪a, kernel γ z b⟫`. -/
 theorem inner_kernel_comm (γ : ℝ) (z a b : Vel d) : ⟪kernel γ z a, b⟫ = ⟪a, kernel γ z b⟫ := by
   simp only [kernel, real_inner_smul_left, real_inner_smul_right, inner_perpProj_comm]
 
+/-- `fun p : Vel d × Vel d => kernel γ p.1 p.2` is measurable. -/
 theorem measurable_kernel_uncurry (γ : ℝ) :
     Measurable fun p : Vel d × Vel d => kernel γ p.1 p.2 := by
   simp only [kernel, perpProj]; fun_prop
 
+/-- If `z` is measurable and `e` is measurable, then the map `fun x => kernel γ (z x) (e x)` is
+measurable. -/
 theorem measurable_kernel_comp {α : Type*} [MeasurableSpace α] (γ : ℝ) {z e : α → Vel d}
     (hz : Measurable z) (he : Measurable e) : Measurable fun x => kernel γ (z x) (e x) := by
   simp only [kernel, perpProj]; fun_prop
@@ -503,6 +533,8 @@ section Main
 
 variable {γ : ℝ}
 
+/-- If `0 < θ`, then the map `fun w => sqrtMaxwellian u θ w * g w` is given pointwise by `fun w =>
+maxwellian 1 u θ w * ratioM u θ g w`. -/
 theorem sqrtMaxwellian_mul_eq (hθ : 0 < θ) (g : Vel d → ℝ) :
     (fun w => sqrtMaxwellian u θ w * g w) = fun w => maxwellian 1 u θ w * ratioM u θ g w := by
   funext w
@@ -510,14 +542,18 @@ theorem sqrtMaxwellian_mul_eq (hθ : 0 < θ) (g : Vel d → ℝ) :
   rw [ratioM, ← sqrtMaxwellian_mul_self hθ w]
   field_simp
 
+/-- If `0 < θ` and `g` is of differentiability order `n`, then `ratioM u θ g` is of
+differentiability order `n`. -/
 theorem contDiff_ratioM (hθ : 0 < θ) {n : ℕ∞} {g : Vel d → ℝ} (hg : ContDiff ℝ n g) :
     ContDiff ℝ n (ratioM u θ g) :=
   (contDiff_inv_sqrtMaxwellian hθ).mul hg
 
+/-- If `g` has compact support, then `ratioM u θ g` has compact support. -/
 theorem hasCompactSupport_ratioM {g : Vel d → ℝ} (hg : HasCompactSupport g) :
     HasCompactSupport (ratioM u θ g) :=
   hg.mul_left
 
+/-- If `G` has compact support, then the map `fun v => ⟪F v, G v⟫` has compact support. -/
 theorem hasCompactSupport_inner_right {F G : Vel d → Vel d} (hG : HasCompactSupport G) :
     HasCompactSupport fun v => ⟪F v, G v⟫ :=
   hG.mono fun v hv => by
@@ -713,6 +749,7 @@ section NullSpace
 
 variable {γ : ℝ}
 
+/-- `divergence (fun x => -F x) v` equals `-divergence F v`. -/
 theorem divergence_neg (F : Vel d → Vel d) (v : Vel d) :
     divergence (fun x => -F x) v = -divergence F v := by
   simp [divergence]
@@ -838,16 +875,22 @@ section Bilinear
 
 variable {γ : ℝ}
 
+/-- If `F` is differentiable at `v` and `G` is differentiable at `v`, then `divergence (fun x => F
+x + G x) v` equals `divergence F v + divergence G v`. -/
 theorem divergence_add {F G : Vel d → Vel d} {v : Vel d} (hF : DifferentiableAt ℝ F v)
     (hG : DifferentiableAt ℝ G v) :
     divergence (fun x => F x + G x) v = divergence F v + divergence G v := by
   simp only [divergence, fderiv_fun_add hF hG, ContinuousLinearMap.toLinearMap_add, map_add]
 
+/-- If `f` is differentiable at `v` and `g` is differentiable at `v`, then the gradient of `fun x
+=> f x + g x` at `v` equals `gradient f v + gradient g v`. -/
 theorem gradient_add_eq {f g : Vel d → ℝ} {v : Vel d} (hf : DifferentiableAt ℝ f v)
     (hg : DifferentiableAt ℝ g v) :
     gradient (fun x => f x + g x) v = gradient f v + gradient g v := by
   simp only [gradient, fderiv_fun_add hf hg, map_add]
 
+/-- Assume `-1 < γ`, `f` is almost everywhere strongly measurable, and `fun w => (1 + ‖w‖) ^ (γ +
+2) * f w` is integrable. Then `fun w => f w • kernelDiv γ (v - w)` is integrable. -/
 theorem integrable_smul_kernelDiv (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AEStronglyMeasurable f)
     (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w) (v : Vel d) :
     Integrable fun w => f w • kernelDiv γ (v - w) := by

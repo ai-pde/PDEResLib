@@ -14,17 +14,24 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m w`. -/
 local notation "Y[" s "," m "," w "]" => WeightedJet.realSubmodule s m w
+/-- The forward trial space `ForwardTrialSpace m k`. -/
 local notation "V[" m "," k "]" => ForwardTrialSpace m k
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option synthInstance.maxHeartbeats 150000
 
+/-- Real phase jets whose top coefficients are Schwartz functions supported on finitely many
+spatial modes. -/
 private def phaseSchwartzCore {s k : ℝ} {m₀ : ℝ≥0} : Set Y[s, m₀, k] :=
   {u | ∃ A : Finset Modes, ∃ φ : Modes → S,
     HasSchwartzTopCoeffs u.val φ ∧ ∀ n ∉ A, φ n = 0}
 
+/-- If `s ≤ 1`, then `phaseSchwartzCore (s := s) (k := k) (m₀ := m₀)` is dense. -/
 private theorem dense_phaseSchwartzCore {s k : ℝ} {m₀ : ℝ≥0} (hs : s ≤ 1) :
     Dense (phaseSchwartzCore (s := s) (k := k) (m₀ := m₀)) := by
   have hm : (0 : ℝ) / 2 ≤ 3 * (m₀ : ℝ) := by linarith [m₀.coe_nonneg]
@@ -32,12 +39,14 @@ private theorem dense_phaseSchwartzCore {s k : ℝ} {m₀ : ℝ≥0} (hs : s ≤
   have hk : k + (0 : ℝ) / 2 = k := by ring
   exact (congrArg (fun w => Dense (phaseSchwartzCore (s := s) (k := w) (m₀ := m₀))) hk).mp h
 
+/-- If `u.SameTopCoeffs v`, then `u` equals `v`. -/
 private theorem eq_of_sameTopCoeffs {s k : ℝ} {m₀ : ℝ≥0}
     {u v : WeightedJet s m₀ k} (h : u.SameTopCoeffs v) : u = v := by
   apply WeightedJet.component_none_injective s m₀ k
   exact phaseFourierCoeff_injective _ _ (funext fun n =>
     WeightedBesselPotentialSpace.toDistribution_injective (h n))
 
+/-- Precomposition in the partner argument of the mixed trilinear pairing. -/
 private def precompose_mixed_partner {E F G V : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -57,6 +66,8 @@ def MixedFormPhysicalIdentity (K : CollisionKernel 3) {s k d e : ℝ} {m₀ : �
 
 set_option maxHeartbeats 950000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Precomposing the mixed collision form yields a continuous real trilinear form satisfying the
+physical pairing identity. -/
 private theorem exists_precomposed_forward_form {K : CollisionKernel 3}
     {s γ k e : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -83,6 +94,7 @@ private theorem exists_precomposed_forward_form {K : CollisionKernel 3}
 
 set_option maxHeartbeats 880000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The mixed norm estimate on the phase Schwartz core gives the forward mixed core bound. -/
 private theorem mixed_core_of_phase_schwartz {s d e k l C : ℝ} {m₀ : ℝ≥0}
     (hs : s ≤ 1) (Q : Y[s, m₀, d] →L[ℝ] Y[s, m₀, e] →L[ℝ] V[m₀, k] →L[ℝ] ℝ)
     (I : V[m₀, k] →L[ℝ] Y[s, m₀, d]) (T : Set V[m₀, k])
@@ -108,6 +120,7 @@ private theorem mixed_core_of_phase_schwartz {s d e k l C : ℝ} {m₀ : ℝ≥0
 
 set_option maxHeartbeats 850000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The two successive inclusions into the common phase space have the same underlying field. -/
 private theorem same_phase_after_inclusions {s k d e l : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hkd : k ≤ d) (hde : d ≤ e) (hkl : k ≤ l) (hle : l ≤ e)
     (g : Y[s, m₀, e]) :
@@ -128,6 +141,10 @@ private theorem same_phase_after_inclusions {s k d e l : ℝ} {m₀ : ℝ≥0}
   exact eq_of_sameTopCoeffs fun n => ((hL n).trans (hJ n)).trans ((hU n).trans (hR n)).symm
 
 set_option maxHeartbeats 650000 in
+/-- Assume `p = q`, `value` equals `(∑ n ∈ D, collisionMoment K n (weightedAdjointModeTest m₀ k n
+(ζ n)) f.perturbation p.perturbation).re`, and `|∑ n` belongs to `D, (collisionMoment K n
+(weightedAdjointModeTest m₀ k n (ζ n)) f.perturbation q.perturbation).re| ≤ bound`. Then the
+absolute value of `value` is bounded above by `bound`. -/
 private theorem abs_le_of_collision_moment {K : CollisionKernel 3}
     {k : ℝ} {m₀ : ℝ≥0} (f p q : WeightedJet 0 m₀ k) (D : Finset Modes)
     (ζ : Modes → S) (value bound : ℝ) (hpq : p = q)
@@ -141,6 +158,7 @@ private theorem abs_le_of_collision_moment {K : CollisionKernel 3}
 
 set_option maxHeartbeats 970000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- A uniform mixed estimate on finite Schwartz data yields the forward mixed core bound. -/
 private theorem mixed_core_from_finite_bound {K : CollisionKernel 3}
     {s γ k C : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 < s) (hs : s ≤ 1) (hγ : 0 < γ)
     (hγ₀ : γ / 2 ≤ 3 * (m₀ : ℝ)) :

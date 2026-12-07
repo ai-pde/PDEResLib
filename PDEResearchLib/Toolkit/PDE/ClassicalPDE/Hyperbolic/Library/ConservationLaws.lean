@@ -155,8 +155,14 @@ Encoding: a `Prop` structure with the three defining clauses as fields (construc
 clauses, projections = use them); values of `u` at `t ≤ 0` are irrelevant.
 Reference: `Hyperbolic.IsIntegralSolution` (`RiemannWeakSolution.lean`). -/
 structure IsIntegralSolution (F g : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `Function.uncurry u` is almost everywhere strongly measurable with respect to
+  `volume.restrict {p : ℝ × ℝ | 0 < p.2}`. -/
   measurable : AEStronglyMeasurable (Function.uncurry u) (volume.restrict {p : ℝ × ℝ | 0 < p.2})
+  /-- There exists `C` such that for every `x t`, if `t` is positive, then the absolute value of
+  `u x t` is bounded above by `C`. -/
   bounded : ∃ C, ∀ x t, 0 < t → |u x t| ≤ C
+  /-- The conservation law holds against smooth compactly supported spacetime tests, with initial
+  trace `g` contributing the boundary term at time zero. -/
   weak : ∀ φ : ℝ × ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ →
     (∫ p in {p : ℝ × ℝ | 0 < p.2},
         (u p.1 p.2 * fderiv ℝ φ p (0, 1) + F (u p.1 p.2) * fderiv ℝ φ p (1, 0))) +
@@ -168,7 +174,11 @@ nonnegative `φ ∈ C_c^∞(ℝ²)`,
 `∬_{t>0} (Ψ(u) φ_t + q(u) φ_x) + ∫ Ψ(g(x)) φ(x, 0) dx ≥ 0`.
 Reference: `Hyperbolic.IsEntropySolution` (`CubicFluxRarefactionFan.lean`). -/
 structure IsEntropySolution (F g : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- The entropy solution satisfies the integral formulation with the given flux and initial
+  data. -/
   integral : IsIntegralSolution F g u
+  /-- The solution satisfies the integrated entropy inequality for convex entropy pairs and
+  nonnegative test functions, including the initial-data term. -/
   entropy : ∀ Ψ q : ℝ → ℝ, ConvexOn ℝ univ Ψ → ContDiff ℝ 1 Ψ →
     (∀ v, HasDerivAt q (deriv Ψ v * deriv F v) v) →
     ∀ φ : ℝ × ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → (∀ p, 0 ≤ φ p) →
@@ -197,17 +207,33 @@ The `entropy` field `uR ≤ uL` is the convex-flux (Lax) form of admissibility; 
 nonconvex flux must impose `OleinikCondition` at the shock instead. -/
 structure IsPiecewiseEntropySolution (F : ℝ → ℝ) (s : ℝ → ℝ) (uL uR : ℝ → ℝ → ℝ)
     (u : ℝ → ℝ → ℝ) : Prop where
+  /-- At positive times, the solution agrees with the left state strictly to the left of the
+  interface. -/
   eq_left : ∀ x t, 0 < t → x < s t → u x t = uL x t
+  /-- At positive times, the solution agrees with the right state strictly to the right of the
+  interface. -/
   eq_right : ∀ x t, 0 < t → s t < x → u x t = uR x t
+  /-- The left state satisfies the conservation law pointwise strictly to the left of the
+  interface at positive times. -/
   pde_left : ∀ x t, 0 < t → x < s t → ∃ a b : ℝ,
     HasDerivAt (fun τ => uL x τ) a t ∧ HasDerivAt (fun ξ => F (uL ξ t)) b x ∧ a + b = 0
+  /-- The right state satisfies the conservation law pointwise strictly to the right of the
+  interface at positive times. -/
   pde_right : ∀ x t, 0 < t → s t < x → ∃ a b : ℝ,
     HasDerivAt (fun τ => uR x τ) a t ∧ HasDerivAt (fun ξ => F (uR ξ t)) b x ∧ a + b = 0
+  /-- For every `t`, if `t` is positive, then `s` is differentiable at `t`. -/
   differentiableAt_curve : ∀ t, 0 < t → DifferentiableAt ℝ s t
+  /-- For every `t`, if `t` is positive, then the map `fun x => u x t` converges to `uL (s t) t`
+  along `𝓝[<] (s t)`. -/
   trace_left : ∀ t, 0 < t → Tendsto (fun x => u x t) (𝓝[<] (s t)) (𝓝 (uL (s t) t))
+  /-- For every `t`, if `t` is positive, then the map `fun x => u x t` converges to `uR (s t) t`
+  along `𝓝[>] (s t)`. -/
   trace_right : ∀ t, 0 < t → Tendsto (fun x => u x t) (𝓝[>] (s t)) (𝓝 (uR (s t) t))
+  /-- For every `t`, if `t` is positive, then `deriv s t * (uL (s t) t - uR (s t) t)` equals `F
+  (uL (s t) t) - F (uR (s t) t)`. -/
   rankineHugoniot : ∀ t, 0 < t →
     deriv s t * (uL (s t) t - uR (s t) t) = F (uL (s t) t) - F (uR (s t) t)
+  /-- For every `t`, if `t` is positive, then `uR (s t) t` is bounded above by `uL (s t) t`. -/
   entropy : ∀ t, 0 < t → uR (s t) t ≤ uL (s t) t
 
 /-! ### Analytic infrastructure: the Leibniz rule and the weak identity for self-similar pairs -/
@@ -1079,8 +1105,12 @@ clauses, projections = use them).
 Reference: `Hyperbolic.GeneralConservationLaw.IsStrongSolutionHalfPlane`
 (`PDE/Equations/Hyperbolic/ConservationLawStrongWeakHalfPlane.lean`, lines 122–125). -/
 structure IsStrongSolution (g f φ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- The uncurried form of `u` is continuously differentiable on `{p : ℝ × ℝ | 0 ≤ p.2}`. -/
   contDiffOn : ContDiffOn ℝ 1 (Function.uncurry u) {p : ℝ × ℝ | 0 ≤ p.2}
+  /-- For every `x t`, if `t` is positive, then `deriv (fun τ => g (u x τ)) t + deriv (fun ξ => f
+  (u ξ t)) x` vanishes. -/
   pde : ∀ x t, 0 < t → deriv (fun τ => g (u x τ)) t + deriv (fun ξ => f (u ξ t)) x = 0
+  /-- For every `x`, `u x 0` equals `φ x`. -/
   init : ∀ x, u x 0 = φ x
 
 /-- [tbnode: ref:84a6f9879782b58393c19f44] **Weak solution** of `[g(u)]_t + [f(u)]_x = 0` with
@@ -1093,8 +1123,14 @@ on `{t ≥ 0}`, so no separate integrability clause is needed. With `g = id` and
 Reference: `Hyperbolic.GeneralConservationLaw.IsWeakSolution` with `WeakIdentity` inlined
 (`PDE/Equations/Hyperbolic/ConservationLawStrongWeak.lean`, lines 47–60). -/
 structure IsWeakSolution (g f φ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `Function.uncurry u` is almost everywhere strongly measurable with respect to
+  `volume.restrict {p : ℝ × ℝ | 0 < p.2}`. -/
   measurable : AEStronglyMeasurable (Function.uncurry u) (volume.restrict {p : ℝ × ℝ | 0 < p.2})
+  /-- For every `K : Set (ℝ × ℝ)`, if `K` is compact, then there exists `C` such that for every `p
+  ∈ K`, if `p.2` is positive, then the absolute value of `u p.1 p.2` is bounded above by `C`. -/
   locallyBounded : ∀ K : Set (ℝ × ℝ), IsCompact K → ∃ C, ∀ p ∈ K, 0 < p.2 → |u p.1 p.2| ≤ C
+  /-- The conservation law for density `g u` and flux `f u` holds against smooth compactly
+  supported tests, with initial density `g ∘ φ`. -/
   weak : ∀ η : ℝ × ℝ → ℝ, ContDiff ℝ ∞ η → HasCompactSupport η →
     (∫ p in {p : ℝ × ℝ | 0 < p.2},
         (g (u p.1 p.2) * fderiv ℝ η p (0, 1) + f (u p.1 p.2) * fderiv ℝ η p (1, 0))) +
@@ -1116,10 +1152,15 @@ Reference: `Hyperbolic.ConcaveFlux.Standard` (`ConcaveFluxRarefaction.lean`).
 Reuse rationale: the standing hypotheses of every Lighthill–Whitham–Richards traffic problem with a
 concave flux (red light, green light, bottlenecks, capacity measurements). -/
 structure IsTrafficFlux (Q : ℝ → ℝ) (ρj ρm : ℝ) : Prop where
+  /-- `ρj` is positive. -/
   jam_pos : 0 < ρj
+  /-- `Q` is twice continuously differentiable. -/
   contDiff : ContDiff ℝ 2 Q
+  /-- The traffic flux is strictly concave between zero density and jam density. -/
   strictConcaveOn : StrictConcaveOn ℝ (Icc 0 ρj) Q
+  /-- `ρm` belongs to `Ioo 0 ρj`. -/
   critical_mem : ρm ∈ Ioo 0 ρj
+  /-- The derivative of `Q` at `ρm` vanishes. -/
   deriv_critical : deriv Q ρm = 0
 
 namespace IsTrafficFlux
@@ -1243,8 +1284,14 @@ interior identity). Unlike `Library.ConservationLaw.IsIntegralSolution`, no glob
 required.
 Reference: `Hyperbolic.IsIntegralSolutionC1` (`IntegralSolutionC1.lean`, lines 42–48). -/
 structure IsIntegralSolutionC1 (F g : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `Function.uncurry u` is almost everywhere strongly measurable with respect to
+  `volume.restrict {p : ℝ × ℝ | 0 < p.2}`. -/
   measurable : AEStronglyMeasurable (Function.uncurry u) (volume.restrict {p : ℝ × ℝ | 0 < p.2})
+  /-- For every `K : Set (ℝ × ℝ)`, if `K` is compact, then there exists `C` such that for every `p
+  ∈ K`, if `p.2` is positive, then the absolute value of `u p.1 p.2` is bounded above by `C`. -/
   locallyBounded : ∀ K : Set (ℝ × ℝ), IsCompact K → ∃ C, ∀ p ∈ K, 0 < p.2 → |u p.1 p.2| ≤ C
+  /-- The conservation law holds against compactly supported $C^1$ spacetime tests, with initial
+  trace `g` contributing the boundary term at time zero. -/
   weak : ∀ φ : ℝ × ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
     (∫ p in {p : ℝ × ℝ | 0 < p.2},
         (u p.1 p.2 * fderiv ℝ φ p (0, 1) + F (u p.1 p.2) * fderiv ℝ φ p (1, 0))) +

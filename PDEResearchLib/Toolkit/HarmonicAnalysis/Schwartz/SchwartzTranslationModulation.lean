@@ -48,6 +48,7 @@ abbrev translate (a : V) (φ : 𝓢(V, E)) : 𝓢(V, E) :=
   toolkit_unfold% (_root_.Library.FourierSchwartz.translate a φ)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `translate a φ x` equals `φ (x - a)`. -/
 @[simp] theorem translate_apply (a : V) (φ : 𝓢(V, E)) (x : V) : translate a φ x = φ (x - a) :=
   _root_.Library.FourierSchwartz.translate_apply a φ x
 

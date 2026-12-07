@@ -49,6 +49,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- The Gagliardo energy `∫_{B_ρ} ∫_{B_ρ} |w(x) − w(y)|² |x − y|^{−d−2s} dy dx` on a ball. -/

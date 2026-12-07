@@ -20,6 +20,7 @@ def weightedSchwartzCLM (w : ℝ) : 𝓢(E, ℝ) →L[ℝ] 𝓢(E, ℝ) :=
   SchwartzMap.smulLeftCLM ℝ (fun x => bracket x ^ w)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `weightedSchwartzCLM w f x` equals `bracket x ^ w * f x`. -/
 theorem weightedSchwartzCLM_apply (w : ℝ) (f : 𝓢(E, ℝ)) (x : E) :
     weightedSchwartzCLM w f x = bracket x ^ w * f x := by
   have hw : (fun x : E => bracket x ^ w).HasTemperateGrowth := by
@@ -33,15 +34,20 @@ def weightedSchwartzToLp (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     𝓢(E, ℝ) →ₗ[ℝ] Lp ℝ p (volume : Measure E) :=
   ((SchwartzMap.toLpCLM ℝ ℝ p volume).comp (weightedSchwartzCLM w)).toLinearMap
 
+/-- The underlying function of `weightedSchwartzToLp w p f` agrees with the map `fun x => bracket
+x ^ w * f x` almost everywhere with respect to `volume`. -/
 theorem coeFn_weightedSchwartzToLp (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : 𝓢(E, ℝ)) :
     ⇑(weightedSchwartzToLp w p f) =ᵐ[volume] fun x => bracket x ^ w * f x := by
   filter_upwards [(weightedSchwartzCLM w f).coeFn_toLp p] with x hx
   exact hx.trans (weightedSchwartzCLM_apply w f x)
 
+/-- The norm of `weightedSchwartzToLp w p f` equals `(eLpNorm (fun x => bracket x ^ w * f x) p
+volume).toReal`. -/
 theorem norm_weightedSchwartzToLp (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : 𝓢(E, ℝ)) :
     ‖weightedSchwartzToLp w p f‖ = (eLpNorm (fun x => bracket x ^ w * f x) p volume).toReal := by
   rw [Lp.norm_def, eLpNorm_congr_ae (coeFn_weightedSchwartzToLp w p f)]
 
+/-- If `p ≠ ⊤`, then `weightedSchwartzToLp (E := E) w p` has dense range. -/
 theorem denseRange_weightedSchwartzToLp (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ⊤) :
     DenseRange (weightedSchwartzToLp (E := E) w p) := by
   refine (SchwartzMap.denseRange_toLpCLM (E := E) (F := ℝ) (μ := volume) hp).mono ?_
@@ -91,6 +97,8 @@ def weightedLpIntersectionOfMemLp (w₁ w₂ : ℝ) (f : E → ℝ)
     change h₁.toLp _ x = bracket x ^ w₁ * (h₂.toLp _ x / bracket x ^ w₂)
     rw [hx, hy, mul_comm (bracket x ^ w₂), mul_div_cancel_right₀ _ (bracket_rpow_pos x _).ne']⟩
 
+/-- The norm in the weighted intersection space is the sum of the weighted $L^1$ norm at `w₁` and
+weighted $L^2$ norm at `w₂`. -/
 theorem norm_weightedLpIntersectionOfMemLp (w₁ w₂ : ℝ) (f : E → ℝ)
     (h₁ : MemLp (fun x => bracket x ^ w₁ * f x) 1 volume)
     (h₂ : MemLp (fun x => bracket x ^ w₂ * f x) 2 volume) :
@@ -114,6 +122,8 @@ def weightedSchwartzToIntersection (w₁ w₂ : ℝ) :
     bracket x ^ w₁ * (weightedSchwartzToLp w₂ 2 f x / bracket x ^ w₂)
   rw [hx, hy, mul_comm (bracket x ^ w₂), mul_div_cancel_right₀ _ (bracket_rpow_pos x _).ne']
 
+/-- The norm of `weightedSchwartzToIntersection w₁ w₂ f` equals `(eLpNorm (fun x => bracket x ^ w₁
+* f x) 1 volume).toReal + (eLpNorm (fun x => bracket x ^ w₂ * f x) 2 volume).toReal`. -/
 theorem norm_weightedSchwartzToIntersection (w₁ w₂ : ℝ) (f : 𝓢(E, ℝ)) :
     ‖weightedSchwartzToIntersection w₁ w₂ f‖ =
       (eLpNorm (fun x => bracket x ^ w₁ * f x) 1 volume).toReal +

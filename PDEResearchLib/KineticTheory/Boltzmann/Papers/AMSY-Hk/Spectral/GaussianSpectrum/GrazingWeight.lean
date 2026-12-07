@@ -35,7 +35,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff KineticTheory.AveragingLemma
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
 
 /-! ### The weight commutator -/
@@ -134,6 +136,8 @@ theorem sq_bracket_rpow_postVel_sub_le {γ : ℝ} (hγ : 0 ≤ γ) (hγ' : γ �
 
 /-! ### The kinetic factor -/
 
+/-- Assume `0 ≤ a`, `0 ≤ b`, `0 ≤ p`, and `p ≤ 1`. Then `(a + b) ^ p` is bounded above by `a ^ p +
+b ^ p`. -/
 private theorem real_rpow_add_le {a b p : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     (a + b) ^ p ≤ a ^ p + b ^ p := by
   have h := NNReal.rpow_add_le_add_rpow ⟨a, ha⟩ ⟨b, hb⟩ hp hp1

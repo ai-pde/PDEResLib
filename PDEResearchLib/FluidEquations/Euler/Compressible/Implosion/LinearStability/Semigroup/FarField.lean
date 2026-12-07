@@ -97,12 +97,15 @@ theorem intertwine_of_generator {H F : Type*} [NormedAddCommGroup H] [NormedSpac
     (ι.continuous.comp (TY t).continuous) key
   exact congrFun heq y
 
+/-- If `∀ W, A (ofRad W) = B (ofRad W)`, then `A` equals `B`. -/
 theorem ext_ofRad {p : XPar} {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (A B : XC p n →L[ℂ] E) (h : ∀ W, A (ofRad W) = B (ofRad W)) : A = B :=
   ContinuousLinearMap.ext fun x =>
     (denseRange_ofRad p n).induction_on (p := fun x => A x = B x) x
       (isClosed_eq A.continuous B.continuous) h
 
+/-- Assume `p.φ1 = w.field`, `q.φ1 = w.field`, `m ≤ n`, and `q.η ≤ p.η`. Then `w.incl P p q hp hq
+hnm hab (ofRad W)` equals `ofRad W`. -/
 theorem Phi1Weight.incl_ofRad' {χ : R3 → ℝ} (w : Phi1Weight P χ) (p q : XPar)
     (hp : p.φ1 = w.field) (hq : q.φ1 = w.field) {n m : ℕ} (hnm : m ≤ n) (hab : q.η ≤ p.η)
     (W : radialTest) : w.incl P p q hp hq hnm hab (ofRad W) = ofRad W := by
@@ -329,11 +332,13 @@ theorem LE_finite_propagation {χ : R3 → ℝ} (w : Phi1Weight P χ) {η ϖ : �
   exact mem_supportedOut_of_cutL2_eq_zero P w hϖ k (by linarith) hρa hθ hθc
     (fun X hX => cut2_eq_one ha0 hab (norm_nonneg _) hX) hT0
 
+/-- The partial derivative of `F` in direction `i` agrees with `0` eventually along `𝓝 X`. -/
 theorem pd_eventuallyEq_zero {F : R3 → St5} {X : R3} (h : F =ᶠ[𝓝 X] 0) (i : Fin 3) :
     pd i F =ᶠ[𝓝 X] 0 := by
   filter_upwards [h.eventuallyEq_nhds] with Y hY
   simp [pd, hY.fderiv_eq]
 
+/-- The iterated Laplacian of `F` at order `j` agrees with `0` eventually along `𝓝 X`. -/
 theorem lapIter_eventuallyEq_zero (j : ℕ) {F : R3 → St5} {X : R3} (h : F =ᶠ[𝓝 X] 0) :
     lapIter j F =ᶠ[𝓝 X] 0 := by
   induction j generalizing F with

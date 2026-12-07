@@ -69,22 +69,28 @@ abbrev TSym (m f : ℝ → PhaseFn) : Prop := IsSymbol (AdmT T) tX (tV B) m f
 /-- Symbols at the Gaussian scales, uniformly on `[−T, T]`. -/
 abbrev TGSym (m f : ℝ → PhaseFn) : Prop := IsSymbol (AdmT T) (gXt B) (gVt B) m f
 
+/-- `1` is bounded above by `jvT B τ X V`. -/
 theorem one_le_jvT (τ : ℝ) (X V : Vel 3) : 1 ≤ jvT B τ X V := one_le_bracket _
 
+/-- `jvT B τ X V` is positive. -/
 theorem jvT_pos (τ : ℝ) (X V : Vel 3) : 0 < jvT B τ X V := bracket_pos _
 
+/-- The absolute value of `vrT B τ X V i` is bounded above by `jvT B τ X V`. -/
 theorem abs_vrT_le (τ : ℝ) (X V : Vel 3) (i : Fin 3) : |vrT B τ X V i| ≤ jvT B τ X V :=
   ((PiLp.norm_apply_le (vrT B τ X V) i).trans (norm_le_bracket _))
 
+/-- `gXt B τ X V` is bounded above by the velocity bracket of `X`. -/
 theorem gXt_le (τ : ℝ) (X V : Vel 3) : gXt B τ X V ≤ bracket X := by
   have h := bracket_pos X
   have : (jvT B τ X V)⁻¹ ^ 2 ≤ 1 := pow_le_one₀ (by have := jvT_pos B τ X V; positivity)
     (inv_le_one_of_one_le₀ (one_le_jvT B τ X V))
   exact mul_le_of_le_one_right h.le this
 
+/-- `gXt B τ X V` is nonnegative. -/
 theorem gXt_nonneg (τ : ℝ) (X V : Vel 3) : 0 ≤ gXt B τ X V := by
   have := jvT_pos B τ X V; have := bracket_pos X; simp only [gXt]; positivity
 
+/-- `gVt B τ X V` is nonnegative. -/
 theorem gVt_nonneg (τ : ℝ) (X V : Vel 3) : 0 ≤ gVt B τ X V := by
   have := jvT_pos B τ X V; have := B.Cs_pos τ X; simp only [gVt]; positivity
 
@@ -98,6 +104,7 @@ theorem scale_basic_to_gauss {m f : ℝ → PhaseFn} (h : TSym B T m f) : TGSym 
 
 /-! ### The radius `R_τ` and the cutoff on the window -/
 
+/-- If `τ ≤ τ'`, then `B.Rs τ` is bounded above by `B.Rs τ'`. -/
 theorem Rs_mono {τ τ' : ℝ} (h : τ ≤ τ') : B.Rs τ ≤ B.Rs τ' := by
   unfold Background.Rs
   have hr : 0 < B.r := by linarith [B.P.one_lt_r]
@@ -181,8 +188,10 @@ theorem rpow_le_of_bracket_le_T {R κ : ℝ} (_hR : 0 < R) (hκ : 0 < κ) {X : V
 /-- The lower radius on the window: `ρ_T = min(R_{−T}, 1)`. -/
 def rhoT : ℝ := min (B.Rs (-T)) 1
 
+/-- `rhoT B T` is positive. -/
 theorem rhoT_pos : 0 < rhoT B T := lt_min (B.Rs_pos _) one_pos
 
+/-- If `AdmT T τ`, then `rhoT B T` is bounded above by `B.Rs τ`. -/
 theorem rhoT_le {τ : ℝ} (hτ : AdmT T τ) : rhoT B T ≤ B.Rs τ :=
   (min_le_left _ _).trans (Rs_mono B hτ.1)
 
@@ -370,10 +379,14 @@ theorem symXt {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a τ 
           (by positivity)
     _ = |A| * F τ X := by rw [inv_pow]; field_simp
 
+/-- If `∀ τ X V, 0 ≤ a τ X V ∧ a τ X V ≤ bracket X`, then `fun τ X _ => B.Cs τ X` is a symbol of
+order `fun τ X _ => B.Cs τ X` at scales `a` and `b`, uniformly on `AdmT T`. -/
 theorem symT_Cs {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a τ X V ≤ bracket X) :
     IsSymbol (AdmT T) a b (fun τ X _ => B.Cs τ X) (fun τ X _ => B.Cs τ X) :=
   symXt T ha (symb_Cs_T B T).1 (fun τ _ X => (B.Cs_pos τ X).le) (symb_Cs_T B T).2
 
+/-- If `∀ τ X V, 0 ≤ a τ X V ∧ a τ X V ≤ bracket X`, then `fun τ X _ => B.Cs τ X ^ p` is a symbol
+of order `fun τ X _ => B.Cs τ X ^ p` at scales `a` and `b`, uniformly on `AdmT T`. -/
 theorem symT_Cs_rpow {a b : ℝ → PhaseFn} (ha : ∀ τ X V, 0 ≤ a τ X V ∧ a τ X V ≤ bracket X)
     (p : ℝ) : IsSymbol (AdmT T) a b (fun τ X _ => B.Cs τ X ^ p) (fun τ X _ => B.Cs τ X ^ p) :=
   (symT_Cs B T ha).rpow (fun τ _ X _ => B.Cs_pos τ X) p
@@ -424,6 +437,7 @@ theorem symT_coordV (i : Fin 3) : IsSymbol (AdmT T) tX (tVw B)
   · have : 0 ≤ B.Cs τ X * jvT B τ X V := (mul_pos (B.Cs_pos τ X) (jvT_pos B τ X V)).le
     simp only [tVw]; nlinarith
 
+/-- `vrT B τ X V i` equals `(B.Cs τ X)⁻¹ * V i - (B.Cs τ X)⁻¹ * B.Ubar X i`. -/
 theorem vrT_apply (τ : ℝ) (X V : Vel 3) (i : Fin 3) :
     vrT B τ X V i = (B.Cs τ X)⁻¹ * V i - (B.Cs τ X)⁻¹ * B.Ubar X i := by
   simp [vrT, Background.Vring, mul_sub]
@@ -449,9 +463,12 @@ theorem symT_Vring (i : Fin 3) : TSym B T (jvT B) (fun τ X V => vrT B τ X V i)
       simp only [tV, tVw, one_mul]
       exact le_mul_of_one_le_right (B.Cs_pos τ X).le (one_le_jvT B τ X V)⟩)
 
+/-- `fun τ X V => vrT B τ X V i` satisfies the Gaussian symbol bounds of order `jvT B` for
+background `B` on the time window `T`. -/
 theorem gsymT_Vring (i : Fin 3) : TGSym B T (jvT B) (fun τ X V => vrT B τ X V i) :=
   scale_basic_to_gauss B T (symT_Vring B T i)
 
+/-- `gVt B τ X V` equals `(jvT B τ X V)⁻¹ ^ 2 * tVw B τ X V`. -/
 theorem gVt_eq (τ : ℝ) (X V : Vel 3) : gVt B τ X V = (jvT B τ X V)⁻¹ ^ 2 * tVw B τ X V := by
   have := jvT_pos B τ X V; simp only [gVt, tVw]; field_simp
 
@@ -484,16 +501,23 @@ theorem dsymT_normSq : IsDSymbol (AdmT T) (gXt B) (gVt B) (fun _ _ _ => 1)
   have : jvT B τ X V * (jvT B τ X V)⁻¹ = 1 := mul_inv_cancel₀ h0.ne'
   linarith
 
+/-- `fun τ X V => Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2)` satisfies the Gaussian symbol bounds of
+order `fun τ X V => Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2)` for background `B` on the time window
+`T`. -/
 theorem gsymT_expV : TGSym B T (fun τ X V => Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2))
     (fun τ X V => Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2)) := by
   have h := (dsymT_normSq B T).const_mul (-(5 / 6))
   refine (h.exp.congr fun τ _ X V => ?_).congr_order fun τ _ X V => ?_ <;>
   · rw [EuclideanSpace.real_norm_sq_eq]
 
+/-- `B.M1 τ X V` equals `Background.muConst * (B.Cs τ X ^ (-3 : ℝ) * Real.exp (-(5 / 6) * ‖vrT B τ
+X V‖ ^ 2))`. -/
 theorem M1_eq_expT (τ : ℝ) (X V : Vel 3) : B.M1 τ X V = Background.muConst *
     (B.Cs τ X ^ (-3 : ℝ) * Real.exp (-(5 / 6) * ‖vrT B τ X V‖ ^ 2)) :=
   SymCalc.M1_eq_exp (B, τ) X V
 
+/-- `fun τ X V => B.M1 τ X V` satisfies the Gaussian symbol bounds of order `fun τ X V => B.M1 τ X
+V` for background `B` on the time window `T`. -/
 theorem gsymT_M1 : TGSym B T (fun τ X V => B.M1 τ X V) (fun τ X V => B.M1 τ X V) := by
   have ha : ∀ τ X V, 0 ≤ gXt B τ X V ∧ gXt B τ X V ≤ bracket X := fun τ X V =>
     ⟨gXt_nonneg B τ X V, gXt_le B τ X V⟩
@@ -503,18 +527,26 @@ theorem gsymT_M1 : TGSym B T (fun τ X V => B.M1 τ X V) (fun τ X V => B.M1 τ 
     fun τ _ X V => ?_
   rw [M1_eq_expT, ← mul_assoc, inv_mul_cancel₀ SymCalc.muConst_pos.ne', one_mul]
 
+/-- `fun τ X V => √(B.M1 τ X V)` satisfies the Gaussian symbol bounds of order `fun τ X V =>
+√(B.M1 τ X V)` for background `B` on the time window `T`. -/
 theorem gsymT_sqrtM1 : TGSym B T (fun τ X V => √(B.M1 τ X V)) (fun τ X V => √(B.M1 τ X V)) :=
   (gsymT_M1 B T).sqrt fun τ _ X V => B.M1_pos τ X V
 
+/-- `fun _ _ _ => 1` satisfies the Gaussian symbol bounds of order `fun τ X V => jvT B τ X V ^ p`
+for background `B` on the time window `T`. -/
 theorem gsymT_one_le (p : ℕ) : TGSym B T (fun τ X V => jvT B τ X V ^ p) (fun _ _ _ => 1) :=
   (isSymbol_const 1).mono zero_le_one fun τ _ X V => by
     rw [one_mul]; exact one_le_pow₀ (one_le_jvT B τ X V)
 
+/-- `fun τ X V => vrT B τ X V i` satisfies the Gaussian symbol bounds of order `fun τ X V => jvT B
+τ X V ^ 2` for background `B` on the time window `T`. -/
 theorem gsymT_Vring_sq (i : Fin 3) : TGSym B T (fun τ X V => jvT B τ X V ^ 2)
     (fun τ X V => vrT B τ X V i) :=
   (gsymT_Vring B T i).mono zero_le_one fun τ _ X V => by
     rw [one_mul]; nlinarith [one_le_jvT B τ X V]
 
+/-- `fun τ X V => ‖vrT B τ X V‖ ^ 2` satisfies the Gaussian symbol bounds of order `fun τ X V =>
+jvT B τ X V ^ 2` for background `B` on the time window `T`. -/
 theorem gsymT_normSq : TGSym B T (fun τ X V => jvT B τ X V ^ 2)
     (fun τ X V => ‖vrT B τ X V‖ ^ 2) :=
   (IsSymbol.sum Finset.univ fun i (_ : i ∈ Finset.univ) => ((gsymT_Vring B T i).mul
@@ -522,6 +554,8 @@ theorem gsymT_normSq : TGSym B T (fun τ X V => jvT B τ X V ^ 2)
       fun _ _ _ _ => (sq _).symm).congr fun τ _ X V => by
     rw [EuclideanSpace.real_norm_sq_eq]; simp only [sq]
 
+/-- `fun τ X V => refPoly i (vrT B τ X V)` satisfies the Gaussian symbol bounds of order `fun τ X
+V => jvT B τ X V ^ 2` for background `B` on the time window `T`. -/
 theorem gsymT_refPoly (i : Fin 5) : TGSym B T (fun τ X V => jvT B τ X V ^ 2)
     (fun τ X V => refPoly i (vrT B τ X V)) := by
   fin_cases i
@@ -552,11 +586,13 @@ def dCsT (τ : ℝ) (X : Vel 3) : ℝ :=
   -(1 / B.r) * (fderiv ℝ (B.Cs τ) X X - fderiv ℝ (soundField B.P.C) X X * chiR B τ X) +
     (1 - B.r) / B.r * (B.Cs τ X - soundField B.P.C X * chiR B τ X)
 
+/-- The derivative of `fun σ => B.Rs σ` at `τ` is `B.Rs τ / B.r`. -/
 theorem hasDerivAt_Rs (τ : ℝ) : HasDerivAt (fun σ => B.Rs σ) (B.Rs τ / B.r) τ := by
   have h := (((hasDerivAt_id τ).div_const B.r).exp).const_mul B.R0
   refine h.congr_deriv ?_
   simp only [Background.Rs, id]; ring
 
+/-- The derivative of `fun σ => (B.Rs σ)⁻¹` at `τ` is `-((B.Rs τ)⁻¹ / B.r)`. -/
 theorem hasDerivAt_Rs_inv (τ : ℝ) :
     HasDerivAt (fun σ => (B.Rs σ)⁻¹) (-((B.Rs τ)⁻¹ / B.r)) τ := by
   have h := (hasDerivAt_Rs B τ).inv (B.Rs_pos τ).ne'
@@ -564,6 +600,8 @@ theorem hasDerivAt_Rs_inv (τ : ℝ) :
   have := (B.Rs_pos τ).ne'
   field_simp
 
+/-- The derivative of `fun σ => B.Rs σ ^ (-B.r + 1)` at `τ` is `(-B.r + 1) / B.r * B.Rs τ ^ (-B.r
++ 1)`. -/
 theorem hasDerivAt_Rs_rpow (τ : ℝ) : HasDerivAt (fun σ => B.Rs σ ^ (-B.r + 1))
     ((-B.r + 1) / B.r * B.Rs τ ^ (-B.r + 1)) τ := by
   have hR := B.Rs_pos τ
@@ -645,9 +683,11 @@ theorem symb_sound_T : SymbFam (AdmT T) (fun _ => soundField B.P.C)
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self K)
     (by positivity)) (by positivity)
 
+/-- `tX τ X V` is nonnegative and `tX τ X V` is bounded above by the velocity bracket of `X`. -/
 theorem tX_bounds (τ : ℝ) (X V : Vel 3) : 0 ≤ tX τ X V ∧ tX τ X V ≤ bracket X :=
   ⟨(bracket_pos X).le, le_rfl⟩
 
+/-- The rescaled spatial cutoff is a symbol of order one uniformly on the time window. -/
 theorem symT_chi : TSym B T (fun _ _ _ => 1) (fun τ X _ => chiR B τ X) :=
   symXt T (tX_bounds) (symb_chi_T B T).1 (fun _ _ _ => zero_le_one) (symb_chi_T B T).2
 
@@ -656,6 +696,8 @@ theorem bracket_rpow_le_Cs : ∃ c : ℝ, 0 < c ∧ ∀ τ X, bracket X ^ (-B.r 
   obtain ⟨c, Kc, hc, -, hb⟩ := Background.SpAux.Cs_bounds B
   exact ⟨c, hc, fun τ X => by rw [le_inv_mul_iff₀ hc]; exact (hb B ⟨rfl, rfl⟩ τ X).1⟩
 
+/-- The sound field satisfies the time-uniform symbol bounds with the local sound speed as order.
+-/
 theorem symT_sound : TSym B T (fun τ X _ => B.Cs τ X) (fun _ X _ => soundField B.P.C X) := by
   obtain ⟨c, hc, hcs⟩ := bracket_rpow_le_Cs B
   exact (symXt T (tX_bounds) (symb_sound_T B T).1 (fun _ _ X => (Real.rpow_pos_of_pos
@@ -842,6 +884,7 @@ theorem smT_basis (i : Fin 5) : PhaseCalc.SmT (fun σ => B.basis i σ) := by
       (contDiff_snd.snd.sub (B.contDiff_Ubar.comp contDiff_snd.fst))
   exact ((contDiff_refPoly_T i).comp hV).mul B.contDiff_sqrtM1
 
+/-- `PhaseCalc.dt (fun σ => B.basis i σ) τ` equals `dtBasis B i τ`. -/
 theorem dt_basis (i : Fin 5) (τ : ℝ) : PhaseCalc.dt (fun σ => B.basis i σ) τ = dtBasis B i τ := by
   funext X V
   exact (hasDerivAt_basis_T B i τ X V).deriv

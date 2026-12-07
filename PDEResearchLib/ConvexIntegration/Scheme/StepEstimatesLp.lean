@@ -33,13 +33,16 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 noncomputable def w1pNorm (p : ℝ≥0∞) (v : (ι → ℝ) → ι → ℝ) : ℝ :=
   (eLpNorm v p (vol ι)).toReal + ∑ i, (eLpNorm (pd i v) p (vol ι)).toReal
 
+/-- `w1pNorm p v` is nonnegative. -/
 theorem w1pNorm_nonneg (p : ℝ≥0∞) (v : (ι → ℝ) → ι → ℝ) : 0 ≤ w1pNorm p v :=
   add_nonneg ENNReal.toReal_nonneg (Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg)
 
+/-- `(eLpNorm v p (vol ι)).toReal` is bounded above by `w1pNorm p v`. -/
 theorem toReal_eLpNorm_le_w1pNorm (p : ℝ≥0∞) (v : (ι → ℝ) → ι → ℝ) :
     (eLpNorm v p (vol ι)).toReal ≤ w1pNorm p v :=
   le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg)
 
+/-- `(eLpNorm (pd i v) p (vol ι)).toReal` is bounded above by `w1pNorm p v`. -/
 theorem toReal_eLpNorm_pd_le_w1pNorm (p : ℝ≥0∞) (v : (ι → ℝ) → ι → ℝ) (i : ι) :
     (eLpNorm (pd i v) p (vol ι)).toReal ≤ w1pNorm p v :=
   calc (eLpNorm (pd i v) p (vol ι)).toReal
@@ -84,6 +87,7 @@ def HasStepLp (ι : Type*) [Fintype ι] [DecidableEq ι] (p p' pt : ℝ≥0∞) 
 
 /-! ### Algebra of `w1pNorm` -/
 
+/-- `w1pNorm p (fun _ : ι → ℝ => (0 : ι → ℝ))` vanishes. -/
 theorem w1pNorm_zero_fun (p : ℝ≥0∞) : w1pNorm p (fun _ : ι → ℝ => (0 : ι → ℝ)) = 0 := by
   unfold w1pNorm
   have h : ∀ i, pd i (fun _ : ι → ℝ => (0 : ι → ℝ)) = fun _ => 0 := fun i => by
@@ -94,6 +98,7 @@ section w1pAlgebra
 
 variable {d : ℕ}
 
+/-- `w1pNorm p (fun _ : Fin d → ℝ => (0 : Fin d → ℝ))` vanishes. -/
 theorem w1pNorm_zero (p : ℝ≥0∞) :
     w1pNorm p (fun _ : Fin d → ℝ => (0 : Fin d → ℝ)) = 0 := by
   simp [w1pNorm, pd_const]

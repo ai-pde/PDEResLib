@@ -84,9 +84,11 @@ def moment (μ : Measure Ω) (G : P → Ω → ℝ) (φ : Ω → ℝ) (p : P) : 
 /-- The polynomial weight `⟨V⟩ᵏ = (1 + |V|²)^{k/2}`. -/
 def wt {E : Type*} [Norm E] (k : ℝ) (V : E) : ℝ := (1 + ‖V‖ ^ 2) ^ (k / 2)
 
+/-- `wt k V` is positive. -/
 theorem wt_pos {E : Type*} [Norm E] (k : ℝ) (V : E) : 0 < wt k V :=
   Real.rpow_pos_of_pos (by positivity) _
 
+/-- `wt (a + b) V` equals `wt a V * wt b V`. -/
 theorem wt_add {E : Type*} [Norm E] (a b : ℝ) (V : E) : wt (a + b) V = wt a V * wt b V := by
   rw [wt, wt, wt, ← Real.rpow_add (by positivity)]; ring_nf
 
@@ -152,6 +154,8 @@ theorem iteratedFDeriv_slice {G : P × Ω → ℝ} (hG : ContDiff ℝ ∞ G) (n 
     iteratedFDeriv_comp_add_right]
   simp
 
+/-- If `G` is smooth, then the norm of `iteratedFDeriv ℝ n (fun q => G (q, V)) p` is bounded above
+by the norm of `iteratedFDeriv ℝ n G (p, V)`. -/
 theorem norm_iteratedFDeriv_slice_le {G : P × Ω → ℝ} (hG : ContDiff ℝ ∞ G) (n : ℕ) (p : P)
     (V : Ω) : ‖iteratedFDeriv ℝ n (fun q => G (q, V)) p‖ ≤ ‖iteratedFDeriv ℝ n G (p, V)‖ := by
   rw [iteratedFDeriv_slice hG]
@@ -160,6 +164,8 @@ theorem norm_iteratedFDeriv_slice_le {G : P × Ω → ℝ} (hG : ContDiff ℝ �
     (Finset.prod_le_one (fun _ _ => norm_nonneg _) fun _ _ =>
       ContinuousLinearMap.norm_inl_le_one ℝ P Ω)
 
+/-- If `G` is smooth, then the map `fun V => iteratedFDeriv ℝ n (fun q => G (q, V)) p` is
+continuous. -/
 theorem continuous_iteratedFDeriv_slice {G : P × Ω → ℝ} (hG : ContDiff ℝ ∞ G) (n : ℕ)
     (p : P) : Continuous fun V => iteratedFDeriv ℝ n (fun q => G (q, V)) p := by
   simp_rw [iteratedFDeriv_slice hG]
@@ -249,9 +255,15 @@ measurable in `V`, and for every order `n` and every `p₀` there are `ε > 0` a
 `‖Dⁿ_p G(p, V)‖ ≤ b_n(V)` for `p ∈ B(p₀, ε)` and `w b_n ∈ L¹(μ)`. Moments against any `φ` with
 `|φ| ≤ C w` are then `C^∞`, with derivatives under the integral. -/
 structure LocDom (μ : Measure Ω) (w : Ω → ℝ) (G : P → Ω → ℝ) : Prop where
+  /-- For every `V`, the map `fun p => G p V` is smooth. -/
   smooth : ∀ V, ContDiff ℝ ∞ fun p => G p V
+  /-- For every `(n : ℕ) (p : P)`, `fun V => iteratedFDeriv ℝ n (fun q => G q V) p` is almost
+  everywhere strongly measurable with respect to `μ`. -/
   aesm : ∀ (n : ℕ) (p : P),
     AEStronglyMeasurable (fun V => iteratedFDeriv ℝ n (fun q => G q V) p) μ
+  /-- For every `(n : ℕ) (p₀ : P)`, there exists `ε > 0` such that there exists `b : Ω → ℝ` such
+  that `fun V => w V * b V` is integrable with respect to `μ` and for every `p ∈ ball p₀ ε`, for
+  every `V`, the norm of `iteratedFDeriv ℝ n (fun q => G q V) p` is bounded above by `b V`. -/
   dom : ∀ (n : ℕ) (p₀ : P), ∃ ε > 0, ∃ b : Ω → ℝ, Integrable (fun V => w V * b V) μ ∧
     ∀ p ∈ ball p₀ ε, ∀ V, ‖iteratedFDeriv ℝ n (fun q => G q V) p‖ ≤ b V
 
@@ -264,6 +276,9 @@ def momD (μ : Measure Ω) (G : P → Ω → ℝ) (φ : Ω → ℝ) (n : ℕ) (p
     ContinuousMultilinearMap ℝ (fun _ : Fin n => P) ℝ :=
   ∫ V, φ V • iteratedFDeriv ℝ n (fun q => G q V) p ∂μ
 
+/-- Assume `φ` is almost everywhere strongly measurable with respect to `μ`, `∀ V, |φ V| ≤ C * w
+V`, and `LocDom μ w G`. Then `fun V => φ V • iteratedFDeriv ℝ n (fun q => G q V) p` is integrable
+with respect to `μ`. -/
 theorem integrable_smul (hG : LocDom μ w G) (hφm : AEStronglyMeasurable φ μ)
     (hφ : ∀ V, |φ V| ≤ C * w V) (n : ℕ) (p : P) :
     Integrable (fun V => φ V • iteratedFDeriv ℝ n (fun q => G q V) p) μ := by
@@ -271,6 +286,9 @@ theorem integrable_smul (hG : LocDom μ w G) (hφm : AEStronglyMeasurable φ μ)
   exact (hwb.const_mul C).mono' (hφm.smul (hG.aesm n p))
     (ae_of_all _ fun V => norm_smul_le_of_dom hφ (hb p (mem_ball_self hε) V))
 
+/-- Assume `φ` is almost everywhere strongly measurable with respect to `μ`, `∀ V, |φ V| ≤ C * w
+V`, and `LocDom μ w G`. Then the Fréchet derivative of `momD μ G φ n` at `p₀` is
+`continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (n + 1) => P) ℝ (momD μ G φ (n + 1) p₀)`. -/
 theorem hasFDerivAt_momD (hG : LocDom μ w G) (hφm : AEStronglyMeasurable φ μ)
     (hφ : ∀ V, |φ V| ≤ C * w V) (n : ℕ) (p₀ : P) :
     HasFDerivAt (momD μ G φ n)
@@ -319,6 +337,9 @@ theorem iteratedFDeriv_moment (hG : LocDom μ w G) (hφm : AEStronglyMeasurable 
     funext p
     simp [(hG.hasFDerivAt_momD hφm hφ n p).fderiv]
 
+/-- Assume `φ` is almost everywhere strongly measurable with respect to `μ`, `∀ V, |φ V| ≤ C * w
+V`, and `LocDom μ w G`. Then `iteratedFDeriv ℝ n (moment μ G φ) p v` is the integral `∫ V,
+iteratedFDeriv ℝ n (fun q => G q V) p v * φ V ∂μ`. -/
 theorem iteratedFDeriv_moment_apply (hG : LocDom μ w G) (hφm : AEStronglyMeasurable φ μ)
     (hφ : ∀ V, |φ V| ≤ C * w V) (n : ℕ) (p : P) (v : Fin n → P) :
     iteratedFDeriv ℝ n (moment μ G φ) p v =
@@ -334,6 +355,9 @@ theorem contDiff_moment (hG : LocDom μ w G) (hφm : AEStronglyMeasurable φ μ)
     rw [hG.iteratedFDeriv_moment hφm hφ]
     exact fun p => (hG.hasFDerivAt_momD hφm hφ n p).differentiableAt
 
+/-- Assume `φ` is almost everywhere strongly measurable with respect to `μ`, `∀ V, |φ V| ≤ C * w
+V`, and `LocDom μ w G`. Then the Fréchet derivative of `moment μ G φ` at `p` is `fderiv ℝ (moment
+μ G φ) p`. -/
 theorem hasFDerivAt_moment (hG : LocDom μ w G) (hφm : AEStronglyMeasurable φ μ)
     (hφ : ∀ V, |φ V| ≤ C * w V) (p : P) :
     HasFDerivAt (moment μ G φ) (fderiv ℝ (moment μ G φ) p) p :=
@@ -399,6 +423,7 @@ theorem dXL_lX_eq_pdXV {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ) (X
     (V : Vel dv) : dXL (lX α) (fun Y => g Y V) X = pdXV α 0 g X V := by
   rw [← ddL_eX_eq_dXL hg, pdXV_eq hg, lst_eq, lX_zero, List.map_nil, List.append_nil]
 
+/-- If `g` is jointly smooth, then the map `fun Y => g Y V` is smooth. -/
 theorem contDiff_slice {g : PhaseFun dx dv} (hg : Sm g) (V : Vel dv) :
     ContDiff ℝ ∞ fun Y => g Y V :=
   ContDiff.comp (g := jt g) hg (contDiff_id.prodMk contDiff_const)

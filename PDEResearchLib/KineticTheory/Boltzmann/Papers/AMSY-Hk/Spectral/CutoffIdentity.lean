@@ -35,7 +35,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- Local notation for `(Vel d × Vel d) × (Vel d × Vel d)`. -/
 local notation "P" => (Vel d × Vel d) × (Vel d × Vel d)
 
 /-! ### Square integrability on the collision measure -/
@@ -44,6 +46,9 @@ section SquareIntegrable
 
 variable {J : CollisionKernel d} {R : ℝ}
 
+/-- Assume `IsBoundedCutoff J R`, `p` is measurable, and `∀ G : Vel d → ℝ≥0∞, Measurable G → ∫⁻ x,
+G (p x) ∂J.collisionMeasure = totalCrossSection J * ∫⁻ v, G v`. Then the map `fun x => g (p x)`
+belongs to $L^2$ with respect to `J.collisionMeasure`. -/
 theorem memLp_comp_of_law (hJ : IsBoundedCutoff J R) {p : Z → Vel d} (hpm : Measurable p)
     (hp : ∀ G : Vel d → ℝ≥0∞, Measurable G →
       ∫⁻ x, G (p x) ∂J.collisionMeasure = totalCrossSection J * ∫⁻ v, G v)
@@ -102,11 +107,16 @@ theorem memLp_outgoing (g : GaussianVelocitySpace d) :
     (memLp_sqrt_mul_comp hJ (by fun_prop) (by fun_prop)
       (fun G hG => lintegral_collisionMeasure_comp_postVelStar hk hb hG) g)
 
+/-- `collisionDifference (g : Vel d → ℂ)` belongs to $L^2$ with respect to `J.collisionMeasure`.
+-/
 theorem memLp_collisionDifference (g : GaussianVelocitySpace d) :
     MemLp (collisionDifference (g : Vel d → ℂ)) 2 J.collisionMeasure :=
   (memLp_outgoing hJ g).sub (memLp_incoming hJ g)
 
 omit hJ in
+/-- Assume `f` belongs to $L^2$ with respect to `J.collisionMeasure` and `h` belongs to $L^2$ with
+respect to `J.collisionMeasure`. Then `fun x => conj (f x) * h x` is integrable with respect to
+`J.collisionMeasure`. -/
 theorem integrable_conj_mul {f h : Z → ℂ} (hf : MemLp f 2 J.collisionMeasure)
     (hh : MemLp h 2 J.collisionMeasure) :
     Integrable (fun x => conj (f x) * h x) J.collisionMeasure :=
@@ -123,10 +133,12 @@ def pairCollisionDifference (g : Vel d → ℂ) (p : P) : ℂ :=
     ((Real.sqrt (stdMaxwellian d p.1.2) : ℂ) * g p.1.1 +
       (Real.sqrt (stdMaxwellian d p.1.1) : ℂ) * g p.1.2)
 
+/-- `collisionDifference g x` equals `pairCollisionDifference g (collisionPair x)`. -/
 theorem collisionDifference_eq_pair (g : Vel d → ℂ) (x : Z) :
     collisionDifference g x = pairCollisionDifference g (collisionPair x) :=
   rfl
 
+/-- If `g` is measurable, then `pairCollisionDifference g` is measurable. -/
 theorem measurable_pairCollisionDifference {g : Vel d → ℂ} (hg : Measurable g) :
     Measurable (pairCollisionDifference g) := by
   have hq : Measurable fun w : Vel d => (Real.sqrt (stdMaxwellian d w) : ℂ) :=
@@ -137,6 +149,7 @@ theorem measurable_pairCollisionDifference {g : Vel d → ℂ} (hg : Measurable 
     (((hq.comp measurable_fst.snd).mul (hg.comp measurable_fst.fst)).add
       ((hq.comp measurable_fst.fst).mul (hg.comp measurable_fst.snd)))
 
+/-- `pairCollisionDifference g (p.1.swap, p.2.swap)` equals `pairCollisionDifference g p`. -/
 theorem pairCollisionDifference_swap_swap (g : Vel d → ℂ) (p : P) :
     pairCollisionDifference g (p.1.swap, p.2.swap) = pairCollisionDifference g p := by
   simp only [pairCollisionDifference, Prod.fst_swap, Prod.snd_swap]

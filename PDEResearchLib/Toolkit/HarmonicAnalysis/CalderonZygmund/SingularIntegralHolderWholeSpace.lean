@@ -84,6 +84,7 @@ open Heat HomogeneousKernelAnnulus UnitSphereArea
 
 variable {n : ℕ}
 
+/-- `ℝⁿ` is nontrivial for `n ≥ 1`. -/
 theorem nontrivial_E (hn : 1 ≤ n) : Nontrivial (E n) :=
   _root_.CZHessianKernel.nontrivial_E hn
 
@@ -95,6 +96,7 @@ theorem nontrivial_E (hn : 1 ≤ n) : Nontrivial (E n) :=
 def holderConst (n : ℕ) (α : ℝ) : ℝ :=
   toolkit_unfold% (_root_.Library.SingularIntegralHolder.holderConst n α)
 
+/-- If `0 < α` and `α < 1`, then `holderConst n α` is nonnegative. -/
 theorem holderConst_nonneg {α : ℝ} (hα : 0 < α) (hα1 : α < 1) : 0 ≤ holderConst n α := by
   unfold holderConst
   have h1 := unitSphereArea_nonneg n

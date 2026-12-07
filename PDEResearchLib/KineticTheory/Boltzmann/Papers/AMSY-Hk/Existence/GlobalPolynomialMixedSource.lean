@@ -16,11 +16,18 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
 
+/-- Four absolutely summable mode contributions have an absolutely summable sum, bounded by the
+sum of their constants times the common bound. -/
 private theorem sum_four_mixed_terms {X : Type*} [NormedAddCommGroup X] [CompleteSpace X]
     {ι : Type*} {f g h j : ι → X} {A B C D R : ℝ}
     (hf : Summable (fun p : ι => ‖f p‖)) (hg : Summable (fun p : ι => ‖g p‖))
@@ -97,6 +104,8 @@ theorem exists_polynomialSource_second_fourier_le {K : CollisionKernel 3}
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- At interpolation parameter zero the differentiated collision coefficient represents the
+Schwartz amplitude multiplied by its Fourier differentiation symbol. -/
 private theorem interpolated_collision_coeff_distribution {s k : ℝ} {m₀ : ℝ≥0}
     {z : WeightedJet s m₀ k} {Z : (Fin 3 → ℤ) → 𝓢(V, ℂ)}
     (hz : HasSchwartzTopCoeffs z Z) (a : SpatialDerivative) (n : Fin 3 → ℤ) :

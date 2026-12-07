@@ -20,8 +20,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
 
 /-! ### The angular constants -/
@@ -87,6 +90,7 @@ theorem bracket_rpow_mul_rpow (y : V) (a b : ℝ) :
     bracket y ^ a * bracket y ^ b = bracket y ^ (a + b) :=
   (Real.rpow_add (bracket_pos y) a b).symm
 
+/-- If `a ≤ b`, then `bracket y ^ a` is bounded above by `bracket y ^ b`. -/
 theorem bracket_rpow_mono (y : V) {a b : ℝ} (hab : a ≤ b) : bracket y ^ a ≤ bracket y ^ b :=
   Real.rpow_le_rpow_of_exponent_le (one_le_bracket y) hab
 
@@ -299,6 +303,8 @@ section Finite
 variable {γ : ℝ} (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
 include hγ hγ₁
 
+/-- The nonnegative extended-real value of `‖v - w‖ ^ γ` is bounded above by `ENNReal.ofReal 2 *
+(ENNReal.ofReal (bracket v ^ γ) * ENNReal.ofReal (bracket w ^ γ))`. -/
 theorem ofReal_norm_sub_rpow_le (v w : V) :
     ENNReal.ofReal (‖v - w‖ ^ γ) ≤
       ENNReal.ofReal 2 * (ENNReal.ofReal (bracket v ^ γ) * ENNReal.ofReal (bracket w ^ γ)) := by

@@ -37,6 +37,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 noncomputable def traceCLM : (E →L[ℝ] E) →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap ((LinearMap.trace ℝ E).comp (ContinuousLinearMap.coeLM ℝ))
 
+/-- `traceCLM M` equals `LinearMap.trace ℝ E (M : E →ₗ[ℝ] E)`. -/
 @[simp] theorem traceCLM_apply (M : E →L[ℝ] E) :
     traceCLM M = LinearMap.trace ℝ E (M : E →ₗ[ℝ] E) := rfl
 

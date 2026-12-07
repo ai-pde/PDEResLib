@@ -71,6 +71,8 @@ theorem lintegral_volumeIoiPow (n : ℕ) {g : ℝ → ℝ≥0∞} (hg : Measurab
 /-! ### Fubini in polar coordinates -/
 
 omit [MeasurableSpace E] [BorelSpace E] in
+/-- `(fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) => f (p.2.1 • (p.1 : E))) ∘ homeomorphUnitSphereProd
+E` is given pointwise by `fun x : ({0}ᶜ : Set E) => f x`. -/
 private theorem comp_homeomorphUnitSphereProd {α : Type*} (f : E → α) :
     (fun p : sphere (0 : E) 1 × Ioi (0 : ℝ) => f (p.2.1 • (p.1 : E))) ∘
       homeomorphUnitSphereProd E = fun x : ({0}ᶜ : Set E) => f x := by
@@ -207,6 +209,7 @@ theorem euclideanHausdorffMeasure_restrict_sphere (d : ℕ) (c : E) {r : ℝ} (h
   exact (ENNReal.ofReal_eq_coe_nnreal hr.le).symm
 
 omit [FiniteDimensional ℝ E] [Nontrivial E] in
+/-- If `r ≠ 0`, then `(fun ω : E => c + r • ω)` is a measurable embedding. -/
 private theorem measurableEmbedding_add_smul (c : E) {r : ℝ} (hr : r ≠ 0) :
     MeasurableEmbedding (fun ω : E => c + r • ω) :=
   (Homeomorph.addLeft c).measurableEmbedding.comp (Homeomorph.smulOfNeZero r hr).measurableEmbedding

@@ -52,9 +52,11 @@ variable {d : ℕ}
 /-- The indicator of the closed ball of radius `R`, as a complex function. -/
 def ballIndicator (R : ℝ) (v : Vel d) : ℂ := (closedBall (0 : Vel d) R).indicator 1 v
 
+/-- `ballIndicator (d := d) R` is measurable. -/
 theorem measurable_ballIndicator (R : ℝ) : Measurable (ballIndicator (d := d) R) :=
   measurable_one.indicator measurableSet_closedBall
 
+/-- The norm of `ballIndicator R v` is bounded above by `1`. -/
 theorem norm_ballIndicator_le (R : ℝ) (v : Vel d) : ‖ballIndicator R v‖ ≤ 1 := by
   unfold ballIndicator
   by_cases h : v ∈ closedBall (0 : Vel d) R <;> simp [Set.indicator, h]
@@ -64,6 +66,8 @@ def ballCutoff (R : ℝ) : GaussianVelocitySpace d →L[ℂ] GaussianVelocitySpa
   C0Semigroup.mulL2 (ballIndicator R) (measurable_ballIndicator R).aestronglyMeasurable 1
     (norm_ballIndicator_le R)
 
+/-- `‖ballCutoff R x‖ₑ ^ 2` is the integral `∫⁻ v, (closedBall (0 : Vel d) R).indicator (fun v =>
+‖x v‖ₑ ^ 2) v`. -/
 theorem enorm_ballCutoff_sq (R : ℝ) (x : GaussianVelocitySpace d) :
     ‖ballCutoff R x‖ₑ ^ 2 = ∫⁻ v, (closedBall (0 : Vel d) R).indicator (fun v => ‖x v‖ₑ ^ 2) v := by
   rw [← lintegral_enorm_sq_eq_enorm_sq]
@@ -75,6 +79,8 @@ theorem enorm_ballCutoff_sq (R : ℝ) (x : GaussianVelocitySpace d) :
   unfold ballIndicator
   by_cases h : v ∈ closedBall (0 : Vel d) R <;> simp [Set.indicator, h]
 
+/-- `‖x - ballCutoff R x‖ₑ ^ 2` is the integral `∫⁻ v, (closedBall (0 : Vel d) R)ᶜ.indicator (fun
+v => ‖x v‖ₑ ^ 2) v`. -/
 theorem enorm_sub_ballCutoff_sq (R : ℝ) (x : GaussianVelocitySpace d) :
     ‖x - ballCutoff R x‖ₑ ^ 2 =
       ∫⁻ v, (closedBall (0 : Vel d) R)ᶜ.indicator (fun v => ‖x v‖ₑ ^ 2) v := by
@@ -113,6 +119,8 @@ def lowPass (R : ℝ) : GaussianVelocitySpace d →L[ℂ] GaussianVelocitySpace 
     ((ballCutoff R).comp ((Lp.fourierTransformₗᵢ (Vel d) ℂ).toContinuousLinearEquiv :
       GaussianVelocitySpace d →L[ℂ] GaussianVelocitySpace d))
 
+/-- `lowPass R g` equals the inverse Fourier transform of `ballCutoff R (𝓕 g :
+GaussianVelocitySpace d)`. -/
 theorem lowPass_apply (R : ℝ) (g : GaussianVelocitySpace d) :
     lowPass R g = 𝓕⁻ (ballCutoff R (𝓕 g : GaussianVelocitySpace d)) := rfl
 
@@ -166,11 +174,14 @@ theorem enorm_sub_lowPass_sq_le {s : ℝ} (hs : 0 ≤ s) {R : ℝ≥0} (hR : R �
 def lowPassKernelFun (R : ℝ) (v : Vel d) (ξ : Vel d) : ℂ :=
   (closedBall (0 : Vel d) R).indicator (fun ξ => conj ((Real.fourierChar ⟪ξ, v⟫_ℝ : ℂ))) ξ
 
+/-- The norm of `lowPassKernelFun R v ξ` is bounded above by `(closedBall (0 : Vel d) R).indicator
+1 ξ`. -/
 theorem norm_lowPassKernelFun_le (R : ℝ) (v ξ : Vel d) :
     ‖lowPassKernelFun R v ξ‖ ≤ (closedBall (0 : Vel d) R).indicator 1 ξ := by
   unfold lowPassKernelFun
   by_cases h : ξ ∈ closedBall (0 : Vel d) R <;> simp [Set.indicator, h, Circle.norm_coe]
 
+/-- `lowPassKernelFun R v` belongs to $L^2$ with respect to `(volume : Measure (Vel d))`. -/
 theorem memLp_lowPassKernelFun (R : ℝ) (v : Vel d) :
     MemLp (lowPassKernelFun R v) 2 (volume : Measure (Vel d)) := by
   have hm : Measurable (lowPassKernelFun (d := d) R v) := by
@@ -188,6 +199,7 @@ theorem memLp_lowPassKernelFun (R : ℝ) (v : Vel d) :
 def lowPassKernel (R : ℝ) (v : Vel d) : GaussianVelocitySpace d :=
   (memLp_lowPassKernelFun R v).toLp _
 
+/-- `‖lowPassKernel R v‖ₑ ^ 2` is bounded above by the volume of `closedBall (0 : Vel d) R`. -/
 theorem enorm_lowPassKernel_sq_le (R : ℝ) (v : Vel d) :
     ‖lowPassKernel R v‖ₑ ^ 2 ≤ volume (closedBall (0 : Vel d) R) := by
   rw [← lintegral_enorm_sq_eq_enorm_sq, ← lintegral_indicator_one measurableSet_closedBall]
@@ -242,6 +254,8 @@ section VelocityCompactness
 
 variable {d : ℕ}
 
+/-- If `0 < η` and `‖x‖ₑ ^ 2 < ENNReal.ofReal (η ^ 2)`, then the norm of `x` is strictly less than
+`η`. -/
 private theorem norm_lt_of_enorm_sq_lt {E : Type*} [NormedAddCommGroup E] {x : E} {η : ℝ}
     (hη : 0 < η) (h : ‖x‖ₑ ^ 2 < ENNReal.ofReal (η ^ 2)) : ‖x‖ < η := by
   rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
@@ -544,6 +558,7 @@ open KineticTheory.AveragingLemma
 
 section FormDomainCompactness
 
+/-- `(2 : ℝ≥0∞)` is finite. -/
 local instance : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
 
 variable {K : CollisionKernel 3} {γ s a c : ℝ} {C : ℝ≥0}

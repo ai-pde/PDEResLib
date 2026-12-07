@@ -40,9 +40,11 @@ def gaussianFn (b : ℝ) : V → ℂ :=
   toolkit_unfold% (_root_.GraduateBatchB265.Library.FourierPositiveBounded.gaussianFn V b)
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The norm of `gaussianFn V b ξ` equals the exponential of `-b * ‖ξ‖ ^ 2`. -/
 theorem norm_gaussianFn (b : ℝ) (ξ : V) : ‖gaussianFn V b ξ‖ = Real.exp (-b * ‖ξ‖ ^ 2) :=
   _root_.GraduateBatchB265.Library.FourierPositiveBounded.norm_gaussianFn b ξ
 
+/-- If `0 < b`, then `gaussianFn V b` is integrable. -/
 theorem integrable_gaussianFn {b : ℝ} (hb : 0 < b) : Integrable (gaussianFn V b) :=
   _root_.GraduateBatchB265.Library.FourierPositiveBounded.integrable_gaussianFn hb
 

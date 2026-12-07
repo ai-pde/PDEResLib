@@ -152,6 +152,7 @@ private def graphSpace : Submodule ℂ (GraphPairSpace K) :=
   (coreCollisionDifferenceOp K).graph.comap
     (WithLp.linearEquiv 2 ℂ (GaussianVelocitySpace 3 × Lp ℂ 2 K.collisionMeasure)).toLinearMap
 
+/-- `graphSpace K` is complete. -/
 private instance : CompleteSpace (graphSpace K) :=
   ((isClosed_coreCollisionDifferenceOp K).preimage
     (WithLp.prod_continuous_ofLp 2 (GaussianVelocitySpace 3)
@@ -164,11 +165,15 @@ private def lionsTestMap : modeTestSpace K n →ₗ[ℂ] GraphPairSpace K :=
       (transportOp n).toFun ∘ₗ Submodule.inclusion inf_le_right).prod
       ((coreCollisionDifferenceOp K).toFun ∘ₗ Submodule.inclusion inf_le_left))
 
+/-- `(WithLp.ofLp (lionsTestMap K n φ)).1` equals `(φ : GaussianVelocitySpace 3) + transportOp n
+⟨φ, (Submodule.mem_inf.1 φ.2).2⟩`. -/
 private theorem lionsTestMap_fst (φ : modeTestSpace K n) :
     (WithLp.ofLp (lionsTestMap K n φ)).1 =
       (φ : GaussianVelocitySpace 3) + transportOp n ⟨φ, (Submodule.mem_inf.1 φ.2).2⟩ :=
   rfl
 
+/-- `(WithLp.ofLp (lionsTestMap K n φ)).2` equals `coreCollisionDifferenceOp K ⟨φ,
+(Submodule.mem_inf.1 φ.2).1⟩`. -/
 private theorem lionsTestMap_snd (φ : modeTestSpace K n) :
     (WithLp.ofLp (lionsTestMap K n φ)).2 =
       coreCollisionDifferenceOp K ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩ :=
@@ -180,6 +185,8 @@ private def graphVec (φ : modeTestSpace K n) : graphSpace K :=
     coreCollisionDifferenceOp K ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩),
     (coreCollisionDifferenceOp K).mem_graph ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩⟩
 
+/-- `⟪x, y⟫_ℂ` equals `⟪(WithLp.ofLp x).1, (WithLp.ofLp y).1⟫_ℂ + ⟪(WithLp.ofLp x).2, (WithLp.ofLp
+y).2⟫_ℂ`. -/
 private theorem inner_pair (x y : GraphPairSpace K) :
     ⟪x, y⟫_ℂ = ⟪(WithLp.ofLp x).1, (WithLp.ofLp y).1⟫_ℂ +
       ⟪(WithLp.ofLp x).2, (WithLp.ofLp y).2⟫_ℂ :=

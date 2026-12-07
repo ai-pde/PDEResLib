@@ -169,6 +169,7 @@ def graphL2 (T : E →ₗ.[ℂ] F) : Submodule ℂ (WithLp 2 (E × F)) :=
   T.graph.comap (WithLp.linearEquiv 2 ℂ (E × F)).toLinearMap
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- If `T.IsClosed`, then `(graphL2 T : Set (WithLp 2 (E × F)))` is closed. -/
 theorem isClosed_graphL2 {T : E →ₗ.[ℂ] F} (hT : T.IsClosed) :
     IsClosed (graphL2 T : Set (WithLp 2 (E × F))) :=
   hT.preimage (WithLp.prod_continuous_ofLp 2 E F)
@@ -183,6 +184,8 @@ def pairOp (T : E →ₗ.[ℂ] F) (A : E →ₗ.[ℂ] E) : E →ₗ.[ℂ] WithLp
 variable {T : E →ₗ.[ℂ] F} {A : E →ₗ.[ℂ] E}
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- `pairOp T A φ` equals `WithLp.toLp 2 (T ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩, A ⟨φ,
+(Submodule.mem_inf.1 φ.2).2⟩)`. -/
 theorem pairOp_apply (φ : (pairOp T A).domain) :
     pairOp T A φ = WithLp.toLp 2 (T ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩,
       A ⟨φ, (Submodule.mem_inf.1 φ.2).2⟩) := rfl
@@ -287,6 +290,9 @@ def viscousA : viscousSpace T A →L[ℂ] E :=
 variable {T A}
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- There exists `hx : viscousFst T A x ∈ (pairOp T A).domain` such that `viscousT T A x` equals
+`T ⟨_, (Submodule.mem_inf.1 hx).1⟩` and `viscousA T A x` equals `A ⟨_, (Submodule.mem_inf.1
+hx).2⟩`. -/
 theorem exists_viscousFst_mem (x : viscousSpace T A) :
     ∃ hx : viscousFst T A x ∈ (pairOp T A).domain,
       viscousT T A x = T ⟨_, (Submodule.mem_inf.1 hx).1⟩ ∧
@@ -303,6 +309,8 @@ theorem exists_viscousFst_mem (x : viscousSpace T A) :
   exact ⟨hmem, (congrArg Prod.fst hy2').trans hyT, (congrArg Prod.snd hy2').trans hyA⟩
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- The squared norm of `x` equals `‖viscousFst T A x‖ ^ 2 + ‖viscousT T A x‖ ^ 2 + ‖viscousA T A
+x‖ ^ 2`. -/
 theorem norm_viscousSpace_sq (x : viscousSpace T A) :
     ‖x‖ ^ 2 = ‖viscousFst T A x‖ ^ 2 + ‖viscousT T A x‖ ^ 2 + ‖viscousA T A x‖ ^ 2 := by
   rw [← Submodule.norm_coe, WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_norm_sq_eq_of_L2, add_assoc]
@@ -313,18 +321,22 @@ def toViscousSpace (φ : (pairOp T A).domain) : viscousSpace T A :=
   ⟨WithLp.toLp 2 ((φ : E), pairOp T A φ), (pairOp T A).mem_graph φ⟩
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- `viscousFst T A (toViscousSpace φ)` equals `φ`. -/
 theorem viscousFst_toViscousSpace (φ : (pairOp T A).domain) :
     viscousFst T A (toViscousSpace φ) = φ := rfl
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- `viscousT T A (toViscousSpace φ)` equals `T ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩`. -/
 theorem viscousT_toViscousSpace (φ : (pairOp T A).domain) :
     viscousT T A (toViscousSpace φ) = T ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩ := rfl
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- `viscousA T A (toViscousSpace φ)` equals `A ⟨φ, (Submodule.mem_inf.1 φ.2).2⟩`. -/
 theorem viscousA_toViscousSpace (φ : (pairOp T A).domain) :
     viscousA T A (toViscousSpace φ) = A ⟨φ, (Submodule.mem_inf.1 φ.2).2⟩ := rfl
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- There exists `φ : (pairOp T A).domain` such that `toViscousSpace φ` equals `x`. -/
 theorem exists_eq_toViscousSpace (x : viscousSpace T A) :
     ∃ φ : (pairOp T A).domain, toViscousSpace φ = x := by
   obtain ⟨y, hy1, hy2⟩ := ((pairOp T A).mem_graph_iff).1 x.2
@@ -347,6 +359,9 @@ def viscousForm (z : ℂ) (η : ℝ) : viscousSpace T A →L⋆[ℂ] viscousSpac
 variable {T A}
 
 omit [CompleteSpace E] [CompleteSpace F] in
+/-- `viscousForm T A Kv z η w x` equals `z * ⟪viscousFst T A w, viscousFst T A x⟫_ℂ + ⟪viscousFst
+T A w, Kv (viscousFst T A x)⟫_ℂ + ⟪viscousT T A w, viscousT T A x⟫_ℂ + ⟪viscousA T A w, viscousFst
+T A x⟫_ℂ + η * ⟪viscousA T A w, viscousA T A x⟫_ℂ`. -/
 theorem viscousForm_apply (z : ℂ) (η : ℝ) (w x : viscousSpace T A) :
     viscousForm T A Kv z η w x = z * ⟪viscousFst T A w, viscousFst T A x⟫_ℂ +
       ⟪viscousFst T A w, Kv (viscousFst T A x)⟫_ℂ + ⟪viscousT T A w, viscousT T A x⟫_ℂ +
@@ -575,9 +590,11 @@ private theorem inner_smul_add_sub_right_eq (φ u k f : E) (z : ℂ) :
     ⟪φ, z • u + k - f⟫_ℂ = z * ⟪φ, u⟫_ℂ + ⟪φ, k⟫_ℂ - ⟪φ, f⟫_ℂ := by
   rw [inner_sub_right, inner_add_right, inner_smul_right]
 
+/-- `z • u - (z • u + k - f - k)` equals `f`. -/
 private theorem smul_sub_add_sub_sub_eq (u k f : E) (z : ℂ) :
     z • u - (z • u + k - f - k) = f := by abel
 
+/-- If `y = z • u - f`, then `z • u - y` equals `f`. -/
 private theorem smul_sub_sub_eq (u y f : E) (z : ℂ) (h : y = z • u - f) : z • u - y = f := by
   rw [h, sub_sub_cancel]
 
@@ -595,6 +612,7 @@ local instance instSFiniteCollisionMeasure (K : CollisionKernel 3) :
   unfold CollisionKernel.collisionMeasure
   infer_instance
 
+/-- `(2 : ℝ≥0∞)` is finite. -/
 local instance : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
 
 /-- **AMSY's `L(µ)_D = -(Λ + v·∇ₓ)` on the `n`-th Fourier mode**: `Lₙ - K_{δ,ε}`, with `Lₙ` the
@@ -734,6 +752,8 @@ def torusDiag (A : (ι → ℤ) → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C) (hA 
       ((torusParseval (ι := ι) (H := H)).toContinuousLinearEquiv :
         Lp H 2 (volume : Measure (UnitAddTorus ι)) →L[ℂ] _))
 
+/-- If `0 ≤ C` and `∀ n, ‖A n‖ ≤ C`, then `torusModeCoeff H n (torusDiag A hC hA f)` equals `A n
+(torusModeCoeff H n f)`. -/
 theorem torusModeCoeff_torusDiag (A : (ι → ℤ) → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C)
     (hA : ∀ n, ‖A n‖ ≤ C) (f : Lp H 2 (volume : Measure (UnitAddTorus ι))) (n : ι → ℤ) :
     torusModeCoeff H n (torusDiag A hC hA f) = A n (torusModeCoeff H n f) := by
@@ -759,6 +779,8 @@ variable {K : CollisionKernel 3} {χ : SpeedCutoff} {ε : ℝ}
   (S : (Fin 3 → ℤ) → C0Semigroup ℂ (GaussianVelocitySpace 3))
   (hSgen : ∀ n, (S n).generator = modeOperator K n) (hS : ∀ n, (S n).IsBound 1 0)
 
+/-- `torusModeCoeff (GaussianVelocitySpace 3) n ((-gaussianPhaseBoundedPart K χ ε) g)` equals
+`(-gaussianBoundedPart K χ ε) (torusModeCoeff (GaussianVelocitySpace 3) n g)`. -/
 private theorem torusModeCoeff_neg_gaussianPhaseBoundedPart (g : GaussianPhaseSpace 3)
     (n : Fin 3 → ℤ) :
     torusModeCoeff (GaussianVelocitySpace 3) n ((-gaussianPhaseBoundedPart K χ ε) g) =
@@ -823,6 +845,7 @@ section DiagResolvent
 variable {ι : Type*} [Fintype ι] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H]
 
+/-- The space of square-integrable functions `Lp H 2 (volume : Measure (UnitAddTorus ι))`. -/
 local notation "L²H" => Lp H 2 (volume : Measure (UnitAddTorus ι))
 
 /-- **Resolvent of a mode-diagonal operator.** If `A` acts on the Fourier modes of

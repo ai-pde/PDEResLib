@@ -14,7 +14,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
 
 /-- For disjoint signed Schwartz inputs the positive part makes a
@@ -47,7 +49,10 @@ theorem weakCollision_nonpos_of_disjoint_signs {K : CollisionKernel 3}
   exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg (hG _) (hp _))
     (mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) (hq _))
 
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
 
 /-- The velocity inclusion used when the negative part is tested at a
@@ -64,6 +69,7 @@ def realVelocityInclusion {s t w v : ℝ} (hst : s ≤ t) (hwv : w ≤ v) :
       map_smul' := fun c u => Subtype.ext (A.map_smul (c : ℂ) u.val)
       cont := (A.continuous.comp continuous_subtype_val).subtype_mk _ }
 
+/-- If `s ≤ t` and `w ≤ v`, then `realVelocityInclusion hst hwv (J t v φ)` equals `J s w φ`. -/
 theorem realVelocityInclusion_of_schwartz {s t w v : ℝ} (hst : s ≤ t) (hwv : w ≤ v) (φ : S) :
     realVelocityInclusion hst hwv (J t v φ) = J s w φ := by
   apply Subtype.ext

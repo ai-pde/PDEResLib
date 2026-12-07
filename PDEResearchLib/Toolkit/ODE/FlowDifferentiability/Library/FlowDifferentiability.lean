@@ -128,17 +128,31 @@ and `‖F‖ ≤ M` on `closedBall x₀ 2`; for every initial point `x ∈ close
 `Y x : ℝ → (E →L[ℝ] E)` solves the variational equation `Y' = DF (α x t) ∘ Y`, `Y 0 = id`. -/
 structure FlowSetup (F : E → E) (x₀ : E) (C M ε : ℝ) (α : E → ℝ → E)
     (Y : E → ℝ → E →L[ℝ] E) : Prop where
+  /-- `F` is continuously differentiable. -/
   contDiff : ContDiff ℝ 1 F
+  /-- `C` is positive. -/
   C_pos : 0 < C
+  /-- `M` is nonnegative. -/
   M_nonneg : 0 ≤ M
+  /-- `ε` is positive. -/
   ε_pos : 0 < ε
+  /-- For every `p ∈ closedBall x₀ 2`, the norm of `F p` is bounded above by `M`. -/
   normF : ∀ p ∈ closedBall x₀ 2, ‖F p‖ ≤ M
+  /-- For every `p ∈ closedBall x₀ 2`, the norm of `fderiv ℝ F p` is bounded above by `C`. -/
   normDF : ∀ p ∈ closedBall x₀ 2, ‖fderiv ℝ F p‖ ≤ C
+  /-- For every `x ∈ closedBall x₀ 1`, `α x 0` equals `x`. -/
   init : ∀ x ∈ closedBall x₀ 1, α x 0 = x
+  /-- For every `x ∈ closedBall x₀ 1`, for every `t ∈ Icc (-ε) ε`, the derivative of `α x` within
+  `Icc (-ε) ε` at `t` is `F (α x t)`. -/
   deriv : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε,
     HasDerivWithinAt (α x) (F (α x t)) (Icc (-ε) ε) t
+  /-- For every `x ∈ closedBall x₀ 1`, for every `t ∈ Icc (-ε) ε`, `α x t` belongs to `closedBall
+  x₀ 2`. -/
   mem : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε, α x t ∈ closedBall x₀ 2
+  /-- For every `x ∈ closedBall x₀ 1`, `Y x 0` equals `ContinuousLinearMap.id ℝ E`. -/
   Yinit : ∀ x ∈ closedBall x₀ 1, Y x 0 = ContinuousLinearMap.id ℝ E
+  /-- For every `x ∈ closedBall x₀ 1`, for every `t ∈ Icc (-ε) ε`, the derivative of `Y x` within
+  `Icc (-ε) ε` at `t` is `(fderiv ℝ F (α x t)).comp (Y x t)`. -/
   Yderiv : ∀ x ∈ closedBall x₀ 1, ∀ t ∈ Icc (-ε) ε,
     HasDerivWithinAt (Y x) ((fderiv ℝ F (α x t)).comp (Y x t)) (Icc (-ε) ε) t
 
@@ -481,6 +495,7 @@ noncomputable def jointDeriv (F : E → E) (α : E → ℝ → E) (Y : E → ℝ
   (Y p.1 p.2).comp (ContinuousLinearMap.fst ℝ E ℝ) +
     (ContinuousLinearMap.snd ℝ E ℝ).smulRight (F (α p.1 p.2))
 
+/-- `jointDeriv F α Y p v` equals `Y p.1 p.2 v.1 + v.2 • F (α p.1 p.2)`. -/
 theorem jointDeriv_apply (F : E → E) (α : E → ℝ → E) (Y : E → ℝ → E →L[ℝ] E) (p : E × ℝ)
     (v : E × ℝ) : jointDeriv F α Y p v = Y p.1 p.2 v.1 + v.2 • F (α p.1 p.2) := by
   simp [jointDeriv]

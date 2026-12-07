@@ -38,6 +38,7 @@ def delta (γ : ℝ) : ℝ := (γ - 1) / 2
 def coupling (k : Fin n) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   single 0 k.succ 1 + single k.succ 0 1
 
+/-- The coupling matrix in coordinate direction `k` is symmetric. -/
 theorem coupling_isSymm (k : Fin n) : (coupling k).IsSymm := by
   simp only [IsSymm, coupling, transpose_add, transpose_single]
   exact add_comm _ _
@@ -46,6 +47,7 @@ theorem coupling_isSymm (k : Fin n) : (coupling k).IsSymm := by
 def eulerMatrix (γ σ : ℝ) (u : Fin n → ℝ) (k : Fin n) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   u k • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) + (delta γ * σ) • coupling k
 
+/-- The Euler coefficient matrix in direction `k` is symmetric. -/
 theorem eulerMatrix_isSymm (γ σ : ℝ) (u : Fin n → ℝ) (k : Fin n) :
     (eulerMatrix γ σ u k).IsSymm :=
   ((isSymm_one.smul _).add ((coupling_isSymm k).smul _))
@@ -70,6 +72,7 @@ theorem eulerCoeff_eval (γ σc : ℝ) (uc : Fin n → ℝ) (U : Fin (n + 1) →
     Finset.sum_ite_eq', Finset.mem_univ, if_true, Pi.add_apply, Fin.tail, add_smul, smul_smul]
   module
 
+/-- `(eulerMatrix γ σ u k *ᵥ V) 0` equals `u k * V 0 + delta γ * σ * V k.succ`. -/
 theorem eulerMatrix_mulVec_zero (γ σ : ℝ) (u : Fin n → ℝ) (k : Fin n) (V : Fin (n + 1) → ℝ) :
     (eulerMatrix γ σ u k *ᵥ V) 0 = u k * V 0 + delta γ * σ * V k.succ := by
   simp only [eulerMatrix, coupling, add_mulVec, smul_mulVec, one_mulVec, single_mulVec,
@@ -77,6 +80,8 @@ theorem eulerMatrix_mulVec_zero (γ σ : ℝ) (u : Fin n → ℝ) (k : Fin n) (V
     Function.update_of_ne (Fin.succ_ne_zero k).symm, Pi.zero_apply]
   ring
 
+/-- `(eulerMatrix γ σ u k *ᵥ V) i.succ` equals `u k * V i.succ + delta γ * σ * (if i = k then V 0
+else 0)`. -/
 theorem eulerMatrix_mulVec_succ (γ σ : ℝ) (u : Fin n → ℝ) (k i : Fin n) (V : Fin (n + 1) → ℝ) :
     (eulerMatrix γ σ u k *ᵥ V) i.succ =
       u k * V i.succ + delta γ * σ * (if i = k then V 0 else 0) := by

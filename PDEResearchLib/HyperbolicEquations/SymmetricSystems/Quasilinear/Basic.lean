@@ -51,7 +51,9 @@ structure AffineCoeff (n m : ℕ) where
   A0 : Fin n → Matrix (Fin m) (Fin m) ℝ
   /-- The linear part `Aʲₖ` (index order `k`, then `j`). -/
   A1 : Fin n → Fin m → Matrix (Fin m) (Fin m) ℝ
+  /-- For every `k`, `(A0 k).IsSymm`. -/
   symm0 : ∀ k, (A0 k).IsSymm
+  /-- For every `k j`, `(A1 k j).IsSymm`. -/
   symm1 : ∀ k j, (A1 k j).IsSymm
 
 variable {n m : ℕ} (a : AffineCoeff n m) {s r : ℝ}
@@ -59,9 +61,11 @@ variable {n m : ℕ} (a : AffineCoeff n m) {s r : ℝ}
 /-- The coordinate vector `eₖ ∈ ℝⁿ`. -/
 abbrev ek (k : Fin n) : Sp n := EuclideanSpace.single k 1
 
+/-- If `(n : ℝ) / 2 < r`, then `(Module.finrank ℝ (Sp n) : ℝ)` is strictly less than `2 * r`. -/
 theorem finrank_lt {r : ℝ} (hr : (n : ℝ) / 2 < r) : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r := by
   rw [finrank_euclideanSpace, Fintype.card_fin]; linarith
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `1` is strictly less than `s`. -/
 theorem one_lt_of_half_add_one_lt (hs : (n : ℝ) / 2 + 1 < s) : 1 < s := by
   have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   linarith
@@ -86,6 +90,7 @@ private def ofComps {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {t : 
       (fun _ : Fin m => BesselPotentialSpace (Sp n) ℂ t 2)).symm.toContinuousLinearMap.comp
       (ContinuousLinearMap.pi f))
 
+/-- `component i (ofComps f x)` equals `f i x`. -/
 private theorem comp_ofComps {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {t : ℝ}
     (f : Fin m → E →L[ℂ] BesselPotentialSpace (Sp n) ℂ t 2) (x : E) (i : Fin m) :
     component i (ofComps f x) = f i x := by
@@ -96,6 +101,7 @@ private def single {t : ℝ} (i : Fin m) :
     BesselPotentialSpace (Sp n) ℂ t 2 →L[ℂ] 𝐇[n, m] t :=
   ofComps fun i' => if i' = i then ContinuousLinearMap.id ℂ _ else 0
 
+/-- `component i' (single i F)` equals `if i' = i then F else 0`. -/
 private theorem comp_single {t : ℝ} (i i' : Fin m) (F : BesselPotentialSpace (Sp n) ℂ t 2) :
     component i' (single i F) = if i' = i then F else 0 := by
   rw [single, comp_ofComps]; split_ifs <;> rfl
@@ -107,6 +113,7 @@ private def ofComps₂ {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     E →L[ℂ] F →L[ℂ] 𝐇[n, m] t :=
   ∑ i, (ContinuousLinearMap.compL ℂ F _ _ (single i)).comp (Φ i)
 
+/-- `component i (ofComps₂ Φ x y)` equals `Φ i x y`. -/
 private theorem comp_ofComps₂ {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] {t : ℝ}
     (Φ : Fin m → E →L[ℂ] F →L[ℂ] BesselPotentialSpace (Sp n) ℂ t 2) (x : E) (y : F)
@@ -115,6 +122,7 @@ private theorem comp_ofComps₂ {E F : Type*} [NormedAddCommGroup E] [NormedSpac
     ContinuousLinearMap.compL_apply, map_sum, comp_single, Finset.sum_ite_eq, Finset.mem_univ,
     if_true]
 
+/-- The norm of `u` is bounded above by `∑ i, ‖component i u‖`. -/
 private theorem norm_le_sum_comp {t : ℝ} (u : 𝐇[n, m] t) : ‖u‖ ≤ ∑ i, ‖component i u‖ := by
   have h2 : ∑ i, ‖component i u‖ ^ 2 ≤ (∑ i, ‖component i u‖) ^ 2 :=
     Finset.sum_sq_le_sq_sum_of_nonneg fun _ _ => norm_nonneg _
@@ -144,6 +152,8 @@ private def mulL2CLM {t : ℝ} (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t) 
             exact integral_norm_fourierRep_le ht F
         _ = _ := by ring
 
+/-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * t`, then `mulL2CLM ht F G` equals `bilinMulL2 (E := Sp
+n) (ContinuousLinearMap.mul ℂ ℂ) (integrable_fourierRep ht F) G`. -/
 private theorem mulL2CLM_apply {t : ℝ} (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t)
     (F : BesselPotentialSpace (Sp n) ℂ t 2) (G : BesselPotentialSpace (Sp n) ℂ 0 2) :
     mulL2CLM ht F G =
@@ -156,11 +166,13 @@ end Aux
 def matMap (A : Matrix (Fin m) (Fin m) ℝ) : 𝐇[n, m] s →L[ℂ] 𝐇[n, m] s :=
   ofComps fun i => ∑ l, ((A i l : ℝ) : ℂ) • component l
 
+/-- `component i (matMap A u)` expands as the sum `∑ l, ((A i l : ℝ) : ℂ) • component l u`. -/
 theorem comp_matMap (A : Matrix (Fin m) (Fin m) ℝ) (u : 𝐇[n, m] s) (i : Fin m) :
     component i (matMap A u) = ∑ l, ((A i l : ℝ) : ℂ) • component l u := by
   rw [matMap, comp_ofComps, _root_.sum_apply]
   rfl
 
+/-- The norm of `(matMap A u : 𝐇[n, m] s)` is bounded above by `(∑ i, ∑ l, ‖A i l‖) * ‖u‖`. -/
 private theorem norm_matMap_le (A : Matrix (Fin m) (Fin m) ℝ) (u : 𝐇[n, m] s) :
     ‖(matMap A u : 𝐇[n, m] s)‖ ≤ (∑ i, ∑ l, ‖A i l‖) * ‖u‖ := by
   refine (norm_le_sum_comp _).trans ?_
@@ -176,6 +188,8 @@ def opConst (a : AffineCoeff n m) (r : ℝ) : 𝐇[n, m] (r + 1) →L[ℂ] 𝐇[
   ∑ k, (matMap (a.A0 k)).comp
     ((inclusion _ (s' := r) (s := r + 1 - 1) (by linarith)).comp (lineDerivCLM _ (ek k)))
 
+/-- Each component of the constant-coefficient operator is a sum of coordinate derivatives
+weighted by the entries of the coefficient matrices. -/
 theorem comp_opConst (r : ℝ) (u : 𝐇[n, m] (r + 1)) (i : Fin m) :
     component i (opConst a r u) = ∑ k, ∑ l, ((a.A0 k i l : ℝ) : ℂ) •
       inclusion ℂ (s' := r) (s := r + 1 - 1) (by linarith)
@@ -192,6 +206,8 @@ def opVar (a : AffineCoeff n m) (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) :
       ((inclusion ℂ (s' := r) (s := r + 1 - 1) (by linarith)).comp
         ((lineDerivCLM ℂ (ek k)).comp (component l)))
 
+/-- Each component of the variable-coefficient operator expands as a sum of products of the
+background components and the directional derivatives of the input. -/
 theorem comp_opVar (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) (v : 𝐇[n, m] s)
     (u : 𝐇[n, m] (r + 1)) (i : Fin m) :
     component i (opVar a hr hrs v u) = ∑ k : Fin n, ∑ j : Fin m, ∑ l : Fin m, ((a.A1 k j i l : ℝ) : ℂ) •
@@ -206,10 +222,14 @@ def quasiOp (a : AffineCoeff n m) (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) (v : 
     𝐇[n, m] (r + 1) →L[ℂ] 𝐇[n, m] r :=
   opConst a r + opVar a hr hrs v
 
+/-- If `(n : ℝ) / 2 < r` and `r ≤ s`, then `quasiOp a hr hrs v u` equals `opConst a r u + opVar a
+hr hrs v u`. -/
 theorem quasiOp_apply (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) (v : 𝐇[n, m] s)
     (u : 𝐇[n, m] (r + 1)) :
     quasiOp a hr hrs v u = opConst a r u + opVar a hr hrs v u := rfl
 
+/-- There exists `C : ℝ` such that `C` is nonnegative and for every `(r : ℝ) (u : 𝐇[n, m] (r +
+1))`, the norm of `opConst a r u` is bounded above by `C * ‖u‖`. -/
 theorem exists_norm_opConst_le :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (r : ℝ) (u : 𝐇[n, m] (r + 1)), ‖opConst a r u‖ ≤ C * ‖u‖ := by
   refine ⟨∑ k, (∑ i, ∑ l, ‖a.A0 k i l‖) * (2 * Real.pi * ‖ek k‖), by positivity,
@@ -222,6 +242,9 @@ theorem exists_norm_opConst_le :
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   exact (norm_inclusion_apply_le _ _).trans (norm_lineDerivCLM_le _ _)
 
+/-- If `(n : ℝ) / 2 < r` and `r ≤ s`, then there exists `C : ℝ` such that `C` is nonnegative and
+for every `(v : 𝐇[n, m] s) (u : 𝐇[n, m] (r + 1))`, the norm of `opVar a hr hrs v u` is bounded
+above by `C * ‖v‖ * ‖u‖`. -/
 theorem exists_norm_opVar_le (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (v : 𝐇[n, m] s) (u : 𝐇[n, m] (r + 1)),
       ‖opVar a hr hrs v u‖ ≤ C * ‖v‖ * ‖u‖ :=
@@ -254,6 +277,8 @@ theorem incl_quasiOp {r' : ℝ} (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) (hr' : 
     · exact fourierRep_ae_eq _ _ (by
         simp only [toDistribution_inclusion, toDistribution_lineDerivCLM, component_inclusion])
 
+/-- Assume `(n : ℝ) / 2 < r`, `r ≤ s`, `v` is real, and `u` is real. Then `quasiOp a hr hrs v u`
+is real. -/
 theorem IsRealVector.quasiOp (hr : (n : ℝ) / 2 < r) (hrs : r ≤ s) {v : 𝐇[n, m] s}
     (hv : IsRealVector v) {u : 𝐇[n, m] (r + 1)} (hu : IsRealVector u) :
     IsRealVector (quasiOp a hr hrs v u) := by
@@ -273,6 +298,8 @@ def opVarL2 (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) :
     (mulL2CLM (finrank_lt (r := s - 1) (by linarith))).flip.bilinearComp (component j)
       ((lineDerivCLM ℂ (ek k)).comp (component l))
 
+/-- The $L^2$ realization of the variable-coefficient operator has the same componentwise product
+formula. -/
 private theorem comp_opVarL2 (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] 0)
     (u : 𝐇[n, m] s) (i : Fin m) :
     component i (opVarL2 a hs v u) = ∑ k : Fin n, ∑ j : Fin m, ∑ l : Fin m, ((a.A1 k j i l : ℝ) : ℂ) •
@@ -283,6 +310,8 @@ private theorem comp_opVarL2 (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] 0)
     ContinuousLinearMap.bilinearComp_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.flip_apply, mulL2CLM_apply]
 
+/-- The variable-coefficient operator agrees with its $L^2$ realization under the Sobolev
+inclusions. -/
 theorem incl_opVar_eq_opVarL2 (hs : (n : ℝ) / 2 + 1 < s) (v u : 𝐇[n, m] s) :
     inclusion _ (s' := 0) (by linarith [one_lt_of_half_add_one_lt hs])
         (opVar a (r := s - 1) (by linarith) (by linarith) v (inclusion _ (by linarith) u))
@@ -304,6 +333,9 @@ theorem incl_opVar_eq_opVarL2 (hs : (n : ℝ) / 2 + 1 < s) (v u : 𝐇[n, m] s) 
       simp only [toDistribution_inclusion, toDistribution_lineDerivCLM])
   · exact fourierRep_ae_eq _ _ (by simp only [toDistribution_inclusion])
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then there exists `C : ℝ` such that `C` is nonnegative and for every
+`(v : 𝐇[n, m] 0) (u : 𝐇[n, m] s)`, the norm of `opVarL2 a hs v u` is bounded above by `C * ‖v‖ *
+‖u‖`. -/
 theorem exists_norm_opVarL2_le (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (v : 𝐇[n, m] 0) (u : 𝐇[n, m] s),
       ‖opVarL2 a hs v u‖ ≤ C * ‖v‖ * ‖u‖ :=

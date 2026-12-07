@@ -13,10 +13,14 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace (Vel 3) ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace (Vel 3) ℂ
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option maxHeartbeats 550000 in
+/-- The mixed collision form is integrable over position and its integral satisfies the mixed
+product estimate. -/
 private theorem integral_mixed_collision_bound {s w d e : ℝ}
     {A M N : ℝ} (hA : 0 ≤ A) (hM : 0 ≤ M) (hN : 0 ≤ N)
     (Y : H s d 2 →L[ℂ] H 0 w 2) (Z : H s e 2 →L[ℂ] H 0 w 2)

@@ -97,6 +97,7 @@ private def IsTestApprox (μ : Measure E) (Ω : Opens E) (p : ℝ≥0∞) (k : �
     iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤
       ENNReal.ofReal ε) ∧ ∀ x ∈ T, ‖φ x - v x‖ ≤ ε
 
+/-- Almost-everywhere equal representatives have the same test approximations. -/
 private theorem IsTestApprox.congr (h : IsTestApprox μ Ω p k f T v)
     (hfg : f =ᵐ[μ.restrict Ω] g) (hvw : ∀ x ∈ T, v x = w x) : IsTestApprox μ Ω p k g T w := by
   intro ε hε
@@ -107,6 +108,7 @@ private theorem IsTestApprox.congr (h : IsTestApprox μ Ω p k f T v)
   · rw [← hvw x hx]
     exact h2 x hx
 
+/-- The zero test sequence approximates the zero function in the test approximation predicate. -/
 private theorem isTestApprox_zero : IsTestApprox μ Ω p k (0 : E → F) T 0 := by
   intro ε hε
   refine ⟨0, fun j hj => ?_, fun x _ => ?_⟩
@@ -123,6 +125,7 @@ private theorem isTestApprox_zero : IsTestApprox μ Ω p k (0 : E → F) T 0 := 
   · rw [FunLike.coe_zero]
     simp [hε.le]
 
+/-- Adding two test approximations gives a test approximation to the sum. -/
 private theorem IsTestApprox.add (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p k g)
     (h₁ : IsTestApprox μ Ω p k f T v) (h₂ : IsTestApprox μ Ω p k g T w) (hp : 1 ≤ p) :
     IsTestApprox μ Ω p k (f + g) T (v + w) := by
@@ -161,6 +164,9 @@ private theorem IsTestApprox.add (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p 
       _ ≤ ε / 2 + ε / 2 := (norm_add_le _ _).trans (add_le_add (h12 x hx) (h22 x hx))
       _ = ε := add_halves ε
 
+/-- Assume `∀ i ∈ s, MemWkp μ Ω p k (g i)`, `∀ i ∈ s, IsTestApprox μ Ω p k (g i) T (w i)`, and `1
+≤ p`. Then `MemWkp μ Ω p k (∑ i ∈ s, g i)` and `IsTestApprox μ Ω p k (∑ i ∈ s, g i) T (∑ i ∈ s, w
+i)`. -/
 private theorem isTestApprox_sum {ι : Type*} (s : Finset ι) {g w : ι → E → F}
     (hg : ∀ i ∈ s, MemWkp μ Ω p k (g i)) (h : ∀ i ∈ s, IsTestApprox μ Ω p k (g i) T (w i))
     (hp : 1 ≤ p) :
@@ -231,6 +237,8 @@ private def transMoll (μ : Measure E) (g : E → F) (a : E) (n : ℕ) : E → F
     fun x => g (x + a)
 
 omit [CompleteSpace F] in
+/-- If `∀ x, g x ≠ 0 → x ∈ S`, then the support of `transMoll μ g a n` is contained in `thickening
+(bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut ((· + a) ⁻¹' S)`. -/
 private theorem support_transMoll_subset {S : Set E} (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E)
     (n : ℕ) :
     support (transMoll μ g a n) ⊆
@@ -242,6 +250,8 @@ private theorem support_transMoll_subset {S : Set E} (hgS : ∀ x, g x ≠ 0 →
   rwa [dist_eq_norm, add_sub_cancel_right]
 
 omit [CompleteSpace F] in
+/-- If `g` belongs to $L^{p}$ with respect to `μ` and `1 ≤ p`, then `transMoll μ g a n` is smooth.
+-/
 private theorem contDiff_transMoll (hg : MemLp g p μ) (hp : 1 ≤ p) (a : E) (n : ℕ) :
     ContDiff ℝ ∞ (transMoll μ g a n) :=
   ((bumpOfRadius E (1 / ((n : ℝ) + 1))).hasCompactSupport_normed (μ := μ)).contDiff_convolution_left
@@ -249,6 +259,7 @@ private theorem contDiff_transMoll (hg : MemLp g p μ) (hp : 1 ≤ p) (a : E) (n
     ((hg.comp_measurePreserving (measurePreserving_add_right μ a)).locallyIntegrable hp)
 
 omit [CompleteSpace F] in
+/-- If `S` is compact and `∀ x, g x ≠ 0 → x ∈ S`, then `transMoll μ g a n` has compact support. -/
 private theorem hasCompactSupport_transMoll {S : Set E} (hS : IsCompact S)
     (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E) (n : ℕ) : HasCompactSupport (transMoll μ g a n) :=
   HasCompactSupport.intro ((Homeomorph.addRight a).isCompact_preimage.2 hS).cthickening

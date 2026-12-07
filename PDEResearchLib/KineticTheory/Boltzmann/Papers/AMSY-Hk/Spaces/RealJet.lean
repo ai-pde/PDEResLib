@@ -13,6 +13,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `A` is closed, then `{u : Lp E 2 ν | ∀ᵐ x ∂ν, u x ∈ A}` is closed. -/
 private theorem isClosed_ae_mem_Lp {X E : Type*} [MeasurableSpace X] {ν : Measure X}
     [NormedAddCommGroup E] {A : Set E} (hA : IsClosed A) :
     IsClosed {u : Lp E 2 ν | ∀ᵐ x ∂ν, u x ∈ A} := by
@@ -28,6 +29,7 @@ private theorem isClosed_ae_mem_Lp {X E : Type*} [MeasurableSpace X] {ν : Measu
 
 set_option maxHeartbeats 1600000 in
 set_option synthInstance.maxHeartbeats 600000 in
+/-- The zero weighted jet is real. -/
 theorem WeightedJet.isReal_zero (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     (0 : WeightedJet s m₀ k).IsReal := by
   intro a
@@ -40,6 +42,7 @@ theorem WeightedJet.isReal_zero (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
   exact TemperedDistribution.isReal_zero
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Real weighted jets are closed under addition. -/
 theorem WeightedJet.IsReal.add {s k : ℝ} {m₀ : ℝ≥0} {f g : WeightedJet s m₀ k}
     (hf : f.IsReal) (hg : g.IsReal) : (f + g).IsReal := by
   intro a
@@ -50,6 +53,7 @@ theorem WeightedJet.IsReal.add {s k : ℝ} {m₀ : ℝ≥0} {f g : WeightedJet s
 
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Real scalar multiplication preserves reality of a weighted jet. -/
 theorem WeightedJet.IsReal.real_smul {s k : ℝ} {m₀ : ℝ≥0} {f : WeightedJet s m₀ k}
     (hf : f.IsReal) (r : ℝ) : (((r : ℂ) • f) : WeightedJet s m₀ k).IsReal := by
   intro a
@@ -59,6 +63,7 @@ theorem WeightedJet.IsReal.real_smul {s k : ℝ} {m₀ : ℝ≥0} {f : WeightedJ
   exact hfx.real_smul r
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The real scalar action on complex weighted jets obtained by restriction of scalars. -/
 private abbrev weightedJetModuleReal (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     Module ℝ (WeightedJet s m₀ k) :=
   Module.restrictScalars ℝ ℂ (WeightedJet s m₀ k)
@@ -92,6 +97,7 @@ theorem WeightedJet.isClosed_isReal (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
   exact isClosed_iInter h
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `WeightedJet.realSubmodule s m₀ k`. -/
 instance WeightedJet.realSubmoduleInnerProductSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (WeightedJet.realSubmodule s m₀ k) := by
   letI : InnerProductSpace ℝ (WeightedJet s m₀ k) :=
@@ -99,6 +105,7 @@ instance WeightedJet.realSubmoduleInnerProductSpace (s : ℝ) (m₀ : ℝ≥0) (
   exact Submodule.innerProductSpace (WeightedJet.realSubmodule s m₀ k)
 
 set_option synthInstance.maxHeartbeats 80000 in
+/-- `WeightedJet.realSubmodule s m₀ k` is complete. -/
 instance WeightedJet.realSubmoduleCompleteSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     CompleteSpace (WeightedJet.realSubmodule s m₀ k) :=
   (WeightedJet.isClosed_isReal s m₀ k).isComplete.completeSpace_coe

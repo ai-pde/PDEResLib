@@ -62,8 +62,10 @@ local notation "L²(𝕋)" => Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin n)))
 private def sym (α : Fin n → ℕ) (m : Fin n → ℤ) : ℂ :=
   ∏ i, (2 * Real.pi * Complex.I * (m i : ℂ)) ^ α i
 
+/-- `sym 0 m` equals one. -/
 private theorem sym_zero (m : Fin n → ℤ) : sym 0 m = 1 := by simp [sym]
 
+/-- `sym (α + Pi.single i 1) m` equals `2 * Real.pi * Complex.I * (m i : ℂ) * sym α m`. -/
 private theorem sym_add_single (α : Fin n → ℕ) (i : Fin n) (m : Fin n → ℤ) :
     sym (α + Pi.single i 1) m = 2 * Real.pi * Complex.I * (m i : ℂ) * sym α m := by
   simp only [sym, Pi.add_apply, pow_add, Finset.prod_mul_distrib]
@@ -72,6 +74,7 @@ private theorem sym_add_single (α : Fin n → ℕ) (i : Fin n) (m : Fin n → �
   rw [Finset.prod_eq_single i (fun b _ hb => by simp [hb]) (by simp)]
   simp
 
+/-- `sym (multiIndexOf s) m` equals `∏ l, 2 * Real.pi * Complex.I * (m (s l) : ℂ)`. -/
 private theorem sym_multiIndexOf {j : ℕ} (s : Fin j → Fin n) (m : Fin n → ℤ) :
     sym (multiIndexOf s) m = ∏ l, 2 * Real.pi * Complex.I * (m (s l) : ℂ) := by
   induction j with
@@ -80,6 +83,7 @@ private theorem sym_multiIndexOf {j : ℕ} (s : Fin j → Fin n) (m : Fin n → 
     rw [← Fin.cons_self_tail s, multiIndexOf_cons, sym_add_single, ih, Fin.prod_univ_succ]
     simp
 
+/-- The norm of `2 * (Real.pi : ℂ) * Complex.I * (t : ℂ)` equals `2 * Real.pi * |(t : ℝ)|`. -/
 private theorem norm_two_pi_I_mul (t : ℤ) :
     ‖2 * (Real.pi : ℂ) * Complex.I * (t : ℂ)‖ = 2 * Real.pi * |(t : ℝ)| := by
   rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real,

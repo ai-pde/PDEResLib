@@ -10,6 +10,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `W = (∑ n ∈ A, (b n - c n)) + ∑ n ∈ A, f n`, then `(∑ n ∈ A, (-(r' * m n + r * b n) + r * c
+n))` equals `-(r' * (∑ n ∈ A, m n) + r * W) + ∑ n ∈ A, r * f n`. -/
 private theorem sum_polynomialSeparatedResidual {ι : Type*} (A : Finset ι)
     (m b c f : ι → ℝ) (r r' W : ℝ) (hW : W = (∑ n ∈ A, (b n - c n)) + ∑ n ∈ A, f n) :
     (∑ n ∈ A, (-(r' * m n + r * b n) + r * c n)) =

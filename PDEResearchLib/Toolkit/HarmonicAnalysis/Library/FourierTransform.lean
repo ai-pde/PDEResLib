@@ -45,6 +45,7 @@ namespace FourierL2
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `(innerₗ V).flip` equals `innerₗ V`. -/
 lemma innerₗ_flip : (innerₗ V).flip = innerₗ V := by
   ext v w
   simp
@@ -100,10 +101,12 @@ def conv (f g : V → ℂ) (x : V) : ℂ := ∫ y, f (x - y) * g y
 abbrev ftL2 (f : Lp ℂ 2 (volume : Measure V)) : V → ℂ :=
   ((𝓕 f : Lp ℂ 2 (volume : Measure V)) : V → ℂ)
 
+/-- `(fun y : V => x - y)` pushes `volume` forward to `volume`. -/
 theorem measurePreserving_sub_left (x : V) :
     MeasurePreserving (fun y : V => x - y) volume volume :=
   Measure.measurePreserving_sub_left volume x
 
+/-- The $L^2$ seminorm of `f` for `volume` equals `(∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)`. -/
 theorem eLpNorm_two_eq {f : V → ℂ} :
     eLpNorm f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
@@ -117,6 +120,8 @@ theorem enorm_fourier_Lp (a : Lp ℂ 2 (volume : Measure V)) :
     ‖(𝓕 a : Lp ℂ 2 (volume : Measure V))‖ₑ = ‖a‖ₑ := by
   rw [← ofReal_norm, ← ofReal_norm, Lp.norm_fourier_eq]
 
+/-- The extended norm of `(𝓕⁻ a : Lp ℂ 2 (volume : Measure V))` equals the extended norm of `a`.
+-/
 theorem enorm_fourierInv_Lp (a : Lp ℂ 2 (volume : Measure V)) :
     ‖(𝓕⁻ a : Lp ℂ 2 (volume : Measure V))‖ₑ = ‖a‖ₑ := by
   have h : (𝓕 (𝓕⁻ a : Lp ℂ 2 (volume : Measure V)) : Lp ℂ 2 (volume : Measure V)) = a :=
@@ -206,8 +211,10 @@ def listDeriv : List V → 𝓢(V, E) → 𝓢(V, E)
   | [], f => f
   | v :: L, f => ∂_{v} (listDeriv L f)
 
+/-- `listDeriv ([] : List V) f` equals `f`. -/
 @[simp] lemma listDeriv_nil (f : 𝓢(V, E)) : listDeriv ([] : List V) f = f := rfl
 
+/-- `listDeriv (v :: L) f` equals `∂_{v} (listDeriv L f)`. -/
 @[simp] lemma listDeriv_cons (v : V) (L : List V) (f : 𝓢(V, E)) :
     listDeriv (v :: L) f = ∂_{v} (listDeriv L f) := rfl
 
@@ -245,6 +252,7 @@ variable {d : ℕ}
 /-- The `j`-th standard basis vector of `ℝᵈ`. -/
 abbrev stdBasis (j : Fin d) : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single j (1 : ℝ)
 
+/-- `⟪ξ, stdBasis j⟫` equals `ξ j`. -/
 lemma inner_stdBasis (ξ : EuclideanSpace ℝ (Fin d)) (j : Fin d) : ⟪ξ, stdBasis j⟫ = ξ j := by
   simp [stdBasis, EuclideanSpace.inner_single_right]
 

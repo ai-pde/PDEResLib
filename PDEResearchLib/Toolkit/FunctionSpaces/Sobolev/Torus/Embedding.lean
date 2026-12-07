@@ -53,18 +53,23 @@ variable {s : ℝ}
 /-- The Wiener norm `Σₖ |û(k)|`. -/
 def wiener (u : TorusSobolev d s) : ℝ := ∑' k, ‖coeff u k‖
 
+/-- `(bracket k ^ (-s)) ^ (2 : ℝ)` equals `bracket k ^ (-2 * s)`. -/
 private theorem rpow_neg_sq (k : d → ℤ) :
     (bracket k ^ (-s)) ^ (2 : ℝ) = bracket k ^ (-2 * s) := by
   rw [← Real.rpow_mul (bracket_pos k).le]; ring_nf
 
+/-- `(bracket k ^ s * ‖coeff u k‖) ^ (2 : ℝ)` equals `bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2`. -/
 private theorem weighted_sq (u : TorusSobolev d s) (k : d → ℤ) :
     (bracket k ^ s * ‖coeff u k‖) ^ (2 : ℝ) = bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2 := by
   rw [Real.rpow_two, mul_pow, rpow_bracket_sq]
 
+/-- `bracket k ^ (-s) * (bracket k ^ s * ‖coeff u k‖)` equals the norm of `coeff u k`. -/
 private theorem weighted_mul (u : TorusSobolev d s) (k : d → ℤ) :
     bracket k ^ (-s) * (bracket k ^ s * ‖coeff u k‖) = ‖coeff u k‖ := by
   rw [← mul_assoc, ← Real.rpow_add (bracket_pos k)]; simp
 
+/-- If `(Fintype.card d : ℝ) / 2 < s`, then the map `fun k => ‖coeff u k‖` is summable and `∑' k,
+‖coeff u k‖` is bounded above by `sobolevConst d s * ‖u‖`. -/
 private theorem cs (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
     (Summable fun k => ‖coeff u k‖) ∧ ∑' k, ‖coeff u k‖ ≤ sobolevConst d s * ‖u‖ := by
   have h := Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg (Real.HolderConjugate.two_two)

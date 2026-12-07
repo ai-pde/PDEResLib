@@ -293,6 +293,7 @@ theorem weightedSeq_apply (u : TorusSobolev d s) (k : d → ℤ) :
   rw [coeff, ← mul_assoc, ← Complex.ofReal_mul, rpow_bracket_mul_rpow_neg, Complex.ofReal_one,
     one_mul]
 
+/-- The norm of `coeff u k` equals `bracket k ^ (-s) * ‖u.weightedSeq k‖`. -/
 private theorem norm_coeff_eq (u : TorusSobolev d s) (k : d → ℤ) :
     ‖coeff u k‖ = bracket k ^ (-s) * ‖u.weightedSeq k‖ := by
   rw [coeff, norm_mul, Complex.norm_real, Real.norm_of_nonneg (rpow_bracket_pos k _).le]
@@ -454,6 +455,7 @@ variable {d : Type*} [Fintype d]
 
 /-! ### Separability of `Hˢ(𝕋ᵈ)` -/
 
+/-- The sequence space over the integer lattice at the specified exponent is separable. -/
 private theorem separableSpace_lp :
     TopologicalSpace.SeparableSpace (lp (fun _ : d → ℤ => ℂ) 2) := by
   have hS : TopologicalSpace.IsSeparable

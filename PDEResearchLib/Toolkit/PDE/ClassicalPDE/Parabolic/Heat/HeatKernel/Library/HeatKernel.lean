@@ -44,9 +44,15 @@ initial data: continuous on `ℝ × [0,∞)`, `u(·,0) = 0`, `C²` in `x` for `t
 `∂ₜu = α u_xx + f` for `t > 0`. A `Prop` structure of ambient Mathlib facts, built field by field.
 Reference: `Heat.IsSolutionHeatSource1D` (`PDE/Basics/Heat/HeatDuhamel1D.lean`). -/
 structure IsSolutionHeatSource1D (α : ℝ) (f : ℝ → ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `(fun p : ℝ × ℝ => u p.1 p.2)` is continuous on `univ ×ˢ Ici 0`. -/
   cont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (univ ×ˢ Ici 0)
+  /-- For every `x`, `u x 0` vanishes. -/
   initial : ∀ x, u x 0 = 0
+  /-- For every `x t`, if `t` is positive, then the map `fun y => u y t` is twice continuously
+  differentiable at `x`. -/
   space : ∀ x t, 0 < t → ContDiffAt ℝ 2 (fun y => u y t) x
+  /-- For every `x t`, if `t` is positive, then the derivative of `u x` at `t` is `α * deriv (fun
+  y => deriv (fun y' => u y' t) y) x + f x t`. -/
   time : ∀ x t, 0 < t →
     HasDerivAt (u x) (α * deriv (fun y => deriv (fun y' => u y' t) y) x + f x t) t
 

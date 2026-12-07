@@ -17,6 +17,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- The support of `((χ.lowSchwartz 0 : 𝓢(Vel d, ℂ)) : Vel d → ℂ)` is contained in `ball 0 2`. -/
 private theorem support_lowSchwartz_zero_subset_ball {d : ℕ} (χ : Besov.Cutoff (Vel d)) :
     Function.support ((χ.lowSchwartz 0 : 𝓢(Vel d, ℂ)) : Vel d → ℂ) ⊆ ball 0 2 := by
   intro y hy
@@ -26,6 +27,8 @@ private theorem support_lowSchwartz_zero_subset_ball {d : ℕ} (χ : Besov.Cutof
   have hz : χ.low 0 y = 0 := χ.low_eq_zero (by simpa using h)
   simpa using congrArg (fun t : ℝ => (t : ℂ)) hz
 
+/-- If `-(d : ℝ) < γ`, then `(fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v)` is
+integrable. -/
 private theorem integrable_low_kineticPower {d : ℕ} [NeZero d] (χ : Besov.Cutoff (Vel d))
     {γ : ℝ} (hγ : -(d : ℝ) < γ) :
     Integrable (fun v : Vel d => ((‖v‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 v) :=
@@ -56,6 +59,8 @@ theorem integrable_norm_pow_mul_low_kineticPower {d : ℕ} [NeZero d]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg z)
       (mem_ball_zero_iff.mp hball).le _) (norm_nonneg _)
 
+/-- The Fourier transform of the low-frequency cutoff times the kinetic power has decay of order
+$d+γ$ on the dilated region. -/
 private theorem exists_norm_fourier_low_kineticPower_le_on_dilate
     {d : ℕ} [NeZero d] (χ : Besov.Cutoff (Vel d)) (m : 𝓢(Vel d, ℂ))
     {r : ℝ} (hr : 0 < r) (hm : ∀ ξ, m ξ ≠ 0 → r ≤ ‖ξ‖)
@@ -210,6 +215,7 @@ theorem exists_eLpNorm_norm_rpow_mul_fourierInv_annular_low_kineticPower_le
   exact (eLpNorm_add_le hE.aestronglyMeasurable (hW (γ + p) hq).aestronglyMeasurable
     (by norm_num)).trans (add_le_add hEbound hshift')
 
+/-- The annular velocity cutoff as a complex Schwartz test function. -/
 private def annularCutoffSchwartz {d : ℕ} {ρ : ℝ → ℝ}
     (hρ : AnnularCutoff.IsProfile ρ) : 𝓢(Vel d, ℂ) := by
   have hε : 0 < (1 / 16 : ℝ) := by norm_num
@@ -217,6 +223,8 @@ private def annularCutoffSchwartz {d : ℕ} {ρ : ℝ → ℝ}
     Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (AnnularCutoff.contDiff_cutoff (V := Vel d) hρ hε))
 
+/-- If `AnnularCutoff.IsProfile ρ` and `annularCutoffSchwartz hρ ξ ≠ 0`, then `(1 / 32 : ℝ)` is
+bounded above by the norm of `ξ`. -/
 private theorem annularCutoffSchwartz_norm_le {d : ℕ} {ρ : ℝ → ℝ}
     (hρ : AnnularCutoff.IsProfile ρ) (ξ : Vel d) (hx : annularCutoffSchwartz hρ ξ ≠ 0) :
     (1 / 32 : ℝ) ≤ ‖ξ‖ := by

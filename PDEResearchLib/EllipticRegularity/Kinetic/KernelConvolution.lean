@@ -47,8 +47,11 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {T : X → X → X}
 /-- `T` is a **convolution kernel** for `μ`: jointly measurable, and measure-preserving in each
 variable. (`T x t` plays the role of `t⁻¹ ∘ x`.) -/
 structure IsKernel (μ : Measure X) (T : X → X → X) : Prop where
+  /-- The two-variable kernel map is jointly measurable. -/
   measurable : Measurable fun z : X × X => T z.1 z.2
+  /-- For each fixed first argument the kernel map preserves measure. -/
   left : ∀ x, MeasurePreserving (T x) μ μ
+  /-- For each fixed second argument the kernel map preserves measure. -/
   right : ∀ t, MeasurePreserving (fun x => T x t) μ μ
 
 /-- The convolution `(k ⋆ f)(x) = ∫ k(t) f(T x t) dμ(t)`. -/

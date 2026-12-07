@@ -26,11 +26,16 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The linear embedding of real Schwartz tests into a weighted Bessel potential space. -/
 local notation "N" => WeightedBesselPotentialSpace.ofRealSchwartzₗ
+/-- Multiplication of Schwartz functions by a bracket weight as a continuous linear map. -/
 local notation "W" => weightedSchwartzCLM
 
+/-- `W a (W b h)` equals `W (a + b) h`. -/
 private theorem weightedSchwartz_sum_exponent (a b : ℝ) (h : S) :
     W a (W b h) = W (a + b) h := by
   ext v
@@ -38,6 +43,7 @@ private theorem weightedSchwartz_sum_exponent (a b : ℝ) (h : S) :
     Real.rpow_add (bracket_pos v), mul_assoc]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The norm of `N s b (W d h)` equals the norm of `N s (b + d) h`. -/
 private theorem norm_weightedSchwartz_shift_real (s b d : ℝ) (h : S) :
     ‖N s b (W d h)‖ = ‖N s (b + d) h‖ := by
   rw [WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ,
@@ -139,14 +145,19 @@ theorem exists_real_polynomialSource_extension {K : CollisionKernel 3}
   exact ⟨Q, fun f g h => (hQ f g h).trans (hP f g h)⟩
 
 
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Complex Schwartz functions on `V`. -/
 local notation "Sℂ" => 𝓢(V, ℂ)
+/-- Local notation for `‖(WeightedBesselPotentialSpace.ofSchwartz f : H s k 2)‖`. -/
 local notation "Nℂ[" s "," k "," f "]" => ‖(WeightedBesselPotentialSpace.ofSchwartz f : H s k 2)‖
 
+/-- The real part of the Schwartz test for index zero and its imaginary part otherwise. -/
 private def polynomialSource_realComponent (i : Fin 2) (f : Sℂ) : S :=
   if i = 0 then SchwartzMap.postcompCLM Complex.reCLM f
   else SchwartzMap.postcompCLM Complex.imCLM f
 
+/-- The norm of `N s w (polynomialSource_realComponent i f)` is bounded above by `Nℂ[s,w,f]`. -/
 private theorem norm_polynomialSource_realComponent_le (s w : ℝ) (f : Sℂ) (i : Fin 2) :
     ‖N s w (polynomialSource_realComponent i f)‖ ≤ Nℂ[s,w,f] := by
   rw [WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ]
@@ -193,6 +204,8 @@ theorem exists_norm_polynomialSource_fourier_le {K : CollisionKernel 3}
     _ = _ := by simp only [Fin.sum_univ_two, A]; ring
 
 
+/-- The real-linear inclusion of complex Schwartz functions into the weighted velocity Sobolev
+space. -/
 private def polynomialSourceSchwartzLinear (s w : ℝ) : Sℂ →ₗ[ℝ] H s w 2 where
   toFun := WeightedBesselPotentialSpace.ofSchwartz
   map_add' x y := by
@@ -234,6 +247,7 @@ theorem exists_polynomialSource_fourier_extension {K : CollisionKernel 3}
   exact ⟨Q, fun f g h => (hQ f g h).trans (hP f g h)⟩
 
 
+/-- The partner Fourier coefficient at the weight required by the polynomial source form. -/
 private def polynomialSource_partnerCoeff {m₀ : ℝ≥0} {s w : ℝ}
     (g : WeightedJet s m₀ (w + 2 * m₀)) (n : Fin 3 → ℤ) : H s w 2 :=
   let h : interpolatedJetWeight m₀ (w + 2 * m₀) 0 = w := by
@@ -241,11 +255,14 @@ private def polynomialSource_partnerCoeff {m₀ : ℝ≥0} {s w : ℝ}
     ring
   h ▸ g.interpolatedDerivativeCoeff (θ := 0) (by norm_num) none n
 
+/-- If `w = z`, then the norm of `(h ▸ v : H s z 2)` equals the norm of `v`. -/
 private theorem norm_polynomialSource_cast {s w z : ℝ} (h : w = z) (v : H s w 2) :
     ‖(h ▸ v : H s z 2)‖ = ‖v‖ := by
   subst z
   rfl
 
+/-- The norm of the polynomial source partner coefficient equals that of the zeroth interpolated
+coefficient at the same mode. -/
 private theorem norm_polynomialSource_partnerCoeff {m₀ : ℝ≥0} {s w : ℝ}
     (g : WeightedJet s m₀ (w + 2 * m₀)) (n : Fin 3 → ℤ) :
     ‖polynomialSource_partnerCoeff g n‖ =

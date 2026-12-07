@@ -41,6 +41,7 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
 
 /-- In the homogeneous polynomial difference, the cutoff has a nonpositive

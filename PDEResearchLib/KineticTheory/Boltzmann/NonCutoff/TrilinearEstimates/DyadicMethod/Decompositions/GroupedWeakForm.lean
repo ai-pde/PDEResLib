@@ -14,6 +14,8 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- If `∀ x, χ (-x) = χ x`, then `(∀ j ξ, χ.lowSchwartz j (-ξ) = star (χ.lowSchwartz j ξ))` and
+`(∀ j ξ, χ.blockSchwartz j (-ξ) = star (χ.blockSchwartz j ξ))`. -/
 private theorem conjSymmetric_cutoff_symbols (χ : Besov.Cutoff (Vel d))
     (heven : ∀ x, χ (-x) = χ x) :
     (∀ j ξ, χ.lowSchwartz j (-ξ) = star (χ.lowSchwartz j ξ)) ∧

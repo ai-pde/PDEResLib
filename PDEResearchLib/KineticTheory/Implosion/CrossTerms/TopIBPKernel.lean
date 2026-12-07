@@ -31,10 +31,13 @@ namespace TopIBP
 
 open PhaseCalc CrossAux
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 /-! ### Velocity integrals -/
 
+/-- If `f` belongs to the phase regularity class of spatial weight exponent `η`, then `∫⁻ V,
+ENNReal.ofReal (f X V ^ 2)` is finite. -/
 theorem l2_lt_top {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) (X : Vel 3) :
     ∫⁻ V, ENNReal.ofReal (f X V ^ 2) < ⊤ := by
   obtain ⟨φ, hφ⟩ := hf.schwartzFn X
@@ -51,9 +54,11 @@ theorem l2_lt_top {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) (X : Vel 3
 def wG (B' : Background) (s : ℝ) (N : ℕ) (X V : Vel 3) : ℝ :=
   bracket (B'.Vring s X V) ^ N * √(B'.M1 s X V)
 
+/-- `wG B' s N X V` is nonnegative. -/
 theorem wG_nonneg (B' : Background) (s : ℝ) (N : ℕ) (X V : Vel 3) : 0 ≤ wG B' s N X V := by
   have := bracket_pos (B'.Vring s X V); unfold wG; positivity
 
+/-- `wG B' s N X` is continuous. -/
 theorem continuous_wG (B' : Background) (s : ℝ) (N : ℕ) (X : Vel 3) :
     Continuous (wG B' s N X) := by
   have : Continuous fun V => B'.Vring s X V := FMAux.continuous_Vring_slice B' s X
@@ -179,6 +184,8 @@ theorem basis_le (n : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' → �
 
 /-! ### The free transport of products -/
 
+/-- If `w` is smooth and `h` is jointly smooth, then `freeTransport (fun Y W => w Y * h Y W) X V`
+equals `fderiv ℝ w X V * h X V + w X * freeTransport h X V`. -/
 theorem ft_mulX {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFn} (hh : Sm h) (X V : Vel 3) :
     freeTransport (fun Y W => w Y * h Y W) X V =
       fderiv ℝ w X V * h X V + w X * freeTransport h X V := by
@@ -188,6 +195,8 @@ theorem ft_mulX {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFn} (hh 
   rw [fderiv_fun_mul (hw.differentiable (by simp) X) hhW]
   simp [smul_eq_mul]; ring
 
+/-- If `∀ i, Sm (F i)`, then `freeTransport (fun Y W => ∑ i ∈ S, F i Y W) X V` expands as the sum
+`∑ i ∈ S, freeTransport (F i) X V`. -/
 theorem ft_finsum {ι : Type*} (S : Finset ι) {F : ι → PhaseFn} (hF : ∀ i, Sm (F i))
     (X V : Vel 3) :
     freeTransport (fun Y W => ∑ i ∈ S, F i Y W) X V = ∑ i ∈ S, freeTransport (F i) X V := by
@@ -195,6 +204,8 @@ theorem ft_finsum {ι : Type*} (S : Finset ι) {F : ι → PhaseFn} (hF : ∀ i,
   rw [fderiv_fun_sum fun i _ => ((FMAux.contDiff_sliceX (hF i) V).differentiable (by simp)) X]
   simp
 
+/-- If `F` is jointly smooth and `G` is jointly smooth, then `freeTransport (fun Y W => F Y W - G
+Y W) X V` equals `freeTransport F X V - freeTransport G X V`. -/
 theorem ft_sub {F G : PhaseFn} (hF : Sm F) (hG : Sm G) (X V : Vel 3) :
     freeTransport (fun Y W => F Y W - G Y W) X V = freeTransport F X V - freeTransport G X V := by
   unfold freeTransport
@@ -202,6 +213,8 @@ theorem ft_sub {F G : PhaseFn} (hF : Sm F) (hG : Sm G) (X V : Vel 3) :
     (((FMAux.contDiff_sliceX hG V).differentiable (by simp)) X)]
   rfl
 
+/-- The absolute value of `fderiv ℝ w X V` is bounded above by `‖V‖ * ∑ l : Fin 3, |dX (ê l) w
+X|`. -/
 theorem abs_fderiv_le {w : Vel 3 → ℝ} (X V : Vel 3) :
     |fderiv ℝ w X V| ≤ ‖V‖ * ∑ l : Fin 3, |dX (ê l) w X| := by
   conv_lhs => rw [Background.vec_eq_sum V, map_sum]
@@ -307,10 +320,12 @@ def aC (W : MacroField) (α : MI) (i : Fin 5) (X : Vel 3) : ℝ :=
 def Gt (B' : Background) (s : ℝ) (W : MacroField) (α : MI) (X V : Vel 3) : ℝ :=
   ∑ i, aC Wt W α i X * B'.basis i s X V
 
+/-- If `W` is smooth, then `aC Wt W α i` is smooth. -/
 theorem contDiff_aC {W : MacroField} (hW : ContDiff ℝ ∞ W) (α : MI) (i : Fin 5) :
     ContDiff ℝ ∞ (aC Wt W α i) :=
   (Wt.contDiff.pow _).mul (contDiff_dXL (FMAux.contDiff_wc hW i) _)
 
+/-- If `W` is smooth, then `Gt Wt B' s W α` is jointly smooth. -/
 theorem sm_Gt (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ ∞ W) (α : MI) :
     Sm (Gt Wt B' s W α) := by
   show ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => ∑ i, aC Wt W α i p.1 * B'.basis i s p.1 p.2)

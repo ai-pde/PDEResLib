@@ -12,6 +12,7 @@ namespace KineticTheory.Boltzmann.AMSY
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Addition preserves almost-everywhere equality of component velocity distributions. -/
 private theorem sum_velocity_distribution
     {s k l : ℝ} {m₀ : ℝ≥0}
     (u v : WeightedJet s m₀ l) (f g : WeightedJet 0 m₀ k) (a : SpatialDerivative)

@@ -56,6 +56,8 @@ variable (hl : 0 < l) (hT : 0 < T) (hα : 0 < α)
   --
 ------------------------------------------------------------------
 
+/-- Assume `0 < T`, `f` is continuously differentiable on `Icc 0 T`, and `IsLocalMaxOn f (Icc 0 T)
+T`. Then `derivWithin f (Icc 0 T) T` is nonnegative. -/
 lemma deriv_nonneg_of_isLocalMaxOn_Icc_right
     {f : ℝ → ℝ} {T : ℝ} (hT : 0 < T)
     (hC1 : ContDiffOn ℝ 1 f (Icc 0 T))

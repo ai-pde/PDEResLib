@@ -286,10 +286,13 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
 variable {d : ℕ}
 
 -- Abbreviation for the Euclidean space we work on.
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 -- The two concentric balls.
+/-- The open unit ball centered at the origin. -/
 local notation "B₁" => Metric.ball (0 : E) 1
+/-- The open half-unit ball centered at the origin. -/
 local notation "B½" => Metric.ball (0 : E) (1 / 2)
 
 /-- **Caccioppoli inequality** (interior gradient estimate for divergence-form

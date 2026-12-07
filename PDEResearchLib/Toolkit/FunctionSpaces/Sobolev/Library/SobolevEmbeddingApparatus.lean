@@ -43,6 +43,7 @@ open Metric intervalIntegral
 section Euclid
 variable {n : ℕ}
 
+/-- The real Euclidean space of dimension `n`. -/
 local notation "E" => EuclideanSpace ℝ (Fin n)
 set_option maxHeartbeats 400000 in
 /-- **Segment fundamental theorem of calculus**: `|v(y) − v(x)| ≤ |y − x| ∫₀¹ ‖Dv(x + t(y−x))‖ dt`.

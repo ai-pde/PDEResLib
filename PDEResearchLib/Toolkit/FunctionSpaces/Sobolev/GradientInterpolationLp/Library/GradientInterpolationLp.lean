@@ -157,13 +157,16 @@ noncomputable def pd (φ : (Fin d → ℝ) → ℝ) (i : Fin d) (x : Fin d → �
   fderiv ℝ φ x (Pi.single i 1)
 /-- `|Dφ|² = Σᵢ (∂ᵢφ)²`. -/
 noncomputable def gradSq (φ : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ := ∑ i, pd φ i x ^ 2
+/-- `gradSq φ x` is nonnegative. -/
 theorem gradSq_nonneg (φ : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : 0 ≤ gradSq φ x :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 section Regularity
 variable {U : Set (Fin d → ℝ)} {φ : (Fin d → ℝ) → ℝ}
+/-- The topological support of `pd φ i` is contained in the topological support of `φ`. -/
 theorem tsupport_pd_subset (φ : (Fin d → ℝ) → ℝ) (i : Fin d) :
     tsupport (pd φ i) ⊆ tsupport φ :=
   tsupport_dirDeriv_subset φ _
+/-- If `x` lies outside the topological support of `φ`, then `pd φ i x` vanishes. -/
 theorem pd_eq_zero_of_notMem (φ : (Fin d → ℝ) → ℝ) (i : Fin d) {x : Fin d → ℝ}
     (hx : x ∉ tsupport φ) : pd φ i x = 0 :=
   image_eq_zero_of_notMem_tsupport fun h => hx (tsupport_pd_subset φ i h)
@@ -181,6 +184,7 @@ variable {U : Set (Fin d → ℝ)} {φ : (Fin d → ℝ) → ℝ}
 /-- The regularised weight `w_ε = (|Dφ|² + ε²)^s`. -/
 noncomputable def weight (φ : (Fin d → ℝ) → ℝ) (s ε : ℝ) (x : Fin d → ℝ) : ℝ :=
   (gradSq φ x + ε ^ 2) ^ s
+/-- `weight φ s ε x` is nonnegative. -/
 theorem weight_nonneg (φ : (Fin d → ℝ) → ℝ) (s ε : ℝ) (x : Fin d → ℝ) : 0 ≤ weight φ s ε x :=
   Real.rpow_nonneg (add_nonneg (gradSq_nonneg φ x) (sq_nonneg _)) _
 end Field
@@ -206,11 +210,14 @@ section Field
 variable {m : ℕ}
 /-- The regularisation parameters `εₙ = 1/(n+1)`, `Rₙ = n + 1`. -/
 noncomputable def epsN (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+/-- `epsN n` is positive. -/
 theorem epsN_pos (n : ℕ) : 0 < epsN n := by unfold epsN; positivity
+/-- `epsN n` is bounded above by `1`. -/
 theorem epsN_le_one (n : ℕ) : epsN n ≤ 1 := by
   unfold epsN
   rw [div_le_one (by positivity)]
   linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+/-- `epsN` converges to `0` at infinity. -/
 theorem tendsto_epsN : Tendsto epsN atTop (𝓝 0) := by
   have := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
   exact this

@@ -16,6 +16,7 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
 
 /-- Convolving the standard Maxwellian with the relative power `|v - w|^γ`,
@@ -45,6 +46,7 @@ theorem exists_lintegral_norm_sub_rpow_mul_stdMaxwellian_le (γ : ℝ) (hγ : -(
   apply mul_le_mul_right
   simpa only [Real.rpow_zero, mul_one, add_zero] using hbound w
 
+/-- `M x ^ a` equals `((2 * Real.pi) ^ (-(d : ℝ) / 2)) ^ a * Real.exp (-(a / 2 * ‖x‖ ^ 2))`. -/
 private theorem stdMaxwellian_rpow_eq_exp (a : ℝ) (x : Vel d) :
     M x ^ a = ((2 * Real.pi) ^ (-(d : ℝ) / 2)) ^ a *
       Real.exp (-(a / 2 * ‖x‖ ^ 2)) := by
@@ -52,6 +54,8 @@ private theorem stdMaxwellian_rpow_eq_exp (a : ℝ) (x : Vel d) :
   congr 2
   ring
 
+/-- Assume `⟪x - y, h⟫ = 0`, `‖h‖ ≤ ‖x - y‖`, `|e| ≤ 1`, and `|f| ≤ 1`. Then `‖x‖ ^ 2 + ‖y‖ ^ 2`
+is bounded above by `10 * (‖x + e • h‖ ^ 2 + ‖y + f • h‖ ^ 2)`. -/
 private theorem shifted_sq_sum_le {x y h : Vel d} (horth : ⟪x - y, h⟫ = 0)
     (hsize : ‖h‖ ≤ ‖x - y‖) {e f : ℝ} (he : |e| ≤ 1) (hf : |f| ≤ 1) :
     ‖x‖ ^ 2 + ‖y‖ ^ 2 ≤ 10 * (‖x + e • h‖ ^ 2 + ‖y + f • h‖ ^ 2) := by
@@ -83,6 +87,8 @@ private theorem shifted_sq_sum_le {x y h : Vel d} (horth : ⟪x - y, h⟫ = 0)
   change ‖x‖ ^ 2 + ‖y‖ ^ 2 ≤ 10 * (‖u‖ ^ 2 + ‖v‖ ^ 2)
   nlinarith [sq_nonneg (‖u‖ - ‖h‖), sq_nonneg (‖v‖ - ‖h‖)]
 
+/-- A product of shifted Maxwellian powers is bounded by a Gaussian in the two velocity variables.
+-/
 private theorem maxwellian_cross_shift_le {x y h : Vel d} (horth : ⟪x - y, h⟫ = 0)
     (hsize : ‖h‖ ≤ ‖x - y‖) {e f : ℝ} (he : |e| ≤ 1) (hf : |f| ≤ 1)
     {a b : ℝ} (ha : 1 / 4 ≤ a) (hb : 1 / 4 ≤ b) :
@@ -98,6 +104,7 @@ private theorem maxwellian_cross_shift_le {x y h : Vel d} (horth : ⟪x - y, h�
   nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sq_nonneg ‖x + e • h‖),
     mul_nonneg (sub_nonneg.mpr hb) (sq_nonneg ‖y + f • h‖)]
 
+/-- `min (‖h + h‖ ^ 2) 1` is bounded above by `4 * min (‖h‖ ^ 2) 1`. -/
 private theorem min_norm_add_self_sq_le (h : Vel d) :
     min (‖h + h‖ ^ 2) 1 ≤ 4 * min (‖h‖ ^ 2) 1 := by
   rw [← two_smul ℝ h, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]

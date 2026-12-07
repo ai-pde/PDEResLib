@@ -39,14 +39,23 @@ structure DyadicSystem (X : Type*) [MeasurableSpace X] (μ : Measure X) where
   cubes : ℕ → Set (Set X)
   /-- The parent of a cube. -/
   parent : Set X → Set X
+  /-- The top cube is the only cube of generation zero. -/
   cubes_zero : cubes 0 = {top}
+  /-- Each generation contains at most countably many cubes. -/
   countable_cubes : ∀ k, (cubes k).Countable
+  /-- Every dyadic cube is measurable. -/
   measurableSet_of_mem : ∀ k, ∀ Q ∈ cubes k, MeasurableSet Q
+  /-- Every dyadic cube has positive measure. -/
   measure_pos : ∀ k, ∀ Q ∈ cubes k, 0 < μ Q
+  /-- The top cube has finite measure. -/
   measure_top_lt_top : μ top < ⊤
+  /-- The cubes of each generation cover the top cube exactly. -/
   sUnion_cubes : ∀ k, ⋃₀ cubes k = top
+  /-- The parent of a cube belongs to the preceding generation. -/
   parent_mem : ∀ k, ∀ Q ∈ cubes (k + 1), parent Q ∈ cubes k
+  /-- Every cube of positive generation lies in its parent. -/
   subset_parent : ∀ k, ∀ Q ∈ cubes (k + 1), Q ⊆ parent Q
+  /-- A finer cube is either contained in a given coarser cube or disjoint from it. -/
   subset_or_disjoint : ∀ k l, k ≤ l → ∀ Q ∈ cubes k, ∀ Q' ∈ cubes l, Q' ⊆ Q ∨ Disjoint Q Q'
   /-- Lebesgue differentiation along the system. -/
   density : ∀ E, MeasurableSet E → E ⊆ top → ∀ᵐ x ∂μ.restrict E, ∀ δ : ℝ, δ < 1 →

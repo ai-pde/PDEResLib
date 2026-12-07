@@ -46,8 +46,11 @@ theorem forward_mixed_memLp_weighted {T rate : ℝ} (F : ℝ → StrongDual ℝ 
 
 open scoped ProjectedSpace ForwardFormInstances
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m w`. -/
 local notation "Y[" s "," m "," w "]" => WeightedJet.realSubmodule s m w
+/-- The forward trial space `ForwardTrialSpace m k`. -/
 local notation "V[" m "," k "]" => ForwardTrialSpace m k
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
@@ -86,6 +89,7 @@ theorem forwardMixedForceAgreement_of_lifts {K : CollisionKernel 3} {s γ k e T 
 
 open scoped ForwardProfileInstances
 
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
 
 set_option maxHeartbeats 990000 in

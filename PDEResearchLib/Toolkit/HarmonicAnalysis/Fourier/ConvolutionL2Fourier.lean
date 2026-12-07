@@ -55,10 +55,13 @@ abbrev ftL2 (f : Lp ℂ 2 (volume : Measure V)) : V → ℂ :=
 
 /-! ### Translation invariance and the Cauchy–Schwarz bound -/
 
+/-- If `f` belongs to $L^{p}$, then the map `fun y => f (x - y)` belongs to $L^{p}$. -/
 theorem memLp_sub_left {p : ℝ≥0∞} {f : V → ℂ} (hf : MemLp f p) (x : V) :
     MemLp (fun y => f (x - y)) p :=
   hf.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
 
+/-- The map `fun y => f (x - y)` agrees with the map `fun y => f' (x - y)` almost everywhere with
+respect to `volume`. -/
 theorem ae_eq_sub_left {f f' : V → ℂ} (h : f =ᵐ[volume] f') (x : V) :
     (fun y => f (x - y)) =ᵐ[volume] fun y => f' (x - y) :=
   (Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving.ae_eq_comp h
@@ -68,6 +71,7 @@ theorem integrable_conv_integrand {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp
     Integrable (fun y => f (x - y) * g y) :=
   _root_.GraduateBatchB46.Library.ConvolutionL2.integrable_conv_integrand hf hg x
 
+/-- The $L^2$ seminorm of `f` for `volume` equals `(∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)`. -/
 theorem eLpNorm_two_eq {f : V → ℂ} :
     eLpNorm f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) :=
   _root_.Library.ConvolutionL2.eLpNorm_two_eq
@@ -91,9 +95,11 @@ theorem enorm_conv_le {f g : V → ℂ} (hf : AEStronglyMeasurable f volume)
 
 /-! ### Bilinearity and a.e.-invariance -/
 
+/-- `conv f g` equals `conv f' g`. -/
 theorem conv_congr_left {f f' g : V → ℂ} (h : f =ᵐ[volume] f') : conv f g = conv f' g :=
   _root_.GraduateBatchB46.Library.ConvolutionL2.conv_congr_left h
 
+/-- `conv f g` equals `conv f g'`. -/
 theorem conv_congr_right {f g g' : V → ℂ} (h : g =ᵐ[volume] g') : conv f g = conv f g' :=
   _root_.GraduateBatchB46.Library.ConvolutionL2.conv_congr_right h
 
@@ -101,6 +107,8 @@ theorem conv_congr_right {f g g' : V → ℂ} (h : g =ᵐ[volume] g') : conv f g
 
 /-! ### Norm bookkeeping between `Lp` elements and functions -/
 
+/-- `ftL2 (φ.toLp 2 volume)` agrees with the Fourier transform of `(φ : V → ℂ)` almost everywhere
+with respect to `volume`. -/
 theorem coeFn_fourier_toLp (φ : 𝓢(V, ℂ)) : ftL2 (φ.toLp 2 volume) =ᵐ[volume] 𝓕 (φ : V → ℂ) :=
   _root_.GraduateBatchB46.Library.ConvolutionL2.coeFn_fourier_toLp φ
 

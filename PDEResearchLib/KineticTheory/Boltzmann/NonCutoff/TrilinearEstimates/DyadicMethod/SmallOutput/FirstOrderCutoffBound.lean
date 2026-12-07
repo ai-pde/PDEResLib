@@ -15,6 +15,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- The integrated first-order cutoff term is bounded by a weighted velocity integral involving
+the derivative of the test and the angular tail. -/
 private theorem HasAngularTailBound.enorm_integral_cutoff_firstOrder_le_lintegral
     {d : ℕ} {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)

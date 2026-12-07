@@ -16,22 +16,31 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
+/-- Local notation for `V × (V × S)`. -/
 local notation "X" => V × (V × S)
 
+/-- The sine of half the scattering angle expressed in terms of its cosine `t`. -/
 private def sinHalf (t : ℝ) : ℝ := Real.sqrt ((1 - t) / 2)
 
+/-- `sinHalf` is continuous. -/
 private theorem continuous_sinHalf : Continuous sinHalf := by unfold sinHalf; fun_prop
 
+/-- If `0 ≤ γ`, then `‖v - w‖ ^ γ` is bounded above by `bracket v ^ γ * bracket w ^ γ`. -/
 private theorem norm_sub_rpow_le_bracket_mul {γ : ℝ} (hγ : 0 ≤ γ) (v w : V) :
     ‖v - w‖ ^ γ ≤ bracket v ^ γ * bracket w ^ γ := by
   rw [← Real.mul_rpow (bracket_pos v).le (bracket_pos w).le]
   exact Real.rpow_le_rpow (norm_nonneg _) (norm_sub_le_bracket_mul v w) hγ
 
+/-- The spherical angular mass expressed as $2π$ times the integral over the scattering cosine. -/
 private def angularMass (b : ℝ → ℝ≥0∞) : ℝ≥0∞ :=
   ENNReal.ofReal (2 * Real.pi) * ∫⁻ t in Ioo (-1 : ℝ) 1, b t
 
+/-- If `v ≠ w` and `m` is measurable, then `(∫⁻ σ : S, m (⟪v - w, (σ : V)⟫ / ‖v - w‖)
+∂sphereMeasure 3)` equals `angularMass m`. -/
 private theorem lintegral_angular_eq_mass {v w : V} (h : v ≠ w)
     {m : ℝ → ℝ≥0∞} (hm : Measurable m) :
     (∫⁻ σ : S, m (⟪v - w, (σ : V)⟫ / ‖v - w‖) ∂sphereMeasure 3) = angularMass m := by
@@ -40,6 +49,7 @@ private theorem lintegral_angular_eq_mass {v w : V} (h : v ≠ w)
   simp only [inner_div_norm_eq_inner_inv_smul, angularMass, sphereMeasure]
   exact lintegral_toSphere_comp_inner_eq_lintegral_Ioo (by simp [Vel]) he hm
 
+/-- The velocity integral of `f` against the polynomial bracket weight of order `γ`. -/
 private def weightedMass (γ : ℝ) (f : V → ℝ≥0∞) : ℝ≥0∞ :=
   ∫⁻ v, ENNReal.ofReal (bracket v ^ γ) * f v
 
@@ -294,6 +304,9 @@ theorem lintegral_incoming_mul_outgoing_le
   rw [hgin, hHout] at hCS
   exact hCS
 
+/-- Assume `b` is measurable, `∀ t < 0, b t = 0`, and `0 ≤ γ`. Then `angularMass (fun t =>
+ENNReal.ofReal ((Real.sqrt ((1 + t) / 2)) ^ (-γ - 3)) * b t)` is bounded above by `ENNReal.ofReal
+((Real.sqrt (1 / 2)) ^ (-γ - 3)) * angularMass b`. -/
 private theorem regular_angularMass_le {b : ℝ → ℝ≥0∞} (hb : Measurable b)
     (hb₀ : ∀ t < 0, b t = 0) {γ : ℝ} (hγ : 0 ≤ γ) :
     angularMass (fun t => ENNReal.ofReal ((Real.sqrt ((1 + t) / 2)) ^ (-γ - 3)) * b t) ≤
@@ -485,9 +498,13 @@ theorem integrable_outgoing_sq_angularTruncation {K : CollisionKernel 3}
 def commutatorAngularMoment (K : CollisionKernel 3) (a : ℝ) : ℝ≥0∞ :=
   angularMass (fun t => ENNReal.ofReal (K.ang t * Real.arccos t ^ a))
 
+/-- The angular kernel weighted by the scattering angle to power `a` on the forward hemisphere and
+zero on the backward hemisphere. -/
 private def forwardAngularPower (K : CollisionKernel 3) (a t : ℝ) : ℝ≥0∞ :=
   if t < 0 then 0 else ENNReal.ofReal (K.ang t * Real.arccos t ^ a)
 
+/-- If `K` is forward supported and `-1 ≤ t`, then `forwardAngularPower K a t` equals the
+nonnegative extended-real value of `K.ang t * Real.arccos t ^ a`. -/
 private theorem forwardAngularPower_eq {K : CollisionKernel 3} (hfwd : IsForwardSupported K)
     (a : ℝ) {t : ℝ} (ht : -1 ≤ t) :
     forwardAngularPower K a t = ENNReal.ofReal (K.ang t * Real.arccos t ^ a) := by
@@ -500,11 +517,14 @@ private theorem forwardAngularPower_eq {K : CollisionKernel 3} (hfwd : IsForward
     simp [hz]
   · exact if_neg hn
 
+/-- If `K.ang` is measurable, then `forwardAngularPower K a` is measurable. -/
 private theorem measurable_forwardAngularPower {K : CollisionKernel 3}
     (hb : Measurable K.ang) (a : ℝ) : Measurable (forwardAngularPower K a) :=
   Measurable.ite measurableSet_Iio measurable_const
     (hb.mul (Real.continuous_arccos.measurable.pow_const a)).ennreal_ofReal
 
+/-- If `K` is forward supported, then `angularMass (forwardAngularPower K a)` equals
+`commutatorAngularMoment K a`. -/
 private theorem angularMass_forwardAngularPower {K : CollisionKernel 3}
     (hfwd : IsForwardSupported K) (a : ℝ) :
     angularMass (forwardAngularPower K a) = commutatorAngularMoment K a := by
@@ -513,6 +533,10 @@ private theorem angularMass_forwardAngularPower {K : CollisionKernel 3}
   exact setLIntegral_congr_fun measurableSet_Ioo
     (fun t ht => forwardAngularPower_eq hfwd a ht.1.le)
 
+/-- Assume `HasAngularTailBound K s C`, `K` is forward supported, `0 < a`, and `2 * s < a`. Then
+there exists `b : ℝ → ℝ≥0∞` such that `b` is measurable and `(∀ t < 0, b t = 0)` and `angularMass
+b` is finite and for every `t ≥ -1`, `b t` equals the nonnegative extended-real value of `K.ang t
+* Real.arccos t ^ a`. -/
 private theorem exists_forward_angularPower {K : CollisionKernel 3}
     {s a : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (ha₀ : 0 < a) (ha : 2 * s < a) :
@@ -587,6 +611,8 @@ theorem exists_lintegral_angular_power_gain_le {K : CollisionKernel 3}
   exact ⟨ENNReal.ofReal ((Real.sqrt (1 / 2)) ^ (-γ - 3)) * commutatorAngularMoment K a,
     by finiteness, lintegral_angular_power_gain_le hK.measurable_ang hfwd hγ⟩
 
+/-- The regular collision pairing is bounded by the weighted masses of the two tests and the
+background. -/
 private theorem lintegral_regular_pairing_le {b : ℝ → ℝ≥0∞} (hb : Measurable b)
     (hb₀ : ∀ t < 0, b t = 0) {γ : ℝ} (hγ : 0 ≤ γ)
     {F g h : V → ℝ≥0∞} (hF : Measurable F) (hg : Measurable g) (hh : Measurable h) :
@@ -664,6 +690,8 @@ theorem lintegral_angular_power_pairing_le {K : CollisionKernel 3}
   simpa only [he, angularMass_forwardAngularPower hfwd a]
     using lintegral_regular_pairing_le hb hb₀ hγ hF hg hh
 
+/-- The angular-power collision pairing has a weighted velocity bound under the angular moment
+hypothesis. -/
 theorem exists_lintegral_angular_power_pairing_le {K : CollisionKernel 3}
     {s γ a : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hγ : 0 ≤ γ) (ha₀ : 0 < a) (ha : 2 * s < a) :
@@ -679,6 +707,7 @@ theorem exists_lintegral_angular_power_pairing_le {K : CollisionKernel 3}
       commutatorAngularMoment K a,
     by finiteness, lintegral_angular_power_pairing_le hK.measurable_ang hfwd hγ⟩
 
+/-- If `-1 ≤ t` and `t ≤ 1`, then `sinHalf t` equals `Real.sin (Real.arccos t / 2)`. -/
 private theorem sinHalf_eq_sin {t : ℝ} (ht₀ : -1 ≤ t) (ht₁ : t ≤ 1) :
     sinHalf t = Real.sin (Real.arccos t / 2) := by
   rw [Real.sin_half_eq_sqrt (Real.arccos_nonneg _) (by linarith [Real.arccos_le_pi t, Real.pi_pos]),
@@ -764,6 +793,8 @@ theorem lintegral_commutator_partner_weight_angle_le {K : CollisionKernel 3}
   · change t = 1 at h
     simp [h, b, Real.zero_rpow hk.ne']
 
+/-- `weightedMass p (fun v => ENNReal.ofReal (|f v|))` equals the $L^1$ seminorm of `fun v =>
+bracket v ^ p * f v` for `volume`. -/
 private theorem weightedMass_abs_eq (p : ℝ) (f : V → ℝ) :
     weightedMass p (fun v => ENNReal.ofReal (|f v|)) =
       eLpNorm (fun v => bracket v ^ p * f v) 1 volume := by
@@ -774,6 +805,8 @@ private theorem weightedMass_abs_eq (p : ℝ) (f : V → ℝ) :
     ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
   rw [Real.norm_eq_abs]
 
+/-- `(weightedMass p (fun v => ENNReal.ofReal (|f v|) ^ (2 : ℝ))) ^ (1 / 2 : ℝ)` equals the $L^2$
+seminorm of `fun v => bracket v ^ (p / 2) * f v` for `volume`. -/
 private theorem weightedMass_abs_sq_eq (p : ℝ) (f : V → ℝ) :
     (weightedMass p (fun v => ENNReal.ofReal (|f v|) ^ (2 : ℝ))) ^ (1 / 2 : ℝ) =
       eLpNorm (fun v => bracket v ^ (p / 2) * f v) 2 volume := by
@@ -841,6 +874,8 @@ theorem lintegral_angular_power_pairing_abs_le {K : CollisionKernel 3}
   rw [ENNReal.ofReal_mul (mul_nonneg h₁ h₂), ENNReal.ofReal_mul h₁,
     ENNReal.ofReal_mul (abs_nonneg _)]
 
+/-- The angular-power collision pairing has a weighted velocity bound under the angular moment
+hypothesis. -/
 theorem exists_lintegral_angular_power_pairing_abs_le {K : CollisionKernel 3}
     {s γ a : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hγ : 0 ≤ γ) (ha₀ : 0 < a) (ha : 2 * s < a) :
@@ -892,6 +927,8 @@ theorem lintegral_commutator_partner_weight_abs_le {K : CollisionKernel 3}
     ENNReal.ofReal_mul (mul_nonneg (mul_nonneg hz ha) hb'), ENNReal.ofReal_mul (mul_nonneg hz ha),
     ENNReal.ofReal_mul hz]
 
+/-- The partner kinetic and angular factor is bounded by a sum of bracket weights times powers of
+the angular variable. -/
 private theorem partner_kinetic_mul_sin_le {γ k : ℝ} (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
     (hk : 0 < k) (hk' : γ < k) (v w : V) (σ : S) :
     let a := Real.sin (deviationAngle (v - w) σ / 2)

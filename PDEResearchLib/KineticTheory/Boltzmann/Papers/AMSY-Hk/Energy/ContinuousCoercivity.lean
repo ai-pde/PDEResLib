@@ -17,14 +17,24 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume`. -/
 local notation "N[" w "," p "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "n[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 
@@ -55,6 +65,8 @@ theorem norm_weightedSchwartz_shift (s k w : ℝ) (f : S) :
     Complex.real_smul, ← Complex.ofReal_mul, ← mul_assoc, ← Real.rpow_add (bracket_pos v),
     add_comm w k]
 
+/-- If `s ≤ t` and `w ≤ v`, then `spatialCollisionWeakInclusion hst hwv (J t v f : H t v 2)`
+equals `(J s w f : H s w 2)`. -/
 private theorem core_inclusion {s t w v : ℝ} (hst : s ≤ t) (hwv : w ≤ v) (f : S) :
     spatialCollisionWeakInclusion hst hwv (J t v f : H t v 2) = (J s w f : H s w 2) := by
   apply WeightedBesselPotentialSpace.toDistribution_injective
@@ -62,6 +74,9 @@ private theorem core_inclusion {s t w v : ℝ} (hst : s ≤ t) (hwv : w ≤ v) (
   exact (WeightedBesselPotentialSpace.toDistribution_ofSchwartz (m := t) (ℓ := v) (cS f)).trans
     (WeightedBesselPotentialSpace.toDistribution_ofSchwartz (m := s) (ℓ := w) (cS f)).symm
 
+/-- If `5 / 2 + γ < k`, then there exists `L : ℝ` such that `L` is nonnegative and for every `f :
+S`, `n[γ,1,f]` is bounded above by `L * n[k,2,f]` and `n[1 + γ,1,f]` is bounded above by `L *
+n[k,2,f]`. -/
 private theorem exists_core_moment_bound {γ k : ℝ} (hk : 5 / 2 + γ < k) :
     ∃ L : ℝ, 0 ≤ L ∧ ∀ f : S, n[γ,1,f] ≤ L * n[k,2,f] ∧
       n[1 + γ,1,f] ≤ L * n[k,2,f] := by
@@ -75,6 +90,10 @@ private theorem exists_core_moment_bound {γ k : ℝ} (hk : 5 / 2 + γ < k) :
   exact ⟨h₁.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) ENNReal.toReal_nonneg),
     h₂.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) ENNReal.toReal_nonneg)⟩
 
+/-- Assume `0 < ε`, `∀ v, 0 ≤ F v`, and the map `fun v => bracket v ^ w * F v` belongs to $L^2$
+with respect to `volume`. Then there exists `G : S` such that `(∀ v, 0 ≤ G v)` and the norm of
+`(WeightedBesselPotentialSpace.ofSchwartz (cS G) : H 0 w 2) - H₀` is strictly less than `ε` and
+`n[w,2,fun v => G v - F v]` is strictly less than `ε`. -/
 theorem exists_nonneg_schwartz_order_zero_sub_lt {w ε : ℝ} (hε : 0 < ε)
     {F : V → ℝ} (hF : ∀ v, 0 ≤ F v) (h₂ : MemLp (fun v => bracket v ^ w * F v) 2 volume)
     (H₀ : H 0 w 2)
@@ -258,6 +277,8 @@ theorem mem_closure_of_velocityRepresentative {s p k d δ M₀ M₁ : ℝ}
     (↑(M + g) : H s d 2) (M + g).property
   exact mem_closure_admissible_collision_background hs₀ hs hp hk hFm hF h₂ g hR hsmall h₀ h₁
 
+/-- The weighted Schwartz embedding has the bracket-weighted test as its almost-everywhere $L^2$
+representative. -/
 private theorem ae_weighted_schwartz_toL2 {s w k : ℝ} (hs : 0 ≤ s) (f : S) :
     let H₀ : H s w 2 := WeightedBesselPotentialSpace.ofSchwartz (cS (weightedSchwartzCLM k f))
     (BesselPotentialSpace.toL2 ℂ hs H₀.toBessel : V → ℂ) =ᵐ[volume]
@@ -345,6 +366,8 @@ theorem exists_weak_weighted_self_coercive_on_schwartz_quantitative
   linarith only [ht]
 
 set_option maxHeartbeats 1800000 in
+/-- The collision form yields a continuous weighted estimate with coercive diagonal terms and an
+error controlled by the partner angular moment. -/
 private theorem exists_continuous_collision_coercive_of_form
     {K : CollisionKernel 3} {t s γ k a c C : ℝ}
     {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
@@ -509,18 +532,32 @@ theorem exists_continuous_collision_coercive {K : CollisionKernel 3} {s γ k a c
 frozen backgrounds at the velocity orders used in (7.10). -/
 structure WeightedL2DiagonalCoercivity (K : CollisionKernel 3) (s γ k : ℝ)
     (hs : 0 ≤ s) (hγ : 0 ≤ γ) where
+  /-- The continuous real weighted collision form whose diagonal is estimated. -/
   Q : RealWeightedCollisionForm K s γ k
+  /-- The admissible smallness threshold for the frozen background. -/
   δ : ℝ
+  /-- The coercivity coefficient of the velocity norm. -/
   α : ℝ
+  /-- The coercivity coefficient of the fractional dissipation. -/
   β : ℝ
+  /-- The constant multiplying the lower-order error. -/
   A : ℝ
+  /-- The coefficient of the partner moment in the error estimate. -/
   L : ℝ
+  /-- `δ` is positive. -/
   smallness_pos : 0 < δ
+  /-- `α` is positive. -/
   velocity_pos : 0 < α
+  /-- `α` equals `angularCosineLoss K 2 / 16`. -/
   velocity_eq : α = angularCosineLoss K 2 / 16
+  /-- `β` is positive. -/
   fractional_pos : 0 < β
+  /-- `A` is positive. -/
   error_pos : 0 < A
+  /-- `L` is nonnegative. -/
   moment_nonneg : 0 ≤ L
+  /-- The weighted diagonal estimate controls the coercive terms up to the partner angular moment
+  and a lower-order squared norm. -/
   estimate :
     let d := k + γ / 2
     let e := d + 2 * s

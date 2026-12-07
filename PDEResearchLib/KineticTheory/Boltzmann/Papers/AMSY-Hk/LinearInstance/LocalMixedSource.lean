@@ -12,10 +12,15 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped ProjectedSpace ForwardFormInstances ForwardProfileInstances
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m w`. -/
 local notation "Y[" s "," m "," w "]" => WeightedJet.realSubmodule s m w
+/-- The forward trial space `ForwardTrialSpace m k`. -/
 local notation "V[" m "," k "]" => ForwardTrialSpace m k
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "H[" m "," k "]" => forwardEnergySubmodule 0 m k
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace

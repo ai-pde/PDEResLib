@@ -10,9 +10,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ 0 w 2`. -/
 local notation "H[" w "]" => WeightedBesselPotentialSpace V ℂ 0 w 2
 
+/-- If `a + 3 / 2 < p`, then `(fun v : V => bracket v ^ (a - p))` belongs to $L^2$ with respect to
+`volume`. -/
 private theorem memLp_forward_background_decay {a p : ℝ} (h : a + 3 / 2 < p) :
     MemLp (fun v : V => bracket v ^ (a - p)) 2 volume := by
   apply (memLp_two_iff_integrable_sq (continuous_bracket_rpow _).aestronglyMeasurable).mpr
@@ -61,13 +65,21 @@ theorem exists_forwardVelocityBackground {a p : ℝ} (h : a + 3 / 2 < p) (hp : 0
     rw [hv, hw, Real.rpow_zero, div_one]
   exact ⟨pair.codRestrict _ hPair, fun u => ⟨h₁ u, h₂ u⟩⟩
 
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V s w`. -/
 local notation "R[" s "," w "]" => WeightedBesselPotentialSpace.realSubmodule V s w
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "ofS" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `∀ u, (∀ᵐ v ∂volume, (B u).val.fst v = bracket v ^ a * (velocityRepresentative u v).re)
+∧ (∀ᵐ v ∂volume, (B u).val.snd v = (velocityRepresentative u v).re)`. Then `B (ofS 0 p g).val`
+equals `weightedSchwartzToIntersection a 0 g`. -/
 private theorem forwardBackground_agrees_on_schwartz {a p : ℝ}
     (B : H[p] →L[ℝ] weightedLpIntersection V volume a 0)
     (hB : ∀ u,

@@ -12,7 +12,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity space in dimension three. -/
 local notation "W" => WeightedVelocitySpace 3
 
 /-- Velocity localization as a bounded multiplier in each order-zero weighted
@@ -21,6 +23,8 @@ def weightedVelocityCutoff (R : ℕ) (w : ℝ) : W w →L[ℂ] W w :=
   (weightedL2Equiv 3 w).symm.toLinearIsometry.toContinuousLinearMap ∘L
     cutoffL2 R ∘L (weightedL2Equiv 3 w).toLinearIsometry.toContinuousLinearMap
 
+/-- `weightedL2Equiv 3 w (weightedVelocityCutoff R w u)` equals `cutoffL2 R (weightedL2Equiv 3 w
+u)`. -/
 @[simp] theorem weightedL2Equiv_weightedVelocityCutoff (R : ℕ) (w : ℝ) (u : W w) :
     weightedL2Equiv 3 w (weightedVelocityCutoff R w u) = cutoffL2 R (weightedL2Equiv 3 w u) := by
   simp [weightedVelocityCutoff]
@@ -46,11 +50,15 @@ theorem re_inner_weightedVelocityCutoff (R : ℕ) (w : ℝ) (u : W w) :
   rw [Complex.mul_conj, Complex.re_ofReal_mul, Complex.ofReal_re,
     Complex.normSq_eq_norm_sq]
 
+/-- `(⟪u, weightedVelocityCutoff R w u⟫_ℂ).re` is nonnegative. -/
 theorem re_inner_weightedVelocityCutoff_nonneg (R : ℕ) (w : ℝ) (u : W w) :
     0 ≤ (⟪u, weightedVelocityCutoff R w u⟫_ℂ).re := by
   rw [re_inner_weightedVelocityCutoff]
   exact integral_nonneg fun _ => mul_nonneg (Landau.cutoff_nonneg _ _) (sq_nonneg _)
 
+/-- `velocityRepresentative (weightedVelocityCutoff R w u)` agrees with the map `fun v =>
+(Landau.cutoff R v : ℂ) * velocityRepresentative u v` almost everywhere with respect to `volume`.
+-/
 private theorem ae_velocityRepresentative_weightedVelocityCutoff (R : ℕ) (w : ℝ) (u : W w) :
     velocityRepresentative (weightedVelocityCutoff R w u) =ᵐ[volume]
       fun v => (Landau.cutoff R v : ℂ) * velocityRepresentative u v := by
@@ -84,6 +92,8 @@ theorem gaussianSpatialEmbedding_cutoff_component {m₀ : ℝ≥0} {k : ℝ}
   exact integral_congr_ae ((hx.trans (ae_velocityRepresentative_weightedVelocityCutoff R w
     (f.component a x)).symm).mono fun _ h => congrArg (φ _ * ·) h)
 
+/-- For almost every `v : V` with respect to `volume`, the squared norm of `weightedL2Equiv 3 w u
+v` equals `bracket v ^ (2 * w) * ‖velocityRepresentative u v‖ ^ 2`. -/
 private theorem ae_norm_weightedL2Equiv_sq {w : ℝ} (u : W w) :
     ∀ᵐ v : V ∂volume,
       ‖weightedL2Equiv 3 w u v‖ ^ 2 = bracket v ^ (2 * w) * ‖velocityRepresentative u v‖ ^ 2 := by
@@ -154,6 +164,8 @@ theorem exists_weightedVelocityCutoff_absorption {γ c C : ℝ}
   rw [re_inner_weightedVelocityCutoff]
   exact hf' ▸ hg' ▸ h
 
+/-- The squared norm of the embedded path can be absorbed into its original norm and a localized
+quadratic form. -/
 private theorem lp_cutoff_absorption
     {X E F : Type*} [MeasurableSpace X] [NormedAddCommGroup E] [NormedAddCommGroup F]
     [InnerProductSpace ℂ E] [InnerProductSpace ℂ F] [CompleteSpace F]

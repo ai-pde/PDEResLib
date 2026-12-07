@@ -22,6 +22,8 @@ variable {d : ℕ} (P : Profile) {μ : ℝ}
 
 /-! ### Derivatives of the factors and of the pipe -/
 
+/-- If `2 ≤ μ`, then the derivative of `pipeFactor P μ j i` is given pointwise by `fun t => if i =
+j then 0 else μ * pbump μ (deriv P.φ) (t - (j : ℝ) / d)`. -/
 theorem deriv_pipeFactor (hμ : 2 ≤ μ) (j i : Fin d) :
     deriv (pipeFactor P μ j i)
       = fun t => if i = j then 0 else μ * pbump μ (deriv P.φ) (t - (j : ℝ) / d) := by
@@ -38,6 +40,7 @@ theorem deriv_pipeFactor (hμ : 2 ≤ μ) (j i : Fin d) :
     rw [hfun, (hd.comp t ((hasDerivAt_id' t).sub_const _)).deriv, mul_one,
       pbump.deriv_eq P.smooth P.support_subset hμ]
 
+/-- If `2 ≤ μ`, then the derivative of `pipeFactor P μ j i` is continuous. -/
 theorem pipeFactor_deriv_continuous (hμ : 2 ≤ μ) (j i : Fin d) :
     Continuous (deriv (pipeFactor P μ j i)) :=
   (pipeFactor_contDiff P hμ j i).continuous_deriv (WithTop.coe_le_coe.2 le_top)
@@ -68,6 +71,8 @@ theorem pd_pipe (hμ : 2 ≤ μ) (j l : Fin d) :
   rw [Finset.sum_ite_eq' Finset.univ l]
   simp
 
+/-- If `2 ≤ μ` and `l ≠ j`, then `pd l (pipe P μ j) x` equals `(∏ k ∈ Finset.univ.erase l,
+pipeFactor P μ j k (x k)) * (μ * pbump μ (deriv P.φ) (x l - (j : ℝ) / d))`. -/
 theorem pd_pipe_apply_of_ne (hμ : 2 ≤ μ) {j l : Fin d} (hlj : l ≠ j) (x : Fin d → ℝ) :
     pd l (pipe P μ j) x = (∏ k ∈ Finset.univ.erase l, pipeFactor P μ j k (x k))
       * (μ * pbump μ (deriv P.φ) (x l - (j : ℝ) / d)) := by

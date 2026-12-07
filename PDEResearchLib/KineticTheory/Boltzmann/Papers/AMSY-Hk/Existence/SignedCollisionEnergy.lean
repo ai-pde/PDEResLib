@@ -13,15 +13,23 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
 
+/-- `bracket v ^ w * (bracket v ^ (-w) * f v)` equals `f v`. -/
 private theorem bracket_unweight (w : ℝ) (f : V → ℝ) (v : V) :
     bracket v ^ w * (bracket v ^ (-w) * f v) = f v := by
   rw [← mul_assoc, ← Real.rpow_add (bracket_pos v), add_neg_cancel, Real.rpow_zero, one_mul]
 
+/-- If `∀ᵐ v ∂volume, 0 ≤ velocitySignPivot 0 w le_rfl G v`, then there exists `f : ℕ → S` such
+that `(∀ n v, 0 ≤ f n v)` and the map `fun n => J 0 w (f n)` converges to `G` at infinity. -/
 private theorem exists_nonneg_schwartz_tendsto {w : ℝ} (G : Hᵣ 0 w)
     (hG : ∀ᵐ v ∂volume, 0 ≤ velocitySignPivot 0 w le_rfl G v) :
     ∃ f : ℕ → S, (∀ n v, 0 ≤ f n v) ∧ Tendsto (fun n => J 0 w (f n)) atTop (𝓝 G) := by

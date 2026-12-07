@@ -70,12 +70,15 @@ variable {d : ℕ} (Φ : SDiff (Fin d))
 noncomputable def bilinearAntidiv (f h : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → Fin d → ℝ :=
   Φ.pullback (Torus.bilinearAntidiv (fun y => f (Φ.invFun y)) h)
 
+/-- Assume `f` is periodic, `f` is continuously differentiable, `h` is periodic, and `h` is
+continuous. Then `Φ.bilinearAntidiv f h` is periodic. -/
 theorem isPeriodic_bilinearAntidiv {f h : (Fin d → ℝ) → ℝ} (hf : IsPeriodic f)
     (hfc : ContDiff ℝ 1 f) (hh : IsPeriodic h) (hhc : Continuous h) :
     IsPeriodic (Φ.bilinearAntidiv f h) :=
   Φ.isPeriodic_pullback ((Φ.symm.isPeriodic_comp hf).bilinearAntidiv
     (hfc.comp (Φ.contDiff_invFun.of_le (by exact_mod_cast le_top))) hh hhc)
 
+/-- If `f` is smooth and `h` is smooth, then `Φ.bilinearAntidiv f h` is smooth. -/
 theorem contDiff_bilinearAntidiv {f h : (Fin d → ℝ) → ℝ} (hfc : ContDiff ℝ ∞ f)
     (hhc : ContDiff ℝ ∞ h) : ContDiff ℝ ∞ (Φ.bilinearAntidiv f h) :=
   Φ.contDiff_pullback_smooth (contDiff_bilinearAntidiv_smooth (hfc.comp Φ.contDiff_invFun) hhc)

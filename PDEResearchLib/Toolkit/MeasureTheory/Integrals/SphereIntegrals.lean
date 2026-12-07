@@ -59,6 +59,7 @@ variable {E F G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measu
 /-! ### Linear isometries act on the unit sphere preserving `toSphere` -/
 
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F] in
+/-- `A σ` belongs to `sphere (0 : F) 1`. -/
 private theorem linearIsometryEquiv_mem_sphere (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : E) 1) :
     A σ ∈ sphere (0 : F) 1 := by
   rw [mem_sphere_zero_iff_norm, A.norm_map, norm_eq_of_mem_sphere]
@@ -73,9 +74,11 @@ def sphereMeasurableEquiv (A : E ≃ₗᵢ[ℝ] F) : sphere (0 : E) 1 ≃ᵐ sph
   measurable_toFun := ((A.continuous.comp continuous_subtype_val).subtype_mk _).measurable
   measurable_invFun := ((A.symm.continuous.comp continuous_subtype_val).subtype_mk _).measurable
 
+/-- `((sphereMeasurableEquiv A σ : sphere (0 : F) 1) : F)` equals `A σ`. -/
 @[simp] theorem sphereMeasurableEquiv_apply_coe (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : E) 1) :
     ((sphereMeasurableEquiv A σ : sphere (0 : F) 1) : F) = A σ := rfl
 
+/-- `(((sphereMeasurableEquiv A).symm σ : sphere (0 : E) 1) : E)` equals `A.symm σ`. -/
 @[simp] theorem sphereMeasurableEquiv_symm_apply_coe (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : F) 1) :
     (((sphereMeasurableEquiv A).symm σ : sphere (0 : E) 1) : E) = A.symm σ := rfl
 

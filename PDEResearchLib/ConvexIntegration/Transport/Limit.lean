@@ -41,6 +41,9 @@ def TendstoLocUnifLp {E : Type*} [NormedAddCommGroup E] (F : ℕ → ℝ → (ι
     Tendsto (fun q => ⨆ t ∈ Icc a b, eLpNorm (fun x => F q t x - f t x) p (vol ι)) atTop (𝓝 0)
 
 omit [DecidableEq ι] in
+/-- Assume `0 < a`, `b < 1`, `0 < ε`, and `TendstoLocUnifLp F f p`. Then eventually along `atTop`
+in the variable `q`, for every `t ∈ Icc a b`, the $L^{p}$ seminorm of `fun x => F q t x - f t x`
+for `vol ι` is bounded above by `ε`. -/
 theorem TendstoLocUnifLp.eventually {E : Type*} [NormedAddCommGroup E]
     {F : ℕ → ℝ → (ι → ℝ) → E} {f : ℝ → (ι → ℝ) → E} {p : ℝ≥0∞} (h : TendstoLocUnifLp F f p)
     {a b : ℝ} (ha : 0 < a) (hb : b < 1) {ε : ℝ≥0∞} (hε : 0 < ε) :
@@ -58,6 +61,8 @@ section sum_mul
 variable {r : ℝ≥0∞} {v : (ι → ℝ) → ι → ℝ} {g : ι → (ι → ℝ) → ℝ}
 
 omit [DecidableEq ι] in
+/-- If `∀ i x, |g i x| ≤ C`, then the absolute value of `∑ i, v x i * g i x` is bounded above by
+`(Fintype.card ι * C) * ‖v x‖`. -/
 theorem abs_sum_mul_le {C : ℝ} (hgC : ∀ i x, |g i x| ≤ C) (x : ι → ℝ) :
     |∑ i, v x i * g i x| ≤ (Fintype.card ι * C) * ‖v x‖ := by
   calc |∑ i, v x i * g i x| ≤ ∑ i, |v x i * g i x| := Finset.abs_sum_le_sum_abs _ _
@@ -69,6 +74,9 @@ theorem abs_sum_mul_le {C : ℝ} (hgC : ∀ i x, |g i x| ≤ C) (x : ι → ℝ)
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
 
 omit [DecidableEq ι] in
+/-- If `v` is almost everywhere strongly measurable with respect to `vol ι` and `∀ i, Continuous
+(g i)`, then `(fun x => ∑ i, v x i * g i x)` is almost everywhere strongly measurable with respect
+to `vol ι`. -/
 theorem aestronglyMeasurable_sum_mul (hv : AEStronglyMeasurable v (vol ι))
     (hg : ∀ i, Continuous (g i)) :
     AEStronglyMeasurable (fun x => ∑ i, v x i * g i x) (vol ι) := by
@@ -79,6 +87,9 @@ theorem aestronglyMeasurable_sum_mul (hv : AEStronglyMeasurable v (vol ι))
   simp [Finset.sum_apply]
 
 omit [DecidableEq ι] in
+/-- If `0 ≤ C` and `∀ i x, |g i x| ≤ C`, then the $L^{r}$ seminorm of `(fun x => ∑ i, v x i * g i
+x)` for `vol ι` is bounded above by `ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι)`.
+-/
 theorem eLpNorm_sum_mul_le {C : ℝ} (hC : 0 ≤ C) (hgC : ∀ i x, |g i x| ≤ C) :
     eLpNorm (fun x => ∑ i, v x i * g i x) r (vol ι)
       ≤ ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι) := by
@@ -92,6 +103,9 @@ theorem eLpNorm_sum_mul_le {C : ℝ} (hC : 0 ≤ C) (hgC : ∀ i x, |g i x| ≤ 
         rw [eLpNorm_norm, Real.enorm_eq_ofReal (by positivity)]
 
 omit [DecidableEq ι] in
+/-- Assume `v` belongs to $L^{r}$ with respect to `vol ι`, `∀ i, Continuous (g i)`, `0 ≤ C`, and
+`∀ i x, |g i x| ≤ C`. Then `(fun x => ∑ i, v x i * g i x)` belongs to $L^{r}$ with respect to `vol
+ι`. -/
 theorem memLp_sum_mul (hv : MemLp v r (vol ι)) (hg : ∀ i, Continuous (g i)) {C : ℝ} (hC : 0 ≤ C)
     (hgC : ∀ i x, |g i x| ≤ C) : MemLp (fun x => ∑ i, v x i * g i x) r (vol ι) :=
   ⟨aestronglyMeasurable_sum_mul hv.1 hg,
@@ -117,6 +131,7 @@ private theorem abs_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Meas
   rw [← Real.enorm_eq_ofReal_abs, smul_eq_mul, Pi.mul_apply]
 
 omit [DecidableEq ι] in
+/-- The norm of `∫ x, f x ∂(vol ι)` is bounded above by `(eLpNorm f 1 (vol ι)).toReal`. -/
 theorem norm_integral_le_eLpNorm_one {f : (ι → ℝ) → ℝ} :
     ‖∫ x, f x ∂(vol ι)‖ ≤ (eLpNorm f 1 (vol ι)).toReal := by
   have := norm_integral_le_lintegral_norm (μ := vol ι) f
@@ -311,16 +326,33 @@ variable {p p' : ℝ≥0∞} [ENNReal.HolderConjugate p p']
 `(ρ, u, 0)` in `L^p`, `L^{p'}`, `L¹`, with `ρ`, `u` locally bounded in `L^p`, `L^{p'}`. -/
 structure LimitData (ρq : ℕ → ℝ → (ι → ℝ) → ℝ) (uq Rq : ℕ → ℝ → (ι → ℝ) → ι → ℝ)
     (ρ : ℝ → (ι → ℝ) → ℝ) (u : ℝ → (ι → ℝ) → ι → ℝ) (p p' : ℝ≥0∞) : Prop where
+  /-- For every `q`, `IsWeakDefectSolution (ρq q) (uq q) (Rq q)`. -/
   weak : ∀ q, IsWeakDefectSolution (ρq q) (uq q) (Rq q)
+  /-- For every `q t`, if `t` belongs to `Ioo (0 : ℝ) 1`, then `ρq q t` belongs to $L^{p}$ with
+  respect to `vol ι`. -/
   ρq_memLp : ∀ q t, t ∈ Ioo (0 : ℝ) 1 → MemLp (ρq q t) p (vol ι)
+  /-- For every `q t`, if `t` belongs to `Ioo (0 : ℝ) 1`, then `uq q t` belongs to the Lebesgue
+  space of exponent `p'` with respect to `vol ι`. -/
   uq_memLp : ∀ q t, t ∈ Ioo (0 : ℝ) 1 → MemLp (uq q t) p' (vol ι)
+  /-- For every `q t`, if `t` belongs to `Ioo (0 : ℝ) 1`, then `Rq q t` belongs to $L^1$ with
+  respect to `vol ι`. -/
   Rq_memLp : ∀ q t, t ∈ Ioo (0 : ℝ) 1 → MemLp (Rq q t) 1 (vol ι)
+  /-- For every `t ∈ Ioo (0 : ℝ) 1`, `ρ t` belongs to $L^{p}$ with respect to `vol ι`. -/
   ρ_memLp : ∀ t ∈ Ioo (0 : ℝ) 1, MemLp (ρ t) p (vol ι)
+  /-- For every `t ∈ Ioo (0 : ℝ) 1`, `u t` belongs to the Lebesgue space of exponent `p'` with
+  respect to `vol ι`. -/
   u_memLp : ∀ t ∈ Ioo (0 : ℝ) 1, MemLp (u t) p' (vol ι)
+  /-- The limiting density has locally bounded spatial $L^p$ norm in time. -/
   ρ_bdd : LocBddLp ρ p
+  /-- The limiting velocity has locally bounded spatial norm at the conjugate exponent. -/
   u_bdd : LocBddLp u p'
+  /-- The approximants converge locally uniformly in time in the indicated spatial Lebesgue norm.
+  -/
   ρ_lim : TendstoLocUnifLp ρq ρ p
+  /-- The approximants converge locally uniformly in time in the indicated spatial Lebesgue norm.
+  -/
   u_lim : TendstoLocUnifLp uq u p'
+  /-- The defects converge to zero locally uniformly in time in spatial $L^1$. -/
   R_lim : TendstoLocUnifLp Rq (fun _ _ => 0) 1
 
 namespace LimitData

@@ -14,9 +14,13 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
 
+/-- Real velocity space of dimension `d`. -/
 local notation "V" => Vel d
+/-- An ordered pair of velocities. -/
 local notation "P" => (V × V)
+/-- Local notation for `(P × sphere (0 : V) 1)`. -/
 local notation "Z" => (P × sphere (0 : V) 1)
+/-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
 
 set_option maxHeartbeats 500000 in

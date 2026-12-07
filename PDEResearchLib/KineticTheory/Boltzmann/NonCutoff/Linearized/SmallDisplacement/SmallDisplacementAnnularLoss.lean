@@ -11,6 +11,8 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- If `2 ≤ ‖v‖` and `‖vs‖ ≤ 1`, then `(4 : ℝ) ^ (-|p|) * bracket v ^ p` is bounded above by `‖v -
+vs‖ ^ p`. -/
 private theorem relative_speed_rpow_ge_of_partner_le_one (p : ℝ)
     {v vs : Vel d} (hv : 2 ≤ ‖v‖) (hvs : ‖vs‖ ≤ 1) :
     (4 : ℝ) ^ (-|p|) * bracket v ^ p ≤ ‖v - vs‖ ^ p := by

@@ -41,6 +41,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def dilate (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) : 𝓢(V, ℂ) :=
   toolkit_unfold% (_root_.Library.FourierSchwartz.dilate A hA θ)
 
+/-- If `A ≠ 0`, then `dilate A hA θ x` equals `θ (A • x)`. -/
 @[simp] theorem dilate_apply (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) (x : V) :
     dilate A hA θ x = θ (A • x) :=
   _root_.GraduateBatchB273.Library.FourierSchwartz.dilate_apply A hA θ x

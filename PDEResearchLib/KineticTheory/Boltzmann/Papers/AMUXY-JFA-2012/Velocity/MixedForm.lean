@@ -15,26 +15,35 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : V => Real.sqrt (stdMaxwellian 3 v)
+/-- Local notation for `fun (g : V → ℝ) v => Real.exp (-(1 / 160 * ‖v‖ ^ 2)) * g v`. -/
 local notation "damp" => fun (g : V → ℝ) v => Real.exp (-(1 / 160 * ‖v‖ ^ 2)) * g v
 
 /-- The Gaussian weighted norm in AMUXY's Lemma 2.15. -/
 def mixedGaussianNorm (g : V → ℝ) : ℝ≥0∞ :=
   eLpNorm (fun v => stdMaxwellian 3 v ^ (1 / 103 : ℝ) * g v) 2 volume
 
+/-- `mixedGaussianNorm g ^ 2` equals `weightedVelocityEnergy 0 (fun v => stdMaxwellian 3 v ^ (1 /
+103 : ℝ) * g v)`. -/
 private theorem mixedGaussianNorm_sq (g : V → ℝ) :
     mixedGaussianNorm g ^ 2 =
       weightedVelocityEnergy 0 (fun v => stdMaxwellian 3 v ^ (1 / 103 : ℝ) * g v) := by
   rw [weightedVelocityEnergy_eq_eLpNorm_sq]
   simp only [zero_div, Real.rpow_zero, one_mul, mixedGaussianNorm]
 
+/-- If `a ≤ b`, then `weightedVelocityEnergy a g` is bounded above by `weightedVelocityEnergy b
+g`. -/
 private theorem weightedVelocityEnergy_mono (g : V → ℝ) {a b : ℝ} (h : a ≤ b) :
     weightedVelocityEnergy a g ≤ weightedVelocityEnergy b g :=
   lintegral_mono fun _ => ENNReal.ofReal_le_ofReal
     (mul_le_mul_of_nonneg_right (bracket_rpow_mono h) (sq_nonneg _))
 
+/-- If `weightedVelocityEnergy γ g ≠ ⊤`, then `mixedGaussianNorm g` is finite. -/
 private theorem mixedGaussianNorm_ne_top {γ : ℝ} {g : V → ℝ}
     (h : weightedVelocityEnergy γ g ≠ ⊤) : mixedGaussianNorm g ≠ ⊤ := by
   let f := stdMaxwellianPowerRealSchwartz 3 (1 / 103) (by norm_num)
@@ -78,6 +87,8 @@ private theorem mixedGaussianNorm_ne_top {γ : ℝ} {g : V → ℝ}
   exact (by finiteness : ENNReal.ofReal (C ^ 2) * weightedVelocityEnergy γ g ≠ ⊤)
     (top_le_iff.mp hh)
 
+/-- If `K.kin` is measurable and `K.ang` is measurable, then `exchangeParticleLabels` pushes
+`K.collisionMeasure` forward to `K.collisionMeasure`. -/
 private theorem measurePreserving_exchange_labels (K : CollisionKernel 3)
     (hk : Measurable K.kin) (hb : Measurable K.ang) :
     MeasurePreserving exchangeParticleLabels K.collisionMeasure K.collisionMeasure := by
@@ -88,6 +99,10 @@ private theorem measurePreserving_exchange_labels (K : CollisionKernel 3)
     rw [show w - v = -(v - w) by abel]
     simp only [CollisionKernel.B, norm_neg, inner_neg_left, inner_neg_right, neg_neg]
 
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, and `(fun x : Z => particleTestDifference
+g (collisionPair x))` belongs to $L^2$ with respect to `K.collisionMeasure`. Then `(fun x : Z =>
+particleTestDifference g ((collisionPair x).1.swap, (collisionPair x).2.swap))` belongs to $L^2$
+with respect to `K.collisionMeasure`. -/
 private theorem memLp_swapped_particleTestDifference {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) {g : V → ℝ}
     (h : MemLp (fun x : Z => particleTestDifference g (collisionPair x)) 2 K.collisionMeasure) :
@@ -99,6 +114,7 @@ private theorem memLp_swapped_particleTestDifference {K : CollisionKernel 3}
     funext fun x => congrArg (particleTestDifference g) (collisionPair_exchangeParticleLabels x)
   exact he ▸ hs
 
+/-- The mixed product of perturbation differences is integrable against the collision measure. -/
 private theorem integrable_mixed_difference {K : CollisionKernel 3} (hk : Measurable K.kin)
     (hb : Measurable K.ang) {g h : V → ℝ}
     (hg : MemLp (fun x : Z => particleTestDifference g (collisionPair x)) 2 K.collisionMeasure)
@@ -170,6 +186,7 @@ private theorem JFAKernel.exists_mixed_pairing_quadratic_le_normalized
     ((enorm_integral_le_lintegral_enorm _).trans hRcut)
     ((hcancel ε hε'.le hg).trans (by rw [mul_assoc]; exact mul_le_mul_right hDg L)))
 
+/-- `mixedGaussianNorm (a • g)` equals `‖a‖ₑ * mixedGaussianNorm g`. -/
 private theorem mixedGaussianNorm_smul (a : ℝ) (g : V → ℝ) :
     mixedGaussianNorm (a • g) = ‖a‖ₑ * mixedGaussianNorm g := by
   unfold mixedGaussianNorm
@@ -179,6 +196,8 @@ private theorem mixedGaussianNorm_smul (a : ℝ) (g : V → ℝ) :
       simp only [Pi.smul_apply, smul_eq_mul]
       ring, eLpNorm_const_smul]
 
+/-- If `g` is measurable and `h` is measurable, then `mixedGaussianNorm (g + h)` is bounded above
+by `mixedGaussianNorm g + mixedGaussianNorm h`. -/
 private theorem mixedGaussianNorm_add_le {g h : V → ℝ} (hg : Measurable g) (hh : Measurable h) :
     mixedGaussianNorm (g + h) ≤ mixedGaussianNorm g + mixedGaussianNorm h := by
   unfold mixedGaussianNorm
@@ -188,6 +207,9 @@ private theorem mixedGaussianNorm_add_le {g h : V → ℝ} (hg : Measurable g) (
   exact eLpNorm_add_le (hw.mul hg).aestronglyMeasurable
     (hw.mul hh).aestronglyMeasurable (by norm_num)
 
+/-- Assume `(fun x : Z => particleTestDifference g (collisionPair x))` belongs to $L^2$ with
+respect to `K.collisionMeasure`. Then `(fun x : Z => particleTestDifference (a • g) (collisionPair
+x))` belongs to $L^2$ with respect to `K.collisionMeasure`. -/
 private theorem memLp_particle_smul {K : CollisionKernel 3} {g : V → ℝ}
     (hg : MemLp (fun x : Z => particleTestDifference g (collisionPair x)) 2 K.collisionMeasure)
     (a : ℝ) :
@@ -196,6 +218,8 @@ private theorem memLp_particle_smul {K : CollisionKernel 3} {g : V → ℝ}
   simp only [particleTestDifference, perturbationTest, Pi.smul_apply, smul_eq_mul]
   ring
 
+/-- The particle test difference of the sum of two finite-energy inputs is square integrable
+against the collision measure. -/
 private theorem memLp_particle_add {K : CollisionKernel 3} {g h : V → ℝ}
     (hg : MemLp (fun x : Z => particleTestDifference g (collisionPair x)) 2 K.collisionMeasure)
     (hh : MemLp (fun x : Z => particleTestDifference h (collisionPair x)) 2 K.collisionMeasure) :
@@ -204,6 +228,8 @@ private theorem memLp_particle_add {K : CollisionKernel 3} {g h : V → ℝ}
   simp only [particleTestDifference, perturbationTest, Pi.add_apply]
   ring
 
+/-- If the map `fun v => bracket v ^ (γ / 2) * g v` belongs to $L^2$ with respect to `volume`,
+then `weightedVelocityEnergy γ g` is finite. -/
 private theorem finite_weight_of_memLp {γ : ℝ} {g : V → ℝ}
     (h : MemLp (fun v => bracket v ^ (γ / 2) * g v) 2 volume) :
     weightedVelocityEnergy γ g ≠ ⊤ := by
@@ -211,6 +237,9 @@ private theorem finite_weight_of_memLp {γ : ℝ} {g : V → ℝ}
   have hh := h.eLpNorm_ne_top
   finiteness
 
+/-- If the map `fun v => bracket v ^ (γ / 2) * g v` belongs to $L^2$ with respect to `volume`,
+then the map `fun v => bracket v ^ (γ / 2) * (a • g) v` belongs to $L^2$ with respect to `volume`.
+-/
 private theorem weighted_memLp_smul {γ : ℝ} {g : V → ℝ}
     (h : MemLp (fun v => bracket v ^ (γ / 2) * g v) 2 volume) (a : ℝ) :
     MemLp (fun v => bracket v ^ (γ / 2) * (a • g) v) 2 volume := by
@@ -218,12 +247,17 @@ private theorem weighted_memLp_smul {γ : ℝ} {g : V → ℝ}
   simp only [Pi.smul_apply, smul_eq_mul]
   ring
 
+/-- Assume the map `fun v => bracket v ^ (γ / 2) * g v` belongs to $L^2$ with respect to `volume`
+and the map `fun v => bracket v ^ (γ / 2) * h v` belongs to $L^2$ with respect to `volume`. Then
+the map `fun v => bracket v ^ (γ / 2) * (g + h) v` belongs to $L^2$ with respect to `volume`. -/
 private theorem weighted_memLp_add {γ : ℝ} {g h : V → ℝ}
     (hg : MemLp (fun v => bracket v ^ (γ / 2) * g v) 2 volume)
     (hh : MemLp (fun v => bracket v ^ (γ / 2) * h v) 2 volume) :
     MemLp (fun v => bracket v ^ (γ / 2) * (g + h) v) 2 volume := by
   exact MemLp.ae_eq (Eventually.of_forall fun v => by simp only [Pi.add_apply, mul_add]) (hg.add hh)
 
+/-- `symmetricPerturbationPairing K (a • g) q (b • h)` equals `(a * b) *
+symmetricPerturbationPairing K g q h`. -/
 private theorem mixed_pairing_smul (K : CollisionKernel 3) (a b : ℝ) (g h : V → ℝ) :
     symmetricPerturbationPairing K (a • g) q (b • h) =
       (a * b) * symmetricPerturbationPairing K g q h := by
@@ -238,6 +272,8 @@ private theorem mixed_pairing_smul (K : CollisionKernel 3) (a b : ℝ) (g h : V 
   simp_rw [he, integral_const_mul]
   ring
 
+/-- **Polarization identity** for the symmetric perturbation pairing, recovering the mixed pairing
+from diagonal pairings of the sum and difference. -/
 private theorem mixed_pairing_polarization {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) {g h : V → ℝ}
     (hg : MemLp (fun x : Z => particleTestDifference g (collisionPair x)) 2 K.collisionMeasure)
@@ -275,6 +311,8 @@ private theorem mixed_pairing_polarization {K : CollisionKernel 3}
   rw [integral_add hi₁ hi₂, hs]
   ring
 
+/-- A uniform diagonal bound on normalized tests gives the mixed pairing bound with constant `2 *
+C`. -/
 private theorem mixed_pairing_le_of_normalized {K : CollisionKernel 3} {γ : ℝ}
     {C : ℝ≥0∞} (hk : Measurable K.kin) (hb : Measurable K.ang)
     (hquad : ∀ {g : V → ℝ}, Measurable g → weightedVelocityEnergy γ g ≠ ⊤ →

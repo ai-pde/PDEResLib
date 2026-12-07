@@ -17,7 +17,9 @@ namespace PDEResLib
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
   {μ : Measure X} {ν : Measure Y} [SFinite μ] [SFinite ν]
 
+/-- The space of square-integrable functions `Lp ℝ 2 μ`. -/
 local notation "LX" => Lp ℝ 2 μ
+/-- The space of square-integrable functions `Lp ℝ 2 ν`. -/
 local notation "LY" => Lp ℝ 2 ν
 
 /-- The pointwise integral of a scalar kernel against an input. -/
@@ -25,6 +27,8 @@ def kernelIntegral (ν : Measure Y) (k : X × Y → ℝ) (u : Y → ℝ) (x : X)
   ∫ y, k (x, y) * u y ∂ν
 
 omit [MeasurableSpace X] [SFinite ν] in
+/-- If the map `fun y => k (x, y)` belongs to $L^2$ with respect to `ν`, then `kernelIntegral ν k
+u x` equals `⟪hx.toLp (fun y => k (x, y)), u⟫_ℝ`. -/
 private theorem kernelIntegral_eq_inner (k : X × Y → ℝ) (u : LY) {x : X}
     (hx : MemLp (fun y => k (x, y)) 2 ν) :
     kernelIntegral ν k u x = ⟪hx.toLp (fun y => k (x, y)), u⟫_ℝ := by
@@ -34,6 +38,8 @@ private theorem kernelIntegral_eq_inner (k : X × Y → ℝ) (u : LY) {x : X}
   simp [hy, RCLike.inner_apply, mul_comm]
 
 omit [SFinite μ] in
+/-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then `kernelIntegral ν k u` is almost
+everywhere strongly measurable with respect to `μ`. -/
 private theorem aestronglyMeasurable_kernelIntegral {k : X × Y → ℝ}
     (hk : MemLp k 2 (μ.prod ν)) (u : LY) :
     AEStronglyMeasurable (kernelIntegral ν k u) μ := by
@@ -42,6 +48,9 @@ private theorem aestronglyMeasurable_kernelIntegral {k : X × Y → ℝ}
   exact (hk.aestronglyMeasurable.mul hu).integral_prod_right'
 
 omit [SFinite μ] in
+/-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then for almost every `x` with respect to
+`μ`, the squared norm of `kernelIntegral ν k u x` is bounded above by `(∫ y, k (x, y) ^ 2 ∂ν) *
+‖u‖ ^ 2`. -/
 private theorem ae_norm_kernelIntegral_sq_le {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν))
     (u : LY) :
     ∀ᵐ x ∂μ, ‖kernelIntegral ν k u x‖ ^ 2 ≤ (∫ y, k (x, y) ^ 2 ∂ν) * ‖u‖ ^ 2 := by
@@ -52,6 +61,8 @@ private theorem ae_norm_kernelIntegral_sq_le {k : X × Y → ℝ} (hk : MemLp k 
   simp only [Real.norm_eq_abs, sq_abs]
 
 omit [SFinite μ] in
+/-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then `kernelIntegral ν k u` belongs to
+$L^2$ with respect to `μ`. -/
 private theorem memLp_kernelIntegral {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν)) (u : LY) :
     MemLp (kernelIntegral ν k u) 2 μ := by
   apply (memLp_two_iff_integrable_sq_norm (aestronglyMeasurable_kernelIntegral hk u)).2
@@ -62,6 +73,8 @@ private theorem memLp_kernelIntegral {k : X × Y → ℝ} (hk : MemLp k 2 (μ.pr
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   exact hx
 
+/-- The integral operator associated to a square-integrable kernel, as a linear map between $L^2$
+spaces. -/
 private def kernelIntegralLinear {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod ν)) : LY →ₗ[ℝ] LX where
   toFun u := (memLp_kernelIntegral hk u).toLp (kernelIntegral ν k u)
   map_add' u v := by
@@ -87,6 +100,8 @@ private def kernelIntegralLinear {k : X × Y → ℝ} (hk : MemLp k 2 (μ.prod �
     simp only [hy, Pi.smul_apply, smul_eq_mul]
     ring
 
+/-- If `k` belongs to $L^2$ with respect to `μ.prod ν`, then the norm of `kernelIntegralLinear hk
+u` is bounded above by `(eLpNorm k 2 (μ.prod ν)).toReal * ‖u‖`. -/
 private theorem norm_kernelIntegralLinear_le {k : X × Y → ℝ}
     (hk : MemLp k 2 (μ.prod ν)) (u : LY) :
     ‖kernelIntegralLinear hk u‖ ≤ (eLpNorm k 2 (μ.prod ν)).toReal * ‖u‖ := by

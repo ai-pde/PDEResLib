@@ -16,7 +16,10 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- Product of Lebesgue measure on the incoming velocity pair and surface measure on the
+scattering sphere. -/
 private abbrev collisionBaseMeasure (d : ℕ) : Measure ((Vel d × Vel d) × sphere (0 : Vel d) 1) :=
   ((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)
 

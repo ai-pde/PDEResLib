@@ -9,29 +9,40 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Three-coordinate derivative multi-indices. -/
 local notation "A" => Fin 3 → ℕ
 
+/-- `a` belongs to `spatialPositiveOrders N` if and only if `a` is nonzero and `order a` is
+bounded above by `N`. -/
 private theorem positiveOrder_iff {a : A} {N : ℕ} :
     a ∈ spatialPositiveOrders N ↔ a ≠ 0 ∧ order a ≤ N := by
   simp [spatialPositiveOrders, mem_ofOrderLE]
 
+/-- `order (a + b)` equals `order a + order b`. -/
 private theorem order_add_indices (a b : A) : order (a + b) = order a + order b := by
   simp [order, Pi.add_apply, Finset.sum_add_distrib]
 
+/-- If `b ≤ a`, then `order (a - b) + order b` equals `order a`. -/
 private theorem order_sub_add {a b : A} (h : b ≤ a) :
     order (a - b) + order b = order a := by
   rw [← order_add_indices, show a - b + b = a from
     funext fun i => Nat.sub_add_cancel (h i)]
 
+/-- If `order a ≤ N`, then `a` belongs to `spatialOrders N`. -/
 private theorem idx_mem_spatialOrders {a : A} {N : ℕ} (h : order a ≤ N) :
     a ∈ spatialOrders N := mem_ofOrderLE.mpr h
 
+/-- If `a ∈ S`, then the $L^2$ seminorm of `multiDeriv a g` for `volume` is bounded above by
+`spatialDerivativeSum S (fun b => multiDeriv b g)`. -/
 private theorem multiDeriv_le_spatialDerivativeSum {S : Finset A} {g : V → ℝ} {a : A}
     (ha : a ∈ S) :
     eLpNorm (multiDeriv a g) 2 volume ≤ spatialDerivativeSum S (fun b => multiDeriv b g) :=
   Finset.single_le_sum (f := fun b => eLpNorm (multiDeriv b g) 2 volume) (fun _ _ => bot_le) ha
 
+/-- A differentiated macro product is controlled in $L^2$ by the two mixed products of energy and
+regularity norms. -/
 private theorem macroProduct_term_le {N : ℕ} (hN : 3 ≤ N) {C₂ : ℝ≥0∞}
     (hH : ∀ {g : V → ℝ}, ContDiff ℝ ∞ g → HasCompactSupport g →
       ∀ (S : Finset A) (b : A), (∀ a, order a ≤ 2 → b + a ∈ S) →

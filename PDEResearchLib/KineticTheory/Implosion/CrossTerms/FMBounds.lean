@@ -24,12 +24,14 @@ namespace CrossAux
 
 /-! ### Negation (the estimates of (6.8c) are one-sided; `W ↦ −W` gives the absolute value) -/
 
+/-- If `∀ h, T (-h) = -T h`, then `T^[n] (-h)` equals `-T^[n] h`. -/
 theorem iter_neg {T : PhaseFn → PhaseFn} (hT : ∀ h, T (-h) = -T h) (n : ℕ) (h : PhaseFn) :
     T^[n] (-h) = -T^[n] h := by
   induction n generalizing h with
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, hT, ih]
 
+/-- `pdXV` commutes with negation. -/
 theorem pdXV_neg (α β : MI) (g : PhaseFn) : pdXV α β (-g) = -pdXV α β g := by
   have hX : ∀ i (h : PhaseFn), pdX i (-h) = -pdX i h := fun i h => by
     funext X V
@@ -41,10 +43,12 @@ theorem pdXV_neg (α β : MI) (g : PhaseFn) : pdXV α β (-g) = -pdXV α β g :=
     rw [fderiv_neg]; rfl
   simp only [pdXV, iter_neg (hX _), iter_neg (hV _)]
 
+/-- `B'.Dab` commutes with negation. -/
 theorem Dab_neg (B' : Background) (Wt : SpatialWeight) (s : ℝ) (α β : MI) (g : PhaseFn) :
     B'.Dab Wt s α β (-g) = -B'.Dab Wt s α β g := by
   funext X V; simp only [Dab, pdXV_neg, Pi.neg_apply, mul_neg]
 
+/-- `B'.projMicro` commutes with negation. -/
 theorem projMicro_neg (B' : Background) (s : ℝ) (f : PhaseFn) :
     B'.projMicro s (-f) = -B'.projMicro s f := by
   funext X V
@@ -52,20 +56,25 @@ theorem projMicro_neg (B' : Background) (s : ℝ) (f : PhaseFn) :
     Finset.sum_neg_distrib]
   ring
 
+/-- `B'.YkInner` commutes with negation. -/
 theorem YkInner_neg (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : ℕ) (η : ℝ)
     (f g : PhaseFn) : B'.YkInner Wt s ν k η (-f) g = -B'.YkInner Wt s ν k η f g := by
   simp only [YkInner, Dab_neg, Pi.neg_apply, neg_mul, integral_neg, mul_neg,
     Finset.sum_neg_distrib]
 
+/-- `B'.FM` commutes with negation. -/
 theorem FM_neg (B' : Background) (s : ℝ) (W : MacroField) : B'.FM s (-W) = -B'.FM s W := by
   funext X V
   simp only [FM, Pi.neg_apply, Prod.fst_neg, Prod.snd_neg, PiLp.neg_apply]
   ring
 
+/-- `B'.YkNorm Wt s ν k η (-g)` equals `B'.YkNorm Wt s ν k η g`. -/
 theorem YkNorm_neg (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : ℕ) (η : ℝ)
     (g : PhaseFn) : B'.YkNorm Wt s ν k η (-g) = B'.YkNorm Wt s ν k η g := by
   simp only [YkNorm, YkNormSq, YNormSq, Dab_neg, Pi.neg_apply, neg_sq]
 
+/-- If `W` is a regular macro field at weight exponent `η`, then `-W` is a regular macro field at
+weight exponent `η`. -/
 theorem isMacroRegular_neg {η : ℝ} {W : MacroField} (hW : IsMacroRegular η W) :
     IsMacroRegular η (-W) :=
   ⟨hW.1.neg, fun n => by simpa only [iteratedFDeriv_neg_apply, norm_neg] using hW.2 n⟩
@@ -132,6 +141,8 @@ theorem YkNorm_FM_le_even (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν 
 
 /-! ### The top-order cross term costs one derivative of `F` -/
 
+/-- Assume `0 < ν`, `ν ≤ 1`, and `q ∈ miPairs n`. Then `1` is bounded above by `yCoeff ν n q.1
+q.2`. -/
 theorem one_le_yCoeff {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {n : ℕ} {q : MI × MI}
     (hq : q ∈ miPairs n) : 1 ≤ yCoeff ν n q.1 q.2 := by
   have hqn := mem_miPairs_iff_ml.1 hq
@@ -492,6 +503,8 @@ theorem YkNormSq_FM_lt_top (B' : Background) (Wt : SpatialWeight) {s : ℝ} (hs 
 
 /-! ### Lemma C.13 at odd order -/
 
+/-- If `f` is smooth, then `fderiv ℝ (lapIter k (fun Y => L (f Y))) X v` equals `L (fderiv ℝ
+(lapIter k f) X v)`. -/
 theorem fderiv_lapIter_clm {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup G] [NormedSpace ℝ G] (L : F →L[ℝ] G) {f : Vel 3 → F}
     (hf : ContDiff ℝ ∞ f) (k : ℕ) (X v : Vel 3) :
@@ -524,6 +537,8 @@ theorem topPair_odd_eq {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ) (X :
   simp only [h1, h2, h3, hw, real_inner_self_eq_norm_sq, FMAux.sum_fmCoef_sq]
   ring
 
+/-- `WEAux.G 1 f X` expands as the sum `∑ c : Fin 3, fderiv ℝ f X (EuclideanSpace.single c 1) ^
+2`. -/
 theorem G_one (f : Vel 3 → ℝ) (X : Vel 3) :
     WEAux.G 1 f X = ∑ c : Fin 3, fderiv ℝ f X (EuclideanSpace.single c 1) ^ 2 := by
   unfold WEAux.G

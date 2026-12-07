@@ -464,6 +464,7 @@ theorem YNormSq_Dab_FM_lt_top {η : ℝ} {W : MacroField} (hW : IsMacroRegular �
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top h2)).ne
       (ENNReal.ofReal_pos.2 (FMAux.yCoeff_pos one_pos _ _ _)).ne'
 
+/-- `fun p : Vel 3 × Vel 3 => B.M1 s p.1 p.2` is continuous. -/
 theorem continuous_M1_ml (s : ℝ) : Continuous fun p : Vel 3 × Vel 3 => B.M1 s p.1 p.2 := by
   have hC := B.continuous_Cs_ml s
   have hU := B.continuous_Ubar_ml

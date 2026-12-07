@@ -53,45 +53,56 @@ def starL : (R3 →L[ℝ] R3) →L[ℝ] (R3 →L[ℝ] R3) :=
       map_add' := fun A B => map_add _ A B
       map_smul' := fun c A => by simp }
 
+/-- `starL A` equals `star A`. -/
 theorem starL_apply (A : R3 →L[ℝ] R3) : starL A = star A :=
   (ContinuousLinearMap.star_eq_adjoint A).symm
 
+/-- `(star : (R3 →L[ℝ] R3) → (R3 →L[ℝ] R3))` is continuous. -/
 theorem continuous_star_R3 : Continuous (star : (R3 →L[ℝ] R3) → (R3 →L[ℝ] R3)) := by
   have h := starL.continuous
   simp only [funext starL_apply] at h
   exact h
 
+/-- The rotation group is a topological group. -/
 instance : IsTopologicalGroup Rot := by
   haveI : ContinuousStar (R3 →L[ℝ] R3) := ⟨continuous_star_R3⟩
   infer_instance
 
+/-- `(unitary (R3 →L[ℝ] R3) : Set (R3 →L[ℝ] R3))` is compact. -/
 theorem isCompact_rot : IsCompact (unitary (R3 →L[ℝ] R3) : Set (R3 →L[ℝ] R3)) := by
   haveI : ContinuousStar (R3 →L[ℝ] R3) := ⟨continuous_star_R3⟩
   exact Metric.isCompact_of_isClosed_isBounded isClosed_unitary
     (isBounded_iff_forall_norm_le.2 ⟨1, fun x hx => (CStarRing.norm_coe_unitary ⟨x, hx⟩).le⟩)
 
+/-- The rotation group is compact. -/
 instance : CompactSpace Rot := isCompact_iff_compactSpace.1 isCompact_rot
 
 /-- The normalized Haar measure on `O(3)`. -/
 def haarRot : Measure Rot := Measure.haarMeasure ⊤
 
+/-- `haarRot` has total mass one. -/
 instance : IsProbabilityMeasure haarRot :=
   ⟨by simpa [haarRot] using Measure.haarMeasure_self (G := Rot) (K₀ := ⊤)⟩
 
+/-- The chosen Haar measure is invariant under left multiplication by a rotation. -/
 instance : haarRot.IsMulLeftInvariant := by unfold haarRot; infer_instance
 
+/-- The norm of `(g : R3 →L[ℝ] R3) x` equals the norm of `x`. -/
 theorem norm_rot_apply (g : Rot) (x : R3) : ‖(g : R3 →L[ℝ] R3) x‖ = ‖x‖ :=
   Unitary.norm_map g x
 
+/-- The norm of `star (g : R3 →L[ℝ] R3) x` equals the norm of `x`. -/
 theorem norm_star_rot_apply (g : Rot) (x : R3) : ‖star (g : R3 →L[ℝ] R3) x‖ = ‖x‖ := by
   rw [← Unitary.coe_star]; exact Unitary.norm_map _ x
 
+/-- `star (g : R3 →L[ℝ] R3) ((g : R3 →L[ℝ] R3) x)` equals `x`. -/
 theorem star_rot_apply_rot (g : Rot) (x : R3) :
     star (g : R3 →L[ℝ] R3) ((g : R3 →L[ℝ] R3) x) = x := by
   have h := Unitary.coe_star_mul_self g
   calc star (g : R3 →L[ℝ] R3) ((g : R3 →L[ℝ] R3) x) = (star (g : R3 →L[ℝ] R3) * g) x := rfl
     _ = x := by rw [h]; rfl
 
+/-- `(g : R3 →L[ℝ] R3) (star (g : R3 →L[ℝ] R3) x)` equals `x`. -/
 theorem rot_apply_star_rot (g : Rot) (x : R3) :
     (g : R3 →L[ℝ] R3) (star (g : R3 →L[ℝ] R3) x) = x := by
   have h := Unitary.coe_mul_star_self g
@@ -112,27 +123,34 @@ def rhoMat (A : R3 →L[ℝ] R3) (i j : Fin 5) : ℝ :=
 /-- `ρ(A)(U, P, B) = (AU, P, B)` on `ℂ⁵`. -/
 def rhoA (A : R3 →L[ℝ] R3) : St5 →L[ℂ] St5 := matOf (rhoMat A)
 
+/-- `A x` expands as the sum `∑ k : Fin 3, x k • A (e3 k)`. -/
 theorem clm_apply_eq_sum (A : R3 →L[ℝ] R3) (x : R3) : A x = ∑ k : Fin 3, x k • A (e3 k) := by
   conv_lhs => rw [show x = ∑ k : Fin 3, x k • e3 k by
     simpa [e3] using ((EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr x).symm]
   simp [map_sum, map_smul]
 
+/-- `A x i` expands as the sum `∑ k : Fin 3, x k * A (e3 k) i`. -/
 theorem clm_apply_coord (A : R3 →L[ℝ] R3) (x : R3) (i : Fin 3) :
     A x i = ∑ k : Fin 3, x k * A (e3 k) i := by
   conv_lhs => rw [clm_apply_eq_sum A x]
   simp
 
+/-- `rhoA A v (uIdx i)` expands as the sum `∑ k : Fin 3, (A (e3 k) i : ℂ) * v (uIdx k)`. -/
 theorem rhoA_apply_u (A : R3 →L[ℝ] R3) (v : St5) (i : Fin 3) :
     rhoA A v (uIdx i) = ∑ k : Fin 3, (A (e3 k) i : ℂ) * v (uIdx k) := by
   rw [rhoA, matOf_apply, Fin.sum_univ_five, Fin.sum_univ_three]
   fin_cases i <;> simp [rhoMat, uIdx]
 
+/-- `rhoA A v 3` equals `v 3`. -/
 theorem rhoA_apply_3 (A : R3 →L[ℝ] R3) (v : St5) : rhoA A v 3 = v 3 := by
   rw [rhoA, matOf_apply, Fin.sum_univ_five]; simp [rhoMat]
 
+/-- `rhoA A v 4` equals `v 4`. -/
 theorem rhoA_apply_4 (A : R3 →L[ℝ] R3) (v : St5) : rhoA A v 4 = v 4 := by
   rw [rhoA, matOf_apply, Fin.sum_univ_five]; simp [rhoMat]
 
+/-- Assume `∀ i : Fin 3, v (uIdx i) = w (uIdx i)`, `v 3 = w 3`, and `v 4 = w 4`. Then `v` equals
+`w`. -/
 theorem st5_ext {v w : St5} (hu : ∀ i : Fin 3, v (uIdx i) = w (uIdx i)) (h3 : v 3 = w 3)
     (h4 : v 4 = w 4) : v = w := by
   ext c
@@ -143,6 +161,7 @@ theorem st5_ext {v w : St5} (hu : ∀ i : Fin 3, v (uIdx i) = w (uIdx i)) (h3 : 
   · exact h3
   · exact h4
 
+/-- `rhoA A (embL t)` equals `embL (A t.1, t.2.1, t.2.2)`. -/
 theorem rhoA_embL (A : R3 →L[ℝ] R3) (t : R3 × ℝ × ℝ) :
     rhoA A (embL t) = embL (A t.1, t.2.1, t.2.2) := by
   refine st5_ext (fun i => ?_) ?_ ?_
@@ -152,6 +171,7 @@ theorem rhoA_embL (A : R3 →L[ℝ] R3) (t : R3 × ℝ × ℝ) :
   · rw [rhoA_apply_3, embL_3, embL_3]
   · rw [rhoA_apply_4, embL_4, embL_4]
 
+/-- `rhoA (A.comp B) v` equals `rhoA A (rhoA B v)`. -/
 theorem rhoA_comp (A B : R3 →L[ℝ] R3) (v : St5) :
     rhoA (A.comp B) v = rhoA A (rhoA B v) := by
   refine st5_ext (fun i => ?_) ?_ ?_
@@ -164,6 +184,7 @@ theorem rhoA_comp (A B : R3 →L[ℝ] R3) (v : St5) :
   · simp only [rhoA_apply_3]
   · simp only [rhoA_apply_4]
 
+/-- `rhoA (ContinuousLinearMap.id ℝ R3) v` equals `v`. -/
 theorem rhoA_id (v : St5) : rhoA (ContinuousLinearMap.id ℝ R3) v = v := by
   refine st5_ext (fun i => ?_) (rhoA_apply_3 _ v) (rhoA_apply_4 _ v)
   rw [rhoA_apply_u, Finset.sum_eq_single i]
@@ -171,6 +192,7 @@ theorem rhoA_id (v : St5) : rhoA (ContinuousLinearMap.id ℝ R3) v = v := by
   · intro k _ hk; simp [e3, Ne.symm hk]
   · simp
 
+/-- `fun A : R3 →L[ℝ] R3 => rhoMat A i j` is smooth. -/
 theorem contDiff_rhoMat (i j : Fin 5) : ContDiff ℝ ∞ fun A : R3 →L[ℝ] R3 => rhoMat A i j := by
   unfold rhoMat
   by_cases hi : (i : ℕ) < 3
@@ -181,6 +203,7 @@ theorem contDiff_rhoMat (i j : Fin 5) : ContDiff ℝ ∞ fun A : R3 →L[ℝ] R3
     · simp only [hi, hj, dite_true, dite_false]; exact contDiff_const
   · simp only [hi, dite_false]; exact contDiff_const
 
+/-- `fun A : R3 →L[ℝ] R3 => (rhoA A).restrictScalars ℝ` is smooth. -/
 theorem contDiff_rhoA : ContDiff ℝ ∞ fun A : R3 →L[ℝ] R3 => (rhoA A).restrictScalars ℝ := by
   refine (ContinuousLinearMap.restrictScalarsL ℂ St5 St5 ℝ ℝ).contDiff.comp ?_
   unfold rhoA matOf
@@ -197,6 +220,7 @@ def avgR (W : R3 → St5) (X : R3) : St5 := ∫ g : Rot, rotF (g : R3 →L[ℝ] 
 
 variable {W : R3 → St5}
 
+/-- If `W` is smooth, then `fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1` is smooth. -/
 theorem contDiff_rotF (hW : ContDiff ℝ ∞ W) :
     ContDiff ℝ ∞ fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1 := by
   have h1 : ContDiff ℝ ∞ fun p : R3 × (R3 →L[ℝ] R3) => starL p.2 p.1 :=
@@ -204,6 +228,7 @@ theorem contDiff_rotF (hW : ContDiff ℝ ∞ W) :
   simp only [starL_apply] at h1
   exact (contDiff_rhoA.comp contDiff_snd).clm_apply (hW.comp h1)
 
+/-- If `W` is continuous, then `fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1` is continuous. -/
 theorem continuous_rotF (hW : Continuous W) :
     Continuous fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1 := by
   have h1 : Continuous fun p : R3 × (R3 →L[ℝ] R3) => starL p.2 p.1 :=
@@ -211,26 +236,34 @@ theorem continuous_rotF (hW : Continuous W) :
   simp only [starL_apply] at h1
   exact (contDiff_rhoA.continuous.comp continuous_snd).clm_apply (hW.comp h1)
 
+/-- If `W` is continuous, then `(fun g : Rot => rotF (g : R3 →L[ℝ] R3) W X)` is integrable with
+respect to `haarRot`. -/
 theorem integrable_rotF (hW : Continuous W) (X : R3) :
     Integrable (fun g : Rot => rotF (g : R3 →L[ℝ] R3) W X) haarRot :=
   CompactParam.integrable_of_continuous
     (CompactParam.continuous_comp continuous_subtype_val (continuous_rotF hW) X)
 
+/-- If `W` is smooth, then `avgR W` is smooth. -/
 theorem contDiff_avgR (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (avgR W) :=
   CompactParam.contDiff_integral (Φ := fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1)
     continuous_subtype_val (contDiff_rotF hW)
 
+/-- If `W` is smooth, then `iteratedFDeriv ℝ n (avgR W) X` is the integral `∫ g : Rot,
+iteratedFDeriv ℝ n (rotF (g : R3 →L[ℝ] R3) W) X ∂haarRot`. -/
 theorem iteratedFDeriv_avgR (hW : ContDiff ℝ ∞ W) (n : ℕ) (X : R3) :
     iteratedFDeriv ℝ n (avgR W) X =
       ∫ g : Rot, iteratedFDeriv ℝ n (rotF (g : R3 →L[ℝ] R3) W) X ∂haarRot :=
   congrFun (CompactParam.iteratedFDeriv_integral (Φ := fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1)
     continuous_subtype_val (contDiff_rotF hW) n) X
 
+/-- If `W` is smooth, then the Fréchet derivative of `avgR W` at `X` is the integral `∫ g : Rot,
+fderiv ℝ (rotF (g : R3 →L[ℝ] R3) W) X ∂haarRot`. -/
 theorem fderiv_avgR (hW : ContDiff ℝ ∞ W) (X : R3) :
     fderiv ℝ (avgR W) X = ∫ g : Rot, fderiv ℝ (rotF (g : R3 →L[ℝ] R3) W) X ∂haarRot :=
   CompactParam.fderiv_integral (Φ := fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1)
     continuous_subtype_val ((contDiff_rotF hW).of_le (by simp)) X
 
+/-- If `W` has compact support, then `avgR W` has compact support. -/
 theorem hasCompactSupport_avgR (hW : HasCompactSupport W) : HasCompactSupport (avgR W) := by
   obtain ⟨R, hR⟩ := hW.isCompact.isBounded.subset_closedBall 0
   refine HasCompactSupport.intro (isCompact_closedBall 0 R) fun X hX => ?_
@@ -260,6 +293,8 @@ theorem avgR_eqv (hW : Continuous W) (Q : Rot) (X : R3) :
   simp only [rotF, e1, e2]
   exact rhoA_comp _ _ _
 
+/-- `(WithLp.toLp 2 fun i => f (rhoA A v (uIdx i)) : R3)` equals `A (WithLp.toLp 2 fun i => f (v
+(uIdx i)))`. -/
 theorem partU_rhoA (f : ℂ →L[ℝ] ℝ) (A : R3 →L[ℝ] R3) (v : St5) :
     (WithLp.toLp 2 fun i => f (rhoA A v (uIdx i)) : R3) =
       A (WithLp.toLp 2 fun i => f (v (uIdx i))) := by
@@ -299,6 +334,7 @@ theorem isRadialField_of_eqv (h : ∀ (Q : Rot) X, W ((Q : R3 →L[ℝ] R3) X) =
     simp only [Complex.reCLM_apply, Complex.imCLM_apply] at e1 e2
     apply Complex.ext <;> simp [e1, e2]
 
+/-- If `W` is continuous, then `avgR W` is radial. -/
 theorem isRadialField_avgR (hW : Continuous W) : IsRadialField (avgR W) :=
   isRadialField_of_eqv (avgR_eqv hW)
 
@@ -327,12 +363,14 @@ theorem avgR_of_radial (hW : IsRadialField W) : avgR W = W := by
 
 /-! ### Linearity and the projector on test functions -/
 
+/-- If `V` is continuous and `W` is continuous, then `avgR` preserves addition. -/
 theorem avgR_add {V : R3 → St5} (hV : Continuous V) (hW : Continuous W) :
     avgR (V + W) = avgR V + avgR W := by
   funext X
   simp only [avgR, rotF, Pi.add_apply, map_add]
   exact integral_add (integrable_rotF hV X) (integrable_rotF hW X)
 
+/-- `avgR` preserves scalar multiplication. -/
 theorem avgR_smul (c : ℂ) : avgR (c • W) = c • avgR W := by
   funext X
   simp only [avgR, rotF, Pi.smul_apply, map_smul]
@@ -345,6 +383,7 @@ def radialize : 𝓓((⊤ : Opens R3), St5) →ₗ[ℂ] radialTest where
   map_add' U V := Subtype.ext (avgR_add U.continuous V.continuous)
   map_smul' c _ := Subtype.ext (avgR_smul c)
 
+/-- `(radialize U : R3 → St5)` equals `avgR (U : R3 → St5)`. -/
 theorem radialize_apply (U : 𝓓((⊤ : Opens R3), St5)) :
     (radialize U : R3 → St5) = avgR (U : R3 → St5) := rfl
 

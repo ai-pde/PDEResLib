@@ -16,9 +16,13 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The Lebesgue space `Lp ℝ 1 (volume : Measure V)`. -/
 local notation "L₁" => Lp ℝ 1 (volume : Measure V)
 
 /-- The weighted moment used by the weak collision test is a bounded
@@ -58,6 +62,9 @@ theorem exists_weighted_velocity_moment (w : ℝ) (hw : 9 / 2 < w) :
   exact congrArg (· * (velocityRepresentative u v).re)
     (Real.rpow_natCast (bracket v) 3)
 
+/-- There exists `R : Lp E 2 (volume : Measure Position) →L[ℝ] Lp E 2 (volume : Measure Position)
+→L[ℝ] ℂ` such that for every `a b`, `fun x => Q (a x) (b x)` is integrable and `R a b` is the
+integral `∫ x, UnitAddTorus.mFourier (-n) x * Q (a x) (b x)`. -/
 private theorem exists_phase_pairing {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (Q : E →L[ℝ] E →L[ℝ] ℂ) (n : Fin 3 → ℤ) :
     ∃ R : Lp E 2 (volume : Measure Position) →L[ℝ]
@@ -81,6 +88,8 @@ private theorem exists_phase_pairing {E : Type*} [NormedAddCommGroup E]
     change B a b x = _ at hx
     rw [hx, hχx])
 
+/-- Matching phase-space velocity representatives give the same weak collision pairing almost
+everywhere in position. -/
 private theorem phase_pairing_ae_eq {K : CollisionKernel 3} {φ : S} {w : ℝ}
     (J : H 0 w 2 →L[ℝ] L₁) (Q : L₁ →L[ℝ] L₁ →L[ℝ] ℂ)
     (hJ : ∀ u : H 0 w 2, (J u : V → ℝ) =ᵐ[volume]
@@ -130,6 +139,7 @@ theorem exists_continuous_frozen_collisionMoment {K : CollisionKernel 3} {s γ w
   change UnitAddTorus.mFourier (-n) x * Q (C₀ a x) (C₀ b x) = _
   rw [show Q (C₀ a x) (C₀ b x) = _ from hx]
 
+/-- The weak collision pairing commutes with finite linear combinations of Schwartz tests. -/
 private theorem weakCollision_sum_tests {K : CollisionKernel 3}
     {s γ : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hk : Measurable K.kin)
     (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -180,6 +190,8 @@ def collisionMomentPhaseTestₗ {K : CollisionKernel 3}
       simp only [← hL, map_smul, smul_eq_mul, RingHom.id_apply]
       ring
 
+/-- Applying the phase collision test functional gives the collision moment of the two velocity
+representatives. -/
 @[simp]
 theorem collisionMomentPhaseTestₗ_apply {K : CollisionKernel 3} {s γ w : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hk : Measurable K.kin)
@@ -219,12 +231,15 @@ theorem sum_collisionMoment_eq_integral_weakCollision {K : CollisionKernel 3}
   exact weakCollision_sum_tests hK hk hs hγ hγ₁ hkin (hvel (a x)) (hvel (b x))
     D (fun n => UnitAddTorus.mFourier (-n) x) φ
 
+/-- The map `fun v => bracket v ^ (3 : ℕ) * f v` belongs to $L^1$ with respect to `volume`. -/
 theorem memLp_moment_schwartz (f : 𝓢(V, ℝ)) :
     MemLp (fun v => bracket v ^ (3 : ℕ) * f v) 1 volume := by
   have hEq (v : V) : weightedSchwartzCLM 3 f v = bracket v ^ (3 : ℕ) * f v := by
     rw [weightedSchwartzCLM_apply, show (3 : ℝ) = (3 : ℕ) by norm_num, Real.rpow_natCast]
   exact ((weightedSchwartzCLM 3 f).memLp 1 volume).ae_eq (ae_of_all _ hEq)
 
+/-- `(fun v : V => bracket v ^ (3 : ℕ) * stdMaxwellian 3 v)` belongs to $L^1$ with respect to
+`volume`. -/
 private theorem memLp_weighted_Maxwellian_moment :
     MemLp (fun v : V => bracket v ^ (3 : ℕ) * stdMaxwellian 3 v) 1 volume := by
   let M := stdMaxwellianPowerRealSchwartz 3 1 one_pos
@@ -266,6 +281,7 @@ theorem exists_continuous_Maxwellian_sourceMoment {K : CollisionKernel 3} {s γ 
   change UnitAddTorus.mFourier (-n) x * Q (C₀ a x) (M₀ x) = _
   rw [show Q (C₀ a x) (M₀ x) = _ from hx]
 
+/-- The Maxwellian as an element of the weighted velocity Sobolev space. -/
 private def maxwellianVelocity (s w : ℝ) : H s w 2 :=
   WeightedBesselPotentialSpace.ofSchwartz
     ((stdMaxwellianPowerRealSchwartz 3 1 one_pos).postcompCLM Complex.ofRealCLM)

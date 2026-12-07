@@ -30,25 +30,32 @@ namespace Admissible
 
 variable {u v : (Fin (n + 1) → ℝ) → ℝ}
 
+/-- The zero function is smooth, periodic, and has mean zero. -/
 theorem zero : Admissible (0 : (Fin (n + 1) → ℝ) → ℝ) :=
   ⟨contDiff_const, fun _ _ => rfl, by simp⟩
 
+/-- The sum of two smooth periodic functions of mean zero is again admissible. -/
 theorem add (hu : Admissible u) (hv : Admissible v) : Admissible (u + v) :=
   ⟨hu.1.add hv.1, hu.2.1.add hv.2.1, by
     rw [integral_add' (integrable_vol_of_continuous hu.1.continuous)
       (integrable_vol_of_continuous hv.1.continuous)]
     simp [hu.2.2, hv.2.2]⟩
 
+/-- Constant scalar multiplication preserves smoothness, periodicity, and zero mean. -/
 theorem const_smul (c : ℝ) (hu : Admissible u) : Admissible (c • u) :=
   ⟨hu.1.const_smul c, hu.2.1.smul c, by simp [integral_const_mul, hu.2.2]⟩
 
+/-- The difference of two smooth periodic functions of mean zero is again admissible. -/
 theorem sub (hu : Admissible u) (hv : Admissible v) : Admissible (u - v) := by
   have : u - v = u + (-1 : ℝ) • v := by funext x; simp [sub_eq_add_neg]
   rw [this]; exact hu.add (hv.const_smul _)
 
+/-- Taking the Laplacian preserves smoothness, periodicity, and zero mean. -/
 theorem lap (hu : Admissible u) : Admissible (lap u) :=
   ⟨contDiff_lap hu.1, hu.2.1.lap, integral_lap_eq_zero hu.1 hu.2.1⟩
 
+/-- Taking a coordinate derivative preserves the class of smooth periodic functions of mean zero.
+-/
 theorem pd (hu : Admissible u) (i : Fin (n + 1)) : Admissible (pd i u) :=
   ⟨contDiff_pd_smooth hu.1 i, hu.2.1.pd i, integral_pd_eq_zero (hu.1.of_le (by simp)) hu.2.1 i⟩
 
@@ -69,6 +76,8 @@ theorem Admissible.eq_of_lap_eq {u v : (Fin (n + 1) → ℝ) → ℝ} (hu : Admi
   simp only [Pi.sub_apply, Pi.zero_apply] at this
   linarith
 
+/-- If `Admissible f`, then there exists a unique `u : (Fin (n + 1) → ℝ) → ℝ` such that
+`Admissible u` and the Laplacian of `u` equals `f`. -/
 theorem exists_unique_lap_eq {f : (Fin (n + 1) → ℝ) → ℝ} (hf : Admissible f) :
     ∃! u : (Fin (n + 1) → ℝ) → ℝ, Admissible u ∧ lap u = f := by
   obtain ⟨U, -, hU⟩ := InvLapAux.exists_solution_family (G := fun _ => f)
@@ -84,28 +93,34 @@ noncomputable def invLap (f : (Fin (n + 1) → ℝ) → ℝ) : (Fin (n + 1) → 
 
 variable {f g : (Fin (n + 1) → ℝ) → ℝ}
 
+/-- The inverse Laplacian of admissible torus data is again smooth, periodic, and of mean zero. -/
 theorem admissible_invLap (f : (Fin (n + 1) → ℝ) → ℝ) : Admissible (invLap f) := by
   unfold invLap
   split_ifs with hf
   · exact (exists_unique_lap_eq hf).choose_spec.1.1
   · exact Admissible.zero
 
+/-- If `Admissible f`, then the Laplacian of `invLap f` equals `f`. -/
 theorem lap_invLap (hf : Admissible f) : lap (invLap f) = f := by
   rw [invLap, dif_pos hf]
   exact (exists_unique_lap_eq hf).choose_spec.1.2
 
+/-- If `lap u = f` and `Admissible u`, then `invLap f` equals `u`. -/
 theorem invLap_eq_of {u : (Fin (n + 1) → ℝ) → ℝ} (hu : Admissible u) (h : lap u = f) :
     invLap f = u := by
   subst h
   exact Admissible.eq_of_lap_eq (admissible_invLap _) hu (lap_invLap hu.lap)
 
+/-- If `Admissible u`, then `invLap (lap u)` equals `u`. -/
 theorem invLap_lap {u : (Fin (n + 1) → ℝ) → ℝ} (hu : Admissible u) : invLap (lap u) = u :=
   invLap_eq_of hu rfl
 
+/-- If `Admissible f` and `Admissible g`, then `invLap` preserves addition. -/
 theorem invLap_add (hf : Admissible f) (hg : Admissible g) : invLap (f + g) = invLap f + invLap g :=
   invLap_eq_of ((admissible_invLap f).add (admissible_invLap g)) (by
     rw [lap_add (admissible_invLap f).1 (admissible_invLap g).1, lap_invLap hf, lap_invLap hg])
 
+/-- If `Admissible f`, then `invLap` preserves scalar multiplication. -/
 theorem invLap_const_smul (c : ℝ) (hf : Admissible f) : invLap (c • f) = c • invLap f :=
   invLap_eq_of ((admissible_invLap f).const_smul c) (by
     rw [lap_const_smul (admissible_invLap f).1, lap_invLap hf])

@@ -54,20 +54,24 @@ def radialBump (ε : ℝ) (hε : 0 < ε) : ContDiffBump (0 : ℝ) :=
 `closedBall 0 ε`, equal to `1` on `closedBall 0 (ε/2)`. -/
 def radialKernel (ε : ℝ) (hε : 0 < ε) (y : E) : ℝ := radialBump ε hε (‖y‖ ^ 2)
 
+/-- If `0 < ε`, then `radialKernel (E := E) ε hε` is smooth. -/
 theorem contDiff_radialKernel [InnerProductSpace ℝ E] (ε : ℝ) (hε : 0 < ε) :
     ContDiff ℝ ∞ (radialKernel (E := E) ε hε) :=
   (radialBump ε hε).contDiff.comp (contDiff_norm_sq ℝ)
 
+/-- If `0 < ε`, then `radialKernel ε hε y` is nonnegative. -/
 theorem radialKernel_nonneg (ε : ℝ) (hε : 0 < ε) (y : E) :
     0 ≤ radialKernel ε hε y :=
   (radialBump ε hε).nonneg
 
+/-- If `0 < ε` and `ε ≤ ‖y‖`, then `radialKernel ε hε y` vanishes. -/
 theorem radialKernel_eq_zero (ε : ℝ) (hε : 0 < ε) {y : E} (hy : ε ≤ ‖y‖) :
     radialKernel ε hε y = 0 := by
   apply (radialBump ε hε).zero_of_le_dist
   rw [dist_zero_right, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
   exact pow_le_pow_left₀ hε.le hy 2
 
+/-- If `0 < ε` and `‖y‖ ≤ ε / 2`, then `radialKernel ε hε y` equals one. -/
 theorem radialKernel_eq_one (ε : ℝ) (hε : 0 < ε) {y : E} (hy : ‖y‖ ≤ ε / 2) :
     radialKernel ε hε y = 1 := by
   apply (radialBump ε hε).one_of_mem_closedBall
@@ -75,6 +79,7 @@ theorem radialKernel_eq_one (ε : ℝ) (hε : 0 < ε) {y : E} (hy : ‖y‖ ≤ 
   show ‖y‖ ^ 2 ≤ ε ^ 2 / 2
   nlinarith [norm_nonneg y]
 
+/-- If `0 < ε`, then `radialKernel (E := E) ε hε` has compact support. -/
 theorem hasCompactSupport_radialKernel [ProperSpace E] (ε : ℝ) (hε : 0 < ε) :
     HasCompactSupport (radialKernel (E := E) ε hε) := by
   refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : E) ε)

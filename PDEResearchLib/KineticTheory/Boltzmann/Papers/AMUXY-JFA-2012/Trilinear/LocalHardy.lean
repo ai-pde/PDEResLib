@@ -13,6 +13,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- The volume of a velocity ball scales with the cube of its radius. -/

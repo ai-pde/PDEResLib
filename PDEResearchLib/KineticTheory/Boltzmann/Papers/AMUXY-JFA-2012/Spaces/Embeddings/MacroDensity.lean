@@ -14,10 +14,15 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Three-coordinate derivative multi-indices. -/
 local notation "A" => Fin 3 → ℕ
+/-- Local notation for `weakPartialDeriv (volume : Measure V) (⊤ : Opens V)`. -/
 local notation "Wkd" => weakPartialDeriv (volume : Measure V) (⊤ : Opens V)
 
+/-- If `f` is smooth, then `multiDeriv (multiIndexOf t) f` is given pointwise by `fun x =>
+iteratedFDeriv ℝ j f x (fun i => EuclideanSpace.single (t i) 1)`. -/
 private theorem multiDeriv_eq_iterated {f : V → ℝ} (hf : ContDiff ℝ ∞ f)
     (j : ℕ) (t : Fin j → Fin 3) :
     multiDeriv (multiIndexOf t) f =
@@ -35,6 +40,7 @@ private theorem multiDeriv_eq_iterated {f : V → ℝ} (hf : ContDiff ℝ ∞ f)
     funext i
     refine Fin.cases ?_ (fun a => ?_) i <;> simp
 
+/-- If `f` is smooth and `g` is smooth, then `multiDeriv a` preserves addition. -/
 private theorem multiDeriv_add_sub {f g : V → ℝ}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (a : A) :
     multiDeriv a (f + g) = multiDeriv a f + multiDeriv a g ∧
@@ -53,6 +59,9 @@ private theorem multiDeriv_add_sub {f g : V → ℝ}
   · rw [iteratedFDeriv_sub hf' hg']
     rfl
 
+/-- If `MemWkp volume ⊤ 2 N f`, then there exists `φ : ℕ → 𝓓((⊤ : Opens V), ℝ)` such that for
+every `a : A`, if `order a` is bounded above by `N`, then the map `fun n => eLpNorm (multiDeriv a
+(φ n) - Wkd a f) 2 volume` converges to `0` at infinity. -/
 private theorem exists_testFunction_spatialPartials {N : ℕ} {f : V → ℝ}
     (hf : MemWkp volume ⊤ 2 N f) :
     ∃ φ : ℕ → 𝓓((⊤ : Opens V), ℝ), ∀ a : A, order a ≤ N →
@@ -81,11 +90,15 @@ private theorem exists_testFunction_spatialPartials {N : ℕ} {f : V → ℝ}
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [mul_zero] using hlim) (fun _ => bot_le) hle
 
+/-- If `f` is smooth and `f` has compact support, then `multiDeriv a f` belongs to $L^2$ with
+respect to `volume`. -/
 private theorem memLp_multiDeriv_of_compact {f : V → ℝ} (hf : ContDiff ℝ ∞ f)
     (hfc : HasCompactSupport f) (a : A) : MemLp (multiDeriv a f) 2 volume :=
   (contDiff_multiDeriv hf a).continuous.memLp_of_hasCompactSupport
     (hasCompactSupport_multiDeriv hfc a)
 
+/-- Increasing the multi-index by one in a coordinate gives the weak derivative in that coordinate
+of the previous derivative. -/
 private theorem hasWeakLineDeriv_multiDeriv {f : V → ℝ} (hf : ContDiff ℝ ∞ f)
     (a : A) (i : Fin 3) :
     HasWeakLineDeriv volume ⊤ (multiDeriv a f) (EuclideanSpace.single i 1)
@@ -94,6 +107,9 @@ private theorem hasWeakLineDeriv_multiDeriv {f : V → ℝ} (hf : ContDiff ℝ �
   exact hasWeakLineDeriv_of_contDiffOn (μ := volume) (Ω := ⊤)
     ((contDiff_multiDeriv hf a).of_le (m := 1) (by simp)).contDiffOn _
 
+/-- Assume `∀ n, MemLp (u n) 2 volume`, `v` belongs to $L^2$ with respect to `volume`, and the map
+`fun n => eLpNorm (u n - v) 2 volume` converges to `0` at infinity. Then the map `fun n => eLpNorm
+(u n) 2 volume` converges to `eLpNorm v 2 volume` at infinity. -/
 private theorem tendsto_eLpNorm_two {u : ℕ → V → ℝ} {v : V → ℝ}
     (hu : ∀ n, MemLp (u n) 2 volume) (hv : MemLp v 2 volume)
     (h : Tendsto (fun n => eLpNorm (u n - v) 2 volume) atTop (𝓝 0)) :
@@ -102,6 +118,7 @@ private theorem tendsto_eLpNorm_two {u : ℕ → V → ℝ} {v : V → ℝ}
   simpa only [ENNReal.ofReal_toReal (hu _).eLpNorm_ne_top,
     ENNReal.ofReal_toReal hv.eLpNorm_ne_top] using ENNReal.tendsto_ofReal hr
 
+/-- The selected derivative of the squares of the approximating profiles converges in $L^2$. -/
 private theorem tendsto_multiDeriv_square {N : ℕ} (hN : 3 ≤ N)
     {φ : ℕ → 𝓓((⊤ : Opens V), ℝ)} {D : A → V → ℝ}
     (hD : ∀ a, order a ≤ N → MemLp (D a) 2 volume)
@@ -207,6 +224,8 @@ private theorem tendsto_multiDeriv_square {N : ℕ} (hN : 3 ≤ N)
   exact ⟨max p.1 p.2, fun m n hm hn =>
     hp (m, n) ⟨(le_max_left _ _).trans hm, (le_max_right _ _).trans hn⟩⟩
 
+/-- Strong $L^2$ convergence of functions and their coordinate derivatives identifies the weak
+line derivative of the limit. -/
 private theorem hasWeakLineDeriv_of_strongL2 {u v : ℕ → V → ℝ} {f g : V → ℝ}
     (hu : ∀ n, MemLp (u n) 2 volume) (hv : ∀ n, MemLp (v n) 2 volume)
     (hf : MemLp f 2 volume) (hg : MemLp g 2 volume)
@@ -227,6 +246,7 @@ private theorem hasWeakLineDeriv_of_strongL2 {u v : ℕ → V → ℝ} {f g : V 
     (fun n => (h n).congr_ae (hu' n).coeFn_toLp.symm (hv' n).coeFn_toLp.symm)
   exact hw.congr_ae hf'.coeFn_toLp hg'.coeFn_toLp
 
+/-- `order (a + Pi.single i 1)` equals `order a + 1`. -/
 private theorem order_add_single (a : A) (i : Fin 3) :
     order (a + Pi.single i 1) = order a + 1 := by
   simp [order, Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single']

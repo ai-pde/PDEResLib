@@ -17,6 +17,8 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
 
+/-- If `0 ≤ s` and `0 ≤ x`, then `(1 + x ^ 2) ^ s` is bounded above by `(2 : ℝ) ^ s * (1 + x ^ (2
+* s))`. -/
 private theorem one_add_sq_rpow_le {s x : ℝ} (hs : 0 ≤ s) (hx : 0 ≤ x) :
     (1 + x ^ 2) ^ s ≤ (2 : ℝ) ^ s * (1 + x ^ (2 * s)) := by
   rcases le_total x 1 with h | h
@@ -163,6 +165,8 @@ def stdMaxwellianPowerSchwartz (d : ℕ) (ρ : ℝ) (hρ : 0 < ρ) : 𝓢(Vel d,
       change 0 < ρ / 2
       positivity)
 
+/-- If `0 < ρ`, then `stdMaxwellianPowerSchwartz d ρ hρ v` equals `(stdMaxwellian d v ^ ρ : ℝ)`.
+-/
 @[simp]
 theorem stdMaxwellianPowerSchwartz_apply (ρ : ℝ) (hρ : 0 < ρ) (v : Vel d) :
     stdMaxwellianPowerSchwartz d ρ hρ v = (stdMaxwellian d v ^ ρ : ℝ) := by
@@ -180,6 +184,7 @@ end NonCutoff
 def stdMaxwellianPowerRealSchwartz (d : ℕ) (ρ : ℝ) (hρ : 0 < ρ) : 𝓢(Vel d, ℝ) :=
   (NonCutoff.stdMaxwellianPowerSchwartz d ρ hρ).postcompCLM Complex.reCLM
 
+/-- If `0 < ρ`, then `stdMaxwellianPowerRealSchwartz d ρ hρ v` equals `stdMaxwellian d v ^ ρ`. -/
 @[simp]
 theorem stdMaxwellianPowerRealSchwartz_apply (d : ℕ) (ρ : ℝ) (hρ : 0 < ρ) (v : Vel d) :
     stdMaxwellianPowerRealSchwartz d ρ hρ v = stdMaxwellian d v ^ ρ := by

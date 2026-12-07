@@ -204,6 +204,7 @@ theorem integral_collision_symm_mul (hγ : 0 ≤ γ) {f g : Vel 3 → ℝ} (hf :
   obtain ⟨χ, rfl⟩ := hg
   exact integral_collision_add_mul_schwartz hγ φ χ hψ
 
+/-- If `0 ≤ γ` and `g` is a Schwartz function, then `landauDissNormSq γ g` is finite. -/
 theorem landauDissNormSq_lt_top (hγ : 0 ≤ γ) {g : Vel 3 → ℝ} (hg : IsSchwartzFn g) :
     landauDissNormSq γ g < ⊤ := by
   obtain ⟨φ, rfl⟩ := hg
@@ -360,6 +361,7 @@ theorem IsSchwartzFn.temperate_mul {f p : Vel 3 → ℝ} (hf : IsSchwartzFn f)
   exact ⟨SchwartzMap.smulLeftCLM ℝ p φ, by
     funext w; rw [SchwartzMap.smulLeftCLM_apply_apply hp, smul_eq_mul]⟩
 
+/-- If `g` is a Schwartz function, then `refProjMicro g` is a Schwartz function. -/
 theorem isSchwartzFn_refProjMicro {g : Vel 3 → ℝ} (hg : IsSchwartzFn g) :
     IsSchwartzFn (refProjMicro g) := by
   obtain ⟨φ, rfl⟩ := hg
@@ -368,8 +370,12 @@ theorem isSchwartzFn_refProjMicro {g : Vel 3 → ℝ} (hg : IsSchwartzFn g) :
   funext v
   simp [refProjMicro, refProjMacro, hψ]
 
+/-- `sqrtMaxwellian (0 : Vel 3) (3 / 5)` is given pointwise by `fun v => √(mu v)`. -/
 theorem sqrtMaxwellian_eq_sqrt_mu : sqrtMaxwellian (0 : Vel 3) (3 / 5) = fun v => √(mu v) := rfl
 
+/-- `refBasis 0 v` equals `macroBasis 0 (3 / 5) .mass v` and `(∀ j : Fin 3, refBasis
+j.succ.castSucc v = macroBasis 0 (3 / 5) (.mom j) v)` and `refBasis 4 v` equals `macroBasis 0 (3 /
+5) .energy v`. -/
 theorem refBasis_eq_macroBasis (v : Vel 3) :
     refBasis 0 v = macroBasis 0 (3 / 5) .mass v ∧
     (∀ j : Fin 3, refBasis j.succ.castSucc v = macroBasis 0 (3 / 5) (.mom j) v) ∧
@@ -384,6 +390,7 @@ theorem refBasis_eq_macroBasis (v : Vel 3) :
     norm_num
     ring
 
+/-- `refProjMacro g` equals `macroProj 0 (3 / 5) g`. -/
 theorem refProjMacro_eq_macroProj (g : Vel 3 → ℝ) : refProjMacro g = macroProj 0 (3 / 5) g := by
   funext v
   unfold refProjMacro macroProj
@@ -399,6 +406,7 @@ theorem refProjMacro_eq_macroProj (g : Vel 3 → ℝ) : refProjMacro g = macroPr
     e 4 .energy fun w => (refBasis_eq_macroBasis w).2.2]
   ring
 
+/-- `refProjMicro g` is given pointwise by `fun v => g v - macroProj 0 (3 / 5) g v`. -/
 theorem refProjMicro_eq (g : Vel 3 → ℝ) :
     refProjMicro g = fun v => g v - macroProj 0 (3 / 5) g v := by
   funext v; rw [refProjMicro, refProjMacro_eq_macroProj]
@@ -498,6 +506,7 @@ theorem landauDissNormSq_eq_sigmaNormSq (hγ : 0 ≤ γ) {h : Vel 3 → ℝ} (hh
   simp only [hint]
   exact (ofReal_integral_eq_lintegral_ofReal hI (Filter.Eventually.of_forall hnn)).symm
 
+/-- `sigmaNormSq γ 1 0 (3 / 5) h` is nonnegative. -/
 theorem sigmaNormSq_nonneg (γ : ℝ) (h : Vel 3 → ℝ) : 0 ≤ sigmaNormSq γ 1 0 (3 / 5) h := by
   have hm : ∀ w : Vel 3, 0 ≤ maxwellian 1 0 (3 / 5) w :=
     fun w => maxwellian_nonneg zero_le_one (by norm_num) w
@@ -598,6 +607,7 @@ theorem landauDissNorm_add_le_schwartz (hγ : 0 ≤ γ) {f g : Vel 3 → ℝ} (h
   calc √(sigmaNormSq γ 1 0 (3 / 5) (f + g)) ≤ √((√a + √b) ^ 2) := Real.sqrt_le_sqrt hsum
     _ = √a + √b := Real.sqrt_sq (by positivity)
 
+/-- If `f` is a Schwartz function, then `l2Norm f` equals `√(∫ v, f v ^ 2)`. -/
 theorem l2Norm_eq_sqrt_integral {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
     l2Norm f = √(∫ v, f v ^ 2) := by
   obtain ⟨φ, rfl⟩ := hf
@@ -670,6 +680,8 @@ theorem sigmaNormSq_const_mul (γ c : ℝ) (g : Vel 3 → ℝ) :
     real_inner_smul_right]
   ring
 
+/-- `√(sigmaNormSq γ 1 0 (3 / 5) (fun v => c * g v))` equals `|c| * √(sigmaNormSq γ 1 0 (3 / 5)
+g)`. -/
 theorem sqrt_sigmaNormSq_const_mul (γ c : ℝ) (g : Vel 3 → ℝ) :
     √(sigmaNormSq γ 1 0 (3 / 5) (fun v => c * g v)) = |c| * √(sigmaNormSq γ 1 0 (3 / 5) g) := by
   rw [sigmaNormSq_const_mul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
@@ -695,6 +707,7 @@ theorem sqrt_sigmaNormSq_sum_le (hγ : 0 ≤ γ) {ι : Type*} (S : Finset ι) {F
     rw [e]
     exact (sqrt_sigmaNormSq_add_le hγ (hF a) hS).trans (by gcongr)
 
+/-- `macroBasis 0 (3 / 5) i` is a Schwartz function. -/
 theorem isSchwartzFn_macroBasis (i : HydroIdx 3) : IsSchwartzFn (macroBasis 0 (3 / 5) i) := by
   cases i with
   | mass =>
@@ -707,6 +720,8 @@ theorem isSchwartzFn_macroBasis (i : HydroIdx 3) : IsSchwartzFn (macroBasis 0 (3
     convert Implosion.isSchwartzFn_refBasis_lb 4 using 1
     funext v; exact (refBasis_eq_macroBasis v).2.2.symm
 
+/-- If `f` is a Schwartz function and `g` is a Schwartz function, then the map `fun v => f v * g
+v` is a Schwartz function. -/
 theorem isSchwartzFn_mul {f g : Vel 3 → ℝ} (hf : IsSchwartzFn f) (hg : IsSchwartzFn g) :
     IsSchwartzFn fun v => f v * g v := by
   obtain ⟨φ, rfl⟩ := hf
@@ -741,6 +756,8 @@ theorem nonlinOp_mul_eq_sum (hγ : 0 ≤ γ) {f g : Vel 3 → ℝ} (hf : IsSchwa
   rw [← Finset.sum_mul, ← nonlinLoc_eq_sum hγ one_pos 0 hf hg v]
   simp [nonlinLoc, nonlinOp, M1loc, sqrtMaxwellian]
 
+/-- Assume `0 ≤ γ`, `f` is a Schwartz function, `g` is a Schwartz function, and `h` is a Schwartz
+function. Then `fun v => nonlinOp γ 0 (3 / 5) f g v * h v` is integrable. -/
 theorem integrable_nonlinOp_mul (hγ : 0 ≤ γ) {f g h : Vel 3 → ℝ} (hf : IsSchwartzFn f)
     (hg : IsSchwartzFn g) (hh : IsSchwartzFn h) :
     Integrable fun v => nonlinOp γ 0 (3 / 5) f g v * h v := by
@@ -748,6 +765,7 @@ theorem integrable_nonlinOp_mul (hγ : 0 ≤ γ) {f g h : Vel 3 → ℝ} (hf : I
     integrable_Nloc_mul hγ one_pos 0 hf hg hh i).congr (Filter.Eventually.of_forall fun v => ?_)
   exact (nonlinOp_mul_eq_sum hγ hf hg h v).symm
 
+/-- `sqrtMaxwellian (0 : Vel 3) (3 / 5)` is a Schwartz function. -/
 theorem isSchwartzFn_sqrtMaxwellian : IsSchwartzFn (sqrtMaxwellian (0 : Vel 3) (3 / 5)) := by
   rw [sqrtMaxwellian_eq_sqrt_mu]; exact Implosion.CollWt.isSchwartzFn_sqrtMu
 
@@ -760,6 +778,8 @@ theorem linOp_eq_nonlinOp (γ : ℝ) (g : Vel 3 → ℝ) (v : Vel 3) :
   simp only [linOp, nonlinOp, e]
   ring
 
+/-- Assume `0 ≤ γ`, `g` is a Schwartz function, and `h` is a Schwartz function. Then `fun v =>
+linOp γ 1 0 (3 / 5) g v * h v` is integrable. -/
 theorem integrable_linOp_mul (hγ : 0 ≤ γ) {g h : Vel 3 → ℝ} (hg : IsSchwartzFn g)
     (hh : IsSchwartzFn h) : Integrable fun v => linOp γ 1 0 (3 / 5) g v * h v := by
   refine ((integrable_nonlinOp_mul hγ isSchwartzFn_sqrtMaxwellian hg hh).add
@@ -1097,12 +1117,16 @@ def landau (γ : ℝ) (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTril
 
 variable {hγ : 0 ≤ γ} {hc : LandauCoercive γ} {ht : LandauTrilinear γ}
 
+/-- `(landau γ hγ hc ht).Q` equals `collision γ`. -/
 @[simp] theorem landau_Q : (landau γ hγ hc ht).Q = collision γ := rfl
 
+/-- `(landau γ hγ hc ht).γ` equals `γ`. -/
 @[simp] theorem landau_γ : (landau γ hγ hc ht).γ = γ := rfl
 
+/-- `(landau γ hγ hc ht).gain` equals `γ + 2`. -/
 @[simp] theorem landau_gain : (landau γ hγ hc ht).gain = γ + 2 := rfl
 
+/-- `(landau γ hγ hc ht).dissNormSq` equals `landauDissNormSq γ`. -/
 @[simp] theorem landau_dissNormSq : (landau γ hγ hc ht).dissNormSq = landauDissNormSq γ := rfl
 
 /-- **Transport admissibility for Landau** (BCGJVY Lemma 6.1): holds for every admissible
@@ -1114,9 +1138,13 @@ theorem landau_transportAdmissible {r : ℝ} (h : Admissible γ r) :
 /-- The coercivity constant `C̄_γ` of Lemma 6.4 (chosen from `LandauCoercive`). -/
 def LandauCoercive.const (hc : LandauCoercive γ) : ℝ := Classical.choose hc
 
+/-- If `LandauCoercive γ`, then `hc.const` is positive. -/
 theorem LandauCoercive.const_pos (hc : LandauCoercive γ) : 0 < hc.const :=
   (Classical.choose_spec hc).1
 
+/-- If `LandauCoercive γ`, then for every `g`, if `g` is a Schwartz function, then `∫ v, (√(mu
+v))⁻¹ * (collision γ mu (fun w => √(mu w) * g w) v + collision γ (fun w => √(mu w) * g w) mu v) *
+g v` is bounded above by `-hc.const * (landauDissNormSq γ (refProjMicro g)).toReal`. -/
 theorem LandauCoercive.spec (hc : LandauCoercive γ) : ∀ g, IsSchwartzFn g →
     ∫ v, (√(mu v))⁻¹ * (collision γ mu (fun w => √(mu w) * g w) v +
       collision γ (fun w => √(mu w) * g w) mu v) * g v ≤

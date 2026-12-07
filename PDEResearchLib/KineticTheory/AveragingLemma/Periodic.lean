@@ -19,9 +19,13 @@ namespace KineticTheory.AveragingLemma
 
 variable {d : ℕ}
 
+/-- The ambient measure structure on `UnitAddCircle`. -/
 local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (Vel d))`. -/
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))
+/-- The space of square-integrable functions `Lp L²ᵥ 2 (volume : Measure (UnitAddTorus (Fin d)))`.
+-/
 local notation "L²ₓᵥ" => Lp L²ᵥ 2 (volume : Measure (UnitAddTorus (Fin d)))
 
 /-- The spatial Fourier coefficient of a phase-space (L^2) function as a velocity profile. -/

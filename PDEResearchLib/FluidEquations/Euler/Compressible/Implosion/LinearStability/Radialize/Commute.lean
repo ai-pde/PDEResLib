@@ -32,6 +32,8 @@ section Pair
 
 variable (Q : R3 ≃ₗᵢ[ℝ] R3)
 
+/-- Assume `U` is differentiable, `U'` is differentiable, and `∀ X, U' (Q X) = Q (U X)`. Then
+`fderiv ℝ U' (Q X) (Q v)` equals `Q (fderiv ℝ U X v)`. -/
 theorem fderiv_vec_pair {U U' : R3 → R3} (hU : Differentiable ℝ U) (hU' : Differentiable ℝ U')
     (hQ : ∀ X, U' (Q X) = Q (U X)) (X v : R3) :
     fderiv ℝ U' (Q X) (Q v) = Q (fderiv ℝ U X v) := by
@@ -41,10 +43,14 @@ theorem fderiv_vec_pair {U U' : R3 → R3} (hU : Differentiable ℝ U) (hU' : Di
   have h := (Q.toContinuousLinearEquiv.hasFDerivAt (x := U X)).comp X (hU X).hasFDerivAt
   exact congrArg (fun L => L v) h.fderiv
 
+/-- If `f'` is differentiable and `∀ X, f' (Q X) = f X`, then `fderiv ℝ f' (Q X) (Q v)` equals
+`fderiv ℝ f X v`. -/
 theorem fderiv_scal_pair {f f' : R3 → ℝ} (hf' : Differentiable ℝ f') (hQ : ∀ X, f' (Q X) = f X)
     (X v : R3) : fderiv ℝ f' (Q X) (Q v) = fderiv ℝ f X v := by
   rw [← fderiv_comp_isom Q hf', show (fun Y => f' (Q Y)) = f from funext hQ]
 
+/-- If `f'` is differentiable and `∀ X, f' (Q X) = f X`, then the gradient of `f'` at `Q X` equals
+`Q (gradient f X)`. -/
 theorem gradient_pair {f f' : R3 → ℝ} (hf' : Differentiable ℝ f') (hQ : ∀ X, f' (Q X) = f X)
     (X : R3) : gradient f' (Q X) = Q (gradient f X) := by
   refine ext_inner_right ℝ fun w => ?_
@@ -55,6 +61,8 @@ theorem gradient_pair {f f' : R3 → ℝ} (hf' : Differentiable ℝ f') (hQ : �
   rw [h1, show w = Q (Q.symm w) by simp, fderiv_scal_pair Q hf' hQ, ← h2,
     LinearIsometryEquiv.inner_map_map]
 
+/-- Assume `U` is differentiable, `U'` is differentiable, and `∀ X, U' (Q X) = Q (U X)`. Then
+`div3 U' (Q X)` equals `div3 U X`. -/
 theorem div3_pair {U U' : R3 → R3} (hU : Differentiable ℝ U) (hU' : Differentiable ℝ U')
     (hQ : ∀ X, U' (Q X) = Q (U X)) (X : R3) : div3 U' (Q X) = div3 U X := by
   rw [div3_eq_trace, div3_eq_trace]
@@ -70,17 +78,26 @@ theorem div3_pair {U U' : R3 → R3} (hU : Differentiable ℝ U) (hU' : Differen
 
 /-- The pair hypotheses: `(U', P', B')(QX) = (QU, P, B)(X)`, all fields differentiable. -/
 structure PairRel (U U' : R3 → R3) (Pf Pf' Bf Bf' : R3 → ℝ) : Prop where
+  /-- `U` is differentiable. -/
   dU : Differentiable ℝ U
+  /-- `U'` is differentiable. -/
   dU' : Differentiable ℝ U'
+  /-- `Pf'` is differentiable. -/
   dP' : Differentiable ℝ Pf'
+  /-- `Bf'` is differentiable. -/
   dB' : Differentiable ℝ Bf'
+  /-- For every `X`, `U' (Q X)` equals `Q (U X)`. -/
   hU : ∀ X, U' (Q X) = Q (U X)
+  /-- For every `X`, `Pf' (Q X)` equals `Pf X`. -/
   hP : ∀ X, Pf' (Q X) = Pf X
+  /-- For every `X`, `Bf' (Q X)` equals `Bf X`. -/
   hB : ∀ X, Bf' (Q X) = Bf X
 
 variable {bg : Background} {s : ℝ} (h : BgEqv bg s)
 include h
 
+/-- If `PairRel Q U U' Pf Pf' Bf Bf'`, then `bg.LU (fun _ => U') (fun _ => Pf') (fun _ => Bf') s
+(Q X)` equals `Q (bg.LU (fun _ => U) (fun _ => Pf) (fun _ => Bf) s X)`. -/
 theorem BgEqv.LU_pair {U U' : R3 → R3} {Pf Pf' Bf Bf' : R3 → ℝ}
     (r : PairRel Q U U' Pf Pf' Bf Bf') (X : R3) :
     bg.LU (fun _ => U') (fun _ => Pf') (fun _ => Bf') s (Q X) =
@@ -91,6 +108,8 @@ theorem BgEqv.LU_pair {U U' : R3 → R3} {Pf Pf' Bf Bf' : R3 → ℝ}
     r.hU, r.hP, r.hB, h.Cs_eqv Q, h.C_eqv Q, fderiv_vec_eqv Q h.diff_Ub (h.Ub_eqv Q),
     map_sub, map_add, map_smul, map_neg]
 
+/-- If `PairRel Q U U' Pf Pf' Bf Bf'`, then `bg.LP (fun _ => U') (fun _ => Pf') s (Q X)` equals
+`bg.LP (fun _ => U) (fun _ => Pf) s X`. -/
 theorem BgEqv.LP_pair {U U' : R3 → R3} {Pf Pf' Bf Bf' : R3 → ℝ}
     (r : PairRel Q U U' Pf Pf' Bf Bf') (X : R3) :
     bg.LP (fun _ => U') (fun _ => Pf') s (Q X) = bg.LP (fun _ => U) (fun _ => Pf) s X := by
@@ -100,6 +119,8 @@ theorem BgEqv.LP_pair {U U' : R3 → R3} {Pf Pf' Bf Bf' : R3 → ℝ}
     div3_pair Q r.dU r.dU' r.hU, h.EC_eqv Q, h.EU_eqv Q, r.hU, r.hP, h.Cs_eqv Q, ← map_smul,
     ← map_add, LinearIsometryEquiv.inner_map_map]
 
+/-- If `PairRel Q U U' Pf Pf' Bf Bf'`, then `bg.LB (fun _ => U') (fun _ => Pf') (fun _ => Bf') s
+(Q X)` equals `bg.LB (fun _ => U) (fun _ => Pf) (fun _ => Bf) s X`. -/
 theorem BgEqv.LB_pair {U U' : R3 → R3} {Pf Pf' Bf Bf' : R3 → ℝ}
     (r : PairRel Q U U' Pf Pf' Bf Bf') (X : R3) :
     bg.LB (fun _ => U') (fun _ => Pf') (fun _ => Bf') s (Q X) =
@@ -142,10 +163,12 @@ theorem opE_split {U1 U2 : R3 → R3} {P1 B1 P2 B2 : R3 → ℝ} (hU1 : ContDiff
     opE_embed bg s (fun _ => U2) (fun _ => P2) (fun _ => B2) (hd hU2) (hd' hP2) (hd' hB2),
     embed_eq, embed_eq]
 
+/-- If `U` is smooth, then the map `fun Y => Q (U (Q.symm Y))` is smooth. -/
 theorem contDiff_rot_vec (Q : R3 ≃ₗᵢ[ℝ] R3) {U : R3 → R3} (hU : ContDiff ℝ ∞ U) :
     ContDiff ℝ ∞ fun Y => Q (U (Q.symm Y)) :=
   Q.toContinuousLinearEquiv.contDiff.comp (hU.comp Q.symm.toContinuousLinearEquiv.contDiff)
 
+/-- If `f` is smooth, then the map `fun Y => f (Q.symm Y)` is smooth. -/
 theorem contDiff_rot_scal (Q : R3 ≃ₗᵢ[ℝ] R3) {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ fun Y => f (Q.symm Y) :=
   hf.comp Q.symm.toContinuousLinearEquiv.contDiff
@@ -222,12 +245,17 @@ theorem opE_rotF (hE : BgEqv bg s) (g : Rot) (hW : ContDiff ℝ ∞ W) (X : R3) 
   unfold rotF
   convert h using 2
 
+/-- If `W` is smooth, then the Fréchet derivative of `rotF (g : R3 →L[ℝ] R3) W` at `X` equals
+`(fderiv ℝ (fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1) (X, g)).comp (ContinuousLinearMap.inl ℝ
+R3 (R3 →L[ℝ] R3))`. -/
 theorem fderiv_rotF (hW : ContDiff ℝ ∞ W) (g : Rot) (X : R3) :
     fderiv ℝ (rotF (g : R3 →L[ℝ] R3) W) X =
       (fderiv ℝ (fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1) (X, g)).comp
         (ContinuousLinearMap.inl ℝ R3 (R3 →L[ℝ] R3)) :=
   CompactParam.fderiv_slice ((contDiff_rotF hW).differentiable (by simp)) X _
 
+/-- If `W` is smooth, then `fun g : Rot => fderiv ℝ (rotF (g : R3 →L[ℝ] R3) W) X` is continuous.
+-/
 theorem continuous_fderiv_rotF (hW : ContDiff ℝ ∞ W) (X : R3) :
     Continuous fun g : Rot => fderiv ℝ (rotF (g : R3 →L[ℝ] R3) W) X := by
   simp only [fderiv_rotF hW]
@@ -241,6 +269,8 @@ theorem pd_avgR (hW : ContDiff ℝ ∞ W) (k : Fin 3) (X : R3) :
   rw [fderiv_avgR hW, ContinuousLinearMap.integral_apply
     (CompactParam.integrable_of_continuous (continuous_fderiv_rotF hW X))]
 
+/-- If `W` is smooth, then `(fun g : Rot => pd k (rotF (g : R3 →L[ℝ] R3) W) X)` is integrable with
+respect to `haarRot`. -/
 theorem integrable_pd_rotF (hW : ContDiff ℝ ∞ W) (k : Fin 3) (X : R3) :
     Integrable (fun g : Rot => pd k (rotF (g : R3 →L[ℝ] R3) W) X) haarRot :=
   CompactParam.integrable_of_continuous

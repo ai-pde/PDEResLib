@@ -69,6 +69,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 G] {p : ℝ≥0∞} {s : ℝ}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **Product rule for the difference quotient**:
@@ -242,6 +243,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   [FiniteDimensional ℝ E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {p : ℝ≥0∞} {s : ℝ}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **Seminorm of a Lipschitz function supported in `K`**: if `g` is `L`-Lipschitz with

@@ -13,12 +13,17 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The weighted jet space `WeightedJet s m k`. -/
 local notation "J[" s "," m "," k "]" => WeightedJet s m k
+/-- The weighted jet space `WeightedJet 1 m (k + 3 * m)`. -/
 local notation "V[" m "," k "]" => WeightedJet 1 m (k + 3 * m)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(fun u : WeightedJet s m₀ k => u.energy)` is continuous. -/
 theorem WeightedJet.continuous_energy (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     Continuous (fun u : WeightedJet s m₀ k => u.energy) := by
   simp only [← norm_sq_weightedEnergyEmbedding]
@@ -26,6 +31,8 @@ theorem WeightedJet.continuous_energy (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
 
 set_option maxHeartbeats 1100000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- On the projected core the collision energy is controlled by the base energy and lower-order
+background and dissipation terms. -/
 private theorem projected_collision_energy_core_le {K : CollisionKernel 3} {s γ k α β δ C D : ℝ}
     {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

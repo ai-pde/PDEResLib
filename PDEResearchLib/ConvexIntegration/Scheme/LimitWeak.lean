@@ -37,6 +37,7 @@ namespace LpIterationData
 variable {n : ℕ} {p p' pt : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ p')] [Fact (1 ≤ pt)]
   (D : LpIterationData n p p' pt)
 
+/-- If `0 < a` and `b < 1`, then `Icc a b` is contained in `Ioo (0 : ℝ) 1`. -/
 theorem Icc_subset_Ioo_of {a b : ℝ} (ha : 0 < a) (hb : b < 1) : Icc a b ⊆ Ioo (0 : ℝ) 1 :=
   fun _ ht => ⟨ha.trans_le ht.1, ht.2.trans_lt hb⟩
 

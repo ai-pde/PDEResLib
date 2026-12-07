@@ -11,13 +11,21 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "n[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 
+/-- The top test profiles have almost-everywhere velocity moment bounds at orders `γ` and `1 + γ`,
+uniform in the jet. -/
 private theorem exists_ae_top_test_moments_le {γ k : ℝ} {m₀ : ℝ≥0}
     (hw : 5 / 2 + γ < k - 2 * (m₀ : ℝ)) :
     ∃ L : ℝ, 0 ≤ L ∧ ∀ (h : WeightedJet 0 m₀ k) (D : Finset Λ) (P : Λ → S),
@@ -44,6 +52,8 @@ private theorem exists_ae_top_test_moments_le {γ k : ℝ} {m₀ : ℝ≥0}
     (hnorm (1 + γ)).symm.trans_le (hy.trans (mul_le_mul_of_nonneg_right
       (le_max_right _ _) (norm_nonneg h.val)))⟩
 
+/-- The adjoint background yields almost-everywhere smallness and two weighted velocity profiles
+controlling its perturbation. -/
 private theorem ae_adjoint_top_background_profiles {s γ k δ : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 ≤ s)
     (g : WeightedJet 0 m₀ k) (G : WeightedJet s m₀ (k + γ / 2)) (hg : g.SameTopCoeffs G)
     (hδ : ∀ᵐ x : Position ∂volume, n[3 + γ + 2 * s,1,g.perturbation x] < δ) :
@@ -68,11 +78,14 @@ private theorem ae_adjoint_top_background_profiles {s γ k δ : ℝ} {m₀ : ℝ
   filter_upwards [hδ] with x hx
   exact ⟨hx, lt_add_one _, lt_add_one _⟩
 
+/-- If `q + a * z + B ≤ R`, then `q + (a / 2) * z + (a / 2) * z + B` is bounded above by `R`. -/
 private theorem retain_half_profile_bound {a q z B R : ℝ} (h : q + a * z + B ≤ R) :
     q + (a / 2) * z + (a / 2) * z + B ≤ R := by
   linarith only [h]
 
 set_option maxHeartbeats 420000 in
+/-- Finite Fourier-mode testing bounds the top adjoint diagonal term by jet energies with the
+coercive contribution absorbed. -/
 private theorem top_adjoint_diagonal_bound_of_fourier_test {K : CollisionKernel 3}
     {s γ k δ α β A L : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 ≤ s)
     (hα : 0 < α) (hA : 0 ≤ A) (hL : 0 ≤ L)
@@ -109,6 +122,8 @@ private theorem top_adjoint_diagonal_bound_of_fourier_test {K : CollisionKernel 
   exact hb
 
 set_option maxHeartbeats 420000 in
+/-- Finite Fourier-mode testing bounds the second-order adjoint diagonal term by the energy of the
+corresponding jet component. -/
 private theorem second_adjoint_diagonal_bound_of_fourier_test {K : CollisionKernel 3}
     {s γ k δ α β A C₀ C₁ : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 ≤ s)
     (hα : 0 < α) (hA : 0 ≤ A) (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁)
@@ -146,10 +161,15 @@ private theorem second_adjoint_diagonal_bound_of_fourier_test {K : CollisionKern
     (norm_nonneg (h.component j))
     (norm_nonneg ((WeightedJet.inclusion hs₀ le_rfl U).component j)) (retain_half_profile_bound hb)
 
+/-- The real velocity representative of the zeroth jet component after restoring the Maxwellian
+background. -/
 def adjointDensity {m₀ : ℝ≥0} {k : ℝ} (g : WeightedJet 0 m₀ k) : Position → V → ℝ :=
   let F := g.component none + maxwellianPhase (derivativeWeight m₀ k none)
   fun x v => (velocityRepresentative (F x) v).re
 
+/-- Assume `HasAngularTailBound K s B`, `K.kin` is measurable, `∀ r ≥ 0, K.kin r = r ^ γ`, `s <
+1`, `0 ≤ γ`, `γ ≤ 1`, and `9 / 2 < derivativeWeight m₀ k none`. Then `collisionMoment K n φ
+(adjointDensity g) h.perturbation` equals `collisionMoment K n φ g.density h.perturbation`. -/
 theorem adjointCollisionMoment_eq_of_density {K : CollisionKernel 3}
     {s γ k : ℝ} {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
@@ -168,6 +188,8 @@ theorem adjointCollisionMoment_eq_of_density {K : CollisionKernel 3}
     Filter.EventuallyEq.rfl (hmem F) (hmem (h.component none)) φ
   exact congrArg (UnitAddTorus.mFourier (-n) x * ·) he
 
+/-- The real finite-mode adjoint collision moment splits into the zeroth component and the sum of
+the second-order components. -/
 private theorem sum_adjoint_collisionMoment_re_eq {K : CollisionKernel 3} {s γ k : ℝ}
     {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
@@ -187,6 +209,8 @@ private theorem sum_adjoint_collisionMoment_re_eq {K : CollisionKernel 3} {s γ 
     (adjointDensity g) h.perturbation) = L none + ∑ ij : Second, L (some (.inr ij)) at he
   rw [he, Complex.add_re, Complex.re_sum, Complex.re_sum]
 
+/-- The adjoint diagonal integral is the real part of the spatial integral of the velocity form on
+the reconstructed Schwartz fields. -/
 private theorem adjointDiagonalIntegral_eq_re_integral {K : CollisionKernel 3}
     {s γ k : ℝ} {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hw : 0 ≤ k)
@@ -205,11 +229,14 @@ private theorem adjointDiagonalIntegral_eq_re_integral {K : CollisionKernel 3}
     hkin Q hQ F D D P P).1
 
 
+/-- The adjoint collision energy moment summed over the finite set of spatial Fourier modes. -/
 private def adjointCollisionEnergyMoment (K : CollisionKernel 3) {k : ℝ} {m₀ : ℝ≥0}
     (g h : WeightedJet 0 m₀ k) (D : Finset Λ) (P : Λ → S) : ℝ :=
   ∑ n ∈ D, (collisionMoment K n (weightedAdjointModeTest m₀ k n (P n))
     g.density h.perturbation).re
 
+/-- A bound splitting the finite-mode adjoint collision energy moment into diagonal contributions
+and error terms. -/
 private def AdjointCollisionSplitBound (K : CollisionKernel 3) {s γ k : ℝ} {m₀ : ℝ≥0}
     (Q₀ : AdjointDiagonalForm s γ k)
     (Q₂ : AdjointDiagonalForm s γ (k - 2 * (m₀ : ℝ))) (A : ℝ) : Prop :=
@@ -222,6 +249,8 @@ private def AdjointCollisionSplitBound (K : CollisionKernel 3) {s γ k : ℝ} {m
           (∑ ij : Second, adjointSecondDiagonalIntegral Q₂ G D P ij) +
           (A * ‖g.val‖ + ε) * ‖U.val‖ ^ 2 + A ^ 2 / (4 * ε) * ‖G.val‖ ^ 2 * ‖h.val‖ ^ 2
 
+/-- The weighted collision tests admit forms satisfying the adjoint diagonal splitting estimate.
+-/
 private theorem exists_adjoint_collision_split_le {K : CollisionKernel 3}
     {s γ k : ℝ} {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -304,6 +333,8 @@ def CollisionEnergyDissipationBound (K : CollisionKernel 3) {s : ℝ} (hs : 0 �
       g.density h.perturbation).re) + α * (WeightedJet.inclusion hs le_rfl U).energy +
       β * U.energy ≤ A * (1 + ‖g.val‖ + (1 + ‖G.val‖) ^ 2) * h.energy
 
+/-- Combining the zeroth-order, second-order, and remainder bounds gives a single adjoint energy
+rate proportional to `r * E`. -/
 private theorem adjoint_energy_rate_le {r g G z wSum C D A₀ A₂ h E : ℝ}
     (hg : 0 ≤ g) (hG : 0 ≤ G) (_hS : 0 ≤ wSum) (hh : 0 ≤ h) (hSh : wSum ≤ h)
     (hE : h ≤ C * E) (_hC : 0 ≤ C)
@@ -319,6 +350,8 @@ private theorem adjoint_energy_rate_le {r g G z wSum C D A₀ A₂ h E : ℝ}
     (add_nonneg (add_nonneg hA₀ hA₂) hD) hr₀)
   linarith only [hz, h₂, h₃, he]
 
+/-- A sufficiently small background jet norm gives simultaneous almost-everywhere smallness at the
+two adjoint thresholds. -/
 private theorem exists_ae_adjoint_smallness_of_norm {p k δ₀ δ₂ δ₃ : ℝ} {m₀ : ℝ≥0}
     (hw : 3 / 2 + p < k - 2 * (m₀ : ℝ)) (h₀ : 0 < δ₀) (h₂ : 0 < δ₂) (h₃ : 0 < δ₃) :
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ δ₃ ∧ ∀ (g : WeightedJet 0 m₀ k), ‖g.val‖ ≤ δ →

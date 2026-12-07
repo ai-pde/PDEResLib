@@ -63,16 +63,20 @@ private theorem qc_factor {z : ℂ} (hz : z ∈ resolventSet ℂ V) :
   abel
 
 omit [CompleteSpace X] in
+/-- If `z ∈ resolventSet ℂ V`, then `algebraMap ℂ (X →L[ℂ] X) z - (V + C)` is a unit if and only
+if `1 - resolvent V z * C` is a unit. -/
 private theorem qc_isUnit_iff {z : ℂ} (hz : z ∈ resolventSet ℂ V) :
     IsUnit (algebraMap ℂ (X →L[ℂ] X) z - (V + C)) ↔ IsUnit (1 - resolvent V z * C) := by
   rw [qc_factor hz, ← hz.unit_spec]
   exact Units.isUnit_units_mul _ _
 
 omit [CompleteSpace X] in
+/-- If `C` is a compact operator, then `resolvent V z * C` is a compact operator. -/
 private theorem qc_compact (hC : IsCompactOperator C) (z : ℂ) :
     IsCompactOperator (resolvent V z * C) :=
   hC.clm_comp (resolvent V z)
 
+/-- If `0 ≤ r`, then `{z : ℂ | r < ‖z‖}` is preconnected. -/
 private theorem qc_isPreconnected {r : ℝ} (hr : 0 ≤ r) : IsPreconnected {z : ℂ | r < ‖z‖} := by
   have himg : (fun p : ℝ × ℝ => (p.1 : ℂ) * Complex.exp (p.2 * Complex.I)) ''
       (Set.Ioi r ×ˢ Set.univ) = {z : ℂ | r < ‖z‖} := by
@@ -88,6 +92,8 @@ private theorem qc_isPreconnected {r : ℝ} (hr : 0 ≤ r) : IsPreconnected {z :
   rw [← himg]
   exact (isPreconnected_Ioi.prod isPreconnected_univ).image _ (by fun_prop)
 
+/-- If `‖V‖ < r`, then `fun z => resolvent V z * C` is analytic on a neighborhood of `{z : ℂ | r <
+‖z‖}`. -/
 private theorem qc_analytic (hV : ‖V‖ < r) :
     AnalyticOnNhd ℂ (fun z => resolvent V z * C) {z : ℂ | r < ‖z‖} := by
   refine DifferentiableOn.analyticOnNhd (fun z hz => ?_)
@@ -138,6 +144,8 @@ private theorem qc_res_sub {z : ℂ} (hzU : z ∈ resolventSet ℂ (V + C))
 
 end Aux
 
+/-- If `‖V‖ < r < r'` and `C` is compact, the spectrum of `V + C` has only finitely many points of
+modulus at least `r'`. -/
 theorem finite_spectrum_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r) {r' : ℝ}
     (hrr' : r < r') : (_root_.spectrum ℂ (V + C) ∩ {z : ℂ | r' ≤ ‖z‖}).Finite := by
   set K := _root_.spectrum ℂ (V + C) ∩ {z : ℂ | r' ≤ ‖z‖} with hK

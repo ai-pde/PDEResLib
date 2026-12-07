@@ -29,6 +29,7 @@ variable {ι : Type*} [Fintype ι]
 It is an `abbrev`, so `∫ x, f x ∂(vol ι)` is literally `∫ x in cube ι, f x`. -/
 noncomputable abbrev vol (ι : Type*) [Fintype ι] : Measure (ι → ℝ) := volume.restrict (cube ι)
 
+/-- `vol ι univ` equals one. -/
 lemma vol_univ : vol ι univ = 1 := by simp
 
 section eLpNorm
@@ -44,6 +45,8 @@ theorem eLpNorm_add_left (hf : IsPeriodic f) (x₀ : ι → ℝ) (hp : p ≠ ∞
   congr 1
   exact setLIntegral_cube_add_left (hf.comp' fun v => ‖v‖ₑ ^ p.toReal) x₀
 
+/-- If `f` is periodic and `p ≠ ∞`, then the $L^{p}$ seminorm of `fun x => f (x + x₀)` for `vol ι`
+equals the $L^{p}$ seminorm of `f` for `vol ι`. -/
 theorem eLpNorm_add_right (hf : IsPeriodic f) (x₀ : ι → ℝ) (hp : p ≠ ∞) :
     eLpNorm (fun x => f (x + x₀)) p (vol ι) = eLpNorm f p (vol ι) := by
   simp_rw [add_comm _ x₀]; exact eLpNorm_add_left hf x₀ hp
@@ -80,10 +83,14 @@ theorem IsPeriodic.memLp (hf : IsPeriodic f) (hc : Continuous f) (p : ℝ≥0∞
   obtain ⟨C, hC⟩ := hf.exists_bound hc
   exact MemLp.of_bound hc.aestronglyMeasurable C (Filter.Eventually.of_forall hC)
 
+/-- If `f` is periodic and `f` is continuous, then the $L^{p}$ seminorm of `f` for `vol ι` is
+finite. -/
 theorem IsPeriodic.eLpNorm_lt_top (hf : IsPeriodic f) (hc : Continuous f) (p : ℝ≥0∞) :
     eLpNorm f p (vol ι) < ∞ :=
   (hf.memLp hc p).eLpNorm_lt_top
 
+/-- If `f` is periodic and `f` is continuous, then the $L^{p}$ seminorm of `f` for `vol ι` is
+finite. -/
 theorem IsPeriodic.eLpNorm_ne_top (hf : IsPeriodic f) (hc : Continuous f) (p : ℝ≥0∞) :
     eLpNorm f p (vol ι) ≠ ∞ :=
   (hf.memLp hc p).eLpNorm_ne_top

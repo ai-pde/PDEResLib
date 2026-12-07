@@ -37,6 +37,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ### The Harnack inequality -/

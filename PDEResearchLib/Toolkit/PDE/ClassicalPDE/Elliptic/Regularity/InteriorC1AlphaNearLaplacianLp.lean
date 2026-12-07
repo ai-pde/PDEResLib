@@ -56,6 +56,7 @@ namespace Elliptic.InteriorC1Alpha
 
 variable {n : ℕ}
 
+/-- The real Euclidean space of dimension `n`. -/
 local notation "E" => EuclideanSpace ℝ (Fin n)
 
 /-! ### Coordinate derivatives of `C^k` functions with compact support -/
@@ -70,6 +71,8 @@ theorem abs_apply_single_le_norm (L : E →L[ℝ] ℝ) (i : Fin n) :
   rw [← Real.norm_eq_abs]
   simpa using L.le_opNorm (EuclideanSpace.single i 1)
 
+/-- If `v` is of differentiability order `k + 1`, then `coordDeriv v j` is of differentiability
+order `k`. -/
 theorem contDiff_coordDeriv {k : ℕ} {v : E → ℝ} (hv : ContDiff ℝ (k + 1) v) (j : Fin n) :
     ContDiff ℝ k (coordDeriv v j) :=
   (hv.fderiv_right (m := k) (by exact_mod_cast le_rfl)).clm_apply contDiff_const

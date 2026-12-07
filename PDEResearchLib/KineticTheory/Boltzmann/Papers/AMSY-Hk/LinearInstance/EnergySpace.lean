@@ -12,20 +12,24 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "H[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `[s, m₀, k]`. -/
 local instance (priority := 4000) forwardEnergyPhaseRealNormedSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedSpace ℝ H[s, m₀, k] :=
   (WeightedJet.realSubmoduleInnerProductSpace s m₀ k).toNormedSpace
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `weightedEnergyRange s m₀ k`. -/
 local instance (priority := 4000) forwardEnergyRangeRealNormedSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedSpace ℝ (weightedEnergyRange s m₀ k) :=
   (weightedEnergyRange_real_inner s m₀ k).toNormedSpace
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The real forward energy embedding with codomain restricted to the weighted energy range. -/
 private def forwardRealEnergyEmbedding (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     H[s, m₀, k] →L[ℝ] weightedEnergyRange s m₀ k :=
   let A := weightedEnergyToRange s m₀ k
@@ -46,6 +50,8 @@ def forwardEnergySubmodule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- There exists `C : ℝ≥0` such that `forwardRealEnergyEmbedding s m₀ k` is antilipschitz with
+constant `C`. -/
 private theorem antilipschitz_forwardRealEnergyEmbedding (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     ∃ C : ℝ≥0, AntilipschitzWith C (forwardRealEnergyEmbedding s m₀ k) := by
   obtain ⟨C, hC⟩ := exists_antilipschitz_weightedEnergyEmbedding s m₀ k
@@ -54,6 +60,7 @@ private theorem antilipschitz_forwardRealEnergyEmbedding (s : ℝ) (m₀ : ℝ�
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 650000 in
+/-- `forwardEnergySubmodule s m₀ k` is complete. -/
 instance (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : CompleteSpace (forwardEnergySubmodule s m₀ k) := by
   obtain ⟨C, hC⟩ := antilipschitz_forwardRealEnergyEmbedding s m₀ k
   have hclosed : IsClosed (Set.range (forwardRealEnergyEmbedding s m₀ k)) :=
@@ -61,25 +68,30 @@ instance (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : CompleteSpace (forwardEnergySubm
   exact hclosed.completeSpace_coe
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `forwardEnergySubmodule s m₀ k`. -/
 instance (priority := 4000) forwardEnergySubmoduleNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedAddCommGroup (forwardEnergySubmodule s m₀ k) :=
   (forwardEnergySubmodule s m₀ k).normedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The seminormed additive group structure on `forwardEnergySubmodule s m₀ k`. -/
 instance (priority := 4000) forwardEnergySubmoduleSeminorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     SeminormedAddCommGroup (forwardEnergySubmodule s m₀ k) :=
   (forwardEnergySubmodule s m₀ k).seminormedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `forwardEnergySubmodule s m₀ k`. -/
 instance (priority := 4000) forwardEnergySubmoduleInner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (forwardEnergySubmodule s m₀ k) :=
   Submodule.innerProductSpace (forwardEnergySubmodule s m₀ k)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `forwardEnergySubmodule s m₀ k`. -/
 instance (priority := 4000) forwardEnergySubmoduleScalar (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedSpace ℝ (forwardEnergySubmodule s m₀ k) :=
   (forwardEnergySubmoduleInner s m₀ k).toNormedSpace
 
+/-- The continuous linear equivalence induced by a bijective continuous linear map. -/
 private def forwardEquivOfBijective {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
@@ -108,6 +120,7 @@ def realForwardEnergyEquiv (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 650000 in
+/-- The squared norm of `realForwardEnergyEquiv s m₀ k u` equals `u.val.energy`. -/
 theorem norm_sq_realForwardEnergyEquiv {s k : ℝ} {m₀ : ℝ≥0} (u : H[s, m₀, k]) :
     ‖realForwardEnergyEquiv s m₀ k u‖ ^ 2 = u.val.energy := by
   simp only [realForwardEnergyEquiv, forwardEquivOfBijective]
@@ -115,6 +128,9 @@ theorem norm_sq_realForwardEnergyEquiv {s k : ℝ} {m₀ : ℝ≥0} (u : H[s, m�
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `⟪realForwardEnergyEquiv s m₀ k u, realForwardEnergyEquiv s m₀ k v⟫_ℝ` equals
+`(⟪u.val.component none, v.val.component none⟫_ℂ + ∑ a : {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2},
+⟪u.val.component (some (.inr a)), v.val.component (some (.inr a))⟫_ℂ).re`. -/
 theorem inner_realForwardEnergyEquiv {s k : ℝ} {m₀ : ℝ≥0} (u v : H[s, m₀, k]) :
     ⟪realForwardEnergyEquiv s m₀ k u, realForwardEnergyEquiv s m₀ k v⟫_ℝ =
       (⟪u.val.component none, v.val.component none⟫_ℂ +
@@ -133,6 +149,7 @@ def forwardDissipationToEnergy {s γ : ℝ} (m₀ : ℝ≥0) (k : ℝ)
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The forward trial-space inclusion into the energy space is injective with dense range. -/
 theorem forwardTrial_energy_inclusion {s γ : ℝ} (m₀ : ℝ≥0) (k : ℝ)
     (hs : 0 ≤ s) (hs₁ : s ≤ 1) (hγ : 0 ≤ γ) (hγ₁ : γ / 2 ≤ 3 * (m₀ : ℝ)) :
     let I := (forwardDissipationToEnergy m₀ k hs hγ).comp

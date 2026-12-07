@@ -34,16 +34,20 @@ def aR (k : Fin 3) (_t : ℝ) (X : R3) : St5 →L[ℝ] St5 := ((LEsys P).A k X).
 /-- The zeroth-order coefficient `B` of `L_E` (`LEsys`), as a real-linear map. -/
 def bR (_t : ℝ) (X : R3) : St5 →L[ℝ] St5 := ((LEsys P).B X).restrictScalars ℝ
 
+/-- `aR P k t` is smooth. -/
 theorem contDiff_aR (k : Fin 3) (t : ℝ) : ContDiff ℝ ∞ (aR P k t) :=
   (ContinuousLinearMap.restrictScalarsL ℂ St5 St5 ℝ ℝ).contDiff.comp ((LEsys P).contDiff_A k)
 
+/-- `bR P t` is smooth. -/
 theorem contDiff_bR (t : ℝ) : ContDiff ℝ ∞ (bR P t) :=
   (ContinuousLinearMap.restrictScalarsL ℂ St5 St5 ℝ ℝ).contDiff.comp (LEsys P).contDiff_B
 
+/-- `⟪aR P k t X ξ, ζ⟫` equals `⟪ξ, aR P k t X ζ⟫`. -/
 theorem aR_symm (k : Fin 3) (t : ℝ) (X : R3) (ξ ζ : St5) :
     ⟪aR P k t X ξ, ζ⟫ = ⟪ξ, aR P k t X ζ⟫ :=
   congrArg RCLike.re (((LEsys P).isSelfAdjoint_A k X).isSymmetric ξ ζ)
 
+/-- `gsq X ^ ((1 : ℝ) / 2)` is bounded above by `1 + ‖X‖`. -/
 theorem gsq_rpow_half_le (X : R3) : gsq X ^ ((1 : ℝ) / 2) ≤ 1 + ‖X‖ := by
   rw [← Real.sqrt_eq_rpow, gsq]
   have h : 1 + ‖X‖ ^ 2 ≤ (1 + ‖X‖) ^ 2 := by nlinarith [norm_nonneg X]
@@ -85,12 +89,17 @@ section Slice
 
 variable {u : ℝ → R3 → St5}
 
+/-- If `(fun q : ℝ × R3 => u q.1 q.2)` is continuously differentiable, then the Fréchet derivative
+of `u t` at `x` is `(fderiv ℝ (fun q : ℝ × R3 => u q.1 q.2) (t, x)).comp (ContinuousLinearMap.inr
+ℝ ℝ R3)`. -/
 theorem hasFDerivAt_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1 q.2)) (t : ℝ) (x : R3) :
     HasFDerivAt (u t) ((fderiv ℝ (fun q : ℝ × R3 => u q.1 q.2) (t, x)).comp
       (ContinuousLinearMap.inr ℝ ℝ R3)) x := by
   have hF := ((hu.differentiable one_ne_zero) (t, x)).hasFDerivAt
   exact hF.comp x (hasFDerivAt_prodMk_right t x)
 
+/-- If `(fun q : ℝ × R3 => u q.1 q.2)` is continuously differentiable, then `fun q : ℝ × R3 =>
+fderiv ℝ (u q.1) q.2` is continuous. -/
 theorem continuous_fderiv_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1 q.2)) :
     Continuous fun q : ℝ × R3 => fderiv ℝ (u q.1) q.2 := by
   have e : (fun q : ℝ × R3 => fderiv ℝ (u q.1) q.2) = fun q =>
@@ -99,6 +108,8 @@ theorem continuous_fderiv_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1
   rw [e]
   exact (hu.continuous_fderiv one_ne_zero).clm_comp continuous_const
 
+/-- If `(fun q : ℝ × R3 => u q.1 q.2)` is continuously differentiable, then `fun q : ℝ × R3 => LE
+P (u q.1) q.2` is continuous. -/
 theorem continuous_LE_slice (hu : ContDiff ℝ 1 (fun q : ℝ × R3 => u q.1 q.2)) :
     Continuous fun q : ℝ × R3 => LE P (u q.1) q.2 := by
   simp_rw [LE_eq_aR]

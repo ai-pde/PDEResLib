@@ -56,6 +56,7 @@ def euclideanBallFamily (d : ℕ+) : BallFamily (EuclideanSpace ℝ (Fin d)) vol
     rw [mem_ball] at hz hy ⊢
     linarith [dist_triangle y z x]
 
+/-- The balls of the Euclidean ball family are the ordinary open metric balls. -/
 @[simp] theorem euclideanBallFamily_ball (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     (euclideanBallFamily d).ball x r = ball x r := rfl
 
@@ -233,9 +234,11 @@ def euclideanEnergy (d : ℕ+) (p : ℝ) (hp : 1 < p) :
 
 variable {hp : 1 < p}
 
+/-- The balls in the Euclidean energy setting are open metric balls. -/
 @[simp] theorem euclideanEnergy_ball (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     (euclideanEnergy d p hp).ball x r = ball x r := rfl
 
+/-- The energy exponent of the Euclidean setting is the chosen exponent `p`. -/
 @[simp] theorem euclideanEnergy_p : (euclideanEnergy d p hp).p = p := rfl
 
 /-- The Caccioppoli inequalities on `B_R(x)` (`CaccPlus`) give `DG⁺` of the Euclidean energy

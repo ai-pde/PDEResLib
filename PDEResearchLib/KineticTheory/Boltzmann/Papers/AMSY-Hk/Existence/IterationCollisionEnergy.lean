@@ -16,10 +16,16 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
 
+/-- Assume `x = x'`, `y = y'`, and `r + a * x ^ 2 + b * z ^ 2 ≤ c * y ^ 2`. Then `r + a * x' ^ 2 +
+b * z ^ 2` is bounded above by `c * y' ^ 2`. -/
 private theorem diagonal_energy_congr {a b c r x y z x' y' : ℝ}
     (hx : x = x') (hy : y = y') (h : r + a * x ^ 2 + b * z ^ 2 ≤ c * y ^ 2) :
     r + a * x' ^ 2 + b * z ^ 2 ≤ c * y' ^ 2 := by
@@ -29,6 +35,8 @@ private theorem diagonal_energy_congr {a b c r x y z x' y' : ℝ}
 set_option maxHeartbeats 2000000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- A sufficiently small background gives a phase-space coercivity estimate from the weighted
+velocity diagonal inequality. -/
 theorem exists_phaseVelocityCoercivity_of_small_background {K : CollisionKernel 3}
     {s γ k w : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ)
     (hw : 3 / 2 + (3 + γ + 2 * s) < w) (hbg : w + γ / 2 ≤ k - 2 * (m₀ : ℝ))

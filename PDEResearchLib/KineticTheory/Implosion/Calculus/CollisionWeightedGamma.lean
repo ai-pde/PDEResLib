@@ -36,12 +36,15 @@ open PhaseCalc
 
 /-! ### `µ^{1/2}` and constant families -/
 
+/-- `√(mu w)` is positive. -/
 theorem sqrtMu_pos (w : Vel 3) : 0 < √(mu w) :=
   Real.sqrt_pos.2 (maxwellian_pos one_pos (by norm_num) w)
 
+/-- `(fun w : Vel 3 => √(mu w))` is smooth. -/
 theorem contDiff_sqrtMu : ContDiff ℝ ∞ (fun w : Vel 3 => √(mu w)) := by
   rw [sqrt_mu_eq_gauss]; exact contDiff_const.mul (contDiff_gauss _)
 
+/-- `(fun w : Vel 3 => √(mu w))` is a Schwartz function. -/
 theorem isSchwartzFn_sqrtMu : IsSchwartzFn (fun w : Vel 3 => √(mu w)) := by
   rw [sqrt_mu_eq_gauss]; exact isSchwartzFn_const_mul (isSchwartzFn_gauss (by norm_num)) _
 
@@ -69,6 +72,7 @@ theorem isSchwartzFamily_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
 /-- `µ^{1/2} A` is a Schwartz family. -/
 def SF (A : PhaseFn) : Prop := IsSchwartzFamily (fun X w => √(mu w) * A X w)
 
+/-- The indicated slice of a Schwartz family belongs to the velocity test class. -/
 theorem sf_of_family {A : PhaseFn} (hA : IsSchwartzFamily A) : SF A :=
   IsSchwartzFamily.mul_bounded
     (IsSchwartzFamily.isBoundedFamily (isSchwartzFamily_const isSchwartzFn_sqrtMu)) hA
@@ -81,11 +85,14 @@ def gHat (Q : CollisionOperator) (A B : PhaseFn) : PhaseFn :=
 
 variable (Q : CollisionOperator)
 
+/-- If `SF A` and `SF B`, then `gHat Q A B` is jointly smooth. -/
 theorem sm_gHat {A B : PhaseFn} (hA : SF A) (hB : SF B) : Sm (gHat Q A B) := by
   have h1 : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => (√(mu p.2))⁻¹) :=
     (contDiff_sqrtMu.comp contDiff_snd).inv fun p => (sqrtMu_pos p.2).ne'
   exact h1.mul (Q.contDiff_collision hA hB)
 
+/-- If `G` is differentiable, then `fderiv ℝ (fun Y => G (Y, w)) X e` equals `fderiv ℝ G (X, w)
+(e, 0)`. -/
 theorem fderiv_slice_eq {G : Vel 3 × Vel 3 → ℝ} (hG : Differentiable ℝ G) (X w e : Vel 3) :
     fderiv ℝ (fun Y => G (Y, w)) X e = fderiv ℝ G (X, w) (e, 0) := by
   have hin : HasFDerivAt (fun Y : Vel 3 => (Y, w))
@@ -137,6 +144,8 @@ def pairSum (L : List (PhaseFn × PhaseFn)) : PhaseFn := (L.map fun p => gHat Q 
 def stepL (j : Fin 3) (L : List (PhaseFn × PhaseFn)) : List (PhaseFn × PhaseFn) :=
   L.flatMap fun p => [(pdX j p.1, p.2), (p.1, pdX j p.2)]
 
+/-- If `∀ p ∈ L, Sm p.1 ∧ Sm p.2 ∧ SF p.1 ∧ SF p.2`, then `dd (eX j) (pairSum Q L)` equals
+`pairSum Q (stepL j L)`. -/
 theorem dd_pairSum (j : Fin 3) (L : List (PhaseFn × PhaseFn))
     (hL : ∀ p ∈ L, Sm p.1 ∧ Sm p.2 ∧ SF p.1 ∧ SF p.2) :
     dd (eX j) (pairSum Q L) = pairSum Q (stepL j L) := by
@@ -164,8 +173,11 @@ theorem dd_pairSum (j : Fin 3) (L : List (PhaseFn × PhaseFn))
 /-- An abstract regularity class: closed under `∂_{Xⱼ}` with weight `+2`, smooth, with
 `µ^{1/2}`-Schwartz-family slices. -/
 structure IsCls (C : ℝ → PhaseFn → Prop) : Prop where
+  /-- For every `{a A}`, if `C a A`, then `A` is jointly smooth. -/
   sm : ∀ {a A}, C a A → Sm A
+  /-- For every `{a A}`, if `C a A`, then `SF A`. -/
   sf : ∀ {a A}, C a A → SF A
+  /-- For every `{a A} (j : Fin 3)`, if `C a A`, then `C (a + 2) (pdX j A)`. -/
   pdX : ∀ {a A} (j : Fin 3), C a A → C (a + 2) (pdX j A)
 
 /-- `∂^α_X Γ̂(A, B)` is a sum of `Γ̂(A', B')` with `A' ∈ C₁ a'`, `B' ∈ C₂ b'`,
@@ -288,6 +300,7 @@ theorem seminorm_slice_le {A : PhaseFn} (hA : Sm A) (X : Vel 3) (φ : 𝓢(Vel 3
         rw [Finset.mul_sum]; simp_rw [Real.norm_eq_abs, iteratedFDeriv_slice_basis hA X]
     _ ≤ ∑ r, M r := Finset.sum_le_sum fun r _ => hM r w
 
+/-- `sp s φ` is bounded above by `∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 φ`. -/
 theorem sp_le_sum (s : Finset (ℕ × ℕ)) (φ : 𝓢(Vel 3, ℝ)) :
     sp s φ ≤ ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 φ :=
   Seminorm.finset_sup_apply_le (Finset.sum_nonneg fun _ _ => apply_nonneg _ _) fun _ hi =>
@@ -296,6 +309,7 @@ theorem sp_le_sum (s : Finset (ℕ × ℕ)) (φ : 𝓢(Vel 3, ℝ)) :
 
 /-! ### The classes `SupReg`, `IsPhaseRegular` -/
 
+/-- The uniform phase regularity bounds imply the Schwartz-family bounds. -/
 theorem SupReg.isSchwartzFamily {a : ℝ} {A : PhaseFn} (hA : SupReg a A) :
     IsSchwartzFamily A := by
   refine isSchwartzFamily_of_pdXV hA.1 fun α β m X₀ => ?_
@@ -324,12 +338,16 @@ theorem SupReg.isSchwartzFamily {a : ℝ} {A : PhaseFn} (hA : SupReg a A) :
       _ ≤ C := h3
   exact Real.le_sqrt_of_sq_le h4
 
+/-- `pdXV (Pi.single j 1) 0 h` equals the spatial partial derivative of `h` in direction `j`. -/
 theorem pdXV_single (j : Fin 3) (h : PhaseFn) : pdXV (Pi.single j 1) 0 h = pdX j h := by
   fin_cases j <;> simp [pdXV]
 
+/-- `MI.abs (Pi.single j 1)` equals one. -/
 theorem abs_single (j : Fin 3) : MI.abs (Pi.single j 1) = 1 := by
   fin_cases j <;> simp [MI.abs]
 
+/-- A spatial derivative preserves uniform phase regularity with the weight exponent increased by
+two. -/
 theorem supReg_pdX {a : ℝ} {A : PhaseFn} (hA : SupReg a A) (j : Fin 3) :
     SupReg (a + 2) (pdX j A) := by
   have hS := hA.1
@@ -343,6 +361,9 @@ theorem supReg_pdX {a : ℝ} {A : PhaseFn} (hA : SupReg a A) (j : Fin 3) :
   convert this using 3
   push_cast; ring_nf
 
+/-- If `A` belongs to the phase regularity class of spatial weight exponent `a`, then the spatial
+partial derivative of `A` in direction `j` belongs to the phase regularity class of spatial weight
+exponent `a + 2`. -/
 theorem regular_pdX {a : ℝ} {A : PhaseFn} (hA : IsPhaseRegular a A) (j : Fin 3) :
     IsPhaseRegular (a + 2) (pdX j A) := by
   have h := regular_pdXV' hA (Pi.single j 1) 0
@@ -350,11 +371,13 @@ theorem regular_pdX {a : ℝ} {A : PhaseFn} (hA : IsPhaseRegular a A) (j : Fin 3
   rw [abs_single] at h
   simpa using h
 
+/-- The uniformly regular phase functions satisfy the closure axioms of the phase calculus. -/
 theorem isCls_supReg : IsCls SupReg where
   sm h := h.1
   sf h := sf_of_family h.isSchwartzFamily
   pdX j h := supReg_pdX h j
 
+/-- The weighted regular phase functions satisfy the closure axioms of the phase calculus. -/
 theorem isCls_regular : IsCls IsPhaseRegular where
   sm h := h.1
   sf h := sf_of_family h.isSchwartzFamily
@@ -400,6 +423,7 @@ def sobG (B : PhaseFn) (k : ℕ) (β : MI) (X : Vel 3) : ℝ≥0∞ :=
   ∑ T : Finset (Fin 3), ∫⁻ w, ENNReal.ofReal (bracket w ^ (2 * k) *
     pdXV 0 (β + cnt T.toList) B X w ^ 2)
 
+/-- If `B` is jointly smooth, then `sobG B k β` is measurable. -/
 theorem measurable_sobG {B : PhaseFn} (hB : Sm B) (k : ℕ) (β : MI) : Measurable (sobG B k β) := by
   refine Finset.measurable_sum _ fun T _ => ?_
   have hc : Continuous fun q : Vel 3 × Vel 3 => bracket q.2 ^ (2 * k) *
@@ -408,6 +432,8 @@ theorem measurable_sobG {B : PhaseFn} (hB : Sm B) (k : ℕ) (β : MI) : Measurab
     exact ((continuous_bracket.comp continuous_snd).pow _).mul (h2.continuous.pow 2)
   exact (hc.measurable.ennreal_ofReal).lintegral_prod_right'
 
+/-- If `B` belongs to the phase regularity class of spatial weight exponent `b`, then `∫⁻ X,
+ENNReal.ofReal (bracket X ^ b) * sobG B k β X` is finite. -/
 theorem lintegral_sobG_lt_top {b : ℝ} {B : PhaseFn} (hB : IsPhaseRegular b B) (k : ℕ) (β : MI) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ b) * sobG B k β X < ⊤ := by
   have hBS : Sm B := hB.1
@@ -434,6 +460,7 @@ theorem lintegral_sobG_lt_top {b : ℝ} {B : PhaseFn} (hB : IsPhaseRegular b B) 
   rw [← ENNReal.ofReal_mul (Real.rpow_nonneg (bracket_pos X).le _)]
   congr 1; ring
 
+/-- `(∑ i ∈ S, x i) ^ 2` is bounded above by `S.card * ∑ i ∈ S, x i ^ 2`. -/
 theorem sq_sum_le_card {ι : Type*} (S : Finset ι) (x : ι → ℝ) :
     (∑ i ∈ S, x i) ^ 2 ≤ S.card * ∑ i ∈ S, x i ^ 2 := sq_sum_le_card_mul_sum_sq
 
@@ -519,12 +546,15 @@ theorem sp_regular {b : ℝ} {B : PhaseFn} (hB : IsPhaseRegular b B) (s : Finset
 
 /-! ### The weighted bound for one `Γ̂` term -/
 
+/-- Assume `0 ≤ a`, `0 ≤ b`, and `0 ≤ c`. Then the nonnegative extended-real value of `a * b * c *
+d` equals `ENNReal.ofReal a * ENNReal.ofReal b * ENNReal.ofReal c * ENNReal.ofReal d`. -/
 theorem ofReal_mul4 {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
     ENNReal.ofReal (a * b * c * d) =
       ENNReal.ofReal a * ENNReal.ofReal b * ENNReal.ofReal c * ENNReal.ofReal d := by
   rw [ENNReal.ofReal_mul (mul_nonneg (mul_nonneg ha hb) hc), ENNReal.ofReal_mul
     (mul_nonneg ha hb), ENNReal.ofReal_mul ha]
 
+/-- `∫⁻ w : Vel 3, ENNReal.ofReal (4 * (1 + ‖w‖) ^ (-(4 : ℝ)))` is finite. -/
 theorem lintegral_bracket_inv_four : ∫⁻ w : Vel 3, ENNReal.ofReal (4 * (1 + ‖w‖) ^ (-(4 : ℝ))) <
     ⊤ := by
   have h := finite_integral_one_add_norm (E := Vel 3) (μ := volume) (r := 4)
@@ -622,6 +652,8 @@ theorem gHat_term_fin {a b : ℝ} {A B : PhaseFn} (hA : SupReg a A) (hB : IsPhas
 
 /-! ### Assembly -/
 
+/-- If `f` is jointly smooth, then `iteratedFDeriv ℝ n (f X) w (fun k => EuclideanSpace.single (r
+k) (1 : ℝ))` equals `ddL ((List.ofFn r).map eV) f X w`. -/
 theorem iteratedFDeriv_slice_eq_ddL (X : Vel 3) {n : ℕ} (r : Fin n → Fin 3) {f : PhaseFn}
     (hf : Sm f) (w : Vel 3) :
     iteratedFDeriv ℝ n (f X) w (fun k => EuclideanSpace.single (r k) (1 : ℝ)) =
@@ -631,6 +663,8 @@ theorem iteratedFDeriv_slice_eq_ddL (X : Vel 3) {n : ℕ} (r : Fin n → Fin 3) 
   conv_rhs => rw [← h0]
   rw [ddL_eV_pdXV hf, zero_add]
 
+/-- If `f` is jointly smooth, then the absolute value of `ddL (t.map eV) f X w` is bounded above
+by the norm of `iteratedFDeriv ℝ t.length (f X) w`. -/
 theorem abs_ddL_eV_le {f : PhaseFn} (hf : Sm f) (t : List (Fin 3)) (X w : Vel 3) :
     |ddL (t.map eV) f X w| ≤ ‖iteratedFDeriv ℝ t.length (f X) w‖ := by
   conv_lhs => rw [← List.ofFn_get t]
@@ -640,6 +674,7 @@ theorem abs_ddL_eV_le {f : PhaseFn} (hf : Sm f) (t : List (Fin 3)) (X w : Vel 3)
     fun k _ => ?_)
   rw [PiLp.norm_single, norm_one]
 
+/-- If `∀ g ∈ L, Sm g`, then `ddL l L.sum` equals `(L.map (ddL l)).sum`. -/
 theorem ddL_list_sum {L : List PhaseFn} (hL : ∀ g ∈ L, Sm g) (l : List (Vel 3 × Vel 3)) :
     ddL l L.sum = (L.map (ddL l)).sum := by
   induction l with
@@ -649,6 +684,7 @@ theorem ddL_list_sum {L : List PhaseFn} (hL : ∀ g ∈ L, Sm g) (l : List (Vel 
       obtain ⟨g', hg', rfl⟩ := List.mem_map.1 hg; exact (hL g' hg').ddLs l), List.map_map]
     rfl
 
+/-- `(L.map g).sum` expands as the sum `∑ i : Fin L.length, g (L.get i)`. -/
 theorem list_sum_eq_fin {α' β' : Type*} [AddCommMonoid β'] (L : List α') (g : α' → β') :
     (L.map g).sum = ∑ i : Fin L.length, g (L.get i) := by
   conv_lhs => rw [← List.ofFn_get L]

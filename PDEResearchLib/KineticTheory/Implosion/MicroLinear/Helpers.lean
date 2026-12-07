@@ -31,6 +31,7 @@ def CollisionOperator.theta (Q : CollisionOperator) : ℝ := 3 / Q.gain
 
 /-! ### Helpers: the `k = 0` norms, `⟨X⟩`, the `Λ`-gain and Hölder interpolation -/
 
+/-- `miPairs 0` equals `{((0 : MI), (0 : MI))}`. -/
 theorem miPairs_zero_ml : miPairs 0 = {((0 : MI), (0 : MI))} := by
   ext ⟨a, b⟩
   simp only [miPairs, Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and,
@@ -42,6 +43,7 @@ theorem miPairs_zero_ml : miPairs 0 = {((0 : MI), (0 : MI))} := by
   · rintro ⟨rfl, rfl⟩
     exact ⟨⟨(0, 0), rfl, rfl⟩, by simp [MI.abs]⟩
 
+/-- `pdXV 0 0 g` equals `g`. -/
 theorem pdXV_zero_ml (g : PhaseFn) : pdXV 0 0 g = g := by simp [pdXV]
 
 /-- `|∫ w ∫ F| ≤ ∫⁻ w ∫⁻ |F|` for a nonnegative weight `w`. -/
@@ -98,26 +100,33 @@ namespace Background
 
 variable (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
 
+/-- `yCoeff 1 0 0 0` equals one. -/
 theorem yCoeff_zero_ml : yCoeff 1 0 0 0 = 1 := by simp [yCoeff, FMAux.miabs_zero, MI.fact]
 
+/-- `B.YkInner Wt s 1 0 η f g` is the integral `∫ X, bracket X ^ η * ∫ V, f X V * g X V`. -/
 theorem YkInner_zero_ml (s η : ℝ) (f g : PhaseFn) :
     B.YkInner Wt s 1 0 η f g = ∫ X, bracket X ^ η * ∫ V, f X V * g X V := by
   simp [YkInner, miPairs_zero_ml, yCoeff_zero_ml, FMAux.Dab_zero]
 
+/-- `B.YkNormSq Wt s 1 0 η g` equals `YNormSq η g`. -/
 theorem YkNormSq_zero_ml (s η : ℝ) (g : PhaseFn) : B.YkNormSq Wt s 1 0 η g = YNormSq η g := by
   simp [YkNormSq, miPairs_zero_ml, yCoeff_zero_ml, FMAux.Dab_zero]
 
+/-- `B.YkLamNormSq Q Wt s 1 0 η g` equals `B.YLamNormSq Q s η g`. -/
 theorem YkLamNormSq_zero_ml (s η : ℝ) (g : PhaseFn) :
     B.YkLamNormSq Q Wt s 1 0 η g = B.YLamNormSq Q s η g := by
   simp [YkLamNormSq, miPairs_zero_ml, yCoeff_zero_ml, FMAux.Dab_zero]
 
+/-- `B.Cs s` is continuous. -/
 theorem continuous_Cs_ml (s : ℝ) : Continuous (B.Cs s) := by
   have h1 := B.P.contDiff_sound.continuous
   have h2 := B.contDiff_χ.continuous
   unfold Cs; fun_prop
 
+/-- `B.Ubar` is continuous. -/
 theorem continuous_Ubar_ml : Continuous B.Ubar := B.P.contDiff_vel.continuous
 
+/-- `fun p : Vel 3 × Vel 3 => B.Lam Q s p.1 p.2` is continuous. -/
 theorem continuous_Lam_ml (s : ℝ) : Continuous fun p : Vel 3 × Vel 3 => B.Lam Q s p.1 p.2 := by
   have hC := B.continuous_Cs_ml s
   have hU := B.continuous_Ubar_ml
@@ -128,6 +137,7 @@ theorem continuous_Lam_ml (s : ℝ) : Continuous fun p : Vel 3 × Vel 3 => B.Lam
     exact ((hC.comp continuous_fst).inv₀ fun p => (B.Cs_pos s p.1).ne').smul
       (continuous_snd.sub (hU.comp continuous_fst))
 
+/-- `B.Lam Q s X V` is nonnegative. -/
 theorem Lam_nonneg_ml (s : ℝ) (X V : Vel 3) : 0 ≤ B.Lam Q s X V := by
   unfold Lam
   exact mul_nonneg (Real.rpow_nonneg (B.Cs_pos s X).le _) (Real.rpow_nonneg (bracket_pos _).le _)
@@ -187,14 +197,18 @@ theorem norm_clm_sq_le (L : Vel 3 →L[ℝ] ℝ) :
     sq_nonneg (|L (EuclideanSpace.single 1 1)| - |L (EuclideanSpace.single 2 1)|),
     sq_nonneg (|L (EuclideanSpace.single 0 1)| - |L (EuclideanSpace.single 2 1)|)]
 
+/-- `pdXV 0 (Pi.single i 1) g` equals the velocity partial derivative of `g` in direction `i`. -/
 theorem pdXV_single_ml (i : Fin 3) (g : PhaseFn) : pdXV 0 (Pi.single i 1) g = pdV i g := by
   fin_cases i <;> simp [pdXV]
 
 /-! ### Helpers: finiteness and interpolation of the `k = 0` norms -/
 
+/-- If `0 ≤ a`, then `√a ^ (2 * p)` equals `a ^ p`. -/
 theorem sqrt_rpow_two_mul {a : ℝ} (ha : 0 ≤ a) (p : ℝ) : √a ^ (2 * p) = a ^ p := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_mul ha]; ring_nf
 
+/-- If `fun p : Vel 3 × Vel 3 => g p.1 p.2` is continuous, then the uncurried form of `fun X V =>
+ENNReal.ofReal (g X V ^ 2)` is measurable. -/
 theorem measurable_ofReal_sq {g : PhaseFn} (hg : Continuous fun p : Vel 3 × Vel 3 => g p.1 p.2) :
     Measurable (Function.uncurry fun X V => ENNReal.ofReal (g X V ^ 2)) :=
   ENNReal.measurable_ofReal.comp (hg.pow 2).measurable
@@ -215,9 +229,11 @@ namespace Background
 
 variable (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
 
+/-- `B.YkNorm Wt s ν k η g` is nonnegative. -/
 theorem YkNorm_nonneg_ml (s ν : ℝ) (k : ℕ) (η : ℝ) (g : PhaseFn) : 0 ≤ B.YkNorm Wt s ν k η g :=
   Real.sqrt_nonneg _
 
+/-- `B.YkLamNorm Q Wt s ν k η g` is nonnegative. -/
 theorem YkLamNorm_nonneg_ml (s ν : ℝ) (k : ℕ) (η : ℝ) (g : PhaseFn) :
     0 ≤ B.YkLamNorm Q Wt s ν k η g :=
   Real.sqrt_nonneg _
@@ -531,12 +547,15 @@ theorem IsRegularFamily.isPhaseRegular {η : ℝ} {g : ℝ → PhaseFn} (hg : Is
       iteratedDeriv 0 (fun τ => pdXV α β (g τ) X V) τ ^ 2)) s ⟨neg_abs_le s, le_abs_self s⟩)
   simp
 
+/-- The spatial partial derivative of `(0 : PhaseFn)` in direction `i` vanishes. -/
 theorem pdX_zero_ml (i : Fin 3) : pdX i (0 : PhaseFn) = 0 := by
   funext X V; simp [pdX]
 
+/-- The velocity partial derivative of `(0 : PhaseFn)` in direction `i` vanishes. -/
 theorem pdV_zero_ml (i : Fin 3) : pdV i (0 : PhaseFn) = 0 := by
   funext X V; simp [pdV]
 
+/-- `pdXV α β (0 : PhaseFn)` vanishes. -/
 theorem pdXV_zero_fn_ml (α β : MI) : pdXV α β (0 : PhaseFn) = 0 := by
   simp only [pdXV, Function.iterate_fixed (pdX_zero_ml _), Function.iterate_fixed (pdV_zero_ml _)]
 
@@ -1224,6 +1243,7 @@ end Background
 def ddPoly (b0 : ℝ) (b1 : Vel 3) (b2 : ℝ) (b3 : Vel 3) (B4 : Vel 3 →L[ℝ] Vel 3) (u : Vel 3) : ℝ :=
   b0 + ⟪b1, u⟫ + b2 * ‖u‖ ^ 2 + ‖u‖ ^ 2 * ⟪b3, u⟫ + ⟪u, B4 u⟫
 
+/-- `ddPoly b0 b1 b2 b3 B4` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_ddPoly (b0 : ℝ) (b1 : Vel 3) (b2 : ℝ) (b3 : Vel 3) (B4 : Vel 3 →L[ℝ] Vel 3) :
     PolyGrowth (ddPoly b0 b1 b2 b3 B4) := by
   unfold ddPoly

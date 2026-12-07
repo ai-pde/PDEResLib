@@ -214,6 +214,7 @@ def fmL (i : Fin 5) : (Vel 3 × ℝ × ℝ) →L[ℝ] ℝ :=
       map_add' := fun a b => by fin_cases i <;> simp [fmCoef] <;> ring
       map_smul' := fun c a => by fin_cases i <;> simp [fmCoef] <;> ring }
 
+/-- `fmL i w` equals `fmCoef w i`. -/
 theorem fmL_apply (i : Fin 5) (w : Vel 3 × ℝ × ℝ) : fmL i w = fmCoef w i := rfl
 
 /-- `Σᵢ cᵢ(w)² = (5/3)(|w₁|² + w₂² + (3/2) w₃²)`. -/
@@ -254,9 +255,12 @@ def En (Wt : SpatialWeight) (m : ℕ) (u : Vel 3 → ℝ) (X : Vel 3) : ℝ :=
   ∑ j ∈ Finset.range (m + 1), ∑ r : Fin j → Fin 3,
     (Wt.φ X ^ j * PhaseCalc.dXL (List.ofFn r) u X) ^ 2
 
+/-- `En Wt m u X` is nonnegative. -/
 theorem En_nonneg (Wt : SpatialWeight) (m : ℕ) (u : Vel 3 → ℝ) (X : Vel 3) : 0 ≤ En Wt m u X :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- If `t.length ≤ m`, then `(Wt.φ X ^ t.length * PhaseCalc.dXL t u X) ^ 2` is bounded above by
+`En Wt m u X`. -/
 theorem le_En (Wt : SpatialWeight) {m : ℕ} (u : Vel 3 → ℝ) (X : Vel 3) {t : List (Fin 3)}
     (ht : t.length ≤ m) : (Wt.φ X ^ t.length * PhaseCalc.dXL t u X) ^ 2 ≤ En Wt m u X := by
   have h1 : (Wt.φ X ^ t.length * PhaseCalc.dXL t u X) ^ 2 ≤ ∑ r : Fin t.length → Fin 3,
@@ -270,6 +274,7 @@ theorem le_En (Wt : SpatialWeight) {m : ℕ} (u : Vel 3 → ℝ) (X : Vel 3) {t 
     (Wt.φ X ^ j * PhaseCalc.dXL (List.ofFn r) u X) ^ 2)
     (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_range.2 (by omega))
 
+/-- If `u` is smooth, then `En Wt m u` is continuous. -/
 theorem continuous_En (Wt : SpatialWeight) (m : ℕ) {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) :
     Continuous (En Wt m u) := by
   unfold En
@@ -314,13 +319,17 @@ namespace FMAux
 /-- The coefficients `wᵢ = cᵢ(W)` of `F_M(W) = Σᵢ wᵢ Φᵢ`. -/
 def wc (W : MacroField) (i : Fin 5) : Vel 3 → ℝ := fun X => fmCoef (W X) i
 
+/-- If `W` is smooth, then `wc W i` is smooth. -/
 theorem contDiff_wc {W : MacroField} (hW : ContDiff ℝ ∞ W) (i : Fin 5) :
     ContDiff ℝ ∞ (wc W i) := (fmL i).contDiff.comp hW
 
+/-- `B'.FM s W` is given pointwise by `fun X V => ∑ i, PhaseCalc.mulX (wc W i) (B'.basis i s) X
+V`. -/
 theorem FM_eq_mulX (B' : Background) (s : ℝ) (W : MacroField) :
     B'.FM s W = fun X V => ∑ i, PhaseCalc.mulX (wc W i) (B'.basis i s) X V :=
   funext fun X => funext fun V => B'.FM_eq_sum s W X V
 
+/-- If `W` is smooth, then `B'.FM s W` is jointly smooth. -/
 theorem sm_FM (B' : Background) (s : ℝ) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     PhaseCalc.Sm (B'.FM s W) := by
   rw [FM_eq_mulX]
@@ -590,6 +599,8 @@ end FMAux
 
 namespace FMAux
 
+/-- If `m ≤ m'`, then `∑ p` belongs to `miPairs m, ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 F X V
+^ 2) ≤ ∑ p ∈ miPairs m', ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 F X V ^ 2)`. -/
 theorem Ssum_mono (B' : Background) (Wt : SpatialWeight) (s : ℝ) (F : PhaseFn) (X : Vel 3)
     {m m' : ℕ} (h : m ≤ m') :
     ∑ p ∈ miPairs m, ∫⁻ V, ENNReal.ofReal (B'.Dab Wt s p.1 p.2 F X V ^ 2) ≤
@@ -697,6 +708,8 @@ end FMAux
 
 namespace FMAux
 
+/-- If `W` is smooth, then `topPair (2 * k) W W X` equals `3 / 5 * ∑ i, lapIter k (wc W i) X ^ 2`.
+-/
 theorem topPair_eq {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ) (X : Vel 3) :
     topPair (2 * k) W W X = 3 / 5 * ∑ i, lapIter k (wc W i) X ^ 2 := by
   have h1 : lapIter k (fun Y => (W Y).1) = fun Y => (lapIter k W Y).1 :=
@@ -713,12 +726,14 @@ theorem topPair_eq {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ) (X : Vel
     h1, h2, h3, real_inner_self_eq_norm_sq, hw, sum_fmCoef_sq]
   ring
 
+/-- `macroPair id id W W X` equals `3 / 5 * ∑ i, wc W i X ^ 2`. -/
 theorem macroPair_eq (W : MacroField) (X : Vel 3) :
     macroPair id id W W X = 3 / 5 * ∑ i, wc W i X ^ 2 := by
   have : ∀ i, wc W i X = fmCoef (W X) i := fun i => rfl
   simp only [macroPair, id, real_inner_self_eq_norm_sq, this, sum_fmCoef_sq]
   ring
 
+/-- If `W` is smooth, then the iterated Laplacian of `wc W i` at order `k` is smooth. -/
 theorem contDiff_lapIter_wc {W : MacroField} (hW : ContDiff ℝ ∞ W) (k : ℕ) (i : Fin 5) :
     ContDiff ℝ ∞ (lapIter k (wc W i)) := LapAux.contDiff_lapIter (contDiff_wc hW i) k
 

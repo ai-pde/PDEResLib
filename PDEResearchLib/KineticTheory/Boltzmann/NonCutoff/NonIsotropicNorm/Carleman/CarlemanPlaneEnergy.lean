@@ -16,7 +16,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 
 /-- The model Carleman energy with the transverse variable integrated

@@ -130,11 +130,19 @@ data, finite horizon, no continuity at `t = 0`, continuous `u_xx`) and from
 Reference: `Heat.IsHeatDirichletDataClassical1D`
 (`PDE/Basics/Heat/HeatDirichletDataClassical1D.lean`, lines 214–220). -/
 structure IsHeatDirichletDataClassical1D (L : ℝ) (f g h : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `(fun p : ℝ × ℝ => u p.1 p.2)` is continuous on `Icc 0 L ×ˢ Ici 0`. -/
   cont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (Icc 0 L ×ˢ Ici 0)
+  /-- For every `x ∈ Ioo 0 L`, for every `t : ℝ`, if `t` is positive, then the map `fun y => u y
+  t` is twice continuously differentiable at `x`. -/
   space : ∀ x ∈ Ioo 0 L, ∀ t : ℝ, 0 < t → ContDiffAt ℝ 2 (fun y => u y t) x
+  /-- For every `x ∈ Ioo 0 L`, for every `t : ℝ`, if `t` is positive, then the derivative of `u x`
+  at `t` is `deriv (deriv (fun y => u y t)) x`. -/
   time : ∀ x ∈ Ioo 0 L, ∀ t : ℝ, 0 < t → HasDerivAt (u x) (deriv (deriv (fun y => u y t)) x) t
+  /-- For every `x ∈ Icc 0 L`, `u x 0` equals `f x`. -/
   init : ∀ x ∈ Icc 0 L, u x 0 = f x
+  /-- For every `t : ℝ`, if `t` is nonnegative, then `u 0 t` equals `g t`. -/
   left : ∀ t : ℝ, 0 ≤ t → u 0 t = g t
+  /-- For every `t : ℝ`, if `t` is nonnegative, then `u L t` equals `h t`. -/
   right : ∀ t : ℝ, 0 ≤ t → u L t = h t
 
 namespace IsHeatDirichletDataClassical1D

@@ -41,14 +41,18 @@ the ball of radius `2`. -/
 structure Cutoff where
   /-- The underlying function. -/
   toFun : V → ℝ
+  /-- `toFun` is smooth. -/
   contDiff : ContDiff ℝ ∞ toFun
+  /-- For every `ξ : V`, if the norm of `ξ` is bounded above by `1`, then `toFun ξ` equals one. -/
   eq_one : ∀ ξ : V, ‖ξ‖ ≤ 1 → toFun ξ = 1
+  /-- For every `ξ : V`, if `2` is bounded above by the norm of `ξ`, then `toFun ξ` vanishes. -/
   eq_zero : ∀ ξ : V, 2 ≤ ‖ξ‖ → toFun ξ = 0
 
 variable {V}
 
 namespace Cutoff
 
+/-- Elements of `Cutoff V` can be evaluated as functions of type `V → ℝ`. -/
 instance : CoeFun (Cutoff V) fun _ => V → ℝ := ⟨Cutoff.toFun⟩
 
 /-- Dyadic cutoffs exist (a smooth bump with radii `1` and `2`). -/
@@ -64,19 +68,23 @@ variable (χ : Cutoff V)
 /-- The low-frequency cutoff `χ(2^{-N} ξ)`. -/
 def low (N : ℕ) (ξ : V) : ℝ := χ (((2 : ℝ) ^ N)⁻¹ • ξ)
 
+/-- The norm of `((2 : ℝ) ^ N)⁻¹ • ξ` equals `‖ξ‖ / 2 ^ N`. -/
 theorem norm_inv_two_pow_smul (N : ℕ) (ξ : V) :
     ‖((2 : ℝ) ^ N)⁻¹ • ξ‖ = ‖ξ‖ / 2 ^ N := by
   rw [norm_smul, norm_inv, norm_pow, Real.norm_two, div_eq_inv_mul]
 
+/-- If `‖ξ‖ ≤ 2 ^ N`, then `χ.low N ξ` equals one. -/
 theorem low_eq_one {N : ℕ} {ξ : V} (h : ‖ξ‖ ≤ 2 ^ N) : χ.low N ξ = 1 :=
   χ.eq_one _ (by rw [norm_inv_two_pow_smul, div_le_one (by positivity)]; exact h)
 
+/-- If `2 ^ (N + 1) ≤ ‖ξ‖`, then `χ.low N ξ` vanishes. -/
 theorem low_eq_zero {N : ℕ} {ξ : V} (h : 2 ^ (N + 1) ≤ ‖ξ‖) : χ.low N ξ = 0 :=
   χ.eq_zero _ (by
     rw [norm_inv_two_pow_smul, le_div_iff₀ (by positivity)]
     calc 2 * 2 ^ N = 2 ^ (N + 1) := by ring
       _ ≤ ‖ξ‖ := h)
 
+/-- `χ.low N` is smooth. -/
 theorem contDiff_low (N : ℕ) : ContDiff ℝ ∞ (χ.low N) :=
   χ.contDiff.comp (contDiff_const_smul _)
 
@@ -87,8 +95,10 @@ def block : ℕ → V → ℝ
   | 0 => χ.low 0
   | j + 1 => fun ξ => χ.low (j + 1) ξ - χ.low j ξ
 
+/-- `χ.block 0` equals `χ.low 0`. -/
 theorem block_zero : χ.block 0 = χ.low 0 := rfl
 
+/-- `χ.block (j + 1) ξ` equals `χ.low (j + 1) ξ - χ.low j ξ`. -/
 theorem block_succ (j : ℕ) (ξ : V) : χ.block (j + 1) ξ = χ.low (j + 1) ξ - χ.low j ξ := rfl
 
 /-- **Telescoping**: `∑_{j ≤ N} block j = low N`. -/
@@ -97,6 +107,7 @@ theorem sum_range_block (N : ℕ) (ξ : V) : ∑ j ∈ range (N + 1), χ.block j
   | zero => simp [block_zero]
   | succ N ih => rw [sum_range_succ, ih, block_succ]; ring
 
+/-- `χ.block j` is smooth. -/
 theorem contDiff_block (j : ℕ) : ContDiff ℝ ∞ (χ.block j) := by
   cases j with
   | zero => exact χ.contDiff_low 0
@@ -121,6 +132,7 @@ theorem block_succ_eq_zero_of_le {j : ℕ} {ξ : V} (h : ‖ξ‖ ≤ 2 ^ j) :
 theorem norm_lt_of_block_ne_zero {j : ℕ} {ξ : V} (h : χ.block j ξ ≠ 0) : ‖ξ‖ < 2 ^ (j + 1) :=
   lt_of_not_ge fun h' => h (χ.block_eq_zero_of_le h')
 
+/-- If `1 ≤ j` and `χ.block j ξ ≠ 0`, then `2 ^ (j - 1)` is strictly less than the norm of `ξ`. -/
 theorem lt_norm_of_block_ne_zero {j : ℕ} {ξ : V} (hj : 1 ≤ j) (h : χ.block j ξ ≠ 0) :
     2 ^ (j - 1) < ‖ξ‖ := by
   obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
@@ -172,9 +184,12 @@ theorem block_mul_sum_window (χ' : Cutoff V) (k : ℕ) (ξ : V) :
   · rw [χ.sum_window_eq_one (χ'.norm_lt_of_block_ne_zero h)
       (fun hk => χ'.lt_norm_of_block_ne_zero hk h), mul_one]
 
+/-- `j` belongs to `window k` if and only if `k` is bounded above by `j + 1` and `j` is bounded
+above by `k + 1`. -/
 theorem mem_window_iff {k j : ℕ} : j ∈ window k ↔ k ≤ j + 1 ∧ j ≤ k + 1 := by
   simp only [window, Finset.mem_Icc]; omega
 
+/-- `(window k).card` is bounded above by `3`. -/
 theorem card_window_le (k : ℕ) : (window k).card ≤ 3 := by
   simp only [window, Nat.card_Icc]; omega
 
@@ -196,6 +211,8 @@ theorem block_mul_block_eq_zero_of_notMem_window {i j : ℕ} (h : j ∉ window i
 /-- The dyadic weight `2^{js}`. -/
 def weight (s : ℝ) (j : ℕ) : ℝ≥0∞ := ENNReal.ofReal ((2 : ℝ) ^ (s * j))
 
+/-- If `j ∈ window k`, then `weight s k` is bounded above by `ENNReal.ofReal ((2 : ℝ) ^ |s|) *
+weight s j`. -/
 theorem weight_le_of_mem_window {s : ℝ} {k j : ℕ} (hj : j ∈ window k) :
     weight s k ≤ ENNReal.ofReal ((2 : ℝ) ^ |s|) * weight s j := by
   rw [weight, weight, ← ENNReal.ofReal_mul (by positivity)]
@@ -215,12 +232,15 @@ theorem weight_le_of_mem_window {s : ℝ} {k j : ℕ} (hj : j ∈ window k) :
       _ = |s| := mul_one _
   linarith
 
+/-- `weight (s + t) j` equals `weight s j * weight t j`. -/
 theorem weight_add (s t : ℝ) (j : ℕ) : weight (s + t) j = weight s j * weight t j := by
   rw [weight, weight, weight, ← ENNReal.ofReal_mul (by positivity), ← Real.rpow_add two_pos,
     add_mul]
 
+/-- `weight 0 j` equals one. -/
 theorem weight_zero (j : ℕ) : weight 0 j = 1 := by simp [weight]
 
+/-- If `s₁ ≤ s₂`, then `weight s₁ j` is bounded above by `weight s₂ j`. -/
 theorem weight_mono {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (j : ℕ) : weight s₁ j ≤ weight s₂ j :=
   ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_exponent_le (by norm_num)
     (mul_le_mul_of_nonneg_right h (Nat.cast_nonneg j)))
@@ -235,12 +255,14 @@ theorem weight_mul_weight_neg (ℓ : ℝ) (j : ℕ) : weight ℓ j * weight (-�
 
 variable [FiniteDimensional ℝ V]
 
+/-- `(fun ξ : V => (χ.low N ξ : ℂ))` has compact support. -/
 theorem hasCompactSupport_low (N : ℕ) :
     HasCompactSupport (fun ξ : V => (χ.low N ξ : ℂ)) :=
   HasCompactSupport.intro (isCompact_closedBall (0 : V) (2 ^ (N + 1))) fun ξ hξ => by
     rw [mem_closedBall_zero_iff, not_le] at hξ
     simp [χ.low_eq_zero hξ.le]
 
+/-- `(fun ξ : V => (χ.block j ξ : ℂ))` has compact support. -/
 theorem hasCompactSupport_block (j : ℕ) :
     HasCompactSupport (fun ξ : V => (χ.block j ξ : ℂ)) :=
   HasCompactSupport.intro (isCompact_closedBall (0 : V) (2 ^ (j + 1))) fun ξ hξ => by
@@ -256,8 +278,10 @@ def blockSchwartz (j : ℕ) : 𝓢(V, ℂ) :=
   (χ.hasCompactSupport_block j).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (χ.contDiff_block j))
 
+/-- `χ.lowSchwartz N ξ` equals `χ.low N ξ`. -/
 @[simp] theorem lowSchwartz_apply (N : ℕ) (ξ : V) : χ.lowSchwartz N ξ = χ.low N ξ := rfl
 
+/-- `χ.blockSchwartz j ξ` equals `χ.block j ξ`. -/
 @[simp] theorem blockSchwartz_apply (j : ℕ) (ξ : V) : χ.blockSchwartz j ξ = χ.block j ξ := rfl
 
 end Cutoff

@@ -37,8 +37,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
+/-- The continuous linear inclusion obtained by composing the projection `P` with `I`. -/
 private def composePolynomialInclusion {E V Y : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedSpace ℂ V]
@@ -63,6 +66,7 @@ def projectedPolynomialInput (m₀ : ℝ≥0) (k : ℝ) (A : Finset (Fin 3 → �
     WeightedJet.inclusion (by norm_num) (le_add_of_nonneg_right (by positivity))
   exact composePolynomialInclusion P I (fun _ _ => rfl) (fun _ _ => rfl)
 
+/-- Restriction of a continuous real functional by precomposition with `P`. -/
 private def restrictPolynomialDual {E V : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V]
     (P : E →L[ℝ] V) : StrongDual ℝ V →L[ℝ] StrongDual ℝ E :=

@@ -14,6 +14,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- The Fourier-localized Schwartz projection preserves reality and has Fourier support inside the
+specified radius in the sense of pointwise vanishing outside it. -/
 private theorem real_schwartz_projection_support
     (m : 𝓢(Vel 3, ℂ)) (hm : ∀ ξ, m (-ξ) = star (m ξ))
     (f : 𝓢(Vel 3, ℂ)) (hf : ∀ v, (f v).im = 0) {R : ℝ}
@@ -28,6 +30,8 @@ private theorem real_schwartz_projection_support
     FourierTransform.fourier_fourierInv_eq,
     SchwartzMap.smulLeftCLM_apply_apply m.hasTemperateGrowth, hz, zero_smul]
 
+/-- If `∀ v, χ (-v) = χ v`, then `(∀ i ξ, χ.low i (-ξ) = χ.low i ξ)` and `(∀ i ξ, χ.block i (-ξ) =
+χ.block i ξ)`. -/
 private theorem low_and_block_even (χ : Besov.Cutoff (Vel 3)) (hχ : ∀ v, χ (-v) = χ v) :
     (∀ i ξ, χ.low i (-ξ) = χ.low i ξ) ∧ (∀ i ξ, χ.block i (-ξ) = χ.block i ξ) := by
   have hlo (i : ℕ) (ξ : Vel 3) : χ.low i (-ξ) = χ.low i ξ := by
@@ -39,6 +43,8 @@ private theorem low_and_block_even (χ : Besov.Cutoff (Vel 3)) (hχ : ∀ v, χ 
   | zero => exact hlo 0 ξ
   | succ i => simp only [Besov.Cutoff.block_succ, hlo]
 
+/-- The $L^{p}$ seminorm of `f.postcompCLM Complex.reCLM` for `volume` is bounded above by the
+$L^{p}$ seminorm of `f` for `volume`. -/
 private theorem eLpNorm_schwartz_re_le (f : 𝓢(Vel 3, ℂ)) (p : ℝ≥0∞) :
     eLpNorm (f.postcompCLM Complex.reCLM) p volume ≤ eLpNorm f p volume :=
   eLpNorm_mono_ae (ae_of_all _ fun v => Complex.abs_re_le_norm (f v))

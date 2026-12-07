@@ -45,12 +45,15 @@ theorem lintegral_le_rpow_mul_measure {α : Type*} [MeasurableSpace α] {μ : Me
 /-- The De Giorgi levels `k_j = 1 − 2⁻ʲ`. -/
 def dgLevel (j : ℕ) : ℝ := 1 - (1 / 2 : ℝ) ^ j
 
+/-- The De Giorgi truncation levels are nonnegative. -/
 theorem dgLevel_nonneg (j : ℕ) : 0 ≤ dgLevel j :=
   sub_nonneg.mpr (pow_le_one₀ (by norm_num) (by norm_num))
 
+/-- The increment from level `j` to level `j + 1` is `(1 / 2 : ℝ) ^ (j + 1)`. -/
 theorem dgLevel_succ_sub (j : ℕ) : dgLevel (j + 1) - dgLevel j = (1 / 2 : ℝ) ^ (j + 1) := by
   simp only [dgLevel, pow_succ]; ring
 
+/-- The De Giorgi truncation levels increase with the iteration index. -/
 theorem dgLevel_mono {i j : ℕ} (h : i ≤ j) : dgLevel i ≤ dgLevel j :=
   sub_le_sub_left (pow_le_pow_of_le_one (by norm_num) (by norm_num) h) 1
 

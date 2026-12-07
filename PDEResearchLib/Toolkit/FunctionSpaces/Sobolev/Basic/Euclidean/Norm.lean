@@ -119,6 +119,7 @@ namespace WkpSpace
 
 variable [Fact (1 ≤ p)]
 
+/-- If `p ≠ ∞`, then `p.toReal` is nonzero. -/
 private theorem toReal_ne_zero (hp : p ≠ ∞) : p.toReal ≠ 0 :=
   ENNReal.toReal_ne_zero.2 ⟨(zero_lt_one.trans_le Fact.out).ne', hp⟩
 
@@ -133,6 +134,9 @@ private theorem norm_rpow_eq_sum_integral (hp : p ≠ ∞) (u : WkpSpace μ Ω p
   rw [← lpNorm_rpow_eq_integral hm.1 (zero_lt_one.trans_le Fact.out).ne' hp, Lp.norm_def,
     eLpNorm_congr_ae (coeFn_derivLp _ _ u), toReal_eLpNorm hm.1]
 
+/-- If `p ≠ ∞` and `j ≤ k`, then `lpNorm (fun x => weakIteratedFDeriv μ Ω j u x fun m =>
+EuclideanSpace.single (s m) 1) p (μ.restrict Ω) ^ p.toReal` is the integral `∫ x in Ω,
+‖weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1‖ ^ p.toReal ∂μ`. -/
 private theorem lpNorm_apply_single_rpow_eq (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) (j : ℕ)
     (hj : j ≤ k) (s : Fin j → Fin n) :
     lpNorm (fun x => weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1) p
@@ -141,6 +145,8 @@ private theorem lpNorm_apply_single_rpow_eq (hp : p ≠ ∞) (u : WkpSpace μ Ω
   lpNorm_rpow_eq_integral (memLp_apply_const (u.memWkp.memLp_weakIteratedFDeriv hj) _).1
     (zero_lt_one.trans_le Fact.out).ne' hp
 
+/-- If `p ≠ ∞` and `j ≤ k`, then `fun x => ‖weakIteratedFDeriv μ Ω j u x fun m =>
+EuclideanSpace.single (s m) 1‖ ^ p.toReal` is integrable with respect to `μ.restrict Ω`. -/
 private theorem integrable_norm_apply_single_rpow (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) (j : ℕ)
     (hj : j ≤ k) (s : Fin j → Fin n) :
     Integrable (fun x => ‖weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1‖ ^

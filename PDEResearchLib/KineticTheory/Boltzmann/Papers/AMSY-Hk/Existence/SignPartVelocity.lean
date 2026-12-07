@@ -10,10 +10,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The real Euclidean space of dimension `3`. -/
 local notation "V" => EuclideanSpace ℝ (Fin 3)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
 
+/-- A real function satisfying the fractional-difference hypotheses represents a complex Sobolev
+distribution of order `s` at exponent two. -/
 private theorem memSobolev_of_fracDiff {s : ℝ} (hs₀ : 0 < s) (_hs : s < 1)
     {f : V → ℝ} (hf : MemLp f 2 volume) (hF : fracDiffENorm volume univ 2 s f ≠ ⊤) :
     let h := hf.ofReal (K := ℂ)
@@ -76,6 +82,9 @@ theorem exists_real_weightedBessel_of_fracDiff {s w : ℝ} (hs₀ : 0 < s) (hs :
     (hasTemperateGrowth_bracketWeight (-w)), bracketWeight, smul_eq_mul, map_mul,
     Complex.conj_ofReal]
 
+/-- If `0 ≤ s` and `f` belongs to $L^2$ with respect to `volume`, then the $L^2$ seminorm of `f`
+for `volume` is bounded above by the extended norm of `u` and `fracDiffENorm volume univ 2 s f ^
+2` is bounded above by `fracFourierConst (Module.finrank ℝ V) s * ‖u‖ₑ ^ 2`. -/
 theorem norm_sq_real_velocity_profiles_le {s w : ℝ} (hs : 0 ≤ s)
     (u : H s w 2) {f : V → ℝ} (hf : MemLp f 2 volume)
     (hr : (BesselPotentialSpace.toL2 ℂ hs u.toBessel : V → ℂ) =ᵐ[volume]
@@ -107,6 +116,8 @@ theorem norm_sq_real_velocity_profiles_le {s w : ℝ} (hs : 0 ≤ s)
   · rw [hFrac, hDist, ← WeightedBesselPotentialSpace.enorm_def] at *
     exact mul_le_mul_right (pow_le_pow_left' h₁ _) _
 
+/-- If `0 ≤ s`, then `(BesselPotentialSpace.toL2 ℂ hs (u - v).toBessel : V → ℂ)` agrees with the
+map `fun x => ((f - g) x : ℂ)` almost everywhere with respect to `volume`. -/
 private theorem realVelocityProfile_sub {s w : ℝ} (hs : 0 ≤ s)
     (u v : H s w 2) {f g : V → ℝ}
     (hu : (BesselPotentialSpace.toL2 ℂ hs u.toBessel : V → ℂ) =ᵐ[volume]

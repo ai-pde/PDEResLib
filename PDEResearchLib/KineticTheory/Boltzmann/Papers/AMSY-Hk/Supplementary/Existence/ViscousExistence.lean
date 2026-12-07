@@ -13,18 +13,25 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- The norm of a square-integrable function. -/
 private def l2_norm {H : Type*} [NormedAddCommGroup H] {ν : Measure ℝ} (u : Lp H 2 ν) : ℝ :=
   ‖u‖
 
+/-- `l2_norm u` is nonnegative. -/
 private theorem l2_norm_nonneg {H : Type*} [NormedAddCommGroup H] {ν : Measure ℝ}
     (u : Lp H 2 ν) : 0 ≤ l2_norm u := norm_nonneg u
 
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The viscous transposition problem admits a solution satisfying the weak Fourier-mode moment
+identities. -/
 private theorem exists_viscous_transposition_solution {K : CollisionKernel 3}
     {s γ k T κ lam δ A₀ : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hfwd : IsForwardSupported K) (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -96,6 +103,7 @@ private theorem exists_viscous_transposition_solution {K : CollisionKernel 3}
   exact (mul_right_inj' (by norm_num : (2 : ℝ) ≠ 0)).mp hE'
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inclusion from the viscous jet space into the energy space preserves reality. -/
 private theorem WeightedJet.IsReal.inclusion_of_viscous {k : ℝ} {m₀ : ℝ≥0}
     {u : WeightedJet 1 m₀ (k + 3 * m₀)} (hu : u.IsReal) :
     (WeightedJet.inclusion (s := 0) (t := 1) (k := k) (l := k + 3 * m₀)

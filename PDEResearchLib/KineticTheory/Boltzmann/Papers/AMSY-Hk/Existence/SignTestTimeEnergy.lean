@@ -12,6 +12,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Almost-everywhere convergence and the stated growth bounds imply $L^2$ convergence after
+applying a continuous map. -/
 theorem tendsto_eLpNorm_continuous_of_ae_and_growth
     {X E F : Type*} [MeasurableSpace X] {ν : Measure X}
     [NormedAddCommGroup E] [NormedAddCommGroup F] (P : E → F)

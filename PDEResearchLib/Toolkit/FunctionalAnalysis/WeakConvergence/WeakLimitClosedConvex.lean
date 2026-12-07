@@ -48,10 +48,12 @@ def aeBoundedSet (μ : Measure α) (p : ℝ≥0∞) (E : Type*) [NormedAddCommGr
     Set (Lp E p μ) :=
   toolkit_unfold% (_root_.GraduateBatchB1.Library.WeakConv.aeBoundedSet μ p E C)
 
+/-- `aeBoundedSet μ p E C` is convex over `ℝ`. -/
 theorem convex_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) : Convex ℝ (aeBoundedSet μ p E C) :=
   _root_.GraduateBatchB1.Library.WeakConv.convex_aeBoundedSet C
 
 omit [NormedSpace ℝ E] in
+/-- `aeBoundedSet μ p E C` is closed. -/
 theorem isClosed_aeBoundedSet [Fact (1 ≤ p)] (C : ℝ) :
     IsClosed (aeBoundedSet μ p E C) :=
   _root_.Library.isClosed_setOf_ae_norm_le C

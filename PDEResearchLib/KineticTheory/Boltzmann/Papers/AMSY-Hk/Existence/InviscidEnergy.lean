@@ -12,18 +12,22 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `[s, m₀, k]`. -/
 local instance instInviscidEnergyNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : NormedAddCommGroup Y[s, m₀, k] :=
   (WeightedJet.realSubmodule s m₀ k).normedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `[s, m₀, k]`. -/
 local instance instInviscidEnergyInner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ Y[s, m₀, k] :=
   WeightedJet.realSubmoduleInnerProductSpace s m₀ k
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `[s, m₀, k]` is complete. -/
 local instance instInviscidEnergyComplete (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : CompleteSpace Y[s, m₀, k] :=
   WeightedJet.realSubmoduleCompleteSpace s m₀ k
 
@@ -41,11 +45,15 @@ def realPhaseEnergy {s t k l : ℝ} (m₀ : ℝ≥0) (hst : s ≤ t) (hkl : k �
       cont := A.continuous.comp continuous_subtype_val }
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t` and `k ≤ l`, then the squared norm of `realPhaseEnergy m₀ hst hkl u` equals
+`(WeightedJet.inclusion hst hkl u.val).energy`. -/
 theorem norm_sq_realPhaseEnergy {s t k l : ℝ} (m₀ : ℝ≥0) (hst : s ≤ t) (hkl : k ≤ l)
     (u : Y[t, m₀, l]) :
     ‖realPhaseEnergy m₀ hst hkl u‖ ^ 2 = (WeightedJet.inclusion hst hkl u.val).energy :=
   norm_sq_weightedEnergyGelfand_ι m₀ hst hkl u.val
 
+/-- If `∀ v, ‖A v‖ ^ 2 = B v`, then `fun t => B (u t)` is integrable with respect to `ν` and the
+squared norm of `A.compLpL 2 ν u` is the integral `∫ t, B (u t) ∂ν`. -/
 private theorem integrable_and_integral_of_norm_sq {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (A : E →L[ℝ] F) {ν : Measure ℝ} (u : Lp E 2 ν) (B : E → ℝ)
@@ -60,6 +68,7 @@ private theorem integrable_and_integral_of_norm_sq {E F : Type*}
   exact ⟨hi.congr hv, (L2NormSq.norm_sq_eq_integral v).trans (integral_congr_ae hv)⟩
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `WeightedJet.inclusion (m₀ := m₀) (le_refl s) (le_refl k) v` equals `v`. -/
 private theorem inclusion_refl_apply {s k : ℝ} {m₀ : ℝ≥0} (v : WeightedJet s m₀ k) :
     WeightedJet.inclusion (m₀ := m₀) (le_refl s) (le_refl k) v = v := by
   apply WeightedJet.component_none_injective s m₀ k
@@ -67,6 +76,9 @@ private theorem inclusion_refl_apply {s k : ℝ} {m₀ : ℝ≥0} (v : WeightedJ
   exact (v.toDistribution_component_inclusion le_rfl le_rfl none).mono fun x hx =>
     WeightedBesselPotentialSpace.toDistribution_injective hx
 
+/-- Assume `∀ v, ‖A v‖ ^ 2 = r v`, `∀ v, ‖B v‖ ^ 2 = s v`, `0 ≤ a`, `0 ≤ b`, `∀ n, (∫ t, a * r (u
+n t) + b * s (u n t) ∂ν) ≤ R`, and `WeakTendsto u U`. Then `(∫ t, a * r (U t) + b * s (U t) ∂ν)`
+is bounded above by `R`. -/
 private theorem weakTendsto_integral_two_energy_le
     {H E F : Type*}
     [NormedAddCommGroup H] [NormedSpace ℝ H]

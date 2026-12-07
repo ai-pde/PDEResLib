@@ -29,6 +29,9 @@ open Background.FMAux
 
 /-! ### Leibniz along lists -/
 
+/-- If `∀ k τ, HasDerivAt (a k) (a (k + 1) τ) τ` and `∀ k τ, HasDerivAt (b k) (b (k + 1) τ) τ`,
+then the derivative of `fun τ => (L.map fun p => a p.1 τ * b p.2 τ).sum` at `σ` is `((L.flatMap
+fun p => [(p.1 + 1, p.2), (p.1, p.2 + 1)]).map fun p => a p.1 σ * b p.2 σ).sum`. -/
 theorem aug_hasDerivAt_listProd {a b : ℕ → ℝ → ℝ}
     (ha : ∀ k τ, HasDerivAt (a k) (a (k + 1) τ) τ) (hb : ∀ k τ, HasDerivAt (b k) (b (k + 1) τ) τ)
     (L : List (ℕ × ℕ)) (σ : ℝ) :
@@ -43,12 +46,16 @@ theorem aug_hasDerivAt_listProd {a b : ℕ → ℝ → ℝ}
       List.sum_append, List.map_nil, List.sum_nil, add_zero] at h ⊢
     exact h.congr_deriv (by ring)
 
+/-- If `∀ k τ, HasDerivAt (a k) (a (k + 1) τ) τ`, then the derivative of order `j` of `a 0` equals
+`a j`. -/
 theorem aug_iteratedDeriv_tower {a : ℕ → ℝ → ℝ} (ha : ∀ k τ, HasDerivAt (a k) (a (k + 1) τ) τ)
     (j : ℕ) : iteratedDeriv j (a 0) = a j := by
   induction j with
   | zero => simp
   | succ j ih => funext τ; rw [iteratedDeriv_succ, ih]; exact (ha j τ).deriv
 
+/-- If `F` is jointly smooth in time, position, and velocity, then the derivative of `fun σ =>
+iterDtF k F σ X V` at `τ` is `iterDtF (k + 1) F τ X V`. -/
 theorem aug_hasDerivAt_iterDtF {F : ℝ → PhaseFn} (hF : PhaseCalc.SmT F) (k : ℕ) (τ : ℝ)
     (X V : Vel 3) : HasDerivAt (fun σ => iterDtF k F σ X V) (iterDtF (k + 1) F τ X V) τ := by
   rw [aug_iterDtF_succ_apply]
@@ -66,6 +73,8 @@ def augB (B' : Background) (i : Fin 5) (X V : Vel 3) (m : ℕ) (τ : ℝ) : ℝ 
 def augP (B' : Background) (G : ℝ → PhaseFn) (X V : Vel 3) (k : ℕ) (τ : ℝ) : ℝ :=
   iterDtF k G τ X V + ∑ i, ((augL k).map fun p => augA B' G i X p.1 τ * augB B' i X V p.2 τ).sum
 
+/-- If `IsRegularFamily η G`, then the derivative of `augP B' G X V k` at `τ` is `augP B' G X V (k
++ 1) τ`. -/
 theorem aug_hasDerivAt_augP (B' : Background) {η : ℝ} {G : ℝ → PhaseFn}
     (hG : IsRegularFamily η G) (X V : Vel 3) (k : ℕ) (τ : ℝ) :
     HasDerivAt (augP B' G X V k) (augP B' G X V (k + 1) τ) τ := by
@@ -94,6 +103,8 @@ theorem aug_iterDtF_projMicro (B' : Background) {η : ℝ} {G : ℝ → PhaseFn}
 
 /-! ### Smoothness -/
 
+/-- If `∀ t, PhaseCalc.Sm (h t)`, then `fun X V => (L.map fun t => h t X V).sum` is jointly
+smooth. -/
 theorem aug_sm_listSum {ι : Type*} (L : List ι) (h : ι → PhaseFn)
     (hs : ∀ t, PhaseCalc.Sm (h t)) : PhaseCalc.Sm (fun X V => (L.map fun t => h t X V).sum) := by
   have : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => (L.map fun t => h t p.1 p.2).sum) := by
@@ -103,12 +114,15 @@ theorem aug_sm_listSum {ι : Type*} (L : List ι) (h : ι → PhaseFn)
       simpa using ContDiff.add (f := fun p : Vel 3 × Vel 3 => h u p.1 p.2) (hs u) ih'
   exact this
 
+/-- If `∀ t, PhaseCalc.Sm (h t)`, then `(fun X V => ∑ i, h i X V)` is jointly smooth. -/
 theorem aug_sm_finSum (h : Fin 5 → PhaseFn) (hs : ∀ t, PhaseCalc.Sm (h t)) :
     PhaseCalc.Sm (fun X V => ∑ i, h i X V) := by
   have : ContDiff ℝ ∞ (fun p : Vel 3 × Vel 3 => ∑ i, h i p.1 p.2) :=
     ContDiff.sum fun i _ => hs i
   exact this
 
+/-- If `∀ t, PhaseCalc.Sm (h t)`, then `B'.YkNormSq Wt s ν n η (fun X V => ∑ i, h i X V)` is
+bounded above by `2 ^ 5 * ∑ i, B'.YkNormSq Wt s ν n η (h i)`. -/
 theorem aug_Yk_finSum_le (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (n : ℕ) (η : ℝ)
     (h : Fin 5 → PhaseFn) (hs : ∀ t, PhaseCalc.Sm (h t)) :
     B'.YkNormSq Wt s ν n η (fun X V => ∑ i, h i X V) ≤
@@ -120,6 +134,8 @@ theorem aug_Yk_finSum_le (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (n 
 
 /-! ### The moments -/
 
+/-- If `c` is smooth, then the map `fun X => bracket X ^ (η + 2 * (k : ℝ)) * ‖iteratedFDeriv ℝ k c
+X‖ ^ 2` is continuous. -/
 theorem aug_continuous_wD {c : Vel 3 → ℝ} (hc : ContDiff ℝ ∞ c) (η : ℝ) (k : ℕ) :
     Continuous fun X => bracket X ^ (η + 2 * (k : ℝ)) * ‖iteratedFDeriv ℝ k c X‖ ^ 2 := by
   have cJ : Continuous fun X : Vel 3 => bracket X := by unfold bracket; fun_prop
@@ -131,6 +147,8 @@ def augZ (B' : Background) (Wt : SpatialWeight) (ν : ℝ) (n j : ℕ) (η : ℝ
     (s : ℝ) : ℝ≥0∞ :=
   ∑ l ∈ Finset.range (j + 1), B'.YkNormSq Wt s ν n η (iterDtF l G s)
 
+/-- If `l ≤ j`, then `B'.YkNormSq Wt s ν n η (iterDtF l G s)` is bounded above by `augZ B' Wt ν n
+j η G s`. -/
 theorem aug_le_augZ (B' : Background) (Wt : SpatialWeight) (ν : ℝ) (n j : ℕ) (η : ℝ)
     (G : ℝ → PhaseFn) (s : ℝ) {l : ℕ} (hl : l ≤ j) :
     B'.YkNormSq Wt s ν n η (iterDtF l G s) ≤ augZ B' Wt ν n j η G s :=
@@ -194,6 +212,8 @@ theorem aug_mom_lint_le (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (B' : Bac
 
 /-! ### `∂_s^j F_E(G)` -/
 
+/-- `augXD n η W X` equals `ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) * ‖iteratedFDeriv ℝ n W
+X‖ ^ 2) + ENNReal.ofReal (bracket X ^ (η + 2 * ((0 : ℕ) : ℝ)) * ‖iteratedFDeriv ℝ 0 W X‖ ^ 2)`. -/
 theorem aug_augXD_eq (n : ℕ) (η : ℝ) (W : MacroField) (X : Vel 3) :
     augXD n η W X = ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) * ‖iteratedFDeriv ℝ n W X‖ ^ 2) +
       ENNReal.ofReal (bracket X ^ (η + 2 * ((0 : ℕ) : ℝ)) * ‖iteratedFDeriv ℝ 0 W X‖ ^ 2) := by
@@ -229,6 +249,7 @@ theorem aug_wD_fsum_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {�
         mul_le_mul_of_nonneg_left h2 hw
     _ = _ := by ring
 
+/-- Each pair of derivative orders in the augmented list sums to the total order. -/
 theorem augL_add : ∀ (j : ℕ), ∀ p ∈ augL j, p.1 + p.2 = j
   | 0, p, hp => by simp [augL] at hp; simp [hp]
   | j + 1, p, hp => by
@@ -237,6 +258,8 @@ theorem augL_add : ∀ (j : ℕ), ∀ p ∈ augL j, p.1 + p.2 = j
     have := augL_add j q hq
     rcases hpq with rfl | rfl <;> simp <;> omega
 
+/-- If `c` is smooth, then the map `fun X => ENNReal.ofReal (bracket X ^ (η + 2 * (k : ℝ)) *
+‖iteratedFDeriv ℝ k c X‖ ^ 2)` is measurable. -/
 theorem aug_meas_wD {c : Vel 3 → ℝ} (hc : ContDiff ℝ ∞ c) (η : ℝ) (k : ℕ) :
     Measurable fun X => ENNReal.ofReal (bracket X ^ (η + 2 * (k : ℝ)) *
       ‖iteratedFDeriv ℝ k c X‖ ^ 2) :=
@@ -313,6 +336,7 @@ theorem aug_FE_lint_le (Wt : SpatialWeight) {ν : ℝ} (hν : 0 < ν) (B' : Back
 
 /-! ### `∂_s^j P_m G` -/
 
+/-- If `∀ t ∈ L, f t ≤ b`, then `(L.map f).sum` is bounded above by `L.length * b`. -/
 theorem aug_listSum_le {ι : Type*} (L : List ι) (f : ι → ℝ≥0∞) (b : ℝ≥0∞)
     (h : ∀ t ∈ L, f t ≤ b) : (L.map f).sum ≤ L.length * b := by
   induction L with

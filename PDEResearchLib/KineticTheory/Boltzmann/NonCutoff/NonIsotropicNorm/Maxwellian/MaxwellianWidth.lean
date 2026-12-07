@@ -21,10 +21,16 @@ open NonCutoff
 
 variable {d : ℕ}
 
+/-- Local notation for `((Vel d × Vel d) × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => ((Vel d × Vel d) × sphere (0 : Vel d) 1)
+/-- Local notation for `Measure.prod (Measure.prod (volume : Measure (Vel d)) volume)
+(sphereMeasure d)`. -/
 local notation "ν" =>
   Measure.prod (Measure.prod (volume : Measure (Vel d)) volume) (sphereMeasure d)
 
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, `f` is measurable, and `g` is measurable.
+Then `collisionDifferenceEnergyWith K f g` is the integral `∫⁻ x : Z, ENNReal.ofReal (K.B (x.1.1 -
+x.1.2) x.2 * f x.1.2 * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2) ∂ν`. -/
 private theorem collisionDifferenceEnergyWith_eq_lintegral_mul
     (K : CollisionKernel d) (hk : Measurable K.kin) (hb : Measurable K.ang)
     {f g : Vel d → ℝ} (hf : Measurable f) (hg : Measurable g) :
@@ -59,6 +65,8 @@ theorem collisionDifferenceEnergyWith_angularTruncation_le
   unfold CollisionKernel.B
   exact mul_le_mul_of_nonneg_left (K.angularTruncation_ang_le _ _) (K.kin_nonneg _)
 
+/-- For a cutoff kernel and an integrable background with the stated moments, the weighted squared
+collision difference is integrable. -/
 private theorem integrable_cutoff_collisionDifference_sq_of_integrable_background
     (hd : 2 ≤ d) {K : CollisionKernel d} (hb : Measurable K.ang)
     (hfwd : ∀ t < 0, K.ang t = 0) (hk : ∀ r, K.kin r = 1)
@@ -95,6 +103,8 @@ private theorem integrable_cutoff_collisionDifference_sq_of_integrable_backgroun
   apply mul_le_mul_of_nonneg_left _ (ha x)
   nlinarith [sq_nonneg (g (postVel x.1.1 x.1.2 x.2) + g x.1.1)]
 
+/-- The cutoff collision difference squared is integrable against the prescribed Maxwellian
+background. -/
 private theorem integrable_maxwellian_collisionDifference_sq
     (hd : 2 ≤ d) {K : CollisionKernel d} (hb : Measurable K.ang)
     (hfwd : ∀ t < 0, K.ang t = 0) (hk : ∀ r, K.kin r = 1)
@@ -166,6 +176,8 @@ theorem cutoff_collisionDifferenceEnergyWith_eq_lintegral_fourier_of_mass_one
     (ae_of_all _ fun x => mul_nonneg (R.ang_nonneg _) (hpt x)),
     lintegral_prod _ hQ.aemeasurable.ennreal_ofReal]
 
+/-- The cutoff collision difference energies for two Maxwellian widths satisfy a comparison
+estimate uniform in the angular cutoff. -/
 private theorem exists_cutoff_maxwellianWidth_le
     (hd : 2 ≤ d) {K : CollisionKernel d} {s : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hfwd : ∀ t < 0, K.ang t = 0)
@@ -201,6 +213,9 @@ private theorem exists_cutoff_maxwellianWidth_le
   exact ENNReal.ofReal_le_ofReal (hbound h.measurable_ang K.ang_nonneg hfwd hd hε.1.le
     hR hk (fun _ => rfl) hG hL hgc hgi hg₂ hgF)
 
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, `f` is measurable, and `g` is measurable.
+Then `collisionDifferenceEnergyWith K f g` is bounded above by `liminf (fun n : ℕ =>
+collisionDifferenceEnergyWith (K.angularTruncation ((n : ℝ) + 1)⁻¹) f g) atTop`. -/
 private theorem collisionDifferenceEnergyWith_le_liminf_angularTruncation
     (K : CollisionKernel d) (hk : Measurable K.kin) (hb : Measurable K.ang)
     {f g : Vel d → ℝ} (hf : Measurable f) (hg : Measurable g) :
@@ -350,6 +365,8 @@ theorem collisionDifferenceEnergyWith_mul_const_background
   unfold collisionDifferenceEnergyWith
   simp_rw [mul_assoc, ENNReal.ofReal_mul ha, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
 
+/-- If `0 < ρ`, then there exists `(θ c : ℝ)` such that `θ` is positive and `c` is positive and
+`collisionGaussian d ρ` is given pointwise by `fun v => c * maxwellian 1 0 θ v`. -/
 private theorem exists_collisionGaussian_eq_mul_maxwellian (d : ℕ) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ (θ c : ℝ), 0 < θ ∧ 0 < c ∧
       collisionGaussian d ρ = fun v => c * maxwellian 1 0 θ v := by

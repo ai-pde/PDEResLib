@@ -108,6 +108,8 @@ theorem supReg_const {φ : Vel 3 → ℝ} (hφ : IsSchwartzFn φ) :
 
 /-! ### `Γ` and scalar factors -/
 
+/-- If `a` is a Schwartz function and `b` is a Schwartz function, then `Q.refGamma (fun w => c * a
+w) b v` equals `c * Q.refGamma a b v`. -/
 theorem refGamma_const_mul_left (Q : CollisionOperator) {a b : Vel 3 → ℝ} (ha : IsSchwartzFn a)
     (hb : IsSchwartzFn b) (c : ℝ) (v : Vel 3) :
     Q.refGamma (fun w => c * a w) b v = c * Q.refGamma a b v := by
@@ -119,6 +121,8 @@ theorem refGamma_const_mul_left (Q : CollisionOperator) {a b : Vel 3 → ℝ} (h
   rw [e, Q.smul_left c hA hB]
   simp only [Pi.smul_apply, smul_eq_mul]; ring
 
+/-- If `a` is a Schwartz function and `b` is a Schwartz function, then `Q.refGamma a (fun w => c *
+b w) v` equals `c * Q.refGamma a b v`. -/
 theorem refGamma_const_mul_right (Q : CollisionOperator) {a b : Vel 3 → ℝ} (ha : IsSchwartzFn a)
     (hb : IsSchwartzFn b) (c : ℝ) (v : Vel 3) :
     Q.refGamma a (fun w => c * b w) v = c * Q.refGamma a b v := by
@@ -130,6 +134,8 @@ theorem refGamma_const_mul_right (Q : CollisionOperator) {a b : Vel 3 → ℝ} (
   rw [e, Q.smul_right c hA hB]
   simp only [Pi.smul_apply, smul_eq_mul]; ring
 
+/-- `Q.refLin h v` equals `Q.refGamma (fun w => √(mu w)) h v + Q.refGamma h (fun w => √(mu w)) v`.
+-/
 theorem refLin_eq (Q : CollisionOperator) (h : Vel 3 → ℝ) (v : Vel 3) :
     Q.refLin h v = Q.refGamma (fun w => √(mu w)) h v + Q.refGamma h (fun w => √(mu w)) v := by
   have e : (fun w => √(mu w) * √(mu w)) = mu := by

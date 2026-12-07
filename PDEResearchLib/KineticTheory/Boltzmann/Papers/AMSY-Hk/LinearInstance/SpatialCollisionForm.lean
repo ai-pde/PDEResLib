@@ -14,9 +14,15 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V s w`. -/
 local notation "R[" s "," w "]" => WeightedBesselPotentialSpace.realSubmodule V s w
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
+/-- Ordered coordinate pairs indexing distinct second-order partial derivatives in dimension
+three. -/
 private abbrev SecondIndex := {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2}
 
 /-- The sum of the two terms from spatial integration by parts. -/
@@ -29,6 +35,7 @@ def forwardSubtractBoth {E U X : Type*}
   letI : NormedAddCommGroup (U →L[ℝ] X →L[ℝ] ℝ) := ContinuousLinearMap.toNormedAddCommGroup
   Neg.neg (f + g)
 
+/-- Addition of the second-order component contributions to the forward trilinear form. -/
 private def forwardAddSecondComponents {E U X : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup U] [NormedSpace ℝ U]
     [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -40,6 +47,7 @@ private def forwardAddSecondComponents {E U X : Type*}
   letI : NormedAddCommGroup (U →L[ℝ] X →L[ℝ] ℝ) := ContinuousLinearMap.toNormedAddCommGroup
   f + ∑ ij, g ij
 
+/-- `forwardAddSecondComponents f g e u x` equals `f e u x + ∑ ij, g ij e u x`. -/
 private theorem forwardAddSecondComponents_apply {E U X : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup U] [NormedSpace ℝ U]
     [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -79,6 +87,8 @@ def forwardSecondCollision {s l k d : ℝ} {m₀ : ℝ≥0} (hs : 0 ≤ s)
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The second-order forward collision form is the pairing of its bounded and square-integrable
+jet components. -/
 theorem forwardSecondCollision_apply {s l k d : ℝ} {m₀ : ℝ≥0} (hs : 0 ≤ s)
     (hd : d ≤ l - 2 * (m₀ : ℝ))
     (Q : R[0, l - 2 * m₀] →L[ℝ] R[s, d] →L[ℝ] R[1, k + 3 * m₀ - m₀ * 2] →L[ℝ] ℂ)
@@ -106,6 +116,9 @@ def forwardSpatialCollision {s l k d₀ d₂ : ℝ} {m₀ : ℝ≥0} (hs : 0 ≤
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `0 ≤ s`, `d₀ ≤ l - 2 * (m₀ : ℝ)`, and `d₂ ≤ l - 2 * (m₀ : ℝ)`. Then
+`forwardSpatialCollision hs hd₀ hd₂ Q₀ Q₂ g u v` equals `forwardZerothCollision hs hd₀ Q₀ g u v +
+∑ ij, forwardSecondCollision hs hd₂ Q₂ ij g u v`. -/
 theorem forwardSpatialCollision_apply {s l k d₀ d₂ : ℝ} {m₀ : ℝ≥0} (hs : 0 ≤ s)
     (hd₀ : d₀ ≤ l - 2 * (m₀ : ℝ)) (hd₂ : d₂ ≤ l - 2 * (m₀ : ℝ))
     (Q₀ : R[0, derivativeWeight m₀ l none] →L[ℝ] R[s, d₀] →L[ℝ]
@@ -191,8 +204,11 @@ theorem forwardSpatialCollision_second_mode_sum {K : CollisionKernel 3} {s γ w 
     Finset.sum_congr rfl fun m _ =>
       forwardSpatialCollision_second_mode hK hfwd hs₀ hs hγ hw hkin ij n m (F n) (G m) (J (n + m))
 
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "ofS" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
 set_option maxHeartbeats 650000 in

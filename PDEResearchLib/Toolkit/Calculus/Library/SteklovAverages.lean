@@ -27,18 +27,24 @@ namespace Library
 open Filter Set Topology
 open scoped ContDiff
 namespace SmoothStep
+/-- The smooth transition function from zero to one. -/
 local notation "H" => Real.smoothTransition
+/-- The derivative of `H` at `t` is `deriv H t`. -/
 theorem hasDerivAt (t : ℝ) : HasDerivAt H (deriv H t) t :=
   (((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp)) t).hasDerivAt
+/-- The derivative of `H` is of differentiability order `k`. -/
 theorem contDiff_deriv {k : ℕ∞} : ContDiff ℝ k (deriv H) := by
   have h : ContDiff ℝ ((k : WithTop ℕ∞) + 1) H := Real.smoothTransition.contDiff (n := k + 1)
   exact (contDiff_succ_iff_deriv.mp h).2.2
+/-- The derivative of `H` is continuous. -/
 theorem continuous_deriv : Continuous (deriv H) := (contDiff_deriv (k := 0)).continuous
+/-- If `t < 0`, then the derivative of `H` at `t` vanishes. -/
 theorem deriv_eq_zero_of_neg {t : ℝ} (ht : t < 0) : deriv H t = 0 := by
   have h : H =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
     filter_upwards [Iio_mem_nhds ht] with s hs
     exact Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
+/-- If `1 < t`, then the derivative of `H` at `t` vanishes. -/
 theorem deriv_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) : deriv H t = 0 := by
   have h : H =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
     filter_upwards [Ioi_mem_nhds ht] with s hs
@@ -57,6 +63,8 @@ theorem exists_bound_of_vanish {g : ℝ → ℝ} (hg : Continuous g)
     rcases ht with ht | ht
     · rw [h0 t ht, abs_zero]; exact le_max_right _ _
     · rw [h1 t ht, abs_zero]; exact le_max_right _ _
+/-- There exists `M : ℝ` such that `M` is nonnegative and for every `t`, the absolute value of
+`deriv H t` is bounded above by `M`. -/
 theorem exists_bound_deriv : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv H t| ≤ M :=
   exists_bound_of_vanish continuous_deriv (fun _ => deriv_eq_zero_of_neg)
     (fun _ => deriv_eq_zero_of_one_lt)
@@ -71,21 +79,27 @@ open Set Filter Topology Function
 open scoped ContDiff
 namespace EuclideanBallCutoff
 variable {n : ℕ}
+/-- The real Euclidean space of dimension `n`. -/
 local notation "E" => EuclideanSpace ℝ (Fin n)
+/-- The smooth transition function from zero to one. -/
 local notation "H" => Real.smoothTransition
 /-- The argument `g(x) = (9 − 4‖x − x₀‖²/R²)/5` of the cutoff. -/
 noncomputable def arg (x₀ : E) (R : ℝ) (x : E) : ℝ := (9 - 4 * ‖x - x₀‖ ^ 2 / R ^ 2) / 5
 /-- The smooth cutoff `η = H ∘ g`: `1` on `B_R(x₀)`, `0` outside `closedBall x₀ (3R/2)`. -/
 noncomputable def cutoff (x₀ : E) (R : ℝ) (x : E) : ℝ := H (arg x₀ R x)
+/-- `arg x₀ R` is smooth. -/
 theorem contDiff_arg (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (arg x₀ R) := by
   unfold arg
   have h1 : ContDiff ℝ ∞ (fun x : E => ‖x - x₀‖ ^ 2) :=
     ContDiff.norm_sq ℝ (contDiff_id.sub contDiff_const)
   exact (contDiff_const.sub ((contDiff_const.mul h1).div_const _)).div_const _
+/-- `cutoff x₀ R` is smooth. -/
 theorem contDiff_cutoff (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (cutoff x₀ R) :=
   Real.smoothTransition.contDiff.comp (contDiff_arg x₀ R)
+/-- `cutoff x₀ R x` is nonnegative. -/
 theorem cutoff_nonneg (x₀ : E) (R : ℝ) (x : E) : 0 ≤ cutoff x₀ R x :=
   Real.smoothTransition.nonneg _
+/-- `cutoff x₀ R x` is bounded above by `1`. -/
 theorem cutoff_le_one (x₀ : E) (R : ℝ) (x : E) : cutoff x₀ R x ≤ 1 :=
   Real.smoothTransition.le_one _
 /-- `η = 1` on the ball `B_R(x₀)`. -/
@@ -112,12 +126,16 @@ theorem cutoff_eq_zero {x₀ : E} {R : ℝ} (hR : 0 < R) {x : E} (hx : 3 * R / 2
   refine ⟨?_, by norm_num⟩
   rw [sub_nonpos, le_div_iff₀ hR2]
   nlinarith
+/-- If `0 < R`, then the support of `cutoff x₀ R` is contained in `Metric.closedBall x₀ (3 * R /
+2)`. -/
 theorem support_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     support (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) := by
   intro x hx
   rw [Metric.mem_closedBall, dist_eq_norm]
   by_contra h
   exact hx (cutoff_eq_zero hR (le_of_lt (not_le.mp h)))
+/-- If `0 < R`, then the topological support of `cutoff x₀ R` is contained in `Metric.closedBall
+x₀ (3 * R / 2)`. -/
 theorem tsupport_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     tsupport (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) :=
   closure_minimal (support_cutoff_subset hR) Metric.isClosed_closedBall

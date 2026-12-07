@@ -170,6 +170,7 @@ def testFunctionToWeightedWkpSpace : 𝓓(Ω, F) →ₗ[𝕜] WeightedWkpSpace �
   map_add' := ofTestFunction_add
   map_smul' := ofTestFunction_smul
 
+/-- `testFunctionToWeightedWkpSpace 𝕜 μ w p k F φ` equals `ofTestFunction φ`. -/
 @[simp]
 theorem testFunctionToWeightedWkpSpace_apply (φ : 𝓓(Ω, F)) :
     testFunctionToWeightedWkpSpace 𝕜 μ w p k F φ = ofTestFunction φ :=

@@ -55,12 +55,14 @@ def remSum (k : ℕ) (W : R3 → St5) (X : R3) : ℝ :=
 
 /-! #### The principal part (4.9)–(4.13) -/
 
+/-- If `∀ i j, Continuous fun X => M X i j`, then the map `fun X => matOf (M X)` is continuous. -/
 theorem continuous_matOf {M : R3 → Fin 5 → Fin 5 → ℝ} (h : ∀ i j, Continuous fun X => M X i j) :
     Continuous fun X => matOf (M X) := by
   unfold matOf
   exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
     (Complex.continuous_ofReal.comp (h i j)).smul continuous_const
 
+/-- If `V` is smooth and `CoeffSmooth bg s`, then `opE bg s V` is smooth. -/
 theorem contDiff_opE {bg : Background} {s : ℝ} (h : CoeffSmooth bg s) {V : R3 → St5}
     (hV : ContDiff ℝ ∞ V) : ContDiff ℝ ∞ (opE bg s V) := by
   have hA : ∀ k, ContDiff ℝ ∞ (Acoef bg s k) := fun k => by
@@ -81,6 +83,7 @@ theorem contDiff_opE {bg : Background} {s : ℝ} (h : CoeffSmooth bg s) {V : R3 
     HyperbolicEquations.contDiff_clm_apply_complex hZ hV
   exact h1.neg.add h2
 
+/-- If `IsRadialCutoff χ`, then `commMat P χ R0 s` is continuous. -/
 theorem continuous_commMat (hχ : IsRadialCutoff χ) (R0 s : ℝ) :
     Continuous (commMat P χ R0 s) := by
   have hd : Continuous (dTrans P) :=
@@ -101,6 +104,7 @@ theorem continuous_commMat (hχ : IsRadialCutoff χ) (R0 s : ℝ) :
 
 open HyperbolicEquations.WeightedL2 (Good pdw wSys)
 
+/-- If `IsRadialCutoff χ`, then `modSound P χ R0 s Y` equals `CsRad P χ R0 s ‖Y‖`. -/
 theorem modSound_radial (hχ : IsRadialCutoff χ) (R0 s : ℝ) (Y : R3) :
     modSound P χ R0 s Y = CsRad P χ R0 s ‖Y‖ := by
   have hn : ‖‖Y‖ • eR‖ = ‖Y‖ := by rw [norm_smul, norm_eR, mul_one, norm_norm]
@@ -108,11 +112,13 @@ theorem modSound_radial (hχ : IsRadialCutoff χ) (R0 s : ℝ) (Y : R3) :
   rw [hχ.radial ((Rs R0 P.cx s)⁻¹ • Y) ((Rs R0 P.cx s)⁻¹ • (‖Y‖ • eR))
     (by rw [norm_smul, norm_smul, hn])]
 
+/-- If `IsRadialCutoff χ`, then `CsRad P χ R0 s` is differentiable. -/
 theorem differentiable_CsRad (hχ : IsRadialCutoff χ) (R0 s : ℝ) :
     Differentiable ℝ (CsRad P χ R0 s) := fun ξ =>
   ((contDiff_modSound P hχ R0 s).differentiable (by simp) _).comp ξ
     ((differentiableAt_id.smul_const eR))
 
+/-- `phi1Rad w.φb w.c2 w.c3` is differentiable. -/
 theorem differentiable_phi1Rad (w : Phi1Weight P χ) :
     Differentiable ℝ (phi1Rad w.φb w.c2 w.c3) := fun ξ => by
   unfold phi1Rad
@@ -122,14 +128,18 @@ theorem differentiable_phi1Rad (w : Phi1Weight P χ) :
       (by fun_prop : DifferentiableAt ℝ (fun t : ℝ => 1 + t ^ 2) ξ).sqrt (by positivity)
     exact (differentiableAt_const _).add ((differentiableAt_const _).mul h)
 
+/-- The spatial weight supplied by the profile is smooth and strictly positive. -/
 theorem good_field (w : Phi1Weight P χ) : Good w.field := ⟨w.field_pos, w.contDiff_field'⟩
 
+/-- The real part of `wInner (matOf (cplEnt g) v) v` equals `crossRe g v`. -/
 theorem re_wInner_matOf_cplEnt (g : Fin 3 → ℝ) (v : St5) :
     RCLike.re (wInner (matOf (cplEnt g) v) v) = crossRe g v := by
   simp only [wInner, matOf_apply, Fin.sum_univ_five, cplEnt, crossRe, Fin.sum_univ_three]
   simp [uIdx, wt]
   ring
 
+/-- The real part of `wInner (commMat P χ R0 s X v) v` equals `dTrans P X * wNormSq v + crossRe
+(fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) v`. -/
 theorem re_wInner_commMat (R0 s : ℝ) (X : R3) (v : St5) :
     RCLike.re (wInner (commMat P χ R0 s X v) v) = dTrans P X * wNormSq v +
       crossRe (fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) v := by
@@ -180,6 +190,7 @@ theorem principal_alg {kk p p' C C' A D μ J cr1 cr2 upN wN : ℝ} (hkk : 0 ≤ 
   refine this.trans (le_of_eq ?_)
   ring
 
+/-- If `X ≠ 0`, then `(X 0 / ‖X‖) ^ 2 + (X 1 / ‖X‖) ^ 2 + (X 2 / ‖X‖) ^ 2` equals one. -/
 theorem sum_sq_div_norm {X : R3} (hX : X ≠ 0) :
     (X 0 / ‖X‖) ^ 2 + (X 1 / ‖X‖) ^ 2 + (X 2 / ‖X‖) ^ 2 = 1 := by
   have hn : 0 < ‖X‖ := norm_pos_iff.2 hX
@@ -363,11 +374,13 @@ theorem top_principal_le (hχ : IsRadialCutoff χ) (w : Phi1Weight P χ) (hr : P
   simp only [hom] at h1 h3 ⊢
   nlinarith [h1, h3]
 
+/-- If `W` is smooth, then `remSum P k W` is continuous. -/
 theorem continuous_remSum (k : ℕ) {W : R3 → St5} (hW : ContDiff ℝ ∞ W) :
     Continuous (remSum P k W) :=
   continuous_finsetSum _ fun i _ => (continuous_bracket_rpow _).mul
     (continuous_gradSq i (hW.of_le (by exact_mod_cast le_top))).sqrt
 
+/-- `remSum P k W X` is nonnegative. -/
 theorem remSum_nonneg (k : ℕ) (W : R3 → St5) (X : R3) : 0 ≤ remSum P k W X :=
   Finset.sum_nonneg fun _ _ => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
     (Real.sqrt_nonneg _)
@@ -381,6 +394,7 @@ open Symb
 
 /-! #### Coefficients of `L_{E,s}` -/
 
+/-- `Acoef bg s j X` equals `aFun bg j X • (1 : St5 →L[ℂ] St5) + bg.Cs s X • Sm j`. -/
 theorem Acoef_eq (bg : Background) (s : ℝ) (j : Fin 3) (X : R3) :
     Acoef bg s j X = aFun bg j X • (1 : St5 →L[ℂ] St5) + bg.Cs s X • Sm j := by
   ext1 v
@@ -410,6 +424,8 @@ theorem iteratedFDeriv_clm_eq_zero {E : Type*} [NormedAddCommGroup E] [NormedSpa
     iteratedFDeriv_const_of_ne (by omega)]
   simp
 
+/-- If `f` is smooth and `g` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y => f Y + g Y)
+X` is bounded above by `‖iteratedFDeriv ℝ i f X‖ + ‖iteratedFDeriv ℝ i g X‖`. -/
 theorem norm_iteratedFDeriv_fun_add_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : R3 → E} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (i : ℕ) (X : R3) :
     ‖iteratedFDeriv ℝ i (fun Y => f Y + g Y) X‖ ≤
@@ -418,12 +434,16 @@ theorem norm_iteratedFDeriv_fun_add_le {E : Type*} [NormedAddCommGroup E] [Norme
     (hg.contDiffAt.of_le (infty_ge i))]
   exact norm_add_le _ _
 
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y => L (f Y)) X` is bounded above
+by `‖L‖ * ‖iteratedFDeriv ℝ i f X‖`. -/
 theorem norm_iteratedFDeriv_comp_clm_le {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : R3 → E} (hf : ContDiff ℝ ∞ f) (L : E →L[ℝ] F)
     (i : ℕ) (X : R3) :
     ‖iteratedFDeriv ℝ i (fun Y => L (f Y)) X‖ ≤ ‖L‖ * ‖iteratedFDeriv ℝ i f X‖ :=
   L.norm_iteratedFDeriv_comp_left hf.contDiffAt (infty_ge i)
 
+/-- If `f` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y => f Y j) X` is bounded above by
+the norm of `iteratedFDeriv ℝ i f X`. -/
 theorem norm_iteratedFDeriv_coord_le {f : R3 → R3} (hf : ContDiff ℝ ∞ f) (j : Fin 3) (i : ℕ)
     (X : R3) : ‖iteratedFDeriv ℝ i (fun Y => f Y j) X‖ ≤ ‖iteratedFDeriv ℝ i f X‖ := by
   refine (norm_iteratedFDeriv_comp_clm_le hf (EuclideanSpace.proj j : R3 →L[ℝ] ℝ) i X).trans ?_
@@ -480,6 +500,7 @@ theorem Acoef_iteratedFDeriv_le (hχ : IsRadialCutoff χ) :
 
 /-! #### The zero-order coefficient `Z` -/
 
+/-- The norm of `elem i j` is bounded above by `1`. -/
 theorem norm_elem_le' (i j : Fin 5) : ‖elem i j‖ ≤ 1 := by
   unfold elem
   rw [ContinuousLinearMap.norm_smulRight_apply, PiLp.norm_single, norm_one, mul_one]
@@ -487,6 +508,8 @@ theorem norm_elem_le' (i j : Fin 5) : ‖elem i j‖ ≤ 1 := by
     simpa using PiLp.norm_apply_le v j
 
 set_option synthInstance.maxHeartbeats 80000 in
+/-- If `∀ a b, ContDiff ℝ ∞ (fun Y => M Y a b)`, then the norm of `iteratedFDeriv ℝ n (fun Y =>
+matOf (M Y)) X` is bounded above by `∑ a, ∑ b, ‖iteratedFDeriv ℝ n (fun Y => M Y a b) X‖`. -/
 theorem norm_iteratedFDeriv_matOf_sum_le {M : R3 → Fin 5 → Fin 5 → ℝ}
     (h : ∀ a b, ContDiff ℝ ∞ (fun Y => M Y a b)) (n : ℕ) (X : R3) :
     ‖iteratedFDeriv ℝ n (fun Y => matOf (M Y)) X‖ ≤
@@ -513,33 +536,55 @@ section SGood
 
 variable {K : ℕ → ℝ} {A : ℝ} {X : R3}
 
+/-- Assume `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c`
+times `K` and `g` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `d`
+times `K`. Then the map `fun Y => f Y + g Y` is smooth with pointwise symbol bounds at `X` of
+amplitude `A` and constants `c + d` times `K`. -/
 theorem SGood.add {f g : R3 → ℝ} {c d : ℝ} (h1 : SGood K A X f c) (h2 : SGood K A X g d) :
     SGood K A X (fun Y => f Y + g Y) (c + d) :=
   ⟨h1.1.add h2.1, fun n => by
     have := SymbAt.add h1.1 h2.1 h1.2 h2.2 n
     simpa only [add_mul] using this⟩
 
+/-- If `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c` times
+`K`, then the map `fun Y => -f Y` is smooth with pointwise symbol bounds at `X` of amplitude `A`
+and constants `c` times `K`. -/
 theorem SGood.neg {f : R3 → ℝ} {c : ℝ} (h : SGood K A X f c) : SGood K A X (fun Y => -f Y) c :=
   ⟨h.1.neg, SymbAt.neg h.2⟩
 
+/-- Assume `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c`
+times `K` and `g` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `d`
+times `K`. Then the map `fun Y => f Y - g Y` is smooth with pointwise symbol bounds at `X` of
+amplitude `A` and constants `c + d` times `K`. -/
 theorem SGood.sub {f g : R3 → ℝ} {c d : ℝ} (h1 : SGood K A X f c) (h2 : SGood K A X g d) :
     SGood K A X (fun Y => f Y - g Y) (c + d) := by
   simpa only [sub_eq_add_neg] using h1.add h2.neg
 
+/-- If `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c` times
+`K`, then the map `fun Y => r * f Y` is smooth with pointwise symbol bounds at `X` of amplitude
+`A` and constants `|r| * c` times `K`. -/
 theorem SGood.const_mul {f : R3 → ℝ} {c : ℝ} (h : SGood K A X f c) (r : ℝ) :
     SGood K A X (fun Y => r * f Y) (|r| * c) :=
   ⟨contDiff_const.mul h.1, fun n => by
     have := SymbAt.scale (SymbAt.const_smul h.1 h.2 r) n
     simpa only [smul_eq_mul, mul_assoc] using this⟩
 
+/-- The map `fun _ => 0` is smooth with pointwise symbol bounds at `X` of amplitude `A` and
+constants `0` times `K`. -/
 theorem SGood.zero : SGood K A X (fun _ => 0) 0 :=
   ⟨contDiff_const, fun i => by
     simp⟩
 
+/-- Assume `∀ i, 0 ≤ K i`, `0 ≤ A`, `f` is smooth with pointwise symbol bounds at `X` of amplitude
+`A` and constants `c` times `K`, and `c ≤ d`. Then `f` is smooth with pointwise symbol bounds at
+`X` of amplitude `A` and constants `d` times `K`. -/
 theorem SGood.mono {f : R3 → ℝ} {c d : ℝ} (hK : ∀ i, 0 ≤ K i) (hA : 0 ≤ A)
     (h : SGood K A X f c) (hcd : c ≤ d) : SGood K A X f d :=
   ⟨h.1, SymbAt.mono_K h.2 hA fun n => mul_le_mul_of_nonneg_right hcd (hK n)⟩
 
+/-- Assume `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and constants `c`
+times `K` and `f = g`. Then `g` is smooth with pointwise symbol bounds at `X` of amplitude `A` and
+constants `c` times `K`. -/
 theorem SGood.congr {f g : R3 → ℝ} {c : ℝ} (h : SGood K A X f c) (e : f = g) :
     SGood K A X g c := e ▸ h
 
@@ -607,8 +652,12 @@ theorem norm_iteratedFDeriv_fderiv_apply_le {F : Type*} [NormedAddCommGroup F]
   rw [norm_iteratedFDeriv_fderiv]
   exact mul_le_mul_of_nonneg_right hL (norm_nonneg _)
 
+/-- The norm of `e3 a` equals one. -/
 theorem norm_e3 (a : Fin 3) : ‖e3 a‖ = 1 := by simp [e3]
 
+/-- Assume `f` is smooth, `0 ≤ A`, `∀ n, ‖iteratedFDeriv ℝ n f X‖ ≤ Ks n * A * (bracket X)⁻¹ ^ n`,
+and `∀ n, Ks n ≤ K n`. Then `f` is smooth with pointwise symbol bounds at `X` of amplitude `A` and
+constants `1` times `K`. -/
 theorem sGood_of_le {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) {K Ks : ℕ → ℝ} {A : ℝ} {X : R3}
     (hA : 0 ≤ A) (h : ∀ n, ‖iteratedFDeriv ℝ n f X‖ ≤ Ks n * A * (bracket X)⁻¹ ^ n)
     (hK : ∀ n, Ks n ≤ K n) : SGood K A X f 1 :=
@@ -663,6 +712,8 @@ theorem exists_symb_ratio (hχ : IsRadialCutoff χ) :
     rw [e]
     exact hm.mono_K zero_le_one fun n => by linarith
 
+/-- `zMat gU divU EC dCs dC ratio EU cv i j` equals `zMat gU divU EC dCs dC ratio EU 0 i j + (if i
+= j then 3 * cv else 0)`. -/
 theorem zMat_cv (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC : Fin 3 → ℝ) (ratio : ℝ)
     (EU : Fin 3 → ℝ) (cv : ℝ) (i j : Fin 5) :
     zMat gU divU EC dCs dC ratio EU cv i j =
@@ -860,11 +911,13 @@ theorem fderiv_velField_apply {X : R3} (hX : X ≠ 0) (m j : Fin 3) :
   · subst hmj; simp; field_simp
   · simp [hmj, Ne.symm hmj]; field_simp
 
+/-- The norm of `pd j V X c` is bounded above by the norm of `fderiv ℝ V X`. -/
 theorem norm_pd_apply_le (V : R3 → St5) (X : R3) (j : Fin 3) (c : Fin 5) :
     ‖pd j V X c‖ ≤ ‖fderiv ℝ V X‖ :=
   (PiLp.norm_apply_le _ c).trans (((fderiv ℝ V X).le_opNorm (e3 j)).trans
     (by rw [norm_e3, mul_one]))
 
+/-- The absolute value of `X j` is bounded above by the norm of `X`. -/
 theorem abs_coord_le (X : R3) (j : Fin 3) : |X j| ≤ ‖X‖ := by
   simpa using PiLp.norm_apply_le X j
 
@@ -964,17 +1017,21 @@ theorem norm_transport_err_le {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hS : R
         mul_le_mul_of_nonneg_left hB (by positivity)
     _ = _ := by field_simp
 
+/-- `matOf (cplEnt g) v (uIdx i)` equals `(g i : ℂ) * v 3`. -/
 theorem cpl_apply_u (g : Fin 3 → ℝ) (v : St5) (i : Fin 3) :
     matOf (cplEnt g) v (uIdx i) = (g i : ℂ) * v 3 := by
   fin_cases i <;> simp [matOf_apply, Fin.sum_univ_five, cplEnt, uIdx]
 
+/-- `matOf (cplEnt g) v 3` expands as the sum `∑ j : Fin 3, (g j : ℂ) * v (uIdx j)`. -/
 theorem cpl_apply_3 (g : Fin 3 → ℝ) (v : St5) :
     matOf (cplEnt g) v 3 = ∑ j : Fin 3, (g j : ℂ) * v (uIdx j) := by
   simp [matOf_apply, Fin.sum_univ_five, cplEnt, uIdx, Fin.sum_univ_three]
 
+/-- `matOf (cplEnt g) v 4` vanishes. -/
 theorem cpl_apply_4 (g : Fin 3 → ℝ) (v : St5) : matOf (cplEnt g) v 4 = 0 := by
   simp [matOf_apply, cplEnt]
 
+/-- `Sm j v (uIdx i)` equals `if i = j then v 3 else 0`. -/
 theorem Sm_apply_u (j i : Fin 3) (v : St5) :
     Sm j v (uIdx i) = if i = j then v 3 else 0 := by
   rw [Sm_apply]
@@ -1061,6 +1118,9 @@ theorem norm_cs_err_le {Cf : R3 → ℝ} {G : ℝ → ℝ} (hC : ∀ Y, Cf Y = G
       simp only [h4, mul_zero, Finset.sum_const_zero, cpl_apply_4, sub_zero, norm_zero]
       exact hR
 
+/-- If `IsRadialCutoff χ`, then `fderiv ℝ (Acoef (P.modBg χ R0) s j) X (e3 m)` equals `((if m = j
+then P.cx else 0) + fderiv ℝ (velField P.U) X (e3 m) j) • (1 : St5 →L[ℂ] St5) + fderiv ℝ (modSound
+P χ R0 s) X (e3 m) • Sm j`. -/
 theorem fderiv_Acoef_modBg (hχ : IsRadialCutoff χ) (R0 s : ℝ) (j : Fin 3) (X : R3) (m : Fin 3) :
     fderiv ℝ (Acoef (P.modBg χ R0) s j) X (e3 m) =
       ((if m = j then P.cx else 0) + fderiv ℝ (velField P.U) X (e3 m) j) • (1 : St5 →L[ℂ] St5) +
@@ -1087,6 +1147,8 @@ theorem fderiv_Acoef_modBg (hχ : IsRadialCutoff χ) (R0 s : ℝ) (j : Fin 3) (X
   · subst h; simp [e3]
   · simp [e3, h, Ne.symm h]
 
+/-- `commMat P χ R0 s X v c` equals `((dTrans P X : ℝ) : ℂ) * v c + matOf (cplEnt fun a => fderiv
+ℝ (modSound P χ R0 s) X (e3 a)) v c`. -/
 theorem commMat_apply (R0 s : ℝ) (X : R3) (v : St5) (c : Fin 5) :
     commMat P χ R0 s X v c = ((dTrans P X : ℝ) : ℂ) * v c +
       matOf (cplEnt fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) v c := by
@@ -1094,6 +1156,7 @@ theorem commMat_apply (R0 s : ℝ) (X : R3) (v : St5) (c : Fin 5) :
   congr 1
   simp [matOf_apply, apply_ite (fun x : ℝ => (x : ℂ)), ite_mul]
 
+/-- The norm of `v` is bounded above by `‖v 0‖ + ‖v 1‖ + ‖v 2‖ + ‖v 3‖ + ‖v 4‖`. -/
 theorem norm_le_sum_coord (v : St5) :
     ‖v‖ ≤ ‖v 0‖ + ‖v 1‖ + ‖v 2‖ + ‖v 3‖ + ‖v 4‖ := by
   rw [EuclideanSpace.norm_eq, Fin.sum_univ_five]
@@ -1277,6 +1340,7 @@ theorem exists_Cs_grad_le (hχ : IsRadialCutoff χ) :
 
 /-! #### Proof of (4.8) -/
 
+/-- The norm of `iteratedFDeriv ℝ n W X` is bounded above by `3 ^ n * √(gradSq n W X)`. -/
 theorem norm_iteratedFDeriv_le_gradSq (n : ℕ) (W : R3 → St5) (X : R3) :
     ‖iteratedFDeriv ℝ n W X‖ ≤ 3 ^ n * √(gradSq n W X) := by
   have h := HyperbolicEquations.SymmetricSystem.norm_sq_le_sum_norm_apply_single_sq
@@ -1312,6 +1376,9 @@ theorem term_le_remSum (k : ℕ) (W : R3 → St5) (X : R3) {n : ℕ} (hn : n < 2
     _ ≤ 3 ^ (2 * k) * remSum P k W X :=
         mul_le_mul h3 h2 (mul_nonneg hj (Real.sqrt_nonneg _)) (by positivity)
 
+/-- If `∀ i ∈ Finset.range (N + 1), a i * b i ≤ |K i| * T`, then `∑ i` belongs to `Finset.range (N
++ 1), (N.choose i : ℝ) * a i * b i ≤ (∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * |K i|) * T`.
+-/
 theorem leib_sum_le {N : ℕ} {a b K : ℕ → ℝ} {T : ℝ}
     (h : ∀ i ∈ Finset.range (N + 1), a i * b i ≤ |K i| * T) :
     ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * a i * b i ≤

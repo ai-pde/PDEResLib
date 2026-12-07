@@ -15,9 +15,13 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The weighted jet space `WeightedJet s m k`. -/
 local notation "J[" s "," m "," k "]" => WeightedJet s m k
+/-- The weighted jet space `WeightedJet 1 m (k + 3 * m)`. -/
 local notation "V[" m "," k "]" => WeightedJet 1 m (k + 3 * m)
 
 set_option maxHeartbeats 7200000 in

@@ -22,15 +22,22 @@ namespace ConvexIntegration
 `L^r` on `[0,1]`, constant in `q` at the times of `Z`. -/
 structure LpSummableSeq (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (r : ℝ≥0∞) where
+  /-- The sequence of time-dependent spatial fields whose increments are summable. -/
   F : ℕ → ℝ → (Fin (n + 1) → ℝ) → E
+  /-- For every `q`, `F q` is smooth and periodic. -/
   smooth : ∀ q, IsSmoothPeriodic (F q)
   /-- the bound on the increments -/
   b : ℕ → ℝ
+  /-- `b` is summable. -/
   summable : Summable b
+  /-- For every `q`, for every `t ∈ Icc (0 : ℝ) 1`, `(eLpNorm (fun x => F (q + 1) t x - F q t x) r
+  (vol (Fin (n + 1)))).toReal` is bounded above by `b q`. -/
   le : ∀ q, ∀ t ∈ Icc (0 : ℝ) 1,
     (eLpNorm (fun x => F (q + 1) t x - F q t x) r (vol (Fin (n + 1)))).toReal ≤ b q
   /-- the times where the sequence is constant -/
   Z : Set ℝ
+  /-- For every `t ∈ Icc (0 : ℝ) 1`, if `t` belongs to `Z`, then for every `q`, `F q t` equals `F
+  0 t`. -/
   const : ∀ t ∈ Icc (0 : ℝ) 1, t ∈ Z → ∀ q, F q t = F 0 t
 
 namespace LpSummableSeq
@@ -42,6 +49,8 @@ variable {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Compl
 noncomputable def FL (q : ℕ) (t : ℝ) : Lp E r (vol (Fin (n + 1))) := (S.smooth q).toLp r t
 
 omit [CompleteSpace E] in
+/-- The increments of the represented paths are locally summable on the closed unit time interval.
+-/
 theorem locallySummable : LocallySummableIncrements S.FL (fun _ => Icc (0 : ℝ) 1) S.b where
   mono := monotone_const
   summable := S.summable
@@ -52,13 +61,17 @@ theorem locallySummable : LocallySummableIncrements S.FL (fun _ => Icc (0 : ℝ)
 /-- The limit in `L^r` (meaningful on `[0, 1]`). -/
 noncomputable def lim : ℝ → Lp E r (vol (Fin (n + 1))) := limit S.FL
 
+/-- If `t ∈ Icc (0 : ℝ) 1`, then the map `fun q => S.FL q t` converges to `S.lim t` at infinity.
+-/
 theorem tendsto_lim {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     Tendsto (fun q => S.FL q t) atTop (𝓝 (S.lim t)) :=
   S.locallySummable.tendsto_limit (q := 0) ht
 
+/-- `S.FL` converges uniformly to `S.lim` on `Icc 0 1` along `atTop`. -/
 theorem tendstoUniformlyOn_FL : TendstoUniformlyOn S.FL S.lim atTop (Icc 0 1) :=
   S.locallySummable.tendstoUniformlyOn 0
 
+/-- `S.lim` is continuous on `Icc 0 1`. -/
 theorem continuousOn_lim : ContinuousOn S.lim (Icc 0 1) :=
   S.tendstoUniformlyOn_FL.continuousOn
     (Eventually.of_forall fun q => ((S.smooth q).continuous_toLp r).continuousOn).frequently
@@ -89,10 +102,12 @@ noncomputable def f (t : ℝ) (x : Fin (n + 1) → ℝ) : E :=
   if t ∈ S.Z then S.F 0 t x else S.lim t x
 
 omit [CompleteSpace E] in
+/-- If `t ∈ S.Z`, then `S.f t` equals `S.F 0 t`. -/
 theorem f_eq_of_mem {t : ℝ} (hZ : t ∈ S.Z) : S.f t = S.F 0 t := by
   funext x; simp [f, hZ]
 
 omit [CompleteSpace E] in
+/-- If `t` lies outside `S.Z`, then `S.f t` equals the underlying function of `S.lim t`. -/
 theorem f_eq_of_notMem {t : ℝ} (hZ : t ∉ S.Z) : S.f t = ⇑(S.lim t) := by
   funext x; simp [f, hZ]
 
@@ -103,9 +118,13 @@ theorem f_ae_eq {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : S.f t =ᵐ[vol (Fin (n 
     exact ((S.smooth 0).coeFn_toLp r t).symm
   · rw [S.f_eq_of_notMem hZ]
 
+/-- If `t ∈ Icc (0 : ℝ) 1`, then `S.f t` belongs to $L^{r}$ with respect to `vol (Fin (n + 1))`.
+-/
 theorem memLp_f {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : MemLp (S.f t) r (vol (Fin (n + 1))) :=
   (Lp.memLp _).ae_eq (S.f_ae_eq ht).symm
 
+/-- If `t ∈ Icc (0 : ℝ) 1` and `t₀ ∈ Icc (0 : ℝ) 1`, then the $L^{r}$ seminorm of `fun x => S.f t
+x - S.f t₀ x` for `vol (Fin (n + 1))` equals `edist (S.lim t) (S.lim t₀)`. -/
 theorem eLpNorm_f_sub_f {t t₀ : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (ht₀ : t₀ ∈ Icc (0 : ℝ) 1) :
     eLpNorm (fun x => S.f t x - S.f t₀ x) r (vol (Fin (n + 1))) = edist (S.lim t) (S.lim t₀) := by
   rw [← eLpNorm_coe_sub_coe]

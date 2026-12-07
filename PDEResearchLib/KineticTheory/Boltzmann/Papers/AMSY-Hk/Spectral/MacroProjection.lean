@@ -37,10 +37,13 @@ variable {d : ℕ}
 def macroBasisL2 (i : HydroIdx d) : GaussianVelocitySpace d :=
   ((memLp_macroBasis (u := (0 : Vel d)) one_pos i).ofReal (K := ℂ)).toLp _
 
+/-- The underlying function of `macroBasisL2 i` agrees with the map `fun v => (macroBasis 0 1 i v
+: ℂ)` almost everywhere with respect to `volume`. -/
 theorem coeFn_macroBasisL2 (i : HydroIdx d) :
     ⇑(macroBasisL2 i) =ᵐ[volume] fun v => (macroBasis 0 1 i v : ℂ) :=
   MemLp.coeFn_toLp _
 
+/-- `⟪macroBasisL2 i, g⟫_ℂ` is the integral `∫ v, (macroBasis 0 1 i v : ℂ) * g v`. -/
 theorem inner_macroBasisL2_left (i : HydroIdx d) (g : GaussianVelocitySpace d) :
     ⟪macroBasisL2 i, g⟫_ℂ = ∫ v, (macroBasis 0 1 i v : ℂ) * g v := by
   rw [L2.inner_def]
@@ -63,6 +66,7 @@ theorem inner_macroBasisL2 (hd : 0 < d) (i j : HydroIdx d) :
 def macroSubspace (d : ℕ) : Submodule ℂ (GaussianVelocitySpace d) :=
   Submodule.span ℂ (Set.range (macroBasisL2 (d := d)))
 
+/-- `macroSubspace d` is finite dimensional over `ℂ`. -/
 instance : FiniteDimensional ℂ (macroSubspace d) :=
   FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
 
@@ -70,15 +74,19 @@ instance : FiniteDimensional ℂ (macroSubspace d) :=
 def macroProjL2 : GaussianVelocitySpace d →L[ℂ] GaussianVelocitySpace d :=
   ∑ i, (innerSL ℂ (macroBasisL2 i)).smulRight (macroBasisL2 i)
 
+/-- The macroscopic projection of `g` expands as the sum `∑ i, ⟪macroBasisL2 i, g⟫_ℂ •
+macroBasisL2 i`. -/
 theorem macroProjL2_apply (g : GaussianVelocitySpace d) :
     macroProjL2 g = ∑ i, ⟪macroBasisL2 i, g⟫_ℂ • macroBasisL2 i := by
   simp [macroProjL2]
 
+/-- The macroscopic projection of `g` belongs to `macroSubspace d`. -/
 theorem macroProjL2_mem (g : GaussianVelocitySpace d) : macroProjL2 g ∈ macroSubspace d := by
   rw [macroProjL2_apply]
   exact Submodule.sum_mem _ fun i _ =>
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
+/-- If `0 < d`, then `⟪macroBasisL2 j, macroProjL2 g⟫_ℂ` equals `⟪macroBasisL2 j, g⟫_ℂ`. -/
 theorem inner_macroBasisL2_macroProjL2 (hd : 0 < d) (j : HydroIdx d)
     (g : GaussianVelocitySpace d) :
     ⟪macroBasisL2 j, macroProjL2 g⟫_ℂ = ⟪macroBasisL2 j, g⟫_ℂ := by
@@ -105,6 +113,8 @@ theorem macroProjL2_eq_starProjection (hd : 0 < d) (g : GaussianVelocitySpace d)
   (Submodule.eq_starProjection_of_mem_of_inner_eq_zero (macroProjL2_mem g)
     fun _ hw => inner_sub_macroProjL2_eq_zero hd g hw).symm
 
+/-- If `0 < d`, then the macroscopic projection of `g` equals `g` if and only if `g` belongs to
+`macroSubspace d`. -/
 theorem macroProjL2_eq_self_iff (hd : 0 < d) {g : GaussianVelocitySpace d} :
     macroProjL2 g = g ↔ g ∈ macroSubspace d := by
   rw [macroProjL2_eq_starProjection hd, Submodule.starProjection_eq_self_iff]

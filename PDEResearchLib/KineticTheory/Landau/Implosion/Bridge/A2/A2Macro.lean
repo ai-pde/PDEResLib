@@ -25,14 +25,17 @@ open FluidEquations.CompressibleEuler.Implosion.LinearStability
 
 /-! ### Real parts commute with `L_E` -/
 
+/-- `embL (reSt5 v) c` equals `((v c).re : ℂ)`. -/
 theorem embL_reSt5_apply (v : St5) (c : Fin 5) : embL (reSt5 v) c = ((v c).re : ℂ) := by
   fin_cases c <;> simp [embL, reSt5, partUL, compL, uIdx]
 
+/-- `v` equals `embL (reSt5 v) + Complex.I • embL (reSt5 (-Complex.I • v))`. -/
 theorem st5_decomp (v : St5) : v = embL (reSt5 v) + Complex.I • embL (reSt5 (-Complex.I • v)) := by
   ext c
   simp only [PiLp.add_apply, PiLp.smul_apply, embL_reSt5_apply, smul_eq_mul]
   apply Complex.ext <;> simp
 
+/-- `reSt5 (Complex.I • embL t)` vanishes. -/
 theorem reSt5_I_smul_embL (t : R3 × ℝ × ℝ) : reSt5 (Complex.I • embL t) = 0 := by
   have h : embL (reSt5 (Complex.I • embL t)) = 0 := by
     ext c
@@ -75,6 +78,8 @@ section Slice
 variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
   [NormedSpace ℝ V]
 
+/-- If `fun q : ℝ × E => F q.1 q.2` is smooth, then `fun q : ℝ × E => iteratedFDeriv ℝ n (F q.1)
+q.2` is smooth. -/
 theorem contDiff_iteratedFDeriv_slice {F : ℝ → E → V}
     (hF : ContDiff ℝ ∞ fun q : ℝ × E => F q.1 q.2) (n : ℕ) :
     ContDiff ℝ ∞ fun q : ℝ × E => iteratedFDeriv ℝ n (F q.1) q.2 := by
@@ -108,6 +113,7 @@ end Slice
 
 variable {W : ℝ → MacroField}
 
+/-- If `∀ X : Vel 3, R < ‖X‖ → f X = 0` and `R < ‖X‖`, then `iteratedFDeriv ℝ n f X` vanishes. -/
 theorem iteratedFDeriv_eq_zero_far {f : Vel 3 → Vel 3 × ℝ × ℝ} {R : ℝ}
     (hf : ∀ X : Vel 3, R < ‖X‖ → f X = 0) (n : ℕ) {X : Vel 3} (hX : R < ‖X‖) :
     iteratedFDeriv ℝ n f X = 0 := by
@@ -117,6 +123,8 @@ theorem iteratedFDeriv_eq_zero_far {f : Vel 3 → Vel 3 × ℝ × ℝ} {R : ℝ}
   rw [hev.iteratedFDeriv ℝ n |>.eq_of_nhds, iteratedFDeriv_fun_zero]
   rfl
 
+/-- Assume `∀ s ∈ Icc (-T) T, ∀ X : Vel 3, R < ‖X‖ → W s X = 0`, `s ∈ Ioo (-T) T`, and `R < ‖X‖`.
+Then `iterDtW j W s X` vanishes. -/
 theorem iterDtW_eq_zero_far {T R : ℝ} (hsupp : ∀ s ∈ Icc (-T) T, ∀ X : Vel 3, R < ‖X‖ → W s X = 0)
     (j : ℕ) {s : ℝ} (hs : s ∈ Ioo (-T) T) (X : Vel 3) (hX : R < ‖X‖) : iterDtW j W s X = 0 := by
   have hev : (fun τ => W τ X) =ᶠ[𝓝 s] fun _ => 0 := by

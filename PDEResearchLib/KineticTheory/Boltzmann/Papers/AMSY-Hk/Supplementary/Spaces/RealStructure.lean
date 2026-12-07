@@ -139,6 +139,7 @@ section Pairing
 variable {V V' : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [NormedAddCommGroup V']
   [InnerProductSpace ℂ V']
 
+/-- `(⟪x, y⟫_ℂ).im` equals `-(⟪x, Complex.I • y⟫_ℂ).re`. -/
 private theorem im_inner_eq_neg_re_inner_smul {U : Type*} [NormedAddCommGroup U]
     [InnerProductSpace ℂ U] (x y : U) : (⟪x, y⟫_ℂ).im = -(⟪x, Complex.I • y⟫_ℂ).re := by
   rw [inner_smul_right, Complex.mul_re, Complex.I_re, Complex.I_im]

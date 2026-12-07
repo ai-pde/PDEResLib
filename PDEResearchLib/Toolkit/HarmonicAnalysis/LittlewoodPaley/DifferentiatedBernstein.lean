@@ -61,6 +61,7 @@ theorem eLpNorm_lineDerivOp_lineDerivOp_le_of_fourier_support_ball
   ring
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- The norm of `D` is bounded above by `∑ i, ‖D (stdOrthonormalBasis ℝ V i)‖`. -/
 private theorem norm_clm_le_sum_norm_orthonormalBasis {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] (D : V →L[ℝ] F) :
     ‖D‖ ≤ ∑ i, ‖D (stdOrthonormalBasis ℝ V i)‖ := by
@@ -158,6 +159,8 @@ theorem eLpNorm_fderiv_fderiv_le_of_fourier_support_ball
   exact (mul_assoc _ _ _).symm
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The norm of `fderiv ℝ (fderiv ℝ (fun y => (f y).re)) x` is bounded above by the norm of
+`fderiv ℝ (fderiv ℝ f) x`. -/
 private theorem norm_fderiv_fderiv_re_le (f : 𝓢(V, ℂ)) (x : V) :
     ‖fderiv ℝ (fderiv ℝ (fun y => (f y).re)) x‖ ≤ ‖fderiv ℝ (fderiv ℝ f) x‖ := by
   let L := ContinuousLinearMap.compL ℝ V ℂ ℝ Complex.reCLM
@@ -190,6 +193,9 @@ theorem eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball
       (g := fderiv ℝ (fderiv ℝ f)) (norm_fderiv_fderiv_re_le f)
   exact hm.trans (eLpNorm_fderiv_fderiv_le_of_fourier_support_ball f hR hf)
 
+/-- If `1 ≤ p` and `∀ i, eLpNorm (∂_{stdOrthonormalBasis ℝ V i} f : 𝓢(V, ℂ)) p volume ≤ C`, then
+the $L^{p}$ seminorm of `fderiv ℝ (fun x => (f x).re)` for `volume` is bounded above by
+`(Module.finrank ℝ V : ℝ≥0∞) * C`. -/
 private theorem eLpNorm_fderiv_re_le_of_lineDerivOp_le
     (f : 𝓢(V, ℂ)) {p C : ℝ≥0∞} (hp₁ : 1 ≤ p)
     (hC : ∀ i, eLpNorm (∂_{stdOrthonormalBasis ℝ V i} f : 𝓢(V, ℂ)) p volume ≤ C) :

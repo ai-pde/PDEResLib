@@ -14,13 +14,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
 
 /-- A tuple of spatial derivatives, viewed as a phase multi-index. -/
 def spatialTupleIndex {j : ℕ} (t : Fin j → Fin 3) : A :=
   Sum.elim (multiIndexOf t) (fun _ => 0)
 
+/-- `spatialTupleIndex (Fin.cons i t)` equals `spatialTupleIndex t + Pi.single (Sum.inl i) 1`. -/
 private theorem spatialTupleIndex_cons {j : ℕ} (i : Fin 3) (t : Fin j → Fin 3) :
     spatialTupleIndex (Fin.cons i t) = spatialTupleIndex t + Pi.single (Sum.inl i) 1 := by
   funext l
@@ -28,6 +31,7 @@ private theorem spatialTupleIndex_cons {j : ℕ} (i : Fin 3) (t : Fin j → Fin 
   · simp [spatialTupleIndex, multiIndexOf_cons, Pi.add_apply, Pi.single_apply]
   · simp [spatialTupleIndex, Pi.add_apply, Pi.single_apply]
 
+/-- `spatialTupleIndex t` vanishes. -/
 private theorem spatialTupleIndex_zero (t : Fin 0 → Fin 3) : spatialTupleIndex t = 0 := by
   funext l
   rcases l with l | l
@@ -40,6 +44,7 @@ theorem spatialTupleIndex_mem_orders {j : ℕ} (t : Fin j → Fin 3) (hj : j ≤
   change (∑ i, spatialTupleIndex t i) ≤ 2 ∧ velocityOrder (spatialTupleIndex t) ≤ 0
   simp [spatialTupleIndex, Fintype.sum_sum_type, sum_multiIndexOf, velocityOrder, hj]
 
+/-- A smooth phase derivative at fixed velocity has the expected weak spatial derivative. -/
 private theorem spatial_sample_weakDerivative {g : Phase → ℝ}
     (hg : ContDiff ℝ ∞ g) (a : A) (i : Fin 3) (v : V) :
     HasWeakLineDeriv volume ⊤ (fun x => smoothPhaseDerivatives g a (x, v))

@@ -60,6 +60,7 @@ private theorem inh_continuousOn_apply {a : ℝ → ℝ} {f : ℝ → X} {s : Se
 private def inhClamp (τ K s : ℝ) : X →L[ℝ] X :=
   (K⁻¹ : ℝ) • (T (max 0 (min s τ))).restrictScalars ℝ
 
+/-- `fun p : ℝ × X => T.inhClamp τ K p.1 p.2` is continuous. -/
 private theorem inhClamp_continuous (τ K : ℝ) :
     Continuous fun p : ℝ × X => T.inhClamp τ K p.1 p.2 := by
   have h : Continuous fun p : ℝ × X => T (max 0 (min p.1 τ)) p.2 :=
@@ -69,6 +70,8 @@ private theorem inhClamp_continuous (τ K : ℝ) :
   exact h.const_smul (K⁻¹ : ℝ)
 
 omit [CompleteSpace X] in
+/-- Assume `0 < K`, `∀ s ∈ Icc (0 : ℝ) τ, ‖T s‖ ≤ K`, and `0 ≤ τ`. Then the norm of `T.inhClamp τ
+K s` is bounded above by `1`. -/
 private theorem inhClamp_norm_le {τ K : ℝ} (hK : 0 < K) (hT : ∀ s ∈ Icc (0 : ℝ) τ, ‖T s‖ ≤ K)
     (hτ : 0 ≤ τ) (s : ℝ) : ‖T.inhClamp τ K s‖ ≤ 1 := by
   rw [inhClamp, norm_smul, ContinuousLinearMap.norm_restrictScalars, Real.norm_eq_abs,
@@ -76,6 +79,7 @@ private theorem inhClamp_norm_le {τ K : ℝ} (hK : 0 < K) (hT : ∀ s ∈ Icc (
   exact hT _ ⟨le_max_left _ _, max_le hτ (min_le_right _ _)⟩
 
 omit [CompleteSpace X] in
+/-- If `0 ≤ s` and `s ≤ τ`, then `T.inhClamp τ K s y` equals `(K⁻¹ : ℝ) • T s y`. -/
 private theorem inhClamp_apply {τ K s : ℝ} (hs0 : 0 ≤ s) (hsτ : s ≤ τ) (y : X) :
     T.inhClamp τ K s y = (K⁻¹ : ℝ) • T s y := by
   simp [inhClamp, min_eq_left hsτ, max_eq_right hs0]
@@ -200,6 +204,7 @@ private theorem inh_hasDerivAt_comp {t s : ℝ} (hs : s < t) {u : ℝ → X} {u'
 
 /-! ### Main statements -/
 
+/-- If `f` is continuous on `Icc 0 τ`, then `T.mild x f` is continuous on `Icc 0 τ`. -/
 theorem continuousOn_mild {f : ℝ → X} {τ : ℝ} (hf : ContinuousOn f (Icc 0 τ)) (x : X) :
     ContinuousOn (T.mild x f) (Icc 0 τ) :=
   ((T.continuousOn_apply x).mono fun _ ht => ht.1).add (T.inh_continuousOn_forcing hf)

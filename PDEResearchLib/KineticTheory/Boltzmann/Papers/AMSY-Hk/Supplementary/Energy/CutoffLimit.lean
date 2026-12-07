@@ -14,6 +14,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Assume `∀ᶠ i in L, ‖U i‖ ≤ D`, `0 ≤ D`, `‖V‖ ≤ D`, `j` has dense range, and `∀ x, Tendsto (fun
+i => U i (j x)) L (𝓝 (V (j x)))`. Then the map `fun i => U i y` converges to `V y` along `L`. -/
 private theorem tendsto_clm_on_dense_range {ι E F X : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {L : Filter ι} {U : ι → E →L[ℝ] F} {V : E →L[ℝ] F} {D : ℝ}
@@ -41,6 +43,8 @@ private theorem tendsto_clm_on_dense_range {ι E F X : Type*}
 
 set_option maxHeartbeats 900000 in
 set_option synthInstance.maxSize 1024 in
+/-- Uniform boundedness and convergence on dense ranges imply pointwise convergence of the
+trilinear maps. -/
 private theorem tendsto_trilinear_on_dense_ranges {ι A B C X Y Z : Type*}
     [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B] [NormedSpace ℝ B]
     [NormedAddCommGroup C] [NormedSpace ℝ C]
@@ -148,8 +152,11 @@ theorem tendsto_collision_forms_of_schwartz_agreement
     (tendsto_cutoff_pairing_schwartz hK hs₀ hs hγ hk hkin x y z)).congr'
     ((hcore x y z).mono fun _ h => h.symm)
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) e volume`. -/
 local notation "N[" w "," e "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) e volume
 

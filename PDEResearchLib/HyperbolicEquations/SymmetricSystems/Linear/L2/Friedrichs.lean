@@ -130,6 +130,8 @@ section Glue
 
 variable {n m : ℕ}
 
+/-- If `ψ` is a smooth compactly supported test function, then `⟪testToLp hψ, f⟫_ℂ` is the
+integral `∫ y, ⟪ψ y, f y⟫_ℂ`. -/
 theorem inner_testToLp_left {ψ : Sp n → St m} (hψ : IsTest ψ) (f : L2 n m) :
     ⟪testToLp hψ, f⟫_ℂ = ∫ y, ⟪ψ y, f y⟫_ℂ := by
   rw [L2.inner_def]
@@ -137,12 +139,16 @@ theorem inner_testToLp_left {ψ : Sp n → St m} (hψ : IsTest ψ) (f : L2 n m) 
   filter_upwards [hψ.memLp.coeFn_toLp] with y hy
   rw [testToLp, hy]
 
+/-- If `ψ` is a smooth compactly supported test function, then `fun y => ⟪ψ y, f y⟫_ℂ` is
+integrable. -/
 theorem integrable_inner_test {ψ : Sp n → St m} (hψ : IsTest ψ) (f : L2 n m) :
     Integrable (fun y => ⟪ψ y, f y⟫_ℂ) := by
   refine (L2.integrable_inner (testToLp hψ) f).congr ?_
   filter_upwards [hψ.memLp.coeFn_toLp] with y hy
   rw [testToLp, hy]
 
+/-- Assume `u` is a smooth compactly supported test function, `0 ≤ η`, and `eLpNorm (u - ⇑U) 2
+volume ≤ ENNReal.ofReal η`. Then the norm of `testToLp hu - U` is bounded above by `η`. -/
 theorem norm_testToLp_sub_le {u : Sp n → St m} (hu : IsTest u) (U : L2 n m) {η : ℝ}
     (hη : 0 ≤ η) (h : eLpNorm (u - ⇑U) 2 volume ≤ ENNReal.ofReal η) :
     ‖testToLp hu - U‖ ≤ η := by
@@ -151,6 +157,8 @@ theorem norm_testToLp_sub_le {u : Sp n → St m} (hu : IsTest u) (U : L2 n m) {�
   rw [e, Lp.norm_toLp]
   exact ENNReal.toReal_le_of_le_ofReal hη h
 
+/-- Assume `u` is a smooth compactly supported test function, `0 ≤ M`, and `eLpNorm u 2 volume ≤
+ENNReal.ofReal M`. Then the norm of `testToLp hu` is bounded above by `M`. -/
 theorem norm_testToLp_le {u : Sp n → St m} (hu : IsTest u) {M : ℝ} (hM : 0 ≤ M)
     (h : eLpNorm u 2 volume ≤ ENNReal.ofReal M) : ‖testToLp hu‖ ≤ M := by
   rw [testToLp, Lp.norm_toLp]
@@ -164,17 +172,22 @@ section Commutator
 
 variable {n m : ℕ} (S : SymmetricSystem n m)
 
+/-- If `S.Regular C`, then the norm of `S.A k x - S.A k y` is bounded above by `C * ‖x - y‖`. -/
 theorem norm_A_sub_le {C : ℝ} (hS : S.Regular C) (k : Fin n) (x y : Sp n) :
     ‖S.A k x - S.A k y‖ ≤ C * ‖x - y‖ :=
   convex_univ.norm_image_sub_le_of_norm_fderiv_le
     (fun z _ => ((S.contDiff_A k).differentiable (by simp)).differentiableAt)
     (fun z _ => hS.fderiv_A_le k z) trivial trivial
 
+/-- If `κ` has compact support and `κ` is smooth, then the map `fun y => κ (x - y) • e` is a
+smooth compactly supported test function. -/
 theorem isTest_kernel {κ : Sp n → ℝ} (hκc : HasCompactSupport κ) (hκ : ContDiff ℝ ∞ κ)
     (x : Sp n) (e : St m) : IsTest (fun y => κ (x - y) • e) :=
   ⟨(hκ.comp (contDiff_const.sub contDiff_id)).smul contDiff_const,
     (hκc.comp_homeomorph (Homeomorph.subLeft x)).smul_right⟩
 
+/-- If `κ` is smooth, then `pd k (fun y => κ (x - y) • e) y` equals `-(fderiv ℝ κ (x - y)
+(EuclideanSpace.single k 1) • e)`. -/
 theorem pd_kernel {κ : Sp n → ℝ} (hκ : ContDiff ℝ ∞ κ) (x : Sp n) (e : St m) (k : Fin n)
     (y : Sp n) :
     pd k (fun y => κ (x - y) • e) y = -(fderiv ℝ κ (x - y) (EuclideanSpace.single k 1) • e) := by
@@ -185,6 +198,9 @@ theorem pd_kernel {κ : Sp n → ℝ} (hκ : ContDiff ℝ ∞ κ) (x : Sp n) (e 
   rw [pd, h.fderiv]
   simp
 
+/-- If `κ` is smooth, then `S.adjoint.op (fun y => κ (x - y) • e) y` equals `-(∑ k, fderiv ℝ κ (x
+- y) (EuclideanSpace.single k 1) • S.A k y e + κ (x - y) • (ContinuousLinearMap.adjoint (S.B y) -
+S.divA y) e)`. -/
 theorem adjoint_op_kernel {κ : Sp n → ℝ} (hκ : ContDiff ℝ ∞ κ) (x : Sp n) (e : St m)
     (y : Sp n) :
     S.adjoint.op (fun y => κ (x - y) • e) y =
@@ -199,6 +215,7 @@ def commInt (κ : Sp n → ℝ) (x : Sp n) (e : St m) (y : Sp n) : St m :=
     κ (x - y) • (ContinuousLinearMap.adjoint (S.B x) - ContinuousLinearMap.adjoint (S.B y) +
       S.divA y) e
 
+/-- If `κ` has compact support, then the map `fun z => fderiv ℝ κ z v` has compact support. -/
 theorem hasCompactSupport_fderiv_apply {κ : Sp n → ℝ} (hκc : HasCompactSupport κ)
     (v : Sp n) : HasCompactSupport (fun z => fderiv ℝ κ z v) :=
   (hκc.fderiv ℝ).mono fun z hz h0 => hz (by simp [h0])
@@ -267,11 +284,13 @@ theorem inner_op_convolution_sub {U F : L2 n m}
     integral_sub hA (integrable_inner_test (IsTest.op S.adjoint hφ) U),
     integral_neg, integral_add hsum hiB, integral_finsetSum _ fun k _ => hi k]
 
+/-- The extended norm of `⟪a, b⟫_ℂ` is bounded above by `‖a‖ₑ * ‖b‖ₑ`. -/
 theorem enorm_inner_le' (a b : St m) : ‖⟪a, b⟫_ℂ‖ₑ ≤ ‖a‖ₑ * ‖b‖ₑ := by
   rw [← ofReal_norm, ← ofReal_norm, ← ofReal_norm,
     ← ENNReal.ofReal_mul (norm_nonneg _)]
   exact ENNReal.ofReal_le_ofReal (norm_inner_le_norm a b)
 
+/-- The extended norm of `⟪a, a⟫_ℂ` equals `‖a‖ₑ * ‖a‖ₑ`. -/
 theorem enorm_inner_self' (a : St m) : ‖⟪a, a⟫_ℂ‖ₑ = ‖a‖ₑ * ‖a‖ₑ := by
   rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (norm_nonneg _),
     inner_self_eq_norm_sq_to_K]
@@ -397,6 +416,7 @@ section Cutoff
 
 variable {n m : ℕ} (S : SymmetricSystem n m)
 
+/-- If `v` is smooth, then `S.op v` is continuous. -/
 theorem continuous_op {v : Sp n → St m} (hv : ContDiff ℝ ∞ v) : Continuous (S.op v) := by
   have hpd : ∀ k, Continuous (pd k v) := fun k =>
     (hv.continuous_fderiv (by simp)).clm_apply continuous_const
@@ -404,6 +424,8 @@ theorem continuous_op {v : Sp n → St m} (hv : ContDiff ℝ ∞ v) : Continuous
     ((S.contDiff_A k).continuous.clm_apply (hpd k))).add
     (S.contDiff_B.continuous.clm_apply hv.continuous)).neg
 
+/-- If `χ` is smooth and `v` is smooth, then `S.op (fun y => χ y • v y) x` equals `χ x • S.op v x
+- ∑ k, fderiv ℝ χ x (EuclideanSpace.single k 1) • S.A k x (v x)`. -/
 theorem op_smul {χ : Sp n → ℝ} (hχ : ContDiff ℝ ∞ χ) {v : Sp n → St m}
     (hv : ContDiff ℝ ∞ v) (x : Sp n) :
     S.op (fun y => χ y • v y) x =

@@ -14,13 +14,18 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "X" => Lp ℝ 2 (volume : Measure V)
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : V => Real.sqrt (stdMaxwellian 3 v)
 
+/-- The Maxwellian power $M^{1/103}$ as a real Schwartz weight. -/
 private def mixedGaussianWeight : 𝓢(V, ℝ) :=
   stdMaxwellianPowerRealSchwartz 3 (1 / 103) (by norm_num)
 
+/-- `mixedGaussianWeight v` equals `stdMaxwellian 3 v ^ (1 / 103 : ℝ)`. -/
 private theorem mixedGaussianWeight_apply (v : V) :
     mixedGaussianWeight v = stdMaxwellian 3 v ^ (1 / 103 : ℝ) :=
   stdMaxwellianPowerRealSchwartz_apply _ _ _ _
@@ -31,6 +36,8 @@ def mixedGaussianSchwartzToLp : 𝓢(V, ℝ) →ₗ[ℝ] X :=
   (SchwartzMap.toLpCLM ℝ ℝ 2 volume).toLinearMap.comp
     (SchwartzMap.smulLeftCLM ℝ (mixedGaussianWeight : V → ℝ)).toLinearMap
 
+/-- The underlying function of `mixedGaussianSchwartzToLp g` agrees with the map `fun v =>
+stdMaxwellian 3 v ^ (1 / 103 : ℝ) * g v` almost everywhere with respect to `volume`. -/
 private theorem coeFn_mixedGaussianSchwartzToLp (g : 𝓢(V, ℝ)) :
     ⇑(mixedGaussianSchwartzToLp g) =ᵐ[volume]
       fun v => stdMaxwellian 3 v ^ (1 / 103 : ℝ) * g v := by
@@ -40,6 +47,7 @@ private theorem coeFn_mixedGaussianSchwartzToLp (g : 𝓢(V, ℝ)) :
   rw [hv, SchwartzMap.smulLeftCLM_apply_apply mixedGaussianWeight.hasTemperateGrowth,
     mixedGaussianWeight_apply, smul_eq_mul]
 
+/-- `mixedGaussianSchwartzToLp` has dense range. -/
 private theorem denseRange_mixedGaussianSchwartzToLp : DenseRange mixedGaussianSchwartzToLp := by
   refine (Lp.dense_hasCompactSupport_contDiff (by simp : (2 : ℝ≥0∞) ≠ ⊤)).mono ?_
   rintro u ⟨f, hf, hc, hs⟩

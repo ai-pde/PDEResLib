@@ -41,6 +41,7 @@ def TestFn (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] : Submodule �
     add_mem' hf hg := ⟨hf.1.add hg.1, hf.2.add hg.2⟩
     smul_mem' a f hf := ⟨hf.1.smul_left, contDiff_const.smul hf.2⟩ }
 
+/-- Elements of `TestFn V` can be evaluated as functions of type `V → ℝ`. -/
 instance : CoeFun (TestFn V) (fun _ => V → ℝ) :=
   @_root_.GraduateBatchB278.Library.Distrib.instCoeFunSubtypeForallRealMemSubmoduleTestFn V _ _
 
@@ -62,6 +63,7 @@ noncomputable def dilateTest (r : ℝ) (hr : r ≠ 0) : TestFn V →ₗ[ℝ] Tes
     map_add' φ ψ := by ext x; simp
     map_smul' a φ := by ext x; simp }
 
+/-- If `r ≠ 0`, then `(dilateTest r hr φ : V → ℝ) x` equals `φ (r⁻¹ • x)`. -/
 @[simp] theorem dilateTest_apply (r : ℝ) (hr : r ≠ 0) (φ : TestFn V) (x : V) :
     (dilateTest r hr φ : V → ℝ) x = φ (r⁻¹ • x) :=
   _root_.GraduateBatchB278.Library.Distrib.dilateTest_apply r hr φ x
@@ -82,6 +84,7 @@ def dirac : Dist V :=
     map_add' φ ψ := rfl
     map_smul' a φ := rfl }
 
+/-- `dirac φ` equals `φ 0`. -/
 @[simp] theorem dirac_apply (φ : TestFn V) : dirac φ = φ 0 :=
   _root_.GraduateBatchB278.Library.Distrib.dirac_apply φ
 

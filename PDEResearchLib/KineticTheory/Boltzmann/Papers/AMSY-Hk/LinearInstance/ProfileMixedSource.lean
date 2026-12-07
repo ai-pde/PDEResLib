@@ -18,7 +18,9 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace ForwardFormInstances ForwardProfileInstances
 
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m w`. -/
 local notation "Y[" s "," m "," w "]" => WeightedJet.realSubmodule s m w
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace

@@ -27,12 +27,18 @@ namespace ConvexIntegration
 structure TimeCutoff (σ : ℝ) where
   /-- the cutoff function -/
   ψ : ℝ → ℝ
+  /-- `ψ` is smooth. -/
   smooth : ContDiff ℝ ∞ ψ
+  /-- For every `t`, `ψ t` is nonnegative. -/
   nonneg : ∀ t, 0 ≤ ψ t
+  /-- For every `t`, `ψ t` is bounded above by `1`. -/
   le_one : ∀ t, ψ t ≤ 1
+  /-- For every `t ∈ Icc σ (1 - σ)`, `ψ t` equals one. -/
   eq_one : ∀ t ∈ Icc σ (1 - σ), ψ t = 1
+  /-- For every `t`, if `t` lies outside `Ioo (σ / 2) (1 - σ / 2)`, then `ψ t` vanishes. -/
   eq_zero : ∀ t, t ∉ Ioo (σ / 2) (1 - σ / 2) → ψ t = 0
 
+/-- If `0 < σ` and `σ < 1 / 2`, then `TimeCutoff σ` is nonempty. -/
 theorem exists_timeCutoff {σ : ℝ} (hσ : 0 < σ) (hσ' : σ < 1 / 2) : Nonempty (TimeCutoff σ) := by
   let b : ContDiffBump (1 / 2 : ℝ) := ⟨1 / 2 - σ, 1 / 2 - σ / 2, by linarith, by linarith⟩
   have hrIn : b.rIn = 1 / 2 - σ := rfl
@@ -62,21 +68,26 @@ namespace coeffCutoff
 
 variable {ε : ℝ} (hε : 0 < ε)
 
+/-- `coeffCutoff hε` is smooth. -/
 theorem contDiff : ContDiff ℝ ∞ (coeffCutoff hε) :=
   contDiff_const.sub (coeffBump hε).contDiff
 
+/-- `coeffCutoff hε r` is nonnegative. -/
 theorem nonneg (r : ℝ) : 0 ≤ coeffCutoff hε r := by
   unfold coeffCutoff; linarith [(coeffBump hε).le_one (x := r)]
 
+/-- `coeffCutoff hε r` is bounded above by `1`. -/
 theorem le_one (r : ℝ) : coeffCutoff hε r ≤ 1 := by
   unfold coeffCutoff; linarith [(coeffBump hε).nonneg (x := r)]
 
+/-- If `|r| ≤ ε`, then `coeffCutoff hε r` vanishes. -/
 theorem eq_zero_of_abs_le {r : ℝ} (hr : |r| ≤ ε) : coeffCutoff hε r = 0 := by
   unfold coeffCutoff
   rw [(coeffBump hε).one_of_mem_closedBall (by
     show dist r 0 ≤ ε; rw [Real.dist_eq, sub_zero]; exact hr)]
   ring
 
+/-- If `2 * ε ≤ |r|`, then `coeffCutoff hε r` equals one. -/
 theorem eq_one_of_abs_ge {r : ℝ} (hr : 2 * ε ≤ |r|) : coeffCutoff hε r = 1 := by
   unfold coeffCutoff
   have : coeffBump hε r = 0 := by
@@ -87,6 +98,7 @@ theorem eq_one_of_abs_ge {r : ℝ} (hr : 2 * ε ≤ |r|) : coeffCutoff hε r = 1
     exact absurd hr (not_le.2 hs)
   rw [this]; ring
 
+/-- The absolute value of `coeffCutoff hε r` is bounded above by `1`. -/
 theorem abs_le_one (r : ℝ) : |coeffCutoff hε r| ≤ 1 :=
   abs_le.2 ⟨by linarith [nonneg hε r], le_one hε r⟩
 
@@ -127,6 +139,7 @@ theorem contDiffAt_sign_mul_abs_rpow {r : ℝ} (hr : r ≠ 0) :
     refine ContDiffAt.congr_of_eventuallyEq ?_ hev
     exact contDiffAt_id.rpow_const_of_ne hpos.ne'
 
+/-- If `r ≠ 0`, then the map `fun s => |s| ^ q` is smooth at `r`. -/
 theorem contDiffAt_abs_rpow {r : ℝ} (hr : r ≠ 0) : ContDiffAt ℝ ∞ (fun s => |s| ^ q) r := by
   rcases lt_or_gt_of_ne hr with hneg | hpos
   · have hev : (fun s => |s| ^ q) =ᶠ[𝓝 r] fun s => (-s) ^ q := by
@@ -139,6 +152,7 @@ theorem contDiffAt_abs_rpow {r : ℝ} (hr : r ≠ 0) : ContDiffAt ℝ ∞ (fun s
       rw [abs_of_pos hs]
     exact ContDiffAt.congr_of_eventuallyEq (contDiffAt_id.rpow_const_of_ne hpos.ne') hev
 
+/-- `spow q hε` is smooth. -/
 theorem contDiff_spow : ContDiff ℝ ∞ (spow q hε) := by
   rw [contDiff_iff_contDiffAt]
   intro r
@@ -153,6 +167,7 @@ theorem contDiff_spow : ContDiff ℝ ∞ (spow q hε) := by
     rw [this]
     exact (coeffCutoff.contDiff hε).contDiffAt.mul (contDiffAt_sign_mul_abs_rpow q hr0)
 
+/-- `apow q hε` is smooth. -/
 theorem contDiff_apow : ContDiff ℝ ∞ (apow q hε) := by
   rw [contDiff_iff_contDiffAt]
   intro r
@@ -164,6 +179,7 @@ theorem contDiff_apow : ContDiff ℝ ∞ (apow q hε) := by
   · have hr0 : r ≠ 0 := fun h => hr (by rw [h, abs_zero]; exact hε)
     exact (coeffCutoff.contDiff hε).contDiffAt.mul (contDiffAt_abs_rpow q hr0)
 
+/-- The absolute value of `spow q hε r` is bounded above by `|r| ^ q`. -/
 theorem abs_spow_le (r : ℝ) : |spow q hε r| ≤ |r| ^ q := by
   unfold spow
   rw [abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg r) q)]
@@ -174,6 +190,7 @@ theorem abs_spow_le (r : ℝ) : |spow q hε r| ≤ |r| ^ q := by
         · rcases lt_trichotomy r 0 with h | h | h <;> simp [h, sign_neg, sign_pos]
     _ = |r| ^ q := by ring
 
+/-- The absolute value of `apow q hε r` is bounded above by `|r| ^ q`. -/
 theorem abs_apow_le (r : ℝ) : |apow q hε r| ≤ |r| ^ q := by
   unfold apow
   rw [abs_mul, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg r) q)]
@@ -181,12 +198,15 @@ theorem abs_apow_le (r : ℝ) : |apow q hε r| ≤ |r| ^ q := by
         gcongr; exact coeffCutoff.abs_le_one hε r
     _ = |r| ^ q := one_mul _
 
+/-- `apow q hε r` is nonnegative. -/
 theorem apow_nonneg (r : ℝ) : 0 ≤ apow q hε r :=
   mul_nonneg (coeffCutoff.nonneg hε r) (Real.rpow_nonneg (abs_nonneg r) q)
 
+/-- If `|r| ≤ ε`, then `spow q hε r` vanishes. -/
 theorem spow_eq_zero_of_abs_le {r : ℝ} (hr : |r| ≤ ε) : spow q hε r = 0 := by
   simp [spow, coeffCutoff.eq_zero_of_abs_le hε hr]
 
+/-- If `|r| ≤ ε`, then `apow q hε r` vanishes. -/
 theorem apow_eq_zero_of_abs_le {r : ℝ} (hr : |r| ≤ ε) : apow q hε r = 0 := by
   simp [apow, coeffCutoff.eq_zero_of_abs_le hε hr]
 

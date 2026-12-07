@@ -13,12 +13,17 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
 
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Restoring the Maxwellian background gives a nonnegative velocity representative almost
+everywhere in position and velocity under the lower-background assumptions. -/
 theorem lowerBackground_full_fields {m₀ : ℝ≥0} {k d : ℝ}
     (hd : d ≤ k - 2 * (m₀ : ℝ)) {g : WeightedJet 0 m₀ k} (hg : g.IsReal)
     (hpos : g.HasNonnegativeDensity) :

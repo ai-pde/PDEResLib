@@ -48,6 +48,7 @@ def landauDissNormSq (γ : ℝ) (g : Vel 3 → ℝ) : ℝ≥0∞ :=
   ∫⁻ v, ENNReal.ofReal (⟪diffMatrix γ mu v (gradient g v), gradient g v⟫ +
     kappa2 ^ 2 * ⟪diffMatrix γ mu v v, v⟫ * g v ^ 2)
 
+/-- `landauDissNormSq γ (c • g)` equals `ENNReal.ofReal (c ^ 2) * landauDissNormSq γ g`. -/
 theorem landauDissNormSq_smul (γ c : ℝ) (g : Vel 3 → ℝ) :
     landauDissNormSq γ (c • g) = ENNReal.ofReal (c ^ 2) * landauDissNormSq γ g := by
   unfold landauDissNormSq
@@ -128,17 +129,22 @@ The local quantities at `(c, u)` are reduced to the reference Gaussian `µ = M_{
 change of variables `V = u + c W` (`diffMatrix_eq_ref`, `drift_eq_ref`, `sigmaForm_eq_ref`,
 `integral_ref_le_wL2`), where the generic bounds of `KineticTheory/Landau/Trilinear.lean` apply. -/
 
+/-- If `c ≠ 0`, then `ringV c u (u + c • x)` equals `x`. -/
 theorem ringV_add_smul {c : ℝ} (hc : c ≠ 0) (u x : Vel 3) : ringV c u (u + c • x) = x := by
   simp [ringV, smul_smul, inv_mul_cancel₀ hc]
 
+/-- If `c ≠ 0`, then `u + c • ringV c u V` equals `V`. -/
 theorem add_smul_ringV {c : ℝ} (hc : c ≠ 0) (u V : Vel 3) : u + c • ringV c u V = V := by
   simp [ringV, smul_smul, mul_inv_cancel₀ hc]
 
+/-- `ringV 1 0 x` equals `x`. -/
 theorem ringV_one_zero (x : Vel 3) : ringV 1 0 x = x := by simp [ringV]
 
+/-- If `0 < c`, then `(c ^ 2) ^ ((3 : ℝ) / 2)` equals `c ^ 3`. -/
 theorem rpow_three_halves_sq {c : ℝ} (hc : 0 < c) : (c ^ 2) ^ ((3 : ℝ) / 2) = c ^ 3 := by
   rw [← Real.rpow_natCast c 2, ← Real.rpow_mul hc.le]; norm_num
 
+/-- If `0 < c`, then `M1loc c u (u + c • x)` equals `(c ^ 3)⁻¹ * mu x`. -/
 theorem M1loc_add_smul {c : ℝ} (hc : 0 < c) (u x : Vel 3) :
     M1loc c u (u + c • x) = (c ^ 3)⁻¹ * mu x := by
   simp only [M1loc, mu, maxwellian, add_sub_cancel_left, sub_zero, norm_smul, Real.norm_eq_abs,
@@ -155,6 +161,7 @@ theorem M1loc_add_smul {c : ℝ} (hc : 0 < c) (u x : Vel 3) :
     field_simp
   rw [h1, h2]; ring
 
+/-- If `0 < c`, then `Mloc c u (u + c • x)` equals `mu x`. -/
 theorem Mloc_add_smul {c : ℝ} (hc : 0 < c) (u x : Vel 3) : Mloc c u (u + c • x) = mu x := by
   have h := M1loc_add_smul hc u x
   simp only [M1loc, maxwellian] at h
@@ -163,6 +170,7 @@ theorem Mloc_add_smul {c : ℝ} (hc : 0 < c) (u x : Vel 3) : Mloc c u (u + c •
   rw [one_mul] at h
   rw [h, ← mul_assoc, mul_inv_cancel₀ (by positivity), one_mul]
 
+/-- If `0 < c`, then `√(M1loc c u (u + c • x))` equals `√((c ^ 3)⁻¹) * √(mu x)`. -/
 theorem sqrt_M1loc_add_smul {c : ℝ} (hc : 0 < c) (u x : Vel 3) :
     √(M1loc c u (u + c • x)) = √((c ^ 3)⁻¹) * √(mu x) := by
   rw [M1loc_add_smul hc, Real.sqrt_mul (by positivity)]
@@ -175,10 +183,12 @@ theorem diffMatrix_eq_ref {c : ℝ} (hc : 0 < c) (u : Vel 3) (F : Vel 3 → ℝ)
   rw [add_smul_ringV hc.ne'] at h
   rw [h, Implosion.pow_three_mul_rpow hc]; ring_nf
 
+/-- `sigmaForm γ c u V ξ` equals `c ^ (γ + 5) * sigmaForm γ 1 0 (ringV c u V) ξ`. -/
 theorem sigmaForm_eq_ref (c : ℝ) (u V ξ : Vel 3) :
     sigmaForm γ c u V ξ = c ^ (γ + 5) * sigmaForm γ 1 0 (ringV c u V) ξ := by
   simp [sigmaForm, ringV_one_zero]
 
+/-- `⟪perpProj x ξ, ξ⟫` equals the squared norm of `ξ - ⟪ξ, unitDir 0 x⟫ • unitDir 0 x`. -/
 theorem inner_perpProj_eq (x ξ : Vel 3) :
     ⟪perpProj x ξ, ξ⟫ = ‖ξ - ⟪ξ, unitDir 0 x⟫ • unitDir 0 x‖ ^ 2 := by
   have h := norm_sq_eq_inner_unitDir_sq_add 0 x ξ
@@ -191,6 +201,8 @@ theorem inner_perpProj_eq (x ξ : Vel 3) :
     rw [real_inner_comm x ξ]; field_simp
   linarith
 
+/-- `sigmaForm γ 1 0 x ξ` equals `bracket x ^ γ * ⟪ξ, unitDir 0 x⟫ ^ 2 + bracket x ^ (γ + 2) * ‖ξ
+- ⟪ξ, unitDir 0 x⟫ • unitDir 0 x‖ ^ 2`. -/
 theorem sigmaForm_one_zero (x ξ : Vel 3) :
     sigmaForm γ 1 0 x ξ = bracket x ^ γ * ⟪ξ, unitDir 0 x⟫ ^ 2 +
       bracket x ^ (γ + 2) * ‖ξ - ⟪ξ, unitDir 0 x⟫ • unitDir 0 x‖ ^ 2 := by
@@ -198,11 +210,13 @@ theorem sigmaForm_one_zero (x ξ : Vel 3) :
   simp only [sigmaForm, ringV_one_zero, Real.one_rpow, one_mul, inner_perpProj_eq]
   rw [h]; ring
 
+/-- If `0 ≤ c`, then `sigmaForm γ c u V ξ` is nonnegative. -/
 theorem sigmaForm_nonneg_loc (c : ℝ) (hc : 0 ≤ c) (u V ξ : Vel 3) : 0 ≤ sigmaForm γ c u V ξ := by
   rw [sigmaForm_eq_ref, sigmaForm_one_zero]
   have := bracket_pos (ringV c u V)
   positivity
 
+/-- If `0 ≤ γ`, then `sigmaForm γ 1 0 x ξ` is bounded above by `Landau.sigmaForm 0 γ x ξ`. -/
 theorem sigmaForm_le_gen (hγ : 0 ≤ γ) (x ξ : Vel 3) :
     sigmaForm γ 1 0 x ξ ≤ Landau.sigmaForm 0 γ x ξ := by
   rw [sigmaForm_one_zero, Landau.sigmaForm, sub_zero]
@@ -210,6 +224,8 @@ theorem sigmaForm_le_gen (hγ : 0 ≤ γ) (x ξ : Vel 3) :
   have h0 := (bracket_pos x).le
   gcongr
 
+/-- If `0 ≤ γ`, then `Landau.sigmaForm 0 γ x ξ` is bounded above by `√2 ^ (γ + 2) * sigmaForm γ 1
+0 x ξ`. -/
 theorem gen_le_sigmaForm (hγ : 0 ≤ γ) (x ξ : Vel 3) :
     Landau.sigmaForm 0 γ x ξ ≤ √2 ^ (γ + 2) * sigmaForm γ 1 0 x ξ := by
   rw [sigmaForm_one_zero, Landau.sigmaForm, sub_zero]
@@ -230,10 +246,12 @@ theorem gen_le_sigmaForm (hγ : 0 ≤ γ) (x ξ : Vel 3) :
     mul_le_mul_of_nonneg_right e2 (sq_nonneg ‖ξ - ⟪ξ, unitDir 0 x⟫ • unitDir 0 x‖)]
 
 
+/-- If `0 ≤ k`, then `fun w : Vel 3 => (1 + ‖w - 0‖) ^ k * mu w` is integrable. -/
 theorem integrable_weight_mu (k : ℝ) (hk : 0 ≤ k) :
     Integrable fun w : Vel 3 => (1 + ‖w - 0‖) ^ k * mu w :=
   integrable_weight_center_mul_maxwellian (by norm_num) hk 0
 
+/-- If `0 ≤ k`, then `fun w : Vel 3 => (1 + ‖w - 0‖) ^ k * (‖w - 0‖ ^ 2 * mu w)` is integrable. -/
 theorem integrable_weight_sq_mu (k : ℝ) (hk : 0 ≤ k) :
     Integrable fun w : Vel 3 => (1 + ‖w - 0‖) ^ k * (‖w - 0‖ ^ 2 * mu w) := by
   have hc : Continuous mu := continuous_maxwellian
@@ -295,11 +313,14 @@ theorem diffMatrix_mu_comparable (hγ : 0 ≤ γ) : ∃ C₀ : ℝ, 1 ≤ C₀ �
 
 /-! ### Schwartz functions in the reference variables -/
 
+/-- If `f` is a Schwartz function and `c ≠ 0`, then the map `fun x => f (u + c • x)` is a Schwartz
+function. -/
 theorem isSchwartzFn_ref {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) {c : ℝ} (hc : c ≠ 0) (u : Vel 3) :
     IsSchwartzFn fun x => f (u + c • x) := by
   have h := isSchwartzFn_comp_smul (isSchwartzFn_comp_add hf u) hc
   simpa [add_comm] using h
 
+/-- If `f` is a Schwartz function, then `fun x => f x ^ 2` is integrable. -/
 theorem schwartzFn_integrable_sq {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
     Integrable fun x => f x ^ 2 := by
   obtain ⟨φ, rfl⟩ := hf
@@ -357,17 +378,23 @@ theorem integral_ref_le_wL2 {c : ℝ} (hc : 0 < c) (u : Vel 3) {f : Vel 3 → �
           ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
         simp only [ringV_add_smul hc.ne']
 
+/-- If `0 < c`, then the map `fun x => √(M1loc c u (u + c • x)) * f (u + c • x)` is given
+pointwise by `fun x => √((c ^ 3)⁻¹) * (√(mu x) * f (u + c • x))`. -/
 theorem sqrt_M1loc_mul_ref {c : ℝ} (hc : 0 < c) (u : Vel 3) (f : Vel 3 → ℝ) :
     (fun x => √(M1loc c u (u + c • x)) * f (u + c • x)) =
       fun x => √((c ^ 3)⁻¹) * (√(mu x) * f (u + c • x)) := by
   funext x; rw [sqrt_M1loc_add_smul hc]; ring
 
+/-- If `0 < c`, then `diffMatrix γ (fun W => √(M1loc c u W) * f W) V e` equals `(c ^ (γ + 5) *
+√((c ^ 3)⁻¹)) • diffMatrix γ (fun x => √(mu x) * f (u + c • x)) (ringV c u V) e`. -/
 theorem diffMatrix_sqrtM1_eq_ref {c : ℝ} (hc : 0 < c) (u : Vel 3) (f : Vel 3 → ℝ) (V e : Vel 3) :
     diffMatrix γ (fun W => √(M1loc c u W) * f W) V e =
       (c ^ (γ + 5) * √((c ^ 3)⁻¹)) •
         diffMatrix γ (fun x => √(mu x) * f (u + c • x)) (ringV c u V) e := by
   rw [diffMatrix_eq_ref hc u, sqrt_M1loc_mul_ref hc, diffMatrix_const_mul, smul_smul]
 
+/-- If `0 < c`, then `drift γ F V` equals `c ^ (γ + 4) • drift γ (fun x => F (u + c • x)) (ringV c
+u V)`. -/
 theorem drift_eq_ref {c : ℝ} (hc : 0 < c) (u : Vel 3) (F : Vel 3 → ℝ) (V : Vel 3) :
     drift γ F V = c ^ (γ + 4) • drift γ (fun x => F (u + c • x)) (ringV c u V) := by
   have h1 := drift_comp_smul γ hc (fun y => F (y + u)) (ringV c u V)
@@ -384,8 +411,10 @@ theorem drift_eq_ref {c : ℝ} (hc : 0 < c) (u : Vel 3) (F : Vel 3 → ℝ) (V :
 /-- The Gaussian moment constant `B_k = ‖⟨w⟩^{k+N} µ^{1/2}‖_{L²}`. -/
 def momB (k N : ℝ) : ℝ := √(∫ w : Vel 3, (1 + ‖w - 0‖) ^ (2 * (k + N)) * maxwellian 1 0 (3 / 5) w)
 
+/-- `momB k N` is nonnegative. -/
 theorem momB_nonneg (k N : ℝ) : 0 ≤ momB k N := Real.sqrt_nonneg _
 
+/-- `wL2 N c u f` is nonnegative. -/
 theorem wL2_nonneg (N c : ℝ) (u : Vel 3) (f : Vel 3 → ℝ) : 0 ≤ wL2 N c u f := Real.sqrt_nonneg _
 
 /-- Weighted `L¹` moments of `µ^{1/2} f(u + c ·)` are controlled by `wL2`. -/
@@ -416,9 +445,12 @@ theorem ref_moment_le {c : ℝ} (hc : 0 < c) (u : Vel 3) {f : Vel 3 → ℝ} (hf
     _ = √((c ^ 3)⁻¹) * wL2 N c u f := by
         rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (wL2_nonneg N c u f)]
 
+/-- If `0 < c`, then `√((c ^ 3)⁻¹) * √((c ^ 3)⁻¹)` equals `c⁻¹ ^ 3`. -/
 theorem sqrt_inv_pow_three_sq {c : ℝ} (hc : 0 < c) : √((c ^ 3)⁻¹) * √((c ^ 3)⁻¹) = c⁻¹ ^ 3 := by
   rw [Real.mul_self_sqrt (by positivity), inv_pow]
 
+/-- If `0 ≤ x`, then `(1 + ‖w - 0‖) ^ k * (‖w - 0‖ ^ 2 * x)` is bounded above by `(1 + ‖w - 0‖) ^
+(k + 2) * x`. -/
 theorem weight_sq_le (k : ℝ) (w : Vel 3) {x : ℝ} (hx : 0 ≤ x) :
     (1 + ‖w - 0‖) ^ k * (‖w - 0‖ ^ 2 * x) ≤ (1 + ‖w - 0‖) ^ (k + 2) * x := by
   have hW : 0 < 1 + ‖w - 0‖ := by positivity
@@ -429,14 +461,17 @@ theorem weight_sq_le (k : ℝ) (w : Vel 3) {x : ℝ} (hx : 0 ≤ x) :
       ≤ (1 + ‖w - 0‖) ^ k * ((1 + ‖w - 0‖) ^ 2 * x) := by gcongr
     _ = _ := by ring
 
+/-- If `0 < c`, then `c ^ (a + 3) * (c ^ 3)⁻¹` equals `c ^ a`. -/
 theorem rpow_add_five_mul_inv {c : ℝ} (hc : 0 < c) (a : ℝ) : c ^ (a + 3) * (c ^ 3)⁻¹ = c ^ a := by
   rw [← Implosion.pow_three_mul_rpow hc a]; field_simp
 
+/-- If `0 ≤ p`, then `(1 + ‖x - 0‖) ^ p` is bounded above by `√2 ^ p * bracket x ^ p`. -/
 theorem one_add_norm_rpow_le {p : ℝ} (hp : 0 ≤ p) (x : Vel 3) :
     (1 + ‖x - 0‖) ^ p ≤ √2 ^ p * bracket x ^ p := by
   rw [sub_zero, ← Real.mul_rpow (by positivity) (bracket_pos x).le]
   exact Real.rpow_le_rpow (by positivity) (one_add_norm_le_bracket x) hp
 
+/-- The Fréchet derivative of `ringV c u` at `V` is `c⁻¹ • ContinuousLinearMap.id ℝ (Vel 3)`. -/
 theorem hasFDerivAt_ringV (c : ℝ) (u V : Vel 3) :
     HasFDerivAt (ringV c u) (c⁻¹ • ContinuousLinearMap.id ℝ (Vel 3)) V :=
   ((hasFDerivAt_id V).sub_const u).const_smul c⁻¹
@@ -570,20 +605,26 @@ theorem integrable_of_decay {F : Vel 3 → E} (hF : AEStronglyMeasurable F) {C :
 
 end Decay
 
+/-- If `f` is a Schwartz function, then there exists `C` such that `C` is nonnegative and for
+every `x`, the absolute value of `f x` is bounded above by `C * (1 + ‖x‖) ^ (-p)`. -/
 theorem schwartzFn_decay {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) (p : ℝ) :
     ∃ C, 0 ≤ C ∧ ∀ x, |f x| ≤ C * (1 + ‖x‖) ^ (-p) := by
   obtain ⟨φ, rfl⟩ := hf
   simpa [Real.norm_eq_abs] using schwartz_decay φ p
 
+/-- The norm of `gradient f x` equals the norm of `fderiv ℝ f x`. -/
 theorem norm_gradient_eq (f : Vel 3 → ℝ) (x : Vel 3) : ‖gradient f x‖ = ‖fderiv ℝ f x‖ := by
   simp [gradient]
 
+/-- If `f` is a Schwartz function, then there exists `C` such that `C` is nonnegative and for
+every `x`, the norm of `gradient f x` is bounded above by `C * (1 + ‖x‖) ^ (-p)`. -/
 theorem schwartzFn_decay_gradient {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) (p : ℝ) :
     ∃ C, 0 ≤ C ∧ ∀ x, ‖gradient f x‖ ≤ C * (1 + ‖x‖) ^ (-p) := by
   obtain ⟨φ, rfl⟩ := hf
   obtain ⟨C, hC, h⟩ := schwartz_decay (SchwartzMap.fderivCLM ℝ (Vel 3) ℝ φ) p
   exact ⟨C, hC, fun x => by rw [norm_gradient_eq]; simpa using h x⟩
 
+/-- If `f` is a Schwartz function, then `f` is of differentiability order `n`. -/
 theorem schwartzFn_contDiff {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) {n : ℕ∞} :
     ContDiff ℝ n f := by
   obtain ⟨φ, rfl⟩ := hf
@@ -596,14 +637,17 @@ theorem weight_mul_decay (a : ℝ) (x : Vel 3) :
 
 /-! ### Integration by parts without compact support -/
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
+/-- The absolute value of `fderiv ℝ φ x (𝔟 j)` is bounded above by the norm of `fderiv ℝ φ x`. -/
 theorem abs_fderiv_apply_basis_le (φ : Vel 3 → ℝ) (x : Vel 3) (j : Fin 3) :
     |fderiv ℝ φ x (𝔟 j)| ≤ ‖fderiv ℝ φ x‖ := by
   have h := (fderiv ℝ φ x).le_opNorm (𝔟 j)
   rw [(𝔟).orthonormal.1 j, mul_one] at h
   simpa [Real.norm_eq_abs] using h
 
+/-- The absolute value of `⟪𝔟 j, y⟫` is bounded above by the norm of `y`. -/
 theorem abs_inner_basis_le (j : Fin 3) (y : Vel 3) : |⟪𝔟 j, y⟫| ≤ ‖y‖ := by
   refine (abs_real_inner_le_norm _ _).trans ?_
   rw [(𝔟).orthonormal.1 j, one_mul]
@@ -685,10 +729,14 @@ theorem integrable_weight_mul_sq_of_decay {F : Vel 3 → ℝ} (hF : Continuous F
         gcongr
     _ = _ := by ring
 
+/-- If `f` is a Schwartz function, then for every `p : ℝ`, there exists `C` such that `C` is
+nonnegative and for every `x`, the absolute value of `‖gradient f x‖` is bounded above by `C * (1
++ ‖x‖) ^ (-p)`. -/
 theorem schwartzFn_decay_norm_gradient {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
     ∀ p : ℝ, ∃ C, 0 ≤ C ∧ ∀ x, |‖gradient f x‖| ≤ C * (1 + ‖x‖) ^ (-p) := fun p => by
   simpa using schwartzFn_decay_gradient hf p
 
+/-- If `f` is a Schwartz function, then the gradient of `f` is continuous. -/
 theorem schwartzFn_continuous_gradient {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
     Continuous (gradient f) :=
   continuous_gradient (schwartzFn_contDiff hf (n := 1))
@@ -925,18 +973,21 @@ theorem exists_sigmaRef_equiv (hγ : 0 ≤ γ) :
     have : 0 ≤ IP + IS := by positivity
     rw [hCdef, add_mul]; linarith [mul_nonneg hC1.le this]
 
+/-- `sigmaForm γ c u V (a • ξ)` equals `a ^ 2 * sigmaForm γ c u V ξ`. -/
 theorem sigmaForm_smul_right (c : ℝ) (u V : Vel 3) (a : ℝ) (ξ : Vel 3) :
     sigmaForm γ c u V (a • ξ) = a ^ 2 * sigmaForm γ c u V ξ := by
   simp only [sigmaForm, perpProj_smul_right, real_inner_smul_left, real_inner_smul_right,
     norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   ring
 
+/-- If `X` is measurable, then the map `fun W => sigmaForm γ 1 0 W (X W)` is measurable. -/
 theorem measurable_sigmaForm_one {X : Vel 3 → Vel 3} (hX : Measurable X) :
     Measurable fun W => sigmaForm γ 1 0 W (X W) := by
   have : Measurable fun W : Vel 3 => bracket W := continuous_bracket.measurable
   simp only [sigmaForm, perpProj, ringV_one_zero]
   fun_prop
 
+/-- `kappa2` equals `(2 * (3 / 5 : ℝ))⁻¹`. -/
 theorem kappa2_eq : kappa2 = (2 * (3 / 5 : ℝ))⁻¹ := by norm_num [kappa2]
 
 /-- `‖G‖²_{σ,µ}` is the generic σ-norm at `µ = M_{1,0,3/5}` (`(2θ)⁻¹ = κ₂`). -/

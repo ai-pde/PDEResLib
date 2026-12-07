@@ -31,7 +31,7 @@ namespace Sobolev.Affine
 variable {d : ℕ+}
 
 
-/-- -/
+/-- `affInv x₀ r` is of differentiability order `n`. -/
 theorem contDiff_affInv (x₀ r : Fin d → ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (affInv x₀ r) :=
   (affLin _).contDiff.comp (contDiff_id.sub contDiff_const)
 
@@ -42,7 +42,7 @@ theorem preimage_affInv {x₀ r : Fin d → ℝ} (hr : ∀ i, r i ≠ 0) {U V : 
   ext y
   simp [affMap_affInv hr]
 
-/-- -/
+/-- If `∀ i, 0 < r i`, then `ENNReal.ofReal (∏ i, r i)⁻¹` is nonzero. -/
 theorem ofReal_prod_inv_ne_zero {r : Fin d → ℝ} (hr : ∀ i, 0 < r i) :
     ENNReal.ofReal (∏ i, r i)⁻¹ ≠ 0 := by
   rw [Ne, ENNReal.ofReal_eq_zero, not_le]
@@ -52,14 +52,18 @@ theorem ofReal_prod_inv_ne_zero {r : Fin d → ℝ} (hr : ∀ i, 0 < r i) :
 
 variable {x₀ r : Fin d → ℝ} {U V : Set (Fin d → ℝ)}
 
-/-- -/
+/-- Assume `∀ i, 0 < r i`, `U` is measurable, `affMap x₀ r ⁻¹' U = V`, and `g` is almost
+everywhere strongly measurable with respect to `μU d U`. Then `g` is almost everywhere strongly
+measurable with respect to `Measure.map (affMap x₀ r) (μU d V)`. -/
 theorem aestronglyMeasurable_map (hr : ∀ i, 0 < r i) (hU : MeasurableSet U)
     (hVeq : affMap x₀ r ⁻¹' U = V) {g : (Fin d → ℝ) → ℝ} (hg : AEStronglyMeasurable g (μU d U)) :
     AEStronglyMeasurable g (Measure.map (affMap x₀ r) (μU d V)) := by
   rw [map_affMap_muU x₀ hr hU hVeq]
   exact hg.smul_measure _
 
-/-- -/
+/-- Assume `∀ i, 0 < r i`, `U` is measurable, `affMap x₀ r ⁻¹' U = V`, and `g` is almost
+everywhere strongly measurable with respect to `μU d U`. Then `g ∘ affMap x₀ r` is almost
+everywhere strongly measurable with respect to `μU d V`. -/
 theorem aestronglyMeasurable_comp_affMap (hr : ∀ i, 0 < r i) (hU : MeasurableSet U)
     (hVeq : affMap x₀ r ⁻¹' U = V) {g : (Fin d → ℝ) → ℝ} (hg : AEStronglyMeasurable g (μU d U)) :
     AEStronglyMeasurable (g ∘ affMap x₀ r) (μU d V) :=
@@ -76,7 +80,8 @@ theorem eLpNorm_comp_affMap (hr : ∀ i, 0 < r i) (hU : MeasurableSet U)
     (measurable_affMap x₀ r).aemeasurable, map_affMap_muU x₀ hr hU hVeq,
     eLpNorm_smul_measure_of_ne_zero (ofReal_prod_inv_ne_zero hr), smul_eq_mul]
 
-/-- -/
+/-- Assume `∀ i, 0 < r i`, `U` is measurable, `affMap x₀ r ⁻¹' U = V`, and `g` belongs to $L^{p}$
+with respect to `μU d U`. Then `g ∘ affMap x₀ r` belongs to $L^{p}$ with respect to `μU d V`. -/
 theorem memLp_comp_affMap (hr : ∀ i, 0 < r i) (hU : MeasurableSet U)
     (hVeq : affMap x₀ r ⁻¹' U = V) {g : (Fin d → ℝ) → ℝ} {p : ℝ≥0∞} (hg : MemLp g p (μU d U)) :
     MemLp (g ∘ affMap x₀ r) p (μU d V) := by
@@ -113,7 +118,9 @@ noncomputable def pullbackClass (hr : ∀ i, 0 < r i) (hU : IsOpen U)
     refine (memLp_congr_ae ?_).mpr h1
     exact ae_mono (Measure.restrict_mono hCV le_rfl) (AEEqFun.coeFn_mk _ _)⟩
 
-/-- -/
+/-- Assume `∀ i, 0 < r i`, `U` is open, and `affMap x₀ r ⁻¹' U = V`. Then `((pullbackClass hr hU
+hVeq f : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)` agrees with `(f : (Fin d → ℝ) → ℝ) ∘ affMap x₀ r`
+almost everywhere with respect to `μU d V`. -/
 theorem pullbackClass_coe (hr : ∀ i, 0 < r i) (hU : IsOpen U)
     (hVeq : affMap x₀ r ⁻¹' U = V) (f : Lp_locU d 1 U) :
     ((pullbackClass hr hU hVeq f : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)
@@ -123,7 +130,8 @@ theorem pullbackClass_coe (hr : ∀ i, 0 < r i) (hU : IsOpen U)
 /-! ## Test functions pull back to test functions
 Reuse rationale: ported reference infrastructure (affine invariance of `W^{k,p}`, `PDE/FunctionSpaces/SobolevSpace/WkpUAffineInvariance.lean`) needed for the density of smooth functions in `H¹` of convex sets; stays in Contrib unless promotion finds independent use. -/
 
-/-- -/
+/-- Assume `∀ i, 0 < r i`, `affMap x₀ r ⁻¹' U = V`, and `ψ ∈ Cc_inftyU d V`. Then `ψ ∘ affInv x₀
+r` belongs to `Cc_inftyU d U`. -/
 theorem comp_affInv_mem_Cc_inftyU (hr : ∀ i, 0 < r i) (hVeq : affMap x₀ r ⁻¹' U = V)
     {ψ : (Fin d → ℝ) → ℝ} (hψ : ψ ∈ Cc_inftyU d V) : ψ ∘ affInv x₀ r ∈ Cc_inftyU d U := by
   have hr' : ∀ i, r i ≠ 0 := fun i => (hr i).ne'

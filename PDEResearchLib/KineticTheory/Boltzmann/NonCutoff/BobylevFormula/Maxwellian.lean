@@ -54,6 +54,9 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- If `f` is integrable and `g` is integrable, then `(fun p : Vel d × Vel d => ((f p.2 * g p.1 :
+ℝ) : ℂ) * (𝐞 (-(⟪p.1, a⟫ + ⟪p.2, b⟫)) : ℂ))` is integrable with respect to `(volume : Measure (Vel
+d)).prod volume`. -/
 private theorem integrable_prod_mul_fourierChar {f g : Vel d → ℝ} (hf : Integrable f)
     (hg : Integrable g) (a b : Vel d) :
     Integrable (fun p : Vel d × Vel d =>
@@ -164,6 +167,7 @@ section NonCutoff
 
 variable {K : CollisionKernel d} {f g : Vel d → ℝ}
 
+/-- If `∀ r, K.kin r = 1`, then `K.kin` is measurable. -/
 private theorem measurable_kin_of_eq_one (hΦ : ∀ r, K.kin r = 1) : Measurable K.kin := by
   rw [show K.kin = fun _ => 1 from funext hΦ]
   exact measurable_const

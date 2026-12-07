@@ -11,17 +11,26 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
 
 /-- The real spatial mode from a complex frequency and scalar coefficient. -/
 def realSpatialMode (n : Λ) (c : ℂ) : Lp ℝ 2 μ :=
   LpComplexification.reLp (c • UnitAddTorus.mFourierLp 2 n)
 
+/-- `(realSpatialMode n c : Position → ℝ)` agrees with the map `fun x => (c *
+UnitAddTorus.mFourier n x).re` almost everywhere with respect to `μ`. -/
 theorem ae_realSpatialMode (n : Λ) (c : ℂ) :
     (realSpatialMode n c : Position → ℝ) =ᵐ[μ] fun x => (c * UnitAddTorus.mFourier n x).re := by
   filter_upwards [LpComplexification.coeFn_reLp (c • UnitAddTorus.mFourierLp 2 n),
@@ -33,6 +42,8 @@ theorem ae_realSpatialMode (n : Λ) (c : ℂ) :
 def phaseEnergyTest (s w : ℝ) (n : Λ) (c : ℂ) (φ : S) : Lp (Hᵣ s w) 2 μ :=
   (ContinuousLinearMap.toSpanSingleton ℝ (J s w φ)).compLp (realSpatialMode n c)
 
+/-- `(phaseEnergyTest s w n c φ : Position → Hᵣ s w)` agrees with the map `fun x => (c *
+UnitAddTorus.mFourier n x).re • J s w φ` almost everywhere with respect to `μ`. -/
 theorem ae_phaseEnergyTest (s w : ℝ) (n : Λ) (c : ℂ) (φ : S) :
     (phaseEnergyTest s w n c φ : Position → Hᵣ s w) =ᵐ[μ]
       fun x => (c * UnitAddTorus.mFourier n x).re • J s w φ := by
@@ -94,6 +105,8 @@ theorem dense_span_phaseEnergyTest (s w : ℝ) :
   rw [h₁, h₂, ContinuousLinearMap.toSpanSingleton_apply, h₃]
   by_cases hx : x ∈ A <;> simp [hx]
 
+/-- The time-test formulation on a spanning family gives the weak time derivative and identifies
+the initial value of the continuous representative. -/
 private theorem memW_and_trace_of_span_tests {E H : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]

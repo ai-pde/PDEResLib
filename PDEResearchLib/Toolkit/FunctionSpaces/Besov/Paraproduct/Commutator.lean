@@ -109,6 +109,8 @@ theorem eLpNorm_count_le_of_injOn (a b : ℕ → ℝ≥0∞) (σ : ℕ → ℕ) 
 /-- The tail sequence `d ↦ a_{j + d − 2}` (`d ≥ 2 − j`), used for `∑_{k ≥ j − 2} a_k`. -/
 def tailSeq (a : ℕ → ℝ≥0∞) (j d : ℕ) : ℝ≥0∞ := if 2 ≤ j + d then a (j + d - 2) else 0
 
+/-- The $L^{q}$ seminorm of `fun j => tailSeq a j d` for `Measure.count` is bounded above by the
+$L^{q}$ seminorm of `a` for `Measure.count`. -/
 theorem eLpNorm_count_tailSeq_le (a : ℕ → ℝ≥0∞) (d : ℕ) :
     eLpNorm (fun j => tailSeq a j d) q Measure.count ≤ eLpNorm a q Measure.count :=
   eLpNorm_count_le_of_injOn a _ (fun j => j + d - 2) (fun j => 2 ≤ j + d)
@@ -147,12 +149,18 @@ theorem convolutionExists_schwartz (φ : 𝓢(V, ℂ)) {h : V → ℂ} (hh : Mem
   have h2 := h1.mul' (r := 1) (φ.memLp (1 - r⁻¹)⁻¹ volume)
   simpa [ConvolutionExistsAt] using memLp_one_iff_integrable.1 h2
 
+/-- Assume `h₁` belongs to $L^{r}$ with respect to `volume` and `h₂` belongs to $L^{r}$ with
+respect to `volume`. Then `χ.blockFn j (fun y => h₁ y + h₂ y) x` equals `χ.blockFn j h₁ x +
+χ.blockFn j h₂ x`. -/
 theorem blockFn_apply_add (j : ℕ) {h₁ h₂ : V → ℂ} (h1 : MemLp h₁ r volume)
     (h2 : MemLp h₂ r volume) (x : V) :
     χ.blockFn j (fun y => h₁ y + h₂ y) x = χ.blockFn j h₁ x + χ.blockFn j h₂ x :=
   (convolutionExists_schwartz (𝓕⁻ (χ.blockSchwartz j)) h1 x).distrib_add
     (convolutionExists_schwartz _ h2 x)
 
+/-- Assume `h₁` belongs to $L^{r}$ with respect to `volume` and `h₂` belongs to $L^{r}$ with
+respect to `volume`. Then `χ.blockFn j (fun y => h₁ y - h₂ y) x` equals `χ.blockFn j h₁ x -
+χ.blockFn j h₂ x`. -/
 theorem blockFn_apply_sub (j : ℕ) {h₁ h₂ : V → ℂ} (h1 : MemLp h₁ r volume)
     (h2 : MemLp h₂ r volume) (x : V) :
     χ.blockFn j (fun y => h₁ y - h₂ y) x = χ.blockFn j h₁ x - χ.blockFn j h₂ x := by
@@ -163,6 +171,8 @@ theorem blockFn_apply_sub (j : ℕ) {h₁ h₂ : V → ℂ} (h1 : MemLp h₁ r v
   rw [← integral_sub e1 e2]
   congr 1; funext t; ring
 
+/-- If `∀ i ∈ s, MemLp (F i) r volume`, then `χ.blockFn j (fun y => ∑ i ∈ s, F i y) x` expands as
+the sum `∑ i ∈ s, χ.blockFn j (F i) x`. -/
 theorem blockFn_apply_finsetSum {ι : Type*} (j : ℕ) (s : Finset ι) {F : ι → V → ℂ}
     (hF : ∀ i ∈ s, MemLp (F i) r volume) (x : V) :
     χ.blockFn j (fun y => ∑ i ∈ s, F i y) x = ∑ i ∈ s, χ.blockFn j (F i) x := by
@@ -172,37 +182,49 @@ theorem blockFn_apply_finsetSum {ι : Type*} (j : ℕ) (s : Finset ι) {F : ι �
     ContinuousLinearMap.mul_apply', Finset.mul_sum] at e ⊢
   exact integral_finsetSum s e
 
+/-- `χ.blockFn j (fun _ => 0)` vanishes. -/
 theorem blockFn_zero (j : ℕ) : χ.blockFn j (fun _ => 0) = 0 :=
   convolution_zero
 
+/-- `χ.lowPart j h x` expands as the sum `∑ i ∈ Finset.range (j - 2), χ.blockFn i h x`. -/
 theorem lowPart_apply (j : ℕ) (h : V → ℂ) (x : V) :
     χ.lowPart j h x = ∑ i ∈ Finset.range (j - 2), χ.blockFn i h x := by
   simp [Cutoff.lowPart]
 
+/-- `χ.nearPart j h x` expands as the sum `∑ i ∈ Finset.Icc (j - 2) (j + 2), χ.blockFn i h x`. -/
 theorem nearPart_apply (j : ℕ) (h : V → ℂ) (x : V) :
     χ.nearPart j h x = ∑ i ∈ Finset.Icc (j - 2) (j + 2), χ.blockFn i h x := by
   simp [Cutoff.nearPart]
 
+/-- If `j < 3`, then `χ.lowPart j h` vanishes. -/
 theorem lowPart_eq_zero {j : ℕ} (hj : j < 3) (h : V → ℂ) : χ.lowPart j h = 0 := by
   funext x
   rw [lowPart_apply, show j - 2 = 0 by omega]
   simp
 
+/-- If `3 ≤ j` and `h` belongs to $L^{r}$ with respect to `volume`, then `χ.lowPart j h` equals
+`χ.lowFn (j - 3) h`. -/
 theorem lowPart_eq_lowFn {j : ℕ} (hj : 3 ≤ j) {h : V → ℂ} (hh : MemLp h r volume) :
     χ.lowPart j h = χ.lowFn (j - 3) h := by
   funext x
   rw [lowPart_apply, show j - 2 = j - 3 + 1 by omega, χ.sum_range_blockFn _ hh]
 
+/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `χ.lowPart j h x + χ.nearPart j h x`
+equals `χ.lowFn (j + 2) h x`. -/
 theorem lowPart_add_nearPart (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) (x : V) :
     χ.lowPart j h x + χ.nearPart j h x = χ.lowFn (j + 2) h x := by
   rw [lowPart_apply, nearPart_apply, ← χ.sum_range_blockFn _ hh,
     show Finset.Icc (j - 2) (j + 2) = Finset.Ico (j - 2) (j + 2 + 1) by ext; simp,
     Finset.sum_range_add_sum_Ico _ (by omega)]
 
+/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `χ.lowPart j h` belongs to $L^{r}$
+with respect to `volume`. -/
 theorem memLp_lowPart (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     MemLp (χ.lowPart j h) r volume :=
   memLp_finsetSum' _ fun i _ => χ.memLp_blockFn i hh
 
+/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `χ.nearPart j h` belongs to $L^{r}$
+with respect to `volume`. -/
 theorem memLp_nearPart (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     MemLp (χ.nearPart j h) r volume :=
   memLp_finsetSum' _ fun i _ => χ.memLp_blockFn i hh
@@ -237,6 +259,9 @@ theorem eLpNorm_mul_le_mul_top {a h : V → ℂ} (ha : AEStronglyMeasurable a vo
     (ae_of_all _ fun x => by simp [nnnorm_mul])
 
 omit [Fact (1 ≤ r)] in
+/-- Assume `a` belongs to $L^\infty$ with respect to `volume` and `h` belongs to $L^{r}$ with
+respect to `volume`. Then the map `fun x => a x * h x` belongs to $L^{r}$ with respect to
+`volume`. -/
 theorem memLp_mul_top {a h : V → ℂ} (ha : MemLp a ⊤ volume) (hh : MemLp h r volume) :
     MemLp (fun x => a x * h x) r volume :=
   hh.mul' ha
@@ -258,22 +283,30 @@ theorem enorm_le_eLpNorm_top_of_continuous {E : Type*} [NormedAddCommGroup E] {F
 
 /-! #### `ofFun` calculus -/
 
+/-- Assume `f` belongs to $L^{p}$ with respect to `volume`, `g` belongs to $L^{p}$ with respect to
+`volume`, and `f = g`. Then `ofFun p hf` equals `ofFun p hg`. -/
 theorem ofFun_congr {f g : V → ℂ} (hf : MemLp f p volume) (hg : MemLp g p volume) (h : f = g) :
     ofFun p hf = ofFun p hg := by
   subst h; rfl
 
+/-- If `f` belongs to $L^{p}$ with respect to `volume` and `g` belongs to $L^{p}$ with respect to
+`volume`, then `ofFun p (hf.add hg)` equals `ofFun p hf + ofFun p hg`. -/
 theorem ofFun_add {f g : V → ℂ} (hf : MemLp f p volume) (hg : MemLp g p volume) :
     ofFun p (hf.add hg) = ofFun p hf + ofFun p hg := by
   unfold ofFun
   rw [MemLp.toLp_add hf hg]
   exact coe_Lp_add _ _
 
+/-- If `f` belongs to $L^{p}$ with respect to `volume` and `g` belongs to $L^{p}$ with respect to
+`volume`, then `ofFun p (hf.sub hg)` equals `ofFun p hf - ofFun p hg`. -/
 theorem ofFun_sub {f g : V → ℂ} (hf : MemLp f p volume) (hg : MemLp g p volume) :
     ofFun p (hf.sub hg) = ofFun p hf - ofFun p hg := by
   unfold ofFun
   rw [MemLp.toLp_sub hf hg]
   exact coe_Lp_sub _ _
 
+/-- If `∀ i, MemLp (F i) p volume` and `(∑ i ∈ s, F i)` belongs to $L^{p}$ with respect to
+`volume`, then `ofFun p h` expands as the sum `∑ i ∈ s, ofFun p (hF i)`. -/
 theorem ofFun_finsetSum {ι : Type*} [DecidableEq ι] (s : Finset ι) {F : ι → V → ℂ}
     (hF : ∀ i, MemLp (F i) p volume) (h : MemLp (∑ i ∈ s, F i) p volume) :
     ofFun p h = ∑ i ∈ s, ofFun p (hF i) := by
@@ -340,6 +373,7 @@ theorem blockFn_lowFn_mul_blockFn (m : ℕ) {i : ℕ} (hi : m + 6 ≤ i) {a b : 
   simp [this]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `i + 2 ≤ j`, then `χ.block i ξ * χ.block j ξ` vanishes. -/
 theorem block_mul_block_eq_zero {i j : ℕ} (hij : i + 2 ≤ j) (ξ : V) :
     χ.block i ξ * χ.block j ξ = 0 := by
   by_cases h1 : χ.block i ξ = 0

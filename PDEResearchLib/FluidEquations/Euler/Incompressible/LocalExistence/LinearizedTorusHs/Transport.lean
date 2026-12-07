@@ -43,26 +43,33 @@ variable (d) in
 def transportConst (r : ℝ) : ℝ :=
   2 ^ r * 2 * sobolevConst d r * (2 * Real.pi) * Fintype.card d
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `1` is bounded above by `s`. -/
 theorem one_le_of_half_card_add_one_lt (hs : (Fintype.card d : ℝ) / 2 + 1 < s) : 1 ≤ s := by
   have : (0 : ℝ) ≤ Fintype.card d := Nat.cast_nonneg _
   linarith
 
+/-- `transportConst d r` is nonnegative. -/
 theorem transportConst_nonneg (r : ℝ) : 0 ≤ transportConst d r := by
   have := sobolevConst_nonneg (d := d) r
   unfold transportConst
   positivity
 
+/-- `TorusSobolev.coeff (∑ j, B j) k` expands as the sum `∑ j, TorusSobolev.coeff (B j) k`. -/
 private theorem hs_coeff_sum {t : ℝ} (B : d → TorusSobolev d t) (k : d → ℤ) :
     TorusSobolev.coeff (∑ j, B j) k = ∑ j, TorusSobolev.coeff (B j) k := by
   simpa only [TorusSobolev.coeffCLM_apply] using map_sum (TorusSobolev.coeffCLM (d := d) (s := t) k)
       B Finset.univ
 
+/-- `TorusSobolev.coeff (component i u) k` equals `coeff u i k`. -/
 private theorem coeff_def {t : ℝ} (u : VectorField d t) (i : d) (k : d → ℤ) :
     TorusSobolev.coeff (component i u) k = coeff u i k := rfl
 
+/-- `TorusSobolev.coeff (component i u)` equals `coeff u i`. -/
 private theorem coeff_fun_def {t : ℝ} (u : VectorField d t) (i : d) :
     TorusSobolev.coeff (component i u) = coeff u i := rfl
 
+/-- If `0 ≤ A` and `∀ i, ‖component i X‖ ≤ A * ‖component i Y‖`, then the norm of `X` is bounded
+above by `A * ‖Y‖`. -/
 private theorem norm_le_of_comp_le {t t' : ℝ} {X : VectorField d t} {Y : VectorField d t'} {A : ℝ}
     (hA : 0 ≤ A)
     (h : ∀ i, ‖component i X‖ ≤ A * ‖component i Y‖) : ‖X‖ ≤ A * ‖Y‖ := by
@@ -73,6 +80,8 @@ private theorem norm_le_of_comp_le {t t' : ℝ} {X : VectorField d t} {Y : Vecto
   have hB : 0 ≤ A * ‖Y‖ := mul_nonneg hA (norm_nonneg _)
   nlinarith [norm_nonneg X]
 
+/-- Assume `0 ≤ K`, `0 ≤ y`, and `∀ j, ‖B j‖ ≤ K * ‖component j v‖ * y`. Then the norm of `∑ j, B
+j` is bounded above by `K * Fintype.card d * ‖v‖ * y`. -/
 private theorem norm_sum_le_aux {t : ℝ} {E : Type*} [SeminormedAddCommGroup E] (v : VectorField d t)
     (B : d → E) {K y : ℝ} (hK : 0 ≤ K) (hy : 0 ≤ y) (h : ∀ j, ‖B j‖ ≤ K * ‖component j v‖ * y) :
     ‖∑ j, B j‖ ≤ K * Fintype.card d * ‖v‖ * y := by
@@ -84,6 +93,8 @@ private theorem norm_sum_le_aux {t : ℝ} {E : Type*} [SeminormedAddCommGroup E]
     _ = K * Fintype.card d * ‖v‖ * y := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
 
+/-- The Sobolev norm of the componentwise transport sum is bounded by the product of the velocity
+and differentiated-field norms times the transport constant. -/
 private theorem norm_transport_aux (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r ≤ s)
     (v : VectorField d s) (u : VectorField d (r + 1)) :
     ‖(ofComponents fun i => ∑ j, TorusSobolev.mulCLM hr (TorusSobolev.inclusion hrs (component j v))
@@ -118,6 +129,8 @@ def transport (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r ≤ s) :
       (fun c v u => by ext i; simp [Finset.smul_sum]))
     (transportConst d r) (fun v u => norm_transport_aux hr hrs v u)
 
+/-- Each component of transport is the sum over directions of the velocity component times the
+directional derivative of the transported component. -/
 private theorem comp_transport (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r ≤ s)
     (v : VectorField d s)
     (u : VectorField d (r + 1)) (i : d) :
@@ -126,6 +139,9 @@ private theorem comp_transport (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r �
         (TorusSobolev.inclusion (s := r + 1 - 1) (t := r) (by linarith)
             (TorusSobolev.partialDeriv j (component i u))) := rfl
 
+/-- If `(Fintype.card d : ℝ) / 2 < r` and `r ≤ s`, then `coeff (transport hr hrs v u) i k` expands
+as the sum `∑ j, conv (coeff v j) (fun m => 2 * Real.pi * Complex.I * (m j : ℂ) * coeff u i m) k`.
+-/
 theorem coeff_transport (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r ≤ s) (v : VectorField d s)
     (u : VectorField d (r + 1)) (i : d) (k : d → ℤ) :
     coeff (transport hr hrs v u) i k
@@ -136,6 +152,8 @@ theorem coeff_transport (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r ≤ s) (v
   congr 1 <;> funext m <;> simp only [TorusSobolev.coeff_inclusion, TorusSobolev.coeff_partialDeriv,
       coeff_def]
 
+/-- If `(Fintype.card d : ℝ) / 2 < r` and `r ≤ s`, then the norm of `transport hr hrs v u` is
+bounded above by `transportConst d r * ‖v‖ * ‖u‖`. -/
 theorem norm_transport_le (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r ≤ s) (v : VectorField d s)
     (u : VectorField d (r + 1)) : ‖transport hr hrs v u‖ ≤ transportConst d r * ‖v‖ * ‖u‖ :=
   norm_transport_aux hr hrs v u
@@ -150,6 +168,9 @@ theorem incl_transport {r' : ℝ} (hr' : (Fintype.card d : ℝ) / 2 < r') (h : r
   simp only [coeff_inclusion, coeff_transport]
 
 omit [Fintype d] in
+/-- If `∀ k, a (-k) = conj (a k)` and `∀ k, b (-k) = conj (b k)`, then `conv a (fun m => 2 *
+Real.pi * Complex.I * (m j : ℂ) * b m) (-k)` equals the complex conjugate of `conv a (fun m => 2 *
+Real.pi * Complex.I * (m j : ℂ) * b m) k`. -/
 private theorem conv_neg_of_real {a b : (d → ℤ) → ℂ} (ha : ∀ k, a (-k) = conj (a k))
     (hb : ∀ k, b (-k) = conj (b k)) (j : d) (k : d → ℤ) :
     conv a (fun m => 2 * Real.pi * Complex.I * (m j : ℂ) * b m) (-k)
@@ -161,6 +182,8 @@ private theorem conv_neg_of_real {a b : (d → ℤ) → ℂ} (ha : ∀ k, a (-k)
     map_ofNat, map_intCast, Pi.neg_apply, Int.cast_neg]
   ring
 
+/-- Assume `(Fintype.card d : ℝ) / 2 < r`, `r ≤ s`, `v` is real, and `u` is real. Then `transport
+hr hrs v u` is real. -/
 theorem IsReal.transport (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r ≤ s) {v : VectorField d s}
     {u : VectorField d (r + 1)} (hv : IsReal v) (hu : IsReal u) : IsReal (transport hr hrs v u) :=
         by
@@ -177,6 +200,8 @@ def transportL2 (hs : (Fintype.card d : ℝ) / 2 < s) (v : VectorField d s) : Ve
         ((TorusSobolev.inclusion (s := 1 - 1) (t := 0) (by norm_num)).comp
             ((TorusSobolev.partialDeriv j).comp (component i))))
 
+/-- If `(Fintype.card d : ℝ) / 2 < s`, then `coeff (transportL2 hs v F) i k` expands as the sum `∑
+j, conv (coeff v j) (fun m => 2 * Real.pi * Complex.I * (m j : ℂ) * coeff F i m) k`. -/
 theorem coeff_transportL2 (hs : (Fintype.card d : ℝ) / 2 < s) (v : VectorField d s)
     (F : VectorField d 1)
     (i : d) (k : d → ℤ) :
@@ -194,6 +219,7 @@ theorem coeff_transportL2 (hs : (Fintype.card d : ℝ) / 2 < s) (v : VectorField
   simp only [ContinuousLinearMap.comp_apply, TorusSobolev.coeff_inclusion,
       TorusSobolev.coeff_partialDeriv, coeff_def]
 
+/-- The transport operator agrees with its $L^2$ realization after the Sobolev inclusions. -/
 theorem incl_transport_eq_transportL2 (hr : (Fintype.card d : ℝ) / 2 < r) (hrs : r ≤ s)
     (h0 : 0 ≤ r) (v : VectorField d s) (u : VectorField d (r + 1)) :
     inclusion h0 (transport hr hrs v u)
@@ -202,6 +228,7 @@ theorem incl_transport_eq_transportL2 (hr : (Fintype.card d : ℝ) / 2 < r) (hrs
   simp only [coeff_inclusion, coeff_transport, coeff_transportL2]
 
 omit [Fintype d] in
+/-- `conv a b k` expands as the sum `∑' n, a (k - n) * b n`. -/
 private theorem conv_eq_tsum_sub (a b : (d → ℤ) → ℂ) (k : d → ℤ) :
     conv a b k = ∑' n, a (k - n) * b n := by
   rw [conv, ← (Equiv.subLeft k).tsum_eq]
@@ -249,6 +276,9 @@ private theorem re_sum_cancel (a : d → (d → ℤ) → ℂ)
   rw [Complex.add_re, Complex.conj_re, Complex.zero_re] at h4
   linarith
 
+/-- Assume `(Fintype.card d : ℝ) / 2 < s`, `v` is real, `v` is divergence-free, and `∀ i, ∀ k ∉ A,
+coeff F i k = 0`. Then `(⟪transportL2 hs v F, inclusion (t := 0) zero_le_one F⟫_ℂ).re` vanishes.
+-/
 private theorem re_inner_transportL2_of_finite (hs : (Fintype.card d : ℝ) / 2 < s)
     {v : VectorField d s}
     (hv : IsReal v) (hdiv : IsDivFree v) (F : VectorField d 1) (A : Finset (d → ℤ))
@@ -270,6 +300,8 @@ private theorem re_inner_transportL2_of_finite (hs : (Fintype.card d : ℝ) / 2 
   · intro k hk
     rw [coeff_inclusion, hA i k hk, mul_zero, mul_zero, mul_zero]
 
+/-- If `k` lies outside `Fintype.piFinset fun _ : d => Finset.Icc (-(N : ℤ)) N`, then
+`TorusSobolev.projSymbol N k` vanishes. -/
 private theorem projSymbol_eq_zero [DecidableEq d] {N : ℕ} {k : d → ℤ}
     (hk : k ∉ Fintype.piFinset fun _ : d => Finset.Icc (-(N : ℤ)) N) : TorusSobolev.projSymbol N k =
         0 := by
@@ -306,6 +338,8 @@ theorem re_inner_transportL2_self (hs : (Fintype.card d : ℝ) / 2 < s) {v : Vec
   simp only [Function.comp_def, h0]
   exact tendsto_const_nhds
 
+/-- The Fourier coefficient of the Bessel commutator with a partial derivative is the difference
+of the corresponding weighted convolutions. -/
 private theorem coeff_commutator_deriv (hs : (Fintype.card d : ℝ) / 2 + 1 < s)
     (f : TorusSobolev d s)
     (j : d) (g : TorusSobolev d (s + 1)) (k : d → ℤ) :
@@ -419,6 +453,7 @@ and `s`). -/
 noncomputable def transportEnergyConst (hs : (Fintype.card d : ℝ) / 2 + 1 < s) : ℝ :=
   Classical.choose (exists_re_inner_transport_ge (d := d) hs)
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `transportEnergyConst d hs` is nonnegative. -/
 theorem transportEnergyConst_nonneg (hs : (Fintype.card d : ℝ) / 2 + 1 < s) :
     0 ≤ transportEnergyConst d hs :=
   (Classical.choose_spec (exists_re_inner_transport_ge (d := d) hs)).1

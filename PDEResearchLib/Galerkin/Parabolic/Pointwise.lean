@@ -40,6 +40,7 @@ def IsPointwiseSolution (G : GelfandTriple V H) (a : ℝ → V →L[ℝ] V →L[
 variable {G : GelfandTriple V H} {a : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M θ γ : ℝ} {T : ℝ}
   {f : ℝ → StrongDual ℝ V} {u₀ : H}
 
+/-- A pointwise parabolic solution satisfies the time-tested weak formulation. -/
 theorem isWeakSolution_of_pointwise (hT : 0 < T) (ha : ParabolicForm G a M θ γ)
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) {u : ℝ → V}
     (h : IsPointwiseSolution G a f u₀ T u) : IsWeakSolution G a f u₀ T u := by
@@ -68,6 +69,8 @@ theorem isWeakSolution_of_pointwise (hT : 0 < T) (ha : ParabolicForm G a M θ γ
   simp only [key, h0, h2]
   ring
 
+/-- A square-integrable weak solution of the parabolic problem satisfies the pointwise
+formulation. -/
 theorem isPointwiseSolution_of_weak (hT : 0 < T) (ha : ParabolicForm G a M θ γ)
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) {u : ℝ → V}
     (hu : MemLp u 2 (volume.restrict (Ioc (0 : ℝ) T))) (h : IsWeakSolution G a f u₀ T u) :

@@ -13,9 +13,13 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "Ω" => sphere (0 : V) 1
 
 /-- The gain-square part of (3.16) at fixed partner velocity.
@@ -45,6 +49,7 @@ theorem lintegral_cosine_power_mul_postVel_incoming_eq
   rw [hc, ← mul_assoc, ← ENNReal.ofReal_mul (Real.rpow_nonneg hp.le _),
     ← Real.rpow_add hp, show -γ - 3 + 2 * k = 2 * k - 3 - γ by ring]
 
+/-- `commutatorCosine k t ^ 2` equals `commutatorCosine (2 * k) t`. -/
 private theorem commutatorCosine_sq (k t : ℝ) :
     commutatorCosine k t ^ 2 = commutatorCosine (2 * k) t := by
   have hcos : 0 ≤ Real.cos (Real.arccos t / 2) :=
@@ -329,6 +334,8 @@ theorem exists_pos_le_angularCosineLoss {K : CollisionKernel 3} {s a c : ℝ}
   rw [angularCosineLoss_eq_angularWeightDissipation hK.measurable_ang hfwd (by linarith)]
   exact mul_le_mul_of_nonneg_left (hl p hp) hπ.le
 
+/-- Moment bounds give integrability of the cutoff quadratic collision terms against the collision
+measure. -/
 private theorem cutoff_cosine_square_integrable_of_moments {K : CollisionKernel 3}
     {s γ k ε : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hγ : 0 ≤ γ)

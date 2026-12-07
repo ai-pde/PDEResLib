@@ -21,6 +21,7 @@ open PDEResLib (bracket bracket_pos bracket_rpow_pos bracket_sq norm_le_bracket 
 
 variable {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
 /-! ### The decomposition (5.10) and Lemma 5.4 -/
@@ -112,14 +113,18 @@ theorem contDiff_diffMatrix_field (hγ : -1 < γ) {F : Vel 3 → ℝ} (hF : AESt
   rw [e]
   exact ContDiff.sum fun j _ => (contDiff_const.inner ℝ hX).smul (contDiff_diffMatrix hγ hF hFi _)
 
+/-- If `F` is differentiable at `v` and `G` is differentiable at `v`, then `divergence (fun x => F
+x - G x) v` equals `divergence F v - divergence G v`. -/
 theorem divergence_sub {F G : Vel 3 → Vel 3} {v : Vel 3} (hF : DifferentiableAt ℝ F v)
     (hG : DifferentiableAt ℝ G v) :
     divergence (fun x => F x - G x) v = divergence F v - divergence G v := by
   simp only [divergence, fderiv_fun_sub hF hG, ContinuousLinearMap.toLinearMap_sub, map_sub]
 
+/-- `ringV c u` is continuously differentiable. -/
 theorem contDiff_ringV (c : ℝ) (u : Vel 3) : ContDiff ℝ 1 (ringV c u) := by
   unfold ringV; fun_prop
 
+/-- If `0 < c`, then `(2 * (3 / 5 * c ^ 2))⁻¹ • (V - u)` equals `(kappa2 * c⁻¹) • ringV c u V`. -/
 theorem two_theta_inv_smul {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
     (2 * (3 / 5 * c ^ 2))⁻¹ • (V - u) = (kappa2 * c⁻¹) • ringV c u V := by
   rw [ringV, smul_smul, kappa2]
@@ -129,6 +134,8 @@ theorem two_theta_inv_smul {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
 
 /-! ### Pointwise facts for Lemma 5.4 -/
 
+/-- `sigmaForm γ 1 0 x (ξ + η)` is bounded above by `2 * sigmaForm γ 1 0 x ξ + 2 * sigmaForm γ 1 0
+x η`. -/
 theorem sigmaForm_one_add_le (x ξ η : Vel 3) :
     sigmaForm γ 1 0 x (ξ + η) ≤ 2 * sigmaForm γ 1 0 x ξ + 2 * sigmaForm γ 1 0 x η := by
   simp only [sigmaForm_one_zero]
@@ -147,6 +154,8 @@ theorem sigmaForm_one_add_le (x ξ η : Vel 3) :
   rw [e]
   nlinarith [mul_le_mul_of_nonneg_left h1 hB, mul_le_mul_of_nonneg_left h2 hA]
 
+/-- If `0 < c`, then `sigmaForm γ c u V (ξ + η)` is bounded above by `2 * sigmaForm γ c u V ξ + 2
+* sigmaForm γ c u V η`. -/
 theorem sigmaForm_add_le_loc {c : ℝ} (hc : 0 < c) (u V ξ η : Vel 3) :
     sigmaForm γ c u V (ξ + η) ≤ 2 * sigmaForm γ c u V ξ + 2 * sigmaForm γ c u V η := by
   simp only [sigmaForm_eq_ref c u V]
@@ -248,6 +257,8 @@ theorem abs_inner_le_polar {A : Vel 3 → Vel 3} {S : Vel 3 → ℝ} {K : ℝ} (
 /-- `a` decays faster than any power of `1 + |V|`. -/
 def RapidDecay (a : Vel 3 → ℝ) : Prop := ∀ q : ℝ, ∃ C, ∀ V, |a V| ≤ C * (1 + ‖V‖) ^ (-q)
 
+/-- Assume `a` decays faster than every inverse power of the velocity norm and `∀ V, |b V| ≤ K *
+(1 + ‖V‖) ^ p * |a V|`. Then `b` decays faster than every inverse power of the velocity norm. -/
 theorem RapidDecay.of_le {a b : Vel 3 → ℝ} (ha : RapidDecay a) {K p : ℝ}
     (h : ∀ V, |b V| ≤ K * (1 + ‖V‖) ^ p * |a V|) : RapidDecay b := by
   intro q
@@ -264,6 +275,9 @@ theorem RapidDecay.of_le {a b : Vel 3 → ℝ} (ha : RapidDecay a) {K p : ℝ}
         · exact hC V
     _ = |K| * C * (1 + ‖V‖) ^ (-q) := by rw [← e]; ring
 
+/-- Assume `a` decays faster than every inverse power of the velocity norm and `b` decays faster
+than every inverse power of the velocity norm. Then the map `fun V => a V + b V` decays faster
+than every inverse power of the velocity norm. -/
 theorem RapidDecay.add {a b : Vel 3 → ℝ} (ha : RapidDecay a) (hb : RapidDecay b) :
     RapidDecay fun V => a V + b V := by
   intro q
@@ -271,37 +285,52 @@ theorem RapidDecay.add {a b : Vel 3 → ℝ} (ha : RapidDecay a) (hb : RapidDeca
   obtain ⟨C₂, h₂⟩ := hb q
   exact ⟨C₁ + C₂, fun V => (abs_add_le _ _).trans (by linarith [h₁ V, h₂ V])⟩
 
+/-- If `a` decays faster than every inverse power of the velocity norm and `∀ V, |b V| ≤ K`, then
+the map `fun V => b V * a V` decays faster than every inverse power of the velocity norm. -/
 theorem RapidDecay.mul_bdd {a b : Vel 3 → ℝ} (ha : RapidDecay a) {K : ℝ} (hb : ∀ V, |b V| ≤ K) :
     RapidDecay fun V => b V * a V :=
   ha.of_le (K := K) (p := 0) fun V => by
     rw [Real.rpow_zero, mul_one, abs_mul]
     exact mul_le_mul_of_nonneg_right (hb V) (abs_nonneg _)
 
+/-- If `a` decays faster than every inverse power of the velocity norm, then there exists `K` such
+that for every `V`, the absolute value of `a V` is bounded above by `K`. -/
 theorem RapidDecay.bdd {a : Vel 3 → ℝ} (ha : RapidDecay a) : ∃ K, ∀ V, |a V| ≤ K := by
   obtain ⟨C, hC⟩ := ha 0
   exact ⟨C, fun V => by simpa using hC V⟩
 
+/-- Assume `a` decays faster than every inverse power of the velocity norm and `b` decays faster
+than every inverse power of the velocity norm. Then the map `fun V => a V * b V` decays faster
+than every inverse power of the velocity norm. -/
 theorem RapidDecay.mul {a b : Vel 3 → ℝ} (ha : RapidDecay a) (hb : RapidDecay b) :
     RapidDecay fun V => a V * b V := by
   obtain ⟨K, hK⟩ := ha.bdd
   exact hb.mul_bdd hK
 
+/-- Assume `a` decays faster than every inverse power of the velocity norm and `a` is almost
+everywhere strongly measurable. Then `a` is integrable. -/
 theorem RapidDecay.integrable {a : Vel 3 → ℝ} (ha : RapidDecay a)
     (hm : AEStronglyMeasurable a) : Integrable a := by
   obtain ⟨C, hC⟩ := ha 4
   exact integrable_of_decay hm (C := C) fun V => by simpa [Real.norm_eq_abs] using hC V
 
+/-- If `f` is a Schwartz function, then `f` decays faster than every inverse power of the velocity
+norm. -/
 theorem rapidDecay_of_schwartz {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) : RapidDecay f := by
   intro q
   obtain ⟨C, -, hC⟩ := schwartzFn_decay hf q
   exact ⟨C, hC⟩
 
+/-- If `f` is a Schwartz function, then the map `fun V => ‖gradient f V‖` decays faster than every
+inverse power of the velocity norm. -/
 theorem rapidDecay_gradient {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
     RapidDecay fun V => ‖gradient f V‖ := by
   intro q
   obtain ⟨C, -, hC⟩ := schwartzFn_decay_gradient hf q
   exact ⟨C, fun V => by simpa using hC V⟩
 
+/-- If `f` is a Schwartz function, then the map `fun V => ‖fderiv ℝ (gradient f) V‖` decays faster
+than every inverse power of the velocity norm. -/
 theorem rapidDecay_fderiv_gradient {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
     RapidDecay fun V => ‖fderiv ℝ (gradient f) V‖ := by
   obtain ⟨φ, rfl⟩ := hf
@@ -445,8 +474,10 @@ theorem norm_bloc_le (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 
         rw [show γ + 1 + 3 = γ + 4 by ring]; ring
     _ = _ := by rw [sqrt_inv_pow_three_sq hc, inv_pow, rpow_add_five_mul_inv hc]
 
+/-- The norm of `𝔟 k` is bounded above by `1`. -/
 theorem norm_basis (k : Fin 3) : ‖𝔟 k‖ ≤ 1 := le_of_eq ((𝔟).orthonormal.1 k)
 
+/-- If `0 < c`, then the norm of `fderiv ℝ (ringV c u) V` is bounded above by `c⁻¹`. -/
 theorem norm_fderiv_ringV_le {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
     ‖fderiv ℝ (ringV c u) V‖ ≤ c⁻¹ := by
   rw [(hasFDerivAt_ringV c u V).fderiv]
@@ -517,13 +548,18 @@ theorem abs_divergence_Aloc_ringV_le (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) :
 /-- `|Φ V| ≤ K (1 + |V|)^p`. -/
 def PolyBd (Φ : Vel 3 → ℝ) : Prop := ∃ K p : ℝ, 0 ≤ p ∧ ∀ V, |Φ V| ≤ K * (1 + ‖V‖) ^ p
 
+/-- If `Φ` has at most polynomial growth in velocity and `∀ V, |Ψ V| ≤ |Φ V|`, then `Ψ` has at
+most polynomial growth in velocity. -/
 theorem PolyBd.of_le {Φ Ψ : Vel 3 → ℝ} (hΦ : PolyBd Φ) (h : ∀ V, |Ψ V| ≤ |Φ V|) : PolyBd Ψ := by
   obtain ⟨K, p, hp, hK⟩ := hΦ
   exact ⟨K, p, hp, fun V => (h V).trans (hK V)⟩
 
+/-- The map `fun _ => a` has at most polynomial growth in velocity. -/
 theorem PolyBd.const (a : ℝ) : PolyBd fun _ => a :=
   ⟨|a|, 0, le_rfl, fun V => by simp⟩
 
+/-- If `Φ` has at most polynomial growth in velocity and `Ψ` has at most polynomial growth in
+velocity, then the map `fun V => Φ V + Ψ V` has at most polynomial growth in velocity. -/
 theorem PolyBd.add {Φ Ψ : Vel 3 → ℝ} (hΦ : PolyBd Φ) (hΨ : PolyBd Ψ) :
     PolyBd fun V => Φ V + Ψ V := by
   obtain ⟨K₁, p₁, hp₁, h₁⟩ := hΦ
@@ -541,6 +577,8 @@ theorem PolyBd.add {Φ Ψ : Vel 3 → ℝ} (hΦ : PolyBd Φ) (hΨ : PolyBd Ψ) :
   calc |Φ V + Ψ V| ≤ |Φ V| + |Ψ V| := abs_add_le _ _
     _ ≤ _ := by linarith [h₁ V, h₂ V]
 
+/-- If `Φ` has at most polynomial growth in velocity and `Ψ` has at most polynomial growth in
+velocity, then the map `fun V => Φ V * Ψ V` has at most polynomial growth in velocity. -/
 theorem PolyBd.mul {Φ Ψ : Vel 3 → ℝ} (hΦ : PolyBd Φ) (hΨ : PolyBd Ψ) :
     PolyBd fun V => Φ V * Ψ V := by
   obtain ⟨K₁, p₁, hp₁, h₁⟩ := hΦ
@@ -553,12 +591,17 @@ theorem PolyBd.mul {Φ Ψ : Vel 3 → ℝ} (hΦ : PolyBd Φ) (hΨ : PolyBd Ψ) :
         mul_le_mul (h₁ V) (h₂ V) (abs_nonneg _) ((abs_nonneg _).trans (h₁ V))
     _ = _ := by ring
 
+/-- Assume `a` decays faster than every inverse power of the velocity norm and `b` has at most
+polynomial growth in velocity. Then the map `fun V => b V * a V` decays faster than every inverse
+power of the velocity norm. -/
 theorem RapidDecay.poly_mul {a b : Vel 3 → ℝ} (ha : RapidDecay a) (hb : PolyBd b) :
     RapidDecay fun V => b V * a V := by
   obtain ⟨K, p, -, hK⟩ := hb
   exact ha.of_le (K := K) (p := p) fun V => by
     rw [abs_mul]; exact mul_le_mul_of_nonneg_right (hK V) (abs_nonneg _)
 
+/-- If `a` decays faster than every inverse power of the velocity norm, then the map `fun V => |a
+V|` decays faster than every inverse power of the velocity norm. -/
 theorem RapidDecay.abs {a : Vel 3 → ℝ} (ha : RapidDecay a) : RapidDecay fun V => |a V| :=
   fun q => by obtain ⟨C, hC⟩ := ha q; exact ⟨C, fun V => by simpa using hC V⟩
 
@@ -579,6 +622,8 @@ theorem integral_divergence_mul_schwartz {F : Vel 3 → Vel 3} {φ : Vel 3 → �
     simpa only [norm_gradient_eq] using this
   · exact (hφr.poly_mul hF0).integrable (hFc.norm.mul hφC.continuous.abs).aestronglyMeasurable
 
+/-- If `F` is a Schwartz function, then `fun w => (1 + ‖w‖) ^ k * fderiv ℝ F w e` is integrable.
+-/
 theorem integrable_weight_fderiv_apply {F : Vel 3 → ℝ} (hF : IsSchwartzFn F) (k : ℝ)
     (e : Vel 3) : Integrable fun w => (1 + ‖w‖) ^ k * fderiv ℝ F w e := by
   have hgi := (schwartzFn_integrable_weight hF k).2

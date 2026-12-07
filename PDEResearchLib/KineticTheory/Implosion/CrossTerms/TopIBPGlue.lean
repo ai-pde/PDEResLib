@@ -33,10 +33,13 @@ namespace TopIBP
 
 open PhaseCalc CrossAux
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 /-! ### Locally dominated phase functions -/
 
+/-- Multiplication by a spatial coefficient with the stated derivative bounds preserves the
+locally dominated phase estimates. -/
 theorem ldx_mulX_bound : ∀ (l : List (Fin 3)) {w : Vel 3 → ℝ}, ContDiff ℝ ∞ w →
     ∀ {h : PhaseFn}, FMAux.LDX h → ∀ X₀ : Vel 3, ∃ C, ∀ Y ∈ Metric.ball X₀ 1, ∀ W,
       bracket W ^ 4 * |ddL (l.map eX) (mulX w h) Y W| ≤ C := by
@@ -82,10 +85,17 @@ theorem ldx_mulX_bound : ∀ (l : List (Fin 3)) {w : Vel 3 → ℝ}, ContDiff �
           rw [← mul_add]; exact mul_le_mul_of_nonneg_left (abs_add_le _ _) hJ
       _ ≤ C1 + C2 := add_le_add (hC1 Y hY W) (hC2 Y hY W)
 
+/-- Assume `w` is smooth and `h` is smooth with spatial derivatives locally dominated by an
+integrable velocity weight. Then `fun X V => w X * h X V` is smooth with spatial derivatives
+locally dominated by an integrable velocity weight. -/
 theorem LDX.mulX' {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFn} (hh : FMAux.LDX h) :
     FMAux.LDX (fun X V => w X * h X V) :=
   ⟨hh.1.mulX hw, fun l X₀ => ldx_mulX_bound l hw hh X₀⟩
 
+/-- Assume `f` is smooth with spatial derivatives locally dominated by an integrable velocity
+weight and `g` is smooth with spatial derivatives locally dominated by an integrable velocity
+weight. Then `fun X V => f X V + g X V` is smooth with spatial derivatives locally dominated by an
+integrable velocity weight. -/
 theorem LDX.add {f g : PhaseFn} (hf : FMAux.LDX f) (hg : FMAux.LDX g) :
     FMAux.LDX (fun X V => f X V + g X V) := by
   refine ⟨hf.1.add hg.1, fun l X₀ => ?_⟩
@@ -100,6 +110,8 @@ theorem LDX.add {f g : PhaseFn} (hf : FMAux.LDX f) (hg : FMAux.LDX g) :
         rw [← mul_add]; exact mul_le_mul_of_nonneg_left (abs_add_le _ _) hJ
     _ ≤ C1 + C2 := add_le_add (hC1 Y hY W) (hC2 Y hY W)
 
+/-- If `∀ i, FMAux.LDX (F i)`, then `(fun X V => ∑ i, F i X V)` is smooth with spatial derivatives
+locally dominated by an integrable velocity weight. -/
 theorem LDX.sum5 {F : Fin 5 → PhaseFn} (hF : ∀ i, FMAux.LDX (F i)) :
     FMAux.LDX (fun X V => ∑ i, F i X V) := by
   have h := LDX.add (LDX.add (LDX.add (LDX.add (hF 0) (hF 1)) (hF 2)) (hF 3)) (hF 4)
@@ -176,13 +188,16 @@ theorem integrable_of_bd {η : ℝ} {F : Vel 3 → ℝ} (hF : AEStronglyMeasurab
 /-- `PW = Σᵢ E_m(cᵢ(W))`. -/
 def PW (m : ℕ) (W : MacroField) (X : Vel 3) : ℝ := ∑ i, FMAux.En Wt m (FMAux.wc W i) X
 
+/-- `PW Wt m W X` is nonnegative. -/
 theorem PW_nonneg (m : ℕ) (W : MacroField) (X : Vel 3) : 0 ≤ PW Wt m W X :=
   Finset.sum_nonneg fun _ _ => FMAux.En_nonneg _ _ _ _
 
+/-- If `W` is smooth, then `PW Wt m W` is continuous. -/
 theorem continuous_PW (m : ℕ) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     Continuous (PW Wt m W) :=
   continuous_finsetSum _ fun i _ => FMAux.continuous_En Wt m (FMAux.contDiff_wc hW i)
 
+/-- If `g` is jointly smooth, then `B'.DleLamSq Q Wt s m g` is measurable. -/
 theorem measurable_DleLamSq (B' : Background) (s : ℝ) (m : ℕ) {g : PhaseFn} (hg : Sm g) :
     Measurable (B'.DleLamSq Q Wt s m g) := by
   unfold DleLamSq
@@ -196,6 +211,8 @@ theorem measurable_DleLamSq (B' : Background) (s : ℝ) (m : ℕ) {g : PhaseFn} 
 def Jl (B' : Background) (s η : ℝ) (m : ℕ) (W : MacroField) (g : PhaseFn) : ℝ≥0∞ :=
   ∫⁻ X, ENNReal.ofReal (bracket X ^ η * (√(PW Wt m W X) * √(B'.DleLamSq Q Wt s m g X)))
 
+/-- If `W` is a regular macro field at weight exponent `η`, then `∫⁻ X, ENNReal.ofReal (bracket X
+^ η * PW Wt m W X)` is finite. -/
 theorem lint_PW_lt_top {η : ℝ} (m : ℕ) {W : MacroField} (hW : IsMacroRegular η W) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η * PW Wt m W X) < ⊤ := by
   have hpt : ∀ X : Vel 3, ENNReal.ofReal (bracket X ^ η * PW Wt m W X) =
@@ -214,6 +231,8 @@ theorem lint_PW_lt_top {η : ℝ} (m : ℕ) {W : MacroField} (hW : IsMacroRegula
     have := lintegral_En_lt_top Wt (scalarReg_wc hW i) m []
     simpa [dXL] using this
 
+/-- If `0 ≤ s` and `g` belongs to the phase regularity class of spatial weight exponent `η`, then
+`∫⁻ X, ENNReal.ofReal (bracket X ^ η * B'.DleLamSq Q Wt s m g X)` is finite. -/
 theorem lint_Lam_lt_top (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} (m : ℕ) {g : PhaseFn}
     (hg : IsPhaseRegular η g) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η * B'.DleLamSq Q Wt s m g X) < ⊤ := by
@@ -223,6 +242,9 @@ theorem lint_Lam_lt_top (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} (m
   exact ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top
     (B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs)
 
+/-- If `W` is smooth and `g` is jointly smooth, then `Jl Q Wt B' s η m W g` is bounded above by
+`(∫⁻ X, ENNReal.ofReal (bracket X ^ η * PW Wt m W X)) ^ (1 / 2 : ℝ) * (∫⁻ X, ENNReal.ofReal
+(bracket X ^ η * B'.DleLamSq Q Wt s m g X)) ^ (1 / 2 : ℝ)`. -/
 theorem Jl_le (B' : Background) (s η : ℝ) (m : ℕ) {W : MacroField} (hW : ContDiff ℝ ∞ W)
     {g : PhaseFn} (hg : Sm g) :
     Jl Q Wt B' s η m W g ≤ (∫⁻ X, ENNReal.ofReal (bracket X ^ η * PW Wt m W X)) ^ (1 / 2 : ℝ) *
@@ -250,6 +272,8 @@ theorem Jl_le (B' : Background) (s η : ℝ) (m : ℕ) {W : MacroField} (hW : Co
         rw [this]
     _ = _ := by ring
 
+/-- Assume `0 ≤ s`, `W` is a regular macro field at weight exponent `η`, and `g` belongs to the
+phase regularity class of spatial weight exponent `η`. Then `Jl Q Wt B' s η m W g` is finite. -/
 theorem Jl_lt_top (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} (m : ℕ) {W : MacroField}
     (hW : IsMacroRegular η W) {g : PhaseFn} (hg : IsPhaseRegular η g) :
     Jl Q Wt B' s η m W g < ⊤ :=
@@ -279,11 +303,14 @@ theorem abs_int_le_Jl (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} (m :
 
 /-! ### Weighted regularity of the coefficients -/
 
+/-- The components of a regular macro field have weighted square-integrable derivatives. -/
 theorem wreg_wc {η : ℝ} {W : MacroField} (hW : IsMacroRegular η W) (i : Fin 5) :
     WReg Wt η (FMAux.wc W i) :=
   ⟨FMAux.contDiff_wc hW.1 i, fun l => lintegral_dXL_sq_lt_top Wt (scalarReg_wc hW i) l le_rfl⟩
 
 include Q in
+/-- The components of the microscopic forcing satisfy the weighted derivative bounds under the
+phase regularity assumptions. -/
 theorem wreg_mf (hQ : TransportAdmissible Q B.r) {B' : Background} (hB' : B.Sibling B')
     {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 5) :
     WReg Wt η (FMAux.wc (B'.microForcing s g) i) := by

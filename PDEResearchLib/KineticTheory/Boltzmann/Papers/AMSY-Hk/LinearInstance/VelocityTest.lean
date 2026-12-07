@@ -11,14 +11,19 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ s w 2`. -/
 local notation "H[" s "," w "]" => WeightedBesselPotentialSpace V ℂ s w 2
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V s w`. -/
 local notation "R[" s "," w "]" => WeightedBesselPotentialSpace.realSubmodule V s w
 
 open scoped PhaseReal
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The complex-linear change of velocity weight between the specified weighted Sobolev spaces. -/
 private def forwardVelocityReweightComplex {s t p r : ℝ} (hst : s ≤ t) :
     H[t, p] →L[ℂ] H[s, r] :=
   let A := (WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ t p 2).toContinuousLinearEquiv
@@ -27,6 +32,8 @@ private def forwardVelocityReweightComplex {s t p r : ℝ} (hst : s ≤ t) :
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t`, then `(forwardVelocityReweightComplex (r := r) hst u).toDistribution` equals
+`TemperedDistribution.smulLeftCLM ℂ (bracketWeight (p - r)) u.toDistribution`. -/
 private theorem forwardVelocityReweightComplex_distribution {s t p r : ℝ} (hst : s ≤ t)
     (u : H[t, p]) :
     (forwardVelocityReweightComplex (r := r) hst u).toDistribution =
@@ -54,6 +61,8 @@ def forwardVelocityReweight {s t p r : ℝ} (hst : s ≤ t) : R[t, p] →L[ℝ] 
 
 set_option maxHeartbeats 725000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t`, then `(forwardVelocityReweight (r := r) hst u).val.toDistribution` equals
+`TemperedDistribution.smulLeftCLM ℂ (bracketWeight (p - r)) u.val.toDistribution`. -/
 theorem forwardVelocityReweight_distribution {s t p r : ℝ} (hst : s ≤ t) (u : R[t, p]) :
     (forwardVelocityReweight (r := r) hst u).val.toDistribution =
       TemperedDistribution.smulLeftCLM ℂ (bracketWeight (p - r)) u.val.toDistribution := by
@@ -70,6 +79,7 @@ theorem forwardVelocityReweight_distribution {s t p r : ℝ} (hst : s ≤ t) (u 
   rw [projectRealVelocity_val_of_isReal hReal]
   exact h
 
+/-- The collision form pulled back in its argument slots by continuous linear maps. -/
 private def forwardPrecomposeCollisionSlots {F G H X Y : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     [NormedAddCommGroup H] [NormedSpace ℝ H] [NormedAddCommGroup X] [NormedSpace ℝ X]

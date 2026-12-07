@@ -34,6 +34,8 @@ def IsMaximalSolution (hs : (n : ℝ) / 2 + 1 < s) (u₀ : 𝐇ᵣ[n, m] s) (Tma
     ∀ (T : ℝ) (w' : ℝ → 𝐇ᵣ[n, m] s), 0 ≤ T → IsSolutionOn a hs T w' → w' 0 = u₀ →
       ENNReal.ofReal T < Tmax
 
+/-- Assume `0 < n`, `0 < m`, and `(n : ℝ) / 2 + 1 < s`. Then there exists `(Tmax : ℝ≥0∞) (w : ℝ →
+𝐇ᵣ[n, m] s)` such that `Tmax` is positive and `IsMaximalSolution a hs u₀ Tmax w`. -/
 theorem exists_isMaximalSolution (hn : 0 < n) (hm : 0 < m) (hs : (n : ℝ) / 2 + 1 < s)
     (u₀ : 𝐇ᵣ[n, m] s) :
     ∃ (Tmax : ℝ≥0∞) (w : ℝ → 𝐇ᵣ[n, m] s), 0 < Tmax ∧ IsMaximalSolution a hs u₀ Tmax w := by
@@ -56,6 +58,8 @@ private theorem IsMaximalSolution.le {hs : (n : ℝ) / 2 + 1 < s} {u₀ : 𝐇�
   rw [hT] at h
   exact lt_irrefl _ h
 
+/-- Two maximal solutions with the same initial data have the same lifespan and agree at every
+nonnegative time before its endpoint. -/
 theorem IsMaximalSolution.unique {hs : (n : ℝ) / 2 + 1 < s} {u₀ : 𝐇ᵣ[n, m] s}
     {T₁ T₂ : ℝ≥0∞} {w₁ w₂ : ℝ → 𝐇ᵣ[n, m] s} (h₁ : IsMaximalSolution a hs u₀ T₁ w₁)
     (h₂ : IsMaximalSolution a hs u₀ T₂ w₂) :

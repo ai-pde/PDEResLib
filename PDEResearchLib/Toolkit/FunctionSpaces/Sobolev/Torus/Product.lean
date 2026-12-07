@@ -72,6 +72,7 @@ private def shiftLp (hp : 0 < p.toReal) (m : d → ℤ) (g : lp (fun _ : d → �
     ((Equiv.subRight m).summable_iff.2 ((memℓp_gen_iff hp).1 g.2))⟩
 
 omit [Fact (1 ≤ p)] in
+/-- If `0 < p.toReal`, then the norm of `shiftLp hp m g` equals the norm of `g`. -/
 private theorem norm_shiftLp (hp : 0 < p.toReal) (m : d → ℤ) (g : lp (fun _ : d → ℤ => ℝ) p) :
     ‖shiftLp hp m g‖ = ‖g‖ := by
   rw [lp.norm_eq_tsum_rpow hp, lp.norm_eq_tsum_rpow hp]
@@ -97,6 +98,7 @@ private theorem exists_hasSum_conv_norm_le (hp : 0 < p.toReal) {f : (d → ℤ) 
 
 end Young
 
+/-- `fun k => Y k ^ 2` has sum `‖Y‖ ^ 2`. -/
 private theorem hasSum_sq_l2 (Y : lp (fun _ : d → ℤ => ℝ) 2) :
     HasSum (fun k => Y k ^ 2) (‖Y‖ ^ 2) := by
   simpa only [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs] using
@@ -111,11 +113,15 @@ private def l2R (h : (d → ℤ) → ℝ) (hh : Summable fun k => h k ^ 2) : lp 
 private def l1R (h : (d → ℤ) → ℝ) (hh : Summable fun k => ‖h k‖) : lp (fun _ : d → ℤ => ℝ) 1 :=
   ⟨h, (memℓp_gen_iff (by norm_num)).2 (by simpa only [ENNReal.toReal_one, Real.rpow_one] using hh)⟩
 
+/-- If the map `fun k => h k ^ 2` is summable, then the norm of `l2R h hh` equals the square root
+of `(∑' k, h k ^ 2)`. -/
 private theorem norm_l2R (h : (d → ℤ) → ℝ) (hh : Summable fun k => h k ^ 2) :
     ‖l2R h hh‖ = Real.sqrt (∑' k, h k ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg (l2R h hh)), ← (hasSum_sq_l2 _).tsum_eq]
   rfl
 
+/-- If the map `fun k => ‖a k‖` is summable and `∀ j, ‖b j‖ ≤ C`, then the map `fun m => ‖a m * b
+(k - m)‖` is summable. -/
 private theorem summable_norm_mul_shift_of_bdd {a b : (d → ℤ) → ℂ} {C : ℝ}
     (ha : Summable fun k => ‖a k‖) (hb : ∀ j, ‖b j‖ ≤ C) (k : d → ℤ) :
     Summable fun m => ‖a m * b (k - m)‖ :=
@@ -123,6 +129,7 @@ private theorem summable_norm_mul_shift_of_bdd {a b : (d → ℤ) → ℂ} {C : 
     (fun m => by rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hb _) (norm_nonneg _))
     (ha.mul_right C)
 
+/-- If the map `fun k => ‖a k‖` is summable, then the map `fun k => ‖a k‖ ^ 2` is summable. -/
 private theorem summable_sq_of_summable_norm {a : (d → ℤ) → ℂ} (ha : Summable fun k => ‖a k‖) :
     Summable fun k => ‖a k‖ ^ 2 :=
   Summable.of_nonneg_of_le (fun _ => sq_nonneg _)
@@ -131,6 +138,8 @@ private theorem summable_sq_of_summable_norm {a : (d → ℤ) → ℂ} (ha : Sum
       exact mul_le_mul_of_nonneg_left (ha.le_tsum k fun _ _ => norm_nonneg _) (norm_nonneg _))
     (ha.mul_right _)
 
+/-- If `fun m => ‖a m‖ * ‖b (k - m)‖` has sum `y`, then the norm of `conv a b k` is bounded above
+by `y`. -/
 private theorem norm_conv_le_of_hasSum {a b : (d → ℤ) → ℂ} {k : d → ℤ} {y : ℝ}
     (h : HasSum (fun m => ‖a m‖ * ‖b (k - m)‖) y) : ‖conv a b k‖ ≤ y := by
   have hs : Summable fun m => ‖a m * b (k - m)‖ := by simpa only [norm_mul] using h.summable
@@ -144,6 +153,9 @@ theorem summable_norm_mul_shift {a b : (d → ℤ) → ℂ} (ha : Summable fun k
   have h1 : ‖b j‖ ^ 2 ≤ ∑' j, ‖b j‖ ^ 2 := hb.le_tsum j fun _ _ => sq_nonneg _
   nlinarith [sq_nonneg (‖b j‖ - 1), norm_nonneg (b j)]
 
+/-- If the map `fun k => ‖a k‖` is summable and the map `fun k => ‖b k‖ ^ 2` is summable, then the
+map `fun k => ‖conv a b k‖ ^ 2` is summable and `∑' k, ‖conv a b k‖ ^ 2` is bounded above by
+`l1norm a ^ 2 * ∑' k, ‖b k‖ ^ 2`. -/
 private theorem summable_sq_conv_and_tsum_sq_conv_le {a b : (d → ℤ) → ℂ}
     (ha : Summable fun k => ‖a k‖)
     (hb : Summable fun k => ‖b k‖ ^ 2) :
@@ -184,22 +196,28 @@ theorem conv_comm (a b : (d → ℤ) → ℂ) : conv a b = conv b a := by
   refine tsum_congr fun j => ?_
   simp only [Equiv.subLeft_apply, sub_sub_cancel, mul_comm]
 
+/-- Assume the map `fun m => ‖a m * b (k - m)‖` is summable and the map `fun m => ‖a' m * b (k -
+m)‖` is summable. Then `conv` preserves addition in the first argument. -/
 private theorem conv_add_left {a a' b : (d → ℤ) → ℂ} {k : d → ℤ}
     (h1 : Summable fun m => ‖a m * b (k - m)‖) (h2 : Summable fun m => ‖a' m * b (k - m)‖) :
     conv (a + a') b k = conv a b k + conv a' b k := by
   simp only [conv, Pi.add_apply, add_mul]
   exact h1.of_norm.tsum_add h2.of_norm
 
+/-- Assume the map `fun m => ‖a m * b (k - m)‖` is summable and the map `fun m => ‖a m * b' (k -
+m)‖` is summable. Then `conv` preserves addition in the second argument. -/
 private theorem conv_add_right {a b b' : (d → ℤ) → ℂ} {k : d → ℤ}
     (h1 : Summable fun m => ‖a m * b (k - m)‖) (h2 : Summable fun m => ‖a m * b' (k - m)‖) :
     conv a (b + b') k = conv a b k + conv a b' k := by
   simp only [conv, Pi.add_apply, mul_add]
   exact h1.of_norm.tsum_add h2.of_norm
 
+/-- `conv (c • a) b k` equals `c * conv a b k`. -/
 private theorem conv_smul_left (c : ℂ) (a b : (d → ℤ) → ℂ) (k : d → ℤ) :
     conv (c • a) b k = c * conv a b k := by
   simp only [conv, Pi.smul_apply, smul_eq_mul, ← tsum_mul_left, mul_assoc]
 
+/-- `conv a (c • b) k` equals `c * conv a b k`. -/
 private theorem conv_smul_right (c : ℂ) (a b : (d → ℤ) → ℂ) (k : d → ℤ) :
     conv a (c • b) k = c * conv a b k := by
   simp only [conv, Pi.smul_apply, smul_eq_mul, ← tsum_mul_left]
@@ -220,6 +238,7 @@ def wnorm (s : ℝ) (a : (d → ℤ) → ℂ) : ℝ := Real.sqrt (∑' k, bracke
 /-- The weighted norm is nonnegative. -/
 theorem wnorm_nonneg (s : ℝ) (a : (d → ℤ) → ℂ) : 0 ≤ wnorm s a := Real.sqrt_nonneg _
 
+/-- `(bracket k ^ s * x) ^ 2` equals `bracket k ^ (2 * s) * x ^ 2`. -/
 private theorem sq_rpow_bracket_mul (k : d → ℤ) (s x : ℝ) :
     (bracket k ^ s * x) ^ 2 = bracket k ^ (2 * s) * x ^ 2 := by
   rw [mul_pow, rpow_bracket_sq]
@@ -337,12 +356,16 @@ theorem norm_eq_wnorm (u : TorusSobolev d s) : ‖u‖ = wnorm s (coeff u) := by
 /-- The Wiener norm of `u` is the `ℓ¹` norm of `û`. -/
 theorem wiener_eq_l1norm (u : TorusSobolev d s) : wiener u = l1norm (coeff u) := rfl
 
+/-- `coeff (u + v)` equals `coeff u + coeff v`. -/
 private theorem coeff_add_fun (u v : TorusSobolev d s) : coeff (u + v) = coeff u + coeff v :=
   funext fun k => coeff_add u v k
 
+/-- `coeff (c • u)` equals `c • coeff u`. -/
 private theorem coeff_smul_fun (c : ℂ) (u : TorusSobolev d s) : coeff (c • u) = c • coeff u :=
   funext fun k => coeff_smul c u k
 
+/-- If `(Fintype.card d : ℝ) / 2 < s`, then the map `fun m => ‖coeff u m * coeff v (k - m)‖` is
+summable. -/
 private theorem summable_shift_coeff (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusSobolev d s)
     (k : d → ℤ) : Summable fun m => ‖coeff u m * coeff v (k - m)‖ :=
   summable_norm_mul_shift (summable_norm_coeff hs u)
@@ -372,6 +395,9 @@ theorem norm_mul_le_wiener (hs : 0 ≤ s) (u v : TorusSobolev d s)
   rw [norm_eq_wnorm, hc, norm_eq_wnorm u, norm_eq_wnorm v, wiener_eq_l1norm, wiener_eq_l1norm]
   exact wnorm_conv_le hs hu hv (summable_norm_sq u) (summable_norm_sq v)
 
+/-- If `(Fintype.card d : ℝ) / 2 < s`, then the norm of `mul (nonneg_of_half_card_lt hs) u v
+(summable_norm_coeff hs u) (summable_norm_coeff hs v)` is bounded above by `2 ^ s * 2 *
+sobolevConst d s * ‖u‖ * ‖v‖`. -/
 private theorem norm_mul_le_of_half_card_lt (hs : (Fintype.card d : ℝ) / 2 < s)
     (u v : TorusSobolev d s) :
     ‖mul (nonneg_of_half_card_lt hs) u v (summable_norm_coeff hs u) (summable_norm_coeff hs v)‖
@@ -425,16 +451,22 @@ theorem norm_mulCLM_apply_le (hs : (Fintype.card d : ℝ) / 2 < s) (u v : TorusS
 
 /-! ### Multiplication on `L² = H⁰` -/
 
+/-- The map `fun k => ‖coeff v k‖ ^ 2` is summable. -/
 private theorem summable_sq_coeff_zero (v : TorusSobolev d 0) :
     Summable fun k => ‖coeff v k‖ ^ 2 := by
   simpa only [mul_zero, Real.rpow_zero, one_mul] using summable_norm_sq v
 
+/-- If the map `fun k => ‖coeff u k‖` is summable, then the map `fun k => bracket k ^ (2 * (0 :
+ℝ)) * ‖conv (coeff u) (coeff v) k‖ ^ 2` is summable. -/
 private theorem summable_conv_L2 (u : TorusSobolev d t) (hu : Summable fun k => ‖coeff u k‖)
     (v : TorusSobolev d 0) :
     Summable fun k => bracket k ^ (2 * (0 : ℝ)) * ‖conv (coeff u) (coeff v) k‖ ^ 2 := by
   simpa only [mul_zero, Real.rpow_zero, one_mul] using
     summable_sq_conv hu (summable_sq_coeff_zero v)
 
+/-- Assume the map `fun k => ‖coeff u k‖` is summable and the map `fun k => bracket k ^ (2 * (0 :
+ℝ)) * ‖conv (coeff u) (coeff v) k‖ ^ 2` is summable. Then the norm of `(ofCoeff (conv (coeff u)
+(coeff v)) hc : TorusSobolev d 0)` is bounded above by `wiener u * ‖v‖`. -/
 private theorem norm_ofCoeff_conv_le (u : TorusSobolev d t) (hu : Summable fun k => ‖coeff u k‖)
     (v : TorusSobolev d 0)
     (hc : Summable fun k => bracket k ^ (2 * (0 : ℝ)) * ‖conv (coeff u) (coeff v) k‖ ^ 2) :

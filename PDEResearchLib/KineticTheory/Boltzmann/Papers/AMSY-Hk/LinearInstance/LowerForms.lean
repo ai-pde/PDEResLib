@@ -19,16 +19,23 @@ open NonCutoff
 
 open scoped PhaseReal ProjectedSpace
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "U[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
+/-- The space of square-integrable functions `Lp (WeightedBesselPotentialSpace.realSubmodule (Vel
+3) s d) 2 μ`. -/
 local notation "V[" s "," d "]" => Lp (WeightedBesselPotentialSpace.realSubmodule (Vel 3) s d) 2 μ
+/-- The space of square-integrable functions `Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ`. -/
 local notation "LowerPivot" => Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `[s, d]`. -/
 local instance (priority := 4000) forwardLowerTrialNorm (s d : ℝ) :
     NormedAddCommGroup V[s, d] := Lp.instNormedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `[s, d]`. -/
 local instance (priority := 4000) forwardLowerTrialScalar (s d : ℝ) :
     NormedSpace ℝ V[s, d] := Lp.instNormedSpace
 
@@ -42,6 +49,7 @@ def forwardLowerInclusion {s k d : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 725000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `d ≤ derivativeWeight m₀ k none`, then `forwardLowerInclusion (s := s) hd` is injective. -/
 theorem forwardLowerInclusion_injective {s k d : ℝ} {m₀ : ℝ≥0}
     (hd : d ≤ derivativeWeight m₀ k none) :
     Function.Injective (forwardLowerInclusion (s := s) hd) := by
@@ -115,6 +123,7 @@ theorem forwardLowerSkew_diagonal {s γ w k : ℝ} {m₀ : ℝ≥0}
   rw [hEq, real_inner_comm]
   exact neg_eq_zero.mpr (phaseTransport_inner_pivot_eq_zero hw htr p.val p.property)
 
+/-- The lower-order collision pairing pulled back along the maps in the forward formulation. -/
 private def forwardLowerCollisionLinear {X F G H W : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H] [NormedSpace ℝ H]
@@ -126,6 +135,7 @@ private def forwardLowerCollisionLinear {X F G H W : Type*}
 
 set_option maxHeartbeats 775000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The lower-order collision form with a jet background, integrated over the spatial variable. -/
 private def lowerCollisionBackgroundMap {K : CollisionKernel 3} {s γ w k : ℝ} {m₀ : ℝ≥0}
     (Q : RealWeightedCollisionForm K s γ w)
     (hd : w + γ / 2 ≤ k - 2 * (m₀ : ℝ))
@@ -136,6 +146,7 @@ private def lowerCollisionBackgroundMap {K : CollisionKernel 3} {s γ w k : ℝ}
 
 set_option maxHeartbeats 775000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The lower-order collision form with the background contribution restored. -/
 private def lowerCollisionRestoredMap {K : CollisionKernel 3} {s γ w k : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hγ : 0 ≤ γ) (Q : RealWeightedCollisionForm K s γ w)
     (hd : w + γ / 2 ≤ k - 2 * (m₀ : ℝ))
@@ -236,6 +247,8 @@ theorem forwardLowerCollision_eq_physical_moment {K : CollisionKernel 3}
   simp only [mul_sub, mul_add, Complex.add_re, Complex.sub_re]
   ring
 
+/-- If `g` belongs to $L^\infty$ with respect to `ν`, then the map `fun t => -A (g t + x) - B`
+belongs to $L^\infty$ with respect to `ν`. -/
 private theorem memLp_affine_lower_form {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {ν : Measure ℝ} [IsFiniteMeasure ν] (A : X →L[ℝ] Y) (B : Y) (x : X)
@@ -246,6 +259,7 @@ private theorem memLp_affine_lower_form {X Y : Type*}
 set_option maxHeartbeats 980000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The time-dependent lower collision form belongs to $L^∞$ under the background bounds. -/
 theorem memLp_forwardLowerCollision {K : CollisionKernel 3} {s γ w k : ℝ} {m₀ : ℝ≥0}
     {ν : Measure ℝ} [IsFiniteMeasure ν]
     (hs : 0 ≤ s) (hγ : 0 ≤ γ) (Q : RealWeightedCollisionForm K s γ w)

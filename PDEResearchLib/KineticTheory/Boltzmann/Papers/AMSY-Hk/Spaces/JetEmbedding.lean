@@ -13,14 +13,22 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
 
+/-- The velocity weight of the undifferentiated jet component. -/
 local notation "w₀" => derivativeWeight m₀ k none
+/-- The velocity weight at second derivative order. -/
 local notation "w₂" => (k - 2 * (m₀ : ℝ))
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace (Vel 3) ℂ s w₂ 2`.
+-/
 local notation "V₂" => WeightedBesselPotentialSpace (Vel 3) ℂ s w₂ 2
 
+/-- The jet component included at the common velocity weight. -/
 private def commonComponent (f : WeightedJet s m₀ k) (a : SpatialDerivative) : PhaseL2 s w₂ :=
   (WeightedBesselPotentialSpace.inclusionWeight ℂ (commonWeight_le m₀ k a)).compLpL 2 volume
     (f.component a)
 
+/-- `UnitAddTorus.mFourierCoeff (⇑(commonComponent f b)) n` equals
+`WeightedBesselPotentialSpace.inclusionWeight ℂ (commonWeight_le m₀ k b) (phaseFourierCoeff s
+(derivativeWeight m₀ k b) n (f.component b))`. -/
 private theorem coeff_commonComponent_eq (f : WeightedJet s m₀ k)
     (b : SpatialDerivative) (n : Fin 3 → ℤ) :
       UnitAddTorus.mFourierCoeff (⇑(commonComponent f b)) n =
@@ -48,6 +56,8 @@ private theorem coeff_commonComponent_eq (f : WeightedJet s m₀ k)
   filter_upwards [L.coeFn_compLpL (f.component b)] with x hx
   rw [hx, map_smul]
 
+/-- `UnitAddTorus.mFourierCoeff (⇑(commonComponent f a)) n` equals `a.symbol n •
+UnitAddTorus.mFourierCoeff (⇑(commonComponent f none)) n`. -/
 private theorem coeff_commonComponent (f : WeightedJet s m₀ k) (a : SpatialDerivative)
     (n : Fin 3 → ℤ) :
     UnitAddTorus.mFourierCoeff (⇑(commonComponent f a)) n =
@@ -58,8 +68,11 @@ private theorem coeff_commonComponent (f : WeightedJet s m₀ k) (a : SpatialDer
     WeightedBesselPotentialSpace.toDistribution_inclusionWeight] using
       f.toDistribution_phaseFourierCoeff_component a n
 
+/-- The spatial derivative index for twice differentiating in coordinate `i`. -/
 private def pureSecond (i : Fin 3) : SpatialDerivative := some (.inr ⟨(i, i), le_rfl⟩)
 
+/-- If `1 ≤ R` and `1 ≤ R * (2 * Real.pi) ^ 4`, then `TorusSobolev.bracket n ^ (4 : ℝ)` is bounded
+above by `4 * R * (1 + ∑ i, ‖(pureSecond i).symbol n‖ ^ 2)`. -/
 private theorem bracket_four_le (n : Fin 3 → ℤ) {R : ℝ} (hR : 1 ≤ R)
     (hRπ : 1 ≤ R * (2 * Real.pi) ^ 4) :
     TorusSobolev.bracket n ^ (4 : ℝ) ≤ 4 * R * (1 + ∑ i, ‖(pureSecond i).symbol n‖ ^ 2) := by
@@ -160,6 +173,9 @@ theorem WeightedJet.exists_continuousMap_commonWeight :
   exact hn.trans ((mul_le_mul_of_nonneg_left he hB).trans_eq (by ring))
 
 
+/-- Assume `0 ≤ θ`, `θ ≤ 1`, `0 < q`, `0 ≤ x`, `0 ≤ y`, `0 ≤ u`, and `u ≤ D * x ^ θ * y ^ (1 -
+θ)`. Then `q ^ (2 * (2 - 2 * θ)) * u ^ 2` is bounded above by `D ^ 2 * (x ^ 2 + q ^ (4 : ℝ) * y ^
+2)`. -/
 private theorem interpolated_square_le {θ q x y u D : ℝ}
     (hθ₀ : 0 ≤ θ) (hθ₁ : θ ≤ 1) (hq : 0 < q)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : 0 ≤ u)

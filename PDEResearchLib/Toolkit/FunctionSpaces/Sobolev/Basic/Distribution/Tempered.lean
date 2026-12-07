@@ -119,18 +119,22 @@ theorem injective_lp_toTemperedDistribution {p : ℝ≥0∞} [Fact (1 ≤ p)] :
     (μ := (volume : Measure E)) (p := p)
   exact LinearMap.ker_eq_bot.mp h
 
+/-- `((f + g : Lp F p volume) : 𝓢'(E, F))` equals `(f : 𝓢'(E, F)) + (g : 𝓢'(E, F))`. -/
 theorem coe_lp_add {p : ℝ≥0∞} [Fact (1 ≤ p)] (f g : Lp F p (volume : Measure E)) :
     ((f + g : Lp F p volume) : 𝓢'(E, F)) = (f : 𝓢'(E, F)) + (g : 𝓢'(E, F)) :=
   map_add (MeasureTheory.Lp.toTemperedDistributionCLM F volume p) f g
 
+/-- `((c • f : Lp F p volume) : 𝓢'(E, F))` equals `c • (f : 𝓢'(E, F))`. -/
 theorem coe_lp_smul {p : ℝ≥0∞} [Fact (1 ≤ p)] (c : ℂ) (f : Lp F p (volume : Measure E)) :
     ((c • f : Lp F p volume) : 𝓢'(E, F)) = c • (f : 𝓢'(E, F)) :=
   map_smul (MeasureTheory.Lp.toTemperedDistributionCLM F volume p) c f
 
+/-- `((-f : Lp F p volume) : 𝓢'(E, F))` equals `-(f : 𝓢'(E, F))`. -/
 theorem coe_lp_neg {p : ℝ≥0∞} [Fact (1 ≤ p)] (f : Lp F p (volume : Measure E)) :
     ((-f : Lp F p volume) : 𝓢'(E, F)) = -(f : 𝓢'(E, F)) :=
   map_neg (Lp.toTemperedDistributionCLM F volume p) f
 
+/-- `((f - g : Lp F p volume) : 𝓢'(E, F))` equals `(f : 𝓢'(E, F)) - (g : 𝓢'(E, F))`. -/
 theorem coe_lp_sub {p : ℝ≥0∞} [Fact (1 ≤ p)] (f g : Lp F p (volume : Measure E)) :
     ((f - g : Lp F p volume) : 𝓢'(E, F)) = (f : 𝓢'(E, F)) - (g : 𝓢'(E, F)) :=
   map_sub (Lp.toTemperedDistributionCLM F volume p) f g

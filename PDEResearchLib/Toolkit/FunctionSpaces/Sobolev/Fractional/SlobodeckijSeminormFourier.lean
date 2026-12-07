@@ -44,6 +44,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### Linearity and continuity of `L²` multipliers -/
 
+/-- The norm of `mulL2 s f` is bounded above by `s.bound * ‖f‖`. -/
 theorem norm_mulL2_le (s : BoundedSymbol V) (f : Lp ℂ 2 (volume : Measure V)) :
     ‖mulL2 s f‖ ≤ s.bound * ‖f‖ := by
   have h := norm_multiplier_le_symbolBound s (𝓕⁻ f)

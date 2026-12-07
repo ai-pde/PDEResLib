@@ -32,6 +32,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 def ContinuousLp (f : ℝ → (ι → ℝ) → E) (p : ℝ≥0∞) (s : Set ℝ) : Prop :=
   ∀ t₀ ∈ s, Tendsto (fun t => eLpNorm (fun x => f t x - f t₀ x) p (vol ι)) (𝓝[s] t₀) (𝓝 0)
 
+/-- Continuity with values in spatial $L^p$ persists on a smaller time set. -/
 theorem ContinuousLp.mono {f : ℝ → (ι → ℝ) → E} {p : ℝ≥0∞} {s s' : Set ℝ}
     (h : ContinuousLp f p s) (hs : s' ⊆ s) : ContinuousLp f p s' :=
   fun t₀ ht₀ => (h t₀ (hs ht₀)).mono_left (nhdsWithin_mono _ hs)
@@ -100,17 +101,23 @@ variable (p : ℝ≥0∞)
 /-- `t ↦ F t` as a map into `Lp E p (vol ι)`. -/
 noncomputable def toLp (t : ℝ) : Lp E p (vol ι) := (hF.memLp t p).toLp (F t)
 
+/-- `hF.toLp p t` agrees with `F t` almost everywhere with respect to `vol ι`. -/
 theorem coeFn_toLp (t : ℝ) : hF.toLp p t =ᵐ[vol ι] F t :=
   MemLp.coeFn_toLp _
 
+/-- If `G` is smooth and periodic, then `edist (hF.toLp p t) (hG.toLp p t')` equals the $L^{p}$
+seminorm of `fun x => F t x - G t' x` for `vol ι`. -/
 theorem edist_toLp_toLp {G : ℝ → (ι → ℝ) → E} (hG : IsSmoothPeriodic G) (t t' : ℝ) :
     edist (hF.toLp p t) (hG.toLp p t') = eLpNorm (fun x => F t x - G t' x) p (vol ι) :=
   Lp.edist_toLp_toLp _ _ _ _
 
+/-- `edist (hF.toLp p t) (hF.toLp p t₀)` equals the $L^{p}$ seminorm of `fun x => F t x - F t₀ x`
+for `vol ι`. -/
 theorem edist_toLp (t t₀ : ℝ) :
     edist (hF.toLp p t) (hF.toLp p t₀) = eLpNorm (fun x => F t x - F t₀ x) p (vol ι) :=
   Lp.edist_toLp_toLp _ _ _ _
 
+/-- The norm of `hF.toLp p t` equals `(eLpNorm (F t) p (vol ι)).toReal`. -/
 theorem norm_toLp (t : ℝ) : ‖hF.toLp p t‖ = (eLpNorm (F t) p (vol ι)).toReal :=
   Lp.norm_toLp _ _
 
@@ -120,6 +127,7 @@ theorem eLpNorm_sub_coe (g : Lp E p (vol ι)) (t : ℝ) :
   rw [Lp.edist_def]
   exact (eLpNorm_congr_ae ((hF.coeFn_toLp p t).sub (ae_eq_refl _))).symm
 
+/-- The $L^{p}$ seminorm of `fun x => g x - F t x` for `vol ι` equals `edist g (hF.toLp p t)`. -/
 theorem eLpNorm_coe_sub (g : Lp E p (vol ι)) (t : ℝ) :
     eLpNorm (fun x => g x - F t x) p (vol ι) = edist g (hF.toLp p t) := by
   rw [Lp.edist_def]
@@ -133,10 +141,13 @@ theorem toLp_congr {G : ℝ → (ι → ℝ) → E} (hG : IsSmoothPeriodic G) {t
 
 variable [Fact (1 ≤ p)]
 
+/-- If `G` is smooth and periodic, then the norm of `hF.toLp p t - hG.toLp p t'` equals `(eLpNorm
+(fun x => F t x - G t' x) p (vol ι)).toReal`. -/
 theorem norm_toLp_sub {G : ℝ → (ι → ℝ) → E} (hG : IsSmoothPeriodic G) (t t' : ℝ) :
     ‖hF.toLp p t - hG.toLp p t'‖ = (eLpNorm (fun x => F t x - G t' x) p (vol ι)).toReal := by
   rw [← dist_eq_norm, dist_edist, hF.edist_toLp_toLp p hG]
 
+/-- `hF.toLp p` is continuous. -/
 theorem continuous_toLp : Continuous (hF.toLp p) := by
   rw [continuous_iff_continuousAt]
   intro t₀

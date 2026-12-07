@@ -44,10 +44,12 @@ def addBounded (A : X →ₗ.[𝕜] X) (B : X →L[𝕜] X) : X →ₗ.[𝕜] X 
   toFun := A.toFun + (B : X →ₗ[𝕜] X).comp A.domain.subtype
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
+/-- `(addBounded A B).domain` equals `A.domain`. -/
 @[simp] theorem addBounded_domain (A : X →ₗ.[𝕜] X) (B : X →L[𝕜] X) :
     (addBounded A B).domain = A.domain := rfl
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
+/-- `addBounded A B x` equals `A x + B x`. -/
 theorem addBounded_apply (A : X →ₗ.[𝕜] X) (B : X →L[𝕜] X) (x : (addBounded A B).domain) :
     addBounded A B x = A x + B x := rfl
 
@@ -78,6 +80,7 @@ private theorem pert_continuousOn_apply {a : ℝ → ℝ} {f : ℝ → X} {s : S
 private def pertClamp (τ K s : ℝ) : X →L[ℝ] X :=
   (K⁻¹ : ℝ) • (T (max 0 (min s τ))).restrictScalars ℝ
 
+/-- `fun p : ℝ × X => pertClamp T τ K p.1 p.2` is continuous. -/
 private theorem pertClamp_continuous (τ K : ℝ) :
     Continuous fun p : ℝ × X => pertClamp T τ K p.1 p.2 := by
   have h : Continuous fun p : ℝ × X => T (max 0 (min p.1 τ)) p.2 :=
@@ -87,6 +90,8 @@ private theorem pertClamp_continuous (τ K : ℝ) :
   exact h.const_smul (K⁻¹ : ℝ)
 
 omit [CompleteSpace X] in
+/-- Assume `0 < K`, `∀ s ∈ Icc (0 : ℝ) τ, ‖T s‖ ≤ K`, and `0 ≤ τ`. Then the norm of `pertClamp T τ
+K s` is bounded above by `1`. -/
 private theorem pertClamp_norm_le {τ K : ℝ} (hK : 0 < K) (hT : ∀ s ∈ Icc (0 : ℝ) τ, ‖T s‖ ≤ K)
     (hτ : 0 ≤ τ) (s : ℝ) : ‖pertClamp T τ K s‖ ≤ 1 := by
   rw [pertClamp, norm_smul, ContinuousLinearMap.norm_restrictScalars, Real.norm_eq_abs,
@@ -94,6 +99,7 @@ private theorem pertClamp_norm_le {τ K : ℝ} (hK : 0 < K) (hT : ∀ s ∈ Icc 
   exact hT _ ⟨le_max_left _ _, max_le hτ (min_le_right _ _)⟩
 
 omit [CompleteSpace X] in
+/-- If `0 ≤ s` and `s ≤ τ`, then `pertClamp T τ K s y` equals `(K⁻¹ : ℝ) • T s y`. -/
 private theorem pertClamp_apply {τ K s : ℝ} (hs0 : 0 ≤ s) (hsτ : s ≤ τ) (y : X) :
     pertClamp T τ K s y = (K⁻¹ : ℝ) • T s y := by
   simp [pertClamp, min_eq_left hsτ, max_eq_right hs0]
@@ -106,6 +112,8 @@ private theorem pert_lip {K : ℝ} (hK : 0 < K) (a b : X) :
   exact mul_le_mul_of_nonneg_left (B.le_opNorm _) hK.le
 
 omit [CompleteSpace X] in
+/-- If `0 < K` and `t ∈ Icc 0 τ`, then `∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) (K • B (u r))`
+is the integral `∫ r in (0 : ℝ)..t, T (t - r) (B (u r))`. -/
 private theorem pert_conv {τ K t : ℝ} (hK : 0 < K) (ht : t ∈ Icc 0 τ) (u : ℝ → X) :
     ∫ r in (0 : ℝ)..t, pertClamp T τ K (t - r) (K • B (u r)) =
       ∫ r in (0 : ℝ)..t, T (t - r) (B (u r)) := by
@@ -119,12 +127,16 @@ private def PertSol (x : X) (τ : ℝ) (u : ℝ → X) : Prop :=
   ContinuousOn u (Icc 0 τ) ∧ ∀ t ∈ Icc 0 τ, u t = T t x + ∫ s in (0 : ℝ)..t, T (t - s) (B (u s))
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
+/-- If `u` is continuous on `Icc 0 τ` and `t ∈ Icc 0 τ`, then `fun r => T (t - r) (B (u r))` is
+continuous on `Icc 0 t`. -/
 private theorem pert_contOn {τ : ℝ} {u : ℝ → X} (hu : ContinuousOn u (Icc 0 τ)) {t : ℝ}
     (ht : t ∈ Icc 0 τ) : ContinuousOn (fun r => T (t - r) (B (u r))) (Icc 0 t) :=
   pert_continuousOn_apply T (continuousOn_const.sub continuousOn_id)
     (B.continuous.comp_continuousOn (hu.mono (Icc_subset_Icc le_rfl ht.2)))
     fun r hr => show (0 : ℝ) ≤ t - r by linarith [hr.2]
 
+/-- If `u` is continuous on `Icc 0 τ` and `t ∈ Icc 0 τ`, then the map `fun r => pertClamp T τ K (t
+- r) (K • B (u r))` is integrable between `0` and `t` with respect to `volume`. -/
 private theorem pert_int_clamp {τ K : ℝ} {u : ℝ → X} (hu : ContinuousOn u (Icc 0 τ)) {t : ℝ}
     (ht : t ∈ Icc 0 τ) :
     IntervalIntegrable (fun r => pertClamp T τ K (t - r) (K • B (u r))) volume 0 t :=
@@ -132,6 +144,7 @@ private theorem pert_int_clamp {τ K : ℝ} {u : ℝ → X} (hu : ContinuousOn u
     ((B.continuous.comp_continuousOn (hu.mono (Icc_subset_Icc le_rfl ht.2))).const_smul K))
     ).intervalIntegrable_of_Icc ht.1
 
+/-- If `0 ≤ τ`, then there exists `u` such that `PertSol T B x τ u`. -/
 private theorem pert_exists (x : X) {τ : ℝ} (hτ : 0 ≤ τ) : ∃ u, PertSol T B x τ u := by
   obtain ⟨K, hK, hTK⟩ := pert_bound T τ
   obtain ⟨u, huc, -, hu⟩ := Duhamel.TimeDependent.exists_mildSolution_td (M := K * ‖B‖) hτ
@@ -143,6 +156,8 @@ private theorem pert_exists (x : X) {τ : ℝ} (hτ : 0 ≤ τ) : ∃ u, PertSol
   rw [hu t ht]
   exact congrArg _ (pert_conv T B hK ht u)
 
+/-- If `PertSol T B x τ u` and `PertSol T B x τ v`, then for every `t ∈ Icc 0 τ`, `u t` equals `v
+t`. -/
 private theorem pert_unique {x : X} {τ : ℝ} {u v : ℝ → X} (hu : PertSol T B x τ u)
     (hv : PertSol T B x τ v) : ∀ t ∈ Icc 0 τ, u t = v t := by
   rcases lt_or_ge τ 0 with hτ | hτ
@@ -158,6 +173,7 @@ private theorem pert_unique {x : X} {τ : ℝ} {u v : ℝ → X} (hu : PertSol T
     (heq hu) (heq hv)
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- A solution of the perturbed integral equation remains a solution on a shorter interval. -/
 private theorem pertSol_mono {x : X} {τ τ' : ℝ} {u : ℝ → X} (hu : PertSol T B x τ u)
     (h : τ' ≤ τ) : PertSol T B x τ' u :=
   ⟨hu.1.mono (Icc_subset_Icc le_rfl h), fun t ht => hu.2 t ⟨ht.1, ht.2.trans h⟩⟩
@@ -166,15 +182,18 @@ private theorem pertSol_mono {x : X} {τ τ' : ℝ} {u : ℝ → X} (hu : PertSo
 private def pertSol (x : X) (τ : ℝ) : ℝ → X :=
   if h : 0 ≤ τ then Classical.choose (pert_exists T B x h) else fun _ => 0
 
+/-- The constructed perturbed trajectory satisfies the perturbed integral equation. -/
 private theorem pertSol_spec (x : X) {τ : ℝ} (h : 0 ≤ τ) : PertSol T B x τ (pertSol T B x τ) := by
   rw [pertSol, dif_pos h]; exact Classical.choose_spec (pert_exists T B x h)
 
 /-- `S t x`, the value at `t` of the solution on `[0, t]`. -/
 private def pertFun (t : ℝ) (x : X) : X := pertSol T B x t t
 
+/-- If `t < 0`, then `pertFun T B t x` vanishes. -/
 private theorem pertFun_neg {t : ℝ} (h : t < 0) (x : X) : pertFun T B t x = 0 := by
   rw [pertFun, pertSol, dif_neg (not_le.2 h)]
 
+/-- If `0 ≤ t` and `t ≤ τ`, then `pertFun T B t x` equals `pertSol T B x τ t`. -/
 private theorem pertFun_eq (x : X) {t τ : ℝ} (ht : 0 ≤ t) (htτ : t ≤ τ) :
     pertFun T B t x = pertSol T B x τ t :=
   pert_unique T B (pertSol_spec T B x ht) (pertSol_mono T B (pertSol_spec T B x (ht.trans htτ))
@@ -190,6 +209,7 @@ private theorem pertFun_eqn {t : ℝ} (ht : 0 ≤ t) (x : X) :
   rw [uIcc_of_le ht] at hs
   rw [pertFun_eq T B x hs.1 hs.2]
 
+/-- `fun t => pertFun T B t x` is continuous on `Ici 0`. -/
 private theorem pertFun_continuousOn (x : X) :
     ContinuousOn (fun t => pertFun T B t x) (Ici 0) := by
   intro t ht
@@ -200,6 +220,7 @@ private theorem pertFun_continuousOn (x : X) :
   exact (hc t ⟨ht', by linarith⟩).mono_of_mem_nhdsWithin
     (mem_nhdsWithin.2 ⟨Iio (t + 1), isOpen_Iio, by simp, fun y hy => ⟨hy.2, hy.1.le⟩⟩)
 
+/-- `pertFun T B t` preserves addition. -/
 private theorem pertFun_add (t : ℝ) (x y : X) :
     pertFun T B t (x + y) = pertFun T B t x + pertFun T B t y := by
   rcases lt_or_ge t 0 with h | ht
@@ -219,6 +240,7 @@ private theorem pertFun_add (t : ℝ) (x y : X) :
     abel
   exact pert_unique T B (pertSol_spec T B (x + y) ht) hw t ⟨ht, le_rfl⟩
 
+/-- `pertFun T B t` preserves scalar multiplication. -/
 private theorem pertFun_smul (t : ℝ) (c : 𝕜) (x : X) :
     pertFun T B t (c • x) = c • pertFun T B t x := by
   rcases lt_or_ge t 0 with h | ht
@@ -362,6 +384,8 @@ private theorem pert_norm_le {M ω : ℝ} (hT : T.IsBound M ω) (x : X) {τ : �
         mul_le_mul_of_nonneg_left hψτ (Real.exp_pos _).le
     _ = M * Real.exp ((ω + c) * τ) * ‖x‖ := by rw [add_mul, Real.exp_add]; ring
 
+/-- If `T.IsBound M ω`, then the norm of `pertFun T B t x` is bounded above by `M * Real.exp ((ω +
+M * ‖B‖) * t) * ‖x‖`. -/
 private theorem pertFun_norm_le {M ω : ℝ} (hT : T.IsBound M ω) (t : ℝ) (x : X) :
     ‖pertFun T B t x‖ ≤ M * Real.exp ((ω + M * ‖B‖) * t) * ‖x‖ := by
   rcases lt_or_ge t 0 with h | ht
@@ -446,6 +470,8 @@ private theorem pert_tendsto_D (x : X) :
       fun σ hσ => ⟨show (0 : ℝ) ≤ h - σ by linarith [hσ.2], hσ.1⟩).intervalIntegrable_of_Icc
       hh.le
 
+/-- If `0 ≤ h`, then `h⁻¹ • (pertSemigroup T B h x - x)` equals `h⁻¹ • (T h x - x) + h⁻¹ • ∫ σ in
+(0 : ℝ)..h, T (h - σ) (B (pertFun T B σ x))`. -/
 private theorem pert_quot (x : X) {h : ℝ} (hh : 0 ≤ h) :
     h⁻¹ • (pertSemigroup T B h x - x) = h⁻¹ • (T h x - x) +
       h⁻¹ • ∫ σ in (0 : ℝ)..h, T (h - σ) (B (pertFun T B σ x)) := by
@@ -454,6 +480,8 @@ private theorem pert_quot (x : X) {h : ℝ} (hh : 0 ≤ h) :
   congr 1
   abel
 
+/-- The infinitesimal generator takes `x` to `y` if and only if the infinitesimal generator takes
+`x` to `y - B x`. -/
 private theorem pert_hasGenAt_iff (x y : X) :
     (pertSemigroup T B).HasGenAt x y ↔ T.HasGenAt x (y - B x) := by
   unfold HasGenAt
@@ -470,6 +498,7 @@ private theorem pert_hasGenAt_iff (x y : X) :
     filter_upwards [self_mem_nhdsWithin] with h hh
     rw [pert_quot T B x (le_of_lt hh)]
 
+/-- `(pertSemigroup T B).generator` equals `addBounded T.generator B`. -/
 private theorem pert_generator : (pertSemigroup T B).generator = addBounded T.generator B := by
   have hdom : (pertSemigroup T B).generator.domain = (addBounded T.generator B).domain := by
     ext x

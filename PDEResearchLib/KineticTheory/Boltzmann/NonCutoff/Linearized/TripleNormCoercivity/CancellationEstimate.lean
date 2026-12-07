@@ -12,6 +12,7 @@ noncomputable section
 namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
 
 /-- Pairing the cutoff cancellation kernel against the two Maxwellian

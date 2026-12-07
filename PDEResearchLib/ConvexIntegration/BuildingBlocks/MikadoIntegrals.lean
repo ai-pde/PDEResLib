@@ -25,6 +25,8 @@ variable {d : ℕ}
 
 /-! ### Product integrals on the cube -/
 
+/-- `vol (Fin d)` equals `Measure.pi fun _ : Fin d => (volume : Measure ℝ).restrict (Ico (0 : ℝ)
+1)`. -/
 theorem vol_eq_pi :
     vol (Fin d) = Measure.pi fun _ : Fin d => (volume : Measure ℝ).restrict (Ico (0 : ℝ) 1) := by
   rw [vol, cube, volume_pi, Measure.restrict_pi_pi]
@@ -48,6 +50,7 @@ section factors
 
 variable (P : Profile) {μ : ℝ}
 
+/-- `∫ t in Ico (0 : ℝ) 1, g t` is the integral `∫ t in Icc (0 : ℝ) 1, g t`. -/
 theorem integral_Ico_eq_integral_Icc (g : ℝ → ℝ) :
     ∫ t in Ico (0 : ℝ) 1, g t = ∫ t in Icc (0 : ℝ) 1, g t :=
   (integral_Icc_eq_integral_Ico' (by simp)).symm
@@ -139,11 +142,13 @@ section mikadoIntegrals
 
 variable (P : Profile) {μ a b : ℝ}
 
+/-- If `2 ≤ d` and `2 ≤ μ`, then `∫ x, mikadoDensity P a μ j x ∂(vol (Fin d))` vanishes. -/
 theorem integral_density (hd : 2 ≤ d) (hμ : 2 ≤ μ) (j : Fin d) :
     ∫ x, mikadoDensity P a μ j x ∂(vol (Fin d)) = 0 := by
   unfold mikadoDensity
   rw [integral_const_mul, integral_pipe P hd hμ j, mul_zero]
 
+/-- If `2 ≤ d` and `2 ≤ μ`, then `∫ x, mikadoField P b μ j x i ∂(vol (Fin d))` vanishes. -/
 theorem integral_field_apply (hd : 2 ≤ d) (hμ : 2 ≤ μ) (j i : Fin d) :
     ∫ x, mikadoField P b μ j x i ∂(vol (Fin d)) = 0 := by
   unfold mikadoField

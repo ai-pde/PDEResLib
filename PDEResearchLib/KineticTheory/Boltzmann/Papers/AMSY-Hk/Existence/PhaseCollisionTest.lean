@@ -12,13 +12,22 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
+/-- The velocity representative of the real Schwartz embedding agrees almost everywhere with the
+original test after lowering regularity. -/
 private theorem velocityProfile_of_realSchwartz {σ w : ℝ} (hσ : 0 ≤ σ) (g : S) :
     let I : H σ w 2 →L[ℂ] H 0 w 2 := WeightedBesselPotentialSpace.inclusion ℂ hσ
     (fun v => (velocityRepresentative (I (J σ w g)) v).re) =ᵐ[volume] g := by

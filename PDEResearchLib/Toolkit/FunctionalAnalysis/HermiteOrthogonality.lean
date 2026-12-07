@@ -40,16 +40,20 @@ noncomputable def poly : ℕ → ℝ[X]
   | 0 => 1
   | n + 1 => C 2 * (poly n * X) - derivative (poly n)
 
+/-- `poly 0` equals one. -/
 @[simp] theorem poly_zero : poly 0 = 1 := rfl
 
 /-- The Gaussian `e^{−ξ²}`. -/
 noncomputable def gauss (x : ℝ) : ℝ := Real.exp (-x ^ 2)
 
+/-- `gauss x` is positive. -/
 theorem gauss_pos (x : ℝ) : 0 < gauss x := Real.exp_pos _
 
+/-- `gauss` is of differentiability order `n`. -/
 theorem contDiff_gauss {n : WithTop ℕ∞} : ContDiff ℝ n gauss := by
   unfold gauss; fun_prop
 
+/-- `gauss` is continuous. -/
 theorem continuous_gauss : Continuous gauss := contDiff_gauss (n := 0).continuous
 
 /-! ### Degree and leading coefficient -/

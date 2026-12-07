@@ -31,6 +31,7 @@ variable (H : MacroStability B (landau γ hγ hc ht) Wt P) {B' : Background} {ε
 
 /-! ### Lemma 10.5: parabolicity -/
 
+/-- The norm of `perpProj z w` is bounded above by `2 * ‖w‖`. -/
 theorem lwp_norm_perpProj_le (z w : Vel 3) : ‖perpProj z w‖ ≤ 2 * ‖w‖ := by
   by_cases hz : z = 0
   · simp only [perpProj, hz, inner_zero_left, zero_div, smul_zero, sub_zero]
@@ -44,6 +45,8 @@ theorem lwp_norm_perpProj_le (z w : Vel 3) : ‖perpProj z w‖ ≤ 2 * ‖w‖ 
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
   linarith
 
+/-- If `0 ≤ γ` and `γ ≤ 2`, then the norm of `kernel γ z w` is bounded above by `2 * ‖w‖ * (1 +
+‖z‖ ^ 4)`. -/
 theorem lwp_norm_kernel_le {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) (z w : Vel 3) :
     ‖kernel γ z w‖ ≤ 2 * ‖w‖ * (1 + ‖z‖ ^ 4) := by
   unfold kernel
@@ -60,10 +63,13 @@ theorem lwp_norm_kernel_le {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) (z w : 
         mul_le_mul h1 h2 (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
+/-- `(fun vs : Vel 3 => kernel γ (v - vs) w)` is measurable. -/
 theorem lwp_measurable_kernel (γ : ℝ) (v w : Vel 3) :
     Measurable (fun vs : Vel 3 => kernel γ (v - vs) w) := by
   unfold kernel perpProj; fun_prop
 
+/-- Assume `0 ≤ γ`, `γ ≤ 2`, and `f` is a Schwartz function. Then `fun vs => f vs • kernel γ (v -
+vs) w` is integrable. -/
 theorem lwp_integrable_kernel {γ : ℝ} (hγ : 0 ≤ γ) (hγ2 : γ ≤ 2) {f : Vel 3 → ℝ}
     (hf : IsSchwartzFn f) (v w : Vel 3) :
     Integrable (fun vs => f vs • kernel γ (v - vs) w) := by

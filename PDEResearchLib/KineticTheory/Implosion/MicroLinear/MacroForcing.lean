@@ -65,6 +65,8 @@ def ddc3 (s : ℝ) (X : Vel 3) : Vel 3 := (5 / 6 : ℝ) • gradient (B.Cs s) X
 /-- See `ddc0`. -/
 def ddc4 (_s : ℝ) (X : Vel 3) : Vel 3 →L[ℝ] Vel 3 := (5 / 6 : ℝ) • fderiv ℝ B.Ubar X
 
+/-- `2 * B.dM s X V + B.dMtilde s X V` equals `ddPoly (B.ddc0 s X) (B.ddc1 s X) (B.ddc2 s X)
+(B.ddc3 s X) (B.ddc4 s X) (B.Vring s X V)`. -/
 theorem dd_eq_ml (s : ℝ) (X V : Vel 3) : 2 * B.dM s X V + B.dMtilde s X V =
     ddPoly (B.ddc0 s X) (B.ddc1 s X) (B.ddc2 s X) (B.ddc3 s X) (B.ddc4 s X) (B.Vring s X V) := by
   rw [SpAux.dM_eq, SpAux.dMtilde_eq]
@@ -74,6 +76,7 @@ theorem dd_eq_ml (s : ℝ) (X V : Vel 3) : 2 * B.dM s X V + B.dMtilde s X V =
   rw [real_inner_comm (B.Vring s X V) (fderiv ℝ B.Ubar X (B.Ubar X))]
   ring
 
+/-- `refPoly i` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_refPoly (i : Fin 5) : PolyGrowth (refPoly i) := by
   fin_cases i
   · exact PolyGrowth.const (1 : ℝ)
@@ -120,6 +123,9 @@ def kapDD (i j : Fin 5) (b0 : ℝ) (b1 : Vel 3) (b2 : ℝ) (b3 : Vel 3) (B4 : Ve
 def ddMicro (s : ℝ) (i : Fin 5) : PhaseFn :=
   B.projMicro s fun Y W => (2 * B.dM s Y W + B.dMtilde s Y W) * B.basis i s Y W
 
+/-- `B.ddMicro s i X V` equals `√(B.M1 s X V) * (ddPoly (B.ddc0 s X) (B.ddc1 s X) (B.ddc2 s X)
+(B.ddc3 s X) (B.ddc4 s X) (B.Vring s X V) * refPoly i (B.Vring s X V) - ∑ j, kapDD i j (B.ddc0 s
+X) (B.ddc1 s X) (B.ddc2 s X) (B.ddc3 s X) (B.ddc4 s X) * refPoly j (B.Vring s X V))`. -/
 theorem ddMicro_eq (s : ℝ) (i : Fin 5) (X V : Vel 3) : B.ddMicro s i X V = √(B.M1 s X V) *
     (ddPoly (B.ddc0 s X) (B.ddc1 s X) (B.ddc2 s X) (B.ddc3 s X) (B.ddc4 s X) (B.Vring s X V) *
         refPoly i (B.Vring s X V) -
@@ -132,6 +138,7 @@ theorem ddMicro_eq (s : ℝ) (i : Fin 5) (X V : Vel 3) : B.ddMicro s i X V = √
   · ring
   · exact Finset.sum_congr rfl fun j _ => by ring
 
+/-- `B.ddMicro s i` is jointly smooth. -/
 theorem sm_ddMicro (s : ℝ) (i : Fin 5) : PhaseCalc.Sm (B.ddMicro s i) := by
   choose μ0 μ2 v1 v3 T hT using fun j =>
     integral_ddPoly_mu ((polyGrowth_refPoly i).mul (polyGrowth_refPoly j))
@@ -166,6 +173,7 @@ theorem sm_ddMicro (s : ℝ) (i : Fin 5) : PhaseCalc.Sm (B.ddMicro s i) := by
   simp only [← real_inner_self_eq_norm_sq]
   fun_prop
 
+/-- `⟪A w, v⟫` expands as the sum `∑ k : Fin 3, w k * ⟪A (EuclideanSpace.single k 1), v⟫`. -/
 theorem inner_clm_sum (A : Vel 3 →L[ℝ] Vel 3) (w v : Vel 3) :
     ⟪A w, v⟫ = ∑ k : Fin 3, w k * ⟪A (EuclideanSpace.single k 1), v⟫ := by
   conv_lhs => rw [PhaseSpace.vel_eq_sum w]
@@ -234,6 +242,8 @@ theorem deriv_ddMicro_le (i : Fin 5) (α β : MI) : ∃ K : ℝ, ∀ B', B.Sibli
   exact ⟨C, fun B' hB' s hs X V => (h B' hB' s hs X V).trans_eq (by
     simp only [SymCalc.jv, SymCalc.vr]; ring)⟩
 
+/-- If `fun u => F u * mu u` is integrable, then `fun V => F (B.Vring s X V) * B.M1 s X V` is
+integrable. -/
 theorem integrable_Vring_M1_ml (s : ℝ) (X : Vel 3) {F : Vel 3 → ℝ}
     (hF : Integrable fun u => F u * mu u) :
     Integrable fun V => F (B.Vring s X V) * B.M1 s X V := by
@@ -244,6 +254,8 @@ theorem integrable_Vring_M1_ml (s : ℝ) (X : Vel 3) {F : Vel 3 → ℝ}
   refine h2.congr (Filter.Eventually.of_forall fun V => ?_)
   simp only [B.M1_eq_mu, Vring]; ring
 
+/-- `fun W => (2 * B.dM s X W + B.dMtilde s X W) * B.basis i s X W * B.basis j s X W` is
+integrable. -/
 theorem integrable_dd_basis_ml (s : ℝ) (X : Vel 3) (i j : Fin 5) :
     Integrable fun W => (2 * B.dM s X W + B.dMtilde s X W) * B.basis i s X W *
       B.basis j s X W := by
@@ -292,6 +304,8 @@ theorem projMicro_dd_FM_eq (s : ℝ) (W : MacroField) (X V : Vel 3) :
   congr 1
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
+/-- If `t.length ≤ m`, then the absolute value of `Wt.φ X ^ t.length * PhaseCalc.dXL t u X` is
+bounded above by `√(FMAux.En Wt m u X)`. -/
 theorem abs_le_sqrt_En_ml {m : ℕ} (u : Vel 3 → ℝ) (X : Vel 3) {t : List (Fin 3)}
     (ht : t.length ≤ m) : |Wt.φ X ^ t.length * PhaseCalc.dXL t u X| ≤ √(FMAux.En Wt m u X) := by
   rw [← Real.sqrt_sq_eq_abs]

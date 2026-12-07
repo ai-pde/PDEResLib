@@ -12,9 +12,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume`. -/
 local notation "N[" w "," p "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "n[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 

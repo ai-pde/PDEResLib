@@ -171,6 +171,7 @@ theorem iv_coef_le (B' : Background) (s : ℝ) {h : PhaseFn} (hL : FMAux.LDX h)
 
 /-! ### The Leibniz rule for `mulX` with Gaussian factors -/
 
+/-- If `m ≤ n`, then `FMAux.En Wt m w X` is bounded above by `FMAux.En Wt n w X`. -/
 theorem En_mono {m n : ℕ} (h : m ≤ n) (w : Vel 3 → ℝ) (X : Vel 3) :
     FMAux.En Wt m w X ≤ FMAux.En Wt n w X := by
   unfold FMAux.En
@@ -427,11 +428,14 @@ def Gf (t : Option (Fin 3) × Fin 5) : Idx → PhaseFn := fun j =>
 def scG (t : Option (Fin 3) × Fin 5) (j : Idx) (X : Vel 3) : ℝ :=
   t.1.elim (j.1.Cs j.2 X * (Wt.φ X)⁻¹) fun _ => j.1.Cs j.2 X
 
+/-- `scG Wt t j X` is nonnegative. -/
 theorem scG_nonneg (t : Option (Fin 3) × Fin 5) (j : Idx) (X : Vel 3) : 0 ≤ scG Wt t j X := by
   have := Cs_pos' j X; have := phi_pos Wt X
   obtain ⟨o, i⟩ := t
   cases o <;> simp only [scG, Option.elim] <;> positivity
 
+/-- The coefficient `scG` is uniformly bounded over `t`, admissible indices, and spatial points.
+-/
 theorem scG_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ t j, SpAux.Adm B j → ∀ X, scG Wt t j X ≤ K := by
   obtain ⟨c, Kc, hc, hKc, hb⟩ := SpAux.Cs_bounds B
   obtain ⟨cφ, Cφ, C1, hcφ, -, hφ⟩ := SpAux.phi_bounds Wt
@@ -451,6 +455,8 @@ theorem scG_le : ∃ K : ℝ, 0 ≤ K ∧ ∀ t j, SpAux.Adm B j → ∀ X, scG 
     have : 0 ≤ Kc * cφ⁻¹ := by positivity
     linarith
 
+/-- The family `Gf t` has a Gaussian symbol majorant controlled by `scG`, the fifth power of the
+velocity bracket, and the square root of the Maxwellian. -/
 theorem gsym_Gf (t : Option (Fin 3) × Fin 5) : ∃ (m : Idx → PhaseFn),
     GaussSym B Wt m (Gf t) ∧
     ∀ j : Idx, SpAux.Adm B j → ∀ X V, m j X V ≤ 1 * scG Wt t j X * jv j X V ^ 5 *

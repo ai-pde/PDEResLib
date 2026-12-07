@@ -46,6 +46,7 @@ theorem dXL_ofFn {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) {n : ℕ} (r : Fi
     rw [e, hfun, fderiv_continuousMultilinear_apply_const_apply hD, iteratedFDeriv_succ_apply_left]
     rfl
 
+/-- `refPoly i` is smooth. -/
 theorem contDiff_refPoly (i : Fin 5) : ContDiff ℝ ∞ (refPoly i) := by
   have hp : ∀ j : Fin 3, ContDiff ℝ ∞ (fun v : Vel 3 => v j) := fun j =>
     (EuclideanSpace.proj j : Vel 3 →L[ℝ] ℝ).contDiff
@@ -160,6 +161,8 @@ namespace FMAux
 
 /-! #### The basis through `V`-derivatives of `M₁^{1/2}` (uniform bounds) -/
 
+/-- `√(B'.M1 s X V)` equals `√((2 * π * B'.thetaS s X) ^ (-(3 : ℝ) / 2)) * Real.exp (-(1 / (4 *
+B'.thetaS s X)) * ‖V - B'.Ubar X‖ ^ 2)`. -/
 theorem sqrtM1_exp (B' : Background) (s : ℝ) (X V : Vel 3) :
     √(B'.M1 s X V) = √((2 * π * B'.thetaS s X) ^ (-(3 : ℝ) / 2)) *
       Real.exp (-(1 / (4 * B'.thetaS s X)) * ‖V - B'.Ubar X‖ ^ 2) := by
@@ -190,6 +193,7 @@ theorem pdV_sqrtM1 (B' : Background) (s : ℝ) (j : Fin 3) (X V : Vel 3) :
   field_simp
   ring
 
+/-- `fun X V => √(B'.M1 s X V)` is jointly smooth. -/
 theorem sm_sqrtM1 (B' : Background) (s : ℝ) : PhaseCalc.Sm (fun X V => √(B'.M1 s X V)) := by
   obtain ⟨hM, hpos⟩ := SpAux.sm_M1 B' s
   exact hM.sqrt fun p => (hpos p).ne'
@@ -230,8 +234,10 @@ theorem pdV_pdV_sqrtM1 (B' : Background) (s : ℝ) (j : Fin 3) (X V : Vel 3) :
 def bIdx : Fin 7 → MI :=
   ![0, Pi.single 0 1, Pi.single 1 1, Pi.single 2 1, Pi.single 0 2, Pi.single 1 2, Pi.single 2 2]
 
+/-- `MI.abs 0` vanishes. -/
 theorem miabs_zero : MI.abs 0 = 0 := by simp [MI.abs]
 
+/-- `B'.Dab Wt s 0 0 g` equals `g`. -/
 theorem Dab_zero (B' : Background) (Wt : SpatialWeight) (s : ℝ) (g : PhaseFn) :
     B'.Dab Wt s 0 0 g = g := by
   funext X V; simp [Dab, miabs_zero, pdXV]
@@ -281,6 +287,7 @@ theorem basis_repr (i : Fin 5) : ∃ c : Fin 7 → ℝ, ∀ (B' : Background) (W
     simp [Fin.sum_univ_succ, bIdx, basis, refPoly, hD0, hD2, EuclideanSpace.real_norm_sq_eq]
     ring
 
+/-- If `f` is jointly smooth, then `B'.Dab Wt s t b f` is jointly smooth. -/
 theorem sm_Dab (B' : Background) (Wt : SpatialWeight) (s : ℝ) (t b : MI) {f : PhaseFn}
     (hf : PhaseCalc.Sm f) : PhaseCalc.Sm (B'.Dab Wt s t b f) := by
   have hp : PhaseCalc.Sm (pdXV t b f) := by rw [PhaseCalc.pdXV_eq hf]; exact hf.ddLs _
@@ -487,6 +494,7 @@ theorem dXL_slice_eq {g : PhaseFn} (hg : Sm g) (l : List (Fin 3)) (X V : Vel 3) 
   have hs : ContDiff ℝ ∞ (fun Y => g Y V) := hg.comp (contDiff_id.prodMk contDiff_const)
   rw [pdXV_zero_eq_dXL hg, dXL_perm hs (perm_lX_cnt l)]
 
+/-- `(L.map F).sum X V` equals `(L.map fun p => F p X V).sum`. -/
 theorem list_sum_apply (L : List (List (Fin 3) × List (Fin 3))) (F : _ → PhaseFn) (X V : Vel 3) :
     (L.map F).sum X V = (L.map fun p => F p X V).sum := by
   induction L with
@@ -506,6 +514,8 @@ theorem dXL_mul {u v : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) (hv : ContDiff �
   refine congrArg List.sum (List.map_congr_left fun p _ => ?_)
   simp only [mulX, ddL_liftX hv, liftX]
 
+/-- If `∀ p ∈ L, |F p| ≤ M`, then the absolute value of `(L.map F).sum` is bounded above by
+`L.length * M`. -/
 theorem abs_list_sum_le {α : Type*} (L : List α) (F : α → ℝ) {M : ℝ}
     (h : ∀ p ∈ L, |F p| ≤ M) : |(L.map F).sum| ≤ L.length * M := by
   induction L with
@@ -517,6 +527,7 @@ theorem abs_list_sum_le {α : Type*} (L : List α) (F : α → ℝ) {M : ℝ}
     push_cast
     linarith [abs_add_le (F p) (L.map F).sum]
 
+/-- If `p ∈ partsNR l`, then `(cnt p.1).abs + (cnt p.2).abs` equals `l.length`. -/
 theorem cnt_le_of_parts {l : List (Fin 3)} {p : List (Fin 3) × List (Fin 3)}
     (hp : p ∈ partsNR l) : (cnt p.1).abs + (cnt p.2).abs = l.length := by
   obtain ⟨-, h2, -⟩ := partsNR_spec l p hp
@@ -561,6 +572,9 @@ def LDX (h : PhaseFn) : Prop :=
 /-- The velocity integral `X ↦ ∫ h(X, W) dW`. -/
 def Iv (h : PhaseFn) (X : Vel 3) : ℝ := ∫ W, h X W
 
+/-- If `h` is smooth with spatial derivatives locally dominated by an integrable velocity weight,
+then `PhaseCalc.dd (eX k) h` is smooth with spatial derivatives locally dominated by an integrable
+velocity weight. -/
 theorem LDX.dd {h : PhaseFn} (hh : LDX h) (k : Fin 3) : LDX (PhaseCalc.dd (eX k) h) := by
   refine ⟨hh.1.deriv _, fun l X₀ => ?_⟩
   obtain ⟨C, hC⟩ := hh.2 (l ++ [k]) X₀
@@ -568,16 +582,23 @@ theorem LDX.dd {h : PhaseFn} (hh : LDX h) (k : Fin 3) : LDX (PhaseCalc.dd (eX k)
   have := hC Y hY W
   rwa [List.map_append, ddL_append] at this
 
+/-- If `h` is smooth with spatial derivatives locally dominated by an integrable velocity weight,
+then `ddL (l.map eX) h` is smooth with spatial derivatives locally dominated by an integrable
+velocity weight. -/
 theorem LDX.ddLs {h : PhaseFn} (hh : LDX h) (l : List (Fin 3)) : LDX (ddL (l.map eX) h) := by
   induction l with
   | nil => exact hh
   | cons i l ih => exact ih.dd i
 
+/-- If `h` is smooth with spatial derivatives locally dominated by an integrable velocity weight,
+then `h X` is integrable. -/
 theorem LDX.integrable {h : PhaseFn} (hh : LDX h) (X : Vel 3) : Integrable (h X) := by
   obtain ⟨C, hC⟩ := hh.2 [] X
   exact integrable_of_bracket4 (hh.1.continuous.comp (continuous_const.prodMk continuous_id))
     fun W => hC X (Metric.mem_ball_self one_pos) W
 
+/-- If `h` is smooth with spatial derivatives locally dominated by an integrable velocity weight,
+then the Fréchet derivative of `Iv h` at `X` is `(∫ W, fderiv ℝ (fun Z => h Z W) X)`. -/
 theorem LDX.hasFDerivAt {h : PhaseFn} (hh : LDX h) (X : Vel 3) :
     HasFDerivAt (Iv h) (∫ W, fderiv ℝ (fun Z => h Z W) X) X := by
   have hj := hh.1
@@ -629,6 +650,9 @@ theorem LDX.hasFDerivAt {h : PhaseFn} (hh : LDX h) (X : Vel 3) :
       differentiableAt_id.prodMk (differentiableAt_const W)
     exact (hd.comp Y hin).hasFDerivAt
 
+/-- If `h` is smooth with spatial derivatives locally dominated by an integrable velocity weight,
+then `fderiv ℝ (Iv h) X y` expands as the sum `∑ k : Fin 3, y k * Iv (PhaseCalc.dd (eX k) h) X`.
+-/
 theorem LDX.fderiv_apply {h : PhaseFn} (hh : LDX h) (X y : Vel 3) :
     fderiv ℝ (Iv h) X y = ∑ k : Fin 3, y k * Iv (PhaseCalc.dd (eX k) h) X := by
   have hj := hh.1
@@ -670,9 +694,12 @@ theorem LDX.fderiv_apply {h : PhaseFn} (hh : LDX h) (X y : Vel 3) :
   rw [integral_const_mul]
   simp only [Iv, hdd]
 
+/-- If `h` is smooth with spatial derivatives locally dominated by an integrable velocity weight,
+then `Iv h` is differentiable. -/
 theorem LDX.differentiable {h : PhaseFn} (hh : LDX h) : Differentiable ℝ (Iv h) :=
   fun X => (hh.hasFDerivAt X).differentiableAt
 
+/-- The spatial derivative class gives continuous differentiability to every finite order. -/
 theorem LDX.contDiff_nat : ∀ (n : ℕ) {h : PhaseFn}, LDX h → ContDiff ℝ n (Iv h)
   | 0, _, hh => contDiff_zero.2 hh.differentiable.continuous
   | n + 1, _, hh => by
@@ -684,6 +711,8 @@ theorem LDX.contDiff_nat : ∀ (n : ℕ) {h : PhaseFn}, LDX h → ContDiff ℝ n
     rw [e]
     exact ContDiff.sum fun k _ => contDiff_const.mul (LDX.contDiff_nat n (hh.dd k))
 
+/-- If `h` is smooth with spatial derivatives locally dominated by an integrable velocity weight,
+then `Iv h` is smooth. -/
 theorem LDX.contDiff {h : PhaseFn} (hh : LDX h) : ContDiff ℝ ∞ (Iv h) :=
   contDiff_infty.2 fun n => hh.contDiff_nat n
 
@@ -706,12 +735,15 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- If `g` is continuous and `∀ X, 0 < g X`, then there exists `c` such that `c` is positive and
+for every `Y ∈ Metric.ball X₀ 1`, `c` is bounded above by `g Y`. -/
 theorem lower_on_ball {g : Vel 3 → ℝ} (hg : Continuous g) (hpos : ∀ X, 0 < g X) (X₀ : Vel 3) :
     ∃ c, 0 < c ∧ ∀ Y ∈ Metric.ball X₀ 1, c ≤ g Y := by
   obtain ⟨x, -, hx⟩ := (isCompact_closedBall X₀ 1).exists_isMinOn
     ⟨X₀, Metric.mem_closedBall_self zero_le_one⟩ hg.continuousOn
   exact ⟨g x, hpos x, fun Y hY => hx (Metric.ball_subset_closedBall hY)⟩
 
+/-- `mu v` is bounded above by `muConst`. -/
 theorem mu_le (v : Vel 3) : mu v ≤ muConst := by
   unfold mu maxwellian muConst
   rw [one_mul]
@@ -893,17 +925,22 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- If `g` is jointly smooth, then `PhaseCalc.dd (eV j) g X W` equals `fderiv ℝ (g X) W
+(EuclideanSpace.single j 1)`. -/
 theorem dd_eV_eq {g : PhaseFn} (hg : Sm g) (j : Fin 3) (X W : Vel 3) :
     PhaseCalc.dd (eV j) g X W = fderiv ℝ (g X) W (EuclideanSpace.single j 1) := by
   show fderiv ℝ (jt g) (X, W) (eV j) = _
   rw [eV, fderiv_jt_apply hg, map_zero, zero_add]
 
+/-- `cnt [j]` equals `Pi.single j 1`. -/
 theorem cnt_single (j : Fin 3) : cnt [j] = Pi.single j 1 := by
   rw [cnt_cons, cnt_nil, zero_add]
 
+/-- If `g` is jointly smooth, then `g X` is smooth. -/
 theorem contDiff_slice {g : PhaseFn} (hg : Sm g) (X : Vel 3) : ContDiff ℝ ∞ (g X) :=
   hg.comp (contDiff_const.prodMk contDiff_id)
 
+/-- If `g` is jointly smooth, then the map `fun Y => g Y W` is smooth. -/
 theorem contDiff_sliceX {g : PhaseFn} (hg : Sm g) (W : Vel 3) :
     ContDiff ℝ ∞ (fun Y => g Y W) :=
   hg.comp (contDiff_id.prodMk contDiff_const)
@@ -1076,6 +1113,8 @@ theorem lint_sq_sum_le {ι : Type*} [Fintype ι] (c : ι → ℝ) (ψ : ι → V
           ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast]
         ring
 
+/-- If `F` is continuous, then `∫⁻ V, ENNReal.ofReal ((F V + G V) ^ 2)` is bounded above by `2 *
+(∫⁻ V, ENNReal.ofReal (F V ^ 2)) + 2 * ∫⁻ V, ENNReal.ofReal (G V ^ 2)`. -/
 theorem lint_sq_add_le {F G : Vel 3 → ℝ} (hF : Continuous F) :
     ∫⁻ V, ENNReal.ofReal ((F V + G V) ^ 2) ≤
       2 * (∫⁻ V, ENNReal.ofReal (F V ^ 2)) + 2 * ∫⁻ V, ENNReal.ofReal (G V ^ 2) := by
@@ -1098,21 +1137,30 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- If `g` is jointly smooth, then `B'.Dab Wt s a b g X` is continuous. -/
 theorem cont_Dab_slice (B' : Background) (Wt : SpatialWeight) (s : ℝ) (a b : MI) {g : PhaseFn}
     (hg : Sm g) (X : Vel 3) : Continuous (B'.Dab Wt s a b g X) :=
   (SpAux.continuous_Dab B' Wt s a b hg).comp (continuous_const.prodMk continuous_id)
 
+/-- If `0 ≤ s`, then there exists `C` such that for every `Y ∈ Metric.ball X₀ 1`, for every `W`,
+the absolute value of `pdXV a 0 (B'.basis i s) Y W` is bounded above by `C * bracket W ^ (2 *
+(a.abs + 2))`. -/
 theorem basis_bound_X (B' : Background) (Wt : SpatialWeight) (i : Fin 5) {s : ℝ} (hs : 0 ≤ s)
     (X₀ : Vel 3) (a : MI) : ∃ C, ∀ Y ∈ Metric.ball X₀ 1, ∀ W,
       |pdXV a 0 (B'.basis i s) Y W| ≤ C * bracket W ^ (2 * (a.abs + 2)) := by
   obtain ⟨C, hC⟩ := basis_poly_bound B' Wt i hs X₀ a 0
   exact ⟨C, fun Y hY W => by simpa [miabs_zero] using hC Y hY W⟩
 
+/-- If `0 ≤ s` and `f` belongs to the phase regularity class of spatial weight exponent `η`, then
+`fun Y W => f Y W * B'.basis i s Y W` is smooth with spatial derivatives locally dominated by an
+integrable velocity weight. -/
 theorem LDX_basis (B' : Background) (Wt : SpatialWeight) (i : Fin 5) {s : ℝ} (hs : 0 ≤ s)
     {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) :
     LDX (fun Y W => f Y W * B'.basis i s Y W) :=
   LDX_mul hf (sm_basis B' i s) (basis_bound_X B' Wt i hs)
 
+/-- If `0 ≤ s` and `f` belongs to the phase regularity class of spatial weight exponent `η`, then
+`fun W => B'.Dab Wt s a 0 f X W * B'.Dab Wt s b 0 (B'.basis i s) X W` is integrable. -/
 theorem integrable_Dab_mul (B' : Background) (Wt : SpatialWeight) {s : ℝ} (hs : 0 ≤ s)
     {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) (i : Fin 5) (X : Vel 3) (a b : MI) :
     Integrable (fun W => B'.Dab Wt s a 0 f X W * B'.Dab Wt s b 0 (B'.basis i s) X W) := by
@@ -1175,6 +1223,7 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- If `m ≤ m'`, then `miPairs m` is contained in `miPairs m'`. -/
 theorem miPairs_mono {m m' : ℕ} (h : m ≤ m') : miPairs m ⊆ miPairs m' := fun _ hp =>
   mem_miPairs.2 ((mem_miPairs.1 hp).trans h)
 
@@ -1278,6 +1327,7 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- If `α.abs = 0`, then `α` vanishes. -/
 theorem MI_eq_zero {α : MI} (h : α.abs = 0) : α = 0 := by
   funext k
   have := (Finset.sum_eq_zero_iff.1 h) k (Finset.mem_univ k)
@@ -1324,6 +1374,8 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- The nonnegative extended-real value of `(a + b) ^ 2` is bounded above by `2 * ENNReal.ofReal
+(a ^ 2) + 2 * ENNReal.ofReal (b ^ 2)`. -/
 theorem ofReal_sq_add_le (a b : ℝ) :
     ENNReal.ofReal ((a + b) ^ 2) ≤ 2 * ENNReal.ofReal (a ^ 2) + 2 * ENNReal.ofReal (b ^ 2) := by
   rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by simp, ← ENNReal.ofReal_mul (by norm_num),

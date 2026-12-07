@@ -172,6 +172,7 @@ theorem inner_postVel_zero_add_inner_postVelStar_zero (v vs ξ σ : Vel d) :
 theorem inner_div_norm_eq_inner_inv_smul (z w : Vel d) : ⟪z, w⟫ / ‖z‖ = ⟪‖z‖⁻¹ • z, w⟫ := by
   rw [real_inner_smul_left, div_eq_inv_mul]
 
+/-- If `‖σ‖ = 1`, then `1 - ⟪z, σ⟫ / ‖z‖` is nonnegative. -/
 theorem one_sub_inner_div_norm_nonneg (z : Vel d) {σ : Vel d} (hσ : ‖σ‖ = 1) :
     0 ≤ 1 - ⟪z, σ⟫ / ‖z‖ := by
   linarith [(abs_le.1 (PDEResLib.abs_inner_div_norm_le_one z hσ)).2]
@@ -360,6 +361,7 @@ theorem det_fderiv_postVel_zero {u : Vel d} (σ : Vel d) (hu : u ≠ 0) :
 
 /-! ### The change of variables -/
 
+/-- `{u : Vel d | 0 < ⟪u, σ⟫}` is measurable. -/
 private theorem measurableSet_inner_pos (σ : Vel d) : MeasurableSet {u : Vel d | 0 < ⟪u, σ⟫} :=
   (isOpen_lt continuous_const (continuous_id.inner continuous_const)).measurableSet
 

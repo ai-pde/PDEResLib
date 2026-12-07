@@ -57,10 +57,13 @@ namespace C0Semigroup
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+/-- Local notation for `@inner ℂ _ _ x y`. -/
 local notation "⟪" x ", " y "⟫" => @inner ℂ _ _ x y
 
 /-! ### Lyapunov functionals -/
 
+/-- If `0 < s`, then the derivative of `fun r => re ⟪Q (S r x), S r x⟫` at `s` is `re ⟪Q (S s x),
+S s (S.generator x)⟫ + re ⟪Q (S s (S.generator x)), S s x⟫`. -/
 private theorem hasDerivAt_re_inner_apply (S : C0Semigroup ℂ H) (Q : H →L[ℂ] H)
     (x : S.generator.domain) {s : ℝ} (hs : 0 < s) :
     HasDerivAt (fun r => re ⟪Q (S r x), S r x⟫)
@@ -137,16 +140,19 @@ omit [CompleteSpace H]
 
 variable (U : Submodule ℂ H) [U.HasOrthogonalProjection]
 
+/-- If `u ∈ U`, then `⟪u, f - U.starProjection f⟫` vanishes. -/
 private theorem inner_starProjection_sub_left (u f : H) (hu : u ∈ U) :
     ⟪u, f - U.starProjection f⟫ = 0 := by
   rw [← inner_conj_symm, Submodule.starProjection_inner_eq_zero f u hu, _root_.map_zero]
 
+/-- If `u ∈ U`, then `⟪u, f⟫` equals `⟪u, U.starProjection f⟫`. -/
 private theorem inner_eq_inner_starProjection (u f : H) (hu : u ∈ U) :
     ⟪u, f⟫ = ⟪u, U.starProjection f⟫ := by
   have := inner_starProjection_sub_left U u f hu
   rw [inner_sub_right, sub_eq_zero] at this
   exact this
 
+/-- The squared norm of `f` equals `‖U.starProjection f‖ ^ 2 + ‖f - U.starProjection f‖ ^ 2`. -/
 private theorem norm_sq_eq_starProjection (f : H) :
     ‖f‖ ^ 2 = ‖U.starProjection f‖ ^ 2 + ‖f - U.starProjection f‖ ^ 2 := by
   have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ)
@@ -155,6 +161,8 @@ private theorem norm_sq_eq_starProjection (f : H) :
   rw [add_sub_cancel] at h
   simpa only [sq] using h
 
+/-- `re ⟪((1 : H →L[ℂ] H) - U.starProjection) f, f⟫` equals the squared norm of `f -
+U.starProjection f`. -/
 private theorem re_inner_one_sub_starProjection (f : H) :
     re ⟪((1 : H →L[ℂ] H) - U.starProjection) f, f⟫ = ‖f - U.starProjection f‖ ^ 2 := by
   have h1 : ((1 : H →L[ℂ] H) - U.starProjection) f = f - U.starProjection f := rfl

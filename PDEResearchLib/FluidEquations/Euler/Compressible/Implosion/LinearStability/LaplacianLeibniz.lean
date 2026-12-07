@@ -40,13 +40,17 @@ section Calculus
 
 variable {F V : R3 → St5}
 
+/-- `pd i F X` equals `fderiv ℝ F X (e3 i)`. -/
 theorem pd_eq_fderiv (i : Fin 3) (F : R3 → St5) (X : R3) : pd i F X = fderiv ℝ F X (e3 i) := rfl
 
+/-- If `∀ j, ContDiff ℝ ∞ (G j)`, then `(∑ j ∈ s, G j)` is smooth. -/
 theorem contDiff_finset_sum {ι : Type*} (s : Finset ι) {G : ι → R3 → St5}
     (hG : ∀ j, ContDiff ℝ ∞ (G j)) : ContDiff ℝ ∞ (∑ j ∈ s, G j) := by
   rw [show (∑ j ∈ s, G j) = fun X => ∑ j ∈ s, G j X from by ext; simp]
   exact ContDiff.sum fun j _ => hG j
 
+/-- If `∀ j, ContDiff ℝ ∞ (G j)`, then the partial derivative of `(∑ j ∈ s, G j)` in direction `i`
+expands as the sum `∑ j ∈ s, pd i (G j)`. -/
 theorem pd_sum {ι : Type*} (s : Finset ι) {G : ι → R3 → St5} (hG : ∀ j, ContDiff ℝ ∞ (G j))
     (i : Fin 3) : pd i (∑ j ∈ s, G j) = ∑ j ∈ s, pd i (G j) := by
   classical
@@ -79,6 +83,7 @@ theorem pd_coord_smul (hF : Differentiable ℝ F) (m l : Fin 3) (X : R3) :
   · subst hlm; simp
   · simp [hlm, Ne.symm hlm]
 
+/-- If `F` is smooth, then `(fun Y : R3 => Y m • F Y)` is smooth. -/
 theorem contDiff_coord_smul (hF : ContDiff ℝ ∞ F) (m : Fin 3) :
     ContDiff ℝ ∞ (fun Y : R3 => Y m • F Y) :=
   ((EuclideanSpace.proj m : R3 →L[ℝ] ℝ).contDiff).smul hF
@@ -91,6 +96,8 @@ theorem pd_lap (hF : ContDiff ℝ ∞ F) (i : Fin 3) : pd i (lap F) = lap (pd i 
   rw [pd_pd_comm (contDiff_infty.1 (LinearStability.contDiff_pd hF j) 2),
     pd_pd_comm (contDiff_infty.1 hF 2) i j]
 
+/-- The iterated Laplacian of `F` at order `k + 1` equals the iterated Laplacian of `lap F` at
+order `k`. -/
 theorem lapIter_succ (k : ℕ) (F : R3 → St5) : lapIter (k + 1) F = lapIter k (lap F) := by
   unfold lapIter; rw [Function.iterate_succ_apply]
 
@@ -101,9 +108,12 @@ theorem pd_lapIter (k : ℕ) (hF : ContDiff ℝ ∞ F) (i : Fin 3) :
   | zero => rfl
   | succ k ih => rw [lapIter_succ, lapIter_succ, ih (contDiff_lap hF), pd_lap hF]
 
+/-- If `F` is smooth, then `lapIter` commutes with negation. -/
 theorem lapIter_neg (k : ℕ) (hF : ContDiff ℝ ∞ F) : lapIter k (-F) = -lapIter k F := by
   rw [show -F = (-1 : ℂ) • F by simp, lapIter_smul k hF]; simp
 
+/-- If `∀ j, ContDiff ℝ ∞ (G j)`, then the iterated Laplacian of `(∑ j ∈ s, G j)` at order `k`
+expands as the sum `∑ j ∈ s, lapIter k (G j)`. -/
 theorem lapIter_sum (k : ℕ) {ι : Type*} (s : Finset ι) {G : ι → R3 → St5}
     (hG : ∀ j, ContDiff ℝ ∞ (G j)) : lapIter k (∑ j ∈ s, G j) = ∑ j ∈ s, lapIter k (G j) := by
   classical
@@ -188,6 +198,7 @@ section Norms
 
 variable {F V : R3 → St5}
 
+/-- `((n : ℕ∞) : WithTop ℕ∞)` is bounded above by `∞`. -/
 theorem infty_ge (n : ℕ) : ((n : ℕ∞) : WithTop ℕ∞) ≤ ∞ := mod_cast le_top
 
 /-- `‖Dⁿ ∂ᵢF‖ ≤ ‖Dⁿ⁺¹F‖`. -/
@@ -246,6 +257,7 @@ section Leibniz
 
 variable {a : R3 → (St5 →L[ℂ] St5)} {V : R3 → St5}
 
+/-- If `a` is smooth and `V` is smooth, then the map `fun Y => a Y (V Y)` is smooth. -/
 theorem contDiff_apply (ha : ContDiff ℝ ∞ a) (hV : ContDiff ℝ ∞ V) :
     ContDiff ℝ ∞ (fun Y => a Y (V Y)) :=
   HyperbolicEquations.contDiff_clm_apply_complex_of ha hV
@@ -267,6 +279,8 @@ theorem norm_lapIter_apply_le (ha : ContDiff ℝ ∞ a) (hV : ContDiff ℝ ∞ V
     (by positivity)
   positivity
 
+/-- If `a` is smooth, then the norm of `iteratedFDeriv ℝ i (fun Y => a Y - a X) X` equals `if 1 ≤
+i then ‖iteratedFDeriv ℝ i a X‖ else 0`. -/
 theorem norm_iteratedFDeriv_sub_const (ha : ContDiff ℝ ∞ a) (X : R3) (i : ℕ) :
     ‖iteratedFDeriv ℝ i (fun Y => a Y - a X) X‖ =
       if 1 ≤ i then ‖iteratedFDeriv ℝ i a X‖ else 0 := by
@@ -296,6 +310,8 @@ theorem norm_lapIter_apply_sub_le (ha : ContDiff ℝ ∞ a) (hV : ContDiff ℝ �
 def taylorRem (a : R3 → (St5 →L[ℂ] St5)) (X Y : R3) : St5 →L[ℂ] St5 :=
   a Y - a X - fderiv ℝ a X (Y - X)
 
+/-- If `a` is smooth, then the Fréchet derivative of `taylorRem a X` at `Y` is `fderiv ℝ a Y -
+fderiv ℝ a X`. -/
 theorem hasFDerivAt_taylorRem (ha : ContDiff ℝ ∞ a) (X Y : R3) :
     HasFDerivAt (taylorRem a X) (fderiv ℝ a Y - fderiv ℝ a X) Y := by
   have hL : HasFDerivAt (fun Y : R3 => fderiv ℝ a X (Y - X)) (fderiv ℝ a X) Y := by
@@ -304,10 +320,13 @@ theorem hasFDerivAt_taylorRem (ha : ContDiff ℝ ∞ a) (X Y : R3) :
   have hd := (ha.differentiable (by simp) Y).hasFDerivAt
   exact (hd.sub_const (a X)).sub hL
 
+/-- If `a` is smooth, then `taylorRem a X` is smooth. -/
 theorem contDiff_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) : ContDiff ℝ ∞ (taylorRem a X) :=
   (ha.sub contDiff_const).sub ((fderiv ℝ a X).contDiff.comp (contDiff_id.sub contDiff_const))
 
 set_option synthInstance.maxHeartbeats 80000 in
+/-- If `a` is smooth, then the norm of `iteratedFDeriv ℝ i (taylorRem a X) X` equals `if 2 ≤ i
+then ‖iteratedFDeriv ℝ i a X‖ else 0`. -/
 theorem norm_iteratedFDeriv_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) (i : ℕ) :
     ‖iteratedFDeriv ℝ i (taylorRem a X) X‖ =
       if 2 ≤ i then ‖iteratedFDeriv ℝ i a X‖ else 0 := by
@@ -380,11 +399,19 @@ variable {f : R3 → St5}
 `X_m∂ᵢ − Xᵢ∂_m` of the scalar components vanish, and the velocity is curl free and parallel to
 `X`. -/
 structure RadStr (f : R3 → St5) : Prop where
+  /-- For every `c : Fin 5`, if `3` is bounded above by `(c : ℕ)`, then for every `X : R3`, for
+  every `m i : Fin 3`, `(X m : ℂ) * pd i f X c` equals `(X i : ℂ) * pd m f X c`. -/
   scal : ∀ c : Fin 5, 3 ≤ (c : ℕ) → ∀ X : R3, ∀ m i : Fin 3,
     (X m : ℂ) * pd i f X c = (X i : ℂ) * pd m f X c
+  /-- For every `X : R3`, for every `i j : Fin 3`, `pd j f X (uIdx i)` equals `pd i f X (uIdx j)`.
+  -/
   curl : ∀ X : R3, ∀ i j : Fin 3, pd j f X (uIdx i) = pd i f X (uIdx j)
+  /-- For every `X : R3`, for every `m i : Fin 3`, `(X m : ℂ) * f X (uIdx i)` equals `(X i : ℂ) *
+  f X (uIdx m)`. -/
   par : ∀ X : R3, ∀ m i : Fin 3, (X m : ℂ) * f X (uIdx i) = (X i : ℂ) * f X (uIdx m)
 
+/-- If `G` is differentiable at `X`, then `pd l G X c` equals `fderiv ℝ (fun Y => G Y c) X (e3
+l)`. -/
 theorem pd_apply_eq_fderiv {G : R3 → St5} {X : R3} (hG : DifferentiableAt ℝ G X) (l : Fin 3)
     (c : Fin 5) : pd l G X c = fderiv ℝ (fun Y => G Y c) X (e3 l) := by
   have h := ((EuclideanSpace.proj c : St5 →L[ℂ] ℂ).restrictScalars ℝ).hasFDerivAt.comp X
@@ -400,6 +427,8 @@ theorem pd_apply_eq_of_apply_eq {G1 G2 : R3 → St5} (h1 : Differentiable ℝ G1
   rw [pd_apply_eq_fderiv (h1 X), pd_apply_eq_fderiv (h2 X), show (fun Y => G1 Y c1) =
     fun Y => G2 Y c2 from funext h]
 
+/-- Assume `G1` is smooth, `G2` is smooth, and `∀ Y, G1 Y c1 = G2 Y c2`. Then `lap G1 X c1` equals
+`lap G2 X c2`. -/
 theorem lap_apply_eq_of_apply_eq {G1 G2 : R3 → St5} (h1 : ContDiff ℝ ∞ G1)
     (h2 : ContDiff ℝ ∞ G2) {c1 c2 : Fin 5} (h : ∀ Y, G1 Y c1 = G2 Y c2) (X : R3) :
     lap G1 X c1 = lap G2 X c2 := by
@@ -412,6 +441,8 @@ theorem lap_apply_eq_of_apply_eq {G1 G2 : R3 → St5} (h1 : ContDiff ℝ ∞ G1)
       (LinearStability.contDiff_pd h2 l))
     (pd_apply_eq_of_apply_eq (hd h1) (hd h2) h l) l X
 
+/-- If `f` is smooth, then `pd n (pd l (fun Y => Y m • f Y)) X` equals `(if l = m then pd n f X
+else 0) + ((if n = m then pd l f X else 0) + X m • pd n (pd l f) X)`. -/
 theorem pd_pd_coord_smul (hF : ContDiff ℝ ∞ f) (m l n : Fin 3) (X : R3) :
     pd n (pd l (fun Y => Y m • f Y)) X =
       (if l = m then pd n f X else 0) + ((if n = m then pd l f X else 0) +
@@ -431,6 +462,7 @@ theorem pd_pd_coord_smul (hF : ContDiff ℝ ∞ f) (m l n : Fin 3) (X : R3) :
   · subst h; simp
   · simp only [h, if_false]; simp [pd]
 
+/-- `(X m • v) c` equals `(X m : ℂ) * v c`. -/
 theorem coord_smul_apply (X : R3) (m : Fin 3) (v : St5) (c : Fin 5) :
     (X m • v) c = (X m : ℂ) * v c := by
   simp [Complex.real_smul]
@@ -461,6 +493,7 @@ theorem RadStr.applyLap (hf : ContDiff ℝ ∞ f) (h : RadStr f) : RadStr (lap f
     rw [h.curl X i m] at e
     linear_combination e
 
+/-- Iterating the Laplacian preserves the radial structure of the field. -/
 theorem RadStr.applyLapIter (k : ℕ) (hf : ContDiff ℝ ∞ f) (h : RadStr f) :
     RadStr (lapIter k f) := by
   induction k with
@@ -469,6 +502,7 @@ theorem RadStr.applyLapIter (k : ℕ) (hf : ContDiff ℝ ∞ f) (h : RadStr f) :
 
 /-! #### Radial test fields have the radial structure -/
 
+/-- If `⟪X, v⟫_ℝ = 0`, then the norm of `X + (-t) • v` equals the norm of `X + t • v`. -/
 theorem norm_add_neg_smul_eq {X v : R3} (hv : ⟪X, v⟫_ℝ = 0) (t : ℝ) :
     ‖X + (-t) • v‖ = ‖X + t • v‖ := by
   have h : ∀ s : ℝ, ‖X + s • v‖ ^ 2 = ‖X‖ ^ 2 + s ^ 2 * ‖v‖ ^ 2 := fun s => by
@@ -512,6 +546,7 @@ theorem fderiv_radial_angular {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   have h := fderiv_radial_orth hg hd hv
   rwa [map_sub, map_smul, map_smul, sub_eq_zero] at h
 
+/-- The squared norm of `Y` expands as the sum `∑ m : Fin 3, Y m ^ 2`. -/
 theorem norm_sq_eq_sum (Y : R3) : ‖Y‖ ^ 2 = ∑ m : Fin 3, Y m ^ 2 :=
   EuclideanSpace.real_norm_sq_eq Y
 
@@ -620,6 +655,7 @@ theorem radStr_of_isRadialField {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (hr :
 
 /-! #### Consequences of the radial structure at a point -/
 
+/-- `lap F X c` expands as the sum `∑ a : Fin 3, pd a (pd a F) X c`. -/
 theorem lap_apply_eq (F : R3 → St5) (X : R3) (c : Fin 5) :
     lap F X c = ∑ a : Fin 3, pd a (pd a F) X c := by
   rw [lap_eq]; simp [WithLp.ofLp_sum]

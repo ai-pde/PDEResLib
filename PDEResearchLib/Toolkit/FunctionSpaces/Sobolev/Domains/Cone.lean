@@ -170,6 +170,7 @@ private theorem add_inv_smul_mem_ball {d w e : E} {t θ : ℝ} (ht : 0 < t)
     _ ≤ ‖w - d‖ + ‖t⁻¹ • e‖ := norm_add_le _ _
     _ < θ := by linarith
 
+/-- If `0 < t`, then `t • (w + t⁻¹ • e)` equals `t • w + e`. -/
 private theorem smul_add_inv_smul {w e : E} {t : ℝ} (ht : 0 < t) :
     t • (w + t⁻¹ • e) = t • w + e := by
   rw [smul_add, smul_smul, mul_inv_cancel₀ ht.ne', one_smul]

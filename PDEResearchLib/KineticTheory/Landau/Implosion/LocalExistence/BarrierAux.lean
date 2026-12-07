@@ -347,6 +347,7 @@ theorem gaussBarrier_transport_eq (Q : CollisionOperator) (B' : Background) {ε�
   field_simp
   ring
 
+/-- Assume `0 ≤ x`, `0 ≤ p`, and `p ≤ 1`. Then `x ^ p` is bounded above by `1 + x`. -/
 theorem lwp_rpow_le_one_add {x p : ℝ} (hx : 0 ≤ x) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     x ^ p ≤ 1 + x := by
   rcases le_or_gt x 1 with h | h

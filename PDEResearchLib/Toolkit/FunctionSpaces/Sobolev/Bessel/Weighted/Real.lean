@@ -39,6 +39,7 @@ theorem isClosed_realSubmodule (m w : ℝ) :
   TemperedDistribution.isClosed_setOf_isReal.preimage continuous_toDistribution
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Multiplication by the real bracket weight preserves reality of the tempered distribution. -/
 private theorem isReal_smulLeftCLM_bracketWeight {u : 𝓢'(E, ℂ)} (hu : u.IsReal) (w : ℝ) :
     (TemperedDistribution.smulLeftCLM ℂ (bracketWeight w) u).IsReal := by
   intro φ
@@ -81,10 +82,14 @@ theorem norm_ofRealSchwartzₗ (m w : ℝ) (f : 𝓢(E, ℝ)) :
       ‖(ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM f) :
         WeightedBesselPotentialSpace E ℂ m w 2)‖ := rfl
 
+/-- The weighted Bessel potential space at exponent two identified isometrically with complex
+$L^2$. -/
 private def weightedLpIso (m w : ℝ) :
     WeightedBesselPotentialSpace E ℂ m w 2 ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure E) :=
   (toBesselₗᵢ E ℂ m w 2).trans (BesselPotentialSpace.besselLpₗᵢ E ℂ m 2)
 
+/-- The real-subspace element represented by real $L^2$ data under the Bessel potential isometry.
+-/
 private def ofRealLp (m w : ℝ) (f : Lp ℝ 2 (volume : Measure E)) :
     realSubmodule E m w :=
   ⟨ofBessel (BesselPotentialSpace.ofLp (LpComplexification.ofRealLp f)), by
@@ -96,16 +101,20 @@ private def ofRealLp (m w : ℝ) (f : Lp ℝ 2 (volume : Measure E)) :
     filter_upwards [LpComplexification.coeFn_ofRealLp f] with x hx
     simp [hx]⟩
 
+/-- `(ofRealLp m w f : WeightedBesselPotentialSpace E ℂ m w 2)` equals `(weightedLpIso m w).symm
+(LpComplexification.ofRealLp f)`. -/
 private theorem coe_ofRealLp (m w : ℝ) (f : Lp ℝ 2 (volume : Measure E)) :
     (ofRealLp m w f : WeightedBesselPotentialSpace E ℂ m w 2) =
       (weightedLpIso m w).symm (LpComplexification.ofRealLp f) := rfl
 
+/-- `ofRealLp (E := E) m w` is continuous. -/
 private theorem continuous_ofRealLp (m w : ℝ) :
     Continuous (ofRealLp (E := E) m w) := by
   apply Topology.IsEmbedding.subtypeVal.continuous_iff.2
   simp only [Function.comp_def, coe_ofRealLp]
   exact (weightedLpIso m w).symm.continuous.comp LpComplexification.ofRealLp.continuous
 
+/-- `ofRealLp (E := E) m w` is surjective. -/
 private theorem surjective_ofRealLp (m w : ℝ) :
     Function.Surjective (ofRealLp (E := E) m w) := by
   intro u
@@ -127,6 +136,8 @@ private theorem surjective_ofRealLp (m w : ℝ) :
   exact (weightedLpIso m w).symm_apply_apply u.1
 
 set_option maxHeartbeats 700000 in
+/-- There exists `f : 𝓢(E, ℝ)` such that `ofRealSchwartzₗ m w f` equals `ofRealLp m w (g.toLp 2)`.
+-/
 private theorem exists_ofRealSchwartz_eq_ofRealLp (m w : ℝ) (g : 𝓢(E, ℝ)) :
     ∃ f : 𝓢(E, ℝ), ofRealSchwartzₗ m w f = ofRealLp m w (g.toLp 2) := by
   let G := SchwartzMap.postcompCLM Complex.ofRealCLM g

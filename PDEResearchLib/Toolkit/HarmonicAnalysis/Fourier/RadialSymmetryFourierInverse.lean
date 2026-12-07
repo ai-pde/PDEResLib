@@ -52,6 +52,7 @@ theorem apply_eq_of_norm_eq {G : Type*} (f : V → G) (hf : ∀ (A : V ≃ₗᵢ
 def sphereChar (ω : V) : ℂ :=
   toolkit_unfold% (_root_.GraduateBatchB273.Library.RadialFourierRef.sphereChar ω)
 
+/-- `sphereChar (A ω)` equals `sphereChar ω`. -/
 theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
     sphereChar (A ω) = sphereChar ω := by
   unfold sphereChar
@@ -59,9 +60,11 @@ theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
     (fun x : V => ((𝐞 ⟪x, A ω⟫ : Circle) : ℂ))]
   simp_rw [A.inner_map_map]
 
+/-- The norm of `ρ • (u : V)` equals the absolute value of `ρ`. -/
 theorem norm_smul_sphere (u : sphere (0 : V) 1) (ρ : ℝ) : ‖ρ • (u : V)‖ = |ρ| := by
   apply _root_.GraduateBatchB273.Library.RadialFourierRef.norm_smul_sphere <;> assumption
 
+/-- `sphereChar (ρ • (u : V))` equals `sphereChar (ρ • (u₀ : V))`. -/
 theorem sphereChar_smul_eq (u u₀ : sphere (0 : V) 1) (ρ : ℝ) :
     sphereChar (ρ • (u : V)) = sphereChar (ρ • (u₀ : V)) :=
   _root_.GraduateBatchB273.Library.RadialFourierRef.sphereChar_smul_eq u u₀ ρ

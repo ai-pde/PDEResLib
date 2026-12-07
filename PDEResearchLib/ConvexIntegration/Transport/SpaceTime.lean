@@ -37,7 +37,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A space-time function `F t x`, `C^∞` jointly in `(t, x) ∈ ℝ × ℝ^ι` and `ℤ^ι`-periodic in `x`. -/
 structure IsSmoothPeriodic (F : ℝ → (ι → ℝ) → E) : Prop where
+  /-- The uncurried form of `F` is smooth. -/
   contDiff : ContDiff ℝ ∞ (Function.uncurry F)
+  /-- For every `t`, `F t` is periodic. -/
   periodic : ∀ t, IsPeriodic (F t)
 
 /-- The time derivative `∂ₜ F(t, x)`. -/
@@ -48,18 +50,23 @@ namespace IsSmoothPeriodic
 
 variable {F G : ℝ → (ι → ℝ) → E}
 
+/-- If `F` is smooth and periodic, then the uncurried form of `F` is continuous. -/
 theorem continuous (hF : IsSmoothPeriodic F) : Continuous (Function.uncurry F) :=
   hF.contDiff.continuous
 
+/-- If `F` is smooth and periodic, then `F t` is smooth. -/
 theorem contDiff_slice (hF : IsSmoothPeriodic F) (t : ℝ) : ContDiff ℝ ∞ (F t) :=
   hF.contDiff.comp (contDiff_prodMk_right t)
 
+/-- If `F` is smooth and periodic, then the map `fun t => F t x` is smooth. -/
 theorem contDiff_time (hF : IsSmoothPeriodic F) (x : ι → ℝ) : ContDiff ℝ ∞ fun t => F t x :=
   hF.contDiff.comp (contDiff_prodMk_left x)
 
+/-- If `F` is smooth and periodic, then `F t` is continuous. -/
 theorem continuous_slice (hF : IsSmoothPeriodic F) (t : ℝ) : Continuous (F t) :=
   (hF.contDiff_slice t).continuous
 
+/-- If `F` is smooth and periodic, then the map `fun t => F t x` is continuous. -/
 theorem continuous_time (hF : IsSmoothPeriodic F) (x : ι → ℝ) : Continuous fun t => F t x :=
   (hF.contDiff_time x).continuous
 
@@ -70,6 +77,7 @@ theorem slice (hF : IsSmoothPeriodic F) (t : ℝ) :
 
 /-! ### Algebra -/
 
+/-- `fun (_ : ℝ) (_ : ι → ℝ) => c` is smooth and periodic. -/
 theorem const (c : E) : IsSmoothPeriodic fun (_ : ℝ) (_ : ι → ℝ) => c where
   contDiff := contDiff_const
   periodic _ := IsPeriodic.const c
@@ -85,34 +93,46 @@ theorem ofTime {g : ℝ → E} (hg : ContDiff ℝ ∞ g) : IsSmoothPeriodic fun 
   contDiff := hg.comp contDiff_fst
   periodic _ := IsPeriodic.const _
 
+/-- If `F` is smooth and periodic and `G` is smooth and periodic, then `fun t x => F t x + G t x`
+is smooth and periodic. -/
 theorem add (hF : IsSmoothPeriodic F) (hG : IsSmoothPeriodic G) :
     IsSmoothPeriodic fun t x => F t x + G t x where
   contDiff := hF.contDiff.add hG.contDiff
   periodic t := (hF.periodic t).add (hG.periodic t)
 
+/-- If `F` is smooth and periodic and `G` is smooth and periodic, then `fun t x => F t x - G t x`
+is smooth and periodic. -/
 theorem sub (hF : IsSmoothPeriodic F) (hG : IsSmoothPeriodic G) :
     IsSmoothPeriodic fun t x => F t x - G t x where
   contDiff := hF.contDiff.sub hG.contDiff
   periodic t := (hF.periodic t).sub (hG.periodic t)
 
+/-- If `F` is smooth and periodic, then `fun t x => -F t x` is smooth and periodic. -/
 theorem neg (hF : IsSmoothPeriodic F) : IsSmoothPeriodic fun t x => -F t x where
   contDiff := hF.contDiff.neg
   periodic t := (hF.periodic t).neg'
 
+/-- If `φ` is smooth and periodic and `F` is smooth and periodic, then `fun t x => φ t x • F t x`
+is smooth and periodic. -/
 theorem smul {φ : ℝ → (ι → ℝ) → ℝ} (hφ : IsSmoothPeriodic φ) (hF : IsSmoothPeriodic F) :
     IsSmoothPeriodic fun t x => φ t x • F t x where
   contDiff := hφ.contDiff.smul hF.contDiff
   periodic t := fun m x => by simp only [hφ.periodic t m x, hF.periodic t m x]
 
+/-- If `F` is smooth and periodic, then `fun t x => c • F t x` is smooth and periodic. -/
 theorem const_smul (c : ℝ) (hF : IsSmoothPeriodic F) : IsSmoothPeriodic fun t x => c • F t x where
   contDiff := contDiff_const.smul hF.contDiff
   periodic t := fun m x => by simp only [hF.periodic t m x]
 
+/-- If `φ` is smooth and periodic and `ψ` is smooth and periodic, then `fun t x => φ t x * ψ t x`
+is smooth and periodic. -/
 theorem mul {φ ψ : ℝ → (ι → ℝ) → ℝ} (hφ : IsSmoothPeriodic φ) (hψ : IsSmoothPeriodic ψ) :
     IsSmoothPeriodic fun t x => φ t x * ψ t x where
   contDiff := hφ.contDiff.mul hψ.contDiff
   periodic t := (hφ.periodic t).mul (hψ.periodic t)
 
+/-- If `∀ j ∈ s, IsSmoothPeriodic (F j)`, then `fun t x => ∑ j ∈ s, F j t x` is smooth and
+periodic. -/
 theorem sum {δ : Type*} (s : Finset δ) {F : δ → ℝ → (ι → ℝ) → E}
     (hF : ∀ j ∈ s, IsSmoothPeriodic (F j)) :
     IsSmoothPeriodic fun t x => ∑ j ∈ s, F j t x where
@@ -126,6 +146,7 @@ theorem apply {δ : Type*} [Fintype δ] {U : ℝ → (ι → ℝ) → δ → ℝ
   contDiff := (contDiff_apply ℝ ℝ j).comp hU.contDiff
   periodic t := (hU.periodic t).apply j
 
+/-- If `∀ j, IsSmoothPeriodic (U j)`, then `fun t x j => U j t x` is smooth and periodic. -/
 theorem pi {δ : Type*} [Fintype δ] {U : δ → ℝ → (ι → ℝ) → ℝ} (hU : ∀ j, IsSmoothPeriodic (U j)) :
     IsSmoothPeriodic fun t x j => U j t x where
   contDiff := contDiff_pi.2 fun j => (hU j).contDiff
@@ -133,10 +154,14 @@ theorem pi {δ : Type*} [Fintype δ] {U : δ → ℝ → (ι → ℝ) → ℝ} (
 
 /-! ### Derivatives -/
 
+/-- If `F` is smooth and periodic, then the derivative of `fun s => F s x` at `t` is `dt F t x`.
+-/
 theorem hasDerivAt_dt (hF : IsSmoothPeriodic F) (t : ℝ) (x : ι → ℝ) :
     HasDerivAt (fun s => F s x) (dt F t x) t :=
   ((hF.contDiff_time x).differentiable (by simp) t).hasDerivAt
 
+/-- If `F` is smooth and periodic, then `dt F t x` equals `fderiv ℝ (Function.uncurry F) (t, x)
+(1, 0)`. -/
 theorem dt_eq_fderiv (hF : IsSmoothPeriodic F) (t : ℝ) (x : ι → ℝ) :
     dt F t x = fderiv ℝ (Function.uncurry F) (t, x) (1, 0) := by
   have h1 : HasDerivAt (fun s : ℝ => (s, x)) ((1 : ℝ), (0 : ι → ℝ)) t :=
@@ -145,10 +170,13 @@ theorem dt_eq_fderiv (hF : IsSmoothPeriodic F) (t : ℝ) (x : ι → ℝ) :
     (hF.contDiff.differentiable (by simp) (t, x)).hasFDerivAt
   exact (h2.comp_hasDerivAt t h1).deriv
 
+/-- If `F` is smooth and periodic, then the uncurried form of `dt F` is given pointwise by `fun p
+: ℝ × (ι → ℝ) => fderiv ℝ (Function.uncurry F) p (1, 0)`. -/
 theorem uncurry_dt_eq (hF : IsSmoothPeriodic F) :
     Function.uncurry (dt F) = fun p : ℝ × (ι → ℝ) => fderiv ℝ (Function.uncurry F) p (1, 0) := by
   funext p; exact hF.dt_eq_fderiv p.1 p.2
 
+/-- If `F` is smooth and periodic, then the uncurried form of `dt F` is smooth. -/
 theorem contDiff_uncurry_dt (hF : IsSmoothPeriodic F) :
     ContDiff ℝ ∞ (Function.uncurry (dt F)) := by
   rw [hF.uncurry_dt_eq]
@@ -163,15 +191,21 @@ protected theorem dt (hF : IsSmoothPeriodic F) : IsSmoothPeriodic (dt F) where
       funext fun s => hF.periodic s m x
     rw [this]
 
+/-- If `F` is smooth and periodic and `G` is smooth and periodic, then `dt (fun t x => F t x + G t
+x) t x` equals `dt F t x + dt G t x`. -/
 theorem dt_add (hF : IsSmoothPeriodic F) (hG : IsSmoothPeriodic G) (t : ℝ) (x : ι → ℝ) :
     dt (fun t x => F t x + G t x) t x = dt F t x + dt G t x :=
   ((hF.hasDerivAt_dt t x).add (hG.hasDerivAt_dt t x)).deriv
 
+/-- If `φ` is smooth and periodic and `ψ` is smooth and periodic, then `dt (fun t x => φ t x * ψ t
+x) t x` equals `dt φ t x * ψ t x + φ t x * dt ψ t x`. -/
 theorem dt_mul {φ ψ : ℝ → (ι → ℝ) → ℝ} (hφ : IsSmoothPeriodic φ) (hψ : IsSmoothPeriodic ψ)
     (t : ℝ) (x : ι → ℝ) :
     dt (fun t x => φ t x * ψ t x) t x = dt φ t x * ψ t x + φ t x * dt ψ t x :=
   ((hφ.hasDerivAt_dt t x).mul (hψ.hasDerivAt_dt t x)).deriv
 
+/-- If `φ` is smooth and periodic and `F` is smooth and periodic, then `dt (fun t x => φ t x • F t
+x) t x` equals `dt φ t x • F t x + φ t x • dt F t x`. -/
 theorem dt_smul {φ : ℝ → (ι → ℝ) → ℝ} (hφ : IsSmoothPeriodic φ) (hF : IsSmoothPeriodic F)
     (t : ℝ) (x : ι → ℝ) :
     dt (fun t x => φ t x • F t x) t x = dt φ t x • F t x + φ t x • dt F t x := by
@@ -179,11 +213,13 @@ theorem dt_smul {φ : ℝ → (ι → ℝ) → ℝ} (hφ : IsSmoothPeriodic φ) 
   rw [add_comm] at this
   exact this
 
+/-- If `F` is smooth and periodic, then `dt (fun t x => c • F t x) t x` equals `c • dt F t x`. -/
 theorem dt_const_smul (c : ℝ) (hF : IsSmoothPeriodic F) (t : ℝ) (x : ι → ℝ) :
     dt (fun t x => c • F t x) t x = c • dt F t x :=
   ((hF.hasDerivAt_dt t x).const_smul c).deriv
 
 omit [Fintype ι] in
+/-- `dt (fun (_ : ℝ) x => f x) t x` vanishes. -/
 theorem dt_ofSpace {f : (ι → ℝ) → E} (t : ℝ) (x : ι → ℝ) :
     dt (fun (_ : ℝ) x => f x) t x = 0 := by
   unfold ConvexIntegration.dt; exact deriv_const t (f x)
@@ -192,6 +228,8 @@ section pd
 
 variable [DecidableEq ι]
 
+/-- If `F` is smooth and periodic, then `pd i (F t) x` equals `fderiv ℝ (Function.uncurry F) (t,
+x) (0, Pi.single i 1)`. -/
 theorem pd_slice_eq_fderiv (hF : IsSmoothPeriodic F) (i : ι) (t : ℝ) (x : ι → ℝ) :
     pd i (F t) x = fderiv ℝ (Function.uncurry F) (t, x) (0, Pi.single i 1) := by
   have h2 : HasFDerivAt (Function.uncurry F) (fderiv ℝ (Function.uncurry F) (t, x)) (t, x) :=
@@ -264,10 +302,13 @@ theorem hasDerivAt_integral (hf : IsSmoothPeriodic f) (t : ℝ) :
     (f' := fun x τ => dt f τ x) one_pos (hcont hf) (hcont hf.dt)
     fun x _ τ _ => hf.hasDerivAt_dt τ x
 
+/-- If `f` is smooth and periodic, then the map `fun t => ∫ x, f t x ∂(vol ι)` is continuous. -/
 theorem continuous_integral (hf : IsSmoothPeriodic f) :
     Continuous fun t => ∫ x, f t x ∂(vol ι) :=
   continuous_iff_continuousAt.2 fun t => (hf.hasDerivAt_integral t).continuousAt
 
+/-- If `f` is smooth and periodic, then the derivative of `(fun τ => ∫ x, f τ x ∂(vol ι))` at `t`
+is the integral `∫ x, dt f t x ∂(vol ι)`. -/
 theorem deriv_integral (hf : IsSmoothPeriodic f) (t : ℝ) :
     deriv (fun τ => ∫ x, f τ x ∂(vol ι)) t = ∫ x, dt f t x ∂(vol ι) :=
   (hf.hasDerivAt_integral t).deriv
@@ -348,28 +389,37 @@ some `0 < a ≤ b < 1`. -/
 structure TestFunction (ι : Type*) [Fintype ι] where
   /-- the function `φ t x = φ(t, x)` -/
   toFun : ℝ → (ι → ℝ) → ℝ
+  /-- `toFun` is smooth and periodic. -/
   smooth : IsSmoothPeriodic toFun
   /-- the left end of the time support -/
   a : ℝ
   /-- the right end of the time support -/
   b : ℝ
+  /-- `a` is positive. -/
   a_pos : 0 < a
+  /-- `a` is bounded above by `b`. -/
   a_le_b : a ≤ b
+  /-- `b` is strictly less than `1`. -/
   b_lt_one : b < 1
+  /-- For every `t`, if `t` lies outside `Icc a b`, then `toFun t` vanishes. -/
   support : ∀ t, t ∉ Icc a b → toFun t = 0
 
 namespace TestFunction
 
+/-- Elements of `TestFunction ι` can be evaluated as functions of type `ℝ → (ι → ℝ) → ℝ`. -/
 instance : CoeFun (TestFunction ι) fun _ => ℝ → (ι → ℝ) → ℝ := ⟨TestFunction.toFun⟩
 
 variable (φ : TestFunction ι)
 
+/-- If `t` lies outside `Icc φ.a φ.b`, then `φ t x` vanishes. -/
 theorem apply_eq_zero {t : ℝ} (ht : t ∉ Icc φ.a φ.b) (x : ι → ℝ) : φ t x = 0 := by
   rw [φ.support t ht]; rfl
 
+/-- If `t` lies outside `Icc φ.a φ.b`, then `dt φ t x` vanishes. -/
 theorem dt_eq_zero {t : ℝ} (ht : t ∉ Icc φ.a φ.b) (x : ι → ℝ) : dt φ t x = 0 :=
   IsSmoothPeriodic.dt_eq_zero_of_notMem_Icc φ.support ht x
 
+/-- `Icc φ.a φ.b` is contained in `Ioo 0 1`. -/
 theorem Icc_subset_Ioo : Icc φ.a φ.b ⊆ Ioo 0 1 :=
   Set.Icc_subset_Ioo φ.a_pos φ.b_lt_one
 

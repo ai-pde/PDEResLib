@@ -135,6 +135,8 @@ theorem exists_sqrt_stdMaxwellian_sub_sq_ge_of_norm_le_lt {a b : ℝ}
   have hh := pow_le_pow_left₀ hgap.le (sub_le_sub hv' hw') 2
   exact hh.trans_eq (by ring)
 
+/-- A positive lower bound for the kinetic factor and angular mass on a band gives a lower bound
+for the angular integral of the squared square-root Maxwellian difference. -/
 private theorem maxwellianDifference_integral_ge_of_band_of_kinetic_le {K : CollisionKernel d}
     (hb : Measurable K.ang) (hd : 2 ≤ d) {s θ₀ c a D : ℝ} (hs : 0 ≤ s)
     (ha : 0 < a) (hband : 2 * a ≤ θ₀) (hθπ : θ₀ ≤ Real.pi) (hc : 0 ≤ c) (hD : 0 ≤ D)
@@ -183,6 +185,8 @@ private theorem maxwellianDifference_integral_ge_of_band_of_kinetic_le {K : Coll
   rw [lintegral_const_mul _ hW]
   exact mul_le_mul_right hbnd _
 
+/-- A positive lower bound for the kinetic factor and angular mass on a band gives a lower bound
+for the angular integral of the squared square-root Maxwellian difference. -/
 private theorem maxwellianDifference_integral_ge_of_band {K : CollisionKernel d}
     (hb : Measurable K.ang) (hd : 2 ≤ d) {s γ θ₀ c a D : ℝ} (hs : 0 ≤ s)
     (ha : 0 < a) (hband : 2 * a ≤ θ₀) (hθπ : θ₀ ≤ Real.pi) (hc : 0 ≤ c) (hD : 0 ≤ D)
@@ -202,6 +206,7 @@ private theorem maxwellianDifference_integral_ge_of_band {K : CollisionKernel d}
     hlo v vs hr (Real.rpow_nonneg hr.le _) _ hdiff
   exact (hkin _ hr.le).ge
 
+/-- If `2 ≤ d`, then `UnitSphereArea.unitSphereArea (d - 1)` is positive. -/
 private theorem unitSphereArea_sub_one_pos (hd : 2 ≤ d) :
     0 < UnitSphereArea.unitSphereArea (d - 1) := by
   have hd' : 1 ≤ d - 1 := by omega
@@ -267,6 +272,7 @@ theorem exists_lintegral_maxwellianDifference_ge_of_angleBand_of_kinetic_ge {K :
         ENNReal.ofReal_mul hS.le]
     _ ≤ _ := by simpa only [D', mul_assoc] using hbnd
 
+/-- A nontrivial scattering band yields a lower bound for the integrated Maxwellian difference. -/
 theorem exists_lintegral_maxwellianDifference_ge_of_angleBand {K : CollisionKernel d}
     (hb : Measurable K.ang) (hd : 2 ≤ d) {s γ θ₀ c : ℝ} (hs : 0 ≤ s)
     (hθπ : θ₀ ≤ Real.pi) (hc : 0 < c)
@@ -358,6 +364,8 @@ theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity_of_kinetic_ge
       exact hpoint v hv)
     _ ≤ _ := lintegral_mono' Measure.restrict_le_self le_rfl
 
+/-- The integrated Maxwellian difference has a positive lower bound with the prescribed velocity
+weight at large speed. -/
 theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity [NeZero d]
     {K : CollisionKernel d} (hb : Measurable K.ang) (hd : 2 ≤ d) {s γ θ₀ c : ℝ} (hs : 0 ≤ s)
     (hθ : 0 < θ₀) (hθπ : θ₀ ≤ Real.pi) (hc : 0 < c)
@@ -507,6 +515,8 @@ theorem exists_lintegral_maxwellianDifference_ge_on_bounded_velocity_of_kinetic_
       exact hpoint v hv)
     _ ≤ _ := lintegral_mono' Measure.restrict_le_self le_rfl
 
+/-- On bounded velocity sets the integrated Maxwellian difference admits a uniform positive lower
+bound under the angular-band hypotheses. -/
 theorem exists_lintegral_maxwellianDifference_ge_on_bounded_velocity [NeZero d]
     {K : CollisionKernel d} (hb : Measurable K.ang) (hd : 2 ≤ d) {s γ θ₀ c : ℝ} (hs : 0 ≤ s)
     (hθ : 0 < θ₀) (hθπ : θ₀ ≤ Real.pi) (hc : 0 < c)
@@ -564,6 +574,8 @@ theorem exists_lintegral_maxwellianDifferenceEnergy_ge_of_kinetic_ge [NeZero d]
   · exact (mul_le_mul_left (min_le_right _ _) _).trans (hbnd vs hR')
 
 set_option maxHeartbeats 1000000 in
+/-- The integrated Maxwellian difference energy controls the weighted velocity norm under the
+kinetic and angular lower bounds. -/
 theorem exists_lintegral_maxwellianDifferenceEnergy_ge [NeZero d]
     {K : CollisionKernel d} (hb : Measurable K.ang) (hd : 2 ≤ d) {s γ θ₀ c : ℝ} (hs : 0 ≤ s)
     (hθ : 0 < θ₀) (hθπ : θ₀ ≤ Real.pi) (hc : 0 < c)

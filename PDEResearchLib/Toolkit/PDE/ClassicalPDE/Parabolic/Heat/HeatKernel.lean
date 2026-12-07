@@ -15,35 +15,43 @@ open scoped Topology ENNReal Interval Laplacian
 
 namespace Heat
 
+/-- The real Euclidean space of dimension `n` used for the heat kernel. -/
 abbrev E (n : ℕ) :=
   toolkit_unfold% (_root_.Library.Heat.E n)
 
 variable (α t : ℝ)
 
+/-- The Gaussian heat kernel in dimension `n` with diffusivity `α`. -/
 noncomputable def heatKernelND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : ℝ :=
   toolkit_formula% (_root_.Library.Heat.heatKernelND α x t) presenting (
     (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * Real.exp (-‖x‖^2 / (4 * α * t)))
 
+/-- The constant $4πα$ in the normalization of the heat kernel. -/
 noncomputable def heatKND (α : ℝ) : ℝ :=
   toolkit_formula% (_root_.Heat.heatK α) presenting (
     4 * Real.pi * α)
 
+/-- The inverse scale $1/(4αt)$ multiplying the squared distance in the Gaussian exponent. -/
 @[simp]
 noncomputable def aND (α : ℝ) (t : ℝ) : ℝ :=
   toolkit_formula% (_root_.Heat.a α t) presenting (
     1 / (4 * α * t))
 
+/-- The normalization factor $(4παt)^{-n/2}$ of the heat kernel. -/
 @[simp]
 noncomputable def cND (n : ℕ) (α : ℝ) (t : ℝ) : ℝ :=
   toolkit_formula% (_root_.Library.Heat.cND n α t) presenting (
     1 / (Real.sqrt ((heatKND α) * t))^n)
 
+/-- If `α > 0` and `t > 0`, then `cND n α t` is strictly greater than `0`. -/
 lemma cND_pos {n : ℕ} {α t : ℝ} (hα : α > 0) (ht : t > 0) : cND n α t > 0 := by
   unfold cND heatKND
   positivity
 
 section Derivatives
 
+/-- If `0 < t` and `0 < α`, then the Fréchet derivative of `fun x' => Real.exp (-‖x'‖^2 / (4 * α *
+t))` at `x` is `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x`. -/
 lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun x' => Real.exp (-‖x'‖^2 / (4 * α * t)))
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x) x :=
@@ -51,6 +59,10 @@ lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) 
 
 end Derivatives
 
+/-- If `0 < α` and `0 < t`, then the derivative of `fun τ => heatKernelND α x τ` at `t` equals
+`(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) * Real.exp (-‖x‖^2 / (4 * α *
+t)) + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp
+(-‖x‖^2 / (4 * α * t))`. -/
 lemma deriv_heatKernelND_t {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
     deriv (fun τ => heatKernelND α x τ) t =
     ((-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
@@ -59,6 +71,9 @@ lemma deriv_heatKernelND_t {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht :
        ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) :=
   _root_.Library.Heat.deriv_heatKernelND_t hα ht
 
+/-- If `0 < α` and `0 < t`, then the gradient of `fun (x' : E n) => heatKernelND α x' t` is given
+pointwise by `fun (x' : E n) => (-(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) * (1 /
+(Real.sqrt (4 * Real.pi * α * t))^n)) • x'`. -/
 lemma gradient_heatKernelND_x {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     gradient (fun (x' : E n) => heatKernelND α x' t) =
     fun (x' : E n) => (-(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
@@ -104,6 +119,8 @@ lemma laplacian_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (
   simp
   ring_nf
 
+/-- If `0 < α` and `0 < t`, then the derivative of `fun τ => heatKernelND α x τ` at `t` equals `α
+* Δ (fun x' => heatKernelND α x' t) x`. -/
 theorem heatKernelND_solves_heat_eq {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 < t) :
     deriv (fun τ => heatKernelND α x τ) t = α * Δ (fun x' => heatKernelND α x' t) x := by
   rw [deriv_heatKernelND_t hα ht, laplacian_heatKernelND_x hα ht]

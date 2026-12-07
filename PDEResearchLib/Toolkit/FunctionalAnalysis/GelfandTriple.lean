@@ -79,6 +79,7 @@ def j : H →L[ℝ] StrongDual ℝ V :=
         _ ≤ ‖h‖ * (‖G.ι‖ * ‖v‖) := by gcongr; exact G.ι.le_opNorm v
         _ = ‖G.ι‖ * ‖h‖ * ‖v‖ := by ring
 
+/-- `G.j h v` equals `⟪h, G.ι v⟫`. -/
 @[simp]
 theorem j_apply (h : H) (v : V) : G.j h v = ⟪h, G.ι v⟫ :=
   rfl
@@ -99,10 +100,12 @@ theorem j_injective : Function.Injective G.j := by
 def jι : V →L[ℝ] StrongDual ℝ V :=
   G.j.comp G.ι
 
+/-- `G.jι u v` equals `⟪G.ι u, G.ι v⟫`. -/
 @[simp]
 theorem jι_apply (u v : V) : G.jι u v = ⟪G.ι u, G.ι v⟫ :=
   rfl
 
+/-- `G.jι u` equals `G.j (G.ι u)`. -/
 theorem jι_apply_eq (u : V) : G.jι u = G.j (G.ι u) :=
   rfl
 
@@ -114,6 +117,7 @@ def refl (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
   injective := Function.injective_id
   denseRange := denseRange_id
 
+/-- `(refl H).ι` equals `ContinuousLinearMap.id ℝ H`. -/
 @[simp]
 theorem refl_ι : (refl H).ι = ContinuousLinearMap.id ℝ H :=
   rfl

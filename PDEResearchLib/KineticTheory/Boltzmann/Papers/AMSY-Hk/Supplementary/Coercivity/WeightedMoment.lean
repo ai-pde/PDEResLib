@@ -13,9 +13,13 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "Ω" => sphere (0 : V) 1
 
 /-- The pointwise signed form of (3.15) followed by the square bound on its first term. -/
@@ -34,6 +38,7 @@ theorem weighted_collision_mul_sub_le_square_add (k : ℝ) (f : V → ℝ) (v w 
   rw [he]
   linarith [sq_nonneg (a * u p - u v)]
 
+/-- `fun v => bracket v ^ γ * u v ^ 2` is integrable. -/
 private theorem integrable_weighted_schwartz_sq (γ : ℝ) (u : S) :
     Integrable (fun v => bracket v ^ γ * u v ^ 2) := by
   let U := SchwartzMap.smulLeftCLM ℝ u u

@@ -107,6 +107,7 @@ theorem pdXV_mulX_eq_sum_rf {c : Vel 3 → ℝ} (hc : ContDiff ℝ ∞ c) {g : P
   rfl
 
 open PhaseCalc in
+/-- For every `q ∈ (lX α, []) :: partsNR (lX α)`, `q.1.length + (cnt q.2).abs` equals `α.abs`. -/
 theorem spec_parts_rf (α : MI) : ∀ q ∈ (lX α, []) :: partsNR (lX α),
     q.1.length + (cnt q.2).abs = α.abs := by
   intro q hq
@@ -263,6 +264,8 @@ theorem iteratedDeriv_pdXV_add_rf {f g : ℝ → PhaseFn} (hf : SmT f) (hg : SmT
       exact (h.of_le (WithTop.coe_le_coe.2 le_top)).contDiffAt
   exact iteratedDeriv_fun_add (hc f hf) (hc g hg)
 
+/-- If `F` is measurable, then `∫⁻ x, (2 * F x + 2 * G x) ∂μ` equals `2 * (∫⁻ x, F x ∂μ) + 2 * ∫⁻
+x, G x ∂μ`. -/
 theorem lintegral_two_add_rf {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {F G : α → ℝ≥0∞} (hF : Measurable F) :
     ∫⁻ x, (2 * F x + 2 * G x) ∂μ = 2 * (∫⁻ x, F x ∂μ) + 2 * ∫⁻ x, G x ∂μ := by

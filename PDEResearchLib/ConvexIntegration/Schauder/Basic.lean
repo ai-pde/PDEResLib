@@ -29,6 +29,8 @@ noncomputable def lap (u : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → ℝ :=
 
 variable {u f : (Fin d → ℝ) → ℝ}
 
+/-- If `f` is twice continuously differentiable, then `pd i (pd j f) x` equals `fderiv ℝ (fderiv ℝ
+f) x (Pi.single i 1) (Pi.single j 1)`. -/
 theorem pd_pd_eq_fderiv_fderiv (hf : ContDiff ℝ 2 f) (i j : Fin d) (x : Fin d → ℝ) :
     pd i (pd j f) x = fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1) := by
   have hd : HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) x) x :=
@@ -45,12 +47,15 @@ theorem pd_comm (hf : ContDiff ℝ 2 f) (i j : Fin d) : pd i (pd j f) = pd j (pd
   rw [pd_pd_eq_fderiv_fderiv hf, pd_pd_eq_fderiv_fderiv hf]
   exact ContDiffAt.isSymmSndFDerivAt (hf.contDiffAt (x := x)) (by simp) _ _
 
+/-- If `u` is smooth, then the partial derivative of `pd j u` in direction `i` is smooth. -/
 theorem contDiff_pd_pd (hu : ContDiff ℝ ∞ u) (i j : Fin d) : ContDiff ℝ ∞ (pd i (pd j u)) :=
   contDiff_pd_smooth (contDiff_pd_smooth hu j) i
 
+/-- If `u` is smooth, then the Laplacian of `u` is smooth. -/
 theorem contDiff_lap (hu : ContDiff ℝ ∞ u) : ContDiff ℝ ∞ (lap u) :=
   ContDiff.sum fun i _ => contDiff_pd_pd hu i i
 
+/-- If `u` is periodic, then `Schauder.lap u` is periodic. -/
 theorem IsPeriodic.lap (hu : IsPeriodic u) : IsPeriodic (Schauder.lap u) :=
   IsPeriodic.sum Finset.univ fun i _ => (hu.pd i).pd i
 
@@ -63,6 +68,7 @@ theorem pd_lap (hu : ContDiff ℝ ∞ u) (i : Fin d) : pd i (lap u) = lap (pd i 
   rw [pd_comm ((contDiff_pd_smooth hu j).of_le (by norm_cast)) i j,
     pd_comm (hu.of_le (by norm_cast)) i j]
 
+/-- If `u` is smooth and `v` is smooth, then `lap` preserves addition. -/
 theorem lap_add {v : (Fin d → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u) (hv : ContDiff ℝ ∞ v) :
     lap (u + v) = lap u + lap v := by
   unfold Schauder.lap
@@ -75,6 +81,7 @@ theorem lap_add {v : (Fin d → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u) (hv : Co
     ((contDiff_pd_smooth hv i).differentiable (by simp))]
   rfl
 
+/-- If `u` is smooth, then `lap` preserves scalar multiplication. -/
 theorem lap_const_smul (hu : ContDiff ℝ ∞ u) (c : ℝ) : lap (c • u) = c • lap u := by
   unfold Schauder.lap
   funext x
@@ -89,6 +96,7 @@ theorem integral_pd_eq_zero {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℝ} (hf : 
     (hp : IsPeriodic f) (i : Fin (n + 1)) : ∫ x, pd i f x ∂(vol (Fin (n + 1))) = 0 :=
   Torus.integral_pd_eq_zero hf hp i
 
+/-- If `u` is smooth and `u` is periodic, then `∫ x, lap u x ∂(vol (Fin (n + 1)))` vanishes. -/
 theorem integral_lap_eq_zero {n : ℕ} {u : (Fin (n + 1) → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u)
     (hp : IsPeriodic u) : ∫ x, lap u x ∂(vol (Fin (n + 1))) = 0 :=
   Torus.integral_lap_eq_zero (hu.of_le (by norm_cast)) hp

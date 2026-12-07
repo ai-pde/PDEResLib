@@ -24,6 +24,7 @@ velocity. In AMSY (2.2) this is `cos (θ/2) sin (θ/2) |v - v⋆| ω`. -/
 def tangentialDisplacement (v w σ : Vel d) : Vel d :=
   (postVel v w σ - v) + (Real.sin (deviationAngle (v - w) σ / 2) ^ 2) • (v - w)
 
+/-- If `‖σ‖ = 1`, then `Real.sin (deviationAngle z σ / 2) ^ 2` equals `(1 - ⟪z, σ⟫ / ‖z‖) / 2`. -/
 private theorem sin_half_deviation_sq (z σ : Vel d) (hσ : ‖σ‖ = 1) :
     Real.sin (deviationAngle z σ / 2) ^ 2 =
       (1 - ⟪z, σ⟫ / ‖z‖) / 2 := by

@@ -83,6 +83,8 @@ theorem cutoffAngularMass_ge {K : CollisionKernel 3} {s a c ε : ℝ} (hs : 0 < 
 private def powerKernel (K : CollisionKernel 3) (γ : ℝ) : CollisionKernel 3 :=
   ⟨fun r => |r| ^ γ, K.ang, fun r => Real.rpow_nonneg (abs_nonneg r) γ, K.ang_nonneg⟩
 
+/-- If `∀ r > 0, K.kin r = r ^ γ`, then `linearizedDirichletForm (grazingKernel K ε) f` equals
+`linearizedDirichletForm (grazingKernel (powerKernel K γ) ε) f`. -/
 private theorem linearizedDirichletForm_grazingKernel_powerKernel {K : CollisionKernel 3} {γ : ℝ}
     (hk : ∀ r > 0, K.kin r = r ^ γ) (ε : ℝ) (f : Vel 3 → ℝ) :
     linearizedDirichletForm (grazingKernel K ε) f =
@@ -406,6 +408,10 @@ private theorem lipschitzWith_bracket_rpow_neg {a : ℝ} (ha0 : 0 ≤ a) (ha1 : 
   · have := bracket_le_add_norm_sub w v; rw [norm_sub_rev] at this; linarith
   · have := bracket_le_add_norm_sub v w; linarith
 
+/-- Assume `f = g`, `f` belongs to $L^2$ with respect to `volume`, and `g` belongs to $L^2$ with
+respect to `volume`. Then `velocityFrequencyEnergy s ⇑(𝓕 (realL2 hf) : Lp ℂ 2 (volume : Measure
+(Vel 3)))` equals `velocityFrequencyEnergy s ⇑(𝓕 (realL2 hg) : Lp ℂ 2 (volume : Measure (Vel
+3)))`. -/
 private theorem velocityFrequencyEnergy_realL2_congr {s : ℝ} {f g : Vel 3 → ℝ} (h : f = g)
     (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     velocityFrequencyEnergy s ⇑(𝓕 (realL2 hf) : Lp ℂ 2 (volume : Measure (Vel 3))) =
@@ -504,6 +510,7 @@ private theorem schwartz_weighted_part {γ s : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1)
         rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, hpsub]
     _ ≤ _ := hp _
 
+/-- `‖z‖ₑ ^ 2` equals `ENNReal.ofReal (z.re ^ 2) + ENNReal.ofReal (z.im ^ 2)`. -/
 private theorem enorm_sq_eq_re_im (z : ℂ) :
     ‖z‖ₑ ^ 2 = ENNReal.ofReal (z.re ^ 2) + ENNReal.ofReal (z.im ^ 2) := by
   rw [← ENNReal.ofReal_add (sq_nonneg _) (sq_nonneg _), ← ofReal_norm,
@@ -589,6 +596,7 @@ def windowCutoff (δ : ℝ) : SpeedCutoff where
   nonneg r := by unfold Set.indicator; split_ifs <;> norm_num
   le_one r := by unfold Set.indicator; split_ifs <;> norm_num
 
+/-- `windowCutoff δ r` equals `(Icc δ δ⁻¹).indicator 1 r`. -/
 theorem windowCutoff_apply (δ r : ℝ) : windowCutoff δ r = (Icc δ δ⁻¹).indicator 1 r := rfl
 
 /-- **The quadratic form of `-Λ_{δ,ε}` on the form domain**: for `ψ ∈ D(T)`,

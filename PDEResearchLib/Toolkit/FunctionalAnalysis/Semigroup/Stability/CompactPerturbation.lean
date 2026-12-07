@@ -120,11 +120,15 @@ private def stabRestrict (S : C0Semigroup ℂ X) (E : Submodule ℂ X)
     simp [max_eq_left (show (0 : ℝ) ≤ t from ht)]
 
 omit [CompleteSpace X] in
+/-- If `∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E`, then `(stabRestrict S E hE t x : X)` equals `S (max
+t 0) x`. -/
 private theorem stabRestrict_apply (S : C0Semigroup ℂ X) (E : Submodule ℂ X)
     (hE : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E) (t : ℝ) (x : E) :
     (stabRestrict S E hE t x : X) = S (max t 0) x := rfl
 
 omit [CompleteSpace X] in
+/-- If `∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E`, then the infinitesimal generator takes `x` to `y` if
+and only if the infinitesimal generator takes `x` to `y`. -/
 private theorem stab_hasGenAt_restrict_iff (S : C0Semigroup ℂ X) (E : Submodule ℂ X)
     (hE : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E) (x y : E) :
     (stabRestrict S E hE).HasGenAt x y ↔ S.HasGenAt x y := by
@@ -135,6 +139,7 @@ private theorem stab_hasGenAt_restrict_iff (S : C0Semigroup ℂ X) (E : Submodul
   simp [stabRestrict_apply, max_eq_left hh.le]
 
 omit [CompleteSpace X] in
+/-- Restriction to the invariant subspace preserves the semigroup bound. -/
 private theorem stab_restrict_isBound (S : C0Semigroup ℂ X) (E : Submodule ℂ X)
     (hE : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, S t x ∈ E) {C ω' : ℝ} (hC : 0 ≤ C)
     (h : ∀ t : ℝ, 0 ≤ t → ∀ x ∈ E, ‖S t x‖ ≤ C * Real.exp (ω' * t) * ‖x‖) :

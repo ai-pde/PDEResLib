@@ -20,6 +20,7 @@ open PDEResLib (bracket bracket_pos one_le_bracket)
 
 variable {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
 section L55proof
@@ -34,6 +35,8 @@ namespace L55
 
 variable {γ : ℝ}
 
+/-- If `∀ i ∈ L, Sm (F i)`, then `ddL l (L.map F).sum` equals `(L.map fun i => ddL l (F i)).sum`.
+-/
 theorem ddL_list_sum {ι : Type*} (L : List ι) {F : ι → PhaseFn} (hF : ∀ i ∈ L, Sm (F i))
     (l : List (Vel 3 × Vel 3)) : ddL l (L.map F).sum = (L.map fun i => ddL l (F i)).sum := by
   induction L with
@@ -49,6 +52,8 @@ theorem ddL_list_sum {ι : Type*} (L : List ι) {F : ι → PhaseFn} (hF : ∀ i
       obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hg; exact hF i (List.mem_cons_of_mem _ hi)
     rw [ddL_add (hF a List.mem_cons_self) hL, ih fun i hi => hF i (List.mem_cons_of_mem _ hi)]
 
+/-- If `∀ i ∈ L, Integrable (F i)`, then `fun V => (L.map fun i => F i V).sum` is integrable and
+`∫ V, (L.map fun i => F i V).sum` equals `(L.map fun i => ∫ V, F i V).sum`. -/
 theorem integral_list_sum {ι : Type*} (L : List ι) {F : ι → Vel 3 → ℝ}
     (hF : ∀ i ∈ L, Integrable (F i)) :
     Integrable (fun V => (L.map fun i => F i V).sum) ∧
@@ -61,11 +66,14 @@ theorem integral_list_sum {ι : Type*} (L : List ι) {F : ι → Vel 3 → ℝ}
     refine ⟨(hF a List.mem_cons_self).add hi, ?_⟩
     rw [integral_add (hF a List.mem_cons_self) hi, he]
 
+/-- If `∀ i ∈ L, Integrable (F i)`, then the absolute value of `∫ V, (L.map fun i => F i V).sum`
+is bounded above by `(L.map fun i => |∫ V, F i V|).sum`. -/
 theorem abs_integral_list_sum_le {ι : Type*} (L : List ι) {F : ι → Vel 3 → ℝ}
     (hF : ∀ i ∈ L, Integrable (F i)) :
     |∫ V, (L.map fun i => F i V).sum| ≤ (L.map fun i => |∫ V, F i V|).sum := by
   rw [(integral_list_sum L hF).2]; exact list_abs_sum_le _ _
 
+/-- If `∀ i ∈ L, F i ≤ M`, then `(L.map F).sum` is bounded above by `L.length * M`. -/
 theorem list_sum_le_length_mul {ι : Type*} (L : List ι) {F : ι → ℝ} {M : ℝ}
     (h : ∀ i ∈ L, F i ≤ M) : (L.map F).sum ≤ L.length * M := by
   calc (L.map F).sum ≤ (L.map fun _ => M).sum := List.sum_le_sum fun i hi => h i hi
@@ -74,6 +82,8 @@ theorem list_sum_le_length_mul {ι : Type*} (L : List ι) {F : ι → ℝ} {M : 
 
 variable (Wt : SpatialWeight)
 
+/-- If `H` is jointly smooth, then `B'.Dab Wt s α β H X V` equals `wt B' Wt s
+(PhaseEmbedding.idxList α β) X * ddL ((PhaseEmbedding.idxList α β).map ed) H X V`. -/
 theorem Dab_eq_wt_ddL {H : PhaseFn} (hH : Sm H) (B' : Background) (s : ℝ) (α β : MI)
     (X V : Vel 3) :
     B'.Dab Wt s α β H X V =
@@ -83,6 +93,9 @@ theorem Dab_eq_wt_ddL {H : PhaseFn} (hH : Sm H) (B' : Background) (s : ℝ) (α 
   rw [aX_idxList, aV_idxList] at h1
   exact h1.symm
 
+/-- Assume `0 ≤ γ`, `∀ W, G X W = a * H X W`, `LandauCoercive γ`, and `LandauTrilinear γ`. Then
+`B'.nonlinColl (landau γ hγ hc ht) s f G X V` equals `a * B'.nonlinColl (landau γ hγ hc ht) s f H
+X V`. -/
 theorem nonlinColl_smul_right (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTrilinear γ)
     (B' : Background) (s : ℝ) (f G H : PhaseFn) (a : ℝ) (X : Vel 3)
     (hGH : ∀ W, G X W = a * H X W) (V : Vel 3) :
@@ -95,6 +108,9 @@ theorem nonlinColl_smul_right (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : La
   rw [e, collision_const_mul_right]; ring
 
 omit Wt in
+/-- If `q ∈ splits t`, then `aX q.1 i` is bounded above by `aX t i` and `aX q.2 i` is bounded
+above by `aX t i` and `aV q.1 i` is bounded above by `aV t i` and `aV q.2 i` is bounded above by
+`aV t i`. -/
 theorem length_aX_le {t : List Idx} {q : List Idx × List Idx} (hq : q ∈ splits t) (i : Fin 3) :
     aX q.1 i ≤ aX t i ∧ aX q.2 i ≤ aX t i ∧ aV q.1 i ≤ aV t i ∧ aV q.2 i ≤ aV t i := by
   have h1 := congrFun (aX_add hq) i
@@ -103,6 +119,8 @@ theorem length_aX_le {t : List Idx} {q : List Idx × List Idx} (hq : q ∈ split
   omega
 
 omit Wt in
+/-- If `r ∈ fL t`, then `aX r i` is bounded above by `aX t i` and `aV r i` is bounded above by `aV
+t i` and `r.length` is bounded above by `t.length`. -/
 theorem fL_le {t r : List Idx} (hr : r ∈ fL t) (i : Fin 3) :
     aX r i ≤ aX t i ∧ aV r i ≤ aV t i ∧ r.length ≤ t.length := by
   obtain ⟨q, hq, r', hr', rfl⟩ := mem_fL hr
@@ -142,6 +160,7 @@ theorem mem_S_right (α β : MI) {q : List Idx × List Idx}
     omega
 
 omit Wt in
+/-- `(L.map F).sum - (L.map G).sum` equals `(L.map fun i => F i - G i).sum`. -/
 theorem list_sum_sub {ι : Type*} (L : List ι) (F G : ι → ℝ) :
     (L.map F).sum - (L.map G).sum = (L.map fun i => F i - G i).sum := by
   induction L with
@@ -149,12 +168,14 @@ theorem list_sum_sub {ι : Type*} (L : List ι) (F G : ι → ℝ) :
   | cons a L ih => simp only [List.map_cons, List.sum_cons, ← ih]; ring
 
 omit Wt in
+/-- `(L.map F).sum * a` equals `(L.map fun i => F i * a).sum`. -/
 theorem list_sum_mul {ι : Type*} (L : List ι) (F : ι → ℝ) (a : ℝ) :
     (L.map F).sum * a = (L.map fun i => F i * a).sum := by
   induction L with
   | nil => simp
   | cons x L ih => simp only [List.map_cons, List.sum_cons, add_mul, ih]
 
+/-- `wt B' Wt s t X` is nonnegative. -/
 theorem wt_nonneg (B' : Background) (s : ℝ) (t : List Idx) (X : Vel 3) :
     0 ≤ wt B' Wt s t X := by
   unfold wt
@@ -309,6 +330,10 @@ variable {γ : ℝ}
 
 /-! #### Linearity in the `f`-slot -/
 
+/-- Assume `K` is continuous, `∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k`, `F₁` is smooth with derivatives
+rapidly decreasing in velocity locally uniformly in position, and `F₂` is smooth with derivatives
+rapidly decreasing in velocity locally uniformly in position. Then `vconv K (fun q => F₁ q - F₂ q)
+p` equals `vconv K F₁ p - vconv K F₂ p`. -/
 theorem vconv_sub {K : Vel 3 → ℝ} (hKc : Continuous K) {CK : ℝ} {k : ℕ}
     (hK : ∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k) {F₁ F₂ : Vel 3 × Vel 3 → ℝ} (h₁ : LocDecay F₁)
     (h₂ : LocDecay F₂) (p : Vel 3 × Vel 3) :
@@ -318,22 +343,28 @@ theorem vconv_sub {K : Vel 3 → ℝ} (hKc : Continuous K) {CK : ℝ} {k : ℕ}
     (integrable_vconv_of_locDecay hKc hK h₂ p.1 p.2)]
   congr 1; funext w; ring
 
+/-- Assume `0 ≤ γ`, `SFc F₁`, and `SFc F₂`. Then `Acoef γ j k` preserves subtraction. -/
 theorem Acoef_sub (hγ : 0 ≤ γ) {F₁ F₂ : PhaseFn} (h₁ : SFc F₁) (h₂ : SFc F₂) (j k : Fin 3) :
     Acoef γ j k (F₁ - F₂) = Acoef γ j k F₁ - Acoef γ j k F₂ := by
   funext X V
   exact vconv_sub (continuous_kerC hγ _ _) (abs_kerC_le hγ _ _) h₁ h₂ (X, V)
 
+/-- Assume `0 ≤ γ`, `SFc F₁`, and `SFc F₂`. Then `Bcoef γ j` preserves subtraction. -/
 theorem Bcoef_sub (hγ : 0 ≤ γ) {F₁ F₂ : PhaseFn} (h₁ : SFc F₁) (h₂ : SFc F₂) (j : Fin 3) :
     Bcoef γ j (F₁ - F₂) = Bcoef γ j F₁ - Bcoef γ j F₂ := by
   funext X V
   exact vconv_sub (continuous_kerD hγ _) (abs_kerD_le hγ _) h₁ h₂ (X, V)
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `dd u (f - g)` equals `dd u f - dd u
+g`. -/
 theorem dd_sub' {f g : PhaseFn} (hf : Sm f) (hg : Sm g) (u : Vel 3 × Vel 3) :
     dd u (f - g) = dd u f - dd u g := by
   have := dd_add hf (hg.smul (-1)) u
   rw [dd_smul hg] at this
   simpa [sub_eq_add_neg] using this
 
+/-- Assume `0 ≤ γ`, `G` is jointly smooth, `SFc F₁`, and `SFc F₂`. Then `τ.op γ (F₁ - F₂) G`
+equals `τ.op γ F₁ G - τ.op γ F₂ G`. -/
 theorem Pc.op_sub (hγ : 0 ≤ γ) (τ : Pc) {F₁ F₂ G : PhaseFn} (h₁ : SFc F₁) (h₂ : SFc F₂)
     (hG : Sm G) : τ.op γ (F₁ - F₂) G = τ.op γ F₁ G - τ.op γ F₂ G := by
   have hA := fun j k => sm_Acoef hγ h₁ j k
@@ -551,6 +582,10 @@ namespace L55
 
 variable {γ : ℝ} (Wt : SpatialWeight)
 
+/-- Assume `F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position and `G` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position. Then the map `fun p => F p - G p` is smooth with derivatives rapidly decreasing in
+velocity locally uniformly in position. -/
 theorem LocDecay.sub' {F G : Vel 3 × Vel 3 → ℝ} (hF : LocDecay F) (hG : LocDecay G) :
     LocDecay fun p => F p - G p := by
   have := hF.add (hG.mul (LocPoly.const (-1)))
@@ -756,6 +791,9 @@ namespace L55
 
 variable {γ : ℝ} (Wt : SpatialWeight)
 
+/-- Assume `0 ≤ γ`, `∀ W, F X W = a * H X W`, `LandauCoercive γ`, and `LandauTrilinear γ`. Then
+`B'.nonlinColl (landau γ hγ hc ht) s F g X V` equals `a * B'.nonlinColl (landau γ hγ hc ht) s H g
+X V`. -/
 theorem nonlinColl_smul_left (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTrilinear γ)
     (B' : Background) (s : ℝ) (F H g : PhaseFn) (a : ℝ) (X : Vel 3)
     (hFH : ∀ W, F X W = a * H X W) (V : Vel 3) :
@@ -771,6 +809,9 @@ theorem nonlinColl_smul_left (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : Lan
   rw [e, h1]; ring
 
 omit Wt in
+/-- Assume `q ∈ splits (PhaseEmbedding.idxList α β)`, `p2 ∈ splits q.2`, `p2.1.length <
+(PhaseEmbedding.idxList α β).length`, and `r ∈ fL p2.1`. Then `((aX r, aV r), (aX p2.2, aV p2.2))`
+belongs to `leibnizPairs α β` and `(aX r, aV r)` differs from `(α, β)`. -/
 theorem mem_S_left (α β : MI) {q : List Idx × List Idx}
     (hq : q ∈ splits (PhaseEmbedding.idxList α β)) {p2 : List Idx × List Idx}
     (hp2 : p2 ∈ splits q.2) (hlt : p2.1.length < (PhaseEmbedding.idxList α β).length)
@@ -798,6 +839,9 @@ theorem mem_S_left (α β : MI) {q : List Idx × List Idx}
     omega
 
 omit Wt in
+/-- Assume `r.length < (PhaseEmbedding.idxList α β).length ∧ ∀ i, aX r i ≤ aX
+(PhaseEmbedding.idxList α β) i ∧ aV r i ≤ aV (PhaseEmbedding.idxList α β) i`. Then `((aX r, aV r),
+((0 : MI), (0 : MI)))` belongs to `leibnizPairs α β` and `(aX r, aV r)` differs from `(α, β)`. -/
 theorem mem_S_left_rest (α β : MI) {r : List Idx}
     (hr : r.length < (PhaseEmbedding.idxList α β).length ∧
       ∀ i, aX r i ≤ aX (PhaseEmbedding.idxList α β) i ∧
@@ -817,6 +861,7 @@ theorem mem_S_left_rest (α β : MI) {r : List Idx}
         show aV r = β from congrArg Prod.snd h]
     omega
 
+/-- `B'.Dab Wt s 0 0 g X` equals `g X`. -/
 theorem Dab_zero (B' : Background) (s : ℝ) (g : PhaseFn) (X : Vel 3) :
     B'.Dab Wt s 0 0 g X = g X := by
   funext V

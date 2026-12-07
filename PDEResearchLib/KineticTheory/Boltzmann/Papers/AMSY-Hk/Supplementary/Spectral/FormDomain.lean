@@ -48,6 +48,7 @@ namespace KineticTheory.Boltzmann.AMSY
 def gaussianWeight (k : ℝ) : 𝓢(Vel 3, ℝ) :=
   weightedSchwartzCLM (2 * k) (stdMaxwellianPowerRealSchwartz 3 1 one_pos)
 
+/-- `gaussianWeight k v` equals `bracket v ^ (2 * k) * stdMaxwellian 3 v`. -/
 theorem gaussianWeight_apply (k : ℝ) (v : Vel 3) :
     gaussianWeight k v = bracket v ^ (2 * k) * stdMaxwellian 3 v := by
   simp [gaussianWeight, weightedSchwartzCLM_apply]
@@ -55,6 +56,7 @@ theorem gaussianWeight_apply (k : ℝ) (v : Vel 3) :
 /-- The normalization `M = sup µ⟨·⟩^{2k} + 1` (the sup as the Schwartz seminorm). -/
 def gaussianWeightBound (k : ℝ) : ℝ := SchwartzMap.seminorm ℝ 0 0 (gaussianWeight k) + 1
 
+/-- `gaussianWeightBound k` is positive. -/
 theorem gaussianWeightBound_pos (k : ℝ) : 0 < gaussianWeightBound k := by
   have := apply_nonneg (SchwartzMap.seminorm ℝ 0 0) (gaussianWeight k)
   unfold gaussianWeightBound
@@ -64,12 +66,14 @@ theorem gaussianWeightBound_pos (k : ℝ) : 0 < gaussianWeightBound k := by
 def normalizedGaussianWeight (k : ℝ) (v : Vel 3) : ℝ :=
   gaussianWeight k v / gaussianWeightBound k
 
+/-- `normalizedGaussianWeight k v` is nonnegative. -/
 theorem normalizedGaussianWeight_nonneg (k : ℝ) (v : Vel 3) : 0 ≤ normalizedGaussianWeight k v := by
   unfold normalizedGaussianWeight
   rw [gaussianWeight_apply]
   exact div_nonneg (mul_nonneg (bracket_rpow_nonneg _ _) (stdMaxwellian_pos v).le)
     (gaussianWeightBound_pos k).le
 
+/-- The absolute value of `normalizedGaussianWeight k v` is bounded above by `1`. -/
 theorem abs_normalizedGaussianWeight_le_one (k : ℝ) (v : Vel 3) :
     |normalizedGaussianWeight k v| ≤ 1 := by
   unfold normalizedGaussianWeight
@@ -79,6 +83,7 @@ theorem abs_normalizedGaussianWeight_le_one (k : ℝ) (v : Vel 3) :
   unfold gaussianWeightBound
   linarith
 
+/-- `normalizedGaussianWeight k` is continuous. -/
 theorem continuous_normalizedGaussianWeight (k : ℝ) :
     Continuous (normalizedGaussianWeight k) :=
   (gaussianWeight k).continuous.div_const _
@@ -111,6 +116,7 @@ theorem exists_abs_normalizedGaussianWeight_sub_le (k : ℝ) :
 def normalizedGaussianWeightSchwartz (k : ℝ) : 𝓢(Vel 3, ℂ) :=
   ((gaussianWeightBound k)⁻¹ : ℂ) • (gaussianWeight k).postcompCLM Complex.ofRealCLM
 
+/-- `normalizedGaussianWeightSchwartz k v` equals `(normalizedGaussianWeight k v : ℂ)`. -/
 theorem normalizedGaussianWeightSchwartz_apply (k : ℝ) (v : Vel 3) :
     normalizedGaussianWeightSchwartz k v = (normalizedGaussianWeight k v : ℂ) := by
   simp [normalizedGaussianWeightSchwartz, normalizedGaussianWeight, div_eq_inv_mul]
@@ -122,11 +128,14 @@ def gaussianWeightL2 (k : ℝ) : GaussianVelocitySpace 3 →L[ℂ] GaussianVeloc
     1 fun v => by
       rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_normalizedGaussianWeight_le_one k v
 
+/-- `(gaussianWeightL2 k f : Vel 3 → ℂ)` agrees with the map `fun v => (normalizedGaussianWeight k
+v : ℂ) * f v` almost everywhere with respect to `volume`. -/
 theorem coeFn_gaussianWeightL2 (k : ℝ) (f : GaussianVelocitySpace 3) :
     (gaussianWeightL2 k f : Vel 3 → ℂ) =ᵐ[volume]
       fun v => (normalizedGaussianWeight k v : ℂ) * f v :=
   C0Semigroup.coeFn_mulL2 _ _ _ _ f
 
+/-- If `f ∈ schwartzCore 3`, then `gaussianWeightL2 k f` belongs to `schwartzCore 3`. -/
 theorem gaussianWeightL2_mem_schwartzCore (k : ℝ) {f : GaussianVelocitySpace 3}
     (hf : f ∈ schwartzCore 3) : gaussianWeightL2 k f ∈ schwartzCore 3 := by
   obtain ⟨φ, rfl⟩ := mem_schwartzCore.1 hf

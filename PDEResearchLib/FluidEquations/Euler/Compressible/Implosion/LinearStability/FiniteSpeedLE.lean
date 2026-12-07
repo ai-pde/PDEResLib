@@ -76,11 +76,16 @@ end Abstract
 
 section CutL2
 
+/-- If `θ` is smooth, then `fun X => θ X • (W : R3 → St5) X` belongs to $L^2$ with respect to
+`(volume : Measure R3)`. -/
 theorem memLp_cut {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) (W : radialTest) :
     MemLp (fun X => θ X • (W : R3 → St5) X) 2 (volume : Measure R3) :=
   (hθ.continuous.smul W.2.1.continuous).memLp_of_hasCompactSupport
     (W.2.2.1.mono fun X hX h0 => hX (by simp [h0]))
 
+/-- If `θ` is smooth and `θ` has compact support, then there exists `C : ℝ` such that `C` is
+nonnegative and for every `W : radialTest`, `∫ X, ‖θ X • (W : R3 → St5) X‖ ^ 2` is bounded above
+by `C * xNormSq p.φ1 p.η p.ϖ n W`. -/
 theorem exists_integral_cut_le (p : XPar) (n : ℕ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ)
     (hθc : HasCompactSupport θ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ W : radialTest,
@@ -141,12 +146,17 @@ def cutL2 (p : XPar) (n : ℕ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) (h�
     rw [h3, mul_pow, Real.sq_sqrt h.choose_spec.1, h2]
     exact h1).extend UniformSpace.Completion.toComplL
 
+/-- If `θ` is smooth and `θ` has compact support, then `cutL2 p n hθ hθc (ofRad W)` equals
+`(memLp_cut hθ W).toLp _`. -/
 theorem cutL2_ofRad (p : XPar) (n : ℕ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ)
     (hθc : HasCompactSupport θ) (W : radialTest) :
     cutL2 p n hθ hθc (ofRad W) = (memLp_cut hθ W).toLp _ :=
   ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe
     (UniformSpace.Completion.isUniformInducing_coe _) _
 
+/-- If `θ` is smooth and `θ` has compact support, then `⟪cutL2 p n hθ hθc (ofRad V), cutL2 p n hθ
+hθc (ofRad W)⟫_ℂ` is the integral `∫ X, ((θ X ^ 2 : ℝ) : ℂ) * ⟪(V : R3 → St5) X, (W : R3 → St5)
+X⟫_ℂ`. -/
 theorem inner_cutL2_ofRad (p : XPar) (n : ℕ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ)
     (hθc : HasCompactSupport θ) (V W : radialTest) :
     ⟪cutL2 p n hθ hθc (ofRad V), cutL2 p n hθ hθc (ofRad W)⟫_ℂ =
@@ -169,21 +179,26 @@ variable (P : ImplodingProfile)
 /-- The radial profile of a cutoff equal to `1` on `[0, a]` and `0` on `[b, ∞)`. -/
 def cut2 (a b ξ : ℝ) : ℝ := Real.smoothTransition ((b ^ 2 - ξ ^ 2) / (b ^ 2 - a ^ 2))
 
+/-- `fun X : R3 => cut2 a b ‖X‖` is smooth. -/
 theorem contDiff_cut2 (a b : ℝ) : ContDiff ℝ ∞ fun X : R3 => cut2 a b ‖X‖ :=
   Real.smoothTransition.contDiff.comp
     ((contDiff_const.sub (contDiff_norm_sq ℝ)).div_const _)
 
+/-- Assume `0 ≤ a`, `a < b`, `0 ≤ ξ`, and `ξ ≤ a`. Then `cut2 a b ξ` equals one. -/
 theorem cut2_eq_one {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) {ξ : ℝ} (hξ : 0 ≤ ξ) (h : ξ ≤ a) :
     cut2 a b ξ = 1 := by
   refine Real.smoothTransition.one_of_one_le ?_
   rw [le_div_iff₀ (by nlinarith)]
   nlinarith
 
+/-- Assume `0 ≤ a`, `a < b`, and `b ≤ ξ`. Then `cut2 a b ξ` vanishes. -/
 theorem cut2_eq_zero {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) {ξ : ℝ} (h : b ≤ ξ) :
     cut2 a b ξ = 0 := by
   refine Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg ?_ (by nlinarith))
   nlinarith
 
+/-- If `0 ≤ a` and `a < b`, then the topological support of `(fun X : R3 => cut2 a b ‖X‖)` is
+contained in `Metric.closedBall 0 b`. -/
 theorem tsupport_cut2_subset {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
     tsupport (fun X : R3 => cut2 a b ‖X‖) ⊆ Metric.closedBall 0 b := by
   refine closure_minimal (fun X hX => ?_) Metric.isClosed_closedBall
@@ -191,6 +206,7 @@ theorem tsupport_cut2_subset {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
   by_contra h
   exact hX (cut2_eq_zero ha hab (le_of_lt (not_le.1 h)))
 
+/-- If `0 ≤ a` and `a < b`, then `(fun X : R3 => cut2 a b ‖X‖)` has compact support. -/
 theorem hasCompactSupport_cut2 {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) :
     HasCompactSupport (fun X : R3 => cut2 a b ‖X‖) :=
   HasCompactSupport.intro (isCompact_closedBall (0 : R3) b) fun _ hX =>
@@ -237,6 +253,9 @@ theorem exists_mulX_zero (p : XPar) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ
   · exact ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe
       (UniformSpace.Completion.isUniformInducing_coe _) _
 
+/-- Assume `0 < ϖ`, `θ` is smooth, `θ` has compact support, and `∀ X, θ X = σ ‖X‖`. Then there
+exists `M : XC (w.par η ϖ hϖ) (2 * k) →L[ℂ] XC (w.par η ϖ hϖ) (2 * k)` such that for every `W :
+radialTest`, `M (ofRad W)` equals `ofRad (mulRad hθ hσ W)`. -/
 theorem exists_mulX_all {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k : ℕ) {ϖ : ℝ}
     (hϖ : 0 < ϖ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) (hθc : HasCompactSupport θ) {σ : ℝ → ℝ}
     (hσ : ∀ X, θ X = σ ‖X‖) :
@@ -246,6 +265,8 @@ theorem exists_mulX_all {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k : 
   · exact exists_mulX_zero _ hθ hθc hσ
   · exact exists_mulX P w η hk hϖ hθ hθc hσ
 
+/-- If `∀ V : radialTest, IsRealField (V : R3 → St5) → ⟪(ofRad V : XC p n), y⟫_ℂ = 0`, then `y`
+vanishes. -/
 theorem inner_ofRad_eq_zero_of_real {p : XPar} {n : ℕ} {y : XC p n}
     (h : ∀ V : radialTest, IsRealField (V : R3 → St5) → ⟪(ofRad V : XC p n), y⟫_ℂ = 0) :
     y = 0 := by
@@ -360,6 +381,8 @@ section Energy
 
 variable (P : ImplodingProfile)
 
+/-- If `0 ≤ N` and `S ^ 2 ≤ N ^ 2 * Q`, then `-(N * (r ^ 2 + Q))` is bounded above by `2 * r * S`.
+-/
 theorem two_mul_ge_of_sq_le {N r S Q : ℝ} (hN : 0 ≤ N) (hS : S ^ 2 ≤ N ^ 2 * Q) :
     -(N * (r ^ 2 + Q)) ≤ 2 * r * S := by
   rcases hN.eq_or_lt with h0 | hpos
@@ -370,10 +393,13 @@ theorem two_mul_ge_of_sq_le {N r S Q : ℝ} (hN : 0 ≤ N) (hS : S ^ 2 ≤ N ^ 2
     have h2 : N * (2 * r * S) ≥ N * (-(N * (r ^ 2 + Q))) := by nlinarith
     exact le_of_mul_le_mul_left h2 hpos
 
+/-- `X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2` equals the squared norm of `X`. -/
 theorem sum_sq_three (X : R3) : X 0 ^ 2 + X 1 ^ 2 + X 2 ^ 2 = ‖X‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
   simp [Real.norm_eq_abs, sq_abs]
 
+/-- The real part of `⟪v, Sm i v⟫_ℂ` equals `2 * ((v (uIdx i)).re * (v 3).re + (v (uIdx i)).im *
+(v 3).im)`. -/
 theorem re_inner_Sm_right (i : Fin 3) (v : St5) :
     RCLike.re ⟪v, Sm i v⟫_ℂ = 2 * ((v (uIdx i)).re * (v 3).re + (v (uIdx i)).im * (v 3).im) := by
   rw [PiLp.inner_apply]
@@ -446,6 +472,8 @@ theorem sum_re_inner_Acoef_ge (X : R3) (v : St5) :
 /-- The argument `q(X) = (b² − |X|²)/(b² − a²)` of the cutoff `cut2 a b`. -/
 def cutArg (a b : ℝ) (X : R3) : ℝ := (b ^ 2 - ‖X‖ ^ 2) / (b ^ 2 - a ^ 2)
 
+/-- `fderiv ℝ (fun Y : R3 => cut2 a b ‖Y‖ ^ 2) X (e3 i)` equals `2 * cut2 a b ‖X‖ * deriv
+Real.smoothTransition (cutArg a b X) * (-(2 * X i) / (b ^ 2 - a ^ 2))`. -/
 theorem fderiv_cut2_sq (a b : ℝ) (X : R3) (i : Fin 3) :
     fderiv ℝ (fun Y : R3 => cut2 a b ‖Y‖ ^ 2) X (e3 i) =
       2 * cut2 a b ‖X‖ * deriv Real.smoothTransition (cutArg a b X) *
@@ -466,9 +494,11 @@ theorem fderiv_cut2_sq (a b : ℝ) (X : R3) (i : Fin 3) :
   simp [cut2, cutArg, EuclideanSpace.inner_single_right]
   ring
 
+/-- The derivative of `Real.smoothTransition` at `y` is nonnegative. -/
 theorem deriv_smoothTransition_nonneg (y : ℝ) : 0 ≤ deriv Real.smoothTransition y :=
   Real.smoothTransition.monotone.deriv_nonneg
 
+/-- If `1 < y`, then the derivative of `Real.smoothTransition` at `y` vanishes. -/
 theorem deriv_smoothTransition_of_one_lt {y : ℝ} (hy : 1 < y) :
     deriv Real.smoothTransition y = 0 := by
   have h : Real.smoothTransition =ᶠ[𝓝 y] fun _ => 1 :=
@@ -513,6 +543,7 @@ theorem sum_fderiv_cut2_sq_mul_le {a b : ℝ} (ha : sonicPt P ≤ a) (hab : a < 
     have : c = 0 := by simp [c, deriv_smoothTransition_of_one_lt hq]
     simp [this]
 
+/-- `⟪Acoef (limBg P) 0 i X x, y⟫_ℂ` equals `⟪x, Acoef (limBg P) 0 i X y⟫_ℂ`. -/
 theorem inner_Acoef_left (i : Fin 3) (X : R3) (x y : St5) :
     ⟪Acoef (limBg P) 0 i X x, y⟫_ℂ = ⟪x, Acoef (limBg P) 0 i X y⟫_ℂ := by
   have h : IsSelfAdjoint (Acoef (limBg P) 0 i X) :=

@@ -38,6 +38,7 @@ noncomputable def robinForm (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : 
     (u v : WkpSpace volume Ω 2 1 ℝ) : ℝ :=
   dirichletForm u v + κ * ⟪T u, T v⟫_ℝ
 
+/-- `robinForm` preserves addition in the first argument. -/
 theorem robinForm_add_left (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ)
     (u u' v : WkpSpace volume Ω 2 1 ℝ) :
     robinForm T κ (u + u') v = robinForm T κ u v + robinForm T κ u' v := by
@@ -46,6 +47,7 @@ theorem robinForm_add_left (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : �
       dirichletForm_comm v u']
   ring
 
+/-- `robinForm T κ (c • u) v` equals `c * robinForm T κ u v`. -/
 theorem robinForm_smul_left (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ) (c : ℝ)
     (u v : WkpSpace volume Ω 2 1 ℝ) :
     robinForm T κ (c • u) v = c * robinForm T κ u v := by
@@ -53,12 +55,14 @@ theorem robinForm_smul_left (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : 
   rw [dirichletForm_comm (c • u) v, dirichletForm_smul_right, dirichletForm_comm v u]
   ring
 
+/-- `robinForm` preserves addition in the second argument. -/
 theorem robinForm_add_right (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ)
     (u v v' : WkpSpace volume Ω 2 1 ℝ) :
     robinForm T κ u (v + v') = robinForm T κ u v + robinForm T κ u v' := by
   simp only [robinForm, map_add, inner_add_right, dirichletForm_add_right]
   ring
 
+/-- `robinForm T κ u (c • v)` equals `c * robinForm T κ u v`. -/
 theorem robinForm_smul_right (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ) (c : ℝ)
     (u v : WkpSpace volume Ω 2 1 ℝ) :
     robinForm T κ u (c • v) = c * robinForm T κ u v := by
@@ -95,6 +99,7 @@ noncomputable def robinBilin (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ :
       rw [Real.norm_eq_abs]
       exact abs_robinForm_le T κ u v)
 
+/-- `robinBilin T κ u v` equals `robinForm T κ u v`. -/
 @[simp] theorem robinBilin_apply (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ) (κ : ℝ)
     (u v : WkpSpace volume Ω 2 1 ℝ) :
     robinBilin T κ u v = robinForm T κ u v := rfl
@@ -149,6 +154,7 @@ noncomputable def robinRHS (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ)
     WkpSpace volume Ω 2 1 ℝ →L[ℝ] ℝ :=
   l2RHS f + traceRHS T g
 
+/-- `robinRHS T f g v` equals `⟪f, v.toLp⟫_ℝ + ⟪g, T v⟫_ℝ`. -/
 theorem robinRHS_apply (T : WkpSpace volume Ω 2 1 ℝ →L[ℝ] Γ)
     (f : Lp ℝ 2 (volume.restrict (Ω : Set E))) (g : Γ)
     (v : WkpSpace volume Ω 2 1 ℝ) : robinRHS T f g v = ⟪f, v.toLp⟫_ℝ + ⟪g, T v⟫_ℝ :=

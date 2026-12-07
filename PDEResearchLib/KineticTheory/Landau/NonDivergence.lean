@@ -25,6 +25,7 @@ namespace KineticTheory.Landau
 
 variable {d : ℕ} {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin d) ℝ
 
 /-! ### Symmetry of the derivative of the kernel -/
@@ -54,6 +55,7 @@ def traceCLM : (Vel d →L[ℝ] Vel d) →L[ℝ] ℝ :=
   ∑ j, (innerSL ℝ (𝔟 j)).comp
     (ContinuousLinearMap.apply ℝ (Vel d) (𝔟 j) : (Vel d →L[ℝ] Vel d) →L[ℝ] Vel d)
 
+/-- `traceCLM (d := d) L` expands as the sum `∑ j, ⟪𝔟 j, L (𝔟 j)⟫`. -/
 theorem traceCLM_apply (L : Vel d →L[ℝ] Vel d) :
     traceCLM (d := d) L = ∑ j, ⟪𝔟 j, L (𝔟 j)⟫ := by
   simp [traceCLM]
@@ -113,11 +115,15 @@ theorem divergence_smul {φ : Vel d → ℝ} {Ψ : Vel d → Vel d} {v : Vel d}
   congr 1
   exact LinearMap.trace_smulRight (fderiv ℝ φ v : Vel d →ₗ[ℝ] ℝ) (Ψ v)
 
+/-- If `F` is differentiable at `v` and `G` is differentiable at `v`, then `divergence (fun x => F
+x - G x) v` equals `divergence F v - divergence G v`. -/
 theorem divergence_sub' {F G : Vel d → Vel d} {v : Vel d} (hF : DifferentiableAt ℝ F v)
     (hG : DifferentiableAt ℝ G v) :
     divergence (fun x => F x - G x) v = divergence F v - divergence G v := by
   simp only [divergence, fderiv_fun_sub hF hG, ContinuousLinearMap.toLinearMap_sub, map_sub]
 
+/-- If `∀ i ∈ S, DifferentiableAt ℝ (F i) v`, then `divergence (fun x => ∑ i ∈ S, F i x) v`
+expands as the sum `∑ i ∈ S, divergence (F i) v`. -/
 theorem divergence_finsetSum {ι : Type*} (S : Finset ι) {F : ι → Vel d → Vel d} {v : Vel d}
     (hF : ∀ i ∈ S, DifferentiableAt ℝ (F i) v) :
     divergence (fun x => ∑ i ∈ S, F i x) v = ∑ i ∈ S, divergence (F i) v := by

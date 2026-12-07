@@ -31,6 +31,7 @@ variable {a f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
 /-- Time reflection `(x, t) ↦ u(x, −t)`. -/
 def timeReflect (u : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ := fun x t => u x (-t)
 
+/-- `timeReflect u x t` equals `u x (-t)`. -/
 @[simp] theorem timeReflect_apply (u : ℝ → ℝ → ℝ) (x t : ℝ) : timeReflect u x t = u x (-t) := rfl
 
 end Hyperbolic

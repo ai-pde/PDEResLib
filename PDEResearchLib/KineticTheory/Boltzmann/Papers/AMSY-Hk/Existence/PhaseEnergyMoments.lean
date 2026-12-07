@@ -12,14 +12,24 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
+/-- Volume measure on the position space. -/
 local notation "ν" => (volume : Measure Position)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
+/-- If `0 ≤ s` and `w ≤ r`, then for almost every `x : Position` with respect to `ν`, for almost
+every `v : V` with respect to `volume`, `(phaseSignGelfandBetween ν hs hr).ι (phaseEnergyTest s r
+n c φ) x v` equals `(c * UnitAddTorus.mFourier n x).re * (bracket v ^ w * φ v)`. -/
 theorem ae_phaseSignGelfand_phaseEnergyTest {s w r : ℝ} (hs : 0 ≤ s) (hr : w ≤ r)
     (n : Λ) (c : ℂ) (φ : S) :
     ∀ᵐ x : Position ∂ν, ∀ᵐ v : V ∂volume,
@@ -40,6 +50,8 @@ theorem ae_phaseSignGelfand_phaseEnergyTest {s w r : ℝ} (hs : 0 ≤ s) (hr : w
 
 set_option maxHeartbeats 620000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(fun x : Position => UnitAddTorus.mFourier (-n) x * ∫ v, ψ v * velocityRepresentative
+(f.component a x) v)` is integrable. -/
 private theorem integrable_spatial_test_moment {m₀ : ℝ≥0} {k : ℝ} (f : WeightedJet 0 m₀ k)
     (a : SpatialDerivative) (n : Λ) (ψ : 𝓢(V, ℂ)) :
     Integrable (fun x : Position => UnitAddTorus.mFourier (-n) x *
@@ -56,6 +68,8 @@ private theorem integrable_spatial_test_moment {m₀ : ℝ≥0} {k : ℝ} (f : W
 
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Pairing with a phase energy test extracts the real part of the selected Fourier component
+moment with its conjugate amplitude. -/
 private theorem inner_phaseEnergyTest_eq_componentMoment {m₀ : ℝ≥0} {s k w r : ℝ}
     (hs : 0 ≤ s) (hr : w ≤ r)
     (f : WeightedJet 0 m₀ k) (hf : f.IsReal) (a : SpatialDerivative)

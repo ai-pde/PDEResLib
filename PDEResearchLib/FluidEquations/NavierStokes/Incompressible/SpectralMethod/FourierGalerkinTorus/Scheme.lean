@@ -55,17 +55,23 @@ theorem projSymbol_eq_ofReal (N : ℕ) (k : d → ℤ) :
     TorusSobolev.projSymbol N k = ((if normSq k ≤ (N : ℝ) ^ 2 then 1 else 0 : ℝ) : ℂ) := by
   unfold TorusSobolev.projSymbol; split_ifs <;> simp
 
+/-- `TorusSobolev.projSymbol N k * TorusSobolev.projSymbol N k` equals `TorusSobolev.projSymbol N
+k`. -/
 theorem projSymbol_mul_self (N : ℕ) (k : d → ℤ) :
     TorusSobolev.projSymbol N k * TorusSobolev.projSymbol N k = TorusSobolev.projSymbol N k := by
   unfold TorusSobolev.projSymbol; split_ifs <;> simp
 
+/-- The complex conjugate of `TorusSobolev.projSymbol N k` equals `TorusSobolev.projSymbol N k`.
+-/
 theorem conj_projSymbol (N : ℕ) (k : d → ℤ) : conj (TorusSobolev.projSymbol N k) =
     TorusSobolev.projSymbol N k := by
   unfold TorusSobolev.projSymbol; split_ifs <;> simp
 
+/-- `proj N (proj N u)` equals `proj N u`. -/
 theorem proj_proj (N : ℕ) (u : VectorField d s) : proj N (proj N u) = proj N u :=
   ext_coeff fun i k => by simp only [coeff_proj, ← mul_assoc, projSymbol_mul_self]
 
+/-- If `t ≤ s`, then `proj N (projSmooth N h u)` equals `projSmooth N h u`. -/
 theorem proj_projSmooth {t : ℝ} (N : ℕ) (h : t ≤ s) (u : VectorField d t) :
     proj N (projSmooth N h u) = projSmooth N h u :=
   ext_coeff fun i k => by simp only [coeff_proj, coeff_projSmooth, ← mul_assoc, projSymbol_mul_self]
@@ -77,12 +83,14 @@ theorem inner_proj_left (N : ℕ) (u v : VectorField d s) : ⟪proj N u, v⟫_�
   simp only [coeff_proj, map_mul, conj_projSymbol]
   ring
 
+/-- The norm of `proj N u` is bounded above by the norm of `u`. -/
 theorem norm_proj_le (N : ℕ) (u : VectorField d s) : ‖proj N u‖ ≤ ‖u‖ := by
   have h1 : ‖(TorusSobolev.proj (d := d) (s := s) N)‖ ≤ 1 :=
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => TorusSobolev.norm_mult_le _ _ x
   show ‖map (TorusSobolev.proj N) u‖ ≤ ‖u‖
   exact (norm_map_le _ u).trans (by nlinarith [norm_nonneg u])
 
+/-- If `t ≤ s` and `x ∈ solenoidal d t`, then `projSmooth N h x` belongs to `solenoidal d s`. -/
 theorem projSmooth_mem_sigma {t : ℝ} (N : ℕ) (h : t ≤ s) {x : VectorField d t}
     (hx : x ∈ solenoidal d t) :
     projSmooth N h x ∈ solenoidal d s := by
@@ -93,6 +101,7 @@ theorem projSmooth_mem_sigma {t : ℝ} (N : ℕ) (h : t ≤ s) {x : VectorField 
   · have := (IsDivFree.proj N hd) k
     simpa only [coeff_projSmooth, coeff_proj] using this
 
+/-- If `x ∈ solenoidal d s`, then `proj N x` belongs to `solenoidal d s`. -/
 theorem proj_mem_sigma (N : ℕ) {x : VectorField d s} (hx : x ∈ solenoidal d s) : proj N x ∈
     solenoidal d s :=
   ⟨hx.1.proj N, hx.2.proj N⟩
@@ -163,12 +172,15 @@ def galSpace (N : ℕ) : Submodule ℝ (VectorField d s) :=
         →L[ℝ] VectorField d s) :
       VectorField d s →ₗ[ℝ] VectorField d s)
 
+/-- `u` belongs to `galSpace d s N` if and only if `u` belongs to `solenoidal d s` and `proj N u`
+equals `u`. -/
 theorem mem_galSpace {N : ℕ} {u : VectorField d s} : u ∈ galSpace d s N ↔ u ∈ solenoidal d s ∧ proj
     N u = u := by
   simp only [galSpace, Submodule.mem_inf, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
     ContinuousLinearMap.coe_restrictScalars', sub_apply, ContinuousLinearMap.id_apply]
   exact and_congr_right fun _ => sub_eq_zero.trans eq_comm
 
+/-- `(galSpace d s N : Set (VectorField d s))` is closed. -/
 theorem isClosed_galSpace (N : ℕ) : IsClosed (galSpace d s N : Set (VectorField d s)) := by
   rw [galSpace, Submodule.coe_inf]
   exact isClosed_solenoidal.inter (ContinuousLinearMap.isClosed_ker _)
@@ -177,11 +189,14 @@ variable (d s) in
 /-- The Galerkin space `V_N` as a type: a real Hilbert space. -/
 abbrev GalSpace (N : ℕ) : Type _ := ↥(galSpace d s N)
 
+/-- `GalSpace d s N` is complete. -/
 instance (N : ℕ) : CompleteSpace (GalSpace d s N) := (isClosed_galSpace N).completeSpace_coe
 
+/-- `(u : VectorField d s)` belongs to `solenoidal d s`. -/
 theorem GalSpace.mem_sigma {N : ℕ} (u : GalSpace d s N) : (u : VectorField d s) ∈ solenoidal d s :=
   (mem_galSpace.1 u.2).1
 
+/-- `proj N (u : VectorField d s)` equals `u`. -/
 theorem GalSpace.proj_eq {N : ℕ} (u : GalSpace d s N) : proj N (u : VectorField d s) = u :=
   (mem_galSpace.1 u.2).2
 
@@ -189,9 +204,11 @@ theorem GalSpace.proj_eq {N : ℕ} (u : GalSpace d s N) : proj N (u : VectorFiel
 def GalSpace.toSol (N : ℕ) : GalSpace d s N →L[ℝ] Solenoidal d s :=
   (galSpace d s N).subtypeL.codRestrict (solenoidal d s) fun u => GalSpace.mem_sigma u
 
+/-- `((GalSpace.toSol N u : Solenoidal d s) : VectorField d s)` equals `u`. -/
 @[simp] theorem GalSpace.coe_toSol {N : ℕ} (u : GalSpace d s N) :
     ((GalSpace.toSol N u : Solenoidal d s) : VectorField d s) = u := rfl
 
+/-- The norm of `GalSpace.toSol N u` equals the norm of `u`. -/
 theorem GalSpace.norm_toSol {N : ℕ} (u : GalSpace d s N) : ‖GalSpace.toSol N u‖ = ‖u‖ := rfl
 
 /-- `P_N u₀ ∈ V_N` for `u₀ ∈ Hˢ_σ`. -/
@@ -213,6 +230,8 @@ def galField (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) (u :
     (ν • laplacian (u : VectorField d s)
       - VectorField.inclusion (show s - 2 ≤ s - 1 by linarith) (leray (drift hs u u)))
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `galField hs ν N u` belongs to `galSpace d s N`.
+-/
 theorem galField_mem (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) (u : Solenoidal d s) :
     galField hs ν N u ∈ galSpace d s N := by
   have hu := mem_solenoidal.mp u.2
@@ -228,6 +247,8 @@ def galFieldG (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ) (u 
     GalSpace d s N :=
   ⟨galField hs ν N (GalSpace.toSol N u), galField_mem hs ν N _⟩
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `(galFieldG hs ν N u : VectorField d s)` equals
+`galField hs ν N (GalSpace.toSol N u)`. -/
 @[simp] theorem coe_galFieldG (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (ν : ℝ) (N : ℕ)
     (u : GalSpace d s N) : (galFieldG hs ν N u : VectorField d s) = galField hs ν N
         (GalSpace.toSol N u) :=

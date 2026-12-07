@@ -13,8 +13,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Local notation for `V × V`. -/
 local notation "P" => V × V
+/-- Local notation for `P × sphere (0 : V) 1`. -/
 local notation "Z" => P × sphere (0 : V) 1
 
 /-- The scalar cancellation bound and the limiting diagonal weak pairing
@@ -122,6 +125,9 @@ theorem tendsto_cutoff_pairing_schwartz
     Real.rpow_add' hr (by linarith : γ + 2 * s ≠ 0), Real.rpow_one]
   ring
 
+/-- Assume `HasAngularTailBound K s C`, `0 ≤ s`, `s < 1`, `0 < γ`, `K.kin` is measurable, and `∀ r
+≥ 0, K.kin r = r ^ γ`. Then the map `fun ε => Cutoff.weakCollision (K.angularTruncation ε) F G G`
+converges to `weakCollision K F G G` along `𝓝[>] 0`. -/
 private theorem tendsto_cutoff_diagonal_schwartz
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : 0 < γ)

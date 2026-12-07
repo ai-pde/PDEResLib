@@ -30,6 +30,8 @@ namespace MacroTr
 open SymCalc PhaseCalc
 
 include Wt in
+/-- Assume `0 ≤ s`, `W` is smooth, and `B.Sibling B'`. Then `B'.projMicro s (freeTransport (B'.FM
+s W))` is jointly smooth. -/
 theorem sm_projMicro_ft_FM {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
     {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     Sm (B'.projMicro s (freeTransport (B'.FM s W))) := by
@@ -54,10 +56,13 @@ theorem integrable_gauss_mul (B' : Background) {s η : ℝ} {g : PhaseFn} (hg : 
   simpa only [one_mul] using h
 
 
+/-- If `T ⊆ T'`, then `√(∑ q ∈ T, (F q).toReal)` is bounded above by `√(∑ q ∈ T', (F q).toReal)`.
+-/
 theorem sqrt_sum_mono {T T' : Finset (MI × MI)} (h : T ⊆ T') (F : MI × MI → ℝ≥0∞) :
     √(∑ q ∈ T, (F q).toReal) ≤ √(∑ q ∈ T', (F q).toReal) :=
   Real.sqrt_le_sqrt (Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ => ENNReal.toReal_nonneg)
 
+/-- If `q ∈ T`, then `√(F q).toReal` is bounded above by `√(∑ q ∈ T, (F q).toReal)`. -/
 theorem sqrt_single_le {T : Finset (MI × MI)} {q : MI × MI} (h : q ∈ T) (F : MI × MI → ℝ≥0∞) :
     √(F q).toReal ≤ √(∑ q ∈ T, (F q).toReal) :=
   Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun q => (F q).toReal)

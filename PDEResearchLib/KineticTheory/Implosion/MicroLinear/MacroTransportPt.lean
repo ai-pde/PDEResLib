@@ -37,17 +37,20 @@ open SymCalc PhaseCalc
 def wT (W : MacroField) (t : Option (Fin 3) × Fin 5) : Vel 3 → ℝ :=
   dXL t.1.toList (FMAux.wc W t.2)
 
+/-- If `W` is smooth, then `wT W t` is smooth. -/
 theorem contDiff_wT {W : MacroField} (hW : ContDiff ℝ ∞ W) (t : Option (Fin 3) × Fin 5) :
     ContDiff ℝ ∞ (wT W t) :=
   contDiff_dXL (FMAux.contDiff_wc hW _) _
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `Gf t (B', s)` is jointly smooth. -/
 theorem sm_Gf (t : Option (Fin 3) × Fin 5) {B' : Background} (hB' : B.Sibling B') {s : ℝ}
     (hs : 0 ≤ s) : Sm (Gf t (B', s)) := by
   obtain ⟨m, hG, -⟩ := gsym_Gf B Wt t
   exact hG.smooth _ ⟨hB', hs⟩
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `B'.projMacro s (Gf t (B', s))` is jointly smooth. -/
 theorem sm_projMacro_Gf (t : Option (Fin 3) × Fin 5) {B' : Background} (hB' : B.Sibling B')
     {s : ℝ} (hs : 0 ≤ s) : Sm (B'.projMacro s (Gf t (B', s))) := by
   have e : B'.projMacro s (Gf t (B', s)) = fun X V => ∑ l, mulX (FMAux.Iv fun Y W =>
@@ -79,12 +82,16 @@ theorem projMacro_ft_FM {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0
 
 /-! ### Derivatives of the coefficients -/
 
+/-- If `u.length ≤ m`, then the absolute value of `Wt.φ X ^ u.length * dXL u (wT W (none, i)) X`
+is bounded above by `√(FMAux.En Wt m (FMAux.wc W i) X)`. -/
 theorem wT_none_le (W : MacroField) (i : Fin 5) {m : ℕ} (X : Vel 3) {u : List (Fin 3)}
     (hu : u.length ≤ m) :
     |Wt.φ X ^ u.length * dXL u (wT W (none, i)) X| ≤ √(FMAux.En Wt m (FMAux.wc W i) X) := by
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (FMAux.le_En Wt _ X hu)
 
+/-- If `u.length + 1 ≤ m`, then the absolute value of `Wt.φ X ^ u.length * dXL u (wT W (some j,
+i)) X` is bounded above by `(Wt.φ X)⁻¹ * √(FMAux.En Wt m (FMAux.wc W i) X)`. -/
 theorem wT_some_le (W : MacroField) (j : Fin 3) (i : Fin 5) {m : ℕ} (X : Vel 3)
     {u : List (Fin 3)} (hu : u.length + 1 ≤ m) :
     |Wt.φ X ^ u.length * dXL u (wT W (some j, i)) X| ≤
@@ -100,11 +107,15 @@ theorem wT_some_le (W : MacroField) (j : Fin 3) (i : Fin 5) {m : ℕ} (X : Vel 3
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (FMAux.le_En Wt _ X (by simp; omega))
 
+/-- `√(FMAux.En Wt m (FMAux.wc W i) X)` is bounded above by `√(∑ i, FMAux.En Wt m (FMAux.wc W i)
+X)`. -/
 theorem sqrt_En_le_sum (W : MacroField) (m : ℕ) (X : Vel 3) (i : Fin 5) :
     √(FMAux.En Wt m (FMAux.wc W i) X) ≤ √(∑ i, FMAux.En Wt m (FMAux.wc W i) X) :=
   Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun i => FMAux.En Wt m (FMAux.wc W i) X)
     (fun _ _ => FMAux.En_nonneg _ _ _ _) (Finset.mem_univ i))
 
+/-- There exists `c : ℝ` such that `c` is positive and for every `X`, `(Wt.φ X)⁻¹` is bounded
+above by `c⁻¹ * (bracket X)⁻¹`. -/
 theorem phi_inv_le : ∃ c : ℝ, 0 < c ∧ ∀ X, (Wt.φ X)⁻¹ ≤ c⁻¹ * (bracket X)⁻¹ := by
   obtain ⟨cφ, Cφ, C1, hcφ, -, hφ⟩ := SpAux.phi_bounds Wt
   refine ⟨cφ, hcφ, fun X => ?_⟩
@@ -355,6 +366,8 @@ theorem Dab_sumK_rest_le {Kf : Option (Fin 3) × Fin 5 → Idx → PhaseFn}
 /-! ### The pointwise bounds for `P_m[V·∇_X F_M]` -/
 
 include Wt in
+/-- Assume `0 ≤ s`, `W` is smooth, and `B.Sibling B'`. Then `(fun X V => ∑ t, mulX (wT W t) (Gf t
+(B', s)) X V)` is jointly smooth. -/
 theorem sm_sum_Gf {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {W : MacroField}
     (hW : ContDiff ℝ ∞ W) : Sm (fun X V => ∑ t, mulX (wT W t) (Gf t (B', s)) X V) := by
   have : ContDiff ℝ ∞ (fun q : Vel 3 × Vel 3 => ∑ t, mulX (wT W t) (Gf t (B', s)) q.1 q.2) :=
@@ -362,6 +375,8 @@ theorem sm_sum_Gf {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s
   exact this
 
 include Wt in
+/-- Assume `0 ≤ s`, `W` is smooth, and `B.Sibling B'`. Then `(fun X V => ∑ t, mulX (wT W t)
+(B'.projMacro s (Gf t (B', s))) X V)` is jointly smooth. -/
 theorem sm_sum_PGf {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {W : MacroField}
     (hW : ContDiff ℝ ∞ W) :
     Sm (fun X V => ∑ t, mulX (wT W t) (B'.projMacro s (Gf t (B', s))) X V) := by

@@ -30,6 +30,8 @@ theorem hasWeakLineDeriv_of_separated_time_tests {T x₀ : ℝ} {f g : ℝ → �
   rw [hηφ] at hs'
   simpa only [fderiv_apply_one_eq_deriv] using hs'
 
+/-- If `0 < T`, then there exists `η : 𝓢(ℝ, ℝ)` such that `η` has compact support and the
+topological support of `η` is contained in `Iio T` and `η 0` equals one. -/
 private theorem exists_time_endpoint_test {T : ℝ} (hT : 0 < T) :
     ∃ η : 𝓢(ℝ, ℝ), HasCompactSupport η ∧ tsupport η ⊆ Iio T ∧ η 0 = 1 := by
   let b : ContDiffBump (0 : ℝ) :=

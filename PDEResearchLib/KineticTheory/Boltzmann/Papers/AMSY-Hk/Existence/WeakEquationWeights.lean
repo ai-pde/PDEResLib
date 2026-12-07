@@ -12,8 +12,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
 set_option synthInstance.maxHeartbeats 150000 in
@@ -30,6 +33,8 @@ theorem WeightedJet.isReal_iff_of_sameTopCoeffs {m₀ : ℝ≥0} {s t k l : ℝ}
     exact hx.symm ▸ hg'
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `f.SameTopCoeffs g`, then for almost every `x : Position` with respect to `volume`,
+`f.perturbation x` agrees with `g.perturbation x` almost everywhere with respect to `volume`. -/
 theorem WeightedJet.ae_perturbation_eq_of_sameTopCoeffs {m₀ : ℝ≥0} {k l : ℝ}
     {f : WeightedJet 0 m₀ k} {g : WeightedJet 0 m₀ l} (h : f.SameTopCoeffs g) :
     ∀ᵐ x : Position ∂volume, f.perturbation x =ᵐ[volume] g.perturbation x := by
@@ -38,6 +43,8 @@ theorem WeightedJet.ae_perturbation_eq_of_sameTopCoeffs {m₀ : ℝ≥0} {k l : 
     fun _ hs => congrArg Complex.re hs
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `f.SameTopCoeffs g`, then `f.HasNonnegativeDensity` if and only if
+`g.HasNonnegativeDensity`. -/
 theorem WeightedJet.hasNonnegativeDensity_iff_of_sameTopCoeffs {m₀ : ℝ≥0} {k l : ℝ}
     {f : WeightedJet 0 m₀ k} {g : WeightedJet 0 m₀ l} (h : f.SameTopCoeffs g) :
     f.HasNonnegativeDensity ↔ g.HasNonnegativeDensity := by
@@ -51,6 +58,7 @@ theorem WeightedJet.hasNonnegativeDensity_iff_of_sameTopCoeffs {m₀ : ℝ≥0} 
     filter_upwards [hx, hxg] with v hv hvg
     simpa only [WeightedJet.density, ← hv] using hvg
 
+/-- If `f.SameTopCoeffs g`, then `f.moment n φ` equals `g.moment n φ`. -/
 private theorem moment_eq_of_sameTopCoeffs {m₀ : ℝ≥0} {k l : ℝ}
     {f : WeightedJet 0 m₀ k} {g : WeightedJet 0 m₀ l} (h : f.SameTopCoeffs g) (n : Λ) (φ : S) :
     f.moment n φ = g.moment n φ :=
@@ -69,6 +77,8 @@ theorem ae_eq_of_top_component_difference_zero {m₀ : ℝ≥0} {k l : ℝ} {ν 
   rw [moment_eq_of_sameTopCoeffs hft, moment_eq_of_sameTopCoeffs hgt]
   exact congrArg (fun z => phaseMomentCLM _ n φ z) ht
 
+/-- Compatible top coefficients give the same collision moments, including the moment with
+Maxwellian partner. -/
 private theorem collisionMoments_eq_of_sameTopCoeffs {K : CollisionKernel 3}
     {s γ k l : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

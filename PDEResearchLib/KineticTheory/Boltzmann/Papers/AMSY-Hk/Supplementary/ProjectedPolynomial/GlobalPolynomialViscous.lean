@@ -13,7 +13,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option synthInstance.maxHeartbeats 150000 in
@@ -24,6 +26,7 @@ def polynomialSourceFunctional {T : ℝ}
     2 * ∫ t in Ioo 0 T, i.time t * (F t i.mode (weightedAdjointModeTest m₀ k i.mode i.velocity)).re
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The real-linear initial-data functional on finite sums of separated adjoint tests. -/
 private def polynomialInitialFunctional {T k : ℝ} {m₀ : ℝ≥0} (f₀ : WeightedJet 0 m₀ k) :
     AdjointTestSpace T →ₗ[ℝ] ℝ :=
   Finsupp.linearCombination ℝ fun i : AdjointSeparatedTest T =>

@@ -23,6 +23,8 @@ namespace Basis
 
 variable {G : GelfandTriple V H} (B : Basis G)
 
+/-- Taking the pivot-space inner product with the `k`th Galerkin vector recovers the corresponding
+coefficient. -/
 theorem inner_approx_w {m : ℕ} (d : Fin m → ℝ) (k : Fin m) :
     ⟪G.ι (B.approx d), G.ι (B.w k)⟫ = d k := by
   rw [B.ι_approx, sum_inner, Finset.sum_eq_single k]

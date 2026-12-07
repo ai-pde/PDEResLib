@@ -20,6 +20,7 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-- The unweighted change of the sum of a function at the two colliding velocities. -/
@@ -27,6 +28,8 @@ def collisionInvariantDefect (ψ : Vel d → ℝ) (x : Z) : ℝ :=
   let p := collisionPair x
   ψ p.2.1 + ψ p.2.2 - (ψ p.1.1 + ψ p.1.2)
 
+/-- `linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) x` equals `(Real.sqrt
+(stdMaxwellian d x.1.1) * Real.sqrt (stdMaxwellian d x.1.2)) * collisionInvariantDefect ψ x`. -/
 private theorem linearizedDifference_sqrtMaxwellian_eq (ψ : Vel d → ℝ) (x : Z) :
     linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) x =
       (Real.sqrt (stdMaxwellian d x.1.1) * Real.sqrt (stdMaxwellian d x.1.2)) *
@@ -44,6 +47,8 @@ private theorem linearizedDifference_sqrtMaxwellian_eq (ψ : Vel d → ℝ) (x :
         (ψ (postVel v vs σ) + ψ (postVelStar v vs σ)) - (a v * a vs) * (ψ v + ψ vs) := by ring
     _ = _ := by rw [balance]; ring
 
+/-- `linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) x` vanishes if and only
+if `collisionInvariantDefect ψ x` vanishes. -/
 private theorem linearizedDifference_sqrtMaxwellian_eq_zero_iff (ψ : Vel d → ℝ) (x : Z) :
     linearizedDifference (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) x = 0 ↔
       collisionInvariantDefect ψ x = 0 := by
@@ -161,19 +166,24 @@ theorem isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
     exact (Measure.measure_pos_of_mem_nhds μ hy).ne' hnull
   exact sub_eq_zero.mp ((linearizedDifference_sqrtMaxwellian_eq_zero_iff ψ x).1 hzeroD)
 
+/-- Simultaneous translation of both incoming velocities, preserving the scattering direction. -/
 private def translateCollision (t : Vel d) (x : Z) : Z :=
   ((x.1.1 + t, x.1.2 + t), x.2)
 
+/-- `postVel (v + t) (vs + t) σ` equals `postVel v vs σ + t`. -/
 private theorem translated_postVel (v vs : Vel d) (σ : Vel d) (t : Vel d) :
     postVel (v + t) (vs + t) σ = postVel v vs σ + t := by
   rw [postVel, postVel, show v + t - (vs + t) = v - vs by abel]
   module
 
+/-- `postVelStar (v + t) (vs + t) σ` equals `postVelStar v vs σ + t`. -/
 private theorem translated_postVelStar (v vs : Vel d) (σ : Vel d) (t : Vel d) :
     postVelStar (v + t) (vs + t) σ = postVelStar v vs σ + t := by
   rw [postVelStar, postVelStar, show v + t - (vs + t) = v - vs by abel]
   module
 
+/-- `smallDisplacementDensity q θ₀ (translateCollision t x)` equals `smallDisplacementDensity q θ₀
+x`. -/
 private theorem smallDisplacementDensity_translateCollision (q θ₀ : ℝ) (t : Vel d) (x : Z) :
     smallDisplacementDensity q θ₀ (translateCollision t x) = smallDisplacementDensity q θ₀ x := by
   rcases x with ⟨⟨v, vs⟩, σ⟩
@@ -184,6 +194,8 @@ private theorem smallDisplacementDensity_translateCollision (q θ₀ : ℝ) (t :
     abel
   simp only [hz, hp]
 
+/-- `collisionInvariantDefect ψ (translateCollision t x)` equals `collisionInvariantDefect (fun v
+=> ψ (v + t)) x`. -/
 private theorem collisionInvariantDefect_translateCollision (ψ : Vel d → ℝ) (t : Vel d) (x : Z) :
     collisionInvariantDefect ψ (translateCollision t x) =
       collisionInvariantDefect (fun v => ψ (v + t)) x := by
@@ -191,6 +203,8 @@ private theorem collisionInvariantDefect_translateCollision (ψ : Vel d → ℝ)
   simp only [collisionInvariantDefect, translateCollision, collisionPair, translated_postVel,
     translated_postVelStar]
 
+/-- `translateCollision t` pushes `(volume.prod volume).prod (sphereMeasure d)` forward to
+`(volume.prod volume).prod (sphereMeasure d)`. -/
 private theorem measurePreserving_translateCollision (t : Vel d) :
     MeasurePreserving (translateCollision t)
       ((volume.prod volume).prod (sphereMeasure d))
@@ -305,6 +319,9 @@ theorem isCollisionInvariant_convolution_of_smallDisplacementDirichletForm_eq_ze
       ∂((volume.prod volume).prod (sphereMeasure d))) = 0
   rw [hh, mul_zero]
 
+/-- Assume `∀ n, IsCollisionInvariant (f n)` and `∀ᵐ v : Vel d ∂volume, Tendsto (fun n => f n v)
+atTop (𝓝 (ψ v))`. Then there exists `p : Vel d → ℝ` such that `p` is a collision invariant and `ψ`
+agrees with `p` almost everywhere with respect to `volume`. -/
 private theorem exists_isCollisionInvariant_of_ae_pointwise_limit
     {f : ℕ → Vel d → ℝ} {ψ : Vel d → ℝ} (hf : ∀ n, IsCollisionInvariant (f n))
     (hlim : ∀ᵐ v : Vel d ∂volume, Tendsto (fun n => f n v) atTop (𝓝 (ψ v))) :

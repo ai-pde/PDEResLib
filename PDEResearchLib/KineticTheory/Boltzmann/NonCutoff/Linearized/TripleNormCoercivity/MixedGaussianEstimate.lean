@@ -12,11 +12,16 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- The unit sphere centered at the origin of `Vel d`. -/
 local notation "S" => sphere (0 : Vel d) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
 
+/-- If `‖σ‖ = 1`, then `⟪postVel v w σ - w, v - postVel v w σ⟫` vanishes. -/
 private theorem postVel_sub_orthogonal_displacement (v w σ : Vel d) (hσ : ‖σ‖ = 1) :
     ⟪postVel v w σ - w, v - postVel v w σ⟫ = 0 := by
   have hA : postVel v w σ - w = (1 / 2 : ℝ) • ((v - w) + ‖v - w‖ • σ) := by
@@ -30,6 +35,8 @@ private theorem postVel_sub_orthogonal_displacement (v w σ : Vel d) (hσ : ‖�
       (norm_nonneg _), hσ, mul_one]
   ring
 
+/-- If `0 ≤ ⟪v - w, σ⟫`, then the norm of `v - postVel v w σ` is bounded above by the norm of
+`postVel v w σ - w`. -/
 private theorem norm_displacement_le_postVel_sub (v w σ : Vel d)
     (h : 0 ≤ ⟪v - w, σ⟫) : ‖v - postVel v w σ‖ ≤ ‖postVel v w σ - w‖ := by
   let z := v - w
@@ -53,6 +60,8 @@ def evenMixedGaussianRemainder (p : P × P) : ℝ :=
   let h := p.1.1 - p.2.1
   (q (x + h) * q (y + h) + q (x - h) * q (y - h)) / 2 - q x * q y
 
+/-- On the forward scattering hemisphere, the even mixed Gaussian remainder has a quadratic
+small-displacement bound with Gaussian decay in the relevant velocities. -/
 private theorem exists_evenMixedGaussianRemainder_bound (dim : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (v w σ : Vel dim), ‖σ‖ = 1 → 0 ≤ ⟪v - w, σ⟫ →
       |evenMixedGaussianRemainder ((v, w), (postVel v w σ, postVelStar v w σ))| ≤
@@ -64,6 +73,9 @@ private theorem exists_evenMixedGaussianRemainder_bound (dim : ℕ) :
     (postVel v w σ) w (v - postVel v w σ) (postVel_sub_orthogonal_displacement v w σ hσ)
     (norm_displacement_le_postVel_sub v w σ hf)
 
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, and `K` is forward supported. Then for
+almost every `x : Z` with respect to `K.collisionMeasure`, `⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫` is
+nonnegative. -/
 private theorem collisionMeasure_ae_forward (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang) (hf : NonCutoff.IsForwardSupported K) :
     ∀ᵐ x : Z ∂K.collisionMeasure, 0 ≤ ⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫ := by
@@ -77,6 +89,7 @@ private theorem collisionMeasure_ae_forward (K : CollisionKernel d)
     simp only [U, CollisionKernel.B, hh, mul_zero, ENNReal.ofReal_zero]
   exact (ae_withDensity_iff (μ := ν) hU).mpr hbase
 
+/-- The norm of `postVelStar v w σ - w` equals the norm of `postVel v w σ - v`. -/
 private theorem postVelStar_displacement_norm (v w σ : Vel d) :
     ‖postVelStar v w σ - w‖ = ‖postVel v w σ - v‖ := by
   rw [postVelStar_sub_self, norm_neg]
@@ -95,13 +108,18 @@ theorem lintegral_collisionPair_reverse_eq (K : CollisionKernel d)
   rw [← lintegral_map hF (continuous_swap.comp continuous_collisionPair).measurable,
     ← map_collisionPair_eq K hk hb, lintegral_map hF continuous_collisionPair.measurable]
 
+/-- The squared partner test weighted by the outgoing Gaussian and by the squared displacement
+truncated at one. -/
 private def mixedGaussianSquare (ρ : ℝ) (g : Vel d → ℝ) (p : P × P) : ℝ≥0∞ :=
   ENNReal.ofReal (min (‖p.2.1 - p.1.1‖ ^ 2) 1 *
     Real.exp (-(ρ * ‖p.2.1‖ ^ 2)) * g p.1.2 ^ 2)
 
+/-- If `g` is measurable, then `mixedGaussianSquare ρ g` is measurable. -/
 private theorem measurable_mixedGaussianSquare (ρ : ℝ) {g : Vel d → ℝ} (hg : Measurable g) :
     Measurable (mixedGaussianSquare ρ g) := by unfold mixedGaussianSquare; fun_prop
 
+/-- The angular tail estimate bounds the integral of the mixed Gaussian square by the weighted
+velocity energy of order $γ+2s$. -/
 private theorem NonCutoff.HasAngularTailBound.exists_lintegral_mixedGaussianSquare_le
     [NeZero d] {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hfwd : IsForwardSupported K) (hd : 2 ≤ d)

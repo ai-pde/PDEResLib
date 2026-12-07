@@ -76,11 +76,15 @@ theorem lineMap_postVel_left_sub (v vs σ : Vel d) (κ : ℝ) :
   rw [← lineMap_apply_one_sub, lineMap_postVel_sub]
   congr 1; ring
 
+/-- The map `fun v => lineMap v (postVel v vs σ) κ` is given pointwise by `fun v => vs +
+smulAddNormSmul (1 - κ / 2) (κ / 2) σ (v - vs)`. -/
 private theorem lineMap_postVel_eq (vs σ : Vel d) (κ : ℝ) :
     (fun v => lineMap v (postVel v vs σ) κ) =
       fun v => vs + smulAddNormSmul (1 - κ / 2) (κ / 2) σ (v - vs) :=
   funext fun v => by rw [← lineMap_postVel_sub, add_sub_cancel]
 
+/-- The map `fun v => lineMap (postVel v vs σ) v κ` is given pointwise by `fun v => vs +
+smulAddNormSmul ((1 + κ) / 2) ((1 - κ) / 2) σ (v - vs)`. -/
 private theorem lineMap_postVel_left_eq (vs σ : Vel d) (κ : ℝ) :
     (fun v => lineMap (postVel v vs σ) v κ) =
       fun v => vs + smulAddNormSmul ((1 + κ) / 2) ((1 - κ) / 2) σ (v - vs) :=
@@ -131,6 +135,8 @@ theorem half_pow_le_det_fderiv_lineMap_postVel_left (hκ : κ ∈ Icc (0 : ℝ) 
 
 /-! ### Comparisons along the segment `[v, v']` -/
 
+/-- If `w ∈ segment ℝ v (postVel v vs σ)`, then there exists `κ ∈ Icc (0 : ℝ) 1` such that `w`
+equals `lineMap v (postVel v vs σ) κ`. -/
 private theorem exists_of_mem_segment {w : Vel d} (hw : w ∈ segment ℝ v (postVel v vs σ)) :
     ∃ κ ∈ Icc (0 : ℝ) 1, w = lineMap v (postVel v vs σ) κ := by
   rw [segment_eq_image_lineMap] at hw
@@ -287,6 +293,7 @@ theorem integral_jacobian_smul_lineMap_postVel_eq {F : Type*} [NormedAddCommGrou
   simp only
   rw [← e, sub_add_cancel]
 
+/-- If `1 / 2 ≤ a`, then `ENNReal.ofReal (a ^ d)⁻¹` is bounded above by `2 ^ d`. -/
 private theorem ofReal_inv_pow_le {a : ℝ} (ha : 1 / 2 ≤ a) :
     ENNReal.ofReal (a ^ d)⁻¹ ≤ 2 ^ d := by
   have h2 : (2 : ℝ≥0∞) ^ d = ENNReal.ofReal (2 ^ d) := by

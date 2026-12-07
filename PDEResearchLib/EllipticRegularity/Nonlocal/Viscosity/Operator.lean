@@ -35,6 +35,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ### The integrands -/
@@ -208,6 +209,7 @@ theorem integral_le_of_le_add {α : Type*} [MeasurableSpace α] {μ : Measure α
 
 /-! ### Second differences and the operators under simple transformations -/
 
+/-- The second difference commutes with pointwise negation. -/
 theorem secondDiff_neg (v : E → ℝ) (x y : E) :
     secondDiff (fun z => -v z) x y = -secondDiff v x y := by
   simp only [secondDiff]; ring
@@ -287,6 +289,7 @@ theorem nonlocalPucciMinus_comp_affine (σ lam Lam : ℝ) (v : E → ℝ) (a : E
 
 /-! ### Weighted integrability -/
 
+/-- The nonlocal weight is strictly positive at every displacement. -/
 theorem weight_pos (σ : ℝ) (y : E) : 0 < (1 + ‖y‖) ^ (-((d : ℝ) + σ)) := by
   have : 0 < 1 + ‖y‖ := by positivity
   exact Real.rpow_pos_of_pos this _

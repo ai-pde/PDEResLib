@@ -19,11 +19,13 @@ namespace Schauder.InvLapAux
 
 variable {n : ℕ}
 
+/-- `((m : ℕ∞) : WithTop ℕ∞)` is bounded above by `∞`. -/
 lemma infty_le (m : ℕ) : ((m : ℕ∞) : WithTop ℕ∞) ≤ ∞ := WithTop.coe_le_coe.2 le_top
 
 /-- `s ↦ exp(i s)`. -/
 noncomputable def Eexp (s : ℝ) : ℂ := Complex.exp ((s : ℂ) * I)
 
+/-- The derivative of `Eexp` at `s` is `Eexp s * I`. -/
 lemma hasDerivAt_Eexp (s : ℝ) : HasDerivAt Eexp (Eexp s * I) s := by
   have h : HasDerivAt (fun s : ℝ => (s : ℂ) * I) (1 * I) s :=
     (hasDerivAt_id s).ofReal_comp.mul_const I
@@ -31,9 +33,11 @@ lemma hasDerivAt_Eexp (s : ℝ) : HasDerivAt Eexp (Eexp s * I) s := by
   rw [one_mul] at h2
   exact h2
 
+/-- `Eexp` is smooth. -/
 lemma contDiff_Eexp : ContDiff ℝ ∞ Eexp :=
   Complex.contDiff_exp.comp (Complex.ofRealCLM.contDiff.mul contDiff_const)
 
+/-- The derivative of order `i` of `Eexp` is given pointwise by `fun s => I ^ i * Eexp s`. -/
 lemma iteratedDeriv_Eexp (i : ℕ) : iteratedDeriv i Eexp = fun s => I ^ i * Eexp s := by
   induction i with
   | zero => funext s; simp
@@ -43,10 +47,13 @@ lemma iteratedDeriv_Eexp (i : ℕ) : iteratedDeriv i Eexp = fun s => I ^ i * Eex
     rw [((hasDerivAt_Eexp s).const_mul (I ^ i)).deriv, pow_succ]
     ring
 
+/-- The norm of `iteratedFDeriv ℝ i Eexp s` equals one. -/
 lemma norm_iteratedFDeriv_Eexp (i : ℕ) (s : ℝ) : ‖iteratedFDeriv ℝ i Eexp s‖ = 1 := by
   rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_Eexp]
   simp [Eexp, Complex.norm_exp_ofReal_mul_I]
 
+/-- If `g` is smooth, then the norm of `iteratedFDeriv ℝ i (g ∘ L) x` is bounded above by
+`‖iteratedFDeriv ℝ i g (L x)‖ * ‖L‖ ^ i`. -/
 lemma norm_iteratedFDeriv_comp_clm_le {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {g : F → G} (hg : ContDiff ℝ ∞ g) (L : E →L[ℝ] F) (x : E) (i : ℕ) :
@@ -58,9 +65,11 @@ lemma norm_iteratedFDeriv_comp_clm_le {E F G : Type*} [NormedAddCommGroup E] [No
 /-- `2π k·`, so that `ek k = Eexp ∘ Rk k`. -/
 noncomputable def Rk (k : Fin (n + 1) → ℤ) : (Fin (n + 1) → ℝ) →L[ℝ] ℝ := (2 * Real.pi) • dotL k
 
+/-- `ek k x` equals `Eexp (Rk k x)`. -/
 lemma ek_eq_Eexp (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) : ek k x = Eexp (Rk k x) := by
   simp [ek, Eexp, Rk]
 
+/-- The norm of `Rk k` is bounded above by `2 * Real.pi * (1 + qn k)`. -/
 lemma norm_Rk_le (k : Fin (n + 1) → ℤ) : ‖Rk k‖ ≤ 2 * Real.pi * (1 + qn k) := by
   unfold Rk
   refine (norm_smul_le (2 * Real.pi) (dotL k)).trans ?_
@@ -141,13 +150,17 @@ theorem contDiff_series_family (A : (Fin (n + 1) → ℤ) → ℝ → ℂ) (hA :
 /-- The Fourier series with coefficients `a`. -/
 noncomputable def S (a : (Fin (n + 1) → ℤ) → ℂ) (x : Fin (n + 1) → ℝ) : ℂ := ∑' k, a k * ek k x
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => a k * ek k x` is
+summable. -/
 lemma summable_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (x : Fin (n + 1) → ℝ) :
     Summable fun k => a k * ek k x :=
   Summable.of_norm (ha.summable_norm.congr fun k => by rw [norm_mul, norm_ek, mul_one])
 
+/-- `S a` is periodic. -/
 lemma isPeriodic_S (a : (Fin (n + 1) → ℤ) → ℂ) : IsPeriodic (S a) := fun m x => by
   simp only [S, isPeriodic_ek _ m x]
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then `S a` is smooth. -/
 lemma contDiff_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : ContDiff ℝ ∞ (S a) := by
   have hb : ∀ i N : ℕ, ∃ C, ∀ k t,
       ‖iteratedDeriv i (fun _ : ℝ => a k) t‖ * (1 + qn k) ^ N ≤ C := by
@@ -169,10 +182,12 @@ lemma contDiff_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : ContDiff ℝ 
 noncomputable def ekD (k : Fin (n + 1) → ℤ) : (Fin (n + 1) → ℝ) →L[ℝ] ℂ :=
   ((2 * Real.pi) • dotL k).smulRight I
 
+/-- `ek k x` equals `Complex.exp (ekD k x)`. -/
 lemma ek_eq_exp_ekD (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     ek k x = Complex.exp (ekD k x) := by
   simp [ek, ekD, Complex.real_smul]
 
+/-- The Fréchet derivative of `ek k` at `x` is `ek k x • ekD k`. -/
 lemma hasFDerivAt_ek (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     HasFDerivAt (ek k) (ek k x • ekD k) x := by
   have h := (ekD k).hasFDerivAt.cexp (x := x)
@@ -180,16 +195,20 @@ lemma hasFDerivAt_ek (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
   rw [he]
   exact h
 
+/-- The norm of `ekD k` is bounded above by `2 * Real.pi * (1 + qn k)`. -/
 lemma norm_ekD_le (k : Fin (n + 1) → ℤ) : ‖ekD k‖ ≤ 2 * Real.pi * (1 + qn k) := by
   unfold ekD
   rw [ContinuousLinearMap.norm_smulRight_apply, Complex.norm_I, mul_one]
   exact norm_Rk_le k
 
+/-- `ekD k (Pi.single j 1)` equals `2 * Real.pi * I * k j`. -/
 lemma ekD_single (k : Fin (n + 1) → ℤ) (j : Fin (n + 1)) :
     ekD k (Pi.single j 1) = 2 * Real.pi * I * k j := by
   simp [ekD, dotL_single, Complex.real_smul]
   ring
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => a k * (2 * Real.pi
+* I * k j)` is a rapidly decreasing coefficient sequence. -/
 lemma RD.mul_ekD {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1)) :
     RD fun k => a k * (2 * Real.pi * I * k j) := by
   refine ha.mul (D := 2 * Real.pi) (p := 1) fun k => ?_
@@ -199,6 +218,8 @@ lemma RD.mul_ekD {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1
   rw [this, mul_one]
   exact norm_ekD_le k
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the Fréchet derivative of `S a` at
+`x` is `(∑' k, a k • (ek k x • ekD k))`. -/
 lemma hasFDerivAt_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (x : Fin (n + 1) → ℝ) :
     HasFDerivAt (S a) (∑' k, a k • (ek k x • ekD k)) x := by
   have hu : Summable fun k => ‖a k‖ * (2 * Real.pi * (1 + qn k)) := by
@@ -211,6 +232,8 @@ lemma hasFDerivAt_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (x : Fin (n 
   gcongr
   exact norm_ekD_le k
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => a k • (ek k x •
+ekD k)` is summable. -/
 lemma summable_derivS {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (x : Fin (n + 1) → ℝ) :
     Summable fun k => a k • (ek k x • ekD k) := by
   refine Summable.of_norm_bounded ((ha.summable_mul 1).mul_left (2 * Real.pi)) fun k => ?_
@@ -219,6 +242,8 @@ lemma summable_derivS {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (x : Fin (
         gcongr; exact norm_ekD_le k
     _ = _ := by ring
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the partial derivative of `S a` in
+direction `j` equals `S fun k => a k * (2 * Real.pi * I * k j)`. -/
 lemma pd_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1)) :
     pd j (S a) = S fun k => a k * (2 * Real.pi * I * k j) := by
   funext x
@@ -231,6 +256,8 @@ lemma pd_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1)) :
     smul_eq_mul, S]
   congr 1; funext k; ring
 
+/-- If `f` is differentiable, then the partial derivative of `fun x => (f x).re` in direction `j`
+is given pointwise by `fun x => (pd j f x).re`. -/
 lemma pd_re {f : (Fin (n + 1) → ℝ) → ℂ} (hf : Differentiable ℝ f) (j : Fin (n + 1)) :
     pd j (fun x => (f x).re) = fun x => (pd j f x).re := by
   funext x
@@ -240,10 +267,16 @@ lemma pd_re {f : (Fin (n + 1) → ℝ) → ℂ} (hf : Differentiable ℝ f) (j :
   rw [this, h.fderiv]
   simp
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the partial derivative of `fun x =>
+(S a x).re` in direction `j` is given pointwise by `fun x => (S (fun k => a k * (2 * Real.pi * I *
+k j)) x).re`. -/
 lemma pd_re_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (j : Fin (n + 1)) :
     pd j (fun x => (S a x).re) = fun x => (S (fun k => a k * (2 * Real.pi * I * k j)) x).re := by
   rw [pd_re ((contDiff_S ha).differentiable (by simp)), pd_S ha]
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the Laplacian of `fun x => (S a
+x).re` is given pointwise by `fun x => (S (fun k => a k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ))
+x).re`. -/
 lemma lap_re_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) :
     lap (fun x => (S a x).re)
       = fun x => (S (fun k => a k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)) x).re := by
@@ -264,9 +297,13 @@ lemma lap_re_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) :
   rw [Complex.I_sq]
   ring
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => a k * cfac k` is a
+rapidly decreasing coefficient sequence. -/
 lemma RD.mul_cfac {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : RD fun k => a k * cfac k :=
   ha.mul (D := 1) (p := 0) fun k => by simpa using norm_cfac_le k
 
+/-- If `a` is a rapidly decreasing coefficient sequence and `a 0 = 0`, then `∫ x, (S a x).re ∂(vol
+(Fin (n + 1)))` vanishes. -/
 lemma integral_re_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (h0 : a 0 = 0) :
     ∫ x, (S a x).re ∂(vol (Fin (n + 1))) = 0 := by
   have hb := ha.mul_cfac
@@ -283,10 +320,13 @@ lemma integral_re_S {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (h0 : a 0 = 
   rw [he]
   exact h
 
+/-- `ccos 0 x` equals one. -/
 lemma ccos_zero (x : Fin (n + 1) → ℝ) : ccos 0 x = 1 := by simp [ccos, dotL_apply]
 
+/-- `csin 0 x` vanishes. -/
 lemma csin_zero (x : Fin (n + 1) → ℝ) : csin 0 x = 0 := by simp [csin, dotL_apply]
 
+/-- If `∫ x, g x ∂(vol (Fin (n + 1))) = 0`, then `ghat g 0` vanishes. -/
 lemma ghat_zero {g : (Fin (n + 1) → ℝ) → ℝ} (h0 : ∫ x, g x ∂(vol (Fin (n + 1))) = 0) :
     ghat g 0 = 0 := by
   simp [ghat, cC, sC, ccos_zero, csin_zero, h0]
@@ -321,6 +361,8 @@ open ConvexIntegration
 
 variable {G : ℝ → (Fin (n + 1) → ℝ) → ℝ}
 
+/-- If `G` is smooth and periodic, then the derivative of `fun s => cC (G s) k` at `t` is `cC (dt
+G t) k`. -/
 lemma hasDerivAt_cC (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (t : ℝ) :
     HasDerivAt (fun s => cC (G s) k) (cC (dt G t) k) t := by
   have hH : IsSmoothPeriodic fun t x => G t x * ccos k x :=
@@ -331,6 +373,8 @@ lemma hasDerivAt_cC (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (t : ℝ
   simp only [hdt] at h
   exact h
 
+/-- If `G` is smooth and periodic, then the derivative of `fun s => sC (G s) k` at `t` is `sC (dt
+G t) k`. -/
 lemma hasDerivAt_sC (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (t : ℝ) :
     HasDerivAt (fun s => sC (G s) k) (sC (dt G t) k) t := by
   have hH : IsSmoothPeriodic fun t x => G t x * csin k x :=
@@ -345,12 +389,16 @@ lemma hasDerivAt_sC (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (t : ℝ
 noncomputable def Acoef (G : ℝ → (Fin (n + 1) → ℝ) → ℝ) (k : Fin (n + 1) → ℤ) (t : ℝ) : ℂ :=
   ghat (G t) k * cfac k
 
+/-- If `G` is smooth and periodic, then the derivative of `Acoef G k` at `t` is `Acoef (dt G) k
+t`. -/
 lemma hasDerivAt_Acoef (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (t : ℝ) :
     HasDerivAt (Acoef G k) (Acoef (dt G) k t) t := by
   have h := ((hasDerivAt_cC hG k t).ofReal_comp.sub
     ((hasDerivAt_sC hG k t).ofReal_comp.mul_const I)).mul_const (cfac k)
   exact h
 
+/-- If `G` is smooth and periodic, then the derivative of order `i` of `Acoef G k` equals `Acoef
+(dt^[i] G) k`. -/
 lemma iteratedDeriv_Acoef (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (i : ℕ) :
     iteratedDeriv i (Acoef G k) = Acoef (dt^[i] G) k := by
   induction i with
@@ -360,15 +408,21 @@ lemma iteratedDeriv_Acoef (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) (i
     funext t
     exact (hasDerivAt_Acoef (isSmoothPeriodic_dt_iter hG i) k t).deriv
 
+/-- If `G` is smooth and periodic, then `Acoef G k` is smooth. -/
 lemma contDiff_Acoef (hG : IsSmoothPeriodic G) (k : Fin (n + 1) → ℤ) :
     ContDiff ℝ ∞ (Acoef G k) := by
   refine contDiff_of_differentiable_iteratedDeriv fun m _ => ?_
   rw [iteratedDeriv_Acoef hG]
   exact fun t => (hasDerivAt_Acoef (isSmoothPeriodic_dt_iter hG m) k t).differentiableAt
 
+/-- If `G` is smooth and periodic, then the map `fun k => Acoef G k t` is a rapidly decreasing
+coefficient sequence. -/
 lemma RD_Acoef (hG : IsSmoothPeriodic G) (t : ℝ) : RD fun k => Acoef G k t :=
   (RD_ghat (hG.contDiff_slice t) (hG.periodic t)).mul_cfac
 
+/-- If `G` is smooth and periodic and `∀ t, t ∉ Icc a b → G t = 0`, then there exists `C` such
+that for every `k t`, `‖iteratedDeriv i (Acoef G k) t‖ * (1 + qn k) ^ N` is bounded above by `C`.
+-/
 lemma bound_Acoef (hG : IsSmoothPeriodic G) {a b : ℝ} (hsupp : ∀ t, t ∉ Icc a b → G t = 0)
     (i N : ℕ) : ∃ C, ∀ k t, ‖iteratedDeriv i (Acoef G k) t‖ * (1 + qn k) ^ N ≤ C := by
   have hGi := isSmoothPeriodic_dt_iter hG i

@@ -67,6 +67,7 @@ namespace HasDerivBound
 
 variable {f g : Vel d → ℝ} {z : Vel d} {a b A B : ℝ}
 
+/-- Pointwise multiplication combines value and derivative bounds by the product rule. -/
 theorem mul (hf : HasDerivBound f z a A) (hg : HasDerivBound g z b B) :
     HasDerivBound (fun x => f x * g x) z (a * b) (a * B + b * A) := by
   obtain ⟨Df, hDf, hfa, hfA⟩ := hf
@@ -79,6 +80,7 @@ theorem mul (hf : HasDerivBound f z a A) (hg : HasDerivBound g z b B) :
     rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
     exact add_le_add (mul_le_mul hfa hgB (norm_nonneg _) ha) (mul_le_mul hgb hfA (norm_nonneg _) hb)
 
+/-- Multiplication by a scalar scales the value and derivative bounds by its absolute value. -/
 theorem const_mul (hf : HasDerivBound f z a A) (c : ℝ) :
     HasDerivBound (fun x => c * f x) z (|c| * a) (|c| * A) := by
   obtain ⟨Df, hDf, hfa, hfA⟩ := hf
@@ -86,6 +88,7 @@ theorem const_mul (hf : HasDerivBound f z a A) (c : ℝ) :
   · rw [abs_mul]; exact mul_le_mul_of_nonneg_left hfa (abs_nonneg _)
   · rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul_of_nonneg_left hfA (abs_nonneg _)
 
+/-- Addition combines value and derivative bounds by summing their respective constants. -/
 theorem add (hf : HasDerivBound f z a A) (hg : HasDerivBound g z b B) :
     HasDerivBound (fun x => f x + g x) z (a + b) (A + B) := by
   obtain ⟨Df, hDf, hfa, hfA⟩ := hf
@@ -93,15 +96,20 @@ theorem add (hf : HasDerivBound f z a A) (hg : HasDerivBound g z b B) :
   exact ⟨_, hDf.add hDg, (abs_add_le _ _).trans (add_le_add hfa hgb),
     (norm_add_le _ _).trans (add_le_add hfA hgB)⟩
 
+/-- A constant function has value bound `|c|` and derivative bound zero at every point. -/
 theorem const (c : ℝ) (z : Vel d) : HasDerivBound (fun _ : Vel d => c) z |c| 0 :=
   ⟨0, hasFDerivAt_const c z, le_rfl, by simp⟩
 
+/-- The inner product with a fixed vector has value bound `‖z‖ * ‖v‖` and derivative norm at most
+`‖v‖`. -/
 theorem inner_right (v z : Vel d) : HasDerivBound (fun x : Vel d => ⟪x, v⟫) z (‖z‖ * ‖v‖) ‖v‖ := by
   refine ⟨(innerSL ℝ v), ?_, abs_real_inner_le_norm _ _, by rw [innerSL_apply_norm]⟩
   have e : (fun x : Vel d => ⟪x, v⟫) = ⇑(innerSL ℝ v) :=
     funext fun x => by rw [innerSL_apply_apply, real_inner_comm]
   rw [e]; exact (innerSL ℝ v).hasFDerivAt
 
+/-- The real power of the norm satisfies the stated pointwise value and first-derivative bounds
+away from zero. -/
 theorem norm_rpow {z : Vel d} (hz : z ≠ 0) (p : ℝ) :
     HasDerivBound (fun x : Vel d => ‖x‖ ^ p) z (‖z‖ ^ p) (|p| * ‖z‖ ^ (p - 1)) := by
   obtain ⟨D, hD, hDn⟩ := hasFDerivAt_norm_rpow_of_ne hz p
@@ -112,6 +120,7 @@ end HasDerivBound
 /-- The constant in `|D²Φ(z)| ≤ K_γ |z|^γ`. -/
 def hessConst (γ : ℝ) : ℝ := |γ + 2| * (1 + |γ|) + (|γ| + 1) + |γ| * (3 + |γ - 2|) + (1 + |γ|)
 
+/-- `hessConst γ` is nonnegative. -/
 theorem hessConst_nonneg (γ : ℝ) : 0 ≤ hessConst γ := by unfold hessConst; positivity
 
 /-- **Second derivative of the kernel** (pointwise, away from `0`): for each `k`, the map
@@ -197,6 +206,7 @@ theorem hasFDerivAt_kernelDeriv_apply {z : Vel d} (hz : z ≠ 0) (e k : Vel d) :
           |γ| * (3 + |γ - 2|) * P * E * Kk) + (1 + |γ|) * P * E * Kk := by gcongr
     _ = hessConst γ * P * E * Kk := by unfold hessConst; ring
 
+/-- If `z ≠ 0`, then `fun x => kernelDeriv γ x e` is differentiable at `z`. -/
 theorem differentiableAt_kernelDeriv {z : Vel d} (hz : z ≠ 0) (e : Vel d) :
     DifferentiableAt ℝ (fun x => kernelDeriv γ x e) z := by
   have hn : ‖z‖ ≠ 0 := norm_ne_zero_iff.2 hz
@@ -238,6 +248,7 @@ theorem norm_fderiv_kernelDeriv_le {z : Vel d} (hz : z ≠ 0) (e : Vel d) :
 /-- The Lipschitz constant of `DΦ`. -/
 def lipConst (γ : ℝ) : ℝ := (|γ + 2| + |γ| + 2) + hessConst γ
 
+/-- `lipConst γ` is nonnegative. -/
 theorem lipConst_nonneg (γ : ℝ) : 0 ≤ lipConst γ := by
   unfold lipConst; have := hessConst_nonneg γ; positivity
 
@@ -297,6 +308,8 @@ theorem norm_kernelDeriv_sub_le (hγ : 0 ≤ γ) (a b e : Vel d) :
 
 /-! ### Differentiation of `∫ f(w) DΦ(x − w) e dw` -/
 
+/-- Assume `0 ≤ γ`, `f` is almost everywhere strongly measurable, and `fun w => (1 + ‖w‖) ^ (γ +
+2) * f w` is integrable. Then `fun w => f w • kernelDeriv γ (x - w) e` is integrable. -/
 theorem integrable_smul_kernelDeriv_clm (hγ : 0 ≤ γ) {f : Vel d → ℝ} (hf : AEStronglyMeasurable f)
     (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w) (x e : Vel d) :
     Integrable fun w => f w • kernelDeriv γ (x - w) e := by

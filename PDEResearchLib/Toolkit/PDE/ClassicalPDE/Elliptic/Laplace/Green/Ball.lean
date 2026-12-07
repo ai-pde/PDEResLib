@@ -80,11 +80,14 @@ def poissonKernel (R : ℝ) (x y : E) : ℝ :=
     ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R * ‖x - y‖ ^ finrank ℝ E)
 
 omit [FiniteDimensional ℝ E] in
+/-- `corrector R (0 : E) y` equals `fundamentalSolutionRadial E R`. -/
 theorem corrector_zero (R : ℝ) (y : E) :
     corrector R (0 : E) y = fundamentalSolutionRadial E R := by
   simp [corrector]
 
 omit [FiniteDimensional ℝ E] in
+/-- If `x ≠ 0`, then `corrector R x y` equals `fundamentalSolution ((‖x‖ / R) • (y - inversion 0 R
+x))`. -/
 theorem corrector_of_ne (R : ℝ) {x : E} (hx : x ≠ 0) (y : E) :
     corrector R x y = fundamentalSolution ((‖x‖ / R) • (y - inversion 0 R x)) := by
   simp [corrector, hx]
@@ -149,6 +152,7 @@ otherwise. -/
 def correctorDomain (R : ℝ) (x : E) : Set E := {y | x = 0 ∨ y ≠ inversion 0 R x}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `correctorDomain R x` is open. -/
 theorem isOpen_correctorDomain (R : ℝ) (x : E) : IsOpen (correctorDomain R x) := by
   by_cases hx : x = 0
   · have : correctorDomain R x = univ := eq_univ_of_forall fun y => Or.inl hx
@@ -158,6 +162,8 @@ theorem isOpen_correctorDomain (R : ℝ) (x : E) : IsOpen (correctorDomain R x) 
     rw [this]; exact isOpen_ne
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `0 < R` and `x ∈ ball (0 : E) R`, then `closedBall (0 : E) R` is contained in
+`correctorDomain R x`. -/
 theorem closedBall_subset_correctorDomain {R : ℝ} (hR : 0 < R) {x : E}
     (hx : x ∈ ball (0 : E) R) : closedBall (0 : E) R ⊆ correctorDomain R x := by
   intro y hy
@@ -234,6 +240,7 @@ theorem gradient_corrector_of_ne (R : ℝ) {x : E} (hx : x ≠ 0) {y : E} (hy : 
 /-! ### The normal derivative of the Green function is the Poisson kernel -/
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `x ∈ ball (0 : E) R` and `y ∈ sphere (0 : E) R`, then `y` differs from `x`. -/
 theorem ne_of_mem_ball_of_mem_sphere {R : ℝ} {x y : E} (hx : x ∈ ball (0 : E) R)
     (hy : y ∈ sphere (0 : E) R) : y ≠ x := by
   intro h
@@ -418,6 +425,8 @@ theorem poissonKernel_pos {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ ball (0 : E
   unfold poissonKernel
   positivity
 
+/-- Assume `0 < R`, `x ∈ ball (0 : E) R`, and `y ∈ sphere (0 : E) R`. Then `poissonKernel R x y`
+is nonnegative. -/
 theorem poissonKernel_nonneg {R : ℝ} (hR : 0 < R) {x : E} (hx : x ∈ ball (0 : E) R) {y : E}
     (hy : y ∈ sphere (0 : E) R) : 0 ≤ poissonKernel R x y := (poissonKernel_pos hR hx hy).le
 

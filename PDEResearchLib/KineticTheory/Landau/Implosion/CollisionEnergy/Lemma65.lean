@@ -58,6 +58,7 @@ open KineticTheory.Implosion.PhaseEmbedding (Idx ed)
 /-- `m = ρ̄_s M₁^{1/2}` (the second argument of `N` in `L_M g = N(m, g) + N(g, m)`). -/
 def mm (B' : Background) (s : ℝ) : PhaseFn := fun X V => B'.rhoS s X * √(B'.M1 s X V)
 
+/-- `mm B' s` equals `mulX (fun X => B'.Cs s X ^ 3) (B'.basis 0 s)`. -/
 theorem mm_eq_mulX (B' : Background) (s : ℝ) :
     mm B' s = mulX (fun X => B'.Cs s X ^ 3) (B'.basis 0 s) := by
   funext X V
@@ -362,14 +363,18 @@ end Landau
 
 /-! ### Real-valued pointwise factors -/
 
+/-- Assume `0 ≤ γ`, `0 < c`, and `h` is a Schwartz function. Then `sigmaLocSq γ c u h` is finite.
+-/
 theorem sigmaLocSq_ne_top (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {h : Vel 3 → ℝ}
     (hh : IsSchwartzFn h) : sigmaLocSq γ c u h ≠ ⊤ :=
   ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (landauDissNormSq_lt_top hγ (isSchwartzFn_ref hh hc.ne' u)).ne
 
+/-- `sigmaLoc γ c u h ^ 2` equals `(sigmaLocSq γ c u h).toReal`. -/
 theorem sigmaLoc_sq (c : ℝ) (u : Vel 3) (h : Vel 3 → ℝ) :
     sigmaLoc γ c u h ^ 2 = (sigmaLocSq γ c u h).toReal := Real.sq_sqrt ENNReal.toReal_nonneg
 
+/-- `sigmaLoc γ c u h` is nonnegative. -/
 theorem sigmaLoc_nonneg (c : ℝ) (u : Vel 3) (h : Vel 3 → ℝ) : 0 ≤ sigmaLoc γ c u h :=
   Real.sqrt_nonneg _
 
@@ -438,6 +443,9 @@ theorem sigma_mm_factor (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTr
 def low (α β : MI) : Finset (MI × MI) :=
   (miPairs (α.abs + β.abs)).filter fun p => p.1.abs + p.2.abs < α.abs + β.abs
 
+/-- If `q ∈ leibnizPairs α β`, then `q.1` belongs to `miPairs (α.abs + β.abs)` and `q.2` belongs
+to `miPairs (α.abs + β.abs)` and if `q.1` differs from `(α, β)`, then `q.1` belongs to `low α β`
+and if `q.2` differs from `(α, β)`, then `q.2` belongs to `low α β`. -/
 theorem mem_leibniz {α β : MI} {q : (MI × MI) × (MI × MI)} (hq : q ∈ leibnizPairs α β) :
     q.1 ∈ miPairs (α.abs + β.abs) ∧ q.2 ∈ miPairs (α.abs + β.abs) ∧
       (q.1 ≠ (α, β) → q.1 ∈ low α β) ∧ (q.2 ≠ (α, β) → q.2 ∈ low α β) := by
@@ -490,6 +498,8 @@ theorem mul_sum_mul_le_and_le {ι : Type*} (T : Finset ι) {x : ι → ℝ} {y A
       _ ≤ M * (A * (S + y ^ 2)) := by gcongr
       _ = _ := by ring
 
+/-- If `F` is jointly smooth and `G` is jointly smooth, then `B'.Dab Wt s α β (fun Y W => F Y W +
+G Y W) X V` equals `B'.Dab Wt s α β F X V + B'.Dab Wt s α β G X V`. -/
 theorem Dab_add' (B' : Background) (Wt : SpatialWeight) (s : ℝ) {F G : PhaseFn} (hF : Sm F)
     (hG : Sm G) (α β : MI) (X V : Vel 3) :
     B'.Dab Wt s α β (fun Y W => F Y W + G Y W) X V =
@@ -809,6 +819,9 @@ theorem YLam_projMacro_le (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : Landau
 
 /-! ### Integration in `X` -/
 
+/-- Assume `0 ≤ γ`, `∀ X, IsSchwartzFn (G X)`, `LandauCoercive γ`, and `LandauTrilinear γ`. Then
+`∫⁻ X, ENNReal.ofReal (bracket X ^ η * (sigmaLocSq γ (B'.Cs s X) (B'.Ubar X) (G X)).toReal)`
+equals `B'.YLamNormSq (landau γ hγ hc ht) s η G`. -/
 theorem lintegral_sigma_eq (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTrilinear γ)
     (B' : Background) (s η : ℝ) {G : PhaseFn} (hGS : ∀ X, IsSchwartzFn (G X)) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η * (sigmaLocSq γ (B'.Cs s X) (B'.Ubar X) (G X)).toReal) =
@@ -818,6 +831,8 @@ theorem lintegral_sigma_eq (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : Landa
   rw [sigmaNormSq_landau, ENNReal.ofReal_mul (Real.rpow_nonneg (bracket_pos X).le _),
     ENNReal.ofReal_toReal (sigmaLocSq_ne_top hγ (B'.Cs_pos s X) _ (hGS X))]
 
+/-- If `0 ≤ γ` and `G` is jointly smooth, then the map `fun X => bracket X ^ η * (sigmaLocSq γ
+(B'.Cs s X) (B'.Ubar X) (G X)).toReal` is measurable. -/
 theorem measurable_sigma (hγ : 0 ≤ γ) (B' : Background) (s η : ℝ) {G : PhaseFn} (hG : Sm G) :
     Measurable fun X => bracket X ^ η * (sigmaLocSq γ (B'.Cs s X) (B'.Ubar X) (G X)).toReal :=
   (continuous_bracket_rpow η).measurable.mul
@@ -832,6 +847,9 @@ theorem integral_sigma_eq (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : Landau
       have := bracket_pos X; positivity)
     (measurable_sigma hγ B' s η hG).aestronglyMeasurable, lintegral_sigma_eq hγ hc ht B' s η hGS]
 
+/-- Assume `0 ≤ γ`, `G` is jointly smooth, `∀ X, IsSchwartzFn (G X)`, `B'.YLamNormSq (landau γ hγ
+hc ht) s η G ≠ ⊤`, `LandauCoercive γ`, and `LandauTrilinear γ`. Then `fun X => bracket X ^ η *
+(sigmaLocSq γ (B'.Cs s X) (B'.Ubar X) (G X)) .toReal` is integrable. -/
 theorem integrable_sigma (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTrilinear γ)
     (B' : Background) (s η : ℝ) {G : PhaseFn} (hG : Sm G) (hGS : ∀ X, IsSchwartzFn (G X))
     (hfin : B'.YLamNormSq (landau γ hγ hc ht) s η G ≠ ⊤) :

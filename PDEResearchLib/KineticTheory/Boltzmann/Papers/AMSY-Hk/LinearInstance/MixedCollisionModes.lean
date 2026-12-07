@@ -12,7 +12,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- Integer frequency vectors for spatial Fourier modes on the three-torus. -/
 private abbrev Modes := Fin 3 → ℤ
 
 set_option maxHeartbeats 650000 in

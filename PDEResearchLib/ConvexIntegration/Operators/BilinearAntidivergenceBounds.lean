@@ -36,27 +36,34 @@ noncomputable def c1Norm (f : (Fin d → ℝ) → ℝ) : ℝ :=
 noncomputable def c2Norm (f : (Fin d → ℝ) → ℝ) : ℝ :=
   c1Norm f + ∑ i, ∑ k, supNorm (pd i (pd k f))
 
+/-- `c1Norm f` is nonnegative. -/
 theorem c1Norm_nonneg (f : (Fin d → ℝ) → ℝ) : 0 ≤ c1Norm f :=
   add_nonneg (supNorm_nonneg _) (Finset.sum_nonneg fun _ _ => supNorm_nonneg _)
 
+/-- `c2Norm f` is nonnegative. -/
 theorem c2Norm_nonneg (f : (Fin d → ℝ) → ℝ) : 0 ≤ c2Norm f :=
   add_nonneg (c1Norm_nonneg _) (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
     supNorm_nonneg _)
 
+/-- The supremum norm of `f` is bounded above by `c1Norm f`. -/
 theorem supNorm_le_c1Norm (f : (Fin d → ℝ) → ℝ) : supNorm f ≤ c1Norm f :=
   le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => supNorm_nonneg _)
 
+/-- `∑ i, supNorm (pd i f)` is bounded above by `c1Norm f`. -/
 theorem sum_supNorm_pd_le_c1Norm (f : (Fin d → ℝ) → ℝ) : ∑ i, supNorm (pd i f) ≤ c1Norm f :=
   le_add_of_nonneg_left (supNorm_nonneg _)
 
+/-- The supremum norm of `pd i f` is bounded above by `c1Norm f`. -/
 theorem supNorm_pd_le_c1Norm (f : (Fin d → ℝ) → ℝ) (i : Fin d) : supNorm (pd i f) ≤ c1Norm f :=
   (Finset.single_le_sum (fun k _ => supNorm_nonneg (pd k f)) (Finset.mem_univ i)).trans
     (sum_supNorm_pd_le_c1Norm f)
 
+/-- `c1Norm f` is bounded above by `c2Norm f`. -/
 theorem c1Norm_le_c2Norm (f : (Fin d → ℝ) → ℝ) : c1Norm f ≤ c2Norm f :=
   le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
     supNorm_nonneg _)
 
+/-- `∑ k, supNorm (pd i (pd k f))` is bounded above by `c2Norm f`. -/
 theorem sum_supNorm_pd_pd_le_c2Norm (f : (Fin d → ℝ) → ℝ) (i : Fin d) :
     ∑ k, supNorm (pd i (pd k f)) ≤ c2Norm f :=
   ((Finset.single_le_sum (fun i' _ => Finset.sum_nonneg fun k _ => supNorm_nonneg (pd i' (pd k f)))
@@ -80,6 +87,8 @@ theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hb : BddAbo
   have : (fun x => supNorm φ * F x) = supNorm φ • F := by funext x; simp
   rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (supNorm_nonneg φ)]
 
+/-- If `φ` is periodic and `φ` is continuous, then the $L^{p}$ seminorm of `fun x => φ x * F x`
+for `vol (Fin d)` is bounded above by `ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d))`. -/
 theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ)
     (hc : Continuous φ) (p : ℝ≥0∞) :
     eLpNorm (fun x => φ x * F x) p (vol (Fin d))

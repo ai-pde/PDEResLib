@@ -403,10 +403,12 @@ theorem dXL_slice_Dab (B' : Background) (Wt : SpatialWeight) (s : ℝ) {g : Phas
   simp only [mulX, Dab, miabs_add, miabs_cnt, pow_add]
   ring
 
+/-- `B'.Vring s X (B'.Ubar X + B'.Cs s X • w)` equals `w`. -/
 theorem Vring_affine (B' : Background) (s : ℝ) (X w : Vel 3) :
     B'.Vring s X (B'.Ubar X + B'.Cs s X • w) = w := by
   simp only [Vring, add_sub_cancel_left, smul_smul, inv_mul_cancel₀ (B'.Cs_pos s X).ne', one_smul]
 
+/-- `√(B'.M1 s X (B'.Ubar X + B'.Cs s X • w))` equals `√((B'.Cs s X)⁻¹ ^ 3) * √(mu w)`. -/
 theorem sqrtM1_affine (B' : Background) (s : ℝ) (X w : Vel 3) :
     √(B'.M1 s X (B'.Ubar X + B'.Cs s X • w)) = √((B'.Cs s X)⁻¹ ^ 3) * √(mu w) := by
   rw [B'.M1_eq_mu, Vring_affine, Real.sqrt_mul (by have := B'.Cs_pos s X; positivity)]
@@ -442,13 +444,17 @@ theorem isSchwartzFn_Dab_reg (B' : Background) (Wt : SpatialWeight) (s : ℝ) {�
     funext w; simp only [Dab, add_comm (B'.Cs s X • w)]
   rw [← e]; exact h2
 
+/-- `(fun _ : Vel 3 => (0 : ℝ))` is a Schwartz function. -/
 theorem isSchwartzFn_zero : IsSchwartzFn (fun _ : Vel 3 => (0 : ℝ)) := ⟨0, rfl⟩
 
+/-- If `f` is a Schwartz function and `g` is a Schwartz function, then the map `fun w => f w + g
+w` is a Schwartz function. -/
 theorem isSchwartzFn_add {f g : Vel 3 → ℝ} (hf : IsSchwartzFn f) (hg : IsSchwartzFn g) :
     IsSchwartzFn (fun w => f w + g w) := by
   obtain ⟨φ, rfl⟩ := hf; obtain ⟨ψ, rfl⟩ := hg
   exact ⟨φ + ψ, rfl⟩
 
+/-- If `∀ i, IsSchwartzFn (f i)`, then `(fun w => ∑ i ∈ S, f i w)` is a Schwartz function. -/
 theorem isSchwartzFn_sum {ι : Type*} (S : Finset ι) {f : ι → Vel 3 → ℝ}
     (hf : ∀ i, IsSchwartzFn (f i)) : IsSchwartzFn (fun w => ∑ i ∈ S, f i w) := by
   classical
@@ -482,6 +488,7 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- `(y ^ (1 / 2 : ℝ)) ^ (2 : ℝ)` equals `y`. -/
 theorem ennreal_sqrt_sq (y : ℝ≥0∞) : (y ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = y := by
   rw [← ENNReal.rpow_mul]; norm_num
 
@@ -548,6 +555,7 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- `B'.Cs s X ^ (γ + 6) * (B'.Cs s X)⁻¹ ^ 3` equals `B'.Cs s X ^ (γ + 3)`. -/
 theorem Cs_rpow_split (B' : Background) (s γ : ℝ) (X : Vel 3) :
     B'.Cs s X ^ (γ + 6) * (B'.Cs s X)⁻¹ ^ 3 = B'.Cs s X ^ (γ + 3) := by
   have hC := B'.Cs_pos s X
@@ -649,11 +657,13 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- `B'.Vring s X` is continuous. -/
 theorem continuous_Vring_slice (B' : Background) (s : ℝ) (X : Vel 3) :
     Continuous (B'.Vring s X) := by
   unfold Vring
   fun_prop
 
+/-- `B'.Cs s X ^ 3 * B'.Cs s X ^ (γ + 3)` equals `B'.Cs s X ^ (γ + 6)`. -/
 theorem Cs_three_mul (B' : Background) (s γ : ℝ) (X : Vel 3) :
     B'.Cs s X ^ 3 * B'.Cs s X ^ (γ + 3) = B'.Cs s X ^ (γ + 6) := by
   have hC := B'.Cs_pos s X
@@ -760,6 +770,8 @@ namespace FMAux
 
 open PhaseCalc
 
+/-- The squared coefficient is bounded by the local collision dissipation with the stated cutoff
+and Maxwellian constants. -/
 theorem coef_sigma_single (B' : Background) (Q : CollisionOperator) (s : ℝ) (X : Vel 3)
     (g χ : Vel 3 → ℝ) (hgS : IsSchwartzFn (fun w => g (B'.Ubar X + B'.Cs s X • w)))
     (hgc : Continuous g) (hχc : Continuous χ) {Kχ : ℝ} {m : ℕ}
@@ -774,6 +786,7 @@ theorem coef_sigma_single (B' : Background) (Q : CollisionOperator) (s : ℝ) (X
     (fun _ => hgS) (fun _ => hgc) (fun _ => hχc) (fun _ => hχ) hCg0 hCg hMμ
   simpa using h
 
+/-- `B'.sigmaNormSq Q s X (fun _ => 0)` vanishes. -/
 theorem sigma_zero (B' : Background) (Q : CollisionOperator) (s : ℝ) (X : Vel 3) :
     B'.sigmaNormSq Q s X (fun _ => 0) = 0 := by
   have h := Q.dissNormSq_smul 0 (fun _ : Vel 3 => (0 : ℝ))

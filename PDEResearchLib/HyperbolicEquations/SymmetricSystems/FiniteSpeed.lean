@@ -67,17 +67,22 @@ namespace FiniteSpeed
 /-- The derivative of the cutoff profile. -/
 def ψ' : ℝ → ℝ := deriv expNegInvGlue
 
+/-- The derivative of `expNegInvGlue` at `s` is `ψ' s`. -/
 lemma hasDerivAt_ψ (s : ℝ) : HasDerivAt expNegInvGlue (ψ' s) s :=
   ((expNegInvGlue.contDiff (n := 1)).differentiable one_ne_zero).differentiableAt.hasDerivAt
 
+/-- `expNegInvGlue` is continuous. -/
 @[fun_prop] lemma continuous_ψ : Continuous expNegInvGlue :=
   (expNegInvGlue.contDiff (n := 0)).continuous
 
+/-- `ψ'` is continuous. -/
 @[fun_prop] lemma continuous_ψ' : Continuous ψ' :=
   (expNegInvGlue.contDiff (n := 1)).continuous_deriv le_rfl
 
+/-- `ψ' s` is nonnegative. -/
 lemma ψ'_nonneg (s : ℝ) : 0 ≤ ψ' s := expNegInvGlue.monotone.deriv_nonneg
 
+/-- If `s ≤ 0`, then `ψ' s` vanishes. -/
 lemma ψ'_eq_zero {s : ℝ} (hs : s ≤ 0) : ψ' s = 0 := by
   refine IsLocalMin.deriv_eq_zero (Filter.Eventually.of_forall fun y => ?_)
   rw [expNegInvGlue.zero_of_nonpos hs]
@@ -85,15 +90,22 @@ lemma ψ'_eq_zero {s : ℝ} (hs : s ≤ 0) : ψ' s = 0 := by
 
 /-! ### Generic lemmas -/
 
+/-- If `f` is continuous on `Icc 0 T ×ˢ univ` and `t ∈ Icc 0 T`, then the map `fun x => f (t, x)`
+is continuous. -/
 lemma continuous_slice {F : Type*} [TopologicalSpace F] {f : ℝ × Sp n → F} {T t : ℝ}
     (hf : ContinuousOn f (Icc 0 T ×ˢ univ)) (ht : t ∈ Icc 0 T) : Continuous fun x => f (t, x) :=
   hf.comp_continuous (continuous_const.prodMk continuous_id) fun x => ⟨ht, mem_univ x⟩
 
+/-- If `f` is continuous on `Icc 0 T ×ˢ univ`, then `fun t => f (t, x)` is continuous on `Icc 0
+T`. -/
 lemma continuousOn_tslice {F : Type*} [TopologicalSpace F] {f : ℝ × Sp n → F} {T : ℝ}
     (hf : ContinuousOn f (Icc 0 T ×ˢ univ)) (x : Sp n) :
     ContinuousOn (fun t => f (t, x)) (Icc 0 T) :=
   hf.comp (continuous_id.prodMk continuous_const).continuousOn fun _ ht => ⟨ht, mem_univ x⟩
 
+/-- If `f` is continuous on `Icc 0 T ×ˢ univ` and `∀ t ∈ Icc 0 T, ∀ x, R < ‖x - x₀‖ → f (t, x) =
+0`, then there exists `C` such that for every `t ∈ Icc 0 T`, for every `x`, the norm of `f (t, x)`
+is bounded above by `(Metric.closedBall x₀ R).indicator (fun _ => C) x`. -/
 lemma exists_bound {f : ℝ × Sp n → ℝ} {x₀ : Sp n} {R T : ℝ}
     (hf : ContinuousOn f (Icc 0 T ×ˢ univ))
     (hz : ∀ t ∈ Icc 0 T, ∀ x, R < ‖x - x₀‖ → f (t, x) = 0) :
@@ -106,16 +118,20 @@ lemma exists_bound {f : ℝ × Sp n → ℝ} {x₀ : Sp n} {R T : ℝ}
   · rw [indicator_of_mem hx]; exact hC _ ⟨ht, hx⟩
   · rw [indicator_of_notMem hx, hz t ht x (by simpa [dist_eq_norm] using hx), norm_zero]
 
+/-- `(Metric.closedBall x₀ R).indicator fun _ => C` is integrable. -/
 lemma integrable_indicator_closedBall (x₀ : Sp n) (R C : ℝ) :
     Integrable ((Metric.closedBall x₀ R).indicator fun _ => C) :=
   (integrableOn_const measure_closedBall_lt_top.ne).integrable_indicator
     Metric.isClosed_closedBall.measurableSet
 
+/-- If `h` is continuous and `∀ x, R < ‖x - x₀‖ → h x = 0`, then `h` is integrable. -/
 lemma integrable_of_vanish {F : Type*} [NormedAddCommGroup F] {h : Sp n → F} {x₀ : Sp n} {R : ℝ}
     (hc : Continuous h) (hz : ∀ x, R < ‖x - x₀‖ → h x = 0) : Integrable h :=
   hc.integrable_of_hasCompactSupport (HasCompactSupport.intro (isCompact_closedBall x₀ R)
     fun x hx => hz x (by simpa [dist_eq_norm] using hx))
 
+/-- Assume `∀ x, HasLineDerivAt ℝ F (F' x) x v`, `F` is integrable, and `F'` is integrable. Then
+`∫ x, F' x` vanishes. -/
 lemma integral_lineDeriv_eq_zero {F F' : Sp n → ℝ} {v : Sp n}
     (hF : ∀ x, HasLineDerivAt ℝ F (F' x) x v) (hFi : Integrable F) (hF'i : Integrable F') :
     ∫ x, F' x = 0 := by
@@ -187,39 +203,66 @@ lemma speed_bound {A : Fin n → ℝ → Sp n → E →L[ℝ] E} {x₀ : Sp n} {
 /-- The hypotheses of `eq_zero_on_cone`, bundled. -/
 structure Hyp (A : Fin n → ℝ → Sp n → E →L[ℝ] E) (B : ℝ → Sp n → E →L[ℝ] E)
     (U Ut : ℝ → Sp n → E) (x₀ : Sp n) (R c T : ℝ) : Prop where
+  /-- `c` is nonnegative. -/
   hc : 0 ≤ c
+  /-- `T` is nonnegative. -/
   hT : 0 ≤ T
+  /-- `c * T` is bounded above by `R`. -/
   hcT : c * T ≤ R
+  /-- For every `t ∈ Icc 0 T`, `U t` is differentiable. -/
   hUx : ∀ t ∈ Icc 0 T, Differentiable ℝ (U t)
+  /-- For every `t ∈ Icc 0 T`, for every `x`, the derivative of the map `fun τ => U τ x` within
+  `Icc 0 T` at `t` is `Ut t x`. -/
   hUt : ∀ t ∈ Icc 0 T, ∀ x, HasDerivWithinAt (fun τ => U τ x) (Ut t x) (Icc 0 T) t
+  /-- `(fun p : ℝ × Sp n => U p.1 p.2)` is continuous on `Icc 0 T ×ˢ univ`. -/
   hcU : ContinuousOn (fun p : ℝ × Sp n => U p.1 p.2) (Icc 0 T ×ˢ univ)
+  /-- `(fun p : ℝ × Sp n => Ut p.1 p.2)` is continuous on `Icc 0 T ×ˢ univ`. -/
   hcUt : ContinuousOn (fun p : ℝ × Sp n => Ut p.1 p.2) (Icc 0 T ×ˢ univ)
+  /-- `(fun p : ℝ × Sp n => fderiv ℝ (U p.1) p.2)` is continuous on `Icc 0 T ×ˢ univ`. -/
   hcDU : ContinuousOn (fun p : ℝ × Sp n => fderiv ℝ (U p.1) p.2) (Icc 0 T ×ˢ univ)
+  /-- For every `k`, for every `t ∈ Icc 0 T`, `A k t` is differentiable. -/
   hAx : ∀ k, ∀ t ∈ Icc 0 T, Differentiable ℝ (A k t)
+  /-- For every `k`, `(fun p : ℝ × Sp n => A k p.1 p.2)` is continuous on `Icc 0 T ×ˢ univ`. -/
   hcA : ∀ k, ContinuousOn (fun p : ℝ × Sp n => A k p.1 p.2) (Icc 0 T ×ˢ univ)
+  /-- For every `k`, `(fun p : ℝ × Sp n => fderiv ℝ (A k p.1) p.2)` is continuous on `Icc 0 T ×ˢ
+  univ`. -/
   hcDA : ∀ k, ContinuousOn (fun p : ℝ × Sp n => fderiv ℝ (A k p.1) p.2) (Icc 0 T ×ˢ univ)
+  /-- `(fun p : ℝ × Sp n => B p.1 p.2)` is continuous on `Icc 0 T ×ˢ univ`. -/
   hcB : ContinuousOn (fun p : ℝ × Sp n => B p.1 p.2) (Icc 0 T ×ˢ univ)
+  /-- For every `k t x`, for every `ξ η : E`, `⟪A k t x ξ, η⟫` equals `⟪ξ, A k t x η⟫`. -/
   hsym : ∀ k t x, ∀ ξ η : E, ⟪A k t x ξ, η⟫ = ⟪ξ, A k t x η⟫
+  /-- For every `p ∈ cone x₀ R c T`, for every `ν : Sp n`, if the norm of `ν` is bounded above by
+  `1`, then for every `ξ : E`, the absolute value of `∑ k, ν k * ⟪A k p.1 p.2 ξ, ξ⟫` is bounded
+  above by `c * ‖ξ‖ ^ 2`. -/
   hspeed : ∀ p ∈ cone x₀ R c T, ∀ ν : Sp n, ‖ν‖ ≤ 1 → ∀ ξ : E,
     |∑ k, ν k * ⟪A k p.1 p.2 ξ, ξ⟫| ≤ c * ‖ξ‖ ^ 2
+  /-- For every `p ∈ cone x₀ R c T`, `Ut p.1 p.2 + ∑ k, A k p.1 p.2 (fderiv ℝ (U p.1) p.2
+  (EuclideanSpace.single k 1)) + B p.1 p.2 (U p.1 p.2)` vanishes. -/
   heq : ∀ p ∈ cone x₀ R c T,
     Ut p.1 p.2 + ∑ k, A k p.1 p.2 (fderiv ℝ (U p.1) p.2 (EuclideanSpace.single k 1)) +
       B p.1 p.2 (U p.1 p.2) = 0
+  /-- For every `x : Sp n`, if the norm of `x - x₀` is bounded above by `R`, then `U 0 x`
+  vanishes. -/
   h0 : ∀ x : Sp n, ‖x - x₀‖ ≤ R → U 0 x = 0
 
 /-- The argument `ρ(t)² − ‖x − x₀‖²` of the cutoff, `ρ(t) = R − c t`. -/
 def sArg (x₀ : Sp n) (R c t : ℝ) (x : Sp n) : ℝ := (R - c * t) ^ 2 - ‖x - x₀‖ ^ 2
 
+/-- `fun p : ℝ × Sp n => sArg x₀ R c p.1 p.2` is continuous. -/
 @[fun_prop] lemma continuous_sArg (x₀ : Sp n) (R c : ℝ) :
     Continuous fun p : ℝ × Sp n => sArg x₀ R c p.1 p.2 := by
   unfold sArg; fun_prop
 
+/-- Assume `0 ≤ c`, `c * T ≤ R`, `t ≤ T`, and `0 < sArg x₀ R c t x`. Then the norm of `x - x₀` is
+strictly less than `R - c * t`. -/
 lemma lt_of_sArg_pos {x₀ x : Sp n} {R c t T : ℝ} (hc : 0 ≤ c) (hcT : c * T ≤ R) (ht : t ≤ T)
     (h : 0 < sArg x₀ R c t x) : ‖x - x₀‖ < R - c * t := by
   unfold sArg at h
   have : 0 ≤ R - c * t := by nlinarith
   exact (pow_lt_pow_iff_left₀ (norm_nonneg _) this two_ne_zero).1 (by linarith)
 
+/-- Assume `0 ≤ c`, `c * T ≤ R`, `t ∈ Icc 0 T`, and `R < ‖x - x₀‖`. Then `sArg x₀ R c t x` is
+negative. -/
 lemma sArg_neg {x₀ x : Sp n} {R c t T : ℝ} (hc : 0 ≤ c) (hcT : c * T ≤ R) (ht : t ∈ Icc 0 T)
     (h : R < ‖x - x₀‖) : sArg x₀ R c t x < 0 := by
   unfold sArg
@@ -251,6 +294,8 @@ def dflux (A : Fin n → ℝ → Sp n → E →L[ℝ] E) (U : ℝ → Sp n → E
     expNegInvGlue (sArg x₀ R c t x) * (⟪fderiv ℝ (A k t) x (ebasis k) (U t x), U t x⟫ +
       2 * ⟪A k t x (fderiv ℝ (U t) x (ebasis k)), U t x⟫)
 
+/-- If the derivative of `fun τ => U τ x` at `t` is `Ut t x`, then the derivative of `fun τ =>
+dens U x₀ R c τ x` at `t` is `ddens U Ut x₀ R c t x`. -/
 lemma hasDerivAt_dens {U Ut : ℝ → Sp n → E} {x₀ x : Sp n} {R c t : ℝ}
     (hU : HasDerivAt (fun τ => U τ x) (Ut t x) t) :
     HasDerivAt (fun τ => dens U x₀ R c τ x) (ddens U Ut x₀ R c t x) t := by
@@ -264,6 +309,9 @@ lemma hasDerivAt_dens {U Ut : ℝ → Sp n → E} {x₀ x : Sp n} {R c t : ℝ}
     ring
   exact ((hasDerivAt_ψ _).comp t hs).mul hU.norm_sq
 
+/-- Assume `∀ ξ η : E, ⟪A k t x ξ, η⟫ = ⟪ξ, A k t x η⟫`, `U t` is differentiable at `x`, and `A k
+t` is differentiable at `x`. Then the derivative of `flux A U x₀ R c t k` along `x` at `ebasis k`
+is `dflux A U x₀ R c t k x`. -/
 lemma hasLineDerivAt_flux {A : Fin n → ℝ → Sp n → E →L[ℝ] E} {U : ℝ → Sp n → E}
     {x₀ x : Sp n} {R c t : ℝ} {k : Fin n}
     (hsym : ∀ ξ η : E, ⟪A k t x ξ, η⟫ = ⟪ξ, A k t x η⟫)
@@ -293,6 +341,7 @@ lemma hasLineDerivAt_flux {A : Fin n → ℝ → Sp n → E →L[ℝ] E} {U : �
     real_inner_comm ((A k t x) (fderiv ℝ (U t) x (ebasis k))) (U t x)]
   ring
 
+/-- `sArg x₀ R c t` is continuous. -/
 @[fun_prop] lemma continuous_sArg' (x₀ : Sp n) (R c t : ℝ) : Continuous (sArg x₀ R c t) := by
   unfold sArg; fun_prop
 
@@ -304,6 +353,8 @@ def lowOp (A : Fin n → ℝ → Sp n → E →L[ℝ] E) (B : ℝ → Sp n → E
 variable {A : Fin n → ℝ → Sp n → E →L[ℝ] E} {B : ℝ → Sp n → E →L[ℝ] E} {U Ut : ℝ → Sp n → E}
   {x₀ : Sp n} {R c T : ℝ}
 
+/-- If `Hyp A B U Ut x₀ R c T`, then `(fun p : ℝ × Sp n => lowOp A B p.1 p.2)` is continuous on
+`Icc 0 T ×ˢ univ`. -/
 lemma continuousOn_lowOp (H : Hyp A B U Ut x₀ R c T) :
     ContinuousOn (fun p : ℝ × Sp n => lowOp A B p.1 p.2) (Icc 0 T ×ˢ univ) :=
   (continuousOn_finsetSum _ fun k _ => (H.hcDA k).clm_apply continuousOn_const).sub
@@ -362,6 +413,9 @@ lemma pointwise (H : Hyp A B U Ut x₀ R c T) {M t : ℝ} {x : Sp n} (ht : t ∈
         2 * ⟪A k t x (fderiv ℝ (U t) x (ebasis k)), U t x⟫) ≤ M * ‖U t x‖ ^ 2)
       (expNegInvGlue.nonneg (sArg x₀ R c t x))]
 
+/-- Assume `t ∈ Icc 0 T`, `R < ‖x - x₀‖`, and `Hyp A B U Ut x₀ R c T`. Then `dens U x₀ R c t x`
+vanishes and `ddens U Ut x₀ R c t x` vanishes and `(∀ k, flux A U x₀ R c t k x = 0)` and for every
+`k`, `dflux A U x₀ R c t k x` vanishes. -/
 lemma vanish (H : Hyp A B U Ut x₀ R c T) {t : ℝ} {x : Sp n} (ht : t ∈ Icc 0 T)
     (hx : R < ‖x - x₀‖) :
     dens U x₀ R c t x = 0 ∧ ddens U Ut x₀ R c t x = 0 ∧ (∀ k, flux A U x₀ R c t k x = 0) ∧
@@ -369,6 +423,9 @@ lemma vanish (H : Hyp A B U Ut x₀ R c T) {t : ℝ} {x : Sp n} (ht : t ∈ Icc 
   have hs := (sArg_neg H.hc H.hcT ht hx).le
   simp [dens, ddens, flux, dflux, expNegInvGlue.zero_of_nonpos hs, ψ'_eq_zero hs]
 
+/-- If `t ∈ Icc 0 T` and `Hyp A B U Ut x₀ R c T`, then `dens U x₀ R c t` is continuous and `ddens
+U Ut x₀ R c t` is continuous and `(∀ k, Continuous (flux A U x₀ R c t k))` and for every `k`,
+`dflux A U x₀ R c t k` is continuous. -/
 lemma continuous_all (H : Hyp A B U Ut x₀ R c T) {t : ℝ} (ht : t ∈ Icc 0 T) :
     Continuous (dens U x₀ R c t) ∧ Continuous (ddens U Ut x₀ R c t) ∧
       (∀ k, Continuous (flux A U x₀ R c t k)) ∧ ∀ k, Continuous (dflux A U x₀ R c t k) := by
@@ -384,14 +441,20 @@ lemma continuous_all (H : Hyp A B U Ut x₀ R c T) {t : ℝ} (ht : t ∈ Icc 0 T
     have hDA : Continuous fun x => fderiv ℝ (A k t) x := continuous_slice (H.hcDA k) ht
     unfold dflux; fun_prop
 
+/-- If `Hyp A B U Ut x₀ R c T`, then `(fun p : ℝ × Sp n => dens U x₀ R c p.1 p.2)` is continuous
+on `Icc 0 T ×ˢ univ`. -/
 lemma continuousOn_dens (H : Hyp A B U Ut x₀ R c T) :
     ContinuousOn (fun p : ℝ × Sp n => dens U x₀ R c p.1 p.2) (Icc 0 T ×ˢ univ) := by
   have := H.hcU; unfold dens; fun_prop
 
+/-- If `Hyp A B U Ut x₀ R c T`, then `(fun p : ℝ × Sp n => ddens U Ut x₀ R c p.1 p.2)` is
+continuous on `Icc 0 T ×ˢ univ`. -/
 lemma continuousOn_ddens (H : Hyp A B U Ut x₀ R c T) :
     ContinuousOn (fun p : ℝ × Sp n => ddens U Ut x₀ R c p.1 p.2) (Icc 0 T ×ˢ univ) := by
   have := H.hcU; have := H.hcUt; unfold ddens; fun_prop
 
+/-- If `t ∈ Ioo 0 T` and `Hyp A B U Ut x₀ R c T`, then `ddens U Ut x₀ R c t` is integrable and the
+derivative of `(fun τ => ∫ x, dens U x₀ R c τ x)` at `t` is `(∫ x, ddens U Ut x₀ R c t x)`. -/
 lemma energy_hasDerivAt (H : Hyp A B U Ut x₀ R c T) {t : ℝ} (ht : t ∈ Ioo 0 T) :
     Integrable (ddens U Ut x₀ R c t) ∧
       HasDerivAt (fun τ => ∫ x, dens U x₀ R c τ x) (∫ x, ddens U Ut x₀ R c t x) t := by
@@ -407,6 +470,8 @@ lemma energy_hasDerivAt (H : Hyp A B U Ut x₀ R c T) {t : ℝ} (ht : t ∈ Ioo 
     (Eventually.of_forall fun x τ hτ => hasDerivAt_dens
       ((H.hUt τ (Ioo_subset_Icc_self hτ) x).hasDerivAt (Icc_mem_nhds hτ.1 hτ.2)))
 
+/-- Assume `t ∈ Ioo 0 T`, `∀ p ∈ cone x₀ R c T, ‖lowOp A B p.1 p.2‖ ≤ M`, and `Hyp A B U Ut x₀ R c
+T`. Then `∫ x, ddens U Ut x₀ R c t x` is bounded above by `M * ∫ x, dens U x₀ R c t x`. -/
 lemma energy_deriv_le (H : Hyp A B U Ut x₀ R c T) {M t : ℝ} (ht : t ∈ Ioo 0 T)
     (hM : ∀ p ∈ cone x₀ R c T, ‖lowOp A B p.1 p.2‖ ≤ M) :
     ∫ x, ddens U Ut x₀ R c t x ≤ M * ∫ x, dens U x₀ R c t x := by
@@ -431,6 +496,8 @@ lemma energy_deriv_le (H : Hyp A B U Ut x₀ R c T) {M t : ℝ} (ht : t ∈ Ioo 
           fun x => pointwise H ht' fun hp => hM (t, x) hp
     _ = M * ∫ x, dens U x₀ R c t x := integral_const_mul _ _
 
+/-- If `Hyp A B U Ut x₀ R c T`, then for every `t ∈ Icc 0 T`, `∫ x, dens U x₀ R c t x` vanishes.
+-/
 lemma energy_eq_zero (H : Hyp A B U Ut x₀ R c T) :
     ∀ t ∈ Icc 0 T, ∫ x, dens U x₀ R c t x = 0 := by
   obtain ⟨M, hM⟩ := (isCompact_Icc.prod (isCompact_closedBall x₀ R)).exists_bound_of_continuousOn

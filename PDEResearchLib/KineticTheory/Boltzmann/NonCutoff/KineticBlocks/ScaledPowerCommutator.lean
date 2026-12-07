@@ -18,9 +18,12 @@ namespace PDEResLib
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V]
 
+/-- Local notation for `Module.finrank ℝ V`. -/
 local notation "d" => Module.finrank ℝ V
 
 -- The three regimes of He, Proposition 2.2(ii).
+/-- Local notation for `ite ((b : ℝ) < 1) ((N : ℝ) ^ (-(b : ℝ))) (ite ((b : ℝ) = 1) ((N : ℝ)⁻¹ *
+Real.sqrt (1 + Real.log N)) ((N : ℝ)⁻¹))`. -/
 local notation "powerRate" b:arg N:arg =>
   ite ((b : ℝ) < 1) ((N : ℝ) ^ (-(b : ℝ)))
     (ite ((b : ℝ) = 1) ((N : ℝ)⁻¹ * Real.sqrt (1 + Real.log N)) ((N : ℝ)⁻¹))

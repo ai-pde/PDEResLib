@@ -28,6 +28,7 @@ namespace PeriodicDivergence
 
 variable {n : ℕ}
 
+/-- Real coordinate vectors with `n + 1` entries. -/
 local notation "ℝⁿ⁺¹" => Fin (n + 1) → ℝ
 
 /-- `f` is `1`-periodic in every coordinate direction. -/

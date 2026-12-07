@@ -29,10 +29,13 @@ def collisionVelocityCutoff (χ : Besov.Cutoff (Vel d)) (k j : ℕ) (v : Vel d) 
   else if k + 5 ≤ j then χ.low (j + 2) v - χ.low (j - 4) v
   else χ.low (k + 6) v
 
+/-- If `n ≤ k`, then `(2 : ℝ) ^ (k - n) * 2 ^ n` equals `2 ^ k`. -/
 private theorem dyadic_pow_sub_eq {k n : ℕ} (h : n ≤ k) :
     (2 : ℝ) ^ (k - n) * 2 ^ n = 2 ^ k := by
   rw [← pow_add, Nat.sub_add_cancel h]
 
+/-- Assume `5 ≤ n`, `(2 : ℝ) ^ n / 8 ≤ ‖w‖`, and `‖w‖ ≤ 4 * (2 : ℝ) ^ n`. Then `χ.low (n + 2) w -
+χ.low (n - 4) w` equals one. -/
 private theorem cutoff_annulus_eq_one (χ : Besov.Cutoff (Vel d)) {n : ℕ} (hn : 5 ≤ n)
     {w : Vel d} (hl : (2 : ℝ) ^ n / 8 ≤ ‖w‖) (hu : ‖w‖ ≤ 4 * (2 : ℝ) ^ n) :
     χ.low (n + 2) w - χ.low (n - 4) w = 1 := by
@@ -44,6 +47,8 @@ private theorem cutoff_annulus_eq_one (χ : Besov.Cutoff (Vel d)) {n : ℕ} (hn 
     linarith
   rw [χ.low_eq_zero h', sub_zero]
 
+/-- Assume `χ.block k u ≠ 0`, `χ.block j w ≠ 0`, `‖u‖ / 2 ≤ ‖z‖`, and `‖z‖ ≤ ‖u‖`. Then
+`collisionVelocityCutoff χ k j (w + z)` equals one. -/
 private theorem cutoff_add_eq_one (χ : Besov.Cutoff (Vel d)) {k j : ℕ}
     {u w : Vel d} (hk : χ.block k u ≠ 0) (hj : χ.block j w ≠ 0)
     {z : Vel d} (hz₁ : ‖u‖ / 2 ≤ ‖z‖) (hz₂ : ‖z‖ ≤ ‖u‖) :

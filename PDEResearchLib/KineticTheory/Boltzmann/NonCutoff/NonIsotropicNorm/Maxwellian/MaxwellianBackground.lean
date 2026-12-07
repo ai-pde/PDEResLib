@@ -16,6 +16,9 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
 
+/-- If `M` is integrable and `∀ w, 0 ≤ M w`, then the nonnegative extended-real value of `(∫ w, M
+w * ‖translationDiffSymbol (-w) z‖ ^ 2)` is the integral `∫⁻ w, ENNReal.ofReal (M w) *
+ENNReal.ofReal (‖translationDiffSymbol (-w) z‖ ^ 2)`. -/
 private theorem ofReal_integral_mul_translationDiffSymbol_sq_eq {M : Vel d → ℝ}
     (hM : Integrable M) (hM₀ : ∀ w, 0 ≤ M w) (z : Vel d) :
     ENNReal.ofReal (∫ w, M w * ‖translationDiffSymbol (-w) z‖ ^ 2) =
@@ -28,6 +31,8 @@ private theorem ofReal_integral_mul_translationDiffSymbol_sq_eq {M : Vel d → �
       ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ h₀)
     _ = _ := lintegral_congr fun w => ENNReal.ofReal_mul (hM₀ w)
 
+/-- `‖u‖ ^ 2 + ‖v‖ ^ 2 - 2 * ((p : ℂ) * v * conj u).re` equals `p * ‖u - v‖ ^ 2 + (1 - p) * (‖u‖ ^
+2 + ‖v‖ ^ 2)`. -/
 private theorem fourier_quadratic_eq (p : ℝ) (u v : ℂ) :
     ‖u‖ ^ 2 + ‖v‖ ^ 2 - 2 * ((p : ℂ) * v * conj u).re =
       p * ‖u - v‖ ^ 2 + (1 - p) * (‖u‖ ^ 2 + ‖v‖ ^ 2) := by
@@ -36,6 +41,8 @@ private theorem fourier_quadratic_eq (p : ℝ) (u v : ℂ) :
     Complex.ofReal_im]
   ring
 
+/-- If `0 ≤ p` and `p ≤ 1`, then the squared norm of `u - v` is bounded above by `2 * (‖u‖ ^ 2 +
+‖v‖ ^ 2 - 2 * ((p : ℂ) * v * conj u).re)`. -/
 private theorem norm_sub_sq_le_two_mul_fourier_quadratic {p : ℝ} (h₀ : 0 ≤ p) (h₁ : p ≤ 1)
     (u v : ℂ) :
     ‖u - v‖ ^ 2 ≤ 2 * (‖u‖ ^ 2 + ‖v‖ ^ 2 - 2 * ((p : ℂ) * v * conj u).re) := by
@@ -200,6 +207,8 @@ theorem HasAngularTailBound.collisionDifferenceEnergyWith_le_maxwellian_add_four
     htail.measurable_ang continuous_maxwellian.measurable
     (maxwellian_nonneg zero_le_one zero_le_one) hgc.measurable ε) 4
 
+/-- If `0 < b` and `0 ≤ x`, then `(b / (1 + b)) * min x 1` is bounded above by `1 - Real.exp (-(b
+* x))`. -/
 private theorem min_sq_le_exp_deficit {b x : ℝ} (hb : 0 < b) (hx : 0 ≤ x) :
     (b / (1 + b)) * min x 1 ≤ 1 - Real.exp (-(b * x)) := by
   have ht : 0 < 1 + b * x := by positivity

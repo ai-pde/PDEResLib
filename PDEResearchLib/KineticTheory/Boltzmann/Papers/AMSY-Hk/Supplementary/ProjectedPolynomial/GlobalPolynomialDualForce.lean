@@ -15,12 +15,17 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The real-linear inclusion of a real weighted jet into the larger complex jet space. -/
 private def realPolynomialInclusion {s t k l : ℝ} {m₀ : ℝ≥0} (hs : s ≤ t) (hk : k ≤ l) :
     WeightedJet.realSubmodule t m₀ l →L[ℝ] WeightedJet s m₀ k where
   toFun := fun f => WeightedJet.inclusion hs hk f.val
@@ -30,6 +35,7 @@ private def realPolynomialInclusion {s t k l : ℝ} {m₀ : ℝ≥0} (hs : s ≤
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The real polynomial inclusion preserves reality and the top Fourier coefficients. -/
 private theorem realPolynomialInclusion_real_and_coeffs {s t k l : ℝ} {m₀ : ℝ≥0}
     (hs : s ≤ t) (hk : k ≤ l) (f : WeightedJet.realSubmodule t m₀ l) :
     let g := realPolynomialInclusion hs hk f
@@ -44,6 +50,8 @@ private theorem realPolynomialInclusion_real_and_coeffs {s t k l : ℝ} {m₀ : 
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Inclusion of a projected polynomial trial test into the weighted jet space used by the
+collision pairing. -/
 private def projectedPolynomialTestInclusion {s γ k : ℝ} {m₀ : ℝ≥0}
     (hs : s ≤ 1) (hγ : γ / 2 ≤ 3 * (m₀ : ℝ)) (A : Finset Modes) :
     Trial[m₀, k, A] →L[ℝ] WeightedJet s m₀ (k + γ / 2) :=
@@ -53,6 +61,8 @@ private def projectedPolynomialTestInclusion {s γ k : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The projected polynomial test inclusion yields a real jet with the prescribed Schwartz top
+coefficients. -/
 private theorem projectedPolynomialTestInclusion_spec {s γ k : ℝ} {m₀ : ℝ≥0}
     (hs : s ≤ 1) (hγ : γ / 2 ≤ 3 * (m₀ : ℝ)) (A : Finset Modes)
     (v : Trial[m₀, k, A]) (ψ : Modes → S)
@@ -64,10 +74,13 @@ private theorem projectedPolynomialTestInclusion_spec {s γ k : ℝ} {m₀ : ℝ
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The family of Schwartz Fourier coefficients stored with a member of the projected polynomial
+test core. -/
 private def polynomialCoreCoefficients (m₀ : ℝ≥0) (k : ℝ) (A : Finset Modes) :
     projectedPolynomialTestCore m₀ k A →ₗ[ℝ] (Modes → S) :=
   (LinearMap.snd ℝ Trial[m₀, k, A] (Modes → S)).comp (projectedPolynomialTestCore m₀ k A).subtype
 
+/-- Precomposition of a polynomial trilinear form in its three argument slots. -/
 private def polynomialComposeTrilinear {E F X P Q Y : Type*}
     [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
     [AddCommGroup X] [Module ℝ X] [AddCommGroup P] [Module ℝ P]
@@ -79,6 +92,7 @@ private def polynomialComposeTrilinear {E F X P Q Y : Type*}
 
 set_option maxHeartbeats 525000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Projection onto the top phase component of a polynomial jet. -/
 private def polynomialTopComponent (m₀ : ℝ≥0) (k : ℝ) :
     WeightedJet 0 m₀ k →ₗ[ℝ] PhaseL2 0 (derivativeWeight m₀ k none) := by
   let A := WeightedJet.component (s := 0) (m₀ := m₀) (k := k) none
@@ -89,6 +103,8 @@ private def polynomialTopComponent (m₀ : ℝ≥0) (k : ℝ) :
 set_option maxHeartbeats 775000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The polynomial mixed collision moment on the projected core satisfies the two-term mixed norm
+bound. -/
 private theorem polynomialMixedCore_bound
     {K : CollisionKernel 3} {s γ k e C : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
@@ -139,6 +155,8 @@ private theorem polynomialMixedCore_bound
 set_option maxHeartbeats 8000000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The projected polynomial mixed collision pairing extends to a bounded dual-valued bilinear map
+agreeing with the Fourier moments. -/
 private theorem exists_projected_polynomial_mixed_dual
     {K : CollisionKernel 3} {s γ k e C : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)

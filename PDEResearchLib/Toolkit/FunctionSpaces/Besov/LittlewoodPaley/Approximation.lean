@@ -36,13 +36,16 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def co (y : V) : ℂ := 1 - (χ y : ℂ)
 
 omit [FiniteDimensional ℝ V] in
+/-- If `‖y‖ ≤ 1`, then `χ.co y` vanishes. -/
 theorem co_eq_zero {y : V} (hy : ‖y‖ ≤ 1) : χ.co y = 0 := by
   simp [co, χ.eq_one y hy]
 
+/-- `χ.co` equals `(fun _ => (1 : ℂ)) - ⇑(χ.lowSchwartz 0)`. -/
 theorem co_eq_const_sub : χ.co = (fun _ => (1 : ℂ)) - ⇑(χ.lowSchwartz 0) := by
   funext y
   simp [co, low]
 
+/-- `χ.co` is smooth. -/
 theorem contDiff_co : ContDiff ℝ ∞ χ.co := by
   rw [co_eq_const_sub]
   exact contDiff_const.sub ((χ.lowSchwartz 0).smooth ⊤)

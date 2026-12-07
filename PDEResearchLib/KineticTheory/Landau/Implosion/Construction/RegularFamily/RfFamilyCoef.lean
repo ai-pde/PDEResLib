@@ -29,6 +29,7 @@ def rfA (η T : ℝ) (F : ℝ → PhaseFn) (α : MI) (X : Vel 3) : ℝ≥0∞ :=
   ∫⁻ V, ⨆ σ ∈ Icc (-T) T, ENNReal.ofReal (bracket X ^ (η + 2 * (α.abs : ℝ)) * bracket V ^ 0 *
     iteratedDeriv 0 (fun τ => pdXV α 0 (F τ) X V) σ ^ 2)
 
+/-- If `F` is jointly smooth in time, position, and velocity, then `rfA η T F α` is measurable. -/
 theorem rfA_measurable {η T : ℝ} {F : ℝ → PhaseFn} (hF : PhaseCalc.SmT F) (α : MI) :
     Measurable (rfA η T F α) := by
   have cJ : Continuous fun V : Vel 3 => bracket V := by unfold bracket; fun_prop
@@ -85,10 +86,13 @@ theorem rf_basis_gauss (B : Background) (i : Fin 5) (T : ℝ) {j : ℕ} (hj : j 
   rw [rf_pdXV_iterDtF (SymCalcT.smT_basis B i)]
   exact h σ hσ X V
 
+/-- `iterDtF j (fun τ => B.basis i τ) σ` is jointly smooth. -/
 theorem rf_sm_iterDt_basis (B : Background) (i : Fin 5) (j : ℕ) (σ : ℝ) :
     PhaseCalc.Sm (iterDtF j (fun τ => B.basis i τ) σ) :=
   PhaseCalc.SmT.slice (aug_smT_iterDtF (SymCalcT.smT_basis B i) j) σ
 
+/-- The map `fun X => rfCoef B G i σ X` equals `Iv fun Y W => G σ Y W * iterDtF 0 (fun τ =>
+B.basis i τ) σ Y W`. -/
 theorem rf_coef_eq_Iv (B : Background) (G : ℝ → PhaseFn) (i : Fin 5) (σ : ℝ) :
     (fun X => rfCoef B G i σ X) =
       Iv fun Y W => G σ Y W * iterDtF 0 (fun τ => B.basis i τ) σ Y W := by

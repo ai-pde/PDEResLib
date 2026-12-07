@@ -43,12 +43,17 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option maxHeartbeats 575000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Projecting the lower phase energy component into the pivot space recovers the real phase pivot
+representative. -/
 private theorem polynomialLower_phase_pivot {s γ w k : ℝ} {m₀ : ℝ≥0}
     (hs₀ : 0 ≤ s) (hγ : 0 ≤ γ)
     (hw : w ≤ derivativeWeight m₀ k none)
@@ -67,6 +72,8 @@ private theorem polynomialLower_phase_pivot {s γ w k : ℝ} {m₀ : ℝ≥0}
   rw [lowerPhaseEnergyComponent_weight_comp hde he P hP]
   exact phaseSignGelfand_lowerPhaseEnergyComponent hs₀ hwd hw (hde.trans he) hp hP hSame
 
+/-- `(star c * (-((a : ℂ) * z) - (b : ℂ) * (y + q) + (b : ℂ) * d)).re` equals `-(a * (star c *
+z).re + b * ((star c * q).re - (-(star c * y).re) + (-(star c * d).re)))`. -/
 private theorem lowerPolynomial_real_test (a b : ℝ) (c z y q d : ℂ) :
     (star c * (-((a : ℂ) * z) - (b : ℂ) * (y + q) + (b : ℂ) * d)).re =
       -(a * (star c * z).re + b * ((star c * q).re - (-(star c * y).re) +
@@ -80,6 +87,8 @@ private theorem lowerPolynomial_real_test (a b : ℝ) (c z y q d : ℂ) :
 set_option maxHeartbeats 825000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The lower polynomial physical test identifies the corrected moment residual with the pivot and
+weak-form pairings. -/
 private theorem polynomialLower_physical_test {K : CollisionKernel 3}
     {s γ w k M : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
@@ -135,6 +144,9 @@ private theorem polynomialLower_physical_test {K : CollisionKernel 3}
     (congrArg Neg.neg (congrArg₂ (· + ·)
       (congrArg (deriv η t * ·) htime.symm) (congrArg (η t * ·) hW.symm)))
 
+/-- Assume `a` belongs to $L^2$ with respect to `ν`, `b` belongs to $L^2$ with respect to `ν`, `r`
+is integrable with respect to `ν`, `(∫ t, r t ∂ν) = 0`, and `∀ᵐ t ∂ν, (star c * r t).re = -(deriv
+η t * a t + η t * b t)`. Then `(∫ t, deriv η t * a t ∂ν) + (∫ t, η t * b t ∂ν)` vanishes. -/
 private theorem integrate_homogeneous_phase_test {ν : Measure ℝ} [IsFiniteMeasure ν]
     {a b : ℝ → ℝ} {r : ℝ → ℂ} (η : 𝓢(ℝ, ℝ)) (c : ℂ)
     (ha : MemLp a 2 ν) (hb : MemLp b 2 ν) (hr : Integrable r ν)
@@ -162,6 +174,7 @@ private theorem integrate_homogeneous_phase_test {ν : Measure ℝ} [IsFiniteMea
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 650000 in
+/-- The homogeneous polynomial residual is integrable in time and has integral zero. -/
 private theorem homogeneous_polynomial_residual_integral
     {K : CollisionKernel 3} {s γ k T M : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)

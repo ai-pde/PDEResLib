@@ -12,6 +12,8 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
 
+/-- If `‖σ‖ = 1`, then `(fun u => postVel u 0 σ) '' {u : Vel d | 0 < ‖u‖ + ⟪u, σ⟫}` equals `{z :
+Vel d | 0 < ⟪z, σ⟫}`. -/
 private theorem image_postVel_zero_nondegenerate {σ : Vel d} (hσ : ‖σ‖ = 1) :
     (fun u => postVel u 0 σ) '' {u : Vel d | 0 < ‖u‖ + ⟪u, σ⟫} =
       {z : Vel d | 0 < ⟪z, σ⟫} := by
@@ -85,6 +87,9 @@ private theorem setLIntegral_comp_postVel_zero_nondegenerate {σ : Vel d} (hσ :
     _ = (1 / 2 : ℝ) ^ n * 2 ^ n := by field_simp [(hU' u hu).ne']
     _ = _ := by rw [← mul_pow]; norm_num
 
+/-- If `‖σ‖ = 1`, then `∫⁻ u in {u : Vel d | 0 < ‖u‖ + ⟪u, σ⟫}, B ‖u‖ (⟪u, σ⟫ / ‖u‖) * F (postVel
+u 0 σ)` is the integral `∫⁻ z in {z : Vel d | 0 < ⟪z, σ⟫}, ENNReal.ofReal (2 ^ (d - 1) / (⟪z, σ⟫ /
+‖z‖) ^ 2) * (B (‖z‖ / (⟪z, σ⟫ / ‖z‖)) (2 * (⟪z, σ⟫ / ‖z‖) ^ 2 - 1) * F z)`. -/
 private theorem setLIntegral_kernel_mul_comp_postVel_zero_nondegenerate {σ : Vel d}
     (hσ : ‖σ‖ = 1) (B : ℝ → ℝ → ℝ≥0∞) (F : Vel d → ℝ≥0∞) :
     ∫⁻ u in {u : Vel d | 0 < ‖u‖ + ⟪u, σ⟫},
@@ -160,11 +165,14 @@ theorem lintegral_kernel_mul_comp_postVel_partner [NeZero d] {σ : Vel d}
   rw [show -(2 * (⟪v - w, -σ⟫ / ‖v - w‖) ^ 2 - 1) =
     1 - 2 * (⟪v - w, -σ⟫ / ‖v - w‖) ^ 2 by ring]
 
+/-- The transformed angular density as a nonnegative extended real function. -/
 private def transformedAngular (b : ℝ → ℝ≥0∞) (γ r c : ℝ) : ℝ≥0∞ :=
   if 0 < c then
     ENNReal.ofReal (4 / c ^ 2) * (ENNReal.ofReal ((r / c) ^ γ) * b (1 - 2 * c ^ 2))
   else 0
 
+/-- If `b` is measurable, then `(fun p : ℝ × ℝ => transformedAngular b γ p.1 p.2)` is measurable.
+-/
 private theorem measurable_transformedAngular {b : ℝ → ℝ≥0∞} (hb : Measurable b) (γ : ℝ) :
     Measurable (fun p : ℝ × ℝ => transformedAngular b γ p.1 p.2) := by
   unfold transformedAngular
@@ -174,6 +182,8 @@ private theorem measurable_transformedAngular {b : ℝ → ℝ≥0∞} (hb : Mea
       (hb.comp (by fun_prop))
   · exact measurable_const
 
+/-- If `0 < r`, then `(∫⁻ c in Ioo (-1 : ℝ) 1, transformedAngular b γ r c)` equals `ENNReal.ofReal
+(r ^ γ) * ∫⁻ t in Ioo (-1 : ℝ) 1, ENNReal.ofReal ((Real.sqrt ((1 - t) / 2)) ^ (-γ - 3)) * b t`. -/
 private theorem lintegral_transformedAngular {b : ℝ → ℝ≥0∞} {γ r : ℝ} (hr : 0 < r) :
     (∫⁻ c in Ioo (-1 : ℝ) 1, transformedAngular b γ r c) =
       ENNReal.ofReal (r ^ γ) *

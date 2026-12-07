@@ -52,6 +52,7 @@ set_option linter.unusedSectionVars false
 namespace Distrib.PVHomogeneous
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Nontrivial E] [MeasureSpace E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure]
+/-- Local notation for `Module.finrank ℝ`. -/
 local notation "dim" => Module.finrank ℝ
 /-- **Polar coordinates for product functions.** If `G (r u) = g u * h r` for `u` on the unit
 sphere and `r > 0`, then `∫ G = (∫_S g dσ) · ∫_0^∞ r^{d−1} h r dr`. No integrability is needed. -/
@@ -117,9 +118,11 @@ theorem integrable_of_toSphere_mul (G : E → ℝ) (g : sphere (0 : E) 1 → ℝ
   rw [h1] at this
   exact this.symm
 
+/-- `{x : E | ε < ‖x‖}` is measurable. -/
 theorem measurableSet_gtNorm (ε : ℝ) : MeasurableSet {x : E | ε < ‖x‖} :=
   measurableSet_lt measurable_const measurable_norm
 
+/-- If `0 ≤ r`, then the norm of `r • (u : E)` equals `r`. -/
 theorem norm_smul_sphere (u : sphere (0 : E) 1) {r : ℝ} (hr : 0 ≤ r) : ‖r • (u : E)‖ = r := by
   rw [norm_smul_of_nonneg hr, mem_sphere_zero_iff_norm.mp u.2, mul_one]
 
@@ -141,7 +144,9 @@ namespace HomogeneousKernelAnnulus
 section General
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Nontrivial E] [MeasureSpace E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure]
+/-- Local notation for `Module.finrank ℝ`. -/
 local notation "dim" => Module.finrank ℝ
+/-- `((dim E - 1 : ℕ) : ℝ)` equals `(dim E : ℝ) - 1`. -/
 theorem natCast_finrank_sub_one : ((dim E - 1 : ℕ) : ℝ) = (dim E : ℝ) - 1 := by
   rw [Nat.cast_sub (Module.finrank_pos (R := ℝ) (M := E)), Nat.cast_one]
 
@@ -230,12 +235,14 @@ theorem setIntegral_rpow_norm_gtNorm_eq {α : ℝ} (hα1 : α < 1) {s : ℝ} (hs
 end General
 section EuclideanSpace
 open Heat
+/-- `Module.finrank ℝ (E N)` equals `N`. -/
 theorem finrank_E (N : ℕ) : Module.finrank ℝ (E N) = N := finrank_euclideanSpace_fin
 
 /-- The total mass `σ_N = volume.toSphere univ` of Mathlib's surface measure on the unit sphere of
 `ℝ^N` (a finite constant depending only on `N`). -/
 noncomputable def unitSphereArea (N : ℕ) : ℝ := (volume : Measure (E N)).toSphere.real univ
 
+/-- `unitSphereArea N` is nonnegative. -/
 theorem unitSphereArea_nonneg (N : ℕ) : 0 ≤ unitSphereArea N := measureReal_nonneg
 
 /-- `‖y‖^{α−N−1}` is integrable on `{s < ‖y‖}` for `α < 1`, `s > 0`, `N ≥ 1`. -/
@@ -293,8 +300,11 @@ namespace AnnularCutoff
 variable {V : Type*} [NormedAddCommGroup V]
 /-- A smooth profile `η` with `η = 1` on `[1, ∞)` and `η = 0` on `(−∞, 1/2]`. -/
 structure IsProfile (η : ℝ → ℝ) : Prop where
+  /-- `η` is smooth. -/
   smooth : ContDiff ℝ ∞ η
+  /-- For every `t : ℝ`, if `1` is bounded above by `t`, then `η t` equals one. -/
   eq_one : ∀ t : ℝ, 1 ≤ t → η t = 1
+  /-- For every `t : ℝ`, if `t` is bounded above by `1 / 2`, then `η t` vanishes. -/
   eq_zero : ∀ t : ℝ, t ≤ 1 / 2 → η t = 0
 
 /-- The smooth radial cutoff `Ψ_ε(w) = η(‖w‖/ε) η(1/(ε‖w‖))`: equal to `1` on
@@ -302,11 +312,13 @@ structure IsProfile (η : ℝ → ℝ) : Prop where
 def cutoff (η : ℝ → ℝ) (ε : ℝ) (w : V) : ℝ := η (‖w‖ / ε) * η (1 / (ε * ‖w‖))
 
 variable {η : ℝ → ℝ}
+/-- Assume `IsProfile η`, `0 < ε`, and `‖w‖ ≤ ε / 2`. Then `cutoff η ε w` vanishes. -/
 theorem cutoff_eq_zero_of_le (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V}
     (h : ‖w‖ ≤ ε / 2) : cutoff η ε w = 0 := by
   unfold cutoff
   rw [hη.eq_zero (‖w‖ / ε) (by rw [div_le_iff₀ hε]; linarith), zero_mul]
 
+/-- Assume `IsProfile η`, `0 < ε`, and `2 * ε⁻¹ ≤ ‖w‖`. Then `cutoff η ε w` vanishes. -/
 theorem cutoff_eq_zero_of_ge (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V}
     (h : 2 * ε⁻¹ ≤ ‖w‖) : cutoff η ε w = 0 := by
   unfold cutoff
@@ -375,11 +387,14 @@ theorem contDiff_cutoff_mul (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {g : 
       exact mul_ne_zero hε.ne' (norm_ne_zero_iff.2 hw0)
     exact (h1.mul h2).mul (hg w hw0)
 
+/-- If `IsProfile η` and `0 < ε`, then `(cutoff η ε : V → ℝ)` is smooth. -/
 theorem contDiff_cutoff (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (cutoff η ε : V → ℝ) := by
   have := contDiff_cutoff_mul hη hε (g := fun _ : V => (1 : ℝ)) (fun _ _ => contDiffAt_const)
   simpa using this
 
+/-- If `IsProfile η` and `0 < ε`, then the map `fun w => cutoff η ε w * g w` has compact support.
+-/
 theorem hasCompactSupport_cutoff_mul [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) (g : V → ℝ) : HasCompactSupport (fun w => cutoff η ε w * g w) := by
   refine HasCompactSupport.of_support_subset_isCompact
@@ -417,17 +432,23 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- A **symbol of order `0`** up to order `N` with constants `A`: `C^N` away from the origin with
 `‖w‖^j ‖D^j a(w)‖ ≤ A j` for `j ≤ N`, `w ≠ 0` (derivatives within `{0}ᶜ`). -/
 structure IsSymbolZero (N : ℕ) (A : ℕ → ℝ) (a : V → F) : Prop where
+  /-- `a` is of differentiability order `N` on `{0}ᶜ`. -/
   contDiffOn : ContDiffOn ℝ N a {0}ᶜ
+  /-- For every `j : ℕ`, if `j` is bounded above by `N`, then for every `w : V`, if `w` is
+  nonzero, then `‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖` is bounded above by `A j`. -/
   bound : ∀ j : ℕ, j ≤ N → ∀ w : V, w ≠ 0 →
     ‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖ ≤ A j
 
+/-- Derivatives over `ℝ` within `({0}ᶜ : Set V)` are unique. -/
 theorem uniqueDiffOn_punctured : UniqueDiffOn ℝ ({0}ᶜ : Set V) :=
   isOpen_compl_singleton.uniqueDiffOn
 
+/-- If `w ≠ 0`, then `w` belongs to `({0}ᶜ : Set V)`. -/
 theorem mem_punctured {w : V} (hw : w ≠ 0) : w ∈ ({0}ᶜ : Set V) :=
   Set.mem_compl_singleton_iff.mpr hw
 
 variable {N : ℕ} {A : ℕ → ℝ}
+/-- Assume `IsSymbolZero N A a`, `j ≤ N`, and `w ≠ 0`. Then `A j` is nonnegative. -/
 theorem IsSymbolZero.nonneg {a : V → F} (h : IsSymbolZero N A a) {j : ℕ} (hj : j ≤ N) {w : V}
     (hw : w ≠ 0) : 0 ≤ A j :=
   le_trans (by positivity) (h.bound j hj w hw)
@@ -438,10 +459,12 @@ theorem IsSymbolZero.norm_iteratedFDeriv_le {a : V → F} (h : IsSymbolZero N A 
   rw [← iteratedFDerivWithin_of_isOpen j isOpen_compl_singleton (mem_punctured hw)]
   exact h.bound j hj w hw
 
+/-- The order-zero symbol estimates remain valid through any smaller derivative order. -/
 theorem IsSymbolZero.of_le {a : V → F} (h : IsSymbolZero N A a) {M : ℕ} (hM : M ≤ N) :
     IsSymbolZero M A a :=
   ⟨h.contDiffOn.of_le (by exact_mod_cast hM), fun j hj w hw => h.bound j (hj.trans hM) w hw⟩
 
+/-- Pointwise equal functions satisfy the same order-zero symbol estimates. -/
 theorem IsSymbolZero.congr {a b : V → F} (h : IsSymbolZero N A a) (hab : ∀ w, a w = b w) :
     IsSymbolZero N A b := by
   have : a = b := funext hab
@@ -793,22 +816,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- `(n : ℕ∞ω) ≤ ∞` (`∞ = ((⊤ : ℕ∞) : ℕ∞ω)`). -/
 theorem natCast_le_infty (n : ℕ) : ((n : ℕ) : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.mpr le_top
 
+/-- If `f` is integrable and `g` is integrable, then the inverse Fourier transform of `f + g`
+equals `𝓕⁻ f + 𝓕⁻ g`. -/
 theorem fourierInv_add {f g : V → E} (hf : Integrable f) (hg : Integrable g) :
     𝓕⁻ (f + g) = 𝓕⁻ f + 𝓕⁻ g :=
   VectorFourier.fourierIntegral_add Real.continuous_fourierChar
     (by exact (continuous_inner (𝕜 := ℝ) (E := V)).neg) hf hg
 
+/-- The Fourier transform of `c • f` equals `c • 𝓕 f`. -/
 theorem fourier_const_smul' (c : ℂ) (f : V → E) : 𝓕 (c • f) = c • 𝓕 f :=
   VectorFourier.fourierIntegral_const_smul _ _ _ _ _
 
+/-- The inverse Fourier transform of `-f` equals `-𝓕⁻ f`. -/
 theorem fourierInv_neg' (f : V → E) : 𝓕⁻ (-f) = -𝓕⁻ f := by
   ext w
   simp only [Pi.neg_apply, Real.fourierInv_eq, smul_neg, integral_neg]
 
+/-- If `f` is integrable and `g` is integrable, then the inverse Fourier transform of `f - g`
+equals `𝓕⁻ f - 𝓕⁻ g`. -/
 theorem fourierInv_sub {f g : V → E} (hf : Integrable f) (hg : Integrable g) :
     𝓕⁻ (f - g) = 𝓕⁻ f - 𝓕⁻ g := by
   rw [sub_eq_add_neg, fourierInv_add hf hg.neg, fourierInv_neg', sub_eq_add_neg]
 
+/-- If `f` is integrable and `fun v => ‖v‖ * ‖f v‖` is integrable, then `𝓕⁻ f` is differentiable.
+-/
 theorem differentiable_fourierInv {f : V → E} (hf : Integrable f)
     (hf' : Integrable fun v => ‖v‖ * ‖f v‖) : Differentiable ℝ (𝓕⁻ f) := by
   rw [Real.fourierInv_eq_fourier_comp_neg]
@@ -816,11 +847,14 @@ theorem differentiable_fourierInv {f : V → E} (hf : Integrable f)
   have := hf'.comp_neg
   simpa only [norm_neg] using this
 
+/-- If `f` is continuous and `f` has compact support, then `fun v => ‖v‖ ^ k * ‖f v‖` is
+integrable. -/
 theorem integrable_pow_mul_norm_of_hasCompactSupport {f : V → E} (hf : Continuous f)
     (hc : HasCompactSupport f) (k : ℕ) : Integrable fun v => ‖v‖ ^ k * ‖f v‖ :=
   Continuous.integrable_of_hasCompactSupport (by fun_prop)
     ((hc.comp_left norm_zero).mul_left (f := fun v : V => ‖v‖ ^ k))
 
+/-- If `f` is continuous and `f` has compact support, then `𝓕⁻ f` is differentiable. -/
 theorem differentiable_fourierInv_of_hasCompactSupport {f : V → E} (hf : Continuous f)
     (hc : HasCompactSupport f) : Differentiable ℝ (𝓕⁻ f) :=
   differentiable_fourierInv (hf.integrable_of_hasCompactSupport hc)
@@ -851,6 +885,7 @@ theorem norm_fderiv_fourierInv_le {f : V → E} (hf : Differentiable ℝ (𝓕 f
   rw [norm_neg]
   exact mul_le_of_le_one_right (norm_nonneg _) ContinuousLinearMap.norm_id_le
 
+/-- `iteratedFDeriv ℝ (n + 2) (L : V → G) x` vanishes. -/
 theorem iteratedFDeriv_clm_add_two {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (L : V →L[ℝ] G) (n : ℕ) (x : V) : iteratedFDeriv ℝ (n + 2) (L : V → G) x = 0 := by
   induction n generalizing x with
@@ -1356,6 +1391,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
   refine this.congr fun i => ?_
   simp only [Function.comp_apply, eLpNorm_eq_eLpNorm' hp0 hp', eLpNorm', hq]
 
+/-- If `f` is integrable, then the inverse Fourier transform of `f` is continuous. -/
 theorem continuous_fourierInv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : V → E}
     (hf : Integrable f) : Continuous (𝓕⁻ f) := by
   rw [Real.fourierInv_eq_fourier_comp_neg]
@@ -1429,6 +1465,7 @@ theorem exists_isSymbolZero_profileDiv (N : ℕ) :
   obtain ⟨A, hA⟩ := exists_isSymbolZero_profileLow (V := V) hη N
   exact ⟨A, fun ε hε => (hA ε⁻¹ (inv_pos.mpr hε)).congr fun w => by rw [div_eq_inv_mul]⟩
 
+/-- If `0 < ε`, then `(fun w : V => η (‖w‖ / ε))` is smooth. -/
 theorem contDiff_profileDiv {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (fun w : V => η (‖w‖ / ε)) := by
   have hfun : (fun w : V => η (‖w‖ / ε)) = fun w => η (ε⁻¹ * ‖w‖) := by

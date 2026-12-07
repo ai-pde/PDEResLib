@@ -71,6 +71,7 @@ section Approx
 `t / √(t² + ε²)` has absolute value at most `1`. -/
 def absApprox (ε t : ℝ) : ℝ := √(t ^ 2 + ε ^ 2)
 
+/-- If `ε ≠ 0`, then `absApprox ε t` is positive. -/
 theorem absApprox_pos {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : 0 < absApprox ε t :=
   Real.sqrt_pos.2 (by positivity)
 
@@ -144,23 +145,28 @@ def posApproxDeriv (ε t : ℝ) : ℝ := max t 0 / absApprox ε t
 `(-∞, 0]`. -/
 def posApprox (ε z : ℝ) : ℝ := ∫ t in (0 : ℝ)..z, posApproxDeriv ε t
 
+/-- If `ε ≠ 0`, then `posApproxDeriv ε` is continuous. -/
 theorem continuous_posApproxDeriv {ε : ℝ} (hε : ε ≠ 0) : Continuous (posApproxDeriv ε) :=
   (continuous_id.max continuous_const).div (contDiff_absApprox hε (n := 0)).continuous
     fun t => (absApprox_pos hε t).ne'
 
+/-- `posApproxDeriv ε t` is nonnegative. -/
 theorem posApproxDeriv_nonneg {ε : ℝ} (t : ℝ) : 0 ≤ posApproxDeriv ε t :=
   div_nonneg (le_max_right _ _) (Real.sqrt_nonneg _)
 
+/-- If `ε ≠ 0`, then `posApproxDeriv ε t` is bounded above by `1`. -/
 theorem posApproxDeriv_le_one {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : posApproxDeriv ε t ≤ 1 := by
   refine div_le_one_of_le₀ ?_ (absApprox_pos hε t).le
   rcases le_total t 0 with ht | ht
   · rw [max_eq_right ht]; exact (absApprox_pos hε t).le
   · rw [max_eq_left ht]; exact (le_abs_self t).trans (abs_le_absApprox ε t)
 
+/-- If `ε ≠ 0`, then the absolute value of `posApproxDeriv ε t` is bounded above by `1`. -/
 theorem abs_posApproxDeriv_le_one {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : |posApproxDeriv ε t| ≤ 1 := by
   rw [abs_of_nonneg (posApproxDeriv_nonneg t)]
   exact posApproxDeriv_le_one hε t
 
+/-- If `t ≤ 0`, then `posApproxDeriv ε t` vanishes. -/
 theorem posApproxDeriv_of_nonpos {ε t : ℝ} (ht : t ≤ 0) : posApproxDeriv ε t = 0 := by
   rw [posApproxDeriv, max_eq_right ht, zero_div]
 
@@ -171,6 +177,7 @@ theorem hasDerivAt_posApprox {ε : ℝ} (hε : ε ≠ 0) (z : ℝ) :
   exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
     (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt
 
+/-- If `ε ≠ 0`, then the derivative of `posApprox ε` equals `posApproxDeriv ε`. -/
 theorem deriv_posApprox {ε : ℝ} (hε : ε ≠ 0) : deriv (posApprox ε) = posApproxDeriv ε :=
   funext fun z => (hasDerivAt_posApprox hε z).deriv
 
@@ -180,6 +187,7 @@ theorem contDiff_posApprox {ε : ℝ} (hε : ε ≠ 0) : ContDiff ℝ 1 (posAppr
   exact ⟨fun z => (hasDerivAt_posApprox hε z).differentiableAt,
     by rw [deriv_posApprox hε]; exact continuous_posApproxDeriv hε⟩
 
+/-- If `ε ≠ 0`, then the absolute value of `deriv (posApprox ε) s` is bounded above by `1`. -/
 theorem abs_deriv_posApprox_le_one {ε : ℝ} (hε : ε ≠ 0) (s : ℝ) :
     |deriv (posApprox ε) s| ≤ 1 := by
   rw [deriv_posApprox hε]; exact abs_posApproxDeriv_le_one hε s
@@ -204,6 +212,7 @@ theorem posApprox_of_nonneg {ε z : ℝ} (hε : ε ≠ 0) (hz : 0 ≤ z) :
   · rw [Set.uIcc_of_le hz] at ht
     rw [posApproxDeriv, max_eq_left ht.1]
 
+/-- If `ε ≠ 0`, then `posApprox ε z` is nonnegative. -/
 theorem posApprox_nonneg {ε z : ℝ} (hε : ε ≠ 0) : 0 ≤ posApprox ε z := by
   rcases le_total z 0 with hz | hz
   · rw [posApprox_of_nonpos hz]
@@ -251,9 +260,11 @@ theorem tendsto_posApproxDeriv (t : ℝ) :
 
 end Approx
 
+/-- The absolute value of `Real.sign t` is bounded above by `1`. -/
 private theorem abs_real_sign_le_one (t : ℝ) : |Real.sign t| ≤ 1 := by
   rcases Real.sign_apply_eq t with h | h | h <;> simp [h]
 
+/-- `Real.sign` is measurable. -/
 private theorem measurable_real_sign : Measurable Real.sign :=
   Measurable.ite measurableSet_Iio measurable_const
     (Measurable.ite measurableSet_Ioi measurable_const measurable_const)
@@ -594,6 +605,7 @@ section Continuity
 variable {p : ℝ≥0∞}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- `fun t : ℝ => if 0 < t then (1 : ℝ) else 0` is measurable. -/
 private theorem measurable_step : Measurable fun t : ℝ => if 0 < t then (1 : ℝ) else 0 :=
   Measurable.ite measurableSet_Ioi measurable_const measurable_const
 
@@ -682,6 +694,8 @@ section MemWkpZero
 variable {p : ℝ≥0∞}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- If `0 ≤ k`, then the absolute value of `max (t - k) 0` is bounded above by the absolute value
+of `t`. -/
 private theorem abs_max_sub_zero_le {k : ℝ} (hk : 0 ≤ k) (t : ℝ) : |max (t - k) 0| ≤ |t| := by
   rcases le_total (t - k) 0 with h | h
   · simp [h]

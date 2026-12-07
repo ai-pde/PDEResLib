@@ -28,6 +28,7 @@ variable {d : ℕ} {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} {X : ℝ → 
   (hX : IsTwoTimeFlow u X)
 include hX
 
+/-- `X s t` is smooth. -/
 theorem contDiff_slice (s t : ℝ) : ContDiff ℝ ∞ (X s t) :=
   hX.contDiff.comp (contDiff_const.prodMk (contDiff_const.prodMk contDiff_id))
 
@@ -42,10 +43,13 @@ def sdiff (s t : ℝ) : SDiff (Fin d) where
   toFun_add_latticePt := hX.add_latticePt s t
   abs_det_fderiv := hX.abs_det_fderiv s t
 
+/-- `hX.sdiff s t x` equals `X s t x`. -/
 @[simp] theorem sdiff_apply (s t : ℝ) (x : Fin d → ℝ) : hX.sdiff s t x = X s t x := rfl
 
+/-- `(hX.sdiff s t).invFun` equals `X t s`. -/
 @[simp] theorem sdiff_invFun (s t : ℝ) : (hX.sdiff s t).invFun = X t s := rfl
 
+/-- `(hX.sdiff s t).normDinv` equals `(hX.sdiff t s).normD`. -/
 theorem normDinv_sdiff (s t : ℝ) : (hX.sdiff s t).normDinv = (hX.sdiff t s).normD := rfl
 
 /-- The **inverse flow map** with base time `s`: `Φ(t) = X(s; t, ·)`. -/
@@ -54,9 +58,11 @@ def inverseFlow (s : ℝ) : SFlow (Fin d) where
   contDiff_toFun := hX.contDiff.comp (contDiff_const.prodMk (contDiff_fst.prodMk contDiff_snd))
   contDiff_invFun := hX.contDiff.comp (contDiff_fst.prodMk (contDiff_const.prodMk contDiff_snd))
 
+/-- `hX.inverseFlow s t x` equals `X s t x`. -/
 @[simp] theorem inverseFlow_apply (s t : ℝ) (x : Fin d → ℝ) : hX.inverseFlow s t x = X s t x :=
   rfl
 
+/-- `hX.inverseFlow s s x` equals `x`. -/
 theorem inverseFlow_self (s : ℝ) (x : Fin d → ℝ) : hX.inverseFlow s s x = x := hX.self s x
 
 /-- The joint derivative of `(r, y) ↦ X(s; r, y)`. -/

@@ -66,11 +66,14 @@ def seE : (Fin 3 → ℝ) →L[ℝ] Vel 3 :=
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
 
+/-- `seE y` equals `WithLp.toLp 2 y`. -/
 theorem seE_apply (y : Fin 3 → ℝ) : seE y = WithLp.toLp 2 y := rfl
 
+/-- `seE (Pi.single i 1)` equals `EuclideanSpace.single i 1`. -/
 theorem seE_single (i : Fin 3) : seE (Pi.single i 1) = EuclideanSpace.single i 1 := by
   ext j; simp [seE_apply]
 
+/-- `seE (Function.update y i s)` equals `seE y + (s - y i) • EuclideanSpace.single i 1`. -/
 theorem seE_update (y : Fin 3 → ℝ) (i : Fin 3) (s : ℝ) :
     seE (Function.update y i s) = seE y + (s - y i) • EuclideanSpace.single i 1 := by
   ext j
@@ -80,6 +83,7 @@ theorem seE_update (y : Fin 3 → ℝ) (i : Fin 3) (s : ℝ) :
   · subst h; ring
   · ring
 
+/-- If `y ∈ Icc (0 : Fin 3 → ℝ) 1`, then the norm of `seE y` is bounded above by `2`. -/
 theorem norm_seE_le {y : Fin 3 → ℝ} (hy : y ∈ Icc (0 : Fin 3 → ℝ) 1) :
     ‖seE y‖ ≤ 2 := by
   have hb : ∀ i, |y i| ≤ 1 := fun i => by
@@ -97,8 +101,10 @@ theorem norm_seE_le {y : Fin 3 → ℝ} (hy : y ∈ Icc (0 : Fin 3 → ℝ) 1) :
 /-- The indicator multi-index of `T ⊆ {0, 1, 2}`. -/
 def seInd (T : Finset (Fin 3)) : MI := fun j => if j ∈ T then 1 else 0
 
+/-- `seInd ∅` vanishes. -/
 theorem seInd_empty : seInd ∅ = 0 := by funext j; simp [seInd]
 
+/-- If `i` lies outside `T`, then `seInd (insert i T)` equals `seInd T + Pi.single i 1`. -/
 theorem seInd_insert {T : Finset (Fin 3)} {i : Fin 3} (hi : i ∉ T) :
     seInd (insert i T) = seInd T + Pi.single i 1 := by
   funext j
@@ -106,10 +112,12 @@ theorem seInd_insert {T : Finset (Fin 3)} {i : Fin 3} (hi : i ∉ T) :
   · subst hj; simp [seInd, hi]
   · simp [seInd, hj]
 
+/-- `(seInd T).abs` equals `T.card`. -/
 theorem seInd_abs (T : Finset (Fin 3)) : (seInd T).abs = T.card := by
   simp only [MI.abs, seInd]
   rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, smul_eq_mul, mul_one]
 
+/-- `(seInd T).fact` equals one. -/
 theorem seInd_fact (T : Finset (Fin 3)) : (seInd T).fact = 1 := by
   simp only [MI.fact, seInd]
   exact Finset.prod_eq_one fun j _ => by split_ifs <;> rfl
@@ -267,6 +275,8 @@ theorem se_lintegral_affine (F : Vel 3 → ℝ≥0∞) (X₀ : Vel 3) {L : ℝ} 
     lintegral_add_left_eq_self (fun X => F X) X₀, finrank_euclideanSpace_fin,
     abs_of_pos (inv_pos.2 (pow_pos hL 3)), smul_eq_mul]
 
+/-- Assume `0 < ν`, `ν ≤ 1`, `α.abs + β.abs ≤ k`, and `α.fact = 1`. Then `1` is bounded above by
+`Background.yCoeff ν k α β`. -/
 theorem se_one_le_yCoeff {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k : ℕ} {α β : MI}
     (h : α.abs + β.abs ≤ k) (hα : α.fact = 1) : 1 ≤ Background.yCoeff ν k α β := by
   unfold Background.yCoeff

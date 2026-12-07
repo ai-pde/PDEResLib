@@ -97,6 +97,9 @@ def homogeneousWkpENorm (f : E → F) : ℝ≥0∞ :=
   else ⊤
 
 omit [BorelSpace E] in
+/-- If `∃ D, HasWeakFTaylorSeriesUpTo μ Ω k f D`, then `homogeneousWkpENorm μ Ω p k f` equals the
+$L^{p}$ seminorm of `fun x => FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω k f x)` for
+`μ.restrict Ω`. -/
 theorem homogeneousWkpENorm_of_exists (h : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω k f D) :
     homogeneousWkpENorm μ Ω p k f = eLpNorm
       (fun x => FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω k f x)) p

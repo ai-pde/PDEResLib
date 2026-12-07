@@ -74,7 +74,9 @@ noncomputable def dxx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
 `u` is $C^2$ as a function of $(x, t)$ and the equation holds pointwise.
 `k = 0`, `f = 0` is the homogeneous wave equation. -/
 structure IsWaveSolution (c k : ℝ) (f : ℝ → ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `(fun p : ℝ × ℝ => u p.1 p.2)` is twice continuously differentiable. -/
   contDiff : ContDiff ℝ 2 (fun p : ℝ × ℝ => u p.1 p.2)
+  /-- For every `x t`, `dtt u x t` equals `c ^ 2 * dxx u x t - k * u x t + f x t`. -/
   eqn : ∀ x t, dtt u x t = c ^ 2 * dxx u x t - k * u x t + f x t
 
 /-! ### Scaffold for the conservation proofs

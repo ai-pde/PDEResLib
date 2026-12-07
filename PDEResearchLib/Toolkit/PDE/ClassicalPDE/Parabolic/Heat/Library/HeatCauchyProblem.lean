@@ -334,9 +334,16 @@ variable {n : ℕ} {α t B : ℝ} {g : E n → ℝ}
 /-- A **bounded solution** of `u_t = α Δu` on `ℝⁿ × (0,∞)`: continuous on `ℝⁿ × [0,∞)`, bounded,
 `C²` in space and differentiable in time with `u_t = α Δu` for `t > 0`. -/
 structure IsBoundedHeatSolutionND (α : ℝ) (u : E n → ℝ → ℝ) : Prop where
+  /-- `(fun p : E n × ℝ => u p.1 p.2)` is continuous on `univ ×ˢ Ici 0`. -/
   cont : ContinuousOn (fun p : E n × ℝ => u p.1 p.2) (univ ×ˢ Ici 0)
+  /-- There exists `B : ℝ` such that for every `x t`, if `t` is nonnegative, then the absolute
+  value of `u x t` is bounded above by `B`. -/
   bdd : ∃ B : ℝ, ∀ x t, 0 ≤ t → |u x t| ≤ B
+  /-- For every `x t`, if `t` is positive, then the map `fun y => u y t` is twice continuously
+  differentiable at `x`. -/
   space : ∀ x t, 0 < t → ContDiffAt ℝ 2 (fun y => u y t) x
+  /-- For every `x t`, if `t` is positive, then the derivative of `u x` at `t` is `α * laplacian
+  (fun y => u y t) x`. -/
   time : ∀ x t, 0 < t → HasDerivAt (u x) (α * laplacian (fun y => u y t) x) t
 
 end Heat
@@ -413,6 +420,7 @@ noncomputable def tychonoffDataC (α : ℝ) (z : ℂ) : ℂ :=
 noncomputable def coeff (α : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   iteratedDeriv n (tychonoffData α) t / (2 * n).factorial
 
+/-- If `0 < t`, then `tychonoffData α t` equals the exponential of `-(t ^ (-α))`. -/
 theorem tychonoffData_of_pos {α t : ℝ} (ht : 0 < t) :
     tychonoffData α t = Real.exp (-(t ^ (-α))) := if_pos ht
 
@@ -520,6 +528,7 @@ theorem analyticOnNhd_iteratedDeriv_tychonoffDataC (α : ℝ) (n : ℕ) :
   rw [iteratedDeriv_eq_iterate]
   exact ((differentiableOn_tychonoffDataC α).analyticOnNhd hopen).iterated_deriv n
 
+/-- If `0 < t`, then `((tychonoffData α t : ℝ) : ℂ)` equals `tychonoffDataC α t`. -/
 theorem tychonoffData_eq_re {α t : ℝ} (ht : 0 < t) :
     ((tychonoffData α t : ℝ) : ℂ) = tychonoffDataC α t := by
   rw [tychonoffData_of_pos ht, tychonoffDataC, Complex.ofReal_exp, Complex.ofReal_neg,
@@ -599,12 +608,16 @@ namespace Heat.Tychonoff
 /-- A fixed `δ ∈ (0,1)` with `Re (1+w)^{−α} ≥ 1/2` for `|w| ≤ δ` (from `exists_delta`). -/
 noncomputable def delta (α : ℝ) : ℝ := Classical.choose (exists_delta α)
 
+/-- `delta α` belongs to `Ioo (0:ℝ) 1`. -/
 theorem delta_mem (α : ℝ) : delta α ∈ Ioo (0:ℝ) 1 := (Classical.choose_spec (exists_delta α)).1
 
+/-- For every `w : ℂ`, if the norm of `w` is bounded above by `delta α`, then `1 / 2` is bounded
+above by `((1 + w) ^ (-(α : ℂ))).re`. -/
 theorem delta_spec (α : ℝ) :
     ∀ w : ℂ, ‖w‖ ≤ delta α → 1 / 2 ≤ ((1 + w) ^ (-(α : ℂ))).re :=
   (Classical.choose_spec (exists_delta α)).2
 
+/-- `delta α` is positive. -/
 theorem delta_pos (α : ℝ) : 0 < delta α := (delta_mem α).1
 
 /-- `|h_n(s)| ≤ 1 / (n! (δa)^n)` for `0 < a ≤ s`. -/
@@ -739,8 +752,13 @@ on `ℝ × [0, ∞)` with zero initial data). It is the hypothesis of the Gaussi
 theorem `eq_zero_of_gaussian_growth` and the conclusion of `Tychonoff.isHeatSolution1DOn_tychonoffExt`.
 Reference: `Heat.IsHeatSolution1DOn` (`PDE/Basics/Heat/HeatGrowthUniqueness1D.lean`, line 70). -/
 structure IsHeatSolution1DOn (T : ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `(fun p : ℝ × ℝ => u p.1 p.2)` is continuous on `univ ×ˢ Icc 0 T`. -/
   cont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (univ ×ˢ Icc 0 T)
+  /-- For every `x t`, if `t` belongs to `Ioc 0 T`, then the map `fun y => u y t` is twice
+  continuously differentiable at `x`. -/
   space : ∀ x t, t ∈ Ioc 0 T → ContDiffAt ℝ 2 (fun y => u y t) x
+  /-- For every `x t`, if `t` belongs to `Ioc 0 T`, then the derivative of `u x` at `t` is `deriv
+  (fun y => deriv (fun y' => u y' t) y) x`. -/
   time : ∀ x t, t ∈ Ioc 0 T →
     HasDerivAt (u x) (deriv (fun y => deriv (fun y' => u y' t) y) x) t
 
@@ -819,9 +837,16 @@ verbatim. Exit: `IsBoundedHeatSolution1D.eq_heatConvolutionHK` (uniqueness / rep
 existence: `isBoundedHeatSolution1D_heatExt`. Data enter only as `u x 0`: continuity and boundedness of the initial datum are
 consequences (`cont`, `bdd` at `t = 0`), never extra hypotheses. -/
 structure IsBoundedHeatSolution1D (α : ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `(fun p : ℝ × ℝ => u p.1 p.2)` is continuous on `univ ×ˢ Ici 0`. -/
   cont : ContinuousOn (fun p : ℝ × ℝ => u p.1 p.2) (univ ×ˢ Ici 0)
+  /-- There exists `M : ℝ` such that for every `x t`, if `t` is nonnegative, then the absolute
+  value of `u x t` is bounded above by `M`. -/
   bdd : ∃ M : ℝ, ∀ x t, 0 ≤ t → |u x t| ≤ M
+  /-- For every `x t`, if `t` is positive, then the map `fun y => u y t` is twice continuously
+  differentiable at `x`. -/
   space : ∀ x t, 0 < t → ContDiffAt ℝ 2 (fun y => u y t) x
+  /-- For every `x t`, if `t` is positive, then the derivative of `u x` at `t` is `α * deriv
+  (deriv fun y => u y t) x`. -/
   time : ∀ x t, 0 < t → HasDerivAt (u x) (α * deriv (deriv fun y => u y t) x) t
 
 end Heat

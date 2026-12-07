@@ -13,15 +13,23 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
+/-- A measurable rearrangement of the collision variables that places the partner velocity first.
+-/
 private def partnerSliceEquiv : Z ≃ᵐ V × (V × S) :=
   ((MeasurableEquiv.prodComm : (V × V) ≃ᵐ (V × V)).prodCongr
     (MeasurableEquiv.refl S)).trans MeasurableEquiv.prodAssoc
 
+/-- `partnerSliceEquiv` pushes `(volume.prod volume).prod (sphereMeasure 3)` forward to
+`volume.prod (volume.prod (sphereMeasure 3))`. -/
 private theorem measurePreserving_partnerSliceEquiv :
     MeasurePreserving (partnerSliceEquiv )
       ((volume.prod volume).prod (sphereMeasure 3))
@@ -29,6 +37,9 @@ private theorem measurePreserving_partnerSliceEquiv :
   (measurePreserving_prodAssoc volume volume (sphereMeasure 3)).comp
     ((Measure.measurePreserving_swap (μ := volume) (ν := volume)).prod (MeasurePreserving.id _))
 
+/-- If `F` is integrable with respect to `(volume.prod volume).prod (sphereMeasure 3)`, then for
+almost every `w : V` with respect to `volume`, `(fun p : V × S => F ((p.1, w), p.2))` is
+integrable with respect to `volume.prod (sphereMeasure 3)`. -/
 private theorem integrable_partner_slices {F : Z → ℝ}
     (hF : Integrable F ((volume.prod volume).prod (sphereMeasure 3))) :
     ∀ᵐ w : V ∂volume, Integrable
@@ -40,6 +51,9 @@ private theorem integrable_partner_slices {F : Z → ℝ}
         (partnerSliceEquiv ).symm.measurableEmbedding |>.mpr hF
   exact hr.prod_right_ae
 
+/-- If `F` is integrable with respect to `(volume.prod volume).prod (sphereMeasure 3)`, then `(∫
+x, F x ∂((volume.prod volume).prod (sphereMeasure 3)))` is the integral `∫ w : V, ∫ p : V × S, F
+((p.1, w), p.2) ∂volume.prod (sphereMeasure 3)`. -/
 private theorem integral_partner_slices {F : Z → ℝ}
     (hF : Integrable F ((volume.prod volume).prod (sphereMeasure 3))) :
     (∫ x, F x ∂((volume.prod volume).prod (sphereMeasure 3))) =

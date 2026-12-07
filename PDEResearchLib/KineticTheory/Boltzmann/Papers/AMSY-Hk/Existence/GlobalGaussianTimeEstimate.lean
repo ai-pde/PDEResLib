@@ -11,9 +11,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The causal exponential, equal to $e^{-at}$ for positive time and zero elsewhere. -/
 private def causalExponential (a : ℝ) : ℝ → ℝ :=
   (Ioi 0).indicator (fun t => Real.exp (-a * t))
 
+/-- If `0 < a`, then `causalExponential a` is integrable. -/
 private theorem causalExponential_integrable {a : ℝ} (ha : 0 < a) :
     Integrable (causalExponential a) := by
   rw [causalExponential, integrable_indicator_iff measurableSet_Ioi]
@@ -22,9 +24,12 @@ private theorem causalExponential_integrable {a : ℝ} (ha : 0 < a) :
     (by simpa only [mul_zero] using integrableOn_exp_neg_Ioi 0)
   simpa only [neg_mul] using h
 
+/-- `causalExponential a t` is nonnegative. -/
 private theorem causalExponential_nonneg (a t : ℝ) : 0 ≤ causalExponential a t :=
   indicator_nonneg (fun _ _ => (Real.exp_pos _).le) t
 
+/-- If `0 < a`, then `(∫⁻ t, ‖causalExponential a t‖ₑ)` equals the nonnegative extended-real value
+of `a⁻¹`. -/
 private theorem lintegral_enorm_causalExponential {a : ℝ} (ha : 0 < a) :
     (∫⁻ t, ‖causalExponential a t‖ₑ) = ENNReal.ofReal a⁻¹ := by
   have h := causalExponential_integrable ha
@@ -36,6 +41,8 @@ private theorem lintegral_enorm_causalExponential {a : ℝ} (ha : 0 < a) :
   rw [integral_comp_mul_left_Ioi (fun t => Real.exp (-t)) 0 ha, mul_zero,
     integral_exp_neg_Ioi_zero, smul_eq_mul, mul_one]
 
+/-- If `t ∈ Ioo 0 T`, then `(causalExponential a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Ioo 0
+T).indicator g) t` is the integral `∫ r in Ioo 0 t, Real.exp (-a * (t - r)) * g r`. -/
 private theorem causalExponential_convolution_restrict (a T t : ℝ) (ht : t ∈ Ioo 0 T)
     (g : ℝ → ℝ) :
     (causalExponential a ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Ioo 0 T).indicator g) t =
@@ -254,6 +261,7 @@ theorem eLpNorm_weighted_duhamel_le
     _ ≤ _ := add_le_add ((eLpNorm_congr_ae heq).le.trans hb) le_rfl
 
 
+/-- If `0 ≤ a`, then `a * ‖L x‖` equals the norm of `L (a • x)`. -/
 private theorem weighted_scalar_norm_apply {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedAddCommGroup Y] [NormedSpace ℂ Y]
     (L : X →L[ℂ] Y) (a : ℝ) (ha : 0 ≤ a) (x : X) :
@@ -284,6 +292,7 @@ theorem eLpNorm_weighted_source_le {X Y : Type*}
   rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg L)]
 
 
+/-- `x - ((1 : X →L[ℂ] X) - Q) x` equals `Q x`. -/
 private theorem projection_complement_apply {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℂ X] (Q : X →L[ℂ] X) (x : X) :
     x - ((1 : X →L[ℂ] X) - Q) x = Q x := by

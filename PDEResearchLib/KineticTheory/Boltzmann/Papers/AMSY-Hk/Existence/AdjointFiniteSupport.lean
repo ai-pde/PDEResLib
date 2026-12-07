@@ -11,7 +11,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace (Vel 3) ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace (Vel 3) ℂ
 
 set_option synthInstance.maxHeartbeats 150000 in
@@ -37,6 +39,8 @@ def realFiniteFourierSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) 
   ⨅ (n : Λ) (_ : n ∉ A), (realPhaseFourierCoeff s m₀ k n).ker
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `u` belongs to `realFiniteFourierSpace s m₀ k A` if and only if for every `n ∉ A`,
+`phaseFourierCoeff s (derivativeWeight m₀ k none) n (u.val.component none)` vanishes. -/
 theorem mem_realFiniteFourierSpace_iff {s k : ℝ} {m₀ : ℝ≥0}
     {A : Finset Λ} (u : WeightedJet.realSubmodule s m₀ k) :
     u ∈ realFiniteFourierSpace s m₀ k A ↔
@@ -46,6 +50,7 @@ theorem mem_realFiniteFourierSpace_iff {s k : ℝ} {m₀ : ℝ≥0}
   rfl
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(realFiniteFourierSpace s m₀ k A : Set (WeightedJet.realSubmodule s m₀ k))` is closed. -/
 theorem isClosed_realFiniteFourierSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
     IsClosed (realFiniteFourierSpace s m₀ k A : Set (WeightedJet.realSubmodule s m₀ k)) := by
   unfold realFiniteFourierSpace
@@ -54,6 +59,7 @@ theorem isClosed_realFiniteFourierSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A 
     (realPhaseFourierCoeff s m₀ k n).isClosed_ker
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `realFiniteFourierSpace s m₀ k A` is complete. -/
 instance realFiniteFourierSpace_complete (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
     CompleteSpace (realFiniteFourierSpace s m₀ k A) :=
   (isClosed_realFiniteFourierSpace s m₀ k A).isComplete.completeSpace_coe
@@ -88,6 +94,8 @@ def realSpatialProjection {s k : ℝ} {m₀ : ℝ≥0} (A : Finset Λ)
   rw [WeightedJet.phaseFourierCoeff_sum_spatialMode, if_neg hn]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `∀ n ∈ A, -n ∈ A`, then the norm of `realSpatialProjection A hA u` is bounded above by the
+norm of `u`. -/
 theorem realSpatialProjection_norm_le {s k : ℝ} {m₀ : ℝ≥0} (A : Finset Λ)
     (hA : ∀ n ∈ A, -n ∈ A) (u : WeightedJet.realSubmodule s m₀ k) :
     ‖realSpatialProjection A hA u‖ ≤ ‖u‖ :=

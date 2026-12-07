@@ -35,9 +35,15 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} (G : CylinderGeometry 
 
 /-- A **scale-invariant class** of functions on the cylinders of `G`. -/
 structure IsScaleInvariantClass (S : X → ℝ → Set (X → ℝ)) : Prop where
+  /-- Membership passes to contained cylinders of positive radius. -/
   restrict : ∀ z r z' r', 0 < r' → G.cyl z' r' ⊆ G.cyl z r → S z r ⊆ S z' r'
+  /-- Pulling back a member on a cylinder of positive radius gives a member on the unit cylinder.
+  -/
   rescale : ∀ z r, 0 < r → ∀ u ∈ S z r, u ∘ G.map z r ∈ S G.origin 1
+  /-- The class is closed under affine changes of the dependent variable with nonnegative slope.
+  -/
   affine : ∀ z r, ∀ u ∈ S z r, ∀ a b : ℝ, 0 ≤ a → (fun y => a * u y + b) ∈ S z r
+  /-- The class is closed under pointwise negation. -/
   neg : ∀ z r, ∀ u ∈ S z r, (fun y => -u y) ∈ S z r
 
 /-- The **measure-to-pointwise estimate** at unit scale with constants `μ₀, θ`. -/

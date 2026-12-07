@@ -48,15 +48,18 @@ open PhaseCalc
 
 /-! ### Phase regularity: algebra -/
 
+/-- `fun q : Vel 3 × Vel 3 => bracket q.1 ^ η * bracket q.2 ^ m` is continuous. -/
 theorem continuous_weight (η : ℝ) (m : ℕ) :
     Continuous fun q : Vel 3 × Vel 3 => bracket q.1 ^ η * bracket q.2 ^ m :=
   ((continuous_bracket.comp continuous_fst).rpow_const
     fun _ => Or.inl (bracket_pos _).ne').mul
     ((continuous_bracket.comp continuous_snd).pow m)
 
+/-- `bracket X ^ η * bracket V ^ m` is nonnegative. -/
 theorem weight_nonneg (η : ℝ) (m : ℕ) (X V : Vel 3) : 0 ≤ bracket X ^ η * bracket V ^ m :=
   mul_nonneg (Real.rpow_nonneg (bracket_pos X).le _) (pow_nonneg (bracket_pos V).le _)
 
+/-- If `g` is jointly smooth, then `fun q : Vel 3 × Vel 3 => pdXV α β g q.1 q.2` is continuous. -/
 theorem continuous_pdXV {g : PhaseFn} (hg : Sm g) (α β : MI) :
     Continuous fun q : Vel 3 × Vel 3 => pdXV α β g q.1 q.2 := by
   have h : Sm (pdXV α β g) := by rw [pdXV_eq hg]; exact hg.ddLs _
@@ -89,6 +92,8 @@ theorem fin_term {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (c : ℝ) (
   simp_rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hg.2 α β m)
 
+/-- If `f` belongs to the phase regularity class of spatial weight exponent `η`, then `fun X V =>
+c * f X V` belongs to the phase regularity class of spatial weight exponent `η`. -/
 theorem isPhaseRegular_const_mul {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) (c : ℝ) :
     IsPhaseRegular η (fun X V => c * f X V) := by
   refine ⟨contDiff_const.mul hf.1, fun α β m => ?_⟩
@@ -99,6 +104,9 @@ theorem isPhaseRegular_const_mul {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular �
   simp only [Pi.smul_apply, smul_eq_mul]
   ring_nf
 
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η`, then the spatial
+partial derivative of `g` in direction `i` belongs to the phase regularity class of spatial weight
+exponent `η`. -/
 theorem isPhaseRegular_pdX {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 3) :
     IsPhaseRegular η (pdX i g) := by
   have hS : Sm g := hg.1
@@ -108,6 +116,8 @@ theorem isPhaseRegular_pdX {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (
     rw [abs_add_single]; push_cast; linarith)
   simpa only [one_mul] using h
 
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η`, then `mulV i g`
+belongs to the phase regularity class of spatial weight exponent `η`. -/
 theorem isPhaseRegular_mulV {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 3) :
     IsPhaseRegular η (mulV i g) := by
   have hS : Sm g := hg.1
@@ -153,11 +163,15 @@ theorem isPhaseRegular_mulV {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) 
 
 /-! ### The scaling field and the transport operator -/
 
+/-- If `g` is jointly smooth, then the spatial partial derivative of `pdXV α β g` in direction `j`
+equals `pdXV (α + Pi.single j 1) β g`. -/
 theorem pdX_pdXV {g : PhaseFn} (hg : Sm g) (α β : MI) (j : Fin 3) :
     pdX j (pdXV α β g) = pdXV (α + Pi.single j 1) β g := by
   have hS : Sm (pdXV α β g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   rw [pdX_eq hS, dd_eX_pdXV hg]
 
+/-- If `g` is jointly smooth, then the velocity partial derivative of `pdXV α β g` in direction
+`j` equals `pdXV α (β + Pi.single j 1) g`. -/
 theorem pdV_pdXV {g : PhaseFn} (hg : Sm g) (α β : MI) (j : Fin 3) :
     pdV j (pdXV α β g) = pdXV α (β + Pi.single j 1) g := by
   have hS : Sm (pdXV α β g) := by rw [pdXV_eq hg]; exact hg.ddLs _
@@ -179,11 +193,14 @@ theorem sc_eq_sum {u : PhaseFn} (hu : Sm u) (a b : ℝ) (X V : Vel 3) :
   rw [sc, hL, fderiv_jt_apply hu, hX, hV]
   simp only [map_sum, map_smul, smul_eq_mul, pdX, pdV, ← Finset.sum_add_distrib]
 
+/-- `(∑ i, t i) ^ 2` is bounded above by `Fintype.card ι * ∑ i, t i ^ 2`. -/
 theorem sq_sum_le_card {ι : Type*} [Fintype ι] (t : ι → ℝ) :
     (∑ i, t i) ^ 2 ≤ Fintype.card ι * ∑ i, t i ^ 2 := by
   have := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ => (1 : ℝ)) t
   simpa [Finset.card_univ] using this
 
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η`, then `sc a b g`
+belongs to the phase regularity class of spatial weight exponent `η`. -/
 theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a b : ℝ) :
     IsPhaseRegular η (sc a b g) := by
   have hS : Sm g := hg.1
@@ -271,6 +288,8 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
     · simp only [ht, hF, Sum.elim_inr]
       exact le_of_eq (by ring)
 
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η`, then
+`freeTransport g` belongs to the phase regularity class of spatial weight exponent `η`. -/
 theorem isPhaseRegular_freeTransport {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) :
     IsPhaseRegular η (freeTransport g) := by
   rw [freeTransport_eq_mulV]
@@ -278,6 +297,8 @@ theorem isPhaseRegular_freeTransport {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegul
     (isPhaseRegular_mulV (isPhaseRegular_pdX hg 1) 1))
     (isPhaseRegular_mulV (isPhaseRegular_pdX hg 2) 2)
 
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η`, then
+`B'.transport g` belongs to the phase regularity class of spatial weight exponent `η`. -/
 theorem isPhaseRegular_transport (B' : Background) {η : ℝ} {g : PhaseFn}
     (hg : IsPhaseRegular η g) : IsPhaseRegular η (B'.transport g) := by
   have e : B'.transport g = fun X V => freeTransport g X V + sc B'.cx B'.cv g X V := by
@@ -288,6 +309,8 @@ theorem isPhaseRegular_transport (B' : Background) {η : ℝ} {g : PhaseFn}
 
 /-! ### The time derivative and symbol multipliers -/
 
+/-- If `IsRegularFamily η g`, then `fun X V => deriv (fun τ => g τ X V) s` belongs to the phase
+regularity class of spatial weight exponent `η`. -/
 theorem isPhaseRegular_dt {η : ℝ} {g : ℝ → PhaseFn} (hg : IsRegularFamily η g) (s : ℝ) :
     IsPhaseRegular η (fun X V => deriv (fun τ => g τ X V) s) := by
   have hT : SmT g := hg.1
@@ -455,6 +478,9 @@ theorem isPhaseRegular_transportPart (B : Background) (Wt : SpatialWeight) {η :
   exact isPhaseRegular_add (isPhaseRegular_add (isPhaseRegular_dt hg s)
     (isPhaseRegular_transport B hgs)) (isPhaseRegular_add hdM (isPhaseRegular_const_mul hgs _))
 
+/-- If `h` belongs to the phase regularity class of spatial weight exponent `η` and `0 ≤ s`, then
+`fun X V => B.dMtilde s X V * h X V` belongs to the phase regularity class of spatial weight
+exponent `η`. -/
 theorem isPhaseRegular_dMtilde_mul (B : Background) (Wt : SpatialWeight) {η : ℝ} {h : PhaseFn}
     (hh : IsPhaseRegular η h) {s : ℝ} (hs : 0 ≤ s) :
     IsPhaseRegular η (fun X V => B.dMtilde s X V * h X V) := by
@@ -594,6 +620,7 @@ namespace PairSplit
 
 open PhaseCalc
 
+/-- `YNormSq η (fun X V => c * u X V)` equals `ENNReal.ofReal (c ^ 2) * YNormSq η u`. -/
 theorem YNormSq_const_mul (η c : ℝ) (u : PhaseFn) :
     YNormSq η (fun X V => c * u X V) = ENNReal.ofReal (c ^ 2) * YNormSq η u := by
   unfold YNormSq
@@ -607,6 +634,8 @@ theorem YNormSq_const_mul (η c : ℝ) (u : PhaseFn) :
   simp only [h]
   ring
 
+/-- If `f` is jointly smooth, then `B'.YkInner Wt s ν k η (fun X V => c * f X V) g` equals `c *
+B'.YkInner Wt s ν k η f g`. -/
 theorem YkInner_const_mul_ps (Wt : SpatialWeight) (B' : Background) (s ν : ℝ) (k : ℕ) (η : ℝ)
     {f : PhaseFn} (hf : Sm f) (c : ℝ) (g : PhaseFn) :
     B'.YkInner Wt s ν k η (fun X V => c * f X V) g = c * B'.YkInner Wt s ν k η f g := by

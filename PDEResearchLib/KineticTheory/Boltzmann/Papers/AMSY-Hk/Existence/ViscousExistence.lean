@@ -13,11 +13,17 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `0 ≤ T`, `0 ≤ C`, and `∀ (f : WeightedJet 1 m₀ (k + 3 * m₀)), ‖f‖ ^ 2 ≤ C * f.energy`.
+Then `(∫ t in Ioo 0 T, ‖(F.realized 1 m₀ (k + 3 * m₀) t).val‖ ^ 2)` is bounded above by `C * ∫ t
+in 0..T, (F.realized 1 m₀ (k + 3 * m₀) t).energy`. -/
 theorem AdjointTestSpace.integral_viscous_norm_sq_le {T k : ℝ} {m₀ : ℝ≥0} (hT : 0 ≤ T)
     (F : AdjointTestSpace T) {C : ℝ} (_hC : 0 ≤ C)
     (h : ∀ (f : WeightedJet 1 m₀ (k + 3 * m₀)), ‖f‖ ^ 2 ≤ C * f.energy) :

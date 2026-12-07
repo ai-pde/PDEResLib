@@ -96,16 +96,20 @@ private def homothetyHomeomorph (c : E) {t : ℝ} (ht : t ≠ 0) : E ≃ₜ E :=
     (Homeomorph.addRight c)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `t ≠ 0`, then `homothetyHomeomorph c ht x` equals `c + t • (x - c)`. -/
 private theorem homothetyHomeomorph_apply (c : E) {t : ℝ} (ht : t ≠ 0) (x : E) :
     homothetyHomeomorph c ht x = c + t • (x - c) := by
   simp [homothetyHomeomorph, sub_eq_add_neg, add_comm]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `t ≠ 0`, then `(homothetyHomeomorph c ht).symm y` equals `c + t⁻¹ • (y - c)`. -/
 private theorem homothetyHomeomorph_symm_apply (c : E) {t : ℝ} (ht : t ≠ 0) (y : E) :
     (homothetyHomeomorph c ht).symm y = c + t⁻¹ • (y - c) := by
   rw [Homeomorph.symm_apply_eq, homothetyHomeomorph_apply]
   simp [smul_smul, ht]
 
+/-- If `t ≠ 0`, then `μ.map (homothetyHomeomorph c ht)` equals `(Real.toNNReal |t ^ finrank ℝ
+E|⁻¹) • μ`. -/
 private theorem map_homothetyHomeomorph [μ.IsAddHaarMeasure] (c : E) {t : ℝ} (ht : t ≠ 0) :
     μ.map (homothetyHomeomorph c ht) = (Real.toNNReal |t ^ finrank ℝ E|⁻¹) • μ := by
   ext S hS
@@ -115,6 +119,8 @@ private theorem map_homothetyHomeomorph [μ.IsAddHaarMeasure] (c : E) {t : ℝ} 
   rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `t ≠ 0`, then the Fréchet derivative of `homothetyHomeomorph c ht` at `x` is `t •
+ContinuousLinearMap.id ℝ E`. -/
 private theorem hasFDerivAt_homothetyHomeomorph (c : E) {t : ℝ} (ht : t ≠ 0) (x : E) :
     HasFDerivAt (homothetyHomeomorph c ht) (t • ContinuousLinearMap.id ℝ E) x := by
   rw [show ⇑(homothetyHomeomorph c ht) = fun x => c + t • (x - c) from
@@ -122,6 +128,7 @@ private theorem hasFDerivAt_homothetyHomeomorph (c : E) {t : ℝ} (ht : t ≠ 0)
   exact (((hasFDerivAt_id x).sub_const c).const_smul t).const_add c
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `t ≠ 0`, then `(homothetyHomeomorph c ht).symm` is smooth. -/
 private theorem contDiff_homothetyHomeomorph_symm (c : E) {t : ℝ} (ht : t ≠ 0) :
     ContDiff ℝ ∞ (homothetyHomeomorph c ht).symm := by
   rw [show ⇑(homothetyHomeomorph c ht).symm = fun y => c + t⁻¹ • (y - c) from
@@ -129,6 +136,7 @@ private theorem contDiff_homothetyHomeomorph_symm (c : E) {t : ℝ} (ht : t ≠ 
   exact contDiff_const.add ((contDiff_id.sub contDiff_const).const_smul _)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `B.compContinuousLinearMap fun _ => t • ContinuousLinearMap.id ℝ E` equals `t ^ j • B`. -/
 private theorem compContinuousLinearMap_smul_id {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {j : ℕ} (B : E [×j]→L[ℝ] F) (t : ℝ) :
     (B.compContinuousLinearMap fun _ => t • ContinuousLinearMap.id ℝ E) = t ^ j • B := by

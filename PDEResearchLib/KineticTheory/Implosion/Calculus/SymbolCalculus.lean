@@ -107,22 +107,29 @@ abbrev GaussSym (m f : Idx → PhaseFn) : Prop :=
 
 /-! ### Elementary facts on the scales -/
 
+/-- `1` is bounded above by `jv j X V`. -/
 theorem one_le_jv (j : Idx) (X V : Vel 3) : 1 ≤ jv j X V := one_le_bracket _
 
+/-- `jv j X V` is positive. -/
 theorem jv_pos (j : Idx) (X V : Vel 3) : 0 < jv j X V := bracket_pos _
 
+/-- `Wt.φ X` is positive. -/
 theorem phi_pos (X : Vel 3) : 0 < Wt.φ X := by
   obtain ⟨c, C, C1, hc, -, h⟩ := Background.SpAux.phi_bounds Wt
   exact lt_of_lt_of_le (mul_pos hc (bracket_pos X)) (h X).1
 
+/-- `j.1.Cs j.2 X` is positive. -/
 theorem Cs_pos' (j : Idx) (X : Vel 3) : 0 < j.1.Cs j.2 X := j.1.Cs_pos j.2 X
 
+/-- The absolute value of `vr j X V i` is bounded above by `jv j X V`. -/
 theorem abs_vr_le (j : Idx) (X V : Vel 3) (i : Fin 3) : |vr j X V i| ≤ jv j X V :=
   ((PiLp.norm_apply_le (vr j X V) i).trans (norm_le_bracket _))
 
+/-- `jv j X V ^ 2` equals `1 + ∑ i : Fin 3, vr j X V i ^ 2`. -/
 theorem jv_sq (j : Idx) (X V : Vel 3) : jv j X V ^ 2 = 1 + ∑ i : Fin 3, vr j X V i ^ 2 := by
   rw [jv, bracket, Real.sq_sqrt (by positivity), EuclideanSpace.real_norm_sq_eq]
 
+/-- `gX Wt j X V` is bounded above by `Wt.φ X`. -/
 theorem gX_le (j : Idx) (X V : Vel 3) : gX Wt j X V ≤ Wt.φ X := by
   have h := phi_pos Wt X
   have : (jv j X V)⁻¹ ^ 2 ≤ 1 := pow_le_one₀ (by have := jv_pos j X V; positivity)
@@ -141,6 +148,8 @@ theorem scale_basic_to_gauss {m f : Idx → PhaseFn} (h : ImpSym B Wt m f) :
 
 /-! ### Bridges to `D_{α,β}` -/
 
+/-- `B'.Dab Wt s α β g X V` equals `Wt.φ X ^ PhaseSpace.mabs α * B'.Cs s X ^ PhaseSpace.mabs β *
+PhaseSpace.pdXV α β g X V`. -/
 theorem Dab_eq (B' : Background) (s : ℝ) (α β : MI) (g : PhaseFn) (X V : Vel 3) :
     B'.Dab Wt s α β g X V = Wt.φ X ^ PhaseSpace.mabs α * B'.Cs s X ^ PhaseSpace.mabs β *
       PhaseSpace.pdXV α β g X V := by
@@ -218,6 +227,8 @@ theorem symX_clm {a b : Idx → PhaseFn} (ha : ∀ j X V, 0 ≤ a j X V ∧ a j 
       (by exact_mod_cast le_top)).trans (mul_le_mul_of_nonneg_left (hA j hj X)
         (norm_nonneg L))).trans_eq (by ring)⟩
 
+/-- If `∀ j X V, 0 ≤ a j X V ∧ a j X V ≤ Wt.φ X`, then `fun j X _ => j.1.Cs j.2 X` is a symbol of
+order `fun j X _ => j.1.Cs j.2 X` at scales `a` and `b`, uniformly on `Background.SpAux.Adm B`. -/
 theorem sym_Cs {a b : Idx → PhaseFn} (ha : ∀ j X V, 0 ≤ a j X V ∧ a j X V ≤ Wt.φ X) :
     IsSymbol (Background.SpAux.Adm B) a b (fun j X _ => j.1.Cs j.2 X)
       (fun j X _ => j.1.Cs j.2 X) :=
@@ -280,6 +291,7 @@ theorem sym_coordV (i : Fin 3) : IsSymbol (Background.SpAux.Adm B) (scX Wt) scVw
   · have : 0 ≤ j.1.Cs j.2 X * jv j X V := (mul_pos (Cs_pos' j X) (jv_pos j X V)).le
     simp only [scVw]; nlinarith
 
+/-- `vr j X V i` equals `(j.1.Cs j.2 X)⁻¹ * V i - (j.1.Cs j.2 X)⁻¹ * j.1.Ubar X i`. -/
 theorem vr_apply (j : Idx) (X V : Vel 3) (i : Fin 3) :
     vr j X V i = (j.1.Cs j.2 X)⁻¹ * V i - (j.1.Cs j.2 X)⁻¹ * j.1.Ubar X i := by
   simp [vr, Background.Vring, mul_sub]
@@ -324,20 +336,27 @@ theorem sym_jv_rpow_of {a b : Idx → PhaseFn}
   refine (h3.congr fun j _ X V => ?_).congr_order fun j _ X V => ?_ <;>
   · rw [← Real.rpow_natCast, ← Real.rpow_mul (jv_pos j X V).le]; ring_nf
 
+/-- The normalized velocity bracket to power `p` is an implosion symbol with that same bracket
+power as its order. -/
 theorem sym_jv_rpow (p : ℝ) : ImpSym B Wt (fun j X V => jv j X V ^ p)
     (fun j X V => jv j X V ^ p) := sym_jv_rpow_of B (sym_Vring B Wt) p
 
+/-- The normalized velocity bracket to power `p` is a Gaussian-scale symbol of the corresponding
+order. -/
 theorem gsym_jv_rpow (p : ℝ) : GaussSym B Wt (fun j X V => jv j X V ^ p)
     (fun j X V => jv j X V ^ p) := sym_jv_rpow_of B (gsym_Vring B Wt) p
 
 /-! ### The Gaussian `M₁` -/
 
+/-- `gX Wt j X V` is nonnegative. -/
 theorem gX_nonneg (j : Idx) (X V : Vel 3) : 0 ≤ gX Wt j X V := by
   have := jv_pos j X V; have := phi_pos Wt X; simp only [gX]; positivity
 
+/-- `gV j X V` is nonnegative. -/
 theorem gV_nonneg (j : Idx) (X V : Vel 3) : 0 ≤ gV j X V := by
   have := jv_pos j X V; have := Cs_pos' j X; simp only [gV]; positivity
 
+/-- `gV j X V` equals `(jv j X V)⁻¹ ^ 2 * scVw j X V`. -/
 theorem gV_eq (j : Idx) (X V : Vel 3) : gV j X V = (jv j X V)⁻¹ ^ 2 * scVw j X V := by
   have := jv_pos j X V; simp only [gV, scVw]; field_simp
 
@@ -377,17 +396,21 @@ theorem gsym_expV : GaussSym B Wt (fun j X V => Real.exp (-(5 / 6) * ‖vr j X V
   refine (h.exp.congr fun j _ X V => ?_).congr_order fun j _ X V => ?_ <;>
   · rw [EuclideanSpace.real_norm_sq_eq]
 
+/-- `mu v` equals `Background.muConst * Real.exp (-(5 / 6) * ‖v‖ ^ 2)`. -/
 theorem mu_eq_exp (v : Vel 3) : mu v = Background.muConst * Real.exp (-(5 / 6) * ‖v‖ ^ 2) := by
   unfold mu maxwellian Background.muConst
   simp only [sub_zero, one_mul]
   congr 2
   ring
 
+/-- `j.1.M1 j.2 X V` equals `Background.muConst * (j.1.Cs j.2 X ^ (-3 : ℝ) * Real.exp (-(5 / 6) *
+‖vr j X V‖ ^ 2))`. -/
 theorem M1_eq_exp (j : Idx) (X V : Vel 3) : j.1.M1 j.2 X V = Background.muConst *
     (j.1.Cs j.2 X ^ (-3 : ℝ) * Real.exp (-(5 / 6) * ‖vr j X V‖ ^ 2)) := by
   rw [Background.M1_eq_mu, mu_eq_exp, Real.rpow_neg (Cs_pos' j X).le, inv_pow]
   simp only [vr]; norm_num; ring
 
+/-- `Background.muConst` is positive. -/
 theorem muConst_pos : 0 < Background.muConst := by unfold Background.muConst; positivity
 
 /-- `M₁` is a symbol of order `M₁` at the Gaussian scales. -/
@@ -399,17 +422,24 @@ theorem gsym_M1 : GaussSym B Wt (fun j X V => j.1.M1 j.2 X V) (fun j X V => j.1.
   refine h.mono (C := Background.muConst⁻¹) (inv_nonneg.2 muConst_pos.le) fun j _ X V => ?_
   rw [M1_eq_exp, ← mul_assoc, inv_mul_cancel₀ muConst_pos.ne', one_mul]
 
+/-- The square root of the local Maxwellian satisfies the Gaussian-scale symbol estimates. -/
 theorem gsym_sqrtM1 : GaussSym B Wt (fun j X V => √(j.1.M1 j.2 X V))
     (fun j X V => √(j.1.M1 j.2 X V)) :=
   (gsym_M1 B Wt).sqrt fun j _ X V => j.1.M1_pos j.2 X V
 
+/-- The inverse square root of the local Maxwellian satisfies the Gaussian-scale symbol estimates.
+-/
 theorem gsym_sqrtM1_inv : GaussSym B Wt (fun j X V => (√(j.1.M1 j.2 X V))⁻¹)
     (fun j X V => (√(j.1.M1 j.2 X V))⁻¹) :=
   (gsym_sqrtM1 B Wt).inv fun j _ X V => Real.sqrt_pos.2 (j.1.M1_pos j.2 X V)
 
+/-- For every `j X V`, `gX Wt j X V` is nonnegative and `gX Wt j X V` is bounded above by `Wt.φ
+X`. -/
 theorem gX_adm : ∀ j X V, 0 ≤ gX Wt j X V ∧ gX Wt j X V ≤ Wt.φ X :=
   fun j X V => ⟨gX_nonneg Wt j X V, gX_le Wt j X V⟩
 
+/-- `⟪v, A w⟫` expands as the sum `∑ k : Fin 3, ∑ l : Fin 3, v k * A (EuclideanSpace.single l 1) k
+* w l`. -/
 theorem inner_apply_sum (A : Vel 3 →L[ℝ] Vel 3) (v w : Vel 3) :
     ⟪v, A w⟫ = ∑ k : Fin 3, ∑ l : Fin 3, v k * A (EuclideanSpace.single l 1) k * w l := by
   have hA : A w = ∑ l : Fin 3, w l • A (EuclideanSpace.single l 1) := by
@@ -422,10 +452,14 @@ theorem inner_apply_sum (A : Vel 3 →L[ℝ] Vel 3) (v w : Vel 3) :
 
 /-! ### The basis `Φᵢ` -/
 
+/-- The unit function satisfies Gaussian symbol bounds with the indicated velocity bracket weight.
+-/
 theorem gsym_one_le (p : ℕ) : GaussSym B Wt (fun j X V => jv j X V ^ p) (fun _ _ _ => 1) :=
   (isSymbol_const 1).mono zero_le_one fun j _ X V => by
     rw [one_mul]; exact one_le_pow₀ (one_le_jv j X V)
 
+/-- The squared normalized relative velocity satisfies Gaussian symbol bounds of quadratic
+velocity order. -/
 theorem gsym_Vring_sq (i : Fin 3) : GaussSym B Wt (fun j X V => jv j X V ^ 2)
     (fun j X V => vr j X V i) :=
   (gsym_Vring B Wt i).mono zero_le_one fun j _ X V => by

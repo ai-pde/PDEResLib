@@ -39,6 +39,8 @@ theorem gradient_sqrtMaxwellian (hθ : 0 < θ) (v : Vel d) :
   congr 1
   field_simp
 
+/-- If `0 < θ`, then the gradient of `fun x => (sqrtMaxwellian u θ x)⁻¹` at `v` equals
+`(sqrtMaxwellian u θ v)⁻¹ • ((2 * θ)⁻¹ • (v - u))`. -/
 theorem gradient_inv_sqrtMaxwellian (hθ : 0 < θ) (v : Vel d) :
     gradient (fun x => (sqrtMaxwellian u θ x)⁻¹) v =
       (sqrtMaxwellian u θ v)⁻¹ • ((2 * θ)⁻¹ • (v - u)) := by
@@ -123,11 +125,14 @@ section SigmaForm
 
 variable {γ : ℝ} {u : Vel d}
 
+/-- `sigmaForm u γ v ξ` is nonnegative. -/
 theorem sigmaForm_nonneg (v ξ : Vel d) : 0 ≤ sigmaForm u γ v ξ := by
   unfold sigmaForm; positivity
 
+/-- `1` is bounded above by `1 + ‖v - u‖`. -/
 theorem one_le_weight (u v : Vel d) : 1 ≤ 1 + ‖v - u‖ := by linarith [norm_nonneg (v - u)]
 
+/-- `(1 + ‖v - u‖) ^ γ` is bounded above by `(1 + ‖v - u‖) ^ (γ + 2)`. -/
 theorem weight_rpow_le (γ : ℝ) (u v : Vel d) :
     (1 + ‖v - u‖) ^ γ ≤ (1 + ‖v - u‖) ^ (γ + 2) :=
   rpow_le_rpow_of_exponent_le (one_le_weight u v) (by linarith)
@@ -145,6 +150,7 @@ theorem sigmaForm_le (v ξ : Vel d) : sigmaForm u γ v ξ ≤ (1 + ‖v - u‖) 
   rw [norm_sq_eq_inner_unitDir_sq_add u v ξ, sigmaForm]
   linarith
 
+/-- `sigmaForm u γ v (c • ξ)` equals `c ^ 2 * sigmaForm u γ v ξ`. -/
 theorem sigmaForm_smul (c : ℝ) (v ξ : Vel d) :
     sigmaForm u γ v (c • ξ) = c ^ 2 * sigmaForm u γ v ξ := by
   have e : c • ξ - ⟪c • ξ, unitDir u v⟫ • unitDir u v =
@@ -154,6 +160,8 @@ theorem sigmaForm_smul (c : ℝ) (v ξ : Vel d) :
     real_inner_smul_left]
   ring
 
+/-- `sigmaForm u γ v (x + y)` is bounded above by `2 * sigmaForm u γ v x + 2 * sigmaForm u γ v y`.
+-/
 theorem sigmaForm_add_le (v x y : Vel d) :
     sigmaForm u γ v (x + y) ≤ 2 * sigmaForm u γ v x + 2 * sigmaForm u γ v y := by
   set n := unitDir u v
@@ -187,6 +195,7 @@ theorem sigmaForm_radial (c : ℝ) (v : Vel d) :
   rw [sigmaForm, hz, hi, norm_zero]
   ring
 
+/-- If `X` is measurable, then the map `fun v => sigmaForm u γ v (X v)` is measurable. -/
 theorem measurable_sigmaForm {X : Vel d → Vel d} (hX : Measurable X) :
     Measurable fun v => sigmaForm u γ v (X v) := by
   simp only [sigmaForm, unitDir]; fun_prop
@@ -206,10 +215,16 @@ theorem hasCompactSupport_of_gradient {g F : Vel d → ℝ} (hgc : HasCompactSup
     fun x hx => h x (image_eq_zero_of_notMem_tsupport fun h' => hx (Or.inl h'))
       (image_eq_zero_of_notMem_tsupport fun h' => hx (Or.inr h'))
 
+/-- Assume `g` has compact support, `F` is continuous, and `∀ x, g x = 0 → gradient g x = 0 → F x
+= 0`. Then `F` is integrable. -/
 theorem integrable_of_gradient {g F : Vel d → ℝ} (hgc : HasCompactSupport g) (hF : Continuous F)
     (h : ∀ x, g x = 0 → gradient g x = 0 → F x = 0) : Integrable F :=
   hF.integrable_of_hasCompactSupport (hasCompactSupport_of_gradient hgc h)
 
+/-- Assume `-1 < γ`, `f` is almost everywhere strongly measurable, and `fun w => (1 + ‖w‖) ^ (γ +
+2) * f w` is integrable. Then `diffMatrix γ f v ξ` expands as the sum `∑ j,
+⟪EuclideanSpace.basisFun (Fin d) ℝ j, ξ⟫ • diffMatrix γ f v (EuclideanSpace.basisFun (Fin d) ℝ
+j)`. -/
 theorem diffMatrix_eq_sum_basis (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AEStronglyMeasurable f)
     (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w) (v ξ : Vel d) :
     diffMatrix γ f v ξ = ∑ j, ⟪EuclideanSpace.basisFun (Fin d) ℝ j, ξ⟫ •
@@ -225,6 +240,9 @@ theorem diffMatrix_eq_sum_basis (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AEStro
   · simp only [integral_smul]
   · exact (integrable_smul_kernel hγ hf hfi v (b j)).smul ⟪b j, ξ⟫
 
+/-- Assume `-1 < γ`, `f` is almost everywhere strongly measurable, `fun w => (1 + ‖w‖) ^ (γ + 2) *
+f w` is integrable, and `X` is continuous. Then the map `fun v => diffMatrix γ f v (X v)` is
+continuous. -/
 theorem continuous_diffMatrix_apply (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AEStronglyMeasurable f)
     (hfi : Integrable fun w => (1 + ‖w‖) ^ (γ + 2) * f w) {X : Vel d → Vel d}
     (hX : Continuous X) : Continuous fun v => diffMatrix γ f v (X v) := by
@@ -238,6 +256,7 @@ theorem continuous_diffMatrix_apply (hγ : -1 < γ) {f : Vel d → ℝ} (hf : AE
     continuous_const.inner hX
   exact h1.smul (contDiff_diffMatrix hγ hf hfi (EuclideanSpace.basisFun (Fin d) ℝ j)).continuous
 
+/-- `divergence (fun x : Vel d => x - u) v` equals `d`. -/
 theorem divergence_sub_const (u v : Vel d) : divergence (fun x : Vel d => x - u) v = d := by
   have h : fderiv ℝ (fun x : Vel d => x - u) v = ContinuousLinearMap.id ℝ (Vel d) := by
     rw [fderiv_sub_const]; exact fderiv_fun_id

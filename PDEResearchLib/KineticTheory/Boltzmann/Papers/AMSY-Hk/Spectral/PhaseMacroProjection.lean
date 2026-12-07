@@ -99,6 +99,8 @@ theorem inner_phaseConstEmbedding_left (h : GaussianVelocitySpace d) (g : Gaussi
   rw [torusModeCoeff_apply]
   exact UnitAddTorus.inner_mFourierModeLp_left 0 h g
 
+/-- `torusModeCoeff (GaussianVelocitySpace d) n (phaseConstEmbedding d h)` equals `if n = 0 then h
+else 0`. -/
 theorem torusModeCoeff_phaseConstEmbedding (n : Fin d → ℤ) (h : GaussianVelocitySpace d) :
     torusModeCoeff (GaussianVelocitySpace d) n (phaseConstEmbedding d h) =
       if n = 0 then h else 0 :=
@@ -118,6 +120,7 @@ theorem inner_phaseMacroBasis_left (i : HydroIdx d) (g : GaussianPhaseSpace d) :
 def phaseMacroSubspace (d : ℕ) : Submodule ℂ (GaussianPhaseSpace d) :=
   Submodule.span ℂ (Set.range (phaseMacroBasis (d := d)))
 
+/-- `phaseMacroSubspace d` is finite dimensional over `ℂ`. -/
 instance : FiniteDimensional ℂ (phaseMacroSubspace d) :=
   FiniteDimensional.span_of_finite ℂ (Set.finite_range _)
 
@@ -126,6 +129,8 @@ an orthonormal basis of the null space, issue I3). -/
 def phaseMacroProj (d : ℕ) : GaussianPhaseSpace d →L[ℂ] GaussianPhaseSpace d :=
   ∑ i : HydroIdx d, (innerSL ℂ (phaseMacroBasis i)).smulRight (phaseMacroBasis i)
 
+/-- `phaseMacroProj d g` expands as the sum `∑ i, ⟪phaseMacroBasis i, g⟫_ℂ • phaseMacroBasis i`.
+-/
 theorem phaseMacroProj_apply (g : GaussianPhaseSpace d) :
     phaseMacroProj d g = ∑ i, ⟪phaseMacroBasis i, g⟫_ℂ • phaseMacroBasis i := by
   simp [phaseMacroProj]

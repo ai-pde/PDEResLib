@@ -11,6 +11,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- `Real.exp (rate * t) * Real.exp (-rate * t)` equals one. -/
 private theorem exp_time_mul_exp_neg (rate t : ℝ) :
     Real.exp (rate * t) * Real.exp (-rate * t) = 1 := by
   rw [← Real.exp_add, show rate * t + -rate * t = 0 by ring, Real.exp_zero]
@@ -25,6 +26,8 @@ variable {V W H : Type*}
 open TimeDependent
 
 omit [CompleteSpace V] in
+/-- If `h ∈ backwardTests V T`, then `(fun t : ℝ => Real.exp (-rate * t) • h t)` belongs to
+`backwardTests V T`. -/
 private theorem attenuated_test_mem {T rate : ℝ} {h : ℝ → V}
     (htest : h ∈ backwardTests V T) :
     (fun t : ℝ => Real.exp (-rate * t) • h t) ∈ backwardTests V T := by
@@ -34,6 +37,8 @@ private theorem attenuated_test_mem {T rate : ℝ} {h : ℝ → V}
     rw [htest.2 t ht, smul_zero]
 
 omit [CompleteSpace V] in
+/-- If `h ∈ backwardTests V T`, then the derivative of `(fun r : ℝ => Real.exp (-rate * r) • h r)`
+at `t` equals `(-rate * Real.exp (-rate * t)) • h t + Real.exp (-rate * t) • deriv h t`. -/
 private theorem deriv_attenuated_test {T rate : ℝ} {h : ℝ → V}
     (htest : h ∈ backwardTests V T) (t : ℝ) :
     deriv (fun r : ℝ => Real.exp (-rate * r) • h r) t =

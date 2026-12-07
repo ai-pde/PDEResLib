@@ -33,9 +33,12 @@ variable {n m : ℕ} (a : AffineCoeff n m) {s : ℝ}
 def opVarL2Const (hs : (n : ℝ) / 2 + 1 < s) : ℝ :=
   Classical.choose (exists_norm_opVarL2_le a hs)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `opVarL2Const a hs` is nonnegative. -/
 theorem opVarL2Const_nonneg (hs : (n : ℝ) / 2 + 1 < s) : 0 ≤ opVarL2Const a hs :=
   (Classical.choose_spec (exists_norm_opVarL2_le a hs)).1
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the norm of `opVarL2 a hs v u` is bounded above by
+`opVarL2Const a hs * ‖v‖ * ‖u‖`. -/
 theorem norm_opVarL2_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] 0) (u : 𝐇[n, m] s) :
     ‖opVarL2 a hs v u‖ ≤ opVarL2Const a hs * ‖v‖ * ‖u‖ :=
   (Classical.choose_spec (exists_norm_opVarL2_le a hs)).2 v u

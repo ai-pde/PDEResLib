@@ -93,7 +93,10 @@ variable {d : ℕ}
 `∫_{S^{d−1}} b(⟪e, σ⟫)(1 − ⟪e, σ⟫) dσ < ∞` for unit `e`, i.e.
 `∫_0^π b(cos θ)(1 − cos θ) sin^{d−2}θ dθ < ∞`. -/
 structure HasFiniteMomentumTransfer (K : CollisionKernel d) : Prop where
+  /-- `K.ang` is measurable. -/
   measurable_ang : Measurable K.ang
+  /-- For every `e : Vel d`, if the norm of `e` equals one, then `(fun σ : sphere (0 : Vel d) 1 =>
+  K.ang ⟪e, σ⟫ * (1 - ⟪e, σ⟫))` is integrable with respect to `sphereMeasure d`. -/
   integrable : ∀ e : Vel d, ‖e‖ = 1 →
     Integrable (fun σ : sphere (0 : Vel d) 1 => K.ang ⟪e, σ⟫ * (1 - ⟪e, σ⟫)) (sphereMeasure d)
 
@@ -117,6 +120,7 @@ theorem CollisionKernel.angularTruncation_B (K : CollisionKernel d) (ε : ℝ) (
   simp only [CollisionKernel.B, CollisionKernel.angularTruncation, Boltzmann.angularTruncation]
   split_ifs <;> simp
 
+/-- If `K.ang` is measurable, then `fun σ : sphere (0 : Vel d) 1 => K.B z σ` is measurable. -/
 theorem measurable_B_sphere (K : CollisionKernel d) (hb : Measurable K.ang) (z : Vel d) :
     Measurable fun σ : sphere (0 : Vel d) 1 => K.B z σ :=
   measurable_const.mul
@@ -170,6 +174,8 @@ namespace HasFiniteMomentumTransfer
 variable {K : CollisionKernel d} (hK : HasFiniteMomentumTransfer K)
 include hK
 
+/-- `(fun σ : sphere (0 : Vel d) 1 => K.ang (⟪z, σ⟫ / ‖z‖) * (1 - ⟪z, σ⟫ / ‖z‖))` is integrable
+with respect to `sphereMeasure d`. -/
 theorem integrable_ang_mul (z : Vel d) :
     Integrable (fun σ : sphere (0 : Vel d) 1 =>
       K.ang (⟪z, σ⟫ / ‖z‖) * (1 - ⟪z, σ⟫ / ‖z‖)) (sphereMeasure d) := by
@@ -221,6 +227,7 @@ theorem integrable_remainderWeight_integrand (z : Vel d) :
 
 end HasFiniteMomentumTransfer
 
+/-- `remainderWeight K z` is nonnegative. -/
 theorem remainderWeight_nonneg (K : CollisionKernel d) (z : Vel d) : 0 ≤ remainderWeight K z :=
   integral_nonneg fun _ => mul_nonneg (K.B_nonneg _ _) (le_min (by positivity) zero_le_one)
 
@@ -371,14 +378,17 @@ namespace CollisionKernel
 
 variable (K : CollisionKernel d)
 
+/-- `(K.angularTruncation ε).ang t` is bounded above by `K.ang t`. -/
 theorem angularTruncation_ang_le (ε t : ℝ) : (K.angularTruncation ε).ang t ≤ K.ang t := by
   simp only [angularTruncation, Boltzmann.angularTruncation]
   split_ifs
   exacts [le_rfl, K.ang_nonneg t]
 
+/-- `(K.angularTruncation ε).B z σ` is bounded above by `K.B z σ`. -/
 theorem angularTruncation_B_le (ε : ℝ) (z σ : Vel d) : (K.angularTruncation ε).B z σ ≤ K.B z σ :=
   mul_le_mul_of_nonneg_left (K.angularTruncation_ang_le ε _) (K.kin_nonneg _)
 
+/-- If `K.ang` is measurable, then `(K.angularTruncation ε).ang` is measurable. -/
 theorem measurable_angularTruncation_ang (hb : Measurable K.ang) (ε : ℝ) :
     Measurable (K.angularTruncation ε).ang :=
   Measurable.ite (measurableSet_lt measurable_const continuous_arccos.measurable) hb
@@ -424,6 +434,7 @@ theorem isGradCutoff_angularTruncation (hK : HasFiniteMomentumTransfer K) {ε : 
 
 end CollisionKernel
 
+/-- Angular truncation preserves finite momentum transfer. -/
 theorem HasFiniteMomentumTransfer.angularTruncation {K : CollisionKernel d}
     (hK : HasFiniteMomentumTransfer K) (ε : ℝ) :
     HasFiniteMomentumTransfer (K.angularTruncation ε) where
@@ -441,6 +452,8 @@ theorem HasFiniteMomentumTransfer.angularTruncation {K : CollisionKernel d}
 
 /-! ### Measurability -/
 
+/-- If `K.kin` is measurable and `K.ang` is measurable, then `fun q : (Vel d × Vel d) × sphere (0
+: Vel d) 1 => K.B (q.1.1 - q.1.2) q.2` is measurable. -/
 private theorem measurable_B_triple (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) :
     Measurable fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 => K.B (q.1.1 - q.1.2) q.2 :=
@@ -448,6 +461,9 @@ private theorem measurable_B_triple (K : CollisionKernel d) (hk : Measurable K.k
     (measurable_snd.comp measurable_fst)) (measurable_subtype_coe.comp measurable_snd)
 
 
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, `φ` is continuous, and the Fréchet
+derivative of `φ` is continuous. Then `fun q : (Vel d × Vel d) × sphere (0 : Vel d) 1 =>
+angularRemainder K φ q.1.1 q.1.2 q.2` is strongly measurable. -/
 theorem stronglyMeasurable_angularRemainder (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {φ : Vel d → E} (hφ : Continuous φ)
     (hφ' : Continuous (fderiv ℝ φ)) :
@@ -479,10 +495,13 @@ private theorem measurable_momentumTransfer_coeff (K : CollisionKernel d) (hk : 
         ⟪q.1, (q.2 : Vel d)⟫).measurable.div measurable_fst.norm)))
     measurable_const).stronglyMeasurable
 
+/-- If `K.kin` is measurable and `K.ang` is measurable, then `momentumTransfer K` is measurable.
+-/
 theorem measurable_momentumTransfer (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) : Measurable (momentumTransfer K) :=
   (measurable_const.mul (measurable_momentumTransfer_coeff K hk hb)).smul measurable_id
 
+/-- If `K.kin` is measurable and `K.ang` is measurable, then `remainderWeight K` is measurable. -/
 theorem measurable_remainderWeight (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) : Measurable (remainderWeight K) :=
   (StronglyMeasurable.integral_prod_right' (f := fun q : Vel d × sphere (0 : Vel d) 1 =>
@@ -498,9 +517,13 @@ section Bounds
 
 variable {K K' : CollisionKernel d} {φ : Vel d → E} {C₀ C₁ : ℝ} {L : ℝ≥0}
 
+/-- `max (L : ℝ) (2 * C₀)` is nonnegative. -/
 private theorem max_nonneg_of_lipschitz : 0 ≤ max (L : ℝ) (2 * C₀) :=
   le_max_of_le_left L.2
 
+/-- Assume `φ` is differentiable, `∀ v, ‖φ v‖ ≤ C₀`, and `fderiv ℝ φ` is Lipschitz with constant
+`L`. Then the norm of `angularRemainder K φ v vs σ` is bounded above by `max (L : ℝ) (2 * C₀) *
+(K.B (v - vs) σ * min (‖postVelStar (v - vs) 0 σ‖ ^ 2) 1)`. -/
 theorem norm_angularRemainder_le (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀)
     (hφ₂ : LipschitzWith L (fderiv ℝ φ)) (v vs : Vel d) (σ : sphere (0 : Vel d) 1) :
     ‖angularRemainder K φ v vs σ‖ ≤
@@ -536,6 +559,10 @@ theorem HasFiniteMomentumTransfer.integrable_angularRemainder (hK : HasFiniteMom
       norm_postVelStar_zero_sq_eq _ (norm_eq_of_mem_sphere σ)]
     ring
 
+/-- Assume `HasFiniteMomentumTransfer K`, `∀ z σ, K'.B z σ ≤ K.B z σ`, `φ` is differentiable, `∀
+v, ‖φ v‖ ≤ C₀`, and `fderiv ℝ φ` is Lipschitz with constant `L`. Then the norm of `∫ σ,
+angularRemainder K' φ v vs σ ∂(sphereMeasure d)` is bounded above by `max (L : ℝ) (2 * C₀) *
+remainderWeight K (v - vs)`. -/
 theorem norm_integral_angularRemainder_le (hK : HasFiniteMomentumTransfer K)
     (hle : ∀ z σ, K'.B z σ ≤ K.B z σ) (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀)
     (hφ₂ : LipschitzWith L (fderiv ℝ φ)) (v vs : Vel d) :
@@ -547,6 +574,7 @@ theorem norm_integral_angularRemainder_le (hK : HasFiniteMomentumTransfer K)
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hle _ _)
         (le_min (by positivity) zero_le_one)) max_nonneg_of_lipschitz))
 
+/-- `if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0` is nonnegative. -/
 private theorem momentumTransfer_integrand_nonneg (K : CollisionKernel d) (z : Vel d)
     (σ : sphere (0 : Vel d) 1) :
     0 ≤ if ‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0 := by
@@ -611,6 +639,8 @@ private theorem postVel_eq_self_of_inner_div_norm_eq_one {v vs : Vel d} {σ : Ve
   have h2 := postVel_sub_self_eq_neg v vs σ
   rwa [h1, neg_zero, sub_eq_zero] at h2
 
+/-- Eventually along `𝓝[>] (0 : ℝ)` in the variable `ε`, `angularRemainder (K.angularTruncation ε)
+φ v vs σ` equals `angularRemainder K φ v vs σ`. -/
 theorem eventually_angularRemainder_angularTruncation_eq (K : CollisionKernel d)
     (φ : Vel d → E) (v vs : Vel d) (σ : sphere (0 : Vel d) 1) :
     ∀ᶠ ε in 𝓝[>] (0 : ℝ),
@@ -624,6 +654,9 @@ theorem eventually_angularRemainder_angularTruncation_eq (K : CollisionKernel d)
   · refine Eventually.of_forall fun ε => ?_
     simp [angularRemainder, postVel_eq_self_of_inner_div_norm_eq_one hσ heq]
 
+/-- Eventually along `𝓝[>] (0 : ℝ)` in the variable `ε`, `if ‖postVelStar z 0 σ‖ ≤ 1 then
+(K.angularTruncation ε).B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0` equals `if ‖postVelStar z 0 σ‖ ≤ 1 then
+K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) else 0`. -/
 theorem eventually_momentumTransfer_integrand_angularTruncation_eq (K : CollisionKernel d)
     (z : Vel d) (σ : sphere (0 : Vel d) 1) :
     ∀ᶠ ε in 𝓝[>] (0 : ℝ),
@@ -639,6 +672,8 @@ theorem eventually_momentumTransfer_integrand_angularTruncation_eq (K : Collisio
   · refine Eventually.of_forall fun ε => ?_
     simp [heq]
 
+/-- If `HasFiniteMomentumTransfer K`, then the map `fun ε => momentumTransfer (K.angularTruncation
+ε) z` converges to `momentumTransfer K z` along `𝓝[>] 0`. -/
 theorem tendsto_momentumTransfer_angularTruncation {K : CollisionKernel d}
     (hK : HasFiniteMomentumTransfer K) (z : Vel d) :
     Tendsto (fun ε => momentumTransfer (K.angularTruncation ε) z) (𝓝[>] 0)
@@ -655,6 +690,10 @@ theorem tendsto_momentumTransfer_angularTruncation {K : CollisionKernel d}
   exacts [mul_le_mul_of_nonneg_right (K.angularTruncation_B_le ε _ _)
     (one_sub_inner_div_norm_nonneg z (norm_eq_of_mem_sphere σ)), le_rfl]
 
+/-- Assume `HasFiniteMomentumTransfer K`, `φ` is differentiable, `∀ v, ‖φ v‖ ≤ C₀`, and `fderiv ℝ
+φ` is Lipschitz with constant `L`. Then `(fun ε => ∫ σ, angularRemainder (K.angularTruncation ε) φ
+v vs σ ∂(sphereMeasure d))` converges to `(∫ σ, angularRemainder K φ v vs σ ∂(sphereMeasure d))`
+along `𝓝[>] 0`. -/
 theorem tendsto_integral_angularRemainder_angularTruncation [CompleteSpace E]
     {K : CollisionKernel d} (hK : HasFiniteMomentumTransfer K) {φ : Vel d → E}
     (hφ : Differentiable ℝ φ) {C₀ : ℝ} (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) {L : ℝ≥0}
@@ -686,6 +725,10 @@ private def weakIntegrand (K : CollisionKernel d) (f g : Vel d → ℝ) (φ : Ve
     fderiv ℝ φ p.1 (momentumTransfer K (p.1 - p.2)))
 
 omit [CompleteSpace E] in
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, `f` is almost everywhere measurable, `g`
+is almost everywhere measurable, `φ` is continuous, and the Fréchet derivative of `φ` is
+continuous. Then `weakIntegrand K f g φ` is almost everywhere strongly measurable with respect to
+`(volume : Measure (Vel d)).prod volume`. -/
 private theorem aestronglyMeasurable_weakIntegrand (hk : Measurable K.kin)
     (hb : Measurable K.ang) (hf : AEMeasurable f) (hg : AEMeasurable g) (hφ : Continuous φ)
     (hφ' : Continuous (fderiv ℝ φ)) :
@@ -698,6 +741,8 @@ private theorem aestronglyMeasurable_weakIntegrand (hk : Measurable K.kin)
             (measurable_fst.sub measurable_snd)).stronglyMeasurable))).aestronglyMeasurable
 
 omit [CompleteSpace E] in
+/-- The weak integrand satisfies a pointwise bound by the weighted product of the two velocity
+inputs and the angular remainder factor. -/
 private theorem norm_weakIntegrand_le (hK : HasFiniteMomentumTransfer K)
     (hK' : HasFiniteMomentumTransfer K') (hle : ∀ z σ, K'.B z σ ≤ K.B z σ)
     (hφ : Differentiable ℝ φ) (hφ₀ : ∀ v, ‖φ v‖ ≤ C₀) (hφ₁ : ∀ v, ‖fderiv ℝ φ v‖ ≤ C₁)
@@ -730,6 +775,8 @@ private theorem norm_weakIntegrand_le (hK : HasFiniteMomentumTransfer K)
     _ = _ := by ring
 
 omit [CompleteSpace E] in
+/-- The weak collision integrand is integrable against product velocity measure under the angular
+remainder and input hypotheses. -/
 private theorem integrable_weakIntegrand (hK : HasFiniteMomentumTransfer K)
     (hK' : HasFiniteMomentumTransfer K') (hle : ∀ z σ, K'.B z σ ≤ K.B z σ)
     (hk' : Measurable K'.kin) (hf : AEMeasurable f) (hg : AEMeasurable g)
@@ -743,6 +790,9 @@ private theorem integrable_weakIntegrand (hK : HasFiniteMomentumTransfer K)
     (ae_of_all _ (norm_weakIntegrand_le hK hK' hle hφ hφ₀ hφ₁ hφ₂))
 
 omit [CompleteSpace E] in
+/-- If `weakIntegrand K f g φ` is integrable with respect to `(volume : Measure (Vel d)).prod
+volume`, then `weakCollision K f g φ` is the integral `∫ p, weakIntegrand K f g φ p ∂(volume :
+Measure (Vel d)).prod volume`. -/
 private theorem weakCollision_eq_integral_weakIntegrand
     (hint : Integrable (weakIntegrand K f g φ) ((volume : Measure (Vel d)).prod volume)) :
     weakCollision K f g φ =

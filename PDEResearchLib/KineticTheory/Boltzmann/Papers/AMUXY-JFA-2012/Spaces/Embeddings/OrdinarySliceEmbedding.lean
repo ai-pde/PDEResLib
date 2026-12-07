@@ -13,11 +13,17 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "Idx" => PhaseMultiIndex 3 3
+/-- The derivative index set of spatial order at most two and velocity order zero. -/
 local notation "orders" => derivativeOrders 2 0
+/-- An admissible phase derivative index in `orders`. -/
 local notation "E" => PhaseDerivativeIndex orders
 
+/-- The spatial $L^2$ estimate for the velocity slice at order zero passes to the limit and is
+controlled by the summed derivative energies. -/
 private theorem spatialL2_limit {C : ℝ≥0∞} (hC : C ≠ ⊤)
     {D : Idx → Phase → ℝ} {U : ℕ → Idx → Phase → ℝ}
     (hU : ∀ n a, Measurable (U n a))
@@ -55,6 +61,8 @@ private theorem spatialL2_limit {C : ℝ≥0∞} (hC : C ≠ ⊤)
       (isBoundedUnder_of ⟨0, fun _ => bot_le⟩)
       (isCoboundedUnder_ge_of_le atTop (fun _ => le_top))
 
+/-- Spatial cutoff gives smooth compactly supported approximants converging in $L^2$ to the
+selected derivative. -/
 private theorem spatial_cutoff_L2 {D : Idx → Phase → ℝ}
     (hm : ∀ a, Measurable (D a)) (hp : ∀ a : E, MemLp (D a.val) 2 volume)
     (a : E) :
@@ -119,6 +127,8 @@ private theorem spatial_cutoff_L2 {D : Idx → Phase → ℝ}
   exact h.2
 
 
+/-- The sum over spatial derivative tuples of orders zero through two is bounded by the sum over
+all energy indices times the total number of tuples. -/
 private theorem spatial_tuple_sum_le (u : E → ℝ≥0∞) :
     (∑ j : Fin 3, ∑ t : Fin j → Fin 3,
       u ⟨spatialTupleIndex t, spatialTupleIndex_mem_orders t (Nat.le_of_lt_succ j.isLt)⟩) ≤
@@ -129,6 +139,8 @@ private theorem spatial_tuple_sum_le (u : E → ℝ≥0∞) :
   exact Finset.sum_le_sum fun t _ =>
     Finset.single_le_sum (f := u) (fun _ _ => bot_le) (Finset.mem_univ _)
 
+/-- The squared velocity $L^2$ norm of a spatial slice of a smooth compactly supported function is
+bounded uniformly in space by the sum of its squared phase derivative norms. -/
 private theorem exists_compact_velocityL2_slice_bound :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {f : Phase → ℝ}, ContDiff ℝ ∞ f → HasCompactSupport f →
       ∀ x : V, (∫⁻ v : V, ‖f (x, v)‖ₑ ^ 2) ≤

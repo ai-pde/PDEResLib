@@ -68,6 +68,7 @@ namespace CaratheodoryLp
 noncomputable def picardOp (α : ℝ) (g f u : ℝ → ℝ) : ℝ → ℝ :=
   fun s => α + ∫ σ in (0:ℝ)..s, g σ * f (u σ)
 
+/-- `picardOp α g f u 0` equals `α`. -/
 @[simp] theorem picardOp_zero (α : ℝ) (g f u : ℝ → ℝ) : picardOp α g f u 0 = α := by
   simp [picardOp]
 
@@ -79,15 +80,20 @@ noncomputable def picardOp (α : ℝ) (g f u : ℝ → ℝ) : ℝ → ℝ :=
 
 /-- The standing hypotheses: `0 < b`, `1 ≤ p`, `g ∈ L^p(0, b)`, `f` Lipschitz with constant `L`. -/
 structure Setup (b : ℝ) (p : ℝ≥0∞) (g f : ℝ → ℝ) (L : ℝ≥0) : Prop where
+  /-- `b` is positive. -/
   hb : 0 < b
+  /-- `1` is bounded above by `p`. -/
   hp : 1 ≤ p
+  /-- `g` belongs to $L^{p}$ with respect to `volume.restrict (Icc 0 b)`. -/
   hg : MemLp g p (volume.restrict (Icc 0 b))
+  /-- `f` is Lipschitz with constant `L`. -/
   hf : LipschitzWith L f
 
 variable {b : ℝ} {p : ℝ≥0∞} {g f : ℝ → ℝ} {L : ℝ≥0}
 
 namespace Setup
 
+/-- Restriction of Lebesgue measure to a bounded closed interval has finite total mass. -/
 theorem isFiniteMeasure_restrict_Icc (b : ℝ) :
     IsFiniteMeasure (volume.restrict (Icc (0:ℝ) b)) :=
   MeasureTheory.isFiniteMeasure_restrict.mpr (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top)
@@ -112,6 +118,8 @@ theorem integrableOn_mul_comp {u : ℝ → ℝ} (hu : ContinuousOn u (Icc 0 b)) 
   haveI := isFiniteMeasure_restrict_Icc b
   exact (S.memLp_mul_comp hu).integrable S.hp
 
+/-- If `u` is continuous on `Icc 0 b`, then the map `fun σ => g σ * f (u σ)` is integrable between
+`0` and `b` with respect to `volume`. -/
 theorem intervalIntegrable_mul_comp {u : ℝ → ℝ} (hu : ContinuousOn u (Icc 0 b)) :
     IntervalIntegrable (fun σ => g σ * f (u σ)) volume 0 b :=
   (intervalIntegrable_iff_integrableOn_Icc_of_le S.hb.le).mpr (S.integrableOn_mul_comp hu)
@@ -132,6 +140,7 @@ end Setup
 noncomputable def extendIcc (hb : 0 ≤ b) (v : C(Icc 0 b, ℝ)) : ℝ → ℝ :=
   fun σ => v (projIcc 0 b hb σ)
 
+/-- If `0 ≤ b`, then `extendIcc hb v` is continuous. -/
 theorem continuous_extendIcc (hb : 0 ≤ b) (v : C(Icc 0 b, ℝ)) : Continuous (extendIcc hb v) :=
   v.continuous.comp continuous_projIcc
 

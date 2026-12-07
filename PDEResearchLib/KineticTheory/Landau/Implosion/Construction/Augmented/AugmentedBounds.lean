@@ -27,6 +27,7 @@ open FluidEquations.CompressibleEuler.Implosion
 
 /-! ### Elementary norm facts -/
 
+/-- `lapIter` commutes with negation. -/
 theorem aug_lapIter_neg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (m : ℕ)
     (f : Vel 3 → F) : lapIter m (-f) = -lapIter m f := by
   induction m with
@@ -114,6 +115,8 @@ noncomputable def augRec (Φ : ℕ → ℕ → ℝ → (ℕ → ℝ) → ℝ) (j
 termination_by j
 decreasing_by assumption
 
+/-- `augRec Φ j n T` equals `Φ n j T (fun i => if _h : i < j then augRec Φ i 0 (max T 0 + 1) else
+0)`. -/
 theorem augRec_eq (Φ : ℕ → ℕ → ℝ → (ℕ → ℝ) → ℝ) (j n : ℕ) (T : ℝ) :
     augRec Φ j n T =
       Φ n j T (fun i => if _h : i < j then augRec Φ i 0 (max T 0 + 1) else 0) := by

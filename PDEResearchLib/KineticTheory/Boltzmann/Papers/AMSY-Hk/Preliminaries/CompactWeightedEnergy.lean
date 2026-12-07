@@ -13,10 +13,14 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
 
+/-- `(∫⁻ v, ENNReal.ofReal (u v ^ 2))` equals `eLpNorm u 2 volume ^ 2`. -/
 private theorem lintegral_sq_eq_eLpNorm_sq (u : V → ℝ) :
     (∫⁻ v, ENNReal.ofReal (u v ^ 2)) = eLpNorm u 2 volume ^ 2 := by
   rw [eLpNorm_two_sq]
@@ -24,6 +28,9 @@ private theorem lintegral_sq_eq_eLpNorm_sq (u : V → ℝ) :
   intro v
   rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
 
+/-- Assume `F` is measurable, `∀ n, Measurable (a n)`, `∀ᵐ v, Tendsto (fun n => a n v) atTop (𝓝 (u
+v))`, `b` converges to `B` at infinity, and `∀ n, collisionDifferenceEnergyWith K F (a n) ≤ b n`.
+Then `collisionDifferenceEnergyWith K F u` is bounded above by `B`. -/
 private theorem collisionDifferenceEnergyWith_le_of_tendsto_ae {K : CollisionKernel 3}
     {F u : V → ℝ} {a : ℕ → V → ℝ} (hF : Measurable F) (ha : ∀ n, Measurable (a n))
     (hlim : ∀ᵐ v, Tendsto (fun n => a n v) atTop (𝓝 (u v))) {b : ℕ → ℝ≥0∞} {B : ℝ≥0∞}

@@ -13,12 +13,18 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f
+v) q volume)`. -/
 local notation "n[" p "," q "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume)
 
+/-- If `g` is measurable and `N[w,1,g] ≠ ⊤`, then `fun v => bracket v ^ w * |g v|` is integrable.
+-/
 private theorem integrable_weighted_abs_of_norm_ne_top {w : ℝ} {g : V → ℝ}
     (hg : Measurable g) (hfin : N[w,1,g] ≠ ⊤) :
     Integrable (fun v => bracket v ^ w * |g v|) := by
@@ -27,6 +33,8 @@ private theorem integrable_weighted_abs_of_norm_ne_top {w : ℝ} {g : V → ℝ}
   have hi := memLp_one_iff_integrable.mp ⟨hm.aestronglyMeasurable, hfin.lt_top⟩
   simpa only [abs_mul, abs_of_nonneg (bracket_rpow_nonneg _ _)] using hi.abs
 
+/-- If `g` is measurable and `N[w,1,g] ≠ ⊤`, then `n[w,1,g]` is the integral `∫ v, bracket v ^ w *
+|g v|`. -/
 private theorem norm_weighted_one_eq_integral_of_norm_ne_top {w : ℝ} {g : V → ℝ}
     (hg : Measurable g) (hfin : N[w,1,g] ≠ ⊤) :
     n[w,1,g] = ∫ v, bracket v ^ w * |g v| := by
@@ -340,6 +348,8 @@ theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
     mul_nonneg hρ.le hE₀, mul_nonneg hA.le (sq_nonneg W),
     mul_nonneg (add_nonneg (add_nonneg hL₀ hL) hJ₀) hT]
 
+/-- The squared weighted Bessel potential norm is controlled by the sum of the squared $L^2$ and
+fractional-difference seminorms of the weighted function. -/
 theorem weightedBessel_norm_sq_le_fracDiff {s b : ℝ} (hs₀ : 0 < s) (hs : s < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ {w : V → ℝ}, MemLp w 2 volume →
       ∀ H : WeightedBesselPotentialSpace V ℂ s b 2,

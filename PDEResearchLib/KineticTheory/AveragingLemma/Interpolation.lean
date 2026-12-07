@@ -63,6 +63,9 @@ theorem rpow_sq_mul_eq_of_balance {V G : ℝ≥0∞} {s : ℝ} (hs : 0 ≤ s)
       field_simp
       ring
 
+/-- Assume `0 < s`, `V ≠ 0`, `V ≠ ⊤`, `G ≠ 0`, `G ≠ ⊤`, and `∀ b : ℝ≥0, b ≠ 0 → E ≤ 3 * ((b :
+ℝ≥0∞) ^ (2 * s))⁻¹ * V + 8 * (b : ℝ≥0∞) ^ 2 * G`. Then `E` is bounded above by `11 * (V ^ (1 / (1
++ s)) * G ^ (s / (1 + s)))`. -/
 private theorem optimize_positive {E V G : ℝ≥0∞} {s : ℝ} (hs : 0 < s)
     (hV₀ : V ≠ 0) (hVtop : V ≠ ⊤) (hG₀ : G ≠ 0) (hGtop : G ≠ ⊤)
     (h : ∀ b : ℝ≥0, b ≠ 0 → E ≤ 3 * ((b : ℝ≥0∞) ^ (2 * s))⁻¹ * V +
@@ -123,6 +126,8 @@ theorem le_frequencyEnergy_interpolate {E V G : ℝ≥0∞} {s : ℝ} (hs : 0 < 
   intro b hb
   exact (h b hb).trans (by gcongr <;> exact le_self_add)
 
+/-- Balancing the two positive source terms gives an interpolation bound with exponents $s/(1+s)$
+and $s/(2+s)$. -/
 private theorem optimize_positive_two_sources {E V G₀ G₁ c : ℝ≥0∞} {s : ℝ} (hs : 0 ≤ s)
     (hV₀ : V ≠ 0) (hVtop : V ≠ ⊤) (hG₀ : G₀ ≠ 0) (hG₀top : G₀ ≠ ⊤) (hG₁ : G₁ ≠ 0)
     (hG₁top : G₁ ≠ ⊤)

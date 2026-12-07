@@ -125,6 +125,8 @@ private theorem sq_div_pi_sq_le_one_sub_cos_div_two {θ : ℝ} (h0 : 0 ≤ θ) (
 private theorem one_sub_cos_div_two_le (θ : ℝ) : (1 - cos θ) / 2 ≤ θ ^ 2 / 4 := by
   linarith [one_sub_sq_div_two_le_cos (x := θ)]
 
+/-- If `K.ang` is measurable, then the map `fun θ => ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos
+θ))` is measurable. -/
 private theorem measurable_angDensity {K : CollisionKernel d} (hb : Measurable K.ang) :
     Measurable fun θ => ENNReal.ofReal (sin θ ^ (d - 2) * K.ang (cos θ)) :=
   ((continuous_sin.measurable.pow_const _).mul (hb.comp continuous_cos.measurable)).ennreal_ofReal
@@ -137,6 +139,7 @@ private def thetaMomentConst (s : ℝ) : ℝ := π ^ (2 - 2 * s) / (4 * (1 - s))
 def angularMomentConst (d : ℕ) (s : ℝ) : ℝ :=
   UnitSphereArea.unitSphereArea (d - 1) * thetaMomentConst s
 
+/-- If `s < 1`, then `angularMomentConst d s` is nonnegative. -/
 theorem angularMomentConst_nonneg {s : ℝ} (hs : s < 1) : 0 ≤ angularMomentConst d s :=
   mul_nonneg (UnitSphereArea.unitSphereArea_nonneg _)
     (add_nonneg (div_nonneg (by positivity) (by linarith)) (by positivity))
@@ -262,10 +265,12 @@ private theorem lintegral_sphere_comp_inner (hd : 2 ≤ d) {e : Vel d} (he : ‖
   rw [finrank_euclideanSpace_fin] at h
   exact h
 
+/-- `fun σ : sphere (0 : Vel d) 1 => ⟪e, (σ : Vel d)⟫` is measurable. -/
 private theorem measurable_inner_sphere (e : Vel d) :
     Measurable fun σ : sphere (0 : Vel d) 1 => ⟪e, (σ : Vel d)⟫ :=
   (continuous_const.inner continuous_subtype_val).measurable
 
+/-- If `θ ∈ Ioo 0 π`, then `sin θ ^ (d - 2)` is nonnegative. -/
 private theorem sin_pow_nonneg_of_mem {θ : ℝ} (hθ : θ ∈ Ioo 0 π) : 0 ≤ sin θ ^ (d - 2) :=
   pow_nonneg (sin_nonneg_of_nonneg_of_le_pi hθ.1.le hθ.2.le) _
 
@@ -657,6 +662,7 @@ theorem remainderWeight_le (h : HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : 
 
 /-! ### Truncation limits and assembly under the tail bound -/
 
+/-- The angular part of the collision kernel inherits the angular tail estimate. -/
 theorem angularKernel (h : HasAngularTailBound K s C) :
     HasAngularTailBound K.angularKernel s C :=
   ⟨h.measurable_ang, h.lintegral_Ioc_le⟩

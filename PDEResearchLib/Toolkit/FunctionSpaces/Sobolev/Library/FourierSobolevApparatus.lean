@@ -27,10 +27,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 def bump : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
 /-- The bump as a complex-valued function. -/
 def bumpC (x : E) : ℂ := ((bump : ContDiffBump (0 : E)) x : ℝ)
+/-- `(bumpC : E → ℂ)` is smooth. -/
 theorem contDiff_bumpC : ContDiff ℝ ∞ (bumpC : E → ℂ) :=
   Complex.ofRealCLM.contDiff.comp (bump : ContDiffBump (0 : E)).contDiff
+/-- `(bumpC : E → ℂ)` has compact support. -/
 theorem hasCompactSupport_bumpC : HasCompactSupport (bumpC : E → ℂ) :=
   (bump : ContDiffBump (0 : E)).hasCompactSupport.comp_left Complex.ofReal_zero
+/-- There exists `C : ℝ` such that `C` is nonnegative and for every `x : E`, the norm of
+`iteratedFDeriv ℝ i (bumpC : E → ℂ) x` is bounded above by `C`. -/
 theorem exists_bound_iteratedFDeriv_bumpC (i : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : E, ‖iteratedFDeriv ℝ i (bumpC : E → ℂ) x‖ ≤ C := by
   have hci : ContDiff ℝ i (bumpC : E → ℂ) := contDiff_bumpC.of_le (mod_cast le_top)
@@ -46,24 +50,29 @@ def bumpBound (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fini
   Classical.choose (exists_bound_iteratedFDeriv_bumpC (E := E) i)
 /-- `χ_r(x) = χ(x / r)`. -/
 def cutoff (r : ℝ) (x : E) : ℂ := bumpC (r⁻¹ • x)
+/-- `(cutoff r : E → ℂ)` equals `bumpC ∘ (r⁻¹ • ContinuousLinearMap.id ℝ E)`. -/
 theorem cutoff_eq_comp (r : ℝ) :
     (cutoff r : E → ℂ) = bumpC ∘ (r⁻¹ • ContinuousLinearMap.id ℝ E) := by
   funext x; simp [cutoff]
+/-- `(cutoff r : E → ℂ)` is smooth. -/
 theorem contDiff_cutoff (r : ℝ) : ContDiff ℝ ∞ (cutoff r : E → ℂ) := by
   rw [cutoff_eq_comp]
   exact contDiff_bumpC.comp (r⁻¹ • ContinuousLinearMap.id ℝ E).contDiff
+/-- If `0 < r` and `2 * r ≤ ‖x‖`, then `cutoff r x` vanishes. -/
 theorem cutoff_eq_zero {r : ℝ} (hr : 0 < r) {x : E} (hx : 2 * r ≤ ‖x‖) : cutoff r x = 0 := by
   have : (bump : ContDiffBump (0 : E)).rOut ≤ dist (r⁻¹ • x) 0 := by
     rw [dist_zero_right, norm_smul, norm_inv, Real.norm_of_nonneg hr.le]
     change (2 : ℝ) ≤ r⁻¹ * ‖x‖
     rw [le_inv_mul_iff₀ hr]; linarith
   simp [cutoff, bumpC, (bump : ContDiffBump (0 : E)).zero_of_le_dist this]
+/-- If `0 < r`, then `(cutoff r : E → ℂ)` has compact support. -/
 theorem hasCompactSupport_cutoff {r : ℝ} (hr : 0 < r) : HasCompactSupport (cutoff r : E → ℂ) := by
   refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : E) (2 * r))
     fun x hx => ?_
   rw [Metric.mem_closedBall, dist_zero_right]
   by_contra h
   exact hx (cutoff_eq_zero hr (le_of_lt (not_le.mp h)))
+/-- If `0 < r`, then `(cutoff r : E → ℂ)` has temperate growth. -/
 theorem hasTemperateGrowth_cutoff {r : ℝ} (hr : 0 < r) :
     Function.HasTemperateGrowth (cutoff r : E → ℂ) :=
   (hasCompactSupport_cutoff hr).hasTemperateGrowth (contDiff_cutoff r)
@@ -74,6 +83,7 @@ def truncConst (ψ : 𝓢(E, ℂ)) (k n : ℕ) : ℝ :=
   SchwartzMap.seminorm ℂ (k + 1) n ψ +
     ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * bumpBound E i *
       SchwartzMap.seminorm ℂ (k + 1) (n - i) ψ
+/-- `ContinuousMultilinearMap ℝ (fun _ : Fin j => E) ℂ` is finite dimensional over `ℂ`. -/
 instance finiteDimensional_continuousMultilinearMap (j : ℕ) :
     FiniteDimensional ℂ (ContinuousMultilinearMap ℝ (fun _ : Fin j => E) ℂ) := by
   haveI : FiniteDimensional ℝ (ContinuousMultilinearMap ℝ (fun _ : Fin j => E) ℂ) :=
@@ -108,6 +118,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- The homogeneous weight `|ξ|^{2s}`, as an extended nonnegative real. -/
 def homWeight (s : ℝ) (ξ : V) : ℝ≥0∞ := ‖ξ‖ₑ ^ (2 * s)
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [BorelSpace V] in
+/-- `(fun ξ : V => homWeight s ξ)` is measurable. -/
 theorem measurable_homWeight [OpensMeasurableSpace V] (s : ℝ) :
     Measurable (fun ξ : V => homWeight s ξ) := by
   unfold homWeight
@@ -183,6 +194,7 @@ variable (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
   [MeasurableSpace V] [BorelSpace V]
 variable {V}
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `SchwartzHs.weight r ξ` equals the nonnegative extended-real value of `(1 + ‖ξ‖ ^ 2) ^ r`. -/
 theorem weight_eq_ofReal (r : ℝ) (ξ : V) :
     SchwartzHs.weight r ξ = ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ r) := by
   unfold SchwartzHs.weight
@@ -207,6 +219,7 @@ variable (V) in
 an element `G` represents the tempered distribution `u = 𝓕⁻G`, and
 `‖G‖ = (∫ |ξ|^{2s} |G|²)^{1/2}` is the `Ḣˢ` norm of `u`. -/
 abbrev HomHs (s : ℝ) := Lp ℂ 2 (homMeasure V s)
+/-- The homogeneous Sobolev measure is absolutely continuous with respect to Lebesgue measure. -/
 theorem homMeasure_absolutelyContinuous (s : ℝ) : homMeasure V s ≪ volume :=
   withDensity_absolutelyContinuous _ _
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
@@ -225,20 +238,26 @@ theorem homWeight_ne_zero_of_ne_zero (s : ℝ) {ξ : V} (hξ : ξ ≠ 0) :
   simp [hξ, enorm_ne_top]
 section Nontrivial
 variable [Nontrivial V]
+/-- For almost every `ξ` with respect to `(volume : Measure V)`, `HomogeneousSobolevL2.homWeight s
+ξ` is finite. -/
 theorem ae_homWeight_lt_top (s : ℝ) :
     ∀ᵐ ξ ∂(volume : Measure V), HomogeneousSobolevL2.homWeight s ξ < ⊤ :=
   (HomogeneousSobolevL2.ae_ne_zero (V := V)).mono fun _ hξ => homWeight_lt_top_of_ne_zero s hξ
+/-- `∫⁻ ξ, g ξ ∂homMeasure V s` is the integral `∫⁻ ξ, HomogeneousSobolevL2.homWeight s ξ * g ξ`.
+-/
 theorem lintegral_homMeasure (s : ℝ) (g : V → ℝ≥0∞) :
     ∫⁻ ξ, g ξ ∂homMeasure V s = ∫⁻ ξ, HomogeneousSobolevL2.homWeight s ξ * g ξ := by
   rw [homMeasure, lintegral_withDensity_eq_lintegral_mul_non_measurable _
     (HomogeneousSobolevL2.measurable_homWeight s) (ae_homWeight_lt_top s)]
   rfl
+/-- `(∀ᵐ ξ ∂homMeasure V s, p ξ)` if and only if for almost every `ξ`, `p ξ`. -/
 theorem ae_homMeasure_iff (s : ℝ) {p : V → Prop} :
     (∀ᵐ ξ ∂homMeasure V s, p ξ) ↔ ∀ᵐ ξ, p ξ := by
   rw [homMeasure, ae_withDensity_iff (HomogeneousSobolevL2.measurable_homWeight s)]
   refine ⟨fun h => ?_, fun h => h.mono fun ξ hξ _ => hξ⟩
   filter_upwards [h, HomogeneousSobolevL2.ae_ne_zero (V := V)] with ξ hξ hξ0
   exact hξ (homWeight_ne_zero_of_ne_zero s hξ0)
+/-- Lebesgue measure is absolutely continuous with respect to the homogeneous Sobolev measure. -/
 theorem absolutelyContinuous_homMeasure (s : ℝ) : (volume : Measure V) ≪ homMeasure V s := by
   intro S hS
   rw [← compl_mem_ae_iff] at hS ⊢
@@ -254,6 +273,8 @@ theorem eLpNorm_two_homMeasure (s : ℝ) (G : V → ℂ) :
 theorem enorm_eq {s : ℝ} (G : HomHs V s) :
     ‖G‖ₑ = (∫⁻ ξ, HomogeneousSobolevL2.homWeight s ξ * ‖G ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
   rw [Lp.enorm_def, eLpNorm_two_homMeasure]
+/-- `‖G‖ₑ ^ (2 : ℝ)` is the integral `∫⁻ ξ, HomogeneousSobolevL2.homWeight s ξ * ‖G ξ‖ₑ ^ (2 :
+ℝ)`. -/
 theorem enorm_sq_eq {s : ℝ} (G : HomHs V s) :
     ‖G‖ₑ ^ (2 : ℝ) = ∫⁻ ξ, HomogeneousSobolevL2.homWeight s ξ * ‖G ξ‖ₑ ^ (2 : ℝ) := by
   rw [enorm_eq, ← ENNReal.rpow_mul]
@@ -270,6 +291,7 @@ namespace HsMultiplication
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `SchwartzHs.weight s ξ` is finite. -/
 theorem weight_ne_top (s : ℝ) (ξ : V) : SchwartzHs.weight s ξ ≠ ⊤ := by
   unfold SchwartzHs.weight
   exact ENNReal.rpow_ne_top_of_nonneg' (by simp; positivity) ENNReal.ofReal_ne_top
@@ -294,26 +316,32 @@ export FourierSobolevL2 (hsMeasure Hs ofSchwartz)
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The Japanese-bracket weight as an `ofReal`: `weight s ξ = ofReal ((1 + |ξ|²)^s)`. -/
 theorem weight_eq_ofReal (s : ℝ) (ξ : V) :
     SchwartzHs.weight s ξ = ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) := by
   unfold SchwartzHs.weight
   rw [ENNReal.ofReal_rpow_of_pos (by positivity)]
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `SchwartzHs.weight s ξ` is nonzero. -/
 theorem weight_ne_zero (s : ℝ) (ξ : V) : SchwartzHs.weight s ξ ≠ 0 := by
   rw [weight_eq_ofReal, Ne, ENNReal.ofReal_eq_zero, not_le]
   positivity
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `SchwartzHs.weight s ξ` is finite. -/
 theorem weight_lt_top (s : ℝ) (ξ : V) : SchwartzHs.weight s ξ < ⊤ :=
   (HsMultiplication.weight_ne_top s ξ).lt_top
+/-- `∫⁻ ξ, g ξ ∂hsMeasure V s` is the integral `∫⁻ ξ, SchwartzHs.weight s ξ * g ξ`. -/
 theorem lintegral_hsMeasure (s : ℝ) (g : V → ℝ≥0∞) :
     ∫⁻ ξ, g ξ ∂hsMeasure V s = ∫⁻ ξ, SchwartzHs.weight s ξ * g ξ := by
   rw [hsMeasure, lintegral_withDensity_eq_lintegral_mul_non_measurable _
     (FourierSobolevL2.measurable_weight s) (ae_of_all _ fun ξ => weight_lt_top s ξ)]
   rfl
+/-- `(∀ᵐ ξ ∂hsMeasure V s, p ξ)` if and only if for almost every `ξ`, `p ξ`. -/
 theorem ae_hsMeasure_iff (s : ℝ) {p : V → Prop} :
     (∀ᵐ ξ ∂hsMeasure V s, p ξ) ↔ ∀ᵐ ξ, p ξ := by
   rw [hsMeasure, ae_withDensity_iff (FourierSobolevL2.measurable_weight s)]
   exact ⟨fun h => h.mono fun ξ hξ => hξ (weight_ne_zero s ξ), fun h => h.mono fun ξ hξ _ => hξ⟩
+/-- Volume is absolutely continuous with respect to the Bessel-weighted Fourier measure. -/
 theorem absolutelyContinuous_hsMeasure (s : ℝ) : (volume : Measure V) ≪ hsMeasure V s := by
   intro S hS
   rw [← compl_mem_ae_iff] at hS ⊢
@@ -329,6 +357,7 @@ theorem eLpNorm_two_hsMeasure (s : ℝ) (F : V → ℂ) :
 theorem enorm_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ₑ = (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
   rw [Lp.enorm_def, eLpNorm_two_hsMeasure]
+/-- `‖F‖ₑ ^ (2 : ℝ)` is the integral `∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)`. -/
 theorem enorm_sq_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ₑ ^ (2 : ℝ) = ∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ) := by
   rw [enorm_eq, ← ENNReal.rpow_mul]
@@ -487,6 +516,9 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
   [MeasurableSpace V] [BorelSpace V]
 section integralCLM
 variable {G : V → ℂ} {k : ℕ}
+/-- If `fun ξ => ‖G ξ‖ / (1 + ‖ξ‖) ^ k` is integrable, then the norm of `χ ξ * G ξ` is bounded
+above by `(2 ^ k * (Finset.Iic (k, 0)).sup (schwartzSeminormFamily ℂ V ℂ) χ) * (‖G ξ‖ / (1 + ‖ξ‖)
+^ k)`. -/
 theorem norm_mul_le_of_temperate (_hG : Integrable (fun ξ => ‖G ξ‖ / (1 + ‖ξ‖) ^ k))
     (χ : 𝓢(V, ℂ)) (ξ : V) :
     ‖χ ξ * G ξ‖ ≤ (2 ^ k * (Finset.Iic (k, 0)).sup (schwartzSeminormFamily ℂ V ℂ) χ) *
@@ -500,6 +532,8 @@ theorem norm_mul_le_of_temperate (_hG : Integrable (fun ξ => ‖G ξ‖ / (1 + 
     _ ≤ (2 ^ k * (Finset.Iic (k, 0)).sup (schwartzSeminormFamily ℂ V ℂ) χ) *
           (‖G ξ‖ / (1 + ‖ξ‖) ^ k) :=
         mul_le_mul_of_nonneg_right h1 (div_nonneg (norm_nonneg _) hpos.le)
+/-- Assume `G` is almost everywhere strongly measurable with respect to `volume` and `fun ξ => ‖G
+ξ‖ / (1 + ‖ξ‖) ^ k` is integrable. Then `fun ξ => χ ξ * G ξ` is integrable. -/
 theorem integrable_schwartz_mul (hG : AEStronglyMeasurable G volume)
     (hGk : Integrable (fun ξ => ‖G ξ‖ / (1 + ‖ξ‖) ^ k)) (χ : 𝓢(V, ℂ)) :
     Integrable (fun ξ => χ ξ * G ξ) := by
@@ -621,6 +655,8 @@ theorem lintegral_enorm_mul_enorm_neg_le (G : HomHs V (-s)) (H : HomHs V s) :
     _ = ‖G‖ₑ * ‖H‖ₑ := by
         rw [h2, h3, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
         norm_num
+/-- `fun ξ => (G : V → ℂ) ξ * (H : V → ℂ) (-ξ)` is almost everywhere strongly measurable with
+respect to `volume`. -/
 theorem aestronglyMeasurable_mul_neg (G : HomHs V (-s)) (H : HomHs V s) :
     AEStronglyMeasurable (fun ξ => (G : V → ℂ) ξ * (H : V → ℂ) (-ξ)) volume :=
   (aemeasurable_coe G).aestronglyMeasurable.mul (aemeasurable_coe_neg H).aestronglyMeasurable
@@ -695,6 +731,8 @@ def pairing : HomHs V (-s) →L[ℂ] HomHs V s →L[ℂ] ℂ :=
 /-- `(R_t h)(ξ) = |ξ|^{2t} conj(h(−ξ))`. -/
 def reflectConjFn (t : ℝ) (h : V → ℂ) (ξ : V) : ℂ :=
   ((‖ξ‖ ^ (2 * t) : ℝ) : ℂ) * conj (h (-ξ))
+/-- If `ξ ≠ 0`, then the extended norm of `reflectConjFn t h ξ` equals `‖ξ‖ₑ ^ (2 * t) * ‖h
+(-ξ)‖ₑ`. -/
 theorem enorm_reflectConjFn_of_ne_zero (t : ℝ) (h : V → ℂ) {ξ : V} (hξ : ξ ≠ 0) :
     ‖reflectConjFn t h ξ‖ₑ = ‖ξ‖ₑ ^ (2 * t) * ‖h (-ξ)‖ₑ := by
   unfold reflectConjFn
@@ -702,6 +740,7 @@ theorem enorm_reflectConjFn_of_ne_zero (t : ℝ) (h : V → ℂ) {ξ : V} (hξ :
   congr 1
   rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity),
     ← ENNReal.ofReal_rpow_of_pos (norm_pos_iff.mpr hξ), ofReal_norm]
+/-- `reflectConjFn t h` is almost everywhere strongly measurable with respect to `volume`. -/
 theorem aestronglyMeasurable_reflectConjFn (t : ℝ) (h : HomHs V t) :
     AEStronglyMeasurable (reflectConjFn t h) volume := by
   refine AEStronglyMeasurable.mul ?_ ?_
@@ -721,6 +760,8 @@ theorem lintegral_homWeight_mul_reflectConjFn_sq {t t' : ℝ} (ht : t + t' = 0) 
   rw [← ENNReal.rpow_add _ _ (enorm_ne_zero.mpr hξ) enorm_ne_top]
   have : 2 * t' + 2 * t * 2 = 2 * t := by linarith
   rw [this]
+/-- If `t + t' = 0`, then `reflectConjFn t h` belongs to $L^2$ with respect to `homMeasure V t'`.
+-/
 theorem memLp_reflectConjFn {t t' : ℝ} (ht : t + t' = 0) (h : HomHs V t) :
     MemLp (reflectConjFn t h) 2 (homMeasure V t') := by
   refine ⟨(aestronglyMeasurable_reflectConjFn t h).mono_ac (homMeasure_absolutelyContinuous t'), ?_⟩

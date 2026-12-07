@@ -54,6 +54,7 @@ section basic
 
 variable (P : Profile) {μ : ℝ} {j : Fin d}
 
+/-- `pipeFactor P μ j i` has period `1`. -/
 theorem pipeFactor_periodic (μ : ℝ) (j i : Fin d) : Function.Periodic (pipeFactor P μ j i) 1 := by
   intro t
   unfold pipeFactor
@@ -62,23 +63,28 @@ theorem pipeFactor_periodic (μ : ℝ) (j i : Fin d) : Function.Periodic (pipeFa
   · rw [show t + 1 - (j : ℝ) / d = t - (j : ℝ) / d + 1 by ring]
     exact pbump.periodic μ P.φ _
 
+/-- If `2 ≤ μ`, then `pipeFactor P μ j i` is smooth. -/
 theorem pipeFactor_contDiff (hμ : 2 ≤ μ) (j i : Fin d) : ContDiff ℝ ∞ (pipeFactor P μ j i) := by
   unfold pipeFactor
   split_ifs
   · exact contDiff_const
   · exact (pbump.contDiff P.smooth P.support_subset hμ).comp (contDiff_id.sub contDiff_const)
 
+/-- `pipeFactor P μ j j t` equals one. -/
 theorem pipeFactor_self (μ : ℝ) (j : Fin d) (t : ℝ) : pipeFactor P μ j j t = 1 := by
   simp [pipeFactor]
 
+/-- If `i ≠ j`, then `pipeFactor P μ j i t` equals `pbump μ P.φ (t - (j : ℝ) / d)`. -/
 theorem pipeFactor_of_ne (μ : ℝ) {j i : Fin d} (h : i ≠ j) (t : ℝ) :
     pipeFactor P μ j i t = pbump μ P.φ (t - (j : ℝ) / d) := by
   simp [pipeFactor, h]
 
+/-- If `pipe P μ j` equals `∏ i, fun x : Fin d`, then `ℝ => pipeFactor P μ j i (x i)`. -/
 theorem pipe_eq_prod_fun (μ : ℝ) (j : Fin d) :
     pipe P μ j = ∏ i, fun x : Fin d → ℝ => pipeFactor P μ j i (x i) := by
   funext x; simp [pipe, Finset.prod_apply]
 
+/-- `ConvexIntegration.pipe P μ j` is periodic. -/
 theorem IsPeriodic.pipe (μ : ℝ) (j : Fin d) : IsPeriodic (ConvexIntegration.pipe P μ j) := by
   intro m x
   unfold ConvexIntegration.pipe
@@ -87,10 +93,12 @@ theorem IsPeriodic.pipe (μ : ℝ) (j : Fin d) : IsPeriodic (ConvexIntegration.p
   have := (pipeFactor_periodic P μ j i).int_mul (m i)
   simpa using this (x i)
 
+/-- If `2 ≤ μ`, then `pipe P μ j` is smooth. -/
 theorem contDiff_pipe (hμ : 2 ≤ μ) (j : Fin d) : ContDiff ℝ ∞ (pipe P μ j) := by
   rw [pipe_eq_prod_fun]
   exact contDiff_prod' fun i _ => (pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ ℝ i)
 
+/-- If `2 ≤ μ`, then `pipe P μ j` is continuous. -/
 theorem continuous_pipe (hμ : 2 ≤ μ) (j : Fin d) : Continuous (pipe P μ j) :=
   (contDiff_pipe P hμ j).continuous
 
@@ -103,19 +111,23 @@ theorem pipe_add_smul_unitVec (μ : ℝ) (j : Fin d) (x : Fin d → ℝ) (s : �
   · subst hij; simp [pipeFactor_self]
   · simp [hij]
 
+/-- `ConvexIntegration.mikadoDensity P a μ j` is periodic. -/
 theorem IsPeriodic.mikadoDensity (a μ : ℝ) (j : Fin d) :
     IsPeriodic (ConvexIntegration.mikadoDensity P a μ j) :=
   (IsPeriodic.pipe P μ j).smul (μ ^ a)
 
+/-- `ConvexIntegration.mikadoField P b μ j` is periodic. -/
 theorem IsPeriodic.mikadoField (b μ : ℝ) (j : Fin d) :
     IsPeriodic (ConvexIntegration.mikadoField P b μ j) := fun m x => by
   simp only [ConvexIntegration.mikadoField]
   rw [(IsPeriodic.pipe P μ j) m x]
 
+/-- If `2 ≤ μ`, then `mikadoDensity P a μ j` is smooth. -/
 theorem contDiff_mikadoDensity (hμ : 2 ≤ μ) (a : ℝ) (j : Fin d) :
     ContDiff ℝ ∞ (mikadoDensity P a μ j) :=
   (contDiff_pipe P hμ j).const_smul (μ ^ a)
 
+/-- If `2 ≤ μ`, then `mikadoField P b μ j` is smooth. -/
 theorem contDiff_mikadoField (hμ : 2 ≤ μ) (b : ℝ) (j : Fin d) :
     ContDiff ℝ ∞ (mikadoField P b μ j) :=
   ((contDiff_pipe P hμ j).const_smul (μ ^ b)).smul contDiff_const
@@ -124,6 +136,8 @@ end basic
 
 /-! ### Functions independent of one coordinate have vanishing partial derivative -/
 
+/-- If `g` is differentiable and `∀ (x : Fin d → ℝ) (s : ℝ), g (x + s • unitVec j) = g x`, then
+the partial derivative of `g` in direction `j` vanishes. -/
 theorem pd_eq_zero_of_add_smul_unitVec {g : (Fin d → ℝ) → ℝ} (hg : Differentiable ℝ g) (j : Fin d)
     (h : ∀ (x : Fin d → ℝ) (s : ℝ), g (x + s • unitVec j) = g x) : pd j g = 0 := by
   funext x
@@ -142,10 +156,13 @@ section divergence
 
 variable (P : Profile) {μ : ℝ}
 
+/-- If `2 ≤ μ`, then the partial derivative of `pipe P μ j` in direction `j` vanishes. -/
 theorem pd_pipe_self (hμ : 2 ≤ μ) (j : Fin d) : pd j (pipe P μ j) = 0 :=
   pd_eq_zero_of_add_smul_unitVec ((contDiff_pipe P hμ j).differentiable (by simp)) j
     (pipe_add_smul_unitVec P μ j)
 
+/-- If `2 ≤ μ`, then the partial derivative of `fun x => pipe P μ j x ^ 2` in direction `j`
+vanishes. -/
 theorem pd_pipe_sq_self (hμ : 2 ≤ μ) (j : Fin d) : pd j (fun x => pipe P μ j x ^ 2) = 0 :=
   pd_eq_zero_of_add_smul_unitVec (((contDiff_pipe P hμ j).pow 2).differentiable (by simp)) j
     (fun x s => by simp [pipe_add_smul_unitVec])
@@ -193,6 +210,8 @@ section support
 
 variable (P : Profile) {μ : ℝ}
 
+/-- Assume `0 < μ`, `pipe P μ j x ≠ 0`, and `i ≠ j`. Then `Int.fract (x i - (j : ℝ) / d)` is
+strictly less than `μ⁻¹`. -/
 theorem fract_lt_of_pipe_ne_zero (hμ : 0 < μ) {j : Fin d} {x : Fin d → ℝ} (hx : pipe P μ j x ≠ 0)
     {i : Fin d} (hij : i ≠ j) : Int.fract (x i - (j : ℝ) / d) < μ⁻¹ := by
   have := Finset.prod_ne_zero_iff.1 hx i (Finset.mem_univ i)
@@ -268,6 +287,8 @@ theorem pipe_mul_pipe_eq_zero (hd : 3 ≤ d) (hμ : 2 * d < μ) {j k : Fin d} (h
   exact fract_contra hjk hμ (fract_lt_of_pipe_ne_zero P hμ0 hj hij)
     (fract_lt_of_pipe_ne_zero P hμ0 hk hik)
 
+/-- Assume `3 ≤ d`, `2 * d < μ`, and `j ≠ k`. Then `mikadoDensity P a μ j x * mikadoField P b μ k
+x i` vanishes. -/
 theorem mikadoDensity_mul_mikadoField_eq_zero (hd : 3 ≤ d) (hμ : 2 * d < μ) (a b : ℝ)
     {j k : Fin d} (hjk : j ≠ k) (x : Fin d → ℝ) (i : Fin d) :
     mikadoDensity P a μ j x * mikadoField P b μ k x i = 0 := by

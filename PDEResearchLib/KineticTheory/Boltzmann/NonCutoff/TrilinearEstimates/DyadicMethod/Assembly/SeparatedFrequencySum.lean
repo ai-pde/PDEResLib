@@ -16,6 +16,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- If `∀ k l, ‖V l k‖ₑ ≤ D * q ^ k * (X l * Y (l + k))`, then `(∑' k, ∑' l, ‖V l k‖ₑ) ^ 2` is
+bounded above by `(D * (1 - q)⁻¹) ^ 2 * ((∑' l, X l ^ 2) * ∑' j, Y j ^ 2)`. -/
 private theorem tsum_shifted_enorm_sq_le (V : ℕ → ℕ → ℂ) (X Y : ℕ → ℝ≥0∞)
     (D q : ℝ≥0∞)
     (hV : ∀ k l, ‖V l k‖ₑ ≤ D * q ^ k * (X l * Y (l + k))) :

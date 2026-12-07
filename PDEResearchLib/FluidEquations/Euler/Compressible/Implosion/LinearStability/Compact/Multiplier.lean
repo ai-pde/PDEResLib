@@ -28,6 +28,8 @@ open HyperbolicEquations (pd)
 /-- The tuple `(e_{i 0}, …, e_{i (j-1)})` of coordinate vectors of `ℝ³`. -/
 local notation "𝐞[" i "]" => fun l => EuclideanSpace.single ((i : Fin _ → Fin 3) l) (1 : ℝ)
 
+/-- If `∀ i, Differentiable ℝ (F i)`, then the partial derivative of `(fun X => ∑ i ∈ s, F i X)`
+in direction `a` is given pointwise by `fun X => ∑ i ∈ s, pd a (F i) X`. -/
 theorem pd_fun_sum {ι : Type*} (s : Finset ι) {F : ι → R3 → St5}
     (hF : ∀ i, Differentiable ℝ (F i)) (a : Fin 3) :
     pd a (fun X => ∑ i ∈ s, F i X) = fun X => ∑ i ∈ s, pd a (F i) X := by
@@ -66,6 +68,8 @@ theorem exists_lapIter_eq_sum (k : ℕ) :
       ((hV2.differentiable_iteratedFDeriv (by norm_cast; omega)) X),
       iteratedFDeriv_cons_eq a (d i) (hV2.of_le (by norm_cast; omega))]
 
+/-- A compactly supported $C^k$ function has a common uniform bound on the norms of its Fréchet
+derivatives through order $k$. -/
 theorem exists_bound_iteratedFDeriv {θ : R3 → ℝ} {k : ℕ} (hθ : ContDiff ℝ k θ)
     (hθc : HasCompactSupport θ) :
     ∃ C, 0 ≤ C ∧ ∀ j, j ≤ k → ∀ X, ‖iteratedFDeriv ℝ j θ X‖ ≤ C := by
@@ -244,6 +248,8 @@ theorem exists_Iw_lower_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k
   simp only at h
   linarith
 
+/-- If `F` is smooth and `X` lies outside the topological support of `F`, then `lapIter k F X`
+vanishes. -/
 theorem lapIter_eq_zero_of_notMem (k : ℕ) {F : R3 → St5} (hF : ContDiff ℝ ∞ F) {X : R3}
     (hX : X ∉ tsupport F) : lapIter k F X = 0 := by
   obtain ⟨ι, hι, d, hd⟩ := exists_lapIter_eq_sum k
@@ -257,11 +263,14 @@ theorem lapIter_eq_zero_of_notMem (k : ℕ) {F : R3 → St5} (hF : ContDiff ℝ 
 def remLap (k : ℕ) (θ : R3 → ℝ) (V : R3 → St5) (X : R3) : St5 :=
   lapIter k (fun Y => θ Y • V Y) X - θ X • lapIter k V X
 
+/-- If `θ` is smooth and `V` is smooth, then `remLap k θ V` is continuous. -/
 theorem continuous_remLap (k : ℕ) {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {V : R3 → St5}
     (hV : ContDiff ℝ ∞ V) : Continuous (remLap k θ V) :=
   (contDiff_lapIter k (hθ.smul hV)).continuous.sub
     (hθ.continuous.smul (contDiff_lapIter k hV).continuous)
 
+/-- Assume `θ` is smooth, `V` is smooth, and `X` lies outside the topological support of `θ`. Then
+`remLap k θ V X` vanishes. -/
 theorem remLap_eq_zero {k : ℕ} {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {V : R3 → St5}
     (hV : ContDiff ℝ ∞ V) {X : R3} (hX : X ∉ tsupport θ) : remLap k θ V X = 0 := by
   have h1 : X ∉ tsupport (fun Y => θ Y • V Y) := fun h => hX (tsupport_smul_subset_left _ _ h)
@@ -355,21 +364,26 @@ theorem exists_remLap_integral_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : 
           nlinarith
         nlinarith
 
+/-- `topInner φ1 η (2 * k) V W` is the integral `∫ X, ((φ1 X ^ (2 * (2 * k)) * bracket X ^ η : ℝ)
+: ℂ) * wInner (lapIter k V X) (lapIter k W X)`. -/
 theorem topInner_two_mul_eq (φ1 : R3 → ℝ) (η : ℝ) (k : ℕ) (V W : R3 → St5) :
     topInner φ1 η (2 * k) V W = ∫ X, ((φ1 X ^ (2 * (2 * k)) * bracket X ^ η : ℝ) : ℂ) *
       wInner (lapIter k V X) (lapIter k W X) := by
   unfold topInner
   rw [if_pos (even_two_mul k), Nat.mul_div_cancel_left k two_pos]
 
+/-- `lapIter k (fun Y => θ Y • V Y) X` equals `θ X • lapIter k V X + remLap k θ V X`. -/
 theorem lapIter_smul_eq (k : ℕ) (θ : R3 → ℝ) (V : R3 → St5) (X : R3) :
     lapIter k (fun Y => θ Y • V Y) X = θ X • lapIter k V X + remLap k θ V X := by
   simp [remLap]
 
+/-- `wNormSq (t • v)` equals `t ^ 2 * wNormSq v`. -/
 theorem wNormSq_real_smul (t : ℝ) (v : St5) : wNormSq (t • v) = t ^ 2 * wNormSq v := by
   simp only [wNormSq, Finset.mul_sum, PiLp.smul_apply, norm_smul, Real.norm_eq_abs, mul_pow,
     sq_abs]
   exact Finset.sum_congr rfl fun c _ => by ring
 
+/-- `wNormSq (u + v)` is bounded above by `2 * wNormSq u + 2 * wNormSq v`. -/
 theorem wNormSq_add_le (u v : St5) : wNormSq (u + v) ≤ 2 * wNormSq u + 2 * wNormSq v := by
   simp only [wNormSq, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun c _ => ?_
@@ -381,6 +395,8 @@ theorem wNormSq_add_le (u v : St5) : wNormSq (u + v) ≤ 2 * wNormSq u + 2 * wNo
       sq_nonneg (‖u c‖ - ‖v c‖)]
   nlinarith
 
+/-- If `θ` is smooth and `θ` has compact support, then there exists `Θ : ℝ` such that `Θ` is
+nonnegative and for every `X`, the absolute value of `θ X` is bounded above by `Θ`. -/
 theorem exists_abs_le_of_compact {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ)
     (hθc : HasCompactSupport θ) : ∃ Θ : ℝ, 0 ≤ Θ ∧ ∀ X, |θ X| ≤ Θ := by
   obtain ⟨C, hC⟩ := hθ.continuous.bounded_above_of_compact_support hθc
@@ -543,6 +559,9 @@ def mulRad {θ : R3 → ℝ} (hθ : ContDiff ℝ ∞ θ) {σ : ℝ → ℝ} (hσ
     simp only [RingHom.id_apply, SetLike.val_smul, Pi.smul_apply]
     rw [smul_comm])
 
+/-- Assume `θ` is continuous, `V` is continuous, `W` is continuous, and `W` has compact support.
+Then the real part of `l2Inner η (fun X => θ X • V X) W` is the integral `∫ X, θ X * (bracket X ^
+η * RCLike.re (wInner (V X) (W X)))`. -/
 theorem re_l2Inner_smul (η : ℝ) (θ : R3 → ℝ) (V W : R3 → St5) (hc : Continuous θ)
     (hV : Continuous V) (hW : Continuous W) (hWc : HasCompactSupport W) :
     RCLike.re (l2Inner η (fun X => θ X • V X) W) =
@@ -623,19 +642,24 @@ theorem exists_mulX {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ}
 /-- The radial profile of the cutoff `ψ_R` (`= 1` on `[0, R]`, `= 0` on `[2R, ∞)`). -/
 def cutR (R ξ : ℝ) : ℝ := Real.smoothTransition ((4 * R ^ 2 - ξ ^ 2) / (3 * R ^ 2))
 
+/-- `fun X : R3 => cutR R ‖X‖` is smooth. -/
 theorem contDiff_cutR (R : ℝ) : ContDiff ℝ ∞ fun X : R3 => cutR R ‖X‖ :=
   Real.smoothTransition.contDiff.comp
     ((contDiff_const.sub (contDiff_norm_sq ℝ)).div_const _)
 
+/-- Assume `0 < R`, `0 ≤ ξ`, and `ξ ≤ R`. Then `cutR R ξ` equals one. -/
 theorem cutR_eq_one {R : ℝ} (hR : 0 < R) {ξ : ℝ} (hξ : 0 ≤ ξ) (h : ξ ≤ R) : cutR R ξ = 1 := by
   refine Real.smoothTransition.one_of_one_le ?_
   rw [le_div_iff₀ (by positivity)]
   nlinarith
 
+/-- If `0 < R` and `2 * R ≤ ξ`, then `cutR R ξ` vanishes. -/
 theorem cutR_eq_zero {R : ℝ} (hR : 0 < R) {ξ : ℝ} (h : 2 * R ≤ ξ) : cutR R ξ = 0 := by
   refine Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg ?_ (by positivity))
   nlinarith
 
+/-- If `0 < R`, then the topological support of `(fun X : R3 => cutR R ‖X‖)` is contained in
+`Metric.closedBall 0 (2 * R)`. -/
 theorem tsupport_cutR_subset {R : ℝ} (hR : 0 < R) :
     tsupport (fun X : R3 => cutR R ‖X‖) ⊆ Metric.closedBall 0 (2 * R) := by
   refine closure_minimal (fun X hX => ?_) Metric.isClosed_closedBall

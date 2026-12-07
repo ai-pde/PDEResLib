@@ -35,10 +35,12 @@ namespace PDEResLib
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 
+/-- `𝓕 f w` is the integral `∫ v, (𝐞 (-⟪v, w⟫) : ℂ) * f v`. -/
 private theorem fourier_eq_integral_mul (f : V → ℂ) (w : V) :
     𝓕 f w = ∫ v, (𝐞 (-⟪v, w⟫) : ℂ) * f v := by
   simp only [Real.fourier_eq, Circle.smul_def, smul_eq_mul]
 
+/-- `(𝐞 (-(s + t)) : ℂ)` equals `(𝐞 (-s) : ℂ) * 𝐞 (-t)`. -/
 private theorem fourierChar_neg_add (s t : ℝ) :
     (𝐞 (-(s + t)) : ℂ) = (𝐞 (-s) : ℂ) * 𝐞 (-t) := by
   rw [neg_add, AddChar.map_add_eq_mul, Circle.coe_mul]
@@ -129,15 +131,20 @@ section Character
 
 variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
 
+/-- `fderiv ℝ (fun v : W => (𝐞 (-⟪v, ξ⟫) : ℂ)) v y` equals `-2 * Real.pi * Complex.I * ⟪y, ξ⟫ * 𝐞
+(-⟪v, ξ⟫)`. -/
 private theorem fderiv_fourierChar_neg_inner_apply (ξ v y : W) :
     fderiv ℝ (fun v : W => (𝐞 (-⟪v, ξ⟫) : ℂ)) v y =
       -2 * Real.pi * Complex.I * ⟪y, ξ⟫ * 𝐞 (-⟪v, ξ⟫) :=
   Real.fderiv_fourierChar_neg_bilinear_left_apply (innerSL ℝ) v y ξ
 
+/-- `(fun v : W => (𝐞 (-⟪v, ξ⟫) : ℂ))` is differentiable. -/
 theorem differentiable_fourierChar_neg_inner (ξ : W) :
     Differentiable ℝ (fun v : W => (𝐞 (-⟪v, ξ⟫) : ℂ)) :=
   Real.differentiable_fourierChar_neg_bilinear_left (innerSL ℝ) ξ
 
+/-- The norm of `fderiv ℝ (fun v : W => (𝐞 (-⟪v, ξ⟫) : ℂ)) v y` is bounded above by `2 * Real.pi *
+‖ξ‖ * ‖y‖`. -/
 private theorem norm_fderiv_fourierChar_neg_inner_apply_le (ξ v y : W) :
     ‖fderiv ℝ (fun v : W => (𝐞 (-⟪v, ξ⟫) : ℂ)) v y‖ ≤ 2 * Real.pi * ‖ξ‖ * ‖y‖ := by
   rw [fderiv_fourierChar_neg_inner_apply]

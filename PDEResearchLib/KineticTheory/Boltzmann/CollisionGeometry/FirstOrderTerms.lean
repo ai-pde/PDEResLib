@@ -57,6 +57,7 @@ section Exchange
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
+/-- If `x = -x`, then `x` vanishes. -/
 private theorem eq_zero_of_eq_neg {x : G} (h : x = -x) : x = 0 := by
   have h2 : (2 : ℝ) • x = 0 := by
     rw [two_smul]

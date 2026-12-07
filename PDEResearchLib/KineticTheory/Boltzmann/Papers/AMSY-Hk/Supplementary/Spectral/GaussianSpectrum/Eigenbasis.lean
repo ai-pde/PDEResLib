@@ -229,10 +229,12 @@ open KineticTheory.AveragingLemma
 
 section Remark41
 
+/-- `(2 : ℝ≥0∞)` is finite. -/
 local instance : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
 
 variable {K : CollisionKernel 3} {χ : SpeedCutoff} {ε : ℝ} {γ s a c : ℝ} {C : ℝ≥0}
 
+/-- If `f - Lf = y` and `x - Lx = y`, then `(f - x) - (Lf - Lx)` vanishes. -/
 private theorem sub_sub_sub_eq_zero {E : Type*} [AddCommGroup E] (f Lf x Lx y : E)
     (h1 : f - Lf = y) (h2 : x - Lx = y) : (f - x) - (Lf - Lx) = 0 := by
   rw [← sub_eq_zero.2 (h1.trans h2.symm)]; abel
@@ -343,6 +345,7 @@ end Remark41
 
 section Proposition44
 
+/-- `(2 : ℝ≥0∞)` is finite. -/
 local instance : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
 
 variable {K : CollisionKernel 3} {χ : SpeedCutoff} {ε : ℝ} {γ s a c : ℝ} {C : ℝ≥0}
@@ -461,6 +464,8 @@ theorem isCompactOperator_resolvent_linearizedOperator (h : NonCutoff.HasAngular
     hx1 hx2 hx3
   exact ⟨ns, g, hns, hg⟩
 
+/-- Assume `(1 : ℂ) ∈ Spectral.resolventSet A`, `μ ≠ 0`, and `Spectral.resolvent A 1 b = μ • b`.
+Then there exists `hd : b ∈ A.domain` such that `A ⟨b, hd⟩` equals `(1 - μ⁻¹) • b`. -/
 private theorem eq_smul_of_resolvent_eq_smul {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] {A : E →ₗ.[ℂ] E} (hR : (1 : ℂ) ∈ Spectral.resolventSet A) {b : E} {μ : ℂ}
     (hμ : μ ≠ 0) (hb : Spectral.resolvent A 1 b = μ • b) :

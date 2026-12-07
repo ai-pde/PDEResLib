@@ -40,10 +40,12 @@ variable {A : X →ₗ.[ℂ] X} {c : ℂ} {r : ℝ}
 /-- The constant `(2πi)⁻¹`. -/
 private abbrev crK : ℂ := (2 * Real.pi * Complex.I)⁻¹
 
+/-- `crK * (2 * Real.pi * Complex.I)` equals one. -/
 private theorem crK_mul : crK * (2 * Real.pi * Complex.I) = 1 :=
   inv_mul_cancel₀ (by simp [Real.pi_ne_zero, Complex.I_ne_zero])
 
 omit [CompleteSpace X] in
+/-- `L (∮ z in C(c, R), f z)` equals `∮ z in C(c, R), L (f z)`. -/
 private theorem cr_clm_comm {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
     (L : E →L[ℂ] F) {f : ℂ → E}
@@ -53,14 +55,20 @@ private theorem cr_clm_comm {E F : Type*} [NormedAddCommGroup E] [NormedSpace �
   rw [← L.intervalIntegral_comp_comm hf.out]
   simp only [map_smul]
 
+/-- If `sphere c r ⊆ resolventSet A`, then `fun z => resolvent A z` is continuous on `sphere c r`.
+-/
 private theorem cr_cont (hS : sphere c r ⊆ resolventSet A) :
     ContinuousOn (fun z => resolvent A z) (sphere c r) :=
   ((analyticOnNhd_resolvent A).continuousOn).mono hS
 
+/-- If `sphere c r ⊆ resolventSet A`, then `fun z => resolvent A z x` is continuous on `sphere c
+r`. -/
 private theorem cr_contx (hS : sphere c r ⊆ resolventSet A) (x : X) :
     ContinuousOn (fun z => resolvent A z x) (sphere c r) :=
   (ContinuousLinearMap.apply ℂ X x).continuous.comp_continuousOn (cr_cont hS)
 
+/-- If `0 ≤ r` and `sphere c r ⊆ resolventSet A`, then `rieszProjClosed A c r x` equals `crK • ∮ z
+in C(c, r), resolvent A z x`. -/
 private theorem cr_apply (hr : 0 ≤ r) (hS : sphere c r ⊆ resolventSet A) (x : X) :
     rieszProjClosed A c r x = crK • ∮ z in C(c, r), resolvent A z x := by
   rw [rieszProjClosed, smul_apply]
@@ -77,11 +85,13 @@ private theorem cr_factor {z₀ z : ℂ} (hz₀ : z₀ ∈ resolventSet A) (hz :
   linear_combination (norm := module) -h
 
 omit [CompleteSpace X] in
+/-- If `u ∈ A.domain`, then `A ⟨a • u, A.domain.smul_mem a hu⟩` equals `a • A ⟨u, hu⟩`. -/
 private theorem cr_map_smul (a : ℂ) {u : X} (hu : u ∈ A.domain) :
     A ⟨a • u, A.domain.smul_mem a hu⟩ = a • A ⟨u, hu⟩ :=
   A.map_smul a ⟨u, hu⟩
 
 omit [CompleteSpace X] in
+/-- If `0 < r`, then `c + r` belongs to `sphere c r`. -/
 private theorem cr_center_mem (hr : 0 < r) : c + r ∈ sphere c r := by
   simp [abs_of_pos hr]
 
@@ -185,6 +195,8 @@ private theorem cr_annulus (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) :
   have : (1 - r / d) * d = d - r := by field_simp
   linarith
 
+/-- Assume `0 < r`, `0 < δ`, and `∀ z, r ≤ dist z c → dist z c ≤ r + δ → z ∈ resolventSet A`. Then
+`(∮ z in C(c, r + δ), resolvent A z x)` equals `∮ z in C(c, r), resolvent A z x`. -/
 private theorem cr_int_eq (hr : 0 < r) {δ : ℝ} (hδ : 0 < δ)
     (hann : ∀ z, r ≤ dist z c → dist z c ≤ r + δ → z ∈ resolventSet A) (x : X) :
     (∮ z in C(c, r + δ), resolvent A z x) = ∮ z in C(c, r), resolvent A z x := by
@@ -200,6 +212,7 @@ private theorem cr_int_eq (hr : 0 < r) {δ : ℝ} (hδ : 0 < δ)
       ((analyticOnNhd_resolvent A z hz').differentiableAt)
 
 omit [CompleteSpace X] in
+/-- If `0 ≤ r` and `r < dist w c`, then `(∮ z in C(c, r), (w - z)⁻¹)` vanishes. -/
 private theorem cr_int_inv_zero {w : ℂ} (hr : 0 ≤ r) (hw : r < dist w c) :
     (∮ z in C(c, r), (w - z)⁻¹) = 0 := by
   have hne : ∀ z ∈ closedBall c r, w - z ≠ 0 := fun z hz h => by
@@ -212,6 +225,8 @@ private theorem cr_int_inv_zero {w : ℂ} (hr : 0 ≤ r) (hw : r < dist w c) :
     (hne z (ball_subset_closedBall hz.1))
 
 omit [CompleteSpace X] in
+/-- Assume `z ∈ resolventSet A`, `w ∈ resolventSet A`, and `w ≠ z`. Then `resolvent A z (resolvent
+A w x)` equals `(w - z)⁻¹ • (resolvent A z x - resolvent A w x)`. -/
 private theorem cr_RR {z w : ℂ} (hz : z ∈ resolventSet A) (hw : w ∈ resolventSet A)
     (hzw : w ≠ z) (x : X) :
     resolvent A z (resolvent A w x) = (w - z)⁻¹ • (resolvent A z x - resolvent A w x) := by
@@ -219,6 +234,8 @@ private theorem cr_RR {z w : ℂ} (hz : z ∈ resolventSet A) (hw : w ∈ resolv
   simp only [sub_apply, smul_apply, mul_apply_eq_comp] at h
   rw [h, smul_smul, inv_mul_cancel₀ (sub_ne_zero.2 hzw), one_smul]
 
+/-- If `0 < r` and `sphere c r ⊆ resolventSet A`, then `rieszProjClosed A c r * rieszProjClosed A
+c r` equals `rieszProjClosed A c r`. -/
 theorem rieszProjClosed_mul_self (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) :
     rieszProjClosed A c r * rieszProjClosed A c r = rieszProjClosed A c r := by
   obtain ⟨δ, hδ, hann⟩ := cr_annulus hr hS
@@ -292,6 +309,8 @@ theorem rieszProjClosed_mul_self (hr : 0 < r) (hS : sphere c r ⊆ resolventSet 
     circleIntegral.integral_sub ((cr_contx hS x).circleIntegrable hr.le) hGint',
     circleIntegral.integral_smul, hG0, smul_zero, sub_zero, ← cr_apply hr.le hS]
 
+/-- If `0 < r` and `sphere c r ⊆ resolventSet A`, then `rieszProjClosed A c r x` belongs to
+`A.domain`. -/
 theorem rieszProjClosed_mem_domain (hr : 0 < r) (hS : sphere c r ⊆ resolventSet A) (x : X) :
     rieszProjClosed A c r x ∈ A.domain :=
   (cr_P_mem hr hS x).1

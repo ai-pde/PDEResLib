@@ -65,6 +65,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} [SFinite μ] {Ω : Set E} {p : ℝ≥0∞} {σ ε : ℝ} {g : E → G}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 omit [MeasurableSpace E] [OpensMeasurableSpace E] [SecondCountableTopology E]
@@ -261,6 +262,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} {Ω : Set E} {p : ℝ≥0∞} {σ ε : ℝ} {g : E → G}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 omit [MeasurableSpace E] in
@@ -333,6 +335,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {Ω : Set E} {p : ℝ≥0∞} {σ ε : ℝ} {g : E → G}
 
+/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **Interpolation inequality for an additive Haar measure**, on any set `Ω`: for `1 ≤ p < ∞`,

@@ -26,6 +26,8 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 def graph (D : Submodule ℝ X) (A : D →ₗ[ℝ] X) : Submodule ℝ (X × X) :=
   LinearMap.range (D.subtype.prod A)
 
+/-- `p` belongs to `graph D A` if and only if there exists `h : p.1 ∈ D` such that `A ⟨p.1, h⟩`
+equals `p.2`. -/
 theorem mem_graph_iff {D : Submodule ℝ X} {A : D →ₗ[ℝ] X} {p : X × X} :
     p ∈ graph D A ↔ ∃ h : p.1 ∈ D, A ⟨p.1, h⟩ = p.2 := by
   constructor

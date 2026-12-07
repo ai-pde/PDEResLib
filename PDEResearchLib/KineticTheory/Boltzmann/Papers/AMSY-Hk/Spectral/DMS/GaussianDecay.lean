@@ -64,11 +64,14 @@ section Diagonal
 variable {ι : Type*} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 omit [InnerProductSpace ℂ H] in
+/-- `fun i => ‖x i‖ ^ 2` has sum `‖x‖ ^ 2`. -/
 private theorem hasSum_sq_norm_lp (x : lp (fun _ : ι => H) 2) :
     HasSum (fun i => ‖x i‖ ^ 2) (‖x‖ ^ 2) := by
   have h := lp.hasSum_norm (p := 2) (by norm_num) x
   simpa [Real.rpow_two] using h
 
+/-- A uniformly bounded family of coordinate operators sends square-summable vectors to
+square-summable vectors by diagonal action. -/
 private theorem memℓp_diag (A : ι → H →L[ℂ] H) {C : ℝ} (hA : ∀ i, ‖A i‖ ≤ C)
     (x : lp (fun _ : ι => H) 2) : Memℓp (fun i => A i (x i)) 2 := by
   refine memℓp_gen ?_
@@ -80,6 +83,8 @@ private theorem memℓp_diag (A : ι → H →L[ℂ] H) {C : ℝ} (hA : ∀ i, �
   simp only [ENNReal.toReal_ofNat, Real.rpow_two]
   nlinarith
 
+/-- If `0 ≤ C` and `∀ i, ‖A i‖ ≤ C`, then the norm of `(⟨fun i => A i (x i), memℓp_diag A hA x⟩ :
+lp (fun _ : ι => H) 2)` is bounded above by `C * ‖x‖`. -/
 private theorem norm_diag_le (A : ι → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A i‖ ≤ C)
     (x : lp (fun _ : ι => H) 2) :
     ‖(⟨fun i => A i (x i), memℓp_diag A hA x⟩ : lp (fun _ : ι => H) 2)‖ ≤ C * ‖x‖ := by
@@ -110,10 +115,12 @@ def lpDiag (A : ι → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A
         simp only [lp.coeFn_smul, Pi.smul_apply, map_smul, RingHom.id_apply] }
     C (norm_diag_le A hC hA)
 
+/-- If `0 ≤ C` and `∀ i, ‖A i‖ ≤ C`, then the norm of `lpDiag A hC hA` is bounded above by `C`. -/
 theorem norm_lpDiag_le (A : ι → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A i‖ ≤ C) :
     ‖lpDiag A hC hA‖ ≤ C :=
   LinearMap.mkContinuous_norm_le _ hC (norm_diag_le A hC hA)
 
+/-- If `0 ≤ C` and `∀ i, ‖A i‖ ≤ C`, then `lpDiag A hC hA x i` equals `A i (x i)`. -/
 @[simp] theorem lpDiag_apply (A : ι → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A i‖ ≤ C)
     (x : lp (fun _ : ι => H) 2) (i : ι) : lpDiag A hC hA x i = A i (x i) :=
   rfl
@@ -127,12 +134,14 @@ section Phase
 variable {ι : Type*} [Fintype ι] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H]
 
+/-- The space of square-integrable functions `Lp H 2 (volume : Measure (UnitAddTorus ι))`. -/
 local notation "L²H" => Lp H 2 (volume : Measure (UnitAddTorus ι))
 
 /-- The Parseval isometry `L²(𝕋^ι; H) ≃ ℓ²(ℤ^ι; H)`. -/
 @[irreducible] def torusParseval :=
   (UnitAddTorus.isHilbertSum_mFourierModeLp (d := ι) (H := H)).linearIsometryEquiv
 
+/-- `torusParseval f n` equals `torusModeCoeff H n f`. -/
 theorem torusParseval_apply (f : L²H) (n : ι → ℤ) :
     torusParseval f n = torusModeCoeff H n f := by
   rw [torusModeCoeff_apply]
@@ -148,6 +157,7 @@ variable (S : (ι → ℤ) → C0Semigroup ℂ H) (hS : ∀ n, (S n).IsBound 1 0
 
 omit [Fintype ι] [CompleteSpace H] in
 include hS in
+/-- The norm of `S n (max t 0)` is bounded above by `1`. -/
 private theorem norm_mode_le (t : ℝ) (n : ι → ℤ) : ‖S n (max t 0)‖ ≤ 1 := by
   have := hS n (max t 0) (le_max_right _ _)
   simpa using this
@@ -171,11 +181,14 @@ theorem torusModeCoeff_phaseOp {t : ℝ} (ht : 0 ≤ t) (f : L²H) (n : ι → �
     LinearIsometryEquiv.coe_toContinuousLinearEquiv, LinearIsometryEquiv.apply_symm_apply]
   rw [modeDiag, lpDiag_apply, max_eq_left ht]
 
+/-- `phaseOp S hS 0` equals one. -/
 private theorem phaseOp_zero : phaseOp S hS 0 = 1 := by
   ext1 f
   refine eq_of_torusModeCoeff fun n => ?_
   rw [torusModeCoeff_phaseOp S hS le_rfl, (S n).map_zero_apply, one_apply_eq_self]
 
+/-- If `0 ≤ s` and `0 ≤ t`, then `phaseOp S hS (s + t)` equals `phaseOp S hS s * phaseOp S hS t`.
+-/
 private theorem phaseOp_add {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     phaseOp S hS (s + t) = phaseOp S hS s * phaseOp S hS t := by
   ext1 f
@@ -192,6 +205,7 @@ private theorem norm_phaseOp_sub_sq {t t₀ : ℝ} (ht : 0 ≤ t) (ht₀ : 0 ≤
   ext1 n
   rw [map_sub, torusModeCoeff_phaseOp S hS ht, torusModeCoeff_phaseOp S hS ht₀]
 
+/-- `fun t => phaseOp S hS t f` is continuous on `Ici 0`. -/
 private theorem continuousOn_phaseOp (f : L²H) :
     ContinuousOn (fun t => phaseOp S hS t f) (Ici 0) := by
   intro t₀ ht₀
@@ -229,10 +243,13 @@ def phaseSemigroup : C0Semigroup ℂ L²H where
   map_add' _ _ hs ht := phaseOp_add S hS hs ht
   continuousOn_apply' := continuousOn_phaseOp S hS
 
+/-- If `0 ≤ t`, then `torusModeCoeff H n (phaseSemigroup S hS t f)` equals `S n t (torusModeCoeff
+H n f)`. -/
 theorem torusModeCoeff_phaseSemigroup {t : ℝ} (ht : 0 ≤ t) (f : L²H) (n : ι → ℤ) :
     torusModeCoeff H n (phaseSemigroup S hS t f) = S n t (torusModeCoeff H n f) :=
   torusModeCoeff_phaseOp S hS ht f n
 
+/-- The phase semigroup inherits the exponential bound of its mode semigroups. -/
 theorem phaseSemigroup_isBound : (phaseSemigroup S hS).IsBound 1 0 := by
   intro t ht
   simp only [zero_mul, Real.exp_zero, one_mul]
@@ -302,6 +319,7 @@ end Phase
 
 /-! ### The Boltzmann semigroup in the Gaussian phase space -/
 
+/-- The norm of `y - macroProjL2 y` is bounded above by the norm of `y`. -/
 theorem norm_sub_macroProjL2_le (y : GaussianVelocitySpace 3) :
     ‖y - macroProjL2 y‖ ≤ ‖y‖ := by
   rw [macroProjL2_eq_starProjection (by norm_num), ← Submodule.starProjection_orthogonal_val]

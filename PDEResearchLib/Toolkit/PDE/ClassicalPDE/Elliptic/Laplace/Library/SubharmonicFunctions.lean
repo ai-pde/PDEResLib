@@ -844,9 +844,14 @@ uniqueness hypothesis of `eq_inv_card_of_cyclic_symmetry`). For `B = frontier D`
 `eq_of_bounded_harmonic_frontier_except_finite`).
 Reference: `Laplace.IsBoundedHarmonic` (`PDE/Basics/Laplace/DirichletSymmetry.lean`, lines 39–44). -/
 structure IsBoundedHarmonic (D B V : Set E) (u : E → ℝ) : Prop where
+  /-- `u` is twice continuously differentiable on `D`. -/
   contDiffOn : ContDiffOn ℝ 2 u D
+  /-- For every `p ∈ D`, `Δ u p` vanishes. -/
   harmonic : ∀ p ∈ D, Δ u p = 0
+  /-- There exists `M : ℝ` such that for every `p ∈ D`, the absolute value of `u p` is bounded
+  above by `M`. -/
   bounded : ∃ M : ℝ, ∀ p ∈ D, |u p| ≤ M
+  /-- `u` is continuous on `D ∪ (B \ V)`. -/
   continuousOn : ContinuousOn u (D ∪ (B \ V))
 
 end Laplace

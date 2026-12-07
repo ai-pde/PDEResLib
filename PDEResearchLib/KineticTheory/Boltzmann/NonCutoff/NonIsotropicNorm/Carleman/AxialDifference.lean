@@ -21,6 +21,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def transverseBracketSq (v e : E) : ℝ := 1 + ‖v‖ ^ 2 - ⟪v, e⟫ ^ 2
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `‖e‖ = 1`, then `transverseBracketSq (v - t • e) e` equals `transverseBracketSq v e`. -/
 theorem transverseBracketSq_sub_smul (v e : E) (he : ‖e‖ = 1) (t : ℝ) :
     transverseBracketSq (v - t • e) e = transverseBracketSq v e := by
   simp only [transverseBracketSq, norm_sub_sq_real, norm_smul, Real.norm_eq_abs, he,

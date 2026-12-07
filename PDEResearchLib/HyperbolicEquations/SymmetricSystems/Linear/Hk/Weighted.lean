@@ -101,6 +101,9 @@ theorem exists_norm_iteratedFDeriv_comp_div_le {w : Sp n → ℝ} (hg : Weighted
           linarith
       _ ≤ D ^ i := le_self_pow₀ hD1 (by omega)
 
+/-- If `∀ i ≤ k, ∃ C, ∀ x, ‖iteratedFDeriv ℝ i w x‖ ≤ C * w x` and `WeightedL2.Good w`, then there
+exists `C` such that `C` is nonnegative and for every `j ≤ k`, for every `x`, the norm of
+`iteratedFDeriv ℝ j (fun y => √(w y)) x` is bounded above by `C * √(w x)`. -/
 theorem exists_norm_iteratedFDeriv_sqrt_le {w : Sp n → ℝ} (hg : WeightedL2.Good w) {k : ℕ}
     (hwd : ∀ i ≤ k, ∃ C, ∀ x, ‖iteratedFDeriv ℝ i w x‖ ≤ C * w x) :
     ∃ C, 0 ≤ C ∧ ∀ j ≤ k, ∀ x,
@@ -118,6 +121,9 @@ theorem exists_norm_iteratedFDeriv_sqrt_le {w : Sp n → ℝ} (hg : WeightedL2.G
   gcongr
   exact hC j hj x₀
 
+/-- If `∀ i ≤ k, ∃ C, ∀ x, ‖iteratedFDeriv ℝ i w x‖ ≤ C * w x` and `WeightedL2.Good w`, then there
+exists `C` such that `C` is nonnegative and for every `j ≤ k`, for every `x`, the norm of
+`iteratedFDeriv ℝ j (fun y => (√(w y))⁻¹) x` is bounded above by `C * (√(w x))⁻¹`. -/
 theorem exists_norm_iteratedFDeriv_inv_sqrt_le {w : Sp n → ℝ} (hg : WeightedL2.Good w) {k : ℕ}
     (hwd : ∀ i ≤ k, ∃ C, ∀ x, ‖iteratedFDeriv ℝ i w x‖ ≤ C * w x) :
     ∃ C, 0 ≤ C ∧ ∀ j ≤ k, ∀ x,
@@ -138,10 +144,13 @@ theorem exists_norm_iteratedFDeriv_inv_sqrt_le {w : Sp n → ℝ} (hg : Weighted
   gcongr
   exact hC j hj x₀
 
+/-- If `WeightedL2.Good w`, then the map `fun y => Real.log (w y)` is smooth. -/
 theorem contDiff_log_weight {w : Sp n → ℝ} (hg : WeightedL2.Good w) :
     ContDiff ℝ ∞ (fun y => Real.log (w y)) :=
   hg.2.log fun y => (hg.1 y).ne'
 
+/-- If the derivatives of the good weight `w` through order `k` are bounded by multiples of `w`,
+the derivatives of $\log w$ of orders one through `k` are uniformly bounded. -/
 theorem exists_norm_iteratedFDeriv_log_le {w : Sp n → ℝ} (hg : WeightedL2.Good w) {k : ℕ}
     (hwd : ∀ i ≤ k, ∃ C, ∀ x, ‖iteratedFDeriv ℝ i w x‖ ≤ C * w x) :
     ∃ C, 0 ≤ C ∧ ∀ j, 1 ≤ j → j ≤ k → ∀ x,
@@ -192,6 +201,7 @@ theorem norm_iteratedFDeriv_pdw_div_le {w : Sp n → ℝ} (hg : WeightedL2.Good 
 def pdSq (k : ℕ) (U : Sp n → St m) (x : Sp n) : ℝ :=
   ∑ b ∈ Finset.range (k + 1), ∑ i : Fin b → Fin n, ‖iteratedFDeriv ℝ b U x 𝐞[i]‖ ^ 2
 
+/-- `pdSq k U x` is nonnegative. -/
 theorem pdSq_nonneg (k : ℕ) (U : Sp n → St m) (x : Sp n) : 0 ≤ pdSq k U x :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
 
@@ -208,6 +218,7 @@ theorem norm_iteratedFDeriv_sq_le {b k : ℕ} (hb : b ≤ k) (U : Sp n → St m)
       (Finset.mem_range.2 (Nat.lt_succ_of_le hb))
   exact mul_le_mul h1 h2 (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
 
+/-- `fun x => w x * pdSq k (U : Sp n → St m) x` is integrable. -/
 theorem integrable_weight_pdSq (k : ℕ) (w : ContinuousWeight (⊤ : Opens (Sp n)))
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     Integrable (fun x => w x * pdSq k (U : Sp n → St m) x) := by
@@ -215,6 +226,7 @@ theorem integrable_weight_pdSq (k : ℕ) (w : ContinuousWeight (⊤ : Opens (Sp 
   exact integrable_finsetSum _ fun b _ => integrable_finsetSum _ fun i _ =>
     SymmetricSystem.integrable_weight_mul_norm_iteratedFDeriv_sq w U i
 
+/-- `∫ x, w x * pdSq k (U : Sp n → St m) x` equals `hkNormSq k w (U : Sp n → St m)`. -/
 theorem integral_weight_pdSq (k : ℕ) (w : ContinuousWeight (⊤ : Opens (Sp n)))
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ∫ x, w x * pdSq k (U : Sp n → St m) x = hkNormSq k w (U : Sp n → St m) := by
@@ -303,6 +315,9 @@ def mulH (k : ℕ) (w₁ w₂ : ContinuousWeight (⊤ : Opens (Sp n))) (f : Sp n
   extendOfTestFunction ℂ
     ((testFunctionToWeightedWkpSpace ℂ volume w₂ 2 k (St m)).comp (smulTest f hf))
 
+/-- Assume `f` is smooth and `∃ C, 0 ≤ C ∧ ∀ U : 𝓓((⊤ : Opens (Sp n)), St m), hkNormSq k w₂ (fun x
+=> f x • (U : Sp n → St m) x) ≤ C * hkNormSq k w₁ (U : Sp n → St m)`. Then `mulH k w₁ w₂ f hf
+(ofTestFunction U)` equals `ofTestFunction (smulTest f hf U)`. -/
 theorem mulH_ofTest {k : ℕ} {w₁ w₂ : ContinuousWeight (⊤ : Opens (Sp n))} {f : Sp n → ℝ}
     (hf : ContDiff ℝ ∞ f)
     (hb : ∃ C, 0 ≤ C ∧ ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
@@ -325,10 +340,12 @@ theorem mulH_ofTest {k : ℕ} {w₁ w₂ : ContinuousWeight (⊤ : Opens (Sp n))
 
 /-! ### The isomorphism `Φ u = √w u : Hᵏ_w ≅ Hᵏ` -/
 
+/-- If `WeightedL2.Good w`, then the map `fun y => √(w y)` is smooth. -/
 theorem contDiff_sqrtW {w : Sp n → ℝ} (hg : WeightedL2.Good w) :
     ContDiff ℝ ∞ (fun y => √(w y)) :=
   hg.2.sqrt fun y => (hg.1 y).ne'
 
+/-- If `WeightedL2.Good w`, then the map `fun y => (√(w y))⁻¹` is smooth. -/
 theorem contDiff_inv_sqrtW {w : Sp n → ℝ} (hg : WeightedL2.Good w) :
     ContDiff ℝ ∞ (fun y => (√(w y))⁻¹) :=
   (contDiff_sqrtW hg).inv fun y => (Real.sqrt_pos.2 (hg.1 y)).ne'
@@ -341,6 +358,9 @@ variable {w : ContinuousWeight (⊤ : Opens (Sp n))} {k : ℕ} (hg : WeightedL2.
 include hg
 
 include hwd in
+/-- There exists `C` such that `C` is nonnegative and for every `U : 𝓓((⊤ : Opens (Sp n)), St m)`,
+`hkNormSq k (ContinuousWeight.one (⊤ : Opens (Sp n))) (fun x => √(w x) • (U : Sp n → St m) x)` is
+bounded above by `C * hkNormSq k w (U : Sp n → St m)`. -/
 theorem exists_hkNormSq_sqrt_smul_le :
     ∃ C, 0 ≤ C ∧ ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
       hkNormSq k (ContinuousWeight.one (⊤ : Opens (Sp n)))
@@ -352,6 +372,9 @@ theorem exists_hkNormSq_sqrt_smul_le :
   exact hC a ha x
 
 include hwd in
+/-- There exists `C` such that `C` is nonnegative and for every `U : 𝓓((⊤ : Opens (Sp n)), St m)`,
+`hkNormSq k w (fun x => (√(w x))⁻¹ • (U : Sp n → St m) x)` is bounded above by `C * hkNormSq k
+(ContinuousWeight.one (⊤ : Opens (Sp n))) (U : Sp n → St m)`. -/
 theorem exists_hkNormSq_inv_sqrt_smul_le :
     ∃ C, 0 ≤ C ∧ ∀ U : 𝓓((⊤ : Opens (Sp n)), St m),
       hkNormSq k w (fun x => (√(w x))⁻¹ • (U : Sp n → St m) x) ≤
@@ -365,12 +388,14 @@ theorem exists_hkNormSq_inv_sqrt_smul_le :
       ≤ √(w x) * (C * (√(w x))⁻¹) := by gcongr; exact hC a ha x
     _ = C := by field_simp
 
+/-- `smulTest _ (contDiff_inv_sqrtW hg) (smulTest _ (contDiff_sqrtW hg) U)` equals `U`. -/
 theorem smulTest_inv_sqrt_smulTest_sqrt (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     smulTest _ (contDiff_inv_sqrtW hg) (smulTest _ (contDiff_sqrtW hg) U) = U := by
   refine TestFunction.ext fun x => ?_
   simp only [coe_smulTest]
   rw [smul_smul, inv_mul_cancel₀ (Real.sqrt_pos.2 (hg.1 x)).ne', one_smul]
 
+/-- `smulTest _ (contDiff_sqrtW hg) (smulTest _ (contDiff_inv_sqrtW hg) U)` equals `U`. -/
 theorem smulTest_sqrt_smulTest_inv_sqrt (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     smulTest _ (contDiff_sqrtW hg) (smulTest _ (contDiff_inv_sqrtW hg) U) = U := by
   refine TestFunction.ext fun x => ?_
@@ -388,17 +413,22 @@ def invSqrtH : Hk n m k →L[ℂ] WeightedWkpSpace (volume : Measure (Sp n)) w 2
   mulH k (ContinuousWeight.one ⊤) w _ (contDiff_inv_sqrtW hg)
 
 include hwd in
+/-- `sqrtH m k hg (ofTestFunction U)` equals `ofTestFunction (smulTest _ (contDiff_sqrtW hg) U)`.
+-/
 theorem sqrtH_ofTest (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     sqrtH m k hg (ofTestFunction U) = ofTestFunction (smulTest _ (contDiff_sqrtW hg) U) :=
   mulH_ofTest _ (exists_hkNormSq_sqrt_smul_le hg hwd) U
 
 include hwd in
+/-- `invSqrtH m k hg (ofTestFunction U)` equals `ofTestFunction (smulTest _ (contDiff_inv_sqrtW
+hg) U)`. -/
 theorem invSqrtH_ofTest (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     invSqrtH m k hg (ofTestFunction U) =
       ofTestFunction (smulTest _ (contDiff_inv_sqrtW hg) U) :=
   mulH_ofTest _ (exists_hkNormSq_inv_sqrt_smul_le hg hwd) U
 
 include hwd in
+/-- `invSqrtH m k hg` is a left inverse of `sqrtH m k hg`. -/
 theorem invSqrtH_sqrtH : Function.LeftInverse (invSqrtH m k hg) (sqrtH m k hg) := fun x => by
   have h : (invSqrtH m k hg).comp (sqrtH m k hg) = ContinuousLinearMap.id ℂ _ :=
     ext_ofTestFunction ENNReal.ofNat_ne_top fun U => by
@@ -408,6 +438,7 @@ theorem invSqrtH_sqrtH : Function.LeftInverse (invSqrtH m k hg) (sqrtH m k hg) :
   exact congrFun (congrArg DFunLike.coe h) x
 
 include hwd in
+/-- `invSqrtH m k hg` is a right inverse of `sqrtH m k hg`. -/
 theorem sqrtH_invSqrtH : Function.RightInverse (invSqrtH m k hg) (sqrtH m k hg) := fun x => by
   have h : (sqrtH m k hg).comp (invSqrtH m k hg) = ContinuousLinearMap.id ℂ _ :=
     ext_ofTestFunction ENNReal.ofNat_ne_top fun U => by
@@ -422,10 +453,14 @@ def wIsoHk : WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m) ≃L[ℂ] H
   ContinuousLinearEquiv.equivOfInverse (sqrtH m k hg) (invSqrtH m k hg) (invSqrtH_sqrtH hg hwd)
     (sqrtH_invSqrtH hg hwd)
 
+/-- `wIsoHk m k hg hwd (ofTestFunction U)` equals `ofTestFunction (smulTest _ (contDiff_sqrtW hg)
+U)`. -/
 theorem wIsoHk_ofTest (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     wIsoHk m k hg hwd (ofTestFunction U) = ofTestFunction (smulTest _ (contDiff_sqrtW hg) U) :=
   sqrtH_ofTest hg hwd U
 
+/-- `(wIsoHk m k hg hwd).symm (ofTestFunction U)` equals `ofTestFunction (smulTest _
+(contDiff_inv_sqrtW hg) U)`. -/
 theorem wIsoHk_symm_ofTest (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     (wIsoHk m k hg hwd).symm (ofTestFunction U) =
       ofTestFunction (smulTest _ (contDiff_inv_sqrtW hg) U) :=
@@ -435,14 +470,17 @@ end Iso
 
 /-! ### The conjugated system `√w L (√w)⁻¹` -/
 
+/-- A coefficient bound remains valid when its constant is increased. -/
 theorem coeffBound_mono {a : Sp n → (St m →L[ℂ] St m)} {k : ℕ} {C C' : ℝ}
     (h : CoeffBound a k C) (hC : C ≤ C') : CoeffBound a k C' :=
   ⟨h.contDiff, fun j h1 h2 x => (h.deriv_le j h1 h2 x).trans hC⟩
 
+/-- The coefficient regularity assumptions persist when the bounding constant is increased. -/
 theorem regular_mono {S : SymmetricSystem n m} {C C' : ℝ} (h : S.Regular C) (hC : C ≤ C') :
     S.Regular C' :=
   ⟨h.nonneg.trans hC, fun k x => (h.fderiv_A_le k x).trans hC, fun x => (h.B_le x).trans hC⟩
 
+/-- If `WeightedL2.Good w`, then the map `fun y => WeightedL2.pdw w l y / (2 * w y)` is smooth. -/
 theorem contDiff_pdw_div {w : Sp n → ℝ} (hg : WeightedL2.Good w) (l : Fin n) :
     ContDiff ℝ ∞ (fun y => WeightedL2.pdw w l y / (2 * w y)) :=
   (WeightedL2.contDiff_pdw hg l).div (contDiff_const.mul hg.2) fun x => by

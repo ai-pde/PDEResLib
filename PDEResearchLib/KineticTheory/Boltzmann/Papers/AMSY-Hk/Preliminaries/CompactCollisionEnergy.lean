@@ -12,6 +12,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- On a fixed velocity ball, the Maxwell-molecule collision energy is
@@ -79,6 +80,8 @@ theorem exists_collisionDifferenceEnergy_le_fracDiff_of_support
   rw [mul_add]
   exact add_le_add (mul_le_mul_left le_self_add _) (mul_le_mul_left le_add_self _)
 
+/-- The support and fractional-difference hypotheses give a Schwartz approximation with
+convergence in the specified velocity seminorms. -/
 private theorem exists_schwartz_approx_fracDiff_of_support_aux
     {s R : ℝ} {u : V → ℝ} (h₂ : MemLp u 2 volume)
     (hsupp : ∀ v, R < ‖v‖ → u v = 0) :
@@ -157,6 +160,9 @@ theorem exists_nonneg_schwartz_approx_fracDiff_of_support
   obtain ⟨a, ha₀, ha, hL, hS⟩ := exists_schwartz_approx_fracDiff_of_support_aux (s := s) h₂ hsupp
   exact ⟨a, ha₀ hu, ha, hL, hS hfrac⟩
 
+/-- Assume `0 < ε`, `∀ v, 0 ≤ u v`, and `u` belongs to $L^2$ with respect to `volume`. Then there
+exists `a : 𝓢(V, ℝ)` such that `(∀ v, 0 ≤ a v)` and the $L^2$ seminorm of `fun v => a v - u v` for
+`volume` is strictly less than `ε`. -/
 private theorem exists_nonneg_schwartz_two_sub_lt {ε : ℝ≥0∞} (hε : 0 < ε)
     {u : V → ℝ} (hu : ∀ v, 0 ≤ u v) (h₂ : MemLp u 2 volume) :
     ∃ a : 𝓢(V, ℝ), (∀ v, 0 ≤ a v) ∧ eLpNorm (fun v => a v - u v) 2 volume < ε := by

@@ -10,12 +10,18 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume`. -/
 local notation "N[" w "," p "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "n[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 
+/-- Assume the uncurried form of `f` is measurable, `p ≠ 0`, and `p ≠ ⊤`. Then the map `fun x =>
+n[w,p,f x]` is measurable. -/
 private theorem measurable_velocityNorm {X : Type*} [MeasurableSpace X]
     {f : X → V → ℝ} (hf : Measurable (Function.uncurry f))
     (w : ℝ) {p : ℝ≥0∞} (hp : p ≠ 0) (hp' : p ≠ ⊤) :
@@ -26,6 +32,9 @@ private theorem measurable_velocityNorm {X : Type*} [MeasurableSpace X]
   exact ENNReal.measurable_toReal.comp
     (ENNReal.continuous_rpow_const.measurable.comp (hF.enorm.pow_const _).lintegral_prod_right')
 
+/-- Assume `f` belongs to $L^2$ with respect to `ν`, `g` belongs to $L^2$ with respect to `ν`, `∀
+x, 0 ≤ f x`, and `∀ x, 0 ≤ g x`. Then `(∫ x, f x * g x ∂ν)` is bounded above by `(eLpNorm f 2
+ν).toReal * (eLpNorm g 2 ν).toReal`. -/
 private theorem integral_mul_two_le {X : Type*} [MeasurableSpace X] {ν : Measure X}
     {f g : X → ℝ} (hf : MemLp f 2 ν) (hg : MemLp g 2 ν)
     (hf₀ : ∀ x, 0 ≤ f x) (hg₀ : ∀ x, 0 ≤ g x) :

@@ -14,8 +14,11 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : V => Real.sqrt (stdMaxwellian 3 v)
+/-- Local notation for `fun (g : V → ℝ) v => Real.exp (-(1 / 160 * ‖v‖ ^ 2)) * g v`. -/
 local notation "damp" => fun (g : V → ℝ) v => Real.exp (-(1 / 160 * ‖v‖ ^ 2)) * g v
 
 /-- Any polynomial factor in the Gaussian remainder is absorbed by the

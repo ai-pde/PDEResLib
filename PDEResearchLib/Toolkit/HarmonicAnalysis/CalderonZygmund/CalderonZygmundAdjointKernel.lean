@@ -43,11 +43,14 @@ def adjKernel (K : V → ℂ) : V → ℂ :=
   toolkit_unfold% (_root_.Library.CZKernel.adjKernel K)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is differentiable, then `adjKernel K` is differentiable. -/
 theorem differentiable_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) :
     Differentiable ℝ (adjKernel K) :=
   _root_.Library.CZKernel.differentiable_adjKernel hK
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is differentiable, then the norm of `fderiv ℝ (adjKernel K) z` equals the norm of
+`fderiv ℝ K (-z)`. -/
 theorem norm_fderiv_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     ‖fderiv ℝ (adjKernel K) z‖ = ‖fderiv ℝ K (-z)‖ :=
   _root_.Library.CZKernel.norm_fderiv_adjKernel hK z

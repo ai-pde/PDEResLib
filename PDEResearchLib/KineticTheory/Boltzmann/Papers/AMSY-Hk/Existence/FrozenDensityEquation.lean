@@ -13,12 +13,17 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Local notation for `(some (Sum.inl i) : SpatialDerivative)`. -/
 local notation "a[" i "]" => (some (Sum.inl i) : SpatialDerivative)
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Restoring the Maxwellian background in both jets preserves agreement of their top
+coefficients. -/
 theorem sameTopCoeffs_add_maxwellian {m₀ : ℝ≥0} {s k l : ℝ}
     (hs : 0 ≤ s) (hl : k ≤ l) {f : WeightedJet 0 m₀ k} {u : WeightedJet s m₀ l}
     (h : f.SameTopCoeffs u) :

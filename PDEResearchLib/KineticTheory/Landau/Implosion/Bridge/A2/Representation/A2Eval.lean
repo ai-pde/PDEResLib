@@ -62,6 +62,8 @@ def evalC {j : ℕ} (i : Fin j → Fin 3) (X : R3) : XC (w.par η ϖ hϖ) (2 * k
 
 variable {w η hϖ k}
 
+/-- If `j + 4 ≤ 2 * k`, then `evalC w η hϖ k i X (ofRad W)` equals `iteratedFDeriv ℝ j (W : R3 →
+St5) X 𝐞[i]`. -/
 theorem evalC_ofRad {j : ℕ} (hj : j + 4 ≤ 2 * k) (i : Fin j → Fin 3) (X : R3)
     (W : radialTest) : evalC w η hϖ k i X (ofRad W) = iteratedFDeriv ℝ j (W : R3 → St5) X 𝐞[i] := by
   rw [evalC, dif_pos hj]
@@ -93,6 +95,7 @@ Mathlib's instance search does not find `ContinuousSMul ℝ (X^{2k}_{ℂ,η} →
 def evalR {j : ℕ} (i : Fin j → Fin 3) (X : R3) : XC (w.par η ϖ hϖ) (2 * k) →L[ℝ] St5 :=
   (evalC w η hϖ k i X).restrictScalars ℝ
 
+/-- `evalR (w := w) (η := η) (hϖ := hϖ) (k := k) i X x` equals `evalC w η hϖ k i X x`. -/
 theorem evalR_apply {j : ℕ} (i : Fin j → Fin 3) (X : R3) (x : XC (w.par η ϖ hϖ) (2 * k)) :
     evalR (w := w) (η := η) (hϖ := hϖ) (k := k) i X x = evalC w η hϖ k i X x := rfl
 
@@ -101,6 +104,8 @@ def dEvalR {j : ℕ} (i : Fin j → Fin 3) (X : R3) :
     R3 →L[ℝ] (XC (w.par η ϖ hϖ) (2 * k) →L[ℝ] St5) :=
   ∑ a : Fin 3, (EuclideanSpace.proj a : R3 →L[ℝ] ℝ).smulRight (evalR (Fin.cons a i) X)
 
+/-- `dEvalR (w := w) (η := η) (hϖ := hϖ) (k := k) i X h` expands as the sum `∑ a : Fin 3, h a •
+evalR (Fin.cons a i) X`. -/
 theorem dEvalR_apply {j : ℕ} (i : Fin j → Fin 3) (X h : R3) :
     dEvalR (w := w) (η := η) (hϖ := hϖ) (k := k) i X h =
       ∑ a : Fin 3, h a • evalR (Fin.cons a i) X := by
@@ -111,6 +116,9 @@ theorem eq_sum_single (v : R3) : v = ∑ a : Fin 3, v a • EuclideanSpace.singl
   ext b
   simp [Finset.sum_apply, Pi.single_apply]
 
+/-- If `W` is of differentiability order `j + 1`, then `fderiv ℝ (fun x => iteratedFDeriv ℝ j W x
+𝐞[i]) Y v` expands as the sum `∑ a : Fin 3, v a • iteratedFDeriv ℝ (j + 1) W Y 𝐞[Fin.cons a i]`.
+-/
 theorem fderiv_iteratedFDeriv_apply_eq_sum {W : R3 → St5} {j : ℕ} (hW : ContDiff ℝ (j + 1) W)
     (i : Fin j → Fin 3) (Y v : R3) :
     fderiv ℝ (fun x => iteratedFDeriv ℝ j W x 𝐞[i]) Y v =
@@ -284,11 +292,13 @@ theorem contDiff_evalR (m : ℕ) : ∀ {j : ℕ} (i : Fin j → Fin 3), j + m + 
 def repr (x : XC (w.par η ϖ hϖ) (2 * k)) : R3 → St5 :=
   fun X => evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) X x
 
+/-- If `2 ≤ k`, then `repr (w := w) (η := η) (hϖ := hϖ) (k := k) (ofRad W)` equals `W`. -/
 theorem repr_ofRad (hk : 2 ≤ k) (W : radialTest) :
     repr (w := w) (η := η) (hϖ := hϖ) (k := k) (ofRad W) = W := by
   funext X
   rw [repr, evalC_ofRad (by omega), iteratedFDeriv_zero_apply]
 
+/-- If `m + 6 ≤ 2 * k`, then `repr x` is of differentiability order `m`. -/
 theorem contDiff_repr {m : ℕ} (hm : m + 6 ≤ 2 * k) (x : XC (w.par η ϖ hϖ) (2 * k)) :
     ContDiff ℝ m (repr x) :=
   (contDiff_evalR m (Fin.elim0 : Fin 0 → Fin 3) (by omega)).clm_apply contDiff_const

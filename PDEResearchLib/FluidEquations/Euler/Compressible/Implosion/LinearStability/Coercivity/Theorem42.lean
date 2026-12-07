@@ -189,6 +189,8 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
 
 /-! #### Proof of (4.14) from Lemmas B.2, B.3 -/
 
+/-- Assume `f` is continuous, `K` is compact, and `∀ X, X ∉ K → f X = 0`. Then `f` is integrable.
+-/
 theorem integrable_of_vanish {f : R3 → ℝ} (hf : Continuous f) {K : Set R3} (hK : IsCompact K)
     (h : ∀ X, X ∉ K → f X = 0) : Integrable f :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.intro hK h)
@@ -399,6 +401,7 @@ theorem remainder_absorb (w : Phi1Weight P χ) (η : ℝ) {k : ℕ} (hk : 1 ≤ 
   have e3 := mul_le_mul_of_nonneg_left hsum hA
   nlinarith
 
+/-- The norm of `wInner a b` is bounded above by `3 / 2 * (‖a‖ * ‖b‖)`. -/
 theorem norm_wInner_le (a b : St5) : ‖wInner a b‖ ≤ 3 / 2 * (‖a‖ * ‖b‖) := by
   unfold wInner
   refine (norm_sum_le _ _).trans ?_
@@ -624,8 +627,10 @@ theorem coercivity {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weight P
   have hlam := lamEta_pos P hη.2
   nlinarith
 
+/-- `lamEta P (etaBar P)` vanishes. -/
 theorem lamEta_etaBar : lamEta P (etaBar P) = 0 := by rw [lamEta_eq]; ring
 
+/-- `-6` is bounded above by `etaBar P`. -/
 theorem neg_six_le_etaBar : -6 ≤ etaBar P := by unfold etaBar; linarith [P.one_lt_r]
 
 /-- **Theorem 4.2, (4.5c)** (critical exponent `η = η̄`, corrected right side). -/

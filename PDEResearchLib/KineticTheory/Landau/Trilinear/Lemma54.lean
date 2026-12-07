@@ -188,10 +188,13 @@ theorem trilinear_pointwise (hθ : 0 < θ) (hγ' : -1 < γ) {F : Vel d → ℝ} 
   have := abs_sub (⟪diffMatrix γ F v x, y⟫) (G * ⟪b, y⟫)
   nlinarith
 
+/-- `fun w : Vel d => (1 + ‖w - u‖) ^ k` is continuous. -/
 theorem continuous_weight (u : Vel d) (k : ℝ) : Continuous fun w : Vel d => (1 + ‖w - u‖) ^ k :=
   Continuous.rpow_const (f := fun w : Vel d => 1 + ‖w - u‖) (by fun_prop)
     fun w => Or.inl (by positivity)
 
+/-- If `g` is continuously differentiable and `g` has compact support, then `fun v => sigmaForm u
+γ v (gradient g v)` is integrable. -/
 theorem integrable_sigmaForm_gradient {g : Vel d → ℝ} (hg : ContDiff ℝ 1 g)
     (hgc : HasCompactSupport g) : Integrable fun v => sigmaForm u γ v (gradient g v) := by
   have hgr := continuous_gradient hg

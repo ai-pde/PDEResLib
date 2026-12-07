@@ -11,12 +11,17 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The diagonal estimate on projected polynomial trial vectors descends to their energy-space
+representatives. -/
 private theorem projected_polynomial_diagonal_to_pivot {K : CollisionKernel 3}
     {s γ k α β C : ℝ} {m₀ : ℝ≥0} {hm : γ / 2 ≤ 3 * (m₀ : ℝ)}
     {hk₀ : 0 ≤ k - 2 * (m₀ : ℝ)} {hs₀ : 0 ≤ s} {hs : s ≤ 1}
@@ -50,6 +55,8 @@ private theorem projected_polynomial_diagonal_to_pivot {K : CollisionKernel 3}
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The almost-everywhere diagonal estimate on projected polynomial trial vectors descends to the
+pivot space. -/
 private theorem ae_projected_polynomial_diagonal_to_pivot {K : CollisionKernel 3}
     {s γ k α β C δ : ℝ} {m₀ : ℝ≥0} {hm : γ / 2 ≤ 3 * (m₀ : ℝ)}
     {hk₀ : 0 ≤ k - 2 * (m₀ : ℝ)} {hs₀ : 0 ≤ s} {hs : s ≤ 1} {ν : Measure ℝ}

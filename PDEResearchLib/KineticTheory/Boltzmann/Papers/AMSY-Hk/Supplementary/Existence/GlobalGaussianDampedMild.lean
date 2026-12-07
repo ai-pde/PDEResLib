@@ -12,6 +12,8 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
+/-- Assume `S.IsBound 1 0`, `0 ≤ t`, and `F` is integrable on `Ioo 0 t`. Then the map `fun r => S
+(t - r) (F r)` is integrable between `0` and `t` with respect to `volume`. -/
 theorem integrable_cutoffDuhamel (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
     {F : ℝ → X} {t : ℝ} (ht : 0 ≤ t) (hF : IntegrableOn F (Ioo 0 t)) :
     IntervalIntegrable (fun r => S (t - r) (F r)) volume 0 t := by
@@ -30,6 +32,9 @@ theorem integrable_cutoffDuhamel (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
   rw [uIcc_of_le ht] at hr'
   exact congrArg (fun q => S q (F r)) (max_eq_left (sub_nonneg.mpr hr'.2))
 
+/-- Assume `S.IsBound 1 0`, `t ∈ Icc 0 T`, `F` is integrable on `Ioo 0 T`, and `P` is integrable
+on `Ioo 0 T`. Then the norm of `S.mild 0 P t - S.mild 0 F t` is bounded above by `∫ r in Ioo 0 T,
+‖P r - F r‖`. -/
 private theorem norm_mild_sub_le_of_integrable (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
     {F P : ℝ → X} {T t : ℝ} (ht : t ∈ Icc 0 T)
     (hF : IntegrableOn F (Ioo 0 T)) (hP : IntegrableOn P (Ioo 0 T)) :
@@ -48,6 +53,8 @@ private theorem norm_mild_sub_le_of_integrable (S : C0Semigroup ℂ X) (hS : S.I
   · exact setIntegral_mono_set (hP.sub hF).norm (ae_of_all _ fun _ => norm_nonneg _)
       (Eventually.of_forall hsmall)
 
+/-- On the common generator domain, bounded perturbation adds the bounded operator to the
+generator action. -/
 private theorem generator_perturbed_apply (S U : C0Semigroup ℂ X) (B : X →L[ℂ] X)
     (h : U.generator = C0Semigroup.addBounded S.generator B)
     (x : U.generator.domain) :
@@ -62,6 +69,9 @@ private theorem generator_perturbed_apply (S U : C0Semigroup ℂ X) (B : X →L[
   rw [he, C0Semigroup.addBounded_apply] at hz'
   exact hz'.symm
 
+/-- If `U.generator = C0Semigroup.addBounded S.generator B` and `F` is continuously
+differentiable, then for every `t ∈ Icc 0 T`, `U.mild 0 F t` equals `S.mild 0 (fun r => F r + B
+(U.mild 0 F r)) t`. -/
 private theorem dampedMild_eq_from_smooth (S U : C0Semigroup ℂ X) (B : X →L[ℂ] X)
     (h : U.generator = C0Semigroup.addBounded S.generator B)
     {F : ℝ → X} (hF : ContDiff ℝ 1 F) {T : ℝ} :
@@ -170,6 +180,8 @@ theorem dampedMild_eq_with_feedback (S U : C0Semigroup ℂ X)
   exact tendsto_nhds_unique (hv t ht) (hR.congr fun j =>
     (dampedMild_eq_from_smooth S U B hGen ((P j).smooth 1) t ht).symm)
 
+/-- If `S.IsBound 1 0` and `F` is integrable on `Ioo 0 T`, then `S.mild 0 F` is continuous on `Icc
+0 T`. -/
 theorem continuousOn_mild_cutoff_forcing (S : C0Semigroup ℂ X) (hS : S.IsBound 1 0)
     {F : ℝ → X} {T : ℝ} (hF : IntegrableOn F (Ioo 0 T)) :
     ContinuousOn (S.mild 0 F) (Icc 0 T) := by

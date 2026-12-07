@@ -38,7 +38,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A global flow of `F` in the ODE sense: `φ 0 = id` and `∂_t φ_t(x) = F (φ_t x)`. -/
 structure IsGlobalFlow (F : E → E) (φ : ℝ → E → E) : Prop where
+  /-- The global flow starts at the prescribed point at time zero. -/
   init : toolkit_field% (@_root_.Library.ODEFlow.IsGlobalFlow.mk E _ _ F φ)
+  /-- Each global flow trajectory solves the differential equation at every time. -/
   hasDerivAt : toolkit_field% (@_root_.Library.ODEFlow.IsGlobalFlow.mk E _ _ F φ init)
 
 /-- Fieldwise conversion to the migrated predicate. -/

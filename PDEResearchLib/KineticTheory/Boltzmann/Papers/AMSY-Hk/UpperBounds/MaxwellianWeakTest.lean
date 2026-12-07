@@ -13,10 +13,15 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
+/-- Local notation for `V × V`. -/
 local notation "Z" => V × V
 
+/-- The weights in the weak-test remainder satisfy uniform pointwise bounds in the relative
+velocity. -/
 private theorem weak_test_remainder_le {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (v w : V) :
@@ -68,10 +73,13 @@ private theorem weak_test_remainder_le {K : CollisionKernel 3} {s γ : ℝ} {C :
     exact ⟨h₃, (mul_le_of_le_one_left (remainderWeight_nonneg _ _)
       (inv_le_one_of_one_le₀ hlarge.le)).trans h₃⟩
 
+/-- The weak collision test kernel including the integrated angular remainder. -/
 private def weakTestKernel (K : CollisionKernel 3) (T : 𝓢(V, ℂ)) (z : Z) : ℂ :=
   (∫ σ, angularRemainder K T z.1 z.2 σ ∂sphereMeasure 3) +
     fderiv ℝ T z.1 (momentumTransfer K (z.1 - z.2))
 
+/-- The weak collision test kernel admits a polynomial bound of degree three in each velocity
+variable. -/
 private theorem weak_test_kernel_properties {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hk : Measurable K.kin) (hs : s < 1)
     (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (T : 𝓢(V, ℂ)) :
@@ -118,6 +126,8 @@ private theorem weak_test_kernel_properties {K : CollisionKernel 3} {s γ : ℝ}
       (max (B : ℝ) (2 * C₀) + C₁) * c * (bracket v ^ 3 * bracket w ^ 3)
   ring
 
+/-- The weak collision test kernel admits a polynomial bound of degree three in each velocity
+variable. -/
 private theorem exists_weak_test_kernel {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hk : Measurable K.kin) (hs : s < 1)
     (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (T : 𝓢(V, ℂ)) :
@@ -127,6 +137,8 @@ private theorem exists_weak_test_kernel {K : CollisionKernel 3} {s γ : ℝ} {C 
   obtain ⟨hm, hD⟩ := weak_test_kernel_properties hK hk hs hγ hγ₁ hkin T
   exact ⟨weakTestKernel K T, hm, fun _ _ => rfl, hD⟩
 
+/-- If `HasAngularTailBound K s C` and `s < 1`, then `fun σ => angularRemainder K T v w σ` is
+integrable with respect to `sphereMeasure 3`. -/
 private theorem integrable_angularRemainder_schwartz {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hs : s < 1) (T : 𝓢(V, ℂ)) (v w : V) :
     Integrable (fun σ => angularRemainder K T v w σ) (sphereMeasure 3) := by
@@ -140,6 +152,8 @@ private theorem integrable_angularRemainder_schwartz {K : CollisionKernel 3} {s 
   exact (hK.hasFiniteMomentumTransfer (by decide : 2 ≤ 3) hs).integrable_angularRemainder
     T.differentiable (SchwartzMap.norm_le_seminorm ℝ T) hB v w
 
+/-- If `HasAngularTailBound K s C` and `s < 1`, then `weakTestKernel K (T + U) z` equals
+`weakTestKernel K T z + weakTestKernel K U z`. -/
 private theorem weakTestKernel_add {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hs : s < 1) (T U : 𝓢(V, ℂ)) (z : Z) :
     weakTestKernel K (T + U) z = weakTestKernel K T z + weakTestKernel K U z := by
@@ -155,6 +169,7 @@ private theorem weakTestKernel_add {K : CollisionKernel 3} {s : ℝ} {C : ℝ≥
     fderiv_add (T.differentiable z.1) (U.differentiable z.1), add_apply]
   abel
 
+/-- `weakTestKernel K (c • T) z` equals `c • weakTestKernel K T z`. -/
 private theorem weakTestKernel_smul (K : CollisionKernel 3) (c : ℂ) (T : 𝓢(V, ℂ)) (z : Z) :
     weakTestKernel K (c • T) z = c • weakTestKernel K T z := by
   have hcoe : ((c • T : 𝓢(V, ℂ)) : V → ℂ) = c • (T : V → ℂ) := rfl
@@ -168,6 +183,8 @@ private theorem weakTestKernel_smul (K : CollisionKernel 3) (c : ℂ) (T : 𝓢(
   simp_rw [h, integral_smul, hcoe, fderiv_const_smul (T.differentiable z.1) c,
     smul_apply, smul_add]
 
+/-- If the map `fun v => bracket v ^ (3 : ℕ) * f v` belongs to $L^1$ with respect to `volume`,
+then `f` is almost everywhere measurable. -/
 private theorem aemeasurable_of_bracket_cube {f : V → ℝ}
     (hf : MemLp (fun v => bracket v ^ (3 : ℕ) * f v) 1 volume) : AEMeasurable f := by
   have hh := hf.aestronglyMeasurable.aemeasurable.div
@@ -175,6 +192,8 @@ private theorem aemeasurable_of_bracket_cube {f : V → ℝ}
   refine hh.congr (ae_of_all _ fun v => ?_)
   exact mul_div_cancel_left₀ (f v) (pow_ne_zero _ (bracket_pos v).ne')
 
+/-- The product of the two velocity inputs and the weak test kernel is integrable against product
+velocity measure. -/
 private theorem integrable_weighted_weakTestKernel {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hk : Measurable K.kin) (hs : s < 1)
     (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (T : 𝓢(V, ℂ))
@@ -215,6 +234,8 @@ def weakCollisionSchwartzTestₗ {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ�
     exact integral_congr_ae (ae_of_all _ fun z => by
       simp only [I, weakTestKernel_smul, smul_comm (F z.2 * f z.1) c])
 
+/-- The continuous Schwartz test functional agrees with the weak collision pairing on each test.
+-/
 @[simp]
 theorem weakCollisionSchwartzTestₗ_apply {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hk : Measurable K.kin) (hs : s < 1)

@@ -22,13 +22,18 @@ noncomputable section
 namespace KineticTheory.AveragingLemma
 
 variable {d : ℕ}
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (Vel d))`. -/
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))
+/-- The space of square-integrable functions `Lp L²ᵥ 2 (volume : Measure (TimeSpace d))`. -/
 local notation "L²ₜₓ" => Lp L²ᵥ 2 (volume : Measure (TimeSpace d))
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (TimeSpace d))`. -/
 local notation "L²ₛ" => Lp ℂ 2 (volume : Measure (TimeSpace d))
 
+/-- The complex bilinear integral pairing of two square-integrable velocity functions. -/
 private def velocityPairing : L²ᵥ →L[ℂ] L²ᵥ →L[ℂ] ℂ :=
   (ContinuousLinearMap.mul ℂ ℂ).lpPairing volume 2 2
 
+/-- `velocityPairing (φ.toLp 2) u` equals `Lp.toTemperedDistribution u φ`. -/
 private theorem velocityPairing_apply (φ : 𝓢(Vel d, ℂ)) (u : L²ᵥ) :
     velocityPairing (φ.toLp 2) u = Lp.toTemperedDistribution u φ := by
   rw [velocityPairing, ContinuousLinearMap.lpPairing_eq_integral,
@@ -38,16 +43,21 @@ private theorem velocityPairing_apply (φ : 𝓢(Vel d, ℂ)) (u : L²ᵥ) :
   change (φ.toLp 2 : L²ᵥ) v * u v = φ v * u v
   rw [hv]
 
+/-- The velocity test is `φ` for the time coordinate and the product of `φ` with the corresponding
+velocity coordinate for a spatial index. -/
 private def velocityTest (φ : 𝓢(Vel d, ℂ)) : Option (Fin d) → 𝓢(Vel d, ℂ)
   | none => φ
   | some i => SchwartzMap.smulLeftCLM ℂ (fun v : Vel d => (v i : ℂ)) φ
 
+/-- The continuous functional obtained by pairing with the indexed velocity test. -/
 private def velocityFunctional (φ : 𝓢(Vel d, ℂ)) (i : Option (Fin d)) : L²ᵥ →L[ℂ] ℂ :=
   velocityPairing ((velocityTest φ i).toLp 2)
 
+/-- The time-space function obtained by applying the velocity test functional in each fiber. -/
 private def timeSpaceTest (φ : 𝓢(Vel d, ℂ)) (i : Option (Fin d)) (f : L²ₜₓ) : L²ₛ :=
   (velocityFunctional φ i).compLp f
 
+/-- The coordinate direction indexed by `i` in time-space. -/
 private def timeSpaceDirection (i : Option (Fin d)) : TimeSpace d :=
   EuclideanSpace.basisFun _ ℝ i
 
@@ -62,20 +72,27 @@ def IsWeakWholeSpaceTransport (f g : L²ₜₓ) : Prop :=
 def spatialWaveVector (p : TimeSpace d) : Vel d :=
   WithLp.toLp 2 (fun i => p (some i))
 
+/-- The Fourier differentiation symbol $2π i p_i$ for the indexed coordinate. -/
 private def coordinateSymbol (i : Option (Fin d)) (p : TimeSpace d) : ℂ :=
   2 * (Real.pi : ℂ) * Complex.I * (p i : ℂ)
 
+/-- The coordinate Fourier differentiation symbol has temperate growth. -/
 private theorem coordinateSymbol_temperate (i : Option (Fin d)) :
     (coordinateSymbol i (d := d)).HasTemperateGrowth := by
   exact ((ContinuousLinearMap.mul ℝ ℂ (2 * (Real.pi : ℂ) * Complex.I)).comp
     (Complex.ofRealCLM.comp (EuclideanSpace.proj (𝕜 := ℝ) i))).hasTemperateGrowth
 
+/-- For almost every `p` with respect to `(volume : Measure (TimeSpace d))`, `(𝓕 (timeSpaceTest φ
+i f) : L²ₛ) p` equals `velocityFunctional φ i ((𝓕 f : L²ₜₓ) p)`. -/
 private theorem timeSpaceTest_fourier_ae (φ : 𝓢(Vel d, ℂ)) (i : Option (Fin d)) (f : L²ₜₓ) :
     ∀ᵐ p ∂(volume : Measure (TimeSpace d)), (𝓕 (timeSpaceTest φ i f) : L²ₛ) p =
       velocityFunctional φ i ((𝓕 f : L²ₜₓ) p) := by
   unfold timeSpaceTest
   exact (velocityFunctional φ i).coeFn_fourier_compLp f
 
+/-- If `IsWeakWholeSpaceTransport f g`, then for almost every `p` with respect to `volume`,
+`velocityFunctional φ none ((𝓕 g : L²ₜₓ) p)` expands as the sum `∑ i, coordinateSymbol i p *
+velocityFunctional φ i ((𝓕 f : L²ₜₓ) p)`. -/
 private theorem scalarModeEquation {f g : L²ₜₓ} (hfg : IsWeakWholeSpaceTransport f g)
     (φ : 𝓢(Vel d, ℂ)) :
     ∀ᵐ p ∂volume, velocityFunctional φ none ((𝓕 g : L²ₜₓ) p) =
@@ -134,6 +151,9 @@ private theorem scalarModeEquation {f g : L²ₜₓ} (hfg : IsWeakWholeSpaceTran
   intro i _
   exact congrArg (coordinateSymbol i p * ·) (hfp i)
 
+/-- If `IsWeakWholeSpaceTransport f g`, then for almost every `p` with respect to `volume`, for
+every `φ : 𝓢(Vel d, ℂ)`, `velocityPairing (φ.toLp 2) ((𝓕 g : L²ₜₓ) p)` expands as the sum `∑ i,
+coordinateSymbol i p * velocityPairing ((velocityTest φ i).toLp 2) ((𝓕 f : L²ₜₓ) p)`. -/
 private theorem scalarModeEquations {f g : L²ₜₓ} (hfg : IsWeakWholeSpaceTransport f g) :
     ∀ᵐ p ∂volume, ∀ φ : 𝓢(Vel d, ℂ),
       velocityPairing (φ.toLp 2) ((𝓕 g : L²ₜₓ) p) = ∑ i, coordinateSymbol i p *
@@ -171,6 +191,8 @@ private theorem scalarModeEquations {f g : L²ₜₓ} (hfg : IsWeakWholeSpaceTra
   intro φ
   exact heq ⟨profile φ, ⟨φ, rfl⟩⟩
 
+/-- `(∑ i : Fin d, (k i : ℂ) • velocityTest φ (some i))` equals `SchwartzMap.smulLeftCLM ℂ (fun v
+: Vel d => (⟪v, k⟫ : ℂ)) φ`. -/
 private theorem sum_velocityTest (k : Vel d) (φ : 𝓢(Vel d, ℂ)) :
     (∑ i : Fin d, (k i : ℂ) • velocityTest φ (some i)) =
         SchwartzMap.smulLeftCLM ℂ (fun v : Vel d => (⟪v, k⟫ : ℂ)) φ := by
@@ -216,6 +238,7 @@ theorem IsWeakWholeSpaceTransport.ae_fourier_mode
 
 /-! ### An integral criterion -/
 
+/-- `velocityTest φ i v` equals `Option.elim i 1 (fun j => (v j : ℂ)) * φ v`. -/
 private theorem velocityTest_apply (φ : 𝓢(Vel d, ℂ)) (i : Option (Fin d)) (v : Vel d) :
     velocityTest φ i v = Option.elim i 1 (fun j => (v j : ℂ)) * φ v := by
   cases i with

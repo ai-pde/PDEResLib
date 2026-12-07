@@ -43,9 +43,11 @@ namespace Heat
 open _root_.Library.Heat
 
 
+/-- The time-dependent uniform bound for the spatial gradient of the heat kernel. -/
 noncomputable def KgradND (n : ℕ) (α t : ℝ) : ℝ :=
   1 / (Real.sqrt (α * t) * (Real.sqrt (4 * Real.pi * α * t))^n)
 
+/-- The time-dependent uniform bound for the spatial Laplacian of the heat kernel. -/
 noncomputable def KlaplacianND (n : ℕ) (α t : ℝ) : ℝ :=
   ((n : ℝ) + 2 * Real.exp (-1)) / (2 * α * t * (Real.sqrt (4 * Real.pi * α * t))^n)
 

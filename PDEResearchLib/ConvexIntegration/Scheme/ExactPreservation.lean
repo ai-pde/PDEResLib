@@ -27,6 +27,8 @@ section mono
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+/-- Assume `p ≤ q`, `v` is smooth, and `v` is periodic. Then `w1pNorm p v` is bounded above by
+`w1pNorm q v`. -/
 theorem w1pNorm_mono_exponent {p q : ℝ≥0∞} (hpq : p ≤ q) {v : (ι → ℝ) → ι → ℝ}
     (hv : ContDiff ℝ ∞ v) (hper : IsPeriodic v) : w1pNorm p v ≤ w1pNorm q v := by
   unfold w1pNorm
@@ -62,8 +64,10 @@ end initial
 /-- The sets `I q = [0,1]` for `q ≥ q₀`, `∅` otherwise. -/
 def Iq (q₀ q : ℕ) : Set ℝ := {t | q₀ ≤ q ∧ t ∈ Icc (0 : ℝ) 1}
 
+/-- `Iq q₀ q₀` equals `Icc (0 : ℝ) 1`. -/
 theorem Iq_self (q₀ : ℕ) : Iq q₀ q₀ = Icc (0 : ℝ) 1 := by ext t; simp [Iq]
 
+/-- `Iq q₀` is monotone. -/
 theorem Iq_mono (q₀ : ℕ) : Monotone (Iq q₀) := fun _ _ h _ ht => ⟨ht.1.trans h, ht.2⟩
 
 section timeProduct

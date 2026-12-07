@@ -22,10 +22,13 @@ open KineticTheory.Implosion
 
 variable {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
 /-! ### Lemma 5.4: integration by parts -/
 
+/-- If `∀ V ξ, B V ξ = ∑ k, ⟪𝔟 k, ξ⟫ • B V (𝔟 k)` and `∀ k, ‖B V (𝔟 k)‖ ≤ Ka`, then the norm of `B
+V ξ` is bounded above by `3 * (‖ξ‖ * Ka)`. -/
 theorem norm_field_le {B : Vel 3 → Vel 3 → Vel 3}
     (hlin : ∀ V ξ, B V ξ = ∑ k, ⟪𝔟 k, ξ⟫ • B V (𝔟 k)) {V : Vel 3} {Ka : ℝ}
     (hKa : ∀ k, ‖B V (𝔟 k)‖ ≤ Ka) (ξ : Vel 3) : ‖B V ξ‖ ≤ 3 * (‖ξ‖ * Ka) := by
@@ -37,6 +40,8 @@ theorem norm_field_le {B : Vel 3 → Vel 3 → Vel 3}
         exact mul_le_mul (abs_inner_basis_le k ξ) (hKa k) (norm_nonneg _) (norm_nonneg _)
     _ = _ := by simp
 
+/-- If `φ` is differentiable at `V` and `Y` is differentiable at `V`, then the norm of `fderiv ℝ
+(fun x => φ x • Y x) V` is bounded above by `|φ V| * ‖fderiv ℝ Y V‖ + ‖fderiv ℝ φ V‖ * ‖Y V‖`. -/
 theorem norm_fderiv_smul_le {φ : Vel 3 → ℝ} {Y : Vel 3 → Vel 3} {V : Vel 3}
     (hφ : DifferentiableAt ℝ φ V) (hY : DifferentiableAt ℝ Y V) :
     ‖fderiv ℝ (fun x => φ x • Y x) V‖ ≤ |φ V| * ‖fderiv ℝ Y V‖ + ‖fderiv ℝ φ V‖ * ‖Y V‖ := by
@@ -47,9 +52,12 @@ theorem norm_fderiv_smul_le {φ : Vel 3 → ℝ} {Y : Vel 3 → Vel 3} {V : Vel 
   refine (norm_add_le _ _).trans ?_
   rw [norm_smul, ContinuousLinearMap.norm_smulRight_apply, Real.norm_eq_abs]
 
+/-- If `0 ≤ p`, then the map `fun V => (1 + ‖V‖) ^ p` has at most polynomial growth in velocity.
+-/
 theorem polyBd_weight {p : ℝ} (hp : 0 ≤ p) : PolyBd fun V => (1 + ‖V‖) ^ p :=
   ⟨1, p, hp, fun V => by rw [abs_of_pos (by positivity), one_mul]⟩
 
+/-- The map `fun V => ‖ringV c u V‖` has at most polynomial growth in velocity. -/
 theorem polyBd_ringV (c : ℝ) (u : Vel 3) : PolyBd fun V => ‖ringV c u V‖ := by
   refine ⟨|c⁻¹| * (1 + ‖u‖), 1, zero_le_one, fun V => ?_⟩
   rw [abs_norm, ringV, norm_smul, Real.norm_eq_abs, Real.rpow_one, mul_assoc]
@@ -57,6 +65,7 @@ theorem polyBd_ringV (c : ℝ) (u : Vel 3) : PolyBd fun V => ‖ringV c u V‖ :
   calc ‖V - u‖ ≤ ‖V‖ + ‖u‖ := norm_sub_le _ _
     _ ≤ (1 + ‖u‖) * (1 + ‖V‖) := by nlinarith [norm_nonneg V, norm_nonneg u]
 
+/-- If `g` is a Schwartz function, then the gradient of `g` is continuously differentiable. -/
 theorem contDiff_gradient_schwartz {g : Vel 3 → ℝ} (hg : IsSchwartzFn g) :
     ContDiff ℝ 1 (gradient g) := by
   have e : gradient g = fun x => (InnerProductSpace.toDual ℝ (Vel 3)).symm (fderiv ℝ g x) := rfl
@@ -64,6 +73,8 @@ theorem contDiff_gradient_schwartz {g : Vel 3 → ℝ} (hg : IsSchwartzFn g) :
   exact (InnerProductSpace.toDual ℝ (Vel 3)).symm.toContinuousLinearEquiv.contDiff.comp
     ((schwartzFn_contDiff hg (n := 2)).fderiv_right (by norm_num))
 
+/-- If `Φ` has at most polynomial growth in velocity and `∀ V, |Ψ V| ≤ Φ V`, then `Ψ` has at most
+polynomial growth in velocity. -/
 theorem PolyBd.of_le' {Φ Ψ : Vel 3 → ℝ} (hΦ : PolyBd Φ) (h : ∀ V, |Ψ V| ≤ Φ V) : PolyBd Ψ :=
   hΦ.of_le fun V => (h V).trans (le_abs_self _)
 
@@ -222,9 +233,12 @@ theorem abs_integral_le_sqrt {I P Q : Vel 3 → ℝ} (hIm : AEStronglyMeasurable
 
 /-! ### Lemma 5.4: the local integrands -/
 
+/-- If `0 ≤ c`, then `LamLoc γ c u V` is nonnegative. -/
 theorem LamLoc_nonneg (c : ℝ) (hc : 0 ≤ c) (u V : Vel 3) : 0 ≤ LamLoc γ c u V := by
   unfold LamLoc; have := bracket_rpow_pos (ringV c u V) (γ + 2); positivity
 
+/-- If `0 < c`, then `sigmaForm γ c u V ξ` is bounded above by `c ^ (γ + 5) * (bracket (ringV c u
+V) ^ (γ + 2) * ‖ξ‖ ^ 2)`. -/
 theorem sigmaForm_le_loc {c : ℝ} (hc : 0 < c) (u V ξ : Vel 3) :
     sigmaForm γ c u V ξ ≤ c ^ (γ + 5) * (bracket (ringV c u V) ^ (γ + 2) * ‖ξ‖ ^ 2) := by
   rw [sigmaForm_eq_ref, sigmaForm_one_zero]
@@ -236,6 +250,8 @@ theorem sigmaForm_le_loc {c : ℝ} (hc : 0 < c) (u V ξ : Vel 3) :
   nlinarith [mul_le_mul_of_nonneg_right h1 (sq_nonneg ⟪ξ, unitDir 0 (ringV c u V)⟫),
     bracket_rpow_pos (ringV c u V) (γ + 2)]
 
+/-- If `0 < c` and `0 ≤ p`, then the map `fun V => bracket (ringV c u V) ^ p` has at most
+polynomial growth in velocity. -/
 theorem polyBd_bracket_ringV {c : ℝ} (hc : 0 < c) (u : Vel 3) {p : ℝ} (hp : 0 ≤ p) :
     PolyBd fun V => bracket (ringV c u V) ^ p := by
   set L : ℝ := 1 + c⁻¹ * (1 + ‖u‖)
@@ -250,17 +266,20 @@ theorem polyBd_bracket_ringV {c : ℝ} (hc : 0 < c) (u : Vel 3) {p : ℝ} (hp : 
     mul_nonneg hci.le (mul_nonneg (norm_nonneg u) (norm_nonneg V)),
     mul_nonneg hci.le (norm_nonneg V)]
 
+/-- If `X` is measurable, then the map `fun V => sigmaForm γ c u V (X V)` is measurable. -/
 theorem measurable_sigmaForm_loc (c : ℝ) (u : Vel 3) {X : Vel 3 → Vel 3} (hX : Measurable X) :
     Measurable fun V => sigmaForm γ c u V (X V) := by
   have : Measurable fun W : Vel 3 => bracket W := continuous_bracket.measurable
   simp only [sigmaForm, perpProj, ringV]
   fun_prop
 
+/-- The map `fun V => bracket (ringV c u V) ^ p` is continuous. -/
 theorem continuous_bracket_ringV (c : ℝ) (u : Vel 3) (p : ℝ) :
     Continuous fun V => bracket (ringV c u V) ^ p := by
   have : Continuous fun V => ringV c u V := by unfold ringV; fun_prop
   exact (continuous_bracket.comp this).rpow_const fun V => Or.inl (bracket_pos _).ne'
 
+/-- The map `fun V => LamLoc γ c u V` is continuous. -/
 theorem continuous_LamLoc (c : ℝ) (u : Vel 3) : Continuous fun V => LamLoc γ c u V :=
   continuous_const.mul (continuous_bracket_ringV c u _)
 
@@ -288,6 +307,8 @@ theorem integrable_local (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) {g 
     refine (sigmaForm_le_loc hc u V _).trans (le_of_eq ?_)
     ring
 
+/-- If `0 ≤ c` and `g` is continuous, then `lamL2 γ c u g` equals `√(∫ V, LamLoc γ c u V * g V ^
+2)`. -/
 theorem lamL2_eq (c : ℝ) (hc : 0 ≤ c) (u : Vel 3) {g : Vel 3 → ℝ} (hg : Continuous g) :
     lamL2 γ c u g = √(∫ V, LamLoc γ c u V * g V ^ 2) := by
   rw [lamL2, integral_eq_lintegral_of_nonneg_ae]
@@ -296,9 +317,11 @@ theorem lamL2_eq (c : ℝ) (hc : 0 ≤ c) (u : Vel 3) {g : Vel 3 → ℝ} (hg : 
 
 /-! ### Lemma 5.4: pointwise algebra -/
 
+/-- If `0 < c`, then `c ^ a` equals `c⁻¹ ^ 3 * c ^ (a + 3)`. -/
 theorem cpow_shift {c : ℝ} (hc : 0 < c) (a : ℝ) : c ^ a = c⁻¹ ^ 3 * c ^ (a + 3) := by
   rw [inv_pow, mul_comm, rpow_add_five_mul_inv hc]
 
+/-- If `0 ≤ c`, then `√(LamLoc γ c u V * x ^ 2)` equals `√(LamLoc γ c u V) * |x|`. -/
 theorem sqrt_lam_sq (c : ℝ) (hc : 0 ≤ c) (u V : Vel 3) (x : ℝ) :
     √(LamLoc γ c u V * x ^ 2) = √(LamLoc γ c u V) * |x| := by
   rw [Real.sqrt_mul (LamLoc_nonneg c hc u V), Real.sqrt_sq_eq_abs]
@@ -328,6 +351,8 @@ theorem weight_le_sqrt_lam_sigma {c : ℝ} (hc : 0 < c) (u V : Vel 3) (x : ℝ) 
         Real.sqrt_mul (mul_nonneg (LamLoc_nonneg c hc.le u V) (sq_nonneg _)) _
     _ ≤ _ := mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hlow) (Real.sqrt_nonneg _)
 
+/-- If `0 < c`, then `√(sigmaForm γ c u V (ringV c u V))` is bounded above by `c * √(LamLoc γ c u
+V)`. -/
 theorem sqrt_sigma_ringV_le {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
     √(sigmaForm γ c u V (ringV c u V)) ≤ c * √(LamLoc γ c u V) := by
   calc √(sigmaForm γ c u V (ringV c u V)) ≤ √(c ^ 2 * LamLoc γ c u V) :=
@@ -335,6 +360,8 @@ theorem sqrt_sigma_ringV_le {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
     _ = c * √(LamLoc γ c u V) := by
         rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hc.le]
 
+/-- If `0 ≤ c`, then `LamLoc γ c u V * (|x| * |y|)` equals `√(LamLoc γ c u V * x ^ 2) * √(LamLoc γ
+c u V * y ^ 2)`. -/
 theorem lam_abs_mul_abs (c : ℝ) (hc : 0 ≤ c) (u V : Vel 3) (x y : ℝ) :
     LamLoc γ c u V * (|x| * |y|) = √(LamLoc γ c u V * x ^ 2) * √(LamLoc γ c u V * y ^ 2) := by
   rw [sqrt_lam_sq c hc, sqrt_lam_sq c hc]
@@ -343,10 +370,13 @@ theorem lam_abs_mul_abs (c : ℝ) (hc : 0 ≤ c) (u V : Vel 3) (x y : ℝ) :
         rw [this]
     _ = _ := by ring
 
+/-- If `0 < c`, then `c ^ γ * bracket (ringV c u V) ^ (γ + 2)` equals `c⁻¹ ^ 3 * LamLoc γ c u V`.
+-/
 theorem bracket_mul_lam {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
     c ^ γ * bracket (ringV c u V) ^ (γ + 2) = c⁻¹ ^ 3 * LamLoc γ c u V := by
   rw [cpow_shift hc γ, LamLoc]; ring
 
+/-- `kappa2` is positive. -/
 theorem kappa2_pos : 0 < kappa2 := by norm_num [kappa2]
 
 set_option maxHeartbeats 400000 in
@@ -643,6 +673,8 @@ theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤
   · exact c4
   · exact c5
 
+/-- The square root of the local weighted collision energy integral is controlled by the local
+sigma norm. -/
 theorem sqrt_integral_local_le {Cs : ℝ}
     (hCs : ∀ c, 0 < c → ∀ (u : Vel 3) (g : Vel 3 → ℝ), IsSchwartzFn g →
       ∫ V, (LamLoc γ c u V * g V ^ 2 + sigmaForm γ c u V (gradient g V)) ≤
@@ -813,6 +845,8 @@ theorem Nloc_le_Lam (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ C : ℝ, ∀
 
 /-! ### Lemma 5.4 in the framework variables -/
 
+/-- Assume `Φ` is continuous, `P` has at most polynomial growth in velocity, `h` is a Schwartz
+function, and `∀ V, |Φ V| ≤ |P V| * |h V|`. Then `Φ` is integrable. -/
 theorem integrable_of_polyBd_mul {Φ P h : Vel 3 → ℝ} (hΦ : Continuous Φ) (hP : PolyBd P)
     (hh : IsSchwartzFn h) (hle : ∀ V, |Φ V| ≤ |P V| * |h V|) : Integrable Φ := by
   obtain ⟨K, p, -, hK⟩ := hP
@@ -901,6 +935,7 @@ theorem integrable_Nloc_mul (hγ : 0 ≤ γ) {c : ℝ} (hc : 0 < c) (u : Vel 3) 
           rw [abs_mul (kappa2 * c⁻¹), abs_of_pos hk, abs_mul, abs_norm, abs_norm,
             norm_smul, Real.norm_eq_abs]; ring
 
+/-- `wL2 0 c u f` equals `l2Norm f`. -/
 theorem wL2_zero (c : ℝ) (u : Vel 3) (f : Vel 3 → ℝ) : wL2 0 c u f = l2Norm f := by
   simp [wL2, l2Norm, l2NormSq]
 

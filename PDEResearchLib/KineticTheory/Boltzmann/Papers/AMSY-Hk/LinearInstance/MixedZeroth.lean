@@ -14,13 +14,22 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V s w`. -/
 local notation "R[" s "," w "]" => WeightedBesselPotentialSpace.realSubmodule V s w
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- For almost every `x` with respect to `μ`, the norm of `u x` is bounded above by the norm of
+`u`. -/
 private theorem ae_forward_lp_norm_le {E : Type*} [NormedAddCommGroup E] (u : Lp E ⊤ μ) :
     ∀ᵐ x ∂μ, ‖u x‖ ≤ ‖u‖ := by
   filter_upwards [ae_le_eLpNormEssSup (f := (u : Position → E))] with x hx

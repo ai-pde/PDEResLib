@@ -25,9 +25,11 @@ namespace FourierMultiplierL2
 structure BoundedSymbol (V : Type*) [MeasurableSpace V] where
   /-- The symbol. -/
   m : V → ℂ
+  /-- `m` is measurable. -/
   measurable : Measurable m
   /-- A uniform bound. -/
   bound : ℝ
+  /-- For every `x`, the norm of `m x` is bounded above by `bound`. -/
   norm_le : ∀ x, ‖m x‖ ≤ bound
 
 namespace BoundedSymbol
@@ -50,8 +52,10 @@ def sub (s₁ s₂ : BoundedSymbol V) : BoundedSymbol V where
   bound := s₁.bound + s₂.bound
   norm_le := fun x => (norm_sub_le _ _).trans (add_le_add (s₁.norm_le x) (s₂.norm_le x))
 
+/-- `(one : BoundedSymbol V).m x` equals one. -/
 @[simp] lemma one_m (x : V) : (one : BoundedSymbol V).m x = 1 := rfl
 
+/-- `(s₁.sub s₂).m x` equals `s₁.m x - s₂.m x`. -/
 @[simp] lemma sub_m (s₁ s₂ : BoundedSymbol V) (x : V) : (s₁.sub s₂).m x = s₁.m x - s₂.m x := rfl
 
 end basic
@@ -71,6 +75,7 @@ theorem norm_sq_eq_integral (g : Lp ℂ 2 (volume : Measure V)) :
     (integral_nonneg fun x => by positivity) two_ne_zero
   simpa using this
 
+/-- `s.m` belongs to $L^\infty$ with respect to `(volume : Measure V)`. -/
 theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : Measure V) :=
   memLp_top_of_bound s.measurable.aestronglyMeasurable s.bound (ae_of_all _ s.norm_le)
 
@@ -78,10 +83,13 @@ theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : 
 def mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) : Lp ℂ 2 (volume : Measure V) :=
   ((Lp.memLp g).mul s.memLp_top).toLp
 
+/-- `(mulL2 s g : V → ℂ)` agrees with the map `fun x => s.m x * g x` almost everywhere with
+respect to `volume`. -/
 theorem coeFn_mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     (mulL2 s g : V → ℂ) =ᵐ[volume] fun x => s.m x * g x :=
   MemLp.coeFn_toLp _
 
+/-- `mulL2 BoundedSymbol.one g` equals `g`. -/
 theorem mulL2_one (g : Lp ℂ 2 (volume : Measure V)) : mulL2 BoundedSymbol.one g = g := by
   refine Lp.ext ((coeFn_mulL2 _ g).trans (Filter.Eventually.of_forall fun x => ?_))
   simp
@@ -91,6 +99,7 @@ def multiplier (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     Lp ℂ 2 (volume : Measure V) :=
   𝓕⁻ (mulL2 s (𝓕 g))
 
+/-- `multiplier BoundedSymbol.one g` equals `g`. -/
 theorem multiplier_one (g : Lp ℂ 2 (volume : Measure V)) : multiplier BoundedSymbol.one g = g := by
   rw [multiplier, mulL2_one]
   exact FourierTransform.fourierInv_fourier_eq g

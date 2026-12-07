@@ -43,6 +43,8 @@ open PDEResLib (bracket bracket_pos contDiff_bracket_rpow continuous_bracket
 
 /-! ### Multi-index bookkeeping -/
 
+/-- If `0 < ν` and `1 ≤ k`, then `Background.yCoeff ν (k - 1) α β` equals `ν * Background.yCoeff ν
+k α β`. -/
 theorem yCoeff_pred {ν : ℝ} (hν : 0 < ν) {k : ℕ} (hk : 1 ≤ k) (α β : MI) :
     Background.yCoeff ν (k - 1) α β = ν * Background.yCoeff ν k α β := by
   unfold Background.yCoeff
@@ -95,6 +97,7 @@ theorem integral_comp_ring (C : ℝ) (hC : 0 < C) (U : Vel 3) (F : Vel 3 → ℝ
   congr 1
   rw [abs_of_pos (by positivity), inv_pow, inv_inv]
 
+/-- If `0 < C`, then `U + C • (C⁻¹ • (V - U))` equals `V`. -/
 theorem ring_cancel {C : ℝ} (hC : 0 < C) (U V : Vel 3) : U + C • (C⁻¹ • (V - U)) = V := by
   rw [smul_smul, mul_inv_cancel₀ hC.ne', one_smul, add_sub_cancel]
 
@@ -155,15 +158,20 @@ theorem isPhaseRegular_projMacro {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular �
     (B' : Background) {s : ℝ} (hs : 0 ≤ s) : IsPhaseRegular η (B'.projMacro s g) := by
   exact PMReg.isPhaseRegular_projMacro' hg B' hs
 
+/-- If `f` is a Schwartz function and `h` is a Schwartz function, then the map `fun V => f V - h
+V` is a Schwartz function. -/
 theorem isSchwartzFn_sub_mc {f h : Vel 3 → ℝ} (hf : IsSchwartzFn f) (hh : IsSchwartzFn h) :
     IsSchwartzFn fun V => f V - h V := by
   obtain ⟨φ, rfl⟩ := hf; obtain ⟨ψ, rfl⟩ := hh
   exact ⟨φ - ψ, by funext V; simp⟩
 
+/-- If `h` is a Schwartz function, then the map `fun V => -h V` is a Schwartz function. -/
 theorem isSchwartzFn_neg_mc {h : Vel 3 → ℝ} (hh : IsSchwartzFn h) : IsSchwartzFn fun V => -h V := by
   obtain ⟨ψ, rfl⟩ := hh
   exact ⟨-ψ, by funext V; simp⟩
 
+/-- If `k` is a Schwartz function, then the map `fun W => k (B'.Ubar X + B'.Cs s X • W)` is a
+Schwartz function. -/
 theorem isSchwartzFn_rescale_mc (B' : Background) (s : ℝ) (X : Vel 3) {k : Vel 3 → ℝ}
     (hk : IsSchwartzFn k) : IsSchwartzFn fun W => k (B'.Ubar X + B'.Cs s X • W) := by
   have h1 := isSchwartzFn_comp_smul (isSchwartzFn_comp_add hk (B'.Ubar X)) (B'.Cs_pos s X).ne'
@@ -218,6 +226,7 @@ theorem sigmaNormSq_add_le_mc (B' : Background) (Q : CollisionOperator) (s : ℝ
           ENNReal.ofReal (1 + t⁻¹) * Q.dissNormSq H) := mul_le_mul_right hFH _
     _ = _ := by ring
 
+/-- `B'.sigmaNormSq Q s X (fun V => -h V)` equals `B'.sigmaNormSq Q s X h`. -/
 theorem sigmaNormSq_neg_mc (B' : Background) (Q : CollisionOperator) (s : ℝ) (X : Vel 3)
     (h : Vel 3 → ℝ) : B'.sigmaNormSq Q s X (fun V => -h V) = B'.sigmaNormSq Q s X h := by
   unfold Background.sigmaNormSq
@@ -231,9 +240,11 @@ theorem sigmaNormSq_neg_mc (B' : Background) (Q : CollisionOperator) (s : ℝ) (
 inequalities are proved. -/
 def SmS (f : PhaseFn) : Prop := PhaseCalc.Sm f ∧ ∀ X, IsSchwartzFn (f X)
 
+/-- Weighted phase regularity implies the slice smoothness required by `SmS`. -/
 theorem SmS.of_phaseRegular {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) : SmS f :=
   ⟨hf.1, hf.schwartzFn⟩
 
+/-- The class of smooth phase families is closed under subtraction. -/
 theorem SmS.sub {f h : PhaseFn} (hf : SmS f) (hh : SmS h) : SmS fun X V => f X V - h X V :=
   ⟨hf.1.sub hh.1, fun X => isSchwartzFn_sub_mc (hf.2 X) (hh.2 X)⟩
 
@@ -345,6 +356,9 @@ theorem YLamNormSq_add_le_mc (B' : Background) (s η : ℝ) {f h : PhaseFn} (hf 
           lintegral_const_mul _ (hm hh)]
 
 include hγ in
+/-- Assume `0 < t`, `SmS f`, and `SmS h`. Then `B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V =>
+f X V - h X V)` is bounded above by `ENNReal.ofReal (1 + t) * B'.YLamNormSq (landau γ hγ hc ht) s
+η f + ENNReal.ofReal (1 + t⁻¹) * B'.YLamNormSq (landau γ hγ hc ht) s η h`. -/
 theorem YLamNormSq_sub_le_mc (B' : Background) (s η : ℝ) {f h : PhaseFn} (hf : SmS f)
     (hh : SmS h) {t : ℝ} (ht0 : 0 < t) :
     B'.YLamNormSq (landau γ hγ hc ht) s η (fun X V => f X V - h X V) ≤
@@ -449,6 +463,7 @@ theorem landauDissNormSq_le_weight {γ : ℝ} (hγ : 0 ≤ γ) : ∃ C₁ : ℝ,
     mul_nonneg (mul_nonneg hC₀.le hv) (sq_nonneg ‖fderiv ℝ g v‖),
     mul_nonneg (mul_nonneg (mul_nonneg hk hC₀.le) hv) (sq_nonneg ‖fderiv ℝ g v‖)]
 
+/-- The norm of `fderiv ℝ (fun W => F (U + C • W)) W` equals `|C| * ‖fderiv ℝ F (U + C • W)‖`. -/
 theorem norm_fderiv_comp_affine (F : Vel 3 → ℝ) (U : Vel 3) (C : ℝ) (W : Vel 3) :
     ‖fderiv ℝ (fun W => F (U + C • W)) W‖ = |C| * ‖fderiv ℝ F (U + C • W)‖ := by
   have h : fderiv ℝ (fun W => F (U + C • W)) W = C • fderiv ℝ (fun y => F (U + y)) (C • W) :=

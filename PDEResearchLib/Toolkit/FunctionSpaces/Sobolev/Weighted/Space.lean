@@ -228,6 +228,8 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
     (fun u v h => by cases u; cases v; exact congrArg toWeightedWkpSpace (Subtype.ext h))
     fun _ _ => rfl
 
+/-- The successive scalar actions of `R` and `𝕜` are compatible with scalar multiplication on
+`WeightedWkpSpace μ w p k F`. -/
 instance instIsScalarTower {R 𝕜 : Type*} [NormedField R] [NormedField 𝕜] [NormedSpace R F]
     [NormedSpace 𝕜 F] [SMulCommClass ℝ R F] [SMulCommClass ℝ 𝕜 F] [SMul R 𝕜]
     [IsScalarTower R 𝕜 F] : IsScalarTower R 𝕜 (WeightedWkpSpace μ w p k F) :=
@@ -625,6 +627,7 @@ def derivLpCLM (j : ℕ) (hj : j ≤ k) :
     { toFun := derivLp j hj, map_add' := derivLp_add j hj, map_smul' := derivLp_smul j hj } 1
     fun u => by simpa using norm_derivLp_le j hj u
 
+/-- If `j ≤ k`, then `derivLpCLM 𝕜 μ w p k F j hj u` equals `derivLp j hj u`. -/
 @[simp]
 theorem derivLpCLM_apply (j : ℕ) (hj : j ≤ k) (u : WeightedWkpSpace μ w p k F) :
     derivLpCLM 𝕜 μ w p k F j hj u = derivLp j hj u := rfl

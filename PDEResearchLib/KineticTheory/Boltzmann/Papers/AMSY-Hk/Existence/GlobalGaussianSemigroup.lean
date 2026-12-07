@@ -12,20 +12,28 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The Gaussian phase space in dimension three. -/
 local notation "G" => GaussianPhaseSpace 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "V" => GaussianVelocitySpace 3
+/-- The spatial Gaussian Hilbert space. -/
 local notation "G₂" => GaussianSpatialSpace
 
+/-- If `∀ a, x.component a = y.component a`, then `x` equals `y`. -/
 private theorem gaussianSpatial_ext {x y : G₂}
     (h : ∀ a, x.component a = y.component a) : x = y :=
   Subtype.ext (PiLp.ext h)
 
+/-- The spatial Gaussian operator acting on each Fourier mode by its contraction semigroup at time
+`max t 0`. -/
 private irreducible_def gaussianSpatialOp (S : (Fin 3 → ℤ) → C0Semigroup ℂ V)
     (hS : ∀ n, (S n).IsBound 1 0) (t : ℝ) : G₂ →L[ℂ] G₂ :=
   GaussianSpatialSpace.lift (phaseSemigroup S hS (max t 0))
     (fun n => S n (max t 0)) fun n x =>
       torusModeCoeff_phaseSemigroup S hS (le_max_right _ _) x n
 
+/-- If `∀ n, (S n).IsBound 1 0` and `0 ≤ t`, then `(gaussianSpatialOp S hS t x).component a`
+equals `phaseSemigroup S hS t (x.component a)`. -/
 private theorem gaussianSpatialOp_component
     (S : (Fin 3 → ℤ) → C0Semigroup ℂ V) (hS : ∀ n, (S n).IsBound 1 0)
     {t : ℝ} (ht : 0 ≤ t) (x : G₂) (a : SpatialDerivative) :
@@ -37,6 +45,8 @@ private theorem gaussianSpatialOp_component
       torusModeCoeff_phaseSemigroup S hS (le_max_right _ _) y n) a x).trans
     (congrArg (fun r => phaseSemigroup S hS r (x.component a)) (max_eq_left ht)))
 
+/-- If `∀ n, (S n).IsBound 1 0`, then `fun t => gaussianSpatialOp S hS t x` is continuous on `Ici
+0`. -/
 private theorem continuousOn_gaussianSpatialOp
     (S : (Fin 3 → ℤ) → C0Semigroup ℂ V) (hS : ∀ n, (S n).IsBound 1 0) (x : G₂) :
     ContinuousOn (fun t => gaussianSpatialOp S hS t x) (Ici 0) :=
@@ -44,6 +54,7 @@ private theorem continuousOn_gaussianSpatialOp
     ((phaseSemigroup S hS).continuousOn_apply (x.component a)).congr
       fun t ht => gaussianSpatialOp_component S hS ht x a
 
+/-- If `∀ n, (S n).IsBound 1 0`, then `gaussianSpatialOp S hS 0` equals one. -/
 private theorem gaussianSpatialOp_zero
     (S : (Fin 3 → ℤ) → C0Semigroup ℂ V) (hS : ∀ n, (S n).IsBound 1 0) :
     gaussianSpatialOp S hS 0 = 1 :=
@@ -51,6 +62,8 @@ private theorem gaussianSpatialOp_zero
     (gaussianSpatialOp_component S hS le_rfl x a).trans
       ((phaseSemigroup S hS).map_zero_apply (x.component a))
 
+/-- Assume `∀ n, (S n).IsBound 1 0`, `0 ≤ s`, and `0 ≤ t`. Then `gaussianSpatialOp S hS (s + t)`
+equals `gaussianSpatialOp S hS s * gaussianSpatialOp S hS t`. -/
 private theorem gaussianSpatialOp_add
     (S : (Fin 3 → ℤ) → C0Semigroup ℂ V) (hS : ∀ n, (S n).IsBound 1 0)
     (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -77,12 +90,16 @@ def gaussianSpatialSemigroup (S : (Fin 3 → ℤ) → C0Semigroup ℂ V)
   map_add' := gaussianSpatialOp_add S hS
   continuousOn_apply' := continuousOn_gaussianSpatialOp S hS
 
+/-- If `∀ n, (S n).IsBound 1 0` and `0 ≤ t`, then `(gaussianSpatialSemigroup S hS t x).component
+a` equals `phaseSemigroup S hS t (x.component a)`. -/
 @[simp] theorem gaussianSpatialSemigroup_component
     (S : (Fin 3 → ℤ) → C0Semigroup ℂ V) (hS : ∀ n, (S n).IsBound 1 0)
     {t : ℝ} (ht : 0 ≤ t) (x : G₂) (a : SpatialDerivative) :
     (gaussianSpatialSemigroup S hS t x).component a = phaseSemigroup S hS t (x.component a) :=
   gaussianSpatialOp_component S hS ht x a
 
+/-- The assembled spatial Gaussian semigroup is contractive when its mode semigroups are
+contractive. -/
 theorem gaussianSpatialSemigroup_isBound
     (S : (Fin 3 → ℤ) → C0Semigroup ℂ V) (hS : ∀ n, (S n).IsBound 1 0) :
     (gaussianSpatialSemigroup S hS).IsBound 1 0 := by
@@ -96,6 +113,8 @@ theorem gaussianSpatialSemigroup_isBound
     (fun n => S n (max t 0)) (fun n x =>
       torusModeCoeff_phaseSemigroup S hS (le_max_right _ _) x n)).trans hb)
 
+/-- Assume `∀ n, (S n).IsBound 1 0`, `0 ≤ t`, and `∀ n, (S n).IsBound 1 (-rate)`. Then the norm of
+`phaseSemigroup S hS t` is bounded above by the exponential of `-rate * t`. -/
 private theorem norm_phaseSemigroup_le_decay
     (S : (Fin 3 → ℤ) → C0Semigroup ℂ V) (hS : ∀ n, (S n).IsBound 1 0)
     {t rate : ℝ} (ht : 0 ≤ t) (h : ∀ n, (S n).IsBound 1 (-rate)) :
@@ -134,6 +153,7 @@ def gaussianSpatialMacroProj : G₂ →L[ℂ] G₂ :=
       rw [torusModeCoeff_phaseMacroProj]
       by_cases hn : n = 0 <;> simp [hn]
 
+/-- `(gaussianSpatialMacroProj x).component a` equals `phaseMacroProj 3 (x.component a)`. -/
 @[simp] theorem gaussianSpatialMacroProj_component (x : G₂) (a : SpatialDerivative) :
     (gaussianSpatialMacroProj x).component a = phaseMacroProj 3 (x.component a) := rfl
 

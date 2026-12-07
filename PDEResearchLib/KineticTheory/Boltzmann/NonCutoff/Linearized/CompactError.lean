@@ -12,9 +12,15 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure (Vel d))`. -/
 local notation "H" => Lp ℝ 2 (volume : Measure (Vel d))
 
+/-- Assume `0 < m`, `m ≠ ⊤`, `m • μ ≤ K.collisionMeasure`, and `linearizedDirichletForm K g ≠ ⊤`.
+Then `(∫⁻ x, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μ)` is finite and `(∫⁻ x,
+ENNReal.ofReal (linearizedDifference g x ^ 2) ∂μ).toReal` is bounded above by `(4 / m.toReal) *
+(linearizedDirichletForm K g).toReal`. -/
 private theorem model_energy_toReal_le_of_smul_measure_le {K : CollisionKernel d}
     {μ : Measure Z} {m : ℝ≥0∞} (hm : 0 < m) (hmt : m ≠ ⊤) (hμ : m • μ ≤ K.collisionMeasure)
     (g : Vel d → ℝ) (hfin : linearizedDirichletForm K g ≠ ⊤) :
@@ -44,6 +50,8 @@ private theorem model_energy_toReal_le_of_smul_measure_le {K : CollisionKernel d
   rw [div_mul_eq_mul_div, le_div_iff₀ hmr, mul_comm A.toReal]
   exact hr
 
+/-- `(∫⁻ v, ENNReal.ofReal (u v ^ 2))` is finite and `(∫⁻ v, ENNReal.ofReal (u v ^ 2)).toReal`
+equals the squared norm of `u`. -/
 private theorem lintegral_Lp_sq_toReal (u : H) :
     (∫⁻ v, ENNReal.ofReal (u v ^ 2)) ≠ ⊤ ∧ (∫⁻ v, ENNReal.ofReal (u v ^ 2)).toReal = ‖u‖ ^ 2 := by
   have he (v : Vel d) : ENNReal.ofReal (u v ^ 2) = ‖u v‖ₑ ^ (2 : ℕ) := by

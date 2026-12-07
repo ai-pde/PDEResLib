@@ -102,16 +102,20 @@ def shrinkOpens (Ω : Opens E) (ε : ℝ) : Opens E where
 
 variable {Ω Ω' : Opens E} {ε ε' : ℝ} {x : E}
 
+/-- `x` belongs to `shrinkOpens Ω ε` if and only if `closedBall x ε` is contained in `Ω`. -/
 theorem mem_shrinkOpens : x ∈ shrinkOpens Ω ε ↔ closedBall x ε ⊆ Ω :=
   Iff.rfl
 
+/-- `shrinkOpens (⊤ : Opens E) ε` equals `⊤`. -/
 @[simp]
 theorem shrinkOpens_top : shrinkOpens (⊤ : Opens E) ε = ⊤ :=
   eq_top_iff.2 fun _ _ => subset_univ _
 
+/-- If `0 ≤ ε`, then `shrinkOpens Ω ε` is bounded above by `Ω`. -/
 theorem shrinkOpens_le (hε : 0 ≤ ε) : shrinkOpens Ω ε ≤ Ω :=
   fun _ hx => hx (mem_closedBall_self hε)
 
+/-- If `ε ≤ ε'`, then `shrinkOpens Ω ε'` is bounded above by `shrinkOpens Ω ε`. -/
 theorem shrinkOpens_anti (h : ε ≤ ε') : shrinkOpens Ω ε' ≤ shrinkOpens Ω ε :=
   fun _ hx => (closedBall_subset_closedBall h).trans hx
 
@@ -217,6 +221,7 @@ theorem convolution_eventuallyEq_of_eventually_eqOn (hk : support k ⊆ closedBa
   filter_upwards [h] with y hy using convolution_eq_of_eqOn L hk hy
 
 omit [MeasurableSpace E] [NormedSpace ℝ K] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- If `support k ⊆ closedBall 0 r`, then `k` has compact support. -/
 private theorem hasCompactSupport_of_support_subset (hks : support k ⊆ closedBall 0 r) :
     HasCompactSupport k :=
   HasCompactSupport.intro (isCompact_closedBall 0 r) fun _ ht => notMem_support.1 (ht <| hks ·)
@@ -256,6 +261,8 @@ theorem hasFDerivAt_convolution_left_of_locallyIntegrableOn (hf : LocallyIntegra
       (convolution_eventuallyEq_of_eventually_eqOn L hks h)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- If `support k ⊆ closedBall 0 r`, then the support of `fderiv ℝ k` is contained in `closedBall
+0 r`. -/
 private theorem support_fderiv_subset_closedBall (hks : support k ⊆ closedBall 0 r) :
     support (fderiv ℝ k) ⊆ closedBall 0 r :=
   (support_fderiv_subset ℝ).trans (closure_minimal hks isClosed_closedBall)
@@ -344,10 +351,12 @@ def bumpOfRadius (ε : ℝ) : ContDiffBump (0 : E) :=
 
 variable {ε : ℝ}
 
+/-- If `0 < ε`, then `(bumpOfRadius E ε).rOut` equals `ε`. -/
 @[simp]
 theorem bumpOfRadius_rOut (hε : 0 < ε) : (bumpOfRadius E ε).rOut = ε := by
   simp [bumpOfRadius, hε]
 
+/-- If `0 < ε`, then `(bumpOfRadius E ε).rIn` equals `ε / 2`. -/
 @[simp]
 theorem bumpOfRadius_rIn (hε : 0 < ε) : (bumpOfRadius E ε).rIn = ε / 2 := by
   simp [bumpOfRadius, hε]

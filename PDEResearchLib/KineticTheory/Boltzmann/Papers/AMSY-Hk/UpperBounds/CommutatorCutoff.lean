@@ -15,14 +15,19 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
+/-- `(weightedSchwartzCLM k g : V → ℝ)` is given pointwise by `fun v => bracket v ^ k * g v`. -/
 private theorem weightedSchwartz_coe (k : ℝ) (g : S) :
     (weightedSchwartzCLM k g : V → ℝ) = fun v => bracket v ^ k * g v :=
   funext (weightedSchwartzCLM_apply k g)
 
+/-- `fun v => bracket v ^ p * |f v|` is integrable. -/
 private theorem integrable_abs_weightedSchwartz (p : ℝ) (f : S) :
     Integrable (fun v => bracket v ^ p * |f v|) := by
   have h : Integrable (fun v => |weightedSchwartzCLM p f v|) :=
@@ -30,6 +35,7 @@ private theorem integrable_abs_weightedSchwartz (p : ℝ) (f : S) :
   simpa only [weightedSchwartzCLM_apply, abs_mul, abs_of_nonneg (bracket_rpow_nonneg _ _)]
     using h
 
+/-- `fun v => bracket v ^ p * f v ^ 2` is integrable. -/
 private theorem integrable_sq_weightedSchwartz (p : ℝ) (f : S) :
     Integrable (fun v => bracket v ^ p * f v ^ 2) := by
   let q := SchwartzMap.smulLeftCLM ℝ f f
@@ -144,10 +150,13 @@ theorem tendsto_cutoff_weight_commutator {K : CollisionKernel 3} {s γ k : ℝ}
   have h₂ := tendsto_cutoff_pairing_schwartz hK hs₀ hs hγ hk hkin f (weightedSchwartzCLM k g) h
   simpa only [weightedSchwartz_coe] using h₁.sub h₂
 
+/-- Measurable rearrangement of collision variables with the partner velocity first. -/
 private def partnerFirst : Z ≃ᵐ V × (V × sphere (0 : V) 1) :=
   (MeasurableEquiv.prodCongr MeasurableEquiv.prodComm (MeasurableEquiv.refl _)).trans
     MeasurableEquiv.prodAssoc
 
+/-- `partnerFirst` pushes `((volume : Measure V).prod volume).prod (sphereMeasure 3)` forward to
+`volume.prod (volume.prod (sphereMeasure 3))`. -/
 private theorem measurePreserving_partnerFirst :
     MeasurePreserving partnerFirst
       (((volume : Measure V).prod volume).prod (sphereMeasure 3))
@@ -160,6 +169,8 @@ private theorem measurePreserving_partnerFirst :
       Measure.prod_swap, Measure.map_id]
   exact (measurePreserving_prodAssoc μ μ ν).comp hs
 
+/-- The collision integral can be evaluated by integrating in the partner velocity first in the
+outer integral. -/
 theorem integral_collisionMeasure_eq_partner_first {J : CollisionKernel 3}
     (hk : Measurable J.kin) (hb : Measurable J.ang) {F : Z → ℝ}
     (hF : Integrable F J.collisionMeasure) :
@@ -306,6 +317,7 @@ theorem integrable_cutoff_weighted_displacement {K : CollisionKernel 3}
         (mul_le_mul_of_nonneg_left hv (mul_nonneg (bracket_pos _).le (abs_nonneg _)))
         (norm_nonneg _)
 
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
 
 /-- The signed odd term of (3.13) has a uniform bound at every
@@ -391,10 +403,12 @@ theorem lintegral_enorm_collisionMeasure_eq {K : CollisionKernel 3}
       refine lintegral_congr fun v => lintegral_congr fun w => lintegral_congr fun σ => ?_
       simp only [U, B, CollisionKernel.B, hkin _ (norm_nonneg _)]
 
+/-- The $L^{q}$ seminorm of `fun v => bracket v ^ p * f v` for `volume` is finite. -/
 theorem weightedSchwartz_eLpNorm_ne_top (p : ℝ) (q : ℝ≥0∞) (f : S) :
     eLpNorm (fun v => bracket v ^ p * f v) q volume ≠ ⊤ := by
   simpa only [weightedSchwartz_coe] using (weightedSchwartzCLM p f).memLp q volume |>.eLpNorm_ne_top
 
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" => eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 
 /-- Increasing the velocity weight increases the weighted Lebesgue norm. -/
@@ -415,6 +429,8 @@ def weightCommutatorSobolevError (s γ k : ℝ) (f g h : S) : ℝ≥0∞ :=
         ((weightedSchwartzCLM k g).postcompCLM Complex.ofRealCLM) : H t (γ / 2 + t - 1) 2)‖ₑ *
       N[γ / 2,2,h]
 
+/-- Assume `F` is measurable, `A ≠ ⊤`, and `(∫⁻ x, ‖F x‖ₑ ∂μ) ≤ A`. Then `F` is integrable with
+respect to `μ` and the extended norm of `∫ x, F x ∂μ` is bounded above by `A`. -/
 private theorem enorm_integral_le_of_lintegral_bound {μ : Measure Z} {F : Z → ℝ}
     (hF : Measurable F) {A : ℝ≥0∞} (hA : A ≠ ⊤) (h : (∫⁻ x, ‖F x‖ₑ ∂μ) ≤ A) :
     Integrable F μ ∧ ‖∫ x, F x ∂μ‖ₑ ≤ A :=
@@ -425,10 +441,12 @@ private theorem enorm_integral_le_of_lintegral_bound {μ : Measure Z} {F : Z →
 def commutatorCosine (k y : ℝ) : ℝ :=
   Real.cos (Real.arccos y / 2) ^ k
 
+/-- `commutatorCosine k` is measurable. -/
 theorem measurable_commutatorCosine (k : ℝ) : Measurable (commutatorCosine k) := by
   unfold commutatorCosine
   fun_prop
 
+/-- If `0 ≤ k`, then the absolute value of `commutatorCosine k y` is bounded above by `1`. -/
 theorem abs_commutatorCosine_le_one {k : ℝ} (hk : 0 ≤ k) (y : ℝ) :
     |commutatorCosine k y| ≤ 1 := by
   have hθ₀ := Real.arccos_nonneg y
@@ -448,6 +466,8 @@ def regularCommutatorIntegrand (k : ℝ) (f g h : V → ℝ) (x : Z) : ℝ :=
   f w * g v * h p * (bracket p ^ k - bracket v ^ k -
     k * bracket v ^ (k - 2) * Real.cos (Real.arccos t / 2) ^ k * ⟪w, p - v⟫)
 
+/-- Assume `f` is measurable, `g` is measurable, and `h` is measurable. Then
+`regularCommutatorIntegrand k f g h` is measurable. -/
 theorem measurable_regularCommutatorIntegrand (k : ℝ) {f g h : V → ℝ}
     (hf : Measurable f) (hg : Measurable g) (hh : Measurable h) :
     Measurable (regularCommutatorIntegrand k f g h) := by
@@ -463,6 +483,8 @@ def regularCosineCommutatorIntegrand (k : ℝ) (f g h : V → ℝ) (x : Z) : ℝ
     f x.1.2 * g x.1.1 * h (postVel x.1.1 x.1.2 x.2) *
       ((bracket x.1.1 * Real.cos (Real.arccos t / 2)) ^ k - bracket x.1.1 ^ k)
 
+/-- Assume `f` is measurable, `g` is measurable, and `h` is measurable. Then
+`regularCosineCommutatorIntegrand k f g h` is measurable. -/
 theorem measurable_regularCosineCommutatorIntegrand (k : ℝ) {f g h : V → ℝ}
     (hf : Measurable f) (hg : Measurable g) (hh : Measurable h) :
     Measurable (regularCosineCommutatorIntegrand k f g h) := by
@@ -472,6 +494,8 @@ theorem measurable_regularCosineCommutatorIntegrand (k : ℝ) {f g h : V → ℝ
   dsimp only
   fun_prop
 
+/-- The partner velocity estimate gives a weighted integral bound for the regular commutator term.
+-/
 private theorem exists_lintegral_regular_cosine_commutator_of_partner_bound {γ k : ℝ}
     (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hweight : 9 / 2 ≤ k)
     (lead : CollisionKernel 3 → (V → ℝ) → (V → ℝ) → (V → ℝ) → ℝ≥0∞)
@@ -579,6 +603,8 @@ theorem exists_lintegral_regular_cosine_commutator_moment_le {γ k : ℝ}
     rw [← mul_assoc, ← Real.rpow_add (bracket_pos v), add_comm (γ / 2)]
   simpa only [Pi.mul_apply, hF] using hb
 
+/-- The partner velocity estimate gives a weighted integral bound for the regular commutator term.
+-/
 private theorem exists_lintegral_regular_commutator_of_partner_bound {γ k : ℝ}
     (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hweight : 9 / 2 ≤ k)
     (lead : CollisionKernel 3 → (V → ℝ) → (V → ℝ) → (V → ℝ) → ℝ≥0∞)

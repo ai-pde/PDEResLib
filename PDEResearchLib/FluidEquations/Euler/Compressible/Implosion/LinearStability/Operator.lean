@@ -54,6 +54,7 @@ def elem (i j : Fin 5) : St5 →L[ℂ] St5 :=
 /-- The operator on `ℂ⁵` of a real `5 × 5` matrix. -/
 def matOf (M : Fin 5 → Fin 5 → ℝ) : St5 →L[ℂ] St5 := ∑ i, ∑ j, ((M i j : ℝ) : ℂ) • elem i j
 
+/-- `matOf M v i` expands as the sum `∑ j, (M i j : ℂ) * v j`. -/
 theorem matOf_apply (M : Fin 5 → Fin 5 → ℝ) (v : St5) (i : Fin 5) :
     matOf M v i = ∑ j, (M i j : ℂ) * v j := by
   simp [matOf, elem, Finset.sum_apply, Pi.single_apply, mul_ite]
@@ -65,6 +66,7 @@ def uIdx (i : Fin 3) : Fin 5 := ⟨i, by omega⟩
 def aMat (k : Fin 3) (a c : ℝ) (i j : Fin 5) : ℝ :=
   (if i = j then a else 0) + (if (i = uIdx k ∧ j = 3) ∨ (i = 3 ∧ j = uIdx k) then c else 0)
 
+/-- `aMat k a c` is symmetric in its last two arguments. -/
 theorem aMat_symm (k : Fin 3) (a c : ℝ) (i j : Fin 5) : aMat k a c i j = aMat k a c j i := by
   unfold aMat
   congr 1
@@ -130,9 +132,11 @@ def embL : (R3 × ℝ × ℝ) →L[ℝ] St5 :=
         ext c; simp only [Prod.smul_fst, Prod.smul_snd, PiLp.smul_apply, RingHom.id_apply]
         split_ifs <;> simp [Complex.real_smul] }
 
+/-- `embed U Pf Bf` is given pointwise by `fun X => embL (U X, Pf X, Bf X)`. -/
 theorem embed_eq (U : R3 → R3) (Pf Bf : R3 → ℝ) :
     embed U Pf Bf = fun X => embL (U X, Pf X, Bf X) := rfl
 
+/-- `fderiv ℝ U X v` expands as the sum `∑ k : Fin 3, v k • fderiv ℝ U X (e3 k)`. -/
 theorem fderiv_apply_sum {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (U : R3 → F)
     (X v : R3) :
     fderiv ℝ U X v = ∑ k : Fin 3, v k • fderiv ℝ U X (e3 k) := by
@@ -140,6 +144,9 @@ theorem fderiv_apply_sum {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] 
     simpa [e3] using ((EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr v).symm]
   simp [map_sum, map_smul]
 
+/-- Assume `U` is differentiable, `Pf` is differentiable, and `Bf` is differentiable. Then `pd k
+(embed U Pf Bf) X` equals `embL (fderiv ℝ U X (e3 k), fderiv ℝ Pf X (e3 k), fderiv ℝ Bf X (e3
+k))`. -/
 theorem pd_embed {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U)
     (hP : Differentiable ℝ Pf) (hB : Differentiable ℝ Bf) (k : Fin 3) (X : R3) :
     pd k (embed U Pf Bf) X =
@@ -150,16 +157,21 @@ theorem pd_embed {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U
     HasFDerivAt.fderiv (f := fun X => embL (U X, Pf X, Bf X)) h]
   rfl
 
+/-- `embL t (uIdx i)` equals `((t.1 i : ℝ) : ℂ)`. -/
 theorem embL_u (t : R3 × ℝ × ℝ) (i : Fin 3) : embL t (uIdx i) = ((t.1 i : ℝ) : ℂ) := by
   simp [embL, uIdx]
 
+/-- `embL t 3` equals `((t.2.1 : ℝ) : ℂ)`. -/
 theorem embL_3 (t : R3 × ℝ × ℝ) : embL t 3 = ((t.2.1 : ℝ) : ℂ) := by simp [embL]
 
+/-- `embL t 4` equals `((t.2.2 : ℝ) : ℂ)`. -/
 theorem embL_4 (t : R3 × ℝ × ℝ) : embL t 4 = ((t.2.2 : ℝ) : ℂ) := by simp [embL]
 
+/-- `⟪a, b⟫` expands as the sum `∑ k : Fin 3, a k * b k`. -/
 theorem inner_eq_sum (a b : R3) : ⟪a, b⟫ = ∑ k : Fin 3, a k * b k := by
   simp [PiLp.inner_apply, mul_comm]
 
+/-- If `2 < 3`, then `(⟨2, h⟩ : Fin 3)` equals `2`. -/
 theorem fin3_mk_two (h : 2 < 3) : (⟨2, h⟩ : Fin 3) = 2 := rfl
 
 /-- **Identification** with the operators `L_{U,s}, L_{P,s}, L_{B,s}` of `Linearized.lean`
@@ -260,12 +272,15 @@ section Equivariance
 
 variable (Q : R3 ≃ₗᵢ[ℝ] R3)
 
+/-- `div3 F X` equals `LinearMap.trace ℝ R3 (fderiv ℝ F X : R3 →ₗ[ℝ] R3)`. -/
 theorem div3_eq_trace (F : R3 → R3) (X : R3) :
     div3 F X = LinearMap.trace ℝ R3 (fderiv ℝ F X : R3 →ₗ[ℝ] R3) := by
   rw [LinearMap.trace_eq_matrix_trace ℝ (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis,
     Matrix.trace]
   simp [div3, LinearMap.toMatrix_apply, Matrix.diag]
 
+/-- If `f` is differentiable, then `fderiv ℝ (fun Y => f (Q Y)) X v` equals `fderiv ℝ f (Q X) (Q
+v)`. -/
 theorem fderiv_comp_isom {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : R3 → F}
     (hf : Differentiable ℝ f) (X v : R3) :
     fderiv ℝ (fun Y => f (Q Y)) X v = fderiv ℝ f (Q X) (Q v) := by
@@ -290,6 +305,8 @@ theorem fderiv_scal_eqv {f : R3 → ℝ} (hf : Differentiable ℝ f) (hQ : ∀ X
   have he : (fun Y => f (Q Y)) = f := funext hQ
   rw [he]
 
+/-- If `f` is differentiable and `∀ X, f (Q X) = f X`, then the gradient of `f` at `Q X` equals `Q
+(gradient f X)`. -/
 theorem gradient_eqv {f : R3 → ℝ} (hf : Differentiable ℝ f) (hQ : ∀ X, f (Q X) = f X)
     (X : R3) : gradient f (Q X) = Q (gradient f X) := by
   refine ext_inner_right ℝ fun w => ?_
@@ -300,6 +317,8 @@ theorem gradient_eqv {f : R3 → ℝ} (hf : Differentiable ℝ f) (hQ : ∀ X, f
   rw [h1, show w = Q (Q.symm w) by simp, fderiv_scal_eqv Q hf hQ, ← h2,
     LinearIsometryEquiv.inner_map_map]
 
+/-- If `U` is differentiable and `∀ X, U (Q X) = Q (U X)`, then `div3 U (Q X)` equals `div3 U X`.
+-/
 theorem div3_eqv {U : R3 → R3} (hU : Differentiable ℝ U) (hQ : ∀ X, U (Q X) = Q (U X))
     (X : R3) : div3 U (Q X) = div3 U X := by
   rw [div3_eq_trace, div3_eq_trace]
@@ -315,12 +334,19 @@ theorem div3_eqv {U : R3 → R3} (hU : Differentiable ℝ U) (hQ : ∀ X, U (Q X
 
 /-- Hypotheses: a rotation-equivariant smooth background at time `s`. -/
 structure BgEqv (bg : Background) (s : ℝ) : Prop where
+  /-- `bg.Ub` is differentiable. -/
   diff_Ub : Differentiable ℝ bg.Ub
+  /-- `bg.Cs s` is differentiable. -/
   diff_Cs : Differentiable ℝ (bg.Cs s)
+  /-- `bg.C` is differentiable. -/
   diff_C : Differentiable ℝ bg.C
+  /-- For every `(Q : R3 ≃ₗᵢ[ℝ] R3) X`, `bg.Ub (Q X)` equals `Q (bg.Ub X)`. -/
   Ub_eqv : ∀ (Q : R3 ≃ₗᵢ[ℝ] R3) X, bg.Ub (Q X) = Q (bg.Ub X)
+  /-- For every `(Q : R3 ≃ₗᵢ[ℝ] R3) τ X`, `bg.Cs τ (Q X)` equals `bg.Cs τ X`. -/
   Cs_eqv : ∀ (Q : R3 ≃ₗᵢ[ℝ] R3) τ X, bg.Cs τ (Q X) = bg.Cs τ X
+  /-- For every `(Q : R3 ≃ₗᵢ[ℝ] R3) X`, `bg.C (Q X)` equals `bg.C X`. -/
   C_eqv : ∀ (Q : R3 ≃ₗᵢ[ℝ] R3) X, bg.C (Q X) = bg.C X
+  /-- For every `(Q : R3 ≃ₗᵢ[ℝ] R3) X`, `bg.EU s (Q X)` equals `Q (bg.EU s X)`. -/
   EU_eqv : ∀ (Q : R3 ≃ₗᵢ[ℝ] R3) X, bg.EU s (Q X) = Q (bg.EU s X)
 
 /-- A real triple `(U, P, B)` is rotation equivariant. -/
@@ -332,13 +358,18 @@ section
 variable {bg : Background} {s : ℝ} (h : BgEqv bg s) (Q : R3 ≃ₗᵢ[ℝ] R3)
 include h
 
+/-- `bg.cx • Q X + bg.Ub (Q X)` equals `Q (bg.cx • X + bg.Ub X)`. -/
 theorem BgEqv.transport (X : R3) : bg.cx • Q X + bg.Ub (Q X) = Q (bg.cx • X + bg.Ub X) := by
   rw [h.Ub_eqv, map_add, map_smul]
 
+/-- `bg.EC s (Q X)` equals `bg.EC s X`. -/
 theorem BgEqv.EC_eqv (X : R3) : bg.EC s (Q X) = bg.EC s X := by
   simp only [Background.EC, dS, h.Cs_eqv Q, h.transport Q,
     fderiv_scal_eqv Q h.diff_Cs (h.Cs_eqv Q s), div3_eqv Q h.diff_Ub (h.Ub_eqv Q)]
 
+/-- Assume `U` is differentiable, `Pf` is differentiable, and `IsEqv U Pf Bf`. Then `bg.LU (fun _
+=> U) (fun _ => Pf) (fun _ => Bf) s (Q X)` equals `Q (bg.LU (fun _ => U) (fun _ => Pf) (fun _ =>
+Bf) s X)`. -/
 theorem BgEqv.LU_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U)
     (hP : Differentiable ℝ Pf) (hW : IsEqv U Pf Bf) (X : R3) :
     bg.LU (fun _ => U) (fun _ => Pf) (fun _ => Bf) s (Q X) =
@@ -352,6 +383,8 @@ theorem BgEqv.LU_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable �
     hUQ, hPQ, hBQ, h.Cs_eqv Q, h.C_eqv Q, fderiv_vec_eqv Q h.diff_Ub (h.Ub_eqv Q),
     map_sub, map_add, map_smul, map_neg]
 
+/-- Assume `U` is differentiable, `Pf` is differentiable, and `IsEqv U Pf Bf`. Then `bg.LP (fun _
+=> U) (fun _ => Pf) s (Q X)` equals `bg.LP (fun _ => U) (fun _ => Pf) s X`. -/
 theorem BgEqv.LP_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U)
     (hP : Differentiable ℝ Pf) (hW : IsEqv U Pf Bf) (X : R3) :
     bg.LP (fun _ => U) (fun _ => Pf) s (Q X) = bg.LP (fun _ => U) (fun _ => Pf) s X := by
@@ -363,6 +396,8 @@ theorem BgEqv.LP_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable �
     div3_eqv Q hU hUQ, h.EC_eqv Q, h.EU_eqv Q, hUQ, hPQ, h.Cs_eqv Q, ← map_smul, ← map_add,
     LinearIsometryEquiv.inner_map_map]
 
+/-- If `Bf` is differentiable and `IsEqv U Pf Bf`, then `bg.LB (fun _ => U) (fun _ => Pf) (fun _
+=> Bf) s (Q X)` equals `bg.LB (fun _ => U) (fun _ => Pf) (fun _ => Bf) s X`. -/
 theorem BgEqv.LB_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hB : Differentiable ℝ Bf)
     (hW : IsEqv U Pf Bf) (X : R3) :
     bg.LB (fun _ => U) (fun _ => Pf) (fun _ => Bf) s (Q X) =
@@ -374,6 +409,8 @@ theorem BgEqv.LB_eqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hB : Differentiable �
     div3_eqv Q h.diff_Ub (h.Ub_eqv Q), h.EC_eqv Q, h.EU_eqv Q, hUQ, hPQ, hBQ,
     LinearIsometryEquiv.inner_map_map]
 
+/-- Applying the linearized operator in an equivariant background preserves rotation equivariance
+of the field. -/
 theorem BgEqv.L_isEqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : Differentiable ℝ U)
     (hP : Differentiable ℝ Pf) (hB : Differentiable ℝ Bf) (hW : IsEqv U Pf Bf) :
     IsEqv (bg.LU (fun _ => U) (fun _ => Pf) (fun _ => Bf) s)
@@ -386,6 +423,7 @@ end
 def IsRadT (U : R3 → R3) (Pf Bf : R3 → ℝ) : Prop :=
   ∃ u p b : ℝ → ℝ, ∀ X, U X = (u ‖X‖ / ‖X‖) • X ∧ Pf X = p ‖X‖ ∧ Bf X = b ‖X‖
 
+/-- The radial transformation law gives equivariance under rotations. -/
 theorem IsRadT.isEqv {U : R3 → R3} {Pf Bf : R3 → ℝ} (h : IsRadT U Pf Bf) : IsEqv U Pf Bf := by
   obtain ⟨u, p, b, h⟩ := h
   intro Q X
@@ -419,6 +457,7 @@ theorem eq_smul_eR_of_fixed {V : R3}
   calc V = w + ⟪V, eR⟫ • eR := hV
     _ = ⟪V, eR⟫ • eR := by rw [hw0, zero_add]
 
+/-- Rotation equivariance implies the radial transformation law. -/
 theorem IsEqv.isRadT {U : R3 → R3} {Pf Bf : R3 → ℝ} (h : IsEqv U Pf Bf) : IsRadT U Pf Bf := by
   refine ⟨fun ξ => ⟪U (ξ • eR), eR⟫, fun ξ => Pf (ξ • eR), fun ξ => Bf (ξ • eR), fun X => ?_⟩
   set ξ := ‖X‖
@@ -455,24 +494,37 @@ theorem IsEqv.isRadT {U : R3 → R3} {Pf Bf : R3 → ℝ} (h : IsEqv U Pf Bf) : 
 
 /-- Smooth coefficients of the background at time `s`. -/
 structure BgSmooth (bg : Background) (s : ℝ) : Prop where
+  /-- `bg.Ub` is smooth. -/
   Ub : ContDiff ℝ ∞ bg.Ub
+  /-- `bg.Cs s` is smooth. -/
   Cs : ContDiff ℝ ∞ (bg.Cs s)
+  /-- `bg.C` is smooth. -/
   C : ContDiff ℝ ∞ bg.C
+  /-- `bg.EC s` is smooth. -/
   EC : ContDiff ℝ ∞ (bg.EC s)
+  /-- `bg.EU s` is smooth. -/
   EU : ContDiff ℝ ∞ (bg.EU s)
+  /-- For every `X`, `bg.Cs s X` is nonzero. -/
   Cs_ne : ∀ X, bg.Cs s X ≠ 0
 
+/-- If `∀ i j, ContDiff ℝ ∞ fun X => M X i j`, then the map `fun X => matOf (M X)` is smooth. -/
 theorem contDiff_matOf' {M : R3 → Fin 5 → Fin 5 → ℝ} (h : ∀ i j, ContDiff ℝ ∞ fun X => M X i j) :
     ContDiff ℝ ∞ fun X => matOf (M X) := by
   unfold matOf
   exact ContDiff.sum fun i _ => ContDiff.sum fun j _ =>
     (Complex.ofRealCLM.contDiff.comp (h i j)).smul contDiff_const
 
+/-- `aMat k a c i j` equals `(if i = j then 1 else 0) * a + (if (i = uIdx k ∧ j = 3) ∨ (i = 3 ∧ j
+= uIdx k) then 1 else 0) * c`. -/
 theorem aMat_eq (k : Fin 3) (a c : ℝ) (i j : Fin 5) :
     aMat k a c i j = (if i = j then 1 else 0) * a +
       (if (i = uIdx k ∧ j = 3) ∨ (i = 3 ∧ j = uIdx k) then 1 else 0) * c := by
   unfold aMat; split_ifs <;> ring
 
+/-- Assume `∀ i j, ContDiff ℝ ∞ fun X => gU X i j`, `divU` is smooth, `EC` is smooth, `ratio` is
+smooth, `∀ i, ContDiff ℝ ∞ fun X => dCs X i`, `∀ i, ContDiff ℝ ∞ fun X => dC X i`, and `∀ i,
+ContDiff ℝ ∞ fun X => EU X i`. Then the map `fun X => zMat (gU X) (divU X) (EC X) (dCs X) (dC X)
+(ratio X) (EU X) cv i j` is smooth. -/
 theorem contDiff_zMat {gU : R3 → Fin 3 → Fin 3 → ℝ} {divU EC ratio : R3 → ℝ}
     {dCs dC EU : R3 → Fin 3 → ℝ} (cv : ℝ)
     (hgU : ∀ i j, ContDiff ℝ ∞ fun X => gU X i j) (hdiv : ContDiff ℝ ∞ divU)
@@ -482,6 +534,7 @@ theorem contDiff_zMat {gU : R3 → Fin 3 → Fin 3 → ℝ} {divU EC ratio : R3 
     ContDiff ℝ ∞ fun X => zMat (gU X) (divU X) (EC X) (dCs X) (dC X) (ratio X) (EU X) cv i j := by
   fin_cases i <;> fin_cases j <;> simp [zMat] <;> fun_prop
 
+/-- If `BgSmooth bg s`, then the map `fun X => Acoef bg s k X` is smooth. -/
 theorem BgSmooth.contDiff_Acoef {bg : Background} {s : ℝ} (h : BgSmooth bg s) (k : Fin 3) :
     ContDiff ℝ ∞ fun X => Acoef bg s k X := by
   have hc : ContDiff ℝ ∞ fun X : R3 => X k := ((contDiff_piLp (p := 2)).1 contDiff_id) k
@@ -492,6 +545,7 @@ theorem BgSmooth.contDiff_Acoef {bg : Background} {s : ℝ} (h : BgSmooth bg s) 
   simp only [aMat_eq]
   fun_prop
 
+/-- If `BgSmooth bg s`, then the map `fun X => Zcoef bg s X` is smooth. -/
 theorem BgSmooth.contDiff_Zcoef {bg : Background} {s : ℝ} (h : BgSmooth bg s) :
     ContDiff ℝ ∞ fun X => Zcoef bg s X := by
   have hdUb : ContDiff ℝ ∞ (fderiv ℝ bg.Ub) := h.Ub.fderiv_right (m := ∞) le_rfl
@@ -509,6 +563,7 @@ theorem BgSmooth.contDiff_Zcoef {bg : Background} {s : ℝ} (h : BgSmooth bg s) 
     (dCs := fun X i => fderiv ℝ (bg.Cs s) X (e3 i)) (dC := fun X i => fderiv ℝ bg.C X (e3 i))
     (EU := fun X i => bg.EU s X i) bg.cv h1 h2 h.EC h5 h3 h4 h6 i j
 
+/-- If `W` is smooth and `BgSmooth bg s`, then `opE bg s W` is smooth. -/
 theorem BgSmooth.contDiff_opE {bg : Background} {s : ℝ} (h : BgSmooth bg s) {W : R3 → St5}
     (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (opE bg s W) := by
   have hpd : ∀ k : Fin 3, ContDiff ℝ ∞ (pd k W) := fun k =>
@@ -521,6 +576,7 @@ theorem BgSmooth.contDiff_opE {bg : Background} {s : ℝ} (h : BgSmooth bg s) {W
     (Zcoef bg s X).restrictScalars ℝ (W X)
   exact (ContDiff.sum fun k _ => (hA k).clm_apply (hpd k)).neg.add (hZ.clm_apply hW)
 
+/-- If `X` lies outside the topological support of `W`, then `opE bg s W X` vanishes. -/
 theorem opE_eq_zero_of_notMem {bg : Background} {s : ℝ} {W : R3 → St5} {X : R3}
     (hX : X ∉ tsupport W) : opE bg s W X = 0 := by
   have h1 : W X = 0 := image_eq_zero_of_notMem_tsupport hX
@@ -528,6 +584,7 @@ theorem opE_eq_zero_of_notMem {bg : Background} {s : ℝ} {W : R3 → St5} {X : 
     simp [pd, fderiv_of_notMem_tsupport ℝ hX]
   simp [opE, h1, h2]
 
+/-- If `W` has compact support, then `opE bg s W` has compact support. -/
 theorem hasCompactSupport_opE {bg : Background} {s : ℝ} {W : R3 → St5}
     (hW : HasCompactSupport W) : HasCompactSupport (opE bg s W) :=
   hW.mono' fun X hX => by
@@ -536,6 +593,8 @@ theorem hasCompactSupport_opE {bg : Background} {s : ℝ} {W : R3 → St5}
 
 /-! ### Complex fields -/
 
+/-- If `V` is differentiable and `W` is differentiable, then `opE bg s (V + W)` equals `opE bg s V
++ opE bg s W`. -/
 theorem opE_add' (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : Differentiable ℝ V)
     (hW : Differentiable ℝ W) : opE bg s (V + W) = opE bg s V + opE bg s W := by
   funext X
@@ -545,6 +604,7 @@ theorem opE_add' (bg : Background) (s : ℝ) {V W : R3 → St5} (hV : Differenti
   simp only [opE, hpd, Pi.add_apply, map_add, Finset.sum_add_distrib]
   abel
 
+/-- If `W` is differentiable, then `opE bg s (c • W)` equals `c • opE bg s W`. -/
 theorem opE_smul' (bg : Background) (s : ℝ) {W : R3 → St5} (hW : Differentiable ℝ W) (c : ℂ) :
     opE bg s (c • W) = c • opE bg s W := by
   funext X
@@ -556,16 +616,20 @@ theorem opE_smul' (bg : Background) (s : ℝ) {W : R3 → St5} (hW : Differentia
 /-- The real/imaginary velocity part of a `ℂ⁵`-field. -/
 def partU (f : ℂ → ℝ) (W : R3 → St5) (X : R3) : R3 := WithLp.toLp 2 fun i => f (W X (uIdx i))
 
+/-- If `W` is smooth, then `partU f W` is smooth. -/
 theorem contDiff_partU {f : ℂ →L[ℝ] ℝ} {W : R3 → St5} (hW : ContDiff ℝ ∞ W) :
     ContDiff ℝ ∞ (partU f W) :=
   contDiff_piLp' (p := 2) fun i => by
     simp only [partU, PiLp.toLp_apply]
     exact f.contDiff.comp (((contDiff_piLp (p := 2)).1 hW) (uIdx i))
 
+/-- If `W` is smooth, then the map `fun X => f (W X c)` is smooth. -/
 theorem contDiff_part {f : ℂ →L[ℝ] ℝ} {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (c : Fin 5) :
     ContDiff ℝ ∞ fun X => f (W X c) :=
   f.contDiff.comp (((contDiff_piLp (p := 2)).1 hW) c)
 
+/-- `W` equals `embed (partU Complex.re W) (fun X => (W X 3).re) (fun X => (W X 4).re) + Complex.I
+• embed (partU Complex.im W) (fun X => (W X 3).im) (fun X => (W X 4).im)`. -/
 theorem eq_embed_add (W : R3 → St5) :
     W = embed (partU Complex.re W) (fun X => (W X 3).re) (fun X => (W X 4).re) +
       Complex.I • embed (partU Complex.im W) (fun X => (W X 3).im) (fun X => (W X 4).im) := by
@@ -575,6 +639,8 @@ theorem eq_embed_add (W : R3 → St5) :
     embed_eq]
   fin_cases c <;> simp [embL, partU, uIdx, Complex.re_add_im, mul_comm Complex.I]
 
+/-- Taking the indicated pointwise parts of a radial field preserves its radial transformation
+law. -/
 theorem isRadT_part {W : R3 → St5} (hW : IsRadialField W) (f : ℂ →L[ℝ] ℝ) :
     IsRadT (partU f W) (fun X => f (W X 3)) (fun X => f (W X 4)) := by
   obtain ⟨u, p, b, h⟩ := hW
@@ -644,14 +710,17 @@ theorem opE_mem_radialTest {bg : Background} {s : ℝ} (hS : BgSmooth bg s) (hE 
 
 end Equivariance
 
+/-- `velField U (Q X)` equals `Q (velField U X)`. -/
 theorem velField_eqv (U : ℝ → ℝ) (Q : R3 ≃ₗᵢ[ℝ] R3) (X : R3) :
     velField U (Q X) = Q (velField U X) := by
   simp [velField, map_smul]
 
+/-- `soundField C (Q X)` equals `soundField C X`. -/
 theorem soundField_eqv (C : ℝ → ℝ) (Q : R3 ≃ₗᵢ[ℝ] R3) (X : R3) :
     soundField C (Q X) = soundField C X := by
   simp [soundField]
 
+/-- If `IsRadialCutoff χ`, then `modSound P χ R0 τ (Q X)` equals `modSound P χ R0 τ X`. -/
 theorem modSound_eqv {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (R0 τ : ℝ) (Q : R3 ≃ₗᵢ[ℝ] R3)
     (X : R3) : modSound P χ R0 τ (Q X) = modSound P χ R0 τ X := by
   have h : cutoffR χ (Rs R0 P.cx τ) (Q X) = cutoffR χ (Rs R0 P.cx τ) X := by
@@ -659,6 +728,7 @@ theorem modSound_eqv {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (R0 τ : ℝ) (
     exact hχ.radial _ _ (by rw [norm_smul, norm_smul, LinearIsometryEquiv.norm_map])
   simp only [modSound, h, soundField_eqv]
 
+/-- The limiting background satisfies the smoothness assumptions at each time. -/
 theorem limBg_smooth (s : ℝ) : BgSmooth (limBg P) s where
   Ub := P.contDiff_vel
   Cs := P.contDiff_sound
@@ -669,6 +739,7 @@ theorem limBg_smooth (s : ℝ) : BgSmooth (limBg P) s where
     rw [show (limBg P).EU s = fun _ => 0 from funext (limBg_EU P s)]; exact contDiff_const
   Cs_ne X := (P.soundField_pos X).ne'
 
+/-- The limiting background satisfies the rotation-equivariance assumptions at each time. -/
 theorem limBg_eqv (s : ℝ) : BgEqv (limBg P) s where
   diff_Ub := P.contDiff_vel.differentiable (by simp)
   diff_Cs := P.contDiff_sound.differentiable (by simp)
@@ -678,6 +749,7 @@ theorem limBg_eqv (s : ℝ) : BgEqv (limBg P) s where
   C_eqv Q X := soundField_eqv P.C Q X
   EU_eqv Q X := by simp [limBg_EU]
 
+/-- The cutoff modification of a smooth profile gives a smooth background. -/
 theorem modBg_smooth {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ) :
     BgSmooth (P.modBg χ R0) s where
   Ub := P.contDiff_vel
@@ -687,6 +759,7 @@ theorem modBg_smooth {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0
   EU := (contDiff_EC_EU P hχ hR0 s).2
   Cs_ne X := (P.modSound_pos (fun Y => ⟨hχ.nonneg Y, hχ.le_one Y⟩) hR0 s X).ne'
 
+/-- The cutoff modification preserves rotation equivariance of the background. -/
 theorem modBg_eqv {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ) :
     BgEqv (P.modBg χ R0) s where
   diff_Ub := P.contDiff_vel.differentiable (by simp)
@@ -733,6 +806,7 @@ theorem LEs_mem_radialTest {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ
     exact opE_mem_radialTest (limBg_smooth P s) (limBg_eqv P s) hW
   · exact opE_mem_radialTest (modBg_smooth P hχ hR0 s) (modBg_eqv P hχ hR0 s) hW
 
+/-- If `W ∈ radialTest`, then `LE P W` belongs to `radialTest`. -/
 theorem LE_mem_radialTest {W : R3 → St5} (hW : W ∈ radialTest) : LE P W ∈ radialTest := by
   exact opE_mem_radialTest (limBg_smooth P 0) (limBg_eqv P 0) hW
 

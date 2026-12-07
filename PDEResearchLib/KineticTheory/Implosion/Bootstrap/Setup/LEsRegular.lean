@@ -263,9 +263,11 @@ def Gb (i j : Fin 5) : ℝ → PhaseFn := fun τ X V =>
 def Ga (i j : Fin 5) (k : Fin 3) : ℝ → PhaseFn := fun τ X V =>
   (V k + B.cx * X k) * (B.basis i τ X V * B.basis j τ X V)
 
+/-- `gXt B τ X V` is positive. -/
 theorem gXt_pos (τ : ℝ) (X V : Vel 3) : 0 < gXt B τ X V := by
   have := bracket_pos X; have := jvT_pos B τ X V; simp only [gXt]; positivity
 
+/-- `gVt B τ X V` is positive. -/
 theorem gVt_pos (τ : ℝ) (X V : Vel 3) : 0 < gVt B τ X V := by
   have := B.Cs_pos τ X; have := jvT_pos B τ X V; simp only [gVt]; positivity
 
@@ -590,6 +592,7 @@ open SymCalcT
 
 variable (B : Background)
 
+/-- The time parameter is admissible on its own time window under the stated sign condition. -/
 theorem admT_self {s : ℝ} (hs : 0 ≤ s) : AdmT s s := ⟨by linarith, le_rfl⟩
 
 /-- Gaussian bounds of `Gb`, `Ga` and their coordinate derivatives at time `s ≥ 0`. -/
@@ -601,6 +604,9 @@ theorem Gb_bound {s : ℝ} (hs : 0 ≤ s) (i j : Fin 5) (α : MI) : ∃ K a : �
   obtain ⟨K, a, hK, ha, hb⟩ := pdX_gauss_le B s 0 9 h α
   exact ⟨K, a, hK, ha, fun X V => hb s (admT_self hs) X V⟩
 
+/-- If `0 ≤ s`, then there exists `K a : ℝ` such that `K` is nonnegative and `a` is positive and
+for every `X V`, the absolute value of `pdXV α 0 (Ga B i j k s) X V` is bounded above by `K *
+bracket X ^ ((1 : ℕ) - (α.abs : ℝ)) * Real.exp (-(a * ‖V - B.Ubar X‖ ^ 2))`. -/
 theorem Ga_bound {s : ℝ} (hs : 0 ≤ s) (i j : Fin 5) (k : Fin 3) (α : MI) :
     ∃ K a : ℝ, 0 ≤ K ∧ 0 < a ∧ ∀ X V, |pdXV α 0 (Ga B i j k s) X V| ≤
       K * bracket X ^ ((1 : ℕ) - (α.abs : ℝ)) * Real.exp (-(a * ‖V - B.Ubar X‖ ^ 2)) := by
@@ -609,9 +615,11 @@ theorem Ga_bound {s : ℝ} (hs : 0 ≤ s) (i j : Fin 5) (k : Fin 3) (α : MI) :
   obtain ⟨K, a, hK, ha, hb⟩ := pdX_gauss_le B s 1 5 h α
   exact ⟨K, a, hK, ha, fun X V => hb s (admT_self hs) X V⟩
 
+/-- If `0 ≤ s`, then `Gb B i j s` is jointly smooth. -/
 theorem sm_Gb {s : ℝ} (hs : 0 ≤ s) (i j : Fin 5) : PhaseCalc.Sm (Gb B i j s) :=
   (gsymT_Gb B s i j).smooth s (admT_self hs)
 
+/-- If `0 ≤ s`, then `Ga B i j k s` is jointly smooth. -/
 theorem sm_Ga {s : ℝ} (hs : 0 ≤ s) (i j : Fin 5) (k : Fin 3) : PhaseCalc.Sm (Ga B i j k s) :=
   (gsymT_Ga B s i j k).smooth s (admT_self hs)
 
@@ -624,11 +632,13 @@ theorem integrable_of_gauss {G : PhaseFn} (hG : PhaseCalc.Sm G) (X : Vel 3) {K a
   exact ((integrable_gauss_lr ha (B.Ubar X)).1.const_mul K).mono' hc.aestronglyMeasurable
     (Eventually.of_forall fun V => by rw [Real.norm_eq_abs]; exact hb V)
 
+/-- If `0 ≤ s`, then `Gb B i j s X` is integrable. -/
 theorem integrable_Gb {s : ℝ} (hs : 0 ≤ s) (i j : Fin 5) (X : Vel 3) :
     Integrable (Gb B i j s X) := by
   obtain ⟨K, a, -, ha, hb⟩ := Gb_bound B hs i j 0
   exact integrable_of_gauss B (sm_Gb B hs i j) X ha fun V => (hb X V).trans_eq rfl
 
+/-- If `0 ≤ s`, then `Ga B i j k s X` is integrable. -/
 theorem integrable_Ga {s : ℝ} (hs : 0 ≤ s) (i j : Fin 5) (k : Fin 3) (X : Vel 3) :
     Integrable (Ga B i j k s X) := by
   obtain ⟨K, a, -, ha, hb⟩ := Ga_bound B hs i j k 0
@@ -763,6 +773,9 @@ def WReg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (η : ℝ) (u : 
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {η : ℝ}
 
+/-- Assume `u` satisfies the weighted derivative estimates of `WReg` at exponent `η` and `v`
+satisfies the weighted derivative estimates of `WReg` at exponent `η`. Then `u + v` satisfies the
+weighted derivative estimates of `WReg` at exponent `η`. -/
 theorem WReg.add {u v : Vel 3 → F} (hu : WReg η u) (hv : WReg η v) : WReg η (u + v) := by
   refine ⟨hu.1.add hv.1, fun n => ?_⟩
   have cj : Continuous fun X : Vel 3 => bracket X ^ (η + 2 * (n : ℝ)) :=
@@ -805,11 +818,14 @@ theorem WReg.add {u v : Vel 3 → F} (hu : WReg η u) (hv : WReg η v) : WReg η
     _ < ⊤ := ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top (by simp) (hu.2 n),
           ENNReal.mul_lt_top (by simp) (hv.2 n)⟩
 
+/-- `(0 : Vel 3 → F)` satisfies the weighted derivative estimates of `WReg` at exponent `η`. -/
 theorem WReg.zero : WReg η (0 : Vel 3 → F) :=
   ⟨contDiff_const, fun n => by
     simp only [Pi.zero_def, iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
     simp⟩
 
+/-- If `∀ i ∈ S, WReg η (u i)`, then `(fun X => ∑ i ∈ S, u i X)` satisfies the weighted derivative
+estimates of `WReg` at exponent `η`. -/
 theorem WReg.sum {ι : Type*} (S : Finset ι) {u : ι → Vel 3 → F}
     (h : ∀ i ∈ S, WReg η (u i)) : WReg η (fun X => ∑ i ∈ S, u i X) := by
   classical
@@ -824,6 +840,8 @@ theorem WReg.sum {ι : Type*} (S : Finset ι) {u : ι → Vel 3 → F}
     exact (h a (Finset.mem_insert_self a S)).add
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
+/-- If `u` satisfies the weighted derivative estimates of `WReg` at exponent `η`, then the map
+`fun X => L (u X)` satisfies the weighted derivative estimates of `WReg` at exponent `η`. -/
 theorem WReg.clm {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {u : Vel 3 → F}
     (hu : WReg η u) (L : F →L[ℝ] G) : WReg η (fun X => L (u X)) := by
   refine ⟨L.contDiff.comp hu.1, fun n => ?_⟩
@@ -842,10 +860,14 @@ theorem WReg.clm {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {u : Vel
         gcongr; exact h
     _ = _ := by ring
 
+/-- If `u` satisfies the weighted derivative estimates of `WReg` at exponent `η`, then the map
+`fun X => u X • v` satisfies the weighted derivative estimates of `WReg` at exponent `η`. -/
 theorem WReg.smul_const {u : Vel 3 → ℝ} (hu : WReg η u) (v : F) :
     WReg η (fun X => u X • v) :=
   hu.clm ((ContinuousLinearMap.id ℝ ℝ).smulRight v)
 
+/-- If `η ≤ η'` and `u` satisfies the weighted derivative estimates of `WReg` at exponent `η'`,
+then `u` satisfies the weighted derivative estimates of `WReg` at exponent `η`. -/
 theorem WReg.mono {η' : ℝ} (h : η ≤ η') {u : Vel 3 → F} (hu : WReg η' u) : WReg η u := by
   refine ⟨hu.1, fun n => lt_of_le_of_lt (lintegral_mono fun X => ?_) (hu.2 n)⟩
   refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))

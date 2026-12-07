@@ -36,6 +36,7 @@ namespace Background
 variable (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
 
 open PhaseCalc in
+/-- If `f` is jointly smooth, then `freeTransport f` is jointly smooth. -/
 theorem sm_freeTransport_ml {f : PhaseFn} (hf : Sm f) : Sm (freeTransport f) := by
   have e : jt (freeTransport f) = fun p => fderiv ℝ (jt f) p (p.2, 0) := by
     funext p
@@ -45,6 +46,7 @@ theorem sm_freeTransport_ml {f : PhaseFn} (hf : Sm f) : Sm (freeTransport f) := 
   exact (hf.fderiv_right (m := ∞) le_rfl).clm_apply (contDiff_snd.prodMk contDiff_const)
 
 open PhaseCalc in
+/-- If `f` is jointly smooth, then `B'.transport f` is jointly smooth. -/
 theorem sm_transport_ml (B' : Background) {f : PhaseFn} (hf : Sm f) : Sm (B'.transport f) := by
   have e : B'.transport f = fun X V => freeTransport f X V + sc B'.cx B'.cv f X V := by
     funext X V; rw [← SpAux.transport_sub_free B' hf]; ring
@@ -222,6 +224,8 @@ theorem integrable_transport_mul_ml {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegula
   simp only [Pi.add_apply, Pi.sub_apply, hP1, hP2, hP3, hP4, hT]
   ring
 
+/-- If `f` is jointly smooth and `h` is jointly smooth, then `B'.Dab Wt s α β (fun Y W => f Y W +
+h Y W) X V` equals `B'.Dab Wt s α β f X V + B'.Dab Wt s α β h X V`. -/
 theorem Dab_add_ml (B' : Background) (s : ℝ) {f h : PhaseFn} (hf : PhaseCalc.Sm f)
     (hh : PhaseCalc.Sm h) (α β : MI) (X V : Vel 3) :
     B'.Dab Wt s α β (fun Y W => f Y W + h Y W) X V =
@@ -229,12 +233,16 @@ theorem Dab_add_ml (B' : Background) (s : ℝ) {f h : PhaseFn} (hf : PhaseCalc.S
   have e : (fun Y W => f Y W + h Y W) = f + h := rfl
   simp only [Dab, e, PhaseCalc.pdXV_add hf hh, Pi.add_apply]; ring
 
+/-- If `f` is jointly smooth, then `B'.Dab Wt s α β (fun Y W => c * f Y W) X V` equals `c * B'.Dab
+Wt s α β f X V`. -/
 theorem Dab_const_mul_ml (B' : Background) (s : ℝ) {f : PhaseFn} (hf : PhaseCalc.Sm f) (c : ℝ)
     (α β : MI) (X V : Vel 3) :
     B'.Dab Wt s α β (fun Y W => c * f Y W) X V = c * B'.Dab Wt s α β f X V := by
   have e : (fun Y W => c * f Y W) = c • f := rfl
   simp only [Dab, e, PhaseCalc.pdXV_smul hf c, Pi.smul_apply, smul_eq_mul]; ring
 
+/-- `(∑ p ∈ miPairs n, if p.1.abs + p.2.abs = n then |F p| else 0)` is bounded above by `∑ q ∈
+miPairs n, |F q|`. -/
 theorem sum_if_le_sum (n : ℕ) (F : MI × MI → ℝ) :
     (∑ p ∈ miPairs n, if p.1.abs + p.2.abs = n then |F p| else 0) ≤
       ∑ q ∈ miPairs n, |F q| :=

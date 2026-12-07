@@ -51,6 +51,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 /-! ### The macroscopic part in weighted `L²` -/
 
+/-- The norm of `macroBasisL2 i` equals one. -/
 theorem norm_macroBasisL2 (i : HydroIdx 3) : ‖macroBasisL2 i‖ = 1 := by
   have h := inner_macroBasisL2 (d := 3) (by norm_num) i i
   rw [if_pos rfl] at h
@@ -58,6 +59,8 @@ theorem norm_macroBasisL2 (i : HydroIdx 3) : ‖macroBasisL2 i‖ = 1 := by
     rw [← inner_self_eq_norm_sq (𝕜 := ℂ), h]; simp
   nlinarith [norm_nonneg (macroBasisL2 i)]
 
+/-- For almost every `v` with respect to `(volume : Measure (Vel 3))`, the norm of `(macroProjL2 g
+: Vel 3 → ℂ) v` is bounded above by `‖g‖ * ∑ i, |macroBasis 0 1 i v|`. -/
 private theorem ae_norm_macroProjL2_le (g : GaussianVelocitySpace 3) :
     ∀ᵐ v ∂(volume : Measure (Vel 3)), ‖(macroProjL2 g : Vel 3 → ℂ) v‖ ≤
       ‖g‖ * ∑ i, |macroBasis 0 1 i v| := by
@@ -80,16 +83,22 @@ private theorem ae_norm_macroProjL2_le (g : GaussianVelocitySpace 3) :
   calc ‖⟪macroBasisL2 i, g⟫_ℂ‖ ≤ ‖macroBasisL2 i‖ * ‖g‖ := norm_inner_le_norm _ _
     _ = ‖g‖ := by rw [norm_macroBasisL2, one_mul]
 
+/-- `fun v : Vel 3 => (1 + ‖v‖) ^ N * (∑ i, ‖hydroPoly 0 1 i v‖) ^ 2` is continuous and grows at
+most polynomially in velocity. -/
 private theorem polyGrowth_macro_weight (N : ℕ) :
     PolyGrowth fun v : Vel 3 => (1 + ‖v‖) ^ N * (∑ i, ‖hydroPoly 0 1 i v‖) ^ 2 :=
   (((PolyGrowth.const 1).add PolyGrowth.id.norm).pow N).mul
     ((PolyGrowth.sum Finset.univ fun i _ => (polyGrowth_hydroPoly i).norm).pow 2)
 
+/-- `∫⁻ v : Vel 3, ENNReal.ofReal (maxwellian 1 0 1 v * ((1 + ‖v‖) ^ N * (∑ i, ‖hydroPoly 0 1 i
+v‖) ^ 2))` is finite. -/
 private theorem lintegral_macro_weight_ne_top (N : ℕ) :
     ∫⁻ v : Vel 3, ENNReal.ofReal (maxwellian 1 0 1 v *
       ((1 + ‖v‖) ^ N * (∑ i, ‖hydroPoly 0 1 i v‖) ^ 2)) ≠ ⊤ :=
   ((polyGrowth_macro_weight N).integrable_maxwellian_mul one_pos).lintegral_lt_top.ne
 
+/-- `(∑ i, |macroBasis 0 1 i v|) ^ 2` equals `maxwellian 1 0 1 v * (∑ i, ‖hydroPoly 0 1 i v‖) ^
+2`. -/
 private theorem sum_abs_macroBasis_sq (v : Vel 3) :
     (∑ i, |macroBasis 0 1 i v|) ^ 2 = maxwellian 1 0 1 v * (∑ i, ‖hydroPoly 0 1 i v‖) ^ 2 := by
   have hM := maxwellian_nonneg (u := (0 : Vel 3)) zero_le_one zero_le_one v
@@ -252,6 +261,7 @@ theorem exists_complexDirichletForm_mul_le {K : CollisionKernel 3} {s γ : ℝ} 
 The cutoffs `χₙ(v) = χ(v / (n + 1))` of `Landau.cutoff` (`KineticTheory/Landau/CoercivityDensity`):
 smooth, compactly supported, `0 ≤ χₙ ≤ 1`, with uniformly bounded gradients. -/
 
+/-- The absolute value of `Landau.cutoff n v` is bounded above by `1`. -/
 theorem abs_cutoff_le_one (n : ℕ) (v : Vel 3) : |Landau.cutoff n v| ≤ 1 := by
   rw [abs_of_nonneg (Landau.cutoff_nonneg n v)]
   exact Landau.cutoff_le_one n v
@@ -288,10 +298,13 @@ def cutoffL2 (n : ℕ) : GaussianVelocitySpace 3 →L[ℂ] GaussianVelocitySpace
     (Complex.continuous_ofReal.comp (Landau.contDiff_cutoff n).continuous).aestronglyMeasurable
     1 fun v => by rw [Complex.norm_real, Real.norm_eq_abs]; exact abs_cutoff_le_one n v
 
+/-- `(cutoffL2 n f : Vel 3 → ℂ)` agrees with the map `fun v => (Landau.cutoff n v : ℂ) * f v`
+almost everywhere with respect to `volume`. -/
 theorem coeFn_cutoffL2 (n : ℕ) (f : GaussianVelocitySpace 3) :
     (cutoffL2 n f : Vel 3 → ℂ) =ᵐ[volume] fun v => (Landau.cutoff n v : ℂ) * f v :=
   C0Semigroup.coeFn_mulL2 _ _ _ _ f
 
+/-- If `f ∈ schwartzCore 3`, then `cutoffL2 n f` belongs to `schwartzCore 3`. -/
 theorem cutoffL2_mem_schwartzCore (n : ℕ) {f : GaussianVelocitySpace 3}
     (hf : f ∈ schwartzCore 3) : cutoffL2 n f ∈ schwartzCore 3 := by
   obtain ⟨φ, rfl⟩ := mem_schwartzCore.1 hf

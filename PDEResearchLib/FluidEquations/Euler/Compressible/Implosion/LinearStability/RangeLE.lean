@@ -94,6 +94,8 @@ theorem isClosable_of_re_inner_le (A : E →ₗ.[ℂ] E) (hdense : Dense (A.doma
   exact ⟨g.toLinearPMap, (Submodule.toLinearPMap_graph_eq g hg).symm⟩
 
 omit [CompleteSpace E] in
+/-- If `∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2` and `om < lam`, then the
+norm of `(x : E)` is bounded above by `(lam - om)⁻¹ * ‖lam • (x : E) - A x‖`. -/
 theorem norm_le_of_re_inner_le (A : E →ₗ.[ℂ] E) {om : ℝ}
     (hd : ∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2) {lam : ℝ}
     (hlam : om < lam) (x : A.domain) :

@@ -69,6 +69,7 @@ Constants are uniform over the siblings of `B` (all `R₀ ≥ 1`) and `s ≥ 0`.
 structure CollisionYEstimates where
   /-- The coercivity constant `C̄_γ` (Lemma 6.4). -/
   Cγ : ℝ
+  /-- `Cγ` is positive. -/
   Cγ_pos : 0 < Cγ
   /-- BCGJVY Lemma 6.5. -/
   hk_coercive : ∀ (k : ℕ) (η : ℝ), ∃ νk : ℝ, 0 < νk ∧ νk ≤ 1 ∧ ∀ ν, 0 < ν → ν ≤ νk →
@@ -78,7 +79,9 @@ structure CollisionYEstimates where
           Cγ * (B'.YkLamNormSq Q Wt s ν k η (B'.projMacro s g)).toReal
   /-- The decay exponent `η_` of (8.1): `η_ < η̄`, `η̄ − η_ ≤ (1 + ω) r/2`. -/
   etaLow : ℝ
+  /-- `etaLow` is strictly less than `etaBar B.r`. -/
   etaLow_lt : etaLow < etaBar B.r
+  /-- `etaBar B.r - etaLow` is bounded above by `(1 + omega Q.γ B.r) * B.r / 2`. -/
   etaLow_ge : etaBar B.r - etaLow ≤ (1 + omega Q.γ B.r) * B.r / 2
   /-- BCGJVY Theorem 8.1, (8.2a)–(8.2b). -/
   nonlinear : ∀ (ν : ℝ), 0 < ν → ν ≤ 1 → ∀ (k : ℕ) (η η₁ η₂ : ℝ),
@@ -341,6 +344,7 @@ theorem dM_estimate (hQ : TransportAdmissible Q B.r) (η : ℝ) :
 
 /-! ### Helpers for Theorem 6.3 -/
 
+/-- `B.Dab Wt s α β (0 : PhaseFn)` vanishes. -/
 theorem Dab_zero_fn_ml (s : ℝ) (α β : MI) : B.Dab Wt s α β (0 : PhaseFn) = 0 := by
   funext X V; simp [Dab, pdXV_zero_fn_ml]
 
@@ -480,9 +484,11 @@ theorem isPhaseRegular_Dab {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) {
           rw [← hexp L[j.1] (List.getElem_mem _) X]
           ring
 
+/-- If `0 < ν`, then `yCoeff ν k α β` is nonnegative. -/
 theorem yCoeff_nonneg_ml {ν : ℝ} (hν : 0 < ν) (k : ℕ) (α β : MI) : 0 ≤ yCoeff ν k α β :=
   mul_nonneg (zpow_nonneg hν.le _) (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
 
+/-- `q` belongs to `miPairs n` if and only if `q.1.abs + q.2.abs` is bounded above by `n`. -/
 theorem mem_miPairs_iff_ml {q : MI × MI} {n : ℕ} : q ∈ miPairs n ↔ q.1.abs + q.2.abs ≤ n := by
   constructor
   · intro h; exact (Finset.mem_filter.1 h).2
@@ -496,6 +502,7 @@ theorem mem_miPairs_iff_ml {q : MI × MI} {n : ℕ} : q ∈ miPairs n ↔ q.1.ab
     refine Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨(fun i => ⟨q.1 i, h1 i⟩,
       fun i => ⟨q.2 i, h2 i⟩), Finset.mem_univ _, rfl⟩, h⟩
 
+/-- `α.fact` is bounded above by `α.abs.factorial`. -/
 theorem MI.fact_le_factorial_abs (α : MI) : α.fact ≤ α.abs.factorial := by
   unfold MI.fact MI.abs
   rw [Fin.prod_univ_three, Fin.sum_univ_three]

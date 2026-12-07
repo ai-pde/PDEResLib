@@ -13,10 +13,16 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
+/-- Assume `∀ v, 0 ≤ F v`, `F` is measurable, `u` is measurable, and `v` is measurable. Then
+`collisionDifferenceEnergyWith K F v` is bounded above by `2 * (collisionDifferenceEnergyWith K F
+u + collisionDifferenceEnergyWith K F (fun z => v z - u z))`. -/
 private theorem collisionDifferenceEnergyWith_le_twice_add
     (K : CollisionKernel 3) {F u v : V → ℝ} (hF : ∀ v, 0 ≤ F v)
     (hFm : Measurable F) (hu : Measurable u) (hv : Measurable v) :
@@ -52,6 +58,10 @@ private theorem collisionDifferenceEnergyWith_le_twice_add
         lintegral_add_left hA.ennreal_ofReal, ENNReal.ofReal_ofNat]
       rfl
 
+/-- Assume `w` is measurable, `∀ n, Measurable (w' n)`, the map `fun n => eLpNorm (fun v => w' n v
+- w v) 2 volume` converges to `0` at infinity, `b` converges to `B` at infinity, and `∀ n,
+fracDiffENorm volume univ 2 s (w' n) ^ 2 ≤ b n`. Then `fracDiffENorm volume univ 2 s w ^ 2` is
+bounded above by `B`. -/
 private theorem fracDiffENorm_sq_le_limit_bound {s : ℝ} {w : V → ℝ} {w' : ℕ → V → ℝ}
     (hwm : Measurable w) (hw'm : ∀ n, Measurable (w' n))
     (h₂ : Tendsto (fun n => eLpNorm (fun v => w' n v - w v) 2 volume) atTop (𝓝 0))
@@ -78,6 +88,8 @@ private theorem fracDiffENorm_sq_le_limit_bound {s : ℝ} {w : V → ℝ} {w' : 
       show (1 / 2 : ℝ) * 2 = 1 by norm_num, ENNReal.rpow_one]
   exact (pow_le_pow_left' hd 2).trans_eq he
 
+/-- The transported collision estimate controls the Sobolev norm by the collision difference
+energy and the weighted $L^2$ norm. -/
 private theorem transport_collision_sobolev_bound {K : CollisionKernel 3} {s γ : ℝ}
     {F u : V → ℝ} {v : ℕ → V → ℝ} (hF : Measurable F) (hF₀ : ∀ x, 0 ≤ F x)
     (hu : Measurable u) (hv : ∀ n, Measurable (v n))

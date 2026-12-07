@@ -44,6 +44,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### The dilated kernels `ψ_k(x) = 2^{kd} ψ(2^k x)` -/
 
+/-- `(2 : ℝ) ^ k` is nonzero. -/
 theorem two_zpow_ne_zero (k : ℤ) : ((2 : ℝ) ^ k) ≠ 0 :=
   _root_.GraduateBatchB273.Library.LittlewoodPaleySquare.two_zpow_ne_zero k
 
@@ -53,6 +54,8 @@ def dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) : 𝓢(V, ℂ) :=
     (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) •
         FourierSchwartz.dilate ((2 : ℝ) ^ k) (two_zpow_ne_zero k) ψ)
 
+/-- `dilatedKernel ψ k x` equals `(((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k
+• x)`. -/
 @[simp] theorem dilatedKernel_apply (ψ : 𝓢(V, ℂ)) (k : ℤ) (x : V) :
     dilatedKernel ψ k x = (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k • x) :=
   _root_.GraduateBatchB273.Library.LittlewoodPaleySquare.dilatedKernel_apply ψ k x
@@ -70,8 +73,13 @@ def proj (ψ : 𝓢(V, ℂ)) (k : ℤ) (f : V → ℂ) (x : V) : ℂ :=
 Schwartz function with annular Fourier support `{r₁ ≤ |ξ| ≤ r₂}`, `0 < r₁ < r₂`, and the dilated
 symbols form a partition of unity `Σ_k ψ̂(2^{-k} ξ) = 1` on `ξ ≠ 0`. -/
 structure IsSmoothDecomposition (ψ : 𝓢(V, ℂ)) : Prop where
+  /-- `ψ` is nonzero. -/
   ne_zero : toolkit_field% (@_root_.GraduateBatchB273.Library.LittlewoodPaleySquare.IsSmoothDecomposition.mk V _ _ _ _ _ ψ)
+  /-- The Fourier transform of `ψ` vanishes outside a closed annulus with strictly positive inner
+  radius. -/
   annular : toolkit_field% (@_root_.GraduateBatchB273.Library.LittlewoodPaleySquare.IsSmoothDecomposition.mk V _ _ _ _ _ ψ ne_zero)
+  /-- For every `ξ : V`, if `ξ` is nonzero, then `(fun k : ℤ => 𝓕 (ψ : V → ℂ) ((2 : ℝ) ^ (-k) •
+  ξ))` has sum `1`. -/
   partition : toolkit_field% (@_root_.GraduateBatchB273.Library.LittlewoodPaleySquare.IsSmoothDecomposition.mk V _ _ _ _ _ ψ ne_zero annular)
 
 namespace IsSmoothDecomposition

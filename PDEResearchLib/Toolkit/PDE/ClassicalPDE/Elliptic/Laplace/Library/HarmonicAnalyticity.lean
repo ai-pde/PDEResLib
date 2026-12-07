@@ -220,13 +220,16 @@ noncomputable def reflect : EN m ≃ₗᵢ[ℝ] EN m :=
   LinearIsometryEquiv.withLpProdCongr 2 (LinearIsometryEquiv.refl ℝ (EM m))
     (LinearIsometryEquiv.neg ℝ)
 
+/-- `reflect x` equals `WithLp.toLp 2 (x.fst, -x.snd)`. -/
 lemma reflect_apply (x : EN m) : reflect x = WithLp.toLp 2 (x.fst, -x.snd) := by
   rw [reflect, LinearIsometryEquiv.withLpProdCongr_apply]
   rfl
 
+/-- `(reflect x).snd` equals `-x.snd`. -/
 @[simp] lemma reflect_snd (x : EN m) : (reflect x).snd = -x.snd := by
   rw [reflect_apply]; rfl
 
+/-- `reflect` is an involution. -/
 @[simp] lemma reflect_reflect (x : EN m) : reflect (reflect x) = x := by
   rw [reflect_apply, reflect_apply]
   simp only [WithLp.toLp_fst, WithLp.toLp_snd, neg_neg]
@@ -235,6 +238,7 @@ lemma reflect_apply (x : EN m) : reflect x = WithLp.toLp 2 (x.fst, -x.snd) := by
 /-- The vertical unit vector `e_n = (0, 1)`. -/
 noncomputable def vert : EN m := WithLp.toLp 2 ((0 : EM m), (1 : ℝ))
 
+/-- `(vert : EN m).snd` equals one. -/
 @[simp] lemma vert_snd : (vert : EN m).snd = 1 := rfl
 
 /-- The last coordinate as a continuous linear map has derivative `sndL`. -/

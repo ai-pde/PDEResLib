@@ -14,10 +14,15 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Local notation for `V × V`. -/
 local notation "P" => V × V
+/-- Local notation for `P × sphere (0 : V) 1`. -/
 local notation "Z" => P × sphere (0 : V) 1
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : V => Real.sqrt (stdMaxwellian 3 v)
 
 /-- The tested commutator `⟨W^ℓ Γ(f,g) - Γ(f,W^ℓ g), h⟩`. -/

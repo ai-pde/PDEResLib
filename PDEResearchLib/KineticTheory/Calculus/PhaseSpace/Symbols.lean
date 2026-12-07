@@ -140,14 +140,19 @@ variable {dx dv : ℕ} {ι : Type*}
 def rs (f : PhaseFun dx dv) (X : Vel dx) (V : Vel dv) (a b : ℝ) : Vel dx × Vel dv → ℝ :=
   fun q => f (X + a • q.1) (V + b • q.2)
 
+/-- `rs f X V a b` equals `jt (resc X V a b f)`. -/
 theorem rs_eq (f : PhaseFun dx dv) (X : Vel dx) (V : Vel dv) (a b : ℝ) :
     rs f X V a b = jt (resc X V a b f) := rfl
 
+/-- `rs f X V a b 0` equals `f X V`. -/
 @[simp] theorem rs_zero (f : PhaseFun dx dv) (X : Vel dx) (V : Vel dv) (a b : ℝ) :
     rs f X V a b 0 = f X V := by simp [rs]
 
+/-- `Lr a b q` equals `(a • q.1, b • q.2)`. -/
 theorem Lr_apply (a b : ℝ) (q : Vel dx × Vel dv) : Lr a b q = (a • q.1, b • q.2) := rfl
 
+/-- Assume `0 ≤ c`, `|s| ≤ c`, and `|t| ≤ c`. Then the norm of `(Lr s t : Vel dx × Vel dv →L[ℝ]
+Vel dx × Vel dv)` is bounded above by `c`. -/
 theorem norm_Lr_le {s t c : ℝ} (hc : 0 ≤ c) (hs : |s| ≤ c) (ht : |t| ≤ c) :
     ‖(Lr s t : Vel dx × Vel dv →L[ℝ] Vel dx × Vel dv)‖ ≤ c := by
   refine ContinuousLinearMap.opNorm_le_bound _ hc fun q => ?_
@@ -178,13 +183,19 @@ theorem rs_add (f : PhaseFun dx dv) (X : Vel dx) (V : Vel dv) {a b a' b' : ℝ} 
 rescalings `rs (f j) X V (a j X V) (b j X V)` have derivatives of order `≤ n` at `0` bounded by
 `K_n · m j X V`. -/
 structure IsSymbol (P : ι → Prop) (a b m f : ι → PhaseFun dx dv) : Prop where
+  /-- For every `j`, if `P j`, then `f j` is jointly smooth. -/
   smooth : ∀ j, P j → Sm (f j)
+  /-- At each derivative order, the rescaled fields satisfy the `BDn.BD` bound with a common
+  constant times the amplitude `m j X V` for all indices satisfying `P`. -/
   bd : ∀ n : ℕ, ∃ K : ℝ, 0 ≤ K ∧ ∀ j, P j → ∀ X V,
     BDn.BD n (K * m j X V) (rs (f j) X V (a j X V) (b j X V))
 
 /-- **Log-symbols**: only the derivatives of order `≥ 1` are controlled (by `K m`). -/
 structure IsDSymbol (P : ι → Prop) (a b m f : ι → PhaseFun dx dv) : Prop where
+  /-- For every `j`, if `P j`, then `f j` is jointly smooth. -/
   smooth : ∀ j, P j → Sm (f j)
+  /-- At each derivative order, the rescaled increment from `f j X V` satisfies the `BDn.BD` bound
+  with a common constant times `m j X V` for all indices satisfying `P`. -/
   bd : ∀ n : ℕ, ∃ K : ℝ, 0 ≤ K ∧ ∀ j, P j → ∀ X V,
     BDn.BD n (K * m j X V) (fun q => rs (f j) X V (a j X V) (b j X V) q - f j X V)
 
@@ -208,6 +219,9 @@ theorem value_le (h : IsSymbol P a b m f) :
   have := (hb j hj X V).2 0 le_rfl
   rwa [norm_iteratedFDeriv_zero, rs_zero, Real.norm_eq_abs] at this
 
+/-- Assume `f` is a symbol of order `m` at scales `a` and `b`, uniformly on `P` and `∀ j, P j → ∀
+X V, f j X V = f' j X V`. Then `f'` is a symbol of order `m` at scales `a` and `b`, uniformly on
+`P`. -/
 theorem congr (h : IsSymbol P a b m f) {f' : ι → PhaseFun dx dv}
     (e : ∀ j, P j → ∀ X V, f j X V = f' j X V) : IsSymbol P a b m f' := by
   have e' : ∀ j, P j → f j = f' j := fun j hj => funext fun X => funext fun V => e j hj X V
@@ -215,6 +229,9 @@ theorem congr (h : IsSymbol P a b m f) {f' : ι → PhaseFun dx dv}
   obtain ⟨K, hK, hb⟩ := h.bd n
   exact ⟨K, hK, fun j hj X V => e' j hj ▸ hb j hj X V⟩
 
+/-- Assume `f` is a symbol of order `m` at scales `a` and `b`, uniformly on `P` and `∀ j, P j → ∀
+X V, m j X V = m' j X V`. Then `f` is a symbol of order `m'` at scales `a` and `b`, uniformly on
+`P`. -/
 theorem congr_order (h : IsSymbol P a b m f) (e : ∀ j, P j → ∀ X V, m j X V = m' j X V) :
     IsSymbol P a b m' f := by
   refine ⟨h.smooth, fun n => ?_⟩
@@ -253,6 +270,9 @@ theorem normalized (h : IsSymbol P a b m f) (hm : ∀ j, P j → ∀ X V, 0 < m 
   rwa [abs_of_pos (inv_pos.2 (hm j hj X V)), mul_comm K, inv_mul_cancel_left₀
     (hm j hj X V).ne'] at this
 
+/-- Assume `f` is a symbol of order `m` at scales `a` and `b`, uniformly on `P` and `g` is a
+symbol of order `m` at scales `a` and `b`, uniformly on `P`. Then `fun j X V => f j X V + g j X V`
+is a symbol of order `m` at scales `a` and `b`, uniformly on `P`. -/
 theorem add (hf : IsSymbol P a b m f) (hg : IsSymbol P a b m g) :
     IsSymbol P a b m (fun j X V => f j X V + g j X V) := by
   refine ⟨fun j hj => (hf.smooth j hj).add (hg.smooth j hj), fun n => ?_⟩
@@ -261,6 +281,8 @@ theorem add (hf : IsSymbol P a b m f) (hg : IsSymbol P a b m g) :
   refine ⟨K₁ + K₂, add_nonneg hK₁ hK₂, fun j hj X V => ?_⟩
   rw [add_mul]; exact (h₁ j hj X V).add (h₂ j hj X V)
 
+/-- If `f` is a symbol of order `m` at scales `a` and `b`, uniformly on `P`, then `fun j X V => c
+* f j X V` is a symbol of order `m` at scales `a` and `b`, uniformly on `P`. -/
 theorem const_mul (h : IsSymbol P a b m f) (c : ℝ) :
     IsSymbol P a b m (fun j X V => c * f j X V) := by
   refine ⟨fun j hj => (h.smooth j hj).const_smul c, fun n => ?_⟩
@@ -268,9 +290,14 @@ theorem const_mul (h : IsSymbol P a b m f) (c : ℝ) :
   refine ⟨|c| * K, mul_nonneg (abs_nonneg c) hK, fun j hj X V => ?_⟩
   rw [mul_assoc]; exact (hb j hj X V).const_smul c
 
+/-- If `f` is a symbol of order `m` at scales `a` and `b`, uniformly on `P`, then `fun j X V => -f
+j X V` is a symbol of order `m` at scales `a` and `b`, uniformly on `P`. -/
 theorem neg (h : IsSymbol P a b m f) : IsSymbol P a b m (fun j X V => -f j X V) :=
   (h.const_mul (-1)).congr fun _ _ _ _ => by ring
 
+/-- Assume `f` is a symbol of order `m` at scales `a` and `b`, uniformly on `P` and `g` is a
+symbol of order `m` at scales `a` and `b`, uniformly on `P`. Then `fun j X V => f j X V - g j X V`
+is a symbol of order `m` at scales `a` and `b`, uniformly on `P`. -/
 theorem sub (hf : IsSymbol P a b m f) (hg : IsSymbol P a b m g) :
     IsSymbol P a b m (fun j X V => f j X V - g j X V) :=
   (hf.add hg.neg).congr fun _ _ _ _ => by ring
@@ -285,6 +312,10 @@ theorem mul {m₁ m₂ : ι → PhaseFun dx dv} (hf : IsSymbol P a b m₁ f) (hg
   have := (h₁ j hj X V).mul (h₂ j hj X V)
   exact this.mono (le_of_eq (by ring))
 
+/-- Assume `f` is a symbol of order `m` at scales `a` and `b`, uniformly on `P` and `fun _ _ _ =>
+1` is a symbol of order `fun _ _ _ => 1` at scales `a` and `b`, uniformly on `P`. Then `fun j X V
+=> f j X V ^ k` is a symbol of order `fun j X V => m j X V ^ k` at scales `a` and `b`, uniformly
+on `P`. -/
 theorem pow (h : IsSymbol P a b m f) (k : ℕ) (h1 : IsSymbol P a b (fun _ _ _ => 1)
     (fun _ _ _ => 1)) :
     IsSymbol P a b (fun j X V => m j X V ^ k) (fun j X V => f j X V ^ k) := by
@@ -313,6 +344,8 @@ theorem IsSymbol.pow' (h : IsSymbol P a b m f) (k : ℕ) :
     IsSymbol P a b (fun j X V => m j X V ^ k) (fun j X V => f j X V ^ k) :=
   h.pow k (isSymbol_const 1)
 
+/-- If `∀ k ∈ s, IsSymbol P a b m (F k)`, then `(fun j X V => ∑ k ∈ s, F k j X V)` is a symbol of
+order `m` at scales `a` and `b`, uniformly on `P`. -/
 theorem IsSymbol.sum {κ : Type*} (s : Finset κ) {F : κ → ι → PhaseFun dx dv}
     (h : ∀ k ∈ s, IsSymbol P a b m (F k)) :
     IsSymbol P a b m (fun j X V => ∑ k ∈ s, F k j X V) := by
@@ -406,9 +439,11 @@ theorem rs_dd {f : PhaseFun dx dv} (hf : Sm f) (X : Vel dx) (V : Vel dv) (a b : 
   rw [rs, eq_inv_mul_iff_mul_eq₀ hc, ← h2]
   rfl
 
+/-- The norm of `(eX i : Vel dx × Vel dv)` is bounded above by `1`. -/
 theorem norm_eX_le (i : Fin dx) : ‖(eX i : Vel dx × Vel dv)‖ ≤ 1 := by
   simp [eX, Prod.norm_def]
 
+/-- The norm of `(eV i : Vel dx × Vel dv)` is bounded above by `1`. -/
 theorem norm_eV_le (i : Fin dv) : ‖(eV i : Vel dx × Vel dv)‖ ≤ 1 := by
   simp [eV, Prod.norm_def]
 
@@ -461,6 +496,7 @@ theorem IsSymbol.scale_mono (h : IsSymbol P a b m f) {a' b' : ι → PhaseFun dx
 
 /-! ### Composition -/
 
+/-- `(fun y : ℝ => y ^ p)` is smooth on `Set.Ioi 0`. -/
 theorem contDiffOn_rpow_Ioi (p : ℝ) : ContDiffOn ℝ ∞ (fun y : ℝ => y ^ p) (Set.Ioi 0) :=
   fun _ hy => (Real.contDiffAt_rpow_const_of_ne (ne_of_gt hy)).contDiffWithinAt
 
@@ -492,11 +528,17 @@ theorem IsSymbol.rpow (h : IsSymbol P a b f f) (hpos : ∀ j, P j → ∀ X V, 0
   rw [Real.mul_rpow (inv_pos.2 hf).le hq.le, Real.inv_rpow hf.le, ← mul_assoc,
     mul_inv_cancel₀ (Real.rpow_pos_of_pos hf p).ne', one_mul]
 
+/-- Assume `f` is a symbol of order `f` at scales `a` and `b`, uniformly on `P` and `∀ j, P j → ∀
+X V, 0 < f j X V`. Then `fun j X V => (f j X V)⁻¹` is a symbol of order `fun j X V => (f j X V)⁻¹`
+at scales `a` and `b`, uniformly on `P`. -/
 theorem IsSymbol.inv (h : IsSymbol P a b f f) (hpos : ∀ j, P j → ∀ X V, 0 < f j X V) :
     IsSymbol P a b (fun j X V => (f j X V)⁻¹) (fun j X V => (f j X V)⁻¹) :=
   ((h.rpow hpos (-1)).congr fun _ _ _ _ => Real.rpow_neg_one _).congr_order
     fun _ _ _ _ => Real.rpow_neg_one _
 
+/-- Assume `f` is a symbol of order `f` at scales `a` and `b`, uniformly on `P` and `∀ j, P j → ∀
+X V, 0 < f j X V`. Then `fun j X V => √(f j X V)` is a symbol of order `fun j X V => √(f j X V)`
+at scales `a` and `b`, uniformly on `P`. -/
 theorem IsSymbol.sqrt (h : IsSymbol P a b f f) (hpos : ∀ j, P j → ∀ X V, 0 < f j X V) :
     IsSymbol P a b (fun j X V => √(f j X V)) (fun j X V => √(f j X V)) :=
   ((h.rpow hpos (1 / 2)).congr fun _ _ _ _ => (Real.sqrt_eq_rpow _).symm).congr_order
@@ -506,6 +548,10 @@ theorem IsSymbol.sqrt (h : IsSymbol P a b f f) (hpos : ∀ j, P j → ∀ X V, 0
 
 namespace IsDSymbol
 
+/-- Assume the positive-order derivatives of `f` satisfy the symbol bounds of order `m` at scales
+`a` and `b`, uniformly on `P` and `∀ j, P j → ∀ X V, f j X V = f' j X V`. Then the positive-order
+derivatives of `f'` satisfy the symbol bounds of order `m` at scales `a` and `b`, uniformly on
+`P`. -/
 theorem congr (h : IsDSymbol P a b m f) {f' : ι → PhaseFun dx dv}
     (e : ∀ j, P j → ∀ X V, f j X V = f' j X V) : IsDSymbol P a b m f' := by
   have e' : ∀ j, P j → f j = f' j := fun j hj => funext fun X => funext fun V => e j hj X V
@@ -513,6 +559,10 @@ theorem congr (h : IsDSymbol P a b m f) {f' : ι → PhaseFun dx dv}
   obtain ⟨K, hK, hb⟩ := h.bd n
   exact ⟨K, hK, fun j hj X V => e' j hj ▸ hb j hj X V⟩
 
+/-- Assume the positive-order derivatives of `f` satisfy the symbol bounds of order `m` at scales
+`a` and `b`, uniformly on `P`, `0 ≤ C`, and `∀ j, P j → ∀ X V, m j X V ≤ C * m' j X V`. Then the
+positive-order derivatives of `f` satisfy the symbol bounds of order `m'` at scales `a` and `b`,
+uniformly on `P`. -/
 theorem mono (h : IsDSymbol P a b m f) {C : ℝ} (hC : 0 ≤ C)
     (hm : ∀ j, P j → ∀ X V, m j X V ≤ C * m' j X V) : IsDSymbol P a b m' f := by
   refine ⟨h.smooth, fun n => ?_⟩
@@ -520,6 +570,8 @@ theorem mono (h : IsDSymbol P a b m f) {C : ℝ} (hC : 0 ≤ C)
   refine ⟨K * C, mul_nonneg hK hC, fun j hj X V => (hb j hj X V).mono ?_⟩
   rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (hm j hj X V) hK
 
+/-- Adding two log-symbols of the same order preserves the bounds on positive-order derivatives.
+-/
 theorem add (hf : IsDSymbol P a b m f) (hg : IsDSymbol P a b m g) :
     IsDSymbol P a b m (fun j X V => f j X V + g j X V) := by
   refine ⟨fun j hj => (hf.smooth j hj).add (hg.smooth j hj), fun n => ?_⟩
@@ -529,6 +581,9 @@ theorem add (hf : IsDSymbol P a b m f) (hg : IsDSymbol P a b m g) :
   rw [add_mul]
   exact ((h₁ j hj X V).add (h₂ j hj X V)).congr (funext fun q => by simp only [rs]; ring)
 
+/-- Assume the positive-order derivatives of `f` satisfy the symbol bounds of order `m` at scales
+`a` and `b`, uniformly on `P`. Then the positive-order derivatives of `fun j X V => c * f j X V`
+satisfy the symbol bounds of order `m` at scales `a` and `b`, uniformly on `P`. -/
 theorem const_mul (h : IsDSymbol P a b m f) (c : ℝ) :
     IsDSymbol P a b m (fun j X V => c * f j X V) := by
   refine ⟨fun j hj => (h.smooth j hj).const_smul c, fun n => ?_⟩
@@ -537,6 +592,9 @@ theorem const_mul (h : IsDSymbol P a b m f) (c : ℝ) :
   rw [mul_assoc]
   exact ((hb j hj X V).const_smul c).congr (funext fun q => by simp only [rs, smul_eq_mul]; ring)
 
+/-- If `∀ k ∈ s, IsDSymbol P a b m (F k)`, then the positive-order derivatives of `(fun j X V => ∑
+k ∈ s, F k j X V)` satisfy the symbol bounds of order `m` at scales `a` and `b`, uniformly on `P`.
+-/
 theorem sum {κ : Type*} (s : Finset κ) {F : κ → ι → PhaseFun dx dv}
     (h : ∀ k ∈ s, IsDSymbol P a b m (F k)) :
     IsDSymbol P a b m (fun j X V => ∑ k ∈ s, F k j X V) := by
@@ -642,9 +700,13 @@ theorem IsSymbol.toD (h : IsSymbol P a b m f) : IsDSymbol P a b m f := by
 /-- **Admissible weights**: positive scales, nonnegative order, and slow variation on the boxes
 `{(X + a Y, V + b W) : ‖(Y, W)‖ ≤ 1}`: `a ≤ C a'`, `b ≤ C b'`, `m' ≤ C m` at the moved point. -/
 structure ScaleWeights (P : ι → Prop) (a b m : ι → PhaseFun dx dv) : Prop where
+  /-- For every `j`, if `P j`, then for every `X V`, `a j X V` is positive. -/
   a_pos : ∀ j, P j → ∀ X V, 0 < a j X V
+  /-- For every `j`, if `P j`, then for every `X V`, `b j X V` is positive. -/
   b_pos : ∀ j, P j → ∀ X V, 0 < b j X V
+  /-- For every `j`, if `P j`, then for every `X V`, `m j X V` is nonnegative. -/
   m_nonneg : ∀ j, P j → ∀ X V, 0 ≤ m j X V
+  /-- The order function varies by a bounded factor on the prescribed rescaled neighborhood. -/
   slow : ∃ C, 1 ≤ C ∧ ∀ j, P j → ∀ X V (q : Vel dx × Vel dv), ‖q‖ ≤ 1 →
     a j X V ≤ C * a j (X + a j X V • q.1) (V + b j X V • q.2) ∧
     b j X V ≤ C * b j (X + a j X V • q.1) (V + b j X V • q.2) ∧

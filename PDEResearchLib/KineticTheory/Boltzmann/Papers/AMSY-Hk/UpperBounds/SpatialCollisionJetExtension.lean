@@ -14,12 +14,17 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
 
 variable {m₀ : ℝ≥0}
 
+/-- If `θ ≤ 1`, then `(f.interpolatedDerivativeCoeff hθ a n).toDistribution` equals `a.symbol n •
+(phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.component none)).toDistribution`. -/
 private theorem toDistribution_interpolatedDerivativeCoeff {s k θ : ℝ}
     (f : WeightedJet s m₀ k) (hθ : θ ≤ 1) (a : SpatialDerivative) (n : Λ) :
     (f.interpolatedDerivativeCoeff hθ a n).toDistribution = a.symbol n •
@@ -28,6 +33,8 @@ private theorem toDistribution_interpolatedDerivativeCoeff {s k θ : ℝ}
     WeightedBesselPotentialSpace.toDistribution_smul,
     WeightedBesselPotentialSpace.toDistribution_inclusionWeight]
 
+/-- Assume `s ≤ t`, `w ≤ v`, and `u.toDistribution = z.toDistribution`. Then
+`spatialCollisionWeakInclusion hst hwv u` equals `z`. -/
 private theorem inclusion_eq_of_toDistribution_eq {s t w v : ℝ}
     (hst : s ≤ t) (hwv : w ≤ v) (u : H t v 2) (z : H s w 2)
     (h : u.toDistribution = z.toDistribution) :
@@ -35,6 +42,8 @@ private theorem inclusion_eq_of_toDistribution_eq {s t w v : ℝ}
   apply WeightedBesselPotentialSpace.toDistribution_injective
   rw [toDistribution_spatialCollisionWeakInclusion, h]
 
+/-- If `v = w`, then the norm of `spatialCollisionWeakInclusion le_rfl he.symm.le u` equals the
+norm of `u`. -/
 private theorem norm_inclusion_eq_of_weight_eq {s v w : ℝ} (he : v = w) (u : H s v 2) :
     ‖spatialCollisionWeakInclusion le_rfl he.symm.le u‖ = ‖u‖ := by
   subst w
@@ -266,6 +275,8 @@ theorem exists_spatial_collision_commutator_le {K : CollisionKernel 3}
   ring
 
 set_option maxHeartbeats 800000 in
+/-- On finitely supported Schwartz data the three collision slots are represented by the
+corresponding velocity modes and the Fourier differentiation symbol. -/
 private theorem spatialCollisionJetModes_ofSchwartz {s γ k : ℝ}
     (hm : 4 * s < (m₀ : ℝ)) (hs : 0 < s) (a b c : SpatialDerivative)
     {f g h : WeightedJet s m₀ (k + γ / 2)} {F G J : Λ → 𝓢(V, ℂ)}
@@ -354,11 +365,15 @@ namespace KineticTheory.Boltzmann.AMSY
 open PDEResLib NonCutoff
 open scoped NNReal SchwartzMap
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
 
 set_option synthInstance.maxHeartbeats 120000 in
+/-- The contraction coefficient included at the velocity weight used in the collision pairing. -/
 private def contractionCoeff {s k w : ℝ} {m₀ : ℝ≥0}
     (hw : w = k - 2 * (m₀ : ℝ)) (a : SpatialDerivative)
     (f : WeightedJet s m₀ k) (n : Λ) : H s w 2 :=
@@ -366,6 +381,8 @@ private def contractionCoeff {s k w : ℝ} {m₀ : ℝ≥0}
     (by rw [interpolatedJetWeight_eq, hw, mul_zero, add_zero])
     (f.interpolatedDerivativeCoeff (θ := 0) (by norm_num) a n)
 
+/-- The contraction coefficient and the interpolated derivative coefficient at parameter zero have
+the same norm. -/
 private theorem norm_contractionCoeff {s k w : ℝ} {m₀ : ℝ≥0}
     (hw : w = k - 2 * (m₀ : ℝ)) (a : SpatialDerivative)
     (f : WeightedJet s m₀ k) (n : Λ) :
@@ -375,6 +392,9 @@ private theorem norm_contractionCoeff {s k w : ℝ} {m₀ : ℝ≥0}
   rw [interpolatedJetWeight_eq, hw, mul_zero, add_zero]
 
 set_option synthInstance.maxHeartbeats 120000 in
+/-- Assume `0 ≤ s`, `w ≤ v`, `w = k - 2 * (m₀ : ℝ)`, `v = k' - 2 * (m₀ : ℝ)`, and `f.SameTopCoeffs
+F`. Then `spatialCollisionWeakInclusion hs hvw (contractionCoeff hv a F n)` equals
+`contractionCoeff hw a f n`. -/
 private theorem contractionCoeff_inclusion_eq {s k k' w v : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hvw : w ≤ v)
     (hw : w = k - 2 * (m₀ : ℝ)) (hv : v = k' - 2 * (m₀ : ℝ))
@@ -386,6 +406,9 @@ private theorem contractionCoeff_inclusion_eq {s k k' w v : ℝ} {m₀ : ℝ≥0
   simp only [contractionCoeff, toDistribution_spatialCollisionWeakInclusion,
     toDistribution_interpolatedDerivativeCoeff, hF n]
 
+/-- Assume `0 ≤ A`, `0 ≤ C`, `U` is summable, `Z` is summable, `(∑' p, U p) ≤ M`, `(∑' p, Z p) ≤
+N`, and `∀ p, ‖P p‖ ≤ A * (C * U p + Z p)`. Then the map `fun p => ‖P p‖` is summable and the norm
+of `∑' p, P p` is bounded above by `A * (C * M + N)`. -/
 private theorem bound_contraction_pair_sum {P : Λ × Λ → ℂ} {U Z : Λ × Λ → ℝ}
     {A C M N : ℝ} (hA : 0 ≤ A) (hC : 0 ≤ C)
     (hU : Summable U) (hV : Summable Z) (hu : (∑' p, U p) ≤ M) (hv : (∑' p, Z p) ≤ N)
@@ -412,6 +435,8 @@ def secondIterationCollisionTerm {s γ k : ℝ} {m₀ : ℝ≥0}
   Q (contractionCoeff hd a F p.1) (contractionCoeff he b G p.2)
     (contractionCoeff hd c h (p.1 + p.2))
 
+/-- Assume `0 ≤ A`, `0 ≤ x`, `0 ≤ z`, and `D ≤ C * y`. Then `A * (x * (D + y) + R) * z` is bounded
+above by `A * ((C + 1) * (x * y * z) + R * z)`. -/
 private theorem second_iteration_profile_arithmetic {A C x y z R D : ℝ}
     (hA : 0 ≤ A) (hx : 0 ≤ x) (hz : 0 ≤ z) (hD : D ≤ C * y) :
     A * (x * (D + y) + R) * z ≤ A * ((C + 1) * (x * y * z) + R * z) := by

@@ -17,12 +17,17 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 650000 in
+/-- The collision moment against the Maxwellian is additive under subtraction of perturbations. -/
 private theorem polynomial_maxwellian_moment_sub {K : CollisionKernel 3}
     {s γ k : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin) (hs : s < 1)
@@ -38,6 +43,8 @@ private theorem polynomial_maxwellian_moment_sub {K : CollisionKernel 3}
     (hL (z.component none)).2
   rw [← he, ← he, ← he, map_sub, map_sub]
 
+/-- `(∑ n ∈ A, (x n + y n)) + (∑ n ∈ A, (z n - y n)) - M * (∑ n ∈ A, d n) + F` equals `(∑ n ∈ A,
+(x n - (M * d n - z n))) + F`. -/
 private theorem polynomial_residual_sum {ι : Type*} (A : Finset ι) (x y z d : ι → ℝ)
     (M F : ℝ) :
     (∑ n ∈ A, (x n + y n)) + (∑ n ∈ A, (z n - y n)) - M * (∑ n ∈ A, d n) + F =

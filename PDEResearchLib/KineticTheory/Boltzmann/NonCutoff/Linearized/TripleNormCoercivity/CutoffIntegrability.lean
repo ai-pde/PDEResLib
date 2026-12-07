@@ -12,7 +12,9 @@ noncomputable section
 namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
 
 /-- The truncated angular factor has finite mass on the sphere, uniformly in the
@@ -36,6 +38,8 @@ private theorem HasAngularTailBound.exists_lintegral_sphere_angularTruncation_le
     simpa only [real_inner_smul_left, div_eq_inv_mul] using
       h.lintegral_sphere_angularTruncation_le hd he hε
 
+/-- The squared perturbation test is integrable against the angularly truncated collision measure
+under the weighted integrability hypotheses. -/
 private theorem integrable_test_sq_angularTruncation
     {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hd : 2 ≤ d) (hγ : -(d : ℝ) < γ) (hk : Measurable K.kin)
@@ -98,6 +102,9 @@ private theorem integrable_test_sq_angularTruncation
   refine (mul_le_mul_left (hconv v) _).trans_eq ?_
   rw [mul_assoc, ← ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]
 
+/-- Assume `f` is measurable, `g` is measurable, `fun x => f x ^ 2` is integrable with respect to
+`μ`, and `fun x => g x ^ 2` is integrable with respect to `μ`. Then `fun x => f x * g x` is
+integrable with respect to `μ`. -/
 private theorem integrable_mixed_of_integrable_sq {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {f g : α → ℝ} (hf : Measurable f) (hg : Measurable g)
     (hF : Integrable (fun x => f x ^ 2) μ) (hG : Integrable (fun x => g x ^ 2) μ) :

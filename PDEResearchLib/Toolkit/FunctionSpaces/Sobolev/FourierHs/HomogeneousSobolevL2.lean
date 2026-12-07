@@ -47,6 +47,7 @@ def homWeight (s : ℝ) (ξ : V) : ℝ≥0∞ := ‖ξ‖ₑ ^ (2 * s)
 /-! ### Measurability -/
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [BorelSpace V] in
+/-- `(fun ξ : V => homWeight s ξ)` is measurable. -/
 theorem measurable_homWeight [OpensMeasurableSpace V] (s : ℝ) :
     Measurable (fun ξ : V => homWeight s ξ) := by
   unfold homWeight

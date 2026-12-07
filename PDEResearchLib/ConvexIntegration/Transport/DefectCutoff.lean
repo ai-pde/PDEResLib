@@ -30,25 +30,38 @@ variable {d : ℕ}
 structure DefectCutoff (R₀ : ℝ → (Fin d → ℝ) → Fin d → ℝ) (δ : ℝ) where
   /-- the cutoff -/
   ψ : ℝ → ℝ
+  /-- `ψ` is smooth. -/
   smooth : ContDiff ℝ ∞ ψ
+  /-- For every `t`, `ψ t` is nonnegative. -/
   nonneg : ∀ t, 0 ≤ ψ t
+  /-- For every `t`, `ψ t` is bounded above by `1`. -/
   le_one : ∀ t, ψ t ≤ 1
   /-- the lower bound of the defect where the perturbation is active -/
   m : ℝ
+  /-- `m` is positive. -/
   m_pos : 0 < m
+  /-- For every `t`, if `ψ t` is nonzero, then `m` is bounded above by `(eLpNorm (R₀ t) 1 (vol
+  (Fin d))).toReal`. -/
   lower : ∀ t, ψ t ≠ 0 → m ≤ (eLpNorm (R₀ t) 1 (vol (Fin d))).toReal
+  /-- For every `t`, if `ψ t` differs from `1`, then `(eLpNorm (R₀ t) 1 (vol (Fin d))).toReal` is
+  bounded above by `δ / 4`. -/
   upper : ∀ t, ψ t ≠ 1 → (eLpNorm (R₀ t) 1 (vol (Fin d))).toReal ≤ δ / 4
+  /-- For every `t`, if `R₀ t` vanishes, then eventually along `𝓝 t` in the variable `s`, `ψ s`
+  vanishes. -/
   eventually_zero : ∀ t, R₀ t = 0 → ∀ᶠ s in 𝓝 t, ψ s = 0
 
 namespace DefectCutoff
 
 variable {R₀ : ℝ → (Fin d → ℝ) → Fin d → ℝ} {δ : ℝ} (ψ : DefectCutoff R₀ δ)
 
+/-- If `R₀ t = 0`, then `ψ.ψ t` vanishes. -/
 theorem eq_zero_of_R₀ {t : ℝ} (h : R₀ t = 0) : ψ.ψ t = 0 := (ψ.eventually_zero t h).self_of_nhds
 
+/-- If `R₀ t = 0`, then the derivative of `ψ.ψ` at `t` vanishes. -/
 theorem deriv_eq_zero_of_R₀ {t : ℝ} (h : R₀ t = 0) : deriv ψ.ψ t = 0 := by
   rw [Filter.EventuallyEq.deriv_eq (ψ.eventually_zero t h), deriv_const]
 
+/-- The absolute value of `ψ.ψ t` is bounded above by `1`. -/
 theorem abs_le_one (t : ℝ) : |ψ.ψ t| ≤ 1 := abs_le.2 ⟨by linarith [ψ.nonneg t], ψ.le_one t⟩
 
 /-- `‖(1 − ψ²) R₀(t)‖_{L¹}`-type bound: `(1 − ψ(t)²) ‖R₀(t)‖_{L¹} ≤ δ/4`. -/
@@ -73,12 +86,14 @@ section construction
 /-- `h_ε(a) = √(ε² + a²) − ε`, a smooth version of `|a|`. -/
 noncomputable def sabs (ε a : ℝ) : ℝ := Real.sqrt (ε ^ 2 + a ^ 2) - ε
 
+/-- If `0 ≤ ε`, then `sabs ε a` is nonnegative. -/
 theorem sabs_nonneg {ε : ℝ} (_hε : 0 ≤ ε) (a : ℝ) : 0 ≤ sabs ε a := by
   unfold sabs
   have : ε ≤ Real.sqrt (ε ^ 2 + a ^ 2) :=
     Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg a])
   linarith
 
+/-- If `0 ≤ ε`, then `sabs ε a` is bounded above by the absolute value of `a`. -/
 theorem sabs_le {ε : ℝ} (_hε : 0 ≤ ε) (a : ℝ) : sabs ε a ≤ |a| := by
   unfold sabs
   have : Real.sqrt (ε ^ 2 + a ^ 2) ≤ ε + |a| := by
@@ -86,6 +101,7 @@ theorem sabs_le {ε : ℝ} (_hε : 0 ≤ ε) (a : ℝ) : sabs ε a ≤ |a| := by
     nlinarith [sq_abs a, abs_nonneg a]
   linarith
 
+/-- `|a| - ε` is bounded above by `sabs ε a`. -/
 theorem abs_sub_le_sabs (ε a : ℝ) : |a| - ε ≤ sabs ε a := by
   unfold sabs
   have : |a| ≤ Real.sqrt (ε ^ 2 + a ^ 2) := by
@@ -93,6 +109,7 @@ theorem abs_sub_le_sabs (ε a : ℝ) : |a| - ε ≤ sabs ε a := by
     exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg ε])
   linarith
 
+/-- If `0 < ε`, then `sabs ε` is smooth. -/
 theorem contDiff_sabs {ε : ℝ} (hε : 0 < ε) : ContDiff ℝ ∞ (sabs ε) := by
   unfold sabs
   refine ((contDiff_const.add (contDiff_id.pow 2)).sqrt fun a => ?_).sub contDiff_const
@@ -115,6 +132,7 @@ theorem norm_sub_le_sum_sabs {ε : ℝ} (hε : 0 ≤ ε) (v : Fin d → ℝ) :
       _ ≤ ∑ j, sabs ε (v j) := Finset.single_le_sum (f := fun j => sabs ε (v j))
           (fun j _ => sabs_nonneg hε _) (Finset.mem_univ j₀)
 
+/-- If `0 ≤ ε`, then `∑ j, sabs ε (v j)` is bounded above by `d * ‖v‖`. -/
 theorem sum_sabs_le {ε : ℝ} (hε : 0 ≤ ε) (v : Fin d → ℝ) : ∑ j, sabs ε (v j) ≤ d * ‖v‖ := by
   calc ∑ j, sabs ε (v j) ≤ ∑ _j : Fin d, ‖v‖ := Finset.sum_le_sum fun j _ =>
         (sabs_le hε _).trans (by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm v j)

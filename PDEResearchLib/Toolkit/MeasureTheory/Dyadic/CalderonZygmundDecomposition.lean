@@ -45,6 +45,7 @@ def badPart (f : EuclideanSpace ℝ (Fin n) → ℂ) (_l : ℝ) (Q : DyadicCube 
     EuclideanSpace ℝ (Fin n) → ℂ :=
   Q.set.indicator fun x => f x - ⨍ y in Q.set, f y
 
+/-- If `x` lies outside `Q.set`, then `badPart f l Q x` vanishes. -/
 theorem badPart_of_notMem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ Q.set) :
     badPart f l Q x = 0 := Set.indicator_of_notMem hx _
 

@@ -35,6 +35,7 @@ section Dissipative
 variable {A : X →ₗ.[𝕜] X} {ω : ℝ}
 
 omit [CompleteSpace X] in
+/-- `re ⟪r • v, x⟫_𝕜` equals `r * re ⟪v, x⟫_𝕜`. -/
 private theorem lp_re_inner_real_smul (r : ℝ) (v x : X) :
     re ⟪r • v, x⟫_𝕜 = r * re ⟪v, x⟫_𝕜 := by
   rw [RCLike.real_smul_eq_coe_smul (K := 𝕜), inner_smul_left, RCLike.conj_ofReal,

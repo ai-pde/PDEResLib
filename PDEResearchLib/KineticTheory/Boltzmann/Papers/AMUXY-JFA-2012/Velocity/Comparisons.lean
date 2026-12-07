@@ -12,6 +12,7 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- Proposition 2.3 in the kernel hypotheses of (1.2). -/

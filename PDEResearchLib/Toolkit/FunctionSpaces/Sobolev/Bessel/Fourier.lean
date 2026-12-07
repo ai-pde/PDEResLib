@@ -65,10 +65,12 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- The multiplier `⟨ξ⟩^{-s} = (1 + ‖ξ‖²)^{-s/2}`, as a complex scalar. -/
 def weightInv (s : ℝ) (ξ : E) : ℂ := (((1 + ‖ξ‖ ^ 2) ^ (-s / 2) : ℝ) : ℂ)
 
+/-- `weightInv (E := E) s` is continuous. -/
 theorem continuous_weightInv (s : ℝ) : Continuous (weightInv (E := E) s) :=
   Complex.continuous_ofReal.comp <| (continuous_const.add (continuous_norm.pow 2)).rpow_const
     fun ξ => Or.inl (show (1 : ℝ) + ‖ξ‖ ^ 2 ≠ 0 by positivity)
 
+/-- `weightInv s ξ` is nonzero. -/
 theorem weightInv_ne_zero (s : ℝ) (ξ : E) : weightInv s ξ ≠ 0 := by
   unfold weightInv
   exact_mod_cast (Real.rpow_pos_of_pos (by positivity) _).ne'
@@ -85,6 +87,7 @@ theorem ofReal_mul_enorm_weightInv_sq (s : ℝ) (ξ : E) :
     abs_of_pos (Real.rpow_pos_of_pos hpos _), ← ENNReal.ofReal_pow (by positivity),
     ← ENNReal.ofReal_mul (by positivity), h, ENNReal.ofReal_one]
 
+/-- `fun ξ : E => (1 + ‖ξ‖ ^ 2) ^ s` is continuous. -/
 theorem continuous_one_add_norm_sq_rpow (s : ℝ) : Continuous fun ξ : E => (1 + ‖ξ‖ ^ 2) ^ s :=
   (continuous_const.add (continuous_norm.pow 2)).rpow_const fun ξ =>
     Or.inl (show (1 : ℝ) + ‖ξ‖ ^ 2 ≠ 0 by positivity)
@@ -113,9 +116,11 @@ variable (E) in
 def hsMeasure (s : ℝ) : Measure E :=
   volume.withDensity fun ξ => ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s)
 
+/-- The Bessel-weighted Fourier measure is absolutely continuous with respect to volume. -/
 theorem hsMeasure_absolutelyContinuous (s : ℝ) : hsMeasure E s ≪ volume :=
   withDensity_absolutelyContinuous _ _
 
+/-- Volume is absolutely continuous with respect to the Bessel-weighted Fourier measure. -/
 theorem absolutelyContinuous_hsMeasure (s : ℝ) : (volume : Measure E) ≪ hsMeasure E s :=
   withDensity_absolutelyContinuous' (by fun_prop) <| Filter.Eventually.of_forall fun ξ => by
     simpa using Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < 1 + ‖ξ‖ ^ 2) s
@@ -166,10 +171,12 @@ theorem memLp_hsMeasure_iff {s : ℝ} {G : E → F} (hG : AEStronglyMeasurable G
   · exact (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top).2
       (by simpa using h)
 
+/-- `hsMeasure E s` is locally finite. -/
 instance hsMeasure.instIsLocallyFiniteMeasure (s : ℝ) :
     IsLocallyFiniteMeasure (hsMeasure E s) :=
   IsLocallyFiniteMeasure.withDensity_ofReal (continuous_one_add_norm_sq_rpow s)
 
+/-- The weighted Fourier measure gives positive measure to every nonempty open set. -/
 instance hsMeasure.instIsOpenPosMeasure (s : ℝ) : (hsMeasure E s).IsOpenPosMeasure :=
   ⟨fun _U hU hne h0 => hU.measure_ne_zero volume hne (absolutelyContinuous_hsMeasure s h0)⟩
 
@@ -221,6 +228,8 @@ theorem eLpNorm_weightInv_smul (s : ℝ) {f : E → F} (hf : AEStronglyMeasurabl
   rw [lintegral_weightInv_smul s hf]
 
 omit [CompleteSpace F] in
+/-- If `f` belongs to $L^2$ with respect to `volume`, then the map `fun ξ => weightInv s ξ • f ξ`
+belongs to $L^2$ with respect to `hsMeasure E s`. -/
 theorem memLp_weightInv_smul (s : ℝ) {f : E → F} (hf : MemLp f 2 volume) :
     MemLp (fun ξ => weightInv s ξ • f ξ) 2 (hsMeasure E s) :=
   ⟨(((continuous_weightInv s).aestronglyMeasurable.smul hf.1)).mono_ac
@@ -283,6 +292,8 @@ def weightMulₗᵢ (s : ℝ) :
     rw [eLpNorm_weightInv_smul s (Lp.memLp g).1, Lp.norm_def]
 
 omit [CompleteSpace F] in
+/-- `weightMulₗᵢ E F s g` agrees with the map `fun ξ => weightInv s ξ • g ξ` almost everywhere
+with respect to `hsMeasure E s`. -/
 theorem coeFn_weightMulₗᵢ (s : ℝ) (g : Lp F 2 (volume : Measure E)) :
     weightMulₗᵢ E F s g =ᵐ[hsMeasure E s] fun ξ => weightInv s ξ • g ξ :=
   MemLp.coeFn_toLp (memLp_weightInv_smul s (Lp.memLp g))
@@ -316,6 +327,7 @@ variable (E F s) in
 def weightedFourierₗᵢ : BesselPotentialSpace E F s 2 ≃ₗᵢ[ℂ] Lp F 2 (volume : Measure E) :=
   (besselLpₗᵢ E F s 2).trans (Lp.fourierTransformₗᵢ E F)
 
+/-- `weightedFourierₗᵢ E F s u` equals `weightedFourier u`. -/
 @[simp]
 theorem weightedFourierₗᵢ_apply (u : BesselPotentialSpace E F s 2) :
     weightedFourierₗᵢ E F s u = weightedFourier u :=
@@ -390,6 +402,7 @@ variable (E F s) in
 def fourierRepₗᵢ : BesselPotentialSpace E F s 2 ≃ₗᵢ[ℂ] Lp F 2 (hsMeasure E s) :=
   (weightedFourierₗᵢ E F s).trans (weightMulₗᵢ E F s)
 
+/-- `fourierRepₗᵢ E F s u` equals `fourierRep u`. -/
 @[simp]
 theorem fourierRepₗᵢ_apply (u : BesselPotentialSpace E F s 2) :
     fourierRepₗᵢ E F s u = fourierRep u :=
@@ -410,6 +423,7 @@ theorem inner_fourierRep (u v : BesselPotentialSpace E F s 2) :
     inner ℂ (fourierRep u) (fourierRep v) = inner ℂ u v :=
   (fourierRepₗᵢ E F s).inner_map_map u v
 
+/-- `(fourierRep u : E → F)` is almost everywhere strongly measurable with respect to `volume`. -/
 theorem aestronglyMeasurable_fourierRep (u : BesselPotentialSpace E F s 2) :
     AEStronglyMeasurable (fourierRep u : E → F) volume :=
   (Lp.aestronglyMeasurable (fourierRep u)).mono_ac (absolutelyContinuous_hsMeasure s)
@@ -423,6 +437,7 @@ theorem locallyIntegrable_fourierRep (u : BesselPotentialSpace E F s 2) :
     (continuous_weightInv s).continuousOn
   exact (locallyIntegrableOn_univ.1 h2).congr (coeFn_fourierRep u).symm
 
+/-- `∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖fourierRep u ξ‖ₑ ^ 2` is finite. -/
 theorem lintegral_fourierRep_lt_top (u : BesselPotentialSpace E F s 2) :
     ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖fourierRep u ξ‖ₑ ^ 2 < ⊤ := by
   rw [← enorm_sq_eq_lintegral]

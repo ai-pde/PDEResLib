@@ -11,13 +11,18 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
+/-- The time-dependent Schwartz coefficient obtained by summing all test terms of frequency `j`.
+-/
 def adjointTimeCoeffs {ι : Type*} (A : Finset ι) (n : ι → Λ)
     (η : ι → ℝ → ℝ) (φ : ι → S) (t : ℝ) (j : Λ) : S :=
   ∑ i ∈ A with n i = j, (η i t : ℂ) • φ i
 
+/-- If `j` lies outside `A.image n`, then `adjointTimeCoeffs A n η φ t j` vanishes. -/
 theorem adjointTimeCoeffs_eq_zero {ι : Type*} (A : Finset ι) (n : ι → Λ)
     (η : ι → ℝ → ℝ) (φ : ι → S) (t : ℝ) (j : Λ) (hj : j ∉ A.image n) :
     adjointTimeCoeffs A n η φ t j = 0 := by
@@ -27,6 +32,8 @@ theorem adjointTimeCoeffs_eq_zero {ι : Type*} (A : Finset ι) (n : ι → Λ)
     exact hj (Finset.mem_image.mpr ⟨i, (Finset.mem_filter.mp hi).1, (Finset.mem_filter.mp hi).2⟩)
   rw [adjointTimeCoeffs, hfilter, Finset.sum_empty]
 
+/-- `adjointTimeCoeffs A n η φ t` represents the top spatial Fourier coefficients of
+`adjointTimeTestJet s m₀ k A n η φ t` by Schwartz functions. -/
 theorem hasSchwartzTopCoeffs_adjointTimeTest {ι : Type*}
     (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset ι) (n : ι → Λ)
     (η : ι → ℝ → ℝ) (φ : ι → S) (t : ℝ) :
@@ -37,6 +44,8 @@ theorem hasSchwartzTopCoeffs_adjointTimeTest {ι : Type*}
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 650000 in
+/-- If `∀ i ∈ A, ContDiff ℝ 1 (η i)`, then the map `fun t => (adjointTimeTestJet s m₀ k A n η φ
+t).energy` is continuously differentiable. -/
 theorem contDiff_adjointTime_energy {ι : Type*} {s k : ℝ} {m₀ : ℝ≥0}
     (A : Finset ι) (n : ι → Λ) (η : ι → ℝ → ℝ) (φ : ι → S)
     (hη : ∀ i ∈ A, ContDiff ℝ 1 (η i)) :
@@ -99,6 +108,10 @@ theorem adjointTime_energy_derivative_le {K : CollisionKernel 3} {ι : Type*}
       (h t).perturbation) hb
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `0 ≤ T`, `g` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`, and `G`
+belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`. Then the map `fun t => (2 * A) * (1
++ ‖(g t).val‖ + (1 + ‖(G t).val‖) ^ 2)` is integrable between `0` and `T` with respect to
+`volume`. -/
 theorem intervalIntegrable_adjoint_loss {s γ k T A : ℝ} {m₀ : ℝ≥0}
     (hT : 0 ≤ T) {g : ℝ → WeightedJet 0 m₀ k} {G : ℝ → WeightedJet s m₀ (k + γ / 2)}
     (hg : MemLp g 2 (volume.restrict (Ioo 0 T))) (hG : MemLp G 2 (volume.restrict (Ioo 0 T))) :
@@ -116,6 +129,7 @@ theorem intervalIntegrable_adjoint_loss {s γ k T A : ℝ} {m₀ : ℝ≥0}
   exact (((integrable_const (1 : ℝ)).add hg₁).add hG₂).const_mul _
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `∀ i ∈ A, η i t = 0`, then `(adjointTimeTestJet s m₀ k A n η φ t).energy` vanishes. -/
 theorem adjointTime_energy_zero_of_coefficients {ι : Type*} {s k t : ℝ} {m₀ : ℝ≥0}
     (A : Finset ι) (n : ι → Λ) (η : ι → ℝ → ℝ) (φ : ι → S)
     (hη : ∀ i ∈ A, η i t = 0) :
@@ -131,6 +145,7 @@ theorem adjointTime_energy_zero_of_coefficients {ι : Type*} {s k t : ℝ} {m₀
   rw [h₀, Finset.sum_eq_zero (fun i _ => h₀ (some (.inr i))), zero_add]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `u.energy` is nonnegative. -/
 theorem adjoint_energy_nonneg {s k : ℝ} {m₀ : ℝ≥0} (u : WeightedJet s m₀ k) :
     0 ≤ u.energy :=
   add_nonneg (sq_nonneg ‖u.component none‖)

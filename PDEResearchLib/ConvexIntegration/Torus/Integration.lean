@@ -25,6 +25,7 @@ namespace Torus
 
 variable {ι : Type*} [DecidableEq ι]
 
+/-- `latticePt (Pi.single i (1 : ℤ))` equals `Pi.single i 1`. -/
 lemma latticePt_single (i : ι) : latticePt (Pi.single i (1 : ℤ)) = Pi.single i 1 := by
   ext j
   by_cases h : j = i
@@ -42,6 +43,7 @@ theorem IsPeriodic.isUnitPeriodic {α : Type*} {f : (Fin (n + 1) → ℝ) → α
 lemma pd_eq_periodicDivergence_pd (i : Fin (n + 1)) (f : (Fin (n + 1) → ℝ) → ℝ) :
     pd i f = PeriodicDivergence.pd i f := rfl
 
+/-- The Laplacian of `f` equals `PeriodicDivergence.lap f`. -/
 lemma lap_eq_periodicDivergence_lap (f : (Fin (n + 1) → ℝ) → ℝ) : lap f = PeriodicDivergence.lap f := rfl
 
 section divergence
@@ -56,6 +58,7 @@ lemma sum_fderiv_single_eq_div (hF : Differentiable ℝ F) (x : (Fin (n + 1) →
   rw [fderiv_pi (differentiableAt_pi.1 (hF x))]
   simp
 
+/-- If `F` is continuously differentiable, then the divergence of `F` is continuous. -/
 lemma continuous_div (hF : ContDiff ℝ 1 F) : Continuous (div F) :=
   continuous_finsetSum _ fun i _ => continuous_pd ((contDiff_apply ℝ ℝ i).comp hF) le_rfl i
 
@@ -76,6 +79,8 @@ section parts
 
 variable {f g : (Fin (n + 1) → ℝ) → ℝ}
 
+/-- If `f` is differentiable, then the partial derivative of `fun y => f y * c` in direction `i`
+is given pointwise by `fun x => pd i f x * c`. -/
 lemma pd_mul_const (hf : Differentiable ℝ f) (c : ℝ) (i : Fin (n + 1)) :
     pd i (fun y => f y * c) = fun x => pd i f x * c := by
   funext x

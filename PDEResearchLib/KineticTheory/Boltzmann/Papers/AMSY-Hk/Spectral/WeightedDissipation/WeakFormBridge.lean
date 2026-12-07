@@ -33,8 +33,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
 
 /-- `µ^{1/2}`. -/
@@ -44,6 +47,8 @@ local notation "q" => fun v : V => Real.sqrt (stdMaxwellian 3 v)
 def symmetrizedProduct (ψ : V → ℝ) (p : V × V) : ℝ :=
   Real.sqrt (stdMaxwellian 3 p.2) * ψ p.1 + Real.sqrt (stdMaxwellian 3 p.1) * ψ p.2
 
+/-- `linearizedDifference ψ x` equals `symmetrizedProduct ψ (collisionPair x).2 -
+symmetrizedProduct ψ (collisionPair x).1`. -/
 theorem linearizedDifference_eq_symmetrizedProduct (ψ : V → ℝ) (x : Z) :
     linearizedDifference ψ x =
       symmetrizedProduct ψ (collisionPair x).2 - symmetrizedProduct ψ (collisionPair x).1 := by

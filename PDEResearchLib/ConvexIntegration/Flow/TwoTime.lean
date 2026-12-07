@@ -33,16 +33,25 @@ variable {d : ℕ}
 /-- `X` is the **two-time flow** of the field `u`. -/
 structure IsTwoTimeFlow (u : ℝ → (Fin d → ℝ) → Fin d → ℝ)
     (X : ℝ → ℝ → (Fin d → ℝ) → Fin d → ℝ) : Prop where
+  /-- `fun p : ℝ × ℝ × (Fin d → ℝ) => X p.1 p.2.1 p.2.2` is smooth. -/
   contDiff : ContDiff ℝ ∞ fun p : ℝ × ℝ × (Fin d → ℝ) => X p.1 p.2.1 p.2.2
+  /-- For every `t x`, `X t t x` equals `x`. -/
   self : ∀ t x, X t t x = x
+  /-- For every `s r t x`, `X s r (X r t x)` equals `X s t x`. -/
   cocycle : ∀ s r t x, X s r (X r t x) = X s t x
+  /-- For every `s t x (m : Fin d → ℤ)`, `X s t (x + latticePt m)` equals `X s t x + latticePt m`.
+  -/
   add_latticePt : ∀ s t x (m : Fin d → ℤ), X s t (x + latticePt m) = X s t x + latticePt m
+  /-- For every `s t x`, the derivative of `fun s => X s t x` at `s` is `u s (X s t x)`. -/
   hasDerivAt : ∀ s t x, HasDerivAt (fun s => X s t x) (u s (X s t x)) s
+  /-- For every `s t x`, the absolute value of `(fderiv ℝ (X s t) x).det` equals one. -/
   abs_det_fderiv : ∀ s t x, |(fderiv ℝ (X s t) x).det| = 1
 
 
 /-! ### The trace of a derivative is the divergence -/
 
+/-- If `F` is differentiable, then `LinearMap.trace ℝ (Fin d → ℝ) (fderiv ℝ F x : (Fin d → ℝ)
+→ₗ[ℝ] Fin d → ℝ)` equals `div F x`. -/
 theorem trace_fderiv_eq_div {F : (Fin d → ℝ) → Fin d → ℝ} (hF : Differentiable ℝ F)
     (x : Fin d → ℝ) :
     LinearMap.trace ℝ (Fin d → ℝ) (fderiv ℝ F x : (Fin d → ℝ) →ₗ[ℝ] Fin d → ℝ) = div F x := by
@@ -58,6 +67,8 @@ theorem trace_fderiv_eq_div {F : (Fin d → ℝ) → Fin d → ℝ} (hF : Differ
 
 /-! ### A time cutoff -/
 
+/-- There exists `χ : ℝ → ℝ` such that `χ` is smooth and `χ` has compact support and for every `t
+∈ Icc a b`, `χ t` equals one. -/
 theorem exists_timeCutoff' (a b : ℝ) :
     ∃ χ : ℝ → ℝ, ContDiff ℝ ∞ χ ∧ HasCompactSupport χ ∧ ∀ t ∈ Icc a b, χ t = 1 := by
   let f : ContDiffBump ((a + b) / 2) := ⟨|b - a| + 1, |b - a| + 2, by positivity, by linarith⟩
@@ -77,13 +88,18 @@ def augField (ũ : ℝ → (Fin d → ℝ) → Fin d → ℝ) (q : (Fin d → �
 
 variable {ũ : ℝ → (Fin d → ℝ) → Fin d → ℝ}
 
+/-- If `ũ` is smooth and periodic, then `augField ũ` is smooth. -/
 theorem contDiff_augField (hũ : IsSmoothPeriodic ũ) : ContDiff ℝ ∞ (augField ũ) :=
   (hũ.contDiff.comp (contDiff_snd.prodMk contDiff_fst)).prodMk contDiff_const
 
+/-- If `ũ` is smooth and periodic, then `augField ũ (q + (latticePt m, 0))` equals `augField ũ q`.
+-/
 theorem augField_add_latticePt (hũ : IsSmoothPeriodic ũ) (q : (Fin d → ℝ) × ℝ)
     (m : Fin d → ℤ) : augField ũ (q + (latticePt m, 0)) = augField ũ q := by
   simp only [augField, Prod.fst_add, Prod.snd_add, add_zero, hũ.periodic q.2 m q.1]
 
+/-- If `ũ` is smooth and periodic, then the Fréchet derivative of `augField ũ` at `q + (latticePt
+m, 0)` equals the Fréchet derivative of `augField ũ` at `q`. -/
 theorem fderiv_augField_add_latticePt (hũ : IsSmoothPeriodic ũ) (q : (Fin d → ℝ) × ℝ)
     (m : Fin d → ℤ) : fderiv ℝ (augField ũ) (q + (latticePt m, 0)) = fderiv ℝ (augField ũ) q := by
   have h1 : fderiv ℝ (fun q => augField ũ (q + (latticePt m, 0))) q
@@ -132,6 +148,7 @@ section flow
 
 variable {ψ : ℝ → (Fin d → ℝ) × ℝ → (Fin d → ℝ) × ℝ}
 
+/-- If `ODEFlow.IsGlobalFlow (augField ũ) ψ`, then `(ψ r q).2` equals `q.2 + r`. -/
 theorem snd_flow (hψ : ODEFlow.IsGlobalFlow (augField ũ) ψ) (r : ℝ) (q : (Fin d → ℝ) × ℝ) :
     (ψ r q).2 = q.2 + r := by
   have hd : ∀ r, HasDerivAt (fun r => (ψ r q).2 - r) 0 r := fun r => by
@@ -144,6 +161,8 @@ theorem snd_flow (hψ : ODEFlow.IsGlobalFlow (augField ũ) ψ) (r : ℝ) (q : (F
   simp only [sub_zero, hψ.init] at this
   linarith
 
+/-- If `ũ` is smooth and periodic and `ODEFlow.IsGlobalFlow (augField ũ) ψ`, then `ψ r (q +
+(latticePt m, 0))` equals `ψ r q + (latticePt m, 0)`. -/
 theorem flow_add_latticePt (hũ : IsSmoothPeriodic ũ) (hψ : ODEFlow.IsGlobalFlow (augField ũ) ψ)
     (r : ℝ) (q : (Fin d → ℝ) × ℝ) (m : Fin d → ℤ) :
     ψ r (q + (latticePt m, 0)) = ψ r q + (latticePt m, 0) := by

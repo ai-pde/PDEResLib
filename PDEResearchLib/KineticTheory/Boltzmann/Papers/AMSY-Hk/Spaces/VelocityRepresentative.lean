@@ -12,6 +12,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Local notation for `fun w => WeightedBesselPotentialSpace (Vel 3) ℂ 0 w 2`. -/
 local notation "H₀" => fun w => WeightedBesselPotentialSpace (Vel 3) ℂ 0 w 2
 
 /-- Undo the velocity weight on the order-zero (L²) representative. -/
@@ -27,6 +28,8 @@ theorem bracketWeight_mul_velocityRepresentative {w : ℝ} (u : H₀ w) (v : Vel
   simp only [Pi.mul_apply, add_neg_cancel, bracketWeight_zero] at h
   rw [velocityRepresentative, ← mul_assoc, h, one_mul]
 
+/-- The map `fun v => bracketWeight w v * velocityRepresentative u v` belongs to $L^2$ with
+respect to `volume`. -/
 theorem memLp_bracketWeight_velocityRepresentative {w : ℝ} (u : H₀ w) :
     MemLp (fun v => bracketWeight w v *
       velocityRepresentative u v) 2 volume := by
@@ -63,7 +66,9 @@ theorem velocityRepresentative_add {w : ℝ} (u v : H₀ w) :
   rw [h, hx, Pi.add_apply, mul_add]
   rfl
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
 
 /-- Restoring the velocity weight and taking real parts is a contraction
@@ -73,6 +78,7 @@ def weightedVelocityReal (w : ℝ) : H₀ w →L[ℝ] L :=
     (BesselPotentialSpace.besselLpₗᵢ V ℂ 0 2)).toLinearIsometry.toContinuousLinearMap
       |>.restrictScalars ℝ)
 
+/-- The norm of `weightedVelocityReal w` is bounded above by `1`. -/
 theorem norm_weightedVelocityReal_le (w : ℝ) : ‖weightedVelocityReal w‖ ≤ 1 := by
   refine (weightedVelocityReal w).opNorm_le_bound zero_le_one (fun u => ?_)
   rw [one_mul]
@@ -81,6 +87,8 @@ theorem norm_weightedVelocityReal_le (w : ℝ) : ‖weightedVelocityReal w‖ �
   change ‖LpComplexification.reLp (I u)‖ ≤ ‖u‖
   exact (LpComplexification.norm_reLp_le (I u)).trans_eq (I.norm_map u)
 
+/-- `(weightedVelocityReal w u : V → ℝ)` agrees with the map `fun v => bracket v ^ w *
+(velocityRepresentative u v).re` almost everywhere with respect to `volume`. -/
 theorem ae_weightedVelocityReal (w : ℝ) (u : H₀ w) :
     (weightedVelocityReal w u : V → ℝ) =ᵐ[volume]
       fun v => bracket v ^ w * (velocityRepresentative u v).re := by
@@ -96,6 +104,8 @@ theorem norm_weightedVelocityReal_eq (w : ℝ) (u : H₀ w) :
       (eLpNorm (fun v => bracket v ^ w * (velocityRepresentative u v).re) 2 volume).toReal := by
   rw [Lp.norm_def, eLpNorm_congr_ae (ae_weightedVelocityReal w u)]
 
+/-- The order-zero Bessel $L^2$ representative of real data induces a real tempered distribution.
+-/
 private theorem isReal_besselLp_zero {w : ℝ} (u : H₀ w) (hu : u.toDistribution.IsReal) :
     ((BesselPotentialSpace.besselLp u.toBessel : Lp ℂ 2 (volume : Measure V)) :
       𝓢'(V, ℂ)).IsReal := by
@@ -122,6 +132,8 @@ theorem ae_velocityRepresentative_im_eq_zero {w : ℝ} (u : H₀ w)
   change _ * (F v).im = _
   rw [hv, mul_zero]
 
+/-- If `0 ≤ s`, then `(WeightedBesselPotentialSpace.inclusion ℂ hs u).toBessel` equals
+`BesselPotentialSpace.inclusion ℂ hs u.toBessel`. -/
 private theorem inclusion_toBessel {s w : ℝ} (hs : 0 ≤ s)
     (u : WeightedBesselPotentialSpace V ℂ s w 2) :
     (WeightedBesselPotentialSpace.inclusion ℂ hs u).toBessel =
@@ -227,6 +239,7 @@ theorem velocityRepresentative_congr {a b : ℝ} (u : H₀ a) (v : H₀ b)
   change bracketWeight (-b) z * bracketWeight (b - a) z = _ at hm
   rw [hm, show -b + (b - a) = -a by ring]
 
+/-- `velocityRepresentative u` is measurable. -/
 theorem measurable_velocityRepresentative {w : ℝ} (u : H₀ w) :
     Measurable (velocityRepresentative u) := by
   unfold velocityRepresentative

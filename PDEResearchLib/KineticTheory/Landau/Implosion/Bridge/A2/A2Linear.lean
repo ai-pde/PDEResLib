@@ -34,6 +34,8 @@ def genL (V : Submodule ℂ H) [FiniteDimensional ℂ V] (hdom : ∀ v ∈ V, v 
     (hinv : ∀ v (hv : v ∈ V), T.generator ⟨v, hdom v hv⟩ ∈ V) : V →L[ℂ] V :=
   LinearMap.toContinuousLinearMap (restrictGen T V hdom hinv)
 
+/-- If `∀ v ∈ V, v ∈ T.generator.domain` and `∀ v (hv : v ∈ V), T.generator ⟨v, hdom v hv⟩ ∈ V`,
+then `(genL T V hdom hinv v : H)` equals `T.generator ⟨v, hdom v v.2⟩`. -/
 theorem genL_apply (V : Submodule ℂ H) [FiniteDimensional ℂ V]
     (hdom : ∀ v ∈ V, v ∈ T.generator.domain)
     (hinv : ∀ v (hv : v ∈ V), T.generator ⟨v, hdom v hv⟩ ∈ V) (v : V) :
@@ -46,32 +48,40 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimension
 /-- `t ↦ exp(tB)` on a finite-dimensional space. -/
 def expL (B : W →L[ℂ] W) (t : ℝ) : W →L[ℂ] W := exp (t • B)
 
+/-- `expL B (s + t)` equals `expL B s * expL B t`. -/
 theorem expL_add (B : W →L[ℂ] W) (s t : ℝ) : expL B (s + t) = expL B s * expL B t := by
   haveI := FiniteDimensional.complete ℂ W
   letI : NormedAlgebra ℚ (W →L[ℂ] W) := NormedAlgebra.restrictScalars ℚ ℂ _
   rw [expL, expL, expL, add_smul,
     NormedSpace.exp_add_of_commute ((Commute.refl B).smul_left s |>.smul_right t)]
 
+/-- `expL B 0 v` equals `v`. -/
 theorem expL_zero_apply (B : W →L[ℂ] W) (v : W) : expL B 0 v = v := by
   rw [expL, zero_smul, NormedSpace.exp_zero]; rfl
 
+/-- `expL B t (expL B (-t) v)` equals `v`. -/
 theorem expL_apply_neg (B : W →L[ℂ] W) (t : ℝ) (v : W) : expL B t (expL B (-t) v) = v := by
   rw [← ContinuousLinearMap.mul_apply, ← expL_add, add_neg_cancel, expL_zero_apply]
 
+/-- `expL B s (expL B (-t) v)` equals `expL B (s - t) v`. -/
 theorem expL_sub_apply (B : W →L[ℂ] W) (s t : ℝ) (v : W) :
     expL B s (expL B (-t) v) = expL B (s - t) v := by
   rw [← ContinuousLinearMap.mul_apply, ← expL_add, sub_eq_add_neg]
 
+/-- The derivative of `expL B` at `t` is `expL B t * B`. -/
 theorem hasDerivAt_expL (B : W →L[ℂ] W) (t : ℝ) : HasDerivAt (expL B) (expL B t * B) t := by
   haveI := FiniteDimensional.complete ℂ W
   exact hasDerivAt_exp_smul_const (𝕂 := ℝ) B t
 
+/-- The derivative of `(fun τ : ℝ => expL B (-τ))` at `t` is `-(expL B (-t) * B)`. -/
 theorem hasDerivAt_expL_neg (B : W →L[ℂ] W) (t : ℝ) :
     HasDerivAt (fun τ : ℝ => expL B (-τ)) (-(expL B (-t) * B)) t := by
   have h := (hasDerivAt_expL B (-t)).scomp t (hasDerivAt_neg t)
   rw [neg_one_smul] at h
   exact h
 
+/-- If the derivative of `c` within `S` at `t` is `c'`, then the derivative of the map `fun τ =>
+expL B (-τ) (c τ)` within `S` at `t` is `-(expL B (-t) (B (c t))) + expL B (-t) c'`. -/
 theorem hasDerivWithinAt_expL_neg_apply (B : W →L[ℂ] W) {c : ℝ → W} {c' : W} {S : Set ℝ} {t : ℝ}
     (hc : HasDerivWithinAt c c' S t) :
     HasDerivWithinAt (fun τ => expL B (-τ) (c τ))
@@ -81,6 +91,7 @@ theorem hasDerivWithinAt_expL_neg_apply (B : W →L[ℂ] W) {c : ℝ → W} {c' 
   have h := hE.hasDerivWithinAt.clm_apply hc
   exact h
 
+/-- `expL B` is continuous. -/
 theorem continuous_expL (B : W →L[ℂ] W) : Continuous (expL B) :=
   continuous_iff_continuousAt.2 fun t => (hasDerivAt_expL B t).continuousAt
 
@@ -143,12 +154,15 @@ variable (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
   (hcomm : ∀ t : ℝ, 0 ≤ t → Commute (T t) Q) (hdom : ∀ x : H, Q x ∈ T.generator.domain)
 
 include hQ in
+/-- If `v ∈ LinearMap.range (Q : H →ₗ[ℂ] H)`, then `Q v` equals `v`. -/
 theorem Q_of_mem {v : H} (hv : v ∈ LinearMap.range (Q : H →ₗ[ℂ] H)) : Q v = v := by
   obtain ⟨y, rfl⟩ := hv
   change (Q * Q) y = Q y
   rw [hQ]
 
 include hcomm hQ in
+/-- If `0 ≤ t` and `v ∈ LinearMap.range (Q : H →ₗ[ℂ] H)`, then `T t v` belongs to the range of `(Q
+: H →ₗ[ℂ] H)`. -/
 theorem T_mem_range {t : ℝ} (ht : 0 ≤ t) {v : H} (hv : v ∈ LinearMap.range (Q : H →ₗ[ℂ] H)) :
     T t v ∈ LinearMap.range (Q : H →ₗ[ℂ] H) := by
   refine ⟨T t v, ?_⟩
@@ -158,11 +172,14 @@ theorem T_mem_range {t : ℝ} (ht : 0 ≤ t) {v : H} (hv : v ∈ LinearMap.range
   rw [← this, Q_of_mem Q hQ hv]
 
 include hQ hdom in
+/-- If `v ∈ LinearMap.range (Q : H →ₗ[ℂ] H)`, then `v` belongs to `T.generator.domain`. -/
 theorem dom_of_mem {v : H} (hv : v ∈ LinearMap.range (Q : H →ₗ[ℂ] H)) :
     v ∈ T.generator.domain := by
   rw [← Q_of_mem Q hQ hv]; exact hdom v
 
 include hfin hcomm hQ in
+/-- If `v ∈ LinearMap.range (Q : H →ₗ[ℂ] H)` and `v ∈ T.generator.domain`, then `T.generator ⟨v,
+hd⟩` belongs to the range of `(Q : H →ₗ[ℂ] H)`. -/
 theorem gen_mem_range (v : H) (hv : v ∈ LinearMap.range (Q : H →ₗ[ℂ] H))
     (hd : v ∈ T.generator.domain) :
     T.generator ⟨v, hd⟩ ∈ LinearMap.range (Q : H →ₗ[ℂ] H) := by
@@ -178,6 +195,8 @@ end Splitting
 
 /-! ### Lemma 9.8 -/
 
+/-- If `0 < b` and `0 ≤ s`, then `∫ x in (0 : ℝ)..s, Real.exp (-b * x)` is bounded above by `1 /
+b`. -/
 theorem integral_exp_Ioc_le {b : ℝ} (hb : 0 < b) (s : ℝ) (hs : 0 ≤ s) :
     ∫ x in (0 : ℝ)..s, Real.exp (-b * x) ≤ 1 / b := by
   have h := intervalIntegral.integral_comp_mul_left (a := 0) (b := s) Real.exp

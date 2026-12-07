@@ -111,19 +111,25 @@ theorem pucci_image_neg (M : Matrix (Fin d) (Fin d) ℝ) :
   ext x
   simp [trace_neg, neg_eq_iff_eq_neg]
 
+/-- Negating the matrix exchanges the upper and lower Pucci operators, up to sign. -/
 theorem pucciMinus_eq_neg_pucciPlus :
     pucciMinus lam Lam M = -pucciPlus lam Lam (-M) := by
   rw [pucciMinus, pucci_image_neg, Real.sInf_neg, pucciPlus]
 
+/-- The upper Pucci operator bounds the trace pairing with every admissible elliptic matrix from
+above. -/
 theorem trace_mul_le_pucciPlus (hl : 0 < lam) {A : Matrix (Fin d) (Fin d) ℝ}
     (hA : A ∈ ellipticSet d lam Lam) : (A * M).trace ≤ pucciPlus lam Lam M :=
   le_csSup (pucci_image_bddAbove hl.le M) ⟨A, hA, rfl⟩
 
+/-- The lower Pucci operator bounds the trace pairing with every admissible elliptic matrix from
+below. -/
 theorem pucciMinus_le_trace_mul (hl : 0 < lam) {A : Matrix (Fin d) (Fin d) ℝ}
     (hA : A ∈ ellipticSet d lam Lam) : pucciMinus lam Lam M ≤ (A * M).trace := by
   rw [pucciMinus_eq_neg_pucciPlus, neg_le, ← trace_neg, ← Matrix.mul_neg]
   exact trace_mul_le_pucciPlus hl hA
 
+/-- The upper Pucci operator is subadditive. -/
 theorem pucciPlus_add_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
     pucciPlus lam Lam (M + N) ≤ pucciPlus lam Lam M + pucciPlus lam Lam N := by
   refine csSup_le (pucci_image_nonempty hlL _) ?_
@@ -132,6 +138,7 @@ theorem pucciPlus_add_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
   rw [Matrix.mul_add, trace_add]
   exact add_le_add (trace_mul_le_pucciPlus hl hA) (trace_mul_le_pucciPlus hl hA)
 
+/-- Adding `N` increases the lower Pucci operator by at most the upper Pucci operator of `N`. -/
 theorem pucciMinus_add_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
     pucciMinus lam Lam (M + N) ≤ pucciMinus lam Lam M + pucciPlus lam Lam N := by
   rw [← sub_le_iff_le_add]
@@ -142,6 +149,7 @@ theorem pucciMinus_add_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
   rw [Matrix.mul_add, trace_add] at h1
   linarith
 
+/-- The lower Pucci operator is superadditive. -/
 theorem pucciMinus_add_pucciMinus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
     pucciMinus lam Lam M + pucciMinus lam Lam N ≤ pucciMinus lam Lam (M + N) := by
   refine le_csInf (pucci_image_nonempty hlL _) ?_
@@ -150,6 +158,7 @@ theorem pucciMinus_add_pucciMinus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
   rw [Matrix.mul_add, trace_add]
   exact add_le_add (pucciMinus_le_trace_mul hl hA) (pucciMinus_le_trace_mul hl hA)
 
+/-- Adding `M` increases the upper Pucci operator by at least the lower Pucci operator of `M`. -/
 theorem pucciMinus_add_pucciPlus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
     pucciMinus lam Lam M + pucciPlus lam Lam N ≤ pucciPlus lam Lam (M + N) := by
   rw [← le_sub_iff_add_le']
@@ -160,6 +169,7 @@ theorem pucciMinus_add_pucciPlus_le (hl : 0 < lam) (hlL : lam ≤ Lam) :
   rw [Matrix.mul_add, trace_add] at h2
   linarith
 
+/-- The upper Pucci operator is positively homogeneous. -/
 theorem pucciPlus_smul {t : ℝ} (ht : 0 ≤ t) :
     pucciPlus lam Lam (t • M) = t * pucciPlus lam Lam M := by
   open Pointwise in
@@ -185,6 +195,8 @@ theorem pucciPlus_mono (hl : 0 < lam) (hlL : lam ≤ Lam) (hN : N.PosSemidef) :
   rw [Matrix.mul_add, trace_add] at h2
   linarith
 
+/-- On a positive semidefinite matrix the Pucci operators are bounded by the trace scaled by the
+corresponding ellipticity constants. -/
 theorem pucciPlus_le_of_posSemidef (hlL : lam ≤ Lam) (hM : M.PosSemidef) :
     pucciPlus lam Lam M ≤ Lam * M.trace ∧ lam * M.trace ≤ pucciMinus lam Lam M := by
   refine ⟨csSup_le (pucci_image_nonempty hlL _) ?_, le_csInf (pucci_image_nonempty hlL _) ?_⟩

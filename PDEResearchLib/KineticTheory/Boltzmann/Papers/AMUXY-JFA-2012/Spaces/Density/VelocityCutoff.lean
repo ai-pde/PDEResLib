@@ -12,8 +12,11 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
 /-- The displacement error from multiplication by a velocity cutoff. -/
@@ -23,12 +26,16 @@ private def velocityCutoffError (f : Phase → ℝ) (y : PhaseCollision) : ℝ�
   let vPost := postVel v vStar y.2.2
   ENNReal.ofReal (M vStar * min (‖vPost - v‖ ^ 2) 1 * f (y.1, v) ^ 2)
 
+/-- If `f` is measurable, then `velocityCutoffError f` is measurable. -/
 private theorem measurable_velocityCutoffError {f : Phase → ℝ} (hf : Measurable f) :
     Measurable (velocityCutoffError f) := by
   unfold velocityCutoffError
   simp only [stdMaxwellian_def]
   fun_prop
 
+/-- For a JFA collision kernel, the integrated velocity cutoff error is bounded by a constant
+times the squared $L^2$ norm with velocity weight $\langle v\rangle^{\gamma+2s}$ in the integral.
+-/
 private theorem exists_velocityCutoffError_le_weighted {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : Phase → ℝ, Measurable f →
@@ -68,6 +75,8 @@ private theorem exists_velocityCutoffError_le_weighted {K : CollisionKernel 3} {
   rw [lintegral_const_mul _ hm.lintegral_prod_right', ← lintegral_prod _ hm.aemeasurable]
   rfl
 
+/-- For a soft potential, the integrated velocity cutoff error is bounded by a constant times the
+unweighted squared $L^2$ norm. -/
 private theorem exists_velocityCutoffError_le {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : Phase → ℝ, Measurable f →

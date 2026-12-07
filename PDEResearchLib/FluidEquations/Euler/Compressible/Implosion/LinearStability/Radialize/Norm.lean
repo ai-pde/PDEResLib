@@ -36,12 +36,14 @@ variable {W : R3 → St5}
 
 /-! ### Pointwise bounds -/
 
+/-- If `∀ x, ‖A x‖ = ‖x‖`, then the absolute value of `A (e3 a) b` is bounded above by `1`. -/
 theorem abs_apply_rot_le (A : R3 →L[ℝ] R3) (hA : ∀ x, ‖A x‖ = ‖x‖) (a b : Fin 3) :
     |A (e3 a) b| ≤ 1 := by
   have h := PiLp.norm_apply_le (A (e3 a)) b
   rw [hA, Real.norm_eq_abs] at h
   simpa [e3] using h
 
+/-- The norm of `rhoA (g : R3 →L[ℝ] R3)` is bounded above by `25`. -/
 theorem norm_rhoA_le (g : Rot) : ‖rhoA (g : R3 →L[ℝ] R3)‖ ≤ 25 := by
   refine (norm_matOf_le _).trans ?_
   have h : ∀ i j, |rhoMat (g : R3 →L[ℝ] R3) i j| ≤ 1 := by
@@ -54,6 +56,8 @@ theorem norm_rhoA_le (g : Rot) : ‖rhoA (g : R3 →L[ℝ] R3)‖ ≤ 25 := by
         Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => h i j
     _ = 25 := by norm_num
 
+/-- If `W` is of differentiability order `j`, then `iteratedFDeriv ℝ j (rotF A W) X 𝐞[d]` equals
+`rhoA A (iteratedFDeriv ℝ j W (star A X) (fun l => star A (e3 (d l))))`. -/
 theorem iteratedFDeriv_rotF_apply {j : ℕ} (hW : ContDiff ℝ j W) (A : R3 →L[ℝ] R3)
     (d : Fin j → Fin 3) (X : R3) : iteratedFDeriv ℝ j (rotF A W) X 𝐞[d] =
       rhoA A (iteratedFDeriv ℝ j W (star A X) (fun l => star A (e3 (d l)))) := by
@@ -64,6 +68,7 @@ theorem iteratedFDeriv_rotF_apply {j : ℕ} (hW : ContDiff ℝ j W) (A : R3 →L
     ContinuousLinearMap.iteratedFDeriv_comp_right _ hW X le_rfl]
   rfl
 
+/-- `x` expands as the sum `∑ m : Fin 3, x m • e3 m`. -/
 theorem eq_sum_e3 (x : R3) : x = ∑ m : Fin 3, x m • e3 m := by
   simpa using clm_apply_eq_sum (ContinuousLinearMap.id ℝ R3) x
 
@@ -90,6 +95,8 @@ theorem norm_iteratedFDeriv_rotF_apply_le {j : ℕ} (hW : ContDiff ℝ j W) (g :
         mul_le_mul_of_nonneg_right hc (norm_nonneg _)
     _ = ‖iteratedFDeriv ℝ j W (A X) 𝐞[r]‖ := by rw [one_mul]
 
+/-- If `W` is smooth, then `fun g : Rot => iteratedFDeriv ℝ n (rotF (g : R3 →L[ℝ] R3) W) X` is
+continuous. -/
 theorem continuous_iteratedFDeriv_rotF (hW : ContDiff ℝ ∞ W) (n : ℕ) (X : R3) :
     Continuous fun g : Rot => iteratedFDeriv ℝ n (rotF (g : R3 →L[ℝ] R3) W) X := by
   have h := CompactParam.iteratedFDeriv_slice (contDiff_rotF hW) n X
@@ -101,12 +108,16 @@ theorem continuous_iteratedFDeriv_rotF (hW : ContDiff ℝ ∞ W) (n : ℕ) (X : 
         (Ψ := iteratedFDeriv ℝ n fun p : R3 × (R3 →L[ℝ] R3) => rotF p.2 W p.1)
         ((contDiff_rotF hW).continuous_iteratedFDeriv (by exact_mod_cast le_top)) X)
 
+/-- If `W` is smooth, then `iteratedFDeriv ℝ j (avgR W) X 𝐞[d]` is the integral `∫ g : Rot,
+iteratedFDeriv ℝ j (rotF (g : R3 →L[ℝ] R3) W) X 𝐞[d] ∂haarRot`. -/
 theorem iteratedFDeriv_avgR_apply (hW : ContDiff ℝ ∞ W) {j : ℕ} (d : Fin j → Fin 3) (X : R3) :
     iteratedFDeriv ℝ j (avgR W) X 𝐞[d] =
       ∫ g : Rot, iteratedFDeriv ℝ j (rotF (g : R3 →L[ℝ] R3) W) X 𝐞[d] ∂haarRot := by
   rw [iteratedFDeriv_avgR hW, ContinuousMultilinearMap.integral_apply
     (CompactParam.integrable_of_continuous (continuous_iteratedFDeriv_rotF hW j X))]
 
+/-- If `W` is smooth, then `fun g : Rot => iteratedFDeriv ℝ j (rotF (g : R3 →L[ℝ] R3) W) X 𝐞[d]`
+is continuous. -/
 theorem continuous_iteratedFDeriv_rotF_apply (hW : ContDiff ℝ ∞ W) {j : ℕ} (d : Fin j → Fin 3)
     (X : R3) :
     Continuous fun g : Rot => iteratedFDeriv ℝ j (rotF (g : R3 →L[ℝ] R3) W) X 𝐞[d] :=
@@ -155,6 +166,7 @@ theorem sq_norm_iteratedFDeriv_avgR_apply_le (hW : ContDiff ℝ ∞ W) {j : ℕ}
 
 /-! ### Integration: Fubini and rotation invariance of `dX` -/
 
+/-- `∫ X, G (star (g : R3 →L[ℝ] R3) X)` is the integral `∫ X, G X`. -/
 theorem integral_comp_rot (G : R3 → ℝ) (g : Rot) :
     ∫ X, G (star (g : R3 →L[ℝ] R3) X) = ∫ X, G X := by
   set L : R3 ≃ₗᵢ[ℝ] R3 := Unitary.linearIsometryEquiv (star g)
@@ -162,12 +174,15 @@ theorem integral_comp_rot (G : R3 → ℝ) (g : Rot) :
   simp only [hL]
   exact L.measurePreserving.integral_comp L.toHomeomorph.measurableEmbedding G
 
+/-- If `tsupport G ⊆ Metric.closedBall 0 R` and `X` lies outside `Metric.closedBall (0 : R3) R`,
+then `star (g : R3 →L[ℝ] R3) X` lies outside the topological support of `G`. -/
 theorem star_rot_notMem {G : R3 → ℝ} {R : ℝ} (hR : tsupport G ⊆ Metric.closedBall 0 R)
     {X : R3} (hX : X ∉ Metric.closedBall (0 : R3) R) (g : Rot) :
     star (g : R3 →L[ℝ] R3) X ∉ tsupport G := fun h => hX (by
   have := hR h
   rwa [Metric.mem_closedBall, dist_zero_right, norm_star_rot_apply, ← dist_zero_right] at this)
 
+/-- `fun p : R3 × Rot => star (p.2 : R3 →L[ℝ] R3) p.1` is continuous. -/
 theorem continuous_star_rot_apply :
     Continuous fun p : R3 × Rot => star (p.2 : R3 →L[ℝ] R3) p.1 :=
   (continuous_star_R3.comp (continuous_subtype_val.comp continuous_snd)).clm_apply continuous_fst
@@ -189,12 +204,16 @@ theorem integral_integral_rot {G : R3 → ℝ} (hG : Continuous G) (hGc : HasCom
   simp only [integral_comp_rot]
   simp
 
+/-- If `G` is continuous, then `fun X => ∫ g : Rot, G (star (g : R3 →L[ℝ] R3) X) ∂haarRot` is
+continuous. -/
 theorem continuous_integral_rot {G : R3 → ℝ} (hG : Continuous G) :
     Continuous fun X => ∫ g : Rot, G (star (g : R3 →L[ℝ] R3) X) ∂haarRot :=
   CompactParam.continuous_integral (Φ := fun p : R3 × (R3 →L[ℝ] R3) => G (star p.2 p.1))
     continuous_subtype_val (hG.comp ((continuous_star_R3.comp continuous_snd).clm_apply
       continuous_fst))
 
+/-- If `G` has compact support, then `fun X => ∫ g : Rot, G (star (g : R3 →L[ℝ] R3) X) ∂haarRot`
+has compact support. -/
 theorem hasCompactSupport_integral_rot {G : R3 → ℝ} (hGc : HasCompactSupport G) :
     HasCompactSupport fun X => ∫ g : Rot, G (star (g : R3 →L[ℝ] R3) X) ∂haarRot := by
   obtain ⟨R, hR⟩ := hGc.isCompact.isBounded.subset_closedBall 0

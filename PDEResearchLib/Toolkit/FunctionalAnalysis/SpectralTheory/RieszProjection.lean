@@ -46,25 +46,32 @@ variable {T : X →L[ℂ] X} {c : ℂ} {r : ℝ}
 section Aux
 
 omit [CompleteSpace X] in
+/-- `(2 * Real.pi * Complex.I : ℂ)` is nonzero. -/
 private theorem rp_two_pi_I_ne_zero : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
   simp [Real.pi_ne_zero, Complex.I_ne_zero]
 
 omit [CompleteSpace X] in
+/-- If `z` lies outside `_root_.spectrum ℂ T`, then `algebraMap ℂ (X →L[ℂ] X) z - T` is a unit. -/
 private theorem rp_isUnit {z : ℂ} (hz : z ∉ _root_.spectrum ℂ T) :
     IsUnit (algebraMap ℂ (X →L[ℂ] X) z - T) :=
   spectrum.notMem_iff.mp hz
 
 omit [CompleteSpace X] in
+/-- If `z` lies outside `_root_.spectrum ℂ T`, then `(algebraMap ℂ (X →L[ℂ] X) z - T) *
+_root_.resolvent T z` equals one. -/
 private theorem rp_sub_mul_res {z : ℂ} (hz : z ∉ _root_.spectrum ℂ T) :
     (algebraMap ℂ (X →L[ℂ] X) z - T) * _root_.resolvent T z = 1 := by
   rw [resolvent]; exact Ring.mul_inverse_cancel _ (rp_isUnit hz)
 
 omit [CompleteSpace X] in
+/-- If `z` lies outside `_root_.spectrum ℂ T`, then `_root_.resolvent T z * (algebraMap ℂ (X →L[ℂ]
+X) z - T)` equals one. -/
 private theorem rp_res_mul_sub {z : ℂ} (hz : z ∉ _root_.spectrum ℂ T) :
     _root_.resolvent T z * (algebraMap ℂ (X →L[ℂ] X) z - T) = 1 := by
   rw [resolvent]; exact Ring.inverse_mul_cancel _ (rp_isUnit hz)
 
 omit [CompleteSpace X] in
+/-- If `a` commutes with `b`, then `a` commutes with `Ring.inverse b`. -/
 private theorem rp_commute_inv {a b : X →L[ℂ] X} (h : Commute a b) :
     Commute a (Ring.inverse b) := by
   by_cases hb : IsUnit b
@@ -75,14 +82,17 @@ private theorem rp_commute_inv {a b : X →L[ℂ] X} (h : Commute a b) :
     exact Commute.zero_right a
 
 omit [CompleteSpace X] in
+/-- `algebraMap ℂ (X →L[ℂ] X) z` commutes with `T`. -/
 private theorem rp_commute_alg_T (z : ℂ) : Commute (algebraMap ℂ (X →L[ℂ] X) z) T :=
   Algebra.commutes z T
 
 omit [CompleteSpace X] in
+/-- `T` commutes with `_root_.resolvent T z`. -/
 private theorem rp_commute_T_res (z : ℂ) : Commute T (_root_.resolvent T z) :=
   rp_commute_inv ((rp_commute_alg_T z).symm.sub_right (Commute.refl T))
 
 omit [CompleteSpace X] in
+/-- `_root_.resolvent T z` commutes with `_root_.resolvent T w`. -/
 private theorem rp_commute_res_res (z w : ℂ) :
     Commute (_root_.resolvent T z) (_root_.resolvent T w) := by
   have hzw : Commute (algebraMap ℂ (X →L[ℂ] X) z) (algebraMap ℂ (X →L[ℂ] X) w) :=
@@ -114,11 +124,15 @@ private theorem rp_res_sub_res {z w : ℂ} (hz : z ∉ _root_.spectrum ℂ T)
     _ = (w - z) • (Rz * Rw) := by
         rw [h3, mul_smul_comm, mul_one, smul_mul_assoc]
 
+/-- If `z` lies outside `_root_.spectrum ℂ T`, then `_root_.resolvent T` is differentiable at `z`.
+-/
 private theorem rp_differentiableAt {z : ℂ} (hz : z ∉ _root_.spectrum ℂ T) :
     DifferentiableAt ℂ (_root_.resolvent T) z :=
   (spectrum.hasDerivAt_resolvent_const_left
     (spectrum.mem_resolventSet_iff.mpr (spectrum.notMem_iff.mp hz))).differentiableAt
 
+/-- If `s` is disjoint from `_root_.spectrum ℂ T`, then `_root_.resolvent T` is continuous on `s`.
+-/
 private theorem rp_continuousOn {s : Set ℂ} (hs : Disjoint s (_root_.spectrum ℂ T)) :
     ContinuousOn (_root_.resolvent T) s := fun _ hz =>
   (rp_differentiableAt (hs.notMem_of_mem_left hz)).continuousAt.continuousWithinAt
@@ -131,11 +145,13 @@ private theorem rp_circleIntegral_clm {E F : Type*} [NormedAddCommGroup E] [Norm
   simp only [circleIntegral, ← L.map_smul]
   exact L.intervalIntegral_comp_comm hf.out
 
+/-- `a * (∮ z in C(c, R), f z)` equals `∮ z in C(c, R), a * f z`. -/
 private theorem rp_mul_circleIntegral (a : X →L[ℂ] X) {f : ℂ → X →L[ℂ] X} {c : ℂ} {R : ℝ}
     (hf : CircleIntegrable f c R) :
     a * (∮ z in C(c, R), f z) = ∮ z in C(c, R), a * f z :=
   (rp_circleIntegral_clm (ContinuousLinearMap.mul ℂ (X →L[ℂ] X) a) hf).symm
 
+/-- `(∮ z in C(c, R), f z) * a` equals `∮ z in C(c, R), f z * a`. -/
 private theorem rp_circleIntegral_mul (a : X →L[ℂ] X) {f : ℂ → X →L[ℂ] X} {c : ℂ} {R : ℝ}
     (hf : CircleIntegrable f c R) :
     (∮ z in C(c, R), f z) * a = ∮ z in C(c, R), f z * a :=
@@ -245,6 +261,7 @@ private theorem rp_int_mul_int {r₁ r₂ : ℝ} (h1 : 0 < r₁) (h12 : r₁ < r
 
 
 omit [CompleteSpace X] in
+/-- `(algebraMap ℂ (X →L[ℂ] X) μ - T) x` equals `μ • x - T x`. -/
 private theorem rp_alg_apply (μ : ℂ) (x : X) :
     (algebraMap ℂ (X →L[ℂ] X) μ - T) x = μ • x - T x := by
   simp [Algebra.algebraMap_eq_smul_one]
@@ -291,6 +308,8 @@ private theorem rp_key (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum
   rw [mul_smul_comm, hsplit, add_mul, rp_sub_mul_res hzσ, smul_mul_assoc, one_mul, smul_add,
     smul_smul, inv_mul_cancel₀ (hne z hz), one_smul]
 
+/-- If `0 < r` and `sphere c r` is disjoint from `_root_.spectrum ℂ T`, then `rieszProj T c r *
+rieszProj T c r` equals `rieszProj T c r`. -/
 theorem rieszProj_mul_self (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T)) :
     rieszProj T c r * rieszProj T c r = rieszProj T c r := by
   obtain ⟨ε, hε, -, hA⟩ := rp_exists_annulus hr hS
@@ -324,10 +343,13 @@ theorem commute_rieszProj_of_commute {B : X →L[ℂ] X} (hB : Commute B T) (hr 
   rw [rp_mul_circleIntegral B hint, rp_circleIntegral_mul B hint]
   congr 1; funext z; exact (hres z).eq
 
+/-- If `0 < r` and `sphere c r` is disjoint from `_root_.spectrum ℂ T`, then `T` commutes with
+`rieszProj T c r`. -/
 theorem commute_rieszProj (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T)) :
     Commute T (rieszProj T c r) :=
   commute_rieszProj_of_commute (Commute.refl T) hr hS
 
+/-- If `0 < r` and `_root_.spectrum ℂ T ⊆ ball c r`, then `rieszProj T c r` equals one. -/
 theorem rieszProj_eq_one (hr : 0 < r) (h : _root_.spectrum ℂ T ⊆ ball c r) :
     rieszProj T c r = 1 := by
   set B : X →L[ℂ] X := algebraMap ℂ (X →L[ℂ] X) c - T

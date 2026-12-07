@@ -28,6 +28,7 @@ def Background.atScale (B : Background) (Q : CollisionOperator) (δ : ℝ)
     (h : 1 ≤ δ ^ (-ellR Q.γ B.r)) : Background :=
   B.withR0 (δ ^ (-ellR Q.γ B.r)) h
 
+/-- If `1 ≤ δ ^ (-ellR Q.γ B.r)`, then `(B.atScale Q δ h).R0` equals `δ ^ (-ellR Q.γ B.r)`. -/
 @[simp] theorem Background.atScale_R0 (B : Background) (Q : CollisionOperator) (δ : ℝ)
     (h : 1 ≤ δ ^ (-ellR Q.γ B.r)) : (B.atScale Q δ h).R0 = δ ^ (-ellR Q.γ B.r) := rfl
 
@@ -587,10 +588,12 @@ theorem ZNormSq_nonneg_bs (W : MacroField) : 0 ≤ H.ZNormSq W :=
   add_nonneg (XnInner_self_nonneg_bs Wt _ _ (H.ϖ_pos _ _).le W)
     (mul_nonneg H.ϖZ_pos.le (XnInner_self_nonneg_bs Wt _ _ (H.ϖ_pos _ _).le W))
 
+/-- `H.energyLow B' s W g` is nonnegative. -/
 theorem energyLow_nonneg_bs (B' : Background) (s : ℝ) (W : MacroField) (g : PhaseFn) :
     0 ≤ H.energyLow B' s W g :=
   add_nonneg (mul_nonneg (by norm_num [kappa]) (H.ZNormSq_nonneg_bs W)) (sq_nonneg _)
 
+/-- `H.energyBar B' s W g` is nonnegative. -/
 theorem energyBar_nonneg_bs (B' : Background) (s : ℝ) (W : MacroField) (g : PhaseFn) :
     0 ≤ H.energyBar B' s W g :=
   add_nonneg (mul_nonneg (by norm_num [kappa]) (sq_nonneg _)) (sq_nonneg _)

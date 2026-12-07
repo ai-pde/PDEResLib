@@ -14,15 +14,22 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Local notation for `(some (Sum.inl i) : SpatialDerivative)`. -/
 local notation "a[" i "]" => (some (Sum.inl i) : SpatialDerivative)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule (Vel 3)`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule (Vel 3)
 
+/-- `L (u + z) - L (v + z)` equals `L (u - v)`. -/
 private theorem map_sub_shared_add {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E →L[ℝ] F) (u v z : E) : L (u + z) - L (v + z) = L (u - v) :=
   (L.map_sub (u + z) (v + z)).symm.trans (congrArg L (add_sub_add_right_eq_sub u v z))
 
+/-- Assume `∀ g u v, C g (u + v) = C g u + C g v`, `∀ g g' u, C (g - g') u = C g u - C g' u`, and
+`∀ g u v, C g (u - v) = C g u - C g v`. Then `C g (u + z) - C g'` preserves addition. -/
 private theorem bilinear_sub_shared_add {E F G : Type*}
     [AddCommGroup E] [AddCommGroup F] [AddCommGroup G] (C : E → F → G)
     (ha : ∀ g u v, C g (u + v) = C g u + C g v)

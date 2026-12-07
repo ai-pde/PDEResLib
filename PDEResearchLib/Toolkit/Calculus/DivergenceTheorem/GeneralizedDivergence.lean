@@ -167,6 +167,7 @@ lemma one_le_jac (z : EM m) : 1 ≤ jac f z := by
         Real.sqrt_le_sqrt (by nlinarith [sq_nonneg ‖fderiv ℝ f z‖])
     _ = jac f z := rfl
 
+/-- `jac f z` is positive. -/
 lemma jac_pos (z : EM m) : 0 < jac f z :=
   lt_of_lt_of_le one_pos (one_le_jac z)
 
@@ -253,6 +254,7 @@ def affGraphLinₗ : EM m →ₗ[ℝ] EN m :=
   (WithLp.linearEquiv 2 ℝ (EM m × ℝ)).symm.toLinearMap.comp
     (LinearMap.prod LinearMap.id (innerSL ℝ p).toLinearMap)
 
+/-- `affGraphLinₗ p z` equals `affGraphLin p z`. -/
 @[simp] lemma affGraphLinₗ_apply (z : EM m) : affGraphLinₗ p z = affGraphLin p z := rfl
 
 /-- `L` is injective (its first component is the identity). -/
@@ -747,10 +749,12 @@ lemma volume_closedCube (z₀ : EM m) {s : ℝ} (hs : 0 ≤ s) :
 def openCube (z₀ : EM m) (s : ℝ) : Set (EM m) :=
   {z | ∀ i, |z i - z₀ i| < s / 2}
 
+/-- `openCube z₀ s` is contained in `closedCube z₀ s`. -/
 lemma openCube_subset_closedCube (z₀ : EM m) (s : ℝ) :
     openCube z₀ s ⊆ closedCube z₀ s :=
   fun _z hz i => (hz i).le
 
+/-- `openCube z₀ s` is open. -/
 lemma isOpen_openCube (z₀ : EM m) (s : ℝ) : IsOpen (openCube z₀ s) := by
   have hrw : openCube z₀ s = ⋂ i, {z : EM m | |z i - z₀ i| < s / 2} := by
     ext z; simp [openCube, Set.mem_iInter]
@@ -760,6 +764,8 @@ lemma isOpen_openCube (z₀ : EM m) (s : ℝ) : IsOpen (openCube z₀ s) := by
     (ContinuousLinearMap.continuous (EuclideanSpace.proj (𝕜 := ℝ) i))
   fun_prop
 
+/-- If `0 ≤ s`, then the volume of `openCube z₀ s` equals the nonnegative extended-real value of
+`s ^ m`. -/
 lemma volume_openCube (z₀ : EM m) {s : ℝ} (hs : 0 ≤ s) :
     volume (openCube z₀ s) = ENNReal.ofReal (s ^ m) := by
   have hpre : openCube z₀ s
@@ -864,20 +870,24 @@ private def dctr (σ : ℝ) (k : ℕ) (idx : Fin m → ℤ) : EM m :=
 private def dsq (σ : ℝ) (k : ℕ) (idx : Fin m → ℤ) : Set (EM m) :=
   closedCube (dctr σ k idx) (dside σ k)
 
+/-- If `0 < σ`, then `dside σ k` is positive. -/
 private lemma dside_pos (hσ : 0 < σ) (k : ℕ) : 0 < dside σ k := by
   unfold dside; positivity
 
+/-- If `0 < σ`, then `dside σ k` is bounded above by `σ`. -/
 private lemma dside_le (hσ : 0 < σ) (k : ℕ) : dside σ k ≤ σ := by
   unfold dside
   rw [div_le_iff₀ (by positivity)]
   have h1 : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ one_le_two
   nlinarith
 
+/-- `dside σ (k + 1) * 2` equals `dside σ k`. -/
 private lemma dside_succ (σ : ℝ) (k : ℕ) : dside σ (k + 1) * 2 = dside σ k := by
   unfold dside
   rw [pow_succ]
   field_simp
 
+/-- `(dctr σ k idx) l` equals `((idx l : ℝ) + 1 / 2) * dside σ k`. -/
 private lemma dctr_apply (σ : ℝ) (k : ℕ) (idx : Fin m → ℤ) (l : Fin m) :
     (dctr σ k idx) l = ((idx l : ℝ) + 1 / 2) * dside σ k := rfl
 
@@ -2042,30 +2052,43 @@ def horiz (x : (EN m)) : (EM m) := (WithLp.ofLp x).1
 /-- Vertical part `xₙ` of `x = (x', xₙ) ∈ ℝⁿ`. -/
 def vert (x : (EN m)) : ℝ := (WithLp.ofLp x).2
 
+/-- `horiz (WithLp.toLp 2 (z, a))` equals `z`. -/
 @[simp] lemma horiz_toLp (z : (EM m)) (a : ℝ) : horiz (WithLp.toLp 2 (z, a)) = z := rfl
 
+/-- `vert (WithLp.toLp 2 (z, a))` equals `a`. -/
 @[simp] lemma vert_toLp (z : (EM m)) (a : ℝ) : vert (WithLp.toLp 2 (z, a)) = a := rfl
 
+/-- `horiz (graphMap g z)` equals `z`. -/
 @[simp] lemma horiz_graphMap (g : (EM m) → ℝ) (z : (EM m)) : horiz (graphMap g z) = z := rfl
 
+/-- `vert (graphMap g z)` equals `g z`. -/
 @[simp] lemma vert_graphMap (g : (EM m) → ℝ) (z : (EM m)) : vert (graphMap g z) = g z := rfl
 
+/-- `WithLp.toLp 2 (horiz x, vert x)` equals `x`. -/
 @[simp] lemma toLp_horiz_vert (x : (EN m)) : WithLp.toLp 2 (horiz x, vert x) = x := rfl
 
+/-- `horiz` preserves addition. -/
 @[simp] lemma horiz_add (x y : (EN m)) : horiz (x + y) = horiz x + horiz y := rfl
 
+/-- `vert` preserves addition. -/
 @[simp] lemma vert_add (x y : (EN m)) : vert (x + y) = vert x + vert y := rfl
 
+/-- `horiz` preserves subtraction. -/
 @[simp] lemma horiz_sub (x y : (EN m)) : horiz (x - y) = horiz x - horiz y := rfl
 
+/-- `vert` preserves subtraction. -/
 @[simp] lemma vert_sub (x y : (EN m)) : vert (x - y) = vert x - vert y := rfl
 
+/-- `horiz` preserves scalar multiplication. -/
 @[simp] lemma horiz_smul (t : ℝ) (x : (EN m)) : horiz (t • x) = t • horiz x := rfl
 
+/-- `vert (t • x)` equals `t * vert x`. -/
 @[simp] lemma vert_smul (t : ℝ) (x : (EN m)) : vert (t • x) = t * vert x := rfl
 
+/-- `horiz` commutes with negation. -/
 @[simp] lemma horiz_neg (x : (EN m)) : horiz (-x) = -horiz x := rfl
 
+/-- `vert` commutes with negation. -/
 @[simp] lemma vert_neg (x : (EN m)) : vert (-x) = -vert x := rfl
 
 /-- Extensionality for `(EN m)` in the `horiz`/`vert` coordinates. -/
@@ -2074,12 +2097,15 @@ lemma EN_ext {x y : (EN m)} (h1 : horiz x = horiz y) (h2 : vert x = vert y) :
   have h : WithLp.ofLp x = WithLp.ofLp y := Prod.ext h1 h2
   exact congrArg (WithLp.toLp 2) h
 
+/-- `(horiz : EN m → EM m)` is continuous. -/
 lemma continuous_horiz : Continuous (horiz : EN m → EM m) :=
   continuous_fst.comp (WithLp.prod_continuous_ofLp 2 (EM m) ℝ)
 
+/-- `(vert : EN m → ℝ)` is continuous. -/
 lemma continuous_vert : Continuous (vert : EN m → ℝ) :=
   continuous_snd.comp (WithLp.prod_continuous_ofLp 2 (EM m) ℝ)
 
+/-- If `g` is continuous, then `graphMap g` is continuous. -/
 lemma continuous_graphMap {g : (EM m) → ℝ} (hg : Continuous g) :
     Continuous (graphMap g) :=
   (WithLp.prod_continuous_toLp 2 (EM m) ℝ).comp (continuous_id.prodMk hg)
@@ -2105,6 +2131,7 @@ motion). -/
 def cylinder (g : (EM m) → ℝ) (r ht : ℝ) : Set (EN m) :=
   {x | ‖horiz x‖ < r ∧ |vert x - g (horiz x)| < ht}
 
+/-- If `g` is continuous, then `cylinder g r ht` is open. -/
 lemma isOpen_cylinder {g : (EM m) → ℝ} (hg : Continuous g) (r ht : ℝ) :
     IsOpen (cylinder g r ht) := by
   have h1 : IsOpen {x : (EN m) | ‖horiz x‖ < r} :=
@@ -2113,6 +2140,8 @@ lemma isOpen_cylinder {g : (EM m) → ℝ} (hg : Continuous g) (r ht : ℝ) :
     isOpen_lt (continuous_vert.sub (hg.comp continuous_horiz)).abs continuous_const
   exact h1.inter h2
 
+/-- If `0 < ht` and `z ∈ Metric.ball (0 : (EM m)) r`, then `graphMap g z` belongs to `cylinder g r
+ht`. -/
 lemma graphMap_mem_cylinder {g : (EM m) → ℝ} {r ht : ℝ} (hht : 0 < ht) {z : (EM m)}
     (hz : z ∈ Metric.ball (0 : (EM m)) r) :
     graphMap g z ∈ cylinder g r ht := by
@@ -2151,7 +2180,9 @@ structure CylinderChart (Ω : Set (EN m)) where
   r : ℝ
   /-- Half-height of the cylinder. -/
   ht : ℝ
+  /-- `r` is positive. -/
   hr : 0 < r
+  /-- `ht` is positive. -/
   hht : 0 < ht
   /-- `g` is C¹ on all of ℝⁿ⁻¹ (the paper's `g : ℝ^{n-1} → ℝ` C¹). -/
   hg : ContDiff ℝ 1 g
@@ -2170,6 +2201,7 @@ namespace CylinderChart
 the rigid motion. -/
 def U (c : CylinderChart Ω) : Set (EN m) := c.T '' cylinder c.g c.r c.ht
 
+/-- `c.U` is open. -/
 lemma isOpen_U (c : CylinderChart Ω) : IsOpen c.U :=
   c.T.toHomeomorph.isOpen_image.mpr (isOpen_cylinder c.hg.continuous _ _)
 
@@ -2238,10 +2270,12 @@ GeneralizedGraph's Jacobian `jac g z`. -/
 def unitNormal (g : (EM m) → ℝ) (z : (EM m)) : (EN m) :=
   (jac g z)⁻¹ • (WithLp.toLp 2 (-gradient g z, 1) : (EN m))
 
+/-- `horiz (unitNormal g z)` equals `-((jac g z)⁻¹ • gradient g z)`. -/
 lemma horiz_unitNormal (g : (EM m) → ℝ) (z : (EM m)) :
     horiz (unitNormal g z) = -((jac g z)⁻¹ • gradient g z) := by
   simp [unitNormal]
 
+/-- `vert (unitNormal g z)` equals `(jac g z)⁻¹`. -/
 lemma vert_unitNormal (g : (EM m) → ℝ) (z : (EM m)) :
     vert (unitNormal g z) = (jac g z)⁻¹ := by
   simp [unitNormal]

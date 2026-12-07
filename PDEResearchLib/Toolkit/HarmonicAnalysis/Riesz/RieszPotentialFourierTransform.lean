@@ -60,6 +60,7 @@ theorem integrableOn_norm_rpow_neg_ball [Nontrivial V] {a : ℝ} (ha : a < Modul
 
 /-! ### Assembly: `𝓕(|x|^{−α}) = C |ξ|^{α−d}` -/
 
+/-- For almost every `x` with respect to `(volume : Measure V)`, `x` is nonzero. -/
 theorem ae_ne_zero [Nontrivial V] : ∀ᵐ x ∂(volume : Measure V), x ≠ 0 :=
   _root_.HomogeneousSobolevL2.ae_ne_zero
 

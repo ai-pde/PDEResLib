@@ -69,6 +69,7 @@ theorem eq_of_fourierRep_ae_eq {u v : BesselPotentialSpace E F s 2}
     (h : (fourierRep u : E → F) =ᵐ[volume] fourierRep v) : u = v :=
   (fourierRepₗᵢ E F s).injective (Lp.ext ((hsMeasure_absolutelyContinuous s).ae_le h))
 
+/-- `fourierRep ((fourierRepₗᵢ E F s).symm G)` equals `G`. -/
 @[simp]
 theorem fourierRep_fourierRepₗᵢ_symm (G : Lp F 2 (hsMeasure E s)) :
     fourierRep ((fourierRepₗᵢ E F s).symm G) = G := by
@@ -81,16 +82,22 @@ theorem coeFn_fourierRep_fourierRepₗᵢ_symm_toLp {G : E → F} (hG : MemLp G 
   rw [fourierRep_fourierRepₗᵢ_symm]
   exact (absolutelyContinuous_hsMeasure s).ae_le hG.coeFn_toLp
 
+/-- `(fourierRep (u + v) : E → F)` agrees with the map `fun ξ => fourierRep u ξ + fourierRep v ξ`
+almost everywhere with respect to `volume`. -/
 theorem fourierRep_add (u v : BesselPotentialSpace E F s 2) :
     (fourierRep (u + v) : E → F) =ᵐ[volume] fun ξ => fourierRep u ξ + fourierRep v ξ := by
   rw [← fourierRepₗᵢ_apply, map_add]
   exact (absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_add _ _)
 
+/-- `(fourierRep (c • u) : E → F)` agrees with the map `fun ξ => c • fourierRep u ξ` almost
+everywhere with respect to `volume`. -/
 theorem fourierRep_smul (c : ℂ) (u : BesselPotentialSpace E F s 2) :
     (fourierRep (c • u) : E → F) =ᵐ[volume] fun ξ => c • fourierRep u ξ := by
   rw [← fourierRepₗᵢ_apply, map_smul]
   exact (absolutelyContinuous_hsMeasure s).ae_le (Lp.coeFn_smul _ _)
 
+/-- `(fourierRep (u - v) : E → F)` agrees with the map `fun ξ => fourierRep u ξ - fourierRep v ξ`
+almost everywhere with respect to `volume`. -/
 theorem fourierRep_sub (u v : BesselPotentialSpace E F s 2) :
     (fourierRep (u - v) : E → F) =ᵐ[volume] fun ξ => fourierRep u ξ - fourierRep v ξ := by
   rw [← fourierRepₗᵢ_apply, map_sub]
@@ -103,8 +110,11 @@ end FourierRep
 /-- `m` is a **Fourier multiplier** `H^s → H^t` with bound `C`: `m` is a.e. strongly measurable,
 `0 ≤ C` and `‖m(ξ)‖ ⟨ξ⟩ᵗ ≤ C ⟨ξ⟩ˢ` for all `ξ`. -/
 structure IsMultiplier (m : E → ℂ) (s t C : ℝ) : Prop where
+  /-- `m` is almost everywhere strongly measurable with respect to `volume`. -/
   aestronglyMeasurable : AEStronglyMeasurable m volume
+  /-- `C` is nonnegative. -/
   nonneg : 0 ≤ C
+  /-- For every `ξ`, `‖m ξ‖ * bracket ξ ^ t` is bounded above by `C * bracket ξ ^ s`. -/
   bound : ∀ ξ, ‖m ξ‖ * bracket ξ ^ t ≤ C * bracket ξ ^ s
 
 namespace IsMultiplier
@@ -161,6 +171,8 @@ theorem eLpNorm_smul_le (h : IsMultiplier m s t C) (G : E → F) :
         norm_num
 
 omit [CompleteSpace F] in
+/-- If `IsMultiplier m s t C`, then the map `fun ξ => m ξ • G ξ` belongs to $L^2$ with respect to
+`hsMeasure E t`. -/
 theorem memLp_smul (h : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
     MemLp (fun ξ => m ξ • G ξ) 2 (hsMeasure E t) :=
   ⟨(h.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable G).mono_ac
@@ -199,6 +211,8 @@ private def multLpₗ (m : E → ℂ) (hm : IsMultiplier m s t C) :
     simp only [h, Pi.smul_apply, RingHom.id_apply]
     rw [smul_comm]
 
+/-- If `IsMultiplier m s t C`, then the norm of `multLpₗ F m hm G` is bounded above by `C * ‖G‖`.
+-/
 private theorem norm_multLpₗ_le (m : E → ℂ) (hm : IsMultiplier m s t C)
     (G : Lp F 2 (hsMeasure E s)) : ‖multLpₗ F m hm G‖ ≤ C * ‖G‖ := by
   change ‖(hm.memLp_smul G).toLp _‖ ≤ C * ‖G‖
@@ -213,10 +227,14 @@ def multLp (m : E → ℂ) (hm : IsMultiplier m s t C) :
     Lp F 2 (hsMeasure E s) →L[ℂ] Lp F 2 (hsMeasure E t) :=
   (multLpₗ F m hm).mkContinuous C (norm_multLpₗ_le m hm)
 
+/-- If `IsMultiplier m s t C`, then `(multLp F m hm G : E → F)` agrees with the map `fun ξ => m ξ
+• G ξ` almost everywhere with respect to `hsMeasure E t`. -/
 theorem coeFn_multLp (m : E → ℂ) (hm : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
     (multLp F m hm G : E → F) =ᵐ[hsMeasure E t] fun ξ => m ξ • G ξ :=
   MemLp.coeFn_toLp (hm.memLp_smul G)
 
+/-- If `IsMultiplier m s t C`, then the norm of `multLp F m hm G` is bounded above by `C * ‖G‖`.
+-/
 theorem norm_multLp_le (m : E → ℂ) (hm : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
     ‖multLp F m hm G‖ ≤ C * ‖G‖ :=
   norm_multLpₗ_le m hm G
@@ -238,10 +256,14 @@ def mult (m : E → ℂ) (hm : IsMultiplier m s t C) :
     multLp F m hm ∘L
       ((fourierRepₗᵢ E F s).toContinuousLinearEquiv : _ →L[ℂ] Lp F 2 (hsMeasure E s))
 
+/-- If `IsMultiplier m s t C`, then `mult F m hm u` equals `(fourierRepₗᵢ E F t).symm (multLp F m
+hm (fourierRep u))`. -/
 theorem mult_apply (m : E → ℂ) (hm : IsMultiplier m s t C) (u : BesselPotentialSpace E F s 2) :
     mult F m hm u = (fourierRepₗᵢ E F t).symm (multLp F m hm (fourierRep u)) :=
   rfl
 
+/-- If `IsMultiplier m s t C`, then `fourierRep (mult F m hm u)` equals `multLp F m hm (fourierRep
+u)`. -/
 theorem fourierRep_mult_eq (m : E → ℂ) (hm : IsMultiplier m s t C)
     (u : BesselPotentialSpace E F s 2) :
     fourierRep (mult F m hm u) = multLp F m hm (fourierRep u) := by
@@ -308,6 +330,7 @@ theorem isMultiplier_bessel_neg (r : ℝ) :
   simpa using isMultiplier_bessel (E := E) (s := s - r) (-r)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Powers of the velocity bracket have temperate growth. -/
 theorem hasTemperateGrowth_bracket_rpow (r : ℝ) :
     (fun ξ : E => ((bracket ξ ^ r : ℝ) : ℂ)).HasTemperateGrowth := by
   simp_rw [bracket_rpow_eq]
@@ -320,6 +343,8 @@ isometry (`norm_bessel`). -/
 def bessel (r : ℝ) : BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentialSpace E F (s - r) 2 :=
   mult F _ (isMultiplier_bessel r)
 
+/-- `(fourierRep (bessel F r u) : E → F)` agrees with the map `fun ξ => ((bracket ξ ^ r : ℝ) : ℂ)
+• fourierRep u ξ` almost everywhere with respect to `volume`. -/
 theorem fourierRep_bessel (r : ℝ) (u : BesselPotentialSpace E F s 2) :
     (fourierRep (bessel F r u) : E → F) =ᵐ[volume]
       fun ξ => ((bracket ξ ^ r : ℝ) : ℂ) • fourierRep u ξ :=
@@ -374,6 +399,7 @@ def besselₗᵢ (r : ℝ) : BesselPotentialSpace E F s 2 ≃ₗᵢ[ℂ] BesselP
       add_neg_cancel, Real.rpow_zero, Complex.ofReal_one, one_smul]
   norm_map' := norm_bessel r
 
+/-- `besselₗᵢ F r u` equals `bessel F r u`. -/
 @[simp]
 theorem besselₗᵢ_apply (r : ℝ) (u : BesselPotentialSpace E F s 2) :
     besselₗᵢ F r u = bessel F r u :=
@@ -411,6 +437,8 @@ def lineDerivCLM (v : E) : BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentia
   mult F _ (isMultiplier_lineDerivCLM v)
 
 open Real in
+/-- `(fourierRep (lineDerivCLM F v u) : E → F)` agrees with the map `fun ξ => (2 * π * Complex.I *
+⟪ξ, v⟫ : ℂ) • fourierRep u ξ` almost everywhere with respect to `volume`. -/
 theorem fourierRep_lineDerivCLM (v : E) (u : BesselPotentialSpace E F s 2) :
     (fourierRep (lineDerivCLM F v u) : E → F) =ᵐ[volume]
       fun ξ => (2 * π * Complex.I * ⟪ξ, v⟫ : ℂ) • fourierRep u ξ :=
@@ -442,18 +470,22 @@ def projSymbol (R : ℝ) : E → ℂ := (Metric.closedBall (0 : E) R).indicator 
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [CompleteSpace F] in
+/-- `projSymbol R ξ • G ξ` equals `(Metric.closedBall 0 R).indicator G ξ`. -/
 theorem projSymbol_smul (R : ℝ) (G : E → F) (ξ : E) :
     projSymbol R ξ • G ξ = (Metric.closedBall 0 R).indicator G ξ := by
   by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [projSymbol, hξ]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- `projSymbol (E := E) R` is measurable. -/
 theorem measurable_projSymbol (R : ℝ) : Measurable (projSymbol (E := E) R) :=
   measurable_const.indicator Metric.isClosed_closedBall.measurableSet
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The norm of `projSymbol R ξ` is bounded above by `1`. -/
 theorem norm_projSymbol_le_one (R : ℝ) (ξ : E) : ‖projSymbol R ξ‖ ≤ 1 := by
   by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [projSymbol, hξ]
 
+/-- The Fourier projection symbol is a multiplier of norm at most one at each Sobolev order. -/
 theorem isMultiplier_proj (R : ℝ) : IsMultiplier (E := E) (projSymbol R) s s 1 :=
   IsMultiplier.of_bounded (measurable_projSymbol R).aestronglyMeasurable zero_le_one
     (norm_projSymbol_le_one R) s
@@ -463,6 +495,8 @@ variable (F) in
 def proj (R : ℝ) : BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentialSpace E F s 2 :=
   mult F _ (isMultiplier_proj R)
 
+/-- `(fourierRep (proj F R u) : E → F)` agrees with `(Metric.closedBall 0 R).indicator (fourierRep
+u)` almost everywhere with respect to `volume`. -/
 theorem fourierRep_proj (R : ℝ) (u : BesselPotentialSpace E F s 2) :
     (fourierRep (proj F R u) : E → F) =ᵐ[volume]
       (Metric.closedBall 0 R).indicator (fourierRep u) := by
@@ -537,6 +571,8 @@ def projSmooth (R : ℝ) (h : s ≤ t) :
     BesselPotentialSpace E F s 2 →L[ℂ] BesselPotentialSpace E F t 2 :=
   mult F _ (isMultiplier_projSmooth R h)
 
+/-- If `s ≤ t`, then `(fourierRep (projSmooth F R h u) : E → F)` agrees with `(Metric.closedBall 0
+R).indicator (fourierRep u)` almost everywhere with respect to `volume`. -/
 theorem fourierRep_projSmooth (R : ℝ) (h : s ≤ t) (u : BesselPotentialSpace E F s 2) :
     (fourierRep (projSmooth F R h u) : E → F) =ᵐ[volume]
       (Metric.closedBall 0 R).indicator (fourierRep u) := by

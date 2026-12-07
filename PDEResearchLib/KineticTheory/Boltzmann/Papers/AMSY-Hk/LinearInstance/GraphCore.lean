@@ -15,11 +15,15 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Ordered coordinate pairs indexing distinct second-order partial derivatives in dimension
+three. -/
 private abbrev SecondIndex := {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2}
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
 set_option maxHeartbeats 625000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(fun n : Modes => UnitAddTorus.mFourierModeLp n (phaseFourierCoeff s w n f))` has sum `f`. -/
 private theorem hasSum_forward_phase_modes {s w : ℝ} (f : PhaseL2 s w) :
     HasSum (fun n : Modes => UnitAddTorus.mFourierModeLp n (phaseFourierCoeff s w n f)) f := by
   let L := UnitAddTorus.isHilbertSum_mFourierModeLp (d := Fin 3)
@@ -35,6 +39,9 @@ private theorem hasSum_forward_phase_modes {s w : ℝ} (f : PhaseL2 s w) :
 
 set_option maxHeartbeats 725000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(fun B : Finset Modes => WithLp.toLp 2 (fun a : SecondIndex × Fin 3 => ∑ n ∈ B,
+UnitAddTorus.mFourierModeLp n (phaseFourierCoeff 1 (k + 3 * m₀ - m₀ * 2) n (F a))))` converges to
+`F` at infinity. -/
 private theorem tendsto_forward_extra_modes (m₀ : ℝ≥0) (k : ℝ)
     (F : ForwardSpatialDerivatives m₀ k) :
     Tendsto (fun B : Finset Modes => WithLp.toLp 2 (fun a : SecondIndex × Fin 3 =>

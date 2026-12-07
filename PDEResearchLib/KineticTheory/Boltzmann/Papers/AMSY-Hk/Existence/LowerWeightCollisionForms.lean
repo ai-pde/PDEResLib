@@ -38,6 +38,7 @@ theorem integrateVelocityForm_apply (B : F →L[ℝ] G →L[ℝ] H →L[ℝ] ℂ
   filter_upwards [B.coeFn_holder (r := 2) f g] with x hx
   exact congrArg (fun A : H →L[ℝ] ℂ => A (h x)) hx
 
+/-- `fun x => B (f x) (g x) (h x)` is integrable with respect to `ν`. -/
 theorem integrable_velocityForm (B : F →L[ℝ] G →L[ℝ] H →L[ℝ] ℂ)
     (f : Lp F ⊤ ν) (g : Lp G 2 ν) (h : Lp H 2 ν) :
     Integrable (fun x => B (f x) (g x) (h x)) ν := by
@@ -48,6 +49,7 @@ theorem integrable_velocityForm (B : F →L[ℝ] G →L[ℝ] H →L[ℝ] ℂ)
   filter_upwards [B.coeFn_holder (r := 2) f g, A.coeFn_holder (r := 1) h R] with x hx hy
   exact hy.trans (congrArg (fun A : H →L[ℝ] ℂ => A (h x)) hx)
 
+/-- `integrateVelocityForm ν B f g h` is the integral `∫ x, (B (f x) (g x) (h x)).re ∂ν`. -/
 theorem integrateVelocityForm_eq_integral_re (B : F →L[ℝ] G →L[ℝ] H →L[ℝ] ℂ)
     (f : Lp F ⊤ ν) (g : Lp G 2 ν) (h : Lp H 2 ν) :
     integrateVelocityForm ν B f g h = ∫ x, (B (f x) (g x) (h x)).re ∂ν :=

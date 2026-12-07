@@ -35,12 +35,15 @@ variable {𝕜 E F : Type*} [RCLike 𝕜]
   [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
   [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
 
+/-- Local notation for `inner 𝕜 x y`. -/
 local notation "⟪" x ", " y "⟫" => inner 𝕜 x y
 
 /-- The domain `{x ∈ D(T) | T x ∈ D(T†)}` of `T†T`. -/
 def adjointCompSelfDomain (T : E →ₗ.[𝕜] F) : Submodule 𝕜 E :=
   (T†.domain.comap T.toFun).map T.domain.subtype
 
+/-- `x` belongs to `T.adjointCompSelfDomain` if and only if there exists `h : x ∈ T.domain` such
+that `T ⟨x, h⟩` belongs to `T†.domain`. -/
 theorem mem_adjointCompSelfDomain {T : E →ₗ.[𝕜] F} {x : E} :
     x ∈ T.adjointCompSelfDomain ↔ ∃ h : x ∈ T.domain, T ⟨x, h⟩ ∈ T†.domain := by
   constructor
@@ -49,6 +52,7 @@ theorem mem_adjointCompSelfDomain {T : E →ₗ.[𝕜] F} {x : E} :
   · rintro ⟨h, hT⟩
     exact ⟨⟨x, h⟩, hT, rfl⟩
 
+/-- `T.domRestrict T.adjointCompSelfDomain x` belongs to `T†.domain`. -/
 private theorem apply_mem_adjoint_domain (T : E →ₗ.[𝕜] F)
     (x : (T.domRestrict T.adjointCompSelfDomain).domain) :
     T.domRestrict T.adjointCompSelfDomain x ∈ T†.domain := by
@@ -60,6 +64,7 @@ operator of the quadratic form `x ↦ ‖T x‖²` on `D(T)`. -/
 def adjointCompSelf (T : E →ₗ.[𝕜] F) : E →ₗ.[𝕜] E :=
   T†.comp (T.domRestrict T.adjointCompSelfDomain) (apply_mem_adjoint_domain T)
 
+/-- `T.adjointCompSelf.domain` equals `T.adjointCompSelfDomain`. -/
 theorem adjointCompSelf_domain (T : E →ₗ.[𝕜] F) :
     T.adjointCompSelf.domain = T.adjointCompSelfDomain := by
   change T.adjointCompSelfDomain ⊓ T.domain = _
@@ -67,11 +72,14 @@ theorem adjointCompSelf_domain (T : E →ₗ.[𝕜] F) :
   obtain ⟨h, -⟩ := mem_adjointCompSelfDomain.1 hx
   exact h
 
+/-- `x` belongs to `T.adjointCompSelf.domain` if and only if there exists `h : x ∈ T.domain` such
+that `T ⟨x, h⟩` belongs to `T†.domain`. -/
 theorem mem_adjointCompSelf_domain {T : E →ₗ.[𝕜] F} {x : E} :
     x ∈ T.adjointCompSelf.domain ↔ ∃ h : x ∈ T.domain, T ⟨x, h⟩ ∈ T†.domain := by
   rw [adjointCompSelf_domain]
   exact mem_adjointCompSelfDomain
 
+/-- `T.adjointCompSelf.domain` is bounded above by `T.domain`. -/
 theorem adjointCompSelf_domain_le (T : E →ₗ.[𝕜] F) : T.adjointCompSelf.domain ≤ T.domain :=
   fun _ hx => (mem_adjointCompSelf_domain.1 hx).1
 

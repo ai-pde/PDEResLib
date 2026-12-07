@@ -14,10 +14,15 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure (Vel d))`. -/
 local notation "H" => Lp ℝ 2 (volume : Measure (Vel d))
 
+/-- If `g` is measurable and `h` is measurable, then `linearizedDifference g` agrees with
+`linearizedDifference h` almost everywhere with respect to `K.collisionMeasure`. -/
 private theorem ae_linearizedDifference_congr (K : CollisionKernel d)
     {g h : Vel d → ℝ} (hg : Measurable g) (hh : Measurable h) (he : g =ᵐ[volume] h) :
     linearizedDifference g =ᵐ[K.collisionMeasure] linearizedDifference h := by
@@ -57,6 +62,8 @@ private theorem ae_linearizedDifference_congr (K : CollisionKernel d)
   simp only [linearizedDifference, perturbationTest, Prod.fst_swap, Prod.snd_swap,
     hy.1, hy.2, hv, hvs]
 
+/-- If `g` is measurable and `h` is measurable, then `linearizedDirichletForm K g` equals
+`linearizedDirichletForm K h`. -/
 private theorem linearizedDirichletForm_congr_ae (K : CollisionKernel d)
     {g h : Vel d → ℝ} (hg : Measurable g) (hh : Measurable h) (he : g =ᵐ[volume] h) :
     linearizedDirichletForm K g = linearizedDirichletForm K h := by
@@ -66,6 +73,8 @@ private theorem linearizedDirichletForm_congr_ae (K : CollisionKernel d)
   filter_upwards [ae_linearizedDifference_congr K hg hh he] with x hx
   rw [hx]
 
+/-- `linearizedDirichletForm K (fun v => r * g v)` equals `ENNReal.ofReal (r ^ 2) *
+linearizedDirichletForm K g`. -/
 private theorem linearizedDirichletForm_mul (K : CollisionKernel d) (r : ℝ) (g : Vel d → ℝ) :
     linearizedDirichletForm K (fun v => r * g v) =
       ENNReal.ofReal (r ^ 2) * linearizedDirichletForm K g := by
@@ -78,6 +87,8 @@ private theorem linearizedDirichletForm_mul (K : CollisionKernel d) (r : ℝ) (g
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   ac_rfl
 
+/-- If `ψ` is a collision invariant, then `ψ` is continuous and grows at most polynomially in
+velocity. -/
 private theorem polyGrowth_collisionInvariant {ψ : Vel d → ℝ} (hψ : IsCollisionInvariant ψ) :
     PolyGrowth ψ := by
   obtain ⟨a, b, c, hc⟩ := hψ
@@ -85,6 +96,8 @@ private theorem polyGrowth_collisionInvariant {ψ : Vel d → ℝ} (hψ : IsColl
   exact ((PolyGrowth.const a).add ((PolyGrowth.const b).inner PolyGrowth.id)).add
     ((PolyGrowth.const c).mul (PolyGrowth.id.norm.pow 2))
 
+/-- `(fun v : Vel d => bracket v ^ p)` is continuous and grows at most polynomially in velocity.
+-/
 private theorem polyGrowth_bracket_power (p : ℝ) :
     PolyGrowth (fun v : Vel d => bracket v ^ p) := by
   refine ⟨continuous_bracket_rpow p, 1, 2 * ⌈|p|⌉₊, fun v => ?_⟩
@@ -92,9 +105,13 @@ private theorem polyGrowth_bracket_power (p : ℝ) :
   exact (bracket_rpow_le_pow v p).trans
     (pow_le_pow_left₀ (bracket_pos _).le (bracket_le_one_add _) _)
 
+/-- The collision invariant `ψ` weighted by the square root of the Maxwellian and the inverse
+bracket weight. -/
 private def invariantTest (p : ℝ) (ψ : Vel d → ℝ) (v : Vel d) : ℝ :=
   bracket v ^ (-(p / 2)) * (Real.sqrt (stdMaxwellian d v) * ψ v)
 
+/-- If `ψ` is a collision invariant, then `invariantTest p ψ` belongs to $L^2$ with respect to
+`volume`. -/
 private theorem memLp_invariantTest (p : ℝ) {ψ : Vel d → ℝ} (hψ : IsCollisionInvariant ψ) :
     MemLp (invariantTest p ψ) 2 volume := by
   have hp := polyGrowth_collisionInvariant hψ
@@ -110,9 +127,13 @@ private theorem memLp_invariantTest (p : ℝ) {ψ : Vel d → ℝ} (hψ : IsColl
   rw [mul_pow, mul_pow, Real.sq_sqrt (stdMaxwellian_pos v).le]
   ring
 
+/-- The square-integrable classes represented almost everywhere by weighted collision invariants.
+-/
 private def microscopicTests (p : ℝ) : Set H :=
   {y | ∃ ψ : Vel d → ℝ, IsCollisionInvariant ψ ∧ y =ᵐ[volume] invariantTest p ψ}
 
+/-- `⟪u, y⟫_ℝ` is the integral `∫ v, removeVelocityWeight p u v * (Real.sqrt (stdMaxwellian d v) *
+ψ v)`. -/
 private theorem inner_invariantTest_eq (p : ℝ) (u y : H) {ψ : Vel d → ℝ}
     (hy : y =ᵐ[volume] invariantTest p ψ) :
     ⟪u, y⟫_ℝ = ∫ v, removeVelocityWeight p u v * (Real.sqrt (stdMaxwellian d v) * ψ v) := by
@@ -122,6 +143,8 @@ private theorem inner_invariantTest_eq (p : ℝ) (u y : H) {ψ : Vel d → ℝ}
   simp only [RCLike.inner_apply, conj_trivial, hv, invariantTest, removeVelocityWeight]
   ring
 
+/-- Assume `2 ≤ d`, `0 < θ₀`, `∀ y ∈ microscopicTests p, ⟪u, y⟫_ℝ = 0`, and
+`smallDisplacementDirichletForm q θ₀ (removeVelocityWeight p u) = 0`. Then `u` vanishes. -/
 private theorem eq_zero_of_model_null_of_orthogonal (hd : 2 ≤ d) (q p : ℝ)
     {θ₀ : ℝ} (hθ₀ : 0 < θ₀) (u : H)
     (hu : ∀ y ∈ microscopicTests p, ⟪u, y⟫_ℝ = 0)
@@ -257,6 +280,9 @@ theorem exists_weighted_coercivity_of_joint_kernel_lower_bound (hd : 2 ≤ d) {K
     rw [div_mul_eq_mul_div, div_le_iff₀ hB, mul_comm (E u).toReal]
     exact h
 
+/-- If `0 < d` and `ψ` is a collision invariant, then `macroProj 0 1 (fun v => Real.sqrt
+(stdMaxwellian d v) * ψ v)` is given pointwise by `fun v => Real.sqrt (stdMaxwellian d v) * ψ v`.
+-/
 private theorem macroProj_invariantTest_zero_weight {ψ : Vel d → ℝ}
     (hd : 0 < d) (hψ : IsCollisionInvariant ψ) :
     macroProj 0 1 (fun v => Real.sqrt (stdMaxwellian d v) * ψ v) =
@@ -276,6 +302,9 @@ private theorem macroProj_invariantTest_zero_weight {ψ : Vel d → ℝ}
   rw [← mul_assoc, Real.mul_self_sqrt (stdMaxwellian_pos v).le]
   exact hs
 
+/-- Assume `0 < d`, `g` belongs to $L^2$ with respect to `volume`, and `ψ` is a collision
+invariant. Then `(∫ v, (g v - macroProj 0 1 g v) * (Real.sqrt (stdMaxwellian d v) * ψ v))`
+vanishes. -/
 private theorem integral_sub_macroProj_mul_invariant (hd : 0 < d)
     {g ψ : Vel d → ℝ} (hg : MemLp g 2 volume) (hψ : IsCollisionInvariant ψ) :
     (∫ v, (g v - macroProj 0 1 g v) * (Real.sqrt (stdMaxwellian d v) * ψ v)) = 0 := by

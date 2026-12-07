@@ -39,6 +39,7 @@ namespace MultiIndex
 
 variable {n : ℕ}
 
+/-- The real Euclidean space of dimension `n`. -/
 local notation "E" => EuclideanSpace ℝ (Fin n)
 
 /-- The multi-index derivative along a list of coordinates: `foldrDeriv [i₁, …, iₘ] α f =
@@ -56,17 +57,21 @@ def multiChoose (α β : Fin n → ℕ) : ℕ :=
   toolkit_unfold% (_root_.Library.MultiIndex.multiChoose α β)
 
 
+/-- `foldrDeriv [] α f` equals `f`. -/
 @[simp] theorem foldrDeriv_nil (α : Fin n → ℕ) (f : E → ℝ) : foldrDeriv [] α f = f := rfl
 
+/-- `foldrDeriv (i :: L) α f` equals `(pd i)^[α i] (foldrDeriv L α f)`. -/
 @[simp] theorem foldrDeriv_cons (i : Fin n) (L : List (Fin n)) (α : Fin n → ℕ) (f : E → ℝ) :
     foldrDeriv (i :: L) α f = (pd i)^[α i] (foldrDeriv L α f) := rfl
 
 /-! ### Smoothness -/
 
+/-- If `f` is smooth, then the partial derivative of `f` in direction `i` is smooth. -/
 theorem contDiff_pd_top {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin n) : ContDiff ℝ ∞ (pd i f) :=
   contDiff_infty.mpr fun k =>
     contDiff_pd (n := k) (hf.of_le (by exact_mod_cast le_top)) i
 
+/-- If `f` is smooth, then `(pd i)^[k] f` is smooth. -/
 theorem contDiff_pd_iterate {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin n) (k : ℕ) :
     ContDiff ℝ ∞ ((pd i)^[k] f) := by
   induction k with
@@ -75,6 +80,7 @@ theorem contDiff_pd_iterate {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i : Fin n
     rw [Function.iterate_succ_apply']
     exact contDiff_pd_top ih i
 
+/-- If `f` is smooth, then `foldrDeriv L α f` is smooth. -/
 theorem contDiff_foldrDeriv {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List (Fin n))
     (α : Fin n → ℕ) : ContDiff ℝ ∞ (foldrDeriv L α f) := by
   induction L with
@@ -83,16 +89,20 @@ theorem contDiff_foldrDeriv {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List 
     rw [foldrDeriv_cons]
     exact contDiff_pd_iterate ih i (α i)
 
+/-- If `f` is smooth, then `multiDeriv α f` is smooth. -/
 theorem contDiff_multiDeriv {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (α : Fin n → ℕ) :
     ContDiff ℝ ∞ (multiDeriv α f) :=
   contDiff_foldrDeriv hf _ α
 
+/-- If `f` is smooth, then `f` is differentiable. -/
 theorem differentiable_of_contDiff_top {f : E → ℝ} (hf : ContDiff ℝ ∞ f) :
     Differentiable ℝ f :=
   hf.differentiable (by simp)
 
 /-! ### Commutation of `∂ᵢ` with iterated derivatives -/
 
+/-- If `f` is smooth, then the partial derivative of `(pd j)^[k] f` in direction `i` equals `(pd
+j)^[k] (pd i f)`. -/
 theorem pd_iterate_comm {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (i j : Fin n) (k : ℕ) :
     pd i ((pd j)^[k] f) = (pd j)^[k] (pd i f) := by
   induction k with
@@ -111,6 +121,8 @@ theorem foldrDeriv_congr {α α' : Fin n → ℕ} (L : List (Fin n)) (h : ∀ j 
     rw [foldrDeriv_cons, foldrDeriv_cons, h j (List.mem_cons_self ..),
       ih fun k hk => h k (List.mem_cons_of_mem _ hk)]
 
+/-- If `f` is smooth and `i ∈ L`, then `foldrDeriv L (α + Pi.single i 1) f` equals the partial
+derivative of `foldrDeriv L α f` in direction `i`. -/
 theorem foldrDeriv_add_single {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : List (Fin n))
     (hL : L.Nodup) (α : Fin n → ℕ) {i : Fin n} (hi : i ∈ L) :
     foldrDeriv L (α + Pi.single i 1) f = pd i (foldrDeriv L α f) := by
@@ -135,6 +147,7 @@ theorem foldrDeriv_add_single {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (L : Lis
       rw [ih hL' hi', pd_iterate_comm (contDiff_foldrDeriv hf L α) i j]
       simp [hij]
 
+/-- `multiDeriv 0 f` equals `f`. -/
 @[simp] theorem multiDeriv_zero (f : E → ℝ) : multiDeriv 0 f = f :=
   _root_.Library.HolderSpace.multiDeriv_zero_eq f
 
@@ -145,11 +158,15 @@ theorem multiDeriv_add_single {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (α : Fi
 
 /-! ### Linearity of `∂ᵢ` -/
 
+/-- If `∀ β ∈ s, DifferentiableAt ℝ (g β) x`, then `pd i (fun y => ∑ β ∈ s, g β y) x` expands as
+the sum `∑ β ∈ s, pd i (g β) x`. -/
 theorem pd_finset_sum {ι : Type*} (s : Finset ι) (g : ι → E → ℝ) {x : E}
     (hg : ∀ β ∈ s, DifferentiableAt ℝ (g β) x) (i : Fin n) :
     pd i (fun y => ∑ β ∈ s, g β y) x = ∑ β ∈ s, pd i (g β) x :=
   _root_.Library.HolderSpace.partialDeriv_finset_sum s g hg i
 
+/-- If `f` is differentiable at `x` and `g` is differentiable at `x`, then `pd i (fun y => c * f y
+* g y) x` equals `c * pd i f x * g x + c * f x * pd i g x`. -/
 theorem pd_const_mul_mul (c : ℝ) {f g : E → ℝ} {x : E} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) (i : Fin n) :
     pd i (fun y => c * f y * g y) x = c * pd i f x * g x + c * f x * pd i g x :=
@@ -157,12 +174,14 @@ theorem pd_const_mul_mul (c : ℝ) {f g : E → ℝ} {x : E} (hf : Differentiabl
 
 /-! ### Multi-index binomial coefficients -/
 
+/-- If `¬ β ≤ α`, then `multiChoose α β` vanishes. -/
 theorem multiChoose_eq_zero_of_not_le {α β : Fin n → ℕ} (h : ¬ β ≤ α) : multiChoose α β = 0 := by
   obtain ⟨j, hj⟩ : ∃ j, α j < β j := by
     by_contra hcon
     exact h fun j => not_lt.mp fun hlt => hcon ⟨j, hlt⟩
   exact Finset.prod_eq_zero (Finset.mem_univ j) (Nat.choose_eq_zero_of_lt hj)
 
+/-- `multiChoose α 0` equals one. -/
 @[simp] theorem multiChoose_zero_right (α : Fin n → ℕ) : multiChoose α 0 = 1 := by
   simp [multiChoose]
 
@@ -176,10 +195,12 @@ theorem multiChoose_add_single (α γ : Fin n → ℕ) (i : Fin n) :
 
 /-! ### Decomposing a nonzero multi-index as `α' + eᵢ` -/
 
+/-- If `order α ≠ 0`, then there exists `i` such that `α i` is nonzero. -/
 theorem exists_ne_zero_of_order_ne_zero {α : Fin n → ℕ} (h : order α ≠ 0) : ∃ i, α i ≠ 0 := by
   obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   exact ⟨i, hi⟩
 
+/-- If `α i ≠ 0`, then `Function.update α i (α i - 1) + Pi.single i 1` equals `α`. -/
 theorem update_add_single {α : Fin n → ℕ} {i : Fin n} (hi : α i ≠ 0) :
     Function.update α i (α i - 1) + Pi.single i 1 = α := by
   funext j
@@ -189,11 +210,13 @@ theorem update_add_single {α : Fin n → ℕ} {i : Fin n} (hi : α i ≠ 0) :
     omega
   · simp [hj]
 
+/-- `order (α + Pi.single i 1)` equals `order α + 1`. -/
 theorem order_add_single (α : Fin n → ℕ) (i : Fin n) :
     order (α + Pi.single i 1) = order α + 1 := by
   unfold order
   simp [Finset.sum_add_distrib]
 
+/-- If `order α = 0`, then `α` vanishes. -/
 theorem eq_zero_of_order_eq_zero {α : Fin n → ℕ} (h : order α = 0) : α = 0 := by
   funext j
   exact (Finset.sum_eq_zero_iff.mp h) j (Finset.mem_univ j)
@@ -410,6 +433,7 @@ theorem sum_multiChoose_mul_add_single {R : Type*} [CommSemiring R] (a b : (Fin 
 
 /-! ### Compact support -/
 
+/-- If `f` has compact support, then `(pd i)^[k] f` has compact support. -/
 theorem hasCompactSupport_pd_iterate {f : E → ℝ} (hf : HasCompactSupport f) (i : Fin n)
     (k : ℕ) : HasCompactSupport ((pd i)^[k] f) := by
   induction k with
@@ -418,6 +442,7 @@ theorem hasCompactSupport_pd_iterate {f : E → ℝ} (hf : HasCompactSupport f) 
     rw [Function.iterate_succ_apply']
     exact hasCompactSupport_pd ih i
 
+/-- If `f` has compact support, then `foldrDeriv L α f` has compact support. -/
 theorem hasCompactSupport_foldrDeriv {f : E → ℝ} (hf : HasCompactSupport f) (L : List (Fin n))
     (α : Fin n → ℕ) : HasCompactSupport (foldrDeriv L α f) := by
   induction L with

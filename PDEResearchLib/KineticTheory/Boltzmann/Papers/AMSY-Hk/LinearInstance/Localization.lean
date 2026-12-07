@@ -13,11 +13,14 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- The real weighted jet space `WeightedJet.realSubmodule 0 m k`. -/
 local notation "Y[" m "," k "]" => WeightedJet.realSubmodule 0 m k
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "E[" m "," k "]" => forwardEnergySubmodule 0 m k
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The Gaussian spatial cutoff followed by embedding back into the forward phase space. -/
 private def forwardLocalizationInPhase {m₀ : ℝ≥0} {k : ℝ}
     (R : ℕ) (hk : 0 ≤ k - 2 * m₀) : Y[m₀, k] →L[ℝ] Y[m₀, k] :=
   let A := (gaussianSpatialEmbedding m₀ k).comp (gaussianSpatialCutoff R hk)

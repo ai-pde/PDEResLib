@@ -272,6 +272,9 @@ def besselPotentialCommutator (m : ℝ) (φ : 𝓢(E, ℂ)) : 𝓢(E, F) →L[�
     SchwartzMap.smulLeftCLM F (φ : E → ℂ) ∘L SchwartzMap.fourierMultiplierCLM F (bracketWeight m)
 
 omit [CompleteSpace F] in
+/-- `besselPotentialCommutator F m φ f` equals `SchwartzMap.fourierMultiplierCLM F (bracketWeight
+m) (SchwartzMap.smulLeftCLM F (φ : E → ℂ) f) - SchwartzMap.smulLeftCLM F (φ : E → ℂ)
+(SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f)`. -/
 theorem besselPotentialCommutator_apply (m : ℝ) (φ : 𝓢(E, ℂ)) (f : 𝓢(E, F)) :
     besselPotentialCommutator F m φ f =
       SchwartzMap.fourierMultiplierCLM F (bracketWeight m) (SchwartzMap.smulLeftCLM F (φ : E → ℂ) f)
@@ -295,6 +298,7 @@ theorem fourier_smulLeftCLM_apply [NormedSpace ℂ F] [CompleteSpace F] (φ : �
   simp only [SchwartzMap.fourier_coe]
 
 omit [InnerProductSpace ℂ F] [CompleteSpace F] in
+/-- `fun ζ => q ζ • g (ξ - ζ)` is integrable. -/
 theorem integrable_smul_comp_sub [NormedSpace ℂ F] (q : 𝓢(E, ℂ)) (g : 𝓢(E, F)) (ξ : E) :
     Integrable fun ζ => q ζ • g (ξ - ζ) := by
   refine Integrable.smul_of_top_left (f := fun ζ => g (ξ - ζ)) q.integrable ?_

@@ -33,9 +33,11 @@ namespace FourierMultiplierL2
 structure BoundedSymbol (V : Type*) [MeasurableSpace V] where
   /-- The symbol. -/
   m : toolkit_field% (@_root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.mk V _)
+  /-- `m` is measurable. -/
   measurable : toolkit_field% (@_root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.mk V _ m)
   /-- A uniform bound. -/
   bound : toolkit_field% (@_root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.mk V _ m measurable)
+  /-- For every `x`, the norm of `m x` is bounded above by `bound`. -/
   norm_le : toolkit_field% (@_root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.mk V _ m measurable bound)
 
 /-- Fieldwise conversion to the migrated structure. -/
@@ -60,9 +62,11 @@ def one : BoundedSymbol V :=
 def sub (s₁ s₂ : BoundedSymbol V) : BoundedSymbol V :=
   (equivMigrated V).symm (_root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.sub ((equivMigrated V) s₁) ((equivMigrated V) s₂))
 
+/-- `(one : BoundedSymbol V).m x` equals one. -/
 @[simp] lemma one_m (x : V) : (one : BoundedSymbol V).m x = 1 :=
   @_root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.one_m V _ x
 
+/-- `(s₁.sub s₂).m x` equals `s₁.m x - s₂.m x`. -/
 @[simp] lemma sub_m (s₁ s₂ : BoundedSymbol V) (x : V) : (s₁.sub s₂).m x = s₁.m x - s₂.m x :=
   _root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.sub_m ((equivMigrated V) s₁) ((equivMigrated V) s₂) x
 
@@ -78,6 +82,7 @@ theorem norm_sq_eq_integral (g : Lp ℂ 2 (volume : Measure V)) :
     ‖g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2 :=
   _root_.GraduateBatchB46.Library.FourierMultiplierL2.norm_sq_eq_integral g
 
+/-- `s.m` belongs to $L^\infty$ with respect to `(volume : Measure V)`. -/
 theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : Measure V) :=
   _root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.memLp_top ((equivMigrated V) s)
 
@@ -85,10 +90,13 @@ theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : 
 def mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) : Lp ℂ 2 (volume : Measure V) :=
   ((Lp.memLp g).mul s.memLp_top).toLp
 
+/-- `(mulL2 s g : V → ℂ)` agrees with the map `fun x => s.m x * g x` almost everywhere with
+respect to `volume`. -/
 theorem coeFn_mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     (mulL2 s g : V → ℂ) =ᵐ[volume] fun x => s.m x * g x :=
   MemLp.coeFn_toLp _
 
+/-- `mulL2 s₁ g - mulL2 s₂ g` equals `mulL2 (s₁.sub s₂) g`. -/
 theorem mulL2_sub_mulL2 (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s₁ g - mulL2 s₂ g = mulL2 (s₁.sub s₂) g := by
   refine Lp.ext ?_
@@ -119,9 +127,11 @@ theorem norm_multiplier_sq (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure
   congr 1
   exact (Lp.fourierTransformₗᵢ V ℂ).symm.norm_map _
 
+/-- `multiplier BoundedSymbol.one g` equals `g`. -/
 theorem multiplier_one (g : Lp ℂ 2 (volume : Measure V)) : multiplier BoundedSymbol.one g = g :=
   @_root_.GraduateBatchB46.Library.FourierMultiplierL2.multiplier_one V _ _ _ _ _ g
 
+/-- `multiplier s₁ g - multiplier s₂ g` equals `multiplier (s₁.sub s₂) g`. -/
 theorem multiplier_sub_multiplier (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     multiplier s₁ g - multiplier s₂ g = multiplier (s₁.sub s₂) g := by
   unfold multiplier

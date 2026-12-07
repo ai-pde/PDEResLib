@@ -260,6 +260,8 @@ theorem lintegral_lintegral_segmentParameter_le {d : ℕ}
       exact setLIntegral_mono' measurableSet_Icc hA
     _ = _ := by simp [τ, Real.volume_Icc]
 
+/-- If `‖σ‖ = 1`, then the norm of `postVel v vs σ - v` equals `‖v - vs‖ * Real.sqrt ((1 - ⟪v -
+vs, σ⟫ / ‖v - vs‖) / 2)`. -/
 private theorem norm_postVel_sub_eq_mul_sqrt {d : ℕ} (v vs : Vel d) {σ : Vel d}
     (hσ : ‖σ‖ = 1) :
     ‖postVel v vs σ - v‖ =

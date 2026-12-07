@@ -12,7 +12,10 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ s (γ / 2) 2`.
+-/
 local notation "H" "[" s "," γ "]" => WeightedBesselPotentialSpace V ℂ s (γ / 2) 2
 
 /-- The weighted velocity representative of a positive-order weighted Bessel field. -/
@@ -39,6 +42,8 @@ theorem weightedSobolevToL2_ofSchwartz_ae {s ℓ : ℝ} (hs : 0 ≤ s)
     SchwartzMap.postcompCLM_apply]
   simp only [bracketWeight_eq, smul_eq_mul, Complex.ofReal_mul, Complex.ofRealCLM_apply]
 
+/-- A Cauchy sequence in the form core gives a Cauchy sequence of weighted Sobolev representatives
+under the core estimate. -/
 private theorem cauchySeq_weightedSobolev_of_formCore {s γ : ℝ}
     {K : CollisionKernel 3} {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (hSob : ∀ f : 𝓢(V, ℝ),

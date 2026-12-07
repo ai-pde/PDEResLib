@@ -52,24 +52,30 @@ theorem bump_eq (x : E) :
   · have h1 : 1 - ‖x‖ ^ 2 ≤ 0 := by nlinarith [norm_nonneg x, not_lt.mp h]
     rw [if_pos h1, if_neg h]
 
+/-- `bump x` is nonnegative. -/
 theorem bump_nonneg (x : E) : 0 ≤ bump x := expNegInvGlue.nonneg _
 
+/-- `bump (0 : E)` is positive. -/
 theorem bump_zero_pos : 0 < bump (0 : E) := by
   unfold bump; rw [norm_zero]; norm_num
   exact expNegInvGlue.pos_of_pos one_pos
 
+/-- The support of `(bump : E → ℝ)` is contained in `closedBall 0 1`. -/
 theorem support_bump_subset : Function.support (bump : E → ℝ) ⊆ closedBall 0 1 := by
   intro x hx
   rw [Function.mem_support, bump, Ne, expNegInvGlue.zero_iff_nonpos, not_le, sub_pos] at hx
   rw [mem_closedBall_zero_iff]
   nlinarith [norm_nonneg x]
 
+/-- The topological support of `(bump : E → ℝ)` is contained in `closedBall 0 1`. -/
 theorem tsupport_bump_subset : tsupport (bump : E → ℝ) ⊆ closedBall 0 1 :=
   closure_minimal support_bump_subset isClosed_closedBall
 
+/-- If `1 ≤ ‖x‖`, then `bump x` vanishes. -/
 theorem bump_eq_zero_of_one_le {x : E} (hx : 1 ≤ ‖x‖) : bump x = 0 :=
   expNegInvGlue.zero_of_nonpos (by nlinarith)
 
+/-- `(bump : E → ℝ)` has compact support. -/
 theorem hasCompactSupport_bump [ProperSpace E] : HasCompactSupport (bump : E → ℝ) :=
   (isCompact_closedBall _ _).of_isClosed_subset (isClosed_tsupport _) tsupport_bump_subset
 
@@ -91,6 +97,7 @@ omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsOpenPosMeasure] [IsFiniteMea
 /-- The normalising constant `C = (∫ bump ∂μ)⁻¹`. -/
 noncomputable def normConst : ℝ := (∫ x, bump x ∂μ)⁻¹
 
+/-- `normConst μ` is positive. -/
 theorem normConst_pos : 0 < normConst μ := inv_pos.2 (integral_bump_pos μ)
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ] in
@@ -98,22 +105,27 @@ omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsOpenPosMeasure] [IsFiniteMea
 normalised so that `∫ η ∂μ = 1`. -/
 noncomputable def std (x : E) : ℝ := normConst μ * bump x
 
+/-- `std μ x` is nonnegative. -/
 theorem std_nonneg (x : E) : 0 ≤ std μ x := mul_nonneg (normConst_pos μ).le (bump_nonneg x)
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ] in
+/-- `std μ` is smooth. -/
 theorem contDiff_std : ContDiff ℝ ∞ (std μ) := contDiff_const.mul contDiff_bump
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsOpenPosMeasure]
   [IsFiniteMeasureOnCompacts μ] in
+/-- The support of `std μ` is contained in `closedBall 0 1`. -/
 theorem support_std_subset : Function.support (std μ) ⊆ closedBall 0 1 :=
   (Function.support_mul_subset_right _ _).trans support_bump_subset
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsOpenPosMeasure]
   [IsFiniteMeasureOnCompacts μ] in
+/-- The topological support of `std μ` is contained in `closedBall 0 1`. -/
 theorem tsupport_std_subset : tsupport (std μ) ⊆ closedBall 0 1 :=
   closure_minimal (support_std_subset μ) isClosed_closedBall
 
 omit [BorelSpace E] [μ.IsOpenPosMeasure] [IsFiniteMeasureOnCompacts μ] in
+/-- `std μ` has compact support. -/
 theorem hasCompactSupport_std : HasCompactSupport (std μ) :=
   (isCompact_closedBall _ _).of_isClosed_subset (isClosed_tsupport _) (tsupport_std_subset μ)
 

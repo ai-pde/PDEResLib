@@ -39,12 +39,15 @@ def conj (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) : E →ₗ.[R] E where
   toFun := (Φ.symm : F →ₗ[R] E).comp (g.toFun.comp
     (((Φ : E →ₗ[R] F).domRestrict _).codRestrict g.domain fun x => x.2))
 
+/-- `g.conj Φ x` equals `Φ.symm (g ⟨Φ x, x.2⟩)`. -/
 theorem conj_apply (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) (x : (g.conj Φ).domain) :
     g.conj Φ x = Φ.symm (g ⟨Φ x, x.2⟩) := rfl
 
+/-- `x` belongs to `(g.conj Φ).domain` if and only if `Φ x` belongs to `g.domain`. -/
 theorem mem_domain_conj (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) {x : E} :
     x ∈ (g.conj Φ).domain ↔ Φ x ∈ g.domain := Iff.rfl
 
+/-- `(g.conj Φ).graph` equals `g.graph.comap ((Φ : E →ₗ[R] F).prodMap (Φ : E →ₗ[R] F))`. -/
 theorem graph_conj (Φ : E ≃ₗ[R] F) (g : F →ₗ.[R] F) :
     (g.conj Φ).graph = g.graph.comap ((Φ : E →ₗ[R] F).prodMap (Φ : E →ₗ[R] F)) := by
   ext ⟨x, y⟩
@@ -76,6 +79,7 @@ theorem topologicalClosure_graph_conj (Φ : E ≃L[R] F) {g : F →ₗ.[R] F} (h
     Submodule.topologicalClosure_coe]
   exact ((Φ.toHomeomorph.prodCongr Φ.toHomeomorph).preimage_closure _).symm
 
+/-- Conjugation by the given equivalence preserves closability of the operator. -/
 theorem IsClosable.conj (Φ : E ≃L[R] F) {g : F →ₗ.[R] F} (hg : g.IsClosable) :
     (g.conj Φ.toLinearEquiv).IsClosable :=
   ⟨_, topologicalClosure_graph_conj Φ hg⟩
@@ -102,6 +106,7 @@ def conj (Φ : E ≃L[𝕜] F) (T : C0Semigroup 𝕜 F) : C0Semigroup 𝕜 E whe
   map_add' s t hs ht := by ext x; simp [T.map_add_apply hs ht]
   continuousOn_apply' x := Φ.symm.continuous.comp_continuousOn (T.continuousOn_apply (Φ x))
 
+/-- `T.conj Φ t x` equals `Φ.symm (T t (Φ x))`. -/
 theorem conj_apply (Φ : E ≃L[𝕜] F) (T : C0Semigroup 𝕜 F) (t : ℝ) (x : E) :
     T.conj Φ t x = Φ.symm (T t (Φ x)) := rfl
 
@@ -132,6 +137,8 @@ theorem IsBound.conj_isometry (Φ : E ≃ₗᵢ[𝕜] F) {T : C0Semigroup 𝕜 F
 
 variable [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E] [NormedSpace ℝ F] [IsScalarTower ℝ 𝕜 F]
 
+/-- The infinitesimal generator takes `x` to `y` if and only if the infinitesimal generator takes
+`Φ x` to `Φ y`. -/
 theorem hasGenAt_conj (Φ : E ≃L[𝕜] F) (T : C0Semigroup 𝕜 F) {x y : E} :
     (T.conj Φ).HasGenAt x y ↔ T.HasGenAt (Φ x) (Φ y) := by
   have hf : (fun h : ℝ => h⁻¹ • (T.conj Φ h x - x)) =

@@ -68,6 +68,8 @@ variable {d : ℕ} {k : ℝ}
 
 /-! ### The macroscopic coefficients on `L²(⟨v⟩^k)` -/
 
+/-- If `(d : ℝ) / 2 + 2 < k`, then `weightedMacroCoeff hk i f` is the integral `∫ v, ((hydroPoly 0
+1 i v * bracket v ^ (-k) : ℝ) : ℂ) * weightedL2Equiv d k f v`. -/
 theorem weightedMacroCoeff_apply (hk : (d : ℝ) / 2 + 2 < k) (i : HydroIdx d)
     (f : WeightedVelocitySpace d k) :
     weightedMacroCoeff hk i f =
@@ -86,11 +88,14 @@ def weightedPhaseMacroProj (hk : (d : ℝ) / 2 + 2 < k) :
     WeightedPhaseSpace d k →L[ℂ] WeightedPhaseSpace d k :=
   gaussianPhaseEmbedding d k ∘L weightedMacroPart hk
 
+/-- If `(d : ℝ) / 2 + 2 < k`, then `weightedPhaseMacroProj hk f` expands as the sum `∑ i,
+weightedPhaseMacroCoeff hk i f • gaussianPhaseEmbedding d k (phaseMacroBasis i)`. -/
 theorem weightedPhaseMacroProj_apply (hk : (d : ℝ) / 2 + 2 < k) (f : WeightedPhaseSpace d k) :
     weightedPhaseMacroProj hk f =
       ∑ i, weightedPhaseMacroCoeff hk i f • gaussianPhaseEmbedding d k (phaseMacroBasis i) := by
   simp [weightedPhaseMacroProj, weightedMacroPart_apply]
 
+/-- If `(d : ℝ) / 2 + 2 < k`, then `weightedMacroPart hk f` belongs to `phaseMacroSubspace d`. -/
 theorem weightedMacroPart_mem (hk : (d : ℝ) / 2 + 2 < k) (f : WeightedPhaseSpace d k) :
     weightedMacroPart hk f ∈ phaseMacroSubspace d := by
   rw [weightedMacroPart_apply]
@@ -127,6 +132,8 @@ theorem norm_weightedMacroPart_le (hd : 0 < d) (hk : (d : ℝ) / 2 + 2 < k) :
   rw [LinearIsometryEquiv.norm_map]
   exact norm_torusModeCoeff_apply_le 0 f
 
+/-- If `0 < d` and `(d : ℝ) / 2 + 2 < k`, then the norm of `weightedPhaseMacroProj hk` is bounded
+above by `‖gaussianPhaseEmbedding d k‖ * ∑ i, ‖macroDualL2 hk i‖`. -/
 theorem norm_weightedPhaseMacroProj_le (hd : 0 < d) (hk : (d : ℝ) / 2 + 2 < k) :
     ‖weightedPhaseMacroProj hk‖ ≤ ‖gaussianPhaseEmbedding d k‖ * ∑ i, ‖macroDualL2 hk i‖ :=
   (ContinuousLinearMap.opNorm_comp_le _ _).trans

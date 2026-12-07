@@ -55,6 +55,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 def backwardEnergyConst (a b lam : ℝ) : ℝ :=
   2 * √(b - a) * Real.exp (max lam 0 * (b - a))
 
+/-- `backwardEnergyConst a b lam` is nonnegative. -/
 theorem backwardEnergyConst_nonneg (a b lam : ℝ) : 0 ≤ backwardEnergyConst a b lam := by
   unfold backwardEnergyConst; positivity
 

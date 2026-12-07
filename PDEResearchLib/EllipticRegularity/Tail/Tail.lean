@@ -47,17 +47,30 @@ structure TailFunctional (G : CylinderGeometry X μ) where
   σ : ℝ
   /-- The structural constant. -/
   C : ℝ
+  /-- The dyadic tail decay exponent is strictly positive. -/
   σ_pos : 0 < σ
+  /-- The constant in the tail estimates is strictly positive. -/
   C_pos : 0 < C
+  /-- Pointwise domination in absolute value implies domination of tails at every center and
+  scale. -/
   mono : ∀ v w z r, (∀ y, |v y| ≤ |w y|) → tail v z r ≤ tail w z r
+  /-- Scalar multiplication multiplies the tail by the extended norm of the scalar. -/
   smul : ∀ (a : ℝ) v z r, tail (fun y => a * v y) z r = ‖a‖ₑ * tail v z r
+  /-- The tail is subadditive when the second summand is almost everywhere measurable. -/
   add_le : ∀ v w z r, AEMeasurable w μ → tail (v + w) z r ≤ tail v z r + tail w z r
+  /-- The tail of the constant function one is at most `C` at every positive scale. -/
   const_le : ∀ z r, 0 < r → tail (fun _ => 1) z r ≤ ENNReal.ofReal C
+  /-- Pullback by a cylinder dilation identifies the centered tail with the original tail at the
+  rescaled radius. -/
   scale : ∀ v z r ρ, 0 < r → 0 < ρ → tail (v ∘ G.map z r) G.origin ρ = tail v z (r * ρ)
+  /-- Dyadic local bounds control the tail by a weighted geometric sum and a remainder at the
+  outermost radius. -/
   decomp : ∀ v z r (k : ℕ) (M : ℕ → ℝ), 0 < r →
     (∀ j < k, ∀ᵐ y ∂μ.restrict (G.cyl z (2 ^ (j + 1) * r)), |v y| ≤ M j) →
     tail v z r ≤ ENNReal.ofReal (C * ∑ j ∈ Finset.range k, (2 : ℝ) ^ (-(σ * j)) * M j) +
       ENNReal.ofReal (C * (2 : ℝ) ^ (-(σ * k))) * tail v z (2 ^ k * r)
+  /-- The tail at half scale about a point of the half cylinder is controlled by a local essential
+  bound and the tail on the unit cylinder. -/
   recenter : ∀ v, ∀ z ∈ G.cyl G.origin (1 / 2), ∀ M : ℝ,
     (∀ᵐ y ∂μ.restrict (G.cyl G.origin 1), |v y| ≤ M) →
     tail v z (1 / 2) ≤ ENNReal.ofReal (C * M) + ENNReal.ofReal C * tail v G.origin 1

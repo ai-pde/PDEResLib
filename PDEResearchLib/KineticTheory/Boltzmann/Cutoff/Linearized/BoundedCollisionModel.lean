@@ -12,26 +12,35 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure (Vel d))`. -/
 local notation "H" => Lp ℝ 2 (volume : Measure (Vel d))
 
+/-- The collision kernel with kinetic factor $r^q$ on $[1,2]$ and angular factor the indicator of
+$[a,b]$. -/
 private def boundedCollisionKernel (q a b : ℝ) : CollisionKernel d where
   kin r := if r ∈ Icc 1 2 then r ^ q else 0
   ang t := if t ∈ Icc a b then 1 else 0
   kin_nonneg r := by split_ifs with h; exacts [Real.rpow_nonneg (zero_le_one.trans h.1) q, le_rfl]
   ang_nonneg t := by split_ifs <;> norm_num
 
+/-- `(boundedCollisionKernel (d := d) q a b).kin` is measurable. -/
 private theorem measurable_boundedCollisionKernel_kin (q a b : ℝ) :
     Measurable (boundedCollisionKernel (d := d) q a b).kin :=
   Measurable.ite measurableSet_Icc (measurable_id.pow measurable_const) measurable_const
 
+/-- `(boundedCollisionKernel (d := d) q a b).ang` is measurable. -/
 private theorem measurable_boundedCollisionKernel_ang (q a b : ℝ) :
     Measurable (boundedCollisionKernel (d := d) q a b).ang :=
   Measurable.ite measurableSet_Icc measurable_const measurable_const
 
+/-- Velocity pairs with total squared speed at most `E`. -/
 private def energyBall (E : ℝ) : Set P := {p | ‖p.1‖ ^ 2 + ‖p.2‖ ^ 2 ≤ E}
 
+/-- `energyBall (d := d) E` is measurable. -/
 private theorem measurableSet_energyBall (E : ℝ) : MeasurableSet (energyBall (d := d) E) := by
   unfold energyBall
   exact measurableSet_le (by fun_prop) measurable_const
@@ -69,6 +78,7 @@ def boundedCollisionDensity (q a b E : ℝ) (x : Z) : ℝ≥0∞ :=
   (Prod.fst ⁻¹' energyBall E).indicator
     (fun x : Z => ENNReal.ofReal ((boundedCollisionKernel q a b).B (x.1.1 - x.1.2) x.2)) x
 
+/-- `boundedCollisionDensity (d := d) q a b E` is measurable. -/
 theorem measurable_boundedCollisionDensity (q a b E : ℝ) :
     Measurable (boundedCollisionDensity (d := d) q a b E) := by
   have hz : Continuous (fun x : Z => x.1.1 - x.1.2) := by fun_prop
@@ -79,6 +89,8 @@ theorem measurable_boundedCollisionDensity (q a b E : ℝ) :
       ((hz.inner hs).measurable.div hz.norm.measurable))).ennreal_ofReal).indicator
         ((measurableSet_energyBall E).preimage measurable_fst)
 
+/-- `boundedCollisionMeasure (d := d) q a b E` equals `((volume.prod volume).prod (sphereMeasure
+d)).withDensity (boundedCollisionDensity q a b E)`. -/
 theorem boundedCollisionMeasure_eq_withDensity (q a b E : ℝ) :
     boundedCollisionMeasure (d := d) q a b E =
       ((volume.prod volume).prod (sphereMeasure d)).withDensity
@@ -112,6 +124,9 @@ theorem measurePreserving_exchangeParticleLabels_bounded (q a b E : ℝ) :
     unfold boundedCollisionDensity
     rw [indicator_of_notMem ht, indicator_of_notMem hs]
 
+/-- If `boundedCollisionDensity q a b E x ≠ 0`, then `x.1` belongs to `energyBall E` and the norm
+of `x.1.1 - x.1.2` belongs to `Icc 1 2` and `⟪x.1.1 - x.1.2, (x.2 : Vel d)⟫ / ‖x.1.1 - x.1.2‖`
+belongs to `Icc a b`. -/
 private theorem boundedCollisionDensity_ne_zero {q a b E : ℝ} {x : Z}
     (h : boundedCollisionDensity q a b E x ≠ 0) :
     x.1 ∈ energyBall E ∧ ‖x.1.1 - x.1.2‖ ∈ Icc 1 2 ∧
@@ -125,6 +140,8 @@ private theorem boundedCollisionDensity_ne_zero {q a b E : ℝ} {x : Z}
     split_ifs <;> simp_all
   · rw [indicator_of_notMem (show x ∉ Prod.fst ⁻¹' energyBall E from he)]
 
+/-- `boundedCollisionDensity q a b E x` is bounded above by the nonnegative extended-real value of
+`(2 : ℝ) ^ |q|`. -/
 private theorem boundedCollisionDensity_le (q a b E : ℝ) (x : Z) :
     boundedCollisionDensity q a b E x ≤ ENNReal.ofReal ((2 : ℝ) ^ |q|) := by
   by_cases h0 : boundedCollisionDensity q a b E x = 0
@@ -292,6 +309,9 @@ theorem boundedCollisionEnergy_split (q a b E : ℝ) {g : Vel d → ℝ} (hg : M
   rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun x => sq_nonneg (T x))
     hTI.aestronglyMeasurable, lintegral_boundedCollision_incoming_sq q a b E hg]
 
+/-- If `‖v - vs‖ ∈ Icc 1 2` and `(v, vs) ∈ energyBall E`, then `boundedCollisionDensity q
+(Real.cos β) (Real.cos α) E ((v, vs), σ)` equals `if Real.cos (deviationAngle (v - vs) σ) ∈ Icc
+(Real.cos β) (Real.cos α) then ENNReal.ofReal (‖v - vs‖ ^ q) else 0`. -/
 private theorem boundedCollisionDensity_eq_angle {q α β E : ℝ} {v vs : Vel d}
     (hr : ‖v - vs‖ ∈ Icc 1 2) (hE : (v, vs) ∈ energyBall E)
     (σ : sphere (0 : Vel d) 1) :
@@ -306,6 +326,8 @@ private theorem boundedCollisionDensity_eq_angle {q α β E : ℝ} {v vs : Vel d
   simp only [boundedCollisionKernel, CollisionKernel.B, if_pos hr, he]
   split <;> simp_all
 
+/-- Restricting relative speed, total energy, and scattering angle gives a positive lower bound
+for the bounded collision angular mass on the prescribed band. -/
 private theorem exists_boundedCollisionAngularMass_ge (hd : 2 ≤ d) (q : ℝ)
     {α β : ℝ} (hα : 0 < α) (hαβ : α < β) (hβ : β < Real.pi) :
     ∃ A : ℝ≥0∞, 0 < A ∧ A ≠ ⊤ ∧ ∀ E : ℝ, ∀ v vs : Vel d,
@@ -490,6 +512,8 @@ theorem smul_boundedCollisionMeasure_le {K : CollisionKernel d}
     exact (mul_le_mul_of_nonneg_left hh (mul_nonneg hc (Real.rpow_nonneg hrpos.le _))).trans
       (hK z x.2 hrpos hσ ⟨hα.trans_le hlo, hhi.trans hβθ⟩)
 
+/-- A continuous multiplier has a finite upper bound wherever the bounded collision density is
+nonzero, for nonnegative energy bound `E`. -/
 private theorem exists_boundedCollision_multiplier_bound (q a b E : ℝ) (hE : 0 ≤ E)
     {f : Z → ℝ} (hf : Continuous f) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ x, boundedCollisionDensity q a b E x ≠ 0 →
@@ -587,6 +611,8 @@ theorem exists_boundedCollisionEnergy_split_compact (hd : 2 ≤ d) (q p : ℝ)
   rw [hc', hg', hh']
   ring
 
+/-- `boundedCollisionFrequency q a b E v` is bounded above by `ENNReal.ofReal ((2 : ℝ) ^ |q|) *
+sphereMeasure d univ`. -/
 private theorem boundedCollisionFrequency_le (q a b E : ℝ) (v : Vel d) :
     boundedCollisionFrequency q a b E v ≤
       ENNReal.ofReal ((2 : ℝ) ^ |q|) * sphereMeasure d univ := by
@@ -609,6 +635,8 @@ private theorem boundedCollisionFrequency_le (q a b E : ℝ) (v : Vel d) :
   exact (lintegral_mono fun σ => boundedCollisionDensity_le q a b E ((v, vs), σ)).trans_eq
     (lintegral_const _)
 
+/-- If `0 ≤ E` and `v` lies outside `closedBall 0 (Real.sqrt E)`, then `boundedCollisionFrequency
+q a b E v` vanishes. -/
 private theorem boundedCollisionFrequency_eq_zero_of_outside (q a b : ℝ) {E : ℝ}
     (hE : 0 ≤ E) {v : Vel d} (hv : v ∉ closedBall 0 (Real.sqrt E)) :
     boundedCollisionFrequency q a b E v = 0 := by

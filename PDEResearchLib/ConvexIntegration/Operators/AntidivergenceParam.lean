@@ -24,6 +24,8 @@ theorem contDiff_slice_of_uncurry {H : ℝ → (Fin d → ℝ) → ℝ} (hH : Co
     (t : ℝ) : ContDiff ℝ ∞ (H t) :=
   hH.comp (contDiff_const.prodMk contDiff_id)
 
+/-- If the uncurried form of `H` is smooth, then `fun p : ℝ × (Fin d → ℝ) => avg j (H p.1) p.2` is
+smooth. -/
 theorem contDiff_avg_param {H : ℝ → (Fin d → ℝ) → ℝ} (hH : ContDiff ℝ ∞ (Function.uncurry H))
     (j : Fin d) : ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) => avg j (H p.1) p.2 := by
   have : (fun p : ℝ × (Fin d → ℝ) => avg j (H p.1) p.2) = fun p => ∫ s in Icc (0 : ℝ) 1,
@@ -34,6 +36,8 @@ theorem contDiff_avg_param {H : ℝ → (Fin d → ℝ) → ℝ} (hH : ContDiff 
     (hH.comp ((contDiff_fst.comp contDiff_fst).prodMk
       ((contDiff_snd.comp contDiff_fst).add (contDiff_snd.smul contDiff_const))))
 
+/-- If the uncurried form of `H` is smooth, then `fun p : ℝ × (Fin d → ℝ) => prim j (H p.1) p.2`
+is smooth. -/
 theorem contDiff_prim_param {H : ℝ → (Fin d → ℝ) → ℝ} (hH : ContDiff ℝ ∞ (Function.uncurry H))
     (j : Fin d) : ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) => prim j (H p.1) p.2 := by
   have : (fun p : ℝ × (Fin d → ℝ) => prim j (H p.1) p.2) = fun p => ∫ s in Icc (0 : ℝ) 1,
@@ -54,6 +58,8 @@ theorem contDiff_prim_param {H : ℝ → (Fin d → ℝ) → ℝ} (hH : ContDiff
     ((contDiff_snd.comp contDiff_fst).add ((hc.mul (contDiff_snd.sub contDiff_const)).smul
       contDiff_const))))
 
+/-- If the uncurried form of `H` is smooth, then `fun p : ℝ × (Fin d → ℝ) => avgUpTo k (H p.1)
+p.2` is smooth. -/
 theorem contDiff_avgUpTo_param {H : ℝ → (Fin d → ℝ) → ℝ} (hH : ContDiff ℝ ∞ (Function.uncurry H))
     (k : ℕ) : ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) => avgUpTo k (H p.1) p.2 := by
   induction k with
@@ -65,6 +71,8 @@ theorem contDiff_avgUpTo_param {H : ℝ → (Fin d → ℝ) → ℝ} (hH : ContD
     · simp_rw [avgUpTo_succ_of_le (not_lt.1 hk)]
       exact ih
 
+/-- If the uncurried form of `H` is smooth, then `fun p : ℝ × (Fin d → ℝ) => antidivCoeff (H p.1)
+j p.2` is smooth. -/
 theorem contDiff_antidivCoeff_param {H : ℝ → (Fin d → ℝ) → ℝ}
     (hH : ContDiff ℝ ∞ (Function.uncurry H)) (j : Fin d) :
     ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) => antidivCoeff (H p.1) j p.2 :=
@@ -92,6 +100,8 @@ theorem contDiff_pd_param {F : ℝ → (Fin d → ℝ) → ℝ} (hF : ContDiff �
   simp_rw [h1]
   exact (ContinuousLinearMap.apply ℝ ℝ _).contDiff.comp (hF.fderiv_right (m := ∞) (by simp))
 
+/-- If the uncurried form of `F` is smooth and the uncurried form of `G` is smooth, then `fun p :
+ℝ × (Fin d → ℝ) => dotProduct (grad (F p.1) p.2) (G p.1 p.2)` is smooth. -/
 theorem contDiff_dotProduct_grad_param {F : ℝ → (Fin d → ℝ) → ℝ} {G : ℝ → (Fin d → ℝ) → Fin d → ℝ}
     (hF : ContDiff ℝ ∞ (Function.uncurry F)) (hG : ContDiff ℝ ∞ (Function.uncurry G)) :
     ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) => dotProduct (grad (F p.1) p.2) (G p.1 p.2) := by

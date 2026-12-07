@@ -19,9 +19,12 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace ForwardProfileInstances
 
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
 
 set_option maxHeartbeats 980000 in
@@ -198,6 +201,8 @@ theorem IsWeakSolution.exists_real_gaussian_polynomial_splitting
 set_option maxHeartbeats 900000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The norm of the Gaussian embedding obeys the convolution decay bound with exponential factor
+$e^{-λt}$ and gap `rate - lam`. -/
 private theorem gaussianEmbedding_norm_le_at_time {m₀ : ℝ≥0} {k l t rate lam B : ℝ}
     (hk : (3 : ℝ) / 2 + 2 < derivativeWeight m₀ k none)
     (S : C0Semigroup ℂ GaussianSpatialSpace) (ht : 0 ≤ t) (hlam : lam < rate)
@@ -267,6 +272,7 @@ theorem ae_gaussianEmbedding_norm_le_polynomial_sup {m₀ : ℝ≥0} {k l T rate
   let result := @gaussianEmbedding_norm_le_at_time m₀ k l t rate lam B hk S ht.1.le hlam A hS
   exact result p (u t) hZ hB hOn hPt hInt hEq
 
+/-- The weighted jet space `WeightedJet s m k`. -/
 local notation "GJet[" s "," m "," k "]" => WeightedJet s m k
 
 set_option maxHeartbeats 990000 in
@@ -393,6 +399,9 @@ theorem exists_real_gaussian_mixed_profile {s γ l T rate : ℝ} {m₀ : ℝ≥0
   exact aux hE z hz hePhysical hle
 
 set_option maxHeartbeats 700000 in
+/-- If `∀ w, ‖L w‖ ≤ A * ‖w‖` and `WeightedProfileMemLp ν[T] rate u`, then
+`forwardProfileDissipation T rate p` is bounded above by `A ^ 2 * forwardProfileDissipation T rate
+u`. -/
 private theorem weighted_dissipation_of_bounded_lift {X W : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup W] [NormedSpace ℝ W]
     {A T rate : ℝ} {p : ℝ → X} {u : ℝ → W} (L : W →L[ℝ] X)

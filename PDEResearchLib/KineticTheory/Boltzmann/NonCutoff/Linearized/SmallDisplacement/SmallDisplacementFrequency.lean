@@ -17,6 +17,9 @@ def smallDisplacementFrequency (q θ₀ : ℝ) (v : Vel d) : ℝ≥0∞ :=
   ∫⁻ vs, (∫⁻ σ : sphere (0 : Vel d) 1, smallDisplacementDensity q θ₀ ((v, vs), σ)
     ∂sphereMeasure d) * ENNReal.ofReal (stdMaxwellian d vs)
 
+/-- For distinct incoming velocities the small-displacement angular mass is bounded below by a
+positive constant times the relative speed to power `q` divided by the relative velocity bracket
+to power `d - 1`. -/
 private theorem exists_smallDisplacementAngularMass_ge (hd : 2 ≤ d) (q : ℝ) {θ₀ : ℝ}
     (hθ₀ : 0 < θ₀) :
     ∃ A : ℝ, 0 < A ∧ ∀ v vs : Vel d, 0 < ‖v - vs‖ →
@@ -115,6 +118,8 @@ theorem exists_smallDisplacementFrequency_ge_weight (hd : 2 ≤ d) (γ α : ℝ)
   simpa only [he] using
     (exists_smallDisplacementFrequency_ge hd (γ + α + (d : ℝ) - 1) hθ₀)
 
+/-- The angular mass of collisions with small displacement admits a pointwise bound in terms of
+the relative speed. -/
 theorem smallDisplacementAngularMass_le (hd : 2 ≤ d) (q θ₀ : ℝ)
     {v vs : Vel d} (hr : 0 < ‖v - vs‖) :
     let C := UnitSphereArea.unitSphereArea (d - 1) * (2 * Real.pi) ^ (d - 1)

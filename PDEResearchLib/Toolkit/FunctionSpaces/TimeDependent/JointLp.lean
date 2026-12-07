@@ -94,14 +94,18 @@ variable (p ν) in
 def sectionLp (f : T × Y → E) (t : T) : Lp E p ν :=
   if h : MemLp (fun y => f (t, y)) p ν then h.toLp _ else 0
 
+/-- If the map `fun y => f (t, y)` belongs to $L^{p}$ with respect to `ν`, then `sectionLp p ν f
+t` equals `h.toLp _`. -/
 theorem sectionLp_of_memLp {f : T × Y → E} {t : T} (h : MemLp (fun y => f (t, y)) p ν) :
     sectionLp p ν f t = h.toLp _ :=
   dif_pos h
 
+/-- If `¬MemLp (fun y => f (t, y)) p ν`, then `sectionLp p ν f t` vanishes. -/
 theorem sectionLp_of_not_memLp {f : T × Y → E} {t : T} (h : ¬MemLp (fun y => f (t, y)) p ν) :
     sectionLp p ν f t = 0 :=
   dif_neg h
 
+/-- `sectionLp p ν f t` equals `sectionLp p ν f' t`. -/
 theorem sectionLp_congr {f f' : T × Y → E} {t : T}
     (h : (fun y => f (t, y)) =ᵐ[ν] fun y => f' (t, y)) :
     sectionLp p ν f t = sectionLp p ν f' t := by
@@ -129,6 +133,8 @@ theorem hasCompactSupport_prodMk_left (hfc : HasCompactSupport f) (t : T) :
   exact (hfc.image continuous_snd).of_isClosed_subset (isClosed_tsupport _)
     (hsub.trans fun y hy => ⟨(t, y), hy, rfl⟩)
 
+/-- If `f` is continuous and `f` has compact support, then the map `fun y => f (t, y)` belongs to
+$L^{p}$ with respect to `ν`. -/
 theorem memLp_prodMk_left_of_hasCompactSupport (hf : Continuous f)
     (hfc : HasCompactSupport f) (t : T) : MemLp (fun y => f (t, y)) p ν :=
   (hf.comp (continuous_const.prodMk continuous_id)).memLp_of_hasCompactSupport
@@ -200,6 +206,9 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
     ae_lt_top' (hf.1.enorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt
   exact ⟨ht, (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp).2 hlt⟩
 
+/-- If `p ≠ ∞` and `f` belongs to $L^{p}$ with respect to `μ.prod ν`, then for almost every `t`
+with respect to `μ`, `sectionLp p ν f t` agrees with the map `fun y => f (t, y)` almost everywhere
+with respect to `ν`. -/
 theorem sectionLp_ae_eq (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
     ∀ᵐ t ∂μ, sectionLp p ν f t =ᵐ[ν] fun y => f (t, y) := by
   filter_upwards [ae_memLp_prodMk_left hp hf] with t ht
@@ -259,6 +268,8 @@ theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : S
   exact Measurable.piecewise (measurableSet_lt hm measurable_const)
     (hd.pow_const _).ennreal_toReal measurable_const
 
+/-- If `p ≠ ∞` and `f` is almost everywhere strongly measurable with respect to `μ.prod ν`, then
+`sectionLp p ν f` is almost everywhere strongly measurable with respect to `μ`. -/
 theorem aestronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E}
     (hf : AEStronglyMeasurable f (μ.prod ν)) : AEStronglyMeasurable (sectionLp p ν f) μ := by
   refine (stronglyMeasurable_sectionLp hp hf.stronglyMeasurable_mk).aestronglyMeasurable.congr ?_
@@ -277,10 +288,14 @@ section Isometry
 variable (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E]
 
 omit [SFinite ν] [IsSeparable ν] [SeparableSpace E] in
+/-- If `∀ᵐ t ∂μ, (G t : Y → E) =ᵐ[ν] H t`, then `G` equals `H`. -/
 private theorem eq_of_ae_ae_eq {G H : Lp (Lp E p ν) p μ}
     (h : ∀ᵐ t ∂μ, (G t : Y → E) =ᵐ[ν] H t) : G = H :=
   Lp.ext (h.mono fun _ ht => Lp.ext ht)
 
+/-- If `p ≠ ∞`, then for almost every `t` with respect to `μ`, `((memLp_sectionLp hp (Lp.memLp
+g)).toLp _ t : Y → E)` agrees with the map `fun y => g (t, y)` almost everywhere with respect to
+`ν`. -/
 private theorem toLp_sectionLp_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
     ∀ᵐ t ∂μ, ((memLp_sectionLp hp (Lp.memLp g)).toLp _ t : Y → E) =ᵐ[ν] fun y => g (t, y) := by
   filter_upwards [(memLp_sectionLp hp (Lp.memLp g)).coeFn_toLp, sectionLp_ae_eq hp (Lp.memLp g)]
@@ -317,12 +332,15 @@ private def lpCurry (hp : p ≠ ∞) : Lp E p (μ.prod ν) →ₗᵢ[𝕜] Lp (L
     change ‖(memLp_sectionLp hp (Lp.memLp g)).toLp _‖ = ‖g‖
     rw [Lp.norm_toLp, eLpNorm_sectionLp hp (Lp.memLp g), Lp.norm_def]
 
+/-- If `p ≠ ∞`, then for almost every `t` with respect to `μ`, `(lpCurry 𝕜 hp g t : Y → E)` agrees
+with the map `fun y => g (t, y)` almost everywhere with respect to `ν`. -/
 private theorem lpCurry_apply_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
     ∀ᵐ t ∂μ, (lpCurry 𝕜 hp g t : Y → E) =ᵐ[ν] fun y => g (t, y) :=
   toLp_sectionLp_ae hp g
 
 variable [CompleteSpace E]
 
+/-- If `p ≠ ∞`, then `(lpCurry 𝕜 hp : Lp E p (μ.prod ν) → Lp (Lp E p ν) p μ)` is surjective. -/
 private theorem lpCurry_surjective (hp : p ≠ ∞) :
     Function.Surjective (lpCurry 𝕜 hp : Lp E p (μ.prod ν) → Lp (Lp E p ν) p μ) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'

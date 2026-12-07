@@ -35,10 +35,17 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- A smooth symbol `φ` supported in the annulus `r₁ ≤ |ξ| ≤ r₂` whose dyadic dilates
 `φ(2^{-k}·)`, `k ∈ ℤ`, form a partition of unity on `V ∖ {0}`. -/
 structure IsSmoothAnnularPartition (φ : V → ℂ) (r₁ r₂ : ℝ) : Prop where
+  /-- `φ` is smooth. -/
   contDiff : ContDiff ℝ ∞ φ
+  /-- `r₁` is positive. -/
   r₁_pos : 0 < r₁
+  /-- `r₁` is strictly less than `r₂`. -/
   r₁_lt_r₂ : r₁ < r₂
+  /-- For every `ξ : V`, if `φ ξ` is nonzero, then `r₁` is bounded above by the norm of `ξ` and
+  the norm of `ξ` is bounded above by `r₂`. -/
   support : ∀ ξ : V, φ ξ ≠ 0 → r₁ ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ r₂
+  /-- For every `ξ : V`, if `ξ` is nonzero, then `(fun k : ℤ => φ ((2 : ℝ) ^ (-k) • ξ))` has sum
+  `1`. -/
   partition : ∀ ξ : V, ξ ≠ 0 → HasSum (fun k : ℤ => φ ((2 : ℝ) ^ (-k) • ξ)) 1
 
 /-! ### The dyadic window and bounded overlap -/
@@ -179,10 +186,17 @@ every dyadic cutoff yields an instance (`DyadicCutoff.IsCutoff.isSmoothAnnularPa
 Reference: `DyadicPartition.IsSmoothAnnularPartition`
 (`PDE/Background/HarmonicAnalysis/DyadicAnnularPartition.lean`), there with a complex symbol. -/
 structure IsSmoothAnnularPartition (φ : V → ℝ) (r₁ r₂ : ℝ) : Prop where
+  /-- `φ` is smooth. -/
   contDiff : ContDiff ℝ ∞ φ
+  /-- `r₁` is positive. -/
   r₁_pos : 0 < r₁
+  /-- `r₁` is strictly less than `r₂`. -/
   r₁_lt_r₂ : r₁ < r₂
+  /-- For every `ξ : V`, if `φ ξ` is nonzero, then `r₁` is bounded above by the norm of `ξ` and
+  the norm of `ξ` is bounded above by `r₂`. -/
   support : ∀ ξ : V, φ ξ ≠ 0 → r₁ ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ r₂
+  /-- For every `ξ : V`, if `ξ` is nonzero, then `(fun k : ℤ => DyadicCutoff.dil φ k ξ)` has sum
+  `1`. -/
   partition : ∀ ξ : V, ξ ≠ 0 → HasSum (fun k : ℤ => DyadicCutoff.dil φ k ξ) 1
 
 /-- The **Littlewood–Paley piece** `P_k f = K_{2^k} ⋆ f`, `K = 𝓕⁻φ`, of a plain function `f`:

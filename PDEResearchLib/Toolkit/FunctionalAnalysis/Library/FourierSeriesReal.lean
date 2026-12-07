@@ -239,12 +239,18 @@ structure PiecewiseC1 (f : ℝ → ℝ) (a b : ℝ) where
   m : ℕ
   /-- The nodes `a = pts 0 < ⋯ < pts (m + 1) = b`. -/
   pts : Fin (m + 2) → ℝ
+  /-- `pts` is strictly increasing. -/
   strictMono : StrictMono pts
+  /-- `pts 0` equals `a`. -/
   first : pts 0 = a
+  /-- `pts (Fin.last (m + 1))` equals `b`. -/
   last : pts (Fin.last (m + 1)) = b
   /-- The `C¹` piece on `(pts j, pts (j + 1))`. -/
   piece : Fin (m + 1) → ℝ → ℝ
+  /-- For every `j`, `piece j` is continuously differentiable. -/
   piece_contDiff : ∀ j, ContDiff ℝ 1 (piece j)
+  /-- For every `j`, for every `t ∈ Ioo (pts j.castSucc) (pts j.succ)`, `f t` equals `piece j t`.
+  -/
   eq_piece : ∀ j, ∀ t ∈ Ioo (pts j.castSucc) (pts j.succ), f t = piece j t
 
 namespace PiecewiseC1

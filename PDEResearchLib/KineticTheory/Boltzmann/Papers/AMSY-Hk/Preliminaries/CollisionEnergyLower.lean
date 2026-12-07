@@ -13,6 +13,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- Compare the regularized and unregularized radial profiles on each Carleman

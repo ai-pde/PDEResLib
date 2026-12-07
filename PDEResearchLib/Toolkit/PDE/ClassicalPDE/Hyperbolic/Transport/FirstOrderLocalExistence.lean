@@ -27,8 +27,11 @@ namespace Characteristics
 
 /-- The quasilinear first-order equation `a(x,y,u) u_x + b(x,y,u) u_y = c(x,y,u)`. -/
 structure QuasilinearFirstOrder2D where
+  /-- The coefficient of the first spatial derivative in the quasilinear equation. -/
   a : ℝ × ℝ → ℝ → ℝ
+  /-- The coefficient of the second coordinate derivative in the quasilinear equation. -/
   b : ℝ × ℝ → ℝ → ℝ
+  /-- The source term on the right-hand side of the quasilinear equation. -/
   c : ℝ × ℝ → ℝ → ℝ
 
 namespace QuasilinearFirstOrder2D

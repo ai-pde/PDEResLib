@@ -118,6 +118,7 @@ theorem isSchwartzFn_refBasis_lb (i : Fin 5) : IsSchwartzFn (refBasis i) := by
   rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_refPoly_lb i), hφ, smul_eq_mul,
     refBasis, show √(mu w) = (fun w => √(mu w)) w from rfl, sqrt_mu_eq_gauss]
 
+/-- `mu v` is positive. -/
 theorem mu_pos_lb (v : Vel 3) : 0 < mu v := maxwellian_pos one_pos (by norm_num) v
 
 /-! ### `L_µ Φᵢ = 0` -/

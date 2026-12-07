@@ -53,6 +53,7 @@ def IsPeriodicOrbit (F : E → E) (Γ : Set E) : Prop :=
   ∃ (p : ℝ → E) (T : ℝ), 0 < T ∧ (∀ t, HasDerivAt p (F (p t)) t) ∧ (∀ t, p (t + T) = p t) ∧
     (∃ t, p t ≠ p 0) ∧ Γ = range p
 
+/-- A periodic orbit contains a point. -/
 theorem IsPeriodicOrbit.nonempty {F : E → E} {Γ : Set E} (h : IsPeriodicOrbit F Γ) :
     Γ.Nonempty := by
   obtain ⟨p, T, -, -, -, -, rfl⟩ := h

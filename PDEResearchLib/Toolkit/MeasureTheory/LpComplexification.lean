@@ -34,18 +34,24 @@ noncomputable def ofRealLp : Lp ℝ p μ →L[ℝ] Lp ℂ p μ :=
 noncomputable def reLp : Lp ℂ p μ →L[ℝ] Lp ℝ p μ :=
   Complex.reCLM.compLpL p μ
 
+/-- `(ofRealLp f : α → ℂ)` agrees with the map `fun x => ((f x : ℝ) : ℂ)` almost everywhere with
+respect to `μ`. -/
 theorem coeFn_ofRealLp (f : Lp ℝ p μ) :
     (ofRealLp f : α → ℂ) =ᵐ[μ] fun x => ((f x : ℝ) : ℂ) :=
   ContinuousLinearMap.coeFn_compLpL _ f
 
+/-- `(reLp F : α → ℝ)` agrees with the map `fun x => (F x).re` almost everywhere with respect to
+`μ`. -/
 theorem coeFn_reLp (F : Lp ℂ p μ) : (reLp F : α → ℝ) =ᵐ[μ] fun x => (F x).re :=
   ContinuousLinearMap.coeFn_compLpL _ F
 
+/-- The norm of `ofRealLp f` equals the norm of `f`. -/
 theorem norm_ofRealLp (f : Lp ℝ p μ) : ‖ofRealLp f‖ = ‖f‖ := by
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (coeFn_ofRealLp f)]
   congr 1
   exact eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x => by simp)
 
+/-- The norm of `reLp F` is bounded above by the norm of `F`. -/
 theorem norm_reLp_le (F : Lp ℂ p μ) : ‖reLp F‖ ≤ ‖F‖ := by
   have h1 : ‖(Complex.reCLM : ℂ →L[ℝ] ℝ)‖ ≤ 1 :=
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z => by
@@ -55,6 +61,7 @@ theorem norm_reLp_le (F : Lp ℂ p μ) : ‖reLp F‖ ≤ ‖F‖ := by
     _ ≤ 1 * ‖F‖ := mul_le_mul_of_nonneg_right h (norm_nonneg _)
     _ = ‖F‖ := one_mul _
 
+/-- `reLp (ofRealLp f)` equals `f`. -/
 theorem reLp_ofRealLp (f : Lp ℝ p μ) : reLp (ofRealLp f) = f := by
   refine Lp.ext ?_
   filter_upwards [coeFn_reLp (ofRealLp f), coeFn_ofRealLp f] with x h1 h2

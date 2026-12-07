@@ -13,6 +13,7 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace ForwardFormInstances
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
@@ -49,6 +50,8 @@ theorem forward_profile_growth_bound {W : Type*} [Norm W]
 set_option maxHeartbeats 980000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Forward evolution data satisfying the matching identities realize the physical forward forms.
+-/
 private theorem physical_forward_forms_of_matches {K : CollisionKernel 3}
     {s γ k T rate M : ℝ} {m₀ : ℝ≥0} (hs : 0 ≤ s) (hγ : 0 ≤ γ)
     (hs₁ : s ≤ 1) (hγ₁ : γ / 2 ≤ 3 * (m₀ : ℝ))

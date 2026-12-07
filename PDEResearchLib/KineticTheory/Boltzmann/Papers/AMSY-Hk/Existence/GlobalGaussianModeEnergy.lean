@@ -10,8 +10,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The Gaussian velocity space in dimension three. -/
 local notation "V" => GaussianVelocitySpace 3
 
+/-- If `S.generator = modeOperator K n` and `u ∈ S.generator.domain`, then `S.generator ⟨u, hU⟩`
+equals `modeOperator K n ⟨u, hGen ▸ hU⟩`. -/
 private theorem generator_apply_modeOperator {K : CollisionKernel 3} {n : Fin 3 → ℤ}
     (S : C0Semigroup ℂ V) (hGen : S.generator = modeOperator K n)
     {u : V} (hU : u ∈ S.generator.domain) :
@@ -143,6 +146,7 @@ theorem integrated_modeMild_energy {K : CollisionKernel 3} {s γ a c : ℝ} {B :
 
 set_option maxHeartbeats 850000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The collision-form map on the graph of the single-mode operator. -/
 private def modeGraphToCollisionForm {K : CollisionKernel 3} {s γ a c : ℝ} {B : ℝ≥0}
     (hK : NonCutoff.HasAngularTailBound K s B) (hs₀ : 0 < s) (hs : s < 1)
     (hγ : 0 ≤ γ + 2 * s) (ha : 0 < a) (haπ : a ≤ Real.pi) (hc : 0 < c)

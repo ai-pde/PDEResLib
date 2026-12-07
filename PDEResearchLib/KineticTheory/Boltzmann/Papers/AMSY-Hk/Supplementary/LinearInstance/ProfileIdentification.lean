@@ -46,12 +46,20 @@ open scoped ProjectedSpace ForwardProfileInstances
 
 open NonCutoff
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "H[" m "," k "]" => forwardEnergySubmodule 0 m k
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
+/-- The space of square-integrable functions `Lp (WeightedBesselPotentialSpace.realSubmodule (Vel
+3) s w) 2 μ`. -/
 local notation "V₋[" s "," w "]" => Lp (WeightedBesselPotentialSpace.realSubmodule (Vel 3) s w) 2 μ
+/-- The space of square-integrable functions `Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ`. -/
 local notation "H₋" => Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ
 
 open scoped ForwardFormInstances PDEResLib.TorusSobolev
@@ -62,6 +70,9 @@ attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
 
 open scoped InnerProductSpace RealInnerProductSpace
 
+/-- Assume `∀ᵐ t ∂ν, ∀ u, U t u = F (G t) u`, `∀ᵐ t ∂ν, ∀ u, V t u = B (G t) u`, and `∀ g u, F g u
+= B g u - shift u`. Then for almost every `t` with respect to `ν`, for every `u`, `U t u` equals
+`V t u - shift u`. -/
 private theorem garding_values_from_physical {X Y : Type*} {ν : Measure ℝ}
     {U V : ℝ → X → ℝ} {F B : Y → X → ℝ} {shift : X → ℝ} (G : ℝ → Y)
     (hU : ∀ᵐ t ∂ν, ∀ u, U t u = F (G t) u)

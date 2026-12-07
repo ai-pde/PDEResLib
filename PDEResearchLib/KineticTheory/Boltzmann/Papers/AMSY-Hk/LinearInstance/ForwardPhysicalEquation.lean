@@ -14,11 +14,17 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace ForwardFormInstances ForwardProfileInstances
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
+/-- The forward trial space `ForwardTrialSpace m k`. -/
 local notation "V[" m "," k "]" => ForwardTrialSpace m k
+/-- The forward energy subspace `forwardEnergySubmodule 0 m k`. -/
 local notation "H[" m "," k "]" => forwardEnergySubmodule 0 m k
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 attribute [local instance 4000] WeightedJet.realSubmoduleInnerProductSpace
@@ -145,6 +151,8 @@ theorem forward_record_pivot_agrees {s γ k : ℝ} {m₀ : ℝ≥0}
     have he := datum z f₀ hz v D ψ hψ hD
     exact he.symm.trans (congrArg (inner ℝ z) hι.symm)
 
+/-- If `X = ∑ n ∈ D, f n` and `Y - Z = (∑ n ∈ D, (b n - c n)) + rate * E`, then `X + Y - Z` equals
+`(∑ n ∈ D, (b n - c n + f n)) + rate * E`. -/
 private theorem forward_rhs_combine {ι : Type*} (D : Finset ι) (b c f : ι → ℝ)
     {X Y Z E rate : ℝ} (hX : X = ∑ n ∈ D, f n)
     (hY : Y - Z = (∑ n ∈ D, (b n - c n)) + rate * E) :

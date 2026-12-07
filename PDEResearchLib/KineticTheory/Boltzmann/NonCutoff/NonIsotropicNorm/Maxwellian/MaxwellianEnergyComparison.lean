@@ -453,11 +453,18 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Local notation for `((Vel d × Vel d) × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => ((Vel d × Vel d) × sphere (0 : Vel d) 1)
 
+/-- Local notation for `Measure.prod (Measure.prod (volume : Measure (Vel d)) volume)
+(sphereMeasure d)`. -/
 local notation "ν" =>
   Measure.prod (Measure.prod (volume : Measure (Vel d)) volume) (sphereMeasure d)
 
+/-- Assume `f` is integrable, `F` is measurable, `∀ w, Integrable (fun y => F (w, y)) μ`, `∀ w, ∫
+y, F (w, y) ∂μ = A`, and `∀ w, ∫ y, ‖F (w, y)‖ ∂μ = B`. Then `(fun x : Vel d × S => f x.1 * F x)`
+is integrable with respect to `volume.prod μ` and `(∫ x : Vel d × S, f x.1 * F x ∂(volume.prod
+μ))` equals `(∫ w, f w) * A`. -/
 private theorem integrable_and_integral_partner_factor
     {S : Type*} [MeasurableSpace S] {μ : Measure S} [SFinite μ]
     {f : Vel d → ℝ} (hfi : Integrable f) {F : Vel d × S → ℝ} (hF : Measurable F)

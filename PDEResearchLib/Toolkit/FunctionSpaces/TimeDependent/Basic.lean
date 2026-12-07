@@ -281,27 +281,38 @@ variable {G} {a b : ℝ} {p q : ℝ≥0∞} {u u₁ u₂ : ℝ → V} {w w₁ w�
 
 namespace MemW
 
+/-- If `G.MemW a b p q u w`, then `u` belongs to $L^{p}$ with respect to `volume.restrict (Ioo a
+b)`. -/
 theorem memLp (h : G.MemW a b p q u w) : MemLp u p (volume.restrict (Ioo a b)) :=
   h.1
 
+/-- If `G.MemW a b p q u w`, then `w` belongs to $L^{q}$ with respect to `volume.restrict (Ioo a
+b)`. -/
 theorem memLp_deriv (h : G.MemW a b p q u w) : MemLp w q (volume.restrict (Ioo a b)) :=
   h.2.1
 
+/-- A time-Sobolev pair satisfies the weak derivative identity along the time direction on the
+open interval. -/
 theorem hasWeakLineDeriv (h : G.MemW a b p q u w) :
     HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => G.jι (u t)) 1 w :=
   h.2.2
 
+/-- The time-Sobolev derivative of a sum is the sum of the derivatives in the Gelfand triple. -/
 theorem add (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) :
     G.MemW a b p q (u₁ + u₂) (w₁ + w₂) := by
   refine ⟨h₁.1.add h₂.1, MemLp.add (ε := StrongDual ℝ V) h₁.2.1 h₂.2.1,
     (h₁.2.2.add h₂.2.2).congr_ae (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
   simp
 
+/-- Negating both a time-Sobolev function and its weak derivative preserves the time-Sobolev
+relation. -/
 theorem neg (h : G.MemW a b p q u w) : G.MemW a b p q (-u) (-w) := by
   refine ⟨h.1.neg, h.2.1.neg,
     h.2.2.neg.congr_ae (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
   simp
 
+/-- The time-Sobolev derivative of a difference is the difference of the derivatives in the
+Gelfand triple. -/
 theorem sub (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) :
     G.MemW a b p q (u₁ - u₂) (w₁ - w₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg

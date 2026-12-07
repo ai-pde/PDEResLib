@@ -26,6 +26,7 @@ namespace Torus
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 omit [Fintype ι] in
+/-- `Function.update x j c` equals `x + (c - x j) • unitVec j`. -/
 lemma update_eq_add_smul (x : ι → ℝ) (j : ι) (c : ℝ) :
     Function.update x j c = x + (c - x j) • unitVec j := by
   ext i
@@ -34,6 +35,7 @@ lemma update_eq_add_smul (x : ι → ℝ) (j : ι) (c : ℝ) :
   · simp [h]
 
 omit [Fintype ι] in
+/-- `Function.update (x + a • unitVec j) j τ` equals `Function.update x j τ`. -/
 lemma update_add_smul_unitVec (x : ι → ℝ) (j : ι) (a τ : ℝ) :
     Function.update (x + a • unitVec j) j τ = Function.update x j τ := by
   ext i
@@ -79,6 +81,7 @@ section prim
 variable {j : ι} {h : (ι → ℝ) → ℝ}
 
 omit [Fintype ι] in
+/-- If `h` is continuous, then `fun τ : ℝ => h (Function.update x j τ)` is continuous. -/
 lemma continuous_update_line (hc : Continuous h) (x : ι → ℝ) (j : ι) :
     Continuous fun τ : ℝ => h (Function.update x j τ) :=
   hc.comp (continuous_const.update j continuous_id)
@@ -102,6 +105,8 @@ lemma contDiff_prim_integrand {k : WithTop ℕ∞} (hc : ContDiff ℝ k h) (j : 
       ((((contDiff_apply ℝ ℝ j).comp contDiff_fst).mul (contDiff_snd.sub contDiff_const)).smul
         contDiff_const)))
 
+/-- If `h` is of differentiability order `k`, then `prim j h` is of differentiability order `k`.
+-/
 theorem contDiff_prim {k : ℕ} (hc : ContDiff ℝ k h) (j : ι) : ContDiff ℝ k (prim j h) := by
   have : prim j h = fun x => ∫ s in Icc (0 : ℝ) 1,
       (fun q : (ι → ℝ) × ℝ => (q.1 j) • h (q.1 + (q.1 j * (q.2 - 1)) • unitVec j)) (x, s) :=
@@ -109,10 +114,12 @@ theorem contDiff_prim {k : ℕ} (hc : ContDiff ℝ k h) (j : ι) : ContDiff ℝ 
   rw [this]
   exact ParametricIntegral.contDiff_integral_Icc (contDiff_prim_integrand hc j)
 
+/-- If `h` is smooth, then `prim j h` is smooth. -/
 theorem contDiff_prim_smooth (hc : ContDiff ℝ ∞ h) (j : ι) : ContDiff ℝ ∞ (prim j h) :=
   contDiff_infty.2 fun k => contDiff_prim (hc.of_le (by exact_mod_cast le_top)) j
 
 set_option maxHeartbeats 800000 in
+/-- If `h` is continuous, then `prim j h` is continuous. -/
 theorem continuous_prim (hc : Continuous h) (j : ι) : Continuous (prim j h) := by
   have : prim j h = fun x => ∫ s in Icc (0 : ℝ) 1,
       (fun q : (ι → ℝ) × ℝ => (q.1 j) • h (q.1 + (q.1 j * (q.2 - 1)) • unitVec j)) (x, s) :=

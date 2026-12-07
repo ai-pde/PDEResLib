@@ -175,46 +175,57 @@ def quadB (c : HydroIdx 3 → ℝ) : Vel 3 := ∑ i, c i • hydroCoeffB (d := 3
 /-- Quadratic coefficient of `Σᵢ cᵢ pᵢ`. -/
 def quadC (c : HydroIdx 3 → ℝ) : ℝ := ∑ i, c i * hydroCoeffC (d := 3) 1 i
 
+/-- `∑ i, c i * hydroPoly 0 1 i v` equals `quadA c + ⟪quadB c, v⟫ + quadC c * ‖v‖ ^ 2`. -/
 theorem sum_mul_hydroPoly (c : HydroIdx 3 → ℝ) (v : Vel 3) :
     ∑ i, c i * hydroPoly 0 1 i v = quadA c + ⟪quadB c, v⟫ + quadC c * ‖v‖ ^ 2 := by
   simp_rw [hydroPoly_eq (u := (0 : Vel 3)) (θ := 1), sub_zero, mul_add, Finset.sum_add_distrib,
     quadA, quadB, quadC, sum_inner, real_inner_smul_left, Finset.sum_mul, mul_assoc]
 
+/-- `√(6 : ℝ)` is nonzero. -/
 private theorem sqrt_six_ne : √(6 : ℝ) ≠ 0 := by positivity
 
+/-- `hydroCoeffA 3 HydroIdx.energy` equals `-3 / √6`. -/
 private theorem hydroCoeffA_energy : hydroCoeffA 3 HydroIdx.energy = -3 / √6 := by
   simp only [hydroCoeffA]; norm_num
 
+/-- `hydroCoeffC (d := 3) 1 HydroIdx.energy` equals `1 / √6`. -/
 private theorem hydroCoeffC_energy : hydroCoeffC (d := 3) 1 HydroIdx.energy = 1 / √6 := by
   simp only [hydroCoeffC]; norm_num
 
+/-- `hydroCoeffB (d := 3) 1 (HydroIdx.mom j)` equals `EuclideanSpace.single j 1`. -/
 private theorem hydroCoeffB_mom (j : Fin 3) :
     hydroCoeffB (d := 3) 1 (HydroIdx.mom j) = EuclideanSpace.single j 1 := by
   simp [hydroCoeffB]
 
+/-- `quadA c` equals `c HydroIdx.mass - 3 / √6 * c HydroIdx.energy`. -/
 theorem quadA_eq (c : HydroIdx 3 → ℝ) :
     quadA c = c HydroIdx.mass - 3 / √6 * c HydroIdx.energy := by
   rw [quadA, HydroIdx.sum_eq, hydroCoeffA_energy]
   simp [hydroCoeffA]
   ring
 
+/-- `quadC c` equals `c HydroIdx.energy / √6`. -/
 theorem quadC_eq (c : HydroIdx 3 → ℝ) : quadC c = c HydroIdx.energy / √6 := by
   rw [quadC, HydroIdx.sum_eq, hydroCoeffC_energy]
   simp [hydroCoeffC]
   ring
 
+/-- `quadB c j` equals `c (HydroIdx.mom j)`. -/
 theorem quadB_apply (c : HydroIdx 3 → ℝ) (j : Fin 3) : quadB c j = c (HydroIdx.mom j) := by
   rw [quadB, HydroIdx.sum_eq]
   simp [hydroCoeffB, Pi.single_apply]
 
+/-- `⟪a, quadB c⟫` expands as the sum `∑ j, a j * c (HydroIdx.mom j)`. -/
 theorem inner_quadB (a : Vel 3) (c : HydroIdx 3 → ℝ) :
     ⟪a, quadB c⟫ = ∑ j, a j * c (HydroIdx.mom j) := by
   simp [PiLp.inner_apply, quadB_apply, mul_comm]
 
+/-- The squared norm of `quadB c` expands as the sum `∑ j, c (HydroIdx.mom j) ^ 2`. -/
 theorem norm_quadB_sq (c : HydroIdx 3 → ℝ) : ‖quadB c‖ ^ 2 = ∑ j, c (HydroIdx.mom j) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
   simp [quadB_apply]
 
+/-- `quadA c + 3 * quadC c` equals `c HydroIdx.mass`. -/
 theorem quadA_add_three_mul_quadC (c : HydroIdx 3 → ℝ) :
     quadA c + 3 * quadC c = c HydroIdx.mass := by
   rw [quadA_eq, quadC_eq]; field_simp; ring
@@ -232,10 +243,12 @@ theorem sum_sq_eq_quad (c : HydroIdx 3 → ℝ) :
 def transportCoeff (a : Vel 3) (α : ℝ) (β : Vel 3) (γ : ℝ) (i : HydroIdx 3) : ℝ :=
   ⟪a, hydroCoeffB (d := 3) 1 i⟫ * (α + 5 * γ) + ⟪a, β⟫ * (hydroCoeffA 3 i + 5 * hydroCoeffC 1 i)
 
+/-- `transportCoeff a α β γ HydroIdx.mass` equals `⟪a, β⟫`. -/
 theorem transportCoeff_mass (a : Vel 3) (α : ℝ) (β : Vel 3) (γ : ℝ) :
     transportCoeff a α β γ HydroIdx.mass = ⟪a, β⟫ := by
   simp [transportCoeff, hydroCoeffA, hydroCoeffB, hydroCoeffC]
 
+/-- `transportCoeff a α β γ (HydroIdx.mom j)` equals `a j * (α + 5 * γ)`. -/
 theorem transportCoeff_mom (a : Vel 3) (α : ℝ) (β : Vel 3) (γ : ℝ) (j : Fin 3) :
     transportCoeff a α β γ (HydroIdx.mom j) = a j * (α + 5 * γ) := by
   simp [transportCoeff, hydroCoeffA, hydroCoeffB_mom, hydroCoeffC,
@@ -273,6 +286,9 @@ def macroIm (f : GaussianVelocitySpace 3) (i : HydroIdx 3) : ℝ := (⟪macroBas
 /-- The quadratic polynomial `Σᵢ cᵢ pᵢ` of real coefficients. -/
 def quadPoly (c : HydroIdx 3 → ℝ) (v : Vel 3) : ℝ := quadA c + ⟪quadB c, v⟫ + quadC c * ‖v‖ ^ 2
 
+/-- The underlying function of `macroProjL2 f` agrees with the map `fun v => ((quadPoly (macroRe
+f) v : ℂ) + (quadPoly (macroIm f) v : ℂ) * I) * (√(maxwellian 1 0 1 v) : ℂ)` almost everywhere
+with respect to `volume`. -/
 theorem coeFn_macroProjL2_quad (f : GaussianVelocitySpace 3) :
     ⇑(macroProjL2 f) =ᵐ[volume] fun v =>
       ((quadPoly (macroRe f) v : ℂ) + (quadPoly (macroIm f) v : ℂ) * I) *
@@ -302,6 +318,7 @@ theorem coeFn_macroProjL2_quad (f : GaussianVelocitySpace 3) :
   rw [hc]
   ring
 
+/-- `macroSubspace 3` is bounded above by `(transportOp n).domain`. -/
 theorem macroSubspace_le_transportOp_domain (n : Fin 3 → ℤ) :
     macroSubspace 3 ≤ (transportOp n).domain := by
   refine Submodule.span_le.2 ?_
@@ -310,6 +327,7 @@ theorem macroSubspace_le_transportOp_domain (n : Fin 3 → ℤ) :
   rw [← hφ]
   exact toLp_mem_transportOp_domain n φ
 
+/-- The macroscopic projection of `f` belongs to `(transportOp n).domain`. -/
 theorem macroProjL2_mem_transportOp_domain (n : Fin 3 → ℤ) (f : GaussianVelocitySpace 3) :
     macroProjL2 f ∈ (transportOp n).domain :=
   macroSubspace_le_transportOp_domain n (macroProjL2_mem f)
@@ -343,6 +361,8 @@ private theorem norm_sq_eq_integral (h : GaussianVelocitySpace 3) :
   refine integral_congr_ae (ae_of_all _ fun v => ?_)
   exact inner_self_eq_norm_sq _
 
+/-- If `F` is integrable and `G` is integrable, then `∫ v, c * ((F v : ℂ) + (G v : ℂ) * I)` equals
+`c * (((∫ v, F v : ℝ) : ℂ) + ((∫ v, G v : ℝ) : ℂ) * I)`. -/
 private theorem integral_mul_ofReal_add (c : ℂ) {F G : Vel 3 → ℝ} (hF : Integrable F)
     (hG : Integrable G) :
     ∫ v, c * ((F v : ℂ) + (G v : ℂ) * I) =
@@ -356,6 +376,7 @@ def transportQuad (a : Vel 3) (c : HydroIdx 3 → ℝ) : ℝ :=
   ⟪a, a⟫ * (quadA c ^ 2 + 10 * quadA c * quadC c + 35 * quadC c ^ 2) +
     ⟪a, a⟫ * ⟪quadB c, quadB c⟫ + 2 * ⟪a, quadB c⟫ ^ 2
 
+/-- `∫ v, maxwellian 1 0 1 v * (⟪a, v⟫ ^ 2 * quadPoly c v ^ 2)` equals `transportQuad a c`. -/
 private theorem integral_transportQuad (a : Vel 3) (c : HydroIdx 3 → ℝ) :
     ∫ v, maxwellian 1 0 1 v * (⟪a, v⟫ ^ 2 * quadPoly c v ^ 2) = transportQuad a c := by
   simp only [quadPoly]
@@ -395,6 +416,8 @@ theorem norm_transportOp_macroProjL2_sq (n : Fin 3 → ℤ) (f : GaussianVelocit
 def macroTransportCoeff (a : Vel 3) (c : HydroIdx 3 → ℝ) (i : HydroIdx 3) : ℝ :=
   transportCoeff a (quadA c) (quadB c) (quadC c) i
 
+/-- `∫ v, maxwellian 1 0 1 v * (⟪a, v⟫ * (hydroPoly 0 1 i v * quadPoly c v))` equals
+`macroTransportCoeff a c i`. -/
 private theorem integral_macroTransportCoeff (a : Vel 3) (c : HydroIdx 3 → ℝ) (i : HydroIdx 3) :
     ∫ v, maxwellian 1 0 1 v * (⟪a, v⟫ * (hydroPoly 0 1 i v * quadPoly c v)) =
       macroTransportCoeff a c i := by

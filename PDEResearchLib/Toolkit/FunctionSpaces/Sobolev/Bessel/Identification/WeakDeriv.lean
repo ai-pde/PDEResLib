@@ -185,6 +185,7 @@ private theorem integral_fderiv_smul_eq_neg_of_integrable_real
 variable {𝕜 : Type*} [RCLike 𝕜] [NormedSpace 𝕜 F] [IsScalarTower ℝ 𝕜 F]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+/-- `z • y` equals `RCLike.re z • y + RCLike.im z • (RCLike.I : 𝕜) • y`. -/
 private theorem rclike_smul_eq (z : 𝕜) (y : F) :
     z • y = RCLike.re z • y + RCLike.im z • (RCLike.I : 𝕜) • y := by
   conv_lhs => rw [← RCLike.re_add_im z]
@@ -192,6 +193,8 @@ private theorem rclike_smul_eq (z : 𝕜) (y : F) :
     RCLike.real_smul_eq_coe_smul (K := 𝕜) (RCLike.im z)]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+/-- If `φ` is differentiable, then `fderiv ℝ (fun y => RCLike.re (φ y)) x v` equals the real part
+of `fderiv ℝ φ x v`. -/
 private theorem fderiv_re_apply {φ : E → 𝕜} (hφ : Differentiable ℝ φ) (x : E) :
     fderiv ℝ (fun y => RCLike.re (φ y)) x v = RCLike.re (fderiv ℝ φ x v) := by
   rw [show (fun y => RCLike.re (φ y)) = RCLike.reCLM ∘ φ from rfl,
@@ -199,6 +202,8 @@ private theorem fderiv_re_apply {φ : E → 𝕜} (hφ : Differentiable ℝ φ) 
   rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+/-- If `φ` is differentiable, then `fderiv ℝ (fun y => RCLike.im (φ y)) x v` equals `RCLike.im
+(fderiv ℝ φ x v)`. -/
 private theorem fderiv_im_apply {φ : E → 𝕜} (hφ : Differentiable ℝ φ) (x : E) :
     fderiv ℝ (fun y => RCLike.im (φ y)) x v = RCLike.im (fderiv ℝ φ x v) := by
   rw [show (fun y => RCLike.im (φ y)) = RCLike.imCLM ∘ φ from rfl,
@@ -207,6 +212,7 @@ private theorem fderiv_im_apply {φ : E → 𝕜} (hφ : Differentiable ℝ φ) 
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
   [IsScalarTower ℝ 𝕜 F] in
+/-- The norm of `RCLike.re z • y` is bounded above by the norm of `z • y`. -/
 private theorem norm_re_smul_le (z : 𝕜) (y : F) : ‖RCLike.re z • y‖ ≤ ‖z • y‖ := by
   rw [norm_smul, norm_smul, Real.norm_eq_abs]
   gcongr
@@ -214,6 +220,7 @@ private theorem norm_re_smul_le (z : 𝕜) (y : F) : ‖RCLike.re z • y‖ ≤
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
   [IsScalarTower ℝ 𝕜 F] in
+/-- The norm of `RCLike.im z • (RCLike.I : 𝕜) • y` is bounded above by the norm of `z • y`. -/
 private theorem norm_im_smul_I_smul_le (z : 𝕜) (y : F) :
     ‖RCLike.im z • (RCLike.I : 𝕜) • y‖ ≤ ‖z • y‖ := by
   rw [norm_smul, norm_smul, norm_smul, Real.norm_eq_abs, ← mul_assoc]
@@ -313,11 +320,15 @@ private def ofRealSchwartz {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hφc : 
   (hφc.comp_left Complex.ofReal_zero).toSchwartzMap (Complex.ofRealCLM.contDiff.comp hφ)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `φ` is smooth and `φ` has compact support, then `ofRealSchwartz hφ hφc x` equals `(φ x :
+ℂ)`. -/
 private theorem ofRealSchwartz_apply {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hφc : HasCompactSupport φ) (x : E) : ofRealSchwartz hφ hφc x = (φ x : ℂ) :=
   rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `φ` is smooth and `φ` has compact support, then `(∂_{v} (ofRealSchwartz hφ hφc)) x` equals
+`(fderiv ℝ φ x v : ℂ)`. -/
 private theorem lineDerivOp_ofRealSchwartz_apply {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hφc : HasCompactSupport φ) (x : E) :
     (∂_{v} (ofRealSchwartz hφ hφc)) x = (fderiv ℝ φ x v : ℂ) := by

@@ -33,6 +33,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- The second difference `δ(v, x, y) = v(x + y) + v(x − y) − 2 v(x)`. -/

@@ -66,14 +66,18 @@ theorem tt_term_eq (B' : Background) (s : ℝ) {g : PhaseFn} (α : MI) (i : Fin 
         ring
     _ = _ := by rw [integral_const_mul]; ring
 
+/-- If `x ≠ 0`, then `n • x ^ (n - 1)` equals `n * x ^ n / x`. -/
 theorem tt_nsmul_pow_pred (n : ℕ) {x : ℝ} (hx : x ≠ 0) : n • x ^ (n - 1) = n * x ^ n / x := by
   rcases n with _ | n
   · simp
   · rw [nsmul_eq_mul, Nat.add_sub_cancel, pow_succ]; field_simp
 
+/-- `pdXV (Pi.single k 1) 0 h` equals the spatial partial derivative of `h` in direction `k`. -/
 theorem tt_pdXV_single (k : Fin 3) (h : PhaseFn) : pdXV (Pi.single k 1) 0 h = pdX k h := by
   fin_cases k <;> simp [pdXV]
 
+/-- If `h` is jointly smooth, then the spatial partial derivative of `pdXV α 0 h` in direction `k`
+equals `pdXV (α + Pi.single k 1) 0 h`. -/
 theorem tt_pdX_pdXV {h : PhaseFn} (hh : Sm h) (α : MI) (k : Fin 3) :
     pdX k (pdXV α 0 h) = pdXV (α + Pi.single k 1) 0 h := by
   rw [← tt_pdXV_single, pdXV_pdXV hh, add_zero]
@@ -88,6 +92,8 @@ theorem tt_basis_slice (B' : Background) {s : ℝ} (hs : 0 ≤ s) (i : Fin 5) (a
   obtain ⟨C, hC⟩ := basis_bound_X B' Wt i hs X a
   exact ⟨C, fun W => hC X (Metric.mem_ball_self one_pos) W⟩
 
+/-- `∫ W, B'.Dab Wt s α 0 g X W * B'.basis i s X W` equals `Wt.φ X ^ α.abs * Iv (fun Y W => pdXV α
+0 g Y W * B'.basis i s Y W) X`. -/
 theorem tt_n0_eq (B' : Background) (s : ℝ) (g : PhaseFn) (α : MI) (i : Fin 5) (X : Vel 3) :
     ∫ W, B'.Dab Wt s α 0 g X W * B'.basis i s X W =
       Wt.φ X ^ α.abs * Iv (fun Y W => pdXV α 0 g Y W * B'.basis i s Y W) X := by
@@ -279,6 +285,7 @@ theorem tt_consts (hQ : TransportAdmissible Q B.r) (α : MI) (i : Fin 5) (k : Fi
       _ ≤ cφ⁻¹ * (|CL| * B'.Cs s X ^ ((Q.γ + 3) * (1 / 2 : ℝ))) := by gcongr
       _ = _ := by ring
 
+/-- `MI.abs (Pi.single k 1)` equals one. -/
 theorem tt_abs_single (k : Fin 3) : MI.abs (Pi.single k 1) = 1 := by
   have := abs_add_single 0 k; rwa [zero_add, miabs_zero] at this
 
@@ -309,6 +316,9 @@ theorem tt_arith {a cc n0 M1 M2 ip C₀ R A Bn s : ℝ}
         mul_le_mul ha hy (sq_nonneg _) hAs
     _ = _ := by ring
 
+/-- Assume `0 ≤ P`, `0 ≤ A`, `0 ≤ gN`, `0 ≤ gM`, `0 ≤ Cs`, `0 < Cθ`, `0 ≤ ip`, `0 ≤ σ`, and `Cs *
+ip ≤ CW * Cθ`. Then `P * (A * ((KV * Cs) ^ 2 / Cθ) * gN) * (KP ^ 2 / Cθ * gM) * ip ^ 2 * σ ^ 2` is
+bounded above by `(P * (A * KV ^ 2 * gN) * (KP ^ 2 * gM) * CW ^ 2 + 1) * σ * σ`. -/
 theorem tt_final {P A KV gN KP gM Cs Cθ ip CW σ : ℝ} (hP : 0 ≤ P) (hA : 0 ≤ A) (hgN : 0 ≤ gN)
     (hgM : 0 ≤ gM) (hCs : 0 ≤ Cs) (hCθ : 0 < Cθ) (hip : 0 ≤ ip) (_hσ : 0 ≤ σ)
     (hW : Cs * ip ≤ CW * Cθ) :
@@ -437,6 +447,8 @@ theorem tt_main_sq (hQ : TransportAdmissible Q B.r) (α : MI) (i : Fin 5) (k : F
   rw [hK₁]
   exact tt_final (by positivity) (by positivity) hgN0 hgM0 hC.le hCθ (inv_nonneg.2 hφ.le) hσ0 hW
 
+/-- If `a ^ 2 ≤ A * s` and `n0 ^ 2 ≤ Bn * s`, then `(a * (ip * n0)) ^ 2` is bounded above by `1 *
+A * Bn * ip ^ 2 * s ^ 2`. -/
 theorem tt_arith2 {a ip n0 A Bn s : ℝ} (ha : a ^ 2 ≤ A * s) (hn : n0 ^ 2 ≤ Bn * s) :
     (a * (ip * n0)) ^ 2 ≤ 1 * A * Bn * ip ^ 2 * s ^ 2 := by
   have hAs : 0 ≤ A * s := (sq_nonneg a).trans ha
@@ -571,6 +583,8 @@ theorem tt_zero_sq (α : MI) (i : Fin 5) (k : Fin 3) (l : List (Fin 3)) (hl : l.
 
 /-! ### Integration in `X` -/
 
+/-- If `g` is jointly smooth, then the map `fun X => ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V ^ θ *
+B'.Dab Wt s q.1 q.2 g X V ^ 2)` is measurable. -/
 theorem tt_meas1 (B' : Background) (s θ : ℝ) {g : PhaseFn} (hg : Sm g) (q : MI × MI) :
     Measurable fun X => ∫⁻ V, ENNReal.ofReal
       (B'.Lam Q s X V ^ θ * B'.Dab Wt s q.1 q.2 g X V ^ 2) :=
@@ -578,6 +592,10 @@ theorem tt_meas1 (B' : Background) (s θ : ℝ) {g : PhaseFn} (hg : Sm g) (q : M
     Or.inl (B'.Lam_pos_pt Q s p.1 p.2).ne').mul ((SpAux.continuous_Dab B' Wt s q.1 q.2
       hg).pow 2)).measurable).lintegral_prod_right'
 
+/-- If `g` is jointly smooth, then `∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∑ q` belongs to
+`miPairs n, ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V ^ θ * B'.Dab Wt s q.1 q.2 g X V ^ 2) = ∑ q ∈
+miPairs n, ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V ^ θ *
+B'.Dab Wt s q.1 q.2 g X V ^ 2)`. -/
 theorem tt_lintegral_sum (B' : Background) (s θ η : ℝ) {g : PhaseFn} (hg : Sm g) (n : ℕ) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ∑ q ∈ miPairs n, ∫⁻ V, ENNReal.ofReal
       (B'.Lam Q s X V ^ θ * B'.Dab Wt s q.1 q.2 g X V ^ 2) =
@@ -651,13 +669,18 @@ theorem tt_abs_integral_le (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (B' : Backgr
   rw [hP]; ring
 
 
+/-- If `J ≠ 0` and `φ ≠ 0`, then `J⁻¹ * (d * (J * (φ ^ (2 * n) * p)))` equals `(φ ^ (n + 1) * d) *
+(φ⁻¹ * (φ ^ n * p))`. -/
 theorem tt_alg1 {J φ d p : ℝ} (n : ℕ) (hJ : J ≠ 0) (hφ : φ ≠ 0) :
     J⁻¹ * (d * (J * (φ ^ (2 * n) * p))) = (φ ^ (n + 1) * d) * (φ⁻¹ * (φ ^ n * p)) := by
   field_simp; ring
 
+/-- If `J ≠ 0`, then `J⁻¹ * (f * (J * A * Y))` equals `(A * f) * Y`. -/
 theorem tt_alg2 {J f A Y : ℝ} (hJ : J ≠ 0) : J⁻¹ * (f * (J * A * Y)) = (A * f) * Y := by
   field_simp
 
+/-- If `J ≠ 0`, then `J⁻¹ * (f * (J * (φ ^ (2 * n) * p)))` equals `(φ ^ n * f) * (1 * (φ ^ n *
+p))`. -/
 theorem tt_alg3 {J φ f p : ℝ} (n : ℕ) (hJ : J ≠ 0) :
     J⁻¹ * (f * (J * (φ ^ (2 * n) * p))) = (φ ^ n * f) * (1 * (φ ^ n * p)) := by
   field_simp; ring

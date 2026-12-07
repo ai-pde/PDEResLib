@@ -36,16 +36,21 @@ theorem integral_fderiv_apply_eq_zero_of_isTestScalar {φ : Sp n → ℂ} (hφ :
     (fun x _ => differentiableAt_const _) (fun x _ => hd x)
   simpa using h
 
+/-- If `W` is continuous and `U` is a smooth compactly supported test function, then `fun x => ⟪W
+x, U x⟫_ℂ` is integrable. -/
 theorem integrable_inner_of_isTest_right {W U : Sp n → St m} (hW : Continuous W)
     (hU : IsTest U) : Integrable (fun x => ⟪W x, U x⟫_ℂ) :=
   (hW.inner hU.1.continuous).integrable_of_hasCompactSupport
     (hU.2.mono fun x hx h0 => hx (by simp [h0]))
 
+/-- If `W` is continuous and `U` is a smooth compactly supported test function, then `fun x => ⟪U
+x, W x⟫_ℂ` is integrable. -/
 theorem integrable_inner_of_isTest_left {W U : Sp n → St m} (hW : Continuous W)
     (hU : IsTest U) : Integrable (fun x => ⟪U x, W x⟫_ℂ) :=
   (hU.1.continuous.inner hW).integrable_of_hasCompactSupport
     (hU.2.mono fun x hx h0 => hx (by simp [h0]))
 
+/-- `⟪S.A k x u, v⟫_ℂ` equals `⟪u, S.A k x v⟫_ℂ`. -/
 theorem inner_A_left (k : Fin n) (x : Sp n) (u v : St m) :
     ⟪S.A k x u, v⟫_ℂ = ⟪u, S.A k x v⟫_ℂ :=
   ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.1 (S.isSelfAdjoint_A k x) u v
@@ -123,6 +128,8 @@ theorem re_integral_inner_op_self {U : Sp n → St m} (hU : IsTest U) :
   rw [e1, e2] at e3
   linarith
 
+/-- If `U` is a smooth compactly supported test function, then `fun x => RCLike.re ⟪((1 / 2 : ℂ) •
+S.divA x - S.B x) (U x), U x⟫ _ℂ` is integrable. -/
 theorem integrable_re_inner_energy {U : Sp n → St m} (hU : IsTest U) :
     Integrable fun x => RCLike.re ⟪((1 / 2 : ℂ) • S.divA x - S.B x) (U x), U x⟫_ℂ := by
   have h1 := integrable_inner_of_isTest_right (hU.op S).1.continuous hU
@@ -132,6 +139,9 @@ theorem integrable_re_inner_energy {U : Sp n → St m} (hU : IsTest U) :
   simp only [Pi.add_apply, re_inner_op_add_re_inner_adjoint_op]
   ring
 
+/-- Assume `U` is a smooth compactly supported test function and `V` is a smooth compactly
+supported test function. Then `⟪testToLp hU, testToLp hV⟫_ℂ` is the integral `∫ x, ⟪U x, V x⟫_ℂ`.
+-/
 theorem inner_testToLp {U V : Sp n → St m} (hU : IsTest U) (hV : IsTest V) :
     ⟪testToLp hU, testToLp hV⟫_ℂ = ∫ x, ⟪U x, V x⟫_ℂ := by
   rw [L2.inner_def]

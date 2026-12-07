@@ -32,10 +32,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 abbrev unitVec (j : ι) : ι → ℝ := Pi.single j 1
 
 omit [Fintype ι] in
+/-- `unitVec j i` equals `if i = j then 1 else 0`. -/
 lemma unitVec_apply (j i : ι) : unitVec j i = if i = j then 1 else 0 := by
   simp [unitVec, Pi.single_apply]
 
 omit [Fintype ι] in
+/-- `latticePt (Pi.single j (1 : ℤ))` equals `unitVec j`. -/
 lemma latticePt_single_eq_unitVec (j : ι) : latticePt (Pi.single j (1 : ℤ)) = unitVec j :=
   latticePt_single j
 
@@ -65,23 +67,29 @@ lemma contDiff_avg_integrand {k : WithTop ℕ∞} (hc : ContDiff ℝ k h) (j : �
   hc.comp (contDiff_fst.add (contDiff_snd.smul contDiff_const))
 
 omit [Fintype ι] [NormedSpace ℝ E] in
+/-- If `h` is continuous, then `fun q : (ι → ℝ) × ℝ => h (q.1 + q.2 • unitVec j)` is continuous.
+-/
 lemma continuous_avg_integrand (hc : Continuous h) (j : ι) :
     Continuous fun q : (ι → ℝ) × ℝ => h (q.1 + q.2 • unitVec j) :=
   hc.comp (continuous_fst.add (continuous_snd.smul continuous_const))
 
 omit [Fintype ι] in
+/-- If `h` is periodic, then `Torus.avg j h` is periodic. -/
 theorem IsPeriodic.avg (hh : IsPeriodic h) (j : ι) : IsPeriodic (Torus.avg j h) := fun m x => by
   unfold Torus.avg
   refine integral_congr_ae (Eventually.of_forall fun t => ?_)
   simp only
   rw [add_right_comm, hh m]
 
+/-- If `h` is of differentiability order `k`, then `avg j h` is of differentiability order `k`. -/
 theorem contDiff_avg {k : ℕ} (hc : ContDiff ℝ k h) (j : ι) : ContDiff ℝ k (avg j h) :=
   ParametricIntegral.contDiff_integral_Icc (contDiff_avg_integrand hc j)
 
+/-- If `h` is smooth, then `avg j h` is smooth. -/
 theorem contDiff_avg_smooth (hc : ContDiff ℝ ∞ h) (j : ι) : ContDiff ℝ ∞ (avg j h) :=
   ParametricIntegral.contDiff_integral_Icc_smooth (contDiff_avg_integrand hc j)
 
+/-- If `h` is continuous, then `avg j h` is continuous. -/
 theorem continuous_avg (hc : Continuous h) (j : ι) : Continuous (avg j h) :=
   ParametricIntegral.continuous_integral_Icc (continuous_avg_integrand hc j)
 
@@ -106,10 +114,12 @@ theorem pd_avg (hc : ContDiff ℝ 1 h) (i j : ι) : pd i (avg j h) = avg j (pd i
   rw [fderiv_comp_add_right]
 
 omit [Fintype ι] in
+/-- `avg j (fun _ : ι → ℝ => c)` is given pointwise by `fun _ => c`. -/
 theorem avg_const [CompleteSpace E] (c : E) (j : ι) : avg j (fun _ : ι → ℝ => c) = fun _ => c := by
   funext x
   exact integral_Icc_const c
 
+/-- If `f` is continuous and `g` is continuous, then `avg j` preserves addition. -/
 theorem avg_add (hf : Continuous f) (hg : Continuous g) (j : ι) :
     avg j (f + g) = avg j f + avg j g := by
   funext x
@@ -117,6 +127,7 @@ theorem avg_add (hf : Continuous f) (hg : Continuous g) (j : ι) :
   exact integral_add (ParametricIntegral.integrable_integrand (continuous_avg_integrand hf j) x)
     (ParametricIntegral.integrable_integrand (continuous_avg_integrand hg j) x)
 
+/-- If `f` is continuous and `g` is continuous, then `avg j` preserves subtraction. -/
 theorem avg_sub (hf : Continuous f) (hg : Continuous g) (j : ι) :
     avg j (f - g) = avg j f - avg j g := by
   funext x
@@ -125,11 +136,13 @@ theorem avg_sub (hf : Continuous f) (hg : Continuous g) (j : ι) :
     (ParametricIntegral.integrable_integrand (continuous_avg_integrand hg j) x)
 
 omit [Fintype ι] in
+/-- `avg j` preserves scalar multiplication. -/
 theorem avg_smul (c : ℝ) (j : ι) : avg j (c • h) = c • avg j h := by
   funext x
   simp [avg, integral_smul]
 
 omit [Fintype ι] in
+/-- `avg` commutes with negation. -/
 theorem avg_neg (j : ι) : avg j (-h) = -avg j h := by
   funext x
   simp [avg, integral_neg]

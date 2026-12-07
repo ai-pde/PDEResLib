@@ -165,12 +165,15 @@ section Weak
 
 variable {G : GelfandTriple V H} (B : Basis G) {b : ℝ → H →L[ℝ] V →L[ℝ] ℝ} {M γ : ℝ}
 
+/-- A continuous real function is uniformly bounded in absolute value on the closed time interval.
+-/
 theorem exists_bound_Icc {ψ : ℝ → ℝ} (hψ : Continuous ψ) (T : ℝ) :
     ∃ C, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, |ψ t| ≤ C := by
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0:ℝ)) (b := T)).exists_bound_of_continuousOn
     hψ.continuousOn
   exact ⟨max C 0, le_max_right _ _, fun t ht => (hC t ht).trans (le_max_left _ _)⟩
 
+/-- A continuous path is square integrable on a bounded time interval. -/
 theorem memLp_of_continuous_Ioc {E : Type*} [NormedAddCommGroup E] {z : ℝ → E}
     (hz : Continuous z) (T : ℝ) : MemLp z 2 (volume.restrict (Ioc 0 T)) := by
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0:ℝ)) (b := T)).exists_bound_of_continuousOn
@@ -178,6 +181,8 @@ theorem memLp_of_continuous_Ioc {E : Type*} [NormedAddCommGroup E] {z : ℝ → 
   refine MemLp.of_bound hz.aestronglyMeasurable C ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using hC t (Ioc_subset_Icc_self ht)
 
+/-- Multiplying a uniformly bounded strongly measurable path (up to null sets) by a continuous
+scalar function gives a square-integrable path on the time interval. -/
 theorem memLp_cont_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T : ℝ}
     {ψ : ℝ → ℝ} (hψ : Continuous ψ) {A : ℝ → E}
     (hA : AEStronglyMeasurable A (volume.restrict (Ioc 0 T))) {c : ℝ} (hc : ∀ t, ‖A t‖ ≤ c) :
@@ -188,6 +193,8 @@ theorem memLp_cont_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {
   rw [norm_smul, Real.norm_eq_abs]
   exact mul_le_mul (hC t (Ioc_subset_Icc_self ht)) (hc t) (norm_nonneg _) hC0
 
+/-- Multiplication by a continuous scalar function preserves integrability on the bounded time
+interval. -/
 theorem integrable_cont_mul {ψ g : ℝ → ℝ} (hψ : Continuous ψ) {T : ℝ}
     (hg : Integrable g (volume.restrict (Ioc 0 T))) :
     Integrable (fun t => ψ t * g t) (volume.restrict (Ioc 0 T)) := by
@@ -198,22 +205,30 @@ theorem integrable_cont_mul {ψ g : ℝ → ℝ} (hψ : Continuous ψ) {T : ℝ}
   exact mul_le_mul_of_nonneg_right (hC t (Ioc_subset_Icc_self ht)) (norm_nonneg _)
 
 omit [CompleteSpace H] in
+/-- Pairing a square-integrable path with a fixed vector gives an integrable scalar function on
+the finite measure space. -/
 theorem integrable_inner_of_memLp {μ : Measure ℝ} [IsFiniteMeasure μ] {z : ℝ → H}
     (hz : MemLp z 2 μ) (x : H) : Integrable (fun t => ⟪z t, x⟫) μ :=
   ((hz.integrable (by norm_num)).norm.mul_const ‖x‖).mono' (hz.1.inner aestronglyMeasurable_const)
     (ae_of_all _ fun t => norm_inner_le_norm _ _)
 
+/-- The hyperbolic form satisfies the pointwise bilinear bound with the nonnegative constant
+`|M|`. -/
 theorem HyperbolicForm.abs_apply_le (hb : HyperbolicForm G b M γ) (t : ℝ) (h : H) (v : V) :
     |b t h v| ≤ |M| * ‖h‖ * ‖v‖ :=
   (hb.bound t h v).trans (by gcongr; exact le_abs_self M)
 
 include B in
+/-- Evaluating the hyperbolic form on a square-integrable path and a fixed test vector gives an
+integrable time function. -/
 theorem HyperbolicForm.integrable_apply (hb : HyperbolicForm G b M γ) {μ : Measure ℝ} [IsFiniteMeasure μ]
     {z : ℝ → H} (hz : MemLp z 2 μ) (v : V) : Integrable (fun t => b t (z t) v) μ :=
   (((hz.integrable (by norm_num)).norm.const_mul |M|).mul_const ‖v‖).mono'
     (hb.aestronglyMeasurable_apply B hz.1 v)
     (ae_of_all _ fun t => by rw [Real.norm_eq_abs]; exact hb.abs_apply_le t _ v)
 
+/-- Fixing the second argument bounds the operator norm of the resulting functional by `|M| *
+‖v‖`. -/
 theorem HyperbolicForm.norm_flip_le (hb : HyperbolicForm G b M γ) (t : ℝ) (v : V) :
     ‖(b t).flip v‖ ≤ |M| * ‖v‖ :=
   ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun h => by

@@ -47,6 +47,8 @@ theorem toReal_le_of_interp {m : ℕ} {X : ℝ≥0∞} {ε C : ℝ≥0} {e : Fin
     at this
   simpa [ENNReal.toReal_sum fun l _ => he _ l] using this
 
+/-- A continuously differentiable periodic function is Hölder continuous in the indicated exponent
+range. -/
 theorem memHolder_smooth {u : (Fin (n + 1) → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u) (hp : IsPeriodic u)
     {α : ℝ≥0} (hα1 : α ≤ 1) : MemHolder α u :=
   Schauder.IsPeriodic.memHolder hp (contDiff_one_of_smooth hu) hα1
@@ -58,10 +60,13 @@ theorem supNorm_le_toReal {f : (Fin (n + 1) → ℝ) → ℝ} (hf : IsPeriodic f
   (ENNReal.ofReal_le_iff_le_toReal hm.eHolderNorm_ne_top).1
     (ofReal_supNorm_le_eHolderNorm_of_integral_eq_zero hf hc h0)
 
+/-- If `u` is smooth and `u` is periodic, then `∫ x, lap u x ∂(vol (Fin (n + 1)))` vanishes. -/
 theorem integral_lap_eq_zero' {u : (Fin (n + 1) → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u)
     (hp : IsPeriodic u) : ∫ x, lap u x ∂(vol (Fin (n + 1))) = 0 :=
   Torus.integral_lap_eq_zero (contDiff_two_of_smooth hu) hp
 
+/-- If `u` is smooth and `u` is periodic, then `∫ x, pd i (pd j u) x ∂(vol (Fin (n + 1)))`
+vanishes. -/
 theorem integral_pd_pd_eq_zero {u : (Fin (n + 1) → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u)
     (hp : IsPeriodic u) (i j : Fin (n + 1)) :
     ∫ x, pd i (pd j u) x ∂(vol (Fin (n + 1))) = 0 :=
@@ -175,6 +180,8 @@ theorem le_ofReal_mul_of_toReal_le {a b : ℝ≥0∞} (ha : a ≠ ⊤) (hb : b �
     _ ≤ ENNReal.ofReal (C * b.toReal) := ENNReal.ofReal_le_ofReal h
     _ = ENNReal.ofReal C * b := by rw [ENNReal.ofReal_mul hC, ENNReal.ofReal_toReal hb]
 
+/-- Assume `b ≠ ⊤`, `0 ≤ C`, and `t ≤ C * b.toReal`. Then the nonnegative extended-real value of
+`t` is bounded above by `ENNReal.ofReal C * b`. -/
 theorem ofReal_le_ofReal_mul {t : ℝ} {b : ℝ≥0∞} (hb : b ≠ ⊤) {C : ℝ} (hC : 0 ≤ C)
     (h : t ≤ C * b.toReal) : ENNReal.ofReal t ≤ ENNReal.ofReal C * b := by
   calc ENNReal.ofReal t ≤ ENNReal.ofReal (C * b.toReal) := ENNReal.ofReal_le_ofReal h

@@ -53,29 +53,36 @@ def gradSq (j : ℕ) (f : R3 → St5) (X : R3) : ℝ :=
 def Iw (δ1 δ2 : ℝ) (n : ℕ) (f : R3 → St5) : ℝ :=
   ∫ X, bracket X ^ (2 * (n : ℝ) * δ1 + δ2) * gradSq n f X
 
+/-- `gradSq j f X` is nonnegative. -/
 theorem gradSq_nonneg (j : ℕ) (f : R3 → St5) (X : R3) : 0 ≤ gradSq j f X :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- `gradSq 0 f X` equals the squared norm of `f X`. -/
 theorem gradSq_zero (f : R3 → St5) (X : R3) : gradSq 0 f X = ‖f X‖ ^ 2 := by
   simp [gradSq]
 
+/-- If `f` is of differentiability order `j`, then `gradSq j f` is continuous. -/
 theorem continuous_gradSq (j : ℕ) {f : R3 → St5} (hf : ContDiff ℝ j f) :
     Continuous (gradSq j f) :=
   continuous_finsetSum _ fun _ _ =>
     (HyperbolicEquations.continuous_iteratedFDeriv_apply hf _).norm.pow 2
 
+/-- If `X` lies outside the topological support of `f`, then `gradSq j f X` vanishes. -/
 theorem gradSq_eq_zero {f : R3 → St5} {X : R3} (hX : X ∉ tsupport f) (j : ℕ) :
     gradSq j f X = 0 := by
   have h : iteratedFDeriv ℝ j f X = 0 :=
     Function.notMem_support.1 fun h => hX (support_iteratedFDeriv_subset j h)
   simp [gradSq, h]
 
+/-- `Iw δ1 δ2 n f` is nonnegative. -/
 theorem Iw_nonneg (δ1 δ2 : ℝ) (n : ℕ) (f : R3 → St5) : 0 ≤ Iw δ1 δ2 n f :=
   integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
     (gradSq_nonneg _ _ _)
 
 /-! #### Lemma B.2: integration by parts and the one-step estimate -/
 
+/-- Split the squared derivative energy of order `j + 1` according to the first coordinate
+direction. -/
 theorem gradSq_succ (j : ℕ) (f : R3 → St5) (X : R3) :
     gradSq (j + 1) f X = ∑ a : Fin 3, ∑ i : Fin j → Fin 3,
       ‖iteratedFDeriv ℝ (j + 1) f X 𝐞[Fin.cons a i]‖ ^ 2 := by
@@ -91,6 +98,8 @@ theorem iteratedFDeriv_cons_eq (a : Fin 3) {j : ℕ} (i : Fin j → Fin 3) {f : 
   funext fun X => HyperbolicEquations.iteratedFDeriv_cons_apply
     ((hf.differentiable_iteratedFDeriv (by norm_cast; omega)) X) a i
 
+/-- Assume `c` is continuous, `u` is continuous, `v` is continuous, and `u` has compact support.
+Then `fun X => c X * RCLike.re ⟪u X, v X⟫ _ℂ` is integrable. -/
 theorem integrable_re_inner {c : R3 → ℝ} (hc : Continuous c) {u v : R3 → St5}
     (hu : Continuous u) (hv : Continuous v) (huc : HasCompactSupport u) :
     Integrable fun X => c X * RCLike.re ⟪u X, v X⟫_ℂ :=
@@ -98,6 +107,8 @@ theorem integrable_re_inner {c : R3 → ℝ} (hc : Continuous c) {u v : R3 → S
     (HasCompactSupport.intro huc.isCompact fun X hX => by
       simp [image_eq_zero_of_notMem_tsupport hX])
 
+/-- Assume `c` is continuous, `u` is continuous, `v` is continuous, and `v` has compact support.
+Then `fun X => c X * RCLike.re ⟪u X, v X⟫ _ℂ` is integrable. -/
 theorem integrable_re_inner' {c : R3 → ℝ} (hc : Continuous c) {u v : R3 → St5}
     (hu : Continuous u) (hv : Continuous v) (hvc : HasCompactSupport v) :
     Integrable fun X => c X * RCLike.re ⟪u X, v X⟫_ℂ :=
@@ -201,6 +212,8 @@ theorem wamgm {J α β γ a b t : ℝ} (hJ : 0 < J) (hγ : 2 * γ = α + β) (ht
     rw [hR, e]; nlinarith [sq_nonneg (t / 2 * P - 1 / (2 * t) * Q)]
   exact (le_abs_self _).trans (abs_le_of_sq_le_sq key (by positivity))
 
+/-- The absolute value of `fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a)` is bounded above by `|β| *
+bracket X ^ (β - 1)`. -/
 theorem abs_fderiv_bracket_rpow_le (β : ℝ) (X : R3) (a : Fin 3) :
     |fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a)| ≤ |β| * bracket X ^ (β - 1) := by
   rw [fderiv_bracket_rpow]
@@ -214,6 +227,8 @@ theorem abs_fderiv_bracket_rpow_le (β : ℝ) (X : R3) (a : Fin 3) :
   have h0 : 0 ≤ |β| * bracket X ^ (β - 1) := by positivity
   nlinarith [abs_nonneg (inner ℝ X (e3 a)), div_nonneg (abs_nonneg (inner ℝ X (e3 a))) hj.le]
 
+/-- The terms with two equal leading coordinate directions are bounded by the full squared
+derivative energy of order `n + 2`. -/
 theorem gradSq_diag_le (n : ℕ) (f : R3 → St5) (X : R3) :
     ∑ a : Fin 3, ∑ i : Fin n → Fin 3,
       ‖iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons a i)]‖ ^ 2 ≤ gradSq (n + 2) f X := by
@@ -229,14 +244,18 @@ theorem gradSq_diag_le (n : ℕ) (f : R3 → St5) (X : R3) :
     ‖iteratedFDeriv ℝ (n + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons b i)]‖ ^ 2)
     (fun b _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_univ a)
 
+/-- Summing the squared derivative energy over a redundant three-dimensional coordinate index
+gives three times that energy. -/
 theorem sum_const_gradSq (n : ℕ) (f : R3 → St5) (X : R3) :
     ∑ _a : Fin 3, ∑ i : Fin n → Fin 3, ‖iteratedFDeriv ℝ n f X 𝐞[i]‖ ^ 2 = 3 * gradSq n f X := by
   simp [gradSq]
 
+/-- If `f` has compact support, then the map `fun X => c X * gradSq j f X` has compact support. -/
 theorem hasCompactSupport_gradSq_mul {f : R3 → St5} (hf : HasCompactSupport f) (c : R3 → ℝ)
     (j : ℕ) : HasCompactSupport fun X => c X * gradSq j f X :=
   HasCompactSupport.intro hf fun X hX => by rw [gradSq_eq_zero hX, mul_zero]
 
+/-- If `IsTestField f`, then `fun X => bracket X ^ β * gradSq j f X` is integrable. -/
 theorem integrable_bracket_gradSq {f : R3 → St5} (hf : IsTestField f) (β : ℝ) (j : ℕ) :
     Integrable fun X => bracket X ^ β * gradSq j f X :=
   ((continuous_bracket_rpow β).mul (continuous_gradSq j (hf.1.of_le (by exact_mod_cast le_top))))
@@ -249,6 +268,8 @@ def ibpDens (β : ℝ) (n : ℕ) (f : R3 → St5) (X : R3) : ℝ :=
       fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) *
         RCLike.re ⟪iteratedFDeriv ℝ n f X 𝐞[i], iteratedFDeriv ℝ (n + 1) f X 𝐞[Fin.cons a i]⟫_ℂ)
 
+/-- If `IsTestField f`, then `∫ X, bracket X ^ β * gradSq (n + 1) f X` is the integral `∫ X,
+ibpDens β n f X`. -/
 theorem integral_bracket_gradSq_succ {f : R3 → St5} (hf : IsTestField f) (β : ℝ) (n : ℕ) :
     ∫ X, bracket X ^ β * gradSq (n + 1) f X = ∫ X, ibpDens β n f X := by
   have hw : ContDiff ℝ ∞ fun Y : R3 => bracket Y ^ β := (good_bracket_rpow β).2
@@ -299,6 +320,8 @@ theorem integral_bracket_gradSq_succ {f : R3 → St5} (hf : IsTestField f) (β :
   rw [← e1 a i, ← iteratedFDeriv_cons_eq a i (hc (n + 1))] at this
   exact this
 
+/-- The weighted terms from integration by parts are bounded pointwise by squared norms of the
+three input vectors with the two Young parameters. -/
 theorem ibp_pt {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 < s) (X : R3) (a : Fin 3)
     (x y1 y2 : St5) :
     -(bracket X ^ β * RCLike.re ⟪x, y2⟫_ℂ + fderiv ℝ (fun Y => bracket Y ^ β) X (e3 a) *
@@ -339,6 +362,9 @@ theorem ibp_pt {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 < s) 
       _ ≤ _ := mul_le_mul_of_nonneg_left this (abs_nonneg _)
   linarith
 
+/-- Assume `δ1 ≤ 1`, `0 < t`, and `0 < s`. Then `ibpDens β n f X` is bounded above by `t / 2 *
+(bracket X ^ (β + 2 * δ1) * gradSq (n + 2) f X) + (3 / (2 * t) + 3 * |β| / (2 * s)) * (bracket X ^
+(β - 2 * δ1) * gradSq n f X) + |β| * s / 2 * (bracket X ^ β * gradSq (n + 1) f X)`. -/
 theorem ibpDens_le {β δ1 t s : ℝ} (hδ1' : δ1 ≤ 1) (ht : 0 < t) (hs : 0 < s) (n : ℕ)
     (f : R3 → St5) (X : R3) :
     ibpDens β n f X ≤ t / 2 * (bracket X ^ (β + 2 * δ1) * gradSq (n + 2) f X) +
@@ -548,8 +574,11 @@ theorem abs_dw_inner_le {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) (X : R
 /-- The second-order sums `Σ_{a,b} |∂ₐ∂_b g|²` and `Σ_b |∂_b g|²`. -/
 def sq2 (g : R3 → St5) (X : R3) : ℝ := ∑ a : Fin 3, ∑ b : Fin 3, ‖pd a (pd b g) X‖ ^ 2
 
+/-- Sum of the squared norms of the three spatial partial derivatives of `g` at `X`. -/
 def sq1 (g : R3 → St5) (X : R3) : ℝ := ∑ b : Fin 3, ‖pd b g X‖ ^ 2
 
+/-- `∑ a : Fin 3, ∑ b : Fin 3, RCLike.re ⟪pd a (pd a g) X, pd b (pd b g) X⟫_ℂ` equals the squared
+norm of `lap g X`. -/
 theorem sum_inner_lap (g : R3 → St5) (X : R3) :
     ∑ a : Fin 3, ∑ b : Fin 3, RCLike.re ⟪pd a (pd a g) X, pd b (pd b g) X⟫_ℂ = ‖lap g X‖ ^ 2 := by
   rw [lap_eq]
@@ -673,11 +702,15 @@ theorem level_le {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) {g : R3 → S
         gcongr
     _ = _ := by ring
 
+/-- Assume `c` is continuous, `u` is continuous, and `u` has compact support. Then `fun X => c X *
+‖u X‖ ^ 2` is integrable. -/
 theorem integrable_mul_norm_sq {c : R3 → ℝ} (hc : Continuous c) {u : R3 → St5}
     (hu : Continuous u) (huc : HasCompactSupport u) : Integrable fun X => c X * ‖u X‖ ^ 2 :=
   (hc.mul (hu.norm.pow 2)).integrable_of_hasCompactSupport (HasCompactSupport.intro
     huc.isCompact fun X hX => by simp [image_eq_zero_of_notMem_tsupport hX])
 
+/-- Assume `c` is continuous, `g` is smooth, and `g` has compact support. Then `fun X => c X * sq2
+g X` is integrable. -/
 theorem integrable_sq2 {c : R3 → ℝ} (hc : Continuous c) {g : R3 → St5} (hg : ContDiff ℝ ∞ g)
     (hgc : HasCompactSupport g) : Integrable fun X => c X * sq2 g X := by
   simp only [sq2, Finset.mul_sum]
@@ -686,6 +719,8 @@ theorem integrable_sq2 {c : R3 → ℝ} (hc : Continuous c) {g : R3 → St5} (hg
         a).continuous
       (LinearStability.hasCompactSupport_pd (LinearStability.hasCompactSupport_pd hgc b) a)
 
+/-- Assume `c` is continuous, `g` is smooth, and `g` has compact support. Then `fun X => c X * sq1
+g X` is integrable. -/
 theorem integrable_sq1 {c : R3 → ℝ} (hc : Continuous c) {g : R3 → St5} (hg : ContDiff ℝ ∞ g)
     (hgc : HasCompactSupport g) : Integrable fun X => c X * sq1 g X := by
   simp only [sq1, Finset.mul_sum]
@@ -724,6 +759,7 @@ theorem lap_iteratedFDeriv_apply {g : R3 → St5} {j : ℕ} (hg : ContDiff ℝ (
   rw [← iteratedFDeriv_cons_eq a γ (hg.of_le (by norm_cast; omega)),
     ← iteratedFDeriv_cons_eq a _ hg]
 
+/-- The squared norm of `∑ a, x a` is bounded above by `3 * ∑ a, ‖x a‖ ^ 2`. -/
 theorem norm_sum3_sq_le (x : Fin 3 → St5) : ‖∑ a, x a‖ ^ 2 ≤ 3 * ∑ a, ‖x a‖ ^ 2 := by
   have h : ‖x 0 + x 1 + x 2‖ ≤ ‖x 0‖ + ‖x 1‖ + ‖x 2‖ :=
     (norm_add_le _ _).trans (by linarith [norm_add_le (x 0) (x 1)])
@@ -742,6 +778,8 @@ theorem gradSq_lap_le {g : R3 → St5} (hg : ContDiff ℝ ∞ g) (j : ℕ) (X : 
   refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
   exact gradSq_diag_le j g X
 
+/-- Expand the squared derivative energy of order `j + 2` by singling out the first two coordinate
+directions. -/
 theorem gradSq_succ_succ (j : ℕ) (f : R3 → St5) (X : R3) :
     gradSq (j + 2) f X = ∑ γ : Fin j → Fin 3, ∑ a : Fin 3, ∑ b : Fin 3,
       ‖iteratedFDeriv ℝ (j + 1 + 1) f X 𝐞[Fin.cons a (Fin.cons b γ)]‖ ^ 2 := by
@@ -811,11 +849,14 @@ theorem level_gradSq {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) {h : R3 �
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum]
 
+/-- `∫ X, bracket X ^ β * gradSq j h X` is nonnegative. -/
 theorem integral_gradSq_nonneg (β : ℝ) (j : ℕ) (h : R3 → St5) :
     0 ≤ ∫ X, bracket X ^ β * gradSq j h X :=
   integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le
     (gradSq_nonneg _ _ _)
 
+/-- If `IsTestField h`, then `∫ X, bracket X ^ β * gradSq j (lap h) X` is bounded above by `3 * ∫
+X, bracket X ^ β * gradSq (j + 2) h X`. -/
 theorem integral_gradSq_lap_le (β : ℝ) {h : R3 → St5} (hh : IsTestField h) (j : ℕ) :
     ∫ X, bracket X ^ β * gradSq j (lap h) X ≤ 3 * ∫ X, bracket X ^ β * gradSq (j + 2) h X := by
   rw [← integral_const_mul]

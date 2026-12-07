@@ -83,25 +83,30 @@ namespace IsSkewAdjointCLM
 
 variable {K L : E →L[ℝ] E}
 
+/-- If `K` is skew-adjoint, then `⟪K x, x⟫_ℝ` vanishes. -/
 theorem inner_self (hK : IsSkewAdjointCLM K) (x : E) : ⟪K x, x⟫_ℝ = 0 := by
   have h1 := hK x x
   have h2 : ⟪x, K x⟫_ℝ = ⟪K x, x⟫_ℝ := real_inner_comm _ _
   linarith
 
+/-- If `K` is skew-adjoint and `L` is skew-adjoint, then `K + L` is skew-adjoint. -/
 theorem add (hK : IsSkewAdjointCLM K) (hL : IsSkewAdjointCLM L) : IsSkewAdjointCLM (K + L) := by
   intro x y
   simp only [add_apply, inner_add_left, inner_add_right, hK x y, hL x y]
   ring
 
+/-- If `K` is skew-adjoint, then `-K` is skew-adjoint. -/
 theorem neg (hK : IsSkewAdjointCLM K) : IsSkewAdjointCLM (-K) := by
   intro x y
   simp only [neg_apply, inner_neg_left, inner_neg_right, hK x y]
 
+/-- If `K` is skew-adjoint and `L` is skew-adjoint, then `K - L` is skew-adjoint. -/
 theorem sub (hK : IsSkewAdjointCLM K) (hL : IsSkewAdjointCLM L) : IsSkewAdjointCLM (K - L) := by
   rw [sub_eq_add_neg]; exact hK.add hL.neg
 
 end IsSkewAdjointCLM
 
+/-- `exp ((0 : ℝ) • K)` equals one. -/
 theorem exp_zero_smul (K : E →L[ℝ] E) : exp ((0 : ℝ) • K) = 1 := by
   rw [zero_smul, exp_zero]
 
@@ -125,6 +130,7 @@ theorem hasDerivAt_exp_smul_apply (K : E →L[ℝ] E) (z : E) (t : ℝ) :
   have h := (hasDerivAt_exp_smul_const K t).clm_apply (hasDerivAt_const t z)
   simpa using h
 
+/-- `fun s : ℝ => exp (s • K) z` is continuous. -/
 theorem continuous_exp_smul_apply (K : E →L[ℝ] E) (z : E) :
     Continuous fun s : ℝ => exp (s • K) z :=
   (differentiable_exp_smul_const ℝ K).continuous.clm_apply continuous_const
@@ -152,6 +158,7 @@ theorem norm_exp_smul_apply (hK : IsSkewAdjointCLM K) (t : ℝ) (z : E) :
   simp only [exp_zero_smul, one_apply_eq_self, real_inner_self_eq_norm_sq] at hconst
   exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hconst
 
+/-- If `K` is skew-adjoint, then the norm of `exp (t • K)` is bounded above by `1`. -/
 theorem opNorm_exp_smul_le (hK : IsSkewAdjointCLM K) (t : ℝ) : ‖exp (t • K)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z => by
     rw [hK.norm_exp_smul_apply, one_mul]
@@ -279,12 +286,14 @@ def HasResolventRange (A : D →ₗ[ℝ] E) : Prop :=
 variable {A : D →ₗ[ℝ] E}
 
 omit [CompleteSpace E] in
+/-- If `IsSkewSymmetric A`, then `⟪A z, (z : E)⟫_ℝ` vanishes. -/
 theorem IsSkewSymmetric.inner_self (hA : IsSkewSymmetric A) (z : D) : ⟪A z, (z : E)⟫_ℝ = 0 := by
   have h1 := hA z z
   have h2 : ⟪(z : E), A z⟫_ℝ = ⟪A z, (z : E)⟫_ℝ := real_inner_comm _ _
   linarith
 
 omit [CompleteSpace E] in
+/-- If `IsSkewSymmetric A`, then `⟪(z : E), A z⟫_ℝ` vanishes. -/
 theorem IsSkewSymmetric.inner_self' (hA : IsSkewSymmetric A) (z : D) : ⟪(z : E), A z⟫_ℝ = 0 := by
   rw [real_inner_comm]; exact hA.inner_self z
 
@@ -293,6 +302,7 @@ omit [CompleteSpace E] in
 def shift (A : D →ₗ[ℝ] E) (lam : ℝ) : D →ₗ[ℝ] E := lam • D.subtype - A
 
 omit [CompleteSpace E] in
+/-- `shift A lam z` equals `lam • (z : E) - A z`. -/
 theorem shift_apply (lam : ℝ) (z : D) : shift A lam z = lam • (z : E) - A z := by
   simp [shift]
 
@@ -311,6 +321,7 @@ theorem norm_shift_apply_ge (hA : IsSkewSymmetric A) (lam : ℝ) (z : D) :
   · exact le_of_mul_le_mul_right h2 h0
 
 omit [CompleteSpace E] in
+/-- If `IsSkewSymmetric A` and `lam ≠ 0`, then `shift A lam` is injective. -/
 theorem shift_injective (hA : IsSkewSymmetric A) {lam : ℝ} (hlam : lam ≠ 0) :
     Function.Injective (shift A lam) := by
   intro z w h
@@ -325,6 +336,8 @@ theorem shift_injective (hA : IsSkewSymmetric A) {lam : ℝ} (hlam : lam ≠ 0) 
   exact sub_eq_zero.mp (Subtype.ext this)
 
 omit [CompleteSpace E] in
+/-- Assume `IsSkewSymmetric A`, `HasResolventRange A`, and `lam ≠ 0`. Then `shift A lam` is
+bijective. -/
 theorem shift_bijective (hA : IsSkewSymmetric A) (hR : HasResolventRange A) {lam : ℝ}
     (hlam : lam ≠ 0) : Function.Bijective (shift A lam) :=
   ⟨shift_injective hA hlam, fun y => by
@@ -355,11 +368,14 @@ theorem resolventD_shift {lam : ℝ} (hlam : lam ≠ 0) (z : D) :
   exact (LinearEquiv.ofBijective (shift A lam) (shift_bijective hA hR hlam)).symm_apply_apply z
 
 omit [CompleteSpace E] in
+/-- If `lam ≠ 0` and `lam • (z : E) - A z = y`, then `resolventD hA hR lam hlam y` equals `z`. -/
 theorem resolventD_eq {lam : ℝ} (hlam : lam ≠ 0) {y : E} {z : D} (h : lam • (z : E) - A z = y) :
     resolventD hA hR lam hlam y = z := by
   rw [← h]; exact resolventD_shift hA hR hlam z
 
 omit [CompleteSpace E] in
+/-- If `lam ≠ 0`, then the norm of `(resolventD hA hR lam hlam y : E)` is bounded above by
+`|lam|⁻¹ * ‖y‖`. -/
 theorem norm_resolventD_le {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
     ‖(resolventD hA hR lam hlam y : E)‖ ≤ |lam|⁻¹ * ‖y‖ := by
   have h := norm_shift_apply_ge hA lam (resolventD hA hR lam hlam y)
@@ -375,15 +391,19 @@ def resolvent (lam : ℝ) (hlam : lam ≠ 0) : E →L[ℝ] E :=
     norm_resolventD_le hA hR hlam y
 
 omit [CompleteSpace E] in
+/-- If `lam ≠ 0`, then `resolvent hA hR lam hlam y` equals `(resolventD hA hR lam hlam y : E)`. -/
 theorem resolvent_apply {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
     resolvent hA hR lam hlam y = (resolventD hA hR lam hlam y : E) := rfl
 
 omit [CompleteSpace E] in
+/-- If `lam ≠ 0`, then `resolvent hA hR lam hlam (lam • (z : E) - A z)` equals `z`. -/
 theorem resolvent_shift {lam : ℝ} (hlam : lam ≠ 0) (z : D) :
     resolvent hA hR lam hlam (lam • (z : E) - A z) = z := by
   rw [resolvent_apply, resolventD_shift]
 
 omit [CompleteSpace E] in
+/-- If `lam ≠ 0`, then the norm of `resolvent hA hR lam hlam y` is bounded above by `|lam|⁻¹ *
+‖y‖`. -/
 theorem norm_resolvent_apply_le {lam : ℝ} (hlam : lam ≠ 0) (y : E) :
     ‖resolvent hA hR lam hlam y‖ ≤ |lam|⁻¹ * ‖y‖ :=
   norm_resolventD_le hA hR hlam y
@@ -514,18 +534,22 @@ theorem tendsto_smul_resolvent {mu : ℕ → ℝ} (hmu : ∀ n, mu n ≠ 0)
   simpa only [one_apply_eq_self, smul_apply] using this
 
 omit hA hR in
+/-- `(n : ℝ) + 1` is nonzero. -/
 theorem natSucc_ne_zero (n : ℕ) : ((n : ℝ) + 1) ≠ 0 := by positivity
 
 omit hA hR in
+/-- `-((n : ℝ) + 1)` is nonzero. -/
 theorem neg_natSucc_ne_zero (n : ℕ) : -((n : ℝ) + 1) ≠ 0 := neg_ne_zero.mpr (by positivity)
 
 omit hA hR in
+/-- `(fun n : ℕ => |(n : ℝ) + 1|)` tends to `atTop` at infinity. -/
 theorem tendsto_abs_natSucc : Tendsto (fun n : ℕ => |(n : ℝ) + 1|) atTop atTop := by
   have : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop :=
     tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
   exact this.congr fun n => (abs_of_pos (by positivity)).symm
 
 omit hA hR in
+/-- `(fun n : ℕ => |-((n : ℝ) + 1)|)` tends to `atTop` at infinity. -/
 theorem tendsto_abs_neg_natSucc : Tendsto (fun n : ℕ => |-((n : ℝ) + 1)|) atTop atTop := by
   simpa only [abs_neg] using tendsto_abs_natSucc
 
@@ -535,6 +559,7 @@ def yosida (n : ℕ) : E →L[ℝ] E :=
     + resolvent hA hR (-((n : ℝ) + 1)) (neg_natSucc_ne_zero n))
 
 omit [CompleteSpace E] in
+/-- `yosida hA hR n` is skew-adjoint. -/
 theorem yosida_skewAdjoint (n : ℕ) : IsSkewAdjointCLM (yosida hA hR n) := by
   intro x y
   simp only [yosida, smul_apply, add_apply, inner_smul_left, inner_smul_right, inner_add_left,
@@ -544,11 +569,13 @@ theorem yosida_skewAdjoint (n : ℕ) : IsSkewAdjointCLM (yosida hA hR n) := by
   ring
 
 omit [CompleteSpace E] in
+/-- If `lam ≠ 0`, then `yosida hA hR n` commutes with `resolvent hA hR lam hlam`. -/
 theorem commute_yosida_resolvent (n : ℕ) {lam : ℝ} (hlam : lam ≠ 0) :
     Commute (yosida hA hR n) (resolvent hA hR lam hlam) :=
   ((commute_resolvent hA hR _ hlam).add_left (commute_resolvent hA hR _ hlam)).smul_left _
 
 omit [CompleteSpace E] in
+/-- `yosida hA hR n` commutes with `yosida hA hR m`. -/
 theorem commute_yosida (n m : ℕ) : Commute (yosida hA hR n) (yosida hA hR m) :=
   ((commute_yosida_resolvent hA hR n _).add_right (commute_yosida_resolvent hA hR n _)).smul_right _
 
@@ -601,17 +628,20 @@ variable {S : ℝ → E →L[ℝ] E}
 include hS
 
 omit [CompleteSpace E] in
+/-- `S 0` equals one. -/
 theorem limit_zero : S 0 = 1 := by
   ext y
   refine tendsto_nhds_unique (hS 0 y) ?_
   simp only [exp_zero_smul, one_apply_eq_self]
   exact tendsto_const_nhds
 
+/-- The norm of `S t y` equals the norm of `y`. -/
 theorem limit_norm (t : ℝ) (y : E) : ‖S t y‖ = ‖y‖ := by
   refine tendsto_nhds_unique (hS t y).norm ?_
   exact tendsto_const_nhds.congr fun n =>
     ((yosida_skewAdjoint hA hR n).norm_exp_smul_apply t y).symm
 
+/-- `S (s + t)` equals `S s * S t`. -/
 theorem limit_add (s t : ℝ) : S (s + t) = S s * S t := by
   ext y
   refine tendsto_nhds_unique (hS (s + t) y) ?_
@@ -695,6 +725,7 @@ theorem tendstoLocallyUniformly_exp_yosida {y : ℕ → E} {y₀ : E} (hy : Tend
     mul_le_mul_of_nonneg_right htT (norm_nonneg _)
   linarith
 
+/-- The map `fun t => S t y` is continuous. -/
 theorem continuous_limit (y : E) : Continuous fun t => S t y :=
   (tendstoLocallyUniformly_exp_yosida hA hR hS (tendsto_const_nhds (x := y))).continuous
     (Eventually.of_forall fun n => continuous_exp_smul_apply (yosida hA hR n) y).frequently
@@ -741,16 +772,24 @@ end Construction
 
 /-- A strongly continuous one-parameter group of isometries. -/
 structure IsIsometryGroup (S : ℝ → E →L[ℝ] E) : Prop where
+  /-- `S 0` equals one. -/
   map_zero : S 0 = 1
+  /-- For every `s t`, `S (s + t)` equals `S s * S t`. -/
   map_add : ∀ s t, S (s + t) = S s * S t
+  /-- For every `t z`, the norm of `S t z` equals the norm of `z`. -/
   norm_apply : ∀ t z, ‖S t z‖ = ‖z‖
+  /-- For every `z`, the map `fun t => S t z` is continuous. -/
   continuous_apply : ∀ z, Continuous fun t => S t z
 
 /-- `S` is generated by `A` on `D`: `D` is invariant, `A (S t z) = S t (A z)` and
 `d/dt S t z = S t (A z)` for `z ∈ D`. -/
 structure IsGeneratedBy {D : Submodule ℝ E} (S : ℝ → E →L[ℝ] E) (A : D →ₗ[ℝ] E) : Prop where
+  /-- For every `(t : ℝ) (z : D)`, `S t z` belongs to `D`. -/
   mem : ∀ (t : ℝ) (z : D), S t z ∈ D
+  /-- For every `(t : ℝ) (z : D)`, `A ⟨S t z, mem t z⟩` equals `S t (A z)`. -/
   map_apply : ∀ (t : ℝ) (z : D), A ⟨S t z, mem t z⟩ = S t (A z)
+  /-- For every `(t : ℝ) (z : D)`, the derivative of `fun s => S s (z : E)` at `t` is `S t (A z)`.
+  -/
   hasDerivAt : ∀ (t : ℝ) (z : D), HasDerivAt (fun s => S s (z : E)) (S t (A z)) t
 
 end
@@ -804,6 +843,7 @@ end IsFormOperatorAt
 noncomputable def energyInner (B : V →L[ℝ] V →L[ℝ] ℝ) (z w : V × H) : ℝ :=
   B z.1 w.1 + ⟪z.2, w.2⟫_ℝ
 
+/-- If `∀ u v, B u v = B v u`, then `energyInner B` is symmetric in its last two arguments. -/
 theorem energyInner_symm {B : V →L[ℝ] V →L[ℝ] ℝ} (hsymm : ∀ u v, B u v = B v u) (z w : V × H) :
     energyInner B z w = energyInner B w z := by
   unfold energyInner; rw [hsymm, real_inner_comm]
@@ -827,6 +867,7 @@ theorem energyInner_self_ge {B : V →L[ℝ] V →L[ℝ] ℝ} {β : ℝ}
 noncomputable def inclusionForm (ι : V →L[ℝ] H) : V →L[ℝ] V →L[ℝ] ℝ :=
   (innerSL ℝ : H →L[ℝ] H →L[ℝ] ℝ).bilinearComp ι ι
 
+/-- `inclusionForm ι u φ` equals `⟪ι u, ι φ⟫_ℝ`. -/
 theorem inclusionForm_apply (ι : V →L[ℝ] H) (u φ : V) : inclusionForm ι u φ = ⟪ι u, ι φ⟫_ℝ := rfl
 
 /-- The shifted form `B_λ(u, φ) = B(u, φ) + λ² (ι u, ι φ)_H`. -/
@@ -834,6 +875,7 @@ noncomputable def shiftedForm (B : V →L[ℝ] V →L[ℝ] ℝ) (ι : V →L[ℝ
     V →L[ℝ] V →L[ℝ] ℝ :=
   B + (lam ^ 2) • inclusionForm ι
 
+/-- `shiftedForm B ι lam u φ` equals `B u φ + lam ^ 2 * ⟪ι u, ι φ⟫_ℝ`. -/
 theorem shiftedForm_apply (B : V →L[ℝ] V →L[ℝ] ℝ) (ι : V →L[ℝ] H) (lam : ℝ) (u φ : V) :
     shiftedForm B ι lam u φ = B u φ + lam ^ 2 * ⟪ι u, ι φ⟫_ℝ := by
   simp [shiftedForm, inclusionForm_apply]

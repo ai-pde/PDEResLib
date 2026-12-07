@@ -51,11 +51,14 @@ variable {ι : Type*} [Fintype ι]
 structure SFlow (ι : Type*) [Fintype ι] where
   /-- the diffeomorphism at time `t` -/
   toFun : ℝ → SDiff ι
+  /-- `fun p : ℝ × (ι → ℝ) => toFun p.1 p.2` is smooth. -/
   contDiff_toFun : ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) => toFun p.1 p.2
+  /-- `fun p : ℝ × (ι → ℝ) => (toFun p.1).invFun p.2` is smooth. -/
   contDiff_invFun : ContDiff ℝ ∞ fun p : ℝ × (ι → ℝ) => (toFun p.1).invFun p.2
 
 namespace SFlow
 
+/-- Elements of `SFlow ι` can be evaluated as functions of type `ℝ → SDiff ι`. -/
 instance : CoeFun (SFlow ι) fun _ => ℝ → SDiff ι := ⟨SFlow.toFun⟩
 
 variable (Φ : SFlow ι)
@@ -66,6 +69,7 @@ def symm : SFlow ι where
   contDiff_toFun := Φ.contDiff_invFun
   contDiff_invFun := Φ.contDiff_toFun
 
+/-- `Φ.symm t` equals `(Φ t).symm`. -/
 @[simp] theorem symm_apply (t : ℝ) : Φ.symm t = (Φ t).symm := rfl
 
 /-- `Φ t x`, as a map of space-time. -/
@@ -220,14 +224,20 @@ end transport
 
 section bounds
 
+/-- There exists `K` such that `K` is nonnegative and for every `t ∈ Icc a b`, `(Φ t).normD` is
+bounded above by `K`. -/
 theorem exists_bound_normD (a b : ℝ) : ∃ K, 0 ≤ K ∧ ∀ t ∈ Icc a b, (Φ t).normD ≤ K := by
   have hF : IsSmoothPeriodic fun t x => fderiv ℝ (Φ t) x :=
     ⟨Φ.contDiff_fderiv, fun t => (Φ t).isPeriodic_fderiv⟩
   exact hF.exists_bound_supNorm a b
 
+/-- There exists `K` such that `K` is nonnegative and for every `t ∈ Icc a b`, `(Φ t).normDinv` is
+bounded above by `K`. -/
 theorem exists_bound_normDinv (a b : ℝ) : ∃ K, 0 ≤ K ∧ ∀ t ∈ Icc a b, (Φ t).normDinv ≤ K :=
   Φ.symm.exists_bound_normD a b
 
+/-- There exists `K` such that `K` is nonnegative and for every `t ∈ Icc a b`, `(Φ t).normD2inv`
+is bounded above by `K`. -/
 theorem exists_bound_normD2inv (a b : ℝ) :
     ∃ K, 0 ≤ K ∧ ∀ t ∈ Icc a b, (Φ t).normD2inv ≤ K := by
   have hF : IsSmoothPeriodic fun t y => fderiv ℝ (fderiv ℝ (Φ t).invFun) y :=

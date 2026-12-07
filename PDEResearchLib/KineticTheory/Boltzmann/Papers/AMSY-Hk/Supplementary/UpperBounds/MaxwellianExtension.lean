@@ -15,13 +15,21 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
+/-- The weighted embedding of Schwartz functions into the velocity Lebesgue space. -/
 local notation "j" => weightedSchwartzToLp (E := V)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "jH" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
+/-- If `0 ≤ δ`, then the map `fun v => bracket v ^ (-δ) * g v` belongs to $L^2$ with respect to
+`volume`. -/
 private theorem memLp_lower_weight {δ : ℝ} (hδ : 0 ≤ δ) (g : L) :
     MemLp (fun v => bracket v ^ (-δ) * g v) 2 volume :=
   (Lp.memLp g).of_le ((continuous_bracket_rpow _).aestronglyMeasurable.mul
@@ -62,10 +70,13 @@ def maxwellianLowerWeight {δ : ℝ} (hδ : 0 ≤ δ) : L →L[ℝ] L := by
     simpa only [Real.rpow_zero] using
       (bracket_rpow_mono (show -δ ≤ 0 by linarith) (ξ := v)))
 
+/-- If `0 ≤ δ`, then `(maxwellianLowerWeight hδ g : V → ℝ)` agrees with the map `fun v => bracket
+v ^ (-δ) * g v` almost everywhere with respect to `volume`. -/
 private theorem lowerWeight_apply {δ : ℝ} (hδ : 0 ≤ δ) (g : L) :
     (maxwellianLowerWeight hδ g : V → ℝ) =ᵐ[volume] fun v => bracket v ^ (-δ) * g v :=
   (memLp_lower_weight hδ g).coeFn_toLp
 
+/-- If `0 ≤ δ`, then `maxwellianLowerWeight hδ (j (k + δ) 2 g)` equals `j k 2 g`. -/
 private theorem lowerWeight_schwartz {δ : ℝ} (hδ : 0 ≤ δ) (k : ℝ) (g : S) :
     maxwellianLowerWeight hδ (j (k + δ) 2 g) = j k 2 g := by
   apply Lp.ext

@@ -37,6 +37,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The ray `t ↦ t • x` as a continuous linear map `ℝ →L[ℝ] E`. -/
 noncomputable def ray (x : E) : ℝ →L[ℝ] E := (ContinuousLinearMap.id ℝ ℝ).smulRight x
 
+/-- `ray x t` equals `t • x`. -/
 @[simp] lemma ray_apply (x : E) (t : ℝ) : ray x t = t • x := by
   simp [ray]
 

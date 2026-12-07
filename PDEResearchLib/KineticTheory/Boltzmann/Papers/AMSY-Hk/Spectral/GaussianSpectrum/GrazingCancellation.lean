@@ -45,8 +45,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
+/-- Local notation for `Vel 3 × Vel 3`. -/
 local notation "P" => Vel 3 × Vel 3
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel 3 => Real.sqrt (stdMaxwellian 3 v)
 
 /-! ### The second angular moment of `b₂` -/
@@ -135,11 +138,15 @@ private def reductionLeft (f : Vel 3 → ℝ) (p : P × P) : ℝ≥0∞ :=
   (ENNReal.ofReal (stdMaxwellian 3 p.1.2 * (max (-f p.2.1) 0 - max (-f p.1.1) 0) ^ 2) +
     ENNReal.ofReal (stdMaxwellian 3 p.1.2 * max (-f p.1.1) 0 ^ 2))
 
+/-- The sum of the squared particle test difference and the Maxwellian-weighted squares of the
+positive and negative parts. -/
 private def reductionRight (f : Vel 3 → ℝ) (p : P × P) : ℝ≥0∞ :=
   ENNReal.ofReal (particleTestDifference f p ^ 2) +
     (ENNReal.ofReal (stdMaxwellian 3 p.1.2 * max (f p.2.1) 0 ^ 2) +
       ENNReal.ofReal (stdMaxwellian 3 p.1.2 * max (-f p.2.1) 0 ^ 2))
 
+/-- `reductionLeft f p + reductionLeft f p.swap` is bounded above by `reductionRight f p +
+reductionRight f p.swap`. -/
 private theorem reduction_pointwise (f : Vel 3 → ℝ) (p : P × P) :
     reductionLeft f p + reductionLeft f p.swap ≤ reductionRight f p + reductionRight f p.swap := by
   have hm := (stdMaxwellian_pos p.1.2).le
@@ -165,11 +172,13 @@ private theorem reduction_pointwise (f : Vel 3 → ℝ) (p : P × P) :
   refine ENNReal.ofReal_le_ofReal (le_of_le_of_eq h ?_)
   ring
 
+/-- If `f` is measurable, then `reductionLeft f` is measurable. -/
 private theorem measurable_reductionLeft {f : Vel 3 → ℝ} (hf : Measurable f) :
     Measurable (reductionLeft f) := by
   have hμ : Measurable (stdMaxwellian 3) := continuous_maxwellian.measurable
   unfold reductionLeft; fun_prop
 
+/-- If `f` is measurable, then `reductionRight f` is measurable. -/
 private theorem measurable_reductionRight {f : Vel 3 → ℝ} (hf : Measurable f) :
     Measurable (reductionRight f) := by
   have hμ : Measurable (stdMaxwellian 3) := continuous_maxwellian.measurable
@@ -253,6 +262,9 @@ theorem collisionDifferenceEnergyWith_posPart_negPart_add_le (J : CollisionKerne
 
 /-! ### The cancellation lemma for the Maxwellian partner -/
 
+/-- Assume `0 ≤ γ`, `γ ≤ 1`, and `θ ∈ Icc 0 (Real.pi / 2)`. Then `(Real.cos (θ / 2))⁻¹ ^ 3 *
+(Real.cos (θ / 2))⁻¹ ^ γ - 1` is bounded above by `8 * ((1 - Real.cos θ) / 2)` and `(Real.cos (θ /
+2))⁻¹ ^ 3 * (Real.cos (θ / 2))⁻¹ ^ γ - 1` is nonnegative. -/
 private theorem cos_half_rpow_sub_one_le {γ θ : ℝ} (hγ : 0 ≤ γ) (hγ' : γ ≤ 1)
     (hθ : θ ∈ Icc 0 (Real.pi / 2)) :
     (Real.cos (θ / 2))⁻¹ ^ 3 * (Real.cos (θ / 2))⁻¹ ^ γ - 1 ≤ 8 * ((1 - Real.cos θ) / 2) ∧
@@ -358,6 +370,8 @@ theorem cancellationKernel_grazing_le {K : CollisionKernel 3} (hb0 : Measurable 
           fun θ hθ => hI0 θ hθ) hIm.aestronglyMeasurable]
         exact ENNReal.toReal_mono hfin hIle
 
+/-- Assume `0 ≤ γ`, `γ ≤ 1`, `0 ≤ η`, and `0 ≤ r`. Then `cancellationKernel 3 (fun u t => u ^ γ *
+(grazingKernel K ε).ang t) η r` is nonnegative. -/
 theorem cancellationKernel_grazing_nonneg {K : CollisionKernel 3} {γ ε η r : ℝ} (hγ : 0 ≤ γ)
     (hγ' : γ ≤ 1) (hη : 0 ≤ η) (hr : 0 ≤ r) :
     0 ≤ cancellationKernel 3 (fun u t => u ^ γ * (grazingKernel K ε).ang t) η r := by
@@ -382,6 +396,7 @@ theorem cancellationKernel_grazing_nonneg {K : CollisionKernel 3} {γ ε η r : 
   exact mul_nonneg (mul_nonneg (Real.rpow_nonneg hr _) (mul_nonneg hsin
     ((grazingKernel K ε).ang_nonneg _))) (cos_half_rpow_sub_one_le hγ hγ' hθ').2
 
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
 
 /-- The truncated grazing collision weight at fixed partner `v⋆`. -/
@@ -389,10 +404,12 @@ def grazingWeight (K : CollisionKernel 3) (γ ε η : ℝ) (vs : Vel 3) (p : Vel
   ‖p.1 - vs‖ ^ γ *
     ((maxwellGrazingKernel K ε).angularTruncation η).ang (⟪p.1 - vs, (p.2 : Vel 3)⟫ / ‖p.1 - vs‖)
 
+/-- `grazingWeight K γ ε η vs p` is nonnegative. -/
 theorem grazingWeight_nonneg (K : CollisionKernel 3) (γ ε η : ℝ) (vs : Vel 3)
     (p : Vel 3 × S) : 0 ≤ grazingWeight K γ ε η vs p :=
   mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (CollisionKernel.ang_nonneg _ _)
 
+/-- If `K.ang` is measurable, then `grazingWeight K γ ε η vs` is measurable. -/
 theorem measurable_grazingWeight {K : CollisionKernel 3} (hb0 : Measurable K.ang)
     (γ ε η : ℝ) (vs : Vel 3) : Measurable (grazingWeight K γ ε η vs) := by
   have hb : Measurable ((maxwellGrazingKernel K ε).angularTruncation η).ang :=
@@ -634,6 +651,8 @@ private def partnerSlices : Z ≃ᵐ Vel 3 × (Vel 3 × S) :=
   ((MeasurableEquiv.prodComm : (Vel 3 × Vel 3) ≃ᵐ (Vel 3 × Vel 3)).prodCongr
     (MeasurableEquiv.refl S)).trans MeasurableEquiv.prodAssoc
 
+/-- `partnerSlices` pushes `(volume.prod volume).prod (sphereMeasure 3)` forward to `volume.prod
+(volume.prod (sphereMeasure 3))`. -/
 private theorem measurePreserving_partnerSlices :
     MeasurePreserving partnerSlices ((volume.prod volume).prod (sphereMeasure 3))
       (volume.prod (volume.prod (sphereMeasure 3))) :=
@@ -671,6 +690,8 @@ theorem lintegral_truncatedGrazing_eq {K : CollisionKernel 3} (hb0 : Measurable 
   simp only [Pi.mul_apply, hDx]
   rfl
 
+/-- If `0 ≤ γ` and `weightedVelocityEnergy γ g ≠ ⊤`, then `∫⁻ v, ENNReal.ofReal (‖v - vs‖ ^ γ * g
+v ^ 2)` is finite. -/
 private theorem lintegral_norm_sub_rpow_mul_sq_ne_top {γ : ℝ} (hγ : 0 ≤ γ) {g : Vel 3 → ℝ}
     (hW : weightedVelocityEnergy γ g ≠ ⊤) (vs : Vel 3) :
     ∫⁻ v, ENNReal.ofReal (‖v - vs‖ ^ γ * g v ^ 2) ≠ ⊤ := by

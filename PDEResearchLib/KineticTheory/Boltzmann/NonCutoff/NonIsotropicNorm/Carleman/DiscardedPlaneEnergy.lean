@@ -18,7 +18,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 
 /-- The positive integral over the plane region removed by forward angular support.
@@ -36,6 +38,8 @@ def discardedPlaneEnergyAtRadius (α β s ρ L : ℝ) (g : V → ℝ) : ℝ≥0�
       t ^ (-1 - 2 * s) * Real.exp (-(ρ * ‖v + (y : V)‖ ^ 2)) *
         (g (v + t • (e : V)) - g v) ^ 2)) ∂sphereMeasure 3
 
+/-- At a fixed radius the weighted plane integral of the shifted difference is bounded by the
+directional difference integral with Gaussian normal weight. -/
 private theorem lintegral_plane_rpow_shift_le_atRadius {α β s ρ k t L₀ : ℝ}
     (hL₀ : 0 ≤ L₀) (hk : 0 ≤ k) (ht₀ : 0 < t) (v : V) (e : S) (g : V → ℝ) {P : ℝ≥0∞}
     (hplane : (∫⁻ y : (ℝ ∙ (e : V))ᗮ, ENNReal.ofReal (‖y‖ ^ (α - k) *
@@ -109,6 +113,8 @@ private theorem lintegral_plane_rpow_shift_le_atRadius {α β s ρ k t L₀ : �
         rw [ENNReal.ofReal_mul (Real.rpow_nonneg hL₀ _)]
         ac_rfl)
 
+/-- The weighted plane integral of the shifted difference is controlled by the corresponding
+directional Gaussian integral. -/
 private theorem lintegral_plane_rpow_shift_le {α β s ρ k t : ℝ}
     (hk : 0 ≤ k) (ht₀ : 0 < t) (v : V) (e : S) (g : V → ℝ) {P : ℝ≥0∞}
     (hplane : (∫⁻ y : (ℝ ∙ (e : V))ᗮ, ENNReal.ofReal (‖y‖ ^ (α - k) *
@@ -126,6 +132,8 @@ private theorem lintegral_plane_rpow_shift_le {α β s ρ k t : ℝ}
     lintegral_plane_rpow_shift_le_atRadius (L₀ := 1) zero_le_one hk ht₀ v e g hplane
 
 set_option maxHeartbeats 500000 in
+/-- The part discarded from the plane integral at a fixed radius is bounded by a weighted velocity
+square integral of exponent $α+β-k-1$. -/
 private theorem lintegral_discardedPlane_le_on_atRadius
     {α β s ρ k q L₀ : ℝ} (hL₀ : 0 ≤ L₀) (hk : 0 ≤ k) (hα : -2 < α - k) (hp : -2 < α + β - k)
     (hq : 1 < q) (hρ : 0 < ρ) {I : Set ℝ} (hI : MeasurableSet I)
@@ -209,6 +217,8 @@ private theorem lintegral_discardedPlane_le_on_atRadius
     exact (mul_le_mul_right (hdiff g hg) P).trans_eq (mul_assoc P (D * A) _).symm
 
 set_option maxHeartbeats 500000 in
+/-- Integrating the discarded plane contribution gives a bound by the weighted velocity square
+integral of exponent $α+β-k-1$. -/
 private theorem lintegral_discardedPlane_le_on
     {α β s ρ k q : ℝ} (hk : 0 ≤ k) (hα : -2 < α - k) (hp : -2 < α + β - k)
     (hq : 1 < q) (hρ : 0 < ρ) {I : Set ℝ} (hI : MeasurableSet I)

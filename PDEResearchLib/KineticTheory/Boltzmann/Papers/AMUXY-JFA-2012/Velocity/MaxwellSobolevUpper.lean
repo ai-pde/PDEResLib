@@ -16,9 +16,13 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ s l 2`. -/
 local notation "H" "[" s "," l "]" => WeightedBesselPotentialSpace V ℂ s l 2
 
 /-- At a positive angular cutoff the Maxwell collision-difference square
@@ -121,6 +125,8 @@ private theorem exists_cutoff_maxwell_difference_le
   simp only [ENNReal.ofReal_ofNat, ← Real.norm_eq_abs, ofReal_norm]
   exact add_le_add_right (mul_le_mul_left hCanc _) _
 
+/-- If `0 ≤ s`, then `weightedVelocityEnergy (2 * ℓ) g` is bounded above by
+`‖(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) : H[s, ℓ])‖ₑ ^ 2`. -/
 private theorem weightedSchwartz_toL2_le {s : ℝ} (hs : 0 ≤ s) (ℓ : ℝ) (g : 𝓢(V, ℝ)) :
     weightedVelocityEnergy (2 * ℓ) g ≤
       ‖(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) :
@@ -148,6 +154,8 @@ private theorem weightedSchwartz_toL2_le {s : ℝ} (hs : 0 ≤ s) (ℓ : ℝ) (g
   simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, bracketWeight_eq,
     smul_eq_mul, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs]
 
+/-- `Cutoff.weakCollision K f g (fun v => (h v : ℂ))` equals `((Cutoff.weakCollision K f g h : ℝ)
+: ℂ)`. -/
 private theorem cutoff_weakCollision_real (K : CollisionKernel 3) (f g h : V → ℝ) :
     Cutoff.weakCollision K f g (fun v => (h v : ℂ)) =
       ((Cutoff.weakCollision K f g h : ℝ) : ℂ) := by

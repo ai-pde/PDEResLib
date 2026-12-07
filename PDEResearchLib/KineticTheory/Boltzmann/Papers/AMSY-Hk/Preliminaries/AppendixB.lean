@@ -18,6 +18,8 @@ open NonCutoff
 
 variable {d : ℕ}
 
+/-- If `q ≤ 0`, then `collisionDifferenceEnergyWith (K.regularizedPower q) F g` is bounded above
+by `collisionDifferenceEnergyWith (K.regularizedPower 0) F g`. -/
 private theorem collisionDifferenceEnergyWith_regularized_nonpos_le
     (K : CollisionKernel d) {q : ℝ} (hq : q ≤ 0) (F g : Vel d → ℝ) :
     collisionDifferenceEnergyWith (K.regularizedPower q) F g ≤
@@ -31,9 +33,11 @@ private theorem collisionDifferenceEnergyWith_regularized_nonpos_le
   change (1 + ‖x.1.1 - x.1.2‖ ^ 2) ^ (q / 2) ≤ (1 + ‖x.1.1 - x.1.2‖ ^ 2) ^ ((0 : ℝ) / 2)
   exact Real.rpow_le_rpow_of_exponent_le (le_add_of_nonneg_right (sq_nonneg _)) (by linarith)
 
+/-- Multiplication of a real Schwartz test by the polynomial bracket weight of exponent `q`. -/
 private def bracketSchwartz (q : ℝ) (g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, ℝ) :=
   SchwartzMap.smulLeftCLM ℝ (fun v : Vel d => bracket v ^ q) g
 
+/-- `bracketSchwartz q g v` equals `bracket v ^ q * g v`. -/
 private theorem bracketSchwartz_apply (q : ℝ) (g : 𝓢(Vel d, ℝ)) (v : Vel d) :
     bracketSchwartz q g v = bracket v ^ q * g v := by
   have hw : (fun v : Vel d => bracket v ^ q).HasTemperateGrowth := by
@@ -41,6 +45,7 @@ private theorem bracketSchwartz_apply (q : ℝ) (g : 𝓢(Vel d, ℝ)) (v : Vel 
     fun_prop
   exact SchwartzMap.smulLeftCLM_apply_apply hw g v
 
+/-- `fun v => g v ^ 2` is integrable. -/
 private theorem integrable_sq_schwartz (g : 𝓢(Vel d, ℝ)) : Integrable (fun v => g v ^ 2) := by
   let u := SchwartzMap.smulLeftCLM ℝ (g : Vel d → ℝ) g
   have he (v : Vel d) : u v = g v ^ 2 := by
@@ -49,6 +54,7 @@ private theorem integrable_sq_schwartz (g : 𝓢(Vel d, ℝ)) : Integrable (fun 
   rw [← funext he]
   exact u.integrable
 
+/-- `𝓕 (fun v => (g v : ℂ))` is integrable. -/
 private theorem integrable_fourier_real_schwartz (g : 𝓢(Vel d, ℝ)) :
     Integrable (𝓕 (fun v => (g v : ℂ))) := by
   let u := g.postcompCLM Complex.ofRealCLM
@@ -56,6 +62,8 @@ private theorem integrable_fourier_real_schwartz (g : 𝓢(Vel d, ℝ)) :
   rw [← SchwartzMap.fourier_coe]
   exact (𝓕 u).integrable
 
+/-- The Maxwellian-weighted collision difference energy is bounded by the unweighted comparison
+energy of the bracket-weighted test and its squared $L^2$ norm. -/
 private theorem collisionDifferenceEnergyWith_maxwellian_unweight_le
     [NeZero d] {K : CollisionKernel d} {s γ : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hd : 2 ≤ d) (hs : s < 1) (hfwd : IsForwardSupported K) (hγ : 0 ≤ γ) :
@@ -310,6 +318,8 @@ theorem exists_collisionDifferenceEnergy_maxwell_molecules_le_perturbation
     (by finiteness), one_mul] at hfinal
   simpa only [H, E, W, J, hJu, mul_assoc] using hfinal
 
+/-- The squared fractional Sobolev norm of a Schwartz velocity test is controlled by its collision
+difference energy plus its squared $L^2$ norm. -/
 private theorem exists_enorm_sq_ofSchwartz_le_collisionDifferenceEnergy_add_sq
     {K : CollisionKernel d} {s a c : ℝ} {B : ℝ≥0}
     (h : HasAngularTailBound K s B) (hd : 2 ≤ d) (hs₀ : 0 < s) (hs : s < 1)

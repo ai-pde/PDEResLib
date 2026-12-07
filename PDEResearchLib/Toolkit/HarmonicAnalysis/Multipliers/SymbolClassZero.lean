@@ -47,7 +47,10 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- A **symbol of order `0`** up to order `N` with constants `A`: `C^N` away from the origin with
 `‖w‖^j ‖D^j a(w)‖ ≤ A j` for `j ≤ N`, `w ≠ 0` (derivatives within `{0}ᶜ`). -/
 structure IsSymbolZero (N : ℕ) (A : ℕ → ℝ) (a : V → F) : Prop where
+  /-- `a` is of differentiability order `N` on `{0}ᶜ`. -/
   contDiffOn : toolkit_field% (@_root_.Library.SymbolClassZero.IsSymbolZero.mk V _ _ F _ _ N A a)
+  /-- For every `j : ℕ`, if `j` is bounded above by `N`, then for every `w : V`, if `w` is
+  nonzero, then `‖w‖ ^ j * ‖iteratedFDerivWithin ℝ j a {0}ᶜ w‖` is bounded above by `A j`. -/
   bound : toolkit_field% (@_root_.Library.SymbolClassZero.IsSymbolZero.mk V _ _ F _ _ N A a contDiffOn)
 
 /-- Fieldwise conversion to the migrated predicate. -/
@@ -56,14 +59,17 @@ theorem IsSymbolZero.iffMigrated (N : ℕ) (A : ℕ → ℝ) (a : V → F) :
   ⟨fun h => ⟨h.contDiffOn, h.bound⟩,
    fun h => ⟨h.contDiffOn, h.bound⟩⟩
 
+/-- Derivatives over `ℝ` within `({0}ᶜ : Set V)` are unique. -/
 theorem uniqueDiffOn_punctured : UniqueDiffOn ℝ ({0}ᶜ : Set V) :=
   _root_.Library.SymbolClassZero.uniqueDiffOn_punctured
 
+/-- If `w ≠ 0`, then `w` belongs to `({0}ᶜ : Set V)`. -/
 theorem mem_punctured {w : V} (hw : w ≠ 0) : w ∈ ({0}ᶜ : Set V) :=
   _root_.Library.SymbolClassZero.mem_punctured hw
 
 variable {N : ℕ} {A : ℕ → ℝ}
 
+/-- Assume `IsSymbolZero N A a`, `j ≤ N`, and `w ≠ 0`. Then `A j` is nonnegative. -/
 theorem IsSymbolZero.nonneg {a : V → F} (h : IsSymbolZero N A a) {j : ℕ} (hj : j ≤ N) {w : V}
     (hw : w ≠ 0) : 0 ≤ A j := by
   simp only [SymbolClassZero.IsSymbolZero.iffMigrated] at *
@@ -75,11 +81,13 @@ theorem IsSymbolZero.norm_iteratedFDeriv_le {a : V → F} (h : IsSymbolZero N A 
   simp only [SymbolClassZero.IsSymbolZero.iffMigrated] at *
   exact _root_.Library.SymbolClassZero.IsSymbolZero.norm_iteratedFDeriv_le h hj hw
 
+/-- The order-zero symbol estimates remain valid through any smaller derivative order. -/
 theorem IsSymbolZero.of_le {a : V → F} (h : IsSymbolZero N A a) {M : ℕ} (hM : M ≤ N) :
     IsSymbolZero M A a := by
   simp only [SymbolClassZero.IsSymbolZero.iffMigrated] at *
   exact _root_.Library.SymbolClassZero.IsSymbolZero.of_le h hM
 
+/-- Pointwise equal functions satisfy the same order-zero symbol estimates. -/
 theorem IsSymbolZero.congr {a b : V → F} (h : IsSymbolZero N A a) (hab : ∀ w, a w = b w) :
     IsSymbolZero N A b := by
   simp only [SymbolClassZero.IsSymbolZero.iffMigrated] at *

@@ -184,12 +184,21 @@ neighbourhood `O` of `closure Ω`, the time derivative on `Ω × (0,T)`, joint c
 `closure Ω × [0,T]` and of the Laplacian slices on `closure Ω × (0,T)`. -/
 structure IsRobinHeatSolution (Ω O : Set E) (T β : ℝ)
     (f : E → ℝ → ℝ) (g : E → ℝ) (h : E → ℝ → ℝ) (u : E → ℝ → ℝ) : Prop where
+  /-- For every `t ∈ Ioo 0 T`, the map `fun y => u y t` is twice continuously differentiable on
+  `O`. -/
   slice : ∀ t ∈ Ioo 0 T, ContDiffOn ℝ 2 (fun y => u y t) O
+  /-- For every `x ∈ Ω`, for every `t ∈ Ioo 0 T`, the derivative of `u x` at `t` is `Δ (fun y => u
+  y t) x + f x t`. -/
   heat : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T, HasDerivAt (u x) (Δ (fun y => u y t) x + f x t) t
+  /-- For every `x ∈ frontier Ω`, for every `t ∈ Ioo 0 T`, `⟪gradient (fun y => u y t) x,
+  PDEResLib.outwardNormal Ω x⟫ + β * u x t` equals `h x t`. -/
   bc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioo 0 T,
     ⟪gradient (fun y => u y t) x, PDEResLib.outwardNormal Ω x⟫ + β * u x t = h x t
+  /-- For every `x ∈ Ω`, `u x 0` equals `g x`. -/
   init : ∀ x ∈ Ω, u x 0 = g x
+  /-- `(fun p : E × ℝ => u p.1 p.2)` is continuous on `closure Ω ×ˢ Icc 0 T`. -/
   cont : ContinuousOn (fun p : E × ℝ => u p.1 p.2) (closure Ω ×ˢ Icc 0 T)
+  /-- `(fun p : E × ℝ => Δ (fun y => u y p.2) p.1)` is continuous on `closure Ω ×ˢ Ioo 0 T`. -/
   lap_cont : ContinuousOn (fun p : E × ℝ => Δ (fun y => u y p.2) p.1)
     (closure Ω ×ˢ Ioo 0 T)
 

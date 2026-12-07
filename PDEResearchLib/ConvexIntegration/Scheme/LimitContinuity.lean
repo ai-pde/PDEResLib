@@ -125,14 +125,17 @@ variable {n : ℕ} {p p' pt : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ p')] [Fa
 
 omit [Fact (1 ≤ p')] [Fact (1 ≤ pt)] in
 include D in
+/-- `p.toReal` is positive. -/
 theorem toReal_pos_p : 0 < p.toReal :=
   ENNReal.toReal_pos (one_pos.trans_le (Fact.out : 1 ≤ p)).ne' D.hp
 
 omit [Fact (1 ≤ p)] [Fact (1 ≤ pt)] in
 include D in
+/-- `p'.toReal` is positive. -/
 theorem toReal_pos_p' : 0 < p'.toReal :=
   ENNReal.toReal_pos (one_pos.trans_le (Fact.out : 1 ≤ p')).ne' D.hp'
 
+/-- If `0 < c`, then `(1 - ratio c)⁻¹` is nonnegative. -/
 theorem one_sub_ratio_inv_nonneg {c : ℝ} (hc : 0 < c) : 0 ≤ (1 - ratio c)⁻¹ :=
   inv_nonneg.2 (sub_nonneg.2 (ratio_lt_one hc).le)
 

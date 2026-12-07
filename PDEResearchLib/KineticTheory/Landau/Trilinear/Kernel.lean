@@ -29,9 +29,11 @@ theorem norm_sub_rpow_le_center {q p : ℝ} (hq : 0 ≤ q) (hqp : q ≤ p) (a v 
   have := norm_sub_rpow_le hq hqp (v - a) (w - a)
   rwa [sub_sub_sub_cancel_right] at this
 
+/-- `fun z : Vel d => kernel γ z e` is measurable. -/
 theorem measurable_kernel_apply (γ : ℝ) (e : Vel d) : Measurable fun z : Vel d => kernel γ z e := by
   simp only [kernel, perpProj]; fun_prop
 
+/-- `fun z : Vel d => kernelDiv γ z` is measurable. -/
 theorem measurable_kernelDiv (γ : ℝ) : Measurable fun z : Vel d => kernelDiv γ z := by
   simp only [kernelDiv]; fun_prop
 
@@ -41,6 +43,8 @@ theorem kernel_sub_apply_sub (γ : ℝ) (a v w : Vel d) :
   rw [show v - a = (v - w) + (w - a) by abel, ← kernelLin_apply, map_add, kernelLin_apply,
     kernel_apply_self, zero_add, kernelLin_apply]
 
+/-- The absolute value of `⟪kernel γ z x, y⟫` is bounded above by `2 * ‖z‖ ^ (γ + 2) * ‖x‖ * ‖y‖`.
+-/
 theorem abs_inner_kernel_le (γ : ℝ) (z x y : Vel d) :
     |⟪kernel γ z x, y⟫| ≤ 2 * ‖z‖ ^ (γ + 2) * ‖x‖ * ‖y‖ :=
   (abs_real_inner_le_norm _ _).trans (by gcongr; exact norm_kernel_le γ z x)
@@ -54,6 +58,8 @@ theorem norm_kernelDiv_le {γ : ℝ} (_hγ : -1 ≤ γ) (z : Vel d) :
   rw [kernelDiv, norm_smul, Real.norm_eq_abs, abs_mul, abs_neg,
     abs_of_nonneg (rpow_nonneg hpos.le _), rpow_add_one hpos.ne', mul_assoc]
 
+/-- If `-2 ≤ γ`, then the norm of `c • kernel γ (v - w) e` is bounded above by `2 * (1 + ‖v - a‖)
+^ (γ + 2) * ‖e‖ * ((1 + ‖w - a‖) ^ (γ + 2) * |c|)`. -/
 theorem norm_smul_kernel_le {γ : ℝ} (hγ : -2 ≤ γ) (c : ℝ) (a v w e : Vel d) :
     ‖c • kernel γ (v - w) e‖ ≤
       2 * (1 + ‖v - a‖) ^ (γ + 2) * ‖e‖ * ((1 + ‖w - a‖) ^ (γ + 2) * |c|) := by
@@ -64,6 +70,8 @@ theorem norm_smul_kernel_le {γ : ℝ} (hγ : -2 ≤ γ) (c : ℝ) (a v w e : Ve
         gcongr; exact (norm_kernel_le γ _ e).trans (by gcongr)
     _ = _ := by ring
 
+/-- If `-1 ≤ γ`, then the norm of `c • kernelDiv γ (v - w)` is bounded above by `|(d : ℝ) - 1| *
+(1 + ‖v - a‖) ^ (γ + 1) * ((1 + ‖w - a‖) ^ (γ + 1) * |c|)`. -/
 theorem norm_smul_kernelDiv_le {γ : ℝ} (hγ : -1 ≤ γ) (c : ℝ) (a v w : Vel d) :
     ‖c • kernelDiv γ (v - w)‖ ≤
       |(d : ℝ) - 1| * (1 + ‖v - a‖) ^ (γ + 1) * ((1 + ‖w - a‖) ^ (γ + 1) * |c|) := by
@@ -229,6 +237,8 @@ theorem abs_inner_diffMatrix_le_split {γ : ℝ} (hγ : -2 ≤ γ) {f : Vel d �
 /-- The unit radial direction `n = (v − a)/|v − a|` (`0` at `v = a`). -/
 def unitDir (a v : Vel d) : Vel d := ‖v - a‖⁻¹ • (v - a)
 
+/-- The squared norm of `ξ` equals `⟪ξ, unitDir a v⟫ ^ 2 + ‖ξ - ⟪ξ, unitDir a v⟫ • unitDir a v‖ ^
+2`. -/
 theorem norm_sq_eq_inner_unitDir_sq_add (a v ξ : Vel d) :
     ‖ξ‖ ^ 2 = ⟪ξ, unitDir a v⟫ ^ 2 + ‖ξ - ⟪ξ, unitDir a v⟫ • unitDir a v‖ ^ 2 := by
   by_cases hv : v - a = 0
@@ -238,6 +248,8 @@ theorem norm_sq_eq_inner_unitDir_sq_add (a v ξ : Vel d) :
   rw [norm_sub_sq_real, real_inner_smul_right, norm_smul, Real.norm_eq_abs, hn, mul_one, sq_abs]
   ring
 
+/-- Assume `0 ≤ A`, `0 ≤ B`, `B ≤ 4`, `0 ≤ c2`, `0 ≤ e`, `0 ≤ m0`, and `0 ≤ m2`. Then `4 * (A * B)
+* ((c2 + e) * m0)` is bounded above by `16 * (m0 + m2) * (A * c2 + A * B * e)`. -/
 theorem aniso_aux_small {A B c2 e m0 m2 : ℝ} (hA : 0 ≤ A) (hB0 : 0 ≤ B) (hB : B ≤ 4)
     (hc : 0 ≤ c2) (he : 0 ≤ e) (hm0 : 0 ≤ m0) (hm2 : 0 ≤ m2) :
     4 * (A * B) * ((c2 + e) * m0) ≤ 16 * (m0 + m2) * (A * c2 + A * B * e) := by
@@ -248,6 +260,8 @@ theorem aniso_aux_small {A B c2 e m0 m2 : ℝ} (hA : 0 ≤ A) (hB0 : 0 ≤ B) (h
   have h4 : 0 ≤ A * B * e * m2 := by positivity
   nlinarith
 
+/-- Assume `0 ≤ A`, `0 ≤ B`, `B * q ≤ 4 * c2`, `0 ≤ c2`, `0 ≤ e`, `0 ≤ m0`, and `0 ≤ m2`. Then `4
+* (A * B) * (q * m2 + e * m0)` is bounded above by `16 * (m0 + m2) * (A * c2 + A * B * e)`. -/
 theorem aniso_aux_large {A B c2 q e m0 m2 : ℝ} (hA : 0 ≤ A) (hB0 : 0 ≤ B) (hq : B * q ≤ 4 * c2)
     (hc : 0 ≤ c2) (he : 0 ≤ e) (hm0 : 0 ≤ m0) (hm2 : 0 ≤ m2) :
     4 * (A * B) * (q * m2 + e * m0) ≤ 16 * (m0 + m2) * (A * c2 + A * B * e) := by
@@ -405,6 +419,7 @@ theorem norm_drift_sqrt_maxwellian_mul_le {γ θ N : ℝ} (hγ : -1 ≤ γ) (hθ
 
 /-! ### The lower bound for `A[M]` -/
 
+/-- If `0 ≤ γ`, then `⟪kernel γ z ξ, ξ⟫` equals `‖z‖ ^ γ * (‖z‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪z, ξ⟫ ^ 2)`. -/
 theorem inner_kernel_self_eq {γ : ℝ} (hγ : 0 ≤ γ) (z ξ : Vel d) :
     ⟪kernel γ z ξ, ξ⟫ = ‖z‖ ^ γ * (‖z‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪z, ξ⟫ ^ 2) := by
   rw [kernel_eq, inner_sub_left, real_inner_smul_left, real_inner_smul_left,
@@ -414,6 +429,7 @@ theorem inner_kernel_self_eq {γ : ℝ} (hγ : 0 ≤ γ) (z ξ : Vel d) :
   rw [rpow_add (norm_pos_iff.2 hz), rpow_two]
   ring
 
+/-- `⟪z, ξ⟫ ^ 2` is bounded above by `‖z‖ ^ 2 * ‖ξ‖ ^ 2`. -/
 theorem inner_sq_le (z ξ : Vel d) : ⟪z, ξ⟫ ^ 2 ≤ ‖z‖ ^ 2 * ‖ξ‖ ^ 2 := by
   have := abs_real_inner_le_norm z ξ
   rw [← mul_pow, ← sq_abs]
@@ -485,6 +501,8 @@ theorem le_inner_diffMatrix_of_restrict {γ ρ θ lam : ℝ} (hγ : 0 ≤ γ) (h
   · rw [Set.indicator_of_mem (by simpa using hw), sub_self]
     exact mul_nonneg (hM0 w) (inner_kernel_self_nonneg γ _ ξ)
 
+/-- If `0 ≤ ρ` and `0 ≤ θ`, then `maxwellian ρ a θ w` is bounded above by `ρ * (2 * π * θ) ^ (-(d
+: ℝ) / 2)`. -/
 theorem maxwellian_le {ρ θ : ℝ} (hρ : 0 ≤ ρ) (hθ : 0 ≤ θ) (a w : Vel d) :
     maxwellian ρ a θ w ≤ ρ * (2 * π * θ) ^ (-(d : ℝ) / 2) := by
   rw [maxwellian]

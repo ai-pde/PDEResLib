@@ -27,6 +27,7 @@ def CollisionKernel.angularRestrictLE (K : CollisionKernel d) (ε : ℝ) : Colli
   kin_nonneg := K.kin_nonneg
   ang_nonneg t := by split_ifs; exacts [K.ang_nonneg _, le_rfl]
 
+/-- If `K.ang` is measurable, then `(K.angularRestrictLE ε).ang` is measurable. -/
 theorem CollisionKernel.measurable_angularRestrictLE_ang (K : CollisionKernel d)
     (hb : Measurable K.ang) (ε : ℝ) : Measurable (K.angularRestrictLE ε).ang :=
   Measurable.ite (measurableSet_le Real.continuous_arccos.measurable measurable_const)
@@ -240,6 +241,8 @@ theorem exists_collisionDifferenceEnergy_add_weighted_regularized_comparable_of_
       K (K.regularizedPower γ) hs hγ (by norm_num) (by simpa only [add_zero] using hγ)
       (by ring) hε hc hC hk hkR hb hfwd rfl hkin₀ hkin₁ hang htail
 
+/-- The kernel with the original angular factor and kinetic factor $|r|^γ$ away from zero,
+retaining the original value at zero. -/
 private def kineticPowerAwayFromZero (K : CollisionKernel d) (γ : ℝ) : CollisionKernel d where
   kin r := if r = 0 then K.kin 0 else |r| ^ γ
   ang := K.ang
@@ -249,15 +252,19 @@ private def kineticPowerAwayFromZero (K : CollisionKernel d) (γ : ℝ) : Collis
     · exact Real.rpow_nonneg (abs_nonneg _) _
   ang_nonneg := K.ang_nonneg
 
+/-- `(kineticPowerAwayFromZero K γ).kin` is measurable. -/
 private theorem measurable_kineticPowerAwayFromZero (K : CollisionKernel d) (γ : ℝ) :
     Measurable (kineticPowerAwayFromZero K γ).kin :=
   Measurable.ite (measurableSet_singleton _) measurable_const
     (continuous_abs.measurable.pow_const _)
 
+/-- If `0 < r`, then `(kineticPowerAwayFromZero K γ).kin r` equals `r ^ γ`. -/
 private theorem kineticPowerAwayFromZero_eq (K : CollisionKernel d) (γ : ℝ) {r : ℝ}
     (hr : 0 < r) : (kineticPowerAwayFromZero K γ).kin r = r ^ γ := by
   simp [kineticPowerAwayFromZero, hr.ne', abs_of_pos hr]
 
+/-- If `∀ r > 0, K.kin r = r ^ γ`, then `(kineticPowerAwayFromZero K γ).collisionMeasure` equals
+`K.collisionMeasure`. -/
 private theorem collisionMeasure_kineticPowerAwayFromZero (K : CollisionKernel d) (γ : ℝ)
     (hkin : ∀ r > 0, K.kin r = r ^ γ) :
     (kineticPowerAwayFromZero K γ).collisionMeasure = K.collisionMeasure := by

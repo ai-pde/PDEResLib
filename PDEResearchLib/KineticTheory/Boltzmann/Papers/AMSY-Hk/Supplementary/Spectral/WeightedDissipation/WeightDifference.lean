@@ -207,6 +207,7 @@ theorem abs_bracket_postVel_rpow_sub_le {k ν : ℝ} (hk : 1 ≤ k) (hν : 0 < �
 
 /-! ### The one-sided expansion of `⟨v′⟩^{2k}` -/
 
+/-- If `0 ≤ x`, then `(x ^ 2) ^ k` equals `x ^ (2 * k)`. -/
 theorem sq_rpow_eq {x k : ℝ} (hx : 0 ≤ x) : (x ^ 2) ^ k = x ^ (2 * k) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hx]; norm_num
 

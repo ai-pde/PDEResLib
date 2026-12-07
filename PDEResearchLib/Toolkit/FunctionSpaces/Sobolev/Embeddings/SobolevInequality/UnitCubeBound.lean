@@ -86,6 +86,7 @@ theorem pi_restrict_Icc_add_one (x : ι → ℝ) [Fintype ι] :
   rw [volume_pi, ← pi_univ_Icc, Measure.restrict_pi_pi]
   rfl
 
+/-- The volume of `Icc x (x + 1)` equals one. -/
 theorem volume_Icc_add_one (x : ι → ℝ) : volume (Icc x (x + 1)) = 1 := by
   simp [Real.volume_Icc_pi]
 

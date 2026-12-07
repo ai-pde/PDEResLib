@@ -15,6 +15,7 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
 
+/-- Local notation for `((Vel d × Vel d) × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => ((Vel d × Vel d) × sphere (0 : Vel d) 1)
 
 /-- A positive Maxwellian power absorbs the partner weight in Peetre's inequality. -/
@@ -120,6 +121,9 @@ theorem exists_bracket_rpow_mul_maxwellian_rpow_le_of_norm_sub_le
       rw [mul_comm (bracket x ^ (-p)), mul_assoc, hcancel, mul_one]
     _ ≤ _ := mul_le_mul_of_nonneg_right hle (bracket_rpow_nonneg _ _)
 
+/-- An integral with a partner Maxwellian power against the regularized collision measure is
+controlled by the indicated bracket-weighted comparison integral under the collision hypotheses.
+-/
 private theorem exists_lintegral_regularizedPower_mul_maxwellian_rpow_le
     (K : CollisionKernel d) (hb : Measurable K.ang) (γ : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {F : Z → ℝ≥0∞}, Measurable F →

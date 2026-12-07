@@ -12,15 +12,20 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
+/-- `M v ^ p` equals `((2 * Real.pi) ^ (-(3 : ℝ) / 2)) ^ p * Real.exp (-(p / 2) * ‖v‖ ^ 2)`. -/
 private theorem maxwellian_power_gaussian (v : V) (p : ℝ) :
     M v ^ p = ((2 * Real.pi) ^ (-(3 : ℝ) / 2)) ^ p * Real.exp (-(p / 2) * ‖v‖ ^ 2) := by
   rw [stdMaxwellian_def, Real.mul_rpow (by positivity) (Real.exp_nonneg _), ← Real.exp_mul]
   norm_num only [Nat.cast_ofNat]
   rw [show (-‖v‖ ^ 2 / 2) * p = -(p / 2) * ‖v‖ ^ 2 by ring]
 
+/-- When $2b<a$ and $a\geq 0$, the product of the polynomial weight at `w` and the Maxwellian
+factors $M(w)^{-b}M(y)^a$ is uniformly bounded for $\|w-y\|\leq 1$. -/
 private theorem exists_local_bracket_maxwellian_product_le (p a b : ℝ) (hab : 2 * b < a)
     (ha : 0 ≤ a) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ w y : V, ‖w - y‖ ≤ 1 →

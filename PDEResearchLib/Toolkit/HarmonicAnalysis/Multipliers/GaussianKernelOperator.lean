@@ -46,17 +46,21 @@ theorem norm_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
 /-- `m(x) = cos x / (1 + |x|)`. -/
 noncomputable def m (x : ℝ) : ℝ := Real.cos x / (1 + |x|)
 
+/-- `m` is continuous. -/
 theorem continuous_m : Continuous m :=
   Real.continuous_cos.div (continuous_const.add continuous_abs) fun x => by positivity
 
+/-- The absolute value of `m x` is bounded above by `1 / (1 + |x|)`. -/
 theorem abs_m_le (x : ℝ) : |m x| ≤ 1 / (1 + |x|) := by
   unfold m
   rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 1 + |x|)]
   exact div_le_div_of_nonneg_right (Real.abs_cos_le_one x) (by positivity)
 
+/-- The absolute value of `m x` is bounded above by `1`. -/
 theorem abs_m_le_one (x : ℝ) : |m x| ≤ 1 :=
   (abs_m_le x).trans (div_le_one_of_le₀ (by linarith [abs_nonneg x]) (by positivity))
 
+/-- `m` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_m : MemLp m 2 volume := by
   rw [memLp_two_iff_integrable_sq continuous_m.aestronglyMeasurable]
   refine integrable_inv_one_add_sq.mono' (continuous_m.pow 2).aestronglyMeasurable
@@ -73,18 +77,23 @@ theorem memLp_m : MemLp m 2 volume := by
 noncomputable def G (t : ℝ) : ℝ :=
   toolkit_unfold% (_root_.HermitePhys.gauss t)
 
+/-- `G` is continuous. -/
 theorem continuous_G : Continuous G :=
   _root_.HermitePhys.continuous_gauss
 
+/-- `G t` is positive. -/
 theorem G_pos (t : ℝ) : 0 < G t :=
   _root_.HermitePhys.gauss_pos t
 
+/-- `G` is integrable. -/
 theorem integrable_G : Integrable G :=
   _root_.Heat.integrable_exp_neg_sq_real
 
+/-- `∫ t, G t` equals the square root of `π`. -/
 theorem integral_G : ∫ t, G t = Real.sqrt π :=
   _root_.HermitePhys.integral_gauss
 
+/-- `G` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_G : MemLp G 2 volume := by
   rw [memLp_two_iff_integrable_sq continuous_G.aestronglyMeasurable]
   have := integrable_exp_neg_mul_sq (b := 2) two_pos
@@ -92,9 +101,12 @@ theorem memLp_G : MemLp G 2 volume := by
   simp only [G, sq, ← Real.exp_add]
   congr 1; ring
 
+/-- The map `fun y => G (x - y)` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_G_sub (x : ℝ) : MemLp (fun y => G (x - y)) 2 volume :=
   memLp_G.comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
 
+/-- The $L^2$ seminorm of `fun y => G (x - y)` for `volume` equals the $L^2$ seminorm of `G` for
+`volume`. -/
 theorem eLpNorm_G_sub (x : ℝ) : eLpNorm (fun y => G (x - y)) 2 volume = eLpNorm G 2 volume :=
   eLpNorm_comp_measurePreserving continuous_G.aestronglyMeasurable
     (Measure.measurePreserving_sub_left volume x)
@@ -102,6 +114,7 @@ theorem eLpNorm_G_sub (x : ℝ) : eLpNorm (fun y => G (x - y)) 2 volume = eLpNor
 /-- `‖G‖_{L²}`. -/
 noncomputable def gaussNorm : ℝ := (eLpNorm G 2 volume).toReal
 
+/-- `gaussNorm` is nonnegative. -/
 theorem gaussNorm_nonneg : 0 ≤ gaussNorm := ENNReal.toReal_nonneg
 
 /-! ### The Gaussian convolution `∫ G(x − y) u(y) dy` -/
@@ -109,30 +122,40 @@ theorem gaussNorm_nonneg : 0 ≤ gaussNorm := ENNReal.toReal_nonneg
 /-- `convG u (x) = ∫ G(x − y) u(y) dy`. -/
 noncomputable def convG (u : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y, G (x - y) * u y
 
+/-- If `u` belongs to $L^2$ with respect to `volume`, then `fun y => G (x - y) * u y` is
+integrable. -/
 theorem integrable_G_mul {u : ℝ → ℝ} (hu : MemLp u 2 volume) (x : ℝ) :
     Integrable (fun y => G (x - y) * u y) :=
   (memLp_G_sub x).integrable_mul hu
 
+/-- If `u` belongs to $L^2$ with respect to `volume`, then the absolute value of `convG u x` is
+bounded above by `gaussNorm * (eLpNorm u 2 volume).toReal`. -/
 theorem abs_convG_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) (x : ℝ) :
     |convG u x| ≤ gaussNorm * (eLpNorm u 2 volume).toReal := by
   have h := norm_integral_mul_le (memLp_G_sub x) hu
   rw [eLpNorm_G_sub] at h
   exact h
 
+/-- `convG u x` equals `convG v x`. -/
 theorem convG_congr {u v : ℝ → ℝ} (huv : u =ᵐ[volume] v) (x : ℝ) : convG u x = convG v x :=
   integral_congr_ae (huv.mono fun y hy => by simp only [hy])
 
+/-- If `u` belongs to $L^2$ with respect to `volume` and `v` belongs to $L^2$ with respect to
+`volume`, then `convG (u + v) x` equals `convG u x + convG v x`. -/
 theorem convG_add {u v : ℝ → ℝ} (hu : MemLp u 2 volume) (hv : MemLp v 2 volume) (x : ℝ) :
     convG (u + v) x = convG u x + convG v x := by
   unfold convG
   rw [← integral_add (integrable_G_mul hu x) (integrable_G_mul hv x)]
   congr 1; funext y; simp only [Pi.add_apply]; ring
 
+/-- `convG (c • u) x` equals `c * convG u x`. -/
 theorem convG_smul (c : ℝ) (u : ℝ → ℝ) (x : ℝ) : convG (c • u) x = c * convG u x := by
   unfold convG
   rw [← integral_const_mul]
   congr 1; funext y; simp only [Pi.smul_apply, smul_eq_mul]; ring
 
+/-- If `u` is almost everywhere strongly measurable with respect to `volume`, then `convG u` is
+almost everywhere strongly measurable with respect to `volume`. -/
 theorem aestronglyMeasurable_convG {u : ℝ → ℝ} (hu : AEStronglyMeasurable u volume) :
     AEStronglyMeasurable (convG u) volume := by
   have h : AEStronglyMeasurable (fun p : ℝ × ℝ => G (p.1 - p.2) * u p.2)
@@ -145,16 +168,23 @@ theorem aestronglyMeasurable_convG {u : ℝ → ℝ} (hu : AEStronglyMeasurable 
 /-- `(Tu)(x) = m(x) ∫ G(x − y) u(y) dy`. -/
 noncomputable def Tfun (u : ℝ → ℝ) (x : ℝ) : ℝ := m x * convG u x
 
+/-- If `u` belongs to $L^2$ with respect to `volume`, then the absolute value of `Tfun u x` is
+bounded above by `gaussNorm * (eLpNorm u 2 volume).toReal * |m x|`. -/
 theorem abs_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) (x : ℝ) :
     |Tfun u x| ≤ gaussNorm * (eLpNorm u 2 volume).toReal * |m x| := by
   unfold Tfun
   rw [abs_mul, mul_comm]
   exact mul_le_mul_of_nonneg_right (abs_convG_le hu x) (abs_nonneg _)
 
+/-- If `u` is almost everywhere strongly measurable with respect to `volume`, then `Tfun u` is
+almost everywhere strongly measurable with respect to `volume`. -/
 theorem aestronglyMeasurable_Tfun {u : ℝ → ℝ} (hu : AEStronglyMeasurable u volume) :
     AEStronglyMeasurable (Tfun u) volume :=
   continuous_m.aestronglyMeasurable.mul (aestronglyMeasurable_convG hu)
 
+/-- If `u` belongs to $L^2$ with respect to `volume`, then the $L^2$ seminorm of `Tfun u` for
+`volume` is bounded above by `ENNReal.ofReal (gaussNorm * (eLpNorm u 2 volume).toReal) * eLpNorm m
+2 volume`. -/
 theorem eLpNorm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
     eLpNorm (Tfun u) 2 volume
       ≤ ENNReal.ofReal (gaussNorm * (eLpNorm u 2 volume).toReal) * eLpNorm m 2 volume := by
@@ -167,10 +197,14 @@ theorem eLpNorm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
   rw [eLpNorm_const_smul, eLpNorm_norm, Real.enorm_eq_ofReal hC0] at h1
   exact h1
 
+/-- If `u` belongs to $L^2$ with respect to `volume`, then `Tfun u` belongs to $L^2$ with respect
+to `volume`. -/
 theorem memLp_Tfun {u : ℝ → ℝ} (hu : MemLp u 2 volume) : MemLp (Tfun u) 2 volume :=
   ⟨aestronglyMeasurable_Tfun hu.1, lt_of_le_of_lt (eLpNorm_Tfun_le hu)
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top memLp_m.2)⟩
 
+/-- If `u` belongs to $L^2$ with respect to `volume`, then `(eLpNorm (Tfun u) 2 volume).toReal` is
+bounded above by `gaussNorm * (eLpNorm m 2 volume).toReal * (eLpNorm u 2 volume).toReal`. -/
 theorem norm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
     (eLpNorm (Tfun u) 2 volume).toReal
       ≤ gaussNorm * (eLpNorm m 2 volume).toReal * (eLpNorm u 2 volume).toReal := by
@@ -198,6 +232,7 @@ noncomputable def TL : Lp ℝ 2 (volume : Measure ℝ) →ₗ[ℝ] Lp ℝ 2 (vol
     rw [convG_congr (Lp.coeFn_smul c u) x, convG_smul]
     ring
 
+/-- `TL u` equals `MemLp.toLp (Tfun u) (memLp_Tfun (Lp.memLp u))`. -/
 theorem TL_apply (u : Lp ℝ 2 (volume : Measure ℝ)) :
     TL u = MemLp.toLp (Tfun u) (memLp_Tfun (Lp.memLp u)) := rfl
 

@@ -288,6 +288,7 @@ def windowLowKineticCommutator {d : ℕ} (χ : Besov.Cutoff (Vel d)) (j : ℕ)
   let W : ℝ → Vel d → ℂ := fun q => 𝓕⁻ (fun ξ : Vel d => m ξ * 𝓕 (Φ q) ξ)
   W γ v * ((‖v‖ ^ p : ℝ) : ℂ) - W (γ + p) v
 
+/-- The support of `(χ.lowSchwartz 0 : Vel d → ℂ)` is contained in `closedBall 0 2`. -/
 private theorem lowSchwartz_support_subset_closedBall_two {d : ℕ} (χ : Besov.Cutoff (Vel d)) :
     Function.support (χ.lowSchwartz 0 : Vel d → ℂ) ⊆ closedBall 0 2 := by
   intro v hv

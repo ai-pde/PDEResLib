@@ -49,14 +49,18 @@ variable {ι : Type*} [Fintype ι]
 /-- The lattice point `m ∈ ℤ^ι` as an element of `EuclideanSpace ℝ ι`. -/
 def latticePt (m : ι → ℤ) : EuclideanSpace ℝ ι := WithLp.toLp 2 fun i => (m i : ℝ)
 
+/-- `latticePt m i` equals `(m i : ℝ)`. -/
 @[simp] lemma latticePt_apply (m : ι → ℤ) (i : ι) : latticePt m i = (m i : ℝ) := rfl
 
+/-- `latticePt` preserves addition. -/
 lemma latticePt_add (m m' : ι → ℤ) : latticePt (m + m') = latticePt m + latticePt m' := by
   ext i; simp
 
+/-- `latticePt (0 : ι → ℤ)` vanishes. -/
 lemma latticePt_zero : latticePt (0 : ι → ℤ) = 0 := by
   ext i; simp
 
+/-- `latticePt` commutes with negation. -/
 lemma latticePt_neg (m : ι → ℤ) : latticePt (-m) = -latticePt m := by
   ext i; simp
 
@@ -68,14 +72,18 @@ noncomputable abbrev stdBasis : Basis ι ℝ (EuclideanSpace ℝ ι) :=
 noncomputable abbrev Λ : Submodule ℤ (EuclideanSpace ℝ ι) :=
   Submodule.span ℤ (Set.range (stdBasis (ι := ι)))
 
+/-- `(stdBasis (ι := ι)).repr x i` equals `x i`. -/
 lemma stdBasis_repr (x : EuclideanSpace ℝ ι) (i : ι) : (stdBasis (ι := ι)).repr x i = x i := by
   simp [stdBasis, OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr]
 
+/-- `x` belongs to `(Λ : Submodule ℤ (EuclideanSpace ℝ ι))` if and only if for every `i`, there
+exists `n : ℤ` such that `(n : ℝ)` equals `x i`. -/
 lemma mem_Λ_iff (x : EuclideanSpace ℝ ι) :
     x ∈ (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = x i := by
   rw [Basis.mem_span_iff_repr_mem]
   simp only [stdBasis_repr, Set.mem_range, algebraMap_int_eq, Int.coe_castRingHom]
 
+/-- `latticePt m` belongs to `(Λ : Submodule ℤ (EuclideanSpace ℝ ι))`. -/
 lemma latticePt_mem (m : ι → ℤ) : latticePt m ∈ (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) :=
   (mem_Λ_iff _).2 fun i => ⟨m i, rfl⟩
 
@@ -89,10 +97,13 @@ noncomputable def latticeEquiv : (ι → ℤ) ≃ (Λ : Submodule ℤ (Euclidean
     obtain ⟨n, hn⟩ := (mem_Λ_iff _).1 z.2 i
     simp [← hn]
 
+/-- `((latticeEquiv m : (Λ : Submodule ℤ (EuclideanSpace ℝ ι))) : EuclideanSpace ℝ ι)` equals
+`latticePt m`. -/
 @[simp] lemma latticeEquiv_apply_coe (m : ι → ℤ) :
     ((latticeEquiv m : (Λ : Submodule ℤ (EuclideanSpace ℝ ι))) : EuclideanSpace ℝ ι)
       = latticePt m := rfl
 
+/-- `finrank ℤ (Λ : Submodule ℤ (EuclideanSpace ℝ ι))` equals `Fintype.card ι`. -/
 lemma finrank_Λ : finrank ℤ (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) = Fintype.card ι := by
   rw [ZLattice.rank ℝ, finrank_euclideanSpace]
 
@@ -127,22 +138,28 @@ lemma summable_one_add_norm_latticePt_pow_inv {N : ℕ} (hN : Fintype.card ι < 
 /-- The half-open unit cube `[0,1)^ι` in `EuclideanSpace ℝ ι`. -/
 def cube : Set (EuclideanSpace ℝ ι) := {x | ∀ i, x i ∈ Ico (0 : ℝ) 1}
 
+/-- `ZSpan.fundamentalDomain (stdBasis (ι := ι))` equals `cube`. -/
 lemma fundamentalDomain_eq : ZSpan.fundamentalDomain (stdBasis (ι := ι)) = cube := by
   ext x; simp [ZSpan.mem_fundamentalDomain, cube]
 
+/-- `cube (ι := ι)` is measurable. -/
 lemma measurableSet_cube : MeasurableSet (cube (ι := ι)) := by
   rw [← fundamentalDomain_eq]; exact ZSpan.fundamentalDomain_measurableSet _
 
+/-- `cube (ι := ι)` is a fundamental domain for the additive action of `(Λ : Submodule ℤ
+(EuclideanSpace ℝ ι))` with respect to `volume`. -/
 lemma isAddFundamentalDomain_cube :
     IsAddFundamentalDomain (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) (cube (ι := ι)) volume := by
   have := ZSpan.isAddFundamentalDomain (stdBasis (ι := ι)) (volume : Measure (EuclideanSpace ℝ ι))
   rwa [fundamentalDomain_eq] at this
 
+/-- Volume is invariant under translations by lattice vectors. -/
 instance : VAddInvariantMeasure (Λ : Submodule ℤ (EuclideanSpace ℝ ι)) (EuclideanSpace ℝ ι)
     volume :=
   (inferInstance : VAddInvariantMeasure (Λ : Submodule ℤ (EuclideanSpace ℝ ι)).toAddSubgroup
     (EuclideanSpace ℝ ι) volume)
 
+/-- `z +ᵥ x` equals `(z : EuclideanSpace ℝ ι) + x`. -/
 lemma coe_vadd (z : (Λ : Submodule ℤ (EuclideanSpace ℝ ι))) (x : EuclideanSpace ℝ ι) :
     z +ᵥ x = (z : EuclideanSpace ℝ ι) + x := rfl
 
@@ -152,6 +169,7 @@ lemma integral_eq_tsum_cube (g : EuclideanSpace ℝ ι → ℂ) (hg : Integrable
       ∫ x in cube, g ((z : EuclideanSpace ℝ ι) + x) := by
   simpa [coe_vadd] using isAddFundamentalDomain_cube.integral_eq_tsum'' g hg
 
+/-- If `x ∈ cube`, then the norm of `x` is bounded above by `Fintype.card ι`. -/
 lemma norm_le_card_of_mem_cube {x : EuclideanSpace ℝ ι} (hx : x ∈ cube) :
     ‖x‖ ≤ Fintype.card ι := by
   rw [EuclideanSpace.norm_eq, Real.sqrt_le_iff]
@@ -171,10 +189,12 @@ lemma norm_le_card_of_mem_cube {x : EuclideanSpace ℝ ι} (hx : x ∈ cube) :
         · nlinarith
         · rw [h]; norm_num
 
+/-- `cube (ι := ι)` is contained in `Metric.closedBall 0 (Fintype.card ι)`. -/
 lemma cube_subset_closedBall :
     (cube (ι := ι)) ⊆ Metric.closedBall 0 (Fintype.card ι) := fun x hx => by
   rw [Metric.mem_closedBall, dist_zero_right]; exact norm_le_card_of_mem_cube hx
 
+/-- The volume of `cube (ι := ι)` is finite. -/
 lemma volume_cube_lt_top : volume (cube (ι := ι)) < ⊤ :=
   (measure_mono cube_subset_closedBall).trans_lt measure_closedBall_lt_top
 
@@ -183,24 +203,31 @@ lemma volume_cube_lt_top : volume (cube (ι := ι)) < ⊤ :=
 /-- The projection `ℝ^ι → 𝕋^ι`. -/
 def proj (x : ι → ℝ) : UnitAddTorus ι := fun i => (x i : UnitAddCircle)
 
+/-- `(proj : (ι → ℝ) → UnitAddTorus ι)` equals `Pi.map fun _ (t : ℝ) => (t : UnitAddCircle)`. -/
 lemma proj_eq_piMap :
     (proj : (ι → ℝ) → UnitAddTorus ι) = Pi.map fun _ (t : ℝ) => (t : UnitAddCircle) := rfl
 
+/-- `(proj : (ι → ℝ) → UnitAddTorus ι)` is continuous. -/
 lemma continuous_proj : Continuous (proj : (ι → ℝ) → UnitAddTorus ι) :=
   continuous_pi fun i => continuous_quotient_mk'.comp (continuous_apply i)
 
+/-- The projection onto the additive torus is an open map. -/
 lemma isOpenMap_proj : IsOpenMap (proj : (ι → ℝ) → UnitAddTorus ι) := by
   rw [proj_eq_piMap]
   exact IsOpenMap.piMap (fun _ => QuotientAddGroup.isOpenMap_coe)
     (Filter.Eventually.of_forall fun _ => QuotientAddGroup.mk_surjective)
 
+/-- `(proj : (ι → ℝ) → UnitAddTorus ι)` is surjective. -/
 lemma surjective_proj : Function.Surjective (proj : (ι → ℝ) → UnitAddTorus ι) := by
   rw [proj_eq_piMap]
   exact Function.Surjective.piMap fun _ => QuotientAddGroup.mk_surjective
 
+/-- `(proj : (ι → ℝ) → UnitAddTorus ι)` is a quotient map. -/
 lemma isQuotientMap_proj : IsQuotientMap (proj : (ι → ℝ) → UnitAddTorus ι) :=
   isOpenMap_proj.isQuotientMap continuous_proj surjective_proj
 
+/-- `proj x` equals `proj y` if and only if there exists `m : ι → ℤ` such that `y` equals `x + fun
+i => (m i : ℝ)`. -/
 lemma proj_eq_iff (x y : ι → ℝ) :
     proj x = proj y ↔ ∃ m : ι → ℤ, y = x + fun i => (m i : ℝ) := by
   constructor
@@ -220,6 +247,7 @@ lemma proj_eq_iff (x y : ι → ℝ) :
     rw [eq_comm, QuotientAddGroup.eq_iff_sub_mem, AddSubgroup.mem_zmultiples_iff]
     exact ⟨m i, by simp⟩
 
+/-- `proj (0 : ι → ℝ)` vanishes. -/
 lemma proj_zero : proj (0 : ι → ℝ) = 0 := by
   funext i; simp [proj]
 
@@ -235,6 +263,7 @@ lemma mFourier_neg_proj (k : ι → ℤ) (x : ι → ℝ) :
   congr 1
   exact Finset.sum_congr rfl fun i _ => by ring
 
+/-- `UnitAddTorus.mFourier k (0 : UnitAddTorus ι)` equals one. -/
 lemma mFourier_zero_eval (k : ι → ℤ) : UnitAddTorus.mFourier k (0 : UnitAddTorus ι) = 1 := by
   simp [UnitAddTorus.mFourier]
 
@@ -284,11 +313,15 @@ lemma norm_le_of_decay (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹) 
   rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), inv_mul_le_iff₀ (by positivity)]
   linarith
 
+/-- If `∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹` and `Fintype.card ι < N`, then `fun m : ι → ℤ => f
+(latticePt m + x)` is summable. -/
 lemma summable_shift (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹) (hN : Fintype.card ι < N)
     (x : EuclideanSpace ℝ ι) : Summable fun m : ι → ℤ => f (latticePt m + x) :=
   Summable.of_norm_bounded ((summable_one_add_norm_latticePt_pow_inv hN).mul_left
     (C * (1 + ‖x‖) ^ N)) fun _ => norm_le_of_decay hC (norm_nonneg x) le_rfl _
 
+/-- Assume `f` is continuous, `∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹`, and `Fintype.card ι < N`. Then
+`periodize f` is continuous. -/
 lemma continuous_periodize (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
     (hN : Fintype.card ι < N) : Continuous (periodize f) := by
   rw [continuous_iff_continuousAt]
@@ -301,6 +334,7 @@ lemma continuous_periodize (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((
     fun _ x hx => ?_
   exact norm_le_of_decay hC (by positivity) (le_of_lt (by simpa using hx)) _
 
+/-- `periodize f (x + latticePt m)` equals `periodize f x`. -/
 lemma periodize_add_latticePt (x : EuclideanSpace ℝ ι) (m : ι → ℤ) :
     periodize f (x + latticePt m) = periodize f x := by
   unfold periodize
@@ -315,6 +349,7 @@ noncomputable def torusLift (θ : UnitAddTorus ι) : ℂ :=
   periodize f (WithLp.toLp 2 (Function.surjInv surjective_proj θ))
 
 variable (f) in
+/-- `torusLift f (proj x)` equals `periodize f (WithLp.toLp 2 x)`. -/
 lemma torusLift_proj (x : ι → ℝ) : torusLift f (proj x) = periodize f (WithLp.toLp 2 x) := by
   unfold torusLift
   have h := Function.surjInv_eq surjective_proj (proj x)
@@ -325,6 +360,8 @@ lemma torusLift_proj (x : ι → ℝ) : torusLift f (proj x) = periodize f (With
     rfl
   rw [this, periodize_add_latticePt]
 
+/-- Assume `f` is continuous, `∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹`, and `Fintype.card ι < N`. Then
+`torusLift f` is continuous. -/
 lemma continuous_torusLift (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
     (hN : Fintype.card ι < N) : Continuous (torusLift f) := by
   rw [isQuotientMap_proj.continuous_iff]
@@ -340,6 +377,8 @@ noncomputable def torusLiftCM (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C *
 
 /-! ### Integrability -/
 
+/-- Assume `f` is continuous, `∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹`, and `Fintype.card ι < N`. Then
+`f` is integrable. -/
 lemma integrable_of_decay (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((1 + ‖x‖) ^ N)⁻¹)
     (hN : Fintype.card ι < N) : Integrable f := by
   have hint : Integrable fun x : EuclideanSpace ℝ ι => C * (1 + ‖x‖) ^ (-(N : ℝ)) :=
@@ -355,12 +394,15 @@ lemma integrable_char_mul (hf : Continuous f) (hC : ∀ x, ‖f x‖ ≤ C * ((1
     Integrable fun x : EuclideanSpace ℝ ι => 𝐞 (-⟪x, latticePt k⟫) • f x :=
   (Real.fourierIntegral_convergent_iff (latticePt k)).2 (integrable_of_decay hf hC hN)
 
+/-- `fun x : EuclideanSpace ℝ ι => 𝐞 (-⟪x, latticePt k⟫)` is continuous. -/
 lemma continuous_char (k : ι → ℤ) :
     Continuous fun x : EuclideanSpace ℝ ι => 𝐞 (-⟪x, latticePt k⟫) := by
   have h1 : Continuous fun x : EuclideanSpace ℝ ι => ⟪x, latticePt k⟫ :=
     Continuous.inner continuous_id continuous_const
   exact Real.continuous_fourierChar.comp h1.neg
 
+/-- If `f` is continuous, then `fun x : EuclideanSpace ℝ ι => 𝐞 (-⟪x, latticePt k⟫) • f (latticePt
+m + x)` is continuous. -/
 lemma continuous_char_mul (hf : Continuous f) (k : ι → ℤ) (m : ι → ℤ) :
     Continuous fun x : EuclideanSpace ℝ ι => 𝐞 (-⟪x, latticePt k⟫) • f (latticePt m + x) :=
   (continuous_char k).smul (hf.comp (continuous_const.add continuous_id))

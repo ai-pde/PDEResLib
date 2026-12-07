@@ -48,9 +48,11 @@ section oscPrim
 
 variable {m : ℕ} {θ : ℝ}
 
+/-- `oscPrim m θ k` is smooth. -/
 theorem contDiff_oscPrim (m : ℕ) (θ : ℝ) (k : ℕ) : ContDiff ℝ ∞ (oscPrim m θ k) := by
   unfold oscPrim; fun_prop
 
+/-- `oscPrim m θ k` has period `1`. -/
 theorem oscPrim_periodic (m : ℕ) (θ : ℝ) (k : ℕ) : Function.Periodic (oscPrim m θ k) 1 := by
   intro t
   unfold oscPrim
@@ -58,6 +60,8 @@ theorem oscPrim_periodic (m : ℕ) (θ : ℝ) (k : ℕ) : Function.Periodic (osc
       = (2 * Real.pi * m * t + θ - k * (Real.pi / 2)) + m * (2 * Real.pi) := by ring
   rw [this, Real.cos_add_nat_mul_two_pi]
 
+/-- The derivative of `oscPrim m θ k` at `t` is `(2 * Real.pi * m)⁻¹ ^ k * (-Real.sin (2 * Real.pi
+* m * t + θ - k * (Real.pi / 2)) * (2 * Real.pi * m))`. -/
 theorem hasDerivAt_oscPrim_aux (m : ℕ) (θ : ℝ) (k : ℕ) (t : ℝ) :
     HasDerivAt (oscPrim m θ k) ((2 * Real.pi * m)⁻¹ ^ k *
       (-Real.sin (2 * Real.pi * m * t + θ - k * (Real.pi / 2)) * (2 * Real.pi * m))) t := by
@@ -90,6 +94,8 @@ theorem hasDerivAt_oscPrim (m : ℕ) (θ : ℝ) (k : ℕ) (t : ℝ) :
   rw [this, Real.cos_add_pi_div_two]
   ring
 
+/-- If `m ≠ 0`, then the absolute value of `oscPrim m θ k t` is bounded above by `((m : ℝ)⁻¹) ^
+k`. -/
 theorem abs_oscPrim_le (hm : m ≠ 0) (k : ℕ) (t : ℝ) : |oscPrim m θ k t| ≤ ((m : ℝ)⁻¹) ^ k := by
   have hm0 : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero hm
   have h1 : (2 * Real.pi * m)⁻¹ ≤ (m : ℝ)⁻¹ := by
@@ -111,10 +117,12 @@ theorem two_mul_oscPrim_sq_sub_one (m : ℕ) (t : ℝ) :
   rw [oscPrim_zero_zero, oscPrim_zero_zero, ← Real.cos_two_mul]
   congr 1; push_cast; ring
 
+/-- `∫ t in Ico (0 : ℝ) 1, g t` is the integral `∫ t in (0 : ℝ)..1, g t`. -/
 theorem setIntegral_Ico_eq_intervalIntegral (g : ℝ → ℝ) :
     ∫ t in Ico (0 : ℝ) 1, g t = ∫ t in (0 : ℝ)..1, g t := by
   rw [intervalIntegral.integral_of_le zero_le_one, integral_Ico_eq_integral_Ioc]
 
+/-- If `m ≠ 0`, then `∫ t in (0 : ℝ)..1, Real.cos (2 * Real.pi * m * t)` vanishes. -/
 theorem intervalIntegral_cos_mul (hm : m ≠ 0) :
     ∫ t in (0 : ℝ)..1, Real.cos (2 * Real.pi * m * t) = 0 := by
   have hc : (2 * Real.pi * m) ≠ 0 := by
@@ -132,6 +140,7 @@ theorem integral_oscPrim_zero_zero (hm : m ≠ 0) :
   simp_rw [oscPrim_zero_zero]
   exact intervalIntegral_cos_mul hm
 
+/-- If `m ≠ 0`, then `∫ t in Ico (0 : ℝ) 1, 2 * oscPrim m 0 0 t ^ 2` equals one. -/
 theorem integral_two_mul_oscPrim_sq (hm : m ≠ 0) :
     ∫ t in Ico (0 : ℝ) 1, 2 * oscPrim m 0 0 t ^ 2 = 1 := by
   rw [setIntegral_Ico_eq_intervalIntegral]
@@ -168,21 +177,27 @@ section oscDir
 
 variable {σ : Fin d} {m : ℕ} {θ : ℝ}
 
+/-- `oscDir σ m θ k` is smooth. -/
 theorem contDiff_oscDir (σ : Fin d) (m : ℕ) (θ : ℝ) (k : ℕ) : ContDiff ℝ ∞ (oscDir σ m θ k) :=
   (contDiff_oscPrim m θ k).comp (contDiff_apply ℝ ℝ σ)
 
+/-- `oscDir σ m θ k` is periodic. -/
 theorem isPeriodic_oscDir (σ : Fin d) (m : ℕ) (θ : ℝ) (k : ℕ) : IsPeriodic (oscDir σ m θ k) := by
   intro z x
   have h := ((oscPrim_periodic m θ k).int_mul (z σ)) (x σ)
   simp only [oscDir, latticePt, Pi.add_apply]
   simpa using h
 
+/-- If `m ≠ 0`, then the partial derivative of `oscDir σ m θ (k + 1)` in direction `σ` equals
+`oscDir σ m θ k`. -/
 theorem pd_oscDir_succ (hm : m ≠ 0) (k : ℕ) : pd σ (oscDir σ m θ (k + 1)) = oscDir σ m θ k := by
   funext x
   rw [show oscDir σ m θ (k + 1) = fun y => oscPrim m θ (k + 1) (y σ) from rfl,
     pd_comp_apply (hasDerivAt_oscPrim_succ hm k) σ σ x]
   simp [oscDir]
 
+/-- The partial derivative of `oscDir σ m θ k` in direction `σ` is given pointwise by `fun x => 2
+* Real.pi * m * oscDir σ m (θ + Real.pi / 2) k x`. -/
 theorem pd_oscDir_self (k : ℕ) :
     pd σ (oscDir σ m θ k) = fun x => 2 * Real.pi * m * oscDir σ m (θ + Real.pi / 2) k x := by
   funext x
@@ -190,12 +205,15 @@ theorem pd_oscDir_self (k : ℕ) :
     pd_comp_apply (hasDerivAt_oscPrim m θ k) σ σ x]
   simp [oscDir]
 
+/-- If `i ≠ σ`, then the partial derivative of `oscDir σ m θ k` in direction `i` vanishes. -/
 theorem pd_oscDir_of_ne {i : Fin d} (hi : i ≠ σ) (k : ℕ) : pd i (oscDir σ m θ k) = 0 := by
   funext x
   rw [show oscDir σ m θ k = fun y => oscPrim m θ k (y σ) from rfl,
     pd_comp_apply (hasDerivAt_oscPrim m θ k) i σ x]
   simp [Ne.symm hi]
 
+/-- If `m ≠ 0`, then the absolute value of `oscDir σ m θ k x` is bounded above by `((m : ℝ)⁻¹) ^
+k`. -/
 theorem abs_oscDir_le (hm : m ≠ 0) (k : ℕ) (x : Fin d → ℝ) :
     |oscDir σ m θ k x| ≤ ((m : ℝ)⁻¹) ^ k := abs_oscPrim_le hm k _
 
@@ -225,24 +243,31 @@ section pdIter
 
 variable {σ : Fin d} {f : (Fin d → ℝ) → ℝ}
 
+/-- `pdIter σ 0 f` equals `f`. -/
 theorem pdIter_zero (σ : Fin d) (f : (Fin d → ℝ) → ℝ) : pdIter σ 0 f = f := rfl
 
+/-- `pdIter σ (k + 1) f` equals the partial derivative of `pdIter σ k f` in direction `σ`. -/
 theorem pdIter_succ (σ : Fin d) (k : ℕ) (f : (Fin d → ℝ) → ℝ) :
     pdIter σ (k + 1) f = pd σ (pdIter σ k f) := Function.iterate_succ_apply' _ _ _
 
+/-- `pdIter σ (k + 1) f` equals `pdIter σ k (pd σ f)`. -/
 theorem pdIter_succ' (σ : Fin d) (k : ℕ) (f : (Fin d → ℝ) → ℝ) :
     pdIter σ (k + 1) f = pdIter σ k (pd σ f) := Function.iterate_succ_apply _ _ _
 
+/-- If `f` is smooth, then `pdIter σ k f` is smooth. -/
 theorem contDiff_pdIter (hf : ContDiff ℝ ∞ f) (k : ℕ) : ContDiff ℝ ∞ (pdIter σ k f) := by
   induction k with
   | zero => exact hf
   | succ k ih => rw [pdIter_succ]; exact contDiff_pd_smooth ih σ
 
+/-- If `f` is periodic, then `ConvexIntegration.pdIter σ k f` is periodic. -/
 theorem IsPeriodic.pdIter (hf : IsPeriodic f) (k : ℕ) : IsPeriodic (ConvexIntegration.pdIter σ k f) := by
   induction k with
   | zero => exact hf
   | succ k ih => rw [pdIter_succ]; exact ih.pd σ
 
+/-- If `F` is smooth and periodic, then the map `fun t => ConvexIntegration.pdIter σ k (F t)` is
+smooth and periodic. -/
 theorem _root_.ConvexIntegration.IsSmoothPeriodic.pdIter {F : ℝ → (Fin d → ℝ) → ℝ}
     (hF : IsSmoothPeriodic F) (σ : Fin d) (k : ℕ) :
     IsSmoothPeriodic fun t => ConvexIntegration.pdIter σ k (F t) := by
@@ -250,6 +275,8 @@ theorem _root_.ConvexIntegration.IsSmoothPeriodic.pdIter {F : ℝ → (Fin d →
   | zero => exact hF
   | succ k ih => simp_rw [pdIter_succ]; exact ih.pd σ
 
+/-- If `f` is twice continuously differentiable, then `pd i (pd j f) x` equals `fderiv ℝ (fderiv ℝ
+f) x (Pi.single i 1) (Pi.single j 1)`. -/
 theorem pd_pd_eq_fderiv_fderiv (hf : ContDiff ℝ 2 f) (i j : Fin d) (x : Fin d → ℝ) :
     pd i (pd j f) x = fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1) := by
   have hd : HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) x) x :=
@@ -266,6 +293,8 @@ theorem pd_comm (hf : ContDiff ℝ 2 f) (i j : Fin d) : pd i (pd j f) = pd j (pd
   rw [pd_pd_eq_fderiv_fderiv hf, pd_pd_eq_fderiv_fderiv hf]
   exact ContDiffAt.isSymmSndFDerivAt (hf.contDiffAt (x := x)) (by simp) _ _
 
+/-- If `f` is smooth, then the partial derivative of `pdIter σ k f` in direction `i` equals
+`pdIter σ k (pd i f)`. -/
 theorem pd_pdIter_comm (hf : ContDiff ℝ ∞ f) (i : Fin d) (k : ℕ) :
     pd i (pdIter σ k f) = pdIter σ k (pd i f) := by
   induction k with
@@ -274,6 +303,7 @@ theorem pd_pdIter_comm (hf : ContDiff ℝ ∞ f) (i : Fin d) (k : ℕ) :
     rw [pdIter_succ, pdIter_succ, ← ih,
       pd_comm ((contDiff_pdIter hf k).of_le (by norm_cast))]
 
+/-- If `f` is smooth and `g` is smooth, then `pdIter σ k` preserves addition. -/
 theorem pdIter_add {g : (Fin d → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (k : ℕ) :
     pdIter σ k (f + g) = pdIter σ k f + pdIter σ k g := by
   induction k with
@@ -350,6 +380,8 @@ noncomputable def dirAntidiv (σ : Fin d) (m : ℕ) (θ : ℝ) (N : ℕ) (f : (F
 
 /-! #### Auxiliary lemmas -/
 
+/-- If `g` is differentiable, then the partial derivative of `fun x => g x • v` in direction `i`
+is given pointwise by `fun x => pd i g x • v`. -/
 theorem pd_smul_const {g : (Fin d → ℝ) → ℝ} (hg : Differentiable ℝ g) (v : Fin d → ℝ) (i : Fin d) :
     pd i (fun x => g x • v) = fun x => pd i g x • v := by
   funext x
@@ -357,6 +389,8 @@ theorem pd_smul_const {g : (Fin d → ℝ) → ℝ} (hg : Differentiable ℝ g) 
   rw [fderiv_smul_const (hg x)]
   simp
 
+/-- The divergence of `fun x => g x • unitVec σ` equals the partial derivative of `g` in direction
+`σ`. -/
 theorem div_smul_unitVec {g : (Fin d → ℝ) → ℝ} (σ : Fin d) :
     div (fun x => g x • unitVec σ) = pd σ g := by
   funext x
@@ -369,6 +403,8 @@ theorem div_smul_unitVec {g : (Fin d → ℝ) → ℝ} (σ : Fin d) :
     rw [this, pd_const]; rfl
   · intro h; exact absurd (Finset.mem_univ σ) h
 
+/-- If `u` is differentiable and `v` is differentiable, then `pd i (fun y => c * u y * v y) x`
+equals `c * (pd i u x * v x + u x * pd i v x)`. -/
 theorem pd_const_mul_mul {u v : (Fin d → ℝ) → ℝ} (hu : Differentiable ℝ u)
     (hv : Differentiable ℝ v) (c : ℝ) (i : Fin d) (x : Fin d → ℝ) :
     pd i (fun y => c * u y * v y) x = c * (pd i u x * v x + u x * pd i v x) := by
@@ -376,6 +412,9 @@ theorem pd_const_mul_mul {u v : (Fin d → ℝ) → ℝ} (hu : Differentiable �
   rw [e, pd_const_smul (hu.mul hv), pd_mul hu hv]
   rfl
 
+/-- Assume `φ` is periodic, `φ` is continuous, `0 ≤ K`, and `∀ x, |φ x| ≤ K`. Then the $L^{p}$
+seminorm of `fun x => (-1 : ℝ) ^ k * u x * φ x` for `vol (Fin d)` is bounded above by
+`ENNReal.ofReal K * eLpNorm u p (vol (Fin d))`. -/
 theorem eLpNorm_sign_mul_le {u φ : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ) (hφc : Continuous φ)
     {K : ℝ} (hK0 : 0 ≤ K) (hK : ∀ x, |φ x| ≤ K) (k : ℕ) (p : ℝ≥0∞) :
     eLpNorm (fun x => (-1 : ℝ) ^ k * u x * φ x) p (vol (Fin d))
@@ -389,11 +428,15 @@ theorem eLpNorm_sign_mul_le {u φ : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic �
   rw [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
   exact hK x
 
+/-- If `m ≠ 0`, then the nonnegative extended-real value of `((m : ℝ)⁻¹) ^ k` equals `((m :
+ℝ≥0∞)⁻¹) ^ k`. -/
 theorem ofReal_inv_natCast_pow {m : ℕ} (hm : m ≠ 0) (k : ℕ) :
     ENNReal.ofReal (((m : ℝ)⁻¹) ^ k) = ((m : ℝ≥0∞)⁻¹) ^ k := by
   have : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero hm
   rw [ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_inv_of_pos this, ENNReal.ofReal_natCast]
 
+/-- The $L^{p}$ seminorm of `fun x => g x • unitVec σ` for `vol (Fin d)` is bounded above by the
+$L^{p}$ seminorm of `g` for `vol (Fin d)`. -/
 theorem eLpNorm_smul_unitVec_le (g : (Fin d → ℝ) → ℝ) (σ : Fin d) (p : ℝ≥0∞) :
     eLpNorm (fun x => g x • unitVec σ) p (vol (Fin d)) ≤ eLpNorm g p (vol (Fin d)) := by
   refine eLpNorm_mono fun x => ?_
@@ -403,6 +446,9 @@ theorem eLpNorm_smul_unitVec_le (g : (Fin d → ℝ) → ℝ) (σ : Fin d) (p : 
       rw [unitVec_apply]; split_ifs <;> simp
   exact mul_le_of_le_one_right (norm_nonneg _) this
 
+/-- Assume `u` is continuous, `v` is continuous, and `1 ≤ p`. Then the $L^{p}$ seminorm of `fun x
+=> u x + v x` for `vol (Fin d)` is bounded above by `eLpNorm u p (vol (Fin d)) + eLpNorm v p (vol
+(Fin d))`. -/
 theorem eLpNorm_fun_add_le {u v : (Fin d → ℝ) → ℝ} (hu : Continuous u) (hv : Continuous v)
     {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun x => u x + v x) p (vol (Fin d))
@@ -413,30 +459,41 @@ section dirAntidiv
 
 variable {σ : Fin d} {m : ℕ} {θ : ℝ} {N : ℕ} {f : (Fin d → ℝ) → ℝ}
 
+/-- If `f` is smooth, then the map `fun x => c * pdIter σ k f x * oscDir σ m θ j x` is smooth. -/
 theorem contDiff_dirTerm (hf : ContDiff ℝ ∞ f) (c : ℝ) (k j : ℕ) :
     ContDiff ℝ ∞ (fun x => c * pdIter σ k f x * oscDir σ m θ j x) :=
   (contDiff_const.mul (contDiff_pdIter hf k)).mul (contDiff_oscDir σ m θ j)
 
+/-- If `f` is periodic, then the map `fun x => c * pdIter σ k f x * oscDir σ m θ j x` is periodic.
+-/
 theorem isPeriodic_dirTerm (hf : IsPeriodic f) (c : ℝ) (k j : ℕ) :
     IsPeriodic (fun x => c * pdIter σ k f x * oscDir σ m θ j x) :=
   ((IsPeriodic.const c).mul (IsPeriodic.pdIter hf k)).mul (isPeriodic_oscDir σ m θ j)
 
+/-- If `f` is smooth, then `(fun x => ∑ k ∈ Finset.range N, (-1 : ℝ) ^ k * pdIter σ k f x * oscDir
+σ m θ (k + 1) x)` is smooth. -/
 theorem contDiff_dirSum (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (fun x => ∑ k ∈ Finset.range N,
       (-1 : ℝ) ^ k * pdIter σ k f x * oscDir σ m θ (k + 1) x) :=
   ContDiff.sum fun k _ => contDiff_dirTerm hf _ k (k + 1)
 
+/-- `dirAntidiv σ m θ N f` equals `(fun x => (∑ k ∈ Finset.range N, (-1 : ℝ) ^ k * pdIter σ k f x
+* oscDir σ m θ (k + 1) x) • unitVec σ) + antidiv (fun y => (-1 : ℝ) ^ N * pdIter σ N f y * oscDir
+σ m θ N y)`. -/
 theorem dirAntidiv_eq (σ : Fin d) (m : ℕ) (θ : ℝ) (N : ℕ) (f : (Fin d → ℝ) → ℝ) :
     dirAntidiv σ m θ N f
       = (fun x => (∑ k ∈ Finset.range N,
           (-1 : ℝ) ^ k * pdIter σ k f x * oscDir σ m θ (k + 1) x) • unitVec σ)
         + antidiv (fun y => (-1 : ℝ) ^ N * pdIter σ N f y * oscDir σ m θ N y) := rfl
 
+/-- If `f` is smooth, then `dirAntidiv σ m θ N f` is smooth. -/
 theorem contDiff_dirAntidiv (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (dirAntidiv σ m θ N f) := by
   rw [dirAntidiv_eq]
   exact ((contDiff_dirSum hf).smul contDiff_const).add
     (contDiff_antidiv_smooth (contDiff_dirTerm hf _ N N))
 
+/-- If `f` is periodic and `f` is smooth, then `ConvexIntegration.dirAntidiv σ m θ N f` is
+periodic. -/
 theorem IsPeriodic.dirAntidiv (hf : IsPeriodic f) (hfc : ContDiff ℝ ∞ f) :
     IsPeriodic (ConvexIntegration.dirAntidiv σ m θ N f) := by
   rw [dirAntidiv_eq]
@@ -446,6 +503,8 @@ theorem IsPeriodic.dirAntidiv (hf : IsPeriodic f) (hfc : ContDiff ℝ ∞ f) :
   exact (hS.comp' fun a => a • unitVec σ).add
     ((isPeriodic_dirTerm hf _ N N).antidiv (contDiff_dirTerm hfc _ N N).continuous)
 
+/-- If `F` is smooth and periodic, then the map `fun t => dirAntidiv σ m θ N (F t)` is smooth and
+periodic. -/
 theorem isSmoothPeriodic_dirAntidiv {F : ℝ → (Fin d → ℝ) → ℝ} (hF : IsSmoothPeriodic F) :
     IsSmoothPeriodic fun t => dirAntidiv σ m θ N (F t) := by
   have hT : ∀ (c : ℝ) (k j : ℕ), IsSmoothPeriodic fun t x =>

@@ -72,6 +72,7 @@ namespace HasFiniteMoments
 
 variable {f g : Vel d → ℝ}
 
+/-- If `f` has finite moments, then `f` is almost everywhere strongly measurable. -/
 theorem aestronglyMeasurable (hf : HasFiniteMoments f) : AEStronglyMeasurable f := by
   have hc : Continuous fun v : Vel d => (1 + ‖v‖ ^ 2)⁻¹ :=
     (continuous_const.add (continuous_norm.pow 2)).inv₀ fun v =>
@@ -92,24 +93,29 @@ theorem integrable_mul (hf : HasFiniteMoments f) {ψ : Vel d → ℝ}
         mul_le_mul_of_nonneg_left (hb v) (abs_nonneg _)
     _ = C * ((1 + ‖v‖ ^ 2) * |f v|) := by ring
 
+/-- The norm of `v` is bounded above by `1 + ‖v‖ ^ 2`. -/
 theorem norm_le_one_add_sq (v : Vel d) : ‖v‖ ≤ 1 + ‖v‖ ^ 2 := by
   nlinarith [sq_nonneg (‖v‖ - 1)]
 
+/-- If `f` has finite moments, then `f` is integrable. -/
 theorem integrable (hf : HasFiniteMoments f) : Integrable f := by
   simpa using hf.integrable_mul (ψ := fun _ => 1) aestronglyMeasurable_const
     (C := 1) fun v => by simp
 
+/-- If `f` has finite moments, then `fun v => f v * ‖v‖ ^ 2` is integrable. -/
 theorem integrable_mul_norm_sq (hf : HasFiniteMoments f) :
     Integrable fun v => f v * ‖v‖ ^ 2 :=
   hf.integrable_mul (continuous_norm.pow 2).aestronglyMeasurable (C := 1) fun v => by
     rw [abs_of_nonneg (by positivity)]; linarith
 
+/-- If `f` has finite moments, then `fun v => f v * ⟪a, v⟫` is integrable. -/
 theorem integrable_mul_inner (hf : HasFiniteMoments f) (a : Vel d) :
     Integrable fun v => f v * ⟪a, v⟫ :=
   hf.integrable_mul (continuous_const.inner continuous_id).aestronglyMeasurable (C := ‖a‖)
     fun v => (abs_real_inner_le_norm a v).trans
       (mul_le_mul_of_nonneg_left (norm_le_one_add_sq v) (norm_nonneg a))
 
+/-- If `f` has finite moments, then `fun v => f v • v` is integrable. -/
 theorem integrable_smul (hf : HasFiniteMoments f) : Integrable fun v => f v • v := by
   refine hf.norm.mono' (hf.aestronglyMeasurable.smul aestronglyMeasurable_id)
     (Filter.Eventually.of_forall fun v => ?_)
@@ -117,14 +123,19 @@ theorem integrable_smul (hf : HasFiniteMoments f) : Integrable fun v => f v • 
     abs_of_pos (by positivity : (0 : ℝ) < 1 + ‖v‖ ^ 2), mul_comm]
   exact mul_le_mul_of_nonneg_right (norm_le_one_add_sq v) (abs_nonneg _)
 
+/-- If `f` has finite moments and `g` has finite moments, then `fun v => f v + g v` has finite
+moments. -/
 theorem add (hf : HasFiniteMoments f) (hg : HasFiniteMoments g) :
     HasFiniteMoments fun v => f v + g v :=
   (Integrable.add hf hg).congr (Filter.Eventually.of_forall fun _ => (mul_add _ _ _).symm)
 
+/-- If `f` has finite moments and `g` has finite moments, then `fun v => f v - g v` has finite
+moments. -/
 theorem sub (hf : HasFiniteMoments f) (hg : HasFiniteMoments g) :
     HasFiniteMoments fun v => f v - g v :=
   (Integrable.sub hf hg).congr (Filter.Eventually.of_forall fun _ => (mul_sub _ _ _).symm)
 
+/-- If `f` has finite moments, then `fun v => c * f v` has finite moments. -/
 theorem const_mul (hf : HasFiniteMoments f) (c : ℝ) : HasFiniteMoments fun v => c * f v :=
   (Integrable.const_mul hf c).congr (Filter.Eventually.of_forall fun _ => by ring)
 
@@ -159,16 +170,21 @@ def localMaxwellian (f : Vel d → ℝ) : Vel d → ℝ :=
 
 variable {f : Vel d → ℝ}
 
+/-- If `0 < temperature f`, then `mass f` is nonzero. -/
 theorem mass_ne_zero_of_temperature_pos (h : 0 < temperature f) : mass f ≠ 0 := by
   intro h0; simp [temperature, h0] at h
 
+/-- If `0 < temperature f`, then `(d : ℝ)` is nonzero. -/
 theorem dim_ne_zero_of_temperature_pos (h : 0 < temperature f) : (d : ℝ) ≠ 0 := by
   intro h0; simp [temperature, h0] at h
 
+/-- If `mass f ≠ 0`, then `momentum f` equals `mass f • bulkVelocity f`. -/
 theorem momentum_eq_mass_smul_bulkVelocity (hρ : mass f ≠ 0) :
     momentum f = mass f • bulkVelocity f := by
   rw [bulkVelocity, smul_smul, mul_inv_cancel₀ hρ, one_smul]
 
+/-- If `0 < temperature f`, then `energy f` equals `mass f * (d * temperature f + ‖bulkVelocity f‖
+^ 2)`. -/
 theorem energy_eq_of_temperature_pos (hθ : 0 < temperature f) :
     energy f = mass f * (d * temperature f + ‖bulkVelocity f‖ ^ 2) := by
   have hρ := mass_ne_zero_of_temperature_pos hθ
@@ -249,11 +265,13 @@ section MaxwellianFields
 
 variable {ρ θ : ℝ} {u : Vel d}
 
+/-- If `ρ ≠ 0` and `0 < θ`, then `bulkVelocity (maxwellian ρ u θ)` equals `u`. -/
 theorem bulkVelocity_maxwellian (hρ : ρ ≠ 0) (hθ : 0 < θ) :
     bulkVelocity (maxwellian ρ u θ) = u := by
   rw [bulkVelocity, mass_maxwellian hθ, momentum_maxwellian hθ, smul_smul, inv_mul_cancel₀ hρ,
     one_smul]
 
+/-- Assume `ρ ≠ 0`, `d ≠ 0`, and `0 < θ`. Then `temperature (maxwellian ρ u θ)` equals `θ`. -/
 theorem temperature_maxwellian (hρ : ρ ≠ 0) (hd : d ≠ 0) (hθ : 0 < θ) :
     temperature (maxwellian ρ u θ) = θ := by
   have : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hd
@@ -272,8 +290,11 @@ end MaxwellianFields
 
 /-- Index set of the `d + 2` hydrodynamic modes: mass, the `d` momentum components, energy. -/
 inductive HydroIdx (d : ℕ) where
+  /-- The mass collision invariant. -/
   | mass
+  /-- The momentum invariant in coordinate `j`. -/
   | mom (j : Fin d)
+  /-- The kinetic energy collision invariant. -/
   | energy
   deriving DecidableEq
 
@@ -292,8 +313,10 @@ def equivSum : HydroIdx d ≃ Unit ⊕ Fin d ⊕ Unit where
   left_inv i := by cases i <;> rfl
   right_inv x := by rcases x with _ | j | _ <;> rfl
 
+/-- The mass, momentum, and energy indices form a finite type. -/
 instance : Fintype (HydroIdx d) := Fintype.ofEquiv _ equivSum.symm
 
+/-- `∑ i, f i` equals `f mass + ∑ j, f (mom j) + f energy`. -/
 theorem sum_eq {M : Type*} [AddCommMonoid M] (f : HydroIdx d → M) :
     ∑ i, f i = f mass + ∑ j, f (mom j) + f energy := by
   rw [← equivSum.symm.sum_comp]
@@ -311,6 +334,7 @@ def collisionMonomial : HydroIdx d → Vel d → ℝ
 def collisionInvariants (d : ℕ) : Submodule ℝ (Vel d → ℝ) :=
   Submodule.span ℝ (Set.range (collisionMonomial (d := d)))
 
+/-- `⟪b, v⟫` expands as the sum `∑ j, b j * v j`. -/
 theorem inner_eq_sum_mul (b v : Vel d) : ⟪b, v⟫ = ∑ j, b j * v j := by
   simp [PiLp.inner_apply, mul_comm]
 
@@ -345,6 +369,7 @@ theorem isCollisionInvariant_iff_mem {ψ : Vel d → ℝ} :
       obtain ⟨a, b, c, hx⟩ := hx
       exact ⟨r * a, r • b, r * c, fun v => by simp [hx, real_inner_smul_left]; ring⟩
 
+/-- `fun v => α + ⟪β, v - u⟫ + γ * ‖v - u‖ ^ 2` is a collision invariant. -/
 theorem isCollisionInvariant_quad (α : ℝ) (β : Vel d) (γ : ℝ) (u : Vel d) :
     IsCollisionInvariant fun v => α + ⟪β, v - u⟫ + γ * ‖v - u‖ ^ 2 :=
   ⟨α - ⟪β, u⟫ + γ * ‖u‖ ^ 2, β - (2 * γ) • u, γ, fun v => by
@@ -383,6 +408,8 @@ def hydroCoeffC (θ : ℝ) : HydroIdx d → ℝ
   | .mom _ => 0
   | .energy => (θ * √(2 * d))⁻¹
 
+/-- `hydroPoly u θ i v` equals `hydroCoeffA d i + ⟪hydroCoeffB θ i, v - u⟫ + hydroCoeffC θ i * ‖v
+- u‖ ^ 2`. -/
 theorem hydroPoly_eq (i : HydroIdx d) (v : Vel d) :
     hydroPoly u θ i v =
       hydroCoeffA d i + ⟪hydroCoeffB θ i, v - u⟫ + hydroCoeffC θ i * ‖v - u‖ ^ 2 := by
@@ -393,17 +420,22 @@ theorem hydroPoly_eq (i : HydroIdx d) (v : Vel d) :
       div_eq_inv_mul, EuclideanSpace.inner_single_left]
   | energy => simp only [hydroPoly, hydroCoeffA, hydroCoeffB, hydroCoeffC]; simp; ring
 
+/-- `hydroPoly u θ i` is given pointwise by `fun v => hydroCoeffA d i + ⟪hydroCoeffB θ i, v - u⟫ +
+hydroCoeffC θ i * ‖v - u‖ ^ 2`. -/
 theorem hydroPoly_fun_eq (i : HydroIdx d) :
     hydroPoly u θ i =
       fun v => hydroCoeffA d i + ⟪hydroCoeffB θ i, v - u⟫ + hydroCoeffC θ i * ‖v - u‖ ^ 2 :=
   funext (hydroPoly_eq i)
 
+/-- `hydroPoly u θ i` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_hydroPoly (i : HydroIdx d) : PolyGrowth (hydroPoly u θ i) := by
   rw [hydroPoly_fun_eq]; poly_growth
 
+/-- `hydroPoly u θ i` is continuous. -/
 theorem continuous_hydroPoly (i : HydroIdx d) : Continuous (hydroPoly u θ i) :=
   (polyGrowth_hydroPoly i).1
 
+/-- `hydroPoly u θ i` is a collision invariant. -/
 theorem isCollisionInvariant_hydroPoly (i : HydroIdx d) :
     IsCollisionInvariant (hydroPoly u θ i) := by
   rw [hydroPoly_fun_eq]; exact isCollisionInvariant_quad _ _ _ _
@@ -428,6 +460,8 @@ theorem abs_quad_le (α : ℝ) (β : Vel d) (γ : ℝ) (u v : Vel d) :
         abs_add_three _ _ _
     _ ≤ _ := by nlinarith
 
+/-- There exists `C` such that for every `v`, the absolute value of `hydroPoly u θ i v` is bounded
+above by `C * (1 + ‖v‖ ^ 2)`. -/
 theorem exists_abs_hydroPoly_le (i : HydroIdx d) :
     ∃ C, ∀ v, |hydroPoly u θ i v| ≤ C * (1 + ‖v‖ ^ 2) :=
   ⟨_, fun v => by rw [hydroPoly_eq]; exact abs_quad_le _ _ _ u v⟩
@@ -468,6 +502,7 @@ theorem integral_maxwellian_mul_quad_mul_quad (hθ : 0 < θ) (α : ℝ) (β : Ve
     ring
   all_goals maxwellian_integrable
 
+/-- If `0 < d`, then `√(2 * (d : ℝ)) ^ 2` equals `2 * d`. -/
 theorem sqrt_two_mul_sq (hd : 0 < d) : √(2 * (d : ℝ)) ^ 2 = 2 * d :=
   Real.sq_sqrt (by positivity)
 
@@ -583,9 +618,11 @@ theorem projM_eq (hρ : 0 < ρ) (hθ : 0 < θ) (g : Vel d → ℝ) :
   field_simp
   rw [hr]; ring
 
+/-- `projPoly ρ u θ g` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_projPoly (g : Vel d → ℝ) : PolyGrowth (projPoly ρ u θ g) :=
   PolyGrowth.sum _ fun i _ => (PolyGrowth.const _).mul (polyGrowth_hydroPoly i)
 
+/-- `projPoly ρ u θ g` is a collision invariant. -/
 theorem isCollisionInvariant_projPoly (g : Vel d → ℝ) :
     IsCollisionInvariant (projPoly ρ u θ g) := by
   rw [isCollisionInvariant_iff_mem]
@@ -600,6 +637,8 @@ theorem exists_projM_eq (hρ : 0 < ρ) (hθ : 0 < θ) (g : Vel d → ℝ) :
     ∃ ψ, IsCollisionInvariant ψ ∧ projM ρ u θ g = fun v => maxwellian ρ u θ v * ψ v :=
   ⟨_, isCollisionInvariant_projPoly g, projM_eq hρ hθ g⟩
 
+/-- Assume `0 < ρ`, `0 < θ`, and `P` is continuous and grows at most polynomially in velocity.
+Then `fun v => projM ρ u θ g v * P v` is integrable. -/
 theorem integrable_projM_mul (hρ : 0 < ρ) (hθ : 0 < θ) (g : Vel d → ℝ) {P : Vel d → ℝ}
     (hP : PolyGrowth P) : Integrable fun v => projM ρ u θ g v * P v := by
   rw [projM_eq hρ hθ]
@@ -607,6 +646,7 @@ theorem integrable_projM_mul (hρ : 0 < ρ) (hθ : 0 < θ) (g : Vel d → ℝ) {
     (ρ := ρ) (u := u) hθ
   exact this.congr (Filter.Eventually.of_forall fun v => by beta_reduce; ring)
 
+/-- If `0 < ρ` and `0 < θ`, then `projM ρ u θ g` has finite moments. -/
 theorem hasFiniteMoments_projM (hρ : 0 < ρ) (hθ : 0 < θ) (g : Vel d → ℝ) :
     HasFiniteMoments (projM ρ u θ g) := by
   rw [projM_eq hρ hθ]
@@ -776,6 +816,8 @@ variable {θ : ℝ} {u : Vel d}
 def macroBasis (u : Vel d) (θ : ℝ) (i : HydroIdx d) (v : Vel d) : ℝ :=
   hydroPoly u θ i v * √(maxwellian 1 u θ v)
 
+/-- If `0 < θ`, then `macroBasis u θ i v * macroBasis u θ j v` equals `maxwellian 1 u θ v *
+(hydroPoly u θ i v * hydroPoly u θ j v)`. -/
 theorem macroBasis_mul_macroBasis (hθ : 0 < θ) (i j : HydroIdx d) (v : Vel d) :
     macroBasis u θ i v * macroBasis u θ j v =
       maxwellian 1 u θ v * (hydroPoly u θ i v * hydroPoly u θ j v) := by
@@ -783,9 +825,11 @@ theorem macroBasis_mul_macroBasis (hθ : 0 < θ) (i j : HydroIdx d) (v : Vel d) 
   simp only [macroBasis]
   linear_combination hydroPoly u θ i v * hydroPoly u θ j v * h
 
+/-- `macroBasis u θ i` is continuous. -/
 theorem continuous_macroBasis (i : HydroIdx d) : Continuous (macroBasis u θ i) :=
   (continuous_hydroPoly i).mul continuous_maxwellian.sqrt
 
+/-- If `0 < θ`, then `fun v => macroBasis u θ i v * macroBasis u θ j v` is integrable. -/
 theorem integrable_macroBasis_mul_macroBasis (hθ : 0 < θ) (i j : HydroIdx d) :
     Integrable fun v => macroBasis u θ i v * macroBasis u θ j v := by
   simp_rw [macroBasis_mul_macroBasis hθ]
@@ -797,10 +841,13 @@ theorem integral_macroBasis_mul_macroBasis (hθ : 0 < θ) (hd : 0 < d) (i j : Hy
   simp_rw [macroBasis_mul_macroBasis hθ]
   exact integral_maxwellian_mul_hydroPoly_mul_hydroPoly hθ hd i j
 
+/-- If `0 < θ`, then `macroBasis u θ i` belongs to $L^2$. -/
 theorem memLp_macroBasis (hθ : 0 < θ) (i : HydroIdx d) : MemLp (macroBasis u θ i) 2 := by
   rw [memLp_two_iff_integrable_sq (continuous_macroBasis i).aestronglyMeasurable]
   simpa [sq] using integrable_macroBasis_mul_macroBasis (u := u) hθ i i
 
+/-- If `0 < θ` and `g` belongs to $L^2$, then `fun v => g v * macroBasis u θ i v` is integrable.
+-/
 theorem MemLp.integrable_mul_macroBasis (hθ : 0 < θ) {g : Vel d → ℝ} (hg : MemLp g 2)
     (i : HydroIdx d) : Integrable fun v => g v * macroBasis u θ i v :=
   hg.integrable_mul (memLp_macroBasis hθ i)
@@ -809,6 +856,8 @@ theorem MemLp.integrable_mul_macroBasis (hθ : 0 < θ) {g : Vel d → ℝ} (hg :
 def macroProj (u : Vel d) (θ : ℝ) (g : Vel d → ℝ) (v : Vel d) : ℝ :=
   ∑ i, (∫ w, g w * macroBasis u θ i w) * macroBasis u θ i v
 
+/-- If `∀ i, Integrable fun v => h v * macroBasis u θ i v`, then `∫ v, macroProj u θ g v * h v`
+expands as the sum `∑ i, (∫ w, g w * macroBasis u θ i w) * ∫ w, h w * macroBasis u θ i w`. -/
 theorem integral_macroProj_mul (g : Vel d → ℝ) {h : Vel d → ℝ}
     (hh : ∀ i, Integrable fun v => h v * macroBasis u θ i v) :
     ∫ v, macroProj u θ g v * h v =

@@ -71,11 +71,15 @@ theorem convExists (j : ℕ) {f : V → ℂ} (hf : MemLp f 2 volume) (x : V) :
       (p := 2) (r := 2) (by rw [ENNReal.inv_two_add_inv_two])
       ((FourierTransformInv.fourierInv (χ.blockSchwartz j)).memLp 2 volume) hf x)
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then `χ.blockFn j (fun y => f y + g y)` is given pointwise by `fun x => χ.blockFn j f x
++ χ.blockFn j g x`. -/
 theorem blockFn_add (j : ℕ) {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     χ.blockFn j (fun y => f y + g y) = fun x => χ.blockFn j f x + χ.blockFn j g x := by
   funext x
   exact (convExists χ j hf x).distrib_add (convExists χ j hg x)
 
+/-- `χ.blockFn j (fun y => c * f y)` is given pointwise by `fun x => c * χ.blockFn j f x`. -/
 theorem blockFn_const_mul (j : ℕ) (c : ℂ) (f : V → ℂ) :
     χ.blockFn j (fun y => c * f y) = fun x => c * χ.blockFn j f x := by
   funext x
@@ -85,6 +89,9 @@ theorem blockFn_const_mul (j : ℕ) (c : ℂ) (f : V → ℂ) :
   funext t
   ring
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then `χ.blockFn j (fun y => f y - g y)` is given pointwise by `fun x => χ.blockFn j f x
+- χ.blockFn j g x`. -/
 theorem blockFn_sub (j : ℕ) {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     χ.blockFn j (fun y => f y - g y) = fun x => χ.blockFn j f x - χ.blockFn j g x := by
   have hg' : MemLp (fun y => (-1 : ℂ) * g y) 2 volume := hg.const_mul _
@@ -92,6 +99,8 @@ theorem blockFn_sub (j : ℕ) {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : Me
   simp only [blockFn_const_mul] at e
   simpa only [neg_one_mul, ← sub_eq_add_neg] using e
 
+/-- If `∀ p, MemLp (f p) 2 volume`, then `χ.blockFn j (fun y => ∑ p ∈ s, f p y)` is given
+pointwise by `fun x => ∑ p ∈ s, χ.blockFn j (f p) x`. -/
 theorem blockFn_sum (j : ℕ) {ι : Type*} (s : Finset ι) {f : ι → V → ℂ}
     (hf : ∀ p, MemLp (f p) 2 volume) :
     χ.blockFn j (fun y => ∑ p ∈ s, f p y) = fun x => ∑ p ∈ s, χ.blockFn j (f p) x := by
@@ -100,6 +109,7 @@ theorem blockFn_sum (j : ℕ) {ι : Type*} (s : Finset ι) {f : ι → V → ℂ
     Finset.mul_sum]
   exact integral_finsetSum s fun p _ => convExists χ j (hf p) x
 
+/-- `χ.blockFn j f` equals `χ.blockFn j g`. -/
 theorem blockFn_congr (j : ℕ) {f g : V → ℂ} (h : f =ᵐ[volume] g) :
     χ.blockFn j f = χ.blockFn j g :=
   convolution_congr (L := ContinuousLinearMap.mul ℂ ℂ) EventuallyEq.rfl h
@@ -124,16 +134,23 @@ def blockLp (j : ℕ) : Lp ℂ 2 (volume : Measure V) →L[ℂ] Lp ℂ 2 (volume
       exact ENNReal.toReal_mono (ENNReal.mul_ne_top χ.blockConst_ne_top (Lp.eLpNorm_ne_top f))
         (χ.eLpNorm_blockFn_le j (Lp.memLp f))
 
+/-- `(blockLp χ j f : V → ℂ)` agrees with `χ.blockFn j f` almost everywhere with respect to
+`volume`. -/
 theorem coeFn_blockLp (j : ℕ) (f : Lp ℂ 2 (volume : Measure V)) :
     (blockLp χ j f : V → ℂ) =ᵐ[volume] χ.blockFn j f :=
   MemLp.coeFn_toLp (χ.memLp_blockFn j (Lp.memLp f))
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then `fun x => conj (f x) * g x` is integrable with respect to `volume`. -/
 theorem integrable_conj_mul {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     Integrable (fun x => conj (f x) * g x) volume := by
   refine (L2.integrable_inner (𝕜 := ℂ) (hf.toLp f) (hg.toLp g)).congr ?_
   filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x h1 h2
   rw [RCLike.inner_apply', h1, h2]
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then `∫ x, ‖f x‖ * ‖g x‖` is bounded above by `(eLpNorm f 2 volume).toReal * (eLpNorm g
+2 volume).toReal`. -/
 theorem integral_norm_mul_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     ∫ x, ‖f x‖ * ‖g x‖ ≤
       (eLpNorm f 2 volume).toReal * (eLpNorm g 2 volume).toReal := by
@@ -167,12 +184,16 @@ theorem norm_integral_conj_mul_le {f g : V → ℂ} (hf : MemLp f 2 volume)
   funext x
   rw [norm_mul, Complex.norm_conj]
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then `fun x => ‖f x‖ * ‖g x‖` is integrable with respect to `volume`. -/
 theorem integrable_norm_mul {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     Integrable (fun x => ‖f x‖ * ‖g x‖) volume :=
   (integrable_conj_mul hf hg).norm.congr (ae_of_all _ fun x => by
     simp only [norm_mul, Complex.norm_conj])
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The real Fréchet derivative of the real part of a conjugate product is the real part of its
+Leibniz derivative. -/
 theorem fderiv_re_conj_mul {f g : V → ℂ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
     (x e : V) :
     HasFDerivAt (fun y => (conj (f y) * g y).re)
@@ -274,22 +295,30 @@ theorem sym_ibp_le {ι : Type*} [Fintype ι] (M : ι → ι → V → ℝ) (h : 
 /-- The real `L²` pairing `Re ∫ f̄ g`. -/
 def l2Pair (f g : V → ℂ) : ℝ := (∫ x, conj (f x) * g x).re
 
+/-- Assume `f₁` belongs to $L^2$ with respect to `volume`, `f₂` belongs to $L^2$ with respect to
+`volume`, and `g` belongs to $L^2$ with respect to `volume`. Then `l2Pair (fun x => f₁ x + f₂ x)
+g` equals `l2Pair f₁ g + l2Pair f₂ g`. -/
 theorem l2Pair_add {f₁ f₂ g : V → ℂ} (hf₁ : MemLp f₁ 2 volume) (hf₂ : MemLp f₂ 2 volume)
     (hg : MemLp g 2 volume) : l2Pair (fun x => f₁ x + f₂ x) g = l2Pair f₁ g + l2Pair f₂ g := by
   simp only [l2Pair, map_add, add_mul]
   rw [integral_add (integrable_conj_mul hf₁ hg) (integrable_conj_mul hf₂ hg), Complex.add_re]
 
+/-- If `∀ p, MemLp (f p) 2 volume` and `g` belongs to $L^2$ with respect to `volume`, then `l2Pair
+(fun x => ∑ p ∈ s, f p x) g` expands as the sum `∑ p ∈ s, l2Pair (f p) g`. -/
 theorem l2Pair_sum {ι : Type*} (s : Finset ι) {f : ι → V → ℂ} {g : V → ℂ}
     (hf : ∀ p, MemLp (f p) 2 volume) (hg : MemLp g 2 volume) :
     l2Pair (fun x => ∑ p ∈ s, f p x) g = ∑ p ∈ s, l2Pair (f p) g := by
   simp only [l2Pair, map_sum, Finset.sum_mul]
   rw [integral_finsetSum s fun p _ => integrable_conj_mul (hf p) hg, Complex.re_sum]
 
+/-- `l2Pair (fun x => (c : ℂ) * f x) g` equals `c * l2Pair f g`. -/
 theorem l2Pair_ofReal_mul (c : ℝ) (f g : V → ℂ) :
     l2Pair (fun x => (c : ℂ) * f x) g = c * l2Pair f g := by
   simp only [l2Pair, map_mul, Complex.conj_ofReal, mul_assoc]
   rw [integral_const_mul, Complex.re_ofReal_mul]
 
+/-- If `fun x => conj ((M x : ℂ) * f x) * g x` is integrable with respect to `volume`, then
+`l2Pair (fun x => (M x : ℂ) * f x) g` is the integral `∫ x, M x * (conj (g x) * f x).re`. -/
 theorem l2Pair_real_mul {M : V → ℝ} {f g : V → ℂ}
     (hint : Integrable (fun x => conj ((M x : ℂ) * f x) * g x) volume) :
     l2Pair (fun x => (M x : ℂ) * f x) g = ∫ x, M x * (conj (g x) * f x).re := by
@@ -299,12 +328,18 @@ theorem l2Pair_real_mul {M : V → ℝ} {f g : V → ℂ}
   rw [mul_assoc, Complex.re_ofReal_mul, ← Complex.conj_re, map_mul, Complex.conj_conj,
     mul_comm (f x)]
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then the absolute value of `l2Pair f g` is bounded above by `(eLpNorm f 2 volume).toReal
+* (eLpNorm g 2 volume).toReal`. -/
 theorem abs_l2Pair_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     |l2Pair f g| ≤ (eLpNorm f 2 volume).toReal * (eLpNorm g 2 volume).toReal :=
   (Complex.abs_re_le_norm _).trans (norm_integral_conj_mul_le hf hg)
 
 /-! #### Continuity of the commutator norms -/
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then `(eLpNorm (fun x => f x - g x) 2 volume).toReal` is bounded above by `(eLpNorm f 2
+volume).toReal + (eLpNorm g 2 volume).toReal`. -/
 theorem toReal_eLpNorm_sub_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     (eLpNorm (fun x => f x - g x) 2 volume).toReal ≤
       (eLpNorm f 2 volume).toReal + (eLpNorm g 2 volume).toReal := by
@@ -312,6 +347,9 @@ theorem toReal_eLpNorm_sub_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : Me
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hf.eLpNorm_ne_top, hg.eLpNorm_ne_top⟩)
     (eLpNorm_sub_le hf.1 hg.1 (by norm_num))
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then `(eLpNorm (fun x => f x + g x) 2 volume).toReal` is bounded above by `(eLpNorm f 2
+volume).toReal + (eLpNorm g 2 volume).toReal`. -/
 theorem toReal_eLpNorm_add_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     (eLpNorm (fun x => f x + g x) 2 volume).toReal ≤
       (eLpNorm f 2 volume).toReal + (eLpNorm g 2 volume).toReal := by
@@ -319,12 +357,19 @@ theorem toReal_eLpNorm_add_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : Me
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hf.eLpNorm_ne_top, hg.eLpNorm_ne_top⟩)
     (eLpNorm_add_le hf.1 hg.1 (by norm_num))
 
+/-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
+`volume`, then the absolute value of `(eLpNorm f 2 volume).toReal - (eLpNorm g 2 volume).toReal`
+is bounded above by `(eLpNorm (fun x => f x - g x) 2 volume).toReal`. -/
 theorem abs_toReal_eLpNorm_sub_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     |(eLpNorm f 2 volume).toReal - (eLpNorm g 2 volume).toReal| ≤
       (eLpNorm (fun x => f x - g x) 2 volume).toReal := by
   have h := abs_norm_sub_norm_le (hf.toLp f) (hg.toLp g)
   rwa [← MemLp.toLp_sub, Lp.norm_toLp, Lp.norm_toLp, Lp.norm_toLp] at h
 
+/-- Assume `b` is almost everywhere strongly measurable with respect to `volume`, `0 ≤ β`, `∀ x,
+‖b x‖ ≤ β`, and `g` belongs to $L^2$ with respect to `volume`. Then the map `fun x => b x * g x`
+belongs to $L^2$ with respect to `volume` and `(eLpNorm (fun x => b x * g x) 2 volume).toReal` is
+bounded above by `β * (eLpNorm g 2 volume).toReal`. -/
 theorem toReal_eLpNorm_mul_le {b g : V → ℂ} (hb : AEStronglyMeasurable b volume) {β : ℝ}
     (hβ : 0 ≤ β) (hbβ : ∀ x, ‖b x‖ ≤ β) (hg : MemLp g 2 volume) :
     MemLp (fun x => b x * g x) 2 volume ∧
@@ -337,6 +382,8 @@ theorem toReal_eLpNorm_mul_le {b g : V → ℂ} (hb : AEStronglyMeasurable b vol
   rw [← ENNReal.toReal_ofReal hβ, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg.eLpNorm_ne_top) h
 
+/-- If `g` belongs to $L^2$ with respect to `volume`, then `(eLpNorm (χ.blockFn j g) 2
+volume).toReal` is bounded above by `χ.blockConst.toReal * (eLpNorm g 2 volume).toReal`. -/
 theorem toReal_eLpNorm_blockFn_le (j : ℕ) {g : V → ℂ} (hg : MemLp g 2 volume) :
     (eLpNorm (χ.blockFn j g) 2 volume).toReal ≤
       χ.blockConst.toReal * (eLpNorm g 2 volume).toReal := by
@@ -348,6 +395,8 @@ theorem toReal_eLpNorm_blockFn_le (j : ℕ) {g : V → ℂ} (hg : MemLp g 2 volu
 def commFn (j : ℕ) (b g : V → ℂ) : V → ℂ :=
   fun x => χ.blockFn j (fun y => b y * g y) x - b x * χ.blockFn j g x
 
+/-- The $L^2$ norm of the frequency-block commutator is bounded by twice the block constant times
+the coefficient bound and the input norm. -/
 theorem commFn_le (j : ℕ) {b g : V → ℂ} (hb : AEStronglyMeasurable b volume) {β : ℝ}
     (hβ : 0 ≤ β) (hbβ : ∀ x, ‖b x‖ ≤ β) (hg : MemLp g 2 volume) :
     MemLp (commFn χ j b g) 2 volume ∧ (eLpNorm (commFn χ j b g) 2 volume).toReal ≤
@@ -408,10 +457,14 @@ def reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
     (F : BesselPotentialSpace (Sp n) ℂ r 2) : Sp n → ℂ :=
   fun x => ((toZeroAtInfty ℂ hF F x).re : ℂ)
 
+/-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * r`, then `reFn hF F` is continuous. -/
 theorem continuous_reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
     (F : BesselPotentialSpace (Sp n) ℂ r 2) : Continuous (reFn hF F) :=
   Complex.continuous_ofReal.comp (Complex.continuous_re.comp (toZeroAtInfty ℂ hF F).continuous)
 
+/-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * r`, then `reFn hF F` belongs to $L^2$ with respect to
+`volume` and the $L^2$ seminorm of `reFn hF F` for `volume` is bounded above by the nonnegative
+extended-real value of `‖F‖`. -/
 theorem memLp_reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
     (F : BesselPotentialSpace (Sp n) ℂ r 2) :
     MemLp (reFn hF F) 2 volume ∧ eLpNorm (reFn hF F) 2 volume ≤ ENNReal.ofReal ‖F‖ := by
@@ -429,25 +482,35 @@ theorem memLp_reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
         rw [← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal (norm_toL2_le _ F)
 
+/-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * r`, then the norm of `reFn hF F x` is bounded above by
+`(sobolevEmbeddingConst (Sp n) r).toReal * ‖F‖`. -/
 theorem norm_reFn_le {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
     (F : BesselPotentialSpace (Sp n) ℂ r 2) (x : Sp n) :
     ‖reFn hF F x‖ ≤ (sobolevEmbeddingConst (Sp n) r).toReal * ‖F‖ := by
   simp only [reFn, Complex.norm_real, Real.norm_eq_abs]
   exact (Complex.abs_re_le_norm _).trans (norm_fourierInv_fourierRep_le hF F x)
 
+/-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * r`, then `reFn hF` preserves subtraction. -/
 theorem reFn_sub {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
     (F G : BesselPotentialSpace (Sp n) ℂ r 2) :
     reFn hF (F - G) = fun x => reFn hF F x - reFn hF G x := by
   funext x
   simp [reFn]
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `compFn hs v i` equals `reFn (finrank_lt (n := n)
+(half_lt_of_half_add_one_lt hs)) (component i v)`. -/
 theorem compFn_eq (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     compFn hs v i = reFn (finrank_lt (n := n) (half_lt_of_half_add_one_lt hs)) (component i v) := rfl
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `(Module.finrank ℝ (Sp n) : ℝ)` is strictly less than `2 * (s -
+1)`. -/
 theorem finrank_lt_sub (hs : (n : ℝ) / 2 + 1 < s) :
     (Module.finrank ℝ (Sp n) : ℝ) < 2 * (s - 1) :=
   finrank_lt (n := n) (r := s - 1) (by linarith)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the Fréchet derivative of `compFn hs v i` at `x` is
+`(Complex.ofRealCLM.comp Complex.reCLM).comp (fderiv ℝ (toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n
+:= n) (half_lt_of_half_add_one_lt hs)) (component i v)) x)`. -/
 theorem hasFDerivAt_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m)
     (x : Sp n) :
     HasFDerivAt (compFn hs v i) ((Complex.ofRealCLM.comp Complex.reCLM).comp
@@ -457,6 +520,8 @@ theorem hasFDerivAt_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : 
     x).hasFDerivAt
   exact (Complex.ofRealCLM.comp Complex.reCLM).hasFDerivAt.comp x hf
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `fderiv ℝ (compFn hs v i) x e` equals `reFn (finrank_lt_sub hs)
+(lineDerivCLM ℂ e (component i v)) x`. -/
 theorem fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m)
     (x e : Sp n) :
     fderiv ℝ (compFn hs v i) x e =
@@ -465,6 +530,7 @@ theorem fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m
   simp only [ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply, Complex.reCLM_apply, reFn]
   rw [fderiv_toZeroAtInfty (E := Sp n) (finrank_lt_sub (n := n) hs)]
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `compFn hs v i` is continuously differentiable. -/
 theorem contDiff_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     ContDiff ℝ 1 (compFn hs v i) :=
   (Complex.ofRealCLM.comp Complex.reCLM).contDiff.comp (contDiff_toZeroAtInfty_one hs _)
@@ -487,6 +553,8 @@ def blockPw (χ : Besov.Cutoff (Sp n)) (j : ℕ) {r : ℝ} (hr : (n : ℝ) / 2 <
   ((blockLp χ j).restrictScalars ℝ).comp (reLp.comp
     (((toL2 ℂ (nonneg_of_finrank_lt (finrank_lt (n := n) hr))).comp (component i)).restrictScalars ℝ))
 
+/-- If `(n : ℝ) / 2 < r`, then `(blockPw χ j hr i G : Sp n → ℂ)` agrees with `χ.blockFn j (reFn
+(finrank_lt (n := n) hr) (component i G))` almost everywhere with respect to `volume`. -/
 theorem coeFn_blockPw (χ : Besov.Cutoff (Sp n)) (j : ℕ) {r : ℝ} (hr : (n : ℝ) / 2 < r)
     (i : Fin m) (G : 𝐇[n, m] r) :
     (blockPw χ j hr i G : Sp n → ℂ) =ᵐ[volume]
@@ -498,12 +566,17 @@ theorem coeFn_blockPw (χ : Besov.Cutoff (Sp n)) (j : ℕ) {r : ℝ} (hr : (n : 
   rw [← hx]
   rfl
 
+/-- If `(n : ℝ) / 2 < r`, then the norm of `blockPw χ j hr i G` equals `(eLpNorm (χ.blockFn j
+(reFn (finrank_lt (n := n) hr) (component i G))) 2 volume).toReal`. -/
 theorem norm_blockPw (χ : Besov.Cutoff (Sp n)) (j : ℕ) {r : ℝ} (hr : (n : ℝ) / 2 < r)
     (i : Fin m) (G : 𝐇[n, m] r) :
     ‖blockPw χ j hr i G‖ =
       (eLpNorm (χ.blockFn j (reFn (finrank_lt (n := n) hr) (component i G))) 2 volume).toReal := by
   rw [Lp.norm_def, eLpNorm_congr_ae (coeFn_blockPw χ j hr i G)]
 
+/-- If `(n : ℝ) / 2 < r` and `(n : ℝ) / 2 < r'`, then `inner ℂ (blockPw χ j hr i G) (blockPw χ j
+hr' i G')` is the integral `∫ x, conj (χ.blockFn j (reFn (finrank_lt (n := n) hr) (component i G))
+x) * χ.blockFn j (reFn (finrank_lt (n := n) hr') (component i G')) x`. -/
 theorem inner_blockPw (χ : Besov.Cutoff (Sp n)) (j : ℕ) {r r' : ℝ} (hr : (n : ℝ) / 2 < r)
     (hr' : (n : ℝ) / 2 < r') (i : Fin m) (G : 𝐇[n, m] r) (G' : 𝐇[n, m] r') :
     inner ℂ (blockPw χ j hr i G) (blockPw χ j hr' i G') =
@@ -514,6 +587,8 @@ theorem inner_blockPw (χ : Besov.Cutoff (Sp n)) (j : ℕ) {r r' : ℝ} (hr : (n
   filter_upwards [coeFn_blockPw χ j hr i G, coeFn_blockPw χ j hr' i G'] with x h1 h2
   rw [RCLike.inner_apply', h1, h2]
 
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `(n : ℝ) / 2 < t`, and `t ≤ s`. Then `reFn (finrank_lt (n := n)
+ht) (component i (inclusion _ h v))` equals `compFn hs v i`. -/
 theorem reFn_incl (hs : (n : ℝ) / 2 + 1 < s) {t : ℝ} (ht : (n : ℝ) / 2 < t) (h : t ≤ s)
     (v : 𝐇[n, m] s) (i : Fin m) :
     reFn (finrank_lt (n := n) ht) (component i (inclusion _ h v)) = compFn hs v i := by
@@ -521,6 +596,9 @@ theorem reFn_incl (hs : (n : ℝ) / 2 + 1 < s) {t : ℝ} (ht : (n : ℝ) / 2 < t
   rw [pointwise_incl ht (half_lt_of_half_add_one_lt hs) h]
   rfl
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `(n : ℝ) / 2 < s - 1`, then `reFn (finrank_lt (n := n) hr)
+(component i (drift a hs v v))` is given pointwise by `fun x => (classicalOp a (pointwise n m
+(half_lt_of_half_add_one_lt hs) (v : 𝐇[n, m] s)) x i : ℂ)`. -/
 theorem reFn_drift (a : AffineCoeff n m) (hs : (n : ℝ) / 2 + 1 < s) (hr : (n : ℝ) / 2 < s - 1)
     (v : 𝐇ᵣ[n, m] s) (i : Fin m) :
     reFn (finrank_lt (n := n) hr) (component i (drift a hs v v)) =
@@ -557,23 +635,32 @@ section Core
 variable {n m : ℕ} {s : ℝ} (a : AffineCoeff n m) (χ : Besov.Cutoff (Sp n))
   (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s)
 
+/-- `compFn hs v i` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_compFn (i : Fin m) : MemLp (compFn hs v i) 2 volume := (memLp_reFn _ _).1
 
+/-- The norm of `compFn hs v i x` is bounded above by `(sobolevEmbeddingConst (Sp n) s).toReal *
+‖v‖`. -/
 theorem norm_compFn_le (i : Fin m) (x : Sp n) :
     ‖compFn hs v i x‖ ≤ (sobolevEmbeddingConst (Sp n) s).toReal * ‖v‖ :=
   (norm_reFn_le _ _ x).trans
     (mul_le_mul_of_nonneg_left (norm_component_le v i) ENNReal.toReal_nonneg)
 
+/-- The map `fun y => fderiv ℝ (compFn hs v l) y (ek k)` belongs to $L^2$ with respect to
+`volume`. -/
 theorem memLp_dcompFn (k : Fin n) (l : Fin m) :
     MemLp (fun y => fderiv ℝ (compFn hs v l) y (ek k)) 2 volume := by
   simp only [fderiv_compFn]
   exact (memLp_reFn _ _).1
 
+/-- `χ.blockFn j (fun y => fderiv ℝ (compFn hs v l) y (ek k))` is given pointwise by `fun x =>
+fderiv ℝ (χ.blockFn j (compFn hs v l)) x (ek k)`. -/
 theorem blockFn_dcompFn (j : ℕ) (k : Fin n) (l : Fin m) :
     χ.blockFn j (fun y => fderiv ℝ (compFn hs v l) y (ek k)) =
       fun x => fderiv ℝ (χ.blockFn j (compFn hs v l)) x (ek k) :=
   χ.blockFn_fderiv j _ (contDiff_compFn hs v l) (memLp_compFn hs v l) (memLp_dcompFn hs v k l)
 
+/-- If `g` belongs to $L^2$ with respect to `volume`, then the map `fun y => compFn hs v i y * g
+y` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_compFn_mul {g : Sp n → ℂ} (hg : MemLp g 2 volume) (i : Fin m) :
     MemLp (fun y => compFn hs v i y * g y) 2 volume :=
   hg.of_le_mul (c := (sobolevEmbeddingConst (Sp n) s).toReal * ‖v‖)
@@ -582,6 +669,8 @@ theorem memLp_compFn_mul {g : Sp n → ℂ} (hg : MemLp g 2 volume) (i : Fin m) 
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_right (norm_compFn_le hs v i x) (norm_nonneg _))
 
+/-- `fderiv ℝ (compFn hs v l) y e` equals `((fderiv ℝ (fun y => pointwise n m
+(half_lt_of_half_add_one_lt hs) v y l) y e : ℝ) : ℂ)`. -/
 theorem fderiv_compFn_ofReal (l : Fin m) (y e : Sp n) :
     fderiv ℝ (compFn hs v l) y e =
       ((fderiv ℝ (fun y => pointwise n m (half_lt_of_half_add_one_lt hs) v y l) y e : ℝ) : ℂ) := by
@@ -661,13 +750,18 @@ theorem blockFn_classicalOp_split (j : ℕ) (i : Fin m) (x : Sp n) :
   simp only [compFn]
   ring
 
+/-- `a.eval k u i l` equals `a.A0 k i l + ∑ j', u j' * a.A1 k j' i l`. -/
 theorem eval_apply (k : Fin n) (u : Fin m → ℝ) (i l : Fin m) :
     a.eval k u i l = a.A0 k i l + ∑ j', u j' * a.A1 k j' i l := by
   simp [AffineCoeff.eval, Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply]
 
+/-- `a.eval k u` is symmetric in its last two arguments. -/
 theorem eval_symm (k : Fin n) (u : Fin m → ℝ) (i l : Fin m) : a.eval k u i l = a.eval k u l i := by
   simp only [eval_apply, (a.symm0 k).apply, fun j' => (a.symm1 k j').apply l i]
 
+/-- The Fréchet derivative of `fun y => a.eval k (pointwise n m (half_lt_of_half_add_one_lt hs) v
+y) i l` at `x` is `(∑ j', a.A1 k j' i l • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m
+=> ℝ) j').comp (fderiv ℝ (pointwise n m (half_lt_of_half_add_one_lt hs) v) x)))`. -/
 theorem hasFDerivAt_eval (k : Fin n) (i l : Fin m) (x : Sp n) :
     HasFDerivAt (fun y => a.eval k (pointwise n m (half_lt_of_half_add_one_lt hs) v y) i l)
       (∑ j', a.A1 k j' i l • ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ)
@@ -678,6 +772,9 @@ theorem hasFDerivAt_eval (k : Fin n) (i l : Fin m) (x : Sp n) :
   exact ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j').hasFDerivAt.comp x
     hU).mul_const _
 
+/-- The absolute value of `fderiv ℝ (fun y => a.eval k (pointwise n m (half_lt_of_half_add_one_lt
+hs) v y) i l) x (ek k)` is bounded above by `(∑ j', |a.A1 k j' i l|) * ‖fderiv ℝ (pointwise n m
+(half_lt_of_half_add_one_lt hs) v) x‖`. -/
 theorem abs_fderiv_eval_le (k : Fin n) (i l : Fin m) (x : Sp n) :
     |fderiv ℝ (fun y => a.eval k (pointwise n m (half_lt_of_half_add_one_lt hs) v y) i l) x (ek k)|
       ≤ (∑ j', |a.A1 k j' i l|) *
@@ -695,6 +792,9 @@ theorem abs_fderiv_eval_le (k : Fin n) (i l : Fin m) (x : Sp n) :
         ContinuousLinearMap.le_opNorm _ _
     _ = _ := by simp [ek]
 
+/-- The absolute value of `a.eval k (pointwise n m (half_lt_of_half_add_one_lt hs) v x) i l` is
+bounded above by `|a.A0 k i l| + ∑ j', (sobolevEmbeddingConst (Sp n) s).toReal * ‖v‖ * |a.A1 k j'
+i l|`. -/
 theorem abs_eval_le (k : Fin n) (i l : Fin m) (x : Sp n) :
     |a.eval k (pointwise n m (half_lt_of_half_add_one_lt hs) v x) i l| ≤
       |a.A0 k i l| + ∑ j', (sobolevEmbeddingConst (Sp n) s).toReal * ‖v‖ * |a.A1 k j' i l| := by
@@ -709,10 +809,13 @@ theorem abs_eval_le (k : Fin n) (i l : Fin m) (x : Sp n) :
 /-- The constant `Σ_{k,i,l,j'} |Aʲ'ₖᵢₗ|`. -/
 def coefC : ℝ := ∑ k, ∑ i, ∑ l, ∑ j', |a.A1 k j' i l|
 
+/-- `coefC a` is nonnegative. -/
 theorem coefC_nonneg : 0 ≤ coefC a :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
     Finset.sum_nonneg fun _ _ => abs_nonneg _
 
+/-- `(eLpNorm (χ.blockFn j (compFn hs v i)) 2 volume).toReal` is bounded above by the square root
+of `blockEnergy χ hs j v`. -/
 theorem toReal_eLpNorm_le_sqrt (j : ℕ) (i : Fin m) :
     (eLpNorm (χ.blockFn j (compFn hs v i)) 2 volume).toReal ≤
       Real.sqrt (blockEnergy χ hs j v) := by
@@ -852,15 +955,20 @@ theorem core_le (j : ℕ) (hlip : lipNorm hs v ≠ ⊤) :
   rw [Finset.sum_congr rfl fun i _ => hsplit i, Finset.sum_add_distrib]
   linarith
 
+/-- `compFn hs v i x - compFn hs v' i x` equals `compFn hs (v - v') i x`. -/
 theorem compFn_sub (v' : 𝐇[n, m] s) (i : Fin m) (x : Sp n) :
     compFn hs v i x - compFn hs v' i x = compFn hs (v - v') i x := by
   simp only [compFn_eq, map_sub, reFn_sub]
 
+/-- `fderiv ℝ (compFn hs v l) y (ek k) - fderiv ℝ (compFn hs v' l) y (ek k)` equals `fderiv ℝ
+(compFn hs (v - v') l) y (ek k)`. -/
 theorem dcompFn_sub (v' : 𝐇[n, m] s) (k : Fin n) (l : Fin m) (y : Sp n) :
     fderiv ℝ (compFn hs v l) y (ek k) - fderiv ℝ (compFn hs v' l) y (ek k) =
       fderiv ℝ (compFn hs (v - v') l) y (ek k) := by
   simp only [fderiv_compFn, map_sub, reFn_sub]
 
+/-- `(eLpNorm (fun y => fderiv ℝ (compFn hs v l) y (ek k)) 2 volume).toReal` is bounded above by
+`2 * Real.pi * ‖v‖`. -/
 theorem toReal_eLpNorm_dcompFn_le (k : Fin n) (l : Fin m) :
     (eLpNorm (fun y => fderiv ℝ (compFn hs v l) y (ek k)) 2 volume).toReal ≤
       2 * Real.pi * ‖v‖ := by
@@ -917,6 +1025,7 @@ theorem continuous_commNorm (j : ℕ) (k : Fin n) (j' l : Fin m) :
   rw [Real.dist_eq]
   exact hb v
 
+/-- `fun v : 𝐇[n, m] s => blockComm a χ hs j v` is continuous. -/
 theorem continuous_blockComm (j : ℕ) :
     Continuous fun v : 𝐇[n, m] s => blockComm a χ hs j v :=
   continuous_finsetSum _ fun k _ => continuous_finsetSum _ fun j' _ =>

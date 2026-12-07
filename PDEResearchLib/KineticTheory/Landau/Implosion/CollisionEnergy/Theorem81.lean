@@ -25,6 +25,7 @@ open PDEResLib (bracket bracket_pos bracket_rpow_split continuous_bracket one_le
 
 variable {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
 namespace T81
@@ -39,6 +40,8 @@ variable (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTrilinear γ) (B 
 /-! #### The pointwise-in-`X` estimate (8.5) -/
 
 omit hγ hc ht B Wt in
+/-- If `η' ≤ η` and `f` belongs to the phase regularity class of spatial weight exponent `η`, then
+`f` belongs to the phase regularity class of spatial weight exponent `η'`. -/
 theorem isPhaseRegular_mono {η η' : ℝ} (h : η' ≤ η) {f : PhaseFn} (hf : IsPhaseRegular η f) :
     IsPhaseRegular η' f := by
   refine ⟨hf.1, fun α β m => lt_of_le_of_lt (lintegral_mono fun X => lintegral_mono fun V =>
@@ -50,6 +53,8 @@ theorem isPhaseRegular_mono {η η' : ℝ} (h : η' ≤ η) {f : PhaseFn} (hf : 
   have h2 : 0 ≤ bracket V ^ m := pow_nonneg (bracket_pos V).le m
   gcongr
 
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η`, then `B'.Dab Wt s
+α β g X` is a Schwartz function. -/
 theorem isSchwartzFn_Dab_slice {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (B' : Background)
     (s : ℝ) (α β : MI) (X : Vel 3) : IsSchwartzFn (B'.Dab Wt s α β g X) := by
   have hL := L55.locDecay_of_phaseRegular hg
@@ -174,6 +179,7 @@ theorem lintegral_ofReal_le_mul_sqrt_mul_sqrt {F1 F2 Z : Vel 3 → ℝ} (h1 : �
 
 
 omit hγ hc ht B in
+/-- If `g` is jointly smooth, then `B'.Dab Wt s α β g` is jointly smooth. -/
 theorem sm_Dab (B' : Background) (s : ℝ) {g : PhaseFn} (hg : Sm g) (α β : MI) :
     Sm (B'.Dab Wt s α β g) := by
   have e : B'.Dab Wt s α β g = (fun X (_ : Vel 3) => Wt.φ X ^ α.abs * B'.Cs s X ^ β.abs) *
@@ -185,6 +191,8 @@ theorem sm_Dab (B' : Background) (s : ℝ) {g : PhaseFn} (hg : Sm g) (α β : MI
 
 omit hc ht B Wt in
 include hγ in
+/-- If `G X` is a Schwartz function, then `sigmaLocSq γ (B'.Cs s X) (B'.Ubar X) (G X)` is finite.
+-/
 theorem sigmaLocSq_slice_ne_top (B' : Background) (s : ℝ) {G : PhaseFn} (X : Vel 3)
     (hG : IsSchwartzFn (G X)) : sigmaLocSq γ (B'.Cs s X) (B'.Ubar X) (G X) ≠ ⊤ := by
   have h := landauDissNormSq_lt_top hγ (isSchwartzFn_ref hG (B'.Cs_pos s X).ne' (B'.Ubar X))
@@ -205,6 +213,8 @@ theorem lintegral_sigma_sq (B' : Background) (s η : ℝ) {G : PhaseFn}
   congr 2; push_cast; ring_nf
 
 omit hγ hc ht B in
+/-- If `∀ X, l2NormSq (F X) ≠ ⊤`, then `(∫⁻ X, ENNReal.ofReal ((bracket X ^ (η / 2) * l2Norm (F
+X)) ^ 2))` equals `YNormSq η F`. -/
 theorem lintegral_l2_sq (η : ℝ) {F : PhaseFn} (hF : ∀ X, l2NormSq (F X) ≠ ⊤) :
     (∫⁻ X, ENNReal.ofReal ((bracket X ^ (η / 2) * l2Norm (F X)) ^ 2)) = YNormSq η F := by
   unfold YNormSq
@@ -216,6 +226,8 @@ theorem lintegral_l2_sq (η : ℝ) {F : PhaseFn} (hF : ∀ X, l2NormSq (F X) ≠
   congr 2; push_cast; ring_nf
 
 omit B in
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η` and `0 ≤ s`, then
+`B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s q.1 q.2 g)` is finite. -/
 theorem YLam_single_ne_top {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (B' : Background)
     {s : ℝ} (hs : 0 ≤ s) (q : MI × MI) :
     B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s q.1 q.2 g) ≠ ⊤ := by
@@ -234,6 +246,8 @@ theorem YLam_single_ne_top {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (
         rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal h1
 
 omit hγ hc ht in
+/-- Assume `f` belongs to the phase regularity class of spatial weight exponent `η`, `0 ≤ s`, and
+`B.Sibling B'`. Then `YNormSq η (B'.Dab Wt s q.1 q.2 f)` is finite. -/
 theorem Y_single_ne_top {η : ℝ} {f : PhaseFn} (hf : IsPhaseRegular η f) (B' : Background)
     (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (q : MI × MI) :
     YNormSq η (B'.Dab Wt s q.1 q.2 f) ≠ ⊤ := by
@@ -435,6 +449,10 @@ theorem abs_integral_le_of_pointwise {F : Vel 3 → ℝ} {ι : Type*} (S : Finse
 
 omit hc ht B in
 include hγ in
+/-- Assume `f` is jointly smooth, `g` is jointly smooth, and `h` is jointly smooth. Then the map
+`fun X => bracket X ^ η * ((B'.Cs s X)⁻¹ ^ 3 * l2Norm (B'.Dab Wt s a.1 a.2 f X) * sigmaLoc γ
+(B'.Cs s X) (B'.Ubar X) (B'.Dab Wt s b.1 b.2 g X) * sigmaLoc γ (B'.Cs s X) (B'.Ubar X) (B'.Dab Wt
+s p.1 p.2 h X))` is measurable. -/
 theorem measurable_Zterm (B' : Background) (s η : ℝ) {f g h : PhaseFn} (hf : Sm f) (hg : Sm g)
     (hh : Sm h) (a b p : MI × MI) :
     Measurable fun X => bracket X ^ η * ((B'.Cs s X)⁻¹ ^ 3 * l2Norm (B'.Dab Wt s a.1 a.2 f X) *
@@ -450,6 +468,9 @@ theorem measurable_Zterm (B' : Background) (s η : ℝ) {f g h : PhaseFn} (hf : 
     (measurable_sigmaLocSq_slice hγ B' s (sm_Dab Wt B' s hh p.1 p.2)).ennreal_toReal.sqrt)
 
 omit hγ hc ht B Wt in
+/-- Assume `0 < ν`, `ν ≤ 1`, and `(q.1.abs + q.2.abs : ℤ) - k' ≤ (p.1.abs + p.2.abs : ℤ) - k`.
+Then `Background.yCoeff ν k p.1 p.2` is bounded above by `(p.1.abs.factorial : ℝ) *
+Background.yCoeff ν k' q.1 q.2`. -/
 theorem yCoeff_le_fact' {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k k' : ℕ} {p q : MI × MI}
     (hexp : (q.1.abs + q.2.abs : ℤ) - k' ≤ (p.1.abs + p.2.abs : ℤ) - k) :
     Background.yCoeff ν k p.1 p.2 ≤ (p.1.abs.factorial : ℝ) * Background.yCoeff ν k' q.1 q.2 := by
@@ -474,6 +495,8 @@ theorem yCoeff_le_fact' {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k k' : ℕ}
     _ = _ := by ring
 
 omit hγ hc ht B Wt in
+/-- Assume `0 ≤ A`, `0 ≤ Bc`, `0 ≤ M`, `0 ≤ x`, `0 ≤ y`, and `A ≤ M * Bc`. Then `A * x * y` is
+bounded above by `√M * (√Bc * x) * (√A * y)`. -/
 theorem coef_split {A Bc M x y : ℝ} (hA : 0 ≤ A) (_hB : 0 ≤ Bc) (hM : 0 ≤ M) (hx : 0 ≤ x)
     (hy : 0 ≤ y) (h : A ≤ M * Bc) : A * x * y ≤ √M * (√Bc * x) * (√A * y) := by
   have h1 : √A ≤ √M * √Bc := by rw [← Real.sqrt_mul hM]; exact Real.sqrt_le_sqrt h
@@ -485,6 +508,7 @@ theorem coef_split {A Bc M x y : ℝ} (hA : 0 ≤ A) (_hB : 0 ≤ Bc) (hM : 0 �
     _ = _ := by ring
 
 omit hγ hc ht B Wt in
+/-- If `a ≤ k`, then `(a.factorial : ℝ)` is bounded above by `k.factorial`. -/
 theorem fact_le_of_le {a k : ℕ} (h : a ≤ k) : (a.factorial : ℝ) ≤ k.factorial := by
   exact_mod_cast Nat.factorial_le h
 
@@ -559,6 +583,9 @@ theorem inner_p_bound (KL : ℕ) {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r 
     · exact hKB q B' hB' s hs f g h hf hg hh
 
 omit hγ hc ht B Wt in
+/-- If `q ∈ leibnizPairs α β`, then `q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs)` is bounded
+above by `α.abs + β.abs` and `(∀ i, q.1.1 i ≤ α i ∧ q.1.2 i ≤ β i ∧ q.2.1 i ≤ α i ∧ q.2.2 i ≤ β
+i)`. -/
 theorem abs_le_of_leibniz {α β : MI} {q : (MI × MI) × (MI × MI)} (hq : q ∈ leibnizPairs α β) :
     q.1.1.abs + q.1.2.abs + (q.2.1.abs + q.2.2.abs) ≤ α.abs + β.abs ∧
       (∀ i, q.1.1 i ≤ α i ∧ q.1.2 i ≤ β i ∧ q.2.1 i ≤ α i ∧ q.2.2 i ≤ β i) := by
@@ -727,6 +754,8 @@ theorem low_core {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ + η�
     _ = _ := by rw [← Finset.sum_mul, hNdef]; ring
 
 omit hγ hc ht B in
+/-- Assume `0 < ν`, `ν ≤ 1`, `k' ≤ k`, and `B'.YkNormSq Wt s ν k η f ≠ ⊤`. Then `B'.YkNorm Wt s ν
+k' η f` is bounded above by `B'.YkNorm Wt s ν k η f`. -/
 theorem YkNorm_mono_k (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k' k : ℕ}
     (hk : k' ≤ k) (η : ℝ) (f : PhaseFn) (hfin : B'.YkNormSq Wt s ν k η f ≠ ⊤) :
     B'.YkNorm Wt s ν k' η f ≤ B'.YkNorm Wt s ν k η f := by
@@ -744,6 +773,9 @@ theorem YkNorm_mono_k (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (hν
     _ ≤ _ := Finset.sum_le_sum_of_subset (Implosion.Background.FMAux.miPairs_mono hk)
 
 omit B in
+/-- Assume `0 < ν`, `ν ≤ 1`, `1 ≤ k`, and `B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤`.
+Then `B'.YkLamNorm (landau γ hγ hc ht) Wt s ν (k - 1) η g` is bounded above by `B'.YkLamNorm
+(landau γ hγ hc ht) Wt s ν k η g`. -/
 theorem YkLamNorm_pred_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1)
     {k : ℕ} (hk : 1 ≤ k) (η : ℝ) (g : PhaseFn)
     (hfin : B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤) :

@@ -183,6 +183,8 @@ theorem integrable_conv_integrand {K h : V → ℂ} {M : ℝ} (hKm : AEStronglyM
   hh.bdd_mul (hKm.comp_measurePreserving (measurePreserving_sub_left x))
     (Filter.Eventually.of_forall fun y => hK (x - y))
 
+/-- If `∀ x, ‖K x‖ ≤ M` and `h` is integrable, then the norm of `conv K h x` is bounded above by
+`M * ∫ y, ‖h y‖`. -/
 theorem norm_conv_le {K h : V → ℂ} {M : ℝ} (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) (x : V) :
     ‖conv K h x‖ ≤ M * ∫ y, ‖h y‖ := by
   unfold conv
@@ -191,6 +193,8 @@ theorem norm_conv_le {K h : V → ℂ} {M : ℝ} (hK : ∀ x, ‖K x‖ ≤ M) (
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hK _) (norm_nonneg _)
 
+/-- Assume `K` is almost everywhere strongly measurable with respect to `volume`, `∀ x, ‖K x‖ ≤
+M`, `h₁` is integrable, and `h₂` is integrable. Then `conv K` preserves addition. -/
 theorem conv_add {K h₁ h₂ : V → ℂ} {M : ℝ} (hKm : AEStronglyMeasurable K volume)
     (hK : ∀ x, ‖K x‖ ≤ M) (hh₁ : Integrable h₁) (hh₂ : Integrable h₂) :
     conv K (h₁ + h₂) = conv K h₁ + conv K h₂ := by
@@ -235,6 +239,7 @@ theorem conv_fourierInv_eq {m h : V → ℂ} (hm : Integrable m) (hh : Integrabl
   rw [Circle.smul_def, smul_eq_mul]
   ring
 
+/-- If `m` is integrable and `h` is integrable, then `conv (𝓕⁻ m) h` is continuous. -/
 theorem continuous_conv_fourierInv {m h : V → ℂ} (hm : Integrable m) (hh : Integrable h) :
     Continuous (conv (𝓕⁻ m) h) := by
   have : conv (𝓕⁻ m) h = 𝓕⁻ (fun w => m w * 𝓕 h w) := funext (conv_fourierInv_eq hm hh)
@@ -288,14 +293,17 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def adjKernel (K : V → ℂ) : V → ℂ := fun z => (starRingEnd ℂ) (K (-z))
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The norm of `adjKernel K z` equals the norm of `K (-z)`. -/
 theorem norm_adjKernel (K : V → ℂ) (z : V) : ‖adjKernel K z‖ = ‖K (-z)‖ := by
   simp [adjKernel]
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is continuous, then `adjKernel K` is continuous. -/
 theorem continuous_adjKernel {K : V → ℂ} (hK : Continuous K) : Continuous (adjKernel K) :=
   Complex.continuous_conj.comp (hK.comp continuous_neg)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is differentiable, then `adjKernel K` is differentiable. -/
 theorem differentiable_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) :
     Differentiable ℝ (adjKernel K) :=
   Complex.conjCLE.differentiable.comp (hK.comp differentiable_id.neg)
@@ -310,6 +318,8 @@ theorem hasFDerivAt_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V
   exact Complex.conjCLE.hasFDerivAt.comp z h2
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `K` is differentiable, then the norm of `fderiv ℝ (adjKernel K) z` equals the norm of
+`fderiv ℝ K (-z)`. -/
 theorem norm_fderiv_adjKernel {K : V → ℂ} (hK : Differentiable ℝ K) (z : V) :
     ‖fderiv ℝ (adjKernel K) z‖ = ‖fderiv ℝ K (-z)‖ := by
   rw [(hasFDerivAt_adjKernel hK z).fderiv]
@@ -378,6 +388,7 @@ theorem integral_conv_mul_conj {K f g : V → ℂ} {M : ℝ} (hKc : Continuous K
   simp_rw [hL, hR]
   exact integral_integral_swap (integrable_pairing_integrand hKc hK hf hg)
 
+/-- `(volume : Measure (EuclideanSpace ℝ (Fin 0))) Set.univ` equals one. -/
 theorem volume_univ_zero_dim : (volume : Measure (EuclideanSpace ℝ (Fin 0))) Set.univ = 1 := by
   have h := (PiLp.volume_preserving_toLp (Fin 0)).measure_preimage
     (MeasurableSet.univ.nullMeasurableSet (μ := volume))
@@ -385,10 +396,12 @@ theorem volume_univ_zero_dim : (volume : Measure (EuclideanSpace ℝ (Fin 0))) S
   simp at h
   exact h.symm
 
+/-- `(volume : Measure (EuclideanSpace ℝ (Fin 0))).real Set.univ` equals one. -/
 theorem measureReal_univ_zero_dim :
     (volume : Measure (EuclideanSpace ℝ (Fin 0))).real Set.univ = 1 := by
   rw [measureReal_def, volume_univ_zero_dim, ENNReal.toReal_one]
 
+/-- `⟪v, w⟫` vanishes. -/
 theorem inner_zero_dim (v w : EuclideanSpace ℝ (Fin 0)) : ⟪v, w⟫ = 0 := by
   rw [Subsingleton.elim v 0, inner_zero_left]
 
@@ -398,11 +411,13 @@ theorem integral_zero_dim (F : EuclideanSpace ℝ (Fin 0) → ℂ) (x : Euclidea
   rw [integral_unique, measureReal_univ_zero_dim, one_smul]
   exact congrArg F (Subsingleton.elim _ _)
 
+/-- `𝓕 f w` equals `f x`. -/
 theorem fourier_zero_dim (f : EuclideanSpace ℝ (Fin 0) → ℂ) (w x : EuclideanSpace ℝ (Fin 0)) :
     𝓕 f w = f x := by
   rw [Real.fourier_eq, integral_zero_dim _ x, inner_zero_dim, neg_zero, AddChar.map_zero_eq_one,
     one_smul]
 
+/-- `𝓕⁻ f w` equals `f x`. -/
 theorem fourierInv_zero_dim (f : EuclideanSpace ℝ (Fin 0) → ℂ) (w x : EuclideanSpace ℝ (Fin 0)) :
     𝓕⁻ f w = f x := by
   rw [Real.fourierInv_eq, integral_zero_dim _ x, inner_zero_dim, AddChar.map_zero_eq_one, one_smul]
@@ -440,6 +455,7 @@ corner `c_Q`). -/
 def enlargedCube (Q : DyadicCube n) : Set (EuclideanSpace ℝ (Fin n)) :=
   closedBall Q.corner (2 * (n * 2 ^ Q.j))
 
+/-- `(enlargedCube Q)ᶜ` equals `{x | 2 * (n * 2 ^ Q.j) < ‖x - Q.corner‖}`. -/
 theorem compl_enlargedCube (Q : DyadicCube n) :
     (enlargedCube Q)ᶜ = {x | 2 * (n * 2 ^ Q.j) < ‖x - Q.corner‖} := by
   ext x
@@ -470,6 +486,7 @@ theorem setLIntegral_enorm_badPart {f : EuclideanSpace ℝ (Fin n) → ℂ} (l :
 def enlargedSet (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   ⋃ Q ∈ czCubes f l, enlargedCube Q
 
+/-- If `Q ∈ czCubes f l`, then `(enlargedSet f l)ᶜ` is contained in `(enlargedCube Q)ᶜ`. -/
 theorem compl_enlargedSet_subset {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ} {Q : DyadicCube n}
     (hQ : Q ∈ czCubes f l) : (enlargedSet f l)ᶜ ⊆ (enlargedCube Q)ᶜ :=
   Set.compl_subset_compl.mpr (Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n => enlargedCube Q) hQ)
@@ -545,6 +562,8 @@ theorem continuous_conv_of_continuous {K h : EuclideanSpace ℝ (Fin n) → ℂ}
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hK _) (norm_nonneg _)
 
+/-- Assume `K` is continuous, `∀ x, ‖K x‖ ≤ M`, and `h` is integrable. Then the map `fun x =>
+‖conv K h x‖ₑ` is measurable. -/
 theorem measurable_enorm_conv {K h : EuclideanSpace ℝ (Fin n) → ℂ} {M : ℝ}
     (hKc : Continuous K) (hK : ∀ x, ‖K x‖ ≤ M) (hh : Integrable h) :
     Measurable fun x => ‖conv K h x‖ₑ :=
@@ -836,6 +855,7 @@ theorem nonneg_of_kernel_bound (hn : 0 < n) {K : EuclideanSpace ℝ (Fin n) → 
 def hormanderConst (n : ℕ) (A : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (2 ^ n * HomogeneousKernelAnnulus.unitSphereArea n * A)
 
+/-- `hormanderConst n A` is finite. -/
 theorem hormanderConst_ne_top (n : ℕ) (A : ℝ) : hormanderConst n A ≠ ∞ := ENNReal.ofReal_ne_top
 
 /-- The Hörmander condition for `K = 𝓕⁻m`, from the gradient bound. -/
@@ -937,11 +957,14 @@ theorem lintegral_eq_iSup_ball {F : EuclideanSpace ℝ (Fin n) → ℝ≥0∞} (
 def dualTest (h : EuclideanSpace ℝ (Fin n) → ℂ) (p : ℝ) (R : ℝ) : EuclideanSpace ℝ (Fin n) → ℂ :=
   (ball (0 : EuclideanSpace ℝ (Fin n)) R).indicator fun x => ((‖h x‖ ^ (p - 2) : ℝ) : ℂ) * h x
 
+/-- If `h` is continuous and `2 ≤ p`, then `fun x : EuclideanSpace ℝ (Fin n) => ((‖h x‖ ^ (p - 2)
+: ℝ) : ℂ) * h x` is continuous. -/
 theorem continuous_dualTest_fun {h : EuclideanSpace ℝ (Fin n) → ℂ} (hc : Continuous h) {p : ℝ}
     (hp : 2 ≤ p) :
     Continuous fun x : EuclideanSpace ℝ (Fin n) => ((‖h x‖ ^ (p - 2) : ℝ) : ℂ) * h x :=
   (Complex.continuous_ofReal.comp (hc.norm.rpow_const fun _ => Or.inr (by linarith))).mul hc
 
+/-- If `2 ≤ p`, then `‖((‖h x‖ ^ (p - 2) : ℝ) : ℂ) * h x‖` equals `‖h x‖ ^ (p - 1)`. -/
 theorem norm_dualTest_fun (h : EuclideanSpace ℝ (Fin n) → ℂ) {p : ℝ} (hp : 2 ≤ p)
     (x : EuclideanSpace ℝ (Fin n)) :
     ‖((‖h x‖ ^ (p - 2) : ℝ) : ℂ) * h x‖ = ‖h x‖ ^ (p - 1) := by
@@ -949,6 +972,8 @@ theorem norm_dualTest_fun (h : EuclideanSpace ℝ (Fin n) → ℂ) {p : ℝ} (hp
     show p - 1 = (p - 2) + 1 by ring, Real.rpow_add_of_nonneg (norm_nonneg _) (by linarith)
       zero_le_one, Real.rpow_one]
 
+/-- Assume `h` is continuous, `∀ x, ‖h x‖ ≤ M`, and `2 ≤ p`. Then `dualTest h p R` is integrable.
+-/
 theorem integrable_dualTest {h : EuclideanSpace ℝ (Fin n) → ℂ} (hc : Continuous h) {M : ℝ}
     (hM : ∀ x, ‖h x‖ ≤ M) {p : ℝ} (hp : 2 ≤ p) (R : ℝ) : Integrable (dualTest h p R) := by
   rw [dualTest, integrable_indicator_iff measurableSet_ball]

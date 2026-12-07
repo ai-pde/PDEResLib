@@ -15,6 +15,7 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
 
+/-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
 
 /-- Squared pre/post increment of the quartic Gaussian coefficient.
@@ -87,6 +88,8 @@ theorem exists_quartic_maxwellian_rpow_mul_post_sub_sq_le {a b : ℝ}
         (mul_le_mul ht hmn (sq_nonneg _) (by positivity))) (by norm_num)
     _ = _ := by ring
 
+/-- If `-6 ≤ p` and `0 ≤ r`, then `r ^ p * min r 1 ^ 6` is bounded above by `2 ^ |p| * bracket r ^
+p`. -/
 private theorem rpow_mul_min_pow_six_le_bracket_rpow {p r : ℝ}
     (hp : -6 ≤ p) (hr : 0 ≤ r) :
     r ^ p * min r 1 ^ 6 ≤ 2 ^ |p| * bracket r ^ p := by

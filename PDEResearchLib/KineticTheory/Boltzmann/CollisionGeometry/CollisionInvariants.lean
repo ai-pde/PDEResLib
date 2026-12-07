@@ -19,6 +19,9 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- If `0 ≤ r`, then `postVel (x + r • (e : Vel d)) (x - r • (e : Vel d)) σ` equals `x + r • (σ :
+Vel d)` and `postVelStar (x + r • (e : Vel d)) (x - r • (e : Vel d)) σ` equals `x - r • (σ : Vel
+d)`. -/
 private theorem center_postVel (x : Vel d) {r : ℝ} (hr : 0 ≤ r)
     (e σ : sphere (0 : Vel d) 1) :
     postVel (x + r • (e : Vel d)) (x - r • (e : Vel d)) σ = x + r • (σ : Vel d) ∧
@@ -33,6 +36,8 @@ private theorem center_postVel (x : Vel d) {r : ℝ} (hr : 0 ≤ r)
   simp only [postVel, postVelStar, hs, hd, hn, smul_smul, one_div,
     inv_mul_cancel₀ (two_ne_zero : (2 : ℝ) ≠ 0), one_smul, and_self]
 
+/-- If `0 < r`, then `deviationAngle (x + r • (e : Vel d) - (x - r • (e : Vel d))) σ` equals
+`Real.arccos ⟪(e : Vel d), (σ : Vel d)⟫`. -/
 private theorem deviationAngle_center (x : Vel d) {r : ℝ} (hr : 0 < r)
     (e σ : sphere (0 : Vel d) 1) :
     deviationAngle (x + r • (e : Vel d) - (x - r • (e : Vel d))) σ =
@@ -43,6 +48,7 @@ private theorem deviationAngle_center (x : Vel d) {r : ℝ} (hr : 0 < r)
     Real.norm_of_nonneg (by positivity), norm_eq_of_mem_sphere e, mul_one,
     mul_div_cancel_left₀ _ (by positivity : (2 * r : ℝ) ≠ 0)]
 
+/-- If `Real.arccos ⟪(e : Vel d), (σ : Vel d)⟫ = 0`, then `e` equals `σ`. -/
 private theorem eq_of_unit_arccos_inner_eq_zero
     (e σ : sphere (0 : Vel d) 1)
     (h : Real.arccos ⟪(e : Vel d), (σ : Vel d)⟫ = 0) : e = σ := by
@@ -183,6 +189,8 @@ theorem inner_gradient_sub_eq_zero_of_center_sum_eq {g : Vel d → ℝ} {G : Vel
       ⟪G w, y⟫ 0 from (funext hre).symm ▸ hder w)
   rw [inner_sub_left, he, sub_self]
 
+/-- If `∀ v w y : Vel d, ⟪y, v - w⟫ = 0 → ⟪G v - G w, y⟫ = 0`, then there exists `c : ℝ` such that
+`c • (v - w)` equals `G v - G w`. -/
 private theorem exists_smul_eq_sub_of_inner_sub_eq_zero {G : Vel d → Vel d}
     (hG : ∀ v w y : Vel d, ⟪y, v - w⟫ = 0 → ⟪G v - G w, y⟫ = 0) (v w : Vel d) :
     ∃ c : ℝ, c • (v - w) = G v - G w := by
@@ -194,6 +202,8 @@ private theorem exists_smul_eq_sub_of_inner_sub_eq_zero {G : Vel d → Vel d}
   rw [Submodule.orthogonal_orthogonal, Submodule.mem_span_singleton] at h
   exact h
 
+/-- If `2 ≤ d` and `∀ v w y : Vel d, ⟪y, v - w⟫ = 0 → ⟪G v - G w, y⟫ = 0`, then there exists `c :
+ℝ` such that for every `v : Vel d`, `G v` equals `G 0 + c • v`. -/
 private theorem exists_eq_add_smul_of_inner_sub_eq_zero (hd : 2 ≤ d) {G : Vel d → Vel d}
     (hG : ∀ v w y : Vel d, ⟪y, v - w⟫ = 0 → ⟪G v - G w, y⟫ = 0) :
     ∃ c : ℝ, ∀ v : Vel d, G v = G 0 + c • v := by

@@ -13,6 +13,9 @@ namespace KineticTheory.Boltzmann.AMSY
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Assume `0 < γ`, `r = w + γ / 2`, and `∀ᵐ x : Position ∂volume, (u x).toDistribution = (z
+x).toDistribution`. Then `C * ‖z‖ ^ 2` is bounded above by `c * ‖u‖ ^ 2 + M * (⟪z,
+(weightedVelocityCutoff R w).compLpL 2 volume z⟫_ℂ).re`. -/
 private theorem phaseEnergy_le_of_distributions {γ c C w r M : ℝ} {R : ℕ}
     (hγ : 0 < γ) (he : r = w + γ / 2) (u : PhaseL2 0 r) (z : PhaseL2 0 w)
     (hz : ∀ᵐ x : Position ∂volume, (u x).toDistribution = (z x).toDistribution)
@@ -38,6 +41,8 @@ private theorem phaseEnergy_le_of_distributions {γ c C w r M : ℝ} {R : ℕ}
     exact (WeightedBesselPotentialSpace.toDistribution_inclusionWeight hW (u x)).trans hx
   exact hp ▸ hB u
 
+/-- If `C * e₁ ≤ c * d₁ + M * b₁` and `C * e₂ ≤ c * d₂ + M * b₂`, then `C * (e₁ + e₂)` is bounded
+above by `c * (d₁ + d₂) + M * (b₁ + b₂)`. -/
 private theorem add_spatial_absorption {C c M e₁ e₂ d₁ d₂ b₁ b₂ : ℝ}
     (h₁ : C * e₁ ≤ c * d₁ + M * b₁) (h₂ : C * e₂ ≤ c * d₂ + M * b₂) :
     C * (e₁ + e₂) ≤ c * (d₁ + d₂) + M * (b₁ + b₂) := by

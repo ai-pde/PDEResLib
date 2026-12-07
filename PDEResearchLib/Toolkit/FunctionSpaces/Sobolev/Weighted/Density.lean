@@ -114,6 +114,7 @@ def bracketRpow (η : ℝ) : ContinuousWeight (⊤ : Opens E) where
   continuousOn := (continuous_bracket_rpow η).continuousOn
   pos x _ := Real.rpow_pos_of_pos (bracket_pos x) _
 
+/-- `bracketRpow E η x` equals `(1 + ‖x‖ ^ 2) ^ (η / 2)`. -/
 @[simp]
 theorem bracketRpow_apply (η : ℝ) (x : E) : bracketRpow E η x = (1 + ‖x‖ ^ 2) ^ (η / 2) :=
   bracket_rpow_eq x η

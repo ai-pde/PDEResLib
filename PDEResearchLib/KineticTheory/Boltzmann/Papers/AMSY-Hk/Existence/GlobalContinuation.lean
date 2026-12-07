@@ -9,6 +9,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `0 < S` and `0 < T`, then `(volume : Measure ℝ).restrict (Ioo 0 (S + T))` equals
+`volume.restrict (Ioo 0 S) + volume.restrict (Ioo S (S + T))`. -/
 private theorem restrict_Ioo_split {S T : ℝ} (hS : 0 < S) (hT : 0 < T) :
     (volume : Measure ℝ).restrict (Ioo 0 (S + T)) =
       volume.restrict (Ioo 0 S) + volume.restrict (Ioo S (S + T)) := by
@@ -29,6 +31,8 @@ private theorem restrict_Ioo_split {S T : ℝ} (hS : 0 < S) (hT : 0 < T) :
   · have ht' : 0 < t := hS.trans h
     simp [h, ht', not_lt_of_ge h.le]
 
+/-- `fun t => t - S` pushes `volume.restrict (Ioo S (S + T))` forward to `volume.restrict (Ioo 0
+T)`. -/
 private theorem shiftTime_measurePreserving (S T : ℝ) :
     MeasurePreserving (fun t => t - S)
       (volume.restrict (Ioo S (S + T))) (volume.restrict (Ioo 0 T)) := by
@@ -37,6 +41,8 @@ private theorem shiftTime_measurePreserving (S T : ℝ) :
   rw [preimage_add_const_Ioo] at h
   simpa only [sub_neg_eq_add, neg_neg, zero_add, add_comm T S, sub_eq_add_neg] using h
 
+/-- If `f` belongs to $L^\infty$ with respect to `μ` and `f` belongs to $L^\infty$ with respect to
+`ν`, then `f` belongs to $L^\infty$ with respect to `μ + ν`. -/
 private theorem memLp_top_add_measure {E : Type*} [NormedAddCommGroup E]
     {μ ν : Measure ℝ} {f : ℝ → E} (hμ : MemLp f ⊤ μ) (hν : MemLp f ⊤ ν) :
     MemLp f ⊤ (μ + ν) := by
@@ -53,6 +59,10 @@ private theorem memLp_top_add_measure {E : Type*} [NormedAddCommGroup E]
      h₂.mono (fun _ h => h.trans (le_max_right _ _))⟩)).trans_lt ?_
   exact max_lt hμ.2 hν.2
 
+/-- Assume `0 < S`, `t ∈ Ioo 0 (S + T)`, `∀ r ∈ Ioo 0 S, g r = g₁ r`, `∀ r ∈ Ioo S (S + T), g r =
+g₂ (r - S)`, `g` is integrable on `Ioo 0 (S + T)`, and `t ≠ S`. Then `(∫ r in (0 : ℝ)..t, g r)`
+equals `if t < S then (∫ r in (0 : ℝ)..t, g₁ r) else (∫ r in (0 : ℝ)..S, g₁ r) + ∫ r in (0 :
+ℝ)..(t - S), g₂ r`. -/
 private theorem pasting_integral {g g₁ g₂ : ℝ → ℂ} {S T : ℝ}
     (hS : 0 < S) {t : ℝ} (ht : t ∈ Ioo 0 (S + T))
     (h₁ : ∀ r ∈ Ioo 0 S, g r = g₁ r)
@@ -242,6 +252,8 @@ theorem IsLocalSolution.paste {K : CollisionKernel 3} {m₀ : ℝ≥0}
     rw [hshift]
     exact (add_lt_add hFD hGD).trans_le hδ
 
+/-- `fun t => t + S` pushes `volume.restrict (Ioo 0 T)` forward to `volume.restrict (Ioo S (S +
+T))`. -/
 private theorem forwardTime_measurePreserving (S T : ℝ) :
     MeasurePreserving (fun t => t + S)
       (volume.restrict (Ioo 0 T)) (volume.restrict (Ioo S (S + T))) := by

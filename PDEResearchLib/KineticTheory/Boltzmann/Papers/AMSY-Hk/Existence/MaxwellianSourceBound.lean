@@ -12,14 +12,22 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "Sℂ" => 𝓢(V, ℂ)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- The weighted embedding of Schwartz functions into the velocity Lebesgue space. -/
 local notation "j" => weightedSchwartzToLp (E := V)
+/-- Local notation for `(WeightedBesselPotentialSpace.ofSchwartz φ : H 0 w 2)`. -/
 local notation "J[" w "," φ "]" => (WeightedBesselPotentialSpace.ofSchwartz φ : H 0 w 2)
 
+/-- The norm of `J[w, cS f]` equals the norm of `j w 2 f`. -/
 private theorem norm_orderZero_ofReal (w : ℝ) (f : S) :
     ‖J[w, cS f]‖ = ‖j w 2 f‖ := by
   rw [← toReal_enorm, WeightedBesselPotentialSpace.enorm_def,
@@ -31,14 +39,17 @@ private theorem norm_orderZero_ofReal (w : ℝ) (f : S) :
     SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, ← Complex.ofReal_mul,
     Complex.norm_real]
 
+/-- The norm of `j a 2 (weightedSchwartzCLM b h)` equals the norm of `j (a + b) 2 h`. -/
 private theorem norm_weightedSchwartzToLp_shift (a b : ℝ) (h : S) :
     ‖j a 2 (weightedSchwartzCLM b h)‖ = ‖j (a + b) 2 h‖ := by
   simp only [norm_weightedSchwartzToLp, weightedSchwartzCLM_apply, ← mul_assoc,
     ← Real.rpow_add (bracket_pos _)]
 
+/-- The real part of the Schwartz test for index zero and its imaginary part otherwise. -/
 private def velocityPart (i : Fin 2) (φ : Sℂ) : S :=
   if i = 0 then φ.postcompCLM Complex.reCLM else φ.postcompCLM Complex.imCLM
 
+/-- The norm of `j r 2 (velocityPart i φ)` is bounded above by the norm of `J[r, φ]`. -/
 private theorem norm_velocityPart (r : ℝ) (i : Fin 2) (φ : Sℂ) :
     ‖j r 2 (velocityPart i φ)‖ ≤ ‖J[r, φ]‖ := by
   rw [← norm_orderZero_ofReal]
@@ -103,6 +114,8 @@ theorem exists_norm_Maxwellian_mode_le {K : CollisionKernel 3}
       Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun l _ => hz i l
     _ = _ := by simp [P]; ring
 
+/-- If `0 ≤ s` and `w ≤ v`, then `spatialCollisionWeakInclusion hs hw
+(WeightedBesselPotentialSpace.ofSchwartz φ)` equals `J[w, φ]`. -/
 private theorem orderZero_inclusion_core {s w v : ℝ} (hs : 0 ≤ s) (hw : w ≤ v)
     (φ : Sℂ) :
     spatialCollisionWeakInclusion hs hw (WeightedBesselPotentialSpace.ofSchwartz φ) =

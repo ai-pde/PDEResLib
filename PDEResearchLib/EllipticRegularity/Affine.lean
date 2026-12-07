@@ -68,6 +68,7 @@ end General
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- `|T⁻¹ S| = r^{−d} |S|` for `T y = a + r y`, `r > 0`. -/

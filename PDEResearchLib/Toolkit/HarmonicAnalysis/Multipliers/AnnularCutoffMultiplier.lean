@@ -58,8 +58,11 @@ variable {V : Type*} [NormedAddCommGroup V]
 
 /-- A smooth profile `η` with `η = 1` on `[1, ∞)` and `η = 0` on `(−∞, 1/2]`. -/
 structure IsProfile (η : ℝ → ℝ) : Prop where
+  /-- `η` is smooth. -/
   smooth : toolkit_field% (@_root_.Library.AnnularCutoff.IsProfile.mk η)
+  /-- For every `t : ℝ`, if `1` is bounded above by `t`, then `η t` equals one. -/
   eq_one : toolkit_field% (@_root_.Library.AnnularCutoff.IsProfile.mk η smooth)
+  /-- For every `t : ℝ`, if `t` is bounded above by `1 / 2`, then `η t` vanishes. -/
   eq_zero : toolkit_field% (@_root_.Library.AnnularCutoff.IsProfile.mk η smooth eq_one)
 
 /-- Fieldwise conversion to the migrated predicate. -/
@@ -75,16 +78,19 @@ def cutoff (η : ℝ → ℝ) (ε : ℝ) (w : V) : ℝ :=
 
 variable {η : ℝ → ℝ}
 
+/-- Assume `IsProfile η`, `0 < ε`, `ε < ‖w‖`, and `‖w‖ < ε⁻¹`. Then `cutoff η ε w` equals one. -/
 theorem cutoff_eq_one (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V} (h1 : ε < ‖w‖)
     (h2 : ‖w‖ < ε⁻¹) : cutoff η ε w = 1 := by
   simp only [AnnularCutoff.IsProfile.iffMigrated] at *
   exact _root_.Library.AnnularCutoff.cutoff_eq_one hη hε h1 h2
 
+/-- Assume `IsProfile η`, `0 < ε`, and `‖w‖ ≤ ε / 2`. Then `cutoff η ε w` vanishes. -/
 theorem cutoff_eq_zero_of_le (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V}
     (h : ‖w‖ ≤ ε / 2) : cutoff η ε w = 0 := by
   simp only [AnnularCutoff.IsProfile.iffMigrated] at *
   exact _root_.Library.AnnularCutoff.cutoff_eq_zero_of_le hη hε h
 
+/-- Assume `IsProfile η`, `0 < ε`, and `2 * ε⁻¹ ≤ ‖w‖`. Then `cutoff η ε w` vanishes. -/
 theorem cutoff_eq_zero_of_ge (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {w : V}
     (h : 2 * ε⁻¹ ≤ ‖w‖) : cutoff η ε w = 0 := by
   simp only [AnnularCutoff.IsProfile.iffMigrated] at *
@@ -109,16 +115,20 @@ theorem contDiff_cutoff_mul (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) {g : 
   simp only [AnnularCutoff.IsProfile.iffMigrated] at *
   exact _root_.Library.AnnularCutoff.contDiff_cutoff_mul hη hε hg
 
+/-- If `IsProfile η` and `0 < ε`, then `(cutoff η ε : V → ℝ)` is smooth. -/
 theorem contDiff_cutoff (hη : IsProfile η) {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (cutoff η ε : V → ℝ) := by
   simp only [AnnularCutoff.IsProfile.iffMigrated] at *
   exact _root_.Library.AnnularCutoff.contDiff_cutoff hη hε
 
+/-- If `IsProfile η` and `0 < ε`, then the map `fun w => cutoff η ε w * g w` has compact support.
+-/
 theorem hasCompactSupport_cutoff_mul [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) (g : V → ℝ) : HasCompactSupport (fun w => cutoff η ε w * g w) := by
   simp only [AnnularCutoff.IsProfile.iffMigrated] at *
   exact _root_.Library.AnnularCutoff.hasCompactSupport_cutoff_mul hη hε g
 
+/-- Ported support declaration (see the module docstring). -/
 theorem hasCompactSupport_cutoff [FiniteDimensional ℝ V] (hη : IsProfile η) {ε : ℝ}
     (hε : 0 < ε) : HasCompactSupport (cutoff η ε : V → ℝ) := by
   simp only [AnnularCutoff.IsProfile.iffMigrated] at *

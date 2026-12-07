@@ -12,11 +12,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The complex Bessel potential space on velocity space. -/
 local notation "U" => BesselPotentialSpace V ℂ
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℂ 2 (volume : Measure V)
 
+/-- The norm of `v i` is bounded above by the velocity bracket of `v`. -/
 private theorem norm_coord_le_bracket (i : Fin 3) (v : V) : ‖v i‖ ≤ bracket v := by
   have h : ‖v i‖ ≤ ‖v‖ := PiLp.norm_apply_le v i
   exact h.trans (norm_le_bracket _)
@@ -44,6 +49,8 @@ def viscousVelocityL2 (p : ℝ) : H 1 p 2 →L[ℂ] L :=
     ((WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ 1 p 2).toContinuousLinearEquiv
       |>.toContinuousLinearMap)
 
+/-- `viscousVelocityL2 p (WeightedBesselPotentialSpace.ofSchwartz φ)` equals
+`(SchwartzMap.smulLeftCLM ℂ (bracketWeight p) φ).toLp 2`. -/
 theorem viscousVelocityL2_ofSchwartz (p : ℝ) (φ : 𝓢(V, ℂ)) :
     viscousVelocityL2 p (WeightedBesselPotentialSpace.ofSchwartz φ) =
       (SchwartzMap.smulLeftCLM ℂ (bracketWeight p) φ).toLp 2 := by
@@ -63,6 +70,7 @@ def realVelocityPairing {u : ℝ} (A B : H 1 u 2 →L[ℂ] L) :
   ((ContinuousLinearMap.compL ℝ (H 1 u 2) L ℝ).flip (B.restrictScalars ℝ)).comp
     ((innerSL ℝ).comp (A.restrictScalars ℝ))
 
+/-- `realVelocityPairing A B f h` equals `(⟪A f, B h⟫_ℂ).re`. -/
 theorem realVelocityPairing_apply {u : ℝ} (A B : H 1 u 2 →L[ℂ] L) (f h : H 1 u 2) :
     realVelocityPairing A B f h = (⟪A f, B h⟫_ℂ).re := by
   change ⟪A f, B h⟫_ℝ = (⟪A f, B h⟫_ℂ).re
@@ -111,6 +119,8 @@ def viscousVelocityDerivative (p : ℝ) (i : Fin 3) : H 1 p 2 →L[ℂ] L :=
   (BesselPotentialSpace.besselLpₗᵢ V ℂ 0 2).toContinuousLinearEquiv.toContinuousLinearMap.comp
     (I.comp (D.comp J.toContinuousLinearMap))
 
+/-- `viscousVelocityDerivative p i (WeightedBesselPotentialSpace.ofSchwartz φ)` equals
+`(∂_{(EuclideanSpace.single i 1 : V)} (SchwartzMap.smulLeftCLM ℂ (bracketWeight p) φ)).toLp 2`. -/
 theorem viscousVelocityDerivative_ofSchwartz (p : ℝ) (i : Fin 3) (φ : 𝓢(V, ℂ)) :
     viscousVelocityDerivative p i (WeightedBesselPotentialSpace.ofSchwartz φ) =
       (∂_{(EuclideanSpace.single i 1 : V)}
@@ -131,6 +141,8 @@ theorem viscousVelocityDerivative_ofSchwartz (p : ℝ) (i : Fin 3) (φ : 𝓢(V,
     Lp.toTemperedDistribution_toLp_eq]
 
 
+/-- `fderiv ℝ (fun x : V => bracket x ^ p) v (EuclideanSpace.single i 1)` equals `(p * (v i /
+bracket v ^ 2)) * bracket v ^ p`. -/
 private theorem derivative_bracket_weight_coordinate (p : ℝ) (i : Fin 3) (v : V) :
     fderiv ℝ (fun x : V => bracket x ^ p) v (EuclideanSpace.single i 1) =
       (p * (v i / bracket v ^ 2)) * bracket v ^ p := by
@@ -160,6 +172,8 @@ theorem lineDeriv_weightedSchwartz_coordinate (p : ℝ) (i : Fin 3) (φ : 𝓢(V
     Complex.ofReal_mul]
   ring
 
+/-- The velocity multiplier arising from differentiation of the bracket weight in one coordinate.
+-/
 private def viscosityWeightDerivative (p : ℝ) (i : Fin 3) : H 1 p 2 →L[ℂ] L :=
   (p : ℂ) • (mulL2CLM
     (dividedVelocityCoordinate (show (1 : ℝ) ≤ 2 by norm_num) i)).comp (viscousVelocityL2 p)
@@ -174,10 +188,16 @@ def projectedViscosityVelocity (p lam : ℝ) : H 1 p 2 →L[ℝ] StrongDual ℝ 
     let C := viscosityWeightDerivative p i
     realVelocityPairing (D - C) (D + C)
 
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Local notation for `(SchwartzMap.smulLeftCLM ℂ (E := V) (bracketWeight p))`. -/
 local notation "W[" p "]" => (SchwartzMap.smulLeftCLM ℂ (E := V) (bracketWeight p))
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "e" i => (EuclideanSpace.single i (1 : ℝ) : V)
 
+/-- The underlying function of `viscousVelocityL2 p (WeightedBesselPotentialSpace.ofSchwartz φ)`
+agrees with the map `fun v => (bracket v ^ p : ℝ) * φ v` almost everywhere with respect to
+`volume`. -/
 private theorem ae_viscousVelocityL2_core (p : ℝ) (φ : S) :
     ⇑(viscousVelocityL2 p (WeightedBesselPotentialSpace.ofSchwartz φ)) =ᵐ[volume]
       fun v => (bracket v ^ p : ℝ) * φ v := by
@@ -186,6 +206,9 @@ private theorem ae_viscousVelocityL2_core (p : ℝ) (φ : S) :
   change ((W[p] φ).toLp 2) v = ((bracket v ^ p : ℝ) : ℂ) * φ v
   rw [hv, smulLeftCLM_bracketWeight_apply, Complex.real_smul]
 
+/-- The underlying function of `viscosityWeightDerivative p i
+(WeightedBesselPotentialSpace.ofSchwartz φ)` agrees with the map `fun v => (p * (v i / bracket v ^
+2) : ℝ) * W[p] φ v` almost everywhere with respect to `volume`. -/
 private theorem ae_viscosityWeightDerivative_core (p : ℝ) (i : Fin 3) (φ : S) :
     ⇑(viscosityWeightDerivative p i (WeightedBesselPotentialSpace.ofSchwartz φ)) =ᵐ[volume]
       fun v => (p * (v i / bracket v ^ 2) : ℝ) * W[p] φ v := by
@@ -201,6 +224,9 @@ private theorem ae_viscosityWeightDerivative_core (p : ℝ) (i : Fin 3) (φ : S)
   change (p : ℂ) * (((v i / bracket v ^ (2 : ℝ) : ℝ) : ℂ) * W[p] φ v) = _
   rw [Real.rpow_two]
 
+/-- The underlying function of `(viscousVelocityDerivative p i - viscosityWeightDerivative p i)
+(WeightedBesselPotentialSpace.ofSchwartz φ)` agrees with the map `fun v => (bracket v ^ p : ℝ) *
+(∂_{e i} φ) v` almost everywhere with respect to `volume`. -/
 private theorem ae_viscosityTrial_core (p : ℝ) (i : Fin 3) (φ : S) :
     ⇑((viscousVelocityDerivative p i - viscosityWeightDerivative p i)
       (WeightedBesselPotentialSpace.ofSchwartz φ)) =ᵐ[volume]
@@ -217,6 +243,9 @@ private theorem ae_viscosityTrial_core (p : ℝ) (i : Fin 3) (φ : S) :
   rw [hv, Pi.sub_apply, hd, hc, lineDeriv_weightedSchwartz_coordinate]
   ring
 
+/-- The underlying function of `(viscousVelocityDerivative p i + viscosityWeightDerivative p i)
+(WeightedBesselPotentialSpace.ofSchwartz φ)` agrees with the map `fun v => (bracket v ^ (-p) : ℝ)
+* (∂_{e i} (W[2 * p] φ)) v` almost everywhere with respect to `volume`. -/
 private theorem ae_viscosityTest_core (p : ℝ) (i : Fin 3) (φ : S) :
     ⇑((viscousVelocityDerivative p i + viscosityWeightDerivative p i)
       (WeightedBesselPotentialSpace.ofSchwartz φ)) =ᵐ[volume]
@@ -241,6 +270,8 @@ private theorem ae_viscosityTest_core (p : ℝ) (i : Fin 3) (φ : S) :
   linear_combination -(((2 : ℂ) * (p : ℂ)) * ((v i / bracket v ^ 2 : ℝ) : ℂ) * φ v +
     (∂_{e i} φ) v) * hW
 
+/-- If `∀ᵐ v ∂volume, (starRingEnd ℂ) (B h v) * A f v = q v`, then `realVelocityPairing A B f h`
+equals `(∫ v, q v).re`. -/
 private theorem realVelocityPairing_integral {p : ℝ} (A B : H 1 p 2 →L[ℂ] L)
     (f h : H 1 p 2) {q : V → ℂ}
     (hq : ∀ᵐ v ∂volume, (starRingEnd ℂ) (B h v) * A f v = q v) :
@@ -315,6 +346,8 @@ theorem projectedViscosityVelocity_schwartz (p lam : ℝ) (φ ψ : S) :
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
     Complex.re_sum, Finset.sum_neg_distrib, sub_eq_add_neg]
 
+/-- If `1 + p ^ 2 ≤ lam`, then the squared norm of `f` is bounded above by
+`projectedViscosityVelocity p lam f f`. -/
 theorem projectedViscosityVelocity_le {p lam : ℝ} (hlam : 1 + p ^ 2 ≤ lam)
     (f : H 1 p 2) : ‖f‖ ^ 2 ≤ projectedViscosityVelocity p lam f f := by
   have hclosed : IsClosed {f : H 1 p 2 |
@@ -373,6 +406,7 @@ theorem projectedViscosityVelocity_eq_test {p m w lam : ℝ} (hp : p = w + 3 * m
     hT]
   exact congrArg Complex.re (integral_congr_ae (ae_of_all _ fun _ => mul_comm _ _))
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
 /-- The velocity part of the periodic transport at one spatial mode. -/
@@ -380,6 +414,7 @@ def projectedTransportMode (p : ℝ) {r : ℝ} (hr : 1 ≤ 2 * r) (n : Λ) :
     H 1 p 2 →L[ℝ] StrongDual ℝ (H 1 p 2) :=
   ∑ i : Fin 3, projectedTransportVelocity p hr i (n i)
 
+/-- If `1 ≤ 2 * r`, then `projectedTransportMode p hr n u u` vanishes. -/
 theorem projectedTransportMode_diag (p : ℝ) {r : ℝ} (hr : 1 ≤ 2 * r) (n : Λ) (u : H 1 p 2) :
     projectedTransportMode p hr n u u = 0 := by
   simp only [projectedTransportMode, sum_apply, projectedTransportVelocity_diag,

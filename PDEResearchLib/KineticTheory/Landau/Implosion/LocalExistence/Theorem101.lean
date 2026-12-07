@@ -122,6 +122,7 @@ def ykL (Wt : SpatialWeight) (B' : Background) (P : Parameters B (landau γ hγ 
 variable (H : MacroStability B (landau γ hγ hc ht) Wt P) {B' : Background} {ε₀ gflag : ℝ}
   {W1 : ℝ → MacroField}
 
+/-- The augmented solution property restricts to shorter time intervals. -/
 theorem IsAugmentedSolutionOn.mono {T T' : ℝ} {Ft : ℝ → PhaseFn}
     (h : IsAugmentedSolutionOn H B' ε₀ gflag W1 T Ft) (hT : T' ≤ T) :
     IsAugmentedSolutionOn H B' ε₀ gflag W1 T' Ft :=
@@ -129,6 +130,8 @@ theorem IsAugmentedSolutionOn.mono {T T' : ℝ} {Ft : ℝ → PhaseFn}
     fun X V => (h.2.1 X V).mono (Ico_subset_Ico_right hT),
     fun s hs => h.2.2 s ⟨hs.1, lt_of_lt_of_le hs.2 hT⟩⟩
 
+/-- The augmented solution property is invariant under the prescribed equality of solution paths.
+-/
 theorem IsAugmentedSolutionOn.congr {T : ℝ} {Ft Gt : ℝ → PhaseFn}
     (h : IsAugmentedSolutionOn H B' ε₀ gflag W1 T Ft) (hFG : ∀ s ∈ Ico 0 T, Ft s = Gt s) :
     IsAugmentedSolutionOn H B' ε₀ gflag W1 T Gt := by
@@ -143,6 +146,8 @@ theorem IsAugmentedSolutionOn.congr {T : ℝ} {Ft Gt : ℝ → PhaseFn}
     rw [← hFG s ⟨hs.1.le, hs.2⟩]
     exact (h.2.2 s hs X V).congr_of_eventuallyEq hev
 
+/-- Compatible augmented solution properties on all shorter intervals give the solution property
+on their union. -/
 theorem IsAugmentedSolutionOn.of_forall_lt {T : ℝ} {Ft : ℝ → PhaseFn} (hT : 0 < T)
     (h : ∀ T', 0 < T' → T' < T → IsAugmentedSolutionOn H B' ε₀ gflag W1 T' Ft) :
     IsAugmentedSolutionOn H B' ε₀ gflag W1 T Ft := by

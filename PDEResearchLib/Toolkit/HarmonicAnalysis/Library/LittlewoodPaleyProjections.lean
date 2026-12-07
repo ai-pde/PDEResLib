@@ -59,6 +59,7 @@ section Unitary
 def scaleEquiv (c : ℝ) (hc : c ≠ 0) : V ≃L[ℝ] V :=
   (LinearEquiv.smulOfNeZero ℝ V c hc).toContinuousLinearEquiv
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- If `c ≠ 0`, then `scaleEquiv c hc x` equals `c • x`. -/
 @[simp] lemma scaleEquiv_apply (c : ℝ) (hc : c ≠ 0) (x : V) : scaleEquiv c hc x = c • x := by
   simp [scaleEquiv]
 end Unitary
@@ -105,10 +106,13 @@ def scaledKernel_ref (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) : 𝓢(V, ℂ) :=
   ((N ^ Module.finrank ℝ V : ℝ) : ℂ) •
     SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (scaleEquiv N hN.ne') (𝓕⁻ m)
 
+/-- If `0 < N`, then `scaledKernel_ref m hN x` equals `((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m
+: 𝓢(V, ℂ)) (N • x)`. -/
 theorem scaledKernel_apply (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (x : V) :
     scaledKernel_ref m hN x = ((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m : 𝓢(V, ℂ)) (N • x) := by
   simp [scaledKernel_ref]
 
+/-- `𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ` equals `m ξ`. -/
 theorem fourier_fourierInv_apply_ref (m : 𝓢(V, ℂ)) (ξ : V) :
     𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ = m ξ := by
   rw [← SchwartzMap.fourier_coe, FourierTransform.fourier_fourierInv_eq]
@@ -138,6 +142,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def scaledSymbol (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) : 𝓢(V, ℂ) :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (scaleEquiv N⁻¹ (inv_ne_zero hN.ne')) m
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- If `0 < N`, then `scaledSymbol m hN ξ` equals `m (N⁻¹ • ξ)`. -/
 @[simp] theorem scaledSymbol_apply (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (ξ : V) :
     scaledSymbol m hN ξ = m (N⁻¹ • ξ) := by
   simp [scaledSymbol]
@@ -221,11 +226,18 @@ Reference: `LittlewoodPaley.Bump`
 (`PDE/Background/HarmonicAnalysis/LittlewoodPaleyProjectionL2.lean`), there a structure carrying
 `ψ`. -/
 structure IsBump (ψ : V → ℝ) : Prop where
+  /-- `ψ` is smooth. -/
   smooth : ContDiff ℝ ∞ ψ
+  /-- For every `ξ η : V`, if the norm of `ξ` equals the norm of `η`, then `ψ ξ` equals `ψ η`. -/
   radial : ∀ ξ η : V, ‖ξ‖ = ‖η‖ → ψ ξ = ψ η
+  /-- For every `ξ`, `ψ ξ` is nonnegative. -/
   nonneg : ∀ ξ, 0 ≤ ψ ξ
+  /-- For every `ξ`, `ψ ξ` is bounded above by `1`. -/
   le_one : ∀ ξ, ψ ξ ≤ 1
+  /-- The cutoff equals one on the closed annulus with radii $3/4$ and $5/4$. -/
   eq_one : ∀ ξ : V, 3 / 4 ≤ ‖ξ‖ → ‖ξ‖ ≤ 5 / 4 → ψ ξ = 1
+  /-- For every `ξ : V`, if the norm of `ξ` is bounded above by `1 / 2` or `2` is bounded above by
+  the norm of `ξ`, then `ψ ξ` vanishes. -/
   eq_zero : ∀ ξ : V, ‖ξ‖ ≤ 1 / 2 ∨ 2 ≤ ‖ξ‖ → ψ ξ = 0
 
 variable [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
@@ -254,9 +266,13 @@ Encoding: a `Prop` predicate on the plain function, radius explicit; radiality i
 (no estimate uses it).
 Reference: `DyadicCutoff.IsCutoff` (`PDE/Background/HarmonicAnalysis/DyadicCutoffSymbols.lean`). -/
 structure IsCutoff (φ : V → ℝ) (r : ℝ) : Prop where
+  /-- `r` is positive. -/
   r_pos : 0 < r
+  /-- `φ` is smooth. -/
   smooth : ContDiff ℝ ∞ φ
+  /-- For every `ξ : V`, if the norm of `ξ` is bounded above by `r`, then `φ ξ` equals one. -/
   eq_one : ∀ ξ : V, ‖ξ‖ ≤ r → φ ξ = 1
+  /-- For every `ξ : V`, if `2 * r` is strictly less than the norm of `ξ`, then `φ ξ` vanishes. -/
   eq_zero : ∀ ξ : V, 2 * r < ‖ξ‖ → φ ξ = 0
 
 /-- The **dyadic dilation** `φ_N(ξ) = φ(ξ/2^N)`, `N ∈ ℤ`.

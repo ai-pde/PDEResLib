@@ -15,12 +15,18 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Volume measure on the position space. -/
 local notation "μx" => (volume : Measure Position)
+/-- Local notation for `(some (Sum.inl i) : SpatialDerivative)`. -/
 local notation "a[" i "]" => (some (Sum.inl i) : SpatialDerivative)
 
 set_option maxHeartbeats 570000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `w ≤ derivativeWeight m₀ k none` and `f.IsReal`, then `(∀ᵐ x : Position ∂volume, ∀ᵐ v : V
+∂volume, 0 ≤ lowerRealPhasePivot hw (f + maxwellianState 0 m₀ k) x v)` if and only if
+`f.HasNonnegativeDensity`. -/
 private theorem lowerRealPhasePivot_full_nonnegative_iff {m₀ : ℝ≥0} {k w : ℝ}
     (hw : w ≤ derivativeWeight m₀ k none) {f : WeightedJet 0 m₀ k} (hf : f.IsReal) :
     (∀ᵐ x : Position ∂volume, ∀ᵐ v : V ∂volume,

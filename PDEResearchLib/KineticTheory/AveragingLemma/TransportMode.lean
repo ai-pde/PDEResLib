@@ -19,6 +19,7 @@ namespace KineticTheory.AveragingLemma
 
 variable {d : ℕ}
 
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (Vel d))`. -/
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))
 
 /-- The weak transport equation at time frequency `τ` and spatial frequency

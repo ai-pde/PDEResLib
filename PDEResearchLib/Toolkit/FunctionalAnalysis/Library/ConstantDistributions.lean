@@ -32,8 +32,10 @@ section
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "Ed" => EuclideanSpace ℝ (Fin d)
 
+/-- The weighted line integral of translates of `χ` along direction `v`. -/
 noncomputable def lineInt (w : ℝ → ℝ) (v : Ed) (χ : Ed → ℝ) (x : Ed) : ℝ :=
   ∫ t, w t * χ (x - t • v)
 
@@ -109,6 +111,7 @@ noncomputable def lineAvg (v : Ed) (χ : Ed → ℝ) (x : Ed) : ℝ := ∫ s : �
 noncomputable def linePrim (v : Ed) (χ : Ed → ℝ) (x : Ed) : ℝ :=
   ∫ s in Iic (0 : ℝ), χ (x + s • v)
 
+/-- `lineAvg v χ x` equals `lineInt (fun _ => (1 : ℝ)) v χ x`. -/
 theorem lineAvg_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
     lineAvg v χ x = lineInt (fun _ => (1 : ℝ)) v χ x := by
   unfold lineAvg lineInt
@@ -116,6 +119,7 @@ theorem lineAvg_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
   rw [← integral_neg_eq_self (fun s : ℝ => χ (x + s • v)) volume]
   simp only [neg_smul, ← sub_eq_add_neg]
 
+/-- `linePrim v χ x` equals `lineInt ((Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ))) v χ x`. -/
 theorem linePrim_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
     linePrim v χ x = lineInt ((Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ))) v χ x := by
   unfold linePrim lineInt
@@ -134,12 +138,15 @@ theorem linePrim_eq_lineInt (v : Ed) (χ : Ed → ℝ) (x : Ed) :
   rw [h2]
   exact h3
 
+/-- Assume `‖v‖ = 1`, `χ` is smooth, and `χ` has compact support. Then `lineAvg v χ` is smooth. -/
 theorem contDiff_lineAvg {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (hχ : ContDiff ℝ ∞ χ)
     (hc : HasCompactSupport χ) : ContDiff ℝ ∞ (lineAvg v χ) := by
   have h := contDiff_lineInt (locallyIntegrable_const (1 : ℝ)) hv hχ hc
   have : lineAvg v χ = lineInt (fun _ => (1 : ℝ)) v χ := funext (lineAvg_eq_lineInt v χ)
   rw [this]; exact h
 
+/-- Assume `‖v‖ = 1`, `χ` is smooth, and `χ` has compact support. Then `linePrim v χ` is smooth.
+-/
 theorem contDiff_linePrim {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (hχ : ContDiff ℝ ∞ χ)
     (hc : HasCompactSupport χ) : ContDiff ℝ ∞ (linePrim v χ) := by
   have h := contDiff_lineInt (w := (Ici (0 : ℝ)).indicator (fun _ => (1 : ℝ)))
@@ -165,24 +172,29 @@ theorem norm_sq_eq_orth_add_inner_sq {v : Ed} (hv : ‖v‖ = 1) (y : Ed) :
   rw [norm_sub_sq_real, real_inner_smul_right, norm_smul, hv, mul_one, Real.norm_eq_abs, sq_abs]
   ring
 
+/-- If `‖v‖ = 1`, then `⟪x + s • v, v⟫_ℝ` equals `⟪x, v⟫_ℝ + s`. -/
 theorem inner_add_smul_self {v : Ed} (hv : ‖v‖ = 1) (x : Ed) (s : ℝ) :
     ⟪x + s • v, v⟫_ℝ = ⟪x, v⟫_ℝ + s := by
   rw [inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq, hv]; ring
 
+/-- If `‖v‖ = 1`, then `(x + s • v) - ⟪x + s • v, v⟫_ℝ • v` equals `x - ⟪x, v⟫_ℝ • v`. -/
 theorem orth_add_smul {v : Ed} (hv : ‖v‖ = 1) (x : Ed) (s : ℝ) :
     (x + s • v) - ⟪x + s • v, v⟫_ℝ • v = x - ⟪x, v⟫_ℝ • v := by
   rw [inner_add_smul_self hv, add_smul]
   abel
 
+/-- If `‖v‖ = 1`, then the absolute value of `⟪y, v⟫_ℝ` is bounded above by the norm of `y`. -/
 theorem abs_inner_le_norm_of_unit {v : Ed} (hv : ‖v‖ = 1) (y : Ed) : |⟪y, v⟫_ℝ| ≤ ‖y‖ := by
   have := abs_real_inner_le_norm y v
   rwa [hv, mul_one] at this
 
+/-- If `‖v‖ = 1`, then the norm of `y - ⟪y, v⟫_ℝ • v` is bounded above by the norm of `y`. -/
 theorem norm_orth_le {v : Ed} (hv : ‖v‖ = 1) (y : Ed) : ‖y - ⟪y, v⟫_ℝ • v‖ ≤ ‖y‖ := by
   have h := norm_sq_eq_orth_add_inner_sq hv y
   have h2 : ‖y - ⟪y, v⟫_ℝ • v‖ ^ 2 ≤ ‖y‖ ^ 2 := by nlinarith [sq_nonneg ⟪y, v⟫_ℝ]
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp h2
 
+/-- If `‖v‖ = 1`, then `|s| - ‖x‖` is bounded above by the norm of `x + s • v`. -/
 theorem norm_add_smul_ge {v : Ed} (hv : ‖v‖ = 1) (x : Ed) (s : ℝ) :
     |s| - ‖x‖ ≤ ‖x + s • v‖ := by
   have h3 : ‖s • v‖ = |s| := by rw [norm_smul, hv, mul_one, Real.norm_eq_abs]
@@ -202,6 +214,8 @@ theorem eq_zero_on_line_of_orth {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} {R
     _ = ‖(x + s • v) - ⟪x + s • v, v⟫_ℝ • v‖ := by rw [orth_add_smul hv]
     _ ≤ ‖x + s • v‖ := norm_orth_le hv _
 
+/-- Assume `‖v‖ = 1`, `∀ y, R < ‖y‖ → χ y = 0`, `R < ⟪x, v⟫_ℝ`, and `0 ≤ s`. Then `χ (x + s • v)`
+vanishes. -/
 theorem eq_zero_of_inner_gt {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} {R : ℝ}
     (hsupp : ∀ y, R < ‖y‖ → χ y = 0) {x : Ed} (hx : R < ⟪x, v⟫_ℝ) {s : ℝ} (hs : 0 ≤ s) :
     χ (x + s • v) = 0 := by
@@ -211,6 +225,8 @@ theorem eq_zero_of_inner_gt {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} {R : �
   have : R < ⟪x, v⟫_ℝ + s := by linarith
   exact lt_of_lt_of_le this ((le_abs_self _).trans h1)
 
+/-- Assume `‖v‖ = 1`, `∀ y, R < ‖y‖ → χ y = 0`, `⟪x, v⟫_ℝ < -R`, and `s ≤ 0`. Then `χ (x + s • v)`
+vanishes. -/
 theorem eq_zero_of_inner_lt {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} {R : ℝ}
     (hsupp : ∀ y, R < ‖y‖ → χ y = 0) {x : Ed} (hx : ⟪x, v⟫_ℝ < -R) {s : ℝ} (hs : s ≤ 0) :
     χ (x + s • v) = 0 := by
@@ -234,6 +250,8 @@ theorem integrable_line {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} (hχc : Co
   have := norm_add_smul_ge hv x s
   linarith
 
+/-- Assume `‖v‖ = 1`, `∀ y, R < ‖y‖ → χ y = 0`, and `R < ‖x - ⟪x, v⟫_ℝ • v‖`. Then `lineAvg v χ x`
+vanishes. -/
 theorem lineAvg_eq_zero_of_orth {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ} {R : ℝ}
     (hsupp : ∀ y, R < ‖y‖ → χ y = 0) {x : Ed} (hx : R < ‖x - ⟪x, v⟫_ℝ • v‖) :
     lineAvg v χ x = 0 := by
@@ -277,6 +295,8 @@ theorem linePrim_eq_zero_of_lineAvg_eq_zero {v : Ed} (hv : ‖v‖ = 1) {χ : Ed
       intro s hs
       exact eq_zero_of_inner_lt hv hsupp (by linarith : ⟪x, v⟫_ℝ < -R) hs
 
+/-- Assume `‖v‖ = 1`, `χ` is continuous, `χ` has compact support, and `∀ x, lineAvg v χ x = 0`.
+Then `linePrim v χ` has compact support. -/
 theorem hasCompactSupport_linePrim_of_lineAvg_eq_zero {v : Ed} (hv : ‖v‖ = 1) {χ : Ed → ℝ}
     (hχc : Continuous χ) (hc : HasCompactSupport χ) (havg : ∀ x, lineAvg v χ x = 0) :
     HasCompactSupport (linePrim v χ) := by
@@ -293,11 +313,15 @@ by the fixed profile `η₁` carrying the same total mass. -/
 noncomputable def avgOp (η₁ : ℝ → ℝ) (v : Ed) (χ : Ed → ℝ) (x : Ed) : ℝ :=
   η₁ ⟪x, v⟫_ℝ * lineAvg v χ x
 
+/-- Assume `‖v‖ = 1`, `η₁` is smooth, `χ` is smooth, and `χ` has compact support. Then `avgOp η₁ v
+χ` is smooth. -/
 theorem contDiff_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} (hη : ContDiff ℝ ∞ η₁)
     {χ : Ed → ℝ} (hχ : ContDiff ℝ ∞ χ) (hc : HasCompactSupport χ) :
     ContDiff ℝ ∞ (avgOp η₁ v χ) :=
   (hη.comp (contDiff_id.inner ℝ contDiff_const)).mul (contDiff_lineAvg hv hχ hc)
 
+/-- Assume `‖v‖ = 1`, `∀ t, Rη < |t| → η₁ t = 0`, `0 ≤ R`, `∀ y, R < ‖y‖ → χ y = 0`, and `R + Rη <
+‖x‖`. Then `avgOp η₁ v χ x` vanishes. -/
 theorem avgOp_eq_zero {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} {Rη : ℝ}
     (hsuppη : ∀ t, Rη < |t| → η₁ t = 0) {χ : Ed → ℝ} {R : ℝ} (hR : 0 ≤ R)
     (hsupp : ∀ y, R < ‖y‖ → χ y = 0) {x : Ed} (hx : R + Rη < ‖x‖) :
@@ -321,6 +345,8 @@ theorem avgOp_eq_zero {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} {Rη : �
       have h4 : (R + Rη) ^ 2 < ‖x‖ ^ 2 := pow_lt_pow_left₀ hx (by linarith) two_ne_zero
       nlinarith
 
+/-- Assume `‖v‖ = 1`, `η₁` has compact support, and `χ` has compact support. Then `avgOp η₁ v χ`
+has compact support. -/
 theorem hasCompactSupport_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} (hηs : HasCompactSupport η₁)
     {χ : Ed → ℝ} (hc : HasCompactSupport χ) : HasCompactSupport (avgOp η₁ v χ) := by
   obtain ⟨R, hR, hsupp⟩ := exists_radius_eq_zero_of_norm_gt hc
@@ -339,6 +365,8 @@ theorem lineAvg_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} (hη1 : 
   simp only [avgOp, inner_add_smul_self hv, lineAvg_add_smul]
   rw [integral_mul_const, integral_add_left_eq_self η₁ ⟪x, v⟫_ℝ, hη1, one_mul]
 
+/-- Assume `‖v‖ = 1`, `χ` is continuous, `χ` has compact support, `ψ` is continuous, and `ψ` has
+compact support. Then `lineAvg v (χ - ψ) x` equals `lineAvg v χ x - lineAvg v ψ x`. -/
 theorem lineAvg_sub {v : Ed} (hv : ‖v‖ = 1) {χ ψ : Ed → ℝ} (hχc : Continuous χ)
     (hχs : HasCompactSupport χ) (hψc : Continuous ψ) (hψs : HasCompactSupport ψ) (x : Ed) :
     lineAvg v (χ - ψ) x = lineAvg v χ x - lineAvg v ψ x := by
@@ -346,6 +374,8 @@ theorem lineAvg_sub {v : Ed} (hv : ‖v‖ = 1) {χ ψ : Ed → ℝ} (hχc : Con
   simp only [Pi.sub_apply]
   exact integral_sub (integrable_line hv hχc hχs x) (integrable_line hv hψc hψs x)
 
+/-- Assume `‖v‖ = 1`, `η₁` is smooth, `η₁` has compact support, `∫ t, η₁ t = 1`, `χ` is smooth,
+and `χ` has compact support. Then `lineAvg v (χ - avgOp η₁ v χ) x` vanishes. -/
 theorem lineAvg_sub_avgOp {v : Ed} (hv : ‖v‖ = 1) {η₁ : ℝ → ℝ} (hη : ContDiff ℝ ∞ η₁)
     (hηs : HasCompactSupport η₁) (hη1 : ∫ t, η₁ t = 1) {χ : Ed → ℝ} (hχ : ContDiff ℝ ∞ χ)
     (hc : HasCompactSupport χ) (x : Ed) : lineAvg v (χ - avgOp η₁ v χ) x = 0 := by
@@ -406,9 +436,11 @@ def mkTest (χ : Ed → ℝ) (hχ : ContDiff ℝ ∞ χ) (hc : HasCompactSupport
     𝓓((⊤ : Opens Ed), ℝ) :=
   ⟨χ, hχ, hc, by rw [Opens.coe_top]; exact subset_univ _⟩
 
+/-- If `χ` is smooth and `χ` has compact support, then `mkTest χ hχ hc x` equals `χ x`. -/
 @[simp] theorem mkTest_apply (χ : Ed → ℝ) (hχ : ContDiff ℝ ∞ χ) (hc : HasCompactSupport χ)
     (x : Ed) : mkTest χ hχ hc x = χ x := rfl
 
+/-- `mkTest (φ : Ed → ℝ) φ.contDiff φ.hasCompactSupport` equals `φ`. -/
 theorem mkTest_coe (φ : 𝓓((⊤ : Opens Ed), ℝ)) :
     mkTest (φ : Ed → ℝ) φ.contDiff φ.hasCompactSupport = φ :=
   TestFunction.ext fun _ => rfl
@@ -442,8 +474,10 @@ theorem apply_mkTest_eq_apply_mkTest_avgOp (F : 𝓓((⊤ : Opens Ed), ℝ) →�
 
 /-! ## Iterating over the coordinate directions -/
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "e[" j "]" => EuclideanSpace.single j (1 : ℝ)
 
+/-- The norm of `e[j]` equals one. -/
 theorem norm_single_one (j : Fin d) : ‖e[j]‖ = 1 := by simp
 
 /-- Iterated averaging along a list of coordinate directions. -/
@@ -451,6 +485,7 @@ noncomputable def avgIter (η₁ : ℝ → ℝ) : List (Fin d) → (Ed → ℝ) 
   | [], χ => χ
   | j :: l, χ => avgOp η₁ e[j] (avgIter η₁ l χ)
 
+/-- Iterated coordinate averaging preserves smoothness and compact support. -/
 theorem contDiff_avgIter {η₁ : ℝ → ℝ} (hη : ContDiff ℝ ∞ η₁) (hηs : HasCompactSupport η₁) :
     ∀ (l : List (Fin d)) {χ : Ed → ℝ}, ContDiff ℝ ∞ χ → HasCompactSupport χ →
       ContDiff ℝ ∞ (avgIter η₁ l χ) ∧ HasCompactSupport (avgIter η₁ l χ)
@@ -460,6 +495,8 @@ theorem contDiff_avgIter {η₁ : ℝ → ℝ} (hη : ContDiff ℝ ∞ η₁) (h
       exact ⟨contDiff_avgOp (norm_single_one j) hη h1 h2,
         hasCompactSupport_avgOp (norm_single_one j) hηs h2⟩
 
+/-- The distribution gives the same value on a test function and on its iterated coordinate
+average under the averaging hypotheses. -/
 theorem apply_mkTest_avgIter (F : 𝓓((⊤ : Opens Ed), ℝ) →ₗ[ℝ] ℝ)
     (hF : ∀ (j : Fin d) (ψ : 𝓓((⊤ : Opens Ed), ℝ)), F (TestFunction.lineDerivCLM ℝ e[j] ψ) = 0)
     {η₁ : ℝ → ℝ} (hη : ContDiff ℝ ∞ η₁) (hηs : HasCompactSupport η₁) (hη1 : ∫ t, η₁ t = 1) :
@@ -472,9 +509,11 @@ theorem apply_mkTest_avgIter (F : 𝓓((⊤ : Opens Ed), ℝ) →ₗ[ℝ] ℝ)
       exact (apply_mkTest_eq_apply_mkTest_avgOp F (norm_single_one j) (hF j) hη hηs hη1
         (contDiff_avgIter hη hηs l hχ hc).1 (contDiff_avgIter hη hηs l hχ hc).2).symm
 
+/-- `⟪x, e[j]⟫_ℝ` equals `x j`. -/
 theorem inner_single_one (x : Ed) (j : Fin d) : ⟪x, e[j]⟫_ℝ = x j := by
   rw [EuclideanSpace.inner_single_right]; simp
 
+/-- If `i ≠ j`, then `(x + s • e[j]) i` equals `x i`. -/
 theorem add_smul_single_apply (x : Ed) (j i : Fin d) (s : ℝ) (hij : i ≠ j) :
     (x + s • e[j]) i = x i := by
   simp [hij]
@@ -537,16 +576,19 @@ theorem eq_apply_zero_of_forall_invariant {Ψ : Ed → ℝ}
 noncomputable def prodBump (d : ℕ) (η₁ : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∏ i, η₁ (x i)
 
+/-- `((List.finRange d).map fun i => η₁ (x i)).prod` equals `prodBump d η₁ x`. -/
 theorem prodBump_eq_list (η₁ : ℝ → ℝ) (x : Ed) :
     ((List.finRange d).map fun i => η₁ (x i)).prod = prodBump d η₁ x := by
   unfold prodBump; rw [Fin.prod_univ_def]
 
+/-- If `η₁` is smooth, then `prodBump d η₁` is smooth. -/
 theorem contDiff_prodBump {η₁ : ℝ → ℝ} (hη : ContDiff ℝ ∞ η₁) :
     ContDiff ℝ ∞ (prodBump d η₁) := by
   unfold prodBump
   exact contDiff_prod (t := Finset.univ) (f := fun i (x : Ed) => η₁ (x i))
     (fun i _ => hη.comp (contDiff_euclidean.mp contDiff_id i))
 
+/-- If `η₁` has compact support, then `prodBump d η₁` has compact support. -/
 theorem hasCompactSupport_prodBump {η₁ : ℝ → ℝ} (hηs : HasCompactSupport η₁) :
     HasCompactSupport (prodBump d η₁) := by
   obtain ⟨Rη, hRη, hsuppη⟩ := exists_radius_eq_zero_of_norm_gt hηs
@@ -572,9 +614,11 @@ theorem hasCompactSupport_prodBump {η₁ : ℝ → ℝ} (hηs : HasCompactSuppo
   have h4 : (Real.sqrt d * Rη) ^ 2 < ‖x‖ ^ 2 := pow_lt_pow_left₀ hx (by positivity) two_ne_zero
   linarith
 
+/-- If `∀ t, 0 ≤ η₁ t`, then `prodBump d η₁ x` is nonnegative. -/
 theorem prodBump_nonneg {η₁ : ℝ → ℝ} (h : ∀ t, 0 ≤ η₁ t) (x : Ed) : 0 ≤ prodBump d η₁ x :=
   Finset.prod_nonneg fun _ _ => h _
 
+/-- If `0 < η₁ 0`, then `prodBump d η₁ 0` is positive. -/
 theorem prodBump_zero_pos {η₁ : ℝ → ℝ} (h : 0 < η₁ 0) : 0 < prodBump d η₁ 0 := by
   unfold prodBump
   simp only [PiLp.zero_apply]
@@ -588,10 +632,15 @@ noncomputable def stdBump : ContDiffBump (0 : ℝ) := ⟨1, 2, one_pos, one_lt_t
 /-- The normalised bump `η₁ = stdBump / ∫ stdBump`. -/
 noncomputable def η₁ : ℝ → ℝ := stdBump.normed volume
 
+/-- `η₁` is smooth. -/
 theorem contDiff_η₁ : ContDiff ℝ ∞ η₁ := stdBump.contDiff_normed
+/-- `η₁` has compact support. -/
 theorem hasCompactSupport_η₁ : HasCompactSupport η₁ := stdBump.hasCompactSupport_normed
+/-- `∫ t, η₁ t` equals one. -/
 theorem integral_η₁ : ∫ t, η₁ t = 1 := stdBump.integral_normed
+/-- `η₁ t` is nonnegative. -/
 theorem η₁_nonneg (t : ℝ) : 0 ≤ η₁ t := stdBump.nonneg_normed t
+/-- `η₁ 0` is positive. -/
 theorem η₁_zero_pos : 0 < η₁ 0 := by
   have h : η₁ 0 = stdBump 0 / ∫ x, stdBump x := rfl
   rw [h]
@@ -602,6 +651,7 @@ theorem η₁_zero_pos : 0 < η₁ 0 := by
 
 /-! ## Main theorems -/
 
+/-- `fun x => φ x` is integrable. -/
 theorem testFunction_integrable (φ : 𝓓((⊤ : Opens Ed), ℝ)) : Integrable (fun x => φ x) :=
   φ.continuous.integrable_of_hasCompactSupport φ.hasCompactSupport
 
@@ -617,6 +667,7 @@ noncomputable def integralLM : 𝓓((⊤ : Opens Ed), ℝ) →ₗ[ℝ] ℝ where
     simp only [FunLike.coe_smul, Pi.smul_apply]
     exact integral_smul c _
 
+/-- `integralLM φ` is the integral `∫ x, φ x`. -/
 theorem integralLM_apply (φ : 𝓓((⊤ : Opens Ed), ℝ)) : integralLM φ = ∫ x, φ x := rfl
 
 /-- The integral kills all derivatives: `∫ ∂_v ψ = 0`.

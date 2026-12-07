@@ -44,8 +44,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
 
 /-! ### The integrands -/
@@ -87,6 +90,7 @@ def tailErrorShape (x : Z) : ℝ :=
 
 end Integrands
 
+/-- `bracket y ^ (2 * k) * g` equals `bracket y ^ k * (bracket y ^ k * g)`. -/
 theorem bracket_rpow_two_mul_mul (y : V) (k g : ℝ) :
     bracket y ^ (2 * k) * g = bracket y ^ k * (bracket y ^ k * g) := by
   rw [← mul_assoc, ← Real.rpow_add (bracket_pos y), two_mul]
@@ -285,6 +289,7 @@ theorem lintegral_bracket_mul_ofReal_sq_ne_top (q : ℝ) (f : 𝓢(V, ℝ)) :
   rw [← ENNReal.ofReal_mul (bracket_rpow_nonneg _ _), ← mul_assoc,
     bracket_rpow_mul_rpow]
 
+/-- `∫⁻ v, ENNReal.ofReal (bracket v ^ γ) * ENNReal.ofReal (bracket v ^ q * |f v|)` is finite. -/
 theorem lintegral_bracket_mul_ofReal_abs_ne_top (q : ℝ) (f : 𝓢(V, ℝ)) :
     ∫⁻ v, ENNReal.ofReal (bracket v ^ γ) * ENNReal.ofReal (bracket v ^ q * |f v|) ≠ ⊤ := by
   have hi := ((weightedSchwartzCLM (γ + q) f).integrable (μ := volume)).abs
@@ -292,6 +297,7 @@ theorem lintegral_bracket_mul_ofReal_abs_ne_top (q : ℝ) (f : 𝓢(V, ℝ)) :
   rw [← ENNReal.ofReal_mul (bracket_rpow_nonneg _ _), ← mul_assoc, bracket_rpow_mul_rpow,
     weightedSchwartzCLM_apply, abs_mul, abs_of_nonneg (bracket_rpow_nonneg _ _)]
 
+/-- `∫⁻ v : V, ENNReal.ofReal (bracket v ^ γ) * ENNReal.ofReal (stdMaxwellian 3 v)` is finite. -/
 theorem lintegral_bracket_mul_ofReal_stdMaxwellian_ne_top :
     ∫⁻ v : V, ENNReal.ofReal (bracket v ^ γ) * ENNReal.ofReal (stdMaxwellian 3 v) ≠ ⊤ := by
   have h := lintegral_bracket_mul_ofReal_abs_ne_top (γ := γ) 0
@@ -557,6 +563,7 @@ variable {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (h : HasAngularTailB
   (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
 
 include hkin in
+/-- For every `r ≥ 0`, `(tailKernel K χ ε).kin r` is bounded above by `r ^ γ`. -/
 theorem tailKernel_kin_le (χ : SpeedCutoff) (ε : ℝ) :
     ∀ r ≥ 0, (tailKernel K χ ε).kin r ≤ r ^ γ := fun r hr => by
   change K.kin r * (1 - χ r) ≤ _
@@ -564,6 +571,7 @@ theorem tailKernel_kin_le (χ : SpeedCutoff) (ε : ℝ) :
   exact mul_le_of_le_one_right (Real.rpow_nonneg hr _) (by linarith [χ.nonneg r])
 
 include hkin in
+/-- For every `r ≥ 0`, `(cutoffKernel K χ ε).kin r` is bounded above by `r ^ γ`. -/
 theorem cutoffKernel_kin_le (χ : SpeedCutoff) (ε : ℝ) :
     ∀ r ≥ 0, (cutoffKernel K χ ε).kin r ≤ r ^ γ := fun r hr => by
   change K.kin r * χ r ≤ _
@@ -571,6 +579,7 @@ theorem cutoffKernel_kin_le (χ : SpeedCutoff) (ε : ℝ) :
   exact mul_le_of_le_one_right (Real.rpow_nonneg hr _) (χ.le_one r)
 
 include hkin in
+/-- For every `r ≥ 0`, `(K.angularTruncation ε).kin r` is bounded above by `r ^ γ`. -/
 theorem angularTruncation_kin_le (ε : ℝ) :
     ∀ r ≥ 0, (K.angularTruncation ε).kin r ≤ r ^ γ := fun r hr => (hkin r hr).le
 
@@ -775,6 +784,8 @@ theorem integral_tailSquareTerm {ε : ℝ} (hε : ε ∈ Ioc 0 Real.pi) {k : ℝ
 
 omit hfwd hkm hγ hγ₁ in
 include h in
+/-- If `ε ∈ Ioc 0 Real.pi`, then `K.angularTruncation ε` is integrable on `.ang` with respect to
+`Ioo (-1 : ℝ) 1`. -/
 theorem integrableOn_angularTruncation_ang {ε : ℝ} (hε : ε ∈ Ioc 0 Real.pi) :
     IntegrableOn (K.angularTruncation ε).ang (Ioo (-1 : ℝ) 1) := by
   have hb₁ := K.measurable_angularTruncation_ang h.measurable_ang ε

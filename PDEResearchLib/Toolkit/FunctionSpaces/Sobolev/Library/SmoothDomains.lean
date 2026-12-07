@@ -138,6 +138,7 @@ def horiz (x : (EN m)) : (EM m) := (WithLp.ofLp x).1
 /-- Vertical part `xₙ` of `x = (x', xₙ) ∈ ℝⁿ`. -/
 def vert (x : (EN m)) : ℝ := (WithLp.ofLp x).2
 
+/-- `WithLp.toLp 2 (horiz x, vert x)` equals `x`. -/
 @[simp] lemma toLp_horiz_vert (x : (EN m)) : WithLp.toLp 2 (horiz x, vert x) = x := rfl
 
 /-- The real inner product in the `horiz`/`vert` coordinates. -/
@@ -169,7 +170,9 @@ structure CylinderChart (Ω : Set (EN m)) where
   r : ℝ
   /-- Half-height of the cylinder. -/
   ht : ℝ
+  /-- `r` is positive. -/
   hr : 0 < r
+  /-- `ht` is positive. -/
   hht : 0 < ht
   /-- `g` is C¹ on all of ℝⁿ⁻¹ (the paper's `g : ℝ^{n-1} → ℝ` C¹). -/
   hg : ContDiff ℝ 1 g
@@ -301,23 +304,27 @@ def toPiFun (x : EN m) : Fin (m + 1) → ℝ := Fin.snoc (fun j => horiz x j) (v
 def ofPiFun (y : Fin (m + 1) → ℝ) : EN m :=
   WithLp.toLp 2 (WithLp.toLp 2 (Fin.init y), y (Fin.last m))
 
+/-- `toPiFun` preserves addition. -/
 theorem toPiFun_add (x y : EN m) : toPiFun (x + y) = toPiFun x + toPiFun y := by
   funext i
   refine Fin.lastCases ?_ (fun j => ?_) i
   · simp [toPiFun, Fin.snoc_last, vert]
   · simp [toPiFun, Fin.snoc_castSucc, horiz]
 
+/-- `toPiFun` preserves scalar multiplication. -/
 theorem toPiFun_smul (c : ℝ) (x : EN m) : toPiFun (c • x) = c • toPiFun x := by
   funext i
   refine Fin.lastCases ?_ (fun j => ?_) i
   · simp [toPiFun, Fin.snoc_last, vert]
   · simp [toPiFun, Fin.snoc_castSucc, horiz]
 
+/-- `ofPiFun (toPiFun x)` equals `x`. -/
 theorem ofPiFun_toPiFun (x : EN m) : ofPiFun (toPiFun x) = x := by
   simp only [ofPiFun, toPiFun, Fin.init_snoc, Fin.snoc_last]
   rw [← toLp_horiz_vert x]
   rfl
 
+/-- `toPiFun (ofPiFun y)` equals `y`. -/
 theorem toPiFun_ofPiFun (y : Fin (m + 1) → ℝ) : toPiFun (ofPiFun y) = y := by
   funext i
   refine Fin.lastCases ?_ (fun j => ?_) i
@@ -337,24 +344,30 @@ def toPiLinear (m : ℕ) : EN m ≃ₗ[ℝ] RN m where
 def toPi (m : ℕ) : EN m ≃L[ℝ] RN m :=
   (toPiLinear m).toContinuousLinearEquiv
 
+/-- `toPi m x` equals `toPiFun x`. -/
 theorem toPi_apply (x : EN m) : toPi m x = toPiFun x := rfl
 
+/-- `toPi m x (Fin.castSucc j)` equals `horiz x j`. -/
 theorem toPi_apply_castSucc (x : EN m) (j : Fin m) :
     toPi m x (Fin.castSucc j) = horiz x j := by
   rw [toPi_apply, toPiFun, Fin.snoc_castSucc]
 
+/-- `toPi m x (Fin.last m)` equals `vert x`. -/
 theorem toPi_apply_last (x : EN m) : toPi m x (Fin.last m) = vert x := by
   rw [toPi_apply, toPiFun, Fin.snoc_last]
 
+/-- `horiz ((toPi m).symm y) j` equals `y (Fin.castSucc j)`. -/
 theorem horiz_toPi_symm (y : RN m) (j : Fin m) :
     horiz ((toPi m).symm y) j = y (Fin.castSucc j) := rfl
 
+/-- `vert ((toPi m).symm y)` equals `y (Fin.last m)`. -/
 theorem vert_toPi_symm (y : RN m) : vert ((toPi m).symm y) = y (Fin.last m) := rfl
 
 /-- The chart as a measurable equivalence. -/
 def toPiMeasurable (m : ℕ) : EN m ≃ᵐ RN m :=
   (toPi m).toHomeomorph.toMeasurableEquiv
 
+/-- `toPi m` is a measurable embedding. -/
 theorem measurableEmbedding_toPi : MeasurableEmbedding (toPi m) :=
   (toPiMeasurable m).measurableEmbedding
 
@@ -390,9 +403,11 @@ theorem measurePreserving_toPi : MeasurePreserving (toPi m) volume volume := by
     exact Measure.measurePreserving_swap
   exact h3.comp (h2.comp h1)
 
+/-- `toPiMeasurable m` pushes `volume` forward to `volume`. -/
 theorem measurePreserving_toPiMeasurable : MeasurePreserving (toPiMeasurable m) volume volume :=
   measurePreserving_toPi
 
+/-- The inverse coordinate equivalence for the product realization preserves volume. -/
 theorem measurePreserving_toPi_symm : MeasurePreserving (toPi m).symm volume volume :=
   (measurePreserving_toPiMeasurable (m := m)).symm _
 
@@ -403,20 +418,25 @@ theorem setIntegral_image_toPi (F : EN m → ℝ) (s : Set (EN m)) :
     (fun y => F ((toPi m).symm y)) s]
   simp only [ContinuousLinearEquiv.symm_apply_apply]
 
+/-- If `s` is open, then `toPi m '' s` is open. -/
 theorem isOpen_image_toPi {s : Set (EN m)} (hs : IsOpen s) : IsOpen (toPi m '' s) :=
   (toPi m).toHomeomorph.isOpenMap _ hs
 
+/-- If `s` is bounded, then `toPi m '' s` is bounded. -/
 theorem isBounded_image_toPi {s : Set (EN m)} (hs : Bornology.IsBounded s) :
     Bornology.IsBounded (toPi m '' s) :=
   (toPi m).lipschitz.isBounded_image hs
 
+/-- `toPi m '' s` equals `(toPi m).symm ⁻¹' s`. -/
 theorem image_toPi_eq_preimage (s : Set (EN m)) : toPi m '' s = (toPi m).symm ⁻¹' s :=
   (toPi m).toEquiv.image_eq_preimage_symm s
 
+/-- `y` belongs to `toPi m '' s` if and only if `(toPi m).symm y` belongs to `s`. -/
 theorem mem_image_toPi_iff {s : Set (EN m)} {y : RN m} :
     y ∈ toPi m '' s ↔ (toPi m).symm y ∈ s := by
   rw [image_toPi_eq_preimage]; rfl
 
+/-- The closure of `toPi m '' s` equals `toPi m '' closure s`. -/
 theorem closure_image_toPi (s : Set (EN m)) : closure (toPi m '' s) = toPi m '' closure s :=
   ((toPi m).toHomeomorph.image_closure s).symm
 
@@ -425,6 +445,7 @@ theorem closure_image_toPi (s : Set (EN m)) : closure (toPi m '' s) = toPi m '' 
 /-- The standard orthonormal basis of `EN m` seen through the chart: `enBasis m i = toPi⁻¹ eᵢ`. -/
 def enBasis (m : ℕ) (i : Fin (dN m : ℕ)) : EN m := (toPi m).symm (Pi.single i 1)
 
+/-- `toPi m (enBasis m i)` equals `Pi.single i 1`. -/
 @[simp] theorem toPi_enBasis (i : Fin (dN m : ℕ)) : toPi m (enBasis m i) = Pi.single i 1 :=
   (toPi m).apply_symm_apply _
 
@@ -445,6 +466,7 @@ theorem inner_enBasis (x : EN m) (i : Fin (dN m : ℕ)) : ⟪x, enBasis m i⟫ =
   · intro h
     exact absurd (Finset.mem_univ i) h
 
+/-- The squared norm of `x` expands as the sum `∑ i, toPi m x i ^ 2`. -/
 theorem norm_sq_eq_sum_toPi (x : EN m) : ‖x‖ ^ 2 = ∑ i, toPi m x i ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_eq_sum_toPi]
   simp [sq]
@@ -473,10 +495,14 @@ theorem norm_gradient_sq_eq_sum (u : EN m → ℝ) (x : EN m) :
   rw [← real_inner_self_eq_norm_sq, inner_gradient_eq_sum]
   simp [sq]
 
+/-- If `u` is of differentiability order `n`, then `u ∘ (toPi m).symm` is of differentiability
+order `n`. -/
 theorem contDiff_comp_toPi_symm {n : WithTop ℕ∞} {u : EN m → ℝ} (hu : ContDiff ℝ n u) :
     ContDiff ℝ n (u ∘ (toPi m).symm) :=
   hu.comp (toPi m).symm.contDiff
 
+/-- If `u` is of differentiability order `n` on `O`, then `u ∘ (toPi m).symm` is of
+differentiability order `n` on `toPi m '' O`. -/
 theorem contDiffOn_comp_toPi_symm {n : WithTop ℕ∞} {u : EN m → ℝ} {O : Set (EN m)}
     (hu : ContDiffOn ℝ n u O) : ContDiffOn ℝ n (u ∘ (toPi m).symm) (toPi m '' O) := by
   rw [image_toPi_eq_preimage]
@@ -525,7 +551,9 @@ structure LipschitzCylinderChart (Ω : Set (EN m)) where
   r : ℝ
   /-- Half-height of the cylinder. -/
   ht : ℝ
+  /-- `r` is positive. -/
   hr : 0 < r
+  /-- `ht` is positive. -/
   hht : 0 < ht
   /-- The Lipschitz constant of `g`. -/
   L : NNReal
@@ -681,15 +709,16 @@ noncomputable def boundedClass (_hU : IsOpen U) {u : (Fin d → ℝ) → ℝ} (h
     rw [ae_restrict_iff' hC.measurableSet]
     exact ae_of_all _ fun x hx => by rw [Real.norm_eq_abs]; exact hM x (hCU hx)⟩
 
-/-- 
+/-- Assume `U` is open, `u` is measurable, and `∀ x ∈ U, |u x| ≤ M`. Then `((boundedClass hU hm hM
+: Lp_locU d 1 U) : (Fin d → ℝ) → ℝ)` agrees with `u` almost everywhere with respect to `μU d U`.
 -/
 theorem boundedClass_coe (hU : IsOpen U) {u : (Fin d → ℝ) → ℝ} (hm : Measurable u) {M : ℝ}
     (hM : ∀ x ∈ U, |u x| ≤ M) :
     ((boundedClass hU hm hM : Lp_locU d 1 U) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] u :=
   AEEqFun.coeFn_mk u _
 
-/-- 
--/
+/-- Assume `U` is open, `u` is measurable, and `∀ x ∈ U, |u x| ≤ M`. Then `((boundedClass hU hm hM
+: Lp_locU d 1 U) : (Fin d → ℝ) → ℝ)` belongs to $L^\infty$ with respect to `μU d U`. -/
 theorem boundedClass_memLp_top (hU : IsOpen U) {u : (Fin d → ℝ) → ℝ} (hm : Measurable u) {M : ℝ}
     (hM : ∀ x ∈ U, |u x| ≤ M) :
     MemLp ((boundedClass hU hm hM : Lp_locU d 1 U) : (Fin d → ℝ) → ℝ) ⊤ (μU d U) := by
@@ -750,8 +779,8 @@ section
 open MeasureTheory ENNReal Filter Topology NNReal Metric
 open scoped Convolution
 variable {d : ℕ+} {U : Set (Fin d → ℝ)}
-/-- 
--/
+/-- If `U` is measurable, then `extZ U f` agrees with the underlying function of `f` almost
+everywhere with respect to `μU d U`. -/
 lemma extZ_ae_eq (hU : MeasurableSet U) (f : (Fin d → ℝ) →ₘ[μU d U] ℝ) :
     extZ U f =ᵐ[μU d U] ⇑f := by
   filter_upwards [ae_restrict_mem hU] with x hx
@@ -892,8 +921,8 @@ noncomputable def contClass {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ)
     (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl) (AEEqFun.coeFn_mk φ _))).mpr
       (memLp_one_iff_integrable.mpr (hφ.continuousOn.integrableOn_compact hC))⟩
 
-/-- 
--/
+/-- If `φ` is continuous, then `((contClass (U := U) hφ : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ)
+→ ℝ)` agrees with `φ` almost everywhere with respect to `μU d U`. -/
 theorem contClass_coe {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) :
     ((contClass (U := U) hφ : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] φ :=
   AEEqFun.coeFn_mk _ _
@@ -904,8 +933,7 @@ theorem contClass_coe {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) :
 noncomputable def derivAlong (φ : (Fin d → ℝ) → ℝ) (s : Fin 1 → Fin d) (x : Fin d → ℝ) : ℝ :=
   iteratedFDeriv ℝ 1 φ x (unitSeq s)
 
-/-- 
--/
+/-- If `φ` is continuously differentiable, then `derivAlong φ s` is continuous. -/
 theorem continuous_derivAlong {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ 1 φ) (s : Fin 1 → Fin d) :
     Continuous (derivAlong φ s) := by
   unfold derivAlong
@@ -971,8 +999,7 @@ noncomputable def iterDerivAlong {n : ℕ} (φ : (Fin d → ℝ) → ℝ) (s : F
     (x : Fin d → ℝ) : ℝ :=
   iteratedFDeriv ℝ n φ x (unitSeq s)
 
-/-- 
--/
+/-- `iterDerivAlong φ s x` equals `fderiv ℝ φ x (Pi.single (s 0) 1)`. -/
 theorem iterDerivAlong_one (φ : (Fin d → ℝ) → ℝ) (s : Fin 1 → Fin d) (x : Fin d → ℝ) :
     iterDerivAlong φ s x = fderiv ℝ φ x (Pi.single (s 0) 1) := by
   simp [iterDerivAlong, iteratedFDeriv_one_apply, unitSeq]
@@ -1072,6 +1099,7 @@ open MeasureTheory Metric Filter Topology Set
 open scoped Convolution
 namespace Mollifier
 variable {d : ℕ+}
+/-- Local notation for `(Fin d → ℝ)`. -/
 local notation "X" => (Fin d → ℝ)
 /-- The standard family of bumps `η_ε` with inner radius `ε/2` and outer radius `ε`.
 -/
@@ -1083,16 +1111,13 @@ noncomputable def stdBump (ε : ℝ) (hε : 0 < ε) : ContDiffBump (0 : X) :=
 noncomputable def stdBumpSeq (n : ℕ) : ContDiffBump (0 : X) :=
   stdBump (1 / ((n : ℝ) + 1)) (by positivity)
 
-/-- 
--/
+/-- `(stdBumpSeq (d := d) n).rOut` equals `1 / ((n : ℝ) + 1)`. -/
 theorem stdBumpSeq_rOut (n : ℕ) : (stdBumpSeq (d := d) n).rOut = 1 / ((n : ℝ) + 1) := rfl
 
-/-- 
--/
+/-- `(stdBumpSeq (d := d) n).rIn` equals `1 / ((n : ℝ) + 1) / 2`. -/
 theorem stdBumpSeq_rIn (n : ℕ) : (stdBumpSeq (d := d) n).rIn = 1 / ((n : ℝ) + 1) / 2 := rfl
 
-/-- 
--/
+/-- The map `fun n => (stdBumpSeq (d := d) n).rOut` converges to `0` at infinity. -/
 theorem tendsto_stdBumpSeq_rOut : Tendsto (fun n => (stdBumpSeq (d := d) n).rOut) atTop (𝓝 0) := by
   simp only [stdBumpSeq_rOut]
   exact tendsto_one_div_add_atTop_nhds_zero_nat
@@ -2043,8 +2068,9 @@ noncomputable def Lp_locU.ofLocallyIntegrableOn (_hU : IsOpen U) {f : (Fin d →
     rw [memLp_one_iff_integrable]
     exact hf.integrableOn_compact_subset hCU hC⟩
 
-/-- 
--/
+/-- If `U` is open and `f` is locally integrable on `U` with respect to `volume`, then
+`((Lp_locU.ofLocallyIntegrableOn hU hf : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)` agrees with
+`f` almost everywhere with respect to `μU d U`. -/
 theorem Lp_locU.ofLocallyIntegrableOn_coe (hU : IsOpen U) {f : (Fin d → ℝ) → ℝ}
     (hf : LocallyIntegrableOn f U volume) :
     ((Lp_locU.ofLocallyIntegrableOn hU hf : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
@@ -2060,8 +2086,9 @@ noncomputable def compClass (hU : IsOpen U) {F : ℝ → ℝ} (hF : Continuous F
   Lp_locU.ofLocallyIntegrableOn hU
     (locallyIntegrableOn_comp_of_lipschitz hU hF hLip (LplocLocallyIntegU d 1 le_rfl U hU u.2))
 
-/-- 
--/
+/-- Assume `U` is open, `F` is continuous, and `∀ a b, |F a - F b| ≤ M * |a - b|`. Then
+`((compClass hU hF hLip u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)` agrees with `fun x => F
+((u : (Fin d → ℝ) → ℝ) x)` almost everywhere with respect to `μU d U`. -/
 theorem compClass_coe (hU : IsOpen U) {F : ℝ → ℝ} (hF : Continuous F) {M : ℝ}
     (hLip : ∀ a b, |F a - F b| ≤ M * |a - b|) (u : Lp_locU d 1 U) :
     ((compClass hU hF hLip u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
@@ -2089,26 +2116,22 @@ noncomputable def posApproxDeriv (ε t : ℝ) : ℝ := max t 0 / Real.sqrt (t ^ 
 -/
 noncomputable def posApprox (ε z : ℝ) : ℝ := ∫ t in (0 : ℝ)..z, posApproxDeriv ε t
 
-/-- 
--/
+/-- If `ε ≠ 0`, then the square root of `t ^ 2 + ε ^ 2` is positive. -/
 theorem sqrt_sq_add_sq_pos {ε t : ℝ} (hε : ε ≠ 0) : 0 < Real.sqrt (t ^ 2 + ε ^ 2) :=
   Real.sqrt_pos.mpr (by positivity)
 
-/-- 
--/
+/-- If `ε ≠ 0`, then `posApproxDeriv ε` is continuous. -/
 theorem continuous_posApproxDeriv {ε : ℝ} (hε : ε ≠ 0) : Continuous (posApproxDeriv ε) := by
   unfold posApproxDeriv
   refine (continuous_id.max continuous_const).div
     (Real.continuous_sqrt.comp ((continuous_id.pow 2).add continuous_const)) fun t => ?_
   exact (sqrt_sq_add_sq_pos hε).ne'
 
-/-- 
--/
+/-- `posApproxDeriv ε t` is nonnegative. -/
 theorem posApproxDeriv_nonneg {ε : ℝ} (t : ℝ) : 0 ≤ posApproxDeriv ε t :=
   div_nonneg (le_max_right _ _) (Real.sqrt_nonneg _)
 
-/-- 
--/
+/-- If `ε ≠ 0`, then `posApproxDeriv ε t` is bounded above by `1`. -/
 theorem posApproxDeriv_le_one {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : posApproxDeriv ε t ≤ 1 := by
   unfold posApproxDeriv
   rw [div_le_one (sqrt_sq_add_sq_pos hε)]
@@ -2117,28 +2140,24 @@ theorem posApproxDeriv_le_one {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : posApproxD
   · rw [max_eq_left ht.le]
     exact Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ε])
 
-/-- 
--/
+/-- If `ε ≠ 0`, then the absolute value of `posApproxDeriv ε t` is bounded above by `1`. -/
 theorem abs_posApproxDeriv_le_one {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : |posApproxDeriv ε t| ≤ 1 := by
   rw [abs_of_nonneg (posApproxDeriv_nonneg t)]
   exact posApproxDeriv_le_one hε t
 
-/-- 
--/
+/-- If `t ≤ 0`, then `posApproxDeriv ε t` vanishes. -/
 theorem posApproxDeriv_of_nonpos {ε t : ℝ} (ht : t ≤ 0) : posApproxDeriv ε t = 0 := by
   unfold posApproxDeriv
   rw [max_eq_right ht, zero_div]
 
-/-- 
--/
+/-- `F_ε' = posApproxDeriv ε` (fundamental theorem of calculus). -/
 theorem hasDerivAt_posApprox {ε : ℝ} (hε : ε ≠ 0) (z : ℝ) :
     HasDerivAt (posApprox ε) (posApproxDeriv ε z) z := by
   have hc := continuous_posApproxDeriv hε
   exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
     (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt
 
-/-- 
--/
+/-- If `ε ≠ 0`, then the derivative of `posApprox ε` equals `posApproxDeriv ε`. -/
 theorem deriv_posApprox {ε : ℝ} (hε : ε ≠ 0) : deriv (posApprox ε) = posApproxDeriv ε :=
   funext fun z => (hasDerivAt_posApprox hε z).deriv
 
@@ -2155,8 +2174,7 @@ Reference: `Sobolev.abs_deriv_posApprox_le_one` (`PositivePart.lean`, lines 80�
 theorem abs_deriv_posApprox_le_one {ε : ℝ} (hε : ε ≠ 0) (s : ℝ) : |deriv (posApprox ε) s| ≤ 1 := by
   rw [deriv_posApprox hε]; exact abs_posApproxDeriv_le_one hε s
 
-/-- 
--/
+/-- `F_ε = 0` on `(-∞, 0]`. -/
 theorem posApprox_of_nonpos {ε z : ℝ} (hz : z ≤ 0) : posApprox ε z = 0 := by
   unfold posApprox
   rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun t ht => ?_]
@@ -2178,8 +2196,7 @@ theorem hasDerivAt_sqrt_sq_add {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) :
   refine h3.congr_deriv ?_
   rw [div_mul_eq_mul_div, one_mul, mul_div_mul_left _ _ (two_ne_zero)]
 
-/-- 
--/
+/-- If `ε ≠ 0` and `0 ≤ z`, then `posApprox ε z` equals `Real.sqrt (z ^ 2 + ε ^ 2) - |ε|`. -/
 theorem posApprox_of_nonneg {ε z : ℝ} (hε : ε ≠ 0) (hz : 0 ≤ z) :
     posApprox ε z = Real.sqrt (z ^ 2 + ε ^ 2) - |ε| := by
   unfold posApprox
@@ -2211,8 +2228,8 @@ theorem posApprox_le_posPart {ε z : ℝ} (hε : ε ≠ 0) : posApprox ε z ≤ 
     rw [Real.sqrt_le_left (by positivity)]
     nlinarith [abs_nonneg ε, sq_abs ε]
 
-/-- 
--/
+/-- For nonzero smoothing scale, the smooth positive part approximates the positive part with
+pointwise error at most `|ε|`. -/
 theorem abs_posApprox_sub_posPart_le {ε z : ℝ} (hε : ε ≠ 0) :
     |posApprox ε z - max z 0| ≤ |ε| := by
   rcases le_or_gt z 0 with hz | hz
@@ -2270,8 +2287,8 @@ theorem tendsto_posApproxDeriv (t : ℝ) :
     simp only [Pi.div_apply, posApproxDeriv, max_eq_left ht.le]
 
 variable {d : ℕ+} {U : Set (Fin d → ℝ)}
-/-- 
--/
+/-- If `u` is almost everywhere strongly measurable with respect to `μ`, then `fun x => if 0 < u x
+then (1 : ℝ) else 0` is almost everywhere strongly measurable with respect to `μ`. -/
 theorem aestronglyMeasurable_indicator_pos {μ : Measure (Fin d → ℝ)} {u : (Fin d → ℝ) → ℝ}
     (hu : AEStronglyMeasurable u μ) :
     AEStronglyMeasurable (fun x => if 0 < u x then (1 : ℝ) else 0) μ := by
@@ -2279,8 +2296,7 @@ theorem aestronglyMeasurable_indicator_pos {μ : Measure (Fin d → ℝ)} {u : (
     Measurable.ite measurableSet_Ioi measurable_const measurable_const
   exact (hm.comp_aemeasurable hu.aemeasurable).aestronglyMeasurable
 
-/-- 
--/
+/-- `|if 0` is strictly less than `t then (1 : ℝ) else 0| ≤ 1`. -/
 theorem abs_indicator_pos_le_one (t : ℝ) : |if 0 < t then (1 : ℝ) else 0| ≤ 1 := by
   split_ifs <;> simp
 
@@ -2369,7 +2385,8 @@ theorem integral_posPart_mul_fderiv_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1
 noncomputable def posPartClass (hU : IsOpen U) (u : Lp_locU d 1 U) : Lp_locU d 1 U :=
   compClass hU (continuous_id.max continuous_const) abs_max_zero_sub_le u
 
-/-- 
+/-- If `U` is open, then `((posPartClass hU u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)`
+agrees with `fun x => max ((u : (Fin d → ℝ) → ℝ) x) 0` almost everywhere with respect to `μU d U`.
 -/
 theorem posPartClass_coe (hU : IsOpen U) (u : Lp_locU d 1 U) :
     ((posPartClass hU u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
@@ -2384,16 +2401,18 @@ noncomputable def indicatorPosMulClass (hU : IsOpen U) (u g : Lp_locU d 1 U) : L
       (aestronglyMeasurable_indicator_pos (u : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable)
       (fun x => abs_indicator_pos_le_one _) (LplocLocallyIntegU d 1 le_rfl U hU g.2))
 
-/-- 
--/
+/-- If `U` is open, then `((indicatorPosMulClass hU u g : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ)
+→ ℝ)` agrees with `fun x => (if 0 < (u : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0) * (g : (Fin d →
+ℝ) → ℝ) x` almost everywhere with respect to `μU d U`. -/
 theorem indicatorPosMulClass_coe (hU : IsOpen U) (u g : Lp_locU d 1 U) :
     ((indicatorPosMulClass hU u g : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
       =ᵐ[μU d U] fun x => (if 0 < (u : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0) *
         (g : (Fin d → ℝ) → ℝ) x :=
   Lp_locU.ofLocallyIntegrableOn_coe hU _
 
-/-- 
--/
+/-- If `U` is open and `(u : (Fin d → ℝ) → ℝ)` belongs to $L^{p}$ with respect to `μU d U`, then
+`((posPartClass hU u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)` belongs to $L^{p}$ with
+respect to `μU d U`. -/
 theorem memLp_posPartClass (hU : IsOpen U) {p : ℝ≥0∞} (u : Lp_locU d 1 U)
     (hu : MemLp (u : (Fin d → ℝ) → ℝ) p (μU d U)) :
     MemLp ((posPartClass hU u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) p (μU d U) := by
@@ -2404,8 +2423,9 @@ theorem memLp_posPartClass (hU : IsOpen U) {p : ℝ≥0∞} (u : Lp_locU d 1 U)
   rw [abs_of_nonneg (le_max_right _ _)]
   exact max_le (le_abs_self _) (abs_nonneg _)
 
-/-- 
--/
+/-- If `U` is open and `(g : (Fin d → ℝ) → ℝ)` belongs to $L^{p}$ with respect to `μU d U`, then
+`((indicatorPosMulClass hU u g : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)` belongs to $L^{p}$
+with respect to `μU d U`. -/
 theorem memLp_indicatorPosMulClass (hU : IsOpen U) {p : ℝ≥0∞} (u g : Lp_locU d 1 U)
     (hg : MemLp (g : (Fin d → ℝ) → ℝ) p (μU d U)) :
     MemLp ((indicatorPosMulClass hU u g : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
@@ -2494,8 +2514,9 @@ theorem WkpU.weakDeriv_sub {hU : IsOpen U} {k : ℕ} {p : ℝ≥0∞} (f g : Wkp
 noncomputable def negPartClass (hU : IsOpen U) (u : Lp_locU d 1 U) : Lp_locU d 1 U :=
   posPartClass hU (-u)
 
-/-- 
--/
+/-- If `U` is open, then `((negPartClass hU u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)`
+agrees with `fun x => max (-(u : (Fin d → ℝ) → ℝ) x) 0` almost everywhere with respect to `μU d
+U`. -/
 theorem negPartClass_coe (hU : IsOpen U) (u : Lp_locU d 1 U) :
     ((negPartClass hU u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
       =ᵐ[μU d U] fun x => max (-(u : (Fin d → ℝ) → ℝ) x) 0 := by
@@ -2586,15 +2607,17 @@ noncomputable def testClass {φ : (Fin d → ℝ) → ℝ} (hφc : Continuous φ
     (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU le_rfl) (AEEqFun.coeFn_mk _ _))).mpr
       ((hφc.memLp_of_hasCompactSupport hφs).mono_measure Measure.restrict_le_self)⟩
 
-/-- 
--/
+/-- If `φ` is continuous and `φ` has compact support, then `(((testClass (U := U) hφc hφs :
+Lp_locU d 1 U) : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)` agrees with `φ` almost everywhere
+with respect to `μU d U`. -/
 theorem testClass_coe {φ : (Fin d → ℝ) → ℝ} (hφc : Continuous φ) (hφs : HasCompactSupport φ) :
     (((testClass (U := U) hφc hφs : Lp_locU d 1 U) : (Fin d → ℝ) →ₘ[μU d U] ℝ) :
       (Fin d → ℝ) → ℝ) =ᵐ[μU d U] φ :=
   AEEqFun.coeFn_mk _ _
 
-/-- 
--/
+/-- If `φ` is continuous and `φ` has compact support, then `(((testClass (U := U) hφc hφs :
+Lp_locU d 1 U) : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)` belongs to $L^{p}$ with respect to
+`μU d U`. -/
 theorem testClass_memLp {φ : (Fin d → ℝ) → ℝ} (hφc : Continuous φ) (hφs : HasCompactSupport φ)
     {p : ℝ≥0∞} :
     MemLp (((testClass (U := U) hφc hφs : Lp_locU d 1 U) : (Fin d → ℝ) →ₘ[μU d U] ℝ) :
@@ -2630,14 +2653,14 @@ noncomputable def testElem {hU : IsOpen U} (p : ℝ≥0∞) {φ : (Fin d → ℝ
     (hφ : φ ∈ Cc_inftyU d U) : WkpU d 1 p U hU :=
   ⟨testClass (U := U) hφ.2.2.continuous hφ.1, testClass_mem_WkpU hφ⟩
 
-/-- 
--/
+/-- If `φ ∈ Cc_inftyU d U`, then `((testElem (hU := hU) p hφ : WkpU d 1 p U hU) : (Fin d → ℝ) →
+ℝ)` agrees with `φ` almost everywhere with respect to `μU d U`. -/
 theorem testElem_coe {hU : IsOpen U} (p : ℝ≥0∞) {φ : (Fin d → ℝ) → ℝ}
     (hφ : φ ∈ Cc_inftyU d U) :
     ((testElem (hU := hU) p hφ : WkpU d 1 p U hU) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] φ :=
   testClass_coe hφ.2.2.continuous hφ.1
 
-/-- 
+/-- If `φ ∈ Cc_inftyU d U`, then `testElem (hU := hU) p hφ` belongs to `WkpU0.baseSet d 1 p U hU`.
 -/
 theorem testElem_mem_baseSet {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 ≤ p)] {φ : (Fin d → ℝ) → ℝ}
     (hφ : φ ∈ Cc_inftyU d U) :
@@ -2741,8 +2764,8 @@ theorem WkpU.tendsto_norm_zero_of_components {hU : IsOpen U} {p : ℝ≥0∞} [F
   rw [add_zero] at this
   exact this
 
-/-- 
--/
+/-- The underlying function of `f - g` agrees with the map `fun x => f x - g x` almost everywhere
+with respect to `μU d U`. -/
 theorem WkpU.coeFn_sub' {hU : IsOpen U} {k : ℕ} {p : ℝ≥0∞} (f g : WkpU d k p U hU) :
     ⇑(f - g) =ᵐ[μU d U] fun x => f x - g x :=
   AEEqFun.coeFn_sub f.val.val g.val.val
@@ -2825,8 +2848,9 @@ noncomputable def smoothClassP (hU : IsOpen U) (hb : Bornology.IsBounded U) (p :
       (contClass (U := U) (continuous_derivAlong hφ s)) (isWeakMultiDerivU_contClass hU hφ s)
     exact (memLp_congr_ae huniq).mpr (contClass_memLp' hb p (continuous_derivAlong hφ s))⟩
 
-/-- 
--/
+/-- Assume `U` is open, `U` is bounded, and `φ` is continuously differentiable. Then the
+underlying function of `smoothClassP hU hb p hφ` agrees with `φ` almost everywhere with respect to
+`μU d U`. -/
 theorem smoothClassP_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) (p : ℝ≥0∞)
     {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ 1 φ) : ⇑(smoothClassP hU hb p hφ) =ᵐ[μU d U] φ :=
   contClass_coe hφ.continuous
@@ -2837,8 +2861,8 @@ noncomputable def constClassP (hU : IsOpen U) (hb : Bornology.IsBounded U) (p : 
     WkpU d 1 p U hU :=
   smoothClassP hU hb p (contDiff_const (c := c))
 
-/-- 
--/
+/-- If `U` is open and `U` is bounded, then the underlying function of `constClassP hU hb p c`
+agrees with the map `fun _ => c` almost everywhere with respect to `μU d U`. -/
 theorem constClassP_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) (p : ℝ≥0∞) (c : ℝ) :
     ⇑(constClassP hU hb p c) =ᵐ[μU d U] fun _ => c :=
   smoothClassP_coe hU hb p _
@@ -2908,31 +2932,27 @@ noncomputable def multiDeriv : {n : ℕ} → (Fin n → Fin d) → ((Fin d → �
   | 0, _, u => u
   | _ + 1, s, u => multiDeriv (Fin.tail s) (dirDeriv (s 0) u)
 
-/-- 
--/
+/-- `multiDeriv s u` equals `u`. -/
 theorem multiDeriv_zero (s : Fin 0 → Fin d) (u : (Fin d → ℝ) → ℝ) : multiDeriv s u = u := rfl
 
-/-- 
--/
+/-- `multiDeriv s u` equals `multiDeriv (Fin.tail s) (dirDeriv (s 0) u)`. -/
 theorem multiDeriv_succ {n : ℕ} (s : Fin (n + 1) → Fin d) (u : (Fin d → ℝ) → ℝ) :
     multiDeriv s u = multiDeriv (Fin.tail s) (dirDeriv (s 0) u) := rfl
 
-/-- 
--/
+/-- `multiDeriv (Fin.cons i t) u` equals `multiDeriv t (dirDeriv i u)`. -/
 theorem multiDeriv_cons {n : ℕ} (i : Fin d) (t : Fin n → Fin d) (u : (Fin d → ℝ) → ℝ) :
     multiDeriv (Fin.cons i t) u = multiDeriv t (dirDeriv i u) := by
   rw [multiDeriv_succ, Fin.tail_cons, Fin.cons_zero]
 
-/-- 
--/
+/-- If `u` is measurable, then `multiDeriv s u` is measurable. -/
 theorem measurable_multiDeriv {n : ℕ} (s : Fin n → Fin d) {u : (Fin d → ℝ) → ℝ}
     (hm : Measurable u) : Measurable (multiDeriv s u) := by
   induction n generalizing u with
   | zero => exact hm
   | succ n ih => exact ih (Fin.tail s) (measurable_fderiv_apply_const ℝ u _)
 
-/-- 
--/
+/-- If `U` is open and `u` is of differentiability order `k + 1` on `U`, then `dirDeriv i u` is of
+differentiability order `k` on `U`. -/
 theorem contDiffOn_dirDeriv (hU : IsOpen U) {u : (Fin d → ℝ) → ℝ} {k : ℕ}
     (hu : ContDiffOn ℝ (k + 1) u U) (i : Fin d) : ContDiffOn ℝ k (dirDeriv i u) U :=
   (hu.fderiv_of_isOpen hU (le_of_eq (Nat.cast_succ k).symm)).clm_apply contDiffOn_const
@@ -3007,15 +3027,17 @@ noncomputable def locClass (hU : IsOpen U) {u : (Fin d → ℝ) → ℝ} (hm : M
     (hbd : ∃ M : ℝ, ∀ x ∈ U, |u x| ≤ M) : Lp_locU d 1 U :=
   boundedClass hU hm (Classical.choose_spec hbd)
 
-/-- 
--/
+/-- Assume `U` is open, `u` is measurable, and `∃ M : ℝ, ∀ x ∈ U, |u x| ≤ M`. Then `((locClass hU
+hm hbd : Lp_locU d 1 U) : (Fin d → ℝ) → ℝ)` agrees with `u` almost everywhere with respect to `μU
+d U`. -/
 theorem locClass_coe (hU : IsOpen U) {u : (Fin d → ℝ) → ℝ} (hm : Measurable u)
     (hbd : ∃ M : ℝ, ∀ x ∈ U, |u x| ≤ M) :
     ((locClass hU hm hbd : Lp_locU d 1 U) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] u :=
   boundedClass_coe hU hm _
 
-/-- 
--/
+/-- Assume `U` is open, `U` is bounded, `u` is measurable, and `∃ M : ℝ, ∀ x ∈ U, |u x| ≤ M`. Then
+`((locClass hU hm hbd : Lp_locU d 1 U) : (Fin d → ℝ) → ℝ)` belongs to $L^{p}$ with respect to `μU
+d U`. -/
 theorem locClass_memLp (hU : IsOpen U) (hb : IsBounded U) {u : (Fin d → ℝ) → ℝ}
     (hm : Measurable u) (hbd : ∃ M : ℝ, ∀ x ∈ U, |u x| ≤ M) (p : ℝ≥0∞) :
     MemLp ((locClass hU hm hbd : Lp_locU d 1 U) : (Fin d → ℝ) → ℝ) p (μU d U) := by
@@ -3074,21 +3096,19 @@ open scoped Classical in
 noncomputable def cutOff (U : Set (Fin d → ℝ)) (u : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → ℝ :=
   U.piecewise u 0
 
-/-- 
--/
+/-- `cutOff U u` agrees with `u` on `U`. -/
 theorem cutOff_eqOn (u : (Fin d → ℝ) → ℝ) : EqOn (cutOff U u) u U := fun x hx => by
   classical
   simp [cutOff, Set.piecewise_eq_of_mem _ _ _ hx]
 
-/-- 
--/
+/-- If `U` is open and `u` is continuous on `U`, then `cutOff U u` is measurable. -/
 theorem measurable_cutOff (hU : IsOpen U) {u : (Fin d → ℝ) → ℝ} (hu : ContinuousOn u U) :
     Measurable (cutOff U u) := by
   classical
   exact hu.measurable_piecewise continuousOn_const hU.measurableSet
 
-/-- 
--/
+/-- If `u` is of differentiability order `n` on `U`, then `cutOff U u` is of differentiability
+order `n` on `U`. -/
 theorem contDiffOn_cutOff {n : ℕ} {u : (Fin d → ℝ) → ℝ} (hu : ContDiffOn ℝ n u U) :
     ContDiffOn ℝ n (cutOff U u) U :=
   hu.congr fun x hx => cutOff_eqOn u hx
@@ -3096,8 +3116,8 @@ theorem contDiffOn_cutOff {n : ℕ} {u : (Fin d → ℝ) → ℝ} (hu : ContDiff
 variable (hU : IsOpen U) (hb : IsBounded U) {n : ℕ} {u : (Fin d → ℝ) → ℝ}
   (hu : ContDiffOn ℝ n u (closure U))
 include hU hb hu in
-/-- 
--/
+/-- If `k ≤ n`, then there exists `M : ℝ` such that for every `x ∈ U`, the absolute value of
+`multiDeriv t (cutOff U u) x` is bounded above by `M`. -/
 theorem exists_abs_multiDeriv_cutOff_le (k : ℕ) (t : Fin k → Fin d) (hk : k ≤ n) :
     ∃ M : ℝ, ∀ x ∈ U, |multiDeriv t (cutOff U u) x| ≤ M := by
   obtain ⟨M, hM⟩ := exists_abs_multiDeriv_le_of_contDiffOn_closure hU hb hu t hk
@@ -3109,7 +3129,7 @@ noncomputable def closureClass : Lp_locU d 1 U :=
   locClass hU (measurable_cutOff hU (hu.continuousOn.mono subset_closure))
     (exists_abs_multiDeriv_cutOff_le hU hb hu 0 Fin.elim0 (Nat.zero_le n))
 
-/-- 
+/-- Passing to the closure representative preserves the indicated weak multi-derivative relation.
 -/
 theorem isWeakMultiDerivU_closureClass {k : ℕ} (hk : k ≤ n) (s : Fin k → Fin d) :
     IsWeakMultiDerivU U s (closureClass hU hb hu)
@@ -3166,8 +3186,8 @@ theorem mollify_eq_zero_of_ae_zero_outside_compact (hU : IsOpen U)
     rw [h0, smul_zero]; rfl
   · rw [ht htK, zero_smul]; rfl
 
-/-- 
--/
+/-- Assume `U` is open, `(0 : Fin d → ℝ)` is a smooth bump, and `∀ᵐ t ∂(μU d U), t ∉ K → f t = 0`.
+Then the topological support of `mollify φ U f` is contained in `cthickening φ.rOut K`. -/
 theorem tsupport_mollify_subset_cthickening (hU : IsOpen U) (φ : ContDiffBump (0 : Fin d → ℝ))
     {f : (Fin d → ℝ) →ₘ[μU d U] ℝ} {K : Set (Fin d → ℝ)}
     (hf : ∀ᵐ t ∂(μU d U), t ∉ K → f t = 0) :
@@ -3360,8 +3380,8 @@ variable {hU : IsOpen U} {p : ℝ≥0∞}
 noncomputable def posPartElem [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) : WkpU d 1 p U hU :=
   ⟨posPartClass hU u.val, posPartClass_mem_WkpU u⟩
 
-/-- 
--/
+/-- The underlying function of `posPartElem u` agrees with `fun x => max ((u : (Fin d → ℝ) → ℝ) x)
+0` almost everywhere with respect to `μU d U`. -/
 theorem posPartElem_coe [Fact (1 ≤ p)] (u : WkpU d 1 p U hU) :
     ⇑(posPartElem u) =ᵐ[μU d U] fun x => max ((u : (Fin d → ℝ) → ℝ) x) 0 :=
   posPartClass_coe hU u.val
@@ -3422,8 +3442,8 @@ theorem exists_subseq_ae_tendsto [Fact (1 ≤ p)] {u : ℕ → WkpU d 1 p U hU}
       (tendsto_eLpNorm_sub_of_tendsto h)
   exact hm.exists_seq_tendsto_ae
 
-/-- 
--/
+/-- The absolute value of `(if 0 < a then (1 : ℝ) else 0) - (if 0 < b then (1 : ℝ) else 0)` is
+bounded above by `1`. -/
 theorem abs_indicator_pos_sub_le_one (a b : ℝ) :
     |(if 0 < a then (1 : ℝ) else 0) - (if 0 < b then (1 : ℝ) else 0)| ≤ 1 := by
   split_ifs <;> simp
@@ -3604,8 +3624,7 @@ open scoped ENNReal
 open GeneralizedDivergenceStandalone
 namespace Sobolev
 variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U} {p : ℝ≥0∞}
-/-- 
--/
+/-- `max a 0 - max (-a) 0` equals `a`. -/
 theorem max_zero_sub_max_neg_zero (a : ℝ) : max a 0 - max (-a) 0 = a := by
   rcases le_total a 0 with h | h
   · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h)]
@@ -3662,8 +3681,8 @@ variable {m : ℕ} {Ω : Set (EN m)}
 end Sobolev.C1Domain
 namespace Sobolev.DomainEN
 variable {m : ℕ} {Ω : Set (EN m)}
-/-- 
--/
+/-- If `g` is of differentiability order `n` on `closure Ω`, then `g ∘ (toPi m).symm` is of
+differentiability order `n` on `closure (toPi m '' Ω)`. -/
 theorem contDiffOn_comp_toPi_symm_closure {n : WithTop ℕ∞} {g : EN m → ℝ}
     (hg : ContDiffOn ℝ n g (closure Ω)) :
     ContDiffOn ℝ n (g ∘ (toPi m).symm) (closure (toPi m '' Ω)) := by
@@ -3738,61 +3757,47 @@ section
 open MeasureTheory Set Filter
 open scoped RealInnerProductSpace ENNReal NNReal Topology
 variable {m : ℕ}
-/-- 
--/
+/-- `horiz (WithLp.toLp 2 (z, a))` equals `z`. -/
 @[simp] lemma horiz_toLp (z : (EM m)) (a : ℝ) : horiz (WithLp.toLp 2 (z, a)) = z := rfl
 
-/-- 
--/
+/-- `vert (WithLp.toLp 2 (z, a))` equals `a`. -/
 @[simp] lemma vert_toLp (z : (EM m)) (a : ℝ) : vert (WithLp.toLp 2 (z, a)) = a := rfl
 
-/-- 
--/
+/-- `horiz (graphMap g z)` equals `z`. -/
 @[simp] lemma horiz_graphMap (g : (EM m) → ℝ) (z : (EM m)) : horiz (graphMap g z) = z := rfl
 
-/-- 
--/
+/-- `vert (graphMap g z)` equals `g z`. -/
 @[simp] lemma vert_graphMap (g : (EM m) → ℝ) (z : (EM m)) : vert (graphMap g z) = g z := rfl
 
-/-- 
--/
+/-- `horiz` preserves addition. -/
 @[simp] lemma horiz_add (x y : (EN m)) : horiz (x + y) = horiz x + horiz y := rfl
 
-/-- 
--/
+/-- `vert` preserves addition. -/
 @[simp] lemma vert_add (x y : (EN m)) : vert (x + y) = vert x + vert y := rfl
 
-/-- 
--/
+/-- `horiz` preserves subtraction. -/
 @[simp] lemma horiz_sub (x y : (EN m)) : horiz (x - y) = horiz x - horiz y := rfl
 
-/-- 
--/
+/-- `vert` preserves subtraction. -/
 @[simp] lemma vert_sub (x y : (EN m)) : vert (x - y) = vert x - vert y := rfl
 
-/-- 
--/
+/-- `horiz` preserves scalar multiplication. -/
 @[simp] lemma horiz_smul (t : ℝ) (x : (EN m)) : horiz (t • x) = t • horiz x := rfl
 
-/-- 
--/
+/-- `vert (t • x)` equals `t * vert x`. -/
 @[simp] lemma vert_smul (t : ℝ) (x : (EN m)) : vert (t • x) = t * vert x := rfl
 
-/-- 
--/
+/-- `horiz` commutes with negation. -/
 @[simp] lemma horiz_neg (x : (EN m)) : horiz (-x) = -horiz x := rfl
 
-/-- 
--/
+/-- `vert` commutes with negation. -/
 @[simp] lemma vert_neg (x : (EN m)) : vert (-x) = -vert x := rfl
 
-/-- 
--/
+/-- `(horiz : EN m → EM m)` is continuous. -/
 lemma continuous_horiz : Continuous (horiz : EN m → EM m) :=
   continuous_fst.comp (WithLp.prod_continuous_ofLp 2 (EM m) ℝ)
 
-/-- 
--/
+/-- `(vert : EN m → ℝ)` is continuous. -/
 lemma continuous_vert : Continuous (vert : EN m → ℝ) :=
   continuous_snd.comp (WithLp.prod_continuous_ofLp 2 (EM m) ℝ)
 
@@ -3801,8 +3806,7 @@ below the graph of `g`.
 -/
 def subgraphSet (g : (EM m) → ℝ) : Set (EN m) := {x | vert x < g (horiz x)}
 
-/-- 
--/
+/-- If `g` is continuous, then `cylinder g r ht` is open. -/
 lemma isOpen_cylinder {g : (EM m) → ℝ} (hg : Continuous g) (r ht : ℝ) :
     IsOpen (cylinder g r ht) := by
   have h1 : IsOpen {x : (EN m) | ‖horiz x‖ < r} :=
@@ -3811,8 +3815,8 @@ lemma isOpen_cylinder {g : (EM m) → ℝ} (hg : Continuous g) (r ht : ℝ) :
     isOpen_lt (continuous_vert.sub (hg.comp continuous_horiz)).abs continuous_const
   exact h1.inter h2
 
-/-- 
--/
+/-- If `0 < ht` and `z ∈ Metric.ball (0 : (EM m)) r`, then `graphMap g z` belongs to `cylinder g r
+ht`. -/
 lemma graphMap_mem_cylinder {g : (EM m) → ℝ} {r ht : ℝ} (hht : 0 < ht) {z : (EM m)}
     (hz : z ∈ Metric.ball (0 : (EM m)) r) :
     graphMap g z ∈ cylinder g r ht := by
@@ -4004,8 +4008,9 @@ noncomputable def smoothClass (hU : IsOpen U) (hb : Bornology.IsBounded U) {φ :
       (contClass (U := U) (continuous_derivAlong hφ s)) (isWeakMultiDerivU_contClass hU hφ s)
     exact (memLp_congr_ae huniq).mpr (contClass_memLp hb (continuous_derivAlong hφ s))⟩
 
-/-- 
--/
+/-- Assume `U` is open, `U` is bounded, and `φ` is continuously differentiable. Then the
+underlying function of `smoothClass hU hb hφ` agrees with `φ` almost everywhere with respect to
+`μU d U`. -/
 theorem smoothClass_coe (hU : IsOpen U) (hb : Bornology.IsBounded U) {φ : (Fin d → ℝ) → ℝ}
     (hφ : ContDiff ℝ 1 φ) : ⇑(smoothClass hU hb hφ) =ᵐ[μU d U] φ :=
   contClass_coe hφ.continuous
@@ -4078,8 +4083,8 @@ variable (hΩ : IsOpen Ω) (hb : IsBounded Ω)
 def c1Class {u : EN m → ℝ} (hu : ContDiff ℝ 1 u) : H1 Ω hΩ :=
   Sobolev.smoothClass (isOpen_image_toPi hΩ) (isBounded_image_toPi hb) (contDiff_comp_toPi_symm hu)
 
-/-- 
--/
+/-- If `u` is continuously differentiable, then `(⇑(c1Class hΩ hb hu) : RN m → ℝ)` agrees with `u
+∘ (toPi m).symm` almost everywhere with respect to `μΩ Ω`. -/
 theorem c1Class_coe {u : EN m → ℝ} (hu : ContDiff ℝ 1 u) :
     (⇑(c1Class hΩ hb hu) : RN m → ℝ) =ᵐ[μΩ Ω] u ∘ (toPi m).symm :=
   Sobolev.smoothClass_coe _ _ _
@@ -4097,8 +4102,7 @@ namespace FourierL2
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- 
--/
+/-- `(-(innerₗ V)).flip` equals `-(innerₗ V)`. -/
 lemma neg_innerₗ_flip : (-(innerₗ V)).flip = -(innerₗ V) := by
   ext v w
   simp [real_inner_comm]
@@ -4195,8 +4199,7 @@ def hsENormSq (s : ℝ) (f : Lp ℂ 2 (volume : Measure V)) : ℝ≥0∞ :=
   ∫⁻ ξ, SchwartzHs.weight s ξ * ‖fourierFn f ξ‖ₑ ^ (2 : ℝ)
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [BorelSpace V] in
-/-- 
--/
+/-- `(fun ξ : V => SchwartzHs.weight s ξ)` is measurable. -/
 theorem measurable_weight [OpensMeasurableSpace V] (s : ℝ) :
     Measurable (fun ξ : V => SchwartzHs.weight s ξ) := by
   unfold SchwartzHs.weight
@@ -4215,8 +4218,7 @@ theorem lintegral_weight_neg_lt_top {s : ℝ} (hs : (Module.finrank ℝ V : ℝ)
   rw [heq, ← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun ξ => by positivity)]
   exact ENNReal.ofReal_lt_top
 
-/-- 
--/
+/-- The exponent two is its own Hölder conjugate. -/
 lemma two_holderConjugate_two : (2 : ℝ).HolderConjugate 2 := by
   rw [Real.holderConjugate_iff]
   norm_num
@@ -4335,8 +4337,9 @@ noncomputable def contMul {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) (
     exact Integrable.bdd_mul hfC hφ.aestronglyMeasurable.restrict
       ((ae_restrict_iff' hC.measurableSet).mpr (ae_of_all _ fun x hx => hM x hx))⟩
 
-/-- 
--/
+/-- If `φ` is continuous, then `((contMul (U := U) hφ f : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ)
+→ ℝ)` agrees with `fun x => φ x * (f : (Fin d → ℝ) → ℝ) x` almost everywhere with respect to `μU d
+U`. -/
 theorem contMul_coe {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) (f : Lp_locU d 1 U) :
     ((contMul (U := U) hφ f : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U]
       fun x => φ x * (f : (Fin d → ℝ) → ℝ) x :=
@@ -4475,8 +4478,9 @@ noncomputable def smoothMulClass {ζ : (Fin d → ℝ) → ℝ} (hζ : ζ ∈ Cc
     (u : Lp_locU d 1 U) : Lp_locU d 1 U :=
   contMul (U := U) hζ.2.2.continuous u
 
-/-- 
--/
+/-- If `ζ ∈ Cc_inftyU d U`, then `((smoothMulClass hζ u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ)
+→ ℝ)` agrees with `fun x => ζ x * (u : (Fin d → ℝ) → ℝ) x` almost everywhere with respect to `μU d
+U`. -/
 theorem smoothMulClass_coe {ζ : (Fin d → ℝ) → ℝ} (hζ : ζ ∈ Cc_inftyU d U) (u : Lp_locU d 1 U) :
     ((smoothMulClass hζ u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ)
       =ᵐ[μU d U] fun x => ζ x * (u : (Fin d → ℝ) → ℝ) x :=
@@ -4508,12 +4512,10 @@ noncomputable def cutoffBump (d : ℕ+) : ContDiffBump (0 : Fin d → ℝ) := �
 -/
 noncomputable def cutoff (R : ℝ) (x : Fin d → ℝ) : ℝ := cutoffBump d (R⁻¹ • x)
 
-/-- 
--/
+/-- `cutoff R x` is nonnegative. -/
 theorem cutoff_nonneg (R : ℝ) (x : Fin d → ℝ) : 0 ≤ cutoff R x := (cutoffBump d).nonneg
 
-/-- 
--/
+/-- `cutoff R x` is bounded above by `1`. -/
 theorem cutoff_le_one (R : ℝ) (x : Fin d → ℝ) : cutoff R x ≤ 1 := (cutoffBump d).le_one
 
 /-- [tbnode: ref:cb0570ab04f79ee765fb2d9c] For `R > 0` and `‖x‖ ≤ R`, `ζ_R(x) = χ(x/R) = 1`.
@@ -4532,22 +4534,20 @@ theorem cutoff_eq_zero {R : ℝ} (hR : 0 < R) {x : Fin d → ℝ} (hx : 2 * R �
   show (2 : ℝ) ≤ R⁻¹ * ‖x‖
   rw [le_inv_mul_iff₀ hR]; linarith
 
-/-- 
--/
+/-- `cutoff (d := d) R` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
 theorem contDiff_cutoff (R : ℝ) : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (cutoff (d := d) R) := by
   have h : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun x : Fin d → ℝ => R⁻¹ • x) :=
     contDiff_const_smul R⁻¹
   exact (cutoffBump d).contDiff.comp h
 
-/-- 
--/
+/-- If `0 < R`, then `cutoff (d := d) R` has compact support. -/
 theorem hasCompactSupport_cutoff {R : ℝ} (hR : 0 < R) : HasCompactSupport (cutoff (d := d) R) :=
   HasCompactSupport.intro (isCompact_closedBall (0 : Fin d → ℝ) (2 * R)) fun x hx =>
     cutoff_eq_zero hR (by
       rw [mem_closedBall, dist_zero_right, not_le] at hx
       exact hx.le)
 
-/-- 
+/-- If `0 < R`, then `fderiv ℝ (cutoff R) x v` equals `R⁻¹ * fderiv ℝ (cutoffBump d) (R⁻¹ • x) v`.
 -/
 theorem fderiv_cutoff_apply {R : ℝ} (hR : 0 < R) (x v : Fin d → ℝ) :
     fderiv ℝ (cutoff R) x v = R⁻¹ * fderiv ℝ (cutoffBump d) (R⁻¹ • x) v := by
@@ -4667,32 +4667,27 @@ noncomputable def reflect (i : Fin d) (c : ℝ) (x : Fin d → ℝ) : Fin d → 
 -/
 noncomputable def refSign (i j : Fin d) : ℝ := if j = i then -1 else 1
 
-/-- 
--/
+/-- `refSign i i` equals `-1`. -/
 theorem refSign_self (i : Fin d) : refSign i i = -1 := by simp [refSign]
 
-/-- 
--/
+/-- `reflect i c x i` equals `2 * c - x i`. -/
 theorem reflect_apply_self (i : Fin d) (c : ℝ) (x : Fin d → ℝ) :
     reflect i c x i = 2 * c - x i := by
   simp [reflect]; ring
 
-/-- 
--/
+/-- If `j ≠ i`, then `reflect i c x j` equals `x j`. -/
 theorem reflect_apply_of_ne (i : Fin d) (c : ℝ) (x : Fin d → ℝ) {j : Fin d} (hj : j ≠ i) :
     reflect i c x j = x j := by
   simp [reflect, hj]
 
-/-- 
--/
+/-- `reflect i c x j` equals `if j = i then 2 * c - x i else x j`. -/
 theorem reflect_apply (i : Fin d) (c : ℝ) (x : Fin d → ℝ) (j : Fin d) :
     reflect i c x j = if j = i then 2 * c - x i else x j := by
   split_ifs with h
   · rw [h]; exact reflect_apply_self i c x
   · exact reflect_apply_of_ne i c x h
 
-/-- 
--/
+/-- `reflect i c` is an involution. -/
 theorem reflect_involutive (i : Fin d) (c : ℝ) : Function.Involutive (reflect i c) := by
   intro x
   funext j
@@ -4700,13 +4695,12 @@ theorem reflect_involutive (i : Fin d) (c : ℝ) : Function.Involutive (reflect 
   · rw [hj, reflect_apply_self, reflect_apply_self]; ring
   · rw [reflect_apply_of_ne _ _ _ hj, reflect_apply_of_ne _ _ _ hj]
 
-/-- 
--/
+/-- `reflect i c (reflect i c x)` equals `x`. -/
 theorem reflect_reflect (i : Fin d) (c : ℝ) (x : Fin d → ℝ) :
     reflect i c (reflect i c x) = x := reflect_involutive i c x
 
-/-- 
--/
+/-- `reflect i c` is given pointwise by `fun x j => (if j = i then (fun t : ℝ => 2 * c - t) else
+id) (x j)`. -/
 theorem reflect_eq_pi (i : Fin d) (c : ℝ) :
     reflect i c = fun x j => (if j = i then (fun t : ℝ => 2 * c - t) else id) (x j) := by
   funext x j
@@ -4725,19 +4719,16 @@ theorem measurePreserving_reflect (i : Fin d) (c : ℝ) :
   · exact Measure.measurePreserving_sub_left volume (2 * c)
   · exact MeasurePreserving.id volume
 
-/-- 
--/
+/-- `reflect i c` is of differentiability order `n`. -/
 theorem contDiff_reflect (i : Fin d) (c : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (reflect i c) := by
   have h1 : ContDiff ℝ n (fun x : Fin d → ℝ => x i) := contDiff_apply ℝ ℝ i
   exact contDiff_id.sub (((h1.sub contDiff_const).const_smul (2 : ℝ)).smul contDiff_const)
 
-/-- 
--/
+/-- `reflect i c` is continuous. -/
 theorem continuous_reflect (i : Fin d) (c : ℝ) : Continuous (reflect i c) :=
   (contDiff_reflect i c (n := 0)).continuous
 
-/-- 
--/
+/-- `reflect i c` is measurable. -/
 theorem measurable_reflect (i : Fin d) (c : ℝ) : Measurable (reflect i c) :=
   (continuous_reflect i c).measurable
 
@@ -4746,14 +4737,14 @@ theorem measurable_reflect (i : Fin d) (c : ℝ) : Measurable (reflect i c) :=
 noncomputable def reflectEquiv (i : Fin d) (c : ℝ) : (Fin d → ℝ) ≃ᵐ (Fin d → ℝ) :=
   MeasurableEquiv.ofInvolutive (reflect i c) (reflect_involutive i c) (measurable_reflect i c)
 
-/-- 
--/
+/-- `reflect i c` is a measurable embedding. -/
 theorem measurableEmbedding_reflect (i : Fin d) (c : ℝ) :
     MeasurableEmbedding (reflect i c) :=
   (reflectEquiv i c).measurableEmbedding
 
-/-- 
--/
+/-- The Fréchet derivative of `reflect i c` at `x` is `ContinuousLinearMap.id ℝ (Fin d → ℝ) - ((2
+: ℝ) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i).smulRight (Pi.single i (1 :
+ℝ) : Fin d → ℝ)`. -/
 theorem hasFDerivAt_reflect (i : Fin d) (c : ℝ) (x : Fin d → ℝ) :
     HasFDerivAt (reflect i c)
       (ContinuousLinearMap.id ℝ (Fin d → ℝ) -
@@ -4768,8 +4759,7 @@ theorem hasFDerivAt_reflect (i : Fin d) (c : ℝ) (x : Fin d → ℝ) :
   have h2 := h1.smul_const (Pi.single i (1 : ℝ) : Fin d → ℝ)
   exact (hasFDerivAt_id x).sub h2
 
-/-- 
--/
+/-- `fderiv ℝ (reflect i c) x (Pi.single j 1)` equals `refSign i j • Pi.single j (1 : ℝ)`. -/
 theorem fderiv_reflect_single (i : Fin d) (c : ℝ) (x : Fin d → ℝ) (j : Fin d) :
     fderiv ℝ (reflect i c) x (Pi.single j 1) = refSign i j • Pi.single j (1 : ℝ) := by
   rw [(hasFDerivAt_reflect i c x).fderiv]
@@ -4821,8 +4811,7 @@ theorem deriv_smoothTransition_eq_zero_of_neg {t : ℝ} (ht : t < 0) :
     exact Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
 
-/-- 
--/
+/-- If `1 < t`, then the derivative of `Real.smoothTransition` at `t` vanishes. -/
 theorem deriv_smoothTransition_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) :
     deriv Real.smoothTransition t = 0 := by
   have h : Real.smoothTransition =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
@@ -4830,13 +4819,11 @@ theorem deriv_smoothTransition_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) :
     exact Real.smoothTransition.one_of_one_le (le_of_lt hs)
   rw [h.deriv_eq, deriv_const]
 
-/-- 
--/
+/-- The derivative of `Real.smoothTransition` is continuous. -/
 theorem continuous_deriv_smoothTransition : Continuous (deriv Real.smoothTransition) :=
   (Real.smoothTransition.contDiff (n := 1)).continuous_deriv le_rfl
 
-/-- 
--/
+/-- The derivative of Mathlib's smooth transition function is bounded. -/
 theorem exists_bound_deriv_smoothTransition :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv Real.smoothTransition t| ≤ M := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
@@ -4849,8 +4836,7 @@ theorem exists_bound_deriv_smoothTransition :
     · rw [deriv_smoothTransition_eq_zero_of_neg ht, abs_zero]; exact le_max_right _ _
     · rw [deriv_smoothTransition_eq_zero_of_one_lt ht, abs_zero]; exact le_max_right _ _
 
-/-- 
--/
+/-- The derivative of `Real.smoothTransition` at `t` is `deriv Real.smoothTransition t`. -/
 theorem hasDerivAt_smoothTransition (t : ℝ) :
     HasDerivAt Real.smoothTransition (deriv Real.smoothTransition t) t :=
   (((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp)) t).hasDerivAt
@@ -4866,24 +4852,20 @@ and `0` where `σ (xᵢ − c) ≥ −1/(n+1)`.
 noncomputable def sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) : ℝ :=
   Real.smoothTransition (sideArg i c σ n x)
 
-/-- 
--/
+/-- `sideCutoff i c σ n x` is nonnegative. -/
 theorem sideCutoff_nonneg (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) :
     0 ≤ sideCutoff i c σ n x := Real.smoothTransition.nonneg _
 
-/-- 
--/
+/-- `sideCutoff i c σ n x` is bounded above by `1`. -/
 theorem sideCutoff_le_one (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) :
     sideCutoff i c σ n x ≤ 1 := Real.smoothTransition.le_one _
 
-/-- 
--/
+/-- The absolute value of `sideCutoff i c σ n x` is bounded above by `1`. -/
 theorem abs_sideCutoff_le_one (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) :
     |sideCutoff i c σ n x| ≤ 1 := by
   rw [abs_of_nonneg (sideCutoff_nonneg i c σ n x)]; exact sideCutoff_le_one i c σ n x
 
-/-- 
--/
+/-- If `-(1 / ((n : ℝ) + 1)) ≤ σ * (x i - c)`, then `sideCutoff i c σ n x` vanishes. -/
 theorem sideCutoff_eq_zero (i : Fin d) (c σ : ℝ) (n : ℕ) {x : Fin d → ℝ}
     (h : -(1 / ((n : ℝ) + 1)) ≤ σ * (x i - c)) : sideCutoff i c σ n x = 0 := by
   apply Real.smoothTransition.zero_of_nonpos
@@ -4896,8 +4878,7 @@ theorem sideCutoff_eq_zero (i : Fin d) (c σ : ℝ) (n : ℕ) {x : Fin d → ℝ
       _ = 1 := by field_simp
   linarith
 
-/-- 
--/
+/-- If `σ * (x i - c) ≤ -(2 / ((n : ℝ) + 1))`, then `sideCutoff i c σ n x` equals one. -/
 theorem sideCutoff_eq_one (i : Fin d) (c σ : ℝ) (n : ℕ) {x : Fin d → ℝ}
     (h : σ * (x i - c) ≤ -(2 / ((n : ℝ) + 1))) : sideCutoff i c σ n x = 1 := by
   apply Real.smoothTransition.one_of_one_le
@@ -4909,8 +4890,8 @@ theorem sideCutoff_eq_one (i : Fin d) (c σ : ℝ) (n : ℕ) {x : Fin d → ℝ}
       _ ≤ -(σ * (x i - c)) * ((n : ℝ) + 1) := mul_le_mul_of_nonneg_right h2 hn.le
   linarith
 
-/-- 
--/
+/-- The Fréchet derivative of `sideArg i c σ n` at `x` is `((n : ℝ) + 1) • -(σ •
+ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i)`. -/
 theorem hasFDerivAt_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) :
     HasFDerivAt (sideArg i c σ n)
       (((n : ℝ) + 1) • -(σ • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℝ) i))
@@ -4920,24 +4901,22 @@ theorem hasFDerivAt_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → �
   have h1 := (((h0.sub_const c).const_mul σ).neg.mul_const ((n : ℝ) + 1)).sub_const (1 : ℝ)
   exact h1
 
-/-- 
--/
+/-- `sideArg i c σ n` is smooth. -/
 theorem contDiff_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) : ContDiff ℝ ∞ (sideArg i c σ n) := by
   have h1 : ContDiff ℝ ∞ (fun x : Fin d → ℝ => x i) := contDiff_apply ℝ ℝ i
   exact ((((h1.sub contDiff_const).const_smul σ).neg).mul contDiff_const).sub contDiff_const
 
-/-- 
--/
+/-- `sideCutoff i c σ n` is smooth. -/
 theorem contDiff_sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) : ContDiff ℝ ∞ (sideCutoff i c σ n) :=
   Real.smoothTransition.contDiff.comp (contDiff_sideArg i c σ n)
 
-/-- 
--/
+/-- `sideCutoff i c σ n` is continuous. -/
 theorem continuous_sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) : Continuous (sideCutoff i c σ n) :=
   (contDiff_sideCutoff i c σ n).continuous
 
-/-- 
--/
+/-- The Fréchet derivative of `sideCutoff i c σ n` at `x` is `(deriv Real.smoothTransition
+(sideArg i c σ n x)) • (((n : ℝ) + 1) • -(σ • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin
+d => ℝ) i))`. -/
 theorem hasFDerivAt_sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) :
     HasFDerivAt (sideCutoff i c σ n)
       ((deriv Real.smoothTransition (sideArg i c σ n x)) •
@@ -4945,8 +4924,8 @@ theorem hasFDerivAt_sideCutoff (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d →
       x :=
   (hasDerivAt_smoothTransition _).comp_hasFDerivAt x (hasFDerivAt_sideArg i c σ n x)
 
-/-- 
--/
+/-- `fderiv ℝ (sideCutoff i c σ n) x (Pi.single j 1)` equals `if j = i then deriv
+Real.smoothTransition (sideArg i c σ n x) * (-(σ * ((n : ℝ) + 1))) else 0`. -/
 theorem fderiv_sideCutoff_single (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) (j : Fin d) :
     fderiv ℝ (sideCutoff i c σ n) x (Pi.single j 1)
       = if j = i then deriv Real.smoothTransition (sideArg i c σ n x) * (-(σ * ((n : ℝ) + 1)))
@@ -4958,8 +4937,7 @@ theorem fderiv_sideCutoff_single (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d �
   · subst h; simp only [Pi.single_eq_same, mul_one]; ring
   · rw [Pi.single_eq_of_ne (Ne.symm h)]; ring
 
-/-- 
--/
+/-- If `j ≠ i`, then `fderiv ℝ (sideCutoff i c σ n) x (Pi.single j 1)` vanishes. -/
 theorem fderiv_sideCutoff_single_of_ne (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → ℝ) {j : Fin d}
     (hj : j ≠ i) : fderiv ℝ (sideCutoff i c σ n) x (Pi.single j 1) = 0 := by
   rw [fderiv_sideCutoff_single, if_neg hj]
@@ -4990,8 +4968,8 @@ theorem fderiv_sideCutoff_eq_zero_of_far (i : Fin d) (c σ : ℝ) (hσ : σ = 1 
     · rw [deriv_smoothTransition_eq_zero_of_one_lt hk, zero_mul]
   · rfl
 
-/-- 
--/
+/-- If `σ = 1 ∨ σ = -1` and `∀ t, |deriv Real.smoothTransition t| ≤ M`, then the absolute value of
+`fderiv ℝ (sideCutoff i c σ n) x (Pi.single j 1)` is bounded above by `M * ((n : ℝ) + 1)`. -/
 theorem abs_fderiv_sideCutoff_le (i : Fin d) (c σ : ℝ) (hσ : σ = 1 ∨ σ = -1) (n : ℕ)
     {M : ℝ} (hM : ∀ t, |deriv Real.smoothTransition t| ≤ M) (x : Fin d → ℝ) (j : Fin d) :
     |fderiv ℝ (sideCutoff i c σ n) x (Pi.single j 1)| ≤ M * ((n : ℝ) + 1) := by
@@ -5004,8 +4982,8 @@ theorem abs_fderiv_sideCutoff_le (i : Fin d) (c σ : ℝ) (hσ : σ = 1 ∨ σ =
     exact mul_le_mul_of_nonneg_right (hM _) (by positivity)
   · rw [abs_zero]; positivity
 
-/-- 
--/
+/-- The topological support of `sideCutoff i c σ n` is contained in `{x | σ * (x i - c) ≤ -(1 /
+((n : ℝ) + 1))}`. -/
 theorem tsupport_sideCutoff_subset (i : Fin d) (c σ : ℝ) (n : ℕ) :
     tsupport (sideCutoff i c σ n) ⊆ {x | σ * (x i - c) ≤ -(1 / ((n : ℝ) + 1))} := by
   refine closure_minimal ?_ (isClosed_le (by fun_prop) continuous_const)
@@ -5014,8 +4992,7 @@ theorem tsupport_sideCutoff_subset (i : Fin d) (c σ : ℝ) (n : ℕ) :
   rw [mem_setOf_eq, not_le] at hcon
   exact hx (sideCutoff_eq_zero i c σ n hcon.le)
 
-/-- 
--/
+/-- `(fun n : ℕ => 2 / ((n : ℝ) + 1))` converges to `0` at infinity. -/
 theorem tendsto_two_div_add_atTop_nhds_zero_nat :
     Tendsto (fun n : ℕ => 2 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
   have := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (2 : ℝ)
@@ -5226,8 +5203,7 @@ theorem integral_mul_fderiv_eq_neg_of_side {V : Set (Fin d → ℝ)} (hV : IsOpe
 
 section ReflectStep
 variable {V : Set (Fin d → ℝ)} {i : Fin d} {c σ : ℝ}
-/-- 
--/
+/-- `reflect i c` pushes `volume.restrict s` forward to `volume.restrict (reflect i c ⁻¹' s)`. -/
 theorem measurePreserving_reflect_restrict (i : Fin d) (c : ℝ) (s : Set (Fin d → ℝ)) :
     MeasurePreserving (reflect i c) (volume.restrict s)
       (volume.restrict (reflect i c ⁻¹' s)) := by
@@ -5284,8 +5260,9 @@ noncomputable def zeroExtClass (hU : IsOpen U) {f : (Fin d → ℝ) →ₘ[μU d
   Lp_locU.ofLocallyIntegrableOn isOpen_univ
     ((extZ_locallyIntegrable hU hf).locallyIntegrableOn univ)
 
-/-- 
--/
+/-- If `U` is open and `f` belongs to $L^{p}$ with respect to `μU d U`, then `((zeroExtClass hU hf
+: (Fin d → ℝ) →ₘ[μU d univ] ℝ) : (Fin d → ℝ) → ℝ)` agrees with `U.indicator f` almost everywhere
+with respect to `μU d univ`. -/
 theorem zeroExtClass_coe (hU : IsOpen U) {f : (Fin d → ℝ) →ₘ[μU d U] ℝ}
     (hf : MemLp f p (μU d U)) :
     ((zeroExtClass hU hf : (Fin d → ℝ) →ₘ[μU d univ] ℝ) : (Fin d → ℝ) → ℝ)
@@ -5347,8 +5324,7 @@ variable {k₁ k₂ : ℕ} {p : ℝ≥0∞} (h : k₁ ≤ k₂)
 end toLower
 section derivElem
 variable {k : ℕ} {p : ℝ≥0∞}
-/-- 
--/
+/-- `((1 : ℕ+) : ℕ)` is bounded above by `k + 1`. -/
 theorem one_le_succ_pnat (k : ℕ) : ((1 : ℕ+) : ℕ) ≤ k + 1 := Nat.succ_le_succ (Nat.zero_le k)
 
 /-- The weak derivative of `∂ᵢu` along `s` is the weak derivative of `u` along `Fin.cons i s`.
@@ -5525,18 +5501,18 @@ open scoped ENNReal Laplacian ContDiff
 noncomputable section
 namespace Sobolev.HkFourier
 variable {d : ℕ+}
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 /-- The coordinate map `ofLp : EuclideanSpace ℝ (Fin d) → (Fin d → ℝ)` as a measurable equivalence.
 -/
 abbrev toCoord : EuclideanSpace ℝ (Fin d) ≃ᵐ (Fin d → ℝ) := (MeasurableEquiv.toLp 2 (Fin d → ℝ)).symm
 
-/-- 
--/
+/-- `toCoord (d := d)` pushes `volume` forward to `volume`. -/
 theorem measurePreserving_toCoord : MeasurePreserving (toCoord (d := d)) volume volume :=
   EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin d)
 
-/-- 
--/
+/-- If `f` belongs to $L^2$ with respect to `volume`, then `(fun x : E => ((f (toCoord x) : ℝ) :
+ℂ))` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_toCoord_complex {f : (Fin d → ℝ) → ℝ} (hf : MemLp f 2 volume) :
     MemLp (fun x : E => ((f (toCoord x) : ℝ) : ℂ)) 2 volume :=
   Complex.ofRealCLM.comp_memLp' (hf.comp_measurePreserving measurePreserving_toCoord)
@@ -5591,21 +5567,19 @@ variable {d : ℕ+}
 noncomputable def affLin (r : Fin d → ℝ) : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ) :=
   ContinuousLinearMap.pi fun i => r i • ContinuousLinearMap.proj i
 
-/-- 
--/
+/-- `affLin r x i` equals `r i * x i`. -/
 @[simp] theorem affLin_apply (r x : Fin d → ℝ) (i : Fin d) : affLin r x i = r i * x i := by
   simp [affLin]
 
-/-- 
--/
+/-- `affLin r (Pi.single i 1)` equals `r i • Pi.single i 1`. -/
 theorem affLin_single (r : Fin d → ℝ) (i : Fin d) :
     affLin r (Pi.single i 1) = r i • Pi.single i 1 := by
   funext j
   simp only [affLin_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
   split_ifs with h <;> simp [h]
 
-/-- 
--/
+/-- `((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ))` equals
+`Matrix.toLin' (Matrix.diagonal r)`. -/
 theorem affLin_toLinearMap (r : Fin d → ℝ) :
     ((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ))
       = Matrix.toLin' (Matrix.diagonal r) := by
@@ -5614,8 +5588,8 @@ theorem affLin_toLinearMap (r : Fin d → ℝ) :
   funext i
   simp [Matrix.toLin'_apply, Matrix.mulVec_diagonal]
 
-/-- 
--/
+/-- `LinearMap.det ((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ))`
+equals `∏ i, r i`. -/
 theorem det_affLin (r : Fin d → ℝ) :
     LinearMap.det ((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ))
       = ∏ i, r i := by
@@ -5625,8 +5599,7 @@ theorem det_affLin (r : Fin d → ℝ) :
 -/
 noncomputable def affMap (x₀ r : Fin d → ℝ) (x : Fin d → ℝ) : Fin d → ℝ := x₀ + affLin r x
 
-/-- 
--/
+/-- `affMap x₀ r x i` equals `x₀ i + r i * x i`. -/
 theorem affMap_apply (x₀ r x : Fin d → ℝ) (i : Fin d) : affMap x₀ r x i = x₀ i + r i * x i := by
   simp [affMap]
 
@@ -5635,49 +5608,41 @@ theorem affMap_apply (x₀ r x : Fin d → ℝ) (i : Fin d) : affMap x₀ r x i 
 noncomputable def affInv (x₀ r : Fin d → ℝ) (y : Fin d → ℝ) : Fin d → ℝ :=
   affLin (fun i => (r i)⁻¹) (y - x₀)
 
-/-- 
--/
+/-- `affInv x₀ r y i` equals `(r i)⁻¹ * (y i - x₀ i)`. -/
 theorem affInv_apply (x₀ r y : Fin d → ℝ) (i : Fin d) :
     affInv x₀ r y i = (r i)⁻¹ * (y i - x₀ i) := by
   simp [affInv]
 
-/-- 
--/
+/-- If `∀ i, r i ≠ 0`, then `affInv x₀ r (affMap x₀ r x)` equals `x`. -/
 theorem affInv_affMap {x₀ r : Fin d → ℝ} (hr : ∀ i, r i ≠ 0) (x : Fin d → ℝ) :
     affInv x₀ r (affMap x₀ r x) = x := by
   funext i
   rw [affInv_apply, affMap_apply, add_sub_cancel_left, inv_mul_cancel_left₀ (hr i)]
 
-/-- 
--/
+/-- If `∀ i, r i ≠ 0`, then `affMap x₀ r (affInv x₀ r y)` equals `y`. -/
 theorem affMap_affInv {x₀ r : Fin d → ℝ} (hr : ∀ i, r i ≠ 0) (y : Fin d → ℝ) :
     affMap x₀ r (affInv x₀ r y) = y := by
   funext i
   rw [affMap_apply, affInv_apply, mul_inv_cancel_left₀ (hr i)]
   ring
 
-/-- 
--/
+/-- `affMap x₀ r` is continuous. -/
 theorem continuous_affMap (x₀ r : Fin d → ℝ) : Continuous (affMap x₀ r) :=
   continuous_const.add (affLin r).continuous
 
-/-- 
--/
+/-- `affInv x₀ r` is continuous. -/
 theorem continuous_affInv (x₀ r : Fin d → ℝ) : Continuous (affInv x₀ r) :=
   (affLin _).continuous.comp (continuous_id.sub continuous_const)
 
-/-- 
--/
+/-- `affMap x₀ r` is of differentiability order `n`. -/
 theorem contDiff_affMap (x₀ r : Fin d → ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (affMap x₀ r) :=
   contDiff_const.add (affLin r).contDiff
 
-/-- 
--/
+/-- `affMap x₀ r` is measurable. -/
 theorem measurable_affMap (x₀ r : Fin d → ℝ) : Measurable (affMap x₀ r) :=
   (continuous_affMap x₀ r).measurable
 
-/-- 
--/
+/-- If `∀ i, r i ≠ 0`, then `affMap x₀ r` is injective. -/
 theorem injective_affMap {x₀ r : Fin d → ℝ} (hr : ∀ i, r i ≠ 0) :
     Function.Injective (affMap x₀ r) :=
   Function.LeftInverse.injective (affInv_affMap hr)
@@ -5693,8 +5658,7 @@ noncomputable def affHomeo (x₀ : Fin d → ℝ) {r : Fin d → ℝ} (hr : ∀ 
   continuous_toFun := continuous_affMap x₀ r
   continuous_invFun := continuous_affInv x₀ r
 
-/-- 
--/
+/-- If `∀ i, 0 < r i`, then `∏ i, r i` is positive. -/
 theorem prod_pos_of_pos {r : Fin d → ℝ} (hr : ∀ i, 0 < r i) : 0 < ∏ i, r i :=
   Finset.prod_pos fun i _ => hr i
 
@@ -5775,31 +5739,26 @@ def dilX0 (i : Fin d) (c t : ℝ) : Fin d → ℝ := Pi.single i (c * (1 - t))
 -/
 def dilR (i : Fin d) (t : ℝ) : Fin d → ℝ := Function.update (fun _ : Fin d => (1 : ℝ)) i t
 
-/-- 
--/
+/-- `dilR i t i` equals `t`. -/
 theorem dilR_apply_self (i : Fin d) (t : ℝ) : dilR i t i = t := Function.update_self _ _ _
 
-/-- 
--/
+/-- If `j ≠ i`, then `dilR i t j` equals one. -/
 theorem dilR_apply_of_ne (i : Fin d) (t : ℝ) {j : Fin d} (h : j ≠ i) : dilR i t j = 1 :=
   Function.update_of_ne h _ _
 
-/-- 
--/
+/-- If `0 < t`, then `dilR i t j` is positive. -/
 theorem dilR_pos (i : Fin d) {t : ℝ} (ht : 0 < t) (j : Fin d) : 0 < dilR i t j := by
   by_cases h : j = i
   · subst h; rw [dilR_apply_self]; exact ht
   · rw [dilR_apply_of_ne i t h]; exact one_pos
 
-/-- 
--/
+/-- If `t ≠ 0`, then `dilR i t j` is nonzero. -/
 theorem dilR_ne_zero (i : Fin d) {t : ℝ} (ht : t ≠ 0) (j : Fin d) : dilR i t j ≠ 0 := by
   by_cases h : j = i
   · subst h; rw [dilR_apply_self]; exact ht
   · rw [dilR_apply_of_ne i t h]; exact one_ne_zero
 
-/-- 
--/
+/-- `∏ j, dilR i t j` equals `t`. -/
 theorem prod_dilR (i : Fin d) (t : ℝ) : ∏ j, dilR i t j = t := by
   rw [Fintype.prod_eq_single i fun j hj => dilR_apply_of_ne i t hj, dilR_apply_self]
 
@@ -5807,13 +5766,11 @@ theorem prod_dilR (i : Fin d) (t : ℝ) : ∏ j, dilR i t j = t := by
 -/
 def dil (i : Fin d) (c t : ℝ) : (Fin d → ℝ) → (Fin d → ℝ) := affMap (dilX0 i c t) (dilR i t)
 
-/-- 
--/
+/-- `dil i c t x i` equals `c + t * (x i - c)`. -/
 theorem dil_apply_self (i : Fin d) (c t : ℝ) (x : Fin d → ℝ) : dil i c t x i = c + t * (x i - c) := by
   simp only [dil, affMap_apply, dilX0, Pi.single_eq_same, dilR_apply_self]; ring
 
-/-- 
--/
+/-- If `j ≠ i`, then `dil i c t x j` equals `x j`. -/
 theorem dil_apply_of_ne (i : Fin d) (c t : ℝ) (x : Fin d → ℝ) {j : Fin d} (h : j ≠ i) :
     dil i c t x j = x j := by
   simp only [dil, affMap_apply, dilX0, Pi.single_eq_of_ne h, dilR_apply_of_ne i t h, zero_add,
@@ -5823,14 +5780,12 @@ theorem dil_apply_of_ne (i : Fin d) (c t : ℝ) (x : Fin d → ℝ) {j : Fin d} 
 -/
 def sRefl (i : Fin d) (c t : ℝ) (x : Fin d → ℝ) : Fin d → ℝ := reflect i c (dil i c t x)
 
-/-- 
--/
+/-- `sRefl i c t x i` equals `c - t * (x i - c)`. -/
 theorem sRefl_apply_self (i : Fin d) (c t : ℝ) (x : Fin d → ℝ) :
     sRefl i c t x i = c - t * (x i - c) := by
   rw [sRefl, reflect_apply_self, dil_apply_self]; ring
 
-/-- 
--/
+/-- If `j ≠ i`, then `sRefl i c t x j` equals `x j`. -/
 theorem sRefl_apply_of_ne (i : Fin d) (c t : ℝ) (x : Fin d → ℝ) {j : Fin d} (h : j ≠ i) :
     sRefl i c t x j = x j := by
   rw [sRefl, reflect_apply_of_ne i c _ h, dil_apply_of_ne i c t x h]
@@ -5839,20 +5794,17 @@ theorem sRefl_apply_of_ne (i : Fin d) (c t : ℝ) (x : Fin d → ℝ) {j : Fin d
 -/
 def sReflInv (i : Fin d) (c t : ℝ) (y : Fin d → ℝ) : Fin d → ℝ := dil i c t⁻¹ (reflect i c y)
 
-/-- 
--/
+/-- `sReflInv i c t y i` equals `c - t⁻¹ * (y i - c)`. -/
 theorem sReflInv_apply_self (i : Fin d) (c t : ℝ) (y : Fin d → ℝ) :
     sReflInv i c t y i = c - t⁻¹ * (y i - c) := by
   rw [sReflInv, dil_apply_self, reflect_apply_self]; ring
 
-/-- 
--/
+/-- If `j ≠ i`, then `sReflInv i c t y j` equals `y j`. -/
 theorem sReflInv_apply_of_ne (i : Fin d) (c t : ℝ) (y : Fin d → ℝ) {j : Fin d} (h : j ≠ i) :
     sReflInv i c t y j = y j := by
   rw [sReflInv, dil_apply_of_ne i c _ _ h, reflect_apply_of_ne i c _ h]
 
-/-- 
--/
+/-- If `t ≠ 0`, then `sRefl i c t (sReflInv i c t y)` equals `y`. -/
 theorem sRefl_sReflInv (i : Fin d) (c : ℝ) {t : ℝ} (ht : t ≠ 0) (y : Fin d → ℝ) :
     sRefl i c t (sReflInv i c t y) = y := by
   funext j
@@ -5860,8 +5812,7 @@ theorem sRefl_sReflInv (i : Fin d) (c : ℝ) {t : ℝ} (ht : t ≠ 0) (y : Fin d
   · subst h; rw [sRefl_apply_self, sReflInv_apply_self]; field_simp; ring
   · rw [sRefl_apply_of_ne i c t _ h, sReflInv_apply_of_ne i c t y h]
 
-/-- 
--/
+/-- If `t ≠ 0`, then `sReflInv i c t (sRefl i c t x)` equals `x`. -/
 theorem sReflInv_sRefl (i : Fin d) (c : ℝ) {t : ℝ} (ht : t ≠ 0) (x : Fin d → ℝ) :
     sReflInv i c t (sRefl i c t x) = x := by
   funext j
@@ -5869,27 +5820,22 @@ theorem sReflInv_sRefl (i : Fin d) (c : ℝ) {t : ℝ} (ht : t ≠ 0) (x : Fin d
   · subst h; rw [sReflInv_apply_self, sRefl_apply_self]; field_simp; ring
   · rw [sReflInv_apply_of_ne i c t _ h, sRefl_apply_of_ne i c t x h]
 
-/-- 
--/
+/-- `dil i c t` is smooth. -/
 theorem contDiff_dil (i : Fin d) (c t : ℝ) : ContDiff ℝ ∞ (dil i c t) := contDiff_affMap _ _
 
-/-- 
--/
+/-- `sRefl i c t` is smooth. -/
 theorem contDiff_sRefl (i : Fin d) (c t : ℝ) : ContDiff ℝ ∞ (sRefl i c t) :=
   (contDiff_reflect i c).comp (contDiff_dil i c t)
 
-/-- 
--/
+/-- `sReflInv i c t` is smooth. -/
 theorem contDiff_sReflInv (i : Fin d) (c t : ℝ) : ContDiff ℝ ∞ (sReflInv i c t) :=
   (contDiff_dil i c t⁻¹).comp (contDiff_reflect i c)
 
-/-- 
--/
+/-- `sRefl i c t` is continuous. -/
 theorem continuous_sRefl (i : Fin d) (c t : ℝ) : Continuous (sRefl i c t) :=
   (contDiff_sRefl i c t).continuous
 
-/-- 
--/
+/-- `sReflInv i c t` is continuous. -/
 theorem continuous_sReflInv (i : Fin d) (c t : ℝ) : Continuous (sReflInv i c t) :=
   (contDiff_sReflInv i c t).continuous
 
@@ -5903,14 +5849,12 @@ def sReflHomeo (i : Fin d) (c : ℝ) {t : ℝ} (ht : t ≠ 0) : (Fin d → ℝ) 
   continuous_toFun := continuous_sRefl i c t
   continuous_invFun := continuous_sReflInv i c t
 
-/-- 
--/
+/-- If `t ≠ 0`, then `sRefl i c t` is a measurable embedding. -/
 theorem measurableEmbedding_sRefl (i : Fin d) (c : ℝ) {t : ℝ} (ht : t ≠ 0) :
     MeasurableEmbedding (sRefl i c t) :=
   (sReflHomeo i c ht).toMeasurableEquiv.measurableEmbedding
 
-/-- 
--/
+/-- `reflect i c '' s` equals `reflect i c ⁻¹' s`. -/
 theorem reflect_image_eq_preimage (i : Fin d) (c : ℝ) (s : Set (Fin d → ℝ)) :
     reflect i c '' s = reflect i c ⁻¹' s := by
   ext y
@@ -5920,14 +5864,12 @@ theorem reflect_image_eq_preimage (i : Fin d) (c : ℝ) (s : Set (Fin d → ℝ)
   · intro hy
     exact ⟨reflect i c y, hy, reflect_reflect i c y⟩
 
-/-- 
--/
+/-- If `t ≠ 0`, then `affMap (dilX0 i c t) (dilR i t) ⁻¹' (dil i c t '' s)` equals `s`. -/
 theorem dil_image_eq (i : Fin d) (c : ℝ) {t : ℝ} (ht : t ≠ 0) (s : Set (Fin d → ℝ)) :
     affMap (dilX0 i c t) (dilR i t) ⁻¹' (dil i c t '' s) = s :=
   (injective_affMap (dilR_ne_zero i ht)).preimage_image s
 
-/-- 
--/
+/-- If `t ≠ 0` and `s` is measurable, then `dil i c t '' s` is measurable. -/
 theorem measurableSet_image_dil (i : Fin d) (c : ℝ) {t : ℝ} (ht : t ≠ 0) {s : Set (Fin d → ℝ)}
     (hs : MeasurableSet s) : MeasurableSet (dil i c t '' s) :=
   (affHomeo (dilX0 i c t) (dilR_ne_zero i ht)).toMeasurableEquiv.measurableEmbedding
@@ -5954,8 +5896,9 @@ theorem map_sRefl_restrict (i : Fin d) (c : ℝ) {t : ℝ} (ht : 0 < t) {s : Set
   rw [hcomp, ← Measure.map_map (measurable_reflect i c) hmd, h1,
     Measure.map_smul, h2, ← reflect_image_eq_preimage, ← image_comp]
 
-/-- 
--/
+/-- If `0 < t` and `s` is measurable, then the map `fun x => F (sRefl i c t x)` belongs to $L^{p}$
+with respect to `volume.restrict s` if and only if `F` belongs to $L^{p}$ with respect to
+`volume.restrict (sRefl i c t '' s)`. -/
 theorem memLp_comp_sRefl_iff (i : Fin d) (c : ℝ) {t : ℝ} (ht : 0 < t) {s : Set (Fin d → ℝ)}
     (hs : MeasurableSet s) (F : (Fin d → ℝ) → ℝ) (p : ℝ≥0∞) :
     MemLp (fun x => F (sRefl i c t x)) p (volume.restrict s) ↔
@@ -5982,12 +5925,10 @@ theorem sigma_sRefl (i : Fin d) (c σ t : ℝ) (x : Fin d → ℝ) :
 -/
 def tj (j : ℕ) : ℝ := 1 / ((j : ℝ) + 1)
 
-/-- 
--/
+/-- `tj j` is positive. -/
 theorem tj_pos (j : ℕ) : 0 < tj j := by unfold tj; positivity
 
-/-- 
--/
+/-- `tj j` is bounded above by `1`. -/
 theorem tj_le_one (j : ℕ) : tj j ≤ 1 := by
   unfold tj
   rw [div_le_one (by positivity)]
@@ -6003,16 +5944,13 @@ abbrev negSide : Set (Fin d → ℝ) := {x | σ * (x i - c) < 0}
 -/
 abbrev posSide : Set (Fin d → ℝ) := {x | 0 < σ * (x i - c)}
 
-/-- 
--/
+/-- `negSide i c σ` is open. -/
 theorem isOpen_negSide : IsOpen (negSide i c σ) := isOpen_lt (by fun_prop) continuous_const
 
-/-- 
--/
+/-- `posSide i c σ` is open. -/
 theorem isOpen_posSide : IsOpen (posSide i c σ) := isOpen_lt continuous_const (by fun_prop)
 
-/-- 
--/
+/-- If `0 < t` and `x ∈ posSide i c σ`, then `sRefl i c t x` belongs to `negSide i c σ`. -/
 theorem sRefl_mem_negSide {t : ℝ} (ht : 0 < t) {x : Fin d → ℝ} (hx : x ∈ posSide i c σ) :
     sRefl i c t x ∈ negSide i c σ := by
   show σ * (sRefl i c t x i - c) < 0
@@ -6038,8 +5976,8 @@ part of `V` into `V`.
 def GoodBox (V : Set (Fin d → ℝ)) : Prop :=
   ∀ t : ℝ, 0 < t → t ≤ 1 → ∀ x ∈ V ∩ posSide i c σ, sRefl i c t x ∈ V
 
-/-- 
--/
+/-- If `GoodBox i c σ V`, then `sRefl i c (tj j) '' (V ∩ posSide i c σ)` is contained in `V ∩
+negSide i c σ`. -/
 theorem GoodBox.image_subset {V : Set (Fin d → ℝ)} (hVS : GoodBox i c σ V) (j : ℕ) :
     sRefl i c (tj j) '' (V ∩ posSide i c σ) ⊆ V ∩ negSide i c σ := by
   rintro y ⟨x, hx, rfl⟩
@@ -6077,15 +6015,14 @@ def extClass (hV : IsOpen V) (hVS : GoodBox i c σ V) {f : Lp_locU d 1 (V ∩ ne
 -/
 def VandCond (K k : ℕ) (lam : Fin K → ℝ) : Prop := ∀ l < k, ∑ j, lam j * (-(tj j)) ^ l = 1
 
-/-- 
--/
+/-- If `VandCond K (k + 1) lam`, then `∑ j, lam j` equals one. -/
 theorem VandCond.sum_eq_one {K k : ℕ} {lam : Fin K → ℝ} (h : VandCond K (k + 1) lam) :
     ∑ j, lam j = 1 := by
   have := h 0 (Nat.succ_pos k)
   simpa using this
 
-/-- 
--/
+/-- Differentiating the extension coefficients lowers the order of the Vandermonde moment
+conditions by one. -/
 theorem VandCond.coef {K k : ℕ} {lam : Fin K → ℝ} (h : VandCond K (k + 1) lam) (kk : Fin d) :
     VandCond K k (coef i kk lam) := by
   intro l hl
@@ -6138,48 +6075,46 @@ structure VolDiffeo (d : ℕ+) where
   toFun : (Fin d → ℝ) → (Fin d → ℝ)
   /-- The inverse map `Φ`. -/
   invFun : (Fin d → ℝ) → (Fin d → ℝ)
+  /-- For every `z`, `invFun (toFun z)` equals `z`. -/
   left_inv : ∀ z, invFun (toFun z) = z
+  /-- For every `x`, `toFun (invFun x)` equals `x`. -/
   right_inv : ∀ x, toFun (invFun x) = x
+  /-- `toFun` is smooth. -/
   contDiff : ContDiff ℝ ∞ toFun
+  /-- `invFun` is smooth. -/
   contDiff_inv : ContDiff ℝ ∞ invFun
+  /-- `toFun` pushes `volume` forward to `volume`. -/
   measurePreserving : MeasurePreserving toFun volume volume
   /-- The Piola identity for the Jacobian coefficients `x ↦ ∂ᵢΨⱼ(Φ x)`. -/
   piola : ∀ (x : Fin d → ℝ) (i : Fin d),
     ∑ j, fderiv ℝ (fun y => fderiv ℝ toFun (invFun y) (Pi.single i 1) j) x (Pi.single j 1) = 0
 
 namespace VolDiffeo
-/-- 
--/
+/-- `(1 : WithTop ℕ∞)` is bounded above by `∞`. -/
 theorem one_le_infty : (1 : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast (le_top : (1 : ℕ∞) ≤ ⊤)
 
-/-- 
--/
+/-- `(∞ : WithTop ℕ∞)` is nonzero. -/
 theorem infty_ne_zero : (∞ : WithTop ℕ∞) ≠ 0 := by
   exact_mod_cast (WithTop.top_ne_zero : (⊤ : ℕ∞) ≠ 0)
 
-/-- 
--/
+/-- `(∞ : WithTop ℕ∞) + 1` is bounded above by `∞`. -/
 theorem infty_add_one_le : (∞ : WithTop ℕ∞) + 1 ≤ ∞ := by
   have h : ((⊤ : ℕ∞) : WithTop ℕ∞) + ((1 : ℕ∞) : WithTop ℕ∞) = ((⊤ : ℕ∞) : WithTop ℕ∞) := by
     rw [← WithTop.coe_add, top_add]
   exact_mod_cast h.le
 
 variable (D : VolDiffeo d)
-/-- 
--/
+/-- `D.toFun` is differentiable. -/
 theorem differentiable_toFun : Differentiable ℝ D.toFun := D.contDiff.differentiable infty_ne_zero
 
-/-- 
--/
+/-- `D.invFun` is differentiable. -/
 theorem differentiable_invFun : Differentiable ℝ D.invFun :=
   D.contDiff_inv.differentiable infty_ne_zero
 
-/-- 
--/
+/-- `D.toFun` is continuous. -/
 theorem continuous_toFun : Continuous D.toFun := D.contDiff.continuous
 
-/-- 
--/
+/-- `D.invFun` is continuous. -/
 theorem continuous_invFun : Continuous D.invFun := D.contDiff_inv.continuous
 
 /-- The underlying homeomorphism.
@@ -6192,13 +6127,11 @@ def toHomeomorph : (Fin d → ℝ) ≃ₜ (Fin d → ℝ) where
   continuous_toFun := D.continuous_toFun
   continuous_invFun := D.continuous_invFun
 
-/-- 
--/
+/-- `D.toFun` is a measurable embedding. -/
 theorem measurableEmbedding : MeasurableEmbedding D.toFun :=
   D.toHomeomorph.measurableEmbedding
 
-/-- 
--/
+/-- `D.toFun ⁻¹' s` equals `D.invFun '' s`. -/
 theorem preimage_toFun_eq_image (s : Set (Fin d → ℝ)) : D.toFun ⁻¹' s = D.invFun '' s := by
   ext z
   constructor
@@ -6209,8 +6142,7 @@ theorem preimage_toFun_eq_image (s : Set (Fin d → ℝ)) : D.toFun ⁻¹' s = D
     rw [D.right_inv]
     exact hx
 
-/-- 
--/
+/-- If `U` is bounded, then `D.toFun ⁻¹' U` is bounded. -/
 theorem isBounded_preimage {U : Set (Fin d → ℝ)} (hU : IsBounded U) :
     IsBounded (D.toFun ⁻¹' U) := by
   rw [preimage_toFun_eq_image]
@@ -6222,21 +6154,18 @@ theorem isBounded_preimage {U : Set (Fin d → ℝ)} (hU : IsBounded U) :
 def coef (i j : Fin d) (x : Fin d → ℝ) : ℝ :=
   fderiv ℝ D.toFun (D.invFun x) (Pi.single i 1) j
 
-/-- 
--/
+/-- `D.coef i j` is smooth. -/
 theorem contDiff_coef (i j : Fin d) : ContDiff ℝ ∞ (D.coef i j) := by
   have h1 : ContDiff ℝ ∞ (fderiv ℝ D.toFun) := D.contDiff.fderiv_right infty_add_one_le
   have h2 : ContDiff ℝ ∞ fun x => fderiv ℝ D.toFun (D.invFun x) (Pi.single i 1) :=
     (h1.comp D.contDiff_inv).clm_apply contDiff_const
   exact (contDiff_apply ℝ ℝ j).comp h2
 
-/-- 
--/
+/-- `D.coef i j` is continuous. -/
 theorem continuous_coef (i j : Fin d) : Continuous (D.coef i j) :=
   (D.contDiff_coef i j).continuous
 
-/-- 
--/
+/-- `D.coef i j` is differentiable. -/
 theorem differentiable_coef (i j : Fin d) : Differentiable ℝ (D.coef i j) :=
   (D.contDiff_coef i j).differentiable infty_ne_zero
 
@@ -6289,8 +6218,7 @@ theorem comp_invFun_mem_Cc_inftyU (hVeq : D.toFun ⁻¹' U = V) {φ : (Fin d →
   have h3 : D.toFun (D.invFun x) ∈ U := h2
   rwa [D.right_inv] at h3
 
-/-- 
--/
+/-- If `D.toFun ⁻¹' U = V`, then `D.toFun` pushes `μU d V` forward to `μU d U`. -/
 theorem measurePreserving_restrict (hVeq : D.toFun ⁻¹' U = V) :
     MeasurePreserving D.toFun (μU d V) (μU d U) := by
   rw [← hVeq]
@@ -6349,8 +6277,8 @@ def pullLoc (hVeq : D.toFun ⁻¹' U = V) (f : Lp_locU d 1 U) : Lp_locU d 1 V :=
     refine (memLp_congr_ae ?_).mpr (h1.comp_measurePreserving h2)
     exact ae_mono (Measure.restrict_mono hCV le_rfl) (AEEqFun.coeFn_compMeasurePreserving _ hmp)
 
-/-- 
--/
+/-- If `D.toFun ⁻¹' U = V`, then `((D.pullLoc hVeq f : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)` agrees
+with `fun z => (f : (Fin d → ℝ) → ℝ) (D.toFun z)` almost everywhere with respect to `μU d V`. -/
 theorem pullLoc_coe (hVeq : D.toFun ⁻¹' U = V) (f : Lp_locU d 1 U) :
     ((D.pullLoc hVeq f : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)
       =ᵐ[μU d V] fun z => (f : (Fin d → ℝ) → ℝ) (D.toFun z) :=
@@ -6365,8 +6293,8 @@ def pullDeriv (u : WkpU d 1 p U hU) (i : Fin d) (z : Fin d → ℝ) : ℝ :=
   ∑ j, D.coef i j (D.toFun z)
     * (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z)
 
-/-- 
--/
+/-- If `D.toFun ⁻¹' U = V`, then `D.pullDeriv u i` is almost everywhere strongly measurable with
+respect to `μU d V`. -/
 theorem aestronglyMeasurable_pullDeriv (hVeq : D.toFun ⁻¹' U = V) (u : WkpU d 1 p U hU)
     (i : Fin d) : AEStronglyMeasurable (D.pullDeriv u i) (μU d V) := by
   unfold pullDeriv
@@ -6419,8 +6347,8 @@ theorem norm_pullDeriv_le (u : WkpU d 1 p U hU) (i : Fin d) {K : ℝ} {z : Fin d
   rw [norm_mul, Real.norm_eq_abs (D.coef i j _)]
   exact mul_le_mul_of_nonneg_right (hK j) (norm_nonneg _)
 
-/-- 
--/
+/-- Assume `V` is open, `D.toFun ⁻¹' U = V`, and `U` is bounded. Then `D.pullDeriv u i` belongs to
+$L^{p}$ with respect to `μU d V`. -/
 theorem memLp_pullDeriv (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounded U)
     (u : WkpU d 1 p U hU) (i : Fin d) : MemLp (D.pullDeriv u i) p (μU d V) := by
   obtain ⟨K, hK0, hK⟩ := D.exists_coef_bound hVeq hUb
@@ -6447,8 +6375,9 @@ def pullDerivClass (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounde
     refine (memLp_congr_ae ?_).mpr (h1.mono_measure (Measure.restrict_mono hCV le_rfl))
     exact ae_mono (Measure.restrict_mono hCV le_rfl) (AEEqFun.coeFn_mk _ _)⟩
 
-/-- 
--/
+/-- Assume `V` is open, `D.toFun ⁻¹' U = V`, and `U` is bounded. Then `((D.pullDerivClass hV hVeq
+hUb u i : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)` agrees with `D.pullDeriv u i` almost everywhere with
+respect to `μU d V`. -/
 theorem pullDerivClass_coe (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounded U)
     (u : WkpU d 1 p U hU) (i : Fin d) :
     ((D.pullDerivClass hV hVeq hUb u i : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)
@@ -6552,15 +6481,15 @@ theorem isWeakMultiDerivU_pullLoc (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) 
   filter_upwards [D.pullDerivClass_coe hV hVeq hUb u i] with z hz
   rw [hz, smul_eq_mul, mul_comm]
 
-/-- 
--/
+/-- If `D.toFun ⁻¹' U = V`, then `((D.pullLoc hVeq u.1 : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)`
+belongs to $L^{p}$ with respect to `μU d V`. -/
 theorem memLp_pullLoc (hVeq : D.toFun ⁻¹' U = V) (u : WkpU d 1 p U hU) :
     MemLp ((D.pullLoc hVeq u.1 : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ) p (μU d V) :=
   (memLp_congr_ae (D.pullLoc_coe hVeq u.1)).mpr
     ((WkpU.memLp u).comp_measurePreserving (D.measurePreserving_restrict hVeq))
 
-/-- 
--/
+/-- Assume `V` is open, `D.toFun ⁻¹' U = V`, and `U` is bounded. Then `D.pullLoc hVeq u.1` belongs
+to `WkpU d 1 p V hV`. -/
 theorem pullLoc_mem_WkpU (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounded U)
     (u : WkpU d 1 p U hU) : D.pullLoc hVeq u.1 ∈ WkpU d 1 p V hV :=
   mem_WkpU_one_of_weakDerivs _ (D.memLp_pullLoc hVeq u) (fun i => D.pullDerivClass hV hVeq hUb u i)
@@ -6574,8 +6503,9 @@ def pullback (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounded U)
     (u : WkpU d 1 p U hU) : WkpU d 1 p V hV :=
   ⟨D.pullLoc hVeq u.1, D.pullLoc_mem_WkpU hV hVeq hUb u⟩
 
-/-- 
--/
+/-- Assume `V` is open, `D.toFun ⁻¹' U = V`, and `U` is bounded. Then `(⇑(D.pullback hV hVeq hUb
+u) : (Fin d → ℝ) → ℝ)` agrees with `fun z => (u : (Fin d → ℝ) → ℝ) (D.toFun z)` almost everywhere
+with respect to `μU d V`. -/
 theorem pullback_coe (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounded U)
     (u : WkpU d 1 p U hU) :
     (⇑(D.pullback hV hVeq hUb u) : (Fin d → ℝ) → ℝ)
@@ -6593,8 +6523,8 @@ theorem weakDeriv_pullback_ae (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb
     (D.isWeakMultiDerivU_pullLoc hV hVeq hUb u i)
   exact h.trans (D.pullDerivClass_coe hV hVeq hUb u i)
 
-/-- 
--/
+/-- Assume `V` is open, `D.toFun ⁻¹' U = V`, and `U` is bounded. Then `D.pullback hV hVeq hUb`
+preserves addition. -/
 theorem pullback_add (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounded U)
     (u v : WkpU d 1 p U hU) :
     D.pullback hV hVeq hUb (u + v) = D.pullback hV hVeq hUb u + D.pullback hV hVeq hUb v := by
@@ -6605,8 +6535,8 @@ theorem pullback_add (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBoun
   rw [h1, h4, h2, h3]
   exact h5
 
-/-- 
--/
+/-- Assume `V` is open, `D.toFun ⁻¹' U = V`, and `U` is bounded. Then `D.pullback hV hVeq hUb`
+preserves scalar multiplication. -/
 theorem pullback_smul (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounded U) (c : ℝ)
     (u : WkpU d 1 p U hU) :
     D.pullback hV hVeq hUb (c • u) = c • D.pullback hV hVeq hUb u := by
@@ -6640,8 +6570,8 @@ theorem integral_pullback_mul (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb
 end Pullback
 section Norm
 variable {hU : IsOpen U}
-/-- 
--/
+/-- Assume `V` is open, `D.toFun ⁻¹' U = V`, and `U` is bounded. Then the norm of `WkpU.toLp
+(D.pullback hV hVeq hUb u)` equals the norm of `WkpU.toLp u`. -/
 theorem norm_toLp_pullback (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : IsBounded U)
     (u : WkpU d 1 2 U hU) :
     ‖WkpU.toLp (D.pullback hV hVeq hUb u)‖ = ‖WkpU.toLp u‖ := by
@@ -6808,27 +6738,23 @@ noncomputable def flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n)
   fun i => if i = Fin.last n then y (Fin.last n) + γ (fun j => y (Fin.castSucc j) + x0 (Fin.castSucc j))
     else y i + x0 i
 
-/-- 
--/
+/-- `flatten x0 γ x (Fin.last n)` equals `x (Fin.last n) - γ (Fin.init x)`. -/
 theorem flatten_last (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) :
     flatten x0 γ x (Fin.last n) = x (Fin.last n) - γ (Fin.init x) := by
   simp [flatten]
 
-/-- 
--/
+/-- `flatten x0 γ x (Fin.castSucc j)` equals `x (Fin.castSucc j) - x0 (Fin.castSucc j)`. -/
 theorem flatten_castSucc (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) (j : Fin n) :
     flatten x0 γ x (Fin.castSucc j) = x (Fin.castSucc j) - x0 (Fin.castSucc j) := by
   simp [flatten, (Fin.castSucc_lt_last j).ne]
 
-/-- 
--/
+/-- `Fin.init (flatten x0 γ x)` equals `Fin.init x - Fin.init x0`. -/
 theorem init_flatten (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) :
     Fin.init (flatten x0 γ x) = Fin.init x - Fin.init x0 := by
   funext j
   simp [Fin.init, flatten_castSucc]
 
-/-- 
--/
+/-- `flattenInv x0 γ (flatten x0 γ x)` equals `x`. -/
 theorem flattenInv_flatten (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) :
     flattenInv x0 γ (flatten x0 γ x) = x := by
   funext i
@@ -6844,8 +6770,7 @@ theorem flattenInv_flatten (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (x : E n) :
   · simp only [flattenInv, flatten, hi, if_false]
     ring
 
-/-- 
--/
+/-- `flatten x0 γ (flattenInv x0 γ y)` equals `y`. -/
 theorem flatten_flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n) :
     flatten x0 γ (flattenInv x0 γ y) = y := by
   funext i
@@ -6863,19 +6788,16 @@ theorem flatten_flattenInv (x0 : E n) (γ : (Fin n → ℝ) → ℝ) (y : E n) :
   · simp only [flatten, flattenInv, hi, if_false]
     ring
 
-/-- 
--/
+/-- `flatten x0 γ` is bijective. -/
 theorem flatten_bijective (x0 : E n) (γ : (Fin n → ℝ) → ℝ) : Function.Bijective (flatten x0 γ) :=
   Function.bijective_iff_has_inverse.mpr
     ⟨flattenInv x0 γ, flattenInv_flatten x0 γ, flatten_flattenInv x0 γ⟩
 
-/-- 
--/
+/-- `flatten x0 γ` is injective. -/
 theorem flatten_injective (x0 : E n) (γ : (Fin n → ℝ) → ℝ) : Function.Injective (flatten x0 γ) :=
   (flatten_bijective x0 γ).1
 
-/-- 
--/
+/-- `flatten x0 γ` is surjective. -/
 theorem flatten_surjective (x0 : E n) (γ : (Fin n → ℝ) → ℝ) :
     Function.Surjective (flatten x0 γ) :=
   (flatten_bijective x0 γ).2
@@ -6885,12 +6807,11 @@ theorem flatten_surjective (x0 : E n) (γ : (Fin n → ℝ) → ℝ) :
 noncomputable def initCLM (n : ℕ) : E n →L[ℝ] (Fin n → ℝ) :=
   ContinuousLinearMap.pi fun j => ContinuousLinearMap.proj (Fin.castSucc j)
 
-/-- 
--/
+/-- `initCLM n x` equals `Fin.init x`. -/
 theorem initCLM_apply (x : E n) : initCLM n x = Fin.init x := rfl
 
-/-- 
--/
+/-- If `γ` is of differentiability order `k`, then `flatten x0 γ` is of differentiability order
+`k`. -/
 theorem contDiff_flatten {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ k γ) :
     ContDiff ℝ k (flatten x0 γ) := by
   rw [contDiff_pi]
@@ -6907,8 +6828,7 @@ theorem contDiff_flatten {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) �
     rw [this]
     exact (contDiff_apply ℝ ℝ i).sub contDiff_const
 
-/-- 
--/
+/-- If `γ` is continuous, then `flatten x0 γ` is continuous. -/
 theorem continuous_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
     Continuous (flatten x0 γ) := by
   refine continuous_pi fun i => ?_
@@ -6924,8 +6844,7 @@ theorem continuous_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Cont
     rw [this]
     exact (continuous_apply _).sub continuous_const
 
-/-- 
--/
+/-- If `γ` is continuous, then `flatten x0 γ` is measurable. -/
 theorem measurable_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
     Measurable (flatten x0 γ) :=
   (continuous_flatten x0 hγ).measurable
@@ -6937,8 +6856,7 @@ noncomputable def shearCLM (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) : E n →L[ℝ]
     if i = Fin.last n then ContinuousLinearMap.proj (Fin.last n) - ℓ.comp (initCLM n)
     else ContinuousLinearMap.proj i
 
-/-- 
--/
+/-- `shearCLM ℓ h i` equals `if i = Fin.last n then h (Fin.last n) - ℓ (Fin.init h) else h i`. -/
 theorem shearCLM_apply (ℓ : (Fin n → ℝ) →L[ℝ] ℝ) (h : E n) (i : Fin (n + 1)) :
     shearCLM ℓ h i = if i = Fin.last n then h (Fin.last n) - ℓ (Fin.init h) else h i := by
   simp only [shearCLM, ContinuousLinearMap.pi_apply]
@@ -7055,8 +6973,7 @@ def rigidLin (T : EN m ≃ᵃⁱ[ℝ] EN m) : RN m →L[ℝ] RN m :=
     (T.linearIsometryEquiv.toContinuousLinearEquiv : EN m →L[ℝ] EN m)).comp
     ((toPi m).symm : RN m →L[ℝ] EN m)
 
-/-- 
--/
+/-- `rigidLin T y` equals `toPi m (T.linearIsometryEquiv ((toPi m).symm y))`. -/
 theorem rigidLin_apply (T : EN m ≃ᵃⁱ[ℝ] EN m) (y : RN m) :
     rigidLin T y = toPi m (T.linearIsometryEquiv ((toPi m).symm y)) := rfl
 
@@ -7067,39 +6984,33 @@ theorem affineIsometryEquiv_apply_eq (T : EN m ≃ᵃⁱ[ℝ] EN m) (x : EN m) :
   have h := T.map_vadd 0 x
   simpa [vadd_eq_add] using h
 
-/-- 
--/
+/-- `rigidFun T` is given pointwise by `fun y => rigidLin T y + toPi m (T 0)`. -/
 theorem rigidFun_eq (T : EN m ≃ᵃⁱ[ℝ] EN m) :
     rigidFun T = fun y => rigidLin T y + toPi m (T 0) := by
   funext y
   rw [rigidFun, affineIsometryEquiv_apply_eq, map_add, rigidLin_apply]
 
-/-- 
--/
+/-- `rigidFun T` is smooth. -/
 theorem contDiff_rigidFun (T : EN m ≃ᵃⁱ[ℝ] EN m) : ContDiff ℝ ∞ (rigidFun T) := by
   rw [rigidFun_eq]
   exact (rigidLin T).contDiff.add contDiff_const
 
-/-- 
--/
+/-- The Fréchet derivative of `rigidFun T` at `y` equals `rigidLin T`. -/
 theorem fderiv_rigidFun (T : EN m ≃ᵃⁱ[ℝ] EN m) (y : RN m) :
     fderiv ℝ (rigidFun T) y = rigidLin T := by
   rw [rigidFun_eq, fderiv_add_const, (rigidLin T).fderiv]
 
-/-- 
--/
+/-- `rigidFun T.symm (rigidFun T y)` equals `y`. -/
 theorem rigidFun_symm_rigidFun (T : EN m ≃ᵃⁱ[ℝ] EN m) (y : RN m) :
     rigidFun T.symm (rigidFun T y) = y := by
   simp [rigidFun]
 
-/-- 
--/
+/-- `rigidFun T (rigidFun T.symm y)` equals `y`. -/
 theorem rigidFun_rigidFun_symm (T : EN m ≃ᵃⁱ[ℝ] EN m) (y : RN m) :
     rigidFun T (rigidFun T.symm y) = y := by
   simp [rigidFun]
 
-/-- 
--/
+/-- `rigidFun T` pushes `volume` forward to `volume`. -/
 theorem measurePreserving_rigidFun (T : EN m ≃ᵃⁱ[ℝ] EN m) :
     MeasurePreserving (rigidFun T) volume volume :=
   measurePreserving_toPi.comp ((measurePreserving_rigidMotion T).comp measurePreserving_toPi_symm)
@@ -7121,8 +7032,7 @@ def rigidVolDiffeo (T : EN m ≃ᵃⁱ[ℝ] EN m) : VolDiffeo (dN m) where
     simp only [h, fderiv_fun_const, Pi.zero_apply, ContinuousLinearMap.zero_apply,
       Finset.sum_const_zero]
 
-/-- 
--/
+/-- `(rigidVolDiffeo T).invFun` equals `rigidFun T.symm`. -/
 @[simp] theorem rigidVolDiffeo_invFun (T : EN m ≃ᵃⁱ[ℝ] EN m) :
     (rigidVolDiffeo T).invFun = rigidFun T.symm := rfl
 
@@ -7134,12 +7044,10 @@ theorem rigidFun_preimage_image (T : EN m ≃ᵃⁱ[ℝ] EN m) (Ω : Set (EN m))
   rw [mem_preimage, mem_image_toPi_iff, mem_image_toPi_iff, mem_preimage, rigidFun,
     ContinuousLinearEquiv.symm_apply_apply]
 
-/-- 
--/
+/-- `Fin.init (0 : Flattening.E m)` vanishes. -/
 theorem init_zero_fun (m : ℕ) : Fin.init (0 : Flattening.E m) = 0 := rfl
 
-/-- 
--/
+/-- `Fin.init (Pi.single (Fin.last m) (1 : ℝ) : Flattening.E m)` vanishes. -/
 theorem init_single_last (m : ℕ) :
     Fin.init (Pi.single (Fin.last m) (1 : ℝ) : Flattening.E m) = 0 := by
   funext j
@@ -7154,15 +7062,13 @@ theorem flattenInv_zero_eq (γ : (Fin m → ℝ) → ℝ) :
     Pi.neg_apply, sub_neg_eq_add]
   rfl
 
-/-- 
--/
+/-- `Flattening.flatten 0 (-γ) (Flattening.flatten 0 γ z)` equals `z`. -/
 theorem flatten_neg_flatten (γ : (Fin m → ℝ) → ℝ) (z : Flattening.E m) :
     Flattening.flatten 0 (-γ) (Flattening.flatten 0 γ z) = z := by
   rw [← flattenInv_zero_eq]
   exact Flattening.flattenInv_flatten 0 γ z
 
-/-- 
--/
+/-- `Flattening.flatten 0 γ (Flattening.flatten 0 (-γ) y)` equals `y`. -/
 theorem flatten_flatten_neg (γ : (Fin m → ℝ) → ℝ) (y : Flattening.E m) :
     Flattening.flatten 0 γ (Flattening.flatten 0 (-γ) y) = y := by
   rw [← flattenInv_zero_eq]
@@ -7240,8 +7146,8 @@ variable {Ω : Set (EN m)} (c : CylinderChart Ω)
 def chartGraph (c : CylinderChart Ω) (z' : Fin m → ℝ) : ℝ :=
   c.g ((EuclideanSpace.equiv (Fin m) ℝ).symm z')
 
-/-- 
--/
+/-- If `c.g` is of differentiability order `k`, then `chartGraph c` is of differentiability order
+`k`. -/
 theorem contDiff_chartGraph {k : WithTop ℕ∞} (hg : ContDiff ℝ k c.g) :
     ContDiff ℝ k (chartGraph c) :=
   hg.comp (EuclideanSpace.equiv (Fin m) ℝ).symm.contDiff
@@ -7271,21 +7177,18 @@ def flatCyl (c : CylinderChart Ω) : Set (RN m) :=
 -/
 def lowerHalf (m : ℕ) : Set (RN m) := {z | z (Fin.last m) < 0}
 
-/-- 
--/
+/-- `flatCyl c` is open. -/
 theorem isOpen_flatCyl : IsOpen (flatCyl c) :=
   (isOpen_image_toPi (isOpen_cylinder c.hg.continuous _ _)).preimage
     (contDiff_flatten 0 (contDiff_chartGraph c c.hg).neg).continuous
 
-/-- 
--/
+/-- `unflattenMap c z (Fin.castSucc j)` equals `z (Fin.castSucc j)`. -/
 theorem unflattenMap_castSucc (z : RN m) (j : Fin m) :
     unflattenMap c z (Fin.castSucc j) = z (Fin.castSucc j) :=
   (Flattening.flatten_castSucc (0 : Flattening.E m) (-chartGraph c) z j).trans
     (by rw [Pi.zero_apply, sub_zero])
 
-/-- 
--/
+/-- `unflattenMap c z (Fin.last m)` equals `z (Fin.last m) + chartGraph c (Fin.init z)`. -/
 theorem unflattenMap_last (z : RN m) :
     unflattenMap c z (Fin.last m) = z (Fin.last m) + chartGraph c (Fin.init z) := by
   have h := Flattening.flatten_last (0 : Flattening.E m) (-chartGraph c) z
@@ -7303,8 +7206,8 @@ theorem horiz_unflatten (z : RN m) :
   rw [horiz_toPi_symm]
   exact unflattenMap_castSucc c z j
 
-/-- 
--/
+/-- `vert ((toPi m).symm (unflattenMap c z))` equals `z (Fin.last m) + c.g (horiz ((toPi m).symm
+(unflattenMap c z)))`. -/
 theorem vert_unflatten (z : RN m) :
     vert ((toPi m).symm (unflattenMap c z))
       = z (Fin.last m) + c.g (horiz ((toPi m).symm (unflattenMap c z))) := by
@@ -7369,20 +7272,23 @@ structure C1MeasDiffeo (d : ℕ+) where
   toFun : (Fin d → ℝ) → (Fin d → ℝ)
   /-- The inverse map `Φ`. -/
   invFun : (Fin d → ℝ) → (Fin d → ℝ)
+  /-- For every `z`, `invFun (toFun z)` equals `z`. -/
   left_inv : ∀ z, invFun (toFun z) = z
+  /-- For every `x`, `toFun (invFun x)` equals `x`. -/
   right_inv : ∀ x, toFun (invFun x) = x
+  /-- `toFun` is continuously differentiable. -/
   contDiff : ContDiff ℝ 1 toFun
+  /-- `invFun` is continuously differentiable. -/
   contDiff_inv : ContDiff ℝ 1 invFun
+  /-- `toFun` pushes `volume` forward to `volume`. -/
   measurePreserving : MeasurePreserving toFun volume volume
 
 namespace C1MeasDiffeo
 variable (D : C1MeasDiffeo d) {U V : Set (Fin d → ℝ)} {hU : IsOpen U} {p : ℝ≥0∞}
-/-- 
--/
+/-- `D.toFun` is continuous. -/
 theorem continuous_toFun : Continuous D.toFun := D.contDiff.continuous
 
-/-- 
--/
+/-- `D.invFun` is continuous. -/
 theorem continuous_invFun : Continuous D.invFun := D.contDiff_inv.continuous
 
 /-- `Ψ` as a homeomorphism of `ℝᵈ`.
@@ -7395,13 +7301,11 @@ def toHomeomorph : (Fin d → ℝ) ≃ₜ (Fin d → ℝ) where
   continuous_toFun := D.continuous_toFun
   continuous_invFun := D.continuous_invFun
 
-/-- 
--/
+/-- `D.toFun` is a measurable embedding. -/
 theorem measurableEmbedding : MeasurableEmbedding D.toFun :=
   D.toHomeomorph.measurableEmbedding
 
-/-- 
--/
+/-- If `D.toFun ⁻¹' U = V`, then `D.toFun` pushes `μU d V` forward to `μU d U`. -/
 theorem measurePreserving_restrict (hVeq : D.toFun ⁻¹' U = V) :
     MeasurePreserving D.toFun (μU d V) (μU d U) := by
   rw [← hVeq]
@@ -7413,8 +7317,7 @@ theorem ae_comp (hVeq : D.toFun ⁻¹' U = V) {F G : (Fin d → ℝ) → ℝ} (h
     (fun z => F (D.toFun z)) =ᵐ[μU d V] fun z => G (D.toFun z) :=
   (D.measurePreserving_restrict hVeq).quasiMeasurePreserving.ae_eq_comp h
 
-/-- 
--/
+/-- If `D.toFun ⁻¹' U = V` and `K ⊆ V`, then `D.toFun '' K` is contained in `U`. -/
 theorem image_subset_of_preimage_eq (hVeq : D.toFun ⁻¹' U = V) {K : Set (Fin d → ℝ)}
     (hK : K ⊆ V) : D.toFun '' K ⊆ U := by
   rintro _ ⟨z, hz, rfl⟩
@@ -7436,8 +7339,8 @@ def pullLoc (hVeq : D.toFun ⁻¹' U = V) (f : Lp_locU d 1 U) : Lp_locU d 1 V :=
   refine (memLp_congr_ae ?_).mpr (h1.comp_measurePreserving h2)
   exact ae_mono (Measure.restrict_mono hCV le_rfl) (AEEqFun.coeFn_compMeasurePreserving _ hmp)
 
-/-- 
--/
+/-- If `D.toFun ⁻¹' U = V`, then `((D.pullLoc hVeq f : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)` agrees
+with `fun z => (f : (Fin d → ℝ) → ℝ) (D.toFun z)` almost everywhere with respect to `μU d V`. -/
 theorem pullLoc_coe (hVeq : D.toFun ⁻¹' U = V) (f : Lp_locU d 1 U) :
     ((D.pullLoc hVeq f : Lp_locU d 1 V) : (Fin d → ℝ) → ℝ)
       =ᵐ[μU d V] fun z => (f : (Fin d → ℝ) → ℝ) (D.toFun z) :=
@@ -7468,46 +7371,39 @@ noncomputable def chartMap (c : CylinderChart Ω) : RN m → RN m :=
 noncomputable def chartMapInv (c : CylinderChart Ω) : RN m → RN m :=
   fun x => flattenMap c (rigidFun c.T.symm x)
 
-/-- 
--/
+/-- `chartMapInv c (chartMap c z)` equals `z`. -/
 theorem chartMapInv_chartMap (z : RN m) : chartMapInv c (chartMap c z) = z := by
   simp only [chartMapInv, chartMap, rigidFun_symm_rigidFun]
   exact flatten_flatten_neg (chartGraph c) z
 
-/-- 
--/
+/-- `chartMap c (chartMapInv c x)` equals `x`. -/
 theorem chartMap_chartMapInv (x : RN m) : chartMap c (chartMapInv c x) = x := by
   exact (congrArg (rigidFun c.T) (flatten_neg_flatten (chartGraph c) (rigidFun c.T.symm x))).trans
     (rigidFun_rigidFun_symm c.T x)
 
-/-- 
--/
+/-- `chartMap c` is continuously differentiable. -/
 theorem contDiff_chartMap : ContDiff ℝ 1 (chartMap c) :=
   ((contDiff_rigidFun c.T).of_le (by exact_mod_cast le_top)).comp
     (contDiff_flatten 0 (contDiff_chartGraph c c.hg).neg)
 
-/-- 
--/
+/-- `chartMapInv c` is continuously differentiable. -/
 theorem contDiff_chartMapInv : ContDiff ℝ 1 (chartMapInv c) :=
   (contDiff_flatten 0 (contDiff_chartGraph c c.hg)).comp
     ((contDiff_rigidFun c.T.symm).of_le (by exact_mod_cast le_top))
 
-/-- 
--/
+/-- `chartMap c` pushes `(volume : Measure (RN m))` forward to `volume`. -/
 theorem measurePreserving_chartMap :
     MeasurePreserving (chartMap c) (volume : Measure (RN m)) volume :=
   (measurePreserving_rigidFun c.T).comp
     (measurePreserving_flatten 0 (contDiff_chartGraph c c.hg).neg)
 
-/-- 
--/
+/-- `chartMapInv c` pushes `(volume : Measure (RN m))` forward to `volume`. -/
 theorem measurePreserving_chartMapInv :
     MeasurePreserving (chartMapInv c) (volume : Measure (RN m)) volume :=
   (measurePreserving_flatten 0 (contDiff_chartGraph c c.hg)).comp
     (measurePreserving_rigidFun c.T.symm)
 
-/-- 
--/
+/-- `chartMap c ⁻¹' (toPi m '' Ω)` equals `flatSet c`. -/
 theorem chartMap_preimage_image_domain : chartMap c ⁻¹' (toPi m '' Ω) = flatSet c := rfl
 
 /-- The preimage under the rigid motion (in coordinates) of `toPi '' (T '' S)` is `toPi '' S`.
@@ -7516,26 +7412,22 @@ theorem rigidFun_preimage_image_image (S : Set (EN m)) :
     rigidFun c.T ⁻¹' (toPi m '' (c.T '' S)) = toPi m '' S := by
   rw [rigidFun_preimage_image, c.T.injective.preimage_image]
 
-/-- 
--/
+/-- `chartMap c ⁻¹' (toPi m '' c.U)` equals `flatCyl c`. -/
 theorem chartMap_preimage_image_chartU : chartMap c ⁻¹' (toPi m '' c.U) = flatCyl c := by
   show unflattenMap c ⁻¹' (rigidFun c.T ⁻¹' (toPi m '' (c.T '' cylinder c.g c.r c.ht))) = _
   rw [rigidFun_preimage_image_image]
   rfl
 
-/-- 
--/
+/-- `lowerHalf m` equals `{x : RN m | (1 : ℝ) * (x (Fin.last m) - 0) < 0}`. -/
 theorem lowerHalf_eq_setOf :
     lowerHalf m = {x : RN m | (1 : ℝ) * (x (Fin.last m) - 0) < 0} := by
   ext x; simp [lowerHalf]
 
-/-- 
--/
+/-- `chartMap c` is surjective. -/
 theorem surjective_chartMap : Function.Surjective (chartMap c) :=
   Function.LeftInverse.surjective (chartMap_chartMapInv c)
 
-/-- 
--/
+/-- `chartMapInv c ⁻¹' S` equals `chartMap c '' S`. -/
 theorem preimage_chartMapInv_eq_image (S : Set (RN m)) :
     chartMapInv c ⁻¹' S = chartMap c '' S := by
   ext x
@@ -7547,14 +7439,12 @@ theorem preimage_chartMapInv_eq_image (S : Set (RN m)) :
     rw [chartMapInv_chartMap]
     exact hz
 
-/-- 
--/
+/-- `chartMap c '' flatCyl c` equals `toPi m '' c.U`. -/
 theorem image_chartMap_flatCyl : chartMap c '' flatCyl c = toPi m '' c.U := by
   rw [← chartMap_preimage_image_chartU]
   exact Set.image_preimage_eq _ (surjective_chartMap c)
 
-/-- 
--/
+/-- `chartMapInv c ⁻¹' flatCyl c` equals `toPi m '' c.U`. -/
 theorem chartMapInv_preimage_flatCyl : chartMapInv c ⁻¹' flatCyl c = toPi m '' c.U := by
   rw [preimage_chartMapInv_eq_image, image_chartMap_flatCyl]
 
@@ -7569,8 +7459,8 @@ theorem chartMap_preimage_inter (hΩ : IsOpen Ω) :
   rw [Set.preimage_inter, chartMap_preimage_image_domain, chartMap_preimage_image_chartU,
     flatSet_inter_flatCyl c hΩ, lowerHalf_eq_setOf, Set.inter_comm]
 
-/-- 
--/
+/-- If `Ω` is open, then `chartMapInv c ⁻¹' (flatCyl c ∩ {x : RN m | (1 : ℝ) * (x (Fin.last m) -
+0) < 0})` equals `toPi m '' Ω ∩ toPi m '' c.U`. -/
 theorem chartMapInv_preimage_lowerFlatCyl (hΩ : IsOpen Ω) :
     chartMapInv c ⁻¹' (flatCyl c ∩ {x : RN m | (1 : ℝ) * (x (Fin.last m) - 0) < 0})
       = toPi m '' Ω ∩ toPi m '' c.U := by
@@ -7587,8 +7477,7 @@ theorem equiv_symm_init_toPi (y : EN m) :
   show Fin.init (toPi m y) j = (horiz y).ofLp j
   exact toPi_apply_castSucc y j
 
-/-- 
--/
+/-- `rigidFun c.T.symm (toPi m (c.T y))` equals `toPi m y`. -/
 theorem rigidFun_symm_toPi_apply (y : EN m) :
     rigidFun c.T.symm (toPi m (c.T y)) = toPi m y := by
   simp [rigidFun]
@@ -7666,8 +7555,9 @@ noncomputable def restrictClassTo (_hU' : IsOpen U') (hsub : U' ⊆ U) (f : Lp_l
       (memLp_congr_ae (ae_mono (Measure.restrict_mono hCU' le_rfl) (AEEqFun.coeFn_mk _ _))).mpr
         (f.2 C hC (hCU'.trans hsub))⟩
 
-/-- 
--/
+/-- If `U'` is open and `U' ⊆ U`, then `((restrictClassTo hU' hsub f : (Fin d → ℝ) →ₘ[μU d U'] ℝ)
+: (Fin d → ℝ) → ℝ)` agrees with `(f : (Fin d → ℝ) → ℝ)` almost everywhere with respect to `μU d
+U'`. -/
 theorem restrictClassTo_coe (hU' : IsOpen U') (hsub : U' ⊆ U) (f : Lp_locU d 1 U) :
     ((restrictClassTo hU' hsub f : (Fin d → ℝ) →ₘ[μU d U'] ℝ) : (Fin d → ℝ) → ℝ)
       =ᵐ[μU d U'] (f : (Fin d → ℝ) → ℝ) :=

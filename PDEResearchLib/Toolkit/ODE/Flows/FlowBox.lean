@@ -124,18 +124,27 @@ structure ReturnMapData (F : ℝ × ℝ → ℝ × ℝ) (Γ : Set (ℝ × ℝ)) 
   φ : ℝ → ℝ × ℝ → ℝ × ℝ
   /-- radius of the ball on which `G = F` -/
   R : ℝ
+  /-- `G` is continuously differentiable. -/
   contDiff_G : ContDiff ℝ 1 G
+  /-- The return-map data include a global flow of the vector field. -/
   isGlobalFlow : IsGlobalFlow G φ
+  /-- `Γ` is contained in `ball (0 : ℝ × ℝ) R`. -/
   subset_ball : Γ ⊆ ball (0 : ℝ × ℝ) R
+  /-- For every `x ∈ closedBall (0 : ℝ × ℝ) R`, `G x` equals `F x`. -/
   G_eq : ∀ x ∈ closedBall (0 : ℝ × ℝ) R, G x = F x
+  /-- For every `x ∈ Γ`, for every `t`, `φ t x` belongs to `Γ`. -/
   invariant : ∀ x ∈ Γ, ∀ t, φ t x ∈ Γ
   /-- the base point of the section -/
   p : ℝ × ℝ
   /-- the period -/
   T : ℝ
+  /-- `p` belongs to `Γ`. -/
   p_mem : p ∈ Γ
+  /-- `T` is positive. -/
   T_pos : 0 < T
+  /-- `φ T p` equals `p`. -/
   periodic : φ T p = p
+  /-- `G p` is nonzero. -/
   G_p_ne : G p ≠ 0
   /-- transverse direction of the section `s ↦ p + s • v` -/
   v : ℝ × ℝ
@@ -145,14 +154,23 @@ structure ReturnMapData (F : ℝ × ℝ → ℝ × ℝ) (Γ : Set (ℝ × ℝ)) 
   P : ℝ → ℝ
   /-- the return time -/
   τ : ℝ → ℝ
+  /-- `det v (G p)` is nonzero. -/
   det_ne : det v (G p) ≠ 0
+  /-- `Dom` is open. -/
   isOpen_Dom : IsOpen Dom
+  /-- `(0 : ℝ)` belongs to `Dom`. -/
   zero_mem : (0 : ℝ) ∈ Dom
+  /-- `P` is continuous on `Dom`. -/
   continuousOn_P : ContinuousOn P Dom
+  /-- `τ` is continuous on `Dom`. -/
   continuousOn_τ : ContinuousOn τ Dom
+  /-- `P 0` vanishes. -/
   P_zero : P 0 = 0
+  /-- `τ 0` equals `T`. -/
   τ_zero : τ 0 = T
+  /-- For every `s ∈ Dom`, `τ s` is positive. -/
   τ_pos : ∀ s ∈ Dom, 0 < τ s
+  /-- For every `s ∈ Dom`, `φ (τ s) (p + s • v)` equals `p + P s • v`. -/
   returns : ∀ s ∈ Dom, φ (τ s) (p + s • v) = p + P s • v
 
 end Planar

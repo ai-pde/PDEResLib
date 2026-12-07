@@ -12,12 +12,17 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- The Gaussian velocity space in dimension three. -/
 local notation "G" => GaussianVelocitySpace 3
+/-- The spatial Gaussian Hilbert space. -/
 local notation "G₂" => GaussianSpatialSpace
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The Gaussian localized source moment equals the phase moment of the cutoff zeroth jet
+component, multiplied by the localization coefficient. -/
 private theorem gaussianLocalizedSource_moment {m₀ : ℝ≥0} {k : ℝ}
     (R : ℕ) (M : ℝ) (hk₀ : 0 ≤ k - 2 * m₀) (p : WeightedJet 0 m₀ k)
     (n : Modes) (φ : 𝓢(Vel 3, ℂ)) :

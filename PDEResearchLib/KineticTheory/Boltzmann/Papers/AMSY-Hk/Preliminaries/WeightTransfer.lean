@@ -12,6 +12,8 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
 
+/-- If `‖z‖ ≤ 2 * (‖x‖ + ‖w‖)`, then the velocity bracket of `z` is bounded above by `5 * bracket
+w * bracket x`. -/
 private theorem bracket_relative_le_mul_of_norm_le {z x w : Vel d}
     (h : ‖z‖ ≤ 2 * (‖x‖ + ‖w‖)) :
     bracket z ≤ 5 * bracket w * bracket x := by

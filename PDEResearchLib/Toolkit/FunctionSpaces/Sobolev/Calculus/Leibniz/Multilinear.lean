@@ -49,20 +49,24 @@ private def finsetFinSucc (j : ℕ) : Finset (Fin j) ⊕ Finset (Fin j) → Fins
   | Sum.inl s => s.map (Fin.succEmb j)
   | Sum.inr s => insert 0 (s.map (Fin.succEmb j))
 
+/-- `(0 : Fin (j + 1))` lies outside `s.map (Fin.succEmb j)`. -/
 private theorem zero_notMem_map_succ {j : ℕ} (s : Finset (Fin j)) :
     (0 : Fin (j + 1)) ∉ s.map (Fin.succEmb j) := by
   simp [Fin.succ_ne_zero]
 
+/-- `univ.filter (fun i : Fin j => i.succ ∈ s.map (Fin.succEmb j))` equals `s`. -/
 private theorem preimage_succ_map {j : ℕ} (s : Finset (Fin j)) :
     univ.filter (fun i : Fin j => i.succ ∈ s.map (Fin.succEmb j)) = s := by
   ext i
   simp
 
+/-- `univ.filter (fun i : Fin j => i.succ ∈ insert 0 (s.map (Fin.succEmb j)))` equals `s`. -/
 private theorem preimage_succ_insert {j : ℕ} (s : Finset (Fin j)) :
     univ.filter (fun i : Fin j => i.succ ∈ insert 0 (s.map (Fin.succEmb j))) = s := by
   ext i
   simp [Fin.succ_ne_zero]
 
+/-- `finsetFinSucc j` is bijective. -/
 private theorem finsetFinSucc_bijective (j : ℕ) : Function.Bijective (finsetFinSucc j) := by
   refine ⟨fun a b hab => ?_, fun t => ?_⟩
   · rcases a with s | s <;> rcases b with s' | s' <;> simp only [finsetFinSucc] at hab
@@ -104,6 +108,7 @@ section Reindex
 private def consZeroSucc {a j : ℕ} (e : Fin a → Fin j) : Fin (a + 1) → Fin (j + 1) :=
   Fin.cons 0 fun i => (e i).succ
 
+/-- If `e` is strictly increasing, then `consZeroSucc e` is strictly increasing. -/
 private theorem strictMono_consZeroSucc {a j : ℕ} {e : Fin a → Fin j} (he : StrictMono e) :
     StrictMono (consZeroSucc e) := by
   refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
@@ -115,6 +120,8 @@ private theorem strictMono_consZeroSucc {a j : ℕ} {e : Fin a → Fin j} (he : 
     simp only [consZeroSucc, ← Fin.succ_castSucc, Fin.cons_succ, Fin.succ_lt_succ_iff]
     exact he Fin.castSucc_lt_succ
 
+/-- `(Fin.cons v m : Fin (j + 1) → X) (consZeroSucc e i)` equals `(Fin.cons v (fun l => m (e l)) :
+Fin (a + 1) → X) i`. -/
 private theorem cons_comp_consZeroSucc {X : Type*} {a j : ℕ} (e : Fin a → Fin j) (v : X)
     (m : Fin j → X) (i : Fin (a + 1)) :
     (Fin.cons v m : Fin (j + 1) → X) (consZeroSucc e i) =

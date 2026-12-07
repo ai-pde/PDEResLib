@@ -12,11 +12,16 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- For almost every `x : Position` with respect to `volume`, `(f + maxwellianState 0 m₀
+k).perturbation x` agrees with `f.density x` almost everywhere with respect to `volume`. -/
 theorem WeightedJet.ae_perturbation_add_maxwellianState {m₀ : ℝ≥0} {k : ℝ}
     (f : WeightedJet 0 m₀ k) :
     ∀ᵐ x : Position ∂volume,
@@ -27,6 +32,7 @@ theorem WeightedJet.ae_perturbation_add_maxwellianState {m₀ : ℝ≥0} {k : �
 
 set_option synthInstance.maxHeartbeats 150000 in
 set_option maxHeartbeats 1700000 in
+/-- `(a + b).moment n φ` equals `a.moment n φ + b.moment n φ`. -/
 private theorem moment_add_states {m₀ : ℝ≥0} {k : ℝ}
     (a b : WeightedJet 0 m₀ k) (n : Λ) (φ : S) :
     (a + b).moment n φ = a.moment n φ + b.moment n φ := by
@@ -35,6 +41,7 @@ private theorem moment_add_states {m₀ : ℝ≥0} {k : ℝ}
   rw [map_add, map_add]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(maxwellianState 0 m₀ k).moment n (transportTest n φ)` vanishes. -/
 private theorem maxwellianState_moment_transport {m₀ : ℝ≥0} {k : ℝ}
     (n : Λ) (φ : S) : (maxwellianState 0 m₀ k).moment n (transportTest n φ) = 0 := by
   by_cases hn : n = 0
@@ -48,6 +55,8 @@ private theorem maxwellianState_moment_transport {m₀ : ℝ≥0} {k : ℝ}
 
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Restoring the Maxwellian state in the collision moment replaces the corresponding perturbation
+by its full density. -/
 private theorem collisionMoment_perturbation_add_maxwellianState {K : CollisionKernel 3}
     {s γ k : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

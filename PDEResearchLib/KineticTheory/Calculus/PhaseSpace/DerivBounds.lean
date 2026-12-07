@@ -35,15 +35,24 @@ def BD (n : ℕ) (C : ℝ) (f : E → F) : Prop :=
 
 variable {n : ℕ} {C C₁ C₂ : ℝ}
 
+/-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C`, then `C` is
+nonnegative. -/
 theorem BD.nonneg {f : E → F} (h : BD n C f) : 0 ≤ C :=
   (norm_nonneg _).trans (h.2 0 (Nat.zero_le _))
 
+/-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C` and `C ≤ C'`,
+then `f` is smooth with derivatives through order `n` bounded at the origin by `C'`. -/
 theorem BD.mono {f : E → F} (h : BD n C f) {C' : ℝ} (hC : C ≤ C') : BD n C' f :=
   ⟨h.1, fun i hi => (h.2 i hi).trans hC⟩
 
+/-- `((i : ℕ∞) : WithTop ℕ∞)` is bounded above by `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
 theorem natCast_le_top (i : ℕ) : ((i : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := by
   exact_mod_cast le_top
 
+/-- Assume `‖B‖ ≤ 1`, `f` is smooth with derivatives through order `n` bounded at the origin by
+`C₁`, and `g` is smooth with derivatives through order `n` bounded at the origin by `C₂`. Then the
+map `fun x => B (f x) (g x)` is smooth with derivatives through order `n` bounded at the origin by
+`2 ^ n * C₁ * C₂`. -/
 theorem BD.bilin (B : F →L[ℝ] G →L[ℝ] H) (hB : ‖B‖ ≤ 1) {f : E → F} {g : E → G}
     (hf : BD n C₁ f) (hg : BD n C₂ g) : BD n (2 ^ n * C₁ * C₂) (fun x => B (f x) (g x)) := by
   refine ⟨B.isBoundedBilinearMap.contDiff.comp (hf.1.prodMk hg.1), fun i hi => ?_⟩
@@ -69,19 +78,34 @@ theorem BD.bilin (B : F →L[ℝ] G →L[ℝ] H) (hB : ‖B‖ ≤ 1) {f : E →
         rw [one_mul]
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h3 hf.nonneg) hg.nonneg
 
+/-- Assume `f` is smooth with derivatives through order `n` bounded at the origin by `C₁` and `g`
+is smooth with derivatives through order `n` bounded at the origin by `C₂`. Then the map `fun x =>
+f x * g x` is smooth with derivatives through order `n` bounded at the origin by `2 ^ n * C₁ *
+C₂`. -/
 theorem BD.mul {f g : E → ℝ} (hf : BD n C₁ f) (hg : BD n C₂ g) :
     BD n (2 ^ n * C₁ * C₂) (fun x => f x * g x) :=
   hf.bilin (ContinuousLinearMap.mul ℝ ℝ) (ContinuousLinearMap.opNorm_mul_le ℝ ℝ) hg
 
+/-- Assume `f` is smooth with derivatives through order `n` bounded at the origin by `C₁` and `g`
+is smooth with derivatives through order `n` bounded at the origin by `C₂`. Then the map `fun x =>
+f x • g x` is smooth with derivatives through order `n` bounded at the origin by `2 ^ n * C₁ *
+C₂`. -/
 theorem BD.smul {f : E → ℝ} {g : E → F} (hf : BD n C₁ f) (hg : BD n C₂ g) :
     BD n (2 ^ n * C₁ * C₂) (fun x => f x • g x) :=
   hf.bilin (ContinuousLinearMap.lsmul ℝ ℝ) ContinuousLinearMap.opNorm_lsmul_le hg
 
+/-- Assume `f` is smooth with derivatives through order `n` bounded at the origin by `C₁` and `g`
+is smooth with derivatives through order `n` bounded at the origin by `C₂`. Then the map `fun x =>
+inner ℝ (f x) (g x)` is smooth with derivatives through order `n` bounded at the origin by `2 ^ n
+* C₁ * C₂`. -/
 theorem BD.inner {F' : Type*} [NormedAddCommGroup F'] [InnerProductSpace ℝ F'] {f g : E → F'}
     (hf : BD n C₁ f) (hg : BD n C₂ g) :
     BD n (2 ^ n * C₁ * C₂) (fun x => inner ℝ (f x) (g x)) :=
   hf.bilin (innerSL ℝ) (norm_innerSL_le ℝ) hg
 
+/-- Assume `f` is smooth with derivatives through order `n` bounded at the origin by `C₁` and `g`
+is smooth with derivatives through order `n` bounded at the origin by `C₂`. Then the map `fun x =>
+f x + g x` is smooth with derivatives through order `n` bounded at the origin by `C₁ + C₂`. -/
 theorem BD.add {f g : E → F} (hf : BD n C₁ f) (hg : BD n C₂ g) :
     BD n (C₁ + C₂) (fun x => f x + g x) := by
   refine ⟨hf.1.add hg.1, fun i hi => ?_⟩
@@ -90,6 +114,9 @@ theorem BD.add {f g : E → F} (hf : BD n C₁ f) (hg : BD n C₂ g) :
     (hg.1.contDiffAt.of_le (natCast_le_top i))]
   exact (norm_add_le _ _).trans (add_le_add (hf.2 i hi) (hg.2 i hi))
 
+/-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C`, then the map
+`fun x => c • f x` is smooth with derivatives through order `n` bounded at the origin by `|c| *
+C`. -/
 theorem BD.const_smul {f : E → F} (hf : BD n C f) (c : ℝ) : BD n (|c| * C) (fun x => c • f x) := by
   refine ⟨hf.1.const_smul c, fun i hi => ?_⟩
   have e : (fun x => c • f x) = c • f := rfl
@@ -97,6 +124,8 @@ theorem BD.const_smul {f : E → F} (hf : BD n C f) (c : ℝ) : BD n (|c| * C) (
     Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (hf.2 i hi) (abs_nonneg _)
 
+/-- `(fun _ : E => c)` is smooth with derivatives through order `n` bounded at the origin by the
+norm of `c`. -/
 theorem BD.const (c : F) : BD n ‖c‖ (fun _ : E => c) := by
   refine ⟨contDiff_const, fun i hi => ?_⟩
   rcases Nat.eq_zero_or_pos i with rfl | h
@@ -188,6 +217,8 @@ namespace BDn
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] {n : ℕ}
 
+/-- If `‖L‖ ≤ 1`, then the map `fun x => L x` is smooth with derivatives through order `n` bounded
+at the origin by `1`. -/
 theorem BD.clm (L : E →L[ℝ] F) (hL : ‖L‖ ≤ 1) : BD n 1 (fun x => L x) := by
   refine ⟨L.contDiff, fun i _ => ?_⟩
   rcases i with _ | _ | k
@@ -201,12 +232,19 @@ theorem BD.clm (L : E →L[ℝ] F) (hL : ‖L‖ ≤ 1) : BD n 1 (fun x => L x) 
       LinearIsometryEquiv.map_zero _
     rw [this, norm_zero]; exact zero_le_one
 
+/-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C` and `f = g`,
+then `g` is smooth with derivatives through order `n` bounded at the origin by `C`. -/
 theorem BD.congr {f g : E → F} (hf : BD n C f) (e : f = g) : BD n C g := e ▸ hf
 
+/-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C` and `|c| ≤
+1`, then the map `fun x => c • f x` is smooth with derivatives through order `n` bounded at the
+origin by `C`. -/
 theorem BD.const_smul_le_one {f : E → F} (hf : BD n C f) {c : ℝ} (hc : |c| ≤ 1) :
     BD n C (fun x => c • f x) :=
   (hf.const_smul c).mono (by nlinarith [hf.nonneg, abs_nonneg c])
 
+/-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C` and `0 ≤ c`,
+then the norm of `iteratedFDeriv ℝ n (fun x => c * f x) 0` is bounded above by `c * C`. -/
 theorem BD.norm_const_mul_le {f : E → ℝ} (hf : BD n C f) {c : ℝ} (hc : 0 ≤ c) :
     ‖iteratedFDeriv ℝ n (fun x => c * f x) 0‖ ≤ c * C := by
   have h := (hf.const_smul c).2 n le_rfl
@@ -231,11 +269,17 @@ theorem BD.of_point {f : E → F} (hf : ContDiff ℝ ∞ f) (x₀ : E) {r : ℝ}
         Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun _ _ => hL
     _ = r ^ i := by simp
 
+/-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C` and `|c| ≤
+K`, then the map `fun x => c • f x` is smooth with derivatives through order `n` bounded at the
+origin by `K * C`. -/
 theorem BD.const_smul_le {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {n : ℕ} {C : ℝ} {f : E → F} (hf : BD n C f)
     {c K : ℝ} (hc : |c| ≤ K) : BD n (K * C) (fun x => c • f x) :=
   (hf.const_smul c).mono (mul_le_mul_of_nonneg_right hc hf.nonneg)
 
+/-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C`, then the map
+`fun x => L (f x)` is smooth with derivatives through order `n` bounded at the origin by `‖L‖ *
+C`. -/
 theorem BD.clm_comp {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G] {n : ℕ}
     {C : ℝ} {f : E → F} (hf : BD n C f) (L : F →L[ℝ] G) :

@@ -72,6 +72,7 @@ variable (ℓ) in
 def openHalfSpace : Opens E :=
   ⟨{x | 0 < ℓ x}, isOpen_lt continuous_const ℓ.continuous⟩
 
+/-- `(openHalfSpace ℓ : Set E)` equals `{x | 0 < ℓ x}`. -/
 @[simp]
 theorem coe_openHalfSpace : (openHalfSpace ℓ : Set E) = {x | 0 < ℓ x} :=
   rfl
@@ -106,13 +107,16 @@ variable (ℓ) in
 def halfSpaceCutoff (k : ℕ) (x : E) : ℝ :=
   Real.smoothTransition (k * ℓ x - 1)
 
+/-- `halfSpaceCutoff ℓ k` is smooth. -/
 theorem contDiff_halfSpaceCutoff (k : ℕ) : ContDiff ℝ ∞ (halfSpaceCutoff ℓ k) :=
   (Real.smoothTransition.contDiff (n := ⊤)).comp
     ((contDiff_const.mul ℓ.contDiff).sub contDiff_const)
 
+/-- If `k * ℓ x ≤ 1`, then `halfSpaceCutoff ℓ k x` vanishes. -/
 theorem halfSpaceCutoff_eq_zero {k : ℕ} {x : E} (h : k * ℓ x ≤ 1) : halfSpaceCutoff ℓ k x = 0 :=
   Real.smoothTransition.zero_of_nonpos (by linarith)
 
+/-- The topological support of `halfSpaceCutoff ℓ k` is contained in `{x | 1 ≤ k * ℓ x}`. -/
 theorem tsupport_halfSpaceCutoff_subset (k : ℕ) :
     tsupport (halfSpaceCutoff ℓ k) ⊆ {x | 1 ≤ k * ℓ x} :=
   closure_minimal (fun _ hx => not_lt.1 fun h => hx (halfSpaceCutoff_eq_zero h.le))
@@ -145,6 +149,7 @@ variable (ℓ v) in
 def flatScale (a : ℝ) : E →L[ℝ] E :=
   ContinuousLinearMap.id ℝ E - (1 + a) • ℓ.smulRight v
 
+/-- `flatScale ℓ v a x` equals `x - ((1 + a) * ℓ x) • v`. -/
 theorem flatScale_apply (a : ℝ) (x : E) : flatScale ℓ v a x = x - ((1 + a) * ℓ x) • v := by
   simp [flatScale, mul_smul]
 
@@ -174,6 +179,8 @@ def flatScaleEquiv {a : ℝ} (ha : a ≠ 0) : E ≃L[ℝ] E :=
   ContinuousLinearEquiv.equivOfInverse (flatScale ℓ v a) (flatScale ℓ v a⁻¹)
     (flatScale_inv_flatScale hv ha) (flatScale_flatScale_inv hv ha)
 
+/-- If `a ≠ 0`, then the underlying function of `flatScaleEquiv hv ha` equals `flatScale ℓ v a`.
+-/
 @[simp]
 theorem coe_flatScaleEquiv {a : ℝ} (ha : a ≠ 0) : ⇑(flatScaleEquiv hv ha) = flatScale ℓ v a :=
   rfl

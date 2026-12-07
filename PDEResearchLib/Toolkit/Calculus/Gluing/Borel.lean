@@ -27,6 +27,7 @@ variable {ψ : ℝ → ℝ}
 /-- The scalar Borel term `ψ(t/ε) tʲ/j!`. -/
 def borelTerm (ψ : ℝ → ℝ) (ε : ℝ) (j : ℕ) (t : ℝ) : ℝ := ψ (ε⁻¹ * t) * ((j ! : ℝ)⁻¹ * t ^ j)
 
+/-- If `ψ` is smooth, then `borelTerm ψ ε j` is smooth. -/
 theorem contDiff_borelTerm (hψ : ContDiff ℝ ∞ ψ) (ε : ℝ) (j : ℕ) :
     ContDiff ℝ ∞ (borelTerm ψ ε j) :=
   (hψ.comp (contDiff_const.mul contDiff_id)).mul (contDiff_const.mul (contDiff_id.pow j))
@@ -43,6 +44,7 @@ theorem exists_iteratedDeriv_le (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤
     (by exact_mod_cast le_top)).bounded_above_of_compact_support (hc.iteratedFDeriv i))
   exact ⟨M, fun i t => by rw [← norm_iteratedFDeriv_eq_norm_iteratedDeriv]; exact hM i t⟩
 
+/-- If `∀ t, 1 ≤ |t| → ψ t = 0` and `1 < |t|`, then `iteratedDeriv i ψ t` vanishes. -/
 theorem iteratedDeriv_eq_zero_of_far (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0)
     (i : ℕ) {t : ℝ} (ht : 1 < |t|) : iteratedDeriv i ψ t = 0 := by
   have h : ψ =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
@@ -125,6 +127,8 @@ def borel (ψ : ℝ → ℝ) (ε : ℕ → ℝ) (v : ℕ → E) (t : ℝ) : E :=
   ∑' j, borelTerm ψ (ε j) j t • v j
 
 omit [CompleteSpace E] in
+/-- If `∀ t, 1 ≤ |t| → ψ t = 0` and `0 < ε`, then the map `fun t => borelTerm ψ ε j t • v` has
+compact support. -/
 theorem hasCompactSupport_borelTerm_smul (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℝ} (hε : 0 < ε)
     (j : ℕ) (v : E) : HasCompactSupport fun t => borelTerm ψ ε j t • v := by
   refine HasCompactSupport.intro (isCompact_Icc (a := -ε) (b := ε)) fun t ht => ?_
@@ -136,6 +140,7 @@ theorem hasCompactSupport_borelTerm_smul (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) 
     · rw [abs_of_pos (by linarith)]; linarith
   simp [borelTerm, hψ0 _ h1]
 
+/-- `fun j : ℕ => A / ((j + (k + 1) - k)! : ℝ)` is summable. -/
 theorem summable_inv_factorial_sub (A : ℝ) (k : ℕ) :
     Summable fun j : ℕ => A / ((j + (k + 1) - k)! : ℝ) := by
   have h := (summable_nat_add_iff 1).2 (Real.summable_pow_div_factorial 1)

@@ -43,11 +43,14 @@ namespace ResExact
 /-- The coefficients of `pₖ = qpsi (bα k) (bβ k) (bγ k)`. -/
 def bα : Fin 5 → ℝ := ![1, 0, 0, 0, -3 / √6]
 
+/-- The five vector coefficients of the hydrodynamic basis in normalized velocity coordinates. -/
 def bβ : Fin 5 → Vel 3 := ![0, √kappa • EuclideanSpace.single 0 1,
   √kappa • EuclideanSpace.single 1 1, √kappa • EuclideanSpace.single 2 1, 0]
 
+/-- The five scalar quadratic coefficients of the hydrodynamic basis. -/
 def bγ : Fin 5 → ℝ := ![0, 0, 0, 0, kappa / √6]
 
+/-- `refPoly k v` equals `qpsi (bα k) (bβ k) (bγ k) v`. -/
 theorem refPoly_eq_qpsi (k : Fin 5) (v : Vel 3) :
     refPoly k v = qpsi (bα k) (bβ k) (bγ k) v := by
   fin_cases k <;>
@@ -56,12 +59,14 @@ theorem refPoly_eq_qpsi (k : Fin 5) (v : Vel 3) :
 
 variable (B : Background)
 
+/-- `B.basis k τ Y V` equals `√(B.M1 τ Y V) * qpsi (bα k) (bβ k) (bγ k) (B.Vring τ Y V)`. -/
 theorem basis_eq_qpsi (k : Fin 5) (τ : ℝ) (Y V : Vel 3) :
     B.basis k τ Y V = √(B.M1 τ Y V) * qpsi (bα k) (bβ k) (bγ k) (B.Vring τ Y V) := by
   rw [Background.basis, refPoly_eq_qpsi, mul_comm]
 
 /-! ### Elementary facts on `F_M`, `F_E`, `P_m` -/
 
+/-- `B.FM τ 0 Y U` vanishes. -/
 theorem FM_zero (τ : ℝ) (Y U : Vel 3) : B.FM τ 0 Y U = 0 := by
   simp [Background.FM]
 
@@ -70,6 +75,7 @@ theorem FM_of_eq_neg {W W' : MacroField} {Y : Vel 3} (h : W Y = -W' Y) (τ : ℝ
     B.FM τ W Y U = -B.FM τ W' Y U := by
   simp only [Background.FM, h, Prod.fst_neg, Prod.snd_neg, PiLp.neg_apply]; ring
 
+/-- `Background.fmCoef` commutes with negation. -/
 theorem fmCoef_neg (v : Vel 3 × ℝ × ℝ) (i : Fin 5) :
     Background.fmCoef (-v) i = -Background.fmCoef v i := by
   fin_cases i <;> simp [Background.fmCoef] <;> ring

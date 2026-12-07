@@ -80,20 +80,25 @@ def eX (i : Fin dx) : Vel dx × Vel dv := (EuclideanSpace.single i 1, 0)
 /-- The direction `eᵢ` in `V`. -/
 def eV (i : Fin dv) : Vel dx × Vel dv := (0, EuclideanSpace.single i 1)
 
+/-- If `g` is jointly smooth, then `dd u g` is jointly smooth. -/
 theorem Sm.deriv {g : PhaseFun dx dv} (hg : Sm g) (u : Vel dx × Vel dv) : Sm (dd u g) := by
   have h : ContDiff ℝ ∞ (fun p => fderiv ℝ (jt g) p u) :=
     (hg.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
   exact h
 
+/-- If `g` is jointly smooth, then `(dd u)^[n] g` is jointly smooth. -/
 theorem Sm.iter {g : PhaseFun dx dv} (hg : Sm g) (u : Vel dx × Vel dv) (n : ℕ) :
     Sm ((dd u)^[n] g) := by
   induction n with
   | zero => exact hg
   | succ n ih => rw [Function.iterate_succ_apply']; exact ih.deriv u
 
+/-- If `g` is jointly smooth, then `jt g` is differentiable. -/
 theorem Sm.diff {g : PhaseFun dx dv} (hg : Sm g) : Differentiable ℝ (jt g) :=
   ContDiff.differentiable (f := jt g) hg (by simp)
 
+/-- If `g` is jointly smooth, then the spatial partial derivative of `g` in direction `i` equals
+`dd (eX i) g`. -/
 theorem pdX_eq {g : PhaseFun dx dv} (hg : Sm g) (i : Fin dx) : pdX i g = dd (eX i) g := by
   funext X V
   have hin : HasFDerivAt (fun Y : Vel dx => (Y, V))
@@ -105,6 +110,8 @@ theorem pdX_eq {g : PhaseFun dx dv} (hg : Sm g) (i : Fin dx) : pdX i g = dd (eX 
   rw [this, h2]
   simp
 
+/-- If `g` is jointly smooth, then the velocity partial derivative of `g` in direction `i` equals
+`dd (eV i) g`. -/
 theorem pdV_eq {g : PhaseFun dx dv} (hg : Sm g) (i : Fin dv) : pdV i g = dd (eV i) g := by
   funext X V
   have hin : HasFDerivAt (fun W : Vel dv => (X, W))
@@ -116,6 +123,8 @@ theorem pdV_eq {g : PhaseFun dx dv} (hg : Sm g) (i : Fin dv) : pdV i g = dd (eV 
   rw [this, h2]
   simp
 
+/-- If `∀ g, Sm g → T g = dd u g` and `g` is jointly smooth, then `T^[n] g` equals `(dd u)^[n] g`.
+-/
 theorem iter_eq {T : PhaseFun dx dv → PhaseFun dx dv} {u : Vel dx × Vel dv}
     (hT : ∀ g, Sm g → T g = dd u g) {g : PhaseFun dx dv} (hg : Sm g) (n : ℕ) :
     T^[n] g = (dd u)^[n] g := by
@@ -124,6 +133,7 @@ theorem iter_eq {T : PhaseFun dx dv → PhaseFun dx dv} {u : Vel dx × Vel dv}
   | succ n ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, hT _ (hg.iter u n)]
 
+/-- If `g` is jointly smooth, then `dd u (dd w g)` equals `dd w (dd u g)`. -/
 theorem dd_comm {g : PhaseFun dx dv} (hg : Sm g) (u w : Vel dx × Vel dv) :
     dd u (dd w g) = dd w (dd u g) := by
   funext X V
@@ -140,6 +150,7 @@ theorem dd_comm {g : PhaseFun dx dv} (hg : Sm g) (u w : Vel dx × Vel dv) :
   have hc : ContDiffAt ℝ ∞ (jt g) (X, V) := ContDiff.contDiffAt (f := jt g) hg
   exact ContDiffAt.isSymmSndFDerivAt hc (by simp; exact WithTop.coe_le_coe.mpr le_top) _ _
 
+/-- If `g` is jointly smooth, then `dd u ((dd w)^[n] g)` equals `(dd w)^[n] (dd u g)`. -/
 theorem dd_iter_comm {g : PhaseFun dx dv} (hg : Sm g) (u w : Vel dx × Vel dv) (n : ℕ) :
     dd u ((dd w)^[n] g) = (dd w)^[n] (dd u g) := by
   induction n with
@@ -150,24 +161,29 @@ theorem dd_iter_comm {g : PhaseFun dx dv} (hg : Sm g) (u w : Vel dx × Vel dv) (
 /-- Iterated directional derivatives along a list of directions. -/
 def ddL (l : List (Vel dx × Vel dv)) (g : PhaseFun dx dv) : PhaseFun dx dv := l.foldr dd g
 
+/-- `ddL (u :: l) g` equals `dd u (ddL l g)`. -/
 theorem ddL_cons (u : Vel dx × Vel dv) (l : List (Vel dx × Vel dv)) (g : PhaseFun dx dv) :
     ddL (u :: l) g = dd u (ddL l g) := rfl
 
+/-- `ddL (l₁ ++ l₂) g` equals `ddL l₁ (ddL l₂ g)`. -/
 theorem ddL_append (l₁ l₂ : List (Vel dx × Vel dv)) (g : PhaseFun dx dv) :
     ddL (l₁ ++ l₂) g = ddL l₁ (ddL l₂ g) := by
   simp [ddL, List.foldr_append]
 
+/-- `ddL (List.replicate n u) g` equals `(dd u)^[n] g`. -/
 theorem ddL_replicate (n : ℕ) (u : Vel dx × Vel dv) (g : PhaseFun dx dv) :
     ddL (List.replicate n u) g = (dd u)^[n] g := by
   induction n with
   | zero => rfl
   | succ n ih => rw [List.replicate_succ, ddL_cons, ih, Function.iterate_succ_apply']
 
+/-- If `g` is jointly smooth, then `ddL l g` is jointly smooth. -/
 theorem Sm.ddLs {g : PhaseFun dx dv} (hg : Sm g) (l : List (Vel dx × Vel dv)) : Sm (ddL l g) := by
   induction l with
   | nil => exact hg
   | cons u l ih => rw [ddL_cons]; exact ih.deriv u
 
+/-- If `g` is jointly smooth, then `ddL l g` equals `ddL l' g`. -/
 theorem ddL_perm {g : PhaseFun dx dv} (hg : Sm g) {l l' : List (Vel dx × Vel dv)} (h : l.Perm l') :
     ddL l g = ddL l' g := by
   induction h with
@@ -181,8 +197,10 @@ theorem ddL_perm {g : PhaseFun dx dv} (hg : Sm g) {l l' : List (Vel dx × Vel dv
 /-- `cnt t j` is the number of `j` in `t`. -/
 def cnt (t : List (Fin d)) : Fin d → ℕ := fun j => t.count j
 
+/-- `cnt ([] : List (Fin d))` vanishes. -/
 theorem cnt_nil : cnt ([] : List (Fin d)) = 0 := by funext j; simp [cnt]
 
+/-- `cnt (i :: t)` equals `cnt t + Pi.single i 1`. -/
 theorem cnt_cons (i : Fin d) (t : List (Fin d)) : cnt (i :: t) = cnt t + Pi.single i 1 := by
   funext j
   simp only [cnt, Pi.add_apply, Pi.single_apply]
@@ -191,21 +209,28 @@ theorem cnt_cons (i : Fin d) (t : List (Fin d)) : cnt (i :: t) = cnt t + Pi.sing
   · subst h; simp
   · simp [h, Ne.symm h]
 
+/-- `(lX α).count j` equals `α j`. -/
 theorem count_lX (α : Fin d → ℕ) (j : Fin d) : (lX α).count j = α j := by
   classical
   simp only [lX, List.count_flatMap]
   rw [← Fin.sum_univ_def]
   simp [List.count_replicate]
 
+/-- `cnt (lX α)` equals `α`. -/
 theorem cnt_lX (α : Fin d → ℕ) : cnt (lX α) = α := funext fun j => count_lX α j
 
+/-- `lX (0 : Fin d → ℕ)` equals `[]`. -/
 theorem lX_zero : lX (0 : Fin d → ℕ) = [] := by simp [lX]
 
+/-- A derivative word can be permuted into the canonical word determined by its coordinate
+multiplicities. -/
 theorem perm_lX_cnt (t : List (Fin d)) : t.Perm (lX (cnt t)) := by
   classical
   refine List.perm_iff_count.2 fun j => ?_
   rw [count_lX]; rfl
 
+/-- Adding one occurrence of coordinate `i` to a multi-index prepends that direction to its
+derivative word up to permutation. -/
 theorem lX_perm_add_single (α : Fin d → ℕ) (i : Fin d) :
     (lX (α + Pi.single i 1)).Perm (i :: lX α) := by
   classical
@@ -215,6 +240,8 @@ theorem lX_perm_add_single (α : Fin d → ℕ) (i : Fin d) :
   · subst h; simp
   · simp [h, Ne.symm h]
 
+/-- Grouping the occurrences of a coordinate at the front of the word leaves the updated
+multi-index for the other coordinates. -/
 theorem lX_perm_update (β : Fin d → ℕ) (i : Fin d) :
     (lX β).Perm (List.replicate (β i) i ++ lX (Function.update β i 0)) := by
   classical
@@ -228,31 +255,40 @@ theorem lX_perm_update (β : Fin d → ℕ) (i : Fin d) :
 def lst (α : Fin dx → ℕ) (β : Fin dv → ℕ) : List (Vel dx × Vel dv) :=
   (lX α).map eX ++ (lX β).map eV
 
+/-- `lst α β` equals `(lX α).map eX ++ (lX β).map eV`. -/
 theorem lst_eq (α : Fin dx → ℕ) (β : Fin dv → ℕ) : lst α β = (lX α).map eX ++ (lX β).map eV :=
   rfl
 
+/-- If `g` is jointly smooth, then `l.foldr pdX g` equals `ddL (l.map eX) g`. -/
 theorem foldr_pdX {g : PhaseFun dx dv} (hg : Sm g) (l : List (Fin dx)) :
     l.foldr pdX g = ddL (l.map eX) g := by
   induction l with
   | nil => rfl
   | cons i l ih => rw [List.foldr_cons, ih, List.map_cons, ddL_cons, pdX_eq (hg.ddLs _)]
 
+/-- If `g` is jointly smooth, then `l.foldr pdV g` equals `ddL (l.map eV) g`. -/
 theorem foldr_pdV {g : PhaseFun dx dv} (hg : Sm g) (l : List (Fin dv)) :
     l.foldr pdV g = ddL (l.map eV) g := by
   induction l with
   | nil => rfl
   | cons i l ih => rw [List.foldr_cons, ih, List.map_cons, ddL_cons, pdV_eq (hg.ddLs _)]
 
+/-- If `g` is jointly smooth, then `pdXV α β g` equals `ddL (lst α β) g`. -/
 theorem pdXV_eq {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
     pdXV α β g = ddL (lst α β) g := by
   rw [pdXV, foldr_pdV hg, foldr_pdX (hg.ddLs _), lst, ddL_append]
 
+/-- `pdXV 0 0 g` equals `g`. -/
 theorem pdXV_zero (g : PhaseFun dx dv) : pdXV 0 0 g = g := by simp [pdXV, lX_zero]
 
+/-- Increasing a spatial derivative count by one prepends the corresponding spatial direction up
+to permutation. -/
 theorem lst_perm_X (α : Fin dx → ℕ) (β : Fin dv → ℕ) (i : Fin dx) :
     (lst (α + Pi.single i 1) β).Perm (eX i :: lst α β) :=
   ((lX_perm_add_single α i).map eX).append_right _
 
+/-- All occurrences of a given velocity direction can be moved to the front of the phase
+derivative word. -/
 theorem lst_perm_V (α : Fin dx → ℕ) (β : Fin dv → ℕ) (i : Fin dv) :
     (lst α β).Perm (List.replicate (β i) (eV i) ++ lst α (Function.update β i 0)) := by
   have h := ((lX_perm_update β i).map eV).append_left ((lX α).map eX)
@@ -261,6 +297,8 @@ theorem lst_perm_V (α : Fin dx → ℕ) (β : Fin dv → ℕ) (i : Fin dv) :
   rw [lst, ← List.append_assoc, ← List.append_assoc]
   exact List.perm_append_comm.append_right _
 
+/-- After removing one velocity derivative, the remaining copies of that direction can be moved to
+the front of the derivative word. -/
 theorem lst_perm_V' (α : Fin dx → ℕ) (β : Fin dv → ℕ) (i : Fin dv) :
     (lst α (β - Pi.single i 1)).Perm
       (List.replicate (β i - 1) (eV i) ++ lst α (Function.update β i 0)) := by
@@ -271,11 +309,14 @@ theorem lst_perm_V' (α : Fin dx → ℕ) (β : Fin dv → ℕ) (i : Fin dv) :
   have h := lst_perm_V α (β - Pi.single i 1) i
   rwa [e, Pi.sub_apply, Pi.single_eq_same] at h
 
+/-- Increasing a velocity derivative count by one prepends that velocity direction up to
+permutation. -/
 theorem lst_perm_V2 (α : Fin dx → ℕ) (β : Fin dv → ℕ) (i : Fin dv) :
     (lst α (β + Pi.single i 1)).Perm (eV i :: lst α β) := by
   have h := ((lX_perm_add_single β i).map eV).append_left ((lX α).map eX)
   exact h.trans List.perm_middle
 
+/-- If `u ∈ lst α (Function.update β i 0)`, then `u.2 i` vanishes. -/
 theorem mem_lst_update {α : Fin dx → ℕ} {β : Fin dv → ℕ} {i : Fin dv} {u : Vel dx × Vel dv}
     (hu : u ∈ lst α (Function.update β i 0)) : u.2 i = 0 := by
   classical
@@ -292,22 +333,28 @@ theorem dd_eX_pdXV {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ) (β : 
     dd (eX i) (pdXV α β g) = pdXV (α + Pi.single i 1) β g := by
   rw [pdXV_eq hg, pdXV_eq hg, ← ddL_cons, ddL_perm hg (lst_perm_X α β i)]
 
+/-- If `g` is jointly smooth, then `pdXV α β (dd u g)` equals `dd u (pdXV α β g)`. -/
 theorem pdXV_dd {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ) (β : Fin dv → ℕ)
     (u : Vel dx × Vel dv) : pdXV α β (dd u g) = dd u (pdXV α β g) := by
   rw [pdXV_eq (hg.deriv u), pdXV_eq hg, ← ddL_cons,
     show ddL (lst α β) (dd u g) = ddL (lst α β ++ [u]) g by rw [ddL_append]; rfl,
     ddL_perm hg (List.perm_append_singleton _ _)]
 
+/-- `jt` preserves addition. -/
 theorem jt_add (f g : PhaseFun dx dv) : jt (f + g) = jt f + jt g := rfl
 
+/-- `jt` preserves scalar multiplication. -/
 theorem jt_smul (c : ℝ) (f : PhaseFun dx dv) : jt (c • f) = c • jt f := rfl
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `f + g` is jointly smooth. -/
 theorem Sm.add {f g : PhaseFun dx dv} (hf : Sm f) (hg : Sm g) : Sm (f + g) := by
   unfold Sm; rw [jt_add]; exact ContDiff.add hf hg
 
+/-- If `f` is jointly smooth, then `c • f` is jointly smooth. -/
 theorem Sm.smul {f : PhaseFun dx dv} (hf : Sm f) (c : ℝ) : Sm (c • f) := by
   unfold Sm; rw [jt_smul]; exact ContDiff.const_smul c hf
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `dd u` preserves addition. -/
 theorem dd_add {f g : PhaseFun dx dv} (hf : Sm f) (hg : Sm g) (u : Vel dx × Vel dv) :
     dd u (f + g) = dd u f + dd u g := by
   funext X V
@@ -315,6 +362,7 @@ theorem dd_add {f g : PhaseFun dx dv} (hf : Sm f) (hg : Sm g) (u : Vel dx × Vel
   rw [fderiv_add (hf.diff _) (hg.diff _)]
   rfl
 
+/-- If `f` is jointly smooth, then `dd u` preserves scalar multiplication. -/
 theorem dd_smul {f : PhaseFun dx dv} (hf : Sm f) (c : ℝ) (u : Vel dx × Vel dv) :
     dd u (c • f) = c • dd u f := by
   funext X V
@@ -322,22 +370,26 @@ theorem dd_smul {f : PhaseFun dx dv} (hf : Sm f) (c : ℝ) (u : Vel dx × Vel dv
   rw [fderiv_const_smul (hf.diff _)]
   rfl
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `ddL l` preserves addition. -/
 theorem ddL_add {f g : PhaseFun dx dv} (hf : Sm f) (hg : Sm g) (l : List (Vel dx × Vel dv)) :
     ddL l (f + g) = ddL l f + ddL l g := by
   induction l with
   | nil => rfl
   | cons u l ih => rw [ddL_cons, ddL_cons, ddL_cons, ih, dd_add (hf.ddLs l) (hg.ddLs l)]
 
+/-- If `f` is jointly smooth, then `ddL l` preserves scalar multiplication. -/
 theorem ddL_smul {f : PhaseFun dx dv} (hf : Sm f) (c : ℝ) (l : List (Vel dx × Vel dv)) :
     ddL l (c • f) = c • ddL l f := by
   induction l with
   | nil => rfl
   | cons u l ih => rw [ddL_cons, ddL_cons, ih, dd_smul (hf.ddLs l)]
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `pdXV α β` preserves addition. -/
 theorem pdXV_add {f g : PhaseFun dx dv} (hf : Sm f) (hg : Sm g)
     (α : Fin dx → ℕ) (β : Fin dv → ℕ) : pdXV α β (f + g) = pdXV α β f + pdXV α β g := by
   rw [pdXV_eq (hf.add hg), pdXV_eq hf, pdXV_eq hg, ddL_add hf hg]
 
+/-- If `f` is jointly smooth, then `pdXV α β` preserves scalar multiplication. -/
 theorem pdXV_smul {f : PhaseFun dx dv} (hf : Sm f) (c : ℝ) (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
     pdXV α β (c • f) = c • pdXV α β f := by
   rw [pdXV_eq (hf.smul c), pdXV_eq hf, ddL_smul hf]
@@ -345,13 +397,16 @@ theorem pdXV_smul {f : PhaseFun dx dv} (hf : Sm f) (c : ℝ) (α : Fin dx → �
 /-- Multiplication by `Vᵢ`. -/
 def mulV (i : Fin dv) (h : PhaseFun dx dv) : PhaseFun dx dv := fun X V => V i * h X V
 
+/-- `(fun p : Vel dx × Vel dv => p.2 i)` is smooth. -/
 theorem contDiff_coordV (i : Fin dv) : ContDiff ℝ ∞ (fun p : Vel dx × Vel dv => p.2 i) :=
   ((EuclideanSpace.proj i : Vel dv →L[ℝ] ℝ).comp
     (ContinuousLinearMap.snd ℝ (Vel dx) (Vel dv))).contDiff
 
+/-- If `h` is jointly smooth, then `mulV i h` is jointly smooth. -/
 theorem Sm.mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) : Sm (mulV i h) :=
   (contDiff_coordV i).mul hh
 
+/-- If `h` is jointly smooth, then `dd u (mulV i h)` equals `mulV i (dd u h) + u.2 i • h`. -/
 theorem dd_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (u : Vel dx × Vel dv) :
     dd u (mulV i h) = mulV i (dd u h) + u.2 i • h := by
   funext X V
@@ -365,6 +420,8 @@ theorem dd_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (u : Vel dx × Vel
   rw [mul_comm (jt h (X, V))]
   rfl
 
+/-- If `h` is jointly smooth and `∀ u ∈ l, u.2 i = 0`, then `ddL l (mulV i h)` equals `mulV i (ddL
+l h)`. -/
 theorem ddL_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (l : List (Vel dx × Vel dv))
     (hl : ∀ u ∈ l, u.2 i = 0) : ddL l (mulV i h) = mulV i (ddL l h) := by
   induction l with
@@ -373,6 +430,8 @@ theorem ddL_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (l : List (Vel dx
     rw [ddL_cons, ddL_cons, ih (fun w hw => hl w (List.mem_cons_of_mem u hw)),
       dd_mulV (hh.ddLs l), hl u List.mem_cons_self, zero_smul, add_zero]
 
+/-- If `h` is jointly smooth, then `(dd u)^[n] (mulV i h)` equals `mulV i ((dd u)^[n] h) + ((n :
+ℝ) * u.2 i) • (dd u)^[n - 1] h`. -/
 theorem iter_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv) (u : Vel dx × Vel dv) (n : ℕ) :
     (dd u)^[n] (mulV i h) = mulV i ((dd u)^[n] h) + ((n : ℝ) * u.2 i) • (dd u)^[n - 1] h := by
   induction n with
@@ -400,9 +459,11 @@ theorem pdXV_mulV {h : PhaseFun dx dv} (hh : Sm h) (i : Fin dv)
   simp [eV]
 
 
+/-- `mabs (α + Pi.single i 1)` equals `mabs α + 1`. -/
 theorem abs_add_single (α : Fin d → ℕ) (i : Fin d) : mabs (α + Pi.single i 1) = mabs α + 1 := by
   simp [mabs, Finset.sum_add_distrib]
 
+/-- If `1 ≤ β i`, then `mabs (β - Pi.single i 1) + 1` equals `mabs β`. -/
 theorem abs_sub_single {β : Fin d → ℕ} {i : Fin d} (h : 1 ≤ β i) :
     mabs (β - Pi.single i 1) + 1 = mabs β := by
   have e : β = (β - Pi.single i 1) + Pi.single i 1 := by
@@ -427,20 +488,25 @@ def dX (v : Vel dx) (w : Vel dx → ℝ) : Vel dx → ℝ := fun X => fderiv ℝ
 def dXL (s : List (Fin dx)) (w : Vel dx → ℝ) : Vel dx → ℝ :=
   s.foldr (fun i w => dX (EuclideanSpace.single i 1) w) w
 
+/-- If `w` is smooth, then `dX v w` is smooth. -/
 theorem contDiff_dX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (v : Vel dx) :
     ContDiff ℝ ∞ (dX v w) :=
   (hw.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
+/-- If `w` is smooth, then `dXL s w` is smooth. -/
 theorem contDiff_dXL {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (s : List (Fin dx)) :
     ContDiff ℝ ∞ (dXL s w) := by
   induction s with
   | nil => exact hw
   | cons i s ih => exact contDiff_dX ih _
 
+/-- If `w` is smooth and `h` is jointly smooth, then `mulX w h` is jointly smooth. -/
 theorem Sm.mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h) :
     Sm (mulX w h) :=
   (hw.comp contDiff_fst).mul hh
 
+/-- If `w` is smooth and `h` is jointly smooth, then `dd u (mulX w h)` equals `mulX (dX u.1 w) h +
+mulX w (dd u h)`. -/
 theorem dd_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h)
     (u : Vel dx × Vel dv) : dd u (mulX w h) = mulX (dX u.1 w) h + mulX w (dd u h) := by
   funext X V
@@ -453,10 +519,12 @@ theorem dd_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx 
   simp [mulX, dX, dd]
   ring
 
+/-- `mulX w` preserves addition. -/
 theorem mulX_add (w : Vel dx → ℝ) (g h : PhaseFun dx dv) :
     mulX w (g + h) = mulX w g + mulX w h := by
   funext X V; simp [mulX, mul_add]
 
+/-- If `∀ g ∈ L, Sm g`, then `L.sum` is jointly smooth. -/
 theorem Sm.list_sum {L : List (PhaseFun dx dv)} (hL : ∀ g ∈ L, Sm g) : Sm L.sum := by
   induction L with
   | nil => exact contDiff_const
@@ -464,6 +532,7 @@ theorem Sm.list_sum {L : List (PhaseFun dx dv)} (hL : ∀ g ∈ L, Sm g) : Sm L.
     rw [List.sum_cons]
     exact (hL g List.mem_cons_self).add (ih fun g hg => hL g (List.mem_cons_of_mem _ hg))
 
+/-- If `∀ g ∈ L, Sm g`, then `dd u L.sum` equals `(L.map (dd u)).sum`. -/
 theorem dd_list_sum {L : List (PhaseFun dx dv)} (hL : ∀ g ∈ L, Sm g) (u : Vel dx × Vel dv) :
     dd u L.sum = (L.map (dd u)).sum := by
   induction L with
@@ -522,6 +591,8 @@ theorem ddL_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx
     rw [e2, ddL_cons]
     abel
 
+/-- For every `p ∈ partsNE l`, `p.1` differs from `[]` and `cnt p.1 + cnt p.2` equals `cnt l` and
+`p.1.length` is bounded above by `l.length`. -/
 theorem partsNE_spec (l : List (Fin d)) : ∀ p ∈ partsNE l,
     p.1 ≠ [] ∧ cnt p.1 + cnt p.2 = cnt l ∧ p.1.length ≤ l.length := by
   induction l with
@@ -539,6 +610,7 @@ theorem partsNE_spec (l : List (Fin d)) : ∀ p ∈ partsNE l,
     · refine ⟨by simp, ?_, by simp⟩
       rw [cnt_cons, cnt_cons, cnt_nil]; abel
 
+/-- If `cnt t = 0`, then `t` equals `[]`. -/
 theorem cnt_eq_zero {t : List (Fin d)} (h : cnt t = 0) : t = [] := by
   rcases t with _ | ⟨i, t⟩
   · rfl
@@ -560,12 +632,15 @@ theorem dXL_eq {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (s : List (Fin dx)
     simp only [List.length_cons, iteratedFDeriv_succ_apply_left]
     rfl
 
+/-- If `w` is smooth, then the absolute value of `dXL s w X` is bounded above by the norm of
+`iteratedFDeriv ℝ s.length w X`. -/
 theorem abs_dXL_le {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (s : List (Fin dx)) (X : Vel dx) :
     |dXL s w X| ≤ ‖iteratedFDeriv ℝ s.length w X‖ := by
   rw [dXL_eq hw, ← Real.norm_eq_abs]
   refine ((iteratedFDeriv ℝ s.length w X).le_opNorm _).trans ?_
   simp
 
+/-- If `f` is jointly smooth, then `ddL (t.map eX) (pdXV α β f)` equals `pdXV (α + cnt t) β f`. -/
 theorem ddL_eX_pdXV {f : PhaseFun dx dv} (hf : Sm f) (t : List (Fin dx))
     (α : Fin dx → ℕ) (β : Fin dv → ℕ) : ddL (t.map eX) (pdXV α β f) = pdXV (α + cnt t) β f := by
   induction t with
@@ -573,6 +648,7 @@ theorem ddL_eX_pdXV {f : PhaseFun dx dv} (hf : Sm f) (t : List (Fin dx))
   | cons i t ih =>
     rw [List.map_cons, ddL_cons, ih, dd_eX_pdXV hf, cnt_cons, add_assoc]
 
+/-- If `f` is jointly smooth, then `ddL (t.map eV) (pdXV α β f)` equals `pdXV α (β + cnt t) f`. -/
 theorem ddL_eV_pdXV {f : PhaseFun dx dv} (hf : Sm f) (t : List (Fin dv))
     (α : Fin dx → ℕ) (β : Fin dv → ℕ) : ddL (t.map eV) (pdXV α β f) = pdXV α (β + cnt t) f := by
   induction t with
@@ -581,6 +657,8 @@ theorem ddL_eV_pdXV {f : PhaseFun dx dv} (hf : Sm f) (t : List (Fin dv))
     rw [List.map_cons, ddL_cons, ih, cnt_cons, ← add_assoc, pdXV_eq hf, pdXV_eq hf,
       ← ddL_cons, ddL_perm hf (lst_perm_V2 α (β + cnt t) i)]
 
+/-- If `w` is smooth and `h` is jointly smooth, then `ddL (t.map eV) (mulX w h)` equals `mulX w
+(ddL (t.map eV) h)`. -/
 theorem ddL_eV_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun dx dv} (hh : Sm h)
     (t : List (Fin dv)) : ddL (t.map eV) (mulX w h) = mulX w (ddL (t.map eV) h) := by
   induction t with
@@ -590,17 +668,22 @@ theorem ddL_eV_mulX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {h : PhaseFun
     funext X V
     simp [mulX, dX, eV, ddL_cons]
 
+/-- `mabs` preserves addition. -/
 theorem miabs_add (α β : Fin d → ℕ) : mabs (α + β) = mabs α + mabs β := by
   simp [mabs, Finset.sum_add_distrib]
 
+/-- `mabs (cnt t)` equals `t.length`. -/
 theorem miabs_cnt (t : List (Fin d)) : mabs (cnt t) = t.length := by
   induction t with
   | nil => simp [cnt_nil, mabs]
   | cons i t ih => rw [cnt_cons, abs_add_single, ih, List.length_cons]
 
+/-- `(lX α).length` equals `mabs α`. -/
 theorem length_lX (α : Fin d → ℕ) : (lX α).length = mabs α := by
   rw [← miabs_cnt, cnt_lX]
 
+/-- If `p ∈ s`, then the absolute value of `F p` is bounded above by `∑ q ∈ s, if P q then |F q|
+else 0`. -/
 theorem abs_le_sum_ite {ι : Type*} {s : Finset ι} {P : ι → Prop} [DecidablePred P]
     {F : ι → ℝ} {p : ι} (hp : p ∈ s) (hP : P p) :
     |F p| ≤ ∑ q ∈ s, if P q then |F q| else 0 := by
@@ -608,6 +691,8 @@ theorem abs_le_sum_ite {ι : Type*} {s : Finset ι} {P : ι → Prop} [Decidable
     (fun q _ => by positivity) hp
   simpa [hP] using h
 
+/-- If `∀ g ∈ L, |c * g X V| ≤ M`, then the absolute value of `c * L.sum X V` is bounded above by
+`L.length * M`. -/
 theorem abs_mul_list_sum_le {L : List (PhaseFun dx dv)} {c M : ℝ} {X : Vel dx} {V : Vel dv}
     (h : ∀ g ∈ L, |c * g X V| ≤ M) : |c * L.sum X V| ≤ L.length * M := by
   induction L with
@@ -636,6 +721,8 @@ theorem ddL_eq {g : PhaseFun dx dv} (hg : Sm g) (l : List (Vel dx × Vel dv)) (X
     simp only [List.length_cons, iteratedFDeriv_succ_apply_left]
     rfl
 
+/-- If `g` is jointly smooth and `∀ u ∈ l, ‖u‖ ≤ 1`, then the absolute value of `ddL l g X V` is
+bounded above by the norm of `iteratedFDeriv ℝ l.length (jt g) (X, V)`. -/
 theorem abs_ddL_le {g : PhaseFun dx dv} (hg : Sm g) {l : List (Vel dx × Vel dv)}
     (hl : ∀ u ∈ l, ‖u‖ ≤ 1) (X : Vel dx) (V : Vel dv) :
     |ddL l g X V| ≤ ‖iteratedFDeriv ℝ l.length (jt g) (X, V)‖ := by
@@ -653,14 +740,18 @@ def Lr (a b : ℝ) : (Vel dx × Vel dv) →L[ℝ] (Vel dx × Vel dv) :=
   (a • ContinuousLinearMap.fst ℝ (Vel dx) (Vel dv)).prod
     (b • ContinuousLinearMap.snd ℝ (Vel dx) (Vel dv))
 
+/-- `jt (resc X₀ V₀ a b g)` is given pointwise by `fun p => jt g ((X₀, V₀) + Lr a b p)`. -/
 theorem jt_resc (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ) (g : PhaseFun dx dv) :
     jt (resc X₀ V₀ a b g) = fun p => jt g ((X₀, V₀) + Lr a b p) := rfl
 
+/-- If `g` is jointly smooth, then `resc X₀ V₀ a b g` is jointly smooth. -/
 theorem Sm.resc {g : PhaseFun dx dv} (hg : Sm g) (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ) :
     Sm (resc X₀ V₀ a b g) := by
   unfold Sm; rw [jt_resc]
   exact hg.comp (contDiff_const.add (Lr a b).contDiff)
 
+/-- If `g` is jointly smooth, then `dd u (resc X₀ V₀ a b g)` equals `resc X₀ V₀ a b (dd (Lr a b u)
+g)`. -/
 theorem dd_resc {g : PhaseFun dx dv} (hg : Sm g) (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ)
     (u : Vel dx × Vel dv) :
     dd u (resc X₀ V₀ a b g) = resc X₀ V₀ a b (dd (Lr a b u) g) := by
@@ -674,6 +765,8 @@ theorem dd_resc {g : PhaseFun dx dv} (hg : Sm g) (X₀ : Vel dx) (V₀ : Vel dv)
     jt g ∘ (fun p : Vel dx × Vel dv => (X₀, V₀) + Lr a b p) from rfl, h]
   rfl
 
+/-- If `g` is jointly smooth, then `ddL l (resc X₀ V₀ a b g)` equals `resc X₀ V₀ a b (ddL (l.map
+(Lr a b)) g)`. -/
 theorem ddL_resc {g : PhaseFun dx dv} (hg : Sm g) (X₀ : Vel dx) (V₀ : Vel dv) (a b : ℝ)
     (l : List (Vel dx × Vel dv)) :
     ddL l (resc X₀ V₀ a b g) = resc X₀ V₀ a b (ddL (l.map (Lr a b)) g) := by
@@ -681,10 +774,13 @@ theorem ddL_resc {g : PhaseFun dx dv} (hg : Sm g) (X₀ : Vel dx) (V₀ : Vel dv
   | nil => rfl
   | cons u l ih => rw [ddL_cons, ih, dd_resc (hg.ddLs _), List.map_cons, ddL_cons]
 
+/-- `dd (c • u) g` equals `c • dd u g`. -/
 theorem dd_smul_dir (g : PhaseFun dx dv) (c : ℝ) (u : Vel dx × Vel dv) :
     dd (c • u) g = c • dd u g := by
   funext X V; simp [dd]
 
+/-- If `g` is jointly smooth, then `ddL (l.map fun u => κ u • u) g` equals `(l.map κ).prod • ddL l
+g`. -/
 theorem ddL_map_smul {g : PhaseFun dx dv} (hg : Sm g) (κ : Vel dx × Vel dv → ℝ)
     (l : List (Vel dx × Vel dv)) :
     ddL (l.map fun u => κ u • u) g = (l.map κ).prod • ddL l g := by
@@ -694,15 +790,18 @@ theorem ddL_map_smul {g : PhaseFun dx dv} (hg : Sm g) (κ : Vel dx × Vel dv →
     rw [List.map_cons, ddL_cons, ih, dd_smul_dir, dd_smul (hg.ddLs l), List.map_cons,
       List.prod_cons, ddL_cons, smul_smul, mul_comm]
 
+/-- `(lst α β).length` equals `mabs α + mabs β`. -/
 theorem length_lst (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
     (lst α β).length = mabs α + mabs β := by
   simp [lst, length_lX]
 
+/-- If `u ∈ lst α β`, then the norm of `u` is bounded above by `1`. -/
 theorem norm_mem_lst {α : Fin dx → ℕ} {β : Fin dv → ℕ} {u : Vel dx × Vel dv}
     (hu : u ∈ lst α β) : ‖u‖ ≤ 1 := by
   simp only [lst, List.mem_append, List.mem_map] at hu
   rcases hu with ⟨j, -, rfl⟩ | ⟨j, -, rfl⟩ <;> simp [eX, eV, Prod.norm_def]
 
+/-- `(eV j : Vel dx × Vel dv).2` is nonzero. -/
 theorem eV_snd_ne_zero (j : Fin dv) : (eV j : Vel dx × Vel dv).2 ≠ 0 := fun h => by
   have := congrArg (fun v : Vel dv => v j) h
   simp [eV] at this
@@ -777,14 +876,18 @@ theorem dd_dd_eq {g : PhaseFun dx dv} (hg : Sm g) (a b : Vel dx × Vel dv) (X : 
 def sc (a b : ℝ) (g : PhaseFun dx dv) : PhaseFun dx dv :=
   fun X V => fderiv ℝ (jt g) (X, V) (Lr a b (X, V))
 
+/-- `sc a b g X V` equals `dd (Lr a b (X, V)) g X V`. -/
 theorem sc_eq_dd (a b : ℝ) (g : PhaseFun dx dv) (X : Vel dx) (V : Vel dv) :
     sc a b g X V = dd (Lr a b (X, V)) g X V := rfl
 
+/-- If `g` is jointly smooth, then `sc a b g` is jointly smooth. -/
 theorem Sm.sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) : Sm (sc a b g) := by
   have h : ContDiff ℝ ∞ (fun p : Vel dx × Vel dv => fderiv ℝ (jt g) p (Lr a b p)) :=
     (hg.fderiv_right (m := ∞) le_rfl).clm_apply (Lr a b).contDiff
   exact h
 
+/-- If `g` is jointly smooth, then `dd u (sc a b g)` equals `sc a b (dd u g) + dd (Lr a b u) g`.
+-/
 theorem dd_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (u : Vel dx × Vel dv) :
     dd u (sc a b g) = sc a b (dd u g) + dd (Lr a b u) g := by
   funext X V
@@ -801,6 +904,8 @@ theorem dd_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (u : Vel dx × Vel dv
     ContinuousLinearMap.coe_comp, Function.comp_apply, ContinuousLinearMap.fderiv]
   exact add_comm _ _
 
+/-- If `g` is jointly smooth and `∀ u ∈ l, Lr a b u = κ u • u`, then `ddL l (sc a b g)` equals `sc
+a b (ddL l g) + (l.map κ).sum • ddL l g`. -/
 theorem ddL_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (κ : Vel dx × Vel dv → ℝ)
     (l : List (Vel dx × Vel dv)) (hl : ∀ u ∈ l, Lr a b u = κ u • u) :
     ddL l (sc a b g) = sc a b (ddL l g) + (l.map κ).sum • ddL l g := by
@@ -843,14 +948,18 @@ def SmT (f : ℝ → PhaseFun dx dv) : Prop := ContDiff ℝ ∞ (jtT f)
 /-- The time derivative `∂_s f` at `s`. -/
 def dt (f : ℝ → PhaseFun dx dv) (s : ℝ) : PhaseFun dx dv := fun Y W => deriv (fun τ => f τ Y W) s
 
+/-- If `f` is jointly smooth in time, position, and velocity, then `jtT f` is differentiable. -/
 theorem SmT.diff {f : ℝ → PhaseFun dx dv} (hf : SmT f) : Differentiable ℝ (jtT f) :=
   ContDiff.differentiable (f := jtT f) hf (by simp)
 
+/-- If `f` is jointly smooth in time, position, and velocity, then `f τ` is jointly smooth. -/
 theorem SmT.slice {f : ℝ → PhaseFun dx dv} (hf : SmT f) (τ : ℝ) : Sm (f τ) := by
   have h : ContDiff ℝ ∞ (fun q : Vel dx × Vel dv => jtT f (τ, q)) :=
     ContDiff.comp (g := jtT f) hf (contDiff_const.prodMk contDiff_id)
   exact h
 
+/-- If `f` is jointly smooth in time, position, and velocity, then `dd u (f τ) X V` equals `fderiv
+ℝ (jtT f) (τ, (X, V)) (0, u)`. -/
 theorem dd_eq_T {f : ℝ → PhaseFun dx dv} (hf : SmT f) (u : Vel dx × Vel dv) (τ : ℝ) (X : Vel dx)
     (V : Vel dv) :
     dd u (f τ) X V = fderiv ℝ (jtT f) (τ, (X, V)) (0, u) := by
@@ -861,16 +970,22 @@ theorem dd_eq_T {f : ℝ → PhaseFun dx dv} (hf : SmT f) (u : Vel dx × Vel dv)
   show fderiv ℝ (jtT f ∘ fun q => (τ, q)) (X, V) u = _
   rw [h]; simp
 
+/-- If `f` is jointly smooth in time, position, and velocity, then the derivative of `fun τ => f τ
+Y W` at `s` is `fderiv ℝ (jtT f) (s, (Y, W)) (1, 0)`. -/
 theorem hasDerivAt_T {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (Y : Vel dx) (W : Vel dv) :
     HasDerivAt (fun τ => f τ Y W) (fderiv ℝ (jtT f) (s, (Y, W)) (1, 0)) s := by
   have hin : HasDerivAt (fun τ : ℝ => (τ, (Y, W))) ((1 : ℝ), (0 : Vel dx × Vel dv)) s :=
     (hasDerivAt_id s).prodMk (hasDerivAt_const s _)
   exact (hf.diff (s, (Y, W))).hasFDerivAt.comp_hasDerivAt s hin
 
+/-- If `f` is jointly smooth in time, position, and velocity, then `dt f s Y W` equals `fderiv ℝ
+(jtT f) (s, (Y, W)) (1, 0)`. -/
 theorem dt_eq_T {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (Y : Vel dx) (W : Vel dv) :
     dt f s Y W = fderiv ℝ (jtT f) (s, (Y, W)) (1, 0) :=
   (hasDerivAt_T hf s Y W).deriv
 
+/-- If `f` is jointly smooth in time, position, and velocity, then the map `fun τ => dd u (f τ)`
+is jointly smooth in time, position, and velocity. -/
 theorem SmT.dir {f : ℝ → PhaseFun dx dv} (hf : SmT f) (u : Vel dx × Vel dv) :
     SmT (fun τ => dd u (f τ)) := by
   have e : jtT (fun τ => dd u (f τ)) = fun p => fderiv ℝ (jtT f) p (0, u) :=
@@ -878,18 +993,24 @@ theorem SmT.dir {f : ℝ → PhaseFun dx dv} (hf : SmT f) (u : Vel dx × Vel dv)
   unfold SmT; rw [e]
   exact (hf.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
+/-- If `f` is jointly smooth in time, position, and velocity, then the map `fun τ => ddL l (f τ)`
+is jointly smooth in time, position, and velocity. -/
 theorem SmT.ddLs {f : ℝ → PhaseFun dx dv} (hf : SmT f) (l : List (Vel dx × Vel dv)) :
     SmT (fun τ => ddL l (f τ)) := by
   induction l with
   | nil => exact hf
   | cons u l ih => exact ih.dir u
 
+/-- If `f` is jointly smooth in time, position, and velocity, then the map `fun τ => pdXV α β (f
+τ)` is jointly smooth in time, position, and velocity. -/
 theorem SmT.pdXVs {f : ℝ → PhaseFun dx dv} (hf : SmT f) (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
     SmT (fun τ => pdXV α β (f τ)) := by
   have e : (fun τ => pdXV α β (f τ)) = fun τ => ddL (lst α β) (f τ) :=
     funext fun τ => pdXV_eq (hf.slice τ) α β
   rw [e]; exact hf.ddLs _
 
+/-- If `f` is jointly smooth in time, position, and velocity, then the map `fun _ => dt f s` is
+jointly smooth in time, position, and velocity. -/
 theorem SmT.dts {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) : SmT (fun _ => dt f s) := by
   have e : jtT (fun _ => dt f s) = fun p => fderiv ℝ (jtT f) (s, p.2) (1, 0) :=
     funext fun p => dt_eq_T hf s p.2.1 p.2.2
@@ -897,6 +1018,8 @@ theorem SmT.dts {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) : SmT (fun _
   exact ((hf.fderiv_right (m := ∞) le_rfl).comp
     (contDiff_const.prodMk contDiff_snd)).clm_apply contDiff_const
 
+/-- If `f` is jointly smooth in time, position, and velocity, then `dd u (dt f s)` equals `dt (fun
+τ => dd u (f τ)) s`. -/
 theorem dd_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (u : Vel dx × Vel dv) :
     dd u (dt f s) = dt (fun τ => dd u (f τ)) s := by
   funext X V
@@ -928,12 +1051,16 @@ theorem dd_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (u : Vel dx ×
     fderiv_clm_apply (hD _) (differentiableAt_const _)]
   simpa using hsym.symm
 
+/-- If `f` is jointly smooth in time, position, and velocity, then `ddL l (dt f s)` equals `dt
+(fun τ => ddL l (f τ)) s`. -/
 theorem ddL_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (l : List (Vel dx × Vel dv)) :
     ddL l (dt f s) = dt (fun τ => ddL l (f τ)) s := by
   induction l with
   | nil => rfl
   | cons u l ih => rw [ddL_cons, ih, dd_dt (hf.ddLs l)]; rfl
 
+/-- If `f` is jointly smooth in time, position, and velocity, then `pdXV α β (dt f s)` equals `dt
+(fun τ => pdXV α β (f τ)) s`. -/
 theorem pdXV_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ)
     (α : Fin dx → ℕ) (β : Fin dv → ℕ) :
     pdXV α β (dt f s) = dt (fun τ => pdXV α β (f τ)) s := by
@@ -949,6 +1076,8 @@ def partsNR {ι : Type*} : List ι → List (List ι × List ι)
   | i :: l => (partsNR l).map (fun p => (i :: p.1, p.2)) ++
       (partsNR l).map (fun p => (p.1, i :: p.2)) ++ [(l, [i])]
 
+/-- For every `p ∈ partsNR l`, `p.2` differs from `[]` and `cnt p.1 + cnt p.2` equals `cnt l` and
+`p.1.length` is strictly less than `l.length`. -/
 theorem partsNR_spec (l : List (Fin d)) : ∀ p ∈ partsNR l,
     p.2 ≠ [] ∧ cnt p.1 + cnt p.2 = cnt l ∧ p.1.length < l.length := by
   induction l with
@@ -966,6 +1095,7 @@ theorem partsNR_spec (l : List (Fin d)) : ∀ p ∈ partsNR l,
     · refine ⟨by simp, ?_, by simp⟩
       rw [cnt_cons, cnt_cons, cnt_nil]; abel
 
+/-- `(partsNR l).length + 1` equals `2 ^ l.length`. -/
 theorem length_partsNR {ι : Type*} (l : List ι) : (partsNR l).length + 1 = 2 ^ l.length := by
   induction l with
   | nil => simp [partsNR]
@@ -1030,9 +1160,11 @@ theorem pdXV_mulX' {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) {g : PhaseFun 
 /-- `X`-only phase functions. -/
 def liftX (w : Vel dx → ℝ) : PhaseFun dx dv := fun X _ => w X
 
+/-- If `w` is smooth, then `liftX (dv := dv) w` is jointly smooth. -/
 theorem Sm.liftX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) : Sm (liftX (dv := dv) w) :=
   hw.comp contDiff_fst
 
+/-- If `w` is smooth, then `dd u (liftX w)` equals `liftX (dX u.1 w)`. -/
 theorem dd_liftX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (u : Vel dx × Vel dv) :
     dd u (liftX w) = liftX (dX u.1 w) := by
   funext X V
@@ -1041,6 +1173,7 @@ theorem dd_liftX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (u : Vel dx × V
   rw [fderiv_comp (X, V) ((hw.differentiable (by simp)) X) differentiableAt_fst, fderiv_fst]
   rfl
 
+/-- If `w` is smooth, then `ddL (t.map eX) (liftX (dv := dv) w)` equals `liftX (dXL t w)`. -/
 theorem ddL_liftX {w : Vel dx → ℝ} (hw : ContDiff ℝ ∞ w) (t : List (Fin dx)) :
     ddL (t.map eX) (liftX (dv := dv) w) = liftX (dXL t w) := by
   induction t with

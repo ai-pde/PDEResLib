@@ -11,6 +11,8 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
 
+/-- Assume `‖σ‖ = 1`, `0 ≤ ⟪v - w, σ⟫`, and `0 ≤ γ`. Then `‖v - w‖ ^ γ` is bounded above by `4 ^ γ
+* (bracket (postVel v w σ) ^ γ + bracket w ^ γ)`. -/
 private theorem rpow_relative_le_bracket_postVel_add {v w σ : Vel d}
     (hσ : ‖σ‖ = 1) (hfwd : 0 ≤ ⟪v - w, σ⟫) {γ : ℝ} (hγ : 0 ≤ γ) :
     ‖v - w‖ ^ γ ≤

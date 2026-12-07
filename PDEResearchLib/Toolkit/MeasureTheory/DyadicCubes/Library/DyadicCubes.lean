@@ -33,6 +33,7 @@ structure DyadicCube (n : ℕ) where
 
 namespace DyadicCube
 variable {n : ℕ}
+/-- The family of dyadic cubes in a fixed dimension is countable. -/
 instance : Countable (DyadicCube n) :=
   Countable.of_equiv (ℤ × (Fin n → ℤ))
     ⟨fun p => ⟨p.1, p.2⟩, fun Q => (Q.j, Q.m), fun _ => rfl, fun _ => rfl⟩
@@ -45,11 +46,14 @@ def set (Q : DyadicCube n) : Set (EuclideanSpace ℝ (Fin n)) :=
 def corner (Q : DyadicCube n) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i => (Q.m i : ℝ) * 2 ^ Q.j
 
+/-- `Q.corner i` equals `(Q.m i : ℝ) * 2 ^ Q.j`. -/
 @[simp] theorem corner_apply (Q : DyadicCube n) (i : Fin n) :
     Q.corner i = (Q.m i : ℝ) * 2 ^ Q.j := rfl
 
+/-- `2 ^ j` is positive. -/
 theorem two_zpow_pos (j : ℤ) : (0 : ℝ) < 2 ^ j := zpow_pos two_pos j
 
+/-- `Q.corner` belongs to `Q.set`. -/
 theorem corner_mem_set (Q : DyadicCube n) : Q.corner ∈ Q.set := fun i => by
   refine ⟨le_rfl, ?_⟩
   simp only [corner_apply]
@@ -63,6 +67,7 @@ theorem set_eq_preimage (Q : DyadicCube n) :
   ext x
   simp [set, Set.mem_pi]
 
+/-- `Q.set` is measurable. -/
 theorem measurableSet_set (Q : DyadicCube n) : MeasurableSet Q.set := by
   rw [set_eq_preimage]
   exact (MeasurableSet.univ_pi fun i => measurableSet_Ico).preimage
@@ -77,10 +82,12 @@ theorem volume_set (Q : DyadicCube n) :
       ENNReal.ofReal ((2 : ℝ) ^ Q.j) := fun i => by congr 1; ring
   simp only [this, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
+/-- The volume of `Q.set` is positive. -/
 theorem volume_set_pos (Q : DyadicCube n) : 0 < volume Q.set := by
   rw [volume_set]
   exact ENNReal.pow_pos (ENNReal.ofReal_pos.mpr (two_zpow_pos _)) n
 
+/-- The volume of `Q.set` is finite. -/
 theorem volume_set_ne_top (Q : DyadicCube n) : volume Q.set ≠ ∞ := by
   rw [volume_set]
   exact ENNReal.pow_ne_top ENNReal.ofReal_ne_top
@@ -89,11 +96,14 @@ theorem volume_set_ne_top (Q : DyadicCube n) : volume Q.set ≠ ∞ := by
 def cubeAt (j : ℤ) (x : EuclideanSpace ℝ (Fin n)) : DyadicCube n :=
   ⟨j, fun i => ⌊x i / 2 ^ j⌋⟩
 
+/-- `(cubeAt j x).j` equals `j`. -/
 @[simp] theorem cubeAt_j (j : ℤ) (x : EuclideanSpace ℝ (Fin n)) : (cubeAt j x).j = j := rfl
 
+/-- `(cubeAt j x).m i` equals `⌊x i / 2 ^ j⌋`. -/
 @[simp] theorem cubeAt_m (j : ℤ) (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     (cubeAt j x).m i = ⌊x i / 2 ^ j⌋ := rfl
 
+/-- `x` belongs to `(cubeAt j x).set`. -/
 theorem mem_cubeAt (j : ℤ) (x : EuclideanSpace ℝ (Fin n)) : x ∈ (cubeAt j x).set := by
   intro i
   have hj := two_zpow_pos j
@@ -169,13 +179,16 @@ theorem subset_or_disjoint {Q Q' : DyadicCube n} (h : Q.j ≤ Q'.j) :
 /-- The parent cube (generation `j + 1`). -/
 def parent (Q : DyadicCube n) : DyadicCube n := cubeAt (Q.j + 1) Q.corner
 
+/-- `Q.parent.j` equals `Q.j + 1`. -/
 @[simp] theorem parent_j (Q : DyadicCube n) : Q.parent.j = Q.j + 1 := rfl
 
+/-- `Q.set` is contained in `Q.parent.set`. -/
 theorem set_subset_parent (Q : DyadicCube n) : Q.set ⊆ Q.parent.set := by
   rw [parent]
   conv_lhs => rw [← cubeAt_eq_of_mem Q.corner_mem_set]
   exact cubeAt_subset_cubeAt (by omega) _
 
+/-- `Q.j` is strictly less than `Q.parent.j`. -/
 theorem j_lt_parent_j (Q : DyadicCube n) : Q.j < Q.parent.j := by simp
 
 /-- `|Q̂| = 2^n |Q|`. -/
@@ -213,6 +226,8 @@ def closedSet (Q : DyadicCube n) : Set (EuclideanSpace ℝ (Fin n)) :=
   (WithLp.ofLp : EuclideanSpace ℝ (Fin n) → Fin n → ℝ) ⁻¹'
     Set.pi Set.univ fun i => Icc ((Q.m i : ℝ) * 2 ^ Q.j) (((Q.m i : ℝ) + 1) * 2 ^ Q.j)
 
+/-- `x` belongs to `Q.closedSet` if and only if for every `i`, `(Q.m i : ℝ) * 2 ^ Q.j` is bounded
+above by `x i` and `x i` is bounded above by `((Q.m i : ℝ) + 1) * 2 ^ Q.j`. -/
 theorem mem_closedSet_iff {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ Q.closedSet ↔ ∀ i, (Q.m i : ℝ) * 2 ^ Q.j ≤ x i ∧ x i ≤ ((Q.m i : ℝ) + 1) * 2 ^ Q.j := by
   rw [closedSet, Set.mem_preimage, Set.mem_univ_pi]
@@ -223,19 +238,24 @@ def openSet (Q : DyadicCube n) : Set (EuclideanSpace ℝ (Fin n)) :=
   (WithLp.ofLp : EuclideanSpace ℝ (Fin n) → Fin n → ℝ) ⁻¹'
     Set.pi Set.univ fun i => Ioo ((Q.m i : ℝ) * 2 ^ Q.j) (((Q.m i : ℝ) + 1) * 2 ^ Q.j)
 
+/-- `x` belongs to `Q.openSet` if and only if for every `i`, `(Q.m i : ℝ) * 2 ^ Q.j` is strictly
+less than `x i` and `x i` is strictly less than `((Q.m i : ℝ) + 1) * 2 ^ Q.j`. -/
 theorem mem_openSet_iff {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ Q.openSet ↔ ∀ i, (Q.m i : ℝ) * 2 ^ Q.j < x i ∧ x i < ((Q.m i : ℝ) + 1) * 2 ^ Q.j := by
   rw [openSet, Set.mem_preimage, Set.mem_univ_pi]
   exact forall_congr' fun i => Set.mem_Ioo
 
+/-- `Q.openSet` is open. -/
 theorem isOpen_openSet (Q : DyadicCube n) : IsOpen Q.openSet :=
   (isOpen_set_pi Set.finite_univ fun _ _ => isOpen_Ioo).preimage (PiLp.continuous_ofLp 2 _)
 
+/-- `Q.openSet` is contained in `Q.closedSet`. -/
 theorem openSet_subset_closedSet (Q : DyadicCube n) : Q.openSet ⊆ Q.closedSet := fun x hx => by
   rw [mem_openSet_iff] at hx
   rw [mem_closedSet_iff]
   exact fun i => ⟨(hx i).1.le, (hx i).2.le⟩
 
+/-- `Q.closedSet` is closed. -/
 theorem isClosed_closedSet (Q : DyadicCube n) : IsClosed Q.closedSet :=
   (isClosed_set_pi fun _ _ => isClosed_Icc).preimage (PiLp.continuous_ofLp 2 _)
 
@@ -248,6 +268,7 @@ theorem interior_closedSet_nonempty (Q : DyadicCube n) : (interior Q.closedSet).
   intro i
   constructor <;> nlinarith
 
+/-- If `x ∈ Q.set`, then `Q.closedSet` is contained in `closedBall x (n * 2 ^ Q.j)`. -/
 theorem closedSet_subset_closedBall {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)}
     (hx : x ∈ Q.set) : Q.closedSet ⊆ closedBall x (n * 2 ^ Q.j) := fun y hy => by
   rw [mem_closedSet_iff] at hy
@@ -279,9 +300,11 @@ theorem closedSet_ae_eq_set (Q : DyadicCube n) : Q.closedSet =ᵐ[volume] Q.set 
   exact (PiLp.volume_preserving_ofLp (ι := Fin n)).quasiMeasurePreserving.preimage_ae_eq
     Measure.pi_Ico_ae_eq_pi_Icc.symm
 
+/-- The volume of `Q.closedSet` equals the volume of `Q.set`. -/
 theorem volume_closedSet (Q : DyadicCube n) : volume Q.closedSet = volume Q.set :=
   measure_congr Q.closedSet_ae_eq_set
 
+/-- `∫⁻ x in Q.closedSet, f x` is the integral `∫⁻ x in Q.set, f x`. -/
 theorem setLIntegral_closedSet (Q : DyadicCube n) (f : EuclideanSpace ℝ (Fin n) → ℝ≥0∞) :
     ∫⁻ x in Q.closedSet, f x = ∫⁻ x in Q.set, f x := by
   rw [Measure.restrict_congr_set Q.closedSet_ae_eq_set]
@@ -318,15 +341,20 @@ def czSet (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) : Set (EuclideanSpa
   ⋃ Q ∈ czCubes f l, Q.set
 
 variable {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ}
+/-- The selected Calderón–Zygmund cubes form a countable family. -/
 theorem countable_czCubes : (czCubes f l).Countable := Set.to_countable _
 
+/-- `x` belongs to `czSet f l` if and only if there exists `Q ∈ czCubes f l` such that `x` belongs
+to `Q.set`. -/
 theorem mem_czSet_iff {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ czSet f l ↔ ∃ Q ∈ czCubes f l, x ∈ Q.set := by
   simp only [czSet, Set.mem_iUnion, exists_prop]
 
+/-- If `Q ∈ czCubes f l`, then `Q.set` is contained in `czSet f l`. -/
 theorem set_subset_czSet {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) : Q.set ⊆ czSet f l :=
   Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n => Q.set) hQ
 
+/-- `czSet f l` is measurable. -/
 theorem measurableSet_czSet : MeasurableSet (czSet f l) :=
   MeasurableSet.biUnion countable_czCubes fun Q _ => Q.measurableSet_set
 
@@ -347,10 +375,12 @@ theorem czCubes_pairwiseDisjoint : (czCubes f l).PairwiseDisjoint DyadicCube.set
   · exact disjoint_of_mem_czCubes_of_le hQ hQ' hne hj
   · exact (disjoint_of_mem_czCubes_of_le hQ' hQ (Ne.symm hne) hj).symm
 
+/-- Distinct cubes of the Calderón–Zygmund decomposition are disjoint. -/
 theorem pairwise_disjoint_czCubes_subtype :
     Pairwise fun Q Q' : czCubes f l => Disjoint (Q : DyadicCube n).set (Q' : DyadicCube n).set :=
   fun Q Q' hne => czCubes_pairwiseDisjoint Q.2 Q'.2 fun h => hne (Subtype.ext h)
 
+/-- `⋃ Q : czCubes f l, (Q : DyadicCube n).set` equals `czSet f l`. -/
 theorem iUnion_czCubes_subtype : ⋃ Q : czCubes f l, (Q : DyadicCube n).set = czSet f l :=
   (Set.biUnion_eq_iUnion (czCubes f l) fun Q _ => Q.set).symm
 
@@ -456,6 +486,7 @@ theorem lintegral_cubeAt_le_of_notMem_czSet (hn : 0 < n) (hf : Integrable f) (hl
 def vitaliConst (n : ℕ) : ℝ≥0 :=
   ((3 * n : ℝ) ^ n).toNNReal * (volume (ball (0 : EuclideanSpace ℝ (Fin n)) 1)).toNNReal + 3 ^ n
 
+/-- `Module.finrank ℝ (EuclideanSpace ℝ (Fin n))` equals `n`. -/
 theorem finrank_euclideanSpace_fin : Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) = n := by
   simp
 
@@ -482,6 +513,9 @@ theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
 def vitaliFamily (n : ℕ) : VitaliFamily (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
   Vitali.vitaliFamily volume (vitaliConst n) frequently_closedBall_le
 
+/-- `a` belongs to `(vitaliFamily n).setsAt x` if and only if `a` is closed and `(interior
+a).Nonempty` and there exists `r` such that `a` is contained in `closedBall x r` and the volume of
+`closedBall x (3 * r)` is bounded above by `(vitaliConst n : ℝ≥0∞) * volume a`. -/
 theorem mem_vitaliFamily_setsAt_iff {x : EuclideanSpace ℝ (Fin n)}
     {a : Set (EuclideanSpace ℝ (Fin n))} :
     a ∈ (vitaliFamily n).setsAt x ↔ IsClosed a ∧ (interior a).Nonempty ∧
@@ -578,12 +612,15 @@ variable {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ}
 def czCubeOf {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ czSet f l) : DyadicCube n :=
   (mem_czSet_iff.mp hx).choose
 
+/-- If `x ∈ czSet f l`, then `czCubeOf hx` belongs to `czCubes f l`. -/
 theorem czCubeOf_mem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ czSet f l) :
     czCubeOf hx ∈ czCubes f l := (mem_czSet_iff.mp hx).choose_spec.1
 
+/-- If `x ∈ czSet f l`, then `x` belongs to `(czCubeOf hx).set`. -/
 theorem mem_czCubeOf {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ czSet f l) :
     x ∈ (czCubeOf hx).set := (mem_czSet_iff.mp hx).choose_spec.2
 
+/-- Assume `x ∈ czSet f l`, `Q ∈ czCubes f l`, and `x ∈ Q.set`. Then `czCubeOf hx` equals `Q`. -/
 theorem czCubeOf_eq {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ czSet f l) {Q : DyadicCube n}
     (hQ : Q ∈ czCubes f l) (hxQ : x ∈ Q.set) : czCubeOf hx = Q := by
   by_contra hne
@@ -600,18 +637,22 @@ def badPart (f : EuclideanSpace ℝ (Fin n) → ℂ) (_l : ℝ) (Q : DyadicCube 
     EuclideanSpace ℝ (Fin n) → ℂ :=
   Q.set.indicator fun x => f x - ⨍ y in Q.set, f y
 
+/-- If `Q ∈ czCubes f l` and `x ∈ Q.set`, then `goodPart f l x` equals `⨍ y in Q.set, f y`. -/
 theorem goodPart_of_mem {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) {x : EuclideanSpace ℝ (Fin n)}
     (hx : x ∈ Q.set) : goodPart f l x = ⨍ y in Q.set, f y := by
   have hx' : x ∈ czSet f l := set_subset_czSet hQ hx
   rw [goodPart, dif_pos hx', czCubeOf_eq hx' hQ hx]
 
+/-- If `x` lies outside `czSet f l`, then `goodPart f l x` equals `f x`. -/
 theorem goodPart_of_notMem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ czSet f l) :
     goodPart f l x = f x := by
   rw [goodPart, dif_neg hx]
 
+/-- If `x ∈ Q.set`, then `badPart f l Q x` equals `f x - ⨍ y in Q.set, f y`. -/
 theorem badPart_of_mem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ Q.set) :
     badPart f l Q x = f x - ⨍ y in Q.set, f y := Set.indicator_of_mem hx _
 
+/-- If `x` lies outside `Q.set`, then `badPart f l Q x` vanishes. -/
 theorem badPart_of_notMem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ Q.set) :
     badPart f l Q x = 0 := Set.indicator_of_notMem hx _
 
@@ -623,6 +664,7 @@ theorem indicator_sub_goodPart {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) :
   · rw [Set.indicator_of_mem hx, badPart_of_mem hx, Pi.sub_apply, goodPart_of_mem hQ hx]
   · rw [Set.indicator_of_notMem hx, badPart_of_notMem hx]
 
+/-- If `x` lies outside `czSet f l`, then `(f - goodPart f l) x` vanishes. -/
 theorem sub_goodPart_eq_zero_of_notMem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ czSet f l) :
     (f - goodPart f l) x = 0 := by
   rw [Pi.sub_apply, goodPart_of_notMem hx, sub_self]
@@ -689,6 +731,7 @@ open Classical in
 def goodPartOn (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℂ :=
   if hx : x ∈ czSet f l then ⨍ y in (czCubeOf hx).set, f y else 0
 
+/-- `goodPart f l` equals `(czSet f l)ᶜ.indicator f + goodPartOn f l`. -/
 theorem goodPart_eq_indicator_add : goodPart f l = (czSet f l)ᶜ.indicator f + goodPartOn f l := by
   funext x
   by_cases hx : x ∈ czSet f l
@@ -727,6 +770,8 @@ theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
   · simp only [h0, Set.setOf_true]; exact MeasurableSet.univ
   · simp only [h0, Set.setOf_false]; exact MeasurableSet.empty
 
+/-- If `f` is integrable, then `goodPart f l` is almost everywhere strongly measurable with
+respect to `volume`. -/
 theorem aestronglyMeasurable_goodPart (hf : Integrable f) :
     AEStronglyMeasurable (goodPart f l) volume := by
   rw [goodPart_eq_indicator_add]

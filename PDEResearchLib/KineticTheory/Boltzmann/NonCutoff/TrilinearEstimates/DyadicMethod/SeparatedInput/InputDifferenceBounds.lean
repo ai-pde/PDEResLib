@@ -21,6 +21,7 @@ factors `2^{1-s} r^{2-2s}` and `2 · 2^s r^{-2s}`. -/
 def displacementConst (d : ℕ) (s : ℝ) (C : ℝ≥0) : ℝ≥0∞ :=
   2 ^ d * (C * ENNReal.ofReal (angularMomentConst d s))
 
+/-- `displacementConst d s C` is finite. -/
 theorem displacementConst_ne_top (d : ℕ) (s : ℝ) (C : ℝ≥0) : displacementConst d s C ≠ ⊤ := by
   unfold displacementConst
   finiteness

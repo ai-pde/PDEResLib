@@ -14,10 +14,15 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
 
+/-- The Maxwellian-weighted test difference changes sign when the incoming and outgoing collision
+pairs are exchanged. -/
 private theorem maxwellian_pair_swap (h : S) (x : Z) :
     let Ψ (z : (V × V) × (V × V)) :=
       stdMaxwellian 3 z.1.2 * stdMaxwellian 3 z.1.1 * (h z.2.1 - h z.1.1)
@@ -142,6 +147,8 @@ theorem density_collision_eq_frozen {K : CollisionKernel 3} {s γ k : ℝ} {B m�
     exact ha
   rw [hμ', add_comm]
 
+/-- The full density collision form splits into the frozen collision with the perturbation and the
+perturbation against the Maxwellian. -/
 theorem full_density_collision_eq_frozen {K : CollisionKernel 3} {s γ k : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K) (hk : Measurable K.kin)
     (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)

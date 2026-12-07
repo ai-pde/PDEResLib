@@ -13,12 +13,20 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V s w`. -/
 local notation "R[" s "," w "]" => WeightedBesselPotentialSpace.realSubmodule V s w
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "ofS" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- Integer frequency vectors for spatial Fourier modes on the three-torus. -/
 private abbrev Modes := Fin 3 → ℤ
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
 
 set_option maxHeartbeats 900000 in

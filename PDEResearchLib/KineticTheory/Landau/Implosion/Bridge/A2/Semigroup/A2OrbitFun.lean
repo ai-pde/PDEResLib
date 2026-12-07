@@ -41,6 +41,8 @@ section Borel
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {ψ : ℝ → ℝ}
 
+/-- Assume `ψ` is smooth, `∀ t, 1 ≤ |t| → ψ t = 0`, `∀ j, 0 < ε j ∧ ε j ≤ 1`, and `∀ j, j₀ ≤ j → ε
+j * ‖v j‖ ≤ 1`. Then the map `fun j => borelTerm ψ (ε j) j t • v j` is summable. -/
 theorem summable_borel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℕ → ℝ}
     (hε : ∀ j, 0 < ε j ∧ ε j ≤ 1) {v : ℕ → E} {j₀ : ℕ} (hv : ∀ j, j₀ ≤ j → ε j * ‖v j‖ ≤ 1)
     (t : ℝ) : Summable fun j => borelTerm ψ (ε j) j t • v j := by
@@ -70,17 +72,21 @@ end Borel
 
 /-! ### Locality of `L_E` -/
 
+/-- `LE P W X` vanishes. -/
 theorem LE_eq_zero_of_eventuallyEq (P : ImplodingProfile) {W : R3 → St5} {X : R3}
     (h : W =ᶠ[𝓝 X] 0) : LE P W X = 0 := by
   rw [LE_eq_aR, h.fderiv_eq, h.eq_of_nhds]
   simp
 
+/-- If `∀ X : R3, ρ < ‖X‖ → W X = 0` and `ρ < ‖X‖`, then `LE P W X` vanishes. -/
 theorem LE_eq_zero_off (P : ImplodingProfile) {W : R3 → St5} {ρ : ℝ}
     (h : ∀ X : R3, ρ < ‖X‖ → W X = 0) (X : R3) (hX : ρ < ‖X‖) : LE P W X = 0 := by
   refine LE_eq_zero_of_eventuallyEq P ?_
   have ho : IsOpen {Y : R3 | ρ < ‖Y‖} := isOpen_lt continuous_const continuous_norm
   filter_upwards [ho.mem_nhds hX] with Y hY using h Y hY
 
+/-- If `∀ X : R3, ρ < ‖X‖ → (W : R3 → St5) X = 0`, then for every `X : R3`, if `ρ` is strictly
+less than the norm of `X`, then `((LERad P ^ j) W : R3 → St5) X` vanishes. -/
 theorem LERad_pow_eq_zero_far (P : ImplodingProfile) {W : radialTest} {ρ : ℝ}
     (h : ∀ X : R3, ρ < ‖X‖ → (W : R3 → St5) X = 0) (j : ℕ) :
     ∀ X : R3, ρ < ‖X‖ → ((LERad P ^ j) W : R3 → St5) X = 0 := by
@@ -107,6 +113,7 @@ theorem repr_orbit_eq (hk : 2 ≤ k) {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk
   rw [inclK_ofRad] at e
   rw [← e, repr_inclK hk]
 
+/-- If `f` is summable, then `repr (∑' j, f j) X` expands as the sum `∑' j, repr (f j) X`. -/
 theorem repr_apply_tsum {f : ℕ → XC (w.par η ϖ hϖ) (2 * k)} (hf : Summable f)
     (X : R3) : repr (∑' j, f j) X = ∑' j, repr (f j) X :=
   ((evalC w η hϖ k (Fin.elim0 : Fin 0 → Fin 3) X).restrictScalars ℝ).map_tsum hf
@@ -144,6 +151,7 @@ def EpsOK (h : radialTest) (ε : ℕ → ℝ) : Prop :=
     ε j * ‖(ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * n))‖ ≤ 1
 
 variable (w η hϖ) in
+/-- There exists `ε` such that `EpsOK w η hϖ h ε`. -/
 theorem exists_epsOK (h : radialTest) : ∃ ε, EpsOK w η hϖ h ε := by
   set S : ℕ → ℝ := fun j => ∑ n ∈ Finset.range (j + 1),
     ‖(ofRad ((LERad P ^ j) h) : XC (w.par η ϖ hϖ) (2 * n))‖
@@ -242,6 +250,7 @@ theorem isRadialMacro_repr (hk : 2 ≤ k) (x : XC (w.par η ϖ hϖ) (2 * k)) :
 
 /-! ### Compact support on bounded time intervals -/
 
+/-- If `2 ≤ k`, then `orbitFn w η hϖ k T ψ ε h 0` equals `h`. -/
 theorem orbitFn_zero (hk : 2 ≤ k) (T : C0Semigroup ℂ (XC (w.par η ϖ hϖ) (2 * k))) (ψ : ℝ → ℝ)
     (ε : ℕ → ℝ) (h : radialTest) : orbitFn w η hϖ k T ψ ε h 0 = h := by
   simp only [orbitFn, le_refl, if_true, C0Semigroup.map_zero_apply]

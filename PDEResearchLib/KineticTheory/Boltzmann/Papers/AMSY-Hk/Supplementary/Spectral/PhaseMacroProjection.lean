@@ -89,10 +89,13 @@ end Commute
 
 variable {d : ℕ}
 
+/-- `torusModeCoeff (GaussianVelocitySpace d) 0 (phaseConstEmbedding d h)` equals `h`. -/
 theorem torusModeCoeff_zero_phaseConstEmbedding (h : GaussianVelocitySpace d) :
     torusModeCoeff (GaussianVelocitySpace d) 0 (phaseConstEmbedding d h) = h := by
   rw [torusModeCoeff_phaseConstEmbedding, if_pos rfl]
 
+/-- If `0 < d`, then `⟪phaseMacroBasis i, phaseMacroBasis j⟫_ℂ` equals `if i = j then 1 else 0`.
+-/
 theorem inner_phaseMacroBasis (hd : 0 < d) (i j : HydroIdx d) :
     ⟪phaseMacroBasis i, phaseMacroBasis j⟫_ℂ = if i = j then 1 else 0 := by
   rw [phaseMacroBasis, phaseMacroBasis, LinearIsometry.inner_map_map, inner_macroBasisL2 hd]
@@ -111,18 +114,25 @@ theorem phaseMacroSubspace_eq_map :
   rw [phaseMacroSubspace, macroSubspace, Submodule.map_span, ← Set.range_comp]
   rfl
 
+/-- `g` belongs to `phaseMacroSubspace d` if and only if there exists `w ∈ macroSubspace d` such
+that `phaseConstEmbedding d w` equals `g`. -/
 theorem mem_phaseMacroSubspace_iff {g : GaussianPhaseSpace d} :
     g ∈ phaseMacroSubspace d ↔ ∃ w ∈ macroSubspace d, phaseConstEmbedding d w = g := by
   rw [phaseMacroSubspace_eq_map]
   rfl
 
+/-- `phaseMacroProj d g` belongs to `phaseMacroSubspace d`. -/
 theorem phaseMacroProj_mem (g : GaussianPhaseSpace d) : phaseMacroProj d g ∈ phaseMacroSubspace d :=
   mem_phaseMacroSubspace_iff.2 ⟨_, macroProjL2_mem _, (phaseMacroProj_apply_eq g).symm⟩
 
+/-- `phaseMacroProj d g` vanishes if and only if the macroscopic projection of `torusModeCoeff
+(GaussianVelocitySpace d) 0 g` vanishes. -/
 theorem phaseMacroProj_eq_zero_iff {g : GaussianPhaseSpace d} :
     phaseMacroProj d g = 0 ↔ macroProjL2 (torusModeCoeff (GaussianVelocitySpace d) 0 g) = 0 := by
   rw [phaseMacroProj_apply_eq, map_eq_zero_iff _ (LinearIsometry.injective _)]
 
+/-- `torusModeCoeff (GaussianVelocitySpace d) 0 (g - phaseMacroProj d g)` equals `torusModeCoeff
+(GaussianVelocitySpace d) 0 g - macroProjL2 (torusModeCoeff (GaussianVelocitySpace d) 0 g)`. -/
 theorem torusModeCoeff_sub_phaseMacroProj (g : GaussianPhaseSpace d) :
     torusModeCoeff (GaussianVelocitySpace d) 0 (g - phaseMacroProj d g) =
       torusModeCoeff (GaussianVelocitySpace d) 0 g -
@@ -145,11 +155,14 @@ theorem phaseMacroProj_eq_starProjection (hd : 0 < d) :
   ContinuousLinearMap.ext fun g => (Submodule.eq_starProjection_of_mem_of_inner_eq_zero
     (phaseMacroProj_mem g) fun _ hw => inner_sub_phaseMacroProj_eq_zero hd g hw).symm
 
+/-- If `0 < d`, then `(phaseMacroProj d).comp (phaseMacroProj d)` equals `phaseMacroProj d`. -/
 theorem phaseMacroProj_comp_self (hd : 0 < d) :
     (phaseMacroProj d).comp (phaseMacroProj d) = phaseMacroProj d := by
   rw [phaseMacroProj_eq_starProjection hd]
   exact (phaseMacroSubspace d).isIdempotentElem_starProjection
 
+/-- If `0 < d`, then `phaseMacroProj d g` equals `g` if and only if `g` belongs to
+`phaseMacroSubspace d`. -/
 theorem phaseMacroProj_eq_self_iff (hd : 0 < d) {g : GaussianPhaseSpace d} :
     phaseMacroProj d g = g ↔ g ∈ phaseMacroSubspace d := by
   rw [phaseMacroProj_eq_starProjection hd, Submodule.starProjection_eq_self_iff]

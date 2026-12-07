@@ -51,6 +51,7 @@ def paths (T : ℝ) (K : Set Y) : Set C(Icc (0 : ℝ) T, Y) := {g | ∀ t, g t �
 theorem const_mem_paths {T : ℝ} {K : Set Y} {y : Y} (hy : y ∈ K) :
     ContinuousMap.const (Icc (0 : ℝ) T) y ∈ paths T K := fun _ => hy
 
+/-- Paths taking values in a closed subset of a complete normed space form a complete set. -/
 theorem isComplete_paths [CompleteSpace Y] (T : ℝ) {K : Set Y} (hK : IsClosed K) :
     IsComplete (paths T K) := by
   have : paths T K = ⋂ t, (fun g : C(Icc (0 : ℝ) T, Y) => g t) ⁻¹' K := by
@@ -136,6 +137,8 @@ def lift (ι : X → Y) {T : ℝ} (hT : 0 ≤ T) (g : C(Icc (0 : ℝ) T, Y)) (t 
   classical
   exact if h : g (projIcc 0 T hT t) ∈ range ι then h.choose else Classical.arbitrary X
 
+/-- If `0 ≤ T` and `∀ t, g t ∈ range ι`, then `ι (lift ι hT g t)` equals `g (projIcc 0 T hT t)`.
+-/
 theorem lift_spec (ι : X → Y) {T : ℝ} (hT : 0 ≤ T) {g : C(Icc (0 : ℝ) T, Y)}
     (hg : ∀ t, g t ∈ range ι) (t : ℝ) :
     ι (lift ι hT g t) = g (projIcc 0 T hT t) := by

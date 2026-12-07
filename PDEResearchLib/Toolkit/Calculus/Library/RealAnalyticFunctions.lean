@@ -148,6 +148,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 noncomputable def lineDerivIter (f : E → F) (x₀ h : E) (k : ℕ) (t : ℝ) : F :=
   iteratedFDeriv ℝ k f (x₀ + t • h) (fun _ => h)
 
+/-- `lineDerivIter f x₀ h 0 t` equals `f (x₀ + t • h)`. -/
 @[simp] theorem lineDerivIter_zero (f : E → F) (x₀ h : E) (t : ℝ) :
     lineDerivIter f x₀ h 0 t = f (x₀ + t • h) := rfl
 

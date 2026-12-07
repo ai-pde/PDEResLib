@@ -47,6 +47,7 @@ variable {n : ℕ}
 def truncRiesz (η : ℝ → ℝ) (j : Fin n) (ε : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : ℂ :=
   (cutoff η ε ξ : ℂ) * (rieszSymbol j).m ξ
 
+/-- `truncRiesz η j ε ξ` equals `-Complex.I * ((cutoff η ε ξ * rieszReal j ξ : ℝ) : ℂ)`. -/
 theorem truncRiesz_eq (η : ℝ → ℝ) (j : Fin n) (ε : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) :
     truncRiesz η j ε ξ = -Complex.I * ((cutoff η ε ξ * rieszReal j ξ : ℝ) : ℂ) := by
   rw [truncRiesz, rieszSymbol_m]
@@ -55,16 +56,19 @@ theorem truncRiesz_eq (η : ℝ → ℝ) (j : Fin n) (ε : ℝ) (ξ : EuclideanS
 
 variable {η : ℝ → ℝ}
 
+/-- If `IsProfile η` and `0 < ε`, then `truncRiesz η j ε` is smooth. -/
 theorem contDiff_truncRiesz (hη : IsProfile η) (j : Fin n) {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (truncRiesz η j ε) := by
   rw [show truncRiesz η j ε = _ from funext (truncRiesz_eq η j ε)]
   exact contDiff_const.mul (Complex.ofRealCLM.contDiff.comp
     (contDiff_cutoff_mul hη hε fun _ hξ => contDiffAt_rieszReal j hξ))
 
+/-- If `IsProfile η` and `0 < ε`, then `truncRiesz η j ε` has compact support. -/
 theorem hasCompactSupport_truncRiesz (hη : IsProfile η) (j : Fin n) {ε : ℝ} (hε : 0 < ε) :
     HasCompactSupport (truncRiesz η j ε) :=
   ((hasCompactSupport_cutoff hη hε).comp_left Complex.ofReal_zero).mul_right
 
+/-- If `IsProfile η` and `0 < ε`, then `truncRiesz η j ε` is integrable. -/
 theorem integrable_truncRiesz (hη : IsProfile η) (j : Fin n) {ε : ℝ} (hε : 0 < ε) :
     Integrable (truncRiesz η j ε) :=
   (contDiff_truncRiesz hη j hε).continuous.integrable_of_hasCompactSupport
@@ -145,6 +149,7 @@ theorem conv_ae_eq_multiplier (s : BoundedSymbol V) (hm : Integrable s.m)
   rw [multiplier, hx, FourierPositiveBounded.fourierInv_congr_ae hF x,
     CZKernel.conv_fourierInv_eq hm hh x]
 
+/-- `multiplier s` preserves subtraction. -/
 theorem multiplier_sub (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure V)) :
     multiplier s (f - g) = multiplier s f - multiplier s g := by
   rw [eq_sub_iff_add_eq, ← multiplier_add, sub_add_cancel]

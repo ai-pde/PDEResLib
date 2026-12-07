@@ -50,27 +50,41 @@ structure WeakerTriple (W Vm Hm : Type*)
     [NormedAddCommGroup Hm] [InnerProductSpace ℝ Hm] [CompleteSpace Hm] (T : ℝ) where
   /-- The inclusion `W → V₋`. -/
   incW : W →L[ℝ] Vm
+  /-- `incW` is injective. -/
   incW_injective : Function.Injective incW
   /-- The inclusion `V₋ → H₋`. -/
   inc : Vm →L[ℝ] Hm
+  /-- `inc` is injective. -/
   injective : Function.Injective inc
+  /-- `inc` has dense range. -/
   denseRange : DenseRange inc
   /-- The skew form `σ₋ : V₋ × W → ℝ` (test slot first). -/
   skewForm : Vm →L[ℝ] W →L[ℝ] ℝ
   /-- The constant `C_σ` in the quasi-skewness bound `|σ₋(w, w)| ≤ C_σ ‖w‖²_{H₋}`. -/
   skewConst : ℝ
+  /-- `skewConst` is nonnegative. -/
   skewConst_nonneg : 0 ≤ skewConst
+  /-- For every `w`, the absolute value of `skewForm (incW w) w` is bounded above by `skewConst *
+  ‖inc (incW w)‖ ^ 2`. -/
   abs_skewForm_self_le : ∀ w, |skewForm (incW w) w| ≤ skewConst * ‖inc (incW w)‖ ^ 2
   /-- The Gårding form `b₋(t) : W × V₋ → ℝ` (solution slot first). -/
   gardingForm : ℝ → W →L[ℝ] Vm →L[ℝ] ℝ
+  /-- `gardingForm` belongs to $L^\infty$ with respect to `volume.restrict (Ioo 0 T)`. -/
   memLp_gardingForm : MemLp gardingForm ∞ (volume.restrict (Ioo 0 T))
   /-- The coercivity constant `c ≥ 0` of the Gårding inequality. -/
   gardingConst : ℝ
+  /-- `gardingConst` is nonnegative. -/
   gardingConst_nonneg : 0 ≤ gardingConst
   /-- The coefficient `a(t)` of the Gårding inequality. -/
   gardingCoeff : ℝ → ℝ
+  /-- `gardingCoeff` is integrable on `Ioo 0 T`. -/
   integrableOn_gardingCoeff : IntegrableOn gardingCoeff (Ioo 0 T)
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `gardingCoeff t` is
+  nonnegative. -/
   gardingCoeff_nonneg : ∀ᵐ t ∂volume.restrict (Ioo 0 T), 0 ≤ gardingCoeff t
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, for every `w : W`,
+  `gardingConst * ‖incW w‖ ^ 2 - gardingCoeff t * ‖inc (incW w)‖ ^ 2` is bounded above by
+  `gardingForm t w (incW w)`. -/
   garding : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ w : W,
     gardingConst * ‖incW w‖ ^ 2 - gardingCoeff t * ‖inc (incW w)‖ ^ 2 ≤
       gardingForm t w (incW w)

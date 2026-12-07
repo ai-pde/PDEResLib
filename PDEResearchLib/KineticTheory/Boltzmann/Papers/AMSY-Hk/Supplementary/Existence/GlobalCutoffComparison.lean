@@ -37,10 +37,15 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity space in dimension three. -/
 local notation "W" => WeightedVelocitySpace 3
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
+/-- The norm of `(((R : ℝ) + 1)⁻¹ : ℝ) • v` equals `‖v‖ / ((R : ℝ) + 1)`. -/
 private theorem norm_cutoff_argument (R : ℕ) (v : V) :
     ‖(((R : ℝ) + 1)⁻¹ : ℝ) • v‖ = ‖v‖ / ((R : ℝ) + 1) := by
   rw [norm_smul, Real.norm_of_nonneg (by positivity), div_eq_mul_inv, mul_comm]
@@ -65,6 +70,7 @@ theorem cutoff_le_of_support_contained {R S : ℕ}
     rw [hR]
     exact Landau.cutoff_nonneg S v
 
+/-- `fun v => Landau.cutoff R v * ‖f v‖ ^ 2` is integrable. -/
 private theorem integrable_cutoff_norm_sq (R : ℕ) (f : Lp ℂ 2 (volume : Measure V)) :
     Integrable (fun v => Landau.cutoff R v * ‖f v‖ ^ 2) := by
   have hf := (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable f)).1 (Lp.memLp f)
@@ -74,6 +80,8 @@ private theorem integrable_cutoff_norm_sq (R : ℕ) (f : Lp ℂ 2 (volume : Meas
   simpa only [one_mul] using
     mul_le_mul_of_nonneg_right (Landau.cutoff_le_one R v) (sq_nonneg ‖f v‖)
 
+/-- If `2 * ((R : ℝ) + 1) ≤ (S : ℝ) + 1`, then `(⟪u, weightedVelocityCutoff R w u⟫_ℂ).re` is
+bounded above by `(⟪u, weightedVelocityCutoff S w u⟫_ℂ).re`. -/
 private theorem re_inner_weightedVelocityCutoff_le {R S : ℕ}
     (hRS : 2 * ((R : ℝ) + 1) ≤ (S : ℝ) + 1) (w : ℝ) (u : W w) :
     (⟪u, weightedVelocityCutoff R w u⟫_ℂ).re ≤ (⟪u, weightedVelocityCutoff S w u⟫_ℂ).re := by
@@ -82,6 +90,8 @@ private theorem re_inner_weightedVelocityCutoff_le {R S : ℕ}
   exact integral_mono (integrable_cutoff_norm_sq R f) (integrable_cutoff_norm_sq S f)
     (fun v => mul_le_mul_of_nonneg_right (cutoff_le_of_support_contained hRS v) (sq_nonneg _))
 
+/-- If `2 * ((R : ℝ) + 1) ≤ (S : ℝ) + 1`, then `(⟪u, (weightedVelocityCutoff R w).compLpL 2 volume
+u⟫_ℂ).re` is bounded above by `(⟪u, (weightedVelocityCutoff S w).compLpL 2 volume u⟫_ℂ).re`. -/
 private theorem re_inner_phaseVelocityCutoff_le {R S : ℕ}
     (hRS : 2 * ((R : ℝ) + 1) ≤ (S : ℝ) + 1) (w : ℝ) (u : PhaseL2 0 w) :
     (⟪u, (weightedVelocityCutoff R w).compLpL 2 volume u⟫_ℂ).re ≤

@@ -14,33 +14,48 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- An ordered pair of velocities. -/
 local notation "P" => (V × V)
+/-- Local notation for `(P × sphere (0 : V) 1)`. -/
 local notation "Z" => (P × sphere (0 : V) 1)
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
+/-- The six coefficients $1,4,10,20,35,56$ in the quartic Gaussian expansion. -/
 private def quarticCoefficient : Fin 6 → ℝ := ![1, 4, 10, 20, 35, 56]
+/-- The four signed coefficients $84,-216,189,-56$ of the Gaussian remainder. -/
 private def remainderCoefficient : Fin 4 → ℝ := ![84, -216, 189, -56]
 
+/-- The partner Maxwellian exponent $(6-i)/20$ in the quartic term. -/
 private def quarticStarPower (i : Fin 6) : ℝ := (6 - (i : ℕ) : ℝ) / 20
+/-- The test Maxwellian exponent $i/20$ in the quartic term. -/
 private def quarticTestPower (i : Fin 6) : ℝ := (i : ℕ) / 20
+/-- The input Maxwellian exponent $(4-i)/20$ in the remainder term. -/
 private def remainderInputPower (i : Fin 4) : ℝ := (4 - (i : ℕ) : ℝ) / 20
+/-- The test Maxwellian exponent $(2+2i)/20$ in the remainder term. -/
 private def remainderTestPower (i : Fin 4) : ℝ := (2 + 2 * (i : ℕ) : ℝ) / 20
 
+/-- The quartic Gaussian difference factor of the collision integrand. -/
 private def quarticGaussian (i : Fin 6) (p : P) : ℝ :=
   (M p.1 ^ (1 / 20 : ℝ) - M p.2 ^ (1 / 20 : ℝ)) ^ 4 *
     M p.2 ^ quarticStarPower i * M p.1 ^ quarticTestPower i
 
+/-- The product of input and test Maxwellian powers in the indexed remainder term. -/
 private def remainderGaussian (i : Fin 4) (p : P) : ℝ :=
   M p.1 ^ remainderInputPower i * M p.2 ^ remainderInputPower i *
     M p.1 ^ remainderTestPower i
 
+/-- `(M v ^ (1 / 20 : ℝ)) ^ n` equals `M v ^ ((n : ℝ) / 20)`. -/
 private theorem maxwellian_rpow_nat (v : V) (n : ℕ) :
     (M v ^ (1 / 20 : ℝ)) ^ n = M v ^ ((n : ℝ) / 20) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (stdMaxwellian_pos _).le]
   congr 1
   ring
 
+/-- `quarticGaussian i p` equals `(M p.1 ^ (1 / 20 : ℝ) - M p.2 ^ (1 / 20 : ℝ)) ^ 4 * (M p.2 ^ (1
+/ 20 : ℝ)) ^ (6 - (i : ℕ)) * (M p.1 ^ (1 / 20 : ℝ)) ^ (i : ℕ)`. -/
 private theorem quarticGaussian_eq_monomial (i : Fin 6) (p : P) :
     quarticGaussian i p = (M p.1 ^ (1 / 20 : ℝ) - M p.2 ^ (1 / 20 : ℝ)) ^ 4 *
       (M p.2 ^ (1 / 20 : ℝ)) ^ (6 - (i : ℕ)) * (M p.1 ^ (1 / 20 : ℝ)) ^ (i : ℕ) := by
@@ -49,6 +64,8 @@ private theorem quarticGaussian_eq_monomial (i : Fin 6) (p : P) :
   rw [Nat.cast_sub (Nat.le_of_lt i.isLt)]
   norm_num
 
+/-- `remainderGaussian i p` equals `(M p.2 ^ (1 / 20 : ℝ) * M p.1 ^ (1 / 20 : ℝ)) ^ (4 - (i : ℕ))
+* (M p.1 ^ (1 / 20 : ℝ)) ^ (2 + 2 * (i : ℕ))`. -/
 private theorem remainderGaussian_eq_monomial (i : Fin 4) (p : P) :
     remainderGaussian i p = (M p.2 ^ (1 / 20 : ℝ) * M p.1 ^ (1 / 20 : ℝ)) ^ (4 - (i : ℕ)) *
       (M p.1 ^ (1 / 20 : ℝ)) ^ (2 + 2 * (i : ℕ)) := by
@@ -59,6 +76,8 @@ private theorem remainderGaussian_eq_monomial (i : Fin 4) (p : P) :
   ring_nf
   simp
 
+/-- The square root of `M p.2` equals `(∑ i, quarticCoefficient i * quarticGaussian i p) + ∑ i,
+remainderCoefficient i * remainderGaussian i p`. -/
 private theorem sqrt_maxwellian_eq_sum_gaussians (p : P) :
     Real.sqrt (M p.2) =
       (∑ i, quarticCoefficient i * quarticGaussian i p) +
@@ -68,16 +87,20 @@ private theorem sqrt_maxwellian_eq_sum_gaussians (p : P) :
     remainderCoefficient, Fin.sum_univ_succ]
   ring
 
+/-- `quarticGaussian i` is measurable. -/
 private theorem measurable_quarticGaussian (i : Fin 6) : Measurable (quarticGaussian i) := by
   unfold quarticGaussian
   simp only [stdMaxwellian_def]
   fun_prop
 
+/-- `remainderGaussian i` is measurable. -/
 private theorem measurable_remainderGaussian (i : Fin 4) : Measurable (remainderGaussian i) := by
   unfold remainderGaussian
   simp only [stdMaxwellian_def]
   fun_prop
 
+/-- If `0 ≤ c`, then there exists `U : 𝓢(V, ℝ)` such that for every `v : V`, `U v` equals `M v ^ c
+* u v`. -/
 private theorem gaussianPower_mul_schwartz (c : ℝ) (hc : 0 ≤ c) (u : 𝓢(V, ℝ)) :
     ∃ U : 𝓢(V, ℝ), ∀ v : V, U v = M v ^ c * u v := by
   rcases hc.eq_or_lt with rfl | hc
@@ -87,6 +110,8 @@ private theorem gaussianPower_mul_schwartz (c : ℝ) (hc : 0 ≤ c) (u : 𝓢(V,
     rw [SchwartzMap.smulLeftCLM_apply_apply m.hasTemperateGrowth]
     simp [m, smul_eq_mul]
 
+/-- The Maxwellian powers in the quartic Gaussian factors act boundedly on the nonisotropic energy
+under the kernel hypotheses. -/
 private theorem exists_quarticGaussian_test_energy_le
     (K : CollisionKernel 3) {s γ b₀ c : ℝ}
     (hs : 0 < s) (hs' : s < 1) (hγ : -3 < γ) (hc : 0 ≤ c)
@@ -105,6 +130,8 @@ private theorem exists_quarticGaussian_test_energy_le
   exact hC.exists_nonIsotropicEnergy_mul_stdMaxwellian_rpow_le_of_lower
     (by decide) hs.le hs' (by linarith : -(3 : ℝ) < γ + 2 * s) hkm hk hc ha haπ hb' hlo
 
+/-- The product of the perturbation input difference and the incoming-outgoing test difference is
+integrable under the stated collision energy bounds. -/
 private theorem integrable_perturbationInputDifference_mul_collisionPairSub
     (J : CollisionKernel 3) (hj : Measurable J.kin) (hb : Measurable J.ang)
     (f g : 𝓢(V, ℝ)) (hi : Integrable (fun x : Z => f x.1.2 * g x.1.1) J.collisionMeasure)
@@ -121,6 +148,8 @@ private theorem integrable_perturbationInputDifference_mul_collisionPairSub
   exact (hi'.sub hi).mul_bdd hd'.aestronglyMeasurable
     (ae_of_all _ fun x => (norm_sub_le _ _).trans (add_le_add (hA _) (hA _)))
 
+/-- There exists `C : ℝ` such that for every `p : P`, the norm of `quarticGaussian i p` is bounded
+above by `C`. -/
 private theorem exists_bound_quarticGaussian (i : Fin 6) :
     ∃ C : ℝ, ∀ p : P, ‖quarticGaussian i p‖ ≤ C := by
   have hb : 0 < quarticStarPower i := by
@@ -152,6 +181,8 @@ private theorem exists_bound_quarticGaussian (i : Fin 6) :
   exact mul_le_mul (mul_le_mul hD' hB' (hM₀ _ _) (by positivity)) hC' (hM₀ _ _)
     (by positivity)
 
+/-- There exists `C : ℝ` such that for every `p : P`, the norm of `remainderGaussian i p` is
+bounded above by `C`. -/
 private theorem exists_bound_remainderGaussian (i : Fin 4) :
     ∃ C : ℝ, ∀ p : P, ‖remainderGaussian i p‖ ≤ C := by
   have hb : 0 < remainderInputPower i := by
@@ -170,6 +201,8 @@ private theorem exists_bound_remainderGaussian (i : Fin 4) :
   exact mul_le_mul (mul_le_mul (hA' _) (hA' _) (hM₀ _ _) hA) (hB' _) (hM₀ _ _)
     (mul_nonneg hA hA)
 
+/-- The symmetric cutoff perturbation pairing splits into a finite sum of quartic Gaussian terms
+and a finite remainder. -/
 private theorem cutoff_symmetricPerturbationPairing_eq_sum
     (J : CollisionKernel 3) (hj : Measurable J.kin) (hb : Measurable J.ang)
     (f g u : 𝓢(V, ℝ)) (hI : Integrable (fun x : Z => f x.1.2 * g x.1.1) J.collisionMeasure) :
@@ -408,6 +441,8 @@ theorem exists_tendsto_symmetricPerturbationPairing_and_enorm_le
     ((enorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => h₁ i))).trans_eq ?_
   simp only [← Finset.sum_mul, ← add_mul, Sq, Uq]
 
+/-- The $L^2$ seminorm of `fun v => bracket v ^ a * f v` for `volume` equals `(∫⁻ v : V,
+ENNReal.ofReal (bracket v ^ (2 * a) * f v ^ 2)) ^ (1 / 2 : ℝ)`. -/
 theorem eLpNorm_two_bracket_mul_eq (a : ℝ) (f : V → ℝ) :
     eLpNorm (fun v => bracket v ^ a * f v) 2 volume =
       (∫⁻ v : V, ENNReal.ofReal (bracket v ^ (2 * a) * f v ^ 2)) ^ (1 / 2 : ℝ) := by
@@ -532,6 +567,8 @@ theorem exists_tendsto_symmetricPerturbationPairing_weighted_of_kineticPower
     exists_tendsto_symmetricPerturbationPairing_and_enorm_le_weighted R
       hs hs' hγ hβ hb₀ hfwd hb hmass hkm hr hasymp
 
+/-- The product of perturbation tests is integrable against the angularly truncated collision
+measure. -/
 private theorem integrable_angularTruncation_perturbationProduct
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hγ : -3 < γ) (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

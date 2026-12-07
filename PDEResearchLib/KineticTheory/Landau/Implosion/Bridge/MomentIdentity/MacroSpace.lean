@@ -26,9 +26,11 @@ open PDEResLib (bracket_pos)
 
 variable (B : KineticTheory.Implosion.Background)
 
+/-- `fun w : Vel 3 => w k` is smooth. -/
 theorem contDiff_apply_coord (k : Fin 3) : ContDiff ℝ ∞ fun w : Vel 3 => w k :=
   (EuclideanSpace.proj k : Vel 3 →L[ℝ] ℝ).contDiff
 
+/-- `fderiv ℝ (qpsi α β γ) w d` equals `⟪β, d⟫ + γ * (2 * ⟪w, d⟫)`. -/
 theorem fderiv_qpsi (α : ℝ) (β : Vel 3) (γ : ℝ) (w d : Vel 3) :
     fderiv ℝ (qpsi α β γ) w d = ⟪β, d⟫ + γ * (2 * ⟪w, d⟫) := by
   have h : HasFDerivAt (qpsi α β γ) (innerSL ℝ β + γ • (2 • innerSL ℝ w)) w := by

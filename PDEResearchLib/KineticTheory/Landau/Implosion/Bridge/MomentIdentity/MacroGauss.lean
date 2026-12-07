@@ -27,12 +27,14 @@ namespace GaussAux
 
 variable {u : Vel 3} {θ : ℝ}
 
+/-- `∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * (⟪b, v - u⟫ * ⟪c, v - u⟫))` vanishes. -/
 theorem mm_odd3 (a b c : Vel 3) :
     ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * (⟪b, v - u⟫ * ⟪c, v - u⟫)) = 0 := by
   have h := integral_maxwellian_mul_odd (ρ := 1) (θ := θ) (u := u)
     (fun w => ⟪a, w⟫ * (⟪b, w⟫ * ⟪c, w⟫)) (fun w => by simp only [inner_neg_right]; ring)
   simpa using h
 
+/-- `∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * ‖v - u‖ ^ 4)` vanishes. -/
 theorem mm_odd5 (a : Vel 3) :
     ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * ‖v - u‖ ^ 4) = 0 := by
   have h := integral_maxwellian_mul_odd (ρ := 1) (θ := θ) (u := u)
@@ -43,6 +45,7 @@ theorem mm_odd5 (a : Vel 3) :
 def trc (E : Vel 3 →L[ℝ] Vel 3) : ℝ :=
   ∑ k : Fin 3, ⟪EuclideanSpace.single k (1 : ℝ), E (EuclideanSpace.single k 1)⟫
 
+/-- If `0 < θ`, then `∫ v, maxwellian 1 u θ v * ⟪v - u, E (v - u)⟫` equals `θ * trc E`. -/
 theorem mmQ (hθ : 0 < θ) (E : Vel 3 →L[ℝ] Vel 3) :
     ∫ v, maxwellian 1 u θ v * ⟪v - u, E (v - u)⟫ = θ * trc E := by
   simp_rw [Background.inner_clm_self E, Finset.mul_sum]
@@ -50,12 +53,15 @@ theorem mmQ (hθ : 0 < θ) (E : Vel 3 →L[ℝ] Vel 3) :
   simp_rw [integral_maxwellian_mul_inner_sub_mul_inner_sub hθ, trc, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => by rw [real_inner_comm]; ring
 
+/-- If `0 < θ`, then `∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * ⟪v - u, E (v - u)⟫)` vanishes. -/
 theorem mmQ1 (hθ : 0 < θ) (E : Vel 3 →L[ℝ] Vel 3) (a : Vel 3) :
     ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * ⟪v - u, E (v - u)⟫) = 0 := by
   simp_rw [Background.inner_clm_self E, Finset.mul_sum]
   rw [integral_finsetSum _ fun i _ => by maxwellian_integrable]
   exact Finset.sum_eq_zero fun k _ => mm_odd3 _ _ _
 
+/-- If `0 < θ`, then `∫ v, maxwellian 1 u θ v * (‖v - u‖ ^ 2 * ⟪v - u, E (v - u)⟫)` equals `5 * θ
+^ 2 * trc E`. -/
 theorem mmQN (hθ : 0 < θ) (E : Vel 3 →L[ℝ] Vel 3) :
     ∫ v, maxwellian 1 u θ v * (‖v - u‖ ^ 2 * ⟪v - u, E (v - u)⟫) = 5 * θ ^ 2 * trc E := by
   have e : ∀ v, maxwellian 1 u θ v * (‖v - u‖ ^ 2 * ⟪v - u, E (v - u)⟫) =
@@ -70,6 +76,8 @@ theorem mmQN (hθ : 0 < θ) (E : Vel 3 →L[ℝ] Vel 3) :
   refine Finset.sum_congr rfl fun k _ => by push_cast; ring
 
 
+/-- `fun v : Vel 3 => ⟪v - u, E (v - u)⟫` is continuous and grows at most polynomially in
+velocity. -/
 theorem pg_quad (E : Vel 3 →L[ℝ] Vel 3) : PolyGrowth fun v : Vel 3 => ⟪v - u, E (v - u)⟫ := by
   refine ⟨by fun_prop, ‖E‖ * (1 + ‖u‖) ^ 2, 2, fun v => ?_⟩
   have h1 : ‖v - u‖ ≤ (1 + ‖u‖) * (1 + ‖v‖) := by
@@ -81,6 +89,7 @@ theorem pg_quad (E : Vel 3 →L[ℝ] Vel 3) : PolyGrowth fun v : Vel 3 => ⟪v -
     _ ≤ ‖E‖ * ((1 + ‖u‖) * (1 + ‖v‖)) ^ 2 := by gcongr
     _ = _ := by ring
 
+/-- The Maxwellian integral distributes over the six integrable velocity contributions. -/
 theorem int6 (hθ : 0 < θ) {T0 T1 T2 T3 T4 T5 : Vel 3 → ℝ} (h0 : PolyGrowth T0)
     (h1 : PolyGrowth T1) (h2 : PolyGrowth T2) (h3 : PolyGrowth T3) (h4 : PolyGrowth T4)
     (h5 : PolyGrowth T5) :
@@ -112,6 +121,8 @@ def phiP (e0 : ℝ) (e1 : Vel 3) (e2 : ℝ) (f1 f2 : Vel 3) (E : Vel 3 →L[ℝ]
 
 variable (e0 : ℝ) (e1 : Vel 3) (e2 : ℝ) (f1 f2 : Vel 3) (E : Vel 3 →L[ℝ] Vel 3) (e3 : Vel 3)
 
+/-- If `0 < θ`, then `∫ v, maxwellian 1 u θ v * phiP e0 e1 e2 f1 f2 E e3 (v - u)` equals `e0 + 3 *
+θ * e2 + θ * ⟪f1, f2⟫ + θ * trc E`. -/
 theorem mmA (hθ : 0 < θ) :
     ∫ v, maxwellian 1 u θ v * phiP e0 e1 e2 f1 f2 E e3 (v - u) =
       e0 + 3 * θ * e2 + θ * ⟪f1, f2⟫ + θ * trc E := by
@@ -130,6 +141,8 @@ theorem mmA (hθ : 0 < θ) :
     integral_maxwellian_mul_inner_sub_mul_inner_sub hθ, mmQ hθ, h2]
   ring
 
+/-- If `0 < θ`, then `∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * phiP e0 e1 e2 f1 f2 E e3 (v - u))`
+equals `θ * ⟪a, e1⟫ + 5 * θ ^ 2 * ⟪a, e3⟫`. -/
 theorem mma (hθ : 0 < θ) (a : Vel 3) :
     ∫ v, maxwellian 1 u θ v * (⟪a, v - u⟫ * phiP e0 e1 e2 f1 f2 E e3 (v - u)) =
       θ * ⟪a, e1⟫ + 5 * θ ^ 2 * ⟪a, e3⟫ := by
@@ -155,6 +168,8 @@ theorem mma (hθ : 0 < θ) (a : Vel 3) :
   rw [h0, integral_maxwellian_mul_inner_sub_mul_inner_sub hθ, h2, mm_odd3, mmQ1 hθ, h5]
   ring
 
+/-- If `0 < θ`, then `∫ v, maxwellian 1 u θ v * (‖v - u‖ ^ 2 * phiP e0 e1 e2 f1 f2 E e3 (v - u))`
+equals `3 * θ * e0 + 15 * θ ^ 2 * e2 + 5 * θ ^ 2 * ⟪f1, f2⟫ + 5 * θ ^ 2 * trc E`. -/
 theorem mmc (hθ : 0 < θ) :
     ∫ v, maxwellian 1 u θ v * (‖v - u‖ ^ 2 * phiP e0 e1 e2 f1 f2 E e3 (v - u)) =
       3 * θ * e0 + 15 * θ ^ 2 * e2 + 5 * θ ^ 2 * ⟪f1, f2⟫ + 5 * θ ^ 2 * trc E := by
@@ -207,6 +222,7 @@ theorem mm_master (hθ : 0 < θ) (A : ℝ) (a : Vel 3) (c : ℝ) :
     mmc _ _ _ _ _ _ _ hθ]
 
 
+/-- `⟪x, y⟫` equals `x 0 * y 0 + x 1 * y 1 + x 2 * y 2`. -/
 theorem inner3 (x y : Vel 3) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 := by
   simp [PiLp.inner_apply, Fin.sum_univ_three]; ring
 
@@ -269,6 +285,8 @@ theorem gauss_reduce {φ : Vel 3 → ℝ} (e0 : ℝ) (e1 : Vel 3) (e2 : ℝ) (f1
   simp only
   rw [sqrtM1_FM, hφ]; ring
 
+/-- `∫ V, √(B.M1 s Y V) * B.FM s W Y V * V k` equals `B.Ubar Y k * ((W Y).2.1 + (W Y).2.2) + B.Cs
+s Y * (W Y).1 k`. -/
 theorem gauss_one (k : Fin 3) :
     ∫ V, √(B.M1 s Y V) * B.FM s W Y V * V k =
       B.Ubar Y k * ((W Y).2.1 + (W Y).2.2) + B.Cs s Y * (W Y).1 k := by
@@ -280,6 +298,8 @@ theorem gauss_one (k : Fin 3) :
   field_simp
   ring
 
+/-- `∫ V, √(B.M1 s Y V) * B.FM s W Y V * (V k * B.Vring s Y V j)` equals `B.Ubar Y k * (W Y).1 j +
+if k = j then B.Cs s Y * (W Y).2.1 else 0`. -/
 theorem gauss_vec (k j : Fin 3) :
     ∫ V, √(B.M1 s Y V) * B.FM s W Y V * (V k * B.Vring s Y V j) =
       B.Ubar Y k * (W Y).1 j + if k = j then B.Cs s Y * (W Y).2.1 else 0 := by
@@ -294,6 +314,8 @@ theorem gauss_vec (k j : Fin 3) :
   · subst h; simp; field_simp; ring
   · simp [h, Ne.symm h]; field_simp
 
+/-- `∫ V, √(B.M1 s Y V) * B.FM s W Y V * (V k * (‖B.Vring s Y V‖ ^ 2 / 3))` equals `B.Ubar Y k *
+(W Y).2.1 + B.Cs s Y * (W Y).1 k`. -/
 theorem gauss_P (k : Fin 3) :
     ∫ V, √(B.M1 s Y V) * B.FM s W Y V * (V k * (‖B.Vring s Y V‖ ^ 2 / 3)) =
       B.Ubar Y k * (W Y).2.1 + B.Cs s Y * (W Y).1 k := by
@@ -308,6 +330,9 @@ theorem gauss_P (k : Fin 3) :
   field_simp
   ring
 
+/-- `∫ V, √(B.M1 s Y V) * B.FM s W Y V * dVr B s Y V V j` equals `-(⟪gradient (B.Cs s) Y, B.Ubar
+Y⟫ / B.Cs s Y * (W Y).1 j + (W Y).2.1 * gradient (B.Cs s) Y j + (B.Cs s Y)⁻¹ * ((W Y).2.1 + (W
+Y).2.2) * fderiv ℝ B.Ubar Y (B.Ubar Y) j + fderiv ℝ B.Ubar Y (W Y).1 j)`. -/
 theorem gauss_dvec (j : Fin 3) :
     ∫ V, √(B.M1 s Y V) * B.FM s W Y V * dVr B s Y V V j =
       -(⟪gradient (B.Cs s) Y, B.Ubar Y⟫ / B.Cs s Y * (W Y).1 j +
@@ -336,6 +361,9 @@ theorem gauss_dvec (j : Fin 3) :
     field_simp
     ring
 
+/-- `∫ V, √(B.M1 s Y V) * B.FM s W Y V * (2 / 3 * ⟪B.Vring s Y V, dVr B s Y V V⟫)` equals `-(2 /
+3) * (3 * (⟪gradient (B.Cs s) Y, B.Ubar Y⟫ / B.Cs s Y) * (W Y).2.1 + 3 * ⟪gradient (B.Cs s) Y, (W
+Y).1⟫ + (B.Cs s Y)⁻¹ * ⟪(W Y).1, fderiv ℝ B.Ubar Y (B.Ubar Y)⟫ + (W Y).2.1 * div3 B.Ubar Y)`. -/
 theorem gauss_dP :
     ∫ V, √(B.M1 s Y V) * B.FM s W Y V * (2 / 3 * ⟪B.Vring s Y V, dVr B s Y V V⟫) =
       -(2 / 3) * (3 * (⟪gradient (B.Cs s) Y, B.Ubar Y⟫ / B.Cs s Y) * (W Y).2.1 +

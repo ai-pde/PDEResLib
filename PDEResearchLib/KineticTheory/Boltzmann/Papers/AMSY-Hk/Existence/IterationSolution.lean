@@ -14,10 +14,13 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
 
 set_option maxHeartbeats 720000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- A square-integrable path in the real dissipative space gives velocity dissipation for its
+image in the energy space. -/
 private theorem hasVelocityDissipation_of_real_timeL2 {s γ k T A : ℝ} {m₀ : ℝ≥0}
     (hs₀ : 0 ≤ s) (hγ : k ≤ k + γ / 2)
     (U : Lp Y[s, m₀, k + γ / 2] 2 (volume.restrict (Ioo 0 T))) (hU : ‖U‖ ^ 2 < A) :

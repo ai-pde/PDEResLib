@@ -17,7 +17,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
 /-- At a positive cutoff the weighted diagonal pairing splits into the signed
@@ -92,6 +94,7 @@ theorem cutoff_weighted_self_eq_cancelled_terms {K : CollisionKernel 3}
   rw [hEO]
   ring
 
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 

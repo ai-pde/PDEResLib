@@ -12,6 +12,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `0 < a` and `0 ≤ t`, then `(∫ r in (0 : ℝ)..t, Real.exp (-a * (t - r)))` is bounded above
+by `a⁻¹`. -/
 private theorem integral_decaying_exponential_le {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) :
     (∫ r in (0 : ℝ)..t, Real.exp (-a * (t - r))) ≤ a⁻¹ := by
   have h (r : ℝ) : HasDerivAt (fun z => Real.exp (-a * (t - z)) / a)

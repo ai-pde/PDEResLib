@@ -29,6 +29,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def diagCLM (N : ℕ) : E →L[ℝ] (Fin N → E) :=
   ContinuousLinearMap.pi fun _ => ContinuousLinearMap.id ℝ E
 
+/-- `diagCLM N x i` equals `x`. -/
 @[simp] theorem diagCLM_apply (N : ℕ) (x : E) (i : Fin N) : diagCLM N x i = x := rfl
 
 end MultilinearDiagonal

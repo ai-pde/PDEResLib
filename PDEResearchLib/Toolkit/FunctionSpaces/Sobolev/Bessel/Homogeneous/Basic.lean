@@ -113,6 +113,7 @@ def homogeneousSobolevENorm (s : ℝ) (u : 𝓢'(E, F)) : ℝ≥0∞ :=
     (∫⁻ ξ, ‖ξ‖ₑ ^ (2 * s) * ‖g ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `fun ξ : E => ‖ξ‖ₑ ^ (2 * s)` is measurable. -/
 theorem measurable_enorm_rpow [MeasurableSpace E] [OpensMeasurableSpace E] (s : ℝ) :
     Measurable fun ξ : E => ‖ξ‖ₑ ^ (2 * s) :=
   measurable_enorm.pow_const _
@@ -318,6 +319,8 @@ theorem homogeneousSobolevENorm_toDistribution (s : ℝ) (u : BesselPotentialSpa
   homogeneousSobolevENorm_eq u.locallyIntegrable_fourierRep u.integrable_smul_fourierRep
     u.fourier_apply_eq_integral
 
+/-- `homogeneousSobolevENorm s u.toDistribution ^ 2` is the integral `∫⁻ ξ, ‖ξ‖ₑ ^ (2 * s) *
+‖fourierRep u ξ‖ₑ ^ 2`. -/
 theorem homogeneousSobolevENorm_toDistribution_sq (s : ℝ) (u : BesselPotentialSpace E F s' 2) :
     homogeneousSobolevENorm s u.toDistribution ^ 2 =
       ∫⁻ ξ, ‖ξ‖ₑ ^ (2 * s) * ‖fourierRep u ξ‖ₑ ^ 2 :=

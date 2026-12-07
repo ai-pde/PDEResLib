@@ -18,15 +18,20 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- Local notation for `(Vel d × Vel d) × (Vel d × Vel d)`. -/
 local notation "Pairs" => (Vel d × Vel d) × (Vel d × Vel d)
 
 /-! ### The Maxwellian-weighted test -/
 
 section MaxwellianTest
 
+/-- The standard Maxwellian in dimension `d`. -/
 local notation "μ" => stdMaxwellian d
 
 /-- The Maxwellian-weighted test evaluated on a colliding velocity pair. -/
@@ -53,6 +58,7 @@ theorem sqrt_stdMaxwellian_mul_post (v vs σ : Vel d) (hσ : ‖σ‖ = 1) :
 
 end MaxwellianTest
 
+/-- If `g` is measurable, then `perturbationTest g` is measurable. -/
 theorem measurable_perturbationTest {g : Vel d → ℝ} (hg : Measurable g) :
     Measurable (perturbationTest g) := by
   have hq : Continuous (fun v : Vel d => Real.sqrt (stdMaxwellian d v)) :=
@@ -72,12 +78,16 @@ See Mouhot–Strain (2007), §1.2. The lower integral allows infinite form energ
 def linearizedDirichletForm (K : CollisionKernel d) (g : Vel d → ℝ) : ℝ≥0∞ :=
   (1 / 4 : ℝ≥0∞) * ∫⁻ x : Z, ENNReal.ofReal (linearizedDifference g x ^ 2) ∂K.collisionMeasure
 
+/-- `linearizedDifference (fun w => g w - h w) x` equals `linearizedDifference g x -
+linearizedDifference h x`. -/
 private theorem linearizedDifference_sub (g h : Vel d → ℝ) (x : Z) :
     linearizedDifference (fun w => g w - h w) x =
       linearizedDifference g x - linearizedDifference h x := by
   simp only [linearizedDifference, perturbationTest, mul_sub]
   ring
 
+/-- If `ψ` is a collision invariant, then `linearizedDifference (fun w => q w * ψ w) x` vanishes.
+-/
 private theorem linearizedDifference_mul_invariant_eq_zero {ψ : Vel d → ℝ}
     (hψ : IsCollisionInvariant ψ) (x : Z) :
     linearizedDifference (fun w => q w * ψ w) x = 0 := by
@@ -325,10 +335,13 @@ def weightedVelocityEnergy {d : ℕ} (p : ℝ) (g : Vel d → ℝ) : ℝ≥0∞ 
 def removeVelocityWeight (p : ℝ) (u : Vel d → ℝ) (v : Vel d) : ℝ :=
   bracket v ^ (-(p / 2)) * u v
 
+/-- If `u` is measurable, then `removeVelocityWeight p u` is measurable. -/
 theorem measurable_removeVelocityWeight (p : ℝ) {u : Vel d → ℝ} (hu : Measurable u) :
     Measurable (removeVelocityWeight p u) :=
   (continuous_bracket_rpow _).measurable.mul hu
 
+/-- `ENNReal.ofReal (bracket v ^ p) * ENNReal.ofReal (removeVelocityWeight p u v ^ 2)` equals the
+nonnegative extended-real value of `u v ^ 2`. -/
 theorem ofReal_sq_removeVelocityWeight (p : ℝ) (u : Vel d → ℝ) (v : Vel d) :
     ENNReal.ofReal (bracket v ^ p) * ENNReal.ofReal (removeVelocityWeight p u v ^ 2) =
       ENNReal.ofReal (u v ^ 2) := by

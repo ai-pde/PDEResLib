@@ -26,6 +26,7 @@ open PDEResLib (bracket bracket_rpow_pos one_le_bracket)
 
 variable {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
 /-! ### Lemma 5.4 in the framework variables -/
@@ -115,6 +116,8 @@ def Npc (γ c : ℝ) (u : Vel 3) (i : Fin 4) (e e' : Vel 3) (f g : Vel 3 → ℝ
   | 2 => c⁻¹ ^ 2 * g V * ⟪e, Aloc γ c u f V e'⟫
   | 3 => c⁻¹ * g V * ⟪bloc γ c u f V, e⟫
 
+/-- If `0 < c` and `‖e‖ ≤ 1`, then `√(sigmaForm γ c u V e)` is bounded above by `c * √(LamLoc γ c
+u V)`. -/
 theorem sqrt_sigma_const_le {c : ℝ} (hc : 0 < c) (u V : Vel 3) {e : Vel 3} (he : ‖e‖ ≤ 1) :
     √(sigmaForm γ c u V e) ≤ c * √(LamLoc γ c u V) := by
   have h1 : sigmaForm γ c u V e ≤ c ^ 2 * LamLoc γ c u V := by
@@ -481,6 +484,8 @@ def splits {α : Type*} : List α → List (List α × List α)
 /-- A class of phase functions closed under directional derivatives. -/
 def DdClosed (S : PhaseFn → Prop) : Prop := ∀ F, S F → ∀ u, S (dd u F)
 
+/-- Closure under one directional derivative implies closure under the derivatives along every
+finite word. -/
 theorem DdClosed.ddL {S : PhaseFn → Prop} (hS : DdClosed S) {F : PhaseFn} (hF : S F)
     (l : List (Vel 3 × Vel 3)) : S (ddL l F) := by
   induction l with
@@ -515,11 +520,13 @@ theorem DerivB.ddL_eq_sum {SF SG : PhaseFn → Prop} {B : PhaseFn → PhaseFn �
       obtain ⟨s, -, rfl⟩ := List.mem_map.1 hx
       exact (hB _ _ (hSF.ddL hF _) (hSG.ddL hg _)).1
 
+/-- `(splits l).length` equals `2 ^ l.length`. -/
 theorem length_splits {α : Type*} (l : List α) : (splits l).length = 2 ^ l.length := by
   induction l with
   | nil => rfl
   | cons u l ih => simp [splits, ih, pow_succ]; ring
 
+/-- If `s ∈ splits l`, then `s.1.count a + s.2.count a` equals `l.count a`. -/
 theorem mem_splits_count {α : Type*} [DecidableEq α] {l : List α} {s : List α × List α}
     (hs : s ∈ splits l) (a : α) : s.1.count a + s.2.count a = l.count a := by
   induction l generalizing s with
@@ -532,9 +539,12 @@ theorem mem_splits_count {α : Type*} [DecidableEq α] {l : List α} {s : List �
 
 /-! #### The calculus of `DerivB` -/
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `f * g` is jointly smooth. -/
 theorem sm_mul {f g : PhaseFn} (hf : Sm f) (hg : Sm g) : Sm (f * g) := by
   unfold Sm; exact ContDiff.mul hf hg
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `dd u (f * g)` equals `dd u f * g + f
+* dd u g`. -/
 theorem dd_mul {f g : PhaseFn} (hf : Sm f) (hg : Sm g) (u : Vel 3 × Vel 3) :
     dd u (f * g) = dd u f * g + f * dd u g := by
   funext X V
@@ -544,6 +554,7 @@ theorem dd_mul {f g : PhaseFn} (hf : Sm f) (hg : Sm g) (u : Vel 3 × Vel 3) :
   simp only [add_apply, smul_apply, smul_eq_mul]
   ring
 
+/-- If `∀ i ∈ s, Sm (H i)`, then `(∑ i ∈ s, H i)` is jointly smooth. -/
 theorem Sm.finsum {ι : Type*} {s : Finset ι} {H : ι → PhaseFn} (hH : ∀ i ∈ s, Sm (H i)) :
     Sm (∑ i ∈ s, H i) := by
   classical
@@ -554,6 +565,8 @@ theorem Sm.finsum {ι : Type*} {s : Finset ι} {H : ι → PhaseFn} (hH : ∀ i 
     exact (hH a (Finset.mem_insert_self _ _)).add
       (ih fun i hi => hH i (Finset.mem_insert_of_mem hi))
 
+/-- If `∀ i ∈ s, Sm (H i)`, then `dd u (∑ i ∈ s, H i)` expands as the sum `∑ i ∈ s, dd u (H i)`.
+-/
 theorem dd_finsum {ι : Type*} {s : Finset ι} {H : ι → PhaseFn} (hH : ∀ i ∈ s, Sm (H i))
     (u : Vel 3 × Vel 3) : dd u (∑ i ∈ s, H i) = ∑ i ∈ s, dd u (H i) := by
   classical
@@ -568,6 +581,9 @@ theorem dd_finsum {ι : Type*} {s : Finset ι} {H : ι → PhaseFn} (hH : ∀ i 
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       dd_add (hH a (Finset.mem_insert_self _ _)) (Sm.finsum hs), ih hs]
 
+/-- Assume `B₁` obeys the bilinear product rule on the classes `SF` and `SG` and `B₂` obeys the
+bilinear product rule on the classes `SF` and `SG`. Then `fun F g => B₁ F g + B₂ F g` obeys the
+bilinear product rule on the classes `SF` and `SG`. -/
 theorem DerivB.add {SF SG : PhaseFn → Prop} {B₁ B₂ : PhaseFn → PhaseFn → PhaseFn}
     (h₁ : DerivB SF SG B₁) (h₂ : DerivB SF SG B₂) :
     DerivB SF SG fun F g => B₁ F g + B₂ F g := by
@@ -577,6 +593,8 @@ theorem DerivB.add {SF SG : PhaseFn → Prop} {B₁ B₂ : PhaseFn → PhaseFn �
   refine ⟨s₁.add s₂, fun u => ?_⟩
   rw [dd_add s₁ s₂, d₁, d₂]; funext X V; simp only [Pi.add_apply]; ring
 
+/-- If `B` obeys the bilinear product rule on the classes `SF` and `SG`, then `fun F g => -B F g`
+obeys the bilinear product rule on the classes `SF` and `SG`. -/
 theorem DerivB.neg {SF SG : PhaseFn → Prop} {B : PhaseFn → PhaseFn → PhaseFn}
     (h : DerivB SF SG B) : DerivB SF SG fun F g => -B F g := by
   intro F g hF hg
@@ -586,6 +604,8 @@ theorem DerivB.neg {SF SG : PhaseFn → Prop} {B : PhaseFn → PhaseFn → Phase
   · have := dd_smul s (-1) u; simp only [neg_one_smul] at this; rw [this, d]
     funext X V; simp only [Pi.add_apply, Pi.neg_apply]; ring
 
+/-- If `∀ i ∈ t, DerivB SF SG (B i)`, then `fun F g => ∑ i ∈ t, B i F g` obeys the bilinear
+product rule on the classes `SF` and `SG`. -/
 theorem DerivB.finsum {SF SG : PhaseFn → Prop} {ι : Type*} (t : Finset ι)
     {B : ι → PhaseFn → PhaseFn → PhaseFn} (h : ∀ i ∈ t, DerivB SF SG (B i)) :
     DerivB SF SG fun F g => ∑ i ∈ t, B i F g := by
@@ -594,6 +614,9 @@ theorem DerivB.finsum {SF SG : PhaseFn → Prop} {ι : Type*} (t : Finset ι)
   rw [dd_finsum fun i hi => (h i hi F g hF hg).1, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i hi => (h i hi F g hF hg).2 u
 
+/-- Assume `B` obeys the bilinear product rule on the classes `SF` and `SG`, `DdClosed SF`, and
+`DdClosed SG`. Then `fun F g => dd w (B F g)` obeys the bilinear product rule on the classes `SF`
+and `SG`. -/
 theorem DerivB.dd {SF SG : PhaseFn → Prop} {B : PhaseFn → PhaseFn → PhaseFn}
     (h : DerivB SF SG B) (hSF : DdClosed SF) (hSG : DdClosed SG) (w : Vel 3 × Vel 3) :
     DerivB SF SG fun F g => dd w (B F g) := by
@@ -602,6 +625,8 @@ theorem DerivB.dd {SF SG : PhaseFn → Prop} {B : PhaseFn → PhaseFn → PhaseF
   refine ⟨s.deriv w, fun u => ?_⟩
   rw [dd_comm s, d u, dd_add (h _ _ (hSF F hF u) hg).1 (h _ _ hF (hSG g hg u)).1]
 
+/-- If `DerivU SF L` and `DerivU SG M`, then `fun F g => L F * M g` obeys the bilinear product
+rule on the classes `SF` and `SG`. -/
 theorem DerivB.mulU {SF SG : PhaseFn → Prop} {L M : PhaseFn → PhaseFn}
     (hL : DerivU SF L) (hM : DerivU SG M) : DerivB SF SG fun F g => L F * M g := by
   intro F g hF hg
@@ -609,6 +634,8 @@ theorem DerivB.mulU {SF SG : PhaseFn → Prop} {L M : PhaseFn → PhaseFn}
   obtain ⟨sM, dM⟩ := hM g hg
   exact ⟨sm_mul sL sM, fun u => by rw [dd_mul sL sM, dL, dM]⟩
 
+/-- If `DerivU SF L` and `DerivU SG M`, then `fun F g => M g * L F` obeys the bilinear product
+rule on the classes `SF` and `SG`. -/
 theorem DerivB.mulU' {SF SG : PhaseFn → Prop} {L M : PhaseFn → PhaseFn}
     (hL : DerivU SF L) (hM : DerivU SG M) : DerivB SF SG fun F g => M g * L F := by
   intro F g hF hg
@@ -617,9 +644,12 @@ theorem DerivB.mulU' {SF SG : PhaseFn → Prop} {L M : PhaseFn → PhaseFn}
   exact ⟨sm_mul sM sL, fun u => by
     rw [dd_mul sM sL, dL, dM]; funext X V; simp only [Pi.add_apply, Pi.mul_apply]; ring⟩
 
+/-- The identity operator satisfies the unary differentiation rule. -/
 theorem DerivU.id {S : PhaseFn → Prop} (hS : ∀ F, S F → Sm F) : DerivU S fun F => F :=
   fun F hF => ⟨hS F hF, fun _ => rfl⟩
 
+/-- A fixed directional derivative satisfies the unary differentiation rule on the indicated
+smooth class. -/
 theorem DerivU.dd {S : PhaseFn → Prop} (hS : ∀ F, S F → Sm F) (w : Vel 3 × Vel 3) :
     DerivU S (dd w) :=
   fun F hF => ⟨(hS F hF).deriv w, fun u => dd_comm (hS F hF) u w⟩

@@ -106,12 +106,15 @@ theorem eLpNorm_convolution_schwartz_le (K : 𝓢(V, ℂ)) {h : V → ℂ} (hh :
   exact YoungConvolution.eLpNorm_convolution_mulC_le_one_left volume
     K.continuous.aestronglyMeasurable hh.1 Fact.out
 
+/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `(K : V → ℂ)
+⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h` belongs to $L^{r}$ with respect to `volume`. -/
 theorem memLp_convolution_schwartz (K : 𝓢(V, ℂ)) {h : V → ℂ} (hh : MemLp h r volume) :
     MemLp ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) r volume :=
   YoungConvolution.memLp_convolution_mulC volume le_rfl Fact.out (by rw [inv_one, add_comm])
     (K.memLp 1 volume) hh
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `χ.lowSchwartz N` expands as the sum `∑ j ∈ Finset.range (N + 1), χ.blockSchwartz j`. -/
 theorem lowSchwartz_eq_sum (N : ℕ) :
     χ.lowSchwartz N = ∑ j ∈ Finset.range (N + 1), χ.blockSchwartz j := by
   ext ξ
@@ -204,19 +207,27 @@ theorem eLpNorm_lowFn_sub_le {h : V → ℂ} (hh : MemLp h p volume) (N : ℕ) :
   congr 2
   rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
 
+/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `χ.blockFn j h` belongs to $L^{r}$
+with respect to `volume`. -/
 theorem memLp_blockFn (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     MemLp (χ.blockFn j h) r volume :=
   memLp_convolution_schwartz _ hh
 
+/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `χ.lowFn N h` belongs to $L^{r}$ with
+respect to `volume`. -/
 theorem memLp_lowFn (N : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     MemLp (χ.lowFn N h) r volume :=
   memLp_convolution_schwartz _ hh
 
+/-- If `h` belongs to $L^{r}$ with respect to `volume`, then the $L^{r}$ seminorm of `χ.blockFn j
+h` for `volume` is bounded above by `χ.blockConst * eLpNorm h r volume`. -/
 theorem eLpNorm_blockFn_le (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
     eLpNorm (χ.blockFn j h) r volume ≤ χ.blockConst * eLpNorm h r volume :=
   (eLpNorm_convolution_schwartz_le _ hh).trans
     (mul_le_mul_left (χ.eLpNorm_fourierInv_blockSchwartz_le j) _)
 
+/-- If `h` belongs to $L^{p}$ with respect to `volume`, then `χ.blockOp j (ofFun p hh)` equals
+`ofFun p (χ.memLp_blockFn j hh)`. -/
 theorem blockOp_ofFun (j : ℕ) {h : V → ℂ} (hh : MemLp h p volume) :
     χ.blockOp j (ofFun p hh) = ofFun p (χ.memLp_blockFn j hh) := by
   have hconv : χ.kernel j ⋆[ContinuousLinearMap.mul ℂ ℂ, volume]
@@ -230,11 +241,15 @@ theorem blockOp_ofFun (j : ℕ) {h : V → ℂ} (hh : MemLp h p volume) :
   congr 1
   exact MemLp.toLp_congr _ _ (by rw [← kernel, hconv])
 
+/-- If `h` belongs to $L^{p}$ with respect to `volume`, then `distLpNorm p (χ.blockOp j (ofFun p
+hh))` equals the $L^{p}$ seminorm of `χ.blockFn j h` for `volume`. -/
 theorem distLpNorm_blockOp_ofFun (j : ℕ) {h : V → ℂ} (hh : MemLp h p volume) :
     distLpNorm p (χ.blockOp j (ofFun p hh)) = eLpNorm (χ.blockFn j h) p volume := by
   rw [blockOp_ofFun, ofFun, distLpNorm_coe, Lp.enorm_def,
     eLpNorm_congr_ae (χ.memLp_blockFn j hh).coeFn_toLp]
 
+/-- If `h` belongs to $L^{r}$ with respect to `volume`, then `∑ j` belongs to `Finset.range (N +
+1), χ.blockFn j h x = χ.lowFn N h x`. -/
 theorem sum_range_blockFn (N : ℕ) {h : V → ℂ} (hh : MemLp h r volume) (x : V) :
     ∑ j ∈ Finset.range (N + 1), χ.blockFn j h x = χ.lowFn N h x := by
   simp only [blockFn, kernel]

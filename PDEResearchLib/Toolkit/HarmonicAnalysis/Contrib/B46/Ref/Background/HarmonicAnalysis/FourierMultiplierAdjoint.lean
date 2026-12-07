@@ -34,6 +34,7 @@ def mul (s₁ s₂ : BoundedSymbol V) : BoundedSymbol V where
     exact mul_le_mul (s₁.norm_le x) (s₂.norm_le x) (norm_nonneg _)
       ((norm_nonneg _).trans (s₁.norm_le x))
 
+/-- `(s₁.mul s₂).m x` equals `s₁.m x * s₂.m x`. -/
 @[simp] lemma mul_m (s₁ s₂ : BoundedSymbol V) (x : V) : (s₁.mul s₂).m x = s₁.m x * s₂.m x := rfl
 
 end BoundedSymbol

@@ -13,6 +13,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 /-- The perturbation as a velocity function, taken from the zeroth entry of its jet. -/

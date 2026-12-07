@@ -11,12 +11,20 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The real Euclidean space of dimension `3`. -/
 local notation "V" => EuclideanSpace ℝ (Fin 3)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
 
+/-- If `0 ≤ s`, then `(BesselPotentialSpace.toL2 ℂ hs (J s w φ).val.toBessel : V → ℂ)` agrees with
+the map `fun x => (bracket x ^ w * φ x : ℝ)` almost everywhere with respect to `volume`. -/
 theorem weightedVelocityProfile_ofSchwartz (s w : ℝ) (hs : 0 ≤ s) (φ : S) :
     (BesselPotentialSpace.toL2 ℂ hs (J s w φ).val.toBessel : V → ℂ) =ᵐ[volume]
       fun x => (bracket x ^ w * φ x : ℝ) := by
@@ -34,11 +42,14 @@ theorem weightedVelocityProfile_ofSchwartz (s w : ℝ) (hs : 0 ≤ s) (φ : S) :
   simpa only [z, SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply,
     weightedSchwartzCLM_apply] using hx
 
+/-- `bracket x ^ w * weightedSchwartzCLM (-w) φ x` equals `φ x`. -/
 private theorem weightedSchwartz_apply_negWeight (w : ℝ) (φ : S) (x : V) :
     bracket x ^ w * weightedSchwartzCLM (-w) φ x = φ x := by
   rw [weightedSchwartzCLM_apply, ← mul_assoc, ← Real.rpow_add (bracket_pos _), add_neg_cancel,
     Real.rpow_zero, one_mul]
 
+/-- Assume `∀ n, 0 < ε n`, `ε` converges to `0` at infinity, and `q` converges to `r` at infinity.
+Then the map `fun n => smoothPosPart (ε n) (q n)` converges to `max r 0` at infinity. -/
 private theorem tendsto_smoothPosPart_of_tendsto {q ε : ℕ → ℝ} {r : ℝ}
     (hε : ∀ n, 0 < ε n) (hεt : Tendsto ε atTop (𝓝 0)) (hq : Tendsto q atTop (𝓝 r)) :
     Tendsto (fun n => smoothPosPart (ε n) (q n)) atTop (𝓝 (max r 0)) := by
@@ -49,6 +60,8 @@ private theorem tendsto_smoothPosPart_of_tendsto {q ε : ℕ → ℝ} {r : ℝ}
     · simpa only [mul_zero] using hεt.const_mul 2
   simpa only [sub_add_cancel, zero_add] using he.add hqt
 
+/-- The weighted Schwartz profiles converge to the real representative in the
+fractional-difference seminorm. -/
 private theorem weighted_profiles_converge_to_real_part {s w : ℝ}
     (hs₀ : 0 < s) (hs : s < 1) (U : Hᵣ s w) (F : V → ℝ)
     (hF : MemLp F 2 volume) (hRep : (BesselPotentialSpace.toL2 ℂ hs₀.le U.val.toBessel : V → ℂ)
@@ -80,6 +93,8 @@ private theorem weighted_profiles_converge_to_real_part {s w : ℝ}
 
 set_option maxHeartbeats 450000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Smooth approximations of the positive parts converge to the positive part of the limiting
+profile in the indicated velocity seminorms. -/
 private theorem limits_of_smoothPosPart_profiles {s : ℝ} {f : ℕ → V → ℝ} {F : V → ℝ}
     {ε : ℕ → ℝ} (hε : ∀ n, 0 < ε n) (hεt : Tendsto ε atTop (𝓝 0))
     (hf : ∀ n, AEStronglyMeasurable (f n) volume) (hF : MemLp F 2 volume)
@@ -107,6 +122,8 @@ private theorem limits_of_smoothPosPart_profiles {s : ℝ} {f : ℕ → V → �
       hp hq hpoint hf hF.1 hFs hS
 
 set_option maxHeartbeats 480000 in
+/-- The positive velocity part has a weighted Sobolev representative whose weighted $L^2$
+realization is the positive part of the limiting profile. -/
 private theorem exists_smooth_positive_velocity_limit {s w : ℝ}
     (hs₀ : 0 < s) (hs : s < 1) {f : ℕ → S} {F : V → ℝ} {ε : ℕ → ℝ}
     (hε : ∀ n, 0 < ε n) (hεt : Tendsto ε atTop (𝓝 0))

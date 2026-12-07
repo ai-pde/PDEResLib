@@ -757,7 +757,11 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 Reuse rationale: ported reference infrastructure (`PDE/Equations/Elliptic/GalerkinPoisson.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 structure IsGalerkinApprox (f : Lp ℝ 2 (μU d U)) (w : ℕ → H1U0 d U hU) (m : ℕ)
     (um : H1U0 d U hU) : Prop where
+  /-- There exists `dcoef : Fin m → ℝ` such that `um` expands as the sum `∑ k : Fin m, dcoef k • w
+  k`. -/
   mem_span : ∃ dcoef : Fin m → ℝ, um = ∑ k : Fin m, dcoef k • w k
+  /-- For every `k : Fin m`, `dirichletForm um.val (w k).val` equals `⟪f, WkpU.toLp (w k).val⟫_ℝ`.
+  -/
   galerkin_eq : ∀ k : Fin m, dirichletForm um.val (w k).val = ⟪f, WkpU.toLp (w k).val⟫_ℝ
 
 /-- `a(u, Σ cₖ vₖ) = Σ cₖ a(u, vₖ)`.
@@ -1116,10 +1120,18 @@ equation `u_t = Δu`, continuity of `u` on `closure Ω × [0, T]` and of the Lap
 on `closure Ω × (0, T]`.
 Reuse rationale: ported reference infrastructure (`PDE/Equations/Parabolic/EnergyDecayFinite.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 structure IsDirichletHeatSolutionIcc (Ω O : Set (EN m)) (T : ℝ) (u : EN m → ℝ → ℝ) : Prop where
+  /-- For every `t ∈ Ioc 0 T`, the map `fun y => u y t` is twice continuously differentiable on
+  `O`. -/
   slice : ∀ t ∈ Ioc 0 T, ContDiffOn ℝ 2 (fun y => u y t) O
+  /-- For every `x ∈ frontier Ω`, for every `t ∈ Ioc 0 T`, `u x t` vanishes. -/
   bc : ∀ x ∈ frontier Ω, ∀ t ∈ Ioc 0 T, u x t = 0
+  /-- For every `x ∈ Ω`, for every `t ∈ Ioc 0 T`, the derivative of `u x` at `t` is `laplacian
+  (fun y => u y t) x`. -/
   heat : ∀ x ∈ Ω, ∀ t ∈ Ioc 0 T, HasDerivAt (u x) (laplacian (fun y => u y t) x) t
+  /-- `(fun p : EN m × ℝ => u p.1 p.2)` is continuous on `closure Ω ×ˢ Icc 0 T`. -/
   cont : ContinuousOn (fun p : EN m × ℝ => u p.1 p.2) (closure Ω ×ˢ Icc 0 T)
+  /-- `(fun p : EN m × ℝ => laplacian (fun y => u y p.2) p.1)` is continuous on `closure Ω ×ˢ Ioc
+  0 T`. -/
   lap_cont : ContinuousOn (fun p : EN m × ℝ => laplacian (fun y => u y p.2) p.1)
     (closure Ω ×ˢ Ioc 0 T)
 
@@ -1393,9 +1405,13 @@ variable {ι : Type*} {φ : ι → α → ℝ}
 `∫ φ i φ j dμ = δᵢⱼ`, and the only `g ∈ L²(μ)` orthogonal to every `φ i` is `g = 0` a.e.
 Reuse rationale: ported reference infrastructure (`PDE/Background/FunctionalAnalysis/L2OrthonormalCompleteSystem.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 structure IsOrthonormalComplete (μ : Measure α) (φ : ι → α → ℝ) : Prop where
+  /-- For every `i`, `φ i` belongs to $L^2$ with respect to `μ`. -/
   memLp : ∀ i, MemLp (φ i) 2 μ
+  /-- For every `i`, `∫ x, φ i x * φ i x ∂μ` equals one. -/
   norm_sq : ∀ i, ∫ x, φ i x * φ i x ∂μ = 1
+  /-- For every `i j`, if `i` differs from `j`, then `∫ x, φ i x * φ j x ∂μ` vanishes. -/
   orth : ∀ i j, i ≠ j → ∫ x, φ i x * φ j x ∂μ = 0
+  /-- A real $L^2$ function orthogonal to every `φ i` vanishes almost everywhere. -/
   complete : ∀ g : α → ℝ, MemLp g 2 μ → (∀ i, ∫ x, g x * φ i x ∂μ = 0) → g =ᵐ[μ] 0
 
 namespace IsOrthonormalComplete
@@ -1532,6 +1548,7 @@ open Classical in
 noncomputable def truncOpen (U : Set (Fin d → ℝ)) (c : (Fin d → ℝ) → ℝ) : (Fin d → ℝ) → ℝ :=
   fun x => if x ∈ U then c x else 0
 
+/-- If `a` is continuous on `closure U`, then `truncClosure U a` is measurable. -/
 theorem measurable_truncClosure {a : (Fin d → ℝ) → ℝ} (ha : ContinuousOn a (closure U)) :
     Measurable (truncClosure U a) := by
   classical
@@ -1541,6 +1558,7 @@ theorem measurable_truncClosure {a : (Fin d → ℝ) → ℝ} (ha : ContinuousOn
   funext x
   simp [truncClosure, Set.piecewise]
 
+/-- If `U` is open and `c` is measurable, then `truncOpen U c` is measurable. -/
 theorem measurable_truncOpen (hU : IsOpen U) {c : (Fin d → ℝ) → ℝ} (hc : Measurable c) :
     Measurable (truncOpen U c) := by
   classical

@@ -192,9 +192,11 @@ namespace FourierMultiplierL2
 structure BoundedSymbol (V : Type*) [MeasurableSpace V] where
   /-- The symbol. -/
   m : V → ℂ
+  /-- `m` is measurable. -/
   measurable : Measurable m
   /-- A uniform bound. -/
   bound : ℝ
+  /-- For every `x`, the norm of `m x` is bounded above by `bound`. -/
   norm_le : ∀ x, ‖m x‖ ≤ bound
 namespace BoundedSymbol
 section basic
@@ -255,11 +257,13 @@ set_option linter.unusedSectionVars false
 namespace RadialFourierRef
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
+/-- `A θ` belongs to `sphere (0 : V) 1`. -/
 theorem apply_mem_sphere (A : V ≃ₗᵢ[ℝ] V) (θ : sphere (0 : V) 1) : A θ ∈ sphere (0 : V) 1 := by
   rw [mem_sphere_zero_iff_norm, A.norm_map]; exact mem_sphere_zero_iff_norm.1 θ.2
 /-- The restriction of a linear isometry to the unit sphere, as a map of the sphere. -/
 def sphereMap (A : V ≃ₗᵢ[ℝ] V) (θ : sphere (0 : V) 1) : sphere (0 : V) 1 :=
   ⟨A θ, apply_mem_sphere A θ⟩
+/-- `sphereMap A` is continuous. -/
 theorem continuous_sphereMap (A : V ≃ₗᵢ[ℝ] V) : Continuous (sphereMap A) :=
   (A.continuous.comp continuous_subtype_val).subtype_mk _
 /-- The restriction of a linear isometry to the unit sphere, as a measurable equivalence. -/
@@ -270,6 +274,7 @@ def sphereEquiv (A : V ≃ₗᵢ[ℝ] V) : sphere (0 : V) 1 ≃ᵐ sphere (0 : V
   right_inv θ := Subtype.ext (A.apply_symm_apply θ)
   measurable_toFun := (continuous_sphereMap A).measurable
   measurable_invFun := (continuous_sphereMap A.symm).measurable
+/-- `((sphereEquiv A θ : sphere (0 : V) 1) : V)` equals `A θ`. -/
 @[simp] theorem sphereEquiv_apply_coe (A : V ≃ₗᵢ[ℝ] V) (θ : sphere (0 : V) 1) :
     ((sphereEquiv A θ : sphere (0 : V) 1) : V) = A θ := rfl
 /-- The surface measure `σ = volume.toSphere` is invariant under linear isometries. -/
@@ -297,6 +302,8 @@ theorem measurePreserving_sphereEquiv (A : V ≃ₗᵢ[ℝ] V) :
     · show t • A.symm (θ' : V) = x
       have hx' : t • (θ' : V) = A x := hx
       rw [← A.symm_apply_apply x, ← hx', map_smul]
+/-- `∫ θ, g (sphereEquiv A θ) ∂(volume : Measure V).toSphere` is the integral `∫ θ, g θ ∂(volume :
+Measure V).toSphere`. -/
 theorem integral_sphereEquiv {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     (A : V ≃ₗᵢ[ℝ] V) (g : sphere (0 : V) 1 → G) :
     ∫ θ, g (sphereEquiv A θ) ∂(volume : Measure V).toSphere =
@@ -309,6 +316,7 @@ theorem apply_eq_of_norm_eq {G : Type*} (f : V → G) (hf : ∀ (A : V ≃ₗᵢ
 /-- `sphereChar ω = ∫_S 𝐞(⟪θ, ω⟫) dσ(θ)`. -/
 def sphereChar (ω : V) : ℂ :=
   ∫ θ : sphere (0 : V) 1, ((𝐞 ⟪(θ : V), ω⟫ : Circle) : ℂ) ∂(volume : Measure V).toSphere
+/-- `sphereChar (A ω)` equals `sphereChar ω`. -/
 theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
     sphereChar (A ω) = sphereChar ω := by
   unfold sphereChar
@@ -316,8 +324,10 @@ theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
   congr 1
   funext θ
   rw [sphereEquiv_apply_coe, A.inner_map_map]
+/-- The norm of `ρ • (u : V)` equals the absolute value of `ρ`. -/
 theorem norm_smul_sphere (u : sphere (0 : V) 1) (ρ : ℝ) : ‖ρ • (u : V)‖ = |ρ| := by
   rw [norm_smul, mem_sphere_zero_iff_norm.1 u.2, mul_one, Real.norm_eq_abs]
+/-- `sphereChar (ρ • (u : V))` equals `sphereChar (ρ • (u₀ : V))`. -/
 theorem sphereChar_smul_eq (u u₀ : sphere (0 : V) 1) (ρ : ℝ) :
     sphereChar (ρ • (u : V)) = sphereChar (ρ • (u₀ : V)) :=
   apply_eq_of_norm_eq _ sphereChar_linearIsometryEquiv
@@ -371,6 +381,7 @@ open Heat
 isometry (Mathlib's `Submodule.reflection` in the orthogonal complement of `e_i`). -/
 noncomputable def coordReflection {n : ℕ} (i : Fin n) : E n ≃ₗᵢ[ℝ] E n :=
   (ℝ ∙ (EuclideanSpace.single i (1 : ℝ)))ᗮ.reflection
+/-- `coordReflection i p` equals `p - (2 * p i) • EuclideanSpace.single i (1 : ℝ)`. -/
 theorem coordReflection_apply {n : ℕ} (i : Fin n) (p : E n) :
     coordReflection i p = p - (2 * p i) • EuclideanSpace.single i (1 : ℝ) := by
   have he : ‖(EuclideanSpace.single i (1 : ℝ) : E n)‖ = 1 := by simp [PiLp.norm_single]
@@ -380,11 +391,13 @@ theorem coordReflection_apply {n : ℕ} (i : Fin n) (p : E n) :
   simp only [RCLike.conj_to_real, one_mul]
   rw [two_nsmul, two_mul, add_smul, sub_eq_add_neg, neg_add, ← add_smul]
   abel
+/-- `coordReflection i p i` equals `-(p i)`. -/
 @[simp] theorem coordReflection_apply_same {n : ℕ} (i : Fin n) (p : E n) :
     coordReflection i p i = -(p i) := by
   rw [coordReflection_apply]
   simp
   ring
+/-- If `j ≠ i`, then `coordReflection i p j` equals `p j`. -/
 @[simp] theorem coordReflection_apply_of_ne {n : ℕ} {i j : Fin n} (h : j ≠ i) (p : E n) :
     coordReflection i p j = p j := by
   rw [coordReflection_apply]
@@ -407,9 +420,13 @@ open _root_.Library.AnnularCutoff
 variable {n : ℕ} {η : ℝ → ℝ}
 /-- The radial profile of the cutoff: `Ψ_ε(w) = cutoffProfile η ε ‖w‖`. -/
 def cutoffProfile (η : ℝ → ℝ) (ε t : ℝ) : ℂ := ((η (t / ε) * η (1 / (ε * t)) : ℝ) : ℂ)
+/-- `(fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w : ℝ) : ℂ))` is given pointwise by `fun w
+=> cutoffProfile η ε ‖w‖`. -/
 theorem ofReal_cutoff_eq (ε : ℝ) :
     (fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w : ℝ) : ℂ)) =
       fun w => cutoffProfile η ε ‖w‖ := rfl
+/-- `(fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w * g w : ℝ) : ℂ))` is given pointwise by
+`fun w => cutoffProfile η ε ‖w‖ * ((g w : ℝ) : ℂ)`. -/
 theorem ofReal_cutoff_mul_eq (ε : ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ) :
     (fun w : EuclideanSpace ℝ (Fin n) => ((cutoff η ε w * g w : ℝ) : ℂ)) =
       fun w => cutoffProfile η ε ‖w‖ * ((g w : ℝ) : ℂ) := by

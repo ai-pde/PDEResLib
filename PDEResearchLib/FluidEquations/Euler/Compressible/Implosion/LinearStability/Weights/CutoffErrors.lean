@@ -35,6 +35,9 @@ theorem EU_eq_zero_of_lt {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {R0 : ℝ} 
 
 /-! #### Symbol bounds for `1/C̄_s`, `∇C̄_s`, `∇·Ū` -/
 
+/-- Assume the Fréchet derivative of `f` satisfies the pointwise symbol bounds at `X` with
+amplitude `A` and constants `K`. Then the gradient of `f` satisfies the pointwise symbol bounds at
+`X` with amplitude `A` and constants `K`. -/
 theorem SymbAt.gradient {f : R3 → ℝ} {K : ℕ → ℝ} {A : ℝ} {X : R3}
     (h : SymbAt (fderiv ℝ f) K A X) : SymbAt (gradient f) K A X := fun i => by
   have := LinearIsometryEquiv.norm_iteratedFDeriv_comp_left
@@ -47,9 +50,11 @@ def divL : (R3 →L[ℝ] R3) →L[ℝ] ℝ :=
   ∑ i : Fin 3, (EuclideanSpace.proj i : R3 →L[ℝ] ℝ).comp
     (ContinuousLinearMap.apply ℝ R3 (EuclideanSpace.single i 1))
 
+/-- `div3 F` is given pointwise by `fun X => divL (fderiv ℝ F X)`. -/
 theorem div3_eq (F : R3 → R3) : div3 F = fun X => divL (fderiv ℝ F X) := by
   funext X; simp [div3, divL]
 
+/-- If `f` is smooth, then the Fréchet derivative of `f` is smooth. -/
 theorem contDiff_fderiv' {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : R3 → F}
     (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (fderiv ℝ f) :=
   hf.fderiv_right (m := ∞) le_rfl
@@ -106,10 +111,14 @@ theorem exists_symb_inv_h {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
           · exact hKCs0 i
       _ = KCs i * (bracket X)⁻¹ ^ i := by ring
 
+/-- If `f` satisfies the pointwise symbol bounds at `X` with amplitude `A` and constants `K` and
+`A = B`, then `f` satisfies the pointwise symbol bounds at `X` with amplitude `B` and constants
+`K`. -/
 theorem SymbAt.congr_A {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f : R3 → F}
     {K : ℕ → ℝ} {A B : ℝ} {X : R3} (h : SymbAt f K A X) (e : A = B) : SymbAt f K B X :=
   e ▸ h
 
+/-- If `f` is smooth, then the gradient of `f` is smooth. -/
 theorem contDiff_gradient' {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (gradient f) := by
   change ContDiff ℝ ∞ fun x => (InnerProductSpace.toDual ℝ R3).symm (fderiv ℝ f x)
   exact (InnerProductSpace.toDual ℝ R3).symm.toContinuousLinearEquiv.contDiff.comp

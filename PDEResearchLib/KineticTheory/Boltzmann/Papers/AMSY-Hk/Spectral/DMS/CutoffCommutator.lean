@@ -51,7 +51,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel 3 => Real.sqrt (stdMaxwellian 3 v)
 
 /-! ### The forward symmetrization -/
@@ -65,10 +67,13 @@ def forwardPowerKernel (K : CollisionKernel 3) (γ : ℝ) : CollisionKernel 3 wh
   ang_nonneg t :=
     Set.indicator_nonneg (fun t _ => add_nonneg (K.ang_nonneg t) (K.ang_nonneg _)) t
 
+/-- `(forwardPowerKernel K γ).ang t` is bounded above by `K.ang t + K.ang (-t)`. -/
 theorem forwardPowerKernel_ang_le (K : CollisionKernel 3) (γ t : ℝ) :
     (forwardPowerKernel K γ).ang t ≤ K.ang t + K.ang (-t) :=
   Set.indicator_le_self' (fun t _ => add_nonneg (K.ang_nonneg t) (K.ang_nonneg _)) t
 
+/-- `K.ang t` is bounded above by `(forwardPowerKernel K γ).ang t + (forwardPowerKernel K γ).ang
+(-t)`. -/
 theorem ang_le_forwardPowerKernel (K : CollisionKernel 3) (γ t : ℝ) :
     K.ang t ≤ (forwardPowerKernel K γ).ang t + (forwardPowerKernel K γ).ang (-t) := by
   change K.ang t ≤ (Ici (0 : ℝ)).indicator (fun t => K.ang t + K.ang (-t)) t +
@@ -81,14 +86,17 @@ theorem ang_le_forwardPowerKernel (K : CollisionKernel 3) (γ t : ℝ) :
       indicator_of_mem (mem_Ici.2 (by linarith)), neg_neg]
     linarith [K.ang_nonneg (-t)]
 
+/-- If `K.ang` is measurable, then `(forwardPowerKernel K γ).ang` is measurable. -/
 theorem measurable_forwardPowerKernel_ang {K : CollisionKernel 3} (hb : Measurable K.ang)
     (γ : ℝ) : Measurable (forwardPowerKernel K γ).ang :=
   (hb.add (hb.comp measurable_neg)).indicator measurableSet_Ici
 
+/-- `(forwardPowerKernel K γ).kin` is measurable. -/
 theorem measurable_forwardPowerKernel_kin (K : CollisionKernel 3) (γ : ℝ) :
     Measurable (forwardPowerKernel K γ).kin :=
   (continuous_abs : Continuous fun r : ℝ => |r|).measurable.pow_const γ
 
+/-- `forwardPowerKernel K γ` is forward supported. -/
 theorem isForwardSupported_forwardPowerKernel (K : CollisionKernel 3) (γ : ℝ) :
     IsForwardSupported (forwardPowerKernel K γ) := by
   intro θ hθ
@@ -171,6 +179,8 @@ theorem hasAngularTailBound_forwardPowerKernel {K : CollisionKernel 3} {s γ : �
 /-- Exchange of the incoming velocities at fixed `σ`. -/
 private def swapIncoming : Z → Z := Prod.map Prod.swap id
 
+/-- `swapIncoming` pushes `((volume : Measure (Vel 3)).prod volume).prod (sphereMeasure 3)`
+forward to `((volume : Measure (Vel 3)).prod volume).prod (sphereMeasure 3)`. -/
 private theorem measurePreserving_swapIncoming :
     MeasurePreserving swapIncoming
       (((volume : Measure (Vel 3)).prod volume).prod (sphereMeasure 3))
@@ -217,6 +227,7 @@ private theorem lintegral_collisionMeasure_le_two_mul_of_ang_le {K J : Collision
     _ = 2 * ∫⁻ x, (ρ K * F) x ∂μ₀ := by
         rw [measurePreserving_swapIncoming.lintegral_comp (hKm.mul hF), two_mul]
 
+/-- `linearizedDifference g (swapIncoming x)` equals `linearizedDifference g x`. -/
 private theorem linearizedDifference_swapIncoming (g : Vel 3 → ℝ) (x : Z) :
     linearizedDifference g (swapIncoming x) = linearizedDifference g x := by
   obtain ⟨⟨v, w⟩, σ⟩ := x
@@ -227,6 +238,7 @@ private theorem linearizedDifference_swapIncoming (g : Vel 3 → ℝ) (x : Z) :
   simp only [linearizedDifference, collisionPair, swapIncoming, Prod.map, Prod.swap, id, e1, e2]
   ring
 
+/-- If `g` is measurable, then `linearizedDifference g` is measurable. -/
 private theorem measurable_linearizedDifference {g : Vel 3 → ℝ} (hg : Measurable g) :
     Measurable (linearizedDifference g) := by
   have hP := (continuous_collisionPair (d := 3)).measurable
@@ -417,6 +429,7 @@ theorem particleDirichletForm_mul_le (K : CollisionKernel 3) {χ g : Vel 3 → �
           ∫⁻ x, E x ∂K.collisionMeasure := by
         rw [hhalf, one_mul, one_mul, ← mul_assoc, mul_comm 2, hhalf, one_mul]
 
+/-- If `0 ≤ t` and `0 < b`, then `t ^ a * t ^ b` is bounded above by `t ^ (a + b)`. -/
 private theorem rpow_mul_rpow_le_rpow_add {t a b : ℝ} (ht : 0 ≤ t) (hb : 0 < b) :
     t ^ a * t ^ b ≤ t ^ (a + b) := by
   rcases ht.eq_or_lt with rfl | ht
@@ -424,6 +437,7 @@ private theorem rpow_mul_rpow_le_rpow_add {t a b : ℝ} (ht : 0 ≤ t) (hb : 0 <
     exact Real.rpow_nonneg le_rfl _
   · rw [Real.rpow_add ht]
 
+/-- The norm of `postVel v w σ - v` equals the norm of `postVelStar (v - w) 0 σ`. -/
 private theorem norm_postVel_sub (v w σ : Vel 3) :
     ‖postVel v w σ - v‖ = ‖postVelStar (v - w) 0 σ‖ := by
   have : postVel v w σ - v = -postVelStar (v - w) 0 σ := by

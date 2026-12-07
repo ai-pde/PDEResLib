@@ -9,6 +9,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- A vanishing approximation error under the stated norm domination implies convergence to zero
+in time $L^2$. -/
 theorem tendsto_eLpNorm_zero_of_vanishing_error
     {X : Type*} [MeasurableSpace X] {ν : Measure X}
     {a b : ℕ → X → ℝ} {c : X → ℝ} (hc : MemLp c 2 ν)

@@ -14,12 +14,19 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
 
 set_option maxHeartbeats 500000 in
+/-- If `∀ x, ‖L x‖ = ‖R x‖`, then the norm of `L.compLpL 2 μ u` equals the norm of `R.compLpL 2 μ
+u`. -/
 private theorem norm_phase_map_eq {E F G : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -34,6 +41,8 @@ private theorem norm_phase_map_eq {E F G : Type*}
   rw [hx, hy, h]
 
 set_option maxHeartbeats 500000 in
+/-- If `∀ x, ‖L (A x)‖ = ‖R x‖`, then the norm of `L.compLpL 2 μ (A.compLpL 2 μ u)` equals the
+norm of `R.compLpL 2 μ u`. -/
 private theorem norm_phase_map_comp_eq {E F G J : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -50,6 +59,8 @@ private theorem norm_phase_map_comp_eq {E F G J : Type*}
   rw [hx, hy, hz, h]
 
 set_option maxHeartbeats 500000 in
+/-- A complex mixed form estimate gives the corresponding bound on the real part of the integrated
+phase-space pairing. -/
 private theorem real_mixed_phase_bound_of_complex {E F E₁ F₁ L L₁ L₂ : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]

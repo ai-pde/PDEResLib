@@ -9,9 +9,12 @@ open scoped BigOperators Topology Classical
 open GeneralizedDivergenceStandalone
 
 
+/-- Three-dimensional real Euclidean space. -/
 abbrev E := EuclideanSpace ℝ (Fin 3)
 
 
+/-- The real linear isometry separating the last coordinate of three-dimensional Euclidean space
+from the first two. -/
 noncomputable def E_to_EN2 : E ≃ₗᵢ[ℝ] EN 2 :=
   LinearIsometryEquiv.ofSurjective
     { toFun := fun (x : E) =>
@@ -53,24 +56,35 @@ noncomputable def E_to_EN2 : E ≃ₗᵢ[ℝ] EN 2 :=
 -/
 
 
+/-- The field `n` is an outward unit normal of `s` in the split Euclidean coordinates. -/
 def IsOutwardUnitNormal (s : Set E) (n : E → E) : Prop :=
   IsOutwardNormal (E_to_EN2 '' s) (fun y => E_to_EN2 (n (E_to_EN2.symm y)))
 
 namespace PDEDomain
 
+/-- The boundary of `E_to_EN2 '' s` equals `E_to_EN2 '' frontier s`. -/
 lemma image_frontier (s : Set E) :
     frontier (E_to_EN2 '' s) = E_to_EN2 '' frontier s := by
   exact (E_to_EN2.toHomeomorph.image_frontier s).symm
 
+/-- If `s` is open, then `E_to_EN2 '' s` is open. -/
 lemma isOpen_image {s : Set E} (hs : IsOpen s) : IsOpen (E_to_EN2 '' s) := by
   exact E_to_EN2.toHomeomorph.isOpenMap s hs
 
 end PDEDomain
 
+/-- A set admitting an outward unit normal field continuous on its frontier. -/
 class HasDivergenceTheoremDomain (s : Set E) : Prop where
+  /-- There exists `n : E → E` such that `IsOutwardUnitNormal s n` and `n` is continuous on
+  `frontier s`. -/
   has_normal : ∃ n : E → E, IsOutwardUnitNormal s n ∧ ContinuousOn n (frontier s)
 
+/-- A connected open set with a continuous outward unit normal on its frontier and unique
+differentiability on its closure. -/
 class HasPDEDomain (s : Set E) extends HasDivergenceTheoremDomain s where
+  /-- `s` is open. -/
   is_open : IsOpen s
+  /-- `s` is connected. -/
   is_connected : IsConnected s
+  /-- Differentiation within the closure of the domain is unique. -/
   unique_diff : UniqueDiffOn ℝ (closure s)

@@ -52,6 +52,7 @@ def scaleEquiv (c : ℝ) (hc : c ≠ 0) : V ≃L[ℝ] V :=
   (LinearEquiv.smulOfNeZero ℝ V c hc).toContinuousLinearEquiv
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- If `c ≠ 0`, then `scaleEquiv c hc x` equals `c • x`. -/
 @[simp] lemma scaleEquiv_apply (c : ℝ) (hc : c ≠ 0) (x : V) : scaleEquiv c hc x = c • x := by
   simp [scaleEquiv]
 

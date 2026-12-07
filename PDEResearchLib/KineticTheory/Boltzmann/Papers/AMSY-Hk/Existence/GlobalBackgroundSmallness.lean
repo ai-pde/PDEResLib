@@ -14,6 +14,8 @@ set_option maxHeartbeats 950000
 set_option synthInstance.maxHeartbeats 150000
 set_option backward.isDefEq.respectTransparency false
 
+/-- For almost every `x` with respect to `μ`, the norm of `v x` is bounded above by the norm of
+`v`. -/
 private theorem ae_fibre_norm_le_essSup {E : Type*} [NormedAddCommGroup E]
     {μ : Measure Position} (v : Lp E ⊤ μ) :
     ∀ᵐ x ∂μ, ‖v x‖ ≤ ‖v‖ := by

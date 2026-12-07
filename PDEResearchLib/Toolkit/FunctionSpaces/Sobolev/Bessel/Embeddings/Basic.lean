@@ -76,6 +76,7 @@ theorem lintegral_one_add_norm_sq_rpow_neg_lt_top {s : ℝ}
   rw [← ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun ξ => by positivity)]
   exact ENNReal.ofReal_lt_top
 
+/-- If `(Module.finrank ℝ E : ℝ) < 2 * s`, then `sobolevEmbeddingConst E s` is finite. -/
 theorem sobolevEmbeddingConst_lt_top {s : ℝ} (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
     sobolevEmbeddingConst E s < ⊤ :=
   ENNReal.rpow_lt_top_of_nonneg (by norm_num) (lintegral_one_add_norm_sq_rpow_neg_lt_top hs).ne
@@ -172,6 +173,7 @@ theorem enorm_fourierInv_le (G : E → F) (x : E) : ‖𝓕⁻ G x‖ₑ ≤ ∫
   refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun ξ => ?_)
   rw [Circle.smul_def, enorm_smul, ← ofReal_norm, Circle.norm_coe, ENNReal.ofReal_one, one_mul]
 
+/-- The inverse Fourier transform of `G₁` equals the inverse Fourier transform of `G₂`. -/
 theorem fourierInv_congr_ae {G₁ G₂ : E → F} (h : G₁ =ᵐ[volume] G₂) : 𝓕⁻ G₁ = 𝓕⁻ G₂ := by
   funext x
   rw [Real.fourierInv_eq, Real.fourierInv_eq]
@@ -179,11 +181,14 @@ theorem fourierInv_congr_ae {G₁ G₂ : E → F} (h : G₁ =ᵐ[volume] G₂) :
   filter_upwards [h] with ξ hξ
   rw [hξ]
 
+/-- If `G₁` is integrable and `G₂` is integrable, then the inverse Fourier transform of `G₁ + G₂`
+equals `𝓕⁻ G₁ + 𝓕⁻ G₂`. -/
 theorem fourierInv_add_of_integrable {G₁ G₂ : E → F} (h₁ : Integrable G₁) (h₂ : Integrable G₂) :
     𝓕⁻ (G₁ + G₂) = 𝓕⁻ G₁ + 𝓕⁻ G₂ :=
   VectorFourier.fourierIntegral_add Real.continuous_fourierChar
     (by simp only [LinearMap.neg_apply, innerₗ_apply_apply]; fun_prop) h₁ h₂
 
+/-- The inverse Fourier transform of `c • G` equals `c • 𝓕⁻ G`. -/
 theorem fourierInv_const_smul (c : ℂ) (G : E → F) : 𝓕⁻ (c • G) = c • 𝓕⁻ G :=
   VectorFourier.fourierIntegral_const_smul _ _ _ _ _
 
@@ -242,6 +247,8 @@ theorem enorm_fourierInv_fourierRep_le (u : BesselPotentialSpace E F s 2) (x : E
     ‖𝓕⁻ (fourierRep u : E → F) x‖ₑ ≤ sobolevEmbeddingConst E s * ‖u‖ₑ :=
   (enorm_fourierInv_le _ x).trans (lintegral_enorm_fourierRep_le u)
 
+/-- If `(Module.finrank ℝ E : ℝ) < 2 * s`, then the norm of `𝓕⁻ (fourierRep u : E → F) x` is
+bounded above by `(sobolevEmbeddingConst E s).toReal * ‖u‖`. -/
 theorem norm_fourierInv_fourierRep_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (u : BesselPotentialSpace E F s 2) (x : E) :
     ‖𝓕⁻ (fourierRep u : E → F) x‖ ≤ (sobolevEmbeddingConst E s).toReal * ‖u‖ := by
@@ -316,6 +323,8 @@ def toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * s) :
     refine (BoundedContinuousFunction.norm_le (by positivity)).2 fun x => ?_
     exact norm_fourierInv_fourierRep_le hs u x
 
+/-- If `(Module.finrank ℝ E : ℝ) < 2 * s`, then `toZeroAtInfty F hs u x` equals `𝓕⁻ (fourierRep u
+: E → F) x`. -/
 theorem toZeroAtInfty_apply (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (u : BesselPotentialSpace E F s 2) (x : E) :
     toZeroAtInfty F hs u x = 𝓕⁻ (fourierRep u : E → F) x :=

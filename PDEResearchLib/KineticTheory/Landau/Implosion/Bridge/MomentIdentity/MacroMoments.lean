@@ -78,11 +78,13 @@ theorem polyGrowth_comp_affine {ψ : Vel 3 → ℝ} (hψ : PolyGrowth ψ) (c : �
     _ ≤ C * ((1 + |c|) * (1 + ‖U‖) * (1 + ‖V‖)) ^ k := by gcongr
     _ = _ := by rw [mul_pow, mul_assoc]
 
+/-- `fun w : Vel 3 => w j` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_apply (j : Fin 3) : PolyGrowth fun w : Vel 3 => w j :=
   ⟨(EuclideanSpace.proj j : Vel 3 →L[ℝ] ℝ).continuous, 1, 1, fun w => by
     rw [one_mul, pow_one]
     exact (PiLp.norm_apply_le w j).trans (by linarith [norm_nonneg w])⟩
 
+/-- `fun w : Vel 3 => ‖w‖ ^ 2 / 3` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_normSq_third : PolyGrowth fun w : Vel 3 => ‖w‖ ^ 2 / 3 := by
   have h := (PolyGrowth.id (d := 3)).norm.pow 2 |>.mul (PolyGrowth.const ((1 : ℝ) / 3))
   have e : (fun w : Vel 3 => ‖w‖ ^ 2 * (1 / 3)) = fun w => ‖w‖ ^ 2 / 3 := by

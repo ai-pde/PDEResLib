@@ -71,6 +71,7 @@ open scoped ContDiff
 def rpowSymbol (σ a : ℝ) (ξ : V) : ℂ := (((a + ‖ξ‖ ^ 2) ^ (σ / 2) : ℝ) : ℂ)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `0 < a`, then `rpowSymbol (V := V) σ a` is smooth. -/
 theorem contDiff_rpowSymbol (σ : ℝ) {a : ℝ} (ha : 0 < a) :
     ContDiff ℝ ∞ (rpowSymbol (V := V) σ a) :=
   Complex.ofRealCLM.contDiff.comp
@@ -82,10 +83,13 @@ def blockRpow (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) : 𝓢(V, ℂ) :=
     ((Complex.ofRealCLM.contDiff.comp (χ.contDiff_block j)).mul (contDiff_rpowSymbol σ ha))
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- If `0 < a`, then `χ.blockRpow σ ha j ξ` equals `(χ.block j ξ : ℂ) * rpowSymbol σ a ξ`. -/
 theorem blockRpow_apply (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) (ξ : V) :
     χ.blockRpow σ ha j ξ = (χ.block j ξ : ℂ) * rpowSymbol σ a ξ := rfl
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- If `0 < a`, then `(χ.blockRpow σ ha j : V → ℂ)` is given pointwise by `fun ξ =>
+(χ.blockSchwartz j : V → ℂ) ξ * rpowSymbol σ a ξ`. -/
 theorem coe_blockRpow (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) :
     (χ.blockRpow σ ha j : V → ℂ) = fun ξ => (χ.blockSchwartz j : V → ℂ) ξ * rpowSymbol σ a ξ :=
   rfl
@@ -94,6 +98,8 @@ theorem coe_blockRpow (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) :
 def besselBlockSchwartz (σ : ℝ) (j : ℕ) : 𝓢(V, ℂ) := χ.blockRpow σ one_pos j
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `χ.besselBlockSchwartz σ j ξ` equals `(χ.block j ξ : ℂ) * (((1 + ‖ξ‖ ^ 2) ^ (σ / 2) : ℝ) :
+ℂ)`. -/
 @[simp] theorem besselBlockSchwartz_apply (σ : ℝ) (j : ℕ) (ξ : V) :
     χ.besselBlockSchwartz σ j ξ = (χ.block j ξ : ℂ) * (((1 + ‖ξ‖ ^ 2) ^ (σ / 2) : ℝ) : ℂ) :=
   rfl
@@ -136,6 +142,8 @@ theorem exists_bound_iteratedFDeriv_normSq (n : ℕ) :
     _ ≤ max M 1 ^ i := le_self_pow₀ (le_max_right _ _) (by omega)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `1 ≤ i`, then `iteratedFDeriv ℝ i (fun η : V => a + ‖η‖ ^ 2) η` equals `iteratedFDeriv ℝ i
+(fun η : V => ‖η‖ ^ 2) η`. -/
 theorem iteratedFDeriv_const_add_normSq {a : ℝ} {i : ℕ} (hi : 1 ≤ i) (η : V) :
     iteratedFDeriv ℝ i (fun η : V => a + ‖η‖ ^ 2) η =
       iteratedFDeriv ℝ i (fun η : V => ‖η‖ ^ 2) η := by
@@ -341,6 +349,7 @@ def derivSymbol (m : V) (j : ℕ) : 𝓢(V, ℂ) :=
   SchwartzMap.smulLeftCLM ℂ (fun ξ => ((inner ℝ ξ m : ℝ) : ℂ)) (χ.blockSchwartz j)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The complex-valued inner product with a fixed real vector has temperate growth. -/
 theorem hasTemperateGrowth_inner (m : V) :
     (fun ξ : V => ((inner ℝ ξ m : ℝ) : ℂ)).HasTemperateGrowth := by
   fun_prop

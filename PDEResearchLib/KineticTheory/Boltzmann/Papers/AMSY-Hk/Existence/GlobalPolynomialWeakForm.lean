@@ -18,7 +18,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 /-- The two linear corrections in (S1) as a complex Fourier moment. -/
@@ -58,6 +60,8 @@ def PolynomialWeakEquation (K : CollisionKernel 3) (T : ℝ) (R : ℕ) (M : ℝ)
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Testing a mixed polynomial collision moment against a Schwartz time factor gives an integrable
+function on the time interval. -/
 private theorem integrable_polynomial_mixed_test {K : CollisionKernel 3} {s γ k T : ℝ}
     {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -79,6 +83,9 @@ private theorem integrable_polynomial_mixed_test {K : CollisionKernel 3} {s γ k
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `IsWeakSolution K T f₀ f`, then `fun t => ((deriv (η : ℝ → ℝ) t : ℝ) : ℂ) * (f t).moment n
+φ + (η t : ℂ) * ((f t).moment n (transportTest n φ) + collisionMoment K n φ (f t).density (f
+t).density)` is integrable on `Ioo 0 T`. -/
 private theorem integrable_full_polynomial_test {K : CollisionKernel 3} {k T : ℝ}
     {m₀ : ℝ≥0} {f : ℝ → WeightedJet 0 m₀ k} {f₀ : WeightedJet 0 m₀ k}
     (hf : IsWeakSolution K T f₀ f) (n : Modes) (φ : S) (η : 𝓢(ℝ, ℝ)) :
@@ -103,6 +110,9 @@ private theorem integrable_full_polynomial_test {K : CollisionKernel 3} {k T : �
   exact ((hm φ).mul_of_top_right hη'.ofReal).add
     (((hm (transportTest n φ)).add (hf.2.2 n φ).2.1).mul_of_top_right hη.ofReal)
 
+/-- Assume `a` is integrable on `Ioo 0 T`, `b` is integrable on `Ioo 0 T`, `c` is integrable on
+`Ioo 0 T`, `(∫ t in Ioo 0 T, a t) + v = 0`, `(∫ t in Ioo 0 T, b t) = 0`, and `∀ t, d t = b t - a t
++ c t`. Then `(∫ t in Ioo 0 T, d t)` equals `v + ∫ t in Ioo 0 T, c t`. -/
 private theorem split_polynomial_integral {T : ℝ} {a b c d : ℝ → ℂ} {v : ℂ}
     (ha : IntegrableOn a (Ioo 0 T)) (hb : IntegrableOn b (Ioo 0 T))
     (hc : IntegrableOn c (Ioo 0 T))
@@ -173,6 +183,8 @@ theorem polynomialWeakEquation_of_gaussian_tests {K : CollisionKernel 3}
   rw [hm, hm]
   linear_combination (η t : ℂ) * hcol
 
+/-- If `A` belongs to $L^2$ with respect to `ν`, then `A + (fun t => η t • C)` belongs to $L^2$
+with respect to `ν`. -/
 private theorem memLp_add_schwartz_smul {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {ν : Measure ℝ} [IsFiniteMeasure ν]
     {A : ℝ → E} (hA : MemLp A 2 ν) (η : 𝓢(ℝ, ℝ)) (C : E) :

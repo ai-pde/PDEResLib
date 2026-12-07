@@ -44,30 +44,52 @@ whose statement hides them): `K₀f = Σᵢ M⟨gᵢ, f⟩_{X⁰_η} hᵢ` with 
 (4.18) of `L_{E,s} − K` and `L_E − K` in `X^{2k}_η`, and (4.5a) in `X^{2k+2}_η` (same `ϖ`). -/
 structure CompactData {P : ImplodingProfile} {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) (k : ℕ)
     where
+  /-- Weight of the lower-order term in the macro inner product. -/
   ϖ : ℝ
+  /-- `ϖ` is positive. -/
   ϖ_pos : 0 < ϖ
+  /-- The radius controlling the support of the finite-rank correction fields. -/
   R : ℝ
+  /-- `R` is positive. -/
   R_pos : 0 < R
+  /-- The constant in the bounds for the corrected linearized operator. -/
   Cb : ℝ
+  /-- The number of radial tests in the finite-rank correction. -/
   N : ℕ
+  /-- The radial fields representing the correction functionals in the lower-order pairing. -/
   g : Fin N → radialTest
+  /-- If `Fin N`, then `radialTest`. -/
   h : Fin N → radialTest
+  /-- The multiplier of the finite sum of squared correction coefficients. -/
   M : ℝ
+  /-- `M` is nonnegative. -/
   M_nonneg : 0 ≤ M
+  /-- For every `i`, `(g i : R3 → St5)` is real-valued and `(h i : R3 → St5)` is real-valued and
+  the topological support of `(h i : R3 → St5)` is contained in `Metric.closedBall 0 (4 * R)`. -/
   real_supp : ∀ i, IsRealField (g i : R3 → St5) ∧ IsRealField (h i : R3 → St5) ∧
     tsupport (h i : R3 → St5) ⊆ Metric.closedBall 0 (4 * R)
+  /-- For every `i (W : radialTest)`, `xInner w.field η ϖ (2 * k) (h i : R3 → St5) W` equals
+  `l2Inner η (g i : R3 → St5) W`. -/
   ibp : ∀ i (W : radialTest),
     xInner w.field η ϖ (2 * k) (h i : R3 → St5) W = l2Inner η (g i : R3 → St5) W
+  /-- Subtracting the finite-rank correction gives a dissipative bound for the time-dependent
+  macro operator in the weighted energy. -/
   dissip : ∀ R0 s : ℝ, w.R01 ≤ R0 → 1 ≤ R0 → 0 ≤ s → ∀ W ∈ radialTest,
     RCLike.re (xInner w.field η ϖ (2 * k) (LEs P χ R0 s W) W) -
         M * ∑ i, ‖xInner w.field η ϖ (2 * k) (h i : R3 → St5) W‖ ^ 2 ≤
       -FluidEquations.CompressibleEuler.Implosion.LinearStability.lamEta P η *
         xNormSq w.field η ϖ (2 * k) W
+  /-- For every `W ∈ radialTest`, `RCLike.re (xInner w.field η ϖ (2 * k) (LE P W) W) - M * ∑ i,
+  ‖xInner w.field η ϖ (2 * k) (h i : R3 → St5) W‖ ^ 2` is bounded above by
+  `-FluidEquations.CompressibleEuler.Implosion.LinearStability.lamEta P η * xNormSq w.field η ϖ (2
+  * k) W`. -/
   dissip_LE : ∀ W ∈ radialTest,
     RCLike.re (xInner w.field η ϖ (2 * k) (LE P W) W) -
         M * ∑ i, ‖xInner w.field η ϖ (2 * k) (h i : R3 → St5) W‖ ^ 2 ≤
       -FluidEquations.CompressibleEuler.Implosion.LinearStability.lamEta P η *
         xNormSq w.field η ϖ (2 * k) W
+  /-- The top-order energy pairing is controlled by the energy norm and a local $L^2$ error in the
+  correction ball. -/
   top : ∀ R0 s : ℝ, w.R01 ≤ R0 → 1 ≤ R0 → 0 ≤ s → ∀ W ∈ radialTest,
     RCLike.re (xInner w.field η ϖ (2 * k + 2) (LEs P χ R0 s W) W) ≤
       -FluidEquations.CompressibleEuler.Implosion.LinearStability.lamEta P η *
@@ -136,12 +158,14 @@ def contMacro : Submodule ℝ MacroField where
 def pair0 (η : ℝ) (g : R3 → St5) (f : MacroField) : ℝ :=
   ∫ X, bracket X ^ η * RCLike.re (wInner (g X) (macroToSt5 f X))
 
+/-- `wInner` preserves addition in the second argument. -/
 theorem wInner_add_right (v u u' : St5) : wInner v (u + u') = wInner v u + wInner v u' := by
   simp only [wInner, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun c _ => ?_
   simp only [PiLp.add_apply]
   ring
 
+/-- The real part of `wInner v ((c : ℂ) • u)` equals `c * RCLike.re (wInner v u)`. -/
 theorem re_wInner_smul_right (v u : St5) (c : ℝ) :
     RCLike.re (wInner v ((c : ℂ) • u)) = c * RCLike.re (wInner v u) := by
   simp only [wInner, PiLp.smul_apply, smul_eq_mul, map_sum, Finset.mul_sum]
@@ -151,6 +175,8 @@ theorem re_wInner_smul_right (v u : St5) (c : ℝ) :
       (conj (v i) * u i)) by ring]
   simp
 
+/-- Assume `g` is continuous, `g` has compact support, and `f` is continuous. Then `fun X =>
+bracket X ^ η * RCLike.re (wInner (g X) (macroToSt5 f X))` is integrable. -/
 theorem integrable_pair0 (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSupport g)
     {f : MacroField} (hf : Continuous f) :
     Integrable fun X => bracket X ^ η * RCLike.re (wInner (g X) (macroToSt5 f X)) := by
@@ -190,6 +216,8 @@ def pair0Ext (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSu
     MacroField →ₗ[ℝ] ℝ :=
   Classical.choose (LinearMap.exists_extend (pair0L η hg hgc))
 
+/-- Assume `g` is continuous, `g` has compact support, and `f` is continuous. Then `pair0Ext η hg
+hgc f` equals `pair0 η g f`. -/
 theorem pair0Ext_apply (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : HasCompactSupport g)
     {f : MacroField} (hf : Continuous f) : pair0Ext η hg hgc f = pair0 η g f := by
   have := Classical.choose_spec (LinearMap.exists_extend (pair0L η hg hgc))
@@ -199,11 +227,14 @@ theorem pair0Ext_apply (η : ℝ) {g : R3 → St5} (hg : Continuous g) (hgc : Ha
 def finRankK (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) : MacroField →ₗ[ℝ] MacroField :=
   ∑ i, (M • pair0Ext η (g i).2.1.continuous (g i).2.2.1).smulRight (st5ToMacro (h i))
 
+/-- `finRankK η M g h f` expands as the sum `∑ i, (M * pair0Ext η (g i).2.1.continuous (g i).2.2.1
+f) • st5ToMacro (h i)`. -/
 theorem finRankK_apply (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) (f : MacroField) :
     finRankK η M g h f =
       ∑ i, (M * pair0Ext η (g i).2.1.continuous (g i).2.2.1 f) • st5ToMacro (h i) := by
   simp [finRankK]
 
+/-- The range of `finRankK η M g h` is finite dimensional over `ℝ`. -/
 theorem finRankK_finiteRank (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) :
     FiniteDimensional ℝ (LinearMap.range (finRankK η M g h)) := by
   have hle : LinearMap.range (finRankK η M g h) ≤
@@ -237,6 +268,7 @@ theorem finRankK_regular (η M : ℝ) {N : ℕ} (g h : Fin N → radialTest) (η
 
 /-! #### Cauchy–Schwarz for the `X⁰` pairing and Proposition 4.6 (c) -/
 
+/-- `wNormSq (embL a)` equals `⟪a.1, a.1⟫ + a.2.1 * a.2.1 + 3 / 2 * (a.2.2 * a.2.2)`. -/
 theorem wNormSq_embL (a : Vel 3 × ℝ × ℝ) :
     wNormSq (embL a) =
       ⟪a.1, a.1⟫ + a.2.1 * a.2.1 + 3 / 2 * (a.2.2 * a.2.2) := by
@@ -244,6 +276,7 @@ theorem wNormSq_embL (a : Vel 3 × ℝ × ℝ) :
   rw [wInner_embL] at h
   exact_mod_cast h.symm
 
+/-- `macroPair id id f f X` is nonnegative. -/
 theorem macroPair_self_nonneg (f : MacroField) (X : Vel 3) : 0 ≤ macroPair id id f f X := by
   simp only [macroPair, id]
   nlinarith [real_inner_self_nonneg (x := (f X).1), mul_self_nonneg (f X).2.1,

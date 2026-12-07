@@ -13,7 +13,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
 /-- The residual on a separated test of the inviscid frozen equation. -/
@@ -29,6 +31,7 @@ def viscousPhaseTestResidual {w : ℝ} (m₀ lam : ℝ) (n : Fin 3 → ℤ)
     (φ : S) (η : 𝓢(ℝ, ℝ)) (t : ℝ) (f : PhaseL2 0 w) : ℂ :=
   (2 * (η t : ℂ)) * phaseMomentCLM w n (viscosityTest m₀ lam φ) f
 
+/-- `(fun t : ℝ => (2 * η t) • M)` belongs to $L^2$ with respect to `ν`. -/
 private theorem memLp_schwartz_smul_const {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {ν : Measure ℝ} [IsFiniteMeasure ν] (η : 𝓢(ℝ, ℝ)) (M : E) :
     MemLp (fun t : ℝ => (2 * η t) • M) 2 ν := by
@@ -109,6 +112,7 @@ theorem frozen_test_eq_of_viscous_weakTendsto {K : CollisionKernel 3}
     (exists_L2_viscosity_functional m₀ lam n φ η) hκ hlim hweak
 
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
 /-- The separated tests of the frozen inviscid equation, including the
@@ -121,6 +125,8 @@ def FrozenWeakEquation (K : CollisionKernel 3) (T : ℝ) {k : ℝ} {m₀ : ℝ�
       (η 0 : ℂ) * u₀.moment n φ + ∫ t in Ioo 0 T, (η t : ℂ) *
         collisionMoment K n φ (g t).perturbation (fun _ => stdMaxwellian 3)
 
+/-- Combining the component identities recovers the full viscous weak test, including the
+Maxwellian source term. -/
 private theorem reassemble_viscous_test {K : CollisionKernel 3} {k T κ lam : ℝ} {m₀ : ℝ≥0}
     (g f : ℝ → WeightedJet 0 m₀ k) (f₀ : WeightedJet 0 m₀ k)
     (n : Λ) (φ : S) (η : 𝓢(ℝ, ℝ))

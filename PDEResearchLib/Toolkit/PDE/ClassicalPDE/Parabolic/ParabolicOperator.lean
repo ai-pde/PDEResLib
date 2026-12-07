@@ -24,13 +24,19 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- Coefficients of a second-order operator in divergence form on `ℝᵈ`: the matrix `aᵢⱼ`, the
 drift `bᵢ` and the potential `c`, all measurable functions of `x`. -/
 structure ParabolicCoeffs (d : ℕ) where
+  /-- The matrix of coefficients of the principal second-order part. -/
   a : Fin d → Fin d → EuclideanSpace ℝ (Fin d) → ℝ
+  /-- The vector of first-order coefficients. -/
   b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ
+  /-- The zeroth-order potential coefficient. -/
   c : EuclideanSpace ℝ (Fin d) → ℝ
   -- Coefficients are measurable (Evans assumes `L∞`); needed for the bilinear-form integrals
   -- to be honest (not Bochner junk) and to split/bound them.
+  /-- For every `i j`, `a i j` is measurable. -/
   aMeasurable : ∀ i j, Measurable (a i j)
+  /-- For every `i`, `b i` is measurable. -/
   bMeasurable : ∀ i, Measurable (b i)
+  /-- `c` is measurable. -/
   cMeasurable : Measurable c
 
 namespace ParabolicCoeffs

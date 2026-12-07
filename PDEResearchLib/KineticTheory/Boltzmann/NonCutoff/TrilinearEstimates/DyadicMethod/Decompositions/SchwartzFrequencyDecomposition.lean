@@ -19,6 +19,8 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- For Schwartz inputs the integral of the cutoff Fourier collision density equals the signed
+weak collision pairing on the real velocity representatives. -/
 private theorem Cutoff.integral_fourierCollisionDensity_eq_signed_schwartz
     {K : CollisionKernel d} (hK : Cutoff.IsGradCutoff K) (hb : Measurable K.ang)
     {φ : ℝ → ℝ} (hφ : Measurable φ) (hΦ : Integrable (fun z : Vel d => φ ‖z‖))

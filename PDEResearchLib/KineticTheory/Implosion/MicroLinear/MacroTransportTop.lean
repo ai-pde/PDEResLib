@@ -170,6 +170,7 @@ def DDBound (η : ℝ) : Prop :=
       ENNReal.ofReal (A * K ^ 2) *
         ∑ p ∈ miPairs α.abs, YNormSq η (B'.Dab Wt s p.1 p.2 (B'.FM s W))
 
+/-- `MI.abs (Pi.single (0 : Fin 3) m)` equals `m`. -/
 theorem abs_single_mt (m : ℕ) : MI.abs (Pi.single (0 : Fin 3) m) = m := by
   simp [MI.abs, Pi.single_apply]
 
@@ -288,6 +289,8 @@ theorem coef_le (t : Option (Fin 3) × Fin 5) (l : Fin 5) (u : List (Fin 3)) :
         gcongr
         omega
 
+/-- The pointwise integration-by-parts error bound gives the stated quadratic energy estimate
+after collecting the coefficient and weight bounds. -/
 theorem ibp_arith {a E dA A n0 M1 M2 cc q Cs ip KA C0 c2 σ R D : ℝ}
     (ha : a ^ 2 ≤ E) (hdA : |dA| ≤ KA * q) (hA : |A| ≤ KA * Cs) (hcc : |cc| ≤ C0 * ip)
     (hq : q = Cs * ip) (hn0 : n0 ^ 2 ≤ c2 * σ) (hM1 : M1 ^ 2 ≤ R * (c2 * σ))
@@ -351,6 +354,9 @@ theorem ibp_arith {a E dA A n0 M1 M2 cc q Cs ip KA C0 c2 σ R D : ℝ}
     _ = _ := by ring
 
 
+/-- Assume `0 < K`, `0 ≤ E`, `E = 0 → x ≤ 0`, and `S ≠ ⊤ → x ≤ K * E * S.toReal`. Then the
+nonnegative extended-real value of `x` is bounded above by `ENNReal.ofReal K * ENNReal.ofReal E *
+S`. -/
 theorem ofReal_le_of_toReal {x K E : ℝ} {S : ℝ≥0∞} (hK : 0 < K) (hE : 0 ≤ E)
     (h0 : E = 0 → x ≤ 0) (h : S ≠ ⊤ → x ≤ K * E * S.toReal) :
     ENNReal.ofReal x ≤ ENNReal.ofReal K * ENNReal.ofReal E * S := by
@@ -586,6 +592,9 @@ theorem top_zero_sq (α : MI) (j : Fin 3) (i l : Fin 5) (t : List (Fin 3)) (e : 
         nlinarith
 
 
+/-- Assume `0 ≤ s`, `W` is a regular macro field at weight exponent `η`, and `B.Sibling B'`. Then
+`∫⁻ X, ENNReal.ofReal (bracket X ^ η) * ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X)` is
+finite. -/
 theorem En_fin {η : ℝ} (m : ℕ) {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
     {W : MacroField} (hW : IsMacroRegular η W) :
     ∫⁻ X, ENNReal.ofReal (bracket X ^ η) *
@@ -594,6 +603,8 @@ theorem En_fin {η : ℝ} (m : ℕ) {B' : Background} (hB' : B.Sibling B') {s : 
   exact (hC B' hB' s hs W hW.1).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
     (ENNReal.sum_lt_top.2 fun q _ => B'.YNormSq_Dab_FM_lt_top Wt hW hs q.1 q.2))
 
+/-- If `W` is smooth, then the map `fun X => ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X)`
+is measurable. -/
 theorem measurable_En (m : ℕ) {W : MacroField} (hW : ContDiff ℝ ∞ W) :
     Measurable fun X => ENNReal.ofReal (∑ i, FMAux.En Wt m (FMAux.wc W i) X) :=
   ENNReal.measurable_ofReal.comp (continuous_finsetSum _ fun i _ =>

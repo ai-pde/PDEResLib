@@ -17,10 +17,15 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Local notation for `V × V`. -/
 local notation "P" => V × V
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
+/-- Local notation for `P × S`. -/
 local notation "Z" => P × S
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
 /-- Gaussian localization of a real Schwartz input. -/

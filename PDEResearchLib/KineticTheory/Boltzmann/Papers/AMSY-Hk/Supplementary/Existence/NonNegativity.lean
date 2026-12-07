@@ -12,6 +12,7 @@ noncomputable section
 namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 section L2Energy
@@ -45,6 +46,8 @@ end Fibers
 
 end L2Energy
 
+/-- If `0 ≤ B`, then `a * (B * min b 0 - A * min a 0)` is bounded above by `min a 0 * (B * min b 0
+- A * min a 0)`. -/
 private theorem mul_sub_weighted_min_le (a b A B : ℝ) (hB : 0 ≤ B) :
     a * (B * min b 0 - A * min a 0) ≤ min a 0 * (B * min b 0 - A * min a 0) := by
   by_cases ha : a ≤ 0
@@ -130,6 +133,8 @@ theorem weighted_negativePart_profiles_le {w s : ℝ} {F : Vel d → ℝ}
     rw [he x, he y]
     simpa only [NNReal.coe_one, one_mul] using hLip.norm_sub_le (g x) (g y)
 
+/-- Assume `p` converges to `p₀` at infinity, `∀ n, ‖u n‖ ≤ M`, and `WeakTendsto u u₀`. Then the
+map `fun n => B (u n) (p n)` converges to `B u₀ p₀` at infinity. -/
 private theorem tendsto_bilinear_signedNegativePart {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (B : E →L[ℝ] F →L[ℝ] ℝ) {u : ℕ → E} {u₀ : E} {p : ℕ → F} {p₀ : F}

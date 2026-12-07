@@ -39,32 +39,44 @@ noncomputable def rightCutoff (ε t : ℝ) : ℝ := Real.smoothTransition ((t - 
 
 variable {ε : ℝ}
 
+/-- `leftCutoff ε` is smooth. -/
 theorem contDiff_leftCutoff : ContDiff ℝ ∞ (leftCutoff ε) :=
   Real.smoothTransition.contDiff.comp ((contDiff_const.sub contDiff_id).div_const ε)
 
+/-- `rightCutoff ε` is smooth. -/
 theorem contDiff_rightCutoff : ContDiff ℝ ∞ (rightCutoff ε) :=
   Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const ε)
 
+/-- `leftCutoff ε t` is nonnegative. -/
 theorem leftCutoff_nonneg (t : ℝ) : 0 ≤ leftCutoff ε t := Real.smoothTransition.nonneg _
+/-- `leftCutoff ε t` is bounded above by `1`. -/
 theorem leftCutoff_le_one (t : ℝ) : leftCutoff ε t ≤ 1 := Real.smoothTransition.le_one _
+/-- `rightCutoff ε t` is nonnegative. -/
 theorem rightCutoff_nonneg (t : ℝ) : 0 ≤ rightCutoff ε t := Real.smoothTransition.nonneg _
+/-- `rightCutoff ε t` is bounded above by `1`. -/
 theorem rightCutoff_le_one (t : ℝ) : rightCutoff ε t ≤ 1 := Real.smoothTransition.le_one _
 
+/-- The absolute value of `leftCutoff ε t` is bounded above by `1`. -/
 theorem abs_leftCutoff_le_one (t : ℝ) : |leftCutoff ε t| ≤ 1 :=
   abs_le.2 ⟨by linarith [leftCutoff_nonneg (ε := ε) t], leftCutoff_le_one t⟩
 
+/-- The absolute value of `rightCutoff ε t` is bounded above by `1`. -/
 theorem abs_rightCutoff_le_one (t : ℝ) : |rightCutoff ε t| ≤ 1 :=
   abs_le.2 ⟨by linarith [rightCutoff_nonneg (ε := ε) t], rightCutoff_le_one t⟩
 
+/-- If `0 < ε` and `t ≤ ε`, then `leftCutoff ε t` equals one. -/
 theorem leftCutoff_eq_one (hε : 0 < ε) {t : ℝ} (ht : t ≤ ε) : leftCutoff ε t = 1 :=
   Real.smoothTransition.one_of_one_le ((le_div_iff₀ hε).2 (by linarith))
 
+/-- If `0 < ε` and `2 * ε ≤ t`, then `leftCutoff ε t` vanishes. -/
 theorem leftCutoff_eq_zero (hε : 0 < ε) {t : ℝ} (ht : 2 * ε ≤ t) : leftCutoff ε t = 0 :=
   Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hε.le)
 
+/-- If `0 < ε` and `1 - ε ≤ t`, then `rightCutoff ε t` equals one. -/
 theorem rightCutoff_eq_one (hε : 0 < ε) {t : ℝ} (ht : 1 - ε ≤ t) : rightCutoff ε t = 1 :=
   Real.smoothTransition.one_of_one_le ((le_div_iff₀ hε).2 (by linarith))
 
+/-- If `0 < ε` and `t ≤ 1 - 2 * ε`, then `rightCutoff ε t` vanishes. -/
 theorem rightCutoff_eq_zero (hε : 0 < ε) {t : ℝ} (ht : t ≤ 1 - 2 * ε) : rightCutoff ε t = 0 :=
   Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hε.le)
 
@@ -84,12 +96,15 @@ noncomputable def initialDensity (ε : ℝ) (ρb : ℝ → (ι → ℝ) → ℝ)
 variable {ε : ℝ} {ρb : ℝ → (ι → ℝ) → ℝ}
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- `initialDensity ε ρb t x - ρb t x` equals `leftCutoff ε t * (ρb 0 x - ρb t x) + rightCutoff ε
+t * (ρb 1 x - ρb t x)`. -/
 theorem initialDensity_sub (t : ℝ) (x : ι → ℝ) :
     initialDensity ε ρb t x - ρb t x
       = leftCutoff ε t * (ρb 0 x - ρb t x) + rightCutoff ε t * (ρb 1 x - ρb t x) := by
   unfold initialDensity; ring
 
 omit [DecidableEq ι] in
+/-- If `ρb` is smooth and periodic, then `initialDensity ε ρb` is smooth and periodic. -/
 theorem isSmoothPeriodic_initialDensity (hρb : IsSmoothPeriodic ρb) :
     IsSmoothPeriodic (initialDensity ε ρb) := by
   have h0 : IsSmoothPeriodic fun (_ : ℝ) x => ρb 0 x :=
@@ -105,6 +120,7 @@ theorem isSmoothPeriodic_initialDensity (hρb : IsSmoothPeriodic ρb) :
   exact ((hl.mul h0).add (hm.mul hρb)).add (hr.mul h1)
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- Assume `0 < ε`, `ε ≤ 1 / 3`, and `t ≤ ε`. Then `initialDensity ε ρb t` equals `ρb 0`. -/
 theorem initialDensity_eq_left (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (ht : t ≤ ε) :
     initialDensity ε ρb t = ρb 0 := by
   funext x
@@ -112,6 +128,7 @@ theorem initialDensity_eq_left (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (h
   ring
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- Assume `0 < ε`, `ε ≤ 1 / 3`, and `1 - ε ≤ t`. Then `initialDensity ε ρb t` equals `ρb 1`. -/
 theorem initialDensity_eq_right (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (ht : 1 - ε ≤ t) :
     initialDensity ε ρb t = ρb 1 := by
   funext x
@@ -119,10 +136,12 @@ theorem initialDensity_eq_right (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (
   ring
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- If `0 < ε` and `ε ≤ 1 / 3`, then `initialDensity ε ρb 0` equals `ρb 0`. -/
 theorem initialDensity_zero (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) : initialDensity ε ρb 0 = ρb 0 :=
   initialDensity_eq_left hε hε3 hε.le
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- If `0 < ε` and `ε ≤ 1 / 3`, then `initialDensity ε ρb 1` equals `ρb 1`. -/
 theorem initialDensity_one (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) : initialDensity ε ρb 1 = ρb 1 :=
   initialDensity_eq_right hε hε3 (by linarith)
 
@@ -233,10 +252,14 @@ theorem residual_zero_field (ρ₀ : ℝ → (Fin d → ℝ) → ℝ) :
   have hz : (fun y => ρ₀ t y • (0 : Fin d → ℝ)) = fun _ => 0 := by funext y; simp
   simp only [residual, hz, div_zero_fun, add_zero]
 
+/-- If `ρ₀` is smooth and periodic and `u₀` is smooth and periodic, then `residual ρ₀ u₀` is
+smooth and periodic. -/
 theorem isSmoothPeriodic_residual (hρ : IsSmoothPeriodic ρ₀) (hu : IsSmoothPeriodic u₀) :
     IsSmoothPeriodic (residual ρ₀ u₀) :=
   hρ.dt.add (hρ.smul hu).div
 
+/-- If `ρ₀` is smooth and periodic and `u₀` is smooth and periodic, then `residualDefect ρ₀ u₀` is
+smooth and periodic. -/
 theorem isSmoothPeriodic_residualDefect (hρ : IsSmoothPeriodic ρ₀) (hu : IsSmoothPeriodic u₀) :
     IsSmoothPeriodic (residualDefect ρ₀ u₀) where
   contDiff := (contDiff_antidiv_param (isSmoothPeriodic_residual hρ hu).contDiff).neg
@@ -331,14 +354,17 @@ noncomputable def initialDefect (ε : ℝ) (ρb : ℝ → (Fin d → ℝ) → �
     ℝ → (Fin d → ℝ) → Fin d → ℝ :=
   residualDefect (initialDensity ε ρb) fun _ _ => 0
 
+/-- If `ρb` is smooth and periodic, then `initialDefect ε ρb` is smooth and periodic. -/
 theorem isSmoothPeriodic_initialDefect (hρb : IsSmoothPeriodic ρb) :
     IsSmoothPeriodic (initialDefect ε ρb) :=
   isSmoothPeriodic_residualDefect (isSmoothPeriodic_initialDensity hρb) (IsSmoothPeriodic.const 0)
 
+/-- Assume `0 < ε`, `ε ≤ 1 / 3`, and `t < ε`. Then `initialDefect ε ρb t` vanishes. -/
 theorem initialDefect_eq_zero_left (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ} (ht : t < ε) :
     initialDefect ε ρb t = 0 :=
   residualDefect_eq_zero (by rw [residual_zero_field]; exact dt_initialDensity_eq_zero_left hε hε3 ht)
 
+/-- Assume `0 < ε`, `ε ≤ 1 / 3`, and `1 - ε < t`. Then `initialDefect ε ρb t` vanishes. -/
 theorem initialDefect_eq_zero_right (hε : 0 < ε) (hε3 : ε ≤ 1 / 3) {t : ℝ}
     (ht : 1 - ε < t) : initialDefect ε ρb t = 0 :=
   residualDefect_eq_zero

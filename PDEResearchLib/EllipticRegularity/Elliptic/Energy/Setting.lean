@@ -36,23 +36,35 @@ Sobolev inequality and an isoperimetric inequality. -/
 structure EnergySetting (X : Type*) [MeasurableSpace X] (μ : Measure X) extends BallFamily X μ where
   /-- The integrability exponent `p > 1`. -/
   p : ℝ
+  /-- The energy exponent is strictly greater than one. -/
   one_lt_p : 1 < p
   /-- The Sobolev gain `ν ≥ 1` (`ν = d` in `ℝᵈ`). -/
   nu : ℝ
+  /-- The dimension parameter in the level-set estimates is at least one. -/
   one_le_nu : 1 ≤ nu
   /-- Admissible pairs `(u, g)` on `B(x, r)`; `g` bounds `|∇u|`. -/
   adm : X → ℝ → Set ((X → ℝ) × (X → ℝ))
+  /-- Admissibility passes to smaller balls of positive radius. -/
   adm_restrict : ∀ x r x' r', 0 < r' → ball x' r' ⊆ ball x r → adm x r ⊆ adm x' r'
+  /-- Scaling the function by a nonnegative factor scales its gradient bound by the same factor.
+  Adding a constant preserves this bound. -/
   adm_affine : ∀ x r, ∀ ug ∈ adm x r, ∀ a b : ℝ, 0 ≤ a →
     ((fun y => a * ug.1 y + b), (fun y => a * ug.2 y)) ∈ adm x r
+  /-- Negating an admissible function preserves its gradient bound. -/
   adm_neg : ∀ x r, ∀ ug ∈ adm x r, ((fun y => -ug.1 y), ug.2) ∈ adm x r
+  /-- The function in an admissible pair is almost everywhere measurable on its ball. -/
   aemeasurable_fst : ∀ x r, ∀ ug ∈ adm x r, AEMeasurable ug.1 (μ.restrict (ball x r))
+  /-- The gradient bound in an admissible pair is almost everywhere measurable on its ball. -/
   aemeasurable_snd : ∀ x r, ∀ ug ∈ adm x r, AEMeasurable ug.2 (μ.restrict (ball x r))
+  /-- An admissible gradient bound is pointwise nonnegative. -/
   snd_nonneg : ∀ x r, ∀ ug ∈ adm x r, ∀ y, 0 ≤ ug.2 y
+  /-- An admissible function has finite integral of its absolute `p`th power on its ball. -/
   lintegral_lt_top : ∀ x r, ∀ ug ∈ adm x r,
     ∫⁻ y in ball x r, ENNReal.ofReal (|ug.1 y| ^ p) ∂μ < ⊤
   /-- The Sobolev constant `S`. -/
   sobolevConst : ℝ
+  /-- The local Sobolev estimate controls a positive truncation on a smaller ball using the
+  superlevel measure and the energy on the larger ball. -/
   sobolev : ∀ x r, 0 < r → ∀ ug ∈ adm x r, ∀ ρ, 0 < ρ → ρ < r → ∀ k : ℝ,
     (∫⁻ y in ball x ρ, ENNReal.ofReal (max (ug.1 y - k) 0 ^ p) ∂μ) ^ (1 / p) ≤
       ENNReal.ofReal sobolevConst * (μ (ball x r ∩ {y | k < ug.1 y}) / μ (ball x r)) ^ (1 / nu) *
@@ -62,6 +74,8 @@ structure EnergySetting (X : Type*) [MeasurableSpace X] (μ : Measure X) extends
             (∫⁻ y in ball x r, ENNReal.ofReal (max (ug.1 y - k) 0 ^ p) ∂μ) ^ (1 / p))
   /-- The isoperimetric constant `C_I`. -/
   isoConst : ℝ
+  /-- The relative isoperimetric estimate controls the upper level set by the integral of the
+  gradient bound between two levels when the lower level set has positive measure. -/
   isoperimetric : ∀ x r, 0 < r → ∀ ug ∈ adm x r, ∀ k h : ℝ, k < h →
     μ {y | y ∈ ball x r ∧ ug.1 y ≤ k} ≠ 0 →
     ENNReal.ofReal (h - k) * μ {y | y ∈ ball x r ∧ h ≤ ug.1 y} *

@@ -12,6 +12,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `∀ n, ‖x n‖ ≤ C`, then there exists `(ns : ℕ → ℕ) (x₀ : H)` such that `ns` is strictly
+increasing and `WeakTendsto (fun n => x (ns n)) x₀`. -/
 theorem exists_weak_subseq_of_bounded_span {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {x : ℕ → H} {C : ℝ}
     (h : ∀ n, ‖x n‖ ≤ C) :
@@ -48,6 +50,8 @@ theorem exists_inviscid_jet_limit {T M D : ℝ}
   have hlim := hu.norm_le_of_frequently (Filter.Frequently.of_forall fun n => hD (ns n))
   exact ⟨ns, u, hns, hu, hu', hlim, ae_norm_le_of_weakTendsto hu' (fun n => hM (ns n))⟩
 
+/-- If `0 < ε` and `WeakTendsto x y`, then eventually along `atTop` in the variable `n`, `max (‖y‖
+- ε) 0` is bounded above by the norm of `x n`. -/
 private theorem eventually_norm_lower {G : Type*} [NormedAddCommGroup G]
     [InnerProductSpace ℝ G] {x : ℕ → G} {y : G} (hc : WeakTendsto x y) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, max (‖y‖ - ε) 0 ≤ ‖x n‖ := by
@@ -87,6 +91,7 @@ theorem weakTendsto_two_norm_sq_le
       (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (le_max_right _ _) hnB 2) hb)
   exact (not_lt_of_ge (hn.trans (hR n))) hεR
 
+/-- If `WeakTendsto u v`, then the map `fun n => L (u n)` converges to `L v` at infinity. -/
 private theorem tendsto_complex_CLM_of_weakTendsto {H : Type*} [NormedAddCommGroup H]
     [NormedSpace ℝ H] {u : ℕ → H} {v : H} (h : WeakTendsto u v) (L : H →L[ℝ] ℂ) :
     Tendsto (fun n => L (u n)) atTop (𝓝 (L v)) := by

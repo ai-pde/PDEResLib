@@ -11,6 +11,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The derivative of `(fun x : ℝ => (min x 0) ^ 2 / 2)` at `r` is `min r 0`. -/
 theorem hasDerivAt_half_negative_sq (r : ℝ) :
     HasDerivAt (fun x : ℝ => (min x 0) ^ 2 / 2) (min r 0) r := by
   rw [hasDerivAt_iff_tendsto_slope, Metric.tendsto_nhdsWithin_nhds]

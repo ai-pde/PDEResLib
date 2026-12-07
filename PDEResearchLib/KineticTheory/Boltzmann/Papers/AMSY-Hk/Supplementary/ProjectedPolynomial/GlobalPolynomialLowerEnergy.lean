@@ -42,11 +42,14 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The polynomial lower correction subtracts the localized pivot pairing from the collision
+pairing with the Maxwellian state. -/
 private theorem polynomialLowerCorrection_apply {K : CollisionKernel 3}
     {s γ w k : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hγ : 0 ≤ γ) (Q : RealWeightedCollisionForm K s γ w)
@@ -64,6 +67,8 @@ private theorem polynomialLowerCorrection_apply {K : CollisionKernel 3}
       C (G p) (J (maxwellianState s m₀ (k + γ / 2))) u -
         M * H.j (lowerRealPhasePivot hw z) u := rfl
 
+/-- Assume `a + c ≤ B`, `b = 0`, `0 ≤ M`, and `0 ≤ d`. Then `a - b + (c - M * d)` is bounded above
+by `B`. -/
 private theorem homogeneous_difference_diagonal_le
     {a b c d M B : ℝ} (hB : a + c ≤ B) (hb : b = 0)
     (hM : 0 ≤ M) (hd : 0 ≤ d) :

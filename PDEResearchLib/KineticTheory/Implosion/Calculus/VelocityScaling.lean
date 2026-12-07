@@ -91,11 +91,14 @@ def resc (u : Vel d) (c : ℝ) (f : Vel d → E) : Vel d → E := fun W => f (u 
 
 variable {u : Vel d} {c : ℝ}
 
+/-- `resc u c f W` equals `f (u + c • W)`. -/
 @[simp] theorem resc_apply (f : Vel d → E) (W : Vel d) : resc u c f W = f (u + c • W) := rfl
 
+/-- If `c ≠ 0`, then `u + c • toRef u c V` equals `V`. -/
 theorem add_smul_toRef (hc : c ≠ 0) (V : Vel d) : u + c • toRef u c V = V := by
   rw [toRef, smul_smul, mul_inv_cancel₀ hc, one_smul, add_sub_cancel]
 
+/-- If `c ≠ 0`, then `toRef u c (u + c • W)` equals `W`. -/
 @[simp] theorem toRef_add_smul (hc : c ≠ 0) (W : Vel d) : toRef u c (u + c • W) = W := by
   rw [toRef, add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hc, one_smul]
 
@@ -109,11 +112,14 @@ theorem add_smul_toRef (hc : c ≠ 0) (V : Vel d) : u + c • toRef u c V = V :=
     resc u c (fun V => f (toRef u c V)) = f :=
   funext fun W => by rw [resc_apply, toRef_add_smul hc]
 
+/-- `resc (0 : Vel d) 1 f` equals `f`. -/
 @[simp] theorem resc_zero_one (f : Vel d → E) : resc (0 : Vel d) 1 f = f :=
   funext fun W => by simp
 
+/-- `resc u c` preserves addition. -/
 theorem resc_add [Add E] (f g : Vel d → E) : resc u c (f + g) = resc u c f + resc u c g := rfl
 
+/-- `resc u c (f * g)` equals `resc u c f * resc u c g`. -/
 theorem resc_mul [Mul E] (f g : Vel d → E) : resc u c (f * g) = resc u c f * resc u c g := rfl
 
 end Maps
@@ -188,6 +194,7 @@ theorem fderiv_resc (f : Vel d → F) (W : Vel d) :
     fderiv_comp_smul (f := fun y => f (u + y)) c
   rw [show resc u c f = fun W => f (u + c • W) from rfl, h, fderiv_comp_add_left]
 
+/-- The norm of `fderiv ℝ (resc u c f) W` equals `|c| * ‖fderiv ℝ f (u + c • W)‖`. -/
 theorem norm_fderiv_resc (f : Vel d → F) (W : Vel d) :
     ‖fderiv ℝ (resc u c f) W‖ = |c| * ‖fderiv ℝ f (u + c • W)‖ := by
   rw [fderiv_resc, norm_smul, Real.norm_eq_abs]
@@ -214,10 +221,14 @@ theorem iteratedFDeriv_resc (hc : c ≠ 0) (f : Vel d → F) (k : ℕ) (W : Vel 
     Fintype.card_fin]
   rfl
 
+/-- If `c ≠ 0`, then the norm of `iteratedFDeriv ℝ k (resc u c f) W` equals `|c| ^ k *
+‖iteratedFDeriv ℝ k f (u + c • W)‖`. -/
 theorem norm_iteratedFDeriv_resc (hc : c ≠ 0) (f : Vel d → F) (k : ℕ) (W : Vel d) :
     ‖iteratedFDeriv ℝ k (resc u c f) W‖ = |c| ^ k * ‖iteratedFDeriv ℝ k f (u + c • W)‖ := by
   rw [iteratedFDeriv_resc hc, norm_smul, norm_pow, Real.norm_eq_abs]
 
+/-- If `f` is of differentiability order `n`, then `resc u c f` is of differentiability order `n`.
+-/
 theorem contDiff_resc {n : WithTop ℕ∞} {f : Vel d → F} (hf : ContDiff ℝ n f) :
     ContDiff ℝ n (resc u c f) :=
   hf.comp (contDiff_const.add (contDiff_id.const_smul c))
@@ -281,27 +292,50 @@ def ScaleHomogeneousENN (S : α → Prop) (R : α → β) (c p : ℝ) (Φ : α �
 
 namespace ScaleHomogeneous
 
+/-- Assume `Φ` on `S` scales with exponent `p` into `Φr` under the rescaling `R` with factor `c`
+and `∀ x, S' x → S x`. Then `Φ` on `S'` scales with exponent `p` into `Φr` under the rescaling `R`
+with factor `c`. -/
 theorem mono {S' : α → Prop} (h : ScaleHomogeneous S R c p Φ Φr) (hS : ∀ x, S' x → S x) :
     ScaleHomogeneous S' R c p Φ Φr := fun x hx => h x (hS x hx)
 
+/-- Assume `Φ` on `S` scales with exponent `p` into `Φr` under the rescaling `R` with factor `c`
+and `∀ x, S x → Φ' x = Φ x`. Then `Φ'` on `S` scales with exponent `p` into `Φr` under the
+rescaling `R` with factor `c`. -/
 theorem congr {Φ' : α → ℝ} (h : ScaleHomogeneous S R c p Φ Φr) (hΦ : ∀ x, S x → Φ' x = Φ x) :
     ScaleHomogeneous S R c p Φ' Φr := fun x hx => (hΦ x hx).trans (h x hx)
 
+/-- If `Φ` on `S` scales with exponent `p` into `Φr` under the rescaling `R` with factor `c` and
+`p = p'`, then `Φ` on `S` scales with exponent `p'` into `Φr` under the rescaling `R` with factor
+`c`. -/
 theorem deg_congr {p' : ℝ} (h : ScaleHomogeneous S R c p Φ Φr) (hp : p = p') :
     ScaleHomogeneous S R c p' Φ Φr := hp ▸ h
 
+/-- If `Φ` on `S` scales with exponent `p` into `Φr` under the rescaling `R` with factor `c`, then
+the map `fun x => a * Φ x` on `S` scales with exponent `p` into the map `fun y => a * Φr y` under
+the rescaling `R` with factor `c`. -/
 theorem const_mul (h : ScaleHomogeneous S R c p Φ Φr) (a : ℝ) :
     ScaleHomogeneous S R c p (fun x => a * Φ x) (fun y => a * Φr y) := fun x hx => by
   dsimp only; rw [h x hx]; ring
 
+/-- If `Φ` on `S` scales with exponent `p` into `Φr` under the rescaling `R` with factor `c`, then
+the map `fun x => -Φ x` on `S` scales with exponent `p` into the map `fun y => -Φr y` under the
+rescaling `R` with factor `c`. -/
 theorem neg (h : ScaleHomogeneous S R c p Φ Φr) :
     ScaleHomogeneous S R c p (fun x => -Φ x) (fun y => -Φr y) := fun x hx => by
   dsimp only; rw [h x hx]; ring
 
+/-- Assume `Φ` on `S` scales with exponent `p` into `Φr` under the rescaling `R` with factor `c`
+and `Ψ` on `S` scales with exponent `p` into `Ψr` under the rescaling `R` with factor `c`. Then
+the map `fun x => Φ x + Ψ x` on `S` scales with exponent `p` into the map `fun y => Φr y + Ψr y`
+under the rescaling `R` with factor `c`. -/
 theorem add (hΦ : ScaleHomogeneous S R c p Φ Φr) (hΨ : ScaleHomogeneous S R c p Ψ Ψr) :
     ScaleHomogeneous S R c p (fun x => Φ x + Ψ x) (fun y => Φr y + Ψr y) := fun x hx => by
   dsimp only; rw [hΦ x hx, hΨ x hx]; ring
 
+/-- Assume `Φ` on `S` scales with exponent `p` into `Φr` under the rescaling `R` with factor `c`
+and `Ψ` on `S` scales with exponent `p` into `Ψr` under the rescaling `R` with factor `c`. Then
+the map `fun x => Φ x - Ψ x` on `S` scales with exponent `p` into the map `fun y => Φr y - Ψr y`
+under the rescaling `R` with factor `c`. -/
 theorem sub (hΦ : ScaleHomogeneous S R c p Φ Φr) (hΨ : ScaleHomogeneous S R c p Ψ Ψr) :
     ScaleHomogeneous S R c p (fun x => Φ x - Ψ x) (fun y => Φr y - Ψr y) := fun x hx => by
   dsimp only; rw [hΦ x hx, hΨ x hx]; ring
@@ -312,6 +346,9 @@ theorem mul (hc : 0 < c) (hΦ : ScaleHomogeneous S R c p Φ Φr)
     ScaleHomogeneous S R c (p + q) (fun x => Φ x * Ψ x) (fun y => Φr y * Ψr y) :=
   fun x hx => by dsimp only; rw [hΦ x hx, hΨ x hx, Real.rpow_add hc]; ring
 
+/-- If `0 < c` and `Φ` on `S` scales with exponent `p` into `Φr` under the rescaling `R` with
+factor `c`, then the map `fun x => |Φ x|` on `S` scales with exponent `p` into the map `fun y =>
+|Φr y|` under the rescaling `R` with factor `c`. -/
 theorem abs (hc : 0 < c) (h : ScaleHomogeneous S R c p Φ Φr) :
     ScaleHomogeneous S R c p (fun x => |Φ x|) (fun y => |Φr y|) := fun x hx => by
   dsimp only; rw [h x hx, abs_mul, abs_of_pos (Real.rpow_pos_of_pos hc p)]
@@ -356,20 +393,30 @@ namespace ScaleHomogeneousENN
 
 variable {Φ Ψ : α → ℝ≥0∞} {Φr Ψr : β → ℝ≥0∞}
 
+/-- Assume the extended-real functional `Φ` on `S` scales with exponent `p` into `Φr` under `R`
+with factor `c` and `∀ x, S' x → S x`. Then the extended-real functional `Φ` on `S'` scales with
+exponent `p` into `Φr` under `R` with factor `c`. -/
 theorem mono {S' : α → Prop} (h : ScaleHomogeneousENN S R c p Φ Φr) (hS : ∀ x, S' x → S x) :
     ScaleHomogeneousENN S' R c p Φ Φr := fun x hx => h x (hS x hx)
 
+/-- Assume the extended-real functional `Φ` on `S` scales with exponent `p` into `Φr` under `R`
+with factor `c` and `p = p'`. Then the extended-real functional `Φ` on `S` scales with exponent
+`p'` into `Φr` under `R` with factor `c`. -/
 theorem deg_congr {p' : ℝ} (h : ScaleHomogeneousENN S R c p Φ Φr) (hp : p = p') :
     ScaleHomogeneousENN S R c p' Φ Φr := hp ▸ h
 
+/-- Multiplication by a fixed extended nonnegative real preserves the scaling exponent of a
+homogeneous functional. -/
 theorem const_mul (h : ScaleHomogeneousENN S R c p Φ Φr) (a : ℝ≥0∞) :
     ScaleHomogeneousENN S R c p (fun x => a * Φ x) (fun y => a * Φr y) := fun x hx => by
   dsimp only; rw [h x hx, mul_left_comm]
 
+/-- Adding extended-real functionals with the same scaling exponent preserves that exponent. -/
 theorem add (hΦ : ScaleHomogeneousENN S R c p Φ Φr) (hΨ : ScaleHomogeneousENN S R c p Ψ Ψr) :
     ScaleHomogeneousENN S R c p (fun x => Φ x + Ψ x) (fun y => Φr y + Ψr y) := fun x hx => by
   dsimp only; rw [hΦ x hx, hΨ x hx, mul_add]
 
+/-- Multiplying scale-homogeneous extended-real functionals adds their scaling exponents. -/
 theorem mul (hc : 0 < c) (hΦ : ScaleHomogeneousENN S R c p Φ Φr)
     (hΨ : ScaleHomogeneousENN S R c q Ψ Ψr) :
     ScaleHomogeneousENN S R c (p + q) (fun x => Φ x * Ψ x) (fun y => Φr y * Ψr y) :=
@@ -383,6 +430,8 @@ theorem toReal (hc : 0 < c) (h : ScaleHomogeneousENN S R c p Φ Φr) :
     ScaleHomogeneous S R c p (fun x => (Φ x).toReal) (fun y => (Φr y).toReal) := fun x hx => by
   dsimp only; rw [h x hx, ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.rpow_pos_of_pos hc p).le]
 
+/-- Composition with a map intertwining the two rescalings preserves the scaling exponent of an
+extended nonnegative real functional. -/
 theorem comp {S' : α' → Prop} {R' : α' → β'} {Φ' : α' → ℝ≥0∞} {Φr' : β' → ℝ≥0∞}
     {P : α → α'} {Pr : β → β'} (h : ScaleHomogeneousENN S' R' c p Φ' Φr')
     (hP : ∀ x, S x → S' (P x) ∧ R' (P x) = Pr (R x)) :

@@ -13,9 +13,13 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- If `η` belongs to $L^\infty$ with respect to `ν`, then `fun (p : Lp E 2 ν × Lp E 2 ν) => ∫ t,
+η t * Q (p.1 t + M) (p.2 t) ∂ν` is continuous. -/
 private theorem continuous_integral_affine_bilinear {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {ν : Measure ℝ} [IsFiniteMeasure ν] (Q : E →L[ℝ] E →L[ℝ] ℂ)
     (M : E) {η : ℝ → ℂ} (hη : MemLp η ⊤ ν) :
@@ -45,6 +49,8 @@ def timeFrozenCollisionMoment (K : CollisionKernel 3) (n : Fin 3 → ℤ) (φ : 
     (fun x v => stdMaxwellian 3 v + (velocityRepresentative (g t x) v).re)
     (fun x v => (velocityRepresentative (f t x) v).re)
 
+/-- A continuous collision form makes the time-integrated frozen collision moment continuous in
+the pair of paths. -/
 private theorem continuous_frozen_collisionMoment_in_time_of_form {K : CollisionKernel 3}
     {w T : ℝ} (n : Fin 3 → ℤ) (φ : S) (η : 𝓢(ℝ, ℝ))
     (Q : PhaseL2 0 w →L[ℝ] PhaseL2 0 w →L[ℝ] ℂ)
@@ -111,6 +117,8 @@ theorem collisionMoment_density_eq_frozen {K : CollisionKernel 3} {s γ k : ℝ}
   exact integral_add (hi F hF) (hi G hG)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The self-collision moment agrees with the sum of the frozen density-perturbation moment and
+the Maxwellian source moment. -/
 theorem collisionMoment_self_eq_frozen {K : CollisionKernel 3} {s γ k : ℝ}
     {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -188,6 +196,8 @@ theorem isWeakSolution_of_frozen_fixed_point {K : CollisionKernel 3} {s γ k T :
   rw [hint, integral_sub hY hX, h]
   ring
 
+/-- `η` belongs to $L^\infty$ with respect to `ν` and the derivative of `(η : ℝ → ℝ)` belongs to
+$L^\infty$ with respect to `ν`. -/
 private theorem memLp_test_coefficients {ν : Measure ℝ} (η : 𝓢(ℝ, ℝ)) :
     MemLp η ⊤ ν ∧ MemLp (deriv (η : ℝ → ℝ)) ⊤ ν := by
   have coeff (u : 𝓢(ℝ, ℝ)) : MemLp u ⊤ ν :=

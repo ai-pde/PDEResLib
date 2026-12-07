@@ -15,16 +15,22 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace ForwardFormInstances
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- Integer frequency vectors for spatial Fourier modes on the three-torus. -/
 private abbrev Modes := Fin 3 → ℤ
 
+/-- `fun x : X × Y => Q x.1 x.2 v` is continuous. -/
 private theorem continuous_forward_form_at {X Y Z : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [NormedAddCommGroup Z] [NormedSpace ℝ Z] (Q : X →L[ℝ] Y →L[ℝ] Z →L[ℝ] ℝ) (v : Z) :
     Continuous fun x : X × Y => Q x.1 x.2 v :=
   ((Q.continuous.comp continuous_fst).clm_apply continuous_snd).clm_apply continuous_const
 
+/-- If `Q (g + M) u v = (∑ n ∈ D, A n).re` and `Q u M v = (∑ n ∈ D, B n).re`, then `Q g u v + (Q M
+u v + Q u M v)` expands as the sum `∑ n ∈ D, (A n + B n).re`. -/
 private theorem forward_form_maxwellian_sum {X Z : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     (Q : X →L[ℝ] X →L[ℝ] Z →L[ℝ] ℝ) (g u M : X) (v : Z)

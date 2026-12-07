@@ -35,9 +35,11 @@ variable {n : ℕ}
 /-- The symbol `m_{ij}(ξ) = ξᵢξⱼ / Σₖ ξₖ² = ξᵢξⱼ/|ξ|²` (equal to `0` at `ξ = 0`). -/
 def symbol (i j : Fin n) (w : EuclideanSpace ℝ (Fin n)) : ℝ := w i * w j / ∑ k, w k ^ 2
 
+/-- `∑ k, w k ^ 2` is nonnegative. -/
 theorem sum_sq_nonneg (w : EuclideanSpace ℝ (Fin n)) : 0 ≤ ∑ k, w k ^ 2 :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- If `w ≠ 0`, then `∑ k, w k ^ 2` is positive. -/
 theorem sum_sq_pos {w : EuclideanSpace ℝ (Fin n)} (hw : w ≠ 0) : 0 < ∑ k, w k ^ 2 := by
   rcases lt_or_eq_of_le (sum_sq_nonneg w) with h | h
   · exact h
@@ -169,6 +171,7 @@ variable {n : ℕ}
 def bump (n m : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin n)) :=
   ⟨1 / ((m : ℝ) + 1) / 2, 1 / ((m : ℝ) + 1), by positivity, half_lt_self (by positivity)⟩
 
+/-- `(bump n m).rOut` equals `1 / ((m : ℝ) + 1)`. -/
 theorem bump_rOut (m : ℕ) : (bump n m).rOut = 1 / ((m : ℝ) + 1) := rfl
 
 /-- `∂ⱼ v` of a `C²_c` function is `C¹_c`. -/
@@ -176,19 +179,24 @@ theorem contDiff_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContD
     ContDiff ℝ 1 (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
   (hv.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
 
+/-- If `v` has compact support, then the map `fun a => fderiv ℝ v a (EuclideanSpace.single j 1)`
+has compact support. -/
 theorem hasCompactSupport_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hvc : HasCompactSupport v)
     (j : Fin n) : HasCompactSupport (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
   (hvc.fderiv ℝ).comp_left (g := fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ =>
     L (EuclideanSpace.single j 1)) rfl
 
+/-- If `v` is twice continuously differentiable, then `coordHessian v i j` is continuous. -/
 theorem continuous_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
     (i j : Fin n) : Continuous (coordHessian v i j) :=
   ((contDiff_coordDeriv hv j).continuous_fderiv one_ne_zero).clm_apply continuous_const
 
+/-- If `v` has compact support, then `coordHessian v i j` has compact support. -/
 theorem hasCompactSupport_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hvc : HasCompactSupport v) (i j : Fin n) : HasCompactSupport (coordHessian v i j) :=
   hasCompactSupport_coordDeriv (hasCompactSupport_coordDeriv hvc j) i
 
+/-- If `v` is twice continuously differentiable, then `laplacianCoord v` is continuous. -/
 theorem continuous_laplacianCoord {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v) :
     Continuous (laplacianCoord v) :=
   continuous_finsetSum _ fun k _ => continuous_coordHessian hv k k

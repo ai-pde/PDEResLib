@@ -15,12 +15,19 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
 
+/-- Adding the Maxwellian background leaves the difference of the two adjoint collision pairings
+unchanged. -/
 private theorem adjoint_collision_commutator_maxwellian {K : CollisionKernel 3}
     {s γ σ d e w : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hw : 0 ≤ w)
@@ -99,6 +106,7 @@ theorem exists_sum_adjoint_density_commutator_le {K : CollisionKernel 3}
   simp only [he]
   exact hb g h G U hg hh D P hP hD ε hε
 
+/-- The standard Maxwellian, viewed as a complex velocity distribution, is real. -/
 private theorem maxwellian_velocityDistribution_real :
     (((stdMaxwellianPowerRealSchwartz 3 1 one_pos).postcompCLM
       Complex.ofRealCLM : S) : 𝓢'(V, ℂ)).IsReal := by
@@ -108,6 +116,8 @@ private theorem maxwellian_velocityDistribution_real :
   intro v
   simp [SchwartzMap.postcompCLM_apply]
 
+/-- Restoring the background gives real velocity distributions with the same distributional
+representatives almost everywhere in position. -/
 private theorem adjoint_density_distributions {s γ k : ℝ} {m₀ : ℝ≥0}
     {g : WeightedJet 0 m₀ k} {G : WeightedJet s m₀ (k + γ / 2)}
     (hg : g.SameTopCoeffs G) (hG : G.IsReal) :

@@ -16,20 +16,28 @@ open NonCutoff
 
 variable {d : ℕ}
 
+/-- Real velocity space of dimension `d`. -/
 local notation "V" => Vel d
+/-- Local notation for `((V × V) × sphere (0 : V) 1)`. -/
 local notation "Z" => ((V × V) × sphere (0 : V) 1)
+/-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
 
+/-- The two weighted increments whose squared Euclidean norm gives the collision energy density.
+-/
 private def collisionEnergyVector (g : V → ℝ) (x : Z) : WithLp 2 (ℝ × ℝ) :=
   WithLp.toLp 2 (Real.sqrt (M x.1.2) * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1),
     g x.1.2 * (Real.sqrt (M (postVel x.1.1 x.1.2 x.2)) - Real.sqrt (M x.1.1)))
 
+/-- If `g` is measurable, then `collisionEnergyVector g` is measurable. -/
 private theorem measurable_collisionEnergyVector {g : V → ℝ} (hg : Measurable g) :
     Measurable (collisionEnergyVector g) := by
   apply (WithLp.prod_continuous_toLp 2 ℝ ℝ).measurable.comp
   simp only [stdMaxwellian_def]
   fun_prop
 
+/-- If `g` is measurable, then the $L^2$ seminorm of `collisionEnergyVector g` for
+`K.collisionMeasure` equals `(nonIsotropicEnergy K g) ^ (1 / 2 : ℝ)`. -/
 private theorem eLpNorm_collisionEnergyVector_eq (K : CollisionKernel d) {g : V → ℝ}
     (hg : Measurable g) :
     eLpNorm (collisionEnergyVector g) 2 K.collisionMeasure =

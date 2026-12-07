@@ -20,6 +20,7 @@ def collisionVelocitySymbol (χ : Besov.Cutoff (Vel d)) (k j : ℕ) : 𝓢(Vel d
   else if k + 5 ≤ j then χ.lowSchwartz (j + 2) - χ.lowSchwartz (j - 4)
   else χ.lowSchwartz (k + 6)
 
+/-- `collisionVelocitySymbol χ k j v` equals `(collisionVelocityCutoff χ k j v : ℂ)`. -/
 @[simp] theorem collisionVelocitySymbol_apply (χ : Besov.Cutoff (Vel d)) (k j : ℕ)
     (v : Vel d) : collisionVelocitySymbol χ k j v = (collisionVelocityCutoff χ k j v : ℂ) := by
   unfold collisionVelocitySymbol collisionVelocityCutoff
@@ -29,6 +30,7 @@ def collisionVelocitySymbol (χ : Besov.Cutoff (Vel d)) (k j : ℕ) : 𝓢(Vel d
 def mulVelocitySchwartz (m u : 𝓢(Vel d, ℂ)) : 𝓢(Vel d, ℂ) :=
   SchwartzMap.smulLeftCLM ℂ (m : Vel d → ℂ) u
 
+/-- `mulVelocitySchwartz m u v` equals `m v * u v`. -/
 @[simp] theorem mulVelocitySchwartz_apply (m u : 𝓢(Vel d, ℂ)) (v : Vel d) :
     mulVelocitySchwartz m u v = m v * u v :=
   SchwartzMap.smulLeftCLM_apply_apply m.hasTemperateGrowth u v

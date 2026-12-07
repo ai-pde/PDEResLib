@@ -34,8 +34,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
+/-- `(⟪u, (weightedVelocityCutoff R w).compLpL 2 volume u⟫_ℂ).re` is nonnegative. -/
 theorem inner_phaseVelocityCutoff_nonneg (R : ℕ) (w : ℝ) (u : PhaseL2 0 w) :
     0 ≤ (⟪u, (weightedVelocityCutoff R w).compLpL 2 volume u⟫_ℂ).re := by
   let W := weightedVelocityCutoff R w

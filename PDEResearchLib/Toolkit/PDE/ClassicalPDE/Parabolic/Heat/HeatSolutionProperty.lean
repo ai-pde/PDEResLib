@@ -12,6 +12,7 @@ noncomputable section
 open Real Set MeasureTheory Metric Filter Function Pointwise
 open scoped BigOperators Topology Measure
 
+/-- `heatKernelND α (-z) t` equals `heatKernelND α z t`. -/
 lemma heatKernelND_even (z : E n) : heatKernelND α (-z) t = heatKernelND α z t :=
   _root_.Library.Heat.heatKernelND_even z
 

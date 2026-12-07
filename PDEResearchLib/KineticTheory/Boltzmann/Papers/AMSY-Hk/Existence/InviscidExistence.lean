@@ -13,8 +13,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
 
 set_option maxHeartbeats 550000 in
@@ -64,17 +67,21 @@ def realTopComponent (m₀ : ℝ≥0) (k : ℝ) :
       cont := C.continuous.comp continuous_subtype_val }
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `[s, m₀, k]`. -/
 local instance inviscidRealNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : NormedAddCommGroup Y[s, m₀, k] :=
   (WeightedJet.realSubmodule s m₀ k).normedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `[s, m₀, k]`. -/
 local instance inviscidRealInner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : InnerProductSpace ℝ Y[s, m₀, k] :=
   WeightedJet.realSubmoduleInnerProductSpace s m₀ k
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `[s, m₀, k]` is complete. -/
 local instance inviscidRealComplete (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : CompleteSpace Y[s, m₀, k] :=
   WeightedJet.realSubmoduleCompleteSpace s m₀ k
 
+/-- A representative of the time-dependent $L^2$ class as an ordinary function. -/
 def timeL2Value {E : Type*} [NormedAddCommGroup E] {ν : Measure ℝ}
     (u : Lp E 2 ν) : ℝ → E := u
 

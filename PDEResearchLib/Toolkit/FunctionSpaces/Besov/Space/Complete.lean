@@ -103,9 +103,11 @@ def besovSubmodule : Submodule ℂ 𝓢'(V, ℂ) where
 /-- The Besov space `B^s_{p,q}` (relative to the cutoff `χ`), with its own norm. -/
 def BesovSpace : Type _ := ↥(χ.besovSubmodule s p q)
 
+/-- The additive commutative group structure on `χ.BesovSpace s p q`. -/
 instance : AddCommGroup (χ.BesovSpace s p q) :=
   inferInstanceAs (AddCommGroup ↥(χ.besovSubmodule s p q))
 
+/-- The module structure over `ℂ` on `χ.BesovSpace s p q`. -/
 instance : Module ℂ (χ.BesovSpace s p q) :=
   inferInstanceAs (Module ℂ ↥(χ.besovSubmodule s p q))
 
@@ -121,42 +123,58 @@ def BesovSpace.mk (u : 𝓢'(V, ℂ)) (hu : χ.besovNorm s p q u < ∞) : χ.Bes
 
 namespace BesovSpace
 
+/-- If `χ.besovNorm s p q u < ∞`, then `(BesovSpace.mk u hu : χ.BesovSpace s p q).toDist` equals
+`u`. -/
 @[simp] theorem toDist_mk (u : 𝓢'(V, ℂ)) (hu : χ.besovNorm s p q u < ∞) :
     (BesovSpace.mk u hu : χ.BesovSpace s p q).toDist = u := rfl
 
+/-- `χ.besovNorm s p q u.toDist` is finite. -/
 theorem besovNorm_toDist_lt_top (u : χ.BesovSpace s p q) : χ.besovNorm s p q u.toDist < ∞ :=
   (u : ↥(χ.besovSubmodule s p q)).2
 
+/-- `χ.besovNorm s p q u.toDist` is finite. -/
 theorem besovNorm_toDist_ne_top (u : χ.BesovSpace s p q) : χ.besovNorm s p q u.toDist ≠ ∞ :=
   (besovNorm_toDist_lt_top u).ne
 
+/-- `(toDist : χ.BesovSpace s p q → 𝓢'(V, ℂ))` is injective. -/
 theorem toDist_injective : Function.Injective (toDist : χ.BesovSpace s p q → 𝓢'(V, ℂ)) :=
   Subtype.val_injective
 
+/-- If `u.toDist = v.toDist`, then `u` equals `v`. -/
 @[ext] theorem ext {u v : χ.BesovSpace s p q} (h : u.toDist = v.toDist) : u = v :=
   toDist_injective h
 
+/-- `(0 : χ.BesovSpace s p q).toDist` vanishes. -/
 @[simp] theorem toDist_zero : (0 : χ.BesovSpace s p q).toDist = 0 := rfl
 
+/-- `(u + v).toDist` equals `u.toDist + v.toDist`. -/
 @[simp] theorem toDist_add (u v : χ.BesovSpace s p q) : (u + v).toDist = u.toDist + v.toDist :=
   rfl
 
+/-- `(-u).toDist` equals `-u.toDist`. -/
 @[simp] theorem toDist_neg (u : χ.BesovSpace s p q) : (-u).toDist = -u.toDist := rfl
 
+/-- `(u - v).toDist` equals `u.toDist - v.toDist`. -/
 @[simp] theorem toDist_sub (u v : χ.BesovSpace s p q) : (u - v).toDist = u.toDist - v.toDist :=
   rfl
 
+/-- `(c • u).toDist` equals `c • u.toDist`. -/
 @[simp] theorem toDist_smul (c : ℂ) (u : χ.BesovSpace s p q) : (c • u).toDist = c • u.toDist :=
   rfl
 
+/-- The norm on `χ.BesovSpace s p q`. -/
 instance : Norm (χ.BesovSpace s p q) := ⟨fun u => (χ.besovNorm s p q u.toDist).toReal⟩
 
+/-- The norm of `u` equals `(χ.besovNorm s p q u.toDist).toReal`. -/
 theorem norm_def (u : χ.BesovSpace s p q) : ‖u‖ = (χ.besovNorm s p q u.toDist).toReal := rfl
 
+/-- The nonnegative extended-real value of `‖u‖` equals `χ.besovNorm s p q u.toDist`. -/
 theorem ofReal_norm (u : χ.BesovSpace s p q) :
     ENNReal.ofReal ‖u‖ = χ.besovNorm s p q u.toDist :=
   ENNReal.ofReal_toReal (besovNorm_toDist_ne_top u)
 
+/-- The Besov norm defines a complex normed-space core on the space of finite-norm distributions.
+-/
 theorem normedSpaceCore : NormedSpace.Core ℂ (χ.BesovSpace s p q) where
   norm_nonneg u := ENNReal.toReal_nonneg
   norm_smul c u := by
@@ -179,8 +197,10 @@ theorem normedSpaceCore : NormedSpace.Core ℂ (χ.BesovSpace s p q) where
       left
       simp
 
+/-- The normed additive group structure on `χ.BesovSpace s p q`. -/
 instance : NormedAddCommGroup (χ.BesovSpace s p q) := NormedAddCommGroup.ofCore normedSpaceCore
 
+/-- The normed vector space structure over `ℂ` on `χ.BesovSpace s p q`. -/
 instance : NormedSpace ℂ (χ.BesovSpace s p q) := NormedSpace.ofCore normedSpaceCore
 
 end BesovSpace

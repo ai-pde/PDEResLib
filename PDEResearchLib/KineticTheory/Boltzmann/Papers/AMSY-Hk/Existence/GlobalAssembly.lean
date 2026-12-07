@@ -15,6 +15,8 @@ set_option synthInstance.maxHeartbeats 190000
 variable {K : CollisionKernel 3} {s γ δ k : ℝ} {m₀ : ℝ≥0}
     {f₀ : WeightedJet 0 m₀ k}
 
+/-- If `∀ n : ℕ, ∀ᵐ t ∂volume.restrict (Ioo 0 ((n : ℝ) + 1)), p t`, then for almost every `t` with
+respect to `volume.restrict (Ioi 0)`, `p t`. -/
 private theorem ae_on_positive_of_ae_on_natural_intervals {p : ℝ → Prop}
     (h : ∀ n : ℕ, ∀ᵐ t ∂volume.restrict (Ioo 0 ((n : ℝ) + 1)), p t) :
     ∀ᵐ t ∂volume.restrict (Ioi 0), p t := by

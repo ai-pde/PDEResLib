@@ -205,6 +205,7 @@ namespace Laplace.NewtonPot
 
 variable {n : ℕ}
 
+/-- The real Euclidean space of dimension `n`. -/
 local notation "𝔼" n => EuclideanSpace ℝ (Fin n)
 
 /-- The volume `ωₙ` of the unit ball of `ℝⁿ`; definitionally `Library.Laplace.unitBallVolume n`. -/
@@ -222,8 +223,11 @@ theorem omega_pos (hn : 1 ≤ n) : 0 < omega n := by
 /-- A **bounded density**: `G` is a.e.-strongly measurable, `|G| ≤ A` and `G = 0` outside the
 closed ball `B̄(0,ρ)`. -/
 structure IsBddDensity (G : (𝔼 n) → ℝ) (A ρ : ℝ) : Prop where
+  /-- `G` is almost everywhere strongly measurable with respect to `volume`. -/
   meas : AEStronglyMeasurable G volume
+  /-- For every `y`, the absolute value of `G y` is bounded above by `A`. -/
   bound : ∀ y, |G y| ≤ A
+  /-- For every `y`, if `ρ` is strictly less than the norm of `y`, then `G y` vanishes. -/
   supp : ∀ y, ρ < ‖y‖ → G y = 0
 
 /-- The potential `x ↦ ∫ G(y) k(x − y) dy` of a density `G` against a kernel `k`. -/
@@ -347,6 +351,7 @@ namespace NewtonPot
 
 variable {n : ℕ}
 
+/-- The real Euclidean space of dimension `n`. -/
 local notation "𝔼" n => EuclideanSpace ℝ (Fin n)
 
 end NewtonPot

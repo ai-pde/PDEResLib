@@ -34,10 +34,12 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
 /-! ### The Dirichlet form as a continuous bilinear map on `H¹₀(Ω)` -/
 
+/-- `dirichletForm` preserves addition in the first argument. -/
 theorem dirichletForm_add_left (u v w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm (u + v) w = dirichletForm u w + dirichletForm v w := by
   rw [dirichletForm_comm, dirichletForm_add_right, dirichletForm_comm w u, dirichletForm_comm w v]
 
+/-- `dirichletForm (c • u) w` equals `c * dirichletForm u w`. -/
 theorem dirichletForm_smul_left (c : ℝ) (u w : WkpSpace volume Ω 2 1 ℝ) :
     dirichletForm (c • u) w = c * dirichletForm u w := by
   rw [dirichletForm_comm, dirichletForm_smul_right, dirichletForm_comm]
@@ -70,6 +72,7 @@ noncomputable def dirichletFormCLM : H1Zero volume Ω ℝ →L[ℝ] H1Zero volum
       rw [Real.norm_eq_abs]
       exact (abs_dirichletForm_le u.1 v.1).trans_eq (by rw [finrank_euclideanSpace]; rfl))
 
+/-- `dirichletFormCLM (Ω := Ω) u v` equals `dirichletForm u.1 v.1`. -/
 @[simp] theorem dirichletFormCLM_apply (u v : H1Zero volume Ω ℝ) :
     dirichletFormCLM (Ω := Ω) u v = dirichletForm u.1 v.1 := rfl
 
@@ -123,9 +126,11 @@ def IsWeakSolutionPoisson (f : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpa
 noncomputable def laplaceCoeffs (d : ℕ) : ParabolicCoeffs d :=
   laplaceDriftCoeffs (fun _ _ => (0 : ℝ)) (fun _ => measurable_const)
 
+/-- `laplaceCoeffs d` has only a second-order part. -/
 theorem laplaceCoeffs_isSecondOrderOnly : IsSecondOrderOnly (laplaceCoeffs d) :=
   ⟨fun _ _ => rfl, fun _ => rfl⟩
 
+/-- The coefficients of the Laplacian are uniformly bounded by one. -/
 theorem laplaceCoeffs_isBounded : (laplaceCoeffs d).IsBounded 1 := by
   have h := laplaceDriftCoeffs_isBounded (d := d) (fun _ _ => (0 : ℝ)) (fun _ => measurable_const)
     (Mb := 0) (fun _ _ => by simp)
@@ -133,6 +138,7 @@ theorem laplaceCoeffs_isBounded : (laplaceCoeffs d).IsBounded 1 := by
   rw [hmax] at h
   exact h
 
+/-- The Laplace coefficients are uniformly parabolic with ellipticity constant one. -/
 theorem laplaceCoeffs_isUniformlyParabolic : (laplaceCoeffs d).IsUniformlyParabolic Ω 1 :=
   laplaceDriftCoeffs_isUniformlyParabolic _ _
 

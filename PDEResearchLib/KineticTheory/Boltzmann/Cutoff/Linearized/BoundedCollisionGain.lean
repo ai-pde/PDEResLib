@@ -12,6 +12,7 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- `postVel v vs σ` equals `postVel vs v σ`. -/
 private theorem postVel_comm_inputs (v vs σ : Vel d) :
     postVel v vs σ = postVel vs v σ := by
   unfold postVel
@@ -65,12 +66,14 @@ theorem lintegral_comp_postVelStar_partner_le_of_inner_ratio_ge {η : ℝ} (hη 
     simp [postVel, postVelStar, sub_eq_add_neg]
   simpa only [hs, he] using h
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-- The selected outgoing velocity in a gain term with a fixed incoming first particle. -/
 def gainPostVelocity (second : Bool) (x : Z) : Vel d :=
   if second then postVelStar x.1.1 x.1.2 x.2 else postVel x.1.1 x.1.2 x.2
 
+/-- `gainPostVelocity (d := d) second` is measurable. -/
 private theorem measurable_gainPostVelocity (second : Bool) :
     Measurable (gainPostVelocity (d := d) second) := by
   cases second
@@ -191,6 +194,7 @@ theorem map_gainPostVelocity_le_smul_restrict
   rw [lintegral_const, lintegral_indicator_one (hA.inter hS), smul_eq_mul]
   ac_rfl
 
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure (Vel d))`. -/
 local notation "H" => Lp ℝ 2 (volume : Measure (Vel d))
 
 /-- A bounded collision gain with bounded velocity support and scattering cosines separated

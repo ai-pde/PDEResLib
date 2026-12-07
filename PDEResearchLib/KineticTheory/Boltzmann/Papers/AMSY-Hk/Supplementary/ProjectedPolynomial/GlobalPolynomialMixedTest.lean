@@ -16,7 +16,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option maxHeartbeats 850000 in
@@ -124,6 +126,8 @@ theorem PolynomialMixedTrialBound.adjoint_pointwise {K : CollisionKernel 3}
   simp only [collisionMoment_eq_of_polynomial_weights hK hk hkin hs hγ hγ₁ hw f q g hq]
   simpa only [n, φ, ψ, h, Complex.re_sum] using hM
 
+/-- A product bound on the integrand gives a bound by the product of the time $L^2$ norms of the
+two test profiles. -/
 private theorem abs_integral_le_of_test_profile {ν : Measure ℝ}
     {l a b : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (hl : Integrable l ν) (ha : MemLp a 2 ν) (hb : MemLp b 2 ν)

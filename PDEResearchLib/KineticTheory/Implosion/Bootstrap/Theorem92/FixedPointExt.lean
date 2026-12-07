@@ -62,11 +62,16 @@ theorem tsum_comm_of_bound_fpe {E : Type*} [NormedAddCommGroup E] [CompleteSpace
 /-- The Borel cutoff. -/
 def psiFP : ℝ → ℝ := Classical.choose exists_borelCutoff
 
+/-- `psiFP` is smooth. -/
 theorem psiFP_contDiff : ContDiff ℝ ∞ psiFP := (Classical.choose_spec exists_borelCutoff).1
 
+/-- For every `t`, if the absolute value of `t` is bounded above by `1 / 2`, then `psiFP t` equals
+one. -/
 theorem psiFP_one : ∀ t, |t| ≤ 1 / 2 → psiFP t = 1 :=
   (Classical.choose_spec exists_borelCutoff).2.1
 
+/-- For every `t`, if `1` is bounded above by the absolute value of `t`, then `psiFP t` vanishes.
+-/
 theorem psiFP_zero : ∀ t, 1 ≤ |t| → psiFP t = 0 :=
   (Classical.choose_spec exists_borelCutoff).2.2
 
@@ -93,6 +98,7 @@ variable {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight} {P : Para
 def FPIter.jet (it : H.FPIter δ hR W1in Fmin Cb θ) (n j : ℕ) : Vel 3 → Vel 3 × ℝ × ℝ :=
   fun Y => iteratedDeriv j (fun t => it.incr n (t, Y)) 0
 
+/-- `it.jet n j` is smooth. -/
 theorem FPIter.contDiff_jet (it : H.FPIter δ hR W1in Fmin Cb θ) (n j : ℕ) :
     ContDiff ℝ ∞ (it.jet n j) := by
   unfold FPIter.jet
@@ -102,14 +108,22 @@ theorem FPIter.contDiff_jet (it : H.FPIter δ hR W1in Fmin Cb θ) (n j : ℕ) :
 
 /-- Geometric bounds of the jets on the balls `‖X‖ ≤ j`. -/
 structure FPIter.JetBounds (it : H.FPIter δ hR W1in Fmin Cb θ) where
+  /-- The prefactor in the geometric jet bound for each derivative order and ball radius. -/
   c : ℕ → ℕ → ℝ
+  /-- The geometric decay ratio for each derivative order and ball radius. -/
   ρ : ℕ → ℕ → ℝ
+  /-- For every `i j`, `c i j` is nonnegative. -/
   c_nonneg : ∀ i j, 0 ≤ c i j
+  /-- For every `i j`, `ρ i j` is positive. -/
   ρ_pos : ∀ i j, 0 < ρ i j
+  /-- For every `i j`, `ρ i j` is strictly less than `1`. -/
   ρ_lt : ∀ i j, ρ i j < 1
+  /-- For every `(i j n : ℕ) (X : Vel 3)`, if the norm of `X` is bounded above by `(j : ℝ)`, then
+  the norm of `iteratedFDeriv ℝ i (it.jet n j) X` is bounded above by `c i j * ρ i j ^ n`. -/
   bound : ∀ (i j n : ℕ) (X : Vel 3), ‖X‖ ≤ (j : ℝ) →
     ‖iteratedFDeriv ℝ i (it.jet n j) X‖ ≤ c i j * ρ i j ^ n
 
+/-- If `3 ≤ 2 * P.k` and `0 < δ`, then `it.JetBounds` is nonempty. -/
 theorem FPIter.exists_jetBounds (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)
     (hδ : 0 < δ) : Nonempty it.JetBounds := by
   have h := fun i j : ℕ => it.jet_decay hk hδ i j (j : ℝ)
@@ -127,18 +141,22 @@ def FPIter.scaleSum (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (j
 def FPIter.scale (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (j : ℕ) : ℝ :=
   (1 + it.scaleSum jb j)⁻¹
 
+/-- `it.scaleSum jb j` is nonnegative. -/
 theorem FPIter.scaleSum_nonneg (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (j : ℕ) :
     0 ≤ it.scaleSum jb j := by
   unfold FPIter.scaleSum
   refine add_nonneg (Finset.sum_nonneg fun i _ => ?_) (Finset.sum_nonneg fun _ _ => abs_nonneg _)
   exact div_nonneg (jb.c_nonneg i j) (by linarith [jb.ρ_lt i j])
 
+/-- `it.scale jb j` is positive. -/
 theorem FPIter.scale_pos (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (j : ℕ) :
     0 < it.scale jb j := inv_pos.2 (by linarith [it.scaleSum_nonneg jb j])
 
+/-- `it.scale jb j` is bounded above by `1`. -/
 theorem FPIter.scale_le_one (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (j : ℕ) :
     it.scale jb j ≤ 1 := inv_le_one_of_one_le₀ (by linarith [it.scaleSum_nonneg jb j])
 
+/-- If `a ≤ it.scaleSum jb j`, then `it.scale jb j * a` is bounded above by `1`. -/
 theorem FPIter.scale_mul_le (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (j : ℕ)
     {a : ℝ} (ha : a ≤ it.scaleSum jb j) : it.scale jb j * a ≤ 1 := by
   have h0 := it.scaleSum_nonneg jb j
@@ -146,6 +164,7 @@ theorem FPIter.scale_mul_le (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBo
   rw [inv_mul_le_iff₀ (by linarith), mul_one]
   linarith
 
+/-- If `i ≤ j`, then `it.scale jb j * (jb.c i j / (1 - jb.ρ i j))` is bounded above by `1`. -/
 theorem FPIter.scale_mul_c_le (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) {i j : ℕ}
     (hij : i ≤ j) : it.scale jb j * (jb.c i j / (1 - jb.ρ i j)) ≤ 1 := by
   refine it.scale_mul_le jb j ((Finset.single_le_sum (f := fun i => jb.c i j / (1 - jb.ρ i j))
@@ -161,6 +180,7 @@ theorem FPIter.scale_mul_Cb_le (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.Je
     (fun _ _ => abs_nonneg _) (Finset.mem_range.2 (by omega))).trans (le_add_of_nonneg_left ?_))
   exact Finset.sum_nonneg fun i _ => div_nonneg (jb.c_nonneg i j) (by linarith [jb.ρ_lt i j])
 
+/-- `jb.c i j * jb.ρ i j ^ n` is bounded above by `jb.c i j / (1 - jb.ρ i j)`. -/
 theorem FPIter.c_le_div (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (i j n : ℕ) :
     jb.c i j * jb.ρ i j ^ n ≤ jb.c i j / (1 - jb.ρ i j) := by
   have h1 : jb.c i j * jb.ρ i j ^ n ≤ jb.c i j :=
@@ -196,29 +216,38 @@ def FPIter.ext (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (n : �
     (p : ℝ × Vel 3) : Vel 3 × ℝ × ℝ :=
   if 0 ≤ p.1 then it.incr n p else it.G jb n p
 
+/-- `it.G jb n` is smooth. -/
 theorem FPIter.contDiff_G (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (n : ℕ) :
     ContDiff ℝ ∞ (it.G jb n) :=
   contDiff_jointBorel psiFP_contDiff psiFP_zero (it.contDiff_jet n) (it.scalesOK jb n)
 
+/-- `iteratedDeriv j (fun t => it.G jb n (t, X)) 0` equals `it.jet n j X`. -/
 theorem FPIter.sJets_G (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (n j : ℕ)
     (X : Vel 3) : iteratedDeriv j (fun t => it.G jb n (t, X)) 0 = it.jet n j X :=
   iteratedDeriv_slice_jointBorel_zero psiFP_contDiff psiFP_one psiFP_zero (it.scalesOK jb n) j X
 
+/-- For every `j X`, `iteratedDeriv j (fun t => it.incr n (t, X)) 0` equals `iteratedDeriv j (fun
+t => it.G jb n (t, X)) 0`. -/
 theorem FPIter.sJets_match (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (n : ℕ) :
     ∀ j X, iteratedDeriv j (fun t => it.incr n (t, X)) 0 =
       iteratedDeriv j (fun t => it.G jb n (t, X)) 0 := fun j X =>
   (it.sJets_G jb n j X).symm
 
+/-- `it.ext jb n` is smooth. -/
 theorem FPIter.contDiff_ext (it : H.FPIter δ hR W1in Fmin Cb θ) (jb : it.JetBounds) (n : ℕ) :
     ContDiff ℝ ∞ (it.ext jb n) :=
   contDiff_piecewise_of_sJets (it.contDiff_incr n) (it.contDiff_G jb n) (it.sJets_match jb n)
 
+/-- If `0 ≤ p.1`, then `iteratedFDeriv ℝ k (it.ext jb n) p` equals `iteratedFDeriv ℝ k (it.incr n)
+p`. -/
 theorem FPIter.iteratedFDeriv_ext_nonneg (it : H.FPIter δ hR W1in Fmin Cb θ)
     (jb : it.JetBounds) (n k : ℕ) {p : ℝ × Vel 3} (hp : 0 ≤ p.1) :
     iteratedFDeriv ℝ k (it.ext jb n) p = iteratedFDeriv ℝ k (it.incr n) p :=
   iteratedFDeriv_piecewise_of_nonneg (it.contDiff_incr n) (it.contDiff_G jb n)
     (it.sJets_match jb n) k hp
 
+/-- If `p.1 < 0`, then `iteratedFDeriv ℝ k (it.ext jb n) p` equals `iteratedFDeriv ℝ k (it.G jb n)
+p`. -/
 theorem FPIter.iteratedFDeriv_ext_neg (it : H.FPIter δ hR W1in Fmin Cb θ)
     (jb : it.JetBounds) (n k : ℕ) {p : ℝ × Vel 3} (hp : p.1 < 0) :
     iteratedFDeriv ℝ k (it.ext jb n) p = iteratedFDeriv ℝ k (it.G jb n) p :=
@@ -231,6 +260,7 @@ theorem summable_const_mul_geom_fpe (K r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1) :
     Summable fun n : ℕ => K * r ^ n :=
   (summable_geometric_of_lt_one hr hr1).mul_left K
 
+/-- If `0 ≤ r` and `r < 1`, then `∑' n : ℕ, K * r ^ n` equals `K / (1 - r)`. -/
 theorem tsum_const_mul_geom_fpe (K r : ℝ) (hr : 0 ≤ r) (hr1 : r < 1) :
     ∑' n : ℕ, K * r ^ n = K / (1 - r) := by
   rw [tsum_mul_left, tsum_geometric_of_lt_one hr hr1, div_eq_mul_inv]
@@ -382,6 +412,7 @@ theorem FPIter.contDiff_Winf (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2
     (hδ : 0 < δ) (jb : it.JetBounds) : ContDiff ℝ ∞ (jointW (it.Winf jb)) :=
   contDiff_tsum_of_loc (fun n => it.contDiff_ext jb n) (it.locSummable_ext hk hδ jb)
 
+/-- The map `fun p => jointW W p - jointW W' p` equals `jointW W - jointW W'`. -/
 theorem jointW_sub_fpe (W W' : ℝ → MacroField) :
     (fun p => jointW W p - jointW W' p) = jointW W - jointW W' := rfl
 
@@ -438,6 +469,7 @@ theorem FPIter.dirConv_iterDtW (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤
   exact ((ContinuousMultilinearMap.apply ℝ _ _ _).continuous.tendsto _).comp
     (it.tendsto_iteratedFDeriv_Winf hk hδ jb _ (p := (s, X)) hs)
 
+/-- `iterDtW 0 W s` equals `W s`. -/
 theorem iterDtW_zero_eq_fpe (W : ℝ → MacroField) (s : ℝ) : iterDtW 0 W s = W s := by
   funext X; simp [iterDtW]
 

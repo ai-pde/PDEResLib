@@ -51,8 +51,10 @@ section BddLemmas
 
 variable {X : Type*}
 
+/-- `(fun _ : X => c)` is bounded. -/
 theorem bdd_const (c : ℝ) : Bdd (fun _ : X => c) := ⟨|c|, fun _ => le_rfl⟩
 
+/-- If `f` is bounded and `g` is bounded, then the map `fun x => f x * g x` is bounded. -/
 theorem Bdd.mul {f g : X → ℝ} (hf : Bdd f) (hg : Bdd g) : Bdd (fun x => f x * g x) := by
   obtain ⟨M, hM⟩ := hf
   obtain ⟨N, hN⟩ := hg
@@ -61,6 +63,7 @@ theorem Bdd.mul {f g : X → ℝ} (hf : Bdd f) (hg : Bdd g) : Bdd (fun x => f x 
   exact mul_le_mul ((hM x).trans (le_max_left _ _)) ((hN x).trans (le_max_left _ _))
     (abs_nonneg _) (le_max_right _ _)
 
+/-- If `f` is bounded, then the map `fun x => c * f x` is bounded. -/
 theorem Bdd.const_mul {f : X → ℝ} (hf : Bdd f) (c : ℝ) : Bdd (fun x => c * f x) :=
   (bdd_const c).mul hf
 
@@ -79,9 +82,12 @@ section Derivatives
 
 variable {w : EuclideanSpace ℝ (Fin d) → ℝ}
 
+/-- If `w` is smooth, then the partial derivative of `i` in direction `w` is continuous. -/
 theorem continuous_pd (hw : ContDiff ℝ ∞ w) (i : Fin d) : Continuous (pd w i) :=
   (hw.continuous_fderiv (by simp)).clm_apply continuous_const
 
+/-- If `w` has compact support, then the partial derivative of `i` in direction `w` has compact
+support. -/
 theorem hasCompactSupport_pd (hwc : HasCompactSupport w) (i : Fin d) : HasCompactSupport (pd w i) := by
   refine HasCompactSupport.comp_left (g := fun L : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ =>
     L (EuclideanSpace.single i 1)) (hwc.fderiv ℝ) rfl

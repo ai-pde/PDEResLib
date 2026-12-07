@@ -63,12 +63,14 @@ def stdK0 : ℕ :=
 /-- The regularity index `k = max(k_L, k₀)`. -/
 def stdK : ℕ := max kL (stdK0 P)
 
+/-- `kL` is bounded above by `stdK P`. -/
 theorem kL_le_stdK : kL ≤ stdK P := le_max_left _ _
 
 /-- The decay exponent `η_` of `mkParameters` (midpoint of the window (9.6)). -/
 def stdEtaLow (γ : ℝ) : ℝ :=
   etaBar P.r - (4 * omega γ P.r * P.r + (1 + omega γ P.r) * P.r / 2) / 2
 
+/-- If `Admissible γ P.r`, then `stdEtaLow P γ` belongs to `Ico (-6) (etaBarB P)`. -/
 theorem stdEtaLow_mem {γ : ℝ} (hadm : Admissible γ P.r) : stdEtaLow P γ ∈
     Ico (-6) (etaBarB P) := by
   have h1 := hadm.omega_pos
@@ -107,6 +109,8 @@ def nuThr (η : ℝ) : ℝ :=
   Classical.choose (landau_hk_coercive (nonneg_of_sqrt3_lt hadm.sqrt3_lt) hc ht (stdBackground P)
     (stdWt P) (2 * stdK P + 2) η)
 
+/-- The viscosity threshold lies in $(0,1]$, and the standard background satisfies `YCoerciveAt`
+for every positive viscosity up to this threshold. -/
 theorem nuThr_spec (η : ℝ) : 0 < nuThr P hadm hc ht η ∧ nuThr P hadm hc ht η ≤ 1 ∧
     ∀ ν, 0 < ν → ν ≤ nuThr P hadm hc ht η →
       (stdBackground P).YCoerciveAt (landauOf P hadm hc ht) (stdWt P) hc.const ν
@@ -117,9 +121,11 @@ theorem nuThr_spec (η : ℝ) : 0 < nuThr P hadm hc ht η ∧ nuThr P hadm hc ht
 /-- `ν = min(ν_k(η_), ν_k(η̄))`. -/
 def stdNu : ℝ := min (nuThr P hadm hc ht (stdEtaLow P γ)) (nuThr P hadm hc ht (etaBar P.r))
 
+/-- `stdNu P hadm hc ht` is positive. -/
 theorem stdNu_pos : 0 < stdNu P hadm hc ht :=
   lt_min (nuThr_spec P hadm hc ht _).1 (nuThr_spec P hadm hc ht _).1
 
+/-- `stdNu P hadm hc ht` is bounded above by `1`. -/
 theorem stdNu_le_one : stdNu P hadm hc ht ≤ 1 :=
   (min_le_left _ _).trans (nuThr_spec P hadm hc ht _).2.1
 
@@ -128,8 +134,10 @@ def stdParams : Parameters (stdBackground P) (landauOf P hadm hc ht) :=
   mkParameters (stdBackground P) (landauOf P hadm hc ht) hadm.omega_pos hadm.omega_lt_one_seventh
     (stdK P) (stdNu P hadm hc ht) (stdNu_pos P hadm hc ht) (stdNu_le_one P hadm hc ht)
 
+/-- `(stdParams P hadm hc ht).k` equals `stdK P`. -/
 @[simp] theorem stdParams_k : (stdParams P hadm hc ht).k = stdK P := rfl
 
+/-- `(stdParams P hadm hc ht).etaLow` equals `stdEtaLow P γ`. -/
 @[simp] theorem stdParams_etaLow : (stdParams P hadm hc ht).etaLow = stdEtaLow P γ := rfl
 
 /-- **`ν ≤ ν_k`** (Theorem 6.3, (9.9)) for the standard parameters. -/
@@ -157,6 +165,7 @@ theorem _root_.KineticTheory.Implosion.Background.Rs_eq (B' : KineticTheory.Impl
     FluidEquations.CompressibleEuler.Implosion.ImplodingProfile.cx]
   rw [show s / B'.P.r = 1 / B'.P.r * s by ring]
 
+/-- `macroToSt5` preserves subtraction. -/
 theorem macroToSt5_sub (A B : MacroField) : macroToSt5 (A - B) = macroToSt5 A - macroToSt5 B :=
   funext fun X => map_sub embL (A X) (B X)
 
@@ -276,15 +285,22 @@ theorem bridge_error_test (j : ℕ) (η : ℝ)
 /-- Local operators preserving smoothness, with `jet N (T g) ≲ jet (N+1) g` (part B's weighted
 jets); the class of operators for which `tendsto_XnInner_cut` passes to the limit. -/
 structure AdmOp (T : MacroField → MacroField) : Prop where
+  /-- For every `g`, if `g` is smooth, then `T g` is smooth. -/
   smooth : ∀ g, ContDiff ℝ ∞ g → ContDiff ℝ ∞ (T g)
+  /-- If two smooth inputs agree on a neighborhood of a point, their images under `T` agree on a
+  neighborhood of that point. -/
   local_ : ∀ g g', ContDiff ℝ ∞ g → ContDiff ℝ ∞ g' → ∀ X, g =ᶠ[𝓝 X] g' → T g =ᶠ[𝓝 X] T g'
+  /-- The jet of order `N` of the five-component image of `T g` is controlled pointwise by the
+  input jet of order `N + 1`, uniformly over smooth inputs. -/
   jet_le : ∀ N : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ g, ContDiff ℝ ∞ g → ∀ X,
     jet N (macroToSt5 (T g)) X ≤ C * jet (N + 1) (macroToSt5 g) X
 
+/-- The identity is an admissible phase operator. -/
 theorem admOp_id : AdmOp id :=
   ⟨fun _ h => h, fun _ _ _ _ _ h => h, fun N => ⟨1, zero_le_one, fun _ _ X => by
     rw [one_mul]; exact jet_mono (Nat.le_succ N) _ X⟩⟩
 
+/-- The difference of two admissible phase operators is admissible. -/
 theorem AdmOp.sub {T T' : MacroField → MacroField} (h : AdmOp T) (h' : AdmOp T') :
     AdmOp (fun g => T g - T' g) := by
   refine ⟨fun g hg => (h.smooth g hg).sub (h'.smooth g hg),
@@ -297,6 +313,7 @@ theorem AdmOp.sub {T T' : MacroField → MacroField} (h : AdmOp T) (h' : AdmOp T
   exact (jet_sub_le (embL.contDiff.comp (h.smooth g hg)) (embL.contDiff.comp (h'.smooth g hg))
     N X).trans (add_le_add (hC g hg X) (hC' g hg X))
 
+/-- `opE bg s V Y` equals `opE bg s V' Y`. -/
 theorem opE_congr (bg : FluidEquations.CompressibleEuler.Implosion.Background) (s : ℝ)
     {V V' : R3 → St5} {Y : R3} (h : V =ᶠ[𝓝 Y] V') : opE bg s V Y = opE bg s V' Y := by
   simp only [opE, HyperbolicEquations.pd, h.fderiv_eq, h.eq_of_nhds]
@@ -313,6 +330,8 @@ theorem eulerOp_congr (bg : FluidEquations.CompressibleEuler.Implosion.Backgroun
   have := congrArg reSt5 (e1.trans (h3.trans e2.symm))
   simpa [macroToSt5, reSt5_embL] using this
 
+/-- If `g` is differentiable and `(stdBackground P).Sibling B'`, then `macroToSt5 (stdLEs B' s g)`
+equals `LEs P stdCutoff B'.R0 s (macroToSt5 g)`. -/
 theorem macroToSt5_stdLEs {B' : KineticTheory.Implosion.Background}
     (hB' : (stdBackground P).Sibling B') (s : ℝ) {g : MacroField} (hg : Differentiable ℝ g) :
     macroToSt5 (stdLEs B' s g) = LEs P stdCutoff B'.R0 s (macroToSt5 g) := by
@@ -320,6 +339,7 @@ theorem macroToSt5_stdLEs {B' : KineticTheory.Implosion.Background}
   rw [stdLEs, macroToSt5_eulerOp _ _ hg, KineticTheory.Implosion.Background.euler, hP, hχ]
   rfl
 
+/-- If `g` is differentiable, then `macroToSt5 (stdLE P g)` equals `LE P (macroToSt5 g)`. -/
 theorem macroToSt5_stdLE {g : MacroField} (hg : Differentiable ℝ g) :
     macroToSt5 (stdLE P g) = LE P (macroToSt5 g) := by
   rw [stdLE, macroToSt5_eulerOp _ _ hg]
@@ -400,15 +420,18 @@ theorem tendsto_XnInner_cut {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {T₁ T�
 /-- `|U|² + P² + B²`. -/
 def qsq (v : Vel 3 × ℝ × ℝ) : ℝ := ‖v.1‖ ^ 2 + v.2.1 ^ 2 + v.2.2 ^ 2
 
+/-- `qsq` is continuous. -/
 theorem continuous_qsq : Continuous qsq :=
   ((continuous_fst.norm.pow 2).add ((continuous_fst.comp continuous_snd).pow 2)).add
     ((continuous_snd.comp continuous_snd).pow 2)
 
+/-- `qsq (c • v)` equals `c ^ 2 * qsq v`. -/
 theorem qsq_smul (c : ℝ) (v : Vel 3 × ℝ × ℝ) : qsq (c • v) = c ^ 2 * qsq v := by
   simp only [qsq, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, norm_smul, Real.norm_eq_abs]
   rw [mul_pow, sq_abs]
   ring
 
+/-- `qsq v` is bounded above by `3 * ‖v‖ ^ 2`. -/
 theorem qsq_le (v : Vel 3 × ℝ × ℝ) : qsq v ≤ 3 * ‖v‖ ^ 2 := by
   have h1 : ‖v.1‖ ≤ ‖v‖ := norm_fst_le v
   have h2 : |v.2.1| ≤ ‖v‖ := (Real.norm_eq_abs _ ▸ norm_fst_le v.2).trans (norm_snd_le _)
@@ -477,6 +500,7 @@ def kVec (f : MacroField) : radialTest :=
   ∑ i, ((kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g f i : ℝ) : ℂ) •
     (stdData P hadm).h i
 
+/-- `(kVec P hadm f : R3 → St5)` is real-valued. -/
 theorem kVec_real (f : MacroField) : IsRealField (kVec P hadm f : R3 → St5) := by
   intro X k
   simp only [kVec, Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
@@ -485,11 +509,14 @@ theorem kVec_real (f : MacroField) : IsRealField (kVec P hadm f : R3 → St5) :=
     ((stdData P hadm).real_supp _).2.1 X k, mul_zero]
   simp
 
+/-- `macroToSt5 (stdKop P hadm f)` equals `(kVec P hadm f : R3 → St5)`. -/
 theorem macroToSt5_stdKop (f : MacroField) :
     macroToSt5 (stdKop P hadm f) = (kVec P hadm f : R3 → St5) := by
   rw [stdKop, finRankK_eq]
   exact macroToSt5_st5ToMacro (kVec_real P hadm f)
 
+/-- `(ofRad (kVec P hadm f) : XC p n)` expands as the sum `∑ i, ((kCoef (stdEtaLow P γ) (stdData P
+hadm).M (stdData P hadm).g f i : ℝ) : ℂ) • ofRad ((stdData P hadm).h i)`. -/
 theorem ofRad_kVec (p : FluidEquations.CompressibleEuler.Implosion.LinearStability.XPar) (n : ℕ)
     (f : MacroField) : (ofRad (kVec P hadm f) : XC p n) =
       ∑ i, ((kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g f i : ℝ) : ℂ) •
@@ -498,12 +525,15 @@ theorem ofRad_kVec (p : FluidEquations.CompressibleEuler.Implosion.LinearStabili
   simp only [kVec, map_sum, map_smul]
   rfl
 
+/-- If `f` is continuous, then `kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g f i`
+equals `(stdData P hadm).M * pair0 (stdEtaLow P γ) ((stdData P hadm).g i) f`. -/
 theorem kCoef_eq_pair0 {f : MacroField} (hf : Continuous f) (i : Fin (stdData P hadm).N) :
     kCoef (stdEtaLow P γ) (stdData P hadm).M (stdData P hadm).g f i =
       (stdData P hadm).M * pair0 (stdEtaLow P γ) ((stdData P hadm).g i) f := by
   simp only [kCoef]
   rw [pair0Ext_apply _ _ _ hf]
 
+/-- If `g` is real-valued, then `l2Inner η g (macroToSt5 f)` equals `((pair0 η g f : ℝ) : ℂ)`. -/
 theorem l2Inner_real_eq_pair0 (η : ℝ) {g : R3 → St5} (hg : IsRealField g) (f : MacroField) :
     l2Inner η g (macroToSt5 f) = ((pair0 η g f : ℝ) : ℂ) := by
   conv_lhs => rw [← macroToSt5_st5ToMacro hg]
@@ -796,6 +826,7 @@ theorem coercive_test : ∃ ϖZ : ℝ, 0 < ϖZ ∧ ∀ B', (stdBackground P).Sib
 
 /-! #### (4.5c) on real radial test fields -/
 
+/-- The squared norm of `embL t` equals `qsq t`. -/
 theorem norm_embL_sq (t : Vel 3 × ℝ × ℝ) : ‖embL t‖ ^ 2 = qsq t := by
   have h := wNormSq_embL t
   have hu : ∀ i : Fin 3, embL t (uIdx i) = ((t.1 i : ℝ) : ℂ) := fun i => embL_u t i

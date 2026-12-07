@@ -37,6 +37,7 @@ variable [DecidableEq d]
 def leraySymbol (i j : d) (k : d → ℤ) : ℂ :=
   (if i = j then 1 else 0) - (if normSq k = 0 then 0 else (((k i : ℝ) * k j / normSq k : ℝ) : ℂ))
 
+/-- The norm of `leraySymbol i j k` is bounded above by `1`. -/
 private theorem norm_leraySymbol_le (i j : d) (k : d → ℤ) : ‖leraySymbol i j k‖ ≤ 1 := by
   by_cases hN : normSq k = 0
   · unfold leraySymbol; rw [if_pos hN]; split_ifs <;> simp
@@ -60,9 +61,12 @@ private theorem norm_leraySymbol_le (i j : d) (k : d → ℤ) : ‖leraySymbol i
       nlinarith
     rwa [abs_of_pos hNpos] at h
 
+/-- The Leray projection symbol is a Sobolev multiplier of norm at most one at fixed regularity.
+-/
 theorem isMultiplier_leraySymbol (i j : d) : IsMultiplier (leraySymbol i j) s s 1 :=
   IsMultiplier.of_bounded zero_le_one (norm_leraySymbol_le i j) s
 
+/-- `leraySymbol j i k` equals `leraySymbol i j k`. -/
 private theorem leraySymbol_comm (i j : d) (k : d → ℤ) : leraySymbol j i k = leraySymbol i j k := by
   unfold leraySymbol
   congr 1
@@ -71,16 +75,20 @@ private theorem leraySymbol_comm (i j : d) (k : d → ℤ) : leraySymbol j i k =
     · simp [h, Ne.symm h]
   · rw [mul_comm ((k j : ℤ) : ℝ)]
 
+/-- The complex conjugate of `leraySymbol i j k` equals `leraySymbol j i k`. -/
 private theorem conj_leraySymbol (i j : d) (k : d → ℤ) : conj (leraySymbol i j k) = leraySymbol j i
     k := by
   rw [leraySymbol_comm]
   unfold leraySymbol
   split_ifs <;> simp
 
+/-- `leraySymbol i j (-k)` equals `leraySymbol i j k`. -/
 private theorem leraySymbol_neg (i j : d) (k : d → ℤ) : leraySymbol i j (-k) = leraySymbol i j k :=
     by
   simp [leraySymbol, normSq_neg]
 
+/-- `∑ j, leraySymbol i j k * x j` equals `x i - if normSq k = 0 then 0 else (k i : ℂ) * (∑ j, (k
+j : ℂ) * x j) / (normSq k : ℂ)`. -/
 private theorem sum_leraySymbol_mul (k : d → ℤ) (x : d → ℂ) (i : d) :
     ∑ j, leraySymbol i j k * x j =
       x i - if normSq k = 0 then 0 else (k i : ℂ) * (∑ j, (k j : ℂ) * x j) / (normSq k : ℂ) := by
@@ -94,6 +102,7 @@ private theorem sum_leraySymbol_mul (k : d → ℤ) (x : d → ℂ) (i : d) :
     push_cast
     ring
 
+/-- `∑ i, (k i : ℂ) * ∑ j, leraySymbol i j k * x j` vanishes. -/
 private theorem sum_mul_sum_leraySymbol (k : d → ℤ) (x : d → ℂ) :
     ∑ i, (k i : ℂ) * ∑ j, leraySymbol i j k * x j = 0 := by
   simp_rw [sum_leraySymbol_mul]
@@ -114,6 +123,7 @@ private theorem sum_mul_sum_leraySymbol (k : d → ℤ) (x : d → ℂ) :
       (k i : ℂ) ^ 2 * (S / (normSq k : ℂ)) by ring), ← Finset.sum_mul, ← hNs,
       mul_div_cancel₀ _ hN']
 
+/-- If `∑ j, (k j : ℂ) * x j = 0`, then `∑ j, leraySymbol i j k * x j` equals `x i`. -/
 private theorem sum_leraySymbol_mul_of_div (k : d → ℤ) (x : d → ℂ) (i : d)
     (hx : ∑ j, (k j : ℂ) * x j = 0) : ∑ j, leraySymbol i j k * x j = x i := by
   rw [sum_leraySymbol_mul, hx]
@@ -126,6 +136,8 @@ def leray : VectorField d s →L[ℂ] VectorField d s :=
       ∑ j, (TorusSobolev.mult (leraySymbol i j) (isMultiplier_leraySymbol (s := s) i j)).comp
           (component j))
 
+/-- `component i (leray u)` expands as the sum `∑ j, TorusSobolev.mult (leraySymbol i j)
+(isMultiplier_leraySymbol (s := s) i j) (component j u)`. -/
 private theorem comp_leray (u : VectorField d s) (i : d) : component i (leray u) =
     ∑ j, TorusSobolev.mult (leraySymbol i j) (isMultiplier_leraySymbol (s := s) i j) (component j u)
         := by
@@ -134,17 +146,20 @@ private theorem comp_leray (u : VectorField d s) (i : d) : component i (leray u)
   rw [sum_apply]
   rfl
 
+/-- `coeff (leray u) i k` expands as the sum `∑ j, leraySymbol i j k * coeff u j k`. -/
 @[simp] theorem coeff_leray (u : VectorField d s) (i : d) (k : d → ℤ) :
     coeff (leray u) i k = ∑ j, leraySymbol i j k * coeff u j k := by
   rw [coeff, comp_leray, ← TorusSobolev.coeffCLM_apply, map_sum]
   exact Finset.sum_congr rfl fun j _ => TorusSobolev.coeff_mult _ _ _ k
 
+/-- `leray (leray u)` equals `leray u`. -/
 theorem leray_leray (u : VectorField d s) : leray (leray u) = leray u := by
   refine ext_coeff fun i k => ?_
   rw [coeff_leray]
   simp only [coeff_leray]
   exact sum_leraySymbol_mul_of_div k _ i (sum_mul_sum_leraySymbol k _)
 
+/-- `⟪leray u, v⟫_ℂ` equals `⟪u, leray v⟫_ℂ`. -/
 theorem inner_leray_left (u v : VectorField d s) : ⟪leray u, v⟫_ℂ = ⟪u, leray v⟫_ℂ := by
   rw [inner_eq, inner_eq]
   simp_rw [comp_leray, sum_inner, inner_sum]
@@ -155,6 +170,7 @@ theorem inner_leray_left (u v : VectorField d s) : ⟪leray u, v⟫_ℂ = ⟪u, 
   exact TorusSobolev.ext fun k => by rw [TorusSobolev.coeff_mult, TorusSobolev.coeff_mult,
       conj_leraySymbol]
 
+/-- The norm of `leray u` is bounded above by the norm of `u`. -/
 theorem norm_leray_le (u : VectorField d s) : ‖leray u‖ ≤ ‖u‖ := by
   have h1 : ⟪leray u, u - leray u⟫_ℂ = 0 := by
     rw [inner_sub_right, inner_leray_left u (leray u), leray_leray, inner_leray_left u u, sub_self]
@@ -164,23 +180,28 @@ theorem norm_leray_le (u : VectorField d s) : ‖leray u‖ ≤ ‖u‖ := by
   rw [h2]
   linarith [mul_self_nonneg ‖u - leray u‖]
 
+/-- `leray u` is divergence-free. -/
 theorem isDivFree_leray (u : VectorField d s) : IsDivFree (leray u) := by
   intro k
   simp only [coeff_leray]
   exact sum_mul_sum_leraySymbol k _
 
+/-- If `u` is divergence-free, then `leray u` equals `u`. -/
 theorem leray_of_isDivFree {u : VectorField d s} (hu : IsDivFree u) : leray u = u :=
   ext_coeff fun i k => by rw [coeff_leray]; exact sum_leraySymbol_mul_of_div k _ i (hu k)
 
+/-- The Leray projection preserves reality of a Sobolev vector field. -/
 theorem IsReal.leray {u : VectorField d s} (hu : IsReal u) : IsReal (leray u) := by
   intro i k
   rw [coeff_leray, coeff_leray, map_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [leraySymbol_neg, hu j k, map_mul, conj_leraySymbol, leraySymbol_comm]
 
+/-- If `u` is real, then `leray u` belongs to `solenoidal d s`. -/
 theorem leray_mem_sigma {u : VectorField d s} (hu : IsReal u) : leray u ∈ solenoidal d s :=
   ⟨IsReal.leray hu, isDivFree_leray u⟩
 
+/-- If `t ≤ s`, then `leray (inclusion h u)` equals `inclusion h (leray u)`. -/
 theorem leray_incl (h : t ≤ s) (u : VectorField d s) : leray (inclusion h u) = inclusion h (leray u)
     :=
   ext_coeff fun i k => by simp only [coeff_leray, coeff_inclusion]

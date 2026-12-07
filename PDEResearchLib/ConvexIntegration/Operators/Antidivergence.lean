@@ -40,16 +40,20 @@ noncomputable def avgUpTo : ℕ → ((Fin d → ℝ) → ℝ) → ((Fin d → �
   | 0, h => h
   | k + 1, h => if hk : k < d then avg (⟨k, hk⟩ : Fin d) (avgUpTo k h) else avgUpTo k h
 
+/-- `avgUpTo 0 h` equals `h`. -/
 @[simp] lemma avgUpTo_zero (h : (Fin d → ℝ) → ℝ) : avgUpTo 0 h = h := rfl
 
+/-- If `k < d`, then `avgUpTo (k + 1) h` equals `avg (⟨k, hk⟩ : Fin d) (avgUpTo k h)`. -/
 lemma avgUpTo_succ_of_lt {k : ℕ} (hk : k < d) (h : (Fin d → ℝ) → ℝ) :
     avgUpTo (k + 1) h = avg (⟨k, hk⟩ : Fin d) (avgUpTo k h) := by
   simp [avgUpTo, hk]
 
+/-- If `d ≤ k`, then `avgUpTo (k + 1) h` equals `avgUpTo k h`. -/
 lemma avgUpTo_succ_of_le {k : ℕ} (hk : d ≤ k) (h : (Fin d → ℝ) → ℝ) :
     avgUpTo (k + 1) h = avgUpTo k h := by
   simp [avgUpTo, not_lt.2 hk]
 
+/-- `avgUpTo (j + 1) h` equals `avg j (avgUpTo j h)`. -/
 lemma avgUpTo_fin_succ (j : Fin d) (h : (Fin d → ℝ) → ℝ) :
     avgUpTo (j + 1) h = avg j (avgUpTo j h) := by
   rw [avgUpTo_succ_of_lt j.2]
@@ -58,6 +62,7 @@ section avgUpTo
 
 variable {h : (Fin d → ℝ) → ℝ}
 
+/-- If `h` is periodic, then `Torus.avgUpTo k h` is periodic. -/
 theorem IsPeriodic.avgUpTo (hh : IsPeriodic h) (k : ℕ) : IsPeriodic (Torus.avgUpTo k h) := by
   induction k with
   | zero => exact hh
@@ -66,6 +71,7 @@ theorem IsPeriodic.avgUpTo (hh : IsPeriodic h) (k : ℕ) : IsPeriodic (Torus.avg
     · rw [avgUpTo_succ_of_lt hk]; exact ih.avg _
     · rw [avgUpTo_succ_of_le (not_lt.1 hk)]; exact ih
 
+/-- If `h` is continuous, then `avgUpTo k h` is continuous. -/
 theorem continuous_avgUpTo (hc : Continuous h) (k : ℕ) : Continuous (avgUpTo k h) := by
   induction k with
   | zero => exact hc
@@ -74,6 +80,8 @@ theorem continuous_avgUpTo (hc : Continuous h) (k : ℕ) : Continuous (avgUpTo k
     · rw [avgUpTo_succ_of_lt hk]; exact continuous_avg ih _
     · rw [avgUpTo_succ_of_le (not_lt.1 hk)]; exact ih
 
+/-- If `h` is of differentiability order `n`, then `avgUpTo k h` is of differentiability order
+`n`. -/
 theorem contDiff_avgUpTo {n : ℕ} (hc : ContDiff ℝ n h) (k : ℕ) : ContDiff ℝ n (avgUpTo k h) := by
   induction k with
   | zero => exact hc
@@ -82,6 +90,7 @@ theorem contDiff_avgUpTo {n : ℕ} (hc : ContDiff ℝ n h) (k : ℕ) : ContDiff 
     · rw [avgUpTo_succ_of_lt hk]; exact contDiff_avg ih _
     · rw [avgUpTo_succ_of_le (not_lt.1 hk)]; exact ih
 
+/-- If `h` is smooth, then `avgUpTo k h` is smooth. -/
 theorem contDiff_avgUpTo_smooth (hc : ContDiff ℝ ∞ h) (k : ℕ) : ContDiff ℝ ∞ (avgUpTo k h) :=
   contDiff_infty.2 fun n => contDiff_avgUpTo (hc.of_le (by exact_mod_cast le_top)) k
 
@@ -95,6 +104,9 @@ theorem pd_avgUpTo (hc : ContDiff ℝ 1 h) (i : Fin d) (k : ℕ) :
     · rw [avgUpTo_succ_of_lt hk, avgUpTo_succ_of_lt hk, pd_avg (contDiff_avgUpTo hc k), ih]
     · rw [avgUpTo_succ_of_le (not_lt.1 hk), avgUpTo_succ_of_le (not_lt.1 hk), ih]
 
+/-- Assume `h` is periodic, `h` is continuous, `1 ≤ p`, and `p ≠ ⊤`. Then the $L^{p}$ seminorm of
+`avgUpTo k h` for `vol (Fin d)` is bounded above by the $L^{p}$ seminorm of `h` for `vol (Fin d)`.
+-/
 theorem eLpNorm_avgUpTo_le (hh : IsPeriodic h) (hc : Continuous h) {p : ENNReal} (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) (k : ℕ) :
     eLpNorm (avgUpTo k h) p (vol (Fin d)) ≤ eLpNorm h p (vol (Fin d)) := by
@@ -106,6 +118,8 @@ theorem eLpNorm_avgUpTo_le (hh : IsPeriodic h) (hc : Continuous h) {p : ENNReal}
       exact (eLpNorm_avg_le (hh.avgUpTo k) (continuous_avgUpTo hc k) hp hp' _).trans ih
     · rw [avgUpTo_succ_of_le (not_lt.1 hk)]; exact ih
 
+/-- If `h` is periodic and `h` is continuous, then `∫ x, avgUpTo k h x ∂(vol (Fin d))` is the
+integral `∫ x, h x ∂(vol (Fin d))`. -/
 theorem integral_avgUpTo (hh : IsPeriodic h) (hc : Continuous h) (k : ℕ) :
     ∫ x, avgUpTo k h x ∂(vol (Fin d)) = ∫ x, h x ∂(vol (Fin d)) := by
   induction k with
@@ -177,14 +191,18 @@ section antidiv
 
 variable {h : (Fin d → ℝ) → ℝ}
 
+/-- If `h` is periodic, then `Torus.antidivCoeff h j` is periodic. -/
 theorem IsPeriodic.antidivCoeff (hh : IsPeriodic h) (j : Fin d) :
     IsPeriodic (Torus.antidivCoeff h j) :=
   (hh.avgUpTo _).sub (hh.avgUpTo _)
 
+/-- If `h` is continuous, then `antidivCoeff h j` is continuous. -/
 theorem continuous_antidivCoeff (hc : Continuous h) (j : Fin d) :
     Continuous (antidivCoeff h j) :=
   (continuous_avgUpTo hc _).sub (continuous_avgUpTo hc _)
 
+/-- If `h` is of differentiability order `n`, then `antidivCoeff h j` is of differentiability
+order `n`. -/
 theorem contDiff_antidivCoeff {n : ℕ} (hc : ContDiff ℝ n h) (j : Fin d) :
     ContDiff ℝ n (antidivCoeff h j) :=
   (contDiff_avgUpTo hc _).sub (contDiff_avgUpTo hc _)
@@ -197,12 +215,16 @@ theorem avg_antidivCoeff (hh : IsPeriodic h) (hc : Continuous h) (j : Fin d) (x 
     avg_avg (hh.avgUpTo _)]
   simp
 
+/-- If `h` is continuously differentiable, then the partial derivative of `antidivCoeff h j` in
+direction `i` equals `antidivCoeff (pd i h) j`. -/
 theorem pd_antidivCoeff (hc : ContDiff ℝ 1 h) (i j : Fin d) :
     pd i (antidivCoeff h j) = antidivCoeff (pd i h) j := by
   unfold antidivCoeff
   rw [pd_sub ((contDiff_avgUpTo hc _).differentiable one_ne_zero)
     ((contDiff_avgUpTo hc _).differentiable one_ne_zero), pd_avgUpTo hc, pd_avgUpTo hc]
 
+/-- Assume `h` is periodic, `h` is continuous, `1 ≤ p`, and `p ≠ ⊤`. Then the $L^{p}$ seminorm of
+`antidivCoeff h j` for `vol (Fin d)` is bounded above by `2 * eLpNorm h p (vol (Fin d))`. -/
 theorem eLpNorm_antidivCoeff_le (hh : IsPeriodic h) (hc : Continuous h) {p : ENNReal} (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) (j : Fin d) :
     eLpNorm (antidivCoeff h j) p (vol (Fin d)) ≤ 2 * eLpNorm h p (vol (Fin d)) := by
@@ -215,17 +237,22 @@ theorem eLpNorm_antidivCoeff_le (hh : IsPeriodic h) (hc : Continuous h) {p : ENN
         add_le_add (eLpNorm_avgUpTo_le hh hc hp hp' _) (eLpNorm_avgUpTo_le hh hc hp hp' _)
     _ = 2 * eLpNorm h p (vol (Fin d)) := (two_mul _).symm
 
+/-- If `h` is periodic and `h` is continuous, then `Torus.antidiv h` is periodic. -/
 theorem IsPeriodic.antidiv (hh : IsPeriodic h) (hc : Continuous h) :
     IsPeriodic (Torus.antidiv h) :=
   IsPeriodic.pi fun j =>
     (hh.antidivCoeff j).prim (continuous_antidivCoeff hc j) (avg_antidivCoeff hh hc j)
 
+/-- If `h` is continuous, then `antidiv h` is continuous. -/
 theorem continuous_antidiv (hc : Continuous h) : Continuous (antidiv h) :=
   continuous_pi fun j => continuous_prim (continuous_antidivCoeff hc j) j
 
+/-- If `h` is of differentiability order `n`, then `antidiv h` is of differentiability order `n`.
+-/
 theorem contDiff_antidiv {n : ℕ} (hc : ContDiff ℝ n h) : ContDiff ℝ n (antidiv h) :=
   contDiff_pi.2 fun j => contDiff_prim (contDiff_antidivCoeff hc j) j
 
+/-- If `h` is smooth, then `antidiv h` is smooth. -/
 theorem contDiff_antidiv_smooth (hc : ContDiff ℝ ∞ h) : ContDiff ℝ ∞ (antidiv h) :=
   contDiff_infty.2 fun n => contDiff_antidiv (hc.of_le (by exact_mod_cast le_top))
 
@@ -301,10 +328,12 @@ theorem avgUpTo_zero_fun (k : ℕ) : avgUpTo k (fun _ : Fin d → ℝ => (0 : �
     · rw [avgUpTo_succ_of_lt hk, ih]; exact avg_const 0 _
     · rw [avgUpTo_succ_of_le (not_lt.1 hk)]; exact ih
 
+/-- `antidiv (fun _ : Fin d → ℝ => (0 : ℝ))` is given pointwise by `fun _ => 0`. -/
 theorem antidiv_zero_fun : antidiv (fun _ : Fin d → ℝ => (0 : ℝ)) = fun _ => 0 := by
   funext x j
   simp [antidiv, antidivCoeff, avgUpTo_zero_fun, prim]
 
+/-- `antidiv (0 : (Fin d → ℝ) → ℝ)` vanishes. -/
 theorem antidiv_zero : antidiv (0 : (Fin d → ℝ) → ℝ) = 0 := antidiv_zero_fun
 
 end antidiv
@@ -334,6 +363,8 @@ theorem avg_comp_nsmul (hh : IsPeriodic h) (hc : Continuous h) {n : ℕ} (hn : n
   simp only [zero_add, zsmul_eq_mul, Int.cast_natCast, mul_one] at h2
   rw [mul_zero, mul_one, h2, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hn', one_mul]
 
+/-- Assume `h` is periodic, `h` is continuous, and `n ≠ 0`. Then `avgUpTo k (fun x => h ((n : ℝ) •
+x))` is given pointwise by `fun x => avgUpTo k h ((n : ℝ) • x)`. -/
 theorem avgUpTo_comp_nsmul (hh : IsPeriodic h) (hc : Continuous h) {n : ℕ} (hn : n ≠ 0) (k : ℕ) :
     avgUpTo k (fun x => h ((n : ℝ) • x)) = fun x => avgUpTo k h ((n : ℝ) • x) := by
   induction k with
@@ -344,6 +375,7 @@ theorem avgUpTo_comp_nsmul (hh : IsPeriodic h) (hc : Continuous h) {n : ℕ} (hn
         avg_comp_nsmul (hh.avgUpTo k) (continuous_avgUpTo hc k) hn]
     · rw [avgUpTo_succ_of_le (not_lt.1 hk), avgUpTo_succ_of_le (not_lt.1 hk), ih]
 
+/-- `n • Function.update x j τ` equals `Function.update (n • x) j (n * τ)`. -/
 lemma nsmul_update (n : ℝ) (x : Fin d → ℝ) (j : Fin d) (τ : ℝ) :
     n • Function.update x j τ = Function.update (n • x) j (n * τ) := by
   ext i
@@ -360,6 +392,8 @@ theorem prim_comp_nsmul {g : (Fin d → ℝ) → ℝ} {n : ℕ} (hn : n ≠ 0) (
   rw [intervalIntegral.integral_comp_mul_left (fun τ => g (Function.update ((n : ℝ) • x) j τ)) hn']
   simp [smul_eq_mul]
 
+/-- Assume `h` is periodic, `h` is continuous, and `n ≠ 0`. Then `antidivCoeff (fun x => h ((n :
+ℝ) • x)) j` is given pointwise by `fun x => antidivCoeff h j ((n : ℝ) • x)`. -/
 theorem antidivCoeff_comp_nsmul (hh : IsPeriodic h) (hc : Continuous h) {n : ℕ} (hn : n ≠ 0)
     (j : Fin d) :
     antidivCoeff (fun x => h ((n : ℝ) • x)) j = fun x => antidivCoeff h j ((n : ℝ) • x) := by

@@ -29,18 +29,23 @@ namespace ConvexIntegration
 /-- `timeCutoff t = 0` for `t ≤ 1/4`, `= 1` for `t ≥ 3/4`, smooth with values in `[0, 1]`. -/
 noncomputable def timeCutoff (t : ℝ) : ℝ := Real.smoothTransition (2 * t - 1 / 2)
 
+/-- `timeCutoff` is smooth. -/
 theorem contDiff_timeCutoff : ContDiff ℝ ∞ timeCutoff := by
   show ContDiff ℝ ∞ fun t => Real.smoothTransition (2 * t - 1 / 2)
   exact Real.smoothTransition.contDiff.comp (by fun_prop)
 
+/-- If `t ≤ 1 / 4`, then `timeCutoff t` vanishes. -/
 theorem timeCutoff_eq_zero {t : ℝ} (ht : t ≤ 1 / 4) : timeCutoff t = 0 :=
   Real.smoothTransition.zero_of_nonpos (by linarith)
 
+/-- If `3 / 4 ≤ t`, then `timeCutoff t` equals one. -/
 theorem timeCutoff_eq_one {t : ℝ} (ht : 3 / 4 ≤ t) : timeCutoff t = 1 :=
   Real.smoothTransition.one_of_one_le (by linarith)
 
+/-- `timeCutoff 0` vanishes. -/
 @[simp] theorem timeCutoff_zero : timeCutoff 0 = 0 := timeCutoff_eq_zero (by norm_num)
 
+/-- `timeCutoff 1` equals one. -/
 @[simp] theorem timeCutoff_one : timeCutoff 1 = 1 := timeCutoff_eq_one (by norm_num)
 
 /-! ### Densities of the form `χ(t) ρb(x)` -/
@@ -51,11 +56,14 @@ variable {ι : Type*}
 noncomputable def timeProduct (χ : ℝ → ℝ) (ρb : (ι → ℝ) → ℝ) (t : ℝ) (x : ι → ℝ) : ℝ :=
   χ t * ρb x
 
+/-- Assume `χ` is smooth, `ρb` is smooth, and `ρb` is periodic. Then `timeProduct χ ρb` is smooth
+and periodic. -/
 theorem isSmoothPeriodic_timeProduct [Fintype ι] {χ : ℝ → ℝ} (hχ : ContDiff ℝ ∞ χ)
     {ρb : (ι → ℝ) → ℝ}
     (hc : ContDiff ℝ ∞ ρb) (hp : IsPeriodic ρb) : IsSmoothPeriodic (timeProduct χ ρb) :=
   (IsSmoothPeriodic.ofTime hχ).mul (IsSmoothPeriodic.ofSpace hc hp)
 
+/-- `∫ x, timeProduct χ ρb t x ∂(vol ι)` equals `χ t * ∫ x, ρb x ∂(vol ι)`. -/
 theorem integral_timeProduct [Fintype ι] (χ : ℝ → ℝ) (ρb : (ι → ℝ) → ℝ) (t : ℝ) :
     ∫ x, timeProduct χ ρb t x ∂(vol ι) = χ t * ∫ x, ρb x ∂(vol ι) := by
   unfold timeProduct; exact integral_const_mul _ _
@@ -66,10 +74,12 @@ theorem integral_timeProduct_eq [Fintype ι] (χ : ℝ → ℝ) {ρb : (ι → �
     (t : ℝ) : ∫ x, timeProduct χ ρb t x ∂(vol ι) = ∫ x, timeProduct χ ρb 0 x ∂(vol ι) := by
   rw [integral_timeProduct, integral_timeProduct, h0, mul_zero, mul_zero]
 
+/-- `timeProduct timeCutoff ρb 0` is given pointwise by `fun _ => 0`. -/
 theorem timeProduct_timeCutoff_zero (ρb : (ι → ℝ) → ℝ) :
     timeProduct timeCutoff ρb 0 = fun _ => 0 := by
   funext x; simp [timeProduct]
 
+/-- `timeProduct timeCutoff ρb 1` equals `ρb`. -/
 theorem timeProduct_timeCutoff_one (ρb : (ι → ℝ) → ℝ) : timeProduct timeCutoff ρb 1 = ρb := by
   funext x; simp [timeProduct]
 
@@ -86,6 +96,7 @@ theorem IsWeakSolution.zero {u : ℝ → (ι → ℝ) → ι → ℝ}
   eq φ := by simp [weakIntegrand]
   divFree := hu
 
+/-- The zero density solves the weak continuity equation for the given velocity. -/
 theorem IsWeakSolution.zero_of {ρ : ℝ → (ι → ℝ) → ℝ} {u : ℝ → (ι → ℝ) → ι → ℝ}
     (h : IsWeakSolution ρ u) : IsWeakSolution (fun _ _ => (0 : ℝ)) u :=
   IsWeakSolution.zero h.divFree
@@ -103,15 +114,19 @@ noncomputable def modelDensity (hd : 1 ≤ d) : (Fin d → ℝ) → ℝ :=
 
 variable (hd : 1 ≤ d)
 
+/-- `modelDensity P hd` is smooth. -/
 theorem contDiff_modelDensity : ContDiff ℝ ∞ (modelDensity P hd) :=
   contDiff_pipe P le_rfl _
 
+/-- `modelDensity P hd` is periodic. -/
 theorem isPeriodic_modelDensity : IsPeriodic (modelDensity P hd) :=
   IsPeriodic.pipe P 2 _
 
+/-- If `2 ≤ d`, then `∫ x, modelDensity P hd x ∂(vol (Fin d))` vanishes. -/
 theorem integral_modelDensity (hd2 : 2 ≤ d) : ∫ x, modelDensity P hd x ∂(vol (Fin d)) = 0 :=
   integral_pipe P hd2 le_rfl _
 
+/-- `∫ x, modelDensity P hd x ^ 2 ∂(vol (Fin d))` equals `(2⁻¹ : ℝ) ^ (d - 1)`. -/
 theorem integral_modelDensity_sq :
     ∫ x, modelDensity P hd x ^ 2 ∂(vol (Fin d)) = (2⁻¹ : ℝ) ^ (d - 1) :=
   integral_pipe_sq P le_rfl _

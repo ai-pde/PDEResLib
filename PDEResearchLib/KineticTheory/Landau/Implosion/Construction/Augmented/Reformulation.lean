@@ -37,10 +37,14 @@ open FluidEquations.CompressibleEuler.Implosion
 
 /-! ### Rotation invariance -/
 
+/-- If `f` is rotation invariant and `g` is rotation invariant, then `fun X V => f X V + g X V` is
+rotation invariant. -/
 theorem rf_isRotInvariant_add {f g : PhaseFn} (hf : IsRotInvariant f) (hg : IsRotInvariant g) :
     IsRotInvariant (fun X V => f X V + g X V) := fun R X V => by
   simp only [hf R X V, hg R X V]
 
+/-- If `W` is a radially symmetric macroscopic field, then `-W` is a radially symmetric
+macroscopic field. -/
 theorem rf_isRadialMacro_neg {W : MacroField} (hW : IsRadialMacro W) : IsRadialMacro (-W) :=
   fun R X => by simp only [Pi.neg_apply, hW R X, Prod.neg_mk, Prod.fst_neg, Prod.snd_neg, map_neg]
 

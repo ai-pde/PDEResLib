@@ -27,12 +27,14 @@ variable {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weight P χ} {η ϖ :
 
 /-! ### The subspace of smooth elements -/
 
+/-- The smooth vectors of the weighted energy space are closed under addition. -/
 theorem IsSmoothX.add {x y : XC (w.par η ϖ hϖ) (2 * k)} (hx : IsSmoothX w η hϖ k x)
     (hy : IsSmoothX w η hϖ k y) : IsSmoothX w η hϖ k (x + y) := fun k' h => by
   obtain ⟨x', hx'⟩ := hx k' h
   obtain ⟨y', hy'⟩ := hy k' h
   exact ⟨x' + y', by rw [map_add, hx', hy']⟩
 
+/-- Scalar multiplication preserves smooth vectors of the weighted energy space. -/
 theorem IsSmoothX.smul {x : XC (w.par η ϖ hϖ) (2 * k)} (hx : IsSmoothX w η hϖ k x) (c : ℂ) :
     IsSmoothX w η hϖ k (c • x) := fun k' h => by
   obtain ⟨x', hx'⟩ := hx k' h

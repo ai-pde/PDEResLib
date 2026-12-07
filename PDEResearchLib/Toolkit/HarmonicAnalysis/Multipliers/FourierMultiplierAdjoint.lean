@@ -40,12 +40,14 @@ def conjSymbol (s : BoundedSymbol V) : BoundedSymbol V where
   bound := s.bound
   norm_le := fun x => by rw [Complex.norm_conj]; exact s.norm_le x
 
+/-- `s.conjSymbol.m x` equals `starRingEnd ℂ (s.m x)`. -/
 @[simp] lemma conjSymbol_m (s : BoundedSymbol V) (x : V) : s.conjSymbol.m x = starRingEnd ℂ (s.m x) := rfl
 
 /-- The product of two symbols. -/
 def mul (s₁ s₂ : BoundedSymbol V) : BoundedSymbol V :=
   (equivMigrated V).symm (_root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.mul ((equivMigrated V) s₁) ((equivMigrated V) s₂))
 
+/-- `(s₁.mul s₂).m x` equals `s₁.m x * s₂.m x`. -/
 @[simp] lemma mul_m (s₁ s₂ : BoundedSymbol V) (x : V) : (s₁.mul s₂).m x = s₁.m x * s₂.m x :=
   _root_.GraduateBatchB46.Library.FourierMultiplierL2.BoundedSymbol.mul_m ((equivMigrated V) s₁) ((equivMigrated V) s₂) x
 
@@ -56,6 +58,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-! ### Linearity and boundedness of `mulL2` -/
 
+/-- `mulL2 s` preserves addition. -/
 theorem mulL2_add (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s (f + g) = mulL2 s f + mulL2 s g := by
   refine Lp.ext ?_
@@ -67,6 +70,7 @@ theorem mulL2_add (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure V)) :
   filter_upwards [h1, h2, h3, h4, h5] with x h1 h2 h3 h4 h5
   rw [h1, h4, Pi.add_apply, h2, h3, h5, Pi.add_apply, mul_add]
 
+/-- `mulL2 s` preserves scalar multiplication. -/
 theorem mulL2_smul (s : BoundedSymbol V) (c : ℂ) (g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s (c • g) = c • mulL2 s g := by
   refine Lp.ext ?_
@@ -90,9 +94,11 @@ def mulL2CLM (s : BoundedSymbol V) : Lp ℂ 2 (volume : Measure V) →L[ℂ] Lp 
       map_add' := mulL2_add s
       map_smul' := mulL2_smul s } s.bound (norm_mulL2_le s)
 
+/-- `mulL2CLM s g` equals `mulL2 s g`. -/
 @[simp] lemma mulL2CLM_apply (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     mulL2CLM s g = mulL2 s g := rfl
 
+/-- `mulL2 s₁ (mulL2 s₂ g)` equals `mulL2 (s₁.mul s₂) g`. -/
 theorem mulL2_mulL2 (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     mulL2 s₁ (mulL2 s₂ g) = mulL2 (s₁.mul s₂) g := by
   refine Lp.ext ?_
@@ -104,11 +110,13 @@ theorem mulL2_mulL2 (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measur
 
 /-! ### Linearity, boundedness and composition of `multiplier` -/
 
+/-- `multiplier s` preserves addition. -/
 theorem multiplier_add (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure V)) :
     multiplier s (f + g) = multiplier s f + multiplier s g := by
   unfold multiplier
   rw [FourierTransform.fourier_add, mulL2_add, FourierTransform.fourierInv_add]
 
+/-- `multiplier s` preserves scalar multiplication. -/
 theorem multiplier_smul (s : BoundedSymbol V) (c : ℂ) (g : Lp ℂ 2 (volume : Measure V)) :
     multiplier s (c • g) = c • multiplier s g := by
   unfold multiplier
@@ -131,6 +139,7 @@ def multiplierCLM (s : BoundedSymbol V) :
       map_add' := multiplier_add s
       map_smul' := multiplier_smul s } s.bound (norm_multiplier_le s)
 
+/-- `multiplierCLM s g` equals `multiplier s g`. -/
 @[simp] lemma multiplierCLM_apply (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) :
     multiplierCLM s g = multiplier s g := rfl
 

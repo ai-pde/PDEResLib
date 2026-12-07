@@ -32,11 +32,18 @@ variable {d : ℕ}
 
 /-- `K` is a non-cutoff kernel of order `s ∈ (0, 1)`. -/
 structure IsNonCutoff (K : CollisionKernel d) (s : ℝ) : Prop where
+  /-- `s` is positive. -/
   s_pos : 0 < s
+  /-- `s` is strictly less than `1`. -/
   s_lt_one : s < 1
+  /-- There exists `c C : ℝ` such that `c` is positive and `c` is bounded above by `C` and for
+  every `θ ∈ Set.Ioc (0 : ℝ) (π / 2)`, `c * θ ^ (-1 - 2 * s)` is bounded above by `Real.sin θ ^ (d
+  - 2) * K.ang (Real.cos θ)` and `Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)` is bounded above by
+  `C * θ ^ (-1 - 2 * s)`. -/
   bounds : ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ θ ∈ Set.Ioc (0 : ℝ) (π / 2),
     c * θ ^ (-1 - 2 * s) ≤ Real.sin θ ^ (d - 2) * K.ang (Real.cos θ) ∧
       Real.sin θ ^ (d - 2) * K.ang (Real.cos θ) ≤ C * θ ^ (-1 - 2 * s)
+  /-- For every `θ ∈ Set.Ioc (π / 2) π`, `K.ang (Real.cos θ)` vanishes. -/
   vanish : ∀ θ ∈ Set.Ioc (π / 2) π, K.ang (Real.cos θ) = 0
 
 end KineticTheory.Boltzmann.NonCutoff

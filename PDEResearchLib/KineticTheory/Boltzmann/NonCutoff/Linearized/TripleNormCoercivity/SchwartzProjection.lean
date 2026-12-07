@@ -9,6 +9,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann
 
+/-- The normalized hydrodynamic polynomials have temperate growth. -/
 private theorem hasTemperateGrowth_hydroPoly_zero_one {d : ℕ} (i : HydroIdx d) :
     (hydroPoly (0 : Vel d) 1 i).HasTemperateGrowth := by
   cases i with
@@ -35,6 +36,7 @@ def macroBasisSchwartz {d : ℕ} (i : HydroIdx d) : 𝓢(Vel d, ℝ) :=
   SchwartzMap.smulLeftCLM ℝ (hydroPoly (0 : Vel d) 1 i)
     (stdMaxwellianPowerRealSchwartz d (1 / 2) (by norm_num))
 
+/-- `macroBasisSchwartz i v` equals `macroBasis 0 1 i v`. -/
 @[simp]
 theorem macroBasisSchwartz_apply {d : ℕ} (i : HydroIdx d) (v : Vel d) :
     macroBasisSchwartz i v = macroBasis 0 1 i v := by
@@ -47,6 +49,7 @@ theorem macroBasisSchwartz_apply {d : ℕ} (i : HydroIdx d) (v : Vel d) :
 def subMacroProjSchwartz {d : ℕ} (g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, ℝ) :=
   g - ∑ i, (∫ w, g w * macroBasis 0 1 i w) • macroBasisSchwartz i
 
+/-- `subMacroProjSchwartz g v` equals `g v - macroProj 0 1 g v`. -/
 @[simp]
 theorem subMacroProjSchwartz_apply {d : ℕ} (g : 𝓢(Vel d, ℝ)) (v : Vel d) :
     subMacroProjSchwartz g v = g v - macroProj 0 1 g v := by

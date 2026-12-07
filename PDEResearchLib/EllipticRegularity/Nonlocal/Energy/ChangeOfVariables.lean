@@ -24,6 +24,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- **Scaling of the tail at any centre**: `Tail(v(z + r ·); c, ρ) = Tail(v; z + r c, r ρ)`. -/

@@ -50,12 +50,16 @@ def czSet (f : EuclideanSpace ℝ (Fin n) → ℂ) (l : ℝ) : Set (EuclideanSpa
 
 variable {f : EuclideanSpace ℝ (Fin n) → ℂ} {l : ℝ}
 
+/-- The selected Calderón–Zygmund cubes form a countable family. -/
 theorem countable_czCubes : (czCubes f l).Countable := Set.to_countable _
 
+/-- `x` belongs to `czSet f l` if and only if there exists `Q ∈ czCubes f l` such that `x` belongs
+to `Q.set`. -/
 theorem mem_czSet_iff {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ czSet f l ↔ ∃ Q ∈ czCubes f l, x ∈ Q.set := by
   simp only [czSet, Set.mem_iUnion, exists_prop]
 
+/-- If `Q ∈ czCubes f l`, then `Q.set` is contained in `czSet f l`. -/
 theorem set_subset_czSet {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) : Q.set ⊆ czSet f l :=
   Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n => Q.set) hQ
 

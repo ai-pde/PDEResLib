@@ -97,14 +97,17 @@ measurable equivalence. -/
 private def planeEquiv : ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 2) :=
   MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
 
+/-- `planeEquiv` pushes `volume` forward to `volume`. -/
 private theorem measurePreserving_planeEquiv : MeasurePreserving planeEquiv volume volume :=
   (volume_preserving_finTwoArrow ℝ).symm.trans
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 2)).symm
 
+/-- `planeEquiv (s, t) + σ • EuclideanSpace.single 0 1` equals `planeEquiv (σ + s, t)`. -/
 private theorem planeEquiv_add_smul_zero (s t σ : ℝ) :
     planeEquiv (s, t) + σ • EuclideanSpace.single 0 1 = planeEquiv (σ + s, t) := by
   ext i; fin_cases i <;> simp [planeEquiv, add_comm]
 
+/-- `planeEquiv (s, t) + τ • EuclideanSpace.single 1 1` equals `planeEquiv (s, τ + t)`. -/
 private theorem planeEquiv_add_smul_one (s t τ : ℝ) :
     planeEquiv (s, t) + τ • EuclideanSpace.single 1 1 = planeEquiv (s, τ + t) := by
   ext i; fin_cases i <;> simp [planeEquiv, add_comm]
@@ -159,11 +162,15 @@ section RealPlane
 
 variable {u : EuclideanSpace ℝ (Fin 2) → ℝ}
 
+/-- If `u` is continuously differentiable and `u` has compact support, then `fun x => |fderiv ℝ u
+x v|` is integrable. -/
 private theorem integrable_abs_fderiv_apply (hu : ContDiff ℝ 1 u) (huc : HasCompactSupport u)
     (v : EuclideanSpace ℝ (Fin 2)) : Integrable fun x => |fderiv ℝ u x v| :=
   ((hu.continuous_fderiv one_ne_zero).clm_apply continuous_const).abs
     |>.integrable_of_hasCompactSupport (huc.fderiv_apply ℝ v).abs
 
+/-- If `u` is continuously differentiable and `u` has compact support, then `fun x => ‖fderiv ℝ u
+x‖` is integrable. -/
 private theorem integrable_norm_fderiv (hu : ContDiff ℝ 1 u) (huc : HasCompactSupport u) :
     Integrable fun x => ‖fderiv ℝ u x‖ :=
   (hu.continuous_fderiv one_ne_zero).norm.integrable_of_hasCompactSupport (huc.fderiv ℝ).norm

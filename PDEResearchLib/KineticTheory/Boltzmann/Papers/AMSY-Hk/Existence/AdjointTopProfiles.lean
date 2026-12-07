@@ -12,12 +12,20 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "n[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 
@@ -32,12 +40,16 @@ theorem ae_adjointTopPhase_toDistribution_eq {s γ k : ℝ} {m₀ : ℝ≥0}
     adjointTopPhase_toDistribution G] with x hx hG
   exact hx.trans hG.symm
 
+/-- If `G.IsReal`, then for almost every `x : Position` with respect to `volume`,
+`((adjointTopPhase G) x).toDistribution.IsReal`. -/
 theorem ae_adjointTopPhase_isReal {s γ k : ℝ} {m₀ : ℝ≥0}
     {G : WeightedJet s m₀ (k + γ / 2)} (hG : G.IsReal) :
     ∀ᵐ x : Position ∂volume, ((adjointTopPhase G) x).toDistribution.IsReal := by
   filter_upwards [adjointTopPhase_toDistribution G, hG none] with x hx hr
   exact hx.symm ▸ hr
 
+/-- The top real density representative agrees almost everywhere in position and velocity with the
+jet density. -/
 private theorem ae_adjointTopDensity_eq_density {s γ k : ℝ} {m₀ : ℝ≥0}
     (hs₀ : 0 ≤ s) {g : WeightedJet 0 m₀ k} {G : WeightedJet s m₀ (k + γ / 2)}
     (hg : g.SameTopCoeffs G) (hG : G.IsReal) :
@@ -65,6 +77,8 @@ private theorem ae_adjointTopDensity_eq_density {s γ k : ℝ} {m₀ : ℝ≥0}
   filter_upwards [velocityRepresentative_congr (F x) (p x) hF, hrep] with v hv hp
   exact (congrArg Complex.re hv).trans hp
 
+/-- The diagonal collision integrand agrees almost everywhere in position with the real part of
+the weak collision pairing on its velocity slice. -/
 private theorem ae_adjointTopDiagonal_realFrozenSlice {K : CollisionKernel 3}
     {s γ k : ℝ} {m₀ B : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hfwd : IsForwardSupported K) (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -101,6 +115,8 @@ private theorem ae_adjointTopDiagonal_realFrozenSlice {K : CollisionKernel 3}
     (weakCollision_congr_weighted_moments hK hk hs hγ.le hγ₁ hkin
       hDensity Filter.EventuallyEq.rfl hF₀ (memLp_moment_schwartz (f x)) (φ x)).symm)
 
+/-- The top diagonal profiles are square integrable and recover the norms of the zeroth jet
+components. -/
 private theorem top_diagonal_test_profiles {s γ k : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 ≤ s)
     (h : WeightedJet 0 m₀ k) (U : WeightedJet s m₀ (k + γ / 2)) (hh : h.SameTopCoeffs U)
     (hU : U.IsReal) (D : Finset Λ) (P : Λ → S) (hP : HasSchwartzTopCoeffs U P)
@@ -143,6 +159,8 @@ def AdjointTopDiagonalBound (K : CollisionKernel 3) {s : ℝ} (hs₀ : 0 ≤ s)
           A * (‖h.component none‖ ^ 2 + M * (eLpNorm M₀ 2 volume).toReal * ‖h.component none‖ +
             M * (eLpNorm M₁ 2 volume).toReal * ‖U₀.component none‖)
 
+/-- Assume `0 ≤ B`, `0 ≤ A₀`, `0 ≤ a`, `0 ≤ b`, `0 ≤ c`, `X ≤ B * P + A₀ * R`, `P ≤ c`, and `R ≤ a
++ b`. Then `X` is bounded above by `(A₀ + B) * (a + b + c)`. -/
 private theorem top_diagonal_rate_le {X P R B A₀ a b c : ℝ}
     (hB : 0 ≤ B) (hA₀ : 0 ≤ A₀) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hX : X ≤ B * P + A₀ * R) (hP : P ≤ c) (hR : R ≤ a + b) :
@@ -150,6 +168,8 @@ private theorem top_diagonal_rate_le {X P R B A₀ a b c : ℝ}
   nlinarith only [hX, mul_le_mul_of_nonneg_left hP hB, mul_le_mul_of_nonneg_left hR hA₀,
     mul_nonneg hA₀ hc, mul_nonneg hB ha, mul_nonneg hB hb]
 
+/-- Integrating the top diagonal profile estimate bounds the collision and dissipation terms by
+the velocity-profile norms. -/
 private theorem integral_top_diagonal_of_profiles {K : CollisionKernel 3}
     {s γ k : ℝ} {hs₀ : 0 ≤ s} (diag : AdjointDiagonalProfileEstimate K s γ k hs₀)
     (u : Position → WeightedBesselPotentialSpace.realSubmodule V s (k + γ / 2))
@@ -302,6 +322,7 @@ theorem memLp_one_add_velocity_profile {M : Position → ℝ} (hM : MemLp M 2 vo
 
 
 set_option synthInstance.maxHeartbeats 100000 in
+/-- The norm of `u.component a` is bounded above by the norm of `u`. -/
 theorem WeightedJet.norm_component_le {s k : ℝ} {m₀ : ℝ≥0}
     (u : WeightedJet s m₀ k) (a : SpatialDerivative) : ‖u.component a‖ ≤ ‖u‖ :=
   PiLp.norm_apply_le u.val a

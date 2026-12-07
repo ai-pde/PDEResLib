@@ -60,15 +60,19 @@ theorem exists_compact_factor_of_graph
 
 variable (B : X →ₗ.[ℂ] X) (w : ℂ) (C : X →L[ℂ] X)
 
+/-- The relative resolvent factor $C(1+(w-z)R_B(z))$. -/
 private def relativeFactor (z : ℂ) : X →L[ℂ] X :=
   C * (1 + (w - z) • resolvent B z)
 
 omit [CompleteSpace X] in
+/-- If `C` is a compact operator, then `relativeFactor B w C z` is a compact operator. -/
 private theorem relativeFactor_compact (hC : IsCompactOperator C) (z : ℂ) :
     IsCompactOperator (relativeFactor B w C z) :=
   hC.comp_clm (1 + (w - z) • resolvent B z)
 
 omit [CompleteSpace X] in
+/-- If `z ∈ resolventSet B`, then `z • (x : X) - relativePerturbation B w C ⟨x, x.property⟩`
+equals `(1 - relativeFactor B w C z) (z • (x : X) - B x)`. -/
 private theorem relativePerturbation_factor {z : ℂ} (hz : z ∈ resolventSet B)
     (x : B.domain) :
     z • (x : X) - relativePerturbation B w C ⟨x, x.property⟩ =
@@ -83,6 +87,7 @@ private theorem relativePerturbation_factor {z : ℂ} (hz : z ∈ resolventSet B
     add_apply, smul_apply, resolvent_smul_sub hz, sub_sub]
 
 omit [CompleteSpace X] in
+/-- The relative perturbation criterion gives a resolvent for the perturbed operator. -/
 private theorem hasResolventAt_relativePerturbation {z : ℂ} (hz : z ∈ resolventSet B)
     (hu : IsUnit (1 - relativeFactor B w C z)) :
     HasResolventAt (relativePerturbation B w C) z
@@ -101,6 +106,8 @@ private theorem hasResolventAt_relativePerturbation {z : ℂ} (hz : z ∈ resolv
     rw [Ring.inverse_mul_cancel T hu, one_apply_eq_self]
     exact resolvent_smul_sub hz x'
 
+/-- If `z` is in the resolvent set of `B` and one minus the relative factor is noninvertible, then
+`z` is an eigenvalue of the relative perturbation by the compact operator `C`. -/
 private theorem hasEigenvalue_relativePerturbation {z : ℂ} (hz : z ∈ resolventSet B)
     (hC : IsCompactOperator C) (hu : ¬ IsUnit (1 - relativeFactor B w C z)) :
     HasEigenvalue (relativePerturbation B w C) z := by
@@ -124,6 +131,8 @@ private theorem hasEigenvalue_relativePerturbation {z : ℂ} (hz : z ∈ resolve
     change IsUnit (algebraMap ℂ (X →L[ℂ] X) 1 - relativeFactor B w C z) at he
     rwa [map_one] at he
 
+/-- If `z ∈ resolventSet B` and `C` is a compact operator, then `z` belongs to `resolventSet
+(relativePerturbation B w C)` if and only if `1 - relativeFactor B w C z` is a unit. -/
 private theorem relativePerturbation_resolvent_iff
     {z : ℂ} (hz : z ∈ resolventSet B) (hC : IsCompactOperator C) :
     z ∈ resolventSet (relativePerturbation B w C) ↔
@@ -157,6 +166,9 @@ theorem finiteDimensional_range_rieszProjClosed_of_compact_resolvent_sub
     ((compactOperator (RingHom.id ℂ) X X).smul_mem _ hk)
     (rieszProjClosed_mul_self hr hA)
 
+/-- Assume `z ∈ resolventSet B`, `C` is a compact operator, and `z ∈ resolventSet
+(relativePerturbation B w C)`. Then `resolvent (relativePerturbation B w C) z - resolvent B z` is
+a compact operator. -/
 private theorem compact_resolvent_sub_relativePerturbation {z : ℂ}
     (hz : z ∈ resolventSet B) (hC : IsCompactOperator C)
     (hA : z ∈ resolventSet (relativePerturbation B w C)) :

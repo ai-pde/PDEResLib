@@ -24,6 +24,7 @@ section Tail
 variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [OpensMeasurableSpace E]
   {μ : Measure E}
 
+/-- `{x : E | R ≤ ‖x‖}` is measurable. -/
 theorem measurableSet_tail (R : ℝ) : MeasurableSet {x : E | R ≤ ‖x‖} :=
   (isClosed_le continuous_const continuous_norm).measurableSet
 
@@ -93,10 +94,15 @@ off the open ball of radius `2`. -/
 structure XCutoff (d : ℕ) where
   /-- The profile. -/
   χ : Vel d → ℝ
+  /-- `χ` is smooth. -/
   contDiff : ContDiff ℝ ∞ χ
+  /-- For every `x`, `χ x` is nonnegative. -/
   nonneg : ∀ x, 0 ≤ χ x
+  /-- For every `x`, `χ x` is bounded above by `1`. -/
   le_one : ∀ x, χ x ≤ 1
+  /-- For every `x`, if the norm of `x` is bounded above by `1`, then `χ x` equals one. -/
   eq_one : ∀ x, ‖x‖ ≤ 1 → χ x = 1
+  /-- For every `x`, if `2` is bounded above by the norm of `x`, then `χ x` vanishes. -/
   eq_zero : ∀ x, 2 ≤ ‖x‖ → χ x = 0
 
 /-- The standard cutoff (a `ContDiffBump` with radii `1, 2`, as in `Landau/CoercivityDensity`). -/
@@ -108,6 +114,7 @@ def XCutoff.std (d : ℕ) : XCutoff d where
   eq_one x hx := ContDiffBump.one_of_mem_closedBall _ (by simpa using hx)
   eq_zero x hx := ContDiffBump.zero_of_le_dist _ (by simpa using hx)
 
+/-- A distinguished element on `XCutoff d`. -/
 instance (d : ℕ) : Inhabited (XCutoff d) := ⟨XCutoff.std d⟩
 
 namespace XCutoff
@@ -117,26 +124,33 @@ variable {d : ℕ} (c : XCutoff d)
 /-- The rescaled cutoff `χ_R(x) = χ(x/R)`. -/
 def cut (R : ℝ) (x : Vel d) : ℝ := c.χ (R⁻¹ • x)
 
+/-- `c.cut R` is smooth. -/
 theorem contDiff_cut (R : ℝ) : ContDiff ℝ ∞ (c.cut R) :=
   c.contDiff.comp (contDiff_const_smul _)
 
+/-- `c.cut R x` is nonnegative. -/
 theorem cut_nonneg (R : ℝ) (x : Vel d) : 0 ≤ c.cut R x := c.nonneg _
 
+/-- `c.cut R x` is bounded above by `1`. -/
 theorem cut_le_one (R : ℝ) (x : Vel d) : c.cut R x ≤ 1 := c.le_one _
 
+/-- The absolute value of `c.cut R x - 1` is bounded above by `1`. -/
 theorem abs_cut_sub_one_le (R : ℝ) (x : Vel d) : |c.cut R x - 1| ≤ 1 :=
   abs_le.2 ⟨by linarith [c.cut_nonneg R x], by linarith [c.cut_le_one R x]⟩
 
+/-- If `0 < R` and `‖x‖ ≤ R`, then `c.cut R x` equals one. -/
 theorem cut_eq_one {R : ℝ} (hR : 0 < R) {x : Vel d} (hx : ‖x‖ ≤ R) : c.cut R x = 1 := by
   refine c.eq_one _ ?_
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR, inv_mul_le_iff₀ hR, mul_one]
   exact hx
 
+/-- If `0 < R` and `2 * R ≤ ‖x‖`, then `c.cut R x` vanishes. -/
 theorem cut_eq_zero {R : ℝ} (hR : 0 < R) {x : Vel d} (hx : 2 * R ≤ ‖x‖) : c.cut R x = 0 := by
   refine c.eq_zero _ ?_
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hR, le_inv_mul_iff₀ hR]
   linarith
 
+/-- If `0 < R`, then `c.cut R` has compact support. -/
 theorem hasCompactSupport_cut {R : ℝ} (hR : 0 < R) : HasCompactSupport (c.cut R) :=
   HasCompactSupport.intro (isCompact_closedBall (0 : Vel d) (2 * R)) fun x hx => by
     simp only [Metric.mem_closedBall, dist_zero_right, not_le] at hx
@@ -167,6 +181,8 @@ namespace XCutoff
 
 variable (c : XCutoff 3)
 
+/-- Dilations of a fixed smooth compact cutoff by radii at least one form a uniformly bounded
+symbol family of order one. -/
 theorem symbFam_aux (ψ : Vel 3 → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     (hloc : ∀ y : Vel 3, (‖y‖ < 1 ∨ 2 < ‖y‖) → ∃ a, ψ =ᶠ[𝓝 y] fun _ => a)
     (h0 : ∀ y, |ψ y| ≤ 1) :
@@ -204,21 +220,26 @@ variable {F G H : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCo
 def wjet (N : ℕ) (g : Vel 3 → F) (X : Vel 3) : ℝ :=
   ∑ i ∈ Finset.range (N + 1), bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖
 
+/-- `wjet N g X` is nonnegative. -/
 theorem wjet_nonneg (N : ℕ) (g : Vel 3 → F) (X : Vel 3) : 0 ≤ wjet N g X :=
   Finset.sum_nonneg fun _ _ => mul_nonneg (pow_nonneg (bracket_pos X).le _)
     (norm_nonneg _)
 
+/-- If `i ≤ N`, then `bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖` is bounded above by `wjet N g X`.
+-/
 theorem le_wjet {i N : ℕ} (hi : i ≤ N) (g : Vel 3 → F) (X : Vel 3) :
     bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖ ≤ wjet N g X :=
   Finset.single_le_sum (f := fun i => bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖)
     (fun _ _ => mul_nonneg (pow_nonneg (bracket_pos X).le _) (norm_nonneg _))
     (Finset.mem_range.2 (Nat.lt_succ_of_le hi))
 
+/-- If `N ≤ M`, then `wjet N g X` is bounded above by `wjet M g X`. -/
 theorem wjet_mono {N M : ℕ} (h : N ≤ M) (g : Vel 3 → F) (X : Vel 3) :
     wjet N g X ≤ wjet M g X :=
   Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (by omega))
     fun i _ _ => mul_nonneg (pow_nonneg (bracket_pos X).le _) (norm_nonneg _)
 
+/-- The norm of `g X` is bounded above by `wjet N g X`. -/
 theorem norm_le_wjet (N : ℕ) (g : Vel 3 → F) (X : Vel 3) : ‖g X‖ ≤ wjet N g X := by
   simpa using le_wjet (Nat.zero_le N) g X
 
@@ -228,10 +249,13 @@ theorem wjet_eq_zero {g : Vel 3 → F} {X : Vel 3} (h : g =ᶠ[𝓝 X] 0) (N : �
   rw [(h.iteratedFDeriv (𝕜 := ℝ) i).eq_of_nhds]
   simp
 
+/-- If `g` is smooth, then `wjet N g` is continuous. -/
 theorem continuous_wjet {g : Vel 3 → F} (hg : ContDiff ℝ ∞ g) (N : ℕ) : Continuous (wjet N g) :=
   continuous_finsetSum _ fun i _ => (continuous_bracket.pow i).mul
     (hg.continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm
 
+/-- If `f` is smooth and `g` is smooth, then `wjet N (f + g) X` is bounded above by `wjet N f X +
+wjet N g X`. -/
 theorem wjet_add_le {f g : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (N : ℕ)
     (X : Vel 3) : wjet N (f + g) X ≤ wjet N f X + wjet N g X := by
   unfold wjet
@@ -241,11 +265,14 @@ theorem wjet_add_le {f g : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff
     (hg.contDiffAt.of_le (by exact_mod_cast le_top)), ← mul_add]
   exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (pow_nonneg (bracket_pos X).le _)
 
+/-- `wjet N (-g) X` equals `wjet N g X`. -/
 theorem wjet_neg (g : Vel 3 → F) (N : ℕ) (X : Vel 3) : wjet N (-g) X = wjet N g X := by
   unfold wjet
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [iteratedFDeriv_neg_apply, norm_neg]
 
+/-- If `f` is smooth and `g` is smooth, then `wjet N (f - g) X` is bounded above by `wjet N f X +
+wjet N g X`. -/
 theorem wjet_sub_le {f g : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (N : ℕ)
     (X : Vel 3) : wjet N (f - g) X ≤ wjet N f X + wjet N g X := by
   rw [sub_eq_add_neg, ← wjet_neg g N X]
@@ -265,6 +292,8 @@ def SymbFamV {ι : Type*} (P : ι → Prop) (a : ι → Vel 3 → F) (m : ι →
   (∀ j, P j → ContDiff ℝ ∞ (a j)) ∧ ∀ k : ℕ, ∃ A : ℝ, ∀ j, P j → ∀ X,
     ‖iteratedFDeriv ℝ k (a j) X‖ ≤ A * m j X * (bracket X)⁻¹ ^ k
 
+/-- The spatial symbol family bounds give the corresponding velocity-independent phase symbol
+family. -/
 theorem _root_.KineticTheory.Implosion.Background.SpAux.SymbFam.toV {ι : Type*} {P : ι → Prop}
     {a m : ι → Vel 3 → ℝ} (h : SymbFam P a m) : SymbFamV P a m := h
 
@@ -343,11 +372,13 @@ def firstOrder (A : Vel 3 → (Vel 3 →L[ℝ] F) →L[ℝ] G) (B : Vel 3 → F 
     Vel 3 → G :=
   fun X => A X (fderiv ℝ g X) + B X (g X)
 
+/-- Assume `A` is smooth, `B` is smooth, and `g` is smooth. Then `firstOrder A B g` is smooth. -/
 theorem contDiff_firstOrder {A : Vel 3 → (Vel 3 →L[ℝ] F) →L[ℝ] G} {B : Vel 3 → F →L[ℝ] G}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) {g : Vel 3 → F} (hg : ContDiff ℝ ∞ g) :
     ContDiff ℝ ∞ (firstOrder A B g) :=
   (hA.clm_apply (hg.fderiv_right (m := ∞) le_rfl)).add (hB.clm_apply hg)
 
+/-- `firstOrder A B g` agrees with `firstOrder A B g'` eventually along `𝓝 X`. -/
 theorem firstOrder_congr (A : Vel 3 → (Vel 3 →L[ℝ] F) →L[ℝ] G) (B : Vel 3 → F →L[ℝ] G)
     {g g' : Vel 3 → F} {X : Vel 3} (h : g =ᶠ[𝓝 X] g') :
     firstOrder A B g =ᶠ[𝓝 X] firstOrder A B g' := by
@@ -394,12 +425,16 @@ section Laplacian
 variable {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
   [NormedSpace ℝ G]
 
+/-- If `‖L‖ ≤ 1` and `f` is smooth, then the norm of `iteratedFDeriv ℝ n (fun Y => L (f Y)) X` is
+bounded above by the norm of `iteratedFDeriv ℝ n f X`. -/
 theorem norm_iteratedFDeriv_clm_le_one (L : F →L[ℝ] G) (hL : ‖L‖ ≤ 1) {f : Vel 3 → F}
     (hf : ContDiff ℝ ∞ f) (n : ℕ) (X : Vel 3) :
     ‖iteratedFDeriv ℝ n (fun Y => L (f Y)) X‖ ≤ ‖iteratedFDeriv ℝ n f X‖ :=
   (L.norm_iteratedFDeriv_comp_left (f := f) hf.contDiffAt (by exact_mod_cast le_top)).trans
     (mul_le_of_le_one_left (norm_nonneg _) hL)
 
+/-- If `f` is smooth and `‖e‖ ≤ 1`, then the norm of `fderiv ℝ (lapIter k f) X e` is bounded above
+by `3 ^ k * ‖iteratedFDeriv ℝ (2 * k + 1) f X‖`. -/
 theorem norm_fderiv_lapIter_apply_le {f : Vel 3 → F} (hf : ContDiff ℝ ∞ f) (k : ℕ) (X : Vel 3)
     {e : Vel 3} (he : ‖e‖ ≤ 1) :
     ‖fderiv ℝ (lapIter k f) X e‖ ≤ 3 ^ k * ‖iteratedFDeriv ℝ (2 * k + 1) f X‖ := by
@@ -413,11 +448,15 @@ end Laplacian
 
 section XnDens
 
+/-- If `W` is smooth, then the norm of `iteratedFDeriv ℝ n (fun Y => (W Y).1) X` is bounded above
+by the norm of `iteratedFDeriv ℝ n W X`. -/
 theorem norm_iteratedFDeriv_fst_le {W : MacroField} (hW : ContDiff ℝ ∞ W) (n : ℕ) (X : Vel 3) :
     ‖iteratedFDeriv ℝ n (fun Y => (W Y).1) X‖ ≤ ‖iteratedFDeriv ℝ n W X‖ :=
   norm_iteratedFDeriv_clm_le_one (ContinuousLinearMap.fst ℝ (Vel 3) (ℝ × ℝ))
     (ContinuousLinearMap.norm_fst_le ..) hW n X
 
+/-- If `W` is smooth, then the norm of `iteratedFDeriv ℝ n (fun Y => (W Y).2.1) X` is bounded
+above by the norm of `iteratedFDeriv ℝ n W X`. -/
 theorem norm_iteratedFDeriv_snd_fst_le {W : MacroField} (hW : ContDiff ℝ ∞ W) (n : ℕ)
     (X : Vel 3) : ‖iteratedFDeriv ℝ n (fun Y => (W Y).2.1) X‖ ≤ ‖iteratedFDeriv ℝ n W X‖ :=
   norm_iteratedFDeriv_clm_le_one ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
@@ -426,6 +465,8 @@ theorem norm_iteratedFDeriv_snd_fst_le {W : MacroField} (hW : ContDiff ℝ ∞ W
       nlinarith [ContinuousLinearMap.norm_fst_le ℝ ℝ ℝ, ContinuousLinearMap.norm_snd_le ℝ (Vel 3)
         (ℝ × ℝ), norm_nonneg (ContinuousLinearMap.snd ℝ (Vel 3) (ℝ × ℝ))])) hW n X
 
+/-- If `W` is smooth, then the norm of `iteratedFDeriv ℝ n (fun Y => (W Y).2.2) X` is bounded
+above by the norm of `iteratedFDeriv ℝ n W X`. -/
 theorem norm_iteratedFDeriv_snd_snd_le {W : MacroField} (hW : ContDiff ℝ ∞ W) (n : ℕ)
     (X : Vel 3) : ‖iteratedFDeriv ℝ n (fun Y => (W Y).2.2) X‖ ≤ ‖iteratedFDeriv ℝ n W X‖ :=
   norm_iteratedFDeriv_clm_le_one ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
@@ -518,6 +559,7 @@ theorem abs_topPair_le {A B : MacroField} (hA : ContDiff ℝ ∞ A) (hB : ContDi
 def xnDens (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) (A B : MacroField) (X : Vel 3) : ℝ :=
   bracket X ^ η * (Wt.φ X ^ (2 * n) * topPair n A B X + ϖ * macroPair id id A B X)
 
+/-- `XnInner Wt n η ϖ A B` is the integral `∫ X, xnDens Wt n η ϖ A B X`. -/
 theorem XnInner_eq_integral (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) (A B : MacroField) :
     XnInner Wt n η ϖ A B = ∫ X, xnDens Wt n η ϖ A B X := rfl
 
@@ -570,6 +612,9 @@ theorem abs_xnDens_le (Wt : SpatialWeight) (N : ℕ) (η ϖ : ℝ) :
         mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans (add_le_add hT hM)) hjη.le
     _ = _ := by ring
 
+/-- Assume `∀ f : Vel 3 → Vel 3, ContDiff ℝ ∞ f → Continuous (TU f)`, `∀ f : Vel 3 → ℝ, ContDiff ℝ
+∞ f → Continuous (TS f)`, `Wa` is smooth, and `Wb` is smooth. Then `macroPair TU TS Wa Wb` is
+continuous. -/
 theorem continuous_macroPair {TU : (Vel 3 → Vel 3) → Vel 3 → Vel 3}
     {TS : (Vel 3 → ℝ) → Vel 3 → ℝ}
     (hU : ∀ f : Vel 3 → Vel 3, ContDiff ℝ ∞ f → Continuous (TU f))
@@ -582,6 +627,7 @@ theorem continuous_macroPair {TU : (Vel 3 → Vel 3) → Vel 3 → Vel 3}
     (hS _ (contDiff_snd.comp (contDiff_snd.comp hb)))
   exact (c1.add c2).add (continuous_const.mul c3)
 
+/-- If `A` is smooth and `B` is smooth, then `topPair n A B` is continuous. -/
 theorem continuous_topPair {A B : MacroField} (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B)
     (n : ℕ) : Continuous (topPair n A B) := by
   by_cases hn : Even n
@@ -601,12 +647,15 @@ theorem continuous_topPair {A B : MacroField} (hA : ContDiff ℝ ∞ A) (hB : Co
       (fun f hf => ((contDiff_lapIter hf _).continuous_fderiv (by simp)).clm_apply
         continuous_const) hA hB
 
+/-- If `A` is smooth and `B` is smooth, then `xnDens Wt n η ϖ A B` is continuous. -/
 theorem continuous_xnDens (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) {A B : MacroField}
     (hA : ContDiff ℝ ∞ A) (hB : ContDiff ℝ ∞ B) : Continuous (xnDens Wt n η ϖ A B) :=
   (continuous_bracket_rpow η).mul (((Wt.contDiff.continuous.pow _).mul
     (continuous_topPair hA hB n)).add (continuous_const.mul
       (continuous_macroPair (fun _ hf => hf.continuous) (fun _ hf => hf.continuous) hA hB)))
 
+/-- The iterated Laplacian of `f` at order `k` agrees with the iterated Laplacian of `g` at order
+`k` eventually along `𝓝 X`. -/
 theorem lapIter_congr {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k : ℕ)
     {f g : Vel 3 → F} {X : Vel 3} (h : f =ᶠ[𝓝 X] g) : lapIter k f =ᶠ[𝓝 X] lapIter k g := by
   induction k with
@@ -615,6 +664,7 @@ theorem lapIter_congr {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (k 
     rw [lapIter_succ, lapIter_succ]
     exact InnerProductSpace.laplacian_congr_nhds ih
 
+/-- `topPair n A B X` equals `topPair n A' B' X`. -/
 theorem topPair_congr {A A' B B' : MacroField} {X : Vel 3} (hA : A =ᶠ[𝓝 X] A')
     (hB : B =ᶠ[𝓝 X] B') (n : ℕ) : topPair n A B X = topPair n A' B' X := by
   have c1 : ∀ {W W' : MacroField}, W =ᶠ[𝓝 X] W' →
@@ -633,6 +683,7 @@ theorem topPair_congr {A A' B B' : MacroField} {X : Vel 3} (hA : A =ᶠ[𝓝 X] 
   · simp only [macroPair, (c1 hA).fderiv_eq, (c2 hA).fderiv_eq, (c3 hA).fderiv_eq,
       (c1 hB).fderiv_eq, (c2 hB).fderiv_eq, (c3 hB).fderiv_eq]
 
+/-- `xnDens Wt n η ϖ A B X` equals `xnDens Wt n η ϖ A' B' X`. -/
 theorem xnDens_congr (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) {A A' B B' : MacroField}
     {X : Vel 3} (hA : A =ᶠ[𝓝 X] A') (hB : B =ᶠ[𝓝 X] B') :
     xnDens Wt n η ϖ A B X = xnDens Wt n η ϖ A' B' X := by
@@ -680,26 +731,33 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (c : XCutoff 3)
 /-- **The cutoff approximation** `W_R = χ_R W` (for `F = Vel 3 × ℝ × ℝ`: macro fields). -/
 def cutM (R : ℝ) (W : Vel 3 → F) : Vel 3 → F := fun X => c.cut R X • W X
 
+/-- If `W` is smooth, then `cutM c R W` is smooth. -/
 theorem contDiff_cutM {W : Vel 3 → F} (hW : ContDiff ℝ ∞ W) (R : ℝ) :
     ContDiff ℝ ∞ (cutM c R W) :=
   (c.contDiff_cut R).smul hW
 
+/-- If `0 < R`, then `cutM c R W` has compact support. -/
 theorem hasCompactSupport_cutM {R : ℝ} (hR : 0 < R) (W : Vel 3 → F) :
     HasCompactSupport (cutM c R W) :=
   (c.hasCompactSupport_cut hR).smul_right
 
+/-- If `‖X‖ < R`, then `cutM c R W` agrees with `W` eventually along `𝓝 X`. -/
 theorem cutM_eventuallyEq {R : ℝ} {X : Vel 3} (hX : ‖X‖ < R) (W : Vel 3 → F) :
     cutM c R W =ᶠ[𝓝 X] W :=
   (c.cut_eventuallyEq_one hX).mono fun Y h => by simp [cutM, h]
 
+/-- Eventually along `atTop` in the variable `R`, `cutM c R W` agrees with `W` eventually along `𝓝
+X`. -/
 theorem eventually_cutM_eventuallyEq (W : Vel 3 → F) (X : Vel 3) :
     ∀ᶠ R in atTop, cutM c R W =ᶠ[𝓝 X] W :=
   (eventually_gt_atTop ‖X‖).mono fun _ hR => cutM_eventuallyEq c hR W
 
+/-- `cutM c R W - W` is given pointwise by `fun X => (c.cut R X - 1) • W X`. -/
 theorem cutM_sub (R : ℝ) (W : Vel 3 → F) :
     cutM c R W - W = fun X => (c.cut R X - 1) • W X := by
   funext X; simp [cutM, sub_smul]
 
+/-- If `‖X‖ < R`, then `cutM c R W - W` agrees with `0` eventually along `𝓝 X`. -/
 theorem cutM_sub_eventuallyEq_zero {R : ℝ} {X : Vel 3} (hX : ‖X‖ < R) (W : Vel 3 → F) :
     cutM c R W - W =ᶠ[𝓝 X] 0 :=
   (cutM_eventuallyEq c hX W).mono fun Y h => by simp [h]
@@ -778,11 +836,16 @@ theorem lintegral_wjet_sq_lt_top {η η' : ℝ} (hη : η ≤ η') {W : Vel 3 �
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hL2 i)
 
+/-- Assume `g` is continuous, `∀ X, 0 ≤ g X`, and `∫⁻ X, ENNReal.ofReal (g X) < ⊤`. Then `g` is
+integrable. -/
 theorem integrable_of_lintegral_ofReal {g : Vel 3 → ℝ} (hg : Continuous g) (hg0 : ∀ X, 0 ≤ g X)
     (h : ∫⁻ X, ENNReal.ofReal (g X) < ⊤) : Integrable g :=
   ⟨hg.aestronglyMeasurable, by
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hg0)]; exact h⟩
 
+/-- Assume `η ≤ η'`, `W` is smooth, and `∀ n : ℕ, ∫⁻ X, ENNReal.ofReal (bracket X ^ (η' + 2 * n) *
+‖iteratedFDeriv ℝ n W X‖ ^ 2) < ⊤`. Then `fun X => bracket X ^ η * wjet N W X ^ 2` is integrable.
+-/
 theorem integrable_wjet_sq {η η' : ℝ} (hη : η ≤ η') {W : Vel 3 → F}
     (hW : ContDiff ℝ ∞ W) (hL2 : ∀ n : ℕ, ∫⁻ X, ENNReal.ofReal
       (bracket X ^ (η' + 2 * n) * ‖iteratedFDeriv ℝ n W X‖ ^ 2) < ⊤) (N : ℕ) :
@@ -796,14 +859,21 @@ local, and `jet_N(T g) ≤ C jet_{N+m}(g)`. Examples: `JetOp.id`, `JetOp.firstOr
 (variable-coefficient first-order operators with symbol coefficients, e.g. `L_E`, `L_{E,s}`). -/
 structure JetOp {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
     [NormedSpace ℝ G] (T : (Vel 3 → F) → Vel 3 → G) (m : ℕ) : Prop where
+  /-- For every `g`, if `g` is smooth, then `T g` is smooth. -/
   smooth : ∀ g, ContDiff ℝ ∞ g → ContDiff ℝ ∞ (T g)
+  /-- For every `(g g' : Vel 3 → F) (X : Vel 3)`, if `g` agrees with `g'` eventually along `𝓝 X`,
+  then `T g` agrees with `T g'` eventually along `𝓝 X`. -/
   local_ : ∀ (g g' : Vel 3 → F) (X : Vel 3), g =ᶠ[𝓝 X] g' → T g =ᶠ[𝓝 X] T g'
+  /-- The weighted jet of order `N` of `T g` is controlled pointwise by the weighted jet of order
+  `N + m` of `g`, uniformly over smooth inputs. -/
   jet_le : ∀ N : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ g, ContDiff ℝ ∞ g → ∀ X,
     wjet N (T g) X ≤ C * wjet (N + m) g X
 
+/-- The identity on fields depends only on the zeroth jet. -/
 theorem JetOp.id : JetOp (id : (Vel 3 → F) → Vel 3 → F) 0 :=
   ⟨fun _ h => h, fun _ _ _ h => h, fun _ => ⟨1, zero_le_one, fun g _ X => by simp⟩⟩
 
+/-- A first-order operator depends only on the first jet. -/
 theorem JetOp.firstOrder {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {A : Vel 3 → (Vel 3 →L[ℝ] F) →L[ℝ] G} {B : Vel 3 → F →L[ℝ] G}
     (hA : SymbFamV (fun _ : Unit => True) (fun _ => A) (fun _ X => bracket X))
@@ -916,9 +986,11 @@ variable (c : XCutoff 3)
 /-- **The cutoff approximation** `g_R(X, V) = χ_R(X) g(X, V)` of a phase field. -/
 def cutP (R : ℝ) (g : PhaseFn) : PhaseFn := fun X V => c.cut R X * g X V
 
+/-- `cutP c R g - g` equals `mulX (fun X => c.cut R X - 1) g`. -/
 theorem cutP_sub (R : ℝ) (g : PhaseFn) : cutP c R g - g = mulX (fun X => c.cut R X - 1) g := by
   funext X V; simp only [cutP, mulX, Pi.sub_apply]; ring
 
+/-- If `g` is jointly smooth, then `cutP c R g` is jointly smooth. -/
 theorem sm_cutP {g : PhaseFn} (hg : Sm g) (R : ℝ) : Sm (cutP c R g) :=
   hg.mulX (c.contDiff_cut R)
 
@@ -936,26 +1008,33 @@ def dabSum (B' : Background) (Wt : SpatialWeight) (s : ℝ) (k : ℕ) (g : Phase
     (X V : Vel 3) : ℝ :=
   ∑ q ∈ miPairs k, |B'.Dab Wt s q.1 q.2 g X V|
 
+/-- If `q ∈ miPairs k`, then the absolute value of `B'.Dab Wt s q.1 q.2 g X V` is bounded above by
+`dabSum B' Wt s k g X V`. -/
 theorem le_dabSum (B' : Background) (Wt : SpatialWeight) (s : ℝ) {k : ℕ} (g : PhaseFn)
     {q : MI × MI} (hq : q ∈ miPairs k) (X V : Vel 3) :
     |B'.Dab Wt s q.1 q.2 g X V| ≤ dabSum B' Wt s k g X V :=
   Finset.single_le_sum (f := fun q : MI × MI => |B'.Dab Wt s q.1 q.2 g X V|)
     (fun _ _ => abs_nonneg _) hq
 
+/-- `Wt.φ X` is nonnegative. -/
 theorem phi_nonneg (Wt : SpatialWeight) (X : Vel 3) : 0 ≤ Wt.φ X := by
   obtain ⟨c, K, hc, hK⟩ := Wt.comparable
   exact le_trans (mul_pos hc (bracket_pos X)).le (hK X).1
 
+/-- If `j ≤ k`, then `Wt.φ X ^ j * ‖iteratedFDeriv ℝ j w X‖` is bounded above by `phiJet Wt k w
+X`. -/
 theorem le_phiJet (Wt : SpatialWeight) {j k : ℕ} (hj : j ≤ k) (w : Vel 3 → ℝ) (X : Vel 3) :
     Wt.φ X ^ j * ‖iteratedFDeriv ℝ j w X‖ ≤ phiJet Wt k w X :=
   Finset.single_le_sum (f := fun j => Wt.φ X ^ j * ‖iteratedFDeriv ℝ j w X‖)
     (fun _ _ => mul_nonneg (pow_nonneg (phi_nonneg Wt X) _) (norm_nonneg _))
     (Finset.mem_range.2 (Nat.lt_succ_of_le hj))
 
+/-- `phiJet Wt k w X` is nonnegative. -/
 theorem phiJet_nonneg (Wt : SpatialWeight) (k : ℕ) (w : Vel 3 → ℝ) (X : Vel 3) :
     0 ≤ phiJet Wt k w X :=
   Finset.sum_nonneg fun _ _ => mul_nonneg (pow_nonneg (phi_nonneg Wt X) _) (norm_nonneg _)
 
+/-- `phiJet Wt k w X` vanishes. -/
 theorem phiJet_eq_zero (Wt : SpatialWeight) (k : ℕ) {w : Vel 3 → ℝ} {X : Vel 3}
     (h : w =ᶠ[𝓝 X] 0) : phiJet Wt k w X = 0 :=
   Finset.sum_eq_zero fun j _ => by rw [(h.iteratedFDeriv (𝕜 := ℝ) j).eq_of_nhds]; simp
@@ -1040,10 +1119,13 @@ theorem phiJet_symbFam_le (Wt : SpatialWeight) (k : ℕ) {w : ℝ → Vel 3 → 
     _ = Kφ ^ j * |A j| * (bracket X * (bracket X)⁻¹) ^ j := by ring
     _ = Kφ ^ j * |A j| := by rw [mul_inv_cancel₀ hJ.ne', one_pow, mul_one]
 
+/-- If `g` is jointly smooth, then `fun p : Vel 3 × Vel 3 => pdXV α β g p.1 p.2` is continuous. -/
 theorem continuous_jt_pdXV {g : PhaseFn} (hg : Sm g) (α β : MI) :
     Continuous fun p : Vel 3 × Vel 3 => pdXV α β g p.1 p.2 := by
   rw [pdXV_eq hg]; exact (hg.ddLs _).continuous
 
+/-- If `g` is jointly smooth, then `fun p : Vel 3 × Vel 3 => B'.Dab Wt s α β g p.1 p.2` is
+continuous. -/
 theorem continuous_jt_Dab (B' : Background) (Wt : SpatialWeight) (s : ℝ) {g : PhaseFn}
     (hg : Sm g) (α β : MI) :
     Continuous fun p : Vel 3 × Vel 3 => B'.Dab Wt s α β g p.1 p.2 :=
@@ -1051,11 +1133,15 @@ theorem continuous_jt_Dab (B' : Background) (Wt : SpatialWeight) (s : ℝ) {g : 
     (((Background.SpAux.contDiff_Cs B' s).continuous.comp continuous_fst).pow _)).mul
       (continuous_jt_pdXV hg α β)
 
+/-- If `fun z : Vel 3 × Vel 3 => f z.1 z.2` is continuous, then the map `fun V => ENNReal.ofReal
+(f X V ^ 2)` is measurable. -/
 theorem measurable_slice_sq {f : Vel 3 → Vel 3 → ℝ}
     (hf : Continuous fun z : Vel 3 × Vel 3 => f z.1 z.2) (X : Vel 3) :
     Measurable fun V => ENNReal.ofReal (f X V ^ 2) :=
   ((hf.comp (Continuous.prodMk continuous_const continuous_id)).pow 2).measurable.ennreal_ofReal
 
+/-- If `fun z : Vel 3 × Vel 3 => f z.1 z.2` is continuous, then the map `fun X => ENNReal.ofReal
+(bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (f X V ^ 2)` is measurable. -/
 theorem measurable_YIntegrand {f : Vel 3 → Vel 3 → ℝ}
     (hf : Continuous fun z : Vel 3 × Vel 3 => f z.1 z.2) (η : ℝ) :
     Measurable fun X => ENNReal.ofReal (bracket X ^ η) * ∫⁻ V, ENNReal.ofReal (f X V ^ 2) :=
@@ -1176,6 +1262,7 @@ theorem macro_le_of_cutoff {Φ Ψ : MacroField → ℝ}
 /-- Phase fields with compact support in `X` (any support in `V`). -/
 def IsXCompact (g : PhaseFn) : Prop := ∃ ρ : ℝ, ∀ X V, ρ ≤ ‖X‖ → g X V = 0
 
+/-- The spatially cut-off phase field has bounded support in position uniformly over velocity. -/
 theorem isXCompact_cutP {R : ℝ} (hR : 0 < R) (g : PhaseFn) : IsXCompact (cutP c R g) :=
   ⟨2 * R, fun _ V hX => cutP_eq_zero c hR g hX V⟩
 

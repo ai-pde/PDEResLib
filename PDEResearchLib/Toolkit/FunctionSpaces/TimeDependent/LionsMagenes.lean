@@ -540,6 +540,9 @@ def continuousRep (a b : ℝ) (u : ℝ → V) : ℝ → H :=
   if h : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
       ũ =ᵐ[volume.restrict (Ioo a b)] (fun t => G.ι (u t)) then h.choose else 0
 
+/-- If `ũ` is continuous on `Icc a b`, then `G.continuousRep a b u` is continuous on `Icc a b` and
+`G.continuousRep a b u` agrees with the map `fun t => G.ι (u t)` almost everywhere with respect to
+`volume.restrict (Ioo a b)`. -/
 theorem continuousRep_spec {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
     (hae : ũ =ᵐ[volume.restrict (Ioo a b)] (fun t => G.ι (u t))) :
     ContinuousOn (G.continuousRep a b u) (Icc a b) ∧

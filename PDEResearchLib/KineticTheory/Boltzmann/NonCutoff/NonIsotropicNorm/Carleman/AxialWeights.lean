@@ -16,6 +16,7 @@ open scoped ENNReal
 
 namespace PDEResLib
 
+/-- If `x ∈ Ioo (0 : ℝ) 1`, then `1 + R ^ 2 * (1 - x ^ 2)` is positive. -/
 private theorem axial_le_sq (R x : ℝ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     0 < 1 + R ^ 2 * (1 - x ^ 2) := by
   have h := pow_le_pow_left₀ hx.1.le hx.2.le 2

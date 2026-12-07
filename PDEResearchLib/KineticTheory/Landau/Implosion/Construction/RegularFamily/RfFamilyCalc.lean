@@ -68,6 +68,7 @@ def rfCrd (p : ℝ × (Vel 3 × Vel 3)) : Option PhaseEmbedding.Idx → ℝ
   | none => p.1
   | some k => LeibnizAux.crd p.2 k
 
+/-- `p` expands as the sum `∑ k, rfCrd p k • rfE k`. -/
 theorem rf_eq_sum_crd (p : ℝ × (Vel 3 × Vel 3)) : p = ∑ k, rfCrd p k • rfE k := by
   rw [Fintype.sum_option]
   refine Prod.ext ?_ ?_
@@ -75,6 +76,7 @@ theorem rf_eq_sum_crd (p : ℝ × (Vel 3 × Vel 3)) : p = ∑ k, rfCrd p k • r
   · simp only [rfCrd, rfE, Prod.snd_add, Prod.smul_snd, smul_zero, zero_add, Prod.snd_sum]
     exact LeibnizAux.eq_sum_crd p.2
 
+/-- The absolute value of `rfCrd p k` is bounded above by the norm of `p`. -/
 theorem rf_abs_crd_le (p : ℝ × (Vel 3 × Vel 3)) (k : Option PhaseEmbedding.Idx) :
     |rfCrd p k| ≤ ‖p‖ := by
   cases k with
@@ -101,6 +103,8 @@ theorem rf_norm_le_sum {n : ℕ}
 
 /-! ### Joint derivatives as coordinate partials -/
 
+/-- An option-valued list can be permuted so that all its present entries come first and all
+occurrences of `none` come last. -/
 theorem rf_perm_option {ι : Type*} : ∀ l : List (Option ι), ∃ (l' : List ι) (j : ℕ),
     l.Perm (l'.map some ++ List.replicate j none)
   | [] => ⟨[], 0, by simp⟩

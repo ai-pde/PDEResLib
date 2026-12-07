@@ -12,13 +12,22 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- The weighted jet space `WeightedJet s m w`. -/
 local notation "J[" s "," m "," w "]" => WeightedJet s m w
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => Fin 3 → ℤ
+/-- Ordered coordinate pairs indexing distinct second-order partial derivatives in dimension
+three. -/
 private abbrev MixedSecond := {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2}
 
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `φ` represents the top spatial Fourier coefficients of `F` by Schwartz functions, `∀ n
+∉ A, φ n = 0`, and `f.SameTopCoeffs F`. Then for almost every `x : Position` with respect to
+`volume`, `((f.component none) x).toDistribution` equals `(finiteSchwartzField A φ x : 𝓢'(Vel 3,
+ℂ))`. -/
 private theorem ae_mixed_trial_top_finite {r s w : ℝ} {m₀ : ℝ≥0}
     (f : J[0, m₀, r]) (F : J[s, m₀, w]) (hTop : f.SameTopCoeffs F)
     (A : Finset Modes) (φ : Modes → S)
@@ -81,6 +90,7 @@ theorem exists_mixedCollision_second_physical_bound {K : CollisionKernel 3} {s �
 
 open scoped ProjectedSpace
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m w`. -/
 local notation "Y[" s "," m "," w "]" => WeightedJet.realSubmodule s m w
 
 set_option maxHeartbeats 950000 in
@@ -134,6 +144,8 @@ theorem mixedCollision_zeroth_physical_eq {K : CollisionKernel 3}
   simpa only [hdw, SpatialDerivative.symbol, norm_one, one_pow, Complex.ofReal_one, one_mul]
     using hFinite
 
+/-- The zeroth-order mixed estimate rescales with the larger of the two products of inclusion
+constants. -/
 private theorem mixed_zeroth_scale_bound {b nF nH nG n₀ n : ℝ}
     {dF dH dG d₀ xF xH xG x₀ xg Z : ℝ}
     (hb : 0 ≤ b) (hn : 0 ≤ n) (hxg : 0 ≤ xg)
@@ -214,6 +226,8 @@ theorem exists_mixedCollision_zeroth_profile_bound {K : CollisionKernel 3}
       (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (norm_nonneg L₀)
     exact bound
 
+/-- Assume `z = a + ∑ i, b i`, `|a| ≤ C₀ * D`, and `∀ i, |b i| ≤ C i * D`. Then the absolute value
+of `z` is bounded above by `(C₀ + ∑ i, C i) * D`. -/
 private theorem abs_sum_mixed_components {ι : Type*} [Fintype ι] {z a D C₀ : ℝ} {b C : ι → ℝ}
     (he : z = a + ∑ i, b i) (ha : |a| ≤ C₀ * D) (hb : ∀ i, |b i| ≤ C i * D) :
     |z| ≤ (C₀ + ∑ i, C i) * D := by

@@ -36,8 +36,11 @@ namespace Hyperbolic
 /-- A **classical solution** of `u_t + a(u) u_x = 0` on `ℝ × [0, T)` with data `u(·, 0) = f`:
 jointly `C¹` on `ℝ × [0, T)`, the equation at every interior point, and the initial condition. -/
 structure IsClassicalSolution (a f : ℝ → ℝ) (T : ℝ) (u : ℝ → ℝ → ℝ) : Prop where
+  /-- `uncurry u` is continuously differentiable on `univ ×ˢ Ico 0 T`. -/
   contDiffOn : ContDiffOn ℝ 1 (uncurry u) (univ ×ˢ Ico 0 T)
+  /-- The solution satisfies $\partial_t u+a(u)\,\partial_x u=0$ pointwise at times $0<t<T$. -/
   pde : ∀ x t, 0 < t → t < T → dt u x t + a (u x t) * dx u x t = 0
+  /-- For every `x`, `u x 0` equals `f x`. -/
   init : ∀ x, u x 0 = f x
 
 namespace IsClassicalSolution

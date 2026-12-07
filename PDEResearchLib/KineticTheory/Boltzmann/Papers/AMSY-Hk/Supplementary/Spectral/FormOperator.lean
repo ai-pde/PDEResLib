@@ -35,6 +35,7 @@ variable {𝕜 E F : Type*} [RCLike 𝕜]
   [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
   [NormedAddCommGroup F] [InnerProductSpace 𝕜 F]
 
+/-- Local notation for `inner 𝕜 x y`. -/
 local notation "⟪" x ", " y "⟫" => inner 𝕜 x y
 
 variable {T : E →ₗ.[𝕜] F}
@@ -56,6 +57,8 @@ theorem isFormalAdjoint_adjointCompSelf (hT : Dense (T.domain : Set E)) :
     ← inner_conj_symm (x : E), inner_adjointCompSelf hT y ⟨x, T.adjointCompSelf_domain_le x.2⟩,
     inner_conj_symm]
 
+/-- If `(T.domain : Set E)` is dense and `⟪(x : E) + T.adjointCompSelf x, (x : E)⟫ = 0`, then `(x
+: E)` vanishes. -/
 private theorem eq_zero_of_add_adjointCompSelf (hT : Dense (T.domain : Set E))
     (x : T.adjointCompSelf.domain) (h : ⟪(x : E) + T.adjointCompSelf x, (x : E)⟫ = 0) :
     (x : E) = 0 := by

@@ -12,15 +12,22 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace (Vel 3) ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace (Vel 3) ℂ
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
+/-- The weighted jet space `WeightedJet 1 m (k + 3 * m)`. -/
 local notation "U[" m "," k "]" => WeightedJet 1 m (k + 3 * m)
+/-- Local notation for `derivativeWeight m (k + 3 * m) a`. -/
 local notation "p[" m "," k "," a "]" => derivativeWeight m (k + 3 * m) a
 
 open scoped PhaseReal
 
+/-- Pullback of a continuous bilinear form along `A` in both arguments. -/
 private def pullbackForm {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     (A : E →L[ℝ] F) (B : F →L[ℝ] StrongDual ℝ F) : E →L[ℝ] StrongDual ℝ E :=
@@ -28,6 +35,7 @@ private def pullbackForm {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 
 set_option maxHeartbeats 620000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The velocity Fourier coefficient of a viscous trial component at its derivative weight. -/
 private def viscousComponentCoeff {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDerivative) (n : Λ) :
     U[m₀, k] →L[ℝ] H 1 p[m₀, k, a] 2 :=
   let w := p[m₀, k, a]
@@ -39,11 +47,14 @@ private def viscousComponentCoeff {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDerivat
       exact F.map_smul _ _
     cont := F.continuous }
 
+/-- Sum of the zeroth and second-order velocity forms over a finite set of modes. -/
 private def sumVelocityForms {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (A : Finset Λ) (L : SpatialDerivative → Λ → E →L[ℝ] StrongDual ℝ E) :
     E →L[ℝ] StrongDual ℝ E :=
   ∑ n ∈ A, (L none n + ∑ a : Second, L (some (.inr a)) n)
 
+/-- `sumVelocityForms A L u v` expands as the sum `∑ n ∈ A, (L none n u v + ∑ a : Second, L (some
+(.inr a)) n u v)`. -/
 private theorem sumVelocityForms_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (A : Finset Λ) (L : SpatialDerivative → Λ → E →L[ℝ] StrongDual ℝ E) (u v : E) :
     sumVelocityForms A L u v =
@@ -66,6 +77,7 @@ def projectedViscosity {m₀ : ℝ≥0} {k : ℝ} (A : Finset Λ) (lam : ℝ) :
   sumVelocityForms A fun a n =>
     pullbackForm (viscousComponentCoeff a n) (projectedViscosityVelocity p[m₀, k, a] lam)
 
+/-- If `∀ a n, L a n u u = 0`, then `sumVelocityForms A L u u` vanishes. -/
 private theorem sumVelocityForms_diag_zero {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (A : Finset Λ)
     (L : SpatialDerivative → Λ → E →L[ℝ] StrongDual ℝ E) (u : E)
@@ -75,6 +87,7 @@ private theorem sumVelocityForms_diag_zero {E : Type*}
 
 set_option maxHeartbeats 480000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `1 ≤ 2 * (3 * (m₀ : ℝ))`, then `projectedTransport A hr u u` vanishes. -/
 theorem projectedTransport_diag {m₀ : ℝ≥0} {k : ℝ} (A : Finset Λ)
     (hr : 1 ≤ 2 * (3 * (m₀ : ℝ))) (u : U[m₀, k]) :
     projectedTransport A hr u u = 0 :=
@@ -82,6 +95,8 @@ theorem projectedTransport_diag {m₀ : ℝ≥0} {k : ℝ} (A : Finset Λ)
     pullbackForm (viscousComponentCoeff a n) (projectedTransportMode p[m₀, k, a] hr n))
     u (fun a n => projectedTransportMode_diag _ hr n (viscousComponentCoeff a n u))
 
+/-- If `∀ n ∉ A, phaseFourierCoeff s w n u = 0`, then the squared norm of `u` expands as the sum
+`∑ n ∈ A, ‖phaseFourierCoeff s w n u‖ ^ 2`. -/
 private theorem norm_sq_phase_eq_sum_of_supported {s w : ℝ} (A : Finset Λ) (u : PhaseL2 s w)
     (hu : ∀ n ∉ A, phaseFourierCoeff s w n u = 0) :
     ‖u‖ ^ 2 = ∑ n ∈ A, ‖phaseFourierCoeff s w n u‖ ^ 2 := by
@@ -92,6 +107,8 @@ private theorem norm_sq_phase_eq_sum_of_supported {s w : ℝ} (A : Finset Λ) (u
 
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `∀ a : SpatialDerivative, 1 + p[m₀, k, a] ^ 2 ≤ lam`, then `u.val.val.energy` is bounded
+above by `projectedViscosity A lam u.val.val u.val.val`. -/
 theorem projectedViscosity_energy_le {m₀ : ℝ≥0} {k lam : ℝ} (A : Finset Λ)
     (hlam : ∀ a : SpatialDerivative, 1 + p[m₀, k, a] ^ 2 ≤ lam)
     (u : realFiniteFourierSpace 1 m₀ (k + 3 * m₀) A) :
@@ -117,10 +134,13 @@ theorem projectedViscosity_energy_le {m₀ : ℝ≥0} {k lam : ℝ} (A : Finset 
   exact Finset.sum_le_sum fun n _ => add_le_add (projectedViscosityVelocity_le (hlam none) _)
     (Finset.sum_le_sum fun a _ => projectedViscosityVelocity_le (hlam (some (.inr a))) _)
 
+/-- Local notation for `SchwartzMap.smulLeftCLM ℂ (bracketWeight w)`. -/
 local notation "W[" w "]" => SchwartzMap.smulLeftCLM ℂ (bracketWeight w)
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Summing the velocity forms over derivative components and modes recovers the real moments of
+the transformed adjoint tests. -/
 private theorem sumVelocityForms_eq_moments {m₀ : ℝ≥0} {k : ℝ} (A : Finset Λ)
     (I : U[m₀, k] →L[ℂ] WeightedJet 0 m₀ k)
     (hI : ∀ u n, (phaseFourierCoeff 0 _ n ((I u).component none)).toDistribution =
@@ -167,6 +187,8 @@ private theorem sumVelocityForms_eq_moments {m₀ : ℝ≥0} {k : ℝ} (A : Fins
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The projected transport pairing on a finite Fourier test is the sum of its real transport
+moments. -/
 theorem projectedTransport_eq_moments {m₀ : ℝ≥0} {k : ℝ} (A : Finset Λ)
     (hr : 1 ≤ 2 * (3 * (m₀ : ℝ))) :
     let I := WeightedJet.inclusion (m₀ := m₀) (s := 0) (t := 1) (k := k) (l := k + 3 * m₀)
@@ -189,6 +211,8 @@ theorem projectedTransport_eq_moments {m₀ : ℝ≥0} {k : ℝ} (A : Finset Λ)
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The projected viscous pairing on a finite Fourier test is the sum of its real viscosity
+moments. -/
 theorem projectedViscosity_eq_moments {m₀ : ℝ≥0} {k : ℝ} (A : Finset Λ) (lam : ℝ) :
     let I := WeightedJet.inclusion (m₀ := m₀) (s := 0) (t := 1) (k := k) (l := k + 3 * m₀)
       (by norm_num) (le_add_of_nonneg_right (by positivity))

@@ -113,6 +113,7 @@ def relativePairingConst (d : ℕ) (s : ℝ) (C : ℝ≥0) : ℝ≥0∞ :=
     ((2 : ℝ≥0∞) ^ d * (C * ENNReal.ofReal ((2 ^ (1 - s) + 2 ^ s) * angularMomentConst d s))) ^
       (1 / 2 : ℝ)
 
+/-- `relativePairingConst d s C` is finite. -/
 theorem relativePairingConst_ne_top (d : ℕ) (s : ℝ) (C : ℝ≥0) :
     relativePairingConst d s C ≠ ⊤ := by
   unfold relativePairingConst

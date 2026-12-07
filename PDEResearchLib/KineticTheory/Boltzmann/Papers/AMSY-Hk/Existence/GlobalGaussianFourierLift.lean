@@ -11,14 +11,18 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- The space of square-integrable functions `Lp H 2 (volume : Measure Position)`. -/
 local notation "Phase(" H ")" => Lp H 2 (volume : Measure Position)
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+/-- Insertion of a single spatial Fourier mode in each time fiber, as a continuous linear map. -/
 private def timeModeCLM (μ : Measure ℝ) (n : Modes) : Lp H 2 μ →L[ℂ] Lp Phase(H) 2 μ :=
   (UnitAddTorus.mFourierModeLp n).toContinuousLinearMap.compLpL 2 μ
 
+/-- Isometric insertion of a single spatial Fourier mode in each time fiber. -/
 private def timeMode (μ : Measure ℝ) (n : Modes) : Lp H 2 μ →ₗᵢ[ℂ] Lp Phase(H) 2 μ :=
   { toLinearMap := (timeModeCLM μ n).toLinearMap
     norm_map' := fun z => by
@@ -33,12 +37,15 @@ private def timeMode (μ : Measure ℝ) (n : Modes) : Lp H 2 μ →ₗᵢ[ℂ] L
 
 set_option maxHeartbeats 850000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The underlying function of `timeMode μ n z` agrees with the map `fun t =>
+UnitAddTorus.mFourierModeLp n (z t)` almost everywhere with respect to `μ`. -/
 private theorem timeMode_eval {μ : Measure ℝ} (n : Modes) (z : Lp H 2 μ) :
     ⇑(timeMode μ n z) =ᵐ[μ] fun t => UnitAddTorus.mFourierModeLp n (z t) := by
   let A : H →L[ℂ] Phase(H) := (UnitAddTorus.mFourierModeLp n).toContinuousLinearMap
   change ⇑(A.compLpL 2 μ z) =ᵐ[μ] fun t => A (z t)
   exact A.coeFn_compLpL z
 
+/-- Distinct spatial modes give orthogonal subspaces in time-dependent phase $L^2$. -/
 private theorem orthogonal_timeMode (μ : Measure ℝ) :
     OrthogonalFamily ℂ (fun _ : Modes => Lp H 2 μ) (timeMode μ) := by
   intro i j hij x y
@@ -49,6 +56,7 @@ private theorem orthogonal_timeMode (μ : Measure ℝ) :
     exact UnitAddTorus.orthogonalFamily_mFourierModeLp hij (x t) (y t)
   rw [integral_congr_ae he, integral_zero]
 
+/-- `(torusModeCoeff H n).compLpL 2 μ (timeMode μ m z)` equals `if n = m then z else 0`. -/
 private theorem modeProjection_timeMode (μ : Measure ℝ) (n m : Modes) (z : Lp H 2 μ) :
     (torusModeCoeff H n).compLpL 2 μ (timeMode μ m z) = if n = m then z else 0 := by
   classical

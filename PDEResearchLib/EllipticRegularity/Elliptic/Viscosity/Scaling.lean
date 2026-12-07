@@ -22,6 +22,7 @@ namespace EllipticRegularity
 variable {d : ℕ} {lam Lam : ℝ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
   {Ω : Set (EuclideanSpace ℝ (Fin d))} {u : EuclideanSpace ℝ (Fin d) → ℝ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ### The Pucci classes under affine maps, restriction and comparison -/

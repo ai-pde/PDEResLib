@@ -40,6 +40,8 @@ theorem toReal_eLpNorm_sum_le {E : Type*} [NormedAddCommGroup E] {δ : Type*} (s
   rw [← ENNReal.toReal_sum hfin]
   exact ENNReal.toReal_mono (ENNReal.sum_ne_top.2 hfin) h
 
+/-- If `k ≠ 0`, then `((k : ℝ≥0∞))⁻¹` equals the nonnegative extended-real value of `(k : ℝ)⁻¹`.
+-/
 theorem inv_natCast_eq {k : ℕ} (hk : k ≠ 0) : ((k : ℝ≥0∞))⁻¹ = ENNReal.ofReal ((k : ℝ)⁻¹) := by
   rw [ENNReal.ofReal_inv_of_pos (by exact_mod_cast Nat.pos_of_ne_zero hk), ENNReal.ofReal_natCast]
 
@@ -97,11 +99,15 @@ theorem eLpNorm_bilinearAntidiv_vec_le {n : ℕ} {f g : (Fin (n + 1) → ℝ) �
           ENNReal.ofReal_natCast, ENNReal.ofReal_inv_of_pos (by positivity), ENNReal.ofReal_natCast]
         ring
 
+/-- If `F` is smooth and periodic, then there exists `K` such that `K` is nonnegative and for
+every `t ∈ Icc a b`, the supremum norm of `fderiv ℝ (F t)` is bounded above by `K`. -/
 theorem exists_bound_supNorm_fderiv {F : ℝ → (Fin d → ℝ) → ℝ} (hF : IsSmoothPeriodic F)
     (a b : ℝ) : ∃ K, 0 ≤ K ∧ ∀ t ∈ Icc a b, supNorm (fderiv ℝ (F t)) ≤ K := by
   obtain ⟨K, hK0, hK⟩ := hF.exists_bound_fderiv a b
   exact ⟨K, hK0, fun t ht => supNorm_le hK0 fun x => hK t ht x⟩
 
+/-- If `g` is periodic and `g` is continuously differentiable, then the supremum norm of `fderiv ℝ
+fun y => g ((c : ℝ) • y)` is bounded above by `c * supNorm (fderiv ℝ g)`. -/
 theorem supNorm_fderiv_nsmul_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {g : (Fin d → ℝ) → E} (hg : IsPeriodic g) (hgc : ContDiff ℝ 1 g) (c : ℕ) :
     supNorm (fderiv ℝ fun y => g ((c : ℝ) • y)) ≤ c * supNorm (fderiv ℝ g) := by
@@ -141,6 +147,8 @@ theorem w1pNorm_sum_le {p : ℝ≥0∞} (hp : 1 ≤ p) {δ : Type*} [DecidableEq
 
 end vec
 
+/-- If `0 < ε`, then there exists `l : ℕ` such that `l` is nonzero and `(l : ℝ)⁻¹` is bounded
+above by `ε` and `C / l` is bounded above by `ε`. -/
 theorem exists_nat_inv_le {ε : ℝ} (hε : 0 < ε) (C : ℝ) :
     ∃ l : ℕ, l ≠ 0 ∧ (l : ℝ)⁻¹ ≤ ε ∧ C / l ≤ ε := by
   obtain ⟨l₀, hl₀⟩ := exists_nat_gt ((|C| + 1) / ε)
@@ -162,16 +170,20 @@ variable (P : Profile) {d : ℕ}
 /-- `‖φ‖_∞`. -/
 noncomputable def phiMax : ℝ := ⨆ s, |P.φ s|
 
+/-- The range of `fun s => |P.φ s|` is bounded above. -/
 theorem bddAbove_abs_φ : BddAbove (Set.range fun s => |P.φ s|) :=
   (P.continuous.abs).bddAbove_range_of_hasCompactSupport P.hasCompactSupport.abs
 
+/-- The absolute value of `P.φ s` is bounded above by `phiMax P`. -/
 theorem abs_φ_le (s : ℝ) : |P.φ s| ≤ phiMax P := le_ciSup (bddAbove_abs_φ P) s
 
 /-- The uniform bound of the pipes in dimension `d`, `max(1, ‖φ‖_∞)^d`. -/
 noncomputable def pipeMax (d : ℕ) : ℝ := max 1 (phiMax P) ^ d
 
+/-- `pipeMax P d` is nonnegative. -/
 theorem pipeMax_nonneg (d : ℕ) : 0 ≤ pipeMax P d := pow_nonneg (le_max_of_le_left zero_le_one) _
 
+/-- The absolute value of `pipe P μ j y` is bounded above by `pipeMax P d`. -/
 theorem abs_pipe_le (μ : ℝ) (j : Fin d) (y : Fin d → ℝ) : |pipe P μ j y| ≤ pipeMax P d := by
   unfold pipe pipeMax
   rw [Finset.abs_prod]

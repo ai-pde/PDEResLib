@@ -13,13 +13,16 @@ namespace KineticTheory.Boltzmann.AMSY
 variable {d : Type*} [Fintype d] {H : Type*}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+/-- The space of square-integrable functions `Lp H 2 (volume : Measure (UnitAddTorus d))`. -/
 local notation "L²" => Lp H 2 (volume : Measure (UnitAddTorus d))
 
+/-- The continuous torus function consisting of a single Fourier mode with amplitude `u`. -/
 private def continuousMode (n : d → ℤ) (u : H) : C(UnitAddTorus d, H) where
   toFun := fun x => UnitAddTorus.mFourier n x • u
   continuous_toFun := (UnitAddTorus.mFourier n).continuous.smul continuous_const
 
 omit [CompleteSpace H] in
+/-- The norm of `continuousMode n u` is bounded above by the norm of `u`. -/
 private theorem norm_continuousMode_le (n : d → ℤ) (u : H) :
     ‖continuousMode n u‖ ≤ ‖u‖ := by
   refine (ContinuousMap.norm_le _ (norm_nonneg _)).mpr fun x => ?_
@@ -29,6 +32,8 @@ private theorem norm_continuousMode_le (n : d → ℤ) (u : H) :
   exact (norm_smul _ _).le.trans (mul_le_of_le_one_left (norm_nonneg _) h)
 
 omit [CompleteSpace H] in
+/-- `ContinuousMap.toLp 2 (volume : Measure (UnitAddTorus d)) ℂ (continuousMode n u)` equals
+`UnitAddTorus.mFourierModeLp n u`. -/
 private theorem toLp_continuousMode (n : d → ℤ) (u : H) :
     ContinuousMap.toLp 2 (volume : Measure (UnitAddTorus d)) ℂ (continuousMode n u) =
       UnitAddTorus.mFourierModeLp n u := by

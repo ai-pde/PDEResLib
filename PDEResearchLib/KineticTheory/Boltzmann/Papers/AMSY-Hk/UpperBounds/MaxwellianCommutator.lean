@@ -11,13 +11,21 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "Ω" => sphere (0 : V) 1
+/-- Local notation for `(V × V) × Ω`. -/
 local notation "Z" => (V × V) × Ω
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 
+/-- There exists `C : ℝ` such that `C` is nonnegative and for every `v p : V`, the absolute value
+of `G p - G v` is bounded above by `C * ‖p - v‖ * (bracket v ^ (-6 : ℝ) + bracket p ^ (-6 : ℝ))`.
+-/
 private theorem exists_schwartz_endpoint_difference_bound (G : S) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ v p : V,
       |G p - G v| ≤ C * ‖p - v‖ * (bracket v ^ (-6 : ℝ) + bracket p ^ (-6 : ℝ)) := by
@@ -93,6 +101,7 @@ private theorem exists_schwartz_endpoint_difference_bound (G : S) :
     exact mul_le_mul_of_nonneg_right he
       (add_nonneg (bracket_rpow_nonneg _ _) (bracket_rpow_nonneg _ _))
 
+/-- `(fun v : V => bracket v ^ (-3 : ℝ))` belongs to $L^2$ with respect to `volume`. -/
 private theorem bracket_neg_three_memLp : MemLp (fun v : V => bracket v ^ (-3 : ℝ)) 2 volume := by
   apply (memLp_two_iff_integrable_sq (continuous_bracket_rpow _).aestronglyMeasurable).mpr
   have h := integrable_rpow_neg_one_add_norm_sq (E := V) (μ := volume)

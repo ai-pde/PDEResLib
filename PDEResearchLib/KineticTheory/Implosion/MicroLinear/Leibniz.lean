@@ -33,6 +33,7 @@ open PhaseEmbedding PhaseCalc
 /-- The coordinates of a phase-space point. -/
 def crd (p : Vel 3 × Vel 3) : PhaseEmbedding.Idx → ℝ := Sum.elim (fun i => p.1 i) (fun i => p.2 i)
 
+/-- `p` expands as the sum `∑ k, crd p k • ed k`. -/
 theorem eq_sum_crd (p : Vel 3 × Vel 3) : p = ∑ k, crd p k • ed k := by
   have h1 : (∑ k, crd p k • ed k) = phi (∑ k, crd p k • Pi.single k (1 : ℝ)) := by
     simp only [ed, map_sum, map_smul]
@@ -41,6 +42,7 @@ theorem eq_sum_crd (p : Vel 3 × Vel 3) : p = ∑ k, crd p k • ed k := by
   rw [h1, h2]
   refine Prod.ext ?_ ?_ <;> ext j <;> simp [phi_apply, crd]
 
+/-- The absolute value of `crd p k` is bounded above by the norm of `p`. -/
 theorem abs_crd_le (p : Vel 3 × Vel 3) (k : PhaseEmbedding.Idx) : |crd p k| ≤ ‖p‖ := by
   rcases k with i | i
   · exact (PiLp.norm_apply_le p.1 i).trans (norm_fst_le p)
@@ -66,11 +68,14 @@ theorem norm_le_sum_ed {n : ℕ} (M : ContinuousMultilinearMap ℝ (fun _ : Fin 
 /-- The scaling of the coordinate directions by `Lr a b`. -/
 def kap (a b : ℝ) : PhaseEmbedding.Idx → ℝ := Sum.elim (fun _ => a) (fun _ => b)
 
+/-- `Lr a b (ed k)` equals `kap a b k • ed k`. -/
 theorem Lr_ed (a b : ℝ) (k : PhaseEmbedding.Idx) : Lr a b (ed k) = kap a b k • ed k := by
   rcases k with i | i
   · rw [ed_inl]; refine Prod.ext ?_ ?_ <;> simp [Lr, PhaseEmbedding.eX, kap]
   · rw [ed_inr]; refine Prod.ext ?_ ?_ <;> simp [Lr, PhaseEmbedding.eV, kap]
 
+/-- `(l.map (kap a b)).prod` equals `a ^ (∑ i, l.count (.inl i)) * b ^ (∑ i, l.count (.inr i))`.
+-/
 theorem prod_kap (a b : ℝ) (l : List PhaseEmbedding.Idx) :
     (l.map (kap a b)).prod =
       a ^ (∑ i, l.count (.inl i)) * b ^ (∑ i, l.count (.inr i)) := by

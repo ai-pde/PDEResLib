@@ -11,12 +11,17 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Assume `∀ (a : SpatialDerivative) (n : Modes), (phaseFourierCoeff s (derivativeWeight m₀ k a)
+n (z a)).toDistribution = (phaseFourierCoeff 0 (derivativeWeight m₀ k a) n (f.component
+a)).toDistribution`. Then `z` belongs to `weightedJetSubmodule s m₀ k`. -/
 private theorem phaseComponents_mem_weightedSubmodule {s k : ℝ} {m₀ : ℝ≥0}
     (z : PhaseJet s m₀ k) (f : WeightedJet 0 m₀ k)
     (he : ∀ (a : SpatialDerivative) (n : Modes),

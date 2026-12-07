@@ -19,9 +19,13 @@ namespace KineticTheory.AveragingLemma
 
 variable {d : ℕ}
 
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (Vel d))`. -/
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))
+/-- The space of square-integrable functions `Lp L²ᵥ 2 (volume : Measure (TimeSpace d))`. -/
 local notation "L²ₜₓ" => Lp L²ᵥ 2 (volume : Measure (TimeSpace d))
 
+/-- `fun p => velocityFrequencyEnergy s (𝓕 (F p) : L²ᵥ)` is almost everywhere measurable with
+respect to `volume`. -/
 private theorem aemeasurable_velocityEnergy (s : ℝ) (F : L²ₜₓ) :
     AEMeasurable (fun p => velocityFrequencyEnergy s (𝓕 (F p) : L²ᵥ)) volume := by
   let T : L²ᵥ →L[ℂ] L²ᵥ := (Lp.fourierTransformₗᵢ (Vel d) ℂ).toContinuousLinearEquiv

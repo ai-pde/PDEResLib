@@ -10,8 +10,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Ordered pairs of coordinate indices for the distinct second derivatives. -/
 local notation "Second" => Subtype (fun ij : Fin 3 × Fin 3 => Prod.fst ij ≤ Prod.snd ij)
 
+/-- Assume `0 ≤ g`, `0 ≤ A`, and `0 ≤ B`. Then `A * (1 + g) + B * (1 + G) ^ 2` is bounded above by
+`(A + B) * (1 + g + (1 + G) ^ 2)`. -/
 private theorem adjoint_error_profile_rate_le {g G A B : ℝ}
     (hg : 0 ≤ g) (hA : 0 ≤ A) (hB : 0 ≤ B) :
     A * (1 + g) + B * (1 + G) ^ 2 ≤ (A + B) * (1 + g + (1 + G) ^ 2) := by

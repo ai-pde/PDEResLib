@@ -13,7 +13,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
 /-- Young's inequality for the odd diagonal commutator. Only the outgoing error
@@ -33,7 +35,9 @@ theorem abs_odd_diagonal_commutator_le {a : ℝ → ℝ} (ha : ∀ t, |a t| ≤ 
       (1 / η + 5) * (θ ^ 2 * W ^ 4 * |g x.1.2| * u p ^ 2) := by
   exact abs_odd_diagonal_commutatorOnFunctions_le ha F u M g hη x hfwd hF hM hFg
 
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 

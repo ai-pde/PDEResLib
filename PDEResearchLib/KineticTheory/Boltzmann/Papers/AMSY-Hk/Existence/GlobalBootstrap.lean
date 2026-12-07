@@ -24,6 +24,7 @@ def FiniteHorizonSplittingEstimate (K : CollisionKernel 3) (s γ : ℝ) (m₀ : 
         (∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖f t‖ ≤ C * Real.exp (-rate * t) * ‖f₀‖) ∧
         ∀ A > D * ‖f₀‖ ^ 2, HasVelocityDissipation s γ T f A
 
+/-- If `0 ≤ T`, then `(∫ r in (0 : ℝ)..T, p r)` is the integral `∫ r in (0 : ℝ)..T, q r`. -/
 private theorem primitive_congr_ae {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {T : ℝ} (hT : 0 ≤ T) {p q : ℝ → E}
     (h : p =ᵐ[volume.restrict (Ioo 0 T)] q) :

@@ -343,6 +343,9 @@ end Wiener
 section Tame
 
 omit [CompleteSpace F₃] in
+/-- Assume `0 ≤ s`, `(fourierRep u : E → F₁)` is integrable, and `(fourierRep v : E → F₂)` is
+integrable. Then `(fourierRep u : E → F₁) ⋆[B] (fourierRep v : E → F₂)` belongs to $L^2$ with
+respect to `hsMeasure E s`. -/
 theorem memLp_convolution_fourierRep (hs : 0 ≤ s) {u : BesselPotentialSpace E F₁ s 2}
     {v : BesselPotentialSpace E F₂ s 2} (hu : Integrable (fourierRep u : E → F₁))
     (hv : Integrable (fourierRep v : E → F₂)) :
@@ -402,6 +405,8 @@ theorem norm_bilinMul_le :
     ← ENNReal.ofReal_mul (by positivity)] at key
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 key
 
+/-- If `(fourierRep u' : E → F₁)` is integrable and `(fourierRep (u + u') : E → F₁)` is
+integrable, then `bilinMul` preserves addition in the first argument. -/
 theorem bilinMul_add_left (hu' : Integrable (fourierRep u' : E → F₁))
     (huu : Integrable (fourierRep (u + u') : E → F₁)) :
     bilinMul B hs (u + u') v huu hv = bilinMul B hs u v hu hv + bilinMul B hs u' v hu' hv := by
@@ -414,6 +419,8 @@ theorem bilinMul_add_left (hu' : Integrable (fourierRep u' : E → F₁))
     hu.ae_convolution_exists B hv, hu'.ae_convolution_exists B hv] with ξ h₁ h₂ h₃ h₄ e₁ e₂
   rw [h₁, h₂, h₃, h₄, hc, e₁.add_distrib e₂]
 
+/-- If `(fourierRep v' : E → F₂)` is integrable and `(fourierRep (v + v') : E → F₂)` is
+integrable, then `bilinMul` preserves addition in the second argument. -/
 theorem bilinMul_add_right (hv' : Integrable (fourierRep v' : E → F₂))
     (hvv : Integrable (fourierRep (v + v') : E → F₂)) :
     bilinMul B hs u (v + v') hu hvv = bilinMul B hs u v hu hv + bilinMul B hs u v' hu hv' := by
@@ -426,6 +433,8 @@ theorem bilinMul_add_right (hv' : Integrable (fourierRep v' : E → F₂))
     hu.ae_convolution_exists B hv, hu.ae_convolution_exists B hv'] with ξ h₁ h₂ h₃ h₄ e₁ e₂
   rw [h₁, h₂, h₃, h₄, hc, e₁.distrib_add e₂]
 
+/-- If `(fourierRep (c • u) : E → F₁)` is integrable, then `bilinMul` preserves scalar
+multiplication in the first argument. -/
 theorem bilinMul_smul_left (c : ℂ) (hcu : Integrable (fourierRep (c • u) : E → F₁)) :
     bilinMul B hs (c • u) v hcu hv = c • bilinMul B hs u v hu hv := by
   refine eq_of_fourierRep_ae_eq ?_
@@ -436,6 +445,8 @@ theorem bilinMul_smul_left (c : ℂ) (hcu : Integrable (fourierRep (c • u) : E
     fourierRep_bilinMul B hs hu hv] with ξ h₁ h₂ h₃
   rw [h₁, h₂, h₃, hc, smul_convolution, Pi.smul_apply]
 
+/-- If `(fourierRep (c • v) : E → F₂)` is integrable, then `bilinMul` preserves scalar
+multiplication in the second argument. -/
 theorem bilinMul_smul_right (c : ℂ) (hcv : Integrable (fourierRep (c • v) : E → F₂)) :
     bilinMul B hs u (c • v) hu hcv = c • bilinMul B hs u v hu hv := by
   refine eq_of_fourierRep_ae_eq ?_
@@ -456,6 +467,7 @@ variable (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 include hs in
+/-- `s` is nonnegative. -/
 theorem nonneg_of_finrank_lt : 0 ≤ s := by
   have : (0 : ℝ) ≤ Module.finrank ℝ E := Nat.cast_nonneg _
   linarith
@@ -530,6 +542,7 @@ section L2
 
 variable {u : BesselPotentialSpace E F₁ t 2} (hu : Integrable (fourierRep u : E → F₁))
 
+/-- `(fourierRep v : E → F)` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_fourierRep_zero {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [CompleteSpace F] (v : BesselPotentialSpace E F 0 2) :
     MemLp (fourierRep v : E → F) 2 volume := by
@@ -537,6 +550,8 @@ theorem memLp_fourierRep_zero {F : Type*} [NormedAddCommGroup F] [InnerProductSp
 
 omit [CompleteSpace F₃] in
 include hu in
+/-- `(fourierRep u : E → F₁) ⋆[B] (fourierRep v : E → F₂)` belongs to $L^2$ with respect to
+`hsMeasure E 0`. -/
 theorem memLp_convolution_fourierRep_zero (v : BesselPotentialSpace E F₂ 0 2) :
     MemLp ((fourierRep u : E → F₁) ⋆[B] (fourierRep v : E → F₂)) 2 (hsMeasure E 0) := by
   refine (congrArg (fun μ : Measure E => MemLp ((fourierRep u : E → F₁) ⋆[B]
@@ -555,6 +570,9 @@ theorem memLp_convolution_fourierRep_zero (v : BesselPotentialSpace E F₂ 0 2) 
 
 omit [CompleteSpace F₃] in
 include hu in
+/-- The $L^2$ seminorm of `(fourierRep u : E → F₁) ⋆[B] (fourierRep v : E → F₂)` for `hsMeasure E
+0` is bounded above by the nonnegative extended-real value of `‖B‖ * (∫ ξ, ‖fourierRep u ξ‖) *
+‖v‖`. -/
 private theorem eLpNorm_convolution_fourierRep_zero_le (v : BesselPotentialSpace E F₂ 0 2) :
     eLpNorm ((fourierRep u : E → F₁) ⋆[B] (fourierRep v : E → F₂)) 2 (hsMeasure E 0) ≤
       ENNReal.ofReal (‖B‖ * (∫ ξ, ‖fourierRep u ξ‖) * ‖v‖) := by
@@ -600,6 +618,7 @@ private def bilinMulL2ₗ : BesselPotentialSpace E F₂ 0 2 →ₗ[ℂ] BesselPo
       with ξ h₁ h₂ h₃
     rw [h₁, RingHom.id_apply, h₂, h₃, hc, convolution_smul, Pi.smul_apply]
 
+/-- The norm of `bilinMulL2ₗ B hu v` is bounded above by `‖B‖ * (∫ ξ, ‖fourierRep u ξ‖) * ‖v‖`. -/
 private theorem norm_bilinMulL2ₗ_le (v : BesselPotentialSpace E F₂ 0 2) :
     ‖bilinMulL2ₗ B hu v‖ ≤ ‖B‖ * (∫ ξ, ‖fourierRep u ξ‖) * ‖v‖ := by
   change ‖(fourierRepₗᵢ E F₃ 0).symm _‖ ≤ _
@@ -635,6 +654,8 @@ variable {u u' : BesselPotentialSpace E F₁ t 2} (hu : Integrable (fourierRep u
   (v : BesselPotentialSpace E F₂ 0 2)
 
 include hu in
+/-- If `(fourierRep u' : E → F₁)` is integrable and `(fourierRep (u + u') : E → F₁)` is
+integrable, then `bilinMulL2 B huu v` equals `bilinMulL2 B hu v + bilinMulL2 B hu' v`. -/
 theorem bilinMulL2_add_left (hu' : Integrable (fourierRep u' : E → F₁))
     (huu : Integrable (fourierRep (u + u') : E → F₁)) :
     bilinMulL2 B huu v = bilinMulL2 B hu v + bilinMulL2 B hu' v := by
@@ -649,6 +670,8 @@ theorem bilinMulL2_add_left (hu' : Integrable (fourierRep u' : E → F₁))
   rw [h₁, h₂, h₃, h₄, hc, e₁.add_distrib e₂]
 
 include hu in
+/-- If `(fourierRep (c • u) : E → F₁)` is integrable, then `bilinMulL2 B hcu v` equals `c •
+bilinMulL2 B hu v`. -/
 theorem bilinMulL2_smul_left (c : ℂ) (hcu : Integrable (fourierRep (c • u) : E → F₁)) :
     bilinMulL2 B hcu v = c • bilinMulL2 B hu v := by
   refine eq_of_fourierRep_ae_eq ?_

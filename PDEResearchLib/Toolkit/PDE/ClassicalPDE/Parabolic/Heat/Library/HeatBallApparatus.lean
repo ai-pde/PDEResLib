@@ -165,9 +165,11 @@ uncurried causal kernel is `Library.Heat.causalHeatKernelND`, L208). -/
 noncomputable def heatKernelExtND (α : ℝ) (x : E n) (t : ℝ) : ℝ :=
   if 0 < t then heatKernelND α x t else 0
 
+/-- If `0 < t`, then `heatKernelExtND α x t` equals `heatKernelND α x t`. -/
 theorem heatKernelExtND_of_pos (α : ℝ) (x : E n) {t : ℝ} (ht : 0 < t) :
     heatKernelExtND α x t = heatKernelND α x t := if_pos ht
 
+/-- If `t ≤ 0`, then `heatKernelExtND α x t` vanishes. -/
 theorem heatKernelExtND_of_nonpos (α : ℝ) (x : E n) {t : ℝ} (ht : t ≤ 0) :
     heatKernelExtND α x t = 0 := if_neg (not_lt.mpr ht)
 
@@ -418,11 +420,13 @@ open scoped ContDiff
 
 namespace EuclideanLine
 
+/-- The real Euclidean space of dimension `1`. -/
 local notation "E1" => EuclideanSpace ℝ (Fin 1)
 
 /-- The coordinate projection `x ↦ x 0` of `ℝ¹`, as a continuous linear map. -/
 noncomputable def coordProj : E1 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 1)
 
+/-- `coordProj x` equals `x 0`. -/
 @[simp] theorem coordProj_apply (x : E1) : coordProj x = x 0 := rfl
 
 end EuclideanLine
@@ -500,6 +504,7 @@ section DimOne
 
 open Laplace.LiouvilleEuclidean Laplace.BallEuclidean EuclideanLine
 
+/-- The real Euclidean space of dimension `1`. -/
 local notation "E1" => EuclideanSpace ℝ (Fin 1)
 
 end DimOne

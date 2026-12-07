@@ -61,6 +61,7 @@ namespace PDEResLib.Laplace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
+/-- Local notation for `(ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)`. -/
 local notation "𝓛" => (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)
 
 /-- `u` is **weakly harmonic** on the open set `Ω`: `u` is locally integrable on `Ω` and
@@ -124,15 +125,19 @@ section Kernel
 variable {ε : ℝ} (hε : 0 < ε)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `radialKernel ε hε y` is bounded above by `1`. -/
 theorem radialKernel_le_one (y : E) : radialKernel ε hε y ≤ 1 :=
   (radialBump ε hε).le_one
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `t` lies outside `ball x ε`, then `radialKernel ε hε (x - t)` vanishes. -/
 theorem radialKernel_sub_eq_zero {x t : E} (h : t ∉ ball x ε) : radialKernel ε hε (x - t) = 0 := by
   apply radialKernel_eq_zero
   rw [← dist_eq_norm, dist_comm]
   exact not_lt.mp fun h' => h (mem_ball.mpr h')
 
+/-- `∫ t in ball x ε, radialKernel ε hε (x - t)` is the integral `∫ t, radialKernel (E := E) ε hε
+t`. -/
 theorem setIntegral_radialKernel_sub (x : E) :
     ∫ t in ball x ε, radialKernel ε hε (x - t) = ∫ t, radialKernel (E := E) ε hε t := by
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun t ht => radialKernel_sub_eq_zero hε ht,

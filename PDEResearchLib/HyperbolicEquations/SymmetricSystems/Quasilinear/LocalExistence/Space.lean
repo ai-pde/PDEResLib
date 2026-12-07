@@ -39,16 +39,22 @@ def l2emb (hs : (n : ℝ) / 2 + 1 < s) : 𝐇ᵣ[n, m] s →L[ℝ] 𝐇[n, m] 0 
       (by linarith [one_lt_of_half_add_one_lt hs])).restrictScalars ℝ).comp
     (realSubmodule (Sp n) s (Fin m)).subtypeL
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `s` is nonnegative. -/
 theorem zero_le_of_half_add_one_lt (hs : (n : ℝ) / 2 + 1 < s) : (0 : ℝ) ≤ s := by
   linarith [one_lt_of_half_add_one_lt hs]
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `l2emb n m hs x` equals `inclusion _ (s' := 0)
+(zero_le_of_half_add_one_lt hs) (x : 𝐇[n, m] s)`. -/
 theorem l2emb_apply (hs : (n : ℝ) / 2 + 1 < s) (x : 𝐇ᵣ[n, m] s) :
     l2emb n m hs x = inclusion _ (s' := 0) (zero_le_of_half_add_one_lt hs) (x : 𝐇[n, m] s) :=
   rfl
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `l2emb n m hs` is injective. -/
 theorem l2emb_injective (hs : (n : ℝ) / 2 + 1 < s) : Function.Injective (l2emb n m hs) :=
   fun _ _ h => Subtype.ext (inclusion_injective (zero_le_of_half_add_one_lt hs) h)
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then the norm of `l2emb n m hs x` is bounded above by the norm of
+`x`. -/
 theorem norm_l2emb_le (hs : (n : ℝ) / 2 + 1 < s) (x : 𝐇ᵣ[n, m] s) :
     ‖l2emb n m hs x‖ ≤ ‖x‖ :=
   norm_inclusion_apply_le (zero_le_of_half_add_one_lt hs) _
@@ -57,6 +63,7 @@ theorem norm_l2emb_le (hs : (n : ℝ) / 2 + 1 < s) (x : 𝐇ᵣ[n, m] s) :
 def ballL2 (hs : (n : ℝ) / 2 + 1 < s) (R : ℝ) : Set (𝐇[n, m] 0) :=
   l2emb n m hs '' Metric.closedBall 0 R
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `ballL2 (m := m) hs R` is closed. -/
 theorem isClosed_ballL2 (hs : (n : ℝ) / 2 + 1 < s) (R : ℝ) :
     IsClosed (ballL2 (m := m) hs R) := by
   convert isClosed_inclusion_image_realSubmodule_closedBall (E := Sp n) (ι := Fin m)
@@ -70,6 +77,8 @@ theorem isClosed_ballL2 (hs : (n : ℝ) / 2 + 1 < s) (R : ℝ) :
   · rintro ⟨x, ⟨hx, hxR⟩, rfl⟩
     exact ⟨⟨x, hx⟩, by simpa using hxR, l2emb_apply hs ⟨x, hx⟩⟩
 
+/-- If `0 ≤ T` and `g ∈ Kato.paths T (ballL2 hs R)`, then the norm of `Kato.lift (l2emb n m hs) hT
+g t` is bounded above by `R`. -/
 theorem norm_le_of_mem_ballL2 {hs : (n : ℝ) / 2 + 1 < s} {R : ℝ} {T : ℝ} (hT : 0 ≤ T)
     {g : C(Icc (0 : ℝ) T, 𝐇[n, m] 0)} (hg : g ∈ Kato.paths T (ballL2 hs R)) (t : ℝ) :
     ‖Kato.lift (l2emb n m hs) hT g t‖ ≤ R :=

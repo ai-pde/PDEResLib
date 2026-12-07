@@ -59,6 +59,7 @@ namespace PDEResLib.Laplace
 def upperHalfSpace (E : Type*) : Set (WithLp 2 (E × ℝ)) :=
   {p | 0 < (WithLp.ofLp p).2}
 
+/-- `p` belongs to `upperHalfSpace E` if and only if `p.snd` is positive. -/
 theorem mem_upperHalfSpace {E : Type*} {p : WithLp 2 (E × ℝ)} :
     p ∈ upperHalfSpace E ↔ 0 < p.snd :=
   Iff.rfl
@@ -105,9 +106,11 @@ def halfSpaceNormal (E : Type*) [NormedAddCommGroup E] : WithLp 2 (E × ℝ) :=
   WithLp.toLp 2 ((0 : E), (1 : ℝ))
 
 omit [InnerProductSpace ℝ E] in
+/-- `(halfSpaceNormal E).fst` vanishes. -/
 @[simp] theorem halfSpaceNormal_fst : (halfSpaceNormal E).fst = 0 := rfl
 
 omit [InnerProductSpace ℝ E] in
+/-- `(halfSpaceNormal E).snd` equals one. -/
 @[simp] theorem halfSpaceNormal_snd : (halfSpaceNormal E).snd = 1 := rfl
 
 /-- `⟪(0, 1), w⟫ = w.snd`. -/
@@ -116,6 +119,7 @@ theorem inner_halfSpaceNormal (w : WithLp 2 (E × ℝ)) : ⟪halfSpaceNormal E, 
   simp [halfSpaceNormal]
 
 omit [InnerProductSpace ℝ E] in
+/-- The norm of `halfSpaceNormal E` equals one. -/
 theorem norm_halfSpaceNormal : ‖halfSpaceNormal E‖ = 1 := by
   have h : ‖halfSpaceNormal E‖ ^ 2 = 1 := by
     rw [WithLp.prod_norm_sq_eq_of_L2]
@@ -126,29 +130,37 @@ theorem norm_halfSpaceNormal : ‖halfSpaceNormal E‖ = 1 := by
 def reflectSnd : WithLp 2 (E × ℝ) ≃ₗᵢ[ℝ] WithLp 2 (E × ℝ) :=
   LinearIsometryEquiv.withLpProdCongr 2 (LinearIsometryEquiv.refl ℝ E) (LinearIsometryEquiv.neg ℝ)
 
+/-- `reflectSnd p` equals `WithLp.toLp 2 (p.fst, -p.snd)`. -/
 theorem reflectSnd_apply (p : WithLp 2 (E × ℝ)) : reflectSnd p = WithLp.toLp 2 (p.fst, -p.snd) :=
   rfl
 
+/-- `(reflectSnd p).fst` equals `p.fst`. -/
 @[simp] theorem reflectSnd_fst (p : WithLp 2 (E × ℝ)) : (reflectSnd p).fst = p.fst := rfl
 
+/-- `(reflectSnd p).snd` equals `-p.snd`. -/
 @[simp] theorem reflectSnd_snd (p : WithLp 2 (E × ℝ)) : (reflectSnd p).snd = -p.snd := rfl
 
+/-- `reflectSnd` is an involution. -/
 @[simp] theorem reflectSnd_reflectSnd (p : WithLp 2 (E × ℝ)) : reflectSnd (reflectSnd p) = p := by
   rw [reflectSnd_apply, reflectSnd_apply]
   simp only [WithLp.toLp_fst, WithLp.toLp_snd, neg_neg]
   rfl
 
+/-- `reflectSnd (E := E)` is an involution. -/
 theorem reflectSnd_involutive : Function.Involutive (reflectSnd (E := E)) :=
   reflectSnd_reflectSnd
 
+/-- If `p.snd = 0`, then `reflectSnd p` equals `p`. -/
 theorem reflectSnd_eq_self {p : WithLp 2 (E × ℝ)} (hp : p.snd = 0) : reflectSnd p = p := by
   rw [reflectSnd_apply, hp, neg_zero, ← hp]
   rfl
 
+/-- `reflectSnd '' s` equals `reflectSnd ⁻¹' s`. -/
 theorem reflectSnd_image_eq_preimage (s : Set (WithLp 2 (E × ℝ))) :
     reflectSnd '' s = reflectSnd ⁻¹' s :=
   congrFun (Set.image_eq_preimage_of_inverse reflectSnd_reflectSnd reflectSnd_reflectSnd) s
 
+/-- The norm of `reflectSnd p - q` equals the norm of `p - reflectSnd q`. -/
 theorem norm_reflectSnd_sub (p q : WithLp 2 (E × ℝ)) :
     ‖reflectSnd p - q‖ = ‖p - reflectSnd q‖ := by
   calc ‖reflectSnd p - q‖ = ‖reflectSnd p - reflectSnd (reflectSnd q)‖ := by
@@ -212,10 +224,12 @@ theorem closure_upperHalfSpace : closure (upperHalfSpace E) = {p | 0 ≤ p.snd} 
 def oddExtSnd (u : WithLp 2 (E × ℝ) → ℝ) (p : WithLp 2 (E × ℝ)) : ℝ :=
   if 0 ≤ p.snd then u p else -u (reflectSnd p)
 
+/-- If `0 ≤ p.snd`, then `oddExtSnd u p` equals `u p`. -/
 theorem oddExtSnd_of_nonneg (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)} (hp : 0 ≤ p.snd) :
     oddExtSnd u p = u p :=
   if_pos hp
 
+/-- If `p.snd < 0`, then `oddExtSnd u p` equals `-u (reflectSnd p)`. -/
 theorem oddExtSnd_of_neg (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)} (hp : p.snd < 0) :
     oddExtSnd u p = -u (reflectSnd p) :=
   if_neg (not_le.mpr hp)
@@ -230,6 +244,8 @@ theorem oddExtSnd_reflectSnd (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E 
   · rw [oddExtSnd_of_nonneg u hp.le, oddExtSnd_of_neg u (by rw [reflectSnd_snd]; linarith),
       reflectSnd_reflectSnd]
 
+/-- If `∀ p : WithLp 2 (E × ℝ), 0 ≤ p.snd → |u p| ≤ M`, then the absolute value of `oddExtSnd u p`
+is bounded above by `M`. -/
 theorem abs_oddExtSnd_le {u : WithLp 2 (E × ℝ) → ℝ} {M : ℝ}
     (hM : ∀ p : WithLp 2 (E × ℝ), 0 ≤ p.snd → |u p| ≤ M) (p : WithLp 2 (E × ℝ)) :
     |oddExtSnd u p| ≤ M := by
@@ -261,11 +277,14 @@ theorem continuousOn_oddExtSnd {Ω : Set (WithLp 2 (E × ℝ))}
     rw [reflectSnd_snd]
     linarith
 
+/-- If `0 < p.snd`, then `oddExtSnd u` agrees with `u` eventually along `𝓝 p`. -/
 theorem oddExtSnd_eventuallyEq_of_pos (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)}
     (hp : 0 < p.snd) : oddExtSnd u =ᶠ[𝓝 p] u := by
   filter_upwards [isOpen_upperHalfSpace.mem_nhds hp] with q hq
   exact oddExtSnd_of_nonneg u (le_of_lt hq)
 
+/-- If `p.snd < 0`, then `oddExtSnd u` agrees with the map `fun q => -u (reflectSnd q)` eventually
+along `𝓝 p`. -/
 theorem oddExtSnd_eventuallyEq_of_neg (u : WithLp 2 (E × ℝ) → ℝ) {p : WithLp 2 (E × ℝ)}
     (hp : p.snd < 0) : oddExtSnd u =ᶠ[𝓝 p] fun q => -u (reflectSnd q) := by
   filter_upwards [(isOpen_snd_lt 0).mem_nhds hp] with q hq
@@ -351,23 +370,29 @@ section Calculus
 `t ≤ δ`, `1` for `t ≥ 2δ`, with values in `[0, 1]`. -/
 private def cutoff (δ t : ℝ) : ℝ := Real.smoothTransition (t / δ - 1)
 
+/-- `cutoff δ` is of differentiability order `n`. -/
 private theorem cutoff_contDiff (δ : ℝ) {n : ℕ∞} : ContDiff ℝ n (cutoff δ) :=
   Real.smoothTransition.contDiff.comp ((contDiff_id.div_const δ).sub contDiff_const)
 
+/-- `cutoff δ t` is nonnegative. -/
 private theorem cutoff_nonneg (δ t : ℝ) : 0 ≤ cutoff δ t := Real.smoothTransition.nonneg _
 
+/-- `cutoff δ t` is bounded above by `1`. -/
 private theorem cutoff_le_one (δ t : ℝ) : cutoff δ t ≤ 1 := Real.smoothTransition.le_one _
 
+/-- If `0 < δ` and `t ≤ δ`, then `cutoff δ t` vanishes. -/
 private theorem cutoff_eq_zero {δ t : ℝ} (hδ : 0 < δ) (ht : t ≤ δ) : cutoff δ t = 0 := by
   apply Real.smoothTransition.zero_of_nonpos
   rw [sub_nonpos, div_le_one hδ]
   exact ht
 
+/-- If `0 < δ` and `2 * δ ≤ t`, then `cutoff δ t` equals one. -/
 private theorem cutoff_eq_one {δ t : ℝ} (hδ : 0 < δ) (ht : 2 * δ ≤ t) : cutoff δ t = 1 := by
   apply Real.smoothTransition.one_of_one_le
   rw [le_sub_iff_add_le, le_div_iff₀ hδ]
   linarith
 
+/-- If `0 < δ`, then the derivative of `cutoff δ` at `t` is nonnegative. -/
 private theorem deriv_cutoff_nonneg {δ : ℝ} (hδ : 0 < δ) (t : ℝ) : 0 ≤ deriv (cutoff δ) t := by
   refine Monotone.deriv_nonneg fun a b hab => Real.smoothTransition.monotone ?_
   have : a / δ ≤ b / δ := div_le_div_of_nonneg_right hab hδ.le
@@ -391,6 +416,7 @@ private theorem deriv_cutoff_eq_zero_of_gt {δ t : ℝ} (hδ : 0 < δ) (ht : 2 *
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+/-- The Euclidean product of `E` with the normal coordinate line. -/
 local notation "𝔼" => WithLp 2 (E × ℝ)
 
 omit [FiniteDimensional ℝ E] in
@@ -463,6 +489,7 @@ section IntegrationByParts
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
+/-- The Euclidean product of `E` with the normal coordinate line. -/
 local notation "𝔼" => WithLp 2 (E × ℝ)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -813,6 +840,7 @@ section ReflectionPrinciple
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
+/-- The Euclidean product of `E` with the normal coordinate line. -/
 local notation "𝔼" => WithLp 2 (E × ℝ)
 
 /-- **Reflection of the lower half ball**: for `x₀` on the hyperplane, `u` vanishing on the

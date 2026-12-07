@@ -10,8 +10,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
+/-- Assume `∀ n ∈ A, -n ∈ A`, `∀ i ∈ F.support, i.mode ∈ A`, and `i ∈ F.indices`. Then
+`i.1.reflectedMode i.2` belongs to `A`. -/
 private theorem AdjointTestSpace.reflectedMode_mem {T : ℝ} (F : AdjointTestSpace T)
     {A : Finset Λ} (hA : ∀ n ∈ A, -n ∈ A)
     (hF : ∀ i ∈ F.support, i.mode ∈ A) {i : AdjointSeparatedTest T × Bool}
@@ -48,6 +51,8 @@ theorem AdjointTestSpace.realizedViscous_mem_realFiniteFourierSpace {T k : ℝ} 
 def adjointTestSubmodule (T : ℝ) (A : Finset Λ) : Submodule ℝ (AdjointTestSpace T) :=
   Finsupp.supported ℝ ℝ {i | i.mode ∈ A}
 
+/-- `F` belongs to `adjointTestSubmodule T A` if and only if for every `i ∈ F.support`, `i.mode`
+belongs to `A`. -/
 theorem mem_adjointTestSubmodule {T : ℝ} {A : Finset Λ} (F : AdjointTestSpace T) :
     F ∈ adjointTestSubmodule T A ↔ ∀ i ∈ F.support, i.mode ∈ A :=
   Finsupp.mem_supported ℝ F
@@ -81,6 +86,8 @@ def ProjectedAdjointEstimate {T : ℝ} {H : Type*}
       L F t ∈ U ∧ ∀ u ∈ U, ⟪L F t, u⟫_ℝ = ∑ i ∈ F.val.support, (2 * F.val i) * a i t u) ∧
     ∀ F : adjointTestSubmodule T A, E₀ F.val ≤ C * ‖L F‖ ^ 2 ∧ κ * E₁ F.val ≤ C * ‖L F‖ ^ 2
 
+/-- The diagonal energy estimate yields the projected adjoint estimate for the time-dependent
+residual. -/
 theorem projectedAdjointEstimate_of_diagonal {T : ℝ} {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] {ν : Measure ℝ}
     {κ : ℝ} {A : Finset (Fin 3 → ℤ)} (U : Submodule ℝ H) [U.HasOrthogonalProjection]
@@ -108,6 +115,8 @@ theorem projectedAdjointEstimate_of_diagonal {T : ℝ} {H : Type*}
       filter_upwards [hB F, hv F.val F.property] with t ht hvt
       exact ht.2 (v F.val t) hvt)⟩
 
+/-- If `∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) T), p t`, then for almost every `t` with respect to
+`volume.restrict (Icc (0 : ℝ) T)`, `p t`. -/
 theorem ae_Icc_of_projectedAdjoint_Ioo {T : ℝ} {p : ℝ → Prop}
     (h : ∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) T), p t) :
     ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), p t := by

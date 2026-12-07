@@ -21,9 +21,13 @@ namespace DyadicCutoffRef
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 /-- A dyadic cutoff of radius `r`: smooth, `= 1` on `‖ξ‖ ≤ r`, `= 0` for `‖ξ‖ > 2r`. -/
 structure IsCutoff (φ : V → ℝ) (r : ℝ) : Prop where
+  /-- `r` is positive. -/
   r_pos : 0 < r
+  /-- `φ` is smooth. -/
   smooth : ContDiff ℝ ∞ φ
+  /-- For every `ξ : V`, if the norm of `ξ` is bounded above by `r`, then `φ ξ` equals one. -/
   eq_one : ∀ ξ : V, ‖ξ‖ ≤ r → φ ξ = 1
+  /-- For every `ξ : V`, if `2 * r` is strictly less than the norm of `ξ`, then `φ ξ` vanishes. -/
   eq_zero : ∀ ξ : V, 2 * r < ‖ξ‖ → φ ξ = 0
 /-- Dyadic dilation `φ_N(ξ) = φ(ξ / 2^N)`. -/
 def dil (φ : V → ℝ) (N : ℤ) (ξ : V) : ℝ := φ (((2 : ℝ) ^ N)⁻¹ • ξ)
@@ -33,9 +37,13 @@ include hφ
 end IsCutoff
 /-- A smooth compactly supported real function vanishing on the ball `‖ξ‖ ≤ ρ` (`ρ > 0`). -/
 structure IsAnnularBump (θ : V → ℝ) (ρ : ℝ) : Prop where
+  /-- `ρ` is positive. -/
   ρ_pos : 0 < ρ
+  /-- `θ` is smooth. -/
   smooth : ContDiff ℝ ∞ θ
+  /-- `θ` has compact support. -/
   compact : HasCompactSupport θ
+  /-- For every `ξ : V`, if the norm of `ξ` is bounded above by `ρ`, then `θ ξ` vanishes. -/
   eq_zero : ∀ ξ : V, ‖ξ‖ ≤ ρ → θ ξ = 0
 /-- `|ξ|^σ θ(ξ)` is smooth when `θ` vanishes near the origin. -/
 theorem IsAnnularBump.contDiff_rpow_mul {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnnularBump θ ρ) (σ : ℝ) :
@@ -50,6 +58,7 @@ theorem IsAnnularBump.contDiff_rpow_mul {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnn
     exact contDiffAt_const.congr_of_eventuallyEq this
   · exact ((contDiffAt_norm ℝ hξ).rpow_const_of_ne (norm_ne_zero_iff.mpr hξ)).mul
       hθ.smooth.contDiffAt
+/-- If `IsAnnularBump θ ρ`, then `fun ξ : V => ‖ξ‖ ^ σ * θ ξ` has compact support. -/
 theorem IsAnnularBump.hasCompactSupport_rpow_mul {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnnularBump θ ρ)
     (σ : ℝ) : HasCompactSupport fun ξ : V => ‖ξ‖ ^ σ * θ ξ :=
   hθ.compact.mul_left
@@ -57,6 +66,7 @@ theorem IsAnnularBump.hasCompactSupport_rpow_mul {θ : V → ℝ} {ρ : ℝ} (h�
 def powSymbol (σ : ℝ) {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnnularBump θ ρ) : 𝓢(V, ℂ) :=
   ((hθ.hasCompactSupport_rpow_mul σ).comp_left Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (hθ.contDiff_rpow_mul σ))
+/-- If `IsAnnularBump θ ρ`, then `powSymbol σ hθ ξ` equals `((‖ξ‖ ^ σ * θ ξ : ℝ) : ℂ)`. -/
 @[simp] theorem powSymbol_apply (σ : ℝ) {θ : V → ℝ} {ρ : ℝ} (hθ : IsAnnularBump θ ρ) (ξ : V) :
     powSymbol σ hθ ξ = ((‖ξ‖ ^ σ * θ ξ : ℝ) : ℂ) := rfl
 variable (V) in
@@ -72,22 +82,28 @@ def wide {r : ℝ} (hr : 0 < r) (ξ : V) : ℝ := bumpOut V hr ξ
 /-- The annular cutoff `χ = bumpOut − bumpIn`: `1` on `r/2 ≤ ‖ξ‖ ≤ 2r`, `0` on `‖ξ‖ ≤ r/4`. -/
 def annular {r : ℝ} (hr : 0 < r) (ξ : V) : ℝ := bumpOut V hr ξ - bumpIn V hr ξ
 variable {r : ℝ} (hr : 0 < r)
+/-- `(wide hr : V → ℝ)` is smooth. -/
 theorem contDiff_wide : ContDiff ℝ ∞ (wide hr : V → ℝ) := (bumpOut V hr).contDiff
+/-- `(wide hr : V → ℝ)` has compact support. -/
 theorem hasCompactSupport_wide : HasCompactSupport (wide hr : V → ℝ) :=
   (bumpOut V hr).hasCompactSupport
+/-- `(annular hr : V → ℝ)` is smooth. -/
 theorem contDiff_annular : ContDiff ℝ ∞ (annular hr : V → ℝ) :=
   (bumpOut V hr).contDiff.sub (bumpIn V hr).contDiff
+/-- `(annular hr : V → ℝ)` has compact support. -/
 theorem hasCompactSupport_annular : HasCompactSupport (annular hr : V → ℝ) :=
   (bumpOut V hr).hasCompactSupport.sub (bumpIn V hr).hasCompactSupport
 /-- The wide cutoff as a complex Schwartz function. -/
 def wideS : 𝓢(V, ℂ) :=
   ((hasCompactSupport_wide hr).comp_left Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (contDiff_wide hr))
+/-- `wideS hr ξ` equals `(wide hr ξ : ℂ)`. -/
 @[simp] theorem wideS_apply (ξ : V) : wideS hr ξ = (wide hr ξ : ℂ) := rfl
 /-- The annular cutoff as a complex Schwartz function. -/
 def annularS : 𝓢(V, ℂ) :=
   ((hasCompactSupport_annular hr).comp_left Complex.ofReal_zero).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (contDiff_annular hr))
+/-- `annularS hr ξ` equals `(annular hr ξ : ℂ)`. -/
 @[simp] theorem annularS_apply (ξ : V) : annularS hr ξ = (annular hr ξ : ℂ) := rfl
 variable {φ : V → ℝ}
 end DyadicCutoffRef
@@ -117,6 +133,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- The dilation `θ(A·)` of a Schwartz function, `A ≠ 0`. -/
 def dilate (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) : 𝓢(V, ℂ) :=
   compCLMOfContinuousLinearEquiv ℂ (scaleEquiv A hA) θ
+/-- If `A ≠ 0`, then `dilate A hA θ x` equals `θ (A • x)`. -/
 @[simp] theorem dilate_apply (A : ℝ) (hA : A ≠ 0) (θ : 𝓢(V, ℂ)) (x : V) :
     dilate A hA θ x = θ (A • x) := by
   simp [dilate]
@@ -130,6 +147,7 @@ open Real MeasureTheory SchwartzMap FourierSchwartz Metric
 open scoped FourierTransform ENNReal Convolution LineDeriv
 namespace BernsteinShellRef
 variable {n : ℕ}
+/-- The real Euclidean space of dimension `n`. -/
 local notation "E" => EuclideanSpace ℝ (Fin n)
 /-- The dyadic shell `S_k = {ξ : 2^k ≤ |ξ| ≤ 2^{k+1}}`. -/
 def shell (k : ℤ) : Set E := {ξ | (2 : ℝ) ^ k ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ (2 : ℝ) ^ (k + 1)}
@@ -140,17 +158,24 @@ def bumpIn : ContDiffBump (0 : E) := ⟨1 / 2, 3 / 4, by norm_num, by norm_num�
 /-- The radial cutoff `χ = bumpOut − bumpIn`: smooth, compactly supported, `χ = 1` on
 `3/4 ≤ |ξ| ≤ 2`, `χ = 0` on `|ξ| ≤ 1/2`. -/
 def chi (ξ : E) : ℝ := (bumpOut (n := n)) ξ - (bumpIn (n := n)) ξ
+/-- `chi (n := n)` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
 theorem contDiff_chi : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (chi (n := n)) :=
   (bumpOut.contDiff).sub (bumpIn.contDiff)
+/-- `chi (n := n)` has compact support. -/
 theorem hasCompactSupport_chi : HasCompactSupport (chi (n := n)) :=
   (bumpOut.hasCompactSupport).sub (bumpIn.hasCompactSupport)
+/-- `(bumpOut (n := n)).rIn` equals `2`. -/
 theorem bumpOut_rIn : (bumpOut (n := n)).rIn = 2 := rfl
+/-- `(bumpIn (n := n)).rIn` equals `1 / 2`. -/
 theorem bumpIn_rIn : (bumpIn (n := n)).rIn = 1 / 2 := rfl
+/-- `(bumpIn (n := n)).rOut` equals `3 / 4`. -/
 theorem bumpIn_rOut : (bumpIn (n := n)).rOut = 3 / 4 := rfl
+/-- If `3 / 4 ≤ ‖ξ‖` and `‖ξ‖ ≤ 2`, then `chi ξ` equals one. -/
 theorem chi_eq_one {ξ : E} (h1 : 3 / 4 ≤ ‖ξ‖) (h2 : ‖ξ‖ ≤ 2) : chi ξ = 1 := by
   unfold chi
   rw [bumpOut.one_of_mem_closedBall (by rw [mem_closedBall, dist_zero_right, bumpOut_rIn]; exact h2),
     bumpIn.zero_of_le_dist (by rw [dist_zero_right, bumpIn_rOut]; exact h1), sub_zero]
+/-- If `‖ξ‖ ≤ 1 / 2`, then `chi ξ` vanishes. -/
 theorem chi_eq_zero {ξ : E} (h : ‖ξ‖ ≤ 1 / 2) : chi ξ = 0 := by
   unfold chi
   rw [bumpOut.one_of_mem_closedBall (by rw [mem_closedBall, dist_zero_right, bumpOut_rIn]; linarith),
@@ -158,10 +183,12 @@ theorem chi_eq_zero {ξ : E} (h : ‖ξ‖ ≤ 1 / 2) : chi ξ = 0 := by
     sub_self]
 /-- The base symbol `m₀(η) = χ(2πη)`, as a complex-valued function. -/
 def mZero (η : E) : ℂ := (chi ((2 * π) • η) : ℂ)
+/-- `mZero (n := n)` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
 theorem contDiff_mZero : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (mZero (n := n)) := by
   have h1 : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) fun η : E => (2 * π) • η :=
     contDiff_const_smul (2 * π)
   exact Complex.ofRealCLM.contDiff.comp (contDiff_chi.comp h1)
+/-- `mZero (n := n)` has compact support. -/
 theorem hasCompactSupport_mZero : HasCompactSupport (mZero (n := n)) :=
   (hasCompactSupport_chi.comp_smul (by positivity : (2 * π : ℝ) ≠ 0)).comp_left
     Complex.ofReal_zero
@@ -182,13 +209,16 @@ theorem contDiff_coord (j : Fin n) :
   exact Complex.ofRealCLM.contDiff.comp h
 /-- The symbol `σ_j(η) = 2πi η_j m₀(η)`. -/
 def sigmaFun (j : Fin n) (η : E) : ℂ := (2 * π * Complex.I * (η j : ℂ)) * mZero η
+/-- `sigmaFun j` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
 theorem contDiff_sigmaFun (j : Fin n) : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (sigmaFun j) :=
   (contDiff_const.mul (contDiff_coord j)).mul contDiff_mZero
+/-- `sigmaFun j` has compact support. -/
 theorem hasCompactSupport_sigmaFun (j : Fin n) : HasCompactSupport (sigmaFun j) :=
   hasCompactSupport_mZero.mul_left
 /-- `σ_j` as a Schwartz function. -/
 def sigma (j : Fin n) : 𝓢(E, ℂ) :=
   (hasCompactSupport_sigmaFun j).toSchwartzMap (contDiff_sigmaFun j)
+/-- `sigma j η` equals `(2 * π * Complex.I * (η j : ℂ)) * mZero η`. -/
 @[simp] theorem sigma_apply (j : Fin n) (η : E) :
     sigma j η = (2 * π * Complex.I * (η j : ℂ)) * mZero η := rfl
 /-- The base kernel `L_{j,0} = 𝓕⁻ σ_j`. -/
@@ -200,8 +230,10 @@ def kernelUk (j : Fin n) (k : ℤ) : 𝓢(E, ℂ) :=
 /-- The symbol `τ_j(η) = m₀(η) η_j (2πi |η|²)⁻¹`. -/
 def tauFun (j : Fin n) (η : E) : ℂ :=
   mZero η * (η j : ℂ) * (2 * π * Complex.I * ((‖η‖ ^ 2 : ℝ) : ℂ))⁻¹
+/-- If `‖η‖ ≤ 1 / (4 * π)`, then `tauFun j η` vanishes. -/
 theorem tauFun_eq_zero (j : Fin n) {η : E} (hη : ‖η‖ ≤ 1 / (4 * π)) : tauFun j η = 0 := by
   rw [tauFun, mZero_eq_zero hη, zero_mul, zero_mul]
+/-- `tauFun j` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
 theorem contDiff_tauFun (j : Fin n) : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (tauFun j) := by
   rw [contDiff_iff_contDiffAt]
   intro η
@@ -228,11 +260,13 @@ theorem contDiff_tauFun (j : Fin n) : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ
         (fun ζ : E => 2 * π * Complex.I * ((‖ζ‖ ^ 2 : ℝ) : ℂ)) η :=
       contDiffAt_const.mul (Complex.ofRealCLM.contDiff.comp (contDiff_norm_sq ℝ)).contDiffAt
     exact h1.mul (h2.inv hden)
+/-- `tauFun j` has compact support. -/
 theorem hasCompactSupport_tauFun (j : Fin n) : HasCompactSupport (tauFun j) :=
   hasCompactSupport_mZero.mul_right.mul_right
 /-- `τ_j` as a Schwartz function. -/
 def tau (j : Fin n) : 𝓢(E, ℂ) :=
   (hasCompactSupport_tauFun j).toSchwartzMap (contDiff_tauFun j)
+/-- `tau j η` equals `mZero η * (η j : ℂ) * (2 * π * Complex.I * ((‖η‖ ^ 2 : ℝ) : ℂ))⁻¹`. -/
 @[simp] theorem tau_apply (j : Fin n) (η : E) :
     tau j η = mZero η * (η j : ℂ) * (2 * π * Complex.I * ((‖η‖ ^ 2 : ℝ) : ℂ))⁻¹ := rfl
 end BernsteinShellRef
@@ -264,11 +298,14 @@ namespace LittlewoodPaleySquare
 open _root_.Library.LittlewoodPaleySquare
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
+/-- `(2 : ℝ) ^ k` is nonzero. -/
 theorem two_zpow_ne_zero (k : ℤ) : ((2 : ℝ) ^ k) ≠ 0 := zpow_ne_zero k two_ne_zero
 /-- `ψ_k(x) = 2^{kd} ψ(2^k x)`, `d = dim V`, as a Schwartz function. -/
 def dilatedKernel (ψ : 𝓢(V, ℂ)) (k : ℤ) : 𝓢(V, ℂ) :=
   (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) •
     FourierSchwartz.dilate ((2 : ℝ) ^ k) (two_zpow_ne_zero k) ψ
+/-- `dilatedKernel ψ k x` equals `(((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k
+• x)`. -/
 @[simp] theorem dilatedKernel_apply (ψ : 𝓢(V, ℂ)) (k : ℤ) (x : V) :
     dilatedKernel ψ k x = (((2 : ℝ) ^ (k * Module.finrank ℝ V) : ℝ) : ℂ) * ψ ((2 : ℝ) ^ k • x) := by
   simp [dilatedKernel]
@@ -282,8 +319,13 @@ def squareFunction_ref (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V) : ℝ≥0∞ 
 Schwartz function with annular Fourier support `{r₁ ≤ |ξ| ≤ r₂}`, `0 < r₁ < r₂`, and the dilated
 symbols form a partition of unity `Σ_k ψ̂(2^{-k} ξ) = 1` on `ξ ≠ 0`. -/
 structure IsSmoothDecomposition_ref (ψ : 𝓢(V, ℂ)) : Prop where
+  /-- `ψ` is nonzero. -/
   ne_zero : ψ ≠ 0
+  /-- The Fourier transform of `ψ` vanishes outside a closed annulus with strictly positive inner
+  radius. -/
   annular : ∃ r₁ r₂ : ℝ, 0 < r₁ ∧ r₁ < r₂ ∧ ∀ ξ : V, 𝓕 ψ ξ ≠ 0 → r₁ ≤ ‖ξ‖ ∧ ‖ξ‖ ≤ r₂
+  /-- For every `ξ : V`, if `ξ` is nonzero, then `(fun k : ℤ => 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ))` has sum
+  `1`. -/
   partition : ∀ ξ : V, ξ ≠ 0 → HasSum (fun k : ℤ => 𝓕 ψ ((2 : ℝ) ^ (-k) • ξ)) 1
 namespace IsSmoothDecomposition_ref
 variable {ψ : 𝓢(V, ℂ)} (h : IsSmoothDecomposition_ref ψ)
@@ -349,20 +391,30 @@ annulus `3/4 ≤ |ξ| ≤ 5/4` and `ψ = 0` for `|ξ| ≤ 1/2` or `|ξ| ≥ 2` (
 structure Bump (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] where
   /-- The bump function. -/
   ψ : V → ℝ
+  /-- `ψ` is smooth. -/
   smooth : ContDiff ℝ ∞ ψ
+  /-- For every `ξ η : V`, if the norm of `ξ` equals the norm of `η`, then `ψ ξ` equals `ψ η`. -/
   radial : ∀ ξ η : V, ‖ξ‖ = ‖η‖ → ψ ξ = ψ η
+  /-- For every `ξ`, `ψ ξ` is nonnegative. -/
   nonneg : ∀ ξ, 0 ≤ ψ ξ
+  /-- For every `ξ`, `ψ ξ` is bounded above by `1`. -/
   le_one : ∀ ξ, ψ ξ ≤ 1
+  /-- The cutoff equals one on the closed annulus with radii $3/4$ and $5/4$. -/
   eq_one : ∀ ξ : V, 3 / 4 ≤ ‖ξ‖ → ‖ξ‖ ≤ 5 / 4 → ψ ξ = 1
+  /-- For every `ξ : V`, if the norm of `ξ` is bounded above by `1 / 2` or `2` is bounded above by
+  the norm of `ξ`, then `ψ ξ` vanishes. -/
   eq_zero : ∀ ξ : V, ‖ξ‖ ≤ 1 / 2 ∨ 2 ≤ ‖ξ‖ → ψ ξ = 0
 namespace Bump
 variable (b : Bump V)
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The absolute value of `b.ψ ξ` is bounded above by `1`. -/
 theorem abs_le_one (ξ : V) : |b.ψ ξ| ≤ 1 :=
   abs_le.mpr ⟨by linarith [b.nonneg ξ], b.le_one ξ⟩
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- If `2 ≤ ‖ξ‖`, then `b.ψ ξ` vanishes. -/
 theorem eq_zero_of_two_le {ξ : V} (h : 2 ≤ ‖ξ‖) : b.ψ ξ = 0 := b.eq_zero ξ (Or.inr h)
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `b.ψ` has compact support. -/
 theorem hasCompactSupport : HasCompactSupport b.ψ := by
   refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : V) 2) ?_
   intro ξ hξ
@@ -370,15 +422,18 @@ theorem hasCompactSupport : HasCompactSupport b.ψ := by
   rw [mem_closedBall, dist_zero_right, not_le] at h
   exact hξ (b.eq_zero_of_two_le h.le)
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `(fun ξ : V => (b.ψ ξ : ℂ))` has compact support. -/
 theorem hasCompactSupport_complex : HasCompactSupport (fun ξ : V => (b.ψ ξ : ℂ)) :=
   b.hasCompactSupport.comp_left (map_zero Complex.ofRealCLM)
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `(fun ξ : V => (b.ψ ξ : ℂ))` is smooth. -/
 theorem contDiff_complex : ContDiff ℝ ∞ (fun ξ : V => (b.ψ ξ : ℂ)) :=
   Complex.ofRealCLM.contDiff.comp b.smooth
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- `ψ` as a complex-valued Schwartz function. -/
 def toSchwartz : 𝓢(V, ℂ) := b.hasCompactSupport_complex.toSchwartzMap b.contDiff_complex
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `b.toSchwartz ξ` equals `(b.ψ ξ : ℂ)`. -/
 @[simp] theorem toSchwartz_apply (ξ : V) : b.toSchwartz ξ = (b.ψ ξ : ℂ) := rfl
 omit [FiniteDimensional ℝ V] in
 /-- The bounded symbol `ξ ↦ ψ(ξ/N)`. -/
@@ -387,6 +442,7 @@ def symbol (N : ℝ) : FourierMultiplierL2.BoundedSymbol V :=
     (b.smooth.continuous.measurable.comp (measurable_const_smul _)) 1
     (fun _ => b.abs_le_one _)
 omit [FiniteDimensional ℝ V] in
+/-- `(b.symbol N).m ξ` equals `(b.ψ (N⁻¹ • ξ) : ℂ)`. -/
 @[simp] theorem symbol_m (N : ℝ) (ξ : V) : (b.symbol N).m ξ = (b.ψ (N⁻¹ • ξ) : ℂ) := rfl
 /-- The kernel `K = 𝓕⁻ ψ`, a Schwartz function. -/
 def kernel : 𝓢(V, ℂ) := 𝓕⁻ b.toSchwartz
@@ -425,10 +481,12 @@ def wideCutoffBump (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] 
     ContDiffBump (0 : V) :=
   ⟨2, 3, by norm_num, by norm_num⟩
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `fun ξ : V => (((wideCutoffBump V) ξ : ℝ) : ℂ)` has compact support. -/
 theorem wideCutoffBump_hasCompactSupport_complex :
     HasCompactSupport fun ξ : V => (((wideCutoffBump V) ξ : ℝ) : ℂ) :=
   (wideCutoffBump V).hasCompactSupport.comp_left (map_zero Complex.ofRealCLM)
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `fun ξ : V => (((wideCutoffBump V) ξ : ℝ) : ℂ)` is smooth. -/
 theorem wideCutoffBump_contDiff_complex :
     ContDiff ℝ ∞ fun ξ : V => (((wideCutoffBump V) ξ : ℝ) : ℂ) :=
   Complex.ofRealCLM.contDiff.comp (wideCutoffBump V).contDiff
@@ -439,6 +497,7 @@ def wideCutoff (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] : 𝓢(V, ℂ) :=
   wideCutoffBump_hasCompactSupport_complex.toSchwartzMap wideCutoffBump_contDiff_complex
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- `wideCutoff V ξ` equals `(((wideCutoffBump V) ξ : ℝ) : ℂ)`. -/
 @[simp] theorem wideCutoff_apply (ξ : V) :
     wideCutoff V ξ = (((wideCutoffBump V) ξ : ℝ) : ℂ) := rfl
 namespace Bump

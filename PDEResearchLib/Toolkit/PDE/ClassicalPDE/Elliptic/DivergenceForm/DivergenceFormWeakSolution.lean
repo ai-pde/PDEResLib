@@ -21,14 +21,22 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- **Bounded measurable symmetric uniformly elliptic coefficients** `A = (a_{ij})`:
 `λ Σξᵢ² ≤ Σ a_{ij} ξᵢ ξⱼ ≤ Λ Σξᵢ²`. -/
 structure EllipticCoeffs (d : ℕ) (lam Lam : ℝ) where
+  /-- The matrix of coefficients of the principal second-order part. -/
   a : Fin d → Fin d → EuclideanSpace ℝ (Fin d) → ℝ
+  /-- For every `i j`, `a i j` is measurable. -/
   measurable : ∀ i j, Measurable (a i j)
+  /-- For every `i j x`, `a i j x` equals `a j i x`. -/
   symm : ∀ i j x, a i j x = a j i x
+  /-- For every `x (ξ : Fin d → ℝ)`, `lam * ∑ i, ξ i ^ 2` is bounded above by `∑ i, ∑ j, a i j x *
+  ξ i * ξ j`. -/
   lower : ∀ x (ξ : Fin d → ℝ), lam * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a i j x * ξ i * ξ j
+  /-- For every `x (ξ : Fin d → ℝ)`, `∑ i, ∑ j, a i j x * ξ i * ξ j` is bounded above by `Lam * ∑
+  i, ξ i ^ 2`. -/
   upper : ∀ x (ξ : Fin d → ℝ), ∑ i, ∑ j, a i j x * ξ i * ξ j ≤ Lam * ∑ i, ξ i ^ 2
 
 variable {lam Lam : ℝ} (A : EllipticCoeffs d lam Lam)
 
+/-- `∑ k : Fin d, (Pi.single p (1 : ℝ) : Fin d → ℝ) k * f k` equals `f p`. -/
 private lemma sum_single_mul (p : Fin d) (f : Fin d → ℝ) :
     ∑ k : Fin d, (Pi.single p (1 : ℝ) : Fin d → ℝ) k * f k = f p := by
   rw [Finset.sum_eq_single p
@@ -36,10 +44,13 @@ private lemma sum_single_mul (p : Fin d) (f : Fin d → ℝ) :
     (fun h => absurd (Finset.mem_univ p) h),
     Pi.single_eq_same, one_mul]
 
+/-- `∑ k : Fin d, f k * (Pi.single p (1 : ℝ) : Fin d → ℝ) k` equals `f p`. -/
 private lemma mul_sum_single (p : Fin d) (f : Fin d → ℝ) :
     ∑ k : Fin d, f k * (Pi.single p (1 : ℝ) : Fin d → ℝ) k = f p := by
   simp_rw [mul_comm (f _)]; exact sum_single_mul p f
 
+/-- `∑ k : Fin d, ∑ l : Fin d, a k l * (Pi.single p (1 : ℝ) : Fin d → ℝ) k * (Pi.single p (1 : ℝ)
+: Fin d → ℝ) l` equals `a p p`. -/
 private lemma eval_quad (a : Fin d → Fin d → ℝ) (p : Fin d) :
     ∑ k : Fin d, ∑ l : Fin d, a k l *
       (Pi.single p (1 : ℝ) : Fin d → ℝ) k * (Pi.single p (1 : ℝ) : Fin d → ℝ) l = a p p := by
@@ -50,10 +61,13 @@ private lemma eval_quad (a : Fin d → Fin d → ℝ) (p : Fin d) :
   simp_rw [← Finset.mul_sum, mul_sum_single p]
   exact sum_single_mul p (fun k => a k p)
 
+/-- `∑ k : Fin d, ((Pi.single p (1 : ℝ) : Fin d → ℝ) k) ^ 2` equals `(1 : ℝ)`. -/
 private lemma eval_sq (p : Fin d) :
     ∑ k : Fin d, ((Pi.single p (1 : ℝ) : Fin d → ℝ) k) ^ 2 = (1 : ℝ) := by
   simp_rw [sq]; rw [sum_single_mul, Pi.single_eq_same]
 
+/-- `∑ k : Fin d, ∑ l : Fin d, a k l * (Pi.single p (1 : ℝ) : Fin d → ℝ) k * (Pi.single q (1 : ℝ)
+: Fin d → ℝ) l` equals `a p q`. -/
 private lemma eval_bilin (a : Fin d → Fin d → ℝ) (p q : Fin d) :
     ∑ k : Fin d, ∑ l : Fin d, a k l *
       (Pi.single p (1 : ℝ) : Fin d → ℝ) k * (Pi.single q (1 : ℝ) : Fin d → ℝ) l = a p q := by
@@ -64,6 +78,9 @@ private lemma eval_bilin (a : Fin d → Fin d → ℝ) (p q : Fin d) :
   simp_rw [← Finset.mul_sum, mul_sum_single q]
   exact sum_single_mul p (fun k => a k q)
 
+/-- `∑ k : Fin d, ∑ l : Fin d, a k l * ((Pi.single i (1:ℝ) : Fin d → ℝ) k + (Pi.single j (1:ℝ) :
+Fin d → ℝ) k) * ((Pi.single i (1:ℝ) : Fin d → ℝ) l + (Pi.single j (1:ℝ) : Fin d → ℝ) l)` equals `a
+i i + a i j + a j i + a j j`. -/
 private lemma expand_plus (a : Fin d → Fin d → ℝ) (i j : Fin d) :
     ∑ k : Fin d, ∑ l : Fin d, a k l *
       ((Pi.single i (1:ℝ) : Fin d → ℝ) k + (Pi.single j (1:ℝ) : Fin d → ℝ) k) *
@@ -79,6 +96,9 @@ private lemma expand_plus (a : Fin d → Fin d → ℝ) (i j : Fin d) :
     fun k l => by ring]
   simp_rw [Finset.sum_add_distrib, eval_quad a i, eval_bilin a i j, eval_bilin a j i, eval_quad a j]
 
+/-- `∑ k : Fin d, ∑ l : Fin d, a k l * ((Pi.single i (1:ℝ) : Fin d → ℝ) k - (Pi.single j (1:ℝ) :
+Fin d → ℝ) k) * ((Pi.single i (1:ℝ) : Fin d → ℝ) l - (Pi.single j (1:ℝ) : Fin d → ℝ) l)` equals `a
+i i - a i j - a j i + a j j`. -/
 private lemma expand_minus (a : Fin d → Fin d → ℝ) (i j : Fin d) :
     ∑ k : Fin d, ∑ l : Fin d, a k l *
       ((Pi.single i (1:ℝ) : Fin d → ℝ) k - (Pi.single j (1:ℝ) : Fin d → ℝ) k) *
@@ -95,6 +115,8 @@ private lemma expand_minus (a : Fin d → Fin d → ℝ) (i j : Fin d) :
   simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib,
     eval_quad a i, eval_bilin a i j, eval_bilin a j i, eval_quad a j]
 
+/-- If `i ≠ j`, then `∑ k : Fin d, ((Pi.single i (1:ℝ) : Fin d → ℝ) k + (Pi.single j (1:ℝ) : Fin d
+→ ℝ) k) ^ 2` equals `(2 : ℝ)`. -/
 private lemma sq_plus (i j : Fin d) (hij : i ≠ j) :
     ∑ k : Fin d, ((Pi.single i (1:ℝ) : Fin d → ℝ) k + (Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 =
     (2 : ℝ) := by
@@ -112,6 +134,8 @@ private lemma sq_plus (i j : Fin d) (hij : i ≠ j) :
     fun k => by ring]
   rw [sum_single_mul, Pi.single_apply, if_neg hij, mul_zero]
 
+/-- If `i ≠ j`, then `∑ k : Fin d, ((Pi.single i (1:ℝ) : Fin d → ℝ) k - (Pi.single j (1:ℝ) : Fin d
+→ ℝ) k) ^ 2` equals `(2 : ℝ)`. -/
 private lemma sq_minus (i j : Fin d) (hij : i ≠ j) :
     ∑ k : Fin d, ((Pi.single i (1:ℝ) : Fin d → ℝ) k - (Pi.single j (1:ℝ) : Fin d → ℝ) k) ^ 2 =
     (2 : ℝ) := by
@@ -282,6 +306,7 @@ theorem coeffForm_integrable (u v : WkpSpace volume Ω 2 1 ℝ) (i j : Fin d) :
     ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact abs_le_gen A i j x
   exact (hprod.bdd_mul hmeas hbnd).congr (ae_of_all _ fun x => by ring)
 
+/-- `coeffForm A` is symmetric in its last two arguments. -/
 theorem coeffForm_comm (u v : WkpSpace volume Ω 2 1 ℝ) : coeffForm A u v = coeffForm A v u := by
   simp only [coeffForm]
   rw [Finset.sum_comm]
@@ -290,6 +315,7 @@ theorem coeffForm_comm (u v : WkpSpace volume Ω 2 1 ℝ) : coeffForm A u v = co
   have h : A.a j i y = A.a i j y := A.symm j i y
   dsimp only; rw [h]; ring
 
+/-- `coeffForm` preserves addition in the second argument. -/
 theorem coeffForm_add_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
     coeffForm A u (v + w) = coeffForm A u v + coeffForm A u w := by
   unfold coeffForm
@@ -301,6 +327,7 @@ theorem coeffForm_add_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
   filter_upwards [Lp.coeFn_add (v.partialDerivLp i le_rfl) (w.partialDerivLp i le_rfl)] with y hy
   rw [hy, Pi.add_apply]; ring
 
+/-- `coeffForm A u (c • w)` equals `c * coeffForm A u w`. -/
 theorem coeffForm_smul_right (u : WkpSpace volume Ω 2 1 ℝ) (c : ℝ) (w : WkpSpace volume Ω 2 1 ℝ) :
     coeffForm A u (c • w) = c * coeffForm A u w := by
   unfold coeffForm
@@ -311,11 +338,13 @@ theorem coeffForm_smul_right (u : WkpSpace volume Ω 2 1 ℝ) (c : ℝ) (w : Wkp
   filter_upwards [Lp.coeFn_smul c (w.partialDerivLp i le_rfl)] with y hy
   rw [hy, Pi.smul_apply, smul_eq_mul]; ring
 
+/-- `coeffForm` preserves subtraction in the second argument. -/
 theorem coeffForm_sub_right (u v w : WkpSpace volume Ω 2 1 ℝ) :
     coeffForm A u (v - w) = coeffForm A u v - coeffForm A u w := by
   have hsub : v - w = v + (-1 : ℝ) • w := by rw [neg_one_smul]; abel
   rw [hsub, coeffForm_add_right A u v ((-1 : ℝ) • w), coeffForm_smul_right A u (-1) w]; ring
 
+/-- `@inner ℝ ℝ _ a a` equals `a ^ 2`. -/
 private lemma inner_eq_sq (a : ℝ) : @inner ℝ ℝ _ a a = a ^ 2 := by
   rw [Real.inner_apply, sq]
 

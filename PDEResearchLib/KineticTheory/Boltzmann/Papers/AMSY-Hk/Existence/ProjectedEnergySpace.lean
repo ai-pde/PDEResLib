@@ -10,8 +10,12 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "U[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
 open scoped PhaseReal
@@ -19,57 +23,69 @@ open scoped PhaseReal
 namespace ProjectedSpace
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `WeightedJet.realSubmodule s m₀ k`. -/
 scoped instance (priority := 3000) instProjectedRealNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedAddCommGroup (WeightedJet.realSubmodule s m₀ k) :=
   (WeightedJet.realSubmodule s m₀ k).normedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `realFiniteFourierSpace s m₀ k A`. -/
 scoped instance (priority := 3000) instProjectedFourierNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ)
     (A : Finset Λ) :
     NormedAddCommGroup (realFiniteFourierSpace s m₀ k A) :=
   (realFiniteFourierSpace s m₀ k A).normedAddCommGroup
 
+/-- The seminormed additive group structure on `WeightedJet.realSubmodule s m₀ k`. -/
 scoped instance (priority := 4000) instProjectedRealSemiNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     SeminormedAddCommGroup (WeightedJet.realSubmodule s m₀ k) :=
   (instProjectedRealNorm s m₀ k).toSeminormedAddCommGroup
 
+/-- The seminormed additive group structure on `realFiniteFourierSpace s m₀ k A`. -/
 scoped instance (priority := 4000) instProjectedFourierSemiNorm
     (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
     SeminormedAddCommGroup (realFiniteFourierSpace s m₀ k A) :=
   (instProjectedFourierNorm s m₀ k A).toSeminormedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `WeightedJet.realSubmodule s m₀ k`. -/
 scoped instance (priority := 3000) instProjectedRealScalar (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedSpace ℝ (WeightedJet.realSubmodule s m₀ k) :=
   (WeightedJet.realSubmoduleInnerProductSpace s m₀ k).toNormedSpace
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `realFiniteFourierSpace s m₀ k A`. -/
 scoped instance (priority := 3000) instProjectedFourierScalar (s : ℝ) (m₀ : ℝ≥0) (k : ℝ)
     (A : Finset Λ) :
     NormedSpace ℝ (realFiniteFourierSpace s m₀ k A) where
   toModule := Submodule.module (realFiniteFourierSpace s m₀ k A)
   norm_smul_le c x := (instProjectedRealScalar s m₀ k).norm_smul_le c x.val
 
+/-- The topology on `realFiniteFourierSpace s m₀ k A`. -/
 scoped instance (priority := 4000) instProjectedFourierTopology
     (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
     TopologicalSpace (realFiniteFourierSpace s m₀ k A) :=
   (instProjectedFourierNorm s m₀ k A).toMetricSpace.toPseudoMetricSpace.toUniformSpace
     |>.toTopologicalSpace
 
+/-- The real finite Fourier space is an additive commutative monoid under the inherited addition.
+-/
 scoped instance (priority := 4000) instProjectedFourierAdd
     (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
     AddCommMonoid (realFiniteFourierSpace s m₀ k A) :=
   (instProjectedFourierNorm s m₀ k A).toAddCommGroup.toAddCommMonoid
 
+/-- The additive commutative group structure on `WeightedJet.realSubmodule s m₀ k`. -/
 scoped instance (priority := 4000) instProjectedRealGroup (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     AddCommGroup (WeightedJet.realSubmodule s m₀ k) :=
   (instProjectedRealNorm s m₀ k).toAddCommGroup
 
+/-- The additive commutative group structure on `realFiniteFourierSpace s m₀ k A`. -/
 scoped instance (priority := 4000) instProjectedFourierGroup
     (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
     AddCommGroup (realFiniteFourierSpace s m₀ k A) :=
   (instProjectedFourierNorm s m₀ k A).toAddCommGroup
 
+/-- The module structure over `ℝ` on `realFiniteFourierSpace s m₀ k A`. -/
 scoped instance (priority := 4000) instProjectedFourierModule
     (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
     Module ℝ (realFiniteFourierSpace s m₀ k A) :=
@@ -100,6 +116,7 @@ def projectedEnergyInjection (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `projectedEnergyInjection m₀ k A` is injective. -/
 theorem projectedEnergyInjection_injective (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :
     Function.Injective (projectedEnergyInjection m₀ k A) := by
   intro u v h
@@ -113,6 +130,8 @@ set_option synthInstance.maxHeartbeats 150000 in
 abbrev ProjectedSchwartzTest (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ) :=
   {u : U[m₀, k, A] // ∃ ψ : Λ → S, HasSchwartzTopCoeffs u.val.val ψ ∧ ∀ n ∉ A, ψ n = 0}
 
+/-- Assume `Topology.IsEmbedding F`, `C ⊆ Set.range (F ∘ j)`, and `∀ x, F x ∈ closure C`. Then `j`
+has dense range. -/
 private theorem denseRange_of_ambient_mem_closure {X E J : Type*}
     [TopologicalSpace X] [TopologicalSpace E] {F : X → E}
     (hf : Topology.IsEmbedding F) (j : J → X) (C : Set E)
@@ -124,6 +143,8 @@ private theorem denseRange_of_ambient_mem_closure {X E J : Type*}
 
 set_option maxHeartbeats 3200000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `∀ n ∈ A, -n ∈ A`, then `(Subtype.val : ProjectedSchwartzTest m₀ k A → U[m₀, k, A])` has
+dense range. -/
 theorem denseRange_projectedSchwartzTest (m₀ : ℝ≥0) (k : ℝ) (A : Finset Λ)
     (hA : ∀ n ∈ A, -n ∈ A) :
     DenseRange (Subtype.val : ProjectedSchwartzTest m₀ k A → U[m₀, k, A]) := by
@@ -165,6 +186,9 @@ theorem weightedEnergyToRange_inner_eq_moments {m₀ : ℝ≥0} {k : ℝ}
   rw [inner_weightedEnergyToRange, h.inner_energy_eq_sum_moment f A ψ hv hψ₀, Complex.re_sum]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `s ≤ t`, `k ≤ l`, and `ψ` represents the top spatial Fourier coefficients of `u` by
+Schwartz functions. Then `ψ` represents the top spatial Fourier coefficients of
+`WeightedJet.inclusion hs hk u` by Schwartz functions. -/
 theorem hasSchwartzTopCoeffs_inclusion {s t k l : ℝ} {m₀ : ℝ≥0}
     (hs : s ≤ t) (hk : k ≤ l) {u : WeightedJet t m₀ l} {ψ : Λ → S}
     (hψ : HasSchwartzTopCoeffs u ψ) : HasSchwartzTopCoeffs (WeightedJet.inclusion hs hk u) ψ :=

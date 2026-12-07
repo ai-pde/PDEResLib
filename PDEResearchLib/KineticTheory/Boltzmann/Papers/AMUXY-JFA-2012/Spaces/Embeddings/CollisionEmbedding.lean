@@ -10,12 +10,19 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The derivative index set of spatial order at most two and velocity order zero. -/
 local notation "I" => derivativeOrders 2 0
+/-- Local notation for `(fun _ => ContinuousWeight.one ⊤ : PhaseWeight 3 3)`. -/
 local notation "wt" => (fun _ => ContinuousWeight.one ⊤ : PhaseWeight 3 3)
+/-- Local notation for `fun K => PhaseDissipationSpace K I wt`. -/
 local notation "W" => fun K => PhaseDissipationSpace K I wt
 
+/-- `‖phaseCollisionVector f (x, y)‖ₑ ^ 2` equals `‖(phaseCollisionVector f (x, y)).fst‖ₑ ^ 2 +
+‖(phaseCollisionVector f (x, y)).snd‖ₑ ^ 2`. -/
 private theorem enorm_collisionVector_sq_split (f : Phase → ℝ) (x : V) (y : Z) :
     ‖phaseCollisionVector f (x, y)‖ₑ ^ 2 =
       ‖(phaseCollisionVector f (x, y)).fst‖ₑ ^ 2 + ‖(phaseCollisionVector f (x, y)).snd‖ₑ ^ 2 := by
@@ -104,6 +111,8 @@ theorem phaseDissipation_eq_enorm_coordinates_sq {K : CollisionKernel 3} (u : W 
   rw [← ENNReal.ofReal_toReal u.finite_dissipation, h, ENNReal.ofReal_pow (norm_nonneg _),
     ofReal_norm]
 
+/-- On the core the velocity-slice energy is bounded almost everywhere by the phase dissipation
+times the derivative-count constant. -/
 private theorem sliceEnergy_ae_le_dissipation_of_core {K : CollisionKernel 3}
     {C : ℝ≥0∞}
     (hC : ∀ {f : Phase → ℝ}, ContDiff ℝ ∞ f → HasCompactSupport f →

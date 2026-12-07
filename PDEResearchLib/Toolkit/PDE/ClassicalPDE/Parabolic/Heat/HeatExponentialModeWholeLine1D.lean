@@ -46,6 +46,8 @@ theorem hasDerivAt_exp_mul (k x : ℝ) :
     rwa [mul_one] at this
   exact h.exp.congr_deriv (by ring)
 
+/-- The derivative of `(fun y : ℝ => Real.exp (k * y))` is given pointwise by `fun x => k *
+Real.exp (k * x)`. -/
 theorem deriv_exp_mul (k : ℝ) :
     deriv (fun y : ℝ => Real.exp (k * y)) = fun x => k * Real.exp (k * x) :=
   funext fun x => (hasDerivAt_exp_mul k x).deriv

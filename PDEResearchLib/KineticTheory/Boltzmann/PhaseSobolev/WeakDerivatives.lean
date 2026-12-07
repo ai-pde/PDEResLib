@@ -25,9 +25,13 @@ def phaseDirection {dx dv : ℕ} : Fin dx ⊕ Fin dv → PhaseSpace dx dv :=
 /-- A finite set of derivatives containing zero and the predecessors of
 its elements. Predecessor closure makes each derivative determined by order zero. -/
 structure PhaseDerivativeSet (dx dv : ℕ) where
+  /-- The admissible position-velocity derivative multi-indices. -/
   indices : Set (PhaseMultiIndex dx dv)
+  /-- The set of admissible multi-indices is finite. -/
   finite : indices.Finite
+  /-- `0` belongs to `indices`. -/
   zero_mem : 0 ∈ indices
+  /-- Every multi-index below an admissible multi-index is admissible. -/
   downward_closed : ∀ {a b : PhaseMultiIndex dx dv}, a ≤ b → b ∈ indices → a ∈ indices
 
 /-- An admissible derivative index. -/

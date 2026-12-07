@@ -62,6 +62,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-! ### The total cross-section and the marginals of the collision measure -/
@@ -75,6 +76,7 @@ section Marginals
 variable {J : CollisionKernel d} (hk : Measurable J.kin) (hb : Measurable J.ang)
 include hk hb
 
+/-- `fun x : Z => ENNReal.ofReal (J.B (x.1.1 - x.1.2) x.2)` is measurable. -/
 theorem measurable_collisionDensity :
     Measurable fun x : Z => ENNReal.ofReal (J.B (x.1.1 - x.1.2) x.2) :=
   (J.measurable_B_comp hk hb (by fun_prop) (by fun_prop)).ennreal_ofReal
@@ -89,6 +91,7 @@ theorem lintegral_collisionMeasure_eq_iterated {F : Z → ℝ≥0∞} (hF : Meas
     lintegral_prod _ hm.aemeasurable, lintegral_prod _ hm.lintegral_prod_right'.aemeasurable]
   rfl
 
+/-- `fun u : Vel d => ∫⁻ σ, ENNReal.ofReal (J.B u σ) ∂sphereMeasure d` is measurable. -/
 theorem measurable_lintegral_sphere_B :
     Measurable fun u : Vel d => ∫⁻ σ, ENNReal.ofReal (J.B u σ) ∂sphereMeasure d :=
   ((J.measurable_B_comp hk hb measurable_fst
@@ -177,16 +180,21 @@ end Marginals
 
 /-! ### Collision geometry and Gaussian ratios -/
 
+/-- If `‖σ‖ = 1`, then the norm of `v - postVel v vs σ` is bounded above by the norm of `v - vs`.
+-/
 theorem norm_sub_postVel_le (v vs : Vel d) {σ : Vel d} (hσ : ‖σ‖ = 1) :
     ‖v - postVel v vs σ‖ ≤ ‖v - vs‖ := by
   rw [norm_sub_rev, postVel_sub_self_eq_neg, norm_neg]
   exact norm_postVelStar_zero_le _ hσ
 
+/-- If `‖σ‖ = 1`, then the norm of `v - postVelStar v vs σ` is bounded above by the norm of `v -
+vs`. -/
 theorem norm_sub_postVelStar_le (v vs : Vel d) {σ : Vel d} (hσ : ‖σ‖ = 1) :
     ‖v - postVelStar v vs σ‖ ≤ ‖v - vs‖ := by
   rw [sub_postVelStar]
   exact norm_postVel_zero_le hσ
 
+/-- `stdMaxwellian d v` is bounded above by `1`. -/
 theorem stdMaxwellian_le_one (v : Vel d) : stdMaxwellian d v ≤ 1 := by
   rw [stdMaxwellian_def]
   have h₁ : (2 * Real.pi) ^ (-(d : ℝ) / 2) ≤ 1 :=
@@ -234,21 +242,25 @@ def boundedPartIntegrand (f : Vel d → ℂ) (x : Z) : ℂ :=
       (stdMaxwellian d (postVelStar x.1.1 x.1.2 x.2) : ℂ) * f (postVel x.1.1 x.1.2 x.2) -
       (stdMaxwellian d x.1.1 : ℂ) * f x.1.2)
 
+/-- `boundedPartIntegrand` preserves addition. -/
 theorem boundedPartIntegrand_add (f g : Vel d → ℂ) :
     boundedPartIntegrand (f + g) = boundedPartIntegrand f + boundedPartIntegrand g := by
   funext x
   simp only [boundedPartIntegrand, Pi.add_apply]
   ring
 
+/-- `boundedPartIntegrand` preserves scalar multiplication. -/
 theorem boundedPartIntegrand_smul (c : ℂ) (f : Vel d → ℂ) :
     boundedPartIntegrand (c • f) = c • boundedPartIntegrand f := by
   funext x
   simp only [boundedPartIntegrand, Pi.smul_apply, smul_eq_mul]
   ring
 
+/-- `stdMaxwellian d` is continuous. -/
 theorem continuous_stdMaxwellian : Continuous (stdMaxwellian d) :=
   continuous_maxwellian (ρ := 1) (u := 0) (θ := 1)
 
+/-- If `f` is measurable, then `boundedPartIntegrand f` is measurable. -/
 theorem measurable_boundedPartIntegrand {f : Vel d → ℂ} (hf : Measurable f) :
     Measurable (boundedPartIntegrand f) := by
   have hμ : Measurable fun w : Vel d => (stdMaxwellian d w : ℂ) :=
@@ -317,15 +329,20 @@ theorem enorm_boundedPartIntegrand_le {R : ℝ} (f : Vel d → ℂ) (x : Z)
     ← ENNReal.ofReal_add (by positivity) (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity)]
   exact ENNReal.ofReal_le_ofReal hbound
 
+/-- The extended norm of `conj z * w` equals `‖z‖ₑ * ‖w‖ₑ`. -/
 theorem enorm_conj_mul (z w : ℂ) : ‖conj z * w‖ₑ = ‖z‖ₑ * ‖w‖ₑ := by
   rw [enorm_mul, ← ofReal_norm, Complex.norm_conj, ofReal_norm]
 
 /-- A **bounded cutoff kernel**: measurable, vanishing for relative speeds above `R`, with
 finite total cross-section. `Φ₁ b₁` is one (`isBoundedCutoff_cutoffKernel`). -/
 structure IsBoundedCutoff (J : CollisionKernel d) (R : ℝ) : Prop where
+  /-- `J.kin` is measurable. -/
   measurable_kin : Measurable J.kin
+  /-- `J.ang` is measurable. -/
   measurable_ang : Measurable J.ang
+  /-- For every `r`, if `R` is strictly less than `r`, then `J.kin r` vanishes. -/
   kin_eq_zero : ∀ r, R < r → J.kin r = 0
+  /-- `totalCrossSection J` is finite. -/
   totalCrossSection_ne_top : totalCrossSection J ≠ ∞
 
 namespace IsBoundedCutoff
@@ -391,6 +408,8 @@ theorem lintegral_enorm_boundedPartIntegrand_mul_le {f φ : Vel d → ℂ} (hf :
         simp only [P]
         ring
 
+/-- `fun x => conj (boundedPartIntegrand (f : Vel d → ℂ) x) * φ x.1.1` is integrable with respect
+to `J.collisionMeasure`. -/
 theorem integrable_boundedPartPairing (f φ : GaussianVelocitySpace d) :
     Integrable (fun x => conj (boundedPartIntegrand (f : Vel d → ℂ) x) * φ x.1.1)
       J.collisionMeasure := by
@@ -410,6 +429,7 @@ end IsBoundedCutoff
 def boundedPartPairing (J : CollisionKernel d) (f φ : GaussianVelocitySpace d) : ℂ :=
   ∫ x, conj (boundedPartIntegrand (f : Vel d → ℂ) x) * φ x.1.1 ∂J.collisionMeasure
 
+/-- `boundedPartPairing` preserves scalar multiplication in the first argument. -/
 theorem boundedPartPairing_smul_left (J : CollisionKernel d) (c : ℂ)
     (f φ : GaussianVelocitySpace d) :
     boundedPartPairing J (c • f) φ = (starRingEnd ℂ) c • boundedPartPairing J f φ := by
@@ -421,6 +441,7 @@ theorem boundedPartPairing_smul_left (J : CollisionKernel d) (c : ℂ)
   simp only [Pi.smul_apply, smul_eq_mul, map_mul]
   ring
 
+/-- `boundedPartPairing` preserves scalar multiplication in the second argument. -/
 theorem boundedPartPairing_smul_right (J : CollisionKernel d) (c : ℂ)
     (f φ : GaussianVelocitySpace d) :
     boundedPartPairing J f (c • φ) = c • boundedPartPairing J f φ := by
@@ -436,6 +457,7 @@ namespace IsBoundedCutoff
 variable {J : CollisionKernel d} {R : ℝ} (hJ : IsBoundedCutoff J R)
 include hJ
 
+/-- `boundedPartPairing` preserves addition in the first argument. -/
 theorem boundedPartPairing_add_left (f g φ : GaussianVelocitySpace d) :
     boundedPartPairing J (f + g) φ = boundedPartPairing J f φ + boundedPartPairing J g φ := by
   unfold boundedPartPairing
@@ -447,6 +469,7 @@ theorem boundedPartPairing_add_left (f g φ : GaussianVelocitySpace d) :
   simp only [Pi.add_apply, map_add]
   ring
 
+/-- `boundedPartPairing` preserves addition in the second argument. -/
 theorem boundedPartPairing_add_right (f φ ψ : GaussianVelocitySpace d) :
     boundedPartPairing J f (φ + ψ) = boundedPartPairing J f φ + boundedPartPairing J f ψ := by
   unfold boundedPartPairing
@@ -456,6 +479,8 @@ theorem boundedPartPairing_add_right (f φ ψ : GaussianVelocitySpace d) :
   filter_upwards [ae_collisionMeasure_of_ae J (Lp.coeFn_add φ ψ)] with x hx
   rw [hx.1, Pi.add_apply, mul_add]
 
+/-- The norm of `boundedPartPairing J f φ` is bounded above by `3 * Real.exp (R ^ 2 / 2) *
+(totalCrossSection J).toReal * ‖f‖ * ‖φ‖`. -/
 theorem norm_boundedPartPairing_le (f φ : GaussianVelocitySpace d) :
     ‖boundedPartPairing J f φ‖ ≤
       3 * Real.exp (R ^ 2 / 2) * (totalCrossSection J).toReal * ‖f‖ * ‖φ‖ := by
@@ -496,6 +521,8 @@ def boundedPartOp (J : CollisionKernel d) :
     InnerProductSpace.continuousLinearMapOfBilin h.choose_spec.boundedPartSesq
   else 0
 
+/-- If `IsBoundedCutoff J R`, then `⟪boundedPartOp J f, φ⟫_ℂ` equals `boundedPartPairing J f φ`.
+-/
 theorem inner_boundedPartOp {J : CollisionKernel d} {R : ℝ} (hJ : IsBoundedCutoff J R)
     (f φ : GaussianVelocitySpace d) :
     ⟪boundedPartOp J f, φ⟫_ℂ = boundedPartPairing J f φ := by

@@ -19,6 +19,8 @@ namespace Torus
 
 variable {ι : Type*} [Fintype ι]
 
+/-- If `f` is continuous, then the $L^1$ seminorm of `f` for `vol ι` equals the nonnegative
+extended-real value of `(∫ x, |f x| ∂vol ι)`. -/
 theorem eLpNorm_one_eq {f : (ι → ℝ) → ℝ} (hc : Continuous f) :
     eLpNorm f 1 (vol ι) = ENNReal.ofReal (∫ x, |f x| ∂vol ι) := by
   have := eLpNorm_ofReal_eq hc (p := 1) le_rfl
@@ -75,6 +77,7 @@ theorem eLpNorm_fun_sum_le {δ : Type*} (s : Finset δ) {F : δ → (ι → ℝ)
   rw [this]
   exact eLpNorm_sum_le (fun j hj => (hF j hj).aestronglyMeasurable) hp
 
+/-- `∑ _k : Fin d, ENNReal.ofReal c` equals the nonnegative extended-real value of `d * c`. -/
 theorem sum_const_ofReal (d : ℕ) (c : ℝ) :
     ∑ _k : Fin d, ENNReal.ofReal c = ENNReal.ofReal (d * c) := by
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
@@ -92,6 +95,8 @@ theorem sum_fin_le_ofReal {m : ℕ} {f : Fin m → ℝ≥0∞} {c : ℝ} (_hc : 
     _ = ENNReal.ofReal (m * c) := by
         rw [ENNReal.ofReal_mul (Nat.cast_nonneg m), ENNReal.ofReal_natCast]
 
+/-- If `0 ≤ a`, then `ENNReal.ofReal a * ENNReal.ofReal b` equals the nonnegative extended-real
+value of `a * b`. -/
 theorem ofReal_mul_ofReal {a b : ℝ} (ha : 0 ≤ a) :
     ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (a * b) :=
   (ENNReal.ofReal_mul ha).symm

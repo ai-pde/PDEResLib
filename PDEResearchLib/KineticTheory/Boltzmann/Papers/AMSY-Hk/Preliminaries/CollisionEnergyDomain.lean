@@ -17,8 +17,10 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 
 variable {d : ℕ}
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
+/-- `fun ε => (K.angularTruncation ε).collisionMeasure` is antitone. -/
 private theorem collisionMeasure_cutoff_antitone (K : CollisionKernel d) :
     Antitone (fun ε => (K.angularTruncation ε).collisionMeasure) := by
   intro a b hab

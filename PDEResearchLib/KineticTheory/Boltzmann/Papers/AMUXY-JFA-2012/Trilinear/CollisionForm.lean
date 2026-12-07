@@ -13,6 +13,7 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- Angular limit of the symmetric weak pairing on smooth velocity fields. -/
@@ -23,9 +24,13 @@ def smoothCollisionPairing (K : CollisionKernel 3) (f g h : 𝓢(V, ℝ)) : ℝ 
 /-- A common limit along all simultaneous Schwartz approximations in the norm domain
 of Theorem 1.2. Existence of approximations prevents a vacuous limit condition. -/
 structure IsCollisionFormLimit (K : CollisionKernel 3) (f g h : V → ℝ) (p : ℝ) : Prop where
+  /-- There exists `F G H : ℕ → 𝓢(V, ℝ)` such that `IsSchwartzEnergyApproximation K f F` and
+  `IsSchwartzEnergyApproximation K g G` and `IsSchwartzEnergyApproximation K h H`. -/
   exists_approximation : ∃ F G H : ℕ → 𝓢(V, ℝ),
     IsSchwartzEnergyApproximation K f F ∧ IsSchwartzEnergyApproximation K g G ∧
     IsSchwartzEnergyApproximation K h H
+  /-- Along any three Schwartz energy approximations of the inputs, the smooth collision pairings
+  converge to `p`. -/
   tendsto_approximation :
     ∀ {F G H : ℕ → 𝓢(V, ℝ)}, IsSchwartzEnergyApproximation K f F →
       IsSchwartzEnergyApproximation K g G → IsSchwartzEnergyApproximation K h H →

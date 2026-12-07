@@ -12,8 +12,12 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
 
 open scoped PhaseReal
@@ -24,6 +28,7 @@ def projectRealVelocity (s w : ℝ) : H s w 2 →L[ℝ] Hᵣ s w := by
   letI : InnerProductSpace ℝ (H s w 2) := InnerProductSpace.rclikeToReal ℂ (H s w 2)
   exact (Hᵣ s w).orthogonalProjectionOnto
 
+/-- If `f.toDistribution.IsReal`, then `(projectRealVelocity s w f).val` equals `f`. -/
 theorem projectRealVelocity_val_of_isReal {s w : ℝ} {f : H s w 2}
     (hf : f.toDistribution.IsReal) : (projectRealVelocity s w f).val = f := by
   letI : InnerProductSpace ℝ (H s w 2) := InnerProductSpace.rclikeToReal ℂ (H s w 2)
@@ -47,6 +52,9 @@ abbrev lowerPhaseEnergyComponent {s k w : ℝ} {m₀ : ℝ≥0} (h : w ≤ deriv
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `w ≤ derivativeWeight m₀ k a` and `f.IsReal`, then the map `fun x =>
+((lowerRealPhaseComponent a h f) x).val.toDistribution` agrees with the map `fun x => (f.component
+a x).toDistribution` almost everywhere with respect to `volume`. -/
 theorem ae_lowerRealPhaseComponent {s k w : ℝ} {m₀ : ℝ≥0} (a : SpatialDerivative)
     (h : w ≤ derivativeWeight m₀ k a) {f : WeightedJet s m₀ k} (hf : f.IsReal) :
     (fun x => ((lowerRealPhaseComponent a h f) x).val.toDistribution) =ᵐ[volume]
@@ -97,6 +105,8 @@ theorem exists_bounded_real_background {s k : ℝ} {m₀ : ℝ≥0} :
 
 set_option maxHeartbeats 620000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The embedded background component admits an almost-everywhere pointwise bound by a uniform
+constant times the jet norm. -/
 private theorem exists_ae_bound_background_component {s k : ℝ} {m₀ : ℝ≥0} :
     let P := lowerPhaseEnergyComponent (s := s) (commonWeight_le m₀ k none)
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : WeightedJet s m₀ k, ∀ᵐ x : Position ∂volume,
@@ -118,6 +128,7 @@ private theorem exists_ae_bound_background_component {s k : ℝ} {m₀ : ℝ≥0
   exact ((R.le_opNorm _).trans (mul_le_mul_of_nonneg_left
     ((ContinuousMap.norm_coe_le_norm u x).trans hn) (norm_nonneg R))).trans_eq (by ring)
 
+/-- The continuous linear map into $L^∞$ induced by the uniformly bounded family. -/
 private def boundedLpCLM {E F X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace X] {μ : Measure X}
     (P : E →L[ℝ] Lp F 2 μ) {C : ℝ} (hC : 0 ≤ C)
@@ -149,6 +160,8 @@ private def boundedLpCLM {E F X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal hx)
 
+/-- If `0 ≤ C` and `∀ f, ∀ᵐ x ∂μ, ‖P f x‖ ≤ C * ‖f‖`, then `(boundedLpCLM P hC hb f : X → F)`
+agrees with `(P f : X → F)` almost everywhere with respect to `μ`. -/
 private theorem ae_boundedLpCLM {E F X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace X] {μ : Measure X}
     (P : E →L[ℝ] Lp F 2 μ) {C : ℝ} (hC : 0 ≤ C)
@@ -168,6 +181,9 @@ def boundedBackgroundComponent (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `f.IsReal`, then the map `fun x => (boundedBackgroundComponent s m₀ k f
+x).val.toDistribution` agrees with the map `fun x => (f.component none x).toDistribution` almost
+everywhere with respect to `volume`. -/
 theorem ae_boundedBackgroundComponent {s k : ℝ} {m₀ : ℝ≥0}
     {f : WeightedJet s m₀ k} (hf : f.IsReal) :
     (fun x => (boundedBackgroundComponent s m₀ k f x).val.toDistribution) =ᵐ[volume]
@@ -189,6 +205,9 @@ def lowerBackgroundComponent {s k d : ℝ} {m₀ : ℝ≥0} (h : d ≤ k - 2 * (
 
 set_option maxHeartbeats 570000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `d ≤ k - 2 * (m₀ : ℝ)` and `f.IsReal`, then the map `fun x => (lowerBackgroundComponent h f
+x).val.toDistribution` agrees with the map `fun x => (f.component none x).toDistribution` almost
+everywhere with respect to `volume`. -/
 theorem ae_lowerBackgroundComponent {s k d : ℝ} {m₀ : ℝ≥0} (h : d ≤ k - 2 * (m₀ : ℝ))
     {f : WeightedJet s m₀ k} (hf : f.IsReal) :
     (fun x => (lowerBackgroundComponent h f x).val.toDistribution) =ᵐ[volume]
@@ -204,6 +223,8 @@ theorem ae_lowerBackgroundComponent {s k d : ℝ} {m₀ : ℝ≥0} (h : d ≤ k 
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `d ≤ k - 2 * (m₀ : ℝ)`, then there exists `C > (0 : ℝ)` such that for every `f :
+WeightedJet s m₀ k`, the norm of `lowerBackgroundComponent h f` is bounded above by `C * ‖f‖`. -/
 private theorem exists_lowerBackgroundBound {k d : ℝ} {m₀ : ℝ≥0} (s : ℝ)
     (h : d ≤ k - 2 * (m₀ : ℝ)) :
     ∃ C > (0 : ℝ), ∀ f : WeightedJet s m₀ k, ‖lowerBackgroundComponent h f‖ ≤ C * ‖f‖ := by
@@ -214,11 +235,14 @@ private theorem exists_lowerBackgroundBound {k d : ℝ} {m₀ : ℝ≥0} (s : �
 def lowerBackgroundBound {k d : ℝ} {m₀ : ℝ≥0} (s : ℝ)
     (h : d ≤ k - 2 * (m₀ : ℝ)) : ℝ := Classical.choose (exists_lowerBackgroundBound s h)
 
+/-- If `d ≤ k - 2 * (m₀ : ℝ)`, then `lowerBackgroundBound s h` is positive. -/
 theorem lowerBackgroundBound_pos {k d : ℝ} {m₀ : ℝ≥0} (s : ℝ)
     (h : d ≤ k - 2 * (m₀ : ℝ)) : 0 < lowerBackgroundBound s h :=
   (Classical.choose_spec (exists_lowerBackgroundBound s h)).1
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `d ≤ k - 2 * (m₀ : ℝ)`, then the norm of `lowerBackgroundComponent h f` is bounded above by
+`lowerBackgroundBound s h * ‖f‖`. -/
 theorem lowerBackgroundComponent_norm_le {s k d : ℝ} {m₀ : ℝ≥0}
     (h : d ≤ k - 2 * (m₀ : ℝ)) (f : WeightedJet s m₀ k) :
     ‖lowerBackgroundComponent h f‖ ≤ lowerBackgroundBound s h * ‖f‖ :=

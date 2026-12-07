@@ -13,9 +13,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel 3 => Real.sqrt (stdMaxwellian 3 v)
 
+/-- Under the angular tail and kinetic power bounds, the nonisotropic energy is controlled by four
+times the linearized Dirichlet form plus a weighted velocity energy of order $γ+2s$. -/
 private theorem HasAngularTailBound.exists_nonIsotropicEnergy_le_dirichletForm_add_of_power
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0} (h : HasAngularTailBound K s C)
     (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : -3 < γ)

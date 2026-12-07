@@ -19,6 +19,7 @@ open NonCutoff
 
 variable {d : ℕ}
 
+/-- Local notation for `((Vel d × Vel d) × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => ((Vel d × Vel d) × sphere (0 : Vel d) 1)
 
 /-- The second component of the squared non-isotropic norm. -/
@@ -190,12 +191,14 @@ theorem exists_maxwellianDifferenceEnergy_regularizedPower_ge [NeZero d]
   · change Measurable fun p : Vel d × Vel d => (1 + ‖p.1 - p.2‖ ^ 2) ^ (γ / 2)
     fun_prop
 
+/-- If `Y ≤ B * W`, then `X + Y` is bounded above by `max 1 B * (X + W)`. -/
 private theorem add_le_max_mul_add {X Y W B : ℝ≥0∞} (h : Y ≤ B * W) :
     X + Y ≤ max 1 B * (X + W) := by
   rw [mul_add]
   exact add_le_add (by simpa only [one_mul] using mul_le_mul_left (le_max_left 1 B) X)
     (h.trans (mul_le_mul_left (le_max_right 1 B) W))
 
+/-- Assume `A ≠ 0`, `A ≠ ⊤`, and `A * W ≤ Y`. Then `W` is bounded above by `A⁻¹ * Y`. -/
 private theorem le_inv_mul_of_mul_le {A W Y : ℝ≥0∞}
     (hA : A ≠ 0) (ht : A ≠ ⊤) (h : A * W ≤ Y) : W ≤ A⁻¹ * Y := by
   simpa only [← mul_assoc, ENNReal.inv_mul_cancel hA ht, one_mul] using
@@ -240,6 +243,8 @@ theorem exists_hasAngularTailBound_and_local_lower_of_tendsto
   obtain ⟨U, hU⟩ := hup.exists_hasAngularTailBound hs
   exact ⟨U, hU, ε, hε.1, hεπ, 2 / Real.pi * c, by positivity, hlo⟩
 
+/-- The nonisotropic energies of the original and regularized power kernels are comparable under
+the nonnegative-speed hypotheses. -/
 private theorem exists_nonIsotropicEnergy_regularized_comparable_of_nonneg_speeds
     (K : CollisionKernel 3) {s γ b₀ : ℝ} (hs : 0 < s) (hs' : s < 1) (hγ : -3 < γ)
     (hb₀ : 0 < b₀) (hfwd : IsForwardSupported K) (hb : Measurable K.ang)

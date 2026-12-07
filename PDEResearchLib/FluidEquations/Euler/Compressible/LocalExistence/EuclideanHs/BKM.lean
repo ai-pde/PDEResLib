@@ -26,6 +26,8 @@ namespace FluidEquations.CompressibleEuler
 
 variable {n : ℕ} {s : ℝ}
 
+/-- If `0 < n` and `(n : ℝ) / 2 + 1 < s`, then there exists `(Tmax : ℝ≥0∞) (w : ℝ → 𝐇ᵣ[n, n + 1]
+s)` such that `Tmax` is positive and `IsMaximalSolution (eulerCoeff γ σc uc) hs U₀ Tmax w`. -/
 theorem isentropicEuler_exists_maximal (γ σc : ℝ) (uc : Fin n → ℝ) (hn : 0 < n)
     (hs : (n : ℝ) / 2 + 1 < s) (U₀ : 𝐇ᵣ[n, n + 1] s) :
     ∃ (Tmax : ℝ≥0∞) (w : ℝ → 𝐇ᵣ[n, n + 1] s),

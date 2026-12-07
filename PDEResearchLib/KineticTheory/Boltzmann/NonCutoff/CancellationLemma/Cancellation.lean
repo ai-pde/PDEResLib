@@ -105,6 +105,8 @@ def cancellationConst (d : ℕ) (γ : ℝ) (b : ℝ → ℝ) : ℝ :=
   UnitSphereArea.unitSphereArea (d - 1) *
     ∫ θ in Ioc 0 (π / 2), sin θ ^ (d - 2) * (cos (θ / 2) ^ (-(γ + d)) - 1) * b (cos θ)
 
+/-- `cancellationIntegrand d B r θ` equals `cancellationGain d B r θ - cancellationLoss d B r θ`.
+-/
 theorem cancellationIntegrand_eq_sub (d : ℕ) (B : ℝ → ℝ → ℝ) (r θ : ℝ) :
     cancellationIntegrand d B r θ = cancellationGain d B r θ - cancellationLoss d B r θ := by
   simp only [cancellationIntegrand, cancellationGain, cancellationLoss]
@@ -112,25 +114,30 @@ theorem cancellationIntegrand_eq_sub (d : ℕ) (B : ℝ → ℝ → ℝ) (r θ :
 
 variable {B : ℝ → ℝ → ℝ} {ε : ℝ}
 
+/-- If `uncurry B` is measurable, then `uncurry (angularTruncation B ε)` is measurable. -/
 theorem measurable_angularTruncation (hB : Measurable (uncurry B)) (ε : ℝ) :
     Measurable (uncurry (angularTruncation B ε)) :=
   Measurable.ite (measurableSet_lt measurable_const (continuous_arccos.measurable.comp
     measurable_snd)) hB measurable_const
 
+/-- If `uncurry B` is measurable, then `uncurry (cancellationLoss d B)` is measurable. -/
 theorem measurable_cancellationLoss (hB : Measurable (uncurry B)) :
     Measurable (uncurry (cancellationLoss d B)) :=
   (continuous_sin.measurable.comp measurable_snd).pow_const _ |>.mul
     (hB.comp (measurable_fst.prodMk (continuous_cos.measurable.comp measurable_snd)))
 
+/-- `fun p : ℝ × ℝ => cos (p.2 / 2)` is measurable. -/
 private theorem measurable_cos_half : Measurable fun p : ℝ × ℝ => cos (p.2 / 2) :=
   continuous_cos.measurable.comp (measurable_snd.div_const 2)
 
+/-- If `uncurry B` is measurable, then `uncurry (cancellationGain d B)` is measurable. -/
 theorem measurable_cancellationGain (hB : Measurable (uncurry B)) :
     Measurable (uncurry (cancellationGain d B)) :=
   (continuous_sin.measurable.comp measurable_snd).pow_const _ |>.mul
     ((measurable_cos_half.inv.pow_const _).mul (hB.comp ((measurable_fst.div
       measurable_cos_half).prodMk (continuous_cos.measurable.comp measurable_snd))))
 
+/-- If `uncurry B` is measurable, then `uncurry (cancellationIntegrand d B)` is measurable. -/
 theorem measurable_cancellationIntegrand (hB : Measurable (uncurry B)) :
     Measurable (uncurry (cancellationIntegrand d B)) := by
   have h : uncurry (cancellationIntegrand d B) =
@@ -148,6 +155,7 @@ private def gainFun (d : ℕ) (B : ℝ → ℝ → ℝ) (ε r t : ℝ) : ℝ :=
   (Ioi (1 / √2)).indicator
     (fun t => 2 ^ (d - 1) / t ^ 2 * angularTruncation B ε (r / t) (2 * t ^ 2 - 1)) t
 
+/-- If `uncurry B` is measurable, then `uncurry (gainFun d B ε)` is measurable. -/
 private theorem measurable_gainFun (hB : Measurable (uncurry B)) (ε : ℝ) :
     Measurable (uncurry (gainFun d B ε)) := by
   have h : uncurry (gainFun d B ε) = (univ ×ˢ Ioi (1 / √2)).indicator (fun p : ℝ × ℝ =>
@@ -165,19 +173,23 @@ private theorem measurable_gainFun (hB : Measurable (uncurry B)) (ε : ℝ) :
   exact measurableSet_lt measurable_const (continuous_arccos.measurable.comp
     ((measurable_const.mul (measurable_snd.pow_const 2)).sub measurable_const))
 
+/-- If `uncurry B` is measurable, then `angularTruncation B ε r` is measurable. -/
 private theorem measurable_angularTruncation_apply (hB : Measurable (uncurry B)) (ε r : ℝ) :
     Measurable (angularTruncation B ε r) :=
   (measurable_angularTruncation hB ε).of_uncurry_left
 
+/-- If `uncurry B` is measurable, then `gainFun d B ε r` is measurable. -/
 private theorem measurable_gainFun_apply (hB : Measurable (uncurry B)) (ε r : ℝ) :
     Measurable (gainFun d B ε r) :=
   (measurable_gainFun hB ε).of_uncurry_left
 
+/-- If `2 ≤ d`, then `UnitSphereArea.unitSphereArea (d - 1)` is positive. -/
 private theorem unitSphereArea_pos (hd : 2 ≤ d) : 0 < UnitSphereArea.unitSphereArea (d - 1) := by
   rw [UnitSphereArea.unitSphereArea_eq _ (by omega)]
   exact div_pos (mul_pos two_pos (rpow_pos_of_pos pi_pos _)) (Gamma_pos_of_pos
     (div_pos (Nat.cast_pos.2 (by omega)) two_pos))
 
+/-- `fun σ : sphere (0 : Vel d) 1 => ⟪e, (σ : Vel d)⟫` is measurable. -/
 private theorem measurable_inner_sphere (e : Vel d) :
     Measurable fun σ : sphere (0 : Vel d) 1 => ⟪e, (σ : Vel d)⟫ :=
   (continuous_const.inner continuous_subtype_val).measurable
@@ -220,6 +232,8 @@ private theorem integrable_sphere_comp_inner_iff (hd : 2 ≤ d) {e : Vel d} (he 
   exact ⟨fun h => ENNReal.lt_top_of_mul_ne_top_right h.ne hc,
     fun h => ENNReal.mul_lt_top ENNReal.ofReal_lt_top h⟩
 
+/-- If `t` is measurable, then `t.indicator g` is integrable on `s` if and only if `g` is
+integrable on `s ∩ t`. -/
 private theorem integrableOn_indicator_iff' {s t : Set ℝ} (ht : MeasurableSet t) (g : ℝ → ℝ) :
     IntegrableOn (t.indicator g) s ↔ IntegrableOn g (s ∩ t) := by
   rw [IntegrableOn, integrable_indicator_iff ht, IntegrableOn, Measure.restrict_restrict ht,
@@ -239,6 +253,7 @@ private theorem sin_pow_mul_angularTruncation (hfwd : ∀ r t, t < 0 → B r t =
       simp [indicator, h1, h2, hfwd _ _ this]
   · simp [indicator, h1]
 
+/-- If `0 ≤ ε`, then `Ioo 0 π ∩ Ioc ε (π / 2)` equals `Ioc ε (π / 2)`. -/
 private theorem Ioo_inter_Ioc (hε : 0 ≤ ε) : Ioo 0 π ∩ Ioc ε (π / 2) = Ioc ε (π / 2) :=
   inter_eq_right.2 fun θ hθ => ⟨by linarith [hθ.1], by linarith [hθ.2, pi_pos]⟩
 
@@ -252,6 +267,10 @@ private theorem integral_angularTruncation (hd : 2 ≤ d) {e : Vel d} (he : ‖e
     fun θ hθ => sin_pow_mul_angularTruncation hfwd hε r hθ, setIntegral_indicator
     measurableSet_Ioc, Ioo_inter_Ioc hε]
 
+/-- Assume `2 ≤ d`, `‖e‖ = 1`, `uncurry B` is measurable, `∀ r t, t < 0 → B r t = 0`, and `0 ≤ ε`.
+Then `(fun σ : sphere (0 : Vel d) 1 => angularTruncation B ε r ⟪e, (σ : Vel d)⟫)` is integrable
+with respect to `sphereMeasure d` if and only if `cancellationLoss d B r` is integrable on `Ioc ε
+(π / 2)`. -/
 private theorem integrable_angularTruncation_iff (hd : 2 ≤ d) {e : Vel d} (he : ‖e‖ = 1)
     (hB : Measurable (uncurry B)) (hfwd : ∀ r t, t < 0 → B r t = 0) (hε : 0 ≤ ε) (r : ℝ) :
     Integrable (fun σ : sphere (0 : Vel d) 1 => angularTruncation B ε r ⟪e, (σ : Vel d)⟫)
@@ -290,6 +309,8 @@ private theorem sin_pow_mul_gainFun (hd : 2 ≤ d) (r : ℝ) {φ : ℝ} (hφ : �
   · rw [indicator_of_notMem (show cos φ ∉ Ioi (1 / √2) from fun hm => h (hkey.1 hm)),
       indicator_of_notMem (show φ ∉ Ioo (ε / 2) (π / 4) from fun hm => h hm.2), mul_zero]
 
+/-- `(Ioo (ε / 2) (π / 4)).indicator (fun φ => 2 * g (2 * φ))` is given pointwise by `fun φ => 2 *
+(Ioo ε (π / 2)).indicator g (2 * φ)`. -/
 private theorem indicator_two_mul (g : ℝ → ℝ) (ε : ℝ) :
     (Ioo (ε / 2) (π / 4)).indicator (fun φ => 2 * g (2 * φ)) =
       fun φ => 2 * (Ioo ε (π / 2)).indicator g (2 * φ) := by
@@ -300,6 +321,7 @@ private theorem indicator_two_mul (g : ℝ → ℝ) (ε : ℝ) :
   simp only [indicator_apply, hiff]
   split_ifs <;> simp
 
+/-- If `0 ≤ ε`, then `Ioo 0 π ∩ Ioo (ε / 2) (π / 4)` equals `Ioo (ε / 2) (π / 4)`. -/
 private theorem Ioo_inter_Ioo_half (hε : 0 ≤ ε) :
     Ioo 0 π ∩ Ioo (ε / 2) (π / 4) = Ioo (ε / 2) (π / 4) :=
   inter_eq_right.2 fun θ hθ => ⟨by linarith [hθ.1], by linarith [hθ.2, pi_pos]⟩
@@ -320,6 +342,9 @@ private theorem integral_gainFun (hd : 2 ≤ d) {e : Vel d} (he : ‖e‖ = 1)
   simp only [smul_eq_mul, abs_inv, abs_two]
   ring
 
+/-- Assume `2 ≤ d`, `‖e‖ = 1`, `uncurry B` is measurable, and `0 ≤ ε`. Then `(fun σ : sphere (0 :
+Vel d) 1 => gainFun d B ε r ⟪e, (σ : Vel d)⟫)` is integrable with respect to `sphereMeasure d` if
+and only if `cancellationGain d B r` is integrable on `Ioc ε (π / 2)`. -/
 private theorem integrable_gainFun_iff (hd : 2 ≤ d) {e : Vel d} (he : ‖e‖ = 1)
     (hB : Measurable (uncurry B)) (hε : 0 ≤ ε) (r : ℝ) :
     Integrable (fun σ : sphere (0 : Vel d) 1 => gainFun d B ε r ⟪e, (σ : Vel d)⟫)
@@ -334,6 +359,8 @@ private theorem integrable_gainFun_iff (hd : 2 ≤ d) {e : Vel d} (he : ‖e‖ 
 
 /-! ### The change of variables `v ↦ v'` in the gain term -/
 
+/-- Assume `uncurry B` is measurable, `g₁` is measurable, and `g₂` is measurable. Then the map
+`fun p => angularTruncation B ε (g₁ p) (g₂ p)` is measurable. -/
 private theorem measurable_angularTruncation_comp {α : Type*} [MeasurableSpace α]
     (hB : Measurable (uncurry B)) (ε : ℝ) {g₁ g₂ : α → ℝ} (h₁ : Measurable g₁)
     (h₂ : Measurable g₂) : Measurable fun p => angularTruncation B ε (g₁ p) (g₂ p) := by
@@ -341,31 +368,41 @@ private theorem measurable_angularTruncation_comp {α : Type*} [MeasurableSpace 
   exact Measurable.ite (measurableSet_lt measurable_const (continuous_arccos.measurable.comp h₂))
     (hB.comp (h₁.prodMk h₂)) measurable_const
 
+/-- Assume `uncurry B` is measurable, `g₁` is measurable, and `g₂` is measurable. Then the map
+`fun p => gainFun d B ε (g₁ p) (g₂ p)` is measurable. -/
 private theorem measurable_gainFun_comp {α : Type*} [MeasurableSpace α]
     (hB : Measurable (uncurry B)) (ε : ℝ) {g₁ g₂ : α → ℝ} (h₁ : Measurable g₁)
     (h₂ : Measurable g₂) : Measurable fun p => gainFun d B ε (g₁ p) (g₂ p) :=
   (measurable_gainFun hB ε).comp (h₁.prodMk h₂)
 
+/-- `fun p : Vel d × α => ‖p.1 - vs‖` is measurable. -/
 private theorem measurable_norm_sub_fst (vs : Vel d) {α : Type*} [MeasurableSpace α] :
     Measurable fun p : Vel d × α => ‖p.1 - vs‖ :=
   (measurable_fst.sub_const vs).norm
 
+/-- `fun p : Vel d × sphere (0 : Vel d) 1 => ⟪p.1 - vs, (p.2 : Vel d)⟫ / ‖p.1 - vs‖` is
+measurable. -/
 private theorem measurable_cosAngle (vs : Vel d) :
     Measurable fun p : Vel d × sphere (0 : Vel d) 1 =>
       ⟪p.1 - vs, (p.2 : Vel d)⟫ / ‖p.1 - vs‖ :=
   ((by fun_prop : Continuous fun p : Vel d × sphere (0 : Vel d) 1 =>
     ⟪p.1 - vs, (p.2 : Vel d)⟫).measurable).div (measurable_norm_sub_fst vs)
 
+/-- `fun p : Vel d × sphere (0 : Vel d) 1 => postVel p.1 vs p.2` is measurable. -/
 private theorem measurable_postVel (vs : Vel d) :
     Measurable fun p : Vel d × sphere (0 : Vel d) 1 => postVel p.1 vs p.2 := by
   simp only [postVel]
   exact (by fun_prop : Continuous fun p : Vel d × sphere (0 : Vel d) 1 =>
     (1 / 2 : ℝ) • (p.1 + vs) + (‖p.1 - vs‖ / 2) • (p.2 : Vel d)).measurable
 
+/-- If `2 ≤ d`, then for almost every `v` with respect to `(volume : Measure (Vel d))`, `v`
+differs from `vs`. -/
 private theorem ae_ne (hd : 2 ≤ d) (vs : Vel d) : ∀ᵐ v ∂(volume : Measure (Vel d)), v ≠ vs := by
   obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by omega⟩
   exact ae_iff.2 (by simp [measure_singleton])
 
+/-- If `σ ≠ 0`, then for almost every `v` with respect to `(volume : Measure (Vel d))`, `⟪v - vs,
+σ⟫` is nonzero. -/
 private theorem ae_inner_sub_ne_zero (vs : Vel d) {σ : Vel d} (hσ : σ ≠ 0) :
     ∀ᵐ v ∂(volume : Measure (Vel d)), ⟪v - vs, σ⟫ ≠ 0 := by
   have h0 : volume ((ℝ ∙ σ)ᗮ : Set (Vel d)) = 0 :=
@@ -395,11 +432,13 @@ private theorem angularTruncation_mul_ae_eq_indicator (hfwd : ∀ r t, t < 0 →
       hfwd _ _ hc]
     simp
 
+/-- `{v : Vel d | 0 < ⟪v - vs, σ⟫}` is measurable. -/
 private theorem measurableSet_inner_sub_pos (vs σ : Vel d) :
     MeasurableSet {v : Vel d | 0 < ⟪v - vs, σ⟫} :=
   measurableSet_lt measurable_const
     ((continuous_id.sub continuous_const).inner continuous_const).measurable
 
+/-- `{v : Vel d | 1 / √2 < ⟪v - vs, σ⟫ / ‖v - vs‖}` is measurable. -/
 private theorem measurableSet_cosAngle_gt (vs σ : Vel d) :
     MeasurableSet {v : Vel d | 1 / √2 < ⟪v - vs, σ⟫ / ‖v - vs‖} :=
   measurableSet_lt measurable_const
@@ -422,6 +461,9 @@ private theorem integral_angularTruncation_mul_postVel (hfwd : ∀ r t, t < 0 �
   simp only [gainFun, indicator, mem_setOf_eq, mem_Ioi]
   split_ifs <;> ring
 
+/-- If `∀ r t, t < 0 → B r t = 0` and `‖σ‖ = 1`, then `∫⁻ v, ‖angularTruncation B ε ‖v - vs‖ (⟪v -
+vs, σ⟫ / ‖v - vs‖) * F (postVel v vs σ)‖ₑ` is the integral `∫⁻ v, ‖gainFun d B ε ‖v - vs‖ (⟪v -
+vs, σ⟫ / ‖v - vs‖) * F v‖ₑ`. -/
 private theorem lintegral_angularTruncation_mul_postVel (hfwd : ∀ r t, t < 0 → B r t = 0)
     (vs : Vel d) {σ : Vel d} (hσ : ‖σ‖ = 1) (F : Vel d → ℝ) :
     ∫⁻ v, ‖angularTruncation B ε ‖v - vs‖ (⟪v - vs, σ⟫ / ‖v - vs‖) * F (postVel v vs σ)‖ₑ =
@@ -474,10 +516,13 @@ private theorem integrable_gain_iff_gainFun (hB : Measurable (uncurry B))
 
 /-! ### Transfer of integrability between the `(v, σ)` and `(v, θ)` variables -/
 
+/-- `⟪v - vs, σ⟫ / ‖v - vs‖` equals `⟪‖v - vs‖⁻¹ • (v - vs), σ⟫`. -/
 private theorem cosAngle_eq_inner {v vs : Vel d} (σ : Vel d) :
     ⟪v - vs, σ⟫ / ‖v - vs‖ = ⟪‖v - vs‖⁻¹ • (v - vs), σ⟫ := by
   rw [real_inner_smul_left, div_eq_inv_mul]
 
+/-- Integrability of the rotationally reduced collision integrand is equivalent to integrability
+of the corresponding velocity and scattering-cosine integral. -/
 private theorem integrable_prod_sphere_iff (hd : 2 ≤ d) {G K : ℝ → ℝ → ℝ}
     (hG : Measurable (uncurry G)) (hK : Measurable (uncurry K)) {s : Set ℝ}
     (hint : ∀ r (e : Vel d), ‖e‖ = 1 → (Integrable (fun σ : sphere (0 : Vel d) 1 =>
@@ -524,11 +569,14 @@ private theorem integrable_prod_sphere_iff (hd : 2 ≤ d) {G K : ℝ → ℝ →
     filter_upwards [ae_ne hd vs] with v hv
     exact (key v hv).2
 
+/-- The norm of `angularTruncation B ε r t` equals `angularTruncation (fun r t => |B r t|) ε r t`.
+-/
 private theorem norm_angularTruncation (r t : ℝ) :
     ‖angularTruncation B ε r t‖ = angularTruncation (fun r t => |B r t|) ε r t := by
   simp only [angularTruncation]
   split_ifs <;> simp
 
+/-- The norm of `gainFun d B ε r t` equals `gainFun d (fun r t => |B r t|) ε r t`. -/
 private theorem norm_gainFun (r t : ℝ) :
     ‖gainFun d B ε r t‖ = gainFun d (fun r t => |B r t|) ε r t := by
   simp only [gainFun, indicator, mem_Ioi]
@@ -536,10 +584,12 @@ private theorem norm_gainFun (r t : ℝ) :
   · rw [norm_mul, norm_angularTruncation, Real.norm_of_nonneg (by positivity)]
   · simp
 
+/-- If `uncurry B` is measurable, then `uncurry fun r t => |B r t|` is measurable. -/
 private theorem abs_measurable (hB : Measurable (uncurry B)) :
     Measurable (uncurry fun r t => |B r t|) :=
   continuous_abs.measurable.comp hB
 
+/-- If `0 ≤ ε` and `θ ∈ Ioc ε (π / 2)`, then `sin θ ^ (d - 2)` is nonnegative. -/
 private theorem sin_pow_nonneg_of_mem {θ : ℝ} (hε : 0 ≤ ε) (hθ : θ ∈ Ioc ε (π / 2)) :
     0 ≤ sin θ ^ (d - 2) :=
   pow_nonneg (sin_nonneg_of_nonneg_of_le_pi (by linarith [hθ.1]) (by linarith [hθ.2, pi_pos])) _
@@ -811,8 +861,10 @@ theorem tendsto_integral_angularTruncation_postVel_sub (hd : 2 ≤ d)
 
 /-! ### The form at fixed `v` (change `v⋆ ↦ v⋆'`) -/
 
+/-- `v - ((2 : ℝ) • v - x)` equals `x - v`. -/
 private theorem sub_two_smul_sub (v x : Vel d) : v - ((2 : ℝ) • v - x) = x - v := by module
 
+/-- `postVelStar v ((2 : ℝ) • v - x) σ` equals `(2 : ℝ) • v - postVel x v σ`. -/
 private theorem postVelStar_two_smul_sub (v x σ : Vel d) :
     postVelStar v ((2 : ℝ) • v - x) σ = (2 : ℝ) • v - postVel x v σ := by
   simp only [postVelStar, postVel, sub_two_smul_sub]
@@ -829,11 +881,14 @@ private theorem integral_angularTruncation_postVelStar_sub_eq_reflect (f : Vel d
   rw [← integral_sub_left_eq_self _ volume ((2 : ℝ) • v)]
   simp only [sub_two_smul_sub, postVelStar_two_smul_sub]
 
+/-- `∫ vs, f vs * K ‖v - vs‖` is the integral `∫ x, f ((2 : ℝ) • v - x) * K ‖x - v‖`. -/
 private theorem integral_mul_reflect (f : Vel d → ℝ) (K : ℝ → ℝ) (v : Vel d) :
     ∫ vs, f vs * K ‖v - vs‖ = ∫ x, f ((2 : ℝ) • v - x) * K ‖x - v‖ := by
   rw [← integral_sub_left_eq_self _ volume ((2 : ℝ) • v)]
   simp only [sub_two_smul_sub]
 
+/-- If `F` is integrable with respect to `volume.prod μ`, then `fun p => F ((2 : ℝ) • v - p.1,
+p.2)` is integrable with respect to `volume.prod μ`. -/
 private theorem integrable_comp_reflect {α : Type*} [MeasurableSpace α] {μ : Measure α}
     [SFinite μ] (v : Vel d) {F : Vel d × α → ℝ} (hF : Integrable F (volume.prod μ)) :
     Integrable (fun p => F ((2 : ℝ) • v - p.1, p.2)) (volume.prod μ) :=
@@ -915,12 +970,15 @@ theorem cancellationConst_nonneg {γ : ℝ} (hγ : -(d : ℝ) ≤ γ) {b : ℝ �
 
 /-! ### Kernels with quadratic growth (ADVW Corollary 2(1)) -/
 
+/-- `(1 + ‖v - vs‖) ^ 2` is bounded above by `(1 + ‖v‖) ^ 2 * (1 + ‖vs‖) ^ 2`. -/
 private theorem one_add_norm_sub_sq_le (v vs : Vel d) :
     (1 + ‖v - vs‖) ^ 2 ≤ (1 + ‖v‖) ^ 2 * (1 + ‖vs‖) ^ 2 := by
   rw [← mul_pow]
   refine pow_le_pow_left₀ (by positivity) ?_ 2
   nlinarith [norm_sub_le v vs, norm_nonneg v, norm_nonneg vs]
 
+/-- If `fun v => f v * (1 + ‖v‖) ^ 2` is integrable, then `fun v => |f v| * (1 + ‖v‖) ^ 2` is
+integrable. -/
 private theorem integrable_abs_mul_sq {f : Vel d → ℝ}
     (hf2 : Integrable fun v => f v * (1 + ‖v‖) ^ 2) :
     Integrable fun v => |f v| * (1 + ‖v‖) ^ 2 :=

@@ -95,6 +95,7 @@ section Cube
 def basisList {j : ℕ} (i : Fin j → Fin 3) : List R3 :=
   List.ofFn fun l => EuclideanSpace.single (i l) (1 : ℝ)
 
+/-- If `∀ v ∈ l, ‖v‖ ≤ 1`, then the norm of `l.get k` is bounded above by `1`. -/
 theorem norm_list_get_le_one {l : List R3} (hl : ∀ v ∈ l, ‖v‖ ≤ 1) (k : Fin l.length) :
     ‖l.get k‖ ≤ 1 :=
   hl _ (List.get_mem l k)
@@ -110,6 +111,7 @@ theorem norm_iteratedFDeriv_apply_le {W : R3 → St5} {n : ℕ} {v : Fin n → R
         exact Finset.prod_le_one (fun k _ => norm_nonneg _) fun k _ => hv k
     _ = _ := mul_one _
 
+/-- The norm of `(EuclideanSpace.single a (1 : ℝ) : R3)` is bounded above by `1`. -/
 theorem norm_single_le_one (a : Fin 3) : ‖(EuclideanSpace.single a (1 : ℝ) : R3)‖ ≤ 1 := by
   simp
 

@@ -60,10 +60,12 @@ def IsWeakEigenpair [Fact (1 ≤ p)] (lam : ℝ) (u : WkpZero volume Ω p 1 ℝ)
   ∀ φ : WkpZero volume Ω p 1 ℝ,
     ∫ x in Ω, pFlux u.1 φ.1 x = lam * ∫ x in Ω, pSource u.1 φ.1 x
 
+/-- `gradSq u x` is nonnegative. -/
 theorem gradSq_nonneg (u : WkpSpace volume Ω p 1 ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     0 ≤ gradSq u x :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- `gradNorm u x` is nonnegative. -/
 theorem gradNorm_nonneg (u : WkpSpace volume Ω p 1 ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     0 ≤ gradNorm u x :=
   Real.sqrt_nonneg _
@@ -173,11 +175,15 @@ theorem memLp_pd (u : WkpSpace volume Ω p 1 ℝ) (i : Fin d) :
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
   u.memWkp.memLp_weakPartialDeriv (by simp)
 
+/-- `weakPartialDerivSingle volume Ω i u` is almost everywhere strongly measurable with respect to
+`volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))`. -/
 theorem aestronglyMeasurable_pd (u : WkpSpace volume Ω p 1 ℝ) (i : Fin d) :
     AEStronglyMeasurable (weakPartialDerivSingle volume Ω i u)
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
   (memLp_pd u i).1
 
+/-- `gradNorm u` is almost everywhere strongly measurable with respect to `volume.restrict (Ω :
+Set (EuclideanSpace ℝ (Fin d)))`. -/
 theorem aestronglyMeasurable_gradNorm (u : WkpSpace volume Ω p 1 ℝ) :
     AEStronglyMeasurable (gradNorm u) (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
   unfold gradNorm gradSq

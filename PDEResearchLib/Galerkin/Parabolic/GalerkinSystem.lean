@@ -27,14 +27,19 @@ namespace Basis
 
 variable {G : GelfandTriple V H} (B : Basis G)
 
+/-- A continuous linear functional evaluates a Galerkin sum by pairing the coefficients with its
+values on the basis. -/
 theorem clm_approx (ℓ : StrongDual ℝ V) {m : ℕ} (d : Fin m → ℝ) :
     ℓ (B.approx d) = ∑ j, d j * ℓ (B.w j) := by
   simp [approx, map_sum, map_smul]
 
+/-- Evaluating a bilinear form on a Galerkin sum in its first argument expands that argument in
+the basis. -/
 theorem form_approx_left (L : V →L[ℝ] V →L[ℝ] ℝ) {m : ℕ} (d : Fin m → ℝ) (v : V) :
     L (B.approx d) v = ∑ j, d j * L (B.w j) v := by
   simp [approx, map_sum, map_smul]
 
+/-- Continuous coefficient paths give a continuous Galerkin approximation in the energy space. -/
 theorem continuous_approx {m : ℕ} {y : ℝ → Fin m → ℝ} (hy : Continuous y) :
     Continuous fun t => B.approx (y t) := by
   unfold approx

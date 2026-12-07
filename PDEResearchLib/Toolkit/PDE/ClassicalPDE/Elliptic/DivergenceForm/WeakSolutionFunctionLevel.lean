@@ -27,6 +27,7 @@ namespace Elliptic.Fn
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- `φ ∈ C_c^∞(Ω)`: smooth, compactly supported, with support inside `Ω`. -/
@@ -40,8 +41,13 @@ noncomputable def pderiv (i : Fin d) (φ : E → ℝ) (x : E) : ℝ :=
 /-- `u ∈ H¹(Ω)` with weak gradient `p = (p₁, …, p_d)`: `u ∈ L²(Ω)`, `pᵢ ∈ L²(Ω)`, and
 `∫_Ω u ∂ᵢφ = −∫_Ω pᵢ φ` for all `φ ∈ C_c^∞(Ω)`. -/
 structure IsH1 (Ω : Set E) (u : E → ℝ) (p : E → Fin d → ℝ) : Prop where
+  /-- `u` belongs to $L^2$ with respect to `volume.restrict Ω`. -/
   memLp : MemLp u 2 (volume.restrict Ω)
+  /-- For every `i`, the map `fun x => p x i` belongs to $L^2$ with respect to `volume.restrict
+  Ω`. -/
   grad_memLp : ∀ i, MemLp (fun x => p x i) 2 (volume.restrict Ω)
+  /-- For every `(i : Fin d) (φ : E → ℝ)`, if `IsTestFunction Ω φ`, then `∫ x in Ω, u x * pderiv i
+  φ x` equals `-∫ x in Ω, p x i * φ x`. -/
   weak_deriv : ∀ (i : Fin d) (φ : E → ℝ), IsTestFunction Ω φ →
     ∫ x in Ω, u x * pderiv i φ x = -∫ x in Ω, p x i * φ x
 

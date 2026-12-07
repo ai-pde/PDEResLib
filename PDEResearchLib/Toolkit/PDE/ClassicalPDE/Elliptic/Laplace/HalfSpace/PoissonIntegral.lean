@@ -74,6 +74,7 @@ namespace PDEResLib.Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+/-- The Euclidean product of `E` with the normal coordinate line. -/
 local notation "𝔼" => WithLp 2 (E × ℝ)
 
 /-! ### The kernel as a function on the half-space -/
@@ -88,6 +89,7 @@ theorem halfSpacePoissonKernel_eq_inv_norm_pow (p : 𝔼) (y : E) :
   rw [halfSpacePoissonKernel_eq_div_sqrt_pow, h, div_eq_mul_inv]
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
+/-- If `p ∈ upperHalfSpace E`, then `p` differs from `WithLp.toLp 2 (y, 0)`. -/
 private theorem ne_toLp_of_mem {p : 𝔼} (hp : p ∈ upperHalfSpace E) (y : E) :
     p ≠ WithLp.toLp 2 (y, 0) := fun h => by
   have : p.snd = 0 := by rw [h]; rfl
@@ -99,6 +101,8 @@ private theorem const_mul_snd_eq_inner (c : ℝ) :
   funext q
   rw [real_inner_smul_right, real_inner_comm, inner_halfSpaceNormal]
 
+/-- If `p ≠ b`, then `(fun q : 𝔼 => (‖q - b‖ ^ k)⁻¹)` is twice continuously differentiable at `p`.
+-/
 private theorem contDiffAt_inv_pow_norm_sub {p b : 𝔼} (hp : p ≠ b) (k : ℕ) :
     ContDiffAt ℝ 2 (fun q : 𝔼 => (‖q - b‖ ^ k)⁻¹) p := by
   have hn : ContDiffAt ℝ 2 (fun q : 𝔼 => ‖q - b‖) p :=
@@ -580,9 +584,11 @@ integral of `g` in the open half-space, `g` itself on and below the hyperplane. 
 def poissonSolution (g : E → ℝ) (p : WithLp 2 (E × ℝ)) : ℝ :=
   if 0 < p.snd then poissonExtension g p else g p.fst
 
+/-- If `p ∈ upperHalfSpace E`, then `poissonSolution g p` equals `poissonExtension g p`. -/
 theorem poissonSolution_of_mem (g : E → ℝ) {p : 𝔼} (hp : p ∈ upperHalfSpace E) :
     poissonSolution g p = poissonExtension g p := if_pos hp
 
+/-- If `p.snd ≤ 0`, then `poissonSolution g p` equals `g p.fst`. -/
 theorem poissonSolution_of_nonpos (g : E → ℝ) {p : 𝔼} (hp : p.snd ≤ 0) :
     poissonSolution g p = g p.fst := if_neg (not_lt.mpr hp)
 

@@ -138,10 +138,13 @@ omit [Fintype d] in
 private def cell (z : d → ℤ) : Set (EuclideanSpace ℝ d) := {x | cellIndex x = z}
 
 omit [Fintype d] in
+/-- `x` belongs to `cell z` if and only if for every `i`, `x i` belongs to `Ioc (z i : ℝ) (z i +
+1)`. -/
 private theorem mem_cell {z : d → ℤ} {x : EuclideanSpace ℝ d} :
     x ∈ cell z ↔ ∀ i, x i ∈ Ioc (z i : ℝ) (z i + 1) :=
   (forall_mem_Ioc_iff_cellIndex_eq x z).symm
 
+/-- `cell z` is measurable. -/
 private theorem measurableSet_cell (z : d → ℤ) : MeasurableSet (cell z) := by
   have : cell z = ⋂ i, (fun x : EuclideanSpace ℝ d => x i) ⁻¹' Ioc (z i : ℝ) (z i + 1) := by
     ext x; simp [mem_cell]
@@ -200,6 +203,8 @@ theorem measurePreserving_cellRep_add (z : d → ℤ) :
   rw [e] at h
   exact h.comp measurePreserving_cellRep
 
+/-- `(fun θ : UnitAddTorus d => cellRep θ + PoissonSummation.latticePt z)` pushes `volume` forward
+to `volume.restrict (cell z)`. -/
 private theorem measurePreserving_cellRep_add' (z : d → ℤ) :
     MeasurePreserving (fun θ : UnitAddTorus d => cellRep θ + PoissonSummation.latticePt z) volume
       (volume.restrict (cell z)) := by
@@ -239,6 +244,7 @@ theorem comp_toTorus_ae_eq {α : Type*} {f g : UnitAddTorus d → α} (h : f =�
 private def cellBox (R : ℝ) : Finset (d → ℤ) := by
   classical exact Fintype.piFinset fun _ => Finset.Icc (-⌈R⌉ - 1) ⌈R⌉
 
+/-- If `‖x‖ ≤ R`, then `cellIndex x` belongs to `cellBox R`. -/
 private theorem cellIndex_mem_cellBox {R : ℝ} {x : EuclideanSpace ℝ d} (hx : ‖x‖ ≤ R) :
     cellIndex x ∈ cellBox R := by
   classical

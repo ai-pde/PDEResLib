@@ -297,15 +297,20 @@ section TimeDerivatives
 def dT (G : ℝ → R3 → St5) (j : ℕ) (τ : ℝ) (X : R3) : St5 :=
   iteratedDeriv j (fun t => G t X) τ
 
+/-- `dT G 0` equals `G`. -/
 theorem dT_zero (G : ℝ → R3 → St5) : dT G 0 = G := by
   funext τ X; simp [dT]
 
 variable {G : ℝ → R3 → St5}
 
+/-- If `fun q : ℝ × R3 => G q.1 q.2` is smooth, then `fun q : ℝ × R3 => dT G j q.1 q.2` is smooth.
+-/
 theorem contDiff_dT (hG : ContDiff ℝ ∞ fun q : ℝ × R3 => G q.1 q.2) (j : ℕ) :
     ContDiff ℝ ∞ fun q : ℝ × R3 => dT G j q.1 q.2 :=
   contDiff_iteratedDeriv_fst hG j
 
+/-- If `g` is smooth, then the derivative of `iteratedDeriv j g` at `τ` is `iteratedDeriv (j + 1)
+g τ`. -/
 theorem hasDerivAt_iteratedDeriv_of_contDiff {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {g : ℝ → E} (hg : ContDiff ℝ ∞ g) (j : ℕ) (τ : ℝ) :
     HasDerivAt (iteratedDeriv j g) (iteratedDeriv (j + 1) g τ) τ := by
@@ -313,10 +318,14 @@ theorem hasDerivAt_iteratedDeriv_of_contDiff {E : Type*} [NormedAddCommGroup E]
   exact (hg.differentiable_iteratedDeriv j (by exact_mod_cast WithTop.coe_lt_top _)
     τ).hasDerivAt
 
+/-- If `fun q : ℝ × R3 => G q.1 q.2` is smooth, then the derivative of `fun t => dT G j t X` at
+`τ` is `dT G (j + 1) τ X`. -/
 theorem hasDerivAt_dT (hG : ContDiff ℝ ∞ fun q : ℝ × R3 => G q.1 q.2) (j : ℕ) (τ : ℝ)
     (X : R3) : HasDerivAt (fun t => dT G j t X) (dT G (j + 1) τ X) τ :=
   hasDerivAt_iteratedDeriv_of_contDiff (hG.comp (contDiff_id.prodMk contDiff_const)) j τ
 
+/-- If `g` is smooth, then the derivative of order `j` of `fun τ => L (g τ)` is given pointwise by
+`fun τ => L (iteratedDeriv j g τ)`. -/
 theorem iteratedDeriv_clm_comp {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) {g : ℝ → E}
     (hg : ContDiff ℝ ∞ g) (j : ℕ) :
@@ -337,6 +346,9 @@ def Uj (α : Fin L → ℂ) (c : Fin N → ℝ → ℝ) (j : ℕ) (s : ℝ) (X :
   ∑ l, α l • dT (O l) j s X + ∑ i, ((∑ m ∈ Finset.range j,
     iteratedDeriv m (c i) s • dT (Oh i) (j - 1 - m) 0 X) + duhFn (c i) (dT (Oh i) j) s X)
 
+/-- Assume `∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l q.1 q.2`, `∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 =>
+Oh i q.1 q.2`, and `∀ i, ContDiff ℝ ∞ (c i)`. Then the derivative of `fun τ => Uj O Oh α c j τ X`
+at `s` is `Uj O Oh α c (j + 1) s X`. -/
 theorem hasDerivAt_Uj (hO : ∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l q.1 q.2)
     (hOh : ∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 => Oh i q.1 q.2) (α : Fin L → ℂ)
     {c : Fin N → ℝ → ℝ} (hc : ∀ i, ContDiff ℝ ∞ (c i)) (j : ℕ) (s : ℝ) (X : R3) :
@@ -366,6 +378,8 @@ theorem hasDerivAt_Uj (hO : ∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l q.1
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [show j + 1 - 1 - (m + 1) = j - 1 - m by omega]
 
+/-- The iterated time derivatives of the coefficient family `Ufn` are the functions `Uj` of the
+corresponding orders. -/
 theorem iteratedDeriv_Ufn (hO : ∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l q.1 q.2)
     (hOh : ∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 => Oh i q.1 q.2) (α : Fin L → ℂ)
     {c : Fin N → ℝ → ℝ} (hc : ∀ i, ContDiff ℝ ∞ (c i)) (X : R3) :
@@ -376,6 +390,9 @@ theorem iteratedDeriv_Ufn (hO : ∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l
     funext s
     exact (hasDerivAt_Uj hO hOh α hc j s X).deriv
 
+/-- Assume `∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l q.1 q.2`, `∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 =>
+Oh i q.1 q.2`, and `∀ i, ContDiff ℝ ∞ (c i)`. Then `iterDtW j (fun τ X => st5ToMacro (Ufn O Oh α c
+τ) X) s` equals `st5ToMacro (fun X => Uj O Oh α c j s X)`. -/
 theorem iterDtW_reUfn (hO : ∀ l, ContDiff ℝ ∞ fun q : ℝ × R3 => O l q.1 q.2)
     (hOh : ∀ i, ContDiff ℝ ∞ fun q : ℝ × R3 => Oh i q.1 q.2) (α : Fin L → ℂ)
     {c : Fin N → ℝ → ℝ} (hc : ∀ i, ContDiff ℝ ∞ (c i)) (j : ℕ) (s : ℝ) :
@@ -397,6 +414,8 @@ end TimeDerivatives
 
 section Bounds
 
+/-- If `f` is smooth and `g` is smooth, then the norm of `iteratedFDeriv ℝ m (fun Y => f Y + g Y)
+X` is bounded above by `‖iteratedFDeriv ℝ m f X‖ + ‖iteratedFDeriv ℝ m g X‖`. -/
 theorem norm_iteratedFDeriv_fun_add_le {f g : R3 → St5} (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (m : ℕ) (X : R3) :
     ‖iteratedFDeriv ℝ m (fun Y => f Y + g Y) X‖ ≤
@@ -405,6 +424,8 @@ theorem norm_iteratedFDeriv_fun_add_le {f g : R3 → St5} (hf : ContDiff ℝ ∞
     (hg.contDiffAt.of_le (by exact_mod_cast le_top))]
   exact norm_add_le _ _
 
+/-- If `∀ i, ContDiff ℝ ∞ (f i)`, then the norm of `iteratedFDeriv ℝ m (fun Y => ∑ i ∈ u, f i Y)
+X` is bounded above by `∑ i ∈ u, ‖iteratedFDeriv ℝ m (f i) X‖`. -/
 theorem norm_iteratedFDeriv_fun_sum_le {ι : Type*} (u : Finset ι) {f : ι → R3 → St5}
     (hf : ∀ i, ContDiff ℝ ∞ (f i)) (m : ℕ) (X : R3) :
     ‖iteratedFDeriv ℝ m (fun Y => ∑ i ∈ u, f i Y) X‖ ≤

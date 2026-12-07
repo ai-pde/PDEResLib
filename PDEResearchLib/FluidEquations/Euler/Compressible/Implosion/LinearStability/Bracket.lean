@@ -38,15 +38,20 @@ namespace LinearStability
 /-- `g(x) = 1 + |x|²`. -/
 def gsq (x : R3) : ℝ := 1 + ‖x‖ ^ 2
 
+/-- `gsq x` is positive. -/
 theorem gsq_pos (x : R3) : 0 < gsq x := by unfold gsq; positivity
 
+/-- `1` is bounded above by `gsq x`. -/
 theorem one_le_gsq (x : R3) : 1 ≤ gsq x := by unfold gsq; nlinarith [norm_nonneg x]
 
+/-- `gsq` is smooth. -/
 theorem contDiff_gsq : ContDiff ℝ ∞ gsq := contDiff_const.add (contDiff_norm_sq ℝ)
 
+/-- The map `fun x => gsq x ^ s` is smooth. -/
 theorem contDiff_gsq_rpow (s : ℝ) : ContDiff ℝ ∞ fun x => gsq x ^ s :=
   contDiff_gsq.rpow_const_of_ne fun x => (gsq_pos x).ne'
 
+/-- The norm of `x` is bounded above by `gsq x ^ ((1 : ℝ) / 2)`. -/
 theorem norm_le_gsq_rpow (x : R3) : ‖x‖ ≤ gsq x ^ ((1 : ℝ) / 2) := by
   rw [← Real.sqrt_eq_rpow]
   exact Real.le_sqrt_of_sq_le (by unfold gsq; linarith)
@@ -66,6 +71,8 @@ theorem norm_iteratedFDeriv_clm_le {F : Type*} [NormedAddCommGroup F] [NormedSpa
     simp only [Pi.zero_apply, norm_zero]
     exact mul_nonneg (norm_nonneg _) (Real.rpow_pos_of_pos (gsq_pos x) _).le
 
+/-- The Fréchet derivative of `fun x => gsq x ^ s` is given pointwise by `fun x => gsq x ^ (s - 1)
+• ((2 * s) • innerSL ℝ x)`. -/
 theorem fderiv_gsq_rpow (s : ℝ) :
     fderiv ℝ (fun x => gsq x ^ s) = fun x => gsq x ^ (s - 1) • ((2 * s) • innerSL ℝ x) := by
   funext x
@@ -181,9 +188,11 @@ namespace Symb
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+/-- `(bracket X)⁻¹ ^ i` is nonnegative. -/
 theorem rho_nonneg (X : R3) (i : ℕ) : 0 ≤ (bracket X)⁻¹ ^ i := by
   have := bracket_pos X; positivity
 
+/-- `(bracket X)⁻¹ ^ i` is bounded above by `1`. -/
 theorem rho_le_one (X : R3) (i : ℕ) : (bracket X)⁻¹ ^ i ≤ 1 :=
   pow_le_one₀ (inv_nonneg.2 (bracket_pos X).le) (inv_le_one_of_one_le₀ (one_le_bracket X))
 
@@ -217,6 +226,8 @@ theorem symbAt_leib_of_norm_iteratedFDeriv_le {G H : Type*} [NormedAddCommGroup 
           (mul_nonneg hch ((norm_nonneg _).trans (h1 i)))
     _ = (n.choose i : ℝ) * K i * L (n - i) * (A * B) * (bracket X)⁻¹ ^ n := by rw [e]; ring
 
+/-- Pointwise scalar multiplication combines symbol bounds by multiplying their amplitudes and
+taking the Leibniz convolution of their derivative constants. -/
 theorem SymbAt.smul {f : R3 → ℝ} {g : R3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     {K L : ℕ → ℝ} {A B : ℝ} {X : R3} (h1 : SymbAt f K A X) (h2 : SymbAt g L B X) :
     SymbAt (fun y => f y • g y) (leib K L) (A * B) X :=
@@ -237,25 +248,36 @@ theorem SymbAt.clm_apply {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 theorem SymbAt.scale {f : R3 → F} {K : ℕ → ℝ} {A c : ℝ} {X : R3} (h : SymbAt f K (c * A) X) :
     SymbAt f (fun i => c * K i) A X := fun i => (h i).trans (le_of_eq (by ring))
 
+/-- If `∀ i, 0 ≤ K i` and `∀ i, 0 ≤ L i`, then `leib K L n` is nonnegative. -/
 theorem leib_nonneg {K L : ℕ → ℝ} (hK : ∀ i, 0 ≤ K i) (hL : ∀ i, 0 ≤ L i) (n : ℕ) :
     0 ≤ leib K L n :=
   Finset.sum_nonneg fun i _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hK i)) (hL _)
 
+/-- The product of two scalar symbols satisfies the pointwise bounds with the product amplitude
+and Leibniz convolution of their derivative constants. -/
 theorem SymbAt.mul {f g : R3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     {K L : ℕ → ℝ} {A B : ℝ} {X : R3} (h1 : SymbAt f K A X) (h2 : SymbAt g L B X) :
     SymbAt (fun y => f y * g y) (leib K L) (A * B) X :=
   SymbAt.smul hf hg h1 h2
 
+/-- Assume `f` satisfies the pointwise symbol bounds at `X` with amplitude `A` and constants `K`,
+`∀ i, 0 ≤ K i`, and `A ≤ B`. Then `f` satisfies the pointwise symbol bounds at `X` with amplitude
+`B` and constants `K`. -/
 theorem SymbAt.mono {f : R3 → F} {K : ℕ → ℝ} {A B : ℝ} {X : R3} (h : SymbAt f K A X)
     (hK : ∀ i, 0 ≤ K i) (hAB : A ≤ B) : SymbAt f K B X := fun i =>
   (h i).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hAB (hK i))
     (rho_nonneg X i))
 
+/-- Assume `f` satisfies the pointwise symbol bounds at `X` with amplitude `A` and constants `K`,
+`0 ≤ A`, and `∀ i, K i ≤ L i`. Then `f` satisfies the pointwise symbol bounds at `X` with
+amplitude `A` and constants `L`. -/
 theorem SymbAt.mono_K {f : R3 → F} {K L : ℕ → ℝ} {A : ℝ} {X : R3} (h : SymbAt f K A X)
     (hA : 0 ≤ A) (hKL : ∀ i, K i ≤ L i) : SymbAt f L A X := fun i =>
   (h i).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hKL i) hA)
     (rho_nonneg X i))
 
+/-- The sum of two symbols with the same amplitude satisfies the pointwise bound with the sum of
+the derivative constants. -/
 theorem SymbAt.add {f g : R3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     {K L : ℕ → ℝ} {A : ℝ} {X : R3} (h1 : SymbAt f K A X) (h2 : SymbAt g L A X) :
     SymbAt (fun y => f y + g y) (fun i => K i + L i) A X := fun i => by
@@ -268,11 +290,17 @@ theorem SymbAt.add {f g : R3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ
   have := h1 i; have := h2 i
   linarith
 
+/-- If `f` satisfies the pointwise symbol bounds at `X` with amplitude `A` and constants `K`, then
+the map `fun y => -f y` satisfies the pointwise symbol bounds at `X` with amplitude `A` and
+constants `K`. -/
 theorem SymbAt.neg {f : R3 → F} {K : ℕ → ℝ} {A : ℝ} {X : R3} (h : SymbAt f K A X) :
     SymbAt (fun y => -f y) K A X := fun i => by
   change ‖iteratedFDeriv ℝ i (-f) X‖ ≤ _
   rw [iteratedFDeriv_neg_apply, norm_neg]; exact h i
 
+/-- Assume `f` is smooth and `f` satisfies the pointwise symbol bounds at `X` with amplitude `A`
+and constants `K`. Then the map `fun y => c • f y` satisfies the pointwise symbol bounds at `X`
+with amplitude `|c| * A` and constants `K`. -/
 theorem SymbAt.const_smul {f : R3 → F} (hf : ContDiff ℝ ∞ f) {K : ℕ → ℝ} {A : ℝ} {X : R3}
     (h : SymbAt f K A X) (c : ℝ) : SymbAt (fun y => c • f y) K (|c| * A) X := fun i => by
   rw [iteratedFDeriv_const_smul_apply' (hf.contDiffAt.of_le (by exact_mod_cast le_top)),
@@ -303,6 +331,8 @@ theorem SymbAt.fderiv {f : R3 → F} {K : ℕ → ℝ} {A : ℝ} {X : R3} (h : S
 def invK (c : ℝ) (K : ℕ → ℝ) (n : ℕ) : ℝ :=
   n ! * (n ! * (1 + c⁻¹) ^ (n + 1)) * (1 + ∑ i ∈ Finset.range (n + 1), |K i|) ^ n
 
+/-- Assume `0 < c`, `c ≤ y`, and `i ≤ n`. Then the norm of `iteratedFDerivWithin ℝ i (Inv.inv : ℝ
+→ ℝ) (Set.Ioi 0) y` is bounded above by `n ! * (1 + c⁻¹) ^ (n + 1)`. -/
 theorem norm_iteratedFDeriv_inv_le {c y : ℝ} (hc : 0 < c) (hy : c ≤ y) {i n : ℕ} (hin : i ≤ n) :
     ‖iteratedFDerivWithin ℝ i (Inv.inv : ℝ → ℝ) (Set.Ioi 0) y‖ ≤ n ! * (1 + c⁻¹) ^ (n + 1) := by
   have hy0 : 0 < y := hc.trans_le hy
@@ -321,6 +351,9 @@ theorem norm_iteratedFDeriv_inv_le {c y : ℝ} (hc : 0 < c) (hy : c ≤ y) {i n 
           pow_le_pow_right₀ (by linarith [inv_pos.2 hc]) (by omega)
   exact mul_le_mul h1 h2 (zpow_pos hy0 _).le (by positivity)
 
+/-- Assume `h` is smooth, `∀ y, 0 < h y`, `0 < c`, `c ≤ h X`, and `∀ i, 1 ≤ i → ‖iteratedFDeriv ℝ
+i h X‖ ≤ K i * (bracket X)⁻¹ ^ i`. Then the map `fun y => (h y)⁻¹` satisfies the pointwise symbol
+bounds at `X` with amplitude `1` and constants `invK c K`. -/
 theorem SymbAt.inv {h : R3 → ℝ} (hh : ContDiff ℝ ∞ h) (hpos : ∀ y, 0 < h y) {c : ℝ}
     (hc : 0 < c) {X : R3} (hcX : c ≤ h X) {K : ℕ → ℝ}
     (hK : ∀ i, 1 ≤ i → ‖iteratedFDeriv ℝ i h X‖ ≤ K i * (bracket X)⁻¹ ^ i) :

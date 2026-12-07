@@ -12,9 +12,14 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
 
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, and `K` is forward supported. Then for
+almost every `x : Z` with respect to `K.collisionMeasure`, `⟪x.1.1 - x.1.2, (x.2 : V)⟫` is
+nonnegative. -/
 private theorem ae_inner_nonneg_collisionMeasure {K : CollisionKernel 3} (hk : Measurable K.kin)
     (hb : Measurable K.ang) (hf : IsForwardSupported K) :
     ∀ᵐ x : Z ∂K.collisionMeasure, 0 ≤ ⟪x.1.1 - x.1.2, (x.2 : V)⟫ := by
@@ -433,10 +438,14 @@ theorem abs_odd_diagonal_commutatorOnFunctions_le {a : ℝ → ℝ} (ha : ∀ t,
   rw [sq_abs, sq_abs]
   ring
 
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 
+/-- A weighted angular moment bounds the gain integral by weighted velocity norms of the
+background and test. -/
 private theorem lintegral_angular_gain_moment_le
     {K : CollisionKernel 3} {γ α : ℝ} (hb : Measurable K.ang) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hγ : 0 ≤ γ)
@@ -714,6 +723,8 @@ theorem integrable_cutoff_diagonal_displacement
   · exact hmajor.mono' (hW.mul (hG.comp hp)).aestronglyMeasurable
       (hbound.mono fun x hx => hx (p x) (Or.inr rfl))
 
+/-- The angular-square gain term is integrable against the collision measure under the prescribed
+moment assumptions. -/
 private theorem integrable_angle_sq_gain
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
@@ -745,6 +756,8 @@ private theorem integrable_angle_sq_gain
   change (∫⁻ x, ‖A x‖ₑ ∂K.collisionMeasure) < ⊤
   simpa only [← ofReal_norm, Real.norm_of_nonneg (hA₀ _)] using hA.lt_top
 
+/-- If `1 ≤ k`, then `(commutatorCosine k t - 1) ^ 2` is bounded above by `(k / 8 * Real.pi) ^ 2 *
+Real.arccos t ^ 2`. -/
 private theorem commutatorCosine_sub_one_sq_le {k : ℝ} (hk₁ : 1 ≤ k) (t : ℝ) :
     (commutatorCosine k t - 1) ^ 2 ≤ (k / 8 * Real.pi) ^ 2 * Real.arccos t ^ 2 := by
   let θ := Real.arccos t
@@ -1016,6 +1029,8 @@ theorem integrable_mild_odd_diagonal_commutatorOnFunctions {K : CollisionKernel 
     exists_integrable_mild_odd_diagonal_commutatorOnFunctions hK hfwd hk hkin hγ hγ₁ hs
   exact (h ha ha₁ hF hu hFi hui).1
 
+/-- The change of the radial cutoff through a collision is bounded by the scattering angle times
+six times the partner velocity bracket. -/
 private theorem abs_radial_cutoff_sub_le {R : ℝ} (hR : 1 ≤ R) (v w σ : V)
     (hσ : ‖σ‖ = 1) (hfwd : 0 ≤ ⟪v - w, σ⟫) :
     let q (y : V) := min 1 (max 0 (‖y‖ / R - 1))

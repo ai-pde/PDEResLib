@@ -23,6 +23,8 @@ section generic
 
 variable {d : ℕ}
 
+/-- If `∀ i, IsBumpProfile (ψs i)` and `g` is a bump profile, then for every `i`, `Function.update
+ψs i₀ g i` is a bump profile. -/
 theorem isBumpProfile_update {ψs : Fin d → ℝ → ℝ} (h : ∀ i, IsBumpProfile (ψs i)) {g : ℝ → ℝ}
     (hg : IsBumpProfile g) (i₀ : Fin d) : ∀ i, IsBumpProfile (Function.update ψs i₀ g i) := by
   intro i
@@ -30,6 +32,8 @@ theorem isBumpProfile_update {ψs : Fin d → ℝ → ℝ} (h : ∀ i, IsBumpPro
   · subst hi; rw [Function.update_self]; exact hg
   · rw [Function.update_of_ne hi]; exact h i
 
+/-- If `∀ i s, |ψs i s| ≤ K` and `∀ s, |g s| ≤ K`, then for every `i s`, the absolute value of
+`Function.update ψs i₀ g i s` is bounded above by `K`. -/
 theorem abs_update_le {ψs : Fin d → ℝ → ℝ} {K : ℝ} (h : ∀ i s, |ψs i s| ≤ K) {g : ℝ → ℝ}
     (hg : ∀ s, |g s| ≤ K) (i₀ : Fin d) : ∀ i s, |Function.update ψs i₀ g i s| ≤ K := by
   intro i s
@@ -37,10 +41,12 @@ theorem abs_update_le {ψs : Fin d → ℝ → ℝ} {K : ℝ} (h : ∀ i s, |ψs
   · subst hi; rw [Function.update_self]; exact hg s
   · rw [Function.update_of_ne hi]; exact h i s
 
+/-- `gbump ψs μ lam c x ^ 2` equals `gbump (fun i s => ψs i s ^ 2) μ lam c x`. -/
 theorem gbump_sq (ψs : Fin d → ℝ → ℝ) (μ lam : ℝ) (c x : Fin d → ℝ) :
     gbump ψs μ lam c x ^ 2 = gbump (fun i s => ψs i s ^ 2) μ lam c x := by
   simp only [gbump, pbump, Finset.prod_pow]
 
+/-- If `φ` is a bump profile, then the map `fun s => φ s ^ 2` is a bump profile. -/
 theorem IsBumpProfile.sq {φ : ℝ → ℝ} (h : IsBumpProfile φ) : IsBumpProfile fun s => φ s ^ 2 :=
   ⟨h.smooth.pow 2, fun s hs => h.support s fun h0 => hs (by rw [h0]; ring)⟩
 
@@ -65,6 +71,8 @@ theorem eLpNorm_le_of_abs_le_mul_gbump {ψs : Fin d → ℝ → ℝ} (hψ : ∀ 
         gcongr; exact eLpNorm_gbump_one_le hψ hμ hlam c hK
     _ = _ := (ENNReal.ofReal_mul hM).symm
 
+/-- If `f` is smooth, then `pdIter σ k (fun y => c * f y)` is given pointwise by `fun y => c *
+pdIter σ k f y`. -/
 theorem pdIter_const_mul {σ : Fin d} {f : (Fin d → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) (c : ℝ)
     (k : ℕ) : pdIter σ k (fun y => c * f y) = fun y => c * pdIter σ k f y := by
   induction k with
@@ -205,6 +213,7 @@ theorem exists_bound_fintype {ι α : Type*} [Fintype ι] [Fintype α]
   rw [← Real.norm_eq_abs]
   exact (hC a t ht x).trans (Finset.single_le_sum (fun a _ => hC0 a) (Finset.mem_univ a))
 
+/-- The norm of `(unitVec j : Fin d → ℝ)` is bounded above by `1`. -/
 theorem norm_unitVec_le {d : ℕ} (j : Fin d) : ‖(unitVec j : Fin d → ℝ)‖ ≤ 1 :=
   (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => by
     rw [unitVec_apply]; split_ifs <;> simp

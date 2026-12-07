@@ -92,6 +92,7 @@ end Cutoff
 
 section ModeSource
 
+/-- `(1 : ℝ≥0∞)` is bounded above by `2`. -/
 local instance : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨one_le_two⟩
 
 section Criterion
@@ -119,6 +120,7 @@ private theorem lineDerivOp_conjCLM (m : Vel d) (ψ : 𝓢(Vel d, ℂ)) :
     (ψ.differentiableAt (x := x)).hasFDerivAt).fderiv]
   rfl
 
+/-- `fun v : Vel d => (⟪v, k⟫_ℝ : ℂ)` has temperate growth. -/
 private theorem hasTemperateGrowth_inner (k : Vel d) :
     Function.HasTemperateGrowth fun v : Vel d => (⟪v, k⟫_ℝ : ℂ) := by
   have : (fun v : Vel d => (⟪v, k⟫_ℝ : ℂ)) = Complex.ofRealCLM.comp (innerSL ℝ k) := by

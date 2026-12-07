@@ -91,6 +91,8 @@ theorem norm_fderiv_le_sum_abs_pd (φ : (Fin d → ℝ) → ℝ) (x : Fin d → 
   rw [← Real.norm_eq_abs]
   exact norm_le_pi_norm v i
 
+/-- If `φ` is continuously differentiable and `φ` is periodic, then the supremum norm of `fderiv ℝ
+φ` is bounded above by `∑ i, supNorm (pd i φ)`. -/
 theorem supNorm_fderiv_le_sum {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ 1 φ) (hp : IsPeriodic φ) :
     supNorm (fderiv ℝ φ) ≤ ∑ i, supNorm (pd i φ) := by
   refine supNorm_le (Finset.sum_nonneg fun i _ => supNorm_nonneg _) fun x => ?_
@@ -127,12 +129,15 @@ theorem rpow_mul_rpow_le_add {a b α : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hα0 
   refine this.trans ?_
   nlinarith
 
+/-- If `A ≠ ⊤` and `0 ≤ M`, then `(ε : ℝ≥0∞) * A + C * ENNReal.ofReal M` equals the nonnegative
+extended-real value of `ε * A.toReal + C * M`. -/
 theorem coe_mul_add_coe_mul_ofReal {A : ℝ≥0∞} (hA : A ≠ ⊤) (ε C : ℝ≥0) {M : ℝ} (hM : 0 ≤ M) :
     (ε : ℝ≥0∞) * A + C * ENNReal.ofReal M = ENNReal.ofReal (ε * A.toReal + C * M) := by
   rw [ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity),
     ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal,
     ENNReal.ofReal_toReal hA]
 
+/-- If `0 < ε`, then `(ε : ℝ≥0∞) * ⊤ + x` equals `⊤`. -/
 theorem mul_add_top {ε : ℝ≥0} (hε : 0 < ε) (x : ℝ≥0∞) : (ε : ℝ≥0∞) * ⊤ + x = ⊤ := by
   rw [ENNReal.mul_top (by exact_mod_cast hε.ne'), top_add]
 
@@ -151,6 +156,9 @@ theorem sum_supNorm_pd_pd_le {α : ℝ≥0} {u : (Fin (n + 1) → ℝ) → ℝ} 
   exact ofReal_supNorm_le_eHolderNorm_of_integral_eq_zero ((hp.pd i).pd k)
     (continuous_pd hc le_rfl k) (integral_pd_eq_zero hc (hp.pd i) k)
 
+/-- Assume `u` is smooth, `u` is periodic, and `∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) ≠ ⊤`. Then
+the supremum norm of `pd i (pd i u)` is bounded above by `(∑ k, ∑ l, eHolderNorm α (pd k (pd l
+u))).toReal`. -/
 theorem supNorm_pd_pd_self_le {α : ℝ≥0} {u : (Fin (n + 1) → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u)
     (hp : IsPeriodic u) (hA : ∑ k, ∑ l, eHolderNorm α (pd k (pd l u)) ≠ ⊤) (i : Fin (n + 1)) :
     supNorm (pd i (pd i u)) ≤ (∑ k, ∑ l, eHolderNorm α (pd k (pd l u))).toReal :=
@@ -174,6 +182,8 @@ theorem supNorm_pd_le {d : ℕ} {u : (Fin d → ℝ) → ℝ} (hu : ContDiff ℝ
   rw [Real.norm_eq_abs]
   exact abs_pd_le_of_line (hu.of_le (by norm_cast)) i hM hB hr x
 
+/-- A small multiple of the second-derivative Hölder norms and a multiple of the function's
+supremum norm control each first derivative in supremum norm for smooth periodic data. -/
 theorem exists_interp_sup_pd {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε : ℝ≥0} (hε : 0 < ε) :
     ∃ C : ℝ≥0, ∀ u : (Fin (n + 1) → ℝ) → ℝ, ContDiff ℝ ∞ u → IsPeriodic u → ∀ i,
       ENNReal.ofReal (supNorm (pd i u))
@@ -192,6 +202,8 @@ theorem exists_interp_sup_pd {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε 
   rw [this]
   nlinarith
 
+/-- For a smooth periodic function, its Hölder norm is bounded by an arbitrarily small multiple of
+the second-derivative Hölder norms plus a multiple of its supremum norm. -/
 theorem exists_interp_holder {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε : ℝ≥0} (hε : 0 < ε) :
     ∃ C : ℝ≥0, ∀ u : (Fin (n + 1) → ℝ) → ℝ, ContDiff ℝ ∞ u → IsPeriodic u →
       eHolderNorm α u
@@ -227,6 +239,8 @@ theorem exists_interp_holder {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε 
   push_cast
   nlinarith
 
+/-- Each first derivative of a smooth periodic function satisfies a Hölder interpolation estimate
+between the second-derivative Hölder norms and the function's supremum norm. -/
 theorem exists_interp_holder_pd {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) {ε : ℝ≥0} (hε : 0 < ε) :
     ∃ C : ℝ≥0, ∀ u : (Fin (n + 1) → ℝ) → ℝ, ContDiff ℝ ∞ u → IsPeriodic u → ∀ i,
       eHolderNorm α (pd i u)

@@ -44,13 +44,16 @@ def jointW (W : ℝ → MacroField) (p : ℝ × Vel 3) : Vel 3 × ℝ × ℝ := 
 def basisFP : Module.Basis (Unit ⊕ Fin 3) ℝ (ℝ × Vel 3) :=
   (Module.Basis.singleton Unit ℝ).prod (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
 
+/-- `basisFP (Sum.inl u)` equals `sDir (Vel 3)`. -/
 theorem basisFP_inl (u : Unit) : basisFP (Sum.inl u) = sDir (Vel 3) := by
   simp [basisFP, sDir]
 
+/-- `basisFP (Sum.inr i)` equals `((0 : ℝ), EuclideanSpace.single i (1 : ℝ))`. -/
 theorem basisFP_inr (i : Fin 3) :
     basisFP (Sum.inr i) = ((0 : ℝ), EuclideanSpace.single i (1 : ℝ)) := by
   simp [basisFP]
 
+/-- `(basisFP i).1` is nonnegative. -/
 theorem basisFP_fst_nonneg (i : Unit ⊕ Fin 3) : 0 ≤ (basisFP i).1 := by
   rcases i with u | i
   · rw [basisFP_inl]; simp [sDir]
@@ -60,6 +63,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
   [NormedSpace ℝ F]
 
 omit [NormedSpace ℝ E] in
+/-- If `∀ e ∈ l, ‖e‖ ≤ 1`, then `(l.map norm).prod` is bounded above by `1`. -/
 theorem prod_norm_le_one_fpc (l : List E) (hl : ∀ e ∈ l, ‖e‖ ≤ 1) : (l.map norm).prod ≤ 1 := by
   have : ∀ l' : List E, (∀ e ∈ l', ‖e‖ ≤ 1) → 0 ≤ (l'.map norm).prod ∧ (l'.map norm).prod ≤ 1 := by
     intro l'
@@ -230,9 +234,11 @@ def FPIter.incr (it : H.FPIter δ hR W1in Fmin Cb θ) (n : ℕ) (p : ℝ × Vel 
     Vel 3 × ℝ × ℝ :=
   jointW (it.W (n + 1)) p - jointW (it.W n) p
 
+/-- `jointW (it.W n)` is smooth. -/
 theorem FPIter.contDiff_jointW (it : H.FPIter δ hR W1in Fmin Cb θ) (n : ℕ) :
     ContDiff ℝ ∞ (jointW (it.W n)) := (it.adm n).1.1
 
+/-- `it.incr n` is smooth. -/
 theorem FPIter.contDiff_incr (it : H.FPIter δ hR W1in Fmin Cb θ) (n : ℕ) :
     ContDiff ℝ ∞ (it.incr n) := (it.contDiff_jointW (n + 1)).sub (it.contDiff_jointW n)
 

@@ -15,6 +15,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- A frequency-localized test has an $L^2$ derivative bound controlled by the prescribed scale
+and its $L^2$ norm. -/
 private theorem exists_scaled_gradient_pairing_le :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ (L : ℝ), 0 < L → ∀ T : 𝓢(Vel 3, ℂ),
       (∀ ξ, 𝓕 (T : Vel 3 → ℂ) ξ ≠ 0 → ‖ξ‖ < 2 * L) →

@@ -213,10 +213,12 @@ def kerW (B' : Background) (s : ℝ) (N : ℕ) (X V : Vel 3) : ℝ :=
   (bracket X)⁻¹ * (1 + ‖V‖ + B'.Cs s X * bracket (B'.Vring s X V)) * bracket (B'.Vring s X V) ^ N *
     √(B'.M1 s X V)
 
+/-- `kerW B' s N X V` is nonnegative. -/
 theorem kerW_nonneg (B' : Background) (s : ℝ) (N : ℕ) (X V : Vel 3) : 0 ≤ kerW B' s N X V := by
   have := bracket_pos X; have := B'.Cs_pos s X; have := bracket_pos (B'.Vring s X V)
   unfold kerW; positivity
 
+/-- If `N ≤ N'`, then `kerW B' s N X V` is bounded above by `kerW B' s N' X V`. -/
 theorem kerW_mono (B' : Background) (s : ℝ) {N N' : ℕ} (h : N ≤ N') (X V : Vel 3) :
     kerW B' s N X V ≤ kerW B' s N' X V := by
   have := bracket_pos X; have := B'.Cs_pos s X; have := bracket_pos (B'.Vring s X V)
@@ -310,6 +312,8 @@ theorem exists_abs_integral_mul_le_of_abs_le_kerW (hQ : TransportAdmissible Q B.
 
 /-! ### Bounds on the kernels `VⱼΦᵢ`, `Hᵢ` -/
 
+/-- Derivatives of a velocity coordinate times a basis mode satisfy a Gaussian bound with
+polynomial exponent `2 * b.abs + 3`, uniformly over sibling backgrounds and nonnegative times. -/
 theorem Dab_VPhi_le (i : Fin 5) (k : Fin 3) (b : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' →
     ∀ s, 0 ≤ s → ∀ X V, |B'.Dab Wt s b 0 (mulV k (B'.basis i s)) X V| ≤
       K * (B'.Cs s X * bracket (B'.Vring s X V) ^ (2 * b.abs + 3) * √(B'.M1 s X V)) := by
@@ -317,6 +321,8 @@ theorem Dab_VPhi_le (i : Fin 5) (k : Fin 3) (b : MI) : ∃ K : ℝ, 0 ≤ K ∧ 
   refine ⟨C, hC, fun B' hB' s hs X V => (h B' hB' s hs X V).trans (le_of_eq ?_)⟩
   simp only [FMAux.miabs_zero, zero_add, jv, vr]; ring
 
+/-- Derivatives of `Hk` satisfy a Gaussian bound with polynomial exponent `2 * b.abs + 5` and the
+inverse spatial weight, uniformly over sibling backgrounds and nonnegative times. -/
 theorem Dab_Hk_le (i : Fin 5) (b : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' →
     ∀ s, 0 ≤ s → ∀ X V, |B'.Dab Wt s b 0 (Hk B' s i) X V| ≤
       K * ((Wt.φ X)⁻¹ * B'.Cs s X * bracket (B'.Vring s X V) ^ (2 * b.abs + 5) *
@@ -326,11 +332,13 @@ theorem Dab_Hk_le (i : Fin 5) (b : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibl
   simp only [FMAux.miabs_zero, zero_add, jv, vr]; ring
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `mulV k (B'.basis i s)` is jointly smooth. -/
 theorem sm_VPhi {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (i : Fin 5)
     (k : Fin 3) : Sm (mulV k (B'.basis i s)) :=
   (gsym_VPhi B Wt i k).smooth (B', s) ⟨hB', hs⟩
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `Hk B' s i` is jointly smooth. -/
 theorem sm_Hk {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (i : Fin 5) :
     Sm (Hk B' s i) :=
   (gsym_Hk B Wt i).smooth (B', s) ⟨hB', hs⟩
@@ -354,6 +362,9 @@ theorem phi_inv_le_kerW {cφ : ℝ} (hcφ : 0 < cφ) (hφ : ∀ X, cφ * bracket
     _ = _ := by ring
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then for every `(X₀ : Vel 3) (a : MI)`, there exists `C` such
+that for every `Y ∈ Metric.ball X₀ 1`, for every `W`, the absolute value of `pdXV a 0 (mulV k
+(B'.basis i s)) Y W` is bounded above by `C * bracket W ^ (2 * a.abs + 5)`. -/
 theorem hGb_VPhi {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (i : Fin 5)
     (k : Fin 3) : ∀ (X₀ : Vel 3) (a : MI), ∃ C, ∀ Y ∈ Metric.ball X₀ 1, ∀ W,
       |pdXV a 0 (mulV k (B'.basis i s)) Y W| ≤ C * bracket W ^ (2 * a.abs + 5) := by
@@ -371,6 +382,9 @@ theorem hGb_VPhi {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
     _ = _ := by ring
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then for every `(X₀ : Vel 3) (a : MI)`, there exists `C` such
+that for every `Y ∈ Metric.ball X₀ 1`, for every `W`, the absolute value of `pdXV a 0 (Hk B' s i)
+Y W` is bounded above by `C * bracket W ^ (2 * a.abs + 5)`. -/
 theorem hGb_Hk {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) (i : Fin 5) :
     ∀ (X₀ : Vel 3) (a : MI), ∃ C, ∀ Y ∈ Metric.ball X₀ 1, ∀ W,
       |pdXV a 0 (Hk B' s i) Y W| ≤ C * bracket W ^ (2 * a.abs + 5) := by
@@ -418,6 +432,8 @@ theorem ft_decomp (B' : Background) (s : ℝ) {g : PhaseFn} (hg : Sm g) (i : Fin
 
 /-! ### Elementary calculus facts -/
 
+/-- If `g` is jointly smooth, then `pdXV (Pi.single k 1) 0 g` equals the spatial partial
+derivative of `g` in direction `k`. -/
 theorem pdXV_single_X {g : PhaseFn} (hg : Sm g) (k : Fin 3) :
     pdXV (Pi.single k 1) 0 g = pdX k g := by
   have h := pdXV_pdX hg 0 0 k
@@ -452,6 +468,8 @@ theorem muMom_split {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤
 
 /-! ### `∫ Λ h²` against the dissipation norm -/
 
+/-- If `g` belongs to the phase regularity class of spatial weight exponent `η`, then `∫⁻ V,
+ENNReal.ofReal (B'.Lam Q s X V * B'.Dab Wt s a b g X V ^ 2)` is finite. -/
 theorem lam_lt_top (B' : Background) (s : ℝ) {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g)
     (a b : MI) (X : Vel 3) :
     ∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * B'.Dab Wt s a b g X V ^ 2) < ⊤ := by
@@ -476,6 +494,8 @@ theorem DleLamSq_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (B' : Background) (s : ℝ) (
   rw [← ENNReal.toReal_ofReal hC.le, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hσ).ne h
 
+/-- If `p.1.abs + p.2.abs ≤ m`, then `(∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * B'.Dab Wt s p.1 p.2
+g X V ^ 2)).toReal` is bounded above by `B'.DleLamSq Q Wt s m g X`. -/
 theorem lam_le_DleLamSq (B' : Background) (s : ℝ) {m : ℕ} (g : PhaseFn) {p : MI × MI}
     (hp : p.1.abs + p.2.abs ≤ m) (X : Vel 3) :
     (∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * B'.Dab Wt s p.1 p.2 g X V ^ 2)).toReal ≤
@@ -484,10 +504,13 @@ theorem lam_le_DleLamSq (B' : Background) (s : ℝ) {m : ℕ} (g : PhaseFn) {p :
     (∫⁻ V, ENNReal.ofReal (B'.Lam Q s X V * B'.Dab Wt s p.1 p.2 g X V ^ 2)).toReal)
     (fun _ _ => ENNReal.toReal_nonneg) (mem_miPairs.2 hp)
 
+/-- `B'.DleLamSq Q Wt s m g X` is nonnegative. -/
 theorem DleLamSq_nonneg (B' : Background) (s : ℝ) (m : ℕ) (g : PhaseFn) (X : Vel 3) :
     0 ≤ B'.DleLamSq Q Wt s m g X :=
   Finset.sum_nonneg fun _ _ => ENNReal.toReal_nonneg
 
+/-- If `m ≤ m'`, then `B'.DleLamSq Q Wt s m g X` is bounded above by `B'.DleLamSq Q Wt s m' g X`.
+-/
 theorem DleLamSq_mono (B' : Background) (s : ℝ) {m m' : ℕ} (h : m ≤ m') (g : PhaseFn)
     (X : Vel 3) : B'.DleLamSq Q Wt s m g X ≤ B'.DleLamSq Q Wt s m' g X :=
   Finset.sum_le_sum_of_subset_of_nonneg (FMAux.miPairs_mono h)
@@ -516,6 +539,8 @@ theorem sum_kernel_le (hQ : TransportAdmissible Q B.r) (N : ℕ) : ∃ C : ℝ, 
 
 /-! ### The lower-order terms of the Leibniz expansion of `μᵢ` -/
 
+/-- `(cnt (partsNR l)[j.1].1).abs + 1` is bounded above by `l.length` and `(cnt (partsNR
+l)[j.1].2).abs` is bounded above by `l.length`. -/
 theorem parts_len (l : List (Fin 3)) (j : Fin (partsNR l).length) :
     (cnt (partsNR l)[j.1].1).abs + 1 ≤ l.length ∧ (cnt (partsNR l)[j.1].2).abs ≤ l.length := by
   obtain ⟨-, h2, h3⟩ := partsNR_spec l _ (List.getElem_mem j.2)
@@ -524,6 +549,7 @@ theorem parts_len (l : List (Fin 3)) (j : Fin (partsNR l).length) :
   rw [miabs_cnt, miabs_cnt]
   omega
 
+/-- `((partsNR l).length : ℝ)` is bounded above by `2 ^ l.length`. -/
 theorem parts_card (l : List (Fin 3)) : ((partsNR l).length : ℝ) ≤ 2 ^ l.length := by
   have := length_partsNR l
   have h : (partsNR l).length ≤ 2 ^ l.length := by omega
@@ -962,6 +988,8 @@ theorem main_comm (hQ : TransportAdmissible Q B.r) (α : MI) : ∃ C : ℝ, 0 �
 
 /-! ### The moment identities (3.14) -/
 
+/-- If `u` is jointly smooth and `v` is jointly smooth, then `pdX k (fun Y W => u Y W * v Y W) X
+V` equals `u X V * pdX k v X V + v X V * pdX k u X V`. -/
 theorem pdX_mul {u v : PhaseFn} (hu : Sm u) (hv : Sm v) (k : Fin 3) (X V : Vel 3) :
     pdX k (fun Y W => u Y W * v Y W) X V = u X V * pdX k v X V + v X V * pdX k u X V := by
   have h1 := ((FMAux.contDiff_sliceX hu V).differentiable (by simp)) X
@@ -1063,6 +1091,8 @@ theorem muMom_micro (B' : Background) {s : ℝ} (hs : 0 ≤ s) {η : ℝ} {g : P
   exact ⟨h0, h1, h2, h3, h4⟩
 
 include Wt in
+/-- Assume `0 ≤ s`, `g` belongs to the phase regularity class of spatial weight exponent `η`, and
+`B.Sibling B'`. Then `muMom B' s g i` is smooth. -/
 theorem contDiff_muMom {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {η : ℝ}
     {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 5) : ContDiff ℝ ∞ (muMom B' s g i) := by
   rw [muMom_split B Wt hB' hs hg i]
@@ -1085,6 +1115,8 @@ theorem Dab_lift (B' : Background) (s : ℝ) {w : Vel 3 → ℝ} (hw : ContDiff 
   simp only [Dab, FMAux.miabs_zero, pow_zero, mul_one]
   exact congrArg _ h
 
+/-- If `w` is smooth, then `dXL l (fun X => c * w X)` is given pointwise by `fun X => c * dXL l w
+X`. -/
 theorem dXL_const_mul {w : Vel 3 → ℝ} (hw : ContDiff ℝ ∞ w) (c : ℝ) (l : List (Fin 3)) :
     dXL l (fun X => c * w X) = fun X => c * dXL l w X := by
   induction l with

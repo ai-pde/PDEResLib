@@ -47,6 +47,7 @@ variable {d : ℕ}
 
 /-! ### The kernel -/
 
+/-- If `c ≠ 0`, then `perpProj (c • z) w` equals `perpProj z w`. -/
 theorem perpProj_smul_left {c : ℝ} (hc : c ≠ 0) (z w : Vel d) :
     perpProj (c • z) w = perpProj z w := by
   by_cases hz : z = 0
@@ -57,12 +58,14 @@ theorem perpProj_smul_left {c : ℝ} (hc : c ≠ 0) (z w : Vel d) :
   congr 2
   field_simp
 
+/-- `perpProj` preserves scalar multiplication in the second argument. -/
 theorem perpProj_smul_right (a : ℝ) (z w : Vel d) :
     perpProj z (a • w) = a • perpProj z w := by
   simp only [perpProj, real_inner_smul_right, smul_sub, smul_smul]
   congr 2
   ring
 
+/-- `kernel` preserves scalar multiplication in the second argument. -/
 theorem kernel_smul_right (γ a : ℝ) (z w : Vel d) :
     kernel γ z (a • w) = a • kernel γ z w := by
   simp only [kernel, perpProj_smul_right, smul_comm a]
@@ -83,36 +86,43 @@ theorem kernelDiv_smul_left (γ : ℝ) {l : ℝ} (hl : 0 < l) (z : Vel d) :
 
 /-! ### Divergence and gradient under the symmetries -/
 
+/-- `divergence (fun x => c • F x) v` equals `c * divergence F v`. -/
 theorem divergence_const_smul (c : ℝ) (F : Vel d → Vel d) (v : Vel d) :
     divergence (fun x => c • F x) v = c * divergence F v := by
   have h : fderiv ℝ (fun x => c • F x) v = c • fderiv ℝ F v := by
     rw [show (fun x => c • F x) = c • F from rfl, fderiv_const_smul_field]; rfl
   simp only [divergence, h, ContinuousLinearMap.toLinearMap_smul, map_smul, smul_eq_mul]
 
+/-- `divergence (fun x => F (l • x)) v` equals `l * divergence F (l • v)`. -/
 theorem divergence_comp_smul (l : ℝ) (F : Vel d → Vel d) (v : Vel d) :
     divergence (fun x => F (l • x)) v = l * divergence F (l • v) := by
   have h : fderiv ℝ (fun x => F (l • x)) v = l • fderiv ℝ F (l • v) := fderiv_comp_smul l
   simp only [divergence, h, ContinuousLinearMap.toLinearMap_smul, map_smul, smul_eq_mul]
 
+/-- `divergence (fun x => F (x + a)) v` equals `divergence F (v + a)`. -/
 theorem divergence_comp_add_right (a : Vel d) (F : Vel d → Vel d) (v : Vel d) :
     divergence (fun x => F (x + a)) v = divergence F (v + a) := by
   simp only [divergence, fderiv_comp_add_right]
 
+/-- The gradient of `fun x => c * g x` at `v` equals `c • gradient g v`. -/
 theorem gradient_const_mul (c : ℝ) (g : Vel d → ℝ) (v : Vel d) :
     gradient (fun x => c * g x) v = c • gradient g v := by
   have h : fderiv ℝ (fun x => c * g x) v = c • fderiv ℝ g v := by
     rw [show (fun x => c * g x) = c • g from rfl, fderiv_const_smul_field]; rfl
   simp only [gradient, h, map_smul]
 
+/-- The gradient of `fun x => g (l • x)` at `v` equals `l • gradient g (l • v)`. -/
 theorem gradient_comp_smul (l : ℝ) (g : Vel d → ℝ) (v : Vel d) :
     gradient (fun x => g (l • x)) v = l • gradient g (l • v) := by
   have h : fderiv ℝ (fun x => g (l • x)) v = l • fderiv ℝ g (l • v) := fderiv_comp_smul l
   simp only [gradient, h, map_smul]
 
+/-- The gradient of `fun x => g (x + a)` at `v` equals the gradient of `g` at `v + a`. -/
 theorem gradient_comp_add_right (a : Vel d) (g : Vel d → ℝ) (v : Vel d) :
     gradient (fun x => g (x + a)) v = gradient g (v + a) := by
   simp only [gradient, fderiv_comp_add_right]
 
+/-- `diffMatrix` preserves scalar multiplication in the second argument. -/
 theorem diffMatrix_smul_right (γ : ℝ) (f : Vel d → ℝ) (v : Vel d) (a : ℝ) (w : Vel d) :
     diffMatrix γ f v (a • w) = a • diffMatrix γ f v w := by
   simp only [diffMatrix, kernel_smul_right, smul_comm (f _) a, integral_smul]
@@ -179,6 +189,7 @@ theorem collision_comp_smul_three (γ : ℝ) {l : ℝ} (hl : 0 < l) (f : Vel 3 �
 
 /-! ### Translations -/
 
+/-- `diffMatrix γ (fun x => f (x + a)) v w` equals `diffMatrix γ f (v + a) w`. -/
 theorem diffMatrix_comp_add_right (γ : ℝ) (f : Vel d → ℝ) (a v w : Vel d) :
     diffMatrix γ (fun x => f (x + a)) v w = diffMatrix γ f (v + a) w := by
   have key : ∀ vs : Vel d, f (vs + a) • kernel γ (v - vs) w =
@@ -187,6 +198,7 @@ theorem diffMatrix_comp_add_right (γ : ℝ) (f : Vel d → ℝ) (a v w : Vel d)
   simp only [diffMatrix, key]
   exact integral_add_right_eq_self (fun y => f y • kernel γ (v + a - y) w) a
 
+/-- `drift γ (fun x => f (x + a)) v` equals `drift γ f (v + a)`. -/
 theorem drift_comp_add_right (γ : ℝ) (f : Vel d → ℝ) (a v : Vel d) :
     drift γ (fun x => f (x + a)) v = drift γ f (v + a) := by
   have key : ∀ vs : Vel d, f (vs + a) • kernelDiv γ (v - vs) =
@@ -209,10 +221,12 @@ theorem collision_comp_add_right (γ : ℝ) (f g : Vel d → ℝ) (a v : Vel d) 
 
 /-! ### Amplitudes -/
 
+/-- `diffMatrix γ (fun x => a * f x) v w` equals `a • diffMatrix γ f v w`. -/
 theorem diffMatrix_const_mul (γ a : ℝ) (f : Vel d → ℝ) (v w : Vel d) :
     diffMatrix γ (fun x => a * f x) v w = a • diffMatrix γ f v w := by
   simp only [diffMatrix, mul_smul, integral_smul]
 
+/-- `drift γ (fun x => a * f x) v` equals `a • drift γ f v`. -/
 theorem drift_const_mul (γ a : ℝ) (f : Vel d → ℝ) (v : Vel d) :
     drift γ (fun x => a * f x) v = a • drift γ f v := by
   simp only [drift, mul_smul, integral_smul]

@@ -42,25 +42,33 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 def jet (N : ℕ) (g : R3 → F) (X : R3) : ℝ :=
   ∑ i ∈ Finset.range (N + 1), bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖
 
+/-- `bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖` is nonnegative. -/
 theorem jet_term_nonneg (g : R3 → F) (X : R3) (i : ℕ) :
     0 ≤ bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖ :=
   mul_nonneg (pow_nonneg (bracket_pos X).le _) (norm_nonneg _)
 
+/-- `jet N g X` is nonnegative. -/
 theorem jet_nonneg (N : ℕ) (g : R3 → F) (X : R3) : 0 ≤ jet N g X :=
   Finset.sum_nonneg fun i _ => jet_term_nonneg g X i
 
+/-- If `i ≤ N`, then `bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖` is bounded above by `jet N g X`.
+-/
 theorem le_jet {N i : ℕ} (hi : i ≤ N) (g : R3 → F) (X : R3) :
     bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖ ≤ jet N g X :=
   Finset.single_le_sum (f := fun i => bracket X ^ i * ‖iteratedFDeriv ℝ i g X‖)
     (fun i _ => jet_term_nonneg g X i) (Finset.mem_range.2 (by omega))
 
+/-- If `N ≤ M`, then `jet N g X` is bounded above by `jet M g X`. -/
 theorem jet_mono {N M : ℕ} (h : N ≤ M) (g : R3 → F) (X : R3) : jet N g X ≤ jet M g X :=
   Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (by omega))
     fun i _ _ => jet_term_nonneg g X i
 
+/-- `jet N f X` equals `jet N g X`. -/
 theorem jet_congr {f g : R3 → F} {X : R3} (h : f =ᶠ[𝓝 X] g) (N : ℕ) : jet N f X = jet N g X :=
   Finset.sum_congr rfl fun i _ => by rw [(h.iteratedFDeriv ℝ i).eq_of_nhds]
 
+/-- If `f` is smooth and `g` is smooth, then `jet N (fun Y => f Y + g Y) X` is bounded above by
+`jet N f X + jet N g X`. -/
 theorem jet_add_le {f g : R3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (N : ℕ) (X : R3) :
     jet N (fun Y => f Y + g Y) X ≤ jet N f X + jet N g X := by
   unfold jet
@@ -70,17 +78,21 @@ theorem jet_add_le {f g : R3 → F} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ
   exact mul_le_mul_of_nonneg_left (norm_iteratedFDeriv_fun_add_le hf hg i X)
     (pow_nonneg (bracket_pos X).le _)
 
+/-- `jet N (fun Y => -f Y) X` equals `jet N f X`. -/
 theorem jet_neg (f : R3 → F) (N : ℕ) (X : R3) : jet N (fun Y => -f Y) X = jet N f X := by
   unfold jet
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [show (fun Y => -f Y) = -f from rfl, iteratedFDeriv_neg_apply, norm_neg]
 
+/-- `jet N (fun _ : R3 => (0 : F)) X` vanishes. -/
 theorem jet_zero_fun (N : ℕ) (X : R3) : jet N (fun _ : R3 => (0 : F)) X = 0 := by
   unfold jet
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [iteratedFDeriv_fun_zero]
   simp
 
+/-- If `∀ k, ContDiff ℝ ∞ (f k)`, then `jet N (fun Y => ∑ k ∈ s, f k Y) X` is bounded above by `∑
+k ∈ s, jet N (f k) X`. -/
 theorem jet_sum_le {ι : Type*} (s : Finset ι) {f : ι → R3 → F}
     (hf : ∀ k, ContDiff ℝ ∞ (f k)) (N : ℕ) (X : R3) :
     jet N (fun Y => ∑ k ∈ s, f k Y) X ≤ ∑ k ∈ s, jet N (f k) X := by
@@ -95,6 +107,7 @@ theorem jet_sum_le {ι : Type*} (s : Finset ι) {f : ι → R3 → F}
 def leibC (K : ℕ → ℝ) (N : ℕ) : ℝ :=
   ∑ n ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) * K i
 
+/-- If `∀ i, 0 ≤ K i`, then `leibC K N` is nonnegative. -/
 theorem leibC_nonneg {K : ℕ → ℝ} (hK : ∀ i, 0 ≤ K i) (N : ℕ) : 0 ≤ leibC K N :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun i _ => mul_nonneg (Nat.cast_nonneg _) (hK i)
 
@@ -161,6 +174,7 @@ theorem jet_pd_le {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (j : Fin 3) (N : �
 
 variable (P : ImplodingProfile)
 
+/-- `bracket X ^ (-P.r + 1)` is bounded above by `1`. -/
 theorem bracket_rpow_one_sub_r_le (X : R3) : bracket X ^ (-P.r + 1) ≤ 1 :=
   Real.rpow_le_one_of_one_le_of_nonpos (one_le_bracket X) (by linarith [P.one_lt_r])
 
@@ -445,6 +459,7 @@ theorem exists_symb_Zcoef {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
 
 /-! ### Jets of `L_{E,s}` and `L_E` -/
 
+/-- If `a` is smooth and `V` is smooth, then the map `fun Y => B (a Y) (V Y)` is smooth. -/
 theorem contDiff_bil {E G H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H] [NormedSpace ℝ H]
     (B : E →L[ℝ] G →L[ℝ] H) {a : R3 → E} {V : R3 → G} (ha : ContDiff ℝ ∞ a)

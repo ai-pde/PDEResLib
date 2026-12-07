@@ -60,12 +60,16 @@ theorem re_integral_wInner_opE_eq {bg : Background} {s : ℝ} (h : CoeffSmooth b
 
 /-! ### Product and power weights -/
 
+/-- The product of two smooth positive weights is a smooth positive weight. -/
 theorem good_mul {g j : R3 → ℝ} (hg : Good g) (hj : Good j) : Good fun X => g X * j X :=
   ⟨fun X => mul_pos (hg.1 X) (hj.1 X), hg.2.mul hj.2⟩
 
+/-- Every natural power of a smooth positive weight is again smooth and positive. -/
 theorem good_pow {φ : R3 → ℝ} (hφ : Good φ) (n : ℕ) : Good fun X => φ X ^ n :=
   ⟨fun X => pow_pos (hφ.1 X) n, hφ.2.pow n⟩
 
+/-- If `Good g` and `Good j`, then `pdw (fun X => g X * j X) k X` equals `g X * pdw j k X + j X *
+pdw g k X`. -/
 theorem pdw_mul {g j : R3 → ℝ} (hg : Good g) (hj : Good j) (k : Fin 3) (X : R3) :
     pdw (fun X => g X * j X) k X = g X * pdw j k X + j X * pdw g k X := by
   unfold pdw
@@ -155,6 +159,7 @@ def crossRe (g : Fin 3 → ℝ) (v : St5) : ℝ :=
 /-- `|v_U|² + |v_P|²`. -/
 def upNormSq (v : St5) : ℝ := ‖v 3‖ ^ 2 + ∑ k : Fin 3, ‖v (uIdx k)‖ ^ 2
 
+/-- `upNormSq v` equals `wNormSq v - 3 / 2 * ‖v 4‖ ^ 2`. -/
 theorem upNormSq_le (v : St5) : upNormSq v = wNormSq v - 3 / 2 * ‖v 4‖ ^ 2 := by
   have e0 : uIdx 0 = 0 := rfl
   have e1 : uIdx 1 = 1 := rfl
@@ -168,6 +173,8 @@ theorem upNormSq_le (v : St5) : upNormSq v = wNormSq v - 3 / 2 * ‖v 4‖ ^ 2 :
     w3, w4]
   ring
 
+/-- `(g0 * x0 + g1 * x1 + g2 * x2) ^ 2` is bounded above by `(g0 ^ 2 + g1 ^ 2 + g2 ^ 2) * (x0 ^ 2
++ x1 ^ 2 + x2 ^ 2)`. -/
 theorem cs3 (g0 g1 g2 x0 x1 x2 : ℝ) :
     (g0 * x0 + g1 * x1 + g2 * x2) ^ 2 ≤
       (g0 ^ 2 + g1 ^ 2 + g2 ^ 2) * (x0 ^ 2 + x1 ^ 2 + x2 ^ 2) := by
@@ -179,6 +186,9 @@ theorem cs3 (g0 g1 g2 x0 x1 x2 : ℝ) :
     positivity
   linarith
 
+/-- Assume `0 ≤ c`, `0 ≤ X2`, `0 ≤ Y2`, `A ^ 2 ≤ c ^ 2 * X2`, and `B ^ 2 ≤ c ^ 2 * Y2`. Then the
+absolute value of `2 * (a * A + b * B)` is bounded above by `c * ((a ^ 2 + b ^ 2) + (X2 + Y2))`.
+-/
 theorem cross_alg2 {a b A B c X2 Y2 : ℝ} (hc : 0 ≤ c) (hX : 0 ≤ X2) (hY : 0 ≤ Y2)
     (hA : A ^ 2 ≤ c ^ 2 * X2) (hB : B ^ 2 ≤ c ^ 2 * Y2) :
     |2 * (a * A + b * B)| ≤ c * ((a ^ 2 + b ^ 2) + (X2 + Y2)) := by
@@ -201,6 +211,9 @@ theorem cross_alg2 {a b A B c X2 Y2 : ℝ} (hc : 0 ≤ c) (hX : 0 ≤ X2) (hY : 
     _ ≤ c ^ 2 * ((a ^ 2 + b ^ 2) + (X2 + Y2)) ^ 2 := mul_le_mul_of_nonneg_left h4 (sq_nonneg c)
     _ = (c * ((a ^ 2 + b ^ 2) + (X2 + Y2))) ^ 2 := by ring
 
+/-- If `0 ≤ c` and `g0 ^ 2 + g1 ^ 2 + g2 ^ 2 ≤ c ^ 2`, then the absolute value of `2 * (g0 * (a *
+x0 + b * y0) + g1 * (a * x1 + b * y1) + g2 * (a * x2 + b * y2))` is bounded above by `c * ((a ^ 2
++ b ^ 2) + ((x0 ^ 2 + y0 ^ 2) + (x1 ^ 2 + y1 ^ 2) + (x2 ^ 2 + y2 ^ 2)))`. -/
 theorem cross_alg {a b g0 g1 g2 x0 x1 x2 y0 y1 y2 c : ℝ} (hc : 0 ≤ c)
     (hg : g0 ^ 2 + g1 ^ 2 + g2 ^ 2 ≤ c ^ 2) :
     |2 * (g0 * (a * x0 + b * y0) + g1 * (a * x1 + b * y1) + g2 * (a * x2 + b * y2))| ≤
@@ -216,6 +229,7 @@ theorem cross_alg {a b g0 g1 g2 x0 x1 x2 y0 y1 y2 c : ℝ} (hc : 0 ≤ c)
       (x0 ^ 2 + x1 ^ 2 + x2 ^ 2) + (y0 ^ 2 + y1 ^ 2 + y2 ^ 2) := by ring
   rw [e1, e2]; exact h
 
+/-- The squared norm of `z` equals `z.re ^ 2 + z.im ^ 2`. -/
 theorem sq_norm_eq (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]; ring
 
@@ -226,6 +240,8 @@ theorem abs_crossRe_le {g : Fin 3 → ℝ} {c : ℝ} (hc : 0 ≤ c)
   simp only [crossRe, upNormSq, Fin.sum_univ_three, sq_norm_eq]
   exact cross_alg hc hg
 
+/-- The real part of `⟪Sm k v, v⟫_ℂ` equals `2 * ((v 3).re * (v (uIdx k)).re + (v 3).im * (v (uIdx
+k)).im)`. -/
 theorem re_inner_Sm (k : Fin 3) (v : St5) :
     RCLike.re ⟪Sm k v, v⟫_ℂ = 2 * ((v 3).re * (v (uIdx k)).re + (v 3).im * (v (uIdx k)).im) := by
   simp only [PiLp.inner_apply, Sm_apply, RCLike.inner_apply, Fin.sum_univ_five, map_add]
@@ -237,6 +253,7 @@ theorem sum_re_inner_Sm (n : Fin 3 → ℝ) (v : St5) :
   simp only [re_inner_Sm, crossRe, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => by ring
 
+/-- `upNormSq v` is nonnegative. -/
 theorem upNormSq_nonneg (v : St5) : 0 ≤ upNormSq v := by
   unfold upNormSq; positivity
 

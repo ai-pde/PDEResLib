@@ -201,9 +201,11 @@ private def toLpT : 𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] L2 n m where
   map_add' U V := testToLp_add (isTest_testFunction U) (isTest_testFunction V)
   map_smul' c U := testToLp_const_smul (isTest_testFunction U) c
 
+/-- `toLpT U` equals `testToLp (isTest_testFunction U)`. -/
 @[simp] private theorem toLpT_apply (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     toLpT U = testToLp (isTest_testFunction U) := rfl
 
+/-- `⟪toLpT U, toLpT V⟫_ℂ` is the integral `∫ x, ⟪(U : Sp n → St m) x, (V : Sp n → St m) x⟫_ℂ`. -/
 private theorem inner_toLpT (U V : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ⟪toLpT U, toLpT V⟫_ℂ = ∫ x, ⟪(U : Sp n → St m) x, (V : Sp n → St m) x⟫_ℂ :=
   SymmetricSystem.inner_testToLp (isTest_testFunction U) (isTest_testFunction V)
@@ -226,21 +228,29 @@ private def derivT {r : ℕ} (i : Fin r → Fin n) :
     rw [iteratedFDeriv_const_smul_apply (contDiff_infty.1 U.contDiff r).contDiffAt]
     rfl
 
+/-- `((derivT i U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m)` is given pointwise by `fun x =>
+iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i]`. -/
 @[simp] private theorem coe_derivT {r : ℕ} (i : Fin r → Fin n)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ((derivT i U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) =
       fun x => iteratedFDeriv ℝ r (U : Sp n → St m) x 𝐞[i] := rfl
 
+/-- If `f` is a smooth compactly supported test function, then the squared norm of `testToLp hf`
+is the integral `∫ x, ‖f x‖ ^ 2`. -/
 private theorem norm_testToLp_sq {f : Sp n → St m} (hf : IsTest f) :
     ‖testToLp hf‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 := by
   rw [testToLp, norm_toLp_two_eq_sqrt_integral, Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)]
 
+/-- The squared Sobolev norm of a test function is the sum of the squared $L^2$ norms of its
+coordinate derivatives through order `k`. -/
 private theorem norm_ofTest_sq_eq (k : ℕ) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ‖(ofTestFunction U : Hk n m k)‖ ^ 2 = ∑ r ∈ Finset.range (k + 1), ∑ i : Fin r → Fin n,
       ‖toLpT (derivT i U)‖ ^ 2 := by
   rw [HkMollAux.norm_ofTest_sq_eq]
   simp only [toLpT_apply, norm_testToLp_sq, coe_derivT]
 
+/-- If `r ≤ k`, then the norm of `toLpT (derivT i U)` is bounded above by the norm of
+`(ofTestFunction U : Hk n m k)`. -/
 private theorem norm_toLpT_derivT_le {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ‖toLpT (derivT i U)‖ ≤ ‖(ofTestFunction U : Hk n m k)‖ := by
@@ -261,12 +271,14 @@ private def dL2 {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n) : Hk n m k →L
   (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U => by
     rw [one_mul]; exact norm_toLpT_derivT_le hr i U).choose
 
+/-- If `r ≤ k`, then `dL2 hr i (ofTestFunction U : Hk n m k)` equals `toLpT (derivT i U)`. -/
 private theorem dL2_ofTest {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     dL2 hr i (ofTestFunction U : Hk n m k) = toLpT (derivT i U) :=
   (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U => by
     rw [one_mul]; exact norm_toLpT_derivT_le hr i U).choose_spec.1 U
 
+/-- If `r ≤ k`, then the norm of `dL2 hr i u` is bounded above by the norm of `u`. -/
 private theorem norm_dL2_le {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n) (u : Hk n m k) :
     ‖dL2 hr i u‖ ≤ ‖u‖ := by
   have := (exists_ext k (toLpT ∘ₗ derivT i) (C := 1) fun U => by
@@ -275,10 +287,14 @@ private theorem norm_dL2_le {k r : ℕ} (hr : r ≤ k) (i : Fin r → Fin n) (u 
 
 /-! ### Integration by parts -/
 
+/-- Assume `f` is a smooth compactly supported test function and `g` is a smooth compactly
+supported test function. Then `fun x => ⟪f x, g x⟫_ℂ` is integrable. -/
 private theorem integrable_inner_tt {f g : Sp n → St m} (hf : IsTest f) (hg : IsTest g) :
     Integrable (fun x => ⟪f x, g x⟫_ℂ) :=
   SymmetricSystem.integrable_inner_of_isTest_right hf.1.continuous hg
 
+/-- Assume `f` is a smooth compactly supported test function and `g` is a smooth compactly
+supported test function. Then `∫ x, ⟪pd a f x, g x⟫_ℂ` equals `-∫ x, ⟪f x, pd a g x⟫_ℂ`. -/
 private theorem integral_inner_pd {f g : Sp n → St m} (hf : IsTest f) (hg : IsTest g) (a : Fin n) :
     ∫ x, ⟪pd a f x, g x⟫_ℂ = -∫ x, ⟪f x, pd a g x⟫_ℂ := by
   have hfd : Differentiable ℝ f := hf.1.differentiable (by simp)
@@ -343,6 +359,8 @@ private def gammaT {r : ℕ} (i : Fin r → Fin n) :
     𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m) :=
   derivT i ∘ₗ S.opTest - S.opTest ∘ₗ derivT i
 
+/-- `(gammaT S i U : Sp n → St m) x` equals `-(∑ l, commut (S.A l) i (pd l (U : Sp n → St m)) x +
+commut S.B i (U : Sp n → St m) x)`. -/
 private theorem coe_gammaT {r : ℕ} (i : Fin r → Fin n) (U : 𝓓((⊤ : Opens (Sp n)), St m))
     (x : Sp n) :
     (gammaT S i U : Sp n → St m) x =
@@ -352,6 +370,9 @@ private theorem coe_gammaT {r : ℕ} (i : Fin r → Fin n) (U : 𝓓((⊤ : Open
   rw [S.iteratedFDeriv_op_apply (by exact_mod_cast contDiff_infty.1 U.contDiff (r + 1)) i x]
   abel
 
+/-- Assume `f` belongs to $L^2$ with respect to `volume`, `0 ≤ c`, `0 ≤ N`, and `∫ x, ‖f x‖ ^ 2 ≤
+c * N ^ 2`. Then the $L^2$ seminorm of `f` for `volume` is bounded above by the nonnegative
+extended-real value of `√c * N`. -/
 private theorem eLpNorm_le_of_integral_sq_le {f : Sp n → St m} (hf : MemLp f 2 volume) {c N : ℝ}
     (hc : 0 ≤ c) (hN : 0 ≤ N) (h : ∫ x, ‖f x‖ ^ 2 ≤ c * N ^ 2) :
     eLpNorm f 2 volume ≤ ENNReal.ofReal (√c * N) := by
@@ -361,6 +382,8 @@ private theorem eLpNorm_le_of_integral_sq_le {f : Sp n → St m} (hf : MemLp f 2
   calc √(∫ x, ‖f x‖ ^ 2) ≤ √(c * N ^ 2) := Real.sqrt_le_sqrt h
     _ = √c * N := by rw [Real.sqrt_mul hc, Real.sqrt_sq hN]
 
+/-- If `f` is continuous and `f` has compact support, then `f` belongs to $L^2$ with respect to
+`volume`. -/
 private theorem memLp_of_continuous {f : Sp n → St m} (hf : Continuous f)
     (hc : HasCompactSupport f) :
     MemLp f 2 volume :=
@@ -434,6 +457,7 @@ private theorem exists_gamma {C : ℝ} {k : ℕ} (hA : ∀ j, CoeffBound (S.A j)
   obtain ⟨CΓ, hCΓ0, hCΓ⟩ := S.exists_norm_gammaT_le hA hB hr
   exact ⟨CΓ, hCΓ0, fun i => exists_ext k (toLpT ∘ₗ gammaT S i) (hCΓ i)⟩
 
+/-- `⟪toLpT (S.opTest U), toLpT V⟫_ℂ` equals `⟪toLpT U, toLpT (S.adjoint.opTest V)⟫_ℂ`. -/
 private theorem inner_toLpT_op (U V : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ⟪toLpT (S.opTest U), toLpT V⟫_ℂ = ⟪toLpT U, toLpT (S.adjoint.opTest V)⟫_ℂ :=
   S.inner_testToLp_op (isTest_testFunction U) (isTest_testFunction V)
@@ -510,6 +534,8 @@ private theorem exists_mulL2 {a : Sp n → (St m →L[ℂ] St m)} (ha : Continuo
   rw [hx]
   exact hb g x
 
+/-- If `∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x)`, then `⟪M g, h⟫_ℂ` is the integral
+`∫ x, ⟪a x (g x), h x⟫_ℂ`. -/
 private theorem inner_mulL2_left {a : Sp n → (St m →L[ℂ] St m)} {M : L2 n m →L[ℂ] L2 n m}
     (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x)) (g h : L2 n m) :
     ⟪M g, h⟫_ℂ = ∫ x, ⟪a x (g x), h x⟫_ℂ := by
@@ -537,11 +563,15 @@ private def mulT {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff ℝ ∞ a) 
   map_add' U V := TestFunction.ext fun x => by simp
   map_smul' c U := TestFunction.ext fun x => by simp
 
+/-- If `a` is smooth, then `((mulT ha U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m)` is given
+pointwise by `fun x => a x ((U : Sp n → St m) x)`. -/
 @[simp] private theorem coe_mulT {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff ℝ ∞ a)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ((mulT ha U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) =
       fun x => a x ((U : Sp n → St m) x) := rfl
 
+/-- If `a` is smooth and `∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x)`, then `toLpT
+(mulT ha U)` equals `M (toLpT U)`. -/
 private theorem toLpT_mulT {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff ℝ ∞ a)
     {M : L2 n m →L[ℂ] L2 n m}
     (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => a x (g x))
@@ -667,21 +697,25 @@ variable {n m : ℕ} (S : SymmetricSystem n m)
 private def chiM (R : ℝ) (x : Sp n) : St m →L[ℂ] St m :=
   (cutoffFn R x : ℂ) • ContinuousLinearMap.id ℂ (St m)
 
+/-- `chiM (n := n) (m := m) R` is smooth. -/
 private theorem contDiff_chiM (R : ℝ) : ContDiff ℝ ∞ (chiM (n := n) (m := m) R) :=
   (Complex.ofRealCLM.contDiff.comp (contDiff_cutoffFn R)).smul contDiff_const
 
+/-- The norm of `chiM (m := m) R x` is bounded above by `1`. -/
 private theorem norm_chiM_le (R : ℝ) (x : Sp n) : ‖chiM (m := m) R x‖ ≤ 1 := by
   rw [chiM, norm_smul, Complex.norm_real, cutoffFn, Real.norm_of_nonneg
     (EuclideanBallCutoff.cutoff_nonneg _ _ _)]
   exact mul_le_one₀ (EuclideanBallCutoff.cutoff_le_one _ _ _) (norm_nonneg _)
     ContinuousLinearMap.norm_id_le
 
+/-- `chiM (m := m) R x` is self-adjoint. -/
 private theorem isSelfAdjoint_chiM (R : ℝ) (x : Sp n) : IsSelfAdjoint (chiM (m := m) R x) := by
   refine ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v => ?_
   change ⟪chiM R x u, v⟫_ℂ = ⟪u, chiM R x v⟫_ℂ
   simp only [chiM, smul_apply, ContinuousLinearMap.id_apply, inner_smul_left,
     inner_smul_right, Complex.conj_ofReal]
 
+/-- `smulTest (cutoffFn R) (contDiff_cutoffFn R) U` equals `mulT (contDiff_chiM R) U`. -/
 private theorem smulTest_eq_mulT (R : ℝ) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     smulTest (cutoffFn R) (contDiff_cutoffFn R) U = mulT (contDiff_chiM R) U :=
   TestFunction.ext fun x => by simp [chiM, Complex.coe_smul]
@@ -699,6 +733,8 @@ private theorem toL2one_comm {k : ℕ} {a : Sp n → (St m →L[ℂ] St m)} (ha 
   rw [hMa, toL2one_ofTestFunction, toL2one_ofTestFunction, ← toLpT_apply, ← toLpT_apply,
     toLpT_mulT ha hM]
 
+/-- If `0 < R` and `∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => chiM R x (g x)`, then `toL2one k
+(cutMul k R u)` equals `M (toL2one k u)`. -/
 private theorem toL2one_cutMul {k : ℕ} {R : ℝ} (hR : 0 < R) {M : L2 n m →L[ℂ] L2 n m}
     (hM : ∀ g, (M g : Sp n → St m) =ᵐ[volume] fun x => chiM R x (g x)) (u : Hk n m k) :
     toL2one k (cutMul k R u) = M (toL2one k u) :=
@@ -708,17 +744,22 @@ private theorem toL2one_cutMul {k : ℕ} {R : ℝ} (hR : 0 < R) {M : L2 n m →L
 private def errFn (R : ℝ) (x : Sp n) : St m →L[ℂ] St m :=
   ∑ l, fderiv ℝ (cutoffFn R) x (EuclideanSpace.single l 1) • S.A l x
 
+/-- The map `fun x => fderiv ℝ (cutoffFn (n := n) R) x (EuclideanSpace.single l 1)` is smooth. -/
 private theorem contDiff_pd_cutoffFn (R : ℝ) (l : Fin n) :
     ContDiff ℝ ∞ fun x => fderiv ℝ (cutoffFn (n := n) R) x (EuclideanSpace.single l 1) :=
   ((contDiff_cutoffFn R).fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
+/-- `S.errFn R` is smooth. -/
 private theorem contDiff_errFn (R : ℝ) : ContDiff ℝ ∞ (S.errFn R) :=
   ContDiff.sum fun l _ => (contDiff_pd_cutoffFn R l).smul (S.contDiff_A l)
 
+/-- `S.errFn R x v` expands as the sum `∑ l, fderiv ℝ (cutoffFn R) x (EuclideanSpace.single l 1) •
+S.A l x v`. -/
 private theorem errFn_apply (R : ℝ) (x : Sp n) (v : St m) :
     S.errFn R x v = ∑ l, fderiv ℝ (cutoffFn R) x (EuclideanSpace.single l 1) • S.A l x v := by
   simp [errFn]
 
+/-- `S.errFn R x` is self-adjoint. -/
 private theorem isSelfAdjoint_errFn (R : ℝ) (x : Sp n) : IsSelfAdjoint (S.errFn R x) := by
   refine ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.2 fun u v => ?_
   change ⟪S.errFn R x u, v⟫_ℂ = ⟪u, S.errFn R x v⟫_ℂ
@@ -833,6 +874,7 @@ section CutoffWeak
 
 variable {n m : ℕ} (S : SymmetricSystem n m)
 
+/-- `chiM R x v` equals `cutoffFn R x • v`. -/
 private theorem chiM_apply (R : ℝ) (x : Sp n) (v : St m) : chiM R x v = cutoffFn R x • v := by
   simp [chiM, Complex.coe_smul]
 
@@ -935,6 +977,7 @@ section Moll
 
 variable {n m : ℕ}
 
+/-- `(g : Sp n → St m)` is locally integrable with respect to `volume`. -/
 private theorem locallyIntegrable_L2 (g : L2 n m) : LocallyIntegrable (g : Sp n → St m) volume :=
   (Lp.memLp g).locallyIntegrable one_le_two
 

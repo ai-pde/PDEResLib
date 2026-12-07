@@ -38,9 +38,14 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
+/-- The scalar energy comparison absorbs the two indicated dissipative contributions into the
+forward polynomial estimate. -/
 private theorem polynomial_forward_scalar {α β C M D δ rate κ g G e d j c χ v rhs : ℝ}
     (hC : 0 ≤ C) (he : 0 ≤ e) (hκ : 0 ≤ κ)
     (hv : 0 ≤ v) (hrate : rate ≤ 1) (hg : g ≤ δ)
@@ -58,12 +63,15 @@ private theorem polynomial_forward_scalar {α β C M D δ rate κ g G e d j c χ
   rw [polynomialForwardComparison_def, hRHS]
   linear_combination hQ + hBe + hrateE + hCut + hν
 
+/-- `c + a - v + (b - a) - d` equals `c + b - v - d`. -/
 private theorem combine_projected_diagonal (c a b v d : ℝ) :
     c + a - v + (b - a) - d = c + b - v - d := by ring
 
 set_option maxHeartbeats 900000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The projected polynomial evolution right-hand side on the diagonal with zero source splits
+into collision, viscosity, and cutoff terms. -/
 private theorem projectedPolynomialRHS_zero_source_diagonal {K : CollisionKernel 3}
     {m₀ : ℝ≥0} {k κ lam M : ℝ} (A : Finset Modes)
     (hr : 1 ≤ 2 * (3 * (m₀ : ℝ))) (Q : ProjectedVelocityCollision K m₀ k)
@@ -100,6 +108,8 @@ private theorem projectedPolynomialRHS_zero_source_diagonal {K : CollisionKernel
 
 set_option maxHeartbeats 900000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- On projected polynomial trial vectors the velocity damping absorbs the cutoff energy up to a
+small dissipative contribution. -/
 private theorem projected_cutoff_absorption_at_trial
     {s γ k C c M : ℝ} {m₀ : ℝ≥0} (hs₀ : 0 ≤ s) (hs : s ≤ 1)
     (hγ : 0 < γ) (hm : γ / 2 ≤ 3 * (m₀ : ℝ)) (R : ℕ) (hk : 0 ≤ k - 2 * m₀)

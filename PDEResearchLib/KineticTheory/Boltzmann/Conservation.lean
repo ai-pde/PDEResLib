@@ -42,6 +42,8 @@ variable {d : ℕ}
 def momentumTransferCrossSection (K : CollisionKernel d) (z : Vel d) : ℝ :=
   ∫ σ : sphere (0 : Vel d) 1, K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖) ∂(sphereMeasure d)
 
+/-- Away from zero relative velocity, the momentum-transfer cross section is a nonnegative
+constant times the kinetic factor evaluated at the relative speed. -/
 theorem momentumTransferCrossSection_eq_mul_kin (K : CollisionKernel d) :
     ∃ c, 0 ≤ c ∧ ∀ z : Vel d, z ≠ 0 → momentumTransferCrossSection K z = c * K.kin ‖z‖ := by
   obtain ⟨c, hc, hcz⟩ := K.exists_integral_ang_mul_one_sub_eq
@@ -49,6 +51,7 @@ theorem momentumTransferCrossSection_eq_mul_kin (K : CollisionKernel d) :
   rw [momentumTransferCrossSection, ← hcz z hz, mul_comm, ← integral_const_mul]
   simp only [CollisionKernel.B, mul_assoc]
 
+/-- `momentumTransferCrossSection K (-z)` equals `momentumTransferCrossSection K z`. -/
 theorem momentumTransferCrossSection_neg (K : CollisionKernel d) (z : Vel d) :
     momentumTransferCrossSection K (-z) = momentumTransferCrossSection K z := by
   rcases eq_or_ne z 0 with rfl | hz
@@ -61,6 +64,8 @@ namespace HasFiniteMomentumTransfer
 variable {K : CollisionKernel d} (hK : HasFiniteMomentumTransfer K)
 include hK
 
+/-- `(fun σ : sphere (0 : Vel d) 1 => K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖))` is integrable with respect to
+`sphereMeasure d`. -/
 theorem integrable_B_mul_one_sub (z : Vel d) :
     Integrable (fun σ : sphere (0 : Vel d) 1 => K.B z σ * (1 - ⟪z, σ⟫ / ‖z‖))
       (sphereMeasure d) :=
@@ -87,6 +92,8 @@ theorem integrable_ite_not_le_one (z : Vel d) :
     rw [norm_postVelStar_zero_sq_eq z hσ] at h1
     linarith
 
+/-- `(fun σ : sphere (0 : Vel d) 1 => (if ¬‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ else 0) •
+(-postVelStar z 0 σ))` is integrable with respect to `sphereMeasure d`. -/
 theorem integrable_ite_not_le_one_smul (z : Vel d) :
     Integrable (fun σ : sphere (0 : Vel d) 1 =>
       (if ¬‖postVelStar z 0 σ‖ ≤ 1 then K.B z σ else 0) • (-postVelStar z 0 σ))

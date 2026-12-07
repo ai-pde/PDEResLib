@@ -16,8 +16,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The weighted jet space `WeightedJet 0 m k`. -/
 local notation "J[" m "," k "]" => WeightedJet 0 m k
 
 set_option maxHeartbeats 890000 in
@@ -142,8 +145,12 @@ theorem forward_weighted_weakSolution_of_modes (P : LinearEvolutionData V W H)
 
 end
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
 
+/-- Assume `A = ∑ n ∈ D, t n`, `B = ∑ n ∈ D, (c n + m n)`, `C = M * (∑ n ∈ D, z n) - rate * (∑ n ∈
+D, f n)`, and `E = ∑ n ∈ D, f n`. Then `A - (-B + C)` equals `(∑ n ∈ D, (t n + c n - (M * z n - m
+n))) + rate * E`. -/
 private theorem forward_rhs_sum {ι : Type*} (D : Finset ι) (t c m z f : ι → ℝ)
     (M rate : ℝ) (A B C E : ℝ)
     (hA : A = ∑ n ∈ D, t n) (hB : B = ∑ n ∈ D, (c n + m n))
@@ -156,6 +163,8 @@ private theorem forward_rhs_sum {ι : Type*} (D : Finset ι) (t c m z f : ι →
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The polynomial correction equals the localization moment minus the collision moment against
+the Maxwellian. -/
 private theorem polynomial_correction_eq_cutoff_moment {K : CollisionKernel 3}
     {m₀ : ℝ≥0} {k M : ℝ} (R : ℕ) (hk : 0 ≤ k - 2 * m₀)
     (f : WeightedJet 0 m₀ k) (n : Modes) (φ : S) :
@@ -173,6 +182,9 @@ private theorem polynomial_correction_eq_cutoff_moment {K : CollisionKernel 3}
   unfold polynomialPhaseCorrection WeightedJet.perturbation
   rw [Complex.sub_re, Complex.re_ofReal_mul, hZ]
 
+/-- Assume `A = ∑ n ∈ D, t n`, `B = ∑ n ∈ D, (c n + m n)`, `C = M * (∑ n ∈ D, z n) - rate * (∑ n ∈
+D, f n)`, `E = ∑ n ∈ D, f n`, and `∀ n ∈ D, q n = M * z n - m n`. Then `A - (-B + C)` equals `(∑ n
+∈ D, (t n + c n - q n)) + rate * E`. -/
 private theorem forward_rhs_sum_of_correction {ι : Type*} (D : Finset ι)
     (t c m z f q : ι → ℝ) (M rate : ℝ) (A B C E : ℝ)
     (hA : A = ∑ n ∈ D, t n) (hB : B = ∑ n ∈ D, (c n + m n))

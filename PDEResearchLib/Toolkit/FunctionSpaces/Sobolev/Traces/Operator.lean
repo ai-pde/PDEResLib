@@ -188,6 +188,8 @@ variable (μ Ω p F) in
 private def testRestrict : 𝓓((⊤ : Opens E), F) →ₗ[ℝ] WkpSpace μ Ω p 1 F :=
   (WkpSpace.restrict p 1 F (le_top : Ω ≤ ⊤)).toLinearMap ∘ₗ testFunctionToWkpSpace μ ⊤ p 1 F
 
+/-- `(testRestrict μ Ω p F φ : E → F)` agrees with `φ` almost everywhere with respect to
+`μ.restrict Ω`. -/
 private theorem coeFn_testRestrict (φ : 𝓓((⊤ : Opens E), F)) :
     (testRestrict μ Ω p F φ : E → F) =ᵐ[μ.restrict Ω] φ := by
   refine (WkpSpace.coeFn_restrict (le_top : Ω ≤ ⊤)
@@ -195,6 +197,7 @@ private theorem coeFn_testRestrict (φ : 𝓓((⊤ : Opens E), F)) :
   have h := coeFn_testFunctionToWkpSpace (μ := μ) (p := p) (k := 1) φ
   exact ((ae_restrict_iff' (⊤ : Opens E).isOpen.measurableSet).1 h).mono fun x hx => hx trivial
 
+/-- `u` equals `testRestrict μ Ω p F φ`. -/
 private theorem eq_testRestrict {φ : 𝓓((⊤ : Opens E), F)} {u : WkpSpace μ Ω p 1 F}
     (h : (u : E → F) =ᵐ[μ.restrict Ω] φ) : u = testRestrict μ Ω p F φ :=
   WkpSpace.ext (Lp.ext (h.trans (coeFn_testRestrict φ).symm))

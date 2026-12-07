@@ -13,11 +13,19 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m w`. -/
 local notation "Y[" s "," m "," w "]" => WeightedJet.realSubmodule s m w
+/-- The forward trial space `ForwardTrialSpace m k`. -/
 local notation "V[" m "," k "]" => ForwardTrialSpace m k
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
+/-- Assume `I` has dense range, `D` is dense, `0 ≤ C`, and `ForwardMixedCoreBound Q I D L R C`.
+Then there exists `G : E →L[ℝ] F →L[ℝ] StrongDual ℝ W` such that `(∀ f g v, G f g (I v) = Q f g
+v)` and for every `f g`, the norm of `G f g` is bounded above by `C * (‖L f‖ * ‖g‖ + ‖f‖ * ‖R
+g‖)`. -/
 private theorem exists_forwardMixedForce_norm_of_core {E F V W E₀ F₀ : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]

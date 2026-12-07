@@ -19,12 +19,17 @@ namespace Besov.Cutoff
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V] (χ : Besov.Cutoff V)
 
+/-- `distLpNorm p (f.toTemperedDistributionCLM V ℂ volume)` equals the $L^{p}$ seminorm of `f` for
+`volume`. -/
 private theorem distLpNorm_toTemperedDistribution_schwartz {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (f : 𝓢(V, ℂ)) :
     distLpNorm p (f.toTemperedDistributionCLM V ℂ volume) = eLpNorm f p volume := by
   rw [← Lp.toTemperedDistribution_toLp_eq (p := p), distLpNorm_coe, Lp.enorm_def]
   exact eLpNorm_congr_ae (f.coeFn_toLp p volume)
 
+/-- If `m.HasTemperateGrowth`, then `distLpNorm p (TemperedDistribution.fourierMultiplierCLM ℂ m
+(f.toTemperedDistributionCLM V ℂ volume))` equals the $L^{p}$ seminorm of `(fourierMultiplierCLM ℂ
+m f : V → ℂ)` for `volume`. -/
 private theorem distLpNorm_fourierMultiplier_schwartz {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {m : V → ℂ} (hm : m.HasTemperateGrowth) (f : 𝓢(V, ℂ)) :
     distLpNorm p (TemperedDistribution.fourierMultiplierCLM ℂ m

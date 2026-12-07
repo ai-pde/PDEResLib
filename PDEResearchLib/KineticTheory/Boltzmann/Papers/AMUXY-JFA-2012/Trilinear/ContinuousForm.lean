@@ -12,16 +12,22 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The velocity dissipation space. -/
 local notation "D" => VelocityDissipationSpace
 
 /-- A velocity input for the evolution form has finite ordinary (L^2)
 and finite collision-vector energy. -/
 private structure GlobalFormInput (K : CollisionKernel 3) (f : V → ℝ) : Prop where
+  /-- `f` is measurable. -/
   measurable : Measurable f
+  /-- `f` belongs to $L^2$ with respect to `volume`. -/
   memLp : MemLp f 2 volume
+  /-- `nonIsotropicEnergy K f` is finite. -/
   energy : nonIsotropicEnergy K f ≠ ⊤
 
+/-- The global form input assumptions are invariant under almost-everywhere equality. -/
 private theorem GlobalFormInput.congr_ae {K : CollisionKernel 3} {f g : V → ℝ}
     (hf : GlobalFormInput K f) (hg : Measurable g) (h : f =ᵐ[volume] g) :
     GlobalFormInput K g := by
@@ -31,10 +37,14 @@ private theorem GlobalFormInput.congr_ae {K : CollisionKernel 3} {f g : V → �
     ← nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K hf.measurable]
   exact hf.energy
 
+/-- The collision graph input satisfies the assumptions of the global form. -/
 private theorem graphInput {K : CollisionKernel 3} (u : D K) :
     GlobalFormInput K (u.toL2 : V → ℝ) :=
   ⟨u.measurable_toL2, Lp.memLp u.toL2, u.finite_dissipation⟩
 
+/-- Assume `max (-3) (-3 / 2 - 2 * s) < γ`, `f'` is measurable, `g'` is measurable, `h'` is
+measurable, `JFAKernel K s γ`, `GlobalFormInput K f`, `GlobalFormInput K g`, and `GlobalFormInput
+K h`. Then `collisionForm K f g h` equals `collisionForm K f' g' h'`. -/
 private theorem collisionForm_ae {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ)
     {f g h f' g' h' : V → ℝ}
@@ -68,6 +78,9 @@ private theorem collisionForm_ae {K : CollisionKernel 3} {s γ : ℝ}
   · simpa only [hzero hg.measurable hg' h₂] using tendsto_const_nhds
   · simpa only [hzero hh.measurable hh' h₃] using tendsto_const_nhds
 
+/-- If `max (-3) (-3 / 2 - 2 * s) < γ` and `JFAKernel K s γ`, then there exists `C : ℝ` such that
+`C` is nonnegative and for every `(u v w : D K)`, the norm of `collisionForm K u.toL2 v.toL2
+w.toL2` is bounded above by `C * ‖u‖ * ‖v‖ * ‖w‖`. -/
 private theorem collisionForm_graph_bound {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (u v w : D K),
@@ -94,9 +107,13 @@ private theorem collisionForm_graph_bound {K : CollisionKernel 3} {s γ : ℝ}
     (by positivity)).trans_eq ?_
   ring
 
+/-- The collision form evaluated on the $L^2$ representatives of three graph-domain elements. -/
 private def graphPairing (K : CollisionKernel 3) (u v w : D K) : ℝ :=
   collisionForm K u.toL2 v.toL2 w.toL2
 
+/-- If `max (-3) (-3 / 2 - 2 * s) < γ` and `JFAKernel K s γ`, then `graphPairing K u v w -
+graphPairing K u' v' w'` equals `graphPairing K (u - u') v w + graphPairing K u' (v - v') w +
+graphPairing K u' v' (w - w')`. -/
 private theorem graphPairing_sub {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ)
     (u v w u' v' w' : D K) :
@@ -123,6 +140,9 @@ private theorem graphPairing_sub {K : CollisionKernel 3} {s γ : ℝ}
     EventuallyEq.rfl EventuallyEq.rfl (h₁ w w')
   simpa only [graphPairing, H₁, H₂, H₃] using h
 
+/-- If `max (-3) (-3 / 2 - 2 * s) < γ` and `JFAKernel K s γ`, then `graphPairing K (c • u) v w`
+equals `c * graphPairing K u v w` and `graphPairing K u (c • v) w` equals `c * graphPairing K u v
+w` and `graphPairing K u v (c • w)` equals `c * graphPairing K u v w`. -/
 private theorem graphPairing_smul {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ)
     (c : ℝ) (u v w : D K) :
@@ -146,6 +166,10 @@ private theorem graphPairing_smul {K : CollisionKernel 3} {s γ : ℝ}
       u.measurable_toL2 v.measurable_toL2 (w.measurable_toL2.const_smul c)
       EventuallyEq.rfl EventuallyEq.rfl (ha w)).trans h.2.2
 
+/-- If `max (-3) (-3 / 2 - 2 * s) < γ` and `JFAKernel K s γ`, then `graphPairing K (u + u') v w`
+equals `graphPairing K u v w + graphPairing K u' v w` and `graphPairing K u (v + v') w` equals
+`graphPairing K u v w + graphPairing K u v' w` and `graphPairing K u v (w + w')` equals
+`graphPairing K u v w + graphPairing K u v w'`. -/
 private theorem graphPairing_add {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ)
     (u v w u' v' w' : D K) :
@@ -165,6 +189,7 @@ private theorem graphPairing_add {K : CollisionKernel 3} {s γ : ℝ}
     zero_add] at h₃
   exact ⟨eq_add_of_sub_eq h₁, eq_add_of_sub_eq h₂, eq_add_of_sub_eq h₃⟩
 
+/-- The graph-domain collision form as a real trilinear map. -/
 private def globalCollisionMultilinear {K : CollisionKernel 3} {s γ : ℝ}
     (hK : JFAKernel K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ) :
     MultilinearMap ℝ (fun _ : Fin 3 => D K) ℝ where

@@ -79,6 +79,8 @@ graph is the image of the graph of `l` under `i × i` (`graph_transportAlong`, f
 def transportAlong (i : E →L[ℂ] X) (l : E →ₗ.[ℂ] E) : X →ₗ.[ℂ] X :=
   (l.graph.map ((i : E →ₗ[ℂ] X).prodMap (i : E →ₗ[ℂ] X))).toLinearPMap
 
+/-- If `i` is injective, then `(transportAlong i l).graph` equals `l.graph.map ((i : E →ₗ[ℂ]
+X).prodMap (i : E →ₗ[ℂ] X))`. -/
 theorem graph_transportAlong {i : E →L[ℂ] X} (hi : Function.Injective i) (l : E →ₗ.[ℂ] E) :
     (transportAlong i l).graph = l.graph.map ((i : E →ₗ[ℂ] X).prodMap (i : E →ₗ[ℂ] X)) := by
   refine Submodule.toLinearPMap_graph_eq _ fun p hp hp₁ => ?_
@@ -88,6 +90,7 @@ theorem graph_transportAlong {i : E →L[ℂ] X} (hi : Function.Injective i) (l 
   change i q.2 = 0
   rw [← hy₂, show y = 0 from Subtype.ext (hy₁.trans h0), LinearPMap.map_zero, _root_.map_zero]
 
+/-- Transporting the operator along the embedding extends its original action. -/
 theorem isExtensionAlong_transportAlong {i : E →L[ℂ] X} (hi : Function.Injective i)
     (l : E →ₗ.[ℂ] E) : Spectral.IsExtensionAlong (transportAlong i l) l i := by
   intro x
@@ -102,6 +105,8 @@ theorem isExtensionAlong_transportAlong {i : E →L[ℂ] X} (hi : Function.Injec
   congr 1
   exact Subtype.ext hy.symm
 
+/-- An operator extending a given extension also agrees with the original operator along the
+embedding. -/
 theorem isExtensionAlong_of_le {i : E →L[ℂ] X} {l : E →ₗ.[ℂ] E} {L L' : X →ₗ.[ℂ] X}
     (h : Spectral.IsExtensionAlong L l i) (hLL : L ≤ L') : Spectral.IsExtensionAlong L' l i :=
   fun x => by
@@ -113,6 +118,7 @@ theorem isExtensionAlong_of_le {i : E →L[ℂ] X} {l : E →ₗ.[ℂ] E} {L L' 
 def enlargedOperator (i : E →L[ℂ] X) (l : E →ₗ.[ℂ] E) : X →ₗ.[ℂ] X :=
   (transportAlong i l).closure
 
+/-- The enlarged operator extends the original action along the inclusion. -/
 theorem isExtensionAlong_enlargedOperator {i : E →L[ℂ] X} (hi : Function.Injective i)
     (l : E →ₗ.[ℂ] E) : Spectral.IsExtensionAlong (enlargedOperator i l) l i :=
   isExtensionAlong_of_le (isExtensionAlong_transportAlong hi l) (LinearPMap.le_closure _)
@@ -122,6 +128,7 @@ theorem isExtensionAlong_enlargedOperator {i : E →L[ℂ] X} (hi : Function.Inj
 def enlargedDissipativePart (i : E →L[ℂ] X) (l : E →ₗ.[ℂ] E) (A : X →L[ℂ] E) : X →ₗ.[ℂ] X :=
   addBounded (enlargedOperator i l) (-(i ∘L A))
 
+/-- `addBounded (addBounded L (-K)) K` equals `L`. -/
 theorem addBounded_addBounded_neg (L : X →ₗ.[ℂ] X) (K : X →L[ℂ] X) :
     addBounded (addBounded L (-K)) K = L := by
   refine LinearPMap.ext (show (addBounded (addBounded L (-K)) K).domain = L.domain from rfl)
@@ -191,6 +198,8 @@ theorem weightedLinearizedOperator_eq_addBounded (K : CollisionKernel d) (χ : S
       (gaussianEmbedding d k ∘L weightedBoundedPart K χ ε k) :=
   enlargedOperator_eq_addBounded _ _ _
 
+/-- The weighted linearized collision operator extends its action along the specified inclusion.
+-/
 theorem isExtensionAlong_weightedLinearizedOperator (K : CollisionKernel d) (k : ℝ) :
     Spectral.IsExtensionAlong (weightedLinearizedOperator K k) (linearizedOperator K)
       (gaussianEmbedding d k) :=

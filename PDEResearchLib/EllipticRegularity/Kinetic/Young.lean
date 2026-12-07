@@ -60,6 +60,7 @@ instance : (volume : Measure (Phase d)).IsNegInvariant :=
 def kdiff (z ζ : Phase d) : Phase d :=
   (z.1 - ζ.1, z.2.1 - ζ.2.1 - (z.1 - ζ.1) • ζ.2.2, z.2.2 - ζ.2.2)
 
+/-- The kinetic difference is jointly continuous in the two phase points. -/
 theorem continuous_kdiff : Continuous fun q : Phase d × Phase d => kdiff q.1 q.2 := by
   unfold kdiff; fun_prop
 
@@ -122,6 +123,8 @@ theorem isKernel_kdiff : KernelConvolution.IsKernel (volume : Measure (Phase d))
 def kconv (f g : Phase d → ℝ) : Phase d → ℝ :=
   KernelConvolution.conv volume kdiff g f
 
+/-- Kinetic convolution integrates the product of a kinetic translate of `f` and the function `g`.
+-/
 theorem kconv_apply (f g : Phase d → ℝ) (z : Phase d) :
     kconv f g z = ∫ ζ, f (kdiff z ζ) * g ζ := by
   simp only [kconv, KernelConvolution.conv, mul_comm]

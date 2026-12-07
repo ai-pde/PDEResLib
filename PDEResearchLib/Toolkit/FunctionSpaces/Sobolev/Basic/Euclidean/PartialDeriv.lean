@@ -204,6 +204,8 @@ variable {n : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin n))} {Ω : Opens (Eucl
   {p : ℝ≥0∞} {u : EuclideanSpace ℝ (Fin n) → F}
   {D : (j : ℕ) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) [×j]→L[ℝ] F}
 
+/-- `fun m => EuclideanSpace.single ((Fin.cons i s : Fin (j + 1) → Fin n) m) (1 : ℝ)` equals
+`Fin.cons (EuclideanSpace.single i (1 : ℝ)) fun m => EuclideanSpace.single (s m) (1 : ℝ)`. -/
 private theorem single_comp_cons (i : Fin n) (s : Fin j → Fin n) :
     (fun m => EuclideanSpace.single ((Fin.cons i s : Fin (j + 1) → Fin n) m) (1 : ℝ)) =
       Fin.cons (EuclideanSpace.single i (1 : ℝ)) fun m => EuclideanSpace.single (s m) (1 : ℝ) :=
@@ -336,6 +338,8 @@ private def coordProd (s : Fin j → Fin n) :
   (ContinuousMultilinearMap.mkPiAlgebra ℝ (Fin j) ℝ).compContinuousLinearMap
     fun m => EuclideanSpace.proj (s m)
 
+/-- `coordProd s (fun m => EuclideanSpace.single (t m) (1 : ℝ))` equals `if s = t then 1 else 0`.
+-/
 private theorem coordProd_apply_single (s t : Fin j → Fin n) :
     coordProd s (fun m => EuclideanSpace.single (t m) (1 : ℝ)) = if s = t then 1 else 0 := by
   simp only [coordProd, ContinuousMultilinearMap.compContinuousLinearMap_apply,
@@ -348,6 +352,7 @@ private def ofSingleValues (c : (Fin j → Fin n) → F) :
   ∑ s, ContinuousMultilinearMap.smulRightL ℝ _ F (coordProd s) (c s)
 
 omit [CompleteSpace F] in
+/-- `ofSingleValues c (fun m => EuclideanSpace.single (t m) 1)` equals `c t`. -/
 private theorem ofSingleValues_apply_single (c : (Fin j → Fin n) → F) (t : Fin j → Fin n) :
     ofSingleValues c (fun m => EuclideanSpace.single (t m) 1) = c t := by
   simp [ofSingleValues, coordProd_apply_single]

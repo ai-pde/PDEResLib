@@ -26,18 +26,23 @@ variable {d : ℕ}
 
 /-! ### Leibniz rules for the divergence -/
 
+/-- If `F` is of differentiability order `n`, then the map `fun y => F y i` is of
+differentiability order `n`. -/
 theorem contDiff_coord {F : (Fin d → ℝ) → Fin d → ℝ} {n : WithTop ℕ∞} (hF : ContDiff ℝ n F)
     (i : Fin d) : ContDiff ℝ n fun y => F y i :=
   (contDiff_apply ℝ ℝ i).comp hF
 
+/-- If `F` is differentiable, then `fun y => F y i` is differentiable. -/
 theorem differentiable_coord {F : (Fin d → ℝ) → Fin d → ℝ} (hF : Differentiable ℝ F) (i : Fin d) :
     Differentiable ℝ fun y => F y i :=
   (ContinuousLinearMap.proj i : (Fin d → ℝ) →L[ℝ] ℝ).differentiable.comp hF
 
+/-- If `F` is continuous, then the map `fun y => F y i` is continuous. -/
 theorem continuous_coord {F : (Fin d → ℝ) → Fin d → ℝ} (hF : Continuous F) (i : Fin d) :
     Continuous fun y => F y i :=
   (continuous_apply i).comp hF
 
+/-- If `F` is differentiable and `G` is differentiable, then `div` preserves subtraction. -/
 theorem div_sub {F G : (Fin d → ℝ) → Fin d → ℝ} (hF : Differentiable ℝ F)
     (hG : Differentiable ℝ G) : div (F - G) = div F - div G := by
   funext x
@@ -60,18 +65,25 @@ theorem div_smul {f : (Fin d → ℝ) → ℝ} {F : (Fin d → ℝ) → Fin d �
   rw [this, pd_mul hf (differentiable_coord hF i)]
   rfl
 
+/-- Assume `f` is of differentiability order `m`, `n + 1 ≤ m`, and `F` is of differentiability
+order `n`. Then the map `fun x => dotProduct (grad f x) (F x)` is of differentiability order `n`.
+-/
 theorem contDiff_dotProduct_grad {f : (Fin d → ℝ) → ℝ} {F : (Fin d → ℝ) → Fin d → ℝ}
     {m n : WithTop ℕ∞} (hf : ContDiff ℝ m f) (hmn : n + 1 ≤ m) (hF : ContDiff ℝ n F) :
     ContDiff ℝ n fun x => dotProduct (grad f x) (F x) := by
   simp only [dotProduct, grad_apply]
   exact ContDiff.sum fun i _ => (contDiff_pd hf hmn i).mul (contDiff_coord hF i)
 
+/-- If `f` is continuously differentiable and `F` is continuous, then the map `fun x => dotProduct
+(grad f x) (F x)` is continuous. -/
 theorem continuous_dotProduct_grad {f : (Fin d → ℝ) → ℝ} {F : (Fin d → ℝ) → Fin d → ℝ}
     (hf : ContDiff ℝ 1 f) (hF : Continuous F) :
     Continuous fun x => dotProduct (grad f x) (F x) := by
   simp only [dotProduct, grad_apply]
   exact continuous_finsetSum _ fun i _ => (continuous_pd hf le_rfl i).mul (continuous_coord hF i)
 
+/-- If `f` is periodic and `F` is periodic, then the map `fun x => dotProduct (Torus.grad f x) (F
+x)` is periodic. -/
 theorem IsPeriodic.dotProduct_grad {f : (Fin d → ℝ) → ℝ} {F : (Fin d → ℝ) → Fin d → ℝ}
     (hf : IsPeriodic f) (hF : IsPeriodic F) :
     IsPeriodic fun x => dotProduct (Torus.grad f x) (F x) := fun m x => by
@@ -97,6 +109,8 @@ section properties
 
 variable {f h : (Fin d → ℝ) → ℝ}
 
+/-- Assume `f` is periodic, `f` is continuously differentiable, `h` is periodic, and `h` is
+continuous. Then `Torus.bilinearAntidiv f h` is periodic. -/
 theorem IsPeriodic.bilinearAntidiv (hf : IsPeriodic f) (hfc : ContDiff ℝ 1 f) (hh : IsPeriodic h)
     (hhc : Continuous h) : IsPeriodic (Torus.bilinearAntidiv f h) := by
   have hcont : Continuous fun y => dotProduct (Torus.grad f y) (Torus.antidiv h y) :=
@@ -106,16 +120,21 @@ theorem IsPeriodic.bilinearAntidiv (hf : IsPeriodic f) (hfc : ContDiff ℝ 1 f) 
     rw [hf m x, (hh.antidiv hhc) m x]
   exact h1.sub ((hf.dotProduct_grad (hh.antidiv hhc)).antidiv hcont)
 
+/-- If `f` is of differentiability order `(n : WithTop ℕ∞) + 1` and `h` is of differentiability
+order `n`, then `bilinearAntidiv f h` is of differentiability order `n`. -/
 theorem contDiff_bilinearAntidiv {n : ℕ} (hfc : ContDiff ℝ ((n : WithTop ℕ∞) + 1) f)
     (hhc : ContDiff ℝ n h) : ContDiff ℝ n (bilinearAntidiv f h) :=
   ((hfc.of_le le_self_add).smul (contDiff_antidiv hhc)).sub
     (contDiff_antidiv (contDiff_dotProduct_grad hfc le_rfl (contDiff_antidiv hhc)))
 
+/-- If `f` is smooth and `h` is smooth, then `bilinearAntidiv f h` is smooth. -/
 theorem contDiff_bilinearAntidiv_smooth (hfc : ContDiff ℝ ∞ f) (hhc : ContDiff ℝ ∞ h) :
     ContDiff ℝ ∞ (bilinearAntidiv f h) :=
   contDiff_infty.2 fun n => contDiff_bilinearAntidiv (hfc.of_le (by exact_mod_cast le_top))
     (hhc.of_le (by exact_mod_cast le_top))
 
+/-- If `f` is continuously differentiable and `h` is continuous, then `bilinearAntidiv f h` is
+continuous. -/
 theorem continuous_bilinearAntidiv (hfc : ContDiff ℝ 1 f) (hhc : Continuous h) :
     Continuous (bilinearAntidiv f h) :=
   (hfc.continuous.smul (continuous_antidiv hhc)).sub
@@ -154,6 +173,7 @@ section zero
 
 variable {d : ℕ}
 
+/-- `bilinearAntidiv (fun _ => (0 : ℝ)) h` is given pointwise by `fun _ => 0`. -/
 theorem bilinearAntidiv_zero_fun (h : (Fin d → ℝ) → ℝ) :
     bilinearAntidiv (fun _ => (0 : ℝ)) h = fun _ => 0 := by
   funext x

@@ -14,6 +14,7 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
 
 set_option maxHeartbeats 750000 in
@@ -98,6 +99,8 @@ theorem lowerPolynomial_cutoff_eq_test {s w k d : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- In the right slot of a collision moment the perturbation of the Maxwellian state represents
+the standard Maxwellian. -/
 private theorem collisionMoment_maxwellianState_right {K : CollisionKernel 3}
     {s γ k : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -128,6 +131,7 @@ private theorem collisionMoment_maxwellianState_right {K : CollisionKernel 3}
     weakCollision_congr_weighted_moments hK hk hs hγ hγ₁ hkin Filter.EventuallyEq.rfl hM
       ((Lp.memLp (J (p.component none x))).ae_eq (hJ _)) ((Lp.memLp (J u)).ae_eq (hJ u)) φ
 
+/-- `(star c * a).re - M * (star c * b).re` equals `-(star c * ((M : ℂ) * b - a)).re`. -/
 private theorem lower_correction_real_part (c a b : ℂ) (M : ℝ) :
     (star c * a).re - M * (star c * b).re = -(star c * ((M : ℂ) * b - a)).re := by
   rw [show star c * ((M : ℂ) * b - a) = (M : ℂ) * (star c * b) - star c * a by ring,

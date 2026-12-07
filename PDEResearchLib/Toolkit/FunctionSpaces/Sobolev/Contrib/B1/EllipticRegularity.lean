@@ -77,6 +77,7 @@ open scoped ENNReal RealInnerProductSpace
 namespace Sobolev
 open _root_.Library.Sobolev
 variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
+/-- `((1 : ℕ+) : ℕ)` is bounded above by `2`. -/
 theorem one_le_two_pnat : ((1 : ℕ+) : ℕ) ≤ 2 := by decide
 
 end Sobolev
@@ -598,10 +599,15 @@ end Geometry
 half-space `{xₙ < 0}`, and `ζ` is a smooth cutoff supported in `V`.
 Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/OddReflectionH2H10.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 structure FlatWindow (n : Fin d) (S V : Set (Fin d → ℝ)) (ζ : (Fin d → ℝ) → ℝ) : Prop where
+  /-- `V` is open. -/
   hV : IsOpen V
+  /-- `V` is bounded. -/
   hVb : Bornology.IsBounded V
+  /-- `S ∩ V` equals `{x | (1 : ℝ) * (x n - 0) < 0} ∩ V`. -/
   hSV : S ∩ V = {x | (1 : ℝ) * (x n - 0) < 0} ∩ V
+  /-- `ζ` is smooth. -/
   hζ : ContDiff ℝ ∞ ζ
+  /-- The topological support of `ζ` is contained in `V`. -/
   hζV : tsupport ζ ⊆ V
 
 section IBP
@@ -635,6 +641,7 @@ variable (D : C1MeasDiffeo d) {U V : Set (Fin d → ℝ)} {hU : IsOpen U} {p : �
 Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/C1DiffeoPullback.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 def jac (i j : Fin d) (z : Fin d → ℝ) : ℝ := fderiv ℝ D.toFun z (Pi.single i 1) j
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.jac`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.jacFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.jac
 
 
@@ -657,13 +664,22 @@ variable {d : ℕ+} (D : C1MeasDiffeo d) {U S : Set (Fin d → ℝ)} {hU : IsOpe
 `S = Ψ⁻¹(U)` and `U`, with a Jacobian bound `M` on `S`.
 Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/C1DiffeoPullbackH2.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 structure PullSetting (D : C1MeasDiffeo d) (U S : Set (Fin d → ℝ)) (M : ℝ) : Prop where
+  /-- `U` is open. -/
   hU : IsOpen U
+  /-- `U` is bounded. -/
   hUb : Bornology.IsBounded U
+  /-- `S` is open. -/
   hS : IsOpen S
+  /-- `D.toFun ⁻¹' U` equals `S`. -/
   hSeq : D.toFun ⁻¹' U = S
+  /-- `S` is bounded. -/
   hSb : Bornology.IsBounded S
+  /-- `D.toFun` is smooth. -/
   hD : ContDiff ℝ ∞ D.toFun
+  /-- `M` is nonnegative. -/
   hM0 : 0 ≤ M
+  /-- For every `z ∈ S`, for every `i j`, the absolute value of `D.jacFromB1 i j z` is bounded
+  above by `M`. -/
   hM : ∀ z ∈ S, ∀ i j, |D.jacFromB1 i j z| ≤ M
 
 section H2
@@ -702,11 +718,17 @@ end Chart
 Reuse rationale: ported reference infrastructure (`PDE/Regularity/Elliptic/DivergenceForm/PrincipalPairingLocalEstimate.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 structure LocalData (D : C1MeasDiffeo d) (U S V N : Set (Fin d → ℝ)) (M : ℝ) (n : Fin d)
     (ζ : (Fin d → ℝ) → ℝ) : Prop where
+  /-- The Sobolev pullback data for the chart and its Jacobian bound. -/
   P : _root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.PullSetting D U S M
+  /-- `D.invFun` is smooth. -/
   hDinv : ContDiff ℝ ∞ D.invFun
+  /-- The flat coordinate window with cutoff `ζ`. -/
   W : FlatWindow n S V ζ
+  /-- `N` is open. -/
   hN : IsOpen N
+  /-- `N` is contained in `S ∩ V`. -/
   hNS : N ⊆ S ∩ V
+  /-- The cutoff equals one on `N`. -/
   hζN : EqOn ζ 1 N
 
 section Pointwise
@@ -1879,6 +1901,7 @@ theorem IsWeakMultiDerivU.congr_right {n : ℕ} {U : Set (Fin d → ℝ)} {s : F
   filter_upwards [hDf] with x hx
   rw [hx]
 
+/-- Compatibility alias for `GraduateBatchB1.Library.IsWeakMultiDerivU.congr_right`. -/
 private noncomputable abbrev _root_.Library.IsWeakMultiDerivU.congr_rightFromB1 := @_root_.GraduateBatchB1.Library.IsWeakMultiDerivU.congr_right
 
 
@@ -2795,6 +2818,8 @@ variable (D : C1MeasDiffeo d) {U V : Set (Fin d → ℝ)} {hU : IsOpen U} {p : �
 /-- Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/C1DiffeoPullback.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 theorem differentiable_toFun : Differentiable ℝ D.toFun := D.contDiff.differentiable one_ne_zero
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.differentiable_toFun`.
+-/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.differentiable_toFunFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.differentiable_toFun
 
 
@@ -2805,6 +2830,7 @@ theorem setIntegral_comp (hVeq : D.toFun ⁻¹' U = V) (F : (Fin d → ℝ) → 
   subst hVeq
   exact D.measurePreserving.setIntegral_preimage_emb D.measurableEmbedding F U
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.setIntegral_comp`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.setIntegral_compFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.setIntegral_comp
 
 
@@ -2814,6 +2840,7 @@ theorem setIntegral_image (K : Set (Fin d → ℝ)) (F : (Fin d → ℝ) → ℝ
     ∫ x in D.toFun '' K, F x = ∫ z in K, F (D.toFun z) :=
   D.measurePreserving.setIntegral_image_emb D.measurableEmbedding F K
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.setIntegral_image`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.setIntegral_imageFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.setIntegral_image
 
 
@@ -2824,6 +2851,8 @@ theorem integrableOn_comp_image {K : Set (Fin d → ℝ)} {g : (Fin d → ℝ) �
   ((D.measurePreserving.restrict_image_emb D.measurableEmbedding K).integrable_comp_emb
     D.measurableEmbedding).mpr hg
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.integrableOn_comp_image`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.integrableOn_comp_imageFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.integrableOn_comp_image
 
 
@@ -2839,6 +2868,8 @@ theorem locallyIntegrableOn_comp (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V)
       (hK.image D.continuous_toFun)
   exact D.integrableOn_comp_imageFromB1 h1
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.locallyIntegrableOn_comp`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.locallyIntegrableOn_compFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.locallyIntegrableOn_comp
 
 
@@ -2847,6 +2878,7 @@ theorem continuous_jac (i j : Fin d) : Continuous (D.jacFromB1 i j) := by
   have h : Continuous fun z => fderiv ℝ D.toFun z := D.contDiff.continuous_fderiv one_ne_zero
   exact (continuous_apply j).comp (h.clm_apply continuous_const)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.continuous_jac`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.continuous_jacFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.continuous_jac
 
 
@@ -2871,6 +2903,7 @@ theorem fderiv_comp_apply {g : (Fin d → ℝ) → ℝ} (hg : Differentiable ℝ
     clm_apply_eq_sum_single]
   rfl
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.fderiv_comp_apply`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.fderiv_comp_applyFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.fderiv_comp_apply
 
 
@@ -2879,6 +2912,7 @@ Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpa
 def pullDeriv (u : WkpU d 1 p U hU) (i : Fin d) (z : Fin d → ℝ) : ℝ :=
   ∑ j, D.jacFromB1 i j z * (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullDeriv`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullDerivFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullDeriv
 
 
@@ -2898,6 +2932,8 @@ theorem locallyIntegrableOn_pullDeriv (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U =
   intro K hKV hK
   exact integrable_finset_sum _ fun j _ => (hterm j).integrableOn_compact_subset hKV hK
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.locallyIntegrableOn_pullDeriv`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.locallyIntegrableOn_pullDerivFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.locallyIntegrableOn_pullDeriv
 
 
@@ -2907,6 +2943,7 @@ def pullDerivClass (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (u : WkpU d 1 p
     (i : Fin d) : Lp_locU d 1 V :=
   Lp_locU.ofLocallyIntegrableOn hV (D.locallyIntegrableOn_pullDerivFromB1 hV hVeq u i)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullDerivClass`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullDerivClassFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullDerivClass
 
 
@@ -2917,6 +2954,7 @@ theorem pullDerivClass_coe (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (u : Wk
       =ᵐ[μU d V] D.pullDerivFromB1 u i :=
   Lp_locU.ofLocallyIntegrableOn_coe hV _
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullDerivClass_coe`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullDerivClass_coeFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullDerivClass_coe
 
 
@@ -2959,6 +2997,8 @@ theorem tendsto_setIntegral_comp_mul {K : Set (Fin d → ℝ)} (hK : IsCompact K
     _ = B * ∫ x in D.toFun '' K, |g n x - g₀ x| := by
         rw [integral_const_mul, D.setIntegral_imageFromB1 K fun x => |g n x - g₀ x|]
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.tendsto_setIntegral_comp_mul`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.tendsto_setIntegral_comp_mulFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.tendsto_setIntegral_comp_mul
 
 
@@ -3126,6 +3166,8 @@ theorem isWeakMultiDerivU_pullLoc [Fact (1 ≤ p)] (hV : IsOpen V) (hVeq : D.toF
   -- Step 7: conclude by uniqueness of limits
   exact tendsto_nhds_unique (hlimL.congr hclass) hlimR'
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.isWeakMultiDerivU_pullLoc`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.isWeakMultiDerivU_pullLocFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.isWeakMultiDerivU_pullLoc
 
 
@@ -3135,6 +3177,7 @@ theorem memLp_pullLoc (hVeq : D.toFun ⁻¹' U = V) (u : WkpU d 1 p U hU) :
   (memLp_congr_ae (D.pullLoc_coe hVeq u.1)).mpr
     ((WkpU.memLp u).comp_measurePreserving (D.measurePreserving_restrict hVeq))
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_pullLoc`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.memLp_pullLocFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_pullLoc
 
 
@@ -3144,6 +3187,8 @@ theorem memLp_weakDeriv_comp (hVeq : D.toFun ⁻¹' U = V) (u : WkpU d 1 p U hU)
       (μU d V) :=
   (WkpU.weakDeriv_memLp u 1 le_rfl _).comp_measurePreserving (D.measurePreserving_restrict hVeq)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_weakDeriv_comp`.
+-/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.memLp_weakDeriv_compFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_weakDeriv_comp
 
 
@@ -3188,6 +3233,7 @@ theorem memLp_pullDeriv (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (u : WkpU 
     exact mul_le_mul_of_nonneg_right (hM z hz i j) (abs_nonneg _)
   exact memLp_finset_sum _ fun j _ => hterm j
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_pullDeriv`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.memLp_pullDerivFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_pullDeriv
 
 
@@ -3202,6 +3248,7 @@ def pullback [Fact (1 ≤ p)] (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) {M :
       (fun i => (memLp_congr_ae (D.pullDerivClass_coeFromB1 hV hVeq u i)).mpr
         (D.memLp_pullDerivFromB1 hV hVeq u hM0 hM i))⟩
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullbackFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback
 
 
@@ -3213,6 +3260,7 @@ theorem pullback_coe (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) {M : ℝ} (hM
       =ᵐ[μU d V] fun z => (u : (Fin d → ℝ) → ℝ) (D.toFun z) :=
   D.pullLoc_coe hVeq u.1
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback_coe`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullback_coeFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback_coe
 
 
@@ -3238,6 +3286,7 @@ theorem pullback_add (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) {M : ℝ} (hM
   rw [h₅, h₁, h₂, h₃]
   exact h₄
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback_add`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullback_addFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback_add
 
 
@@ -3252,6 +3301,7 @@ theorem pullback_smul (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) {M : ℝ} (h
   rw [h₄, h₁, h₂]
   exact h₃
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback_smul`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullback_smulFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback_smul
 
 
@@ -3344,6 +3394,8 @@ theorem exists_norm_pullback_le (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) {M
         refine Finset.sum_congr rfl fun s _ => ?_
         rw [one_mul]
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.exists_norm_pullback_le`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.exists_norm_pullback_leFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.exists_norm_pullback_le
 
 
@@ -3458,6 +3510,7 @@ theorem contDiff_jac (hD : ContDiff ℝ ∞ D.toFun) (i j : Fin d) : ContDiff �
   have h2 : ContDiff ℝ ∞ fun z => fderiv ℝ D.toFun z (Pi.single i 1) := h1.clm_apply contDiff_const
   exact (contDiff_apply ℝ ℝ j).comp h2
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.contDiff_jac`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.contDiff_jacFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.contDiff_jac
 
 
@@ -3480,6 +3533,8 @@ theorem comp_toFun_mem_Cc_inftyU (hD : ContDiff ℝ ∞ D.toFun) (hSeq : D.toFun
     rw [← hSeq]
     exact hφ.2.1 h2
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.comp_toFun_mem_Cc_inftyU`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.comp_toFun_mem_Cc_inftyUFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.comp_toFun_mem_Cc_inftyU
 
 
@@ -3491,6 +3546,7 @@ noncomputable def pullbackLM (hS : IsOpen S) (hSeq : D.toFun ⁻¹' U = S) {M : 
   map_add' := D.pullback_addFromB1 hS hSeq hM0 hM
   map_smul' := D.pullback_smulFromB1 hS hSeq hM0 hM
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullbackLM`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullbackLMFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullbackLM
 
 
@@ -3502,6 +3558,7 @@ theorem exists_pullbackCLM (hS : IsOpen S) (hSeq : D.toFun ⁻¹' U = S) {M : �
   obtain ⟨C, hC0, hC⟩ := D.exists_norm_pullback_leFromB1 hS hSeq hM0 hM (p := 2) (hU := hU)
   refine ⟨LinearMap.mkContinuous (D.pullbackLMFromB1 hS hSeq hM0 hM) C fun u => hC u, fun u => rfl⟩
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.exists_pullbackCLM`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.exists_pullbackCLMFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.exists_pullbackCLM
 
 
@@ -3523,6 +3580,7 @@ theorem pullback_mem_WkpU0 (hS : IsOpen S) (hSeq : D.toFun ⁻¹' U = S) {M : �
   rw [hP] at h2
   exact h2
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback_mem_WkpU0`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullback_mem_WkpU0FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback_mem_WkpU0
 
 section H2
@@ -3531,6 +3589,7 @@ Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpa
 noncomputable def pD1 (u : WkpU d 2 2 U hU) (j : Fin d) (z : Fin d → ℝ) : ℝ :=
   (WkpU.weakDeriv u 1 (by norm_num) (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pD1`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pD1FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pD1
 
 
@@ -3539,6 +3598,7 @@ Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpa
 noncomputable def pD2 (u : WkpU d 2 2 U hU) (j l : Fin d) (z : Fin d → ℝ) : ℝ :=
   (WkpU.weakDeriv u 2 le_rfl ![j, l] : (Fin d → ℝ) → ℝ) (D.toFun z)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pD2`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pD2FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pD2
 
 
@@ -3554,6 +3614,7 @@ noncomputable def pd2 (u : WkpU d 2 2 U hU) (p q : Fin d) (z : Fin d → ℝ) : 
   ∑ j, (partialDeriv q (D.jacFromB1 p j) z * D.pD1FromB1 u j z
     + D.jacFromB1 p j z * ∑ l, D.jacFromB1 q l z * D.pD2FromB1 u j l z)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pd2`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pd2FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pd2
 
 
@@ -3562,6 +3623,7 @@ theorem memLp_comp (hSeq : D.toFun ⁻¹' U = S) {f : (Fin d → ℝ) → ℝ} (
     MemLp (fun z => f (D.toFun z)) 2 (μU d S) :=
   hf.comp_measurePreserving (D.measurePreserving_restrict hSeq)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_comp`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.memLp_compFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_comp
 
 
@@ -3609,6 +3671,7 @@ theorem derivElem_comp_ae (hSeq : D.toFun ⁻¹' U = S) (u : WkpU d 2 2 U hU) (j
     exact Eventually.of_forall fun x => rfl
   exact D.ae_comp hSeq h'
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.derivElem_comp_ae`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.derivElem_comp_aeFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.derivElem_comp_ae
 
 
@@ -3637,6 +3700,7 @@ theorem memLp_pd2 (u : WkpU d 2 2 U hU) (p q : Fin d) : MemLp (D.pd2FromB1 u p q
   funext z
   simp [pd2, Finset.sum_apply]
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_pd2`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.memLp_pd2FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_pd2
 
 
@@ -3780,6 +3844,8 @@ theorem integral_pd1_mul_partialDeriv (u : WkpU d 2 2 U hU) {φ : (Fin d → ℝ
   rw [eL, eR, ← sum_neg_distrib]
   exact sum_congr rfl fun j _ => hterm j
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.integral_pd1_mul_partialDeriv`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.integral_pd1_mul_partialDerivFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.integral_pd1_mul_partialDeriv
 
 
@@ -3789,6 +3855,7 @@ noncomputable def pd2Class (u : WkpU d 2 2 U hU) (p q : Fin d) : Lp_locU d 1 S :
   ⟨(((D.memLp_pd2FromB1 P u p q).toLp _ : Lp ℝ 2 (μU d S)) : (Fin d → ℝ) →ₘ[μU d S] ℝ),
     Lp.mem_Lp_locU _⟩
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pd2Class`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pd2ClassFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pd2Class
 
 
@@ -3797,6 +3864,7 @@ theorem pd2Class_coe (u : WkpU d 2 2 U hU) (p q : Fin d) :
     ((D.pd2ClassFromB1 P u p q : Lp_locU d 1 S) : (Fin d → ℝ) → ℝ) =ᵐ[μU d S] D.pd2FromB1 u p q :=
   (D.memLp_pd2FromB1 P u p q).coeFn_toLp
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pd2Class_coe`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pd2Class_coeFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pd2Class_coe
 
 
@@ -3844,6 +3912,7 @@ Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpa
 noncomputable def pullH2 (u : WkpU d 2 2 U hU) : WkpU d 2 2 S P.hS :=
   toH2 ((_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullback (D := D)) P.hS P.hSeq P.hM0 P.hM (WkpU.toLower (Nat.le_succ 1) u)) ((_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullH2_data (D := D)) P u)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullH2`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullH2FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullH2
 
 
@@ -3882,6 +3951,8 @@ theorem pullH2_toLower_mem_WkpU0 {u : WkpU d 2 2 U hU}
   rw [_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullH2_toLower]
   exact D.pullback_mem_WkpU0FromB1 P.hS P.hSeq P.hM0 P.hM P.hD hu
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullH2_toLower_mem_WkpU0`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.pullH2_toLower_mem_WkpU0FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullH2_toLower_mem_WkpU0
 
 
@@ -4162,6 +4233,7 @@ theorem pullback_pullback (D' : VolDiffeo d) (hD' : D'.toFun = D.invFun) (hV : I
     D'.ae_comp hUeq (D.pullback_coe hV hVeq hUb u)] with x h1 h2
   rw [h1, h2, hD', D.right_inv]
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.pullback_pullback`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.pullback_pullbackFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.pullback_pullback
 
 
@@ -4179,6 +4251,7 @@ theorem weakDeriv_comp_eq_sum (D' : VolDiffeo d) (hD' : D'.toFun = D.invFun) (hV
   refine h2.trans (ae_of_all _ fun z => ?_)
   simp only [pullDeriv, hD', D.left_inv]
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.weakDeriv_comp_eq_sum`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.weakDeriv_comp_eq_sumFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.weakDeriv_comp_eq_sum
 
 
@@ -4190,6 +4263,7 @@ theorem continuous_pullback (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb :
     Continuous (D.pullback (p := 2) hV hVeq hUb : WkpU d 1 2 U hU → WkpU d 1 2 V hV) :=
   (D.pullbackCLM hV hVeq hUb).continuous
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.continuous_pullback`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.continuous_pullbackFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.continuous_pullback
 
 
@@ -4278,6 +4352,7 @@ Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpa
 def pullMat (A : Fin d → Fin d → (Fin d → ℝ) → ℝ) (i l : Fin d) (z : Fin d → ℝ) : ℝ :=
   ∑ j, ∑ k, A j k (D.toFun z) * D'.coef j i z * D'.coef k l z
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.pullMat`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.pullMatFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.pullMat
 
 
@@ -4286,6 +4361,7 @@ Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpa
 def pullVec (b : Fin d → (Fin d → ℝ) → ℝ) (i : Fin d) (z : Fin d → ℝ) : ℝ :=
   ∑ j, b j (D.toFun z) * D'.coef j i z
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.pullVec`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.pullVecFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.pullVec
 
 
@@ -4293,6 +4369,7 @@ private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.pullVecFromB1 := @
 Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/DiffeoPullbackForms.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 def pullScalar (e : (Fin d → ℝ) → ℝ) (z : Fin d → ℝ) : ℝ := e (D.toFun z)
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.pullScalar`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.pullScalarFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.pullScalar
 
 
@@ -4314,6 +4391,7 @@ theorem continuous_pullScalar {e : (Fin d → ℝ) → ℝ} (he : Continuous e) 
     Continuous ((_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.pullScalar (D := D)) e) :=
   he.comp D.continuous_toFun
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.continuous_pullScalar`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.continuous_pullScalarFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.continuous_pullScalar
 
 
@@ -4333,6 +4411,7 @@ theorem integral_pullback_T4 (a : (Fin d → ℝ) → ℝ) (u v : WkpU d 1 2 U h
   rw [h1, h2]
   rfl
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T4`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.integral_pullback_T4FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T4
 
 
@@ -4347,6 +4426,7 @@ theorem integral_pullback_T0 (F : (Fin d → ℝ) → ℝ) (v : WkpU d 1 2 U hU)
   rw [h1]
   rfl
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T0`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.integral_pullback_T0FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T0
 
 
@@ -4375,6 +4455,7 @@ theorem integral_pullback_T3 {a : (Fin d → ℝ) → ℝ} (ha : Continuous a) (
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T3`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.integral_pullback_T3FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T3
 
 
@@ -4403,6 +4484,7 @@ theorem integral_pullback_T2 {a : (Fin d → ℝ) → ℝ} (ha : Continuous a) (
   refine Finset.sum_congr rfl fun l _ => ?_
   ring
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T2`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.integral_pullback_T2FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T2
 
 
@@ -4428,6 +4510,7 @@ theorem integral_pullback_T2' {a : (Fin d → ℝ) → ℝ} (ha : Continuous a) 
   refine Finset.sum_congr rfl fun l _ => ?_
   ring
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T2'`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.integral_pullback_T2'FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T2'
 
 
@@ -4465,6 +4548,7 @@ theorem integral_pullback_T1 {a : (Fin d → ℝ) → ℝ} (ha : Continuous a) (
   simp only [pullScalar]
   ring
 
+/-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T1`. -/
 private noncomputable abbrev _root_.Library.Sobolev.VolDiffeo.integral_pullback_T1FromB1 := @_root_.GraduateBatchB1.Library.Sobolev.VolDiffeo.integral_pullback_T1
 
 

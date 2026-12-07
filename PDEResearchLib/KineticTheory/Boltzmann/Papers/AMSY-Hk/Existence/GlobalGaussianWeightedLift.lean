@@ -14,13 +14,19 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open KineticTheory.AveragingLemma
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "L" => GaussianVelocitySpace 3
 
+/-- The square root of the Maxwellian multiplied by the velocity weight of order `k`, as a complex
+Schwartz test. -/
 private def weightedSqrtMaxwellianSchwartz (k : ℝ) : 𝓢(V, ℂ) :=
   (weightedSchwartzCLM k (stdMaxwellianPowerRealSchwartz 3 (1 / 2) one_half_pos)).postcompCLM
     Complex.ofRealCLM
 
+/-- `weightedSqrtMaxwellianSchwartz k v` equals `bracketWeight k v * (Real.sqrt (stdMaxwellian 3
+v) : ℂ)`. -/
 private theorem weightedSqrtMaxwellianSchwartz_apply (k : ℝ) (v : V) :
     weightedSqrtMaxwellianSchwartz k v =
       bracketWeight k v * (Real.sqrt (stdMaxwellian 3 v) : ℂ) := by
@@ -28,6 +34,8 @@ private theorem weightedSqrtMaxwellianSchwartz_apply (k : ℝ) (v : V) :
     weightedSchwartzCLM_apply, congrFun (coe_sqrtMaxwellianSchwartz (d := 3)) v,
     bracketWeight_eq, Complex.ofReal_mul]
 
+/-- `(gaussianEmbedding 3 k u).toDistribution` equals `smulLeftCLM ℂ (fun v => (Real.sqrt
+(stdMaxwellian 3 v) : ℂ)) (u : 𝓢'(V, ℂ))`. -/
 private theorem toDistribution_gaussianEmbedding (k : ℝ) (u : L) :
     (gaussianEmbedding 3 k u).toDistribution =
       smulLeftCLM ℂ (fun v => (Real.sqrt (stdMaxwellian 3 v) : ℂ)) (u : 𝓢'(V, ℂ)) := by
@@ -46,6 +54,8 @@ private theorem toDistribution_gaussianEmbedding (k : ℝ) (u : L) :
   change φ v * (Real.sqrt (stdMaxwellian 3 v) : ℂ) * u v = G v * φ v * u v
   rw [mul_comm (φ v), congrFun hG v]
 
+/-- `smulLeftCLM ℂ (bracketWeight k) (gaussianEmbedding 3 k u).toDistribution` equals `smulLeftCLM
+ℂ (weightedSqrtMaxwellianSchwartz k : V → ℂ) (u : 𝓢'(V, ℂ))`. -/
 private theorem smulLeftCLM_bracketWeight_gaussianEmbedding (k : ℝ) (u : L) :
     smulLeftCLM ℂ (bracketWeight k) (gaussianEmbedding 3 k u).toDistribution =
       smulLeftCLM ℂ (weightedSqrtMaxwellianSchwartz k : V → ℂ) (u : 𝓢'(V, ℂ)) := by

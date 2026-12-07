@@ -59,18 +59,21 @@ def collision (γ : ℝ) (f g : Vel d → ℝ) (v : Vel d) : ℝ :=
 
 variable {z w w' : Vel d}
 
+/-- `perpProj z z` vanishes. -/
 theorem perpProj_self (z : Vel d) : perpProj z z = 0 := by
   by_cases hz : z = 0
   · subst hz; simp [perpProj]
   · have h : ‖z‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 hz)
     simp [perpProj, div_self h]
 
+/-- `⟪perpProj z w, w'⟫` equals `⟪w, perpProj z w'⟫`. -/
 theorem inner_perpProj_comm (z w w' : Vel d) : ⟪perpProj z w, w'⟫ = ⟪w, perpProj z w'⟫ := by
   simp only [perpProj, inner_sub_left, inner_sub_right, real_inner_smul_left,
     real_inner_smul_right]
   rw [real_inner_comm w z]
   ring
 
+/-- `⟪perpProj z w, w⟫` is nonnegative. -/
 theorem inner_perpProj_self_nonneg (z w : Vel d) : 0 ≤ ⟪perpProj z w, w⟫ := by
   simp only [perpProj, inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
   by_cases hz : z = 0
@@ -83,9 +86,11 @@ theorem inner_perpProj_self_nonneg (z w : Vel d) : 0 ≤ ⟪perpProj z w, w⟫ :
     rw [sub_nonneg, div_mul_eq_mul_div, div_le_iff₀ hpos]
     nlinarith
 
+/-- `kernel γ z z` vanishes. -/
 theorem kernel_apply_self (γ : ℝ) (z : Vel d) : kernel γ z z = 0 := by
   simp [kernel, perpProj_self]
 
+/-- `⟪kernel γ z w, w⟫` is nonnegative. -/
 theorem inner_kernel_self_nonneg (γ : ℝ) (z w : Vel d) : 0 ≤ ⟪kernel γ z w, w⟫ := by
   rw [kernel, real_inner_smul_left]
   exact mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (inner_perpProj_self_nonneg z w)

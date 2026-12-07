@@ -32,6 +32,8 @@ namespace TopIBP
 
 open PhaseCalc CrossAux
 
+/-- `∑ i, fmCoef w i * fmCoef w' i` equals `5 / 3 * (⟪w.1, w'.1⟫ + w.2.1 * w'.2.1 + 3 / 2 * (w.2.2
+* w'.2.2))`. -/
 theorem sum_fmCoef_mul (w w' : Vel 3 × ℝ × ℝ) :
     ∑ i, fmCoef w i * fmCoef w' i =
       5 / 3 * (⟪w.1, w'.1⟫ + w.2.1 * w'.2.1 + 3 / 2 * (w.2.2 * w'.2.2)) := by

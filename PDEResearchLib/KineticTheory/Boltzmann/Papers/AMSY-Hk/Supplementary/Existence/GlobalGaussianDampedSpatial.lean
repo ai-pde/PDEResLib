@@ -14,10 +14,14 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- The Gaussian velocity space in dimension three. -/
 local notation "G" => GaussianVelocitySpace 3
+/-- The spatial Gaussian Hilbert space. -/
 local notation "G₂" => GaussianSpatialSpace
 
+/-- If `A (L y) = C z`, then `A (a • L (x - y))` equals `A (a • L x) - a • C z`. -/
 private theorem map_cutoff_sub {X Y Z : Type*}
     [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedAddCommGroup Y] [NormedSpace ℂ Y]
     [NormedAddCommGroup Z] [NormedSpace ℂ Z]

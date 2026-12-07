@@ -95,6 +95,7 @@ noncomputable def testFunctionMul (φ : 𝓓(Ω, ℝ)) {ψ : E → ℝ} (hψ : C
   ⟨fun x => φ x * ψ x, contDiff_testFunction_mul φ hψ, φ.hasCompactSupport.mul_right,
     tsupport_mul_subset_left.trans φ.tsupport_subset⟩
 
+/-- If `ψ` is smooth on `Ω`, then `testFunctionMul φ hψ x` equals `φ x * ψ x`. -/
 @[simp]
 theorem testFunctionMul_apply (φ : 𝓓(Ω, ℝ)) {ψ : E → ℝ} (hψ : ContDiffOn ℝ ∞ ψ Ω) (x : E) :
     testFunctionMul φ hψ x = φ x * ψ x :=

@@ -53,24 +53,31 @@ def reflectSign (a b t : ℝ) : ℝ :=
 
 variable {a b t : ℝ}
 
+/-- If `t < a`, then `reflect a b t` equals `2 * a - t`. -/
 theorem reflect_of_lt (h : t < a) : reflect a b t = 2 * a - t := by
   simp [reflect, h]
 
+/-- If `t ∈ Icc a b`, then `reflect a b t` equals `t`. -/
 theorem reflect_of_mem_Icc (h : t ∈ Icc a b) : reflect a b t = t := by
   simp [reflect, not_lt.2 h.1, h.2]
 
+/-- If `a ≤ b` and `b < t`, then `reflect a b t` equals `2 * b - t`. -/
 theorem reflect_of_gt (hab : a ≤ b) (h : b < t) : reflect a b t = 2 * b - t := by
   simp [reflect, not_lt.2 (hab.trans h.le), not_le.2 h]
 
+/-- If `t < a`, then `reflectSign a b t` equals `-1`. -/
 theorem reflectSign_of_lt (h : t < a) : reflectSign a b t = -1 := by
   simp [reflectSign, h]
 
+/-- If `t ∈ Icc a b`, then `reflectSign a b t` equals one. -/
 theorem reflectSign_of_mem_Icc (h : t ∈ Icc a b) : reflectSign a b t = 1 := by
   simp [reflectSign, not_lt.2 h.1, h.2]
 
+/-- If `a ≤ b` and `b < t`, then `reflectSign a b t` equals `-1`. -/
 theorem reflectSign_of_gt (hab : a ≤ b) (h : b < t) : reflectSign a b t = -1 := by
   simp [reflectSign, not_lt.2 (hab.trans h.le), not_le.2 h]
 
+/-- The norm of `reflectSign a b t` equals one. -/
 theorem norm_reflectSign (a b t : ℝ) : ‖reflectSign a b t‖ = 1 := by
   unfold reflectSign; split_ifs <;> simp
 
@@ -83,14 +90,17 @@ theorem reflect_mem_Icc (ht : t ∈ Icc (2 * a - b) (2 * b - a)) :
   · exact ⟨not_lt.1 h1, h2⟩
   · constructor <;> linarith [ht.2]
 
+/-- `reflect a b` is measurable. -/
 theorem measurable_reflect (a b : ℝ) : Measurable (reflect a b) :=
   Measurable.ite measurableSet_Iio (measurable_const.sub measurable_id)
     (Measurable.ite measurableSet_Iic measurable_id (measurable_const.sub measurable_id))
 
+/-- `reflectSign a b` is measurable. -/
 theorem measurable_reflectSign (a b : ℝ) : Measurable (reflectSign a b) :=
   Measurable.ite measurableSet_Iio measurable_const
     (Measurable.ite measurableSet_Iic measurable_const measurable_const)
 
+/-- If `a < b`, then `Icc a b` is contained in `Ioo (2 * a - b) (2 * b - a)`. -/
 theorem Icc_subset_Ioo_reflect (hab : a < b) : Icc a b ⊆ Ioo (2 * a - b) (2 * b - a) :=
   Icc_subset_Ioo (by linarith) (by linarith)
 

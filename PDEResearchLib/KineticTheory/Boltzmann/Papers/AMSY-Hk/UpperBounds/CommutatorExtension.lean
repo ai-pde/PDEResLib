@@ -13,11 +13,18 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "jH" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
 /-- The angularly cancelled displacement integrand on velocity functions. -/
@@ -38,6 +45,7 @@ def oddCommutatorIntegrand (a : ℝ → ℝ) (f g h : S) (x : Z) : ℝ :=
   let G (y : V) := bracket y ^ (-2 : ℝ) * g y
   a t * ⟪w, p - v⟫ * f w * (G v - G p) * h p
 
+/-- If `a` is measurable, then `oddCommutatorIntegrand a f g h` is measurable. -/
 private theorem measurable_oddCommutatorIntegrand {a : ℝ → ℝ} (ha : Measurable a) (f g h : S) :
     Measurable (oddCommutatorIntegrand a f g h) := by
   have hbr : Measurable (fun v : V => bracket v) := continuous_bracket.measurable
@@ -45,6 +53,8 @@ private theorem measurable_oddCommutatorIntegrand {a : ℝ → ℝ} (ha : Measur
   dsimp only
   fun_prop
 
+/-- The odd commutator integrand is integrable with a bound in terms of the weighted test norms.
+-/
 private theorem exists_integrable_oddCommutatorIntegrand {K : CollisionKernel 3}
     {s γ : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -174,6 +184,8 @@ theorem exists_odd_commutator_weighted_extension {K : CollisionKernel 3}
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ t q)
     (denseRange_weightedSchwartzToLp _ _ (by norm_num)) hB (fun f g h => (hbound f g h).2)
 
+/-- If `x.1.1 ≠ x.1.2`, then `1 - 2 * (‖postVel x.1.1 x.1.2 x.2 - x.1.1‖ / ‖x.1.1 - x.1.2‖) ^ 2`
+equals `⟪x.1.1 - x.1.2, (x.2 : V)⟫ / ‖x.1.1 - x.1.2‖`. -/
 private theorem angular_ratio_eq_of_ne (x : Z) (hz : x.1.1 ≠ x.1.2) :
     1 - 2 * (‖postVel x.1.1 x.1.2 x.2 - x.1.1‖ / ‖x.1.1 - x.1.2‖) ^ 2 =
       ⟪x.1.1 - x.1.2, (x.2 : V)⟫ / ‖x.1.1 - x.1.2‖ := by
@@ -195,6 +207,7 @@ private theorem angular_ratio_eq_of_ne (x : Z) (hz : x.1.1 ≠ x.1.2) :
   rw [hratio, hsine]
   ring
 
+/-- If `x.1.1 = x.1.2`, then `postVel x.1.1 x.1.2 x.2` equals `x.1.1`. -/
 private theorem postVel_eq_of_coincident (x : Z) (hz : x.1.1 = x.1.2) :
     postVel x.1.1 x.1.2 x.2 = x.1.1 := by
   simp [hz, postVel, ← add_smul]
@@ -472,7 +485,9 @@ theorem weak_weight_commutator_eq_regular_add_odd {K : CollisionKernel 3}
   simp only [R, regularCommutatorIntegrand, O, a, commutatorCosine]
   ring
 
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" => eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
+/-- Local notation for `MemLp (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "WN[" p "," q "," f "]" => MemLp (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 
 end KineticTheory.Boltzmann.AMSY

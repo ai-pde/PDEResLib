@@ -12,9 +12,13 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open KineticTheory.AveragingLemma
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "L" => GaussianVelocitySpace 3
 
+/-- Assume `0 ≤ s`, `s ≤ 1`, and `0 ≤ r`. Then `(1 + r ^ 2) ^ s` is bounded above by `2 * (1 + r ^
+(2 * s))`. -/
 private theorem one_add_sq_rpow_le {s r : ℝ} (hs₀ : 0 ≤ s) (hs : s ≤ 1) (hr : 0 ≤ r) :
     (1 + r ^ 2) ^ s ≤ 2 * (1 + r ^ (2 * s)) := by
   by_cases h : r ≤ 1
@@ -34,6 +38,8 @@ private theorem one_add_sq_rpow_le {s r : ℝ} (hs₀ : 0 ≤ s) (hs : s ≤ 1) 
           simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le (by norm_num) hs
         exact (mul_le_mul_of_nonneg_right h₂ (Real.rpow_nonneg hr _)).trans (by linarith)
 
+/-- If `0 ≤ s` and `s ≤ 1`, then `(∫⁻ ξ : V, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖(𝓕 u : L) ξ‖ₑ ^
+2)` is bounded above by `2 * (‖u‖ₑ ^ 2 + velocityFrequencyEnergy s ⇑(𝓕 u : L))`. -/
 private theorem lintegral_bessel_le_frequency {s : ℝ} (hs₀ : 0 ≤ s) (hs : s ≤ 1) (u : L) :
     (∫⁻ ξ : V, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖(𝓕 u : L) ξ‖ₑ ^ 2) ≤
       2 * (‖u‖ₑ ^ 2 + velocityFrequencyEnergy s ⇑(𝓕 u : L)) := by

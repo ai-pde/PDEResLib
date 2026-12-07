@@ -42,15 +42,26 @@ structure CylinderGeometry (X : Type*) [MeasurableSpace X] (μ : Measure X) wher
   map : X → ℝ → X → X
   /-- The homogeneous dimension `𝒬`. -/
   dim : ℝ
+  /-- The homogeneous dimension is nonnegative. -/
   dim_nonneg : 0 ≤ dim
+  /-- Every cylinder is measurable. -/
   measurableSet_cyl : ∀ z r, MeasurableSet (cyl z r)
+  /-- Concentric cylinders are nested as the radius increases. -/
   cyl_mono : ∀ z, Monotone (cyl z)
+  /-- Translation and dilation at a positive scale give a measurable embedding. -/
   measurableEmbedding_map : ∀ z r, 0 < r → MeasurableEmbedding (map z r)
+  /-- Translation and dilation at a positive scale are surjective. -/
   surjective_map : ∀ z r, 0 < r → Function.Surjective (map z r)
+  /-- Translation and dilation send a centered cylinder of radius `ρ` to one of radius `r * ρ`. -/
   map_cyl : ∀ z r ρ, 0 < r → 0 < ρ → map z r '' cyl origin ρ = cyl z (r * ρ)
+  /-- Dilation by `r > 0` scales the pushforward measure by `r ^ (-dim)`. -/
   map_measure : ∀ z r, 0 < r → μ.map (map z r) = ENNReal.ofReal (r ^ (-dim)) • μ
+  /-- The unit cylinder at the origin has positive measure. -/
   measure_cyl_pos : 0 < μ (cyl origin 1)
+  /-- The unit cylinder at the origin has finite measure. -/
   measure_cyl_lt_top : μ (cyl origin 1) < ⊤
+  /-- A cylinder of radius at most one half centered in the half cylinder lies in the unit
+  cylinder when its radius is positive. -/
   cyl_subset : ∀ z ∈ cyl origin (1 / 2), ∀ r, 0 < r → r ≤ 1 / 2 → cyl z r ⊆ cyl origin 1
 
 /-! ### Affine maps of a finite-dimensional space -/

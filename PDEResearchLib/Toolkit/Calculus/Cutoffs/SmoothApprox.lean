@@ -45,6 +45,7 @@ def smoothRestrict (K : Set E) : Subalgebra ℝ C(K, ℝ) where
     exact ⟨fun x => G x + H x, hG.add hH, fun x => by simp [ha, hb]⟩
   algebraMap_mem' := fun c => ⟨fun _ => c, contDiff_const, fun x => by simp⟩
 
+/-- Restrictions of smooth functions to the compact set separate its points. -/
 theorem smoothRestrict_separatesPoints (K : Set E) : (smoothRestrict K).SeparatesPoints := by
   intro x y hxy
   have hne : ‖(x : E) - y‖ ≠ 0 := by

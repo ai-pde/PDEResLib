@@ -42,6 +42,7 @@ namespace KineticTheory.Boltzmann.AMSY
 /-- The unit wave vectors `eₖ ∈ ℤ³`. -/
 def unitWave (k : Fin 3) : Fin 3 → ℤ := Pi.single k 1
 
+/-- `transportSymbol n v` expands as the sum `∑ k, (n k : ℂ) * transportSymbol (unitWave k) v`. -/
 theorem transportSymbol_eq_sum (n : Fin 3 → ℤ) (v : Vel 3) :
     transportSymbol n v = ∑ k, (n k : ℂ) * transportSymbol (unitWave k) v := by
   simp only [transportSymbol, inner_waveVector, unitWave, Pi.single_apply]
@@ -51,6 +52,8 @@ theorem transportSymbol_eq_sum (n : Fin 3 → ℤ) (v : Vel 3) :
   rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.sum_mul]
   exact Finset.sum_congr rfl fun k _ => by ring
 
+/-- `transportSchwartz n φ` expands as the sum `∑ k, (n k : ℂ) • transportSchwartz (unitWave k)
+φ`. -/
 theorem transportSchwartz_eq_sum (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)) :
     transportSchwartz n φ = ∑ k, (n k : ℂ) • transportSchwartz (unitWave k) φ := by
   ext v
@@ -58,6 +61,7 @@ theorem transportSchwartz_eq_sum (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)) :
   simp only [sum_apply, smul_apply, smul_eq_mul, transportSchwartz_apply]
   exact Finset.sum_congr rfl fun k _ => by ring
 
+/-- `schwartzCore 3` is bounded above by `(transportOp m).domain`. -/
 theorem schwartzCore_le_transportOp_domain (m : Fin 3 → ℤ) :
     schwartzCore 3 ≤ (transportOp m).domain := by
   rintro _ ⟨φ, rfl⟩
@@ -75,11 +79,14 @@ def coreTransport (m : Fin 3 → ℤ) : schwartzCore 3 →ₗ[ℂ] schwartzCore 
       rw [this, transportOp_toLp]
       exact ⟨_, rfl⟩
 
+/-- `(coreTransport m x : GaussianVelocitySpace 3)` equals `transportOp m ⟨x,
+schwartzCore_le_transportOp_domain m x.2⟩`. -/
 theorem coe_coreTransport (m : Fin 3 → ℤ) (x : schwartzCore 3) :
     (coreTransport m x : GaussianVelocitySpace 3) =
       transportOp m ⟨x, schwartzCore_le_transportOp_domain m x.2⟩ :=
   rfl
 
+/-- `coreTransport n x` expands as the sum `∑ k, (n k : ℂ) • coreTransport (unitWave k) x`. -/
 theorem coreTransport_eq_sum (n : Fin 3 → ℤ) (x : schwartzCore 3) :
     coreTransport n x = ∑ k, (n k : ℂ) • coreTransport (unitWave k) x := by
   obtain ⟨φ, hφ⟩ := mem_schwartzCore.1 x.2
@@ -92,6 +99,7 @@ theorem coreTransport_eq_sum (n : Fin 3 → ℤ) (x : schwartzCore 3) :
       SchwartzMap.toLpCLM ℂ ℂ 2 (volume : Measure (Vel 3)) ψ := fun ψ => rfl
   simp only [hlin, map_sum, map_smul]
 
+/-- `macroSubspace 3` is bounded above by `schwartzCore 3`. -/
 theorem macroSubspace_le_schwartzCore : macroSubspace 3 ≤ schwartzCore 3 :=
   Submodule.span_le.2 fun _ ⟨i, hi⟩ => hi ▸ macroBasisL2_mem_schwartzCore i
 
@@ -100,6 +108,7 @@ def coreMacroProj : GaussianVelocitySpace 3 →ₗ[ℂ] schwartzCore 3 :=
   LinearMap.codRestrict (schwartzCore 3) (macroProjL2 : _ →L[ℂ] _).toLinearMap
     fun g => macroSubspace_le_schwartzCore (macroProjL2_mem g)
 
+/-- `(coreMacroProj g : GaussianVelocitySpace 3)` equals the macroscopic projection of `g`. -/
 theorem coe_coreMacroProj (g : GaussianVelocitySpace 3) :
     (coreMacroProj g : GaussianVelocitySpace 3) = macroProjL2 g :=
   rfl
@@ -124,15 +133,18 @@ def transportBasis (m : Fin 3 → ℤ) (i : HydroIdx 3) : schwartzCore 3 :=
 def microTransport (m : Fin 3 → ℤ) (i : HydroIdx 3) : schwartzCore 3 :=
   coreMacroProj (transportBasis m i) - transportBasis m i
 
+/-- `transportBasis n i` expands as the sum `∑ k, (n k : ℂ) • transportBasis (unitWave k) i`. -/
 theorem transportBasis_eq_sum (n : Fin 3 → ℤ) (i : HydroIdx 3) :
     transportBasis n i = ∑ k, (n k : ℂ) • transportBasis (unitWave k) i :=
   coreTransport_eq_sum n _
 
+/-- `microTransport n i` expands as the sum `∑ k, (n k : ℂ) • microTransport (unitWave k) i`. -/
 theorem microTransport_eq_sum (n : Fin 3 → ℤ) (i : HydroIdx 3) :
     microTransport n i = ∑ k, (n k : ℂ) • microTransport (unitWave k) i := by
   simp only [microTransport, transportBasis_eq_sum n i, Submodule.coe_sum, Submodule.coe_smul,
     map_sum, map_smul, smul_sub, Finset.sum_sub_distrib]
 
+/-- The macroscopic projection of `(microTransport m i : GaussianVelocitySpace 3)` vanishes. -/
 theorem macroProjL2_microTransport (m : Fin 3 → ℤ) (i : HydroIdx 3) :
     macroProjL2 (microTransport m i : GaussianVelocitySpace 3) = 0 := by
   have h := (macroProjL2_eq_self_iff (d := 3) (by norm_num)).2
@@ -181,16 +193,22 @@ def momentumVector : GaussianVelocitySpace 3 :=
 def densityCompensator : GaussianVelocitySpace 3 →L[ℂ] GaussianVelocitySpace 3 :=
   (-(Real.pi : ℂ) * I) • (innerSL ℂ (momentumVector n)).smulRight (macroBasisL2 HydroIdx.mass)
 
+/-- `macroDynamics n f` equals `-∑ i, ⟪(transportBasis n i : GaussianVelocitySpace 3), f⟫_ℂ •
+macroBasisL2 i`. -/
 theorem macroDynamics_apply (f : GaussianVelocitySpace 3) :
     macroDynamics n f = -∑ i, ⟪(transportBasis n i : GaussianVelocitySpace 3), f⟫_ℂ •
       macroBasisL2 i := by
   simp [macroDynamics]
 
+/-- `microTransportOp n f` expands as the sum `∑ i, ⟪macroBasisL2 i, f⟫_ℂ • (microTransport n i :
+GaussianVelocitySpace 3)`. -/
 theorem microTransportOp_apply (f : GaussianVelocitySpace 3) :
     microTransportOp n f = ∑ i, ⟪macroBasisL2 i, f⟫_ℂ •
       (microTransport n i : GaussianVelocitySpace 3) := by
   simp [microTransportOp]
 
+/-- `densityCompensator n f` equals `((-(Real.pi : ℂ) * I) * ⟪momentumVector n, f⟫_ℂ) •
+macroBasisL2 HydroIdx.mass`. -/
 theorem densityCompensator_apply (f : GaussianVelocitySpace 3) :
     densityCompensator n f = ((-(Real.pi : ℂ) * I) * ⟪momentumVector n, f⟫_ℂ) •
       macroBasisL2 HydroIdx.mass := by
@@ -213,26 +231,32 @@ theorem adjoint_microTransportOp_apply (h : GaussianVelocitySpace 3) :
   rw [this]
   simp
 
+/-- `microTransportOp n (macroProjL2 f)` equals `microTransportOp n f`. -/
 theorem microTransportOp_macroProjL2 (f : GaussianVelocitySpace 3) :
     microTransportOp n (macroProjL2 f) = microTransportOp n f := by
   simp only [microTransportOp_apply, inner_macroBasisL2_macroProjL2 (d := 3) (by norm_num)]
 
+/-- The macroscopic projection of `microTransportOp n f` vanishes. -/
 theorem macroProjL2_microTransportOp (f : GaussianVelocitySpace 3) :
     macroProjL2 (microTransportOp n f) = 0 := by
   simp [microTransportOp_apply, macroProjL2_microTransport]
 
+/-- `momentumVector n` belongs to `macroSubspace 3`. -/
 theorem momentumVector_mem : momentumVector n ∈ macroSubspace 3 :=
   Submodule.sum_mem _ fun _ _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
 
+/-- `⟪momentumVector n, macroProjL2 f⟫_ℂ` equals `⟪momentumVector n, f⟫_ℂ`. -/
 theorem inner_momentumVector_macroProjL2 (f : GaussianVelocitySpace 3) :
     ⟪momentumVector n, macroProjL2 f⟫_ℂ = ⟪momentumVector n, f⟫_ℂ := by
   rw [macroProjL2_eq_starProjection (by norm_num), ← Submodule.inner_starProjection_left_eq_right,
     Submodule.starProjection_eq_self_iff.2 (momentumVector_mem n)]
 
+/-- `densityCompensator n (macroProjL2 f)` equals `densityCompensator n f`. -/
 theorem densityCompensator_macroProjL2 (f : GaussianVelocitySpace 3) :
     densityCompensator n (macroProjL2 f) = densityCompensator n f := by
   rw [densityCompensator_apply, densityCompensator_apply, inner_momentumVector_macroProjL2]
 
+/-- The macroscopic projection of `densityCompensator n f` equals `densityCompensator n f`. -/
 theorem macroProjL2_densityCompensator (f : GaussianVelocitySpace 3) :
     macroProjL2 (densityCompensator n f) = densityCompensator n f := by
   refine (macroProjL2_eq_self_iff (by norm_num)).2 ?_
@@ -265,6 +289,9 @@ theorem microTransportOp_apply_eq (f : GaussianVelocitySpace 3) :
   rw [map_smul, ← smul_sub]
   rfl
 
+/-- `⟪(microTransport n i : GaussianVelocitySpace 3), microTransportOp n f⟫_ℂ` equals
+`-⟪(microTransport n i : GaussianVelocitySpace 3), transportOp n ⟨macroProjL2 f,
+schwartzCore_le_transportOp_domain n (macroSubspace_le_schwartzCore (macroProjL2_mem f))⟩⟫_ℂ`. -/
 theorem inner_microTransport_microTransportOp (i : HydroIdx 3) (f : GaussianVelocitySpace 3) :
     ⟪(microTransport n i : GaussianVelocitySpace 3), microTransportOp n f⟫_ℂ =
       -⟪(microTransport n i : GaussianVelocitySpace 3),
@@ -324,6 +351,7 @@ theorem inner_modeOperator_core (f : (modeOperator K n).domain) (φ : schwartzCo
   inner_modeOperator h (by norm_num) hs' hγ hk f
     ⟨φ, schwartzCore_le_modeTestSpace n h (by norm_num) hs' hγ hk φ.2⟩
 
+/-- `coreCollision h hs' hγ hk (coreBasis i)` vanishes. -/
 theorem coreCollision_coreBasis (i : HydroIdx 3) : coreCollision h hs' hγ hk (coreBasis i) = 0 := by
   obtain ⟨hw', h0⟩ := exists_coreCollisionDifferenceOp_eq_zero h (by norm_num) hs' hγ hk
     (Submodule.subset_span ⟨i, rfl⟩ : macroBasisL2 i ∈ macroSubspace 3)
@@ -383,12 +411,15 @@ variable (n : Fin 3 → ℤ)
 def microQuad (a : Vel 3) (c : HydroIdx 3 → ℝ) : ℝ :=
   ⟪a, a⟫ * ⟪quadB c, quadB c⟫ + ⟪a, quadB c⟫ ^ 2 / 3 + 10 * ⟪a, a⟫ * quadC c ^ 2
 
+/-- `transportQuad a c - ∑ i, macroTransportCoeff a c i ^ 2` equals `microQuad a c`. -/
 private theorem transportQuad_sub_sum_sq (a : Vel 3) (c : HydroIdx 3 → ℝ) :
     transportQuad a c - ∑ i, macroTransportCoeff a c i ^ 2 = microQuad a c := by
   simp only [macroTransportCoeff]
   rw [sum_transportCoeff_sq, transportQuad, microQuad, real_inner_self_eq_norm_sq]
   ring
 
+/-- The squared norm of `(-(2 * Real.pi : ℝ) * I : ℂ) * ((x : ℂ) + (y : ℂ) * I)` equals `4 *
+Real.pi ^ 2 * (x ^ 2 + y ^ 2)`. -/
 private theorem norm_neg_two_pi_mul_sq (x y : ℝ) :
     ‖(-(2 * Real.pi : ℝ) * I : ℂ) * ((x : ℂ) + (y : ℂ) * I)‖ ^ 2 =
       4 * Real.pi ^ 2 * (x ^ 2 + y ^ 2) := by
@@ -460,16 +491,21 @@ private theorem macro_coercivity_arith {A2 α γ β2 ab : ℝ} (hA2 : 0 ≤ A2)
   have h2 : Real.pi ^ 2 * ab ^ 2 ≤ Real.pi ^ 2 * (A2 * β2) := mul_le_mul_of_nonneg_left hab hπ
   nlinarith
 
+/-- `waveVector n j` equals `(n j : ℝ)`. -/
 theorem waveVector_apply (j : Fin 3) : waveVector n j = (n j : ℝ) := by
   simp [waveVector]
 
+/-- The squared norm of `waveVector n` expands as the sum `∑ j, (n j : ℝ) * (n j : ℝ)`. -/
 theorem norm_waveVector_sq : ‖waveVector n‖ ^ 2 = ∑ j, (n j : ℝ) * (n j : ℝ) := by
   rw [EuclideanSpace.norm_sq_eq]; simp [waveVector_apply, sq]
 
+/-- `⟪macroBasisL2 i, f⟫_ℂ` equals `(macroRe f i : ℂ) + (macroIm f i : ℂ) * I`. -/
 theorem inner_macroBasisL2_eq_macroRe_add (f : GaussianVelocitySpace 3) (i : HydroIdx 3) :
     ⟪macroBasisL2 i, f⟫_ℂ = (macroRe f i : ℂ) + (macroIm f i : ℂ) * I := by
   simp [macroRe, macroIm]
 
+/-- `∑ j, (n j : ℂ) * (macroTransportCoeff (waveVector n) c (HydroIdx.mom j) : ℂ)` equals
+`((‖waveVector n‖ ^ 2 * (quadA c + 5 * quadC c) : ℝ) : ℂ)`. -/
 private theorem sum_mul_macroTransportCoeff_mom (c : HydroIdx 3 → ℝ) :
     ∑ j, (n j : ℂ) * (macroTransportCoeff (waveVector n) c (HydroIdx.mom j) : ℂ) =
       ((‖waveVector n‖ ^ 2 * (quadA c + 5 * quadC c) : ℝ) : ℂ) := by
@@ -505,12 +541,17 @@ theorem inner_momentumVector (f : GaussianVelocitySpace 3) :
   rw [Finset.sum_mul, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun j _ => by ring
 
+/-- `⟪macroBasisL2 HydroIdx.mass, f⟫_ℂ` equals `((quadA (macroRe f) + 3 * quadC (macroRe f) : ℝ) :
+ℂ) + ((quadA (macroIm f) + 3 * quadC (macroIm f) : ℝ) : ℂ) * I`. -/
 theorem inner_macroBasisL2_mass (f : GaussianVelocitySpace 3) :
     ⟪macroBasisL2 HydroIdx.mass, f⟫_ℂ =
       ((quadA (macroRe f) + 3 * quadC (macroRe f) : ℝ) : ℂ) +
         ((quadA (macroIm f) + 3 * quadC (macroIm f) : ℝ) : ℂ) * I := by
   rw [quadA_add_three_mul_quadC, quadA_add_three_mul_quadC, inner_macroBasisL2_eq_macroRe_add]
 
+/-- `⟪macroBasisL2 HydroIdx.mass, transportOp n ⟨macroProjL2 f, macroProjL2_mem_transportOp_domain
+n f⟩⟫_ℂ` equals `(-(2 * Real.pi : ℝ) * I : ℂ) * (((⟪waveVector n, quadB (macroRe f)⟫ : ℝ) : ℂ) +
+((⟪waveVector n, quadB (macroIm f)⟫ : ℝ) : ℂ) * I)`. -/
 theorem inner_macroBasisL2_mass_transport (f : GaussianVelocitySpace 3) :
     ⟪macroBasisL2 HydroIdx.mass,
         transportOp n ⟨macroProjL2 f, macroProjL2_mem_transportOp_domain n f⟩⟫_ℂ =
@@ -564,6 +605,7 @@ end Coercivity
 
 section Bounds
 
+/-- If `n ≠ 0`, then `1` is bounded above by the norm of `waveVector n`. -/
 theorem one_le_norm_waveVector {n : Fin 3 → ℤ} (hn : n ≠ 0) : 1 ≤ ‖waveVector n‖ := by
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hn
   have h1 : (1 : ℝ) ≤ (n j : ℝ) * (n j : ℝ) := by
@@ -575,6 +617,8 @@ theorem one_le_norm_waveVector {n : Fin 3 → ℤ} (hn : n ≠ 0) : 1 ≤ ‖wav
       (Finset.mem_univ j))
   nlinarith [norm_nonneg (waveVector n)]
 
+/-- The norm of `microTransportOp n` is bounded above by `‖waveVector n‖ * ∑ i, ∑ k,
+‖(microTransport (unitWave k) i : GaussianVelocitySpace 3)‖`. -/
 theorem norm_microTransportOp_le (n : Fin 3 → ℤ) :
     ‖microTransportOp n‖ ≤
       ‖waveVector n‖ * ∑ i, ∑ k, ‖(microTransport (unitWave k) i : GaussianVelocitySpace 3)‖ := by
@@ -586,6 +630,8 @@ theorem norm_microTransportOp_le (n : Fin 3 → ℤ) :
   simp only [Submodule.coe_smul]
   exact norm_sum_smul_le n _
 
+/-- The norm of `macroDynamics n` is bounded above by `‖waveVector n‖ * ∑ i, ∑ k, ‖(transportBasis
+(unitWave k) i : GaussianVelocitySpace 3)‖`. -/
 theorem norm_macroDynamics_le (n : Fin 3 → ℤ) :
     ‖macroDynamics n‖ ≤
       ‖waveVector n‖ * ∑ i, ∑ k, ‖(transportBasis (unitWave k) i : GaussianVelocitySpace 3)‖ := by
@@ -598,6 +644,7 @@ theorem norm_macroDynamics_le (n : Fin 3 → ℤ) :
   simp only [Submodule.coe_smul]
   exact norm_sum_smul_le n _
 
+/-- The norm of `densityCompensator n` is bounded above by `‖waveVector n‖ * (3 * Real.pi)`. -/
 theorem norm_densityCompensator_le (n : Fin 3 → ℤ) :
     ‖densityCompensator n‖ ≤ ‖waveVector n‖ * (3 * Real.pi) := by
   rw [densityCompensator, norm_smul, ContinuousLinearMap.norm_smulRight_apply, innerSL_apply_norm,
@@ -615,6 +662,7 @@ theorem transportBasis_zero (i : HydroIdx 3) : transportBasis 0 i = 0 := by
   rw [transportBasis_eq_sum]
   simp
 
+/-- `macroDynamics 0` vanishes. -/
 theorem macroDynamics_zero : macroDynamics 0 = 0 := by
   ext f
   simp [macroDynamics_apply, transportBasis_zero]
@@ -628,6 +676,8 @@ variable {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
   (hk : ∀ r > 0, K.kin r = r ^ γ)
 
 include h hs' hγ hk in
+/-- The norm of `coreCollision h hs' hγ hk (microTransport n i)` is bounded above by `‖waveVector
+n‖ * ∑ k, ‖coreCollision h hs' hγ hk (microTransport (unitWave k) i)‖`. -/
 theorem norm_coreCollision_microTransport_le (n : Fin 3 → ℤ) (i : HydroIdx 3) :
     ‖coreCollision h hs' hγ hk (microTransport n i)‖ ≤
       ‖waveVector n‖ * ∑ k, ‖coreCollision h hs' hγ hk (microTransport (unitWave k) i)‖ := by
@@ -635,6 +685,9 @@ theorem norm_coreCollision_microTransport_le (n : Fin 3 → ℤ) (i : HydroIdx 3
   simp only [map_smul]
   exact norm_sum_smul_le n _
 
+/-- The norm of `(coreTransport n (microTransport n i) : GaussianVelocitySpace 3)` is bounded
+above by `‖waveVector n‖ ^ 2 * ∑ k, ∑ j, ‖(coreTransport (unitWave k) (microTransport (unitWave j)
+i) : GaussianVelocitySpace 3)‖`. -/
 theorem norm_coreTransport_microTransport_le (n : Fin 3 → ℤ) (i : HydroIdx 3) :
     ‖(coreTransport n (microTransport n i) : GaussianVelocitySpace 3)‖ ≤
       ‖waveVector n‖ ^ 2 * ∑ k, ∑ j,
@@ -657,6 +710,8 @@ def modeDissipation (K : CollisionKernel 3) (f : GaussianVelocitySpace 3) : ℝ 
   exact if hf : f ∈ (coreCollisionDifferenceOp K).domain then
     ‖coreCollisionDifferenceOp K ⟨f, hf⟩‖ ^ 2 else 0
 
+/-- If `f ∈ (coreCollisionDifferenceOp K).domain`, then `modeDissipation K f` equals the squared
+norm of `coreCollisionDifferenceOp K ⟨f, hf⟩`. -/
 theorem modeDissipation_of_mem {f : GaussianVelocitySpace 3}
     (hf : f ∈ (coreCollisionDifferenceOp K).domain) :
     modeDissipation K f = ‖coreCollisionDifferenceOp K ⟨f, hf⟩‖ ^ 2 := by
@@ -672,9 +727,11 @@ include h hs' hγ hk in
 /-- The constant `k₁` of the auxiliary bound `‖T ψᵢ‖ ≤ |n| k₁`. -/
 def auxConstOne : ℝ := ∑ i, ∑ k, ‖coreCollision h hs' hγ hk (microTransport (unitWave k) i)‖
 
+/-- `microConst` is nonnegative. -/
 theorem microConst_nonneg : 0 ≤ microConst :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
 
+/-- `macroConst` is nonnegative. -/
 theorem macroConst_nonneg : 0 ≤ macroConst :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
 
@@ -682,6 +739,7 @@ theorem macroConst_nonneg : 0 ≤ macroConst :=
 def auxConstTwo : ℝ := ∑ i, ∑ k, ∑ j,
   ‖(coreTransport (unitWave k) (microTransport (unitWave j) i) : GaussianVelocitySpace 3)‖
 
+/-- `auxConstTwo` is nonnegative. -/
 theorem auxConstTwo_nonneg : 0 ≤ auxConstTwo :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
     norm_nonneg _
@@ -733,11 +791,14 @@ variable {K : CollisionKernel 3} {γ s a c : ℝ} {C : ℝ≥0}
       ‖coreCollisionDifferenceOp K g‖ ^ 2)
   (n : Fin 3 → ℤ)
 
+/-- `(macroSubspace 3).starProjection g` equals the macroscopic projection of `g`. -/
 private theorem starProjection_macroSubspace (g : GaussianVelocitySpace 3) :
     (macroSubspace 3).starProjection g = macroProjL2 g :=
   (macroProjL2_eq_starProjection (by norm_num) g).symm
 
 include h hs hs' hγ ha haπ hc hk hlow in
+/-- The real part of `⟪modeOperator K n x, (x : GaussianVelocitySpace 3)⟫_ℂ` is bounded above by
+`-modeDissipation K x`. -/
 private theorem modeHyp_diss (x : (modeOperator K n).domain) :
     RCLike.re ⟪modeOperator K n x, (x : GaussianVelocitySpace 3)⟫_ℂ ≤ -modeDissipation K x := by
   rw [modeDissipation_of_mem (modeOperator_domain_le x.2),
@@ -745,6 +806,8 @@ private theorem modeHyp_diss (x : (modeOperator K n).domain) :
   rfl
 
 include hgap in
+/-- `lm * ‖(x : GaussianVelocitySpace 3) - (macroSubspace 3).starProjection x‖ ^ 2` is bounded
+above by `modeDissipation K x`. -/
 private theorem modeHyp_micro (x : (modeOperator K n).domain) :
     lm * ‖(x : GaussianVelocitySpace 3) - (macroSubspace 3).starProjection x‖ ^ 2 ≤
       modeDissipation K x := by
@@ -752,11 +815,14 @@ private theorem modeHyp_micro (x : (modeOperator K n).domain) :
   exact hgap ⟨x, modeOperator_domain_le x.2⟩
 
 include h hs' hγ hk in
+/-- `(macroSubspace 3).starProjection (modeOperator K n x)` equals `macroDynamics n x`. -/
 private theorem modeHyp_macro (x : (modeOperator K n).domain) :
     (macroSubspace 3).starProjection (modeOperator K n x) = macroDynamics n x := by
   rw [starProjection_macroSubspace, macroProjL2_modeOperator h hs' hγ hk n x]
 
 include h hs' hγ hk in
+/-- The adjoint microscopic transport contribution at one spatial frequency is controlled by the
+wave number and the square root of the mode dissipation together with the transport error term. -/
 private theorem modeHyp_aux (x : (modeOperator K n).domain) :
     ‖ContinuousLinearMap.adjoint (microTransportOp n) (modeOperator K n x) +
         ContinuousLinearMap.adjoint (microTransportOp n) (microTransportOp n x)‖ ≤
@@ -771,6 +837,8 @@ private theorem modeHyp_aux (x : (modeOperator K n).domain) :
   rw [e, starProjection_macroSubspace]
 
 include h hs hs' hγ ha haπ hc hk hlow hgap in
+/-- The real part of `⟪modeOperator K n x, (x : GaussianVelocitySpace 3)⟫_ℂ` is bounded above by
+`-lm * ‖(x : GaussianVelocitySpace 3) - (macroSubspace 3).starProjection x‖ ^ 2`. -/
 private theorem modeHyp_gap (x : (modeOperator K n).domain) :
     RCLike.re ⟪modeOperator K n x, (x : GaussianVelocitySpace 3)⟫_ℂ ≤
       -lm * ‖(x : GaussianVelocitySpace 3) - (macroSubspace 3).starProjection x‖ ^ 2 := by

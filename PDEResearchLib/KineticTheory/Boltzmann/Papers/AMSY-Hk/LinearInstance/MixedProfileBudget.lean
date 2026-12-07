@@ -58,6 +58,7 @@ theorem forward_profile_mixed_budget {T ρ cB C₀ G : ℝ}
 
 end
 
+/-- Lebesgue measure on the open time interval `Ioo 0 T`. -/
 local notation "ν[" T "]" => Measure.restrict (volume : Measure ℝ) (Ioo 0 T)
 
 set_option maxHeartbeats 500000 in

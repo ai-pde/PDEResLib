@@ -46,6 +46,7 @@ namespace Library
 open MeasureTheory
 open ENNReal
 open Filter Topology
+/-- `(1 : ℝ≥0∞)` is bounded above by `2`. -/
 instance : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
 end Library
 
@@ -83,21 +84,26 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 /-- The Helmholtz form `a_K(u,v) = ∫ Du·Dv + K ∫ u v` on `H¹(U)`. -/
 noncomputable def helmholtzForm (K : ℝ) (u v : HkU d 1 U hU) : ℝ :=
   dirichletForm u v + K * ⟪WkpU.toLp u, WkpU.toLp v⟫_ℝ
+/-- `helmholtzForm K` is symmetric in its last two arguments. -/
 theorem helmholtzForm_comm (K : ℝ) (u v : HkU d 1 U hU) :
     helmholtzForm K u v = helmholtzForm K v u := by
   simp only [helmholtzForm, dirichletForm_comm u v, real_inner_comm]
+/-- `helmholtzForm` preserves addition in the second argument. -/
 theorem helmholtzForm_add_right (K : ℝ) (u v v' : HkU d 1 U hU) :
     helmholtzForm K u (v + v') = helmholtzForm K u v + helmholtzForm K u v' := by
   simp only [helmholtzForm, WkpU.toLp_add, inner_add_right, dirichletForm_add_right]
   ring
+/-- `helmholtzForm K u (c • v)` equals `c * helmholtzForm K u v`. -/
 theorem helmholtzForm_smul_right (K : ℝ) (c : ℝ) (u v : HkU d 1 U hU) :
     helmholtzForm K u (c • v) = c * helmholtzForm K u v := by
   simp only [helmholtzForm, WkpU.toLp_smul, real_inner_smul_right, dirichletForm_smul_right]
   ring
+/-- `helmholtzForm` preserves addition in the first argument. -/
 theorem helmholtzForm_add_left (K : ℝ) (u u' v : HkU d 1 U hU) :
     helmholtzForm K (u + u') v = helmholtzForm K u v + helmholtzForm K u' v := by
   rw [helmholtzForm_comm K (u + u') v, helmholtzForm_add_right, helmholtzForm_comm K v u,
     helmholtzForm_comm K v u']
+/-- `helmholtzForm K (c • u) v` equals `c * helmholtzForm K u v`. -/
 theorem helmholtzForm_smul_left (K : ℝ) (c : ℝ) (u v : HkU d 1 U hU) :
     helmholtzForm K (c • u) v = c * helmholtzForm K u v := by
   rw [helmholtzForm_comm K (c • u) v, helmholtzForm_smul_right, helmholtzForm_comm K v u]
@@ -383,13 +389,22 @@ variable {d : ℕ+} (D : C1MeasDiffeo d) {U S : Set (Fin d → ℝ)} {hU : IsOpe
 /-- The data of a smooth measure-preserving diffeomorphism `Ψ` between bounded open sets
 `S = Ψ⁻¹(U)` and `U`, with a Jacobian bound `M` on `S`. -/
 structure PullSetting (D : C1MeasDiffeo d) (U S : Set (Fin d → ℝ)) (M : ℝ) : Prop where
+  /-- `U` is open. -/
   hU : IsOpen U
+  /-- `U` is bounded. -/
   hUb : Bornology.IsBounded U
+  /-- `S` is open. -/
   hS : IsOpen S
+  /-- `D.toFun ⁻¹' U` equals `S`. -/
   hSeq : D.toFun ⁻¹' U = S
+  /-- `S` is bounded. -/
   hSb : Bornology.IsBounded S
+  /-- `D.toFun` is smooth. -/
   hD : ContDiff ℝ ∞ D.toFun
+  /-- `M` is nonnegative. -/
   hM0 : 0 ≤ M
+  /-- For every `z ∈ S`, for every `i j`, the absolute value of `D.jac i j z` is bounded above by
+  `M`. -/
   hM : ∀ z ∈ S, ∀ i j, |D.jac i j z| ≤ M
 section H2
 variable {M : ℝ} (P : PullSetting D U S M)
@@ -489,6 +504,10 @@ def derivedG {V : Set (Fin d → ℝ)} (hV : IsOpen V) {A : Fin d → Fin d → 
   WkpU.weakDerivClass (G l) 1 le_rfl (fun _ => k)
     - ∑ i, contMul (U := V) (continuous_partial (hA i l) k) (WkpU.partialElem u i).val
     - contMul (U := V) (continuous_partial (hb l) k) u.val
+/-- Assume `V` is open, `∀ i, ContDiff ℝ ∞ (c i)`, and `e` is smooth. Then `(derivedF hV hc he F u
+k : (Fin d → ℝ) → ℝ)` agrees with `fun x => wdV F k x - ∑ i, fderiv ℝ (c i) x (Pi.single k 1) *
+(WkpU.partialElem u i : (Fin d → ℝ) → ℝ) x - fderiv ℝ e x (Pi.single k 1) * (u : (Fin d → ℝ) → ℝ)
+x` almost everywhere with respect to `μU d V`. -/
 theorem derivedF_coe {V : Set (Fin d → ℝ)} (hV : IsOpen V) {c : Fin d → (Fin d → ℝ) → ℝ}
     (hc : ∀ i, ContDiff ℝ ∞ (c i)) {e : (Fin d → ℝ) → ℝ} (he : ContDiff ℝ ∞ e)
     (F : WkpU d 1 2 V hV) (u : WkpU d 2 2 V hV) (k : Fin d) :
@@ -499,6 +518,8 @@ theorem derivedF_coe {V : Set (Fin d → ℝ)} (hV : IsOpen V) {c : Fin d → (F
   coe_sub_sum_sub (WkpU.weakDerivClass F 1 le_rfl (fun _ => k))
     (fun i => continuous_partial (hc i) k) (fun i => (WkpU.partialElem u i).val)
     (continuous_partial he k) u.val
+/-- The differentiated forcing has an almost-everywhere representative given by the weak
+derivative of the original forcing minus the coefficient-derivative corrections. -/
 theorem derivedG_coe {V : Set (Fin d → ℝ)} (hV : IsOpen V) {A : Fin d → Fin d → (Fin d → ℝ) → ℝ}
     (hA : ∀ i l, ContDiff ℝ ∞ (A i l)) {b : Fin d → (Fin d → ℝ) → ℝ} (hb : ∀ i, ContDiff ℝ ∞ (b i))
     (G : Fin d → WkpU d 1 2 V hV) (u : WkpU d 2 2 V hV) (k l : Fin d) :
@@ -513,6 +534,8 @@ theorem derivedG_coe {V : Set (Fin d → ℝ)} (hV : IsOpen V) {A : Fin d → Fi
 def coeffMulElem {U : Set (Fin d → ℝ)} {hU : IsOpen U} (hUb : IsBounded U)
     {a : (Fin d → ℝ) → ℝ} (ha : ContDiff ℝ ∞ a) (g : WkpU d 1 2 U hU) : WkpU d 1 2 U hU :=
   ⟨contMul (U := U) ha.continuous g.val, contMul_mem_WkpU_of_mem hUb 1 ha g.2⟩
+/-- If `U` is bounded and `a` is smooth, then `(⇑(coeffMulElem hUb ha g) : (Fin d → ℝ) → ℝ)`
+agrees with the map `fun x => a x * g x` almost everywhere with respect to `μU d U`. -/
 theorem coeffMulElem_coe {U : Set (Fin d → ℝ)} {hU : IsOpen U} (hUb : IsBounded U)
     {a : (Fin d → ℝ) → ℝ} (ha : ContDiff ℝ ∞ a) (g : WkpU d 1 2 U hU) :
     (⇑(coeffMulElem hUb ha g) : (Fin d → ℝ) → ℝ) =ᵐ[μU d U] fun x => a x * g x :=
@@ -1121,6 +1144,8 @@ def solutionPairs (s : ℕ) (K : ℝ) : Submodule ℝ (HkU d s U hU × HkU d 1 U
     simp only [Prod.smul_snd, Prod.smul_fst, helmholtzForm_smul_left, WkpU.toLp_smul,
       real_inner_smul_left, hp φ hφ]
 variable (hU) in
+/-- `p` belongs to `solutionPairs hU s K` if and only if `p.2` belongs to `H1U0 d U hU` and for
+every `φ ∈ H1U0 d U hU`, `helmholtzForm K p.2 φ` equals `⟪WkpU.toLp p.1, WkpU.toLp φ⟫_ℝ`. -/
 theorem mem_solutionPairs_iff {s : ℕ} {K : ℝ} (p : HkU d s U hU × HkU d 1 U hU) :
     p ∈ solutionPairs hU s K ↔ p.2 ∈ H1U0 d U hU ∧
       ∀ φ ∈ H1U0 d U hU, helmholtzForm K p.2 φ = ⟪WkpU.toLp p.1, WkpU.toLp φ⟫_ℝ := Iff.rfl
@@ -1141,6 +1166,7 @@ theorem isClosed_solutionPairs (s : ℕ) (K : ℝ) :
   refine isClosed_eq ?_ ?_
   · exact (((helmholtzBilin (hU := hU) K).flip φ).continuous).comp continuous_snd
   · exact ((WkpU.toLpCLM (hU := hU)).continuous.comp continuous_fst).inner continuous_const
+/-- `solutionPairs hU s K` is complete. -/
 instance instCompleteSpaceSolutionPairs (s : ℕ) (K : ℝ) :
     CompleteSpace (solutionPairs hU s K) :=
   (isClosed_solutionPairs hU s K).completeSpace_coe

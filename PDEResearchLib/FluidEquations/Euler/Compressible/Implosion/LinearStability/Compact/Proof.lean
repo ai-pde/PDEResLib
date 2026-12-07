@@ -462,6 +462,7 @@ theorem coercivity_strong_LE {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
   have := h3 ϖ hϖ R0 s (le_max_left _ _) hR0 hs W hW
   rwa [LEs_eq_LE P hχ (by linarith) hsupp] at this
 
+/-- If `V` is real-valued and `W` is real-valued, then `(l2Inner η V W).im` vanishes. -/
 theorem l2Inner_im_eq_zero {V W : R3 → St5} (hV : IsRealField V) (hW : IsRealField W) (η : ℝ) :
     (l2Inner η V W).im = 0 := by
   have h : conj (l2Inner η V W) = l2Inner η V W := by
@@ -499,12 +500,15 @@ def finRankOp {p q : XPar} {n m : ℕ} {N : ℕ} (M : ℝ) (g h : Fin N → radi
       (ofRad (h i) : XC q m)).comp
     (ContinuousLinearMap.pi fun i => (M : ℂ) • innerSL ℂ (ofRad (g i) : XC p n))
 
+/-- `finRankOp (q := q) (m := m) M g h f` expands as the sum `∑ i, ((M : ℂ) * ⟪(ofRad (g i) : XC p
+n), f⟫_ℂ) • (ofRad (h i) : XC q m)`. -/
 theorem finRankOp_apply {p q : XPar} {n m : ℕ} {N : ℕ} (M : ℝ) (g h : Fin N → radialTest)
     (f : XC p n) :
     finRankOp (q := q) (m := m) M g h f =
       ∑ i, ((M : ℂ) * ⟪(ofRad (g i) : XC p n), f⟫_ℂ) • (ofRad (h i) : XC q m) := by
   simp [finRankOp]
 
+/-- `finRankOp (p := p) (q := q) (n := n) (m := m) M g h` is a compact operator. -/
 theorem isCompactOperator_finRankOp {p q : XPar} {n m : ℕ} {N : ℕ} (M : ℝ)
     (g h : Fin N → radialTest) : IsCompactOperator (finRankOp (p := p) (q := q) (n := n)
       (m := m) M g h) :=

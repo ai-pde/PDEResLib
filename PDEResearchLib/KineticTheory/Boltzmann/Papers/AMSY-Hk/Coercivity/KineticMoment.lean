@@ -11,8 +11,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- Assume `0 ≤ γ`, `g` is measurable, and `fun w => bracket w ^ γ * |g w|` is integrable. Then
+`fun w => ‖v - w‖ ^ γ * g w` is integrable. -/
 private theorem integrable_kinetic_mul {γ : ℝ} (hγ : 0 ≤ γ) (v : V)
     {g : V → ℝ} (hg : Measurable g) (hgi : Integrable (fun w => bracket w ^ γ * |g w|)) :
     Integrable (fun w => ‖v - w‖ ^ γ * g w) := by
@@ -24,6 +27,7 @@ private theorem integrable_kinetic_mul {γ : ℝ} (hγ : 0 ≤ γ) (v : V)
   rw [Real.mul_rpow (bracket_pos v).le (bracket_pos w).le] at hp
   exact (mul_le_mul_of_nonneg_right hp (abs_nonneg _)).trans_eq (by ring)
 
+/-- `(fun w : V => bracket w ^ γ * |stdMaxwellian 3 w|)` is integrable. -/
 private theorem integrable_abs_weighted_stdMaxwellian (γ : ℝ) :
     Integrable (fun w : V => bracket w ^ γ * |stdMaxwellian 3 w|) := by
   let M := stdMaxwellianPowerRealSchwartz 3 1 one_pos
@@ -32,6 +36,7 @@ private theorem integrable_abs_weighted_stdMaxwellian (γ : ℝ) :
     rw [weightedSchwartzCLM_apply, stdMaxwellianPowerRealSchwartz_apply, Real.rpow_one,
       abs_of_nonneg (stdMaxwellian_pos w).le])
 
+/-- `∫ w in ball a 1, stdMaxwellian 3 w` is positive. -/
 private theorem integral_stdMaxwellian_ball_pos (a : V) :
     0 < ∫ w in ball a 1, stdMaxwellian 3 w := by
   have hm : Integrable (stdMaxwellian 3) := integrable_maxwellian one_pos

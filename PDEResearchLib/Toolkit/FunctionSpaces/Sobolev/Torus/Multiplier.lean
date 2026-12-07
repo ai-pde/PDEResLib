@@ -50,12 +50,16 @@ section Diag
 
 variable {ι : Type*}
 
+/-- A uniformly bounded family of coordinate operators sends square-summable vectors to
+square-summable vectors by diagonal action. -/
 private theorem memℓp_diag (w : ι → ℂ) (C : ℝ) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι => ℂ) 2) : Memℓp (fun i => w i * a i) 2 := by
   refine Memℓp.mono (g := fun i => C * ‖a i‖) ((lp.memℓp a).norm.const_smul C) fun i => ?_
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hw i) (norm_nonneg _)
 
+/-- If `0 ≤ C` and `∀ i, ‖w i‖ ≤ C`, then the norm of `(⟨fun i => w i * a i, memℓp_diag w C hw a⟩
+: lp (fun _ : ι => ℂ) 2)` is bounded above by `C * ‖a‖`. -/
 private theorem norm_diag_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι => ℂ) 2) :
     ‖(⟨fun i => w i * a i, memℓp_diag w C hw a⟩ : lp (fun _ : ι => ℂ) 2)‖ ≤ C * ‖a‖ := by
@@ -84,9 +88,12 @@ private def diagLp (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i
         exact mul_left_comm _ _ _ }
     C fun a => norm_diag_le w C hC hw a
 
+/-- If `0 ≤ C` and `∀ i, ‖w i‖ ≤ C`, then `diagLp w C hC hw a i` equals `w i * a i`. -/
 @[simp] private theorem diagLp_apply (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι => ℂ) 2) (i : ι) : diagLp w C hC hw a i = w i * a i := rfl
 
+/-- If `0 ≤ C` and `∀ i, ‖w i‖ ≤ C`, then the norm of `diagLp w C hC hw a` is bounded above by `C
+* ‖a‖`. -/
 private theorem norm_diagLp_apply_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι => ℂ) 2) : ‖diagLp w C hC hw a‖ ≤ C * ‖a‖ :=
   (diagLp w C hC hw).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ hC _) a
@@ -99,7 +106,9 @@ variable {d : Type*} [Fintype d]
 
 /-- `m` is a multiplier `Hˢ → Hᵗ` with bound `C`: `|m(k)| ⟨k⟩ᵗ ≤ C ⟨k⟩ˢ` for all `k`. -/
 structure IsMultiplier (m : (d → ℤ) → ℂ) (s t C : ℝ) : Prop where
+  /-- `C` is nonnegative. -/
   nonneg : 0 ≤ C
+  /-- For every `k`, `‖m k‖ * bracket k ^ t` is bounded above by `C * bracket k ^ s`. -/
   bound : ∀ k, ‖m k‖ * bracket k ^ t ≤ C * bracket k ^ s
 
 namespace IsMultiplier
@@ -118,6 +127,8 @@ end IsMultiplier
 
 variable {s t r C : ℝ}
 
+/-- If `IsMultiplier m s t C`, then the norm of `((bracket k ^ t * bracket k ^ (-s) : ℝ) : ℂ) * m
+k` is bounded above by `C`. -/
 private theorem norm_weight_le {s t C : ℝ} (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s t C)
     (k : d → ℤ) : ‖((bracket k ^ t * bracket k ^ (-s) : ℝ) : ℂ) * m k‖ ≤ C := by
   rw [norm_mul, Complex.norm_real,
@@ -224,6 +235,7 @@ theorem isMultiplier_bessel_neg (r : ℝ) :
     IsMultiplier (d := d) (fun k => ((bracket k ^ (-r) : ℝ) : ℂ)) (s - r) s 1 := by
   simpa using isMultiplier_bessel (d := d) (s := s - r) (-r)
 
+/-- `((bracket k ^ (-r) : ℝ) : ℂ) * (((bracket k ^ r : ℝ) : ℂ) * c)` equals `c`. -/
 private theorem bessel_neg_mul (r : ℝ) (k : d → ℤ) (c : ℂ) :
     ((bracket k ^ (-r) : ℝ) : ℂ) * (((bracket k ^ r : ℝ) : ℂ) * c) = c := by
   rw [← mul_assoc, ← Complex.ofReal_mul, rpow_bracket_neg_mul_rpow, Complex.ofReal_one, one_mul]

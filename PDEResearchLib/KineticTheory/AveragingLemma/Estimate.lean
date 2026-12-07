@@ -20,6 +20,7 @@ namespace KineticTheory.AveragingLemma
 
 variable {d : ℕ} {ι : Type*} [MeasurableSpace ι]
 
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (Vel d))`. -/
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))
 
 /-- Bouchut's estimate in time and spatial Fourier variables. The spatial

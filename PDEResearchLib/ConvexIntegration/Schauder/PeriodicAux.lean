@@ -33,6 +33,7 @@ theorem eHolderNorm_le_ofReal {f : X → ℝ} {K : ℝ} (hK : 0 ≤ K)
     exact ENNReal.ofReal_le_ofReal (h x y)
   exact this.eHolderNorm_le
 
+/-- A pointwise Hölder difference bound gives membership in the Hölder class. -/
 theorem memHolder_of_dist_le {f : X → ℝ} {K : ℝ}
     (h : ∀ x y, dist (f x) (f y) ≤ K * dist x y ^ (r : ℝ)) : MemHolder r f := by
   have hK : ∀ x y, dist (f x) (f y) ≤ max K 0 * dist x y ^ (r : ℝ) := fun x y =>
@@ -40,15 +41,21 @@ theorem memHolder_of_dist_le {f : X → ℝ} {K : ℝ}
   rw [← eHolderNorm_lt_top]
   exact (eHolderNorm_le_ofReal (le_max_right _ _) hK).trans_lt ENNReal.ofReal_lt_top
 
+/-- If `0 ≤ K` and `∀ x y, dist (f x) (f y) ≤ K * dist x y ^ (r : ℝ)`, then `(eHolderNorm r
+f).toReal` is bounded above by `K`. -/
 theorem toReal_eHolderNorm_le {f : X → ℝ} {K : ℝ} (hK : 0 ≤ K)
     (h : ∀ x y, dist (f x) (f y) ≤ K * dist x y ^ (r : ℝ)) :
     (eHolderNorm r f).toReal ≤ K :=
   ENNReal.toReal_le_of_le_ofReal hK (eHolderNorm_le_ofReal hK h)
 
+/-- If `MemHolder r f`, then `dist (f x) (f y)` is bounded above by `(eHolderNorm r f).toReal *
+dist x y ^ (r : ℝ)`. -/
 theorem dist_le_of_memHolder {f : X → ℝ} (hf : MemHolder r f) (x y : X) :
     dist (f x) (f y) ≤ (eHolderNorm r f).toReal * dist x y ^ (r : ℝ) :=
   hf.holderWith.dist_le x y
 
+/-- If `MemHolder r f`, then `eHolderNorm r f` equals `ENNReal.ofReal (eHolderNorm r f).toReal`.
+-/
 theorem eHolderNorm_eq_ofReal {f : X → ℝ} (hf : MemHolder r f) :
     eHolderNorm r f = ENNReal.ofReal (eHolderNorm r f).toReal :=
   (ENNReal.ofReal_toReal hf.eHolderNorm_ne_top).symm
@@ -73,10 +80,14 @@ theorem dist_mul_le {f g : X → ℝ} (hf : MemHolder r f) (hg : MemHolder r g) 
         · exact hB y
     _ = _ := by ring
 
+/-- The product of bounded Hölder functions satisfies a Hölder bound at the same exponent. -/
 theorem memHolder_mul {f g : X → ℝ} (hf : MemHolder r f) (hg : MemHolder r g) {A B : ℝ}
     (hA : ∀ x, |f x| ≤ A) (hB : ∀ x, |g x| ≤ B) : MemHolder r (fun x => f x * g x) :=
   memHolder_of_dist_le (dist_mul_le hf hg hA hB)
 
+/-- Assume `MemHolder r f`, `MemHolder r g`, `∀ x, |f x| ≤ A`, and `∀ x, |g x| ≤ B`. Then
+`(eHolderNorm r (fun x => f x * g x)).toReal` is bounded above by `A * (eHolderNorm r g).toReal +
+(eHolderNorm r f).toReal * B`. -/
 theorem toReal_eHolderNorm_mul_le {f g : X → ℝ} (hf : MemHolder r f) (hg : MemHolder r g)
     {A B : ℝ} (hA : ∀ x, |f x| ≤ A) (hB : ∀ x, |g x| ≤ B) [Nonempty X] :
     (eHolderNorm r (fun x => f x * g x)).toReal
@@ -107,6 +118,7 @@ theorem dist_le_of_bdd_lip {f : X → ℝ} {M L : ℝ} (hM : ∀ x, |f x| ≤ M)
         _ ≤ 2 * M := by linarith
     nlinarith
 
+/-- A bounded Lipschitz function is Hölder continuous at the indicated exponent. -/
 theorem memHolder_of_bdd_lip {f : X → ℝ} {M L : ℝ} (hM : ∀ x, |f x| ≤ M) (hL0 : 0 ≤ L)
     (hL : ∀ x y, dist (f x) (f y) ≤ L * dist x y) (hr : r ≤ 1) : MemHolder r f :=
   memHolder_of_dist_le (dist_le_of_bdd_lip hM hL0 hL hr)
@@ -262,9 +274,11 @@ theorem sq_mul_le_integral_sq {n : ℕ} {g : (Fin (n + 1) → ℝ) → ℝ} (hg 
     simp [mul_comm]
   linarith
 
+/-- If `f` is smooth, then `f` is continuously differentiable. -/
 theorem contDiff_one_of_smooth {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ 1 f := hf.of_le (by exact_mod_cast le_top)
 
+/-- If `f` is smooth, then `f` is twice continuously differentiable. -/
 theorem contDiff_two_of_smooth {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ 2 f := hf.of_le (WithTop.coe_le_coe.2 le_top)
 

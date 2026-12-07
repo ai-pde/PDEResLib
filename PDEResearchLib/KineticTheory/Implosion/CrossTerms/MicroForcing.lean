@@ -104,6 +104,7 @@ theorem abs_xI_le (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η : ℝ) {ϖ : 
   simp only [e, topPair, if_pos hn, macroPair, id]
   exact abs_add_le_sqrt_mul_sqrt (mul_nonneg hJ hφ) (mul_nonneg hJ hϖ) _ _ _ _ _ _ _ _ _ _ _ _
 
+/-- If `0 ≤ ϖ`, then `xI Wt n η ϖ W W X` is nonnegative. -/
 theorem xI_nonneg (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η : ℝ) {ϖ : ℝ} (hϖ : 0 ≤ ϖ)
     (W : MacroField) (X : Vel 3) : 0 ≤ xI Wt n η ϖ W W X := by
   have := abs_xI_le Wt hn η hϖ W W X
@@ -162,6 +163,9 @@ theorem abs_XnInner_le (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η : ℝ) {
 open SymCalc PhaseCalc
 
 include Wt in
+/-- Assume `0 ≤ s`, `g` belongs to the phase regularity class of spatial weight exponent `η`, and
+`B.Sibling B'`. Then `fun V => freeTransport (fun Y W => √(B'.M1 s Y W) * g Y W) X V * refPoly i
+(B'.Vring s X V)` is integrable. -/
 theorem integrable_ft_P {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {η : ℝ}
     {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 5) (X : Vel 3) :
     Integrable (fun V => freeTransport (fun Y W => √(B'.M1 s Y W) * g Y W) X V *
@@ -228,6 +232,7 @@ def mfM : Fin 5 → Fin 5 → ℝ :=
   ![![0, 0, 0, 0, 0], ![0, -1, 0, 0, 0], ![0, 0, -1, 0, 0], ![0, 0, 0, -1, 0],
     ![-(3 / √6), 0, 0, 0, -1]]
 
+/-- The absolute value of `mfM i l` is bounded above by `2`. -/
 theorem abs_mfM_le (i l : Fin 5) : |mfM i l| ≤ 2 := by
   have h6 : (3 : ℝ) / √6 ≤ 2 := by
     rw [div_le_iff₀ (by positivity)]
@@ -236,6 +241,9 @@ theorem abs_mfM_le (i l : Fin 5) : |mfM i l| ≤ 2 := by
   fin_cases i <;> fin_cases l <;> norm_num [mfM, abs_of_nonneg h6', h6]
 
 include Wt in
+/-- Assume `0 ≤ s`, `g` belongs to the phase regularity class of spatial weight exponent `η`, and
+`B.Sibling B'`. Then `FMAux.wc (B'.microForcing s g) i` is given pointwise by `fun X => ∑ l, mfM i
+l * muMom B' s g l X`. -/
 theorem wc_microForcing {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s) {η : ℝ}
     {g : PhaseFn} (hg : IsPhaseRegular η g) (i : Fin 5) :
     FMAux.wc (B'.microForcing s g) i = fun X => ∑ l, mfM i l * muMom B' s g l X := by
@@ -254,6 +262,8 @@ theorem wc_microForcing {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0
   ring_nf
 
 include Wt in
+/-- Assume `0 ≤ s`, `g` belongs to the phase regularity class of spatial weight exponent `η`, and
+`B.Sibling B'`. Then `B'.microForcing s g` is smooth. -/
 theorem contDiff_microForcing {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
     {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) :
     ContDiff ℝ ∞ (B'.microForcing s g) := by

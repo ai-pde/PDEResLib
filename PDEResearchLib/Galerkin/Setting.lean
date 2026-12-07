@@ -31,8 +31,11 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
 
 /-- A Galerkin basis: `(ι wₖ)` orthonormal in `H`, `span (wₖ)` dense in `V`. -/
 structure Basis (G : GelfandTriple V H) where
+  /-- The sequence of trial vectors in the energy space. -/
   w : ℕ → V
+  /-- The images of the trial vectors in the pivot space are orthonormal. -/
   orthonormal : Orthonormal ℝ (fun k => G.ι (w k))
+  /-- The linear span of the trial vectors is dense in the energy space. -/
   dense : (Submodule.span ℝ (Set.range w)).topologicalClosure = ⊤
 
 namespace Basis
@@ -54,15 +57,19 @@ theorem ι_approx {m : ℕ} (d : Fin m → ℝ) :
 theorem orthonormal_fin (m : ℕ) : Orthonormal ℝ (fun k : Fin m => G.ι (B.w k)) :=
   B.orthonormal.comp _ Fin.val_injective
 
+/-- The pivot-space inner product of two Galerkin sums equals the Euclidean inner product of their
+coefficient vectors. -/
 theorem inner_approx {m : ℕ} (d e : Fin m → ℝ) :
     ⟪G.ι (B.approx d), G.ι (B.approx e)⟫ = ∑ k, d k * e k := by
   rw [B.ι_approx, B.ι_approx, (B.orthonormal_fin m).inner_sum]
   simp
 
+/-- The squared pivot-space norm of a Galerkin sum equals the sum of the squared coefficients. -/
 theorem norm_approx_sq {m : ℕ} (d : Fin m → ℝ) : ‖G.ι (B.approx d)‖ ^ 2 = ∑ k, d k ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, B.inner_approx]
   simp [sq]
 
+/-- Orthogonal projection onto the first `m` Galerkin modes is contractive in the pivot norm. -/
 theorem norm_projH_le (m : ℕ) (h : H) : ‖G.ι (B.approx (B.coeffH m h))‖ ≤ ‖h‖ := by
   have hB := (B.orthonormal_fin m).sum_inner_products_le h (s := Finset.univ)
   have hsq : ‖G.ι (B.approx (B.coeffH m h))‖ ^ 2 ≤ ‖h‖ ^ 2 := by
@@ -95,6 +102,7 @@ theorem dense_span_H :
 noncomputable def hilbertBasisH : HilbertBasis ℕ ℝ H :=
   HilbertBasis.mk B.orthonormal B.dense_span_H
 
+/-- The `k`th vector of the induced Hilbert basis is the image of the `k`th Galerkin vector. -/
 theorem hilbertBasisH_apply (k : ℕ) : B.hilbertBasisH k = G.ι (B.w k) := by
   unfold hilbertBasisH; rw [HilbertBasis.coe_mk]
 

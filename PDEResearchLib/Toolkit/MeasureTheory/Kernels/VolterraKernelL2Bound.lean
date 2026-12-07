@@ -26,6 +26,7 @@ open scoped ENNReal
 
 namespace VolterraKernel
 
+/-- `(x ^ (1 / 2 : ℝ)) ^ 2` equals `x`. -/
 theorem rpow_half_pow_two (x : ℝ≥0∞) : (x ^ (1 / 2 : ℝ)) ^ 2 = x := by
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num

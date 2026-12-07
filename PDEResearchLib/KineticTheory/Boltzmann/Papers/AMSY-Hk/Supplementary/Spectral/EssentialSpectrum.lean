@@ -49,8 +49,10 @@ section ModeConvergence
 variable {ι : Type*} [Fintype ι] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H]
 
+/-- The space of square-integrable functions `Lp H 2 (volume : Measure (UnitAddTorus ι))`. -/
 local notation "L²H" => Lp H 2 (volume : Measure (UnitAddTorus ι))
 
+/-- `‖a - b‖ₑ ^ 2` is bounded above by `2 * (‖a‖ₑ ^ 2 + ‖b‖ₑ ^ 2)`. -/
 private theorem enorm_sub_sq_le {E : Type*} [SeminormedAddCommGroup E] (a b : E) :
     ‖a - b‖ₑ ^ 2 ≤ 2 * (‖a‖ₑ ^ 2 + ‖b‖ₑ ^ 2) := by
   have h : ‖a - b‖ ≤ ‖a‖ + ‖b‖ := norm_sub_le a b
@@ -171,6 +173,8 @@ variable {K : CollisionKernel 3} {χ : SpeedCutoff} {ε : ℝ} {γ s a c : ℝ} 
   (S : (Fin 3 → ℤ) → C0Semigroup ℂ (GaussianVelocitySpace 3))
   (hSgen : ∀ n, (S n).generator = modeOperator K n) (hS : ∀ n, (S n).IsBound 1 0)
 
+/-- If `n` lies outside `Fintype.piFinset fun _ : Fin 3 => Finset.Icc (-(N : ℤ)) N`, then `(N : ℝ)
++ 1` is bounded above by the norm of `waveVector n`. -/
 private theorem le_norm_waveVector {n : Fin 3 → ℤ} {N : ℕ}
     (hn : n ∉ Fintype.piFinset fun _ : Fin 3 => Finset.Icc (-(N : ℤ)) N) :
     ((N : ℝ) + 1) ≤ ‖waveVector n‖ := by
@@ -255,6 +259,7 @@ private theorem exists_finset_tsum_indicator_le (h : NonCutoff.HasAngularTailBou
         · rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal hLx
     _ ≤ e := hkA.le
 
+/-- `(2 : ℝ≥0∞)` is finite. -/
 local instance : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
 
 /-- Mode bounds: for `g ∈ D(Lₙ - K)` with `‖g‖, ‖(Lₙ - K) g‖ ≤ M`, the `H^s` energy and the

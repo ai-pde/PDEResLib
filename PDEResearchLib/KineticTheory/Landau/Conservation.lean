@@ -45,6 +45,7 @@ section Conv
 variable {E F G : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
 
+/-- `1 + ‖w‖` is bounded above by `(1 + ‖v‖) * (1 + ‖v - w‖)`. -/
 theorem one_add_norm_le_mul (v w : Vel d) : 1 + ‖w‖ ≤ (1 + ‖v‖) * (1 + ‖v - w‖) := by
   have h : ‖w‖ ≤ ‖v‖ + ‖v - w‖ := by
     calc ‖w‖ = ‖v - (v - w)‖ := by rw [sub_sub_cancel]
@@ -99,10 +100,13 @@ theorem norm_conv_integrand_le (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
           ((1 + ‖w‖) ^ k / (1 + ‖w‖) ^ (k + d + 1)) := by ring
     _ = _ := by rw [hpow]
 
+/-- `(fun w : Vel d => (1 + ‖w‖) ^ (-((d : ℝ) + 1)))` is integrable. -/
 theorem integrable_one_add_norm_neg :
     Integrable (fun w : Vel d => (1 + ‖w‖) ^ (-((d : ℝ) + 1))) :=
   integrable_one_add_norm (by rw [finrank_euclideanSpace_fin]; linarith)
 
+/-- If `K` is continuous and `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then `fun w => B (f (v - w)) (K w)`
+is integrable. -/
 theorem integrable_convK_integrand (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) (v : Vel d) :
     Integrable (fun w => B (f (v - w)) (K w)) := by
@@ -114,6 +118,8 @@ theorem integrable_convK_integrand (hKc : Continuous K) (hK : ∀ z, ‖K z‖ �
   · exact Eventually.of_forall fun w => by
       simpa [mul_assoc] using norm_conv_integrand_le hK B (norm_nonneg B) B.le_opNorm₂ hS v w
 
+/-- If `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then there exists `M : ℝ` such that for every `v`, the
+norm of `convK K B f v` is bounded above by `M * (1 + ‖v‖) ^ (k + d + 1)`. -/
 theorem norm_convK_le (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) :
     ∃ M : ℝ, ∀ v, ‖convK K B f v‖ ≤ M * (1 + ‖v‖) ^ (k + d + 1) := by
@@ -125,6 +131,9 @@ theorem norm_convK_le (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
       norm_conv_integrand_le hK B (norm_nonneg B) B.le_opNorm₂ hS v w)).trans (le_of_eq ?_)
   rw [integral_const_mul]; ring
 
+/-- If `K` is continuous and `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then the Fréchet derivative of
+`convK K B f` at `v₀` is `convK K (B.precompL (Vel d)) (SchwartzMap.fderivCLM ℝ (Vel d) F f) v₀`.
+-/
 theorem hasFDerivAt_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) (v₀ : Vel d) :
     HasFDerivAt (convK K B f)
@@ -176,10 +185,14 @@ theorem hasFDerivAt_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1
   simp only [hfd]
   exact key
 
+/-- If `K` is continuous and `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then `convK K B f` is
+differentiable. -/
 theorem differentiable_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) : Differentiable ℝ (convK K B f) :=
   fun v => (hasFDerivAt_convK hKc hK B f v).differentiableAt
 
+/-- If `K` is continuous and `∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k`, then the Fréchet derivative of
+`convK K B f` equals `convK K (B.precompL (Vel d)) (SchwartzMap.fderivCLM ℝ (Vel d) F f)`. -/
 theorem fderiv_convK (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)) :
     fderiv ℝ (convK K B f) =
@@ -192,6 +205,8 @@ section ConvTemperate
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Vel d → E} {C : ℝ} {k : ℕ}
 
+/-- Convolution with the kernel preserves smoothness with polynomial control of each iterated
+derivative. -/
 theorem convK_contDiff_bound (hKc : Continuous K) (hK : ∀ z, ‖K z‖ ≤ C * (1 + ‖z‖) ^ k)
     (n : ℕ) : ∀ {F G : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G]
     [NormedSpace ℝ G] (B : F →L[ℝ] E →L[ℝ] G) (f : 𝓢(Vel d, F)),
@@ -240,20 +255,27 @@ theorem norm_rpow_le_one_add_pow {p : ℝ} (hp : 0 ≤ p) (z : Vel d) :
 def kernelCLM (γ : ℝ) (z : Vel d) : Vel d →L[ℝ] Vel d :=
   LinearMap.toContinuousLinearMap (kernelLin γ z)
 
+/-- `kernelCLM γ z w` equals `kernel γ z w`. -/
 @[simp] theorem kernelCLM_apply (γ : ℝ) (z w : Vel d) : kernelCLM γ z w = kernel γ z w := rfl
 
+/-- If `-1 < γ`, then `kernelCLM (d := d) γ` is continuous. -/
 theorem continuous_kernelCLM (hγ : -1 < γ) : Continuous (kernelCLM (d := d) γ) :=
   continuous_clm_apply.2 fun e => continuous_kernel hγ e
 
+/-- If `-1 < γ`, then the norm of `kernelCLM γ z` is bounded above by `2 * (1 + ‖z‖) ^ ⌈γ + 2⌉₊`.
+-/
 theorem norm_kernelCLM_le (hγ : -1 < γ) (z : Vel d) :
     ‖kernelCLM γ z‖ ≤ 2 * (1 + ‖z‖) ^ ⌈γ + 2⌉₊ :=
   ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w =>
     (norm_kernel_le γ z w).trans (by
       gcongr; exact norm_rpow_le_one_add_pow (by linarith) z)
 
+/-- If `0 ≤ γ`, then `kernelDiv (d := d) γ` is continuous. -/
 theorem continuous_kernelDiv (hγ : 0 ≤ γ) : Continuous (kernelDiv (d := d) γ) :=
   (continuous_const.mul (continuous_norm.rpow_const fun _ => Or.inr hγ)).smul continuous_id
 
+/-- If `0 ≤ γ`, then the norm of `kernelDiv γ z` is bounded above by `|(d : ℝ) - 1| * (1 + ‖z‖) ^
+⌈γ + 1⌉₊`. -/
 theorem norm_kernelDiv_le_pow (hγ : 0 ≤ γ) (z : Vel d) :
     ‖kernelDiv γ z‖ ≤ |(d : ℝ) - 1| * (1 + ‖z‖) ^ ⌈γ + 1⌉₊ := by
   rw [kernelDiv, norm_smul, Real.norm_eq_abs, abs_mul, abs_neg,
@@ -266,6 +288,7 @@ theorem norm_kernelDiv_le_pow (hγ : 0 ≤ γ) (z : Vel d) :
 def diffCLM (γ : ℝ) (f : Vel d → ℝ) : Vel d → Vel d →L[ℝ] Vel d :=
   convK (kernelCLM γ) (ContinuousLinearMap.lsmul ℝ ℝ) f
 
+/-- If `-1 < γ`, then `diffMatrix γ f v w` equals `diffCLM γ f v w`. -/
 theorem diffMatrix_eq_diffCLM (hγ : -1 < γ) (f : 𝓢(Vel d, ℝ)) (v w : Vel d) :
     diffMatrix γ f v w = diffCLM γ f v w := by
   unfold diffCLM convK
@@ -277,6 +300,7 @@ theorem diffMatrix_eq_diffCLM (hγ : -1 < γ) (f : 𝓢(Vel d, ℝ)) (v w : Vel 
   rw [← integral_sub_left_eq_self (fun u => f (v - u) • kernel γ u w) volume v]
   simp only [sub_sub_cancel]
 
+/-- `drift γ f v` equals `convK (kernelDiv γ) (ContinuousLinearMap.lsmul ℝ ℝ) f v`. -/
 theorem drift_eq_convK (f : Vel d → ℝ) (v : Vel d) :
     drift γ f v = convK (kernelDiv γ) (ContinuousLinearMap.lsmul ℝ ℝ) f v := by
   unfold drift convK
@@ -284,10 +308,12 @@ theorem drift_eq_convK (f : Vel d → ℝ) (v : Vel d) :
   rw [← integral_sub_left_eq_self (fun u => f (v - u) • kernelDiv γ u) volume v]
   simp only [sub_sub_cancel]
 
+/-- The linear diffusion coefficient of the collision operator has temperate growth. -/
 theorem hasTemperateGrowth_diffCLM (hγ : -1 < γ) (f : 𝓢(Vel d, ℝ)) :
     (diffCLM γ f).HasTemperateGrowth :=
   hasTemperateGrowth_convK (continuous_kernelCLM hγ) (norm_kernelCLM_le hγ) _ f
 
+/-- The collision drift coefficient has temperate growth. -/
 theorem hasTemperateGrowth_drift (hγ : 0 ≤ γ) (f : 𝓢(Vel d, ℝ)) :
     (drift γ f).HasTemperateGrowth := by
   rw [show drift γ f = convK (kernelDiv γ) (ContinuousLinearMap.lsmul ℝ ℝ) f from
@@ -305,6 +331,7 @@ def gradCLM : (Vel d →L[ℝ] ℝ) →L[ℝ] Vel d :=
 def gradS (g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, Vel d) :=
   SchwartzMap.postcompCLM (𝕜 := ℝ) gradCLM (SchwartzMap.fderivCLM ℝ (Vel d) ℝ g)
 
+/-- `gradS g v` equals the gradient of `g` at `v`. -/
 theorem gradS_apply (g : 𝓢(Vel d, ℝ)) (v : Vel d) : gradS g v = gradient g v := rfl
 
 /-- The Landau flux `A[f]∇g − g b[f]` of Schwartz functions, as a Schwartz map. -/
@@ -313,11 +340,15 @@ def fluxS (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, Vel d) :=
       (hasTemperateGrowth_diffCLM (by linarith) f) (gradS g) -
     SchwartzMap.bilinLeftCLM (ContinuousLinearMap.lsmul ℝ ℝ) (hasTemperateGrowth_drift hγ f) g
 
+/-- If `0 ≤ γ`, then `fluxS hγ f g v` equals `diffMatrix γ f v (gradient g v) - g v • drift γ f
+v`. -/
 theorem fluxS_apply (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) (v : Vel d) :
     fluxS hγ f g v = diffMatrix γ f v (gradient g v) - g v • drift γ f v := by
   rw [diffMatrix_eq_diffCLM (by linarith)]
   rfl
 
+/-- If `0 ≤ γ`, then the underlying function of `fluxS hγ f g` is given pointwise by `fun v =>
+diffMatrix γ f v (gradient g v) - g v • drift γ f v`. -/
 theorem coe_fluxS (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) :
     ⇑(fluxS hγ f g) = fun v => diffMatrix γ f v (gradient g v) - g v • drift γ f v :=
   funext (fluxS_apply hγ f g)
@@ -332,6 +363,7 @@ def collisionS (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) : 𝓢(Vel d, ℝ) :=
   SchwartzMap.postcompCLM (𝕜 := ℝ) velTraceCLM
     (SchwartzMap.fderivCLM ℝ (Vel d) (Vel d) (fluxS hγ f g))
 
+/-- If `0 ≤ γ`, then `collisionS hγ f g v` equals `collision γ f g v`. -/
 theorem collisionS_apply (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) (v : Vel d) :
     collisionS hγ f g v = collision γ f g v := by
   rw [collision, ← coe_fluxS hγ]
@@ -382,6 +414,7 @@ theorem integrable_weight_mul_schwartz (f : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 
   calc (1 + ‖x‖) ^ p ≤ (1 + ‖x‖) ^ (⌈p⌉₊ : ℝ) := rpow_le_rpow_of_exponent_le h1 (Nat.le_ceil p)
     _ = _ := rpow_natCast _ _
 
+/-- If `0 ≤ p`, then `fun w => (1 + ‖w‖) ^ p * ‖gradient f w‖` is integrable. -/
 theorem integrable_weight_mul_norm_gradient_schwartz (f : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) :
     Integrable fun w => (1 + ‖w‖) ^ p * ‖gradient f w‖ := by
   refine integrable_of_le_schwartz (C := 1) (k := ⌈p⌉₊)
@@ -454,6 +487,7 @@ section SchwartzCollision
 
 variable {γ : ℝ}
 
+/-- If `0 ≤ γ`, then `landauFlux γ f g` equals the underlying function of `fluxS hγ f g`. -/
 theorem landauFlux_schwartz (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) :
     landauFlux γ f g = ⇑(fluxS hγ f g) := (coe_fluxS hγ f g).symm
 
@@ -499,17 +533,21 @@ theorem integral_collision_schwartz (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) :
 def fluxKernel (γ : ℝ) (f g : Vel d → ℝ) (v w : Vel d) : Vel d :=
   f w • kernel γ (v - w) (gradient g v) - g v • kernel γ (v - w) (gradient f w)
 
+/-- `fluxKernel γ f g w v` equals `-fluxKernel γ g f v w`. -/
 theorem fluxKernel_swap (γ : ℝ) (f g : Vel d → ℝ) (v w : Vel d) :
     fluxKernel γ f g w v = -fluxKernel γ g f v w := by
   have h : w - v = -(v - w) := by abel
   simp only [fluxKernel, h, kernel_neg_left]
   abel
 
+/-- `⟪fluxKernel γ f g v w, v - w⟫` vanishes. -/
 theorem inner_fluxKernel_sub (γ : ℝ) (f g : Vel d → ℝ) (v w : Vel d) :
     ⟪fluxKernel γ f g v w, v - w⟫ = 0 := by
   simp only [fluxKernel, inner_sub_left, real_inner_smul_left, inner_kernel_comm,
     kernel_apply_self, inner_zero_right, mul_zero, sub_zero]
 
+/-- If `0 ≤ γ`, then the norm of `fluxKernel γ f g v w` is bounded above by `2 * ((1 + ‖v‖) ^ (γ +
+2) * (1 + ‖w‖) ^ (γ + 2)) * (|f w| * ‖gradient g v‖ + |g v| * ‖gradient f w‖)`. -/
 theorem norm_fluxKernel_le (hγ : 0 ≤ γ) (f g : Vel d → ℝ) (v w : Vel d) :
     ‖fluxKernel γ f g v w‖ ≤ 2 * ((1 + ‖v‖) ^ (γ + 2) * (1 + ‖w‖) ^ (γ + 2)) *
       (|f w| * ‖gradient g v‖ + |g v| * ‖gradient f w‖) := by
@@ -528,12 +566,15 @@ theorem norm_fluxKernel_le (hγ : 0 ≤ γ) (f g : Vel d → ℝ) (v w : Vel d) 
         · exact k2.trans (by gcongr)
     _ = _ := by ring
 
+/-- Assume `-1 < γ`, `z` is continuous, and `e` is continuous. Then the map `fun x => kernel γ (z
+x) (e x)` is continuous. -/
 theorem continuous_kernel_comp (hγ : -1 < γ) {X : Type*} [TopologicalSpace X] {z e : X → Vel d}
     (hz : Continuous z) (he : Continuous e) : Continuous fun x => kernel γ (z x) (e x) := by
   have h : Continuous fun x => kernelCLM γ (z x) (e x) :=
     ((continuous_kernelCLM hγ).comp hz).clm_apply he
   simpa only [kernelCLM_apply] using h
 
+/-- If `0 ≤ γ`, then `fun q : Vel d × Vel d => fluxKernel γ h₁ h₂ q.1 q.2` is continuous. -/
 theorem continuous_fluxKernel (hγ : 0 ≤ γ) (h₁ h₂ : 𝓢(Vel d, ℝ)) :
     Continuous fun q : Vel d × Vel d => fluxKernel γ h₁ h₂ q.1 q.2 := by
   have hg1 : Continuous (gradient (⇑h₁)) := (gradS h₁).continuous
@@ -547,11 +588,13 @@ theorem continuous_fluxKernel (hγ : 0 ≤ γ) (h₁ h₂ : 𝓢(Vel d, ℝ)) :
   have a2 : Continuous fun q : Vel d × Vel d => h₂ q.1 := h₂.continuous.comp continuous_fst
   exact (a1.smul k1).sub (a2.smul k2)
 
+/-- If `0 ≤ γ`, then `landauFlux γ f g v` is the integral `∫ w, fluxKernel γ f g v w`. -/
 theorem landauFlux_eq_integral_fluxKernel (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) (v : Vel d) :
     landauFlux γ f g v = ∫ w, fluxKernel γ f g v w :=
   flux_eq_integral (by linarith) f.differentiable (integrable_weight_mul_schwartz f (by linarith))
     (integrable_weight_mul_norm_gradient_schwartz f (by linarith)) g v
 
+/-- If `0 ≤ γ`, then `fun w => fluxKernel γ f g v w` is integrable. -/
 theorem integrable_fluxKernel (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) (v : Vel d) :
     Integrable (fun w => fluxKernel γ f g v w) :=
   (integrable_smul_kernel (by linarith) f.continuous.aestronglyMeasurable
@@ -636,6 +679,8 @@ theorem integrable_uncurry_fluxKernel (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) 
         exact hW v
     _ = _ := by ring
 
+/-- If `0 ≤ γ`, then `∫ v, ⟪landauFlux γ f g v + landauFlux γ g f v, b + (2 * c) • v⟫` vanishes.
+-/
 theorem integral_inner_flux_add_flux (hγ : 0 ≤ γ) (f g : 𝓢(Vel d, ℝ)) (b : Vel d) (c : ℝ) :
     ∫ v, ⟪landauFlux γ f g v + landauFlux γ g f v, b + (2 * c) • v⟫ = 0 := by
   obtain ⟨p, hp⟩ : ∃ p : Vel d → Vel d, p = fun v => b + (2 * c) • v := ⟨_, rfl⟩
@@ -723,20 +768,25 @@ section Rotation
 
 variable {γ : ℝ} (R : Vel d ≃ₗᵢ[ℝ] Vel d)
 
+/-- `perpProj (R z) (R e)` equals `R (perpProj z e)`. -/
 theorem perpProj_map (z e : Vel d) : perpProj (R z) (R e) = R (perpProj z e) := by
   simp only [perpProj, LinearIsometryEquiv.inner_map_map, LinearIsometryEquiv.norm_map, map_sub,
     map_smul]
 
+/-- `kernel γ (R z) (R e)` equals `R (kernel γ z e)`. -/
 theorem kernel_map (z e : Vel d) : kernel γ (R z) (R e) = R (kernel γ z e) := by
   simp only [kernel, perpProj_map, LinearIsometryEquiv.norm_map, map_smul]
 
+/-- `kernelDiv γ (R z)` equals `R (kernelDiv γ z)`. -/
 theorem kernelDiv_map (z : Vel d) : kernelDiv γ (R z) = R (kernelDiv γ z) := by
   simp only [kernelDiv, LinearIsometryEquiv.norm_map, map_smul]
 
+/-- `∫ x, φ (R x)` is the integral `∫ x, φ x`. -/
 theorem integral_comp_linearIsometryEquiv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (φ : Vel d → E) : ∫ x, φ (R x) = ∫ x, φ x :=
   R.measurePreserving.integral_comp R.toHomeomorph.measurableEmbedding φ
 
+/-- `diffMatrix γ (fun w => f (R w)) v e` equals `R.symm (diffMatrix γ f (R v) (R e))`. -/
 theorem diffMatrix_comp_linearIsometryEquiv (f : Vel d → ℝ) (v e : Vel d) :
     diffMatrix γ (fun w => f (R w)) v e = R.symm (diffMatrix γ f (R v) (R e)) := by
   unfold diffMatrix
@@ -748,6 +798,7 @@ theorem diffMatrix_comp_linearIsometryEquiv (f : Vel d → ℝ) (v e : Vel d) :
   simp_rw [h]
   exact R.symm.toLinearIsometry.integral_comp_comm _
 
+/-- `drift γ (fun w => f (R w)) v` equals `R.symm (drift γ f (R v))`. -/
 theorem drift_comp_linearIsometryEquiv (f : Vel d → ℝ) (v : Vel d) :
     drift γ (fun w => f (R w)) v = R.symm (drift γ f (R v)) := by
   unfold drift
@@ -759,11 +810,14 @@ theorem drift_comp_linearIsometryEquiv (f : Vel d → ℝ) (v : Vel d) :
   simp_rw [h]
   exact R.symm.toLinearIsometry.integral_comp_comm _
 
+/-- The Fréchet derivative of `fun w => g (R w)` at `v` equals `(fderiv ℝ g (R v)).comp (R : Vel d
+→L[ℝ] Vel d)`. -/
 theorem fderiv_comp_linearIsometryEquiv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (g : Vel d → E) (v : Vel d) :
     fderiv ℝ (fun w => g (R w)) v = (fderiv ℝ g (R v)).comp (R : Vel d →L[ℝ] Vel d) :=
   R.toContinuousLinearEquiv.comp_right_fderiv (f := g) (x := v)
 
+/-- The gradient of `fun w => g (R w)` at `v` equals `R.symm (gradient g (R v))`. -/
 theorem gradient_comp_linearIsometryEquiv (g : Vel d → ℝ) (v : Vel d) :
     gradient (fun w => g (R w)) v = R.symm (gradient g (R v)) := by
   refine ext_inner_right ℝ fun h => ?_
@@ -772,6 +826,7 @@ theorem gradient_comp_linearIsometryEquiv (g : Vel d → ℝ) (v : Vel d) :
     inner_gradient_left]
   rfl
 
+/-- `divergence (fun w => R.symm (F (R w))) v` equals `divergence F (R v)`. -/
 theorem divergence_comp_linearIsometryEquiv (F : Vel d → Vel d) (v : Vel d) :
     divergence (fun w => R.symm (F (R w))) v = divergence F (R v) := by
   have h1 : fderiv ℝ (fun w => R.symm (F (R w))) v =
@@ -893,6 +948,7 @@ theorem integrable_weight_mul_sq_and_sq_schwartz (g : 𝓢(Vel d, ℝ)) {p : ℝ
         _ = _ := by ring
   exact ⟨h1, h2⟩
 
+/-- If `0 ≤ p`, then `fun v => (1 + ‖v‖) ^ p * (g v ^ 2 + ‖fderiv ℝ g v‖ ^ 2)` is integrable. -/
 theorem integrable_weight_mul_sq_add_sq_schwartz (g : 𝓢(Vel d, ℝ)) {p : ℝ} (hp : 0 ≤ p) :
     Integrable fun v => (1 + ‖v‖) ^ p * (g v ^ 2 + ‖fderiv ℝ g v‖ ^ 2) := by
   obtain ⟨h1, h2⟩ := integrable_weight_mul_sq_and_sq_schwartz g hp

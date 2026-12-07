@@ -63,21 +63,27 @@ namespace Heat
 variable (α t : ℝ)
 
 
+/-- The constant $4πα$ in the normalization of the heat kernel. -/
 noncomputable def heatKND (α : ℝ) : ℝ := 4 * Real.pi * α
 
+/-- The normalization factor $(4παt)^{-n/2}$ of the heat kernel. -/
 @[simp]
 noncomputable def cND (n : ℕ) (α : ℝ) (t : ℝ) : ℝ := 1 / (Real.sqrt ((heatKND α) * t))^n
 
+/-- `(fun x : ℝ => Real.exp (-x^2))` is integrable. -/
 lemma integrable_exp_neg_sq : Integrable (fun x : ℝ => Real.exp (-x^2)) := by
   simpa using integrable_exp_neg_mul_sq (b := 1) zero_lt_one
 
 
+/-- `(fun u : Fin m → ℝ => ∏ i : Fin m, Real.exp (-(u i)^2))` is integrable. -/
 lemma integrable_pi_gaussian (m : ℕ) :
     Integrable (fun u : Fin m → ℝ => ∏ i : Fin m, Real.exp (-(u i)^2)) := by
   rw [MeasureTheory.volume_pi]
   exact MeasureTheory.Integrable.fintype_prod_dep (fun _ => integrable_exp_neg_sq)
 
 section Derivatives
+/-- If `x > 0`, then the derivative of `fun τ => 1 / (Real.sqrt τ)^n` at `x` is `-((n : ℝ) / (2 *
+x)) * (1 / (Real.sqrt x)^n)`. -/
 lemma deriv_sqrt_inv_pow_n {x : ℝ} {n : ℕ} (hx : x > 0) :
     HasDerivAt (fun τ => 1 / (Real.sqrt τ)^n)
                 (-((n : ℝ) / (2 * x)) * (1 / (Real.sqrt x)^n)) x := by
@@ -94,6 +100,8 @@ lemma deriv_sqrt_inv_pow_n {x : ℝ} {n : ℕ} (hx : x > 0) :
     ring_nf
 
 
+/-- If `0 < t` and `0 < α`, then the Fréchet derivative of `fun x' => Real.exp (-‖x'‖^2 / (4 * α *
+t))` at `x` is `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x`. -/
 lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun x' => Real.exp (-‖x'‖^2 / (4 * α * t)))
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x) x := by
@@ -104,6 +112,10 @@ lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) 
   ring
 
 
+/-- If `0 < α` and `0 < t`, then the derivative of `fun τ => heatKernelND α x τ` at `t` is `(-((n
+: ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) * Real.exp (-‖x‖^2 / (4 * α * t)) +
+(1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2
+/ (4 * α * t))`. -/
 lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 < t) :
     HasDerivAt (fun τ => heatKernelND α x τ)
       ((-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
@@ -119,6 +131,9 @@ lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht
   field_simp
 
 
+/-- If `0 < t` and `0 < α`, then the Fréchet derivative of `fun x' => heatKernelND α x' t` at `x`
+is `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α *
+t))^n)) • (innerSL ℝ x)`. -/
 lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun x' => heatKernelND α x' t)
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
@@ -130,6 +145,10 @@ lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (
   ring
 
 end Derivatives
+/-- If `0 < α` and `0 < t`, then the derivative of `fun τ => heatKernelND α x τ` at `t` equals
+`(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) * Real.exp (-‖x‖^2 / (4 * α *
+t)) + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp
+(-‖x‖^2 / (4 * α * t))`. -/
 lemma deriv_heatKernelND_t {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
     deriv (fun τ => heatKernelND α x τ) t =
     ((-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
@@ -138,6 +157,9 @@ lemma deriv_heatKernelND_t {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht :
        ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) := by
   exact (hasDerivAt_heatKernelND_t α hα ht).deriv
 
+/-- If `0 < α` and `0 < t`, then the gradient of `fun (x' : E n) => heatKernelND α x' t` is given
+pointwise by `fun (x' : E n) => (-(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) * (1 /
+(Real.sqrt (4 * Real.pi * α * t))^n)) • x'`. -/
 lemma gradient_heatKernelND_x {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     gradient (fun (x' : E n) => heatKernelND α x' t) =
     fun (x' : E n) => (-(1 / (2 * α * t)) * Real.exp (-‖x'‖^2 / (4 * α * t)) *
@@ -164,12 +186,17 @@ open RefRoot
 open MeasureTheory Filter InnerProductSpace Measure Set
 open scoped Topology ENNReal Interval
 namespace Heat
+/-- The time derivative of the heat kernel at fixed spatial displacement. -/
 noncomputable def HKtND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : ℝ :=
   deriv (fun τ => heatKernelND α x τ) t
 
+/-- The spatial gradient of the heat kernel at fixed time. -/
 noncomputable def HKgradND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : E n :=
   gradient (fun ξ => heatKernelND α ξ t) x
 
+/-- If `0 < α` and `0 < t`, then `HKtND α x t` equals `(-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4
+* Real.pi * α * t))^n)) * Real.exp (-‖x‖^2 / (4 * α * t)) + (1 / (Real.sqrt (4 * Real.pi * α *
+t))^n) * ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))`. -/
 lemma HKtND_eq_derivative {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 < t) :
     HKtND α x t = ((-((n : ℝ) / (2 * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) *
        Real.exp (-‖x‖^2 / (4 * α * t))
@@ -178,32 +205,43 @@ lemma HKtND_eq_derivative {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht : 0 <
   unfold HKtND
   exact deriv_heatKernelND_t hα ht
 
+/-- If `0 < t` and `0 < α`, then `HKgradND α x t` equals `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 /
+(4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x`. -/
 lemma HKgradND_eq_derivative {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     HKgradND α x t = (-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) *
       (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • x := by
   unfold HKgradND
   rw [gradient_heatKernelND_x hα ht]
 
+/-- If `0 < α` and `0 < t`, then `(fun y : E n => HKtND α (x - y) t)` is continuous. -/
 lemma cont_HKtND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
   Continuous (fun y : E n => HKtND α (x - y) t) := by
   simp_rw [HKtND_eq_derivative hα ht]
   continuity
 
+/-- If `0 < α` and `0 < t`, then `(fun y : E n => HKtND α (x - y) t)` is almost everywhere
+strongly measurable. -/
 lemma meas_HKtND {n : ℕ} {α t : ℝ} {x : E n} (hα : 0 < α) (ht : 0 < t) :
   AEStronglyMeasurable (fun y : E n => HKtND α (x - y) t) :=
   (cont_HKtND hα ht).aestronglyMeasurable
 
+/-- `(fun y : E n => heatKernelND α (x - y) t)` is continuous. -/
 lemma cont_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} :
   Continuous (fun y : E n => heatKernelND α (x - y) t) := by
   unfold heatKernelND
   continuity
 
 
+/-- If `0 < α` and `0 < t`, then the exponential of `-‖v‖^2 / (4 * α * t)` is bounded above by
+`1`. -/
 lemma exp_heatND_le_one {n : ℕ} (v : E n) (α t : ℝ) (hα : 0 < α) (ht : 0 < t) :
     Real.exp (-‖v‖^2 / (4 * α * t)) ≤ 1 := by
   rw [Real.exp_le_one_iff, neg_div]
   exact neg_nonpos.mpr (by positivity)
 
+/-- If `0 < α` and `0 < t`, then for every `y : E n`, `heatKernelND α (x - y) t` is bounded below
+by `0` and `heatKernelND α (x - y) t` is bounded above by `1 / (Real.sqrt (4 * Real.pi * α *
+t))^n`. -/
 lemma heatKernelND_bound_pointwise {n : ℕ} {α t : ℝ} {x : E n}
     (hα : 0 < α) (ht : 0 < t) :
     ∀ y : E n, heatKernelND α (x - y) t ≥ 0 ∧
@@ -215,6 +253,7 @@ lemma heatKernelND_bound_pointwise {n : ℕ} {α t : ℝ} {x : E n}
   · have hexp := exp_heatND_le_one (x - y) α t hα ht
     simpa using mul_le_mul_of_nonneg_left hexp (by positivity : 0 ≤ 1 / (Real.sqrt (4 * Real.pi * α * t))^n)
 
+/-- Assume `0 < τ`, `0 < α`, and `τ ≤ t`. Then `cND n α t` is bounded above by `cND n α τ`. -/
 lemma mono_CoeffND {n : ℕ} {α t τ : ℝ} (hτ : 0 < τ) (hα : 0 < α) (hsize : τ ≤ t) :
     cND n α t ≤ cND n α τ := by
   have ht : 0 < t := lt_of_lt_of_le hτ hsize
@@ -232,6 +271,7 @@ lemma mono_CoeffND {n : ℕ} {α t τ : ℝ} (hτ : 0 < τ) (hα : 0 < α) (hsiz
     exact pow_le_pow_left₀ (by positivity) h_sqrt n
   exact (one_div_le_one_div (by positivity) (by positivity)).mpr h_le
 
+/-- If `0 < α` and `0 < t`, then `(fun x : E n => heatKernelND α x t)` is integrable. -/
 lemma integrable_heatKernelND_ref {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     Integrable (fun x : E n => heatKernelND α x t) := by
   unfold heatKernelND
@@ -278,12 +318,16 @@ lemma integrable_heatKernelND_ref {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 0 
 
   exact MeasureTheory.Integrable.comp_smul h_base_int hc
 
+/-- If `0 < α` and `0 < t`, then `(fun y : E n => heatKernelND α (x - y) t)` is integrable. -/
 lemma integrable_heatKernelND_slice {n : ℕ} {α t : ℝ}
     (hα : 0 < α) (ht : 0 < t) (x : E n) :
     Integrable (fun y : E n => heatKernelND α (x - y) t) := by
   simp_rw [sub_eq_neg_add]
   exact (integrable_heatKernelND_ref hα ht).comp_add_right x |>.comp_neg
 
+/-- If `0 < t` and `0 < α`, then for almost every `y` with respect to `volume`, for every `τ ∈
+Metric.ball t (t / 2)`, the derivative of `fun τ' => heatKernelND α (x - y) τ' * g y` at `τ` is
+`HKtND α (x - y) τ * g y`. -/
 lemma diff_HKtND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ τ ∈ Metric.ball t (t / 2),
       HasDerivAt (fun τ' => heatKernelND α (x - y) τ' * g y) (HKtND α (x - y) τ * g y) τ := by
@@ -293,6 +337,9 @@ lemma diff_HKtND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 
   simp_rw [HKtND_eq_derivative hα τ_pos]
   exact (hasDerivAt_heatKernelND_t α hα τ_pos).mul_const (g y)
 
+/-- If `0 < t` and `0 < α`, then for almost every `y` with respect to `volume`, for every `x' ∈
+Metric.ball x 1`, the Fréchet derivative of `fun x'' => heatKernelND α (x'' - y) t * g y` at `x'`
+is `(g y) • (toDual ℝ (E n)) (HKgradND α (x' - y) t)`. -/
 lemma diff_HKgradND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
       HasFDerivAt (fun x'' => heatKernelND α (x'' - y) t * g y) ((g y) • (toDual ℝ (E n)) (HKgradND α (x' - y) t)) x' := by
@@ -317,12 +364,17 @@ lemma diff_HKgradND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht :
     rfl
   exact h_comp_clean.const_smul (g y)
 
+/-- The Fréchet derivative of `fun x'' => x'' - y` at `x` is `ContinuousLinearMap.id ℝ (E n)`. -/
 lemma hasFDerivAt_sub_const {n : ℕ} (x y : E n) :
     HasFDerivAt (fun x'' => x'' - y) (ContinuousLinearMap.id ℝ (E n)) x := by
   refine HasFDerivAt.congr_fderiv ((hasFDerivAt_id (𝕜 := ℝ) x).sub (hasFDerivAt_const (𝕜 := ℝ) y x)) ?_
   ext v
   simp only [ContinuousLinearMap.id_apply, sub_zero]
 
+/-- If `0 < t` and `0 < α`, then the Fréchet derivative of `fun ξ' => -(1 / (2 * α * t)) *
+Real.exp (-‖ξ'‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)` at `ξ` is `((1 / (4
+* α^2 * t^2)) * Real.exp (-‖ξ‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) •
+innerSL ℝ ξ`. -/
 lemma hasFDerivAt_HKgradND_coeff {n : ℕ} {α t : ℝ} (ξ : E n) (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun ξ' => -(1 / (2 * α * t)) * Real.exp (-‖ξ'‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n))
       (((1 / (4 * α^2 * t^2)) * Real.exp (-‖ξ‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ ξ) ξ := by
@@ -333,6 +385,8 @@ lemma hasFDerivAt_HKgradND_coeff {n : ℕ} {α t : ℝ} (ξ : E n) (ht : 0 < t) 
   simp only [_root_.smul_apply, smul_eq_mul]
   ring
 
+/-- The spatial gradient of the heat kernel has Fréchet derivative given by its explicit Hessian
+at positive time and diffusivity. -/
 lemma hasFDerivAt_HKgradND {n : ℕ} {α t : ℝ} {y x' : E n} (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun x'' => HKgradND α (x'' - y) t)
       ((-(1 / (2 * α * t)) * Real.exp (-‖x' - y‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • ContinuousLinearMap.id ℝ (E n) +
@@ -343,6 +397,8 @@ lemma hasFDerivAt_HKgradND {n : ℕ} {α t : ℝ} {y x' : E n} (ht : 0 < t) (hα
   rw [h_eq]
   exact ((hasFDerivAt_HKgradND_coeff (x' - y) ht hα).comp x' (hasFDerivAt_sub_const x' y)).smul (hasFDerivAt_sub_const x' y)
 
+/-- Multiplication by the fixed data value gives the spatial derivative of the weighted heat
+kernel gradient in terms of its Hessian. -/
 lemma diff_HKlaplacianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) (ht : 0 < t) (hα : 0 < α) :
     ∀ᵐ y ∂volume, ∀ x' ∈ Metric.ball x 1,
       HasFDerivAt (fun x'' => g y • HKgradND α (x'' - y) t)
@@ -355,10 +411,12 @@ lemma diff_HKlaplacianND_mul {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
   intro x' _
   exact (hasFDerivAt_HKgradND ht hα).const_smul (g y)
 
+/-- The spatial Hessian of the heat kernel as a continuous linear map. -/
 noncomputable def HKhessianND {n : ℕ} (α : ℝ) (x : E n) (t : ℝ) : E n →L[ℝ] E n :=
   (-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • ContinuousLinearMap.id ℝ (E n) +
   (((1 / (4 * α^2 * t^2)) * Real.exp (-‖x‖^2 / (4 * α * t)) * (1 / (Real.sqrt (4 * Real.pi * α * t))^n)) • innerSL ℝ x).smulRight x
 
+/-- `(fun p : (E n →L[ℝ] ℝ) × E n => p.1.smulRight p.2)` is a bounded bilinear map over `ℝ`. -/
 lemma isBoundedBilinearMap_smulRight {n : ℕ} :
     IsBoundedBilinearMap ℝ (fun p : (E n →L[ℝ] ℝ) × E n => p.1.smulRight p.2) := {
   add_left := fun f₁ f₂ v => by ext1 z; simp only [_root_.add_apply, ContinuousLinearMap.smulRight_apply, add_smul]
@@ -374,6 +432,7 @@ lemma isBoundedBilinearMap_smulRight {n : ℕ} :
     rw [ContinuousLinearMap.smulRight_apply, norm_smul, mul_right_comm]
     exact mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm f z) (norm_nonneg _)⟩
 }
+/-- The map `fun y => HKhessianND α (x - y) t` is continuous. -/
 lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
     Continuous (fun y => HKhessianND α (x - y) t) := by
   unfold HKhessianND
@@ -383,6 +442,8 @@ lemma cont_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} :
     isBoundedBilinearMap_smulRight.continuous.comp ((((continuous_const.mul h_exp).mul continuous_const).smul ((innerSL ℝ).continuous.comp h_dist)).prodMk h_dist)
   exact (((continuous_const.mul h_exp).mul continuous_const).smul continuous_const).add h_term2
 
+/-- `LinearMap.trace ℝ (E n) ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n)` equals `c * ‖x‖^2`.
+-/
 lemma trace_smulRight_innerSL_eq {n : ℕ} (c : ℝ) (x : E n) :
     LinearMap.trace ℝ (E n) ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n) = c * ‖x‖^2 := by
   have h_eq : ((c • innerSL ℝ x).smulRight x : E n →ₗ[ℝ] E n) = LinearMap.smulRight (c • (innerSL ℝ x : E n →ₗ[ℝ] ℝ)) x := rfl
@@ -404,6 +465,7 @@ namespace Heat
 noncomputable section
 open Real Set MeasureTheory Metric Filter Function Pointwise
 open scoped BigOperators Topology Measure
+/-- `heatKernelND α (-z) t` equals `heatKernelND α z t`. -/
 lemma heatKernelND_even (z : E n) : heatKernelND α (-z) t = heatKernelND α z t := by
   unfold heatKernelND
   rw [norm_neg]

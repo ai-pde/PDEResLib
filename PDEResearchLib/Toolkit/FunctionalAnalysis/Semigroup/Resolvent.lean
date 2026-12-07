@@ -47,6 +47,7 @@ variable {T} {M ω lam : ℝ}
 /-! ### Auxiliary lemmas -/
 
 omit [CompleteSpace X] in
+/-- `((r : 𝕜)) • y` equals `r • y`. -/
 private theorem ofReal_smul_eq (r : ℝ) (y : X) : ((r : 𝕜)) • y = r • y := by
   rw [← RCLike.algebraMap_eq_ofReal, algebraMap_smul]
 
@@ -67,11 +68,14 @@ theorem _root_.norm_setIntegral_Ioi_le_of_norm_le_exp {g : ℝ → X} {C b : ℝ
     field_simp
 
 omit [CompleteSpace X] in
+/-- `Real.exp (-(lam * t)) * (C * Real.exp (ω * t))` equals `C * Real.exp (-((lam - ω) * t))`. -/
 private theorem exp_mul_bound {t : ℝ} (C : ℝ) :
     Real.exp (-(lam * t)) * (C * Real.exp (ω * t)) = C * Real.exp (-((lam - ω) * t)) := by
   rw [show -((lam - ω) * t) = -(lam * t) + ω * t by ring, Real.exp_add]; ring
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `0 ≤ t`, then the norm of `Real.exp (-(lam * t)) • T t x` is bounded
+above by `M * ‖x‖ * Real.exp (-((lam - ω) * t))`. -/
 private theorem norm_integrand_le (hT : T.IsBound M ω) (x : X) {t : ℝ}
     (ht : 0 ≤ t) :
     ‖Real.exp (-(lam * t)) • T t x‖ ≤ M * ‖x‖ * Real.exp (-((lam - ω) * t)) := by
@@ -84,6 +88,8 @@ private theorem norm_integrand_le (hT : T.IsBound M ω) (x : X) {t : ℝ}
     _ = M * ‖x‖ * Real.exp (-((lam - ω) * t)) := exp_mul_bound _
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then `fun t => Real.exp (-(lam * t)) • T t x` is integrable
+on `Ioi 0`. -/
 theorem integrableOn_resolvent (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
     IntegrableOn (fun t => Real.exp (-(lam * t)) • T t x) (Ioi 0) := by
   have hb : 0 < lam - ω := sub_pos.2 hlam
@@ -98,6 +104,8 @@ theorem integrableOn_resolvent (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
       norm_integrand_le hT x (le_of_lt ht)
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then the norm of `T.resolvent lam x` is bounded above by `M
+/ (lam - ω) * ‖x‖`. -/
 theorem norm_resolvent_le (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
     ‖T.resolvent lam x‖ ≤ M / (lam - ω) * ‖x‖ := by
   have h := norm_setIntegral_Ioi_le_of_norm_le_exp (g := fun t => Real.exp (-(lam * t)) • T t x)
@@ -124,6 +132,8 @@ def resolventCLM (hT : T.IsBound M ω) (hlam : ω < lam) : X →L[𝕜] X :=
     (M / (lam - ω)) fun x => norm_resolvent_le hT hlam x
 
 omit [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then `T.resolventCLM hT hlam x` equals `T.resolvent lam x`.
+-/
 @[simp] theorem resolventCLM_apply (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
     T.resolventCLM hT hlam x = T.resolvent lam x := rfl
 
@@ -150,6 +160,8 @@ theorem HasGenAt.rescale {μ : ℝ} {y z : X} (hg : T.HasGenAt y z) :
   module
 
 omit [CompleteSpace X] in
+/-- If the infinitesimal generator takes `y` to `w`, then the infinitesimal generator takes `y` to
+`w + μ • y`. -/
 private theorem hasGenAt_of_rescale {μ : ℝ} {y w : X} (hw : (T.rescale μ).HasGenAt y w) :
     T.HasGenAt y (w + μ • y) := by
   have h2 := HasGenAt.rescale (T := T.rescale μ) (μ := -μ) hw
@@ -162,11 +174,14 @@ private theorem hasGenAt_of_rescale {μ : ℝ} {y w : X} (hw : (T.rescale μ).Ha
   exact h2
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- `T.rescale μ t y` equals `Real.exp (-(μ * t)) • T t y`. -/
 private theorem rescale_apply_real (μ t : ℝ) (y : X) :
     T.rescale μ t y = Real.exp (-(μ * t)) • T t y := by
   rw [rescale_apply, ofReal_smul_eq]
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then the map `fun r => T.rescale lam r y` converges to `0`
+at infinity. -/
 private theorem tendsto_rescale_zero (hT : T.IsBound M ω) (hlam : ω < lam) (y : X) :
     Tendsto (fun r => T.rescale lam r y) atTop (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -180,6 +195,8 @@ private theorem tendsto_rescale_zero (hT : T.IsBound M ω) (hlam : ω < lam) (y 
   exact norm_integrand_le hT y hr
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- If `T.IsBound M ω` and `ω < lam`, then `(fun r => ∫ s in (0 : ℝ)..r, T.rescale lam s y)`
+converges to `T.resolvent lam y` at infinity. -/
 private theorem tendsto_integral_rescale (hT : T.IsBound M ω) (hlam : ω < lam) (y : X) :
     Tendsto (fun r => ∫ s in (0 : ℝ)..r, T.rescale lam s y) atTop (𝓝 (T.resolvent lam y)) := by
   simp only [rescale_apply_real]
@@ -212,6 +229,7 @@ private theorem resolvent_spec (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
   simp only [zero_sub]
   abel
 
+/-- If `T.IsBound M ω` and `ω < lam`, then `T.resolvent lam x` belongs to `T.generator.domain`. -/
 theorem resolvent_mem_domain (hT : T.IsBound M ω) (hlam : ω < lam) (x : X) :
     T.resolvent lam x ∈ T.generator.domain :=
   (resolvent_spec hT hlam x).fst
@@ -224,6 +242,7 @@ theorem smul_sub_generator_resolvent (hT : T.IsBound M ω) (hlam : ω < lam) (x 
     sub_sub_cancel]
 
 omit [IsScalarTower ℝ 𝕜 X] [CompleteSpace X] in
+/-- `T.resolvent` commutes with negation. -/
 private theorem resolvent_neg (y : X) : T.resolvent lam (-y) = -T.resolvent lam y := by
   simp only [resolvent, _root_.map_neg, smul_neg, integral_neg]
 

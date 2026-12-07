@@ -295,7 +295,10 @@ fields defined for all times satisfy it for every `t₀` (backward problems by t
 Source: `PDE/Methods/ODEMethods/ContinuationCriterion.lean` lines 47–52
 (`ODEContinuation.IsLocallyLipschitzField`). -/
 structure IsLocallyLipschitzField (F : ℝ → E → E) (t₀ : ℝ) : Prop where
+  /-- For every `x : E`, `fun t => F t x` is continuous on `Ici t₀`. -/
   continuousOn : ∀ x : E, ContinuousOn (fun t => F t x) (Ici t₀)
+  /-- For every `R T : ℝ`, there exists `K : ℝ≥0` such that for every `t ∈ Icc t₀ T`,
+  `LipschitzOnWith K (F t) (closedBall 0 R)`. -/
   lipschitz : ∀ R T : ℝ, ∃ K : ℝ≥0, ∀ t ∈ Icc t₀ T, LipschitzOnWith K (F t) (closedBall 0 R)
 
 /-- [tbnode: ref:87de11f10e6af6e35e89a8aa] **Uniqueness of forward solutions**: for a locally
@@ -366,11 +369,17 @@ imposed only on the open interval, so values of `X` outside `[0, L]` are irrelev
 Reference: `ODE1D.IsDirichletIntervalEigenpair`
 (`PDE/Methods/ODEMethods/DirichletEigenproblemInterval1D.lean`). -/
 structure IsDirichletIntervalEigenfunction (L lam : ℝ) (X : ℝ → ℝ) : Prop where
+  /-- `X` is continuous on `Icc 0 L`. -/
   continuousOn : ContinuousOn X (Icc 0 L)
+  /-- For every `x ∈ Ioo 0 L`, `X` is differentiable at `x`. -/
   differentiableAt : ∀ x ∈ Ioo 0 L, DifferentiableAt ℝ X x
+  /-- For every `x ∈ Ioo 0 L`, the derivative of `deriv X` at `x` is `-lam * X x`. -/
   ode : ∀ x ∈ Ioo 0 L, HasDerivAt (deriv X) (-lam * X x) x
+  /-- `X 0` vanishes. -/
   left : X 0 = 0
+  /-- `X L` vanishes. -/
   right : X L = 0
+  /-- There exists `x ∈ Icc 0 L` such that `X x` is nonzero. -/
   nontrivial : ∃ x ∈ Icc 0 L, X x ≠ 0
 
 variable {L lam : ℝ} {X : ℝ → ℝ}
@@ -749,12 +758,19 @@ Reference: `ODE1D.IsRobinRobinEigenpair`
 (`PDE/Methods/ODEMethods/RobinRobinEigenproblemInterval1D.lean`, lines 45–53) and
 `ODE1D.IsSeparatedEigenpair` (`PDE/Methods/ODEMethods/SeparatedEigenproblem1D.lean`, line 88). -/
 structure IsSeparatedEigenpair (L α₀ β₀ α₁ β₁ lam : ℝ) (X X' : ℝ → ℝ) : Prop where
+  /-- For every `x ∈ Ioo 0 L`, the derivative of `X` at `x` is `X' x`. -/
   hasDerivAt : ∀ x ∈ Ioo 0 L, HasDerivAt X (X' x) x
+  /-- For every `x ∈ Ioo 0 L`, the derivative of `X'` at `x` is `-lam * X x`. -/
   ode : ∀ x ∈ Ioo 0 L, HasDerivAt X' (-lam * X x) x
+  /-- The derivative of `X` within `Icc 0 L` at `0` is `X' 0`. -/
   hasDerivWithinAt_left : HasDerivWithinAt X (X' 0) (Icc 0 L) 0
+  /-- The derivative of `X` within `Icc 0 L` at `L` is `X' L`. -/
   hasDerivWithinAt_right : HasDerivWithinAt X (X' L) (Icc 0 L) L
+  /-- `α₀ * X 0 + β₀ * X' 0` vanishes. -/
   left : α₀ * X 0 + β₀ * X' 0 = 0
+  /-- `α₁ * X L + β₁ * X' L` vanishes. -/
   right : α₁ * X L + β₁ * X' L = 0
+  /-- There exists `x ∈ Icc 0 L` such that `X x` is nonzero. -/
   nontrivial : ∃ x ∈ Icc 0 L, X x ≠ 0
 
 namespace IsSeparatedEigenpair

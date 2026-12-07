@@ -29,9 +29,16 @@ def HasVelocityDissipation (s γ T : ℝ) (f : ℝ → WeightedJet 0 m₀ k) (A 
 nonnegativity. The two quantitative bounds are (1.8) and (1.9). -/
 structure IsLocalSolution (K : CollisionKernel 3) (s γ T δ : ℝ)
     (f₀ : WeightedJet 0 m₀ k) (f : ℝ → WeightedJet 0 m₀ k) : Prop where
+  /-- The path solves the equation weakly with the given initial data. -/
   weak : IsWeakSolution K T f₀ f
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `(f
+  t).HasNonnegativeDensity`. -/
   nonnegative : ∀ᵐ t ∂volume.restrict (Ioo 0 T), (f t).HasNonnegativeDensity
+  /-- The $L^\infty$ seminorm of `f` for `volume.restrict (Ioo 0 T)` is bounded above by the
+  nonnegative extended-real value of `δ`. -/
   bounded : eLpNorm f ⊤ (volume.restrict (Ioo 0 T)) ≤ ENNReal.ofReal δ
+  /-- The velocity dissipation on the time interval is bounded by the square of the ball radius.
+  -/
   dissipative : HasVelocityDissipation s γ T f (δ ^ 2)
 
 set_option synthInstance.maxHeartbeats 100000 in

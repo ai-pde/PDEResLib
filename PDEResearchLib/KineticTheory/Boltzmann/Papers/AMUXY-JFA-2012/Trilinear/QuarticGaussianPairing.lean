@@ -14,9 +14,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- An ordered pair of velocities. -/
 local notation "P" => (V × V)
+/-- Local notation for `(P × sphere (0 : V) 1)`. -/
 local notation "Z" => (P × sphere (0 : V) 1)
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
 /-- The squared test factor for the quartic terms, with the original

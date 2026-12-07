@@ -16,11 +16,16 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 
+/-- `commutatorAngularMoment (K.angularTruncation ε) 2` is bounded above by
+`commutatorAngularMoment K 2`. -/
 private theorem commutatorAngularMoment_cutoff_le (K : CollisionKernel 3) (ε : ℝ) :
     commutatorAngularMoment (K.angularTruncation ε) 2 ≤ commutatorAngularMoment K 2 := by
   change ENNReal.ofReal (2 * Real.pi) * (∫⁻ t in Ioo (-1 : ℝ) 1,
@@ -30,11 +35,15 @@ private theorem commutatorAngularMoment_cutoff_le (K : CollisionKernel 3) (ε : 
     (mul_le_mul_of_nonneg_right (K.angularTruncation_ang_le ε t)
       (Real.rpow_nonneg (Real.arccos_nonneg _) _))
 
+/-- If `ν ≤ μ` and `A` is integrable with respect to `μ`, then `∫ x, A x ∂ν` is bounded above by
+`∫ x, |A x| ∂μ`. -/
 private theorem integral_le_of_submeasure {A : Z → ℝ} {μ ν : Measure Z} (hν : ν ≤ μ)
     (hA : Integrable A μ) : ∫ x, A x ∂ν ≤ ∫ x, |A x| ∂μ :=
   (integral_mono (hA.mono_measure hν) (hA.abs.mono_measure hν) (fun x => le_abs_self (A x))).trans
     (integral_mono_measure hν (ae_of_all _ fun _ => abs_nonneg _) hA.abs)
 
+/-- The cutoff odd diagonal term is bounded by one eighth of the collision difference energy and a
+lower-order remainder. -/
 private theorem exists_cutoff_odd_diagonal_le
     {K : CollisionKernel 3} {s γ k : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K) (hk : Measurable K.kin)
@@ -187,6 +196,8 @@ theorem tendsto_cutoff_weighted_self_atBot_of_infinite_energy
   have hε' : 0 < ε := hε
   linarith only [hEst ε hε', hb]
 
+/-- For a nonnegative background the cutoff weighted self-collision pairing converges to the
+extended pairing as the angular cutoff decreases to zero. -/
 private theorem tendsto_cutoff_extendedWeightedSelfCollision_of_nonneg {K : CollisionKernel 3}
     {s γ k : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)

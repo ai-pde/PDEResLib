@@ -15,11 +15,17 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
+/-- A scalar Fourier symbol can be transferred between the Schwartz arguments of the adjoint
+collision form with the prescribed conjugation. -/
 private theorem adjoint_collision_transfer_symbol {K : CollisionKernel 3}
     {s γ σ w d e : ℝ} {B : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hfwd : IsForwardSupported K) (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hw : 0 ≤ w)
@@ -74,6 +80,8 @@ theorem integral_adjoint_source_eq_fourier {K : CollisionKernel 3}
   exact Finset.sum_congr rfl fun n _ => adjoint_collision_transfer_symbol hK hfwd hs₀ hs hγ hw
     hkin Q hQ (phaseFourierCoeff σ d n F) f (P n) (a.symbol n)
 
+/-- If `0 ≤ M` and `∀ f h, ‖Q f h‖ ≤ M * (‖f‖ * ‖h‖)`, then `‖∑ n` belongs to `D, Q
+(phaseFourierCoeff σ d n F) (phaseFourierCoeff σ d n U)‖ ≤ M * ‖F‖ * ‖U‖`. -/
 private theorem norm_sum_collision_modes_le {σ d : ℝ} (D : Finset Λ)
     (Q : H σ d 2 → H σ d 2 → ℂ) {M : ℝ} (hM : 0 ≤ M)
     (hQ : ∀ f h, ‖Q f h‖ ≤ M * (‖f‖ * ‖h‖)) (F U : PhaseL2 σ d) :
@@ -102,16 +110,20 @@ private theorem norm_sum_collision_modes_le {σ d : ℝ} (D : Finset Λ)
       rw [← Finset.mul_sum, mul_assoc M]
       exact mul_le_mul_of_nonneg_left hC hM
 
+/-- `derivativeWeight m₀ k a` is bounded above by `derivativeWeight m₀ k none`. -/
 private theorem derivativeWeight_le_top (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative) :
     derivativeWeight m₀ k a ≤ derivativeWeight m₀ k none := by
   simp only [derivativeWeight, SpatialDerivative.order, Nat.cast_zero, mul_zero, sub_zero]
   exact sub_le_self _ (mul_nonneg m₀.property (Nat.cast_nonneg _))
 
+/-- The source jet component included in the phase space with the derivative-dependent weight. -/
 private def adjointSourcePhase {σ k : ℝ} {m₀ : ℝ≥0} (G : WeightedJet σ m₀ k)
     (a : SpatialDerivative) : PhaseL2 σ (derivativeWeight m₀ k a) :=
   (WeightedBesselPotentialSpace.inclusionWeight ℂ (derivativeWeight_le_top m₀ k a)).compLpL
     2 volume (G.component none)
 
+/-- For almost every `x : Position` with respect to `volume`, `((adjointSourcePhase G a)
+x).toDistribution` equals `(G.component none x).toDistribution`. -/
 private theorem ae_adjointSourcePhase_toDistribution {σ k : ℝ} {m₀ : ℝ≥0}
     (G : WeightedJet σ m₀ k) (a : SpatialDerivative) :
     ∀ᵐ x : Position ∂volume, ((adjointSourcePhase G a) x).toDistribution =
@@ -122,6 +134,8 @@ private theorem ae_adjointSourcePhase_toDistribution {σ k : ℝ} {m₀ : ℝ≥
   change ((J.compLpL 2 volume (G.component none)) x).toDistribution = _
   rw [hx, WeightedBesselPotentialSpace.toDistribution_inclusionWeight]
 
+/-- `a.symbol n • phaseFourierCoeff σ (derivativeWeight m₀ k a) n (adjointSourcePhase G a)` equals
+`phaseFourierCoeff σ (derivativeWeight m₀ k a) n (G.component a)`. -/
 private theorem phaseFourierCoeff_adjointSourcePhase {σ k : ℝ} {m₀ : ℝ≥0}
     (G : WeightedJet σ m₀ k) (a : SpatialDerivative) (n : Λ) :
     a.symbol n • phaseFourierCoeff σ (derivativeWeight m₀ k a) n (adjointSourcePhase G a) =
@@ -133,6 +147,9 @@ private theorem phaseFourierCoeff_adjointSourcePhase {σ k : ℝ} {m₀ : ℝ≥
     WeightedBesselPotentialSpace.toDistribution_inclusionWeight]
   exact (G.toDistribution_phaseFourierCoeff_component a n).symm
 
+/-- For almost every `x : Position` with respect to `volume`, the map `fun v =>
+(velocityRepresentative (maxwellianPhase w x) v).re` agrees with `stdMaxwellian 3` almost
+everywhere with respect to `volume`. -/
 private theorem ae_maxwellianPhase_representative {w : ℝ} :
     ∀ᵐ x : Position ∂volume,
       (fun v => (velocityRepresentative (maxwellianPhase w x) v).re) =ᵐ[volume]
@@ -147,6 +164,9 @@ private theorem ae_maxwellianPhase_representative {w : ℝ} :
     rw [hv]
     simp [m, SchwartzMap.postcompCLM_apply, stdMaxwellianPowerRealSchwartz_apply]
 
+/-- For almost every `x : Position` with respect to `volume`, `(maxwellianPhase w
+x).toDistribution` equals `((stdMaxwellianPowerRealSchwartz 3 1 one_pos).postcompCLM
+Complex.ofRealCLM : 𝓢'(V, ℂ))`. -/
 private theorem ae_maxwellianPhase_toDistribution {w : ℝ} :
     ∀ᵐ x : Position ∂volume, (maxwellianPhase w x).toDistribution =
       ((stdMaxwellianPowerRealSchwartz 3 1 one_pos).postcompCLM Complex.ofRealCLM : 𝓢'(V, ℂ)) := by
@@ -157,6 +177,8 @@ private theorem ae_maxwellianPhase_toDistribution {w : ℝ} :
   rw [hx, WeightedBesselPotentialSpace.toDistribution_ofSchwartz]
 
 
+/-- The collision moment of the phase representative against the Maxwellian agrees with its
+velocity-slice formulation. -/
 theorem collisionMoment_eq_Maxwellian_of_phase {K : CollisionKernel 3}
     {s γ w : ℝ} {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)
     (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -173,6 +195,8 @@ theorem collisionMoment_eq_Maxwellian_of_phase {K : CollisionKernel 3}
       ((Lp.memLp (J (g x))).ae_eq (hJ (g x)))
       ((Lp.memLp (J (maxwellianPhase w x))).ae_eq (hJ (maxwellianPhase w x))) φ)
 
+/-- The finite-mode adjoint source pairing splits into the sum of its differentiated collision
+components. -/
 private theorem sum_adjoint_source_eq_modes {K : CollisionKernel 3} {s γ k e : ℝ}
     {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -228,6 +252,8 @@ private theorem sum_adjoint_source_eq_modes {K : CollisionKernel 3} {s γ k e : 
           rw [WeightedBesselPotentialSpace.toDistribution_ofSchwartz]
           exact hP n)]
 
+/-- `(∑ n ∈ D, ‖phaseFourierCoeff s w n u‖ * ‖phaseFourierCoeff t z n v‖)` is bounded above by
+`‖u‖ * ‖v‖`. -/
 private theorem sum_norm_phase_modes_mul_le {s t w z : ℝ} (D : Finset Λ)
     (u : PhaseL2 s w) (v : PhaseL2 t z) :
     (∑ n ∈ D, ‖phaseFourierCoeff s w n u‖ * ‖phaseFourierCoeff t z n v‖) ≤
@@ -245,6 +271,9 @@ private theorem sum_norm_phase_modes_mul_le {s t w z : ℝ} (D : Finset Λ)
     ((Real.sqrt_le_sqrt (hsum v)).trans_eq (Real.sqrt_sq (norm_nonneg v)))
     (Real.sqrt_nonneg _) (norm_nonneg _)
 
+/-- Assume `0 ≤ s`, `k ≤ k'`, and `derivativeWeight m₀ k a ≤ derivativeWeight m₀ k' a`. Then
+`spatialCollisionWeakInclusion hs hw (phaseFourierCoeff s _ n (f.component a))` equals
+`phaseFourierCoeff 0 _ n ((WeightedJet.inclusion hs hk f).component a)`. -/
 private theorem sourceMode_inclusion_eq {s k k' : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hk : k ≤ k') (f : WeightedJet s m₀ k') (a : SpatialDerivative) (n : Λ)
     (hw : derivativeWeight m₀ k a ≤ derivativeWeight m₀ k' a) :
@@ -253,6 +282,8 @@ private theorem sourceMode_inclusion_eq {s k k' : ℝ} {m₀ : ℝ≥0}
   apply WeightedBesselPotentialSpace.toDistribution_injective
   rw [toDistribution_spatialCollisionWeakInclusion, WeightedJet.toDistribution_coeff_inclusion]
 
+/-- If `a = b`, then the norm of `(WeightedBesselPotentialSpace.ofSchwartz φ : H 0 a 2)` equals
+the norm of `(WeightedBesselPotentialSpace.ofSchwartz φ : H 0 b 2)`. -/
 private theorem norm_velocity_core_congr_weight {a b : ℝ} (h : a = b) (φ : S) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz φ : H 0 a 2)‖ =
       ‖(WeightedBesselPotentialSpace.ofSchwartz φ : H 0 b 2)‖ := by
@@ -261,6 +292,8 @@ private theorem norm_velocity_core_congr_weight {a b : ℝ} (h : a = b) (φ : S)
 
 set_option maxHeartbeats 1800000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Each forward source component can be bounded by small multiples of the two dissipative
+energies and a multiple of the background energy. -/
 private theorem exists_forward_source_component_le {K : CollisionKernel 3} {s γ k α : ℝ}
     {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -395,6 +428,8 @@ theorem exists_forward_source_modes_le {K : CollisionKernel 3} {s γ k α : ℝ}
   simp only [WeightedJet.energy, Finset.sum_add_distrib, ← Finset.mul_sum, mul_add, a₂]
   ring
 
+/-- A uniform constant bounds the adjoint source component by the product of the corresponding
+jet-component norms. -/
 private theorem exists_adjoint_source_component_le {K : CollisionKernel 3} {s γ k : ℝ}
     {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

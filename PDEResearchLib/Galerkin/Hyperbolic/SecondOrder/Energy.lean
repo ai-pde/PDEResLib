@@ -21,12 +21,16 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
 
 variable {G : GelfandTriple V H} (B : Basis G) {a₀ a₁ : ℝ → V →L[ℝ] V →L[ℝ] ℝ} {M K θ γ : ℝ}
 
+/-- Evaluating a bilinear form on two Galerkin sums gives the double sum of its matrix entries
+against their coefficients. -/
 private theorem form_approx (L : V →L[ℝ] V →L[ℝ] ℝ) {m : ℕ} (d e : Fin m → ℝ) :
     L (B.approx d) (B.approx e) = ∑ j, ∑ k, d j * e k * L (B.w j) (B.w k) := by
   simp [Basis.approx, map_sum, map_smul, Finset.mul_sum, mul_assoc]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
+/-- A continuous linear functional evaluates a Galerkin sum by pairing the coefficients with its
+values on the basis. -/
 private theorem clm_approx (φ : V →L[ℝ] ℝ) {m : ℕ} (e : Fin m → ℝ) :
     φ (B.approx e) = ∑ k, e k * φ (B.w k) := by
   simp [Basis.approx, map_sum, map_smul]

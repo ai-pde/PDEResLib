@@ -37,6 +37,8 @@ private theorem continuousOn_re_eval {S : Set ℝ} {Φ : ℝ → ZeroAtInftyCont
     (hb.comp continuousOn_fst fun p hp => hp.1).prodMk continuousOn_snd
   exact Complex.continuous_re.comp_continuousOn (continuous_eval.comp_continuousOn h)
 
+/-- If `(n : ℝ) / 2 < r` and `g` is continuous on `S`, then `(fun p : ℝ × Sp n => pointwise n m hr
+(g p.1) p.2)` is continuous on `S ×ˢ univ`. -/
 private theorem continuousOn_pointwise {r : ℝ} (hr : (n : ℝ) / 2 < r) {S : Set ℝ}
     {g : ℝ → 𝐇[n, m] r} (hg : ContinuousOn g S) :
     ContinuousOn (fun p : ℝ × Sp n => pointwise n m hr (g p.1) p.2) (S ×ˢ univ) :=
@@ -44,6 +46,8 @@ private theorem continuousOn_pointwise {r : ℝ} (hr : (n : ℝ) / 2 < r) {S : S
     (((toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr)).continuous.comp (component i).continuous).comp_continuousOn
       hg)
 
+/-- If `(n : ℝ) / 2 + 1 < s` and `g` is continuous on `S`, then `(fun p : ℝ × Sp n => fderiv ℝ
+(pointwise n m (half_lt_of_half_add_one_lt hs) (g p.1)) p.2)` is continuous on `S ×ˢ univ`. -/
 private theorem continuousOn_fderiv_pointwise (hs : (n : ℝ) / 2 + 1 < s) {S : Set ℝ}
     {g : ℝ → 𝐇[n, m] s} (hg : ContinuousOn g S) :
     ContinuousOn (fun p : ℝ × Sp n =>
@@ -80,6 +84,8 @@ private theorem IsSolutionOn.continuousOn_classicalOp {hs : (n : ℝ) / 2 + 1 < 
   exact (continuousOn_pointwise hr1 ((continuous_drift_self a hs).comp_continuousOn
     h.continuousOn)).congr fun p _ => (congrFun (pointwise_drift a hs hr1 (w p.1)) p.2).symm
 
+/-- If `f` is differentiable at `x`, then the map `fun l => fderiv ℝ (fun y => f y l) x e` equals
+`fderiv ℝ f x e`. -/
 private theorem fderiv_apply_coord {f : Sp n → Fin m → ℝ} {x : Sp n}
     (hf : DifferentiableAt ℝ f x) (e : Sp n) :
     (fun l => fderiv ℝ (fun y => f y l) x e) = fderiv ℝ f x e := by
@@ -96,31 +102,39 @@ private def coeffCLM (a : AffineCoeff n m) (k : Fin n) :
     (Fin m → ℝ) →L[ℝ] (EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin m)) :=
   ∑ j, (ContinuousLinearMap.proj j).smulRight (toEuclideanCLM (𝕜 := ℝ) (a.A1 k j))
 
+/-- `coeffCLM a k u` equals `toEuclideanCLM (𝕜 := ℝ) (∑ j, u j • a.A1 k j)`. -/
 private theorem coeffCLM_apply (k : Fin n) (u : Fin m → ℝ) :
     coeffCLM a k u = toEuclideanCLM (𝕜 := ℝ) (∑ j, u j • a.A1 k j) := by
   simp [coeffCLM, map_sum, map_smul]
 
+/-- `toEuclideanCLM (𝕜 := ℝ) (a.eval k u)` equals `toEuclideanCLM (𝕜 := ℝ) (a.A0 k) + coeffCLM a k
+u`. -/
 private theorem toEuclideanCLM_eval (k : Fin n) (u : Fin m → ℝ) :
     toEuclideanCLM (𝕜 := ℝ) (a.eval k u) = toEuclideanCLM (𝕜 := ℝ) (a.A0 k) + coeffCLM a k u := by
   rw [coeffCLM_apply, AffineCoeff.eval, map_add]
 
+/-- Evaluation of the quasilinear coefficient at a real field gives a symmetric matrix. -/
 private theorem isSymm_eval (k : Fin n) (u : Fin m → ℝ) : (a.eval k u).IsSymm := by
   refine (a.symm0 k).add ?_
   change (∑ j, u j • a.A1 k j)ᵀ = _
   rw [transpose_sum]
   exact Finset.sum_congr rfl fun j _ => by rw [transpose_smul, (a.symm1 k j).eq]
 
+/-- If `M.IsSymm`, then `⟪toEuclideanCLM (𝕜 := ℝ) M ξ, η⟫` equals `⟪ξ, toEuclideanCLM (𝕜 := ℝ) M
+η⟫`. -/
 private theorem inner_toEuclideanCLM_symm {M : Matrix (Fin m) (Fin m) ℝ} (hM : M.IsSymm)
     (ξ η : EuclideanSpace ℝ (Fin m)) :
     ⟪toEuclideanCLM (𝕜 := ℝ) M ξ, η⟫ = ⟪ξ, toEuclideanCLM (𝕜 := ℝ) M η⟫ := by
   rw [real_inner_comm, inner_toEuclideanCLM, inner_toEuclideanCLM, dotProduct_mulVec,
     ← mulVec_transpose, hM.eq, dotProduct_comm]
 
+/-- `⟪toEuclideanCLM (𝕜 := ℝ) M ξ, ξ⟫` equals `ξ.ofLp ⬝ᵥ (M *ᵥ ξ.ofLp)`. -/
 private theorem inner_toEuclideanCLM_self (M : Matrix (Fin m) (Fin m) ℝ)
     (ξ : EuclideanSpace ℝ (Fin m)) :
     ⟪toEuclideanCLM (𝕜 := ℝ) M ξ, ξ⟫ = ξ.ofLp ⬝ᵥ (M *ᵥ ξ.ofLp) := by
   rw [real_inner_comm, inner_toEuclideanCLM]
 
+/-- The squared norm of `ξ` equals `ξ.ofLp ⬝ᵥ ξ.ofLp`. -/
 private theorem norm_sq_eq_dotProduct (ξ : EuclideanSpace ℝ (Fin m)) :
     ‖ξ‖ ^ 2 = ξ.ofLp ⬝ᵥ ξ.ofLp := by
   rw [← real_inner_self_eq_norm_sq, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,

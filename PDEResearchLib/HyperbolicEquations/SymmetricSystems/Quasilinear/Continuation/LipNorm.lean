@@ -48,6 +48,9 @@ private theorem norm_fderiv_pointwise_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[
         exact norm_component_le v i
     _ = (sobolevEmbeddingConst (Sp n) (s - 1)).toReal * (2 * Real.pi) * ‖v‖ * ‖e‖ := by ring
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then there exists `C : ℝ` such that `C` is nonnegative and for every
+`v : 𝐇[n, m] s`, `lipNorm hs v` is bounded above by the nonnegative extended-real value of `C *
+‖v‖`. -/
 theorem exists_lipNorm_le (hs : (n : ℝ) / 2 + 1 < s) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ v : 𝐇[n, m] s, lipNorm hs v ≤ ENNReal.ofReal (C * ‖v‖) := by
   refine ⟨(sobolevEmbeddingConst (Sp n) (s - 1)).toReal * (2 * Real.pi), ?_, fun v => ?_⟩
@@ -56,11 +59,14 @@ theorem exists_lipNorm_le (hs : (n : ℝ) / 2 + 1 < s) :
   rw [lipNorm, eLpNorm_exponent_top]
   exact eLpNormEssSup_le_of_ae_bound (ae_of_all _ fun x => norm_fderiv_pointwise_le hs v x)
 
+/-- Assume `(n : ℝ) / 2 + 1 < s₀`, `(n : ℝ) / 2 + 1 < s`, and `s₀ ≤ s`. Then `lipNorm hs₀
+(inclusion _ h v)` equals `lipNorm hs v`. -/
 theorem lipNorm_incl {s₀ : ℝ} (hs₀ : (n : ℝ) / 2 + 1 < s₀) (hs : (n : ℝ) / 2 + 1 < s)
     (h : s₀ ≤ s) (v : 𝐇[n, m] s) : lipNorm hs₀ (inclusion _ h v) = lipNorm hs v := by
   unfold lipNorm
   rw [pointwise_incl]
 
+/-- `eLpNormEssSup (f + g) μ` is bounded above by `eLpNormEssSup f μ + eLpNormEssSup g μ`. -/
 private theorem eLpNormEssSup_add_le_of_normed {α E : Type*} [MeasurableSpace α]
     {μ : Measure α} [NormedAddCommGroup E] (f g : α → E) :
     eLpNormEssSup (f + g) μ ≤ eLpNormEssSup f μ + eLpNormEssSup g μ :=
@@ -107,6 +113,8 @@ private theorem lipschitzWith_lipNorm (hs : (n : ℝ) / 2 + 1 < s) :
           (lipNorm_le_add hs v v')
     _ = _ := by rw [ENNReal.toReal_add hne ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hK]
 
+/-- If `IsSolutionOn a hs T w`, then `fun t => (lipNorm hs (w t : 𝐇[n, m] s)).toReal` is
+continuous on `Icc 0 T`. -/
 theorem IsSolutionOn.continuousOn_lipNorm {a : AffineCoeff n m} {hs : (n : ℝ) / 2 + 1 < s}
     {T : ℝ} {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) :
     ContinuousOn (fun t => (lipNorm hs (w t : 𝐇[n, m] s)).toReal) (Icc 0 T) :=

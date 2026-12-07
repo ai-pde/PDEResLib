@@ -45,6 +45,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- `(1 : ℝ≥0∞)` is bounded above by `2`. -/
 local instance : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨one_le_two⟩
 
 /-! ### The Riesz representation in the dual of `H¹` -/
@@ -61,13 +62,18 @@ def sobolevData : 𝓢(Vel d, ℂ) →ₗ[ℂ] PiLp 2 (fun _ : Option (Fin d) =>
       (SchwartzMap.toLpCLM ℂ ℂ 2 (volume : Measure (Vel d))).toLinearMap ∘ₗ
         (LineDeriv.lineDerivOpCLM ℂ 𝓢(Vel d, ℂ) (EuclideanSpace.basisFun (Fin d) ℝ j)).toLinearMap
 
+/-- `(sobolevData φ).ofLp none` equals `φ.toLp 2 volume`. -/
 theorem sobolevData_none (φ : 𝓢(Vel d, ℂ)) :
     (sobolevData φ).ofLp none = φ.toLp 2 volume := rfl
 
+/-- `(sobolevData φ).ofLp (some j)` equals `(∂_{EuclideanSpace.basisFun (Fin d) ℝ j} φ).toLp 2
+volume`. -/
 theorem sobolevData_some (φ : 𝓢(Vel d, ℂ)) (j : Fin d) :
     (sobolevData φ).ofLp (some j) = (∂_{EuclideanSpace.basisFun (Fin d) ℝ j} φ).toLp 2 volume :=
   rfl
 
+/-- The squared norm of `sobolevData φ` equals `‖φ.toLp 2 volume‖ ^ 2 + ∑ j,
+‖(∂_{EuclideanSpace.basisFun (Fin d) ℝ j} φ).toLp 2 volume‖ ^ 2`. -/
 theorem norm_sobolevData_sq (φ : 𝓢(Vel d, ℂ)) :
     ‖sobolevData φ‖ ^ 2 = ‖φ.toLp 2 volume‖ ^ 2 +
       ∑ j, ‖(∂_{EuclideanSpace.basisFun (Fin d) ℝ j} φ).toLp 2 volume‖ ^ 2 := by
@@ -127,11 +133,13 @@ theorem cutoff_eq_zero_of_lt {R : ℕ} {v : Vel 3} (hv : 2 * ((R : ℝ) + 1) < �
 def cutoffSchwartz (R : ℕ) : 𝓢(Vel 3, ℂ) →L[ℂ] 𝓢(Vel 3, ℂ) :=
   SchwartzMap.smulLeftCLM ℂ fun v => (Landau.cutoff R v : ℂ)
 
+/-- `cutoffSchwartz R ζ v` equals `(Landau.cutoff R v : ℂ) * ζ v`. -/
 theorem cutoffSchwartz_apply (R : ℕ) (ζ : 𝓢(Vel 3, ℂ)) (v : Vel 3) :
     cutoffSchwartz R ζ v = (Landau.cutoff R v : ℂ) * ζ v := by
   rw [cutoffSchwartz, SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_cutoff R),
     smul_eq_mul]
 
+/-- `cutoffL2 R (ζ.toLp 2 volume)` equals `(cutoffSchwartz R ζ).toLp 2 volume`. -/
 theorem cutoffL2_toLp (R : ℕ) (ζ : 𝓢(Vel 3, ℂ)) :
     cutoffL2 R (ζ.toLp 2 volume) = (cutoffSchwartz R ζ).toLp 2 volume := by
   refine Lp.ext ?_
@@ -152,6 +160,7 @@ private theorem norm_fderiv_le_sum (ζ : 𝓢(Vel 3, ℂ)) (v : Vel 3) :
   rw [EuclideanSpace.basisFun_repr]
   exact PiLp.norm_apply_le x j
 
+/-- `∫⁻ v, ‖ζ v‖ₑ ^ 2` equals `‖ζ.toLp 2 (volume : Measure (Vel 3))‖ₑ ^ 2`. -/
 private theorem lintegral_enorm_sq_toLp (ζ : 𝓢(Vel 3, ℂ)) :
     ∫⁻ v, ‖ζ v‖ₑ ^ 2 = ‖ζ.toLp 2 (volume : Measure (Vel 3))‖ₑ ^ 2 := by
   rw [← lintegral_enorm_sq_eq_enorm_sq]

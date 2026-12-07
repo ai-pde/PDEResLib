@@ -100,10 +100,12 @@ section Bracket
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+/-- `(1 + ‖ξ‖ ^ 2) ^ a * (1 + ‖ξ‖ ^ 2) ^ b` equals `(1 + ‖ξ‖ ^ 2) ^ (a + b)`. -/
 theorem one_add_norm_sq_rpow_mul_rpow (ξ : E) (a b : ℝ) :
     (1 + ‖ξ‖ ^ 2) ^ a * (1 + ‖ξ‖ ^ 2) ^ b = (1 + ‖ξ‖ ^ 2) ^ (a + b) :=
   (Real.rpow_add (by positivity) a b).symm
 
+/-- If `s' ≤ s`, then `(1 + ‖ξ‖ ^ 2) ^ s'` is bounded above by `(1 + ‖ξ‖ ^ 2) ^ s`. -/
 theorem one_add_norm_sq_rpow_le_rpow (ξ : E) {s' s : ℝ} (h : s' ≤ s) :
     (1 + ‖ξ‖ ^ 2) ^ s' ≤ (1 + ‖ξ‖ ^ 2) ^ s :=
   Real.rpow_le_rpow_of_exponent_le (by nlinarith [sq_nonneg ‖ξ‖]) h
@@ -176,6 +178,7 @@ def inclusion (h : s' ≤ s) : BesselPotentialSpace E F s 2 →L[ℂ] BesselPote
     rw [one_mul]
     exact norm_le_norm_of_le h u _ (toDistribution_ofMemSobolev _).symm
 
+/-- If `s' ≤ s`, then `(inclusion F h u).toDistribution` equals `u.toDistribution`. -/
 @[simp]
 theorem toDistribution_inclusion (h : s' ≤ s) (u : BesselPotentialSpace E F s 2) :
     (inclusion F h u).toDistribution = u.toDistribution := by
@@ -187,21 +190,27 @@ theorem norm_inclusion_apply_le (h : s' ≤ s) (u : BesselPotentialSpace E F s 2
     ‖inclusion F h u‖ ≤ ‖u‖ :=
   norm_le_norm_of_le h u _ (toDistribution_inclusion h u).symm
 
+/-- If `s' ≤ s`, then `inclusion F (E := E) h` is injective. -/
 theorem inclusion_injective (h : s' ≤ s) :
     Function.Injective (inclusion F (E := E) h) :=
   fun u v huv => ext <| by
     rw [← toDistribution_inclusion h u, huv, toDistribution_inclusion]
 
+/-- `inclusion F le_rfl u` equals `u`. -/
 @[simp]
 theorem inclusion_refl (u : BesselPotentialSpace E F s 2) : inclusion F le_rfl u = u :=
   ext (toDistribution_inclusion _ u)
 
+/-- If `s' ≤ s` and `s'' ≤ s'`, then `inclusion F h' (inclusion F h u)` equals `inclusion F
+(h'.trans h) u`. -/
 @[simp]
 theorem inclusion_inclusion {s'' : ℝ} (h : s' ≤ s) (h' : s'' ≤ s')
     (u : BesselPotentialSpace E F s 2) :
     inclusion F h' (inclusion F h u) = inclusion F (h'.trans h) u :=
   ext <| by simp only [toDistribution_inclusion]
 
+/-- If `s' ≤ s`, then `inclusion F h (ofSchwartz f : BesselPotentialSpace E F s 2)` equals
+`ofSchwartz f`. -/
 @[simp]
 theorem inclusion_ofSchwartz (h : s' ≤ s) (f : 𝓢(E, F)) :
     inclusion F h (ofSchwartz f : BesselPotentialSpace E F s 2) = ofSchwartz f :=
@@ -224,6 +233,7 @@ as a continuous linear map (`coe_toL2`), with `‖u‖_{L²} ≤ ‖u‖_{H^s}` 
 def toL2 (hs : 0 ≤ s) : BesselPotentialSpace E F s 2 →L[ℂ] Lp F 2 (volume : Measure E) :=
   (besselLpₗᵢ E F 0 2).toLinearIsometry.toContinuousLinearMap ∘L inclusion F hs
 
+/-- If `0 ≤ s`, then `toL2 F hs u` equals `besselLp (inclusion F hs u)`. -/
 theorem toL2_apply (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
     toL2 F hs u = besselLp (inclusion F hs u) :=
   rfl
@@ -244,14 +254,18 @@ theorem toL2_eq_iff (hs : 0 ≤ s) {u : BesselPotentialSpace E F s 2}
 theorem norm_toL2_le (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) : ‖toL2 F hs u‖ ≤ ‖u‖ :=
   norm_inclusion_apply_le hs u
 
+/-- If `0 ≤ s`, then `toL2 F (E := E) hs` is injective. -/
 theorem toL2_injective (hs : 0 ≤ s) : Function.Injective (toL2 F (E := E) hs) :=
   fun u v huv => ext <| by rw [← coe_toL2 hs u, ← coe_toL2 hs v, huv]
 
+/-- If `0 ≤ s` and `MemSobolev s 2 (f : 𝓢'(E, F))`, then `toL2 F hs (ofMemSobolev h)` equals `f`.
+-/
 @[simp]
 theorem toL2_ofMemSobolev (hs : 0 ≤ s) {f : Lp F 2 (volume : Measure E)}
     (h : MemSobolev s 2 (f : 𝓢'(E, F))) : toL2 F hs (ofMemSobolev h) = f :=
   (toL2_eq_iff hs).2 rfl
 
+/-- If `0 ≤ s`, then `toL2 F hs (ofSchwartz φ)` equals `φ.toLp 2`. -/
 @[simp]
 theorem toL2_ofSchwartz (hs : 0 ≤ s) (φ : 𝓢(E, F)) :
     toL2 F hs (ofSchwartz φ) = φ.toLp 2 :=

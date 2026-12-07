@@ -11,6 +11,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Assume `0 < T`, `G.MemW 0 T 2 2 u F`, and `G.MemW 0 T 2 2 v J`. Then `G.continuousRep 0 T (u -
+v) 0` equals `G.continuousRep 0 T u 0 - G.continuousRep 0 T v 0`. -/
 theorem initial_trace_sub {E H : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]

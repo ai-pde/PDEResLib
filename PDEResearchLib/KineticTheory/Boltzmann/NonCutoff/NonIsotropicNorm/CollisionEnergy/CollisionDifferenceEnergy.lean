@@ -18,7 +18,9 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- Local notation for `((Vel d × Vel d) × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => ((Vel d × Vel d) × sphere (0 : Vel d) 1)
+/-- Local notation for `‖(x : Z).1.1 - x.1.2‖`. -/
 local notation "rel(" x ")" => ‖(x : Z).1.1 - x.1.2‖
 
 /-- The first component of the squared non-isotropic norm, localized to a set of collisions. -/
@@ -41,6 +43,7 @@ def collisionDifferenceEnergyWith (K : CollisionKernel d) (m g : Vel d → ℝ) 
 def collisionGaussian (d : ℕ) (ρ : ℝ) (v : Vel d) : ℝ :=
   (2 * Real.pi) ^ (-(d : ℝ) / 2) * Real.exp (-(ρ * ‖v‖ ^ 2))
 
+/-- `collisionGaussian d (1 / 2)` equals `stdMaxwellian d`. -/
 theorem collisionGaussian_half (d : ℕ) :
     collisionGaussian d (1 / 2) = stdMaxwellian d := by
   funext v
@@ -48,6 +51,8 @@ theorem collisionGaussian_half (d : ℕ) :
   congr 2
   ring
 
+/-- `collisionDifferenceEnergyWith K (stdMaxwellian d) g` equals `collisionDifferenceEnergy K g`.
+-/
 theorem collisionDifferenceEnergyWith_stdMaxwellian (K : CollisionKernel d) (g : Vel d → ℝ) :
     collisionDifferenceEnergyWith K (stdMaxwellian d) g = collisionDifferenceEnergy K g := by
   unfold collisionDifferenceEnergyWith collisionDifferenceEnergy collisionDifferenceEnergyOn
@@ -124,17 +129,20 @@ theorem collisionDifferenceEnergyOn_le_mul_of_kin_le
     simp [F, hp]
 
 
+/-- If `0 ≤ r`, then `(r ^ 2) ^ (γ / 2)` equals `r ^ γ`. -/
 private theorem sq_rpow_half (γ : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     (r ^ 2) ^ (γ / 2) = r ^ γ := by
   rw [← Real.rpow_natCast_mul hr]
   congr 1
   ring
 
+/-- If `∀ r ≥ 0, K.kin r = r ^ γ`, then `fun x : Z => K.kin (rel(x))` is measurable. -/
 private theorem measurable_kineticPower_on_collisions {K : CollisionKernel d} {γ : ℝ}
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) : Measurable fun x : Z => K.kin (rel(x)) := by
   simp_rw [hkin _ (norm_nonneg _)]
   fun_prop
 
+/-- `fun x : Z => (K.regularizedPower γ).kin (rel(x))` is measurable. -/
 private theorem measurable_regularizedPower_on_collisions (K : CollisionKernel d) (γ : ℝ) :
     Measurable fun x : Z => (K.regularizedPower γ).kin (rel(x)) := by
   change Measurable fun x : Z => (1 + rel(x) ^ 2) ^ (γ / 2)

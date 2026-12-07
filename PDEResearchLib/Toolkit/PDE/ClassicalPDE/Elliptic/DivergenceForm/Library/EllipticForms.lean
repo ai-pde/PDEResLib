@@ -84,24 +84,35 @@ section
 -- Adapted from reference `PDE/Methods/Galerkin/Parabolic/ParabolicOperator.lean` (selected declarations)
 open MeasureTheory ENNReal Filter Topology NNReal
 variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
+/-- The measurable principal, first-order, and zeroth-order spatial coefficients of the parabolic
+operator. -/
 structure ParabolicCoeffs (d : ℕ+) where
+  /-- The matrix of coefficients of the principal second-order part. -/
   a : Fin d → Fin d → (Fin d → ℝ) → ℝ
+  /-- The vector of first-order coefficients. -/
   b : Fin d → (Fin d → ℝ) → ℝ
+  /-- The zeroth-order potential coefficient. -/
   c : (Fin d → ℝ) → ℝ
   -- Coefficients are measurable (Evans assumes `L∞`); needed for the bilinear-form integrals
   -- to be honest (not Bochner junk) and to split/bound them.
+  /-- For every `i j`, `a i j` is measurable. -/
   aMeasurable : ∀ i j, Measurable (a i j)
+  /-- For every `i`, `b i` is measurable. -/
   bMeasurable : ∀ i, Measurable (b i)
+  /-- `c` is measurable. -/
   cMeasurable : Measurable c
 
 namespace ParabolicCoeffs
 variable (P : ParabolicCoeffs d)
+/-- All principal, first-order, and zeroth-order coefficients are bounded in absolute value by
+`M`. -/
 def IsBounded (M : ℝ) : Prop :=
   (∀ i j : Fin d, ∀ x, |P.a i j x| ≤ M) ∧
   (∀ i : Fin d, ∀ x, |P.b i x| ≤ M) ∧
   (∀ x, |P.c x| ≤ M)
 
 end ParabolicCoeffs
+/-- The integral bilinear form associated to the parabolic coefficients. -/
 noncomputable def parabilinform
     (P : ParabolicCoeffs d) (u v : H1U0 d U hU) : ℝ :=
   ∫ x,
@@ -345,6 +356,7 @@ lemma parabilinform_add_left {M : ℝ} (hP_bdd : P.IsBounded M) (u₁ u₂ v : H
       integral_add (parabilinform_integrand_integrable (P := P) hP_bdd u₁ v)
         (parabilinform_integrand_integrable (P := P) hP_bdd u₂ v)]
 
+/-- `parabilinform P (k • u) v` equals `k * parabilinform P u v`. -/
 lemma parabilinform_smul_left (k : ℝ) (u v : H1U0 d U hU) :
     parabilinform P (k • u) v = k * parabilinform P u v := by
   have partialU_smul : ∀ i, (fun x => partialU i (k • u) x)
@@ -367,6 +379,7 @@ lemma parabilinform_smul_left (k : ℝ) (u v : H1U0 d U hU) :
   unfold parabilinform
   rw [integral_congr_ae hae, integral_const_mul]
 
+/-- If `M` is bounded, then `parabilinform` preserves addition in the second argument. -/
 lemma parabilinform_add_right {M : ℝ} (hP_bdd : P.IsBounded M) (u v₁ v₂ : H1U0 d U hU) :
     parabilinform P u (v₁ + v₂) = parabilinform P u v₁ + parabilinform P u v₂ := by
   have partialU_add : ∀ j, (fun x => partialU j (v₁ + v₂) x)
@@ -393,6 +406,7 @@ lemma parabilinform_add_right {M : ℝ} (hP_bdd : P.IsBounded M) (u v₁ v₂ : 
       integral_add (parabilinform_integrand_integrable (P := P) hP_bdd u v₁)
         (parabilinform_integrand_integrable (P := P) hP_bdd u v₂)]
 
+/-- `parabilinform P u (k • v)` equals `k * parabilinform P u v`. -/
 lemma parabilinform_smul_right (k : ℝ) (u v : H1U0 d U hU) :
     parabilinform P u (k • v) = k * parabilinform P u v := by
   have partialU_smul : ∀ j, (fun x => partialU j (k • v) x)
@@ -473,12 +487,14 @@ variable {X : Type*}
 noncomputable def boundedRep (a : X → ℝ) (Λ : ℝ) : X → ℝ :=
   fun x => if |a x| ≤ Λ then a x else 0
 
+/-- If `a` is measurable, then `boundedRep a Λ` is measurable. -/
 theorem measurable_boundedRep [MeasurableSpace X] {a : X → ℝ} (ha : Measurable a) (Λ : ℝ) :
     Measurable (boundedRep a Λ) := by
   have habs : Measurable fun x => |a x| := by
     simpa only [Real.norm_eq_abs] using ha.norm
   exact Measurable.ite (measurableSet_le habs measurable_const) ha measurable_const
 
+/-- The absolute value of `boundedRep a Λ x` is bounded above by `max Λ 0`. -/
 theorem abs_boundedRep_le (a : X → ℝ) (Λ : ℝ) (x : X) : |boundedRep a Λ x| ≤ max Λ 0 := by
   unfold boundedRep
   split_ifs with h
@@ -514,6 +530,8 @@ noncomputable def dirichletCoeffs (a : Fin d → Fin d → (Fin d → ℝ) → �
   bMeasurable := fun _ => measurable_const
   cMeasurable := measurable_const
 
+/-- The Dirichlet coefficient package has bounded coefficients under the principal and lower-order
+bounds. -/
 theorem dirichletCoeffs_isBounded (a : Fin d → Fin d → (Fin d → ℝ) → ℝ)
     (ha : ∀ i j, Measurable (a i j)) (Λ : ℝ) :
     (dirichletCoeffs a ha Λ).IsBounded (max Λ 0) :=
@@ -586,13 +604,24 @@ dense in `H¹₀(U)`, eigenvalues `μₖ` positive with a uniform positive lower
 eigen-equation `B[φₖ, v] = μₖ (φₖ, v)_{L²}` for all `v ∈ H¹₀(U)` (i.e. `L φₖ = μₖ φₖ` weakly). -/
 structure DirichletEigenbasisH1 (a : Fin d → Fin d → (Fin d → ℝ) → ℝ) (U : Set (Fin d → ℝ))
     (hU : IsOpen U) where
+  /-- The Dirichlet eigenfunctions in the energy space. -/
   φ : ℕ → H1U0 d U hU
+  /-- The eigenvalues corresponding to the indexed Dirichlet eigenfunctions. -/
   μ : ℕ → ℝ
+  /-- The family `fun k => WkpU.toLp (φ k).val` is orthonormal over `ℝ`. -/
   orthonormal_L2 : Orthonormal ℝ (fun k => WkpU.toLp (φ k).val)
+  /-- `(Submodule.span ℝ (Set.range fun k => WkpU.toLp (φ k).val)).topologicalClosure` equals `⊤`.
+  -/
   dense_L2 : (Submodule.span ℝ (Set.range fun k => WkpU.toLp (φ k).val)).topologicalClosure = ⊤
+  /-- `(Submodule.span ℝ (Set.range φ)).topologicalClosure` equals `⊤`. -/
   dense_H1 : (Submodule.span ℝ (Set.range φ)).topologicalClosure = ⊤
+  /-- For every `k`, `μ k` is positive. -/
   pos : ∀ k, 0 < μ k
+  /-- There exists `β : ℝ` such that `β` is positive and for every `k`, `β` is bounded above by `μ
+  k`. -/
   exists_lowerBound : ∃ β : ℝ, 0 < β ∧ ∀ k, β ≤ μ k
+  /-- For every `k (v : H1U0 d U hU)`, `principalForm a (φ k) v` equals `μ k * ⟪WkpU.toLp (φ
+  k).val, WkpU.toLp v.val⟫_ℝ`. -/
   weakEigen : ∀ k (v : H1U0 d U hU),
     principalForm a (φ k) v = μ k * ⟪WkpU.toLp (φ k).val, WkpU.toLp v.val⟫_ℝ
 

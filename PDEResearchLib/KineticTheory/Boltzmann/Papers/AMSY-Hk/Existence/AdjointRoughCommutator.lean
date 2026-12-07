@@ -9,9 +9,13 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
 /-- The frozen Fourier coefficient in the common second-derivative weight. -/
@@ -20,6 +24,8 @@ def adjointFrozenCoeff {s γ k : ℝ} {m₀ : ℝ≥0}
     (p : Λ) : H s (k - 2 * (m₀ : ℝ) + γ / 2) 2 :=
   (spatialCollisionJetModes (γ := γ) hm₀ hs none none none G G G (p, 0)).1
 
+/-- The continuous inclusion of the adjoint velocity component into the weaker weighted velocity
+space. -/
 private def adjointFrozenVelocityInclusion (s γ k : ℝ) (m₀ : ℝ≥0) :
     H s (derivativeWeight m₀ (k + γ / 2) none) 2 →L[ℂ]
       H s (k - 2 * (m₀ : ℝ) + γ / 2) 2 :=
@@ -55,6 +61,7 @@ theorem adjointFrozenPhase_isReal {s γ k : ℝ} {m₀ : ℝ≥0}
   rw [hx]
   exact hReal
 
+/-- `phaseFourierCoeff s d n (A.compLpL 2 volume f)` equals `A (phaseFourierCoeff s w n f)`. -/
 private theorem phaseFourierCoeff_clm {s w d : ℝ} (A : H s w 2 →L[ℂ] H s d 2)
     (f : PhaseL2 s w) (n : Λ) :
     phaseFourierCoeff s d n (A.compLpL 2 volume f) = A (phaseFourierCoeff s w n f) := by
@@ -88,6 +95,8 @@ theorem phaseFourierCoeff_adjointFrozenPhase {s γ k : ℝ} {m₀ : ℝ≥0}
       WeightedJet.interpolatedDerivativeCoeff,
     WeightedBesselPotentialSpace.toDistribution_inclusionWeight, SpatialDerivative.symbol, one_smul]
 
+/-- On finitely supported Schwartz data the three collision slots are represented by the
+corresponding velocity modes and the Fourier differentiation symbol. -/
 private theorem spatialCollisionJetModes_smooth_slots {s γ k : ℝ} {m₀ : ℝ≥0}
     (hm₀ : 4 * s < (m₀ : ℝ)) (hs : 0 < s) (a b c : SpatialDerivative)
     (G U : WeightedJet s m₀ (k + γ / 2)) {P : Λ → S}
@@ -116,6 +125,7 @@ private theorem spatialCollisionJetModes_smooth_slots {s γ k : ℝ} {m₀ : ℝ
       WeightedBesselPotentialSpace.toDistribution_inclusionWeight, hU (p.1 + p.2),
       WeightedBesselPotentialSpace.toDistribution_ofSchwartz, map_smul]
 
+/-- `(WeightedBesselPotentialSpace.ofSchwartz (0 : S) : H s w 2)` vanishes. -/
 private theorem ofSchwartz_zero_coeff (s w : ℝ) :
     (WeightedBesselPotentialSpace.ofSchwartz (0 : S) : H s w 2) = 0 := by
   apply WeightedBesselPotentialSpace.toDistribution_injective

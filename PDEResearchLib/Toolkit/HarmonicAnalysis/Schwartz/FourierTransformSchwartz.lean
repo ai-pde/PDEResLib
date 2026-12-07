@@ -84,9 +84,11 @@ private theorem listDeriv_eq_migrated (L : List V) (f : 𝓢(V, E)) :
     change ∂_{v} (listDeriv L f) = ∂_{v} (_root_.Library.FourierSchwartz.listDeriv L f)
     rw [ih]
 
+/-- `listDeriv ([] : List V) f` equals `f`. -/
 @[simp] lemma listDeriv_nil (f : 𝓢(V, E)) : listDeriv ([] : List V) f = f :=
   _root_.Library.FourierSchwartz.listDeriv_nil f
 
+/-- `listDeriv (v :: L) f` equals `∂_{v} (listDeriv L f)`. -/
 @[simp] lemma listDeriv_cons (v : V) (L : List V) (f : 𝓢(V, E)) :
     listDeriv (v :: L) f = ∂_{v} (listDeriv L f) := by
   simpa only [listDeriv_eq_migrated] using _root_.Library.FourierSchwartz.listDeriv_cons v L f
@@ -103,8 +105,11 @@ def listMul : List V → 𝓢(V, E) → 𝓢(V, E)
   | [], f => f
   | v :: L, f => -(2 * π * Complex.I) • smulLeftCLM E (inner ℝ · v) (listMul L f)
 
+/-- `listMul ([] : List V) f` equals `f`. -/
 @[simp] lemma listMul_nil (f : 𝓢(V, E)) : listMul ([] : List V) f = f := rfl
 
+/-- `listMul (v :: L) f` equals `-(2 * π * Complex.I) • smulLeftCLM E (inner ℝ · v) (listMul L
+f)`. -/
 @[simp] lemma listMul_cons (v : V) (L : List V) (f : 𝓢(V, E)) :
     listMul (v :: L) f = -(2 * π * Complex.I) • smulLeftCLM E (inner ℝ · v) (listMul L f) := rfl
 
@@ -147,6 +152,7 @@ variable {d : ℕ}
 abbrev stdBasis (j : Fin d) : EuclideanSpace ℝ (Fin d) :=
   toolkit_unfold% (_root_.Wave.stdVec j)
 
+/-- `⟪ξ, stdBasis j⟫` equals `ξ j`. -/
 lemma inner_stdBasis (ξ : EuclideanSpace ℝ (Fin d)) (j : Fin d) : ⟪ξ, stdBasis j⟫ = ξ j :=
   _root_.Library.FourierSchwartz.inner_stdBasis ξ j
 
@@ -161,6 +167,7 @@ def scaleEquiv (c : ℝ) (hc : c ≠ 0) : V ≃L[ℝ] V :=
   toolkit_unfold% (_root_.Library.FourierSchwartz.scaleEquiv c hc)
 
 omit [MeasurableSpace V] [BorelSpace V] in
+/-- If `c ≠ 0`, then `scaleEquiv c hc x` equals `c • x`. -/
 @[simp] lemma scaleEquiv_apply (c : ℝ) (hc : c ≠ 0) (x : V) : scaleEquiv c hc x = c • x :=
   _root_.Library.FourierSchwartz.scaleEquiv_apply c hc x
 
@@ -211,8 +218,10 @@ section Heisenberg
 def conjMulCLM : ℂ →L[ℝ] ℂ →L[ℝ] ℂ :=
   (ContinuousLinearMap.mul ℝ ℂ).comp (Complex.conjCLE : ℂ →L[ℝ] ℂ)
 
+/-- `conjMulCLM z w` equals `conj z * w`. -/
 @[simp] lemma conjMulCLM_apply (z w : ℂ) : conjMulCLM z w = conj z * w := rfl
 
+/-- `fun x => conj (g x) * h x` is integrable. -/
 lemma integrable_conj_mul (g h : 𝓢(V, ℂ)) : Integrable (fun x => conj (g x) * h x) := by
   have := (bilinLeftCLM conjMulCLM h.hasTemperateGrowth g).integrable (μ := volume)
   refine this.congr (Filter.Eventually.of_forall fun x => ?_)
@@ -232,6 +241,7 @@ def coordMul (j : Fin d) (a : EuclideanSpace ℝ (Fin d)) (f : 𝓢(EuclideanSpa
     𝓢(EuclideanSpace ℝ (Fin d), ℂ) :=
   smulLeftCLM ℂ (fun x : EuclideanSpace ℝ (Fin d) => x j - a j) f
 
+/-- `coordMul j a f x` equals `((x j - a j : ℝ) : ℂ) * f x`. -/
 lemma coordMul_apply (j : Fin d) (a : EuclideanSpace ℝ (Fin d))
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℂ)) (x : EuclideanSpace ℝ (Fin d)) :
     coordMul j a f x = ((x j - a j : ℝ) : ℂ) * f x := by

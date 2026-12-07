@@ -13,7 +13,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Three-coordinate derivative multi-indices. -/
 local notation "A" => Fin 3 → ℕ
 
 /-- Sum of derivative L² norms on a finite family. The full family gives
@@ -28,10 +30,14 @@ abbrev spatialOrders (N : ℕ) : Finset A := MultiIndex.ofOrderLE 3 N
 /-- The derivative orders occurring in the H^{N−1} norm of the gradient. -/
 def spatialPositiveOrders (N : ℕ) : Finset A := (spatialOrders N).erase 0
 
+/-- `a` belongs to `spatialPositiveOrders N` if and only if `a` is nonzero and `order a` is
+bounded above by `N`. -/
 private theorem mem_spatialPositiveOrders {a : A} {N : ℕ} :
     a ∈ spatialPositiveOrders N ↔ a ≠ 0 ∧ order a ≤ N := by
   simp [spatialPositiveOrders, mem_ofOrderLE]
 
+/-- If `a ∈ S`, then the $L^2$ seminorm of `D a` for `volume` is bounded above by
+`spatialDerivativeSum S D`. -/
 private theorem derivativeSum_le_of_mem {S : Finset A} {D : A → V → ℝ} {a : A}
     (ha : a ∈ S) : eLpNorm (D a) 2 volume ≤ spatialDerivativeSum S D :=
   Finset.single_le_sum (f := fun b => eLpNorm (D b) 2 volume) (fun _ _ => bot_le) ha

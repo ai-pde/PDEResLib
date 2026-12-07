@@ -20,6 +20,8 @@ open PDEResLib (GelfandTriple)
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
+/-- An infinite-dimensional separable energy space admits a Galerkin basis for the Gelfand triple.
+-/
 theorem exists_basis (G : GelfandTriple V H) [TopologicalSpace.SeparableSpace V]
     (hV : ¬ FiniteDimensional ℝ V) : Nonempty (Basis G) := by
   -- a dense sequence and a linearly independent subfamily with the same span

@@ -206,11 +206,11 @@ theorem tendsto_eLpNorm_translate_sub {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hpt : p 
 
 end TranslationContinuity
 
-/-- -/
+/-- If `IsTranslationInvariant U k` and `x ∈ U`, then `x + Pi.single k t` belongs to `U`. -/
 theorem IsTranslationInvariant.mem (hinv : IsTranslationInvariant U k) {x : Fin d → ℝ}
     (hx : x ∈ U) (t : ℝ) : x + Pi.single k t ∈ U := (hinv t x).mpr hx
 
-/-- -/
+/-- `(fun x : Fin d → ℝ => x + a)` is a measurable embedding. -/
 theorem measurableEmbedding_add_single (a : Fin d → ℝ) :
     MeasurableEmbedding (fun x : Fin d → ℝ => x + a) :=
   (MeasurableEquiv.addRight a).measurableEmbedding
@@ -221,13 +221,15 @@ theorem IsTranslationInvariant.integral_comp (hinv : IsTranslationInvariant U k)
     ∫ x, F (x + Pi.single k t) ∂(μU d U) = ∫ x, F x ∂(μU d U) :=
   (hinv.measurePreserving hU t).integral_comp (measurableEmbedding_add_single _) F
 
-/-- -/
+/-- If `IsTranslationInvariant U k` and `U` is measurable, then `∫⁻ x, F (x + Pi.single k t) ∂(μU
+d U)` is the integral `∫⁻ x, F x ∂(μU d U)`. -/
 theorem IsTranslationInvariant.lintegral_comp (hinv : IsTranslationInvariant U k)
     (hU : MeasurableSet U) (t : ℝ) (F : (Fin d → ℝ) → ℝ≥0∞) :
     ∫⁻ x, F (x + Pi.single k t) ∂(μU d U) = ∫⁻ x, F x ∂(μU d U) :=
   (hinv.measurePreserving hU t).lintegral_comp_emb (measurableEmbedding_add_single _) F
 
-/-- -/
+/-- Assume `IsTranslationInvariant U k`, `U` is measurable, and `F` is integrable with respect to
+`μU d U`. Then `fun x => F (x + Pi.single k t)` is integrable with respect to `μU d U`. -/
 theorem IsTranslationInvariant.integrable_comp (hinv : IsTranslationInvariant U k)
     (hU : MeasurableSet U) (t : ℝ) {F : (Fin d → ℝ) → ℝ} (hF : Integrable F (μU d U)) :
     Integrable (fun x => F (x + Pi.single k t)) (μU d U) :=
@@ -261,12 +263,12 @@ theorem IsTranslationInvariant.diffQuot_mem_Cc_inftyU (hinv : IsTranslationInvar
   rw [h3]
   exact (Cc_inftyU d U).smul_mem _ h2
 
-/-- -/
+/-- `(Pi.single k a : Fin d → ℝ)` equals `a • (Pi.single k 1 : Fin d → ℝ)`. -/
 theorem single_eq_smul_single_one (a : ℝ) :
     (Pi.single k a : Fin d → ℝ) = a • (Pi.single k 1 : Fin d → ℝ) := by
   rw [← Pi.single_smul, smul_eq_mul, mul_one]
 
-/-- -/
+/-- `fun t : ℝ => x + Pi.single k (t * h)` is continuous. -/
 theorem continuous_add_single_mul (x : Fin d → ℝ) (h : ℝ) :
     Continuous fun t : ℝ => x + Pi.single k (t * h) := by
   have : (fun t : ℝ => x + Pi.single k (t * h)) =
@@ -317,7 +319,7 @@ theorem diffQuot_eq_integral_fderiv {φ : (Fin d → ℝ) → ℝ} (hφ : ContDi
 /-- Lebesgue measure on the unit interval `(0,1]` (a probability measure). -/
 noncomputable abbrev unitMeasure : Measure ℝ := volume.restrict (Ioc (0:ℝ) 1)
 
-/-- -/
+/-- `unitMeasure` has total mass one. -/
 instance : IsProbabilityMeasure unitMeasure :=
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ioc]; simp⟩
 
@@ -334,17 +336,17 @@ theorem continuous_shear (h : ℝ) :
   rw [this]
   exact continuous_fst.add ((continuous_snd.mul continuous_const).smul continuous_const)
 
-/-- -/
+/-- `fun p : (Fin d → ℝ) × ℝ => p.1 + Pi.single k (p.2 * h)` is measurable. -/
 theorem measurable_shear (h : ℝ) :
     Measurable fun p : (Fin d → ℝ) × ℝ => p.1 + Pi.single k (p.2 * h) :=
   (continuous_shear h).measurable
 
-/-- -/
+/-- `x + Pi.single k a + Pi.single k b` equals `x + Pi.single k (a + b)`. -/
 theorem add_single_add_single (x : Fin d → ℝ) (a b : ℝ) :
     x + Pi.single k a + Pi.single k b = x + Pi.single k (a + b) := by
   rw [add_assoc, Pi.single_add]
 
-/-- -/
+/-- Restricted spatial Lebesgue measure is s-finite. -/
 instance instSFinite_μU : SFinite (μU d U) := by unfold μU; infer_instance
 
 /-- **Tonelli for the shear**: `∫_U ∫₀¹ F(x + t h eₖ) dt dx = ∫_U F` on an invariant `U`. -/
@@ -368,17 +370,20 @@ theorem integrable_shear (hU : MeasurableSet U) (hinv : IsTranslationInvariant U
   rw [this]
   exact hasFiniteIntegral_iff_enorm.mp hwi.2
 
-/-- -/
+/-- If `w` is integrable with respect to `μU d U`, then `(fun p : (Fin d → ℝ) × ℝ => w p.1)` is
+integrable with respect to `(μU d U).prod unitMeasure`. -/
 theorem integrable_fst_prod_unit {w : (Fin d → ℝ) → ℝ} (hwi : Integrable w (μU d U)) :
     Integrable (fun p : (Fin d → ℝ) × ℝ => w p.1) ((μU d U).prod unitMeasure) :=
   (Integrable.comp_fst_iff (IsProbabilityMeasure.ne_zero unitMeasure)).mpr hwi
 
-/-- -/
+/-- For almost every `p` with respect to `(μU d U).prod unitMeasure`, `p.2` belongs to `Ioc (0:ℝ)
+1`. -/
 theorem ae_prod_snd_mem_Ioc :
     ∀ᵐ p ∂((μU d U).prod unitMeasure), p.2 ∈ Ioc (0:ℝ) 1 :=
   Measure.quasiMeasurePreserving_snd.ae (ae_restrict_mem measurableSet_Ioc)
 
-/-- -/
+/-- If `K` is measurable and `∀ x ∈ C, x + a ∈ K`, then `∫⁻ x in C, F (x + a)` is bounded above by
+`∫⁻ x in K, F x`. -/
 theorem lintegral_restrict_comp_add_le {F : (Fin d → ℝ) → ℝ≥0∞} {C K : Set (Fin d → ℝ)}
     (hK : MeasurableSet K) (a : Fin d → ℝ) (hCK : ∀ x ∈ C, x + a ∈ K) :
     ∫⁻ x in C, F (x + a) ≤ ∫⁻ x in K, F x := by
@@ -389,7 +394,8 @@ theorem lintegral_restrict_comp_add_le {F : (Fin d → ℝ) → ℝ≥0∞} {C K
       (measurableEmbedding_add_single a) F
   exact h1.trans h2.le
 
-/-- -/
+/-- If `c` is continuous and `c` has compact support, then there exists `M : ℝ` such that `M` is
+nonnegative and for every `x`, the absolute value of `c x` is bounded above by `M`. -/
 theorem exists_abs_le_of_hasCompactSupport' {c : (Fin d → ℝ) → ℝ} (hc : Continuous c)
     (hcs : HasCompactSupport c) : ∃ M : ℝ, 0 ≤ M ∧ ∀ x, |c x| ≤ M := by
   obtain ⟨M, hM⟩ := hcs.exists_bound_of_continuousOn hc.continuousOn
@@ -411,7 +417,9 @@ theorem integrable_mul_test {u : (Fin d → ℝ) → ℝ}
   exact h2.mono_measure Measure.restrict_le_self
 
 
-/-- -/
+/-- Assume `U` is open, `IsTranslationInvariant U k`, and `u` is locally integrable on `U` with
+respect to `volume`. Then `diffQuot h k u` is locally integrable on `U` with respect to `volume`.
+-/
 theorem locallyIntegrableOn_diffQuot (hU : IsOpen U) (hinv : IsTranslationInvariant U k)
     {u : (Fin d → ℝ) → ℝ} (hu : LocallyIntegrableOn u U volume) (h : ℝ) :
     LocallyIntegrableOn (diffQuot h k u) U volume := by
@@ -420,7 +428,9 @@ theorem locallyIntegrableOn_diffQuot (hU : IsOpen U) (hinv : IsTranslationInvari
   rw [this]
   exact ((locallyIntegrableOn_comp_add_single hU hinv hu h).sub hu).smul _
 
-/-- -/
+/-- Assume `U` is open, `IsTranslationInvariant U k`, `v` is strongly measurable, and `v` is
+locally integrable on `U` with respect to `volume`. Then `avgTranslate h k v` is locally
+integrable on `U` with respect to `volume`. -/
 theorem locallyIntegrableOn_avgTranslate (hU : IsOpen U) (hinv : IsTranslationInvariant U k)
     {v : (Fin d → ℝ) → ℝ} (hv : StronglyMeasurable v) (hvloc : LocallyIntegrableOn v U volume)
     (h : ℝ) : LocallyIntegrableOn (avgTranslate h k v) U volume := by

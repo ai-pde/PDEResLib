@@ -37,6 +37,8 @@ open PhaseCalc
 
 /-! ### `⟨·⟩` -/
 
+/-- If `0 ≤ a` and `0 ≤ b`, then `ENNReal.ofReal a * (ENNReal.ofReal b * ‖c‖ₑ) ^ 2` equals the
+nonnegative extended-real value of `a * (b * |c|) ^ 2`. -/
 theorem ofReal_mul_enorm_sq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (c : ℝ) :
     ENNReal.ofReal a * (ENNReal.ofReal b * ‖c‖ₑ) ^ 2 = ENNReal.ofReal (a * (b * |c|) ^ 2) := by
   rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hb, ← ENNReal.ofReal_pow
@@ -53,8 +55,10 @@ def psiLin : (Fin 3 → ℝ) →ₗ[ℝ] Vel 3 where
 /-- See `psiLin`. -/
 def psi : (Fin 3 → ℝ) →L[ℝ] Vel 3 := LinearMap.toContinuousLinearMap psiLin
 
+/-- `psi z` equals `WithLp.toLp 2 z`. -/
 theorem psi_apply (z : Fin 3 → ℝ) : psi z = WithLp.toLp 2 z := rfl
 
+/-- `psi` pushes `volume` forward to `volume`. -/
 theorem measurePreserving_psi : MeasurePreserving psi volume volume :=
   PiLp.volume_preserving_toLp (Fin 3)
 
@@ -110,6 +114,7 @@ theorem velSob {h : Vel 3 → ℝ} (hh : ContDiff ℝ ∞ h) (m : ℕ) (V : Vel 
   congr 1
   rw [mul_pow, sq_abs, ← pow_mul, mul_comm m 2]
 
+/-- `(∑ i ∈ s, a i ^ (1 / 2 : ℝ)) ^ 2` is bounded above by `s.card * ∑ i ∈ s, a i`. -/
 theorem sum_sqrt_sq_le {ι : Type*} (s : Finset ι) (a : ι → ℝ≥0∞) :
     (∑ i ∈ s, a i ^ (1 / 2 : ℝ)) ^ 2 ≤ s.card * ∑ i ∈ s, a i := by
   have h := ENNReal.inner_le_Lp_mul_Lq s (fun _ => (1 : ℝ≥0∞)) (fun i => a i ^ (1 / 2 : ℝ))

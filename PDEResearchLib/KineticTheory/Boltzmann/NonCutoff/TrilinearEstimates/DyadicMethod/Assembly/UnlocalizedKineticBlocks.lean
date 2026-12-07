@@ -15,6 +15,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- If `-(d : ℝ) < β`, then `fun v : Vel d => ((‖v‖ ^ β * χ.block k v : ℝ) : ℂ)` is integrable. -/
 private theorem integrable_rpow_mul_physical_block {d : ℕ} [NeZero d]
     (χ : Besov.Cutoff (Vel d)) (k : ℕ) {β : ℝ} (hβ : -(d : ℝ) < β) :
     Integrable fun v : Vel d => ((‖v‖ ^ β * χ.block k v : ℝ) : ℂ) := by
@@ -57,6 +58,8 @@ theorem integrable_physical_block_kinetic_moment {d : ℕ} [NeZero d]
   change g p.2 * J (p.1 - p.2) * H p.1 = g p.2 * H p.1 * J (p.1 - p.2)
   ring
 
+/-- There exists `M : ℝ` such that `M` is nonnegative and for every `(k : ℕ) (z : Vel d)`, the
+absolute value of `‖z‖ ^ β * χ.block (k + 1) z` is bounded above by `M * ((2 : ℝ) ^ k) ^ β`. -/
 private theorem exists_abs_rpow_mul_block_succ_le {d : ℕ} (χ : Besov.Cutoff (Vel d))
     (β : ℝ) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ (k : ℕ) (z : Vel d),
@@ -90,6 +93,8 @@ private theorem exists_abs_rpow_mul_block_succ_le {d : ℕ} (χ : Besov.Cutoff (
   change L ^ β * (4 ^ max β 0 * A) = 4 ^ max β 0 * (A * L ^ β)
   ac_rfl
 
+/-- A radial physical-space block with the prescribed support and pointwise bound gives a scalar
+radial profile with decay of order $2s$. -/
 private theorem exists_radial_physical_block
     (χ : Besov.Cutoff (Vel 3))
     (hχ : ∀ (A : Vel 3 ≃ₗᵢ[ℝ] Vel 3) v, χ (A v) = χ v) (γ : ℝ) (k : ℕ) :
@@ -119,6 +124,8 @@ private theorem exists_radial_physical_block
     rw [show -2 * s = -(2 * s) by ring, Real.rpow_neg hu.le, ← div_eq_mul_inv]
     exact (le_div_iff₀ (Real.rpow_pos_of_pos hu _)).2 (by simpa only [φ] using hb)
 
+/-- The physical-space block satisfies the hypotheses for passage from angular truncations to the
+signed weak collision pairing. -/
 private theorem physical_block_inputs {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : -3 < γ)
     (χ : Besov.Cutoff (Vel 3)) (k : ℕ)

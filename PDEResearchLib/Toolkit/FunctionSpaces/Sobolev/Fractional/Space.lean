@@ -151,6 +151,8 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
       map_add' := fun _ _ => rfl }
     (fun u v h => by cases u; cases v; exact congrArg toWspSpace (Subtype.ext h)) fun _ _ => rfl
 
+/-- The successive scalar actions of `R` and `𝕜` are compatible with scalar multiplication on
+`WspSpace μ Ω p s F`. -/
 instance instIsScalarTower {R 𝕜 : Type*} [NormedField R] [NormedField 𝕜] [NormedSpace R F]
     [NormedSpace 𝕜 F] [SMulCommClass ℝ R F] [SMulCommClass ℝ 𝕜 F] [SMul R 𝕜]
     [IsScalarTower R 𝕜 F] : IsScalarTower R 𝕜 (WspSpace μ Ω p s F) :=

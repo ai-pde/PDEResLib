@@ -11,7 +11,9 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 
 /-- AMUXY JFA 2012, Proposition 3.13, term C. Azimuthal cancellation
@@ -114,6 +116,8 @@ theorem exists_enorm_integral_angular_weightIncrement_le {s : ℝ} (C : ℝ≥0)
       add_le_add (mul_le_mul' le_self_add le_rfl) (mul_le_mul' le_add_self le_rfl)
     _ = _ := (mul_add _ _ _).symm
 
+/-- The far-field relative-velocity factor admits a Gaussian bound in `u` and a polynomial bound
+of order $\ell+\gamma$ in `v` when $\|v-u\|\geq 1$. -/
 private theorem exists_far_radial_gaussian_le (γ ℓ p a : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ v u : V, 1 ≤ ‖v - u‖ →
       ‖v - u‖ ^ γ * stdMaxwellian 3 u ^ ρ *

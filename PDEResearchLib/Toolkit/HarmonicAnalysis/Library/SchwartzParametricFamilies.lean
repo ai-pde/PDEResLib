@@ -51,6 +51,7 @@ open scoped FourierTransform ContDiff
 namespace ComplexGaussianSchwartz
 /-- `h_b(u) = exp(−b u)`, `u ∈ ℝ`. -/
 def expNeg (b : ℂ) (u : ℝ) : ℂ := Complex.exp (-b * u)
+/-- The derivative of `expNeg b` at `u` is `-b * Complex.exp (-b * u)`. -/
 theorem hasDerivAt_expNeg (b : ℂ) (u : ℝ) :
     HasDerivAt (expNeg b) (-b * Complex.exp (-b * u)) u := by
   have h1 : HasDerivAt (fun w : ℂ => Complex.exp (-b * w))
@@ -63,6 +64,8 @@ theorem hasDerivAt_expNeg (b : ℂ) (u : ℝ) :
   unfold expNeg
   convert h3 using 1
   ring
+/-- The derivative of order `n` of `expNeg b` is given pointwise by `fun u : ℝ => (-b) ^ n *
+Complex.exp (-b * u)`. -/
 theorem iteratedDeriv_expNeg (b : ℂ) (n : ℕ) :
     iteratedDeriv n (expNeg b) = fun u : ℝ => (-b) ^ n * Complex.exp (-b * u) := by
   induction n with
@@ -78,10 +81,13 @@ theorem iteratedDeriv_expNeg (b : ℂ) (n : ℕ) :
         fun u : ℝ => (-b) ^ n * expNeg b u := rfl
     rw [e, h.deriv]
     ring
+/-- `expNeg b` is smooth. -/
 theorem contDiff_expNeg (b : ℂ) : ContDiff ℝ ∞ (expNeg b) := by
   have h1 : ContDiff ℝ ∞ (fun u : ℝ => -b * (u : ℂ)) :=
     contDiff_const.mul Complex.ofRealCLM.contDiff
   exact ((Complex.contDiff_exp (𝕜 := ℂ)).restrict_scalars ℝ).comp h1
+/-- If `i ≤ n`, then the norm of `iteratedFDeriv ℝ i (expNeg b) u` is bounded above by `(1 + ‖b‖)
+^ n * Real.exp (-b.re * u)`. -/
 theorem norm_iteratedFDeriv_expNeg_le (b : ℂ) {n i : ℕ} (hi : i ≤ n) (u : ℝ) :
     ‖iteratedFDeriv ℝ i (expNeg b) u‖ ≤ (1 + ‖b‖) ^ n * Real.exp (-b.re * u) := by
   rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_expNeg]
@@ -92,6 +98,8 @@ theorem norm_iteratedFDeriv_expNeg_le (b : ℂ) {n i : ℕ} (hi : i ≤ n) (u : 
   gcongr
   calc ‖b‖ ^ i ≤ (1 + ‖b‖) ^ i := pow_le_pow_left₀ (norm_nonneg _) (by linarith) i
     _ ≤ (1 + ‖b‖) ^ n := pow_le_pow_right₀ (by linarith [norm_nonneg b]) hi
+/-- If `0 < β`, then `t ^ (2 * N) * Real.exp (-β * t ^ 2)` is bounded above by `N.factorial / β ^
+N`. -/
 theorem pow_mul_exp_neg_le {β : ℝ} (hβ : 0 < β) (N : ℕ) (t : ℝ) :
     t ^ (2 * N) * Real.exp (-β * t ^ 2) ≤ N.factorial / β ^ N := by
   have h := Real.pow_div_factorial_le_exp (β * t ^ 2) (by positivity) N
@@ -105,6 +113,8 @@ theorem pow_mul_exp_neg_le {β : ℝ} (hβ : 0 < β) (N : ℕ) (t : ℝ) :
     _ = N.factorial := by
         rw [neg_mul, Real.exp_neg, mul_comm (Real.exp _) _, mul_assoc,
           mul_inv_cancel₀ (Real.exp_pos _).ne', mul_one]
+/-- If `0 < β` and `0 ≤ t`, then `(1 + t) ^ N * Real.exp (-β * t ^ 2)` is bounded above by `2 ^ N
+* (1 + N.factorial / β ^ N)`. -/
 theorem one_add_pow_mul_exp_le {β : ℝ} (hβ : 0 < β) (N : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     (1 + t) ^ N * Real.exp (-β * t ^ 2) ≤ 2 ^ N * (1 + N.factorial / β ^ N) := by
   have h1 : (1 + t) ^ N ≤ 2 ^ N * (1 + t ^ (2 * N)) := by
@@ -131,12 +141,14 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 /-- The complex Gaussian `G_b(x) = exp(−b‖x‖²)`. -/
 def gaussianFn (b : ℂ) (x : V) : ℂ := Complex.exp (-b * ‖x‖ ^ 2)
 omit [InnerProductSpace ℝ V] in
+/-- `gaussianFn (V := V) b` equals `expNeg b ∘ (fun x : V => ‖x‖ ^ 2)`. -/
 theorem gaussianFn_eq_comp (b : ℂ) :
     gaussianFn (V := V) b = expNeg b ∘ (fun x : V => ‖x‖ ^ 2) := by
   funext x
   simp only [gaussianFn, expNeg, Function.comp_apply]
   push_cast
   rfl
+/-- `gaussianFn (V := V) b` is smooth. -/
 theorem contDiff_gaussianFn (b : ℂ) : ContDiff ℝ ∞ (gaussianFn (V := V) b) := by
   rw [gaussianFn_eq_comp]
   exact (contDiff_expNeg b).comp (contDiff_norm_sq ℝ)
@@ -190,6 +202,7 @@ def gaussianS (b : ℂ) (hb : 0 < b.re) : 𝓢(V, ℂ) where
   toFun := gaussianFn b
   smooth' := contDiff_gaussianFn b
   decay' := decay_gaussianFn b hb
+/-- If `0 < b.re`, then `gaussianS b hb x` equals `Complex.exp (-b * ‖x‖ ^ 2)`. -/
 @[simp] theorem gaussianS_apply (b : ℂ) (hb : 0 < b.re) (x : V) :
     gaussianS b hb x = Complex.exp (-b * ‖x‖ ^ 2) := rfl
 variable [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
@@ -302,6 +315,7 @@ open scoped SchwartzMap ContDiff
 namespace ExpFamily
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+/-- If `Λ.HasTemperateGrowth`, then `(fun ξ => Λ ξ v).HasTemperateGrowth`. -/
 theorem hasTemperateGrowth_clm_apply (Λ : E → P →L[ℝ] ℂ) (hΛ : Λ.HasTemperateGrowth) (v : P) :
     (fun ξ => Λ ξ v).HasTemperateGrowth := by
   have : (fun ξ => Λ ξ v) = (ContinuousLinearMap.apply ℝ ℂ v) ∘ Λ := by
@@ -343,6 +357,8 @@ open scoped SchwartzMap ContDiff BoundedContinuousFunction
 namespace SchwartzRef
 open SchwartzMap
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- The bounded continuous field obtained by multiplying the $n$th derivative of a Schwartz
+function by $1+‖y‖^K$. -/
 noncomputable def weightedJet (K n : ℕ) (ψ : 𝓢(E, ℂ)) : E →ᵇ (E [×n]→L[ℝ] ℂ) :=
   BoundedContinuousFunction.ofNormedAddCommGroup
     (fun y => (1 + ‖y‖ ^ K) • iteratedFDeriv ℝ n ψ y)
@@ -352,13 +368,17 @@ noncomputable def weightedJet (K n : ℕ) (ψ : 𝓢(E, ℂ)) : E →ᵇ (E [×n
     (fun y => by
       rw [norm_smul, Real.norm_of_nonneg (by positivity), add_mul, one_mul]
       exact add_le_add (norm_iteratedFDeriv_le_seminorm ℝ ψ n y) (le_seminorm ℝ K n ψ y))
+/-- `weightedJet K n ψ y` equals `(1 + ‖y‖ ^ K) • iteratedFDeriv ℝ n ψ y`. -/
 theorem weightedJet_apply (K n : ℕ) (ψ : 𝓢(E, ℂ)) (y : E) :
     weightedJet K n ψ y = (1 + ‖y‖ ^ K) • iteratedFDeriv ℝ n ψ y := rfl
+/-- The norm of `weightedJet K n ψ` is bounded above by `SchwartzMap.seminorm ℝ 0 n ψ +
+SchwartzMap.seminorm ℝ K n ψ`. -/
 theorem norm_weightedJet_le (K n : ℕ) (ψ : 𝓢(E, ℂ)) :
     ‖weightedJet K n ψ‖ ≤ SchwartzMap.seminorm ℝ 0 n ψ + SchwartzMap.seminorm ℝ K n ψ := by
   refine (BoundedContinuousFunction.norm_le (by positivity)).2 fun y => ?_
   rw [weightedJet_apply, norm_smul, Real.norm_of_nonneg (by positivity), add_mul, one_mul]
   exact add_le_add (norm_iteratedFDeriv_le_seminorm ℝ ψ n y) (le_seminorm ℝ K n ψ y)
+/-- `weightedJet K n` preserves addition. -/
 theorem weightedJet_add (K n : ℕ) (ψ₁ ψ₂ : 𝓢(E, ℂ)) :
     weightedJet K n (ψ₁ + ψ₂) = weightedJet K n ψ₁ + weightedJet K n ψ₂ := by
   ext y
@@ -366,6 +386,7 @@ theorem weightedJet_add (K n : ℕ) (ψ₁ ψ₂ : 𝓢(E, ℂ)) :
   have h : ⇑(ψ₁ + ψ₂) = ⇑ψ₁ + ⇑ψ₂ := rfl
   rw [h, iteratedFDeriv_add_apply ((ψ₁.smooth n).contDiffAt) ((ψ₂.smooth n).contDiffAt),
     smul_add]
+/-- `weightedJet K n` preserves scalar multiplication. -/
 theorem weightedJet_smul (K n : ℕ) (c : ℂ) (ψ : 𝓢(E, ℂ)) :
     weightedJet K n (c • ψ) = c • weightedJet K n ψ := by
   ext y
@@ -379,17 +400,22 @@ def SchwartzJetSpace (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (N :
   Π n : Fin (N + 1), (E →ᵇ (E [×(n : ℕ)]→L[ℝ] ℂ))
 namespace SchwartzJetSpace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- The normed additive group structure on `SchwartzJetSpace E N`. -/
 noncomputable instance instNormedAddCommGroup (N : ℕ) : NormedAddCommGroup (SchwartzJetSpace E N) :=
   Pi.normedAddCommGroup
+/-- The normed vector space structure over `ℂ` on `SchwartzJetSpace E N`. -/
 noncomputable instance instNormedSpace (N : ℕ) : NormedSpace ℂ (SchwartzJetSpace E N) :=
   Pi.normedSpace
+/-- `SchwartzJetSpace E N` is complete. -/
 instance instCompleteSpace (N : ℕ) : CompleteSpace (SchwartzJetSpace E N) := Pi.complete _
 /-- The `n`-th component. -/
 def component {N : ℕ} (w : SchwartzJetSpace E N) (n : Fin (N + 1)) : E →ᵇ (E [×(n : ℕ)]→L[ℝ] ℂ) :=
   w n
+/-- If `0 ≤ r` and `∀ n, ‖component w n‖ ≤ r`, then the norm of `w` is bounded above by `r`. -/
 theorem norm_le_of_component_le {N : ℕ} (w : SchwartzJetSpace E N) {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ n, ‖component w n‖ ≤ r) : ‖w‖ ≤ r :=
   (pi_norm_le_iff_of_nonneg (x := (w : Π n : Fin (N + 1), (E →ᵇ (E [×(n : ℕ)]→L[ℝ] ℂ)))) hr).2 h
+/-- If `∀ n, component w₁ n = component w₂ n`, then `w₁` equals `w₂`. -/
 @[ext] theorem ext' {N : ℕ} {w₁ w₂ : SchwartzJetSpace E N} (h : ∀ n, component w₁ n = component w₂ n) :
     w₁ = w₂ := funext h
 end SchwartzJetSpace
@@ -416,6 +442,7 @@ noncomputable def jetCLM (K N : ℕ) : 𝓢(E, ℂ) →L[ℂ] SchwartzJetSpace E
         have : (0 : ℝ) ≤ N := Nat.cast_nonneg N
         linarith
       nlinarith⟩
+/-- `SchwartzJetSpace.component (jetCLM K N ψ) n` equals `weightedJet K n ψ`. -/
 theorem jetCLM_apply (K N : ℕ) (ψ : 𝓢(E, ℂ)) (n : Fin (N + 1)) :
     SchwartzJetSpace.component (jetCLM K N ψ) n = weightedJet K n ψ := rfl
 end SchwartzRef
@@ -441,10 +468,14 @@ def SchwartzIntegrable (F : X → 𝓢(E, ℂ)) (μ : Measure X) : Prop :=
   Continuous F ∧
     ∀ k n : ℕ, ∃ g : X → ℝ, Integrable g μ ∧ ∀ x, SchwartzMap.seminorm ℝ k n (F x) ≤ g x
 variable {F : X → 𝓢(E, ℂ)}
+/-- If `SchwartzIntegrable F μ`, then the map `fun x => iteratedFDeriv ℝ n (F x) y` is continuous.
+-/
 theorem SchwartzIntegrable.continuous_iteratedFDeriv_apply (hF : SchwartzIntegrable F μ) (n : ℕ)
     (y : E) : Continuous fun x => iteratedFDeriv ℝ n (F x) y :=
   (iteratedFDerivEvalCLM n y).continuous.comp hF.1
 variable [OpensMeasurableSpace X] [SecondCountableTopology X]
+/-- If `SchwartzIntegrable F μ`, then `fun x => iteratedFDeriv ℝ n (F x) y` is integrable with
+respect to `μ`. -/
 theorem SchwartzIntegrable.integrable_iteratedFDeriv_apply (hF : SchwartzIntegrable F μ) (n : ℕ)
     (y : E) : Integrable (fun x => iteratedFDeriv ℝ n (F x) y) μ := by
   obtain ⟨g, hg, hgF⟩ := hF.2 0 n
@@ -551,6 +582,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 section Translation
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `(fun x : V => x - a)` is antilipschitz with constant `1`. -/
 theorem antilipschitzWith_sub_right (a : V) : AntilipschitzWith 1 (fun x : V => x - a) :=
   AntilipschitzWith.of_le_mul_dist fun x y => by
     rw [dist_sub_right]
@@ -561,8 +593,10 @@ def translateCLM (a : V) : 𝓢(V, E) →L[ℂ] 𝓢(V, E) :=
 /-- The translate `τ_a φ = φ(· − a)` of a Schwartz function. -/
 abbrev translate (a : V) (φ : 𝓢(V, E)) : 𝓢(V, E) := translateCLM a φ
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `translate a φ x` equals `φ (x - a)`. -/
 @[simp] theorem translate_apply (a : V) (φ : 𝓢(V, E)) (x : V) : translate a φ x = φ (x - a) := rfl
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `((translate a φ : 𝓢(V, E)) : V → E)` is given pointwise by `fun x => φ (x + -a)`. -/
 theorem coe_translate (a : V) (φ : 𝓢(V, E)) :
     ((translate a φ : 𝓢(V, E)) : V → E) = fun x => φ (x + -a) := by
   funext x
@@ -592,6 +626,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The reflection `φ(−·)` of a Schwartz function. -/
 abbrev reflect (φ : 𝓢(V, E)) : 𝓢(V, E) := reflectCLM φ
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `reflect φ x` equals `φ (-x)`. -/
 @[simp] theorem reflect_apply (φ : 𝓢(V, E)) (x : V) :
     reflect φ x = φ (-x) := rfl
 end TemperedConvolution

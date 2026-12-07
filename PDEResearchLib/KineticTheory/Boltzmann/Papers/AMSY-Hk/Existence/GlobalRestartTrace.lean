@@ -11,6 +11,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- `NormedSpace.inclusionInDoubleDual ℝ H` is surjective. -/
 private theorem surjective_inclusionInDoubleDual {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] :
     Function.Surjective (NormedSpace.inclusionInDoubleDual ℝ H) := by
@@ -26,6 +27,8 @@ private theorem surjective_inclusionInDoubleDual {H : Type*} [NormedAddCommGroup
   rw [show D x y = D y x by exact real_inner_comm _ _]
   exact h
 
+/-- Assume `A` is bounded, `A` is closed, and `A` is convex over `ℝ`. Then `toWeakSpace ℝ H '' A`
+is compact. -/
 private theorem isCompact_weakImage_of_bounded_closed_convex {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H]
     {A : Set H} (hb : Bornology.IsBounded A) (hc : IsClosed A) (hv : Convex ℝ A) :
@@ -42,6 +45,8 @@ private theorem isCompact_weakImage_of_bounded_closed_convex {H : Type*} [Normed
     (by rw [hSur.range_eq]; exact subset_univ _)
   rwa [← hv.toWeakSpace_closure ℝ, hc.closure_eq] at h
 
+/-- The almost-everywhere filter on a positive-length open interval remains nontrivial near its
+right endpoint from within the interval. -/
 private theorem ae_inf_nhdsWithin_endpoint_neBot {T : ℝ} (hT : 0 < T) :
     (ae (volume.restrict (Ioo 0 T)) ⊓ 𝓝[Ioo 0 T] T).NeBot := by
   rw [inf_neBot_iff]
@@ -71,6 +76,7 @@ private theorem ae_inf_nhdsWithin_endpoint_neBot {T : ℝ} (hT : 0 < T) :
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- `{f : WeightedJet 0 m₀ k | f.HasNonnegativeDensity}` is convex over `ℝ`. -/
 private theorem convex_hasNonnegativeDensity (m₀ : ℝ≥0) (k : ℝ) :
     Convex ℝ {f : WeightedJet 0 m₀ k | f.HasNonnegativeDensity} := by
   intro f hf g hg a b ha hb hab
@@ -115,6 +121,10 @@ private theorem convex_hasNonnegativeDensity (m₀ : ℝ≥0) (k : ℝ) :
     b * (stdMaxwellian 3 v + (velocityRepresentative (j g x) v).re) at hpos
   exact hpos.trans_eq (by linear_combination stdMaxwellian 3 v * hab)
 
+/-- Assume `A` is bounded, `A` is closed, `A` is convex over `ℝ`, and `∀ᶠ t in L, f t ∈ A`. Then
+there exists `z ∈ A` such that there exists `U : Ultrafilter α` such that `↑U` is bounded above by
+`L` and for every `E : H →L[ℝ] ℝ`, the map `fun t => E (f t)` converges to `E z` along `(↑U :
+Filter α)`. -/
 private theorem exists_weak_cluster_filter {H α : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {A : Set H}
     (hb : Bornology.IsBounded A) (hc : IsClosed A) (hv : Convex ℝ A)

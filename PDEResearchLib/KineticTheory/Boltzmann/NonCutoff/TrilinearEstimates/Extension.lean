@@ -18,11 +18,19 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- Real Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℝ)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule (Vel 3)`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule (Vel 3)
+/-- The linear embedding of real Schwartz velocity tests into the weighted Sobolev space. -/
 local notation "jH" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := Vel 3)
+/-- Local notation for `SchwartzMap.postcompCLM (E := Vel 3) Complex.ofRealCLM`. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := Vel 3) Complex.ofRealCLM
 
+/-- Assume `HasAngularTailBound K s C`, `0 ≤ s`, `s < 1`, `-3 < γ`, and `∀ r ≥ 0, K.kin r = r ^
+γ`. Then there exists `A : S →ₗ[ℝ] S →ₗ[ℝ] S →ₗ[ℝ] ℂ` such that for every `g h f`, `A g h f`
+equals `weakCollision K g h (cS f)`. -/
 private theorem exists_weakCollision_schwartz_trilinear
     {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (h : HasAngularTailBound K s C) (hs₀ : 0 ≤ s) (hs : s < 1)
@@ -48,9 +56,11 @@ private theorem exists_weakCollision_schwartz_trilinear
   dsimp only
   rw [hp _ (norm_nonneg _), hkin _ (norm_nonneg _)]
 
+/-- `(cS g v).im` vanishes. -/
 private theorem imag_cS (g : S) (v : Vel 3) : (cS g v).im = 0 := by
   simp [SchwartzMap.postcompCLM_apply]
 
+/-- The $L^{p}$ seminorm of `fun v => bracket v ^ w * g v` for `volume` is finite. -/
 private theorem eLpNorm_weighted_schwartz_ne_top (w : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (g : S) :
     eLpNorm (fun v => bracket v ^ w * g v) p volume ≠ ⊤ :=
   (MemLp.ae_eq (coeFn_weightedSchwartzToLp w p g)

@@ -25,6 +25,7 @@ namespace EllipticRegularity
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- The choice of `θ`: `0 < θ ≤ 1` and `(1 − θ/2)^{−γ} ≤ 1 + δ`. -/

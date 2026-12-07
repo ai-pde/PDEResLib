@@ -12,8 +12,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The Gaussian velocity space in dimension three. -/
 local notation "V" => GaussianVelocitySpace 3
 
+/-- Assume `S.IsBound 1 0`, `F` is integrable on `Ioo 0 T`, and `t ∈ Icc 0 T`. Then the map `fun r
+=> S (t - r) (F r)` is integrable between `0` and `t` with respect to `volume`. -/
 private theorem intervalIntegrable_modeForcing (S : C0Semigroup ℂ V) (hS : S.IsBound 1 0)
     {T t : ℝ} {F : ℝ → V} (hF : IntegrableOn F (Ioo 0 T)) (ht : t ∈ Icc 0 T) :
     IntervalIntegrable (fun r => S (t - r) (F r)) volume 0 t := by
@@ -33,6 +36,8 @@ private theorem intervalIntegrable_modeForcing (S : C0Semigroup ℂ V) (hS : S.I
   change S (max (t - r) 0) (F r) = _
   rw [max_eq_left (sub_nonneg.mpr hr'.2)]
 
+/-- Assume `S.IsBound 1 0`, `F` is integrable on `Ioo 0 T`, and `t ∈ Icc 0 T`. Then the norm of
+`S.mild 0 F t` is bounded above by `∫ r in Ioo 0 T, ‖F r‖`. -/
 private theorem norm_modeMild_zero_le (S : C0Semigroup ℂ V) (hS : S.IsBound 1 0)
     {T t : ℝ} {F : ℝ → V} (hF : IntegrableOn F (Ioo 0 T)) (ht : t ∈ Icc 0 T) :
     ‖S.mild 0 F t‖ ≤ ∫ r in Ioo 0 T, ‖F r‖ := by
@@ -48,6 +53,8 @@ private theorem norm_modeMild_zero_le (S : C0Semigroup ℂ V) (hS : S.IsBound 1 
   · exact setIntegral_mono_set hF.norm (ae_of_all _ fun _ => norm_nonneg _)
       (Filter.Eventually.of_forall (Ioo_subset_Ioo_right ht.2))
 
+/-- Assume `S.IsBound 1 0`, `F` is integrable on `Ioo 0 T`, `G` is integrable on `Ioo 0 T`, and `t
+∈ Icc 0 T`. Then `S.mild 0 (fun r => F r - G r) t` equals `S.mild 0 F t - S.mild 0 G t`. -/
 private theorem modeMild_zero_sub (S : C0Semigroup ℂ V) (hS : S.IsBound 1 0)
     {T t : ℝ} {F G : ℝ → V} (hF : IntegrableOn F (Ioo 0 T)) (hG : IntegrableOn G (Ioo 0 T))
     (ht : t ∈ Icc 0 T) :
@@ -56,6 +63,8 @@ private theorem modeMild_zero_sub (S : C0Semigroup ℂ V) (hS : S.IsBound 1 0)
   exact intervalIntegral.integral_sub (intervalIntegrable_modeForcing S hS hF ht)
     (intervalIntegrable_modeForcing S hS hG ht)
 
+/-- If `F` is integrable with respect to `μ` and `G` is integrable with respect to `μ`, then `(∫
+r, ‖F r - G r‖ ∂μ)` equals the norm of `hF.toL1 F - hG.toL1 G`. -/
 private theorem mode_forcing_ae_of_approximation {μ : Measure ℝ} {F G : ℝ → V}
     (hF : Integrable F μ) (hG : Integrable G μ) :
     (∫ r, ‖F r - G r‖ ∂μ) = ‖hF.toL1 F - hG.toL1 G‖ := by
@@ -68,6 +77,9 @@ private theorem mode_forcing_ae_of_approximation {μ : Measure ℝ} {F G : ℝ �
     (hF.coeFn_toL1.sub hG.coeFn_toL1)
   exact h.symm.mono fun _ he => congrArg enorm he
 
+/-- Assume `u` is integrable with respect to `μ`, `∀ j, Integrable (U j) μ`, `b` converges to `0`
+at infinity, and `∀ j, ∀ᵐ t ∂μ, ‖U j t - u t‖ ≤ b j`. Then `(fun j => ∫ t, L (U j t) ∂μ)`
+converges to `(∫ t, L (u t) ∂μ)` at infinity. -/
 private theorem tendsto_integral_clm_of_uniform_diff {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] {μ : Measure ℝ} [IsFiniteMeasure μ]
     (L : E →L[ℂ] ℂ) {u : ℝ → E} {U : ℕ → ℝ → E}
@@ -87,6 +99,8 @@ private theorem tendsto_integral_clm_of_uniform_diff {E : Type*}
       rfl
   · simpa only [mul_zero] using tendsto_const_nhds.mul (tendsto_const_nhds.mul hb)
 
+/-- If `vSeq` converges to `v` at infinity and `∀ j, (vSeq j : ℝ → E) =ᵐ[μ] f j`, then `(fun j =>
+∫ t, C (f j t) ∂μ)` converges to `(∫ t, C (v t) ∂μ)` at infinity. -/
 private theorem tendsto_integral_clm_of_lpTwo {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {μ : Measure ℝ}
     [IsFiniteMeasure μ] (C : E →L[ℂ] ℂ) {v : Lp E 2 μ} {vSeq : ℕ → Lp E 2 μ}
@@ -110,6 +124,8 @@ private theorem tendsto_integral_clm_of_lpTwo {E : Type*}
   rw [Function.comp_apply, hC]
   exact integral_congr_ae ((hf j).mono fun _ he => congrArg C he)
 
+/-- If `vSeq` converges to `v` at infinity and `∀ j, (vSeq j : ℝ → E) =ᵐ[μ] f j`, then `(fun j =>
+∫ t, C (f j t) ∂μ)` converges to `(∫ t, C (g t) ∂μ)` at infinity. -/
 private theorem tendsto_integral_clm_of_lpOne {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {μ : Measure ℝ}
     (C : E →L[ℂ] ℂ) {v : Lp E 1 μ} {vSeq : ℕ → Lp E 1 μ}
@@ -129,6 +145,9 @@ private theorem tendsto_integral_clm_of_lpOne {E : Type*}
   rw [Function.comp_apply, hC]
   exact integral_congr_ae ((hf j).mono fun _ he => congrArg C he)
 
+/-- Assume `F` is integrable with respect to `μ`, `u` is almost everywhere strongly measurable
+with respect to `μ`, and `∀ᵐ t ∂μ, ‖u t‖ ≤ A`. Then `fun t => RCLike.re ⟪F t, u t⟫_ℂ` is
+integrable with respect to `μ`. -/
 private theorem integrable_modePower {μ : Measure ℝ} {F u : ℝ → V}
     (hF : Integrable F μ) (hu : AEStronglyMeasurable u μ)
     {A : ℝ} (hb : ∀ᵐ t ∂μ, ‖u t‖ ≤ A) :
@@ -137,6 +156,8 @@ private theorem integrable_modePower {μ : Measure ℝ} {F u : ℝ → V}
   exact hb.mono fun t ht => (RCLike.abs_re_le_norm _).trans
     ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left ht (norm_nonneg _)))
 
+/-- Convergence of the force and solution approximants gives convergence of their integrated real
+energy pairings. -/
 private theorem tendsto_integral_modePower {μ : Measure ℝ} {F u : ℝ → V}
     {Fm U : ℕ → ℝ → V} (hF : Integrable F μ) (hFm : ∀ j, Integrable (Fm j) μ)
     (hu : AEStronglyMeasurable u μ) (hU : ∀ j, AEStronglyMeasurable (U j) μ)
@@ -186,6 +207,8 @@ private theorem tendsto_integral_modePower {μ : Measure ℝ} {F u : ℝ → V}
       simp only [Pi.sub_apply, mode_forcing_ae_of_approximation (hFm j) hF]
   · simpa only [mul_zero, zero_mul, add_zero] using (hN.mul hb).add (hd.mul tendsto_const_nhds)
 
+/-- For zero initial data, half the terminal mode energy plus the squared $L^2$ dissipation equals
+the time-integrated work of the forcing. -/
 private theorem modeEnergy_eq_Lp_norm {K : CollisionKernel 3}
     (S : C0Semigroup ℂ V) {T : ℝ} (hT : 0 < T) (F : ℝ → V)
     (g : ℝ → Lp ℂ 2 K.collisionMeasure)
@@ -427,6 +450,9 @@ theorem exists_mild_collisionDifference_of_integrable {K : CollisionKernel 3} {s
 
 set_option maxHeartbeats 850000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- If `F` is continuously differentiable and `0 ≤ T`, then for every `t ∈ Icc 0 T`, `Real.exp
+(lam * t) • S.mild 0 F t` equals `S.mild 0 (fun r => Real.exp (lam * r) • (F r + lam • S.mild 0 F
+r)) t`. -/
 private theorem modeMild_exp_smul_smooth (S : C0Semigroup ℂ V) (lam : ℝ)
     {F : ℝ → V} (hF : ContDiff ℝ 1 F) {T : ℝ} (hT : 0 ≤ T) :
     ∀ t ∈ Icc 0 T, Real.exp (lam * t) • S.mild 0 F t =

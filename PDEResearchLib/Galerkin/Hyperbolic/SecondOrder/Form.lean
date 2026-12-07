@@ -31,12 +31,22 @@ symmetric, Lipschitz in `t` and satisfies the Gårding inequality; `a₁` is mea
 bounded by `M ‖u‖_V ‖ιv‖_H`. -/
 structure SecondOrderForm (G : GelfandTriple V H) (a₀ a₁ : ℝ → V →L[ℝ] V →L[ℝ] ℝ)
     (M K θ γ : ℝ) : Prop where
+  /-- The principal bilinear form is uniformly bounded on the energy space. -/
   bound₀ : ∀ t u v, |a₀ t u v| ≤ M * ‖u‖ * ‖v‖
+  /-- The principal bilinear form is symmetric at every time. -/
   symm₀ : ∀ t u v, a₀ t u v = a₀ t v u
+  /-- The principal form is Lipschitz in time with constant `K` times the product of the input
+  norms. -/
   lipschitz₀ : ∀ s t u v, |a₀ t u v - a₀ s u v| ≤ K * |t - s| * ‖u‖ * ‖v‖
+  /-- The principal form controls the squared energy norm up to a multiple of the squared
+  pivot-space norm. -/
   garding : ∀ t v, θ * ‖v‖ ^ 2 - γ * ‖G.ι v‖ ^ 2 ≤ a₀ t v v
+  /-- The coefficient of the energy norm in the Gårding inequality is positive. -/
   θ_pos : 0 < θ
+  /-- Evaluating the lower-order form at fixed vectors gives a measurable function of time. -/
   meas₁ : ∀ u v, Measurable fun t => a₁ t u v
+  /-- The lower-order form is bounded by the energy norm of its first argument and the pivot norm
+  of its second argument, with constant `M`. -/
   bound₁ : ∀ t u v, |a₁ t u v| ≤ M * ‖u‖ * ‖G.ι v‖
 
 /-- `C²` time test functions vanishing on `[T, ∞)`. -/

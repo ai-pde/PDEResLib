@@ -64,6 +64,7 @@ def torusModeCoeff (n : ι → ℤ) :
 
 variable {H}
 
+/-- `torusModeCoeff H n f` equals `UnitAddTorus.mFourierCoeff (⇑f) n`. -/
 theorem torusModeCoeff_apply (n : ι → ℤ) (f : Lp H 2 (volume : Measure (UnitAddTorus ι))) :
     torusModeCoeff H n f = UnitAddTorus.mFourierCoeff (⇑f) n :=
   UnitAddTorus.isHilbertSum_mFourierModeLp_linearIsometryEquiv_apply f n
@@ -73,6 +74,8 @@ theorem hasSum_sq_norm_torusModeCoeff (f : Lp H 2 (volume : Measure (UnitAddToru
     HasSum (fun n => ‖torusModeCoeff H n f‖ ^ 2) (‖f‖ ^ 2) := by
   simpa only [torusModeCoeff_apply] using UnitAddTorus.hasSum_sq_norm_mFourierCoeff f
 
+/-- `fun (f : Lp H 2 (volume : Measure (UnitAddTorus ι))) n => torusModeCoeff H n f` is injective.
+-/
 theorem torusModeCoeff_injective :
     Function.Injective (fun (f : Lp H 2 (volume : Measure (UnitAddTorus ι))) n =>
       torusModeCoeff H n f) := by

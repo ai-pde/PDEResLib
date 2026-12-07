@@ -11,6 +11,9 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 variable {d : ℕ}
 
+/-- If `0 ≤ r` and `θ ∈ Ioc 0 (Real.pi / 2)`, then `cancellationIntegrand d (fun r t => r ^ γ * b
+t) r θ` equals `(r ^ γ * (Real.cos (θ / 2) ^ (-(γ + d)) - 1)) * (Real.sin θ ^ (d - 2) * b
+(Real.cos θ))`. -/
 private theorem cancellationIntegrand_power_eq (γ : ℝ) (b : ℝ → ℝ)
     {r θ : ℝ} (hr : 0 ≤ r) (hθ : θ ∈ Ioc 0 (Real.pi / 2)) :
     cancellationIntegrand d (fun r t => r ^ γ * b t) r θ =

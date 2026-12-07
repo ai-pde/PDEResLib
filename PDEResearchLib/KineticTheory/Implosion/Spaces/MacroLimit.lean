@@ -88,6 +88,9 @@ theorem tendsto_iteratedFDeriv_of_dirConv {fN : ℕ → Vel 3 → F} {f : Vel 3 
   simp only [Finset.sum_const_zero, mul_zero] at hs
   exact squeeze_zero (fun N => norm_nonneg _) (fun N => norm_le_sum_basis_jg b _) hs
 
+/-- Assume `∀ N, ContDiff ℝ ∞ (fN N)`, `f` is smooth, and `fN` converges pointwise to `f` together
+with all iterated directional derivatives. Then `fun N X => L (fN N X)` converges pointwise to the
+map `fun X => L (f X)` together with all iterated directional derivatives. -/
 theorem DirConv.clm {fN : ℕ → Vel 3 → F} {f : Vel 3 → F} (hN : ∀ N, ContDiff ℝ ∞ (fN N))
     (hf : ContDiff ℝ ∞ f) (h : DirConv fN f) (L : F →L[ℝ] G) :
     DirConv (fun N X => L (fN N X)) (fun X => L (f X)) := by
@@ -108,6 +111,7 @@ theorem DirConv.fderiv_apply {fN : ℕ → Vel 3 → F} {f : Vel 3 → F} (hN : 
       (hf.differentiable_iteratedFDeriv (mod_cast WithTop.coe_lt_top _) _)]
   exact h _ _ X
 
+/-- Pointwise convergence with all directional derivatives is preserved under subtraction. -/
 theorem DirConv.sub {fN gN : ℕ → Vel 3 → F} {f g : Vel 3 → F} (hfN : ∀ N, ContDiff ℝ ∞ (fN N))
     (hgN : ∀ N, ContDiff ℝ ∞ (gN N)) (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     (h1 : DirConv fN f) (h2 : DirConv gN g) :
@@ -123,6 +127,10 @@ theorem DirConv.sub {fN gN : ℕ → Vel 3 → F} {f g : Vel 3 → F} (hfN : ∀
   simp_rw [e _ _ (hfN _) (hgN _), e _ _ hf hg]
   exact (h1 k v X).sub (h2 k v X)
 
+/-- Assume `∀ N, ContDiff ℝ ∞ (fN N)`, `f` is smooth, and `fN` converges pointwise to `f` together
+with all iterated directional derivatives. Then the map `fun N => lapIter k (fN N)` converges
+pointwise to the iterated Laplacian of `f` at order `k` together with all iterated directional
+derivatives. -/
 theorem DirConv.lap_iter {fN : ℕ → Vel 3 → F} {f : Vel 3 → F} (hN : ∀ N, ContDiff ℝ ∞ (fN N))
     (hf : ContDiff ℝ ∞ f) (h : DirConv fN f) (k : ℕ) :
     DirConv (fun N => lapIter k (fN N)) (lapIter k f) := by
@@ -143,6 +151,9 @@ theorem DirConv.wc {WN : ℕ → MacroField} {W : MacroField} (hN : ∀ N, ContD
     DirConv (fun N => Background.FMAux.wc (WN N) i) (Background.FMAux.wc W i) :=
   h.clm hN hW (Background.FMAux.fmL i)
 
+/-- Assume `∀ N, ContDiff ℝ ∞ (WN N)`, `W` is smooth, and `WN` converges pointwise to `W` together
+with all iterated directional derivatives. Then the map `fun N => macroPair id id (WN N) (WN N) X`
+converges to `macroPair id id W W X` at infinity. -/
 theorem tendsto_macroPair_ml {WN : ℕ → MacroField} {W : MacroField}
     (hN : ∀ N, ContDiff ℝ ∞ (WN N)) (hW : ContDiff ℝ ∞ W) (h : DirConv WN W) (X : Vel 3) :
     Tendsto (fun N => macroPair id id (WN N) (WN N) X) atTop (𝓝 (macroPair id id W W X)) := by
@@ -150,6 +161,9 @@ theorem tendsto_macroPair_ml {WN : ℕ → MacroField} {W : MacroField}
   refine ((tendsto_finsetSum _ fun i _ => ?_).const_mul _)
   exact ((h.wc hN hW i).tendsto X).pow 2
 
+/-- Assume `∀ N, ContDiff ℝ ∞ (WN N)`, `W` is smooth, and `WN` converges pointwise to `W` together
+with all iterated directional derivatives. Then the map `fun N => topPair n (WN N) (WN N) X`
+converges to `topPair n W W X` at infinity. -/
 theorem tendsto_topPair_ml {WN : ℕ → MacroField} {W : MacroField}
     (hN : ∀ N, ContDiff ℝ ∞ (WN N)) (hW : ContDiff ℝ ∞ W) (h : DirConv WN W) (n : ℕ)
     (X : Vel 3) :

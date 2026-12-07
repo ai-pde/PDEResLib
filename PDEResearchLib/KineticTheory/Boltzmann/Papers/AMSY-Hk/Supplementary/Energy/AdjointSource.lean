@@ -14,11 +14,16 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
+/-- The norm of `∫ x, Q (u x) (v x) ∂ν` is bounded above by `‖Q‖ * ‖u‖ * ‖v‖`. -/
 private theorem norm_integral_L2_pairing_le {X : Type*} [MeasurableSpace X] {ν : Measure X}
     (Q : L →L[ℝ] L →L[ℝ] ℂ) (u v : Lp L 2 ν) :
     ‖∫ x, Q (u x) (v x) ∂ν‖ ≤ ‖Q‖ * ‖u‖ * ‖v‖ := by
@@ -62,6 +67,7 @@ theorem exists_adjoint_Maxwellian_source_le {K : CollisionKernel 3}
   have hi := memLp_one_iff_integrable.mp (Q.memLp_of_bilin 1 (Lp.memLp u) (Lp.memLp v))
   exact ⟨hi.congr he, (by rw [← integral_congr_ae he]; exact norm_integral_L2_pairing_le Q u v)⟩
 
+/-- Local notation for `fun w => WeightedBesselPotentialSpace V ℂ 0 w 2`. -/
 local notation "H₀" => fun w => WeightedBesselPotentialSpace V ℂ 0 w 2
 
 /-- The source estimate in the order-zero weighted Bessel representation

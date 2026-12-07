@@ -9,8 +9,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace (Vel 3) ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace (Vel 3) ℂ
 
 set_option synthInstance.maxHeartbeats 150000 in
@@ -22,6 +25,8 @@ def adjointTimeTestJet {ι : Type*} (s : ℝ) (m₀ : ℝ≥0) (k : ℝ)
   ∑ i ∈ A, (η i t : ℂ) • WeightedJet.singleSpatialMode (s := s) (m₀ := m₀) (k := k) (n i)
     (WeightedBesselPotentialSpace.ofSchwartz (φ i))
 
+/-- `(WeightedBesselPotentialSpace.ofSchwartz (∑ i ∈ A, c i • φ i) : H s w 2)` expands as the sum
+`∑ i ∈ A, c i • WeightedBesselPotentialSpace.ofSchwartz (φ i)`. -/
 private theorem ofSchwartz_sum_smul {s w : ℝ} {ι : Type*} (A : Finset ι)
     (c : ι → ℂ) (φ : ι → S) :
     (WeightedBesselPotentialSpace.ofSchwartz (∑ i ∈ A, c i • φ i) : H s w 2) =
@@ -52,6 +57,8 @@ theorem phaseFourierCoeff_adjointTimeTestJet {ι : Type*} (s : ℝ) (m₀ : ℝ�
   intro i _
   split_ifs <;> simp
 
+/-- If `∀ i ∈ A, HasDerivAt (η i) (η' i) t`, then the derivative of `(fun τ => ∑ i ∈ A, η i τ • u
+i)` at `t` is `(∑ i ∈ A, η' i • u i)`. -/
 private theorem hasDerivAt_finset_real_smul {ι E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {t : ℝ} (A : Finset ι) (η : ι → ℝ → ℝ) (η' : ι → ℝ) (u : ι → E)
     (hη : ∀ i ∈ A, HasDerivAt (η i) (η' i) t) :

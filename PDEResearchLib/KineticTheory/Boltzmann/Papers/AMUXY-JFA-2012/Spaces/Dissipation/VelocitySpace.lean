@@ -11,19 +11,25 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
 
 /-- The velocity collision vector is a slice of the Phase 1 collision vector. -/
 def velocityCollisionVector (f : V → ℝ) (z : Z) : WithLp 2 (ℝ × ℝ) :=
   phaseCollisionVector (f ∘ Prod.snd) (0, z)
 
+/-- If `f` is measurable, then `velocityCollisionVector f` is measurable. -/
 theorem measurable_velocityCollisionVector {f : V → ℝ} (h : Measurable f) :
     Measurable (velocityCollisionVector f) :=
   (measurable_phaseCollisionVector (h.comp measurable_snd)).comp
     (measurable_const.prodMk measurable_id)
 
+/-- `velocityCollisionVector f` agrees with `velocityCollisionVector g` almost everywhere with
+respect to `K.collisionMeasure`. -/
 theorem velocityCollisionVector_congr_ae (K : CollisionKernel 3) {f g : V → ℝ}
     (h : f =ᵐ[volume] g) : velocityCollisionVector f =ᵐ[K.collisionMeasure]
       velocityCollisionVector g := by
@@ -31,11 +37,14 @@ theorem velocityCollisionVector_congr_ae (K : CollisionKernel 3) {f g : V → �
   simp only [velocityCollisionVector, phaseCollisionVector, Function.comp_apply,
     hz.1, hz.2.1, hz.2.2]
 
+/-- `velocityCollisionVector (r • f) z` equals `r • velocityCollisionVector f z`. -/
 private theorem velocityCollisionVector_smul (r : ℝ) (f : V → ℝ) (z : Z) :
     velocityCollisionVector (r • f) z = r • velocityCollisionVector f z := by
   apply WithLp.ofLp_injective
   apply Prod.ext <;> simp [velocityCollisionVector, phaseCollisionVector, smul_eq_mul] <;> ring
 
+/-- If `f` is measurable, then `nonIsotropicEnergy K f` equals `eLpNorm (velocityCollisionVector
+f) 2 K.collisionMeasure ^ 2`. -/
 theorem nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq (K : CollisionKernel 3)
     {f : V → ℝ} (hf : Measurable f) :
     nonIsotropicEnergy K f = eLpNorm (velocityCollisionVector f) 2 K.collisionMeasure ^ 2 := by
@@ -84,9 +93,12 @@ variable {K : CollisionKernel 3}
 /-- The ordinary (L^2) coordinate of a velocity dissipation vector. -/
 def toL2 (u : VelocityDissipationSpace K) : L := u.1.fst
 
+/-- `(u.toL2 : V → ℝ)` is measurable. -/
 theorem measurable_toL2 (u : VelocityDissipationSpace K) : Measurable (u.toL2 : V → ℝ) :=
   (Lp.stronglyMeasurable u.toL2).measurable
 
+/-- `nonIsotropicEnergy K (u.toL2 : V → ℝ) ^ (1 / 2 : ℝ)` equals the extended norm of `u.1.snd`.
+-/
 theorem collisionRoot_eq (u : VelocityDissipationSpace K) :
     nonIsotropicEnergy K (u.toL2 : V → ℝ) ^ (1 / 2 : ℝ) = ‖u.1.snd‖ₑ := by
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K u.measurable_toL2,
@@ -95,6 +107,7 @@ theorem collisionRoot_eq (u : VelocityDissipationSpace K) :
   rw [Lp.enorm_def, eLpNorm_congr_ae u.2]
   rfl
 
+/-- `nonIsotropicEnergy K (u.toL2 : V → ℝ)` is finite. -/
 theorem finite_dissipation (u : VelocityDissipationSpace K) :
     nonIsotropicEnergy K (u.toL2 : V → ℝ) ≠ ⊤ := by
   intro h

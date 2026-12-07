@@ -22,8 +22,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
 
 /-- The base measure `dv dv⋆ dσ` of the collision integrals. -/
@@ -32,12 +35,14 @@ abbrev collisionBase : Measure Z := ((volume : Measure V).prod volume).prod (sph
 /-- `cos θ = ⟪v - v⋆, σ⟫ / |v - v⋆|` at a collision point. -/
 def collisionCos (x : Z) : ℝ := ⟪x.1.1 - x.1.2, (x.2 : V)⟫ / ‖x.1.1 - x.1.2‖
 
+/-- `collisionCos` is measurable. -/
 theorem measurable_collisionCos : Measurable collisionCos := by
   unfold collisionCos; fun_prop
 
 /-- `|u|^γ` at a collision point, `u = v - v⋆`. -/
 def collisionSpeedPow (γ : ℝ) (x : Z) : ℝ := ‖x.1.1 - x.1.2‖ ^ γ
 
+/-- `collisionSpeedPow γ` is measurable. -/
 theorem measurable_collisionSpeedPow (γ : ℝ) : Measurable (collisionSpeedPow γ) := by
   unfold collisionSpeedPow; fun_prop
 
@@ -45,6 +50,8 @@ theorem measurable_collisionSpeedPow (γ : ℝ) : Measurable (collisionSpeedPow 
 def angularIntegral (b : ℝ → ℝ≥0∞) : ℝ≥0∞ :=
   ENNReal.ofReal (2 * Real.pi) * ∫⁻ t in Ioo (-1 : ℝ) 1, b t
 
+/-- If `v ≠ w` and `b` is measurable, then `∫⁻ σ : S, b (⟪v - w, (σ : V)⟫ / ‖v - w‖)
+∂sphereMeasure 3` equals `angularIntegral b`. -/
 private theorem lintegral_sphere_comp_inner_div_norm {v w : V} (h : v ≠ w) {b : ℝ → ℝ≥0∞}
     (hb : Measurable b) :
     ∫⁻ σ : S, b (⟪v - w, (σ : V)⟫ / ‖v - w‖) ∂sphereMeasure 3 = angularIntegral b := by

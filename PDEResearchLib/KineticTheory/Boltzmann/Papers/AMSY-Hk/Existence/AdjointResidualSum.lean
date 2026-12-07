@@ -13,10 +13,14 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- The velocity distribution of the zeroth component of `f` at spatial frequency `n`. -/
 def separatedMomentOnTest {m₀ : ℝ≥0} {k : ℝ}
     (f : WeightedJet 0 m₀ k) (n : Λ) : S →L[ℂ] ℂ :=
   (phaseFourierCoeff 0 (derivativeWeight m₀ k none) n (f.component none)).toDistribution
@@ -26,6 +30,7 @@ def transportTestOnSchwartz (n : Λ) : S →L[ℂ] S :=
   ∑ i : Fin 3, (-2 * (Real.pi : ℂ) * Complex.I * (n i : ℂ)) •
     SchwartzMap.smulLeftCLM ℂ (fun v : V => ((v i - (0 : V) i : ℝ) : ℂ))
 
+/-- `transportTestOnSchwartz n φ` equals `transportTest n φ`. -/
 theorem transportTestOnSchwartz_apply (n : Λ) (φ : S) :
     transportTestOnSchwartz n φ = transportTest n φ := by
   simp only [transportTestOnSchwartz, transportTest, sum_apply, smul_apply]
@@ -37,6 +42,7 @@ theorem transportTestOnSchwartz_apply (n : Λ) (φ : S) :
     Complex.ofRealCLM.hasTemperateGrowth.comp (FourierSchwartz.hasTemperateGrowth_coord_sub i 0)
   rw [SchwartzMap.smulLeftCLM_apply_apply h, FourierSchwartz.coordMul_apply, smul_eq_mul]
 
+/-- The frozen collision moment at one spatial frequency, linear in the Schwartz test. -/
 private def frozenCollisionOnTest {K : CollisionKernel 3} {s γ k : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin) (hs : s < 1)
     (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -45,6 +51,9 @@ private def frozenCollisionOnTest {K : CollisionKernel 3} {s γ k : ℝ} {B m₀
   collisionMomentPhaseTestₗ hK hk hs hγ hγ₁ hkin hw n
     (g.component none + maxwellianPhase _) (f.component none)
 
+/-- Assume `HasAngularTailBound K s B`, `K.kin` is measurable, `s < 1`, `0 ≤ γ`, `γ ≤ 1`, `∀ r ≥
+0, K.kin r = r ^ γ`, and `9 / 2 < derivativeWeight m₀ k none`. Then `frozenCollisionOnTest hK hk
+hs hγ hγ₁ hkin hw g f n φ` equals `collisionMoment K n φ g.density f.perturbation`. -/
 private theorem frozenCollisionOnTest_apply {K : CollisionKernel 3} {s γ k : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin) (hs : s < 1)
     (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -59,6 +68,7 @@ def frozenSpatialResidual (K : CollisionKernel 3) {m₀ : ℝ≥0} {k : ℝ} (κ
   f.moment n (transportTest n φ) + collisionMoment K n φ g.density f.perturbation -
     2 * (κ : ℂ) * f.moment n (viscosityTest m₀ lam φ)
 
+/-- The frozen spatial residual at one Fourier mode as a linear functional on velocity tests. -/
 def frozenSpatialResidualₗ {K : CollisionKernel 3}
     {s γ k κ lam : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hk : Measurable K.kin) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
@@ -69,6 +79,10 @@ def frozenSpatialResidualₗ {K : CollisionKernel 3}
     frozenCollisionOnTest hK hk hs hγ hγ₁ hkin hw g f n -
       (2 * (κ : ℂ)) • M.comp (viscosityTestCLM m₀ lam).toLinearMap
 
+/-- Assume `HasAngularTailBound K s B`, `K.kin` is measurable, `s < 1`, `0 ≤ γ`, `γ ≤ 1`, `∀ r ≥
+0, K.kin r = r ^ γ`, and `9 / 2 < derivativeWeight m₀ k none`. Then `frozenSpatialResidualₗ (κ :=
+κ) (lam := lam) hK hk hs hγ hγ₁ hkin hw g f n φ` equals `frozenSpatialResidual K κ lam g f n φ`.
+-/
 theorem frozenSpatialResidualₗ_apply {K : CollisionKernel 3}
     {s γ k κ lam : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hk : Measurable K.kin) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
@@ -87,6 +101,8 @@ def separatedAdjointResidual (K : CollisionKernel 3) {m₀ : ℝ≥0} {k : ℝ} 
     (g f : WeightedJet 0 m₀ k) (n : Λ) (φ : S) (a b : ℝ) : ℝ :=
   -(b * (f.moment n φ).re + a * (frozenSpatialResidual K κ lam g f n φ).re)
 
+/-- If `f.IsReal`, then `separatedAdjointResidual K κ lam g f (-n) (SchwartzMap.conjCLM φ) a b`
+equals `separatedAdjointResidual K κ lam g f n φ a b`. -/
 theorem separatedAdjointResidual_neg_conj (K : CollisionKernel 3) {m₀ : ℝ≥0} {k : ℝ}
     (κ lam : ℝ) (g f : WeightedJet 0 m₀ k) (hf : f.IsReal) (n : Λ) (φ : S) (a b : ℝ) :
     separatedAdjointResidual K κ lam g f (-n) (SchwartzMap.conjCLM φ) a b =
@@ -98,6 +114,8 @@ theorem separatedAdjointResidual_neg_conj (K : CollisionKernel 3) {m₀ : ℝ≥
       map_ofNat, Complex.conj_ofReal]
   simp only [separatedAdjointResidual, he, WeightedJet.moment_neg_conj hf, Complex.conj_re]
 
+/-- The real single-mode residual of a finite sum of separated tests equals the sum of their
+separated adjoint residuals. -/
 private theorem adjointResidual_singleMode_sum {ι : Type*} {K : CollisionKernel 3}
     {s γ k κ lam : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hk : Measurable K.kin) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
@@ -156,6 +174,8 @@ theorem adjointTimeResidualEnergy_eq_sum {ι : Type*} {K : CollisionKernel 3}
       rw [(Finset.mem_filter.mp hi).2]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `g` belongs to $L^2$ with respect to `ν`, then `(fun t : ℝ => (g t).component none)`
+belongs to $L^2$ with respect to `ν`. -/
 theorem WeightedJet.memLp_top_component {ν : Measure ℝ} {k : ℝ} {m₀ : ℝ≥0}
     {g : ℝ → WeightedJet 0 m₀ k} (hg : MemLp g 2 ν) :
     MemLp (fun t : ℝ => (g t).component none) 2 ν := by
@@ -165,6 +185,7 @@ theorem WeightedJet.memLp_top_component {ν : Measure ℝ} {k : ℝ} {m₀ : ℝ
   exact hg.of_le hm (ae_of_all _ fun t => (g t).norm_component_le none)
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Representation of the real viscous residual when tested on the open time interval. -/
 private def RealViscousResidualRepresentation (K : CollisionKernel 3)
     {k T : ℝ} {m₀ : ℝ≥0} (κ lam : ℝ) (n : Λ) (φ : S) (η : 𝓢(ℝ, ℝ))
     (g : ℝ → WeightedJet 0 m₀ k) : Prop :=

@@ -31,6 +31,7 @@ def SpatialDerivative.order : SpatialDerivative → ℕ
   | some (.inl _) => 1
   | some (.inr _) => 2
 
+/-- `a.order` is bounded above by `2`. -/
 theorem SpatialDerivative.order_le_two (a : SpatialDerivative) : a.order ≤ 2 := by
   rcases a with _ | (i | ij) <;> simp [SpatialDerivative.order]
 
@@ -60,10 +61,12 @@ def phaseFourierCoeff (s w : ℝ) (n : Fin 3 → ℤ) :
       change ‖U f n‖ ≤ 1 * ‖f‖
       simpa only [one_mul, U.norm_map] using lp.norm_apply_le_norm (by norm_num) (U f) n
 
+/-- `phaseFourierCoeff s w n f` equals `UnitAddTorus.mFourierCoeff (⇑f) n`. -/
 theorem phaseFourierCoeff_eq (s w : ℝ) (n : Fin 3 → ℤ) (f : PhaseL2 s w) :
     phaseFourierCoeff s w n f = UnitAddTorus.mFourierCoeff (⇑f) n :=
   UnitAddTorus.isHilbertSum_mFourierModeLp_linearIsometryEquiv_apply f n
 
+/-- `(fun f : PhaseL2 s w => fun n => phaseFourierCoeff s w n f)` is injective. -/
 theorem phaseFourierCoeff_injective (s w : ℝ) :
     Function.Injective (fun f : PhaseL2 s w => fun n => phaseFourierCoeff s w n f) := by
   let U := (UnitAddTorus.isHilbertSum_mFourierModeLp
@@ -83,6 +86,7 @@ theorem commonWeight_le (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative) :
   unfold derivativeWeight
   exact sub_le_sub_left ((mul_le_mul_of_nonneg_left ha m₀.property).trans_eq (mul_comm _ _)) k
 
+/-- The spatial Fourier coefficient of a jet component included at the common velocity weight. -/
 private def jetCoeff (s : ℝ) (m₀ : ℝ≥0) (k : ℝ)
     (a : SpatialDerivative) (n : Fin 3 → ℤ) :
     PhaseJet s m₀ k →L[ℂ] WeightedBesselPotentialSpace (Vel 3) ℂ s (k - 2 * m₀) 2 :=
@@ -97,6 +101,7 @@ def weightedJetSubmodule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Submodule ℂ (P
   ⨅ (a : SpatialDerivative) (n : Fin 3 → ℤ),
     (jetCoeff s m₀ k a n - a.symbol n • jetCoeff s m₀ k none n).ker
 
+/-- `(weightedJetSubmodule s m₀ k : Set (PhaseJet s m₀ k))` is closed. -/
 theorem isClosed_weightedJetSubmodule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     IsClosed (weightedJetSubmodule s m₀ k : Set (PhaseJet s m₀ k)) := by
   unfold weightedJetSubmodule
@@ -111,6 +116,7 @@ theorem isClosed_weightedJetSubmodule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
 of the paper's `Y_l`. At order `s` and weight `k + γ / 2` it is the space in (1.9). -/
 abbrev WeightedJet (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) := ↥(weightedJetSubmodule s m₀ k)
 
+/-- `WeightedJet s m₀ k` is complete. -/
 instance instCompleteWeightedJet (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     CompleteSpace (WeightedJet s m₀ k) :=
   (isClosed_weightedJetSubmodule s m₀ k).completeSpace_coe
@@ -123,6 +129,7 @@ def WeightedJet.component {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDeriv
     (weightedJetSubmodule s m₀ k).subtypeL
 
 set_option synthInstance.maxHeartbeats 100000 in
+/-- The squared norm of `f` expands as the sum `∑ a : SpatialDerivative, ‖f.component a‖ ^ 2`. -/
 theorem WeightedJet.norm_sq_eq {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : WeightedJet s m₀ k) :
     ‖f‖ ^ 2 = ∑ a : SpatialDerivative, ‖f.component a‖ ^ 2 :=
   PiLp.norm_sq_eq_of_L2 _ f.val
@@ -171,6 +178,8 @@ def WeightedJet.IsReal {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : WeightedJet s m
   ∀ a : SpatialDerivative, ∀ᵐ x : Position ∂volume,
     (f.component a x).toDistribution.IsReal
 
+/-- `phaseFourierCoeff s w j (UnitAddTorus.mFourierModeLp n u)` equals `if n = j then u else 0`.
+-/
 private theorem phaseFourierCoeff_mode (s w : ℝ) (n j : Fin 3 → ℤ)
     (u : WeightedBesselPotentialSpace (Vel 3) ℂ s w 2) :
     phaseFourierCoeff s w j (UnitAddTorus.mFourierModeLp n u) = if n = j then u else 0 := by
@@ -274,6 +283,7 @@ theorem WeightedJet.component_eq_sum_spatialMode {s k : ℝ} {m₀ : ℝ≥0}
   · rfl
   · exact hD n hn
 
+/-- `derivativeWeight m₀ k a` is bounded above by `derivativeWeight m₀ k none`. -/
 private theorem derivativeWeight_le_none (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative) :
     derivativeWeight m₀ k a ≤ derivativeWeight m₀ k none := by
   simp only [derivativeWeight, SpatialDerivative.order, Nat.cast_zero, mul_zero, sub_zero]
@@ -329,6 +339,7 @@ theorem WeightedJet.phaseFourierCoeff_singleSpatialMode {s : ℝ} {m₀ : ℝ≥
   rw [h, SpatialDerivative.symbol, one_smul, phaseFourierCoeff_mode]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `WeightedJet.singleSpatialMode (s := s) (m₀ := m₀) (k := k) n` is continuous. -/
 theorem continuous_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (n : Fin 3 → ℤ) :
     Continuous (WeightedJet.singleSpatialMode (s := s) (m₀ := m₀) (k := k) n) := by
   let c (a : SpatialDerivative)
@@ -345,6 +356,8 @@ theorem continuous_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (n : F
       (UnitAddTorus.mFourierModeLp n).continuous.comp (hc a))
   exact hp.subtype_mk _
 
+/-- `f.spatialMode n` equals `WeightedJet.singleSpatialMode n (phaseFourierCoeff s
+(derivativeWeight m₀ k none) n (f.component none))`. -/
 theorem WeightedJet.spatialMode_eq_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     (f : WeightedJet s m₀ k) (n : Fin 3 → ℤ) :
     f.spatialMode n = WeightedJet.singleSpatialMode n
@@ -387,6 +400,7 @@ theorem WeightedJet.dense_span_schwartz_modes (s : ℝ) (m₀ : ℝ≥0) (k : �
   exact P.isClosed_topologicalClosure.mem_of_tendsto f.hasSum_spatialMode
     (Filter.Eventually.of_forall hsum)
 
+/-- `phaseFourierCoeff t z n (A.compLpL 2 volume f)` equals `A (phaseFourierCoeff s w n f)`. -/
 theorem phaseFourierCoeff_compLp {s t w z : ℝ}
     (A : WeightedBesselPotentialSpace (Vel 3) ℂ s w 2 →L[ℂ]
       WeightedBesselPotentialSpace (Vel 3) ℂ t z 2)
@@ -408,12 +422,15 @@ theorem phaseFourierCoeff_compLp {s t w z : ℝ}
 
 variable {s t k l : ℝ} {m₀ : ℝ≥0}
 
+/-- The velocity inclusion lowering regularity and weight for a fixed derivative index. -/
 private def inclusionVelocity (hs : s ≤ t) (hk : k ≤ l) (a : SpatialDerivative) :
     WeightedBesselPotentialSpace (Vel 3) ℂ t (derivativeWeight m₀ l a) 2 →L[ℂ]
       WeightedBesselPotentialSpace (Vel 3) ℂ s (derivativeWeight m₀ k a) 2 :=
   (WeightedBesselPotentialSpace.inclusionWeight ℂ (sub_le_sub_right hk _)).comp
     (WeightedBesselPotentialSpace.inclusion ℂ hs)
 
+/-- If `s ≤ t` and `k ≤ l`, then `(inclusionVelocity hs hk a u).toDistribution` equals
+`u.toDistribution`. -/
 private theorem toDistribution_inclusionVelocity (hs : s ≤ t) (hk : k ≤ l)
     (a : SpatialDerivative)
     (u : WeightedBesselPotentialSpace (Vel 3) ℂ t (derivativeWeight m₀ l a) 2) :
@@ -451,6 +468,9 @@ def WeightedJet.inclusion (hs : s ≤ t) (hk : k ≤ l) :
   exact f.toDistribution_phaseFourierCoeff_component a n
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t` and `k ≤ l`, then for almost every `x : Position` with respect to `volume`,
+`(((WeightedJet.inclusion hs hk f).component a) x).toDistribution` equals `(f.component a
+x).toDistribution`. -/
 theorem WeightedJet.toDistribution_component_inclusion (hs : s ≤ t) (hk : k ≤ l)
     (f : WeightedJet t m₀ l) (a : SpatialDerivative) :
     ∀ᵐ x : Position ∂volume,
@@ -462,6 +482,9 @@ theorem WeightedJet.toDistribution_component_inclusion (hs : s ≤ t) (hk : k �
   rw [hx, toDistribution_inclusionVelocity]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t` and `k ≤ l`, then `(phaseFourierCoeff s _ n ((WeightedJet.inclusion hs hk
+f).component a)).toDistribution` equals `(phaseFourierCoeff t _ n (f.component
+a)).toDistribution`. -/
 theorem WeightedJet.toDistribution_coeff_inclusion (hs : s ≤ t) (hk : k ≤ l)
     (f : WeightedJet t m₀ l) (a : SpatialDerivative) (n : Fin 3 → ℤ) :
     (phaseFourierCoeff s _ n ((WeightedJet.inclusion hs hk f).component a)).toDistribution =
@@ -471,6 +494,7 @@ theorem WeightedJet.toDistribution_coeff_inclusion (hs : s ≤ t) (hk : k ≤ l)
   rw [phaseFourierCoeff_compLp, toDistribution_inclusionVelocity]
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t` and `k ≤ l`, then `WeightedJet.inclusion (m₀ := m₀) hs hk` is injective. -/
 theorem WeightedJet.inclusion_injective (hs : s ≤ t) (hk : k ≤ l) :
     Function.Injective (WeightedJet.inclusion (m₀ := m₀) hs hk) := by
   intro f g h
@@ -483,6 +507,9 @@ theorem WeightedJet.inclusion_injective (hs : s ≤ t) (hk : k ≤ l) :
 
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t` and `k ≤ l`, then `WeightedJet.inclusion hs hk (WeightedJet.singleSpatialMode (m₀
+:= m₀) n (WeightedBesselPotentialSpace.ofSchwartz φ))` equals `WeightedJet.singleSpatialMode n
+(WeightedBesselPotentialSpace.ofSchwartz φ)`. -/
 private theorem inclusion_singleSpatialMode (hs : s ≤ t) (hk : k ≤ l)
     (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)) :
     WeightedJet.inclusion hs hk (WeightedJet.singleSpatialMode (m₀ := m₀) n
@@ -554,6 +581,7 @@ theorem WeightedJet.norm_sum_spatialMode_le (f : WeightedJet s m₀ k)
   exact Finset.sum_le_sum fun a _ => hcomp a
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(fun f : WeightedJet s m₀ k => f.spatialMode n)` is continuous. -/
 theorem WeightedJet.continuous_spatialMode (n : Fin 3 → ℤ) :
     Continuous (fun f : WeightedJet s m₀ k => f.spatialMode n) := by
   simp only [WeightedJet.spatialMode_eq_singleSpatialMode]

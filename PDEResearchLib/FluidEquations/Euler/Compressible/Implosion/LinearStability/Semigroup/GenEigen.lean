@@ -22,6 +22,8 @@ variable (P : ImplodingProfile)
 
 section GenEigen
 
+/-- Assume `0 ≤ a`, `0 < c`, and `∀ t : ℝ, 0 ≤ t → a ≤ K * Real.exp (-c * t)`. Then `a` vanishes.
+-/
 theorem eq_zero_of_le_mul_exp {a K c : ℝ} (ha : 0 ≤ a) (hc : 0 < c)
     (h : ∀ t : ℝ, 0 ≤ t → a ≤ K * Real.exp (-c * t)) : a = 0 := by
   by_contra hne
@@ -77,11 +79,19 @@ theorem generator_comm (T : C0Semigroup ℂ E) (Q : E →L[ℂ] E)
 /-- The output of `C0Semigroup.exists_stable_splitting` at rate `λ_s`: a finite-rank projection
 commuting with `T`, with range in `D(A)`, and decay at rate `λ_s` on its kernel. -/
 structure Splitting (T : C0Semigroup ℂ E) (lamS : ℝ) where
+  /-- The continuous projection defining the splitting. -/
   Q : E →L[ℂ] E
+  /-- `Q * Q` equals `Q`. -/
   idem : Q * Q = Q
+  /-- The range of the projection is finite dimensional over the complex numbers. -/
   fin : FiniteDimensional ℂ (LinearMap.range (Q : E →ₗ[ℂ] E))
+  /-- For every `t : ℝ`, if `t` is nonnegative, then `T t` commutes with `Q`. -/
   comm : ∀ t : ℝ, 0 ≤ t → Commute (T t) Q
+  /-- For every `x`, `Q x` belongs to `T.generator.domain`. -/
   dom : ∀ x, Q x ∈ T.generator.domain
+  /-- There exists `C : ℝ` such that for every `t : ℝ`, if `t` is nonnegative, then for every `x :
+  E`, if `Q x` vanishes, then the norm of `T t x` is bounded above by `C * Real.exp (-lamS * t) *
+  ‖x‖`. -/
   decay : ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ∀ x : E, Q x = 0 →
     ‖T t x‖ ≤ C * Real.exp (-lamS * t) * ‖x‖
 
@@ -92,16 +102,20 @@ variable {T : C0Semigroup ℂ E} {lamS : ℝ} (S : Splitting T lamS)
 /-- The (finite-dimensional) range of the projection. -/
 abbrev V : Submodule ℂ E := LinearMap.range (S.Q : E →ₗ[ℂ] E)
 
+/-- If `v ∈ S.V`, then `S.Q v` equals `v`. -/
 theorem Q_apply_of_mem {v : E} (hv : v ∈ S.V) : S.Q v = v := by
   obtain ⟨y, rfl⟩ := hv
   change (S.Q * S.Q) y = S.Q y
   rw [S.idem]
 
+/-- `S.Q x` belongs to `S.V`. -/
 theorem Q_mem (x : E) : S.Q x ∈ S.V := ⟨x, rfl⟩
 
+/-- `S.V` is bounded above by `T.generator.domain`. -/
 theorem V_le : S.V ≤ T.generator.domain := fun v hv => by
   rw [← S.Q_apply_of_mem hv]; exact S.dom v
 
+/-- `T.generator ⟨v, S.V_le v.2⟩` belongs to `S.V`. -/
 theorem gen_mem (v : S.V) : T.generator ⟨v, S.V_le v.2⟩ ∈ S.V := by
   obtain ⟨_hx, h⟩ := generator_comm T S.Q S.comm ⟨v, S.V_le v.2⟩
   have e : (⟨S.Q v, S.dom v⟩ : T.generator.domain) = ⟨v, S.V_le v.2⟩ :=
@@ -113,11 +127,13 @@ theorem gen_mem (v : S.V) : T.generator ⟨v, S.V_le v.2⟩ ∈ S.V := by
 def B : Module.End ℂ S.V :=
   (T.generator.toFun.comp (Submodule.inclusion S.V_le)).codRestrict S.V fun v => S.gen_mem v
 
+/-- `(S.B v : E)` equals `T.generator ⟨v, S.V_le v.2⟩`. -/
 theorem B_apply (v : S.V) : (S.B v : E) = T.generator ⟨v, S.V_le v.2⟩ := rfl
 
 /-- The projection as a map into its range. -/
 def QV : E →L[ℂ] S.V := S.Q.codRestrict S.V S.Q_mem
 
+/-- `(S.QV x : E)` equals `S.Q x`. -/
 theorem QV_apply (x : E) : (S.QV x : E) = S.Q x := rfl
 
 /-- Vectors with `(A − z) r = 0`, `Q r = 0`, `Re z > −λ_s` vanish. -/
@@ -141,6 +157,7 @@ end GenEigen
 
 section GenEigen2
 
+/-- `B.maxGenEigenspace z` is complementary to `(⨆ (μ : ℂ) (_ : μ ≠ z), B.maxGenEigenspace μ)`. -/
 theorem isCompl_maxGenEigenspace {V : Type*} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] (B : Module.End ℂ V) (z : ℂ) :
     IsCompl (B.maxGenEigenspace z) (⨆ (μ : ℂ) (_ : μ ≠ z), B.maxGenEigenspace μ) := by
@@ -187,6 +204,7 @@ namespace Splitting
 variable (S : Splitting T lamS)
 
 omit [CompleteSpace E] in
+/-- `(((S.B - z • 1) v : S.V) : E)` equals `T.generator ⟨v, S.V_le v.2⟩ - z • (v : E)`. -/
 theorem B_sub_apply (z : ℂ) (v : S.V) :
     (((S.B - z • 1) v : S.V) : E) = T.generator ⟨v, S.V_le v.2⟩ - z • (v : E) := rfl
 
@@ -259,6 +277,7 @@ namespace Splitting
 
 variable (S : Splitting T lamS)
 
+/-- If `0 ≤ t` and `v ∈ S.V`, then `T t v` belongs to `S.V`. -/
 theorem T_mem (t : ℝ) (ht : 0 ≤ t) (v : E) (hv : v ∈ S.V) : T t v ∈ S.V := by
   have h := congrArg (fun A : E →L[ℂ] E => A v) (S.comm t ht).eq
   change T t (S.Q v) = S.Q (T t v) at h
@@ -269,6 +288,7 @@ theorem T_mem (t : ℝ) (ht : 0 ≤ t) (v : E) (hv : v ∈ S.V) : T t v ∈ S.V 
 def tau (t : ℝ) (ht : 0 ≤ t) : Module.End ℂ S.V :=
   (T t : E →ₗ[ℂ] E).restrict fun v hv => S.T_mem t ht v hv
 
+/-- If `0 ≤ t`, then `S.B` commutes with `S.tau t ht`. -/
 theorem commute_B_tau (t : ℝ) (ht : 0 ≤ t) : Commute S.B (S.tau t ht) := by
   refine LinearMap.ext fun v => Subtype.ext ?_
   change T.generator ⟨T t v, S.V_le (S.T_mem t ht v v.2)⟩ = T t (T.generator ⟨v, S.V_le v.2⟩)
@@ -281,15 +301,19 @@ def piZ (z : ℂ) : E →L[ℂ] E :=
   S.V.subtypeL.comp ((LinearMap.toContinuousLinearMap ((S.B.maxGenEigenspace z).projection _
     (isCompl_maxGenEigenspace S.B z))).comp S.QV)
 
+/-- The spectral projection at `z` first projects onto the finite-dimensional range and then onto
+the maximal generalized eigenspace of the restricted operator. -/
 theorem piZ_apply (z : ℂ) (x : E) :
     haveI := S.fin
     S.piZ z x = ((S.B.maxGenEigenspace z).projection _ (isCompl_maxGenEigenspace S.B z)
       (S.QV x) : E) := rfl
 
+/-- `S.piZ z x` belongs to `S.V`. -/
 theorem piZ_mem (z : ℂ) (x : E) : S.piZ z x ∈ S.V := by
   haveI := S.fin
   rw [piZ_apply]; exact Subtype.prop _
 
+/-- If `x ∈ S.V` and `(⟨x, hx⟩ : S.V) ∈ S.B.maxGenEigenspace z`, then `S.piZ z x` equals `x`. -/
 theorem piZ_of_mem (z : ℂ) {x : E} (hx : x ∈ S.V)
     (hz : (⟨x, hx⟩ : S.V) ∈ S.B.maxGenEigenspace z) : S.piZ z x = x := by
   haveI := S.fin
@@ -298,6 +322,7 @@ theorem piZ_of_mem (z : ℂ) {x : E} (hx : x ∈ S.V)
   rw [this, Submodule.projection_apply,
     Submodule.projectionOnto_apply_of_mem_left (isCompl_maxGenEigenspace S.B z) hz]
 
+/-- If `S.QV x ∈ ⨆ (μ : ℂ) (_ : μ ≠ z), S.B.maxGenEigenspace μ`, then `S.piZ z x` vanishes. -/
 theorem piZ_eq_zero (z : ℂ) {x : E}
     (hx : S.QV x ∈ ⨆ (μ : ℂ) (_ : μ ≠ z), S.B.maxGenEigenspace μ) : S.piZ z x = 0 := by
   haveI := S.fin
@@ -305,6 +330,8 @@ theorem piZ_eq_zero (z : ℂ) {x : E}
     (Submodule.projectionOnto_apply_eq_zero_iff (isCompl_maxGenEigenspace S.B z)).2 hx]
   rfl
 
+/-- The range of the spectral projection at `z` lies in the maximal generalized eigenspace at `z`
+of the restricted operator. -/
 theorem piZ_gen (z : ℂ) (x : E) :
     haveI := S.fin
     ((⟨S.piZ z x, S.piZ_mem z x⟩ : S.V) ∈ S.B.maxGenEigenspace z) := by
@@ -315,10 +342,12 @@ theorem piZ_gen (z : ℂ) (x : E) :
   rw [this, Submodule.projection_apply]
   exact Subtype.prop _
 
+/-- `S.piZ z * S.piZ z` equals `S.piZ z`. -/
 theorem piZ_idem (z : ℂ) : S.piZ z * S.piZ z = S.piZ z := by
   ext x
   exact S.piZ_of_mem z (S.piZ_mem z x) (S.piZ_gen z x)
 
+/-- If `0 ≤ t`, then `T t` commutes with `S.piZ z`. -/
 theorem piZ_comm (z : ℂ) (t : ℝ) (ht : 0 ≤ t) : Commute (T t) (S.piZ z) := by
   haveI := S.fin
   refine ContinuousLinearMap.ext fun x => ?_
@@ -330,6 +359,7 @@ theorem piZ_comm (z : ℂ) (t : ℝ) (ht : 0 ≤ t) : Commute (T t) (S.piZ z) :=
   rw [piZ_apply, piZ_apply, h1, projection_comm S.B (S.tau t ht) (S.commute_B_tau t ht)]
   rfl
 
+/-- The range of `(S.piZ z : E →ₗ[ℂ] E)` is finite dimensional over `ℂ`. -/
 theorem finiteDimensional_piZ (z : ℂ) :
     FiniteDimensional ℂ (LinearMap.range (S.piZ z : E →ₗ[ℂ] E)) := by
   haveI := S.fin

@@ -13,13 +13,19 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 
 variable {d : ℕ}
+/-- The unit sphere centered at the origin of `Vel d`. -/
 local notation "S" => sphere (0 : Vel d) 1
+/-- Local notation for `(Vel d × Vel d) × S`. -/
 local notation "Z" => (Vel d × Vel d) × S
 
+/-- A measurable rearrangement of the collision variables that places the partner velocity first.
+-/
 private def partnerSliceEquiv : Z ≃ᵐ Vel d × (Vel d × S) :=
     ((MeasurableEquiv.prodComm : (Vel d × Vel d) ≃ᵐ (Vel d × Vel d)).prodCongr
       (MeasurableEquiv.refl S)).trans MeasurableEquiv.prodAssoc
 
+/-- `partnerSliceEquiv (d := d)` pushes `(volume.prod volume).prod (sphereMeasure d)` forward to
+`volume.prod (volume.prod (sphereMeasure d))`. -/
 private theorem measurePreserving_partnerSliceEquiv :
     MeasurePreserving (partnerSliceEquiv (d := d))
       ((volume.prod volume).prod (sphereMeasure d))
@@ -27,6 +33,9 @@ private theorem measurePreserving_partnerSliceEquiv :
     (measurePreserving_prodAssoc volume volume (sphereMeasure d)).comp
       ((Measure.measurePreserving_swap (μ := volume) (ν := volume)).prod (MeasurePreserving.id _))
 
+/-- If `H` is integrable with respect to `(volume.prod volume).prod (sphereMeasure d)`, then `(fun
+x : Vel d × (Vel d × S) => H ((x.2.1, x.1), x.2.2))` is integrable with respect to `volume.prod
+(volume.prod (sphereMeasure d))`. -/
 private theorem integrable_partner_slices {H : Z → ℝ}
     (hH : Integrable H ((volume.prod volume).prod (sphereMeasure d))) :
     Integrable (fun x : Vel d × (Vel d × S) => H ((x.2.1, x.1), x.2.2))
@@ -34,6 +43,9 @@ private theorem integrable_partner_slices {H : Z → ℝ}
   ((measurePreserving_partnerSliceEquiv.symm partnerSliceEquiv).integrable_comp_emb
     partnerSliceEquiv.symm.measurableEmbedding).2 hH
 
+/-- If `H` is integrable with respect to `(volume.prod volume).prod (sphereMeasure d)`, then `(∫
+x, H x ∂((volume.prod volume).prod (sphereMeasure d)))` is the integral `∫ w : Vel d, ∫ p : Vel d
+× S, H ((p.1, w), p.2) ∂volume.prod (sphereMeasure d)`. -/
 private theorem integral_partner_slices {H : Z → ℝ}
     (hH : Integrable H ((volume.prod volume).prod (sphereMeasure d))) :
     (∫ x, H x ∂((volume.prod volume).prod (sphereMeasure d))) =

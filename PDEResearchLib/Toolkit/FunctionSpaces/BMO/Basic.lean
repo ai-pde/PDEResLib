@@ -56,6 +56,7 @@ theorem cube_eq_preimage (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
   simp only [cube, Set.mem_setOf_eq, Set.mem_preimage, Set.mem_univ_pi, Set.mem_Ioo, abs_lt]
   exact forall_congr' fun i => by constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
+/-- `cube c r` is open. -/
 theorem isOpen_cube (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : IsOpen (cube c r) := by
   rw [cube_eq_preimage]
   exact (isOpen_set_pi Set.finite_univ fun _ _ => isOpen_Ioo).preimage (PiLp.continuous_ofLp 2 _)
@@ -64,6 +65,8 @@ theorem isOpen_cube (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : IsOpen (cube c 
 theorem measurableSet_cube (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : MeasurableSet (cube c r) :=
   (isOpen_cube c r).measurableSet
 
+/-- If `0 ≤ r`, then the volume of `cube c r` equals the nonnegative extended-real value of `(2 *
+r) ^ n`. -/
 theorem volume_cube (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 ≤ r) :
     volume (cube c r) = ENNReal.ofReal ((2 * r) ^ n) := by
   rw [cube_eq_preimage, (PiLp.volume_preserving_ofLp (ι := Fin n)).measure_preimage
@@ -220,7 +223,9 @@ def seminorm (f : EuclideanSpace ℝ (Fin n) → F) : ℝ≥0∞ := seminormOn S
 /-- `f ∈ BMO(Ω)`: integrable on every cube in `Ω`, with finite BMO seminorm. -/
 structure MemBMOOn (Ω : Set (EuclideanSpace ℝ (Fin n))) (f : EuclideanSpace ℝ (Fin n) → F) :
     Prop where
+  /-- The function is integrable on every cube of positive radius contained in the domain. -/
   integrableOn : ∀ c r, 0 < r → cube c r ⊆ Ω → IntegrableOn f (cube c r)
+  /-- `seminormOn Ω f` is finite. -/
   seminormOn_lt_top : seminormOn Ω f < ⊤
 
 /-- `f ∈ BMO(ℝⁿ)`. -/
@@ -237,6 +242,8 @@ private instance isProbabilityMeasure_cube (c : EuclideanSpace ℝ (Fin n)) (r :
     IsProbabilityMeasure (nrm (volume.restrict (cube c r))) :=
   isProbabilityMeasure_nrm (volume_cube_pos c Fact.out).ne' (volume_cube_ne_top c r)
 
+/-- If `0 < r` and `cube c r ⊆ Ω`, then `meanOsc f (cube c r)` is bounded above by `seminormOn Ω
+f`. -/
 theorem meanOsc_le_seminormOn {c : EuclideanSpace ℝ (Fin n)} {r : ℝ} (hr : 0 < r)
     (h : cube c r ⊆ Ω) : meanOsc f (cube c r) ≤ seminormOn Ω f :=
   le_iSup₂_of_le c r <| le_iSup₂_of_le (f := fun _ _ => meanOsc f (cube c r)) hr h le_rfl
@@ -254,10 +261,12 @@ theorem meanOsc_le_two_mul {s : Set (EuclideanSpace ℝ (Fin n))} (hs : volume s
   haveI := isProbabilityMeasure_nrm h0 hs
   exact osc_le_two_mul hf.to_average a
 
+/-- If `Ω' ⊆ Ω`, then `seminormOn Ω' f` is bounded above by `seminormOn Ω f`. -/
 theorem seminormOn_mono {Ω' : Set (EuclideanSpace ℝ (Fin n))} (h : Ω' ⊆ Ω) :
     seminormOn Ω' f ≤ seminormOn Ω f :=
   seminormOn_le_of_forall fun _ _ hr hQ => meanOsc_le_seminormOn hr (hQ.trans h)
 
+/-- `seminormOn Ω f` equals `seminormOn Ω g`. -/
 theorem seminormOn_congr_ae (h : f =ᵐ[volume.restrict Ω] g) : seminormOn Ω f = seminormOn Ω g := by
   have key : ∀ {f g : EuclideanSpace ℝ (Fin n) → F}, f =ᵐ[volume.restrict Ω] g →
       seminormOn Ω f ≤ seminormOn Ω g := fun h =>
@@ -267,6 +276,9 @@ theorem seminormOn_congr_ae (h : f =ᵐ[volume.restrict Ω] g) : seminormOn Ω f
       exact meanOsc_le_seminormOn hr hQ
   exact le_antisymm (key h) (key h.symm)
 
+/-- Assume `∀ c r, 0 < r → cube c r ⊆ Ω → IntegrableOn f (cube c r)` and `∀ c r, 0 < r → cube c r
+⊆ Ω → IntegrableOn g (cube c r)`. Then `seminormOn Ω (f + g)` is bounded above by `seminormOn Ω f
++ seminormOn Ω g`. -/
 theorem seminormOn_add_le (hf : ∀ c r, 0 < r → cube c r ⊆ Ω → IntegrableOn f (cube c r))
     (hg : ∀ c r, 0 < r → cube c r ⊆ Ω → IntegrableOn g (cube c r)) :
     seminormOn Ω (f + g) ≤ seminormOn Ω f + seminormOn Ω g :=
@@ -275,6 +287,7 @@ theorem seminormOn_add_le (hf : ∀ c r, 0 < r → cube c r ⊆ Ω → Integrabl
     exact (osc_add_le (hf c r hr hQ).to_average (hg c r hr hQ).to_average).trans
       (add_le_add (meanOsc_le_seminormOn hr hQ) (meanOsc_le_seminormOn hr hQ))
 
+/-- `seminormOn Ω (a • f)` equals `‖a‖ₑ * seminormOn Ω f`. -/
 theorem seminormOn_smul (a : ℝ) : seminormOn Ω (a • f) = ‖a‖ₑ * seminormOn Ω f := by
   simp only [seminormOn, meanOsc_eq_osc, osc_smul, ENNReal.mul_iSup]
 
@@ -312,6 +325,7 @@ theorem seminormOn_le_of_ae_norm_le {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict
     haveI : Fact (0 < r) := ⟨hr⟩
     exact osc_le_of_norm_le (Measure.ae_smul_measure (ae_restrict_of_ae_restrict_of_subset hQ hM) _)
 
+/-- An almost-everywhere uniform norm bound gives bounded mean oscillation on the domain. -/
 theorem memBMOOn_of_ae_norm_le (hf : AEStronglyMeasurable f (volume.restrict Ω))
     {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict Ω), ‖f x‖ ≤ M) : MemBMOOn Ω f where
   integrableOn c r _ hQ := by
@@ -402,13 +416,16 @@ namespace Space
 
 variable {n F}
 
+/-- The additive commutative group structure on `Space n F`. -/
 instance : AddCommGroup (Space n F) := inferInstanceAs (AddCommGroup ↥(submodule n F))
+/-- The module structure over `ℝ` on `Space n F`. -/
 instance : Module ℝ (Space n F) := inferInstanceAs (Module ℝ ↥(submodule n F))
 
 /-- The underlying function. -/
 def toFun (f : Space n F) : EuclideanSpace ℝ (Fin n) → F :=
   ((show ↥(submodule n F) from f).val : EuclideanSpace ℝ (Fin n) → F)
 
+/-- The representative of a bounded mean oscillation element has bounded mean oscillation. -/
 theorem memBMO (f : Space n F) : MemBMO f.toFun := (show ↥(submodule n F) from f).property
 
 /-- The underlying function is strongly measurable. -/
@@ -418,14 +435,18 @@ theorem stronglyMeasurable_toFun (f : Space n F) : StronglyMeasurable f.toFun :=
 /-- `toFun` is additive and homogeneous up to null sets. -/
 theorem toFun_zero : (0 : Space n F).toFun =ᵐ[volume] 0 := AEEqFun.coeFn_zero
 
+/-- `(f + g).toFun` agrees with `f.toFun + g.toFun` almost everywhere with respect to `volume`. -/
 theorem toFun_add (f g : Space n F) : (f + g).toFun =ᵐ[volume] f.toFun + g.toFun :=
   AEEqFun.coeFn_add _ _
 
+/-- `(f - g).toFun` agrees with `f.toFun - g.toFun` almost everywhere with respect to `volume`. -/
 theorem toFun_sub (f g : Space n F) : (f - g).toFun =ᵐ[volume] f.toFun - g.toFun :=
   AEEqFun.coeFn_sub _ _
 
+/-- `(-f).toFun` agrees with `-f.toFun` almost everywhere with respect to `volume`. -/
 theorem toFun_neg (f : Space n F) : (-f).toFun =ᵐ[volume] -f.toFun := AEEqFun.coeFn_neg _
 
+/-- `(a • f).toFun` agrees with `a • f.toFun` almost everywhere with respect to `volume`. -/
 theorem toFun_smul (a : ℝ) (f : Space n F) : (a • f).toFun =ᵐ[volume] a • f.toFun :=
   AEEqFun.coeFn_smul _ _
 
@@ -447,10 +468,13 @@ def addGroupSeminorm : AddGroupSeminorm (Space n F) where
     rw [seminorm_congr_ae (toFun_neg f), ← neg_one_smul ℝ f.toFun, seminorm, seminormOn_smul,
       enorm_neg, enorm_one, one_mul]; rfl
 
+/-- The seminormed additive group structure on `Space n F`. -/
 instance : SeminormedAddCommGroup (Space n F) := addGroupSeminorm.toSeminormedAddCommGroup
 
+/-- The norm of `f` equals `(seminorm f.toFun).toReal`. -/
 theorem norm_def (f : Space n F) : ‖f‖ = (seminorm f.toFun).toReal := rfl
 
+/-- The normed vector space structure over `ℝ` on `Space n F`. -/
 instance : NormedSpace ℝ (Space n F) where
   norm_smul_le a f := by
     rw [norm_def, norm_def, seminorm_congr_ae (toFun_smul a f), seminorm, seminormOn_smul,
@@ -461,6 +485,8 @@ def mk (f : EuclideanSpace ℝ (Fin n) → F) (hf : MemBMO f) (hm : AEStronglyMe
     Space n F :=
   show ↥(submodule n F) from ⟨AEEqFun.mk f hm, hf.congr (AEEqFun.coeFn_mk f hm).symm⟩
 
+/-- If `MemBMO f` and `f` is almost everywhere strongly measurable with respect to `volume`, then
+`(mk f hf hm).toFun` agrees with `f` almost everywhere with respect to `volume`. -/
 theorem toFun_mk (f : EuclideanSpace ℝ (Fin n) → F) (hf : MemBMO f) (hm : AEStronglyMeasurable f volume) :
     (mk f hf hm).toFun =ᵐ[volume] f :=
   AEEqFun.coeFn_mk f hm

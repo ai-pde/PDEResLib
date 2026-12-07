@@ -44,6 +44,9 @@ variable {a}
 /-! ### Auxiliary lemmas -/
 
 variable (a) in
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `w` is almost everywhere strongly measurable with respect to
+`volume.restrict (Ioc 0 T)`, and `∀ t ∈ Icc 0 T, ‖w t‖ ≤ R`. Then `fun τ => drift a hs (w τ) (w
+τ)` is integrable on `Ioc 0 T`. -/
 theorem integrableOn_drift_self (hs : (n : ℝ) / 2 + 1 < s) {T R : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (hw : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)))
     (hR : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R) :
@@ -58,6 +61,9 @@ theorem integrableOn_drift_self (hs : (n : ℝ) / 2 + 1 < s) {T R : ℝ}
     ((hR t (Ioc_subset_Icc_self ht)).trans (le_max_left _ _))
 
 variable (a) in
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `w` is almost everywhere strongly measurable with respect to
+`volume.restrict (Ioc 0 T)`, `∀ t ∈ Icc 0 T, ‖w t‖ ≤ R`, and `t ∈ Icc 0 T`. Then the map `fun τ =>
+drift a hs (w τ) (w τ)` is integrable between `0` and `t` with respect to `volume`. -/
 theorem intervalIntegrable_drift_self (hs : (n : ℝ) / 2 + 1 < s) {T R t : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (hw : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)))
     (hR : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R) (ht : t ∈ Icc 0 T) :
@@ -65,6 +71,8 @@ theorem intervalIntegrable_drift_self (hs : (n : ℝ) / 2 + 1 < s) {T R t : ℝ}
   (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1).2
     ((integrableOn_drift_self a hs hw hR).mono_set (Ioc_subset_Ioc_right ht.2))
 
+/-- Assume `(n : ℝ) / 2 + 1 < s`, `∀ τ ∈ Icc 0 T, w' τ = w τ`, and `t ∈ Icc 0 T`. Then `∫ τ in (0
+: ℝ)..t, drift a hs (w' τ) (w' τ)` is the integral `∫ τ in (0 : ℝ)..t, drift a hs (w τ) (w τ)`. -/
 theorem integral_drift_congr (hs : (n : ℝ) / 2 + 1 < s) {T t : ℝ} {w w' : ℝ → 𝐇ᵣ[n, m] s}
     (hw : ∀ τ ∈ Icc 0 T, w' τ = w τ) (ht : t ∈ Icc 0 T) :
     ∫ τ in (0 : ℝ)..t, drift a hs (w' τ) (w' τ) = ∫ τ in (0 : ℝ)..t, drift a hs (w τ) (w τ) := by
@@ -72,6 +80,9 @@ theorem integral_drift_congr (hs : (n : ℝ) / 2 + 1 < s) {T t : ℝ} {w w' : �
   rw [uIcc_of_le ht.1] at hτ
   simp only [hw τ ⟨hτ.1, hτ.2.trans ht.2⟩]
 
+/-- If `w` is almost everywhere strongly measurable with respect to `volume.restrict (Ioc (c + p)
+(c + q))`, then `fun t => w (c + t)` is almost everywhere strongly measurable with respect to
+`volume.restrict (Ioc p q)`. -/
 theorem aestronglyMeasurable_comp_const_add {E : Type*} [TopologicalSpace E] {w : ℝ → E}
     {c p q : ℝ} (h : AEStronglyMeasurable w (volume.restrict (Ioc (c + p) (c + q)))) :
     AEStronglyMeasurable (fun t => w (c + t)) (volume.restrict (Ioc p q)) := by
@@ -80,6 +91,9 @@ theorem aestronglyMeasurable_comp_const_add {E : Type*} [TopologicalSpace E] {w 
   rw [preimage_const_add_Ioc, add_sub_cancel_left, add_sub_cancel_left] at hp
   exact h.comp_measurePreserving hp
 
+/-- If `w` is almost everywhere strongly measurable with respect to `volume.restrict (Ioc (c - q)
+(c - p))`, then `fun t => w (c - t)` is almost everywhere strongly measurable with respect to
+`volume.restrict (Ioc p q)`. -/
 theorem aestronglyMeasurable_comp_const_sub {E : Type*} [TopologicalSpace E] {w : ℝ → E}
     {c p q : ℝ} (h : AEStronglyMeasurable w (volume.restrict (Ioc (c - q) (c - p)))) :
     AEStronglyMeasurable (fun t => w (c - t)) (volume.restrict (Ioc p q)) := by
@@ -102,6 +116,7 @@ theorem isClassicalSolution_congr {T : ℝ} {U U' : ℝ → Sp n → Fin m → �
 
 /-! ### Basic properties -/
 
+/-- Restriction to a shorter interval preserves the solution property. -/
 theorem IsSolutionOn.mono {hs : (n : ℝ) / 2 + 1 < s} {T T' : ℝ} (hT' : T' ≤ T)
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) : IsSolutionOn a hs T' w := by
   obtain ⟨⟨R, hR⟩, hm, hid⟩ := h
@@ -109,6 +124,7 @@ theorem IsSolutionOn.mono {hs : (n : ℝ) / 2 + 1 < s} {T T' : ℝ} (hT' : T' �
     hm.mono_measure (Measure.restrict_mono (Ioc_subset_Ioc_right hT') le_rfl),
     fun t ht => hid t ⟨ht.1, ht.2.trans hT'⟩⟩
 
+/-- The solution property is invariant under the stated equality of paths on the time interval. -/
 theorem IsSolutionOn.congr {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ} {w w' : ℝ → 𝐇ᵣ[n, m] s}
     (h : IsSolutionOn a hs T w) (hw : ∀ t ∈ Icc 0 T, w' t = w t) : IsSolutionOn a hs T w' := by
   obtain ⟨⟨R, hR⟩, hm, hid⟩ := h
@@ -118,6 +134,8 @@ theorem IsSolutionOn.congr {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ} {w w' : ℝ �
   · rw [hw t ht, hw 0 ⟨le_rfl, ht.1.trans ht.2⟩, integral_drift_congr hs hw ht]
     exact hid t ht
 
+/-- A solution path is continuous on the closed time interval after inclusion into the space of
+one lower Sobolev order. -/
 theorem IsSolutionOn.continuousOn_incl {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) :
     ContinuousOn (fun t => inclusion _ (s' := s - 1) (by linarith) (w t : 𝐇[n, m] s))
@@ -134,6 +152,8 @@ theorem IsSolutionOn.continuousOn_incl {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
   rw [uIcc_of_le hT] at hc
   exact (continuousOn_const.sub hc).congr fun t ht => hid t ht
 
+/-- A solution on the time interval is a quasilinear solution with its initial trace as initial
+data. -/
 theorem IsSolutionOn.isQuasiSolution {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) : IsQuasiSolution a hs (w 0) T w := by
   obtain ⟨⟨R, hR⟩, hm, hid⟩ := h
@@ -150,6 +170,8 @@ theorem IsSolutionOn.isQuasiSolution {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
   · rw [hF, ae_restrict_iff' measurableSet_Ioc]
     exact ae_of_all _ fun t ht => hid t (Ioc_subset_Icc_self ht)
 
+/-- The pointwise representative of the Sobolev solution is a classical solution on the time
+interval. -/
 theorem IsSolutionOn.isClassicalSolution {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (h : IsSolutionOn a hs T w) :
     IsClassicalSolution a T
@@ -183,6 +205,8 @@ theorem IsSolutionOn.isClassicalSolution {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ}
     rw [mem_diagonal_iff, hτ]
   exact isClassicalSolution_congr hw'cl fun t ht => by simp only [heq t ht]
 
+/-- A classical solution satisfying the stated Sobolev hypotheses gives a solution path on the
+interval. -/
 theorem isSolutionOn_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
     {w : ℝ → 𝐇ᵣ[n, m] s} (hw : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)))
     (hR : ∃ R, ∀ t ∈ Icc 0 T, ‖w t‖ ≤ R)
@@ -222,6 +246,8 @@ theorem isSolutionOn_of_classical (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
   simp only [intervalIntegral.integral_neg] at hftc
   linarith
 
+/-- Assume `IsSolutionOn a hs T w`, `IsSolutionOn a hs T w'`, and `w' 0 = w 0`. Then for every `t
+∈ Icc 0 T`, `w' t` equals `w t`. -/
 theorem isSolutionOn_unique {hs : (n : ℝ) / 2 + 1 < s} {T : ℝ} {w w' : ℝ → 𝐇ᵣ[n, m] s}
     (h : IsSolutionOn a hs T w) (h' : IsSolutionOn a hs T w') (h0 : w' 0 = w 0) :
     ∀ t ∈ Icc 0 T, w' t = w t := by
@@ -330,6 +356,7 @@ def AffineCoeff.neg : AffineCoeff n m where
   symm0 k := (a.symm0 k).neg
   symm1 k j := (a.symm1 k j).neg
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `drift a.neg hs v h` equals `-drift a hs v h`. -/
 theorem drift_neg (hs : (n : ℝ) / 2 + 1 < s) (v h : 𝐇ᵣ[n, m] s) :
     drift a.neg hs v h = -drift a hs v h := by
   rw [drift_apply, drift_apply, quasiOp_apply, quasiOp_apply, neg_add]

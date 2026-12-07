@@ -38,6 +38,8 @@ variable {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weight P χ} {η : �
 
 variable {ϖ : ℝ} {hϖ : 0 < ϖ} {k : ℕ}
 
+/-- `dEvalR (w := w) (η := η) (hϖ := hϖ) (k := k) i X (EuclideanSpace.single a 1) x` equals `evalC
+w η hϖ k (Fin.cons a i) X x`. -/
 theorem evalR_cons_single {j : ℕ} (i : Fin j → Fin 3) (X : R3) (a : Fin 3)
     (x : XC (w.par η ϖ hϖ) (2 * k)) :
     dEvalR (w := w) (η := η) (hϖ := hϖ) (k := k) i X (EuclideanSpace.single a 1) x =
@@ -82,11 +84,14 @@ def inclK {ϖ ϖ' : ℝ} (hϖ : 0 < ϖ) (hϖ' : 0 < ϖ') {k k' : ℕ} (hkk : 2 *
     XC (w.par η ϖ' hϖ') (2 * k') →L[ℂ] XC (w.par η ϖ hϖ) (2 * k) :=
   w.incl P (w.par η ϖ' hϖ') (w.par η ϖ hϖ) rfl rfl hkk le_rfl
 
+/-- If `2 * k ≤ 2 * k'`, then `inclK w η hϖ hϖ' hkk (ofRad V)` equals `ofRad V`. -/
 theorem inclK_ofRad {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hkk : 2 * k ≤ 2 * k') (V : radialTest) :
     inclK w η hϖ hϖ' hkk (ofRad V) = ofRad V := by
   rw [inclK]
   exact Phi1Weight.incl_ofRad' P w (w.par η ϖ' hϖ') (w.par η ϖ hϖ) rfl rfl hkk le_rfl V
 
+/-- If `2 * k ≤ 2 * k'` and `j + 4 ≤ 2 * k`, then `evalC w η hϖ k i X (w.incl P (w.par η ϖ' hϖ')
+(w.par η ϖ hϖ) rfl rfl hkk le_rfl x)` equals `evalC w η hϖ' k' i X x`. -/
 theorem evalC_incl {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hkk : 2 * k ≤ 2 * k') {j : ℕ}
     (hj : j + 4 ≤ 2 * k) (i : Fin j → Fin 3) (X : R3) (x : XC (w.par η ϖ' hϖ') (2 * k')) :
     evalC w η hϖ k i X (w.incl P (w.par η ϖ' hϖ') (w.par η ϖ hϖ) rfl rfl hkk le_rfl x) =
@@ -96,6 +101,8 @@ theorem evalC_incl {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hkk : 2 * k ≤ 2 * 
   have e := Phi1Weight.incl_ofRad' P w (w.par η ϖ' hϖ') (w.par η ϖ hϖ) rfl rfl hkk le_rfl W
   rw [Function.comp_apply, e, evalC_ofRad hj, evalC_ofRad (by omega)]
 
+/-- If `2 ≤ k` and `2 * k ≤ 2 * k'`, then `repr (w := w) (η := η) (hϖ := hϖ) (k := k) (w.incl P
+(w.par η ϖ' hϖ') (w.par η ϖ hϖ) rfl rfl hkk le_rfl x)` equals `repr x`. -/
 theorem repr_incl {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 2 ≤ k) (hkk : 2 * k ≤ 2 * k')
     (x : XC (w.par η ϖ' hϖ') (2 * k')) :
     repr (w := w) (η := η) (hϖ := hϖ) (k := k)
@@ -110,6 +117,7 @@ variable (w η ϖ) in
 def densK (k : ℕ) (X : R3) (u v : St5) : ℝ :=
   w.field X ^ (2 * (2 * k)) * bracket X ^ η * wNormSq u + ϖ * (bracket X ^ η * wNormSq v)
 
+/-- If `0 < ϖ`, then `densK w η ϖ k X u v` is nonnegative. -/
 theorem densK_nonneg (hϖ : 0 < ϖ) (k : ℕ) (X : R3) (u v : St5) :
     0 ≤ densK w η ϖ k X u v := by
   unfold densK
@@ -119,17 +127,20 @@ theorem densK_nonneg (hϖ : 0 < ϖ) (k : ℕ) (X : R3) (u v : St5) :
   have : 0 ≤ w.field X ^ (2 * (2 * k)) := by rw [pow_mul]; positivity
   positivity
 
+/-- `wNormSq` is continuous. -/
 theorem continuous_wNormSq_fun : Continuous wNormSq := by
   unfold wNormSq
   exact continuous_finsetSum _ fun c _ => continuous_const.mul
     ((continuous_norm.comp (PiLp.continuous_apply 2 _ c)).pow 2)
 
+/-- `fun q : St5 × St5 => densK w η ϖ k X q.1 q.2` is continuous. -/
 theorem continuous_densK (k : ℕ) (X : R3) :
     Continuous fun q : St5 × St5 => densK w η ϖ k X q.1 q.2 := by
   unfold densK
   exact (continuous_const.mul (continuous_wNormSq_fun.comp continuous_fst)).add
     (continuous_const.mul (continuous_const.mul (continuous_wNormSq_fun.comp continuous_snd)))
 
+/-- `ladD W (2 * m) X` equals `wNormSq (lapIter m W X)`. -/
 theorem ladD_two_mul (W : R3 → St5) (m : ℕ) (X : R3) :
     ladD W (2 * m) X = wNormSq (lapIter m W X) := by
   simp [ladD]
@@ -250,6 +261,8 @@ theorem lintegral_densK_le {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 1 ≤ k
 
 /-! ### Smooth elements -/
 
+/-- If `2 ≤ k` and `2 * k ≤ 2 * k'`, then `repr (w := w) (η := η) (hϖ := hϖ) (k := k) (inclK w η
+hϖ hϖ' hkk x)` equals `repr x`. -/
 theorem repr_inclK {ϖ' : ℝ} {hϖ' : 0 < ϖ'} {k' : ℕ} (hk : 2 ≤ k) (hkk : 2 * k ≤ 2 * k')
     (x : XC (w.par η ϖ' hϖ') (2 * k')) :
     repr (w := w) (η := η) (hϖ := hϖ) (k := k) (inclK w η hϖ hϖ' hkk x) = repr x :=

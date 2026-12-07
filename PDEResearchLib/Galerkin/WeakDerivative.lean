@@ -79,6 +79,8 @@ private lemma exists_ae_eq_primitive {T : ℝ} (hT : 0 < T) {g h : ℝ → ℝ}
     hgh.exists_ae_eq_add_intervalIntegral_of_integrableOn hT (hh.mono_set Ioo_subset_Ioc_self)
   exact ⟨c, by rwa [← Measure.restrict_congr_set Ioo_ae_eq_Ioc]⟩
 
+/-- The indefinite integral of an integrable time function, with any additive constant, is
+absolutely continuous on the closed time interval. -/
 private lemma ac_primitive {T : ℝ} (hT : 0 < T) {h : ℝ → ℝ} (hh : IntegrableOn h (Ioc 0 T))
     (c : ℝ) : AbsolutelyContinuousOnInterval (fun t => c + ∫ s in (0 : ℝ)..t, h s) 0 T :=
   (contDiffOn_const (c := c) (n := 1)).absolutelyContinuousOnInterval.add

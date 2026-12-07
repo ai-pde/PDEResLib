@@ -451,10 +451,13 @@ instance WkpZero.instModule : Module 𝕜 (WkpZero μ Ω p k F) :=
   Function.Injective.module 𝕜 (WkpZero μ Ω p k F).subtype.toAddMonoidHom
     Subtype.val_injective fun _ _ => rfl
 
+/-- `((c • u : WkpZero μ Ω p k F) : WkpSpace μ Ω p k F)` equals `c • (u : WkpSpace μ Ω p k F)`. -/
 @[simp, norm_cast]
 theorem WkpZero.coe_smul (c : 𝕜) (u : WkpZero μ Ω p k F) :
     ((c • u : WkpZero μ Ω p k F) : WkpSpace μ Ω p k F) = c • (u : WkpSpace μ Ω p k F) := rfl
 
+/-- The successive scalar actions of `ℝ` and `𝕜` are compatible with scalar multiplication on
+`WkpZero μ Ω p k F`. -/
 instance WkpZero.instIsScalarTower [SMul ℝ 𝕜] [IsScalarTower ℝ 𝕜 F] :
     IsScalarTower ℝ 𝕜 (WkpZero μ Ω p k F) :=
   ⟨fun c d u => Subtype.ext (smul_assoc c d (u : WkpSpace μ Ω p k F))⟩
@@ -620,6 +623,7 @@ instance WkpZero.instInnerProductSpace : InnerProductSpace 𝕜 (WkpZero μ Ω 2
   add_left u v w := inner_add_left (𝕜 := 𝕜) (u : WkpSpace μ Ω 2 k F) v w
   smul_left u v c := inner_smul_left (𝕜 := 𝕜) (u : WkpSpace μ Ω 2 k F) v c
 
+/-- `inner 𝕜 u v` equals `inner 𝕜 (u : WkpSpace μ Ω 2 k F) (v : WkpSpace μ Ω 2 k F)`. -/
 theorem WkpZero.inner_coe (u v : WkpZero μ Ω 2 k F) :
     inner 𝕜 u v = inner 𝕜 (u : WkpSpace μ Ω 2 k F) (v : WkpSpace μ Ω 2 k F) := rfl
 

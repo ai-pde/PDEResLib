@@ -19,6 +19,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `‖z‖ ^ α` is bounded above by `2 ^ |α| * bracket z ^ α * (if ‖z‖ < 1 then ‖z‖ ^ α else 1)`. -/
 private theorem norm_rpow_le_bracket_mul_local (α : ℝ) (z : E) :
     ‖z‖ ^ α ≤ 2 ^ |α| * bracket z ^ α *
       (if ‖z‖ < 1 then ‖z‖ ^ α else 1) := by
@@ -49,6 +50,7 @@ private theorem norm_rpow_le_bracket_mul_local (α : ℝ) (z : E) :
         _ ≤ _ := mul_le_mul_of_nonneg_left hh (by positivity)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `bracket z ^ p` is bounded above by `2 ^ |p / 2| * bracket u ^ p * bracket (z + u) ^ |p|`. -/
 private theorem bracket_rpow_shift_le (p : ℝ) (z u : E) :
     bracket z ^ p ≤ 2 ^ |p / 2| * bracket u ^ p * bracket (z + u) ^ |p| := by
   have hp := Peetre.peetre z (-u) (p / 2)

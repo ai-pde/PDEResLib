@@ -25,9 +25,11 @@ namespace LinearStability
 
 variable (P : ImplodingProfile)
 
+/-- `bracket X ^ (-P.r + 1 - ((1 : ℕ) : ℝ))` equals `bracket X ^ (-P.r)`. -/
 theorem rpow_exp_one (P : ImplodingProfile) (X : R3) :
     bracket X ^ (-P.r + 1 - ((1 : ℕ) : ℝ)) = bracket X ^ (-P.r) := by norm_num
 
+/-- `bracket X ^ (-P.r + 1 - ((0 : ℕ) : ℝ))` equals `bracket X ^ (1 - P.r)`. -/
 theorem rpow_exp_zero (P : ImplodingProfile) (X : R3) :
     bracket X ^ (-P.r + 1 - ((0 : ℕ) : ℝ)) = bracket X ^ (1 - P.r) := by ring_nf
 
@@ -64,6 +66,8 @@ theorem exists_profile_bounds : ∃ K : ℝ, 1 ≤ K ∧ ∀ X : R3,
 
 /-! ### The cutoff -/
 
+/-- If `IsRadialCutoff χ` and `‖Y‖ < 1 ∨ 2 < ‖Y‖`, then the Fréchet derivative of `χ` at `Y`
+vanishes. -/
 theorem fderiv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {Y : R3}
     (hY : ‖Y‖ < 1 ∨ 2 < ‖Y‖) : fderiv ℝ χ Y = 0 := by
   rcases hY with hY | hY
@@ -76,6 +80,8 @@ theorem fderiv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {Y : R
       exact hχ.eq_zero Z (le_of_lt hZ)
     rw [h.fderiv_eq]; exact fderiv_const_apply _
 
+/-- If `IsRadialCutoff χ`, then there exists `Kχ : ℝ` such that `Kχ` is nonnegative and for every
+`Y`, the norm of `fderiv ℝ χ Y` is bounded above by `Kχ`. -/
 theorem exists_fderiv_cutoff_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) :
     ∃ Kχ : ℝ, 0 ≤ Kχ ∧ ∀ Y, ‖fderiv ℝ χ Y‖ ≤ Kχ := by
   have hc : Continuous (fderiv ℝ χ) := hχ.contDiff.continuous_fderiv (by simp)
@@ -127,6 +133,8 @@ theorem norm_fderiv_cutoffR_le {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {Kχ 
 
 /-! ### `∇C̄_s`, `E_C`, `E_U` -/
 
+/-- Assume `1 ≤ R0`, `0 ≤ s`, and `‖X‖ ≤ 2 * Rs R0 P.cx s`. Then `Rs R0 P.cx s ^ (-P.r + 1)` is
+bounded above by `√5 ^ (P.r - 1) * bracket X ^ (-P.r + 1)`. -/
 theorem Rs_rpow_le {R0 s : ℝ} (hR0 : 1 ≤ R0) (hs : 0 ≤ s) {X : R3}
     (hX : ‖X‖ ≤ 2 * Rs R0 P.cx s) :
     Rs R0 P.cx s ^ (-P.r + 1) ≤ √5 ^ (P.r - 1) * bracket X ^ (-P.r + 1) := by
@@ -146,6 +154,7 @@ theorem Rs_rpow_le {R0 s : ℝ} (hR0 : 1 ≤ R0) (hs : 0 ≤ s) {X : R3}
   rw [div_eq_mul_inv, ← Real.rpow_neg h5.le, mul_comm]
   ring_nf
 
+/-- The norm of `gradient f X` equals the norm of `fderiv ℝ f X`. -/
 theorem norm_gradient_eq (f : R3 → ℝ) (X : R3) : ‖gradient f X‖ = ‖fderiv ℝ f X‖ := by
   unfold gradient
   exact LinearIsometryEquiv.norm_map _ _

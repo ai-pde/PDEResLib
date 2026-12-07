@@ -90,13 +90,18 @@ theorem maxwellian_hasGradientAt (hθ : θ ≠ 0) (v : Vel d) :
     smul_eq_mul, maxwellian, id, nsmul_eq_mul, Nat.cast_ofNat]
   field_simp
 
+/-- If `θ ≠ 0`, then the gradient of `maxwellian ρ u θ` at `v` equals `(-θ⁻¹ * maxwellian ρ u θ v)
+• (v - u)`. -/
 theorem maxwellian_gradient_eq (hθ : θ ≠ 0) (v : Vel d) :
     gradient (maxwellian ρ u θ) v = (-θ⁻¹ * maxwellian ρ u θ v) • (v - u) :=
   (maxwellian_hasGradientAt hθ v).gradient
 
+/-- If `θ ≠ 0`, then `maxwellian ρ u θ (d := d)` is differentiable. -/
 theorem maxwellian_differentiable (hθ : θ ≠ 0) : Differentiable ℝ (maxwellian ρ u θ (d := d)) :=
   fun v => (maxwellian_hasGradientAt hθ v).hasFDerivAt.differentiableAt
 
+/-- If `0 < θ` and `0 ≤ k`, then `(fun w : Vel d => (1 + ‖w‖) ^ k * maxwellian ρ u θ w)` is
+integrable. -/
 theorem integrable_weight_mul_maxwellian (hθ : 0 < θ) {k : ℝ} (hk : 0 ≤ k) :
     Integrable (fun w : Vel d => (1 + ‖w‖) ^ k * maxwellian ρ u θ w) := by
   have := (integrable_one_add_norm_rpow_mul_exp (c := (2 * θ)⁻¹) (by positivity) hk u).const_mul
@@ -106,6 +111,8 @@ theorem integrable_weight_mul_maxwellian (hθ : 0 < θ) {k : ℝ} (hk : 0 ≤ k)
   rw [show -‖w - u‖ ^ 2 / (2 * θ) = -(2 * θ)⁻¹ * ‖w - u‖ ^ 2 by ring]
   ring
 
+/-- If `0 < θ` and `0 ≤ k`, then `(fun w : Vel d => (1 + ‖w‖) ^ k * ‖gradient (maxwellian ρ u θ)
+w‖)` is integrable. -/
 theorem integrable_weight_mul_norm_gradient_maxwellian (hθ : 0 < θ) {k : ℝ} (hk : 0 ≤ k) :
     Integrable (fun w : Vel d => (1 + ‖w‖) ^ k * ‖gradient (maxwellian ρ u θ) w‖) := by
   have hM := integrable_weight_mul_maxwellian (ρ := ρ) (u := u) hθ (by linarith : 0 ≤ k + 1)

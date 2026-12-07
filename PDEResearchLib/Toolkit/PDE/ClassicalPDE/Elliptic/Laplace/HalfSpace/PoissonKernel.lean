@@ -59,6 +59,7 @@ namespace PDEResLib.Laplace
 half-space `E × (0, ∞)`, `n = dim E`. -/
 def halfSpacePoissonConst (n : ℕ) : ℝ := Real.Gamma ((n + 1 : ℝ) / 2) / π ^ ((n + 1 : ℝ) / 2)
 
+/-- `halfSpacePoissonConst n` is positive. -/
 theorem halfSpacePoissonConst_pos (n : ℕ) : 0 < halfSpacePoissonConst n :=
   div_pos (Real.Gamma_pos_of_pos (by positivity)) (by positivity)
 

@@ -14,7 +14,9 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal
 
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "H[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
 set_option maxHeartbeats 650000 in
@@ -35,6 +37,7 @@ def forwardRealInclusion {s t k l : ℝ} {m₀ : ℝ≥0} (hst : s ≤ t) (hkl :
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t` and `k ≤ l`, then `forwardRealInclusion (m₀ := m₀) hst hkl` is injective. -/
 theorem forwardRealInclusion_injective {s t k l : ℝ} {m₀ : ℝ≥0} (hst : s ≤ t) (hkl : k ≤ l) :
     Function.Injective (forwardRealInclusion (m₀ := m₀) hst hkl) := by
   intro u v huv
@@ -43,6 +46,8 @@ theorem forwardRealInclusion_injective {s t k l : ℝ} {m₀ : ℝ≥0} (hst : s
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 650000 in
+/-- If `s ≤ t` and `k ≤ l`, then `WeightedJet.inclusion hst hkl (realPhasePart f)` equals
+`realPhasePart (WeightedJet.inclusion hst hkl f)`. -/
 private theorem inclusion_realPhasePart {s t k l : ℝ} {m₀ : ℝ≥0} (hst : s ≤ t) (hkl : k ≤ l)
     (f : WeightedJet t m₀ l) :
     WeightedJet.inclusion hst hkl (realPhasePart f) =
@@ -67,6 +72,7 @@ private theorem inclusion_realPhasePart {s t k l : ℝ} {m₀ : ℝ≥0} (hst : 
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `s ≤ t` and `k ≤ l`, then `forwardRealInclusion (m₀ := m₀) hst hkl` has dense range. -/
 theorem denseRange_forwardRealInclusion {s t k l : ℝ} {m₀ : ℝ≥0} (hst : s ≤ t) (hkl : k ≤ l) :
     DenseRange (forwardRealInclusion (m₀ := m₀) hst hkl) := by
   let A := WeightedJet.inclusion (m₀ := m₀) hst hkl
@@ -86,6 +92,7 @@ theorem denseRange_forwardRealInclusion {s t k l : ℝ} {m₀ : ℝ≥0} (hst : 
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `forwardTrialToViscous m₀ k` has dense range. -/
 theorem denseRange_forwardTrialToViscous (m₀ : ℝ≥0) (k : ℝ) :
     DenseRange (forwardTrialToViscous m₀ k) := by
   apply (dense_realPhaseSchwartzCore 1 m₀ (k + 3 * m₀)).mono

@@ -22,8 +22,11 @@ variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Complet
 /-- A hyperbolic (transport-type) form: a bounded, measurable form `b(t; h, v)` on `H × V`, bounded
 below on the diagonal, `b(t; ιv, v) ≥ −γ‖ιv‖²_H`. -/
 structure HyperbolicForm (G : GelfandTriple V H) (b : ℝ → H →L[ℝ] V →L[ℝ] ℝ) (M γ : ℝ) : Prop where
+  /-- Evaluating the form at fixed vectors gives a measurable function of time. -/
   meas : ∀ h v, Measurable fun t => b t h v
+  /-- The bilinear bound with constant `M` holds uniformly in time. -/
   bound : ∀ t h v, |b t h v| ≤ M * ‖h‖ * ‖v‖
+  /-- The diagonal of the form is bounded below by `-γ` times the squared pivot-space norm. -/
   lower : ∀ t v, -(γ * ‖G.ι v‖ ^ 2) ≤ b t (G.ι v) v
 
 /-- Weak solution with `u(t) ∈ H` for a form `b(t; h, v)` on `H × V`. -/

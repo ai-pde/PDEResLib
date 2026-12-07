@@ -11,15 +11,23 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "Sℂ" => 𝓢(V, ℂ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- Local notation for `‖(WeightedBesselPotentialSpace.ofSchwartz f : H s w 2)‖`. -/
 local notation "Hnorm[" s "," w "," f "]" =>
   ‖(WeightedBesselPotentialSpace.ofSchwartz f : H s w 2)‖
 
 set_option maxHeartbeats 800000 in
+/-- The extended norm of `(WeightedBesselPotentialSpace.ofSchwartz (SchwartzMap.conjCLM φ) : H s w
+2)` equals the extended norm of `(WeightedBesselPotentialSpace.ofSchwartz φ : H s w 2)`. -/
 private theorem enorm_ofSchwartz_conj_eq (s w : ℝ) (φ : Sℂ) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz (SchwartzMap.conjCLM φ) : H s w 2)‖ₑ =
       ‖(WeightedBesselPotentialSpace.ofSchwartz φ : H s w 2)‖ₑ := by
@@ -104,6 +112,7 @@ theorem norm_ofSchwartz_real_imag_le (s w : ℝ) (φ : Sℂ) :
     ring
 
 
+/-- The real part of the Schwartz test for index zero and its imaginary part otherwise. -/
 private def realComponent (i : Fin 2) (f : Sℂ) : S :=
   if i = 0 then SchwartzMap.postcompCLM Complex.reCLM f
   else SchwartzMap.postcompCLM Complex.imCLM f
@@ -145,6 +154,7 @@ theorem tendsto_weightedCollisionFourierTest_angularTruncation {K : CollisionKer
     weakCollision_eq_cutoff_weakCollision (K.isGradCutoff_angularTruncation hgrad hp)
       φ.continuous]
 
+/-- `Hnorm[s,w,cS (realComponent i f)]` is bounded above by `Hnorm[s,w,f]`. -/
 private theorem norm_realComponent_le (s w : ℝ) (f : Sℂ) (i : Fin 2) :
     Hnorm[s,w,cS (realComponent i f)] ≤ Hnorm[s,w,f] := by
   by_cases h : i = 0
@@ -190,11 +200,13 @@ theorem exists_norm_weightedCollisionFourierTest_le {K : CollisionKernel 3}
     _ = _ := by simp only [Fin.sum_univ_two, M]; ring
 
 
+/-- `realComponent 0` preserves scalar multiplication. -/
 private theorem realComponent_zero_smul (z : ℂ) (f : Sℂ) :
     realComponent 0 (z • f) = z.re • realComponent 0 f - z.im • realComponent 1 f := by
   ext v
   simp [realComponent, SchwartzMap.postcompCLM_apply, Complex.mul_re, smul_eq_mul]
 
+/-- `realComponent 1` preserves scalar multiplication. -/
 private theorem realComponent_one_smul (z : ℂ) (f : Sℂ) :
     realComponent 1 (z • f) = z.im • realComponent 0 f + z.re • realComponent 1 f := by
   ext v
@@ -289,6 +301,7 @@ theorem weightedCollisionFourierTest_real_inputs {K : CollisionKernel 3}
     Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_mul, map_zero,
     LinearMap.zero_apply, mul_zero, add_zero, h₀, h₁, neg_mul, sub_eq_add_neg]
 
+/-- `realComponent i` preserves addition. -/
 private theorem realComponent_add (i : Fin 2) (f g : Sℂ) :
     realComponent i (f + g) = realComponent i f + realComponent i g := by
   by_cases h : i = 0 <;> simp [realComponent, h]

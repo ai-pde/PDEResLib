@@ -41,6 +41,8 @@ section Maj
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] {η T : ℝ}
 
+/-- Weighted square-integrable derivative majorants on a fixed time window are closed under
+addition of families. -/
 theorem RfMaj.add {c d : ℝ → Vel 3 → E} (hc : RfMaj η T c) (hd : RfMaj η T d)
     (hcs : ∀ σ ∈ Icc (-T) T, ContDiff ℝ ∞ (c σ))
     (hds : ∀ σ ∈ Icc (-T) T, ContDiff ℝ ∞ (d σ)) :
@@ -80,6 +82,10 @@ theorem RfMaj.add {c d : ℝ → Vel 3 → E} (hc : RfMaj η T c) (hd : RfMaj η
           simp
       _ ≤ 2 * Ψ₁ X + 2 * Ψ₂ X := by gcongr; exacts [h₁ σ hσ X, h₂ σ hσ X]
 
+/-- Assume the spatial derivatives of `c` admit weighted square-integrable majorants on the time
+window `T` at exponent `η` and `∀ σ ∈ Icc (-T) T, ContDiff ℝ ∞ (c σ)`. Then the spatial
+derivatives of `fun σ X => L (c σ X)` admit weighted square-integrable majorants on the time
+window `T` at exponent `η`. -/
 theorem RfMaj.clm {c : ℝ → Vel 3 → F} (hc : RfMaj η T c)
     (hcs : ∀ σ ∈ Icc (-T) T, ContDiff ℝ ∞ (c σ))
     (L : F →L[ℝ] E) : RfMaj η T (fun σ X => L (c σ X)) := by
@@ -104,9 +110,14 @@ theorem RfMaj.clm {c : ℝ → Vel 3 → F} (hc : RfMaj η T c)
             ‖iteratedFDeriv ℝ n (c σ) X‖ ^ 2) := ENNReal.ofReal_mul (sq_nonneg _)
       _ ≤ ENNReal.ofReal (‖L‖ ^ 2) * Ψ X := by gcongr; exact h σ hσ X
 
+/-- The spatial derivatives of `fun _ _ => (0 : E)` admit weighted square-integrable majorants on
+the time window `T` at exponent `η`. -/
 theorem rf_maj_zero : RfMaj η T (fun _ _ => (0 : E)) := fun n =>
   ⟨0, measurable_const, by simp, fun σ _ X => by simp⟩
 
+/-- If `∀ i ∈ s, RfMaj η T (c i)` and `∀ i ∈ s, ∀ σ ∈ Icc (-T) T, ContDiff ℝ ∞ (c i σ)`, then the
+spatial derivatives of `(fun σ X => ∑ i ∈ s, c i σ X)` admit weighted square-integrable majorants
+on the time window `T` at exponent `η`. -/
 theorem RfMaj.sum {ι : Type*} (s : Finset ι) {c : ι → ℝ → Vel 3 → E}
     (hc : ∀ i ∈ s, RfMaj η T (c i))
     (hcs : ∀ i ∈ s, ∀ σ ∈ Icc (-T) T, ContDiff ℝ ∞ (c i σ)) :
@@ -121,6 +132,8 @@ theorem RfMaj.sum {ι : Type*} (s : Finset ι) {c : ι → ℝ → Vel 3 → E}
         fun i hi => hcs i (Finset.mem_insert_of_mem hi)) (hcs a (Finset.mem_insert_self a s))
       fun σ hσ => ContDiff.sum fun i hi => hcs i (Finset.mem_insert_of_mem hi) σ hσ
 
+/-- The summed weighted squared derivatives of two families with integrable majorants have finite
+integral under the time supremum. -/
 theorem RfMaj.lintegral_sup_add_lt_top {c d : ℝ → Vel 3 → E} (hc : RfMaj η T c)
     (hd : RfMaj η T d) (n : ℕ) :
     ∫⁻ X, ⨆ σ ∈ Icc (-T) T, ENNReal.ofReal (bracket X ^ (η + 2 * (n : ℝ)) *
@@ -141,6 +154,7 @@ end Maj
 /-- The Gaussian integral `∫ e^{−b|V|²} dV`. -/
 def rfM (b : ℝ) : ℝ≥0∞ := ∫⁻ V : Vel 3, ENNReal.ofReal (Real.exp (-b * ‖V‖ ^ 2))
 
+/-- If `0 < b`, then `rfM b` is finite. -/
 theorem rfM_lt_top {b : ℝ} (hb : 0 < b) : rfM b < ⊤ :=
   (integrable_exp_neg_mul_sq_norm hb).lintegral_lt_top
 
@@ -171,6 +185,7 @@ theorem rf_lint_sq_gauss_le (B : Background) {g : Vel 3 → ℝ} {K a : ℝ} {X 
             (fun V => ENNReal.ofReal (Real.exp (-(2 * a) * ‖V‖ ^ 2))) (B.Ubar X)]
     _ = _ := by rw [ENNReal.ofReal_mul (by positivity), mul_assoc]
 
+/-- If `f` is jointly smooth, then the map `fun W => pdXV α β f X W` is continuous. -/
 theorem rf_continuous_pdXV_slice {f : PhaseFn} (hf : PhaseCalc.Sm f) (α β : MI) (X : Vel 3) :
     Continuous fun W => pdXV α β f X W := by
   have e : pdXV α β f = PhaseCalc.ddL (PhaseCalc.lst α β) f := PhaseCalc.pdXV_eq hf α β
@@ -188,6 +203,7 @@ def rfS (η : ℝ) (n : ℕ) (f : PhaseFn) (X : Vel 3) : ℝ≥0∞ :=
 /-- The number of Leibniz terms of `∂^l(fφ)`. -/
 def rfNL (l : List (Fin 3)) : ℕ := ((l, ([] : List (Fin 3))) :: PhaseCalc.partsNR l).length
 
+/-- If `∀ α, 0 < a α`, then `rfKmax n K a` is finite. -/
 theorem rfKmax_lt_top (n : ℕ) (K a : MI → ℝ) (ha : ∀ α, 0 < a α) : rfKmax n K a < ⊤ :=
   ENNReal.sum_lt_top.2 fun p _ =>
     ENNReal.mul_lt_top ENNReal.ofReal_lt_top (rfM_lt_top (by linarith [ha p.1]))

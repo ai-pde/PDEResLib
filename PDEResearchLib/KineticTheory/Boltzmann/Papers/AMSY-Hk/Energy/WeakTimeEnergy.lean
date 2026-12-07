@@ -11,6 +11,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- The inner product space structure over `ℝ` on `WeightedJet s m₀ k`. -/
 local instance (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (WeightedJet s m₀ k) := InnerProductSpace.complexToReal
 

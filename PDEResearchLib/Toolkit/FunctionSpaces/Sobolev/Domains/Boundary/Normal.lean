@@ -69,6 +69,7 @@ def IsOutwardNormal (Ω : Set E) (x n : E) : Prop :=
 
 variable {Ω : Set E} {x n n' : E}
 
+/-- If `IsOutwardNormal Ω x n`, then the norm of `n` equals one. -/
 theorem IsOutwardNormal.norm_eq_one (h : IsOutwardNormal Ω x n) : ‖n‖ = 1 := h.1
 
 /-- Along a fixed direction `w` with `⟪w, n⟫ < 0`, `x + t w` lies in the interior of `Ω` for
@@ -140,11 +141,14 @@ normal at every frontier point and is continuous on the frontier
 noncomputable def outwardNormal (Ω : Set E) (x : E) : E :=
   if h : ∃ n, IsOutwardNormal Ω x n then h.choose else 0
 
+/-- If `IsOutwardNormal Ω x n`, then `outwardNormal Ω x` equals `n`. -/
 theorem IsOutwardNormal.outwardNormal_eq (h : IsOutwardNormal Ω x n) : outwardNormal Ω x = n := by
   have he : ∃ n, IsOutwardNormal Ω x n := ⟨n, h⟩
   rw [outwardNormal, dif_pos he]
   exact he.choose_spec.unique h
 
+/-- `IsOutwardNormal Ω x (outwardNormal Ω x)` if and only if there exists `n` such that
+`IsOutwardNormal Ω x n`. -/
 theorem isOutwardNormal_outwardNormal_iff :
     IsOutwardNormal Ω x (outwardNormal Ω x) ↔ ∃ n, IsOutwardNormal Ω x n :=
   ⟨fun h => ⟨_, h⟩, fun ⟨_, h⟩ => h.outwardNormal_eq.symm ▸ h⟩

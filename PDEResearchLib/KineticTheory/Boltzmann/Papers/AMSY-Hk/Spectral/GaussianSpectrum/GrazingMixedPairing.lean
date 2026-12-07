@@ -35,13 +35,18 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel 3 × Vel 3) × sphere (0 : Vel 3) 1
+/-- The unit sphere centered at the origin of `Vel 3`. -/
 local notation "S" => sphere (0 : Vel 3) 1
+/-- Local notation for `Vel 3 × Vel 3`. -/
 local notation "P" => Vel 3 × Vel 3
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel 3 => Real.sqrt (stdMaxwellian 3 v)
 
 /-! ### The even Gaussian remainder -/
 
+/-- If `‖σ‖ = 1`, then `⟪postVel v w σ - w, v - postVel v w σ⟫` vanishes. -/
 private theorem postVel_sub_inner_displacement (v w σ : Vel 3) (hσ : ‖σ‖ = 1) :
     ⟪postVel v w σ - w, v - postVel v w σ⟫ = 0 := by
   have hA : postVel v w σ - w = (1 / 2 : ℝ) • ((v - w) + ‖v - w‖ • σ) := by
@@ -53,6 +58,8 @@ private theorem postVel_sub_inner_displacement (v w σ : Vel 3) (hσ : ‖σ‖ 
     real_inner_self_eq_norm_sq, norm_smul, Real.norm_of_nonneg (norm_nonneg _), hσ, mul_one]
   ring
 
+/-- If `‖σ‖ = 1` and `0 ≤ ⟪v - w, σ⟫`, then the norm of `v - postVel v w σ` is bounded above by
+the norm of `postVel v w σ - w`. -/
 private theorem norm_displacement_le_postVel_sub' (v w σ : Vel 3) (hσ : ‖σ‖ = 1)
     (h : 0 ≤ ⟪v - w, σ⟫) : ‖v - postVel v w σ‖ ≤ ‖postVel v w σ - w‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sub_rev, postVel_sub,
@@ -79,6 +86,9 @@ theorem exists_abs_evenMixedGaussianRemainder_le :
 
 /-! ### The integrated remainder -/
 
+/-- Assume `J.kin` is measurable, `J.ang` is measurable, and `J` is forward supported. Then for
+almost every `x : Z` with respect to `J.collisionMeasure`, `⟪x.1.1 - x.1.2, (x.2 : Vel 3)⟫` is
+nonnegative. -/
 private theorem collisionMeasure_ae_forward' (J : CollisionKernel 3) (hk : Measurable J.kin)
     (hb : Measurable J.ang) (hf : IsForwardSupported J) :
     ∀ᵐ x : Z ∂J.collisionMeasure, 0 ≤ ⟪x.1.1 - x.1.2, (x.2 : Vel 3)⟫ := by
@@ -116,6 +126,7 @@ private def remainderBound (g : Vel 3 → ℝ) (p : P × P) : ℝ≥0∞ :=
   ENNReal.ofReal (‖p.1.1 - p.2.1‖ ^ 2 / ‖p.1.1 - p.1.2‖ ^ 2 *
     Real.exp (-(‖p.1.1 - p.1.2‖ ^ 2 / 1920)) * (Real.exp (-(‖p.1.2‖ ^ 2 / 240)) * g p.1.2 ^ 2))
 
+/-- If `g` is measurable, then `remainderBound g` is measurable. -/
 private theorem measurable_remainderBound {g : Vel 3 → ℝ} (hg : Measurable g) :
     Measurable (remainderBound g) := by
   unfold remainderBound; fun_prop
@@ -585,6 +596,7 @@ theorem ofReal_cancellationPairing_le {K : CollisionKernel 3} (hb0 : Measurable 
 
 /-! ### AMSY (4.8) -/
 
+/-- `∫⁻ v : Vel 3, ENNReal.ofReal (stdMaxwellian 3 v * bracket v ^ γ)` is finite. -/
 private theorem lintegral_stdMaxwellian_mul_bracket_ne_top (γ : ℝ) :
     ∫⁻ v : Vel 3, ENNReal.ofReal (stdMaxwellian 3 v * bracket v ^ γ) ≠ ⊤ := by
   obtain ⟨Cm, hCm, hb⟩ := exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le (E := Vel 3)

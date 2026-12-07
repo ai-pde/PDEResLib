@@ -104,17 +104,26 @@ structure ParabolicEnergySetting (Y : Type*) [MeasurableSpace Y] (μY : Measure 
   spatial : BallFamily Y μY
   /-- The spatial Sobolev gain `ν ≥ 1` (`ν = d` in `ℝᵈ`). -/
   nu : ℝ
+  /-- The spatial exponent in the parabolic level-set estimate is at least one. -/
   one_le_nu : 1 ≤ nu
   /-- Admissible pairs `(u, g)` on the cylinder `Q_r(z)`; `g` bounds `|∇ₓu|`. -/
   adm : ℝ × Y → ℝ → Set ((ℝ × Y → ℝ) × (ℝ × Y → ℝ))
+  /-- Admissibility passes to contained parabolic cylinders of positive radius. -/
   adm_restrict : ∀ z r z' r', 0 < r' → parabolicCyl spatial z' r' ⊆ parabolicCyl spatial z r →
     adm z r ⊆ adm z' r'
+  /-- A nonnegative affine change of an admissible function scales its gradient bound by the
+  slope. -/
   adm_affine : ∀ z r, ∀ ug ∈ adm z r, ∀ a b : ℝ, 0 ≤ a →
     ((fun y => a * ug.1 y + b), (fun y => a * ug.2 y)) ∈ adm z r
+  /-- Negating an admissible function preserves its gradient bound. -/
   adm_neg : ∀ z r, ∀ ug ∈ adm z r, ((fun y => -ug.1 y), ug.2) ∈ adm z r
+  /-- The function in an admissible parabolic pair is measurable. -/
   measurable_fst : ∀ z r, ∀ ug ∈ adm z r, Measurable ug.1
+  /-- The gradient bound in an admissible parabolic pair is measurable. -/
   measurable_snd : ∀ z r, ∀ ug ∈ adm z r, Measurable ug.2
+  /-- An admissible parabolic gradient bound is pointwise nonnegative. -/
   snd_nonneg : ∀ z r, ∀ ug ∈ adm z r, ∀ y, 0 ≤ ug.2 y
+  /-- An admissible function is square integrable on its parabolic cylinder. -/
   lintegral_lt_top : ∀ z r, ∀ ug ∈ adm z r,
     ∫⁻ y in parabolicCyl spatial z r, ENNReal.ofReal (ug.1 y ^ 2) ∂(volume.prod μY) < ⊤
   /-- The parabolic Sobolev constant `S`. -/
@@ -138,6 +147,8 @@ structure ParabolicEnergySetting (Y : Type*) [MeasurableSpace Y] (μY : Measure 
               ENNReal.ofReal (max (ug.1 y - k) 0 ^ 2) ∂(volume.prod μY))
   /-- The isoperimetric constant `C_I`. -/
   isoConst : ℝ
+  /-- The relative isoperimetric inequality holds on almost every time slice of a cylinder of
+  positive radius. -/
   isoperimetric : ∀ z r, 0 < r → ∀ ug ∈ adm z r,
     ∀ᵐ s ∂(volume.restrict (Ioc (z.1 - r ^ 2) z.1)), ∀ k h : ℝ, k < h →
       μY {x | x ∈ spatial.ball z.2 r ∧ ug.1 (s, x) ≤ k} ≠ 0 →

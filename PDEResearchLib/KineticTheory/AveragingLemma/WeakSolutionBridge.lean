@@ -42,6 +42,8 @@ namespace KineticTheory.AveragingLemma
 variable {d : ℕ} {T : ℝ} {f S : ℝ → Vel d × Vel d → ℝ} {f₀ : Vel d × Vel d → ℝ}
 
 set_option hygiene false in
+/-- Local notation for `(volume.restrict (Ioo (0 : ℝ) T)).prod (volume : Measure (Vel d × Vel
+d))`. -/
 local notation "μT" => (volume.restrict (Ioo (0 : ℝ) T)).prod (volume : Measure (Vel d × Vel d))
 
 /-! ### Transport adjoint of a cut-off test function -/
@@ -191,7 +193,9 @@ private theorem integral_transportAdjoint_eq
 
 /-! ### Time-space coordinates -/
 
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (Vel d))`. -/
 local notation "L²ᵥ" => Lp ℂ 2 (volume : Measure (Vel d))
+/-- The space of square-integrable functions `Lp L²ᵥ 2 (volume : Measure (TimeSpace d))`. -/
 local notation "L²ₜₓ" => Lp L²ᵥ 2 (volume : Measure (TimeSpace d))
 
 /-- `(z, v) ↦ (t, x, v)`, where `z = timeSpaceEquiv (t, x)`. -/
@@ -199,20 +203,27 @@ private def timeSpaceVelEquiv : TimeSpace d × Vel d ≃ᵐ ℝ × (Vel d × Vel
   ((timeSpaceEquiv (d := d)).symm.toHomeomorph.toMeasurableEquiv.prodCongr
     (MeasurableEquiv.refl (Vel d))).trans MeasurableEquiv.prodAssoc
 
+/-- `timeSpaceVelEquiv q` equals `((timeSpaceEquiv.symm q.1).1, ((timeSpaceEquiv.symm q.1).2,
+q.2))`. -/
 private theorem timeSpaceVelEquiv_apply (q : TimeSpace d × Vel d) :
     timeSpaceVelEquiv q = ((timeSpaceEquiv.symm q.1).1, ((timeSpaceEquiv.symm q.1).2, q.2)) :=
   rfl
 
+/-- `timeSpaceVelEquiv (d := d)` preserves volume. -/
 private theorem measurePreserving_timeSpaceVelEquiv :
     MeasurePreserving (timeSpaceVelEquiv (d := d)) :=
   (measurePreserving_prodAssoc volume volume volume).comp
     (measurePreserving_timeSpaceEquiv_symm.prod (MeasurePreserving.id volume))
 
+/-- `(volume.restrict (Ioo (0 : ℝ) T)).prod (volume : Measure (Vel d × Vel d))` is bounded above
+by `volume`. -/
 private theorem restrict_le_volume :
     ((volume.restrict (Ioo (0 : ℝ) T)).prod (volume : Measure (Vel d × Vel d))) ≤ volume := by
   rw [Measure.restrict_prod_eq_prod_univ, ← Measure.volume_eq_prod]
   exact Measure.restrict_le_self
 
+/-- `(volume.restrict (Ioo (0 : ℝ) T)).prod (volume : Measure (Vel d × Vel d))` equals
+`volume.restrict (Ioo 0 T ×ˢ univ)`. -/
 private theorem restrict_eq_volume_restrict :
     ((volume.restrict (Ioo (0 : ℝ) T)).prod (volume : Measure (Vel d × Vel d))) =
       volume.restrict (Ioo 0 T ×ˢ univ) := by
@@ -258,10 +269,13 @@ def toTimeSpaceLp (u : ℝ × (Vel d × Vel d) → ℂ) : L²ₜₓ :=
 
 /-! ### The time cutoff -/
 
+/-- If `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T` and `t` lies outside `Ioo 0 T`, then `θ t` vanishes. -/
 private theorem eq_zero_of_notMem_Ioo {θ : ℝ → ℝ} (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) {t : ℝ}
     (ht : t ∉ Ioo 0 T) : θ t = 0 :=
   by_contra fun h => ht (hθT t h)
 
+/-- Assume `θ` is smooth, `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, and `t` lies outside `Ioo 0 T`. Then the
+derivative of `θ` at `t` vanishes. -/
 private theorem deriv_eq_zero_of_notMem_Ioo {θ : ℝ → ℝ} (hθ : ContDiff ℝ ∞ θ)
     (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) {t : ℝ} (ht : t ∉ Ioo 0 T) : deriv θ t = 0 := by
   have hd : HasDerivAt θ (deriv θ t) t := ((hθ.differentiable (by simp)) t).hasDerivAt
@@ -280,6 +294,8 @@ private theorem deriv_eq_zero_of_notMem_Ioo {θ : ℝ → ℝ} (hθ : ContDiff �
       (hasDerivWithinAt_const t (Ioi t) (0 : ℝ)).congr hz (eq_zero_of_notMem_Ioo hθT ht)
     exact (uniqueDiffWithinAt_Ioi t).eq_deriv _ hd.hasDerivWithinAt h1
 
+/-- If `g` is continuous and `∀ t, t ∉ Ioo 0 T → g t = 0`, then there exists `C` such that for
+every `t`, the norm of `g t` is bounded above by `C`. -/
 private theorem exists_bound_of_vanish {g : ℝ → ℝ} (hg : Continuous g)
     (hgT : ∀ t, t ∉ Ioo 0 T → g t = 0) : ∃ C, ∀ t, ‖g t‖ ≤ C :=
   hg.bounded_above_of_compact_support (HasCompactSupport.intro (isCompact_Icc (a := 0) (b := T))
@@ -291,6 +307,7 @@ private theorem exists_bound_of_vanish {g : ℝ → ℝ} (hg : Continuous g)
 private def velocityWeight (i : Option (Fin d)) (v : Vel d) : ℂ :=
   Option.elim i 1 fun j => (v j : ℂ)
 
+/-- The map `fun v => velocityWeight i v * φ v` belongs to $L^2$. -/
 private theorem memLp_velocityWeight_mul (φ : 𝓢(Vel d, ℂ)) (i : Option (Fin d)) :
     MemLp (fun v => velocityWeight i v * φ v) 2 := by
   cases i with
@@ -340,6 +357,9 @@ private def tensorTestDeriv (θ : ℝ → ℝ) (χ : 𝓢(TimeSpace d, ℂ)) (φ
 
 variable {θ : ℝ → ℝ} {χ : 𝓢(TimeSpace d, ℂ)} {φ : 𝓢(Vel d, ℂ)}
 
+/-- If `θ` is smooth, then the Fréchet derivative of `tensorTest θ χ φ` at `p` is `fderiv ℝ
+(tensorTest θ χ φ) p` and `fderiv ℝ (tensorTest θ χ φ) p (1, (p.2.2, 0))` equals `tensorTestDeriv
+θ χ φ p`. -/
 private theorem hasFDerivAt_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : ℝ × (Vel d × Vel d)) :
     HasFDerivAt (tensorTest θ χ φ) (fderiv ℝ (tensorTest θ χ φ) p) p ∧
       fderiv ℝ (tensorTest θ χ φ) p (1, (p.2.2, 0)) = tensorTestDeriv θ χ φ p := by
@@ -361,6 +381,7 @@ private theorem hasFDerivAt_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : ℝ × (
   ring
 
 set_option maxHeartbeats 3200000 in
+/-- If `θ` is smooth, then `tensorTest θ χ φ` is smooth. -/
 private theorem contDiff_tensorTest (hθ : ContDiff ℝ ∞ θ) : ContDiff ℝ ∞ (tensorTest θ χ φ) := by
   have h₁ : ContDiff ℝ ∞ (fun p : ℝ × (Vel d × Vel d) => (θ p.1 : ℂ)) :=
     Complex.ofRealCLM.contDiff.comp (hθ.comp contDiff_fst)
@@ -372,6 +393,8 @@ private theorem contDiff_tensorTest (hθ : ContDiff ℝ ∞ θ) : ContDiff ℝ �
     (φ.smooth ⊤).comp (contDiff_snd.comp contDiff_snd)
   exact (h₁.mul h₂).mul h₃
 
+/-- If `θ` is smooth, then `transportAdjoint (fun p => (tensorTest θ χ φ p).re) p` equals
+`(-tensorTestDeriv θ χ φ p).re`. -/
 private theorem transportAdjoint_re_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : ℝ × (Vel d × Vel d)) :
     transportAdjoint (fun p => (tensorTest θ χ φ p).re) p = (-tensorTestDeriv θ χ φ p).re := by
   obtain ⟨H, hD⟩ := hasFDerivAt_tensorTest (χ := χ) (φ := φ) hθ p
@@ -380,6 +403,8 @@ private theorem transportAdjoint_re_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : 
   rw [transportAdjoint_eq_fderiv Hre.differentiableAt, Hre.fderiv]
   simp [hD]
 
+/-- If `θ` is smooth, then `transportAdjoint (fun p => (tensorTest θ χ φ p).im) p` equals
+`(-tensorTestDeriv θ χ φ p).im`. -/
 private theorem transportAdjoint_im_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : ℝ × (Vel d × Vel d)) :
     transportAdjoint (fun p => (tensorTest θ χ φ p).im) p = (-tensorTestDeriv θ χ φ p).im := by
   obtain ⟨H, hD⟩ := hasFDerivAt_tensorTest (χ := χ) (φ := φ) hθ p
@@ -390,14 +415,17 @@ private theorem transportAdjoint_im_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : 
 
 /-! ### Square integrability of the tensor test functions -/
 
+/-- `(timeSpaceVelEquiv q).1` equals `q.1 none`. -/
 private theorem timeSpaceVelEquiv_fst (q : TimeSpace d × Vel d) :
     (timeSpaceVelEquiv q).1 = q.1 none :=
   rfl
 
+/-- `(timeSpaceVelEquiv q).2.2` equals `q.2`. -/
 private theorem timeSpaceVelEquiv_snd_snd (q : TimeSpace d × Vel d) :
     (timeSpaceVelEquiv q).2.2 = q.2 :=
   rfl
 
+/-- `timeSpaceEquiv ((timeSpaceVelEquiv q).1, (timeSpaceVelEquiv q).2.1)` equals `q.1`. -/
 private theorem timeSpaceEquiv_timeSpaceVelEquiv (q : TimeSpace d × Vel d) :
     timeSpaceEquiv ((timeSpaceVelEquiv q).1, (timeSpaceVelEquiv q).2.1) = q.1 := by
   simp [timeSpaceVelEquiv_apply]
@@ -414,6 +442,8 @@ private theorem memLp_ofReal_mul {g : ℝ → ℝ} (hg : Continuous g)
   rw [norm_mul, Complex.norm_real]
   exact mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _)
 
+/-- If `θ` is smooth and `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, then `tensorTest θ χ φ` belongs to $L^2$
+with respect to `μT`. -/
 private theorem memLp_tensorTest (hθ : ContDiff ℝ ∞ θ) (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) :
     MemLp (tensorTest θ χ φ) 2 μT := by
   refine memLp_restrict_of_comp ?_
@@ -424,6 +454,8 @@ private theorem memLp_tensorTest (hθ : ContDiff ℝ ∞ θ) (hθT : ∀ t, θ t
   rw [tensorTest, timeSpaceEquiv_timeSpaceVelEquiv]
   rfl
 
+/-- If `θ` is smooth and `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, then the map `fun p => ‖p.2.2‖ *
+‖tensorTest θ χ φ p‖` belongs to $L^2$ with respect to `μT`. -/
 private theorem memLp_norm_mul_tensorTest (hθ : ContDiff ℝ ∞ θ)
     (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) :
     MemLp (fun p => ‖p.2.2‖ * ‖tensorTest θ χ φ p‖) 2 μT := by
@@ -453,6 +485,8 @@ private theorem memLp_deriv_mul (hθ : ContDiff ℝ ∞ θ) (hθT : ∀ t, θ t 
   rw [timeSpaceEquiv_timeSpaceVelEquiv]
   rfl
 
+/-- If `θ` is smooth and `∀ t, θ t ≠ 0 → t ∈ Ioo 0 T`, then `tensorTestDeriv θ χ φ` belongs to
+$L^2$ with respect to `μT`. -/
 private theorem memLp_tensorTestDeriv (hθ : ContDiff ℝ ∞ θ)
     (hθT : ∀ t, θ t ≠ 0 → t ∈ Ioo 0 T) : MemLp (tensorTestDeriv θ χ φ) 2 μT := by
   have hsum : MemLp (fun p : ℝ × (Vel d × Vel d) => ((θ p.1 : ℝ) : ℂ) *

@@ -84,6 +84,8 @@ def kernelGrad (R : ℝ) (p : E × E) : E :=
 def kernelD2 (R : ℝ) (p : E × E) : E →L[ℝ] E :=
   (fderiv ℝ (kernelGrad R) p).comp (ContinuousLinearMap.inl ℝ E E)
 
+/-- If `0 < R` and `x ≠ y`, then the Fréchet derivative of `fun x' => poissonKernel R x' y` at `x`
+is `kernelD R (x, y)`. -/
 theorem hasFDerivAt_kernel_fst {R : ℝ} (hR : 0 < R) {x y : E} (hxy : x ≠ y) :
     HasFDerivAt (fun x' => poissonKernel R x' y) (kernelD R (x, y)) x := by
   have hp : (x, y) ∈ (diagonal E)ᶜ := hxy
@@ -92,21 +94,27 @@ theorem hasFDerivAt_kernel_fst {R : ℝ} (hR : 0 < R) {x y : E} (hxy : x ≠ y) 
       (isClosed_diagonal.isOpen_compl.mem_nhds hp)
   exact hd.hasFDerivAt.comp x (hasFDerivAt_prodMk_left (𝕜 := ℝ) x y)
 
+/-- If `0 < R` and `x ≠ y`, then the gradient of `fun x' => poissonKernel R x' y` at `x` is
+`kernelGrad R (x, y)`. -/
 theorem hasGradientAt_kernel_fst {R : ℝ} (hR : 0 < R) {x y : E} (hxy : x ≠ y) :
     HasGradientAt (fun x' => poissonKernel R x' y) (kernelGrad R (x, y)) x := by
   rw [hasGradientAt_iff_hasFDerivAt, kernelGrad, LinearIsometryEquiv.apply_symm_apply]
   exact hasFDerivAt_kernel_fst hR hxy
 
+/-- If `0 < R`, then `kernelD R` is continuously differentiable on `(diagonal E)ᶜ`. -/
 theorem contDiffOn_kernelD {R : ℝ} (hR : 0 < R) :
     ContDiffOn ℝ 1 (kernelD R) (diagonal E)ᶜ :=
   ((contDiffOn_kernelPair hR).fderiv_of_isOpen isClosed_diagonal.isOpen_compl
     (by norm_num)).clm_comp
     contDiffOn_const
 
+/-- If `0 < R`, then `kernelGrad R` is continuously differentiable on `(diagonal E)ᶜ`. -/
 theorem contDiffOn_kernelGrad {R : ℝ} (hR : 0 < R) :
     ContDiffOn ℝ 1 (kernelGrad R) (diagonal E)ᶜ :=
   (InnerProductSpace.toDual ℝ E).symm.contDiff.comp_contDiffOn (contDiffOn_kernelD hR)
 
+/-- If `0 < R` and `x ≠ y`, then the Fréchet derivative of `fun x' => kernelGrad R (x', y)` at `x`
+is `kernelD2 R (x, y)`. -/
 theorem hasFDerivAt_kernelGrad_fst {R : ℝ} (hR : 0 < R) {x y : E}
     (hxy : x ≠ y) : HasFDerivAt (fun x' => kernelGrad R (x', y)) (kernelD2 R (x, y)) x := by
   have hp : (x, y) ∈ (diagonal E)ᶜ := hxy
@@ -115,6 +123,7 @@ theorem hasFDerivAt_kernelGrad_fst {R : ℝ} (hR : 0 < R) {x y : E}
       (isClosed_diagonal.isOpen_compl.mem_nhds hp)
   exact hd.hasFDerivAt.comp x (hasFDerivAt_prodMk_left (𝕜 := ℝ) x y)
 
+/-- If `0 < R`, then `kernelD2 R` is continuous on `diagonal E` with respect to `ᶜ`. -/
 theorem continuousOn_kernelD2 {R : ℝ} (hR : 0 < R) :
     ContinuousOn (kernelD2 R) (diagonal E)ᶜ :=
   ((contDiffOn_kernelGrad hR).continuousOn_fderiv_of_isOpen isClosed_diagonal.isOpen_compl

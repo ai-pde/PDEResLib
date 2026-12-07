@@ -10,16 +10,21 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
 
+/-- The smooth phase-space bump with inner radius one and outer radius two. -/
 private def phaseBump : ContDiffBump (0 : Phase) := ⟨1, 2, by norm_num, by norm_num⟩
 
+/-- The reciprocal scale $1/(n+1)$ of the phase cutoff. -/
 private def cutoffScale (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
 
+/-- `cutoffScale n` is positive. -/
 private theorem cutoffScale_pos (n : ℕ) : 0 < cutoffScale n := by
   unfold cutoffScale
   positivity
 
+/-- `cutoffScale n` is bounded above by `1`. -/
 private theorem cutoffScale_le_one (n : ℕ) : cutoffScale n ≤ 1 := by
   rw [cutoffScale, div_le_one (by positivity)]
   linarith [Nat.cast_nonneg (α := ℝ) n]

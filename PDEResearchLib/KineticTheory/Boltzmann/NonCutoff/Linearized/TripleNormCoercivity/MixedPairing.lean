@@ -11,8 +11,11 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
 
 /-- The mixed incoming loss factor of the linearized quadratic pairing. -/
@@ -24,6 +27,7 @@ velocity and at the second incoming velocity. -/
 def mixedLinearizedGain (g : Vel d → ℝ) (p : P × P) : ℝ :=
   perturbationTest g p.2 * perturbationTest g p.1.swap
 
+/-- If `g` is measurable, then `mixedLinearizedLoss g` is measurable. -/
 private theorem measurable_mixedLinearizedLoss {g : Vel d → ℝ} (hg : Measurable g) :
     Measurable (mixedLinearizedLoss g) := by
   unfold mixedLinearizedLoss
@@ -31,6 +35,7 @@ private theorem measurable_mixedLinearizedLoss {g : Vel d → ℝ} (hg : Measura
     ((measurable_perturbationTest hg).comp
       (continuous_swap.measurable.comp measurable_fst))
 
+/-- If `g` is measurable, then `mixedLinearizedGain g` is measurable. -/
 private theorem measurable_mixedLinearizedGain {g : Vel d → ℝ} (hg : Measurable g) :
     Measurable (mixedLinearizedGain g) := by
   unfold mixedLinearizedGain
@@ -38,6 +43,8 @@ private theorem measurable_mixedLinearizedGain {g : Vel d → ℝ} (hg : Measura
     ((measurable_perturbationTest hg).comp
       (continuous_swap.measurable.comp measurable_fst))
 
+/-- Exchanging incoming and outgoing velocity pairs preserves integrability and the value of the
+collision integral. -/
 private theorem integrable_and_integral_eq_prepost (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang) {F : P × P → ℝ}
     (hF : Measurable F) (hI : Integrable (fun x : Z => F (collisionPair x)) K.collisionMeasure) :

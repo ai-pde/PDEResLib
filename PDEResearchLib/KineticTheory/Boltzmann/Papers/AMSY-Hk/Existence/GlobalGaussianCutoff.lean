@@ -10,17 +10,23 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The Gaussian velocity space in dimension three. -/
 local notation "L" => GaussianVelocitySpace 3
 
+/-- The velocity cutoff divided by the square root of the standard Maxwellian. -/
 private def gaussianCutoffFun (R : ℕ) (v : V) : ℂ :=
   (Landau.cutoff R v : ℂ) * (Real.sqrt (stdMaxwellian 3 v) : ℂ)⁻¹
 
+/-- `gaussianCutoffFun R` is continuous. -/
 private theorem continuous_gaussianCutoffFun (R : ℕ) : Continuous (gaussianCutoffFun R) := by
   apply (Complex.continuous_ofReal.comp (Landau.contDiff_cutoff R).continuous).mul
   exact (Complex.continuous_ofReal.comp continuous_stdMaxwellian.sqrt).inv₀
     fun v => Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (stdMaxwellian_pos v)).ne'
 
+/-- There exists `C : ℝ` such that for every `v : V`, the norm of `gaussianCutoffFun R v` is
+bounded above by `C`. -/
 private theorem exists_norm_gaussianCutoffFun_le (R : ℕ) :
     ∃ C : ℝ, ∀ v : V, ‖gaussianCutoffFun R v‖ ≤ C := by
   have hc : HasCompactSupport (gaussianCutoffFun R) := by
@@ -36,6 +42,8 @@ def gaussianCutoffSymbol (R : ℕ) : BoundedSymbol V where
   bound := (exists_norm_gaussianCutoffFun_le R).choose
   norm_le := (exists_norm_gaussianCutoffFun_le R).choose_spec
 
+/-- `(weightedToL2 3 w u : V → ℂ)` agrees with `velocityRepresentative u` almost everywhere with
+respect to `volume`. -/
 private theorem ae_weightedToL2 (w : ℝ≥0) (u : WeightedVelocitySpace 3 w) :
     (weightedToL2 3 w u : V → ℂ) =ᵐ[volume] velocityRepresentative u := by
   filter_upwards [coeFn_mulL2 (invBracketSymbol 3 w) (weightedL2Equiv 3 w u)] with v hv
@@ -43,17 +51,22 @@ private theorem ae_weightedToL2 (w : ℝ≥0) (u : WeightedVelocitySpace 3 w) :
   rw [hv, velocityRepresentative, bracketWeight_eq]
   rfl
 
+/-- `(weightedToL2 3 w u : 𝓢'(V, ℂ))` equals `u.toDistribution`. -/
 private theorem toDistribution_weightedToL2 (w : ℝ≥0) (u : WeightedVelocitySpace 3 w) :
     (weightedToL2 3 w u : 𝓢'(V, ℂ)) = u.toDistribution := by
   ext φ
   rw [Lp.toTemperedDistribution_apply, toDistribution_apply_eq_integral_velocityRepresentative]
   exact integral_congr_ae ((ae_weightedToL2 w u).mono fun v h => congrArg (φ v * ·) h)
 
+/-- The velocity cutoff acting continuously from the weighted velocity space to unweighted $L^2$.
+-/
 private def commonVelocityCutoff {w : ℝ} (R : ℕ) (q : ℝ≥0) (hq : (q : ℝ) ≤ w) :
     WeightedVelocitySpace 3 w →L[ℂ] L :=
   (mulL2CLM (gaussianCutoffSymbol R)).comp
     ((weightedToL2 3 q).comp (WeightedBesselPotentialSpace.inclusionWeight ℂ hq))
 
+/-- Assume `(q : ℝ) ≤ w`, `(q : ℝ) ≤ z`, and `u.toDistribution = v.toDistribution`. Then
+`commonVelocityCutoff R q hw u` equals `commonVelocityCutoff R q hz v`. -/
 private theorem commonVelocityCutoff_eq_of_toDistribution_eq {w z : ℝ}
     (R : ℕ) (q : ℝ≥0) (hw : (q : ℝ) ≤ w) (hz : (q : ℝ) ≤ z)
     (u : WeightedVelocitySpace 3 w) (v : WeightedVelocitySpace 3 z)
@@ -67,6 +80,8 @@ private theorem commonVelocityCutoff_eq_of_toDistribution_eq {w z : ℝ}
       using h
   exact congrArg (mulL2CLM (gaussianCutoffSymbol R)) he
 
+/-- If `(q : ℝ) ≤ w`, then `torusModeCoeff L n ((commonVelocityCutoff R q hw).compLpL 2 volume u)`
+equals `commonVelocityCutoff R q hw (phaseFourierCoeff 0 w n u)`. -/
 private theorem torusModeCoeff_commonVelocityCutoff {w : ℝ}
     (R : ℕ) (q : ℝ≥0) (hw : (q : ℝ) ≤ w) (u : PhaseL2 0 w) (n : Fin 3 → ℤ) :
     torusModeCoeff L n ((commonVelocityCutoff R q hw).compLpL 2 volume u) =
@@ -101,6 +116,8 @@ def gaussianSpatialCutoff {m₀ : ℝ≥0} {k : ℝ} (R : ℕ) (hk : 0 ≤ k - 2
   rw [WeightedBesselPotentialSpace.toDistribution_smul]
   exact f.toDistribution_phaseFourierCoeff_component a n
 
+/-- If `(q : ℝ) ≤ w`, then `(commonVelocityCutoff R q hq u : V → ℂ)` agrees with the map `fun v =>
+gaussianCutoffFun R v * velocityRepresentative u v` almost everywhere with respect to `volume`. -/
 private theorem ae_commonVelocityCutoff {w : ℝ} (R : ℕ) (q : ℝ≥0)
     (hq : (q : ℝ) ≤ w) (u : WeightedVelocitySpace 3 w) :
     (commonVelocityCutoff R q hq u : V → ℂ) =ᵐ[volume]

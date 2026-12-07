@@ -647,6 +647,7 @@ theorem landau_comparison (hadm : Admissible γ B.r) :
   rw [e] at h
   linarith
 
+/-- `mu w` is bounded above by `1`. -/
 theorem lwp_mu_le_one (w : Vel 3) : mu w ≤ 1 := by
   rw [mu_eq_gauss]
   have h1 : (2 * π * (3 / 5) : ℝ) ^ (-(3 : ℝ) / 2) ≤ 1 :=

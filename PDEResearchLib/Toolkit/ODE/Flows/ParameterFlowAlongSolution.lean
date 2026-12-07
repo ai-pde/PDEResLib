@@ -50,6 +50,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The augmented autonomous field `(y, ε, τ) ↦ (g (y, ε, τ), 0, 1)` for `y' = g(y, ε, t)`. -/
 def augField (g : E × ℝ × ℝ → E) (p : E × ℝ × ℝ) : E × ℝ × ℝ := (g p, 0, 1)
 
+/-- If `g` is continuously differentiable, then `augField g` is continuously differentiable. -/
 theorem contDiff_augField {g : E × ℝ × ℝ → E} (hg : ContDiff ℝ 1 g) :
     ContDiff ℝ 1 (augField g) :=
   hg.prodMk contDiff_const

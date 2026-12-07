@@ -29,6 +29,7 @@ open MeasureTheory Filter Topology Set
 
 namespace Heat
 
+/-- `(fun r : ℝ => Real.exp (-r ^ 2))` is integrable. -/
 lemma integrable_exp_neg_sq_real : Integrable (fun r : ℝ => Real.exp (-r ^ 2)) := by
   have h := integrable_exp_neg_mul_sq (b := (1 : ℝ)) one_pos
   simpa using h

@@ -44,12 +44,16 @@ namespace HkMollAux
 
 /-! ### Unweighted norms and inner products of test functions -/
 
+/-- The squared Sobolev norm of a test function is the sum of the integrals of the squared norms
+of its coordinate derivatives through order `k`. -/
 theorem norm_ofTest_sq_eq (k : ℕ) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ‖(ofTestFunction U : Hk n m k)‖ ^ 2 = ∑ j ∈ Finset.range (k + 1), ∑ i : Fin j → Fin n,
       ∫ x, ‖iteratedFDeriv ℝ j (U : Sp n → St m) x 𝐞[i]‖ ^ 2 := by
   rw [norm_sq_ofTestFunction_eq_hkNormSq, hkNormSq]
   simp only [ContinuousWeight.one_apply, one_mul]
 
+/-- The Sobolev inner product of two test functions is the sum of the integrated inner products of
+their corresponding coordinate derivatives through order `k`. -/
 theorem inner_ofTest_eq (k : ℕ) (U V : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ⟪(ofTestFunction U : Hk n m k), ofTestFunction V⟫_ℂ =
       ∑ j ∈ Finset.range (k + 1), ∑ i : Fin j → Fin n,
@@ -58,6 +62,8 @@ theorem inner_ofTest_eq (k : ℕ) (U V : 𝓓((⊤ : Opens (Sp n)), St m)) :
   rw [inner_ofTestFunction_eq_hkInner, hkInner]
   simp only [ContinuousWeight.one_apply, Complex.ofReal_one, one_mul]
 
+/-- If `j ≤ k`, then `∫ x, ‖iteratedFDeriv ℝ j (U : Sp n → St m) x 𝐞[i]‖ ^ 2` is bounded above by
+the squared norm of `(ofTestFunction U : Hk n m k)`. -/
 theorem integral_sq_le_norm_sq {k j : ℕ} (hj : j ≤ k) (i : Fin j → Fin n)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ∫ x, ‖iteratedFDeriv ℝ j (U : Sp n → St m) x 𝐞[i]‖ ^ 2 ≤
@@ -78,6 +84,7 @@ theorem integral_sq_le_norm_sq {k j : ℕ} (hj : j ≤ k) (i : Fin j → Fin n)
 /-- The number of terms `Σ_{j ≤ k} nʲ` in the `Hᵏ` norm. -/
 def nTerms (n k : ℕ) : ℝ := ∑ j ∈ Finset.range (k + 1), ∑ _i : Fin j → Fin n, (1 : ℝ)
 
+/-- `nTerms n k` is nonnegative. -/
 theorem nTerms_nonneg (n k : ℕ) : 0 ≤ nTerms n k :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => zero_le_one
 
@@ -115,12 +122,15 @@ def testOp (k k' : ℕ) (T : 𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((
   extendOfTestFunction ℂ
     (testFunctionToWeightedWkpSpace ℂ volume (ContinuousWeight.one ⊤) 2 k' (St m) ∘ₗ T)
 
+/-- If `IsBdd k k' T`, then `testOp k k' T (ofTestFunction U)` equals `ofTestFunction (T U)`. -/
 theorem testOp_ofTest {k k' : ℕ} (T : 𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m))
     (h : IsBdd k k' T) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     testOp k k' T (ofTestFunction U) = ofTestFunction (T U) :=
   extendOfTestFunction_ofTestFunction ENNReal.ofNat_ne_top
     (by obtain ⟨C, hC⟩ := h; exact ⟨C, hC⟩) U
 
+/-- If `0 ≤ C` and `∀ U, ‖(ofTestFunction (T U) : Hk n m k')‖ ≤ C * ‖(ofTestFunction U : Hk n m
+k)‖`, then the norm of `testOp k k' T` is bounded above by `C`. -/
 theorem norm_testOp_le {k k' : ℕ}
     (T : 𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp n)), St m)) {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ U, ‖(ofTestFunction (T U) : Hk n m k')‖ ≤ C * ‖(ofTestFunction U : Hk n m k)‖) :
@@ -175,6 +185,8 @@ def convT (hκ : ContDiff ℝ ∞ κ) (hκc : HasCompactSupport κ) :
   map_smul' c U := TestFunction.ext fun x =>
     congrFun (convolution_lsmul_complex_smul c (U : Sp n → St m)) x
 
+/-- If `κ` is smooth and `κ` has compact support, then `(convT hκ hκc U : Sp n → St m)` equals `κ
+⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)`. -/
 @[simp]
 theorem coe_convT (hκ : ContDiff ℝ ∞ κ) (hκc : HasCompactSupport κ)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
@@ -210,6 +222,10 @@ theorem iteratedFDeriv_convolution_apply (hκ : ContDiff ℝ ∞ κ) (hκc : Has
       (by exact_mod_cast WithTop.coe_lt_top _)) y)]
     rfl
 
+/-- If `κ` is smooth and `κ` has compact support, then `iteratedFDeriv ℝ (j + 1) (κ ⋆[lsmul ℝ ℝ,
+volume] (U : Sp n → St m)) x 𝐞[(Fin.cons a i : Fin (j + 1) → Fin n)]` equals `((fun z => fderiv ℝ
+κ z (EuclideanSpace.single a 1)) ⋆[lsmul ℝ ℝ, volume] fun y => iteratedFDeriv ℝ j (U : Sp n → St
+m) y 𝐞[i]) x`. -/
 theorem iteratedFDeriv_cons_convolution_apply (hκ : ContDiff ℝ ∞ κ) (hκc : HasCompactSupport κ)
     (a : Fin n) {j : ℕ} (i : Fin j → Fin n) (U : 𝓓((⊤ : Opens (Sp n)), St m)) (x : Sp n) :
     iteratedFDeriv ℝ (j + 1) (κ ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)) x
@@ -226,6 +242,9 @@ theorem iteratedFDeriv_cons_convolution_apply (hκ : ContDiff ℝ ∞ κ) (hκc 
     PDEResLib.fderiv_convolution_lsmul_apply_of_hasCompactSupport (hκ.of_le (by simp)) hκc
       (continuous_iteratedFDeriv_apply (contDiff_infty.1 U.contDiff j) _).locallyIntegrable]
 
+/-- Assume `κ` is continuous, `κ` has compact support, `g` is continuous, and `g` has compact
+support. Then `∫ x, ‖(κ ⋆[lsmul ℝ ℝ, volume] g) x‖ ^ 2` is bounded above by `(∫ z, |κ z|) ^ 2 * ∫
+x, ‖g x‖ ^ 2`. -/
 theorem integral_sq_convolution_le (hκ : Continuous κ) (hκc : HasCompactSupport κ)
     {g : Sp n → St m} (hg : Continuous g) (hgc : HasCompactSupport g) :
     ∫ x, ‖(κ ⋆[lsmul ℝ ℝ, volume] g) x‖ ^ 2 ≤ (∫ z, |κ z|) ^ 2 * ∫ x, ‖g x‖ ^ 2 := by
@@ -290,10 +309,15 @@ def mollT {ε : ℝ} (_hε : 0 < ε) :
     ((bumpOfRadius (Sp n) ε).contDiff_normed (n := ⊤))
     (bumpOfRadius (Sp n) ε).hasCompactSupport_normed
 
+/-- If `0 < ε`, then `((mollT hε U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m)` equals
+`(bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)`. -/
 theorem mollT_coe {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ((mollT hε U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) =
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m) := rfl
 
+/-- If `0 < ε`, then `∫ x, ‖iteratedFDeriv ℝ j ((mollT hε U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n
+→ St m) x 𝐞[i]‖ ^ 2` is bounded above by `∫ x, ‖iteratedFDeriv ℝ j (U : Sp n → St m) x 𝐞[i]‖ ^ 2`.
+-/
 theorem integral_sq_iteratedFDeriv_mollT_le {ε : ℝ} (hε : 0 < ε) {j : ℕ} (i : Fin j → Fin n)
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ∫ x, ‖iteratedFDeriv ℝ j ((mollT hε U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) x
@@ -308,6 +332,8 @@ theorem integral_sq_iteratedFDeriv_mollT_le {ε : ℝ} (hε : 0 < ε) {j : ℕ} 
   simp_rw [abs_of_nonneg (φ.nonneg_normed _)]
   rw [φ.integral_normed, one_pow, one_mul]
 
+/-- If `0 < ε`, then the norm of `(ofTestFunction (mollT hε U) : Hk n m k)` is bounded above by `1
+* ‖(ofTestFunction U : Hk n m k)‖`. -/
 theorem norm_mollT_le (k : ℕ) {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ‖(ofTestFunction (mollT hε U) : Hk n m k)‖ ≤ 1 * ‖(ofTestFunction U : Hk n m k)‖ := by
   rw [one_mul]
@@ -318,6 +344,7 @@ theorem norm_mollT_le (k : ℕ) {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens
       integral_sq_iteratedFDeriv_mollT_le hε i U
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h
 
+/-- The mollifier acts boundedly on the Sobolev space at fixed integer order. -/
 theorem isBdd_mollT (k : ℕ) {ε : ℝ} (hε : 0 < ε) : IsBdd (n := n) (m := m) k k (mollT hε) :=
   ⟨1, norm_mollT_le k hε⟩
 
@@ -329,21 +356,28 @@ open HkMollAux
 def moll (k : ℕ) (ε : ℝ) : Hk n m k →L[ℂ] Hk n m k :=
   if hε : 0 < ε then testOp k k (mollT hε) else ContinuousLinearMap.id ℂ _
 
+/-- If `0 < ε`, then `(moll k ε : Hk n m k →L[ℂ] Hk n m k)` equals `testOp k k (mollT hε)`. -/
 theorem HkMollAux.moll_eq (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (moll k ε : Hk n m k →L[ℂ] Hk n m k) = testOp k k (mollT hε) :=
   dif_pos hε
 
+/-- If `0 < ε`, then there exists `V : 𝓓((⊤ : Opens (Sp n)), St m)` such that `(V : Sp n → St m)`
+equals `(bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m)` and `moll k
+ε (ofTestFunction U : Hk n m k)` equals `ofTestFunction V`. -/
 theorem moll_ofTest (k : ℕ) {ε : ℝ} (hε : 0 < ε) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ∃ V : 𝓓((⊤ : Opens (Sp n)), St m), (V : Sp n → St m) =
         (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (U : Sp n → St m) ∧
       moll k ε (ofTestFunction U : Hk n m k) = ofTestFunction V :=
   ⟨mollT hε U, rfl, by rw [moll_eq k hε, testOp_ofTest _ (isBdd_mollT k hε)]⟩
 
+/-- If `0 < ε`, then the norm of `(moll k ε : Hk n m k →L[ℂ] Hk n m k)` is bounded above by `1`.
+-/
 theorem norm_moll_le (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ‖(moll k ε : Hk n m k →L[ℂ] Hk n m k)‖ ≤ 1 := by
   rw [moll_eq k hε]
   exact norm_testOp_le _ zero_le_one (norm_mollT_le k hε)
 
+/-- If `0 < ε`, then `⟪moll k ε u, v⟫_ℂ` equals `⟪u, moll k ε v⟫_ℂ`. -/
 theorem inner_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u v : Hk n m k) :
     ⟪moll k ε u, v⟫_ℂ = ⟪u, moll k ε v⟫_ℂ := by
   rw [moll_eq k hε]
@@ -367,6 +401,8 @@ theorem inner_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u v : Hk n m k) :
     (continuous_iteratedFDeriv_apply (contDiff_infty.1 V.contDiff j) _)
     (hasCompactSupport_iteratedFDeriv_apply V.hasCompactSupport j _)
 
+/-- If `g` is continuous and `g` has compact support, then `(fun ε => ∫ x, ‖((bumpOfRadius (Sp n)
+ε).normed volume ⋆[lsmul ℝ ℝ, volume] g) x - g x‖ ^ 2)` converges to `0` along `𝓝[>] 0`. -/
 theorem HkMollAux.tendsto_integral_sq_convolution_sub {g : Sp n → St m} (hg : Continuous g)
     (hgc : HasCompactSupport g) :
     Tendsto (fun ε => ∫ x, ‖((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] g) x
@@ -388,6 +424,7 @@ theorem HkMollAux.tendsto_integral_sq_convolution_sub {g : Sp n → St m} (hg : 
     Real.sq_sqrt (integral_nonneg fun _ => sq_nonneg _)]
   rfl
 
+/-- The map `fun ε => moll k ε u` converges to `u` along `𝓝[>] 0`. -/
 theorem tendsto_moll (k : ℕ) (u : Hk n m k) :
     Tendsto (fun ε => moll k ε u) (𝓝[>] 0) (𝓝 u) := by
   refine tendsto_of_denseRange (C := 1)
@@ -421,6 +458,8 @@ theorem tendsto_moll (k : ℕ) (u : Hk n m k) :
     mollT_coe, iteratedFDeriv_convolution_apply ((bumpOfRadius (Sp n) ε).contDiff_normed (n := ⊤))
       (bumpOfRadius (Sp n) ε).hasCompactSupport_normed]
 
+/-- Mollification gives a bounded map from Sobolev order `k` to order `k + 1` at fixed positive
+scale. -/
 theorem HkMollAux.isBdd_mollT_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     IsBdd (n := n) (m := m) k (k + 1) (mollT hε) := by
   set ρ := (bumpOfRadius (Sp n) ε).normed volume
@@ -452,6 +491,9 @@ theorem HkMollAux.isBdd_mollT_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
       (integral_sq_le_norm_sq (by omega) _ U) (integral_nonneg fun _ => sq_nonneg _)
       (sq_nonneg _)
 
+/-- If `0 < ε`, then there exists `M : Hk n m k →L[ℂ] Hk n m (k + 1)` such that for every `u`,
+`inclusion ℂ (volume : Measure (Sp n)) (ContinuousWeight.one (⊤ : Opens (Sp n))) 2 (St m)
+(Nat.le_succ k) (M u)` equals `moll k ε u`. -/
 theorem exists_moll_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ M : Hk n m k →L[ℂ] Hk n m (k + 1), ∀ u,
       inclusion ℂ (volume : Measure (Sp n)) (ContinuousWeight.one (⊤ : Opens (Sp n))) 2 (St m)
@@ -468,6 +510,8 @@ theorem exists_moll_up (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
       (St m) (Nat.le_succ k)).comp (testOp k (k + 1) (mollT hε))) (B := moll k ε) h1
   exact congrFun (congrArg DFunLike.coe hc) u
 
+/-- If `0 < ε`, then `(bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (g : Sp n → St
+m)` belongs to $L^2$ with respect to `volume`. -/
 theorem HkMollAux.memLp_convolution_mollifier {ε : ℝ} (_hε : 0 < ε) (g : L2 n m) :
     MemLp ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (g : Sp n → St m)) 2
       volume :=
@@ -505,9 +549,13 @@ def HkMollAux.convL2 {ε : ℝ} (hε : 0 < ε) : L2 n m →L[ℂ] L2 n m :=
       (PDEResLib.eLpNorm_normed_convolution_le _ one_le_two
         (Lp.aestronglyMeasurable g))
 
+/-- If `0 < ε`, then `convL2 hε g` equals `(memLp_convolution_mollifier hε g).toLp _`. -/
 theorem HkMollAux.convL2_apply {ε : ℝ} (hε : 0 < ε) (g : L2 n m) :
     convL2 hε g = (memLp_convolution_mollifier hε g).toLp _ := rfl
 
+/-- If `0 < ε`, then `(toL2one k (moll k ε u) : Sp n → St m)` agrees with `(bumpOfRadius (Sp n)
+ε).normed volume ⋆[lsmul ℝ ℝ, volume] (toL2one k u : Sp n → St m)` almost everywhere with respect
+to `volume`. -/
 theorem toL2one_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u : Hk n m k) :
     (toL2one k (moll k ε u) : Sp n → St m) =ᵐ[volume]
       (bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (toL2one k u : Sp n → St m) := by
@@ -530,17 +578,21 @@ theorem toL2one_moll (k : ℕ) {ε : ℝ} (hε : 0 < ε) (u : Hk n m k) :
 /-- The cutoff `χ_R`. -/
 def cutoffFn (R : ℝ) (x : Sp n) : ℝ := EuclideanBallCutoff.cutoff (0 : Sp n) (2 * R) x
 
+/-- `cutoffFn (n := n) R` is smooth. -/
 theorem contDiff_cutoffFn (R : ℝ) : ContDiff ℝ ∞ (cutoffFn (n := n) R) :=
   EuclideanBallCutoff.contDiff_cutoff 0 (2 * R)
 
+/-- If `0 < R`, then `cutoffFn (n := n) R` has compact support. -/
 theorem hasCompactSupport_cutoffFn {R : ℝ} (hR : 0 < R) :
     HasCompactSupport (cutoffFn (n := n) R) :=
   EuclideanBallCutoff.hasCompactSupport_cutoff (by positivity)
 
+/-- If `0 < R` and `‖x‖ ≤ R`, then `cutoffFn R x` equals one. -/
 theorem cutoffFn_eq_one {R : ℝ} (hR : 0 < R) {x : Sp n} (hx : ‖x‖ ≤ R) : cutoffFn R x = 1 :=
   EuclideanBallCutoff.cutoff_eq_one (by positivity)
     (by rw [Metric.mem_ball, dist_zero_right]; linarith)
 
+/-- If `0 < R` and `3 * R ≤ ‖x‖`, then `cutoffFn R x` vanishes. -/
 theorem cutoffFn_eq_zero {R : ℝ} (hR : 0 < R) {x : Sp n} (hx : 3 * R ≤ ‖x‖) :
     cutoffFn R x = 0 :=
   EuclideanBallCutoff.cutoff_eq_zero (by positivity) (by rw [sub_zero]; linarith)
@@ -553,6 +605,8 @@ theorem HkMollAux.cutoffFn_scale {R : ℝ} (hR : R ≠ 0) (x : Sp n) :
   rw [norm_smul, norm_inv, Real.norm_eq_abs, mul_pow (|R|⁻¹), inv_pow, sq_abs]
   field_simp
 
+/-- The derivative of order $j$ of a cutoff at radius $R>0$ is bounded uniformly in space by
+$C_j/R^j$, with $C_j$ independent of $R$. -/
 theorem HkMollAux.exists_iteratedFDeriv_cutoffFn_bound :
     ∃ C : ℕ → ℝ, (∀ j, 0 ≤ C j) ∧ ∀ (j : ℕ) (R : ℝ), 0 < R → ∀ x : Sp n,
       ‖iteratedFDeriv ℝ j (cutoffFn (n := n) R) x‖ ≤ C j / R ^ j := by
@@ -574,6 +628,9 @@ theorem HkMollAux.exists_iteratedFDeriv_cutoffFn_bound :
   exact mul_le_mul ((hC j _).trans (le_abs_self _)) (pow_le_pow_left₀ (norm_nonneg _) hL j)
     (by positivity) (abs_nonneg _)
 
+/-- There exists `C : ℕ → ℝ` such that for every `(j : ℕ) (R : ℝ)`, if `1` is bounded above by
+`R`, then for every `x : Sp n`, the norm of `iteratedFDeriv ℝ j (cutoffFn (n := n) R) x` is
+bounded above by `C j / R ^ j`. -/
 theorem exists_norm_iteratedFDeriv_cutoffFn_le :
     ∃ C : ℕ → ℝ, ∀ (j : ℕ) (R : ℝ), 1 ≤ R → ∀ x : Sp n,
       ‖iteratedFDeriv ℝ j (cutoffFn (n := n) R) x‖ ≤ C j / R ^ j := by
@@ -586,6 +643,8 @@ namespace HkMollAux
 def cutoffBound (n k : ℕ) (R : ℝ) : ℝ :=
   ∑ a ∈ Finset.range (k + 1), (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a / R ^ a
 
+/-- If `0 < R`, then for every `a ≤ k`, for every `x ∈ (⊤ : Opens (Sp n))`, the norm of
+`iteratedFDeriv ℝ a (cutoffFn (n := n) R) x` is bounded above by `cutoffBound n k R`. -/
 theorem norm_iteratedFDeriv_cutoffFn_le_cutoffBound (k : ℕ) {R : ℝ} (hR : 0 < R) :
     ∀ a ≤ k, ∀ x ∈ (⊤ : Opens (Sp n)),
       ‖iteratedFDeriv ℝ a (cutoffFn (n := n) R) x‖ ≤ cutoffBound n k R := by
@@ -596,6 +655,8 @@ theorem norm_iteratedFDeriv_cutoffFn_le_cutoffBound (k : ℕ) {R : ℝ} (hR : 0 
     (f := fun a => (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a / R ^ a)
     (fun a _ => div_nonneg (hC0 a) (pow_nonneg hR.le a)) (Finset.mem_range.2 (Nat.lt_succ_of_le ha))
 
+/-- If `1 ≤ R`, then `cutoffBound n k R` is bounded above by `∑ a ∈ Finset.range (k + 1),
+(exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a`. -/
 theorem cutoffBound_le (k : ℕ) {R : ℝ} (hR : 1 ≤ R) :
     cutoffBound n k R ≤ ∑ a ∈ Finset.range (k + 1),
       (exists_iteratedFDeriv_cutoffFn_bound (n := n)).choose a := by
@@ -612,6 +673,8 @@ def cutMul (k : ℕ) (R : ℝ) : Hk n m k →L[ℂ] Hk n m k :=
       (norm_iteratedFDeriv_cutoffFn_le_cutoffBound k hR)
   else 0
 
+/-- If `0 < R`, then `cutMul k R (ofTestFunction U : Hk n m k)` equals `ofTestFunction (smulTest
+(cutoffFn R) (contDiff_cutoffFn R) U)`. -/
 theorem cutMul_ofTest (k : ℕ) {R : ℝ} (hR : 0 < R) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     cutMul k R (ofTestFunction U : Hk n m k) =
       ofTestFunction (smulTest (cutoffFn R) (contDiff_cutoffFn R) U) := by
@@ -626,6 +689,8 @@ theorem cutMul_ofTest (k : ℕ) {R : ℝ} (hR : 0 < R) (U : 𝓓((⊤ : Opens (S
       (smulTest (cutoffFn R) (contDiff_cutoffFn R) U)] with x h1 h2 h3
   rw [← coeFn_def, h1, ← coeFn_def, h3, h2, coe_smulTest]
 
+/-- There exists `C : ℝ` such that for every `R : ℝ`, if `1` is bounded above by `R`, then the
+norm of `(cutMul k R : Hk n m k →L[ℂ] Hk n m k)` is bounded above by `C`. -/
 theorem exists_norm_cutMul_le (k : ℕ) :
     ∃ C : ℝ, ∀ R : ℝ, 1 ≤ R → ‖(cutMul k R : Hk n m k →L[ℂ] Hk n m k)‖ ≤ C := by
   set K := ∑ j ∈ Finset.range (k + 1), 2 ^ j * √((Module.finrank ℝ (Sp n) : ℝ) ^ j)
@@ -639,6 +704,7 @@ theorem exists_norm_cutMul_le (k : ℕ) :
   gcongr
   exact cutoffBound_le k hR
 
+/-- The map `fun R => cutMul k R u` converges to `u` at infinity. -/
 theorem tendsto_cutMul (k : ℕ) (u : Hk n m k) :
     Tendsto (fun R => cutMul k R u) atTop (𝓝 u) := by
   obtain ⟨C, hC⟩ := exists_norm_cutMul_le (n := n) (m := m) k

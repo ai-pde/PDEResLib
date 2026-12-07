@@ -40,6 +40,7 @@ noncomputable section
 /-- The normalized Haar measure on `ℝ / ℤ`, as in Mathlib's `AddCircleMulti`. -/
 local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
+/-- `(volume : Measure UnitAddCircle)` has total mass one. -/
 local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
@@ -48,7 +49,9 @@ namespace PDEResLib
 variable {d : Type*} [Fintype d]
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (UnitAddTorus d))`. -/
 local notation "L²ℂ" => Lp ℂ 2 (volume : Measure (UnitAddTorus d))
+/-- The space of square-integrable functions `Lp H 2 (volume : Measure (UnitAddTorus d))`. -/
 local notation "L²H" => Lp H 2 (volume : Measure (UnitAddTorus d))
 
 omit [CompleteSpace H] in
@@ -82,6 +85,8 @@ def _root_.UnitAddTorus.mFourierModeLp (k : d → ℤ) : H →ₗᵢ[ℂ] L²H :
       simp
 
 omit [CompleteSpace H] in
+/-- `UnitAddTorus.mFourierModeLp k h` equals `(ContinuousLinearMap.toSpanSingleton ℂ h).compLp
+(UnitAddTorus.mFourierLp 2 k)`. -/
 theorem _root_.UnitAddTorus.mFourierModeLp_apply (k : d → ℤ) (h : H) :
     UnitAddTorus.mFourierModeLp k h =
       (ContinuousLinearMap.toSpanSingleton ℂ h).compLp (UnitAddTorus.mFourierLp 2 k) :=

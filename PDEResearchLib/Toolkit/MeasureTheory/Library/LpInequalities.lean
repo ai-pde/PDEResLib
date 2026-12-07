@@ -42,22 +42,26 @@ variable [SigmaFinite μ]
 noncomputable def trunc (μ : Measure α) [SigmaFinite μ] (H : α → ℝ≥0∞) (N : ℕ) : α → ℝ≥0∞ :=
   (spanningSets μ N).indicator fun x => min (H x) N
 
+/-- `trunc μ H N x` is bounded above by `H x`. -/
 theorem trunc_le (H : α → ℝ≥0∞) (N : ℕ) (x : α) : trunc μ H N x ≤ H x := by
   unfold trunc
   by_cases hx : x ∈ spanningSets μ N
   · rw [Set.indicator_of_mem hx]; exact min_le_left _ _
   · rw [Set.indicator_of_notMem hx]; exact zero_le
 
+/-- `trunc μ H N x` is bounded above by `N`. -/
 theorem trunc_le_nat (H : α → ℝ≥0∞) (N : ℕ) (x : α) : trunc μ H N x ≤ N := by
   unfold trunc
   by_cases hx : x ∈ spanningSets μ N
   · rw [Set.indicator_of_mem hx]; exact min_le_right _ _
   · rw [Set.indicator_of_notMem hx]; exact zero_le
 
+/-- If `H` is measurable, then `trunc μ H N` is measurable. -/
 theorem measurable_trunc {H : α → ℝ≥0∞} (hH : Measurable H) (N : ℕ) :
     Measurable (trunc μ H N) :=
   (hH.min measurable_const).indicator (measurableSet_spanningSets μ N)
 
+/-- If `N ≤ M`, then `trunc μ H N x` is bounded above by `trunc μ H M x`. -/
 theorem trunc_mono (H : α → ℝ≥0∞) {N M : ℕ} (hNM : N ≤ M) (x : α) :
     trunc μ H N x ≤ trunc μ H M x := by
   unfold trunc
@@ -423,21 +427,28 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [MeasurableSpace
 /-- A **mollification kernel of radius `r`**: continuous, nonnegative, of integral one, supported
 in `closedBall 0 r`. (Examples: `η_ε = dilate η ε` with `r = ε`; a normalised `ContDiffBump`.) -/
 structure IsKernel (μ : Measure G) (K : G → ℝ) (r : ℝ) : Prop where
+  /-- `K` is continuous. -/
   continuous : Continuous K
+  /-- For every `y`, `K y` is nonnegative. -/
   nonneg : ∀ y, 0 ≤ K y
+  /-- `∫ y, K y ∂μ` equals one. -/
   integral_eq_one : ∫ y, K y ∂μ = 1
+  /-- The support of `K` is contained in `closedBall 0 r`. -/
   support_subset : support K ⊆ closedBall 0 r
 
 namespace IsKernel
 variable {K : G → ℝ} {r : ℝ}
 omit [NormedSpace ℝ G] [BorelSpace G] [FiniteDimensional ℝ G] [μ.IsAddHaarMeasure] in
+/-- If `IsKernel μ K r`, then the topological support of `K` is contained in `closedBall 0 r`. -/
 theorem tsupport_subset (hK : IsKernel μ K r) : tsupport K ⊆ closedBall 0 r :=
   closure_minimal hK.support_subset isClosed_closedBall
 
 omit [BorelSpace G] [μ.IsAddHaarMeasure] in
+/-- If `IsKernel μ K r`, then `K` has compact support. -/
 theorem hasCompactSupport (hK : IsKernel μ K r) : HasCompactSupport K :=
   (isCompact_closedBall _ _).of_isClosed_subset (isClosed_tsupport _) hK.tsupport_subset
 
+/-- If `IsKernel μ K r`, then `K` is integrable with respect to `μ`. -/
 theorem integrable (hK : IsKernel μ K r) : Integrable K μ :=
   hK.continuous.integrable_of_hasCompactSupport hK.hasCompactSupport
 
@@ -527,10 +538,18 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 `T f`, a.e. additivity, the weak type `(1,1)` bound `μ{|Tf| > λ} ≤ (C₁/λ) ‖f‖₁` and the strong type
 `(2,2)` bound `∫ |Tf|² ≤ C₂ ∫ |f|²` (both sides possibly `∞`). -/
 structure Hyp (T : (α → ℂ) → (α → ℂ)) (μ : Measure α) (C₁ C₂ : ℝ) : Prop where
+  /-- For every `f : α → ℂ`, if `f` is integrable with respect to `μ`, then `T f` is almost
+  everywhere strongly measurable with respect to `μ`. -/
   aestronglyMeasurable : ∀ f : α → ℂ, Integrable f μ → AEStronglyMeasurable (T f) μ
+  /-- On integrable functions, `T` preserves addition almost everywhere with respect to `μ`. -/
   add : ∀ f g : α → ℂ, Integrable f μ → Integrable g μ → T (f + g) =ᵐ[μ] T f + T g
+  /-- For every `f : α → ℂ`, if `f` is integrable with respect to `μ`, then for every `l : ℝ`, if
+  `l` is positive, then `μ {x | ENNReal.ofReal l < ‖T f x‖ₑ}` is bounded above by `ENNReal.ofReal
+  (C₁ / l) * ∫⁻ x, ‖f x‖ₑ ∂μ`. -/
   weak : ∀ f : α → ℂ, Integrable f μ → ∀ l : ℝ, 0 < l →
     μ {x | ENNReal.ofReal l < ‖T f x‖ₑ} ≤ ENNReal.ofReal (C₁ / l) * ∫⁻ x, ‖f x‖ₑ ∂μ
+  /-- For every `f : α → ℂ`, if `f` is integrable with respect to `μ`, then `∫⁻ x, ‖T f x‖ₑ ^ 2
+  ∂μ` is bounded above by `ENNReal.ofReal C₂ * ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ`. -/
   strong : ∀ f : α → ℂ, Integrable f μ →
     ∫⁻ x, ‖T f x‖ₑ ^ 2 ∂μ ≤ ENNReal.ofReal C₂ * ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ
 

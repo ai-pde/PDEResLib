@@ -44,6 +44,8 @@ open Symb
 
 /-! ### The coefficients of `L_{E,s} − L_E` -/
 
+/-- `(LEs P χ R0 s W - LE P W) Y` equals `-(∑ j : Fin 3, (modSound P χ R0 s Y - soundField P.C Y)
+• Sm j (pd j W Y)) + (Zcoef (P.modBg χ R0) s Y - Zcoef (limBg P) 0 Y) (W Y)`. -/
 theorem LEs_sub_LE_eq (R0 s : ℝ) (W : R3 → St5) (Y : R3) :
     (LEs P χ R0 s W - LE P W) Y =
       -(∑ j : Fin 3, (modSound P χ R0 s Y - soundField P.C Y) • Sm j (pd j W Y)) +
@@ -54,6 +56,8 @@ theorem LEs_sub_LE_eq (R0 s : ℝ) (W : R3 → St5) (Y : R3) :
   simp only [aFun, ImplodingProfile.modBg, limBg]
   abel
 
+/-- `zMat gU divU EC dCs dC ratio EU cv i j - zMat gU divU 0 dC dC 1 0 cv i j` equals `zMat 0 0 EC
+(dCs - dC) dC (ratio - 1) EU 0 i j`. -/
 theorem zMat_sub (gU : Fin 3 → Fin 3 → ℝ) (divU EC : ℝ) (dCs dC : Fin 3 → ℝ) (ratio : ℝ)
     (EU : Fin 3 → ℝ) (cv : ℝ) (i j : Fin 5) :
     zMat gU divU EC dCs dC ratio EU cv i j - zMat gU divU 0 dC dC 1 0 cv i j =
@@ -129,6 +133,8 @@ theorem exists_dCs_le (hχ : IsRadialCutoff χ) :
     have : 0 ≤ (2 * |Kc| + |K'|) * R ^ (-P.r + 1) * (bracket X)⁻¹ ^ (i + 1) := by positivity
     nlinarith [mul_le_mul_of_nonneg_right hk hρ]
 
+/-- If `0 < R` and `R ≤ ‖X‖`, then `bracket X ^ (-P.r)` is bounded above by `R ^ (-P.r + 1) *
+(bracket X)⁻¹`. -/
 theorem bracket_mul_inv_le_Rs {R : ℝ} (hR : 0 < R) {X : R3} (hX : R ≤ ‖X‖) :
     bracket X ^ (-P.r) ≤ R ^ (-P.r + 1) * (bracket X)⁻¹ := by
   have h := bracket_rpow_le_rpow_of_le_norm hR (by linarith [P.one_lt_r] : -P.r + 1 ≤ 0) hX
@@ -137,6 +143,9 @@ theorem bracket_mul_inv_le_Rs {R : ℝ} (hR : 0 < R) {X : R3} (hX : R ≤ ‖X�
   rw [e]
   exact mul_le_mul_of_nonneg_right h (inv_pos.2 (bracket_pos X)).le
 
+/-- `zEnt (limBg P) 0 Y` equals `zMat (fun i j => fderiv ℝ (velField P.U) Y (e3 j) i) (div3
+(velField P.U) Y) 0 (fun i => fderiv ℝ (soundField P.C) Y (e3 i)) (fun i => fderiv ℝ (soundField
+P.C) Y (e3 i)) 1 0 P.cv`. -/
 theorem zEnt_limBg (Y : R3) : zEnt (limBg P) 0 Y =
     zMat (fun i j => fderiv ℝ (velField P.U) Y (e3 j) i) (div3 (velField P.U) Y) 0
       (fun i => fderiv ℝ (soundField P.C) Y (e3 i)) (fun i => fderiv ℝ (soundField P.C) Y (e3 i))
@@ -316,10 +325,14 @@ theorem LEs_sub_LE_eventually_zero (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 0
   rw [LEs_sub_LE_eq, hC, hZ]
   simp
 
+/-- Assume `IsRadialCutoff χ`, `0 < R0`, and `W` is smooth. Then `LEs P χ R0 s W - LE P W` is
+smooth. -/
 theorem contDiff_LEs_sub_LE (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ)
     {W : R3 → St5} (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (LEs P χ R0 s W - LE P W) :=
   (contDiff_opE (coeffSmooth_modBg P hχ hR0 s) hW).sub (contDiff_opE (coeffSmooth_limBg P) hW)
 
+/-- Assume `IsRadialCutoff χ`, `0 < R0`, `W` is smooth, and `‖X‖ < Rs R0 P.cx s`. Then `lapIter l
+(LEs P χ R0 s W - LE P W) X` vanishes. -/
 theorem lapIter_LEs_sub_LE_eq_zero (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 0 < R0) (s : ℝ)
     {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (l : ℕ) {X : R3} (hX : ‖X‖ < Rs R0 P.cx s) :
     lapIter l (LEs P χ R0 s W - LE P W) X = 0 := by
@@ -328,6 +341,7 @@ theorem lapIter_LEs_sub_LE_eq_zero (hχ : IsRadialCutoff χ) {R0 : ℝ} (hR0 : 0
     norm_zero, mul_zero] at h
   exact norm_le_zero_iff.1 h
 
+/-- `(bracket X)⁻¹ ^ m` equals `bracket X ^ (-(m : ℝ))`. -/
 theorem inv_pow_eq_rpow (X : R3) (m : ℕ) : (bracket X)⁻¹ ^ m = bracket X ^ (-(m : ℝ)) := by
   rw [Real.rpow_neg (bracket_pos X).le, Real.rpow_natCast, inv_pow]
 
@@ -452,6 +466,8 @@ theorem norm_lapIter_LEs_sub_LE_le (hχ : IsRadialCutoff χ) (l : ℕ) :
 
 /-! ### Weighted elliptic regularity: the full derivatives from the `Δ`-ladder -/
 
+/-- If `f` is of differentiability order `n + 1`, then `gradSq (n + 1) f X` expands as the sum `∑
+a : Fin 3, gradSq n (pd a f) X`. -/
 theorem gradSq_succ_pd {n : ℕ} {f : R3 → St5} (hf : ContDiff ℝ (n + 1) f) (X : R3) :
     gradSq (n + 1) f X = ∑ a : Fin 3, gradSq n (pd a f) X := by
   rw [gradSq_succ]
@@ -460,6 +476,7 @@ theorem gradSq_succ_pd {n : ℕ} {f : R3 → St5} (hf : ContDiff ℝ (n + 1) f) 
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [HyperbolicEquations.SymmetricSystem.iteratedFDeriv_pd_apply hf.contDiffAt a i]
 
+/-- Coordinate differentiation preserves the class of test fields. -/
 theorem isTestField_pd {f : R3 → St5} (hf : IsTestField f) (a : Fin 3) :
     IsTestField (pd a f) :=
   ⟨LinearStability.contDiff_pd hf.1 a, hasCompactSupport_pd hf.2 a⟩
@@ -474,6 +491,7 @@ theorem Iw_succ_eq {f : R3 → St5} (hf : IsTestField f) (η : ℝ) (n : ℕ) :
   congr 1; funext a
   congr 2; push_cast; ring
 
+/-- If `IsTestField f`, then `Iw 1 η 0 f` is bounded above by `ladN η f 0`. -/
 theorem Iw_zero_le_ladN {f : R3 → St5} (hf : IsTestField f) (η : ℝ) :
     Iw 1 η 0 f ≤ ladN η f 0 := by
   unfold Iw ladN
@@ -595,6 +613,8 @@ theorem Iw_le_ladder_all (η : ℝ) (k : ℕ) :
     have := ladN_nonneg η f 0; have := ladN_nonneg η f (2 * k + 1); positivity))
   exact Finset.single_le_sum (f := Cj) (fun j _ => hCj0 j) (Finset.mem_range.2 (by omega))
 
+/-- `xNormSq φ η ϖ (2 * k + 1) W` equals `(∫ X, φ X ^ (2 * (2 * k + 1)) * bracket X ^ η * ladD W
+(2 * k + 1) X) + ϖ * ladN η W 0`. -/
 theorem xNormSq_odd_eq (φ : R3 → ℝ) (η ϖ : ℝ) (k : ℕ) (W : R3 → St5) :
     xNormSq φ η ϖ (2 * k + 1) W =
       (∫ X, φ X ^ (2 * (2 * k + 1)) * bracket X ^ η * ladD W (2 * k + 1) X) + ϖ * ladN η W 0 :=
@@ -652,9 +672,11 @@ theorem xNormSq_even_le (w : Phi1Weight P χ) (ηl ϖ : ℝ) (k : ℕ) :
     have : 0 ≤ |ϖ| * ladN ηl f (2 * (k + 1)) := by positivity
     nlinarith
 
+/-- If `0 < t`, then `(t ^ a) ^ 2 * t ^ b` equals `t ^ (2 * a + b)`. -/
 theorem rpow_sq_mul {t : ℝ} (ht : 0 < t) (a b : ℝ) : (t ^ a) ^ 2 * t ^ b = t ^ (2 * a + b) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul ht.le, ← Real.rpow_add ht]; push_cast; ring_nf
 
+/-- The squared norm of `iteratedFDeriv ℝ j W X` is bounded above by `9 ^ j * gradSq j W X`. -/
 theorem norm_iteratedFDeriv_sq_le_gradSq (j : ℕ) (W : R3 → St5) (X : R3) :
     ‖iteratedFDeriv ℝ j W X‖ ^ 2 ≤ 9 ^ j * gradSq j W X := by
   have h := norm_iteratedFDeriv_le_gradSq j W X
@@ -765,6 +787,9 @@ theorem ladN_LEs_sub_LE_le (hχ : IsRadialCutoff χ) (l : ℕ) {ηl η : ℝ} (h
         rw [← Finset.mul_sum]; ring
     _ = _ := by rw [hRpow]
 
+/-- Assume `l ≤ k`, `0 ≤ CI`, `∀ j ≤ 2 * k + 1, Iw 1 η j f ≤ CI * L`, and `L ≤ CX * x`. Then `∑ j`
+belongs to `Finset.range (2 * l + 2), 9 ^ j * Iw 1 η j f ≤ (∑ j ∈ Finset.range (2 * l + 2), (9 :
+ℝ) ^ j) * (CI * (CX * x))`. -/
 theorem sum_Iw_le (η : ℝ) (k l : ℕ) (hl : l ≤ k) {CI CX x L : ℝ} (hCI : 0 ≤ CI)
     {f : R3 → St5} (hI : ∀ j ≤ 2 * k + 1, Iw 1 η j f ≤ CI * L) (hL : L ≤ CX * x) :
     ∑ j ∈ Finset.range (2 * l + 2), 9 ^ j * Iw 1 η j f ≤

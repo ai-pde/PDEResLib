@@ -54,11 +54,15 @@ theorem contDiff_clm_apply_complex_of {r : WithTop ℕ∞} {a : Sp n → (St m �
     ContDiff ℝ r (fun x => a x (F x)) :=
   ((ContinuousLinearMap.restrictScalarsL ℂ (St m) (St m) ℝ ℝ).contDiff.comp ha).clm_apply hF
 
+/-- If `F` is of differentiability order `r`, then the map `fun x => iteratedFDeriv ℝ r F x v` is
+continuous. -/
 theorem continuous_iteratedFDeriv_apply {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {r : ℕ} {F : Sp n → G} (hF : ContDiff ℝ r F) (v : Fin r → Sp n) :
     Continuous fun x => iteratedFDeriv ℝ r F x v :=
   (continuous_eval_const v).comp (hF.continuous_iteratedFDeriv le_rfl)
 
+/-- If `F` has compact support, then the map `fun x => iteratedFDeriv ℝ r F x v` has compact
+support. -/
 theorem hasCompactSupport_iteratedFDeriv_apply {G : Type*} [NormedAddCommGroup G]
     [NormedSpace ℝ G] {F : Sp n → G} (hF : HasCompactSupport F) (r : ℕ) (v : Fin r → Sp n) :
     HasCompactSupport fun x => iteratedFDeriv ℝ r F x v :=
@@ -88,6 +92,8 @@ def smulTest (f : Sp n → ℝ) (hf : ContDiff ℝ ∞ f) :
   map_add' U V := TestFunction.ext fun x => by simp [smul_add]
   map_smul' c U := TestFunction.ext fun x => by simp [smul_comm (f x) c]
 
+/-- If `f` is smooth, then `(smulTest f hf U : Sp n → St m)` is given pointwise by `fun x => f x •
+U x`. -/
 @[simp]
 theorem coe_smulTest (f : Sp n → ℝ) (hf : ContDiff ℝ ∞ f) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     (smulTest f hf U : Sp n → St m) = fun x => f x • U x :=
@@ -108,6 +114,7 @@ def hkNormSq (k : ℕ) (w : Sp n → ℝ) (U : Sp n → St m) : ℝ :=
   ∑ j ∈ Finset.range (k + 1), ∑ i : Fin j → Fin n, ∫ x, w x *
     ‖iteratedFDeriv ℝ j U x (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2
 
+/-- The real part of `hkInner k w U U` equals `hkNormSq k w U`. -/
 theorem re_hkInner_self (k : ℕ) (w : Sp n → ℝ) (U : Sp n → St m) :
     RCLike.re (hkInner k w U U) = hkNormSq k w U := by
   simp only [hkInner, hkNormSq, map_sum]
@@ -131,6 +138,8 @@ theorem isTest_testFunction (U : 𝓓((⊤ : Opens (Sp n)), St m)) : IsTest (U :
 def IsTest.toTestFunction {U : Sp n → St m} (hU : IsTest U) : 𝓓((⊤ : Opens (Sp n)), St m) :=
   ⟨U, hU.1, hU.2, by simp⟩
 
+/-- If `U` is a smooth compactly supported test function, then `(hU.toTestFunction : Sp n → St m)`
+equals `U`. -/
 @[simp]
 theorem IsTest.coe_toTestFunction {U : Sp n → St m} (hU : IsTest U) :
     (hU.toTestFunction : Sp n → St m) = U :=
@@ -142,19 +151,25 @@ theorem IsTest.coe_toTestFunction {U : Sp n → St m} (hU : IsTest U) :
 `WeightedWkpSpace volume w 2 k (St m)` explores the whole algebraic hierarchy and takes seconds;
 these direct instances (derived from the normed structure) avoid it. -/
 
+/-- Continuity of addition on `WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m)`. -/
 instance instContinuousAddHkw (w : ContinuousWeight (⊤ : Opens (Sp n))) (k : ℕ) :
     ContinuousAdd (WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m)) :=
   SeminormedAddCommGroup.toIsTopologicalAddGroup.toContinuousAdd
 
+/-- The weighted Sobolev topology is Hausdorff. -/
 instance instT2SpaceHkw (w : ContinuousWeight (⊤ : Opens (Sp n))) (k : ℕ) :
     T2Space (WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m)) :=
   t2Space_of_metrizableSpace
 
+/-- Continuity of scalar multiplication on `WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St
+m)`. -/
 instance instContinuousSMulHkw (w : ContinuousWeight (⊤ : Opens (Sp n))) (k : ℕ) :
     ContinuousSMul ℂ (WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m)) :=
   @IsBoundedSMul.continuousSMul _ _ _ _ _ _ _
     (@NormedSpace.toIsBoundedSMul _ _ _ _ WeightedWkpSpace.instNormedSpace)
 
+/-- Continuity of multiplication by a fixed scalar on `WeightedWkpSpace (volume : Measure (Sp n))
+w 2 k (St m)`. -/
 instance instContinuousConstSMulHkw (w : ContinuousWeight (⊤ : Opens (Sp n))) (k : ℕ) :
     ContinuousConstSMul ℂ (WeightedWkpSpace (volume : Measure (Sp n)) w 2 k (St m)) :=
   @ContinuousSMul.continuousConstSMul _ _ _ _ _ (instContinuousSMulHkw w k)
@@ -186,20 +201,26 @@ theorem denseRange_ofTestFunction_hk (k : ℕ) :
     DenseRange (ofTestFunction : 𝓓((⊤ : Opens (Sp n)), St m) → Hk n m k) :=
   denseRange_ofTestFunction ENNReal.ofNat_ne_top
 
+/-- `(ContinuousWeight.one (⊤ : Opens (Sp n))).measure volume` equals `volume`. -/
 theorem measure_one_volume :
     (ContinuousWeight.one (⊤ : Opens (Sp n))).measure volume = volume := by
   rw [ContinuousWeight.measure_one, Opens.coe_top, Measure.restrict_univ]
 
+/-- `(∀ᵐ x ∂(ContinuousWeight.one (⊤ : Opens (Sp n))).measure volume, P x)` if and only if for
+almost every `x` with respect to `(volume : Measure (Sp n))`, `P x`. -/
 theorem ae_one_iff {P : Sp n → Prop} :
     (∀ᵐ x ∂(ContinuousWeight.one (⊤ : Opens (Sp n))).measure volume, P x) ↔
       ∀ᵐ x ∂(volume : Measure (Sp n)), P x := by
   rw [measure_one_volume]
 
+/-- The $L^2$ seminorm of `f` for `(ContinuousWeight.one (⊤ : Opens (Sp n))).measure volume`
+equals the $L^2$ seminorm of `f` for `volume`. -/
 theorem eLpNorm_one_eq (f : Sp n → St m) :
     eLpNorm f 2 ((ContinuousWeight.one (⊤ : Opens (Sp n))).measure volume) =
       eLpNorm f 2 volume := by
   rw [measure_one_volume]
 
+/-- `(u : Sp n → St m)` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_volume {k : ℕ} (u : Hk n m k) : MemLp (u : Sp n → St m) 2 volume := by
   have key : ∀ f : Sp n → St m,
       MemLp f 2 ((ContinuousWeight.one (⊤ : Opens (Sp n))).measure volume) → MemLp f 2 volume :=
@@ -223,14 +244,17 @@ def toL2one (k : ℕ) : Hk n m k →L[ℂ] L2 n m :=
     simp only [LinearMap.coe_mk, AddHom.coe_mk]
     rw [Lp.norm_toLp, Lp.norm_def, eLpNorm_one_eq]
 
+/-- `(toL2one k u : Sp n → St m)` agrees with `u` almost everywhere with respect to `volume`. -/
 theorem coeFn_toL2one (k : ℕ) (u : Hk n m k) :
     (toL2one k u : Sp n → St m) =ᵐ[volume] u :=
   (memLp_volume u).coeFn_toLp
 
+/-- `toL2one k (ofTestFunction U : Hk n m k)` equals `testToLp (isTest_testFunction U)`. -/
 theorem toL2one_ofTestFunction (k : ℕ) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     toL2one k (ofTestFunction U : Hk n m k) = testToLp (isTest_testFunction U) :=
   MemLp.toLp_congr (memLp_volume _) _ (ae_one_iff.1 (coeFn_ofTestFunction U))
 
+/-- `toL2one (n := n) (m := m) k` is injective. -/
 theorem toL2one_injective (k : ℕ) : Function.Injective (toL2one (n := n) (m := m) k) := by
   intro u v h
   refine ext (Lp.ext ?_)
@@ -250,6 +274,7 @@ def opTest : 𝓓((⊤ : Opens (Sp n)), St m) →ₗ[ℂ] 𝓓((⊤ : Opens (Sp 
   map_smul' c U := TestFunction.ext fun x => congrFun
     (S.op_const_smul (isTest_testFunction U) c) x
 
+/-- `(S.opTest U : Sp n → St m)` equals `S.op U`. -/
 @[simp]
 theorem coe_opTest (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     (S.opTest U : Sp n → St m) = S.op U :=
@@ -264,6 +289,7 @@ def preOpHk (k : ℕ) (w : ContinuousWeight (⊤ : Opens (Sp n))) :
       (LinearEquiv.ofInjective (testFunctionToWeightedWkpSpace ℂ volume w 2 k (St m))
         ofTestFunction_injective).symm.toLinearMap⟩
 
+/-- `S.preOpHk k w ⟨ofTestFunction U, ⟨U, rfl⟩⟩` equals `ofTestFunction (S.opTest U)`. -/
 theorem preOpHk_apply (k : ℕ) (w : ContinuousWeight (⊤ : Opens (Sp n)))
     (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     S.preOpHk k w ⟨ofTestFunction U, ⟨U, rfl⟩⟩ = ofTestFunction (S.opTest U) := by

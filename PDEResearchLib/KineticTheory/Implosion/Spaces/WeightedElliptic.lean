@@ -35,22 +35,30 @@ open PhaseCalc
 /-- `ζ = 1` on `(−∞, 1]`, `ζ = 0` on `[2, ∞)`. -/
 def zeta (t : ℝ) : ℝ := Real.smoothTransition (2 - t)
 
+/-- `zeta` is smooth. -/
 theorem contDiff_zeta : ContDiff ℝ ∞ zeta :=
   Real.smoothTransition.contDiff.comp (contDiff_const.sub contDiff_id)
 
+/-- `zeta t` is nonnegative. -/
 theorem zeta_nonneg (t : ℝ) : 0 ≤ zeta t := Real.smoothTransition.nonneg _
+/-- `zeta t` is bounded above by `1`. -/
 theorem zeta_le_one (t : ℝ) : zeta t ≤ 1 := Real.smoothTransition.le_one _
+/-- If `t ≤ 1`, then `zeta t` equals one. -/
 theorem zeta_of_le_one {t : ℝ} (h : t ≤ 1) : zeta t = 1 :=
   Real.smoothTransition.one_of_one_le (by linarith)
+/-- `zeta` is antitone. -/
 theorem zeta_antitone : Antitone zeta := fun a b h =>
   Real.smoothTransition.monotone (by linarith)
 
+/-- If `2 < t`, then the derivative of `zeta` at `t` vanishes. -/
 theorem deriv_zeta_eq_zero {t : ℝ} (ht : 2 < t) : deriv zeta t = 0 := by
   have h : zeta =ᶠ[nhds t] fun _ => 0 := by
     filter_upwards [lt_mem_nhds ht] with x hx
     exact Real.smoothTransition.zero_of_nonpos (by linarith)
   rw [h.deriv_eq]; simp
 
+/-- There exists `M : ℝ` such that `M` is nonnegative and for every `t`, the absolute value of
+`deriv zeta t` is bounded above by `M`. -/
 theorem deriv_zeta_bound : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv zeta t| ≤ M := by
   have hc : Continuous (deriv zeta) := contDiff_zeta.continuous_deriv (by simp)
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 3)).exists_bound_of_continuousOn
@@ -70,12 +78,16 @@ variable (Wt : SpatialWeight)
 /-- The cutoff `χ_R = ζ(φ₁/R)`. -/
 def cut (R : ℝ) (X : Vel 3) : ℝ := zeta (Wt.φ X / R)
 
+/-- `cut Wt R` is smooth. -/
 theorem contDiff_cut (R : ℝ) : ContDiff ℝ ∞ (cut Wt R) :=
   contDiff_zeta.comp (Wt.contDiff.div_const R)
 
+/-- `cut Wt R X` is nonnegative. -/
 theorem cut_nonneg (R : ℝ) (X : Vel 3) : 0 ≤ cut Wt R X := zeta_nonneg _
+/-- `cut Wt R X` is bounded above by `1`. -/
 theorem cut_le_one (R : ℝ) (X : Vel 3) : cut Wt R X ≤ 1 := zeta_le_one _
 
+/-- `dX v (cut Wt R) X` equals `deriv zeta (Wt.φ X / R) * (fderiv ℝ Wt.φ X v / R)`. -/
 theorem dX_cut (R : ℝ) (X v : Vel 3) :
     dX v (cut Wt R) X = deriv zeta (Wt.φ X / R) * (fderiv ℝ Wt.φ X v / R) := by
   have hφ : HasFDerivAt Wt.φ (fderiv ℝ Wt.φ X) X :=
@@ -115,20 +127,26 @@ namespace WEAux
 
 open PhaseCalc
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 /-- `Σ_{|r| = j} |∂^r u|²` (coordinate derivatives). -/
 def G (j : ℕ) (u : Vel 3 → ℝ) (X : Vel 3) : ℝ := ∑ r : Fin j → Fin 3, dXL (List.ofFn r) u X ^ 2
 
+/-- `G j u X` is nonnegative. -/
 theorem G_nonneg (j : ℕ) (u : Vel 3 → ℝ) (X : Vel 3) : 0 ≤ G j u X :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- A sum over coordinate tuples of length `j + 1` splits into a sum over the first coordinate and
+the remaining `j` coordinates. -/
 theorem sum_tuple_succ {M : Type*} [AddCommMonoid M] (j : ℕ) (F : List (Fin 3) → M) :
     ∑ r : Fin (j + 1) → Fin 3, F (List.ofFn r) =
       ∑ i : Fin 3, ∑ r : Fin j → Fin 3, F (i :: List.ofFn r) := by
   rw [← (Fin.consEquiv fun _ : Fin (j + 1) => Fin 3).sum_comp, Fintype.sum_prod_type]
   simp [Fin.consEquiv, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ]
 
+/-- Expand the derivative energy of order `j + 1` as a sum of squared coordinate derivatives of
+the order-`j` derivatives. -/
 theorem G_succ (j : ℕ) (u : Vel 3 → ℝ) (X : Vel 3) :
     G (j + 1) u X = ∑ r : Fin j → Fin 3, ∑ i : Fin 3, dX (ê i) (dXL (List.ofFn r) u) X ^ 2 := by
   have h := sum_tuple_succ j (fun l => dXL l u X ^ 2)
@@ -158,8 +176,11 @@ namespace WEAux
 
 open PhaseCalc
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
+/-- If `f` is smooth, then `Δ f` is given pointwise by `fun X => ∑ c : Fin 3, dX (ê c) (dX (ê c)
+f) X`. -/
 theorem lap_eq_sum_dX {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) :
     Δ f = fun X => ∑ c : Fin 3, dX (ê c) (dX (ê c) f) X := by
   rw [LapAux.laplacian_eq_sum]
@@ -171,6 +192,8 @@ theorem lap_eq_sum_dX {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) :
   rw [fderiv_clm_apply (hD X) (differentiableAt_const _)]
   simp
 
+/-- If `f` is smooth and `g` is smooth, then `dX v (fun X => f X + g X)` is given pointwise by
+`fun X => dX v f X + dX v g X`. -/
 theorem dX_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (v : Vel 3) :
     dX v (fun X => f X + g X) = fun X => dX v f X + dX v g X := by
   funext X
@@ -178,6 +201,8 @@ theorem dX_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff �
   rw [fderiv_fun_add (hf.differentiable (by simp) X) (hg.differentiable (by simp) X)]
   rfl
 
+/-- If `f` is smooth and `g` is smooth, then `dXL l (fun X => f X + g X)` is given pointwise by
+`fun X => dXL l f X + dXL l g X`. -/
 theorem dXL_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
     (l : List (Fin 3)) : dXL l (fun X => f X + g X) = fun X => dXL l f X + dXL l g X := by
   induction l with
@@ -187,6 +212,8 @@ theorem dXL_add {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff �
     rw [ih, dX_add (contDiff_dXL hf l) (contDiff_dXL hg l)]
     rfl
 
+/-- If `∀ i, ContDiff ℝ ∞ (f i)`, then `dXL l (fun X => ∑ i ∈ S, f i X)` is given pointwise by
+`fun X => ∑ i ∈ S, dXL l (f i) X`. -/
 theorem dXL_finsum {ι : Type*} (S : Finset ι) {f : ι → Vel 3 → ℝ}
     (hf : ∀ i, ContDiff ℝ ∞ (f i)) (l : List (Fin 3)) :
     dXL l (fun X => ∑ i ∈ S, f i X) = fun X => ∑ i ∈ S, dXL l (f i) X := by
@@ -213,6 +240,7 @@ theorem dXL_lap {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (l : List (Fin 3))
   rw [e]
   exact dXL_perm hf List.perm_append_comm X
 
+/-- If `f` is smooth, then `G L (Δ f) X` is bounded above by `3 * G (L + 2) f X`. -/
 theorem G_lap_le {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (L : ℕ) (X : Vel 3) :
     G L (Δ f) X ≤ 3 * G (L + 2) f X := by
   unfold G
@@ -227,6 +255,8 @@ theorem G_lap_le {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (L : ℕ) (X : Ve
         (Finset.mul_sum _ _ _).symm
     _ ≤ _ := by gcongr; exact sum_diag_le L X
 
+/-- If `u` is smooth, then `G L (lapIter m u) X` is bounded above by `3 ^ m * G (L + 2 * m) u X`.
+-/
 theorem G_lapIter_le {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) (m L : ℕ) (X : Vel 3) :
     G L (lapIter m u) X ≤ 3 ^ m * G (L + 2 * m) u X := by
   induction m generalizing L with
@@ -245,20 +275,26 @@ namespace WEAux
 
 open PhaseCalc
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
+/-- If `f` is smooth and `g` is smooth, then `dX v (fun X => f X * g X) X` equals `dX v f X * g X
++ f X * dX v g X`. -/
 theorem dX_mul {f g : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (v X : Vel 3) :
     dX v (fun X => f X * g X) X = dX v f X * g X + f X * dX v g X := by
   show fderiv ℝ (fun X => f X * g X) X v = _
   rw [fderiv_fun_mul (hf.differentiable (by simp) X) (hg.differentiable (by simp) X)]
   simp [dX]; ring
 
+/-- If `f` is smooth, then `dX v (fun X => f X ^ n) X` equals `n * f X ^ (n - 1) * dX v f X`. -/
 theorem dX_pow {f : Vel 3 → ℝ} (hf : ContDiff ℝ ∞ f) (n : ℕ) (v X : Vel 3) :
     dX v (fun X => f X ^ n) X = n * f X ^ (n - 1) * dX v f X := by
   show fderiv ℝ (fun X => f X ^ n) X v = _
   rw [fderiv_fun_pow n (hf.differentiable (by simp) X)]
   simp [dX]
 
+/-- If `‖v‖ ≤ 1`, then the absolute value of `dX v (fun X => bracket X ^ η) X` is bounded above by
+`|η| * bracket X ^ (η - 1)`. -/
 theorem abs_dX_bracket_rpow_le (η : ℝ) (X : Vel 3) {v : Vel 3} (hv : ‖v‖ ≤ 1) :
     |dX v (fun X => bracket X ^ η) X| ≤ |η| * bracket X ^ (η - 1) := by
   have hpos : 0 < 1 + ‖X‖ ^ 2 := by positivity
@@ -293,19 +329,24 @@ variable (Wt : SpatialWeight)
 def wgt (η R : ℝ) (j : ℕ) (X : Vel 3) : ℝ :=
   cut Wt R X ^ (2 * j) * bracket X ^ η * Wt.φ X ^ (2 * j)
 
+/-- `wgt Wt η R j` is smooth. -/
 theorem contDiff_wgt (η R : ℝ) (j : ℕ) : ContDiff ℝ ∞ (wgt Wt η R j) :=
   (((contDiff_cut Wt R).pow _).mul (contDiff_bracket_rpow η)).mul (Wt.contDiff.pow _)
 
+/-- `Wt.φ X` is positive. -/
 theorem phi_pos (X : Vel 3) : 0 < Wt.φ X := by
   obtain ⟨c, C, hc, h⟩ := Wt.comparable
   exact lt_of_lt_of_le (mul_pos hc (bracket_pos X)) (h X).1
 
+/-- `wgt Wt η R j X` is nonnegative. -/
 theorem wgt_nonneg (η R : ℝ) (j : ℕ) (X : Vel 3) : 0 ≤ wgt Wt η R j X := by
   have := cut_nonneg Wt R X; have := phi_pos Wt X; have := bracket_pos X
   unfold wgt; positivity
 
+/-- `wgt Wt η R 0 X` equals `bracket X ^ η`. -/
 theorem wgt_zero (η R : ℝ) (X : Vel 3) : wgt Wt η R 0 X = bracket X ^ η := by simp [wgt]
 
+/-- `wgt Wt η R (j + 1) X ^ 2` equals `wgt Wt η R j X * wgt Wt η R (j + 2) X`. -/
 theorem wgt_sq (η R : ℝ) (j : ℕ) (X : Vel 3) :
     wgt Wt η R (j + 1) X ^ 2 = wgt Wt η R j X * wgt Wt η R (j + 2) X := by
   unfold wgt; ring
@@ -314,14 +355,17 @@ theorem wgt_sq (η R : ℝ) (j : ℕ) (X : Vel 3) :
 def gm (η R : ℝ) (j : ℕ) (X : Vel 3) : ℝ :=
   cut Wt R X ^ (2 * j + 1) * bracket X ^ η * Wt.φ X ^ (2 * j + 1)
 
+/-- `gm Wt η R j X` is nonnegative. -/
 theorem gm_nonneg (η R : ℝ) (j : ℕ) (X : Vel 3) : 0 ≤ gm Wt η R j X := by
   have := cut_nonneg Wt R X; have := phi_pos Wt X; have := bracket_pos X
   unfold gm; positivity
 
+/-- `gm Wt η R j X ^ 2` equals `wgt Wt η R j X * wgt Wt η R (j + 1) X`. -/
 theorem gm_sq (η R : ℝ) (j : ℕ) (X : Vel 3) :
     gm Wt η R j X ^ 2 = wgt Wt η R j X * wgt Wt η R (j + 1) X := by
   unfold gm wgt; ring
 
+/-- If `0 < R`, then `cut Wt R` has compact support. -/
 theorem hasCompactSupport_cut {R : ℝ} (hR : 0 < R) : HasCompactSupport (cut Wt R) := by
   obtain ⟨c, C, hc, h⟩ := Wt.comparable
   refine HasCompactSupport.intro (isCompact_closedBall (0 : Vel 3) (2 * R / c)) fun X hX => ?_
@@ -332,6 +376,7 @@ theorem hasCompactSupport_cut {R : ℝ} (hR : 0 < R) : HasCompactSupport (cut Wt
   exact Real.smoothTransition.zero_of_nonpos (by
     rw [sub_nonpos, le_div_iff₀ hR]; linarith)
 
+/-- If `0 < R`, then `wgt Wt η R (j + 1)` has compact support. -/
 theorem hasCompactSupport_wgt (η : ℝ) {R : ℝ} (hR : 0 < R) (j : ℕ) :
     HasCompactSupport (wgt Wt η R (j + 1)) := by
   have h : HasCompactSupport (fun X => cut Wt R X ^ (2 * (j + 1))) := by
@@ -424,6 +469,7 @@ namespace WEAux
 
 open PhaseCalc
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 /-- Integration by parts on `ℝ³` with a compactly supported factor. -/
@@ -480,6 +526,7 @@ namespace WEAux
 
 open PhaseCalc
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 variable (Wt : SpatialWeight)
@@ -488,9 +535,11 @@ variable (Wt : SpatialWeight)
 def aI (η R : ℝ) (j : ℕ) (u : Vel 3 → ℝ) : ℝ≥0∞ :=
   ∫⁻ X, ENNReal.ofReal (wgt Wt η R j X * G j u X)
 
+/-- If `u` is smooth, then `G j u` is continuous. -/
 theorem continuous_G {u : Vel 3 → ℝ} (hu : ContDiff ℝ ∞ u) (j : ℕ) : Continuous (G j u) :=
   continuous_finsetSum _ fun _ _ => ((contDiff_dXL hu _).continuous.pow 2)
 
+/-- If `0 < R` and `u` is smooth, then `aI Wt η R (j + 1) u` is finite. -/
 theorem aI_lt_top (η : ℝ) {R : ℝ} (hR : 0 < R) (j : ℕ) {u : Vel 3 → ℝ}
     (hu : ContDiff ℝ ∞ u) : aI Wt η R (j + 1) u < ⊤ := by
   have hc : Continuous (fun X => wgt Wt η R (j + 1) X * G (j + 1) u X) :=
@@ -563,10 +612,13 @@ namespace WEAux
 
 open PhaseCalc
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 variable (Wt : SpatialWeight)
 
+/-- A pointwise bound by three nonnegative terms gives the corresponding sum of three weighted
+integral bounds. -/
 theorem lint3 {c1 c2 c3 : ℝ} (h1 : 0 ≤ c1) (h2 : 0 ≤ c2) (h3 : 0 ≤ c3) {f1 f2 f3 : Vel 3 → ℝ}
     (hf1 : Continuous f1) (hf2 : Continuous f2) (n1 : ∀ X, 0 ≤ f1 X) (n2 : ∀ X, 0 ≤ f2 X)
     (n3 : ∀ X, 0 ≤ f3 X) :
@@ -739,10 +791,13 @@ namespace WEAux
 
 open PhaseCalc
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 variable (Wt : SpatialWeight)
 
+/-- Expand the derivative energy of order `L + 2` as a sum of squares by singling out two
+coordinate derivatives. -/
 theorem G_succ_succ (L : ℕ) (f : Vel 3 → ℝ) (X : Vel 3) :
     G (L + 2) f X = ∑ r : Fin L → Fin 3, ∑ i' : Fin 3, ∑ i : Fin 3,
       dX (ê i) (dX (ê i') (dXL (List.ofFn r) f)) X ^ 2 := by
@@ -751,6 +806,8 @@ theorem G_succ_succ (L : ℕ) (f : Vel 3 → ℝ) (X : Vel 3) :
   rw [h, Finset.sum_comm]
   rfl
 
+/-- If `∀ a b c, Integrable (F a b c)`, then `∫ X, ∑ a, ∑ b, ∑ c, F a b c X` expands as the sum `∑
+a, ∑ b, ∑ c, ∫ X, F a b c X`. -/
 theorem integral_sum3 {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂] [Fintype ι₃]
     (F : ι₁ → ι₂ → ι₃ → Vel 3 → ℝ) (h : ∀ a b c, Integrable (F a b c)) :
     ∫ X, ∑ a, ∑ b, ∑ c, F a b c X = ∑ a, ∑ b, ∑ c, ∫ X, F a b c X := by
@@ -760,6 +817,7 @@ theorem integral_sum3 {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂
   rw [integral_finsetSum _ fun b _ => integrable_finsetSum _ fun c _ => h a b c]
   exact Finset.sum_congr rfl fun b _ => integral_finsetSum _ fun c _ => h a b c
 
+/-- If `ψ` has compact support, then `dX v ψ` has compact support. -/
 theorem hcs_dX {ψ : Vel 3 → ℝ} (hψc : HasCompactSupport ψ) (v : Vel 3) :
     HasCompactSupport (dX v ψ) := by
   have h := hψc.fderiv (𝕜 := ℝ)
@@ -872,10 +930,14 @@ namespace WEAux
 
 open PhaseCalc
 
+/-- The unit vector in the indicated coordinate direction. -/
 local notation "ê" i => (EuclideanSpace.single i (1 : ℝ) : Vel 3)
 
 variable (Wt : SpatialWeight)
 
+/-- Assume `0 ≤ c1`, `0 ≤ c2`, `f1` is continuous, `∀ X, 0 ≤ f1 X`, and `∀ X, 0 ≤ f2 X`. Then `∫⁻
+X, ENNReal.ofReal (c1 * f1 X + c2 * f2 X)` equals `ENNReal.ofReal c1 * (∫⁻ X, ENNReal.ofReal (f1
+X)) + ENNReal.ofReal c2 * ∫⁻ X, ENNReal.ofReal (f2 X)`. -/
 theorem lint2 {c1 c2 : ℝ} (h1 : 0 ≤ c1) (h2 : 0 ≤ c2) {f1 f2 : Vel 3 → ℝ}
     (hf1 : Continuous f1) (n1 : ∀ X, 0 ≤ f1 X) (n2 : ∀ X, 0 ≤ f2 X) :
     ∫⁻ X, ENNReal.ofReal (c1 * f1 X + c2 * f2 X) =
@@ -1164,6 +1226,8 @@ open PhaseCalc
 
 variable (Wt : SpatialWeight)
 
+/-- Assume `0 ≤ p`, `0 ≤ q`, `b ≠ ⊤`, `c ≠ ⊤`, and `a ≤ ENNReal.ofReal p * b + ENNReal.ofReal q *
+c`. Then `a.toReal` is bounded above by `p * b.toReal + q * c.toReal`. -/
 theorem toReal_ineq {a b c : ℝ≥0∞} {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hb : b ≠ ⊤)
     (hc : c ≠ ⊤) (h : a ≤ ENNReal.ofReal p * b + ENNReal.ofReal q * c) :
     a.toReal ≤ p * b.toReal + q * c.toReal := by
@@ -1340,6 +1404,8 @@ open PhaseCalc
 
 variable (Wt : SpatialWeight)
 
+/-- `FMAux.En Wt m u X` expands as the sum `∑ j ∈ Finset.range (m + 1), Wt.φ X ^ (2 * j) * G j u
+X`. -/
 theorem En_eq (m : ℕ) (u : Vel 3 → ℝ) (X : Vel 3) :
     FMAux.En Wt m u X = ∑ j ∈ Finset.range (m + 1), Wt.φ X ^ (2 * j) * G j u X := by
   unfold FMAux.En G
@@ -1347,9 +1413,11 @@ theorem En_eq (m : ℕ) (u : Vel 3 → ℝ) (X : Vel 3) :
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun r _ => by ring
 
+/-- If `0 < R` and `R ≤ R'`, then `cut Wt R X` is bounded above by `cut Wt R' X`. -/
 theorem cut_mono (X : Vel 3) {R R' : ℝ} (hR : 0 < R) (h : R ≤ R') : cut Wt R X ≤ cut Wt R' X :=
   zeta_antitone (div_le_div_of_nonneg_left (phi_pos Wt X).le hR h)
 
+/-- If `0 < R` and `Wt.φ X ≤ R`, then `cut Wt R X` equals one. -/
 theorem cut_eq_one {R : ℝ} (hR : 0 < R) {X : Vel 3} (h : Wt.φ X ≤ R) : cut Wt R X = 1 :=
   zeta_of_le_one (by rw [div_le_one hR]; exact h)
 

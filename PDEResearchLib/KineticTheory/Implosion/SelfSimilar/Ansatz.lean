@@ -304,14 +304,22 @@ structure Background where
   P : ImplodingProfile
   /-- The cutoff function `χ`. -/
   χ : Vel 3 → ℝ
+  /-- `χ` is smooth. -/
   contDiff_χ : ContDiff ℝ ∞ χ
+  /-- For every `X Y : Vel 3`, if the norm of `X` equals the norm of `Y`, then `χ X` equals `χ Y`.
+  -/
   χ_radial : ∀ X Y : Vel 3, ‖X‖ = ‖Y‖ → χ X = χ Y
+  /-- For every `X`, `χ X` is nonnegative. -/
   χ_nonneg : ∀ X, 0 ≤ χ X
+  /-- For every `X`, `χ X` is bounded above by `1`. -/
   χ_le_one : ∀ X, χ X ≤ 1
+  /-- For every `X : Vel 3`, if the norm of `X` is bounded above by `1`, then `χ X` equals one. -/
   χ_eq_one : ∀ X : Vel 3, ‖X‖ ≤ 1 → χ X = 1
+  /-- For every `X : Vel 3`, if `2` is bounded above by the norm of `X`, then `χ X` vanishes. -/
   χ_eq_zero : ∀ X : Vel 3, 2 ≤ ‖X‖ → χ X = 0
   /-- The cutoff radius at `s = 0`. -/
   R0 : ℝ
+  /-- `1` is bounded above by `R0`. -/
   one_le_R0 : 1 ≤ R0
 
 namespace Background
@@ -355,9 +363,11 @@ def M1 (s : ℝ) (X V : Vel 3) : ℝ := maxwellian 1 (B.Ubar X) (B.thetaS s X) V
 /-- `M = M_{ρ̄_s,Ū,Θ̄_s}` (2.17a). -/
 def M (s : ℝ) (X V : Vel 3) : ℝ := maxwellian (B.rhoS s X) (B.Ubar X) (B.thetaS s X) V
 
+/-- `B.Rs s` is positive. -/
 theorem Rs_pos (s : ℝ) : 0 < B.Rs s :=
   mul_pos (by linarith [B.one_le_R0]) (Real.exp_pos _)
 
+/-- `soundField B.P.C X` is positive. -/
 theorem soundField_pos (X : Vel 3) : 0 < soundField B.P.C X := by
   obtain ⟨c, K, hc, h⟩ := B.P.sound_comparable
   exact lt_of_lt_of_le (mul_pos hc (Real.rpow_pos_of_pos (by unfold bracket; positivity) _)) (h X).1

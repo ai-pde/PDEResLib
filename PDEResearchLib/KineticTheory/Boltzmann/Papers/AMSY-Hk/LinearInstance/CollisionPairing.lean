@@ -14,8 +14,11 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m (k + γ / 2)`. -/
 local notation "W[" s "," γ "," m "," k "]" => WeightedJet.realSubmodule s m (k + γ / 2)
 
 set_option maxHeartbeats 800000 in
@@ -89,16 +92,20 @@ def ForwardSpatialCollisionAgreement.toForwardPolynomialCollision
 namespace ForwardFormInstances
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `ForwardTrialSpace m₀ k →L[ℝ] ℝ`. -/
 scoped instance (priority := 4000) forwardTrialDualNorm (m₀ : ℝ≥0) (k : ℝ) :
     NormedAddCommGroup (ForwardTrialSpace m₀ k →L[ℝ] ℝ) :=
   ContinuousLinearMap.toNormedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `ForwardTrialSpace m₀ k →L[ℝ] ℝ`. -/
 scoped instance (priority := 4000) forwardTrialDualScalar (m₀ : ℝ≥0) (k : ℝ) :
     NormedSpace ℝ (ForwardTrialSpace m₀ k →L[ℝ] ℝ) :=
   ContinuousLinearMap.toNormedSpace
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `WeightedJet.realSubmodule s m₀ l →L[ℝ]
+ForwardTrialSpace m₀ k →L[ℝ] ℝ`. -/
 scoped instance (priority := 4000) forwardCollisionFormNorm (s l k : ℝ) (m₀ : ℝ≥0) :
     NormedAddCommGroup (WeightedJet.realSubmodule s m₀ l →L[ℝ] ForwardTrialSpace m₀ k →L[ℝ] ℝ) :=
   ContinuousLinearMap.toNormedAddCommGroup

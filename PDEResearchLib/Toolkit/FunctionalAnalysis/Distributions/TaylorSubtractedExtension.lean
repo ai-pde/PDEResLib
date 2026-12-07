@@ -43,6 +43,7 @@ open PDEResLib.TestFunctionPairing
 
 variable {d : ℕ}
 
+/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- The Taylor polynomial of degree `k` of `φ` at `0`:
@@ -143,6 +144,7 @@ theorem integrableOn_norm_rpow_ball (hd : 1 ≤ d) {μ : ℝ} (hμ : -(d : ℝ) 
   simp only [finrank_euclideanSpace_fin, smul_eq_mul]
   rw [Real.rpow_add hy0, ← Real.rpow_natCast, Nat.cast_pred hd]
 
+/-- `taylorPoly k φ` is continuous. -/
 theorem continuous_taylorPoly (k : ℕ) (φ : E → ℝ) : Continuous (taylorPoly k φ) := by
   unfold taylorPoly
   apply continuous_finsetSum
@@ -225,6 +227,8 @@ theorem integrableOn_outer {lam : ℝ} (hlam : 0 ≤ lam) {φ : E → ℝ} (hφc
 
 /-! ## Linearity -/
 
+/-- If `φ` is smooth and `ψ` is smooth, then `taylorPoly k (φ + ψ) x` equals `taylorPoly k φ x +
+taylorPoly k ψ x`. -/
 theorem taylorPoly_add {k : ℕ} {φ ψ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hψ : ContDiff ℝ ∞ ψ)
     (x : E) : taylorPoly k (φ + ψ) x = taylorPoly k φ x + taylorPoly k ψ x := by
   unfold taylorPoly
@@ -234,6 +238,7 @@ theorem taylorPoly_add {k : ℕ} {φ ψ : E → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (hψ.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt, add_apply]
   ring
 
+/-- If `φ` is smooth, then `taylorPoly k (c • φ) x` equals `c * taylorPoly k φ x`. -/
 theorem taylorPoly_smul {k : ℕ} {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (c : ℝ) (x : E) :
     taylorPoly k (c • φ) x = c * taylorPoly k φ x := by
   unfold taylorPoly

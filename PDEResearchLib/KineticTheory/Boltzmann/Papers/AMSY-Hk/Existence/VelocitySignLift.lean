@@ -11,15 +11,22 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The space of square-integrable functions `Lp ℝ 2 (volume : Measure V)`. -/
 local notation "L" => Lp ℝ 2 (volume : Measure V)
 
 /-- The real weighted (L²) pivot of one velocity coefficient. -/
 def velocitySignPivot (s w : ℝ) (hs : 0 ≤ s) : Hᵣ s w →L[ℝ] L :=
   (weightedVelocityReal w).comp (Submodule.subtypeL _ |>.comp (realVelocityInclusion hs le_rfl))
 
+/-- If `0 ≤ s`, then `(realVelocityInclusion hs (le_refl w) u).val` equals
+`WeightedBesselPotentialSpace.inclusion ℂ hs u.val`. -/
 private theorem realVelocityInclusion_zero_val {s w : ℝ} (hs : 0 ≤ s) (u : Hᵣ s w) :
     (realVelocityInclusion hs (le_refl w) u).val =
       WeightedBesselPotentialSpace.inclusion ℂ hs u.val := by
@@ -28,6 +35,8 @@ private theorem realVelocityInclusion_zero_val {s w : ℝ} (hs : 0 ≤ s) (u : H
   rw [toDistribution_spatialCollisionWeakInclusion,
     WeightedBesselPotentialSpace.toDistribution_inclusion]
 
+/-- If `0 ≤ s`, then `(BesselPotentialSpace.toL2 ℂ hs u.val.toBessel : V → ℂ)` agrees with the map
+`fun v => (velocitySignPivot s w hs u v : ℂ)` almost everywhere with respect to `volume`. -/
 theorem ae_toL2_toBessel_eq_velocitySignPivot {s w : ℝ} (hs : 0 ≤ s) (u : Hᵣ s w) :
     (BesselPotentialSpace.toL2 ℂ hs u.val.toBessel : V → ℂ) =ᵐ[volume]
       fun v => (velocitySignPivot s w hs u v : ℂ) := by
@@ -52,6 +61,8 @@ theorem velocitySignPivot_injective {s w : ℝ} (hs : 0 ≤ s) :
   rw [huv]
   exact (ae_toL2_toBessel_eq_velocitySignPivot hs v).symm
 
+/-- If `0 < s` and `s < 1`, then there exists `q : Hᵣ s w` such that `velocitySignPivot s w hs₀.le
+q` equals `signedNegativePartL2 (velocitySignPivot s w hs₀.le u)`. -/
 private theorem exists_velocityNegativePart {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1)
     (u : Hᵣ s w) :
     ∃ q : Hᵣ s w, velocitySignPivot s w hs₀.le q =
@@ -80,11 +91,16 @@ private theorem exists_velocityNegativePart {s w : ℝ} (hs₀ : 0 < s) (hs : s 
 def velocityNegativePart {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1) (u : Hᵣ s w) : Hᵣ s w :=
   Classical.choose (exists_velocityNegativePart hs₀ hs u)
 
+/-- If `0 < s` and `s < 1`, then `velocitySignPivot s w hs₀.le (velocityNegativePart hs₀ hs u)`
+equals `signedNegativePartL2 (velocitySignPivot s w hs₀.le u)`. -/
 theorem velocitySignPivot_negativePart {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1) (u : Hᵣ s w) :
     velocitySignPivot s w hs₀.le (velocityNegativePart hs₀ hs u) =
       signedNegativePartL2 (velocitySignPivot s w hs₀.le u) :=
   Classical.choose_spec (exists_velocityNegativePart hs₀ hs u)
 
+/-- If `0 < s` and `s < 1`, then `(velocitySignPivot s w hs₀.le (velocityNegativePart hs₀ hs u) :
+V → ℝ)` agrees with the map `fun v => min (velocitySignPivot s w hs₀.le u v) 0` almost everywhere
+with respect to `volume`. -/
 theorem ae_velocitySignPivot_negativePart {s w : ℝ} (hs₀ : 0 < s) (hs : s < 1)
     (u : Hᵣ s w) :
     (velocitySignPivot s w hs₀.le (velocityNegativePart hs₀ hs u) : V → ℝ) =ᵐ[volume]
@@ -92,6 +108,9 @@ theorem ae_velocitySignPivot_negativePart {s w : ℝ} (hs₀ : 0 < s) (hs : s < 
   rw [velocitySignPivot_negativePart]
   exact coeFn_signedNegativePartL2 _
 
+/-- If `0 ≤ s`, then `(velocitySignPivot s w hs u : V → ℝ)` agrees with the map `fun v => bracket
+v ^ w * (velocityRepresentative (WeightedBesselPotentialSpace.inclusion ℂ hs u.val) v).re` almost
+everywhere with respect to `volume`. -/
 theorem ae_velocitySignPivot_eq_weighted_velocityRepresentative {s w : ℝ}
     (hs : 0 ≤ s) (u : Hᵣ s w) :
     (velocitySignPivot s w hs u : V → ℝ) =ᵐ[volume] fun v =>
@@ -101,12 +120,16 @@ theorem ae_velocitySignPivot_eq_weighted_velocityRepresentative {s w : ℝ}
   rw [realVelocityInclusion_zero_val]
   exact ae_weightedVelocityReal _ _
 
+/-- If `0 ≤ s`, then the norm of `velocitySignPivot s w hs u` equals the norm of
+`WeightedBesselPotentialSpace.inclusion ℂ hs u.val`. -/
 theorem norm_velocitySignPivot_eq_norm_inclusion {s w : ℝ} (hs : 0 ≤ s) (u : Hᵣ s w) :
     ‖velocitySignPivot s w hs u‖ = ‖WeightedBesselPotentialSpace.inclusion ℂ hs u.val‖ := by
   change ‖weightedVelocityReal w (realVelocityInclusion hs le_rfl u).val‖ = _
   rw [norm_weightedVelocityReal_of_isReal _ (realVelocityInclusion hs le_rfl u).property,
     realVelocityInclusion_zero_val]
 
+/-- If `0 ≤ s` and `w ≤ r`, then the norm of `velocitySignPivot s w hs (realVelocityInclusion
+le_rfl hw u)` equals the norm of `spatialCollisionWeakInclusion hs hw u.val`. -/
 theorem norm_velocitySignPivot_weight_inclusion {s w r : ℝ} (hs : 0 ≤ s) (hw : w ≤ r)
     (u : Hᵣ s r) :
     ‖velocitySignPivot s w hs (realVelocityInclusion le_rfl hw u)‖ =
@@ -119,6 +142,9 @@ theorem norm_velocitySignPivot_weight_inclusion {s w r : ℝ} (hs : 0 ≤ s) (hw
   exact toDistribution_spatialCollisionWeakInclusion le_rfl hw u.val
 
 set_option maxHeartbeats 500000 in
+/-- If `0 ≤ s` and `w ≤ r`, then `(velocitySignPivot s w hs (realVelocityInclusion le_rfl h u) : V
+→ ℝ)` agrees with the map `fun v => bracket v ^ (w - r) * velocitySignPivot s r hs u v` almost
+everywhere with respect to `volume`. -/
 theorem ae_velocitySignPivot_weight_inclusion {s w r : ℝ} (hs : 0 ≤ s) (h : w ≤ r)
     (u : Hᵣ s r) :
     (velocitySignPivot s w hs (realVelocityInclusion le_rfl h u) : V → ℝ) =ᵐ[volume]
@@ -140,6 +166,9 @@ theorem ae_velocitySignPivot_weight_inclusion {s w r : ℝ} (hs : 0 ≤ s) (h : 
   change velocitySignPivot s w hs (D u) v = _
   rw [h₁, h₂, h₃, ← mul_assoc, ← Real.rpow_add (bracket_pos v), sub_add_cancel]
 
+/-- Assume `0 < s`, `s < 1`, and `w ≤ r`. Then `realVelocityInclusion le_rfl h
+(velocityNegativePart hs₀ hs u)` equals `velocityNegativePart hs₀ hs (realVelocityInclusion le_rfl
+h u)`. -/
 theorem velocityNegativePart_weight_inclusion {s w r : ℝ} (hs₀ : 0 < s) (hs : s < 1)
     (h : w ≤ r) (u : Hᵣ s r) :
     realVelocityInclusion le_rfl h (velocityNegativePart hs₀ hs u) =
@@ -155,6 +184,8 @@ theorem velocityNegativePart_weight_inclusion {s w r : ℝ} (hs₀ : 0 < s) (hs 
   change velocitySignPivot s w hs₀.le (D U) v = _
   rw [hDU, hD, hDu, hU, mul_min_of_nonneg _ _ (bracket_rpow_nonneg _ _), mul_zero]
 
+/-- `fracDiffENorm volume univ 2 s (fun v => min (f v) 0)` is bounded above by `fracDiffENorm
+volume univ 2 s f`. -/
 private theorem weighted_negative_profile_le {s : ℝ} (f : V → ℝ) :
     fracDiffENorm volume univ 2 s (fun v => min (f v) 0) ≤ fracDiffENorm volume univ 2 s f := by
   have hLip : LipschitzWith 1 (fun x : ℝ => min x 0) := LipschitzWith.id.min_const _
@@ -205,6 +236,9 @@ theorem exists_norm_velocityNegativePart_le {s w : ℝ} (hs₀ : 0 < s) (hs : s 
 
 set_option maxHeartbeats 480000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Assume `0 < s`, `s < 1`, and `u` converges to `U` at infinity. Then there exists `(ns : ℕ →
+ℕ)` such that `ns` is strictly increasing and the map `fun n => velocityNegativePart hs₀ hs (u (ns
+n))` converges to `velocityNegativePart hs₀ hs U` at infinity. -/
 private theorem exists_subseq_velocityNegativePart_tendsto {s w : ℝ}
     (hs₀ : 0 < s) (hs : s < 1) {u : ℕ → Hᵣ s w} {U : Hᵣ s w}
     (hu : Tendsto u atTop (𝓝 U)) :

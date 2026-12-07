@@ -70,11 +70,13 @@ def rfLW (W : Vel 3) : (ℝ × (Vel 3 × Vel 3)) × ℝ →L[ℝ] ℝ × (Vel 3 
     (ContinuousLinearMap.snd ℝ (ℝ × (Vel 3 × Vel 3)) ℝ).smulRight
       ((0 : ℝ), ((0 : Vel 3), W))
 
+/-- `rfLW W q` equals `(q.1.1, (q.1.2.1, q.1.2.2 + q.2 • W))`. -/
 theorem rfLW_apply (W : Vel 3) (q : (ℝ × (Vel 3 × Vel 3)) × ℝ) :
     rfLW W q = (q.1.1, (q.1.2.1, q.1.2.2 + q.2 • W)) := by
   obtain ⟨⟨s, X, U⟩, a⟩ := q
   simp [rfLW]
 
+/-- The norm of `rfLW W` is bounded above by `1 + ‖W‖`. -/
 theorem rfLW_norm_le (W : Vel 3) : ‖rfLW W‖ ≤ 1 + ‖W‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun q => ?_
   have hw : ‖((0 : ℝ), ((0 : Vel 3), W))‖ = ‖W‖ := by simp [Prod.norm_def]

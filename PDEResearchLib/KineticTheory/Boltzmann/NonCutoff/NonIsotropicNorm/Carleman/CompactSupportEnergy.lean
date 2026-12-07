@@ -14,7 +14,9 @@ namespace KineticTheory.Boltzmann
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 
 /-- The full-plane Gaussian weight is controlled by the projection of the
@@ -55,6 +57,8 @@ theorem exists_fullPlaneGaussian_weight_bounds {α β ρ : ℝ} (hα : -2 < α) 
   rw [hI, ← ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)] at H
   exact H
 
+/-- If `0 ≤ R` and `‖u‖ ≤ R`, then `(1 + R ^ 2) ^ (-|p| / 2)` is bounded above by `bracket u ^ p`
+and `bracket u ^ p` is bounded above by `(1 + R ^ 2) ^ (|p| / 2)`. -/
 private theorem bracket_rpow_bounded_of_norm_le {R p : ℝ} {u : V} (_hR : 0 ≤ R)
     (hu : ‖u‖ ≤ R) :
     (1 + R ^ 2) ^ (-|p| / 2) ≤ bracket u ^ p ∧ bracket u ^ p ≤ (1 + R ^ 2) ^ (|p| / 2) := by

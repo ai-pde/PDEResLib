@@ -34,22 +34,33 @@ namespace EllipticRegularity
 structure BallFamily (X : Type*) [MeasurableSpace X] (μ : Measure X) where
   /-- The ball `B(x, r)`. -/
   ball : X → ℝ → Set X
+  /-- Each ball is measurable. -/
   measurableSet_ball : ∀ x r, MeasurableSet (ball x r)
+  /-- Balls with the same center are nested as the radius increases. -/
   ball_mono : ∀ x, Monotone (ball x)
+  /-- Every ball of positive radius has positive measure. -/
   measure_ball_pos : ∀ x r, 0 < r → 0 < μ (ball x r)
+  /-- Every ball has finite measure. -/
   measure_ball_lt_top : ∀ x r, μ (ball x r) < ⊤
   /-- The doubling constant `C_D`. -/
   doublingConst : ℝ
+  /-- Doubling a positive radius increases the measure by at most the factor `doublingConst`. -/
   measure_ball_two_mul_le : ∀ x r, 0 < r →
     μ (ball x (2 * r)) ≤ ENNReal.ofReal doublingConst * μ (ball x r)
+  /-- A ball of radius at most `R / 2` centered in the half-ball lies in the ball of radius `R`.
+  -/
   ball_subset_ball : ∀ x z R r, z ∈ ball x (R / 2) → r ≤ R / 2 → ball z r ⊆ ball x R
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} (B : BallFamily X μ)
 
 /-- A **ball class**: closed under restriction, monotone affine maps and negation. -/
 structure IsBallClass (S : X → ℝ → Set (X → ℝ)) : Prop where
+  /-- Membership passes to every contained ball of positive radius. -/
   restrict : ∀ z r z' r', 0 < r' → B.ball z' r' ⊆ B.ball z r → S z r ⊆ S z' r'
+  /-- The class is closed under affine changes of the dependent variable with nonnegative slope.
+  -/
   affine : ∀ z r, ∀ u ∈ S z r, ∀ a b : ℝ, 0 ≤ a → (fun y => a * u y + b) ∈ S z r
+  /-- The class is closed under pointwise negation. -/
   neg : ∀ z r, ∀ u ∈ S z r, (fun y => -u y) ∈ S z r
 
 /-- The **measure-to-pointwise estimate** at every ball, with constants `μ₀, θ`. -/

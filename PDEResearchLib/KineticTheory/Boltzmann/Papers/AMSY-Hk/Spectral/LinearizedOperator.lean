@@ -53,10 +53,13 @@ variable {d : ℕ}
 def schwartzCore (d : ℕ) : Submodule ℂ (GaussianVelocitySpace d) :=
   LinearMap.range (SchwartzMap.toLpCLM ℂ ℂ 2 (volume : Measure (Vel d))).toLinearMap
 
+/-- `g` belongs to `schwartzCore d` if and only if there exists `φ : 𝓢(Vel d, ℂ)` such that
+`φ.toLp 2 volume` equals `g`. -/
 theorem mem_schwartzCore {g : GaussianVelocitySpace d} :
     g ∈ schwartzCore d ↔ ∃ φ : 𝓢(Vel d, ℂ), φ.toLp 2 volume = g :=
   Iff.rfl
 
+/-- `(schwartzCore d : Set (GaussianVelocitySpace d))` is dense. -/
 theorem dense_schwartzCore : Dense (schwartzCore d : Set (GaussianVelocitySpace d)) := by
   have h := SchwartzMap.denseRange_toLpCLM (E := Vel d) (F := ℂ) (p := 2)
     (μ := (volume : Measure (Vel d))) ENNReal.ofNat_ne_top
@@ -67,6 +70,8 @@ theorem dense_schwartzCore : Dense (schwartzCore d : Set (GaussianVelocitySpace 
   rw [he]
   exact h
 
+/-- The underlying function of `stdMaxwellianPowerRealSchwartz d (1 / 2) one_half_pos` is given
+pointwise by `fun v => Real.sqrt (stdMaxwellian d v)`. -/
 theorem coe_sqrtMaxwellianSchwartz :
     ⇑(stdMaxwellianPowerRealSchwartz d (1 / 2) one_half_pos) =
       fun v => Real.sqrt (stdMaxwellian d v) := by
@@ -92,10 +97,12 @@ def coreCollisionDifferenceOp (K : CollisionKernel d) :
     GaussianVelocitySpace d →ₗ.[ℂ] Lp ℂ 2 K.collisionMeasure :=
   ((collisionDifferenceOp K).domRestrict (schwartzCore d)).closure
 
+/-- Restricting the collision operator to its Schwartz core gives a closable operator. -/
 theorem isClosable_domRestrict_schwartzCore (K : CollisionKernel d) :
     ((collisionDifferenceOp K).domRestrict (schwartzCore d)).IsClosable :=
   (isClosed_collisionDifferenceOp K).isClosable.leIsClosable domRestrict_le
 
+/-- The closed collision difference operator on the core has closed graph. -/
 theorem isClosed_coreCollisionDifferenceOp (K : CollisionKernel d) :
     (coreCollisionDifferenceOp K).IsClosed :=
   (isClosable_domRestrict_schwartzCore K).closure_isClosed
@@ -109,6 +116,9 @@ theorem coreCollisionDifferenceOp_le (K : CollisionKernel d) :
   exact Submodule.topologicalClosure_minimal _ (le_graph_of_le domRestrict_le)
     (isClosed_collisionDifferenceOp K)
 
+/-- Assume `NonCutoff.HasAngularTailBound K s C`, `2 ≤ d`, `s < 1`, `0 ≤ γ + 2 * s`, and `∀ r > 0,
+K.kin r = r ^ γ`. Then `schwartzCore d` is bounded above by `(coreCollisionDifferenceOp
+K).domain`. -/
 theorem schwartzCore_le_coreCollisionDifferenceOp_domain {K : CollisionKernel d} {s γ : ℝ}
     {C : ℝ≥0} (h : NonCutoff.HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     (hγ : 0 ≤ γ + 2 * s) (hk : ∀ r > 0, K.kin r = r ^ γ) :
@@ -117,6 +127,9 @@ theorem schwartzCore_le_coreCollisionDifferenceOp_domain {K : CollisionKernel d}
   refine (le_closure _).1 ?_
   exact ⟨hg, schwartzCore_le_collisionDifferenceDomain h hd hs hγ hk hg⟩
 
+/-- Assume `NonCutoff.HasAngularTailBound K s C`, `2 ≤ d`, `s < 1`, `0 ≤ γ + 2 * s`, and `∀ r > 0,
+K.kin r = r ^ γ`. Then `((coreCollisionDifferenceOp K).domain : Set (GaussianVelocitySpace d))` is
+dense. -/
 theorem dense_coreCollisionDifferenceOp_domain {K : CollisionKernel d} {s γ : ℝ}
     {C : ℝ≥0} (h : NonCutoff.HasAngularTailBound K s C) (hd : 2 ≤ d) (hs : s < 1)
     (hγ : 0 ≤ γ + 2 * s) (hk : ∀ r > 0, K.kin r = r ^ γ) :
@@ -132,6 +145,8 @@ theorem norm_coreCollisionDifferenceOp_sq (K : CollisionKernel d)
   rw [hle.2 (y := ⟨g, hle.1 g.2⟩) rfl]
   exact norm_collisionDifferenceOp_sq K _
 
+/-- `‖coreCollisionDifferenceOp K g‖ₑ ^ 2` equals `complexDirichletForm K ((g :
+GaussianVelocitySpace d) : Vel d → ℂ)`. -/
 theorem enorm_coreCollisionDifferenceOp_sq (K : CollisionKernel d)
     (g : (coreCollisionDifferenceOp K).domain) :
     ‖coreCollisionDifferenceOp K g‖ₑ ^ 2 =
@@ -146,15 +161,20 @@ def linearizedOperator (K : CollisionKernel d) :
     GaussianVelocitySpace d →ₗ.[ℂ] GaussianVelocitySpace d :=
   -(coreCollisionDifferenceOp K).adjointCompSelf
 
+/-- `(linearizedOperator K).domain` equals `(coreCollisionDifferenceOp K).adjointCompSelf.domain`.
+-/
 theorem linearizedOperator_domain (K : CollisionKernel d) :
     (linearizedOperator K).domain = (coreCollisionDifferenceOp K).adjointCompSelf.domain :=
   neg_domain _
 
+/-- `linearizedOperator K g` equals `-(coreCollisionDifferenceOp K).adjointCompSelf ⟨g,
+(linearizedOperator_domain K).le g.2⟩`. -/
 theorem linearizedOperator_apply (K : CollisionKernel d) (g : (linearizedOperator K).domain) :
     linearizedOperator K g =
       -(coreCollisionDifferenceOp K).adjointCompSelf ⟨g, (linearizedOperator_domain K).le g.2⟩ :=
   neg_apply _ _
 
+/-- `(linearizedOperator K).domain` is bounded above by `(coreCollisionDifferenceOp K).domain`. -/
 theorem linearizedOperator_domain_le (K : CollisionKernel d) :
     (linearizedOperator K).domain ≤ (coreCollisionDifferenceOp K).domain := by
   rw [linearizedOperator_domain]

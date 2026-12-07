@@ -36,8 +36,10 @@ variable (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
 /-- The Gaussian moment `∫ ⟨w⟩^{2N} µ(w) dw`. -/
 def gaussMom (N : ℕ) : ℝ≥0∞ := ∫⁻ w : Vel 3, ENNReal.ofReal (bracket w ^ (2 * N) * mu w)
 
+/-- `gaussMom N` is finite. -/
 theorem gaussMom_lt_top (N : ℕ) : gaussMom N < ⊤ := FMAux.lintegral_bracket_pow_mu_lt_top N
 
+/-- `B.Lam Q s X V` is positive. -/
 theorem Lam_pos_pt (s : ℝ) (X V : Vel 3) : 0 < B.Lam Q s X V := by
   unfold Lam
   exact mul_pos (Real.rpow_pos_of_pos (B.Cs_pos s X) _) (Real.rpow_pos_of_pos (bracket_pos _) _)
@@ -72,6 +74,7 @@ theorem lintegral_sq_div_lam_le {θ : ℝ} (hθ : 0 ≤ Q.gain * θ) (s : ℝ) (
         rw [div_mul_eq_mul_div]
         exact div_le_div_of_nonneg_right h2 hC.le
 
+/-- The map `fun W => B.Lam Q s X W ^ θ` is continuous. -/
 theorem continuous_Lam_rpow_slice (s : ℝ) (X : Vel 3) (θ : ℝ) :
     Continuous fun W => B.Lam Q s X W ^ θ :=
   ((B.continuous_Lam_ml Q s).comp (continuous_const.prodMk continuous_id)).rpow_const
@@ -142,6 +145,9 @@ def LocPoly (G : PhaseFn) : Prop :=
   ∀ (X₀ : Vel 3) (a : MI), ∃ C, ∀ Y ∈ Metric.ball X₀ 1, ∀ W,
     |pdXV a 0 G Y W| ≤ C * bracket W ^ (2 * (a.abs + 2))
 
+/-- Assume `f` belongs to the phase regularity class of spatial weight exponent `η`, `G` is
+jointly smooth, and `G` has locally uniform polynomial velocity bounds on its derivatives. Then
+`fun W => B'.Dab Wt s a 0 f X W * B'.Dab Wt s b 0 G X W` is integrable. -/
 theorem integrable_Dab_mul_G (B' : Background) (Wt : SpatialWeight) (s : ℝ) {η : ℝ}
     {f G : PhaseFn} (hf : IsPhaseRegular η f) (hG : Sm G) (hGb : LocPoly G) (X : Vel 3)
     (a b : MI) : Integrable (fun W => B'.Dab Wt s a 0 f X W * B'.Dab Wt s b 0 G X W) := by
@@ -340,6 +346,7 @@ def lstPart (α : MI) : Option (Fin (partsNR (lX α)).length) → List (Fin 3) �
   | some j => ((partsNR (lX α))[j.1].1, cnt (partsNR (lX α))[j.1].2)
 
 open PhaseCalc in
+/-- `(lstPart α o).1.length + (lstPart α o).2.abs` equals `α.abs`. -/
 theorem lstPart_abs (α : MI) (o : Option (Fin (partsNR (lX α)).length)) :
     (lstPart α o).1.length + (lstPart α o).2.abs = α.abs := by
   rcases o with _ | j
@@ -491,11 +498,14 @@ theorem dMt_basis_gauss (i : Fin 5) (a : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', 
   ring
 
 open SymCalc PhaseCalc in
+/-- `fun Y W => B'.dMtilde s Y W * B'.basis i s Y W` is jointly smooth. -/
 theorem sm_dMt_basis (B' : Background) (i : Fin 5) (s : ℝ) :
     Sm (fun Y W => B'.dMtilde s Y W * B'.basis i s Y W) :=
   (SpAux.sm_dMtilde B' s).mul (FMAux.sm_basis B' i s)
 
 include Wt in
+/-- If `0 ≤ s` and `B.Sibling B'`, then `fun Y W => B'.dMtilde s Y W * B'.basis i s Y W` has
+locally uniform polynomial velocity bounds on its derivatives. -/
 theorem locPoly_dMt_basis {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
     (i : Fin 5) : FMAux.LocPoly (fun Y W => B'.dMtilde s Y W * B'.basis i s Y W) := by
   refine FMAux.locPoly_of_gauss B' Wt s (w := fun X => B'.Cs s X * (bracket X)⁻¹)
@@ -550,6 +560,8 @@ theorem ofReal_abs_integral_le_of_sq (η : ℝ) {F : Vel 3 → ℝ} {S A : Vel 3
   exact ENNReal.lintegral_mul_norm_pow_le (hw.mul hS).aemeasurable (hw.mul hA).aemeasurable
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- If `0 ≤ x`, then `ENNReal.ofReal x ^ (1 / 2 : ℝ)` equals the nonnegative extended-real value
+of `√x`. -/
 theorem ofReal_rpow_half {x : ℝ} (hx : 0 ≤ x) :
     ENNReal.ofReal x ^ (1 / 2 : ℝ) = ENNReal.ofReal (√x) := by
   rw [ENNReal.ofReal_rpow_of_nonneg hx (by norm_num), Real.sqrt_eq_rpow]

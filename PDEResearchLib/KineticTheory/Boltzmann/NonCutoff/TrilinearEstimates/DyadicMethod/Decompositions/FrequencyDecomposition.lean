@@ -29,12 +29,15 @@ def frequencyInteraction (p l m : ℕ) : Fin 4 :=
 def separatedOutputCutoff (χ : Besov.Cutoff (Vel d)) (p : ℕ) (ξ : Vel d) : ℝ :=
   χ.low (p + 2) ξ - χ.low (p - 4) ξ
 
+/-- If `a + 5 ≤ b`, then `(2 : ℝ) ^ (a + 1)` is bounded above by `(2 : ℝ) ^ b / 16`. -/
 private theorem pow_lt_or_le_of_gap {a b : ℕ} (hab : a + 5 ≤ b) :
     (2 : ℝ) ^ (a + 1) ≤ (2 : ℝ) ^ b / 16 := by
   rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 16), show (16 : ℝ) = 2 ^ 4 by norm_num,
     ← pow_add]
   exact pow_le_pow_right₀ one_le_two (by omega)
 
+/-- If `1 ≤ p` and `χ.block p z ≠ 0`, then `(2 : ℝ) ^ p / 2` is bounded above by the norm of `z`.
+-/
 private theorem half_pow_le_norm_of_block {χ : Besov.Cutoff (Vel d)} {p : ℕ}
     (hp : 1 ≤ p) {z : Vel d} (hz : χ.block p z ≠ 0) :
     (2 : ℝ) ^ p / 2 ≤ ‖z‖ := by
@@ -115,8 +118,11 @@ extension `z ↦ φ ‖z‖` is integrable and is the inverse Fourier transform 
 kinetic symbol of `k` at frequency index `p`. -/
 structure IsSeparatedKineticProfile (ρ : ℝ → ℝ) (p : ℕ) (k : Vel d → ℂ) (φ : ℝ → ℝ) :
     Prop where
+  /-- `φ` is continuous. -/
   continuous : Continuous φ
+  /-- `(fun z : Vel d => (φ ‖z‖ : ℂ))` is integrable. -/
   integrable : Integrable (fun z : Vel d => (φ ‖z‖ : ℂ))
+  /-- For every `z : Vel d`, `(φ ‖z‖ : ℂ)` equals `𝓕⁻ (separatedKineticSymbol ρ p (𝓕 k)) z`. -/
   fourierInv_eq : ∀ z : Vel d, (φ ‖z‖ : ℂ) = 𝓕⁻ (separatedKineticSymbol ρ p (𝓕 k)) z
 
 /-- The frequency shell `2^p / 2 ≤ ‖ξ‖ ≤ 3 · 2^p`. It contains the Fourier support of the

@@ -10,8 +10,10 @@ namespace KineticTheory.Boltzmann.AMSY
 
 set_option synthInstance.maxHeartbeats 150000
 
+/-- `(2 : ℝ≥0∞)` is finite. -/
 local instance finiteTwo : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
 
+/-- `WeightedBesselPotentialSpace (Vel 3) ℂ s w 2` has a countable base for its topology. -/
 local instance velocitySecond (s w : ℝ) :
     SecondCountableTopology (WeightedBesselPotentialSpace (Vel 3) ℂ s w 2) :=
   ((WeightedBesselPotentialSpace.toBesselₗᵢ (E := Vel 3) (F := ℂ) (m := s) (ℓ := w)
@@ -20,6 +22,7 @@ local instance velocitySecond (s w : ℝ) :
 
 set_option maxHeartbeats 1700000 in
 set_option synthInstance.maxHeartbeats 650000 in
+/-- The forward trial space has a countable base for its topology. -/
 private theorem trial_secondCountable (m₀ : ℝ≥0) (k : ℝ) :
     SecondCountableTopology (ForwardTrialSpace m₀ k) := by
   letI : ∀ a : SpatialDerivative,

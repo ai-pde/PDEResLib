@@ -48,9 +48,15 @@ variable {h : EuclideanSpace ℝ (Fin n) → ℝ} {l : ℝ}
 bounded by `B` with mean zero on `cube c r`, subadditive, monotone, insensitive to null sets, and
 countably subadditive over disjoint dyadic pieces. The atomic `H¹` norm is the example. -/
 structure AtomicGauge (P : (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ → Prop) : Prop where
+  /-- For every `φ c r B`, if `BddMeanZero φ c r B`, then `P φ (B * (2 * r) ^ n)`. -/
   piece : ∀ φ c r B, BddMeanZero φ c r B → P φ (B * (2 * r) ^ n)
+  /-- Adding two functions adds their admissible bounds. -/
   add : ∀ f g X Y, P f X → P g Y → P (f + g) (X + Y)
+  /-- The bound is preserved by almost-everywhere equality of functions and by increasing the
+  bound. -/
   mono : ∀ f g X Y, f =ᵐ[volume] g → X ≤ Y → P f X → P g Y
+  /-- For an integrable function supported on a pairwise disjoint family of dyadic cubes, summable
+  bounds on its restrictions give a bound on the whole function by their sum. -/
   tsum : ∀ (S : Set (DyadicCube n)) (f : EuclideanSpace ℝ (Fin n) → ℝ) (X : DyadicCube n → ℝ),
     S.PairwiseDisjoint DyadicCube.set → Integrable f → (∀ x, (∀ Q ∈ S, x ∉ Q.set) → f x = 0) →
     (∀ Q ∈ S, P (Q.set.indicator f) (X Q)) → Summable (fun Q : S => X Q) →
@@ -60,10 +66,12 @@ namespace AtomicGauge
 
 variable {P : (EuclideanSpace ℝ (Fin n) → ℝ) → ℝ → Prop}
 
+/-- The zero function has zero cost in every atomic gauge. -/
 theorem zero (hP : AtomicGauge P) : P 0 0 := by
   simpa using hP.piece 0 0 1 0 ⟨one_pos, aestronglyMeasurable_const, by simp,
     ae_of_all _ fun _ => by simp, by simp⟩
 
+/-- The atomic gauge of a finite sum is bounded by the sum of the component costs. -/
 theorem sum_range (hP : AtomicGauge P) {f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ} {X : ℕ → ℝ}
     (h : ∀ j, P (f j) (X j)) (K : ℕ) :
     P (∑ j ∈ Finset.range K, f j) (∑ j ∈ Finset.range K, X j) := by

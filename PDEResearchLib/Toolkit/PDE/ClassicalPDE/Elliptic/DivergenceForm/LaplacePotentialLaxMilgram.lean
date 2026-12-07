@@ -45,9 +45,11 @@ noncomputable def laplacePotentialCoeffs (α : EuclideanSpace ℝ (Fin d) → �
     ParabolicCoeffs d :=
   driftFreeCoeffs (fun i j _ => if i = j then 1 else 0) (fun _ _ => measurable_const) α hα
 
+/-- If `α` is measurable, then `laplacePotentialCoeffs α hα` has vanishing drift. -/
 theorem laplacePotentialCoeffs_isDriftFree (α : EuclideanSpace ℝ (Fin d) → ℝ)
     (hα : Measurable α) : IsDriftFree (laplacePotentialCoeffs α hα) := fun _ _ => rfl
 
+/-- A bounded measurable potential gives bounded coefficients for the Laplacian with potential. -/
 theorem laplacePotentialCoeffs_isBounded (α : EuclideanSpace ℝ (Fin d) → ℝ) (hα : Measurable α)
     {M : ℝ} (hM : ∀ x, |α x| ≤ M) : (laplacePotentialCoeffs α hα).IsBounded (max 1 M) := by
   refine driftFreeCoeffs_isBounded _ _ α hα (fun i j x => ?_) hM
@@ -56,6 +58,7 @@ theorem laplacePotentialCoeffs_isBounded (α : EuclideanSpace ℝ (Fin d) → �
   · rw [abs_one]
   · rw [abs_zero]; exact zero_le_one
 
+/-- Adding a zeroth-order potential to the Laplacian preserves uniform parabolicity. -/
 theorem laplacePotentialCoeffs_isUniformlyParabolic (α : EuclideanSpace ℝ (Fin d) → ℝ)
     (hα : Measurable α) : (laplacePotentialCoeffs α hα).IsUniformlyParabolic Ω 1 := by
   refine ⟨one_pos, Eventually.of_forall fun x ξ => ?_⟩

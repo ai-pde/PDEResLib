@@ -9,11 +9,14 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `θ ∈ Ioc 0 (Real.pi / 2)`, then `Real.cos (θ / 2)` is positive. -/
 private theorem cos_half_pos {θ : ℝ} (hθ : θ ∈ Ioc 0 (Real.pi / 2)) :
     0 < Real.cos (θ / 2) :=
   (Real.cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, Real.pi_pos],
     by linarith [hθ.2, Real.pi_pos]⟩)
 
+/-- If `1 ≤ p` and `θ ∈ Ioc 0 (Real.pi / 2)`, then `1 - Real.cos (θ / 2) ^ p` is bounded above by
+`p * θ ^ 2 / 8`. -/
 private theorem one_sub_cos_rpow_le {p θ : ℝ} (hp : 1 ≤ p)
     (hθ : θ ∈ Ioc 0 (Real.pi / 2)) :
     1 - Real.cos (θ / 2) ^ p ≤ p * θ ^ 2 / 8 := by
@@ -42,6 +45,8 @@ def angularWeightDissipation (K : CollisionKernel 3) (p : ℝ) : ℝ :=
   ∫ θ in Ioc 0 (Real.pi / 2),
     Real.sin θ * K.ang (Real.cos θ) * (1 - Real.cos (θ / 2) ^ p)
 
+/-- Assume `NonCutoff.HasAngularTailBound K s C`, `s < 1`, and `1 ≤ p`. Then `fun θ => Real.sin θ
+* K.ang (Real.cos θ) * (1 - Real.cos (θ / 2) ^ p)` is integrable on `Ioc 0 (Real.pi / 2)`. -/
 private theorem integrableOn_angularWeightDissipation {K : CollisionKernel 3}
     {s p : ℝ} {C : ℝ≥0} (h : NonCutoff.HasAngularTailBound K s C) (hs : s < 1)
     (hp : 1 ≤ p) :

@@ -35,6 +35,8 @@ variable (B : Background)
 
 /-! ### Bounds on the basis at fixed times -/
 
+/-- There exists `K : ℝ` such that `K` is nonnegative and for every `τ ∈ Icc (-T) T`, for every `Y
+V`, the absolute value of `pdXV α 0 (B.basis i τ) Y V` is bounded above by `K`. -/
 theorem basis_le_rm (i : Fin 5) (T : ℝ) (α : MI) : ∃ K : ℝ, 0 ≤ K ∧
     ∀ τ ∈ Icc (-T) T, ∀ Y V, |pdXV α 0 (B.basis i τ) Y V| ≤ K := by
   obtain ⟨K, a, hK, ha, h⟩ := SymCalcT.basis_time_bound B T i α 0 0 (by norm_num)
@@ -51,6 +53,8 @@ theorem basis_le_rm (i : Fin 5) (T : ℝ) (α : MI) : ∃ K : ℝ, 0 ≤ K ∧
         gcongr
     _ = K := by ring
 
+/-- There exists `K : ℝ` such that `K` is nonnegative and for every `τ ∈ Icc (-T) T`, for every `Y
+V`, the absolute value of `deriv (fun σ => B.basis i σ Y V) τ` is bounded above by `K`. -/
 theorem dbasis_le_rm (i : Fin 5) (T : ℝ) : ∃ K : ℝ, 0 ≤ K ∧
     ∀ τ ∈ Icc (-T) T, ∀ Y V, |deriv (fun σ => B.basis i σ Y V) τ| ≤ K := by
   obtain ⟨K, a, hK, ha, h⟩ := SymCalcT.basis_time_bound B T i 0 0 1 le_rfl
@@ -66,6 +70,7 @@ theorem dbasis_le_rm (i : Fin 5) (T : ℝ) : ∃ K : ℝ, 0 ≤ K ∧
         simp [MI.abs]
     _ = K := by ring
 
+/-- `B.FM s W X` is a Schwartz function. -/
 theorem isSchwartzFn_FM_rm (s : ℝ) (W : MacroField) (X : Vel 3) :
     IsSchwartzFn (B.FM s W X) := by
   have h : B.FM s W X = ∑ i, fmCoef (W X) i • B.basis i s X := by
@@ -152,6 +157,9 @@ theorem contDiff_FM_rm {W : ℝ → MacroField}
   exact ContDiff.sum fun i _ => ((fmCoefL_bs i).contDiff.comp
     (hW.comp (contDiff_fst.prodMk contDiff_snd.fst))).mul (SymCalcT.smT_basis B i)
 
+/-- If `(fun p : ℝ × Vel 3 × Vel 3 => G p.1 p.2.1 p.2.2)` is smooth, then `fun τ => G τ X V` is
+differentiable at `s` and `fun Y => G s Y V` is differentiable at `X` and `G s X` is
+differentiable at `V`. -/
 theorem diff3_rm {G : ℝ → PhaseFn}
     (hG : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 => G p.1 p.2.1 p.2.2)) (s : ℝ) (X V : Vel 3) :
     DifferentiableAt ℝ (fun τ => G τ X V) s ∧ DifferentiableAt ℝ (fun Y => G s Y V) X ∧

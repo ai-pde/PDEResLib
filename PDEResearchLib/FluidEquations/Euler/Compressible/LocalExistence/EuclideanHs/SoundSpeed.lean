@@ -52,12 +52,16 @@ section Calculus
 
 variable {f g : ℝ → Sp n → ℝ} {t : ℝ} {x : Sp n}
 
+/-- If `fun τ => f τ x` is differentiable at `t` and `fun τ => g τ x` is differentiable at `t`,
+then `dt (fun τ y => f τ y * g τ y) t x` equals `dt f t x * g t x + f t x * dt g t x`. -/
 theorem dt_mul (hf : DifferentiableAt ℝ (fun τ => f τ x) t)
     (hg : DifferentiableAt ℝ (fun τ => g τ x) t) :
     dt (fun τ y => f τ y * g τ y) t x = dt f t x * g t x + f t x * dt g t x := by
   simp only [dt]
   rw [deriv_fun_mul hf hg]
 
+/-- If `f t` is differentiable at `x` and `g t` is differentiable at `x`, then `dx (fun τ y => f τ
+y * g τ y) t x k` equals `dx f t x k * g t x + f t x * dx g t x k`. -/
 theorem dx_mul (hf : DifferentiableAt ℝ (f t) x) (hg : DifferentiableAt ℝ (g t) x) (k : Fin n) :
     dx (fun τ y => f τ y * g τ y) t x k = dx f t x k * g t x + f t x * dx g t x k := by
   simp only [dx]
@@ -65,6 +69,8 @@ theorem dx_mul (hf : DifferentiableAt ℝ (f t) x) (hg : DifferentiableAt ℝ (g
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   ring
 
+/-- If `fun τ => f τ x` is differentiable at `t` and `0 < f t x`, then `dt (fun τ y => c * f τ y ^
+p) t x` equals `c * (p * f t x ^ (p - 1) * dt f t x)`. -/
 theorem dt_const_mul_rpow (c p : ℝ) (hf : DifferentiableAt ℝ (fun τ => f τ x) t)
     (hpos : 0 < f t x) :
     dt (fun τ y => c * f τ y ^ p) t x = c * (p * f t x ^ (p - 1) * dt f t x) := by
@@ -72,6 +78,8 @@ theorem dt_const_mul_rpow (c p : ℝ) (hf : DifferentiableAt ℝ (fun τ => f τ
   rw [((hf.hasDerivAt.rpow_const (Or.inl hpos.ne')).const_mul c).deriv]
   ring
 
+/-- If `f t` is differentiable at `x` and `0 < f t x`, then `dx (fun τ y => c * f τ y ^ p) t x k`
+equals `c * (p * f t x ^ (p - 1) * dx f t x k)`. -/
 theorem dx_const_mul_rpow (c p : ℝ) (hf : DifferentiableAt ℝ (f t) x) (hpos : 0 < f t x)
     (k : Fin n) :
     dx (fun τ y => c * f τ y ^ p) t x k = c * (p * f t x ^ (p - 1) * dx f t x k) := by
@@ -110,11 +118,14 @@ section Equivalence
 
 variable {κ γ : ℝ}
 
+/-- If `1 < γ`, then `delta γ` is positive. -/
 theorem delta_pos (hγ : 1 < γ) : 0 < delta γ := by unfold delta; linarith
 
+/-- If `0 < κ` and `1 < γ`, then `√(κ * γ) / delta γ` is positive. -/
 theorem soundConst_pos (hκ : 0 < κ) (hγ : 1 < γ) : 0 < √(κ * γ) / delta γ :=
   div_pos (Real.sqrt_pos.2 (mul_pos hκ (by linarith))) (delta_pos hγ)
 
+/-- Assume `0 < κ`, `1 < γ`, and `0 ≤ σ`. Then `soundVar κ γ (densityOf κ γ σ)` equals `σ`. -/
 theorem soundVar_densityOf (hκ : 0 < κ) (hγ : 1 < γ) {σ : ℝ} (hσ : 0 ≤ σ) :
     soundVar κ γ (densityOf κ γ σ) = σ := by
   have hA := soundConst_pos hκ hγ
@@ -122,6 +133,7 @@ theorem soundVar_densityOf (hκ : 0 < κ) (hγ : 1 < γ) {σ : ℝ} (hσ : 0 ≤
   have := (delta_pos hγ).ne'
   field_simp
 
+/-- Assume `0 < κ`, `1 < γ`, and `0 < σ`. Then `densityOf κ γ σ` is positive. -/
 theorem densityOf_pos (hκ : 0 < κ) (hγ : 1 < γ) {σ : ℝ} (hσ : 0 < σ) : 0 < densityOf κ γ σ :=
   Real.rpow_pos_of_pos (div_pos hσ (soundConst_pos hκ hγ)) _
 

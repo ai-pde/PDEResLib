@@ -31,6 +31,7 @@ open _root_.Library.ConvolutionL2
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 
+/-- `conv f g` equals `g ⋆[ContinuousLinearMap.mul ℂ ℂ] f`. -/
 theorem conv_eq_convolution (f g : V → ℂ) :
     conv f g = g ⋆[ContinuousLinearMap.mul ℂ ℂ] f := by
   funext x
@@ -40,14 +41,19 @@ theorem conv_eq_convolution (f g : V → ℂ) :
   funext y
   rw [ContinuousLinearMap.mul_apply', mul_comm]
 
+/-- If `f` belongs to $L^{p}$, then the map `fun y => f (x - y)` belongs to $L^{p}$. -/
 theorem memLp_sub_left {p : ℝ≥0∞} {f : V → ℂ} (hf : MemLp f p) (x : V) :
     MemLp (fun y => f (x - y)) p :=
   hf.comp_measurePreserving (measurePreserving_sub_left x)
 
+/-- If `f` is almost everywhere strongly measurable with respect to `volume`, then the $L^{p}$
+seminorm of `fun y => f (x - y)` for `volume` equals the $L^{p}$ seminorm of `f` for `volume`. -/
 theorem eLpNorm_sub_left {p : ℝ≥0∞} {f : V → ℂ} (hf : AEStronglyMeasurable f volume) (x : V) :
     eLpNorm (fun y => f (x - y)) p volume = eLpNorm f p volume :=
   eLpNorm_comp_measurePreserving hf (measurePreserving_sub_left x)
 
+/-- The map `fun y => f (x - y)` agrees with the map `fun y => f' (x - y)` almost everywhere with
+respect to `volume`. -/
 theorem ae_eq_sub_left {f f' : V → ℂ} (h : f =ᵐ[volume] f') (x : V) :
     (fun y => f (x - y)) =ᵐ[volume] fun y => f' (x - y) :=
   (measurePreserving_sub_left x).quasiMeasurePreserving.ae_eq_comp h
@@ -82,6 +88,8 @@ theorem norm_conv_le {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp g 2) (x : V)
   rw [toReal_enorm, ENNReal.toReal_mul] at h2
   exact h2
 
+/-- Assume `f` belongs to $L^2$, `f'` belongs to $L^2$, and `g` belongs to $L^2$. Then `conv`
+preserves subtraction in the first argument. -/
 theorem conv_sub_left {f f' g : V → ℂ} (hf : MemLp f 2) (hf' : MemLp f' 2) (hg : MemLp g 2)
     (x : V) : conv (f - f') g x = conv f g x - conv f' g x := by
   unfold conv
@@ -90,6 +98,8 @@ theorem conv_sub_left {f f' g : V → ℂ} (hf : MemLp f 2) (hf' : MemLp f' 2) (
   funext y
   simp [sub_mul]
 
+/-- Assume `f` belongs to $L^2$, `g` belongs to $L^2$, and `g'` belongs to $L^2$. Then `conv`
+preserves subtraction in the second argument. -/
 theorem conv_sub_right {f g g' : V → ℂ} (hf : MemLp f 2) (hg : MemLp g 2) (hg' : MemLp g' 2)
     (x : V) : conv f (g - g') x = conv f g x - conv f g' x := by
   unfold conv
@@ -98,6 +108,7 @@ theorem conv_sub_right {f g g' : V → ℂ} (hf : MemLp f 2) (hg : MemLp g 2) (h
   funext y
   simp [mul_sub]
 
+/-- `conv f g` equals `conv f' g`. -/
 theorem conv_congr_left {f f' g : V → ℂ} (h : f =ᵐ[volume] f') : conv f g = conv f' g := by
   funext x
   unfold conv
@@ -105,6 +116,7 @@ theorem conv_congr_left {f f' g : V → ℂ} (h : f =ᵐ[volume] f') : conv f g 
   filter_upwards [ae_eq_sub_left h x] with y hy
   rw [hy]
 
+/-- `conv f g` equals `conv f g'`. -/
 theorem conv_congr_right {f g g' : V → ℂ} (h : g =ᵐ[volume] g') : conv f g = conv f g' := by
   funext x
   unfold conv
@@ -113,6 +125,7 @@ theorem conv_congr_right {f g g' : V → ℂ} (h : g =ᵐ[volume] g') : conv f g
   rw [hy]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The range of `fun x => ‖φ x‖` is bounded above. -/
 theorem bddAbove_range_norm (φ : 𝓢(V, ℂ)) : BddAbove (Set.range fun x => ‖φ x‖) := by
   refine ⟨‖φ.toBoundedContinuousFunction‖, ?_⟩
   rintro _ ⟨x, rfl⟩
@@ -145,13 +158,18 @@ theorem conv_schwartz_eq (φ ψ : 𝓢(V, ℂ)) (x : V) :
   have hinv := hcont.fourierInv_fourier_eq hint hint'
   rw [hconv, ← hFc, hinv]
 
+/-- The $L^2$ seminorm of `(f : V → ℂ)` for `volume` equals the extended norm of `f`. -/
 theorem eLpNorm_coe (f : Lp ℂ 2 (volume : Measure V)) :
     eLpNorm (f : V → ℂ) 2 volume = ‖f‖ₑ := (Lp.enorm_def f).symm
 
+/-- The $L^2$ seminorm of `(φ : V → ℂ)` for `volume` equals the extended norm of `φ.toLp 2
+volume`. -/
 theorem eLpNorm_schwartz (φ : 𝓢(V, ℂ)) : eLpNorm (φ : V → ℂ) 2 volume = ‖φ.toLp 2 volume‖ₑ := by
   rw [Lp.enorm_def]
   exact (eLpNorm_congr_ae (φ.coeFn_toLp 2 volume)).symm
 
+/-- The $L^2$ seminorm of `(f : V → ℂ) - (φ : V → ℂ)` for `volume` equals the extended norm of `f
+- φ.toLp 2 volume`. -/
 theorem eLpNorm_coe_sub_schwartz (f : Lp ℂ 2 (volume : Measure V)) (φ : 𝓢(V, ℂ)) :
     eLpNorm ((f : V → ℂ) - (φ : V → ℂ)) 2 volume = ‖f - φ.toLp 2 volume‖ₑ := by
   rw [Lp.enorm_def]
@@ -159,6 +177,8 @@ theorem eLpNorm_coe_sub_schwartz (f : Lp ℂ 2 (volume : Measure V)) (φ : 𝓢(
   filter_upwards [Lp.coeFn_sub f (φ.toLp 2 volume), φ.coeFn_toLp 2 volume] with x h1 h2
   rw [h1, Pi.sub_apply, Pi.sub_apply, h2]
 
+/-- `ftL2 (φ.toLp 2 volume)` agrees with the Fourier transform of `(φ : V → ℂ)` almost everywhere
+with respect to `volume`. -/
 theorem coeFn_fourier_toLp (φ : 𝓢(V, ℂ)) : ftL2 (φ.toLp 2 volume) =ᵐ[volume] 𝓕 (φ : V → ℂ) := by
   have h1 : (𝓕 (φ.toLp 2 volume) : Lp ℂ 2 (volume : Measure V)) = (𝓕 φ : 𝓢(V, ℂ)).toLp 2 :=
     SchwartzMap.toLp_fourier_eq φ
@@ -168,13 +188,16 @@ theorem coeFn_fourier_toLp (φ : 𝓢(V, ℂ)) : ftL2 (φ.toLp 2 volume) =ᵐ[vo
   rw [h1]
   exact h2
 
+/-- `(𝓕 (a - b) : Lp ℂ 2 (volume : Measure V))` equals `𝓕 a - 𝓕 b`. -/
 theorem fourier_sub_Lp (a b : Lp ℂ 2 (volume : Measure V)) :
     (𝓕 (a - b) : Lp ℂ 2 (volume : Measure V)) = 𝓕 a - 𝓕 b :=
   map_sub (Lp.fourierTransformₗᵢ V ℂ) a b
 
+/-- The $L^2$ seminorm of `ftL2 f` for `volume` equals the extended norm of `f`. -/
 theorem eLpNorm_ftL2 (f : Lp ℂ 2 (volume : Measure V)) : eLpNorm (ftL2 f) 2 volume = ‖f‖ₑ := by
   rw [← enorm_fourier_Lp, Lp.enorm_def]
 
+/-- The $L^2$ seminorm of `ftL2 a - ftL2 b` for `volume` equals the extended norm of `a - b`. -/
 theorem eLpNorm_ftL2_sub (a b : Lp ℂ 2 (volume : Measure V)) :
     eLpNorm (ftL2 a - ftL2 b) 2 volume = ‖a - b‖ₑ := by
   rw [← enorm_fourier_Lp, Lp.enorm_def, fourier_sub_Lp]
@@ -182,6 +205,8 @@ theorem eLpNorm_ftL2_sub (a b : Lp ℂ 2 (volume : Measure V)) :
   filter_upwards [Lp.coeFn_sub (𝓕 a : Lp ℂ 2 (volume : Measure V)) (𝓕 b)] with x hx
   rw [hx]
 
+/-- The $L^2$ seminorm of `𝓕 (φ : V → ℂ) - ftL2 f` for `volume` equals the extended norm of
+`φ.toLp 2 volume - f`. -/
 theorem eLpNorm_fourier_schwartz_sub (φ : 𝓢(V, ℂ)) (f : Lp ℂ 2 (volume : Measure V)) :
     eLpNorm (𝓕 (φ : V → ℂ) - ftL2 f) 2 volume = ‖φ.toLp 2 volume - f‖ₑ := by
   rw [← eLpNorm_ftL2_sub]
@@ -189,11 +214,14 @@ theorem eLpNorm_fourier_schwartz_sub (φ : 𝓢(V, ℂ)) (f : Lp ℂ 2 (volume :
   filter_upwards [coeFn_fourier_toLp φ] with x hx
   rw [Pi.sub_apply, Pi.sub_apply, hx]
 
+/-- The $L^2$ seminorm of `𝓕 (φ : V → ℂ)` for `volume` equals the extended norm of `φ.toLp 2
+volume`. -/
 theorem eLpNorm_fourier_schwartz (φ : 𝓢(V, ℂ)) :
     eLpNorm (𝓕 (φ : V → ℂ)) 2 volume = ‖φ.toLp 2 volume‖ₑ := by
   rw [← enorm_fourier_Lp, Lp.enorm_def]
   exact (eLpNorm_congr_ae (coeFn_fourier_toLp φ)).symm
 
+/-- The extended norm of `𝓕⁻ H x` is bounded above by the $L^1$ seminorm of `H` for `volume`. -/
 theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ eLpNorm H 1 volume := by
   rw [Real.fourierInv_eq, eLpNorm_one_eq_lintegral_enorm]
   refine (enorm_integral_le_lintegral_enorm _).trans_eq ?_
@@ -201,11 +229,14 @@ theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ e
   funext v
   rw [← ofReal_norm, Circle.norm_smul, ofReal_norm]
 
+/-- If `H` is integrable, then `fun v => 𝐞 (⟪v, x⟫) • H v` is integrable. -/
 theorem integrable_fourierInv_integrand {H : V → ℂ} (hH : Integrable H) (x : V) :
     Integrable (fun v => 𝐞 (⟪v, x⟫) • H v) := by
   have := (Real.fourierIntegral_convergent_iff (f := H) (μ := volume) (-x)).mpr hH
   simpa [inner_neg_right] using this
 
+/-- If `H₁` is integrable and `H₂` is integrable, then `𝓕⁻ (H₁ - H₂) x` equals `𝓕⁻ H₁ x - 𝓕⁻ H₂
+x`. -/
 theorem fourierInv_sub {H₁ H₂ : V → ℂ} (hH₁ : Integrable H₁) (hH₂ : Integrable H₂) (x : V) :
     𝓕⁻ (H₁ - H₂) x = 𝓕⁻ H₁ x - 𝓕⁻ H₂ x := by
   simp only [Real.fourierInv_eq]
@@ -226,11 +257,13 @@ theorem eLpNorm_mul_le_two_two {F G : V → ℂ} (hF : AEStronglyMeasurable F vo
   rw [e] at h
   exact h
 
+/-- `fun ξ => ftL2 f ξ * ftL2 g ξ` is integrable. -/
 theorem integrable_ftL2_mul (f g : Lp ℂ 2 (volume : Measure V)) :
     Integrable (fun ξ => ftL2 f ξ * ftL2 g ξ) :=
   (Lp.memLp (𝓕 f : Lp ℂ 2 (volume : Measure V))).integrable_mul
     (Lp.memLp (𝓕 g : Lp ℂ 2 (volume : Measure V)))
 
+/-- `fun ξ => 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ` is integrable. -/
 theorem integrable_fourier_schwartz_mul (φ ψ : 𝓢(V, ℂ)) :
     Integrable (fun ξ => 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ) := by
   have h := ((𝓕 φ : 𝓢(V, ℂ)).memLp 2 volume).integrable_mul ((𝓕 ψ : 𝓢(V, ℂ)).memLp 2 volume)

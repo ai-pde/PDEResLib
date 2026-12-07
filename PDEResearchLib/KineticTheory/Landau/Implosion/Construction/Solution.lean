@@ -536,11 +536,19 @@ def solf (B' : Background) (W1 : ℝ → MacroField) (Fm : ℝ → PhaseFn) : �
 (9.11)–(9.13) (constant `C`). -/
 structure IsConstructed (δ : ℝ) (hR : 1 ≤ δ ^ (-ellR γ B.r)) (C : ℝ) (W1 : ℝ → MacroField)
     (Fm : ℝ → PhaseFn) : Prop where
+  /-- `δ` is positive. -/
   delta_pos : 0 < δ
+  /-- `δ` is bounded above by `1`. -/
   delta_le : δ ≤ 1
+  /-- The macroscopic and microscopic fields solve the coupled system for the Landau collision
+  operator at the prescribed scale. -/
   system : H.IsSystem (B.atScale (landau γ hγ hc ht) δ hR) δ W1 W1 Fm
+  /-- `W1 0` vanishes. -/
   W1_zero : W1 0 = 0
+  /-- `Fm 0` equals `δ ^ (2 / 3 : ℝ) • FmPos (B.atScale (landau γ hγ hc ht) δ hR) (lInit B.r)`. -/
   Fm_zero : Fm 0 = δ ^ (2 / 3 : ℝ) • FmPos (B.atScale (landau γ hγ hc ht) δ hR) (lInit B.r)
+  /-- The constructed macro and microscopic fields satisfy the weighted bootstrap bounds with
+  constants uniform in time. -/
   bounds : ∀ s, 0 ≤ s →
     H.X (2 * Par.k + 2) Par.etaLow (W1 s) + (B.atScale (landau γ hγ hc ht) δ hR).YkNorm Wt s Par.ν
         (2 * Par.k + 2) Par.etaLow (Fm s) ≤
@@ -978,6 +986,7 @@ section HydroGeneric
 
 variable {mass en Cs : Vel 3 → ℝ} {mom U : Vel 3 → Vel 3} {W : MacroField}
 
+/-- The hydrodynamic mass density is bounded above and uniformly separated from zero. -/
 theorem hydro_bounds {c₀ C₀ R KW : ℝ}
     (hmass : ∀ X, mass X = Cs X ^ 3 + (W X).2.1 + (W X).2.2)
     (hpos : ∀ X, 0 < Cs X ^ 3 + (W X).2.1 + (W X).2.2)
@@ -1004,6 +1013,7 @@ theorem hydro_bounds {c₀ C₀ R KW : ℝ}
     have h3 := pow_le_pow_left₀ (hc₀.trans_le (hCs X).1).le (hCs X).2 3
     linarith [le_abs_self ((W X).2.1), le_abs_self ((W X).2.2)]
 
+/-- The hydrodynamic momentum norm and energy have a common upper bound. -/
 theorem hydro_bounds2 {c₀ C₀ KU KW : ℝ}
     (hmom : ∀ X, mom X = (Cs X ^ 3 + (W X).2.1 + (W X).2.2) • U X + Cs X • (W X).1)
     (hen : ∀ X, en X = (Cs X ^ 3 + (W X).2.1 + (W X).2.2) * ‖U X‖ ^ 2 +
@@ -1066,6 +1076,9 @@ theorem hydro_bounds2 {c₀ C₀ KU KW : ℝ}
           mul_nonneg (sq_nonneg C₀) hy]
     linarith
 
+/-- Assume `∀ X, mom X = (Cs X ^ 3 + (W X).2.1 + (W X).2.2) • U X + Cs X • (W X).1`, `∀ X, c₀ ≤ Cs
+X ∧ Cs X ≤ C₀`, `∀ X : Vel 3, R ≤ ‖X‖ → W X = 0`, `U` converges to `0` along `cocompact (Vel 3)`,
+and `0 < c₀`. Then `mom` converges to `0` along `cocompact (Vel 3)`. -/
 theorem hydro_mom_decay {c₀ C₀ R : ℝ}
     (hmom : ∀ X, mom X = (Cs X ^ 3 + (W X).2.1 + (W X).2.2) • U X + Cs X • (W X).1)
     (hCs : ∀ X, c₀ ≤ Cs X ∧ Cs X ≤ C₀) (hWz : ∀ X : Vel 3, R ≤ ‖X‖ → W X = 0)
@@ -1082,6 +1095,7 @@ theorem hydro_mom_decay {c₀ C₀ R : ℝ}
   have := (hU.norm).const_mul (C₀ ^ 3)
   simpa using this
 
+/-- The hydrodynamic energy tends to a strictly positive constant at spatial infinity. -/
 theorem hydro_energy_limit {R Rinf Cinf : ℝ}
     (hen : ∀ X, en X = (Cs X ^ 3 + (W X).2.1 + (W X).2.2) * ‖U X‖ ^ 2 +
       2 * Cs X * ⟪U X, (W X).1⟫ + 3 * Cs X ^ 2 * ((W X).2.1 + 3 / 5 * Cs X ^ 3))

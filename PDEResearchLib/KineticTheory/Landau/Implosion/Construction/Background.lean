@@ -28,6 +28,7 @@ open FluidEquations.CompressibleEuler.Implosion
 `B₂` (BCGJVY §2.2.2). -/
 def stdCutoff (X : Vel 3) : ℝ := Real.smoothTransition ((4 - ‖X‖ ^ 2) / 3)
 
+/-- `stdCutoff` is smooth. -/
 theorem contDiff_stdCutoff : ContDiff ℝ ∞ stdCutoff := by
   have h1 : ContDiff ℝ ∞ fun X : Vel 3 => (4 - ‖X‖ ^ 2) / 3 :=
     (contDiff_const.sub (contDiff_norm_sq ℝ)).div_const _
@@ -50,8 +51,10 @@ def stdBackground (P : ImplodingProfile) : Background where
   R0 := 1
   one_le_R0 := le_rfl
 
+/-- `(stdBackground P).r` equals `P.r`. -/
 @[simp] theorem stdBackground_r (P : ImplodingProfile) : (stdBackground P).r = P.r := rfl
 
+/-- The background at the chosen scale satisfies the sibling-background conditions. -/
 theorem sibling_atScale (B : Background) (Q : CollisionOperator) {δ : ℝ}
     (h : 1 ≤ δ ^ (-ellR Q.γ B.r)) : B.Sibling (B.atScale Q δ h) := ⟨rfl, rfl⟩
 
@@ -76,27 +79,32 @@ theorem projMicro_smul (B' : Background) (s c : ℝ) (g : PhaseFn) :
   simp only [Background.projMicro, Background.projMacro, pairV, Pi.smul_apply, smul_eq_mul,
     mul_assoc, integral_const_mul, Finset.mul_sum, mul_sub]
 
+/-- If `g` is rotation invariant, then `c • g` is rotation invariant. -/
 theorem isRotInvariant_smul {g : PhaseFn} (hg : IsRotInvariant g) (c : ℝ) :
     IsRotInvariant (c • g) := fun R X V => by simp only [Pi.smul_apply, hg R X V]
 
+/-- `pdX i` preserves scalar multiplication. -/
 theorem pdX_smul (i : Fin 3) (c : ℝ) (g : PhaseFn) : pdX i (c • g) = c • pdX i g := by
   funext X V
   simp only [pdX, Pi.smul_apply, smul_eq_mul]
   rw [show (fun Y => c * g Y V) = c • (fun Y => g Y V) from rfl, fderiv_const_smul_field]
   rfl
 
+/-- `pdV i` preserves scalar multiplication. -/
 theorem pdV_smul (i : Fin 3) (c : ℝ) (g : PhaseFn) : pdV i (c • g) = c • pdV i g := by
   funext X V
   simp only [pdV, Pi.smul_apply, smul_eq_mul]
   rw [fderiv_const_smul_field]
   rfl
 
+/-- If `∀ (c : ℝ) g, D (c • g) = c • D g`, then `D^[n] (c • g)` equals `c • D^[n] g`. -/
 theorem iterate_smul {D : PhaseFn → PhaseFn} (hD : ∀ (c : ℝ) g, D (c • g) = c • D g) (n : ℕ)
     (c : ℝ) (g : PhaseFn) : D^[n] (c • g) = c • D^[n] g := by
   induction n generalizing g with
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, hD, ih]
 
+/-- `pdXV α β` preserves scalar multiplication. -/
 theorem pdXV_smul (α β : MI) (c : ℝ) (g : PhaseFn) : pdXV α β (c • g) = c • pdXV α β g := by
   simp only [pdXV, iterate_smul (pdX_smul _) , iterate_smul (pdV_smul _)]
 
@@ -122,12 +130,14 @@ theorem IsPhaseRegular.const_smul {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular 
     simp_rw [heq, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top h
 
+/-- `B'.Dab Wt s α β` preserves scalar multiplication. -/
 theorem Dab_smul (B' : Background) (Wt : SpatialWeight) (s : ℝ) (α β : MI) (c : ℝ)
     (g : PhaseFn) :
     B'.Dab Wt s α β (c • g) = c • B'.Dab Wt s α β g := by
   funext X V
   simp only [Background.Dab, pdXV_smul, Pi.smul_apply, smul_eq_mul]
   ring
+/-- `YNormSq η (c • f)` equals `ENNReal.ofReal (c ^ 2) * YNormSq η f`. -/
 theorem YNormSq_smul (η c : ℝ) (f : PhaseFn) :
     YNormSq η (c • f) = ENNReal.ofReal (c ^ 2) * YNormSq η f := by
   unfold YNormSq
@@ -140,6 +150,8 @@ theorem YNormSq_smul (η c : ℝ) (f : PhaseFn) :
     rw [← ENNReal.ofReal_mul (sq_nonneg c)]
     simp only [Pi.smul_apply, smul_eq_mul]; ring_nf
   rw [this]; ring
+/-- `B'.YkNormSq Wt s ν k η (c • g)` equals `ENNReal.ofReal (c ^ 2) * B'.YkNormSq Wt s ν k η g`.
+-/
 theorem YkNormSq_smul (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : ℕ) (η c : ℝ)
     (g : PhaseFn) :
     B'.YkNormSq Wt s ν k η (c • g) = ENNReal.ofReal (c ^ 2) * B'.YkNormSq Wt s ν k η g := by
@@ -147,6 +159,8 @@ theorem YkNormSq_smul (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : �
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [Dab_smul, YNormSq_smul]; ring
+/-- If `η ≤ η'`, then `B'.YkNormSq Wt s ν k η g` is bounded above by `B'.YkNormSq Wt s ν k η' g`.
+-/
 theorem YkNormSq_mono_eta (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (k : ℕ) {η η' : ℝ}
     (h : η ≤ η') (g : PhaseFn) : B'.YkNormSq Wt s ν k η g ≤ B'.YkNormSq Wt s ν k η' g := by
   unfold Background.YkNormSq YNormSq
@@ -288,6 +302,7 @@ theorem Vring_rot (B' : Background) (R : Vel 3 ≃ₗᵢ[ℝ] Vel 3) (s : ℝ) (
 
 /-! ### Schwartz functions in `V` and velocity moments -/
 
+/-- If `∀ i ∈ s, IsSchwartzFn (f i)`, then `(fun w => ∑ i ∈ s, f i w)` is a Schwartz function. -/
 theorem isSchwartzFn_sum' {ι : Type*} (s : Finset ι) {f : ι → Vel 3 → ℝ}
     (hf : ∀ i ∈ s, IsSchwartzFn (f i)) : IsSchwartzFn (fun w => ∑ i ∈ s, f i w) := by
   classical
@@ -313,6 +328,8 @@ theorem bounded_of_isSchwartzFn {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
   exact ⟨_, (apply_nonneg _ _), fun w => by
     simpa using φ.norm_le_seminorm ℝ w⟩
 
+/-- `mu w ^ (1 / 4 : ℝ)` equals `((2 * π * (3 / 5)) ^ (-(3 : ℝ) / 2)) ^ (1 / 4 : ℝ) * gauss (5 /
+24) w`. -/
 theorem mu_rpow_quarter (w : Vel 3) :
     mu w ^ (1 / 4 : ℝ) = ((2 * π * (3 / 5)) ^ (-(3 : ℝ) / 2)) ^ (1 / 4 : ℝ) * gauss (5 / 24) w := by
   rw [mu_eq_gauss]
@@ -320,6 +337,7 @@ theorem mu_rpow_quarter (w : Vel 3) :
   rw [gauss, gauss, Real.mul_rpow (by positivity) (Real.exp_pos _).le, ← Real.exp_mul]
   congr 2; ring
 
+/-- `Gpos` is a Schwartz function. -/
 theorem isSchwartzFn_Gpos : IsSchwartzFn Gpos := by
   have h1 : IsSchwartzFn (fun w => mu w ^ (1 / 4 : ℝ)) := by
     simp_rw [mu_rpow_quarter]
@@ -335,6 +353,7 @@ theorem isSchwartzFn_comp_Vring (B' : Background) (s : ℝ) (X : Vel 3) {h : Vel
   convert h1 using 1
   funext V; simp [Background.Vring, sub_eq_add_neg, smul_add]
 
+/-- `FmPos B' l X` is a Schwartz function. -/
 theorem isSchwartzFn_FmPos (B' : Background) (l : ℝ) (X : Vel 3) : IsSchwartzFn (FmPos B' l X) := by
   have h := isSchwartzFn_const_mul (isSchwartzFn_comp_Vring B' 0 X isSchwartzFn_Gpos)
     (bracket X ^ (-l) * B'.Cs 0 X ^ (-(3 / 2 : ℝ)))
@@ -356,6 +375,7 @@ theorem integrable_schwartz_smul {G : Vel 3 → ℝ} (hG : IsSchwartzFn G) {E : 
         mul_le_mul_of_nonneg_left (hK V) (norm_nonneg _)
     _ = K * (‖φ V‖ + ‖V‖ ^ 2 * ‖φ V‖) := by ring
 
+/-- `x` is bounded above by `1 + x ^ 2`. -/
 theorem norm_le_one_add_sq (x : ℝ) : x ≤ 1 + x ^ 2 := by nlinarith [sq_nonneg (x - 1)]
 
 /-- `V = Ū + C̄_s V̊`. -/
@@ -363,10 +383,13 @@ theorem V_eq_Vring (B' : Background) (s : ℝ) (X V : Vel 3) :
     V = B'.Ubar X + B'.Cs s X • B'.Vring s X V := by
   rw [Background.Vring, smul_smul, mul_inv_cancel₀ (B'.Cs_pos s X).ne', one_smul]; abel
 
+/-- The map `fun V => B'.Vring s X V` is continuous. -/
 theorem continuous_Vring (B' : Background) (s : ℝ) (X : Vel 3) :
     Continuous (fun V => B'.Vring s X V) := by
   unfold Background.Vring; fun_prop
 
+/-- The norm of `B'.Vring s X V` is bounded above by `(B'.Cs s X)⁻¹ * (1 + ‖B'.Ubar X‖) * (1 + ‖V‖
+^ 2)`. -/
 theorem norm_Vring_le (B' : Background) (s : ℝ) (X V : Vel 3) :
     ‖B'.Vring s X V‖ ≤ (B'.Cs s X)⁻¹ * (1 + ‖B'.Ubar X‖) * (1 + ‖V‖ ^ 2) := by
   have hC := B'.Cs_pos s X
@@ -458,6 +481,8 @@ theorem moments_sqrtM1 (B' : Background) (s : ℝ) (X : Vel 3) (g : PhaseFn)
     rw [h4, show ∫ V, G V * (‖B'.Vring s X V‖ ^ 2 / 3) = (B'.FE s g X).2.1 from rfl]
     ring
 
+/-- If `G` is a Schwartz function, then `G` is integrable and `fun V => G V • V` is integrable and
+`fun V => ‖V‖ ^ 2 * G V` is integrable. -/
 theorem integrable_moments {G : Vel 3 → ℝ} (hG : IsSchwartzFn G) :
     Integrable G ∧ Integrable (fun V => G V • V) ∧ Integrable (fun V => ‖V‖ ^ 2 * G V) := by
   refine ⟨?_, integrable_schwartz_smul hG continuous_id (K := 1) fun V => by
@@ -471,6 +496,7 @@ theorem integrable_moments {G : Vel 3 → ℝ} (hG : IsSchwartzFn G) :
 def WMac (B' : Background) (s : ℝ) : MacroField :=
   fun Y => (0, 3 / 5 * B'.Cs s Y ^ 3, 2 / 5 * B'.Cs s Y ^ 3)
 
+/-- `B'.M s X V` equals `√(B'.M1 s X V) * B'.FM s (WMac B' s) X V`. -/
 theorem M_eq_sqrtM1_FM (B' : Background) (s : ℝ) (X V : Vel 3) :
     B'.M s X V = √(B'.M1 s X V) * B'.FM s (WMac B' s) X V := by
   have hM : B'.M s X V = B'.Cs s X ^ 3 * B'.M1 s X V := by

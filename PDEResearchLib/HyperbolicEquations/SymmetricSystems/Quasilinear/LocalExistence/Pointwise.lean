@@ -24,6 +24,7 @@ namespace HyperbolicEquations.Quasilinear
 
 variable {n m : ℕ} (a : AffineCoeff n m) {s r : ℝ}
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `(n : ℝ) / 2` is strictly less than `s`. -/
 theorem half_lt_of_half_add_one_lt (hs : (n : ℝ) / 2 + 1 < s) : (n : ℝ) / 2 < s := by linarith
 
 /-! ### Pointwise values -/
@@ -45,6 +46,8 @@ def evalAt {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n) :
     (sobolevEmbeddingConst (Sp n) r).toReal fun F =>
       norm_fourierInv_fourierRep_le (finrank_lt (n := n) hr) F x
 
+/-- If `(n : ℝ) / 2 < r`, then `evalAt hr x F` equals `toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n
+:= n) hr) F x`. -/
 theorem evalAt_apply {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n)
     (F : BesselPotentialSpace (Sp n) ℂ r 2) : evalAt hr x F = toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x :=
   rfl
@@ -54,11 +57,15 @@ variable (n m) in
 def pointwise (hs : (n : ℝ) / 2 < s) (v : 𝐇[n, m] s) (x : Sp n) : Fin m → ℝ :=
   fun i => (toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hs) (component i v) x).re
 
+/-- Assume `(n : ℝ) / 2 < t`, `(n : ℝ) / 2 < s`, and `t ≤ s`. Then `pointwise n m ht (inclusion _
+h v)` equals `pointwise n m hs v`. -/
 theorem pointwise_incl {t : ℝ} (ht : (n : ℝ) / 2 < t) (hs : (n : ℝ) / 2 < s) (h : t ≤ s)
     (v : 𝐇[n, m] s) : pointwise n m ht (inclusion _ h v) = pointwise n m hs v := by
   funext x i
   simp only [pointwise, component_inclusion, toZeroAtInfty_inclusion (finrank_lt (n := n) hs)]
 
+/-- Assume `(n : ℝ) / 2 < s`, `v` is real, `w` is real, and `pointwise n m hs v = pointwise n m hs
+w`. Then `v` equals `w`. -/
 theorem pointwise_injective (hs : (n : ℝ) / 2 < s) {v w : 𝐇[n, m] s} (hv : IsRealVector v)
     (hw : IsRealVector w) (h : pointwise n m hs v = pointwise n m hs w) : v = w := by
   refine ext_component fun i => toZeroAtInfty_injective (finrank_lt (n := n) hs) ?_
@@ -74,6 +81,9 @@ theorem abs_re_toZeroAtInfty_le {r : ℝ} (hr : (n : ℝ) / 2 < r)
     |(toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x).re| ≤ (sobolevEmbeddingConst (Sp n) r).toReal * ‖F‖ :=
   (Complex.abs_re_le_norm _).trans (norm_fourierInv_fourierRep_le (finrank_lt (n := n) hr) F x)
 
+/-- If `(n : ℝ) / 2 < s`, then there exists `C : ℝ` such that `C` is nonnegative and for every `(v
+: 𝐇[n, m] s) (x : Sp n) (i : Fin m)`, the absolute value of `pointwise n m hs v x i` is bounded
+above by `C * ‖v‖`. -/
 theorem exists_abs_pointwise_le (hs : (n : ℝ) / 2 < s) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (v : 𝐇[n, m] s) (x : Sp n) (i : Fin m),
       |pointwise n m hs v x i| ≤ C * ‖v‖ :=
@@ -81,11 +91,15 @@ theorem exists_abs_pointwise_le (hs : (n : ℝ) / 2 < s) :
     (abs_re_toZeroAtInfty_le hs _ x).trans
       (mul_le_mul_of_nonneg_left (norm_component_le v i) ENNReal.toReal_nonneg)⟩
 
+/-- If `(n : ℝ) / 2 + 1 < r`, then `toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n)
+(half_lt_of_half_add_one_lt hr)) F` is continuously differentiable. -/
 theorem contDiff_toZeroAtInfty_one {r : ℝ} (hr : (n : ℝ) / 2 + 1 < r)
     (F : BesselPotentialSpace (Sp n) ℂ r 2) :
     ContDiff ℝ 1 (toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) (half_lt_of_half_add_one_lt hr)) F) :=
   contDiff_toZeroAtInfty _ F (n := 1) (by simpa using finrank_lt (n := n) (r := r - 1) (by linarith))
 
+/-- If `(n : ℝ) / 2 + 1 < s`, then `pointwise n m (half_lt_of_half_add_one_lt hs) v` is
+continuously differentiable. -/
 theorem contDiff_pointwise (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) :
     ContDiff ℝ 1 (pointwise n m (half_lt_of_half_add_one_lt hs) v) :=
   contDiff_pi.2 fun _ => Complex.reCLM.contDiff.comp (contDiff_toZeroAtInfty_one hs _)
@@ -167,11 +181,14 @@ def IsClassicalSolution (T : ℝ) (U : ℝ → Sp n → Fin m → ℝ) : Prop :=
   ∀ t ∈ Ioo 0 T, ∀ x, DifferentiableAt ℝ (U t) x ∧
     HasDerivAt (fun τ => U τ x) (-classicalOp a (U t) x) t
 
+/-- Restriction to a shorter time interval preserves the classical solution property. -/
 theorem IsClassicalSolution.mono {T T' : ℝ} (hT' : T' ≤ T) {U : ℝ → Sp n → Fin m → ℝ}
     (h : IsClassicalSolution a T U) : IsClassicalSolution a T' U := by
   refine ⟨fun x => (h.1 x).mono (Icc_subset_Icc_right hT'), fun t ht x => ?_⟩
   exact h.2 t (Ioo_subset_Ioo_right hT' ht) x
 
+/-- Restriction to a shorter time interval preserves the quasilinear solution property and initial
+data. -/
 theorem IsQuasiSolution.mono (hs : (n : ℝ) / 2 + 1 < s) {T T' : ℝ} (hT' : T' ≤ T)
     {u₀ : 𝐇ᵣ[n, m] s} {u : ℝ → 𝐇ᵣ[n, m] s} (h : IsQuasiSolution a hs u₀ T u) :
     IsQuasiSolution a hs u₀ T' u := by

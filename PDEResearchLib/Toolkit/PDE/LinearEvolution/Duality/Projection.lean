@@ -56,43 +56,66 @@ structure ProjectedEvolutionData (V W H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] where
   /-- The time horizon. -/
   T : ℝ
+  /-- `T` is positive. -/
   T_pos : 0 < T
   /-- The inclusion `V → W`. -/
   incVW : V →L[ℝ] W
   /-- The inclusion `W → H`. -/
   incWH : W →L[ℝ] H
+  /-- `incWH ∘L incVW` is injective. -/
   injective : Function.Injective (incWH ∘L incVW)
+  /-- `incWH ∘L incVW` has dense range. -/
   denseRange : DenseRange (incWH ∘L incVW)
   /-- The truncations `P N : H → H`. -/
   proj : ℕ → H →L[ℝ] H
+  /-- For every `N h`, `proj N (proj N h)` equals `proj N h`. -/
   proj_proj : ∀ N h, proj N (proj N h) = proj N h
+  /-- For every `N h k`, `⟪proj N h, k⟫` equals `⟪h, proj N k⟫`. -/
   inner_proj_left : ∀ N h k, ⟪proj N h, k⟫ = ⟪h, proj N k⟫
+  /-- For every `h`, the map `fun N => proj N h` converges to `h` at infinity. -/
   tendsto_proj : ∀ h, Tendsto (fun N => proj N h) atTop (𝓝 h)
   /-- The truncations on `V`. -/
   projV : ℕ → V →ₗ[ℝ] V
+  /-- For every `N v`, `incWH (incVW (projV N v))` equals `proj N (incWH (incVW v))`. -/
   incWH_incVW_projV : ∀ N v, incWH (incVW (projV N v)) = proj N (incWH (incVW v))
   /-- The skew form `σ`, defined on a subspace of `V`, with values in `H'`. -/
   skewForm : V →ₗ.[ℝ] StrongDual ℝ H
+  /-- For every `N v`, `projV N v` belongs to `skewForm.domain`. -/
   projV_mem_domain : ∀ N v, projV N v ∈ skewForm.domain
+  /-- For every `N (d : skewForm.domain) (h : H)`, `skewForm ⟨projV N d, projV_mem_domain N d⟩ h`
+  equals `skewForm d (proj N h)`. -/
   skewForm_projV : ∀ N (d : skewForm.domain) (h : H),
     skewForm ⟨projV N d, projV_mem_domain N d⟩ h = skewForm d (proj N h)
+  /-- For every `N`, there exists `C` such that for every `v`, the norm of `skewForm ⟨projV N v,
+  projV_mem_domain N v⟩` is bounded above by `C * ‖v‖`. -/
   exists_norm_skewForm_projV_le : ∀ N, ∃ C, ∀ v,
     ‖skewForm ⟨projV N v, projV_mem_domain N v⟩‖ ≤ C * ‖v‖
   /-- The constant `C_σ` in the quasi-skewness bound `|σ(d, d)| ≤ C_σ ‖d‖²_H`. -/
   skewConst : ℝ
+  /-- `skewConst` is nonnegative. -/
   skewConst_nonneg : 0 ≤ skewConst
+  /-- For every `d : skewForm.domain`, the absolute value of `skewForm d (incWH (incVW d))` is
+  bounded above by `skewConst * ‖incWH (incVW d)‖ ^ 2`. -/
   abs_skewForm_self_le : ∀ d : skewForm.domain,
     |skewForm d (incWH (incVW d))| ≤ skewConst * ‖incWH (incVW d)‖ ^ 2
   /-- The Gårding form `b(t) : W × V → ℝ` (solution slot first, test slot second). -/
   gardingForm : ℝ → W →L[ℝ] V →L[ℝ] ℝ
+  /-- `gardingForm` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`. -/
   memLp_gardingForm : MemLp gardingForm 2 (volume.restrict (Ioo 0 T))
   /-- The coercivity constant `c` of the Gårding inequality. -/
   gardingConst : ℝ
+  /-- `gardingConst` is positive. -/
   gardingConst_pos : 0 < gardingConst
   /-- The coefficient `a(t)` of the Gårding inequality. -/
   gardingCoeff : ℝ → ℝ
+  /-- `gardingCoeff` is integrable on `Ioo 0 T`. -/
   integrableOn_gardingCoeff : IntegrableOn gardingCoeff (Ioo 0 T)
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `gardingCoeff t` is
+  nonnegative. -/
   gardingCoeff_nonneg : ∀ᵐ t ∂volume.restrict (Ioo 0 T), 0 ≤ gardingCoeff t
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, for every `v : V`,
+  `gardingConst * ‖incVW v‖ ^ 2 - gardingCoeff t * ‖incWH (incVW v)‖ ^ 2` is bounded above by
+  `gardingForm t (incVW v) v`. -/
   garding : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ v : V,
     gardingConst * ‖incVW v‖ ^ 2 - gardingCoeff t * ‖incWH (incVW v)‖ ^ 2 ≤
       gardingForm t (incVW v) v

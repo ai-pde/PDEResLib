@@ -18,8 +18,11 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
 
 /-- The change of the first Maxwellian-weighted particle test. -/
@@ -33,12 +36,15 @@ def particleDirichletForm (K : CollisionKernel d) (g : Vel d → ℝ) : ℝ≥0�
   (1 / 2 : ℝ≥0∞) * ∫⁻ x : Z,
     ENNReal.ofReal (particleTestDifference g (collisionPair x) ^ 2) ∂K.collisionMeasure
 
+/-- If `g` is measurable, then `particleTestDifference g` is measurable. -/
 theorem measurable_particleTestDifference {g : Vel d → ℝ} (hg : Measurable g) :
     Measurable (particleTestDifference g) := by
   unfold particleTestDifference
   exact ((measurable_perturbationTest hg).comp measurable_snd).sub
     ((measurable_perturbationTest hg).comp measurable_fst)
 
+/-- `linearizedDifference g x` equals `particleTestDifference g (collisionPair x) +
+particleTestDifference g ((collisionPair x).1.swap, (collisionPair x).2.swap)`. -/
 theorem linearizedDifference_eq_add_particleTestDifference
     (g : Vel d → ℝ) (x : Z) :
     linearizedDifference g x = particleTestDifference g (collisionPair x) +
@@ -115,6 +121,8 @@ theorem linearizedDirichletForm_le_two_mul_nonIsotropicEnergy_of_kin_rpow
   simpa only [linearizedDirichletForm, nonIsotropicEnergy, ← he] using
     linearizedDirichletForm_le_two_mul_nonIsotropicEnergy J hkJ hb hg
 
+/-- If `K.kin` is measurable and `K.ang` is measurable, then `exchangeParticleLabels` pushes
+`K.collisionMeasure` forward to `K.collisionMeasure`. -/
 private theorem measurePreserving_exchange_labels (K : CollisionKernel d)
     (hk : Measurable K.kin) (hb : Measurable K.ang) :
     MeasurePreserving exchangeParticleLabels K.collisionMeasure K.collisionMeasure := by

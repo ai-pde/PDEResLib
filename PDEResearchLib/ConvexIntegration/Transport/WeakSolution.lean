@@ -55,18 +55,29 @@ noncomputable def defectIntegrand (R : ℝ → (ι → ℝ) → ι → ℝ) (φ 
 /-- `(ρ, u)` is a weak solution of `∂ₜρ + div (ρ u) = 0` on `(0,1) × 𝕋^ι`, `u` being weakly
 divergence-free. -/
 structure IsWeakSolution (ρ : ℝ → (ι → ℝ) → ℝ) (u : ℝ → (ι → ℝ) → ι → ℝ) : Prop where
+  /-- For every `φ : TestFunction ι`, `fun t => ∫ x, weakIntegrand ρ u φ t x ∂ (vol ι)` is
+  integrable. -/
   integrable : ∀ φ : TestFunction ι, Integrable fun t => ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)
+  /-- For every `φ : TestFunction ι`, `∫ t, ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)` vanishes. -/
   eq : ∀ φ : TestFunction ι, ∫ t, ∫ x, weakIntegrand ρ u φ t x ∂(vol ι) = 0
+  /-- For every `t ∈ Ioo (0 : ℝ) 1`, `IsWeaklyDivFree (u t)`. -/
   divFree : ∀ t ∈ Ioo (0 : ℝ) 1, IsWeaklyDivFree (u t)
 
 /-- `(ρ, u, R)` is a weak solution of the continuity-defect equation
 `∂ₜρ + div (ρ u) = - div R` on `(0,1) × 𝕋^ι`, `u` being weakly divergence-free. -/
 structure IsWeakDefectSolution (ρ : ℝ → (ι → ℝ) → ℝ) (u R : ℝ → (ι → ℝ) → ι → ℝ) : Prop where
+  /-- For every `φ : TestFunction ι`, `fun t => ∫ x, weakIntegrand ρ u φ t x ∂ (vol ι)` is
+  integrable. -/
   integrable : ∀ φ : TestFunction ι, Integrable fun t => ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)
+  /-- For every `φ : TestFunction ι`, `fun t => ∫ x, defectIntegrand R φ t x ∂ (vol ι)` is
+  integrable. -/
   integrable_defect :
     ∀ φ : TestFunction ι, Integrable fun t => ∫ x, defectIntegrand R φ t x ∂(vol ι)
+  /-- For every `φ : TestFunction ι`, `∫ t, ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)` equals `- ∫ t,
+  ∫ x, defectIntegrand R φ t x ∂(vol ι)`. -/
   eq : ∀ φ : TestFunction ι, ∫ t, ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)
     = - ∫ t, ∫ x, defectIntegrand R φ t x ∂(vol ι)
+  /-- For every `t ∈ Ioo (0 : ℝ) 1`, `IsWeaklyDivFree (u t)`. -/
   divFree : ∀ t ∈ Ioo (0 : ℝ) 1, IsWeaklyDivFree (u t)
 
 /-- A weak defect solution with vanishing defect is a weak solution. -/
@@ -80,10 +91,15 @@ theorem IsWeakDefectSolution.isWeakSolution {ρ : ℝ → (ι → ℝ) → ℝ} 
 `∂ₜρ + div (ρ u) = - div R` and `div u = 0` pointwise. -/
 structure IsClassicalDefectSolution (ρ : ℝ → (ι → ℝ) → ℝ) (u R : ℝ → (ι → ℝ) → ι → ℝ) :
     Prop where
+  /-- `ρ` is smooth and periodic. -/
   ρ_smooth : IsSmoothPeriodic ρ
+  /-- `u` is smooth and periodic. -/
   u_smooth : IsSmoothPeriodic u
+  /-- `R` is smooth and periodic. -/
   R_smooth : IsSmoothPeriodic R
+  /-- For every `t x`, `dt ρ t x + div (fun y => ρ t y • u t y) x` equals `- div (R t) x`. -/
   eq : ∀ t x, dt ρ t x + div (fun y => ρ t y • u t y) x = - div (R t) x
+  /-- For every `t x`, `div (u t) x` vanishes. -/
   divFree : ∀ t x, div (u t) x = 0
 
 /-! ### Smoothness of the integrands -/
@@ -92,31 +108,41 @@ section integrands
 
 variable {ρ : ℝ → (ι → ℝ) → ℝ} {u R : ℝ → (ι → ℝ) → ι → ℝ} (φ : TestFunction ι)
 
+/-- If `ρ` is smooth and periodic and `u` is smooth and periodic, then `weakIntegrand ρ u φ` is
+smooth and periodic. -/
 theorem isSmoothPeriodic_weakIntegrand (hρ : IsSmoothPeriodic ρ) (hu : IsSmoothPeriodic u) :
     IsSmoothPeriodic (weakIntegrand ρ u φ) :=
   hρ.mul (φ.smooth.dt.add (IsSmoothPeriodic.sum Finset.univ fun i _ =>
     (hu.apply i).mul (φ.smooth.pd i)))
 
+/-- If `R` is smooth and periodic, then `defectIntegrand R φ` is smooth and periodic. -/
 theorem isSmoothPeriodic_defectIntegrand (hR : IsSmoothPeriodic R) :
     IsSmoothPeriodic (defectIntegrand R φ) :=
   IsSmoothPeriodic.sum Finset.univ fun i _ => (hR.apply i).mul (φ.smooth.pd i)
 
 omit [Fintype ι] in
+/-- The partial derivative of `(0 : (ι → ℝ) → ℝ)` in direction `i` vanishes. -/
 theorem pd_zero (i : ι) : pd i (0 : (ι → ℝ) → ℝ) = 0 := pd_const (0 : ℝ) i
 
+/-- If `t` lies outside `Icc φ.a φ.b`, then `weakIntegrand ρ u φ t` vanishes. -/
 theorem weakIntegrand_eq_zero {t : ℝ} (ht : t ∉ Icc φ.a φ.b) : weakIntegrand ρ u φ t = 0 := by
   funext x
   simp [weakIntegrand, φ.dt_eq_zero ht, φ.support t ht, pd_zero]
 
+/-- If `t` lies outside `Icc φ.a φ.b`, then `defectIntegrand R φ t` vanishes. -/
 theorem defectIntegrand_eq_zero {t : ℝ} (ht : t ∉ Icc φ.a φ.b) : defectIntegrand R φ t = 0 := by
   funext x
   simp [defectIntegrand, φ.support t ht, pd_zero]
 
+/-- If `ρ` is smooth and periodic and `u` is smooth and periodic, then `fun t => ∫ x,
+weakIntegrand ρ u φ t x ∂ (vol ι)` is integrable. -/
 theorem integrable_integral_weakIntegrand (hρ : IsSmoothPeriodic ρ) (hu : IsSmoothPeriodic u) :
     Integrable fun t => ∫ x, weakIntegrand ρ u φ t x ∂(vol ι) :=
   (isSmoothPeriodic_weakIntegrand φ hρ hu).integrable_integral_of_support
     (a := φ.a) (b := φ.b) fun _ ht => weakIntegrand_eq_zero φ ht
 
+/-- If `R` is smooth and periodic, then `fun t => ∫ x, defectIntegrand R φ t x ∂ (vol ι)` is
+integrable. -/
 theorem integrable_integral_defectIntegrand (hR : IsSmoothPeriodic R) :
     Integrable fun t => ∫ x, defectIntegrand R φ t x ∂(vol ι) :=
   (isSmoothPeriodic_defectIntegrand φ hR).integrable_integral_of_support

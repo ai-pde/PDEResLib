@@ -199,30 +199,44 @@ structure LinearEvolutionData (V W H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] where
   /-- The time horizon. -/
   T : ℝ
+  /-- `T` is positive. -/
   T_pos : 0 < T
   /-- The inclusion `V → W`. -/
   incVW : V →L[ℝ] W
   /-- The inclusion `W → H`. -/
   incWH : W →L[ℝ] H
+  /-- `incWH ∘L incVW` is injective. -/
   injective : Function.Injective (incWH ∘L incVW)
+  /-- `incWH ∘L incVW` has dense range. -/
   denseRange : DenseRange (incWH ∘L incVW)
   /-- The quasi-skew form `σ : V × H → ℝ`. -/
   skewForm : V →L[ℝ] H →L[ℝ] ℝ
   /-- The constant `C_σ` in the quasi-skewness bound `|σ(v, v)| ≤ C_σ ‖v‖²_H`. -/
   skewConst : ℝ
+  /-- `skewConst` is nonnegative. -/
   skewConst_nonneg : 0 ≤ skewConst
+  /-- For every `v`, the absolute value of `skewForm v (incWH (incVW v))` is bounded above by
+  `skewConst * ‖incWH (incVW v)‖ ^ 2`. -/
   abs_skewForm_self_le : ∀ v,
     |skewForm v (incWH (incVW v))| ≤ skewConst * ‖incWH (incVW v)‖ ^ 2
   /-- The Gårding form `b(t) : W × V → ℝ` (solution slot first, test slot second). -/
   gardingForm : ℝ → W →L[ℝ] V →L[ℝ] ℝ
+  /-- `gardingForm` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`. -/
   memLp_gardingForm : MemLp gardingForm 2 (volume.restrict (Ioo 0 T))
   /-- The coercivity constant `c` of the Gårding inequality. -/
   gardingConst : ℝ
+  /-- `gardingConst` is positive. -/
   gardingConst_pos : 0 < gardingConst
   /-- The coefficient `a(t)` of the Gårding inequality. -/
   gardingCoeff : ℝ → ℝ
+  /-- `gardingCoeff` is integrable on `Ioo 0 T`. -/
   integrableOn_gardingCoeff : IntegrableOn gardingCoeff (Ioo 0 T)
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `gardingCoeff t` is
+  nonnegative. -/
   gardingCoeff_nonneg : ∀ᵐ t ∂volume.restrict (Ioo 0 T), 0 ≤ gardingCoeff t
+  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, for every `v : V`,
+  `gardingConst * ‖incVW v‖ ^ 2 - gardingCoeff t * ‖incWH (incVW v)‖ ^ 2` is bounded above by
+  `gardingForm t (incVW v) v`. -/
   garding : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ v : V,
     gardingConst * ‖incVW v‖ ^ 2 - gardingCoeff t * ‖incWH (incVW v)‖ ^ 2 ≤
       gardingForm t (incVW v) v

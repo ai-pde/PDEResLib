@@ -30,12 +30,15 @@ section Partial
 variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
   [NormedSpace ℝ V]
 
+/-- If `F` is continuously differentiable, then the derivative of `fun τ => F (τ, x)` at `s` is
+`fderiv ℝ F (s, x) (1, 0)`. -/
 theorem hasDerivAt_partial_fst {F : ℝ × E → V} (hF : ContDiff ℝ 1 F) (s : ℝ) (x : E) :
     HasDerivAt (fun τ => F (τ, x)) (fderiv ℝ F (s, x) (1, 0)) s := by
   have h := ((hF.differentiable one_ne_zero) (s, x)).hasFDerivAt.comp_hasDerivAt s
     ((hasDerivAt_id s).prodMk (hasDerivAt_const s x))
   exact h
 
+/-- If `F` is smooth, then `fun q : ℝ × E => deriv (fun τ => F (τ, q.2)) q.1` is smooth. -/
 theorem contDiff_partial_fst {F : ℝ × E → V} (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ ∞ fun q : ℝ × E => deriv (fun τ => F (τ, q.2)) q.1 := by
   have e : (fun q : ℝ × E => deriv (fun τ => F (τ, q.2)) q.1) =
@@ -65,6 +68,7 @@ section Integral
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {ℓ : R3 → V →L[ℝ] ℝ}
 
+/-- If `ℓ` has compact support, then the map `fun X => ℓ X (f X)` has compact support. -/
 theorem hasCompactSupport_clm_apply (hℓc : HasCompactSupport ℓ) (f : R3 → V) :
     HasCompactSupport fun X => ℓ X (f X) :=
   HasCompactSupport.intro hℓc fun X hX => by
@@ -162,20 +166,24 @@ def wReBil : St5 →L[ℝ] (R3 × ℝ × ℝ) →L[ℝ] ℝ :=
         rw [show (wt i : ℂ) * (conj (u i) * ((c : ℂ) * (embL v) i)) =
           (c : ℂ) * ((wt i : ℂ) * (conj (u i) * (embL v) i)) by ring, Complex.re_ofReal_mul]))
 
+/-- `wReBil u v` equals `(wInner u (embL v)).re`. -/
 theorem wReBil_apply (u : St5) (v : R3 × ℝ × ℝ) : wReBil u v = (wInner u (embL v)).re := rfl
 
 /-- The functional `ℓ_g(X) = ⟨X⟩^η Re⟨g(X), ·⟩_w` of the `X⁰_η` pairing with `g`. -/
 def pairFun (η : ℝ) (g : R3 → St5) (X : R3) : (R3 × ℝ × ℝ) →L[ℝ] ℝ := bracket X ^ η • wReBil (g X)
 
+/-- `pair0 η g f` is the integral `∫ X, pairFun η g X (f X)`. -/
 theorem pair0_eq (η : ℝ) (g : R3 → St5) (f : MacroField) :
     pair0 η g f = ∫ X, pairFun η g X (f X) := by
   simp only [pair0, pairFun, smul_apply, smul_eq_mul, wReBil_apply]
   rfl
 
+/-- If `g` is continuous, then `pairFun η g` is continuous. -/
 theorem continuous_pairFun (η : ℝ) {g : R3 → St5} (hg : Continuous g) :
     Continuous (pairFun η g) :=
   (continuous_bracket_rpow η).smul (wReBil.continuous.comp hg)
 
+/-- If `g` has compact support, then `pairFun η g` has compact support. -/
 theorem hasCompactSupport_pairFun (η : ℝ) {g : R3 → St5} (hgc : HasCompactSupport g) :
     HasCompactSupport (pairFun η g) :=
   HasCompactSupport.intro hgc fun X hX => by

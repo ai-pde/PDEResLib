@@ -20,6 +20,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- For every `ξ ∈ tsupport ((χ.lowSchwartz 3 - χ.lowSchwartz 0 : 𝓢(Vel d, ℂ)) : Vel d → ℂ)`, `1`
+is bounded above by the norm of `ξ`. -/
 private theorem le_norm_of_mem_tsupport_lowSchwartz_sub {d : ℕ} (χ : Besov.Cutoff (Vel d)) :
     ∀ ξ ∈ tsupport ((χ.lowSchwartz 3 - χ.lowSchwartz 0 : 𝓢(Vel d, ℂ)) : Vel d → ℂ),
       1 ≤ ‖ξ‖ := by
@@ -33,6 +35,8 @@ private theorem le_norm_of_mem_tsupport_lowSchwartz_sub {d : ℕ} (χ : Besov.Cu
   have h₃ : χ.low 3 ξ = 1 := χ.low_eq_one (hh.le.trans (by norm_num))
   simp [h₀, h₃]
 
+/-- The sum of the neighboring Littlewood–Paley window symbols is a dilation of the difference of
+two low-frequency cutoffs. -/
 private theorem windowSymbol_eq_dilate {d : ℕ} (χ : Besov.Cutoff (Vel d)) (j : ℕ) (ξ : Vel d) :
     let m : 𝓢(Vel d, ℂ) := ∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i
     m ξ = (χ.lowSchwartz 3 - χ.lowSchwartz 0) (((2 : ℝ) ^ j)⁻¹ • ξ) := by
@@ -45,6 +49,7 @@ private theorem windowSymbol_eq_dilate {d : ℕ} (χ : Besov.Cutoff (Vel d)) (j 
   rw [FourierTransform.fourier_fourierInv_eq] at hk'
   rw [hk', SchwartzMap.fourier_coe, FourierSchwartz.fourier_scaledKernel]
 
+/-- The compactly supported Schwartz test $|v|^γ φ(v)$, where `φ` vanishes near the origin. -/
 private def localizedPowerSchwartz {d : ℕ} (φ : 𝓢(Vel d, ℂ))
     (hφc : HasCompactSupport (φ : Vel d → ℂ)) (hφ₀ : (φ : Vel d → ℂ) =ᶠ[𝓝 0] fun _ => 0)
     (γ : ℝ) : 𝓢(Vel d, ℂ) := by

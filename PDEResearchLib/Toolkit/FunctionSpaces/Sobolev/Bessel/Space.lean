@@ -122,9 +122,11 @@ protected def equiv : BesselPotentialSpace E F s p ≃ memSobolevSubmodule E F s
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- The additive commutative group structure on `BesselPotentialSpace E F s p`. -/
 instance instAddCommGroup : AddCommGroup (BesselPotentialSpace E F s p) :=
   (BesselPotentialSpace.equiv E F s p).addCommGroup
 
+/-- The module structure over `ℂ` on `BesselPotentialSpace E F s p`. -/
 instance instModule : Module ℂ (BesselPotentialSpace E F s p) :=
   fast_instance% (BesselPotentialSpace.equiv E F s p).module ℂ
 
@@ -132,12 +134,14 @@ instance instModule : Module ℂ (BesselPotentialSpace E F s p) :=
 def toDistribution (u : BesselPotentialSpace E F s p) : 𝓢'(E, F) :=
   u.ofBesselPotentialSpace
 
+/-- `(toDistribution : BesselPotentialSpace E F s p → 𝓢'(E, F))` is injective. -/
 theorem toDistribution_injective :
     Function.Injective (toDistribution : BesselPotentialSpace E F s p → 𝓢'(E, F)) :=
   fun u v h => by
     cases u; cases v
     exact congrArg toBesselPotentialSpace (Subtype.ext h)
 
+/-- If `u.toDistribution = v.toDistribution`, then `u` equals `v`. -/
 @[ext]
 theorem ext {u v : BesselPotentialSpace E F s p} (h : u.toDistribution = v.toDistribution) :
     u = v :=
@@ -151,17 +155,21 @@ theorem memSobolev (u : BesselPotentialSpace E F s p) : MemSobolev s p u.toDistr
 def ofMemSobolev {u : 𝓢'(E, F)} (h : MemSobolev s p u) : BesselPotentialSpace E F s p :=
   toBesselPotentialSpace ⟨u, h⟩
 
+/-- If `MemSobolev s p u`, then `(ofMemSobolev h).toDistribution` equals `u`. -/
 @[simp]
 theorem toDistribution_ofMemSobolev {u : 𝓢'(E, F)} (h : MemSobolev s p u) :
     (ofMemSobolev h).toDistribution = u :=
   rfl
 
+/-- `(0 : BesselPotentialSpace E F s p).toDistribution` vanishes. -/
 @[simp] theorem toDistribution_zero : (0 : BesselPotentialSpace E F s p).toDistribution = 0 := rfl
 
+/-- `(u + v).toDistribution` equals `u.toDistribution + v.toDistribution`. -/
 @[simp]
 theorem toDistribution_add (u v : BesselPotentialSpace E F s p) :
     (u + v).toDistribution = u.toDistribution + v.toDistribution := rfl
 
+/-- `(c • u).toDistribution` equals `c • u.toDistribution`. -/
 @[simp]
 theorem toDistribution_smul (c : ℂ) (u : BesselPotentialSpace E F s p) :
     (c • u).toDistribution = c • u.toDistribution := rfl
@@ -178,6 +186,7 @@ def toDistributionₗ : BesselPotentialSpace E F s p →ₗ[ℂ] 𝓢'(E, F) whe
 def ofSchwartz (f : 𝓢(E, F)) : BesselPotentialSpace E F s p :=
   ofMemSobolev (f.memSobolev (s := s) (p := p))
 
+/-- `(ofSchwartz f : BesselPotentialSpace E F s p).toDistribution` equals `(f : 𝓢'(E, F))`. -/
 @[simp]
 theorem toDistribution_ofSchwartz (f : 𝓢(E, F)) :
     (ofSchwartz f : BesselPotentialSpace E F s p).toDistribution = (f : 𝓢'(E, F)) :=
@@ -204,15 +213,18 @@ theorem besselLp_eq_iff {u : BesselPotentialSpace E F s p} {g : Lp F p (volume :
   refine ⟨fun h => h ▸ besselPotential_toDistribution u, fun h => ?_⟩
   exact injective_lp_toTemperedDistribution ((besselPotential_toDistribution u).symm.trans h)
 
+/-- `besselLp` preserves addition. -/
 theorem besselLp_add (u v : BesselPotentialSpace E F s p) :
     besselLp (u + v) = besselLp u + besselLp v := by
   rw [besselLp_eq_iff, coe_lp_add, toDistribution_add, map_add, besselPotential_toDistribution,
     besselPotential_toDistribution]
 
+/-- `besselLp` preserves scalar multiplication. -/
 theorem besselLp_smul (c : ℂ) (u : BesselPotentialSpace E F s p) :
     besselLp (c • u) = c • besselLp u := by
   rw [besselLp_eq_iff, coe_lp_smul, toDistribution_smul, map_smul, besselPotential_toDistribution]
 
+/-- `besselLp (0 : BesselPotentialSpace E F s p)` vanishes. -/
 @[simp]
 theorem besselLp_zero : besselLp (0 : BesselPotentialSpace E F s p) = 0 := by
   simpa using besselLp_smul (0 : ℂ) (0 : BesselPotentialSpace E F s p)
@@ -242,18 +254,22 @@ def ofLp (g : Lp F p (volume : Measure E)) : BesselPotentialSpace E F s p :=
       rw [neg_add_cancel]
       exact memSobolev_zero_iff.2 ⟨g, rfl⟩
 
+/-- `(ofLp g : BesselPotentialSpace E F s p).toDistribution` equals `besselPotential E F (-s) (g :
+𝓢'(E, F))`. -/
 @[simp]
 theorem toDistribution_ofLp (g : Lp F p (volume : Measure E)) :
     (ofLp g : BesselPotentialSpace E F s p).toDistribution =
       besselPotential E F (-s) (g : 𝓢'(E, F)) :=
   rfl
 
+/-- `besselLp (ofLp g : BesselPotentialSpace E F s p)` equals `g`. -/
 @[simp]
 theorem besselLp_ofLp (g : Lp F p (volume : Measure E)) :
     besselLp (ofLp g : BesselPotentialSpace E F s p) = g := by
   rw [besselLp_eq_iff, toDistribution_ofLp, besselPotential_besselPotential_apply,
     neg_add_cancel, besselPotential_zero, ContinuousLinearMap.id_apply]
 
+/-- `ofLp (besselLp u)` equals `u`. -/
 @[simp]
 theorem ofLp_besselLp (u : BesselPotentialSpace E F s p) : ofLp (besselLp u) = u :=
   besselLp_injective (besselLp_ofLp _)
@@ -279,12 +295,14 @@ section Normed
 instance instNormedAddCommGroup : NormedAddCommGroup (BesselPotentialSpace E F s p) :=
   NormedAddCommGroup.induced _ _ (besselLpₗ E F s p) besselLp_injective
 
+/-- The normed vector space structure over `ℂ` on `BesselPotentialSpace E F s p`. -/
 instance instNormedSpace : NormedSpace ℂ (BesselPotentialSpace E F s p) :=
   NormedSpace.induced ℂ _ _ (besselLpₗ E F s p)
 
 /-- The norm of `H^{s,p}` is the `Lᵖ` norm of the Bessel potential `J^s u`. -/
 theorem norm_def (u : BesselPotentialSpace E F s p) : ‖u‖ = ‖besselLp u‖ := rfl
 
+/-- The extended norm of `u` equals the extended norm of `besselLp u`. -/
 theorem enorm_def (u : BesselPotentialSpace E F s p) : ‖u‖ₑ = ‖besselLp u‖ₑ := rfl
 
 variable (E F s p) in
@@ -298,10 +316,12 @@ def besselLpₗᵢ : BesselPotentialSpace E F s p ≃ₗᵢ[ℂ] Lp F p (volume 
       right_inv := besselLp_ofLp }
   norm_map' _ := rfl
 
+/-- `besselLpₗᵢ E F s p u` equals `besselLp u`. -/
 @[simp]
 theorem besselLpₗᵢ_apply (u : BesselPotentialSpace E F s p) : besselLpₗᵢ E F s p u = besselLp u :=
   rfl
 
+/-- `(besselLpₗᵢ E F s p).symm g` equals `ofLp g`. -/
 @[simp]
 theorem besselLpₗᵢ_symm_apply (g : Lp F p (volume : Measure E)) :
     (besselLpₗᵢ E F s p).symm g = ofLp g :=
@@ -340,6 +360,7 @@ instance instInnerProductSpace : InnerProductSpace ℂ (BesselPotentialSpace E F
   add_left u v w := by simp only [besselLp_add, inner_add_left]
   smul_left u v c := by simp only [besselLp_smul, inner_smul_left]
 
+/-- `inner ℂ u v` equals `inner ℂ (besselLp u) (besselLp v)`. -/
 theorem inner_def (u v : BesselPotentialSpace E F' s 2) :
     inner ℂ u v = inner ℂ (besselLp u) (besselLp v) :=
   rfl

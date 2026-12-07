@@ -12,13 +12,21 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "J" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f
+v) q volume)`. -/
 local notation "n[" p "," q "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume)
 
+/-- `n[w,2,fun v => (velocityRepresentative g.val v).re]` is bounded above by the norm of `g`. -/
 private theorem norm_weighted_velocityRepresentative {w : ℝ} (g : Hᵣ 0 w) :
     n[w,2,fun v => (velocityRepresentative g.val v).re] ≤ ‖g‖ := by
   have h := (weightedVelocityReal w).le_opNorm g.val

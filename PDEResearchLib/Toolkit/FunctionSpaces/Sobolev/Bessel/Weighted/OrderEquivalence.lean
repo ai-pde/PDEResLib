@@ -81,6 +81,7 @@ theorem enorm_ofSchwartz (m ℓ : ℝ) (f : 𝓢(E, F)) :
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
+/-- `SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g x` equals `bracket x ^ ℓ • g x`. -/
 theorem smulLeftCLM_bracketWeight_apply [NormedSpace ℂ F] (ℓ : ℝ) (g : 𝓢(E, F)) (x : E) :
     SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g x = bracket x ^ ℓ • g x := by
   rw [SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_bracketWeight ℓ), bracketWeight_eq,
@@ -98,6 +99,8 @@ theorem enorm_toLp_smulLeftCLM_bracketWeight (ℓ : ℝ) (g : 𝓢(E, F)) :
   rw [hx, smulLeftCLM_bracketWeight_apply]
 
 omit [InnerProductSpace ℂ F] [CompleteSpace F] in
+/-- If `C ≠ ⊤` and `‖x‖ₑ ≤ C * ‖y‖ₑ`, then the norm of `x` is bounded above by `C.toReal * ‖y‖`.
+-/
 theorem norm_le_toReal_mul_of_enorm_le {X Y : Type*} [SeminormedAddCommGroup X]
     [SeminormedAddCommGroup Y] {x : X} {y : Y} {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (h : ‖x‖ₑ ≤ C * ‖y‖ₑ) : ‖x‖ ≤ C.toReal * ‖y‖ := by
@@ -114,6 +117,8 @@ variable (m ℓ : ℝ)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
+/-- `SchwartzMap.smulLeftCLM F (bracketWeight ℓ) (SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ))
+g)` equals `g`. -/
 theorem smulLeftCLM_bracketWeight_smulLeftCLM_bracketWeight_neg_schwartz [NormedSpace ℂ F]
     (ℓ : ℝ) (g : 𝓢(E, F)) :
     SchwartzMap.smulLeftCLM F (bracketWeight ℓ) (SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) g)
@@ -144,6 +149,8 @@ theorem exists_norm_bracketBesselSchwartz_le : ∃ C, ∀ g : 𝓢(E, F),
 def bracketBesselOfBessel : BesselPotentialSpace E F m 2 →L[ℂ] Lp F 2 (volume : Measure E) :=
   BesselPotentialSpace.extendOfSchwartz m 2 (bracketBesselSchwartz E F m ℓ).toLinearMap
 
+/-- `bracketBesselOfBessel m ℓ (BesselPotentialSpace.ofSchwartz g)` equals `bracketBesselSchwartz
+E F m ℓ g`. -/
 theorem bracketBesselOfBessel_ofSchwartz (g : 𝓢(E, F)) :
     bracketBesselOfBessel m ℓ (BesselPotentialSpace.ofSchwartz g) =
       bracketBesselSchwartz E F m ℓ g := by
@@ -174,6 +181,8 @@ theorem coe_bracketBesselOfBessel (g : BesselPotentialSpace E F m 2) :
       exact Lp.toTemperedDistribution_toLp_eq _)
   exact congrFun h g
 
+/-- There exists `C` such that for every `g`, the norm of `bracketBesselOfBessel (E := E) (F := F)
+m ℓ g` is bounded above by `C * ‖g‖`. -/
 theorem exists_norm_bracketBesselOfBessel_le :
     ∃ C, ∀ g, ‖bracketBesselOfBessel (E := E) (F := F) m ℓ g‖ ≤ C * ‖g‖ := by
   obtain ⟨C, hC⟩ := exists_norm_bracketBesselSchwartz_le (E := E) (F := F) m ℓ
@@ -188,6 +197,7 @@ section Inverse
 variable (m ℓ : ℝ)
 
 omit [CompleteSpace F] in
+/-- `SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)` has dense range. -/
 theorem denseRange_toLpCLM_two :
     DenseRange (SchwartzMap.toLpCLM ℂ F 2 (volume : Measure E)) := by
   have h := SchwartzMap.denseRange_toLpCLM (E := E) (F := F) (p := 2) (μ := volume) (by simp)
@@ -213,6 +223,8 @@ def ofBracketBesselSchwartz : 𝓢(E, F) →ₗ[ℂ] WeightedBesselPotentialSpac
     simp only [map_smul, WeightedBesselPotentialSpace.toDistribution_ofSchwartz,
       WeightedBesselPotentialSpace.toDistribution_smul, RingHom.id_apply]
 
+/-- `SchwartzMap.fourierMultiplierCLM F (bracketWeight m) (SchwartzMap.fourierMultiplierCLM F
+(bracketWeight (-m)) g)` equals `g`. -/
 theorem fourierMultiplierCLM_bracketWeight_fourierMultiplierCLM_bracketWeight_neg (g : 𝓢(E, F)) :
     SchwartzMap.fourierMultiplierCLM F (bracketWeight m)
       (SchwartzMap.fourierMultiplierCLM F (bracketWeight (-m)) g) = g :=
@@ -241,6 +253,7 @@ theorem exists_norm_ofBracketBesselSchwartz_le : ∃ C, ∀ k : 𝓢(E, F),
 def ofBracketBesselLp : Lp F 2 (volume : Measure E) →L[ℂ] WeightedBesselPotentialSpace E F m ℓ 2 :=
   (ofBracketBesselSchwartz E F m ℓ).extendOfNorm (SchwartzMap.toLpCLM ℂ F 2 volume).toLinearMap
 
+/-- `ofBracketBesselLp m ℓ (k.toLp 2)` equals `ofBracketBesselSchwartz E F m ℓ k`. -/
 theorem ofBracketBesselLp_toLp (k : 𝓢(E, F)) :
     ofBracketBesselLp m ℓ (k.toLp 2) = ofBracketBesselSchwartz E F m ℓ k := by
   obtain ⟨C, hC⟩ := exists_norm_ofBracketBesselSchwartz_le (E := E) (F := F) m ℓ
@@ -249,6 +262,8 @@ theorem ofBracketBesselLp_toLp (k : 𝓢(E, F)) :
     denseRange_toLpCLM_two ⟨C, fun k => by simpa using hC k⟩ k
   simpa [ofBracketBesselLp] using h
 
+/-- There exists `C` such that for every `k`, the norm of `ofBracketBesselLp (E := E) (F := F) m ℓ
+k` is bounded above by `C * ‖k‖`. -/
 theorem exists_norm_ofBracketBesselLp_le :
     ∃ C, ∀ k, ‖ofBracketBesselLp (E := E) (F := F) m ℓ k‖ ≤ C * ‖k‖ := by
   obtain ⟨C, hC⟩ := exists_norm_ofBracketBesselSchwartz_le (E := E) (F := F) m ℓ
@@ -294,14 +309,17 @@ theorem smulLeftCLM_besselPotential_toDistribution (u : WeightedBesselPotentialS
   rw [bracketBesselLp, coe_bracketBesselOfBessel, toDistribution_toBessel,
     smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight]
 
+/-- `bracketBesselLp` preserves addition. -/
 theorem bracketBesselLp_add (u v : WeightedBesselPotentialSpace E F m ℓ 2) :
     bracketBesselLp (u + v) = bracketBesselLp u + bracketBesselLp v := by
   simp only [bracketBesselLp, ← toBesselₗ_apply, map_add]
 
+/-- `bracketBesselLp` preserves scalar multiplication. -/
 theorem bracketBesselLp_smul (c : ℂ) (u : WeightedBesselPotentialSpace E F m ℓ 2) :
     bracketBesselLp (c • u) = c • bracketBesselLp u := by
   simp only [bracketBesselLp, ← toBesselₗ_apply, map_smul]
 
+/-- `ofBracketBesselLp m ℓ (bracketBesselLp u)` equals `u`. -/
 theorem ofBracketBesselLp_bracketBesselLp (u : WeightedBesselPotentialSpace E F m ℓ 2) :
     ofBracketBesselLp m ℓ (bracketBesselLp u) = u := by
   ext1
@@ -309,6 +327,7 @@ theorem ofBracketBesselLp_bracketBesselLp (u : WeightedBesselPotentialSpace E F 
     smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight, besselPotential_besselPotential_apply,
     add_neg_cancel, besselPotential_zero, ContinuousLinearMap.id_apply]
 
+/-- `bracketBesselLp (ofBracketBesselLp m ℓ k)` equals `k`. -/
 theorem bracketBesselLp_ofBracketBesselLp (k : Lp F 2 (volume : Measure E)) :
     bracketBesselLp (ofBracketBesselLp m ℓ k) = k := by
   refine injective_lp_toTemperedDistribution ?_
@@ -343,6 +362,7 @@ def bracketBesselLpₗ : WeightedBesselPotentialSpace E F m ℓ 2 ≃L[ℂ] Lp F
     (ofBracketBesselLp m ℓ) (fun u => ofBracketBesselLp_bracketBesselLp u)
     (fun k => bracketBesselLp_ofBracketBesselLp k)
 
+/-- `bracketBesselLpₗ E F m ℓ u` equals `bracketBesselLp u`. -/
 @[simp]
 theorem bracketBesselLpₗ_apply (u : WeightedBesselPotentialSpace E F m ℓ 2) :
     bracketBesselLpₗ E F m ℓ u = bracketBesselLp u :=
@@ -432,6 +452,7 @@ def inclusionWeight {ℓ' : ℝ} (h : ℓ ≤ ℓ') :
     (fun u => (Classical.choose_spec (exists_norm_le_of_weight_le (E := E) (F := F) m h)).2 u _
       rfl)
 
+/-- If `ℓ ≤ ℓ'`, then `(inclusionWeight F h u).toDistribution` equals `u.toDistribution`. -/
 @[simp]
 theorem toDistribution_inclusionWeight {ℓ' : ℝ} (h : ℓ ≤ ℓ')
     (u : WeightedBesselPotentialSpace E F m ℓ' 2) :

@@ -57,18 +57,21 @@ theorem lintegral_lintegral_eq_center {G : Vel d → Vel d → ℝ≥0∞} (hG :
         congr 1
         module
 
+/-- `postVel (c + (1 / 2 : ℝ) • u) (c - (1 / 2 : ℝ) • u) σ` equals `c + (‖u‖ / 2) • σ`. -/
 private theorem postVel_center (c u σ : Vel d) :
     postVel (c + (1 / 2 : ℝ) • u) (c - (1 / 2 : ℝ) • u) σ = c + (‖u‖ / 2) • σ := by
   have h : c + (1 / 2 : ℝ) • u - (c - (1 / 2 : ℝ) • u) = u := by module
   rw [postVel, h]
   module
 
+/-- `postVelStar (c + (1 / 2 : ℝ) • u) (c - (1 / 2 : ℝ) • u) σ` equals `c - (‖u‖ / 2) • σ`. -/
 private theorem postVelStar_center (c u σ : Vel d) :
     postVelStar (c + (1 / 2 : ℝ) • u) (c - (1 / 2 : ℝ) • u) σ = c - (‖u‖ / 2) • σ := by
   have h : c + (1 / 2 : ℝ) • u - (c - (1 / 2 : ℝ) • u) = u := by module
   rw [postVelStar, h]
   module
 
+/-- `c + (1 / 2 : ℝ) • u - (c - (1 / 2 : ℝ) • u)` equals `u`. -/
 private theorem sub_center (c u : Vel d) : c + (1 / 2 : ℝ) • u - (c - (1 / 2 : ℝ) • u) = u := by
   module
 
@@ -82,6 +85,8 @@ private theorem B_smul_swap (K : CollisionKernel d) {u σ : Vel d} (hu : u ≠ 0
   rw [real_inner_smul_left, real_inner_smul_right, real_inner_comm]
   field_simp
 
+/-- The collision integrand obtained by evaluating a measurable function at the four velocity
+arguments and multiplying by the kernel is measurable. -/
 private theorem measurable_collisionIntegrand (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {H : Vel d → Vel d → Vel d → Vel d → ℝ≥0∞}
     (hH : Measurable fun p : (Vel d × Vel d) × (Vel d × Vel d) => H p.1.1 p.1.2 p.2.1 p.2.2)
@@ -165,10 +170,14 @@ def collisionPair (x : (Vel d × Vel d) × sphere (0 : Vel d) 1) :
     (Vel d × Vel d) × (Vel d × Vel d) :=
   ((x.1.1, x.1.2), (postVel x.1.1 x.1.2 x.2, postVelStar x.1.1 x.1.2 x.2))
 
+/-- `collisionPair (d := d)` is continuous. -/
 theorem continuous_collisionPair : Continuous (collisionPair (d := d)) := by
   unfold collisionPair
   fun_prop
 
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, `T` is continuous, and `A` is measurable.
+Then `K.collisionMeasure (T ⁻¹' A)` is the integral `∫⁻ v, ∫⁻ vs, ∫⁻ σ, ENNReal.ofReal (K.B (v -
+vs) σ) * A.indicator 1 (T ((v, vs), σ)) ∂(sphereMeasure d)`. -/
 private theorem setLIntegral_preimage_eq (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {T : (Vel d × Vel d) × sphere (0 : Vel d) 1 →
       (Vel d × Vel d) × (Vel d × Vel d)} (hT : Continuous T)
@@ -250,6 +259,9 @@ theorem integral_comp_collisionPair_eq (K : CollisionKernel d) (hk : Measurable 
   rfl
 
 omit [NormedSpace ℝ E] in
+/-- Assume `K.kin` is measurable, `K.ang` is measurable, and `Ψ` is strongly measurable. Then `fun
+x => Ψ (collisionPair x)` is integrable with respect to `K.collisionMeasure` if and only if `fun x
+=> Ψ (collisionPair x).swap` is integrable with respect to `K.collisionMeasure`. -/
 theorem integrable_comp_collisionPair_iff (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {Ψ : (Vel d × Vel d) × (Vel d × Vel d) → E}
     (hΨ : StronglyMeasurable Ψ) :
@@ -293,6 +305,9 @@ theorem integral_collisionMeasure_eq_of_kinetic_mul {K J : CollisionKernel d}
   unfold CollisionKernel.B
   rw [hang, hkin _ (norm_nonneg _), mul_right_comm]
 
+/-- If `K.kin` is measurable and `K.ang` is measurable, then `F` is integrable with respect to
+`K.collisionMeasure` if and only if `fun x => K.B (x.1.1 - x.1.2) x.2 • F x` is integrable with
+respect to `((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)`. -/
 theorem integrable_collisionMeasure_iff (K : CollisionKernel d) (hk : Measurable K.kin)
     (hb : Measurable K.ang) {F : (Vel d × Vel d) × sphere (0 : Vel d) 1 → E} :
     Integrable F K.collisionMeasure ↔ Integrable (fun x => K.B (x.1.1 - x.1.2) x.2 • F x)

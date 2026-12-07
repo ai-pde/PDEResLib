@@ -21,6 +21,9 @@ def viscousJetToCollisionTest {s γ k : ℝ} {m₀ : ℝ≥0}
 
 set_option synthInstance.maxHeartbeats 150000 in
 set_option maxHeartbeats 800000 in
+/-- Assume `s ≤ 1`, `1 ≤ (m₀ : ℝ)`, `γ ≤ 1`, and `u` belongs to $L^2$ with respect to
+`volume.restrict (Ioo 0 T)`. Then the map `fun time => viscousJetToCollisionTest hs hm hγ (u
+time)` belongs to $L^2$ with respect to `volume.restrict (Ioo 0 T)`. -/
 theorem memLp_viscousJetToCollisionTest {s γ k T : ℝ} {m₀ : ℝ≥0}
     (hs : s ≤ 1) (hm : 1 ≤ (m₀ : ℝ)) (hγ : γ ≤ 1)
     {u : ℝ → WeightedJet 1 m₀ (k + 3 * (m₀ : ℝ))}

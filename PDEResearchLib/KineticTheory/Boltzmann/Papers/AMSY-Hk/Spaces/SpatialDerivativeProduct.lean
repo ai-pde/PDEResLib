@@ -9,8 +9,10 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
+/-- The absolute value of `(n i : ℝ)` is bounded above by `TorusSobolev.bracket n`. -/
 private theorem abs_intCast_le_torusBracket (n : Λ) (i : Fin 3) :
     |(n i : ℝ)| ≤ TorusSobolev.bracket n := by
   refine le_of_sq_le_sq ?_ (TorusSobolev.bracket_pos n).le
@@ -18,6 +20,8 @@ private theorem abs_intCast_le_torusBracket (n : Λ) (i : Fin 3) :
   exact (Finset.single_le_sum (f := fun j : Fin 3 => (n j : ℝ) ^ 2)
     (fun _ _ => sq_nonneg _) (Finset.mem_univ i)).trans (le_add_of_nonneg_left zero_le_one)
 
+/-- The norm of `SpatialDerivative.symbol (some (.inl i)) n` is bounded above by `(2 * Real.pi) *
+TorusSobolev.bracket n`. -/
 private theorem norm_first_symbol_le (n : Λ) (i : Fin 3) :
     ‖SpatialDerivative.symbol (some (.inl i)) n‖ ≤
       (2 * Real.pi) * TorusSobolev.bracket n := by

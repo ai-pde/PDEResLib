@@ -14,22 +14,30 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
 
+/-- Multiplication of a complex Schwartz test by the bracket weight of exponent `p`. -/
 private def commutatorBracket (p : ℝ) (f : S) : S :=
   SchwartzMap.smulLeftCLM ℂ (bracketWeight p) f
 
+/-- `commutatorBracket p f v` equals `bracket v ^ p • f v`. -/
 private theorem commutatorBracket_apply (p : ℝ) (f : S) (v : V) :
     commutatorBracket p f v = bracket v ^ p • f v :=
   smulLeftCLM_bracketWeight_apply p f v
 
+/-- `commutatorBracket a (commutatorBracket b f)` equals `commutatorBracket (a + b) f`. -/
 private theorem commutatorBracket_add (a b : ℝ) (f : S) :
     commutatorBracket a (commutatorBracket b f) = commutatorBracket (a + b) f := by
   ext v
   simp only [commutatorBracket_apply, smul_smul, ← Real.rpow_add (bracket_pos v)]
 
+/-- The extended norm of `(WeightedBesselPotentialSpace.ofSchwartz (commutatorBracket b f) : H t a
+2)` equals the extended norm of `(WeightedBesselPotentialSpace.ofSchwartz f : H t (a + b) 2)`. -/
 private theorem enorm_commutatorBracket (t a b : ℝ) (f : S) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz (commutatorBracket b f) : H t a 2)‖ₑ =
       ‖(WeightedBesselPotentialSpace.ofSchwartz f : H t (a + b) 2)‖ₑ := by
@@ -94,6 +102,8 @@ theorem exists_enorm_weakCollision_commutator_diagonal_le
     ← mul_assoc, ← Real.rpow_add_one (bracket_pos v).ne']
   exact mul_le_mul_of_nonneg_right (bracket_rpow_mono (by linarith)) (abs_nonneg _)
 
+/-- If `G` is differentiable, then `weakCollision K F G (fun v => (G v : ℂ))` equals
+`((weakCollision K F G G : ℝ) : ℂ)`. -/
 private theorem weakCollision_ofReal_test (K : CollisionKernel 3) (F G : V → ℝ)
     (hG : Differentiable ℝ G) :
     weakCollision K F G (fun v => (G v : ℂ)) = ((weakCollision K F G G : ℝ) : ℂ) := by
@@ -110,6 +120,9 @@ private theorem weakCollision_ofReal_test (K : CollisionKernel 3) (F G : V → �
     integral_complex_ofReal, ← Complex.ofReal_add, smul_eq_mul]
   simp_rw [← Complex.ofReal_mul, integral_complex_ofReal]
 
+/-- If `0 ≤ t`, then `(∫⁻ v, ENNReal.ofReal (bracket v ^ (2 + γ) * (commutatorBracket (-2) g v).re
+^ 2))` is bounded above by `‖(WeightedBesselPotentialSpace.ofSchwartz g : H t (γ / 2 + t - 1) 2)‖ₑ
+^ 2`. -/
 private theorem lintegral_sq_commutatorBracket_le {γ t : ℝ} (ht : 0 ≤ t) (g : S) :
     (∫⁻ v, ENNReal.ofReal (bracket v ^ (2 + γ) * (commutatorBracket (-2) g v).re ^ 2)) ≤
       ‖(WeightedBesselPotentialSpace.ofSchwartz g : H t (γ / 2 + t - 1) 2)‖ₑ ^ 2 := by
@@ -221,6 +234,9 @@ theorem exists_collisionDifferenceEnergyWith_commutator_le {K : CollisionKernel 
         (mul_le_mul_right hQ _)
     _ = _ := by ring
 
+/-- There exists `u : ℕ → S` such that `(∀ n v, (u n v).im = 0)` and `(∀ n v, 0 ≤ (u n v).re)` and
+`(∀ n v, (u n v).re ≤ |(f v).re|)` and for every `v`, the map `fun n => (u n v).re` converges to
+`|(f v).re|` at infinity. -/
 private theorem exists_schwartz_approx_abs (f : S) :
     ∃ u : ℕ → S, (∀ n v, (u n v).im = 0) ∧ (∀ n v, 0 ≤ (u n v).re) ∧
       (∀ n v, (u n v).re ≤ |(f v).re|) ∧

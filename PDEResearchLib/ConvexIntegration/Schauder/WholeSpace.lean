@@ -24,6 +24,8 @@ open scoped ENNReal NNReal ContDiff
 
 namespace Schauder
 
+/-- The Hölder norm of each coordinate Hessian of a smooth compactly supported function is
+controlled by the Hölder norm of its Laplacian, with a constant uniform in the coordinate pair. -/
 theorem exists_wholeSpace_estimate {n : ℕ} (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ C : ℝ≥0, ∀ w : EuclideanSpace ℝ (Fin n) → ℝ, ContDiff ℝ ∞ w → HasCompactSupport w →
       ∀ i j : Fin n,

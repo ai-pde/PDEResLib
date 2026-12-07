@@ -11,10 +11,15 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- `fderiv ℝ (SchwartzMap.conjCLM φ : S) v h` equals the complex conjugate of `fderiv ℝ φ v h`.
+-/
 private theorem fderiv_conj_schwartz (φ : S) (v h : V) :
     fderiv ℝ (SchwartzMap.conjCLM φ : S) v h = conj (fderiv ℝ φ v h) := by
   have hc : ((SchwartzMap.conjCLM φ : S) : V → ℂ) = Complex.conjCLE ∘ φ := by
@@ -24,6 +29,8 @@ private theorem fderiv_conj_schwartz (φ : S) (v h : V) :
   exact congrArg (fun A : V →L[ℝ] ℂ => A h)
     (Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp v (φ.hasFDerivAt v)).fderiv
 
+/-- `weakCollision K F G (SchwartzMap.conjCLM φ)` equals the complex conjugate of `weakCollision K
+F G φ`. -/
 private theorem weakCollision_conj_test (K : CollisionKernel 3)
     (F G : V → ℝ) (φ : S) :
     weakCollision K F G (SchwartzMap.conjCLM φ) = conj (weakCollision K F G φ) := by
@@ -104,6 +111,8 @@ theorem viscosityTest_conj (m₀ lam : ℝ) (φ : S) :
     conj ((lam : ℂ) * W φ v - (Δ (W φ) : S) v)
   simp only [map_sub, map_mul, Complex.conj_ofReal]
 
+/-- `adjointComponentTest m₀ k a (-n) (SchwartzMap.conjCLM φ)` equals `SchwartzMap.conjCLM
+(adjointComponentTest m₀ k a n φ)`. -/
 private theorem adjointComponentTest_neg_conj (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative)
     (n : Λ) (φ : S) :
     adjointComponentTest m₀ k a (-n) (SchwartzMap.conjCLM φ) =

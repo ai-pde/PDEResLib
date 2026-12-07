@@ -129,6 +129,7 @@ open _root_.Library
 open MeasureTheory
 open ENNReal
 open Filter Topology
+/-- `(1 : ℝ≥0∞)` is bounded above by `2`. -/
 instance : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
 end Library
 
@@ -442,6 +443,7 @@ end Exponent
 section W1p
 variable {U : Set (Fin d → ℝ)} {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 end W1p
+/-- `μU d (Set.univ : Set (Fin d → ℝ))` equals `volume`. -/
 theorem μU_univ_eq_volume : μU d (Set.univ : Set (Fin d → ℝ)) = volume := by
   rw [μU, Measure.restrict_univ]
 section Bounds
@@ -665,9 +667,12 @@ variable (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hC1 : HasC1Boundary Ω) {r : ℕ
 /-- A continuous representative (on `EN m`) of `u ∈ H^r(Ω)`, `2r > n`. -/
 noncomputable def contRep (u : HkU (dN m) r (toPi m '' Ω) (isOpen_image_toPi hΩ)) : EN m → ℝ :=
   Classical.choose (exists_continuous_rep_of_mem_Hk hΩ hb hC1 hr u)
+/-- `contRep hΩ hb hC1 hr u` is continuous. -/
 theorem continuous_contRep (u : HkU (dN m) r (toPi m '' Ω) (isOpen_image_toPi hΩ)) :
     Continuous (contRep hΩ hb hC1 hr u) :=
   (Classical.choose_spec (exists_continuous_rep_of_mem_Hk hΩ hb hC1 hr u)).1
+/-- The map `fun y => contRep hΩ hb hC1 hr u ((toPi m).symm y)` agrees with `(u : RN m → ℝ)`
+almost everywhere with respect to `μU (dN m) (toPi m '' Ω)`. -/
 theorem contRep_ae (u : HkU (dN m) r (toPi m '' Ω) (isOpen_image_toPi hΩ)) :
     (fun y => contRep hΩ hb hC1 hr u ((toPi m).symm y)) =ᵐ[μU (dN m) (toPi m '' Ω)]
       (u : RN m → ℝ) :=
@@ -831,9 +836,13 @@ variable {m : ℕ} {U : Set (EN m)} {lam : ℕ → ℝ} {φ : ℕ → EN m → �
 /-- `Σ_{j∈S} cⱼ φⱼ`, an element of the spectral subspace spanned by the `φⱼ`, `j ∈ S`. -/
 def spanFun (φ : ℕ → EN m → ℝ) (S : Finset ℕ) (c : ℕ → ℝ) : EN m → ℝ :=
   fun x => ∑ j ∈ S, c j * φ j x
+/-- If `IsSmoothDirichletEigenbasisRef U lam φ B`, then `spanFun φ S c` is smooth on `closure U`.
+-/
 theorem contDiffOn_spanFun (E : IsSmoothDirichletEigenbasisRef U lam φ B) (S : Finset ℕ) (c : ℕ → ℝ) :
     ContDiffOn ℝ ∞ (spanFun φ S c) (closure U) :=
   ContDiffOn.sum fun j _ => contDiffOn_const.mul (E.smooth j)
+/-- If `IsSmoothDirichletEigenbasisRef U lam φ B`, then `spanFun φ S c` is of differentiability
+order `n` on `closure U`. -/
 theorem contDiffOn_spanFun_nat (E : IsSmoothDirichletEigenbasisRef U lam φ B) (S : Finset ℕ)
     (c : ℕ → ℝ) (n : ℕ) : ContDiffOn ℝ n (spanFun φ S c) (closure U) :=
   (contDiffOn_spanFun E S c).of_le (WithTop.coe_le_coe.mpr le_top)
@@ -970,11 +979,16 @@ open Parabolic.ImprovedRegularity
 variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 /-- The coefficients `a i j = δᵢⱼ` of the Laplacian. -/
 def deltaCoeff (d : ℕ+) : Fin d → Fin d → (Fin d → ℝ) → ℝ := fun i j _ => if i = j then 1 else 0
+/-- `deltaCoeff d i j` is measurable. -/
 theorem deltaCoeff_measurable (i j : Fin d) : Measurable (deltaCoeff d i j) := measurable_const
+/-- For almost every `x` with respect to `μU d U`, the absolute value of `deltaCoeff d i j x` is
+bounded above by `1`. -/
 theorem deltaCoeff_abs_le (i j : Fin d) : ∀ᵐ x ∂(μU d U), |deltaCoeff d i j x| ≤ 1 :=
   ae_of_all _ fun _ => by
     simp only [deltaCoeff]
     split_ifs <;> simp
+/-- For almost every `x` with respect to `μU d U`, for every `i j`, `deltaCoeff d i j x` equals
+`deltaCoeff d j i x`. -/
 theorem deltaCoeff_ae_symm : ∀ᵐ x ∂(μU d U), ∀ i j, deltaCoeff d i j x = deltaCoeff d j i x :=
   ae_of_all _ fun _ i j => by simp only [deltaCoeff, eq_comm]
 namespace DirichletEigenbasisH1
@@ -982,6 +996,7 @@ variable (E : DirichletEigenbasisH1 (deltaCoeff d) U hU)
 /-- The coercive bilinear form of `δ`. -/
 abbrev formCLM : H1U0 d U hU →L[ℝ] H1U0 d U hU →L[ℝ] ℝ :=
   principalFormCLM (hU := hU) (deltaCoeff d) deltaCoeff_measurable 1
+/-- `formCLM (hU := hU) u v` equals `principalForm (deltaCoeff d) u v`. -/
 theorem formCLM_apply (u v : H1U0 d U hU) : formCLM (hU := hU) u v = principalForm (deltaCoeff d) u v :=
   principalFormCLM_apply_of_symm deltaCoeff_measurable (fun i j => deltaCoeff_abs_le i j)
     deltaCoeff_ae_symm u v

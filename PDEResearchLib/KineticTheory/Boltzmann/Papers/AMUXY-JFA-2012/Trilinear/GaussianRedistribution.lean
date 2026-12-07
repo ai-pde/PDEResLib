@@ -20,9 +20,13 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
+/-- The fourth root of the standard Maxwellian. -/
 local notation "q₄" => (fun v : Vel d => Real.sqrt (Real.sqrt (stdMaxwellian d v)))
+/-- An ordered pair of velocities. -/
 local notation "P" => (Vel d × Vel d)
+/-- Local notation for `(P × sphere (0 : Vel d) 1)`. -/
 local notation "Z" => (P × sphere (0 : Vel d) 1)
 
 /-- The test difference after one quarter power of the Maxwellian is
@@ -35,6 +39,8 @@ multiplied by the test on the first particle. -/
 def quarterMaxwellianDifferenceMul (h : Vel d → ℝ) (p : P × P) : ℝ :=
   (q₄ p.1.2 - q₄ p.2.2) * h p.1.1
 
+/-- `perturbationTest h p.1 - perturbationTest h p.2` equals `q₄ p.2.2 *
+quarterMaxwellianTestDifference h p + q₄ p.1.2 * quarterMaxwellianDifferenceMul h p`. -/
 theorem perturbationTest_sub_eq_quarterMaxwellian (h : Vel d → ℝ) (p : P × P) :
     perturbationTest h p.1 - perturbationTest h p.2 =
       q₄ p.2.2 * quarterMaxwellianTestDifference h p +
@@ -271,12 +277,14 @@ The value on the diagonal is chosen positive for the weighted inequality. -/
 def regularizedKineticRatio (γ r : ℝ) : ℝ :=
   if r = 0 then 1 else (1 + r ^ 2) ^ (γ / 2) / |r| ^ γ
 
+/-- `regularizedKineticRatio γ` is measurable. -/
 theorem measurable_regularizedKineticRatio (γ : ℝ) : Measurable (regularizedKineticRatio γ) := by
   unfold regularizedKineticRatio
   exact measurable_const.ite (measurableSet_singleton 0)
     ((by fun_prop : Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))).div
       (continuous_abs.measurable.pow_const γ))
 
+/-- `regularizedKineticRatio γ r` is positive. -/
 theorem regularizedKineticRatio_pos (γ r : ℝ) : 0 < regularizedKineticRatio γ r := by
   unfold regularizedKineticRatio
   split_ifs with hr

@@ -23,6 +23,7 @@ open PDEResLib (bracket bracket_le_add_norm_sub bracket_le_one_add bracket_pos c
 
 variable {γ : ℝ}
 
+/-- The standard orthonormal coordinate basis of velocity space. -/
 local notation "𝔟" => EuclideanSpace.basisFun (Fin 3) ℝ
 
 /-! ### Theorem 8.1: the proof
@@ -75,6 +76,8 @@ theorem profile_bound {η η₁ η₂ : ℝ} (hsum : η + etaBar B.r ≤ η₁ +
 
 /-! #### The coefficients of the `Yᵏ` norms -/
 
+/-- Assume `0 < ν`, `ν ≤ 1`, `k' ≤ k`, and `p ∈ miPairs k'`. Then `Background.yCoeff 1 k' p.1 p.2`
+is bounded above by `Background.yCoeff ν k p.1 p.2`. -/
 theorem yCoeff_one_le {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k' k : ℕ} (hk : k' ≤ k)
     {p : MI × MI} (hp : p ∈ miPairs k') :
     Background.yCoeff 1 k' p.1 p.2 ≤ Background.yCoeff ν k p.1 p.2 := by
@@ -88,6 +91,8 @@ theorem yCoeff_one_le {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k' k : ℕ} (
 
 /-! #### Single terms and monotonicity of the `Yᵏ` norms -/
 
+/-- Assume `c ≠ ⊤`, `ENNReal.ofReal a * b ≤ c`, and `0 ≤ a`. Then `√a * √b.toReal` is bounded
+above by `√c.toReal`. -/
 theorem sqrt_toReal_mul_le {a : ℝ} {b c : ℝ≥0∞} (hc : c ≠ ⊤) (h : ENNReal.ofReal a * b ≤ c)
     (ha : 0 ≤ a) : √a * √b.toReal ≤ √c.toReal := by
   have hb : b ≠ ⊤ ∨ a = 0 := by
@@ -102,6 +107,9 @@ theorem sqrt_toReal_mul_le {a : ℝ} {b c : ℝ≥0∞} (hc : c ≠ ⊤) (h : EN
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal ha] at this
   · rw [ha0, Real.sqrt_zero, zero_mul]; exact Real.sqrt_nonneg _
 
+/-- Assume `0 < ν`, `B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤`, and `p ∈ miPairs k`.
+Then `√(Background.yCoeff ν k p.1 p.2) * √(B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1
+p.2 g)).toReal` is bounded above by `B'.YkLamNorm (landau γ hγ hc ht) Wt s ν k η g`. -/
 theorem sqrt_yC_mul_YLam_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (k : ℕ) (η : ℝ)
     (g : PhaseFn) (hfin : B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤)
     {p : MI × MI} (hp : p ∈ miPairs k) :
@@ -114,6 +122,9 @@ theorem sqrt_yC_mul_YLam_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν
     (Background.yCoeff ν k p.1 p.2) * B'.YLamNormSq (landau γ hγ hc ht) s η
       (B'.Dab Wt s p.1 p.2 g)) (fun _ _ => zero_le) hp
 
+/-- Assume `0 < ν`, `B'.YkNormSq Wt s ν k η f ≠ ⊤`, and `p ∈ miPairs k`. Then `√(Background.yCoeff
+ν k p.1 p.2) * √(YNormSq η (B'.Dab Wt s p.1 p.2 f)).toReal` is bounded above by `B'.YkNorm Wt s ν
+k η f`. -/
 theorem sqrt_yC_mul_Y_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (k : ℕ) (η : ℝ)
     (f : PhaseFn) (hfin : B'.YkNormSq Wt s ν k η f ≠ ⊤) {p : MI × MI} (hp : p ∈ miPairs k) :
     √(Background.yCoeff ν k p.1 p.2) * √(YNormSq η (B'.Dab Wt s p.1 p.2 f)).toReal ≤
@@ -123,6 +134,8 @@ theorem sqrt_yC_mul_Y_le (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (
   exact Finset.single_le_sum (f := fun p : MI × MI => ENNReal.ofReal
     (Background.yCoeff ν k p.1 p.2) * YNormSq η (B'.Dab Wt s p.1 p.2 f)) (fun _ _ => zero_le) hp
 
+/-- Assume `0 < ν`, `ν ≤ 1`, `k' ≤ k`, and `B'.YkNormSq Wt s ν k η f ≠ ⊤`. Then `B'.YkNorm Wt s 1
+k' η f` is bounded above by `B'.YkNorm Wt s ν k η f`. -/
 theorem YkNorm_mono (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k' k : ℕ}
     (hk : k' ≤ k) (η : ℝ) (f : PhaseFn) (hfin : B'.YkNormSq Wt s ν k η f ≠ ⊤) :
     B'.YkNorm Wt s 1 k' η f ≤ B'.YkNorm Wt s ν k η f := by
@@ -135,6 +148,9 @@ theorem YkNorm_mono (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (hν1 
           mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal (yCoeff_one_le hν hν1 hk hp)) zero_le
     _ ≤ _ := Finset.sum_le_sum_of_subset (Implosion.Background.FMAux.miPairs_mono hk)
 
+/-- Assume `0 < ν`, `ν ≤ 1`, `k' ≤ k`, and `B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤`.
+Then `B'.YkLamNorm (landau γ hγ hc ht) Wt s 1 k' η g` is bounded above by `B'.YkLamNorm (landau γ
+hγ hc ht) Wt s ν k η g`. -/
 theorem YkLamNorm_mono (B' : Background) (s : ℝ) {ν : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) {k' k : ℕ}
     (hk : k' ≤ k) (η : ℝ) (g : PhaseFn)
     (hfin : B'.YkLamNormSq (landau γ hγ hc ht) Wt s ν k η g ≠ ⊤) :
@@ -284,6 +300,7 @@ theorem measurable_sigmaLocSq_slice (B' : Background) (s : ℝ) {G : PhaseFn}
   convert hm using 3 with X v
   simp only [hgrad]
 
+/-- If `G` is jointly smooth, then the map `fun X => l2NormSq (G X)` is measurable. -/
 theorem measurable_l2NormSq_slice {G : PhaseFn} (hG : Sm G) :
     Measurable fun X => l2NormSq (G X) := by
   unfold l2NormSq
@@ -772,6 +789,8 @@ theorem integrable_nonlinColl_mul (B' : Background) (s : ℝ) (X : Vel 3) {f g :
   exact integrable_finsetSum _ fun i _ => integrable_Nloc_mul hγ hcs _ hf hg hh i
 
 omit hγ hc ht B Wt in
+/-- Assume `∀ i, b.1 i ≤ p.1 i`, `∀ i, b.2 i ≤ p.2 i`, and `b ≠ p`. Then `b.1.abs + b.2.abs` is
+strictly less than `p.1.abs + p.2.abs`. -/
 theorem abs_lt_of_ne {b p : MI × MI} (h1 : ∀ i, b.1 i ≤ p.1 i) (h2 : ∀ i, b.2 i ≤ p.2 i)
     (hne : b ≠ p) : b.1.abs + b.2.abs < p.1.abs + p.2.abs := by
   have l1 : b.1.abs ≤ p.1.abs := Finset.sum_le_sum fun i _ => h1 i

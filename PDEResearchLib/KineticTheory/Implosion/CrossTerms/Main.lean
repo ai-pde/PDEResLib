@@ -25,6 +25,7 @@ variable (B : Background) (Q : CollisionOperator) (Wt : SpatialWeight)
 
 namespace CrossAux
 
+/-- If `Wa` is smooth and `Wb` is smooth, then `xI Wt n η ϖ Wa Wb` is continuous. -/
 theorem continuous_xI (Wt : SpatialWeight) {n : ℕ} (hn : Even n) (η ϖ : ℝ) {Wa Wb : MacroField}
     (ha : ContDiff ℝ ∞ Wa) (hb : ContDiff ℝ ∞ Wb) : Continuous (xI Wt n η ϖ Wa Wb) := by
   have hU : ∀ {W : MacroField}, ContDiff ℝ ∞ W → ∀ m,
@@ -92,6 +93,7 @@ theorem top_cross_ibp (hQ : TransportAdmissible Q B.r) (k : ℕ) (hk : Even k) (
 
 /-! ### Lemma 7.2: frozen remainders and coefficient bounds -/
 
+/-- `(pdV i)^[n] (fun _ V => h X V)` is given pointwise by `fun _ V => (pdV i)^[n] h X V`. -/
 theorem iter_pdV_frz (X : Vel 3) (i : Fin 3) (n : ℕ) (h : PhaseFn) :
     (pdV i)^[n] (fun _ V => h X V) = fun _ V => (pdV i)^[n] h X V := by
   induction n generalizing h with
@@ -100,15 +102,19 @@ theorem iter_pdV_frz (X : Vel 3) (i : Fin 3) (n : ℕ) (h : PhaseFn) :
     rw [Function.iterate_succ_apply, Function.iterate_succ_apply]
     exact ih (pdV i h)
 
+/-- The spatial partial derivative of `fun (_ : Vel 3) (V : Vel 3) => r V` in direction `i` equals
+`(0 : PhaseFn)`. -/
 theorem pdX_frz (i : Fin 3) (r : Vel 3 → ℝ) :
     pdX i (fun (_ : Vel 3) (V : Vel 3) => r V) = (0 : PhaseFn) := by
   funext X V; simp [pdX]
 
+/-- `(pdX i)^[n] (0 : PhaseFn)` vanishes. -/
 theorem iter_pdX_zero (i : Fin 3) (n : ℕ) : (pdX i)^[n] (0 : PhaseFn) = 0 := by
   induction n with
   | zero => rfl
   | succ n ih => rw [Function.iterate_succ_apply, pdX_zero_ml, ih]
 
+/-- If `n ≠ 0`, then `(pdX i)^[n] (fun (_ : Vel 3) (V : Vel 3) => r V)` equals `(0 : PhaseFn)`. -/
 theorem iter_pdX_frz (i : Fin 3) {n : ℕ} (hn : n ≠ 0) (r : Vel 3 → ℝ) :
     (pdX i)^[n] (fun (_ : Vel 3) (V : Vel 3) => r V) = (0 : PhaseFn) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
@@ -167,6 +173,10 @@ theorem l2_FM_lt_top (B : Background) (Wt : SpatialWeight) (n : ℕ) : ∃ K : �
   exact ⟨K, hK0, fun B' hB' s hs W hW X p hp =>
     (hK B' hB' s hs W hW X p hp).trans_lt ENNReal.ofReal_lt_top⟩
 
+/-- For every `B'`, if `B.Sibling B'`, then for every `s`, if `s` is nonnegative, then for every
+`W : MacroField`, if `W` is smooth, then for every `X`, the nonnegative extended-real value of
+`B'.DleL2Sq Wt s n (B'.FM s W) X` expands as the sum `∑ p ∈ miPairs n, ∫⁻ V, ENNReal.ofReal
+(B'.Dab Wt s p.1 p.2 (B'.FM s W) X V ^ 2)`. -/
 theorem ofReal_DleL2Sq (B : Background) (Wt : SpatialWeight) (n : ℕ) :
     ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W : MacroField, ContDiff ℝ ∞ W → ∀ X,
       ENNReal.ofReal (B'.DleL2Sq Wt s n (B'.FM s W) X) = ∑ p ∈ miPairs n,
@@ -242,6 +252,8 @@ theorem DabFM_L2_le (B : Background) (Wt : SpatialWeight) (n m : ℕ) : ∃ K : 
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (hK2 B' hB' s hs W hW X) hK10
 
+/-- If `f` is jointly smooth and `g` is jointly smooth, then `B'.Dab Wt s α β (c • f + d • g) X V`
+equals `c * B'.Dab Wt s α β f X V + d * B'.Dab Wt s α β g X V`. -/
 theorem Dab_add_smul (B' : Background) (Wt : SpatialWeight) (s : ℝ) (α β : MI) {f g : PhaseFn}
     (hf : PhaseCalc.Sm f) (hg : PhaseCalc.Sm g) (c d : ℝ) (X V : Vel 3) :
     B'.Dab Wt s α β (c • f + d • g) X V =

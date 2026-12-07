@@ -32,6 +32,8 @@ theorem hasDerivAt_slice_t (hU : DifferentiableAt ℝ U (x, t)) :
     HasDerivAt (fun τ => U (x, τ)) (fderiv ℝ U (x, t) (0, 1)) t :=
   hU.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_slice_map x t)
 
+/-- If `U` is differentiable at `(x, t)`, then the derivative of `fun τ => U (x, τ)` at `t` equals
+`fderiv ℝ U (x, t) (0, 1)`. -/
 theorem deriv_slice_eq_fderiv (hU : DifferentiableAt ℝ U (x, t)) :
     deriv (fun τ => U (x, τ)) t = fderiv ℝ U (x, t) (0, 1) :=
   (hasDerivAt_slice_t hU).deriv
@@ -52,6 +54,8 @@ theorem fderiv_slice_x (hU : DifferentiableAt ℝ U (x, t)) :
       (fderiv ℝ U (x, t)).comp (ContinuousLinearMap.inl ℝ (V) ℝ) :=
   fderiv_slice_x' hU
 
+/-- If `U` is differentiable at `(x, t)`, then `fderiv ℝ (fun y => U (y, t)) x v` equals `fderiv ℝ
+U (x, t) (v, 0)`. -/
 theorem fderiv_slice_x_apply (hU : DifferentiableAt ℝ U (x, t)) (v : V) :
     fderiv ℝ (fun y => U (y, t)) x v = fderiv ℝ U (x, t) (v, 0) := by
   rw [fderiv_slice_x hU]; simp

@@ -11,8 +11,10 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- The Gaussian velocity embedding of real data represents a real distribution. -/
 private theorem gaussianVelocityEmbedding_isReal (w : ℝ) (u : GaussianVelocitySpace 3)
     (hu : ∀ᵐ v ∂volume, (u v).im = 0) :
     (gaussianEmbedding 3 w u).toDistribution.IsReal := by

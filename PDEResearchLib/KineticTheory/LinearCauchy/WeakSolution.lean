@@ -109,6 +109,8 @@ theorem transportAdjoint_eq_fderiv {ψ : ℝ × (Vel d × Vel d) → ℝ} {q : �
   rw [ContinuousLinearMap.comp_apply, ← map_add]
   simp
 
+/-- If `ψ₁` is differentiable at `q` and `ψ₂` is differentiable at `q`, then `transportAdjoint (ψ₁
++ ψ₂) q` equals `transportAdjoint ψ₁ q + transportAdjoint ψ₂ q`. -/
 theorem transportAdjoint_add {ψ₁ ψ₂ : ℝ × (Vel d × Vel d) → ℝ} {q : ℝ × (Vel d × Vel d)}
     (h₁ : DifferentiableAt ℝ ψ₁ q) (h₂ : DifferentiableAt ℝ ψ₂ q) :
     transportAdjoint (ψ₁ + ψ₂) q = transportAdjoint ψ₁ q + transportAdjoint ψ₂ q := by
@@ -118,6 +120,8 @@ theorem transportAdjoint_add {ψ₁ ψ₂ : ℝ × (Vel d × Vel d) → ℝ} {q 
     transportAdjoint_eq_fderiv h₂, e, add_apply]
   ring
 
+/-- If `ψ` is differentiable at `q`, then `transportAdjoint (c • ψ) q` equals `c *
+transportAdjoint ψ q`. -/
 theorem transportAdjoint_smul {ψ : ℝ × (Vel d × Vel d) → ℝ} {q : ℝ × (Vel d × Vel d)}
     (hψ : DifferentiableAt ℝ ψ q) (c : ℝ) :
     transportAdjoint (c • ψ) q = c * transportAdjoint ψ q := by
@@ -135,6 +139,7 @@ theorem _root_.KineticTheory.IsTimeTestFunction.isTestFunction_prodMk_left
   ⟨hψ.1.comp (contDiff_const.prodMk contDiff_id),
     PDEResLib.TimeDependent.hasCompactSupport_prodMk_left hψ.2.1 t⟩
 
+/-- If `IsTimeTestFunction I ψ`, then `transportAdjoint ψ` is continuous. -/
 theorem continuous_transportAdjoint (hψ : IsTimeTestFunction I ψ) :
     Continuous (transportAdjoint ψ) := by
   have hd : ∀ q, DifferentiableAt ℝ ψ q := fun q =>
@@ -143,6 +148,7 @@ theorem continuous_transportAdjoint (hψ : IsTimeTestFunction I ψ) :
   exact ((hψ.1.continuous_fderiv (by simp)).clm_apply
     (continuous_const.prodMk (continuous_snd.snd.prodMk continuous_const))).neg
 
+/-- If `IsTimeTestFunction I ψ`, then `transportAdjoint ψ` has compact support. -/
 theorem hasCompactSupport_transportAdjoint (hψ : IsTimeTestFunction I ψ) :
     HasCompactSupport (transportAdjoint ψ) := by
   refine (hψ.2.1.fderiv (𝕜 := ℝ)).mono fun q hq h => hq ?_

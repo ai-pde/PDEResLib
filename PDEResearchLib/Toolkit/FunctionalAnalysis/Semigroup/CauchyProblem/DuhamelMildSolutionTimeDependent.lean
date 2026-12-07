@@ -120,10 +120,12 @@ noncomputable def extTD (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) (t : ℝ) : X
   toolkit_unfold% (_root_.Duhamel.ext hT u t)
 
 omit [NormedSpace ℝ X] in
+/-- If `0 ≤ T`, then `extTD hT u` is continuous. -/
 lemma continuous_extTD (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) : Continuous (extTD hT u) :=
   _root_.Duhamel.continuous_ext hT u
 
 omit [NormedSpace ℝ X] in
+/-- If `0 ≤ T` and `t ∈ Icc 0 T`, then `extTD hT u t` equals `u ⟨t, ht⟩`. -/
 lemma extTD_of_mem (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) {t : ℝ} (ht : t ∈ Icc 0 T) :
     extTD hT u t = u ⟨t, ht⟩ :=
   _root_.Duhamel.ext_of_mem hT u ht
@@ -149,6 +151,8 @@ noncomputable def picardTD (u : C(Icc (0 : ℝ) T, X)) : C(Icc (0 : ℝ) T, X) :
     exact (continuous_integrand_td hT S hSc N hNc u).comp
       (continuous_subtype_val.prodMap continuous_id)⟩
 
+/-- `picardTD hT S hSc N hNc w hw u t` equals `w t + ∫ r in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - r) (N r
+(extTD hT u r))`. -/
 lemma picardTD_apply (u : C(Icc (0 : ℝ) T, X)) (t : Icc (0 : ℝ) T) :
     picardTD hT S hSc N hNc w hw u t =
       w t + ∫ r in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - r) (N r (extTD hT u r)) := rfl

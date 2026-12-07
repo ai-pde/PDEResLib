@@ -108,9 +108,13 @@ caller holding "a standard mollifier" has; `supp` is Mathlib's `tsupport` (the c
 `C exp(1/(|x|² − 1))`, satisfies it. On `Fin d → ℝ` the ball is the sup-norm cube, so a mollifier
 supported in the Euclidean unit ball is also an `IsStdMollifier` there. -/
 structure IsStdMollifier (η : E → ℝ) : Prop where
+  /-- `η` is smooth. -/
   contDiff : ContDiff ℝ ∞ η
+  /-- For every `z`, `η z` is nonnegative. -/
   nonneg : ∀ z, 0 ≤ η z
+  /-- The topological support of `η` is contained in `closedBall 0 1`. -/
   tsupport_subset : tsupport η ⊆ closedBall 0 1
+  /-- `∫ z, η z` equals one. -/
   integral_eq_one : ∫ z, η z = 1
 
 end Kernel

@@ -10,8 +10,11 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
+/-- Local notation for `fun i : Fin 3 => (Pi.single (Sum.inl i) 1 : A)`. -/
 local notation "X" => fun i : Fin 3 => (Pi.single (Sum.inl i) 1 : A)
+/-- Local notation for `fun i : Fin 3 => (Pi.single (Sum.inr i) 1 : A)`. -/
 local notation "B" => fun i : Fin 3 => (Pi.single (Sum.inr i) 1 : A)
 
 /-- Increasing total order by one admits one more spatial derivative. -/
@@ -26,6 +29,7 @@ theorem add_spatial_mem_derivativeOrders {N M : ℕ} {a : A}
       Nat.add_le_add_right ha.1 1
   · simpa [velocityOrder, Pi.add_apply, Pi.single_apply] using ha.2
 
+/-- If `a (.inr i) ≠ 0`, then `a - B i + B i` equals `a`. -/
 private theorem sub_velocity_add_cancel {a : A} {i : Fin 3} (hi : a (.inr i) ≠ 0) :
     a - B i + B i = a := by
   funext j
@@ -68,6 +72,7 @@ theorem transportDerivatives_zero (D : A → Phase → ℝ) (z : Phase) :
     transportDerivatives D 0 z = ∑ i : Fin 3, z.2 i * D (X i) z := by
   simp [transportDerivatives]
 
+/-- If `j ≠ Sum.inr i`, then `a + Pi.single j 1 - B i` equals `a - B i + Pi.single j 1`. -/
 private theorem sub_velocity_add_single_comm (a : A) (i : Fin 3) (j : Fin 3 ⊕ Fin 3)
     (h : j ≠ Sum.inr i) :
     a + Pi.single j 1 - B i = a - B i + Pi.single j 1 := by

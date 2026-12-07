@@ -51,6 +51,8 @@ def cX (l : List Idx) : MI := fun i => l.count (.inl i)
 /-- The `V`-counts of a list of coordinate directions. -/
 def cV (l : List Idx) : MI := fun i => l.count (.inr i)
 
+/-- `(l.map fun k => Sum.elim (fun _ => a) (fun _ => b) k).prod` equals `a ^ (cX l).abs * b ^ (cV
+l).abs`. -/
 theorem prod_map_elim (a b : ℝ) (l : List Idx) :
     (l.map fun k => Sum.elim (fun _ => a) (fun _ => b) k).prod =
       a ^ (cX l).abs * b ^ (cV l).abs := by
@@ -119,6 +121,8 @@ theorem norm_comp_le {G : Vel 3 × Vel 3 → ℝ} {f : Vel 3 × Vel 3 → Vel 3 
 
 variable (B : Background) (Wt : SpatialWeight)
 
+/-- If `0 ≤ s`, then there exists `c K : ℝ` such that `c` is positive and for every `X`, `c` is
+bounded above by `B.Cs s X` and `B.Cs s X` is bounded above by `K`. -/
 theorem Cs_two_sided {s : ℝ} (hs : 0 ≤ s) :
     ∃ c K : ℝ, 0 < c ∧ ∀ X, c ≤ B.Cs s X ∧ B.Cs s X ≤ K := by
   obtain ⟨c, C, hc, h⟩ := B.Cs_comparable
@@ -131,6 +135,8 @@ theorem Cs_two_sided {s : ℝ} (hs : 0 ≤ s) :
     nlinarith
   · exact (hb B ⟨rfl, rfl⟩ s X).2 hs
 
+/-- There exists `K : ℝ` such that `K` is nonnegative and for every `X`, the norm of `B.Ubar X` is
+bounded above by `K`. -/
 theorem Ubar_bdd : ∃ K : ℝ, 0 ≤ K ∧ ∀ X, ‖B.Ubar X‖ ≤ K := by
   obtain ⟨KU, hKU, hU⟩ := Background.SpAux.Ubar_le B
   obtain ⟨c', K, hc', hK, hb⟩ := Background.SpAux.Cs_bounds B
@@ -138,6 +144,7 @@ theorem Ubar_bdd : ∃ K : ℝ, 0 ≤ K ∧ ∀ X, ‖B.Ubar X‖ ≤ K := by
   exact (hU B ⟨rfl, rfl⟩ 0 X).trans (mul_le_mul_of_nonneg_left ((hb B ⟨rfl, rfl⟩ 0 X).2 le_rfl)
     hKU)
 
+/-- `Wt.φ X` is positive. -/
 theorem phi_pos (X : Vel 3) : 0 < Wt.φ X := by
   obtain ⟨c, C, C1, hc, -, h⟩ := Background.SpAux.phi_bounds Wt
   exact lt_of_lt_of_le (mul_pos hc (bracket_pos X)) (h X).1
@@ -162,6 +169,8 @@ def fB (s : ℝ) (X V : Vel 3) (q : Vel 3 × Vel 3) : Vel 3 × Vel 3 :=
   (q.1, (bracket (B.Vring s X V))⁻¹ • B.Vring s (X + Wt.φ X • q.1) (V + B.Cs s X • q.2) -
     (bracket (B.Vring s X V))⁻¹ • B.Vring s (X + Wt.φ X • (0 : Vel 3)) (V + B.Cs s X • (0 : Vel 3)))
 
+/-- There exists `D : ℝ` such that for every `s`, if `s` is nonnegative, then for every `X V`, `fB
+B Wt s X V` is smooth with derivatives through order `n` bounded at the origin by `D`. -/
 theorem bd_fB (n : ℕ) : ∃ D : ℝ, ∀ s, 0 ≤ s → ∀ X V, BD n D (fB B Wt s X V) := by
   obtain ⟨KY, h⟩ := bd_vec B Wt (SymCalc.sym_Vring B Wt) (fun j _ X V => SymCalc.jv_pos j X V) n
   refine ⟨1 + (KY + 1), fun s hs X V => ?_⟩
@@ -196,6 +205,7 @@ theorem bd_fB (n : ℕ) : ∃ D : ℝ, ∀ s, 0 ≤ s → ∀ X V, BD n D (fB B 
       ContinuousLinearMap.inr_apply, Prod.mk_add_mk, add_zero, zero_add, Y]
     rfl
 
+/-- `fB B Wt s X V 0` vanishes. -/
 theorem fB_zero (s : ℝ) (X V : Vel 3) : fB B Wt s X V 0 = 0 := by
   simp [fB]
 
@@ -230,6 +240,7 @@ theorem bracket_le_Vring {s : ℝ} (hs : 0 ≤ s) : ∃ C : ℝ, 1 ≤ C ∧ ∀
   have hK0 : 0 ≤ K := le_trans hc.le ((hCs 0).1.trans (hCs 0).2)
   nlinarith
 
+/-- `(cX l).abs + (cV l).abs` equals `l.length`. -/
 theorem cX_add_cV (l : List Idx) : (cX l).abs + (cV l).abs = l.length := by
   induction l with
   | nil => simp [cX, cV, MI.abs]
@@ -246,6 +257,8 @@ theorem cX_add_cV (l : List Idx) : (cX l).abs + (cV l).abs = l.length := by
       have h2 : (cX (Sum.inr i :: l)).abs = (cX l).abs := by simp [cX, MI.abs]
       rw [h1, h2, List.length_cons]; omega
 
+/-- Assume `0 ≤ A`, `∀ j, 0 ≤ x j`, and `|P| ≤ A * ∑ j ∈ S, x j`. Then `P ^ 2` is bounded above by
+`A ^ 2 * (S.card * ∑ j ∈ S, x j ^ 2)`. -/
 theorem sq_le_of_abs_le_sum {ι : Type*} (S : Finset ι) {P A : ℝ} (x : ι → ℝ) (_hA : 0 ≤ A)
     (hx : ∀ j, 0 ≤ x j) (h : |P| ≤ A * ∑ j ∈ S, x j) :
     P ^ 2 ≤ A ^ 2 * (S.card * ∑ j ∈ S, x j ^ 2) := by
@@ -256,12 +269,15 @@ theorem sq_le_of_abs_le_sum {ι : Type*} (S : Finset ι) {P A : ℝ} (x : ι →
     _ ≤ A ^ 2 * (S.card * ∑ j ∈ S, x j ^ 2) := by
         gcongr; exact sq_sum_le_card S x
 
+/-- If `0 < x`, then `x ^ (η + 2 * (k : ℝ)) * (x ^ (-(k : ℝ))) ^ 2 * x ^ (2 * j)` equals `x ^ (η +
+2 * (j : ℝ))`. -/
 theorem rpow_weight_eq {x : ℝ} (hx : 0 < x) (η : ℝ) (k j : ℕ) :
     x ^ (η + 2 * (k : ℝ)) * (x ^ (-(k : ℝ))) ^ 2 * x ^ (2 * j) = x ^ (η + 2 * (j : ℝ)) := by
   rw [← Real.rpow_natCast (x ^ (-(k : ℝ))), ← Real.rpow_mul hx.le, ← Real.rpow_natCast x (2 * j),
     ← Real.rpow_add hx, ← Real.rpow_add hx]
   congr 1; push_cast; ring
 
+/-- `fun V : Vel 3 => ((X, B.Vring s X V) : Vel 3 × Vel 3)` is continuous. -/
 theorem continuous_slice_Vring (s : ℝ) (X : Vel 3) :
     Continuous fun V : Vel 3 => ((X, B.Vring s X V) : Vel 3 × Vel 3) :=
   (contDiff_const.prodMk ((Background.SpAux.contDiff_Vring B s).comp
@@ -455,10 +471,13 @@ def fF (s : ℝ) (X w : Vel 3) (q : Vel 3 × Vel 3) : Vel 3 × Vel 3 :=
   (q.1, ((B.Cs s X)⁻¹ • B.Ubar (X + Wt.φ X • q.1) - (B.Cs s X)⁻¹ • B.Ubar (X + Wt.φ X • 0)) +
     ((B.Cs s X)⁻¹ * B.Cs s (X + Wt.φ X • q.1)) • (w + q.2) - w)
 
+/-- `fF B Wt s X w 0` vanishes. -/
 theorem fF_zero (s : ℝ) (X w : Vel 3) : fF B Wt s X w 0 = 0 := by
   have hC := (B.Cs_pos s X).ne'
   simp [fF, inv_mul_cancel₀ hC]
 
+/-- For each order `n`, the `BD` bound for the rescaled force grows at most linearly in $1+\|w\|$,
+uniformly in position and nonnegative time. -/
 theorem bd_fF (n : ℕ) : ∃ D₀ : ℝ, 0 ≤ D₀ ∧ ∀ s, 0 ≤ s → ∀ X w,
     BD n (D₀ * (1 + ‖w‖)) (fF B Wt s X w) := by
   have ha : ∀ j X V, 0 ≤ SymCalc.scX Wt j X V ∧ SymCalc.scX Wt j X V ≤ Wt.φ X :=
@@ -528,6 +547,8 @@ theorem resc_toFrame (p : ℝ) (f : PhaseFn) (s : ℝ) (X w : Vel 3) :
       one_smul]
     abel
 
+/-- If `0 ≤ s`, then there exists `C : ℝ` such that `1` is bounded above by `C` and for every `X
+w`, the velocity bracket of `w` is bounded above by `C * bracket (B.Ubar X + B.Cs s X • w)`. -/
 theorem bracket_le_toFrame {s : ℝ} (hs : 0 ≤ s) : ∃ C : ℝ, 1 ≤ C ∧ ∀ X w,
     bracket w ≤ C * bracket (B.Ubar X + B.Cs s X • w) := by
   obtain ⟨c, K, hc, hCs⟩ := Cs_two_sided B hs
@@ -552,10 +573,12 @@ theorem bracket_le_toFrame {s : ℝ} (hs : 0 ≤ s) : ∃ C : ℝ, 1 ≤ C ∧ �
   have hci : 0 < c⁻¹ := by positivity
   nlinarith [mul_nonneg hci.le hKU]
 
+/-- `fun w : Vel 3 => ((X, B.Ubar X + B.Cs s X • w) : Vel 3 × Vel 3)` is continuous. -/
 theorem continuous_slice_toFrame (s : ℝ) (X : Vel 3) :
     Continuous fun w : Vel 3 => ((X, B.Ubar X + B.Cs s X • w) : Vel 3 × Vel 3) :=
   continuous_const.prodMk (continuous_const.add (continuous_id.const_smul (B.Cs s X)))
 
+/-- Assume `0 < c`, `c ≤ x`, and `x ≤ K`. Then `x ^ p` is bounded above by `c ^ p + K ^ p`. -/
 theorem rpow_le_of_mem {c K x p : ℝ} (hc : 0 < c) (hx : c ≤ x) (hxK : x ≤ K) :
     x ^ p ≤ c ^ p + K ^ p := by
   have hx0 : 0 < x := hc.trans_le hx

@@ -56,6 +56,7 @@ def windowMul (w : 𝓢(E, ℂ)) (x : E) (f : 𝓢(E, F)) : 𝓢(E, F) :=
   SchwartzMap.smulLeftCLM F (⇑(SchwartzMap.compSubConstCLM ℂ x w)) f
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `windowMul w x f y` equals `w (y - x) • f y`. -/
 @[simp]
 theorem windowMul_apply (w : 𝓢(E, ℂ)) (x : E) (f : 𝓢(E, F)) (y : E) :
     windowMul w x f y = w (y - x) • f y := by
@@ -67,6 +68,7 @@ window `w ∈ 𝓢(E, ℂ)`, a function on the phase space `E × E`. -/
 def shortTimeFourier (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (z : E × E) : F :=
   𝓕 (windowMul w z.1 f) z.2
 
+/-- `shortTimeFourier w f (x, ξ)` is the integral `∫ y, 𝐞 (-⟪y, ξ⟫) • (w (y - x) • f y)`. -/
 theorem shortTimeFourier_apply (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (x ξ : E) :
     shortTimeFourier w f (x, ξ) = ∫ y, 𝐞 (-⟪y, ξ⟫) • (w (y - x) • f y) := by
   simp only [shortTimeFourier, SchwartzMap.fourier_coe, Real.fourier_eq, windowMul_apply]

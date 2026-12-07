@@ -24,14 +24,17 @@ variable {d : ℕ}
 noncomputable abbrev T (d : ℕ) : EuclideanSpace ℝ (Fin d) ≃L[ℝ] (Fin d → ℝ) :=
   EuclideanSpace.equiv (Fin d) ℝ
 
+/-- The underlying function of `T d` equals `WithLp.ofLp`. -/
 theorem coe_T : ⇑(T d) = WithLp.ofLp := rfl
 
+/-- `fderiv ℝ (W ∘ T d) y (EuclideanSpace.single j 1)` equals `pd j W (T d y)`. -/
 theorem fderiv_comp_T_single (W : (Fin d → ℝ) → ℝ) (j : Fin d) (y : EuclideanSpace ℝ (Fin d)) :
     fderiv ℝ (W ∘ T d) y (EuclideanSpace.single j 1) = pd j W (T d y) := by
   rw [ContinuousLinearEquiv.comp_right_fderiv]
   simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe, Function.comp_apply, pd]
   rw [coe_T, PiLp.ofLp_single]
 
+/-- `CZLaplacian.coordHessian (W ∘ T d) i j` equals `pd i (pd j W) ∘ T d`. -/
 theorem coordHessian_comp_T (W : (Fin d → ℝ) → ℝ) (i j : Fin d) :
     CZLaplacian.coordHessian (W ∘ T d) i j = pd i (pd j W) ∘ T d := by
   funext x
@@ -41,15 +44,19 @@ theorem coordHessian_comp_T (W : (Fin d → ℝ) → ℝ) (i j : Fin d) :
   rw [this, fderiv_comp_T_single]
   rfl
 
+/-- `CZLaplacian.laplacianCoord (W ∘ T d)` equals `lap W ∘ T d`. -/
 theorem laplacianCoord_comp_T (W : (Fin d → ℝ) → ℝ) :
     CZLaplacian.laplacianCoord (W ∘ T d) = lap W ∘ T d := by
   funext x
   simp [CZLaplacian.laplacianCoord, coordHessian_comp_T, lap]
 
+/-- `dist (T d x) (T d y)` is bounded above by `dist x y`. -/
 theorem dist_T_le (x y : EuclideanSpace ℝ (Fin d)) : dist (T d x) (T d y) ≤ dist x y := by
   have := (PiLp.lipschitzWith_ofLp 2 (fun _ : Fin d => ℝ)).dist_le_mul x y
   rw [coe_T]; simpa using this
 
+/-- There exists `K : ℝ` such that `K` is nonnegative and for every `x y : EuclideanSpace ℝ (Fin
+d)`, `dist x y` is bounded above by `K * dist (T d x) (T d y)`. -/
 theorem exists_dist_le_T : ∃ K : ℝ, 0 ≤ K ∧ ∀ x y : EuclideanSpace ℝ (Fin d),
     dist x y ≤ K * dist (T d x) (T d y) := by
   exact ⟨_, NNReal.coe_nonneg _, fun x y =>
@@ -64,19 +71,25 @@ variable {d : ℕ}
 /-- Smooth compactly supported functions. -/
 def IsNice (φ : (Fin d → ℝ) → ℝ) : Prop := ContDiff ℝ ∞ φ ∧ HasCompactSupport φ
 
+/-- Coordinate derivatives of a smooth compactly supported function are smooth and compactly
+supported. -/
 theorem IsNice.pd {φ : (Fin d → ℝ) → ℝ} (h : IsNice φ) (i : Fin d) : IsNice (pd i φ) :=
   ⟨contDiff_pd_smooth h.1 i, (h.2.fderiv (𝕜 := ℝ)).comp_left
     (g := fun L : (Fin d → ℝ) →L[ℝ] ℝ => L (Pi.single i 1)) (by simp)⟩
 
+/-- If `IsNice φ`, then `range fun x => ‖φ x‖` is bounded above. -/
 theorem IsNice.bddAbove {φ : (Fin d → ℝ) → ℝ} (h : IsNice φ) :
     BddAbove (range fun x => ‖φ x‖) := by
   obtain ⟨C, hC⟩ := h.1.continuous.bounded_above_of_compact_support h.2
   exact ⟨C, by rintro _ ⟨x, rfl⟩; exact hC x⟩
 
+/-- If `IsNice φ`, then the absolute value of `φ x` is bounded above by the supremum norm of `φ`.
+-/
 theorem IsNice.abs_le {φ : (Fin d → ℝ) → ℝ} (h : IsNice φ) (x : Fin d → ℝ) :
     |φ x| ≤ supNorm φ := by
   rw [← Real.norm_eq_abs]; exact norm_le_supNorm h.bddAbove x
 
+/-- A smooth compactly supported function belongs to the indicated Hölder class. -/
 theorem IsNice.memHolder {φ : (Fin d → ℝ) → ℝ} (h : IsNice φ) {r : ℝ≥0} (hr : r ≤ 1) :
     MemHolder r φ := by
   obtain ⟨L, hL⟩ := h.1.lipschitzWith_of_hasCompactSupport (𝕂 := ℝ) h.2 (by simp) |>.imp
@@ -89,6 +102,7 @@ noncomputable def ctr (d : ℕ) : Fin d → ℝ := fun _ => 1 / 2
 /-- A fixed cutoff, equal to `1` on the sup-ball of radius `2` around `ctr d`. -/
 noncomputable def cutoff (d : ℕ) : ContDiffBump (ctr d) := ⟨2, 3, two_pos, by norm_num⟩
 
+/-- The chosen cutoff is smooth and compactly supported. -/
 theorem isNice_cutoff : IsNice (cutoff d : (Fin d → ℝ) → ℝ) :=
   ⟨(cutoff d).contDiff, (cutoff d).hasCompactSupport⟩
 
@@ -157,6 +171,7 @@ noncomputable def lowQ (α : ℝ≥0) (u : (Fin (n + 1) → ℝ) → ℝ) : ℝ 
     + ∑ k, ((eHolderNorm α (pd k u)).toReal + supNorm (pd k u))
     + (eHolderNorm α u).toReal + supNorm u
 
+/-- `lowQ α u` is nonnegative. -/
 theorem lowQ_nonneg (u : (Fin (n + 1) → ℝ) → ℝ) : 0 ≤ lowQ α u := by
   unfold lowQ
   have : 0 ≤ ∑ k, ((eHolderNorm α (pd k u)).toReal + supNorm (pd k u)) :=
@@ -178,6 +193,8 @@ theorem dist_mul_le_of_le {X : Type*} [MetricSpace X] {φ g : X → ℝ} (hφ : 
   have : (eHolderNorm α φ).toReal * G ≤ A * G := mul_le_mul_of_nonneg_right hφh hG0
   nlinarith
 
+/-- Assume `u` is smooth, `u` is periodic, and `α ≤ 1`. Then `MemHolder α u` and for every `x`,
+the absolute value of `u x` is bounded above by the supremum norm of `u`. -/
 theorem periodic_data {u : (Fin (n + 1) → ℝ) → ℝ} (hu : ContDiff ℝ ∞ u) (hp : IsPeriodic u)
     (hα1 : α ≤ 1) : MemHolder α u ∧ ∀ x, |u x| ≤ supNorm u :=
   ⟨Schauder.IsPeriodic.memHolder hp (contDiff_one_of_smooth hu) hα1, fun x => by

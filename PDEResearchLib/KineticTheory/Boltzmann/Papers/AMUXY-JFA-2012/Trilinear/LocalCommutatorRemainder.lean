@@ -13,7 +13,9 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The unit sphere centered at the origin of `V`. -/
 local notation "S" => sphere (0 : V) 1
 
 /-- The local gain after subtracting the term with both tested factors
@@ -25,6 +27,7 @@ def localCommutatorRemainder (ℓ : ℝ) (f g h : V → ℝ) (u v : V) (σ : S) 
     (localCommutatorGaussian w y * (g v - g w) +
       (localCommutatorGaussian w y - localCommutatorGaussian w u) * g w)
 
+/-- `localDensity (K.angularTruncation ε) γ x` is bounded above by `localDensity K γ x`. -/
 private theorem localDensity_truncation_le (K : CollisionKernel 3) (ε γ : ℝ)
     (x : V × V × S) : localDensity (K.angularTruncation ε) γ x ≤ localDensity K γ x := by
   unfold localDensity
@@ -33,6 +36,8 @@ private theorem localDensity_truncation_le (K : CollisionKernel 3) (ε γ : ℝ)
       (mul_le_mul_of_nonneg_right (K.angularTruncation_ang_le ε _) (Real.rpow_nonneg hx.1.le _))
   · exact le_rfl
 
+/-- If `g` is measurable and `h` is measurable, then `(∫⁻ v, ‖g v‖ₑ * ‖h v‖ₑ)` is bounded above by
+`eLpNorm g 2 volume * eLpNorm h 2 volume`. -/
 private theorem lintegral_velocity_product_le {g h : V → ℝ} (hg : Measurable g)
     (hh : Measurable h) :
     (∫⁻ v, ‖g v‖ₑ * ‖h v‖ₑ) ≤ eLpNorm g 2 volume * eLpNorm h 2 volume := by
@@ -42,6 +47,8 @@ private theorem lintegral_velocity_product_le {g h : V → ℝ} (hg : Measurable
   simpa only [Pi.mul_apply, eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
     ENNReal.toReal_ofNat] using H
 
+/-- The nonnegative triple integral over the two velocities and scattering direction distributes
+over a measurable sum with a common constant multiplier. -/
 private theorem lintegral_three_const_mul_add (A : ℝ≥0∞) {X Y : V → V → S → ℝ≥0∞}
     (hX : Measurable (fun x : (V × V) × S => X x.1.1 x.1.2 x.2))
     (hY : Measurable (fun x : (V × V) × S => Y x.1.1 x.1.2 x.2)) :

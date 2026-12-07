@@ -46,6 +46,7 @@ theorem contDiff_integral_nat {f : ℝ → (ι → ℝ) → ℝ} (hf : IsSmoothP
     rw [this]
     exact ih hf.dt
 
+/-- If `f` is smooth and periodic, then the map `fun t => ∫ x, f t x ∂(vol ι)` is smooth. -/
 theorem contDiff_integral {f : ℝ → (ι → ℝ) → ℝ} (hf : IsSmoothPeriodic f) :
     ContDiff ℝ ∞ fun t => ∫ x, f t x ∂(vol ι) :=
   contDiff_infty.2 fun k => hf.contDiff_integral_nat k
@@ -56,6 +57,8 @@ theorem dt_sum {δ : Type*} (s : Finset δ) {F : δ → ℝ → (ι → ℝ) →
     dt (fun t x => ∑ j ∈ s, F j t x) t x = ∑ j ∈ s, dt (F j) t x :=
   (HasDerivAt.fun_sum fun j hj => (hF j hj).hasDerivAt_dt t x).deriv
 
+/-- If `F` is smooth and periodic, then the Fréchet derivative of `F t` at `x` equals `(fderiv ℝ
+(Function.uncurry F) (t, x)).comp (ContinuousLinearMap.inr ℝ ℝ (ι → ℝ))`. -/
 theorem fderiv_slice_eq (hF : IsSmoothPeriodic F) (t : ℝ) (x : ι → ℝ) :
     fderiv ℝ (F t) x = (fderiv ℝ (Function.uncurry F) (t, x)).comp
       (ContinuousLinearMap.inr ℝ ℝ (ι → ℝ)) := by
@@ -97,12 +100,16 @@ end IsSmoothPeriodic
 
 section bounds
 
+/-- If `∀ a, ∃ K, 0 ≤ K ∧ ∀ t ∈ S, f a t ≤ K`, then there exists `K` such that `K` is nonnegative
+and for every `a ∈ s`, for every `t ∈ S`, `f a t` is bounded above by `K`. -/
 theorem exists_bound_finset {α : Type*} (s : Finset α) {S : Set ℝ} {f : α → ℝ → ℝ}
     (h : ∀ a, ∃ K, 0 ≤ K ∧ ∀ t ∈ S, f a t ≤ K) : ∃ K, 0 ≤ K ∧ ∀ a ∈ s, ∀ t ∈ S, f a t ≤ K := by
   choose K hK using h
   refine ⟨∑ a ∈ s, K a, Finset.sum_nonneg fun a _ => (hK a).1, fun a ha t ht => ?_⟩
   exact ((hK a).2 t ht).trans (Finset.single_le_sum (f := K) (fun a _ => (hK a).1) ha)
 
+/-- If `F` is smooth and periodic, then there exists `K` such that `K` is nonnegative and for
+every `t ∈ Icc a b`, `c1Norm (F t)` is bounded above by `K`. -/
 theorem exists_bound_c1Norm {F : ℝ → (Fin d → ℝ) → ℝ} (hF : IsSmoothPeriodic F) (a b : ℝ) :
     ∃ K, 0 ≤ K ∧ ∀ t ∈ Icc a b, c1Norm (F t) ≤ K := by
   obtain ⟨C₀, hC₀0, hC₀⟩ := hF.exists_bound_supNorm a b

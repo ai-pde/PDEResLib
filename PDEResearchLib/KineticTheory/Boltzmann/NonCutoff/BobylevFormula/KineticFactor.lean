@@ -209,6 +209,7 @@ theorem Cutoff.IsGradCutoff.integrable_B_mul_mul {K : CollisionKernel d}
     rw [Real.norm_of_nonneg (integral_nonneg fun _ => norm_nonneg _), heq]
     exact mul_le_mul_of_nonneg_left (hC _) (norm_nonneg _)
 
+/-- If `F` is integrable, then `fun x => conj (F x)` is integrable. -/
 private theorem integrable_conj {F : Vel d → ℂ} (hF : Integrable F) :
     Integrable (fun x => conj (F x)) :=
   hF.norm.mono' (Complex.continuous_conj.comp_aestronglyMeasurable hF.1)

@@ -15,8 +15,12 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Ordered coordinate pairs indexing distinct second-order partial derivatives in dimension
+three. -/
 private abbrev SecondIndex := {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2}
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "H[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
 
 /-- The extra derivatives have the velocity weight of the second-order components
@@ -30,6 +34,7 @@ abbrev ForwardTrialAmbient (m₀ : ℝ≥0) (k : ℝ) :=
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The selected Fourier coefficient of the base jet in the ambient forward trial space. -/
 private def forwardBaseFourier (m₀ : ℝ≥0) (k : ℝ) (ij : SecondIndex) (n : Modes) :
     ForwardTrialAmbient m₀ k →L[ℂ]
       WeightedBesselPotentialSpace (Vel 3) ℂ 1 (k + 3 * m₀ - m₀ * 2) 2 :=
@@ -39,6 +44,8 @@ private def forwardBaseFourier (m₀ : ℝ≥0) (k : ℝ) (ij : SecondIndex) (n 
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The selected Fourier coefficient of the additional spatial derivative in the ambient trial
+space. -/
 private def forwardExtraFourier (m₀ : ℝ≥0) (k : ℝ) (ij : SecondIndex) (i : Fin 3) (n : Modes) :
     ForwardTrialAmbient m₀ k →L[ℂ]
       WeightedBesselPotentialSpace (Vel 3) ℂ 1 (k + 3 * m₀ - m₀ * 2) 2 :=
@@ -51,6 +58,7 @@ def forwardSpatialGraph (m₀ : ℝ≥0) (k : ℝ) : Submodule ℂ (ForwardTrial
     (forwardExtraFourier m₀ k ij i n -
       (SpatialDerivative.symbol (some (.inl i)) n) • forwardBaseFourier m₀ k ij n).ker
 
+/-- `(forwardSpatialGraph m₀ k : Set (ForwardTrialAmbient m₀ k))` is closed. -/
 theorem isClosed_forwardSpatialGraph (m₀ : ℝ≥0) (k : ℝ) :
     IsClosed (forwardSpatialGraph m₀ k : Set (ForwardTrialAmbient m₀ k)) := by
   unfold forwardSpatialGraph
@@ -59,9 +67,11 @@ theorem isClosed_forwardSpatialGraph (m₀ : ℝ≥0) (k : ℝ) :
     (forwardExtraFourier m₀ k ij i n -
       (SpatialDerivative.symbol (some (.inl i)) n) • forwardBaseFourier m₀ k ij n).isClosed_ker
 
+/-- The normed vector space structure over `ℝ` on `ForwardTrialAmbient m₀ k`. -/
 local instance forwardTrialAmbientRealNormedSpace (m₀ : ℝ≥0) (k : ℝ) :
     NormedSpace ℝ (ForwardTrialAmbient m₀ k) := NormedSpace.restrictScalars ℝ ℂ _
 
+/-- The inner product space structure over `ℝ` on `ForwardTrialAmbient m₀ k`. -/
 local instance forwardTrialAmbientInner (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (ForwardTrialAmbient m₀ k) :=
   InnerProductSpace.rclikeToReal ℂ _
@@ -79,30 +89,38 @@ def forwardTrialSubmodule (m₀ : ℝ≥0) (k : ℝ) : Submodule ℝ (ForwardTri
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `(forwardTrialSubmodule m₀ k : Set (ForwardTrialAmbient m₀ k))` is closed. -/
 theorem isClosed_forwardTrialSubmodule (m₀ : ℝ≥0) (k : ℝ) :
     IsClosed (forwardTrialSubmodule m₀ k : Set (ForwardTrialAmbient m₀ k)) := by
   exact (isClosed_forwardSpatialGraph m₀ k).inter
     ((WeightedJet.isClosed_isReal 1 m₀ (k + 3 * m₀)).preimage
       (WithLp.fstL 2 ℂ _ _).continuous)
 
+/-- The forward trial space, realized as the subspace satisfying the derivative compatibility
+conditions. -/
 abbrev ForwardTrialSpace (m₀ : ℝ≥0) (k : ℝ) := ↥(forwardTrialSubmodule m₀ k)
 
+/-- The normed additive group structure on `ForwardTrialSpace m₀ k`. -/
 instance (priority := 4000) forwardTrialNorm (m₀ : ℝ≥0) (k : ℝ) :
     NormedAddCommGroup (ForwardTrialSpace m₀ k) :=
   (forwardTrialSubmodule m₀ k).normedAddCommGroup
 
+/-- The seminormed additive group structure on `ForwardTrialSpace m₀ k`. -/
 instance (priority := 4000) forwardTrialSeminorm (m₀ : ℝ≥0) (k : ℝ) :
     SeminormedAddCommGroup (ForwardTrialSpace m₀ k) :=
   (forwardTrialSubmodule m₀ k).seminormedAddCommGroup
 
+/-- The inner product space structure over `ℝ` on `ForwardTrialSpace m₀ k`. -/
 instance (priority := 4000) forwardTrialInner (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (ForwardTrialSpace m₀ k) :=
   Submodule.innerProductSpace (forwardTrialSubmodule m₀ k)
 
+/-- The normed vector space structure over `ℝ` on `ForwardTrialSpace m₀ k`. -/
 instance (priority := 4000) forwardTrialScalar (m₀ : ℝ≥0) (k : ℝ) :
     NormedSpace ℝ (ForwardTrialSpace m₀ k) :=
   (forwardTrialInner m₀ k).toNormedSpace
 
+/-- `ForwardTrialSpace m₀ k` is complete. -/
 instance (m₀ : ℝ≥0) (k : ℝ) : CompleteSpace (ForwardTrialSpace m₀ k) :=
   (isClosed_forwardTrialSubmodule m₀ k).completeSpace_coe
 
@@ -124,6 +142,8 @@ theorem norm_sq_forwardTrialSpace {m₀ : ℝ≥0} {k : ℝ} (u : ForwardTrialSp
 
 set_option maxHeartbeats 525000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `forwardExtraFourier m₀ k ij i n u.val` equals `SpatialDerivative.symbol (some (.inl i)) n •
+forwardBaseFourier m₀ k ij n u.val`. -/
 theorem forwardExtraFourier_eq {m₀ : ℝ≥0} {k : ℝ} (u : ForwardTrialSpace m₀ k)
     (ij : SecondIndex) (i : Fin 3) (n : Modes) :
     forwardExtraFourier m₀ k ij i n u.val =
@@ -135,6 +155,7 @@ theorem forwardExtraFourier_eq {m₀ : ℝ≥0} {k : ℝ} (u : ForwardTrialSpace
 
 set_option maxHeartbeats 675000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `forwardTrialToViscous m₀ k` is injective. -/
 theorem forwardTrialToViscous_injective (m₀ : ℝ≥0) (k : ℝ) :
     Function.Injective (forwardTrialToViscous m₀ k) := by
   intro u v huv
@@ -169,6 +190,7 @@ def forwardFiniteFieldAmbient {m₀ : ℝ≥0} {k : ℝ} (A : Finset Modes)
 
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `forwardFiniteFieldAmbient (m₀ := m₀) (k := k) A` is continuous. -/
 theorem continuous_forwardFiniteFieldAmbient {m₀ : ℝ≥0} {k : ℝ} (A : Finset Modes) :
     Continuous (forwardFiniteFieldAmbient (m₀ := m₀) (k := k) A) := by
   let w := k + 3 * m₀ - m₀ * 2

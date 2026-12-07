@@ -10,11 +10,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
+/-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
+/-- Local notation for `fun i : Fin 3 => (Pi.single (Sum.inl i) 1 : A)`. -/
 local notation "X" => fun i : Fin 3 => (Pi.single (Sum.inl i) 1 : A)
+/-- Local notation for `fun i : Fin 3 => (Pi.single (Sum.inr i) 1 : A)`. -/
 local notation "B" => fun i : Fin 3 => (Pi.single (Sum.inr i) 1 : A)
+/-- The polynomial bracket weight on three-dimensional velocity space. -/
 local notation "w" => ContinuousWeight.bracketRpow (Vel 3)
 
+/-- `fderiv ℝ (fun z : Phase => bracket z.2 ^ p) z (phaseDirection (Sum.inl i))` vanishes. -/
 private theorem fderiv_bracket_phaseDirection_spatial (p : ℝ) (z : Phase) (i : Fin 3) :
     fderiv ℝ (fun z : Phase => bracket z.2 ^ p) z (phaseDirection (Sum.inl i)) = 0 := by
   let L : Phase →L[ℝ] Vel 3 := ContinuousLinearMap.snd ℝ _ _

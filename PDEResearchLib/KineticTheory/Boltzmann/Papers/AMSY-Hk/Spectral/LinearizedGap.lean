@@ -39,20 +39,25 @@ namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
 
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-! ### Real and imaginary parts of the collision difference -/
 
+/-- `(collisionDifference g x).re` equals `linearizedDifference (fun v => (g v).re) x`. -/
 theorem re_collisionDifference (g : Vel d → ℂ) (x : Z) :
     (collisionDifference g x).re = linearizedDifference (fun v => (g v).re) x := by
   simp only [collisionDifference, pairDifference, linearizedDifference, perturbationTest,
     collisionPair, Prod.swap, sub_re, add_re, re_ofReal_mul]
 
+/-- `(collisionDifference g x).im` equals `linearizedDifference (fun v => (g v).im) x`. -/
 theorem im_collisionDifference (g : Vel d → ℂ) (x : Z) :
     (collisionDifference g x).im = linearizedDifference (fun v => (g v).im) x := by
   simp only [collisionDifference, pairDifference, linearizedDifference, perturbationTest,
     collisionPair, Prod.swap, sub_im, add_im, im_ofReal_mul]
 
+/-- `‖collisionDifference g x‖ₑ ^ 2` equals `ENNReal.ofReal (linearizedDifference (fun v => (g
+v).re) x ^ 2) + ENNReal.ofReal (linearizedDifference (fun v => (g v).im) x ^ 2)`. -/
 theorem enorm_collisionDifference_sq (g : Vel d → ℂ) (x : Z) :
     ‖collisionDifference g x‖ₑ ^ 2 =
       ENNReal.ofReal (linearizedDifference (fun v => (g v).re) x ^ 2) +
@@ -79,6 +84,7 @@ theorem complexDirichletForm_eq (K : CollisionKernel d) {g : Vel d → ℂ} (hg 
   simp_rw [enorm_collisionDifference_sq]
   rw [lintegral_add_left hm, mul_add]
 
+/-- `complexDirichletForm K g` equals `complexDirichletForm K h`. -/
 theorem complexDirichletForm_congr_ae (K : CollisionKernel d) {g h : Vel d → ℂ}
     (he : g =ᵐ[volume] h) : complexDirichletForm K g = complexDirichletForm K h := by
   unfold complexDirichletForm
@@ -90,6 +96,9 @@ theorem complexDirichletForm_congr_ae (K : CollisionKernel d) {g h : Vel d → �
 
 /-! ### The microscopic part pointwise -/
 
+/-- For almost every `v` with respect to `volume`, `‖((g - macroProjL2 g : GaussianVelocitySpace
+d) : Vel d → ℂ) v‖ₑ ^ 2` equals `ENNReal.ofReal (((g v).re - macroProj 0 1 (fun w => (g w).re) v)
+^ 2) + ENNReal.ofReal (((g v).im - macroProj 0 1 (fun w => (g w).im) v) ^ 2)`. -/
 private theorem enorm_sub_macroProjL2_sq (g : GaussianVelocitySpace d) :
     ∀ᵐ v ∂volume, ‖((g - macroProjL2 g : GaussianVelocitySpace d) : Vel d → ℂ) v‖ₑ ^ 2 =
       ENNReal.ofReal (((g v).re - macroProj 0 1 (fun w => (g w).re) v) ^ 2) +
@@ -100,6 +109,7 @@ private theorem enorm_sub_macroProjL2_sq (g : GaussianVelocitySpace d) :
   simp only [sub_re, add_re, ofReal_re, mul_re, I_re, I_im, ofReal_im, sub_im, add_im, mul_im]
   ring_nf
 
+/-- `macroProj 0 1 f` equals `macroProj 0 1 g`. -/
 private theorem macroProj_congr_ae {f g : Vel d → ℝ} (h : f =ᵐ[volume] g) :
     macroProj 0 1 f = macroProj 0 1 g := by
   funext v
@@ -246,6 +256,7 @@ theorem exists_weighted_spectralGap {K : CollisionKernel 3} {γ s a c : ℝ}
 
 /-! ### The null space -/
 
+/-- If `0 < d`, then `linearizedDifference (macroBasis 0 1 i) x` vanishes. -/
 private theorem linearizedDifference_macroBasis (hd : 0 < d) (i : HydroIdx d) (x : Z) :
     linearizedDifference (macroBasis 0 1 i) x = 0 := by
   rw [← macroProj_macroBasis one_pos hd i]

@@ -11,10 +11,15 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : V => Real.sqrt (M v)
+/-- The fourth root of the standard Maxwellian. -/
 local notation "q₄" => fun v : V => Real.sqrt (Real.sqrt (M v))
 
 /-- Replace the kinetic factor by a pure power while preserving the angular kernel. -/

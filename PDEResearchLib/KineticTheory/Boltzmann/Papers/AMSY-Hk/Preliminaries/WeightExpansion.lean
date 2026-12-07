@@ -10,6 +10,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `z ∈ uIcc a b`, then the norm of `z - a` is bounded above by the norm of `b - a`. -/
 private theorem norm_sub_left_le_of_mem_uIcc {a b z : ℝ} (hz : z ∈ uIcc a b) :
     ‖z - a‖ ≤ ‖b - a‖ := by
   rw [Real.norm_eq_abs, Real.norm_eq_abs]
@@ -75,6 +76,8 @@ theorem abs_postVel_weight_taylor_le {d : ℕ} (v w σ : Vel d) (hσ : ‖σ‖ 
     linarith only [bracket_sq_postVel v w σ hσ]
   simpa only [hD] using abs_rpow_sub_sub_linear_le ha hb hp
 
+/-- Assume `0 ≤ a`, `0 ≤ b`, and `1 ≤ p`. Then the absolute value of `b ^ p - a ^ p` is bounded
+above by `p * (max a b) ^ (p - 1) * |b - a|`. -/
 private theorem abs_rpow_sub_le {a b p : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hp : 1 ≤ p) :
     |b ^ p - a ^ p| ≤ p * (max a b) ^ (p - 1) * |b - a| := by
   have hderiv (x : ℝ) : HasDerivAt (fun t : ℝ => t ^ p) (p * x ^ (p - 1)) x := by

@@ -16,12 +16,21 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "Jᵣ" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
 
+/-- If `0 ≤ s`, then `WeightedBesselPotentialSpace.inclusion ℂ hs
+(WeightedBesselPotentialSpace.ofSchwartz g : H s w 2)` equals
+`WeightedBesselPotentialSpace.ofSchwartz g`. -/
 private theorem inclusion_schwartz {s w : ℝ} (hs : 0 ≤ s) (g : 𝓢(V, ℂ)) :
     WeightedBesselPotentialSpace.inclusion ℂ hs
       (WeightedBesselPotentialSpace.ofSchwartz g : H s w 2) =
@@ -80,18 +89,25 @@ theorem continuousForm_eq_weakCollision_on_adjoint_tests {K : CollisionKernel 3}
   rw [← he]
   exact hB hG (memLp_moment_schwartz f)
 
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "N[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 
+/-- Complex Schwartz functions on `V`. -/
 local notation "Sℂ" => 𝓢(V, ℂ)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
 
 /-- A finite spatial Fourier sum with Schwartz velocity coefficients. -/
 def finiteSchwartzField (A : Finset Λ) (F : Λ → Sℂ) (x : Position) : Sℂ :=
   ∑ n ∈ A, UnitAddTorus.mFourier n x • F n
 
+/-- On finite Schwartz Fourier sums the weighted collision test expands as a sum of the velocity
+pairings times the corresponding torus characters. -/
 private theorem weightedCollisionFourierTest_finiteSchwartzField {K : CollisionKernel 3}
     {s γ w : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hw : 0 ≤ w)
@@ -129,6 +145,7 @@ theorem integral_weightedCollisionFourierTest_finiteSchwartzField {K : Collision
   exact integral_finset_sum_mFourier_triple A B D
     (fun n m j => weightedCollisionFourierTest K w (F n) (G m) (P j))
 
+/-- If `∀ v, (f v).im = 0`, then `cS (f.postcompCLM Complex.reCLM)` equals `f`. -/
 private theorem ofReal_postcomp_re_of_real (f : Sℂ) (hf : ∀ v, (f v).im = 0) :
     cS (f.postcompCLM Complex.reCLM) = f := by
   ext v
@@ -163,6 +180,8 @@ theorem integral_weakCollision_finiteSchwartzField {K : CollisionKernel 3}
     ofReal_postcomp_re_of_real _ (hH x)
   rw [← heF, ← heG, ← heH, weightedCollisionFourierTest_ofReal hK hfwd hs₀ hs hγ hw hkin]
 
+/-- `(WeightedBesselPotentialSpace.ofSchwartz (c • f) : H s w 2)` equals `c •
+WeightedBesselPotentialSpace.ofSchwartz f`. -/
 private theorem ofSchwartz_smul_complex {s w : ℝ} (c : ℂ) (f : Sℂ) :
     (WeightedBesselPotentialSpace.ofSchwartz (c • f) : H s w 2) =
       c • WeightedBesselPotentialSpace.ofSchwartz f := by
@@ -228,6 +247,7 @@ theorem fourierCoeff_adjoint_collision_firstSlot {K : CollisionKernel 3}
   rw [← A.integral_comp_comm hi]
   simp only [map_smul, smul_eq_mul]
 
+/-- The adjoint collision pairing transfers the indicated Fourier shift between Schwartz slots. -/
 theorem adjoint_collision_shift_smooth_slots {K : CollisionKernel 3}
     {s γ σ τ d e f₀ w : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hw : 0 ≤ w)
@@ -294,6 +314,8 @@ theorem integral_adjoint_collision_mode_pair {K : CollisionKernel 3}
   simp_rw [he]
   exact fourierCoeff_adjoint_collision_firstSlot hK hfwd hs₀ hs hγ hw hkin f h R hR F (m - n)
 
+/-- `(WeightedBesselPotentialSpace.ofSchwartz (∑ n ∈ A, f n) : H s w 2)` expands as the sum `∑ n ∈
+A, WeightedBesselPotentialSpace.ofSchwartz (f n)`. -/
 private theorem ofSchwartz_finset_sum {s w : ℝ} {ι : Type*} (A : Finset ι) (f : ι → Sℂ) :
     (WeightedBesselPotentialSpace.ofSchwartz (∑ n ∈ A, f n) : H s w 2) =
       ∑ n ∈ A, WeightedBesselPotentialSpace.ofSchwartz (f n) := by
@@ -512,6 +534,8 @@ theorem adjoint_collision_mode_pair_leibniz {K : CollisionKernel 3}
           (starRingEnd ℂ) (a.symbol (p + n)) * R u := by nth_rw 1 [ha]
     _ = _ := by ring
 
+/-- `(⇑(∑ n ∈ D, UnitAddTorus.mFourierModeLp n (u n))) =ᵐ[volume] fun x : Position => ∑ n` belongs
+to `D, UnitAddTorus.mFourier n x • u n`. -/
 private theorem coeFn_sum_mFourierModeLp {s w : ℝ} (D : Finset Λ) (u : Λ → H s w 2) :
     (⇑(∑ n ∈ D, UnitAddTorus.mFourierModeLp n (u n))) =ᵐ[volume]
       fun x : Position => ∑ n ∈ D, UnitAddTorus.mFourier n x • u n := by
@@ -619,6 +643,8 @@ theorem integral_adjoint_collision_form_eq_weak {K : CollisionKernel 3}
   exact continuousForm_eq_weakCollision_on_adjoint_tests hK hk hs hγ.le hγ₁ hkin
     hσ hd (z x) (φ x) R hR ⟨F x, hFx⟩
 
+/-- The adjoint test on a conjugate Schwartz function splits into evaluations on its real and
+imaginary parts with opposite imaginary sign. -/
 private theorem weighted_adjoint_test_eq_real_imag (w : ℝ) (h : Sℂ) :
     let φ (p : S) := cS (weightedSchwartzCLM w (weightedSchwartzCLM w p))
     SchwartzMap.smulLeftCLM ℂ (bracketWeight (2 * w)) (SchwartzMap.conjCLM h) =

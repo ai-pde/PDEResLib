@@ -10,6 +10,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- If `0 ≤ u` and `0 ≤ v`, then the absolute value of `Real.exp (-u) - Real.exp (-v)` is bounded
+above by the absolute value of `u - v`. -/
 private theorem abs_exp_neg_sub_le {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
     |Real.exp (-u) - Real.exp (-v)| ≤ |u - v| := by
   wlog huv : u ≤ v generalizing u v

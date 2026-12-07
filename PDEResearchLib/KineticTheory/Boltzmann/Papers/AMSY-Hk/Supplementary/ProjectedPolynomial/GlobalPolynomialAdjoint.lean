@@ -15,7 +15,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
 
 set_option synthInstance.maxHeartbeats 150000 in
@@ -74,6 +76,7 @@ theorem exists_polynomialAdjointCorrection_riesz {K : CollisionKernel 3}
   rw [hL, (hQ (E u)).2]
   rfl
 
+/-- Adjoint test images are closed under addition. -/
 private theorem add_adjoint_test_images {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {ν : Measure ℝ} {T : ℝ}
     {a b : AdjointSeparatedTest T → ℝ → H → ℝ}
@@ -302,6 +305,8 @@ theorem polynomialAdjoint_energy_derivative_le
 
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `WeightedJet.realSubmodule 1 m₀ (k + 3 * m₀)`.
+-/
 local instance (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ (WeightedJet.realSubmodule 1 m₀ (k + 3 * m₀)) :=
   WeightedJet.realSubmoduleInnerProductSpace 1 m₀ (k + 3 * m₀)
@@ -309,6 +314,8 @@ local instance (m₀ : ℝ≥0) (k : ℝ) :
 set_option maxHeartbeats 900000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The time derivative of the polynomial adjoint energy is bounded by a multiple of the energy
+and the viscous residual pairing. -/
 private theorem polynomialAdjoint_derivative_le_inner
     {K : CollisionKernel 3} {s γ k T κ lam δ α β A D : ℝ} {m₀ B : ℝ≥0}
     (hK : NonCutoff.HasAngularTailBound K s B) (hk : Measurable K.kin)

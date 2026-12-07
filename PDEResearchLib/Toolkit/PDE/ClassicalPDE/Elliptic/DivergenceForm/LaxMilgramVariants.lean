@@ -98,6 +98,7 @@ theorem IsWeakSolutionDual.unique_of_isCoercive (P : ParabolicCoeffs d) {M : ℝ
 /-- No drift term: `b ≡ 0`. -/
 def IsDriftFree (P : ParabolicCoeffs d) : Prop := ∀ i x, P.b i x = 0
 
+/-- If `P` has only a second-order part, then `P` has vanishing drift. -/
 theorem IsSecondOrderOnly.isDriftFree {P : ParabolicCoeffs d} (h : IsSecondOrderOnly P) :
     IsDriftFree P := h.1
 
@@ -113,10 +114,14 @@ noncomputable def driftFreeCoeffs (a : Fin d → Fin d → EuclideanSpace ℝ (F
   bMeasurable _ := measurable_const
   cMeasurable := hc
 
+/-- If `∀ i j, Measurable (a i j)` and `c` is measurable, then `driftFreeCoeffs a ha c hc` has
+vanishing drift. -/
 theorem driftFreeCoeffs_isDriftFree (a : Fin d → Fin d → EuclideanSpace ℝ (Fin d) → ℝ)
     (ha : ∀ i j, Measurable (a i j)) (c : EuclideanSpace ℝ (Fin d) → ℝ) (hc : Measurable c) :
     IsDriftFree (driftFreeCoeffs a ha c hc) := fun _ _ => rfl
 
+/-- Uniformly bounded measurable principal coefficients and potential give bounded drift-free
+coefficients. -/
 theorem driftFreeCoeffs_isBounded (a : Fin d → Fin d → EuclideanSpace ℝ (Fin d) → ℝ)
     (ha : ∀ i j, Measurable (a i j)) (c : EuclideanSpace ℝ (Fin d) → ℝ) (hc : Measurable c)
     {Ma Mc : ℝ} (hMa : ∀ i j x, |a i j x| ≤ Ma) (hMc : ∀ x, |c x| ≤ Mc) :
@@ -152,6 +157,7 @@ noncomputable def laplaceDriftCoeffs (b : Fin d → EuclideanSpace ℝ (Fin d) �
   bMeasurable := hb
   cMeasurable := measurable_const
 
+/-- A bounded measurable drift gives bounded coefficients for the Laplacian with drift. -/
 theorem laplaceDriftCoeffs_isBounded (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ)
     (hb : ∀ i, Measurable (b i)) {Mb : ℝ} (hMb : ∀ i x, |b i x| ≤ Mb) :
     (laplaceDriftCoeffs b hb).IsBounded (max 1 Mb) := by
@@ -172,6 +178,7 @@ theorem sum_delta_mul (ξ η : Fin d → ℝ) :
   simp_rw [h]
   exact (Finset.sum_ite_eq Finset.univ i fun j => ξ i * η j).trans (if_pos (Finset.mem_univ i))
 
+/-- Adding a drift to the Laplacian preserves uniform parabolicity. -/
 theorem laplaceDriftCoeffs_isUniformlyParabolic (b : Fin d → EuclideanSpace ℝ (Fin d) → ℝ)
     (hb : ∀ i, Measurable (b i)) :
     (laplaceDriftCoeffs b hb).IsUniformlyParabolic Ω 1 := by
@@ -212,6 +219,7 @@ theorem parabilinform_symm (P : ParabolicCoeffs d) (hsymm : P.IsSymmetric) (hb :
 
 /-! ### The `L²` pairing of two `H¹₀` functions -/
 
+/-- `inner ℝ u.1.toLp v.1.toLp` is the integral `∫ x in Ω, u.1 x * v.1 x`. -/
 theorem inner_toLp_eq_integral (u v : H1Zero volume Ω ℝ) :
     inner ℝ u.1.toLp v.1.toLp = ∫ x in Ω, u.1 x * v.1 x := by
   rw [L2.inner_def]
@@ -304,6 +312,8 @@ noncomputable def _root_.ParabolicCoeffs.shift (P : ParabolicCoeffs d) (lam : �
   bMeasurable := P.bMeasurable
   cMeasurable := P.cMeasurable.add_const lam
 
+/-- Shifting the zeroth-order coefficient preserves boundedness with the indicated enlarged
+constant. -/
 theorem shift_isBounded (P : ParabolicCoeffs d) (lam : ℝ) {M : ℝ} (hM : P.IsBounded M) :
     (P.shift lam).IsBounded (M + |lam|) := by
   obtain ⟨hMa, hMb, hMc⟩ := hM
@@ -312,6 +322,7 @@ theorem shift_isBounded (P : ParabolicCoeffs d) (lam : ℝ) {M : ℝ} (hM : P.Is
   show |P.c x + lam| ≤ M + |lam|
   exact (abs_add_le _ _).trans (add_le_add_left (hMc x) _)
 
+/-- Shifting the zeroth-order coefficient preserves the uniform parabolicity constant. -/
 theorem shift_isUniformlyParabolic (P : ParabolicCoeffs d) (lam : ℝ) {θ : ℝ}
     (hell : P.IsUniformlyParabolic Ω θ) : (P.shift lam).IsUniformlyParabolic Ω θ := hell
 

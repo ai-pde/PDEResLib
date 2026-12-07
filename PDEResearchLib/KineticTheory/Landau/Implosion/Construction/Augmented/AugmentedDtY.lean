@@ -25,6 +25,7 @@ open KineticTheory.Implosion
 open PDEResLib (bracket bracket_pos bracket_rpow_nonneg)
 open Background.FMAux
 
+/-- `bracket X ^ (η + 2 * (k : ℝ))` equals `bracket X ^ η * (bracket X ^ k) ^ 2`. -/
 theorem aug_rpow_split (X : Vel 3) (η : ℝ) (k : ℕ) :
     bracket X ^ (η + 2 * (k : ℝ)) = bracket X ^ η * (bracket X ^ k) ^ 2 := by
   have h2 : (2 * (k : ℝ)) = ((k * 2 : ℕ) : ℝ) := by push_cast; ring
@@ -130,6 +131,7 @@ theorem aug_abs_dXL_le {c : Vel 3 → ℝ} (hc : ContDiff ℝ ∞ c) (l : List (
 def augLα (α : MI) : List (List (Fin 3) × List (Fin 3)) :=
   (PhaseCalc.lX α, ([] : List (Fin 3))) :: PhaseCalc.partsNR (PhaseCalc.lX α)
 
+/-- For every `q ∈ augLα α`, `q.1.length + (PhaseCalc.cnt q.2).abs` equals `α.abs`. -/
 theorem augLα_spec (α : MI) : ∀ q ∈ augLα α, q.1.length + (PhaseCalc.cnt q.2).abs = α.abs := by
   intro q hq
   rcases List.mem_cons.1 hq with rfl | hp

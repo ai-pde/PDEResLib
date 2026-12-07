@@ -25,7 +25,9 @@ namespace EuclideanBallCutoff
 
 variable {n : ℕ}
 
+/-- The real Euclidean space of dimension `n`. -/
 local notation "E" => EuclideanSpace ℝ (Fin n)
+/-- The smooth transition function from zero to one. -/
 local notation "H" => Real.smoothTransition
 
 /-- The argument `g(x) = (9 − 4‖x − x₀‖²/R²)/5` of the cutoff. -/
@@ -37,12 +39,15 @@ noncomputable def cutoff (x₀ : E) (R : ℝ) (x : E) : ℝ :=
   toolkit_formula% (_root_.Library.EuclideanBallCutoff.cutoff x₀ R x) presenting (
     H (arg x₀ R x))
 
+/-- `cutoff x₀ R` is smooth. -/
 theorem contDiff_cutoff (x₀ : E) (R : ℝ) : ContDiff ℝ ∞ (cutoff x₀ R) :=
   _root_.Library.EuclideanBallCutoff.contDiff_cutoff x₀ R
 
+/-- `cutoff x₀ R x` is nonnegative. -/
 theorem cutoff_nonneg (x₀ : E) (R : ℝ) (x : E) : 0 ≤ cutoff x₀ R x :=
   _root_.Library.EuclideanBallCutoff.cutoff_nonneg x₀ R x
 
+/-- `cutoff x₀ R x` is bounded above by `1`. -/
 theorem cutoff_le_one (x₀ : E) (R : ℝ) (x : E) : cutoff x₀ R x ≤ 1 :=
   _root_.Library.EuclideanBallCutoff.cutoff_le_one x₀ R x
 
@@ -56,14 +61,19 @@ theorem cutoff_eq_zero {x₀ : E} {R : ℝ} (hR : 0 < R) {x : E} (hx : 3 * R / 2
     cutoff x₀ R x = 0 :=
   _root_.Library.EuclideanBallCutoff.cutoff_eq_zero hR hx
 
+/-- If `0 < R`, then the support of `cutoff x₀ R` is contained in `Metric.closedBall x₀ (3 * R /
+2)`. -/
 theorem support_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     support (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) :=
   _root_.Library.EuclideanBallCutoff.support_cutoff_subset hR
 
+/-- If `0 < R`, then the topological support of `cutoff x₀ R` is contained in `Metric.closedBall
+x₀ (3 * R / 2)`. -/
 theorem tsupport_cutoff_subset {x₀ : E} {R : ℝ} (hR : 0 < R) :
     tsupport (cutoff x₀ R) ⊆ Metric.closedBall x₀ (3 * R / 2) :=
   _root_.Library.EuclideanBallCutoff.tsupport_cutoff_subset hR
 
+/-- If `0 < R`, then `cutoff x₀ R` has compact support. -/
 theorem hasCompactSupport_cutoff {x₀ : E} {R : ℝ} (hR : 0 < R) :
     HasCompactSupport (cutoff x₀ R) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall x₀ _)

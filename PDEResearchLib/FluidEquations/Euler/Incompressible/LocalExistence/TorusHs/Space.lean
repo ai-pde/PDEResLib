@@ -43,6 +43,7 @@ variable {d : Type*} [Fintype d] {s : ℝ}
 def ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) : Set (VectorField d 0) :=
   l2emb hs '' Metric.closedBall 0 R
 
+/-- If `(Fintype.card d : ℝ) / 2 + 1 < s`, then `ballL2 (d := d) hs R` is closed. -/
 theorem isClosed_ballL2 (hs : (Fintype.card d : ℝ) / 2 + 1 < s) (R : ℝ) :
     IsClosed (ballL2 (d := d) hs R) := by
   have h0 : (0 : ℝ) ≤ s := by linarith [one_le_of_half_card_add_one_lt hs]

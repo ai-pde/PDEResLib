@@ -54,21 +54,28 @@ namespace HasGenAt
 variable {T}
 
 omit [IsScalarTower ℝ 𝕜 X] in
+/-- If the infinitesimal generator takes `x` to `y` and the infinitesimal generator takes `x` to
+`y'`, then `y` equals `y'`. -/
 theorem unique {x y y' : X} (h : T.HasGenAt x y) (h' : T.HasGenAt x y') : y = y' :=
   tendsto_nhds_unique h h'
 
 omit [IsScalarTower ℝ 𝕜 X] in
+/-- The infinitesimal generator takes `0` to `0`. -/
 theorem zero : T.HasGenAt 0 0 := by
   have : (fun h : ℝ => h⁻¹ • (T h 0 - 0)) = fun _ => 0 := by funext h; simp
   unfold HasGenAt; rw [this]; exact tendsto_const_nhds
 
 omit [IsScalarTower ℝ 𝕜 X] in
+/-- If the infinitesimal generator takes `x` to `y` and the infinitesimal generator takes `x'` to
+`y'`, then the infinitesimal generator takes `x + x'` to `y + y'`. -/
 theorem add {x y x' y' : X} (h : T.HasGenAt x y) (h' : T.HasGenAt x' y') :
     T.HasGenAt (x + x') (y + y') := by
   refine (Filter.Tendsto.add h h').congr fun r => ?_
   simp only [_root_.map_add, smul_sub, smul_add]
   abel
 
+/-- If the infinitesimal generator takes `x` to `y`, then the infinitesimal generator takes `c •
+x` to `c • y`. -/
 theorem smul {x y : X} (c : 𝕜) (h : T.HasGenAt x y) : T.HasGenAt (c • x) (c • y) := by
   refine (h.const_smul c).congr fun r => ?_
   simp only [_root_.map_smul, smul_sub, smul_comm r⁻¹ c]
@@ -82,6 +89,8 @@ def generatorDomain : Submodule 𝕜 X where
   add_mem' := fun ⟨y, hy⟩ ⟨y', hy'⟩ => ⟨y + y', hy.add hy'⟩
   smul_mem' := fun c _ ⟨y, hy⟩ => ⟨c • y, hy.smul c⟩
 
+/-- If `x ∈ T.generatorDomain`, then the infinitesimal generator takes `x` to `limUnder (𝓝[>] (0 :
+ℝ)) (fun h : ℝ => h⁻¹ • (T h x - x))`. -/
 private theorem hasGenAt_limUnder {x : X} (hx : x ∈ T.generatorDomain) :
     T.HasGenAt x (limUnder (𝓝[>] (0 : ℝ)) (fun h : ℝ => h⁻¹ • (T h x - x))) :=
   tendsto_nhds_limUnder hx
@@ -97,16 +106,23 @@ def generator : X →ₗ.[𝕜] X where
       map_smul' := fun c x =>
         ((hasGenAt_limUnder T (c • x).2).unique ((hasGenAt_limUnder T x.2).smul c)) }
 
+/-- `T.generator.domain` equals `T.generatorDomain`. -/
 @[simp] theorem generator_domain : T.generator.domain = T.generatorDomain := rfl
 
+/-- `x` belongs to `T.generator.domain` if and only if there exists `y` such that the
+infinitesimal generator takes `x` to `y`. -/
 theorem mem_domain_iff {x : X} : x ∈ T.generator.domain ↔ ∃ y, T.HasGenAt x y := Iff.rfl
 
+/-- If the infinitesimal generator takes `x` to `y`, then `x` belongs to `T.generator.domain`. -/
 theorem mem_domain_of_hasGenAt {x y : X} (h : T.HasGenAt x y) : x ∈ T.generator.domain :=
   ⟨y, h⟩
 
+/-- The infinitesimal generator takes `x` to `T.generator x`. -/
 theorem hasGenAt_generator (x : T.generator.domain) : T.HasGenAt x (T.generator x) :=
   hasGenAt_limUnder T x.2
 
+/-- If `x ∈ T.generator.domain` and the infinitesimal generator takes `x` to `y`, then
+`T.generator ⟨x, hx⟩` equals `y`. -/
 theorem generator_eq_of_hasGenAt {x y : X} (hx : x ∈ T.generator.domain) (h : T.HasGenAt x y) :
     T.generator ⟨x, hx⟩ = y :=
   (T.hasGenAt_generator ⟨x, hx⟩).unique h
@@ -122,6 +138,7 @@ theorem HasGenAt.apply {x y : X} (h : T.HasGenAt x y) {t : ℝ} (ht : 0 ≤ t) :
   rw [ContinuousLinearMap.map_smul_of_tower, _root_.map_sub, ← map_add_apply T ht hr',
     ← map_add_apply T hr' ht, add_comm t r]
 
+/-- If `x ∈ T.generator.domain` and `0 ≤ t`, then `T t x` belongs to `T.generator.domain`. -/
 theorem apply_mem_domain {x : X} (hx : x ∈ T.generator.domain) {t : ℝ} (ht : 0 ≤ t) :
     T t x ∈ T.generator.domain :=
   let ⟨y, hy⟩ := hx
@@ -149,6 +166,8 @@ theorem hasDerivWithinAt_Ioi_apply {x y : X} (h : T.HasGenAt x y) {t : ℝ} (ht 
   exact h1.symm
 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
+/-- If `0 ≤ a` and `0 ≤ b`, then the map `fun s => T s x` is integrable between `a` and `b` with
+respect to `volume`. -/
 theorem intervalIntegrable_apply {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (x : X) :
     IntervalIntegrable (fun s => T s x) volume a b :=
   ((T.continuousOn_apply x).mono fun _ hs => (le_min ha hb).trans hs.1).intervalIntegrable
@@ -182,6 +201,7 @@ private theorem hasDerivWithinAt_Iio_apply {x y : X} (h : T.HasGenAt x y) {t : �
     show s - t = -(t - s) by ring, inv_neg, neg_smul, smul_sub, smul_sub]
   abel
 
+/-- If `0 < t`, then the derivative of `fun s => T s x` at `t` is `T t (T.generator x)`. -/
 theorem hasDerivAt_apply (x : T.generator.domain) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun s => T s x) (T t (T.generator x)) t := by
   have hr := T.hasDerivWithinAt_Ioi_apply (T.hasGenAt_generator x) ht.le
@@ -200,6 +220,7 @@ theorem hasDerivWithinAt_apply (x : T.generator.domain) {t : ℝ} (ht : 0 ≤ t)
     rwa [hasDerivWithinAt_Ioi_iff_Ici] at this
   · exact (T.hasDerivAt_apply x hpos).hasDerivWithinAt
 
+/-- If `0 ≤ t`, then `T t x - x` is the integral `∫ s in (0 : ℝ)..t, T s (T.generator x)`. -/
 theorem sub_eq_integral (x : T.generator.domain) {t : ℝ} (ht : 0 ≤ t) :
     T t x - x = ∫ s in (0 : ℝ)..t, T s (T.generator x) := by
   have := intervalIntegral.integral_eq_sub_of_hasDeriv_right (f := fun s => T s x)
@@ -231,6 +252,8 @@ private theorem tendsto_avg (x : X) {t : ℝ} (ht : 0 ≤ t) :
   simp [slope_def_module, intervalIntegral.integral_same]
 
 omit [IsScalarTower ℝ 𝕜 X] in
+/-- If `0 ≤ t`, then the infinitesimal generator takes `(∫ s in (0 : ℝ)..t, T s x)` to `T t x -
+x`. -/
 private theorem hasGenAt_integral (x : X) {t : ℝ} (ht : 0 ≤ t) :
     T.HasGenAt (∫ s in (0 : ℝ)..t, T s x) (T t x - x) := by
   have h1 := T.tendsto_avg x ht
@@ -263,10 +286,13 @@ private theorem hasGenAt_integral (x : X) {t : ℝ} (ht : 0 ≤ t) :
     rw [← hadj2]; abel
   rw [e1, e2]; abel
 
+/-- If `0 ≤ t`, then `(∫ s in (0 : ℝ)..t, T s x)` belongs to `T.generator.domain`. -/
 theorem integral_mem_domain (x : X) {t : ℝ} (ht : 0 ≤ t) :
     (∫ s in (0 : ℝ)..t, T s x) ∈ T.generator.domain :=
   T.mem_domain_of_hasGenAt (T.hasGenAt_integral x ht)
 
+/-- If `0 ≤ t`, then `T.generator ⟨∫ s in (0 : ℝ)..t, T s x, T.integral_mem_domain x ht⟩` equals
+`T t x - x`. -/
 theorem generator_integral (x : X) {t : ℝ} (ht : 0 ≤ t) :
     T.generator ⟨∫ s in (0 : ℝ)..t, T s x, T.integral_mem_domain x ht⟩ = T t x - x :=
   T.generator_eq_of_hasGenAt _ (T.hasGenAt_integral x ht)

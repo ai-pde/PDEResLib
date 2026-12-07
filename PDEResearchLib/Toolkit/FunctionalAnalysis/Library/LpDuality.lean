@@ -39,19 +39,24 @@ variable {α : Type*}
 /-- The bounded test function `sign(g) · (min |g| N)^t` (with `sign(g) = g/|g|`, `0` at `g = 0`). -/
 def dualTest (g : α → ℝ) (t N : ℝ) (x : α) : ℝ := (g x / |g x|) * (min |g x| N) ^ t
 
+/-- If `g` is measurable, then `dualTest g t N` is measurable. -/
 theorem measurable_dualTest [MeasurableSpace α] {g : α → ℝ} (hg : Measurable g) (t N : ℝ) :
     Measurable (dualTest g t N) :=
   (hg.div (continuous_abs.measurable.comp hg)).mul
     (((continuous_abs.measurable.comp hg).min measurable_const).pow_const t)
 
+/-- `abs (a / abs a)` is bounded above by `1`. -/
 theorem abs_div_abs_le_one (a : ℝ) : abs (a / abs a) ≤ 1 := by
   rcases eq_or_ne a 0 with h | h
   · simp [h]
   · rw [abs_div, abs_abs, div_self (abs_ne_zero.mpr h)]
 
+/-- If `0 ≤ N`, then `min |g x| N` is nonnegative. -/
 theorem trunc_nonneg (g : α → ℝ) {N : ℝ} (hN : 0 ≤ N) (x : α) : 0 ≤ min |g x| N :=
   le_min (abs_nonneg _) hN
 
+/-- If `0 ≤ N`, then the absolute value of `dualTest g t N x` is bounded above by `(min |g x| N) ^
+t`. -/
 theorem abs_dualTest_le_trunc_rpow (g : α → ℝ) (t : ℝ) {N : ℝ} (hN : 0 ≤ N) (x : α) :
     |dualTest g t N x| ≤ (min |g x| N) ^ t := by
   unfold dualTest
@@ -61,6 +66,8 @@ theorem abs_dualTest_le_trunc_rpow (g : α → ℝ) (t : ℝ) {N : ℝ} (hN : 0 
     _ = (min |g x| N) ^ t := by
         rw [one_mul, abs_of_nonneg (Real.rpow_nonneg (trunc_nonneg g hN x) _)]
 
+/-- If `0 ≤ t` and `0 ≤ N`, then the absolute value of `dualTest g t N x` is bounded above by `N ^
+t`. -/
 theorem abs_dualTest_le (g : α → ℝ) {t N : ℝ} (ht : 0 ≤ t) (hN : 0 ≤ N) (x : α) :
     |dualTest g t N x| ≤ N ^ t :=
   (abs_dualTest_le_trunc_rpow g t hN x).trans
@@ -244,26 +251,36 @@ def indLp (μ : Measure α) [IsFiniteMeasure μ] (p : ℝ≥0∞) [Fact (1 ≤ p
     (hs : MeasurableSet s) : Lp ℝ p μ :=
   indicatorConstLp p hs (measure_ne_top μ s) (1 : ℝ)
 
+/-- If `s` is measurable, then the underlying function of `indLp μ p hs` agrees with `s.indicator
+fun _ => (1 : ℝ)` almost everywhere with respect to `μ`. -/
 theorem indLp_coeFn {s : Set α} (hs : MeasurableSet s) :
     ⇑(indLp μ p hs) =ᵐ[μ] s.indicator fun _ => (1 : ℝ) :=
   indicatorConstLp_coeFn
 
+/-- Assume `s = t`, `s` is measurable, and `t` is measurable. Then `indLp μ p hs` equals `indLp μ
+p ht`. -/
 theorem indLp_congr {s t : Set α} (h : s = t) (hs : MeasurableSet s) (ht : MeasurableSet t) :
     indLp μ p hs = indLp μ p ht := by
   subst h; rfl
 
+/-- Assume `p ≠ 0`, `p ≠ ⊤`, and `s` is measurable. Then the norm of `indLp μ p hs` equals `μ.real
+s ^ (1 / p.toReal)`. -/
 theorem norm_indLp (hp0 : p ≠ 0) (hpt : p ≠ ⊤) {s : Set α} (hs : MeasurableSet s) :
     ‖indLp μ p hs‖ = μ.real s ^ (1 / p.toReal) := by
   rw [indLp, norm_indicatorConstLp hp0 hpt, norm_one, one_mul]
 
+/-- `indLp μ p (MeasurableSet.empty : MeasurableSet (∅ : Set α))` vanishes. -/
 theorem indLp_empty : indLp μ p (MeasurableSet.empty : MeasurableSet (∅ : Set α)) = 0 := by
   rw [indLp, indicatorConstLp_empty]
 
+/-- Assume `s` is measurable, `t` is measurable, and `s` is disjoint from `t`. Then `indLp μ p
+(hs.union ht)` equals `indLp μ p hs + indLp μ p ht`. -/
 theorem indLp_union {s t : Set α} (hs : MeasurableSet s) (ht : MeasurableSet t)
     (hst : Disjoint s t) : indLp μ p (hs.union ht) = indLp μ p hs + indLp μ p ht := by
   unfold indLp
   rw [indicatorConstLp_disjoint_union hs ht (measure_ne_top μ s) (measure_ne_top μ t) hst]
 
+/-- If `s` is measurable and `μ s = 0`, then `indLp μ p hs` vanishes. -/
 theorem indLp_of_measure_eq_zero {s : Set α} (hs : MeasurableSet s) (h0 : μ s = 0) :
     indLp μ p hs = 0 := by
   apply Lp.ext
@@ -300,6 +317,7 @@ open scoped Classical in
 def functionalSetFun (s : Set α) : ℝ :=
   if hs : MeasurableSet s then Λ (indLp μ p hs) else 0
 
+/-- If `s` is measurable, then `functionalSetFun Λ s` equals `Λ (indLp μ p hs)`. -/
 theorem functionalSetFun_apply {s : Set α} (hs : MeasurableSet s) :
     functionalSetFun Λ s = Λ (indLp μ p hs) := by
   unfold functionalSetFun; rw [dif_pos hs]
@@ -416,10 +434,13 @@ def functionalMeasure : SignedMeasure α where
   not_measurable' := fun _ hi => by unfold functionalSetFun; rw [dif_neg hi]
   m_iUnion' := fun _ hf hd => functionalSetFun_hasSum Λ hpt _ hf hd
 
+/-- If `s` is measurable, then `functionalMeasure hpt Λ s` equals `Λ (indLp μ p hs)`. -/
 theorem functionalMeasure_apply {s : Set α} (hs : MeasurableSet s) :
     functionalMeasure hpt Λ s = Λ (indLp μ p hs) :=
   functionalSetFun_apply Λ hs
 
+/-- The functional's vector measure is absolutely continuous with respect to the vector measure
+induced by `μ`. -/
 theorem functionalMeasure_absolutelyContinuous :
     functionalMeasure hpt Λ ≪ᵥ μ.toENNRealVectorMeasure := by
   intro s hs
@@ -431,9 +452,11 @@ theorem functionalMeasure_absolutelyContinuous :
 /-- The representing function of `Λ`: the Radon–Nikodym derivative of `s ↦ Λ(1_s)`. -/
 def repFun : α → ℝ := (functionalMeasure hpt Λ).rnDeriv μ
 
+/-- `repFun hpt Λ` is measurable. -/
 theorem measurable_repFun : Measurable (repFun hpt Λ) :=
   SignedMeasure.measurable_rnDeriv _ _
 
+/-- `repFun hpt Λ` is integrable with respect to `μ`. -/
 theorem integrable_repFun : Integrable (repFun hpt Λ) μ :=
   SignedMeasure.integrable_rnDeriv _ _
 

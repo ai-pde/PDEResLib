@@ -16,9 +16,13 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 
 variable {d : ℕ}
+/-- An ordered pair of velocities. -/
 local notation "VPair" => Vel d × Vel d
+/-- Local notation for `VPair × sphere (0 : Vel d) 1`. -/
 local notation "Z" => VPair × sphere (0 : Vel d) 1
 
+/-- If `0 ≤ γ`, then `‖v - w‖ ^ γ` is bounded above by `(2 : ℝ) ^ γ * bracket v ^ γ * bracket w ^
+γ`. -/
 private theorem relativeRpow_le_mul_bracket {γ : ℝ} (hγ : 0 ≤ γ) (v w : Vel d) :
     ‖v - w‖ ^ γ ≤ (2 : ℝ) ^ γ * bracket v ^ γ * bracket w ^ γ := by
   have hv : bracket v ≤ bracket v * bracket w :=

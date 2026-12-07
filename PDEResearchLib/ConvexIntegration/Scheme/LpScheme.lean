@@ -39,9 +39,13 @@ namespace ClassicalDefect
 
 variable (s : ClassicalDefect ι)
 
+/-- `s.ρ` is smooth and periodic. -/
 theorem ρ_smooth : IsSmoothPeriodic s.ρ := s.sol.ρ_smooth
+/-- `s.u` is smooth and periodic. -/
 theorem u_smooth : IsSmoothPeriodic s.u := s.sol.u_smooth
+/-- `s.R` is smooth and periodic. -/
 theorem R_smooth : IsSmoothPeriodic s.R := s.sol.R_smooth
+/-- `fun t x => pd i (s.u t) x` is smooth and periodic. -/
 theorem pd_u_smooth (i : ι) : IsSmoothPeriodic fun t x => pd i (s.u t) x := s.u_smooth.pd i
 
 end ClassicalDefect
@@ -60,6 +64,7 @@ noncomputable def ClassicalDefect.w (s : ClassicalDefect ι) (t : ℝ) : W1pSpac
 
 variable [Fact (1 ≤ p)] [Fact (1 ≤ p')] [Fact (1 ≤ pt)]
 
+/-- `q` is nonzero. -/
 theorem ENNReal.ne_zero_of_fact_one_le {q : ℝ≥0∞} [Fact (1 ≤ q)] : q ≠ 0 :=
   (one_pos.trans_le (Fact.out : 1 ≤ q)).ne'
 
@@ -82,28 +87,42 @@ noncomputable def lpScheme {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' ≠
 
 variable {p p' pt}
 
+/-- Assume `0 < M`, `p ≠ ∞`, and `p' ≠ ∞`. Then `(lpScheme p p' pt hM hp hp').ρ s t` equals
+`s.ρ_smooth.toLp p t`. -/
 @[simp] theorem lpScheme_ρ {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' ≠ ∞)
     (s : ClassicalDefect ι) (t : ℝ) :
     (lpScheme p p' pt hM hp hp').ρ s t = s.ρ_smooth.toLp p t := rfl
 
+/-- Assume `0 < M`, `p ≠ ∞`, and `p' ≠ ∞`. Then `(lpScheme p p' pt hM hp hp').u s t` equals
+`s.u_smooth.toLp p' t`. -/
 @[simp] theorem lpScheme_u {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' ≠ ∞)
     (s : ClassicalDefect ι) (t : ℝ) :
     (lpScheme p p' pt hM hp hp').u s t = s.u_smooth.toLp p' t := rfl
 
+/-- Assume `0 < M`, `p ≠ ∞`, and `p' ≠ ∞`. Then `(lpScheme p p' pt hM hp hp').w s t` equals `s.w
+pt t`. -/
 @[simp] theorem lpScheme_w {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' ≠ ∞)
     (s : ClassicalDefect ι) (t : ℝ) :
     (lpScheme p p' pt hM hp hp').w s t = s.w pt t := rfl
 
+/-- Assume `0 < M`, `p ≠ ∞`, and `p' ≠ ∞`. Then `(lpScheme p p' pt hM hp hp').defect s t` equals
+`(eLpNorm (s.R t) 1 (vol ι)).toReal`. -/
 @[simp] theorem lpScheme_defect {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' ≠ ∞)
     (s : ClassicalDefect ι) (t : ℝ) :
     (lpScheme p p' pt hM hp hp').defect s t = (eLpNorm (s.R t) 1 (vol ι)).toReal := rfl
 
+/-- Assume `0 < M`, `p ≠ ∞`, and `p' ≠ ∞`. Then `(lpScheme (ι := ι) p p' pt hM hp hp').M` equals
+`M`. -/
 @[simp] theorem lpScheme_M {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' ≠ ∞) :
     (lpScheme (ι := ι) p p' pt hM hp hp').M = M := rfl
 
+/-- Assume `0 < M`, `p ≠ ∞`, and `p' ≠ ∞`. Then `(lpScheme (ι := ι) p p' pt hM hp hp').a` equals
+`p.toReal⁻¹`. -/
 @[simp] theorem lpScheme_a {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' ≠ ∞) :
     (lpScheme (ι := ι) p p' pt hM hp hp').a = p.toReal⁻¹ := rfl
 
+/-- Assume `0 < M`, `p ≠ ∞`, and `p' ≠ ∞`. Then `(lpScheme (ι := ι) p p' pt hM hp hp').b` equals
+`p'.toReal⁻¹`. -/
 @[simp] theorem lpScheme_b {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' ≠ ∞) :
     (lpScheme (ι := ι) p p' pt hM hp hp').b = p'.toReal⁻¹ := rfl
 

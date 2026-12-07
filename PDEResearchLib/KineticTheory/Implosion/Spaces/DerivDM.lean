@@ -29,6 +29,7 @@ namespace SpAux
 
 open FluidEquations.CompressibleEuler.Implosion (div3)
 
+/-- `muConst` is positive. -/
 theorem muConst_pos : 0 < muConst := by unfold muConst; positivity
 
 /-- `log M₁ = log K − 3 log C̄_s − (5/6) C̄_s⁻² |V − Ū|²`. -/
@@ -294,6 +295,7 @@ theorem coef_bounds_r (n : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ ∀ B', B.Sibling B' 
       _ = (L * SV) * w := by ring
       _ ≤ _ := by nlinarith
 
+/-- `B'.dM s` is jointly smooth. -/
 theorem sm_dM (B' : Background) (s : ℝ) : PhaseCalc.Sm (B'.dM s) := by
   have e : PhaseCalc.jt (B'.dM s) = fun p : Vel 3 × Vel 3 => 1 / 2 * (-3 * B'.errorC s p.1 +
       div3 B'.Ubar p.1 +
@@ -314,6 +316,7 @@ theorem sm_dM (B' : Background) (s : ℝ) : PhaseCalc.Sm (B'.dM s) := by
   simp only [← real_inner_self_eq_norm_sq]
   fun_prop
 
+/-- `B'.dMtilde s` is jointly smooth. -/
 theorem sm_dMtilde (B' : Background) (s : ℝ) : PhaseCalc.Sm (B'.dMtilde s) := by
   have e : PhaseCalc.jt (B'.dMtilde s) = fun p : Vel 3 × Vel 3 =>
       -(1 / 2) * ((-3 + 5 / 3 * ‖B'.Vring s p.1 p.2‖ ^ 2) *
@@ -358,6 +361,8 @@ theorem rpow_le_Cs : ∃ c : ℝ, 0 < c ∧ ∀ j, Background.SpAux.Adm B j → 
     rw [Real.rpow_add hJ, Real.rpow_one]; field_simp, ← mul_assoc]
   gcongr; rw [le_inv_mul_iff₀ hc]; exact (hCb j.1 hj.1 j.2 X).1
 
+/-- If `d ≤ 3`, then `bracket X ^ (-B.r) * jv j X V ^ d` is bounded above by `1 * (bracket X ^
+(-B.r) * jv j X V ^ 3)`. -/
 theorem jv_up (j : Idx) (X V : Vel 3) (d : ℕ) (hd : d ≤ 3) :
     bracket X ^ (-B.r) * jv j X V ^ d ≤ 1 * (bracket X ^ (-B.r) * jv j X V ^ 3) := by
   rw [one_mul]

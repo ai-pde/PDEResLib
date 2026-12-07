@@ -32,6 +32,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- The constant `‖(2^{-jε})_j‖_{ℓ^q}`. -/
 def geomConst (ε : ℝ) (q : ℝ≥0∞) : ℝ≥0∞ := eLpNorm (fun j => weight (-ε) j) q Measure.count
 
+/-- If `0 < ε`, then `geomConst ε q` is finite. -/
 theorem geomConst_ne_top {ε : ℝ} (hε : 0 < ε) (q : ℝ≥0∞) : geomConst ε q ≠ ∞ := by
   have hw1 : ∀ j, weight (-ε) j ≤ 1 := fun j => by
     rw [← weight_zero j]

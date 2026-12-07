@@ -16,13 +16,21 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V s w`. -/
 local notation "R[" s "," w "]" => WeightedBesselPotentialSpace.realSubmodule V s w
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "ofS" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
+/-- If `∀ v, (φ v).im = 0`, then `cS (SchwartzMap.postcompCLM Complex.reCLM φ)` equals `φ`. -/
 private theorem ofReal_re_schwartz {φ : 𝓢(V, ℂ)} (hφ : ∀ v, (φ v).im = 0) :
     cS (SchwartzMap.postcompCLM Complex.reCLM φ) = φ := by
   ext v
@@ -57,6 +65,10 @@ theorem ae_forwardSquareComponent_ofSchwartz {s t k b : ℝ} {m₀ : ℝ≥0} (h
 
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `t ≤ s`, `b ≤ k - 2 * (m₀ : ℝ)`, `F` represents the top spatial Fourier coefficients of
+`u.val` by Schwartz functions, and `∀ n ∉ A, F n = 0`. Then for almost every `x` with respect to
+`μ`, `forwardBoundedComponent hst hb u x` equals `ofS t b (SchwartzMap.postcompCLM Complex.reCLM
+(finiteSchwartzField A F x))`. -/
 theorem ae_forwardBoundedComponent_ofSchwartz {s t k b : ℝ} {m₀ : ℝ≥0} (hst : t ≤ s)
     (hb : b ≤ k - 2 * (m₀ : ℝ)) (u : WeightedJet.realSubmodule s m₀ k)
     {F : (Fin 3 → ℤ) → 𝓢(V, ℂ)} (A : Finset (Fin 3 → ℤ))
@@ -75,6 +87,7 @@ theorem ae_forwardBoundedComponent_ofSchwartz {s t k b : ℝ} {m₀ : ℝ≥0} (
   rw [ofReal_re_schwartz hψ, hx, hu, WeightedBesselPotentialSpace.toDistribution_ofSchwartz,
     WeightedBesselPotentialSpace.toDistribution_ofSchwartz]
 
+/-- The complex-linear inclusion of Schwartz velocity tests into the weighted Sobolev space. -/
 private def forwardOfComplexSchwartz (s w : ℝ) :
     𝓢(V, ℂ) →ₗ[ℂ] WeightedBesselPotentialSpace V ℂ s w 2 where
   toFun := WeightedBesselPotentialSpace.ofSchwartz
@@ -88,6 +101,8 @@ private def forwardOfComplexSchwartz (s w : ℝ) :
       WeightedBesselPotentialSpace.toDistribution_smul, map_smul]
     rfl
 
+/-- `phaseFourierCoeff s w j (UnitAddTorus.mFourierModeLp n u)` equals `if n = j then u else 0`.
+-/
 private theorem forward_fourierCoeff_mode {s w : ℝ} (n j : Fin 3 → ℤ)
     (u : WeightedBesselPotentialSpace V ℂ s w 2) :
     phaseFourierCoeff s w j (UnitAddTorus.mFourierModeLp n u) = if n = j then u else 0 := by
@@ -99,6 +114,8 @@ private theorem forward_fourierCoeff_mode {s w : ℝ} (n j : Fin 3 → ℤ)
   rw [LinearIsometryEquiv.apply_symm_apply]
   simp only [lp.single_apply, Pi.single_apply, eq_comm]
 
+/-- `(⇑(∑ n ∈ A, UnitAddTorus.mFourierModeLp n (c n))) =ᵐ[μ] fun x : Position => ∑ n` belongs to
+`A, UnitAddTorus.mFourier n x • c n`. -/
 private theorem ae_forward_fourierModeSum {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     (A : Finset (Fin 3 → ℤ)) (c : (Fin 3 → ℤ) → E) :
@@ -126,6 +143,9 @@ private theorem ae_forward_fourierModeSum {E : Type*}
 
 set_option maxHeartbeats 675000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `∀ n, phaseFourierCoeff s w n u = forwardOfComplexSchwartz s w (φ n)` and `∀ n ∉ A, φ n =
+0`, then the underlying function of `u` agrees with the map `fun x => forwardOfComplexSchwartz s w
+(finiteSchwartzField A φ x)` almost everywhere with respect to `μ`. -/
 private theorem ae_forward_phase_ofSchwartz {s w : ℝ} (u : PhaseL2 s w)
     (A : Finset (Fin 3 → ℤ)) (φ : (Fin 3 → ℤ) → 𝓢(V, ℂ))
     (h : ∀ n, phaseFourierCoeff s w n u = forwardOfComplexSchwartz s w (φ n))
@@ -264,6 +284,8 @@ theorem integrate_forwardVelocityCollision_eq {K : CollisionKernel 3}
   exact forwardVelocityCollision_eq_weakCollision hK hk hs₀ hs hγ hγ₁ hkin
     hb hd Q hQ (ψ x) (F x) (U x)
 
+/-- `SchwartzMap.smulLeftCLM ℂ (bracketWeight (2 * w)) (cS φ)` equals `cS (weightedSchwartzCLM w
+(weightedSchwartzCLM w φ))`. -/
 private theorem forward_squared_weight_test (w : ℝ) (φ : S) :
     SchwartzMap.smulLeftCLM ℂ (bracketWeight (2 * w)) (cS φ) =
       cS (weightedSchwartzCLM w (weightedSchwartzCLM w φ)) := by
@@ -275,6 +297,8 @@ private theorem forward_squared_weight_test (w : ℝ) (φ : S) :
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- On finite Fourier fields the spatial integral of the forward weak collision form is a sum over
+interacting modes whose frequencies add to a test frequency. -/
 private theorem integral_forward_weak_finite {K : CollisionKernel 3} {s γ w : ℝ} {B : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hw : 0 ≤ w) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -335,6 +359,7 @@ variable {F G H : Type*}
   [NormedAddCommGroup G] [NormedSpace ℝ G]
   [NormedAddCommGroup H] [NormedSpace ℝ H]
 
+/-- `integrateVelocityForm μ Q.flip g f h` equals `(∫ x, Q (f x) (g x) (h x) ∂μ).re`. -/
 private theorem integrate_flipped_velocity_form
     (Q : F →L[ℝ] G →L[ℝ] H →L[ℝ] ℂ)
     (f : Lp F 2 μ) (g : Lp G ⊤ μ) (h : Lp H 2 μ) :

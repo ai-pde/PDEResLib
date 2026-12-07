@@ -64,11 +64,14 @@ abbrev Phase (d : ℕ) : Type :=
 abbrev cyl (z : Phase d) (r : ℝ) : Set (Phase d) :=
   (kinetic d).cyl z r
 
+/-- Membership in a kinetic cylinder imposes a backward time interval of length `r ^ 2`, a
+transported spatial ball of radius `r ^ 3`, and a velocity ball of radius `r`. -/
 theorem mem_cyl {z q : Phase d} {r : ℝ} :
     q ∈ cyl z r ↔ z.1 - r ^ 2 < q.1 ∧ q.1 ≤ z.1 ∧ ‖q.2.1 - z.2.1 - (q.1 - z.1) • z.2.2‖ < r ^ 3 ∧
       ‖q.2.2 - z.2.2‖ < r :=
   Iff.rfl
 
+/-- Kinetic cylinders are measurable. -/
 theorem measurableSet_cyl (z : Phase d) (r : ℝ) : MeasurableSet (cyl z r) :=
   (kinetic d).measurableSet_cyl z r
 
@@ -81,10 +84,12 @@ theorem volume_cyl (z : Phase d) {r : ℝ} (hr : 0 < r) :
     volume (cyl z r) = ENNReal.ofReal (r ^ (4 * (d : ℝ) + 2)) * volume (cyl (0 : Phase d) 1) :=
   (kinetic d).measure_cyl z hr
 
+/-- A kinetic cylinder of positive radius has positive volume. -/
 theorem volume_cyl_pos (z : Phase d) {r : ℝ} (hr : 0 < r) : 0 < volume (cyl z r) := by
   rw [volume_cyl z hr]
   exact ENNReal.mul_pos (ENNReal.ofReal_pos.2 (by positivity)).ne' (kinetic d).measure_cyl_pos.ne'
 
+/-- A kinetic cylinder of positive radius has finite volume. -/
 theorem volume_cyl_lt_top (z : Phase d) {r : ℝ} (hr : 0 < r) : volume (cyl z r) < ⊤ := by
   rw [volume_cyl z hr]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (kinetic d).measure_cyl_lt_top

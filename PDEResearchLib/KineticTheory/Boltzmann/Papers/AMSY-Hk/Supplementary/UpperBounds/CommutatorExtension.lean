@@ -12,13 +12,22 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × sphere (0 : V) 1
+/-- The real subspace of the weighted Bessel potential space
+`WeightedBesselPotentialSpace.realSubmodule V`. -/
 local notation "Hᵣ" => WeightedBesselPotentialSpace.realSubmodule V
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "jH" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 
+/-- The integrated mild odd commutator is controlled by the squared $L^2$ norm of the test and a
+weighted $L^1$ norm of the background. -/
 theorem exists_enorm_integral_mild_odd_commutator_le {K : CollisionKernel 3}
     {s γ : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -52,14 +61,18 @@ theorem weak_weight_commutator_eq_integral_mild {K : CollisionKernel 3}
   filter_upwards [self_mem_nhdsWithin] with ε hε
   exact (cutoff_weight_commutator_eq_integral (k := k) hK hfwd hk hkin hγ.le hε f g h).symm
 
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "N[" p "," q "," f "]" => eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
+/-- Local notation for `MemLp (fun v : V => bracket v ^ (p : ℝ) * f v) q volume`. -/
 local notation "WN[" p "," q "," f "]" => MemLp (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 
+/-- `hf.toLp _` equals `weightedSchwartzToLp w p f`. -/
 private theorem weightedLpSchwartz_eq {w : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] (f : S)
     (hf : WN[w,p,f]) :
     hf.toLp _ = weightedSchwartzToLp w p f :=
   Lp.ext (hf.coeFn_toLp.trans (coeFn_weightedSchwartzToLp w p f).symm)
 
+/-- `weightedLpIntersectionOfMemLp p q f h₁ h₂` equals `weightedSchwartzToIntersection p q f`. -/
 private theorem weightedIntersectionSchwartz_eq {p q : ℝ} (f : S)
     (h₁ : WN[p,1,f]) (h₂ : WN[q,2,f]) :
     weightedLpIntersectionOfMemLp p q f h₁ h₂ = weightedSchwartzToIntersection p q f := by
@@ -68,6 +81,8 @@ private theorem weightedIntersectionSchwartz_eq {p q : ℝ} (f : S)
     WithLp.toLp 1 (weightedSchwartzToLp p 1 f, weightedSchwartzToLp q 2 f)
   rw [weightedLpSchwartz_eq f h₁, weightedLpSchwartz_eq f h₂]
 
+/-- The extended norm of `weightedLpIntersectionOfMemLp p q f h₁ h₂` equals `N[p,1,f] + N[q,2,f]`.
+-/
 private theorem enorm_weightedLpIntersectionOfMemLp {p q : ℝ} (f : V → ℝ)
     (h₁ : WN[p,1,f]) (h₂ : WN[q,2,f]) :
     ‖weightedLpIntersectionOfMemLp p q f h₁ h₂‖ₑ = N[p,1,f] + N[q,2,f] := by

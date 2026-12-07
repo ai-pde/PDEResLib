@@ -13,17 +13,24 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- The real part of the phase moment at the chosen mode and velocity test, as a continuous
+real-linear functional. -/
 private def adjointModeCLM (w : ℝ) (n : Fin 3 → ℤ) (φ : S) :
     StrongDual ℝ (PhaseL2 0 w) :=
   Complex.reCLM.comp ((phaseMomentCLM w n φ).restrictScalars ℝ)
 
+/-- `η` belongs to $L^\infty$ with respect to `ν`. -/
 private theorem memLp_top_schwartz_time (η : 𝓢(ℝ, ℝ)) (ν : Measure ℝ) : MemLp η ⊤ ν :=
   memLp_top_of_bound η.continuous.aestronglyMeasurable (SchwartzMap.seminorm ℝ 0 0 η)
     (ae_of_all _ (SchwartzMap.norm_le_seminorm ℝ η))
 
+/-- If `D` belongs to $L^2$ with respect to `ν`, then `fun t => -(deriv (η : ℝ → ℝ) t) • M - η t •
+(B + D t)` belongs to $L^2$ with respect to `ν`. -/
 private theorem memLp_adjoint_time_factors {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {ν : Measure ℝ} [IsFiniteMeasure ν] (η : 𝓢(ℝ, ℝ))
     (M B : E) {D : ℝ → E} (hD : MemLp D 2 ν) :
@@ -36,6 +43,7 @@ private theorem memLp_adjoint_time_factors {E : Type*} [NormedAddCommGroup E]
   have hB : MemLp (fun _ : ℝ => B) 2 ν := memLp_const B
   exact (hM.smul hη'.neg).sub ((hB.add hD).smul hη)
 
+/-- The adjoint residual as a continuous real-linear functional on phase space. -/
 private def phaseAdjointResidual {w : ℝ} (F : ℝ → PhaseL2 0 w)
     (R : PhaseL2 0 w →L[ℝ] PhaseL2 0 w →L[ℝ] ℂ)
     (m₀ κ lam : ℝ) (n : Fin 3 → ℤ) (φ : S) (η : 𝓢(ℝ, ℝ)) (t : ℝ) :
@@ -46,11 +54,15 @@ private def phaseAdjointResidual {w : ℝ} (F : ℝ → PhaseL2 0 w)
   let D := ContinuousLinearMap.compL ℝ (PhaseL2 0 w) ℂ ℝ Complex.reCLM ∘L R
   exact -(deriv (η : ℝ → ℝ) t) • M - η t • (B + D (F t))
 
+/-- If `f` belongs to $L^2$ with respect to `ν`, then the map `fun t => D (f t)` belongs to $L^2$
+with respect to `ν`. -/
 private theorem memLp_map {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup G] [NormedSpace ℝ G] {ν : Measure ℝ}
     (D : E →L[ℝ] G) {f : ℝ → E} (hf : MemLp f 2 ν) : MemLp (fun t => D (f t)) 2 ν :=
   (D.comp_memLp (hf.toLp _)).ae_eq (hf.coeFn_toLp.fun_comp D)
 
+/-- If `F` belongs to $L^2$ with respect to `ν`, then `phaseAdjointResidual F R m₀ κ lam n φ η`
+belongs to $L^2$ with respect to `ν`. -/
 private theorem memLp_phaseAdjointResidual {w : ℝ} {ν : Measure ℝ} [IsFiniteMeasure ν]
     {F : ℝ → PhaseL2 0 w} (hF : MemLp F 2 ν)
     (R : PhaseL2 0 w →L[ℝ] PhaseL2 0 w →L[ℝ] ℂ)
@@ -59,6 +71,8 @@ private theorem memLp_phaseAdjointResidual {w : ℝ} {ν : Measure ℝ} [IsFinit
   let D := ContinuousLinearMap.compL ℝ (PhaseL2 0 w) ℂ ℝ Complex.reCLM ∘L R
   exact memLp_adjoint_time_factors η _ _ (memLp_map D hF)
 
+/-- `-a * z.re - b * (p.re - (2 * κ) * d.re + q.re)` equals `(-(a : ℂ) * z - (b : ℂ) * (p + q - 2
+* (κ : ℂ) * d)).re`. -/
 private theorem adjoint_real_part (a b κ : ℝ) (z p q d : ℂ) :
     -a * z.re - b * (p.re - (2 * κ) * d.re + q.re) =
       (-(a : ℂ) * z - (b : ℂ) * (p + q - 2 * (κ : ℂ) * d)).re := by
@@ -67,6 +81,9 @@ private theorem adjoint_real_part (a b κ : ℝ) (z p q d : ℂ) :
     zero_mul, mul_zero, sub_zero, add_zero]
   ring
 
+/-- `phaseAdjointResidual F R m₀ κ lam n φ η t u` equals `(-((deriv (η : ℝ → ℝ) t : ℝ) : ℂ) *
+phaseMomentCLM w n φ u - (η t : ℂ) * (phaseMomentCLM w n (transportTest n φ) u + R (F t) u - 2 *
+(κ : ℂ) * phaseMomentCLM w n (viscosityTest m₀ lam φ) u)).re`. -/
 private theorem phaseAdjointResidual_apply {w : ℝ} (F : ℝ → PhaseL2 0 w)
     (R : PhaseL2 0 w →L[ℝ] PhaseL2 0 w →L[ℝ] ℂ)
     (m₀ κ lam : ℝ) (n : Fin 3 → ℤ) (φ : S) (η : 𝓢(ℝ, ℝ))

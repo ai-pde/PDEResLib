@@ -41,7 +41,10 @@ variable {n m : ℕ}
 
 /-- `a` is `Cᵏ` with `‖Dʲ a‖ ≤ C` for `1 ≤ j ≤ k` (`a` itself may grow, e.g. linearly). -/
 structure CoeffBound (a : Sp n → (St m →L[ℂ] St m)) (k : ℕ) (C : ℝ) : Prop where
+  /-- `a` is of differentiability order `k`. -/
   contDiff : ContDiff ℝ k a
+  /-- The constant `C` bounds the norms of all derivatives of orders one through `k` at every
+  point. -/
   deriv_le : ∀ j, 1 ≤ j → j ≤ k → ∀ x, ‖iteratedFDeriv ℝ j a x‖ ≤ C
 
 namespace SymmetricSystem
@@ -52,10 +55,13 @@ section Helpers
 
 /-! ### Partial derivatives and iterated derivatives -/
 
+/-- If `F` is smooth, then the partial derivative of `F` in direction `k` is smooth. -/
 theorem contDiff_pd_of_contDiff {F : Sp n → St m} (hF : ContDiff ℝ ∞ F) (k : Fin n) :
     ContDiff ℝ ∞ (pd k F) :=
   (hF.fderiv_right le_rfl).clm_apply contDiff_const
 
+/-- If `F` is of differentiability order `r + 1`, then the partial derivative of `F` in direction
+`k` is of differentiability order `r`. -/
 theorem contDiff_pd_of_contDiff_succ {r : ℕ} {F : Sp n → St m} (hF : ContDiff ℝ (r + 1) F)
     (k : Fin n) : ContDiff ℝ r (pd k F) :=
   (hF.fderiv_right le_rfl).clm_apply contDiff_const
@@ -75,17 +81,21 @@ def commut (a : Sp n → (St m →L[ℂ] St m)) {r : ℕ} (i : Fin r → Fin n) 
     (x : Sp n) : St m :=
   iteratedFDeriv ℝ r (fun y => a y (F y)) x 𝐞[i] - a x (iteratedFDeriv ℝ r F x 𝐞[i])
 
+/-- `commut a i F` vanishes. -/
 theorem commut_zero (a : Sp n → (St m →L[ℂ] St m)) (i : Fin 0 → Fin n) (F : Sp n → St m) :
     commut a i F = 0 := by
   funext x
   simp [commut]
 
+/-- If `a` is of differentiability order `r` and `F` is of differentiability order `r`, then
+`commut a i F` is continuous. -/
 theorem continuous_commut {r : ℕ} {a : Sp n → (St m →L[ℂ] St m)} (ha : ContDiff ℝ r a)
     {F : Sp n → St m} (hF : ContDiff ℝ r F) (i : Fin r → Fin n) :
     Continuous (commut a i F) :=
   (continuous_iteratedFDeriv_apply (contDiff_clm_apply_complex_of ha hF) _).sub
     (ha.continuous.clm_apply (continuous_iteratedFDeriv_apply hF _))
 
+/-- If `F` has compact support, then `commut a i F` has compact support. -/
 theorem hasCompactSupport_commut (a : Sp n → (St m →L[ℂ] St m)) {F : Sp n → St m}
     (hF : HasCompactSupport F) {r : ℕ} (i : Fin r → Fin n) :
     HasCompactSupport (commut a i F) := by
@@ -117,17 +127,21 @@ theorem iteratedFDeriv_op_apply {r : ℕ} {U : Sp n → St m} (hU : ContDiff ℝ
 
 /-! ### Weighted `Hᵏ` norms -/
 
+/-- `hkNormSq k w V` is nonnegative. -/
 theorem hkNormSq_nonneg' (k : ℕ) (w : ContinuousWeight (⊤ : Opens (Sp n))) (V : Sp n → St m) :
     0 ≤ hkNormSq k w V :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
     integral_nonneg fun x => mul_nonneg (w.pos_of_top x).le (sq_nonneg _)
 
+/-- If `j ≤ k`, then `hkNormSq j w V` is bounded above by `hkNormSq k w V`. -/
 theorem hkNormSq_mono {j k : ℕ} (hjk : j ≤ k) (w : ContinuousWeight (⊤ : Opens (Sp n)))
     (V : Sp n → St m) : hkNormSq j w V ≤ hkNormSq k w V :=
   Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.2 (by omega))
     fun _ _ _ => Finset.sum_nonneg fun _ _ =>
       integral_nonneg fun x => mul_nonneg (w.pos_of_top x).le (sq_nonneg _)
 
+/-- If `j ≤ k`, then `∫ x, w x * ‖iteratedFDeriv ℝ j V x 𝐞[i]‖ ^ 2` is bounded above by `hkNormSq
+k w V`. -/
 theorem integral_le_hkNormSq {j k : ℕ} (hjk : j ≤ k) (w : ContinuousWeight (⊤ : Opens (Sp n)))
     (i : Fin j → Fin n) (V : Sp n → St m) :
     ∫ x, w x * ‖iteratedFDeriv ℝ j V x 𝐞[i]‖ ^ 2 ≤ hkNormSq k w V := by
@@ -165,6 +179,8 @@ theorem hkNormSq_pd_le (j : ℕ) {U : Sp n → St m} (hU : ContDiff ℝ (j + 1) 
 
 /-! ### Integrability and pointwise inequalities -/
 
+/-- If `f` is continuous and `f` has compact support, then `fun x => w x * ‖f x‖ ^ 2` is
+integrable. -/
 theorem integrable_weight_mul_norm_sq (w : ContinuousWeight (⊤ : Opens (Sp n)))
     {f : Sp n → St m} (hf : Continuous f) (hc : HasCompactSupport f) :
     Integrable (fun x => w x * ‖f x‖ ^ 2) := by
@@ -172,6 +188,8 @@ theorem integrable_weight_mul_norm_sq (w : ContinuousWeight (⊤ : Opens (Sp n))
     hc.comp_left (g := fun v : St m => ‖v‖ ^ 2) (by simp)
   exact (w.continuous_of_top.mul (hf.norm.pow 2)).integrable_of_hasCompactSupport hs.mul_left
 
+/-- Assume `F` is continuous, `V` is continuous, and `V` has compact support. Then `fun x => (w x
+: ℂ) * ⟪F x, V x⟫_ℂ` is integrable. -/
 theorem integrable_weight_inner (w : ContinuousWeight (⊤ : Opens (Sp n))) {F V : Sp n → St m}
     (hF : Continuous F) (hV : Continuous V) (hVc : HasCompactSupport V) :
     Integrable (fun x => (w x : ℂ) * ⟪F x, V x⟫_ℂ) :=
@@ -179,6 +197,7 @@ theorem integrable_weight_inner (w : ContinuousWeight (⊤ : Opens (Sp n))) {F V
     (hF.inner hV)).integrable_of_hasCompactSupport
     (hVc.mono fun x hx h0 => hx (by simp [h0]))
 
+/-- The real part of `(w : ℂ) * ⟪u, v⟫_ℂ` equals `w * RCLike.re ⟪u, v⟫_ℂ`. -/
 theorem re_ofReal_mul_inner (w : ℝ) (u v : St m) :
     RCLike.re ((w : ℂ) * ⟪u, v⟫_ℂ) = w * RCLike.re ⟪u, v⟫_ℂ := by
   simp
@@ -238,6 +257,8 @@ def pdT (k : Fin n) (U : 𝓓((⊤ : Opens (Sp n)), St m)) : 𝓓((⊤ : Opens (
   ⟨pd k (U : Sp n → St m), contDiff_pd_of_contDiff U.contDiff k,
     U.hasCompactSupport.fderiv_apply (𝕜 := ℝ) _, by simp⟩
 
+/-- `((pdT k U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m)` equals the partial derivative of `(U
+: Sp n → St m)` in direction `k`. -/
 @[simp] theorem coe_pdT (k : Fin n) (U : 𝓓((⊤ : Opens (Sp n)), St m)) :
     ((pdT k U : 𝓓((⊤ : Opens (Sp n)), St m)) : Sp n → St m) = pd k (U : Sp n → St m) := rfl
 
@@ -267,6 +288,7 @@ theorem norm_sq_le_sum_norm_apply_single_sq {r : ℕ}
 /-- The explicit commutator constant `(2^j C)² j (n + 1)^j`. -/
 def commCst (n j : ℕ) (C : ℝ) : ℝ := (2 ^ j * C) ^ 2 * j * (n + 1) ^ j
 
+/-- `commCst n j C` is nonnegative. -/
 theorem commCst_nonneg (n j : ℕ) (C : ℝ) : 0 ≤ commCst n j C := by
   unfold commCst; positivity
 

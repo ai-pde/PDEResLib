@@ -52,11 +52,13 @@ open PDEResLib (bracket bracket_le_four_mul bracket_pos continuous_bracket exist
 
 namespace MomentsBridge
 
+/-- `bracket V ^ k` equals `PhaseSpace.wt k V`. -/
 theorem bracket_pow_eq_wt (k : ℕ) (V : Vel 3) : bracket V ^ k = PhaseSpace.wt k V := by
   rw [bracket, Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
     PhaseSpace.wt]
   congr 1; ring
 
+/-- `PhaseSpace.wt (-k) V` equals `(PhaseSpace.wt k V)⁻¹`. -/
 theorem wt_neg_eq_inv (k : ℝ) (V : Vel 3) : PhaseSpace.wt (-k) V = (PhaseSpace.wt k V)⁻¹ := by
   rw [PhaseSpace.wt, PhaseSpace.wt, neg_div, Real.rpow_neg (by positivity)]
 
@@ -278,9 +280,11 @@ theorem aug_smT_iterDtF {F : ℝ → PhaseFn} (hF : PhaseCalc.SmT F) (j : ℕ) :
     unfold PhaseCalc.SmT; rw [e]
     exact (ih.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
+/-- `iterDtF 0 F` equals `F`. -/
 theorem rf_iterDtF_zero (F : ℝ → PhaseFn) : iterDtF 0 F = F := by
   funext s X V; simp [iterDtF]
 
+/-- `iterDtF (j + 1) F τ` equals `PhaseCalc.dt (iterDtF j F) τ`. -/
 theorem rf_iterDtF_succ (F : ℝ → PhaseFn) (j : ℕ) (τ : ℝ) :
     iterDtF (j + 1) F τ = PhaseCalc.dt (iterDtF j F) τ := by
   funext X V; simp only [iterDtF, PhaseCalc.dt, iteratedDeriv_succ]
@@ -295,6 +299,8 @@ theorem rf_pdXV_iterDtF {F : ℝ → PhaseFn} (hF : PhaseCalc.SmT F) (j : ℕ) (
     rw [rf_iterDtF_succ, pdXV_dt_apply (aug_smT_iterDtF hF j), iteratedDeriv_succ]
     congr 1; funext σ; exact ih σ
 
+/-- The derivative of order `k` of `iteratedDeriv j f` equals the derivative of order `k + j` of
+`f`. -/
 theorem rf_iteratedDeriv_iteratedDeriv (f : ℝ → ℝ) (k j : ℕ) :
     iteratedDeriv k (iteratedDeriv j f) = iteratedDeriv (k + j) f := by
   induction k with

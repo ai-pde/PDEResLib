@@ -14,31 +14,43 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- Ordered coordinate pairs indexing distinct second-order partial derivatives in dimension
+three. -/
 private abbrev SecondIndex := {ij : Fin 3 × Fin 3 // ij.1 ≤ ij.2}
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace (Vel 3) ℂ s p 2`.
+-/
 local notation "H[" s "," p "]" => WeightedBesselPotentialSpace (Vel 3) ℂ s p 2
+/-- The space of square-integrable functions `Lp ℂ 2 (volume : Measure (Vel 3))`. -/
 local notation "L" => Lp ℂ 2 (volume : Measure (Vel 3))
+/-- The space of square-integrable functions `Lp L 2 (volume : Measure Position)`. -/
 local notation "P" => Lp L 2 (volume : Measure Position)
+/-- The real weighted jet space `WeightedJet.realSubmodule 0 m k`. -/
 local notation "Y[" m "," k "]" => WeightedJet.realSubmodule 0 m k
 
 set_option maxHeartbeats 500000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The divided velocity coordinate multiplier applied to the viscous velocity component. -/
 private def forwardVelocityCoord (p w : ℝ) (h : 1 ≤ p - w) (i : Fin 3) :
     H[1, p] →L[ℂ] L :=
   (mulL2CLM (dividedVelocityCoordinate h i)).comp (viscousVelocityL2 p)
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The weighted velocity energy representation in unweighted $L^2$. -/
 private def forwardVelocityEnergy (w : ℝ) : H[0, w] →L[ℂ] L :=
   let A := (BesselPotentialSpace.besselLpₗᵢ (Vel 3) ℂ 0 2).toContinuousLinearEquiv
   let B := (WeightedBesselPotentialSpace.toBesselₗᵢ (Vel 3) ℂ 0 w 2).toContinuousLinearEquiv
   A.toContinuousLinearMap.comp B.toContinuousLinearMap
 
+/-- The continuous inclusion lowering both the derivative order and the velocity weight. -/
 private def forwardLowerVelocity (p w : ℝ) (h : w ≤ p) : H[1, p] →L[ℂ] H[0, w] :=
   (WeightedBesselPotentialSpace.inclusionWeight ℂ h).comp
     (WeightedBesselPotentialSpace.inclusion ℂ (by norm_num))
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `forwardVelocityEnergy w (WeightedBesselPotentialSpace.ofSchwartz φ)` equals
+`(SchwartzMap.smulLeftCLM ℂ (bracketWeight w) φ).toLp 2`. -/
 private theorem forwardVelocityEnergy_schwartz (w : ℝ) (φ : 𝓢(Vel 3, ℂ)) :
     forwardVelocityEnergy w (WeightedBesselPotentialSpace.ofSchwartz φ) =
       (SchwartzMap.smulLeftCLM ℂ (bracketWeight w) φ).toLp 2 := by
@@ -53,6 +65,9 @@ private theorem forwardVelocityEnergy_schwartz (w : ℝ) (φ : 𝓢(Vel 3, ℂ))
 
 set_option maxHeartbeats 600000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `1 ≤ p - w`, then `forwardVelocityCoord p w h i (WeightedBesselPotentialSpace.ofSchwartz
+φ)` equals `forwardVelocityEnergy w (WeightedBesselPotentialSpace.ofSchwartz
+(FourierSchwartz.coordMul i 0 φ))`. -/
 private theorem forwardVelocityCoord_schwartz {p w : ℝ} (h : 1 ≤ p - w) (i : Fin 3)
     (φ : 𝓢(Vel 3, ℂ)) :
     forwardVelocityCoord p w h i (WeightedBesselPotentialSpace.ofSchwartz φ) =
@@ -81,6 +96,9 @@ private theorem forwardVelocityCoord_schwartz {p w : ℝ} (h : 1 ≤ p - w) (i :
 
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `⟪forwardVelocityEnergy w (WeightedBesselPotentialSpace.ofSchwartz φ), forwardVelocityEnergy w
+g⟫_ℂ` equals `g.toDistribution (SchwartzMap.smulLeftCLM ℂ (bracketWeight (2 * w))
+(SchwartzMap.conjCLM φ))`. -/
 private theorem forwardVelocityEnergy_inner_schwartz (w : ℝ) (φ : 𝓢(Vel 3, ℂ))
     (g : H[0, w]) :
     ⟪forwardVelocityEnergy w (WeightedBesselPotentialSpace.ofSchwartz φ),
@@ -90,12 +108,15 @@ private theorem forwardVelocityEnergy_inner_schwartz (w : ℝ) (φ : 𝓢(Vel 3,
   rw [two_mul, ← inner_weighted_ofSchwartz_left]
   rfl
 
+/-- `(star ((a : ℂ) * ((b : ℂ) * z)) * ((c : ℂ) * z)).im` vanishes. -/
 private theorem forward_real_multipliers_im (a b c : ℝ) (z : ℂ) :
     (star ((a : ℂ) * ((b : ℂ) * z)) * ((c : ℂ) * z)).im = 0 := by
   simp only [star_mul, Complex.star_def, Complex.conj_ofReal, Complex.mul_im, Complex.mul_re,
     Complex.ofReal_im, Complex.ofReal_re, Complex.conj_im, Complex.conj_re]
   ring
 
+/-- If `∀ᵐ v ∂μ, x v = (a v : ℂ) * ((b v : ℂ) * z v)` and `∀ᵐ v ∂μ, y v = (c v : ℂ) * z v`, then
+`(⟪x, y⟫_ℂ).im` vanishes. -/
 private theorem forward_inner_im_eq_zero_of_ae {E : Type*} [MeasurableSpace E]
     {μ : Measure E} (x y : Lp ℂ 2 μ) {a b c : E → ℝ} {z : E → ℂ}
     (hx : ∀ᵐ v ∂μ, x v = (a v : ℂ) * ((b v : ℂ) * z v))
@@ -111,6 +132,8 @@ private theorem forward_inner_im_eq_zero_of_ae {E : Type*} [MeasurableSpace E]
 
 set_option maxHeartbeats 525000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `w ≤ p`, then `forwardLowerVelocity p w hwp (WeightedBesselPotentialSpace.ofSchwartz φ)`
+equals `WeightedBesselPotentialSpace.ofSchwartz φ`. -/
 private theorem forwardLowerVelocity_ofSchwartz {p w : ℝ} (hwp : w ≤ p) (φ : 𝓢(Vel 3, ℂ)) :
     forwardLowerVelocity p w hwp (WeightedBesselPotentialSpace.ofSchwartz φ) =
       WeightedBesselPotentialSpace.ofSchwartz φ := by
@@ -125,6 +148,8 @@ private theorem forwardLowerVelocity_ofSchwartz {p w : ℝ} (hwp : w ≤ p) (φ 
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The pairing of the velocity-coordinate multiplier and the energy representative has zero
+imaginary part on Schwartz data. -/
 private theorem forwardVelocityCoord_inner_im_eq_zero_schwartz {p w : ℝ} (h : 1 ≤ p - w)
     (i : Fin 3) (φ : 𝓢(Vel 3, ℂ)) :
     let f : H[1, p] := WeightedBesselPotentialSpace.ofSchwartz φ
@@ -153,6 +178,8 @@ private theorem forwardVelocityCoord_inner_im_eq_zero_schwartz {p w : ℝ} (h : 
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The pairing of the velocity-coordinate multiplier with the corresponding energy representative
+has zero imaginary part. -/
 private theorem forwardVelocityCoord_inner_im_eq_zero {p w : ℝ} (h : 1 ≤ p - w) (i : Fin 3)
     (f : H[1, p]) :
     (⟪forwardVelocityCoord p w h i f,
@@ -167,6 +194,8 @@ private theorem forwardVelocityCoord_inner_im_eq_zero {p w : ℝ} (h : 1 ≤ p -
   exact forwardVelocityCoord_inner_im_eq_zero_schwartz h i φ
 
 
+/-- `UnitAddTorus.mFourierCoeff (⇑(A.compLpL 2 volume f)) n` equals `A (UnitAddTorus.mFourierCoeff
+(⇑f) n)`. -/
 private theorem forward_fourierCoeff_compLp {D E : Type*}
     [NormedAddCommGroup D] [NormedSpace ℂ D] [CompleteSpace D]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
@@ -186,6 +215,8 @@ private theorem forward_fourierCoeff_compLp {D E : Type*}
   filter_upwards [A.coeFn_compLpL f] with x hx
   rw [hx, map_smul]
 
+/-- If `∀ n : Fin 3 → ℤ, (⟪UnitAddTorus.mFourierCoeff (⇑f) n, UnitAddTorus.mFourierCoeff (⇑g)
+n⟫_ℂ).re = 0`, then `⟪f, g⟫_ℝ` vanishes. -/
 private theorem forward_phase_pairing_eq_zero_of_modes (f g : P)
     (h : ∀ n : Fin 3 → ℤ,
       (⟪UnitAddTorus.mFourierCoeff (⇑f) n, UnitAddTorus.mFourierCoeff (⇑g) n⟫_ℂ).re = 0) :
@@ -209,6 +240,8 @@ private theorem forward_phase_pairing_eq_zero_of_modes (f g : P)
 
 set_option maxHeartbeats 450000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `∀ n ∉ D, UnitAddTorus.mFourierCoeff (⇑f) n = 0`, then `⟪f, g⟫_ℝ` expands as the sum `∑ n ∈
+D, (⟪UnitAddTorus.mFourierCoeff (⇑f) n, UnitAddTorus.mFourierCoeff (⇑g) n⟫_ℂ).re`. -/
 private theorem forward_phase_pairing_eq_sum_of_modes (f g : P) (D : Finset (Fin 3 → ℤ))
     (hf : ∀ n ∉ D, UnitAddTorus.mFourierCoeff (⇑f) n = 0) :
     ⟪f, g⟫_ℝ = ∑ n ∈ D,
@@ -237,6 +270,7 @@ private theorem forward_phase_pairing_eq_sum_of_modes (f g : P) (D : Finset (Fin
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The selected viscous jet component of a real forward trial vector. -/
 private def forwardViscousComponent {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDerivative) :
     ForwardTrialSpace m₀ k →L[ℝ] PhaseL2 1 (derivativeWeight m₀ (k + 3 * m₀) a) :=
   ((WeightedJet.component (s := 1) (m₀ := m₀) (k := k + 3 * m₀) a).restrictScalars ℝ).comp
@@ -244,6 +278,7 @@ private def forwardViscousComponent {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDeriv
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The extra spatial derivative of a second-order component of the forward trial vector. -/
 private def forwardExtraSpatialComponent {m₀ : ℝ≥0} {k : ℝ} (a : SecondIndex) (i : Fin 3) :
     ForwardTrialSpace m₀ k →L[ℝ] PhaseL2 1 (k + 3 * m₀ - m₀ * 2) :=
   let tail := WithLp.sndL 2 ℂ (WeightedJet 1 m₀ (k + 3 * m₀)) (ForwardSpatialDerivatives m₀ k)
@@ -256,6 +291,7 @@ private def forwardExtraSpatialComponent {m₀ : ℝ≥0} {k : ℝ} (a : SecondI
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The test jet component in the common phase energy space. -/
 private def forwardTestComponent {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDerivative) :
     Y[m₀, k] →L[ℝ] P :=
   let A := (forwardVelocityEnergy (derivativeWeight m₀ k a)).compLpL 2 volume
@@ -267,6 +303,7 @@ private def forwardTestComponent {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDerivati
 
 set_option maxHeartbeats 750000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The transported trial component indexed by a spatial derivative and a coordinate direction. -/
 private def forwardTransportComponent {m₀ : ℝ≥0} {k : ℝ} (hm : 1 ≤ 2 * (m₀ : ℝ))
     (a : Option SecondIndex) (i : Fin 3) : ForwardTrialSpace m₀ k →L[ℝ] P :=
   match a with
@@ -289,6 +326,8 @@ private def forwardTransportComponent {m₀ : ℝ≥0} {k : ℝ} (hm : 1 ≤ 2 *
 
 set_option maxHeartbeats 725000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The real phase pairing of a transported trial component with the corresponding test component.
+-/
 private def forwardTransportPair {m₀ : ℝ≥0} {k : ℝ} (hm : 1 ≤ 2 * (m₀ : ℝ))
     (a : Option SecondIndex) (i : Fin 3) :
     ForwardTrialSpace m₀ k →L[ℝ] Y[m₀, k] →L[ℝ] ℝ :=
@@ -298,6 +337,7 @@ private def forwardTransportPair {m₀ : ℝ≥0} {k : ℝ} (hm : 1 ≤ 2 * (m�
     (ContinuousLinearMap.compL ℝ Y[m₀, k] P ℝ).flip B
   C.comp ((innerSL ℝ).comp A)
 
+/-- Pullback of the test argument of a continuous bilinear pairing along `A`. -/
 private def forwardPairingPrecomposeTest {X Y Z : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [NormedAddCommGroup Z] [NormedSpace ℝ Z] (Q : X →L[ℝ] Y →L[ℝ] ℝ) (A : Z →L[ℝ] Y) :
@@ -316,6 +356,10 @@ def forwardTransportForm {m₀ : ℝ≥0} {k : ℝ} (hm : 1 ≤ 2 * (m₀ : ℝ)
 
 set_option maxHeartbeats 530000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `a.symbol n • SchwartzMap.smulLeftCLM ℂ (bracketWeight (2 * derivativeWeight m₀ k a))
+(SchwartzMap.conjCLM (FourierSchwartz.coordMul i 0 ((SpatialDerivative.symbol (some (.inl i)) n •
+a.symbol n • φ))))` equals `(-2 * (Real.pi : ℂ) * Complex.I * (n i : ℂ)) •
+FourierSchwartz.coordMul i 0 (adjointComponentTest m₀ k a n φ)`. -/
 private theorem forward_transport_component_test (m₀ : ℝ≥0) (k : ℝ)
     (a : SpatialDerivative) (i : Fin 3) (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)) :
     a.symbol n • SchwartzMap.smulLeftCLM ℂ (bracketWeight (2 * derivativeWeight m₀ k a))
@@ -332,6 +376,8 @@ private theorem forward_transport_component_test (m₀ : ℝ≥0) (k : ℝ)
 
 set_option maxHeartbeats 785000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The forward transport pairing against finite Schwartz modes equals the sum of Fourier moments
+with the coordinate transport multiplier. -/
 private theorem forward_transport_pair_eq_moments {k p : ℝ} {m₀ : ℝ≥0}
     (g : WeightedJet 0 m₀ k) (a : SpatialDerivative) (i : Fin 3)
     (h : 1 ≤ p - derivativeWeight m₀ k a) (x : PhaseL2 1 p)
@@ -373,6 +419,7 @@ private theorem forward_transport_pair_eq_moments {k p : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- In a single Fourier mode the coordinate transport term has zero real energy pairing. -/
 private theorem forward_one_transport_mode_re_zero {p w : ℝ} (h : 1 ≤ p - w)
     (i : Fin 3) (n : Fin 3 → ℤ) (f : H[1, p]) :
     (⟪forwardVelocityCoord p w h i (SpatialDerivative.symbol (some (.inl i)) n • f),
@@ -383,6 +430,10 @@ private theorem forward_one_transport_mode_re_zero {p w : ℝ} (h : 1 ≤ p - w)
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `derivativeWeight m₀ k a ≤ p` and `(phaseFourierCoeff 0 (derivativeWeight m₀ k a) n
+(g.component a)).toDistribution` equals `f.toDistribution`. Then `phaseFourierCoeff 0
+(derivativeWeight m₀ k a) n (g.component a)` equals `forwardLowerVelocity p (derivativeWeight m₀ k
+a) hw f`. -/
 private theorem forward_lowered_coeff_eq {k p : ℝ} {m₀ : ℝ≥0}
     (g : WeightedJet 0 m₀ k) (a : SpatialDerivative) (n : Fin 3 → ℤ)
     (hw : derivativeWeight m₀ k a ≤ p) (f : H[1, p])
@@ -399,6 +450,8 @@ private theorem forward_lowered_coeff_eq {k p : ℝ} {m₀ : ℝ≥0}
 
 set_option maxHeartbeats 650000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Vanishing of the coordinate pairings at each Fourier mode gives zero real transport pairing in
+phase space. -/
 private theorem forward_transport_pair_zero_of_coefficients {p w : ℝ} (h : 1 ≤ p - w)
     (i : Fin 3) (x : PhaseL2 1 p) (y : PhaseL2 0 w)
     (f : (Fin 3 → ℤ) → H[1, p])
@@ -413,6 +466,8 @@ private theorem forward_transport_pair_zero_of_coefficients {p w : ℝ} (h : 1 �
 
 set_option maxHeartbeats 900000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The forward transport pairing vanishes on the diagonal for the compatible trial and test
+representatives. -/
 private theorem forwardTransportPair_self_eq_zero {m₀ : ℝ≥0} {k : ℝ}
     (hm : 1 ≤ 2 * (m₀ : ℝ)) (a : Option SecondIndex) (i : Fin 3) (u : ForwardTrialSpace m₀ k) :
     let hs : (0 : ℝ) ≤ 1 := by norm_num
@@ -471,6 +526,9 @@ private theorem forwardTransportPair_self_eq_zero {m₀ : ℝ≥0} {k : ℝ}
 
 set_option maxHeartbeats 700000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- If `1 ≤ 2 * (m₀ : ℝ)`, then `forwardTransportForm hm u z` expands as the sum `∑ a : Option
+SecondIndex, ∑ i : Fin 3, forwardTransportPair hm a i u ((realForwardEnergyEquiv 0 m₀ k).symm z)`.
+-/
 private theorem forwardTransportForm_apply {m₀ : ℝ≥0} {k : ℝ} (hm : 1 ≤ 2 * (m₀ : ℝ))
     (u : ForwardTrialSpace m₀ k) (z : forwardEnergySubmodule 0 m₀ k) :
     forwardTransportForm hm u z = ∑ a : Option SecondIndex, ∑ i : Fin 3,
@@ -508,6 +566,8 @@ theorem forwardTransportForm_diagonal {s γ k : ℝ} {m₀ : ℝ≥0} (hm : 1 �
 
 set_option maxHeartbeats 850000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The forward transport pairing on a finite test is the sum of the real transport moments over
+spatial modes and coordinate directions. -/
 private theorem forwardTransportPair_eq_moments {m₀ : ℝ≥0} {k : ℝ}
     (hm : 1 ≤ 2 * (m₀ : ℝ)) (a : Option SecondIndex) (i : Fin 3)
     (u : ForwardTrialSpace m₀ k) (g : Y[m₀, k]) (D : Finset (Fin 3 → ℤ))

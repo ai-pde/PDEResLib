@@ -12,6 +12,8 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- The input exponents admit a positive output regularity and an intermediate rate satisfying the
+interpolation inequalities. -/
 private theorem exists_small_output_rate {s γ a : ℝ}
     (hs₀ : 0 < s) (hs : s < 1) (hβ₀ : -(3 / 2 : ℝ) < γ + 2 * s)
     (ha : 2 * s - 1 ≤ a) :

@@ -39,6 +39,7 @@ theorem aug_basis_gauss (B : Background) (i : Fin 5) (T : ℝ) (m : ℕ) (α : M
   obtain ⟨K, a, -, ha, h⟩ := SymCalcT.basis_iterDt_bound B T i m α 0
   exact ⟨K, a, ha, fun σ hσ X V => h σ hσ X V⟩
 
+/-- `iterDtF (m + 1) F τ X V` equals the derivative of `fun σ => iterDtF m F σ X V` at `τ`. -/
 theorem aug_iterDtF_succ_apply (F : ℝ → PhaseFn) (m : ℕ) (τ : ℝ) (X V : Vel 3) :
     iterDtF (m + 1) F τ X V = deriv (fun σ => iterDtF m F σ X V) τ := by
   simp only [iterDtF, iteratedDeriv_succ]
@@ -110,6 +111,8 @@ def augSum (B : Background) (G : ℝ → PhaseFn) (i : Fin 5) (L : List (ℕ × 
     (X : Vel 3) : ℝ :=
   (L.map fun p => augMom B G i p σ X).sum
 
+/-- If `IsRegularFamily η G`, then the derivative of `fun τ => augSum B G i L τ X` at `σ` is
+`augSum B G i (L.flatMap fun p => [(p.1 + 1, p.2), (p.1, p.2 + 1)]) σ X`. -/
 theorem aug_hasDerivAt_sum (B : Background) {η : ℝ} {G : ℝ → PhaseFn}
     (hG : IsRegularFamily η G) (i : Fin 5) (L : List (ℕ × ℕ)) (σ : ℝ) (X : Vel 3) :
     HasDerivAt (fun τ => augSum B G i L τ X)
@@ -138,6 +141,8 @@ theorem aug_iterDt_coef (B : Background) {η : ℝ} {G : ℝ → PhaseFn}
     rw [iteratedDeriv_succ, ih]
     exact (aug_hasDerivAt_sum B hG i (augL j) σ X).deriv
 
+/-- If `IsRegularFamily η G`, then the derivative of `iteratedDeriv j (fun τ => rfCoef B G i τ X)`
+at `σ` is `iteratedDeriv (j + 1) (fun τ => rfCoef B G i τ X) σ`. -/
 theorem aug_hasDerivAt_iterDt_coef (B : Background) {η : ℝ} {G : ℝ → PhaseFn}
     (hG : IsRegularFamily η G) (i : Fin 5) (j : ℕ) (σ : ℝ) (X : Vel 3) :
     HasDerivAt (iteratedDeriv j (fun τ => rfCoef B G i τ X))
@@ -172,6 +177,8 @@ section Maj
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {η T : ℝ}
 
+/-- Finite sums of families satisfying the weighted derivative majorant retain the derivative
+bounds and spatial smoothness. -/
 theorem RfMaj.listSum {ι : Type*} (L : List ι) {c : ι → ℝ → Vel 3 → E}
     (hc : ∀ p ∈ L, RfMaj η T (c p))
     (hcs : ∀ p ∈ L, ∀ σ ∈ Icc (-T) T, ContDiff ℝ ∞ (c p σ)) :

@@ -35,6 +35,7 @@ def augXD (n : ℕ) (η : ℝ) (W : MacroField) (X : Vel 3) : ℝ≥0∞ :=
 def augXnDens (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) (W : MacroField) (X : Vel 3) : ℝ :=
   bracket X ^ η * (Wt.φ X ^ (2 * n) * topPair n W W X + ϖ * macroPair id id W W X)
 
+/-- The absolute value of `macroPair id id W W X` is bounded above by `4 * ‖W X‖ ^ 2`. -/
 theorem aug_macroPair_le (W : MacroField) (X : Vel 3) :
     |macroPair id id W W X| ≤ 4 * ‖W X‖ ^ 2 := by
   have h1 : ‖(W X).1‖ ≤ ‖W X‖ := norm_fst_le _
@@ -148,6 +149,7 @@ theorem aug_norm_iteratedFDeriv_fsum_sq {F : Type*} [NormedAddCommGroup F] [Norm
         congr 1
         exact Finset.sum_congr rfl fun u _ => by ring
 
+/-- `B'.YkNormSq Wt s ν n η (fun _ _ => 0)` vanishes. -/
 theorem aug_YkNormSq_zero (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (n : ℕ) (η : ℝ) :
     B'.YkNormSq Wt s ν n η (fun _ _ => 0) = 0 := by
   have h0 : ∀ l, PhaseCalc.ddL l (fun (_ : Vel 3) (_ : Vel 3) => (0 : ℝ)) = fun _ _ => 0 := by

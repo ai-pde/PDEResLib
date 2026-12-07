@@ -41,6 +41,9 @@ theorem exists_iteration_smallness {A : ℝ} (hA : 0 ≤ A) :
   field_simp
 
 
+/-- Assume `u` belongs to $L^2$ with respect to `ν`, `v` belongs to $L^2$ with respect to `ν`, `∀ᵐ
+t ∂ν, 0 ≤ u t`, and `∀ᵐ t ∂ν, 0 ≤ v t`. Then `(∫ t, u t * v t ∂ν)` is bounded above by `(eLpNorm u
+2 ν).toReal * (eLpNorm v 2 ν).toReal`. -/
 private theorem integral_mul_nonnegative_le_l2 {X : Type*} [MeasurableSpace X] {ν : Measure X}
     {u v : X → ℝ} (hu : MemLp u 2 ν) (hv : MemLp v 2 ν)
     (hu₀ : ∀ᵐ t ∂ν, 0 ≤ u t) (hv₀ : ∀ᵐ t ∂ν, 0 ≤ v t) :

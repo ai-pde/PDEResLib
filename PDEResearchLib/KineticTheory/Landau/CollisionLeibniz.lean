@@ -59,6 +59,8 @@ def vconv (K : Vel d → ℝ) (F : E × Vel d → ℝ) (p : E × Vel d) : ℝ :=
 
 /-! ### Closure properties -/
 
+/-- If `F` is smooth, then the norm of `iteratedFDeriv ℝ n (fun q => fderiv ℝ F q u) p` is bounded
+above by `‖iteratedFDeriv ℝ (n + 1) F p‖ * ‖u‖`. -/
 theorem norm_iteratedFDeriv_fderiv_apply_le {F : E × Vel d → ℝ} (hF : ContDiff ℝ ∞ F)
     (u : E × Vel d) (n : ℕ) (p : E × Vel d) :
     ‖iteratedFDeriv ℝ n (fun q => fderiv ℝ F q u) p‖ ≤
@@ -74,8 +76,13 @@ theorem norm_iteratedFDeriv_fderiv_apply_le {F : E × Vel d → ℝ} (hF : ContD
   rw [norm_iteratedFDeriv_fderiv, mul_comm]
   exact mul_le_mul_of_nonneg_left hap (norm_nonneg _)
 
+/-- If `F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position, then `F` is smooth. -/
 theorem LocDecay.contDiff {F : E × Vel d → ℝ} (hF : LocDecay F) : ContDiff ℝ ∞ F := hF.1
 
+/-- If `F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position, then the map `fun q => fderiv ℝ F q u` is smooth with derivatives rapidly decreasing in
+velocity locally uniformly in position. -/
 theorem LocDecay.fderiv_apply {F : E × Vel d → ℝ} (hF : LocDecay F) (u : E × Vel d) :
     LocDecay fun q => fderiv ℝ F q u := by
   refine ⟨?_, fun n m R => ?_⟩
@@ -88,6 +95,8 @@ theorem LocDecay.fderiv_apply {F : E × Vel d → ℝ} (hF : LocDecay F) (u : E 
       _ = ((1 + ‖v‖) ^ m * ‖iteratedFDeriv ℝ (n + 1) F (x, v)‖) * ‖u‖ := by ring
       _ ≤ C * ‖u‖ := by gcongr; exact hC x v hx
 
+/-- If `G` has locally uniform polynomial velocity bounds on its derivatives, then the map `fun q
+=> fderiv ℝ G q u` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem LocPoly.fderiv_apply {G : E × Vel d → ℝ} (hG : LocPoly G) (u : E × Vel d) :
     LocPoly fun q => fderiv ℝ G q u := by
   refine ⟨?_, fun n R => ?_⟩
@@ -100,6 +109,8 @@ theorem LocPoly.fderiv_apply {G : E × Vel d → ℝ} (hG : LocPoly G) (u : E ×
       _ ≤ C * (1 + ‖v‖) ^ k * ‖u‖ := by gcongr; exact hC x v hx
       _ = _ := by ring
 
+/-- If `F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position, then `F` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem LocDecay.locPoly {F : E × Vel d → ℝ} (hF : LocDecay F) : LocPoly F := by
   refine ⟨hF.1, fun n R => ?_⟩
   obtain ⟨C, hC⟩ := hF.2 n 0 R
@@ -136,6 +147,9 @@ theorem LocDecay.mul {F G : E × Vel d → ℝ} (hF : LocDecay F) (hG : LocPoly 
     _ ≤ (n.choose i : ℝ) * |CG (n - i)| * |CF i| := by gcongr
     _ = _ := by ring
 
+/-- Assume `F` has locally uniform polynomial velocity bounds on its derivatives and `G` has
+locally uniform polynomial velocity bounds on its derivatives. Then the map `fun p => F p * G p`
+has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem LocPoly.mul {F G : E × Vel d → ℝ} (hF : LocPoly F) (hG : LocPoly G) :
     LocPoly fun p => F p * G p := by
   refine ⟨hF.1.mul hG.1, fun n R => ?_⟩
@@ -161,6 +175,9 @@ theorem LocPoly.mul {F G : E × Vel d → ℝ} (hF : LocPoly F) (hG : LocPoly G)
         rw [pow_add]; ring
     _ ≤ _ := by gcongr
 
+/-- Assume `F` has locally uniform polynomial velocity bounds on its derivatives and `G` has
+locally uniform polynomial velocity bounds on its derivatives. Then the map `fun p => F p + G p`
+has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem LocPoly.add {F G : E × Vel d → ℝ} (hF : LocPoly F) (hG : LocPoly G) :
     LocPoly fun p => F p + G p := by
   refine ⟨hF.1.add hG.1, fun n R => ?_⟩
@@ -180,6 +197,7 @@ theorem LocPoly.add {F G : E × Vel d → ℝ} (hF : LocPoly F) (hG : LocPoly G)
     _ ≤ |CF| * (1 + ‖v‖) ^ (kF + kG) + |CG| * (1 + ‖v‖) ^ (kF + kG) := by gcongr
     _ = _ := by ring
 
+/-- A constant function has locally uniform polynomial derivative bounds in velocity. -/
 theorem LocPoly.const (a : ℝ) : LocPoly (E := E) (d := d) fun _ => a := by
   refine ⟨contDiff_const, fun n R => ⟨|a|, 0, fun x v _ => ?_⟩⟩
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -209,6 +227,10 @@ theorem LocDecay.slice_decay {F : E × Vel d → ℝ} (hF : LocDecay F) (x : E) 
         gcongr; linarith [norm_nonneg v]
     _ ≤ C := hC x v le_rfl
 
+/-- Assume `F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position and `G` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position. Then the map `fun p => F p + G p` is smooth with derivatives rapidly decreasing in
+velocity locally uniformly in position. -/
 theorem LocDecay.add {F G : E × Vel d → ℝ} (hF : LocDecay F) (hG : LocDecay G) :
     LocDecay fun p => F p + G p := by
   refine ⟨hF.1.add hG.1, fun n m R => ?_⟩
@@ -224,10 +246,14 @@ theorem LocDecay.add {F G : E × Vel d → ℝ} (hF : LocDecay F) (hG : LocDecay
         rw [← mul_add]; gcongr; exact norm_add_le _ _
     _ ≤ CF + CG := add_le_add (hCF x v hx) (hCG x v hx)
 
+/-- The zero function satisfies rapid velocity decay for every derivative locally uniformly in
+position. -/
 theorem LocDecay.zero : LocDecay (E := E) (d := d) fun _ => 0 := by
   refine ⟨contDiff_const, fun n m R => ⟨0, fun x v _ => ?_⟩⟩
   rw [iteratedFDeriv_fun_zero]; simp
 
+/-- If `∀ F ∈ L, LocDecay F`, then `fun p => (L.map fun F => F p).sum` is smooth with derivatives
+rapidly decreasing in velocity locally uniformly in position. -/
 theorem LocDecay.list_sum {L : List (E × Vel d → ℝ)} (hL : ∀ F ∈ L, LocDecay F) :
     LocDecay fun p => (L.map fun F => F p).sum := by
   induction L with
@@ -236,10 +262,14 @@ theorem LocDecay.list_sum {L : List (E × Vel d → ℝ)} (hL : ∀ F ∈ L, Loc
     simp only [List.map_cons, List.sum_cons]
     exact (hL F List.mem_cons_self).add (ih fun G hG => hL G (List.mem_cons_of_mem _ hG))
 
+/-- If `G` has locally uniform polynomial velocity bounds on its derivatives, then the map `fun p
+=> -G p` has locally uniform polynomial velocity bounds on its derivatives. -/
 theorem LocPoly.neg {G : E × Vel d → ℝ} (hG : LocPoly G) : LocPoly fun p => -G p := by
   have := hG.mul (LocPoly.const (-1))
   simpa using this
 
+/-- A smooth function depending only on position has locally uniform polynomial velocity bounds on
+its derivatives. -/
 theorem LocPoly.comp_fst {a : E → ℝ} (ha : ContDiff ℝ ∞ a) [ProperSpace E] :
     LocPoly (d := d) fun p : E × Vel d => a p.1 := by
   refine ⟨ha.comp contDiff_fst, fun n R => ?_⟩
@@ -259,6 +289,8 @@ theorem LocPoly.comp_fst {a : E → ℝ} (ha : ContDiff ℝ ∞ a) [ProperSpace 
         mul_le_mul_of_nonneg_left h1 (norm_nonneg _)
     _ ≤ C := by simpa using h2
 
+/-- If `∀ p : E × Vel d, |L p| ≤ K * ‖p.2‖`, then the map `fun p => L p` has locally uniform
+polynomial velocity bounds on its derivatives. -/
 theorem LocPoly.clm (L : E × Vel d →L[ℝ] ℝ) {K : ℝ} (hL : ∀ p : E × Vel d, |L p| ≤ K * ‖p.2‖) :
     LocPoly fun p => L p := by
   refine ⟨L.contDiff, fun n R => ?_⟩
@@ -290,6 +322,9 @@ section Conv
 
 variable {K : Vel d → ℝ} {CK : ℝ} {k : ℕ}
 
+/-- If `∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k` and `∀ v, (1 + ‖v‖) ^ (k + d + 1) * |a v| ≤ S`, then the
+absolute value of `a (v - w) * K w` is bounded above by `S * CK * (1 + ‖v‖) ^ (k + d + 1) * (1 +
+‖w‖) ^ (-((d : ℝ) + 1))`. -/
 theorem vconv_integrand_le (hK : ∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k) {a : Vel d → ℝ} {S : ℝ}
     (ha : ∀ v, (1 + ‖v‖) ^ (k + d + 1) * |a v| ≤ S) (v w : Vel d) :
     |a (v - w) * K w| ≤ S * CK * (1 + ‖v‖) ^ (k + d + 1) * (1 + ‖w‖) ^ (-((d : ℝ) + 1)) := by
@@ -298,6 +333,8 @@ theorem vconv_integrand_le (hK : ∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k) {a : V
     (fun x y => by simp [norm_mul]) (f := a) (S := S) (fun x => by simpa using ha x) v w
   simpa [Real.norm_eq_abs] using h
 
+/-- Assume `K` is continuous, `∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k`, `a` is continuous, and `∀ v, (1 +
+‖v‖) ^ (k + d + 1) * |a v| ≤ S`. Then `fun w => a (v - w) * K w` is integrable. -/
 theorem integrable_vconv_integrand (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k)
     {a : Vel d → ℝ} (hac : Continuous a) {S : ℝ}
     (ha : ∀ v, (1 + ‖v‖) ^ (k + d + 1) * |a v| ≤ S) (v : Vel d) :
@@ -308,11 +345,17 @@ theorem integrable_vconv_integrand (hKc : Continuous K) (hK : ∀ z, |K z| ≤ C
   · exact Eventually.of_forall fun w => by
       rw [Real.norm_eq_abs]; exact vconv_integrand_le hK ha v w
 
+/-- If `F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position, then there exists `C` such that for every `x v`, if the norm of `x` is bounded above by
+`R`, then `(1 + ‖v‖) ^ m * |‖fderiv ℝ F (x, v)‖|` is bounded above by `C`. -/
 theorem norm_fderiv_le_of_locDecay {F : E × Vel d → ℝ} (hF : LocDecay F) (m : ℕ) (R : ℝ) :
     ∃ C, ∀ x v, ‖x‖ ≤ R → (1 + ‖v‖) ^ m * |‖fderiv ℝ F (x, v)‖| ≤ C := by
   obtain ⟨C, hC⟩ := hF.2 1 m R
   exact ⟨C, fun x v hx => by rw [abs_norm, ← norm_iteratedFDeriv_one]; exact hC x v hx⟩
 
+/-- If `F` is smooth with derivatives rapidly decreasing in velocity locally uniformly in
+position, then there exists `C` such that for every `x v`, if the norm of `x` is bounded above by
+`R`, then `(1 + ‖v‖) ^ m * |F (x, v)|` is bounded above by `C`. -/
 theorem abs_le_of_locDecay {F : E × Vel d → ℝ} (hF : LocDecay F) (m : ℕ) (R : ℝ) :
     ∃ C, ∀ x v, ‖x‖ ≤ R → (1 + ‖v‖) ^ m * |F (x, v)| ≤ C := by
   obtain ⟨C, hC⟩ := hF.2 0 m R
@@ -320,6 +363,8 @@ theorem abs_le_of_locDecay {F : E × Vel d → ℝ} (hF : LocDecay F) (m : ℕ) 
     rw [← Real.norm_eq_abs, ← norm_iteratedFDeriv_zero (𝕜 := ℝ)]; exact hC x v hx⟩
 
 omit [NormedSpace ℝ E] in
+/-- If `p ∈ Metric.ball p₀ 1`, then the norm of `p.1` is bounded above by `‖p₀.1‖ + 1` and `1 +
+‖p.2‖` is bounded above by `2 + ‖p₀.2‖`. -/
 theorem norm_fst_le_of_mem_ball {p p₀ : E × Vel d} (hp : p ∈ Metric.ball p₀ 1) :
     ‖p.1‖ ≤ ‖p₀.1‖ + 1 ∧ 1 + ‖p.2‖ ≤ 2 + ‖p₀.2‖ := by
   rw [Metric.mem_ball, dist_eq_norm] at hp
@@ -375,6 +420,9 @@ theorem hasFDerivAt_vconv (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * (1 + 
     rw [ContinuousLinearMap.comp_id] at h
     exact h
 
+/-- Assume `K` is continuous, `∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k`, and `F` is smooth with
+derivatives rapidly decreasing in velocity locally uniformly in position. Then `fun w => K w •
+fderiv ℝ F (p₀.1, p₀.2 - w)` is integrable. -/
 theorem integrable_vconv_deriv (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k)
     {F : E × Vel d → ℝ} (hF : LocDecay F) (p₀ : E × Vel d) :
     Integrable fun w => K w • fderiv ℝ F (p₀.1, p₀.2 - w) := by
@@ -390,6 +438,9 @@ theorem integrable_vconv_deriv (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * 
     rw [norm_smul, Real.norm_eq_abs, mul_comm]
     exact h
 
+/-- Assume `K` is continuous, `∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k`, and `F` is smooth with
+derivatives rapidly decreasing in velocity locally uniformly in position. Then `fderiv ℝ (vconv K
+F) p u` equals `vconv K (fun q => fderiv ℝ F q u) p`. -/
 theorem fderiv_vconv_apply (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k)
     {F : E × Vel d → ℝ} (hF : LocDecay F) (p u : E × Vel d) :
     fderiv ℝ (vconv K F) p u = vconv K (fun q => fderiv ℝ F q u) p := by
@@ -399,6 +450,9 @@ theorem fderiv_vconv_apply (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * (1 +
   congr 1; funext w
   simp [mul_comm]
 
+/-- Assume `K` is continuous, `∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k`, and `F` is smooth with
+derivatives rapidly decreasing in velocity locally uniformly in position. Then `vconv K F` is
+differentiable. -/
 theorem differentiable_vconv (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * (1 + ‖z‖) ^ k)
     {F : E × Vel d → ℝ} (hF : LocDecay F) : Differentiable ℝ (vconv K F) :=
   fun p => (hasFDerivAt_vconv hKc hK hF p).differentiableAt
@@ -436,12 +490,16 @@ def kerC (γ : ℝ) (e e' : Vel d) (z : Vel d) : ℝ := ⟪e, kernel γ z e'⟫
 /-- The scalar kernel `z ↦ ⟪e, (∇·Φ)(z)⟫`. -/
 def kerD (γ : ℝ) (e : Vel d) (z : Vel d) : ℝ := ⟪e, kernelDiv γ z⟫
 
+/-- If `0 ≤ γ`, then `kerC γ e e'` is continuous. -/
 theorem continuous_kerC (hγ : 0 ≤ γ) (e e' : Vel d) : Continuous (kerC γ e e') :=
   continuous_const.inner (continuous_kernel (by linarith) e')
 
+/-- If `0 ≤ γ`, then `kerD γ e` is continuous. -/
 theorem continuous_kerD (hγ : 0 ≤ γ) (e : Vel d) : Continuous (kerD γ e) :=
   continuous_const.inner (continuous_kernelDiv hγ)
 
+/-- If `0 ≤ γ`, then the norm of `kernel γ z e` is bounded above by `2 * ‖e‖ * (1 + ‖z‖) ^ ⌈γ +
+2⌉₊`. -/
 theorem norm_kernel_apply_le (hγ : 0 ≤ γ) (z e : Vel d) :
     ‖kernel γ z e‖ ≤ 2 * ‖e‖ * (1 + ‖z‖) ^ ⌈γ + 2⌉₊ := by
   have h := (kernelCLM γ z).le_opNorm e
@@ -451,6 +509,8 @@ theorem norm_kernel_apply_le (hγ : 0 ≤ γ) (z e : Vel d) :
   calc ‖kernelCLM γ z‖ * ‖e‖ ≤ 2 * (1 + ‖z‖) ^ ⌈γ + 2⌉₊ * ‖e‖ := by gcongr
     _ = _ := by ring
 
+/-- If `0 ≤ γ`, then the absolute value of `kerC γ e e' z` is bounded above by `(2 * ‖e‖ * ‖e'‖) *
+(1 + ‖z‖) ^ ⌈γ + 2⌉₊`. -/
 theorem abs_kerC_le (hγ : 0 ≤ γ) (e e' z : Vel d) :
     |kerC γ e e' z| ≤ (2 * ‖e‖ * ‖e'‖) * (1 + ‖z‖) ^ ⌈γ + 2⌉₊ := by
   refine (abs_real_inner_le_norm _ _).trans ?_
@@ -458,6 +518,8 @@ theorem abs_kerC_le (hγ : 0 ≤ γ) (e e' z : Vel d) :
         gcongr; exact norm_kernel_apply_le hγ z e'
     _ = _ := by ring
 
+/-- If `0 ≤ γ`, then the absolute value of `kerD γ e z` is bounded above by `(‖e‖ * |(d : ℝ) - 1|)
+* (1 + ‖z‖) ^ ⌈γ + 1⌉₊`. -/
 theorem abs_kerD_le (hγ : 0 ≤ γ) (e z : Vel d) :
     |kerD γ e z| ≤ (‖e‖ * |(d : ℝ) - 1|) * (1 + ‖z‖) ^ ⌈γ + 1⌉₊ := by
   refine (abs_real_inner_le_norm _ _).trans ?_

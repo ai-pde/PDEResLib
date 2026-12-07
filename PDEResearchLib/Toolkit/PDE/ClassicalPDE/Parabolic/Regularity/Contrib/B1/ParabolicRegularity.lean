@@ -666,6 +666,8 @@ lemma orthonormal_fin (m : ℕ) :
     Orthonormal ℝ (fun k : Fin m => WkpU.toLp (E.φ (k : ℕ)).val) :=
   E.orthonormal_L2.comp _ Fin.val_injective
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.orthonormal_fin`. -/
 private noncomputable abbrev _root_.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.orthonormal_finFromB1 := @_root_.GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.orthonormal_fin
 
 
@@ -789,19 +791,28 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)} {hU : IsOpen U}
 /-- Reuse rationale: ported reference infrastructure (`PDE/Methods/Galerkin/Basis/GalerkinBasis.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 structure GalerkinBasis (d : ℕ+) (U : Set (Fin d → ℝ)) (hU : IsOpen U) where
 
+  /-- The sequence of Galerkin trial functions with homogeneous Dirichlet boundary data. -/
   w : ℕ → H1U0 d U hU
+  /-- The family `(fun k : ℕ => WkpU.toLp (w k).val)` is orthonormal over `ℝ`. -/
   orthonormal_L2 :
     Orthonormal ℝ (fun k : ℕ => WkpU.toLp (w k).val)
+  /-- For every `{k j : ℕ}`, if `k` differs from `j`, then `inner ℝ (w k) (w j)` equals `(0 : ℝ)`.
+  -/
   orthogonal_H1 :
     ∀ {k j : ℕ}, k ≠ j → inner ℝ (w k) (w j) = (0 : ℝ)
+  /-- `(Submodule.span ℝ (Set.range (fun k : ℕ => WkpU.toLp (w k).val))).topologicalClosure`
+  equals `⊤`. -/
   dense_L2 :
     (Submodule.span ℝ
       (Set.range (fun k : ℕ => WkpU.toLp (w k).val))).topologicalClosure = ⊤
+  /-- `(Submodule.span ℝ (Set.range w)).topologicalClosure` equals `⊤`. -/
   dense_H1 :
     (Submodule.span ℝ (Set.range w)).topologicalClosure = ⊤
   -- The L²-orthogonal projection onto span{w₀,…,w_{m-1}} is non-expansive in the H¹ norm.
   -- (Holds for the eigenfunction basis Evans uses; not derivable from the two orthogonalities
   -- alone, so it is recorded as a defining property of the Galerkin basis.)
+  /-- For every `(m : ℕ) (v : H1U0 d U hU)`, the norm of `∑ k : Fin m, (inner ℝ (WkpU.toLp v.val)
+  (WkpU.toLp (w (k : ℕ)).val) : ℝ) • w (k : ℕ)` is bounded above by the norm of `v`. -/
   projL2_H1_le :
     ∀ (m : ℕ) (v : H1U0 d U hU),
       ‖∑ k : Fin m,
@@ -849,6 +860,7 @@ open scoped Convolution
 namespace Mollifier
 open _root_.Library.Mollifier
 variable {d : ℕ+}
+/-- Local notation for `(Fin d → ℝ)`. -/
 local notation "X" => (Fin d → ℝ)
 
 end Mollifier
@@ -980,6 +992,8 @@ lemma form_proj_le (hB : IsCoercive (principalFormCLM (hU := hU) a ha Λ)) (m : 
   rw [← hP]
   linarith
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.form_proj_le`. -/
 private noncomputable abbrev _root_.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.form_proj_leFromB1 := @_root_.GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.form_proj_le
 
 
@@ -1110,6 +1124,7 @@ theorem _root_.GraduateBatchB1.AbsolutelyContinuousOnInterval.congr_of_eqOn {f g
   rw [hsum]
   exact hδ E hE hlen
 
+/-- Compatibility alias for `GraduateBatchB1.AbsolutelyContinuousOnInterval.congr_of_eqOn`. -/
 private noncomputable abbrev _root_.AbsolutelyContinuousOnInterval.congr_of_eqOnFromB1 := @_root_.GraduateBatchB1.AbsolutelyContinuousOnInterval.congr_of_eqOn
 
 
@@ -1179,6 +1194,8 @@ Reuse rationale: ported reference infrastructure (`PDE/Regularity/Parabolic/Spec
 noncomputable def spectralApprox {m : ℕ} (dC : Fin m → ℝ → ℝ) (t : ℝ) : H1U0 d U hU :=
   ∑ k : Fin m, dC k t • E.φ (k : ℕ)
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.spectralApprox`. -/
 private noncomputable abbrev _root_.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.spectralApproxFromB1 := @_root_.GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.spectralApprox
 
 
@@ -1330,6 +1347,8 @@ def IsSpectralCoeffs (T : ℝ) {m : ℕ} (h : L2TL2 d U T) (c : Fin m → ℝ �
     ∀ᵐ t ∂(volume.restrict (Icc (0:ℝ) T)),
       deriv (c k) t + E.μ k * c k t = ⟪h t, WkpU.toLp (E.φ k).val⟫_ℝ
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.IsSpectralCoeffs`. -/
 private noncomputable abbrev _root_.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.IsSpectralCoeffsFromB1 := @_root_.GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.IsSpectralCoeffs
 
 variable {E}
@@ -1696,6 +1715,9 @@ noncomputable def spectralApproxLift {m : ℕ} (c : Fin m → ℝ → ℝ)
     L2TH10U d U hU T :=
   hmem.toLp _
 
+/-- Compatibility alias for
+`GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.spectralApproxLift`.
+-/
 private noncomputable abbrev _root_.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.spectralApproxLiftFromB1 := @_root_.GraduateBatchB1.Library.Parabolic.ImprovedRegularity.DirichletEigenbasisH1.spectralApproxLift
 
 /-- The lift of the derivative approximant `wₘ = ∑ cₖ' φₖ`, as an element of `L²(0,T;H⁻¹)`

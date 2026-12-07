@@ -54,6 +54,7 @@ theorem eq_sum_ed (x : Vel 3 × Vel 3) : x = ∑ i : Idx, coords x.1 x.2 i • e
   rw [this, map_smul]
   rfl
 
+/-- The absolute value of `coords x.1 x.2 i` is bounded above by the norm of `x`. -/
 theorem abs_coords_le (x : Vel 3 × Vel 3) (i : Idx) : |coords x.1 x.2 i| ≤ ‖x‖ := by
   rcases i with a | a
   · exact (Real.norm_eq_abs _ ▸ PiLp.norm_apply_le x.1 a).trans (norm_fst_le x)
@@ -132,6 +133,7 @@ def IsBoundedFamily (c : P → Vel 3 → ℝ) : Prop :=
   ContDiff ℝ ∞ (jointFn c) ∧ ∀ (n : ℕ) (p₀ : P), ∃ C : ℝ, ∀ᶠ p in 𝓝 p₀, ∀ v : Vel 3,
     ‖iteratedFDeriv ℝ n (jointFn c) (p, v)‖ ≤ C
 
+/-- A Schwartz family satisfies the bounded-family estimates. -/
 theorem IsSchwartzFamily.isBoundedFamily {f : P → Vel 3 → ℝ} (hf : IsSchwartzFamily f) :
     IsBoundedFamily f := by
   refine ⟨hf.1, fun n p₀ => ?_⟩

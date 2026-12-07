@@ -45,6 +45,7 @@ namespace Library
 open MeasureTheory
 open ENNReal
 open Filter Topology
+/-- `(1 : ℝ≥0∞)` is bounded above by `2`. -/
 instance : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
 end Library
 
@@ -56,8 +57,11 @@ open GeneralizedDivergenceStandalone
 namespace Sobolev.DomainEN
 variable {m : ℕ} {Ω : Set (EN m)}
 variable (hΩ : IsOpen Ω) (hb : IsBounded Ω)
+/-- If `u` is continuously differentiable, then `((c1ClassBar hΩ hb hu : H1Bar hΩ hb) : H1 Ω hΩ)`
+equals `c1Class hΩ hb hu`. -/
 @[simp] theorem c1ClassBar_coe {u : EN m → ℝ} (hu : ContDiff ℝ 1 u) :
     ((c1ClassBar hΩ hb hu : H1Bar hΩ hb) : H1 Ω hΩ) = c1Class hΩ hb hu := rfl
+/-- `((C1Range.toH1Bar hΩ hb f : H1Bar hΩ hb) : H1 Ω hΩ)` equals `f`. -/
 @[simp] theorem C1Range.toH1Bar_apply (f : C1Range hΩ hb) :
     ((C1Range.toH1Bar hΩ hb f : H1Bar hΩ hb) : H1 Ω hΩ) = f := rfl
 end Sobolev.DomainEN
@@ -87,6 +91,8 @@ section Bounded
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 end Bounded
 variable {hΩ : IsOpen Ω}
+/-- `(⇑(f - g) : RN m → ℝ)` agrees with the map `fun y => f y - g y` almost everywhere with
+respect to `μΩ Ω`. -/
 theorem H1.coeFn_sub (f g : H1 Ω hΩ) :
     (⇑(f - g) : RN m → ℝ) =ᵐ[μΩ Ω] fun y => f y - g y :=
   AEEqFun.coeFn_sub f.val.val g.val.val
@@ -279,6 +285,7 @@ open GeneralizedDivergenceStandalone
 namespace Sobolev.DomainEN
 variable {m : ℕ} {Ω : Set (EN m)}
 variable (hΩ : IsOpen Ω) (hb : IsBounded Ω) (hm : 0 < m) (hC1 : HasC1Boundary Ω)
+/-- If `H1Bar hΩ hb = ⊤`, then `((toH1Bar hΩ hb htop v : H1Bar hΩ hb) : H1 Ω hΩ)` equals `v`. -/
 @[simp] theorem toH1Bar_coe (htop : H1Bar hΩ hb = ⊤) (v : H1 Ω hΩ) :
     ((toH1Bar hΩ hb htop v : H1Bar hΩ hb) : H1 Ω hΩ) = v := rfl
 end Sobolev.DomainEN

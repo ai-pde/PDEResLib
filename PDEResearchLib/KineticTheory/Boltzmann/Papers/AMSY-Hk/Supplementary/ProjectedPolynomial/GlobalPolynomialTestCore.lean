@@ -26,8 +26,12 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open scoped PhaseReal ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Modes" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The real trial space supported on the chosen finite Fourier set `realFiniteFourierSpace 1 m (k
++ 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
 set_option maxHeartbeats 1700000 in
@@ -94,6 +98,9 @@ def mkProjectedPolynomialTest (m₀ : ℝ≥0) (k : ℝ) (A : Finset Modes)
 
 set_option maxHeartbeats 475000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- Assume `ψ` represents the top spatial Fourier coefficients of `v.val.val` by Schwartz
+functions and `∀ n ∉ A, ψ n = 0`. Then `projectedPolynomialTestToTrial m₀ k A
+(mkProjectedPolynomialTest m₀ k A v ψ hψ hψ₀)` equals `v`. -/
 theorem projectedPolynomialTestToTrial_mk (m₀ : ℝ≥0) (k : ℝ) (A : Finset Modes)
     (v : Trial[m₀, k, A]) (ψ : Modes → S)
     (hψ : HasSchwartzTopCoeffs v.val.val ψ) (hψ₀ : ∀ n ∉ A, ψ n = 0) :
@@ -102,6 +109,7 @@ theorem projectedPolynomialTestToTrial_mk (m₀ : ℝ≥0) (k : ℝ) (A : Finset
 
 set_option maxHeartbeats 525000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- A lift of a projected Schwartz test and its coefficients to the polynomial test core. -/
 private def projectedSchwartzTestCoreLift (m₀ : ℝ≥0) (k : ℝ) (A : Finset Modes)
     (x : ProjectedSchwartzTest m₀ k A) : projectedPolynomialTestCore m₀ k A := by
   let ψ := Classical.choose x.property
@@ -110,10 +118,13 @@ private def projectedSchwartzTestCoreLift (m₀ : ℝ≥0) (k : ℝ) (A : Finset
 
 set_option maxHeartbeats 525000 in
 set_option synthInstance.maxHeartbeats 150000 in
+/-- `projectedPolynomialTestToTrial m₀ k A (projectedSchwartzTestCoreLift m₀ k A x)` equals
+`x.val`. -/
 private theorem projectedPolynomialTestToTrial_lift (m₀ : ℝ≥0) (k : ℝ) (A : Finset Modes)
     (x : ProjectedSchwartzTest m₀ k A) :
     projectedPolynomialTestToTrial m₀ k A (projectedSchwartzTestCoreLift m₀ k A x) = x.val := rfl
 
+/-- If `i` has dense range and `∀ x, j (f x) = i x`, then `j` has dense range. -/
 private theorem denseRange_of_factor {X Y Z : Type*} [TopologicalSpace Z]
     {i : X → Z} (hi : DenseRange i) {j : Y → Z} (f : X → Y)
     (h : ∀ x, j (f x) = i x) : DenseRange j := by

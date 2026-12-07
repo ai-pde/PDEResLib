@@ -39,6 +39,8 @@ variable {d : ℕ+} {k : ℕ} {U : Set (Fin d → ℝ)} {hU : IsOpen U} {p : ℝ
 
 /-! ### `f ↦ ∂ˢf` as a continuous linear map -/
 
+/-- If `n ≤ k`, then `WkpU.derivtoLp (f + g) n hn s` equals `WkpU.derivtoLp f n hn s +
+WkpU.derivtoLp g n hn s`. -/
 theorem WkpU.derivtoLp_add (f g : WkpU d k p U hU) (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin d) :
     WkpU.derivtoLp (f + g) n hn s = WkpU.derivtoLp f n hn s + WkpU.derivtoLp g n hn s := by
   have h := WkpU.derivToLp_sub (f + g) g n hn s
@@ -58,6 +60,7 @@ noncomputable def WkpU.derivtoLpCLM (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin
   LinearMap.mkContinuous (WkpU.derivtoLpₗ n hn s) 1 fun f => by
     rw [one_mul]; exact WkpU.norm_derivtoLp_le f n hn s
 
+/-- If `n ≤ k`, then `WkpU.derivtoLpCLM n hn s f` equals `WkpU.derivtoLp f n hn s`. -/
 @[simp] theorem WkpU.derivtoLpCLM_apply (n : ℕ+) (hn : n ≤ k) (s : Fin n → Fin d)
     (f : WkpU d k p U hU) :
     WkpU.derivtoLpCLM n hn s f = WkpU.derivtoLp f n hn s := rfl

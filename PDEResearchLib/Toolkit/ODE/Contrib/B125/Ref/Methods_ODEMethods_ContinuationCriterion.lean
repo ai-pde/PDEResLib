@@ -64,7 +64,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `t` for each fixed `x`, and Lipschitz continuity in `x` on every closed ball, uniformly on every
 compact time interval `[t₀, T]`. -/
 structure IsLocallyLipschitzField (F : ℝ → E → E) (t₀ : ℝ) : Prop where
+  /-- For every `x : E`, `fun t => F t x` is continuous on `Ici t₀`. -/
   continuousOn : ∀ x : E, ContinuousOn (fun t => F t x) (Ici t₀)
+  /-- For every `R T : ℝ`, there exists `K : ℝ≥0` such that for every `t ∈ Icc t₀ T`,
+  `LipschitzOnWith K (F t) (closedBall 0 R)`. -/
   lipschitz : ∀ R T : ℝ, ∃ K : ℝ≥0, ∀ t ∈ Icc t₀ T, LipschitzOnWith K (F t) (closedBall 0 R)
 
 omit [NormedSpace ℝ E] in

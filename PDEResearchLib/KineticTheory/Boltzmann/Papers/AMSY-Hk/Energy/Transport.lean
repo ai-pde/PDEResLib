@@ -10,7 +10,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ 0`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ 0
 
 /-- The transport in the weak Fourier test is the same multiplier used
@@ -25,6 +27,8 @@ theorem transportTest_eq_transportSchwartz (n : Fin 3 → ℤ) (φ : 𝓢(V, ℂ
   rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.sum_mul, Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ => by ring
 
+/-- `BesselPotentialSpace.besselLp (BesselPotentialSpace.ofSchwartz φ : BesselPotentialSpace V ℂ 0
+2)` equals `φ.toLp 2 volume`. -/
 private theorem besselLp_ofSchwartz_zero (φ : 𝓢(V, ℂ)) :
     BesselPotentialSpace.besselLp (BesselPotentialSpace.ofSchwartz φ :
       BesselPotentialSpace V ℂ 0 2) = φ.toLp 2 volume := by

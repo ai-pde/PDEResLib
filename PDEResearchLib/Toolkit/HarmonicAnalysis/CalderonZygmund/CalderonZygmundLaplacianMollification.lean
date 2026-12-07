@@ -42,11 +42,13 @@ def mollify (m : ℕ) (v : EuclideanSpace ℝ (Fin n) → ℝ) : EuclideanSpace 
   (PDEResLib.bumpOfRadius (EuclideanSpace ℝ (Fin n)) (1 / ((m : ℝ) + 1))).normed volume
     ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] v
 
+/-- If `v` is continuous, then `mollify m v` is smooth. -/
 theorem contDiff_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : Continuous v) :
     ContDiff ℝ ∞ (mollify m v) :=
   ContDiffBump.hasCompactSupport_normed _ |>.contDiff_convolution_left _
     (ContDiffBump.contDiff_normed _) hv.locallyIntegrable
 
+/-- If `v` has compact support, then `mollify m v` has compact support. -/
 theorem hasCompactSupport_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hvc : HasCompactSupport v) : HasCompactSupport (mollify m v) :=
   (ContDiffBump.hasCompactSupport_normed _).convolution _ hvc
@@ -70,18 +72,23 @@ theorem contDiff_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContD
     ContDiff ℝ 1 (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
   _root_.Library.CZLaplacian.contDiff_coordDeriv hv j
 
+/-- If `v` has compact support, then the map `fun a => fderiv ℝ v a (EuclideanSpace.single j 1)`
+has compact support. -/
 theorem hasCompactSupport_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hvc : HasCompactSupport v)
     (j : Fin n) : HasCompactSupport (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
   _root_.Library.CZLaplacian.hasCompactSupport_coordDeriv hvc j
 
+/-- If `v` is twice continuously differentiable, then `coordHessian v i j` is continuous. -/
 theorem continuous_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
     (i j : Fin n) : Continuous (coordHessian v i j) :=
   _root_.Library.CZLaplacian.continuous_coordHessian hv i j
 
+/-- If `v` has compact support, then `coordHessian v i j` has compact support. -/
 theorem hasCompactSupport_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hvc : HasCompactSupport v) (i j : Fin n) : HasCompactSupport (coordHessian v i j) :=
   _root_.Library.CZLaplacian.hasCompactSupport_coordHessian hvc i j
 
+/-- If `v` is twice continuously differentiable, then `laplacianCoord v` is continuous. -/
 theorem continuous_laplacianCoord {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v) :
     Continuous (laplacianCoord v) :=
   _root_.Library.CZLaplacian.continuous_laplacianCoord hv

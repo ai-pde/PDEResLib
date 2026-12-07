@@ -64,6 +64,7 @@ BCGJVY (Lemma 3.1, (3.2), (3.4)). -/
 structure ImplodingProfile where
   /-- The blowup speed `r > 1`. -/
   r : ℝ
+  /-- `1` is strictly less than `r`. -/
   one_lt_r : 1 < r
   /-- `r < r* = 3 − √3` (BCGJVY (2.10), §2.2.1): the Shao–Wang–Wei–Zhang profiles `(Uₙ, Cₙ)` have
   `rₙ → (r*)⁻`, and BCGJVY fix one with `r ∈ (r* − 0.01, r*)`. Added (it was an explicit hypothesis
@@ -75,10 +76,15 @@ structure ImplodingProfile where
   U : ℝ → ℝ
   /-- The radial sound-speed profile `C̄(ξ)`. -/
   C : ℝ → ℝ
+  /-- `velField U` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
   contDiff_vel : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (velField U)
+  /-- `soundField C` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
   contDiff_sound : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (soundField C)
+  /-- `U` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
   contDiff_U : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) U
+  /-- `C` is of differentiability order `((⊤ : ℕ∞) : WithTop ℕ∞)`. -/
   contDiff_C : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) C
+  /-- `U 0` vanishes. -/
   U_zero : U 0 = 0
   /-- `|∇ᵏŪ| ≲ₖ ⟨X⟩^{−r+1−k}` (3.1a). -/
   vel_decay : ∀ k : ℕ, ∃ K : ℝ, ∀ X : R3,

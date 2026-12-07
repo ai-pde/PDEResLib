@@ -176,6 +176,8 @@ def vanishingOutside (K : Set X) : Submodule ℝ (X →ᵇ ℝ) where
     intro c a ha x hx
     simp [ha x hx]
 omit [MeasurableSpace X] [OpensMeasurableSpace X] in
+/-- `g` belongs to `vanishingOutside K` if and only if for every `x`, if `x` lies outside `K`,
+then `g x` vanishes. -/
 theorem mem_vanishingOutside {K : Set X} {g : X →ᵇ ℝ} :
     g ∈ vanishingOutside K ↔ ∀ x, x ∉ K → g x = 0 := ⟨fun h => h, fun h => h⟩
 omit [MeasurableSpace X] [OpensMeasurableSpace X] in
@@ -226,6 +228,7 @@ def TestFn (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] : Submodule �
   zero_mem' := ⟨HasCompactSupport.zero, contDiff_zero_fun⟩
   add_mem' hf hg := ⟨hf.1.add hg.1, hf.2.add hg.2⟩
   smul_mem' a f hf := ⟨hf.1.smul_left, contDiff_const.smul hf.2⟩
+/-- Elements of `TestFn V` can be evaluated as functions of type `V → ℝ`. -/
 instance : CoeFun (TestFn V) (fun _ => V → ℝ) := ⟨fun φ => φ.1⟩
 /-- Distributions: linear functionals on test functions (continuity is not needed for the
 algebraic theory of homogeneity). -/
@@ -244,6 +247,7 @@ noncomputable def dilateTest (r : ℝ) (hr : r ≠ 0) : TestFn V →ₗ[ℝ] Tes
   toFun φ := ⟨fun x => φ.1 (r⁻¹ • x), dilate_mem hr φ.2⟩
   map_add' φ ψ := by ext x; simp
   map_smul' a φ := by ext x; simp
+/-- If `r ≠ 0`, then `(dilateTest r hr φ : V → ℝ) x` equals `φ (r⁻¹ • x)`. -/
 @[simp] theorem dilateTest_apply (r : ℝ) (hr : r ≠ 0) (φ : TestFn V) (x : V) :
     (dilateTest r hr φ : V → ℝ) x = φ (r⁻¹ • x) := rfl
 /-- The Dirac mass at the origin. -/
@@ -251,6 +255,7 @@ def dirac : Dist V where
   toFun φ := φ 0
   map_add' φ ψ := rfl
   map_smul' a φ := rfl
+/-- `dirac φ` equals `φ 0`. -/
 @[simp] theorem dirac_apply (φ : TestFn V) : dirac φ = φ 0 := rfl
 /-- The directional derivative `x ↦ Dφ(x) v` of a test function is a test function. -/
 theorem dirDeriv_mem (v : V) {φ : V → ℝ} (hφ : φ ∈ TestFn V) :
@@ -347,15 +352,19 @@ section Pairing
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 /-- The real inner product as a continuous bilinear map `V →L[ℝ] V →L[ℝ] ℝ`. -/
 def innerL : V →L[ℝ] V →L[ℝ] ℝ := innerSL ℝ
+/-- `innerL x y` equals `⟪x, y⟫`. -/
 @[simp] theorem innerL_apply (x y : V) : innerL x y = ⟪x, y⟫ := rfl
 /-- The bilinear pairing `L (ξ, r) (x, t) = ⟪ξ, x⟫ + r t` on `V × ℝ`. -/
 def pairing : (V × ℝ) →L[ℝ] (V × ℝ) →L[ℝ] ℝ :=
   innerL.bilinearComp (ContinuousLinearMap.fst ℝ V ℝ) (ContinuousLinearMap.fst ℝ V ℝ) +
     (ContinuousLinearMap.mul ℝ ℝ).bilinearComp (ContinuousLinearMap.snd ℝ V ℝ)
       (ContinuousLinearMap.snd ℝ V ℝ)
+/-- `pairing p q` equals `⟪p.1, q.1⟫ + p.2 * q.2`. -/
 @[simp] theorem pairing_apply (p q : V × ℝ) : pairing p q = ⟪p.1, q.1⟫ + p.2 * q.2 := by
   simp [pairing, ContinuousLinearMap.bilinearComp_apply]
 variable (c : ℝ) {h : V → ℂ}
+/-- If `h` is continuous, then `fun ξ : V => 𝐞 (-(⟪ξ, p.1⟫ + c * ‖ξ‖ * p.2)) • h ξ` is continuous.
+-/
 theorem continuous_integrand (hc : Continuous h) (p : V × ℝ) :
     Continuous fun ξ : V => 𝐞 (-(⟪ξ, p.1⟫ + c * ‖ξ‖ * p.2)) • h ξ := by
   fun_prop
@@ -363,6 +372,8 @@ end Pairing
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
   [MeasurableSpace V] [BorelSpace V]
 variable (c : ℝ) {h : V → ℂ}
+/-- If `h` is continuous and `fun ξ => ‖h ξ‖` is integrable, then `fun ξ : V => 𝐞 (-(⟪ξ, p.1⟫ + c
+* ‖ξ‖ * p.2)) • h ξ` is integrable. -/
 theorem integrable_integrand (hc : Continuous h) (hint : Integrable fun ξ => ‖h ξ‖) (p : V × ℝ) :
     Integrable fun ξ : V => 𝐞 (-(⟪ξ, p.1⟫ + c * ‖ξ‖ * p.2)) • h ξ := by
   refine hint.mono' (continuous_integrand c hc p).aestronglyMeasurable
@@ -378,9 +389,11 @@ open Real Filter Topology Set
 namespace CosSqrt
 /-- Coefficients of `cos √s = Σ (-1)ⁿ sⁿ / (2n)!`. -/
 def coeff (n : ℕ) : ℝ := (-1) ^ n / ((2 * n).factorial : ℝ)
+/-- `coeff n` is nonzero. -/
 theorem coeff_ne_zero (n : ℕ) : coeff n ≠ 0 := by
   unfold coeff
   exact div_ne_zero (pow_ne_zero _ (by norm_num)) (by positivity)
+/-- `‖coeff (n + 1)‖ / ‖coeff n‖` equals `1 / ((2 * n + 1) * (2 * n + 2))`. -/
 theorem norm_coeff_succ_div (n : ℕ) :
     ‖coeff (n + 1)‖ / ‖coeff n‖ = 1 / ((2 * n + 1) * (2 * n + 2)) := by
   unfold coeff
@@ -395,6 +408,7 @@ theorem norm_coeff_succ_div (n : ℕ) :
   field_simp
 /-- The power series `Σ (-1)ⁿ sⁿ/(2n)!`. -/
 def series : FormalMultilinearSeries ℝ ℝ ℝ := FormalMultilinearSeries.ofScalars ℝ coeff
+/-- `series.radius` equals `⊤`. -/
 theorem series_radius : series.radius = ⊤ := by
   apply FormalMultilinearSeries.ofScalars_radius_eq_top_of_tendsto
   · exact Eventually.of_forall coeff_ne_zero
@@ -408,14 +422,19 @@ theorem series_radius : series.radius = ⊤ := by
     exact tendsto_one_div_add_atTop_nhds_zero_nat
 /-- The entire function `C(s) = Σ (-1)ⁿ sⁿ/(2n)!`, equal to `cos √s` for `s ≥ 0`. -/
 def cosSqrt : ℝ → ℝ := series.sum
+/-- The power series for the cosine of the square root converges to `cosSqrt` on the entire ball
+of infinite radius about zero. -/
 theorem hasFPowerSeriesOnBall_cosSqrt : HasFPowerSeriesOnBall cosSqrt series 0 ⊤ := by
   have h := series.hasFPowerSeriesOnBall (by rw [series_radius]; simp)
   rw [series_radius] at h
   exact h
+/-- `cosSqrt` is analytic on a neighborhood of `univ`. -/
 theorem analyticOnNhd_cosSqrt : AnalyticOnNhd ℝ cosSqrt univ := fun s _ =>
   hasFPowerSeriesOnBall_cosSqrt.analyticAt_of_mem (by simp)
+/-- `cosSqrt` is of differentiability order `n`. -/
 theorem contDiff_cosSqrt {n : WithTop ℕ∞} : ContDiff ℝ n cosSqrt :=
   analyticOnNhd_cosSqrt.contDiff
+/-- `iteratedDeriv k cosSqrt` is differentiable. -/
 theorem differentiable_iteratedDeriv (k : ℕ) : Differentiable ℝ (iteratedDeriv k cosSqrt) :=
   contDiff_cosSqrt.differentiable_iteratedDeriv k (WithTop.coe_lt_top _)
 section TemperateGrowth
@@ -529,9 +548,11 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
 end Transport
 variable {n : ℕ} {u v : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
 section OneDimensional
+/-- The real Euclidean space of dimension `1`. -/
 local notation "E1" => EuclideanSpace ℝ (Fin 1)
 /-- The coordinate embedding `ℝ → EuclideanSpace ℝ (Fin 1)`. -/
 noncomputable def coord1 (ξ : ℝ) : E1 := (WithLp.equiv 2 (Fin 1 → ℝ)).symm (fun _ => ξ)
+/-- `coord1 ξ i` equals `ξ`. -/
 @[simp] lemma coord1_apply (ξ : ℝ) (i : Fin 1) : coord1 ξ i = ξ := rfl
 end OneDimensional
 end FiniteSpeedND
@@ -562,7 +583,9 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def cosSymbol (t : ℝ) (ξ : V) : ℂ := (Real.cos (2 * π * t * ‖ξ‖) : ℂ)
 /-- The time derivative of the wave symbol, `-2π‖ξ‖ sin(2πt‖ξ‖)`. -/
 def cosSymbol' (t : ℝ) (ξ : V) : ℂ := ((-(2 * π * ‖ξ‖) * Real.sin (2 * π * t * ‖ξ‖) : ℝ) : ℂ)
+/-- `cosSymbol 0 ξ` equals one. -/
 @[simp] theorem cosSymbol_zero (ξ : V) : cosSymbol 0 ξ = 1 := by simp [cosSymbol]
+/-- `cosSymbol' 0 ξ` vanishes. -/
 @[simp] theorem cosSymbol'_zero (ξ : V) : cosSymbol' 0 ξ = 0 := by simp [cosSymbol']
 end Wave
 end Library
@@ -604,6 +627,7 @@ noncomputable def laplacianTest : TestFn V →ₗ[ℝ] TestFn V where
   map_smul' a φ := by
     apply Subtype.ext; funext x
     exact laplacian_smul a (φ.2.2.of_le (by norm_cast)).contDiffAt
+/-- `(laplacianTest φ : V → ℝ) x` equals `Δ (φ : V → ℝ) x`. -/
 @[simp] theorem laplacianTest_apply (φ : TestFn V) (x : V) :
     (laplacianTest φ : V → ℝ) x = Δ (φ : V → ℝ) x := rfl
 end Laplacian
@@ -615,6 +639,7 @@ noncomputable def compIsometryTest (R : V ≃ₗᵢ[ℝ] V) : TestFn V →ₗ[�
     φ.2.2.comp R.toContinuousLinearEquiv.contDiff⟩⟩
   map_add' φ ψ := by ext x; simp
   map_smul' a φ := by ext x; simp
+/-- `(compIsometryTest R φ : V → ℝ) x` equals `φ (R x)`. -/
 @[simp] theorem compIsometryTest_apply (R : V ≃ₗᵢ[ℝ] V) (φ : TestFn V) (x : V) :
     (compIsometryTest R φ : V → ℝ) x = φ (R x) := rfl
 end Operations
@@ -625,6 +650,7 @@ noncomputable def projInit (n : ℕ) :
     EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   (EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap ∘L
     (ContinuousLinearMap.pi fun i : Fin n => (EuclideanSpace.proj (Fin.castSucc i)))
+/-- `projInit n X i` equals `X (Fin.castSucc i)`. -/
 @[simp] theorem projInit_apply (n : ℕ) (X : EuclideanSpace ℝ (Fin (n + 1))) (i : Fin n) :
     projInit n X i = X (Fin.castSucc i) := rfl
 /-- The cylinder test function `X ↦ φ(X') χ(X_{n+1})` on `ℝⁿ⁺¹`, where `X' = (X₁,…,X_n)`. -/
@@ -672,6 +698,8 @@ noncomputable def tensorLast {n : ℕ} (φ : TestFn (EuclideanSpace ℝ (Fin n))
     · have hlast : ContDiff ℝ ∞ (fun X : EuclideanSpace ℝ (Fin (n + 1)) => X (Fin.last n)) :=
         (EuclideanSpace.proj (Fin.last n) : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] ℝ).contDiff
       exact (φ.2.2.comp (projInit n).contDiff).mul (χ.2.2.comp hlast)⟩
+/-- `(tensorLast φ χ : EuclideanSpace ℝ (Fin (n + 1)) → ℝ) X` equals `φ (projInit n X) * χ (X
+(Fin.last n))`. -/
 @[simp] theorem tensorLast_apply {n : ℕ} (φ : TestFn (EuclideanSpace ℝ (Fin n))) (χ : TestFn ℝ)
     (X : EuclideanSpace ℝ (Fin (n + 1))) :
     (tensorLast φ χ : EuclideanSpace ℝ (Fin (n + 1)) → ℝ) X =
@@ -723,6 +751,7 @@ noncomputable def tensorLastLin (χ : TestFn ℝ) :
     show (a * (φ : EuclideanSpace ℝ (Fin n) → ℝ) (projInit n X)) * χ (X (Fin.last n))
       = a * (φ (projInit n X) * χ (X (Fin.last n)))
     ring
+/-- `tensorLastLin χ φ` equals `tensorLast φ χ`. -/
 @[simp] theorem tensorLastLin_apply (χ : TestFn ℝ) (φ : TestFn (EuclideanSpace ℝ (Fin n))) :
     tensorLastLin χ φ = tensorLast φ χ := rfl
 end Cylinder
@@ -736,6 +765,8 @@ noncomputable def cutoffBump (k : ℕ) : ContDiffBump (0 : ℝ) :=
 /-- A test function on `ℝ` equal to `1` on a neighbourhood of `[−k, k]`. -/
 noncomputable def cutoff (k : ℕ) : TestFn ℝ :=
   ⟨cutoffBump k, (cutoffBump k).hasCompactSupport, (cutoffBump k).contDiff⟩
+/-- If `|s| ≤ k`, then eventually along `𝓝 s` in the variable `r`, `(cutoff k : ℝ → ℝ) r` equals
+one. -/
 theorem cutoff_eventually_one (k : ℕ) {s : ℝ} (hs : |s| ≤ k) :
     ∀ᶠ r in 𝓝 s, (cutoff k : ℝ → ℝ) r = 1 := by
   filter_upwards [Metric.ball_mem_nhds s (by norm_num : (0 : ℝ) < 1 / 2)] with r hr
@@ -760,6 +791,7 @@ open _root_.Library
 open InnerProductSpace Set Function
 open scoped Laplacian
 namespace Wave
+/-- The real Euclidean space of dimension `n`. -/
 local notation "E" n => EuclideanSpace ℝ (Fin n)
 variable {n : ℕ}
 section Slices
@@ -819,6 +851,8 @@ noncomputable def mkVan {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K
       calc dist (w x) (w y) ≤ ‖w x‖ + ‖w y‖ := dist_le_norm_add_norm _ _
         _ ≤ C + C := add_le_add (hC x) (hC y)
         _ = 2 * C := by ring⟩, hwK⟩
+/-- Assume `K` is compact, `w` is continuous, and `∀ x, x ∉ K → w x = 0`. Then `((mkVan hK w hw
+hwK : (EuclideanSpace ℝ (Fin d)) →ᵇ ℝ) : (EuclideanSpace ℝ (Fin d)) → ℝ) x` equals `w x`. -/
 @[simp] theorem mkVan_apply {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (w : (EuclideanSpace ℝ (Fin d)) → ℝ) (hw : Continuous w)
     (hwK : ∀ x, x ∉ K → w x = 0) (x : (EuclideanSpace ℝ (Fin d))) :
     ((mkVan hK w hw hwK : (EuclideanSpace ℝ (Fin d)) →ᵇ ℝ) : (EuclideanSpace ℝ (Fin d)) → ℝ) x = w x := rfl

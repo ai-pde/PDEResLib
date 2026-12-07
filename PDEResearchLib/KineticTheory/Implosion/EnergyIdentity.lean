@@ -88,19 +88,23 @@ def xdir (i : Fin 3) : ℝ × Vel 3 := (0, EuclideanSpace.single i 1)
 /-- The `X`-Laplacian of a function of `(s, X)`. -/
 def lap (G : ℝ × Vel 3 → F) : ℝ × Vel 3 → F := fun p => ∑ i, dd (xdir i) (dd (xdir i) G) p
 
+/-- If `G` is smooth, then `dd u G` is smooth. -/
 theorem contDiff_dd {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Vel 3) :
     ContDiff ℝ ∞ (dd u G) :=
   (hG.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
 
+/-- If `G` is smooth, then the Laplacian of `G` is smooth. -/
 theorem contDiff_lap {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) : ContDiff ℝ ∞ (lap G) :=
   ContDiff.sum fun _ _ => contDiff_dd (contDiff_dd hG _) _
 
+/-- If `G` is smooth, then `lap^[m] G` is smooth. -/
 theorem contDiff_lap_iter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m : ℕ) :
     ContDiff ℝ ∞ (lap^[m] G) := by
   induction m with
   | zero => exact hG
   | succ m ih => rw [Function.iterate_succ_apply']; exact contDiff_lap ih
 
+/-- If `G` is smooth, then `dd u (dd w G)` equals `dd w (dd u G)`. -/
 theorem dd_comm {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u w : ℝ × Vel 3) :
     dd u (dd w G) = dd w (dd u G) := by
   funext p
@@ -115,6 +119,7 @@ theorem dd_comm {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u w : ℝ ×
   exact ContDiffAt.isSymmSndFDerivAt hG.contDiffAt
     (by simp; exact WithTop.coe_le_coe.mpr le_top) _ _
 
+/-- If `G` is smooth, then `dd u (lap G)` equals the Laplacian of `dd u G`. -/
 theorem dd_lap {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Vel 3) :
     dd u (lap G) = lap (dd u G) := by
   funext p
@@ -128,6 +133,7 @@ theorem dd_lap {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Ve
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [dd_comm (contDiff_dd hG _), dd_comm hG]
 
+/-- If `G` is smooth, then `dd u (lap^[m] G)` equals `lap^[m] (dd u G)`. -/
 theorem dd_lap_iter {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Vel 3) (m : ℕ) :
     dd u (lap^[m] G) = lap^[m] (dd u G) := by
   induction m with
@@ -167,6 +173,8 @@ theorem laplacian_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ :
     _ = dd (xdir i) (dd (xdir i) G) (τ, X) :=
         fderiv_slice (contDiff_dd hG _) τ X _
 
+/-- If `G` is smooth, then the iterated Laplacian of `fun Y => G (τ, Y)` at order `m` is given
+pointwise by `fun Y => (lap^[m] G) (τ, Y)`. -/
 theorem lapIter_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m : ℕ) (τ : ℝ) :
     lapIter m (fun Y => G (τ, Y)) = fun Y => (lap^[m] G) (τ, Y) := by
   induction m with
@@ -175,6 +183,7 @@ theorem lapIter_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (m : �
     rw [Background.LapAux.lapIter_succ, ih, laplacian_slice (contDiff_lap_iter hG m),
       Function.iterate_succ_apply']
 
+/-- If `G` is smooth, then the derivative of `fun τ => G (τ, Y)` at `τ` is `dd tdir G (τ, Y)`. -/
 theorem hasDerivAt_slice {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (τ : ℝ) (Y : Vel 3) :
     HasDerivAt (fun τ => G (τ, Y)) (dd tdir G (τ, Y)) τ := by
   have hin : HasDerivAt (fun τ : ℝ => (τ, Y)) ((1 : ℝ), (0 : Vel 3)) τ :=
@@ -211,6 +220,7 @@ def IsMacroFamilyLoc (η : ℝ) (W : ℝ → MacroField) : Prop :=
 /-- The pointwise quadratic form of `Xⁿ_η`, `⟨a_U, b_U⟩ + a_P b_P + (3/2) a_B b_B`. -/
 def qf (a b : Vel 3 × ℝ × ℝ) : ℝ := ⟪a.1, b.1⟫ + a.2.1 * b.2.1 + 3 / 2 * (a.2.2 * b.2.2)
 
+/-- The absolute value of `qf a b` is bounded above by `4 * (‖a‖ * ‖b‖)`. -/
 theorem abs_qf_le (a b : Vel 3 × ℝ × ℝ) : |qf a b| ≤ 4 * (‖a‖ * ‖b‖) := by
   unfold qf
   have h1 : |⟪a.1, b.1⟫| ≤ ‖a‖ * ‖b‖ := (abs_real_inner_le_norm _ _).trans
@@ -231,9 +241,12 @@ theorem abs_qf_le (a b : Vel 3 × ℝ × ℝ) : |qf a b| ≤ 4 * (‖a‖ * ‖b
         gcongr; exact abs_add_le _ _
     _ ≤ 4 * (‖a‖ * ‖b‖) := by linarith
 
+/-- `fun p : (Vel 3 × ℝ × ℝ) × (Vel 3 × ℝ × ℝ) => qf p.1 p.2` is continuous. -/
 theorem continuous_qf : Continuous fun p : (Vel 3 × ℝ × ℝ) × (Vel 3 × ℝ × ℝ) => qf p.1 p.2 := by
   unfold qf; fun_prop
 
+/-- If the derivative of `u` at `s` is `u'`, then the derivative of `fun τ => qf (u τ) (u τ)` at
+`s` is `2 * qf u' (u s)`. -/
 theorem hasDerivAt_qf {u : ℝ → Vel 3 × ℝ × ℝ} {u' : Vel 3 × ℝ × ℝ} {s : ℝ}
     (hu : HasDerivAt u u' s) : HasDerivAt (fun τ => qf (u τ) (u τ)) (2 * qf u' (u s)) s := by
   have h1 : HasDerivAt (fun τ => (u τ).1) u'.1 s :=
@@ -271,12 +284,17 @@ theorem XnInner_even_eq (Wt : SpatialWeight) (m : ℕ) (η ϖ : ℝ) {Wa Wb : Ma
     Nat.mul_div_cancel_left m two_pos, macroPair, hU ha, hU hb, hP ha, hP hb, hB ha, hB hb, qf,
     id]
 
+/-- If `|q| ≤ 4 * (x * y)`, then `2 * |q|` is bounded above by `4 * (y ^ 2 + x ^ 2)`. -/
 theorem two_abs_le_bs {q x y : ℝ} (h : |q| ≤ 4 * (x * y)) : 2 * |q| ≤ 4 * (y ^ 2 + x ^ 2) := by
   nlinarith [sq_nonneg (x - y)]
 
+/-- If `|q| ≤ 4 * (x * x)`, then the absolute value of `q` is bounded above by `4 * (x ^ 2 + y ^
+2)`. -/
 theorem abs_le_sq_bs {q x : ℝ} (h : |q| ≤ 4 * (x * x)) (y : ℝ) : |q| ≤ 4 * (x ^ 2 + y ^ 2) := by
   nlinarith [sq_nonneg y]
 
+/-- If `0 ≤ J` and `0 ≤ P`, then the absolute value of `J * (P * x + w * y)` is bounded above by
+`J * (P * |x| + |w| * |y|)`. -/
 theorem abs_weighted_le {J P x w y : ℝ} (hJ : 0 ≤ J) (hP : 0 ≤ P) :
     |J * (P * x + w * y)| ≤ J * (P * |x| + |w| * |y|) := by
   rw [abs_mul, abs_of_nonneg hJ]

@@ -198,18 +198,23 @@ open HyperbolicEquations (pd)
 /-- Componentwise complex conjugation on `ℂ⁵`. -/
 def cjL : St5 ≃ₗᵢ[ℝ] St5 := LinearIsometryEquiv.piLpCongrRight 2 fun _ => Complex.conjLIE
 
+/-- `cjL v c` equals the complex conjugate of `v c`. -/
 @[simp] theorem cjL_apply (v : St5) (c : Fin 5) : cjL v c = conj (v c) := rfl
 
+/-- `cjL` preserves scalar multiplication. -/
 theorem cjL_smul (z : ℂ) (v : St5) : cjL (z • v) = conj z • cjL v := by ext c; simp
 
+/-- `cjL` is an involution. -/
 @[simp] theorem cjL_cjL (v : St5) : cjL (cjL v) = v := by ext c; simp
 
 /-- Pointwise conjugation of a field. -/
 def cjF (W : R3 → St5) : R3 → St5 := fun X => cjL (W X)
 
+/-- If `W` is smooth, then `cjF W` is smooth. -/
 theorem contDiff_cjF {W : R3 → St5} (hW : ContDiff ℝ ∞ W) : ContDiff ℝ ∞ (cjF W) :=
   (cjL.toContinuousLinearEquiv : St5 →L[ℝ] St5).contDiff.comp hW
 
+/-- If `W ∈ radialTest`, then `cjF W` belongs to `radialTest`. -/
 theorem cjF_mem_radialTest {W : R3 → St5} (hW : W ∈ radialTest) : cjF W ∈ radialTest := by
   obtain ⟨h1, h2, u, p, b, h⟩ := hW
   refine ⟨contDiff_cjF h1, h2.comp_left (by simp), fun r => conj (u r), fun r => conj (p r),
@@ -226,6 +231,8 @@ end FieldConj
 
 section Ehrling
 
+/-- The topological support of `f` is contained in `Metric.closedBall 0 r` if and only if the
+support of `f` is contained in `Metric.closedBall 0 r`. -/
 theorem tsupport_subset_closedBall_iff {F : Type*} [Zero F] {f : R3 → F} {r : ℝ} :
     tsupport f ⊆ Metric.closedBall 0 r ↔ Function.support f ⊆ Metric.closedBall 0 r :=
   ⟨fun h => (subset_tsupport f).trans h,
@@ -248,6 +255,8 @@ def testsIn (r : ℝ) : Submodule ℂ radialTest where
 def testsInX (p : XPar) (n : ℕ) (r : ℝ) : Submodule ℂ (XC p n) :=
   (testsIn r).map (ofRadL p n)
 
+/-- `(W : R3 → St5)` belongs to $L^2$ with respect to `volume.restrict (Metric.closedBall (0 : R3)
+R)`. -/
 theorem memLp_ball (W : radialTest) (R : ℝ) :
     MemLp (W : R3 → St5) 2 (volume.restrict (Metric.closedBall (0 : R3) R)) :=
   W.2.1.continuous.memLp_of_hasCompactSupport W.2.2.1
@@ -353,6 +362,8 @@ def restrictBall (p : XPar) (n : ℕ) (R : ℝ) : XC p n →L[ℂ] L2Ball R :=
     rw [h3, mul_pow, Real.sq_sqrt h.choose_spec.1, h2]
     exact h1).extend UniformSpace.Completion.toComplL
 
+/-- The squared norm of `restrictBall p n R (ofRad W)` is the integral `∫ X in Metric.closedBall 0
+R, ‖(W : R3 → St5) X‖ ^ 2`. -/
 theorem norm_restrictBall_ofRad_sq (p : XPar) (n : ℕ) (R : ℝ) (W : radialTest) :
     ‖restrictBall p n R (ofRad W)‖ ^ 2 =
       ∫ X in Metric.closedBall 0 R, ‖(W : R3 → St5) X‖ ^ 2 := by
@@ -402,6 +413,7 @@ theorem laplacian_comp_isometry {F : Type*} [NormedAddCommGroup F] [NormedSpace 
   funext j
   fin_cases j <;> simp [OrthonormalBasis.map_apply]
 
+/-- If `W` is smooth, then `Laplacian.laplacian (l ∘ W)` equals `l ∘ Laplacian.laplacian W`. -/
 theorem laplacian_clm_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (l : F →L[ℝ] G) {W : R3 → F}
     (hW : ContDiff ℝ ∞ W) : Laplacian.laplacian (l ∘ W) = l ∘ Laplacian.laplacian W :=
@@ -438,6 +450,9 @@ theorem isEqv_laplacian {U : R3 → R3} {Pf Bf : R3 → ℝ} (hU : ContDiff ℝ 
     have e : Bf ∘ Q = Bf := funext fun Y => (h Q Y).2.2
     rw [e]
 
+/-- Assume `IsRadT (partU Complex.reCLM V) (fun X => Complex.reCLM (V X 3)) (fun X =>
+Complex.reCLM (V X 4))` and `IsRadT (partU Complex.imCLM V) (fun X => Complex.imCLM (V X 3)) (fun
+X => Complex.imCLM (V X 4))`. Then `V` is radial. -/
 theorem isRadialField_of_parts {V : R3 → St5}
     (h1 : IsRadT (partU Complex.reCLM V) (fun X => Complex.reCLM (V X 3))
       (fun X => Complex.reCLM (V X 4)))
@@ -490,18 +505,21 @@ theorem isRealField_lap {V : R3 → St5} (hV : ContDiff ℝ ∞ V) (hr : IsRealF
     simp [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
   simpa [compL, h0] using this.symm
 
+/-- If `V` is smooth and `V` is radial, then `lapIter j V` is radial. -/
 theorem isRadialField_lapIter (j : ℕ) {V : R3 → St5} (hV : ContDiff ℝ ∞ V)
     (hr : IsRadialField V) : IsRadialField (lapIter j V) := by
   induction j with
   | zero => exact hr
   | succ j ih => rw [lapIter_succ']; exact isRadialField_lap (contDiff_lapIter j hV) ih
 
+/-- If `V` is smooth and `V` is real-valued, then `lapIter j V` is real-valued. -/
 theorem isRealField_lapIter (j : ℕ) {V : R3 → St5} (hV : ContDiff ℝ ∞ V)
     (hr : IsRealField V) : IsRealField (lapIter j V) := by
   induction j with
   | zero => exact hr
   | succ j ih => rw [lapIter_succ']; exact isRealField_lap (contDiff_lapIter j hV) ih
 
+/-- If `∀ X, a X = σ ‖X‖` and `V` is radial, then `fun X => a X • V X` is radial. -/
 theorem isRadialField_smul (σ : ℝ → ℂ) {a : R3 → ℂ} (ha : ∀ X, a X = σ ‖X‖) {V : R3 → St5}
     (hr : IsRadialField V) : IsRadialField (fun X => a X • V X) := by
   simp only [ha]
@@ -512,6 +530,7 @@ theorem isRadialField_smul (σ : ℝ → ℂ) {a : R3 → ℂ} (ha : ∀ X, a X 
   · simp [(h X).2.1]
   · simp [(h X).2.2]
 
+/-- If `V` is real-valued, then `fun X => ((a X : ℝ) : ℂ) • V X` is real-valued. -/
 theorem isRealField_smul {a : R3 → ℝ} {V : R3 → St5} (hr : IsRealField V) :
     IsRealField (fun X => ((a X : ℝ) : ℂ) • V X) := by
   intro X c
@@ -519,6 +538,8 @@ theorem isRealField_smul {a : R3 → ℝ} {V : R3 → St5} (hr : IsRealField V) 
 
 /-! ### Green's identity for `Δᵏ` -/
 
+/-- Assume `F` is smooth, `F` has compact support, `H` is smooth, and `H` has compact support.
+Then `∫ X, wInner (F X) (lap H X)` is the integral `∫ X, wInner (lap F X) (H X)`. -/
 theorem integral_wInner_lap_symm {F H : R3 → St5} (hF : ContDiff ℝ ∞ F)
     (hFc : HasCompactSupport F) (hH : ContDiff ℝ ∞ H) (hHc : HasCompactSupport H) :
     ∫ X, wInner (F X) (lap H X) = ∫ X, wInner (lap F X) (H X) := by
@@ -538,6 +559,8 @@ theorem integral_wInner_lap_symm {F H : R3 → St5} (hF : ContDiff ℝ ∞ F)
   rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => (conj_wInner _ _).symm
 
+/-- Assume `F` is smooth, `F` has compact support, `H` is smooth, and `H` has compact support.
+Then `∫ X, wInner (F X) (lapIter j H X)` is the integral `∫ X, wInner (lapIter j F X) (H X)`. -/
 theorem integral_wInner_lapIter_symm (j : ℕ) {F H : R3 → St5} (hF : ContDiff ℝ ∞ F)
     (hFc : HasCompactSupport F) (hH : ContDiff ℝ ∞ H) (hHc : HasCompactSupport H) :
     ∫ X, wInner (F X) (lapIter j H X) = ∫ X, wInner (lapIter j F X) (H X) := by
@@ -548,6 +571,8 @@ theorem integral_wInner_lapIter_symm (j : ℕ) {F H : R3 → St5} (hF : ContDiff
       (hasCompactSupport_lapIter j hHc), ih (contDiff_lap hF) (hasCompactSupport_lap hFc)]
     rfl
 
+/-- If `V` is real-valued and `U` is real-valued, then `fun X => V X + (c : ℂ) • U X` is
+real-valued. -/
 theorem isRealField_add_smul {V U : R3 → St5} (hV : IsRealField V) (hU : IsRealField U)
     (c : ℝ) : IsRealField (fun X => V X + (c : ℂ) • U X) := by
   intro X i
@@ -565,6 +590,8 @@ theorem norm_fderiv_sq_le_gradSq (f : R3 → St5) (X : R3) :
   rw [norm_iteratedFDeriv_one] at h
   simpa [gradSq] using h
 
+/-- The real part of `topInner φ1 η (2 * k) W W` is the integral `∫ X, φ1 X ^ (2 * (2 * k)) *
+bracket X ^ η * wNormSq (lapIter k W X)`. -/
 theorem re_topInner_even (φ1 : R3 → ℝ) (η : ℝ) (k : ℕ) (W : R3 → St5) :
     RCLike.re (topInner φ1 η (2 * k) W W) =
       ∫ X, φ1 X ^ (2 * (2 * k)) * bracket X ^ η * wNormSq (lapIter k W X) := by
@@ -715,6 +742,7 @@ theorem exists_h1_le {χ : R3 → ℝ} (w : Phi1Weight P χ) (η : ℝ) {k : ℕ
       _ ≤ (3 * c1⁻¹ * C1 + c0⁻¹ * ϖ⁻¹) * xNormSq w.field η ϖ (2 * k) W := by
           rw [add_mul, ← mul_assoc]; linarith
 
+/-- `restrictBall p n R (ofRad W)` equals `(memLp_ball W R).toLp _`. -/
 theorem restrictBall_ofRad (p : XPar) (n : ℕ) (R : ℝ) (W : radialTest) :
     restrictBall p n R (ofRad W) = (memLp_ball W R).toLp _ :=
   ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe

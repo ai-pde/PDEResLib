@@ -12,14 +12,21 @@ noncomputable section
 namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
+/-- The unit sphere centered at the origin of `Vel d`. -/
 local notation "S" => sphere (0 : Vel d) 1
+/-- Local notation for `(Vel d × Vel d) × S`. -/
 local notation "Z" => (Vel d × Vel d) × S
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
 
+/-- A measurable rearrangement of the collision variables that places the partner velocity first.
+-/
 private def partnerSliceEquiv : Z ≃ᵐ Vel d × (Vel d × S) :=
   ((MeasurableEquiv.prodComm : (Vel d × Vel d) ≃ᵐ (Vel d × Vel d)).prodCongr
     (MeasurableEquiv.refl S)).trans MeasurableEquiv.prodAssoc
 
+/-- `partnerSliceEquiv (d := d)` pushes `(volume.prod volume).prod (sphereMeasure d)` forward to
+`volume.prod (volume.prod (sphereMeasure d))`. -/
 private theorem measurePreserving_partnerSliceEquiv :
     MeasurePreserving (partnerSliceEquiv (d := d))
       ((volume.prod volume).prod (sphereMeasure d))
@@ -27,6 +34,9 @@ private theorem measurePreserving_partnerSliceEquiv :
   (measurePreserving_prodAssoc volume volume (sphereMeasure d)).comp
     ((Measure.measurePreserving_swap (μ := volume) (ν := volume)).prod (MeasurePreserving.id _))
 
+/-- If `F` is integrable with respect to `(volume.prod volume).prod (sphereMeasure d)`, then for
+almost every `w : Vel d` with respect to `volume`, `(fun p : Vel d × S => F ((p.1, w), p.2))` is
+integrable with respect to `volume.prod (sphereMeasure d)`. -/
 private theorem integrable_partner_slices {F : Z → ℝ}
     (hF : Integrable F ((volume.prod volume).prod (sphereMeasure d))) :
     ∀ᵐ w : Vel d ∂volume, Integrable
@@ -38,6 +48,9 @@ private theorem integrable_partner_slices {F : Z → ℝ}
         (partnerSliceEquiv (d := d)).symm.measurableEmbedding |>.mpr hF
   exact hr.prod_right_ae
 
+/-- If `F` is integrable with respect to `(volume.prod volume).prod (sphereMeasure d)`, then `(∫
+x, F x ∂((volume.prod volume).prod (sphereMeasure d)))` is the integral `∫ w : Vel d, ∫ p : Vel d
+× S, F ((p.1, w), p.2) ∂volume.prod (sphereMeasure d)`. -/
 private theorem integral_partner_slices {F : Z → ℝ}
     (hF : Integrable F ((volume.prod volume).prod (sphereMeasure d))) :
     (∫ x, F x ∂((volume.prod volume).prod (sphereMeasure d))) =
@@ -47,6 +60,7 @@ private theorem integral_partner_slices {F : Z → ℝ}
   rw [← he.integral_comp' F]
   exact integral_prod _ ((he.integrable_comp_emb e.symm.measurableEmbedding).2 hF)
 
+/-- `postVelStar v w σ` equals `w + (v - postVel v w σ)`. -/
 private theorem postVelStar_eq_add_displacement (v w σ : Vel d) :
     postVelStar v w σ = w + (v - postVel v w σ) := by
   calc

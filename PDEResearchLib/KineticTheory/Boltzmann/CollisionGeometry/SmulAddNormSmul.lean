@@ -57,6 +57,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {a b : ℝ
 /-- The map `u ↦ a u + b|u|σ`. -/
 def smulAddNormSmul (a b : ℝ) (σ u : E) : E := a • u + (b * ‖u‖) • σ
 
+/-- Assume `a` is continuous, `b` is continuous, `σ` is continuous, and `u` is continuous. Then
+the map `fun x => smulAddNormSmul (a x) (b x) (σ x) (u x)` is continuous. -/
 @[fun_prop]
 theorem _root_.Continuous.smulAddNormSmul {α : Type*} [TopologicalSpace α] {a b : α → ℝ}
     {σ u : α → E} (ha : Continuous a) (hb : Continuous b) (hσ : Continuous σ)
@@ -64,6 +66,7 @@ theorem _root_.Continuous.smulAddNormSmul {α : Type*} [TopologicalSpace α] {a 
   unfold PDEResLib.smulAddNormSmul
   fun_prop
 
+/-- `smulAddNormSmul a b σ 0` vanishes. -/
 @[simp]
 theorem smulAddNormSmul_zero (a b : ℝ) (σ : E) : smulAddNormSmul a b σ 0 = 0 := by
   simp [smulAddNormSmul]
@@ -430,19 +433,26 @@ theorem inner_smulAddNormSmulInv (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ = 
     inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq, hσ]
   field_simp
 
+/-- Assume `0 ≤ b`, `b < a`, and `‖σ‖ = 1`. Then `smulAddNormSmul a b σ (smulAddNormSmulInv a b σ
+w)` equals `w`. -/
 theorem smulAddNormSmul_smulAddNormSmulInv (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ = 1) (w : E) :
     smulAddNormSmul a b σ (smulAddNormSmulInv a b σ w) = w := by
   rw [smulAddNormSmul, norm_smulAddNormSmulInv hb hba hσ, smulAddNormSmulInv, smul_smul,
     mul_inv_cancel₀ (hb.trans_lt hba).ne', one_smul, sub_add_cancel]
 
+/-- Assume `0 ≤ b`, `b < a`, and `‖σ‖ = 1`. Then `smulAddNormSmulInv a b σ (smulAddNormSmul a b σ
+u)` equals `u`. -/
 theorem smulAddNormSmulInv_smulAddNormSmul (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ = 1) (u : E) :
     smulAddNormSmulInv a b σ (smulAddNormSmul a b σ u) = u :=
   injective_smulAddNormSmul hb hba hσ.le (smulAddNormSmul_smulAddNormSmulInv hb hba hσ _)
 
+/-- Assume `0 ≤ b`, `b < a`, and `‖σ‖ = 1`. Then `smulAddNormSmul a b σ` is surjective. -/
 theorem surjective_smulAddNormSmul (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ = 1) :
     Function.Surjective (smulAddNormSmul a b σ) :=
   fun w => ⟨_, smulAddNormSmul_smulAddNormSmulInv hb hba hσ w⟩
 
+/-- Assume `a` is measurable, `b` is measurable, and `w` is measurable. Then the map `fun x =>
+smulAddNormSmulInv (a x) (b x) σ (w x)` is measurable. -/
 theorem _root_.Measurable.smulAddNormSmulInv [MeasurableSpace E] [BorelSpace E]
     [SecondCountableTopology E] {α : Type*} [MeasurableSpace α] {a b : α → ℝ} {w : α → E}
     (ha : Measurable a) (hb : Measurable b) (hw : Measurable w) (σ : E) :
@@ -452,17 +462,22 @@ theorem _root_.Measurable.smulAddNormSmulInv [MeasurableSpace E] [BorelSpace E]
   unfold PDEResLib.smulAddNormSmulInv
   fun_prop
 
+/-- Assume `0 ≤ b`, `b < a`, and `‖σ‖ = 1`. Then `smulAddNormSmul a b σ '' {(0 : E)}ᶜ` equals
+`{0}ᶜ`. -/
 private theorem image_compl_zero (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ = 1) :
     smulAddNormSmul a b σ '' {(0 : E)}ᶜ = {0}ᶜ := by
   rw [image_compl_eq ⟨injective_smulAddNormSmul hb hba hσ.le,
     surjective_smulAddNormSmul hb hba hσ⟩, image_singleton, smulAddNormSmul_zero]
 
+/-- Assume `0 ≤ b`, `b < a`, and `‖σ‖ ≤ 1`. Then `a ^ n * (a + b * (⟪u, σ⟫ / ‖u‖))` is
+nonnegative. -/
 private theorem jacobian_nonneg (hb : 0 ≤ b) (hba : b < a) (hσ : ‖σ‖ ≤ 1) (n : ℕ) (u : E) :
     0 ≤ a ^ n * (a + b * (⟪u, σ⟫ / ‖u‖)) :=
   (mul_nonneg (pow_nonneg (hb.trans hba.le) n) (sub_nonneg.2 hba.le)).trans
     (pow_mul_sub_le_pow_mul_add_mul_inner_div_norm (hb.trans hba.le) hb hσ n u)
 
 omit [InnerProductSpace ℝ E] in
+/-- If `‖σ‖ = 1`, then `E` contains at least two distinct elements. -/
 private theorem nontrivial_of_norm_eq_one (hσ : ‖σ‖ = 1) : Nontrivial E :=
   ⟨⟨σ, 0, by rintro rfl; simp at hσ⟩⟩
 
@@ -659,6 +674,7 @@ section SphereIntegral
 
 open Real
 
+/-- Assume `0 ≤ b`, `b < a`, and `-1 ≤ t`. Then `a ^ 2 + 2 * a * b * t + b ^ 2` is positive. -/
 private theorem quad_pos (hb : 0 ≤ b) (hba : b < a) {t : ℝ} (ht : -1 ≤ t) :
     0 < a ^ 2 + 2 * a * b * t + b ^ 2 := by
   nlinarith [mul_nonneg (hb.trans hba.le) hb]
@@ -676,6 +692,8 @@ private theorem one_sub_sq_angle (hb : 0 ≤ b) (hba : b < a) (θ : ℝ) :
 private def angleMap (a b θ : ℝ) : ℝ :=
   arccos ((a * cos θ + b) / √(a ^ 2 + 2 * a * b * cos θ + b ^ 2))
 
+/-- Assume `0 ≤ b`, `b < a`, and `θ ∈ Ioo 0 π`. Then the derivative of `angleMap a b` at `θ` is `a
+* (a + b * cos θ) / (a ^ 2 + 2 * a * b * cos θ + b ^ 2)`. -/
 private theorem hasDerivAt_angleMap (hb : 0 ≤ b) (hba : b < a) {θ : ℝ} (hθ : θ ∈ Ioo 0 π) :
     HasDerivAt (angleMap a b) (a * (a + b * cos θ) / (a ^ 2 + 2 * a * b * cos θ + b ^ 2)) θ := by
   have ha : 0 < a := hb.trans_lt hba
@@ -700,16 +718,20 @@ private theorem hasDerivAt_angleMap (hb : 0 ≤ b) (hba : b < a) {θ : ℝ} (hθ
   ring
 
 
+/-- If `0 ≤ b` and `b < a`, then `a * (a + b * cos θ) / (a ^ 2 + 2 * a * b * cos θ + b ^ 2)` is
+positive. -/
 private theorem angleDeriv_pos (hb : 0 ≤ b) (hba : b < a) (θ : ℝ) :
     0 < a * (a + b * cos θ) / (a ^ 2 + 2 * a * b * cos θ + b ^ 2) :=
   div_pos (mul_pos (hb.trans_lt hba)
     (by nlinarith [mul_le_mul_of_nonneg_left (neg_one_le_cos θ) hb]))
     (quad_pos hb hba (neg_one_le_cos θ))
 
+/-- If `0 ≤ b` and `b < a`, then `angleMap a b` is continuous. -/
 private theorem continuous_angleMap (hb : 0 ≤ b) (hba : b < a) : Continuous (angleMap a b) :=
   continuous_arccos.comp (Continuous.div (by fun_prop) (by fun_prop)
     fun θ => (Real.sqrt_pos.2 (quad_pos hb hba (neg_one_le_cos θ))).ne')
 
+/-- If `0 ≤ b` and `b < a`, then `angleMap a b` is strictly increasing on `Icc 0 π`. -/
 private theorem strictMonoOn_angleMap (hb : 0 ≤ b) (hba : b < a) :
     StrictMonoOn (angleMap a b) (Icc 0 π) :=
   strictMonoOn_of_deriv_pos (convex_Icc 0 π) (continuous_angleMap hb hba).continuousOn
@@ -718,15 +740,18 @@ private theorem strictMonoOn_angleMap (hb : 0 ≤ b) (hba : b < a) :
       rw [(hasDerivAt_angleMap hb hba hθ).deriv]
       exact angleDeriv_pos hb hba θ
 
+/-- If `0 ≤ b` and `b < a`, then `angleMap a b 0` vanishes. -/
 private theorem angleMap_zero (hb : 0 ≤ b) (hba : b < a) : angleMap a b 0 = 0 := by
   rw [angleMap, cos_zero, mul_one, mul_one, show a ^ 2 + 2 * a * b + b ^ 2 = (a + b) ^ 2 by ring,
     Real.sqrt_sq (by linarith), div_self (by linarith), arccos_one]
 
+/-- If `b < a`, then `angleMap a b π` equals `π`. -/
 private theorem angleMap_pi (hba : b < a) : angleMap a b π = π := by
   rw [angleMap, cos_pi, show a ^ 2 + 2 * a * b * -1 + b ^ 2 = (a - b) ^ 2 by ring,
     Real.sqrt_sq (by linarith), show a * -1 + b = -(a - b) by ring, neg_div,
     div_self (by linarith), arccos_neg_one]
 
+/-- If `0 ≤ b` and `b < a`, then `angleMap a b '' Ioo 0 π` equals `Ioo 0 π`. -/
 private theorem image_angleMap (hb : 0 ≤ b) (hba : b < a) : angleMap a b '' Ioo 0 π = Ioo 0 π := by
   have hm := strictMonoOn_angleMap hb hba
   refine Subset.antisymm ?_ fun y hy => ?_
@@ -758,6 +783,8 @@ private theorem lintegral_Ioo_eq_angleMap (hb : 0 ≤ b) (hba : b < a) (G : ℝ 
   refine setLIntegral_congr_fun measurableSet_Ioo fun θ _ => ?_
   rw [abs_of_pos (angleDeriv_pos hb hba θ)]
 
+/-- If `0 ≤ b` and `b < a`, then `cos (angleMap a b θ)` equals `(a * cos θ + b) / √(a ^ 2 + 2 * a
+* b * cos θ + b ^ 2)`. -/
 private theorem cos_angleMap (hb : 0 ≤ b) (hba : b < a) (θ : ℝ) :
     cos (angleMap a b θ) = (a * cos θ + b) / √(a ^ 2 + 2 * a * b * cos θ + b ^ 2) := by
   have h := one_sub_sq_angle hb hba θ
@@ -766,6 +793,8 @@ private theorem cos_angleMap (hb : 0 ≤ b) (hba : b < a) (θ : ℝ) :
   obtain ⟨h2, h3⟩ := abs_le.1 (sq_le_one_iff_abs_le_one _ |>.1 h1)
   exact cos_arccos h2 h3
 
+/-- Assume `0 ≤ b`, `b < a`, and `θ ∈ Ioo 0 π`. Then `sin (angleMap a b θ)` equals `a * sin θ /
+√(a ^ 2 + 2 * a * b * cos θ + b ^ 2)`. -/
 private theorem sin_angleMap (hb : 0 ≤ b) (hba : b < a) {θ : ℝ} (hθ : θ ∈ Ioo 0 π) :
     sin (angleMap a b θ) = a * sin θ / √(a ^ 2 + 2 * a * b * cos θ + b ^ 2) := by
   rw [angleMap, sin_arccos, one_sub_sq_angle hb hba θ, Real.sqrt_sq]

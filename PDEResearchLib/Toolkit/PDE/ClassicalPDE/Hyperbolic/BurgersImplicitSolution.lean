@@ -25,15 +25,21 @@ namespace Burgers
 
 /-- Data for the breaking-time analysis: `g ∈ C¹`, `g' ≥ −M > −∞`, `|g| ≤ B`. -/
 structure BreakingData (g : ℝ → ℝ) (M B : ℝ) : Prop where
+  /-- `g` is continuously differentiable. -/
   contDiff : ContDiff ℝ 1 g
+  /-- `M` is positive. -/
   M_pos : 0 < M
+  /-- For every `ζ`, `-M` is bounded above by the derivative of `g` at `ζ`. -/
   deriv_ge : ∀ ζ, -M ≤ deriv g ζ
+  /-- For every `ζ`, the absolute value of `g ζ` is bounded above by `B`. -/
   bounded : ∀ ζ, |g ζ| ≤ B
 
 /-- The characteristic map `F_t(ζ) = ζ + t g(ζ)` (position at time `t` of the characteristic
 issued from `ζ`). -/
 def charMap (g : ℝ → ℝ) (t ζ : ℝ) : ℝ := ζ + t * g ζ
 
+/-- If `g` is continuously differentiable, then the derivative of `charMap g t` at `ζ` is `1 + t *
+deriv g ζ`. -/
 theorem hasDerivAt_charMap {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) (t ζ : ℝ) :
     HasDerivAt (charMap g t) (1 + t * deriv g ζ) ζ := by
   have hd : HasDerivAt g (deriv g ζ) ζ :=
@@ -82,10 +88,14 @@ theorem charMap_surjective {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B
 /-- The characteristic label `ζ(x,t)`: the inverse of `F_t`. -/
 noncomputable def label (g : ℝ → ℝ) (t x : ℝ) : ℝ := Function.invFun (charMap g t) x
 
+/-- Assume `0 ≤ t`, `t * M < 1`, and `BreakingData g M B`. Then `charMap g t (label g t x)` equals
+`x`. -/
 theorem charMap_label {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {t : ℝ} (ht : 0 ≤ t)
     (htM : t * M < 1) (x : ℝ) : charMap g t (label g t x) = x := by
   exact Function.invFun_eq (charMap_surjective h ht htM x)
 
+/-- Assume `0 ≤ t`, `t * M < 1`, and `BreakingData g M B`. Then `label g t (charMap g t ζ)` equals
+`ζ`. -/
 theorem label_charMap {g : ℝ → ℝ} {M B : ℝ} (h : BreakingData g M B) {t : ℝ} (ht : 0 ≤ t)
     (htM : t * M < 1) (ζ : ℝ) : label g t (charMap g t ζ) = ζ := by
   exact Function.leftInverse_invFun (charMap_strictMono h ht htM).injective ζ

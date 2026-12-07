@@ -16,6 +16,7 @@ noncomputable section
 namespace KineticTheory.Boltzmann.AMSY
 
 variable {d : ℕ}
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
 
 /-- The squared negative part has derivative equal to the signed negative
@@ -41,11 +42,13 @@ section L2Energy
 
 variable {X : Type*} [MeasurableSpace X] {ν : Measure X}
 
+/-- The absolute value of `min u 0` is bounded above by the absolute value of `u`. -/
 private theorem abs_min_zero_le (u : ℝ) : |min u 0| ≤ |u| := by
   rcases le_total u 0 with hu | hu
   · rw [min_eq_left hu]
   · simp [min_eq_right hu]
 
+/-- The map `fun x => min (u x) 0` belongs to $L^2$ with respect to `ν`. -/
 private theorem memLp_signedNegativePart (u : Lp ℝ 2 ν) :
     MemLp (fun x => min (u x) 0) 2 ν :=
   (Lp.memLp u).of_le
@@ -56,6 +59,8 @@ private theorem memLp_signedNegativePart (u : Lp ℝ 2 ν) :
 def signedNegativePartL2 (u : Lp ℝ 2 ν) : Lp ℝ 2 ν :=
   (memLp_signedNegativePart u).toLp _
 
+/-- `(signedNegativePartL2 u : X → ℝ)` agrees with the map `fun x => min (u x) 0` almost
+everywhere with respect to `ν`. -/
 theorem coeFn_signedNegativePartL2 (u : Lp ℝ 2 ν) :
     (signedNegativePartL2 u : X → ℝ) =ᵐ[ν] fun x => min (u x) 0 :=
   (memLp_signedNegativePart u).coeFn_toLp
@@ -82,6 +87,7 @@ to the weighted field since multiplication by a positive weight commutes
 with the signed negative part. -/
 def negativePartEnergy (u : Lp ℝ 2 ν) : ℝ := (∫ x, (min (u x) 0) ^ 2 ∂ν) / 2
 
+/-- `negativePartEnergy u` equals `‖signedNegativePartL2 u‖ ^ 2 / 2`. -/
 theorem negativePartEnergy_eq_norm_sq (u : Lp ℝ 2 ν) :
     negativePartEnergy u = ‖signedNegativePartL2 u‖ ^ 2 / 2 := by
   rw [negativePartEnergy, Lp.norm_def,
@@ -91,11 +97,14 @@ theorem negativePartEnergy_eq_norm_sq (u : Lp ℝ 2 ν) :
   filter_upwards [coeFn_signedNegativePartL2 u] with x hx
   rw [hx, Real.norm_eq_abs, sq_abs]
 
+/-- `fun x => (min (u x) 0) ^ 2` is integrable with respect to `ν`. -/
 private theorem integrable_signedNegativePart_sq (u : Lp ℝ 2 ν) :
     Integrable (fun x => (min (u x) 0) ^ 2) ν := by
   simpa only [Real.norm_eq_abs, sq_abs] using
     (memLp_two_iff_integrable_sq (memLp_signedNegativePart u).1).1 (memLp_signedNegativePart u)
 
+/-- The absolute value of `negativePartEnergy (u + h) - negativePartEnergy u -
+⟪signedNegativePartL2 u, h⟫_ℝ` is bounded above by `‖h‖ ^ 2 / 2`. -/
 private theorem negativePartEnergy_remainder_le (u h : Lp ℝ 2 ν) :
     |negativePartEnergy (u + h) - negativePartEnergy u - ⟪signedNegativePartL2 u, h⟫_ℝ|
       ≤ ‖h‖ ^ 2 / 2 := by
@@ -151,9 +160,12 @@ theorem hasFDerivAt_negativePartEnergy (u : Lp ℝ 2 ν) :
   simpa only [innerSL_apply_apply, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg ‖h‖),
     div_eq_inv_mul, one_div, mul_one] using hb
 
+/-- `negativePartEnergy u` is nonnegative. -/
 theorem negativePartEnergy_nonneg (u : Lp ℝ 2 ν) : 0 ≤ negativePartEnergy u :=
   div_nonneg (integral_nonneg fun _ => sq_nonneg _) (by norm_num)
 
+/-- `negativePartEnergy u` vanishes if and only if for almost every `x` with respect to `ν`, `u x`
+is nonnegative. -/
 theorem negativePartEnergy_eq_zero_iff (u : Lp ℝ 2 ν) :
     negativePartEnergy u = 0 ↔ ∀ᵐ x ∂ν, 0 ≤ u x := by
   unfold negativePartEnergy
@@ -169,6 +181,7 @@ theorem negativePartEnergy_eq_zero_iff (u : Lp ℝ 2 ν) :
     filter_upwards [h] with x hx
     simp [min_eq_right hx]
 
+/-- `signedNegativePartL2 (0 : Lp ℝ 2 ν)` vanishes. -/
 @[simp]
 theorem signedNegativePartL2_zero : signedNegativePartL2 (0 : Lp ℝ 2 ν) = 0 := by
   apply Lp.ext
@@ -177,6 +190,7 @@ theorem signedNegativePartL2_zero : signedNegativePartL2 (0 : Lp ℝ 2 ν) = 0 :
   change signedNegativePartL2 (0 : Lp ℝ 2 ν) x = min ((0 : Lp ℝ 2 ν) x) 0 at hx
   rw [hx, hz, Pi.zero_apply, min_self]
 
+/-- `negativePartEnergy u` is bounded above by `‖u‖ ^ 2 / 2`. -/
 theorem negativePartEnergy_le_norm_sq (u : Lp ℝ 2 ν) :
     negativePartEnergy u ≤ ‖u‖ ^ 2 / 2 := by
   have h₀ : negativePartEnergy (0 : Lp ℝ 2 ν) = 0 := by
@@ -191,6 +205,7 @@ section Fibers
 
 variable {Y : Type*} [MeasurableSpace Y] {μ : Measure Y}
 
+/-- The map `fun y => signedNegativePartL2 (u y)` belongs to $L^2$ with respect to `μ`. -/
 private theorem memLp_fiberNegativePart (u : Lp (Lp ℝ 2 ν) 2 μ) :
     MemLp (fun y => signedNegativePartL2 (u y)) 2 μ :=
   (Lp.memLp u).of_le
@@ -204,10 +219,13 @@ private theorem memLp_fiberNegativePart (u : Lp (Lp ℝ 2 ν) 2 μ) :
 def fiberNegativePartL2 (u : Lp (Lp ℝ 2 ν) 2 μ) : Lp (Lp ℝ 2 ν) 2 μ :=
   (memLp_fiberNegativePart u).toLp _
 
+/-- `(fiberNegativePartL2 u : Y → Lp ℝ 2 ν)` agrees with the map `fun y => signedNegativePartL2 (u
+y)` almost everywhere with respect to `μ`. -/
 theorem coeFn_fiberNegativePartL2 (u : Lp (Lp ℝ 2 ν) 2 μ) :
     (fiberNegativePartL2 u : Y → Lp ℝ 2 ν) =ᵐ[μ] fun y => signedNegativePartL2 (u y) :=
   (memLp_fiberNegativePart u).coeFn_toLp
 
+/-- `fiberNegativePartL2 (ν := ν) (μ := μ)` is Lipschitz with constant `1`. -/
 theorem lipschitzWith_fiberNegativePartL2 :
     LipschitzWith 1 (fiberNegativePartL2 (ν := ν) (μ := μ)) := by
   apply LipschitzWith.of_dist_le_mul
@@ -229,6 +247,7 @@ velocity energy over the torus. -/
 def fiberNegativePartEnergy (u : Lp (Lp ℝ 2 ν) 2 μ) : ℝ :=
   ∫ y, negativePartEnergy (u y) ∂μ
 
+/-- `fun x => negativePartEnergy (u x)` is integrable with respect to `μ`. -/
 theorem integrable_negativePartEnergy (u : Lp (Lp ℝ 2 ν) 2 μ) :
     Integrable (fun x => negativePartEnergy (u x)) μ := by
   have hsq : Integrable (fun x => ‖u x‖ ^ 2) μ := by
@@ -242,10 +261,13 @@ theorem integrable_negativePartEnergy (u : Lp (Lp ℝ 2 ν) 2 μ) :
   rw [Real.norm_of_nonneg (negativePartEnergy_nonneg _)]
   exact negativePartEnergy_le_norm_sq _
 
+/-- `fiberNegativePartEnergy u` is nonnegative. -/
 theorem fiberNegativePartEnergy_nonneg (u : Lp (Lp ℝ 2 ν) 2 μ) :
     0 ≤ fiberNegativePartEnergy u :=
   integral_nonneg fun _ => negativePartEnergy_nonneg _
 
+/-- `fiberNegativePartEnergy u` vanishes if and only if for almost every `y` with respect to `μ`,
+for almost every `x` with respect to `ν`, `u y x` is nonnegative. -/
 theorem fiberNegativePartEnergy_eq_zero_iff (u : Lp (Lp ℝ 2 ν) 2 μ) :
     fiberNegativePartEnergy u = 0 ↔ ∀ᵐ y ∂μ, ∀ᵐ x ∂ν, 0 ≤ u y x := by
   rw [fiberNegativePartEnergy, integral_eq_zero_iff_of_nonneg
@@ -253,6 +275,8 @@ theorem fiberNegativePartEnergy_eq_zero_iff (u : Lp (Lp ℝ 2 ν) 2 μ) :
   exact ⟨fun h => h.mono fun _ hx => (negativePartEnergy_eq_zero_iff _).mp hx,
     fun h => h.mono fun _ hx => (negativePartEnergy_eq_zero_iff _).mpr hx⟩
 
+/-- The absolute value of `fiberNegativePartEnergy (u + h) - fiberNegativePartEnergy u -
+⟪fiberNegativePartL2 u, h⟫_ℝ` is bounded above by `‖h‖ ^ 2 / 2`. -/
 private theorem fiberNegativePartEnergy_remainder_le (u h : Lp (Lp ℝ 2 ν) 2 μ) :
     |fiberNegativePartEnergy (u + h) - fiberNegativePartEnergy u -
       ⟪fiberNegativePartL2 u, h⟫_ℝ| ≤ ‖h‖ ^ 2 / 2 := by

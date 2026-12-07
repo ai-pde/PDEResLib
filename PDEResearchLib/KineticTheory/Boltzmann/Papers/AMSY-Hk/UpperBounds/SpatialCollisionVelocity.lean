@@ -11,15 +11,23 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The linear embedding of real Schwartz functions into the weighted velocity Sobolev space. -/
 local notation "jH" => WeightedBesselPotentialSpace.ofRealSchwartzₗ (E := V)
+/-- Complexification of a real Schwartz function by postcomposition. -/
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
+/-- The weighted embedding of Schwartz functions into the velocity Lebesgue space. -/
 local notation "jL" => weightedSchwartzToLp (E := V)
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (w : ℝ) * g v) q volume`. -/
 local notation "N[" w "," q "," g "]" =>
   eLpNorm (fun v : V => bracket v ^ (w : ℝ) * g v) q volume
 
+/-- The norm of `jH s a (weightedSchwartzCLM b g)` equals the norm of `jH s (a + b) g`. -/
 private theorem norm_ofRealSchwartz_weight_shift (s a b : ℝ) (g : S) :
     ‖jH s a (weightedSchwartzCLM b g)‖ = ‖jH s (a + b) g‖ := by
   rw [WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ,
@@ -32,6 +40,9 @@ private theorem norm_ofRealSchwartz_weight_shift (s a b : ℝ) (g : S) :
       Complex.real_smul, ← Complex.ofReal_mul, ← mul_assoc, ← Real.rpow_add (bracket_pos v)]
   rw [enorm_ofSchwartz s a, enorm_ofSchwartz s (a + b), h]
 
+/-- If `3 / 2 + p < k` and `0 ≤ k`, then there exists `A : ℝ` such that `A` is nonnegative and for
+every `f : S`, the norm of `weightedSchwartzToIntersection p 0 f` is bounded above by `A * ‖jL k 2
+f‖`. -/
 private theorem norm_intersection_le_weighted_two {p k : ℝ} (hpk : 3 / 2 + p < k)
     (hk : 0 ≤ k) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ f : S,
@@ -91,6 +102,8 @@ theorem exists_norm_weakCollision_spatial_weighted_second_le {K : CollisionKerne
     (norm_nonneg _)
 
 
+/-- The extended norm of `(WeightedBesselPotentialSpace.ofSchwartz (cS g) : H 0 w 2)` equals
+`N[w,2,g]`. -/
 private theorem enorm_ofRealSchwartz_zero (w : ℝ) (g : S) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz (cS g) : H 0 w 2)‖ₑ = N[w,2,g] := by
   rw [WeightedBesselPotentialSpace.enorm_def, WeightedBesselPotentialSpace.toBessel_ofSchwartz,
@@ -101,6 +114,9 @@ private theorem enorm_ofRealSchwartz_zero (w : ℝ) (g : S) :
   simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, norm_smul, Complex.norm_real,
     norm_mul]
 
+/-- If `r ≤ s`, then the extended norm of `(WeightedBesselPotentialSpace.ofSchwartz g : H r w 2)`
+is bounded above by the extended norm of `(WeightedBesselPotentialSpace.ofSchwartz g : H s w 2)`.
+-/
 private theorem enorm_ofSchwartz_order_le {r s : ℝ} (hrs : r ≤ s) (w : ℝ)
     (g : 𝓢(V, ℂ)) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz g : H r w 2)‖ₑ ≤
@@ -112,6 +128,8 @@ private theorem enorm_ofSchwartz_order_le {r s : ℝ} (hrs : r ≤ s) (w : ℝ)
     Real.norm_of_nonneg (bracket_rpow_nonneg _ _)]
   exact mul_le_mul_of_nonneg_right (bracket_rpow_mono hrs) (norm_nonneg _)
 
+/-- If `u ≤ w` and `0 ≤ s`, then `N[u,2,g]` is bounded above by the extended norm of
+`(WeightedBesselPotentialSpace.ofSchwartz (cS g) : H s w 2)`. -/
 private theorem enorm_weighted_two_le_ofSchwartz {u w : ℝ} (huw : u ≤ w)
     {s : ℝ} (hs : 0 ≤ s) (g : S) :
     N[u,2,g] ≤ ‖(WeightedBesselPotentialSpace.ofSchwartz (cS g) : H s w 2)‖ₑ := by
@@ -259,6 +277,7 @@ theorem exists_enorm_spatial_velocity_commutator_le {K : CollisionKernel 3}
   gcongr
   exact enorm_weighted_two_le_ofSchwartz le_rfl hs₀.le f
 
+/-- The norm of `weakCollision K f g (cS h)` equals the norm of `weakCollision K f g h`. -/
 private theorem norm_weakCollision_test_ofReal_eq (K : CollisionKernel 3)
     (f g h : S) : ‖weakCollision K f g (cS h)‖ = ‖weakCollision K f g h‖ := by
   have he : (cS h : V → ℂ) = fun v => (h v : ℂ) := by
@@ -266,6 +285,8 @@ private theorem norm_weakCollision_test_ofReal_eq (K : CollisionKernel 3)
     simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply]
   rw [he, weakCollision_ofReal_schwartz_test K f g h h.differentiable, Complex.norm_real]
 
+/-- The norm of `(WeightedBesselPotentialSpace.ofSchwartz (cS f) : H 0 w 2)` equals the norm of
+`jL w 2 f`. -/
 private theorem norm_ofRealSchwartz_zero_eq (w : ℝ) (f : S) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz (cS f) : H 0 w 2)‖ = ‖jL w 2 f‖ := by
   rw [← toReal_enorm, enorm_ofRealSchwartz_zero, norm_weightedSchwartzToLp]
@@ -393,6 +414,8 @@ theorem exists_weighted_schwartzCollision_trilinear {K : CollisionKernel 3} {s �
   refine ⟨T, fun f g h => ?_⟩
   exact hQ f g (weightedSchwartzCLM k (weightedSchwartzCLM k h))
 
+/-- If `s ≤ t` and `u ≤ v`, then there exists `C : ℝ` such that `C` is nonnegative and for every
+`f : S`, the norm of `jH s u f` is bounded above by `C * ‖jH t v f‖`. -/
 private theorem exists_realSchwartz_order_weight_bound {s t u v : ℝ}
     (hs : s ≤ t) (hw : u ≤ v) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : S, ‖jH s u f‖ ≤ C * ‖jH t v f‖ := by

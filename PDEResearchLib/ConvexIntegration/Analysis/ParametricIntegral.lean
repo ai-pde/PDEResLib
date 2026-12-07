@@ -36,8 +36,10 @@ variable {X : Type uX} [NormedAddCommGroup X] [NormedSpace ℝ X] [ProperSpace X
 /-- The measure `ds` on `[0,1]`. -/
 noncomputable abbrev μI : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
 
+/-- `μI univ` equals one. -/
 lemma μI_univ : μI univ = 1 := by simp [μI]
 
+/-- `μI` has total mass one. -/
 instance : IsProbabilityMeasure μI := ⟨μI_univ⟩
 
 omit [NormedSpace ℝ X] in
@@ -69,6 +71,7 @@ theorem continuous_integral_Icc {Φ : X × ℝ → E} (hΦ : Continuous Φ) :
   · exact Eventually.of_forall fun s => (hΦ.comp (continuous_id.prodMk continuous_const)).continuousAt
 
 omit [NormedSpace ℝ X] [ProperSpace X] [NormedSpace ℝ E] in
+/-- If `Φ` is continuous, then `fun s => Φ (x, s)` is integrable with respect to `μI`. -/
 theorem integrable_integrand {Φ : X × ℝ → E} (hΦ : Continuous Φ) (x : X) :
     Integrable (fun s => Φ (x, s)) μI :=
   (hΦ.comp (continuous_const.prodMk continuous_id)).continuousOn.integrableOn_compact isCompact_Icc
@@ -84,16 +87,22 @@ noncomputable def partialX (Φ : X × ℝ → E) (p : X × ℝ) : X →L[ℝ] E 
   (fderiv ℝ Φ p).comp (ContinuousLinearMap.inl ℝ X ℝ)
 
 omit [ProperSpace X] in
+/-- If `Φ` is differentiable, then the Fréchet derivative of `fun x => Φ (x, s)` at `x` is
+`partialX Φ (x, s)`. -/
 theorem hasFDerivAt_partialX {Φ : X × ℝ → E} (hΦ : Differentiable ℝ Φ) (x : X) (s : ℝ) :
     HasFDerivAt (fun x => Φ (x, s)) (partialX Φ (x, s)) x :=
   (hΦ (x, s)).hasFDerivAt.comp x (hasFDerivAt_prodMk_left x s)
 
 omit [ProperSpace X] in
+/-- If `Φ` is differentiable, then the Fréchet derivative of `fun x => Φ (x, s)` at `x` equals
+`partialX Φ (x, s)`. -/
 theorem fderiv_eq_partialX {Φ : X × ℝ → E} (hΦ : Differentiable ℝ Φ) (x : X) (s : ℝ) :
     fderiv ℝ (fun x => Φ (x, s)) x = partialX Φ (x, s) :=
   (hasFDerivAt_partialX hΦ x s).fderiv
 
 omit [ProperSpace X] in
+/-- If `Φ` is of differentiability order `k + 1`, then `partialX Φ` is of differentiability order
+`k`. -/
 theorem contDiff_partialX {Φ : X × ℝ → E} {k : WithTop ℕ∞} (hΦ : ContDiff ℝ (k + 1) Φ) :
     ContDiff ℝ k (partialX Φ) :=
   (hΦ.fderiv_right le_rfl).clm_comp contDiff_const
@@ -118,6 +127,8 @@ theorem hasFDerivAt_integral_Icc {Φ : X × ℝ → E} (hΦ : ContDiff ℝ 1 Φ)
   · exact integrableOn_const (by simp)
   · exact Eventually.of_forall fun s x _ => hasFDerivAt_partialX hd x s
 
+/-- If `Φ` is continuously differentiable, then the Fréchet derivative of `(fun x => ∫ s in Icc (0
+: ℝ) 1, Φ (x, s))` at `x₀` is the integral `∫ s in Icc (0 : ℝ) 1, partialX Φ (x₀, s)`. -/
 theorem fderiv_integral_Icc {Φ : X × ℝ → E} (hΦ : ContDiff ℝ 1 Φ) (x₀ : X) :
     fderiv ℝ (fun x => ∫ s in Icc (0 : ℝ) 1, Φ (x, s)) x₀
       = ∫ s in Icc (0 : ℝ) 1, partialX Φ (x₀, s) :=

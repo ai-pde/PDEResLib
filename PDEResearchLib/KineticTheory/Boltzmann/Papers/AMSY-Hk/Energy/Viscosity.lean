@@ -15,13 +15,18 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
+/-- If `a` is differentiable at `v` and `b` is differentiable at `v`, then the gradient of `fun x
+=> a x * b x` at `v` equals `a v • gradient b v + b v • gradient a v`. -/
 private theorem gradient_mul_at {a b : V → ℝ} {v : V}
     (ha : DifferentiableAt ℝ a v) (hb : DifferentiableAt ℝ b v) :
     gradient (fun x => a x * b x) v = a v • gradient b v + b v • gradient a v := by
   simp only [gradient, fderiv_fun_mul ha hb, map_add, map_smul]
 
+/-- The norm of `gradient (fun x : V => bracket x ^ r) v` is bounded above by `|r| * bracket v ^
+r`. -/
 private theorem norm_gradient_bracket_rpow_le (r : ℝ) (v : V) :
     ‖gradient (fun x : V => bracket x ^ r) v‖ ≤ |r| * bracket v ^ r := by
   have hgrad : gradient (fun x : V => bracket x ^ r) v =
@@ -40,6 +45,8 @@ private theorem norm_gradient_bracket_rpow_le (r : ℝ) (v : V) :
   apply mul_le_mul_of_nonneg_left _ (mul_nonneg (abs_nonneg _) (bracket_rpow_nonneg v r))
   exact (norm_le_bracket v).trans (by nlinarith [one_le_bracket v, sq_nonneg (bracket v - 1)])
 
+/-- The pointwise weighted viscous energy is bounded by a zeroth-order term and the pairing of the
+two weighted gradients. -/
 private theorem weighted_viscosity_integrand_le {f : V → ℝ} {v : V}
     (hfD : DifferentiableAt ℝ f v) {r lambda : ℝ} (hLambda : 1 + r ^ 2 ≤ lambda) :
     let q (v : V) := bracket v ^ r
@@ -128,6 +135,7 @@ theorem integral_weighted_viscosity_ge {f : V → ℝ} (hf : ContDiff ℝ 2 f)
   refine integral_mono (hU.add hgradU) ((hU.const_mul _).add hG) fun v => ?_
   exact weighted_viscosity_integrand_le (hf₁.differentiable one_ne_zero v) hLambda
 
+/-- `(∫ v, f v * Δ (g : V → ℝ) v)` equals `-∫ v, ⟪gradient f v, gradient g v⟫`. -/
 private theorem integral_schwartz_mul_laplacian (f g : 𝓢(V, ℝ)) :
     (∫ v, f v * Δ (g : V → ℝ) v) = -∫ v, ⟪gradient f v, gradient g v⟫ := by
   let b := stdOrthonormalBasis ℝ V
@@ -194,11 +202,13 @@ theorem integral_weighted_viscosity_ge_schwartz (f : 𝓢(V, ℝ)) {r lambda : �
   simpa only [← funext hu, ← funext hg, ← hu v] using
     weighted_viscosity_integrand_le (f.differentiable v) hLambda
 
+/-- `fun x => ⟪u x, v x⟫_ℂ` is integrable. -/
 private theorem integrable_inner_schwartz (u v : 𝓢(V, ℂ)) :
     Integrable (fun x => ⟪u x, v x⟫_ℂ) :=
   (SchwartzMap.pairing (ContinuousLinearMap.mul ℂ ℂ) v (SchwartzMap.conjCLM u)).integrable.congr
     (ae_of_all _ fun _ => rfl)
 
+/-- `𝓕 (u - ((2 * Real.pi) ^ 2)⁻¹ • Δ u) v` equals `bracketWeight 2 v • 𝓕 u v`. -/
 private theorem fourier_schwartz_sub_scaled_laplacian (u : 𝓢(V, ℂ)) (v : V) :
     𝓕 (u - ((2 * Real.pi) ^ 2)⁻¹ • Δ u) v = bracketWeight 2 v • 𝓕 u v := by
   have hc : ((2 * Real.pi) ^ 2)⁻¹ * (-(2 * Real.pi) ^ 2) = (-1 : ℝ) := by
@@ -238,6 +248,7 @@ theorem norm_sq_bessel_one_eq_re_integral_laplacian (u : 𝓢(V, ℂ)) :
   rw [integral_sub (integrable_inner_schwartz u u) ((integrable_inner_schwartz u _).const_mul _),
     integral_const_mul]
 
+/-- `∂_{v} (f.postcompCLM L)` equals `(∂_{v} f).postcompCLM L`. -/
 private theorem lineDerivOp_postcomp_real {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (L : ℂ →L[ℝ] E) (f : 𝓢(V, ℂ)) (v : V) :
     ∂_{v} (f.postcompCLM L) = (∂_{v} f).postcompCLM L := by
@@ -245,6 +256,7 @@ private theorem lineDerivOp_postcomp_real {E : Type*} [NormedAddCommGroup E]
   simp only [SchwartzMap.lineDerivOp_apply_eq_fderiv, SchwartzMap.postcompCLM_apply]
   exact congrArg (fun A => A v) (L.hasFDerivAt.comp x (f.hasFDerivAt x)).fderiv
 
+/-- `Δ (f.postcompCLM L)` equals `(Δ f).postcompCLM L`. -/
 theorem laplacian_postcomp_real {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (L : ℂ →L[ℝ] E) (f : 𝓢(V, ℂ)) :
     Δ (f.postcompCLM L) = (Δ f).postcompCLM L := by
@@ -253,6 +265,7 @@ theorem laplacian_postcomp_real {E : Type*} [NormedAddCommGroup E]
   ext x
   simp only [sum_apply, lineDerivOp_postcomp_real, SchwartzMap.postcompCLM_apply, map_sum]
 
+/-- `(∫ x, ⟪u x, v x⟫_ℂ).re` equals `(∫ x, (u x).re * (v x).re) + ∫ x, (u x).im * (v x).im`. -/
 private theorem integral_re_inner_schwartz (u v : 𝓢(V, ℂ)) :
     (∫ x, ⟪u x, v x⟫_ℂ).re =
       (∫ x, (u x).re * (v x).re) + ∫ x, (u x).im * (v x).im := by
@@ -270,6 +283,7 @@ private theorem integral_re_inner_schwartz (u v : 𝓢(V, ℂ)) :
   refine integral_congr_ae (ae_of_all _ fun x => ?_)
   simp [RCLike.inner_apply, Complex.mul_re, mul_comm]
 
+/-- `(∫ v, f v ^ 2 + ‖gradient f v‖ ^ 2)` equals `(∫ v, f v * f v) - ∫ v, f v * (Δ f) v`. -/
 private theorem integral_add_sq_gradient (f : 𝓢(V, ℝ)) :
     (∫ v, f v ^ 2 + ‖gradient f v‖ ^ 2) =
       (∫ v, f v * f v) - ∫ v, f v * (Δ f) v := by
@@ -284,6 +298,8 @@ private theorem integral_add_sq_gradient (f : 𝓢(V, ℝ)) :
   rw [integral_add h₁ h₂, integral_schwartz_mul_laplacian]
   simp only [pow_two, real_inner_self_eq_norm_mul_norm, sub_neg_eq_add]
 
+/-- The squared complex $H^1$ norm is bounded by the integrated first-order energies of the real
+and imaginary parts. -/
 private theorem norm_sq_bessel_one_le_re_im_energy (u : 𝓢(V, ℂ)) :
     let f := u.postcompCLM Complex.reCLM
     let g := u.postcompCLM Complex.imCLM
@@ -311,6 +327,8 @@ private theorem norm_sq_bessel_one_le_re_im_energy (u : 𝓢(V, ℂ)) :
   have h := mul_le_mul_of_nonpos_right hc (add_nonpos (hneg f) (hneg g))
   linarith
 
+/-- `(SchwartzMap.smulLeftCLM ℂ (bracketWeight r) f).postcompCLM L` equals `weightedSchwartzCLM r
+(f.postcompCLM L)`. -/
 private theorem postcomp_weightedSchwartz (r : ℝ) (L : ℂ →L[ℝ] ℝ) (f : 𝓢(V, ℂ)) :
     (SchwartzMap.smulLeftCLM ℂ (bracketWeight r) f).postcompCLM L =
       weightedSchwartzCLM r (f.postcompCLM L) := by

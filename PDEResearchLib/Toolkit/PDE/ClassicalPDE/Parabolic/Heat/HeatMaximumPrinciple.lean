@@ -19,28 +19,39 @@ namespace Heat
 variable (n : ℕ) (l T α : ℝ)
 variable (hl : 0 < l) (hT : 0 < T) (hα : 0 < α)
 
+/-- The closed spatial cube with coordinate intervals `Icc 0 l`. -/
 def Ω_spatial (n : ℕ) (l : ℝ) : Set (E n) :=
   WithLp.ofLp ⁻¹' Set.pi univ (fun _ ↦ Icc 0 l)
 
+/-- The open spatial cube with coordinate intervals `Ioo 0 l`. -/
 def Ω_spatial_int (n : ℕ) (l : ℝ) : Set (E n) :=
   WithLp.ofLp ⁻¹' Set.pi univ (fun _ ↦ Ioo 0 l)
 
+/-- The closed space-time cylinder over the spatial cube for times in `Icc 0 T`. -/
 def Ω_T (n : ℕ) (l T : ℝ) : Set (E n × ℝ) :=
   Ω_spatial n l ×ˢ Icc 0 T
 
+/-- The parabolic boundary consisting of the initial slice and the lateral boundary. -/
 def S_boundary (n : ℕ) (l T : ℝ) : Set (E n × ℝ) :=
   (Ω_spatial n l ×ˢ {0}) ∪ (frontier (Ω_spatial n l) ×ˢ Icc 0 T)
 
+/-- The terminal time slice over the open spatial cube. -/
 def Top_Edge (n : ℕ) (l T : ℝ) : Set (E n × ℝ) :=
   Ω_spatial_int n l ×ˢ {T}
 
+/-- The open space-time cylinder over the spatial cube for times in `Ioo 0 T`. -/
 def Interior (n : ℕ) (l T : ℝ) : Set (E n × ℝ) :=
   Ω_spatial_int n l ×ˢ Ioo 0 T
 
+/-- If `f` is twice continuously differentiable at `x`, then `gradient f` is differentiable at
+`x`. -/
 lemma differentiableAt_gradient_of_contDiffAt (f : E n → ℝ) (x : E n) (hf : ContDiffAt ℝ 2 f x) :
     DifferentiableAt ℝ (gradient f) x :=
   _root_.Library.Heat.differentiableAt_gradient_of_contDiffAt n f x hf
 
+/-- If `f` is twice continuously differentiable at `x₀`, then `Δ f x₀` expands as the sum `∑ i :
+Fin n, deriv (fun t : ℝ ↦ deriv (fun s : ℝ ↦ f (x₀ + s • (WithLp.equiv 2 (Fin n → ℝ)).symm
+(Pi.single i (1 : ℝ)))) t) (0 : ℝ)`. -/
 lemma laplacian_eq_sum_deriv
     {f : E n → ℝ} {x₀ : E n}
     (h_smooth : ContDiffAt ℝ 2 f x₀) :
@@ -126,6 +137,7 @@ lemma laplacianWithin_eq_laplacian {V : Type*} [NormedAddCommGroup V] [InnerProd
   simp only [tensorIteratedFDerivWithinTwo, tensorIteratedFDerivTwo,
     bilinearIteratedFDerivWithinTwo, bilinearIteratedFDerivTwo, h2]
 
+/-- If `0 < l` and `0 < T`, then derivatives over `ℝ` within `Ω_T n l T` are unique. -/
 lemma hΩ {l T : ℝ} (hl : 0 < l) (hT : 0 < T) : UniqueDiffOn ℝ (Ω_T n l T) := by
   unfold Ω_T Ω_spatial
   apply UniqueDiffOn.prod
@@ -135,6 +147,7 @@ lemma hΩ {l T : ℝ} (hl : 0 < l) (hT : 0 < T) : UniqueDiffOn ℝ (Ω_T n l T) 
     exact uniqueDiffOn_Icc hl
   · exact uniqueDiffOn_Icc hT
 
+/-- For every `p ∈ Interior n l T`, `Ω_T n l T` belongs to `𝓝 p`. -/
 lemma h_int_nhds {l T : ℝ} : ∀ p ∈ Interior n l T, Ω_T n l T ∈ 𝓝 p := by
   intro p hp
   have h_subset : Interior n l T ⊆ Ω_T n l T := by
@@ -150,6 +163,9 @@ lemma h_int_nhds {l T : ℝ} : ∀ p ∈ Interior n l T, Ω_T n l T ∈ 𝓝 p :
     · exact isOpen_Ioo
   exact Filter.mem_of_superset (h_open.mem_nhds hp) h_subset
 
+/-- If `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2`, then for every `x t`, if `(x, t)` belongs to `Interior
+n l T`, then the derivative of `fun t' ↦ v x t'` at `t` equals the derivative of `fun t' ↦ u x t'`
+at `t`. -/
 lemma perturb_dt
     {l T ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
     (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2) :
@@ -157,11 +173,15 @@ lemma perturb_dt
     → deriv (fun t' ↦ v x t') t = deriv (fun t' ↦ u x t') t :=
   fun x t _ ↦ by simp [hv_def]
 
+/-- If `f` is of differentiability order `⊤`, then `fun x'' => f (x'' - y)` is differentiable at
+`x'`. -/
 lemma diff_shifted_f (f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y x' : E n) :
   DifferentiableAt ℝ (fun x'' => f (x'' - y)) x' := by
   exact Differentiable.differentiableAt ((hf_smooth.differentiable
       (by exact WithTop.top_ne_zero)).comp (differentiable_id.sub (differentiable_const y)))
 
+/-- If `f` is of differentiability order `⊤`, then the gradient of `fun x'' => Φ y * f (x'' - y)`
+at `x'` equals `Φ y • gradient (fun x'' => f (x'' - y)) x'`. -/
 lemma gradient_const_mul (Φ f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y : E n) (x' : E n) :
     gradient (fun x'' => Φ y * f (x'' - y)) x' = Φ y • gradient (fun x'' => f (x'' - y)) x' := by
   simp_rw [← smul_eq_mul]
@@ -176,6 +196,9 @@ lemma laplacian_norm_sq_smul {ε : ℝ} (x : E n) :
   simpa [finrank_euclideanSpace_fin] using
     PDEResLib.Laplace.laplacian_const_add_mul_norm_sub_sq 0 ε 0 x
 
+/-- Assume `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2` and `(fun p : E n × ℝ ↦ u p.1 p.2)` is twice
+continuously differentiable on `Ω_T n l T`. Then for every `x t`, if `(x, t)` belongs to `Interior
+n l T`, then `Δ (fun x' ↦ v x' t) x` equals `Δ (fun x' ↦ u x' t) x + 2 * (n : ℝ) * ε`. -/
 lemma perturb_laplacian
     {l T ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
     (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2)
@@ -193,6 +216,8 @@ lemma perturb_laplacian
     · exact ContDiffAt.norm_sq ℝ (contDiffAt_id : ContDiffAt ℝ 2 (fun x' : E n ↦ x') x)
   exact (hc_u.laplacian_add hc_norm).trans (by rw [laplacian_norm_sq_smul])
 
+/-- Adding the spatial quadratic perturbation makes the heat operator strictly negative at
+interior points. -/
 lemma heat_equation_perturbation_ineq_nd
     {l T α ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
     (hn : 0 < n) (hα : 0 < α) (hε : 0 < ε)
@@ -209,6 +234,7 @@ lemma heat_equation_perturbation_ineq_nd
     have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
     aesop
 
+/-- If `x₀ ∈ Ω_spatial_int n l`, then `x₀` belongs to `Ω_spatial n l`. -/
 lemma mem_Omega_spatial_of_int {l : ℝ} {x₀ : E n} (hx0_in : x₀ ∈ Ω_spatial_int n l) :
     x₀ ∈ Ω_spatial n l := by
   unfold Ω_spatial_int at hx0_in
@@ -216,6 +242,8 @@ lemma mem_Omega_spatial_of_int {l : ℝ} {x₀ : E n} (hx0_in : x₀ ∈ Ω_spat
   intro i hi
   exact Ioo_subset_Icc_self (hx0_in i hi)
 
+/-- If `p.2 ∈ t`, then `fderivWithin ℝ (fun x' ↦ f (x', p.2)) s p.1` equals `(fderivWithin ℝ f (s
+×ˢ t) p).comp (ContinuousLinearMap.inl ℝ E ℝ)`. -/
 lemma fderivWithin_slice_eq_comp_inl {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {s : Set E} {t : Set ℝ}
     {f : E × ℝ → F} {p : E × ℝ}
@@ -234,6 +262,9 @@ lemma fderivWithin_slice_eq_comp_inl {E F : Type*} [NormedAddCommGroup E] [Norme
     exact h_eq ▸ HasFDerivAt.prodMk (hasFDerivAt_id p.1) (hasFDerivAt_const p.2 p.1)
   rw [h_has.hasFDerivWithinAt.fderivWithin h_unique]
 
+/-- Assume `0 < l`, `0 < T`, and `(fun p : E n × ℝ ↦ u p.1 p.2)` is twice continuously
+differentiable on `Ω_T n l T`. Then `(fun p : E n × ℝ ↦ fderivWithin ℝ (fun x' ↦ fderivWithin ℝ
+(fun y ↦ u y p.2) (Ω_spatial n l) x') (Ω_spatial n l) p.1)` is continuous on `Ω_T n l T`. -/
 lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ → ℝ}
     (hl : 0 < l) (hT : 0 < T)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T)) :
@@ -296,6 +327,9 @@ lemma continuousOn_spatial_laplacian {n : ℕ} {l T : ℝ} {u : E n → ℝ → 
     (ContinuousLinearMap.apply ℝ (E n →L[ℝ] ℝ) (b i)).continuous).comp_continuousOn
       (continuousOn_second_spatial_fderiv hl hT h_smooth)
 
+/-- Assume `0 < T`, `0 < l`, `x₀ ∈ Ω_spatial_int n l`, and `(fun p : E n × ℝ ↦ u p.1 p.2)` is
+twice continuously differentiable on `Ω_T n l T`. Then the map `fun t ↦ Δ (fun x' ↦ u x' t) x₀` is
+continuous within `Iic T` at `T`. -/
 lemma u_laplacian_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     (hT : 0 < T) (hl : 0 < l)
     (hx0_in : x₀ ∈ Ω_spatial_int n l)
@@ -330,6 +364,8 @@ lemma u_laplacian_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     exact ContinuousWithinAt.comp (h_cont_lapl (x₀, T) h_pt) h_comp h_mapsTo
   · exact Icc_mem_nhdsLE hT
 
+/-- If `p.1 ∈ s`, then `derivWithin (fun y ↦ f (p.1, y)) t p.2` equals `fderivWithin ℝ f (s ×ˢ t)
+p (0, 1)`. -/
 lemma derivWithin_slice_eq {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {s : Set E} {t : Set ℝ}
     {f : E × ℝ → F} {p : E × ℝ}
@@ -350,6 +386,9 @@ lemma derivWithin_slice_eq {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   rw [h_has.hasFDerivWithinAt.fderivWithin h_unique]
   rfl
 
+/-- Assume `0 < T`, `0 < l`, `x₀ ∈ Ω_spatial_int n l`, and `(fun p : E n × ℝ ↦ u p.1 p.2)` is
+twice continuously differentiable on `Ω_T n l T`. Then the map `fun t ↦ derivWithin (fun s ↦ u x₀
+s) (Iic T) t` is continuous within `Iic T` at `T`. -/
 lemma u_t_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     (hT : 0 < T) (hl : 0 < l) (hx0_in : x₀ ∈ Ω_spatial_int n l)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T)) :
@@ -397,6 +436,8 @@ lemma u_t_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
   rw [h_nhds_eq]
   exact h_res
 
+/-- At terminal time the perturbed heat profile satisfies the one-sided heat identity with
+correction $-2nαε$. -/
 lemma pde_boundary_val {l T α ε : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     (hT : 0 < T) (hl : 0 < l) (hx0_in : x₀ ∈ Ω_spatial_int n l)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T))
@@ -437,6 +478,8 @@ lemma pde_boundary_val {l T α ε : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
   rw [h_v_t, h_v_lapl, h_pde_T]
   ring
 
+/-- A strictly perturbed heat solution cannot attain its space-time maximum at an interior point.
+-/
 lemma heat_equation_no_interior_max
     {l T α ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
     (hα : 0 < α)
@@ -468,6 +511,8 @@ lemma heat_equation_no_interior_max
   rw [h_v_t_zero] at h_ineq
   nlinarith
 
+/-- If `p ∈ Ω_T n l T`, then `p` belongs to `S_boundary n l T` or `p` belongs to `Interior n l T`
+or `p` belongs to `Top_Edge n l T`. -/
 lemma Omega_T_decompose {l T : ℝ} {p : E n × ℝ} (hp : p ∈ Ω_T n l T) :
     p ∈ S_boundary n l T ∨ p ∈ Interior n l T ∨ p ∈ Top_Edge n l T := by
   obtain ⟨x, t⟩ := p
@@ -496,6 +541,8 @@ lemma Omega_T_decompose {l T : ℝ} {p : E n × ℝ} (hp : p ∈ Ω_T n l T) :
     rw [h_int_eq]
     exact ⟨subset_closure hx, hx_int⟩
 
+/-- Assume `0 < T`, `f` is continuously differentiable on `Icc 0 T`, and `IsLocalMaxOn f (Icc 0 T)
+T`. Then `derivWithin f (Icc 0 T) T` is nonnegative. -/
 lemma deriv_nonneg_of_isLocalMaxOn_Icc_right_S
     {f : ℝ → ℝ} {T : ℝ} (hT : 0 < T)
     (hC1 : ContDiffOn ℝ 1 f (Icc 0 T))
@@ -503,6 +550,8 @@ lemma deriv_nonneg_of_isLocalMaxOn_Icc_right_S
     0 ≤ derivWithin f (Icc 0 T) T :=
   _root_.HeatEquation.deriv_nonneg_of_isLocalMaxOn_Icc_right hT hC1 hmax
 
+/-- The strictly perturbed heat solution cannot attain its maximum in the spatial interior of the
+terminal time slice. -/
 lemma heat_equation_no_top_edge_max
     {l T α ε : ℝ} {u v : E n → ℝ → ℝ}
     (hn : 0 < n) (hl : 0 < l)
@@ -550,6 +599,8 @@ lemma heat_equation_no_top_edge_max
     linarith
   nlinarith
 
+/-- The continuous perturbed heat profile attains its maximum on the initial or lateral boundary
+of the cube. -/
 lemma max_v_on_S_boundary
   {l T : ℝ} {v : E n → ℝ → ℝ}
   (hT : 0 < T)
@@ -568,6 +619,8 @@ lemma max_v_on_S_boundary
     rcases h_Top with ⟨hx0_in, rfl⟩
     exact False.elim (h_no_top x₀ hx0_in hp_max_val)
 
+/-- **Maximum principle for the heat equation on a cube.** The supremum on the closed space-time
+cylinder equals the supremum on its parabolic boundary. -/
 theorem heat_equation_max_principle_cube
     (u : E n → ℝ → ℝ) (hn : 0 < n) (hl : 0 < l) (hT : 0 < T) (hα : 0 < α)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T))

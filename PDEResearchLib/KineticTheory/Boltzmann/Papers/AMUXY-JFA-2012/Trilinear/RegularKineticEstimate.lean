@@ -16,11 +16,17 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- An ordered pair of velocities. -/
 local notation "P" => (V × V)
+/-- Local notation for `(P × sphere (0 : V) 1)`. -/
 local notation "Z" => (P × sphere (0 : V) 1)
+/-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
+/-- The cutoff Gaussian pairing can be written as an integral of the Gaussian factor and the
+incoming-outgoing test difference. -/
 private theorem cutoff_gaussian_pairing_eq (J : CollisionKernel 3)
     (hj : Measurable J.kin) (hb : Measurable J.ang) {τ : ℝ}
     (f g u : 𝓢(V, ℝ))
@@ -79,6 +85,9 @@ private theorem cutoff_gaussian_pairing_eq (J : CollisionKernel 3)
   rw [h]
   ring
 
+/-- Assume `0 < s`, `-3 < γ`, `φ` is measurable, `∀ r, 0 ≤ φ r`, `0 ≤ A`, and `∀ r ≥ 0, φ r ≤ A *
+r ^ γ`. Then `(fun p : P => F p.2 * G p.1 * (φ ‖p.1 - p.2‖ * (‖p.1 - p.2‖ + ‖p.1 - p.2‖ ^ (2 *
+s))))` is integrable. -/
 private theorem integrable_schwartz_kinetic_moment_of_le
     {γ s : ℝ} (hs : 0 < s) (hγ : -3 < γ)
     {φ : ℝ → ℝ} (hφ : Measurable φ) (hφ₀ : ∀ r, 0 ≤ φ r)

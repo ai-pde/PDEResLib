@@ -17,8 +17,11 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ}
 
+/-- An ordered pair of velocities. -/
 local notation "P" => Vel d × Vel d
+/-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (Vel d × Vel d) × sphere (0 : Vel d) 1
+/-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : Vel d => Real.sqrt (stdMaxwellian d v)
 
 /-- The non-isotropic energy is bounded by the single-particle part of

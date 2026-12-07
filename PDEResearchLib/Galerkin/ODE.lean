@@ -16,6 +16,9 @@ open MeasureTheory Set Filter Topology
 
 namespace AbstractGalerkin
 
+/-- The finite Galerkin system with bounded measurable coefficients and integrable forcing admits
+a continuous solution with the prescribed initial value. Each coordinate is absolutely continuous
+and satisfies the equation almost everywhere. -/
 theorem exists_galerkin_solution {m : ℕ} {T : ℝ} (hT : 0 < T) (A : ℝ → Fin m → Fin m → ℝ)
     (F : ℝ → Fin m → ℝ) (y₀ : Fin m → ℝ) {κ : ℝ} (hκ : 0 ≤ κ) (hA : ∀ t k j, |A t k j| ≤ κ)
     (hAm : ∀ k j, Measurable fun t => A t k j)

@@ -30,24 +30,32 @@ section helpers
 
 variable {d : ℕ}
 
+/-- If `f` is smooth, then `f` is differentiable. -/
 theorem smooth_differentiable {f : (Fin d → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) : Differentiable ℝ f :=
   hf.differentiable (by simp)
 
+/-- If `f` is smooth, then `f` is twice continuously differentiable. -/
 theorem smooth_contDiff_two {f : (Fin d → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) : ContDiff ℝ 2 f :=
   hf.of_le (WithTop.coe_le_coe.2 le_top)
 
+/-- If `v` is smooth, then the map `fun y => v y k` is smooth. -/
 theorem contDiff_coord' {v : (Fin d → ℝ) → Fin d → ℝ} (hv : ContDiff ℝ ∞ v) (k : Fin d) :
     ContDiff ℝ ∞ (fun y => v y k) :=
   contDiff_pi.1 hv k
 
+/-- `eHolderNorm α (fun x => f x + g x)` is bounded above by `eHolderNorm α f + eHolderNorm α g`.
+-/
 theorem eHolderNorm_add_le' {α : ℝ≥0} (f g : (Fin d → ℝ) → ℝ) :
     eHolderNorm α (fun x => f x + g x) ≤ eHolderNorm α f + eHolderNorm α g :=
   eHolderNorm_add_le
 
+/-- `eHolderNorm α (fun x => c * f x)` equals `‖c‖₊ * eHolderNorm α f`. -/
 theorem eHolderNorm_const_mul {α : ℝ≥0} (c : ℝ) (f : (Fin d → ℝ) → ℝ) :
     eHolderNorm α (fun x => c * f x) = ‖c‖₊ * eHolderNorm α f := by
   rw [← eHolderNorm_smul]; rfl
 
+/-- `eHolderNorm α (fun x => f x - g x)` is bounded above by `eHolderNorm α f + eHolderNorm α g`.
+-/
 theorem eHolderNorm_sub_le' {α : ℝ≥0} (f g : (Fin d → ℝ) → ℝ) :
     eHolderNorm α (fun x => f x - g x) ≤ eHolderNorm α f + eHolderNorm α g := by
   have h : (fun x => f x - g x) = fun x => f x + (-1) * g x := by funext x; ring
@@ -55,6 +63,8 @@ theorem eHolderNorm_sub_le' {α : ℝ≥0} (f g : (Fin d → ℝ) → ℝ) :
   refine (eHolderNorm_add_le' _ _).trans ?_
   rw [eHolderNorm_const_mul]; simp
 
+/-- `eHolderNorm α (fun x => ∑ k ∈ s, F k x)` is bounded above by `∑ k ∈ s, eHolderNorm α (F k)`.
+-/
 theorem eHolderNorm_sum_le {α : ℝ≥0} {δ : Type*} (s : Finset δ) (F : δ → (Fin d → ℝ) → ℝ) :
     eHolderNorm α (fun x => ∑ k ∈ s, F k x) ≤ ∑ k ∈ s, eHolderNorm α (F k) := by
   classical
@@ -66,9 +76,11 @@ theorem eHolderNorm_sum_le {α : ℝ≥0} {δ : Type*} (s : Finset δ) (F : δ �
     simp only [Finset.sum_insert ha]
     exact (eHolderNorm_add_le' _ _).trans (by gcongr)
 
+/-- `eHolderNorm α (fun _ : Fin d → ℝ => c)` vanishes. -/
 theorem eHolderNorm_fun_const {α : ℝ≥0} (c : ℝ) : eHolderNorm α (fun _ : Fin d → ℝ => c) = 0 :=
   eHolderNorm_const (X := Fin d → ℝ) α c
 
+/-- `eHolderNorm α (fun x => f x - c)` equals `eHolderNorm α f`. -/
 theorem eHolderNorm_sub_const {α : ℝ≥0} (f : (Fin d → ℝ) → ℝ) (c : ℝ) :
     eHolderNorm α (fun x => f x - c) = eHolderNorm α f := by
   apply le_antisymm
@@ -78,23 +90,33 @@ theorem eHolderNorm_sub_const {α : ℝ≥0} (f : (Fin d → ℝ) → ℝ) (c : 
     simp only [sub_add_cancel] at this
     rwa [eHolderNorm_fun_const, add_zero] at this
 
+/-- If `f` is differentiable and `g` is differentiable, then the partial derivative of `fun y => f
+y + g y` in direction `i` is given pointwise by `fun y => pd i f y + pd i g y`. -/
 theorem pd_fun_add {f g : (Fin d → ℝ) → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
     (i : Fin d) : pd i (fun y => f y + g y) = fun y => pd i f y + pd i g y :=
   pd_add hf hg i
 
+/-- If `f` is differentiable and `g` is differentiable, then the partial derivative of `fun y => f
+y - g y` in direction `i` is given pointwise by `fun y => pd i f y - pd i g y`. -/
 theorem pd_fun_sub {f g : (Fin d → ℝ) → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
     (i : Fin d) : pd i (fun y => f y - g y) = fun y => pd i f y - pd i g y :=
   pd_sub hf hg i
 
+/-- If `f` is differentiable, then the partial derivative of `fun y => c * f y` in direction `i`
+is given pointwise by `fun y => c * pd i f y`. -/
 theorem pd_fun_const_mul {f : (Fin d → ℝ) → ℝ} (hf : Differentiable ℝ f) (c : ℝ) (i : Fin d) :
     pd i (fun y => c * f y) = fun y => c * pd i f y :=
   pd_const_smul hf c i
 
+/-- If `f` is differentiable, then the partial derivative of `fun y => f y - c` in direction `i`
+equals the partial derivative of `f` in direction `i`. -/
 theorem pd_fun_sub_const {f : (Fin d → ℝ) → ℝ} (hf : Differentiable ℝ f) (c : ℝ) (i : Fin d) :
     pd i (fun y => f y - c) = pd i f := by
   rw [pd_fun_sub hf (differentiable_const c), pd_const]
   funext y; simp
 
+/-- The partial derivative of `fun y => if p then f y else 0` in direction `i` is given pointwise
+by `fun y => if p then pd i f y else 0`. -/
 theorem pd_fun_ite {f : (Fin d → ℝ) → ℝ} (p : Prop) [Decidable p] (i : Fin d) :
     pd i (fun y => if p then f y else 0) = fun y => if p then pd i f y else 0 := by
   funext y
@@ -148,6 +170,8 @@ noncomputable def leray (v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) (x :
 
 variable {v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ}
 
+/-- If `w` is smooth, then the partial derivative of `fun y => leray w y i` in direction `j` is
+given pointwise by `fun y => pd j (fun y => w y i) y - pd j (pd i (invLap (div w))) y`. -/
 theorem pd_leray_apply {w : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ} (hw : ContDiff ℝ ∞ w)
     (i j : Fin (n + 1)) :
     pd j (fun y => leray w y i)
@@ -155,6 +179,7 @@ theorem pd_leray_apply {w : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ} (hw :
   pd_fun_sub (smooth_differentiable (contDiff_coord' hw i))
     (smooth_differentiable (contDiff_pd_smooth (admissible_invLap _).1 i)) j
 
+/-- If `v` is smooth and `v` is periodic, then `div (leray v) x` vanishes. -/
 theorem div_leray (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (x : Fin (n + 1) → ℝ) :
     div (leray v) x = 0 := by
   have hl : ∑ i, pd i (pd i (invLap (div v))) x = div v x :=
@@ -188,6 +213,8 @@ theorem invLap_div_eq (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) :
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [← pd_lap (hWs k), hlapW k, pd_fun_sub_const (smooth_differentiable (contDiff_coord' hv k))]
 
+/-- If `v` is smooth and `v` is periodic, then the map `fun x => leray v x i` is given pointwise
+by `fun x => v x i - ∑ k, pd i (pd k (invLap (fun y => v y k - mean (fun z => v z k)))) x`. -/
 theorem leray_apply_eq (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (i : Fin (n + 1)) :
     (fun x => leray v x i) = fun x => v x i
       - ∑ k, pd i (pd k (invLap (fun y => v y k - mean (fun z => v z k)))) x := by
@@ -196,6 +223,8 @@ theorem leray_apply_eq (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (i : Fin (n
   rw [invLap_div_eq hv hp, pd_sum _ (fun k _ => smooth_differentiable
     (contDiff_pd_smooth (admissible_invLap _).1 k))]
 
+/-- The Leray projection on smooth periodic vector fields is bounded componentwise in the Hölder
+norm for exponents strictly between zero and one. -/
 theorem exists_holder_leray {α : ℝ≥0} (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ C : ℝ≥0, ∀ v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ, ContDiff ℝ ∞ v → IsPeriodic v → ∀ i,
       eHolderNorm α (fun x => leray v x i) ≤ C * ∑ k, eHolderNorm α (fun x => v x k) := by
@@ -224,18 +253,23 @@ noncomputable def invLapVec (v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) 
     Fin (n + 1) → ℝ :=
   fun i => invLap (fun y => v y i - mean (fun z => v z i)) x
 
+/-- The map `fun y => invLapVec v y k` is smooth. -/
 theorem contDiff_invLapVec_apply (v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) (k : Fin (n + 1)) :
     ContDiff ℝ ∞ (fun y => invLapVec v y k) :=
   (admissible_invLap _).1
 
+/-- `invLapVec v` is smooth. -/
 theorem contDiff_invLapVec (v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) :
     ContDiff ℝ ∞ (invLapVec v) :=
   contDiff_pi.2 fun k => contDiff_invLapVec_apply v k
 
+/-- `invLapVec v` is periodic. -/
 theorem isPeriodic_invLapVec (v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) :
     IsPeriodic (invLapVec v) :=
   IsPeriodic.pi (F := fun k y => invLapVec v y k) fun _ => (admissible_invLap _).2.1
 
+/-- The divergence of the componentwise inverse Laplacian is admissible for admissible vector
+data. -/
 theorem admissible_div_invLapVec (v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) :
     Admissible (div (invLapVec v)) :=
   admissible_div (contDiff_invLapVec v) (isPeriodic_invLapVec v)
@@ -250,6 +284,7 @@ noncomputable def symInvDiv (v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) 
     + d / (2 * (d - 1)) * (pd j (fun y => w y i) x + pd i (fun y => w y j) x)
     - 1 / (d - 1) * (if i = j then div w x else 0)
 
+/-- `symInvDiv v x` is symmetric in its last two arguments. -/
 theorem symInvDiv_symm (x : Fin (n + 1) → ℝ) (i j : Fin (n + 1)) :
     symInvDiv v x i j = symInvDiv v x j i := by
   unfold symInvDiv
@@ -282,6 +317,7 @@ theorem symInvDiv_eq (hn : 1 ≤ n) (v : (Fin (n + 1) → ℝ) → Fin (n + 1) �
   rw [hb, coefA]
   ring
 
+/-- Assume `1 ≤ n`, `v` is smooth, and `v` is periodic. Then `∑ i, symInvDiv v x i i` vanishes. -/
 theorem trace_symInvDiv (hn : 1 ≤ n) (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v)
     (x : Fin (n + 1) → ℝ) : ∑ i, symInvDiv v x i i = 0 := by
   have hl : ∑ i, pd i (pd i (invLap (div (invLapVec v)))) x = div (invLapVec v) x :=
@@ -423,6 +459,7 @@ theorem exists_holder_pd_symInvDiv (hn : 1 ≤ n) {α : ℝ≥0} (hα0 : 0 < α)
     _ = ((2 * C₀ + ‖A‖₊ * (C₀ * C₀) + ‖c‖₊ * C₀ : ℝ≥0) : ℝ≥0∞) * S := by
         push_cast; ring
 
+/-- If `v` is smooth and `v` is periodic, then the map `fun x => symInvDiv v x i j` is smooth. -/
 theorem contDiff_symInvDiv (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (i j : Fin (n + 1)) :
     ContDiff ℝ ∞ (fun x => symInvDiv v x i j) := by
   have hw := contDiff_invLapVec_apply v
@@ -438,6 +475,8 @@ theorem contDiff_symInvDiv (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (i j : 
     (contDiff_const.mul ((contDiff_pd_smooth (hw i) j).add (contDiff_pd_smooth (hw j) i)))).sub
     (contDiff_const.mul hite)
 
+/-- If `v` is smooth and `v` is periodic, then the map `fun x => symInvDiv v x i j` is periodic.
+-/
 theorem isPeriodic_symInvDiv (hv : ContDiff ℝ ∞ v) (hp : IsPeriodic v) (i j : Fin (n + 1)) :
     IsPeriodic (fun x => symInvDiv v x i j) := by
   have hwp := isPeriodic_invLapVec v

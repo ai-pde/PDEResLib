@@ -48,6 +48,7 @@ variable {d : ℕ}
 /-- The wave vector `n ∈ ℤᵈ` as a velocity, `(n₁, …, n_d)`. -/
 def waveVector (n : Fin d → ℤ) : Vel d := WithLp.toLp 2 fun j => (n j : ℝ)
 
+/-- `⟪waveVector n, v⟫` expands as the sum `∑ j, (n j : ℝ) * v j`. -/
 theorem inner_waveVector (n : Fin d → ℤ) (v : Vel d) :
     ⟪waveVector n, v⟫ = ∑ j, (n j : ℝ) * v j := by
   simp [waveVector, PiLp.inner_apply, mul_comm]
@@ -61,24 +62,29 @@ def transportSymbolCLM (n : Fin d → ℤ) : Vel d →L[ℝ] ℂ :=
   (-(2 * Real.pi) : ℝ) • ((ContinuousLinearMap.toSpanSingleton ℝ I).comp
     (innerSL ℝ (waveVector n)))
 
+/-- `transportSymbolCLM n v` equals `transportSymbol n v`. -/
 theorem transportSymbolCLM_apply (n : Fin d → ℤ) (v : Vel d) :
     transportSymbolCLM n v = transportSymbol n v := by
   simp [transportSymbolCLM, transportSymbol, Complex.real_smul]
   ring
 
+/-- `transportSymbol n` is continuous. -/
 theorem continuous_transportSymbol (n : Fin d → ℤ) : Continuous (transportSymbol n) := by
   have : transportSymbol n = transportSymbolCLM n :=
     funext fun v => (transportSymbolCLM_apply n v).symm
   rw [this]; exact (transportSymbolCLM n).continuous
 
+/-- `(transportSymbol n v).re` vanishes. -/
 theorem re_transportSymbol (n : Fin d → ℤ) (v : Vel d) : (transportSymbol n v).re = 0 := by
   simp [transportSymbol]
 
+/-- `(starRingEnd ℂ) (transportSymbol n v)` equals `-transportSymbol n v`. -/
 theorem conj_transportSymbol (n : Fin d → ℤ) (v : Vel d) :
     (starRingEnd ℂ) (transportSymbol n v) = -transportSymbol n v := by
   rw [transportSymbol, _root_.map_mul, Complex.conj_ofReal, Complex.conj_I]
   ring
 
+/-- The norm of `transportSymbol n v` is bounded above by `2 * Real.pi * ‖waveVector n‖ * ‖v‖`. -/
 theorem norm_transportSymbol_le (n : Fin d → ℤ) (v : Vel d) :
     ‖transportSymbol n v‖ ≤ 2 * Real.pi * ‖waveVector n‖ * ‖v‖ := by
   rw [transportSymbol, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs,
@@ -99,10 +105,14 @@ def transportOp (n : Fin d → ℤ) :
     GaussianVelocitySpace d →ₗ.[ℂ] GaussianVelocitySpace d :=
   (transportGroup n).generator
 
+/-- `f` belongs to `(transportOp n).domain` if and only if the map `fun v => transportSymbol n v *
+f v` belongs to $L^2$. -/
 theorem mem_transportOp_domain_iff {n : Fin d → ℤ} {f : GaussianVelocitySpace d} :
     f ∈ (transportOp n).domain ↔ MemLp (fun v => transportSymbol n v * f v) 2 :=
   C0Semigroup.ofMultiplier_mem_domain_iff _ _ _ f
 
+/-- `(transportOp n f : Vel d → ℂ)` agrees with the map `fun v => transportSymbol n v * (f :
+GaussianVelocitySpace d) v` almost everywhere with respect to `volume`. -/
 theorem coeFn_transportOp (n : Fin d → ℤ) (f : (transportOp n).domain) :
     (transportOp n f : Vel d → ℂ) =ᵐ[volume]
       fun v => transportSymbol n v * (f : GaussianVelocitySpace d) v :=
@@ -129,6 +139,7 @@ theorem re_inner_transportOp_self (n : Fin d → ℤ) (φ : (transportOp n).doma
 
 /-! ### Schwartz functions -/
 
+/-- `transportSymbol n` has temperate growth. -/
 theorem hasTemperateGrowth_transportSymbol (n : Fin d → ℤ) :
     Function.HasTemperateGrowth (transportSymbol n) := by
   have : transportSymbol n = transportSymbolCLM n :=
@@ -139,11 +150,13 @@ theorem hasTemperateGrowth_transportSymbol (n : Fin d → ℤ) :
 def transportSchwartz (n : Fin d → ℤ) : 𝓢(Vel d, ℂ) →L[ℂ] 𝓢(Vel d, ℂ) :=
   SchwartzMap.smulLeftCLM ℂ (transportSymbol n)
 
+/-- `transportSchwartz n φ v` equals `transportSymbol n v * φ v`. -/
 theorem transportSchwartz_apply (n : Fin d → ℤ) (φ : 𝓢(Vel d, ℂ)) (v : Vel d) :
     transportSchwartz n φ v = transportSymbol n v * φ v := by
   rw [transportSchwartz, SchwartzMap.smulLeftCLM_apply_apply
     (hasTemperateGrowth_transportSymbol n), smul_eq_mul]
 
+/-- `φ.toLp 2 (volume : Measure (Vel d))` belongs to `(transportOp n).domain`. -/
 theorem toLp_mem_transportOp_domain (n : Fin d → ℤ) (φ : 𝓢(Vel d, ℂ)) :
     φ.toLp 2 (volume : Measure (Vel d)) ∈ (transportOp n).domain := by
   rw [mem_transportOp_domain_iff]
@@ -190,6 +203,8 @@ def modeGraphOp : GaussianVelocitySpace d →ₗ.[ℂ] ModePairSpace K where
 def modeOperatorDomain : Submodule ℂ (GaussianVelocitySpace d) :=
   ((modeTestOp K n)†.domain.comap (modeGraphOp K).toFun).map (modeGraphOp K).domain.subtype
 
+/-- `(modeGraphOp K).domRestrict (modeOperatorDomain K n) x` belongs to `(modeTestOp K
+n)†.domain`. -/
 private theorem modeGraphOp_mem_adjoint_domain
     (x : ((modeGraphOp K).domRestrict (modeOperatorDomain K n)).domain) :
     (modeGraphOp K).domRestrict (modeOperatorDomain K n) x ∈ (modeTestOp K n)†.domain := by
@@ -209,6 +224,7 @@ def modeOperator : GaussianVelocitySpace d →ₗ.[ℂ] GaussianVelocitySpace d 
 
 variable {K n}
 
+/-- `(modeOperator K n).domain` equals `modeOperatorDomain K n`. -/
 theorem modeOperator_domain :
     (modeOperator K n).domain = modeOperatorDomain K n := by
   change ((modeGraphOp K).domRestrict (modeOperatorDomain K n)).domain = _
@@ -217,23 +233,31 @@ theorem modeOperator_domain :
   obtain ⟨y, -, rfl⟩ := hx
   exact y.2
 
+/-- `(modeOperator K n).domain` is bounded above by `(coreCollisionDifferenceOp K).domain`. -/
 theorem modeOperator_domain_le :
     (modeOperator K n).domain ≤ (coreCollisionDifferenceOp K).domain := by
   rw [modeOperator_domain]
   rintro _ ⟨y, -, rfl⟩
   exact y.2
 
+/-- `modeGraphOp K f` equals `WithLp.toLp 2 (coreCollisionDifferenceOp K f, (f :
+GaussianVelocitySpace d))`. -/
 theorem modeGraphOp_apply (f : (coreCollisionDifferenceOp K).domain) :
     modeGraphOp K f =
       WithLp.toLp 2 (coreCollisionDifferenceOp K f, (f : GaussianVelocitySpace d)) :=
   rfl
 
+/-- `⟪modeTestOp K n φ, y⟫_ℂ` equals `⟪coreCollisionDifferenceOp K ⟨φ, (Submodule.mem_inf.1
+φ.2).1⟩, y.fst⟫_ℂ + ⟪transportOp n ⟨φ, (Submodule.mem_inf.1 φ.2).2⟩, y.snd⟫_ℂ`. -/
 theorem inner_modeTestOp (φ : modeTestSpace K n) (y : ModePairSpace K) :
     ⟪modeTestOp K n φ, y⟫_ℂ =
       ⟪coreCollisionDifferenceOp K ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩, y.fst⟫_ℂ +
         ⟪transportOp n ⟨φ, (Submodule.mem_inf.1 φ.2).2⟩, y.snd⟫_ℂ :=
   WithLp.prod_inner_apply _ _
 
+/-- `f` belongs to `(modeOperator K n).domain` if and only if there exists `hf : f ∈
+(coreCollisionDifferenceOp K).domain` such that `modeGraphOp K ⟨f, hf⟩` belongs to `(modeTestOp K
+n)†.domain`. -/
 theorem mem_modeOperator_domain_iff {f : GaussianVelocitySpace d} :
     f ∈ (modeOperator K n).domain ↔ ∃ hf : f ∈ (coreCollisionDifferenceOp K).domain,
       modeGraphOp K ⟨f, hf⟩ ∈ (modeTestOp K n)†.domain := by
@@ -248,12 +272,16 @@ theorem mem_modeOperator_domain_iff {f : GaussianVelocitySpace d} :
 def modeOperatorFormElem (f : (modeOperator K n).domain) : (coreCollisionDifferenceOp K).domain :=
   ⟨f, modeOperator_domain_le f.2⟩
 
+/-- `modeOperator K n f` equals `-(modeTestOp K n)† ⟨modeGraphOp K (modeOperatorFormElem f),
+(mem_modeOperator_domain_iff.1 f.2).2⟩`. -/
 theorem modeOperator_apply (f : (modeOperator K n).domain) :
     modeOperator K n f = -(modeTestOp K n)† ⟨modeGraphOp K (modeOperatorFormElem f),
       (mem_modeOperator_domain_iff.1 f.2).2⟩ :=
   LinearPMap.neg_apply _ f
 
 variable (K n) in
+/-- Assume `NonCutoff.HasAngularTailBound K s C`, `2 ≤ d`, `s < 1`, `0 ≤ γ + 2 * s`, and `∀ r > 0,
+K.kin r = r ^ γ`. Then `((modeTestOp K n).domain : Set (GaussianVelocitySpace d))` is dense. -/
 theorem dense_modeTestSpace {s γ : ℝ} {C : ℝ≥0} (h : NonCutoff.HasAngularTailBound K s C)
     (hd : 2 ≤ d) (hs : s < 1) (hγ : 0 ≤ γ + 2 * s) (hk : ∀ r > 0, K.kin r = r ^ γ) :
     Dense ((modeTestOp K n).domain : Set (GaussianVelocitySpace d)) := by

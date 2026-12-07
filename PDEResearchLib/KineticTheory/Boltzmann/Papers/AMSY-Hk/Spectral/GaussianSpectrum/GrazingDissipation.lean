@@ -105,6 +105,8 @@ theorem velocityFrequencyEnergy_le_highFrequencyEnergy_add {s ε : ℝ} (hs : 0 
 
 /-! ### Helpers on the positive and negative parts -/
 
+/-- If `f` is measurable, then `weightedVelocityEnergy γ (fun v => max (f v) 0) +
+weightedVelocityEnergy γ (fun v => max (-f v) 0)` equals `weightedVelocityEnergy γ f`. -/
 theorem weightedVelocityEnergy_posPart_add_negPart (γ : ℝ) {f : Vel 3 → ℝ} (hf : Measurable f) :
     weightedVelocityEnergy γ (fun v => max (f v) 0) +
         weightedVelocityEnergy γ (fun v => max (-f v) 0) = weightedVelocityEnergy γ f := by
@@ -120,6 +122,8 @@ theorem weightedVelocityEnergy_posPart_add_negPart (γ : ℝ) {f : Vel 3 → ℝ
   · rw [max_eq_left h0, max_eq_right (by linarith)]; ring
   · rw [max_eq_right h0, max_eq_left (by linarith)]; ring
 
+/-- `∫⁻ v, ENNReal.ofReal ((bracket v ^ (γ / 2) * g v) ^ 2)` equals `weightedVelocityEnergy γ g`.
+-/
 theorem lintegral_sq_bracket_rpow_mul (γ : ℝ) (g : Vel 3 → ℝ) :
     ∫⁻ v, ENNReal.ofReal ((bracket v ^ (γ / 2) * g v) ^ 2) = weightedVelocityEnergy γ g := by
   unfold weightedVelocityEnergy

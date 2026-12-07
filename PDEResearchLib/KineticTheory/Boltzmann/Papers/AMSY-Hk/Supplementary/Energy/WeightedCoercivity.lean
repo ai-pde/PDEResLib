@@ -18,18 +18,25 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Real Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℝ)
+/-- The weighted Lebesgue seminorm `eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume`. -/
 local notation "N[" w "," p "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "n[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 
+/-- `fun v => bracket v ^ p * |g v|` is integrable. -/
 private theorem integrable_weighted_schwartz_abs (p : ℝ) (g : S) :
     Integrable (fun v => bracket v ^ p * |g v|) := by
   simpa only [weightedSchwartzCLM_apply, abs_mul, abs_of_nonneg (bracket_rpow_nonneg _ _)] using
     (weightedSchwartzCLM p g).integrable.abs
 
+/-- `n[p,1,g]` is the integral `∫ v, bracket v ^ p * |g v|`. -/
 private theorem norm_weighted_one_eq_integral (p : ℝ) (g : S) :
     n[p,1,g] = ∫ v, bracket v ^ p * |g v| := by
   rw [eLpNorm_one_eq_lintegral_enorm]
@@ -39,6 +46,7 @@ private theorem norm_weighted_one_eq_integral (p : ℝ) (g : S) :
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_weighted_schwartz_abs p g)
     (ae_of_all _ hpos), ENNReal.toReal_ofReal (integral_nonneg hpos)]
 
+/-- `n[p / 2,2,g] ^ 2` is the integral `∫ v, bracket v ^ p * g v ^ 2`. -/
 private theorem norm_weighted_two_sq_eq_integral (p : ℝ) (g : S) :
     n[p / 2,2,g] ^ 2 = ∫ v, bracket v ^ p * g v ^ 2 := by
   let u := weightedSchwartzCLM (p / 2) g

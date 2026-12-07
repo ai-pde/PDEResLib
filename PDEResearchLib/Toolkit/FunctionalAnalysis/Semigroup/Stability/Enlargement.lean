@@ -21,6 +21,7 @@ variable {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace
   [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
 omit [CompleteSpace X] in
+/-- `addBounded (addBounded B K) (-K)` equals `B`. -/
 private theorem addBounded_neg_cancel (B : X →ₗ.[ℂ] X) (K : X →L[ℂ] X) :
     addBounded (addBounded B K) (-K) = B := by
   refine LinearPMap.ext (show (addBounded (addBounded B K) (-K)).domain = B.domain from rfl)
@@ -81,6 +82,7 @@ theorem apply_eq_add_integral_perturbation_left
   rw [hI] at h
   exact (sub_eq_iff_eq_add.mp (by simpa only [sub_eq_add_neg] using h.symm))
 
+/-- If `b < 0`, then `(∫ s in (0 : ℝ)..t, Real.exp (b * s))` is bounded above by `(-b)⁻¹`. -/
 private theorem integral_exp_mul_le {b t : ℝ} (hb : b < 0) :
     (∫ s in (0 : ℝ)..t, Real.exp (b * s)) ≤ (-b)⁻¹ := by
   have hd (s : ℝ) : HasDerivAt (fun y : ℝ => Real.exp (b * y) / b) (Real.exp (b * s)) s := by

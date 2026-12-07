@@ -46,13 +46,18 @@ noncomputable def zeta (N : ℕ) (k : ℕ) (t : ℝ) : ℝ := phiPU N k t / Real
 
 variable {N : ℕ}
 
+/-- `phiPU N k t` is nonnegative. -/
 theorem phiPU_nonneg (k : ℕ) (t : ℝ) : 0 ≤ phiPU N k t := puBump.nonneg
 
+/-- `phiPU N k t` is bounded above by `1`. -/
 theorem phiPU_le_one (k : ℕ) (t : ℝ) : phiPU N k t ≤ 1 := puBump.le_one
 
+/-- `phiPU N k` is smooth. -/
 theorem contDiff_phiPU (k : ℕ) : ContDiff ℝ ∞ (phiPU N k) :=
   puBump.contDiff.comp ((contDiff_const.mul contDiff_id).sub contDiff_const)
 
+/-- `phiPU N k t` is nonzero if and only if `(N : ℝ) * t - k` belongs to `Ioo (-1 / 3 : ℝ) (4 /
+3)`. -/
 theorem phiPU_ne_zero_iff {k : ℕ} {t : ℝ} :
     phiPU N k t ≠ 0 ↔ (N : ℝ) * t - k ∈ Ioo (-1 / 3 : ℝ) (4 / 3) := by
   have h := puBump.support_eq
@@ -62,6 +67,7 @@ theorem phiPU_ne_zero_iff {k : ℕ} {t : ℝ} :
   have h2 : (1 / 2 : ℝ) + puBump.rOut = 4 / 3 := by simp [puBump]; norm_num
   rw [h1, h2]
 
+/-- If `(N : ℝ) * t - k ∈ Icc (0 : ℝ) 1`, then `phiPU N k t` equals one. -/
 theorem phiPU_eq_one {k : ℕ} {t : ℝ} (h : (N : ℝ) * t - k ∈ Icc (0 : ℝ) 1) : phiPU N k t = 1 := by
   apply puBump.one_of_mem_closedBall
   rw [Real.closedBall_eq_Icc]
@@ -69,8 +75,10 @@ theorem phiPU_eq_one {k : ℕ} {t : ℝ} (h : (N : ℝ) * t - k ∈ Icc (0 : ℝ
   rw [this]
   constructor <;> linarith [h.1, h.2]
 
+/-- `chiPU N t` is bounded above by `1`. -/
 theorem chiPU_le_one (t : ℝ) : chiPU N t ≤ 1 := (chiPU N).le_one
 
+/-- If `t ∈ Icc (0 : ℝ) 1`, then `chiPU N t` equals one. -/
 theorem chiPU_eq_one {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : chiPU N t = 1 := by
   apply (chiPU N).one_of_mem_closedBall
   rw [Real.closedBall_eq_Icc]
@@ -126,6 +134,7 @@ theorem exists_phiPU_pos_of_chiPU_ne_zero (hN : 0 < N) {t : ℝ} (ht : chiPU N t
       have h2 := Nat.floor_le h0.le
       constructor <;> linarith
 
+/-- If `0 < N`, then `normPU N t` is positive. -/
 theorem normPU_pos (hN : 0 < N) (t : ℝ) : 0 < normPU N t := by
   unfold normPU
   have hs : 0 ≤ ∑ k ∈ Finset.range N, phiPU N k t ^ 2 :=
@@ -138,14 +147,17 @@ theorem normPU_pos (hN : 0 < N) (t : ℝ) : 0 < normPU N t := by
         (f := fun k => phiPU N k t ^ 2) (fun k _ => sq_nonneg _) hk)
     linarith [chiPU_le_one (N := N) t]
 
+/-- `normPU N` is smooth. -/
 theorem contDiff_normPU : ContDiff ℝ ∞ (normPU N) :=
   (ContDiff.sum fun k _ => (contDiff_phiPU k).pow 2).add (contDiff_const.sub (chiPU N).contDiff)
 
+/-- If `0 < N`, then `zeta N k` is smooth. -/
 theorem contDiff_zeta (hN : 0 < N) (k : ℕ) : ContDiff ℝ ∞ (zeta N k) := by
   have hs : ContDiff ℝ ∞ fun t => Real.sqrt (normPU N t) :=
     contDiff_normPU.sqrt fun t => (normPU_pos hN t).ne'
   exact (contDiff_phiPU k).mul (hs.inv fun t => (Real.sqrt_pos.2 (normPU_pos hN t)).ne')
 
+/-- `zeta N k t` is nonnegative. -/
 theorem zeta_nonneg (k : ℕ) (t : ℝ) : 0 ≤ zeta N k t :=
   div_nonneg (phiPU_nonneg k t) (Real.sqrt_nonneg _)
 
@@ -166,11 +178,15 @@ theorem sum_zeta_sq (hN : 0 < N) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
   simp only [zeta, div_pow, Real.sq_sqrt hpos.le]
   rw [← Finset.sum_div, ← hnorm, div_self hpos.ne']
 
+/-- Assume `0 < N`, `t ∈ Icc (0 : ℝ) 1`, and `k ∈ Finset.range N`. Then `zeta N k t ^ 2` is
+bounded above by `1`. -/
 theorem zeta_sq_le_one (hN : 0 < N) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {k : ℕ}
     (hk : k ∈ Finset.range N) : zeta N k t ^ 2 ≤ 1 := by
   rw [← sum_zeta_sq hN ht]
   exact Finset.single_le_sum (f := fun k => zeta N k t ^ 2) (fun k _ => sq_nonneg _) hk
 
+/-- Assume `0 < N`, `t ∈ Icc (0 : ℝ) 1`, and `k ∈ Finset.range N`. Then `zeta N k t` is bounded
+above by `1`. -/
 theorem zeta_le_one (hN : 0 < N) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {k : ℕ}
     (hk : k ∈ Finset.range N) : zeta N k t ≤ 1 := by
   have h := zeta_sq_le_one hN ht hk

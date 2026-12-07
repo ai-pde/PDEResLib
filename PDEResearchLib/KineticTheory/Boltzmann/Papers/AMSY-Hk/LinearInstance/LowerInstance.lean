@@ -13,22 +13,31 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped PhaseReal ProjectedSpace
 
+/-- Volume measure on the position space. -/
 local notation "μ" => (volume : Measure Position)
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "U[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
+/-- The space of square-integrable functions `Lp (WeightedBesselPotentialSpace.realSubmodule (Vel
+3) s d) 2 μ`. -/
 local notation "V[" s "," d "]" => Lp (WeightedBesselPotentialSpace.realSubmodule (Vel 3) s d) 2 μ
+/-- The space of square-integrable functions `Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ`. -/
 local notation "Y" => Lp (Lp ℝ 2 (volume : Measure (Vel 3))) 2 μ
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `[s, d]`. -/
 local instance (priority := 4000) lowerInstanceTrialNorm (s d : ℝ) :
     NormedAddCommGroup V[s, d] := Lp.instNormedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed vector space structure over `ℝ` on `[s, d]`. -/
 local instance (priority := 4000) lowerInstanceTrialScalar (s d : ℝ) :
     NormedSpace ℝ V[s, d] := Lp.instNormedSpace
 
 set_option maxHeartbeats 875000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- A diagonal upper bound for the restored collision pairing gives a lower bound for the signed
+forward lower-order form. -/
 private theorem forwardLowerCollision_diagonal {K : CollisionKernel 3}
     {s γ w k M b : ℝ} {m₀ : ℝ≥0}
     (hs : 0 ≤ s) (hγ : 0 ≤ γ) (Q : RealWeightedCollisionForm K s γ w)

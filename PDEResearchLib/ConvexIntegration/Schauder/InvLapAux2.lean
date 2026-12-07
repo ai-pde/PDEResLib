@@ -22,13 +22,16 @@ variable {n : ℕ}
 noncomputable def ek (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) : ℂ :=
   Complex.exp (((2 * Real.pi * dotL k x : ℝ) : ℂ) * I)
 
+/-- `ek k x` equals `(ccos k x : ℂ) + (csin k x : ℂ) * I`. -/
 lemma ek_eq (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     ek k x = (ccos k x : ℂ) + (csin k x : ℂ) * I := by
   rw [ek, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]; rfl
 
+/-- The norm of `ek k x` equals one. -/
 lemma norm_ek (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) : ‖ek k x‖ = 1 :=
   Complex.norm_exp_ofReal_mul_I _
 
+/-- `ek (-k) x` equals `(ccos k x : ℂ) - (csin k x : ℂ) * I`. -/
 lemma ek_neg_eq (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     ek (-k) x = (ccos k x : ℂ) - (csin k x : ℂ) * I := by
   have h : dotL (-k) x = -dotL k x := by simp [dotL_apply, ← Finset.sum_neg_distrib]
@@ -36,6 +39,7 @@ lemma ek_neg_eq (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
   simp only [ccos, csin, mul_neg, Real.cos_neg, Real.sin_neg, Complex.ofReal_neg]
   ring
 
+/-- `ek k` is periodic. -/
 lemma isPeriodic_ek (k : Fin (n + 1) → ℤ) : IsPeriodic (ek k) := fun m x => by
   rw [ek_eq, ek_eq, isPeriodic_ccos k m x, isPeriodic_csin k m x]
 
@@ -43,11 +47,13 @@ lemma isPeriodic_ek (k : Fin (n + 1) → ℤ) : IsPeriodic (ek k) := fun m x => 
 noncomputable def ghat (g : (Fin (n + 1) → ℝ) → ℝ) (k : Fin (n + 1) → ℤ) : ℂ :=
   (cC g k : ℂ) - (sC g k : ℂ) * I
 
+/-- The norm of `ghat g k` is bounded above by `|cC g k| + |sC g k|`. -/
 lemma norm_ghat_le (g : (Fin (n + 1) → ℝ) → ℝ) (k : Fin (n + 1) → ℤ) :
     ‖ghat g k‖ ≤ |cC g k| + |sC g k| := by
   refine (norm_sub_le _ _).trans ?_
   simp [Complex.norm_real]
 
+/-- `(ghat g k * ek k x).re` equals `cC g k * ccos k x + sC g k * csin k x`. -/
 lemma re_ghat_mul_ek (g : (Fin (n + 1) → ℝ) → ℝ) (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     (ghat g k * ek k x).re = cC g k * ccos k x + sC g k * csin k x := by
   simp [ghat, ek_eq]
@@ -62,9 +68,11 @@ open UnitAddTorus
 noncomputable def torusProj : (Fin (n + 1) → ℝ) → UnitAddTorus (Fin (n + 1)) :=
   Pi.map fun _ => (QuotientAddGroup.mk : ℝ → AddCircle (1 : ℝ))
 
+/-- `torusProj (n := n)` is a quotient map. -/
 lemma isQuotientMap_torusProj : Topology.IsQuotientMap (torusProj (n := n)) :=
   (IsOpenQuotientMap.piMap fun _ => QuotientAddGroup.isOpenQuotientMap_mk).isQuotientMap
 
+/-- `mFourier k (torusProj x)` equals `ek k x`. -/
 lemma mFourier_torusProj (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     mFourier k (torusProj x) = ek k x := by
   simp only [mFourier, ContinuousMap.coe_mk, torusProj, Pi.map_apply]
@@ -74,6 +82,8 @@ lemma mFourier_torusProj (k : Fin (n + 1) → ℤ) (x : Fin (n + 1) → ℝ) :
     rw [fourier_coe_apply]; push_cast; ring_nf
   simp_rw [this, ← Complex.exp_sum, ← Finset.sum_mul, ← Complex.ofReal_sum, ← Finset.mul_sum]
 
+/-- `∫ x in {x : Fin (n + 1) → ℝ | ∀ i, x i ∈ Ioc ((0 : Fin (n + 1) → ℝ) i) ((0 : Fin (n + 1) → ℝ)
+i + 1)}, f x` is the integral `∫ x, f x ∂(vol (Fin (n + 1)))`. -/
 lemma integral_box_eq_cube {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : (Fin (n + 1) → ℝ) → E) :
     ∫ x in {x : Fin (n + 1) → ℝ | ∀ i, x i ∈ Ioc ((0 : Fin (n + 1) → ℝ) i)
@@ -87,6 +97,8 @@ lemma integral_box_eq_cube {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
     setIntegral_congr_set (μ := volume) Measure.univ_pi_Ioc_ae_eq_Icc
   rw [h1, h2, vol, setIntegral_cube_eq_Icc]
 
+/-- If `g` is continuous and `∀ x, G (torusProj x) = g x`, then `mFourierCoeff G k` equals `ghat g
+k`. -/
 lemma mFourierCoeff_lift {g : (Fin (n + 1) → ℝ) → ℝ} (hc : Continuous g)
     (G : C(UnitAddTorus (Fin (n + 1)), ℂ)) (hG : ∀ x, G (torusProj x) = g x)
     (k : Fin (n + 1) → ℤ) : mFourierCoeff G k = ghat g k := by
@@ -139,6 +151,7 @@ end inversion
 
 /-! ### Summability over `ℤ^{n+1}` -/
 
+/-- `fun m : ℤ => ((1 + (m : ℝ) ^ 2))⁻¹` is summable. -/
 lemma summable_int_weight : Summable fun m : ℤ => ((1 + (m : ℝ) ^ 2))⁻¹ := by
   refine Summable.of_norm_bounded_eventually (Real.summable_one_div_int_pow.2 one_lt_two) ?_
   filter_upwards [eventually_cofinite_ne 0] with m hm
@@ -146,6 +159,7 @@ lemma summable_int_weight : Summable fun m : ℤ => ((1 + (m : ℝ) ^ 2))⁻¹ :
   rw [Real.norm_eq_abs, abs_of_pos (by positivity), one_div]
   exact inv_anti₀ hm' (by linarith)
 
+/-- `fun k : Fin d → ℤ => ∏ i, ((1 + ((k i : ℤ) : ℝ) ^ 2))⁻¹` is summable. -/
 lemma summable_prod_weight (d : ℕ) :
     Summable fun k : Fin d → ℤ => ∏ i, ((1 + ((k i : ℤ) : ℝ) ^ 2))⁻¹ := by
   induction d with
@@ -157,6 +171,7 @@ lemma summable_prod_weight (d : ℕ) :
     refine h.congr fun p => ?_
     simp [Fin.consEquiv, Fin.prod_univ_succ, mul_comm]
 
+/-- `fun k : Fin (n + 1) → ℤ => ((1 + qn k) ^ (n + 1))⁻¹` is summable. -/
 lemma summable_weight : Summable fun k : Fin (n + 1) → ℤ => ((1 + qn k) ^ (n + 1))⁻¹ := by
   refine Summable.of_nonneg_of_le (fun k => by have := qn_nonneg k; positivity) (fun k => ?_)
     (summable_prod_weight (n + 1))
@@ -173,6 +188,8 @@ lemma summable_weight : Summable fun k : Fin (n + 1) → ℤ => ((1 + qn k) ^ (n
 /-- Rapid decay of a coefficient sequence. -/
 def RD (a : (Fin (n + 1) → ℤ) → ℂ) : Prop := ∀ N : ℕ, ∃ C, ∀ k, ‖a k‖ * (1 + qn k) ^ N ≤ C
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => ‖a k‖ * (1 + qn k)
+^ N` is summable. -/
 lemma RD.summable_mul {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (N : ℕ) :
     Summable fun k => ‖a k‖ * (1 + qn k) ^ N := by
   obtain ⟨C, hC⟩ := ha (N + (n + 1))
@@ -184,9 +201,13 @@ lemma RD.summable_mul {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) (N : ℕ) 
   rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
   exact h
 
+/-- If `a` is a rapidly decreasing coefficient sequence, then the map `fun k => ‖a k‖` is
+summable. -/
 lemma RD.summable_norm {a : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) : Summable fun k => ‖a k‖ := by
   simpa using ha.summable_mul 0
 
+/-- If `a` is a rapidly decreasing coefficient sequence and `∀ k, ‖b k‖ ≤ D * (1 + qn k) ^ p`,
+then the map `fun k => a k * b k` is a rapidly decreasing coefficient sequence. -/
 lemma RD.mul {a b : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) {D : ℝ} {p : ℕ}
     (hb : ∀ k, ‖b k‖ ≤ D * (1 + qn k) ^ p) : RD fun k => a k * b k := by
   intro N
@@ -201,9 +222,12 @@ lemma RD.mul {a b : (Fin (n + 1) → ℤ) → ℂ} (ha : RD a) {D : ℝ} {p : �
 
 /-! ### Rapid decay of the coefficients of smooth periodic functions -/
 
+/-- `(1 : ℝ)` is bounded above by `4 * Real.pi ^ 2`. -/
 lemma one_le_four_pi_sq : (1 : ℝ) ≤ 4 * Real.pi ^ 2 := by
   nlinarith [Real.two_le_pi]
 
+/-- Assume `g` is smooth, `g` is periodic, `∀ x, |g x| ≤ B₀`, and `∀ x, |(lap^[M] g) x| ≤ B`. Then
+`‖ghat g k‖ * (1 + qn k) ^ M` is bounded above by `2 ^ (M + 1) * (B₀ + B)`. -/
 lemma norm_ghat_mul_le {g : (Fin (n + 1) → ℝ) → ℝ} (hg : ContDiff ℝ ∞ g) (hp : IsPeriodic g)
     {M : ℕ} {B₀ B : ℝ} (hB₀ : ∀ x, |g x| ≤ B₀) (hB : ∀ x, |(lap^[M] g) x| ≤ B)
     (k : Fin (n + 1) → ℤ) : ‖ghat g k‖ * (1 + qn k) ^ M ≤ 2 ^ (M + 1) * (B₀ + B) := by
@@ -234,11 +258,15 @@ lemma norm_ghat_mul_le {g : (Fin (n + 1) → ℝ) → ℝ} (hg : ContDiff ℝ �
       _ ≤ 2 ^ M * (B + B) := by gcongr
       _ ≤ 2 ^ (M + 1) * (B₀ + B) := by rw [pow_succ]; nlinarith
 
+/-- If `g` is smooth and `g` is periodic, then there exists `B` such that for every `x`, the
+absolute value of `(lap^[M] g) x` is bounded above by `B`. -/
 lemma exists_abs_le_lap_iter {g : (Fin (n + 1) → ℝ) → ℝ} (hg : ContDiff ℝ ∞ g)
     (hp : IsPeriodic g) (M : ℕ) : ∃ B, ∀ x, |(lap^[M] g) x| ≤ B := by
   obtain ⟨B, hB⟩ := (isPeriodic_lap_iter hp M).exists_bound (contDiff_lap_iter hg M).continuous
   exact ⟨B, fun x => by simpa [Real.norm_eq_abs] using hB x⟩
 
+/-- If `g` is smooth and `g` is periodic, then `ghat g` is a rapidly decreasing coefficient
+sequence. -/
 lemma RD_ghat {g : (Fin (n + 1) → ℝ) → ℝ} (hg : ContDiff ℝ ∞ g) (hp : IsPeriodic g) :
     RD (ghat g) := by
   intro N
@@ -250,6 +278,7 @@ lemma RD_ghat {g : (Fin (n + 1) → ℝ) → ℝ} (hg : ContDiff ℝ ∞ g) (hp 
 noncomputable def cfac (k : Fin (n + 1) → ℤ) : ℂ :=
   if k = 0 then 0 else ((-(4 * Real.pi ^ 2 * qn k))⁻¹ : ℝ)
 
+/-- The norm of `cfac k` is bounded above by `1`. -/
 lemma norm_cfac_le (k : Fin (n + 1) → ℤ) : ‖cfac k‖ ≤ 1 := by
   unfold cfac
   split_ifs with hk
@@ -260,6 +289,7 @@ lemma norm_cfac_le (k : Fin (n + 1) → ℤ) : ‖cfac k‖ ≤ 1 := by
     have := one_le_four_pi_sq
     exact inv_le_one_of_one_le₀ (by nlinarith)
 
+/-- If `k ≠ 0`, then `cfac k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ)` equals one. -/
 lemma cfac_mul {k : Fin (n + 1) → ℤ} (hk : k ≠ 0) :
     cfac k * ((-(4 * Real.pi ^ 2 * qn k) : ℝ) : ℂ) = 1 := by
   rw [cfac, if_neg hk, ← Complex.ofReal_mul, inv_mul_cancel₀, Complex.ofReal_one]

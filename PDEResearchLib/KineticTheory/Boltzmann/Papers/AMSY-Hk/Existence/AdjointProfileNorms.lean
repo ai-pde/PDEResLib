@@ -12,11 +12,16 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- The weighted velocity Bessel potential space `WeightedBesselPotentialSpace V ℂ`. -/
 local notation "H" => WeightedBesselPotentialSpace V ℂ
+/-- The weighted Lebesgue seminorm `ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f
+v) p volume)`. -/
 local notation "n[" w "," p "," f "]" =>
   ENNReal.toReal (eLpNorm (fun v : V => bracket v ^ (w : ℝ) * f v) p volume)
 
+/-- The norm of `weightedVelocityReal w u` is bounded above by the norm of `u`. -/
 private theorem weightedVelocityReal_norm_le {w : ℝ} (u : H 0 w 2) :
     ‖weightedVelocityReal w u‖ ≤ ‖u‖ :=
   ((weightedVelocityReal w).le_opNorm u).trans ((mul_le_mul_of_nonneg_right

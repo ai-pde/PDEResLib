@@ -15,6 +15,7 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
 
 set_option maxHeartbeats 750000 in
@@ -74,6 +75,8 @@ private theorem polynomialGarding_moment_eq_of_lift {K : CollisionKernel 3}
   simpa only [hA, Complex.re_sum, Complex.sub_re, Complex.re_ofReal_mul,
     Finset.sum_sub_distrib, ← Finset.mul_sum] using hl
 
+/-- Assume `U = X`, `V = Y - rate * Z`, `E = Z`, and `Y - X = L`. Then `-U + V` equals `L - rate *
+E`. -/
 private theorem pair_garding_from_moments {U V L X Y Z E rate : ℝ}
     (hu : U = X) (hv : V = Y - rate * Z) (hE : E = Z) (hL : Y - X = L) :
     -U + V = L - rate * E := by

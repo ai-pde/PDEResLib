@@ -40,6 +40,7 @@ theorem coeffSmooth_limBg : CoeffSmooth (limBg P) 0 where
     rw [show (limBg P).EU 0 = fun _ => 0 from funext (limBg_EU P 0)]
     exact contDiff_const
 
+/-- The absolute value of `P.cx` is bounded above by `1`. -/
 theorem abs_cx_le_one : |P.cx| ≤ 1 := by
   rw [abs_of_pos (cx_pos P)]
   unfold ImplodingProfile.cx
@@ -295,31 +296,40 @@ theorem coercivity_l2_local {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (hr : P.
 
 /-! ### Auxiliary facts on the forms -/
 
+/-- If `1 ≤ k`, then `xInner φ1 η ϖ (2 * k) V W` equals `topInner φ1 η (2 * k) V W + (ϖ : ℂ) *
+l2Inner η V W`. -/
 theorem xInner_two_mul (φ1 : R3 → ℝ) (η ϖ : ℝ) {k : ℕ} (hk : 1 ≤ k) (V W : R3 → St5) :
     xInner φ1 η ϖ (2 * k) V W = topInner φ1 η (2 * k) V W + (ϖ : ℂ) * l2Inner η V W := by
   obtain ⟨m, hm⟩ : ∃ m, 2 * k = m + 1 := ⟨2 * k - 1, by omega⟩
   rw [hm]; rfl
 
+/-- If `1 ≤ k`, then the real part of `xInner φ1 η ϖ (2 * k) V W` equals `RCLike.re (topInner φ1 η
+(2 * k) V W) + ϖ * RCLike.re (l2Inner η V W)`. -/
 theorem re_xInner_two_mul (φ1 : R3 → ℝ) (η ϖ : ℝ) {k : ℕ} (hk : 1 ≤ k) (V W : R3 → St5) :
     RCLike.re (xInner φ1 η ϖ (2 * k) V W) =
       RCLike.re (topInner φ1 η (2 * k) V W) + ϖ * RCLike.re (l2Inner η V W) := by
   rw [xInner_two_mul φ1 η ϖ hk, map_add, RCLike.re_to_complex, RCLike.re_to_complex,
     RCLike.re_to_complex, Complex.re_ofReal_mul]
 
+/-- The real part of `topInner φ1 η n W W` is nonnegative. -/
 theorem re_topInner_self_nonneg (φ1 : R3 → ℝ) (η : ℝ) (n : ℕ) (W : R3 → St5) :
     0 ≤ RCLike.re (topInner φ1 η n W W) := by
   obtain ⟨T, hT, he⟩ := topInner_self φ1 η n W
   rw [he]; simpa using hT
 
+/-- The real part of `l2Inner η W W` is the integral `∫ X, bracket X ^ η * wNormSq (W X)`. -/
 theorem re_l2Inner_self (η : ℝ) (W : R3 → St5) :
     RCLike.re (l2Inner η W W) = ∫ X, bracket X ^ η * wNormSq (W X) := by
   rw [l2Inner_self]; simp
 
+/-- `wNormSq v` is bounded above by `3 / 2 * ‖v‖ ^ 2`. -/
 theorem wNormSq_le (v : St5) : wNormSq v ≤ 3 / 2 * ‖v‖ ^ 2 := by
   rw [wNormSq, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
   exact Finset.sum_le_sum fun c _ => mul_le_mul_of_nonneg_right
     (by unfold wt; split_ifs <;> norm_num) (sq_nonneg _)
 
+/-- Assume `f` is continuous, `W` has compact support, and `∀ X, W X = 0 → f X = 0`. Then `f` is
+integrable. -/
 theorem integrable_of_test {f : R3 → ℝ} (hf : Continuous f) {W : R3 → St5}
     (hW : HasCompactSupport W) (h : ∀ X, W X = 0 → f X = 0) : Integrable f :=
   hf.integrable_of_hasCompactSupport (hasCompactSupport_of_zero hW h)
@@ -336,6 +346,7 @@ theorem integral_bracket_sub_le (η : ℝ) {W : R3 → St5} (hW : IsTestField W)
     (by linarith [P.one_lt_r])) (norm_sq_le_wNormSq _) (sq_nonneg _)
     (Real.rpow_pos_of_pos (bracket_pos X) _).le
 
+/-- `∫ X, bracket X ^ a * ‖W X‖ ^ 2` is nonnegative. -/
 theorem integral_bracket_sub_nonneg (a : ℝ) (W : R3 → St5) :
     0 ≤ ∫ X, bracket X ^ a * ‖W X‖ ^ 2 :=
   integral_nonneg fun X => mul_nonneg (Real.rpow_pos_of_pos (bracket_pos X) _).le (sq_nonneg _)

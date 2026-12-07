@@ -68,6 +68,8 @@ theorem Cs_eventually (B' : Background) (X : Vel 3) :
 def M1inf (B' : Background) (X V : Vel 3) : ℝ :=
   maxwellian 1 (B'.Ubar X) (3 / 5 * soundField B'.P.C X ^ 2) V
 
+/-- The reference hydrodynamic polynomial in normalized velocity multiplied by the square root of
+the limiting Maxwellian. -/
 def basisInf (B' : Background) (i : Fin 5) (X V : Vel 3) : ℝ :=
   refPoly i ((soundField B'.P.C X)⁻¹ • (V - B'.Ubar X)) * √(M1inf B' X V)
 
@@ -82,6 +84,7 @@ theorem solF_eventually (B' : Background) (W1 : ℝ → MacroField) (Fm : ℝ �
     basisInf, ImplodingProfile.rho, ImplodingProfile.theta, ImplodingProfile.vel,
     Background.Ubar]
 
+/-- `maxwellian ρ u θ` is continuous. -/
 theorem continuous_maxwellian_v (ρ θ : ℝ) (u : Vel 3) : Continuous (maxwellian ρ u θ) := by
   unfold maxwellian; fun_prop
 
@@ -386,6 +389,7 @@ theorem lift_moments (B' : Background) (W1 : ℝ → MacroField) (Fm : ℝ → P
 
 /-! ### Step 3: regularity and blowup at the origin -/
 
+/-- `P.vel 0` vanishes. -/
 theorem vel_zero (P : ImplodingProfile) : P.vel 0 = 0 := by
   simp [ImplodingProfile.vel, velField]
 

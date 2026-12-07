@@ -14,16 +14,22 @@ namespace KineticTheory.Boltzmann.AMSY
 open NonCutoff
 open scoped ProjectedSpace
 
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `Vel 3`. -/
 local notation "S" => 𝓢(Vel 3, ℂ)
+/-- The weighted jet space `WeightedJet s m k`. -/
 local notation "J[" s "," m "," k "]" => WeightedJet s m k
+/-- The real weighted jet space `WeightedJet.realSubmodule s m k`. -/
 local notation "Y[" s "," m "," k "]" => WeightedJet.realSubmodule s m k
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The normed additive group structure on `[s, m₀, k]`. -/
 local instance instFrozenGalerkinRealNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedAddCommGroup Y[s, m₀, k] := (WeightedJet.realSubmodule s m₀ k).normedAddCommGroup
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The inner product space structure over `ℝ` on `[s, m₀, k]`. -/
 local instance instFrozenGalerkinRealInner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     InnerProductSpace ℝ Y[s, m₀, k] := WeightedJet.realSubmoduleInnerProductSpace s m₀ k
 

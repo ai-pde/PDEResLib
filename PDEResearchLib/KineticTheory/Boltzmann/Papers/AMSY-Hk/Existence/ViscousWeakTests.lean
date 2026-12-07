@@ -12,16 +12,23 @@ namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
 
+/-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
+/-- Integer spatial Fourier frequencies on the three-torus. -/
 local notation "Λ" => (Fin 3 → ℤ)
+/-- Complex Schwartz functions on `V`. -/
 local notation "S" => 𝓢(V, ℂ)
 
+/-- The time integrand in the viscous weak formulation against a separated Fourier-mode test. -/
 def viscousWeakIntegrand {K : CollisionKernel 3} {k : ℝ} {m₀ : ℝ≥0} (κ lam : ℝ)
     (g f : ℝ → WeightedJet 0 m₀ k) (n : Λ) (φ : S) (η : 𝓢(ℝ, ℝ)) (t : ℝ) : ℂ :=
   ((deriv (η : ℝ → ℝ) t : ℝ) : ℂ) * (f t).moment n φ +
     (η t : ℂ) * (frozenSpatialResidual K κ lam (g t) (f t) n φ +
       collisionMoment K n φ (g t).perturbation (fun _ => stdMaxwellian 3))
 
+/-- Assume `HasAngularTailBound K s B`, `K.kin` is measurable, `s < 1`, `0 ≤ γ`, `γ ≤ 1`, `∀ r ≥
+0, K.kin r = r ^ γ`, and `9 / 2 < derivativeWeight m₀ k none`. Then `viscousWeakIntegrand (K := K)
+κ lam g f n (c • φ) η t` equals `c * viscousWeakIntegrand (K := K) κ lam g f n φ η t`. -/
 private theorem viscousWeakIntegrand_smul {K : CollisionKernel 3}
     {s γ k κ lam : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hk : Measurable K.kin) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
@@ -40,6 +47,7 @@ private theorem viscousWeakIntegrand_smul {K : CollisionKernel 3}
   ring
 
 set_option synthInstance.maxHeartbeats 150000 in
+/-- The moment, source, and separated viscous weak-test integrands are integrable in time. -/
 private theorem integrable_viscousWeakTests {K : CollisionKernel 3}
     {s γ k T κ lam : ℝ} {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B)
     (hk : Measurable K.kin) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)

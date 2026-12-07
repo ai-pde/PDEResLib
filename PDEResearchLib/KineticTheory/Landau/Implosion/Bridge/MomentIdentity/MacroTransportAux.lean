@@ -383,18 +383,22 @@ end TrAux
 
 namespace TrAux
 
+/-- `fun v : Vel 3 => L v` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_clm (L : Vel 3 →L[ℝ] Vel 3) : PolyGrowth fun v : Vel 3 => L v :=
   ⟨L.continuous, ‖L‖, 1, fun v => by
     rw [pow_one]
     exact (L.le_opNorm v).trans (mul_le_mul_of_nonneg_left (by linarith [norm_nonneg v])
       (norm_nonneg _))⟩
 
+/-- If `F` is continuous and grows at most polynomially in velocity, then the map `fun v => F v j`
+is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_coord {F : Vel 3 → Vel 3} (hF : PolyGrowth F) (j : Fin 3) :
     PolyGrowth fun v => F v j := by
   obtain ⟨hc, C, k, h⟩ := hF
   exact ⟨(EuclideanSpace.proj j : Vel 3 →L[ℝ] ℝ).continuous.comp hc, C, k, fun v =>
     (PiLp.norm_apply_le (F v) j).trans (h v)⟩
 
+/-- The map `fun V => dVr B s X V V` is continuous and grows at most polynomially in velocity. -/
 theorem polyGrowth_dVr (B : Background) (s : ℝ) (X : Vel 3) :
     PolyGrowth fun V => dVr B s X V V := by
   have e : (fun V => dVr B s X V V) = fun V =>
@@ -467,6 +471,7 @@ end TrAux
 
 namespace TrAux
 
+/-- `fderiv ℝ (fun w : Vel 3 => ‖w‖ ^ 2 / 3) v d` equals `2 / 3 * ⟪v, d⟫`. -/
 theorem fderiv_normSq_third (v d : Vel 3) :
     fderiv ℝ (fun w : Vel 3 => ‖w‖ ^ 2 / 3) v d = 2 / 3 * ⟪v, d⟫ := by
   have h : HasFDerivAt (fun w : Vel 3 => ‖w‖ ^ 2 / 3) ((1 / 3 : ℝ) • (2 • innerSL ℝ v)) v := by

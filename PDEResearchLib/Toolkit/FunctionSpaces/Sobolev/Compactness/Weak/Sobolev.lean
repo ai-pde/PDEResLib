@@ -79,6 +79,8 @@ private def setIntegralSmulCLM {G : Type*} [NormedAddCommGroup G] [NormedSpace �
     cont := continuous_iff_continuousAt.2 fun g₀ =>
       tendsto_setIntegral_smul_of_tendsto_Lp hψ hψc (h := fun g => g) tendsto_id }
 
+/-- If `ψ` is continuous and `ψ` has compact support, then `setIntegralSmulCLM (μ := μ) hψ hψc g`
+is the integral `∫ x in Ω, ψ x • g x ∂μ`. -/
 private theorem setIntegralSmulCLM_apply {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {ψ : E → ℝ} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ) (g : Lp G p (μ.restrict Ω)) :
     setIntegralSmulCLM (μ := μ) hψ hψc g = ∫ x in Ω, ψ x • g x ∂μ := rfl
