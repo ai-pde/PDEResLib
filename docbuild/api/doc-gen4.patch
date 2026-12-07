@@ -1,0 +1,208 @@
+diff --git a/DocGen4/Output.lean b/DocGen4/Output.lean
+index ed6a9c7..4c781c8 100644
+--- a/DocGen4/Output.lean
++++ b/DocGen4/Output.lean
+@@ -184,12 +184,32 @@ def getSimpleBaseContext (buildDir : System.FilePath) (hierarchy : Hierarchy) :
+     | .error err =>
+       throw <| IO.userError s!"Failed to parse 'references.json': {err}"
+     | .ok (refs : Array BibItem) =>
++      -- Optional interproject linking: a documentation site for this project's dependencies
++      -- (e.g. Mathlib) plus the set of module namespaces that are local to this project. When
++      -- both are set, modules outside `localModuleRoots` are treated as external — their pages
++      -- are not generated and references to them link to `depsDocsUrl?`. See
++      -- `SiteBaseContext.depsDocsUrl?`, `SiteBaseContext.localModuleRoots`, and `moduleIsExternal`.
++      let depsDocsUrl? ← do
++        match ← IO.getEnv "DOCGEN_DEPS_DOCS_URL" with
++        | some url => if url.trim.isEmpty then pure none else pure (some url.trim)
++        | none => pure none
++      let localModuleRoots ← do
++        match ← IO.getEnv "DOCGEN_LOCAL_MODULE_ROOTS" with
++        | some s =>
++          pure <| s.splitOn "," |>.map String.trim |>.filter (! ·.isEmpty) |>.map String.toName |>.toArray
++        | none => pure #[]
++      let externalNames ← match ← IO.getEnv "PDE_DOCS_EXTERNAL" with
++        | some file => pure ((← FS.readFile file).splitOn "\n" |>.map String.toName)
++        | none => pure []
+       return {
++        externalSignatureNames := .ofList externalNames
+         buildDir := buildDir
+         depthToRoot := 0
+         currentName := none
+         hierarchy := hierarchy
+         refs := refs
++        depsDocsUrl?
++        localModuleRoots
+       }
+ 
+ def htmlOutputIndex (baseConfig : SiteBaseContext) (modules : Array JsonModule) (tacticInfo : Array (Process.TacticInfo Html)) : IO Unit := do
+@@ -325,7 +345,7 @@ def updateNavbarFromDisk (buildDir : System.FilePath) : IO Unit := do
+       | .error _ => pure #[]
+       | .ok refs => pure refs
+   -- Add `references` pseudo-module to hierarchy only when bibliography data exists
+-  let allModules := if refs.isEmpty then existingModules else existingModules.push `references
++  let allModules := existingModules.filter (·.getRoot == `PDEResearchLib)
+   let hierarchy := Hierarchy.fromArray allModules
+   let baseConfig : SiteBaseContext := {
+     buildDir := buildDir
+diff --git a/DocGen4/Output/Base.lean b/DocGen4/Output/Base.lean
+index 85bd496..71d843f 100644
+--- a/DocGen4/Output/Base.lean
++++ b/DocGen4/Output/Base.lean
+@@ -70,6 +70,24 @@ structure SiteBaseContext where
+   The list of references, as an array.
+   -/
+   refs : Array BibItem
++  /--
++  Base URL of a documentation site for this project's dependencies, e.g. Mathlib's
++  `https://leanprover-community.github.io/mathlib4_docs`. Set via the `DOCGEN_DEPS_DOCS_URL`
++  environment variable. When set together with `localModuleRoots`, references to declarations
++  that live in *external* modules (see `localModuleRoots`) are linked into that site's `/find`
++  resolver — which looks a declaration up by name, tolerating version skew — instead of being
++  linked locally. `none` reproduces the previous behaviour.
++  -/
++  depsDocsUrl? : Option String := none
++  /--
++  The top-level module namespaces that belong to *this* project, e.g. `#[`TauCeti]`. Set via
++  the `DOCGEN_LOCAL_MODULE_ROOTS` environment variable (comma-separated). A module is
++  "external" when this array is non-empty and the module's root is not one of these — its pages
++  are not generated and references to it link to `depsDocsUrl?`. Empty (the default) means
++  every module is local, reproducing the previous behaviour.
++  -/
++  localModuleRoots : Array Name := #[]
++  externalSignatureNames : Std.HashSet Name := {}
+ 
+ /--
+ Declaration decorator function type: given a module name, declaration name, and declaration kind,
+@@ -183,12 +201,47 @@ def templateExtends {α β} {m} [Bind m] (base : α → m β) (new : m α) : m 
+ def templateLiftExtends {α β} {m n} [Bind m] [MonadLiftT n m] (base : α → n β) (new : m α) : m β :=
+   new >>= (monadLift ∘ base)
+ /--
+-Returns the doc-gen4 link to a module name.
++The base URL of the dependency documentation site, with any trailing slash removed, or `none`
++when interproject linking is not configured.
+ -/
+-def moduleNameToLink (n : Name) : BaseHtmlM String := do
++def depsDocsBaseUrl? : BaseHtmlM (Option String) := do
++  match (← read).depsDocsUrl? with
++  | some url => return some (if url.endsWith "/" then url.dropRight 1 else url)
++  | none => return none
++
++/--
++Whether `mod` belongs to an external dependency rather than to this project, and therefore
++should be linked to `depsDocsUrl?` instead of documented locally. A module is external only
++when `localModuleRoots` is non-empty (interproject linking enabled) and the module's root
++namespace is not among them.
++-/
++def moduleIsExternal (mod : Name) : BaseHtmlM Bool := do
++  let roots := (← read).localModuleRoots
++  if roots.isEmpty then
++    return false
++  else
++    return !roots.contains mod.getRoot
++
++/-- The relative on-site path for a module, e.g. `../Foo/Bar.html`. -/
++def moduleOnSitePath (n : Name) : BaseHtmlM String := do
+   let parts := n.components.map (Name.toString (escape := False))
+   return (← getRoot) ++ (parts.intersperse "/").foldl (· ++ ·) "" ++ ".html"
+ 
++/--
++Returns the doc-gen4 link to a module name. For a module belonging to an external dependency
++(see `moduleIsExternal`), this points at the configured dependency documentation site; for a
++local module it is a relative on-site link, as before.
++-/
++def moduleNameToLink (n : Name) : BaseHtmlM String := do
++  match ← depsDocsBaseUrl? with
++  | some base =>
++    if ← moduleIsExternal n then
++      let parts := n.components.map (Name.toString (escape := False))
++      return base ++ "/" ++ (parts.intersperse "/").foldl (· ++ ·) "" ++ ".html"
++    else
++      moduleOnSitePath n
++  | none => moduleOnSitePath n
++
+ /--
+ Returns the HTML doc-gen4 link to a module name.
+ -/
+@@ -226,11 +279,18 @@ are used in documentation generation, notably JS and CSS ones.
+ end Static
+ 
+ /--
+-Returns the doc-gen4 link to a declaration name.
++Returns the doc-gen4 link to a declaration name. When the declaration lives in an external
++dependency module (see `moduleIsExternal`), the link goes to the dependency documentation
++site's `/find` resolver, which looks the declaration up by name — this is robust to the
++dependency's docs being built from a slightly different revision than the one linked against.
++Otherwise it is a local relative link, as before.
+ -/
+ def declNameToLink (name : Name) : HtmlM String := do
+   let res ← getResult
+   let module := res.moduleNames[res.name2ModIdx[name]!.toNat]!
++  if let some base ← depsDocsBaseUrl? then
++    if ← moduleIsExternal module then
++      return base ++ "/find/?pattern=" ++ name.toString ++ "#doc"
+   return (← moduleNameToLink module) ++ "#" ++ name.toString
+ 
+ /--
+@@ -343,6 +403,10 @@ partial def renderedCodeToHtmlAux (code : RenderedCode) : HtmlM (Bool × Array H
+           return (true, innerHtml)
+         else
+           return (true, #[<a href={link}>[innerHtml]</a>])
++      else if !innerHasAnchor && (← readThe SiteBaseContext).externalSignatureNames.contains name then
++        if let some url ← depsDocsBaseUrl? then
++          return (true, #[<a href={url ++ "/find/?pattern=" ++ name.toString ++ "#doc"}>[innerHtml]</a>])
++        else return (false, innerHtml)
+       else
+         -- Resolve private names, then try the remaining steps
+         let nameToSearch := Lean.privateToUserName? name |>.getD name
+diff --git a/Main.lean b/Main.lean
+index 3bd39f1..1e0967f 100644
+--- a/Main.lean
++++ b/Main.lean
+@@ -19,7 +19,17 @@ def runSingleCmd (p : Parsed) : IO UInt32 := do
+   let relevantModules := #[p.positionalArg! "module" |>.as! String |> String.toName]
+   let sourceUri := p.positionalArg! "sourceUri" |>.as! String
+   let doc ← load <| .analyzeConcreteModules relevantModules
+-  updateModuleDb builtinDocstringValues doc buildDir dbFile (some sourceUri)
++  let some file ← IO.getEnv "PDE_DOCS_NAMES" | throw <| IO.userError "missing PDE_DOCS_NAMES"
++  let names := (← IO.FS.readFile file).splitOn "\n" |>.map String.toName
++  let some path ← IO.getEnv "PDE_DOCS_MODULES" | throw <| IO.userError "missing PDE_DOCS_MODULES"
++  let selected := (← IO.FS.readFile path).splitOn "\n" |>.map String.toName
++  let modules := doc.moduleInfo.map fun _ m => { m with
++    imports := m.imports.filter fun n => selected.contains n
++    members := m.members.filter fun
++      | .docInfo info => names.contains info.getName
++      | .modDoc _ => false
++    tactics := m.tactics.filter fun t => names.contains t.internalName }
++  updateModuleDb builtinDocstringValues {doc with moduleInfo := modules} buildDir dbFile (some sourceUri)
+   return 0
+ 
+ def runGenCoreCmd (p : Parsed) : IO UInt32 := do
+@@ -89,16 +99,25 @@ def runFromDbCmd (p : Parsed) : IO UInt32 := do
+   let linkCtx ← db.loadLinkingContext
+ 
+   -- Determine which modules to generate HTML for
+-  let targetModules ←
++  let targetModulesAll ←
+     if moduleRoots.isEmpty then
+       pure linkCtx.moduleNames
+     else
+       db.getTransitiveImports moduleRoots
+ 
+-  let baseConfig ← getSimpleBaseContext buildDir (Hierarchy.fromArray targetModules)
++  let baseConfig ← getSimpleBaseContext buildDir (Hierarchy.fromArray targetModulesAll)
++
++  -- Interproject linking: when `localModuleRoots` is configured (via `DOCGEN_LOCAL_MODULE_ROOTS`),
++  -- only generate pages for the project's own modules. The excluded (external, e.g. Mathlib)
++  -- modules stay in the linking context so references to them still resolve, but their links
++  -- point at the dependency documentation site instead of local pages (see `moduleIsExternal`).
++  let targetModules :=
++    if baseConfig.localModuleRoots.isEmpty then targetModulesAll
++    else targetModulesAll.filter (fun m => baseConfig.localModuleRoots.contains m.getRoot)
++
+   -- Add `references` pseudo-module to hierarchy only when bibliography data exists
+   let hierarchy := Hierarchy.fromArray
+-    (if baseConfig.refs.isEmpty then targetModules else targetModules.push `references)
++    targetModules
+   let baseConfig := { baseConfig with hierarchy }
+ 
+   -- Parallel HTML generation

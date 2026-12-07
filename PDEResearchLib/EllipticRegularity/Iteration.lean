@@ -29,13 +29,21 @@ noncomputable section
 
 namespace EllipticRegularity
 
-/-- **Fast geometric convergence** (pde_ai's `DeGiorgi.tendsto_zero_of_le_mul_rpow`). -/
+/-- **Fast geometric convergence.** A nonnegative sequence satisfying
+$Y_{n+1} \le C b^n Y_n^{1+\varepsilon}$ tends to zero if
+$Y_0 \le C^{-1/\varepsilon} b^{-1/\varepsilon^2}$, where $C>0$, $b>1$, and $\varepsilon>0$.
+For the geometric upper bound at each step, see `DeGiorgi.tendsto_zero_of_le_mul_rpow`. -/
 theorem tendsto_zero_of_recurrence {C b ε : ℝ} (hC : 0 < C) (hb : 1 < b) (hε : 0 < ε) {Y : ℕ → ℝ}
     (hY0 : ∀ n, 0 ≤ Y n) (hrec : ∀ n, Y (n + 1) ≤ C * b ^ n * Y n ^ (1 + ε))
     (hinit : Y 0 ≤ C ^ (-1 / ε) * b ^ (-1 / ε ^ 2)) : Tendsto Y atTop (𝓝 0) :=
   (DeGiorgi.tendsto_zero_of_le_mul_rpow hC hb hε hY0 hrec hinit).2
 
-/-- **De Giorgi's level–radius lemma.** -/
+/-- **De Giorgi's level–radius lemma.** Let $U(k,r)\ge 0$ be nonincreasing in the
+level and nondecreasing in the radius. Fix $R,C,\beta,\varepsilon>0$ and $\gamma\ge 0$.
+Suppose that for $k<h$ and $R/2\le\rho<r\le R$,
+$$U(h,\rho)\le C(r-\rho)^{-\gamma}(h-k)^{-\beta}U(k,r)^{1+\varepsilon}.$$
+Then $U(k_0+d,R/2)=0$ for $d=C'R^{-\gamma/\beta}U(k_0,R)^{\varepsilon/\beta}$,
+where $C'$ depends only on $C,\gamma,\beta,\varepsilon$. -/
 theorem exists_eq_zero_of_level_radius {C γ β ε : ℝ} (hC : 0 < C) (hγ : 0 ≤ γ) (hβ : 0 < β)
     (hε : 0 < ε) :
     ∃ C' : ℝ, 0 < C' ∧ ∀ (U : ℝ → ℝ → ℝ) (k₀ R : ℝ), 0 < R →

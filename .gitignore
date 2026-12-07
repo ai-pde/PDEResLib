@@ -1,1 +1,4 @@
 /.lake/
+/docbuild/blueprint/.lake/
+/docbuild/blueprint/_out/
+/docbuild/blueprint/PDEBlueprint/Generated.lean

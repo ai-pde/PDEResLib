@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Build the catalog-filtered reference and the Verso blueprint."""
+import argparse
+import fcntl
+import hashlib
+import html
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+from urllib.parse import quote, unquote, urljoin, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docbuild"
+BLUEPRINT = DOCS / "blueprint"
+CACHE = ROOT / ".lake" / "pde-docs"
+SITE = ROOT / ".lake/build/docs-site"
+REV = "498457dedc5bf2eb884c5100804ef24c96b92a08"
+LAKE = shutil.which("lake") or str(Path.home() / ".elan/bin/lake")
+
+
+def run(args, cwd=ROOT, env=None):
+    subprocess.run(args, cwd=cwd, env={**os.environ, **(env or {})}, check=True)
+
+
+def read_catalog(stage):
+    path = stage / "catalog.json"
+    run([LAKE, "--log-level=error", "lean", "docbuild/Catalog.lean"], env={"PDE_DOCS_CATALOG": str(path)})
+    return json.loads(path.read_text())
+
+
+def tool():
+    patch = DOCS / "api/doc-gen4.patch"
+    directory = CACHE / ("doc-gen4-" + hashlib.sha256(patch.read_bytes()).hexdigest()[:16])
+    if not directory.exists():
+        with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
+            checkout = Path(tmp) / "checkout"
+            run(["git", "init", "-q", checkout])
+            run(["git", "fetch", "-q", "--depth=1", "https://github.com/leanprover/doc-gen4", REV], checkout)
+            run(["git", "checkout", "-q", "--detach", "FETCH_HEAD"], checkout)
+            run(["git", "apply", patch], checkout)
+            checkout.rename(directory)
+    run([LAKE, "--log-level=error", "build", "doc-gen4"], directory)
+    return directory / ".lake/build/bin/doc-gen4"
+
+
+def build_api(exe, stage, entries):
+    allow = stage / "names"
+    allow.write_text("\n".join(e["name"] for e in entries))
+    modules = sorted({e["module"] for e in entries})
+    (stage / "modules").write_text("\n".join(modules))
+    (stage / "external").write_text("\n".join(sorted({n for e in entries for n in e["external"]})))
+    env = {"PDE_DOCS_MODULES": str(stage / "modules"), "PDE_DOCS_EXTERNAL": str(stage / "external"),
+           "PDE_DOCS_NAMES": str(allow), "DOCGEN_LOCAL_MODULE_ROOTS": "PDEResearchLib",
+           "DOCGEN_DEPS_DOCS_URL": "https://leanprover-community.github.io/mathlib4_docs/"}
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    for module in modules or ["Init.Prelude"]:
+        source = f"https://github.com/ai-pde/PDEResearchLib/blob/{revision}/{module.replace('.', '/')}.lean"
+        run([LAKE, "env", exe, "single", "--build", stage, module, "api.db", source], env=env)
+    run([exe, "fromDb", "--build", stage, stage / "api.db"], env=env)
+
+
+def blueprint_data(entries, references):
+    # The pinned doc-gen4 prepass resolves BibTeX once for both renderers.
+    definitions = "\n".join(f"[{r['citekey']}]: ../api/references.html#ref_{quote(r['citekey'])}"
+                            for r in references)
+    pairs = []
+    for e in entries:
+        name = e["name"]
+        target = "../api/" + "/".join(map(quote, e["module"].split("."))) + ".html#" + quote(name)
+        markdown = f"{e['doc']}\n\n[Lean declaration `{name}`]({target})\n\n{definitions}"
+        pairs.append("(" + json.dumps(name, ensure_ascii=False) + ", " + json.dumps(markdown, ensure_ascii=False) + ")")
+    bibliography = "\n\n".join(r["plaintext"] for r in references)
+    contents = "def pdeStatements : List (String × String) := [\n" + ",\n".join(pairs) + "\n]\n"
+    contents += "def pdeReferences : String := " + json.dumps(bibliography, ensure_ascii=False) + "\n"
+    path = BLUEPRINT / "PDEBlueprint/Generated.lean"
+    if not path.exists() or path.read_text() != contents:
+        path.write_text(contents)
+
+
+def check(site, entries):
+    from html.parser import HTMLParser
+
+    class Anchors(HTMLParser):
+        def __init__(self, path):
+            super().__init__()
+            self.ids = set()
+            self.base = ""
+            self.links = []
+            self.roots = []
+            self.depth = 0
+            self.feed(path.read_text())
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            self.ids.add(attrs.get("id"))
+            if tag == "base":
+                self.base = attrs.get("href", "")
+            elif tag == "a" and "href" in attrs:
+                self.links.append(attrs["href"])
+            elif tag == "details" and "nav_sect" in attrs.get("class", "").split():
+                if self.depth == 0:
+                    self.roots.append(attrs.get("data-path"))
+                self.depth += 1
+
+        def handle_endtag(self, tag):
+            if tag == "details":
+                self.depth -= 1
+
+    api = site / "api"
+    roots = Anchors(api / "navbar.html").roots
+    if roots != (["./PDEResearchLib.html"] if entries else []):
+        raise ValueError(f"Unexpected API library roots: {roots}")
+    index = json.loads((api / "declarations/declaration-data.bmp").read_bytes())
+    names = {e["name"] for e in entries}
+    constructors = {c for e in entries for c in e["constructors"]}
+    indexed = set(index["declarations"])
+    if not names <= indexed <= names | constructors:
+        raise ValueError("Search index differs from the checked catalog")
+    if set(index["modules"]) != {e["module"] for e in entries}:
+        raise ValueError("Search module index differs from the catalog")
+    for e in entries:
+        page = api / (e["module"].replace(".", "/") + ".html")
+        if e["name"] not in Anchors(page).ids:
+            raise ValueError(f"Missing declaration anchor: {e['name']}")
+    if not (site / "blueprint/index.html").is_file() or not (site / "blueprint.pdf").read_bytes().startswith(b"%PDF-"):
+        raise ValueError("Missing blueprint HTML or PDF")
+    manifest = json.loads((site / "blueprint/-verso-data/blueprint-manifest.json").read_text())
+    if not manifest.get("graphs"):
+        raise ValueError("Missing Verso blueprint graph")
+    targets = {}
+    for page in (site / "blueprint").rglob("*.html"):
+        content = Anchors(page)
+        base = urljoin(page.as_uri(), content.base)
+        for link in content.links:
+            url = urlsplit(urljoin(base, link))
+            if url.scheme != "file" or "/api/" not in url.path:
+                continue
+            target = Path(unquote(url.path))
+            if api not in target.parents:
+                raise ValueError(f"API link escapes the site: {page}: {link}")
+            if target not in targets:
+                targets[target] = Anchors(target).ids
+            if url.fragment and unquote(url.fragment) not in targets[target]:
+                raise ValueError(f"Broken API anchor: {page}: {link}")
+
+
+
+def publish(source, target, stage):
+    previous = stage / ("old-" + target.name)
+    if target.exists():
+        target.rename(previous)
+    try:
+        source.rename(target)
+    except OSError:
+        if previous.exists():
+            previous.rename(target)
+        raise
+
+
+def write_landing(site):
+    links = [("api/index.html", "API reference"), ("blueprint/index.html", "HTML blueprint"),
+             ("blueprint.pdf", "PDF blueprint")]
+    items = "".join(f'<li><a href="{url}">{html.escape(title)}</a></li>'
+                    for url, title in links if (site / url).exists())
+    (site / "index.html").write_text('<!doctype html><meta charset="utf-8"><title>PDEResearchLib</title>'
+                                    f'<h1>PDEResearchLib</h1><ul>{items}</ul>')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["api", "blueprint", "pdf", "build", "check", "serve"])
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    if args.action == "serve":
+        if not (SITE / "index.html").is_file():
+            parser.error("Build the documentation first")
+        run([sys.executable, "-m", "http.server", str(args.port), "--bind", "127.0.0.1", "--directory", SITE])
+        return
+    CACHE.mkdir(exist_ok=True, parents=True)
+    SITE.parent.mkdir(exist_ok=True, parents=True)
+    with (CACHE / "build.lock").open("a") as lock, tempfile.TemporaryDirectory(dir=SITE.parent) as tmp:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        stage = Path(tmp)
+        entries = read_catalog(stage)
+        if args.action == "check":
+            check(SITE, entries)
+            return
+        exe = tool()
+        run([exe, "bibPrepass", "--build", stage, ROOT / "docs/references.bib"])
+        refs = json.loads((stage / "doc-data/references.json").read_text())
+        output = stage / "site"
+        output.mkdir()
+        if args.action in ("api", "build"):
+            build_api(exe, stage, entries)
+            (stage / "doc").rename(output / "api")
+        if args.action in ("blueprint", "pdf", "build"):
+            blueprint_data(entries, refs)
+            verso = stage / "verso"
+            pdf = args.action != "blueprint"
+            render_log = stage / "verso-render.log"
+            with render_log.open("w") as log:
+                proc = subprocess.run([LAKE, "--log-level=error", "exe", "vbp", "build", "--output", verso]
+                                      + (["--pdf"] if pdf else []), cwd=BLUEPRINT,
+                                      stdout=log, stderr=subprocess.STDOUT)
+            diagnostics = render_log.read_text(errors="replace")
+            if proc.returncode or "PANIC at " in diagnostics:
+                print(diagnostics, file=sys.stderr)
+                raise RuntimeError("Verso blueprint rendering failed")
+            (verso / "html-multi").rename(output / "blueprint")
+            if pdf:
+                (verso / "pdf/main.pdf").rename(output / "blueprint.pdf")
+        if args.action == "build":
+            check(output, entries)
+            write_landing(output)
+            publish(output, SITE, stage)
+        else:
+            SITE.mkdir(exist_ok=True)
+            for artifact in output.iterdir():
+                publish(artifact, SITE / artifact.name, stage)
+            write_landing(SITE)
+        print(SITE)
+
+
+if __name__ == "__main__":
+    main()
