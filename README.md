@@ -1,5 +1,7 @@
 # PDEResLib
 
+[API docs](https://ai-pde.github.io/pdereslib/docs/)
+
 The PDE Research Library is a reusable Lean library for PDE analysis driven by research problems and curated by mathematicians.
 
 Build the library with `lake build` and import individual modules, for example `import PDEResLib.Toolkit.FunctionalAnalysis.Duality.GelfandTriple`. Build the [curated API and mathematical blueprint](docs/README.md) with `./scripts/docs build`. The blueprint is available in HTML and PDF.
