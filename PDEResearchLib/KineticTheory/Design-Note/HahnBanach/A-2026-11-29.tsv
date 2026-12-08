@@ -1,7 +1,0 @@
-kind	name	file	source (paper eq.)	note
-theorem	LinearMap.exists_dual_comp_eq_of_norm_le_seminorm	Toolkit/FunctionalAnalysis/DualityExistence.lean	Hahn–Banach (A1)	seminorm p on E; no topology on V, no completeness, no density
-theorem	LinearMap.exists_strongDual_comp_eq_of_norm_le	same	(A2)	normed E, ‖u‖ ≤ C
-theorem	LinearMap.exists_inner_eq_of_norm_le	same	(A3)	Hilbert H, Riesz
-theorem	LinearMap.exists_apply_eq_of_norm_le	same	(A3, weak form)	adjoint as family of functionals on H
-theorem	LinearMap.exists_apply_eq_of_coercive	same	Lions' projection lemma (A4)	coercive; test space need not be complete
-theorem	LinearMap.eq_of_apply_eq	same	(A5)	uniqueness when adjoint images separate points

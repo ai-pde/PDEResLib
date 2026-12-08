@@ -1,9 +1,0 @@
-kind	name	file	source	note
-private theorem	PDEResLib.norm_rpow_le_bracket_mul_local	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/Maxwellian/PowerGaussian.lean	AMUXY JFA 2012, Lemma 2.5 upper bound	
-private theorem	PDEResLib.bracket_rpow_shift_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/Maxwellian/PowerGaussian.lean	AMUXY JFA 2012, Lemma 2.5 upper bound	
-theorem	PDEResLib.exists_lintegral_norm_rpow_mul_bracket_mul_gaussian_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/Maxwellian/PowerGaussian.lean	AMUXY JFA 2012, Lemma 2.5 upper bound	
-theorem	KineticTheory.Boltzmann.exists_sqrt_stdMaxwellian_sub_sq_le_min	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/TripleNorm/NonIsotropicEnergyBounds.lean	AMUXY JFA 2012, Lemma 2.6	
-theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_gaussian_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/TripleNorm/NonIsotropicEnergyBounds.lean	AMUXY JFA 2012, Lemma 2.6	
-theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_postGaussian_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/TripleNorm/NonIsotropicEnergyBounds.lean	AMUXY JFA 2012, Lemma 2.6	
-theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianDifference_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/TripleNorm/NonIsotropicEnergyBounds.lean	AMUXY JFA 2012, Lemma 2.6	
-theorem	KineticTheory.Boltzmann.NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianDifferenceEnergy_le	PDEResLib/KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/TripleNorm/NonIsotropicEnergyBounds.lean	AMUXY JFA 2012, Lemma 2.6	
