@@ -97,13 +97,13 @@ Lines of Lean code and declarations in the top-level directories of PDEResLib on
 
 | Subdirectory | LOC | Declarations |
 | --- | ---: | ---: |
-| `Toolkit` | 174,000 | 11,957 |
-| `KineticTheory` | 138,718 | 7,102 |
-| `FluidEquations` | 19,946 | 1,289 |
-| `EllipticRegularity` | 15,150 | 686 |
-| `ConvexIntegration` | 12,746 | 1,475 |
-| `HyperbolicEquations` | 9,883 | 776 |
-| `Galerkin` | 3,694 | 115 |
+| [`Toolkit`](PDEResLib/Toolkit/) | 174,000 | 11,957 |
+| [`KineticTheory`](PDEResLib/KineticTheory/) | 138,718 | 7,102 |
+| [`FluidEquations`](PDEResLib/FluidEquations/) | 19,946 | 1,289 |
+| [`EllipticRegularity`](PDEResLib/EllipticRegularity/) | 15,150 | 686 |
+| [`ConvexIntegration`](PDEResLib/ConvexIntegration/) | 12,746 | 1,475 |
+| [`HyperbolicEquations`](PDEResLib/HyperbolicEquations/) | 9,883 | 776 |
+| [`Galerkin`](PDEResLib/Galerkin/) | 3,694 | 115 |
 | **Total** | **374,137** | **23,400** |
 
 ## Reusable Lean Library for PDE Analysis
@@ -116,7 +116,7 @@ Lines of Lean code and declarations in the top-level directories of PDEResLib on
 
 $$
 \begin{aligned}
-\max_{\mathcal{L}}\quad & \operatorname{Reusability}(\mathcal{L}) \\
+\max_{\mathcal{L}}\quad & \mathrm{Reusability}(\mathcal{L}) \\
 \text{s.t.}\quad & \text{Lean compiles}, \\
 & \text{Target problems solved}.
 \end{aligned}
