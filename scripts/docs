@@ -63,13 +63,34 @@ def build_api(exe, stage, entries):
     run([exe, "fromDb", "--build", stage, stage / "api.db"], env=env)
 
 
+def topic_paths(topics, parent=()):
+    for topic in topics:
+        path = (*parent, topic["label"])
+        yield "/".join(path), topic
+        yield from topic_paths(topic.get("children", []), path)
+
+
+def read_topics():
+    return json.loads((BLUEPRINT / "PDEBlueprint/Topics.json").read_text())
+
+
 def blueprint_data(entries, references):
     # The pinned doc-gen4 prepass resolves BibTeX once for both renderers.
     definitions = "\n".join(f"[{r['citekey']}]: ../api/references.html#ref_{quote(r['citekey'])}"
                             for r in references)
+    topics = read_topics()
+    paths = dict(topic_paths(topics))
+    if len(paths) != sum(1 for _ in topic_paths(topics)):
+        raise ValueError("Duplicate blueprint topic path")
+    selected = {n for topic in paths.values() for n in topic.get("declarations", [])}
+    missing = selected.difference(e["name"] for e in entries)
+    if missing:
+        raise ValueError(f"Unknown blueprint API declarations: {sorted(missing)}")
     pairs = []
     for e in entries:
         name = e["name"]
+        if name not in selected:
+            continue
         target = "../api/" + "/".join(map(quote, e["module"].split("."))) + ".html#" + quote(name)
         markdown = f"{e['doc']}\n\n[Lean declaration `{name}`]({target})\n\n{definitions}"
         pairs.append("(" + json.dumps(name, ensure_ascii=False) + ", " + json.dumps(markdown, ensure_ascii=False) + ")")
@@ -83,9 +104,54 @@ def blueprint_data(entries, references):
     chunk_names = ", ".join(f"pdeChunk{i}" for i in range(len(chunks)))
     contents += f"def pdeStatements : List (String × String) := [{chunk_names}].flatten\n"
     contents += "def pdeReferences : String := " + json.dumps(bibliography, ensure_ascii=False) + "\n"
+    contents += "def pdeTopicsJson : String := " + json.dumps(json.dumps(topics, ensure_ascii=False), ensure_ascii=False) + "\n"
     path = BLUEPRINT / "PDEBlueprint/Generated.lean"
     if not path.exists() or path.read_text() != contents:
         path.write_text(contents)
+
+
+def check_topics(directory):
+    from html.parser import HTMLParser
+
+    class Tree(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.stack = []
+            self.paths = []
+            self.summary = None
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "details":
+                attrs = dict(attrs)
+                path = attrs.get("data-topic") if "pde-topic" in attrs.get("class", "").split() else None
+                if path:
+                    parent = next((p for p in reversed(self.stack) if p), "")
+                    if path.rpartition("/")[0] != parent:
+                        raise ValueError(f"Incorrect parent for {path}")
+                    self.paths.append(path)
+                self.stack.append(path)
+            elif tag == "summary" and self.stack and self.stack[-1]:
+                self.summary = []
+
+        def handle_data(self, text):
+            if self.summary is not None:
+                self.summary.append(text)
+
+        def handle_endtag(self, tag):
+            if tag == "summary" and self.summary is not None:
+                if "".join(self.summary).strip() != self.stack[-1].rsplit("/", 1)[-1]:
+                    raise ValueError(f"Incorrect label for {self.stack[-1]}")
+                self.summary = None
+            if tag == "details":
+                self.stack.pop()
+
+    paths = []
+    for page in directory.rglob("*.html"):
+        tree = Tree()
+        tree.feed(page.read_text())
+        paths.extend(tree.paths)
+    if paths != [p for p, _ in topic_paths(read_topics())]:
+        raise ValueError("Rendered blueprint topics differ from Topics.json")
 
 
 def check(site, entries):
@@ -135,9 +201,7 @@ def check(site, entries):
             raise ValueError(f"Missing declaration anchor: {e['name']}")
     if not (site / "blueprint/index.html").is_file() or not (site / "blueprint.pdf").read_bytes().startswith(b"%PDF-"):
         raise ValueError("Missing blueprint HTML or PDF")
-    manifest = json.loads((site / "blueprint/-verso-data/blueprint-manifest.json").read_text())
-    if not manifest.get("graphs"):
-        raise ValueError("Missing Verso blueprint graph")
+    check_topics(site / "blueprint")
     targets = {}
     for page in (site / "blueprint").rglob("*.html"):
         content = Anchors(page)
@@ -235,6 +299,7 @@ def main():
             if proc.returncode or "PANIC at " in diagnostics:
                 print(diagnostics, file=sys.stderr)
                 raise RuntimeError("Verso blueprint rendering failed")
+            check_topics(verso / "html-multi")
             (verso / "html-multi").rename(output / "blueprint")
             if pdf:
                 (verso / "pdf/main.pdf").rename(output / "blueprint.pdf")

@@ -17,7 +17,7 @@ The Ubuntu packages for the PDF build are listed in the [workflow](../.github/wo
 | --- | --- |
 | `./scripts/docs build` | API, interactive blueprint, printable PDF, landing page |
 | `./scripts/docs api` | `api/index.html` and the searchable module reference |
-| `./scripts/docs blueprint` | `blueprint/index.html` and graph |
+| `./scripts/docs blueprint` | `blueprint/index.html` with expandable topics |
 | `./scripts/docs pdf` | Updated HTML blueprint and `blueprint.pdf` |
 | `./scripts/docs check` | Cross-check the complete built site against the current catalog |
 | `./scripts/docs serve --port 8080` | Local HTTP preview on port 8080 |
@@ -43,11 +43,13 @@ arXiv abstract URL when available.
    In [Catalog.lean](../docbuild/Catalog.lean), import the defining module and add the
    fully qualified name to the array. Lean checks the name, docstring, and defining module.
    The namespace may differ from the library name. Remove a name to withdraw the API entry.
-2. Edit [the blueprint chapter](../docbuild/blueprint/PDEBlueprint/Blueprint.lean).
-   Inside a theorem or definition block, use `{pdeStatement "Fully.qualified.name"}`.
-   It reads the checked docstring, renders Markdown and LaTeX, and links to its API anchor.
-   Add `:::proof` blocks for informal proofs and `{uses "label"}[]` for mathematical graph edges.
-   Blueprint inclusion and reading order are independent of the order of the API catalog.
+2. Edit [Topics.json](../docbuild/blueprint/PDEBlueprint/Topics.json) to change the blueprint.
+   Its nested arrays define topic order and parentage. Each topic has a display label,
+   a mathematical description, and optional `children` and `declarations` arrays.
+   A declaration name inserts its checked docstring and API link inside the topic.
+   Topic paths distinguish repeated labels. The HTML reader can expand each topic,
+   and the PDF prints the complete tree with the topic paths as headings.
+   To preview both formats locally, run `./scripts/docs pdf`.
 3. Run the complete build when changing visibility or chapter references. A withdrawn name
    that is still referenced by a chapter causes an elaboration error. Each API generation
    starts from a fresh database, so search and navigation track removals as well as additions.
@@ -73,7 +75,7 @@ Markdown parser with LaTeX math enabled. The renderer builds HTML and PDF with
 `lake exe vbp build --pdf`.
 
 On a Lean upgrade, update both toolchain files, both documentation tools, and their dependencies
-together, refresh the doc-gen4 patch, and rerun the catalog checks. Review an inline formula, display formula, citation, graph edge, and
+together, refresh the doc-gen4 patch, and rerun the catalog checks. Review an inline formula, display formula, citation, topic nesting, and
 API link in the output before merging.
 
 ## Publication

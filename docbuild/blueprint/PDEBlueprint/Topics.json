@@ -1,0 +1,531 @@
+[
+  {
+    "label": "Toolkit",
+    "description": "Shared mathematical tools used across the research streams.",
+    "children": [
+      {
+        "label": "MeasureTheory",
+        "description": "Control size, integration and exceptional sets.",
+        "children": [
+          {
+            "label": "Lp",
+            "description": "Measure functions by their integrability exponents.",
+            "declarations": [
+              "Inequalities.lintegral_rpow_mul_rpow_le"
+            ]
+          },
+          {
+            "label": "Convolution",
+            "description": "Average one function against translates of another.",
+            "declarations": [
+              "PDEResLib.tendsto_eLpNorm_normed_convolution_sub"
+            ]
+          },
+          {
+            "label": "Integrals",
+            "description": "Integrate scalar and vector quantities against a measure.",
+            "declarations": [
+              "MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable"
+            ]
+          },
+          {
+            "label": "Kernels",
+            "description": "Describe integral operators through their kernels.",
+            "declarations": [
+              "PDEResLib.isCompactOperator_squareIntegrableKernelOperator"
+            ]
+          },
+          {
+            "label": "Dyadic",
+            "description": "Organize scales into dyadic intervals and cubes.",
+            "declarations": [
+              "CalderonZygmund.closedCubes_tendsto_filterAt"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Calculus",
+        "description": "Differentiate and localize functions on analytic domains.",
+        "children": [
+          {
+            "label": "Differentiation",
+            "description": "Relate derivatives along directions to higher derivatives.",
+            "declarations": [
+              "enorm_sub_sub_fderiv_le_lintegral_fderiv_fderiv"
+            ]
+          },
+          {
+            "label": "Integration",
+            "description": "Relate integrated derivatives to boundary values.",
+            "declarations": [
+              "ParametricIntervalIntegral.contDiffOn_infty_intervalIntegral"
+            ]
+          },
+          {
+            "label": "DivergenceTheorem",
+            "description": "Convert volume divergence into boundary flux.",
+            "declarations": [
+              "Library.integral_divergence_annulus"
+            ]
+          },
+          {
+            "label": "Domains",
+            "description": "Describe the geometry on which differential operators act."
+          },
+          {
+            "label": "Cutoffs",
+            "description": "Localize estimates using functions supported on a prescribed region.",
+            "declarations": [
+              "EuclideanBallCutoff.exists_deriv_bound"
+            ]
+          },
+          {
+            "label": "Convex",
+            "description": "Use convexity to control functions along segments."
+          },
+          {
+            "label": "Gluing",
+            "description": "Combine local constructions on overlapping regions."
+          },
+          {
+            "label": "MultiIndex",
+            "description": "Index mixed partial derivatives by their coordinate orders."
+          },
+          {
+            "label": "Series",
+            "description": "Represent functions and estimates by sums over modes or scales."
+          },
+          {
+            "label": "SpaceTime",
+            "description": "Track time and space variables in evolution estimates."
+          }
+        ]
+      },
+      {
+        "label": "FunctionalAnalysis",
+        "description": "Study operators and compactness in infinite-dimensional spaces.",
+        "children": [
+          {
+            "label": "Semigroup",
+            "description": "Represent time evolution by a family of operators.",
+            "declarations": [
+              "Duhamel.TimeDependent.continuousOn_duhamelForcing"
+            ]
+          },
+          {
+            "label": "SpectralTheory",
+            "description": "Relate the spectrum of an operator to its action.",
+            "declarations": [
+              "RieszSchauder.exists_ascent"
+            ]
+          },
+          {
+            "label": "Hypocoercivity",
+            "description": "Recover decay by coupling dissipative and conservative dynamics."
+          },
+          {
+            "label": "Operators",
+            "description": "Control linear maps between function spaces.",
+            "declarations": [
+              "ContinuousLinearMap.tendsto_apply_of_dense"
+            ]
+          },
+          {
+            "label": "Duality",
+            "description": "Test a space against continuous linear functionals.",
+            "declarations": [
+              "LinearMap.exists_inner_eq_of_norm_le"
+            ]
+          },
+          {
+            "label": "Compactness",
+            "description": "Extract convergent subsequences from bounded families.",
+            "declarations": [
+              "ArzelaAscoliSeq.exists_subseq_tendstoLocallyUniformlyOn_of_locally_lipschitz"
+            ]
+          },
+          {
+            "label": "Distributions",
+            "description": "Interpret derivatives by testing against smooth functions.",
+            "declarations": [
+              "PDEResLib.TestFunctionPairing.integral_mul_dirDeriv_eq_neg"
+            ]
+          },
+          {
+            "label": "FixedPoint",
+            "description": "Construct solutions as fixed points of maps.",
+            "declarations": [
+              "FixedPoint.Schauder.exists_fixedPoint_of_isClosed_of_image_subset_isCompact"
+            ]
+          },
+          {
+            "label": "WeakConvergence",
+            "description": "Pass to limits using pairings with test functions.",
+            "declarations": [
+              "bounded_seq_weak_subseq_in_hilbert"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "HarmonicAnalysis",
+        "description": "Resolve functions into frequencies and scales.",
+        "children": [
+          {
+            "label": "Fourier",
+            "description": "Use the Fourier transform to analyze oscillation.",
+            "declarations": [
+              "FourierL2.norm_fourier_le"
+            ]
+          },
+          {
+            "label": "LittlewoodPaley",
+            "description": "Decompose functions into dyadic frequency bands."
+          },
+          {
+            "label": "CalderonZygmund",
+            "description": "Estimate singular integrals using cancellation and scale."
+          },
+          {
+            "label": "Multipliers",
+            "description": "Act on a function by multiplying its Fourier transform."
+          },
+          {
+            "label": "Pseudodifferential",
+            "description": "Describe operators by symbols depending on position and frequency."
+          },
+          {
+            "label": "Interpolation",
+            "description": "Obtain intermediate estimates from endpoint bounds."
+          },
+          {
+            "label": "Potential",
+            "description": "Study smoothing and integration through potential operators.",
+            "declarations": [
+              "PDEResLib.lintegral_mul_rieszPotential_le"
+            ]
+          },
+          {
+            "label": "Riesz",
+            "description": "Analyze the Riesz operators of harmonic analysis."
+          },
+          {
+            "label": "Schwartz",
+            "description": "Use rapidly decaying smooth functions as test functions.",
+            "declarations": [
+              "SchwartzMap.HasSchwartzFDerivAt.comp_clm"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "FunctionSpaces",
+        "description": "Specify the regularity and integrability of solutions.",
+        "children": [
+          {
+            "label": "Sobolev",
+            "description": "Measure derivatives in integral norms.",
+            "declarations": [
+              "PDEResLib.integral_laplacian_sq_eq"
+            ]
+          },
+          {
+            "label": "Besov",
+            "description": "Measure smoothness scale by scale."
+          },
+          {
+            "label": "Hölder",
+            "description": "Bound oscillations by a power of distance."
+          },
+          {
+            "label": "BMO",
+            "description": "Control mean oscillation uniformly over balls."
+          },
+          {
+            "label": "TimeDependent",
+            "description": "Allow functions taking values in a spatial function space to evolve in time.",
+            "declarations": [
+              "PDEResLib.integral_deriv_mul_of_weakDeriv"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "ODE",
+        "description": "Study trajectories generated by ordinary differential equations.",
+        "children": [
+          {
+            "label": "Existence",
+            "description": "Construct trajectories from initial data.",
+            "declarations": [
+              "affine_ode_exists_global_ac"
+            ]
+          },
+          {
+            "label": "Flows",
+            "description": "Track dependence of trajectories on initial points."
+          },
+          {
+            "label": "Dynamics",
+            "description": "Describe the evolution of states under a vector field."
+          },
+          {
+            "label": "Inequalities",
+            "description": "Bound growth along trajectories by differential inequalities.",
+            "declarations": [
+              "Gronwall.le_exp_neg_mul_add_integral_of_ae_le"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "PDE",
+        "description": "Formulate equations and estimates for fields on space and time.",
+        "children": [
+          {
+            "label": "ClassicalPDE",
+            "description": "Study differential equations through classical operators."
+          },
+          {
+            "label": "LinearEvolution",
+            "description": "Propagate data under linear evolution equations."
+          },
+          {
+            "label": "WeakSolutions",
+            "description": "Move derivatives to test functions to define solutions at low regularity.",
+            "declarations": [
+              "PDEResLib.integral_weakFDeriv_apply_mul_eq_neg"
+            ]
+          },
+          {
+            "label": "Continuation",
+            "description": "Identify conditions for extending a local solution.",
+            "declarations": [
+              "PDEResLib.DampedQuadratic.exists_global_of_norm_le"
+            ]
+          },
+          {
+            "label": "Hypocoercivity",
+            "description": "Combine transport and dissipation to obtain decay of solutions."
+          },
+          {
+            "label": "Stability",
+            "description": "Control the change in solutions under perturbation."
+          }
+        ]
+      },
+      {
+        "label": "OptimalTransport",
+        "description": "Minimize transport cost over couplings of measures.",
+        "declarations": [
+          "OptimalTransport.exists_isOptimal"
+        ]
+      },
+      {
+        "label": "FunctionalInequalities",
+        "description": "Relate norms, energies and dissipation through inequalities."
+      }
+    ]
+  },
+  {
+    "label": "Research streams",
+    "description": "Applications organized by research direction.",
+    "children": [
+      {
+        "label": "ConvexIntegration",
+        "description": "Construct weak solutions by successive oscillatory corrections."
+      },
+      {
+        "label": "EllipticRegularity",
+        "description": "De Giorgi iteration turns superlinear decay into local bounds. Choosing increasing levels and shrinking radii forces the energy to vanish at the limiting level on the inner ball.",
+        "declarations": [
+          "EllipticRegularity.tendsto_zero_of_recurrence"
+        ]
+      },
+      {
+        "label": "FluidEquations",
+        "description": "Study velocity, density and pressure through fluid evolution equations."
+      },
+      {
+        "label": "HyperbolicEquations",
+        "description": "Study propagation and energy estimates for hyperbolic systems.",
+        "declarations": [
+          "HyperbolicEquations.SymmetricSystem.exists_weak_clusterPt"
+        ]
+      },
+      {
+        "label": "KineticTheory",
+        "description": "Describe particle densities through transport and interactions.",
+        "children": [
+          {
+            "label": "Equations",
+            "description": "Organize kinetic models by their interaction operators.",
+            "children": [
+              {
+                "label": "Boltzmann",
+                "description": "Model binary collisions through an integral collision operator.",
+                "children": [
+                  {
+                    "label": "Papers",
+                    "description": "Group arguments by the papers represented in the figure.",
+                    "children": [
+                      {
+                        "label": "AMSY-Hk",
+                        "description": "Spectral and hypocoercive estimates in the AMSY-Hk analysis."
+                      },
+                      {
+                        "label": "AMUXY: JFA 2012",
+                        "description": "Control the perturbative collision pairing using the non-isotropic energy norm."
+                      },
+                      {
+                        "label": "ARMA 2011",
+                        "description": "Estimate the collision form for soft potentials."
+                      },
+                      {
+                        "label": "AA 2011",
+                        "description": "The 2011 AA paper in the figure’s Boltzmann paper group."
+                      }
+                    ]
+                  },
+                  {
+                    "label": "NonCutoff",
+                    "description": "Retain the angular singularity from grazing collisions.",
+                    "children": [
+                      {
+                        "label": "AngularKernel",
+                        "description": "Quantify the singular angular weight in the collision kernel.",
+                        "declarations": [
+                          "KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.exists_angular_tail_bound"
+                        ]
+                      },
+                      {
+                        "label": "BobylevFormula",
+                        "description": "Express collision terms in Fourier variables.",
+                        "declarations": [
+                          "KineticTheory.Boltzmann.Cutoff.weakCollision_fourierChar_eq_integral_sphere"
+                        ]
+                      },
+                      {
+                        "label": "CancellationLemma",
+                        "description": "Exploit cancellation between singular collision terms."
+                      },
+                      {
+                        "label": "WeakForm",
+                        "description": "Test the collision integral against an observable.",
+                        "declarations": [
+                          "KineticTheory.Boltzmann.tendsto_signedWeakCollision_mul_of_tendsto_one"
+                        ]
+                      },
+                      {
+                        "label": "KineticBlocks",
+                        "description": "Organize constituent estimates for the kinetic operator."
+                      },
+                      {
+                        "label": "Linearized",
+                        "description": "Study the first variation of the collision operator about equilibrium."
+                      },
+                      {
+                        "label": "NonIsotropicNorm",
+                        "description": "Measure velocity regularity in the geometry induced by collisions.",
+                        "declarations": [
+                          "KineticTheory.Boltzmann.nonIsotropicEnergy_eq_add"
+                        ]
+                      },
+                      {
+                        "label": "TrilinearEstimates",
+                        "description": "Bound the collision form tested against a third function."
+                      }
+                    ]
+                  },
+                  {
+                    "label": "CollisionGeometry",
+                    "description": "Relate pre- and post-collisional velocities.",
+                    "declarations": [
+                      "KineticTheory.Boltzmann.lintegral_lineMap_postVel_le"
+                    ]
+                  },
+                  {
+                    "label": "MacroMicro",
+                    "description": "Separate macroscopic moments from microscopic fluctuations.",
+                    "declarations": [
+                      "KineticTheory.Boltzmann.exists_macroMicro_energy_combination"
+                    ]
+                  },
+                  {
+                    "label": "Cutoff",
+                    "description": "Study collision operators with an integrable angular kernel.",
+                    "declarations": [
+                      "KineticTheory.Boltzmann.Cutoff.weakCollision"
+                    ]
+                  },
+                  {
+                    "label": "PhaseSobolev",
+                    "description": "Measure derivatives in position and velocity variables.",
+                    "declarations": [
+                      "KineticTheory.MemPhaseSobolev"
+                    ]
+                  },
+                  {
+                    "label": "WeakSolutions",
+                    "description": "Formulate the Boltzmann equation against test functions.",
+                    "declarations": [
+                      "KineticTheory.Boltzmann.WeakSolutions.HasSeparatedMomentEquation.ae_eq_primitive"
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Landau",
+                "description": "Describe grazing-collision dynamics by velocity-space diffusion."
+              },
+              {
+                "label": "Vlasov",
+                "description": "Transport a phase-space density along a force field.",
+                "declarations": [
+                  "KineticTheory.Vlasov.IsWeakVlasovPoisson"
+                ]
+              }
+            ]
+          },
+          {
+            "label": "Implosion",
+            "description": "Study self-similar blowup through collapsing profiles."
+          },
+          {
+            "label": "WeakSolutions",
+            "description": "Use energy identities and renormalization for kinetic weak solutions.",
+            "declarations": [
+              "KineticTheory.TransportEnergySpace.IsWeakSolution.ae_integralL2_le"
+            ]
+          },
+          {
+            "label": "Foundations",
+            "description": "Collect the analytic building blocks of kinetic models.",
+            "declarations": [
+              "KineticTheory.integral_maxwellian_mul_inner_mul"
+            ]
+          },
+          {
+            "label": "AveragingLemma",
+            "description": "Obtain spatial regularity by averaging transport solutions in velocity.",
+            "declarations": [
+              "KineticTheory.AveragingLemma.IsWeakTransportMode"
+            ]
+          },
+          {
+            "label": "Calculus",
+            "description": "Differentiate and integrate functions of phase-space variables."
+          },
+          {
+            "label": "LinearCauchy",
+            "description": "Solve linear kinetic initial-value problems.",
+            "declarations": [
+              "KineticTheory.LinearCauchy.exists_isWeakSolution_of_adjoint_estimate"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
