@@ -9,6 +9,8 @@ open scoped Topology ComplexInnerProductSpace ENNReal SchwartzMap LineDeriv Four
 
 noncomputable section
 
+set_option maxHeartbeats 800000
+
 namespace KineticTheory.Boltzmann.AMUXY.ARMA
 
 local notation "V" => Vel 3
@@ -57,6 +59,7 @@ theorem tendsto_spatialCutoffL2 (u : L²) :
       cutoffProfile.one_of_mem_closedBall (by simp [cutoffProfile])
     have hc := (Complex.continuous_ofReal.comp cutoffProfile.continuous).continuousAt
       (x := (0 : ℝ)) |>.tendsto
+    change Tendsto _ atTop (𝓝 (1 : ℂ))
     simpa only [Function.comp_def, spatialCutoffSymbol, idSymbol, BoundedSymbol.one, h₀,
       Complex.ofReal_one] using hc.comp hp
   have h := tendsto_multiplier spatialCutoffSymbol idSymbol

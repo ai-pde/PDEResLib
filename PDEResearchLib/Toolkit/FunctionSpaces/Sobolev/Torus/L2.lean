@@ -69,6 +69,26 @@ theorem MemHs.mono {f : L²(𝕋)} (hf : MemHs s f) (h : t ≤ s) : MemHs t f :=
   Summable.of_nonneg_of_le (fun k => mul_nonneg (rpow_bracket_pos k _).le (sq_nonneg _))
     (fun k => mul_le_mul_of_nonneg_right (rpow_bracket_le_rpow k (by linarith)) (sq_nonneg _)) hf
 
+private theorem coeff_zero_eq (u : TorusSobolev d 0) (k : d → ℤ) :
+    coeff u k = u.weightedSeq k := by
+  simp [coeff]
+
+private theorem repr_l2Equiv (u : TorusSobolev d 0) :
+    mFourierBasis.repr (l2Equiv u) = u.weightedSeq := by
+  simp [l2Equiv]
+
+/-- The Fourier coefficients of `l2Equiv u ∈ L²` are `û(k)`. -/
+theorem mFourierCoeff_l2Equiv (u : TorusSobolev d 0) (k : d → ℤ) :
+    mFourierCoeff (l2Equiv u : UnitAddTorus d → ℂ) k = coeff u k := by
+  rw [← mFourierBasis_repr, repr_l2Equiv, coeff_zero_eq]
+
+/-- The Fourier coefficients of `toL2 u ∈ L²` are `û(k)`. -/
+theorem mFourierCoeff_toL2 (hs : 0 ≤ s) (u : TorusSobolev d s) (k : d → ℤ) :
+    mFourierCoeff (toL2 hs u : UnitAddTorus d → ℂ) k = coeff u k := by
+  simp only [toL2, ContinuousLinearMap.coe_comp, Function.comp_apply,
+    ContinuousLinearEquiv.coe_coe, LinearIsometryEquiv.coe_toContinuousLinearEquiv]
+  rw [mFourierCoeff_l2Equiv, coeff_inclusion]
+
 end TorusSobolev
 
 end PDEResLib

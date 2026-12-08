@@ -70,6 +70,12 @@ private theorem mFourier_toTorus_eq (n : d → ℤ) (x : EuclideanSpace ℝ d) :
   push_cast
   ring
 
+/-- The lift of the Fourier mode `e_n` is `x ↦ e^{2πi n·x}`. -/
+theorem mFourier_toTorus (n : d → ℤ) (x : EuclideanSpace ℝ d) :
+    mFourier n (toTorus x) =
+      Complex.exp (∑ i, 2 * Real.pi * Complex.I * (n i : ℂ) * (x i : ℂ)) := by
+  rw [mFourier_toTorus_eq, phase_apply]
+
 /-- The Fréchet derivative of `fun y => mFourier n (toTorus y)` at `x` is `mFourier n (toTorus x)
 • phase n`. -/
 private theorem hasFDerivAt_mFourier_toTorus (n : d → ℤ) (x : EuclideanSpace ℝ d) :

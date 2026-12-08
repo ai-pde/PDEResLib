@@ -322,7 +322,7 @@ theorem exists_enorm_modifiedCutoffWeakCollision_sub_raw_weighted_le
     refine (enorm_integral_le_lintegral_enorm _).trans
       ((lintegral_mono' (collisionMeasure_angularTruncation_le R ε) le_rfl).trans ?_)
     have hb := hshift t ht f.continuous g.continuous.measurable H.continuous.measurable
-    change (∫⁻ x, ‖D x‖ₑ ∂R.collisionMeasure) ≤
+    change (∫⁻ x, ‖D x‖ₑ ∂ R.collisionMeasure) ≤
       C * N * E (γ + 2 * s + 2 * β) g * E (γ + 2 * s) H at hb
     rwa [hE'] at hb
   rw [show I g h = I G H + (I g h - I G H) by ring]

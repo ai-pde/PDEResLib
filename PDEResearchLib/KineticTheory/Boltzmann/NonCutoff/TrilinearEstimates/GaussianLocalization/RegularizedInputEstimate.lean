@@ -38,16 +38,16 @@ private theorem regularizedInput_decomposition (R : CollisionKernel 3) {τ : ℝ
     (f g : 𝓢(V, ℝ)) :
     let F (v : V) := M v ^ (τ / 4) * f v
     (∫⁻ x : Z, ENNReal.ofReal (M x.1.2 ^ τ *
-      perturbationInputDifference f g (collisionPair x) ^ 2) ∂R.collisionMeasure) ≤
+      perturbationInputDifference f g (collisionPair x) ^ 2) ∂ R.collisionMeasure) ≤
       3 * ((∫⁻ x : Z, ENNReal.ofReal (M x.1.2 ^ (τ / 2) *
-        ((F (postVelStar x.1.1 x.1.2 x.2) - F x.1.2) * g x.1.1) ^ 2) ∂R.collisionMeasure) +
+        ((F (postVelStar x.1.1 x.1.2 x.2) - F x.1.2) * g x.1.1) ^ 2) ∂ R.collisionMeasure) +
       (∫⁻ x : Z, ENNReal.ofReal (M x.1.2 ^ (τ / 2) *
         (F (postVelStar x.1.1 x.1.2 x.2) * (g (postVel x.1.1 x.1.2 x.2) - g x.1.1)) ^ 2)
-        ∂R.collisionMeasure) +
+        ∂ R.collisionMeasure) +
       (∫⁻ x : Z, ENNReal.ofReal (M x.1.2 ^ (τ / 2) *
         ((M x.1.2 ^ (τ / 4) - M (postVelStar x.1.1 x.1.2 x.2) ^ (τ / 4)) *
           f (postVelStar x.1.1 x.1.2 x.2) * g (postVel x.1.1 x.1.2 x.2)) ^ 2)
-        ∂R.collisionMeasure)) := by
+        ∂ R.collisionMeasure)) := by
   dsimp only
   let m (v : V) := M v ^ (τ / 2)
   let q (v : V) := M v ^ (τ / 4)
@@ -88,7 +88,7 @@ private theorem exists_regularizedInput_gaussian_remainder {K : CollisionKernel 
       (∫⁻ x : Z, ENNReal.ofReal (M x.1.2 ^ (τ / 2) *
         ((M x.1.2 ^ (τ / 4) - M (postVelStar x.1.1 x.1.2 x.2) ^ (τ / 4)) *
           f (postVelStar x.1.1 x.1.2 x.2) * g (postVel x.1.1 x.1.2 x.2)) ^ 2)
-          ∂R.collisionMeasure) ≤ J * Third f g := by
+          ∂ R.collisionMeasure) ≤ J * Third f g := by
   intro β R L Extra Third
   cases hw : weighted
   · simpa only [Third, Extra, hw, Bool.false_eq_true, false_or, Bool.false_eq_true,

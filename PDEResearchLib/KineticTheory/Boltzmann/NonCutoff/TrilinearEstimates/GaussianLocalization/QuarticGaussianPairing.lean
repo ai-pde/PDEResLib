@@ -143,9 +143,9 @@ theorem exists_lintegral_regularized_quartic_test_sq_le
   have hM₁ : Measurable M₁ := hU.comp continuous_collisionPair.measurable
   have hM₂ : Measurable M₂ :=
     hV'.comp (measurable_swap.comp continuous_collisionPair.measurable)
-  have hswap : (∫⁻ x : Z, M₂ x ∂R.collisionMeasure) =
-      ∫⁻ x : Z, V' (collisionPair x) ∂R.collisionMeasure := by
-    change (∫⁻ x : Z, V' ((Prod.swap ∘ collisionPair) x) ∂R.collisionMeasure) = _
+  have hswap : (∫⁻ x : Z, M₂ x ∂ R.collisionMeasure) =
+      ∫⁻ x : Z, V' (collisionPair x) ∂ R.collisionMeasure := by
+    change (∫⁻ x : Z, V' ((Prod.swap ∘ collisionPair) x) ∂ R.collisionMeasure) = _
     rw [← lintegral_map hV' (measurable_swap.comp continuous_collisionPair.measurable),
       ← map_collisionPair_eq R hkR hb, lintegral_map hV' continuous_collisionPair.measurable]
   let c₁ := ENNReal.ofReal W
@@ -168,9 +168,9 @@ private theorem lintegral_quartic_input_sq_exchange
     let P' := perturbationInputDifference f g
     let w (p : P × P) := Real.sqrt (m p.1.2 + m p.2.2)
     let F (x : Z) := ‖w (collisionPair x) * P' (collisionPair x)‖ₑ
-    (∫⁻ x : Z, F x ^ (2 : ℝ) ∂R.collisionMeasure) =
+    (∫⁻ x : Z, F x ^ (2 : ℝ) ∂ R.collisionMeasure) =
       2 * ∫⁻ x : Z, ENNReal.ofReal (m x.1.2 * P' (collisionPair x) ^ 2)
-        ∂R.collisionMeasure := by
+        ∂ R.collisionMeasure := by
   intro m P' w F
   have hM : Continuous (M : V → ℝ) := continuous_maxwellian
   have hm : Continuous m := hM.rpow_const fun v => Or.inl (stdMaxwellian_pos v).ne'
@@ -193,8 +193,8 @@ private theorem lintegral_quartic_input_sq_exchange
     ((hm.measurable.comp (measurable_snd.comp measurable_fst)).mul
       (hP'.pow_const 2)).ennreal_ofReal
   have hswap : (∫⁻ x : Z, ENNReal.ofReal
-      (m (collisionPair x).2.2 * P' (collisionPair x) ^ 2) ∂R.collisionMeasure) =
-        ∫⁻ x : Z, U (collisionPair x) ∂R.collisionMeasure := by
+      (m (collisionPair x).2.2 * P' (collisionPair x) ^ 2) ∂ R.collisionMeasure) =
+        ∫⁻ x : Z, U (collisionPair x) ∂ R.collisionMeasure := by
     have h₁ : (fun x : Z => ENNReal.ofReal
       (m (collisionPair x).2.2 * P' (collisionPair x) ^ 2)) =
         U ∘ Prod.swap ∘ collisionPair := by
@@ -203,7 +203,7 @@ private theorem lintegral_quartic_input_sq_exchange
         Prod.snd_swap]
       ring
     rw [h₁]
-    change (∫⁻ x : Z, U ((Prod.swap ∘ collisionPair) x) ∂R.collisionMeasure) = _
+    change (∫⁻ x : Z, U ((Prod.swap ∘ collisionPair) x) ∂ R.collisionMeasure) = _
     rw [← lintegral_map hUM (measurable_swap.comp continuous_collisionPair.measurable),
       ← map_collisionPair_eq R hkR hb, lintegral_map hUM continuous_collisionPair.measurable]
   simp_rw [hF₂]
@@ -307,12 +307,12 @@ theorem exists_lintegral_enorm_quartic_collision_le
     rw [ENNReal.rpow_two, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       Real.norm_eq_abs, sq_abs]
   have hF' :
-      (∫⁻ x : Z, F x ^ (2 : ℝ) ∂R.collisionMeasure) ≤
+      (∫⁻ x : Z, F x ^ (2 : ℝ) ∂ R.collisionMeasure) ≤
         (2 * A) * (L β f * nonIsotropicEnergy K g + L β g * nonIsotropicEnergy K f +
           min (L 0 f * L β g) (L β f * L 0 g)) := by
     rw [lintegral_quartic_input_sq_exchange R hkR hb b f g, mul_assoc]
     exact mul_le_mul_right (hinput f g) _
-  have hG' : (∫⁻ x : Z, G x ^ (2 : ℝ) ∂R.collisionMeasure) ≤ B * nonIsotropicEnergy K u := by
+  have hG' : (∫⁻ x : Z, G x ^ (2 : ℝ) ∂ R.collisionMeasure) ≤ B * nonIsotropicEnergy K u := by
     simp_rw [G, hsquare, div_pow, mul_pow, hw_sq]
     exact htest u
   refine (mul_le_mul' (ENNReal.rpow_le_rpow hF' (by norm_num))

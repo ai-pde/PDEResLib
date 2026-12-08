@@ -119,6 +119,8 @@ def bracketRpow (η : ℝ) : ContinuousWeight (⊤ : Opens E) where
 theorem bracketRpow_apply (η : ℝ) (x : E) : bracketRpow E η x = (1 + ‖x‖ ^ 2) ^ (η / 2) :=
   bracket_rpow_eq x η
 
+theorem bracketRpow_apply_eq_bracket (η : ℝ) (x : E) : bracketRpow E η x = bracket x ^ η := rfl
+
 variable [NormedSpace ℝ E]
 
 end Comparable

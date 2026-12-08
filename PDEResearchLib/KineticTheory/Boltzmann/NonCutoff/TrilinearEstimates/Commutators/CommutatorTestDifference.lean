@@ -29,7 +29,7 @@ incoming-particle positions in the collision difference energy. -/
 private theorem AMUXY.JFA.lintegral_testDifference_outgoing_eq (R : CollisionKernel 3)
     (hRm : Measurable R.kin) (hb : Measurable R.ang) (ρ : ℝ) (h : S) :
     let Y (p : P) := M p.2.2 ^ (ρ / 2) * (h p.2.1 - h p.1.1)
-    (∫⁻ x : Z, ‖Y (collisionPair x)‖ₑ ^ (2 : ℝ) ∂R.collisionMeasure) =
+    (∫⁻ x : Z, ‖Y (collisionPair x)‖ₑ ^ (2 : ℝ) ∂ R.collisionMeasure) =
       collisionDifferenceEnergyWith R (fun v => M v ^ ρ) h := by
   intro Y
   have hq : Continuous (fun v : V => M v ^ (ρ / 2)) :=
@@ -125,7 +125,7 @@ theorem
     congr 1
     ring
   have hy : (∫⁻ x : Z, ‖Y (collisionPair x)‖ₑ ^ (2 : ℝ) ∂m) ≤ B * nonIsotropicEnergy K h := by
-    change (∫⁻ x : Z, ‖Y (collisionPair x)‖ₑ ^ (2 : ℝ) ∂R.collisionMeasure) ≤ _
+    change (∫⁻ x : Z, ‖Y (collisionPair x)‖ₑ ^ (2 : ℝ) ∂ R.collisionMeasure) ≤ _
     rw [lintegral_testDifference_outgoing_eq R hRm hK.measurable_angular ρ h]
     have heR : J.regularizedPower γ = R := by
       unfold R CollisionKernel.regularizedPower

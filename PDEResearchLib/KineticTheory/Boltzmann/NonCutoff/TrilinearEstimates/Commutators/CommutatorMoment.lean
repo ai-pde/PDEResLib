@@ -297,7 +297,7 @@ private theorem lintegral_regularized_weightIncrement_density
       (bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) ^ 2)
     (∫⁻ x : Z, ENNReal.ofReal (M (if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2) ^ ρ *
       (bracket (postVel x.1.1 x.1.2 x.2) ^ ℓ - bracket x.1.1 ^ ℓ) ^ 2 *
-      (f x.1.2 ^ 2 * g x.1.1 ^ 2)) ∂R.collisionMeasure) =
+      (f x.1.2 ^ 2 * g x.1.1 ^ 2)) ∂ R.collisionMeasure) =
       ∫⁻ x : Z, ENNReal.ofReal (f x.1.2 ^ 2) * ENNReal.ofReal (g x.1.1 ^ 2) * B x
         ∂((volume.prod volume).prod (sphereMeasure 3)) := by
   intro R B

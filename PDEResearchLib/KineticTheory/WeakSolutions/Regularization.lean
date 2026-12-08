@@ -48,7 +48,7 @@ theorem hasCompactSupport_mollifierKernel (n : ℕ) :
   (mollifierBump n).hasCompactSupport_normed
 
 theorem mollifierKernel_neg (n : ℕ) (y : Vel d) : mollifierKernel n (-y) = mollifierKernel n y :=
-  (mollifierBump n).normed_neg y
+  (mollifierBump (d := d) n).normed_neg (μ := volume) y
 
 theorem tendsto_mollifierBump_rOut :
     Tendsto (fun n => (mollifierBump (d := d) n).rOut) atTop (𝓝 0) := by

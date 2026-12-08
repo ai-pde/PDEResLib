@@ -145,6 +145,18 @@ theorem norm_multiplier_sub_sq (s₁ s₂ : BoundedSymbol V) (g : Lp ℂ 2 (volu
   rw [multiplier_sub_multiplier, norm_multiplier_sq]
   rfl
 
+theorem mulL2_congr {s₁ s₂ : BoundedSymbol V} (h : s₁.m = s₂.m) (g : Lp ℂ 2 (volume : Measure V)) :
+    mulL2 s₁ g = mulL2 s₂ g := by
+  refine Lp.ext ((coeFn_mulL2 s₁ g).trans ?_)
+  rw [h]
+  exact (coeFn_mulL2 s₂ g).symm
+
+/-- The multiplier depends only on the symbol (not on the bound). -/
+theorem multiplier_congr {s₁ s₂ : BoundedSymbol V} (h : s₁.m = s₂.m)
+    (g : Lp ℂ 2 (volume : Measure V)) : multiplier s₁ g = multiplier s₂ g := by
+  unfold multiplier
+  rw [mulL2_congr h]
+
 /-- `‖𝓕 g‖²` is integrable for `g ∈ L²`. -/
 theorem integrable_norm_sq_fourier (g : Lp ℂ 2 (volume : Measure V)) :
     Integrable (fun ξ => ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2) :=

@@ -95,11 +95,27 @@ end Seminorm
 
 section Aux
 
+private theorem eq_of_sq_eq {a b : ℝ≥0∞} (h : a ^ 2 = b ^ 2) : a = b := by
+  rw [← ENNReal.pow_rpow_inv_natCast two_ne_zero a, h, ENNReal.pow_rpow_inv_natCast two_ne_zero]
+
+private theorem rpow_half_sq (a : ℝ≥0∞) : (a ^ (1 / 2 : ℝ)) ^ 2 = a := by
+  simpa using ENNReal.rpow_inv_natCast_pow two_ne_zero a
+
 end Aux
 
 /-! ### The identity on `W^{k,2}` -/
 
 section Sobolev
+
+/-- **Order `0 < s < 1`**: for `f ∈ L²(E; F)`, `[f]_{W^{s,2}(E)} = c_{n,s}^{1/2} ‖f‖_{Ḣˢ}`. -/
+theorem homogeneousWspENorm_two_eq_of_mem_Ioo {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1)
+    (hf : MemLp f 2) :
+    homogeneousWspENorm volume ⊤ 2 s f =
+      fracFourierConst (Module.finrank ℝ E) s ^ (1 / 2 : ℝ) *
+        homogeneousSobolevENorm s (hf.toLp f : 𝓢'(E, F)) := by
+  rw [homogeneousWspENorm_of_mem_Ioo hs, Opens.coe_top]
+  refine eq_of_sq_eq ?_
+  rw [fracDiffENorm_two_sq_eq hf, mul_pow, rpow_half_sq]
 
 end Sobolev
 

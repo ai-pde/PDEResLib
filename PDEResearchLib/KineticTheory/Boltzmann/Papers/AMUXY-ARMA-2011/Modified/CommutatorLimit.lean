@@ -79,7 +79,7 @@ theorem exists_enorm_modifiedWeakCollision_weight_commutator_le
     exact ne_top_of_le_ne_top (by finiteness) (he t ht.2 f h)
   let E₁ := weightedVelocityEnergy γ G ^ (1 / 2 : ℝ)
   let E₂ := weightedVelocityEnergy (γ + 2 * s) h ^ (1 / 2 : ℝ)
-  have hFbound : (∫⁻ z, ‖F z‖ₑ ∂R.collisionMeasure) ≤
+  have hFbound : (∫⁻ z, ‖F z‖ₑ ∂ R.collisionMeasure) ≤
       A * D ^ (1 / 2 : ℝ) * N ^ (1 / 2 : ℝ) * E₁ + B * N * E₁ * E₂ := by
     have he := hdiff t ht x f.continuous g.continuous.measurable h.continuous.measurable
     dsimp only at he

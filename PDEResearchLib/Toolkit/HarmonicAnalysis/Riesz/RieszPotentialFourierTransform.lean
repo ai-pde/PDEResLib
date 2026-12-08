@@ -54,6 +54,42 @@ theorem integrableOn_norm_rpow_neg_ball [Nontrivial V] {a : ℝ} (ha : a < Modul
     IntegrableOn (fun x : V => ‖x‖ ^ (-a)) (ball (0 : V) R) :=
   _root_.Library.RieszPotentialFT.integrableOn_norm_rpow_neg_ball ha hR
 
+/-- `|x|^{−a} |ψ(x)|` is integrable for `0 ≤ a < d` and Schwartz `ψ`. -/
+theorem integrable_norm_rpow_neg_mul_schwartz [Nontrivial V] {a : ℝ} (ha0 : 0 ≤ a)
+    (had : a < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)) :
+    Integrable (fun x : V => ‖x‖ ^ (-a) * ‖ψ x‖) := by
+  set S := SchwartzMap.seminorm ℂ 0 0 ψ with hS_def
+  have hS : ∀ x, ‖ψ x‖ ≤ S := fun x => ψ.norm_le_seminorm ℂ x
+  have h0 : IntegrableOn (fun x : V => ‖x‖ ^ (-a) * S) (ball (0 : V) 1) :=
+    (integrableOn_norm_rpow_neg_ball had one_pos).mul_const S
+  have hint1 : Integrable ((ball (0 : V) 1).indicator fun x => ‖x‖ ^ (-a) * S) :=
+    h0.integrable_indicator measurableSet_ball
+  have hint2 : Integrable (fun x => ‖ψ x‖) := ψ.integrable.norm
+  refine (hint1.add hint2).mono' ?_ ?_
+  · exact ((measurable_norm.pow_const _).mul ψ.continuous.measurable.norm).aestronglyMeasurable
+  · refine Filter.Eventually.of_forall fun x => ?_
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), Pi.add_apply]
+    by_cases hx : x ∈ ball (0 : V) 1
+    · rw [Set.indicator_of_mem hx]
+      have h1 := hS x
+      have h0 : 0 ≤ ‖x‖ ^ (-a) := by positivity
+      nlinarith [norm_nonneg (ψ x)]
+    · rw [Set.indicator_of_notMem hx, zero_add]
+      rw [mem_ball, dist_zero_right, not_lt] at hx
+      have h1 : ‖x‖ ^ (-a) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hx (by linarith)
+      calc ‖x‖ ^ (-a) * ‖ψ x‖ ≤ 1 * ‖ψ x‖ := by gcongr
+        _ = ‖ψ x‖ := one_mul _
+
+/-- Complex form: `|x|^{−a} ψ(x)` is integrable for `0 ≤ a < d` and Schwartz `ψ`. -/
+theorem integrable_norm_rpow_neg_smul_schwartz [Nontrivial V] {a : ℝ} (ha0 : 0 ≤ a)
+    (had : a < Module.finrank ℝ V) (ψ : 𝓢(V, ℂ)) :
+    Integrable (fun x : V => ((‖x‖ ^ (-a) : ℝ) : ℂ) * ψ x) := by
+  refine (integrable_norm_rpow_neg_mul_schwartz ha0 had ψ).mono' ?_
+    (Filter.Eventually.of_forall fun x => ?_)
+  · exact ((Complex.measurable_ofReal.comp (measurable_norm.pow_const _)).mul
+      ψ.continuous.measurable).aestronglyMeasurable
+  · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+
 /-! ### Fubini on `(0, ∞) × V` -/
 
 /-! ### The Gaussian Fourier duality -/

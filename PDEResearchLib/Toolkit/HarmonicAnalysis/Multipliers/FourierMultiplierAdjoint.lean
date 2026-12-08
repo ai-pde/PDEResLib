@@ -156,6 +156,28 @@ theorem inner_mulL2_left (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure
   rw [RCLike.inner_apply, RCLike.inner_apply, h1, h2, BoundedSymbol.conjSymbol_m, map_mul]
   ring
 
+/-- `⟪T_m f, g⟫ = ⟪f, T_{conj m} g⟫` in `L²` (Plancherel). -/
+theorem inner_multiplier_left (s : BoundedSymbol V) (f g : Lp ℂ 2 (volume : Measure V)) :
+    inner ℂ (multiplier s f) g = inner ℂ f (multiplier s.conjSymbol g) := by
+  unfold multiplier
+  have e1 : inner ℂ (𝓕⁻ (mulL2 s (𝓕 f)) : Lp ℂ 2 (volume : Measure V)) g =
+      inner ℂ (mulL2 s (𝓕 f)) (𝓕 g : Lp ℂ 2 (volume : Measure V)) := by
+    rw [← Lp.inner_fourier_eq, FourierTransform.fourier_fourierInv_eq]
+  have e2 : inner ℂ f (𝓕⁻ (mulL2 s.conjSymbol (𝓕 g)) : Lp ℂ 2 (volume : Measure V)) =
+      inner ℂ (𝓕 f : Lp ℂ 2 (volume : Measure V)) (mulL2 s.conjSymbol (𝓕 g)) := by
+    rw [← Lp.inner_fourier_eq, FourierTransform.fourier_fourierInv_eq]
+  rw [e1, e2, inner_mulL2_left]
+
+/-- **Adjoint of a Fourier multiplier**: `(T_m)† = T_{conj m}`. -/
+theorem adjoint_multiplierCLM (s : BoundedSymbol V) :
+    ContinuousLinearMap.adjoint (multiplierCLM s) = multiplierCLM s.conjSymbol := by
+  symm
+  rw [ContinuousLinearMap.eq_adjoint_iff]
+  intro f g
+  rw [multiplierCLM_apply, multiplierCLM_apply, inner_multiplier_left]
+  congr 1
+  exact multiplier_congr (funext fun x => Complex.conj_conj _) g
+
 end FourierMultiplierL2
 
 end

@@ -9,6 +9,8 @@ open scoped ENNReal NNReal InnerProductSpace PDEResLib.TorusSobolev
 
 noncomputable section
 
+set_option synthInstance.maxHeartbeats 160000
+
 namespace KineticTheory.Boltzmann.AMSY
 
 /-- Ordered pairs of coordinate indices for the distinct second derivatives. -/

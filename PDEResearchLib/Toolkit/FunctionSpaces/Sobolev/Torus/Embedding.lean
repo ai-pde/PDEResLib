@@ -126,6 +126,21 @@ theorem nonneg_of_half_card_lt (hs : (Fintype.card d : ℝ) / 2 < s) : 0 ≤ s :
   have : (0 : ℝ) ≤ Fintype.card d := Nat.cast_nonneg _
   linarith
 
+/-- The Fourier series of `u` converges uniformly to `toC u`. -/
+theorem hasSum_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    HasSum (fun k => coeff u k • mFourier k) (toC hs u) :=
+  (summable_coeff_smul_mFourier hs u).hasSum
+
+/-- `toC u` is a continuous representative of `toL2 u ∈ L²(𝕋ᵈ)`. -/
+theorem toLp_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    ContinuousMap.toLp (E := ℂ) 2 volume ℂ (toC hs u) = toL2 (nonneg_of_half_card_lt hs) u := by
+  have h1 := (ContinuousMap.toLp (E := ℂ) 2 (volume : Measure (UnitAddTorus d)) ℂ).hasSum
+    (hasSum_toC hs u)
+  have h2 := hasSum_mFourier_series_L2 (toL2 (nonneg_of_half_card_lt hs) u)
+  simp only [mFourierCoeff_toL2] at h2
+  simp only [map_smul] at h1
+  exact h1.unique h2
+
 end TorusSobolev
 
 end PDEResLib

@@ -286,6 +286,16 @@ section Weak
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- Convergence in `Lᵖ` of multilinear-map-valued functions implies convergence in `Lᵖ` of their
+values at fixed vectors. -/
+theorem tendsto_eLpNorm_apply_sub {α : Type*} {m₀ : MeasurableSpace α} {ν : Measure α}
+    {p : ℝ≥0∞} {j : ℕ} {D : ℕ → α → E [×j]→L[ℝ] ℝ} {D₀ : α → E [×j]→L[ℝ] ℝ}
+    (m : Fin j → E) (h : Tendsto (fun n => eLpNorm (fun x => D n x - D₀ x) p ν) atTop (𝓝 0)) :
+    Tendsto (fun n => eLpNorm ((fun x => D n x m) - fun x => D₀ x m) p ν) atTop (𝓝 0) :=
+  tendsto_eLpNorm_zero_of_ae_le_mul (∏ i, ‖m i‖) (fun n => ae_of_all _ fun x => by
+    simpa [mul_comm] using (D n x - D₀ x).le_opNorm m) h
+
 end Weak
 
 end PDEResLib

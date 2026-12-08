@@ -46,6 +46,8 @@ open scoped ENNReal NNReal SchwartzMap InnerProductSpace Topology ContDiff
 
 noncomputable section
 
+set_option maxHeartbeats 800000
+
 namespace KineticTheory.Boltzmann.AMSY
 
 /-! ### The macroscopic part in weighted `L²` -/

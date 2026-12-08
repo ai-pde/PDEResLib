@@ -152,6 +152,19 @@ theorem HasWeakFTaylorSeriesUpTo.homogeneousWspENorm_eq (hs : Int.fract s ≠ 0)
   exact fracDiffENorm_congr_ae ((h.weakIteratedFDeriv_ae_eq le_rfl).mono fun x hx => by
     simp only [hx])
 
+omit [BorelSpace E] in
+/-- **Order `0 < s < 1`**: the seminorm is the Gagliardo seminorm `[f]_{W^{s,p}(Ω)}`, for every
+`f`. -/
+theorem homogeneousWspENorm_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) :
+    homogeneousWspENorm μ Ω p s f = fracDiffENorm μ Ω p s f := by
+  have h₀ : ⌊s⌋₊ = 0 := Nat.floor_eq_zero.2 hs.2
+  have h₁ : Int.fract s = s := Int.fract_eq_self.2 ⟨hs.1.le, hs.2⟩
+  rw [homogeneousWspENorm, if_neg (h₁.symm ▸ hs.1.ne'), h₀,
+    if_pos ⟨_, hasWeakFTaylorSeriesUpTo_zero_order f⟩, h₁]
+  refine fracDiffENorm_congr_norm fun x y => ?_
+  rw [weakIteratedFDeriv_zero_apply, weakIteratedFDeriv_zero_apply, ← toFrobenius_sub, ← map_sub,
+    norm_toFrobenius_continuousMultilinearCurryFin0_symm]
+
 /-! #### Seminorm properties -/
 
 /-- `homogeneousWspENorm μ Ω p s 0 = 0`. -/

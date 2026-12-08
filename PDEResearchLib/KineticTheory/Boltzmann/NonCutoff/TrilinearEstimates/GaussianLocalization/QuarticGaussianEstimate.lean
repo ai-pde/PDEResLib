@@ -465,8 +465,8 @@ theorem HasAngularTailBound.exists_lintegral_quartic_post_sub_sq_le
     have hp := (continuous_collisionPair (d := d)).measurable
     exact (measurable_swap.comp (measurable_fst.comp hp)).prodMk
       (measurable_swap.comp (measurable_snd.comp hp)))
-  have hswap : (∫⁻ x : Z, T x ∂R.collisionMeasure) =
-      ∫⁻ x : Z, F (collisionPair x) ∂R.collisionMeasure :=
+  have hswap : (∫⁻ x : Z, T x ∂ R.collisionMeasure) =
+      ∫⁻ x : Z, F (collisionPair x) ∂ R.collisionMeasure :=
     (lintegral_collisionPair_swap_labels R hk h.measurable_ang hF).symm
   refine (lintegral_mono (g := fun x => ENNReal.ofReal A * T x) ?_).trans ?_
   · intro x
@@ -586,8 +586,8 @@ theorem HasAngularTailBound.exists_lintegral_regularized_test_product_sub_sq_le
     have hp := (continuous_collisionPair (d := d)).measurable
     exact (measurable_swap.comp (measurable_snd.comp hp)).prodMk
       (measurable_swap.comp (measurable_fst.comp hp)))
-  have hswap : (∫⁻ x : Z, T x ∂R.collisionMeasure) =
-      ∫⁻ x : Z, F (collisionPair x) ∂R.collisionMeasure :=
+  have hswap : (∫⁻ x : Z, T x ∂ R.collisionMeasure) =
+      ∫⁻ x : Z, F (collisionPair x) ∂ R.collisionMeasure :=
     lintegral_collisionPair_reverse_eq R hk h.measurable_ang hF
   let J (x : Z) := ENNReal.ofReal (M x.1.2 ^ (2 * b) *
     (g (postVel x.1.1 x.1.2 x.2) - g x.1.1) ^ 2)

@@ -9,6 +9,9 @@ open scoped ENNReal NNReal SchwartzMap RealInnerProductSpace Topology
 
 noncomputable section
 
+set_option synthInstance.maxHeartbeats 160000
+set_option maxHeartbeats 800000
+
 namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff
@@ -110,7 +113,7 @@ private theorem exists_integrable_oddCommutatorIntegrand {K : CollisionKernel 3}
     simp only [Real.rpow_one]
   simpa only [hFe, G, H, toReal_enorm] using hi
 
-set_option maxHeartbeats 350000 in
+set_option maxHeartbeats 2400000 in
 /-- Extend the integrable first-difference contribution of (3.13) to the full
 spaces. The leading velocity input has the corrected (L^2_1) weight. -/
 theorem exists_odd_commutator_weighted_extension {K : CollisionKernel 3}
@@ -313,7 +316,9 @@ theorem tendsto_integral_cosineCollisionSquare_cutoff {K : CollisionKernel 3} {�
     let p := y.2.1
     let t := 1 - 2 * (‖p - v‖ / ‖v - w‖) ^ 2
     F w * (commutatorCosine k t * u p - u v) ^ 2
-  have hD (y : V × V) : D (y, y) = 0 := by simp [D, commutatorCosine]
+  have hD (y : V × V) : D (y, y) = 0 := by
+    simp only [D, sub_self, norm_zero, zero_div, zero_pow (by decide : 2 ≠ 0), mul_zero,
+      sub_zero, commutatorCosine, Real.arccos_one, Real.cos_zero, Real.one_rpow, one_mul]
   refine tendsto_integral_angularTruncation_of_collisionPair_eq hk hb hkin hγ hD ?_ hI
   intro x hx
   simp only [D, collisionPair, cosineCollisionSquare, angular_ratio_eq_of_ne x hx]

@@ -214,7 +214,7 @@ theorem exists_regularized_differenceEnergy_maxwellian_abs_le
   have hForward := JFA.collisionMeasure_ae_forward T hkT' hK.measurable_angular
     hK.forward_supported
   have hnear :
-      (∫⁻ x, Q x ∂R.collisionMeasure) ≤ C₀ *
+      (∫⁻ x, Q x ∂ R.collisionMeasure) ≤ C₀ *
         ∫⁻ x : Z, ENNReal.ofReal (bracket (v' x) ^ γ * U x.1.2 ^ 2 * Δ x)
           ∂T.collisionMeasure := by
     rw [lintegral_collisionMeasure_eq_of_kinetic_mul hkR hkT' hK.measurable_angular
@@ -238,7 +238,7 @@ theorem exists_regularized_differenceEnergy_maxwellian_abs_le
   have hs' := hsq hUm hiU G.continuous G.integrable hiG hFourier
   have hD₁ := hs'.trans (mul_le_mul' (mul_le_mul_right hM₁' D) hEG)
   have hD₂ := mul_le_mul' (mul_le_mul_right hWg A) hM₂'
-  change (∫⁻ x, Q x ∂R.collisionMeasure) ≤ _
+  change (∫⁻ x, Q x ∂ R.collisionMeasure) ≤ _
   refine (hnear.trans (mul_le_mul_right hstep C₀)).trans ?_
   refine (mul_le_mul_right (mul_le_mul_right (add_le_add hD₁ hD₂) 2) C₀).trans_eq ?_
   change C₀ * (2 * ((D * (M₁ * N) * (P * X)) + A * (E * X) * (M₂ * N))) =
@@ -288,7 +288,7 @@ theorem exists_far_differenceEnergy_maxwellian_abs_le
   have hWR := hW hkR hK.measurable_angular
   let ν : Measure Z := (volume.prod volume).prod (sphereMeasure 3)
   have hle : (∫⁻ x in Far, U x ∂K.collisionMeasure) ≤
-      ENNReal.ofReal A * ∫⁻ x, U x ∂R.collisionMeasure := by
+      ENNReal.ofReal A * ∫⁻ x, U x ∂ R.collisionMeasure := by
     rw [← hJ]
     change (∫⁻ x in Far, U x ∂ν.withDensity (W J)) ≤
       ENNReal.ofReal A * ∫⁻ x, U x ∂ν.withDensity (W R)

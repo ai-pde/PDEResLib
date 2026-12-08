@@ -59,7 +59,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser()
     ap.add_argument('plan', nargs='?', default=os.path.join(here, '..', 'LAYOUT-PLAN.tsv'))
-    ap.add_argument('--root', default=os.path.normpath(os.path.join(here, *['..'] * 5)))
+    ap.add_argument('--root', default=os.path.normpath(os.path.join(here, *['..'] * (len(SUB.split('/')) + 2))))
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('-v', '--verbose', action='store_true', help='list edited files')
     a = ap.parse_args()

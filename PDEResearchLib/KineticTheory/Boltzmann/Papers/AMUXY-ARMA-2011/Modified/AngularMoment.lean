@@ -277,7 +277,7 @@ theorem exists_lintegral_angular_gaussian_test_le
     J.measurable_B_comp hkJ hbJ (by fun_prop) (by fun_prop)
   have hmove : (∫⁻ x : Z, ENNReal.ofReal (b x *
       Real.exp (-(a * ‖if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2‖ ^ 2)) *
-      |f x.1.2| * g x.1.1 ^ 2) ∂R.collisionMeasure) =
+      |f x.1.2| * g x.1.1 ^ 2) ∂ R.collisionMeasure) =
         ∫⁻ x : Z, F (collisionPair x) ∂J.collisionMeasure := by
     have hLeft : Measurable (fun x : Z => ENNReal.ofReal
         (b x * Real.exp (-(a * ‖if o then postVelStar x.1.1 x.1.2 x.2 else x.1.2‖ ^ 2)) *

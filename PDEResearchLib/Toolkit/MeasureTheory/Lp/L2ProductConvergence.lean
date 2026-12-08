@@ -46,6 +46,27 @@ theorem integral_norm_sq_eq_sq_toReal_eLpNorm_two {f : α → E} (hf : MemLp f 2
     ∫ x, ‖f x‖ ^ 2 ∂μ = (eLpNorm f 2 μ).toReal ^ 2 :=
   _root_.Library.L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two hf
 
+/-- If `∫ ‖F i‖² → 0` and the `F i` are eventually in `L²`, then `‖F i‖_{L²} → 0`. -/
+theorem tendsto_eLpNorm_two_of_tendsto_integral_norm_sq {ι : Type*} {l : Filter ι}
+    {F : ι → α → E} (hF : ∀ᶠ i in l, MemLp (F i) 2 μ)
+    (h : Tendsto (fun i => ∫ x, ‖F i x‖ ^ 2 ∂μ) l (𝓝 0)) :
+    Tendsto (fun i => eLpNorm (F i) 2 μ) l (𝓝 0) := by
+  have h1 : Tendsto (fun i => ENNReal.ofReal (Real.sqrt (∫ x, ‖F i x‖ ^ 2 ∂μ))) l (𝓝 0) := by
+    have hs : Tendsto (fun i => Real.sqrt (∫ x, ‖F i x‖ ^ 2 ∂μ)) l (𝓝 0) := by
+      simpa using h.sqrt
+    simpa using ENNReal.tendsto_ofReal hs
+  refine h1.congr' ?_
+  filter_upwards [hF] with i hi
+  rw [← toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hi, ENNReal.ofReal_toReal hi.eLpNorm_ne_top]
+
+/-- Real version: if `∫ (F i)² → 0` and the `F i` are eventually in `L²`, then `‖F i‖_{L²} → 0`. -/
+theorem tendsto_eLpNorm_two_of_tendsto_integral_sq {ι : Type*} {l : Filter ι}
+    {F : ι → α → ℝ} (hF : ∀ᶠ i in l, MemLp (F i) 2 μ)
+    (h : Tendsto (fun i => ∫ x, F i x ^ 2 ∂μ) l (𝓝 0)) :
+    Tendsto (fun i => eLpNorm (F i) 2 μ) l (𝓝 0) := by
+  refine tendsto_eLpNorm_two_of_tendsto_integral_norm_sq hF ?_
+  simpa [Real.norm_eq_abs, sq_abs] using h
+
 /-- `‖f n‖_{L²} → ‖f‖_{L²}` (real values) when `f n → f` in `L²`. -/
 theorem tendsto_toReal_eLpNorm_two {f : ℕ → α → E} {f₀ : α → E}
     (hf : ∀ n, MemLp (f n) 2 μ) (hf₀ : MemLp f₀ 2 μ)

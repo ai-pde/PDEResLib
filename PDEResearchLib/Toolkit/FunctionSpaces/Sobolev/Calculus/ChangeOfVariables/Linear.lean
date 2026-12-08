@@ -314,6 +314,14 @@ theorem eLpNorm_comp_add_right (h : E → F) (p : ℝ≥0∞) (s : Set E) :
 
 variable [CompleteSpace F] {Ω : Opens E} {f g : E → F} {v : E}
 
+/-- **Weak derivatives under translations**: if `g` is a weak derivative of `f` along `v` on `Ω`,
+then `g (· + a)` is a weak derivative of `f (· + a)` along `v` on `Ω - a`. -/
+theorem HasWeakLineDeriv.comp_add_right (h : HasWeakLineDeriv μ Ω f v g) :
+    HasWeakLineDeriv μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) (fun x => f (x + a))
+      v (fun x => g (x + a)) :=
+  h.comp_homeomorph_of_map_eq (Homeomorph.addRight a) (map_addRight_eq a)
+    (hasFDerivAt_addRight a) (contDiff_addRight_symm a)
+
 /-- **Weak differentials under translations**: `D (f (· + a)) = (Df) (· + a)`. -/
 theorem HasWeakFDeriv.comp_add_right {Df : E → E →L[ℝ] F} (h : HasWeakFDeriv μ Ω f Df) :
     HasWeakFDeriv μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) (fun x => f (x + a))

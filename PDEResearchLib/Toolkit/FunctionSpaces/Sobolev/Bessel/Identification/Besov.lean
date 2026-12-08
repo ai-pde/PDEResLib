@@ -213,6 +213,14 @@ theorem besovNorm_sq_eq_lintegral (s : ℝ) (u : BesselPotentialSpace E ℂ t 2)
 
 /-! ### The norm equivalence -/
 
+/-- `‖u‖²_{H^s} = ∫ (1 + ‖ξ‖²)^s ‖𝓕(u)(ξ)‖² dξ` with the `L²` Fourier transform of the `L²`
+function `u`, `s ≥ 0` (any complex Hilbert space `F` of values). -/
+theorem enorm_sq_eq_lintegral_fourier_toL2 {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] [CompleteSpace F] (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
+    ‖u‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) *
+      ‖(𝓕 (toL2 F hs u) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
+  enorm_sq_eq_lintegral_of_ae_eq u (coeFn_fourier_toL2 hs u).symm
+
 /-- **`H^s ⊂ B^s_{2,2}`**, every `s ∈ ℝ`:
 `‖u‖_{B^s_{2,2}} ≤ (3 max(4ˢ, 5^{−s}) (2 M_χ)²)^{1/2} ‖u‖_{H^s}`. -/
 theorem besovNorm_le_ofReal_mul_norm (u : BesselPotentialSpace E ℂ s 2) :

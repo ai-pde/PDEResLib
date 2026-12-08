@@ -209,6 +209,14 @@ section Pieces
 
 variable {α ε : Type*} [MeasurableSpace α] [NormedAddCommGroup ε]
 
+/-- `‖f‖_{Lᵖ(ν)} ≤ ν(K)^{1/p} C` when `‖f‖ ≤ C` a.e. and `f = 0` outside `K` (any set). -/
+theorem eLpNorm_le_of_norm_le_of_support_subset {ν : Measure α} {f : α → ε} {K : Set α}
+    (hK : support f ⊆ K) {C : ℝ} (hC : ∀ᵐ x ∂ν, ‖f x‖ ≤ C) (p : ℝ≥0∞) :
+    eLpNorm f p ν ≤ ν K ^ p.toReal⁻¹ * ENNReal.ofReal C := by
+  rw [← eLpNorm_restrict_eq_of_support_subset hK]
+  refine (eLpNorm_le_of_ae_bound (ae_restrict_of_ae hC)).trans_eq ?_
+  rw [Measure.restrict_apply_univ]
+
 /-- **Superadditivity of `‖f‖ᵖ` over pieces**: for finitely many a.e.-disjoint null-measurable
 `S i ⊆ T` and `0 < p < ∞`, `∑ᵢ ‖f‖_{Lᵖ(S i)}ᵖ ≤ ‖f‖_{Lᵖ(T)}ᵖ`. -/
 theorem sum_eLpNorm_rpow_restrict_le (ν : Measure α) {ι : Type*} [Fintype ι] {S : ι → Set α}

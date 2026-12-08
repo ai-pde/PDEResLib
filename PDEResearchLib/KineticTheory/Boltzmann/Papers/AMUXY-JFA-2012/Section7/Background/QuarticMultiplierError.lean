@@ -157,7 +157,7 @@ private theorem AMUXY.JFA.lintegral_regularized_quarticProduct_eq {K : Collision
     let k (l : ℝ) := l ^ γ / bracket l ^ γ
     (∫⁻ x : Z, ‖m x * Δ x * U x‖ₑ ∂K.collisionMeasure) =
       ∫⁻ x : Z, ENNReal.ofReal (m x) *
-        (‖Δ x‖ₑ * ‖k ‖x.1.1 - x.1.2‖ * U x‖ₑ) ∂R.collisionMeasure := by
+        (‖Δ x‖ₑ * ‖k ‖x.1.1 - x.1.2‖ * U x‖ₑ) ∂ R.collisionMeasure := by
   intro R k
   have hkR : Measurable R.kin := by
     change Measurable (fun l : ℝ => (1 + l ^ 2) ^ (γ / 2))
@@ -268,7 +268,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_quarticPartnerMultiplier_error_le
   have hsquare (v : ℝ) : ‖v‖ₑ ^ (2 : ℝ) = ENNReal.ofReal (v ^ 2) := by
     rw [ENNReal.rpow_two, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       Real.norm_eq_abs, sq_abs]
-  have hF₂ : (∫⁻ x : Z, w x * F x ^ (2 : ℝ) ∂R.collisionMeasure) ≤
+  have hF₂ : (∫⁻ x : Z, w x * F x ^ (2 : ℝ) ∂ R.collisionMeasure) ≤
       C * globalInputSquare K (γ + 2 * s) f g := by
     have hf (x : Z) : w x * F x ^ (2 : ℝ) = ENNReal.ofReal (m x.1.2 * Δ (collisionPair x) ^ 2) := by
       simp only [w, F, hsquare]
@@ -282,7 +282,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_quarticPartnerMultiplier_error_le
     simp only [stdMaxwellian_def]
     fun_prop
   let T' (x : Z) := T ((collisionPair x).1.swap, (collisionPair x).2.swap)
-  have hG₂ : (∫⁻ x : Z, w x * G x ^ (2 : ℝ) ∂R.collisionMeasure) ≤ Z₀ * nonIsotropicEnergy K u := by
+  have hG₂ : (∫⁻ x : Z, w x * G x ^ (2 : ℝ) ∂ R.collisionMeasure) ≤ Z₀ * nonIsotropicEnergy K u := by
     refine (lintegral_mono (g := fun x => ENNReal.ofReal (W * D₀ ^ 2) * T' x) fun x => ?_).trans ?_
     · exact quarticPartnerMultiplier_pointwise_le (b := b) η u hW hQuartic hη x
     · rw [lintegral_scaled_collisionPair_swap_eq hkR hK.measurable_angular T hT]

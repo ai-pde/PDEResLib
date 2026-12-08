@@ -65,12 +65,12 @@ private theorem exists_norm_iteratedFDeriv_bracket_order {E : Type*}
         (mul_le_mul_of_nonneg_right (le_max_left _ _) (bracket_rpow_pos y _).le)
     obtain rfl : i = k + 1 := le_antisymm hi hik
     have hG : ContDiffAt ℝ k (fun y : E => bracket y ^ (p - 2) • innerSL ℝ y) y :=
-      ((contDiff_bracket_rpow (p - 2)).smul (innerSL ℝ).contDiff).contDiffAt.of_le
+      ((contDiff_bracket_rpow (E := E) (p - 2)).smul (innerSL ℝ (E := E)).contDiff).contDiffAt.of_le
         (by exact_mod_cast le_top)
     rw [← norm_iteratedFDeriv_fderiv, fderiv_bracket_rpow_eq,
       iteratedFDeriv_const_smul_apply' hG, norm_smul, Real.norm_eq_abs]
     have hb := norm_iteratedFDeriv_smul_le (contDiff_bracket_rpow (E := E) (p - 2))
-      ((innerSL ℝ).contDiff (E := E)) y (n := k) (by exact_mod_cast le_top)
+      ((innerSL ℝ (E := E)).contDiff) y (n := k) (by exact_mod_cast le_top)
     have hsum : ∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) *
         ‖iteratedFDeriv ℝ i (fun y => bracket y ^ (p - 2)) y‖ *
         ‖iteratedFDeriv ℝ (k - i) (fun y : E => innerSL ℝ y) y‖ ≤

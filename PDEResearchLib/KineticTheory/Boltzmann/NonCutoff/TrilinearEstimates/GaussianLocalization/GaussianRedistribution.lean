@@ -386,9 +386,9 @@ theorem gaussianWeightedTestEnergy_regularizedKineticRatio_le
     (hkin : ∀ r > 0, K.kin r = r ^ γ) {h : Vel d → ℝ} (hh : Measurable h) :
     let R := K.redistributedTestPower γ
     let J₁ := ∫⁻ x : Z, ENNReal.ofReal (Real.sqrt (M x.1.2) *
-      (h (postVel x.1.1 x.1.2 x.2) - h x.1.1) ^ 2) ∂R.collisionMeasure
+      (h (postVel x.1.1 x.1.2 x.2) - h x.1.1) ^ 2) ∂ R.collisionMeasure
     let J₂ := ∫⁻ x : Z, ENNReal.ofReal (h x.1.2 ^ 2 *
-      (q₄ (postVel x.1.1 x.1.2 x.2) - q₄ x.1.1) ^ 2) ∂R.collisionMeasure
+      (q₄ (postVel x.1.1 x.1.2 x.2) - q₄ x.1.1) ^ 2) ∂ R.collisionMeasure
     gaussianWeightedTestEnergy K (regularizedKineticRatio γ) h ≤ 2 * J₁ + 3 * J₂ := by
   let R := K.redistributedTestPower γ
   let F (p : P × P) := ENNReal.ofReal (quarterMaxwellianTestDifference h p ^ 2 +
@@ -431,9 +431,9 @@ theorem gaussianWeightedTestEnergy_regularizedKineticRatio_le
   have h2A : Measurable fun x : Z => 2 * A (collisionPair x) := measurable_const.mul hAc
   rw [lintegral_add_left h2A, lintegral_const_mul _ hAc, lintegral_const_mul _ hBc]
   have hAswap :
-      (∫⁻ x : Z, A (collisionPair x) ∂R.collisionMeasure) =
-        ∫⁻ x : Z, A (collisionPair x).swap ∂R.collisionMeasure := by
-    change _ = ∫⁻ x : Z, A ((Prod.swap ∘ collisionPair) x) ∂R.collisionMeasure
+      (∫⁻ x : Z, A (collisionPair x) ∂ R.collisionMeasure) =
+        ∫⁻ x : Z, A (collisionPair x).swap ∂ R.collisionMeasure := by
+    change _ = ∫⁻ x : Z, A ((Prod.swap ∘ collisionPair) x) ∂ R.collisionMeasure
     rw [← lintegral_map hA (measurable_swap.comp continuous_collisionPair.measurable),
       ← map_collisionPair_eq R hR hb, lintegral_map hA continuous_collisionPair.measurable]
   rw [hAswap, lintegral_collisionPair_swap_labels R hR hb hB]

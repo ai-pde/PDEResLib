@@ -177,6 +177,51 @@ end Mollification
 
 section Smooth
 
+/-- **`C¹` functions**: for `1 ≤ p < ∞` and `0 < s < 1` there is a constant `C < ∞` such that
+`[g]_{W^{s,p}(E)} ≤ C (‖g‖_{Lᵖ} + ‖Dg‖_{Lᵖ})` for every `C¹` function `g : E → G` (by the
+translation form, `‖g(· + h) - g‖_{Lᵖ} ≤ min(‖h‖ ‖Dg‖_{Lᵖ}, 2 ‖g‖_{Lᵖ})`). -/
+theorem exists_fracDiffENorm_le_of_contDiff (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs₀ : 0 < s)
+    (hs₁ : s < 1) : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ g : E → G, ContDiff ℝ 1 g →
+      fracDiffENorm μ univ p s g ≤ C * (eLpNorm g p μ + eLpNorm (fderiv ℝ g) p μ) := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
+  set k : E → ℝ≥0∞ := fun h => ENNReal.ofReal (min (1 * ‖h‖) 2) ^ p.toReal /
+    ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
+  have hkm : Measurable k :=
+    (ENNReal.measurable_ofReal.comp ((measurable_const.mul measurable_norm).min
+      measurable_const)).pow_const _ |>.div (measurable_enorm.pow_const _)
+  set K := ∫⁻ h, k h ∂μ
+  have hK : K ≠ ⊤ := (lintegral_min_rpow_div_lt_top μ hs₀ hs₁ hq zero_le_one zero_le_two).ne
+  refine ⟨K ^ (1 / p.toReal), ENNReal.rpow_ne_top_of_nonneg (by positivity) hK, fun g hg => ?_⟩
+  set N := eLpNorm g p μ + eLpNorm (fderiv ℝ g) p μ
+  have hgm : AEStronglyMeasurable g μ := hg.continuous.aestronglyMeasurable
+  have htr : ∀ h : E, eLpNorm (fun x => g (x + h) - g x) p μ ≤
+      N * ENNReal.ofReal (min (1 * ‖h‖) 2) := by
+    intro h
+    rw [one_mul]
+    rcases le_total ‖h‖ 2 with hh | hh
+    · rw [min_eq_left hh, ofReal_norm, mul_comm]
+      have := eLpNorm_sub_comp_add_le_of_contDiffOn (μ := μ) isOpen_univ hg.contDiffOn
+        (A := univ) (h := h) (fun _ _ _ _ => mem_univ _) hp hp'
+      rw [Measure.restrict_univ] at this
+      exact this.trans (by gcongr; exact le_add_self)
+    · have htr : eLpNorm (g ∘ fun x => x + h) p μ = eLpNorm g p μ :=
+        eLpNorm_comp_measurePreserving hgm (measurePreserving_add_right μ h)
+      rw [min_eq_right hh, ENNReal.ofReal_ofNat, mul_two]
+      refine (eLpNorm_sub_le (hgm.comp_measurePreserving (measurePreserving_add_right μ h)) hgm
+        hp).trans ?_
+      rw [htr]
+      gcongr <;> exact le_self_add
+  rw [← ENNReal.rpow_le_rpow_iff hq, ENNReal.mul_rpow_of_nonneg _ _ hq.le, ← ENNReal.rpow_mul,
+    one_div_mul_cancel hq.ne', ENNReal.rpow_one,
+    fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hgm]
+  calc _ ≤ ∫⁻ h, N ^ p.toReal * k h ∂μ := lintegral_mono fun h => ?_
+    _ = K * N ^ p.toReal := by rw [lintegral_const_mul _ hkm, mul_comm]
+  simp only [k]
+  rw [← mul_div_assoc, ← ENNReal.mul_rpow_of_nonneg _ _ hq.le]
+  gcongr
+  exact htr h
+
 end Smooth
 
 /-! ### Cutting off at infinity -/

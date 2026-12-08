@@ -74,11 +74,11 @@ theorem exists_lintegral_muKappa_weight_increment_sq_le
     rw [neg_le_neg_iff]
     exact (mul_le_mul_of_nonneg_left (by linarith) hT.le).trans
       (mul_le_mul_of_nonneg_right h (by positivity))
-  have hAfter : (∫⁻ z : Z, F z ∂R.collisionMeasure) ≤
+  have hAfter : (∫⁻ z : Z, F z ∂ R.collisionMeasure) ≤
       A * eLpNorm f 2 volume * weightedVelocityEnergy γ (fun v => W v * g v) := by
     rw [← hEnergy]
     exact hbound'
-  have hae : ∀ᵐ z : Z ∂R.collisionMeasure,
+  have hae : ∀ᵐ z : Z ∂ R.collisionMeasure,
       ENNReal.ofReal (muKappa ρ κ t (U z) *
         (W (postVel z.1.1 z.1.2 z.2) - W z.1.1) ^ 2 * |f z.1.2| * g z.1.1 ^ 2) ≤
           ENNReal.ofReal L * F z := by

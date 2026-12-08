@@ -143,6 +143,28 @@ def ofPeriodic (f : EuclideanSpace ℝ (Fin n) → ℂ) (hf : ContDiff ℝ ∞ f
     coeff (ofPeriodic f hf hp s) k = mFourierCoeff (torusOf f hf.continuous hp) k :=
   coeff_ofCoeff _ _ k
 
+/-- `ofPeriodic f` is represented by `f` in `L²(𝕋ⁿ)`. -/
+theorem toL2_ofPeriodic (f : EuclideanSpace ℝ (Fin n) → ℂ) (hf : ContDiff ℝ ∞ f)
+    (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x) {s : ℝ} (hs : 0 ≤ s) :
+    toL2 hs (ofPeriodic f hf hp s) =
+      ContinuousMap.toLp (E := ℂ) 2 volume ℂ (torusOf f hf.continuous hp) := by
+  apply mFourierBasis.repr.injective
+  ext k
+  rw [mFourierBasis_repr, mFourierBasis_repr, mFourierCoeff_toL2, coeff_ofPeriodic,
+    mFourierCoeff_toLp]
+
+/-- `ofPeriodic f` is represented by `f` in `C(𝕋ⁿ)`. -/
+theorem toC_ofPeriodic (f : EuclideanSpace ℝ (Fin n) → ℂ) (hf : ContDiff ℝ ∞ f)
+    (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x) {s : ℝ}
+    (hs : (Fintype.card (Fin n) : ℝ) / 2 < s) :
+    toC hs (ofPeriodic f hf hp s) = torusOf f hf.continuous hp := by
+  haveI : (volume : Measure UnitAddCircle).IsAddHaarMeasure :=
+    inferInstanceAs (AddCircle.haarAddCircle.IsAddHaarMeasure)
+  haveI : (volume : Measure (UnitAddTorus (Fin n))).IsOpenPosMeasure :=
+    inferInstanceAs ((Measure.pi fun _ => (volume : Measure UnitAddCircle)).IsOpenPosMeasure)
+  apply ContinuousMap.toLp_injective (p := 2) (μ := volume) (E := ℂ) (𝕜 := ℂ)
+  rw [toLp_toC, toL2_ofPeriodic]
+
 end TorusSobolev
 
 end PDEResLib

@@ -351,6 +351,11 @@ theorem enorm_sq_ofMemSobolev_of_integrable {g : E → F} (hg : Integrable g)
       ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 g ξ‖ₑ ^ 2 :=
   enorm_sq_eq_lintegral_of_ae_eq _ (coeFn_fourierRep_ofMemSobolev_of_integrable hg h)
 
+/-- `𝓕(toL2 hs u) = fourierRep u` almost everywhere, for `s ≥ 0`. -/
+theorem coeFn_fourier_toL2 (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
+    ((𝓕 (toL2 F hs u) : Lp F 2 (volume : Measure E)) : E → F) =ᵐ[volume] fourierRep u :=
+  (fourierRep_ae_eq_fourier_lp u (coe_toL2 hs u).symm).symm
+
 end FourierChar
 
 end BesselPotentialSpace

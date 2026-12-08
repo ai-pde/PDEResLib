@@ -454,6 +454,29 @@ theorem lintegral_enorm_fourier_sq [InnerProductSpace ℝ E] [FiniteDimensional 
   rw [lintegral_enorm_sq_eq_enorm_sq, lintegral_enorm_sq_eq_enorm_sq]
   exact congrArg (· ^ 2) ((Lp.fourierTransformₗᵢ E F).enorm_map u)
 
+omit [InnerProductSpace ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `‖2πi t‖² = (2πt)²`. -/
+theorem enorm_fourierSymbol_sq (t : ℝ) :
+    ‖(2 * π * Complex.I * t : ℂ)‖ₑ ^ 2 = ENNReal.ofReal ((2 * π * t) ^ 2) := by
+  rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
+  congr 1
+  rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
+    Complex.norm_two, Real.norm_of_nonneg Real.pi_pos.le, mul_one, Real.norm_eq_abs, mul_pow,
+    sq_abs]
+  ring
+
+/-- **The `L²` norm of a weak derivative on the Fourier side**: if `g` is a weak derivative of
+`f ∈ L²(E; F)` along `v`, then `∫ ‖g‖² = ∫ (2π⟪ξ, v⟫)² ‖𝓕f(ξ)‖² dξ`. -/
+theorem HasWeakLineDeriv.lintegral_enorm_sq_eq {f g : E → F}
+    (h : HasWeakLineDeriv volume ⊤ f v g) (hf : MemLp f 2) (hg : MemLp g 2) :
+    ∫⁻ x, ‖g x‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, v⟫) ^ 2) *
+      ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
+  have h1 : ∫⁻ x, ‖g x‖ₑ ^ 2 = ∫⁻ x, ‖hg.toLp g x‖ₑ ^ 2 :=
+    lintegral_congr_ae (hg.coeFn_toLp.mono fun x hx => by simp only [hx])
+  rw [h1, ← lintegral_enorm_fourier_sq]
+  refine lintegral_congr_ae (((hasWeakLineDeriv_iff_fourier hf hg).1 h).mono fun ξ hξ => ?_)
+  simp only [hξ, enorm_smul, mul_pow, enorm_fourierSymbol_sq]
+
 end Fourier
 
 end PDEResLib

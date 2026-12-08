@@ -480,7 +480,7 @@ theorem exists_lintegral_muKappa_bracket_increment_mul_le
       simp only [v', u', postVel, postVelStar] <;> fun_prop
   have hForward := JFA.collisionMeasure_ae_forward R hk hR.measurable_angular
     hR.forward_supported
-  have hae : ∀ᵐ x : Z ∂R.collisionMeasure,
+  have hae : ∀ᵐ x : Z ∂ R.collisionMeasure,
       ‖(muKappa ρ κ t (u' x) - muKappa ρ κ t x.1.2) *
         (bracket (v' x) ^ β - bracket x.1.1 ^ β) * f x.1.2 * g x.1.1 * h (v' x)‖ₑ ≤
       ENNReal.ofReal A * (F false x + F true x) := by
@@ -501,9 +501,9 @@ theorem exists_lintegral_muKappa_bracket_increment_mul_le
     ring
   change (∫⁻ x : Z, ‖(muKappa ρ κ t (u' x) - muKappa ρ κ t x.1.2) *
     (bracket (v' x) ^ β - bracket x.1.1 ^ β) * f x.1.2 * g x.1.1 * h (v' x)‖ₑ
-    ∂R.collisionMeasure) ≤ _
+    ∂ R.collisionMeasure) ≤ _
   refine (lintegral_mono_ae hae).trans ?_
-  change (∫⁻ x, ENNReal.ofReal A * (F false + F true) x ∂R.collisionMeasure) ≤ _
+  change (∫⁻ x, ENNReal.ofReal A * (F false + F true) x ∂ R.collisionMeasure) ≤ _
   rw [lintegral_const_mul _ ((hF false).add (hF true))]
   simp only [Pi.add_apply]
   rw [lintegral_add_left (hF false)]
@@ -517,7 +517,7 @@ theorem exists_lintegral_muKappa_bracket_increment_mul_le
       ← mul_assoc, ← Real.rpow_add (bracket_pos _)]
     congr 3
     ring
-  have hF' (o : Bool) : (∫⁻ x, F o x ∂R.collisionMeasure) ≤
+  have hF' (o : Bool) : (∫⁻ x, F o x ∂ R.collisionMeasure) ≤
       B * eLpNorm f 2 (volume : Measure V) *
         (weightedVelocityEnergy (γ + 2 * s + 2 * β) g) ^ (1 / 2 : ℝ) *
         (weightedVelocityEnergy (γ + 2 * s) h) ^ (1 / 2 : ℝ) := by
