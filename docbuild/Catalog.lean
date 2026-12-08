@@ -697,7 +697,6 @@ import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.Reflection
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.WeakDerivative
 import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.ArzelaAscoliLocallyUniform
 import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.Coercivity
-import PDEResLib.Toolkit.FunctionalAnalysis.Contrib.B125.Ref.Background_FunctionalAnalysis_ArzelaAscoliLocallyUniform
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.DuBoisReymond1D
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TaylorSubtractedExtension
@@ -3513,8 +3512,6 @@ run_cmd exportAPI #[
   `PDEResLib.hasWeakLineDeriv_ι_iff_C1,
   `ArzelaAscoliSeq.exists_subseq_tendstoLocallyUniformlyOn_of_locally_lipschitz,
   `PDEResLib.exists_mul_norm_sq_le_of_compact_error_of_homogeneous,
-  `GraduateBatchB125.Library.ArzelaAscoliSeq.exists_subseq_tendstoLocallyUniformlyOn,
-  `GraduateBatchB125.Library.ArzelaAscoliSeq.exists_subseq_tendstoLocallyUniformlyOn_of_locally_lipschitz,
   `DuBoisReymond.eq_const_of_integral_mul_deriv_eq_zero,
   `PDEResLib.SmoothTestFunctionDensity.abs_normed_convolution_le,
   `PDEResLib.SmoothTestFunctionDensity.exists_smooth_approx_of_contDiff_one,
