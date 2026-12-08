@@ -1,8 +1,0 @@
-import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.RieszSchauder
-import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.Closed
-import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.RieszProjection
-import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.ClosedRiesz
-import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.AnalyticFredholm
-import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.Enlargement
-import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.QuasiCompact
-import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.RelativeCompact

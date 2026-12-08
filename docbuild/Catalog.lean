@@ -1,5 +1,5 @@
 import Lean
-import PDEResearchLib.EllipticRegularity.Iteration
+import PDEResLib.EllipticRegularity.Iteration
 
 open Lean Elab Command in
 /-- Export selected declarations using the same environment that elaborates their names. -/
@@ -9,15 +9,15 @@ private def exportAPI (names : Array Name) : CommandElabM Unit := liftTermElabM 
   for name in names do
     if names.count name > 1 then throwError "duplicate API entry: {name}"
     let some mod ← findModuleOf? name | throwError "missing defining module for {name}"
-    unless Name.isPrefixOf `PDEResearchLib mod do
-      throwError "{name} belongs to {mod}; choose a PDEResearchLib declaration"
+    unless Name.isPrefixOf `PDEResLib mod do
+      throwError "{name} belongs to {mod}; choose a PDEResLib declaration"
     let some doc ← findDocString? env name | throwError "{name} needs a declaration docstring"
     let signature ← PrettyPrinter.ppSignature name
     let info ← getConstInfo name
     let used := info.getUsedConstantsAsSet
     let externalNames := info.type.getUsedConstants.filter fun n => Id.run do
       let some i := env.getModuleIdxFor? n | return false
-      return !(Name.isPrefixOf `PDEResearchLib env.allImportedModuleNames[i.toNat]!)
+      return !(Name.isPrefixOf `PDEResLib env.allImportedModuleNames[i.toNat]!)
     entries := entries.push <| Json.mkObj [
       ("name", toJson name), ("module", toJson mod), ("doc", toJson doc),
       ("signature", toJson (signature.fmt.pretty 90)),

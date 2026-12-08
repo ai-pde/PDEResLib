@@ -5,7 +5,7 @@ import PDEBlueprint.Statements
 
 open Verso.Genre Verso.Genre.Manual Informal
 
-#doc (Manual) "PDEResearchLib blueprint" =>
+#doc (Manual) "PDEResLib blueprint" =>
 
 # De Giorgi iteration
 

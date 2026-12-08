@@ -40,7 +40,7 @@ index ed6a9c7..4c781c8 100644
        | .ok refs => pure refs
    -- Add `references` pseudo-module to hierarchy only when bibliography data exists
 -  let allModules := if refs.isEmpty then existingModules else existingModules.push `references
-+  let allModules := existingModules.filter (·.getRoot == `PDEResearchLib)
++  let allModules := existingModules.filter (·.getRoot == `PDEResLib)
    let hierarchy := Hierarchy.fromArray allModules
    let baseConfig : SiteBaseContext := {
      buildDir := buildDir

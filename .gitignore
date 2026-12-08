@@ -9,19 +9,19 @@
 /docbuild/blueprint/_out/
 /docbuild/blueprint/PDEBlueprint/Generated.lean
 
-/PDEResearchLib/KineticTheory/Design-Note/
-/PDEResearchLib/README.md
+/PDEResLib/KineticTheory/Design-Note/
+/PDEResLib/README.md
 
-/PDEResearchLib/EllipticRegularity/Kinetic/README.md
-/PDEResearchLib/KineticTheory/Landau/Implosion/README.md
-/PDEResearchLib/KineticTheory/Implosion/README.md
-/PDEResearchLib/Toolkit/FunctionalAnalysis/Semigroup/README.md
-/PDEResearchLib/Toolkit/FunctionalAnalysis/SpectralTheory/README.md
-/PDEResearchLib/Toolkit/HarmonicAnalysis/Multipliers/Mikhlin/README.md
-/PDEResearchLib/Toolkit/OptimalTransport/README.md
-/PDEResearchLib/HyperbolicEquations/README.md
-/PDEResearchLib/FluidEquations/NavierStokes/Compressible/README.md
-/PDEResearchLib/Toolkit/PDE/WeakSolutions/README.md
-/PDEResearchLib/Toolkit/PDE/Continuation/README.md
-/PDEResearchLib/Toolkit/FunctionSpaces/Besov/Paraproduct/README.md
-/PDEResearchLib/KineticTheory/README.md
+/PDEResLib/EllipticRegularity/Kinetic/README.md
+/PDEResLib/KineticTheory/Landau/Implosion/README.md
+/PDEResLib/KineticTheory/Implosion/README.md
+/PDEResLib/Toolkit/FunctionalAnalysis/Semigroup/README.md
+/PDEResLib/Toolkit/FunctionalAnalysis/SpectralTheory/README.md
+/PDEResLib/Toolkit/HarmonicAnalysis/Multipliers/Mikhlin/README.md
+/PDEResLib/Toolkit/OptimalTransport/README.md
+/PDEResLib/HyperbolicEquations/README.md
+/PDEResLib/FluidEquations/NavierStokes/Compressible/README.md
+/PDEResLib/Toolkit/PDE/WeakSolutions/README.md
+/PDEResLib/Toolkit/PDE/Continuation/README.md
+/PDEResLib/Toolkit/FunctionSpaces/Besov/Paraproduct/README.md
+/PDEResLib/KineticTheory/README.md

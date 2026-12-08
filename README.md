@@ -1,6 +1,6 @@
-# PDEResearchLib
+# PDEResLib
 
-Standalone Lean library for PDE research. See the [library guide](PDEResearchLib/README.md) for build and import instructions.
+Standalone Lean library for PDE research. See the [library guide](PDEResLib/README.md) for build and import instructions.
 
 Build the [curated API and mathematical blueprint](docs/README.md) with `./scripts/docs build`. The blueprint is available in HTML and PDF.
 

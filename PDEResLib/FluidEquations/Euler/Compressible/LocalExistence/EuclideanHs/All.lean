@@ -1,0 +1,6 @@
+import PDEResLib.FluidEquations.Euler.Compressible.LocalExistence.EuclideanHs.Coefficients
+import PDEResLib.FluidEquations.Euler.Compressible.LocalExistence.EuclideanHs.SoundSpeed
+import PDEResLib.FluidEquations.Euler.Compressible.LocalExistence.EuclideanHs.LocalWellPosed
+import PDEResLib.FluidEquations.Euler.Compressible.LocalExistence.EuclideanHs.FluidVariables
+import PDEResLib.FluidEquations.Euler.Compressible.LocalExistence.EuclideanHs.Maximal
+import PDEResLib.FluidEquations.Euler.Compressible.LocalExistence.EuclideanHs.BKM

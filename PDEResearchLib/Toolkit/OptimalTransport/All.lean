@@ -1,8 +1,0 @@
-import PDEResearchLib.Toolkit.OptimalTransport.Basic
-import PDEResearchLib.Toolkit.OptimalTransport.Existence
-import PDEResearchLib.Toolkit.OptimalTransport.Wasserstein
-import PDEResearchLib.Toolkit.OptimalTransport.CyclicalMonotone
-import PDEResearchLib.Toolkit.OptimalTransport.Rockafellar
-import PDEResearchLib.Toolkit.OptimalTransport.Brenier
-import PDEResearchLib.Toolkit.OptimalTransport.CConcave
-import PDEResearchLib.Toolkit.OptimalTransport.Duality

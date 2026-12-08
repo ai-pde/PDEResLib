@@ -1,0 +1,6 @@
+import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.BlockFourier
+import PDEResLib.Toolkit.MeasureTheory.Kernels.MixedKernelL2Bound
+import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
+open MeasureTheory SchwartzMap FourierTransform Set Filter
+open scoped Real RealInnerProductSpace ENNReal ComplexConjugate ContDiff
+noncomputable section

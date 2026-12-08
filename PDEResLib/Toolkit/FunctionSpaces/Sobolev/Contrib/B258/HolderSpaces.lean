@@ -1,0 +1,11 @@
+import Mathlib
+import PDEResLib.Toolkit.FunctionSpaces.Holder.Library.HolderSpaces
+namespace GraduateBatchB258
+open _root_.Library
+namespace Library
+open _root_.Library
+namespace HolderSpace
+open _root_.Library.HolderSpace
+end HolderSpace
+end Library
+end GraduateBatchB258

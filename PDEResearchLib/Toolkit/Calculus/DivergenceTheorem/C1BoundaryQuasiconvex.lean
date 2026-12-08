@@ -1,4 +1,0 @@
-import PDEResearchLib.Toolkit.Calculus.DivergenceTheorem.TransversalField
-import PDEResearchLib.Toolkit.Calculus.Domains.EuclideanModelIsometry
-import Mathlib.Analysis.Calculus.MeanValue
-open Set Metric Bornology

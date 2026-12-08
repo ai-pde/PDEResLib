@@ -56,7 +56,7 @@ arXiv abstract URL when available.
 builds it against its own pinned Lake manifest. The patch ports the interproject-linking
 changes from [the upstream development branch](https://github.com/kim-em/doc-gen4/commit/7ae50b8).
 It also filters module members before indexing. The wrapper analyzes only catalog modules,
-sets `DOCGEN_LOCAL_MODULE_ROOTS=PDEResearchLib`, and sets `DOCGEN_DEPS_DOCS_URL` to
+sets `DOCGEN_LOCAL_MODULE_ROOTS=PDEResLib`, and sets `DOCGEN_DEPS_DOCS_URL` to
 Mathlib's hosted documentation. External constants in the selected types can link there.
 
 **Blueprint** also builds with the repository's Lean `v4.33.0-rc1`. Its separate Lake project

@@ -1,8 +1,0 @@
-import PDEResearchLib.Toolkit.FunctionalAnalysis.FixedPoint.Brouwer.NoRetraction
-import PDEResearchLib.Toolkit.FunctionalAnalysis.FixedPoint.Brouwer.Ball
-import PDEResearchLib.Toolkit.FunctionalAnalysis.FixedPoint.Brouwer.Convex
-import PDEResearchLib.Toolkit.FunctionalAnalysis.FixedPoint.Brouwer.Wazewski
-import PDEResearchLib.Toolkit.FunctionalAnalysis.FixedPoint.Schauder.Schauder
-import PDEResearchLib.Toolkit.FunctionalAnalysis.FixedPoint.Schaefer.Schaefer
-import PDEResearchLib.Toolkit.FunctionalAnalysis.FixedPoint.LeraySchauder.Continuation
-import PDEResearchLib.Toolkit.FunctionalAnalysis.FixedPoint.Iteration

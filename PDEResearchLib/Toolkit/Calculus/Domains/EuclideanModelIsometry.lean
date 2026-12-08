@@ -1,4 +1,0 @@
-import PDEResearchLib.Toolkit.Calculus.DivergenceTheorem.GeneralizedDivergence
-import Mathlib.Analysis.InnerProductSpace.PiL2
-namespace GeneralizedDivergenceStandalone.EuclideanModel
-end GeneralizedDivergenceStandalone.EuclideanModel

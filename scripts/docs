@@ -54,11 +54,11 @@ def build_api(exe, stage, entries):
     (stage / "modules").write_text("\n".join(modules))
     (stage / "external").write_text("\n".join(sorted({n for e in entries for n in e["external"]})))
     env = {"PDE_DOCS_MODULES": str(stage / "modules"), "PDE_DOCS_EXTERNAL": str(stage / "external"),
-           "PDE_DOCS_NAMES": str(allow), "DOCGEN_LOCAL_MODULE_ROOTS": "PDEResearchLib",
+           "PDE_DOCS_NAMES": str(allow), "DOCGEN_LOCAL_MODULE_ROOTS": "PDEResLib",
            "DOCGEN_DEPS_DOCS_URL": "https://leanprover-community.github.io/mathlib4_docs/"}
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     for module in modules or ["Init.Prelude"]:
-        source = f"https://github.com/ai-pde/PDEResearchLib/blob/{revision}/{module.replace('.', '/')}.lean"
+        source = f"https://github.com/ai-pde/PDEResLib/blob/{revision}/{module.replace('.', '/')}.lean"
         run([LAKE, "env", exe, "single", "--build", stage, module, "api.db", source], env=env)
     run([exe, "fromDb", "--build", stage, stage / "api.db"], env=env)
 
@@ -112,7 +112,7 @@ def check(site, entries):
 
     api = site / "api"
     roots = Anchors(api / "navbar.html").roots
-    if roots != (["./PDEResearchLib.html"] if entries else []):
+    if roots != (["./PDEResLib.html"] if entries else []):
         raise ValueError(f"Unexpected API library roots: {roots}")
     index = json.loads((api / "declarations/declaration-data.bmp").read_bytes())
     names = {e["name"] for e in entries}
@@ -166,8 +166,8 @@ def write_landing(site):
              ("blueprint.pdf", "PDF blueprint")]
     items = "".join(f'<li><a href="{url}">{html.escape(title)}</a></li>'
                     for url, title in links if (site / url).exists())
-    (site / "index.html").write_text('<!doctype html><meta charset="utf-8"><title>PDEResearchLib</title>'
-                                    f'<h1>PDEResearchLib</h1><ul>{items}</ul>')
+    (site / "index.html").write_text('<!doctype html><meta charset="utf-8"><title>PDEResLib</title>'
+                                    f'<h1>PDEResLib</h1><ul>{items}</ul>')
 
 
 def main():
