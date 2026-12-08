@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Velocity.Background
-import PDEResearchLib.Toolkit.MeasureTheory.DyadicShellWeightedBound
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.DyadicShellWeightedBound
 
 /-! # Maxwell-molecule background estimate at arbitrary Gaussian width -/
 
@@ -8,9 +8,9 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace KineticTheory.Boltzmann.AMUXY.JFA
+namespace KineticTheory.Boltzmann
 
-open NonCutoff
+open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
@@ -19,24 +19,19 @@ local notation "S" => sphere (0 : V) 1
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
 
-/-- If `0 < a`, then `postVel (a • v) (a • w) σ` equals `a • postVel v w σ`. -/
-private theorem postVel_scale (a : ℝ) (ha : 0 < a) (v w σ : V) :
+private theorem AMUXY.JFA.postVel_scale (a : ℝ) (ha : 0 < a) (v w σ : V) :
     postVel (a • v) (a • w) σ = a • postVel v w σ := by
   simp only [postVel, ← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos ha]
   module
 
-/-- If `∀ r, K.kin r = 1` and `0 < a`, then `K.B (a • u) σ` equals `K.B u σ`. -/
-private theorem maxwellKernel_scale {K : CollisionKernel 3} (hk : ∀ r, K.kin r = 1)
+private theorem AMUXY.JFA.maxwellKernel_scale {K : CollisionKernel 3} (hk : ∀ r, K.kin r = 1)
     (a : ℝ) (ha : 0 < a) (u σ : V) : K.B (a • u) σ = K.B u σ := by
   simp only [CollisionKernel.B, hk, one_mul, norm_smul, Real.norm_eq_abs, abs_of_pos ha,
     real_inner_smul_left]
   congr 1
   exact mul_div_mul_left _ _ ha.ne'
 
-/-- Assume `∀ r, K.kin r = 1`, `K.ang` is measurable, `0 < a`, `m` is measurable, and `g` is
-measurable. Then `collisionDifferenceEnergyWith K (fun v => m (a • v)) (fun v => g (a • v))`
-equals `ENNReal.ofReal ((a ^ (6 : ℕ))⁻¹) * collisionDifferenceEnergyWith K m g`. -/
-private theorem collisionDifferenceEnergyWith_scale {K : CollisionKernel 3}
+private theorem AMUXY.JFA.collisionDifferenceEnergyWith_scale {K : CollisionKernel 3}
     (hk : ∀ r, K.kin r = 1) (hb : Measurable K.ang) {a : ℝ} (ha : 0 < a)
     {m g : V → ℝ} (hm : Measurable m) (hg : Measurable g) :
     collisionDifferenceEnergyWith K (fun v => m (a • v)) (fun v => g (a • v)) =
@@ -77,10 +72,7 @@ private theorem collisionDifferenceEnergyWith_scale {K : CollisionKernel 3}
       ((volume : Measure V).prod (volume : Measure V))
       ((hD.mul hF).lintegral_prod_right' (ν := sphereMeasure 3)).aemeasurable ha)
 
-/-- Assume `0 ≤ p`, `0 < a`, and `g` is measurable. Then `weightedVelocityEnergy p (fun v => g (a
-• v))` is bounded above by `ENNReal.ofReal ((a ^ (3 : ℕ))⁻¹) * ENNReal.ofReal ((1 + a⁻¹ ^ 2) ^ (p
-/ 2)) * weightedVelocityEnergy p g`. -/
-private theorem weightedVelocityEnergy_scale_le {p a : ℝ} (hp : 0 ≤ p) (ha : 0 < a)
+private theorem AMUXY.JFA.weightedVelocityEnergy_scale_le {p a : ℝ} (hp : 0 ≤ p) (ha : 0 < a)
     {g : V → ℝ} (hg : Measurable g) :
     weightedVelocityEnergy p (fun v => g (a • v)) ≤
       ENNReal.ofReal ((a ^ (3 : ℕ))⁻¹) * ENNReal.ofReal ((1 + a⁻¹ ^ 2) ^ (p / 2)) *
@@ -112,8 +104,8 @@ private theorem weightedVelocityEnergy_scale_le {p a : ℝ} (hp : 0 ≤ p) (ha :
 
 /-- Lemma 2.17. The reference Gaussian can have any positive width. Both
 inputs require only the norms on the right-hand side. -/
-theorem JFAKernel.exists_background_energy_le_gaussian
-    {K : CollisionKernel 3} {s ρ : ℝ} (hK : JFAKernel K s 0) (hρ : 0 < ρ) :
+theorem NonCutoff.IsPowerLawNonCutoff.exists_background_energy_le_gaussian
+    {K : CollisionKernel 3} {s ρ : ℝ} (hK : IsPowerLawNonCutoff K s 0) (hρ : 0 < ρ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {f g : V → ℝ}, Measurable f → Measurable g →
       weightedVelocityEnergy (2 * s) f ≠ ⊤ →
       collisionDifferenceEnergyWith K (collisionGaussian 3 ρ) g ≠ ⊤ →
@@ -201,4 +193,4 @@ theorem JFAKernel.exists_background_energy_le_gaussian
       rw [← heq]
       ac_rfl
 
-end KineticTheory.Boltzmann.AMUXY.JFA
+end KineticTheory.Boltzmann

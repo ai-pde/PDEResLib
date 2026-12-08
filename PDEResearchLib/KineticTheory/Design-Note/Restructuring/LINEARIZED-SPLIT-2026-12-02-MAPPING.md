@@ -1,16 +1,16 @@
 # Linearized split: mapping (proposal v2, 2026-12-02)
 
-Decision (user, option (b), revised): `Boltzmann/Linearized/` is removed. Material is placed by
+Decision (user, option (b), revised): `Equations/Boltzmann/Linearized/` is removed. Material is placed by
 mathematical generality, not by current consumer:
 
 - abstract functional analysis → Toolkit;
 - results for every collision kernel (or every density on the collision measure) → top of
-  `Boltzmann/` or `CollisionGeometry/` (no new folder);
+  `Equations/Boltzmann/` or `CollisionGeometry/` (no new folder);
 - results about the bounded (cutoff-type) model kernel → `Cutoff/Linearized/`;
 - the Mouhot–Strain (2007) non-cutoff coercivity → `NonCutoff/Linearized/`.
 
 All declarations stay in namespace `KineticTheory.Boltzmann` (Toolkit files keep their own), so no
-declaration name changes and no statement changes. Paths are relative to `KineticTheory/Boltzmann/`.
+declaration name changes and no statement changes. Paths are relative to `KineticTheory/Equations/Boltzmann/`.
 
 ## Toolkit (restored; moving them out on 2026-12-01 was a misclassification)
 
@@ -19,7 +19,7 @@ declaration name changes and no statement changes. Paths are relative to `Kineti
 | `Linearized/SquareIntegrableKernel` (Hilbert–Schmidt integral operators are compact) | `Toolkit/MeasureTheory/SquareIntegrableKernel` |
 | `Linearized/Coercivity` (coercivity up to a compact error) | `Toolkit/FunctionalAnalysis/Compactness/Coercivity` |
 
-## Kernel-general: top of `Boltzmann/` and `CollisionGeometry/` (every kernel / every density)
+## Kernel-general: top of `Equations/Boltzmann/` and `CollisionGeometry/` (every kernel / every density)
 
 ("Foundation" below means this layer; it is not a folder.)
 
@@ -29,7 +29,7 @@ declaration name changes and no statement changes. Paths are relative to `Kineti
 | `lintegral_deviationAngle` (same; sphere integral in the deviation angle, any `F`) | `CollisionGeometry/Geometry` |
 | `exchangeParticleLabels`, `collisionPair_exchangeParticleLabels`, `measurePreserving_exchangeParticleLabels_withDensity` (any exchange-symmetric density), `map_fst_collision_withDensity` (any density) (`SmallDisplacement/SmallDisplacement`) | new `CollisionGeometry/CollisionMeasure` (symmetries of the collision measure) |
 | `Linearized/CollisionInvariants`, lines 1–273 (a local collision identity for differentiable `ψ` implies `ψ ∈ span{1, v, \|v\|²}`) | `CollisionGeometry/CollisionInvariants` |
-| `Linearized/DirichletForm` (whole file) | new `LinearizedDirichletForm` (top of `Boltzmann/`) |
+| `Linearized/DirichletForm` (whole file) | new `LinearizedDirichletForm` (top of `Equations/Boltzmann/`) |
 | `perturbationTest`, `sqrt_stdMaxwellian_mul_post` (`NonCutoff/NonIsotropicNorm/Perturbation`) | `LinearizedDirichletForm` (`Perturbation` then imports it) |
 | `lintegral_collision_incoming_sq_withDensity` (any density), `linearizedEnergy_split_of_symmetries` (any measure with the two symmetries), `removeVelocityWeight`, `measurable_removeVelocityWeight`, `ofReal_sq_removeVelocityWeight` (`SmallDisplacement/SmallDisplacementSplit`) | `LinearizedDirichletForm` |
 
@@ -55,7 +55,7 @@ dependency on `SmallDisplacement/` turns out to be model-specific, the step stop
 | `Linearized/SmallDisplacement/*` (7 files, minus the declarations moved above) | `NonCutoff/Linearized/SmallDisplacement/` |
 
 ## Resulting layout
-- `Boltzmann/` top: `Basic`, `WeakForm`, `Conservation`, `CollisionAdjoint`, `LinearizedDirichletForm`.
+- `Equations/Boltzmann/` top: `Basic`, `WeakForm`, `Conservation`, `CollisionAdjoint`, `LinearizedDirichletForm`.
 - `CollisionGeometry/`: 9 files (+ `CollisionMeasure`, `CollisionInvariants`).
 - `Cutoff/`: `Basic`, `StrongForm` + `Linearized/` (2).
 - `NonCutoff/Linearized/`: 4 files + `SmallDisplacement/` (7).

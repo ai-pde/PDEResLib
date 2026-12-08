@@ -9,7 +9,7 @@ Let `V` be a finite-dimensional real inner product space and `𝓕 f(ξ) = ∫ e
 (Mathlib's normalisation). This file computes the Fourier transform on `V × V`,
 at the frequency `(a, b)`, of functions of the form `g(y) h(x)` and `g(y) h(x) k(x − y)`. These are
 the two computations behind Bobylev's formula for the Boltzmann collision operator (Maxwellian and
-general kinetic factor `k`, see `KineticTheory/Boltzmann/Bobylev`).
+general kinetic factor `k`, see `KineticTheory/Equations/Boltzmann/Bobylev`).
 
 ## Main statements
 

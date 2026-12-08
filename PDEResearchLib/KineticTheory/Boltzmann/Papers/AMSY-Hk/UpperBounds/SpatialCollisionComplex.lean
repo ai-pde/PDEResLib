@@ -25,9 +25,6 @@ local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 local notation "Hnorm[" s "," w "," f "]" =>
   ‖(WeightedBesselPotentialSpace.ofSchwartz f : H s w 2)‖
 
-set_option maxHeartbeats 800000 in
-/-- The extended norm of `(WeightedBesselPotentialSpace.ofSchwartz (SchwartzMap.conjCLM φ) : H s w
-2)` equals the extended norm of `(WeightedBesselPotentialSpace.ofSchwartz φ : H s w 2)`. -/
 private theorem enorm_ofSchwartz_conj_eq (s w : ℝ) (φ : Sℂ) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz (SchwartzMap.conjCLM φ) : H s w 2)‖ₑ =
       ‖(WeightedBesselPotentialSpace.ofSchwartz φ : H s w 2)‖ₑ := by
@@ -126,42 +123,12 @@ def weightedCollisionFourierTest (K : CollisionKernel 3) (k : ℝ) (f g h : Sℂ
     weakCollision K (realComponent i f) (realComponent j g)
       (cS (weightedSchwartzCLM k (weightedSchwartzCLM k (realComponent l h))))
 
-/-- Angular truncations converge in the weighted collision test for complex
-Schwartz velocity modes. Each real component uses the same angular cutoff. -/
-theorem tendsto_weightedCollisionFourierTest_angularTruncation {K : CollisionKernel 3}
-    {s γ k : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C)
-    (hs₀ : 0 ≤ s) (hs : s < 1) (hγ : 0 < γ) (hk : Measurable K.kin)
-    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (f g h : Sℂ) :
-    Tendsto (fun ε => weightedCollisionFourierTest (K.angularTruncation ε) k f g h)
-      (𝓝[>] 0) (𝓝 (weightedCollisionFourierTest K k f g h)) := by
-  have hgrad := hK.hasFiniteMomentumTransfer (by norm_num) hs
-  unfold weightedCollisionFourierTest
-  refine tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
-    tendsto_finsetSum _ fun l _ => Tendsto.const_mul _ ?_
-  let φ := weightedSchwartzCLM k (weightedSchwartzCLM k (realComponent l h))
-  have ht := tendsto_cutoff_pairing_schwartz hK hs₀ hs hγ hk hkin
-    (realComponent i f) (realComponent j g) φ
-  rw [show (cS φ : V → ℂ) = fun v => (φ v : ℂ) from rfl,
-    weakCollision_ofReal_schwartz_test _ _ _ _ φ.differentiable]
-  refine ((Complex.continuous_ofReal.tendsto _).comp ht).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with ε hε
-  have hp : 0 < ε := hε
-  change ((Cutoff.weakCollision (K.angularTruncation ε) (realComponent i f)
-    (realComponent j g) φ : ℝ) : ℂ) =
-    weakCollision (K.angularTruncation ε) (realComponent i f) (realComponent j g) (cS φ)
-  rw [show (cS φ : V → ℂ) = fun v => (φ v : ℂ) from rfl,
-    weakCollision_ofReal_schwartz_test _ _ _ _ φ.differentiable,
-    weakCollision_eq_cutoff_weakCollision (K.isGradCutoff_angularTruncation hgrad hp)
-      φ.continuous]
-
-/-- `Hnorm[s,w,cS (realComponent i f)]` is bounded above by `Hnorm[s,w,f]`. -/
 private theorem norm_realComponent_le (s w : ℝ) (f : Sℂ) (i : Fin 2) :
     Hnorm[s,w,cS (realComponent i f)] ≤ Hnorm[s,w,f] := by
   by_cases h : i = 0
   · simpa only [realComponent, if_pos h] using (norm_ofSchwartz_real_imag_le s w f).1
   · simpa only [realComponent, if_neg h] using (norm_ofSchwartz_real_imag_le s w f).2
 
-set_option maxHeartbeats 950000 in
 /-- The velocity estimate of (3.26) applied to complex Fourier coefficients. -/
 theorem exists_norm_weightedCollisionFourierTest_le {K : CollisionKernel 3}
     {s γ k : ℝ} {C : ℝ≥0}
@@ -212,7 +179,6 @@ private theorem realComponent_one_smul (z : ℂ) (f : Sℂ) :
   ext v
   simp [realComponent, SchwartzMap.postcompCLM_apply, Complex.mul_im, smul_eq_mul, add_comm]
 
-set_option maxHeartbeats 1200000 in
 /-- Scalar factors of three Fourier modes pull out of the weighted weak
 collision pairing. The third factor is conjugated in the test. -/
 theorem weightedCollisionFourierTest_smul {K : CollisionKernel 3}
@@ -251,7 +217,6 @@ theorem weightedCollisionFourierTest_smul {K : CollisionKernel 3}
   simp only [Complex.I_sq, hpow₃, hpow₄, hpow₅, hpow₆]
   ring
 
-set_option maxHeartbeats 600000 in
 /-- The Fourier coefficient pairing reduces to the ordinary weighted
 weak collision for real velocity arguments. -/
 theorem weightedCollisionFourierTest_ofReal {K : CollisionKernel 3}
@@ -306,7 +271,6 @@ private theorem realComponent_add (i : Fin 2) (f g : Sℂ) :
     realComponent i (f + g) = realComponent i f + realComponent i g := by
   by_cases h : i = 0 <;> simp [realComponent, h]
 
-set_option maxHeartbeats 1000000 in
 /-- The Fourier test is a real trilinear map, suitable for extension
 from Schwartz coefficients by the real trilinear extension theorem. -/
 theorem exists_weightedCollisionFourierTest_trilinear {K : CollisionKernel 3}
@@ -352,41 +316,6 @@ theorem exists_weightedCollisionFourierTest_trilinear {K : CollisionKernel 3}
     (fun f g g' => LinearMap.ext fun h => a₂ f g g' h)
     (fun r f g => LinearMap.ext fun h => s₂ r f g h)
   exact ⟨A, fun f g h => rfl⟩
-
-/-- The viscous-domain estimate on complex Fourier coefficients, obtained
-from the velocity estimate by its eight real component terms. -/
-theorem exists_norm_weightedCollisionFourierTest_viscous_le {K : CollisionKernel 3}
-    {s γ w r : ℝ} {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hkin : ∀ q ≥ 0, K.kin q = q ^ γ)
-    (hr : 3 / 2 + γ + 2 * s < r) (hw : r ≤ w) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ F f h : Sℂ, ‖weightedCollisionFourierTest K w F f h‖ ≤
-      A * Hnorm[0,w,F] * Hnorm[1,w + r,f] * Hnorm[1,w + r,h] := by
-  obtain ⟨A, hA, hf⟩ := exists_norm_weakCollision_viscous_core_le hK hfwd hs₀ hs hγ hkin hr hw
-  refine ⟨8 * A, by positivity, fun F f h => ?_⟩
-  let M := A * Hnorm[0,w,F] * Hnorm[1,w + r,f] * Hnorm[1,w + r,h]
-  let J (i j l : Fin 2) := (Complex.I ^ (i.val + j.val) * (-Complex.I) ^ l.val) *
-    weakCollision K (realComponent i F) (realComponent j f)
-      (cS (weightedSchwartzCLM w (weightedSchwartzCLM w (realComponent l h))))
-  have hi (i j l : Fin 2) : ‖J i j l‖ ≤ M := by
-    dsimp only [J]
-    rw [norm_mul, norm_mul, norm_pow, norm_pow, norm_neg, Complex.norm_I,
-      one_pow, one_pow, one_mul, one_mul]
-    have he : weightedSchwartzCLM w (weightedSchwartzCLM w (realComponent l h)) =
-        weightedSchwartzCLM (2 * w) (realComponent l h) := by
-      ext z
-      rw [weightedSchwartzCLM_apply, weightedSchwartzCLM_apply, weightedSchwartzCLM_apply]
-      rw [show 2 * w = w + w by ring, Real.rpow_add (bracket_pos z), mul_assoc]
-    rw [he]
-    refine (hf (realComponent i F) (realComponent j f) (realComponent l h)).trans ?_
-    simp only [M, WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ]
-    gcongr <;> exact norm_realComponent_le _ _ _ _
-  change ‖∑ i, ∑ j, ∑ l, J i j l‖ ≤ _
-  calc
-    _ ≤ ∑ i : Fin 2, ∑ j : Fin 2, ∑ l : Fin 2, M :=
-      (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ =>
-        (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ =>
-          (norm_sum_le _ _).trans (Finset.sum_le_sum fun l _ => hi i j l)))
-    _ = _ := by simp only [Fin.sum_univ_two, M]; ring
 
 
 end KineticTheory.Boltzmann.AMSY

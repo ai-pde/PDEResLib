@@ -127,7 +127,7 @@ Mathlib convention (descriptive; "Trotter–Kato" in docstrings and the file nam
 * **D1.** Move `Perturbation/ResolventApprox.lean` into `Approximation/` (it is an approximation
   result, imported only by `Semigroup/All`). *Proposed: yes.*
 * **D2.** Helper A is general functional analysis, not semigroup theory. It goes in
-  `Toolkit/FunctionalAnalysis/StrongConvergence.lean`. Later, replace the private
+  `Toolkit/FunctionalAnalysis/Operators/StrongConvergence.lean`. Later, replace the private
   `hy_tendsto_apply_of_dense` in `Generation/HilleYosida.lean` with it. *Proposed: yes; the
   replacement goes in the same batch.*
 * **D3.** Make `hasDerivWithinAt_clm_apply` public in `Resolvent.lean`, under a descriptive name
@@ -169,7 +169,7 @@ Pilot = Helper A and Helper B. Each builds on its own. Then (R) ⇒ (S) and the 
 * 2026-12-04, pilot. Every declaration uses only standard axioms, every line is at most 100
   characters, and there are no heartbeat raises.
   * D1: `ResolventApprox.lean` moved to `Approximation/`.
-  * D2: `Toolkit/FunctionalAnalysis/StrongConvergence.lean` (88 lines) holds
+  * D2: `Toolkit/FunctionalAnalysis/Operators/StrongConvergence.lean` (88 lines) holds
     `equicontinuous_of_norm_le`, `tendsto_apply_of_dense`,
     `tendstoUniformlyOn_apply_of_isCompact` and `tendstoUniformlyOn_apply_of_dense`. All are proved
     from Mathlib's equicontinuity results, except the parametric one, which is a direct ε/3

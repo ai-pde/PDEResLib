@@ -1,4 +1,4 @@
-import PDEResearchLib.Toolkit.Geometry.ConvexEnvelope
+import PDEResearchLib.Toolkit.Calculus.Convex.ConvexEnvelope
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Analysis.Convex.Continuous

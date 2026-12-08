@@ -58,26 +58,6 @@ private theorem abs_rpow_sub_sub_linear_le {a b p : ℝ} (ha : 0 ≤ a) (hb : 0 
   rw [hzero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs, mul_assoc, ← pow_two, sq_abs] at hrem
   exact hrem
 
-/-- AMSY (2.5), in endpoint remainder form. The linear term separates into the
-incoming partner's contribution and the perpendicular displacement. -/
-theorem abs_postVel_weight_taylor_le {d : ℕ} (v w σ : Vel d) (hσ : ‖σ‖ = 1)
-    {p : ℝ} (hp : 2 ≤ p) :
-    let θ := deviationAngle (v - w) σ
-    let A := bracket v ^ 2 * Real.cos (θ / 2) ^ 2
-    let B := bracket (postVel v w σ) ^ 2
-    let D := bracket w ^ 2 * Real.sin (θ / 2) ^ 2 + 2 * ⟪v, tangentialDisplacement v w σ⟫
-    |B ^ p - A ^ p - p * A ^ (p - 1) * D| ≤
-      p * (p - 1) * (max A B) ^ (p - 2) * D ^ 2 := by
-  intro θ A B D
-  have ha : 0 ≤ A := mul_nonneg (sq_nonneg _) (sq_nonneg _)
-  have hb : 0 ≤ B := sq_nonneg _
-  have hD : B - A = D := by
-    dsimp [A, B, D, θ]
-    linarith only [bracket_sq_postVel v w σ hσ]
-  simpa only [hD] using abs_rpow_sub_sub_linear_le ha hb hp
-
-/-- Assume `0 ≤ a`, `0 ≤ b`, and `1 ≤ p`. Then the absolute value of `b ^ p - a ^ p` is bounded
-above by `p * (max a b) ^ (p - 1) * |b - a|`. -/
 private theorem abs_rpow_sub_le {a b p : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hp : 1 ≤ p) :
     |b ^ p - a ^ p| ≤ p * (max a b) ^ (p - 1) * |b - a| := by
   have hderiv (x : ℝ) : HasDerivAt (fun t : ℝ => t ^ p) (p * x ^ (p - 1)) x := by

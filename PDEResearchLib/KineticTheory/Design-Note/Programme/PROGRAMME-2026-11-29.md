@@ -1,7 +1,7 @@
 # Non-cutoff Boltzmann and Landau: design note (2026-11-29)
 
 Status: **draft for the user's decisions** (§7). F1 (collision geometry) is built
-(`KineticTheory/Boltzmann/CollisionGeometry/Geometry.lean`, 395 lines, 28 declarations, standard axioms; Jacobian
+(`KineticTheory/Equations/Boltzmann/CollisionGeometry/Geometry.lean`, 395 lines, 28 declarations, standard axioms; Jacobian
 `(k′·σ)²/2^{d−1}` matches ADVW pp. 336–338 exactly, both `v ↦ v′` and `v⋆ ↦ v⋆′` versions). F0
 (sphere toolkit) is built (`Toolkit/MeasureTheory/Integrals/SphereIntegrals.lean`, 400 lines + 30 in
 `PolarCoordinates.lean`; exchange identity for `‖k‖ = ‖l‖`, azimuthal symmetry (needs integrability
@@ -9,12 +9,12 @@ of `F⟪e,·⟫` — the draft without it was false), zonal formula in lintegral
 canonical sphere area `UnitSphereArea.unitSphereArea`, duplicates in CalderonZygmund and Vlasov
 removed; `integral_eq_toSphere_mul` ×2 replaced by one PolarCoordinates lemma; log
 `Foundation/statements/B1-2026-11-29.tsv`). The cancellation lemma is built
-(`KineticTheory/Boltzmann/NonCutoff/CancellationLemma/Cancellation.lean`, 940 lines, 15 public theorems: exact identity
+(`KineticTheory/Equations/Boltzmann/NonCutoff/CancellationLemma/Cancellation.lean`, 940 lines, 15 public theorems: exact identity
 for every angular truncation in ADVW's and AMUXY's forms, the limit = ADVW (27) under explicit
 integrability, `S = c|z|^γ`, `c ≥ 0` for `γ ≥ −d`, Corollary 2(1) at every `v⋆`; not done: (14)–(15),
 Cor. 2(2); paper errors found: Cor. 2(1) hypothesis should be `Λ + |z|Λ′`, Remark 6 kernel typo,
 (14)–(15) constant `2^{(N+1)/2}`; log `Foundation/statements/CANCELLATION-2026-11-29.tsv`).
-After decisions 1–4 (2026-11-29) the **weak form is built** (`Boltzmann/WeakForm.lean`,
+After decisions 1–4 (2026-11-29) the **weak form is built** (`Equations/Boltzmann/WeakForm.lean`,
 `Conservation.lean`, `Involution.lean`, `Cutoff/StrongForm.lean`; ≈1.6k lines, standard axioms; log
 `Foundation/statements/WEAKFORM-2026-11-29.tsv`): `HasFiniteMomentumTransfer` (ADVW (10)), drift
 `momentumTransfer` (localized at `|v′−v| ≤ 1`), `weakCollision` (cancellation form, `E`-valued C^{1,1} =
@@ -54,7 +54,7 @@ remark; ADVW appendix), azimuthal symmetry `∫F(⟪e,σ⟫)σ = (∫F(⟪e,σ�
 `∫_{S^{n−1}}F(⟪e,σ⟫) = |S^{n−2}|∫_0^π F(cos θ) sin^{n−2}θ dθ`; one canonical sphere area (three
 definitions today); sphere-rotation lemmas moved out of the Fourier folder.
 
-**F1 Collision geometry** (`KineticTheory/Boltzmann/CollisionGeometry/Geometry.lean`): `v′ − v = (|u|σ − u)/2`,
+**F1 Collision geometry** (`KineticTheory/Equations/Boltzmann/CollisionGeometry/Geometry.lean`): `v′ − v = (|u|σ − u)/2`,
 `|v′−v|²`, `ξ^± = postVel/postVelStar ξ 0 σ`, the Fourier phase identity; the change of variables
 `v⋆ ↦ v⋆′` at fixed `v, σ` with Jacobian `(k′·σ)²/2^{d−1}` (ADVW pp. 337–338); later the
 pre/post-collisional involution and the Carleman representation (GS App. A; needed by topics 2–3).
@@ -116,8 +116,8 @@ with weights `⟨v⟩^γ`, `⟨v⟩^{γ+2s}`, `⟨v⟩^{γ+2}`.
 | L1/L2 | Mouhot 2006 Thm 1.3 / Mouhot–Strain Thm 1.2 | Landau, weighted `H¹` / σ-norm |
 
 **The Landau implosion theorem's hypothesis is this estimate.** `landau_implosion`
-(`KineticTheory/Landau/Implosion/Statement.lean:60`) assumes `hguo : ∃ δ, Landau.GuoCoercive 3 γ δ`
-for `γ ∈ (√3, 2]`; `GuoCoercive` (`Landau/Coercivity.lean:233`) is exactly the coercivity of
+(`KineticTheory/Equations/Landau/Implosion/Statement.lean:60`) assumes `hguo : ∃ δ, Landau.GuoCoercive 3 γ δ`
+for `γ ∈ (√3, 2]`; `GuoCoercive` (`Equations/Landau/Coercivity.lean:233`) is exactly the coercivity of
 Mouhot–Strain Thm 1.2 / Guo 2002 Lemma 5 (kernel, Maxwellian, projection and sign match).
 Discharging it (batch SG1, 2.8–4.7k bottom-up, needs only the library) removes the hypothesis and,
 transitively, `LandauCoercive` and the Landau `CollisionOperator.coercive`. Caveats: (a) the
@@ -197,7 +197,7 @@ H-9 keep forward support.
 
 ### 4b. Topic 4: Hahn–Banach (duality) existence — survey (2026-11-29)
 
-**Abstract layer in the library (2026-11-29):** `Toolkit/FunctionalAnalysis/DualityExistence.lean`
+**Abstract layer in the library (2026-11-29):** `Toolkit/FunctionalAnalysis/Duality/DualityExistence.lean`
 (A1–A5, 142 lines, ported from the proved draft; standard axioms; log
 `HahnBanach/A-2026-11-29.tsv`). Time and kinetic layers still in `Drafts/`.
 **User decision 2026-11-29 (HB-8):** no paper instance yet — build the time and kinetic layers as a
@@ -207,7 +207,7 @@ Hilbert space; test class = `C_c^∞` functions vanishing near `t = T`, shared w
 class so the two notions coincide.
 **Time layer and collision adjoint in the library (2026-11-29):** Part B →
 `Toolkit/PDE/LinearEvolution/Duality/DualityExistence.lean` (291 lines; weaker hypotheses and sharper constant
-`2√L e^{λ⁺L}` than the draft), Part C′ → `Boltzmann/CollisionAdjoint.lean` (52 lines); log
+`2√L e^{λ⁺L}` than the draft), Part C′ → `Equations/Boltzmann/CollisionAdjoint.lean` (52 lines); log
 `HahnBanach/BC-2026-11-29.tsv`. **Part C blocked on two decisions:** (i) the Vlasov class
 `IsTimeTestFunction` vanishes near `t = 0` (support in `Ioo 0 T`), the Cauchy class must not (support in
 `Iio T`), so sharing needs a definition change — proposal: parametrize by a time set `I`; (ii) weak solution
@@ -287,21 +287,21 @@ m, ℓ, lower bound by duality for every m, no Lemma 5.3; (2.16) as a corollary;
 Thm 5.1 (~25 lines), L¹ dyadic profile of g, bilinear H^a_{w1} × H^b_{w2} (decision 15), anisotropic
 (−Δ_{S²})^{a/2} and Lemmas 5.8/5.10; the Besov regrouping that followed is logged in
 `Restructuring/statements/BESOV-REGROUP-2026-11-29.tsv`) → K1 Bobylev (**done 2026-11-29**, 978 lines:
-`Boltzmann/Bobylev/{Basic,Maxwellian,KineticFactor}.lean` + `Toolkit/HarmonicAnalysis/Fourier/
+`Equations/Boltzmann/Bobylev/{Basic,Maxwellian,KineticFactor}.lean` + `Toolkit/HarmonicAnalysis/Fourier/
 FourierCharacter.lean`; classical Φ ≡ 1 formula (cutoff, f, g ∈ L¹, any d, no forward support;
 non-cutoff limit under finite momentum transfer and L¹₂ = Bobylev (13); quadratic d = 3 (5));
 He (2.2) for integrable Φ, Grad cutoff, g ∈ L¹, h ∈ L¹ ∩ C with ĥ ∈ L¹, paired with f ∈ L¹ ∩ C,
 f̂ ∈ L¹, plus truncation limits; not done: absolutely convergent σ-integral for s < ½, ADVW
 Prop. 1 L¹ × L²; log `Foundation/statements/K1-2026-11-29.tsv`) → K3 (**done 2026-11-29**, 824 lines:
-`KineticTheory/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean` (the map `u ↦ a u + b|u|σ`: Jacobian
+`KineticTheory/Equations/Boltzmann/CollisionGeometry/SmulAddNormSmul.lean` (the map `u ↦ a u + b|u|σ`: Jacobian
 `a^{d−1}(a + b⟪û,σ⟫)`, explicit inverse, change of variables for any Haar measure) +
-`Boltzmann/CollisionGeometry/SegmentGeometry.lean` (Taylor points via `AffineMap.lineMap`, both parametrizations
+`Equations/Boltzmann/CollisionGeometry/SegmentGeometry.lean` (Taylor points via `AffineMap.lineMap`, both parametrizations
 (2.6)/(2.12), Jacobian ≥ 2^{−d} on the forward hemisphere uniformly in κ, comparisons, κ-integrated
 form); paper slip: (2.8) is the Jacobian of the (2.12) parametrization but is quoted for (2.6)
 (harmless, both bounded below); not done: angle comparison θ/2 ≤ θ̃ ≤ θ of (2.9) (~50 lines);
 norm-derivative duplicates merged into `Toolkit/Calculus/Differentiation/NormDerivative.lean`;
 log `Foundation/statements/K3-2026-11-29.tsv`) → K4 (**done 2026-11-29**, ≈ 710 lines:
-`Boltzmann/CollisionGeometry/FirstOrderTerms.lean` — He (2.7) by the polar exchange `(u, σ) ↦ (|u|σ, û)` (no `v ↦ v′`
+`Equations/Boltzmann/CollisionGeometry/FirstOrderTerms.lean` — He (2.7) by the polar exchange `(u, σ) ↦ (|u|σ, û)` (no `v ↦ v′`
 change, no forward support, only absolute convergence), first-order Taylor term for any field of
 linear maps and any weight; weighted azimuthal identity (2.13) for any `b`, `ψ`;
 `NonCutoff/ScaledMomentumTransfer.lean` — He's U-vector `U_r`, `|U_r(z)| ≤ C|z|⁻¹` uniformly in `r`, `z`
@@ -319,26 +319,26 @@ no pointwise bound on b — **done 2026-11-29 (K4b, ≈ 430 lines)**:
 (**Note for H1:** He's Prop 2.1 already exists in `Toolkit/FunctionalInequalities/Elementary.lean` —
 `abs_norm_rpow_sub_norm_rpow_le_mul_of_le_one`, `abs_norm_rpow_sub_norm_rpow_le_mul_add_of_one_le` and
 scalar forms; reuse.) **H1 first checkpoint:** (2.5) is proved for any positive scale in
-`Boltzmann/NonCutoff/Trilinear/KineticFactor.lean`. The same file proves the Fourier decay
+`Equations/Boltzmann/NonCutoff/Trilinear/KineticFactor.lean`. The same file proves the Fourier decay
 bound for a single smooth annular kinetic profile, integrability of a bounded low-block cutoff
 times `|v|^γ` for `γ > -d`, and the pointwise convolution majorant used in Proposition 2.2(ii).
 The majorant reuses the Toolkit Proposition 2.1 and includes the second convolution term only
 when `2ϖ > 1`. Still open in H1 are (2.10) for the singular low block and the frequency-window
 norm estimates of Proposition 2.2(i)–(ii). See `He2018/statements/H1-2026-11-29.tsv`.
 **H1 radial-split checkpoint:** the exact power and logarithmic annulus integrals are in
-`Toolkit/MeasureTheory/RadialIntegrals.lean`. The kinetic-factor file now gives the near
+`Toolkit/MeasureTheory/Integrals/RadialIntegrals.lean`. The kinetic-factor file now gives the near
 `L² × L¹ → L²` and far `L¹ × L² → L²` convolution estimates with the radial factors explicit.
 For the first commutator term, setting the radial power to `γ + 2ϖ - 1` gives the critical
 case `γ + 2ϖ = -1/2` in dimension three. Applying these estimates to the actual dyadic window,
 the positive-range `L∞` estimate, (2.10), and Proposition 2.2(i) remain open.
 **Relocation (2026-11-29, user-approved):** the generic lemmas of `Trilinear/KineticFactor.lean` moved to
-`KineticTheory/Boltzmann/NonCutoff/KineticBlocks/LocalizedPowers.lean`, stated on any finite-dimensional real inner product
+`KineticTheory/Equations/Boltzmann/NonCutoff/KineticBlocks/LocalizedPowers.lean`, stated on any finite-dimensional real inner product
 space, namespace `PDEResLib`, four names without `kineticPower`; `Trilinear/KineticFactor.lean` was deleted (it
 had no collision-specific content). The He-specific statements (Prop 2.2 for the pieces `Φ_k`, (2.10)) go in a
 new `NonCutoff/` file when written. Log updated.
 **H1 window checkpoint:** weighted kernel scaling is in `ScaledSchwartzKernel.lean`.
 `LittlewoodPaley/Blocks.lean` gives the dilated window profile and identifies the two windows that
-contain the low block. `Boltzmann/NonCutoff/KineticBlocks/DyadicKineticFactor.lean` applies the scaling to the
+contain the low block. `Equations/Boltzmann/NonCutoff/KineticBlocks/DyadicKineticFactor.lean` applies the scaling to the
 near and far convolution bounds for the window centered at `j + 2`, with scale `N = 2^j`.
 The near factor is `N^(-a-γ-d/2)` for displacement power `a` and radial power `γ`.
 The far bound has factor `N^(-a)` times the annular L² mass bound.
@@ -671,7 +671,7 @@ cancellation-form weak collision integral on Schwartz data. The separated
 regimes use weighted square sums of fixed velocity annuli. The comparable
 regime uses the low-cutoff bound (2.16) and the weighted \(L^1\) profile.
 This yields both public bounds in
-`Boltzmann/NonCutoff/TrilinearEstimates/SharpUpperBound.lean` for
+`Equations/Boltzmann/NonCutoff/TrilinearEstimates/SharpUpperBound.lean` for
 (1.24)–(1.27). The proofs choose the smooth cutoffs internally.
 The kernel assumptions are the integrated angular tail, forward support,
 and the kinetic power on nonnegative radii. The proof also allows
@@ -691,7 +691,7 @@ The H7–H8 library build passed all 5,170 jobs. All 86 new public declarations
 use only the standard Lean axioms. See `He2018/statements/H7-H8-2026-11-30.tsv`.
 
 **S6 complete (2026-11-30).**
-`Boltzmann/NonCutoff/TrilinearEstimates/Extension.lean` proves the continuous
+`Equations/Boltzmann/NonCutoff/TrilinearEstimates/Extension.lean` proves the continuous
 extensions of (1.24)–(1.26) and the Maxwellian estimate (1.27) with the same
 bound constant as the Schwartz estimate. The output is a continuous functional
 on the real weighted Sobolev test space. On real Schwartz inputs it evaluates
@@ -805,7 +805,7 @@ the standard Lean axioms.
 
 
 **T3 upper Maxwellian-difference energy bound (2026-11-30).**
-`KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/Maxwellian/PowerGaussian.lean` proves the upper
+`KineticTheory/Equations/Boltzmann/NonCutoff/NonIsotropicNorm/Maxwellian/PowerGaussian.lean` proves the upper
 Gaussian convolution bound of Lemma 2.5 in arbitrary finite dimension,
 allowing arbitrary polynomial exponents and the full locally integrable
 radial power. `TrilinearEstimates/NonIsotropicEnergyBounds.lean` proves
@@ -845,7 +845,7 @@ one, the two localized energies are comparable in both directions
 with the explicit factor `2^(|γ|/2)`. These comparisons hold for any
 measurable angular factor.
 
-`KineticTheory/Boltzmann/NonCutoff/NonIsotropicNorm/Maxwellian/PowerGaussian.lean` supplies the
+`KineticTheory/Equations/Boltzmann/NonCutoff/NonIsotropicNorm/Maxwellian/PowerGaussian.lean` supplies the
 lower bound in Lemma 2.5 and compares the full-plane Gaussian averages
 in Proposition 2.10 uniformly over planes of a given dimension. The
 comparison uses exponent pairs `(1+2s+γ, 0)` and `(1+2s, γ)`
@@ -853,7 +853,7 @@ on two-dimensional planes. See
 `AMUXY2012/T3-COLLISION-ENERGY-2026-11-30.tsv`.
 
 **T3 Carleman representation (2026-11-30).**
-`Boltzmann/CollisionGeometry/CarlemanRepresentation.lean` proves the change of measure for
+`Equations/Boltzmann/CollisionGeometry/CarlemanRepresentation.lean` proves the change of measure for
 arbitrary measurable nonnegative tests and measurable collision kernels
 in dimension `d ≥ 2`. The increment is written `h = t e`, with
 `t > 0` and `‖e‖ = 1`. The transverse displacement `y = v⋆ − v′`
@@ -861,7 +861,7 @@ is integrated against volume on `eᗮ`. Relative to `de dt dy` the
 Jacobian is `2^(d−1) (t / ‖t e + y‖)^(d−2)`. The forward hemisphere
 corresponds to `t ≤ ‖y‖`.
 
-`KineticTheory/Boltzmann/CollisionGeometry/SphereSlicing.lean` provides the full angular
+`KineticTheory/Equations/Boltzmann/CollisionGeometry/SphereSlicing.lean` provides the full angular
 integration formula around a unit axis and the surface Jacobian of
 the reflection used in the change of variables.
 `TrilinearEstimates/CollisionDifferenceEnergy.lean` applies the
@@ -1061,8 +1061,8 @@ dimension three. See `Foundation/G4-CORDES.md` for the theorem and the
 remaining symbol verification after (5.57).
 
 
-**Folder plan (user decision 2026-11-30):** new folders `Boltzmann/NonCutoff/{BobylevFormula,TrilinearEstimates,
-CancellationLemma}/` and `Boltzmann/Papers/He2018/` are created (README placeholders only). **No files move until
+**Folder plan (user decision 2026-11-30):** new folders `Equations/Boltzmann/NonCutoff/{BobylevFormula,TrilinearEstimates,
+CancellationLemma}/` and `Equations/Boltzmann/Papers/He2018/` are created (README placeholders only). **No files move until
 H4–H8 are finished**; then sort: Bobylev files → `BobylevFormula/`, cancellation-lemma files → `CancellationLemma/`,
 He's Theorem 1.1 statement (and later AMUXY T2/T1) → `TrilinearEstimates/`, He-proof-specific machinery →
 `Papers/He2018/`.

@@ -4,7 +4,7 @@ import PDEResearchLib.KineticTheory.Landau.Implosion.Instance
 /-!
 # Local well-posedness: Theorem 10.1 (BCGJVY §10.1–10.4)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean` (see there for the overview).
+Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean` (see there for the overview).
 The abstract continuation principle `exists_global_of_continuation`; the augmented equation
 (10.1) (`augRHS`, `IsAugmentedSolutionOn`, `ykL`); the assumed Theorem 10.1 (`LWPHolds`,
 `LandauLocalWellPosed`, `local_wellposed`) and `augmented_global`.

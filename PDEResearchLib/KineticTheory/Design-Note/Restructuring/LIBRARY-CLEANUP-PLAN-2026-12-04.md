@@ -7,7 +7,7 @@ PDEResLib usable by analysts who did not write it, before it becomes the public 
 mathematics is needed for most items.
 
 Scope: all of `PDEResLib/`. The structural refactor of the AMSY paper folder has its own roadmap
-(`Design-Note/AMSY-Hk/REFACTOR-ROADMAP.md`); this plan only points to it.
+(`Equations/Boltzmann/Papers/AMSY-Hk/Design-Note/REFACTOR-ROADMAP.md`); this plan only points to it.
 
 ## 0. Rules for every item
 
@@ -32,7 +32,7 @@ below remove the inconsistencies underneath.
 1. **One naming rule for test and paper folders (decision).** Currently `Tests/` (18 folders),
    `Papers/` (15) and `Test-Papers/` (6) coexist, plus `Galerkin/Tests/Problem101`–`Problem107`.
    Earlier user decisions to respect or revise: EllipticRegularity renamed `Papers/` → `Tests/`
-   (2026-11-11); Boltzmann papers live in `Boltzmann/Papers/<label>/`; ConvexIntegration uses
+   (2026-11-11); Boltzmann papers live in `Equations/Boltzmann/Papers/<label>/`; ConvexIntegration uses
    `Test-Papers/`; the Galerkin problems are numbered after `pde_latex/problems`. Proposed rule:
    `Papers/<AuthorsYear>/` for research papers, `Tests/<DescriptiveName>/` for textbook problems
    and smoke tests (e.g. `Problem105` → `EulerLocalExistenceTorus`, keeping the problem number in
@@ -45,25 +45,25 @@ below remove the inconsistencies underneath.
    topic folder and one line per formalized paper (with its main theorem and status).
 3. **One entry point per multi-folder paper.** The Landau implosion (BCGJVY) is spread over
    `KineticTheory/Implosion/` (named like a generic framework, structured around this paper),
-   `KineticTheory/Landau/Implosion/` and `FluidEquations/Euler/Compressible/Implosion/`. At least add
-   an index README in `KineticTheory/Landau/Implosion/` pointing to the other two; better, with the
+   `KineticTheory/Equations/Landau/Implosion/` and `FluidEquations/Euler/Compressible/Implosion/`. At least add
+   an index README in `KineticTheory/Equations/Landau/Implosion/` pointing to the other two; better, with the
    BCGJVY refactor (§4), rename `KineticTheory/Implosion/` to reflect that it is this paper's
    kinetic framework, or genuinely generalize it.
 4. **Split oversized flat folders.** AMSY-Hk `Existence/` (187 files, grouped only by name
    prefixes): the target layout of REFACTOR-ROADMAP §9.1. Also `KineticTheory/Implosion/Bootstrap`
-   (37) and `KineticTheory/Landau/Implosion/Bridge` (33): group by paper section. Guideline:
+   (37) and `KineticTheory/Equations/Landau/Implosion/Bridge` (33): group by paper section. Guideline:
    5–12 files per folder, cohesion over counts.
    Full scan of 2026-12-04 (folders with more than 15 direct `.lean` files, outside AMSY-Hk):
 
    | Folder | Files | Lines | Action |
    |---|---|---|---|
    | `KineticTheory/Implosion/Bootstrap` | 37 | 13.7k | **done 2026-12-04**: `Setup/` 9, `Prop95/` 4 (+ `EtaLow/` 4, `EtaBar/` 7), `Prop96/` 7, `Theorem92/` 6 |
-   | `KineticTheory/Landau/Implosion/Bridge` | 33 | 9.5k | **done 2026-12-04**: `A2/` 6 (+ `Semigroup/` 7, `Representation/` 4), `MomentIdentity/` 11, 5 at top |
-   | `KineticTheory/Landau/Implosion/Construction` | 22 | 8.9k | **done 2026-12-04**: `Augmented/` 8, `RegularFamily/` 7, 7 at top |
+   | `KineticTheory/Equations/Landau/Implosion/Bridge` | 33 | 9.5k | **done 2026-12-04**: `A2/` 6 (+ `Semigroup/` 7, `Representation/` 4), `MomentIdentity/` 11, 5 at top |
+   | `KineticTheory/Equations/Landau/Implosion/Construction` | 22 | 8.9k | **done 2026-12-04**: `Augmented/` 8, `RegularFamily/` 7, 7 at top |
    | `Toolkit/MeasureTheory` | 25 | 5.6k | group by topic (Lᵖ products, integrals, kernels, …) |
    | `Toolkit/ODE` | 20 | 6.5k | group by topic (existence, Grönwall, comparison, …) |
    | `Toolkit/HarmonicAnalysis/Fourier` | 17 | 3.4k | review; group if not cohesive |
-   | `KineticTheory/Boltzmann/NonCutoff/Linearized/TripleNormCoercivity` | 17 | 2.4k | review |
+   | `KineticTheory/Equations/Boltzmann/NonCutoff/Linearized/TripleNormCoercivity` | 17 | 2.4k | review |
    | `Toolkit/HarmonicAnalysis/Multipliers` | 16 | 4.8k | review |
    | `Toolkit/FunctionSpaces/Sobolev/Compactness` | 16 | 4.5k | review |
    | `KineticTheory/Landau` (top level) | 16 | 5.3k | review |
@@ -109,7 +109,7 @@ the share of declarations with a docstring.
    `LinearEvolution` already reach).
 2. **Long lines**: mostly mechanical; `EllipticRegularity` (108), `ConvexIntegration` (116),
    `Toolkit/Calculus` (34), `MeasureTheory` (33), `BMO` (32), `Galerkin` (28), `Multipliers` (26).
-3. **Heartbeats**: `KineticTheory/Boltzmann/NonCutoff` has 35 settings above 200k, 8 above the 1M
+3. **Heartbeats**: `KineticTheory/Equations/Boltzmann/NonCutoff` has 35 settings above 200k, 8 above the 1M
    cap: restructure (named intermediate objects, `_apply` lemmas, split proofs).
 4. **Style pass on older imported files** (ClassicalPDE first): Mathlib naming (`heatKernel`, not
    `heatKND`/`aND`), `0 < x` rather than `x > 0`, general settings (any finite-dimensional inner
@@ -167,7 +167,7 @@ second-order operators; parabolic theory in three places (§1.5); about 15 unimp
 
 | Step | Content | Decision |
 |---|---|---|
-| 1 Inventory | closure of the external users (Caffarelli–Vasseur tests, `EllipticRegularity/Abstract`, AMSY `Energy/Viscosity`, fractional extension, `Vlasov/Basic`); for each unimported file: documented API or delete; list of duplicates | **(decision)** per unimported file |
+| 1 Inventory | closure of the external users (Caffarelli–Vasseur tests, `EllipticRegularity/Abstract`, AMSY `Energy/Viscosity`, fractional extension, `Equations/Vlasov/Basic`); for each unimported file: documented API or delete; list of duplicates | **(decision)** per unimported file |
 | 2 Coefficients | one `EllipticCoeffs` (bounded measurable, ellipticity `λ, Λ`, drift, potential) for all elliptic files; `ParabolicCoeffs` only in `Parabolic/` | |
 | 3 Variational framework | one `CoerciveProblem`: closed subspace `V ⊆ H¹(Ω)`, bounded coercive form, functional; existence by Mathlib's Lax–Milgram; each boundary value problem an instance file (space, form, coercivity, classical ⇔ weak) | **(decision)** interface of `CoerciveProblem` (review a short design note first) |
 | 4 Solution notions | one weak formulation per problem, namespaced (`Dirichlet.IsWeakSolution`, `Robin.IsWeakSolution`, …), with classical ⇒ weak and weak + regular ⇒ classical | public names change: importers repointed in the same pass |
@@ -182,10 +182,10 @@ Step 7 follows the pilot.
 
 ## 4. Paper folders
 
-1. **AMSY-Hk**: `Design-Note/AMSY-Hk/REFACTOR-ROADMAP.md` (split into Supplementary after Theorem 1.2,
+1. **AMSY-Hk**: `Equations/Boltzmann/Papers/AMSY-Hk/Design-Note/REFACTOR-ROADMAP.md` (split into Supplementary after Theorem 1.2,
    Phases 2–8 incl. 5A). Expected: ~83k on disk → about 45–52k contributing.
 2. **Landau implosion (BCGJVY)**, ~107k paper-specific lines (Kinetic `Implosion` 52.0k,
-   `Landau/Implosion` 35.6k, Euler `Implosion` 19.8k). Few Toolkit layers are used (3 imports of
+   `Equations/Landau/Implosion` 35.6k, Euler `Implosion` 19.8k). Few Toolkit layers are used (3 imports of
    stability/spectral/nonlinear/`LinearEvolution` modules in total). Candidates:
    - Euler `Semigroup/` abstract estimates → `Toolkit/.../Semigroup/Stability`, `SpectralTheory`
      (0.6–1.2k saved);
@@ -229,8 +229,8 @@ day's work log.
 
 ## Progress log
 
-- 2026-12-04 19:40 · §1.4: split `KineticTheory/Implosion/Bootstrap`, `KineticTheory/Landau/Implosion/Bridge`,
-  `KineticTheory/Landau/Implosion/Construction` (92 files moved, file names kept; imports and path
+- 2026-12-04 19:40 · §1.4: split `KineticTheory/Implosion/Bootstrap`, `KineticTheory/Equations/Landau/Implosion/Bridge`,
+  `KineticTheory/Equations/Landau/Implosion/Construction` (92 files moved, file names kept; imports and path
   mentions rewritten). Build of the Landau implosion and `KineticTheory/All` OK (4029 jobs);
   `landau_implosion`: standard axioms. Mappings: `IMPLOSION-BOOTSTRAP-`, `LANDAU-IMPLOSION-BRIDGE-`,
   `LANDAU-IMPLOSION-CONSTRUCTION-2026-12-04-MAPPING.md`. Toolkit folders wait until the JFA and AMSY
@@ -248,7 +248,7 @@ day's work log.
   axioms. 62 raises remain in 45 files (outside AMSY/JFA/ConvexIntegration).
 - 2026-12-05 00:40 · JFA `Trilinear/` → library (user decision). **Stage A approved**: the ten
   `Trilinear/` files without `JFAKernel` (≈ 4.1k lines: Theorem 1.2 core, general Gaussian
-  estimates, `LocalHardy`, `LocalizedKineticEstimate`) move to `Boltzmann/NonCutoff/TrilinearEstimates/`
+  estimates, `LocalHardy`, `LocalizedKineticEstimate`) move to `Equations/Boltzmann/NonCutoff/TrilinearEstimates/`
   at the JFA Phase 3 close, done by the JFA AI (JFA ROADMAP §R, close-out item (c)); overlaps with
   `TripleNorm/GaussianDecomposition`, `Maxwellian/MaxwellianWidth`, `CollisionEnergy/KineticWeightTransfer`
   checked and merged. Reason: ARMA 2011 and AA 2011 reuse ≈ 75% of `Trilinear/` (ARMA's range
@@ -257,3 +257,81 @@ day's work log.
   beside `IsNonCutoff` and `HasAngularTailBound`) replacing the paper's `JFAKernel` (used by 35 JFA
   files); then the collision form, its continuity and the weighted commutators (≈ 4.2k) can move.
   Needs the user's decision on name and fields; after JFA Phase 3.
+- 2026-12-05 16:20 · **Stage B decided (user):** library bundle `IsPowerLawNonCutoff K s γ` in
+  `NonCutoff/AngularKernel/` (content of JFA's (1.2); no paper ranges in the bundle; projections to
+  the weaker kernel classes); rename `JFAKernel` in all JFA files (226 today, no alias); move the
+  global branch and weighted commutators (≈ 4–5k) to `NonCutoff/TrilinearEstimates/`; local branch
+  stays. Done by the JFA AI after its Phase 7 close-out, before the weak-solutions retrofit (JFA
+  ROADMAP §R 16:20).
+- **2026-12-05 16:40. `Toolkit/NonlinearStability/` split (user-approved; plan of 2026-11-25, updated
+  for D1).** `not_exists_retraction` merged into `FunctionalAnalysis/FixedPoint/Brouwer/Ball.lean`;
+  `Wazewski.lean` moved to `FunctionalAnalysis/FixedPoint/Brouwer/` (namespace
+  `FixedPoint.Brouwer`); `LyapunovPerron.lean` moved to `Toolkit/PDE/Stability/` (namespace
+  `C0Semigroup`, so `T.exists_decaying_mildSolution`), new README there; folder deleted. No outside
+  importers; builds; standard axioms.
+- **2026-12-05 16:50. Paper design notes moved into paper folders (user decision).** `Design-Note/`
+  subfolders of `Equations/Boltzmann/Papers/{AMSY-Hk, AMUXY-JFA-2012, AMUXY-ARMA-2011, He2018}` and
+  `Equations/Landau/Implosion/`; references repointed; table in `Design-Note/README.md`.
+- **Planned after the JFA run: `KineticTheory/Foundations/`** (user 2026-12-05). The five loose
+  top-level files go into one folder: `Basic.lean` (spaces: `Vel`, `divergence`, phase space, i.e.
+  Basic + PhaseSpace), `TimeSpace.lean`, `Moments.lean` (mass, momentum, energy,
+  `HasFiniteMoments`, collision invariants), `Maxwellian.lean` (definition, scaling, derivatives,
+  decay, `PolyGrowth`), `MaxwellianMoments.lean`, `Hydrodynamics.lean`. Moves only, no renames;
+  waits because `Basic` is in the JFA and AMSY-Hk import closure.
+- **2026-12-05 16:53. `Toolkit/Calculus/Convex/` created (user-approved).** `Geometry/ConvexEnvelope.lean`
+  (182) and `OptimalTransport/ConvexAE.lean` (100) moved there; `Toolkit/Geometry/` deleted. Moves
+  only; consumers `EllipticRegularity/Abstract/ABP.lean`, `OptimalTransport/Brenier.lean` repointed;
+  builds.
+- **Planned for the JFA Phase 7 checkpoint (user 2026-12-05): no loose files in `Toolkit/FunctionalAnalysis/`
+  and `Toolkit/MeasureTheory/`.** Moves only, no renames. FunctionalAnalysis: `Operators/`
+  (StrongConvergence, TrilinearExtension), `Duality/` (GelfandTriple, DualityExistence).
+  MeasureTheory: `Lp/` gains L2NormSqIntegral, L2ProductConvergence, LpCauchyLimit,
+  LpComplexification, LpInterpolation, WeightedLpIntersection (11 files); `Integrals/` gains
+  RadialIntegrals, DyadicShellWeightedBound (7 files). Paper importers (JFA, AMSY-Hk) are repointed
+  at the checkpoint: JFA by its AI via a §R note; AMSY-Hk import lines by the coordinator (user
+  permission 2026-12-05, import lines only). Scheduled: user-approved 2026-12-05.
+- **2026-12-05 18:00. Side finding (F1 survey): near-duplicate files.**
+  `Galerkin/Examples/Problem107/Galerkin.lean` and
+  `FluidEquations/NavierStokes/Incompressible/SpectralMethod/FourierGalerkinTorus/Scheme.lean`
+  (453 lines each). To check and merge (one home, repoint) at the next cleanup round.
+- **2026-12-06 00:20. JFA follow-ups scheduled after AA (user decision).** Continuation retrofit
+  (F1 instances, ≈ −0.4k) by the JFA/AA AI after the AA close-out; the two Phase 7 abstractions
+  (invariant-group regularization, difference quotients; ≈ −1.5–2.5k) once their Toolkit versions
+  are written (design note pending user approval). Recorded in AA ROADMAP §R 00:20.
+- **2026-12-06 10:12. After AA: generalize the moment/tensor-test machinery (user-approved).** AA
+  Phase 4 rebuilt ≈ 2k lines of weak-formulation bookkeeping (tensor tests, time primitives, test
+  identities) because JFA `Section6/Moments` is stated for JFA's solution class. Generalize it once
+  for any F0 weak solution (with the JFA continuation retrofit) so ARMA reuses it; AA's logged reuse
+  candidates: tensor-test substitution for scaled weak equations, spatial moment construction with a
+  continuous quadratic form, lower velocity multiplier from the plain collision graph to L².
+- **2026-12-06 11:48. Guo modules to shared folders (user decision).** The 13 modules of the JFA
+  Guo retrofit (`Papers/AMUXY-JFA-2012/Section6/Energy/Hypocoercivity/`, 1,569 lines; instance
+  `guoMode_isHypocoerciveCompensator`) move to `Equations/Boltzmann/MacroMicro/Hypocoercivity/`
+  (compensator part: transport, projection, Maxwellian moments) and
+  `Equations/Boltzmann/NonCutoff/Linearized/Hypocoercivity/` (collision-dependent part), with the
+  JFA lemmas they use promoted to `NonCutoff/`. Done by the ARMA AI (formerly the JFA/AA AI) as
+  the first step of ARMA; see ARMA ROADMAP §R 11:48.
+- **2026-12-06. Guo promotion implemented.** Seven transport and macroscopic modules now live
+  in `Equations/Boltzmann/MacroMicro/Hypocoercivity/`. The six collision-dependent modules
+  live in `Equations/Boltzmann/NonCutoff/Linearized/Hypocoercivity/`. The shared
+  `NonCutoff/Linearized/TripleNormCoercivity/KernelFormDomain.lean` owns the microscopic
+  form-domain bound. JFA's `VelocityEstimates.lean` forwards its existing theorem to that proof.
+  `NonCutoff/TrilinearEstimates/VelocityDomain/WeightedEnergy.lean` owns the weighted velocity
+  norm identity.
+  The promoted modules import shared files directly. The Schwartz form-domain argument inherits
+  an existing indirect dependency on He's weighted trilinear estimate through
+  `NonCutoff/TrilinearEstimates/SharpUpperBound.lean`. The updated module paths and declaration
+  names are in JFA's `STATEMENTS.tsv`.
+- **2026-12-06. Shared files importing a paper folder (found at the ARMA statement checkpoint).**
+  `Equations/Boltzmann/NonCutoff/TrilinearEstimates/SharpUpperBound.lean` and `SoftPotentials.lean`
+  import `Papers/He2018/WeightedCollision`. Fix: promote that module (and what it needs) into
+  `NonCutoff/` and repoint He 2018. Not scheduled; needs a slot when no AI edits `NonCutoff/`.
+- **2026-12-06, DONE 21:50 (ARMA pre-Phase-4 checkpoint).** File moved, three imports repointed, folder archived to `pde_ai/Archive/He2018-retired-2026-12-06/` and deleted.
+- **2026-12-06. He 2018 is not a formalization target (user).** Retire `Papers/He2018/`: move its
+  only Lean file `WeightedCollision.lean` (380 lines, already in namespace
+  `KineticTheory.Boltzmann.NonCutoff`) to `Equations/Boltzmann/NonCutoff/TrilinearEstimates/`,
+  repoint the three importers (`NonCutoff/TrilinearEstimates/{SharpUpperBound,SoftPotentials}`,
+  `KineticTheory/All`), cite He 2018 in the docstring, archive the folder's README and design notes
+  privately, and delete the folder. Import-path change only, but it triggers a rebuild of everything
+  downstream (JFA, AA, ARMA, AMSY): do it when no AI is building (after the AMSY S2.4 fork, before
+  restarting the ARMA AI or at its pre-Phase-4 checkpoint).

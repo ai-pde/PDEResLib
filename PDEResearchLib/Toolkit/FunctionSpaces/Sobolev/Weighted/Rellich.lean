@@ -1,7 +1,7 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Zero
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Local compactness (Rellich) for weighted Sobolev spaces

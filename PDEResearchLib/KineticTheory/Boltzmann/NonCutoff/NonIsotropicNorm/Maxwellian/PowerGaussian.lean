@@ -1,6 +1,6 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Multipliers.PeetreInequality
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Fourier.FourierPositiveBounded
 
 /-!

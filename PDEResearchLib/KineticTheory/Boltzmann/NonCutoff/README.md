@@ -17,10 +17,10 @@ downward in the following layers.
 | 5 | `TrilinearEstimates/` | headline trilinear theorems |
 | 5 | `Linearized/` | Mouhot–Strain (2007) coercivity of the linearized operator (null space, weighted coercivity); AMUXY (2012) Thm 1.1 in `Linearized/TripleNormCoercivity/` |
 
-Layer 0 is the cutoff-independent foundation in `Boltzmann/` (`Basic`, `WeakForm`, `Conservation`,
+Layer 0 is the cutoff-independent foundation in `Equations/Boltzmann/` (`Basic`, `WeakForm`, `Conservation`,
 `CollisionAdjoint`, `LinearizedDirichletForm`, `CollisionGeometry/`, `Cutoff/`, the latter including
 `Cutoff/Linearized/`, the compact gain part of a bounded model kernel). One documented exception:
-the foundation `Boltzmann/WeakForm` (weak form in cancellation form) uses the angular truncation
+the foundation `Equations/Boltzmann/WeakForm` (weak form in cancellation form) uses the angular truncation
 defined in `CancellationLemma/Cancellation`, which itself imports only `CollisionGeometry/Geometry`
 and Toolkit.
 

@@ -5,8 +5,8 @@ import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.AnalyticFredholm
 /-!
 # Spectral localization under relatively compact perturbations
 
-This is the relative compact perturbation argument used in
-Alonso–Morimoto–Sun–Yang, §4.1.
+Isolated eigenvalues with finite-dimensional Riesz subspaces for relatively compact
+perturbations of a closed operator (analytic Fredholm alternative).
 -/
 
 open Set Metric Topology ContinuousLinearMap
@@ -191,8 +191,7 @@ private theorem compact_resolvent_sub_relativePerturbation {z : ℂ}
 
 /-- On a connected open reference resolvent region containing a common
 resolvent point, a relatively compact perturbation has only isolated
-eigenvalues with finite-dimensional Riesz subspaces. This is the
-spectral localization needed in Alonso–Morimoto–Sun–Yang, §4.1. -/
+eigenvalues with finite-dimensional Riesz subspaces. -/
 theorem spectrum_relativePerturbation_discrete
     {Ω : Set ℂ} (ho : IsOpen Ω) (hc : IsPreconnected Ω) (hΩ : Ω ⊆ resolventSet B)
     (hC : IsCompactOperator C)

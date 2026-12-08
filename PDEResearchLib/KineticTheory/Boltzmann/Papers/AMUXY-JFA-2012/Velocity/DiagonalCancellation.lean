@@ -9,9 +9,9 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace KineticTheory.Boltzmann.AMUXY.JFA
+namespace KineticTheory.Boltzmann
 
-open NonCutoff
+open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
@@ -22,25 +22,18 @@ local notation "Z" => (V × V) × S
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
-/-- A measurable rearrangement of the collision variables that places the partner velocity first.
--/
-private def partnerSliceEquiv : Z ≃ᵐ V × (V × S) :=
+private def AMUXY.JFA.partnerSliceEquiv : Z ≃ᵐ V × (V × S) :=
   ((MeasurableEquiv.prodComm : (V × V) ≃ᵐ (V × V)).prodCongr
     (MeasurableEquiv.refl S)).trans MeasurableEquiv.prodAssoc
 
-/-- `partnerSliceEquiv` pushes `(volume.prod volume).prod (sphereMeasure 3)` forward to
-`volume.prod (volume.prod (sphereMeasure 3))`. -/
-private theorem measurePreserving_partnerSliceEquiv :
+private theorem AMUXY.JFA.measurePreserving_partnerSliceEquiv :
     MeasurePreserving (partnerSliceEquiv )
       ((volume.prod volume).prod (sphereMeasure 3))
       (volume.prod (volume.prod (sphereMeasure 3))) :=
   (measurePreserving_prodAssoc volume volume (sphereMeasure 3)).comp
     ((Measure.measurePreserving_swap (μ := volume) (ν := volume)).prod (MeasurePreserving.id _))
 
-/-- If `F` is integrable with respect to `(volume.prod volume).prod (sphereMeasure 3)`, then for
-almost every `w : V` with respect to `volume`, `(fun p : V × S => F ((p.1, w), p.2))` is
-integrable with respect to `volume.prod (sphereMeasure 3)`. -/
-private theorem integrable_partner_slices {F : Z → ℝ}
+private theorem AMUXY.JFA.integrable_partner_slices {F : Z → ℝ}
     (hF : Integrable F ((volume.prod volume).prod (sphereMeasure 3))) :
     ∀ᵐ w : V ∂volume, Integrable
       (fun p : V × S => F ((p.1, w), p.2)) (volume.prod (sphereMeasure 3)) := by
@@ -51,10 +44,7 @@ private theorem integrable_partner_slices {F : Z → ℝ}
         (partnerSliceEquiv ).symm.measurableEmbedding |>.mpr hF
   exact hr.prod_right_ae
 
-/-- If `F` is integrable with respect to `(volume.prod volume).prod (sphereMeasure 3)`, then `(∫
-x, F x ∂((volume.prod volume).prod (sphereMeasure 3)))` is the integral `∫ w : V, ∫ p : V × S, F
-((p.1, w), p.2) ∂volume.prod (sphereMeasure 3)`. -/
-private theorem integral_partner_slices {F : Z → ℝ}
+private theorem AMUXY.JFA.integral_partner_slices {F : Z → ℝ}
     (hF : Integrable F ((volume.prod volume).prod (sphereMeasure 3))) :
     (∫ x, F x ∂((volume.prod volume).prod (sphereMeasure 3))) =
       ∫ w : V, ∫ p : V × S, F ((p.1, w), p.2) ∂volume.prod (sphereMeasure 3) := by
@@ -63,9 +53,71 @@ private theorem integral_partner_slices {F : Z → ℝ}
   rw [← he.integral_comp' F]
   exact integral_prod _ ((he.integrable_comp_emb e.symm.measurableEmbedding).2 hF)
 
+/-- Estimate the angular integral in the cutoff diagonal term. -/
+private theorem AMUXY.JFA.diagonalCancellation_angular_integral_le :
+    ∀ {K : CollisionKernel 3} {s γ : ℝ},
+      IsPowerLawNonCutoff K s γ →
+        (∀ r ≥ 0, K.kin r = r ^ γ) →
+          ∀ {ε : ℝ},
+            0 < ε →
+              ∀ {g : V → ℝ},
+                let J := K.angularTruncation ε;
+                let X := fun x => M x.1.1 * g x.1.2 ^ 2;
+                let Y := fun x => M (postVel x.1.1 x.1.2 ↑x.2) * g x.1.2 ^ 2;
+                let D := fun x => J.B (x.1.1 - x.1.2) ↑x.2;
+                Integrable X J.collisionMeasure →
+                  Integrable Y J.collisionMeasure →
+                    (∀ {f : (V × V) × ↑(sphere 0 1) → ℝ},
+                        Integrable f J.collisionMeasure →
+                          Integrable (fun x => D x * f x) ((volume.prod volume).prod
+                            (sphereMeasure 3))) →
+                      let T := fun v w => cancellationKernel 3 (fun u t => u ^ γ * K.ang t) ε ‖v -
+                        w‖;
+                      (fun w =>
+                          ∫ (p : V × ↑(sphere 0 1)),
+                            D ((p.1, w), p.2) *
+                              (Y ((p.1, w), p.2) - X ((p.1, w), p.2)) ∂volume.prod (sphereMeasure
+                                3)) =ᵐ[volume]
+                        fun w => (∫ (v : V), M v * T v w) * g w ^ 2 := by
+  intro K s γ hK hkin ε hε g J X Y D hX hY hd T
+  filter_upwards [integrable_partner_slices (hd hX), integrable_partner_slices (hd hY)]
+    with w hwX hwY
+  by_cases hzero : g w = 0
+  · simp [X, Y, hzero]
+  let W (p : V × S) := D ((p.1, w), p.2)
+  have hD (p : V × S) : W p = ‖p.1 - w‖ ^ γ *
+      J.ang (⟪p.1 - w, (p.2 : V)⟫ / ‖p.1 - w‖) := by
+    simp only [W, D, CollisionKernel.B, J, CollisionKernel.angularTruncation,
+      hkin _ (norm_nonneg _)]
+  have hgain : Integrable (fun p : V × S => W p * M (postVel p.1 w p.2))
+      (volume.prod (sphereMeasure 3)) := by
+    refine (hwY.const_mul (g w ^ 2)⁻¹).congr (Eventually.of_forall fun p => ?_)
+    dsimp [W, Y]
+    field_simp
+  have hloss : Integrable (fun p : V × S => W p * M p.1)
+      (volume.prod (sphereMeasure 3)) := by
+    refine (hwX.const_mul (g w ^ 2)⁻¹).congr (Eventually.of_forall fun p => ?_)
+    dsimp [W, X]
+    field_simp
+  have heq (p : V × S) : D ((p.1, w), p.2) * (Y ((p.1, w), p.2) - X ((p.1, w), p.2)) =
+      (W p * M (postVel p.1 w p.2) - W p * M p.1) * g w ^ 2 := by
+    dsimp [W, Y, X]
+    ring
+  simp_rw [heq, integral_mul_const]
+  congr 1
+  have hsub : Integrable (fun p : V × S => W p * M (postVel p.1 w p.2) - W p * M p.1)
+      (volume.prod (sphereMeasure 3)) := hgain.sub hloss
+  rw [integral_prod _ hsub]
+  simp_rw [← mul_sub, hD]
+  exact integral_cutoff_productDifference_eq_cancellationKernel (by decide)
+    hK.forward_supported hK.measurable_angular hε.le _ (measurable_id.pow_const _) w
+    continuous_maxwellian.measurable
+    (hgain.congr (Eventually.of_forall fun p => by simp only [hD, id_eq, J]))
+    (hloss.congr (Eventually.of_forall fun p => by simp only [hD, id_eq, J]))
+
 /-- Uniform cancellation bound needed for the lower-weight error in Proposition 2.16. -/
-theorem JFAKernel.exists_cutoff_diagonal_cancellation_bound
-    {K : CollisionKernel 3} {s γ : ℝ} (hK : JFAKernel K s γ) (hk : Measurable K.kin)
+theorem NonCutoff.IsPowerLawNonCutoff.exists_cutoff_diagonal_cancellation_bound
+    {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) (hk : Measurable K.kin)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {ε : ℝ}, 0 < ε → ∀ {g : V → ℝ}, Measurable g →
       weightedVelocityEnergy γ g ≠ ⊤ →
@@ -99,40 +151,7 @@ theorem JFAKernel.exists_cutoff_diagonal_cancellation_bound
   have he : (fun w : V => ∫ p : V × S, D ((p.1, w), p.2) *
       (Y ((p.1, w), p.2) - X ((p.1, w), p.2)) ∂volume.prod (sphereMeasure 3))
       =ᵐ[volume] fun w => (∫ v, M v * T v w) * g w ^ 2 := by
-    filter_upwards [integrable_partner_slices (hd hX), integrable_partner_slices (hd hY)]
-      with w hwX hwY
-    by_cases hzero : g w = 0
-    · simp [X, Y, hzero]
-    let W (p : V × S) := D ((p.1, w), p.2)
-    have hD (p : V × S) : W p = ‖p.1 - w‖ ^ γ *
-        J.ang (⟪p.1 - w, (p.2 : V)⟫ / ‖p.1 - w‖) := by
-      simp only [W, D, CollisionKernel.B, J, CollisionKernel.angularTruncation,
-        hkin _ (norm_nonneg _)]
-    have hgain : Integrable (fun p : V × S => W p * M (postVel p.1 w p.2))
-        (volume.prod (sphereMeasure 3)) := by
-      refine (hwY.const_mul (g w ^ 2)⁻¹).congr (Eventually.of_forall fun p => ?_)
-      dsimp [W, Y]
-      field_simp
-    have hloss : Integrable (fun p : V × S => W p * M p.1)
-        (volume.prod (sphereMeasure 3)) := by
-      refine (hwX.const_mul (g w ^ 2)⁻¹).congr (Eventually.of_forall fun p => ?_)
-      dsimp [W, X]
-      field_simp
-    have heq (p : V × S) : D ((p.1, w), p.2) * (Y ((p.1, w), p.2) - X ((p.1, w), p.2)) =
-        (W p * M (postVel p.1 w p.2) - W p * M p.1) * g w ^ 2 := by
-      dsimp [W, Y, X]
-      ring
-    simp_rw [heq, integral_mul_const]
-    congr 1
-    have hsub : Integrable (fun p : V × S => W p * M (postVel p.1 w p.2) - W p * M p.1)
-        (volume.prod (sphereMeasure 3)) := hgain.sub hloss
-    rw [integral_prod _ hsub]
-    simp_rw [← mul_sub, hD]
-    exact integral_cutoff_productDifference_eq_cancellationKernel (by decide)
-      hK.forward_supported hK.measurable_angular hε.le _ (measurable_id.pow_const _) w
-      continuous_maxwellian.measurable
-      (hgain.congr (Eventually.of_forall fun p => by simp only [hD, id_eq, J]))
-      (hloss.congr (Eventually.of_forall fun p => by simp only [hD, id_eq, J]))
+    exact @diagonalCancellation_angular_integral_le K s γ hK hkin ε hε g hX hY hd
   rw [integral_congr_ae he, weightedVelocityEnergy, ← lintegral_const_mul]
   · refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun w => ?_)
     rw [enorm_mul, Real.enorm_eq_ofReal (sq_nonneg _), ENNReal.ofReal_mul
@@ -153,4 +172,4 @@ theorem JFAKernel.exists_cutoff_diagonal_cancellation_bound
       exact mul_le_mul_right (by simpa only [norm_sub_rev] using hGauss w) _
   · exact (((continuous_bracket_rpow _).measurable).mul (hg.pow_const _)).ennreal_ofReal
 
-end KineticTheory.Boltzmann.AMUXY.JFA
+end KineticTheory.Boltzmann

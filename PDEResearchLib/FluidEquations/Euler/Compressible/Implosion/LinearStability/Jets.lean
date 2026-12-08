@@ -5,7 +5,7 @@ import PDEResearchLib.FluidEquations.Euler.Compressible.Implosion.LinearStabilit
 # Weighted jets of `L_{E,s}` and `L_E`; (4.5c) for every `ϖ`
 
 Pointwise tools for extending part B's estimates from test fields to fields with finite weighted
-norms (used by the bridge to the kinetic framework, `KineticTheory/Landau/Implosion/Bridge`).
+norms (used by the bridge to the kinetic framework, `KineticTheory/Equations/Landau/Implosion/Bridge`).
 
 * `jet N g X = Σ_{i ≤ N} ⟨X⟩ⁱ ‖Dⁱg(X)‖`, the weighted `N`-jet; `jet_bil_le` (Leibniz rule against
   a symbol `a` of order `A`: `jet N (B(a, V)) ≤ C A jet N V`), `jet_pd_le`

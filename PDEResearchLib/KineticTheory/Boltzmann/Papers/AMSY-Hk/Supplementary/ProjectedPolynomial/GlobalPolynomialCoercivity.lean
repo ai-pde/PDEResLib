@@ -99,7 +99,7 @@ private theorem projected_polynomial_collision_core_le
   rw [hfq, hfs]
   exact hc
 
-set_option maxHeartbeats 1900000 in
+set_option maxHeartbeats 950000 in
 set_option synthInstance.maxHeartbeats 150000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In the finite-mode viscous polynomial equation the restored Maxwellian

@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Density
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
 /-!
 # Interpolation of the `H^s` norms

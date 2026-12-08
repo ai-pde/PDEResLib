@@ -1,4 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionalAnalysis.Semigroup.Stability.DissipativeCompact
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Operators.ClosableOperator
 
 /-!
 # Dissipative modulo compact on a core
@@ -6,7 +7,8 @@ import PDEResearchLib.Toolkit.FunctionalAnalysis.Semigroup.Stability.Dissipative
 `exists_stable_splitting_of_dissipative` needs the energy inequality
 `Re ⟪A x, x⟫ ≤ −λ ‖x‖² + ‖J x‖²` on the whole generator domain. In applications it is proved on
 smooth functions, a core. If the generator is the closure of an operator `P`, the inequality on
-`D(P)` extends to the closure (both sides are continuous in the graph norm), so it suffices
+`D(P)` extends to the closure (both sides are continuous in the graph norm;
+`LinearPMap.forall_closure_of_forall`), so it suffices
 (`C0Semigroup.exists_stable_splitting_of_dissipative_core`).
 -/
 
@@ -19,24 +21,6 @@ namespace C0Semigroup
 
 variable {H Y : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup Y] [InnerProductSpace ℂ Y] [CompleteSpace Y]
-
-/-- An inequality on the graph of `P` that is closed in the graph topology extends to the graph
-of `P.closure`. -/
-theorem _root_.LinearPMap.forall_closure_of_forall {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] {P : E →ₗ.[ℂ] E} {S : Set (E × E)} (hS : IsClosed S)
-    (h : ∀ x : P.domain, ((x : E), P x) ∈ S) (x : P.closure.domain) :
-    ((x : E), P.closure x) ∈ S := by
-  by_cases hP : P.IsClosable
-  · have hx := P.closure.mem_graph x
-    rw [← hP.graph_closure_eq_closure_graph, ← SetLike.mem_coe,
-      Submodule.topologicalClosure_coe] at hx
-    refine closure_minimal (fun q hq => ?_) hS hx
-    obtain ⟨y, hy1, hy2⟩ := (P.mem_graph_iff).1 hq
-    have := h y
-    rwa [hy1, hy2, Prod.mk.eta] at this
-  · revert x
-    rw [LinearPMap.closure_def' hP]
-    exact h
 
 /-- **Dissipative modulo compact on a core.** -/
 theorem exists_stable_splitting_of_dissipative_core (T : C0Semigroup ℂ H) {P : H →ₗ.[ℂ] H}

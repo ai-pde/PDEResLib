@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Energy.WeakTimeEnergy
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».LocalExistence.Linear.Tests.FiniteModeTimeTrace
 
 /-! # The energy identity for a weighted jet with a dual time derivative -/
 

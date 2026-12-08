@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Basic
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
 import PDEResearchLib.FluidEquations.Euler.Compressible.Implosion.Profile
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 

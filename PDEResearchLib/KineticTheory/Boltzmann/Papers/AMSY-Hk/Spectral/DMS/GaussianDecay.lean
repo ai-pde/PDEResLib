@@ -115,12 +115,6 @@ def lpDiag (A : ι → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A
         simp only [lp.coeFn_smul, Pi.smul_apply, map_smul, RingHom.id_apply] }
     C (norm_diag_le A hC hA)
 
-/-- If `0 ≤ C` and `∀ i, ‖A i‖ ≤ C`, then the norm of `lpDiag A hC hA` is bounded above by `C`. -/
-theorem norm_lpDiag_le (A : ι → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A i‖ ≤ C) :
-    ‖lpDiag A hC hA‖ ≤ C :=
-  LinearMap.mkContinuous_norm_le _ hC (norm_diag_le A hC hA)
-
-/-- If `0 ≤ C` and `∀ i, ‖A i‖ ≤ C`, then `lpDiag A hC hA x i` equals `A i (x i)`. -/
 @[simp] theorem lpDiag_apply (A : ι → H →L[ℂ] H) {C : ℝ} (hC : 0 ≤ C) (hA : ∀ i, ‖A i‖ ≤ C)
     (x : lp (fun _ : ι => H) 2) (i : ι) : lpDiag A hC hA x i = A i (x i) :=
   rfl

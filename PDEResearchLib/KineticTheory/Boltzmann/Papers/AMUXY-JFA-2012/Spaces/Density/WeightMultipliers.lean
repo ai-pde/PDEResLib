@@ -1,7 +1,25 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Energy.WeakDerivatives
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
-/-! # Bounded velocity multipliers for cutoff and convolution -/
+/-! # Bounded velocity multipliers for cutoff and convolution
+
+The weights `⟨v⟩^p` of the energy spaces of [AMUXY12] are used as multipliers in the density
+argument. For `p ≤ 0` the weight is bounded and globally Lipschitz; for `p > 0` it agrees on every
+ball with a bounded Lipschitz function. Both facts feed the multiplier estimates of
+`ComponentNorm`.
+
+## Main results
+
+* `lipschitzWith_bracket_rpow_nonpos`: `v ↦ ⟨v⟩^p` is `|p|`-Lipschitz for `p ≤ 0`.
+* `exists_bounded_lipschitz_eq_bracket_rpow`: on `|v| ≤ R`, `⟨v⟩^p` equals a bounded Lipschitz
+  function.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib TopologicalSpace
 open scoped ContDiff NNReal
@@ -10,7 +28,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
-/-- Bracket powers with nonpositive exponent are globally Lipschitz. -/
+/-- Bracket powers with nonpositive exponent are globally Lipschitz, with constant `|p|`. -/
 theorem lipschitzWith_bracket_rpow_nonpos {p : ℝ} (hp : p ≤ 0) :
     LipschitzWith ‖p‖₊ (fun v : Vel 3 => bracket v ^ p) := by
   refine lipschitzWith_of_nnnorm_fderiv_le

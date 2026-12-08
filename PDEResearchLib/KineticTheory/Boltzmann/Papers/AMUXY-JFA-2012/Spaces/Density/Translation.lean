@@ -1,8 +1,36 @@
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Dissipation.SliceEnergy
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.SliceEnergy
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Calculus.Density
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
-/-! # Mollification in the integrated velocity fractional seminorm -/
+/-! # Mollification in the integrated velocity fractional seminorm
+
+On functions with compact velocity support, the phase dissipation of [AMUXY12] is comparable to the
+integrated fractional seminorm `∫_x ‖f(x, ·)‖²_{Ḣ^s_v} dx` plus `‖f‖²_{L²}` (`CompactSupport`). This
+file writes this seminorm in translation form,
+
+  `∫_{ℝ³} ‖f(· + (0, h)) - f‖²_{L²(ℝ⁶)} / |h|^{3+2s} dh`,
+
+which commutes with phase convolution, and proves that mollification converges in it.
+
+## Main definitions
+
+* `velocityIncrement f h`: `z ↦ f(z + (0, h)) - f(z)`.
+* `velocityFractionalEnergy s f`: the translation form above.
+
+## Main results
+
+* `velocityFractionalEnergy_eq_slices`: equality with the integral of the squared Gagliardo
+  seminorms of the velocity slices.
+* `velocityIncrement_normed_convolution`: translation in `v` commutes with convolution.
+* `tendsto_velocityFractionalEnergy_mollification`: convergence of mollifications for `f ∈ L²`
+  with finite fractional energy.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory MeasureTheory.Measure Metric PDEResLib Set
 open scoped Convolution ENNReal Topology
@@ -27,11 +55,13 @@ instance phaseVolumeIsNegInvariant : IsNegInvariant (volume : Measure Phase) := 
   rw [← map_prod_map _ _ measurable_neg measurable_neg, map_neg_eq_self]
   rfl
 
-/-- Translation of a phase field in velocity alone, followed by subtraction. -/
+/-- Translation of a phase field in velocity alone, followed by subtraction:
+`f(x, v + h) - f(x, v)`. -/
 def velocityIncrement (f : Phase → ℝ) (h : V) (z : Phase) : ℝ :=
   f (z + (0, h)) - f z
 
-/-- The squared fractional velocity seminorm in translation coordinates. -/
+/-- The squared fractional velocity seminorm in translation coordinates:
+`∫ ‖f(· + (0, h)) - f‖²_{L²} |h|^{-3-2s} dh`. -/
 def velocityFractionalEnergy (s : ℝ) (f : Phase → ℝ) : ℝ≥0∞ :=
   ∫⁻ h : V, eLpNorm (velocityIncrement f h) 2 volume ^ 2 / ‖h‖ₑ ^ (3 + 2 * s)
 
@@ -47,7 +77,8 @@ theorem measurable_velocityFractionalIntegrand (s : ℝ) {f : Phase → ℝ}
   fun_prop
 
 /-- The translation representation equals the spatial integral of the
-squared fractional seminorm of the velocity slices. -/
+squared fractional seminorm of the velocity slices (Tonelli), and the slice seminorms are
+measurable in `x`. -/
 private theorem velocityFractionalEnergy_data (s : ℝ) {f : Phase → ℝ} (hf : Measurable f) :
     let S (x : V) := fracDiffENorm volume univ 2 s (fun v => f (x, v)) ^ (2 : ℝ)
     Measurable S ∧ velocityFractionalEnergy s f = ∫⁻ x : V, S x := by
@@ -121,7 +152,9 @@ theorem velocityIncrement_normed_convolution (φ : ContDiffBump (0 : Phase))
   exact normed_convolution_comp_add_sub φ hf (0, h) z
 
 /-- Mollification of a phase-space `L²` field converges in the integrated
-velocity fractional seminorm when this seminorm is finite. -/
+velocity fractional seminorm when this seminorm is finite. For each `h` the increment converges in
+`L²`, and dominated convergence in `h` uses `‖φ * u‖_{L²} ≤ ‖u‖_{L²}` for the normalized mollifier.
+-/
 theorem tendsto_velocityFractionalEnergy_mollification
     {s : ℝ} {f : Phase → ℝ} (hf : Measurable f) (hf₂ : MemLp f 2 volume)
     (hfD : velocityFractionalEnergy s f ≠ ⊤) {φ : ℕ → ContDiffBump (0 : Phase)}

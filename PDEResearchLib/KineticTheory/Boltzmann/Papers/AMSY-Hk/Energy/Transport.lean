@@ -39,25 +39,6 @@ private theorem besselLp_ofSchwartz_zero (φ : 𝓢(V, ℂ)) :
       BesselPotentialSpace.toDistribution_ofLp_zero, Lp.toTemperedDistribution_toLp_eq]
   rw [he, BesselPotentialSpace.besselLp_ofLp]
 
-/-- The real part of the weighted transport pairing vanishes on each
-Schwartz velocity coefficient, at any polynomial energy weight. -/
-theorem re_inner_weighted_transportTest_self (w : ℝ) (n : Fin 3 → ℤ) (φ : 𝓢(V, ℂ)) :
-    (⟪(WeightedBesselPotentialSpace.ofSchwartz (transportTest n φ) : H w 2),
-      (WeightedBesselPotentialSpace.ofSchwartz φ : H w 2)⟫_ℂ).re = 0 := by
-  let U := SchwartzMap.smulLeftCLM ℂ (bracketWeight w) φ
-  have hcomm : SchwartzMap.smulLeftCLM ℂ (bracketWeight w) (transportTest n φ) =
-      transportSchwartz n U := by
-    ext v
-    rw [transportTest_eq_transportSchwartz, smulLeftCLM_bracketWeight_apply,
-      transportSchwartz_apply, transportSchwartz_apply]
-    simp only [U, smulLeftCLM_bracketWeight_apply, Complex.real_smul]
-    ring
-  rw [WeightedBesselPotentialSpace.inner_def, WeightedBesselPotentialSpace.toBessel_ofSchwartz,
-    WeightedBesselPotentialSpace.toBessel_ofSchwartz, hcomm, BesselPotentialSpace.inner_def,
-    besselLp_ofSchwartz_zero, besselLp_ofSchwartz_zero]
-  rw [← transportOp_toLp n U]
-  exact re_inner_transportOp_self n ⟨U.toLp 2 volume, toLp_mem_transportOp_domain n U⟩
-
 /-- In the weighted velocity inner product a Schwartz coefficient tests the
 underlying distribution against the conjugated coefficient times the square
 of the energy weight. -/

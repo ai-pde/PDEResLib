@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import PDEResearchLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 

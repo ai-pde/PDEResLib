@@ -1,0 +1,1309 @@
+% Compile with latexmk -xelatex main.tex.
+\documentclass[hyperref={colorlinks=true,linkcolor=blue,urlcolor=blue}]{beamer}
+\usepackage{booktabs}
+\usetheme{Madrid}
+\usecolortheme{orchid}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{section in toc}[sections numbered]
+\setbeamertemplate{subsection in toc}[subsections numbered]
+\setbeamercolor{itemize item}{fg=black}
+\setbeamercolor{enumerate item}{fg=black}
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+\input{assets/workshop-footer.tex}
+\makeatother
+
+\usepackage{natbib}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs} % for professional tables
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings, breakable, skins}
+
+%%%%%%%%%%% Lean Syntax %%%%%%%%%%%%
+
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\lstloadaspects{procnames}
+% Lean in VS Code, Default Light+ (light_plus.json and light_vs.json).
+% Shared by every runnable listing and style=source excerpt.
+\definecolor{codebg}{HTML}{FFFFFF}
+\definecolor{leantext}{HTML}{000000}
+\definecolor{leankeyword}{HTML}{0000FF}
+\definecolor{leancomment}{HTML}{008000}
+\definecolor{leanstring}{HTML}{A31515}
+\definecolor{leannumber}{HTML}{098658}
+\definecolor{leanfunction}{HTML}{795E26}
+\lstdefinelanguage{Lean}{
+ morekeywords={def,theorem,example,axiom,opaque,abbrev,inductive,structure,class,instance,where,deriving,namespace,end,section,variable,universe,import,open,if,then,else,match,with,let,in,fun,forall,by,exact,intro,apply,gcongr,norm_num,grind,constructor,cases,rcases,induction,have,show,from,calc,rfl,rw,simp,simpa,assumption,first,all_goals,try,repeat,done,decide,change,case,rename_i,refine,termination_by,decreasing_by,noncomputable,partial,unsafe,return,do,macro,syntax,Type,Prop,Sort,true,false,set_option,attribute,local,scoped,private,protected,export,mutual,include,omit,extends,\#check,\#eval,\#print,\#reduce,\#synth},
+ alsoletter={\#},
+ sensitive=true, morecomment=[l]{--}, morecomment=[n]{/-}{-/}, morestring=[b]"
+}
+\lstset{language=Lean,basicstyle=\ttfamily\small\color{leantext},keywordstyle=\color{leankeyword},
+ identifierstyle=\color{leantext},commentstyle=\color{leancomment},stringstyle=\color{leanstring},backgroundcolor=\color{codebg},
+ procnamekeys={def,theorem,axiom,opaque,abbrev,inductive,structure,class},procnamestyle=\color{leanfunction},
+ frame=none,columns=fullflexible,keepspaces=true,showstringspaces=false,
+ breaklines=true,aboveskip=7pt,belowskip=7pt,xleftmargin=4pt,xrightmargin=4pt,
+ literate={·}{{$\cdot$}}1 {α}{{$\alpha$}}1 {β}{{$\beta$}}1 {γ}{{$\gamma$}}1
+ {→}{{$\to$}}2 {←}{{$\leftarrow$}}2 {∀}{{$\forall$}}1
+ {∧}{{$\land$}}1 {∨}{{$\lor$}}1 {¬}{{$\neg$}}1
+ {⟨}{{$\langle$}}1 {⟩}{{$\rangle$}}1 {⊢}{{$\vdash$}}1
+ {≠}{{$\ne$}}1 {≤}{{$\le$}}1 {▸}{{$\triangleright$}}1
+ {×}{{$\times$}}1 {↔}{{$\leftrightarrow$}}2 {∘}{{$\circ$}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+ {↑}{{$\uparrow$}}1 {⊕}{{$\oplus$}}1}
+\lstdefinestyle{source}{basicstyle=\ttfamily\small\color{leantext}}
+% Color numeric literals without recoloring digits in names such as UInt8,
+% or overriding the enclosing string/comment color.
+\makeatletter
+\def\lst@ProcessDigit#1{%
+  \lst@whitespacefalse
+  \lst@ifletter
+    \lst@AppendLetter#1%
+  \else
+    \ifx\lst@currstyle\relax
+      \lst@AppendOther{{\color{leannumber}#1}}%
+    \else
+      \lst@AppendOther#1%
+    \fi
+  \fi}
+\makeatother
+
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\newcommand{\blue}[1]{\textcolor{blue}{#1}}
+\newcommand{\cyan}[1]{\textcolor{cyan}{#1}}
+\newcommand{\fgreen}[1]{\textcolor{ForestGreen}{#1}}
+
+
+\ifdefined\DeclareUnicodeCharacter
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
+\DeclareUnicodeCharacter{03B3}{\ensuremath{\gamma}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2190}{\ensuremath{\leftarrow}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\land}}
+\DeclareUnicodeCharacter{2228}{\ensuremath{\lor}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{22A2}{\ensuremath{\vdash}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\fi
+% Inline Lean uses the same palette; retain the existing TeX-escaped API.
+\ExplSyntaxOn
+\cs_new_protected:Npn \lean_inline:n #1
+  { \lstinline[basicstyle=\ttfamily\color{leantext}]{#1} }
+\NewDocumentCommand{\code}{m}
+  {
+    \group_begin:
+    \tl_if_in:nnTF {#1} {$}
+      { \texttt{\color{leantext}#1} } % Existing mathematical-symbol fragments.
+      {
+        \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#1} }
+        \regex_replace_all:nnN { \\ ([\#_\{\}\$]) } { \1 } \l_tmpa_tl
+        \exp_args:NV \lean_inline:n \l_tmpa_tl
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\definecolor{queryLavender}{HTML}{DADAFF}
+\definecolor{queryGreen}{HTML}{CCFFCC}
+\lstdefinelanguage{lean}{
+  sensitive=true,
+  morekeywords={theorem,const,fun},keywordstyle=\color{red},
+  morekeywords=[2]{Type},keywordstyle=[2]\color{green!50!black},
+  literate={α}{{$\alpha$}}1 {β}{{$\beta$}}1 {↦}{{$\mapsto$}}1 {*}{{\textcolor{blue}{*}}}1
+}
+
+\usepackage{soul}
+\usepackage{threeparttable}
+\usepackage{multirow}
+
+\newcommand{\wuyang}[1]{{\color{blue}\sf{[Wuyang: #1]}}}
+
+\newcommand{\ours}{PDEResearchLib}
+
+
+\title[\ours{}]{\ours{}: Building Reusable Lean Frameworks for Verifiable PDE Analysis}
+% \subtitle{Building a reusable Lean library for PDE analysis}
+\author[Chen, Sun]{Wuyang Chen, Weiran Sun}
+\institute{Simon Fraser University}
+\date{SLMath Workshop, December 2026}
+\graphicspath{{assets/}}
+
+\begin{document}
+
+
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+
+
+\section{Introduction}
+
+
+
+\begin{frame}{Status of PDE formalization in Lean}
+
+Research on \textbf{partial differential equations (PDEs)} (\red{PDE formalization, not PDE. PDE has been advancing fast for decades}) has advanced substantially in recent years (\red{months?}), both in \red{analytical methods} (\blue{Remove}) and in formal verification~\citep{tauceti2026,degorgi,openai2026navierstokes}.
+\blue{(Include also the individual projects research teams have done?)}
+
+However,
+\begin{itemize}
+  \item Major projects organize substantial computation and supporting formal developments around a particular result~\citep{openai2026navierstokes}. Such resource-intensive efforts are difficult for most research groups to reproduce, and their supporting developments need not be organized for reuse beyond the original target.
+  \item For PDE analysis, general-purpose Lean libraries \red{such as Mathlib and Tau Ceti} \blue{(I would remove this)} primarily provide mathematical background and foundational results~\citep{mathlibstats,tauceti2026}, but not designed to formalize analytical methods for \emph{research}-level PDE problems.
+\end{itemize}
+
+\end{frame}
+
+
+
+\begin{frame}{What makes a good Lean library for PDE research?}
+\begin{block}{Core research question:}
+How can we build a Lean library for verifiable PDE analysis that is generalizable, reusable, and driven by research problems, while supporting framework-level automation?
+\end{block}
+\begin{itemize}
+  \item \textbf{\red{Generalizability}.}\blue{How does our library contribute to this?}
+PDE theory is strongly dependent on the equation and its setting: there is no single theory that uniformly handles different nonlinearities, domains, boundary conditions, and notions of solution.
+% A reusable result must therefore share assumptions that matter across related problems without erasing the structure on which its proof depends.
+  \item \textbf{Frameworks.}
+PDE arguments rely on analytical frameworks that combine tools from several mathematical domains.
+% A weak-solution argument, for example, may connect measure theory, Sobolev spaces, functional analysis, and compactness, making compatibility between these components essential.
+  \item \textbf{Problem-driven.}
+Many PDE problems originate in applications and sit several layers above foundational analysis. Turning a model into a verifiable argument requires intermediate constructions, estimates, and connections between abstract theorems and concrete equations.
+
+\red{WS: See next page.}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Our plan}
+\begin{block}{PDE Research Library (PDEResLib):}
+Build a Lean library for PDE analysis that is reusable and driven by research problems, \red{while supporting framework-level automation} \blue{Don't know what this is.}?
+\end{block}
+\begin{itemize}
+\item {\bf Foundations}: function spaces, measure theory, functional analysis, harmonic analysis, abstract ODE and PDE frameworks.
+
+\medskip
+\item {\bf Research streams}: kinetic theory, elliptic theory, fluid equations
+\begin{itemize}
+
+\smallskip
+
+\item Framework-level tools, concepts, methods and results
+
+\smallskip
+\item Paper specific
+\end{itemize}
+
+\item {\bf Built from the most recent works backwards}
+
+\smallskip
+
+\item {\bf Unidirectional}: Foundations $\to$ Framework $\to$ Paper
+\end{itemize}
+\end{frame}
+
+
+
+
+% \begin{frame}{Can LLMs guarantee a useful PDE library?}
+% Two agents can formalize the same wave equation. One represents a solution as a function of a space--time pair, the other as a function of space returning a function of time.
+
+% \begin{block}{What compilation establishes}
+% Lean checks each declaration against its own statement. Applying one agent's uniqueness theorem to the other's solution still requires a common interface or a proved conversion.
+% \end{block}
+
+% A downstream proof tests whether independently correct declarations compose.
+% \end{frame}
+
+
+
+% \begin{frame}{Verifiable PDE reasoning}
+% \begin{block}{Analysis}
+% Given an equation and data, prove a property of its solutions. For the heat equation, can diffusion increase the maximum temperature?
+% \end{block}
+
+
+% \medskip
+% \begin{columns}[c,onlytextwidth]
+%   \begin{column}{0.43\textwidth}
+%     \includegraphics[width=\linewidth]{heat-kernel-definition.png}
+%   \end{column}
+%   \begin{column}{0.54\textwidth}
+%     \includegraphics[width=\linewidth]{pde-repository.png}
+%   \end{column}
+% \end{columns}
+% \end{frame}
+
+
+
+% \begin{frame}{Formal PDE analysis as a collaboration}
+% \small
+% \begin{itemize}
+%   \item Background: Formal Theorem Proving
+%   \item \textbf{Goal:} Verifiable \& scalable math research
+%     \begin{itemize}
+%       \item Mathematicians leave the \textbf{verification} of proof’s correctness to \textbf{machines}.
+%       \item \textbf{Decompose} math problems into pieces and solve \textbf{collaboratively} by larger teams.
+%     \end{itemize}
+% \end{itemize}
+% \(\rightarrow\)\textit{Make math research more transparent, scalable, collaborative.}
+
+% \smallskip
+% \begin{columns}[c,onlytextwidth]
+%   \begin{column}{0.35\textwidth}
+%     \centering
+%     \includegraphics[width=\linewidth]{tao-lean-journal.png}\par
+%     \smallskip
+%     \includegraphics[width=0.58\linewidth]{lean-theorem-prover.png}
+%   \end{column}
+%   \begin{column}{0.62\textwidth}
+%     \includegraphics[width=\linewidth]{tao-analysis-companion.png}
+%   \end{column}
+% \end{columns}
+% \end{frame}
+
+
+
+
+\begin{frame}{Overview of PDEResLib}
+% show screenshots of our library
+% \textcolor{red}{TODO: show an overview of our library}
+
+% \blue{Should I wait until the library is cleaned up?}
+
+\begin{center}
+  \includegraphics[width=12.5cm]{assets/LIBRARY-STRUCTURE-2026-12-05.png}
+\end{center}
+
+
+\end{frame}
+
+
+\begin{frame}{PDEResLib}
+\begin{itemize} \large
+\item PDEResLib is more than a passive recorder of existing results: \bigskip
+\begin{itemize} \large
+\item Fix gaps in papers: {\it To err is human}
+
+\bigskip
+
+\item Dependency graph
+
+\bigskip
+
+\item Develop abstract settings applicable across works
+\medskip
+\begin{itemize} \normalsize
+\item Modularize classical steps in PDE analysis
+
+\medskip
+
+\item Generalized existing setting
+
+\medskip
+
+\item Unify different methods
+\end{itemize}
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{PDEResLib: Example of Abstraction}
+\vspace{-0.5cm}
+\definecolor{ink}{HTML}{1F2937}\definecolor{muted}{HTML}{6B7280}\definecolor{cnt}{HTML}{9CA3AF}%
+\definecolor{tkblue}{HTML}{1D4ED8}\definecolor{tkfill}{HTML}{EFF6FF}\definecolor{ktgreen}{HTML}{047857}%
+\definecolor{ktfill}{HTML}{ECFDF5}\definecolor{grfill}{HTML}{F5F5F4}\definecolor{line}{HTML}{9CA3AF}%
+\definecolor{cpar}{HTML}{1D4ED8}\definecolor{cfo}{HTML}{C2410C}\definecolor{cso}{HTML}{7C3AED}\definecolor{cell}{HTML}{4B5563}%
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1in,y=1in,
+  pstep/.style={font=\sffamily\bfseries\Large,text=ink,anchor=west},
+  file/.style={font=\sffamily\large,text=muted,anchor=west},
+  head/.style={font=\sffamily\bfseries\LARGE,text=ink,anchor=west},
+  num/.style={circle,fill=tkblue,text=white,font=\sffamily\bfseries\large,inner sep=0pt,minimum size=0.3in},
+  card/.style={rounded corners=7pt,line width=1.6pt,fill=white,minimum width=3.15in,minimum height=1.08in},
+  ctitle/.style={font=\sffamily\bfseries\Large,anchor=north west},
+  ceq/.style={font=\sffamily\Large,text=ink,anchor=north west},
+  cnote/.style={font=\sffamily\large,text=muted,anchor=north west},
+  app/.style={font=\sffamily\bfseries\Large,text=ink,anchor=west},
+  appnote/.style={font=\sffamily\large,text=muted,anchor=west}]
+\useasboundingbox (0,0) rectangle (13.333,7.5);
+\fill[white] (0,0) rectangle (13.333,7.5);
+% panels
+\fill[tkfill,rounded corners=10pt] (0.35,0.62) rectangle (4.85,6.3);
+\fill[grfill,rounded corners=10pt] (5.0,0.62) rectangle (8.55,6.3);
+\fill[ktfill,rounded corners=10pt] (8.7,0.62) rectangle (13.0,6.3);
+% title
+\node[anchor=west,font=\sffamily\bfseries\fontsize{30}{34}\selectfont,text=ink] at (0.4,6.88) {Galerkin};
+\node[anchor=west,font=\sffamily\Large,text=muted] at (2.62,6.84) {PDEResLib/Galerkin \;\textperiodcentered\; abstract Galerkin method for linear problems \;\textperiodcentered\; 47 files \;\textperiodcentered\; 9.3k lines};
+
+% ---------------- left: the pipeline ----------------
+\node[head] (hp) at (0.55,5.95) {Abstract pipeline};
+\draw[tkblue!45,line width=2pt] (0.72,5.42) -- (0.72,5.42-6*0.68);
+\foreach \i/\s/\f in {
+  1/{Gelfand triple $V\subset H\subset V'$}/{Toolkit GelfandTriple \textperiodcentered\ Core/Setting},
+  2/{Basis: $(\iota w_k)$ orthonormal in $H$}/{Core/BasisExistence \textperiodcentered\ Gram--Schmidt},
+  3/{Galerkin ODE for coefficients}/{Core/ODE \textperiodcentered\ $*$/GalerkinSystem},
+  4/{Uniform energy bound}/{$*$/GalerkinSystem \textperiodcentered\ SecondOrder/Energy},
+  5/{Weak compactness in $L^2(0,T;X)$}/{Core/Compactness},
+  6/{Limit on $\mathrm{span}\{w_k\}$, density in $V$}/{$*$/Existence},
+  7/{$u'\in L^2(V')$, initial trace, uniqueness}/{$*$/Pointwise, $*$/Uniqueness \textperiodcentered\ Toolkit}}
+{
+  \pgfmathsetmacro{\y}{5.42-(\i-1)*0.68}
+  \node[num] at (0.72,\y) {\i};
+  \node[pstep] at (0.98,\y) {\s};
+  \node[file] at (0.98,\y-0.27) {\f};
+}
+
+% ---------------- middle: problem classes ----------------
+\node[head] at (5.2,5.95) {Problem classes};
+\foreach \i/\c/\t/\e/\nn/\cc in {
+  1/cpar/{Parabolic}/{$u'+A(t)u=f$}/{G\aa rding \textperiodcentered\ exists, unique}/{7 \textperiodcentered\ 1,400},
+  2/cfo/{1st-order hyperbolic}/{$u'+B(t)u=f$}/{transport \textperiodcentered\ exists, $L^\infty(H)$ bound}/{4 \textperiodcentered\ 681},
+  3/cso/{2nd-order hyperbolic}/{$u''+A(t)u=f$}/{wave \textperiodcentered\ exists, unique}/{8 \textperiodcentered\ 1,948},
+  4/cell/{Elliptic}/{$a(u,v)=\ell(v)$}/{coercive \textperiodcentered\ exists, unique}/{1 \textperiodcentered\ 76}}
+{
+  \pgfmathsetmacro{\y}{5.47-(\i-1)*1.22}
+  \node[card,draw=\c,anchor=north west] at (5.2,\y) {};
+  \node[ctitle,text=\c] (ct\i) at (5.32,\y-0.08) {\t};
+  \node[anchor=west,font=\sffamily\normalsize,text=cnt] at ([xshift=0.08in,yshift=-0.02in]ct\i.east) {\cc};
+  \node[ceq] at (5.32,\y-0.43) {\e};
+  \node[cnote] at (5.32,\y-0.76) {\nn};
+}
+
+% ---------------- right: applications ----------------
+\node[head] at (8.9,5.95) {Applications};
+\foreach \i/\c/\a/\nn/\cc in {
+  1/cpar/{Navier--Stokes LWP, $H^s(\mathbb{T}^d)$}/{linear step: parabolic Galerkin, uniform in $\nu$}/{6 \textperiodcentered\ 1,068},
+  2/cfo/{Euler LWP, $H^s(\mathbb{T}^d)$}/{linear step: transport Galerkin}/{12 \textperiodcentered\ 1,977}}
+{
+  \pgfmathsetmacro{\y}{5.42-(\i-1)*0.8}
+  \node[anchor=center] at (9.06,\y) {\tikz[baseline=-0.6ex]\fill[\c] (0,0) circle (0.085in);};
+  \node[app] (ap\i) at (9.22,\y) {\a};
+  \node[anchor=west,font=\sffamily\normalsize,text=cnt] at ([xshift=0.08in,yshift=-0.03in]ap\i.east) {\cc};
+  \node[appnote] at (9.22,\y-0.29) {\nn};
+}
+\node[font=\sffamily\large,text=ktgreen,anchor=north west,align=left] at (8.95,4.1)
+  {nonlinear step: Kato two-norm contraction\\in $C([0,T];L^2)$ \textemdash\ not Galerkin\\{\color{muted}Kato/Basic.lean\,{\normalsize\color{cnt}185}}};
+\draw[line,line width=0.6pt] (8.95,3.3) -- (12.8,3.3);
+\node[anchor=center] at (9.06,2.98) {\tikz[baseline=-0.6ex]\fill[cpar] (0,0) circle (0.085in);};
+\node[anchor=center] at (9.3,2.98) {\tikz[baseline=-0.6ex]\fill[cso] (0,0) circle (0.085in);};
+\node[anchor=center] at (9.54,2.98) {\tikz[baseline=-0.6ex]\fill[cell] (0,0) circle (0.085in);};
+\node[anchor=center] at (9.78,2.98) {\tikz[baseline=-0.6ex]\fill[cfo] (0,0) circle (0.085in);};
+\node[app] (pp) at (9.94,2.98) {Problems 101--107};
+\node[anchor=west,font=\sffamily\normalsize,text=cnt] at ([xshift=0.08in,yshift=-0.03in]pp.east) {21 \textperiodcentered\ 4,692};
+\node[appnote] at (9.22,2.68) {101--103: heat, wave, elliptic (Evans \S 7)};
+\node[appnote] at (9.22,2.4) {104--107: the Euler / NS chain above};
+\draw[line,line width=0.6pt] (8.95,2.1) -- (12.8,2.1);
+\node[app] (fg) at (8.95,1.78) {Fourier--Galerkin numerics for NS};
+\node[anchor=west,font=\sffamily\normalsize,text=cnt] at ([xshift=0.08in,yshift=-0.03in]fg.east) {4 \textperiodcentered\ 1,025};
+\node[font=\sffamily\bfseries\LARGE,text=ktgreen,anchor=west] at (8.95,1.34) {$\|u-u_N\|_{L^2}\le C\,N^{1-s}$};
+\node[appnote] at (8.95,0.96) {own scheme on $V_N$: error estimate, no compactness};
+
+% footer
+\node[anchor=west,font=\sffamily\normalsize,text=muted] at (0.4,0.33) {$*$ = Parabolic, Hyperbolic/FirstOrder, Hyperbolic/SecondOrder.\quad Toolkit: Lions--Magenes, weak time derivatives (FunctionSpaces/TimeDependent).\quad Elliptic: one file, no time.};
+\node[anchor=east,font=\sffamily\normalsize,text=muted] at (12.95,0.33) {as of 2026-12-05};
+\end{tikzpicture}}
+\end{center}
+\end{frame}
+
+\begin{frame}{PDEResLib: Example of Generalization}
+\definecolor{ink}{HTML}{1F2937}\definecolor{muted}{HTML}{6B7280}%
+\definecolor{orig}{HTML}{B45309}\definecolor{origfill}{HTML}{FFFBEB}%
+\definecolor{gen}{HTML}{1D4ED8}\definecolor{genfill}{HTML}{EFF6FF}%
+\definecolor{newc}{HTML}{047857}\definecolor{same}{HTML}{B45309}\definecolor{removed}{HTML}{DC2626}\definecolor{line}{HTML}{9CA3AF}%
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1in,y=1in,
+  root/.style={font=\sffamily\bfseries\fontsize{22}{26}\selectfont},
+  item/.style={font=\sffamily\fontsize{15.5}{18}\selectfont,text=ink},
+  fold/.style={font=\sffamily\bfseries\fontsize{16.5}{19}\selectfont,text=gen},
+  file/.style={font=\sffamily\bfseries\fontsize{14.5}{17}\selectfont,text=ink},
+  desc/.style={font=\sffamily\fontsize{13.5}{16}\selectfont,text=ink!85},
+  meta/.style={font=\sffamily\fontsize{12}{14}\selectfont,text=muted},
+  tagS/.style={circle,fill=same,text=white,font=\sffamily\bfseries\fontsize{11}{11}\selectfont,inner sep=1.6pt,minimum size=0.22in},
+  tagG/.style={tagS,fill=gen},
+  tagR/.style={tagS,fill=removed},
+  tagL/.style={tagS,fill=ink!70},
+  newtag/.style={rounded corners=3pt,fill=newc,text=white,font=\sffamily\bfseries\fontsize{10.5}{11}\selectfont,inner xsep=4pt,inner ysep=2.5pt},
+  card/.style={font=\sffamily\fontsize{13}{15.5}\selectfont,text=ink,align=left,inner sep=0pt},
+  branch/.style={draw=line,line width=0.9pt}]
+\useasboundingbox (0,0) rectangle (13.333,7.5);
+\fill[origfill,rounded corners=8pt] (0.10,1.55) rectangle (5.35,6.85);
+\fill[black!4,rounded corners=8pt] (0.10,0.10) rectangle (13.233,1.48);
+\fill[genfill,rounded corners=8pt] (5.43,1.55) rectangle (13.233,6.85);
+\node[anchor=west,font=\sffamily\bfseries\fontsize{28}{32}\selectfont,text=ink] at (0.15,7.17) {Hypocoercivity: DMS and its generalization};
+\node[anchor=east,font=\sffamily\fontsize{15}{18}\selectfont,text=ink] at (13.18,7.15) {\tikz[baseline=-0.6ex]\node[tagS]{5}; same \quad \tikz[baseline=-0.6ex]\node[tagG]{2}; generalized \quad \tikz[baseline=-0.6ex]\node[tagR]{4}; removed};
+\node[root,anchor=west,text=orig] at (0.32,6.45) {DMS 2015 (original)};
+\node[meta,anchor=west] at (0.32,6.09) {Dolbeault–Mouhot–Schmeiser, Trans.\ AMS 367};
+\draw[branch] (0.440,5.600) -- (0.620,5.600);
+\node[tagL] at (0.860,5.600) {1};
+\node[item,anchor=west] at (1.10,5.600) {Setting: $\partial_t f=(L-T)f$, $\Pi$ onto $\ker L$};
+\draw[branch] (0.440,5.070) -- (0.620,5.070);
+\node[tagL] at (0.860,5.070) {2};
+\node[item,anchor=west] at (1.10,5.070) {(H1), (H4): microscopic coercivity, bounds};
+\draw[branch] (0.440,4.540) -- (0.620,4.540);
+\node[tagL] at (0.860,4.540) {3};
+\node[item,anchor=west] at (1.10,4.540) {(H2) macroscopic coercivity};
+\draw[branch] (0.440,4.010) -- (0.620,4.010);
+\node[tagL] at (0.860,4.010) {4};
+\node[item,anchor=west] at (1.10,4.010) {(H3) parity $\Pi T\Pi=0$};
+\draw[branch] (0.440,3.480) -- (0.620,3.480);
+\node[tagL] at (0.860,3.480) {5};
+\node[item,anchor=west] at (1.10,3.480) {Compensator $A=(1+(T\Pi)^*T\Pi)^{-1}(T\Pi)^*$};
+\draw[branch] (0.440,2.950) -- (0.620,2.950);
+\node[tagL] at (0.860,2.950) {6};
+\node[item,anchor=west] at (1.10,2.950) {Lemma 1: bounds on $A$, $TA$};
+\draw[branch] (0.440,2.420) -- (0.620,2.420);
+\node[tagL] at (0.860,2.420) {7};
+\node[item,anchor=west] at (1.10,2.420) {Entropy $\tfrac12\|f\|^2+\varepsilon\,\mathrm{Re}\langle Af,f\rangle$};
+\draw[branch] (0.440,1.890) -- (0.620,1.890);
+\node[tagL] at (0.860,1.890) {8};
+\node[item,anchor=west] at (1.10,1.890) {Theorem 2: $\|S(t)f\|\le Ce^{-\lambda t}\|f\|$};
+\draw[branch] (0.440,5.900) -- (0.440,1.890);
+\node[root,anchor=west,text=gen] at (5.55,6.45) {Generalized (PDEResLib)};
+\node[fold,anchor=west] (n) at (5.55,5.830) {Toolkit/FunctionalAnalysis/Hypocoercivity/};
+\node[meta,anchor=west] at ([xshift=0.10in,yshift=-0.02in]n.east) {operator level \,·\, 8 files \,·\, 2.2k};
+\draw[branch] (5.670,5.360) -- (5.850,5.360);
+\node[file,anchor=west] (n) at (5.89,5.360) {Compensator};
+\node[meta,anchor=west] (m) at ([xshift=0.06in,yshift=-0.02in]n.east) {199};
+\node[desc,anchor=west] (d) at ([xshift=0.10in,yshift=0.02in]m.east) {$(1+S^*S)^{-1}S^*$, any closed $S$};
+\node[anchor=west,inner sep=0pt] at ([xshift=0.10in,yshift=0in]d.east) {\tikz\node[tagS]{5};};
+\draw[branch] (5.670,4.940) -- (5.850,4.940);
+\node[file,anchor=west] (n) at (5.89,4.940) {MacroscopicTransport};
+\node[meta,anchor=west] (m) at ([xshift=0.06in,yshift=-0.02in]n.east) {298};
+\node[desc,anchor=west] (d) at ([xshift=0.10in,yshift=0.02in]m.east) {compensator of $TP$; Lemma 1};
+\node[anchor=west,inner sep=0pt] at ([xshift=0.10in,yshift=0in]d.east) {\tikz\node[tagS]{5};\,\tikz\node[tagS]{6};};
+\draw[branch] (5.670,4.520) -- (5.850,4.520);
+\node[file,anchor=west] (n) at (5.89,4.520) {OffDiagonal};
+\node[meta,anchor=west] (m) at ([xshift=0.06in,yshift=-0.02in]n.east) {373};
+\node[desc,anchor=west] (d) at ([xshift=0.10in,yshift=0.02in]m.east) {$(1-P)TP$: Lemma 1 without parity; (H2)};
+\node[anchor=west,inner sep=0pt] at ([xshift=0.10in,yshift=0in]d.east) {\tikz\node[tagG]{3};\,\tikz\node[tagR]{4};\,\tikz\node[tagG]{6};};
+\draw[branch] (5.670,4.100) -- (5.850,4.100);
+\node[file,anchor=west] (n) at (5.89,4.100) {Dissipation};
+\node[meta,anchor=west] (m) at ([xshift=0.06in,yshift=-0.02in]n.east) {321};
+\node[desc,anchor=west] (d) at ([xshift=0.10in,yshift=0.02in]m.east) {\texttt{IsHypocoerciveCompensator}; seminorm $m$};
+\node[anchor=west,inner sep=0pt] at ([xshift=0.10in,yshift=0in]d.east) {\tikz\node[tagG]{2};\,\tikz\node[tagG]{7};};
+\draw[branch] (5.670,3.680) -- (5.850,3.680);
+\node[file,anchor=west] (n) at (5.89,3.680) {Semigroup};
+\node[meta,anchor=west] (m) at ([xshift=0.06in,yshift=-0.02in]n.east) {349};
+\node[desc,anchor=west] (d) at ([xshift=0.10in,yshift=0.02in]m.east) {main theorem; DMS Thm 2 = parity case};
+\node[anchor=west,inner sep=0pt] at ([xshift=0.10in,yshift=0in]d.east) {\tikz\node[tagG]{1};\,\tikz\node[tagG]{8};};
+\draw[branch] (5.670,3.260) -- (5.850,3.260);
+\node[file,anchor=west] (n) at (5.89,3.260) {Modes};
+\node[meta,anchor=west] (m) at ([xshift=0.06in,yshift=-0.02in]n.east) {396};
+\node[desc,anchor=west] (d) at ([xshift=0.10in,yshift=0.02in]m.east) {per mode; torus; $t^{-d/4}$ on $\mathbb{R}^d$};
+\node[anchor=west,inner sep=0pt] at ([xshift=0.10in,yshift=0in]d.east) {\tikz\node[newtag]{new};};
+\draw[branch] (5.670,5.600) -- (5.670,3.260);
+\node[fold,anchor=west] (n) at (5.55,2.740) {Toolkit/PDE/Hypocoercivity/};
+\node[meta,anchor=west] at ([xshift=0.10in,yshift=-0.02in]n.east) {1 file \,·\, 117};
+\draw[branch] (5.670,2.270) -- (5.850,2.270);
+\node[file,anchor=west] (n) at (5.89,2.270) {EntropyInequality};
+\node[meta,anchor=west] (m) at ([xshift=0.06in,yshift=-0.02in]n.east) {117};
+\node[desc,anchor=west] (d) at ([xshift=0.10in,yshift=0.02in]m.east) {weak solutions with a source};
+\node[anchor=west,inner sep=0pt] at ([xshift=0.10in,yshift=0in]d.east) {\tikz\node[newtag]{new};};
+\draw[branch] (5.670,2.510) -- (5.670,2.270);
+\node[anchor=west,font=\sffamily\bfseries\fontsize{14}{17}\selectfont] at (0.30,1.18) {\color{orig}DMS applies};
+\node[anchor=west,font=\fontsize{19}{23}\selectfont,text=ink] at (0.30,0.72) {$\partial_t f+v\cdot\nabla_x f=\Pi f-f,\qquad \Pi f=\Big(\int f\,dv\Big)\mu$};
+\node[anchor=west,font=\sffamily\bfseries\fontsize{14}{17}\selectfont] at (6.80,1.18) {\color{gen}only the generalization applies};
+\node[anchor=west,font=\fontsize{19}{23}\selectfont,text=ink] at (6.80,0.72) {$\partial_t f+v\cdot\nabla_x f=\mathcal{L}f,\qquad \ker\mathcal{L}=\mathrm{span}\{\mu,\,v\mu,\,|v|^2\mu\}$};
+\end{tikzpicture}}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{PDEResLib: Example of Unification}
+
+\begin{center}
+  \includegraphics[width=12.4cm]{assets/NEAR-EQUILIBRIUM-STRUCTURE-2026-12-05.png}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Several Examples}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{l r@{\hspace{24pt}}r}
+\toprule
+\textcolor{gray}{Paper} & \textcolor{gray}{Pages} & \textcolor{gray}{Lean lines}\\
+\midrule
+\textbf{Landau implosion}\textsuperscript{\blue{1}} & 143 & 88{,}189\\
+\textbf{Global Hard-potential Boltzmann Polynomial}\textsuperscript{\blue{2}} & 80 & 70{,}419\\
+\textbf{Global Soft-potential Boltzmann Gaussian}\textsuperscript{\blue{3}} & 96 & 58{,}065\\
+\textbf{Global Fractional Diffusion and SQG}\textsuperscript{\blue{4}} & 28 & 21{,}497\\
+\bottomrule
+\end{tabular}
+\end{center}
+\vfill
+{\tiny
+\noindent\rule{3cm}{0.4pt}\\[2pt]
+\textsuperscript{\blue{1}} J. Bedrossian, J. Chen, M. P. Gualdani, S. Ji, V. Vicol, J. Yang, \emph{Finite time singularities in the Landau equation with very hard potentials}, arXiv:2602.05981 (2026).\\
+\textsuperscript{\blue{2}} R. Alonso, Y. Morimoto, W. Sun, T. Yang, \emph{Non-cutoff Boltzmann equation with polynomial decay perturbation}, arXiv:1812.05299.\\
+\textsuperscript{\blue{3}} R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, \emph{The Boltzmann equation without angular cutoff in the whole space: I, Global existence for soft potential}, J. Funct. Anal. 262 (2012), 915--1010.\\
+\textsuperscript{\blue{4}} L. Caffarelli, A. Vasseur, \emph{Drift diffusion equations with fractional diffusion and the quasi-geostrophic equation}, Ann. of Math. 171 (2010), 1903--1930.\par}
+\end{frame}
+
+
+\begin{frame}{How a problem uses the library: Demos}
+
+\textcolor{red}{TODO: show a teaser of demo (how to use our library)}
+
+% \begin{block}{Uniqueness for the one-dimensional wave equation}
+% Suppose two classical solutions have the same initial displacement and velocity and sufficient spatial support. Their difference $w$ has zero initial data.
+% \end{block}
+% For $w_{tt}=c^2w_{xx}$, integration by parts gives
+% \[
+%  E(t)=\tfrac12\int_{\mathbb R}(w_t^2+c^2w_x^2)\,dx=E(0)=0.
+% \]
+% The problem file supplies the data and support assumptions. The energy identity is a candidate for reuse across other wave problems.
+
+\blue{WS: I will leave this to you from this point one. Happy to work on more slides when needed.}
+\end{frame}
+
+
+\begin{frame}{Outline}
+\tableofcontents[sectionstyle=show/shaded,subsectionstyle=hide/hide/hide]
+
+\red{Should this be the second page of the talk?}
+\end{frame}
+
+
+
+\section{Methods}
+
+
+
+\begin{frame}{Methods}
+\tableofcontents[sectionstyle=show/hide,subsectionstyle=show/show/hide]
+\end{frame}
+
+
+
+\subsection{Framework-Level Verifiable PDE Analysis}
+
+
+
+\begin{frame}{Framework-Level Verifiable PDE Analysis}
+\tableofcontents[sectionstyle=show/hide,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+
+
+\begin{frame}{Hierarchical library structure}
+\begin{itemize}
+  \item \textbf{PDE knowledge base.} Record definitions, estimates, and their prerequisites. An energy estimate, for example, specifies the norm it controls. \textcolor{red}{Rustum, Evans, Papers...}
+  \item \textbf{Analytical frameworks.} Galerkin approximation, convex integration, and elliptic regularity each organize different families of intermediate results.
+  \item \textbf{Target problems.} An existence, uniqueness, or regularity theorem determines which framework and hypotheses are relevant.
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{Framework-level automation}
+
+\textcolor{red}{TODO}
+
+% \begin{block}{Example goal: construct a weak solution}
+% A Galerkin argument starts with finite-dimensional approximations.
+% \end{block}
+% \begin{itemize}
+%   \item Derive an estimate uniform in the approximation dimension.
+%   \item Use the bound to extract a convergent subsequence in a suitable topology.
+%   \item Pass to the limit in the weak formulation. The equation determines what convergence suffices for each term.
+% \end{itemize}
+% The framework prescribes the proof obligations. The toolkit supplies lemmas that discharge them.
+
+\red{WS: I don't know exactly what this means}
+\end{frame}
+
+
+
+\begin{frame}{Tactics inside a PDE argument}
+
+\textcolor{red}{TODO: Wuyang}
+
+\end{frame}
+
+
+
+\begin{frame}{Downstream target problems}
+
+\textcolor{red}{TODO: Wuyang}
+
+\end{frame}
+
+
+
+
+
+
+
+\begin{frame}{Blueprint}
+
+% show a figure of our blueprint
+\textcolor{red}{TODO}
+
+\end{frame}
+
+
+
+\subsection{Reusable Lean Library for PDE Analysis}
+
+
+
+\begin{frame}{Reusable Lean Library for PDE Analysis}
+\tableofcontents[sectionstyle=show/hide,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+
+
+\begin{frame}{Problem-driven autoformalization}
+
+
+For a math definition, lemma, or theorem (in informal natural language),
+its corresponding formalization (in Lean) may not be unique~\cite{lean_comparator}, though being all semantically equivalent.
+
+
+LLMs may choose different representations, assumptions, or theorem scopes for the same mathematical idea.
+The resulting declarations can be individually faithful yet require substantial code refactoring or library re-design before they work together and compatibly solve downstream math problems.
+
+
+
+\medskip\textbf{Problem (1D Wave).}\par
+% Undergraduate Problem~1 (\texttt{problem\_1.tex})
+For $c>0$, find the solution and verify its uniqueness:
+\[
+u_{tt}-c^2u_{xx}=0\quad(x\in\mathbb R,\ t>0),\qquad
+u(x,0)=\sin x,\qquad u_t(x,0)=0,
+\]
+% identify the forward and backward waves, and prove $u(x,t+2\pi/c)=u(x,t)$.
+
+% The declarations below are from \texttt{Problem1.lean} (selected proofs omitted).
+% Its solution predicate packages global joint $C^2$ regularity, the PDE for all real times, and initial data at $t=0$, extending the forward-time task.
+
+\end{frame}
+
+
+
+\begin{frame}{The one-dimensional wave equation}
+We recall the classical solution formula for the one-dimensional wave equation.
+\begin{theorem}[D'Alembert's formula]
+Let $c>0$ and $\phi,\psi\in C^2(\mathbb R)$. The Cauchy problem
+\[
+ u_{tt}=c^2u_{xx}\quad(x\in\mathbb R,\ t>0),\qquad
+ u(x,0)=\phi(x),\qquad u_t(x,0)=\psi(x)
+\]
+has a unique classical solution $u\in C^2(\mathbb R\times[0,\infty))$, given by
+\[
+ u(x,t)=\frac{\phi(x+ct)+\phi(x-ct)}{2}
+       +\frac{1}{2c}\int_{x-ct}^{x+ct}\psi(s)\,ds,
+ \qquad x\in\mathbb R,\ t\geq0.
+\]
+% The initial time derivative is understood from the right.
+\end{theorem}
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]{A compatible solution interface}
+With \ours{}, this problem can be solved using compatible library interfaces:
+
+\lstset{basicstyle=\ttfamily\scriptsize,
+% language={},basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  % keepspaces=true,showstringspaces=false,breaklines=true,
+  % aboveskip=4pt,belowskip=4pt,
+  literate={ℝ}{{$\mathbb R$}}1 {→}{{$\to$}}1 {∀}{{$\forall$}}1
+    {φ}{{$\varphi$}}1 {ψ}{{$\psi$}}1 {≤}{{$\le$}}1
+    {∫}{{$\int$}}1 {π}{{$\pi$}}1}
+\begin{lstlisting}
+/-- Solution to this problem. -/
+noncomputable def solution (c : ℝ) : ℝ → ℝ → ℝ :=
+  fun x t => Real.sin x * Real.cos (c * t)
+
+/-- This solution satisfies d'Alembert's formula. -/
+theorem dAlembert_sin_zero (c x t : ℝ) :
+    Wave.dAlembert c Real.sin 0 x t = solution c x t := by ...
+
+\end{lstlisting}
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]{Existence and uniqueness in Lean}
+\lstset{basicstyle=\ttfamily\scriptsize,
+% language={},basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  % keepspaces=true,showstringspaces=false,breaklines=true,
+  % aboveskip=4pt,belowskip=4pt,
+  literate={ℝ}{{$\mathbb R$}}1 {→}{{$\to$}}1 {∀}{{$\forall$}}1
+    {φ}{{$\varphi$}}1 {ψ}{{$\psi$}}1 {≤}{{$\le$}}1
+    {∫}{{$\int$}}1 {π}{{$\pi$}}1}
+\begin{lstlisting}
+/-- This solution satisfies the PDE. -/
+theorem solution_isSolutionWaveIVP1D {c : ℝ} (hc : 0 < c) :
+    Wave.IsSolutionWaveIVP1D c Real.sin 0 (solution c) := by
+  have heq : Wave.dAlembert c Real.sin 0 = solution c := by
+    funext x t
+    exact dAlembert_sin_zero c x t
+  have h := Wave.isSolutionWaveIVP1D_dAlembert (ψ := 0) hc Real.contDiff_sin
+    contDiff_const
+  rwa [heq] at h
+
+/-- This solution is unique. -/
+theorem solution_unique {c : ℝ} (hc : 0 < c) {u : ℝ → ℝ → ℝ}
+    (hu : Wave.IsSolutionWaveIVP1D c Real.sin 0 u) (x t : ℝ) :
+    u x t = solution c x t := by
+  rw [hu.eq_dAlembert hc x t, dAlembert_sin_zero]
+\end{lstlisting}
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]{The library formulation}
+In our library, d'Alembert's formula is formalized as follows:
+\lstset{basicstyle=\ttfamily\scriptsize,
+% language={},basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  % keepspaces=true,showstringspaces=false,breaklines=true,
+  % aboveskip=4pt,belowskip=4pt,
+  literate={ℝ}{{$\mathbb R$}}1 {→}{{$\to$}}1 {∀}{{$\forall$}}1
+    {φ}{{$\varphi$}}1 {ψ}{{$\psi$}}1 {≤}{{$\le$}}1
+    {∫}{{$\int$}}1 {π}{{$\pi$}}1}
+\begin{lstlisting}
+/-- Definition of d'Alembert's formula. -/
+def dAlembert (c : ℝ) (φ ψ : ℝ → ℝ) (x t : ℝ) : ℝ :=
+  (φ (x + c * t) + φ (x - c * t)) / 2
+    + (1 / (2 * c)) * ∫ s in (x - c * t)..(x + c * t), ψ s
+
+/-- Solutions of the 1D wave equation satisfy d'Alembert's formula. -/
+theorem IsSolutionWaveIVP1D.eq_dAlembert {c : ℝ} (hc : 0 < c) {φ ψ : ℝ → ℝ}
+    {u : ℝ → ℝ → ℝ} (hu : IsSolutionWaveIVP1D c φ ψ u) (x t : ℝ) :
+    u x t = dAlembert c φ ψ x t := by ...
+\end{lstlisting}
+
+
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]{An alternative incompatible formalization}
+However, a semantically aligned but incompatible formalization can take the following form:
+
+% Of ten statement variants written in one session with \texttt{sorry} proofs, \texttt{Attempt07.lean} exposes derivative witnesses:
+    % -- C^2 regularity of u on t >= 0 and of both data; initial conditions omitted.
+\lstset{basicstyle=\ttfamily\scriptsize,
+% language={},basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  % keepspaces=true,showstringspaces=false,breaklines=true,
+  % aboveskip=4pt,belowskip=4pt,
+  literate={ℝ}{{$\mathbb R$}}1 {→}{{$\to$}}1 {∀}{{$\forall$}}1
+    {φ}{{$\varphi$}}1 {ψ}{{$\psi$}}1 {≤}{{$\le$}}1
+    {∫}{{$\int$}}1 {π}{{$\pi$}}1}
+\begin{lstlisting}
+theorem dalembert_formula (c : ℝ) (hc : 0 < c)
+    (u ux ut : ℝ → ℝ → ℝ) (φ ψ : ℝ → ℝ) -- two extra functions assumed: ux and ut
+    (hux : ∀ x t : ℝ, 0 < t → HasDerivAt (fun y => u y t) (ux x t) x)
+    (hut : ∀ x t : ℝ, 0 < t → HasDerivAt (u x) (ut x t) t)
+    (hwave : ∀ x t : ℝ, 0 < t →
+      deriv (ut x) t = c ^ 2 * deriv (fun y => ux y t) x) :
+    ∀ x t : ℝ, 0 ≤ t →
+    -- d'Alembert's formula coupled with the theorem for the 1D wave equation
+      u x t = (φ (x - c * t) + φ (x + c * t)) / 2 +
+        (∫ s in (x - c * t)..(x + c * t), ψ s) / (2 * c) := by ...
+\end{lstlisting}
+
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]{Why the interfaces differ}
+Reasons for incompatibility:
+\begin{itemize}
+\item It requires two extra functions \texttt{ux} and \texttt{ut} (spatial and temporal derivatives). Thus, its PDE is expressed as:
+\begin{lstlisting}
+deriv (ut x) t = c ^ 2 * deriv (fun y => ux y t) x
+\end{lstlisting}
+which is incompatible with the convention used to express the wave equation:
+\lstset{basicstyle=\ttfamily\scriptsize,
+% language={},basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  % keepspaces=true,showstringspaces=false,breaklines=true,
+  % aboveskip=4pt,belowskip=4pt,
+  literate={ℝ}{{$\mathbb R$}}1 {→}{{$\to$}}1 {∀}{{$\forall$}}1
+    {φ}{{$\varphi$}}1 {ψ}{{$\psi$}}1 {≤}{{$\le$}}1
+    {∫}{{$\int$}}1 {π}{{$\pi$}}1}
+\begin{lstlisting}
+deriv (deriv (u x)) t = c ^ 2 * deriv (deriv fun ξ => u ξ t) x
+\end{lstlisting}
+
+
+\item It combines d'Alembert's formula itself and the theorem for the 1D wave equation, whereas in practice users need to invoke them separately.
+\end{itemize}
+
+
+
+\end{frame}
+
+
+
+\begin{frame}{Reusable Lean Library for PDE Analysis}
+Our \emph{problem-driven autoformalization} starts from proofs needed by target PDE analysis problems, aligning library interfaces with their actual uses and exposing necessary definitions, lemmas, and theorems.
+
+
+Start with a batch of target theorems. Hold their assumptions and conclusions fixed while designing the library $\mathcal L$.
+
+\begin{equation}
+\begin{aligned}
+\max_{\mathcal{L}} \;& \operatorname{Reusability}(\mathcal{L}) \\
+\text{s.t.}\;& \text{Lean compiles}, \\
+            & \text{Target problems solved}.
+\end{aligned}
+\label{eq:lean_optimization}
+\end{equation}
+
+% \begin{block}{A decision before writing Lean}
+% If several proofs use conservation of energy, identify a common statement while their proof paths are still in natural language. Then test that one Lean declaration serves each application.
+% \end{block}
+\end{frame}
+
+
+
+\begin{frame}{Top-down problem-driven formalization}
+Bottom-up: formalization unaware of target problems à formalized assumptions/dims/conditions can be incompatible
+
+\begin{center}
+  \includegraphics[width=\linewidth]{assets/top-down-wave-formalization.png}
+\end{center}
+
+Top-down: formalization is designed to proving target problems (more problems à more generalizable library)
+\end{frame}
+
+
+
+% \begin{frame}{Graph representation of proof paths}
+% \begin{itemize}
+%   \item GROUND builds a rooted tree for each target. Each node states a mathematical claim in natural language. Its children must jointly justify it.
+%   \item For a maximum bound, the children can supply a convolution estimate, kernel positivity, and unit mass.
+%   \item Stop a branch at a supporting reference, an existing Lean declaration, or a claim simple enough to prove directly. Record how each reference applies.
+% \end{itemize}
+% \end{frame}
+
+
+
+% \begin{frame}{Aligning proof paths across a batch}
+\begin{frame}{Maximize Reusability by ``Morphing'' Proof Paths}
+\begin{center}\includegraphics[width=\linewidth,height=.55\textheight,keepaspectratio]{assets/fig_alignment.pdf}\end{center}
+% Match intermediate claims that play compatible roles in different trees. A shared estimate can then become one library declaration.
+
+% \textbf{Aligning proof paths to share proof steps.}
+* Starting from the \textbf{decomposed proof trees} of the target problems, \textbf{similarity grouping} measures how similar the trees are, groups the high-similarity trees ($T_1$, $T_2$), and flags the low-similarity tree ($T_3$).
+
+
+* \textbf{Guided proof-tree revision} then rewrites the low similarity tree towards the group using the group's trees as guidance, keeping the revision only if the proof remains valid and similarity improves.
+
+* The \textbf{revised proof trees} then share similar natural-language proof steps, which contribute to shared and reusable Lean lemmas in the final library.
+
+\end{frame}
+
+
+
+\iffalse
+
+\begin{frame}{Which claims can the proofs share?}
+For trees $T_i,T_j$ with $n_i,n_j$ non-root claims, score the best admissible matching $M$:
+\[
+ s_{ij}=\frac{1}{\min(n_i,n_j)}
+          \max_M\sum_{(u,v)\in M}w(u,v).
+\]
+\begin{itemize}
+  \item A shared reference gives weight one. Otherwise use the cosine similarity of the statement embeddings.
+  \item Match each claim at most once. Preserve ancestry and the separation of branches.
+  \item An unmatched claim in the smaller tree contributes zero.
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{When should a proof path change?}
+\begin{itemize}
+  \item Select a mutually similar group of trees using their mean pairwise score. Keep at least two trees and exclude at most half the batch.
+  \item For a related tree outside the group, ALIGN proposes a revision using the common claims and their references.
+  \item Accept only if the revision improves similarity and a reviewer can justify every step under the original hypotheses.
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}{From aligned claims to verified declarations}
+\begin{center}\includegraphics[width=\linewidth,height=.47\textheight,keepaspectratio]{library-construction.pdf}\end{center}
+\begin{itemize}
+  \item PLAN chooses common Lean interfaces. PROVE fills the proof bodies and returns incompatible statements for revision.
+  \item REUSE records which declarations other files use. MAINTAIN promotes verified, problem-independent results for subsequent batches.
+\end{itemize}
+\end{frame}
+
+\fi
+
+
+\begin{frame}{Measuring reuse on held-out problems}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+ & Library size & Direct use & Transitive use\\
+\midrule
+Claude Code & 794 & 9.4\% & 26.3\%\\
+Archon & 509 & 8.8\% & 24.6\%\\
+LibraryBuilder & 194 & 14.4\% & 52.1\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each percentage counts distinct library declarations used by at least one held-out problem. Transitive use also counts declarations reached through intermediate results.
+
+\medskip
+In this experiment, held-out proofs reached just over half of the 194 declarations selected by LibraryBuilder.
+\end{frame}
+
+
+
+\subsection{Review}
+
+
+
+\begin{frame}{Review}
+\tableofcontents[sectionstyle=show/hide,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+
+
+\begin{frame}{Review Conventions and Rubrics}
+% \begin{enumerate}
+%   \item Compare the informal statement, the cited result, and the Lean declaration. Check the domain, regularity, boundary conditions, and conclusion.
+%   \item Use an AI reviewer to flag discrepancies and check the code against explicit Mathlib conventions. Have a domain expert adjudicate changes in mathematical meaning.
+%   \item Try the declaration in its intended downstream proof. A stronger assumption may make the theorem easy to prove and impossible to apply.
+% \end{enumerate}
+
+\textcolor{red}{TODO: Wuyang, Kevin}
+
+\end{frame}
+
+
+
+
+
+
+
+\subsection{Lean Finder and Lean Refactor}
+
+
+
+\begin{frame}{Lean Finder and Lean Refactor}
+\tableofcontents[sectionstyle=show/hide,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{[Challenge 1] How to write proofs fast?\\Mathematicians: Finding Lean Statements is Infeasible!}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.64\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{Mathlib}: Lean’s standard math library (“\textit{numpy/scipy for python}”)
+      \item \textbf{230k theorems}
+      \item \textbf{110k definitions}
+      \item \textit{Python: only 89 built-in functions}
+      \item \textit{C++ standard library: only 105 headers}
+      \item Mathematicians: \textbf{Locate} the \textbf{needle} from the \textbf{ocean of Mathlib}!
+      \item An Intelligent Lean Search Engine is needed!
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.34\textwidth}
+    \includegraphics[width=\linewidth]{mathlib-search-illustration.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+
+
+\begin{frame}{Lean Finder v1 and v2}
+  \centering
+  \includegraphics[width=0.95\linewidth]{assets/lean-finder-v1-paper.png}\par
+  \medskip
+  \includegraphics[width=0.95\linewidth]{assets/lean-finder-v2-paper.png}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{An ambiguous query about even functions}
+\rmfamily
+\setlength{\fboxsep}{0.4pt}
+\newcommand{\qA}[1]{\colorbox{queryLavender}{#1}}
+\newcommand{\qB}[1]{\colorbox{queryGreen}{#1}}
+\begin{tcolorbox}[
+  title={\emph{One target, two levels of query ambiguity}},
+  colback=gray!3,
+  fontlower=\rmfamily\footnotesize\color{black!60},
+  middle=0.8mm,
+  colframe=black!45,
+  colbacktitle=gray!14,
+  coltitle=black,
+  fonttitle=\rmfamily\bfseries\small,
+  boxrule=0.5pt,
+  arc=1mm,
+  left=1.5mm,
+  right=1.5mm,
+  top=0.8mm,
+  bottom=0.8mm,
+  toptitle=0.6mm,
+  bottomtitle=0.6mm]
+\small
+\textbf{Target statement:}
+\begin{lstlisting}[
+  language=lean,
+  basicstyle=\ttfamily\footnotesize,
+  numbers=none,
+  frame=none,
+  xleftmargin=0pt,
+  framexleftmargin=0pt,
+  aboveskip=2pt,
+  belowskip=4pt]
+theorem Function.Even.const
+    {α β : Type*} [Neg α] (b : β) :
+    Function.Even (fun _ : α ↦ b)
+\end{lstlisting}
+\vspace{0.5em}
+\textbf{Context-rich query:}
+{\normalsize\textit{``for a type $\alpha$ with a negation and any type $\beta$, every \qA{constant
+function} $f\colon\alpha\to\beta$, $f(x) = b$ for some $b \in \beta$, \qB{satisfies $f(-x) = f(x)$
+for all $x \in \alpha$}, i.e., constant functions are even''}}\par
+\vspace{1em}
+\textbf{Ambiguous query:} {\normalsize\textit{``\qA{constant function} \qB{invariant under input negation}''}}
+\tcblower
+\textit{Note:} Same-colored spans express the same content in both queries. Context-rich query contains information that is not in ambiguous query.
+\end{tcolorbox}
+\end{frame}
+
+
+
+\begin{frame}{Lean Finder: Free-to-Use LLM Service for Mathematicians}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.58\textwidth}
+    \includegraphics[width=\linewidth]{finder-service.png}
+  \end{column}
+  \begin{column}{0.40\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=.58\textheight,keepaspectratio]{finder-user-feedback.png}
+  \end{column}
+\end{columns}
+\smallskip
+\centering\href{https://leanfinder.github.io/}{Lean Finder}\par\medskip A user can compare retrieved declarations and give feedback on which result answers the query.
+\end{frame}
+
+
+
+\begin{frame}{Lean Finder Ranks the Top!}
+\begin{center}\includegraphics[width=\linewidth,height=.58\textheight,keepaspectratio]{finder-ranking.png}\end{center}The Legendre leaderboard snapshot in the original talk places Lean Finder v2 first. The curves show how retrieval changes as more ranked results are considered.\par\smallskip\href{https://www.legendre-leaderboard.com/}{Legendre leaderboard}
+\end{frame}
+
+
+
+\begin{frame}[fragile]
+\frametitle{[Challenge 2] How to write better proofs?\\LLMs Generates Redundant Proofs!}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.59\textwidth}
+    \fontsize{4.4}{5.6}\selectfont
+\begin{lstlisting}[
+  basicstyle=\ttfamily\fontsize{4.4}{5.6}\selectfont,
+  frame=single,rulecolor=\color{red},backgroundcolor=\color{white},
+  aboveskip=0pt,belowskip=0pt,xleftmargin=2pt,xrightmargin=2pt,
+  morekeywords={lemma,have,by,fun,using,calc},
+  literate={α}{{$\alpha$}}1 {ℝ}{{$\mathbb R$}}1 {∀}{{$\forall$}}1
+           {≤}{{$\le$}}1 {∫}{{$\int$}}1 {μ}{{$\mu$}}1]
+lemma heat_maximum_principle
+    (x : ℝ) {α t B : ℝ}
+    (hα : 0 < α) (ht : 0 < t)
+    (hg_meas : AEStronglyMeasurable g)
+    (hBound : ∀ y, |g y| ≤ B) :
+    |heatConvolutionHK α g x t| ≤ B := by
+    unfold heatConvolutionHK
+    have hIntR :
+      Integrable (fun y : ℝ => heatKernel α (x - y) t * B) := by
+       simpa [smul_eq_mul, mul_comm] using ((integrable_heatKernel_slice hα ht x).smul B)
+    have hIntL :
+      Integrable (fun y : ℝ => heatKernel α (x - y) t * |g y|) :=
+      integrable_heatKernel_mul_of_Linfty g hα ht hg_meas hBound
+    calc
+      |heatConvolutionHK α g x t|
+         ≤ ∫ y, heatKernel α (x - y) t * |g y| := by
+          simp_rw [heatConvolutionHK]
+          refine (abs_integral_le_integral_abs
+                (f := fun y => heatKernel α (x - y) t * g y)).trans_eq ?_
+          simp_rw [abs_mul, abs_of_pos (heatKernel_pos α t hα ht)]
+      _ ≤ ∫ y, heatKernel α (x - y) t * B := by
+          refine integral_mono hIntL hIntR (fun y => ?_)
+          exact mul_le_mul_of_nonneg_left (hBound y) (heatKernel_pos α t hα ht).le
+      _ = (∫ y, heatKernel α (x - y) t) * B := by
+          simpa [mul_comm] using
+             (integral_const_mul (μ := volume)
+             (r := B) (f := fun y : ℝ => heatKernel α (x - y) t))
+      _ = B := by
+         simp [heatKernel_mass_one_x_sub_y_even x hα ht, one_mul]
+\end{lstlisting}
+  \end{column}
+  \begin{column}{0.38\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{improver-paper.png}\par
+    \smallskip
+    \includegraphics[width=\linewidth]{proofoptimizer-paper.png}\par
+    \medskip
+    \resizebox{\linewidth}{!}{$\displaystyle
+      \begin{aligned}
+        |(K_t*g)(x)|
+          &\le \int_{\mathbb R} K_t(x-y)|g(y)|\,dy \\
+          &\le \int_{\mathbb R} K_t(x-y)B\,dy \\
+          &= \left(\int_{\mathbb R} K_t(x-y)\,dy\right) B \\
+          &= B
+      \end{aligned}
+    $}
+  \end{column}
+\end{columns}
+\end{frame}
+
+
+
+\begin{frame}{Problem Root: Lean Refactoring is Multi-Objective!}
+  \centering
+  \includegraphics[width=\linewidth,height=.50\textheight,keepaspectratio]{assets/refactor-elaboration-cost.png}\par
+  \smallskip
+  \includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{assets/refactor-toolchain-transfer.png}
+% \begin{block}{Proof length}
+% Replacing a sequence of local steps with one tactic call can shorten the source.
+% \end{block}
+% \begin{block}{Compilation time}
+% A broad tactic may search many alternatives. An explicit lemma application can elaborate faster even when the source is longer.
+% \end{block}
+% Compare both measures on the same theorem after Lean checks the replacement.
+\end{frame}
+
+
+
+% \begin{frame}{Lean Refactor results}
+% \begin{center}
+% \begin{tabular}{lrr}
+% \toprule
+% Repository & Proof length & Compilation time\\
+% \midrule
+% Putnam & $-70.4\%$ & $-42.7\%$\\
+% Analysis (Tao) & $-33.5\%$ & \\
+% PDE & $-44.0\%$ & \\
+% miniF2F & & $-31.2\%$\\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+% Changes reported in the original talk. Blank cells indicate unreported measurements.
+% \medskip
+
+% The refactorer can reuse a library lemma, simplify an auxiliary result, or merge overlapping proof cases, according to the chosen objective.
+% \end{frame}
+
+
+
+\begin{frame}{Lean Refactor Arena:\\Benchmark, Challenge, Leaderboard}
+\begin{columns}[c,onlytextwidth]
+  \begin{column}{0.46\textwidth}
+    \includegraphics[width=\linewidth]{assets/arena-homepage.png}
+  \end{column}
+  \begin{column}{0.52\textwidth}
+    \includegraphics[width=\linewidth]{assets/arena-leaderboard.png}\par
+    \smallskip
+    \includegraphics[width=\linewidth]{assets/arena-workshop-post.png}
+  \end{column}
+\end{columns}
+
+\medskip
+\small
+Compare agents on improvements to existing Lean proofs. The arena tracks submissions and reports results on a leaderboard.\par\medskip\href{https://leanrefactor.github.io/}{Lean Refactor Arena}\qquad\href{https://vericodegen.github.io/}{VeriCodeGen}
+\end{frame}
+
+
+
+\begin{frame}{Optimized proof 1: a maximum bound for heat flow}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.46\textwidth}
+    \centering
+    \textbf{Original proof}\par\smallskip
+    \includegraphics[width=\linewidth,height=.51\textheight,keepaspectratio]{assets/heat-maximum-original-lean.png}\par
+    \smallskip
+    \includegraphics[width=\linewidth,height=.22\textheight,keepaspectratio]{assets/heat-maximum-original-bound.png}
+  \end{column}
+  \begin{column}{0.52\textwidth}
+    \centering
+    \textbf{Optimized proof}\par\smallskip
+    \includegraphics[width=\linewidth]{assets/heat-maximum-optimized-lean.png}\par
+    \smallskip
+    \includegraphics[width=.92\linewidth]{assets/heat-maximum-optimized-bound.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+
+
+\begin{frame}{Optimized proof 2: integrability of the convolution}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.49\textwidth}
+    \centering
+    \textbf{Original proof}\par\smallskip
+    \includegraphics[width=\linewidth]{assets/convolution-original-lean.png}\par
+    \medskip
+    \includegraphics[width=.86\linewidth]{assets/convolution-original-bound.png}
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \centering
+    \textbf{Optimized proof}\par\smallskip
+    \includegraphics[width=\linewidth]{assets/convolution-optimized-lean.png}\par
+    \medskip
+    \includegraphics[width=.86\linewidth]{assets/convolution-optimized-bound.png}
+  \end{column}
+\end{columns}
+% Fix $x$ and $t>0$. For measurable $g$ with $|g|\le B$, positivity of the kernel gives
+% \[
+%  |K_t(x-y)g(y)|\le B K_t(x-y).
+% \]
+% The right-hand side is integrable because $K_t$ has finite mass. A domination lemma now supplies the integrability required by the convolution proof.
+% \begin{center}\includegraphics[width=\linewidth,height=.23\textheight,keepaspectratio]{kernel-integrability-proof.png}\end{center}
+
+\red{If Lean Refactor eventually won't be deployed, then maybe either skip it or shorten the presentation on it. People will ask given how well LLM writes Lean code now, why do we still need other tools?}
+\end{frame}
+
+
+
+
+\section{Experiments}
+
+
+
+
+\begin{frame}[allowframebreaks]{References}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{frame}
+
+\end{document}

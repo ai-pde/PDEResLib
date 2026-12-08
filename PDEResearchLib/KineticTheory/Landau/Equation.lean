@@ -11,7 +11,7 @@ import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 
 * `IsLandauSolution γ ε₀ T f`: a smooth positive classical solution on `[0, T)` whose velocity
   slices `f(t, x, ·)` are Schwartz functions (so that the collision integrals converge, see
-  `KineticTheory/Landau/CollisionIntegrable.lean`);
+  `KineticTheory/Equations/Landau/CollisionIntegrable.lean`);
 * `massDensity`, `momentumDensity`, `energyDensity`: `(ϱ, m, e) = ∫ f (1, v, |v|²) dv`.
 -/
 

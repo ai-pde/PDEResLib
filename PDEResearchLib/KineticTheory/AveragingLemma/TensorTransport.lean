@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.AveragingLemma.TransportMode
-import PDEResearchLib.KineticTheory.TimeSpace
+import PDEResearchLib.KineticTheory.Foundations.TimeSpace
 import PDEResearchLib.Toolkit.FunctionSpaces.TimeDependent.JointLp
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2CompLp
 import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpTensorProduct

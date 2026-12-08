@@ -375,7 +375,6 @@ private theorem cutoff_cosine_square_integrable_of_moments {K : CollisionKernel 
         exact mul_le_of_le_one_left (sq_nonneg _) (ha₂ x)) (abs_nonneg _))
   exact ⟨hWi, hin, houtAbs⟩
 
-set_option maxHeartbeats 650000 in
 /-- The signed cutoff decomposition for measurable inputs, on the domain
 where the cosine-adjusted commutator and weighted square are integrable. -/
 theorem cutoff_weighted_self_eq_integral_square_sub_add_of_integrable {K : CollisionKernel 3}

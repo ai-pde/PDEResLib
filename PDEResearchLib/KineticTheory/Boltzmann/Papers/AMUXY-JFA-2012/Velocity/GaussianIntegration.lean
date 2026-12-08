@@ -1,6 +1,7 @@
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.GaussianIntegration
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Velocity.Comparisons
-import
-  PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.CutoffIntegrability
+
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.CutoffIntegrability
 
 /-! # Lifting Gaussian slice estimates to the collision measure -/
 
@@ -9,9 +10,9 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace KineticTheory.Boltzmann.AMUXY.JFA
+namespace KineticTheory.Boltzmann
 
-open NonCutoff
+open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
@@ -20,51 +21,10 @@ local notation "S" => sphere (0 : V) 1
 /-- Two incoming velocities together with a unit scattering direction. -/
 local notation "Z" => (V × V) × S
 
-/-- A bound uniform in the partner velocity lifts to a weighted (L^2) bound. -/
-theorem lintegral_mul_partner_sq_le_of_slice_le (K : CollisionKernel 3)
-    (hk : Measurable K.kin) (hb : Measurable K.ang)
-    {a : Z → ℝ} (ha : Measurable a) (han : ∀ z, 0 ≤ a z)
-    {M : ℝ≥0∞} {β : ℝ}
-    (h : ∀ w : V, (∫⁻ v : V, ∫⁻ σ : S, ENNReal.ofReal (K.B (v - w) σ * a ((v, w), σ))
-      ∂sphereMeasure 3) ≤ M * ENNReal.ofReal (bracket w ^ β)) :
-    ∀ {g : V → ℝ}, Measurable g →
-      (∫⁻ x : Z, ENNReal.ofReal (a x * g x.1.2 ^ 2) ∂K.collisionMeasure) ≤
-        M * weightedVelocityEnergy β g := by
-  intro g hg
-  let D (x : Z) := K.B (x.1.1 - x.1.2) x.2
-  have hD : Measurable D := K.measurable_B_comp hk hb (by fun_prop) (by fun_prop)
-  have hg₂ : Measurable (fun x : Z => g x.1.2 ^ 2) :=
-    (hg.comp measurable_fst.snd).pow_const _
-  have hF : Measurable (fun x : Z => ENNReal.ofReal (a x * g x.1.2 ^ 2)) :=
-    (ha.mul hg₂).ennreal_ofReal
-  rw [CollisionKernel.collisionMeasure, lintegral_withDensity_eq_lintegral_mul
-    _ hD.ennreal_ofReal hF]
-  simp only [Pi.mul_apply]
-  have hDF : Measurable (fun x : Z => ENNReal.ofReal (D x) * ENNReal.ofReal
-      (a x * g x.1.2 ^ 2)) := hD.ennreal_ofReal.mul hF
-  rw [lintegral_prod _ hDF.aemeasurable, lintegral_prod_symm' _ hDF.lintegral_prod_right']
-  unfold weightedVelocityEnergy
-  have hm : Measurable (fun w : V => ENNReal.ofReal (bracket w ^ β * g w ^ 2)) :=
-    (((continuous_bracket_rpow _).measurable).mul (hg.pow_const _)).ennreal_ofReal
-  rw [← lintegral_const_mul _ hm]
-  refine lintegral_mono fun w => ?_
-  let U (v : V) (σ : S) := ENNReal.ofReal (D ((v, w), σ) * a ((v, w), σ))
-  have hU : Measurable (Function.uncurry U) := ((hD.mul ha).ennreal_ofReal).comp (by fun_prop)
-  have he (v : V) (σ : S) :
-      ENNReal.ofReal (D ((v, w), σ)) * ENNReal.ofReal (a ((v, w), σ) * g w ^ 2) =
-        U v σ * ENNReal.ofReal (g w ^ 2) := by
-    dsimp only [U]
-    rw [← ENNReal.ofReal_mul (K.B_nonneg _ _),
-      ← ENNReal.ofReal_mul (mul_nonneg (K.B_nonneg _ _) (han _)), mul_assoc]
-  simp_rw [he, lintegral_mul_const _ hU.of_uncurry_left]
-  rw [lintegral_mul_const _ hU.lintegral_prod_right,
-    ENNReal.ofReal_mul (bracket_rpow_nonneg _ _), ← mul_assoc]
-  exact mul_le_mul_left (h w) _
-
 /-- At positive cutoff both the pre- and post-collisional Gaussian times
 the squared partner field are integrable on the (L^2_{gamma/2}) domain. -/
-theorem JFAKernel.integrable_cutoff_gaussian_partner_sq
-    {K : CollisionKernel 3} {s γ ε : ℝ} (hK : JFAKernel K s γ) (hk : Measurable K.kin)
+theorem NonCutoff.IsPowerLawNonCutoff.integrable_cutoff_gaussian_partner_sq
+    {K : CollisionKernel 3} {s γ ε : ℝ} (hK : IsPowerLawNonCutoff K s γ) (hk : Measurable K.kin)
     (hε : 0 < ε) {g : V → ℝ} (hg : Measurable g) (hW : weightedVelocityEnergy γ g ≠ ⊤)
     (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     Integrable (fun x : Z =>
@@ -102,8 +62,7 @@ theorem JFAKernel.integrable_cutoff_gaussian_partner_sq
     show ∀ r : ℝ, -r / 2 = -(1 / 2 * r) by intro r; ring,
     mul_assoc] using hi.const_mul ((2 * Real.pi) ^ (-(3 : ℝ) / 2))
 
-/-- If `‖σ‖ = 1`, then `⟪postVel v w σ - w, v - postVel v w σ⟫` vanishes. -/
-private theorem postVel_sub_orthogonal_displacement (v w σ : V) (hσ : ‖σ‖ = 1) :
+private theorem AMUXY.JFA.postVel_sub_orthogonal_displacement (v w σ : V) (hσ : ‖σ‖ = 1) :
     ⟪postVel v w σ - w, v - postVel v w σ⟫ = 0 := by
   have hA : postVel v w σ - w = (1 / 2 : ℝ) • ((v - w) + ‖v - w‖ • σ) := by
     rw [postVel_sub, postVel_zero]
@@ -116,9 +75,8 @@ private theorem postVel_sub_orthogonal_displacement (v w σ : V) (hσ : ‖σ‖
       (norm_nonneg _), hσ, mul_one]
   ring
 
-/-- If `0 ≤ ⟪v - w, σ⟫`, then the norm of `v - postVel v w σ` is bounded above by the norm of
-`postVel v w σ - w`. -/
-private theorem norm_displacement_le_postVel_sub (v w σ : V)
+/-- At forward angles the displacement is smaller than the outgoing relative leg. -/
+theorem AMUXY.JFA.norm_displacement_le_postVel_sub (v w σ : V)
     (h : 0 ≤ ⟪v - w, σ⟫) : ‖v - postVel v w σ‖ ≤ ‖postVel v w σ - w‖ := by
   let z := v - w
   have hA : postVel v w σ - w = (1 / 2 : ℝ) • (z + ‖z‖ • σ) := by
@@ -132,9 +90,7 @@ private theorem norm_displacement_le_postVel_sub (v w σ : V)
   rw [norm_add_sq_real, norm_sub_sq_real, real_inner_smul_right]
   linarith [mul_nonneg (norm_nonneg z) h]
 
-/-- On the forward scattering hemisphere, the even mixed Gaussian remainder has a quadratic
-small-displacement bound with Gaussian decay in the relevant velocities. -/
-private theorem exists_evenMixedGaussianRemainder_bound :
+private theorem AMUXY.JFA.exists_evenMixedGaussianRemainder_bound :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (v w σ : V), ‖σ‖ = 1 → 0 ≤ ⟪v - w, σ⟫ →
       |evenMixedGaussianRemainder ((v, w), (postVel v w σ, postVelStar v w σ))| ≤
         C * min (‖v - postVel v w σ‖ ^ 2) 1 *
@@ -145,10 +101,8 @@ private theorem exists_evenMixedGaussianRemainder_bound :
     (postVel v w σ) w (v - postVel v w σ) (postVel_sub_orthogonal_displacement v w σ hσ)
     (norm_displacement_le_postVel_sub v w σ hf)
 
-/-- Assume `K.kin` is measurable, `K.ang` is measurable, and `K` is forward supported. Then for
-almost every `x : Z` with respect to `K.collisionMeasure`, `⟪x.1.1 - x.1.2, (x.2 : V)⟫` is
-nonnegative. -/
-private theorem collisionMeasure_ae_forward (K : CollisionKernel 3)
+/-- The support condition holds almost everywhere for the collision measure. -/
+theorem AMUXY.JFA.collisionMeasure_ae_forward (K : CollisionKernel 3)
     (hk : Measurable K.kin) (hb : Measurable K.ang) (hf : NonCutoff.IsForwardSupported K) :
     ∀ᵐ x : Z ∂K.collisionMeasure, 0 ≤ ⟪x.1.1 - x.1.2, (x.2 : V)⟫ := by
   let U (x : Z) := ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
@@ -163,8 +117,8 @@ private theorem collisionMeasure_ae_forward (K : CollisionKernel 3)
 
 /-- The even Gaussian remainder in the proof of Lemma 2.15, integrated
 with the Gaussian decay at the partner velocity still present. -/
-theorem exists_damped_even_gaussian_bound
-    {K : CollisionKernel 3} {s γ : ℝ} (hK : JFAKernel K s γ)
+theorem AMUXY.JFA.exists_damped_even_gaussian_bound
+    {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {g : V → ℝ}, Measurable g →
       (∫⁻ x : Z, ENNReal.ofReal (|evenMixedGaussianRemainder (collisionPair x)| *
@@ -236,4 +190,4 @@ theorem exists_damped_even_gaussian_bound
   have hbound := mul_le_mul_right hIle 2
   exact mul_le_mul_right (by simpa only [I, collisionPair, mul_assoc] using hbound) _
 
-end KineticTheory.Boltzmann.AMUXY.JFA
+end KineticTheory.Boltzmann

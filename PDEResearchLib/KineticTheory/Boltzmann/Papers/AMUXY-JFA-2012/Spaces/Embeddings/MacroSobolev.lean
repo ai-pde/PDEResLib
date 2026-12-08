@@ -2,9 +2,22 @@ import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.E
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Basic
 import PDEResearchLib.Toolkit.Calculus.MultiIndex.MultiIndexLeibniz
 import PDEResearchLib.Toolkit.Calculus.MultiIndex.MultiIndexEnumeration
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
-/-! # Spatial Sobolev bounds for the macroscopic quadratic term -/
+/-!
+# Spatial Sobolev bounds for the macroscopic quadratic term
+
+This file provides the Sobolev inequalities on `ℝ³_x` used in the proof of Lemma 6.1 (p. 991), on
+smooth compactly supported functions and in terms of finite sums of partial-derivative norms:
+`H^{3/2+ε} ⊂ L^∞` in the form "a derivative is bounded when two more orders are controlled", and
+`‖f‖_{L⁶} ≲ ‖∇f‖_{L²}`. Both are thin corollaries of the Toolkit's Sobolev embeddings.
+
+## Main results
+
+* `spatialDerivativeSum`, `spatialOrders`, `spatialPositiveOrders`: the derivative sums.
+* `exists_eLpNorm_top_le_spatialDerivativeSum`: the `L^∞` bound.
+* `exists_eLpNorm_six_le_firstSpatialDerivatives`: the `L⁶` bound.
+-/
 
 open Filter MeasureTheory PDEResLib Set TopologicalSpace MultiIndex
 open scoped ContDiff ENNReal NNReal
@@ -30,14 +43,12 @@ abbrev spatialOrders (N : ℕ) : Finset A := MultiIndex.ofOrderLE 3 N
 /-- The derivative orders occurring in the H^{N−1} norm of the gradient. -/
 def spatialPositiveOrders (N : ℕ) : Finset A := (spatialOrders N).erase 0
 
-/-- `a` belongs to `spatialPositiveOrders N` if and only if `a` is nonzero and `order a` is
-bounded above by `N`. -/
+/-- Membership in the positive-order index set: nonzero and of order at most `N`. -/
 private theorem mem_spatialPositiveOrders {a : A} {N : ℕ} :
     a ∈ spatialPositiveOrders N ↔ a ≠ 0 ∧ order a ≤ N := by
   simp [spatialPositiveOrders, mem_ofOrderLE]
 
-/-- If `a ∈ S`, then the $L^2$ seminorm of `D a` for `volume` is bounded above by
-`spatialDerivativeSum S D`. -/
+/-- One derivative norm is bounded by the derivative sum over any family containing it. -/
 private theorem derivativeSum_le_of_mem {S : Finset A} {D : A → V → ℝ} {a : A}
     (ha : a ∈ S) : eLpNorm (D a) 2 volume ≤ spatialDerivativeSum S D :=
   Finset.single_le_sum (f := fun b => eLpNorm (D b) 2 volume) (fun _ _ => bot_le) ha

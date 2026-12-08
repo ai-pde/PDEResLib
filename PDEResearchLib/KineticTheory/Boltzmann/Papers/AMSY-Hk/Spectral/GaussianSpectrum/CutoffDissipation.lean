@@ -66,15 +66,6 @@ def backwardAngular (K : CollisionKernel 3) (t : ℝ) : ℝ :=
 def backwardAngularMass (K : CollisionKernel 3) : ℝ≥0∞ :=
   angularMass (backwardAngular K)
 
-/-- If `K.ang` is measurable, then `(K.angularTruncation ε).ang` is measurable. -/
-theorem measurable_angularTruncation_ang {K : CollisionKernel 3} (hb : Measurable K.ang)
-    (ε : ℝ) : Measurable (K.angularTruncation ε).ang := by
-  change Measurable fun t => Boltzmann.angularTruncation (fun _ t => K.ang t) ε 0 t
-  unfold Boltzmann.angularTruncation
-  exact Measurable.ite (measurableSet_lt measurable_const Real.continuous_arccos.measurable) hb
-    measurable_const
-
-/-- If `K.ang` is measurable, then `backwardAngular K` is measurable. -/
 theorem measurable_backwardAngular {K : CollisionKernel 3} (hb : Measurable K.ang) :
     Measurable (backwardAngular K) :=
   Measurable.ite (measurableSet_lt measurable_id measurable_const) hb measurable_const
@@ -606,7 +597,7 @@ theorem lintegral_tail_sqrt_mul_le {K J : CollisionKernel 3} {γ δ ε t : ℝ} 
           (ENNReal.ofReal (2 * c₀) *
             (weightedVelocityEnergy γ f * ∫⁻ v, ENNReal.ofReal (cutoffGaussianWeight v))) := by
   set A₁ := (K.angularTruncation ε).ang
-  have hA₁ : Measurable A₁ := measurable_angularTruncation_ang hb ε
+  have hA₁ : Measurable A₁ := K.measurable_angularTruncation_ang hb ε
   have hAπ : Measurable (backwardAngular K) := measurable_backwardAngular hb
   set k₁ : ℝ := 256 * c₀ * δ ^ γ * t ^ (-2 * γ)
   have hk₁ : 0 ≤ k₁ := by positivity
@@ -702,7 +693,7 @@ theorem lintegral_cutoff_add_tail_loss {K Jc J : CollisionKernel 3} {γ ε : ℝ
         ∫⁻ y : Vel 3 × Vel 3, ENNReal.ofReal (‖y.1 - y.2‖ ^ γ *
           (stdMaxwellian 3 y.2 * f y.1 ^ 2)) ∂(volume.prod volume) := by
   have hμ : Measurable (stdMaxwellian 3) := continuous_maxwellian.measurable
-  have hA₁ := measurable_angularTruncation_ang hb ε
+  have hA₁ := K.measurable_angularTruncation_ang hb ε
   have hF : Measurable fun x : Z => ENNReal.ofReal (stdMaxwellian 3 x.1.2 * f x.1.1 ^ 2) :=
     ((hμ.comp (measurable_snd.comp measurable_fst)).mul
       ((hf.comp (measurable_fst.comp measurable_fst)).pow_const 2)).ennreal_ofReal
@@ -913,7 +904,7 @@ theorem exists_cutoff_dissipation {γ : ℝ} (hγ : 0 ≤ γ) (hγ' : γ ≤ 1) 
     simp only [J, tailKernel, K']; rw [abs_of_nonneg hr]
   have hJca : Jc.ang = (K'.angularTruncation ε).ang := rfl
   have hJa : J.ang = (K'.angularTruncation ε).ang := rfl
-  have hJb : Measurable J.ang := measurable_angularTruncation_ang (K := K') hb ε
+  have hJb : Measurable J.ang := K'.measurable_angularTruncation_ang hb ε
   have hfinM : cutoffAngularMass K' ε ≠ ⊤ := ne_top_of_le_ne_top (by finiteness)
     (cutoffAngularMass_le h ⟨hε, by linarith [Real.pi_pos]⟩)
   -- the losses

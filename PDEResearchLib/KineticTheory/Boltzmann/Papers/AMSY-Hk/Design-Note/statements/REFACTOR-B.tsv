@@ -1,0 +1,280 @@
+action	old name	new name	old file	new file	note
+moved	linearizedCollision_cutoff_eq_gaussianForm	linearizedCollision_cutoff_eq_gaussianForm	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	gaussianCollision_test_of_schwartz	gaussianCollision_test_of_schwartz	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	linearizedCollision_schwartz_angularTruncation	linearizedCollision_schwartz_angularTruncation	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	linearizedCollision_schwartz_eq_gaussianForm	linearizedCollision_schwartz_eq_gaussianForm	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	ae_coreCollision_schwartz	ae_coreCollision_schwartz	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	gaussian_form_eq_linearizedCollision_schwartz_real	gaussian_form_eq_linearizedCollision_schwartz_real	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	gaussian_form_eq_linearizedCollision_schwartz_test	gaussian_form_eq_linearizedCollision_schwartz_test	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	exists_real_gaussianCollisionTest	exists_real_gaussianCollisionTest	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	exists_gaussianCollisionTest_of_formDomain	exists_gaussianCollisionTest_of_formDomain	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+moved	gaussian_modeCollision_eq_physical	gaussian_modeCollision_eq_physical	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2 fallback: bridge kept as the single documented interface
+merged	memLp_moment_stdMaxwellian (4 inline copies)	memLp_moment_stdMaxwellian	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2: private helper, replaces four local proofs
+merged	integrable_angularTruncation_schwartz_pair.hw	integrable_weightedSchwartz_abs	Existence/GlobalGaussianCollisionBridge.lean	Spectral/PhysicalCollisionForm.lean	U2: local copy replaced by the private lemma
+new		lpConjugation		Spaces/RealStructure.lean	U1: public, general p (was private, p = 2)
+new		coeFn_lpConjugation		Spaces/RealStructure.lean	U1: public, general p (was private)
+new		lpConjugation_eq_self_iff		Spaces/RealStructure.lean	U1
+new		lpConjugation_lpConjugation		Spaces/RealStructure.lean	U1
+new		compLpL_lpConjugation		Spaces/RealStructure.lean	U1
+new		lpConj		Spaces/RealStructure.lean	U1: conjugation on Lp ℂ p μ
+new		coeFn_lpConj		Spaces/RealStructure.lean	U1
+new		lpConj_lpConj		Spaces/RealStructure.lean	U1
+new		lpConj_eq_self_iff		Spaces/RealStructure.lean	U1
+new		inner_lpConj		Spaces/RealStructure.lean	U1
+new		conjRealCLM		Spaces/RealStructure.lean	U1: was private realLinearOfConj
+new		conjRealCLM_apply		Spaces/RealStructure.lean	U1
+new		mFourierCoeff_lpConjugation		Spaces/RealStructure.lean	U1: torus Fourier reflection
+new		torusModeCoeff_lpConjugation		Spaces/RealStructure.lean	U1
+new		lpConjugation_commute_of_modes		Spaces/RealStructure.lean	U1: mode-wise operators via IsConjSymmetricFamily
+deleted	realLinearOfConj		Spaces/RealStructure.lean		U1: merged into conjRealCLM
+deleted	integrable_mFourier_smul		Spaces/RealStructure.lean		U1: inlined into mFourierCoeff_lpConjugation
+deleted	norm_star_lp		Spaces/RealStructure.lean		U1: LinearIsometryEquiv.norm_map of lpConj
+changed	temperedConjugation_lp	temperedConjugation_lp	Spaces/RealStructure.lean	Spaces/RealStructure.lean	U1: statement uses lpConj p volume f instead of star f (only used in RealStructure)
+changed	phaseConjugation	phaseConjugation	Spaces/RealStructure.lean	Spaces/RealStructure.lean	U1: body is lpConjugation 2 volume; statement unchanged
+deleted	gaussianLpConj		Existence/GlobalGaussianReal.lean		U1: merged into lpConj 2 μ
+deleted	ae_gaussianLpConj		Existence/GlobalGaussianReal.lean		U1: merged into coeFn_lpConj
+deleted	inner_gaussianLpConj		Existence/GlobalGaussianReal.lean		U1: merged into inner_lpConj
+deleted	gaussianLpConj_involutive		Existence/GlobalGaussianReal.lean		U1: merged into lpConj_lpConj
+deleted	gaussianLpConj_complex_smul		Existence/GlobalGaussianReal.lean		U1: map_smulₛₗ
+deleted	gaussianLpConj_eq_self_of_im		Existence/GlobalGaussianReal.lean		U1: merged into lpConj_eq_self_iff
+deleted	torusModeCoeff_gaussianPhaseConj		Existence/GlobalGaussianReal.lean		U1: merged into torusModeCoeff_lpConjugation
+deleted	gaussianPhaseConj_cutoffL2		Existence/GlobalGaussianReal.lean		U1: instance of compLpL_lpConjugation
+renamed	gaussianLpConj_schwartz	lpConj_schwartz	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1: private
+renamed	gaussianLpConj_schwartz_graph	lpConj_schwartz_graph	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1: private
+renamed	gaussianLpConj_collision_graph	lpConj_collision_graph	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1
+renamed	gaussianLpConj_transport	lpConj_transport	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1: private
+renamed	gaussianLpConj_modeTest	lpConj_modeTest	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1: private
+renamed	gaussianLpConj_modeOperator	lpConj_modeOperator	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1
+renamed	gaussianLpConj_modeSemigroup	lpConj_modeSemigroup	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1
+renamed	gaussianLpConj_cutoffL2	lpConj_cutoffL2	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1: private
+changed	gaussianPhaseConj	gaussianPhaseConj	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1: body conjRealCLM (lpConjugation 2 volume (lpConj 2 volume)); name and type unchanged
+new		gaussianPhaseConj_apply		Existence/GlobalGaussianReal.lean	U1
+changed	gaussianPhaseConj_phaseSemigroup	gaussianPhaseConj_phaseSemigroup	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1: proof via lpConjugation_commute_of_modes
+changed	gaussianPhaseVolterra_isReal	gaussianPhaseVolterra_isReal	Existence/GlobalGaussianReal.lean	Existence/GlobalGaussianReal.lean	U1: proof via compLpL_lpConjugation; maxHeartbeats 850000 removed
+delete	hasDerivAt_modeMild_energy		Existence/GlobalGaussianModeEnergy.lean		U3'; abstract private HasDissipation.hasDerivAt_energy in Toolkit/PDE/LinearEvolution/MildEnergy.lean
+delete	hasDerivAt_modeMild_inner		Existence/GlobalGaussianModeEnergy.lean		U3'; folded into private HasDissipation.tested_primitive_smooth in Toolkit/PDE/LinearEvolution/MildEnergy.lean
+delete	integrated_modeMild_energy		Existence/GlobalGaussianModeEnergy.lean		U3'; abstract private HasDissipation.integrated_energy in Toolkit/PDE/LinearEvolution/MildEnergy.lean
+delete	exists_modeMild_collisionDifference_memLp		Existence/GlobalGaussianModeEnergy.lean		U3'; abstract private HasDissipation.exists_memLp_smooth in Toolkit/PDE/LinearEvolution/MildEnergy.lean
+delete	modeMild_tested_primitive		Existence/GlobalGaussianModeEnergy.lean		U3'; abstract private HasDissipation.tested_primitive_smooth in Toolkit/PDE/LinearEvolution/MildEnergy.lean
+delete	generator_apply_modeOperator (private)		Existence/GlobalGaussianModeEnergy.lean		U3'; re-created private in Existence/GlobalGaussianForcedEnergy.lean (no hU argument)
+merge	exists_mild_collisionDifference_of_integrable	exists_mild_collisionDifference_of_integrable	Existence/GlobalGaussianForcedEnergy.lean	Existence/GlobalGaussianForcedEnergy.lean	U3'; statement unchanged; now instance of C0Semigroup.HasDissipation.exists_mild_dissipation; maxHeartbeats 850000 removed
+merge	modeMild_exp_smul	C0Semigroup.exp_smul_mild	Existence/GlobalGaussianForcedEnergy.lean	Toolkit/PDE/LinearEvolution/MildEnergy.lean	U3'; abstract in the semigroup; maxHeartbeats 400000 removed
+merge	exists_weighted_mode_collisionDifference	exists_weighted_mode_collisionDifference	Existence/GlobalGaussianForcedEnergy.lean	Existence/GlobalGaussianForcedEnergy.lean	U3'; statement unchanged; instance of C0Semigroup.HasDissipation.exists_weighted_dissipation
+move	(private helpers of ForcedEnergy: forcing integrability, mild bounds, L1/L2 limit lemmas)	(private, same roles)	Existence/GlobalGaussianForcedEnergy.lean	Toolkit/PDE/LinearEvolution/MildEnergy.lean	U3'; abstracted over the Hilbert space
+new		C0Semigroup.HasDissipation		Toolkit/PDE/LinearEvolution/MildEnergy.lean	U3'; D(A) ⊆ D(D), re<Ax,x> = -|Dx|^2, D closed
+new		C0Semigroup.HasDissipation.exists_mild_dissipation		Toolkit/PDE/LinearEvolution/MildEnergy.lean	U3'; mild => weak + energy identity for L1 forcing
+new		C0Semigroup.HasDissipation.exists_weighted_dissipation		Toolkit/PDE/LinearEvolution/MildEnergy.lean	U3'
+new		modeOperator_hasDissipation		Existence/GlobalGaussianForcedEnergy.lean	U3'; instance for the Gaussian mode operator
+delete-file			Existence/GlobalGaussianModeEnergy.lean		U3'; whole file (282 lines) replaced by Toolkit/PDE/LinearEvolution/MildEnergy.lean
+note					U3 fallback to U3-prime: step-2 check holds (DMS auxiliary operators have finite Schwartz range, norms O(|n|), offset by eps ~ |n|^-2), but weak-only f2 needs statement changes of outside-used mild declarations (LinearInstance/GaussianProfile, GlobalSplittingWeakEquation, GlobalPolynomialIdentification) and Toolkit LinearEvolution framework is real while Gaussian spaces are complex
+kept	GaussianPhaseSpace	GaussianPhaseSpace	Spaces/GaussianSpace.lean	Spaces/GaussianSpace.lean	§9.3(a): not a duplicate of GaussianSpatialSpace. GaussianPhaseSpace d = L²(𝕋ᵈ; L²_v), no derivatives; GaussianSpatialSpace = closed Fourier graph of the derivatives of order ≤ 2 inside PiLp 2 (SpatialDerivative → GaussianPhaseSpace 3), i.e. the Gaussian H²_x space built on it
+kept	torusModeCoeff	torusModeCoeff	Spaces/GaussianSpace.lean	Spaces/GaussianSpace.lean	§9.3(b): torusModeCoeff H n is the general coefficient (any Hilbert H, any finite ι); phaseFourierCoeff s w n is its instance H = WeightedBesselPotentialSpace s w, ι = Fin 3, with an identical body. Merging means phaseFourierCoeff s w n := torusModeCoeff _ n in Spaces/YSpace.lean (YSpace would import GaussianSpace or torusModeCoeff moves to the Toolkit); YSpace is not my file: reported
+kept	cutoffL2	cutoffL2	Spectral/DMS/CutoffStability.lean	Spectral/DMS/CutoffStability.lean	§9.3(c): multiplication by χ_n on L²_v (contraction). Different from gaussianCutoffSymbol R (symbol χ_R µ^{-1/2}, the physical-to-Gaussian change of variable, used from weighted W_w to L²_v). Both built on Landau.cutoff; weightedVelocityCutoff (GlobalCutoffForm, not mine) is already cutoffL2 conjugated by weightedL2Equiv. cutoffKernel/windowCutoff are collision-kernel cutoffs and cutoffGaussianWeight a weight, not velocity cutoffs
+new		GaussianSpatialSpace.inst* (17 named instances)		Existence/GlobalGaussianSpace.lean	§9.3: named instances as for PhaseSobolev; instance search on GaussianSpatialSpace drops from up to 16k heartbeats (IsScalarTower ℝ ℂ, ContinuousSMul, NormedSpace ℝ, Module ℝ) to <2.4k
+changed	(options)	(options)	Existence/GlobalGaussianConstruction.lean	Existence/GlobalGaussianConstruction.lean	§9.3: backward.isDefEq.respectTransparency false removed
+changed	(options)	(options)	Existence/GlobalGaussianMacro.lean	Existence/GlobalGaussianMacro.lean	§9.3: file-level backward.isDefEq.respectTransparency false removed
+changed	(options)	(options)	Existence/GlobalGaussianPolynomialReal.lean	Existence/GlobalGaussianPolynomialReal.lean	§9.3: maxHeartbeats 600000 and 400000 removed
+changed	(options)	(options)	Existence/GlobalGaussianSplittingEnergy.lean	Existence/GlobalGaussianSplittingEnergy.lean	§9.3: maxHeartbeats 500000 removed
+changed	(linter)	(linter)	Toolkit/PDE/LinearEvolution/MildEnergy.lean	Toolkit/PDE/LinearEvolution/MildEnergy.lean	linter warnings cleaned (omit for unused section instances, unused simp args, private _hT); statements unchanged
+new		remainderWeight_le_bracket (private)		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C); private copy of weak_test_remainder_le (private in UpperBounds/MaxwellianWeakTest.lean)
+new		collisionTestConst		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		collisionTestConst_nonneg		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		norm_collisionKernelIntegrand_le		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		measurable_collisionKernelIntegrand		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C); generalizes the private measurability step of weak_test_kernel_properties to smooth tests
+new		aemeasurable_of_memLp_bracket		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C); public copy of private aemeasurable_of_bracket_cube (UpperBounds/MaxwellianWeakTest.lean)
+new		IsCollisionTest		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		integrable_collisionKernelIntegrand_prod		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		weakCollision_integrable_hyps		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C); Phase 4A step 2, L3-hyp
+new		weakCollision_re		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		norm_weakCollision_le_moments		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		isCollisionTest_schwartz		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		memLp_bracket_stdMaxwellian		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C); public copy of private memLp_weighted_Maxwellian_moment (Existence/FrozenCollisionTest.lean)
+new		PhaseSobolev.exists_bracket_density_bound		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C)
+new		PhaseSobolev.exists_weakCollision_density_bound		Existence/PaperCollisionBound.lean	Phase 4A step 2 (helper C); Phase 4A step 2, L4
+new		nine_half_lt_derivativeWeight_none		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		integrable_mFourier_mul (private)		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		PhaseSobolev.integrable_weakCollision_density		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C); repeats collisionMoment_density_eq_frozen (Existence/IterationLimit.lean) without importing the Inviscid chain
+new		integrableOn_collisionMoment		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C); time integrability as in isWeakSolution_of_frozen_fixed_point (IterationLimit)
+new		integrableOn_moment		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		PhaseSobolev.moment_add		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		transportTest_smul		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		collisionMoment_smul		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		modeResidual		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		modeResidual_smul		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		integral_re_complex (private)		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		exists_bound_deriv (private)		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		re_modeResidual_eq_zero		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C)
+new		modeResidual_eq_zero_of_isPaperWeakSolution		Existence/PaperWeakCompact.lean	Phase 4A step 2 (helper C); Phase 4A step 2, compact assembly
+new		hasTemperateGrowth_cutoff_complex		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		cutoffTest		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		cutoffTest_apply		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		coe_cutoffTest		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		hasCompactSupport_cutoffTest		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		cutoff_eq_one_of_norm_le		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		cutoffTest_eq_of_norm_le		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		tendsto_cutoffTest		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		exists_norm_iteratedFDeriv_cutoff_le (private)		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		exists_norm_iteratedFDeriv_cutoffTest_le (private)		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		exists_isCollisionTest_cutoffTest		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C); uniform C^2 bounds of the cutoffs
+new		norm_postVel_le (private)		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		collisionKernelIntegrand_congr		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		tendsto_weakCollision_cutoffTest		Existence/PaperWeakCutoff.lean	Phase 4A step 2 (helper C)
+new		weightedTestNorm		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		norm_integral_mul_velocityRepresentative_le		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		norm_phaseFourierCoeff_le (private)		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		PhaseSobolev.moment_eq_integral_coeff		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		PhaseSobolev.norm_moment_cutoffTest_le		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		PhaseSobolev.tendsto_moment_cutoffTest		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		transportTest_cutoffTest		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		PhaseSobolev.exists_collisionMoment_cutoffTest		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		integrable_modeIntegrand (private)		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C)
+new		isWeakSolution_of_isPaperWeakSolution		Existence/PaperWeakToMode.lean	Phase 4A step 2 (helper C); Phase 4A step 2, paper => mode (needs only AMSYKernel and 9/2 < k)
+new		hasSum_integral_of_summable_mul		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		IsCollisionTest.const_mul		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		IsCollisionTest.add		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		isCollisionTest_zero		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		IsCollisionTest.finset_sum		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		IsCollisionTest.tsum		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		weakCollision_add		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		weakCollision_finset_sum		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		hasSum_weakCollision		Existence/PaperWeakSeries.lean	Phase 4A step 2 (helper D)
+new		norm_planeWave		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		IsCollisionTest.mono		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		PhaseSobolev.exists_perturbation_slice_bound		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		integral_affine_norm_le		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		torusAffineConst		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		torusAffineConst_nonneg		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		integral_re_complex (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		norm_mFourier_le (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		PhaseSobolev.exists_norm_re_moment_le		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		PhaseSobolev.hasSum_re_moment		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.E_nonneg		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.norm_re_planeWave_mul_le (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.norm_mul_le_EA (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasDerivAt_line (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasDerivAt_planeWave_line (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasDerivAt_re_planeWave_line (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasSum_kineticDeriv		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		PhaseSobolev.exists_collision_slice_bound		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		PhaseSobolev.norm_collisionMoment_le		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasSum_weakCollision_onTorus		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasSum_collisionMoment		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.exists_ae_norm_le (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.one_add_sq_le (private)		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasSum_transport		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasSum_collision		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.hasSum_initial		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.re_modeResidual_eq		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		ProductSeries.paperClauses_of_productSeries		Existence/PaperWeakFromMode.lean	Phase 4A step 2 (helper D)
+new		norm_exp_of_re_eq_zero (private)		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		IsCollisionTest.mul_exp		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		modTime		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		contDiff_modTime		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		hasDerivAt_modTime		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		abs_modTime_le		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		abs_deriv_modTime_le		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		timeTest		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		hasCompactSupport_timeTest		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		coe_timeTest		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		tsupport_timeTest_subset		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		re_mul_split (private)		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		productSeries_of_hasSum		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		centredFract		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		centredFract_add_ite		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		round_eq_of_abs_sub_lt		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		abs_centredFract_le_add		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		spaceIdx		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		velIdx		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		spacePart		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		velPart		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		contDiff_coord		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		contDiff_spacePart		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		periodization		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		abs_apply_le_norm (private)		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		periodization_add_single		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		contDiff_periodization		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		fourier_expansion		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		abs_le_bracket		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		one_le_bracket'		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		norm_planePhase_apply_le		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		PaperTestFunction.exists_support_normalized		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		exists_time_cutoff		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		exists_velocity_cutoff		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		modVel		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		modVel_apply		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		planePhase_re		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		velPhase		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		velPhase_re		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		norm_velPhase_le		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		sum_abs_le_bracket		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		phasePoint		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		mFourier_phasePoint		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		centredFract_eq_self		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		periodization_phasePoint		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		isCollisionTest_modVel		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		norm_transportTest_modVel_le		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		cutoff_mul_periodization		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D)
+new		exists_productSeries		Existence/PaperTestExpansion.lean	Phase 4A step 2 (helper D); Fourier expansion of paper tests
+new		isPaperWeakSolution_of_isWeakSolution		Existence/PaperWeakEquivalenceProof.lean	Phase 4A step 2 (helper D); mode => paper
+new		isWeakSolution_iff_isPaperWeakSolution		Existence/PaperWeakEquivalenceProof.lean	Phase 4A step 2 (helper D)
+new		paperWeakEquivalence		Existence/PaperWeakEquivalenceProof.lean	Phase 4A step 2 (helper D); proves PaperWeakEquivalence (roadmap 7A step 2)
+changed	exists_norm_sq_first_le	exists_norm_sq_first_le	Energy/PhaseSobolevEnergy.lean	Energy/PhaseSobolevEnergy.lean	Phase 4 helper E; maxHeartbeats 1250000 → none
+changed	weightedEnergyGelfand	weightedEnergyGelfand	Energy/EnergyPivot.lean	Energy/EnergyPivot.lean	Phase 4 helper E; maxHeartbeats 800000 + synthInstance 150000 → none
+new		weightedEnergyRealInclusion		Energy/EnergyPivot.lean	Phase 4 helper E; private helper split from weightedEnergyGelfand
+new		weightedEnergyRealInclusion_injective		Energy/EnergyPivot.lean	Phase 4 helper E; private helper split from weightedEnergyGelfand
+new		weightedEnergyRealInclusion_denseRange		Energy/EnergyPivot.lean	Phase 4 helper E; private helper split from weightedEnergyGelfand
+changed	exists_spatial_collision_term_le	exists_spatial_collision_term_le	UpperBounds/SpatialCollisionPhaseSobolev.lean	UpperBounds/SpatialCollisionPhaseSobolev.lean	Phase 4 helper E; maxHeartbeats 800000 → none
+new		norm_inclusion_inclusion_eq		UpperBounds/SpatialCollisionPhaseSobolev.lean	Phase 4 helper E; private helper for exists_spatial_collision_term_le
+new		toDistribution_interpolatedDerivativeCoeff_eq		UpperBounds/SpatialCollisionPhaseSobolev.lean	Phase 4 helper E; private helper for exists_spatial_collision_term_le
+changed	gaussianSpatialEmbedding	gaussianSpatialEmbedding	Existence/GlobalGaussianEmbedding.lean	Existence/GlobalGaussianEmbedding.lean	Phase 4 helper E; maxHeartbeats 950000 → none
+new		gaussianSpatialProduct		Existence/GlobalGaussianEmbedding.lean	Phase 4 helper E; private helper split from gaussianSpatialEmbedding
+new		mem_phaseSobolevSubmodule_of_coeff		Existence/GlobalGaussianEmbedding.lean	Phase 4 helper E; private helper split from gaussianSpatialEmbedding
+new		gaussianSpatialProduct_mem		Existence/GlobalGaussianEmbedding.lean	Phase 4 helper E; private helper split from gaussianSpatialEmbedding
+changed	exists_weightedSobolev_gaussianEmbedding_norm_le	exists_weightedSobolev_gaussianEmbedding_norm_le	Existence/GlobalGaussianWeightedLift.lean	Existence/GlobalGaussianWeightedLift.lean	Phase 4 helper E; maxHeartbeats 900000 → none
+changed	exists_formGraph_weightedSobolevMap	exists_formGraph_weightedSobolevMap	Existence/GlobalGaussianWeightedLift.lean	Existence/GlobalGaussianWeightedLift.lean	Phase 4 helper E; maxHeartbeats 900000 → none
+changed	exists_frameworkProfileIdentification_radius	exists_frameworkProfileIdentification_radius	LinearInstance/ProfileLowerTests.lean	LinearInstance/ProfileLowerTests.lean	Phase 4 helper E; maxHeartbeats 990000 → none
+new		forwardTrialCompleteNormed		LinearInstance/ProfileLowerTests.lean	Phase 4 helper E; local Prop-valued CompleteSpace shortcut (norm uniformity)
+new		forwardEnergyCompleteNormed		LinearInstance/ProfileLowerTests.lean	Phase 4 helper E; local Prop-valued CompleteSpace shortcut (norm uniformity)
+changed	exists_mixedCollision_bounded_partner	exists_mixedCollision_bounded_partner	LinearInstance/MixedZeroth.lean	LinearInstance/MixedZeroth.lean	Phase 4 helper E; maxHeartbeats 450000 → none
+changed	exists_mixedCollision_zeroth_derivative_bound	exists_mixedCollision_zeroth_derivative_bound	LinearInstance/MixedZeroth.lean	LinearInstance/MixedZeroth.lean	Phase 4 helper E; maxHeartbeats 850000 → none
+changed	exists_gaussianWeightedPhase_of_modeFormGraph	exists_gaussianWeightedPhase_of_modeFormGraph	Existence/GlobalGaussianFourierLift.lean	Existence/GlobalGaussianFourierLift.lean	Phase 4 helper E; maxHeartbeats 850000 → none
+changed	exists_weightedSpatialCutoff_absorption	exists_weightedSpatialCutoff_absorption	Existence/GlobalSpatialAbsorption.lean	Existence/GlobalSpatialAbsorption.lean	Phase 4 helper E; maxHeartbeats 900000 → none
+changed	gaussianSpatialEmbedding_cutoff_derivative	gaussianSpatialEmbedding_cutoff_derivative	Existence/GlobalCutoffForm.lean	Existence/GlobalCutoffForm.lean	Phase 4 helper E; maxHeartbeats 950000 → none
+changed	gaussianEmbeddedCutoff_isReal	gaussianEmbeddedCutoff_isReal	Existence/GlobalCutoffForm.lean	Existence/GlobalCutoffForm.lean	Phase 4 helper E; maxHeartbeats 700000 → none
+changed	gaussianSpatial_volterra_weak_test_integrable	gaussianSpatial_volterra_weak_test_integrable	Existence/GlobalGaussianWeakEquation.lean	Existence/GlobalGaussianWeakEquation.lean	Phase 4 helper E; maxHeartbeats 850000 → none
+changed	convex_hasNonnegativeDensity	convex_hasNonnegativeDensity	Existence/GlobalRestartTrace.lean	Existence/GlobalRestartTrace.lean	Phase 4 helper E; maxHeartbeats 850000 + synthInstance 150000 → none
+new		hasNonnegativeDensity_convex_combination		Existence/GlobalRestartTrace.lean	Phase 4 helper E; private helper split from convex_hasNonnegativeDensity
+changed	gaussianSpatialMacroProj_derivative_eq_zero	gaussianSpatialMacroProj_derivative_eq_zero	Existence/GlobalGaussianMacro.lean	Existence/GlobalGaussianMacro.lean	Phase 4 helper E; file-level maxHeartbeats 850000 → none
+changed	norm_gaussianSpatialMacroProj_le_polynomial	norm_gaussianSpatialMacroProj_le_polynomial	Existence/GlobalGaussianMacro.lean	Existence/GlobalGaussianMacro.lean	Phase 4 helper E; file-level maxHeartbeats 850000 → none
+changed	norm_phaseSemigroup_le_decay	norm_phaseSemigroup_le_decay	Existence/GlobalGaussianSemigroup.lean	Existence/GlobalGaussianSemigroup.lean	Phase 4 helper E; file-level maxHeartbeats 950000 → none
+changed	gaussianSpatialSemigroup_isBound_of_modes	gaussianSpatialSemigroup_isBound_of_modes	Existence/GlobalGaussianSemigroup.lean	Existence/GlobalGaussianSemigroup.lean	Phase 4 helper E; file-level maxHeartbeats 950000 → none
+changed	eLpNorm_weighted_gaussianPart_le	eLpNorm_weighted_gaussianPart_le	Existence/GlobalGaussianTimeEstimate.lean	Existence/GlobalGaussianTimeEstimate.lean	Phase 4 helper E; maxHeartbeats 900000 → 350000 (measured 250k); synthInstance 150000 kept
+changed	ae_gaussianEmbedding_norm_le_polynomial_sup	ae_gaussianEmbedding_norm_le_polynomial_sup	LinearInstance/GaussianProfile.lean	LinearInstance/GaussianProfile.lean	Phase 4 helper E; maxHeartbeats 920000 → none
+changed	exists_gaussian_mixed_data	exists_gaussian_mixed_data	LinearInstance/ProfileMixedSource.lean	LinearInstance/ProfileMixedSource.lean	Phase 4 helper E; maxHeartbeats 950000 → 650000 (measured 500k); synthInstance 150000 kept
+changed	abs_frozen_source_le	abs_frozen_source_le	Existence/FrozenFramework.lean	Existence/FrozenFramework.lean	Phase 4 helper E; maxHeartbeats 950000 → 450000 (measured 350k)
+changed	exists_frozen_source	exists_frozen_source	Existence/FrozenFramework.lean	Existence/FrozenFramework.lean	Phase 4 helper E; maxHeartbeats 3950000 → 450000 (measured 350k)
+changed	frozen_real_residual_of_framework	frozen_real_residual_of_framework	Existence/FrozenFramework.lean	Existence/FrozenFramework.lean	Phase 4 helper E; maxHeartbeats 850000 → 400000 (measured 300k)
+changed	exists_frozen_linear_solution_of_framework	exists_frozen_linear_solution_of_framework	Existence/FrozenFramework.lean	Existence/FrozenFramework.lean	Phase 4 helper E; maxHeartbeats 1250000 → 900000 (measured 700k)
+new		frozenTrialCompleteNormed		Existence/FrozenFramework.lean	Phase 4 helper E; local Prop-valued CompleteSpace shortcut (norm uniformity)
+new		frozenEnergyCompleteNormed		Existence/FrozenFramework.lean	Phase 4 helper E; local Prop-valued CompleteSpace shortcut (norm uniformity)
+changed	forwardTrialComplete	forwardTrialComplete	LocalExistence/Linear/Instance/Spaces.lean	LocalExistence/Linear/Instance/Spaces.lean	R9 helper E; CompleteSpace restated for the norm uniformity (was subtype uniformity)
+changed	forwardEnergySubmoduleComplete	forwardEnergySubmoduleComplete	LocalExistence/Linear/Instance/EnergySpace.lean	LocalExistence/Linear/Instance/EnergySpace.lean	R9 helper E; CompleteSpace restated for the norm uniformity, moved after forwardEnergySubmoduleNorm
+deleted	frozenTrialCompleteNormed		LocalExistence/Linear/FrozenFramework.lean		R9 helper E; local CompleteSpace shortcut no longer needed
+deleted	frozenEnergyCompleteNormed		LocalExistence/Linear/FrozenFramework.lean		R9 helper E; local CompleteSpace shortcut no longer needed
+renamed	galerkinModes	spatialModeBox	LocalExistence/Linear/Tests/FiniteSpatialModes.lean	LocalExistence/Linear/Tests/FiniteSpatialModes.lean	R9 helper E; finite box of spatial modes, no Galerkin construction left
+renamed	mem_galerkinModes	mem_spatialModeBox	LocalExistence/Linear/Tests/FiniteSpatialModes.lean	LocalExistence/Linear/Tests/FiniteSpatialModes.lean	R9 helper E; follows spatialModeBox
+renamed	neg_mem_galerkinModes	neg_mem_spatialModeBox	LocalExistence/Linear/Tests/FiniteSpatialModes.lean	LocalExistence/Linear/Tests/FiniteSpatialModes.lean	R9 helper E; follows spatialModeBox
+renamed	eventually_mem_galerkinModes	eventually_mem_spatialModeBox	LocalExistence/Linear/Tests/FiniteSpatialModes.lean	LocalExistence/Linear/Tests/FiniteSpatialModes.lean	R9 helper E; follows spatialModeBox
+changed	phaseEnergyEquation_memW	phaseEnergyEquation_memW	LocalExistence/Iteration/LowerWeight/DualEquation.lean	LocalExistence/Iteration/LowerWeight/DualEquation.lean	R9 helper E; maxHeartbeats 3300000 and respectTransparency removed (D.comp_memLp' (J.comp_memLp' _), have+.1/.2, term proof)
+changed	exists_frozen_difference_contraction	exists_frozen_difference_contraction	LocalExistence/Iteration/Estimate.lean	LocalExistence/Iteration/Estimate.lean	R9 helper E; maxHeartbeats 2450000 → 350000 (measured 250k), respectTransparency removed
+changed	frozenDifferenceEquation_memW	frozenDifferenceEquation_memW	LocalExistence/Iteration/DifferenceEquation.lean	LocalExistence/Iteration/DifferenceEquation.lean	R9 helper E; maxHeartbeats 1600000 → 350000 (measured 250k)
+changed	exists_continuous_time_frozen_residual	exists_continuous_time_frozen_residual	LocalExistence/Iteration/Limit.lean	LocalExistence/Iteration/Limit.lean	R9 helper E; maxHeartbeats 3700000 removed
+changed	exists_iteration_phase_source_bound	exists_iteration_phase_source_bound	LocalExistence/Iteration/DiagonalCollision.lean	LocalExistence/Iteration/DiagonalCollision.lean	R9 helper E; maxHeartbeats 2000000 removed
+changed	exists_frozen_density_positivity_radius	exists_frozen_density_positivity_radius	LocalExistence/NonNegativity/FrozenDensityPositivity.lean	LocalExistence/NonNegativity/FrozenDensityPositivity.lean	R9 helper E; maxHeartbeats 1800000 removed
+changed	exists_forward_source_derivative_le	exists_forward_source_derivative_le	LocalExistence/Linear/CollisionEstimates/MaxwellianSourceModes.lean	LocalExistence/Linear/CollisionEstimates/MaxwellianSourceModes.lean	R9 helper E; maxHeartbeats 1200000 → 450000 (measured 350k)
+changed	PhaseSobolev.dense_span_schwartz_modes	PhaseSobolev.dense_span_schwartz_modes	Spaces/YSpace.lean	Spaces/YSpace.lean	R9 helper E; maxHeartbeats 1000000 → 350000 (measured 250k); closure instances built once
+changed	realForwardEnergyEquiv	realForwardEnergyEquiv	LocalExistence/Linear/Instance/EnergySpace.lean	LocalExistence/Linear/Instance/EnergySpace.lean	R9 helper E; respectTransparency removed
+changed			LocalExistence/Iteration/Restriction.lean	LocalExistence/Iteration/Restriction.lean	R9 helper E; synthInstance option removed
+changed	exists_phaseVelocityCoercivity_integral	exists_phaseVelocityCoercivity_integral	LocalExistence/Iteration/DiagonalCollision.lean	LocalExistence/Iteration/DiagonalCollision.lean	R9 helper E; maxHeartbeats 900000 removed
+changed	phaseCollision_eq_collisionMoment_test	phaseCollision_eq_collisionMoment_test	LocalExistence/Iteration/LowerWeight/CollisionForm.lean	LocalExistence/Iteration/LowerWeight/CollisionForm.lean	R9 helper E; maxHeartbeats 850000 removed

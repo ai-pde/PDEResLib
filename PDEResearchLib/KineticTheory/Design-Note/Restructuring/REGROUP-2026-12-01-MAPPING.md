@@ -2,7 +2,7 @@
 
 Design 1 (user decision): He's dyadic method is shared theory (used by He Thm 1.1, AMUXY T2 and T3);
 `Papers/` holds only files used by one paper. Toolkit keeps only general results; one-proof
-calculations move next to their consumers. Paths below are relative to `KineticTheory/Boltzmann/`
+calculations move next to their consumers. Paths below are relative to `KineticTheory/Equations/Boltzmann/`
 unless they start with `Toolkit/`. Namespaces and declaration names do not change.
 
 **Layer order (imports only go downward):** Toolkit → foundation (`Basic`, `WeakForm`, …,
@@ -109,7 +109,7 @@ declaration name changed. Deviations from the tables above, forced by the import
   `NonIsotropicEnergyBounds`).
 - `UnlocalizedKineticBlocks` → `TrilinearEstimates/DyadicMethod/Assembly/` (imports `SmallOutput/`;
   only consumer `ComparableBlocks`).
-- Layer exception: the foundation `Boltzmann/WeakForm` imports `NonCutoff/CancellationLemma/
+- Layer exception: the foundation `Equations/Boltzmann/WeakForm` imports `NonCutoff/CancellationLemma/
   Cancellation` (angular truncation). Documented in `NonCutoff/README.md`.
 
 `KineticTheory/All.lean` now imports all Boltzmann modules (previously 82 of them), in layer order.

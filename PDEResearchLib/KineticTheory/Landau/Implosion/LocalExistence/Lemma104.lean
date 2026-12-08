@@ -4,7 +4,7 @@ import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 /-!
 # Local well-posedness: Lemma 10.4 (BCGJVY App. C.4)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. Auxiliary calculus on phase space
+Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean`. Auxiliary calculus on phase space
 (`lwp_*`) and Lemma 10.4: the weighted diffusion `deltaW` (10.24), `deltaW_inner`,
 `deltaW_inner_k` (10.25a)–(10.25b).
 -/

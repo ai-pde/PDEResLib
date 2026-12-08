@@ -8,8 +8,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 # One-step spectral enlargement for closed operators
 
 The bounded part of the large-space operator takes values in the small space.
-This is the one-step case of Gualdani–Mischler–Mouhot, Theorem 2.1 and Remark 2.2(1),
-used by Alonso–Morimoto–Sun–Yang, §4.2.
+This is the one-step case of Gualdani–Mischler–Mouhot, Theorem 2.1 and Remark 2.2(1).
 -/
 
 noncomputable section
@@ -139,7 +138,7 @@ private theorem differentiableOn_enlargementResolvent {Ω : Set ℂ}
 /-- On a connected open set of common constituent resolvent points, the
 one-step formula is the full resolvent if the perturbation is small at one
 point. This is the resolvent part of Gualdani–Mischler–Mouhot, Theorem 2.1,
-in the case used by Alonso–Morimoto–Sun–Yang, §4.2. -/
+in the one-step case. -/
 theorem hasResolventAt_enlargement
     (h : IsExtensionAlong (C0Semigroup.addBounded B (i.comp A)) l i)
     {Ω : Set ℂ} (ho : IsOpen Ω) (hc : IsPreconnected Ω)
@@ -276,7 +275,7 @@ theorem IsExtensionAlong.rieszProjClosed_comp
 /-- Under the one-step resolvent formula on a circle, the large-space
 spectral projector has range equal to the image of the small one.
 The closed disk must lie in the dissipative resolvent set.
-This is the Riesz-subspace conclusion needed in [11, Theorem 4.4]. -/
+This is the Riesz-subspace conclusion of the enlargement theory. -/
 theorem range_rieszProjClosed_eq_image_of_enlargement
     (h : IsExtensionAlong (C0Semigroup.addBounded B (i.comp A)) l i)
     (hi : Function.Injective i) {c : ℂ} {r : ℝ} (hr : 0 < r)

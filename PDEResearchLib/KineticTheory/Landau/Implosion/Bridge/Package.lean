@@ -5,7 +5,7 @@ import PDEResearchLib.KineticTheory.Landau.Implosion.Construction.Theorem11
 /-!
 # The bridge to part B: the macroscopic package and Theorem 1.1
 
-Part of `KineticTheory/Landau/Implosion/Bridge.lean`. Section 5: the moment identity and `A₂`
+Part of `KineticTheory/Equations/Landau/Implosion/Bridge.lean`. Section 5: the moment identity and `A₂`
 (`bridge_macro_identity`, `exists_bridgeA2`, both proved), the package
 `bridgeMacro : MacroStability` and `bridge_initialSupport`; section 6: `BridgeLocalWellPosed`
 and `landau_implosion_of_assumptions`.

@@ -110,7 +110,6 @@ theorem tendsto_cutoff_weighted_self_of_integrable {K : CollisionKernel 3}
 local notation "N[" p "," q "," f "]" =>
   eLpNorm (fun v : V => bracket v ^ (p : ℝ) * f v) q volume
 
-set_option maxHeartbeats 1800000 in
 /-- A positive-background cutoff pairing converges on the finite collision-energy
 domain. The partner moment (2 + gamma) suffices in the mild regime. The
 strong regime uses (4 + gamma), within (3 + gamma + 2s). -/

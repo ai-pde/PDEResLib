@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Basic
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Weight
 

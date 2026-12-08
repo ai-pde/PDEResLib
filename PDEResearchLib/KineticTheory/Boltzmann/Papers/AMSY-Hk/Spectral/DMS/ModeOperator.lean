@@ -240,15 +240,6 @@ theorem modeOperator_domain_le :
   rintro _ ⟨y, -, rfl⟩
   exact y.2
 
-/-- `modeGraphOp K f` equals `WithLp.toLp 2 (coreCollisionDifferenceOp K f, (f :
-GaussianVelocitySpace d))`. -/
-theorem modeGraphOp_apply (f : (coreCollisionDifferenceOp K).domain) :
-    modeGraphOp K f =
-      WithLp.toLp 2 (coreCollisionDifferenceOp K f, (f : GaussianVelocitySpace d)) :=
-  rfl
-
-/-- `⟪modeTestOp K n φ, y⟫_ℂ` equals `⟪coreCollisionDifferenceOp K ⟨φ, (Submodule.mem_inf.1
-φ.2).1⟩, y.fst⟫_ℂ + ⟪transportOp n ⟨φ, (Submodule.mem_inf.1 φ.2).2⟩, y.snd⟫_ℂ`. -/
 theorem inner_modeTestOp (φ : modeTestSpace K n) (y : ModePairSpace K) :
     ⟪modeTestOp K n φ, y⟫_ℂ =
       ⟪coreCollisionDifferenceOp K ⟨φ, (Submodule.mem_inf.1 φ.2).1⟩, y.fst⟫_ℂ +

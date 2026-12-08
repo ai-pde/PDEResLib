@@ -1,6 +1,6 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDerivatives.LaplacianHessian
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Plane
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Gradient interpolation in `L²`

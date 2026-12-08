@@ -112,7 +112,6 @@ private theorem bracket_neg_three_memLp : MemLp (fun v : V => bracket v ^ (-3 : 
     ← Real.rpow_mul (by positivity : 0 ≤ 1 + ‖v‖ ^ 2)]
   norm_num
 
-set_option maxHeartbeats 1800000 in
 /-- With a fixed smooth rapidly decreasing second input, the strong odd
 term only costs the (3+γ) moment of the first input. -/
 theorem exists_lintegral_odd_commutator_fixed_schwartz_le {K : CollisionKernel 3}

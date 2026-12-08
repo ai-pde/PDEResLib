@@ -51,7 +51,7 @@ private theorem norm_ofRealSchwartz_zero_zero (h : S) : ‖jH 0 0 h‖ = ‖j 0 
   exact eLpNorm_congr_norm_ae (ae_of_all _ fun v => by
     simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, Complex.norm_real])
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 350000 in
 /-- The term (3.24) in which one copy of the velocity weight is placed on
 the Maxwellian. Only the two weighted Lebesgue norms of the outer inputs enter. -/
 theorem exists_norm_weakCollision_weightedMaxwellian_le {K : CollisionKernel 3}
@@ -129,9 +129,6 @@ private theorem weighted_one_le_two_schwartz {p k : ℝ} (hw : p + 3 / 2 < k) :
     (ENNReal.mul_ne_top hD (weightedSchwartz_eLpNorm_ne_top _ _ g)) (h g.continuous.measurable)
   simpa only [ENNReal.toReal_mul, norm_weightedSchwartzToLp] using hb
 
-set_option maxHeartbeats 1000000 in
-/-- The odd commutator against the Maxwellian is bounded by the weighted norms of its velocity
-tests. -/
 private theorem exists_norm_maxwellian_odd_le {K : CollisionKernel 3}
     {s γ k : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
@@ -182,7 +179,6 @@ private theorem exists_norm_maxwellian_odd_le {K : CollisionKernel 3}
       (show 0 ≤ (eLpNorm (v : V → ℝ) 2 volume).toReal from ENNReal.toReal_nonneg)).trans_eq ?_)
     ring
 
-set_option maxHeartbeats 1200000 in
 /-- AMSY Proposition 3.3 on smooth inputs, with the coefficient of the highest
 weight equal to the partner angular moment from Proposition 3.1. -/
 theorem exists_norm_maxwellian_collision_schwartz_le {K : CollisionKernel 3}

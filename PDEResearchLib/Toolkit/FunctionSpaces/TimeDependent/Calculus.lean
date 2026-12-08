@@ -268,6 +268,44 @@ theorem ae_hasDerivAt_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
     (h.integrableOn_apply.const_mul 2) fun _ hs _ ht =>
       h.norm_continuousRep_sq_sub_eq hab hs ht
 
+/-- **Integration by parts on a Gelfand triple** (the polarised energy identity): for
+`G.MemW a b p q u₁ w₁`, `G.MemW a b p q u₂ w₂`, `p, q` conjugate, and `s, t ∈ [a, b]`,
+`⟪ũ₁ t, ũ₂ t⟫ = ⟪ũ₁ s, ũ₂ s⟫ + ∫_s^t (⟨w₁, u₂⟩ + ⟨w₂, u₁⟩)`, `ũᵢ = G.continuousRep a b uᵢ`. -/
+theorem inner_continuousRep_eq (hab : a < b)
+    (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) {s t : ℝ} (hs : s ∈ Icc a b)
+    (ht : t ∈ Icc a b) :
+    ⟪G.continuousRep a b u₁ t, G.continuousRep a b u₂ t⟫ =
+      ⟪G.continuousRep a b u₁ s, G.continuousRep a b u₂ s⟫ +
+        ∫ τ in s..t, (w₁ τ (u₂ τ) + w₂ τ (u₁ τ)) := by
+  have hadd := h₁.add h₂
+  have hsub := h₁.sub h₂
+  have hc₁ := h₁.continuousOn_continuousRep hab
+  have hc₂ := h₂.continuousOn_continuousRep hab
+  have eadd : EqOn (G.continuousRep a b (u₁ + u₂))
+      (G.continuousRep a b u₁ + G.continuousRep a b u₂) (Icc a b) :=
+    G.eqOn_continuousRep hab (hc₁.add hc₂) <| by
+      filter_upwards [h₁.continuousRep_ae_eq hab, h₂.continuousRep_ae_eq hab]
+        with τ e₁ e₂
+      simp only [Pi.add_apply, map_add, e₁, e₂]
+  have esub : EqOn (G.continuousRep a b (u₁ - u₂))
+      (G.continuousRep a b u₁ - G.continuousRep a b u₂) (Icc a b) :=
+    G.eqOn_continuousRep hab (hc₁.sub hc₂) <| by
+      filter_upwards [h₁.continuousRep_ae_eq hab, h₂.continuousRep_ae_eq hab]
+        with τ e₁ e₂
+      simp only [Pi.sub_apply, map_sub, e₁, e₂]
+  have Eadd := hadd.norm_continuousRep_sq_eq hab hs ht
+  have Esub := hsub.norm_continuousRep_sq_eq hab hs ht
+  rw [eadd ht, eadd hs, Pi.add_apply, Pi.add_apply, norm_add_sq_real, norm_add_sq_real] at Eadd
+  rw [esub ht, esub hs, Pi.sub_apply, Pi.sub_apply, norm_sub_sq_real, norm_sub_sq_real] at Esub
+  have hI : (∫ τ in s..t, (w₁ + w₂) τ ((u₁ + u₂) τ)) - ∫ τ in s..t, (w₁ - w₂) τ ((u₁ - u₂) τ) =
+      2 * ∫ τ in s..t, (w₁ τ (u₂ τ) + w₂ τ (u₁ τ)) := by
+    rw [← intervalIntegral.integral_sub (hadd.intervalIntegrable_apply hs ht)
+      (hsub.intervalIntegrable_apply hs ht), ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun τ _ => ?_
+    simp only [Pi.add_apply, Pi.sub_apply, map_add, map_sub, add_apply, sub_apply]
+    ring
+  linarith
+
 end MemW
 
 end GelfandTriple

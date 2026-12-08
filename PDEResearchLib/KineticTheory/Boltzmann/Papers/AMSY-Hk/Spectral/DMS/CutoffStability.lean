@@ -1,7 +1,7 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.LinearizedGap
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.CutoffCommutator
 import PDEResearchLib.Toolkit.FunctionalAnalysis.Semigroup.Constructions.Multiplication
-import PDEResearchLib.KineticTheory.Landau.CoercivityDensity
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.VelocityCutoff
 
 /-!
 # Stability of the form domain of `L(µ)` under velocity cutoffs
@@ -36,7 +36,6 @@ The bound combines three estimates:
 
 * `exists_lintegral_bracket_rpow_le`: `∫ ⟨v⟩^{γ+2s} |g|² ≤ C (‖T g‖² + ‖g‖²)` on `D(T)`;
 * `exists_complexDirichletForm_mul_le`: the cutoff estimate for complex inputs;
-* `exists_abs_cutoff_sub_le`: the cutoffs are Lipschitz uniformly in `n`;
 * `exists_seq_schwartz_tendsto`: graph-norm Schwartz approximation in `D(T)`;
 * `exists_cutoffL2_mem_domain`: `χₙ f ∈ D(T)` with the uniform bound;
 * `tendsto_cutoffL2`: `χₙ f → f` in `L²`.
@@ -256,42 +255,6 @@ theorem exists_complexDirichletForm_mul_le {K : CollisionKernel 3} {s γ : ℝ} 
           B * weightedVelocityEnergy (γ + 2 * s) (fun v => (g v).im)) := add_le_add hre him
     _ = _ := by ring
 
-/-! ### The velocity cutoffs
-
-The cutoffs `χₙ(v) = χ(v / (n + 1))` of `Landau.cutoff` (`KineticTheory/Landau/CoercivityDensity`):
-smooth, compactly supported, `0 ≤ χₙ ≤ 1`, with uniformly bounded gradients. -/
-
-/-- The absolute value of `Landau.cutoff n v` is bounded above by `1`. -/
-theorem abs_cutoff_le_one (n : ℕ) (v : Vel 3) : |Landau.cutoff n v| ≤ 1 := by
-  rw [abs_of_nonneg (Landau.cutoff_nonneg n v)]
-  exact Landau.cutoff_le_one n v
-
-/-- The cutoffs are Lipschitz, uniformly in `n`. -/
-theorem exists_abs_cutoff_sub_le :
-    ∃ L : ℝ, 0 < L ∧ ∀ (n : ℕ) (v w : Vel 3),
-      |Landau.cutoff n v - Landau.cutoff n w| ≤ L * ‖v - w‖ := by
-  obtain ⟨B, hB, hbd⟩ := Landau.exists_norm_fderiv_cutoff_le (d := 3)
-  refine ⟨B + 1, by positivity, fun n v w => ?_⟩
-  have hlip : LipschitzWith ⟨B + 1, by positivity⟩ (Landau.cutoff (d := 3) n) :=
-    lipschitzWith_of_nnnorm_fderiv_le ((Landau.contDiff_cutoff n).differentiable (by simp))
-      fun x => by
-        change ‖fderiv ℝ (Landau.cutoff n) x‖ ≤ B + 1
-        linarith [hbd n x]
-  have := hlip.dist_le_mul v w
-  rwa [Real.dist_eq, dist_eq_norm] at this
-
-/-- For large `n`, `χₙ(v) = 1`. -/
-theorem eventually_cutoff_eq_one (v : Vel 3) : ∀ᶠ n : ℕ in atTop, Landau.cutoff n v = 1 :=
-  (Landau.cutoff_eventually_one v).mono fun _ hn => hn.self_of_nhds
-
-/-- The complexified cutoff is smooth with compact support, so it multiplies Schwartz
-functions. -/
-theorem hasTemperateGrowth_cutoff (n : ℕ) :
-    Function.HasTemperateGrowth fun v : Vel 3 => (Landau.cutoff n v : ℂ) :=
-  HasCompactSupport.hasTemperateGrowth
-    ((Landau.hasCompactSupport_cutoff n).comp_left Complex.ofReal_zero)
-    (Complex.ofRealCLM.contDiff.comp (Landau.contDiff_cutoff n))
-
 /-- Multiplication by the cutoff `χₙ` on the Gaussian velocity space. -/
 def cutoffL2 (n : ℕ) : GaussianVelocitySpace 3 →L[ℂ] GaussianVelocitySpace 3 :=
   C0Semigroup.mulL2 (fun v => (Landau.cutoff n v : ℂ))
@@ -407,16 +370,16 @@ private theorem mem_collisionDifferenceDomain_of_ne_top {K : CollisionKernel 3}
   rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top]
   simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two] using h4
 
-set_option maxHeartbeats 800000 in
-/-- The closure step: an energy bound for `χ_R g` on the whole form domain puts `χ_R f` in the
-form domain, with the same bound. -/
-private theorem exists_cutoffL2_mem_domain_of_le {K : CollisionKernel 3} (R : ℕ)
-    {α β : ℝ≥0∞} (hα : α ≠ ⊤) (hβ : β ≠ ⊤)
+/-- The closure step: a bounded operator `P` that preserves the Schwartz core and satisfies an
+energy bound on the whole form domain maps the form domain into itself, with the same bound. -/
+private theorem exists_mem_domain_of_complexDirichletForm_le {K : CollisionKernel 3}
+    (P : GaussianVelocitySpace 3 →L[ℂ] GaussianVelocitySpace 3)
+    (hP : ∀ f ∈ schwartzCore 3, P f ∈ schwartzCore 3) {α β : ℝ≥0∞} (hα : α ≠ ⊤) (hβ : β ≠ ⊤)
     (hkey : ∀ g : (coreCollisionDifferenceOp K).domain,
-      complexDirichletForm K (cutoffL2 R (g : GaussianVelocitySpace 3) : Vel 3 → ℂ) ≤
+      complexDirichletForm K (P (g : GaussianVelocitySpace 3) : Vel 3 → ℂ) ≤
         α * ‖coreCollisionDifferenceOp K g‖ₑ ^ 2 + β * ‖(g : GaussianVelocitySpace 3)‖ₑ ^ 2)
     (f : (coreCollisionDifferenceOp K).domain) :
-    ∃ hf : cutoffL2 R (f : GaussianVelocitySpace 3) ∈ (coreCollisionDifferenceOp K).domain,
+    ∃ hf : P (f : GaussianVelocitySpace 3) ∈ (coreCollisionDifferenceOp K).domain,
       ‖coreCollisionDifferenceOp K ⟨_, hf⟩‖ₑ ^ 2 ≤
         α * ‖coreCollisionDifferenceOp K f‖ₑ ^ 2 + β * ‖(f : GaussianVelocitySpace 3)‖ₑ ^ 2 := by
   have htop (g : (coreCollisionDifferenceOp K).domain) :
@@ -424,12 +387,12 @@ private theorem exists_cutoffL2_mem_domain_of_le {K : CollisionKernel 3} (R : �
     ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top hα (ENNReal.pow_ne_top enorm_ne_top),
       ENNReal.mul_ne_top hβ (ENNReal.pow_ne_top enorm_ne_top)⟩
   have hmax (g : (coreCollisionDifferenceOp K).domain) :
-      cutoffL2 R (g : GaussianVelocitySpace 3) ∈ collisionDifferenceDomain K :=
+      P (g : GaussianVelocitySpace 3) ∈ collisionDifferenceDomain K :=
     mem_collisionDifferenceDomain_of_ne_top (ne_top_of_le_ne_top (htop g) (hkey g))
   obtain ⟨φ, hφS, hφ1, hφ2⟩ := exists_seq_schwartz_tendsto K f
-  have hcore (k : ℕ) : cutoffL2 R (φ k : GaussianVelocitySpace 3) ∈
+  have hcore (k : ℕ) : P (φ k : GaussianVelocitySpace 3) ∈
       (coreCollisionDifferenceOp K).domain :=
-    (le_closure _).1 ⟨cutoffL2_mem_schwartzCore R (hφS k), hmax (φ k)⟩
+    (le_closure _).1 ⟨hP _ (hφS k), hmax (φ k)⟩
   have hTk (k : ℕ) : coreCollisionDifferenceOp K ⟨_, hcore k⟩ =
       collisionDifferenceOp K ⟨_, hmax (φ k)⟩ :=
     (coreCollisionDifferenceOp_le K).2 rfl
@@ -439,11 +402,11 @@ private theorem exists_cutoffL2_mem_domain_of_le {K : CollisionKernel 3} (R : �
           β * ‖((f - φ k : (coreCollisionDifferenceOp K).domain) :
             GaussianVelocitySpace 3)‖ₑ ^ 2 := by
     rw [hTk, ← LinearPMap.map_sub]
-    have hsub : (⟨cutoffL2 R f, hmax f⟩ : (collisionDifferenceOp K).domain) -
+    have hsub : (⟨P f, hmax f⟩ : (collisionDifferenceOp K).domain) -
         ⟨_, hmax (φ k)⟩ = ⟨_, hmax (f - φ k)⟩ := by
       ext1
       simp only [Submodule.coe_sub]
-      exact (_root_.map_sub (cutoffL2 R) _ _).symm
+      exact (_root_.map_sub P _ _).symm
     rw [hsub, enorm_collisionDifferenceOp_sq]
     exact hkey (f - φ k)
   have hlim : Tendsto (fun k => α * ‖coreCollisionDifferenceOp K (f - φ k)‖ₑ ^ 2 +
@@ -484,16 +447,16 @@ private theorem exists_cutoffL2_mem_domain_of_le {K : CollisionKernel 3} (R : �
     refine this.congr fun k => ?_
     rw [Function.comp_apply, toReal_enorm]
     exact norm_sub_rev _ _
-  have hxk : Tendsto (fun k => cutoffL2 R (φ k : GaussianVelocitySpace 3)) atTop
-      (𝓝 (cutoffL2 R f)) := ((cutoffL2 R).continuous.tendsto _).comp hφ1
-  have hgraph : (cutoffL2 R (f : GaussianVelocitySpace 3), collisionDifferenceOp K ⟨_, hmax f⟩) ∈
+  have hxk : Tendsto (fun k => P (φ k : GaussianVelocitySpace 3)) atTop
+      (𝓝 (P f)) := (P.continuous.tendsto _).comp hφ1
+  have hgraph : (P (f : GaussianVelocitySpace 3), collisionDifferenceOp K ⟨_, hmax f⟩) ∈
       (coreCollisionDifferenceOp K).graph :=
     (isClosed_coreCollisionDifferenceOp K).mem_of_tendsto (hxk.prodMk_nhds hTy)
       (Eventually.of_forall fun k => (coreCollisionDifferenceOp K).mem_graph ⟨_, hcore k⟩)
   obtain ⟨z, hz1, hz2⟩ := ((coreCollisionDifferenceOp K).mem_graph_iff).1 hgraph
-  have hz1' : (z : GaussianVelocitySpace 3) = cutoffL2 R f := hz1
+  have hz1' : (z : GaussianVelocitySpace 3) = P f := hz1
   have hz2' : coreCollisionDifferenceOp K z = collisionDifferenceOp K ⟨_, hmax f⟩ := hz2
-  have hfmem : cutoffL2 R (f : GaussianVelocitySpace 3) ∈ (coreCollisionDifferenceOp K).domain :=
+  have hfmem : P (f : GaussianVelocitySpace 3) ∈ (coreCollisionDifferenceOp K).domain :=
     hz1' ▸ z.2
   refine ⟨hfmem, ?_⟩
   have hzz : z = ⟨_, hfmem⟩ := Subtype.ext hz1'
@@ -537,7 +500,8 @@ theorem exists_cutoffL2_mem_domain {K : CollisionKernel 3} {γ s a c : ℝ} {C :
       rw [hv]
     refine (add_le_add le_rfl (mul_le_mul_right hWg B)).trans_eq ?_
     ring
-  obtain ⟨hf, hbound⟩ := exists_cutoffL2_mem_domain_of_le R hαt hβt hkey f
+  obtain ⟨hf, hbound⟩ := exists_mem_domain_of_complexDirichletForm_le (cutoffL2 R)
+    (fun _ => cutoffL2_mem_schwartzCore R) hαt hβt hkey f
   refine ⟨hf, ?_⟩
   have hreal := ENNReal.toReal_mono (ENNReal.add_ne_top.2
     ⟨ENNReal.mul_ne_top hαt (ENNReal.pow_ne_top enorm_ne_top),

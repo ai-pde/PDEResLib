@@ -100,6 +100,11 @@ theorem IsBound.nonneg {M ω : ℝ} (h : T.IsBound M ω) : 0 ≤ M := by
   simp only [mul_zero, Real.exp_zero, mul_one] at this
   exact (norm_nonneg _).trans this
 
+theorem IsBound.mono {M M' ω ω' : ℝ} (h : T.IsBound M ω) (hM : M ≤ M') (hω : ω ≤ ω') :
+    T.IsBound M' ω' := fun t ht =>
+  (h t ht).trans (mul_le_mul hM (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hω ht))
+    (Real.exp_pos _).le (h.nonneg.trans hM))
+
 variable (T)
 
 /-- **Exponential bound.** On a Banach space every `C₀`-semigroup satisfies
@@ -187,6 +192,16 @@ def rescale (μ : ℝ) : C0Semigroup 𝕜 X where
 /-- `T.rescale μ t x` equals `((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t x`. -/
 theorem rescale_apply (μ t : ℝ) (x : X) :
     T.rescale μ t x = ((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t x := rfl
+
+theorem IsBound.rescale {M ω : ℝ} (h : T.IsBound M ω) (μ : ℝ) :
+    (T.rescale μ).IsBound M (ω - μ) := by
+  intro t ht
+  show ‖((Real.exp (-(μ * t)) : ℝ) : 𝕜) • T t‖ ≤ _
+  rw [norm_smul, RCLike.norm_ofReal, abs_of_pos (Real.exp_pos _)]
+  calc Real.exp (-(μ * t)) * ‖T t‖ ≤ Real.exp (-(μ * t)) * (M * Real.exp (ω * t)) :=
+        mul_le_mul_of_nonneg_left (h t ht) (Real.exp_pos _).le
+    _ = M * Real.exp ((ω - μ) * t) := by
+        rw [show (ω - μ) * t = ω * t + -(μ * t) by ring, Real.exp_add]; ring
 
 end C0Semigroup
 

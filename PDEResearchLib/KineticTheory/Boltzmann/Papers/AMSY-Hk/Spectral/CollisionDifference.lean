@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.Boltzmann.CollisionGeometry.Involution
-import PDEResearchLib.KineticTheory.Maxwellian
+import PDEResearchLib.KineticTheory.Foundations.Maxwellian
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spaces.GaussianSpace
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 import Mathlib.Topology.Algebra.Module.LinearPMap
@@ -211,13 +211,6 @@ def collisionDifferenceOp (K : CollisionKernel d) :
         rw [← MemLp.toLp_const_smul]
         exact MemLp.toLp_congr _ _ (collisionDifference_coeFn_smul K c g) }
 
-/-- `(collisionDifferenceOp K).domain` equals `collisionDifferenceDomain K`. -/
-theorem collisionDifferenceOp_domain (K : CollisionKernel d) :
-    (collisionDifferenceOp K).domain = collisionDifferenceDomain K :=
-  rfl
-
-/-- The underlying function of `collisionDifferenceOp K g` agrees with `fun x => (1 / 2 : ℂ) *
-collisionDifference (g : Vel d → ℂ) x` almost everywhere with respect to `K.collisionMeasure`. -/
 theorem coeFn_collisionDifferenceOp (K : CollisionKernel d)
     (g : (collisionDifferenceOp K).domain) :
     ⇑(collisionDifferenceOp K g) =ᵐ[K.collisionMeasure]

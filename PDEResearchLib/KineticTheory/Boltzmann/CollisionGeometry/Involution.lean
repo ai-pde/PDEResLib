@@ -165,6 +165,15 @@ def CollisionKernel.collisionMeasure (K : CollisionKernel d) :
   (((volume : Measure (Vel d)).prod volume).prod (sphereMeasure d)).withDensity
     fun x => ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
 
+/-- The collision measure has finite density almost everywhere over the sigma-finite
+product of Lebesgue and sphere measures. -/
+instance CollisionKernel.instSigmaFiniteCollisionMeasure (K : CollisionKernel d) :
+    SigmaFinite K.collisionMeasure := by
+  haveI : SigmaFinite ((volume : Measure (Vel d)).prod (volume : Measure (Vel d))) := inferInstance
+  haveI : SigmaFinite (sphereMeasure d) := inferInstance
+  unfold CollisionKernel.collisionMeasure
+  infer_instance
+
 /-- `(v, v⋆, σ) ↦ ((v, v⋆), (v′, v⋆′))`. -/
 def collisionPair (x : (Vel d × Vel d) × sphere (0 : Vel d) 1) :
     (Vel d × Vel d) × (Vel d × Vel d) :=

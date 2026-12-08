@@ -24,7 +24,7 @@ the Knudsen number (`ε₀ ↦ 8π ε₀`), which only rescales `ε*` in the mai
 It is proved in `Bridge.lean` (`landau_implosion_of_assumptions`) from
 `landau_implosion_of_framework` (`Construction.lean`).
 
-The equation and the moments are in `KineticTheory/Landau/Equation.lean`; the profile hypothesis in
+The equation and the moments are in `KineticTheory/Equations/Landau/Equation.lean`; the profile hypothesis in
 `FluidEquations/Euler/Compressible/Implosion/Profile.lean`.
 
 **Correction to the paper.** BCGJVY Theorem 1.1 states that the initial energy density `e_in`
@@ -38,9 +38,9 @@ decay to `0`).
 
 **Velocity decay (final audit, 2026-11-18, settled).** The collision operator is built from
 Bochner integrals (which are `0` for non-integrable integrands). `IsLandauSolution`
-(`KineticTheory/Landau/Equation.lean`) therefore asks for Schwartz velocity slices
+(`KineticTheory/Equations/Landau/Equation.lean`) therefore asks for Schwartz velocity slices
 `f(t, x, ·) ∈ 𝓢(ℝ³)`, on which the collision integrals converge absolutely
-(`IsLandauSolution.collision_integrable`, `KineticTheory/Landau/CollisionIntegrable.lean`).
+(`IsLandauSolution.collision_integrable`, `KineticTheory/Equations/Landau/CollisionIntegrable.lean`).
 -/
 
 open MeasureTheory Set Filter Topology Real

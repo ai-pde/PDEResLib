@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Holder.Basic
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Hardy's inequality

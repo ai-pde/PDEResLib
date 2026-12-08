@@ -1,11 +1,12 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.ModeGeneration
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.MacroTransport
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.Hypocoercivity
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Hypocoercivity.GeneratorForm
 
 /-!
 # Hypocoercivity of the Fourier modes of `L(µ) - v · ∇ₓ`
 
-The abstract theorem `C0Semigroup.norm_apply_le_of_hypocoercive` applied to the mode semigroups
+The abstract theorem `C0Semigroup.norm_apply_le_of_bounded_compensator` (the generator form of
+the generalized DMS theorem) applied to the mode semigroups
 `e^{t Lₙ}`, `Lₙ = L(µ) - 2πi (v · n)` on the Gaussian velocity space, with constants uniform in
 `n ∈ ℤ³ \ {0}`:
 
@@ -848,58 +849,230 @@ private theorem modeHyp_gap (x : (modeOperator K n).domain) :
 
 end ModeHypotheses
 
-/-- The constant arithmetic of the uniform choice `ε = ε₀ / |n|²`. -/
-private theorem hypocoercive_constants {lm b₀ ν₀ a₀ k₁ k₂ ε₀ A : ℝ} (hA1 : 1 ≤ A)
-    (hε₀ : 0 < ε₀)
-    (h1 : 4 * ε₀ * k₁ ^ 2 ≤ Real.pi ^ 2)
-    (h2 : 4 * ε₀ * ((k₂ + (b₀ + 2 * a₀) * ν₀) ^ 2 + b₀ * ν₀ * Real.pi ^ 2) ≤
-      lm * Real.pi ^ 2)
-    (h3 : 4 * ε₀ * (b₀ + a₀) ≤ 1) :
-    4 * (ε₀ / A ^ 2) * (A * k₁) ^ 2 ≤ Real.pi ^ 2 * A ^ 2 ∧
-      4 * (ε₀ / A ^ 2) * ((A ^ 2 * k₂ + (A * b₀ + 2 * (A * a₀)) * (A * ν₀)) ^ 2 +
-        A * b₀ * (A * ν₀) * (Real.pi ^ 2 * A ^ 2)) ≤ lm * (Real.pi ^ 2 * A ^ 2) ∧
-      4 * (ε₀ / A ^ 2) * (A * b₀ + A * a₀) ≤ 1 := by
-  have hA0 : 0 < A := by linarith
-  have hA2 : 1 ≤ A ^ 2 := by nlinarith
-  refine ⟨?_, ?_, ?_⟩
-  · have : 4 * (ε₀ / A ^ 2) * (A * k₁) ^ 2 = 4 * ε₀ * k₁ ^ 2 := by field_simp
-    rw [this]
-    nlinarith [sq_nonneg A, Real.pi_pos]
-  · have : 4 * (ε₀ / A ^ 2) * ((A ^ 2 * k₂ + (A * b₀ + 2 * (A * a₀)) * (A * ν₀)) ^ 2 +
-        A * b₀ * (A * ν₀) * (Real.pi ^ 2 * A ^ 2)) =
-        A ^ 2 * (4 * ε₀ * ((k₂ + (b₀ + 2 * a₀) * ν₀) ^ 2 + b₀ * ν₀ * Real.pi ^ 2)) := by
-      field_simp
-    rw [this]
-    have := mul_le_mul_of_nonneg_left h2 (sq_nonneg A)
-    linarith
-  · have : 4 * (ε₀ / A ^ 2) * (A * b₀ + A * a₀) = (4 * ε₀ * (b₀ + a₀)) / A := by
-      field_simp
-    rw [this, div_le_one hA0]
-    linarith
+/-! ### Decay of the zero mode -/
 
-/-- **Hypocoercive decay of a nonzero mode**, with the constants of `exists_modeSemigroup_decay`. -/
+section ZeroMode
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  (U : Submodule ℂ H) [U.HasOrthogonalProjection]
+
+omit [CompleteSpace H] in
+private theorem re_inner_one_sub_starProjection (f : H) :
+    RCLike.re ⟪((1 : H →L[ℂ] H) - U.starProjection) f, f⟫_ℂ = ‖f - U.starProjection f‖ ^ 2 := by
+  have h1 : ((1 : H →L[ℂ] H) - U.starProjection) f = f - U.starProjection f := rfl
+  have h0 : ⟪f - U.starProjection f, U.starProjection f⟫_ℂ = 0 :=
+    Submodule.starProjection_inner_eq_zero f _ (U.starProjection_apply_mem f)
+  have h2 : ⟪f - U.starProjection f, f⟫_ℂ =
+      ⟪f - U.starProjection f, f - U.starProjection f⟫_ℂ := by
+    calc ⟪f - U.starProjection f, f⟫_ℂ =
+          ⟪f - U.starProjection f, (f - U.starProjection f) + U.starProjection f⟫_ℂ := by
+            rw [sub_add_cancel]
+      _ = _ := by rw [inner_add_right, h0, add_zero]
+  rw [h1, h2, inner_self_eq_norm_sq_to_K]
+  norm_cast
+
+/-- **Decay of the microscopic part under conservation.** If `P (G f) = 0` (the macroscopic part
+is conserved) and `re ⟪G f, f⟫ ≤ -λₘ ‖f - P f‖²` on the generator domain, then
+`‖(1 - P) S t f‖ ≤ e^{-λₘ t} ‖(1 - P) f‖`. This is the zero Fourier mode, where there is no
+transport. -/
+theorem norm_sub_starProjection_apply_le_of_conservation (S : C0Semigroup ℂ H)
+    (G : H →ₗ.[ℂ] H) (hG : S.generator = G) {lm : ℝ}
+    (hcons : ∀ x : G.domain, U.starProjection (G x) = 0)
+    (hgap : ∀ x : G.domain,
+      RCLike.re ⟪G x, (x : H)⟫_ℂ ≤ -lm * ‖(x : H) - U.starProjection x‖ ^ 2)
+    {t : ℝ} (ht : 0 ≤ t) (f : H) :
+    ‖S t f - U.starProjection (S t f)‖ ≤ Real.exp (-lm * t) * ‖f - U.starProjection f‖ := by
+  subst hG
+  set Q : H →L[ℂ] H := 1 - U.starProjection
+  have hL : ∀ x : S.generator.domain, (x : H) ∈ S.generator.domain →
+      RCLike.re ⟪Q (S.generator x), (x : H)⟫_ℂ + RCLike.re ⟪Q x, S.generator x⟫_ℂ ≤
+        -(2 * lm) * RCLike.re ⟪Q x, (x : H)⟫_ℂ := by
+    intro x _
+    have hQ1 : Q (S.generator x) = S.generator x := by
+      change S.generator x - U.starProjection (S.generator x) = _
+      rw [hcons x, sub_zero]
+    have hQ2 : ⟪Q x, S.generator x⟫_ℂ = ⟪(x : H), S.generator x⟫_ℂ := by
+      change ⟪(x : H) - U.starProjection x, S.generator x⟫_ℂ = _
+      rw [inner_sub_left, Submodule.inner_starProjection_left_eq_right, hcons x,
+        inner_zero_right, sub_zero]
+    rw [hQ1, hQ2, re_inner_one_sub_starProjection U, ← inner_conj_symm (x : H), RCLike.conj_re]
+    linarith [hgap x]
+  have h := S.re_inner_apply_le_of_lyapunov_of_hasCore Q S.generator_hasCore_domain hL ht f
+  rw [re_inner_one_sub_starProjection U, re_inner_one_sub_starProjection U] at h
+  have h2 : Real.exp (-(2 * lm) * t) = Real.exp (-lm * t) ^ 2 := by
+    rw [← Real.exp_nat_mul]; ring_nf
+  rw [h2, ← mul_pow] at h
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 h
+
+end ZeroMode
+
+/-! ### Uniform constants for the nonzero modes -/
+
+/-- The auxiliary length `d = π² / (2 (c + 1))`, chosen so that `c d / 2 ≤ π² / 4`. -/
+private noncomputable def halfLength (c : ℝ) : ℝ := Real.pi ^ 2 / (2 * (c + 1))
+
+private theorem halfLength_pos {c : ℝ} (hc : 0 ≤ c) : 0 < halfLength c := by
+  unfold halfLength; positivity
+
+private theorem mul_halfLength_le {c : ℝ} (hc : 0 ≤ c) :
+    c * halfLength c / 2 ≤ Real.pi ^ 2 / 4 := by
+  unfold halfLength
+  have e : c * (Real.pi ^ 2 / (2 * (c + 1))) / 2 = Real.pi ^ 2 / 4 * (c / (c + 1)) := by
+    field_simp; ring
+  rw [e]
+  exact mul_le_of_le_one_right (by positivity) ((div_le_one (by linarith)).2 (by linarith))
+
+private theorem div_halfLength {c : ℝ} (hc : 0 ≤ c) :
+    c / (2 * halfLength c) = c * (c + 1) / Real.pi ^ 2 := by
+  unfold halfLength; field_simp
+
+/-- The conditions of `C0Semigroup.norm_apply_le_of_bounded_compensator` for the mode of wave
+vector length `A ≥ 1`, with `ε = ε₀ / A²`, `δ = halfLength c₂`, `δ₁ = halfLength k₁ / A` and
+`κ = min (λₘ / 4) (ε₀ π² / 2)`. -/
+private theorem mode_constants {lm b₀ ν₀ a₀ k₁ k₂ ε₀ A : ℝ} (hA1 : 1 ≤ A) (hε₀ : 0 < ε₀)
+    (hlm : 0 < lm) (hb₀ : 0 ≤ b₀) (hν₀ : 0 ≤ ν₀) (ha₀ : 0 ≤ a₀) (hk₁ : 0 ≤ k₁) (hk₂ : 0 ≤ k₂)
+    (s1 : 4 * ε₀ * (b₀ + a₀) ≤ 1) (s2 : 2 * ε₀ * (k₁ * (k₁ + 1)) ≤ Real.pi ^ 2)
+    (s3 : 4 * ε₀ * (b₀ * ν₀ + (k₂ + (b₀ + 2 * a₀) * ν₀) * ((k₂ + (b₀ + 2 * a₀) * ν₀) + 1) /
+      Real.pi ^ 2) ≤ lm) :
+    2 * (ε₀ / A ^ 2) * (A * b₀ + A * a₀) ≤ 1 / 2 ∧
+      ε₀ / A ^ 2 * (A * k₁) ≤ 2 * (halfLength k₁ / A) ∧
+      min (lm / 4) (ε₀ * Real.pi ^ 2 / 2) ≤
+        lm * (1 - ε₀ / A ^ 2 * (A * k₁) / (2 * (halfLength k₁ / A))) -
+          ε₀ / A ^ 2 * (A * b₀ * (A * ν₀) +
+            (A ^ 2 * k₂ + (A * b₀ + 2 * (A * a₀)) * (A * ν₀)) /
+              (2 * halfLength (k₂ + (b₀ + 2 * a₀) * ν₀))) ∧
+      min (lm / 4) (ε₀ * Real.pi ^ 2 / 2) ≤
+        ε₀ / A ^ 2 * (Real.pi ^ 2 * A ^ 2 -
+          (A ^ 2 * k₂ + (A * b₀ + 2 * (A * a₀)) * (A * ν₀)) *
+            halfLength (k₂ + (b₀ + 2 * a₀) * ν₀) / 2 - A * k₁ * (halfLength k₁ / A) / 2) := by
+  set c₂ := k₂ + (b₀ + 2 * a₀) * ν₀ with hc₂
+  have hc₂0 : 0 ≤ c₂ := by positivity
+  have hA0 : 0 < A := by linarith
+  have hd := halfLength_pos hc₂0
+  have hd₁ := halfLength_pos hk₁
+  have hπ := Real.pi_pos
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have e : 2 * (ε₀ / A ^ 2) * (A * b₀ + A * a₀) = 2 * ε₀ * (b₀ + a₀) / A := by
+      field_simp
+    rw [e, div_le_iff₀ hA0]
+    nlinarith [mul_nonneg hε₀.le (add_nonneg hb₀ ha₀)]
+  · have e : ε₀ / A ^ 2 * (A * k₁) = ε₀ * k₁ / A := by field_simp
+    have h2 : ε₀ * k₁ / (2 * halfLength k₁) ≤ 1 / 2 := by
+      rw [mul_div_assoc, div_halfLength hk₁, mul_div_assoc', div_le_iff₀ (by positivity)]
+      nlinarith
+    rw [div_le_iff₀ (by positivity)] at h2
+    rw [e, mul_div_assoc']
+    exact div_le_div_of_nonneg_right (by linarith) hA0.le
+  · have e1 : ε₀ / A ^ 2 * (A * k₁) / (2 * (halfLength k₁ / A)) =
+        ε₀ * (k₁ / (2 * halfLength k₁)) := by field_simp
+    have e2 : ε₀ / A ^ 2 * (A * b₀ * (A * ν₀) +
+        (A ^ 2 * k₂ + (A * b₀ + 2 * (A * a₀)) * (A * ν₀)) / (2 * halfLength c₂)) =
+        ε₀ * (b₀ * ν₀ + c₂ / (2 * halfLength c₂)) := by
+      rw [hc₂]; field_simp
+    rw [e1, e2, div_halfLength hk₁, div_halfLength hc₂0]
+    have t1 : ε₀ * (k₁ * (k₁ + 1) / Real.pi ^ 2) ≤ 1 / 2 := by
+      rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
+    have t2 : ε₀ * (b₀ * ν₀ + c₂ * (c₂ + 1) / Real.pi ^ 2) ≤ lm / 4 := by nlinarith
+    have hm := min_le_left (lm / 4) (ε₀ * Real.pi ^ 2 / 2)
+    nlinarith [mul_le_mul_of_nonneg_left t1 hlm.le]
+  · have e : ε₀ / A ^ 2 * (Real.pi ^ 2 * A ^ 2 -
+        (A ^ 2 * k₂ + (A * b₀ + 2 * (A * a₀)) * (A * ν₀)) * halfLength c₂ / 2 -
+          A * k₁ * (halfLength k₁ / A) / 2) =
+        ε₀ * (Real.pi ^ 2 - c₂ * halfLength c₂ / 2) - ε₀ * (k₁ * halfLength k₁ / 2) / A ^ 2 := by
+      rw [hc₂]; field_simp
+    rw [e]
+    have m1 := mul_halfLength_le hc₂0
+    have m2 := mul_halfLength_le hk₁
+    have hA2 : 1 ≤ A ^ 2 := by nlinarith
+    have q : ε₀ * (k₁ * halfLength k₁ / 2) / A ^ 2 ≤ ε₀ * (k₁ * halfLength k₁ / 2) :=
+      div_le_self (by positivity) hA2
+    have hm := min_le_right (lm / 4) (ε₀ * Real.pi ^ 2 / 2)
+    nlinarith [mul_le_mul_of_nonneg_left m1 hε₀.le, mul_le_mul_of_nonneg_left m2 hε₀.le]
+
+/-- `√((1 + x)/(1 - x)) ≤ 2` and `e^{-κ t/(1 + x)} ≤ e^{-(2κ/3) t}` for `0 ≤ x ≤ 1/2`. -/
+private theorem prefactor_le {x κ t : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 1 / 2) (hκ : 0 ≤ κ) (ht : 0 ≤ t) :
+    √((1 + x) / (1 - x)) * Real.exp (-(κ / (1 + x)) * t) ≤
+      2 * Real.exp (-(2 / 3 * κ) * t) := by
+  have h1 : √((1 + x) / (1 - x)) ≤ 2 := by
+    rw [Real.sqrt_le_left (by norm_num), div_le_iff₀ (by linarith)]
+    nlinarith
+  have h2 : Real.exp (-(κ / (1 + x)) * t) ≤ Real.exp (-(2 / 3 * κ) * t) := by
+    apply Real.exp_le_exp.2
+    have : 2 / 3 * κ ≤ κ / (1 + x) := by
+      rw [le_div_iff₀ (by linarith)]; nlinarith
+    nlinarith
+  exact mul_le_mul h1 h2 (Real.exp_pos _).le (by norm_num)
+
+/-- The decay of one mode in abstract constants: wave-vector length `A ≥ 1`, bounds `‖B‖ ≤ A b₀`,
+`‖N‖ ≤ A ν₀`, `‖A_K‖ ≤ A a₀`, (H4) with `A k₁` and `A² k₂`, macroscopic coercivity `π² A²`. -/
+private theorem norm_apply_le_of_mode_constants {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (S : C0Semigroup ℂ H) (G : H →ₗ.[ℂ] H)
+    (hG : S.generator = G) (U : Submodule ℂ H) [U.HasOrthogonalProjection]
+    (B N Ac : H →L[ℂ] H) (D : H → ℝ) {lm b₀ ν₀ a₀ k₁ k₂ ε₀ A : ℝ}
+    (hA1 : 1 ≤ A) (hε₀ : 0 < ε₀) (hlm : 0 < lm) (hb₀ : 0 ≤ b₀) (hν₀ : 0 ≤ ν₀) (ha₀ : 0 ≤ a₀)
+    (hk₁ : 0 ≤ k₁) (hk₂ : 0 ≤ k₂)
+    (s1 : 4 * ε₀ * (b₀ + a₀) ≤ 1) (s2 : 2 * ε₀ * (k₁ * (k₁ + 1)) ≤ Real.pi ^ 2)
+    (s3 : 4 * ε₀ * (b₀ * ν₀ + (k₂ + (b₀ + 2 * a₀) * ν₀) * ((k₂ + (b₀ + 2 * a₀) * ν₀) + 1) /
+      Real.pi ^ 2) ≤ lm)
+    (hB₁ : ∀ f, B (U.starProjection f) = B f) (hB₂ : ∀ f, U.starProjection (B f) = 0)
+    (hA₁ : ∀ f, Ac (U.starProjection f) = Ac f) (hA₂ : ∀ f, U.starProjection (Ac f) = Ac f)
+    (hdiss : ∀ x : G.domain, RCLike.re ⟪G x, (x : H)⟫_ℂ ≤ -D x)
+    (hmicro : ∀ x : G.domain, lm * ‖(x : H) - U.starProjection x‖ ^ 2 ≤ D x)
+    (hmacro : ∀ x : G.domain, U.starProjection (G x) = N x)
+    (haux : ∀ x : G.domain,
+      ‖ContinuousLinearMap.adjoint B (G x) + ContinuousLinearMap.adjoint B (B x)‖ ≤
+        A * k₁ * √(D x) + A ^ 2 * k₂ * ‖(x : H) - U.starProjection x‖)
+    (hcoer : ∀ f, Real.pi ^ 2 * A ^ 2 * ‖U.starProjection f‖ ^ 2 +
+      RCLike.re (⟪Ac (N (U.starProjection f)), U.starProjection f⟫_ℂ +
+        ⟪Ac (U.starProjection f), N (U.starProjection f)⟫_ℂ) ≤ ‖B (U.starProjection f)‖ ^ 2)
+    (hb : ‖B‖ ≤ A * b₀) (hν : ‖N‖ ≤ A * ν₀) (ha : ‖Ac‖ ≤ A * a₀) {t : ℝ} (ht : 0 ≤ t) (f : H) :
+    ‖S t f‖ ≤ 2 * Real.exp (-(2 / 3 * min (lm / 4) (ε₀ * Real.pi ^ 2 / 2)) * t) * ‖f‖ := by
+  subst hG
+  have hA0 : 0 < A := by linarith
+  obtain ⟨e0, e1, e2, e3⟩ := mode_constants hA1 hε₀ hlm hb₀ hν₀ ha₀ hk₁ hk₂ s1 s2 s3
+  have hc₂ : 0 ≤ k₂ + (b₀ + 2 * a₀) * ν₀ :=
+    add_nonneg hk₂ (mul_nonneg (add_nonneg hb₀ (mul_nonneg zero_le_two ha₀)) hν₀)
+  have hκ : 0 ≤ min (lm / 4) (ε₀ * Real.pi ^ 2 / 2) := le_min (by positivity) (by positivity)
+  have key := S.norm_apply_le_of_bounded_compensator U B N Ac D (lm := lm)
+    (lM := Real.pi ^ 2 * A ^ 2) (K₁ := A * k₁) (K₂ := A ^ 2 * k₂) (b := A * b₀) (ν := A * ν₀)
+    (a := A * a₀) (ε := ε₀ / A ^ 2) (δ := halfLength (k₂ + (b₀ + 2 * a₀) * ν₀))
+    (δ₁ := halfLength k₁ / A) (κ := min (lm / 4) (ε₀ * Real.pi ^ 2 / 2))
+    hB₁ hB₂ hA₁ hA₂ hdiss hmicro hmacro haux hcoer hb hν ha (mul_nonneg hA0.le hk₁)
+    (mul_nonneg (sq_nonneg A) hk₂) hlm.le (div_nonneg hε₀.le (sq_nonneg A)) (by linarith)
+    (halfLength_pos hc₂) (div_pos (halfLength_pos hk₁) hA0) e1 hκ e2 e3 ht f
+  have hx0 : 0 ≤ 2 * (ε₀ / A ^ 2) * (A * b₀ + A * a₀) := by
+    have : 0 ≤ A * b₀ + A * a₀ := add_nonneg (mul_nonneg hA0.le hb₀) (mul_nonneg hA0.le ha₀)
+    have : 0 ≤ ε₀ / A ^ 2 := div_nonneg hε₀.le (sq_nonneg A)
+    positivity
+  exact key.trans (mul_le_mul_of_nonneg_right (prefactor_le hx0 e0 hκ ht) (norm_nonneg _))
+
+/-- **Hypocoercive decay of a nonzero mode**, uniform in `n`: with `ε = ε₀ / |n|²` in the
+generator-form theorem (the compensator `B† + A`, `λ_M = π² |n|²`),
+`‖e^{t Lₙ} f‖ ≤ 2 e^{-(2/3) min (λₘ/4) (ε₀ π²/2) t} ‖f‖`. -/
 theorem norm_modeSemigroup_le {K : CollisionKernel 3} {γ s a c : ℝ} {C : ℝ≥0}
     (h : NonCutoff.HasAngularTailBound K s C) (hs : 0 < s) (hs' : s < 1)
     (ha : 0 < a) (haπ : a ≤ Real.pi) (hc : 0 < c) (hk : ∀ r > 0, K.kin r = r ^ γ)
     (hlow : ∀ θ ∈ Ioc 0 a, c * θ ^ (-1 - 2 * s) ≤ Real.sin θ * K.ang (Real.cos θ))
-    {lm ε₀ : ℝ} (hgap : ∀ g : (coreCollisionDifferenceOp K).domain,
+    {lm ε₀ : ℝ} (hlm : 0 < lm) (hgap : ∀ g : (coreCollisionDifferenceOp K).domain,
       lm * ‖(g : GaussianVelocitySpace 3) - macroProjL2 g‖ ^ 2 ≤
         ‖coreCollisionDifferenceOp K g‖ ^ 2)
-    (hε₀ : 0 < ε₀)
-    (hγ : 0 ≤ γ + 2 * s) (h1 : 4 * ε₀ * auxConstOne h hs' hγ hk ^ 2 ≤ Real.pi ^ 2)
-    (h2 : 4 * ε₀ * ((auxConstTwo + (microConst + 2 * (3 * Real.pi)) * macroConst) ^ 2 +
-      microConst * macroConst * Real.pi ^ 2) ≤ lm * Real.pi ^ 2)
-    (h3 : 4 * ε₀ * (microConst + 3 * Real.pi) ≤ 1)
+    (hε₀ : 0 < ε₀) (hγ : 0 ≤ γ + 2 * s)
+    (s1 : 4 * ε₀ * (microConst + 3 * Real.pi) ≤ 1)
+    (s2 : 2 * ε₀ * (auxConstOne h hs' hγ hk * (auxConstOne h hs' hγ hk + 1)) ≤ Real.pi ^ 2)
+    (s3 : 4 * ε₀ * (microConst * macroConst +
+      (auxConstTwo + (microConst + 2 * (3 * Real.pi)) * macroConst) *
+        ((auxConstTwo + (microConst + 2 * (3 * Real.pi)) * macroConst) + 1) / Real.pi ^ 2) ≤ lm)
     {n : Fin 3 → ℤ} (hn : n ≠ 0) (S : C0Semigroup ℂ (GaussianVelocitySpace 3))
     (hS : S.generator = modeOperator K n) {t : ℝ} (ht : 0 ≤ t) (f : GaussianVelocitySpace 3) :
-    ‖S t f‖ ≤ 2 * Real.exp (-(min lm (ε₀ * Real.pi ^ 2) / 3) * t) * ‖f‖ := by
-  have hA1 : 1 ≤ ‖waveVector n‖ := one_le_norm_waveVector hn
-  have hA0 : 0 < ‖waveVector n‖ := by linarith
-  obtain ⟨e1, e2, e3⟩ := hypocoercive_constants (lm := lm) (k₂ := auxConstTwo) hA1 hε₀
-    h1 h2 h3
-  have key := C0Semigroup.norm_apply_le_of_hypocoercive S (modeOperator K n) hS
-    (macroSubspace 3) (microTransportOp n) (macroDynamics n) (densityCompensator n)
-    (modeDissipation K) (lm := lm) (lM := Real.pi ^ 2 * ‖waveVector n‖ ^ 2)
+    ‖S t f‖ ≤ 2 * Real.exp (-(2 / 3 * min (lm / 4) (ε₀ * Real.pi ^ 2 / 2)) * t) * ‖f‖ :=
+  norm_apply_le_of_mode_constants S (modeOperator K n) hS (macroSubspace 3)
+    (microTransportOp n) (macroDynamics n) (densityCompensator n) (modeDissipation K)
+    (A := ‖waveVector n‖) (b₀ := microConst) (ν₀ := macroConst) (a₀ := 3 * Real.pi)
+    (k₁ := auxConstOne h hs' hγ hk) (k₂ := auxConstTwo)
+    (one_le_norm_waveVector hn) hε₀ hlm microConst_nonneg macroConst_nonneg
+    (mul_nonneg zero_le_three Real.pi_pos.le)
+    (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
+    auxConstTwo_nonneg s1 s2 s3
     (fun g => by rw [starProjection_macroSubspace, microTransportOp_macroProjL2])
     (fun g => by rw [starProjection_macroSubspace, macroProjL2_microTransportOp])
     (fun g => by rw [starProjection_macroSubspace, densityCompensator_macroProjL2])
@@ -907,11 +1080,7 @@ theorem norm_modeSemigroup_le {K : CollisionKernel 3} {γ s a c : ℝ} {C : ℝ�
     (modeHyp_diss h hs hs' hγ ha haπ hc hk hlow n) (modeHyp_micro hgap n)
     (modeHyp_macro h hs' hγ hk n) (modeHyp_aux h hs' hγ hk n)
     (fun g => by rw [starProjection_macroSubspace]; exact macro_coercivity n g)
-    (by positivity) (norm_microTransportOp_le n) (norm_macroDynamics_le n)
-    (norm_densityCompensator_le n) (by positivity) e1 e2 e3 ht f
-  have hmin : ε₀ / ‖waveVector n‖ ^ 2 * (Real.pi ^ 2 * ‖waveVector n‖ ^ 2) =
-      ε₀ * Real.pi ^ 2 := by field_simp
-  rwa [hmin] at key
+    (norm_microTransportOp_le n) (norm_macroDynamics_le n) (norm_densityCompensator_le n) ht f
 
 /-- **Decay of the zero mode**: the microscopic part decays at the rate of the spectral gap. -/
 theorem norm_sub_macroProjL2_modeSemigroup_zero_le {K : CollisionKernel 3} {γ s a c : ℝ}
@@ -925,33 +1094,24 @@ theorem norm_sub_macroProjL2_modeSemigroup_zero_le {K : CollisionKernel 3} {γ s
     (S : C0Semigroup ℂ (GaussianVelocitySpace 3)) (hS : S.generator = modeOperator K 0)
     {t : ℝ} (ht : 0 ≤ t) (f : GaussianVelocitySpace 3) :
     ‖S t f - macroProjL2 (S t f)‖ ≤ Real.exp (-lm * t) * ‖f - macroProjL2 f‖ := by
-  have key := C0Semigroup.norm_sub_starProjection_apply_le S (modeOperator K 0) hS
-    (macroSubspace 3) (lm := lm)
+  have key := norm_sub_starProjection_apply_le_of_conservation (macroSubspace 3) S
+    (modeOperator K 0) hS (lm := lm)
     (fun x => by rw [modeHyp_macro h hs' hγ hk 0 x, macroDynamics_zero]; rfl)
     (modeHyp_gap h hs hs' hγ ha haπ hc hk hlow hgap 0) ht f
   simpa only [starProjection_macroSubspace] using key
 
 /-- A small `ε₀` for the constants of the hypocoercivity estimate. -/
-private theorem exists_small_eps {k₁ c₁ B lm : ℝ} (hc₁ : 0 ≤ c₁) (hB : 0 ≤ B) (hlm : 0 < lm) :
-    ∃ ε₀ : ℝ, 0 < ε₀ ∧ 4 * ε₀ * k₁ ^ 2 ≤ Real.pi ^ 2 ∧ 4 * ε₀ * c₁ ≤ lm * Real.pi ^ 2 ∧
-      4 * ε₀ * B ≤ 1 := by
+private theorem exists_small_eps {X Y Z lm : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y) (hZ : 0 ≤ Z)
+    (hlm : 0 < lm) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ 4 * ε₀ * X ≤ 1 ∧ 2 * ε₀ * Y ≤ Real.pi ^ 2 ∧ 4 * ε₀ * Z ≤ lm := by
   have hπ2 : 0 < Real.pi ^ 2 := by positivity
-  refine ⟨min (min (Real.pi ^ 2 / (4 * k₁ ^ 2 + 1)) (lm * Real.pi ^ 2 / (4 * c₁ + 1)))
-    (1 / (4 * B + 1)), lt_min (lt_min (by positivity) (by positivity)) (by positivity), ?_, ?_, ?_⟩
-  · have h1 : min (min (Real.pi ^ 2 / (4 * k₁ ^ 2 + 1)) (lm * Real.pi ^ 2 / (4 * c₁ + 1)))
-        (1 / (4 * B + 1)) ≤ Real.pi ^ 2 / (4 * k₁ ^ 2 + 1) :=
-      (min_le_left _ _).trans (min_le_left _ _)
-    rw [le_div_iff₀ (by positivity)] at h1
-    nlinarith [sq_nonneg k₁]
-  · have h1 : min (min (Real.pi ^ 2 / (4 * k₁ ^ 2 + 1)) (lm * Real.pi ^ 2 / (4 * c₁ + 1)))
-        (1 / (4 * B + 1)) ≤ lm * Real.pi ^ 2 / (4 * c₁ + 1) :=
-      (min_le_left _ _).trans (min_le_right _ _)
-    rw [le_div_iff₀ (by positivity)] at h1
-    nlinarith
-  · have h1 : min (min (Real.pi ^ 2 / (4 * k₁ ^ 2 + 1)) (lm * Real.pi ^ 2 / (4 * c₁ + 1)))
-        (1 / (4 * B + 1)) ≤ 1 / (4 * B + 1) := min_le_right _ _
-    rw [le_div_iff₀ (by positivity)] at h1
-    nlinarith
+  set e := min (min (1 / (4 * X + 1)) (Real.pi ^ 2 / (2 * Y + 1))) (lm / (4 * Z + 1)) with he
+  have h1 : e ≤ 1 / (4 * X + 1) := (min_le_left _ _).trans (min_le_left _ _)
+  have h2 : e ≤ Real.pi ^ 2 / (2 * Y + 1) := (min_le_left _ _).trans (min_le_right _ _)
+  have h3 : e ≤ lm / (4 * Z + 1) := min_le_right _ _
+  have hpos : 0 < e := lt_min (lt_min (by positivity) (by positivity)) (by positivity)
+  rw [le_div_iff₀ (by positivity)] at h1 h2 h3
+  exact ⟨e, hpos, by nlinarith, by nlinarith, by nlinarith⟩
 
 /-- **Hypocoercive decay of the Fourier modes**, uniform in the wave number. There are `κ > 0`
 and `λ > 0` such that:
@@ -960,8 +1120,9 @@ and `λ > 0` such that:
   `‖e^{t Lₙ} f‖ ≤ 2 e^{-κ t} ‖f‖`;
 * for `n = 0`, `‖(1 - Π) e^{t L₀} f‖ ≤ e^{-λ t} ‖(1 - Π) f‖` (`λ` is the spectral gap).
 
-The proof applies `C0Semigroup.norm_apply_le_of_hypocoercive` with `λ_M = π² |n|²` and
-`ε = ε₀ / |n|²`; the rate is `κ = min λ (ε₀ π²) / 3`. -/
+The proof applies the generator form of the generalized DMS theorem
+(`C0Semigroup.norm_apply_le_of_bounded_compensator`) with `λ_M = π² |n|²` and `ε = ε₀ / |n|²`;
+the rate is `κ = (2/3) min (λ/4) (ε₀ π²/2)`. -/
 theorem exists_modeSemigroup_decay {K : CollisionKernel 3} {γ s a c : ℝ} {C : ℝ≥0}
     (h : NonCutoff.HasAngularTailBound K s C) (hs : 0 < s) (hs' : s < 1) (hγ : 0 ≤ γ + 2 * s)
     (ha : 0 < a) (haπ : a ≤ Real.pi) (hc : 0 < c) (hk : ∀ r > 0, K.kin r = r ^ γ)
@@ -977,15 +1138,23 @@ theorem exists_modeSemigroup_decay {K : CollisionKernel 3} {γ s a c : ℝ} {C :
   have hb := microConst_nonneg
   have hν := macroConst_nonneg
   have hk₂ := auxConstTwo_nonneg
-  obtain ⟨ε₀, hε₀, h1, h2, h3⟩ := exists_small_eps (k₁ := auxConstOne h hs' hγ hk)
-    (c₁ := (auxConstTwo + (microConst + 2 * (3 * Real.pi)) * macroConst) ^ 2 +
-      microConst * macroConst * Real.pi ^ 2) (B := microConst + 3 * Real.pi)
-    (add_nonneg (sq_nonneg _) (mul_nonneg (mul_nonneg hb hν) (sq_nonneg _)))
-    (add_nonneg hb (by positivity)) hlm
-  refine ⟨min lm (ε₀ * Real.pi ^ 2) / 3, lm, by positivity, hlm, fun n hn S hS t ht f => ?_,
+  have hk₁ : 0 ≤ auxConstOne h hs' hγ hk :=
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
+  have hc₂ : 0 ≤ auxConstTwo + (microConst + 2 * (3 * Real.pi)) * macroConst :=
+    add_nonneg hk₂ (mul_nonneg (add_nonneg hb (by positivity)) hν)
+  obtain ⟨ε₀, hε₀, s1, s2, s3⟩ := exists_small_eps (lm := lm)
+    (X := microConst + 3 * Real.pi)
+    (Y := auxConstOne h hs' hγ hk * (auxConstOne h hs' hγ hk + 1))
+    (Z := microConst * macroConst +
+      (auxConstTwo + (microConst + 2 * (3 * Real.pi)) * macroConst) *
+        ((auxConstTwo + (microConst + 2 * (3 * Real.pi)) * macroConst) + 1) / Real.pi ^ 2)
+    (add_nonneg hb (mul_nonneg zero_le_three Real.pi_pos.le)) (mul_nonneg hk₁ (by linarith))
+    (add_nonneg (mul_nonneg hb hν) (div_nonneg (mul_nonneg hc₂ (by linarith)) (sq_nonneg _))) hlm
+  refine ⟨2 / 3 * min (lm / 4) (ε₀ * Real.pi ^ 2 / 2), lm,
+    mul_pos (by norm_num) (lt_min (by positivity) (by positivity)), hlm,
+    fun n hn S hS t ht f =>
+      norm_modeSemigroup_le h hs hs' ha haπ hc hk hlow hlm hgap hε₀ hγ s1 s2 s3 hn S hS ht f,
     fun S hS t ht f =>
       norm_sub_macroProjL2_modeSemigroup_zero_le h hs hs' hγ ha haπ hc hk hlow hgap S hS ht f⟩
-  have := norm_modeSemigroup_le h hs hs' ha haπ hc hk hlow hgap hε₀ hγ h1 h2 h3 hn S hS ht f
-  simpa only [neg_div] using this
 
 end KineticTheory.Boltzmann.AMSY

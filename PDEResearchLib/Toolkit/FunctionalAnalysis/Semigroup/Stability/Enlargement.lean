@@ -202,8 +202,8 @@ omit [CompleteSpace E] in
 operator extends a reference operator along a dense map and the latter
 has a sufficiently large real resolvent point. At that point the
 reference resolvent gives dense range, while dissipativity and
-closedness give closed range. This supplies the generation argument
-for the one-step application in Alonso–Morimoto–Sun–Yang, §4.2. -/
+closedness give closed range. This is the generation step of the
+one-step enlargement (Gualdani–Mischler–Mouhot, Theorem 2.1). -/
 theorem exists_generators_of_dense_reference_resolvent
     (B : H →ₗ.[ℂ] H) (K : H →L[ℂ] H) (l : E →ₗ.[ℂ] E) (i : E →L[ℂ] H)
     (hB : B.IsClosed) (hi : DenseRange i)

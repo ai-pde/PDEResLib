@@ -63,7 +63,7 @@ def errorForcing (s : ℝ) : PhaseFn :=
   term `ε_s⁻¹⟨N(F̃_M, F̃_M), F̃_m⟩_{Y^{2k+2}_{η_}}` of (9.54) in Proposition 9.5 is `O(ε_s)` only
   through the low-order factor `‖F̃_M‖_{Y^{k−4}}` of (8.4b); with (8.2) alone the forcing is
   `δ^{2ℓ}ε_s^{−2ℓ} ≫ ε_s` and (9.58a) fails. Landau: `nonlinear_macro`, `nonlinear_macro'` in
-  `KineticTheory/Landau/Implosion/CollisionEnergy.lean`.)
+  `KineticTheory/Equations/Landau/Implosion/CollisionEnergy.lean`.)
 
 Constants are uniform over the siblings of `B` (all `R₀ ≥ 1`) and `s ≥ 0`. -/
 structure CollisionYEstimates where

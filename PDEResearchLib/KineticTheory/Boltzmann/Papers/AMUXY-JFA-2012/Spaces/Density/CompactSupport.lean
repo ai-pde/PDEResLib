@@ -1,24 +1,54 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Kernel
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.Translation
 
-/-! # Compact velocity support reduces the dissipation to a translation norm -/
+/-! # Compact velocity support reduces the dissipation to a translation norm
+
+The density of smooth compactly supported functions in the energy-dissipation spaces of
+[AMUXY12] is proved by cutoff and mollification. Mollification is easy to control in a norm given
+by translations, and Proposition 2.2 shows that on functions supported in a fixed velocity ball the
+non-isotropic norm `|||·|||` is equivalent to the `H^s` norm in `v` (the polynomial weights being
+bounded there). This file integrates this equivalence in `x` and defines the common phase
+mollifier.
+
+## Main definitions
+
+* `AMUXY.JFA.phaseMollifierBump n`, `AMUXY.JFA.phaseMollifier n`: the smooth bump of radius
+  `1/(n+1)` on `ℝ⁶` and its normalization.
+* `AMUXY.JFA.mollifyPhaseComponent n f`: convolution of `f` with `phaseMollifier n`.
+
+## Main results
+
+* `IsPowerLawNonCutoff.exists_compact_sliceDissipation_comparable`: for `f` vanishing when
+  `|v| > R`, `∫ |||f(x, ·)|||² dx` is comparable to `‖f‖²_{L²} + ∫ ‖f(x, ·)‖²_{Ḣ^s_v} dx`.
+* `IsPowerLawNonCutoff.mollifyPhaseComponent_converges_of_support`: for compactly supported `f`
+  with finite dissipation, the mollifications are smooth, supported in a fixed ball, and converge
+  to `f` in `L²` and in the phase dissipation.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib Set
 open scoped ContDiff Convolution ENNReal SchwartzMap Topology
 
 noncomputable section
 
-namespace KineticTheory.Boltzmann.AMUXY.JFA
+namespace KineticTheory.Boltzmann
 
-open NonCutoff
+open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
 /-- Compactly supported velocity components have equivalent non-isotropic
-and fractional norms, with the same constant after integrating in position. -/
-theorem JFAKernel.exists_compact_sliceDissipation_comparable {K : CollisionKernel 3}
-    {s γ R : ℝ} (hK : JFAKernel K s γ) (hR : 0 ≤ R) :
+and fractional norms, with the same constant after integrating in position. Here `E` is the
+translation form `velocityFractionalEnergy s f` of `∫ ‖f(x, ·)‖²_{Ḣ^s_v} dx` plus `‖f‖²_{L²}`. -/
+theorem NonCutoff.IsPowerLawNonCutoff.exists_compact_sliceDissipation_comparable
+    {K : CollisionKernel 3}
+    {s γ R : ℝ} (hK : IsPowerLawNonCutoff K s γ) (hR : 0 ≤ R) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : Phase → ℝ, Measurable f →
       (∀ z, R < ‖z.2‖ → f z = 0) →
       let E := velocityFractionalEnergy s f + eLpNorm f 2 volume ^ 2
@@ -60,31 +90,34 @@ theorem JFAKernel.exists_compact_sliceDissipation_comparable {K : CollisionKerne
   exact ⟨lintegral_mono fun x => (hpoint x).1, lintegral_mono fun x => (hpoint x).2⟩
 
 /-- The common phase mollifier before normalization, with radius `1 / (n + 1)`. -/
-def phaseMollifierBump (n : ℕ) : ContDiffBump (0 : Phase) :=
+def AMUXY.JFA.phaseMollifierBump (n : ℕ) : ContDiffBump (0 : Phase) :=
   bumpOfRadius Phase (1 / ((n : ℝ) + 1))
 
 /-- The radius of the common phase mollifier. -/
-theorem phaseMollifierBump_rOut (n : ℕ) :
+theorem AMUXY.JFA.phaseMollifierBump_rOut (n : ℕ) :
     (phaseMollifierBump n).rOut = 1 / ((n : ℝ) + 1) :=
   bumpOfRadius_rOut (by positivity)
 
 /-- The common phase mollifier is an approximate identity. -/
-theorem tendsto_phaseMollifierBump_rOut :
+theorem AMUXY.JFA.tendsto_phaseMollifierBump_rOut :
     Tendsto (fun n => (phaseMollifierBump n).rOut) atTop (𝓝 0) := by
   simpa only [phaseMollifierBump_rOut] using tendsto_one_div_add_atTop_nhds_zero_nat
 
 /-- The normalized phase mollifier used for every derivative component. -/
-def phaseMollifier (n : ℕ) : Phase → ℝ :=
+def AMUXY.JFA.phaseMollifier (n : ℕ) : Phase → ℝ :=
   (phaseMollifierBump n).normed volume
 
 /-- Convolution with the phase mollifier. -/
-def mollifyPhaseComponent (n : ℕ) (f : Phase → ℝ) : Phase → ℝ :=
+def AMUXY.JFA.mollifyPhaseComponent (n : ℕ) (f : Phase → ℝ) : Phase → ℝ :=
   phaseMollifier n ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
 
 /-- A compactly supported phase component of finite dissipation has smooth,
-compactly supported approximations in both the phase energy and the slice dissipation. -/
-theorem JFAKernel.mollifyPhaseComponent_converges_of_support {K : CollisionKernel 3}
-    {s γ R : ℝ} (hK : JFAKernel K s γ) (hR : 0 ≤ R) {f : Phase → ℝ}
+compactly supported approximations in both the phase energy and the slice dissipation. The
+dissipation convergence uses the equivalence with the translation norm, in which convolution
+converges. -/
+theorem NonCutoff.IsPowerLawNonCutoff.mollifyPhaseComponent_converges_of_support
+    {K : CollisionKernel 3}
+    {s γ R : ℝ} (hK : IsPowerLawNonCutoff K s γ) (hR : 0 ≤ R) {f : Phase → ℝ}
     (hf : Measurable f) (hf₂ : MemLp f 2 volume) (hE : sliceDissipation K f ≠ ⊤)
     (hSupp : ∀ z, R < ‖z‖ → f z = 0) :
     (∀ n, ContDiff ℝ ∞ (mollifyPhaseComponent n f)) ∧
@@ -135,4 +168,4 @@ theorem JFAKernel.mollifyPhaseComponent_converges_of_support {K : CollisionKerne
     (not_le_of_gt hz') (mem_closedBall_zero_iff.mp (hSupport n hm))
   simp only [Pi.sub_apply, hu, hfSupp z hz, sub_zero]
 
-end KineticTheory.Boltzmann.AMUXY.JFA
+end KineticTheory.Boltzmann

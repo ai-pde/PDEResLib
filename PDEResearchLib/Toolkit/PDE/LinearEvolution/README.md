@@ -28,13 +28,13 @@ Layout (2026-12-03):
 
 Existence and uniqueness for linear evolution equations `∂ₜu + A(t)u = F` by Lions' duality
 (transposition) method: an energy estimate for the backward adjoint problem on smooth tests,
-then a representation of the data functional (`Toolkit/FunctionalAnalysis/DualityExistence.lean`).
+then a representation of the data functional (`Toolkit/FunctionalAnalysis/Duality/DualityExistence.lean`).
 
 * `Duality/DualityExistence.lean`: the time layer of the duality (transposition) existence method:
   backward energy estimate by Grönwall backward in time (`norm_le_of_backward_energy_le`, constant
   `backwardEnergyConst a b λ = 2 √(b − a) e^{λ⁺(b − a)}`), existence of `g ∈ L²(a, b; H)` with
   `⟪g, P* φ⟫ = ℓ φ` (`exists_inner_eq_of_backward_energy_le`, from
-  `Toolkit/FunctionalAnalysis/DualityExistence.lean`), and the sense of the initial datum
+  `Toolkit/FunctionalAnalysis/Duality/DualityExistence.lean`), and the sense of the initial datum
   (`ae_eq_add_integral_of_forall_integral_mul_deriv_eq`, du Bois-Reymond with a boundary term).
 
 Abstract framework (2026-12-03), for real Hilbert spaces `V ↪ W ↪ H` (`V → H` injective with

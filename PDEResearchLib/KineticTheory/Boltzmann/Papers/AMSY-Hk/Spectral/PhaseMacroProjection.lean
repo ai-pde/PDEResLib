@@ -15,7 +15,8 @@ basis of the null space (audit issue I3). Here the basis is the normalized colli
 
 The `x`-constant functions are the zeroth Fourier mode: `Eᵢ = J Φᵢ` with `J` the isometry
 `phaseConstEmbedding d = UnitAddTorus.mFourierModeLp 0`, whose adjoint is the zeroth Fourier
-coefficient (the `x`-average). So `p = J Π J†`, where `Π = macroProjL2` is the velocity projection: in Fourier
+coefficient (the `x`-average). So `p = J Π J†`, where `Π = macroProjL2` is the velocity projection:
+in Fourier
 variables `p` is `Π` on the zero mode and `0` on the others, which is how it meets the mode
 operators `L(µ) - 2πi v · n`.
 

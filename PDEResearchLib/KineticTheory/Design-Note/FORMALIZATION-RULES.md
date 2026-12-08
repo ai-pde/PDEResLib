@@ -94,6 +94,10 @@ The Mathlib linters, naming and documentation conventions, and the check command
 6. **Estimates** give the bottom-up figure plus a calibrated one (×1.5–1.9, since bottom-up has run
    low). Sizes are reported both including and excluding appendices.
 7. **Never commit.** The user commits.
+7a. **Reports show paths.** Every report of finished work (coordinator or agent) lists every new
+   and edited file with its path from the repository root, and each main theorem with its
+   `file:line`, including validation and example files, so the user can open them directly
+   (user, 2026-12-05).
 8. **Records:** the design note (`BOLTZMANN-PROGRAMME-*.md`, §4c for the He chain) and the statement
    logs are kept current; reports (PDF, LaTeX, Markdown) are updated on request.
 9. **Privacy:** none of the user's personal information goes to any outside service.

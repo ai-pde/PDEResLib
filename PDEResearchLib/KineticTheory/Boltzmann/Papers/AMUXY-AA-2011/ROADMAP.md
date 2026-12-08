@@ -6,6 +6,135 @@ cutoff in the whole space: II, Global existence for hard potential*, Anal. Appl.
 starting; where it says "decide", record the decision and its reason in `AMUXY-AA-2011/LOG.md`
 (create it) and continue.
 
+## R. Reviewer notes (newest first)
+
+Re-read this section every half hour; record each re-read in `LOG.md`.
+
+- **2026-12-06 11:48. AA work is complete; you are now the ARMA AI (user decision).** The reviewer
+  verified the Guo retrofit (instance, mode dissipation, 4,250-job build, standard axioms). From now
+  on read **`AMUXY-ARMA-2011/ROADMAP.md` §R** every half hour and log there (`AMUXY-ARMA-2011/LOG.md`);
+  this §R gets no further notes. Your next instructions are the 11:48 note in that §R.
+- **2026-12-06 10:54. AA accepted; next work, in this order (user decision).** The user reviewed
+  `globalExistence_hard` and accepts its current form (integer order `n ≥ 6`, fixed-weight norm,
+  limit reading of the grazing asymptotic, physical weak formulation). Do not change its statement.
+  1. **AA tidy-up.** Documentation pass on this folder (module docs and docstrings; comments only,
+     no statement or proof changes) and a README theorem map that states Theorem 1.1 in the paper's
+     form next to the Lean form, listing the four readings above and that uniqueness and
+     non-negativity are deferred to ARMA (Remark 1.2). Build the folder after.
+  2. **JFA continuation retrofit** (scheduled 00:20): replace JFA's paper-local continuation and
+     gluing arguments by instances of `Toolkit/PDE/Continuation/`, as AA's
+     `Section4/Continuation.lean` already does. Paper statements do not change; record replaced
+     declarations in JFA `STATEMENTS.tsv` and the line delta in JFA `LOG.md` (expected about −0.4k;
+     stop and report if the net change is positive). Toolkit stays read-only.
+  3. **Hypocoercivity retrofit (do it, user decision 10:55).** Make Guo's micro–macro functional
+     (JFA (6.8), the interaction functional in `Section6/Energy/Interaction/`) a Lean-verified
+     instance of `LinearPMap.IsHypocoerciveCompensator`
+     (`Toolkit/FunctionalAnalysis/Hypocoercivity/`) for the linearized Boltzmann operator, and
+     derive from the abstract theorem whatever JFA linear estimates it covers. First write a short
+     plan in JFA `LOG.md` (Hilbert space: per Fourier mode or whole phase space; the choice of
+     `(A, K)`; how each of the seven fields is proved; which JFA lemmas become consequences), then
+     implement without waiting. JFA's nonlinear estimate has source terms the linear theorem does
+     not cover: keep those parts as they are and say so in LOG. The instance lives in the JFA folder
+     (listed in LOG for promotion to a shared folder); Toolkit stays read-only; JFA statements do
+     not change. Budget 1.5–2.5k new lines; stop and report at 3.75k.
+  The two Phase 7 abstractions, the moment-machinery generalization and ARMA are not in this step.
+  Stop after item 3 and report.
+- **2026-12-06 11:27. Phase 5 checkpoint verified; stop here for the user's review.** Reviewer
+  checked: `globalExistence_hard` (`Main.lean`) is unconditional (it discharges
+  `HasHardIntegratedEnergyEstimate` via `hasHardIntegratedEnergyEstimate`); the isolated build
+  completed (4,205 jobs, no errors); `#print axioms` gives only the three standard axioms;
+  no sorry or heartbeat raise; `Section4/` 6,979 lines (below 7,700), folder 13,608. Do not start
+  Phase 6 or any cleanup until the user replies; only re-read §R.
+- **2026-12-06 10:40. Two reminders.** (1) `Section4/` is at 7,044 lines, about 650 below the
+  7,700 stop line. (2) 20 lines are now over 100 characters (mostly the newest `Section4/Energy/`
+  files); wrap them before the next checkpoint and check length as you write.
+
+- **2026-12-06 10:12. Phase 4 overrun approved (user decision).** Finish the integrated
+  microscopic estimates (4.7)–(4.10), their combination with the macroscopic estimate into
+  Proposition 4.1, and the proof of `HasHardIntegratedEnergyEstimate`, so that Theorem 1.1 in
+  `Main.lean` becomes unconditional. New Phase 4 stop line: `Section4/` at 7,700 lines (your
+  calibrated estimate of ≤ 1.7k more); if you reach it, stop and report again. Then Phase 5;
+  the checkpoint stays at the end of Phase 5. Keep listing reuse candidates in LOG: after AA,
+  the moment/tensor-test machinery is to be generalized for any weak solution so that ARMA does
+  not rebuild it.
+
+- **2026-12-06 04:25. Rule: two unreported heartbeat raises.** `Section4/Tests/ComponentEquation.lean:34`
+  and `Section4/Moments/QuadraticSource.lean:105` set `maxHeartbeats 500000`; LOG.md does not
+  report them. Rule: avoid raises; if one is unavoidable, report it in LOG first (declaration,
+  measured `#count_heartbeats`, why splitting fails). First try to remove both by extracting
+  helper lemmas or giving explicit terms instead of heavy `simp`/`nlinarith` calls, as the JFA
+  close-out did. Also wrap 8 long lines: `Main.lean` 27; `Section4/Energy/HardCollisionNorm.lean` 56;
+  `Section4/Energy/SpatialLinearized.lean` 38, 45, 115; `Section4/Tests/ComponentEquation.lean` 96;
+  `Section4/Tests/DerivativeLinearized.lean` 92, 143.
+
+- **2026-12-06 03:40. Phase 3 overrun approved (user decision).** Finish the Phase 3 weak-equation
+  assembly in `Section3/PhysicalTests/WeakEquation.lean` (your estimate: 20–60 lines), log the
+  Phase 3 checkpoint with its final line count, then continue through Phases 4 and 5. The
+  current checkpoint is unchanged: stop at the end of Phase 5 for the user's review. The 1.5×
+  stop rule applies again from Phase 4 (budget 2–4k, stop line 6k for Phase 4).
+
+- **2026-12-06 02:25. Phase 3 is at the stop-and-report line.** Phase 3 new lines ≈ 4.45k
+  (`Section3/` 4,081 + `Spaces/` growth ≈ 370) against 1.5–3k; the line is 4.5k. Before
+  crossing it, log a short report: what of the physical weak identification remains, an
+  estimate of the lines it still needs, and whether anything could be reused from JFA's
+  `Section7/Adjoint/Riesz/` instead of re-proved. When Phase 3 crosses 4.5k, stop and wait for
+  the user (the standing 1.5× rule). Also wrap the 13 lines over 100 characters.
+
+- **2026-12-06 01:40. Three small items.** (1) Phase 3 is at ≈ 2.5k new lines against 1.5–3k;
+  the stop-and-report line is 4.5k. (2) Four lines over 100 characters:
+  `Section3/MixedLinearized.lean` 116, `Section3/SemilinearIteration.lean` 22 and 160,
+  `Section3/HighWeightCommutator.lean` 84. (3) `Section3/` already has 15 files;
+  split it by role (e.g. linear evolution, collision forms, iteration) at the next build boundary.
+
+- **2026-12-06 00:30. Use subfolders, not a flat folder (user decision).** Regroup the 14 files
+  now, at the next build boundary, and put every new file into a subfolder. Group by role and
+  paper section, 5–12 files per folder, for example: `Spaces/` (FixedSpaces, CoreDensity,
+  DensityApproximation, DensityMultipliers, TestEmbedding) and `Section2/` (the §2
+  hard-potential estimates: GaussianCollision, GaussianDifference, GaussianCancellation,
+  CutoffPairing, MomentIntegrals, ClippedMoment, RadialMoment, VelocityEstimates), and later
+  `Section3/` (local existence) and `Section4/` (global existence). Keep `Kernel.lean` and
+  `Main.lean` at the top level. Moves only: repoint the imports inside this folder, no renames
+  of declarations; record the mapping in LOG. Nothing outside this folder imports AA.
+
+- **2026-12-06 00:25. Line length.** 5 lines over 100 characters: `CutoffPairing.lean` 124, 128,
+  152, 167; `MomentIntegrals.lean` 151. Wrap them, and check length as you write. Also log the
+  §R re-reads explicitly (the 00:23 checkpoint note is new).
+
+- **2026-12-06 00:23. Current checkpoint: end of Phase 5 (user decision).** Work through Phases
+  2–5 without stopping (log each phase checkpoint as before). At the end of Phase 5 — Theorem 1.1
+  in `Main.lean`, full build, `#print axioms`, README theorem map and line counts — **stop and
+  wait for the user's review.** The JFA follow-ups of the 00:20 note start only after the user
+  says so. The stop-and-report rules still apply (1.5× any phase budget; corrected statements
+  need approval). Do not edit JFA files: the coordinator is adding documentation to JFA's
+  Section 5–7 files (outside AA's import closure) in the meantime.
+
+- **2026-12-06 00:20. After the AA close-out (user decision): back to JFA for two retrofits.**
+  Do not start these before AA is closed. (1) Continuation retrofit: replace JFA's
+  `Section6/Continuation/` generic files and `Section7/Energy/Balance/DissipationHierarchy` by
+  thin instances of `Toolkit/PDE/Continuation/` (`IsSegmentFamily`, the bootstrap theorem,
+  `exists_pos_weights_energy_combination`). (2) The two Phase 7 abstractions (invariant-group
+  regularization, difference quotients) only once their Toolkit versions exist; the coordinator
+  will say when. Same rules; checkpoint entries in JFA's LOG.
+
+- **2026-12-05 22:10. Changes since this roadmap was written (12-03); read before Phase 0.**
+  1. **Paths.** `Boltzmann/`, `Landau/`, `Vlasov/` are now under `KineticTheory/Equations/`; this
+     folder is `PDEResLib/KineticTheory/Equations/Boltzmann/Papers/AMUXY-AA-2011/` (module prefix
+     `PDEResLib.KineticTheory.Equations.Boltzmann.…`). The old top-level `KineticTheory/Basic`,
+     `PhaseSpace`, `Maxwellian`, `TimeSpace`, `Hydrodynamics` are in `KineticTheory/Foundations/`.
+  2. **Kernel class (JFA Stage B).** Assumption (1.2) is the library bundle `IsPowerLawNonCutoff`
+     in `NonCutoff/AngularKernel/` (no paper ranges inside; state ranges such as `0 < γ + 2s` as
+     explicit hypotheses). `JFAKernel` no longer exists. The global collision form, its
+     continuity and the weighted commutators (with a global-range corollary for AA/ARMA) are in
+     `NonCutoff/TrilinearEstimates/`; JFA's local soft-potential branch stays in the JFA folder.
+  3. **Frameworks to use** (read their READMEs): weak solutions `Toolkit/PDE/WeakSolutions/`;
+     small-data continuation `Toolkit/PDE/Continuation/` (segment families, bootstrap theorem,
+     energy closure, hierarchy absorption `exists_pos_weights_energy_combination`); hypocoercivity
+     `Toolkit/FunctionalAnalysis/Hypocoercivity/` and `Toolkit/PDE/Hypocoercivity/` (abstract
+     compensator `IsHypocoerciveCompensator`, energy inequality with source). Instances of these
+     frameworks are proved in this folder, never in the Toolkit.
+  4. **Budget.** Planning figure 10–18k (see the re-estimate in §5). Stop and report at 1.5× of
+     any phase budget.
+
 ## Where the papers are
 
 All PDFs are in `/Users/weiran/pde_ai/references/Boltzmann/` (inside the repository; read them
@@ -77,7 +206,7 @@ ARMA 2011); do not add them.
 
 ## 2. Rules
 
-All rules of `AMUXY-JFA-2012/ROADMAP.md` §2 apply, with the folder `Boltzmann/Papers/AMUXY-AA-2011/`
+All rules of `AMUXY-JFA-2012/ROADMAP.md` §2 apply, with the folder `Equations/Boltzmann/Papers/AMUXY-AA-2011/`
 in place of the JFA folder. In addition:
 
 - **Import Part I, do not copy it.** This paper is Part II of the same series: import modules of
@@ -100,10 +229,8 @@ Sizes are planning estimates (lines), assuming the JFA phases named in §1 are d
    the library hypotheses (e.g. `−3/2 < γ + 2s`) from it.
 3. **Audit** Props 2.1–2.3, Thm 2.1, Lemma 3.1 against the library and the JFA folder; table in
    `README.md` (paper result → Lean name → done / done on Schwartz core / partial / missing).
-4. **Decide with the user: integer `k`.** The definition of `H^k_ℓ` allows real `k`, Thm 1.1 says
-   "for some `k ≥ 6`", but the proof works with `N ∈ ℕ` derivatives. Taking `k ∈ ℕ` is a
-   stronger hypothesis than the paper's; ask before fixing it (the same question arises in ARMA
-   2011, Thm 1.3, so ask once for both).
+4. **Integer order approved on 2026-12-05.** Use `k : ℕ` with `6 ≤ k` for Theorem 1.1.
+   The paper defines `H^k_ℓ` for real orders. The same approval applies to ARMA 2011 Theorem 1.3.
 
 ### Phase 1. Spaces with fixed weight (0.5–1.5k)
 
@@ -120,7 +247,7 @@ stated with the derivative-sum norm; record this as the definition in `README.md
 This paper needs the hard-potential case. Generalize the shared proof (remove the soft-range
 remainder estimate, which is the only use of `γ + 2s ≤ 0`, or prove the hard case beside it) rather
 than writing a second density proof. Also import the macro–micro part from the shared Boltzmann
-folder (`KineticTheory/Boltzmann/MacroMicro/`, JFA Phase 6), not from the JFA paper folder.
+folder (`KineticTheory/Equations/Boltzmann/MacroMicro/`, JFA Phase 6), not from the JFA paper folder.
 ### Phase 2. §2: hard-potential estimates in velocity (1–2.5k)
 
 1. Props 2.1–2.3 as corollaries of the library (one file).
@@ -177,8 +304,37 @@ theorem globalExistence_hard (hK : JFAKernel K s γ) (hhard : 0 < γ + 2 * s) {N
       ∃ g, (∀ T > 0, IsWeakSolution K T g₀ g) ∧ g ∈ L^∞([0,∞); HkℓFixed N ℓ)    -- Thm 1.1
 ```
 
-`IsWeakSolution` is the JFA definition. The statement needs the user's approval before Phase 3
-(present it at the end of Phase 1, together with the integer-`k` question).
+`IsWeakSolution` is the JFA definition. Present the statement at the end of Phase 1 for the user's
+approval before Phase 3.
+
+## Weak-solutions framework (added 2026-12-05)
+
+The library now justifies, once and for all, the "compute as if smooth" steps of energy methods
+for weak solutions: `Toolkit/PDE/WeakSolutions/` (design note and PDF in that folder). **Use the
+framework; do not rebuild these steps in the paper folder.**
+
+* **Time regularity of weak solutions** (`TestedWeakForm.lean`, `TestSeparation.lean`): a
+  space-time weak formulation tested on Schwartz `η(t, x)` gives the separated form
+  (`integral_tensor_eq_of_forall_weak_schwartz`) and, for `L²`-valued unknowns, the time primitive
+  `q(t) = q₀ + ∫ₐᵗ r` (`ae_eq_add_intervalIntegral_of_forall_weak_schwartz`); in a Gelfand triple,
+  tested weak derivatives give `GelfandTriple.MemW` (`memW_of_forall_weak_initial`) and the initial
+  value (`eq_left_of_forall_weak_initial`); Lions–Magenes then gives continuity in `H`.
+* **Moments, projections, weights, derivatives of the equation** (`Transfer.lean`,
+  `ClosedOperators.lean`): bounded compatible operators (`MemW.map`, `MemW.map_of_inner_eq`,
+  `MemW.map_momentL2` for velocity moments, `MemW.map_starProjection` for the macroscopic
+  projection, `MemW.map_mulL2` for bounded weights); weak spatial derivatives through time
+  primitives (`ae_eq_add_intervalIntegral_of_hasWeakLineDeriv`, iterated:
+  `ae_eq_add_intervalIntegral_of_iterated_hasWeakLineDeriv`); general closed operators
+  (`LinearPMap.IsClosed.ae_eq_add_intervalIntegral`).
+* **Energy and interaction identities** (`EnergyIdentity.lean`): `MemW.energy_sub_eq` for
+  `Σ cₖ‖Pₖ ũ‖² + Σ dₗ⟪Qₗ ũ, Rₗ ũ⟫`, absolute continuity, sums over several triples.
+* **Spatial identities from smooth functions** (`SpatialPrinciple.lean`): bilinear identities on
+  dense sets (`ContinuousLinearMap.ext₂_on`), density of smooth compactly supported functions in
+  `Lᵖ` (`dense_range_toLp_of_hasCompactSupport`), integration by parts in `W^{1,2}`
+  (`integral_weakFDeriv_apply_mul_eq_neg`).
+
+If a step needed here is missing from the framework, add it to the framework (general statement),
+not to this folder, and record it in `LOG.md`.
 
 ## 5. Order and estimates
 
@@ -194,6 +350,25 @@ Phase 2 can start right after Phase 0.
 | 4 Global existence | 2–4k | macro part imported from JFA |
 | 5 Assembly | 0.3–0.5k | |
 | **Total** | **about 5–12k** | on top of JFA; add the JFA phases if they are not done |
+
+**Calibration note (2026-12-05, from the JFA 2012 actuals).** In JFA, the machinery phases (spaces,
+§2 gaps) came in on budget, but the paper-specific hard analysis ran 1.4–2.9× its phase budgets
+(JFA total re-baselined from 28–48k to about 56–68k). Plan with **about 9–20k** for this paper:
+Phases 2 (hard-potential estimates, including the B3 gap) and 4 (global existence) are the likely
+overruns; Phases 1 and 3 should stay near budget if the JFA spaces and solver are reused as
+planned. The phase rows above stay as the working budgets; report at 1.5× of each.
+
+**Re-estimate (2026-12-05 evening, after JFA Theorem 1.5 and the F0–F2 frameworks).** JFA came in
+at about 67k (paper folder 65.0k + shared MacroMicro 2.2k). New frameworks available:
+`Toolkit/PDE/WeakSolutions/` (F0), `Toolkit/PDE/Continuation/` (F1: segment families, bootstrap
+theorem, energy closure, hierarchy absorption), `Toolkit/FunctionalAnalysis/Hypocoercivity/` and
+`Toolkit/PDE/Hypocoercivity/` (F2: abstract compensator, mode-by-mode and whole-space bounds,
+energy inequality with source). Bottom-up on top of JFA: **5–10k** (F1 replaces the continuation,
+−0.5–1k; F2 energy form for the macroscopic part, −0.5–1k; F0 weak formulation, −0.3–0.5k).
+**Planning figure: 10–18k, provided Stage B (JFA ROADMAP §R 16:20, `IsPowerLawNonCutoff`) is done
+first**, so that Phase 4 reuses JFA's weighted energy machinery with hard-potential exponents.
+Without Stage B, plan with 15–25k. Instances of the frameworks (e.g. AA's corrector as an
+`IsHypocoerciveCompensator`) are proved in this folder, not in the Toolkit.
 
 ## 6. Known risks
 

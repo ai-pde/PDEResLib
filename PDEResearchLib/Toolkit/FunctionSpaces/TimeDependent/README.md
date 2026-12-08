@@ -14,7 +14,7 @@ Vector-valued functions of time on the Sobolev core. Design note:
 * `W^{k,p}(a,b;X)` is scoped notation (`open scoped PDEResLib.TimeDependent`) for the core's
   `WkpSpace volume (Opens.mk (Ioo a b) isOpen_Ioo) p k X`, for any Banach `X`.
 * Gelfand triples `V ⊂ H ⊂ V′` (Banach `V`, Hilbert `H`) are in
-  `Toolkit/FunctionalAnalysis/GelfandTriple.lean`; `GelfandTriple.MemW a b p q u w` says
+  `Toolkit/FunctionalAnalysis/Duality/GelfandTriple.lean`; `GelfandTriple.MemW a b p q u w` says
   `u ∈ Lᵖ(V)`, `w ∈ L^q(V′)` and `w` is the weak derivative of `j ∘ ι ∘ u` (the exponents are
   independent; Hölder conjugacy is a hypothesis of the theorems that need it).
 

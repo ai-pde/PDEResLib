@@ -613,13 +613,6 @@ theorem isBoundedCutoff_cutoffKernel (hkm : Measurable K.kin)
         (ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top)))
     (totalCrossSection_cutoffKernel_le h hd hγ hk hε hR)
 
-/-- The matrix elements of `A_{δ,ε}`. -/
-theorem inner_boundedPart (hkm : Measurable K.kin) (h : NonCutoff.HasAngularTailBound K s C)
-    (hd : 2 ≤ d) (hγ : 0 ≤ γ) (hk : ∀ r > 0, K.kin r = r ^ γ) (hε : 0 < ε)
-    (hR : ∀ r, R < r → χ r = 0) (f φ : GaussianVelocitySpace d) :
-    ⟪boundedPart K χ ε f, φ⟫_ℂ = boundedPartPairing (cutoffKernel K χ ε) f φ :=
-  inner_boundedPartOp (isBoundedCutoff_cutoffKernel hkm h hd hγ hk hε hR) f φ
-
 /-- **AMSY Proposition 4.8** on `L²(dv)`: for a speed cutoff vanishing beyond `R`,
 `f ↦ µ^{-1/2} A_{δ,ε} f` is bounded on `L²(dv)` with
 `‖A_{δ,ε}‖ ≤ 3 e^{R²/2} |B_R| R^γ |S^{d-2}| C ε^{-2s}`, `C` the angular tail constant. AMSY's

@@ -7,4 +7,4 @@
 | `CancellationMultiplier` | Fourier multiplier for the low kinetic block in the cancellation term |
 | `CancellationPairing` | Fourier representation of the cutoff cancellation pairing |
 
-`Cancellation` is also used by the foundation `Boltzmann/WeakForm` (see `../README.md`).
+`Cancellation` is also used by the foundation `Equations/Boltzmann/WeakForm` (see `../README.md`).

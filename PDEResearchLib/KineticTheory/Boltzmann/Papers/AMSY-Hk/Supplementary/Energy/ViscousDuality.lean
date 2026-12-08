@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Existence.AdjointEnergy
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-! # Transposition in the viscous jet space of AMSY (7.10) -/
 

@@ -1,0 +1,317 @@
+kind	name	file	note
+def	KineticTheory.Boltzmann.AMUXY.AA.HardPotential	Kernel.lean	Hard-potential range in AMUXY AA 2011, Theorem 1.1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.HardPotential.weight_pos	Kernel.lean	Positive weight for the hard case of Proposition 2.3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.HardPotential.trilinear_range	Kernel.lean	Library range for Proposition 2.3
+abbrev	KineticTheory.Boltzmann.AMUXY.AA.FixedEnergy	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+abbrev	KineticTheory.Boltzmann.AMUXY.AA.FixedDissipation	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedTestShift	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+abbrev	KineticTheory.Boltzmann.AMUXY.AA.FixedTest	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedTestToEnergy	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedTestToEnergy_representative	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedTestToRegularized	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.regularizedToEnergy_fixedTestToRegularized	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1 private helper
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedTransport	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedTransportForm	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.eLpNorm_lowerCoreComponent_le	Spaces/TestEmbedding.lean	AMUXY AA 2011, Phase 1 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedTest_slice_le	Spaces/TestEmbedding.lean	AMUXY AA 2011, Phase 1 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedTestCoreDissipation_le	Spaces/TestEmbedding.lean	AMUXY AA 2011, Phase 1 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedTestToDissipation	Spaces/TestEmbedding.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_componentNorm_mul_le	Spaces/DensityMultipliers.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.componentNorm_mul_of_tendsto_zero	Spaces/DensityMultipliers.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.correctionMultiplier_bounds	Spaces/DensityApproximation.lean	AMUXY AA 2011, Phase 1 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.cutoff_fixedPhaseDerivatives	Spaces/DensityApproximation.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.mollifyPhaseComponent_weighted_converges	Spaces/DensityApproximation.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.norm_sub_le_of_componentNorm_le	Spaces/CoreDensity.lean	AMUXY AA 2011, Phase 1 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.weighted_phaseComponentNorm_ne_top_of_sub	Spaces/CoreDensity.lean	AMUXY AA 2011, Phase 1 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.dense_smooth_fixed_dissipationSpace	Spaces/CoreDensity.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.denseRange_fixedTestToDissipation	Spaces/CoreDensity.lean	AMUXY AA 2011, Phase 1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_lintegral_clipped_pair_le	Section2/ClippedMoment.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.cutoffWeakCollision_eq_pairIntegral	Section2/CutoffPairing.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.measurePreserving_collisionLabels	Section2/CutoffPairing.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.cutoff_pairing_eq_gaussian_terms	Section2/CutoffPairing.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.lintegral_weighted_product_le	Section2/GaussianCancellation.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_jointCancellationMoment_le	Section2/GaussianCancellation.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_cancellationPairing_le	Section2/GaussianCancellation.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_gaussianInput_le	Section2/GaussianCollision.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_gaussianWeakCollision_le	Section2/GaussianCollision.lean	AMUXY AA 2011, Phase 2
+def	KineticTheory.Boltzmann.AMUXY.AA.gaussianDifferenceIntegrand	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.lintegral_swapCollisionPairs	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.quarterGaussian_sq	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_quarterGaussian_difference_sq_le	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_gaussianDifference_input_sq_le	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_gaussianDifference_test_sq_le	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_gaussianDifferenceMoment_le	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.tendsto_cutoffWeakCollision_power	Section2/GaussianPairing.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.pairing_eq_gaussian_terms	Section2/GaussianPairing.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.memLp_localInverseSpeed	Section2/MomentIntegrals.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_weightedL1_le	Section2/MomentIntegrals.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_radialMoment_le	Section2/MomentIntegrals.lean	AMUXY AA 2011, Phase 2
+def	KineticTheory.Boltzmann.AMUXY.AA.localInverseSpeed	Section2/RadialMoment.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.localInverseSpeed_nonneg	Section2/RadialMoment.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.measurable_localInverseSpeed	Section2/RadialMoment.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hard_remainderWeight_le	Section2/RadialMoment.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.enorm_ofRealSchwartz_zero	Section2/UpperBound.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.weightedNorm_mono	Section2/UpperBound.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.enorm_ofRealSchwartz_order_le	Section2/UpperBound.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.weightedVelocityEnergy_rpow_half	Section2/UpperBound.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardCollisionForm_upper	Section2/UpperBound.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardCollisionForm_prop24	Section2/UpperBound.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_linearized_form_comparisons	Section2/VelocityEstimates.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.eLpNorm_two_le_weighted	Section2/VelocityEstimates.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardCollisionForm_le	Section2/VelocityEstimates.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.weightedVelocityEnergy_mono	Section2/VelocityEstimates.lean	AMUXY AA 2011, Phase 2 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardWeightCommutator_le	Section2/VelocityEstimates.lean	AMUXY AA 2011, Phase 2
+theorem	KineticTheory.Boltzmann.AMUXY.AA.cutoff_testedCollisionT_eq_collision_terms	Section2/CutoffPairing.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_backgroundWeakCollision_le	Section2/GaussianCollision.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.backgroundDifferenceIntegrand	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.backgroundGaussian_le_quarterMaxwellian	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_backgroundDifferenceMoment_le	Section2/GaussianDifference.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.backgroundPairing_eq_collision_terms	Section2/GaussianPairing.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardBackgroundPairing_upper	Section2/UpperBound.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.rpow_half_sq	Section3/Collision/CollisionCoreBound.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedDissipationCore_slice_le	Section3/Collision/CollisionCoreBound.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedDissipationCore_weightedLp_le	Section3/Collision/CollisionCoreBound.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_coreProfiles_le	Section3/Collision/CollisionCoreBound.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardCollisionCoreTerm_le	Section3/Collision/CollisionCoreBound.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.collisionFixedComponentCore	Section3/Collision/CollisionForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_collisionFixedComponentCore_le	Section3/Collision/CollisionForm.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedCollisionComponent	Section3/Collision/CollisionForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.enorm_weightedVelocityOrder_le	Section3/Collision/HighPhaseTerm.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardPhasePairing_le_highFirst	Section3/Collision/HighPhaseTerm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.weightedVelocityRoot_mono	Section3/Collision/HighWeightCommutator.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.weightedVelocityRoot_eq_eLpNorm	Section3/Collision/HighWeightCommutator.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardBackgroundCommutator_le	Section3/Collision/HighWeightCommutator.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_velocityL2_le_collision	Section3/Collision/LowPhaseTerm.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardPhasePairing_le_lowFirst	Section3/Collision/LowPhaseTerm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.phaseIndex_mem_of_size	Section3/Collision/PhaseProfiles.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.phaseIndex_size_add	Section3/Collision/PhaseProfiles.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.smoothPhaseDerivatives_comp	Section3/Collision/PhaseProfiles.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_bracketDerivative_le	Section3/Collision/PhaseProfiles.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_weightedShiftDerivatives_le	Section3/Collision/PhaseProfiles.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_weightedSpatialProfiles_le	Section3/Collision/PhaseProfiles.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_unscaleDissipation_norm_le	Section3/Collision/ScaledCollisionForm.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_scaledFixedCollisionForm	Section3/Collision/ScaledCollisionForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.frozenGarding	Section3/Evolution/FrozenEvolution.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedFrozenData	Section3/Evolution/FrozenEvolution.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedFrozenSolution	Section3/Evolution/FrozenEvolution.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_localFixedEnergySolution	Section3/Evolution/LocalEnergySolution.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_scaledLinearEvolutionData	Section3/Evolution/ScaledLinearEvolution.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_semilinearCorrection	Section3/Evolution/SemilinearIteration.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_semilinearParameters	Section3/Evolution/SemilinearIteration.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.memLp_zero_source	Section3/Evolution/SemilinearIteration.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_semilinearFirstIterate	Section3/Evolution/SemilinearIteration.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_semilinearEnergySolution	Section3/Evolution/SemilinearIteration.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.macroSchwartz	Section3/MacroProjection.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.macroSchwartz_apply	Section3/MacroProjection.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.velocityDerivatives_sum_smul	Section3/MacroProjection.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.integral_velocityDerivatives_mul	Section3/MacroProjection.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_weightedDerivative_macroProjection_le	Section3/MacroProjection.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_macroProjection_weightedDerivative_le	Section3/MacroProjection.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.weightedDerivative_eLpNorm_le	Section3/MixedLinearized.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedEnergy_gaussian_le	Section3/MixedLinearized.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_mixedFixedEnergyComponent	Section3/MixedLinearized.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_mixedFixedEnergyCombination	Section3/MixedLinearized.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_mixedFixedEnergyForm	Section3/MixedLinearized.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_phaseParticleDiagonal	Section3/ParticleDiagonal.lean	AMUXY AA 2011, Phase 3
+abbrev	KineticTheory.Boltzmann.AMUXY.AA.fixedDissipationCore	Section3/ParticleForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.denseRange_fixedDissipationCore	Section3/ParticleForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedDissipationCore_component_eq	Section3/ParticleForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_particleFixedTerm_le	Section3/ParticleForm.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.particleFixedComponent_eq_leibniz	Section3/ParticleForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_lowerParticleFixedSum_le	Section3/ParticleForm.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_particleFixedComponent	Section3/ParticleForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.triangular_young	Section3/ParticleHierarchy.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_particleFixedHierarchy	Section3/ParticleHierarchy.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_scaledParticleForm	Section3/ParticleHierarchy.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_sliceDissipation_mul_schwartz_le	Section3/PhysicalTests/CutoffTestBounds.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_lintegral_weightedCutoffTest_le	Section3/PhysicalTests/CutoffTestBounds.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedProfile_sliceBounds	Section3/PhysicalTests/CutoffTestBounds.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedCutoffField_factor	Section3/PhysicalTests/CutoffTestBounds.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.compactSupport_gaussianFactor	Section3/PhysicalTests/CutoffTestBounds.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardFixedCutoffField_weightedTest	Section3/PhysicalTests/CutoffTestBounds.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedJointRepresentative	Section3/PhysicalTests/EnergyRepresentative.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_globalFixedJointRepresentative	Section3/PhysicalTests/EnergyRepresentative.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedEnergyAdjointComponent	Section3/PhysicalTests/ScaledTestAdjoint.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.scaledFixedEnergyAdjoint	Section3/PhysicalTests/ScaledTestAdjoint.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.inner_scaledFixedEnergyCore_eq_testDual	Section3/PhysicalTests/ScaledTestAdjoint.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.hardMacroMicroDissipation	Section4/EnergyComparison.lean	AMUXY AA 2011, Phase 4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardMacroMicroDissipation_nonneg	Section4/EnergyComparison.lean	AMUXY AA 2011, Phase 4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardEnergy_compare	Section4/EnergyComparison.lean	AMUXY AA 2011, Phase 4
+def	KineticTheory.Boltzmann.AMUXY.AA.scalePhaseWeight	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.scaleComponents	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaleComponents_representative	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3 private helper
+def	KineticTheory.Boltzmann.AMUXY.AA.scaleEnergy	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaleEnergy_component	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaleEnergy_representative	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.phaseCollisionVector_scale	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3 private helper
+def	KineticTheory.Boltzmann.AMUXY.AA.scaleDissipation	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaleDissipation_toEnergy	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaleDissipation_component	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scalePhaseWeight_inv	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3 private helper
+def	KineticTheory.Boltzmann.AMUXY.AA.scaleEnergyEquiv	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.scaleDissipationEquiv	Spaces/ComponentScaling.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedTestToEnergy_injective	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.denseRange_fixedTestToEnergy	Spaces/FixedSpaces.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.abs_inner_fixedTransportComponent_le	Spaces/ScaledTransport.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.abs_scaledTransport_symmetric_le	Spaces/ScaledTransport.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_scaledFixedTransportForm	Spaces/ScaledTransport.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.toPlain	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.toPlain_rep	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.plain_pair_eq_physical	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.core_scaled_representative	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.test_inclusion_core	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaledCollision_eq_physical	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.neg_sum_fixedComponents	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaledFixedCutoff_pairing_agreement	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaledLinearized_eq_physical	Section3/PhysicalTests/CollisionAgreement.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedConjugatedMatrix	Section3/PhysicalTests/ConjugatedWeights.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.norm_product_sub_product_le	Section3/PhysicalTests/ConjugatedWeights.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedConjugatedMatrix_bounds	Section3/PhysicalTests/ConjugatedWeights.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaled_inner_eq_integral_diag	Section3/PhysicalTests/ConjugatedWeights.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedConjugated_form_eq	Section3/PhysicalTests/ConjugatedWeights.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.abs_form_sub_scaled_inner_le	Section3/PhysicalTests/ConjugatedWeights.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedConjugatedEnergy	Section3/PhysicalTests/ConjugatedWeights.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_enorm_velocitySlice_test_le	Section3/PhysicalTests/PlainPhysicalForm.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.continuous_collisionSliceIntegral	Section3/PhysicalTests/PlainPhysicalForm.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.continuous_plainPhysicalCollision_slot	Section3/PhysicalTests/PlainPhysicalForm.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_integerInverseMultiplier	Section3/PhysicalTests/RieszLift.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_scaledWeightCore_bounds	Section3/PhysicalTests/RieszLift.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedRieszLift_on_ball	Section3/PhysicalTests/RieszLift.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_cutoffAdjointComponent_le	Section3/PhysicalTests/ScaledCutoffAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaledCutoff_pairing_agreement_of_measurable	Section3/PhysicalTests/ScaledCutoffAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.scaledCutoff_pairing_agreement	Section3/PhysicalTests/ScaledCutoffAgreement.lean	AMUXY AA 2011, Phase 3
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedPhysicalTestLinear	Section3/PhysicalTests/ScaledTestAdjoint.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedRieszLiftLinear	Section3/PhysicalTests/TimeRieszLift.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hasDerivAt_fixedRiesz_timeSlice	Section3/PhysicalTests/TimeRieszLift.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.isTransportWeight_fixed	Section3/PhysicalTests/TransportAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedTransport_core	Section3/PhysicalTests/TransportAgreement.lean	AMUXY AA 2011, Phase 3 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedRiesz_transport_agreement	Section3/PhysicalTests/TransportAgreement.lean	AMUXY AA 2011, Phase 3
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedWeakSolution_physical	Section3/PhysicalTests/WeakEquation.lean	AMUXY AA 2011, Phase 3, checked physical weak equation
+theorem	KineticTheory.Boltzmann.AMUXY.AA.evolutionSegment_congr_ae	Section4/Continuation.lean	AMUXY AA 2011, Phase 4 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.isSegmentFamily_evolution	Section4/Continuation.lean	AMUXY AA 2011, Phase 4 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_globalFixedEvolution	Section4/Continuation.lean	AMUXY AA 2011, Phase 4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_globalWeak_of_localEnergyBound	Section4/Continuation.lean	AMUXY AA 2011, Phase 4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardEnergyCombination	Section4/EnergyCombination.lean	AMUXY AA 2011, Phase 4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardMacroCollisionMoment_le	Section4/MacroCollisionMoment.lean	AMUXY AA 2011, Phase 4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.measurable_spatialRep	Section4/SpatialEmbedding.lean	AMUXY AA 2011, Phase 4 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.sliceEnergy_le_spatialCore	Section4/SpatialEmbedding.lean	AMUXY AA 2011, Phase 4 private helper
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hard_spatialSliceEnergy_le	Section4/SpatialEmbedding.lean	AMUXY AA 2011, Phase 4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hard_spatialComponent_dissipation_le	Section4/SpatialEmbedding.lean	AMUXY AA 2011, Phase 4
+def	KineticTheory.Boltzmann.AMUXY.AA.HasHardIntegratedEnergyEstimate	Section4/IntegratedEnergy/IntegratedEstimate.lean	Small-data consequence of Proposition 4.1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.globalExistence_hard_of_integratedEnergy	Main.lean	AMUXY AA 2011, Theorem 1.1 conditional on Proposition 4.1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.continuous_physicalTensorCollision	Section4/Moments/CollisionTensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedZeroCollision_tensor	Section4/Moments/CollisionTensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedZeroLinearized_eq_plain	Section4/Moments/CollisionTensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.testedCollisionTransport_tensor	Section4/Moments/CollisionTensorTests.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.hardQuadraticMomentCLM	Section4/Moments/DifferentiatedSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardQuadraticMomentCLM_ae	Section4/Moments/DifferentiatedSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_enorm_hardQuadraticMomentCLM_self_le	Section4/Moments/DifferentiatedSource.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.hardQuadraticDualMomentCLM	Section4/Moments/DifferentiatedSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardQuadraticDualMomentCLM_ae	Section4/Moments/DifferentiatedSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_enorm_hardQuadraticDualMomentCLM_self_le	Section4/Moments/DifferentiatedSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.integral_hardSpatialMomentSource_zero	Section4/Moments/TimePrimitives.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardMoment_ae_primitive_of_velocityMomentTests	Section4/Moments/TimePrimitives.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardAe_eq_differentiatedMoment_primitive	Section4/Moments/TimePrimitives.lean	AMUXY AA 2011, §4
+structure	KineticTheory.Boltzmann.AMUXY.AA.HardSpatialMomentPrimitives	Section4/Moments/TimePrimitives.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardSpatialMomentPrimitives_of_velocityMomentTests	Section4/Moments/TimePrimitives.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_spatialVelocityL2_component_le	Section4/Moments/SpatialMomentBound.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardSpatialMomentComponent_le	Section4/Moments/SpatialMomentBound.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.hardSpatialMomentSource	Section4/Moments/SpatialSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.memLp_hardSpatialMomentSource	Section4/Moments/SpatialSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hasWeakLineDeriv_hardSpatialMomentSource	Section4/Moments/SpatialSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardVelocityMoment_le	Section4/Moments/VelocityMomentBound.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.inner_macroTensorLp_moment	Section4/Moments/SeparatedPrimitives.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.inner_tensorTransport_eq_flux	Section4/Moments/SeparatedPrimitives.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.ae_eq_moment_primitive_of_separated_tests	Section4/Moments/SeparatedPrimitives.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.HardSeparatedMomentTests	Section4/Moments/SeparatedPrimitives.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardSpatialMomentPrimitives_of_separatedTests	Section4/Moments/SeparatedPrimitives.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardSeparatedMomentTests_of_compactEquation	Section4/Moments/SeparatedPrimitives.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.hardMacroInteractionForcing	Section4/Moments/InteractionForcing.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardMacroInteractionForcing_sub_source	Section4/Moments/InteractionForcing.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_enorm_hardMacroInteractionForcing_le	Section4/Moments/InteractionForcing.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_plainCollisionGraph_tensor	Section4/Moments/TensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.tendsto_plainCollisionGraph_tensor	Section4/Moments/TensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.tendsto_tensorTest_transport	Section4/Moments/TensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.tensorEquation_of_graphLimits	Section4/Moments/TensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.testedTransport_tensor	Section4/Moments/TensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardMomentComponent	Section4/Moments/QuadraticSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardMomentDiagonal_le	Section4/Moments/QuadraticSource.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedSolution_momentPrimitives	Section4/Moments/SolutionMoments.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedLinearizedComponent_coercive	Section4/Energy/WeightedLinearized.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.HardSpatialMomentPrimitives.ae_eq_macroProfileCoefficient_primitive	Section4/Energy/MacroCoefficientTime.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.HardSpatialMomentPrimitives.ae_eq_weightedMacroComponent_primitive	Section4/Energy/MacroComponentPrimitive.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedLowerCollisionNorm	Section4/Energy/WeightedParticle.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.continuous_fixedLowerCollisionNorm	Section4/Energy/WeightedParticle.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedCore_plainComponent	Section4/Energy/WeightedParticle.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardParticleComponent_coercive	Section4/Energy/WeightedParticle.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedMixedComponent_le	Section4/Energy/WeightedMixed.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.weightedMacroComponent_test	Section4/Energy/MacroComponentTest.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardMicroscopicComponentEnergy_eq	Section4/Energy/MicroscopicComponentEnergy.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_phaseVelocityEnergy_le_sliceDissipation	Section4/Energy/HardCollisionNorm.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardPhaseL2_le_sliceDissipation	Section4/Energy/HardCollisionNorm.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardEnergyNorm_le_collisionNorm	Section4/Energy/HardCollisionNorm.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_plainWeightedL2	Section4/Energy/HardCollisionNorm.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedLinearizedDerivative_macro_eq_zero	Section4/Energy/MacroLinearized.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.spatialDerivativeComponentCore_eq	Section4/Energy/SpatialLinearized.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.restrictFixedDissipation_plainComponent_core	Section4/Energy/SpatialLinearized.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedSpatialDerivative_eq_plain	Section4/Energy/SpatialLinearized.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardMicroscopicCoercivity	Section4/Energy/SpatialLinearized.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.plainWeightedL2_norm_sq	Section4/Energy/VelocityRemainder.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedVelocityRemainder_absorb	Section4/Energy/VelocityRemainder.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.denseRange_plainCollisionCore	Section4/Tests/ComponentEnergy.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hardComponentEnergy_eq	Section4/Tests/ComponentEnergy.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedDerivativeCollisionCore	Section4/Tests/DerivativeCollision.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedDerivativeCollisionForm	Section4/Tests/DerivativeCollision.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedTransportCommutator	Section4/Tests/ComponentTransport.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedComponentPairing_eq	Section4/Tests/ComponentTransport.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedComponentTransport_eq	Section4/Tests/ComponentTransport.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedToPlain	Section4/Tests/DerivativeAgreement.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedToPlain_representative	Section4/Tests/DerivativeAgreement.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedDerivativeCollision_eq_physical	Section4/Tests/DerivativeAgreement.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.restrictFixedDissipation	Section4/Tests/ComponentEquation.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedSolution_componentTest	Section4/Tests/ComponentEquation.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedLinearizedDerivativeForm	Section4/Tests/DerivativeLinearized.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.linearizedPhysicalSlot	Section4/Tests/DerivativeLinearized.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedLinearizedDerivative_eq_physical	Section4/Tests/DerivativeLinearized.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedDerivativeSource_memLp	Section4/Tests/ComponentBalance.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedComponentEnergyBalance	Section4/Tests/ComponentBalance.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardIntegratedMacroscopicEstimate	Section4/Interaction/MacroscopicEstimate.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.ae_summed_scalarInteraction	Section4/Interaction/InteractionRowEstimates.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.ae_summed_momentumInteraction	Section4/Interaction/InteractionRowEstimates.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.memLp_hardMacroInteractionForcing	Section4/Interaction/ScalarInteraction.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.ae_integrated_scalarInteraction	Section4/Interaction/ScalarInteraction.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.ae_integrated_momentumInteraction	Section4/Interaction/MomentumInteraction.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardProjectedTrilinearMacro_le	Section4/Nonlinear/MacroTrilinear.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardWeightedTensorPairing_le	Section4/Nonlinear/TensorPairing.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.tendsto_fixedCore_macroExpansion	Section4/Nonlinear/MacroApproximation.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedNonlinearComponent_le	Section4/Nonlinear/ComponentBound.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.hardMacroVelocityPairFactor	Section4/Nonlinear/TensorDerivative.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardWeightedTensorDerivative_le	Section4/Nonlinear/TensorDerivative.lean	AMUXY AA 2011, §4
+structure	KineticTheory.Boltzmann.AMUXY.AA.FixedComponentForms	Section4/IntegratedEnergy/ComponentForms.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.nonempty_fixedComponentForms	Section4/IntegratedEnergy/ComponentForms.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.FixedComponentForms.source	Section4/IntegratedEnergy/ComponentForms.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.FixedComponentForms.source_memLp	Section4/IntegratedEnergy/ComponentForms.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.spatialInclusion	Section4/IntegratedEnergy/PhysicalBalances.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.spatialRestriction_component	Section4/IntegratedEnergy/PhysicalBalances.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.spatialRestriction_plainComponent	Section4/IntegratedEnergy/PhysicalBalances.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedTransportCommutator_of_velocityOrder_zero	Section4/IntegratedEnergy/PhysicalBalances.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.physicalSolution_energyIdentities	Section4/IntegratedEnergy/PhysicalBalances.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedSelectedDissipation	Section4/IntegratedEnergy/WeightedWork.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedNonlinearWork_le	Section4/IntegratedEnergy/WeightedWork.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedSelectedWork	Section4/IntegratedEnergy/WeightedWork.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedSelectedWork_eq	Section4/IntegratedEnergy/WeightedWork.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedSelectedWork_le	Section4/IntegratedEnergy/WeightedWork.lean	AMUXY AA 2011, §4
+def	KineticTheory.Boltzmann.AMUXY.AA.fixedEnergyEnvelope	Section4/IntegratedEnergy/SpatialWork.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedSpatialWork_le	Section4/IntegratedEnergy/SpatialWork.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_summedFixedWork_le	Section4/IntegratedEnergy/IntegratedWeights.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.sum_component_energy_eq	Section4/IntegratedEnergy/IntegratedWeights.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardIntegratedEnergy	Section4/IntegratedEnergy/IntegratedEstimate.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.hasHardIntegratedEnergyEstimate	Section4/IntegratedEnergy/IntegratedEstimate.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.physicalSolution_componentTest	Section4/Tests/PhysicalComponent.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.fixedZeroCollision_macro_eq_zero	Section4/Nonlinear/ConservationTest.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedNonlinearComponent_bounds	Section4/Nonlinear/ComponentBound.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.plainCollisionGraph_tensor_coordinates	Section4/Moments/TensorTests.lean	AMUXY AA 2011, §4
+theorem	KineticTheory.Boltzmann.AMUXY.AA.globalExistence_hard	Main.lean	AMUXY AA 2011, Theorem 1.1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardMacroMicroDissipation_le_envelope	Section4/IntegratedEnergy/IntegratedEstimate.lean	AMUXY AA 2011, Proposition 4.1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_hardIntegratedEnergyBound	Section4/IntegratedEnergy/IntegratedEstimate.lean	AMUXY AA 2011, Proposition 4.1
+theorem	KineticTheory.Boltzmann.AMUXY.AA.exists_fixedMicroCollisionNorm_sq_le	Section4/IntegratedEnergy/WeightedWork.lean	AMUXY AA 2011, Proposition 4.1

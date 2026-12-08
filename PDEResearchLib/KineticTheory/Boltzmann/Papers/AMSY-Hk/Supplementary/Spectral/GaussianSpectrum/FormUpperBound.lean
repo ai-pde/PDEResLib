@@ -216,7 +216,7 @@ theorem exists_collisionDifferenceEnergy_le_lintegral_fderiv (hd : 2 ≤ d) {K :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : Vel d → ℝ, ContDiff ℝ 1 g → (∀ v, ρ₀ < ‖v‖ → fderiv ℝ g v = 0) →
       collisionDifferenceEnergy K g ≤ D * ∫⁻ v, ENNReal.ofReal (‖fderiv ℝ g v‖ ^ 2) := by
   haveI : SFinite K.collisionMeasure := by
-    unfold CollisionKernel.collisionMeasure; set_option synthInstance.maxSize 512 in infer_instance
+    unfold CollisionKernel.collisionMeasure; infer_instance
   set Λ : Vel d → ℝ := fun w => √2 * ((ρ₀ + 1) * bracket w)
   have hΛ (w : Vel d) : 0 < Λ w := mul_pos (by positivity) (mul_pos (by linarith) (bracket_pos w))
   set A : Vel d → ℝ≥0∞ := fun w => ENNReal.ofReal (Λ w ^ (γ + 2 * s)) *

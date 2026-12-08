@@ -1,7 +1,40 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Energy.EnergySpace
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Dissipation.CollisionGraph
 
-/-! # The intersection of phase energy and non-isotropic dissipation -/
+/-! # The intersection of phase energy and non-isotropic dissipation
+
+The solutions of [AMUXY12] lie in an energy space `H` (for instance `H^N_ℓ(ℝ⁶)`) and have finite
+dissipation `∑_{α, β} ∫ |||W^{ℓ-|β|} ∂^α_β g(x, ·)|||² dx` (the space `B^N_ℓ` of Section 4). In the
+soft
+range the dissipation does not control the energy, so the solution space is the intersection
+`W = H ∩ {finite dissipation}`, normed by `‖u‖²_W = ‖u‖²_H + D(u)`. This file builds `W` as a real
+Hilbert space: the closed graph of the collision increment vectors of the weighted components
+inside `H × ∏_a L²(collision measure)`.
+
+## Main definitions
+
+* `phaseDissipation K u = ∑_a ∫ |||(weighted component a of u)(x, ·)|||² dx`, in `ℝ≥0∞`.
+* `phaseDissipationGraph K I weight`: the graph of the collision increments.
+* `PhaseDissipationSpace K I weight`: the Hilbert space `W`, with `toEnergy : W →L[ℝ] H`.
+
+## Main results
+
+* `isClosed_phaseDissipationGraph`, `PhaseDissipationSpace.instCompleteSpace`: completeness.
+* `PhaseDissipationSpace.toEnergy_injective`, `PhaseDissipationSpace.range_toEnergy`: `W` is
+  exactly the set of energy-space elements with finite dissipation.
+* `PhaseDissipationSpace.norm_sq`: `‖u‖²_W = ‖u‖²_H + D(u)`.
+
+## Implementation notes
+
+`PhaseDissipationSpace` is a one-field structure wrapping an element of the graph, with its
+algebraic, normed and inner product structures declared as named global instances.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory PDEResLib
 open scoped ENNReal
@@ -12,7 +45,8 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 variable {I : PhaseDerivativeSet 3 3} {weight : PhaseWeight 3 3} {K : CollisionKernel 3}
 
-/-- The extended sum of the squared non-isotropic energies of the weighted derivatives. -/
+/-- The extended sum of the squared non-isotropic energies of the weighted derivatives:
+`∑_a ∫ |||u_a(x, ·)|||² dx` over the weighted components `u_a` of `u`. -/
 def phaseDissipation (K : CollisionKernel 3) (u : PhaseSobolevSpace I weight) : ℝ≥0∞ :=
   ∑ a : PhaseDerivativeIndex I, sliceDissipation K (u.components a)
 
@@ -30,7 +64,7 @@ abbrev PhaseDissipationProduct (K : CollisionKernel 3) (I : PhaseDerivativeSet 3
     (weight : PhaseWeight 3 3) :=
   WithLp 2 (PhaseSobolevSpace I weight × PiLp 2 (fun _ : PhaseDerivativeIndex I => CollisionL2 K))
 
-/-- `phaseCollisionVector (r • f) y` equals `r • phaseCollisionVector f y`. -/
+/-- The collision increment vector is homogeneous. -/
 private theorem phaseCollisionVector_smul (r : ℝ) (f : Phase → ℝ) (y : PhaseCollision) :
     phaseCollisionVector (r • f) y = r • phaseCollisionVector f y := by
   apply WithLp.ofLp_injective
@@ -87,7 +121,8 @@ theorem isClosed_phaseDissipationGraph (K : CollisionKernel 3) (I : PhaseDerivat
   exact (isClosed_componentCollisionGraph K).preimage
     ((hC.comp hF).prodMk ((PiLp.continuous_apply 2 _ a).comp hS))
 
-/-- The phase dissipation space with its own real Hilbert structure. -/
+/-- The phase dissipation space with its own real Hilbert structure: the energy-space elements
+with finite dissipation, together with the collision increments of their weighted components. -/
 structure PhaseDissipationSpace (K : CollisionKernel 3) (I : PhaseDerivativeSet 3 3)
     (weight : PhaseWeight 3 3) where
   /-- The weighted graph data realizing the phase dissipation space. -/

@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 import PDEResearchLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
 
 /-!

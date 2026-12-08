@@ -330,7 +330,7 @@ theorem collisionDifferenceEnergyWith_gaussianMollify_le (J : CollisionKernel 3)
     congr 1
     ring
   haveI : SFinite J.collisionMeasure := by
-    unfold CollisionKernel.collisionMeasure; set_option synthInstance.maxSize 512 in infer_instance
+    unfold CollisionKernel.collisionMeasure; infer_instance
   refine (lintegral_mono hpt).trans ?_
   rw [lintegral_lintegral_swap hF.aemeasurable]
   refine lintegral_mono fun y => ?_

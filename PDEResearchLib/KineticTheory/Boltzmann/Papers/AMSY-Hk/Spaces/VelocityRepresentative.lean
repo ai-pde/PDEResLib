@@ -1,7 +1,7 @@
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
-import PDEResearchLib.Toolkit.MeasureTheory.LpComplexification
-import PDEResearchLib.KineticTheory.Basic
-import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.Real
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpComplexification
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
+import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.Conjugation
 
 /-! # The velocity representative of weighted order-zero distributions -/
 
@@ -27,14 +27,6 @@ theorem bracketWeight_mul_velocityRepresentative {w : ℝ} (u : H₀ w) (v : Vel
   have h := congrFun (bracketWeight_mul_bracketWeight (E := Vel 3) w (-w)) v
   simp only [Pi.mul_apply, add_neg_cancel, bracketWeight_zero] at h
   rw [velocityRepresentative, ← mul_assoc, h, one_mul]
-
-/-- The map `fun v => bracketWeight w v * velocityRepresentative u v` belongs to $L^2$ with
-respect to `volume`. -/
-theorem memLp_bracketWeight_velocityRepresentative {w : ℝ} (u : H₀ w) :
-    MemLp (fun v => bracketWeight w v *
-      velocityRepresentative u v) 2 volume := by
-  simp_rw [bracketWeight_mul_velocityRepresentative]
-  exact Lp.memLp _
 
 /-- Pairing the weighted distribution with a Schwartz test is integration of the
 velocity representative. -/
@@ -199,21 +191,6 @@ theorem memLp_velocity_profile {X : Type*} [MeasurableSpace X] {ν : Measure X}
   exact (J.norm_compLp_le u).trans
     ((mul_le_mul_of_nonneg_right (norm_weightedVelocityReal_le w) (norm_nonneg u)).trans_eq
       (one_mul _))
-
-/-- For a real phase field the squared velocity profile integrates to the
-square of the weighted phase norm. -/
-theorem integral_sq_velocity_profile_of_isReal {X : Type*} [MeasurableSpace X]
-    {ν : Measure X} {w : ℝ} (u : Lp (H₀ w) 2 ν)
-    (hu : ∀ᵐ x ∂ν, (u x).toDistribution.IsReal) :
-    let p (x : X) := (eLpNorm (fun v => bracket v ^ w * (velocityRepresentative (u x) v).re)
-      2 volume).toReal
-    (∫ x, p x ^ 2 ∂ν) = ‖u‖ ^ 2 := by
-  intro p
-  have h : (fun x => ‖u x‖) =ᵐ[ν] p := hu.mono fun x hx =>
-    (norm_weightedVelocityReal_of_isReal (u x) hx).symm.trans
-      (norm_weightedVelocityReal_eq w (u x))
-  rw [Lp.norm_def, ← L2Convergence.integral_norm_sq_eq_sq_toReal_eLpNorm_two (Lp.memLp u)]
-  exact integral_congr_ae (h.mono fun x hx => congrArg (· ^ (2 : ℕ)) hx.symm)
 
 /-- Equal order-zero distributions have the same velocity representative,
 even when they are realized with different velocity weights. -/

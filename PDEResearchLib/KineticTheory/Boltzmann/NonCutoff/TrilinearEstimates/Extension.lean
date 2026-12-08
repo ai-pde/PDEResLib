@@ -1,8 +1,8 @@
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.SharpUpperBound
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.SoftPotentials
-import PDEResearchLib.Toolkit.FunctionalAnalysis.TrilinearExtension
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Operators.TrilinearExtension
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.Real
-import PDEResearchLib.Toolkit.MeasureTheory.WeightedLpIntersection
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
 
 /-!
 # The weighted Sobolev extension of the sharp trilinear bound

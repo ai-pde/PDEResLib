@@ -2,7 +2,7 @@ import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Homogeneous
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Identification.IntegerOrder
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Density
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Basic
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
 /-!
 # Homogeneous Sobolev seminorms `‖u‖_{Ḣˢ}` on the Fourier side

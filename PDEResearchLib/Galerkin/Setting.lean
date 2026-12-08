@@ -1,4 +1,4 @@
-import PDEResearchLib.Toolkit.FunctionalAnalysis.GelfandTriple
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Duality.GelfandTriple
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.MeasureTheory.Function.L2Space
@@ -11,7 +11,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 Everything is abstract — no function spaces, no domains:
 
 * the Gelfand triple `V ⊂ H ⊂ V'` is the Toolkit's `PDEResLib.GelfandTriple V H`
-  (`Toolkit/FunctionalAnalysis/GelfandTriple.lean`: a continuous, injective embedding
+  (`Toolkit/FunctionalAnalysis/Duality/GelfandTriple.lean`: a continuous, injective embedding
   `ι : V →L[ℝ] H` with dense range, and `j : H →L[ℝ] V'`), here with `V` a real Hilbert space;
 * `Basis G`: a Galerkin basis `w : ℕ → V` with `(ι wₖ)` orthonormal in `H` and span dense in `V`;
   `approx d = Σₖ dₖ wₖ` and the `H`-projection coefficients `coeffH m h = (⟪h, ι wₖ⟫)ₖ<m`;

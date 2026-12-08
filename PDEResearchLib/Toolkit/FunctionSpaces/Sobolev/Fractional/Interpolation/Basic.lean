@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # Interpolation of Gagliardo seminorms on sets

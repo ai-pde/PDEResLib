@@ -4,6 +4,7 @@ Upper bounds for `⟨Q(g, h), f⟩`.
 
 | File | Result |
 |---|---|
+| `WeightedCollision` | He (2018), §2.3: velocity summation of the weighted trilinear estimates on the Schwartz core |
 | `SharpUpperBound` | He (2018), Theorem 1.1, on the real Schwartz core |
 | `Extension` | He (2018), Theorem 1.1, extended to the weighted Sobolev input spaces |
 | `SoftPotentials` | AMUXY, ARMA 2011, Proposition 2.9: unweighted bounds below He's threshold |
@@ -21,4 +22,10 @@ results:
 | `Assembly/` | comparable frequencies and summation (He, Lemma 2.3, (2.14)–(2.15)) |
 | `Calculations/` | dyadic sums and window calculations used by the assembly |
 
-Arguments used by one paper only are in `Boltzmann/Papers/`.
+`GaussianLocalization/` contains the kernel-independent Gaussian and
+kinetic estimates used in the perturbative bounds. It includes Gaussian
+redistribution, square-integral bounds for localized collision differences,
+regularized kinetic powers and the local Hardy estimate for the singular
+kinetic factor.
+
+Arguments used by one paper only are in `Equations/Boltzmann/Papers/`.

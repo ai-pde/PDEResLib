@@ -2,12 +2,35 @@ import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.D
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.ExpandingCutoff
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.WeightMultipliers
 
-/-! # Cutoff approximation of a weighted weak derivative family -/
+/-! # Cutoff approximation of a weighted weak derivative family
+
+The first step of the density argument for the energy-dissipation spaces of [AMUXY12] is a
+truncation: an element given by its weak derivatives `D a = ∂^a g` is multiplied by the expanding
+cutoff `χ_n(z) = χ(z/(n+1))`. The derivatives of `χ_n g` are given by the Leibniz expansion
+`∂^a(χ_n g) = ∑_{b ≤ a} C(a, b) ∂^b χ_n ∂^{a-b} g`, and every correction term
+`(∂^b χ_n - δ_{b0}) ∂^{a-b} g`, with weight `⟨v⟩^{p(a)}`, tends to zero in the component norm. This
+uses
+that the weights are antitone (`p(a) ≤ p(a - b)`) and the multiplier estimates of `ComponentNorm`.
+
+## Main results
+
+* `IsPowerLawNonCutoff.cutoff_phaseDerivatives`: in the soft range and for antitone `p`, the
+  truncated families are weak derivative families with compact support, and each weighted
+  component converges in the component norm.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib
 open scoped ContDiff ENNReal NNReal Topology
 
 noncomputable section
+
+open KineticTheory.Boltzmann.NonCutoff (IsPowerLawNonCutoff)
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
@@ -16,8 +39,8 @@ local notation "A" => PhaseMultiIndex 3 3
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
-/-- The correction multipliers are uniformly Lipschitz in velocity and converge pointwise to zero.
--/
+/-- The multipliers `r (∂^a χ_n - δ_{a0}) ⟨v⟩^p`, `p ≤ 0`, are bounded and uniformly Lipschitz in
+`v`, and tend to zero pointwise. -/
 private theorem correctionMultiplier_bounds (a : A) {p : ℝ} (hp : p ≤ 0) (r : ℝ) :
     let q := fun n (z : Phase) => r * phaseCutoffCorrection n a z * bracket z.2 ^ p
     ∃ B L : ℝ≥0, (∀ n, Measurable (q n)) ∧ (∀ n z, |q n z| ≤ B) ∧
@@ -69,9 +92,11 @@ private theorem correctionMultiplier_bounds (a : A) {p : ℝ} (hp : p ≤ 0) (r 
       ((tendsto_phaseCutoffCorrection a z).const_mul r).mul_const (qV z.2)
 
 /-- One expanding cutoff approximates all the weighted components of the phase
-derivative graph in both ordinary and non-isotropic energy. -/
-theorem JFAKernel.cutoff_phaseDerivatives {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ)
+derivative graph in both ordinary and non-isotropic energy: with `F n = ∂(χ_n D)` the Leibniz
+expansion, `‖⟨v⟩^{p(a)} (F n a - D a)‖ → 0` in the component norm for every graph index `a`. -/
+theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.cutoff_phaseDerivatives
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ)
     {I : PhaseDerivativeSet 3 3} {p : A → ℝ} (hp : Antitone p)
     {D : A → Phase → ℝ} (hD : HasPhaseWeakDerivatives I D) (hm : ∀ a, Measurable (D a))
     (hfin : ∀ a ∈ I.indices, phaseComponentNorm K (fun z => bracket z.2 ^ p a * D a z) ≠ ⊤) :

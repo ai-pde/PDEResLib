@@ -1,7 +1,7 @@
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # The centred maximal function on a finite-dimensional normed space

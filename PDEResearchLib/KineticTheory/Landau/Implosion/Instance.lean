@@ -39,7 +39,7 @@ number, see `Statement.lean`) with
 | `trilinear` | Guo, Thm. 3 / BCGJVY Lemma 5.4 at `µ` | hypothesis `LandauTrilinear γ` |
 
 The coercivity and trilinear hypotheses are to be discharged by the generic files
-`KineticTheory/Landau/{Coercivity,Trilinear}.lean` (being written; not imported here).
+`KineticTheory/Equations/Landau/{Coercivity,Trilinear}.lean` (being written; not imported here).
 
 `kappa2`, `landauDissNormSq`, `landauDissNormSq_smul`, `landauDiss_integrand_ge` are defined in
 `CollisionEnergy/LocalMaxwellian.lean` (upstream of this file, which imports the Schwartz-level

@@ -47,7 +47,7 @@ T3: P1 triple norm (300), P2 JFA §2 incl. Carleman (3,200), P3 (750; fractional
 P6 (700), P7 (200).
 Total 12.6k bottom-up → 18.9–23.9k calibrated. Optional ~2k.
 Batches (after foundation): M1–M2; M3–M7; M8 (T1); N (T2); P1–P2; P3–P4 (G2); P5–P7 (G1).
-Placement: KineticTheory/Boltzmann/NonCutoff/Trilinear/; M1/M2 in Toolkit/FunctionSpaces/Sobolev/Bessel/.
+Placement: KineticTheory/Equations/Boltzmann/NonCutoff/Trilinear/; M1/M2 in Toolkit/FunctionSpaces/Sobolev/Bessel/.
 
 ## Draft definitions
 IsAngularUpperBound K s; IsSmoothKineticOfOrder K γ; IsPowerKinetic K γ; velWeight, weightedL1Norm,

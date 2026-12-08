@@ -1,4 +1,4 @@
-import PDEResearchLib.Toolkit.FunctionalAnalysis.GelfandTriple
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Duality.GelfandTriple
 import PDEResearchLib.Toolkit.FunctionSpaces.TimeDependent.Basic
 import Mathlib.MeasureTheory.Function.L2Space
 

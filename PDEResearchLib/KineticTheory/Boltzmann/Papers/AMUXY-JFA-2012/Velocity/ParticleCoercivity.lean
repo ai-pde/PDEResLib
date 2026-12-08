@@ -24,10 +24,14 @@ local notation "M" => stdMaxwellian 3
 /-- The square root of the standard Maxwellian. -/
 local notation "q" => fun v : V => Real.sqrt (M v)
 
-/-- The cutoff Maxwellian difference energy is controlled by the particle Dirichlet form and a
-weighted velocity energy. -/
+/-- The pre- and post-collisional square terms satisfy the particle-form inequality. -/
+private theorem particleSquare_difference_le {m n v w : ℝ} (hm : 0 ≤ m) (hn : 0 ≤ n) :
+    v ^ 2 * (n - m) ^ 2 + w ^ 2 * (m - n) ^ 2 ≤
+      2 * (n * w - m * v) ^ 2 + ((n ^ 2 - m ^ 2) * v ^ 2 + (m ^ 2 - n ^ 2) * w ^ 2) := by
+  nlinarith only [mul_nonneg (mul_nonneg hm hn) (sq_nonneg (v - w))]
+
 private theorem cutoff_maxwellianDifferenceEnergy_le
-    {K : CollisionKernel 3} {s γ ε : ℝ} (hK : JFAKernel K s γ) (hk : Measurable K.kin)
+    {K : CollisionKernel 3} {s γ ε : ℝ} (hK : IsPowerLawNonCutoff K s γ) (hk : Measurable K.kin)
     (hε : 0 < ε) {g : V → ℝ} (hg : Measurable g) (hW : weightedVelocityEnergy γ g ≠ ⊤)
     {D : ℝ≥0∞} (hc : ‖∫ x : Z, (M (postVel x.1.1 x.1.2 x.2) - M x.1.1) * g x.1.2 ^ 2
         ∂(K.angularTruncation ε).collisionMeasure‖ₑ ≤ D * weightedVelocityEnergy γ g) :
@@ -85,16 +89,10 @@ private theorem cutoff_maxwellianDifferenceEnergy_le
   have hBs := (integrable_comp_collisionPair_iff J hk hb hBm.stronglyMeasurable).mp hB
   have hCs := (integrable_comp_collisionPair_iff J hk hb hCm.stronglyMeasurable).mp hC
   have hpt (p : P) : B p + B p.swap ≤ 2 * A p + (C p + C p.swap) := by
-    have hn := mul_nonneg (mul_nonneg (Real.sqrt_nonneg (M p.1.1))
-      (Real.sqrt_nonneg (M p.2.1))) (sq_nonneg (g p.1.2 - g p.2.2))
-    dsimp only [A, B, C, Prod.fst_swap, Prod.snd_swap]
-    have hform : (M p.2.1 - M p.1.1) * g p.1.2 ^ 2 +
-        (M p.1.1 - M p.2.1) * g p.2.2 ^ 2 =
-        (q p.2.1 ^ 2 - q p.1.1 ^ 2) * g p.1.2 ^ 2 +
-          (q p.1.1 ^ 2 - q p.2.1 ^ 2) * g p.2.2 ^ 2 := by
-      simp only [hq₂]
-    rw [hform]
-    nlinarith only [hn]
+    have ht := particleSquare_difference_le (v := g p.1.2) (w := g p.2.2)
+      (Real.sqrt_nonneg (M p.1.1)) (Real.sqrt_nonneg (M p.2.1))
+    rw [hq₂, hq₂] at ht
+    exact ht
   have hI := integral_mono (hB.add hBs) ((hA.const_mul 2).add (hC.add hCs))
     (fun x => hpt (collisionPair x))
   change (∫ x, B (collisionPair x) + B (collisionPair x).swap ∂J.collisionMeasure) ≤
@@ -130,8 +128,9 @@ private theorem cutoff_maxwellianDifferenceEnergy_le
 
 /-- Proposition 2.16 with the paper's lower-order weight, together with the
 linearized-to-particle comparison in Lemma 2.14. -/
-theorem JFAKernel.exists_particle_energy_comparisons
-    {K : CollisionKernel 3} {s γ : ℝ} (hK : JFAKernel K s γ) :
+theorem
+    _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.exists_particle_energy_comparisons
+    {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) :
     ∃ C : ℝ≥0∞, 0 < C ∧ C ≠ ⊤ ∧ ∀ {g : V → ℝ}, Measurable g →
       linearizedDirichletForm K g ≤ 2 * particleDirichletForm K g ∧
       particleDirichletForm K g ≤ nonIsotropicEnergy K g ∧

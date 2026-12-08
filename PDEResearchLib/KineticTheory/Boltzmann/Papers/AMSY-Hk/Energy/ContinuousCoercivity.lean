@@ -2,9 +2,10 @@ import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spaces.Velocity
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Coercivity.WeightedRegular
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.AppendixB
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».UpperBounds.CommutatorEnergy
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Coercivity.WeightedSobolev
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».UpperBounds.SpatialCollisionExtension
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.Kernel
 
 /-! # The diagonal estimate on the continuous collision form -/
 
@@ -136,7 +137,6 @@ theorem exists_nonneg_schwartz_order_zero_sub_lt {w ε : ℝ} (hε : 0 < ε)
     simp only [Complex.norm_real]
   rwa [hn]
 
-set_option maxHeartbeats 1200000 in
 /-- The admissible backgrounds for the continuous diagonal estimate are
 approximated by taking nonnegative Schwartz approximants to the full
 density and subtracting the Maxwellian. -/
@@ -304,13 +304,8 @@ private theorem ae_weighted_schwartz_toL2 {s w k : ℝ} (hs : 0 ≤ s) (f : S) :
 
 /-- The angular loss coefficient on the Schwartz core of (3.14). -/
 theorem exists_weak_weighted_self_coercive_on_schwartz_quantitative
-    {K : CollisionKernel 3} {s γ k a c C : ℝ} {B : ℝ≥0}
-    (hK : HasAngularTailBound K s B) (hs₀ : 0 < s) (hs : s < 1)
-    (hfwd : IsForwardSupported K) (hk : Measurable K.kin)
-    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (ha : a ∈ Ioc 0 (Real.pi / 2)) (hc : 0 < c) (hC : 0 < C)
-    (hang : ∀ θ ∈ Ioc 0 a, c * θ ^ (-2 - 2 * s) ≤ K.ang (Real.cos θ) ∧
-      K.ang (Real.cos θ) ≤ C * θ ^ (-2 - 2 * s))
+    {K : CollisionKernel 3} {s γ k : ℝ}
+    (hK : AMSYKernel K s γ)
     (hw : 9 / 2 + γ / 2 + 2 * s < k) :
     ∃ δ α β D : ℝ, 0 < δ ∧ 0 < α ∧ 0 < β ∧ 0 < D ∧ α = angularCosineLoss K 2 / 16 ∧
       ∀ g f : S, (∀ v, 0 ≤ stdMaxwellian 3 v + g v) → n[3 + γ + 2 * s,1,g] ≤ δ →
@@ -320,11 +315,11 @@ theorem exists_weak_weighted_self_coercive_on_schwartz_quantitative
             α * n[k + γ / 2,2,f] ^ 2 + β * ‖H₀‖ ^ 2 ≤
           (partnerAngularMoment K γ k).toReal * n[γ,1,f] * n[k + γ / 2,2,g] * n[k + γ / 2,2,f] +
           D * (n[k,2,f] ^ 2 + n[1 + γ,1,f] * n[k,2,g] * n[k,2,f]) := by
+  obtain ⟨⟨_, hKt⟩, hfwd, hk, hkin, hs₀, hs, hγ, hγ₁, ⟨_, _, _, ha, hc, hC, hang⟩⟩ := id hK
   obtain ⟨δ, α, β, D, hδ, hδ₁, hα, hβ, hD, hαeq, hbound⟩ :=
-    exists_extendedWeightedSelfCollision_coercive_quantitative hK hs₀ hs hfwd hk hkin hγ hγ₁
-      ha hc hC hang hw
+    exists_extendedWeightedSelfCollision_coercive_quantitative hK hw
   obtain ⟨_, _, δ₁, _, _, hδ₁pos, hco⟩ :=
-    exists_weakCollision_add_sobolev_and_difference_le_weighted_sq hK hs₀ hs hfwd hk hkin
+    exists_weakCollision_add_sobolev_and_difference_le_weighted_sq hKt hs₀ hs hfwd hk hkin
       hγ.le hγ₁ ha hc hC hang
   let δ₂ := min δ (min δ₁ 1)
   have hδ₂ne : δ₂ ≠ ⊤ :=
@@ -361,21 +356,14 @@ theorem exists_weak_weighted_self_coercive_on_schwartz_quantitative
     (weightedSchwartz_eLpNorm_ne_top _ _ f) (ae_of_all _ hF)
     H₀ (ae_weighted_schwartz_toL2 hs₀.le f)
   rw [← funext hΦ, extendedWeightedSelfCollision_eq_weakCollision_on_schwartz
-    hK hfwd hk hkin hγ hγ₁ hs₀.le hs (by linarith) F f hF₀ hFin, EReal.coe_le_coe_iff] at ht
+    hKt hfwd hk hkin hγ hγ₁ hs₀.le hs (by linarith) F f hF₀ hFin, EReal.coe_le_coe_iff] at ht
   rw [funext hΦ] at ht
   linarith only [ht]
 
-set_option maxHeartbeats 1800000 in
-/-- The collision form yields a continuous weighted estimate with coercive diagonal terms and an
-error controlled by the partner angular moment. -/
+set_option maxHeartbeats 450000 in
 private theorem exists_continuous_collision_coercive_of_form
-    {K : CollisionKernel 3} {t s γ k a c C : ℝ}
-    {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
-    (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (ha : a ∈ Ioc 0 (Real.pi / 2)) (hc : 0 < c) (hC : 0 < C)
-    (hang : ∀ θ ∈ Ioc 0 a, c * θ ^ (-2 - 2 * s) ≤ K.ang (Real.cos θ) ∧
-      K.ang (Real.cos θ) ≤ C * θ ^ (-2 - 2 * s))
+    {K : CollisionKernel 3} {t s γ k : ℝ}
+    (hK : AMSYKernel K s γ)
     (hw : 3 / 2 + max (4 + γ) (3 + γ + 2 * s) < k)
     (Q : Hᵣ t (k + γ / 2) →L[ℝ] Hᵣ s (k + γ / 2 + 2 * s) →L[ℝ]
       Hᵣ s (k + γ / 2) →L[ℝ] ℂ)
@@ -384,11 +372,11 @@ private theorem exists_continuous_collision_coercive_of_form
     let d := k + γ / 2
     let e := d + 2 * s
     let Y : H s e 2 →L[ℂ] H 0 k 2 :=
-      spatialCollisionWeakInclusion hs₀.le (by dsimp [e, d]; linarith)
+      spatialCollisionWeakInclusion hK.s_pos.le (by dsimp [e, d]; linarith [hK.s_pos, hK.γ_pos])
     let Z : H s e 2 →L[ℂ] H 0 d 2 :=
-      spatialCollisionWeakInclusion hs₀.le (by dsimp [e]; linarith)
+      spatialCollisionWeakInclusion hK.s_pos.le (by dsimp [e]; linarith [hK.s_pos, hK.γ_pos])
     let D : H s e 2 →L[ℂ] H s d 2 :=
-      spatialCollisionWeakInclusion le_rfl (by dsimp [e]; linarith)
+      spatialCollisionWeakInclusion le_rfl (by dsimp [e]; linarith [hK.s_pos, hK.γ_pos])
     let hDreal (f : Hᵣ s e) : (D f).toDistribution.IsReal := by
       rw [toDistribution_spatialCollisionWeakInclusion]
       exact f.property
@@ -401,13 +389,13 @@ private theorem exists_continuous_collision_coercive_of_form
           (Q (M + g : Hᵣ t d) f ⟨D f, hDreal f⟩).re + α * ‖Z f‖ ^ 2 + β * ‖D f‖ ^ 2 ≤
             (partnerAngularMoment K γ k).toReal * L * M₁ * ‖Y f‖ * ‖Z f‖ +
               A * (1 + L * M₀) * ‖Y f‖ ^ 2 := by
+  obtain ⟨⟨_, _⟩, _, _, _, _, _, _, _, ⟨a, _, _, _, _, _, _⟩⟩ := id hK
   intro d e Y Z D hDreal M
   have hk' : 9 / 2 + γ / 2 + 2 * s < k := by
     linarith [le_max_right (4 + γ) (3 + γ + 2 * s)]
   have hk'' : 5 / 2 + γ < k := by linarith [le_max_left (4 + γ) (3 + γ + 2 * s)]
   obtain ⟨δ, α, β, A, hδ, hα, hβ, hA, hαeq, hcore⟩ :=
-    exists_weak_weighted_self_coercive_on_schwartz_quantitative hK hs₀ hs hfwd hk hkin hγ hγ₁
-      ha hc hC hang hk'
+    exists_weak_weighted_self_coercive_on_schwartz_quantitative hK hk'
   obtain ⟨L, hL, hmom⟩ := exists_core_moment_bound hk''
   refine ⟨δ, α, β, A, L, hδ, hα, hβ, hA, hL, hαeq, ?_⟩
   intro M₀ M₁ g f hg
@@ -480,22 +468,17 @@ private theorem exists_continuous_collision_coercive_of_form
 /-- The diagonal bound (3.14) on the continuous forms used in (7.10).
 The two background norms are bounded by `M₀` and `M₁`. The admissible
 backgrounds are obtained by closing the corresponding Schwartz class. -/
-theorem exists_continuous_collision_coercive {K : CollisionKernel 3} {s γ k a c C : ℝ}
-    {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
-    (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (ha : a ∈ Ioc 0 (Real.pi / 2)) (hc : 0 < c) (hC : 0 < C)
-    (hang : ∀ θ ∈ Ioc 0 a, c * θ ^ (-2 - 2 * s) ≤ K.ang (Real.cos θ) ∧
-      K.ang (Real.cos θ) ≤ C * θ ^ (-2 - 2 * s))
+theorem exists_continuous_collision_coercive {K : CollisionKernel 3} {s γ k : ℝ}
+    (hK : AMSYKernel K s γ)
     (hw : 3 / 2 + max (4 + γ) (3 + γ + 2 * s) < k) :
     let d := k + γ / 2
     let e := d + 2 * s
     let Y : H s e 2 →L[ℂ] H 0 k 2 :=
-      spatialCollisionWeakInclusion hs₀.le (by dsimp [e, d]; linarith)
+      spatialCollisionWeakInclusion hK.s_pos.le (by dsimp [e, d]; linarith [hK.s_pos, hK.γ_pos])
     let Z : H s e 2 →L[ℂ] H 0 d 2 :=
-      spatialCollisionWeakInclusion hs₀.le (by dsimp [e]; linarith)
+      spatialCollisionWeakInclusion hK.s_pos.le (by dsimp [e]; linarith [hK.s_pos, hK.γ_pos])
     let D : H s e 2 →L[ℂ] H s d 2 :=
-      spatialCollisionWeakInclusion le_rfl (by dsimp [e]; linarith)
+      spatialCollisionWeakInclusion le_rfl (by dsimp [e]; linarith [hK.s_pos, hK.γ_pos])
     let M := J s d (stdMaxwellianPowerRealSchwartz 3 1 one_pos)
     ∃ δ α β A L : ℝ, 0 < δ ∧ 0 < α ∧ 0 < β ∧ 0 < A ∧ 0 ≤ L ∧
       ∃ Q : H s d 2 →L[ℝ] H s e 2 →L[ℝ] H s d 2 →L[ℝ] ℂ,
@@ -507,13 +490,14 @@ theorem exists_continuous_collision_coercive {K : CollisionKernel 3} {s γ k a c
           (Q (M + g : Hᵣ s d) f (D f)).re + α * ‖Z f‖ ^ 2 + β * ‖D f‖ ^ 2 ≤
             (partnerAngularMoment K γ k).toReal * L * M₁ * ‖Y f‖ * ‖Z f‖ +
               A * (1 + L * M₀) * ‖Y f‖ ^ 2 := by
+  obtain ⟨⟨_, hKt⟩, hfwd, hk, hkin, hs₀, hs, hγ, hγ₁, ⟨_, _, _, _, _, _, _⟩⟩ := id hK
   intro d e Y Z D M
   obtain ⟨_, _, Q, _, hQ⟩ :=
-    exists_weightedCollisionFourierTest_extension hK hfwd hk hkin hs₀ hs hγ hγ₁ hw
+    exists_weightedCollisionFourierTest_extension hKt hfwd hk hkin hs₀ hs hγ hγ₁ hw
   have hreal (F f h : S) : Q (J s d F) (J s e f) (J s d h) =
       weakCollision K F f (cS (weightedSchwartzCLM k (weightedSchwartzCLM k h))) :=
     (hQ (cS F) (cS f) (cS h)).trans
-      (weightedCollisionFourierTest_ofReal hK hfwd hs₀ hs hγ
+      (weightedCollisionFourierTest_ofReal hKt hfwd hs₀ hs hγ
         (by linarith [le_max_left (4 + γ) (3 + γ + 2 * s)]) hkin F f h)
   let T : (H s d 2 →L[ℝ] ℂ) →L[ℝ] Hᵣ s d →L[ℝ] ℂ :=
     (ContinuousLinearMap.compL ℝ (Hᵣ s d) (H s d 2) ℂ).flip (Submodule.subtypeL (Hᵣ s d))
@@ -524,7 +508,7 @@ theorem exists_continuous_collision_coercive {K : CollisionKernel 3} {s γ k a c
     (Hᵣ s d →L[ℝ] ℂ) T).comp P).comp
     (Q.comp (Submodule.subtypeL (Hᵣ s d)))
   obtain ⟨δ, α, β, A, L, hδ, hα, hβ, hA, hL, _, hb⟩ :=
-    exists_continuous_collision_coercive_of_form hK hfwd hk hkin hs₀ hs hγ hγ₁ ha hc hC hang hw
+    exists_continuous_collision_coercive_of_form hK hw
       R hreal
   exact ⟨δ, α, β, A, L, hδ, hα, hβ, hA, hL, Q, hreal, hb⟩
 
@@ -532,17 +516,17 @@ theorem exists_continuous_collision_coercive {K : CollisionKernel 3} {s γ k a c
 frozen backgrounds at the velocity orders used in (7.10). -/
 structure WeightedL2DiagonalCoercivity (K : CollisionKernel 3) (s γ k : ℝ)
     (hs : 0 ≤ s) (hγ : 0 ≤ γ) where
-  /-- The continuous real weighted collision form whose diagonal is estimated. -/
+  /-- The continuous real collision form on the velocity spaces of (7.10). -/
   Q : RealWeightedCollisionForm K s γ k
-  /-- The admissible smallness threshold for the frozen background. -/
+  /-- The smallness threshold for the weighted `L¹` norm of the background. -/
   δ : ℝ
-  /-- The coercivity coefficient of the velocity norm. -/
+  /-- The coefficient of the weighted `L²` velocity term. -/
   α : ℝ
-  /-- The coercivity coefficient of the fractional dissipation. -/
+  /-- The coefficient of the fractional (`Hˢ`) term. -/
   β : ℝ
-  /-- The constant multiplying the lower-order error. -/
+  /-- The constant of the lower-order error term. -/
   A : ℝ
-  /-- The coefficient of the partner moment in the error estimate. -/
+  /-- The constant multiplying the background moments in the error terms. -/
   L : ℝ
   /-- `δ` is positive. -/
   smallness_pos : 0 < δ
@@ -581,19 +565,15 @@ structure WeightedL2DiagonalCoercivity (K : CollisionKernel 3) (s γ k : ℝ)
 /-- The continuous form of (3.14) on the weighted Lebesgue background
 domain and the viscous test domain. Positivity is preserved by the
 velocity truncation and mollification of the full density. -/
-theorem exists_continuous_collision_coercive_weightedL2 {K : CollisionKernel 3} {s γ k a c C : ℝ}
-    {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
-    (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (ha : a ∈ Ioc 0 (Real.pi / 2)) (hc : 0 < c) (hC : 0 < C)
-    (hang : ∀ θ ∈ Ioc 0 a, c * θ ^ (-2 - 2 * s) ≤ K.ang (Real.cos θ) ∧
-      K.ang (Real.cos θ) ≤ C * θ ^ (-2 - 2 * s))
+theorem exists_continuous_collision_coercive_weightedL2 {K : CollisionKernel 3} {s γ k : ℝ}
+    (hK : AMSYKernel K s γ)
     (hw : 3 / 2 + max (4 + γ) (3 + γ + 2 * s) < k) :
-    Nonempty (WeightedL2DiagonalCoercivity K s γ k hs₀.le hγ.le) := by
+    Nonempty (WeightedL2DiagonalCoercivity K s γ k hK.s_pos.le hK.γ_pos.le) := by
+  obtain ⟨⟨_, hKt⟩, hfwd, hk, hkin, hs₀, hs, hγ, hγ₁, ⟨_, _, _, _, _, _, _⟩⟩ := id hK
   obtain ⟨Q⟩ := exists_weightedCollision_real_weightedL2_extension
-    hK hfwd hk hkin hs₀ hs hγ hγ₁ hw
+    hKt hfwd hk hkin hs₀ hs hγ hγ₁ hw
   obtain ⟨δ, α, β, A, L, hδ, hα, hβ, hA, hL, hαeq, hb⟩ :=
-    exists_continuous_collision_coercive_of_form hK hfwd hk hkin hs₀ hs hγ hγ₁ ha hc hC hang hw
+    exists_continuous_collision_coercive_of_form hK hw
       Q.pairing Q.agrees
   exact ⟨⟨Q, δ, α, β, A, L, hδ, hα, hαeq, hβ, hA, hL, hb⟩⟩
 

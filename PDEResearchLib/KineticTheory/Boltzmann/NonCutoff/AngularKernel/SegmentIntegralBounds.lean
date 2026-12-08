@@ -1,7 +1,7 @@
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.SegmentMoments
 import PDEResearchLib.KineticTheory.Boltzmann.CollisionGeometry.SegmentGeometry
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
 /-!
 # Weighted velocity integrals at points on the collision segment

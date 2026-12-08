@@ -1,0 +1,15 @@
+import PDEResLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Existence.LocalTheorem
+import PDEResLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Existence.GlobalFramework
+open KineticTheory.Boltzmann.AMSY
+#check @localWellPosedness
+#check @globalStabilityDecay
+#print AMSYKernel
+#print LocalWellPosedness
+#print GlobalStabilityDecay
+#print IsLocalSolution
+#print IsWeakSolution
+#print HasVelocityDissipation
+#print PhaseSobolev.HasZeroHydroMoments
+#print PhaseSobolev.HasNonnegativeDensity
+#print axioms localWellPosedness
+#print axioms globalStabilityDecay

@@ -1,4 +1,8 @@
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Velocity.WeightTransfer
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.MaxwellKernel
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightTransfer
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.FormApproximation
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Velocity.Comparisons
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Dissipation.CollisionGraph
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.Maxwellian.MaxwellianBackground
 
 /-! # The Maxwell-molecule background estimate on its velocity form domain -/
@@ -15,17 +19,10 @@ open NonCutoff
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
 
-/-- A Maxwell kinetic factor with the same angular profile as the input kernel. -/
-theorem JFAKernel.regularized_zero {K : CollisionKernel 3} {s γ : ℝ} (hK : JFAKernel K s γ) :
-    JFAKernel (K.regularizedPower 0) s 0 :=
-  ⟨hK.s_pos, hK.s_lt_one, by norm_num, hK.forward_supported, hK.measurable_angular,
-    hK.angular_mass_finite, fun r _ => by simp [CollisionKernel.regularizedPower],
-    hK.grazing_asymptotic⟩
-
 /-- Corollary 2.18 on the finite-energy domain, with a measurable background
 of finite weighted velocity norm. -/
-theorem JFAKernel.exists_background_energy_le
-    {K : CollisionKernel 3} {s : ℝ} (hK : JFAKernel K s 0) :
+theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.exists_background_energy_le
+    {K : CollisionKernel 3} {s : ℝ} (hK : IsPowerLawNonCutoff K s 0) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {f g : V → ℝ}, Measurable f → Measurable g →
       weightedVelocityEnergy (2 * s) f ≠ ⊤ → nonIsotropicEnergy K g ≠ ⊤ →
       collisionDifferenceEnergyWith K (fun v => f v ^ 2) g ≤

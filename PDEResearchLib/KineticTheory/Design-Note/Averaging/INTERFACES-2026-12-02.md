@@ -16,7 +16,7 @@ weaker). Runs after the statement-preserving cleanup (Toolkit extraction, heartb
 
 ## (b) Shared time-space type
 - `TimeSpace d := EuclideanSpace ℝ (Option (Fin d))` (time = `none`) moves from
-  `AveragingLemma/TensorTransport` to a new shared file `KineticTheory/TimeSpace.lean` (not into
+  `AveragingLemma/TensorTransport` to a new shared file `KineticTheory/Foundations/TimeSpace.lean` (not into
   `PhaseSpace.lean`: almost all of KineticTheory imports `PhaseSpace`, so editing it would rebuild
   everything), with `spatialWaveVector` kept in `AveragingLemma` (Fourier-side, Bouchut-specific).
 - Add to `TimeSpace.lean` the identification with the library's `ℝ × Vel d`: a linear isometry

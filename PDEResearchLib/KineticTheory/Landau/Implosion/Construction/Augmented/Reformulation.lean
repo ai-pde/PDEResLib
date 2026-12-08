@@ -5,7 +5,7 @@ import PDEResearchLib.KineticTheory.Implosion.Bootstrap.Prop95.EtaBar.BarMacro
 /-!
 # Construction (BCGJVY §10.1): the reformulation (10.1) ⇒ (9.39), auxiliary results
 
-Part of `KineticTheory/Landau/Implosion/Construction.lean`, upstream of `Solution.lean`.
+Part of `KineticTheory/Equations/Landau/Implosion/Construction.lean`, upstream of `Solution.lean`.
 Ingredients of `isSystemOn_of_augmented`: a solution `F̃` of (10.1) with `g = 1` is, on `[0, T']`,
 the restriction of a rotation-invariant regular family `G` (persistence clause of `LWPHolds`,
 `rf_exists_family`), and `W₁ = F_E(G) − A₂(Ŵ₁)`, `F̃_m = P_m G` solve (9.39).

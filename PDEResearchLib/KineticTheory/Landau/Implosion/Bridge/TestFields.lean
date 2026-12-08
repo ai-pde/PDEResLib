@@ -6,7 +6,7 @@ import PDEResearchLib.KineticTheory.Landau.Implosion.Construction.Background
 /-!
 # The bridge to part B: standard data and part B's estimates on test fields
 
-Part of `KineticTheory/Landau/Implosion/Bridge.lean`. Section 4: the standard weight, data and
+Part of `KineticTheory/Equations/Landau/Implosion/Bridge.lean`. Section 4: the standard weight, data and
 parameters (`stdWt`, `stdData`, `stdK`, `stdEtaLow`, `stdParams`); section 4b: part B's
 estimates on real radial test fields (admissible operators for the density argument, the compact
 part, localized `L²` mass, (9.8), (4.18) and (4.5c) on test fields).

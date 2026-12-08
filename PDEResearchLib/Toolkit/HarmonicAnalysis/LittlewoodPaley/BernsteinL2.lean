@@ -1,6 +1,6 @@
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Multipliers.FourierMultiplierL2
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Contrib.B46.Ref.Background.HarmonicAnalysis.BernsteinL2
 

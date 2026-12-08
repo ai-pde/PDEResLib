@@ -2,7 +2,7 @@ import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.Mo
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.CutoffStability
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.FormCore
 import PDEResearchLib.Toolkit.FunctionalAnalysis.Semigroup.Generation.LumerPhillips
-import PDEResearchLib.Toolkit.FunctionalAnalysis.DualityExistence
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Duality.DualityExistence
 
 /-!
 # Generation for the Fourier modes of `L(µ) - v · ∇ₓ`
@@ -226,7 +226,6 @@ private theorem norm_le_norm_lionsTestMap (φ : modeTestSpace K n) :
 
 end Lions
 
-set_option maxHeartbeats 800000 in
 /-- **Range condition**: `1 - Lₙ` is onto. The solution is the weak solution given by Lions'
 projection lemma on the graph space of `T`, tested against `D(T) ∩ D(Aₙ)`. -/
 theorem exists_sub_modeOperator_eq {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}

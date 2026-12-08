@@ -5,7 +5,7 @@ import PDEResearchLib.KineticTheory.Landau.Implosion.Bridge.Fields
 /-!
 # The bridge to part B: the finite-rank compact part `K` (BCGJVY Proposition 4.6)
 
-Part of `KineticTheory/Landau/Implosion/Bridge.lean` (see there for the overview). Section 3:
+Part of `KineticTheory/Equations/Landau/Implosion/Bridge.lean` (see there for the overview). Section 3:
 the finite-rank operator `K` on real macro fields (`finRankK`, `finRankK_finiteRank`,
 `finRankK_regular`), Cauchy–Schwarz for the `X⁰` pairing and Proposition 4.6 (c).
 -/

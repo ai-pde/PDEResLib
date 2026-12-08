@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.PDE.LinearEvolution.Duality.BackwardEstimate
-import PDEResearchLib.Toolkit.FunctionalAnalysis.DualityExistence
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Duality.DualityExistence
 
 /-!
 # Existence for the regularized problem by duality

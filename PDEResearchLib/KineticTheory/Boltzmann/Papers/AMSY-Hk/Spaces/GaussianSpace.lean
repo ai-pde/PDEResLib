@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Basic
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Fourier.TorusParsevalHilbert
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Torus.Basic
 
@@ -13,7 +13,7 @@ normalization.
 
 The spectral theory and the enlargement theorem are over `ℂ`, so the spaces are complex. The
 `x`-dependent space is `L²(𝕋ᵈ; L²_v)`: position outside, velocity inside, with the normalized
-Haar measure on the torus (the scoped instances of `PDEResLib.TorusSobolev`). Its Fourier
+Haar measure on the torus (opened from `PDEResLib.TorusSobolev`). Its Fourier
 coefficients reduce `L(µ) - v · ∇ₓ` to the modes `L(µ) - 2πi v · n`, `n ∈ ℤᵈ`.
 
 ## Main definitions
@@ -64,7 +64,11 @@ def torusModeCoeff (n : ι → ℤ) :
 
 variable {H}
 
-/-- `torusModeCoeff H n f` equals `UnitAddTorus.mFourierCoeff (⇑f) n`. -/
+/-- The torus Fourier coefficient has norm at most one. -/
+theorem norm_torusModeCoeff_le (n : ι → ℤ) : ‖torusModeCoeff H n‖ ≤ 1 := by
+  unfold torusModeCoeff
+  exact LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 theorem torusModeCoeff_apply (n : ι → ℤ) (f : Lp H 2 (volume : Measure (UnitAddTorus ι))) :
     torusModeCoeff H n f = UnitAddTorus.mFourierCoeff (⇑f) n :=
   UnitAddTorus.isHilbertSum_mFourierModeLp_linearIsometryEquiv_apply f n

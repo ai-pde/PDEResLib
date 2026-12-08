@@ -6,7 +6,7 @@ import PDEResearchLib.KineticTheory.Landau.Implosion.LocalExistence.Theorem101
 /-!
 # Local well-posedness: continuity and decay for the comparison principle (BCGJVY §10.5)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`, upstream of `Comparison.lean`.
+Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean`, upstream of `Comparison.lean`.
 Solutions of (10.1) in the class `‖F̃‖_{Y^{k_L}_{η̄}} ≤ 1` are jointly continuous in `(s, X, V)`
 on `[0, s₁] × ℝ⁶` (`cmp_continuousOn`), and `M + M₁^{1/2}|G|` decays like any power of `⟨V⟩`,
 uniformly in `X` (`cmp_decay`).

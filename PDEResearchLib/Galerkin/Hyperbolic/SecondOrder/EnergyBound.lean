@@ -308,7 +308,7 @@ theorem exists_weakSolution_secondOrder_bound (G : GelfandTriple V H) (B : Basis
     linarith
   refine ⟨a, b, Lp.memLp a, Lp.memLp b, ?_, ?_, hbound⟩
   -- Step 4a: the velocity relation passes to the limit.
-  · refine (hasWeakLineDeriv_ι_iff_C1 G ((Lp.memLp a).integrable one_le_two)
+  · refine (PDEResLib.hasWeakLineDeriv_ι_iff_C1 G ((Lp.memLp a).integrable one_le_two)
       ((Lp.memLp b).integrable one_le_two)).2 fun v φ hφ hφc hφs => ?_
     obtain ⟨ℓ₁, hℓ₁⟩ := exists_clm_integral (X := V) _ (memLp_cont_smul (E := StrongDual ℝ V)
       (hφ.continuous_deriv le_rfl) aestronglyMeasurable_const

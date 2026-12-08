@@ -116,6 +116,10 @@ theorem coe_ofSchwartzCLM :
     ⇑(ofSchwartzCLM E F s p) = (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) :=
   funext ofSchwartzCLM_apply
 
+theorem continuous_ofSchwartz :
+    Continuous (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) :=
+  coe_ofSchwartzCLM (E := E) (F := F) (s := s) (p := p) ▸ (ofSchwartzCLM E F s p).continuous
+
 /-- `ofSchwartz` is injective. -/
 theorem ofSchwartz_injective :
     Function.Injective (ofSchwartz : 𝓢(E, F) → BesselPotentialSpace E F s p) := fun f g h => by

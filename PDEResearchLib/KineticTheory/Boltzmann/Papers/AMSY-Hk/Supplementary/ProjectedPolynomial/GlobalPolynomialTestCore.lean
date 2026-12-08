@@ -34,8 +34,8 @@ local notation "S" => 𝓢(Vel 3, ℂ)
 + 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
-set_option maxHeartbeats 1700000 in
-set_option synthInstance.maxHeartbeats 650000 in
+set_option maxHeartbeats 700000 in
+set_option synthInstance.maxHeartbeats 150000 in
 /-- Keep both the projected test and its Schwartz coefficients in the domain of
 the physical mixed collision, before extending to the full trial space. -/
 def projectedPolynomialTestCore (m₀ : ℝ≥0) (k : ℝ) (A : Finset Modes) :

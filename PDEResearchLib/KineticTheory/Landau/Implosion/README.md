@@ -8,7 +8,7 @@ Namespace: `KineticTheory.Landau.Implosion`. Build with `lake build KineticTheor
 
 Imports: Mathlib, `KineticTheory.Implosion.*` (part C), `KineticTheory.Landau.{Scaling,
 MaxwellianEquilibrium,Equation}` and `Statement.lean`. The generic Landau files
-`KineticTheory/Landau/{Linearized,Coercivity,Trilinear}.lean` (being written by part A) are **not**
+`KineticTheory/Equations/Landau/{Linearized,Coercivity,Trilinear}.lean` (being written by part A) are **not**
 imported; their content enters as the two hypotheses `LandauCoercive γ`, `LandauTrilinear γ`.
 
 ## Status (2026-11-17, ≈ 23:45)
@@ -330,4 +330,4 @@ All are reached from `KineticTheory.Landau.Implosion.All` through imports (the u
 - `Construction/`: the reformulation §10.1 — `Augmented`, `AugmentedBounds`,
   `AugmentedDt{∅, X, Y, Bound}`, `AugmentedFinal`, `ResidualExact`,
   `RfFamily{Calc, Joint, Bounds, Coef, FE, Micro}`.
-- Generic: `KineticTheory/Landau/GammaContinuity.lean` (`gamma_continuous` for Landau).
+- Generic: `KineticTheory/Equations/Landau/GammaContinuity.lean` (`gamma_continuous` for Landau).

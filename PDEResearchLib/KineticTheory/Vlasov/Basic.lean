@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.PhaseSpace
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
 import PDEResearchLib.Toolkit.Calculus.Integration.UnitBallVolumeSphereArea
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 

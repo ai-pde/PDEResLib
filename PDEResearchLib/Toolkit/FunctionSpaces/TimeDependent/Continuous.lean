@@ -106,6 +106,14 @@ variable {V H : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] {G : GelfandTriple V H}
   {p q : ℝ≥0∞} {u : ℝ → V} {w : ℝ → StrongDual ℝ V}
 
+/-- For `u ∈ Lᵖ(a, b; V)` with `u' = w ∈ L^q(a, b; V')`, `1 ≤ q`, the function `jι ∘ u` has a
+representative in `C([a, b]; V')`, with `ũ t - ũ s = ∫_s^t w`. -/
+theorem MemW.exists_continuousOn_Icc (hab : a < b) (h : G.MemW a b p q u w) (hq : 1 ≤ q) :
+    ∃ ũ : ℝ → StrongDual ℝ V, ContinuousOn ũ (Icc a b) ∧
+      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t => G.jι (u t)) ∧
+      ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, ũ t - ũ s = ∫ τ in s..t, w τ :=
+  h.hasWeakLineDeriv.exists_continuousOn_Icc hab (h.memLp_deriv.integrable hq)
+
 end GelfandTriple
 
 end PDEResLib

@@ -1,8 +1,26 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.DifferenceQuotients.Segment
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.Translation
 
-/-! # Cancellation of a spatial derivative with a velocity multiplier -/
+/-! # Cancellation of a spatial derivative with a velocity multiplier
+
+The energy estimates of [AMUXY12] use that transport is skew: `(v · ∇_x g, g)_{L²} = 0`. In weighted
+spaces the multiplier `W^{2(ℓ-|β|)} v_i` depends only on `v` and is therefore invariant under
+translations in `x`. This file proves the underlying identity for an `L²` function `f` with weak
+derivative `g = ∂_d f` in a direction `d` and a multiplier `b` invariant along `d`:
+`∫ b f ∂_d f = 0`.
+
+## Main results
+
+* `integral_mul_directionalDerivative_eq_zero`: `∫ (b f) g = 0` when `g` is the weak derivative of
+  `f` along `d`, `f, g, b f ∈ L²` and `b(z + t d) = b(z)`.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory PDEResLib Set TopologicalSpace
 open scoped ENNReal Topology
@@ -12,7 +30,8 @@ noncomputable section
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
 /-- Directional skew symmetry with a multiplier invariant under translations in
-the differentiated direction. The weak derivative and both factors use only L². -/
+the differentiated direction. The weak derivative and both factors use only L².
+Formally `∫ b f ∂_d f = ½ ∫ b ∂_d (f²) = 0`. -/
 theorem integral_mul_directionalDerivative_eq_zero {f g b : Phase → ℝ} {d : Phase}
     (hd : HasWeakLineDeriv volume ⊤ f d g) (hf : MemLp f 2 volume)
     (hg : MemLp g 2 volume) (hb : MemLp (b * f) 2 volume)

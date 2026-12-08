@@ -10,8 +10,6 @@ import Mathlib.MeasureTheory.Measure.SeparableMeasure
 import PDEResearchLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertBoundedSeqWeakSubseq
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Supplementary.Spectral.WeightedMacroProjection
 
-set_option synthInstance.maxSize 512
-
 /-!
 # AMSY Proposition 4.3: the spectrum of `L(µ)_D = -(Λ + v·∇ₓ)` by Lax–Milgram with viscosity
 
@@ -444,9 +442,8 @@ theorem exists_viscous_solution (hT : T.IsClosed) (hA : A.IsClosed)
       mul_le_mul_of_nonneg_right hm3 ha2, mul_le_mul_of_nonneg_left hQ (sub_nonneg.2 hθ1),
       mul_le_mul_of_nonneg_left hK hθ0.le, mul_le_mul_of_nonneg_right hθK hu2]
   have hF (w : viscousSpace T A) : ⟪w, FH⟫_ℂ = ⟪viscousFst T A w, f⟫_ℂ := by
-    rw [← inner_conj_symm (𝕜 := ℂ) w FH, ← inner_conj_symm (𝕜 := ℂ) (viscousFst T A w) f]
-    congr 1
-    exact InnerProductSpace.toDual_symm_apply (𝕜 := ℂ) (x := w)
+    rw [← inner_conj_symm, InnerProductSpace.toDual_symm_apply, ← inner_conj_symm]
+    rfl
   obtain ⟨ψ, rfl⟩ := exists_eq_toViscousSpace x
   refine ⟨ψ, fun φ => ?_⟩
   have h := hx (toViscousSpace φ)

@@ -4,19 +4,44 @@ import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.D
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.WeightMultipliers
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Energy.WeightedL2
 
-/-! # Common mollification in the weighted component norms -/
+/-! # Common mollification in the weighted component norms
+
+This file combines the two halves of the mollification step in the density argument for the
+energy-dissipation spaces of [AMUXY12]: for a compactly supported phase function `f` with
+`⟨v⟩^p f` of finite component norm, the mollifications `φ_n * f` converge to `f` both in the
+weighted `L²` norm (`EnergyMollification`) and in the weighted phase dissipation (`CompactSupport`,
+via the translation norm). In the soft range, multiplication by `⟨v⟩^p` is controlled on the fixed
+compact support by a bounded Lipschitz multiplier.
+
+## Main results
+
+* `IsPowerLawNonCutoff.mollifyPhaseComponent_weighted_converges`: smoothness, compact support and
+  convergence `‖⟨v⟩^p (φ_n * f - f)‖ → 0` in the component norm.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib Set
 open scoped ContDiff ENNReal Topology
 
 noncomputable section
 
-namespace KineticTheory.Boltzmann.AMUXY.JFA
+open KineticTheory.Boltzmann.NonCutoff (IsPowerLawNonCutoff)
+
+namespace KineticTheory.Boltzmann
+
+open AMUXY.JFA
 
 /-- On compact phase support the common convolution approximates a component
-in its bracket-weighted collision and ordinary square-integrability norms. -/
-theorem JFAKernel.mollifyPhaseComponent_weighted_converges {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ)
+in its bracket-weighted collision and ordinary square-integrability norms. The mollifier is
+`phaseMollifier n`, of radius `1/(n+1)`. -/
+theorem NonCutoff.IsPowerLawNonCutoff.mollifyPhaseComponent_weighted_converges
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ)
     {f : Phase → ℝ} (hf : Measurable f) (hc : HasCompactSupport f) (p : ℝ)
     (hfin : phaseComponentNorm K (fun z => bracket z.2 ^ p * f z) ≠ ⊤) :
     LocallyIntegrable f volume ∧
@@ -91,4 +116,4 @@ theorem JFAKernel.mollifyPhaseComponent_weighted_converges {K : CollisionKernel 
   simp_rw [eLpNorm_phaseL2Weight p (hem _)] at hL2
   exact (tendsto_phaseComponentNorm_zero_iff (K := K) hm).mpr ⟨hL2, hcollision⟩
 
-end KineticTheory.Boltzmann.AMUXY.JFA
+end KineticTheory.Boltzmann

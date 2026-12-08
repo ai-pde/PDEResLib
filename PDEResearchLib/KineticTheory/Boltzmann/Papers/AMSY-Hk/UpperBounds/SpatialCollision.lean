@@ -21,10 +21,10 @@ local notation "Λ" => (Fin 3 → ℤ)
 
 variable {m₀ : ℝ≥0}
 
-/-- The zeroth-order Fourier coefficients of a jet, represented as
+/-- The zeroth-order Fourier coefficients of a phase Sobolev field, represented as
 Schwartz velocity functions. -/
-def HasSchwartzTopCoeffs {s k : ℝ} (f : WeightedJet s m₀ k) (φ : Λ → S) : Prop :=
-  ∀ n, (phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.component none)).toDistribution =
+def HasSchwartzTopCoeffs {s k : ℝ} (f : PhaseSobolev s m₀ k) (φ : Λ → S) : Prop :=
+  ∀ n, (phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.derivative none)).toDistribution =
     SchwartzMap.toTemperedDistributionCLM V ℂ volume (φ n)
 
 /-- The finite Fourier expression for the spatial commutator tested against

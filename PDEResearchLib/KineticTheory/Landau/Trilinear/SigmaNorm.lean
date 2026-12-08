@@ -3,7 +3,7 @@ import PDEResearchLib.KineticTheory.Landau.Trilinear.Kernel
 /-!
 # Landau trilinear estimates: the σ-norm (BCGJVY §5.2, Corollary 5.3)
 
-Part of `KineticTheory/Landau/Trilinear.lean`. Trilinear building blocks (§5.2), the quadratic
+Part of `KineticTheory/Equations/Landau/Trilinear.lean`. Trilinear building blocks (§5.2), the quadratic
 form `Σ`, compact-support bookkeeping, continuity of `A[f]`, a Hardy-type inequality and
 Corollary 5.3 (equivalence of the σ-norm).
 -/

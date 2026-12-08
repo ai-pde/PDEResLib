@@ -1,6 +1,6 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Embeddings.SobolevConjugate
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 import PDEResearchLib.Toolkit.FunctionalInequalities.Elementary
 import PDEResearchLib.Toolkit.Calculus.Series.ENNRealTsumRpowLe
 

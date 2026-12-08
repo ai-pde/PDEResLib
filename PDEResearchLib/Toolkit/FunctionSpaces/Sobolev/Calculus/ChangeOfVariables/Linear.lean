@@ -268,6 +268,13 @@ private theorem exists_map_toHomeomorph_eq_smul :
 
 variable [CompleteSpace F] {Ω' : Opens E'} {f g : E' → F} {w : E}
 
+/-- **Weak derivatives under a linear change of variables**: if `g` is a weak derivative of `f`
+along `L w` on `Ω'`, then `g ∘ L` is a weak derivative of `f ∘ L` along `w` on `L⁻¹(Ω')`. -/
+theorem HasWeakLineDeriv.comp_continuousLinearEquiv (h : HasWeakLineDeriv μ' Ω' f (L w) g) :
+    HasWeakLineDeriv μ (Opens.comap ⟨L, L.continuous⟩ Ω') (f ∘ L) w (g ∘ L) := by
+  obtain ⟨c, hc⟩ := exists_map_toHomeomorph_eq_smul (μ := μ) (μ' := μ') L
+  exact h.comp_homeomorph_of_map_eq L.toHomeomorph hc (fun _ => L.hasFDerivAt) L.symm.contDiff
+
 /-- **Weak differentials under a linear change of variables**: `D (f ∘ L) x = (Df (L x)).comp L`.
 -/
 theorem HasWeakFDeriv.comp_continuousLinearEquiv {Df : E' → E' →L[ℝ] F}

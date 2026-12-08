@@ -5,7 +5,7 @@ import PDEResearchLib.Toolkit.Calculus.Differentiation.MinimumPrinciple
 /-!
 # Local well-posedness: Proposition 10.2, barrier and comparison
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. The Gaussian barrier
+Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean`. The Gaussian barrier
 `gaussBarrier` (10.10), Landau subsolutions, the first-touching-point lemma, the comparison
 principle (`landau_comparison_barrier`, `landau_comparison`) and `gaussBarrier_props`.
 -/

@@ -2,7 +2,7 @@ import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Existence.Globa
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.CutoffStability
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Supplementary.Spectral.GaussianSpectrum.SpatialRegularity
 import PDEResearchLib.Toolkit.FunctionalAnalysis.Semigroup.Stability.DissipativeCompact
-import PDEResearchLib.Toolkit.MeasureTheory.L2NormSqIntegral
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Supplementary.Spectral.CutoffIdentity
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Supplementary.Spectral.GaussianSpectrum.Dissipation
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Supplementary.Spectral.GaussianSpectrum.GrazingDissipation

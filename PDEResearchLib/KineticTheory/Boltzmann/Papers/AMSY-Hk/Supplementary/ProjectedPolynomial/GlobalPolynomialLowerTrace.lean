@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Existence.GlobalPolynomialLowerTrace
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».GlobalExistence.Polynomial.LowerTrace
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Supplementary.ProjectedPolynomial.GlobalPolynomialUniqueness
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Supplementary.Coercivity.WeightedCutoffDissipation
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Supplementary.Coercivity.WeightedMoment
@@ -172,9 +172,8 @@ private theorem integrate_homogeneous_phase_test {ν : Measure ℝ} [IsFiniteMea
   rw [integral_neg, integral_add ha' hb'] at he
   exact neg_eq_zero.mp he
 
-set_option maxHeartbeats 1700000 in
-set_option synthInstance.maxHeartbeats 650000 in
-/-- The homogeneous polynomial residual is integrable in time and has integral zero. -/
+set_option maxHeartbeats 650000 in
+set_option synthInstance.maxHeartbeats 150000 in
 private theorem homogeneous_polynomial_residual_integral
     {K : CollisionKernel 3} {s γ k T M : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin)

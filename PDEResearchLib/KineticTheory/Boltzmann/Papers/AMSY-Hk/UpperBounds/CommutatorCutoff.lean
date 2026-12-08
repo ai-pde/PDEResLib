@@ -1,7 +1,7 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».UpperBounds.CommutatorCauchy
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».UpperBounds.CommutatorRemainder
 
-import PDEResearchLib.Toolkit.MeasureTheory.WeightedLpIntersection
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
 
 /-! # Identifying the cutoff commutator with the tested non-cutoff pairing -/
 

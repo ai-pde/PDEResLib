@@ -37,7 +37,7 @@ theorem measurable_extendedWeightedSelfCollision {X : Type*} [MeasurableSpace X]
     Measurable (fun x => extendedWeightedSelfCollision K γ k (F x) (f x)) := by
   haveI : SFinite K.collisionMeasure := by
     unfold CollisionKernel.collisionMeasure
-    set_option synthInstance.maxSize 512 in infer_instance
+    infer_instance
   let u (x : X) (v : V) := bracket v ^ k * f x v
   have hbr : Measurable (fun v : V => bracket v) := continuous_bracket.measurable
   have hu : Measurable (Function.uncurry u) :=

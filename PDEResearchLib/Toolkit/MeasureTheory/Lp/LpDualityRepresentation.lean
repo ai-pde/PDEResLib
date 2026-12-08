@@ -76,6 +76,13 @@ def pairingCLM {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q] (
     Lp ℝ p μ →L[ℝ] ℝ :=
   toolkit_unfold% (_root_.Library.LpDuality.pairingCLM g)
 
+omit [IsFiniteMeasure μ] in
+theorem pairingCLM_apply {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q] (g : Lp ℝ q μ)
+    (f : Lp ℝ p μ) : pairingCLM g f = ∫ x, f x * g x ∂μ := by
+  unfold pairingCLM
+  rw [ContinuousLinearMap.flip_apply, ContinuousLinearMap.lpPairing_eq_integral]
+  simp [ContinuousLinearMap.mul_apply']
+
 variable (hpt : p ≠ ⊤) (Λ : Lp ℝ p μ →L[ℝ] ℝ)
 include hpt Λ
 

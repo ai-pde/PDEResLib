@@ -1,6 +1,6 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
 /-!
 # Translation estimates from the Gagliardo seminorm on sets

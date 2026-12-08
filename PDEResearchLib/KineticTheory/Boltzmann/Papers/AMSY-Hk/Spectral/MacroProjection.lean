@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spaces.GaussianSpace
-import PDEResearchLib.KineticTheory.Hydrodynamics
+import PDEResearchLib.KineticTheory.Foundations.Hydrodynamics
 
 /-!
 # The null space of `L(µ)` and its orthogonal projection in the Gaussian space

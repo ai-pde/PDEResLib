@@ -1,7 +1,7 @@
 # Material the user asked to include in the Landau formalization report (2026-11-16)
 
 User request: "I want all these discussions to be included in the report." Include each section below
-(plus LOC/time per part and per agent from KineticTheory/Landau/Implosion/EFFORT.md).
+(plus LOC/time per part and per agent from KineticTheory/Equations/Landau/Implosion/EFFORT.md).
 
 ## 1. Provenance of the Euler profile (user asked: "is this the Wei group's work?")
 - BCGJVY Thm 1.1 uses "the imploding profile ... constructed in [74]" = Shao, Wang, Wei, Zhang,
@@ -145,7 +145,7 @@ time; bounds on `∂_s^j`, `j ≥ 2`, cannot be uniform over the whole ball sinc
   abstract layer; put 2 into Implosion/Calculus").
 
 ## 16. Attribution of generic files (user question, ≈ 22:35)
-LOC per part is by location: generic Landau files in `KineticTheory/Landau/` (Conservation, KernelHessian,
+LOC per part is by location: generic Landau files in `KineticTheory/Equations/Landau/` (Conservation, KernelHessian,
 CollisionLeibniz, SchwartzContinuity, CoercivityDensity, NonDivergence) count as part A although part-D agents
 wrote them while proving D statements. The report should show both views: LOC by part (location) and LOC by
 agent/phase (who wrote it, for which target).
@@ -212,7 +212,7 @@ Proved (standard axioms unless noted):
 - Theorem 6.3: `top_terms_le` (C22a), `Lmic_pairing_split` (C24 + C22b), (6.8d) (C26).
 - Collision terms for abstract Q: joint smoothness (C20) and finite weighted norms of N(f, g),
   L_M g from `gamma_continuous` (C24); Landau instance of `gamma_continuous` (D14, generic
-  `KineticTheory/Landau/GammaContinuity.lean`, any dimension).
+  `KineticTheory/Equations/Landau/GammaContinuity.lean`, any dimension).
 - §10.1 reformulation: `rf_FE_family`, `rf_projMicro_family` (D15a), `rf_projMicro_residual_exact`
   (Lemma 6.2 exactly, D15b), all time derivatives of the basis Φᵢ (D16), and
   `system_of_augmented` (D13 + D15a/b + D16).
@@ -249,9 +249,9 @@ D16 now imports AB2's unfinished but sorry-free `Calculus/Density.lean`.
 |---|---|---|---|
 | B `FluidEquations/Euler/Compressible/Implosion` | 19,863 | 19,863 | 0 |
 | C `KineticTheory/Implosion` | 36,911 | 51,385 | +14,474 |
-| D `KineticTheory/Landau/Implosion` (Bridge 5,173 → 9,677) | 29,242 | 37,746 | +8,504 |
+| D `KineticTheory/Equations/Landau/Implosion` (Bridge 5,173 → 9,677) | 29,242 | 37,746 | +8,504 |
 | B + C + D | 86,016 | 108,994 | +22,978 |
-Plus generic: `KineticTheory/Calculus` 2,476, `Landau/GammaContinuity.lean` 346, Toolkit ≈ 207.
+Plus generic: `KineticTheory/Calculus` 2,476, `Equations/Landau/GammaContinuity.lean` 346, Toolkit ≈ 207.
 Morning estimate of the finished size: ≈ 110k bottom-up, 120–125k calibrated; the remaining
 ≈ 17k bottom-up was already exceeded by this round (+23k), and items remain. Expected final
 ≈ 115–120k. Avoidable share of round 14 estimated at 5–7k lines (§29, §30); ≈ 1k+ lines are
@@ -460,7 +460,7 @@ Rendered pp. 3, 4, 14, 15, 52, 72–75, 79, 80, 94, 95, 114. Verdicts:
   and ϱ_in ≥ c₁: bathtub principle gives e_in ≥ const > 0); W₁ ball of Thm 10.1 larger than the
   paper's (only boundedness used).
 - **DIFFERS, headline weaker than the paper (fidelity issue, most important)**: `IsLandauSolution`
-  (`KineticTheory/Landau/Equation.lean`) has no integrability/decay of f(t, x, ·) in v; the
+  (`KineticTheory/Equations/Landau/Equation.lean`) has no integrability/decay of f(t, x, ·) in v; the
   collision term is built from Bochner integrals (`diffMatrix`, `drift`), which read 0 for
   non-integrable integrands, so the predicate alone does not certify that the collision integrals
   converge (design flaw #1 again, now in the headline). The constructed solution has Gaussian decay,

@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Maxwellian
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.MeasureTheory.Group.LIntegral

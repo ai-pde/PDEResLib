@@ -1,6 +1,6 @@
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.AngularMoments
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.WeightGeometry
-import PDEResearchLib.Toolkit.MeasureTheory.WeightedLpIntersection
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
 
 /-! # Weak collision testing on the weighted Lebesgue domain -/
 
@@ -20,9 +20,8 @@ local notation "L" => Lp ℝ 2 (volume : Measure V)
 /-- Local notation for `V × V`. -/
 local notation "Z" => V × V
 
-/-- The weights in the weak-test remainder satisfy uniform pointwise bounds in the relative
-velocity. -/
-private theorem weak_test_remainder_le {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
+/-- The angular remainder weight is bounded by cubic brackets in both velocities. -/
+theorem remainderWeight_le_bracket {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
     (hK : HasAngularTailBound K s C) (hs : s < 1) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
     (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (v w : V) :
     let A := (C : ℝ) * angularMomentConst 3 s * (bracket v ^ 3 * bracket w ^ 3)
@@ -117,7 +116,7 @@ private theorem weak_test_kernel_properties {K : CollisionKernel 3} {s γ : ℝ}
   have h₃ := ((fderiv ℝ T v).le_opNorm _).trans
     (mul_le_mul h₁ (norm_momentumTransfer_le hF hF (fun _ _ => le_rfl) (v - w))
       (norm_nonneg _) (apply_nonneg _ _))
-  obtain ⟨h₄, h₅⟩ := weak_test_remainder_le hK hs hγ hγ₁ hkin v w
+  obtain ⟨h₄, h₅⟩ := remainderWeight_le_bracket hK hs hγ hγ₁ hkin v w
   refine (norm_add_le _ _).trans ((add_le_add h₂ h₃).trans ?_)
   refine (add_le_add (mul_le_mul_of_nonneg_left h₄ (le_trans B.coe_nonneg (le_max_left _ _)))
     (mul_le_mul_of_nonneg_left h₅ (apply_nonneg _ _))).trans_eq ?_
@@ -183,9 +182,8 @@ private theorem weakTestKernel_smul (K : CollisionKernel 3) (c : ℂ) (T : 𝓢(
   simp_rw [h, integral_smul, hcoe, fderiv_const_smul (T.differentiable z.1) c,
     smul_apply, smul_add]
 
-/-- If the map `fun v => bracket v ^ (3 : ℕ) * f v` belongs to $L^1$ with respect to `volume`,
-then `f` is almost everywhere measurable. -/
-private theorem aemeasurable_of_bracket_cube {f : V → ℝ}
+/-- A function with integrable cube moment is a.e. measurable. -/
+theorem aemeasurable_of_memLp_bracket {f : V → ℝ}
     (hf : MemLp (fun v => bracket v ^ (3 : ℕ) * f v) 1 volume) : AEMeasurable f := by
   have hh := hf.aestronglyMeasurable.aemeasurable.div
     (continuous_bracket.pow 3).measurable.aemeasurable
@@ -204,8 +202,9 @@ private theorem integrable_weighted_weakTestKernel {K : CollisionKernel 3} {s γ
   obtain ⟨hm, D, hD, hKern⟩ := weak_test_kernel_properties hK hk hs hγ hγ₁ hkin T
   have h₀ := (memLp_one_iff_integrable.mp hf).norm.mul_prod (memLp_one_iff_integrable.mp hF).norm
   refine (h₀.const_mul D).mono' ?_ (ae_of_all _ fun z => ?_)
-  · exact (((aemeasurable_of_bracket_cube hF).comp_snd.mul
-      (aemeasurable_of_bracket_cube hf).comp_fst).aestronglyMeasurable.smul hm.aestronglyMeasurable)
+  · exact (((aemeasurable_of_memLp_bracket hF).comp_snd.mul
+      (aemeasurable_of_memLp_bracket hf).comp_fst).aestronglyMeasurable.smul
+        hm.aestronglyMeasurable)
   · rw [norm_smul, norm_mul]
     refine (mul_le_mul_of_nonneg_left (hKern z.1 z.2) (by positivity)).trans_eq ?_
     simp only [norm_mul, Real.norm_of_nonneg (pow_nonneg (bracket_pos _).le 3)]
@@ -333,7 +332,6 @@ theorem exists_bilinear_weakCollision_fixed_test {K : CollisionKernel 3}
   change (J w * F w * (J v * f v)) * (J v * J w)⁻¹ = F w * f v
   field_simp [(hJ v).ne', (hJ w).ne']
 
-set_option maxHeartbeats 1000000 in
 /-- The weak pairing with a Schwartz test depends only on the two
 almost-everywhere classes in the cube-weighted moment space. -/
 theorem weakCollision_congr_weighted_moments {K : CollisionKernel 3}

@@ -3,9 +3,30 @@ import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Fourier.SpaceRea
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Identification.IntegerOrder
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Embeddings.Basic
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Representatives.LipschitzLocal
-import PDEResearchLib.KineticTheory.Basic
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
 
-/-! # The whole-space Sobolev bound in the spatial variable -/
+/-! # The whole-space Sobolev bound in the spatial variable
+
+The embedding `H²(ℝ³) ⊂ L^∞(ℝ³)` in the spatial variable is used throughout Section 4 of [AMUXY12]
+(Lemma 4.2 and the `L^∞_x` factors in Propositions 4.3 and 4.6) and in Section 6. This file states
+it
+for the Toolkit Sobolev spaces `WkpSpace` and in coordinates: if a function `g` has weak coordinate
+derivatives `D j t = ∂_{t₁} ⋯ ∂_{t_j} g` in `L²` for `j ≤ 2`, then
+`|g(x)|² ≤ C ∑_{j ≤ 2} ∑_t ‖D j t‖²_{L²}` at every point of continuity.
+
+## Main results
+
+* `exists_eLpNorm_top_le_spatialH2_real`: `‖u‖_{L^∞} ≤ C ‖u‖_{H²}` on `ℝ³`.
+* `exists_spatialSobolev_of_partials`: the `H^k` element defined by a family of weak partials, with
+  its norm given by the partials.
+* `exists_pointwise_sq_le_spatialPartials`: the pointwise inequality for continuous `g`.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory PDEResLib Set TopologicalSpace
 open scoped ContDiff ENNReal
@@ -18,7 +39,8 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 local notation "V" => Vel 3
 
 /-- Spatial Sobolev embedding used in AMUXY JFA (2012), Lemmas 4.2 and 6.1.
-The norm is the Toolkit whole-space weak Sobolev norm. -/
+The norm is the Toolkit whole-space weak Sobolev norm. This is the complex-valued version, obtained
+from the Bessel potential space `H²(ℝ³)` and the embedding `H^s ⊂ L^∞` for `s > 3/2`. -/
 private theorem exists_eLpNorm_top_le_spatialH2_complex :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ u : WkpSpace (volume : Measure V) ⊤ 2 2 ℂ,
       eLpNorm (u : V → ℂ) ⊤ volume ≤ C * ‖u‖ₑ := by

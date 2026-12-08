@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Coercivity.WeightedMoment
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-! # Spatial integrability of the diagonal velocity errors -/
 
@@ -47,113 +47,6 @@ private theorem integral_mul_two_le {X : Type*} [MeasurableSpace X] {ν : Measur
   rw [L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hf,
     L2Convergence.toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hg]
   simpa only [Real.norm_eq_abs, sq_abs] using h
-
-set_option maxHeartbeats 700000 in
-/-- The spatial error products in (6.4) for second spatial derivatives.
-The undifferentiated input is bounded in space at the common velocity
-weight, while the differentiated input is square-integrable in space. -/
-theorem exists_integral_diagonal_errors_second_le {γ k : ℝ} (hk : 5 / 2 + γ < k) :
-    ∃ D : ℝ, 0 ≤ D ∧ ∀ {X : Type*} [MeasurableSpace X] (ν : Measure X)
-      (g f : X → V → ℝ) {M M' : ℝ},
-      let U (x : X) := n[k,2,f x]
-      let W (x : X) := n[k + γ / 2,2,f x]
-      let P (x : X) := n[γ,1,f x] * n[k + γ / 2,2,g x] * W x
-      let R (x : X) := U x ^ 2 + n[1 + γ,1,f x] * n[k,2,g x] * U x
-      Measurable (Function.uncurry g) → Measurable (Function.uncurry f) →
-      MemLp U 2 ν → MemLp W 2 ν → 0 ≤ M' →
-      (∀ᵐ x ∂ν, N[k,2,f x] ≠ ⊤ ∧ n[k,2,g x] ≤ M ∧ n[k + γ / 2,2,g x] ≤ M') →
-      Integrable P ν ∧ Integrable R ν ∧
-        (∫ x, P x ∂ν) ≤ D * M' * (eLpNorm U 2 ν).toReal * (eLpNorm W 2 ν).toReal ∧
-        (∫ x, R x ∂ν) ≤ (1 + D * M) * (∫ x, U x ^ 2 ∂ν) := by
-  obtain ⟨A, hA, h₁⟩ := exists_eLpNorm_weighted_one_le_two (p := γ) (k := k) (by linarith)
-  obtain ⟨B, hB, h₂⟩ := exists_eLpNorm_weighted_one_le_two (p := 1 + γ) (k := k) (by linarith)
-  let D := max A.toReal B.toReal
-  have hD : 0 ≤ D := ENNReal.toReal_nonneg.trans (le_max_left _ _)
-  refine ⟨D, hD, fun {X} _ ν g f {M M'} => ?_⟩
-  intro U W P R hg hf hU hW hM' hbd
-  have hU₀ (x : X) : 0 ≤ U x := ENNReal.toReal_nonneg
-  have hW₀ (x : X) : 0 ≤ W x := ENNReal.toReal_nonneg
-  have hP₀ (x : X) : 0 ≤ P x := by unfold P W; positivity
-  have hR₀ (x : X) : 0 ≤ R x := by unfold R U; positivity
-  have hP : Measurable P :=
-    ((measurable_velocityNorm hf γ one_ne_zero ENNReal.one_ne_top).mul
-      (measurable_velocityNorm hg (k + γ / 2) (by norm_num) (by norm_num))).mul
-      (measurable_velocityNorm hf (k + γ / 2) (by norm_num) (by norm_num))
-  have hR : Measurable R :=
-    ((measurable_velocityNorm hf k (by norm_num) (by norm_num)).pow_const 2).add
-      (((measurable_velocityNorm hf (1 + γ) one_ne_zero ENNReal.one_ne_top).mul
-      (measurable_velocityNorm hg k (by norm_num) (by norm_num))).mul
-      (measurable_velocityNorm hf k (by norm_num) (by norm_num)))
-  have hp : ∀ᵐ x ∂ν, P x ≤ D * M' * (U x * W x) := by
-    filter_upwards [hbd] with x hx
-    have hs : Measurable (f x) := hf.comp (measurable_const.prodMk measurable_id)
-    have hh := ENNReal.toReal_mono (ENNReal.mul_ne_top hA hx.1) (h₁ hs)
-    rw [ENNReal.toReal_mul] at hh
-    have hh' : n[γ,1,f x] ≤ D * U x :=
-      hh.trans (mul_le_mul_of_nonneg_right (le_max_left A.toReal B.toReal) (hU₀ x))
-    change n[γ,1,f x] * n[k + γ / 2,2,g x] * W x ≤ _
-    calc
-      _ ≤ (D * U x) * M' * W x := by
-        apply mul_le_mul_of_nonneg_right _ (hW₀ x)
-        exact mul_le_mul hh' hx.2.2 ENNReal.toReal_nonneg (mul_nonneg hD (hU₀ x))
-      _ = _ := by ring
-  have hr : ∀ᵐ x ∂ν, R x ≤ (1 + D * M) * U x ^ 2 := by
-    filter_upwards [hbd] with x hx
-    have hs : Measurable (f x) := hf.comp (measurable_const.prodMk measurable_id)
-    have hh := ENNReal.toReal_mono (ENNReal.mul_ne_top hB hx.1) (h₂ hs)
-    rw [ENNReal.toReal_mul] at hh
-    have hh' : n[1 + γ,1,f x] ≤ D * U x :=
-      hh.trans (mul_le_mul_of_nonneg_right (le_max_right A.toReal B.toReal) (hU₀ x))
-    change U x ^ 2 + n[1 + γ,1,f x] * n[k,2,g x] * U x ≤ _
-    have hb := mul_le_mul hh' hx.2.1 ENNReal.toReal_nonneg (mul_nonneg hD (hU₀ x))
-    linarith only [mul_le_mul_of_nonneg_right hb (hU₀ x)]
-  have hPW : Integrable (fun x => (D * M') * (U x * W x)) ν :=
-    (hU.integrable_mul hW).const_mul _
-  have hRU : Integrable (fun x => (1 + D * M) * U x ^ 2) ν :=
-    ((memLp_two_iff_integrable_sq hU.aestronglyMeasurable).mp hU).const_mul _
-  have hPi := hPW.mono' hP.aestronglyMeasurable (hp.mono fun x hx => by
-    rwa [Real.norm_of_nonneg (hP₀ x)])
-  have hRi := hRU.mono' hR.aestronglyMeasurable (hr.mono fun x hx => by
-    rwa [Real.norm_of_nonneg (hR₀ x)])
-  refine ⟨hPi, hRi, (integral_mono_ae hPi hPW hp).trans ?_, ?_⟩
-  · rw [integral_const_mul, mul_assoc (D * M')]
-    exact mul_le_mul_of_nonneg_left (integral_mul_two_le hU hW hU₀ hW₀) (mul_nonneg hD hM')
-  · simpa only [integral_const_mul] using integral_mono_ae hRi hRU hr
-
-/-- At order zero the two fields coincide. Both error products are then
-bounded by the velocity moment in the spatial supremum norm times the
-square of the corresponding energy norm. -/
-theorem integral_diagonal_errors_zero_le {X : Type*} [MeasurableSpace X] (ν : Measure X)
-    {γ k M : ℝ} (g : X → V → ℝ) (hg : Measurable (Function.uncurry g)) :
-    let U (x : X) := n[k,2,g x]
-    let W (x : X) := n[k + γ / 2,2,g x]
-    let P (x : X) := n[γ,1,g x] * W x ^ 2
-    let R (x : X) := (1 + n[1 + γ,1,g x]) * U x ^ 2
-    Integrable (fun x => U x ^ 2) ν → Integrable (fun x => W x ^ 2) ν →
-    (∀ᵐ x ∂ν, n[γ,1,g x] ≤ M ∧ n[1 + γ,1,g x] ≤ M) →
-    Integrable P ν ∧ Integrable R ν ∧
-      (∫ x, P x ∂ν) ≤ M * (∫ x, W x ^ 2 ∂ν) ∧
-      (∫ x, R x ∂ν) ≤ (1 + M) * (∫ x, U x ^ 2 ∂ν) := by
-  intro U W P R hU hW hbd
-  have hp : ∀ᵐ x ∂ν, P x ≤ M * W x ^ 2 := hbd.mono fun x hx =>
-    mul_le_mul_of_nonneg_right hx.1 (sq_nonneg _)
-  have hr : ∀ᵐ x ∂ν, R x ≤ (1 + M) * U x ^ 2 := hbd.mono fun x hx =>
-    mul_le_mul_of_nonneg_right (add_le_add_right hx.2 _) (sq_nonneg _)
-  have hPm : Measurable P :=
-    (measurable_velocityNorm hg γ one_ne_zero ENNReal.one_ne_top).mul
-      ((measurable_velocityNorm hg (k + γ / 2) (by norm_num) (by norm_num)).pow_const 2)
-  have hRm : Measurable R :=
-    (measurable_const.add (measurable_velocityNorm hg (1 + γ) one_ne_zero ENNReal.one_ne_top)).mul
-      ((measurable_velocityNorm hg k (by norm_num) (by norm_num)).pow_const 2)
-  have hPi := (hW.const_mul M).mono' hPm.aestronglyMeasurable (hp.mono fun x hx => by
-    have hp₀ : 0 ≤ P x := by unfold P; positivity
-    rwa [Real.norm_of_nonneg hp₀])
-  have hRi := (hU.const_mul (1 + M)).mono' hRm.aestronglyMeasurable (hr.mono fun x hx => by
-    have hr₀ : 0 ≤ R x := by unfold R; positivity
-    rwa [Real.norm_of_nonneg hr₀])
-  refine ⟨hPi, hRi, ?_, ?_⟩
-  · simpa only [integral_const_mul] using integral_mono_ae hPi (hW.const_mul M) hp
-  · simpa only [integral_const_mul] using integral_mono_ae hRi (hU.const_mul (1 + M)) hr
 
 /-- The zeroth-order adjoint profile uses a bounded low moment of the
 test and a square-integrable high moment of the frozen background. -/

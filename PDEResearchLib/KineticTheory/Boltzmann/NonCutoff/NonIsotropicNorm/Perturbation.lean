@@ -1,6 +1,6 @@
 import PDEResearchLib.KineticTheory.Boltzmann.LinearizedDirichletForm
 import PDEResearchLib.KineticTheory.Boltzmann.WeakForm
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
 /-!
 # The symmetric pairing for Maxwellian perturbations

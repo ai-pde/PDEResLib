@@ -2,7 +2,7 @@ import PDEResearchLib.HyperbolicEquations.SymmetricSystems.Linear.Hk.Basic
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Friedrichs
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
 import PDEResearchLib.Toolkit.Calculus.Cutoffs.EuclideanBallSmoothCutoff
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
 /-!
 # Mollification and cutoff on unweighted `Hᵏ`

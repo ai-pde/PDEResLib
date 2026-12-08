@@ -1,4 +1,5 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.DMS.CutoffCommutator
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.VelocityCutoff
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spectral.LinearizedGap
 import Mathlib.Analysis.Complex.OperatorNorm
 import PDEResearchLib.Toolkit.FunctionalAnalysis.SpectralTheory.RelativeCompact
@@ -62,38 +63,9 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
-/-! ### The Riesz representation in the dual of `H¹` -/
-
-section Riesz
-
-variable {d : ℕ}
-
-end Riesz
-
-/-! ### The cutoffs on Schwartz functions -/
-
-section Cutoff
-
-/-- `χ_R = 1` on `|v| ≤ R + 1`. -/
-theorem cutoff_eq_one_of_le {R : ℕ} {v : Vel 3} (hv : ‖v‖ ≤ (R : ℝ) + 1) :
-    Landau.cutoff R v = 1 := by
-  have hpos : (0 : ℝ) < (R : ℝ) + 1 := by positivity
-  refine (Landau.cutoffBump 3).one_of_mem_closedBall ?_
-  rw [mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hpos),
-    inv_mul_le_iff₀ hpos]
-  change ‖v‖ ≤ ((R : ℝ) + 1) * 1
-  linarith
-
-variable {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}
-
-end Cutoff
-
 /-! ### The cut-off mode equation in divergence form -/
 
 section ModeSource
-
-/-- `(1 : ℝ≥0∞)` is bounded above by `2`. -/
-local instance : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨one_le_two⟩
 
 section Criterion
 

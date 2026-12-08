@@ -1,6 +1,36 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Transport.TransportSpace
 
-/-! # Bounded transport from the test space into the energy space -/
+/-! # Bounded transport from the test space into the energy space
+
+This file constructs the transport operator `u ↦ v · ∇_x u` of [AMUXY12] as a bounded linear map
+from the transport domain `TransportSpace N M p` into the energy space with weights `⟨v⟩^{p(a)}`.
+Its components are computed by the Leibniz rule
+`∂^a(v · ∇_x u) = v · ∇_x ∂^a u + ∑_i a_{v_i} ∂_{x_i} ∂^{a - e_{v_i}} u`, and the weights used in
+the
+paper are admissible: they do not depend on spatial derivatives and do not decrease when a velocity
+derivative is traded for a spatial one.
+
+## Main definitions
+
+* `IsTransportWeight p`: the two admissibility conditions on the weight exponents.
+* `spatialTransport hp u`, `spatialTransportCLM hp`: the transport operator.
+* `transportToEnergy u`: the inclusion of the transport domain into the energy space.
+
+## Main results
+
+* `isTransportWeight_spatial`, `isTransportWeight_polynomial`, `isTransportWeight_modified`: the
+  three weights of the paper are admissible.
+* `spatialTransport_representative`: the operator represents `v · ∇_x u`.
+* `spatialTransport_component_le`, `norm_spatialTransport_le`: bounds with constants depending
+  only on the derivative family.
+* `norm_transportToEnergy_le`: boundedness of the inclusion.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory PDEResLib
 open scoped ENNReal
@@ -20,7 +50,8 @@ local notation "w" => ContinuousWeight.bracketRpow (Vel 3)
 /-- Local notation for `fun N M p => PhaseSobolevSpace (derivativeOrders N M) (w ∘ p)`. -/
 local notation "H" => fun N M p => PhaseSobolevSpace (derivativeOrders N M) (w ∘ p)
 
-/-- The paper's weights depend only on velocity derivatives, and decrease with their order. -/
+/-- The paper's weights depend only on velocity derivatives, and decrease with their order:
+`p(a + e_{x_i}) = p(a)`, and `p(a) ≤ p(a - e_{v_i} + e_{x_i})` whenever `a_{v_i} ≠ 0`. -/
 structure IsTransportWeight (p : A → ℝ) : Prop where
   /-- For every `a i`, `p (a + X i)` equals `p a`. -/
   spatial : ∀ a i, p (a + X i) = p a
@@ -28,11 +59,11 @@ structure IsTransportWeight (p : A → ℝ) : Prop where
   i)`. -/
   commutator : ∀ a i, a (.inr i) ≠ 0 → p a ≤ p (a - B i + X i)
 
-/-- The purely spatial weights satisfy the transport weight compatibility condition. -/
+/-- The zero weight of the spatial energy space is admissible. -/
 theorem isTransportWeight_spatial : IsTransportWeight (fun _ => 0) :=
   ⟨fun _ _ => rfl, fun _ _ _ => le_rfl⟩
 
-/-- The polynomial velocity weights satisfy the transport weight compatibility condition. -/
+/-- The polynomial weight `ℓ - |β|` of `H^N_ℓ` is admissible. -/
 theorem isTransportWeight_polynomial (ℓ : ℝ) :
     IsTransportWeight (polynomialWeightExponent ℓ) := by
   constructor
@@ -44,15 +75,14 @@ theorem isTransportWeight_polynomial (ℓ : ℝ) :
     simp only [velocityOrder, Pi.add_apply, Pi.single_apply, Sum.inl_ne_inr, if_false, add_zero]
     exact Finset.sum_le_sum fun _ _ => Nat.sub_le _ _
 
-/-- The modified velocity weights satisfy the transport weight compatibility condition. -/
+/-- The modified weight of Theorem 1.5 is admissible. -/
 theorem isTransportWeight_modified (s γ ℓ : ℝ) :
     IsTransportWeight (modifiedWeightExponent s γ ℓ) := by
   let h := isTransportWeight_polynomial ℓ
   exact ⟨fun a i => congrArg (|2 * s + γ| * ·) (h.spatial a i),
     fun a i hi => mul_le_mul_of_nonneg_left (h.commutator a i hi) (abs_nonneg _)⟩
 
-/-- The transported derivative family belongs to the weighted phase Sobolev space under the
-transport compatibility hypotheses. -/
+/-- `v · ∇_x u` has weak derivatives `transportDerivatives` in the energy space. -/
 private theorem transport_memPhaseSobolev {N M : ℕ} {p : A → ℝ}
     (hp : IsTransportWeight p) (u : TransportSpace N M p) :
     MemPhaseSobolev (derivativeOrders N M) (w ∘ p)
@@ -106,8 +136,7 @@ theorem spatialTransport_representative {N M : ℕ} {p : A → ℝ} (hp : IsTran
 def transportToEnergy {N M : ℕ} {p : A → ℝ} (u : TransportSpace N M p) : H N M p :=
   (memPhaseSobolev_of_transportSpace u).exists_representative.choose
 
-/-- `(transportToEnergy u).representative` agrees with `u.representative` almost everywhere with
-respect to `volume`. -/
+/-- The inclusion keeps the physical representative. -/
 theorem transportToEnergy_representative {N M : ℕ} {p : A → ℝ} (u : TransportSpace N M p) :
     (transportToEnergy u).representative =ᵐ[volume] u.representative :=
   (memPhaseSobolev_of_transportSpace u).exists_representative.choose_spec
@@ -185,8 +214,7 @@ theorem spatialTransport_component_le {N M : ℕ} {p : A → ℝ}
       (by norm_num)).trans (add_le_add (hL i).2 (hR i).2)
     _ = _ := by simp [Z, v, nsmul_eq_mul, mul_add]
 
-/-- If `0 ≤ c` and `∀ a, ‖u.components a‖ ≤ c`, then the norm of `u` is bounded above by
-`Real.sqrt (Fintype.card (PhaseDerivativeIndex (derivativeOrders N M))) * c`. -/
+/-- A uniform bound `c` on the components gives `‖u‖ ≤ √(#family) c`. -/
 private theorem norm_le_of_component_bound {N M : ℕ} {p : A → ℝ} (u : H N M p)
     {c : ℝ} (hc : 0 ≤ c) (h : ∀ a, ‖u.components a‖ ≤ c) :
     ‖u‖ ≤ Real.sqrt (Fintype.card (PhaseDerivativeIndex (derivativeOrders N M))) * c := by
@@ -219,9 +247,7 @@ theorem norm_transportToEnergy_le {N M : ℕ} {p : A → ℝ} (u : TransportSpac
   have h' := ENNReal.toReal_mono (enorm_ne_top (x := u)) (by simpa only [one_mul] using h)
   simpa only [toReal_enorm, transportComponentRepresentative] using h'
 
-/-- `phaseComponentRepresentative wt (u + v).components j.val` agrees with
-`phaseComponentRepresentative wt u.components j.val + phaseComponentRepresentative wt v.components
-j.val` almost everywhere with respect to `volume`. -/
+/-- Component representatives are additive almost everywhere. -/
 private theorem phaseComponent_add_ae {I : PhaseDerivativeSet 3 3} {wt : PhaseWeight 3 3}
     (u v : PhaseSobolevSpace I wt) (j : PhaseDerivativeIndex I) :
     phaseComponentRepresentative wt (u + v).components j.val =ᵐ[volume]
@@ -232,8 +258,7 @@ private theorem phaseComponent_add_ae {I : PhaseDerivativeSet 3 3} {wt : PhaseWe
   filter_upwards [Lp.coeFn_add (u.components j) (v.components j)] with z hz
   simp only [unweightPhase, Pi.add_apply, hz, mul_add]
 
-/-- `phaseComponentRepresentative wt (r • u).components j.val` agrees with `r •
-phaseComponentRepresentative wt u.components j.val` almost everywhere with respect to `volume`. -/
+/-- Component representatives are homogeneous almost everywhere. -/
 private theorem phaseComponent_smul_ae {I : PhaseDerivativeSet 3 3} {wt : PhaseWeight 3 3}
     (r : ℝ) (u : PhaseSobolevSpace I wt) (j : PhaseDerivativeIndex I) :
     phaseComponentRepresentative wt (r • u).components j.val =ᵐ[volume]

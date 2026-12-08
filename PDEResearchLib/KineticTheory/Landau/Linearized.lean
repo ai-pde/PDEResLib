@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.Landau.MaxwellianEquilibrium
-import PDEResearchLib.KineticTheory.Hydrodynamics
+import PDEResearchLib.KineticTheory.Foundations.Hydrodynamics
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.MeasureTheory.Integral.Prod
@@ -23,7 +23,7 @@ paper's factor `1/(8π)`; this only rescales `L`, `N` and the σ-norm by constan
 
 Statements about `∫ (L_M g) g'` are for `g, g' ∈ C²_c(ℝᵈ)` (`ContDiff ℝ 2`, `HasCompactSupport`);
 then every flux is `C¹` and all integrations by parts are justified. We assume `γ > −1` (the
-standing assumption of `KineticTheory/Landau/FluxIdentity.lean`; BCGJVY use `γ ∈ (√3, 2]`).
+standing assumption of `KineticTheory/Equations/Landau/FluxIdentity.lean`; BCGJVY use `γ ∈ (√3, 2]`).
 
 ## Main definitions
 
@@ -48,7 +48,7 @@ standing assumption of `KineticTheory/Landau/FluxIdentity.lean`; BCGJVY use `γ 
   `integral_linOp_mul_self_nonpos` (`∫ (L_M g) g ≤ 0` for `ρ ≥ 0`).
 * Null space: `linOp_sqrtMaxwellian_mul` (`L_M(M₁^{1/2} p) = 0` for every collision invariant
   `p`), `linOp_macroBasis` (`L_M Φᵢ = 0`, (2.20)), `linOp_macroProj` (`L_M P_M g = 0`). The converse
-  inclusion is part of the coercivity hypothesis (`KineticTheory/Landau/Coercivity.lean`).
+  inclusion is part of the coercivity hypothesis (`KineticTheory/Equations/Landau/Coercivity.lean`).
 * Bilinearity: `landauFlux_add_left/right`, `linOp_add` (on `C²_c`), `linOp_const_mul`,
   `collision_const_mul_left/right` (unconditional).
 -/

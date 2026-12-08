@@ -4,7 +4,7 @@ import PDEResearchLib.Toolkit.HarmonicAnalysis.Fourier.FourierDecayTopOrder
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
 import PDEResearchLib.Toolkit.MeasureTheory.Convolution.YoungInequality
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # Localized powers `‖v‖^γ φ(v/r)`: Fourier scaling, integrability, convolution bounds

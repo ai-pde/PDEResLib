@@ -3,7 +3,7 @@ import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.W
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.AngularMoments
 import PDEResearchLib.KineticTheory.Boltzmann.CollisionGeometry.Involution
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
 /-! # The leading outgoing partner-weight term in AMSY (3.3) -/
 
@@ -53,7 +53,6 @@ private theorem lintegral_angular_eq_mass {v w : V} (h : v ≠ w)
 private def weightedMass (γ : ℝ) (f : V → ℝ≥0∞) : ℝ≥0∞ :=
   ∫⁻ v, ENNReal.ofReal (bracket v ^ γ) * f v
 
-set_option maxHeartbeats 900000 in
 /-- Cauchy–Schwarz with the singular change of variables cancels the extra
 angular factor in the outgoing square exactly. This preserves the same angular
 moment for both factors. -/
@@ -596,23 +595,6 @@ theorem lintegral_angular_power_gain_le {K : CollisionKernel 3}
   simpa only [hb', angularMass_forwardAngularPower hfwd a]
     using lintegral_regular_gain_le hb hb₀ hγ hF hG
 
-/-- The outgoing factor in (3.10) is controlled as soon as its angular
-power exceeds twice the original angular order. -/
-theorem exists_lintegral_angular_power_gain_le {K : CollisionKernel 3}
-    {s γ a : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
-    (hγ : 0 ≤ γ) (ha₀ : 0 < a) (ha : 2 * s < a) :
-    ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {F G : V → ℝ≥0∞}, Measurable F → Measurable G →
-      (∫⁻ w : V, (∫⁻ v : V, ∫⁻ σ : S,
-          let t := ⟪v - w, (σ : V)⟫ / ‖v - w‖
-          ENNReal.ofReal (‖v - w‖ ^ γ) * ENNReal.ofReal (K.ang t * Real.arccos t ^ a) *
-            G (postVel v w σ) ∂sphereMeasure 3) * F w) ≤
-        D * weightedMass γ G * weightedMass γ F := by
-  have hm := commutatorAngularMoment_ne_top hK hfwd ha₀ ha
-  exact ⟨ENNReal.ofReal ((Real.sqrt (1 / 2)) ^ (-γ - 3)) * commutatorAngularMoment K a,
-    by finiteness, lintegral_angular_power_gain_le hK.measurable_ang hfwd hγ⟩
-
-/-- The regular collision pairing is bounded by the weighted masses of the two tests and the
-background. -/
 private theorem lintegral_regular_pairing_le {b : ℝ → ℝ≥0∞} (hb : Measurable b)
     (hb₀ : ∀ t < 0, b t = 0) {γ : ℝ} (hγ : 0 ≤ γ)
     {F g h : V → ℝ≥0∞} (hF : Measurable F) (hg : Measurable g) (hh : Measurable h) :
@@ -690,24 +672,6 @@ theorem lintegral_angular_power_pairing_le {K : CollisionKernel 3}
   simpa only [he, angularMass_forwardAngularPower hfwd a]
     using lintegral_regular_pairing_le hb hb₀ hγ hF hg hh
 
-/-- The angular-power collision pairing has a weighted velocity bound under the angular moment
-hypothesis. -/
-theorem exists_lintegral_angular_power_pairing_le {K : CollisionKernel 3}
-    {s γ a : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
-    (hγ : 0 ≤ γ) (ha₀ : 0 < a) (ha : 2 * s < a) :
-    ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ {F g h : V → ℝ≥0∞}, Measurable F → Measurable g → Measurable h →
-      (∫⁻ w : V, (∫⁻ v : V, ∫⁻ σ : S,
-          let t := ⟪v - w, (σ : V)⟫ / ‖v - w‖
-          ENNReal.ofReal (‖v - w‖ ^ γ) * ENNReal.ofReal (K.ang t * Real.arccos t ^ a) *
-            (g v * h (postVel v w σ)) ∂sphereMeasure 3) * F w) ≤
-        D * (weightedMass γ (fun v => g v ^ (2 : ℝ))) ^ (1 / 2 : ℝ) *
-          (weightedMass γ (fun v => h v ^ (2 : ℝ))) ^ (1 / 2 : ℝ) * weightedMass γ F := by
-  have hM := commutatorAngularMoment_ne_top hK hfwd ha₀ ha
-  exact ⟨(ENNReal.ofReal ((Real.sqrt (1 / 2)) ^ (-γ - 3))) ^ (1 / 2 : ℝ) *
-      commutatorAngularMoment K a,
-    by finiteness, lintegral_angular_power_pairing_le hK.measurable_ang hfwd hγ⟩
-
-/-- If `-1 ≤ t` and `t ≤ 1`, then `sinHalf t` equals `Real.sin (Real.arccos t / 2)`. -/
 private theorem sinHalf_eq_sin {t : ℝ} (ht₀ : -1 ≤ t) (ht₁ : t ≤ 1) :
     sinHalf t = Real.sin (Real.arccos t / 2) := by
   rw [Real.sin_half_eq_sqrt (Real.arccos_nonneg _) (by linarith [Real.arccos_le_pi t, Real.pi_pos]),

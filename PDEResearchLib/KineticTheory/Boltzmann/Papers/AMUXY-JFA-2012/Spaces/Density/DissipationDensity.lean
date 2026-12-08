@@ -2,12 +2,42 @@ import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.D
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.DerivativeCutoff
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.Mollification
 
-/-! # A compact smooth core for the JFA dissipation spaces -/
+/-! # A compact smooth core for the JFA dissipation spaces
+
+The energy-dissipation spaces `W` of [AMUXY12] (energy space elements `g` with finite dissipation
+`∑ ∫ |||⟨v⟩^{p(a)} ∂^a g(x, ·)|||² dx`) are used as solution spaces in Sections 5–7. This file
+proves
+that smooth compactly supported functions are dense in `W` in the soft range, for antitone weights,
+and specializes the result to the three families of spaces of the paper. The proof truncates with
+the expanding cutoff (`DerivativeCutoff`), then mollifies the compactly supported truncation
+(`Mollification`), each step converging componentwise in the component norm.
+
+## Main definitions
+
+* `smoothDissipationCore K I wt`: the elements of `W` represented by smooth compactly supported
+  functions.
+
+## Main results
+
+* `exists_dissipation_representative`: a weak derivative family with finite component norms
+  defines an element of `W`.
+* `IsPowerLawNonCutoff.dense_smooth_dissipationSpace`: density for antitone polynomial weights.
+* `IsPowerLawNonCutoff.dense_spatialDissipationCore`, `…dense_polynomialDissipationCore`,
+  `…dense_modifiedDissipationCore`: the three cases of the paper.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib Set
 open scoped ContDiff ENNReal Topology
 
 noncomputable section
+
+open KineticTheory.Boltzmann.NonCutoff (IsPowerLawNonCutoff)
 
 namespace KineticTheory.Boltzmann.AMUXY.JFA
 
@@ -44,9 +74,8 @@ theorem exists_dissipation_representative {K : CollisionKernel 3}
   obtain ⟨u, hu⟩ := PhaseDissipationSpace.exists_toEnergy_eq v hDiss
   exact ⟨u, hu ▸ hv, fun a => hu ▸ hW a⟩
 
-/-- Assume `∀ a, ⇑((v - u).toEnergy.components a) =ᵐ[volume] f a`, `0 ≤ δ`, and `∀ a,
-phaseComponentNorm K (f a) ≤ ENNReal.ofReal δ`. Then the norm of `v - u` is bounded above by `2 *
-((Fintype.card (PhaseDerivativeIndex I) : ℝ) + 1) * δ`. -/
+/-- Componentwise bounds by `δ` in the component norm bound the norm of the difference in `W` by
+`2 (#I + 1) δ`. -/
 private theorem norm_sub_le_of_componentNorm_le {K : CollisionKernel 3}
     {I : PhaseDerivativeSet 3 3} {wt : PhaseWeight 3 3}
     (u v : PhaseDissipationSpace K I wt) {f : PhaseDerivativeIndex I → Phase → ℝ}
@@ -90,12 +119,32 @@ def smoothDissipationCore (K : CollisionKernel 3) (I : PhaseDerivativeSet 3 3)
   {u | ∃ f : Phase → ℝ, ContDiff ℝ ∞ f ∧ HasCompactSupport f ∧
     u.toEnergy.representative =ᵐ[volume] f}
 
+/-- Adding a finite-energy weighted increment preserves finiteness of the component norm. -/
+private theorem weighted_phaseComponentNorm_ne_top_of_sub {K : CollisionKernel 3}
+    (p : ℝ) {f g : Phase → ℝ}
+    (hsub : Measurable (fun z : Phase => bracket z.2 ^ p * (g z - f z)))
+    (hf : Measurable (fun z : Phase => bracket z.2 ^ p * f z))
+    (hsubFin : phaseComponentNorm K (fun z : Phase => bracket z.2 ^ p * (g z - f z)) ≠ ⊤)
+    (hfFin : phaseComponentNorm K (fun z : Phase => bracket z.2 ^ p * f z) ≠ ⊤) :
+    phaseComponentNorm K (fun z : Phase => bracket z.2 ^ p * g z) ≠ ⊤ := by
+  have hsum : (fun z : Phase => bracket z.2 ^ p * (g z - f z)) +
+      (fun z : Phase => bracket z.2 ^ p * f z) = fun z : Phase => bracket z.2 ^ p * g z := by
+    funext z
+    simp only [Pi.add_apply]
+    ring
+  rw [← hsum]
+  exact ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hsubFin, hfFin⟩)
+    (phaseComponentNorm_add_le hsub hf)
+
 /-- The smooth compactly supported fields are dense in the intersection of
-energy and non-isotropic dissipation for decreasing polynomial exponents. -/
-theorem JFAKernel.dense_smooth_dissipationSpace {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ)
+energy and non-isotropic dissipation for decreasing polynomial exponents. The approximations are
+`mollify(χ_n g)`: first the expanding cutoff, then the phase mollifier. -/
+theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.dense_smooth_dissipationSpace
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ)
     (I : PhaseDerivativeSet 3 3) {p : A → ℝ} (hp : Antitone p) :
     Dense (smoothDissipationCore K I (ContinuousWeight.bracketRpow (Vel 3) ∘ p)) := by
+  -- Approximate first by a compactly supported truncation, then by its mollifications.
   classical
   let wt := ContinuousWeight.bracketRpow (Vel 3) ∘ p
   intro u
@@ -132,14 +181,9 @@ theorem JFAKernel.dense_smooth_dissipationSpace {K : CollisionKernel 3} {s γ : 
     exact ((continuous_bracket_rpow (p a)).measurable.comp measurable_snd).mul
       ((hc n a).2.sub (hm a))
   have hGfin (a : A) (ha : a ∈ I.indices) :
-      phaseComponentNorm K (fun z => bracket z.2 ^ p a * G n a z) ≠ ⊤ := by
-    have h := phaseComponentNorm_add_le (K := K) (hUm a) (hw a)
-    have hsum : U a n + w a = fun z => bracket z.2 ^ p a * G n a z := by
-      funext z
-      simp only [Pi.add_apply, U, w]
-      ring
-    rw [← hsum]
-    exact ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨(hConv a ha).1 n, hfin a ha⟩) h
+      phaseComponentNorm K (fun z => bracket z.2 ^ p a * G n a z) ≠ ⊤ :=
+    weighted_phaseComponentNorm_ne_top_of_sub (p a) (hUm a) (hw a)
+      ((hConv a ha).1 n) (hfin a ha)
   have hM a ha := hK.mollifyPhaseComponent_weighted_converges hsoft (hc n a).2
     (hc n a).1 (p a) (hGfin a ha)
   let T (m : ℕ) (a : A) := mollifyPhaseComponent m (G n a)
@@ -150,16 +194,9 @@ theorem JFAKernel.dense_smooth_dissipationSpace {K : CollisionKernel 3} {s γ : 
     ((continuous_bracket_rpow (p a)).measurable.comp measurable_snd).mul
       (((hM a ha).2.1 m).1.continuous.measurable.sub (hc n a).2)
   have hTfin (a : A) (ha : a ∈ I.indices) :
-      phaseComponentNorm K (fun z => bracket z.2 ^ p a * T m a z) ≠ ⊤ := by
-    have h := phaseComponentNorm_add_le (K := K) (hVm a ha) (hGw a)
-    have hsum : V a m + (fun z => bracket z.2 ^ p a * G n a z) =
-        fun z => bracket z.2 ^ p a * T m a z := by
-      funext z
-      simp only [Pi.add_apply, V]
-      ring
-    rw [← hsum]
-    exact ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr
-      ⟨(hm₀ a ha).ne_top, hGfin a ha⟩) h
+      phaseComponentNorm K (fun z => bracket z.2 ^ p a * T m a z) ≠ ⊤ :=
+    weighted_phaseComponentNorm_ne_top_of_sub (p a) (hVm a ha) (hGw a)
+      (hm₀ a ha).ne_top (hGfin a ha)
   have hTweak : HasPhaseWeakDerivatives I (T m) := by
     apply mollify_hasPhaseWeakDerivatives (hWeak n) (fun a ha => (hM a ha).1)
     · exact (phaseMollifierBump m).contDiff_normed
@@ -190,8 +227,9 @@ theorem JFAKernel.dense_smooth_dissipationSpace {K : CollisionKernel 3} {s γ : 
   linarith
 
 /-- Smooth-core density for the spatial-only energy space. -/
-theorem JFAKernel.dense_spatialDissipationCore {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ) (N : ℕ) :
+theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.dense_spatialDissipationCore
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ) (N : ℕ) :
     Dense (smoothDissipationCore K (derivativeOrders N 0)
       (fun _ => ContinuousWeight.one ⊤)) := by
   have he : ContinuousWeight.bracketRpow (Vel 3) ∘ (fun _ : A => (0 : ℝ)) =
@@ -206,8 +244,9 @@ theorem JFAKernel.dense_spatialDissipationCore {K : CollisionKernel 3} {s γ : �
   exact hK.dense_smooth_dissipationSpace hsoft (derivativeOrders N 0) (fun _ _ _ => le_rfl)
 
 /-- Smooth-core density for the ordinary polynomial weights. -/
-theorem JFAKernel.dense_polynomialDissipationCore {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ) (N : ℕ) (ℓ : ℝ) :
+theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.dense_polynomialDissipationCore
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ) (N : ℕ) (ℓ : ℝ) :
     Dense (smoothDissipationCore K (derivativeOrders N N)
       (ContinuousWeight.bracketRpow (Vel 3) ∘ polynomialWeightExponent ℓ)) := by
   apply hK.dense_smooth_dissipationSpace hsoft
@@ -215,8 +254,9 @@ theorem JFAKernel.dense_polynomialDissipationCore {K : CollisionKernel 3} {s γ 
   exact sub_le_sub_left (Nat.cast_le.mpr (velocityOrder_mono hab)) ℓ
 
 /-- Smooth-core density for the modified polynomial weights of Theorem 1.5. -/
-theorem JFAKernel.dense_modifiedDissipationCore {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ) (N : ℕ) (ℓ : ℝ) :
+theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.dense_modifiedDissipationCore
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ) (N : ℕ) (ℓ : ℝ) :
     Dense (smoothDissipationCore K (derivativeOrders N N)
       (ContinuousWeight.bracketRpow (Vel 3) ∘ modifiedWeightExponent s γ ℓ)) := by
   apply hK.dense_smooth_dissipationSpace hsoft

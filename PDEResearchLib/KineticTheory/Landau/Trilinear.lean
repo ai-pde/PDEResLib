@@ -12,7 +12,7 @@ weighted-moment bounds on the diffusion matrix `A[f] = Φ * f` and the drift `b[
 
 All weights are centred at an arbitrary point `a ∈ ℝᵈ`: `⟨v⟩_a = 1 + |v − a|`. The paper works in
 the normalized variable `V̊ = (V − Ū)/C̄_s`; by the scaling of `KineticTheory.Landau.Scaling`
-(see `KineticTheory/Landau/Coercivity.lean` for the exact identities) its statements are the ones
+(see `KineticTheory/Equations/Landau/Coercivity.lean` for the exact identities) its statements are the ones
 below with `a = Ū` and `C̄_s = 1`. The paper's kernel is `Φ/(8π)`; our `kernel` omits `1/(8π)`,
 which only changes constants. Everything in this file is proved (no `sorry`).
 

@@ -65,7 +65,6 @@ private theorem spatialCollisionWeakInclusion_schwartz {s t w v : ℝ}
   exact (WeightedBesselPotentialSpace.toDistribution_ofSchwartz (m := t) (ℓ := v) φ).trans
     (WeightedBesselPotentialSpace.toDistribution_ofSchwartz (m := s) (ℓ := w) φ).symm
 
-set_option maxHeartbeats 1700000 in
 /-- The Fourier-mode velocity pairing extends continuously to the Sobolev
 inputs of Proposition 3.4, with the two weak norms retained separately. -/
 theorem exists_weightedCollisionFourierTest_extension {K : CollisionKernel 3}
@@ -214,8 +213,7 @@ private theorem exists_real_weightedL2_collision_bound {K : CollisionKernel 3}
 
 /-- The continuous real collision form for the velocity spaces of (7.10). -/
 structure RealWeightedCollisionForm (K : CollisionKernel 3) (s γ k : ℝ) where
-  /-- The continuous real trilinear collision pairing of the three weighted velocity spaces, with
-  complex values. -/
+  /-- The continuous trilinear collision form. -/
   pairing : Hᵣ 0 (k + γ / 2) →L[ℝ] Hᵣ s (k + γ / 2 + 2 * s) →L[ℝ]
     Hᵣ s (k + γ / 2) →L[ℝ] ℂ
   /-- `pairing (J 0 (k + γ / 2) f) (J s (k + γ / 2 + 2 * s) g) (J s (k + γ / 2) h)` equals
@@ -245,67 +243,5 @@ theorem exists_weightedCollision_real_weightedL2_extension {K : CollisionKernel 
     (congrArg norm (hP f g v)).symm ▸ h f g v
   obtain ⟨Q, hQ⟩ := exists_extend_real_schwartz_trilinear P hB hBound
   exact ⟨⟨Q, fun f g v => (hQ f g v).trans (hP f g v)⟩⟩
-
-/-- The velocity collision pairing of two viscous arguments extends
-continuously with only the order-zero weight in the frozen argument. -/
-theorem exists_weightedCollisionFourierTest_viscous_extension {K : CollisionKernel 3}
-    {s γ w r : ℝ} {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hkin : ∀ q ≥ 0, K.kin q = q ^ γ)
-    (hr : 3 / 2 + γ + 2 * s < r) (hw : r ≤ w) :
-    ∃ Q : H 0 w 2 →L[ℝ] H 1 (w + r) 2 →L[ℝ] H 1 (w + r) 2 →L[ℝ] ℂ,
-      ∀ F f h : S, Q (WeightedBesselPotentialSpace.ofSchwartz F)
-        (WeightedBesselPotentialSpace.ofSchwartz f) (WeightedBesselPotentialSpace.ofSchwartz h) =
-          weightedCollisionFourierTest K w F f h := by
-  have hw₀ : 0 ≤ w := by linarith
-  obtain ⟨A, hA, hbound⟩ :=
-    exists_norm_weightedCollisionFourierTest_viscous_le hK hfwd hs₀ hs hγ hkin hr hw
-  obtain ⟨P, hP⟩ := exists_weightedCollisionFourierTest_trilinear hK hfwd hs₀ hs hγ hw₀ hkin
-  let J₀ := schwartzWeightedLinear 0 w
-  let J₁ := schwartzWeightedLinear 1 (w + r)
-  have hB (F f h : S) : ‖P F f h‖ ≤ A * ‖J₀ F‖ * ‖J₁ f‖ * ‖J₁ h‖ := by
-    rw [hP]
-    exact hbound F f h
-  obtain ⟨Q, _, hQ⟩ := exists_extend_trilinear_of_bound P J₀ J₁ J₁
-    (denseRange_schwartzWeightedLinear 0 w) (denseRange_schwartzWeightedLinear 1 (w + r))
-    (denseRange_schwartzWeightedLinear 1 (w + r)) hA hB
-  exact ⟨Q, fun F f h => (hQ F f h).trans (hP F f h)⟩
-
-/-- The collision form and its angular truncations on the velocity spaces
-used in (7.10), with convergence on their common Schwartz core. -/
-theorem exists_weightedCollisionFourierTest_angularTruncations {K : CollisionKernel 3}
-    {s γ k : ℝ} {C : ℝ≥0}
-    (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
-    (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (hw : 3 / 2 + max (4 + γ) (3 + γ + 2 * s) < k) :
-    let d := k + γ / 2
-    let e := d + 2 * s
-    let VForm := H s d 2 →L[ℝ] H s e 2 →L[ℝ] H s d 2 →L[ℝ] ℂ
-    ∃ Q : VForm, ∃ U : ℝ → VForm,
-      ∀ f g h : S,
-        Q (WeightedBesselPotentialSpace.ofSchwartz f) (WeightedBesselPotentialSpace.ofSchwartz g)
-          (WeightedBesselPotentialSpace.ofSchwartz h) = weightedCollisionFourierTest K k f g h ∧
-        (∀ ε, U ε (WeightedBesselPotentialSpace.ofSchwartz f)
-          (WeightedBesselPotentialSpace.ofSchwartz g) (WeightedBesselPotentialSpace.ofSchwartz h) =
-            weightedCollisionFourierTest (K.angularTruncation ε) k f g h) ∧
-        Tendsto (fun ε => U ε (WeightedBesselPotentialSpace.ofSchwartz f)
-          (WeightedBesselPotentialSpace.ofSchwartz g) (WeightedBesselPotentialSpace.ofSchwartz h))
-          (𝓝[>] 0) (𝓝 (Q (WeightedBesselPotentialSpace.ofSchwartz f)
-            (WeightedBesselPotentialSpace.ofSchwartz g)
-            (WeightedBesselPotentialSpace.ofSchwartz h))) := by
-  intro d e VForm
-  obtain ⟨_, _, Q, _, hQ⟩ :=
-    exists_weightedCollisionFourierTest_extension hK hfwd hk hkin hs₀ hs hγ hγ₁ hw
-  have hex (ε : ℝ) : ∃ U : VForm, ∀ f g h : S,
-      U (WeightedBesselPotentialSpace.ofSchwartz f) (WeightedBesselPotentialSpace.ofSchwartz g)
-          (WeightedBesselPotentialSpace.ofSchwartz h) =
-        weightedCollisionFourierTest (K.angularTruncation ε) k f g h := by
-    obtain ⟨_, _, U, _, hU⟩ := exists_weightedCollisionFourierTest_extension
-      (hK.angularTruncation ε) (hfwd.angularTruncation ε) hk hkin hs₀ hs hγ hγ₁ hw
-    exact ⟨U, hU⟩
-  choose U hU using hex
-  refine ⟨Q, U, fun f g h => ⟨hQ f g h, fun ε => hU ε f g h, ?_⟩⟩
-  simp_rw [hQ f g h, hU _ f g h]
-  exact tendsto_weightedCollisionFourierTest_angularTruncation hK hs₀.le hs hγ hk hkin f g h
 
 end KineticTheory.Boltzmann.AMSY

@@ -26,19 +26,18 @@ overlaps with this folder.)
 | [Wasserstein.lean](Wasserstein.lean) | 289 | The gluing lemma; the **triangle inequality**; definiteness; monotonicity in `p`; the `EMetricSpace` instance on `WassersteinSpace p X` |
 | [CyclicalMonotone.lean](CyclicalMonotone.lean) | 323 | `IsCCyclicallyMonotone`; **optimal plans have `c`-cyclically monotone support**; weak duality |
 | [Rockafellar.lean](Rockafellar.lean) | 243 | **Rockafellar's theorem**; for the quadratic cost, cyclical monotonicity is the same as `c`-cyclical monotonicity |
-| [ConvexAE.lean](ConvexAE.lean) | 100 | Rademacher on open sets; convex functions are differentiable a.e.; a subgradient at a point of differentiability is the gradient |
 | [Brenier.lean](Brenier.lean) | 198 | **Brenier's theorem**, with uniqueness |
 | [CConcave.lean](CConcave.lean) | 311 | Rüschendorf's `c`-concave potential and `c`-transforms; dual attainment for bounded costs |
 | [Duality.lean](Duality.lean) | 275 | **Strong Kantorovich duality** for continuous costs; **Kantorovich–Rubinstein** |
 | [All.lean](All.lean) | 9 | Imports everything above |
-| **Total** | **2,233** | |
+| **Total** | **2,133** | |
 
 Imports between the files:
 
 - `Existence`, `Wasserstein` and `CyclicalMonotone` import `Basic`;
 - `Rockafellar` imports `CyclicalMonotone`;
-- `ConvexAE` imports only Mathlib;
-- `Brenier` imports `Existence`, `Rockafellar` and `ConvexAE`;
+- `Brenier` imports `Existence`, `Rockafellar` and `Toolkit/Calculus/Convex/ConvexAE` (moved there
+  2026-12-05: general convex analysis, not specific to transport);
 - `CConcave` imports `Existence` and `CyclicalMonotone`;
 - `Duality` imports `CConcave`.
 

@@ -1,6 +1,6 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Mollification.Smoothing
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.ChangeOfVariables.Linear
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 import PDEResearchLib.Toolkit.MeasureTheory.Convolution.YoungENNReal
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 

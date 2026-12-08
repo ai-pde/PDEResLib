@@ -1,16 +1,41 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Kernel
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Dissipation.SliceEnergy
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.SliceEnergy
 
-/-! # Cutoff convergence in the soft-potential slice dissipation -/
+/-! # Cutoff convergence in the soft-potential slice dissipation
+
+The truncation step of the density argument for the spaces of [AMUXY12] multiplies a field `f` by
+functions `q(x, v)` that are bounded and uniformly Lipschitz in `v`. This file bounds the phase
+dissipation of `q f`: the collision increment of `q f` splits into `q` times the increment of `f`
+and the increment of `q` times `f`, and the latter is controlled by
+`∫ μ_* min(|v' - v|², 1) f² dμ ≲ ‖f‖²_{L²_{(γ+2s)/2}}`, which in the soft range is at most
+`‖f‖²_{L²}`.
+Multipliers tending pointwise to zero then give dissipation tending to zero.
+
+## Main results
+
+* `IsPowerLawNonCutoff.exists_sliceDissipation_mul_le_weighted`: for `q² ≤ A` and
+  `(q(x, w) - q(x, v))² ≤ B min(|w - v|², 1)`,
+  `D(q f) ≤ 2 (A D(f) + B C ∫ ⟨v⟩^{γ+2s} f²)`, with `D = ∫ |||·(x, ·)|||² dx`.
+* `IsPowerLawNonCutoff.exists_sliceDissipation_mul_le`: the same with `‖f‖²_{L²}` in the soft range.
+* `AMUXY.JFA.tendsto_sliceDissipation_mul_of_tendsto_zero_weighted`,
+  `AMUXY.JFA.tendsto_sliceDissipation_mul_of_tendsto_zero`: `D(q_n f) → 0` when `q_n → 0`
+  pointwise with uniform bounds.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib Set
 open scoped ENNReal Topology
 
 noncomputable section
 
-namespace KineticTheory.Boltzmann.AMUXY.JFA
+namespace KineticTheory.Boltzmann
 
-open NonCutoff
+open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
@@ -19,25 +44,26 @@ local notation "Z" => (V × V) × sphere (0 : V) 1
 /-- The standard Maxwellian in dimension three. -/
 local notation "M" => stdMaxwellian 3
 
-/-- The displacement error from multiplication by a velocity cutoff. -/
-private def velocityCutoffError (f : Phase → ℝ) (y : PhaseCollision) : ℝ≥0∞ :=
+/-- The displacement error from multiplication by a velocity cutoff:
+`μ(v_*) min(|v' - v|², 1) f(x, v)²` at the phase collision point `(x, (v, v_*), σ)`. -/
+private def AMUXY.JFA.velocityCutoffError (f : Phase → ℝ) (y : PhaseCollision) : ℝ≥0∞ :=
   let v := y.2.1.1
   let vStar := y.2.1.2
   let vPost := postVel v vStar y.2.2
   ENNReal.ofReal (M vStar * min (‖vPost - v‖ ^ 2) 1 * f (y.1, v) ^ 2)
 
-/-- If `f` is measurable, then `velocityCutoffError f` is measurable. -/
-private theorem measurable_velocityCutoffError {f : Phase → ℝ} (hf : Measurable f) :
+/-- The displacement error is measurable. -/
+private theorem AMUXY.JFA.measurable_velocityCutoffError {f : Phase → ℝ} (hf : Measurable f) :
     Measurable (velocityCutoffError f) := by
   unfold velocityCutoffError
   simp only [stdMaxwellian_def]
   fun_prop
 
-/-- For a JFA collision kernel, the integrated velocity cutoff error is bounded by a constant
-times the squared $L^2$ norm with velocity weight $\langle v\rangle^{\gamma+2s}$ in the integral.
--/
-private theorem exists_velocityCutoffError_le_weighted {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) :
+/-- The integrated displacement error is bounded by `C ∫ ⟨v⟩^{γ+2s} f²`: at fixed `v`, the
+integral of `μ_* min(|v' - v|², 1)` against the collision kernel is at most `C ⟨v⟩^{γ+2s}`, by the
+angular tail bound of the kernel. -/
+private theorem AMUXY.JFA.exists_velocityCutoffError_le_weighted {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : Phase → ℝ, Measurable f →
       (∫⁻ y, velocityCutoffError f y ∂phaseCollisionMeasure K) ≤ C *
         ∫⁻ z, ENNReal.ofReal (bracket z.2 ^ (γ + 2 * s) * f z ^ 2) := by
@@ -75,10 +101,9 @@ private theorem exists_velocityCutoffError_le_weighted {K : CollisionKernel 3} {
   rw [lintegral_const_mul _ hm.lintegral_prod_right', ← lintegral_prod _ hm.aemeasurable]
   rfl
 
-/-- For a soft potential, the integrated velocity cutoff error is bounded by a constant times the
-unweighted squared $L^2$ norm. -/
-private theorem exists_velocityCutoffError_le {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ) :
+/-- In the soft range the displacement error is bounded by `C ‖f‖²_{L²}`. -/
+private theorem AMUXY.JFA.exists_velocityCutoffError_le {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : Phase → ℝ, Measurable f →
       (∫⁻ y, velocityCutoffError f y ∂phaseCollisionMeasure K) ≤ C * eLpNorm f 2 volume ^ 2 := by
   obtain ⟨C, hC, h⟩ := exists_velocityCutoffError_le_weighted hK
@@ -92,7 +117,7 @@ private theorem exists_velocityCutoffError_le {K : CollisionKernel 3} {s γ : �
 
 /-- A pointwise energy bound for a multiplier that is bounded and has
 uniformly controlled differences in velocity. -/
-private theorem enorm_cutoff_collision_sq_le {q f : Phase → ℝ} {A B : ℝ}
+private theorem AMUXY.JFA.enorm_cutoff_collision_sq_le {q f : Phase → ℝ} {A B : ℝ}
     (hA : 0 ≤ A) (hB : 0 ≤ B) (hq : ∀ z, q z ^ 2 ≤ A)
     (hdiff : ∀ x v w, (q (x, w) - q (x, v)) ^ 2 ≤ B * min (‖w - v‖ ^ 2) 1)
     (y : PhaseCollision) :
@@ -142,8 +167,9 @@ private theorem enorm_cutoff_collision_sq_le {q f : Phase → ℝ} {A B : ℝ}
 
 /-- Bounded uniformly Lipschitz velocity multipliers act on the soft
 non-isotropic phase energy with the weighted `L²_{s+γ/2}` remainder. -/
-theorem JFAKernel.exists_sliceDissipation_mul_le_weighted {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) :
+theorem NonCutoff.IsPowerLawNonCutoff.exists_sliceDissipation_mul_le_weighted
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {q f : Phase → ℝ} {A B : ℝ},
       Measurable q → Measurable f → 0 ≤ A → 0 ≤ B → (∀ z, q z ^ 2 ≤ A) →
       (∀ x v w, (q (x, w) - q (x, v)) ^ 2 ≤ B * min (‖w - v‖ ^ 2) 1) →
@@ -171,8 +197,9 @@ theorem JFAKernel.exists_sliceDissipation_mul_le_weighted {K : CollisionKernel 3
 
 /-- Bounded uniformly Lipschitz velocity multipliers act on the soft
 non-isotropic phase energy with an ordinary `L²` remainder. -/
-theorem JFAKernel.exists_sliceDissipation_mul_le {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ) :
+theorem NonCutoff.IsPowerLawNonCutoff.exists_sliceDissipation_mul_le
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {q f : Phase → ℝ} {A B : ℝ},
       Measurable q → Measurable f → 0 ≤ A → 0 ≤ B → (∀ z, q z ^ 2 ≤ A) →
       (∀ x v w, (q (x, w) - q (x, v)) ^ 2 ≤ B * min (‖w - v‖ ^ 2) 1) →
@@ -198,11 +225,12 @@ theorem JFAKernel.exists_sliceDissipation_mul_le {K : CollisionKernel 3} {s γ :
   gcongr
   exact hC₁ f hf
 
-/-- Multipliers tending pointwise to zero, with uniform velocity difference
-bounds, vanish in the non-isotropic phase dissipation of a fixed soft field. -/
-theorem tendsto_sliceDissipation_mul_of_tendsto_zero {K : CollisionKernel 3} {s γ : ℝ}
-    (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ)
-    {f : Phase → ℝ} (hf : Measurable f) (hf₂ : MemLp f 2 volume)
+/-- Uniformly Lipschitz multipliers that converge pointwise to zero
+vanish in collision energy under the velocity norm of Proposition 2.2. -/
+theorem AMUXY.JFA.tendsto_sliceDissipation_mul_of_tendsto_zero_weighted
+    {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) {f : Phase → ℝ} (hf : Measurable f)
+    (hW : (∫⁻ z : Phase, ENNReal.ofReal (bracket z.2 ^ (γ + 2 * s) * f z ^ 2)) ≠ ⊤)
     (hD : sliceDissipation K f ≠ ⊤) {q : ℕ → Phase → ℝ} (hm : ∀ n, Measurable (q n))
     {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hq : ∀ n z, q n z ^ 2 ≤ A)
     (hdiff : ∀ n x v w, (q n (x, w) - q n (x, v)) ^ 2 ≤ B * min (‖w - v‖ ^ 2) 1)
@@ -214,9 +242,8 @@ theorem tendsto_sliceDissipation_mul_of_tendsto_zero {K : CollisionKernel 3} {s 
   have hV : Measurable V₀ := measurable_velocityCutoffError hf
   have hUfin : (∫⁻ y, U y ∂phaseCollisionMeasure K) ≠ ⊤ := by
     rwa [sliceDissipation_eq_eLpNorm_sq K hf, eLpNorm_two_sq] at hD
-  obtain ⟨C, hC, hVle⟩ := exists_velocityCutoffError_le hK hsoft
-  have hVfin := ne_top_of_le_ne_top (ENNReal.mul_ne_top hC
-    (ENNReal.pow_ne_top (n := 2) hf₂.eLpNorm_ne_top)) (hVle f hf)
+  obtain ⟨C, hC, hVle⟩ := exists_velocityCutoffError_le_weighted hK
+  have hVfin := ne_top_of_le_ne_top (ENNReal.mul_ne_top hC hW) (hVle f hf)
   have hqm n : Measurable (q n * f) := (hm n).mul hf
   simp_rw [sliceDissipation_eq_eLpNorm_sq K (hqm _), eLpNorm_two_sq]
   rw [← lintegral_zero]
@@ -247,4 +274,27 @@ theorem tendsto_sliceDissipation_mul_of_tendsto_zero {K : CollisionKernel 3} {s 
     simpa [Function.comp_def] using (ENNReal.continuous_pow 2).continuousAt.tendsto.comp
       (continuous_enorm.continuousAt.tendsto.comp h₄)
 
-end KineticTheory.Boltzmann.AMUXY.JFA
+/-- Multipliers tending pointwise to zero, with uniform velocity difference
+bounds, vanish in the non-isotropic phase dissipation of a fixed soft field, i.e. of a field in
+`L²` with finite dissipation. -/
+theorem AMUXY.JFA.tendsto_sliceDissipation_mul_of_tendsto_zero {K : CollisionKernel 3} {s γ : ℝ}
+    (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ)
+    {f : Phase → ℝ} (hf : Measurable f) (hf₂ : MemLp f 2 volume)
+    (hD : sliceDissipation K f ≠ ⊤) {q : ℕ → Phase → ℝ} (hm : ∀ n, Measurable (q n))
+    {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hq : ∀ n z, q n z ^ 2 ≤ A)
+    (hdiff : ∀ n x v w, (q n (x, w) - q n (x, v)) ^ 2 ≤ B * min (‖w - v‖ ^ 2) 1)
+    (ht : ∀ z, Tendsto (fun n => q n z) atTop (𝓝 0)) :
+    Tendsto (fun n => sliceDissipation K (q n * f)) atTop (𝓝 0) := by
+  have hW : (∫⁻ z : Phase, ENNReal.ofReal (bracket z.2 ^ (γ + 2 * s) * f z ^ 2)) ≤
+      eLpNorm f 2 volume ^ 2 := by
+    rw [eLpNorm_two_sq]
+    refine lintegral_mono fun z => ?_
+    rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
+    apply ENNReal.ofReal_le_ofReal
+    apply mul_le_of_le_one_left (sq_nonneg _)
+    simpa only [Real.rpow_zero] using bracket_rpow_mono (ξ := z.2) hsoft
+  exact tendsto_sliceDissipation_mul_of_tendsto_zero_weighted hK hf
+    (ne_top_of_le_ne_top (ENNReal.pow_ne_top hf₂.eLpNorm_ne_top) hW) hD
+    hm hA hB hq hdiff ht
+
+end KineticTheory.Boltzmann

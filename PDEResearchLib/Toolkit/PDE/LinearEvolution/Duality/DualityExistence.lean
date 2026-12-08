@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.TimeDependent.Basic
-import PDEResearchLib.Toolkit.FunctionalAnalysis.DualityExistence
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Duality.DualityExistence
 import PDEResearchLib.Toolkit.ODE.GronwallIntegral
 
 /-!

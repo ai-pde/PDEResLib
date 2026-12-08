@@ -1,7 +1,7 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Potential
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Compactness.Convex
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.StarShaped
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 
 /-!
 # `L^q` bounds and the Rellich–Kondrachov theorem into `L^q` on convex sets

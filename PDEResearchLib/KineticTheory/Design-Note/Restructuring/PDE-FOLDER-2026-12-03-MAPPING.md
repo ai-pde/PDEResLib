@@ -13,13 +13,13 @@ Module names change accordingly (`PDEResLib.Toolkit.ClassicalPDE.*` →
 `PDEResLib.Toolkit.PDE.ClassicalPDE.*`, `PDEResLib.Toolkit.FunctionSpaces.TimeDependent.DualityExistence`
 → `PDEResLib.Toolkit.PDE.LinearEvolution.Duality.DualityExistence`). Declarations and namespaces are
 unchanged (the time layer keeps the namespace `PDEResLib.TimeDependent`; renaming it is a
-declaration change and needs approval). Not moved: `Toolkit/FunctionalAnalysis/DualityExistence.lean`
+declaration change and needs approval). Not moved: `Toolkit/FunctionalAnalysis/Duality/DualityExistence.lean`
 (the abstract Hahn–Banach principle, functional analysis) and `KineticTheory/LinearCauchy/` (the
 kinetic instance). Snapshot folders outside `PDEResLib/` were not edited.
 
 References rewritten in 116 files (91 Lean): imports, path mentions in docstrings and notes,
 `tools/rules.json`, the Toolkit table in `PDEResLib/README.md` (new row `PDE/LinearEvolution/`).
 One file of the AMSY-Hk paper folder changed (import line only):
-`Boltzmann/Papers/AMSY-Hk/Energy/Viscosity.lean`.
+`Equations/Boltzmann/Papers/AMSY-Hk/Energy/Viscosity.lean`.
 
 Build after the move: all 91 rewritten Lean modules and their dependents build (3863 jobs), 2026-12-03.

@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Normed.Lp.SmoothApprox
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Velocity.MixedForm
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Velocity.SobolevUpper
-import PDEResearchLib.Toolkit.FunctionalAnalysis.TrilinearExtension
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Operators.TrilinearExtension
 
 /-! # The continuous mixed form with Gaussian weighted (L²) data -/
 
@@ -63,32 +63,24 @@ private theorem denseRange_mixedGaussianSchwartzToLp : DenseRange mixedGaussianS
   change mixedGaussianWeight v * (f v / mixedGaussianWeight v) = f v
   field_simp [hn v]
 
-/-- Lemma 2.15 as a continuous bilinear pairing on the entire Gaussian
-weighted (L²) space. Schwartz data identify the extension uniquely. -/
-theorem JFAKernel.exists_continuous_mixed_pairing
-    {K : CollisionKernel 3} {s γ : ℝ} (hK : JFAKernel K s γ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∃ L : X →L[ℝ] X →L[ℝ] ℝ,
-      (∀ u v, ‖L u v‖ ≤ C * ‖u‖ * ‖v‖) ∧
-      ∀ g h : 𝓢(V, ℝ), L (mixedGaussianSchwartzToLp g) (mixedGaussianSchwartzToLp h) =
-        symmetricPerturbationPairing K g q h := by
-  obtain ⟨J, hJ, hk, _, he⟩ := hK.exists_measurable_kinetic_representative
-  obtain ⟨B, hB, hE⟩ := hJ.exists_schwartz_energy_le_weightedSobolev
-  have hfin (g : 𝓢(V, ℝ)) : nonIsotropicEnergy J g ≠ ⊤ :=
-    ne_top_of_le_ne_top (by finiteness) (hE g)
-  obtain ⟨C, hC, h⟩ := hJ.exists_mixed_pairing_le
-  let T := mixedPairingSchwartz J hk hJ.measurable_angular hfin
+/-- Extend a bilinear form bounded in the two Gaussian-weighted L² norms
+along the common Schwartz embedding. -/
+theorem exists_continuous_mixed_pairing_of_bound
+    (T : 𝓢(V, ℝ) →ₗ[ℝ] 𝓢(V, ℝ) →ₗ[ℝ] ℝ) {C : ℝ≥0∞} (hC : C ≠ ⊤)
+    (hT' : ∀ g h : 𝓢(V, ℝ), ‖T g h‖ₑ ≤ C * mixedGaussianNorm g * mixedGaussianNorm h) :
+    ∃ L : X →L[ℝ] X →L[ℝ] ℝ, (∀ u v, ‖L u v‖ ≤ C.toReal * ‖u‖ * ‖v‖) ∧
+      ∀ g h : 𝓢(V, ℝ), L (mixedGaussianSchwartzToLp g) (mixedGaussianSchwartzToLp h) = T g h := by
   let F : 𝓢(V, ℝ) →ₗ[ℝ] 𝓢(V, ℝ) →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ :=
     T.compr₂ (LinearMap.id.smulRight (1 : ℝ →ₗ[ℝ] ℝ))
   have hN (g : 𝓢(V, ℝ)) : mixedGaussianNorm g = ‖mixedGaussianSchwartzToLp g‖ₑ := by
     rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_mixedGaussianSchwartzToLp g)]
     rfl
-  have hT (g h' : 𝓢(V, ℝ)) :
-      ‖T g h'‖ ≤ C.toReal * ‖mixedGaussianSchwartzToLp g‖ * ‖mixedGaussianSchwartzToLp h'‖ := by
-    have hh := h g.continuous.measurable h'.continuous.measurable (hfin g) (hfin h')
-    rw [hN, hN] at hh
-    change ‖symmetricPerturbationPairing J g q h'‖ ≤ _
+  have hT (g h : 𝓢(V, ℝ)) :
+      ‖T g h‖ ≤ C.toReal * ‖mixedGaussianSchwartzToLp g‖ * ‖mixedGaussianSchwartzToLp h‖ := by
+    have hb := hT' g h
+    rw [hN, hN] at hb
     simpa only [ENNReal.toReal_mul, toReal_enorm] using
-      ENNReal.toReal_mono (by finiteness) hh
+      ENNReal.toReal_mono (by finiteness) hb
   have hF (g h' : 𝓢(V, ℝ)) (z : ℝ) :
       ‖F g h' z‖ ≤ C.toReal * ‖mixedGaussianSchwartzToLp g‖ *
         ‖mixedGaussianSchwartzToLp h'‖ * ‖z‖ := by
@@ -101,15 +93,35 @@ theorem JFAKernel.exists_continuous_mixed_pairing
   let L : X →L[ℝ] X →L[ℝ] ℝ :=
     (ContinuousLinearMap.compL ℝ X (ℝ →L[ℝ] ℝ) ℝ
       (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ))).comp Q
-  refine ⟨C.toReal, ENNReal.toReal_nonneg, L, fun u v => ?_, fun g h' => ?_⟩
+  refine ⟨L, fun u v => ?_, fun g h' => ?_⟩
   · change ‖Q u v 1‖ ≤ _
     simpa only [norm_one, mul_one] using hQ u v 1
   · change Q (mixedGaussianSchwartzToLp g) (mixedGaussianSchwartzToLp h') 1 = _
     have hEq := hQ' g h' (1 : ℝ)
     change Q (mixedGaussianSchwartzToLp g) (mixedGaussianSchwartzToLp h') 1 = F g h' 1 at hEq
     rw [hEq]
-    change T g h' * 1 = _
-    simp only [mul_one, T, mixedPairingSchwartz, LinearMap.mk₂_apply,
-      symmetricPerturbationPairing, he]
+    change T g h' * 1 = T g h'
+
+    rw [mul_one]
+
+/-- Lemma 2.15 as a continuous bilinear pairing on the entire Gaussian
+weighted (L²) space. Schwartz data identify the extension uniquely. -/
+theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.exists_continuous_mixed_pairing
+    {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ L : X →L[ℝ] X →L[ℝ] ℝ,
+      (∀ u v, ‖L u v‖ ≤ C * ‖u‖ * ‖v‖) ∧
+      ∀ g h : 𝓢(V, ℝ), L (mixedGaussianSchwartzToLp g) (mixedGaussianSchwartzToLp h) =
+        symmetricPerturbationPairing K g q h := by
+  obtain ⟨J, hJ, hk, _, he⟩ := hK.exists_measurable_kinetic_representative
+  obtain ⟨B, hB, hE⟩ := hJ.exists_schwartz_energy_le_weightedSobolev
+  have hfin (g : 𝓢(V, ℝ)) : nonIsotropicEnergy J g ≠ ⊤ :=
+    ne_top_of_le_ne_top (by finiteness) (hE g)
+  obtain ⟨C, hC, h⟩ := hJ.exists_mixed_pairing_le
+  let T := mixedPairingSchwartz J hk hJ.measurable_angular hfin
+  obtain ⟨L, hL, hL'⟩ := exists_continuous_mixed_pairing_of_bound T hC
+    (fun g h' => h g.continuous.measurable h'.continuous.measurable (hfin g) (hfin h'))
+  refine ⟨C.toReal, ENNReal.toReal_nonneg, L, hL, fun g h' => ?_⟩
+  rw [hL']
+  simp only [T, mixedPairingSchwartz, LinearMap.mk₂_apply, symmetricPerturbationPairing, he]
 
 end KineticTheory.Boltzmann.AMUXY.JFA

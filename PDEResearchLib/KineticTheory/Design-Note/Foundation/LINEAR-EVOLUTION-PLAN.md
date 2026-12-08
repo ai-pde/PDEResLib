@@ -30,17 +30,17 @@ and what [11] had to build by hand (`AMSY-Hk/Existence/`, about 20k lines), is:
 
 - Write only new files in `PDEResLib/Toolkit/PDE/LinearEvolution/`. Do not edit existing files
   anywhere (including `DualityExistence.lean`, `KineticTheory/LinearCauchy/`, and anything in
-  `KineticTheory/Boltzmann/Papers/`). Do not register modules in any `All.lean`.
+  `KineticTheory/Equations/Boltzmann/Papers/`). Do not register modules in any `All.lean`.
 - Do not read or write outside `/Users/weiran/pde_ai`; scratch files go in
   `PDEResLib/KineticTheory/Design-Note/Foundation/` and are deleted afterwards. No git.
 - No `sorry`, `axiom`, `native_decide`; never `import Mathlib` (minimal imports). Lines ≤ 100
   characters, files ≤ 1500 lines. Aim for default heartbeats; never above 1M (split proofs).
 - Mathlib naming and style; docstrings on every public declaration; the word "jet" never appears.
 - Real scalars only (`ℝ`), real Hilbert spaces.
-- Reuse the Toolkit: `GelfandTriple` (`Toolkit/FunctionalAnalysis/GelfandTriple.lean`),
+- Reuse the Toolkit: `GelfandTriple` (`Toolkit/FunctionalAnalysis/Duality/GelfandTriple.lean`),
   `W^{1,p}(a, b; X)`, `MemW`, `continuousRep`, the energy identity lemmas
   (`Toolkit/FunctionSpaces/TimeDependent/{Basic, Continuous, Calculus, LionsMagenes}.lean`), the
-  duality principle (`Toolkit/FunctionalAnalysis/DualityExistence.lean`:
+  duality principle (`Toolkit/FunctionalAnalysis/Duality/DualityExistence.lean`:
   `exists_apply_eq_of_norm_le`, `exists_inner_eq_of_norm_le`), weak compactness
   (`Toolkit/FunctionalAnalysis/WeakConvergence/`), Grönwall (`Toolkit/ODE/`). You may read, but
   not import, the [11] lemmas that solved these problems concretely (they are in the paper

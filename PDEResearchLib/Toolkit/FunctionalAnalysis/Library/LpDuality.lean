@@ -424,6 +424,13 @@ def pairingCLM {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q] (
     Lp ℝ p μ →L[ℝ] ℝ :=
   ((ContinuousLinearMap.mul ℝ ℝ).lpPairing μ p q).flip g
 
+omit [IsFiniteMeasure μ] in
+theorem pairingCLM_apply {q : ℝ≥0∞} [Fact (1 ≤ q)] [ENNReal.HolderConjugate p q] (g : Lp ℝ q μ)
+    (f : Lp ℝ p μ) : pairingCLM g f = ∫ x, f x * g x ∂μ := by
+  unfold pairingCLM
+  rw [ContinuousLinearMap.flip_apply, ContinuousLinearMap.lpPairing_eq_integral]
+  simp [ContinuousLinearMap.mul_apply']
+
 variable (hpt : p ≠ ⊤) (Λ : Lp ℝ p μ →L[ℝ] ℝ)
 include hpt Λ
 
@@ -599,6 +606,31 @@ theorem memLp_repFun {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p
 /-- The representing element `g ∈ L^q` of `Λ`. -/
 def rep {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) : Lp ℝ q μ :=
   (memLp_repFun hpt Λ hp1).1.toLp _
+
+theorem rep_coeFn {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) :
+    ⇑(rep (q := q) hpt Λ hp1) =ᵐ[μ] repFun hpt Λ :=
+  MemLp.coeFn_toLp _
+
+/-- **Riesz representation for `L^p`**: `Λ f = ∫ f g` for every `f ∈ L^p`. -/
+theorem apply_eq_integral {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) (f : Lp ℝ p μ) :
+    Λ f = ∫ x, f x * rep (q := q) hpt Λ hp1 x ∂μ := by
+  haveI : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
+  rw [← pairingCLM_apply]
+  have hΛ : (⇑Λ : Lp ℝ p μ → ℝ) = ⇑(pairingCLM (rep (q := q) hpt Λ hp1)) := by
+    refine (Lp.simpleFunc.denseRange (E := ℝ) (μ := μ) hpt).equalizer Λ.continuous
+      (pairingCLM _).continuous (funext fun s => ?_)
+    simp only [Function.comp_apply]
+    rw [pairingCLM_apply, apply_eq_integral_simpleFunc hpt Λ s]
+    apply integral_congr_ae
+    filter_upwards [rep_coeFn (q := q) hpt Λ hp1] with x hx
+    rw [hx]
+  exact congrFun hΛ f
+
+/-- **Duality `(L^p)* = L^q`**: every bounded linear functional on `L^p(μ)` (`μ` finite,
+`1 < p < ∞`, `1/p + 1/q = 1`) is the pairing with some `g ∈ L^q(μ)`. -/
+theorem exists_Lq_rep {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p) :
+    ∃ g : Lp ℝ q μ, ∀ f : Lp ℝ p μ, Λ f = ∫ x, f x * g x ∂μ :=
+  ⟨rep (q := q) hpt Λ hp1, apply_eq_integral hpt Λ hp1⟩
 
 end Representation
 

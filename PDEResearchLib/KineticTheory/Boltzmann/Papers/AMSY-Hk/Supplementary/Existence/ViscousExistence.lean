@@ -118,7 +118,7 @@ private theorem WeightedJet.IsReal.inclusion_of_viscous {k : ℝ} {m₀ : ℝ≥
   filter_upwards [h.ae_component_toDistribution_eq a, hu a] with x hx hR
   exact hx.symm ▸ hR
 
-set_option maxHeartbeats 1700000 in
+set_option maxHeartbeats 400000 in
 set_option synthInstance.maxHeartbeats 150000 in
 /-- The viscous frozen problem has a transposition solution in (7.10).
 The weak equation includes its initial datum through the endpoint term. -/

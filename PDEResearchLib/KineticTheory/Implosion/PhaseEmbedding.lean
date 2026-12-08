@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.UnitCubeBound
-import PDEResearchLib.KineticTheory.Basic
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
 import PDEResearchLib.FluidEquations.Euler.Compressible.Implosion.Profile
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket

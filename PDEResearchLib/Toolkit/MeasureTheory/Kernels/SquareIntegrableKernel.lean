@@ -2,7 +2,7 @@ import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 import PDEResearchLib.Toolkit.FunctionalAnalysis.Compactness.SequentialCompactOperator
 import PDEResearchLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertBoundedSeqWeakSubseq
 import PDEResearchLib.Toolkit.FunctionSpaces.TimeDependent.JointLp
-import PDEResearchLib.Toolkit.MeasureTheory.L2NormSqIntegral
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
 /-! # Compact integral operators with square-integrable kernels -/

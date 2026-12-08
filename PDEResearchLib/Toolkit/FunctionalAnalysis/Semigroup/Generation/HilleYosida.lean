@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
-import PDEResearchLib.Toolkit.FunctionalAnalysis.StrongConvergence
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Operators.StrongConvergence
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.MeanValue

@@ -45,7 +45,9 @@ The two sources are merged by topic. A module from the top-level `Toolkit/` and 
 | `ODE/` | Carathéodory existence (incl. the global affine solver of the Galerkin system), flows, Grönwall, stability | `PDE/Methods/ODEMethods` |
 | `PDE/ClassicalPDE/` | textbook PDE theory as the base for research: `Elliptic/` (with `Laplace/`), `Parabolic/` (with `Heat/`, the parabolic operator, its form properties and weak formulation), `Hyperbolic/` (`Wave/`, `Transport/`, `Kato/` two-norm local existence) | `PDE/Basics`, `PDE/Equations`, `PDE/Regularity/Elliptic`, `PDE/Methods/Galerkin/Parabolic`, `Toolkit/Kato` |
 | `PDE/LinearEvolution/` | existence and uniqueness for linear evolution equations by duality (Lions' transposition method): the time layer `DualityExistence` (backward energy estimate, representation in `L²(a, b; H)`); planned abstract framework, see `KineticTheory/Design-Note/Foundation/LINEAR-EVOLUTION-FRAMEWORK.md` | — |
-| `NonlinearStability/`, `OptimalTransport/`, `Geometry/` | as in the top-level `Toolkit/` | `Toolkit/*` |
+| `PDE/Stability/` | nonlinear stability of evolution equations: Lyapunov–Perron finite-codimension stability (`C0Semigroup.exists_decaying_mildSolution`); the F3 nonlinear enlargement goes here | `Toolkit/NonlinearStability` (split 2026-12-05; Ważewski selection and the continuous no-retraction theorem moved to `FunctionalAnalysis/FixedPoint/Brouwer/`) |
+| `Calculus/Convex/` | convex analysis: convex envelopes and slope sets (geometric half of ABP), a.e. differentiability of convex functions, subgradients | `Toolkit/Geometry/ConvexEnvelope`, `Toolkit/OptimalTransport/ConvexAE` (moved 2026-12-05) |
+| `OptimalTransport/` | as in the top-level `Toolkit/` | `Toolkit/*` |
 
 From `PDE/`, only the modules in the import closure were copied. Since the ODE solver was split
 out of `ParabolicExistenceCaratheodory`, that file and `GalerkinODE` (Evans' concrete Galerkin

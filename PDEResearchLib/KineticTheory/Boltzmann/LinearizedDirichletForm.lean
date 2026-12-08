@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.Boltzmann.CollisionGeometry.CollisionMeasure
-import PDEResearchLib.KineticTheory.Hydrodynamics
+import PDEResearchLib.KineticTheory.Foundations.Hydrodynamics
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
 
 /-! # The quadratic form of the linearized Boltzmann collision operator

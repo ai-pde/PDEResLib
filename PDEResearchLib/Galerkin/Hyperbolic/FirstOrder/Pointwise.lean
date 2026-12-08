@@ -20,7 +20,7 @@ For `u' + B(t)u = f`, `u(0) = u₀`, with `B(t)u = b(t; u, ·) ∈ V'` and `ι�
 * `exists_pointwiseSolution_hyperbolic` — existence, with the energy bound
   `‖u(t)‖²_H ≤ e^{(2|γ|+1)T} (‖u₀‖² + ∫₀ᵀ ‖f‖²)` a.e.
 
-Uses the scalar lemma `integral_deriv_mul_of_weakDeriv` of `WeakDerivative.lean` and the
+Uses the scalar lemma `PDEResLib.integral_deriv_mul_of_weakDeriv` of `WeakDerivative.lean` and the
 `V'`-valued primitive representation
 `HasWeakLineDeriv.exists_ae_eq_add_intervalIntegral_of_integrableOn`.
 -/
@@ -102,7 +102,7 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
     linarith
   have hd : ∀ v, PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩
       (fun t => ⟪u t, G.ι v⟫) 1 (fun t => z t v) := fun v =>
-    hasWeakLineDeriv_Ioo_of_integrableOn (hgv v) (hzv v) (hd' v)
+    PDEResLib.hasWeakLineDeriv_Ioo_of_integrableOn (hgv v) (hzv v) (hd' v)
   have hu' : MemLp (fun t => G.j (u t)) 2 μ := G.j.comp_memLp' hu
   have hdual : PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t => G.j (u t)) 1 z :=
     PDEResLib.TimeDependent.hasWeakLineDeriv_iff_forall_apply.2
@@ -137,7 +137,7 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
       rw [Real.dist_eq, sub_zero]; exact (by linarith : T / 2 ≤ t).trans (le_abs_self t))
     have hψ0 : ψ 0 = 1 := ψ.one_of_mem_closedBall (by simp [ψ.rIn_pos.le])
     have hψ1 : ContDiff ℝ 1 ψ := ψ.contDiff
-    have e := integral_deriv_mul_of_weakDeriv hT (hzv v) (hd v) hgc hae hψ1 (hψT T le_rfl)
+    have e := PDEResLib.integral_deriv_mul_of_weakDeriv hT (hzv v) (hd v) hgc hae hψ1 (hψT T le_rfl)
     have hW := h v ψ ⟨hψ1, hψT⟩
     rw [e, hsplit v ψ hψ1.continuous, hψ0] at hW
     simp only [intervalIntegral.integral_same, add_zero, one_mul] at hW

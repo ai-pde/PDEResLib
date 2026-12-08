@@ -1,4 +1,7 @@
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Velocity.WeightTransfer
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightTransfer
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.FormApproximation
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Velocity.Comparisons
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Dissipation.CollisionGraph
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.Linearized.TripleNormCoercivity.Sobolev
 
 /-! # Weighted Sobolev control on the finite velocity form domain -/
@@ -8,9 +11,9 @@ open scoped ENNReal SchwartzMap Topology
 
 noncomputable section
 
-namespace KineticTheory.Boltzmann.AMUXY.JFA
+namespace KineticTheory.Boltzmann
 
-open NonCutoff
+open AMUXY.JFA NonCutoff
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
@@ -19,14 +22,14 @@ local notation "V" => Vel 3
 local notation "H" "[" s "," γ "]" => WeightedBesselPotentialSpace V ℂ s (γ / 2) 2
 
 /-- The weighted velocity representative of a positive-order weighted Bessel field. -/
-def weightedSobolevToL2 {s ℓ : ℝ} (hs : 0 ≤ s) :
+def AMUXY.JFA.weightedSobolevToL2 {s ℓ : ℝ} (hs : 0 ≤ s) :
     WeightedBesselPotentialSpace V ℂ s ℓ 2 →L[ℂ] Lp ℂ 2 (volume : Measure V) :=
   (BesselPotentialSpace.toL2 ℂ hs).comp
     (WeightedBesselPotentialSpace.toBesselₗᵢ V ℂ s ℓ 2).toLinearIsometry.toContinuousLinearMap
 
 /-- On Schwartz fields the weighted Sobolev representative is the
 Schwartz function multiplied by the velocity weight. -/
-theorem weightedSobolevToL2_ofSchwartz_ae {s ℓ : ℝ} (hs : 0 ≤ s)
+theorem AMUXY.JFA.weightedSobolevToL2_ofSchwartz_ae {s ℓ : ℝ} (hs : 0 ≤ s)
     (f : 𝓢(V, ℝ)) :
     ⇑(weightedSobolevToL2 (ℓ := ℓ) hs
       (WeightedBesselPotentialSpace.ofSchwartz (f.postcompCLM Complex.ofRealCLM))) =ᵐ[volume]
@@ -42,9 +45,7 @@ theorem weightedSobolevToL2_ofSchwartz_ae {s ℓ : ℝ} (hs : 0 ≤ s)
     SchwartzMap.postcompCLM_apply]
   simp only [bracketWeight_eq, smul_eq_mul, Complex.ofReal_mul, Complex.ofRealCLM_apply]
 
-/-- A Cauchy sequence in the form core gives a Cauchy sequence of weighted Sobolev representatives
-under the core estimate. -/
-private theorem cauchySeq_weightedSobolev_of_formCore {s γ : ℝ}
+private theorem AMUXY.JFA.cauchySeq_weightedSobolev_of_formCore {s γ : ℝ}
     {K : CollisionKernel 3} {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (hSob : ∀ f : 𝓢(V, ℝ),
       ‖(WeightedBesselPotentialSpace.ofSchwartz (f.postcompCLM Complex.ofRealCLM) : H[s, γ])‖ₑ ^ 2 ≤
@@ -92,8 +93,8 @@ private theorem cauchySeq_weightedSobolev_of_formCore {s γ : ℝ}
 
 /-- Proposition 2.2, lower bound on the measurable finite-energy domain.
  The representative equality means that the weight is applied before the Bessel norm. -/
-theorem JFAKernel.exists_weightedSobolev_of_nonIsotropicEnergy
-    {K : CollisionKernel 3} {s γ : ℝ} (hK : JFAKernel K s γ) :
+theorem NonCutoff.IsPowerLawNonCutoff.exists_weightedSobolev_of_nonIsotropicEnergy
+    {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {g : V → ℝ}, Measurable g → nonIsotropicEnergy K g ≠ ⊤ →
       ∃ U : H[s, γ], ⇑(weightedSobolevToL2 hK.s_pos.le U) =ᵐ[volume]
         (fun v => ((bracket v ^ (γ / 2) * g v : ℝ) : ℂ)) ∧
@@ -129,4 +130,4 @@ theorem JFAKernel.exists_weightedSobolev_of_nonIsotropicEnergy
     rw [add_mul]
     exact add_le_add hSq (hW hg)
 
-end KineticTheory.Boltzmann.AMUXY.JFA
+end KineticTheory.Boltzmann

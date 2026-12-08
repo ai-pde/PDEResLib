@@ -11,7 +11,7 @@ Toolkit: MeasureTheory/Integrals/PolarCoordinates.lean:91 integral_eq_integral_t
 RadialIntegrals:75+; Sobolev/Domains/Boundary/Sphere.lean:164 map_toSphere_volume;
 HarmonicAnalysis/Fourier/RadialSymmetryFourierInverse.lean:57 sphereEquiv, :72 measurePreserving, :97, :104
 (misplaced → MeasureTheory); Calculus/Integration/UnitBallVolumeSphereArea.lean:34 UnitSphereArea.unitSphereArea.
-Duplicates: sphere area ×3 (above; KineticTheory/Vlasov/Basic.lean:52 sphereArea;
+Duplicates: sphere area ×3 (above; KineticTheory/Equations/Vlasov/Basic.lean:52 sphereArea;
 CalderonZygmund/HomogeneousKernelAnnulusBounds.lean:217 unitSphereArea); integral_eq_toSphere_mul ×2
 (PrincipalValueHomogeneous:47, RadialSymmetryFourierInverse:165) likely subsumed by PolarCoordinates:91.
 Missing: zonal formula, azimuthal symmetry, exchange identity, v⋆→v⋆' change of variables.

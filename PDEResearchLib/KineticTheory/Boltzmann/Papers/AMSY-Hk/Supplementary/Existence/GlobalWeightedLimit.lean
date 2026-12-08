@@ -61,17 +61,13 @@ set_option synthInstance.maxHeartbeats 150000 in
 local instance instWeightedLimitNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     NormedAddCommGroup Y[s, m₀, k] := (WeightedJet.realSubmodule s m₀ k).normedAddCommGroup
 
-set_option synthInstance.maxHeartbeats 650000 in
-set_option maxHeartbeats 1700000 in
-/-- `(q • u).energy` equals `‖q‖ ^ 2 * u.energy`. -/
+set_option synthInstance.maxHeartbeats 150000 in
 private theorem phase_energy_smul {s k : ℝ} {m₀ : ℝ≥0} (q : ℂ)
     (u : WeightedJet s m₀ k) : (q • u).energy = ‖q‖ ^ 2 * u.energy := by
   simp only [WeightedJet.energy, map_smul, norm_smul, mul_pow, mul_add, Finset.mul_sum]
 
-set_option maxHeartbeats 1700000 in
-set_option synthInstance.maxHeartbeats 650000 in
-/-- If `s ≤ t` and `k ≤ l`, then `(WeightedJet.inclusion hst hkl ((q : ℂ) • v)).energy` equals `q
-^ 2 * (WeightedJet.inclusion hst hkl v).energy`. -/
+set_option maxHeartbeats 400000 in
+set_option synthInstance.maxHeartbeats 150000 in
 private theorem time_weighted_energy_profile {s t : ℝ} {m₀ : ℝ≥0} {k l : ℝ}
     (hst : s ≤ t) (hkl : k ≤ l) (q : ℝ) (v : WeightedJet t m₀ l) :
     (WeightedJet.inclusion hst hkl ((q : ℂ) • v)).energy =

@@ -3,7 +3,7 @@ import PDEResearchLib.KineticTheory.Landau.Trilinear.SigmaNorm
 /-!
 # Landau trilinear estimates: Lemma 5.4 (BCGJVY §5.2)
 
-Part of `KineticTheory/Landau/Trilinear.lean`. The trilinear estimate, Lemma 5.4.
+Part of `KineticTheory/Equations/Landau/Trilinear.lean`. The trilinear estimate, Lemma 5.4.
 -/
 
 open MeasureTheory Real Filter Metric

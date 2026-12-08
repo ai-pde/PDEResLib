@@ -490,6 +490,24 @@ theorem HasWeakLineDeriv.eLpNorm_sub_comp_add_le {Ω : Opens E} {f g : E → F} 
     refine ENNReal.rpow_le_rpow ?_ (by positivity)
     exact setLIntegral_enorm_intervalIntegral_comp_add_smul_rpow_le hgm.stronglyMeasurable_mk hA hq
 
+/-- **The difference-quotient estimate** (Evans §5.8.2, Theorem 3 (i), with constant `1`): if `g`
+is a weak derivative of `f` along `v` on `Ω` and the segment `[x, x + t • v]` lies in `Ω` for every
+`x ∈ A`, then for `1 ≤ p ≤ ∞`, `‖t⁻¹ (f (· + t • v) - f)‖_{Lᵖ(A)} ≤ ‖g‖_{Lᵖ(Ω)}`. -/
+theorem HasWeakLineDeriv.eLpNorm_slope_le {Ω : Opens E} {f g : E → F} {v : E}
+    (hfg : HasWeakLineDeriv μ Ω f v g) {A : Set E} {t : ℝ}
+    (hA : ∀ x ∈ A, ∀ s ∈ Icc (0 : ℝ) 1, x + s • (t • v) ∈ Ω) {p : ℝ≥0∞} (hp1 : 1 ≤ p) :
+    eLpNorm (fun x => t⁻¹ • (f (x + t • v) - f x)) p (μ.restrict A) ≤
+      eLpNorm g p (μ.restrict Ω) := by
+  rcases eq_or_ne t 0 with rfl | ht
+  · simp
+  have h₁ := (hfg.smul_direction t).eLpNorm_sub_comp_add_le hA hp1
+  rw [show (fun x => t⁻¹ • (f (x + t • v) - f x)) = t⁻¹ • fun x => f (x + t • v) - f x from rfl,
+    eLpNorm_const_smul]
+  calc ‖t⁻¹‖ₑ * eLpNorm (fun x => f (x + t • v) - f x) p (μ.restrict A)
+      ≤ ‖t⁻¹‖ₑ * eLpNorm (t • g) p (μ.restrict Ω) := by gcongr
+    _ = eLpNorm g p (μ.restrict Ω) := by
+      rw [eLpNorm_const_smul, ← mul_assoc, ← enorm_mul, inv_mul_cancel₀ ht, enorm_one, one_mul]
+
 /-- **Difference quotients converge to the weak derivative in `Lᵖ`**, `1 ≤ p < ∞`: if `g ∈ Lᵖ(Ω)`
 is a weak derivative of `f` along `v` on `Ω` and `x + s • v ∈ Ω` for all `x ∈ A` and
 `|s| ≤ δ` (some `δ > 0`), then `‖t⁻¹ (f (· + t • v) - f) - g‖_{Lᵖ(A)} → 0` as `t → 0`. -/

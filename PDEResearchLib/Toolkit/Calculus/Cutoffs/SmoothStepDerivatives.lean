@@ -1,0 +1,142 @@
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Normed.Group.Bounded
+
+/-!
+# Derivative bounds for the smooth step `Real.smoothTransition`
+
+`H = Real.smoothTransition` is a `C^∞` nondecreasing step with `H = 0` on `(−∞, 0]` and `H = 1`
+on `[1, ∞)`. For regularisation arguments (smoothing a `C¹` interface, mollifying a cutoff at
+scale `a`) one needs that its first and second derivatives vanish outside `[0, 1]` and are
+globally bounded, together with the chain rule for the rescaled step `t ↦ H((t − R)/a)`.
+
+Main declarations:
+* `SmoothStep.deriv_eq_zero_of_neg`, `SmoothStep.deriv_eq_zero_of_one_lt`,
+  `SmoothStep.deriv2_eq_zero_of_neg`, `SmoothStep.deriv2_eq_zero_of_one_lt`;
+* `SmoothStep.exists_bound_deriv_deriv2` — a common bound `M` for `|H'|` and `|H''|`;
+* `SmoothStep.hasDerivAt_scaled`, `SmoothStep.hasDerivAt_deriv_scaled` — derivatives of the
+  rescaled step `t ↦ H((t − R)/a)`;
+* `SmoothStep.contDiff_scaled` — smoothness of the rescaled step.
+-/
+
+open Filter Set Topology
+open scoped ContDiff
+
+namespace SmoothStep
+
+/-- The smooth step `H = Real.smoothTransition`. -/
+local notation "H" => Real.smoothTransition
+
+theorem contDiff {k : ℕ∞} : ContDiff ℝ k H := Real.smoothTransition.contDiff
+
+theorem hasDerivAt (t : ℝ) : HasDerivAt H (deriv H t) t :=
+  (((Real.smoothTransition.contDiff (n := 1)).differentiable (by simp)) t).hasDerivAt
+
+theorem contDiff_deriv {k : ℕ∞} : ContDiff ℝ k (deriv H) := by
+  have h : ContDiff ℝ ((k : WithTop ℕ∞) + 1) H := Real.smoothTransition.contDiff (n := k + 1)
+  exact (contDiff_succ_iff_deriv.mp h).2.2
+
+theorem continuous_deriv : Continuous (deriv H) := (contDiff_deriv (k := 0)).continuous
+
+theorem hasDerivAt_deriv (t : ℝ) : HasDerivAt (deriv H) (deriv (deriv H) t) t :=
+  (((contDiff_deriv (k := 1)).differentiable (by simp)) t).hasDerivAt
+
+theorem continuous_deriv2 : Continuous (deriv (deriv H)) :=
+  (contDiff_deriv (k := 1)).continuous_deriv le_rfl
+
+theorem deriv_eq_zero_of_neg {t : ℝ} (ht : t < 0) : deriv H t = 0 := by
+  have h : H =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+    filter_upwards [Iio_mem_nhds ht] with s hs
+    exact Real.smoothTransition.zero_of_nonpos (le_of_lt hs)
+  rw [h.deriv_eq, deriv_const]
+
+theorem deriv_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) : deriv H t = 0 := by
+  have h : H =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
+    filter_upwards [Ioi_mem_nhds ht] with s hs
+    exact Real.smoothTransition.one_of_one_le (le_of_lt hs)
+  rw [h.deriv_eq, deriv_const]
+
+theorem deriv2_eq_zero_of_neg {t : ℝ} (ht : t < 0) : deriv (deriv H) t = 0 := by
+  have h : deriv H =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+    filter_upwards [Iio_mem_nhds ht] with s hs
+    exact deriv_eq_zero_of_neg hs
+  rw [h.deriv_eq, deriv_const]
+
+theorem deriv2_eq_zero_of_one_lt {t : ℝ} (ht : 1 < t) : deriv (deriv H) t = 0 := by
+  have h : deriv H =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+    filter_upwards [Ioi_mem_nhds ht] with s hs
+    exact deriv_eq_zero_of_one_lt hs
+  rw [h.deriv_eq, deriv_const]
+
+/-- A function vanishing on `(−∞,0)` and `(1,∞)` and continuous is globally bounded. -/
+theorem exists_bound_of_vanish {g : ℝ → ℝ} (hg : Continuous g)
+    (h0 : ∀ t, t < 0 → g t = 0) (h1 : ∀ t, 1 < t → g t = 0) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |g t| ≤ M := by
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hg.continuousOn (s := Icc (0 : ℝ) 1))
+  refine ⟨max C 0, le_max_right _ _, fun t => ?_⟩
+  by_cases ht : t ∈ Icc (0 : ℝ) 1
+  · exact (hC t ht).trans (le_max_left _ _)
+  · rw [mem_Icc, not_and_or, not_le, not_le] at ht
+    rcases ht with ht | ht
+    · rw [h0 t ht, abs_zero]; exact le_max_right _ _
+    · rw [h1 t ht, abs_zero]; exact le_max_right _ _
+
+theorem exists_bound_deriv : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv H t| ≤ M :=
+  exists_bound_of_vanish continuous_deriv (fun _ => deriv_eq_zero_of_neg)
+    (fun _ => deriv_eq_zero_of_one_lt)
+
+theorem exists_bound_deriv2 : ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv (deriv H) t| ≤ M :=
+  exists_bound_of_vanish continuous_deriv2 (fun _ => deriv2_eq_zero_of_neg)
+    (fun _ => deriv2_eq_zero_of_one_lt)
+
+/-- A common bound for `|H'|` and `|H''|`. -/
+theorem exists_bound_deriv_deriv2 :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ t, |deriv H t| ≤ M ∧ |deriv (deriv H) t| ≤ M := by
+  obtain ⟨M₁, hM₁, h₁⟩ := exists_bound_deriv
+  obtain ⟨M₂, hM₂, h₂⟩ := exists_bound_deriv2
+  exact ⟨max M₁ M₂, le_max_of_le_left hM₁, fun t =>
+    ⟨(h₁ t).trans (le_max_left _ _), (h₂ t).trans (le_max_right _ _)⟩⟩
+
+/-! ### The rescaled step `t ↦ H((t − R)/a)` -/
+
+/-- The rescaled step `t ↦ H((t − R)/a)`: `0` for `t ≤ R`, `1` for `t ≥ R + a` (`a > 0`). -/
+noncomputable def scaled (R a t : ℝ) : ℝ := H ((t - R) / a)
+
+theorem scaled_eq_zero {R a t : ℝ} (ha : 0 < a) (ht : t ≤ R) : scaled R a t = 0 :=
+  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) ha.le)
+
+theorem scaled_eq_one {R a t : ℝ} (ha : 0 < a) (ht : R + a ≤ t) : scaled R a t = 1 :=
+  Real.smoothTransition.one_of_one_le (by rw [le_div_iff₀ ha]; linarith)
+
+theorem scaled_nonneg (R a t : ℝ) : 0 ≤ scaled R a t := Real.smoothTransition.nonneg _
+
+theorem scaled_le_one (R a t : ℝ) : scaled R a t ≤ 1 := Real.smoothTransition.le_one _
+
+theorem abs_scaled_le_one (R a t : ℝ) : |scaled R a t| ≤ 1 := by
+  rw [abs_of_nonneg (scaled_nonneg R a t)]; exact scaled_le_one R a t
+
+theorem contDiff_scaled {k : ℕ∞} (R a : ℝ) : ContDiff ℝ k (scaled R a) :=
+  Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const a)
+
+theorem hasDerivAt_scaled (R a t : ℝ) :
+    HasDerivAt (scaled R a) (deriv H ((t - R) / a) / a) t := by
+  have h := (hasDerivAt ((t - R) / a)).comp t (((hasDerivAt_id t).sub_const R).div_const a)
+  have e : deriv H ((t - R) / a) * (1 / a) = deriv H ((t - R) / a) / a := by ring
+  rw [← e]
+  exact h
+
+theorem deriv_scaled (R a t : ℝ) : deriv (scaled R a) t = deriv H ((t - R) / a) / a :=
+  (hasDerivAt_scaled R a t).deriv
+
+theorem hasDerivAt_deriv_scaled (R a t : ℝ) :
+    HasDerivAt (fun s => deriv H ((s - R) / a) / a) (deriv (deriv H) ((t - R) / a) / a / a) t := by
+  have h := ((hasDerivAt_deriv ((t - R) / a)).comp t
+    (((hasDerivAt_id t).sub_const R).div_const a)).div_const a
+  have e : deriv (deriv H) ((t - R) / a) * (1 / a) / a = deriv (deriv H) ((t - R) / a) / a / a := by
+    ring
+  rw [← e]
+  exact h
+
+end SmoothStep

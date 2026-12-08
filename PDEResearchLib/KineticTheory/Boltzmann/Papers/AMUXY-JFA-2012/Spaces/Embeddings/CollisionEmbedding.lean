@@ -1,14 +1,41 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Embeddings.SliceEmbedding
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.DissipationDensity
 
-/-! # The spatial embedding for the non-isotropic norm -/
+/-! # The spatial embedding for the non-isotropic norm
+
+Lemma 4.2 of [AMUXY12] states `sup_x |||f(x, ·)||| ≲ ‖f‖_{X²}`, where
+`‖f‖²_{X²} = ∑_{|α| ≤ 2} ∫ |||∂^α_x f(x, ·)|||² dx`. As in the paper, the proof applies the Sobolev
+embedding `H²(ℝ³_x) ⊂ L^∞` to the two collision increments at each fixed collision configuration
+and then integrates in the collision variables. This file proves it for smooth compactly supported
+fields and extends it, by density, to the spatial dissipation space `W` with spatial derivatives of
+order at most two.
+
+## Main results
+
+* `AMUXY.JFA.exists_sliceEnergy_le_spatialDerivatives_of_compact`: for every `x`,
+  `|||f(x, ·)|||² ≤ C ∑_{|t| ≤ 2} ∫ |||∂_t f(y, ·)|||² dy` on the smooth core.
+* `AMUXY.JFA.phaseDissipation_eq_enorm_coordinates_sq`: the dissipation is the squared norm of the
+  collision coordinates.
+* `IsPowerLawNonCutoff.exists_sliceEnergy_le_spatialDissipation`: for `u ∈ W` and almost every
+  `x`, `|||u(x, ·)|||² ≤ C D(u)`.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib Set TopologicalSpace
 open scoped ContDiff ENNReal Topology
 
 noncomputable section
 
-namespace KineticTheory.Boltzmann.AMUXY.JFA
+open KineticTheory.Boltzmann.NonCutoff (IsPowerLawNonCutoff)
+
+namespace KineticTheory.Boltzmann
+
+open AMUXY.JFA
 
 /-- Three-dimensional real velocity space. -/
 local notation "V" => Vel 3
@@ -21,9 +48,8 @@ local notation "wt" => (fun _ => ContinuousWeight.one ⊤ : PhaseWeight 3 3)
 /-- Local notation for `fun K => PhaseDissipationSpace K I wt`. -/
 local notation "W" => fun K => PhaseDissipationSpace K I wt
 
-/-- `‖phaseCollisionVector f (x, y)‖ₑ ^ 2` equals `‖(phaseCollisionVector f (x, y)).fst‖ₑ ^ 2 +
-‖(phaseCollisionVector f (x, y)).snd‖ₑ ^ 2`. -/
-private theorem enorm_collisionVector_sq_split (f : Phase → ℝ) (x : V) (y : Z) :
+/-- The squared norm of the collision vector is the sum of the squares of its two increments. -/
+private theorem AMUXY.JFA.enorm_collisionVector_sq_split (f : Phase → ℝ) (x : V) (y : Z) :
     ‖phaseCollisionVector f (x, y)‖ₑ ^ 2 =
       ‖(phaseCollisionVector f (x, y)).fst‖ₑ ^ 2 + ‖(phaseCollisionVector f (x, y)).snd‖ₑ ^ 2 := by
   simp_rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), WithLp.prod_norm_sq_eq_of_L2]
@@ -31,7 +57,7 @@ private theorem enorm_collisionVector_sq_split (f : Phase → ℝ) (x : V) (y : 
 
 /-- Lemma 4.2 for smooth compactly supported fields. The ordinary spatial embedding is applied
 to both collision increments and then integrated in the collision variables. -/
-theorem exists_sliceEnergy_le_spatialDerivatives_of_compact {K : CollisionKernel 3} :
+theorem AMUXY.JFA.exists_sliceEnergy_le_spatialDerivatives_of_compact {K : CollisionKernel 3} :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {f : Phase → ℝ}, ContDiff ℝ ∞ f → HasCompactSupport f →
       ∀ x, nonIsotropicEnergy K (fun v => f (x, v)) ≤ C * ∑ j : Fin 3, ∑ t : Fin j → Fin 3,
         sliceDissipation K (smoothPhaseDerivatives f (spatialTupleIndex t)) := by
@@ -101,7 +127,7 @@ theorem exists_sliceEnergy_le_spatialDerivatives_of_compact {K : CollisionKernel
   exact lintegral_congr fun ⟨x, y⟩ => (enorm_collisionVector_sq_split _ x y).symm
 
 /-- The phase dissipation is the squared norm of the collision coordinates of W. -/
-theorem phaseDissipation_eq_enorm_coordinates_sq {K : CollisionKernel 3} (u : W K) :
+theorem AMUXY.JFA.phaseDissipation_eq_enorm_coordinates_sq {K : CollisionKernel 3} (u : W K) :
     phaseDissipation K u.toEnergy = ‖u.coordinates.snd‖ₑ ^ 2 := by
   have h : (phaseDissipation K u.toEnergy).toReal = ‖u.coordinates.snd‖ ^ 2 := by
     have h₁ := u.norm_sq
@@ -111,9 +137,9 @@ theorem phaseDissipation_eq_enorm_coordinates_sq {K : CollisionKernel 3} (u : W 
   rw [← ENNReal.ofReal_toReal u.finite_dissipation, h, ENNReal.ofReal_pow (norm_nonneg _),
     ofReal_norm]
 
-/-- On the core the velocity-slice energy is bounded almost everywhere by the phase dissipation
-times the derivative-count constant. -/
-private theorem sliceEnergy_ae_le_dissipation_of_core {K : CollisionKernel 3}
+/-- The core bound for an element of `W` represented by a smooth compactly supported function,
+with the ordered derivative tuples gathered by multi-index. -/
+private theorem AMUXY.JFA.sliceEnergy_ae_le_dissipation_of_core {K : CollisionKernel 3}
     {C : ℝ≥0∞}
     (hC : ∀ {f : Phase → ℝ}, ContDiff ℝ ∞ f → HasCompactSupport f →
       ∀ x, nonIsotropicEnergy K (fun v => f (x, v)) ≤ C * ∑ j : Fin 3, ∑ t : Fin j → Fin 3,
@@ -166,9 +192,10 @@ private theorem sliceEnergy_ae_le_dissipation_of_core {K : CollisionKernel 3}
     (Finset.sum_le_sum (s := (Finset.univ : Finset (Fin j → Fin 3))) fun t _ => hle j t)
 
 /-- Lemma 4.2 on the spatial energy and dissipation intersection. Its bound
-uses the dissipation alone and holds for almost every position. -/
-theorem JFAKernel.exists_sliceEnergy_le_spatialDissipation
-    {K : CollisionKernel 3} {s γ : ℝ} (hK : JFAKernel K s γ) (hsoft : SoftPotential s γ) :
+uses the dissipation alone and holds for almost every position. The extension from the core uses
+density of the smooth core in `W` and Fatou's lemma along a subsequence. -/
+theorem NonCutoff.IsPowerLawNonCutoff.exists_sliceEnergy_le_spatialDissipation
+    {K : CollisionKernel 3} {s γ : ℝ} (hK : IsPowerLawNonCutoff K s γ) (hsoft : SoftPotential s γ) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ u : W K, ∀ᵐ x ∂(volume : Measure V),
       nonIsotropicEnergy K (fun v => u.toEnergy.representative (x, v)) ≤
         C * phaseDissipation K u.toEnergy := by
@@ -237,4 +264,4 @@ theorem JFAKernel.exists_sliceEnergy_le_spatialDissipation
     (isCoboundedUnder_ge_of_le atTop (fun _ => le_top))
   exact (sliceEnergy_eq_lintegral_collisionVector K (hMeas (U (m n))) x).symm ▸ hxB n
 
-end KineticTheory.Boltzmann.AMUXY.JFA
+end KineticTheory.Boltzmann

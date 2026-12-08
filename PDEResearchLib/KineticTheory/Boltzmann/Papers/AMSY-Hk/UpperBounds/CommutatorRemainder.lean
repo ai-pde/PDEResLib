@@ -262,33 +262,6 @@ theorem exists_lintegral_kinetic_commutator_remainder_moment_le
         simp only [mul_assoc, u, u₁, w₁, w₂]
         exact add_le_add (le_add_right le_rfl) (le_add_left le_rfl))
 
-/-- The kinetic commutator remainder admits a weighted integral estimate in terms of velocity
-norms. -/
-theorem exists_lintegral_kinetic_commutator_remainder_le {K : CollisionKernel 3}
-    {s γ k : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
-    (hs₀ : 0 ≤ s) (hs : s < 1) (hγ₀ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
-    (hk : 9 / 2 + γ / 2 + 2 * s < k) :
-    ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ {f g h : V → ℝ}, Measurable f → Measurable g → Measurable h →
-      (∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S,
-          let t := ⟪v - w, (σ : V)⟫ / ‖v - w‖
-          let a := Real.cos (Real.arccos t / 2)
-          let b := Real.sin (Real.arccos t / 2)
-          let p := postVel v w σ
-          ENNReal.ofReal (‖v - w‖ ^ γ * K.ang t *
-            |bracket p ^ k - (bracket v * a) ^ k - (bracket w * b) ^ k -
-              k * bracket v ^ (k - 2) * a ^ k * ⟪w, p - v⟫| *
-            |g v| * |f w| * |h p|) ∂sphereMeasure 3) ≤
-        B * (eLpNorm (fun v => bracket v ^ k * g v) 2 volume * eLpNorm h 2 volume *
-          eLpNorm (fun v => bracket v ^ (2 + γ) * f v) 1 volume +
-          eLpNorm (fun v => bracket v ^ (1 + γ) * g v) 1 volume *
-          eLpNorm (fun v => bracket v ^ k * f v) 2 volume * eLpNorm h 2 volume) := by
-  obtain ⟨A, hA, he⟩ := exists_lintegral_kinetic_commutator_remainder_moment_le (k := k) hγ₀ hγ₁
-    (by linarith)
-  have hm := commutatorAngularMoment_ne_top hK hfwd (by norm_num : 0 < (2 : ℝ))
-    (by linarith : 2 * s < 2)
-  exact ⟨A * commutatorAngularMoment K 2, ENNReal.mul_ne_top hA hm,
-    he hK.measurable_ang hfwd⟩
-
 /-- The incoming cosine correction (3.7), with the full kinetic weight on
 the partner moment and half of it on each square norm. -/
 theorem lintegral_diagonal_commutator_moment_le {K : CollisionKernel 3}
@@ -356,26 +329,6 @@ theorem lintegral_diagonal_commutator_moment_le {K : CollisionKernel 3}
       simp_rw [hweights] at hb
       change (∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S, R ((v, w), σ) ∂sphereMeasure 3) ≤ _ at hb
       simpa only [mul_assoc] using mul_le_mul_right hb (ENNReal.ofReal (k / 8))
-
-/-- The diagonal commutator admits a weighted integral estimate in terms of the velocity norms of
-its three inputs. -/
-theorem exists_lintegral_diagonal_commutator_le {K : CollisionKernel 3}
-    {s γ k : ℝ} {C : ℝ≥0} (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
-    (hs : s < 1) (hγ : 0 ≤ γ) (hk : 1 ≤ k) :
-    ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ {f g h : V → ℝ}, Measurable f → Measurable g → Measurable h →
-      (∫⁻ v : V, ∫⁻ w : V, ∫⁻ σ : S,
-        let t := ⟪v - w, (σ : V)⟫ / ‖v - w‖
-        ENNReal.ofReal (‖v - w‖ ^ γ * K.ang t *
-          |(bracket v * Real.cos (Real.arccos t / 2)) ^ k - bracket v ^ k| *
-            |g v| * |h (postVel v w σ)| * |f w|) ∂sphereMeasure 3) ≤
-        B * eLpNorm (fun v => bracket v ^ (k + γ / 2) * g v) 2 volume *
-          eLpNorm (fun v => bracket v ^ (γ / 2) * h v) 2 volume *
-          eLpNorm (fun v => bracket v ^ γ * f v) 1 volume := by
-  have hm := commutatorAngularMoment_ne_top hK hfwd (by norm_num : 0 < (2 : ℝ))
-    (by linarith : 2 * s < 2)
-  exact ⟨ENNReal.ofReal (k / 8) * (ENNReal.ofReal ((Real.sqrt (1 / 2)) ^ (-γ - 3))) ^ (1 / 2 : ℝ) *
-    commutatorAngularMoment K 2, by finiteness,
-    lintegral_diagonal_commutator_moment_le hK.measurable_ang hfwd hγ hk⟩
 
 /-- The odd term in the mild case needs only an integrable first angular moment,
 as in (3.9). The kinetic power is absorbed by the incoming polynomial weights. -/

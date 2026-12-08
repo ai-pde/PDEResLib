@@ -24,7 +24,8 @@ Proposition 4.10, Lemma 9.8, and the identity (3.11) pinning down `L_{E,s}`).
 
 An optional Ważewski route (`MacroFiniteCodim`, `kinetic_selection`; unused by the Landau proof,
 which uses the fixed-point route only) was deleted on 2026-11-17; the abstract selection lemma
-remains as `NonlinearStability.exists_forall_norm_lt_of_outgoing` (`Toolkit/NonlinearStability`).
+remains as `FixedPoint.Brouwer.exists_forall_norm_lt_of_outgoing`
+(`Toolkit/FunctionalAnalysis/FixedPoint/Brouwer/Wazewski.lean`).
 
 ## Main statements
 

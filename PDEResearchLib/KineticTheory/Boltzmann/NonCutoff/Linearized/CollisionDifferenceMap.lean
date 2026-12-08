@@ -1,5 +1,5 @@
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.Linearized.SmallDisplacement.SmallDisplacementSplit
-import PDEResearchLib.Toolkit.MeasureTheory.L2NormSqIntegral
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Lp
 
 /-! # The bounded-displacement collision difference on velocity L² -/

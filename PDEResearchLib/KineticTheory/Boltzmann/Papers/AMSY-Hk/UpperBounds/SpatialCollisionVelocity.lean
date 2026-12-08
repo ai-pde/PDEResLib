@@ -55,7 +55,7 @@ private theorem norm_intersection_le_weighted_two {p k : ℝ} (hpk : 3 / 2 + p <
   rw [norm_weightedSchwartzToIntersection, norm_weightedSchwartzToLp, add_mul, one_mul]
   exact add_le_add (by simpa only [ENNReal.toReal_mul] using h₁) h₂
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 300000 in
 /-- The velocity estimate for the term T₇,₂ in (3.28). The k weight has
 been moved entirely inside the second input and the test. -/
 theorem exists_norm_weakCollision_spatial_weighted_second_le {K : CollisionKernel 3}
@@ -137,7 +137,6 @@ private theorem enorm_weighted_two_le_ofSchwartz {u w : ℝ} (huw : u ≤ w)
   rw [← enorm_ofRealSchwartz_zero w g]
   exact enorm_ofSchwartz_order_le hs w (cS g)
 
-set_option maxHeartbeats 900000 in
 /-- The velocity commutator term T₇,₁ of (3.29), at the large velocity
 weights used for Theorem 1.1. The right side displays the two choices
 of factor carrying velocity Sobolev regularity. -/
@@ -257,27 +256,6 @@ theorem exists_enorm_spatial_velocity_commutator_weightedL2_le {K : CollisionKer
   simp only [add_mul, mul_add, one_mul, mul_assoc, add_assoc]
 
 
-/-- The commutator bound on the fractional dissipation space. -/
-theorem exists_enorm_spatial_velocity_commutator_le {K : CollisionKernel 3}
-    {s γ k : ℝ} {C : ℝ≥0}
-    (hK : HasAngularTailBound K s C) (hfwd : IsForwardSupported K)
-    (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (hw : 3 / 2 + max (4 + γ) (3 + γ + 2 * s) < k) :
-    ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ f g h : S,
-      ‖weakCollision K f g (weightedSchwartzCLM k (weightedSchwartzCLM k h)) -
-          weakCollision K f (weightedSchwartzCLM k g) (weightedSchwartzCLM k h)‖ₑ ≤
-        A * (N[k,2,f] * ‖(WeightedBesselPotentialSpace.ofSchwartz (cS g) :
-            H s (k + γ / 2) 2)‖ₑ +
-          ‖(WeightedBesselPotentialSpace.ofSchwartz (cS f) : H s (k + γ / 2) 2)‖ₑ * N[k,2,g]) *
-        ‖(WeightedBesselPotentialSpace.ofSchwartz (cS h) : H s (k + γ / 2) 2)‖ₑ := by
-  obtain ⟨A, hA, h⟩ := exists_enorm_spatial_velocity_commutator_weightedL2_le
-    hK hfwd hk hkin hs₀ hs hγ hγ₁ hw
-  refine ⟨A, hA, fun f g v => (h f g v).trans ?_⟩
-  gcongr
-  exact enorm_weighted_two_le_ofSchwartz le_rfl hs₀.le f
-
-/-- The norm of `weakCollision K f g (cS h)` equals the norm of `weakCollision K f g h`. -/
 private theorem norm_weakCollision_test_ofReal_eq (K : CollisionKernel 3)
     (f g h : S) : ‖weakCollision K f g (cS h)‖ = ‖weakCollision K f g h‖ := by
   have he : (cS h : V → ℂ) = fun v => (h v : ℂ) := by
@@ -291,7 +269,6 @@ private theorem norm_ofRealSchwartz_zero_eq (w : ℝ) (f : S) :
     ‖(WeightedBesselPotentialSpace.ofSchwartz (cS f) : H 0 w 2)‖ = ‖jL w 2 f‖ := by
   rw [← toReal_enorm, enorm_ofRealSchwartz_zero, norm_weightedSchwartzToLp]
 
-set_option maxHeartbeats 700000 in
 /-- The velocity estimate before the spatial Leibniz sum in (3.26), for
 the large weights of the local-existence proof. -/
 theorem exists_norm_weakCollision_spatial_weightedL2_le {K : CollisionKernel 3}
@@ -390,7 +367,6 @@ theorem exists_norm_weakCollision_spatial_le {K : CollisionKernel 3}
       WeightedBesselPotentialSpace.toDistribution_ofSchwartz]] at hle
   exact hle
 
-set_option maxHeartbeats 600000 in
 /-- Real multilinearity of the weighted cancellation-form pairing on the
 velocity core used in the spatial Leibniz expansion. -/
 theorem exists_weighted_schwartzCollision_trilinear {K : CollisionKernel 3} {s γ k : ℝ}
@@ -413,72 +389,6 @@ theorem exists_weighted_schwartzCollision_trilinear {K : CollisionKernel 3} {s �
     (fun r f g => by ext h; simp [T₁])
   refine ⟨T, fun f g h => ?_⟩
   exact hQ f g (weightedSchwartzCLM k (weightedSchwartzCLM k h))
-
-/-- If `s ≤ t` and `u ≤ v`, then there exists `C : ℝ` such that `C` is nonnegative and for every
-`f : S`, the norm of `jH s u f` is bounded above by `C * ‖jH t v f‖`. -/
-private theorem exists_realSchwartz_order_weight_bound {s t u v : ℝ}
-    (hs : s ≤ t) (hw : u ≤ v) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : S, ‖jH s u f‖ ≤ C * ‖jH t v f‖ := by
-  let E : H t v 2 →L[ℂ] H s u 2 :=
-    (WeightedBesselPotentialSpace.inclusionWeight ℂ hw).comp
-      (WeightedBesselPotentialSpace.inclusion ℂ hs)
-  refine ⟨‖E‖, norm_nonneg _, fun f => ?_⟩
-  have hE : E (WeightedBesselPotentialSpace.ofSchwartz (cS f)) =
-      WeightedBesselPotentialSpace.ofSchwartz (cS f) := by
-    apply WeightedBesselPotentialSpace.toDistribution_injective
-    simp only [E, ContinuousLinearMap.comp_apply,
-      WeightedBesselPotentialSpace.toDistribution_inclusionWeight,
-      WeightedBesselPotentialSpace.toDistribution_inclusion,
-      WeightedBesselPotentialSpace.toDistribution_ofSchwartz]
-  rw [WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ,
-    WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ, ← hE]
-  exact E.le_opNorm _
-
-/-- Proposition 2.2 on the viscous domain (7.10), with all of the
-additional test weight paid for by that domain. This leaves a weighted
-order-zero norm in the frozen slot of the projected time derivative. -/
-theorem exists_norm_weakCollision_viscous_core_le {K : CollisionKernel 3}
-    {s γ w r : ℝ} {B : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
-    (hs₀ : 0 < s) (hs : s < 1) (hγ : 0 < γ) (hkin : ∀ q ≥ 0, K.kin q = q ^ γ)
-    (hr : 3 / 2 + γ + 2 * s < r) (hw : r ≤ w) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ F f h : S,
-      ‖weakCollision K F f (cS (weightedSchwartzCLM (2 * w) h))‖ ≤
-        A * ‖jH 0 w F‖ * ‖jH 1 (w + r) f‖ * ‖jH 1 (w + r) h‖ := by
-  let m := w - r + γ / 2
-  let p := max (m - γ / 2) 0 + γ + 2 * s
-  let u := γ / 2 + 2 * s + m
-  let v := γ / 2 - m
-  have hm : 0 ≤ m := by unfold m; linarith
-  have hp : p = w - r + γ + 2 * s := by
-    have he : m - γ / 2 = w - r := by dsimp [m]; ring
-    unfold p
-    rw [he, max_eq_left (sub_nonneg.mpr hw)]
-  have hu : u ≤ w + r := by dsimp [u, m]; linarith
-  have hv : v + 2 * w = w + r := by dsimp [v, m]; ring
-  obtain ⟨B, hB, hi⟩ := norm_intersection_le_weighted_two
-    (show 3 / 2 + p < w by rw [hp]; linarith) (by linarith : 0 ≤ w)
-  have hExt := exists_weakCollision_weighted_extension (m := m) (σ := 0)
-    hK hfwd hs₀ hs hγ hm (by linarith) hs₀.le hkin
-  obtain ⟨C, hC, Q, hQ, he⟩ := hExt
-  have hs₁ : s + 0 ≤ 1 := by linarith
-  have hs₂ : s - 0 ≤ 1 := by linarith
-  obtain ⟨E, hE, hEf⟩ := exists_realSchwartz_order_weight_bound hs₁ hu
-  obtain ⟨D, hD, hDh⟩ := exists_realSchwartz_order_weight_bound
-    (u := w + r) (v := w + r) hs₂ le_rfl
-  refine ⟨C * B * E * D, by positivity, fun F f h => ?_⟩
-  rw [← he F f (weightedSchwartzCLM (2 * w) h)]
-  have hF : ‖weightedSchwartzToIntersection p 0 F‖ ≤ B * ‖jH 0 w F‖ :=
-    (hi F).trans_eq (by rw [WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ,
-      norm_ofRealSchwartz_zero_eq w F])
-  have hh : ‖jH (s - 0) v (weightedSchwartzCLM (2 * w) h)‖ ≤ D * ‖jH 1 (w + r) h‖ := by
-    rw [norm_ofRealSchwartz_weight_shift, hv]
-    exact hDh h
-  calc
-    _ ≤ C * ‖weightedSchwartzToIntersection p 0 F‖ * ‖jH (s + 0) u f‖ *
-        ‖jH (s - 0) v (weightedSchwartzCLM (2 * w) h)‖ := hQ _ _ _
-    _ ≤ C * (B * ‖jH 0 w F‖) * (E * ‖jH 1 (w + r) f‖) *
-        (D * ‖jH 1 (w + r) h‖) := by gcongr; exact hEf f
-    _ = _ := by ring
 
 
 end KineticTheory.Boltzmann.AMSY

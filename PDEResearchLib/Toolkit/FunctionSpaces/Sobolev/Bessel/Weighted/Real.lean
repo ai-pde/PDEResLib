@@ -1,7 +1,7 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.Space
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Distribution.TemperedReal
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Fourier.RadialMultiplierProfile
-import PDEResearchLib.Toolkit.MeasureTheory.LpComplexification
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpComplexification
 
 /-!
 # Real elements of weighted Bessel potential spaces

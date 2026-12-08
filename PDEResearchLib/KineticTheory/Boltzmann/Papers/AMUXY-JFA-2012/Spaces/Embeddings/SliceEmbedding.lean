@@ -1,11 +1,36 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Embeddings.SpatialSobolev
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.DerivativeProduct
-import
-  PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Transport.TransportDerivatives
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Transport.TransportDerivatives
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.Translation
 
 
-/-! # Spatial embedding of velocity slices, AMUXY JFA (2012), Lemma 4.2 -/
+/-! # Spatial embedding of velocity slices, AMUXY JFA (2012), Lemma 4.2
+
+The proof of Lemma 4.2 in [AMUXY12] bounds `sup_x |F(x, y)|²` for expressions
+`F(x, y) = ∑_i c_i(y) f(x, v_i(y))`, finite linear combinations of velocity evaluations such as the
+collision increments `f(x, v') - f(x, v)`, by `∑_{|α| ≤ 2} ‖∂^α_x F(·, y)‖²_{L²_x}` and then
+integrates in
+the parameter `y`. Since `∂_x` commutes with such combinations, this file applies the spatial
+Sobolev embedding before integrating in `y`.
+
+## Main definitions
+
+* `spatialTupleIndex t`: the phase multi-index of an ordered tuple `t` of spatial directions.
+
+## Main results
+
+* `spatialTupleIndex_mem_orders`: tuples of length at most two are spatial indices of order two.
+* `smoothPhaseDerivatives_hasWeakDerivatives`: classical derivatives form a weak derivative family.
+* `exists_spatialSlice_sq_le`: for every `x`,
+  `∫ |F g (x, y)|² dν(y) ≤ C ∑_{|t| ≤ 2} ‖F (∂_t g)‖²_{L²(dx dν)}`, where `F f (x, y)` is the
+  combination `∑_i c_i(y) f(x, v_i(y))`.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib Set TopologicalSpace
 open scoped ContDiff ENNReal
@@ -23,19 +48,19 @@ local notation "A" => PhaseMultiIndex 3 3
 def spatialTupleIndex {j : ℕ} (t : Fin j → Fin 3) : A :=
   Sum.elim (multiIndexOf t) (fun _ => 0)
 
-/-- `spatialTupleIndex (Fin.cons i t)` equals `spatialTupleIndex t + Pi.single (Sum.inl i) 1`. -/
+/-- Prepending a direction adds the corresponding spatial unit index. -/
 private theorem spatialTupleIndex_cons {j : ℕ} (i : Fin 3) (t : Fin j → Fin 3) :
     spatialTupleIndex (Fin.cons i t) = spatialTupleIndex t + Pi.single (Sum.inl i) 1 := by
   funext l
   rcases l with l | l
   · simp [spatialTupleIndex, multiIndexOf_cons, Pi.add_apply, Pi.single_apply]
-  · simp [spatialTupleIndex, Pi.add_apply, Pi.single_apply]
+  · simp [spatialTupleIndex, Pi.add_apply]
 
-/-- `spatialTupleIndex t` vanishes. -/
+/-- The empty tuple gives the zero index. -/
 private theorem spatialTupleIndex_zero (t : Fin 0 → Fin 3) : spatialTupleIndex t = 0 := by
   funext l
   rcases l with l | l
-  · simp [spatialTupleIndex, multiIndexOf]
+  · simp [spatialTupleIndex]
   · rfl
 
 /-- The ordered tuples of length at most two index derivatives in the spatial energy. -/
@@ -44,7 +69,8 @@ theorem spatialTupleIndex_mem_orders {j : ℕ} (t : Fin j → Fin 3) (hj : j ≤
   change (∑ i, spatialTupleIndex t i) ≤ 2 ∧ velocityOrder (spatialTupleIndex t) ≤ 0
   simp [spatialTupleIndex, Fintype.sum_sum_type, sum_multiIndexOf, velocityOrder, hj]
 
-/-- A smooth phase derivative at fixed velocity has the expected weak spatial derivative. -/
+/-- At fixed `v`, the spatial derivative of `x ↦ ∂^a g(x, v)` in direction `e_i` is
+`∂^{a + e_{x_i}} g(x, v)`, as a weak line derivative. -/
 private theorem spatial_sample_weakDerivative {g : Phase → ℝ}
     (hg : ContDiff ℝ ∞ g) (a : A) (i : Fin 3) (v : V) :
     HasWeakLineDeriv volume ⊤ (fun x => smoothPhaseDerivatives g a (x, v))
@@ -83,6 +109,36 @@ theorem smoothPhaseDerivatives_hasWeakDerivatives {I : PhaseDerivativeSet 3 3} {
   exact h.congr_ae EventuallyEq.rfl
     (EventuallyEq.of_eq (funext fun z => fderiv_smoothPhaseDerivatives hf a i z))
 
+/-- Identify square integrability of the velocity-valued spatial derivatives. -/
+private theorem spatialSlice_component_memLp :
+    ∀ {Y : Type u_1} {ι : Type u_2} [Fintype ι] (v : Y → ι → V) (c : Y → ι → ℝ) {g :
+      Phase → ℝ},
+      ContDiff ℝ ∞ g →
+        HasCompactSupport g →
+          let F := fun f z => ∑ i, c z.2 i * f (z.1, v z.2 i);
+          let G (j : ℕ) (t : Fin j → Fin 3) y x :=
+            F (smoothPhaseDerivatives g (spatialTupleIndex t)) (x, y);
+          ∀ (y : Y) (j : ℕ) (t : Fin j → Fin 3), MemLp (G j t y) 2 volume := by
+  intro Y ι _ v c g hg
+    hgc F G y j t
+  have hcut (i : ι) :
+      HasCompactSupport (fun x : V => smoothPhaseDerivatives g (spatialTupleIndex t)
+        (x, v y i)) := by
+    let g' := smoothPhaseDerivatives g (spatialTupleIndex t)
+    have hgc' := hasCompactSupport_smoothPhaseDerivatives hgc (spatialTupleIndex t)
+    refine HasCompactSupport.of_support_subset_isCompact (hgc'.isCompact.image continuous_fst)
+      ?_
+    exact fun x hx => ⟨(x, v y i), subset_tsupport g' hx, rfl⟩
+  change MemLp (fun x : V => ∑ i, c y i *
+    smoothPhaseDerivatives g (spatialTupleIndex t) (x, v y i)) 2 volume
+  apply memLp_finsetSum
+  intro i _
+  have ht : Continuous (fun x : V =>
+      smoothPhaseDerivatives g (spatialTupleIndex t) (x, v y i)) :=
+    (contDiff_smoothPhaseDerivatives hg _).continuous.comp
+      (continuous_id.prodMk continuous_const)
+  exact (ht.memLp_of_hasCompactSupport (hcut i)).const_mul _
+
 /-- A finite linear combination of velocity evaluations commutes with spatial derivatives.
 The spatial embedding can therefore be applied before integrating a velocity parameter. -/
 theorem exists_spatialSlice_sq_le {Y : Type*} [MeasurableSpace Y]
@@ -111,23 +167,9 @@ theorem exists_spatialSlice_sq_le {Y : Type*} [MeasurableSpace Y]
     change Continuous (fun x : V => c y i * h (x, v y i))
     exact continuous_const.mul hk
   have hLp (y : Y) (j : ℕ) (t : Fin j → Fin 3) : MemLp (G j t y) 2 volume := by
-    have hcut (i : ι) :
-        HasCompactSupport (fun x : V => smoothPhaseDerivatives g (spatialTupleIndex t)
-          (x, v y i)) := by
-      let g' := smoothPhaseDerivatives g (spatialTupleIndex t)
-      have hgc' := hasCompactSupport_smoothPhaseDerivatives hgc (spatialTupleIndex t)
-      refine HasCompactSupport.of_support_subset_isCompact (hgc'.isCompact.image continuous_fst)
-        ?_
-      exact fun x hx => ⟨(x, v y i), subset_tsupport g' hx, rfl⟩
-    change MemLp (fun x : V => ∑ i, c y i *
-      smoothPhaseDerivatives g (spatialTupleIndex t) (x, v y i)) 2 volume
-    apply memLp_finsetSum
-    intro i _
-    have ht : Continuous (fun x : V =>
-        smoothPhaseDerivatives g (spatialTupleIndex t) (x, v y i)) :=
-      (contDiff_smoothPhaseDerivatives hg _).continuous.comp
-        (continuous_id.prodMk continuous_const)
-    exact (ht.memLp_of_hasCompactSupport (hcut i)).const_mul _
+    exact @spatialSlice_component_memLp Y ι
+      _ v c g hg hgc y j
+      t
   have hWeak (y : Y) (j : ℕ) (i : Fin 3) (t : Fin j → Fin 3) :
       HasWeakLineDeriv volume ⊤ (G j t y) (EuclideanSpace.single i 1)
         (G (j + 1) (Fin.cons i t) y) := by

@@ -87,7 +87,7 @@ def leibnizPairs (α β : MI) : Finset ((MI × MI) × (MI × MI)) :=
 `b[F]·V̊ = b[FV̊] − c⁻¹ tr A[F]`, from `Φ(z)z = 0`), `N(f, g)` becomes a finite sum (`Dl`) of terms
 `a C̄_s^{−p} Π(M₁^{1/2} f P, g)` with `P ∈ {1, V̊ₖ, V̊ₖV̊ⱼ}` and bilinear phase operators `Π`
 built from the coefficients `⟪eⱼ, A[F] eₖ⟫`, `⟪eⱼ, b[F]⟫` (velocity convolutions, which commute
-with all phase-space derivatives: `KineticTheory/Landau/CollisionLeibniz.lean`) and `∂_V`. The
+with all phase-space derivatives: `KineticTheory/Equations/Landau/CollisionLeibniz.lean`) and `∂_V`. The
 Leibniz rule along lists of directions (`DerivB.ddL_eq_sum`) expands `D_{α,β}` of each term; every
 term except the main one is bounded by the local estimates (`Nloc_le`, `Npc_le`) with the uniform
 coefficient bounds (C.21) (`UB_smP`), `|D C̄_s^{−p}| ≲ C̄_s^{−p}`, `|D V̊| ≲ ⟨V̊⟩` (from the

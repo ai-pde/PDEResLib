@@ -1,4 +1,4 @@
-import PDEResearchLib.Toolkit.FunctionalAnalysis.GelfandTriple
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Duality.GelfandTriple
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.Space
 
 /-!

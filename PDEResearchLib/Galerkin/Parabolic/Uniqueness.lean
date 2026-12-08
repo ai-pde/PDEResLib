@@ -1,5 +1,5 @@
 import PDEResearchLib.Galerkin.Parabolic.Existence
-import PDEResearchLib.Galerkin.WeakDerivative
+import PDEResearchLib.Toolkit.FunctionSpaces.TimeDependent.WeakDerivative
 import PDEResearchLib.Galerkin.BasisExistence
 import PDEResearchLib.Toolkit.FunctionSpaces.TimeDependent.LionsMagenes
 
@@ -65,7 +65,7 @@ theorem IsWeakSolution.hasWeakLineDeriv_inner {u : ℝ → V}
     (hf : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) T))) (h : IsWeakSolution G a f u₀ T u) (v : V) :
     PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩ (fun t => ⟪G.ι (u t), G.ι v⟫) 1
       (fun t => f t v - a t (u t) v) := by
-  refine hasWeakLineDeriv_Ioo_of_integrableOn
+  refine PDEResLib.hasWeakLineDeriv_Ioo_of_integrableOn
     ((G.ι.integrable_comp (hu.integrable one_le_two)).inner_const (G.ι v))
     (((hf.integrable one_le_two).apply_continuousLinearMap v).sub
       (integrable_form_apply_const G hu ha v)) fun φ hφ' hφc hφs => ?_

@@ -21,7 +21,7 @@ We follow exactly this structure:
   - `sigmaNormSq_affine`: `|G|²_{σ,M_{ρ,u,θ}} = θ^{d/2} ρ θ^{γ/2} |G̃|²_{σ,μ}`;
   - `macroProj_affine`: `(P_{u,θ} g)(u + √θ ξ) = P_{0,1} g̃(ξ)`;
   - `integral_eq_pow_mul_integral_affine`: `∫ F = θ^{d/2} ∫ F(u + √θ ξ) dξ`,
-  built on the dilation/translation covariance of `Q` (`KineticTheory/Landau/Scaling.lean`).
+  built on the dilation/translation covariance of `Q` (`KineticTheory/Equations/Landau/Scaling.lean`).
 
 In particular the paper's reference Gaussian `μ = M_{1,0,3/5}` (BCGJVY (2.16)) and its local
 Maxwellians are all covered by one hypothesis `GuoCoercive 3 γ δ`.

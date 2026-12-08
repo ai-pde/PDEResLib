@@ -12,7 +12,7 @@ For a sequence `vⱼ` in a Banach space and scales `0 < εⱼ ≤ 1` with `εⱼ
 same series can be used in a scale of spaces (`X^{2k}_{ℂ,η}`, all `k`): the condition is checked
 in each space separately. With `Toolkit/Calculus/SmoothGluing.lean` it extends functions that are
 `C^∞` on `[0, ∞)` smoothly to `ℝ` (used for BCGJVY's `A₂` in
-`KineticTheory/Landau/Implosion/Bridge/A2/Semigroup/A2Orbit.lean`).
+`KineticTheory/Equations/Landau/Implosion/Bridge/A2/Semigroup/A2Orbit.lean`).
 -/
 
 open Set Filter Topology

@@ -1,6 +1,6 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.WeightGeometry
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.TripleNorm.NonIsotropicSobolev
-import PDEResearchLib.Toolkit.MeasureTheory.WeightedLpIntersection
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.WeightedLpIntersection
 
 /-! # The relative-speed convolution in AMSY (3.18) -/
 

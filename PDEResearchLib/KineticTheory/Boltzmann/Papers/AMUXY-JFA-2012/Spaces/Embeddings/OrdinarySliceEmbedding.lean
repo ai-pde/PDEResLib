@@ -1,10 +1,29 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Embeddings.SliceEmbedding
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.ExpandingCutoff
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.EnergyCutoff
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.CompactSupport
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.WeakConvolution
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
 
-/-! # Spatial Sobolev embedding with ordinary velocity square integrability -/
+/-! # Spatial Sobolev embedding with ordinary velocity square integrability
+
+The `L²_v` analogue of Lemma 4.2 in [AMUXY12]:
+`sup_x ‖f(x, ·)‖²_{L²_v} ≲ ∑_{|α| ≤ 2} ‖∂^α_x f‖²_{L²}`,
+i.e. `H²(ℝ³_x; L²_v) ⊂ L^∞(ℝ³_x; L²_v)`. It is used together with Lemma 4.2 for the factor estimated
+in `L^∞_x` in Propositions 4.3 and 4.6. The bound is proved for smooth compactly supported fields
+and passed to weak derivative families by approximation and Fatou's lemma.
+
+## Main results
+
+* `exists_velocityL2_slice_le_spatialPartials`: for a weak derivative family `D` of spatial order
+  at most two with components in `L²`, almost every `x` satisfies
+  `∫ |D 0 (x, v)|² dv ≤ C ∑_a ‖D a‖²_{L²}`.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory Metric PDEResLib Set TopologicalSpace
 open scoped ContDiff Convolution ENNReal Topology
@@ -22,8 +41,7 @@ local notation "orders" => derivativeOrders 2 0
 /-- An admissible phase derivative index in `orders`. -/
 local notation "E" => PhaseDerivativeIndex orders
 
-/-- The spatial $L^2$ estimate for the velocity slice at order zero passes to the limit and is
-controlled by the summed derivative energies. -/
+/-- Pass the smooth slice bound to the limit by Fatou after extracting a subsequence. -/
 private theorem spatialL2_limit {C : ℝ≥0∞} (hC : C ≠ ⊤)
     {D : Idx → Phase → ℝ} {U : ℕ → Idx → Phase → ℝ}
     (hU : ∀ n a, Measurable (U n a))
@@ -61,74 +79,7 @@ private theorem spatialL2_limit {C : ℝ≥0∞} (hC : C ≠ ⊤)
       (isBoundedUnder_of ⟨0, fun _ => bot_le⟩)
       (isCoboundedUnder_ge_of_le atTop (fun _ => le_top))
 
-/-- Spatial cutoff gives smooth compactly supported approximants converging in $L^2$ to the
-selected derivative. -/
-private theorem spatial_cutoff_L2 {D : Idx → Phase → ℝ}
-    (hm : ∀ a, Measurable (D a)) (hp : ∀ a : E, MemLp (D a.val) 2 volume)
-    (a : E) :
-    let U (n : ℕ) := weakPhaseProduct (phaseCutoffDerivatives n) D a.val
-    (∀ n, MemLp (U n) 2 volume ∧ Measurable (U n) ∧ HasCompactSupport (U n)) ∧
-      Tendsto (fun n => eLpNorm (U n - D a.val) 2 volume) atTop (𝓝 0) := by
-  intro U
-  have hB (n : ℕ) : MemLp (U n) 2 volume ∧ Measurable (U n) ∧ HasCompactSupport (U n) :=
-    weakPhaseProduct_cases (C := fun _ : Unit => phaseCutoffDerivatives n)
-    (D := D) a.val
-    (P := fun G => MemLp (G ()) 2 volume ∧ Measurable (G ()) ∧ HasCompactSupport (G ()))
-    ⟨MemLp.zero, measurable_zero, HasCompactSupport.zero⟩
-    (fun hf hg => ⟨hf.1.add hg.1, hf.2.1.add hg.2.1, hf.2.2.add hg.2.2⟩)
-    (by
-      intro b c hc r
-      let c' : E := ⟨c, (derivativeOrders 2 0).downward_closed hc a.property⟩
-      have hC := hasCompactSupport_phaseCutoffDerivatives n b
-      have hcont := (contDiff_phaseCutoffDerivatives n b).continuous
-      obtain ⟨M, hM⟩ := hcont.bounded_above_of_compact_support hC
-      have hmeas := hcont.measurable.mul (hm c)
-      have hmem : MemLp (fun z => phaseCutoffDerivatives n b z * D c z) 2 volume :=
-        (hp c').of_le_mul (c := M) hmeas.aestronglyMeasurable
-          (ae_of_all _ fun z => by
-            rw [norm_mul]
-            exact mul_le_mul_of_nonneg_right (hM z) (norm_nonneg _))
-      exact ⟨hmem.const_mul r, measurable_const.mul hmeas, hC.mul_right.mul_left⟩)
-  refine ⟨hB, ?_⟩
-  have hdiff : (fun n => U n - D a.val) =
-      fun n => weakPhaseProduct (phaseCutoffCorrection n) D a.val := by
-    funext n z
-    exact weakPhaseProduct_sub _ _ _ _
-  change Tendsto (fun n => eLpNorm ((fun n => U n - D a.val) n) 2 volume) atTop (𝓝 0)
-  rw [hdiff]
-  let P (G : ℕ → Phase → ℝ) :=
-    (∀ n, AEStronglyMeasurable (G n) (volume : Measure Phase)) ∧
-      Tendsto (fun n => eLpNorm (G n) 2 volume) atTop (𝓝 0)
-  have h : P (fun n => weakPhaseProduct (phaseCutoffCorrection n) D a.val) := by
-    apply weakPhaseProduct_cases (C := phaseCutoffCorrection) (D := D) a.val (P := P)
-    · exact ⟨fun _ => aestronglyMeasurable_zero, by simp⟩
-    · rintro F G ⟨hF, hFt⟩ ⟨hG, hGt⟩
-      exact ⟨fun n => (hF n).add (hG n), tendsto_of_tendsto_of_tendsto_of_le_of_le
-        tendsto_const_nhds (by simpa only [zero_add] using hFt.add hGt) (fun _ => bot_le)
-        (fun n => eLpNorm_add_le (hF n) (hG n) (by norm_num))⟩
-    · intro b c hc r
-      let c' : E := ⟨c, (derivativeOrders 2 0).downward_closed hc a.property⟩
-      obtain ⟨M, _, hM, _⟩ := exists_phaseCutoffCorrection_bounds b
-      have hmeas (n : ℕ) : AEStronglyMeasurable
-          (fun z => r * (phaseCutoffCorrection n b z * D c z)) (volume : Measure Phase) :=
-        (measurable_const.mul (((contDiff_phaseCutoffDerivatives n b).continuous.measurable.sub
-          measurable_const).mul (hm c))).aestronglyMeasurable
-      refine ⟨hmeas, tendsto_eLpNorm_zero_of_dominated (by norm_num) hmeas
-        ((hp c').norm.const_mul (|r| * (M : ℝ))) (fun n => ae_of_all _ fun z => ?_)
-        (ae_of_all _ fun z => ?_)⟩
-      · simp only [Real.norm_eq_abs, abs_mul]
-        calc
-          _ ≤ |r| * ((M : ℝ) * |D c z|) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hM n z) (abs_nonneg _))
-              (abs_nonneg _)
-          _ = _ := by ring
-      · simpa only [zero_mul, mul_zero] using
-          ((tendsto_phaseCutoffCorrection b z).mul_const (D c z)).const_mul r
-  exact h.2
-
-
-/-- The sum over spatial derivative tuples of orders zero through two is bounded by the sum over
-all energy indices times the total number of tuples. -/
+/-- Bound the multiplicity of ordered derivatives when gathering them by multi-index. -/
 private theorem spatial_tuple_sum_le (u : E → ℝ≥0∞) :
     (∑ j : Fin 3, ∑ t : Fin j → Fin 3,
       u ⟨spatialTupleIndex t, spatialTupleIndex_mem_orders t (Nat.le_of_lt_succ j.isLt)⟩) ≤
@@ -139,8 +90,7 @@ private theorem spatial_tuple_sum_le (u : E → ℝ≥0∞) :
   exact Finset.sum_le_sum fun t _ =>
     Finset.single_le_sum (f := u) (fun _ _ => bot_le) (Finset.mem_univ _)
 
-/-- The squared velocity $L^2$ norm of a spatial slice of a smooth compactly supported function is
-bounded uniformly in space by the sum of its squared phase derivative norms. -/
+/-- Lemma 4.2 for ordinary velocity slices, by the spatial embedding with one sample type. -/
 private theorem exists_compact_velocityL2_slice_bound :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {f : Phase → ℝ}, ContDiff ℝ ∞ f → HasCompactSupport f →
       ∀ x : V, (∫⁻ v : V, ‖f (x, v)‖ₑ ^ 2) ≤
@@ -158,7 +108,8 @@ private theorem exists_compact_velocityL2_slice_bound :
     (spatial_tuple_sum_le (fun a => eLpNorm (smoothPhaseDerivatives f a.val) 2 volume ^ 2)) B
 
 /-- The spatial Sobolev bound for ordinary velocity (L^2) slices.
-The derivatives use exactly the spatial order-two weak phase graph. -/
+The derivatives use exactly the spatial order-two weak phase graph:
+`∫ |D 0 (x, v)|² dv ≤ C ∑_{|α| ≤ 2} ‖D α‖²_{L²}` for almost every `x`. -/
 theorem exists_velocityL2_slice_le_spatialPartials :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ {D : Idx → Phase → ℝ}, HasPhaseWeakDerivatives orders D →
       (∀ a, Measurable (D a)) → (∀ a : E, MemLp (D a.val) 2 volume) →
@@ -168,14 +119,14 @@ theorem exists_velocityL2_slice_le_spatialPartials :
   refine ⟨C, hC, ?_⟩
   intro D hD hm hLp
   let U (n : ℕ) := weakPhaseProduct (phaseCutoffDerivatives n) D
-  have hU (n : ℕ) (a : E) := (spatial_cutoff_L2 hm hLp a).1 n
+  have hU (n : ℕ) (a : E) := (ordinaryEnergy_cutoff hm (fun a ha => hLp ⟨a, ha⟩) a).1 n
   have hMeas (n : ℕ) (a : Idx) : Measurable (U n a) := by
     exact weakPhaseProduct_cases (C := fun _ : Unit => phaseCutoffDerivatives n) (D := D) a
       (P := fun G => Measurable (G ())) measurable_zero (fun hf hg => hf.add hg)
       (fun b c _ r => measurable_const.mul
         ((contDiff_phaseCutoffDerivatives n b).continuous.measurable.mul (hm c)))
   refine spatialL2_limit hC hMeas hLp (fun n a => (hU n a).1)
-    (fun a => (spatial_cutoff_L2 hm hLp a).2) ?_
+    (fun a => (ordinaryEnergy_cutoff hm (fun a ha => hLp ⟨a, ha⟩) a).2) ?_
   intro n
   let z : E := ⟨0, (derivativeOrders 2 0).zero_mem⟩
   let φ := phaseMollifierBump

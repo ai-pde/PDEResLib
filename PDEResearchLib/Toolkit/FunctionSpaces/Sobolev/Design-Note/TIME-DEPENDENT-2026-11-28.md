@@ -129,7 +129,7 @@ nothing in this layer targets it.
 
 ## 5. Placement
 
-* `Toolkit/FunctionalAnalysis/GelfandTriple.lean` — the abstract triple (D4).
+* `Toolkit/FunctionalAnalysis/Duality/GelfandTriple.lean` — the abstract triple (D4).
 * `Toolkit/FunctionSpaces/TimeDependent/` (new folder, sibling of `Sobolev/`):
   `Basic.lean` (notation, interval conversions, D1–D3), `Continuous.lean` (D5),
   `LionsMagenes.lean` (D6), `Calculus.lean` (D8 product rule), `Compactness/` (D7: `Mollification`,
@@ -225,7 +225,7 @@ Hilbert; `toDual` → `G.j`; `IsWeakDeriv`, `IsWeakVelocity`, `IsWeakDerivDual` 
 `p = q = 2`; `Parabolic/Primitive.lean`, `Parabolic/Resolvent.lean` deleted (Galerkin/Abstract
 +433/−1178 lines). Bridges: `TimeDependent.hasWeakLineDeriv_iff_forall_apply`,
 `GelfandTriple.hasWeakLineDeriv_iff_j`, C¹-test characterisations in
-`Galerkin/Abstract/WeakDerivative.lean`. No hypothesis became stronger (log
+`Toolkit/FunctionSpaces/TimeDependent/WeakDerivative.lean`. No hypothesis became stronger (log
 `MIGRATION-B2-GALERKIN-STATEMENTS-2026-11-28.tsv`). **Kept:** `IsTimeTest`/`IsTimeTest₂` (test classes
 of the initial-value weak formulations; replacing them changes definitions) and Galerkin's `Ioc`
 interval convention (conversions inside proofs). Interval Hölder helpers of B1/B3 now live in

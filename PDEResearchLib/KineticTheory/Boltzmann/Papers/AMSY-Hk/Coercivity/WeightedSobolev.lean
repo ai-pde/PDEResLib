@@ -1,6 +1,7 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Coercivity.WeightedCutoffDissipation
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.RoughSobolevCoercivity
-import PDEResearchLib.Toolkit.MeasureTheory.L2ProductConvergence
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.L2ProductConvergence
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Preliminaries.Kernel
 
 /-! # AMSY (3.14) on the weighted Sobolev domain -/
 
@@ -45,17 +46,11 @@ private theorem norm_weighted_one_eq_integral_of_norm_ne_top {w : ℝ} {g : V �
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_weighted_abs_of_norm_ne_top hg hfin)
     (ae_of_all _ hpos), ENNReal.toReal_ofReal (integral_nonneg hpos)]
 
-set_option maxHeartbeats 800000 in
 /-- AMSY (3.14) in the equivalent Gagliardo seminorm of the weighted test.
 The angular-cutoff limit is interpreted in the extended reals. -/
 theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
-    {K : CollisionKernel 3} {s γ k a c C : ℝ} {B : ℝ≥0}
-    (hK : HasAngularTailBound K s B) (hs₀ : 0 < s) (hs : s < 1)
-    (hfwd : IsForwardSupported K) (hk : Measurable K.kin)
-    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (ha : a ∈ Ioc 0 (Real.pi / 2)) (hc : 0 < c) (hC : 0 < C)
-    (hang : ∀ θ ∈ Ioc 0 a, c * θ ^ (-2 - 2 * s) ≤ K.ang (Real.cos θ) ∧
-      K.ang (Real.cos θ) ≤ C * θ ^ (-2 - 2 * s))
+    {K : CollisionKernel 3} {s γ k : ℝ}
+    (hK : AMSYKernel K s γ)
     (hk₁ : 9 / 2 + γ / 2 + 2 * s < k) :
     ∃ δ : ℝ≥0∞, ∃ α β D : ℝ, 0 < δ ∧ δ ≤ 1 ∧ 0 < α ∧ 0 < β ∧ 0 < D ∧
       α = angularCosineLoss K 2 / 8 ∧
@@ -70,6 +65,7 @@ theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
             n[k + γ / 2,2,g] * n[k + γ / 2,2,f] +
           D * (n[k,2,f] ^ 2 + n[1 + γ,1,f] * n[k,2,g] * n[k,2,f]) -
           α * n[k + γ / 2,2,f] ^ 2 - β * (fracDiffENorm volume univ 2 s w).toReal ^ 2) := by
+  obtain ⟨⟨B, hKt⟩, hfwd, hk, hkin, hs₀, hs, hγ, hγ₁, ⟨a, c, _, ha, hc, hC, hang⟩⟩ := id hK
   let M := stdMaxwellianPowerRealSchwartz 3 1 one_pos
   have hM (v : V) : M v = stdMaxwellian 3 v := by
     rw [stdMaxwellianPowerRealSchwartz_apply, Real.rpow_one]
@@ -77,7 +73,7 @@ theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
   have hlo := angular_lower_mul_sin K ha.2 hc.le (fun θ hθ => (hang θ hθ).1)
   simp only [Nat.reduceSub, pow_one] at hlo
   obtain ⟨L, hL, hLoss⟩ :=
-    exists_pos_le_angularCosineLoss hK hfwd hs ha.1 (by positivity : 0 < 2 / Real.pi * c) hlo
+    exists_pos_le_angularCosineLoss hKt hfwd hs ha.1 (by positivity : 0 < 2 / Real.pi * c) hlo
   have hLoss₂ : 0 < angularCosineLoss K 2 := hL.trans_le (hLoss 2 (by norm_num))
   let A := angularCosineLoss K 2 / 8
   have hA : 0 < A := by unfold A; positivity
@@ -90,9 +86,9 @@ theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
     unfold J₀
     positivity
   obtain ⟨R, hR, hReg⟩ := exists_regular_weighted_self_bounds_of_measurable
-    hK hfwd hk hkin hs hγ.le hγ₁ (by linarith : 9 / 2 ≤ k) (by positivity : 0 < A / 4) M
+    hKt hfwd hk hkin hs hγ.le hγ₁ (by linarith : 9 / 2 ≤ k) (by positivity : 0 < A / 4) M
   obtain ⟨D, δ₀, hD, hδ₀, hSob⟩ :=
-    exists_weighted_fracDiff_sq_le_collisionDifferenceEnergyWith_add hK hs₀ hs hfwd hk hkin
+    exists_weighted_fracDiff_sq_le_collisionDifferenceEnergyWith_add hKt hs₀ hs hfwd hk hkin
       hγ.le (by linarith) ha hc hC hang
   let J := ENNReal.ofReal ((Real.sqrt (1 / 2)) ^ (-γ - 3)) * commutatorAngularMoment K 2
   let B₀ := 2 * (k / 8 * Real.pi) ^ 2 * J.toReal * (n[γ,1,M] + 1)
@@ -117,7 +113,7 @@ theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
         ∂K.collisionMeasure| ≤ L * n[0,2,u] ^ 2 := by
     by_cases hm : s < 1 / 2
     · obtain ⟨T, hT, ht⟩ := exists_integrable_mild_odd_diagonal_commutatorOnFunctions
-        hK hfwd hk hkin hγ.le hγ₁ hm
+        hKt hfwd hk hkin hγ.le hγ₁ hm
       refine ⟨k * T.toReal * (n[2 + γ,1,M] + 1), by positivity, ?_⟩
       intro F u hF hu hFfin huW hSmall _
       have hU := ne_top_of_le_ne_top huW (weightedNorm_mono (by linarith : 0 ≤ γ / 2) 2 u)
@@ -231,10 +227,10 @@ theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
     (integrable_weighted_abs_of_norm_ne_top hg (hgfin hγm)) hui hgγ hF₀
   rw [hWsq, hUsq] at hI
   have hmA : angularCosineLoss K 2 ≤ angularCosineLoss K (2 * k - 3 - γ) := by
-    rw [angularCosineLoss_eq_angularWeightDissipation hK.measurable_ang hfwd (by norm_num),
-      angularCosineLoss_eq_angularWeightDissipation hK.measurable_ang hfwd (by linarith)]
+    rw [angularCosineLoss_eq_angularWeightDissipation hKt.measurable_ang hfwd (by norm_num),
+      angularCosineLoss_eq_angularWeightDissipation hKt.measurable_ang hfwd (by linarith)]
     exact mul_le_mul_of_nonneg_left
-      (angularWeightDissipation_mono hK hs (by norm_num) (by linarith)) (by positivity)
+      (angularWeightDissipation_mono hKt hs (by norm_num) (by linarith)) (by positivity)
   have hMbound : -(angularCosineLoss K (2 * k - 3 - γ) / 2) * I ≤
       -(2 * A) * W ^ 2 + J₀ * U ^ 2 := by
     calc
@@ -291,8 +287,8 @@ theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
     rw [← ofReal_integral_eq_lintegral_ofReal hDint (ae_of_all _ hnon),
       ENNReal.toReal_ofReal (integral_nonneg hnon)]
   obtain ⟨N, _, hN, hReverse⟩ := integral_collisionDifference_sq_le_cosineCollisionSquare
-    hK hfwd hk hkin hγ.le hs (by linarith : 1 ≤ k) hF hF₀ hu (hFm hγm) huW
-  have hQi := integrable_cosineCollisionSquare_of_energy hK hfwd hk hkin hγ.le hs
+    hKt hfwd hk hkin hγ.le hs (by linarith : 1 ≤ k) hF hF₀ hu (hFm hγm) huW
+  have hQi := integrable_cosineCollisionSquare_of_energy hKt hfwd hk hkin hγ.le hs
     (by linarith : 1 ≤ k) hF hF₀ hu (hFm hγm) huW hE
   have hDle := hReverse (ν := K.collisionMeasure) le_rfl hDint hQi
   rw [hDreal] at hDle
@@ -314,7 +310,7 @@ theorem exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
       rw [hU] at h'
       nlinarith only [h', mul_le_mul_of_nonneg_left (le_abs_self O) hk₀.le,
         mul_nonneg hρ.le hE₀, mul_nonneg hL₀ (sq_nonneg U), mul_nonneg hA.le (sq_nonneg W)]
-    · have hh := abs_integral_odd_diagonal_commutatorOnFunctions_le hK (le_of_not_gt hm) hs
+    · have hh := abs_integral_odd_diagonal_commutatorOnFunctions_le hKt (le_of_not_gt hm) hs
         hfwd hk hkin hγ.le hγ₁ (abs_commutatorCosine_le_one hk₀.le) hF hu
         M.continuous.measurable hg hF₀ (fun v => by rw [hM]; exact (stdMaxwellian_pos v).le)
         (fun v => by rw [hM]; exact add_le_add_right (le_abs_self (g v)) _)
@@ -477,13 +473,8 @@ theorem exists_nonneg_schwartz_weightedBessel_sub_lt {s w ε : ℝ}
 the paper's weighted Lebesgue and Sobolev spaces. The non-cutoff pairing
 is the extended real limit of the angular-cutoff pairings. -/
 theorem exists_extendedWeightedSelfCollision_coercive_quantitative
-    {K : CollisionKernel 3} {s γ k a c C : ℝ} {B : ℝ≥0}
-    (hK : HasAngularTailBound K s B) (hs₀ : 0 < s) (hs : s < 1)
-    (hfwd : IsForwardSupported K) (hk : Measurable K.kin)
-    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (ha : a ∈ Ioc 0 (Real.pi / 2)) (hc : 0 < c) (hC : 0 < C)
-    (hang : ∀ θ ∈ Ioc 0 a, c * θ ^ (-2 - 2 * s) ≤ K.ang (Real.cos θ) ∧
-      K.ang (Real.cos θ) ≤ C * θ ^ (-2 - 2 * s))
+    {K : CollisionKernel 3} {s γ k : ℝ}
+    (hK : AMSYKernel K s γ)
     (hk₁ : 9 / 2 + γ / 2 + 2 * s < k) :
     ∃ δ : ℝ≥0∞, ∃ α β D : ℝ, 0 < δ ∧ δ ≤ 1 ∧ 0 < α ∧ 0 < β ∧ 0 < D ∧
       α = angularCosineLoss K 2 / 16 ∧
@@ -492,16 +483,17 @@ theorem exists_extendedWeightedSelfCollision_coercive_quantitative
         let F (v : V) := stdMaxwellian 3 v + g v
         (∀ᵐ v ∂volume, 0 ≤ F v) →
         ∀ H : WeightedBesselPotentialSpace V ℂ s (γ / 2) 2,
-          (BesselPotentialSpace.toL2 ℂ hs₀.le H.toBessel : V → ℂ) =ᵐ[volume]
+          (BesselPotentialSpace.toL2 ℂ hK.s_pos.le H.toBessel : V → ℂ) =ᵐ[volume]
             (fun v => (bracket v ^ (k + γ / 2) * f v : ℝ)) →
           extendedWeightedSelfCollision K γ k F f ≤ Real.toEReal
             ((partnerAngularMoment K γ k).toReal * n[γ,1,f] *
               n[k + γ / 2,2,g] * n[k + γ / 2,2,f] +
             D * (n[k,2,f] ^ 2 + n[1 + γ,1,f] * n[k,2,g] * n[k,2,f]) -
             α * n[k + γ / 2,2,f] ^ 2 - β * ‖H‖ ^ 2) := by
+  obtain ⟨⟨_, _⟩, _, _, _, hs₀, hs, _, _, ⟨_, _, _, _, _, _, _⟩⟩ := id hK
   obtain ⟨δ, α, β, D, hδ, hδ₁, hα, hβ, hD, hαeq, hbound⟩ :=
     exists_extendedWeightedSelfCollision_coercive_fracDiff_quantitative
-      hK hs₀ hs hfwd hk hkin hγ hγ₁ ha hc hC hang hk₁
+      hK hk₁
   obtain ⟨M, hM, hEquiv⟩ := weightedBessel_norm_sq_le_fracDiff (b := γ / 2) hs₀ hs
   let β' := min (α / (2 * (1 + M))) (β / (1 + M))
   have hβ' : 0 < β' := lt_min (by positivity) (by positivity)

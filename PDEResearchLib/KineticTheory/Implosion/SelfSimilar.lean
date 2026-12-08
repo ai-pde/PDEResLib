@@ -47,7 +47,7 @@ The profile errors `E_M, E_ρ, E_U, E_P, E_C` are (2.18).
 
 `errorM_eq_poly` writes `E_M = M · P(V − Ū)` with `P` an explicit polynomial of degree 4
 (characteristic derivative of `M = K e^{−(5/6)C̄_s⁻²|V−Ū|²}`); the Gaussian moments of
-`KineticTheory/Maxwellian.lean` (and `integral_maxwellian_mul_odd`) then give the closed forms
+`KineticTheory/Foundations/Maxwellian.lean` (and `integral_maxwellian_mul_odd`) then give the closed forms
 `errorRho_formula`, `errorP_formula`, `errorC_formula`, `errorU_formula`
 (`E_U = 3∇C̄_s − C̄_s⁻¹(c̄_v Ū − ∇Ū(c̄_x X + Ū))`). The exact cut-off identity `Cs_mul_errorC`
 (`C̄_s E_C = ⅓ b(1 − χ_R)∇·Ū + (C̄ − b)R⁻¹∇χ(X/R)·Ū`) and weighted Leibniz bounds

@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Trilinear.PerturbativeTrilinear
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.PerturbativeTrilinear
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.NonIsotropicNorm.CollisionEnergy.EnergyDensity
 
 /-!
@@ -397,7 +397,6 @@ private theorem exists_angularPairingLimit_with_norm_bound
   · exact min_le_right _ _
   · exact min_le_left _ _
 
-set_option maxHeartbeats 1000000 in
 /-- AMUXY JFA (2012), Theorem 1.2 on finite-energy inputs. The extended
 pairing is the common limit of the Schwartz pairings along every
 energy approximation of the three inputs. The ordinary L² norm is

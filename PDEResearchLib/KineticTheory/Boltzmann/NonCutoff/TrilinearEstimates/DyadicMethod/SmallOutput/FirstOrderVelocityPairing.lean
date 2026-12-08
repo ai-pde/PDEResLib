@@ -1,6 +1,6 @@
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Potential.RieszPotentialLp
 import PDEResearchLib.Toolkit.MeasureTheory.Convolution.YoungInequality
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.AngularKernel.ScaledMomentumTransfer
 
 /-!

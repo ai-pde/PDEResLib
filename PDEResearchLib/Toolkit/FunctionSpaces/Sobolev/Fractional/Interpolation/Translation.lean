@@ -1,5 +1,5 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Seminorm
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
 
@@ -29,7 +29,7 @@ differences `‖g(· + h) - g‖_{Lᵖ}` give bounds on the seminorm.
 The translation estimate `‖f(· + h) - f‖_{Lᵖ} ≤ ‖h‖ ‖Df‖_{Lᵖ}` for `f ∈ W^{1,p}` is
 `MemWkp.eLpNorm_sub_comp_add_le` (`Sobolev/Calculus/TranslationEstimate.lean`). The radial integral
 `∫ min(a‖h‖, b)ᵖ / ‖h‖^{n+sp} dμ` is evaluated through the `Lᵖ` norm of the kernel
-`PDEResLib.fracLipKernel` (`Toolkit/MeasureTheory/RadialIntegrals.lean`).
+`PDEResLib.fracLipKernel` (`Toolkit/MeasureTheory/Integrals/RadialIntegrals.lean`).
 -/
 
 open MeasureTheory Filter Set Metric TopologicalSpace

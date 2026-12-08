@@ -25,9 +25,8 @@ local notation "S" => 𝓢(Vel 3, ℂ)
 + 3 * m) A`. -/
 local notation "Trial[" m "," k "," A "]" => realFiniteFourierSpace 1 m (k + 3 * m) A
 
-set_option maxHeartbeats 1700000 in
-set_option synthInstance.maxHeartbeats 650000 in
-/-- The collision moment against the Maxwellian is additive under subtraction of perturbations. -/
+set_option maxHeartbeats 550000 in
+set_option synthInstance.maxHeartbeats 150000 in
 private theorem polynomial_maxwellian_moment_sub {K : CollisionKernel 3}
     {s γ k : ℝ} {B m₀ : ℝ≥0}
     (hK : HasAngularTailBound K s B) (hk : Measurable K.kin) (hs : s < 1)

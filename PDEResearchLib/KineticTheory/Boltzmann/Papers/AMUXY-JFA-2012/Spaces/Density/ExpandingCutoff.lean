@@ -1,7 +1,33 @@
 import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Density.DerivativeProduct
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
-/-! # A common family of expanding cutoffs for the weighted phase graph -/
+/-! # A common family of expanding cutoffs for the weighted phase graph
+
+The truncation step of the density argument for the spaces of [AMUXY12] uses the cutoffs
+`χ_n(z) = χ(z/(n+1))` on `ℝ⁶`, with `χ` a smooth bump equal to `1` on the unit ball and supported in
+the ball of radius `2`. This file records their derivatives
+`∂^a χ_n = (n+1)^{-|a|} (∂^a χ)(z/(n+1))`
+and the properties used later: smoothness, compact support, pointwise convergence of `∂^a χ_n` to
+the derivatives of the constant `1`, and uniform sup and Lipschitz bounds.
+
+## Main definitions
+
+* `phaseCutoffDerivatives n a`: the derivative `∂^a χ_n`.
+* `phaseCutoffCorrection n a`: `∂^a χ_n - ∂^a 1`, i.e. `χ_n - 1` for `a = 0` and `∂^a χ_n`
+  otherwise.
+
+## Main results
+
+* `fderiv_phaseCutoffDerivatives`: `∂_i ∂^a χ_n = ∂^{a + e_i} χ_n`.
+* `tendsto_phaseCutoffCorrection`: the corrections tend to zero pointwise.
+* `exists_phaseCutoffCorrection_bounds`: uniform sup and Lipschitz bounds.
+
+## References
+
+* [AMUXY12] R. Alexandre, Y. Morimoto, S. Ukai, C.-J. Xu, T. Yang, *The Boltzmann equation
+  without angular cutoff in the whole space: I, Global existence for soft potential*,
+  J. Funct. Anal. 262 (2012), 915–1010.
+-/
 
 open Filter MeasureTheory PDEResLib
 open scoped ContDiff NNReal Topology
@@ -13,23 +39,24 @@ namespace KineticTheory.Boltzmann.AMUXY.JFA
 /-- Multi-indices with three position coordinates and three velocity coordinates. -/
 local notation "A" => PhaseMultiIndex 3 3
 
-/-- The smooth phase-space bump with inner radius one and outer radius two. -/
+/-- The smooth bump equal to `1` on the unit ball and supported in the ball of radius `2`. -/
 private def phaseBump : ContDiffBump (0 : Phase) := ⟨1, 2, by norm_num, by norm_num⟩
 
-/-- The reciprocal scale $1/(n+1)$ of the phase cutoff. -/
+/-- The scale `1/(n+1)` of the `n`-th cutoff. -/
 private def cutoffScale (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
 
-/-- `cutoffScale n` is positive. -/
+/-- The scale is positive. -/
 private theorem cutoffScale_pos (n : ℕ) : 0 < cutoffScale n := by
   unfold cutoffScale
   positivity
 
-/-- `cutoffScale n` is bounded above by `1`. -/
+/-- The scale is at most one. -/
 private theorem cutoffScale_le_one (n : ℕ) : cutoffScale n ≤ 1 := by
   rw [cutoffScale, div_le_one (by positivity)]
   linarith [Nat.cast_nonneg (α := ℝ) n]
 
-/-- The coordinate derivatives of the cutoff with radius proportional to n + 1. -/
+/-- The coordinate derivatives of the cutoff with radius proportional to n + 1:
+`∂^a χ_n(z) = (n+1)^{-|a|} (∂^a χ)(z/(n+1))`. -/
 def phaseCutoffDerivatives (n : ℕ) (a : A) (z : Phase) : ℝ :=
   cutoffScale n ^ (∑ i, a i) *
     smoothPhaseDerivatives phaseBump a (cutoffScale n • z)

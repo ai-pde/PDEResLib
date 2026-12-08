@@ -1,4 +1,4 @@
-import PDEResearchLib.Toolkit.MeasureTheory.LpInterpolation
+import PDEResearchLib.Toolkit.MeasureTheory.Lp.LpInterpolation
 import PDEResearchLib.Toolkit.FunctionalInequalities.Elementary
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Basic
 

@@ -4,7 +4,7 @@ import PDEResearchLib.KineticTheory.Implosion.Bootstrap.Theorem92.FixedPoint
 /-!
 # Local well-posedness: the barrier computation, auxiliary bounds (BCGJVY §10.5)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`. The micro-error relative to `M`
+Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean`. The micro-error relative to `M`
 (`lwp_errorM_le`), the transport of the barrier (`gaussBarrier_transport_eq`,
 `gaussBarrier_transport_coeff_le`), slice bounds and the quadratic form `Σ`.
 -/

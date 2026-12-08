@@ -181,10 +181,6 @@ theorem sum_mul_hydroPoly (c : HydroIdx 3 → ℝ) (v : Vel 3) :
   simp_rw [hydroPoly_eq (u := (0 : Vel 3)) (θ := 1), sub_zero, mul_add, Finset.sum_add_distrib,
     quadA, quadB, quadC, sum_inner, real_inner_smul_left, Finset.sum_mul, mul_assoc]
 
-/-- `√(6 : ℝ)` is nonzero. -/
-private theorem sqrt_six_ne : √(6 : ℝ) ≠ 0 := by positivity
-
-/-- `hydroCoeffA 3 HydroIdx.energy` equals `-3 / √6`. -/
 private theorem hydroCoeffA_energy : hydroCoeffA 3 HydroIdx.energy = -3 / √6 := by
   simp only [hydroCoeffA]; norm_num
 

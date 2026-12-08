@@ -1,4 +1,5 @@
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMUXY-JFA-2012».Spaces.Dissipation.SliceEnergy
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.WeightedL2
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.VelocityDomain.SliceEnergy
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Density
 
 /-! # Velocity-weighted square integrability -/
@@ -15,10 +16,6 @@ def phaseL2Weight (p : ℝ) : ContinuousWeight (⊤ : Opens Phase) where
   toFun z := (bracket z.2 ^ p) ^ 2
   continuousOn := (((continuous_bracket_rpow p).comp continuous_snd).pow 2).continuousOn
   pos z _ := pow_pos (Real.rpow_pos_of_pos (bracket_pos z.2) p) _
-
-/-- Velocity `L²` with multiplier `⟨v⟩^p`, in particular `p = s + γ / 2`. -/
-abbrev WeightedVelocityL2 (p : ℝ) :=
-  Lp ℝ 2 ((ContinuousWeight.bracketRpow (Vel 3) (2 * p)).measure volume)
 
 /-- Phase `L²` with multiplier `⟨v⟩^p`. -/
 abbrev WeightedPhaseL2 (p : ℝ) := Lp ℝ 2 ((phaseL2Weight p).measure volume)

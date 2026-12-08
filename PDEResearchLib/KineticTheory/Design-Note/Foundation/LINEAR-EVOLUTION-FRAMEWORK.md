@@ -6,7 +6,7 @@ Design note, 2026-12-03. Status: proposal, for review by the user before a pilot
 
 [11] §7 proves existence for a linear kinetic equation by duality: a backward energy estimate on
 smooth tests, a Riesz representation, a viscous regularization, a Galerkin truncation in x, and
-the limits. In `Boltzmann/Papers/AMSY-Hk/Existence/` this takes most of about 20k lines, written
+the limits. In `Equations/Boltzmann/Papers/AMSY-Hk/Existence/` this takes most of about 20k lines, written
 for the concrete torus jets. The same scheme is needed again for [11] Theorem 1.2 (the f₁
 solver), for the local existence of AMUXY (CMP 2011 §4, JFA 2012, AA 2011, on ℝ³ₓ), and for
 other kinetic models (Landau, Fokker–Planck type).
@@ -23,9 +23,9 @@ framework is variational); complex scalars (the framework is real, see §7).
 
 | Piece | Where |
 |---|---|
-| Gelfand triple `V ↪ H ≅ H' ↪ V'` (`GelfandTriple`, `j`, `jι`) | `Toolkit/FunctionalAnalysis/GelfandTriple.lean` |
+| Gelfand triple `V ↪ H ≅ H' ↪ V'` (`GelfandTriple`, `j`, `jι`) | `Toolkit/FunctionalAnalysis/Duality/GelfandTriple.lean` |
 | `W^{1,p}(a, b; X)`, `MemW`, continuous representative, energy identity (`absolutelyContinuousOnInterval_norm_sq`, `ae_hasDerivAt_norm_sq`, `inner_continuousRep_eq`) | `Toolkit/FunctionSpaces/TimeDependent/{Basic, Continuous, Calculus, LionsMagenes}.lean` |
-| Duality existence: Hahn–Banach forms, Hilbert form `exists_inner_eq_of_norm_le`, weak form `exists_apply_eq_of_norm_le`, Lions projection lemma `exists_apply_eq_of_coercive`, uniqueness `eq_of_apply_eq` | `Toolkit/FunctionalAnalysis/DualityExistence.lean`, `Toolkit/PDE/LinearEvolution/Duality/DualityExistence.lean` |
+| Duality existence: Hahn–Banach forms, Hilbert form `exists_inner_eq_of_norm_le`, weak form `exists_apply_eq_of_norm_le`, Lions projection lemma `exists_apply_eq_of_coercive`, uniqueness `eq_of_apply_eq` | `Toolkit/FunctionalAnalysis/Duality/DualityExistence.lean`, `Toolkit/PDE/LinearEvolution/Duality/DualityExistence.lean` |
 | Weak compactness in Hilbert spaces and `Lᵖ` | `Toolkit/FunctionalAnalysis/WeakConvergence/` |
 | Grönwall for absolutely continuous functions | `Toolkit/ODE/AbsolutelyContinuous` |
 | Generic lemmas written in [11] (promote, see §8) | `Energy/ShortTime` (`energy_add_integral_dissipation_le_exp`), `Existence/AdjointHilbertEstimate` (`backward_viscous_energy_le_hilbert`), `Existence/InviscidCompactness`, `Existence/InviscidWeakForm` (`inviscid_test_eq_of_weakTendsto`), `Existence/IterationContraction`, `Existence/GlobalGaussianMild` (`exists_gaussianVolterra`), `Existence/GlobalGaussianDecayEstimate` |
@@ -181,4 +181,4 @@ with the underlying real inner product.
   adjoint in `L²([0,T]; H^N_ℓ(ℝ⁶))`, tests `h ∈ C^∞([0,T]; 𝒮(ℝ⁶))`, `h(T) = 0`.
 - AMUXY, JFA 262 (2012), §5: local existence "as in [9]" from the energy estimate (5.5).
 - AMUXY, Anal. Appl. (2011): linear energy estimate, then the standard argument (Part I, ARMA 2010).
-- [11] §7, Lemma 7.1: the same scheme (with the gaps G1–G3 recorded in `AMSY-Hk/THM-1.1-COMPLETION.md`).
+- [11] §7, Lemma 7.1: the same scheme (with the gaps G1–G3 recorded in `Equations/Boltzmann/Papers/AMSY-Hk/Design-Note/THM-1.1-COMPLETION.md`).

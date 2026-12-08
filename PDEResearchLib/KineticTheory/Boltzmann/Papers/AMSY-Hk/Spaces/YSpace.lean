@@ -1,8 +1,9 @@
-import PDEResearchLib.KineticTheory.Basic
+import PDEResearchLib.KineticTheory.Foundations.MaxwellianMoments
+import PDEResearchLib.KineticTheory.Boltzmann.Papers.«AMSY-Hk».Spaces.GaussianSpace
 import PDEResearchLib.Toolkit.HarmonicAnalysis.Fourier.TorusParsevalHilbert
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Torus.Basic
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.OrderEquivalence
-import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.Real
+import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Weighted.Conjugation
 
 /-! # Periodic spaces for the weighted local Boltzmann problem -/
 
@@ -48,36 +49,99 @@ def SpatialDerivative.symbol (a : SpatialDerivative) (n : Fin 3 → ℤ) : ℂ :
   | some (.inl i) => coordinate i
   | some (.inr ij) => coordinate ij.val.1 * coordinate ij.val.2
 
-/-- The phase-space Fourier coefficient as a continuous linear map. -/
+theorem SpatialDerivative.symbol_neg (a : SpatialDerivative) (n : Fin 3 → ℤ) :
+    a.symbol (-n) = (starRingEnd ℂ) (a.symbol n) := by
+  rcases a with _ | (i | ij) <;>
+    simp only [SpatialDerivative.symbol, map_one, map_mul, map_ofNat, Complex.conj_ofReal,
+      Complex.conj_I, map_intCast, Pi.neg_apply, Int.cast_neg] <;> ring
+
+/-- The phase-space Fourier coefficient: `torusModeCoeff` on `L²(𝕋³; H^s_w)`
+(`phaseFourierCoeff_eq_torusModeCoeff`). -/
 def phaseFourierCoeff (s w : ℝ) (n : Fin 3 → ℤ) :
     PhaseL2 s w →L[ℂ] WeightedBesselPotentialSpace (Vel 3) ℂ s w 2 :=
-  let U := (UnitAddTorus.isHilbertSum_mFourierModeLp
-    (d := Fin 3) (H := WeightedBesselPotentialSpace (Vel 3) ℂ s w 2)).linearIsometryEquiv
-  LinearMap.mkContinuous
-    { toFun := fun f => U f n
-      map_add' := fun f g => by rw [map_add]; rfl
-      map_smul' := fun c f => by rw [map_smul]; rfl }
-    1 fun f => by
-      change ‖U f n‖ ≤ 1 * ‖f‖
-      simpa only [one_mul, U.norm_map] using lp.norm_apply_le_norm (by norm_num) (U f) n
+  torusModeCoeff _ n
 
-/-- `phaseFourierCoeff s w n f` equals `UnitAddTorus.mFourierCoeff (⇑f) n`. -/
+/-- The phase-space Fourier coefficient is the torus Fourier coefficient. -/
+theorem phaseFourierCoeff_eq_torusModeCoeff (s w : ℝ) (n : Fin 3 → ℤ) :
+    phaseFourierCoeff s w n = torusModeCoeff _ n :=
+  rfl
+
+/-- The phase-space Fourier coefficient is the Fourier coefficient of the field. -/
 theorem phaseFourierCoeff_eq (s w : ℝ) (n : Fin 3 → ℤ) (f : PhaseL2 s w) :
     phaseFourierCoeff s w n f = UnitAddTorus.mFourierCoeff (⇑f) n :=
-  UnitAddTorus.isHilbertSum_mFourierModeLp_linearIsometryEquiv_apply f n
+  torusModeCoeff_apply n f
 
-/-- `(fun f : PhaseL2 s w => fun n => phaseFourierCoeff s w n f)` is injective. -/
+/-- A phase field is determined by its Fourier coefficients. -/
 theorem phaseFourierCoeff_injective (s w : ℝ) :
-    Function.Injective (fun f : PhaseL2 s w => fun n => phaseFourierCoeff s w n f) := by
-  let U := (UnitAddTorus.isHilbertSum_mFourierModeLp
-    (d := Fin 3) (H := WeightedBesselPotentialSpace (Vel 3) ℂ s w 2)).linearIsometryEquiv
-  intro f g h
-  apply U.injective
-  exact Subtype.ext h
+    Function.Injective (fun f : PhaseL2 s w => fun n => phaseFourierCoeff s w n f) :=
+  torusModeCoeff_injective
 
-/-- The weighted jet, with each spatial derivative in its own velocity weight. -/
-abbrev PhaseJet (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :=
+/-- The phase Sobolev field, with each spatial derivative in its own velocity weight. -/
+def PhaseDerivativeProduct (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Type :=
   PiLp 2 (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a))
+
+/-! The instances of the derivative product are declared once, by name, so that instance
+search does not rebuild them through the `PiLp` structure of `L²` spaces at every use. -/
+
+instance PhaseDerivativeProduct.instNormedAddCommGroup (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    NormedAddCommGroup (PhaseDerivativeProduct s m₀ k) :=
+  inferInstanceAs (NormedAddCommGroup
+    (PiLp 2 (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a))))
+
+instance PhaseDerivativeProduct.instInnerProductSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    InnerProductSpace ℂ (PhaseDerivativeProduct s m₀ k) :=
+  inferInstanceAs (InnerProductSpace ℂ
+    (PiLp 2 (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a))))
+
+instance PhaseDerivativeProduct.instCompleteSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    CompleteSpace (PhaseDerivativeProduct s m₀ k) :=
+  inferInstanceAs (CompleteSpace
+    (PiLp 2 (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a))))
+
+instance PhaseDerivativeProduct.instNormedSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    NormedSpace ℂ (PhaseDerivativeProduct s m₀ k) :=
+  (PhaseDerivativeProduct.instInnerProductSpace s m₀ k).toNormedSpace
+
+instance PhaseDerivativeProduct.instModule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    Module ℂ (PhaseDerivativeProduct s m₀ k) :=
+  (PhaseDerivativeProduct.instNormedSpace s m₀ k).toModule
+
+instance PhaseDerivativeProduct.instSMul (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    SMul ℂ (PhaseDerivativeProduct s m₀ k) :=
+  (PhaseDerivativeProduct.instModule s m₀ k).toSMul
+
+instance PhaseDerivativeProduct.instCoeFun (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    CoeFun (PhaseDerivativeProduct s m₀ k)
+      (fun _ => ∀ a : SpatialDerivative, PhaseL2 s (derivativeWeight m₀ k a)) :=
+  inferInstanceAs (CoeFun
+    (PiLp 2 (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a))) _)
+
+/-- The derivative product with the given components. -/
+def PhaseDerivativeProduct.ofComponents {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
+    (x : ∀ a : SpatialDerivative, PhaseL2 s (derivativeWeight m₀ k a)) :
+    PhaseDerivativeProduct s m₀ k :=
+  WithLp.toLp 2 x
+
+@[simp]
+theorem PhaseDerivativeProduct.ofComponents_apply {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
+    (x : ∀ a : SpatialDerivative, PhaseL2 s (derivativeWeight m₀ k a)) (a : SpatialDerivative) :
+    PhaseDerivativeProduct.ofComponents x a = x a :=
+  rfl
+
+/-- The component of the derivative product at a given spatial derivative. -/
+def PhaseDerivativeProduct.proj (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative) :
+    PhaseDerivativeProduct s m₀ k →L[ℂ] PhaseL2 s (derivativeWeight m₀ k a) :=
+  PiLp.proj 2 (𝕜 := ℂ) (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a)) a
+
+@[simp]
+theorem PhaseDerivativeProduct.proj_apply {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDerivative)
+    (x : PhaseDerivativeProduct s m₀ k) : PhaseDerivativeProduct.proj s m₀ k a x = x a :=
+  rfl
+
+theorem PhaseDerivativeProduct.norm_sq_eq {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
+    (x : PhaseDerivativeProduct s m₀ k) : ‖x‖ ^ 2 = ∑ a, ‖x a‖ ^ 2 :=
+  PiLp.norm_sq_eq_of_L2 _
+    (show PiLp 2 (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a)) from x)
 
 /-- The second-order weight is bounded above by each of the derivative weights. -/
 theorem commonWeight_le (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative) :
@@ -86,101 +150,206 @@ theorem commonWeight_le (m₀ : ℝ≥0) (k : ℝ) (a : SpatialDerivative) :
   unfold derivativeWeight
   exact sub_le_sub_left ((mul_le_mul_of_nonneg_left ha m₀.property).trans_eq (mul_comm _ _)) k
 
-/-- The spatial Fourier coefficient of a jet component included at the common velocity weight. -/
-private def jetCoeff (s : ℝ) (m₀ : ℝ≥0) (k : ℝ)
+private def derivativeCoeff (s : ℝ) (m₀ : ℝ≥0) (k : ℝ)
     (a : SpatialDerivative) (n : Fin 3 → ℤ) :
-    PhaseJet s m₀ k →L[ℂ] WeightedBesselPotentialSpace (Vel 3) ℂ s (k - 2 * m₀) 2 :=
+    PhaseDerivativeProduct s m₀ k →L[ℂ] WeightedBesselPotentialSpace (Vel 3) ℂ s (k - 2 * m₀) 2 :=
   (WeightedBesselPotentialSpace.inclusionWeight ℂ (commonWeight_le m₀ k a)).comp
     ((phaseFourierCoeff s (derivativeWeight m₀ k a) n).comp
-      (PiLp.proj 2 (𝕜 := ℂ)
-        (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a)) a))
+      (PhaseDerivativeProduct.proj s m₀ k a))
 
 /-- The closed graph of the spatial derivatives at the assigned weights.
 The coefficient identities impose the distributional derivative relations. -/
-def weightedJetSubmodule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Submodule ℂ (PhaseJet s m₀ k) :=
+def phaseSobolevSubmodule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Submodule ℂ (PhaseDerivativeProduct s m₀
+    k) :=
   ⨅ (a : SpatialDerivative) (n : Fin 3 → ℤ),
-    (jetCoeff s m₀ k a n - a.symbol n • jetCoeff s m₀ k none n).ker
+    (derivativeCoeff s m₀ k a n - a.symbol n • derivativeCoeff s m₀ k none n).ker
 
-/-- `(weightedJetSubmodule s m₀ k : Set (PhaseJet s m₀ k))` is closed. -/
-theorem isClosed_weightedJetSubmodule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
-    IsClosed (weightedJetSubmodule s m₀ k : Set (PhaseJet s m₀ k)) := by
-  unfold weightedJetSubmodule
+theorem isClosed_phaseSobolevSubmodule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    IsClosed (phaseSobolevSubmodule s m₀ k : Set (PhaseDerivativeProduct s m₀ k)) := by
+  unfold phaseSobolevSubmodule
   simp only [Submodule.coe_iInf]
   change IsClosed (⋂ (a : SpatialDerivative) (n : Fin 3 → ℤ),
-    ((jetCoeff s m₀ k a n - a.symbol n • jetCoeff s m₀ k none n).ker :
-      Set (PhaseJet s m₀ k)))
+    ((derivativeCoeff s m₀ k a n - a.symbol n • derivativeCoeff s m₀ k none n).ker :
+      Set (PhaseDerivativeProduct s m₀ k)))
   exact isClosed_iInter fun a => isClosed_iInter fun n =>
-    (jetCoeff s m₀ k a n - a.symbol n • jetCoeff s m₀ k none n).isClosed_ker
+    (derivativeCoeff s m₀ k a n - a.symbol n • derivativeCoeff s m₀ k none n).isClosed_ker
 
-/-- The weighted Sobolev jet space. At velocity order zero this is the complex version
+/-- The phase Sobolev space. At velocity order zero this is the complex version
 of the paper's `Y_l`. At order `s` and weight `k + γ / 2` it is the space in (1.9). -/
-abbrev WeightedJet (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) := ↥(weightedJetSubmodule s m₀ k)
+def PhaseSobolev (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Type :=
+  ↥(phaseSobolevSubmodule s m₀ k)
 
-/-- `WeightedJet s m₀ k` is complete. -/
-instance instCompleteWeightedJet (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
-    CompleteSpace (WeightedJet s m₀ k) :=
-  (isClosed_weightedJetSubmodule s m₀ k).completeSpace_coe
+/-! The instances of the phase Sobolev space are declared once, by name, so that instance
+search does not rebuild them through the submodule and `PiLp` structure at every use. -/
+
+instance PhaseSobolev.instNormedAddCommGroup (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    NormedAddCommGroup (PhaseSobolev s m₀ k) :=
+  inferInstanceAs (NormedAddCommGroup (↥(phaseSobolevSubmodule s m₀ k)))
+
+instance PhaseSobolev.instInnerProductSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    InnerProductSpace ℂ (PhaseSobolev s m₀ k) :=
+  inferInstanceAs (InnerProductSpace ℂ (↥(phaseSobolevSubmodule s m₀ k)))
+
+instance PhaseSobolev.instNormedSpace (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    NormedSpace ℂ (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instInnerProductSpace s m₀ k).toNormedSpace
+
+instance PhaseSobolev.instModule (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Module ℂ (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instNormedSpace s m₀ k).toModule
+
+/-- The real structure obtained by restricting scalars, as on the underlying submodule. -/
+instance PhaseSobolev.instNormedSpaceReal (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    NormedSpace ℝ (PhaseSobolev s m₀ k) :=
+  inferInstanceAs (NormedSpace ℝ (↥(phaseSobolevSubmodule s m₀ k)))
+
+instance PhaseSobolev.instModuleReal (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Module ℝ (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instNormedSpaceReal s m₀ k).toModule
+
+instance PhaseSobolev.instAddCommGroup (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    AddCommGroup (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instNormedAddCommGroup s m₀ k).toAddCommGroup
+
+instance PhaseSobolev.instNorm (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Norm (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instNormedAddCommGroup s m₀ k).toNorm
+
+instance PhaseSobolev.instSeminormedAddCommGroup (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    SeminormedAddCommGroup (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instNormedAddCommGroup s m₀ k).toSeminormedAddCommGroup
+
+instance PhaseSobolev.instAddCommMonoid (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    AddCommMonoid (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instAddCommGroup s m₀ k).toAddCommMonoid
+
+instance PhaseSobolev.instSub (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Sub (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instAddCommGroup s m₀ k).toSub
+
+instance PhaseSobolev.instNeg (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Neg (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instAddCommGroup s m₀ k).toNeg
+
+instance PhaseSobolev.instSMul (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : SMul ℂ (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instModule s m₀ k).toSMul
+
+instance PhaseSobolev.instInner (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) : Inner ℂ (PhaseSobolev s m₀ k) :=
+  (PhaseSobolev.instInnerProductSpace s m₀ k).toInner
+
+instance instCompletePhaseSobolev (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    CompleteSpace (PhaseSobolev s m₀ k) :=
+  have : CompleteSpace (↥(phaseSobolevSubmodule s m₀ k)) :=
+    (isClosed_phaseSobolevSubmodule s m₀ k).completeSpace_coe
+  inferInstanceAs (CompleteSpace (↥(phaseSobolevSubmodule s m₀ k)))
+
+/-! ### The underlying field of spatial derivatives -/
+
+/-- The field of spatial derivatives underlying a phase Sobolev field. -/
+def PhaseSobolev.val {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : PhaseSobolev s m₀ k) :
+    PhaseDerivativeProduct s m₀ k :=
+  Subtype.val (p := fun x => x ∈ phaseSobolevSubmodule s m₀ k) f
+
+/-- The underlying field satisfies the derivative relations. -/
+theorem PhaseSobolev.property {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : PhaseSobolev s m₀ k) :
+    f.val ∈ phaseSobolevSubmodule s m₀ k :=
+  Subtype.property (p := fun x => x ∈ phaseSobolevSubmodule s m₀ k) f
+
+/-- A field of spatial derivatives satisfying the derivative relations. -/
+def PhaseSobolev.mk {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (x : PhaseDerivativeProduct s m₀ k)
+    (hx : x ∈ phaseSobolevSubmodule s m₀ k) : PhaseSobolev s m₀ k :=
+  ⟨x, hx⟩
+
+@[simp]
+theorem PhaseSobolev.val_mk {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (x : PhaseDerivativeProduct s m₀ k)
+    (hx : x ∈ phaseSobolevSubmodule s m₀ k) : (PhaseSobolev.mk x hx).val = x :=
+  rfl
+
+@[ext]
+theorem PhaseSobolev.ext {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} {f g : PhaseSobolev s m₀ k}
+    (h : f.val = g.val) : f = g :=
+  Subtype.ext h
+
+theorem PhaseSobolev.val_injective {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} :
+    Function.Injective (PhaseSobolev.val : PhaseSobolev s m₀ k → _) :=
+  fun _ _ => PhaseSobolev.ext
+
+@[simp] theorem PhaseSobolev.val_zero {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} :
+    (0 : PhaseSobolev s m₀ k).val = 0 := rfl
+@[simp] theorem PhaseSobolev.val_add {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f g : PhaseSobolev s m₀ k) :
+    (f + g).val = f.val + g.val := rfl
+@[simp] theorem PhaseSobolev.val_sub {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f g : PhaseSobolev s m₀ k) :
+    (f - g).val = f.val - g.val := rfl
+@[simp] theorem PhaseSobolev.val_neg {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : PhaseSobolev s m₀ k) :
+    (-f).val = -f.val := rfl
+@[simp] theorem PhaseSobolev.val_smul {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (c : ℂ)
+    (f : PhaseSobolev s m₀ k) :
+    (c • f).val = (c • f.val : PhaseDerivativeProduct s m₀ k) := rfl
+
+theorem PhaseSobolev.norm_def {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : PhaseSobolev s m₀ k) :
+    ‖f‖ = ‖f.val‖ := rfl
+
+theorem PhaseSobolev.inner_def {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f g : PhaseSobolev s m₀ k) :
+    inner ℂ f g = inner ℂ f.val g.val := rfl
+
+/-- The inclusion of the phase Sobolev space into the product of its derivative fields. -/
+def PhaseSobolev.valL (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    PhaseSobolev s m₀ k →L[ℂ] PhaseDerivativeProduct s m₀ k :=
+  (phaseSobolevSubmodule s m₀ k).subtypeL
+
+@[simp]
+theorem PhaseSobolev.valL_apply {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : PhaseSobolev s m₀ k) :
+    PhaseSobolev.valL s m₀ k f = f.val := rfl
 
 /-- The spatial derivative of the requested order. `none` recovers the function itself. -/
-def WeightedJet.component {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDerivative) :
-    WeightedJet s m₀ k →L[ℂ] PhaseL2 s (derivativeWeight m₀ k a) :=
+def PhaseSobolev.derivative {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (a : SpatialDerivative) :
+    PhaseSobolev s m₀ k →L[ℂ] PhaseL2 s (derivativeWeight m₀ k a) :=
   (PiLp.proj 2 (𝕜 := ℂ)
     (fun a : SpatialDerivative => PhaseL2 s (derivativeWeight m₀ k a)) a).comp
-    (weightedJetSubmodule s m₀ k).subtypeL
+    (PhaseSobolev.valL s m₀ k)
 
-set_option synthInstance.maxHeartbeats 100000 in
-/-- The squared norm of `f` expands as the sum `∑ a : SpatialDerivative, ‖f.component a‖ ^ 2`. -/
-theorem WeightedJet.norm_sq_eq {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : WeightedJet s m₀ k) :
-    ‖f‖ ^ 2 = ∑ a : SpatialDerivative, ‖f.component a‖ ^ 2 :=
+theorem PhaseSobolev.norm_sq_eq {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : PhaseSobolev s m₀ k) :
+    ‖f‖ ^ 2 = ∑ a : SpatialDerivative, ‖f.derivative a‖ ^ 2 :=
   PiLp.norm_sq_eq_of_L2 _ f.val
 
-set_option maxHeartbeats 600000 in
-set_option synthInstance.maxHeartbeats 100000 in
-
 /-- The spatial Fourier derivative relation in the ambient distribution space. -/
-theorem WeightedJet.toDistribution_phaseFourierCoeff_component {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
-    (f : WeightedJet s m₀ k) (a : SpatialDerivative) (n : Fin 3 → ℤ) :
-    (phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.component a)).toDistribution =
+theorem PhaseSobolev.toDistribution_phaseFourierCoeff_derivative {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
+    (f : PhaseSobolev s m₀ k) (a : SpatialDerivative) (n : Fin 3 → ℤ) :
+    (phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.derivative a)).toDistribution =
       a.symbol n •
         (phaseFourierCoeff s (derivativeWeight m₀ k none) n
-          (f.component none)).toDistribution := by
+          (f.derivative none)).toDistribution := by
   have ha := (Submodule.mem_iInf _).mp f.property a
   have hn := (Submodule.mem_iInf _).mp ha n
-  have hz : jetCoeff s m₀ k a n f.val - a.symbol n • jetCoeff s m₀ k none n f.val = 0 := hn
+  have hz : derivativeCoeff s m₀ k a n f.val - a.symbol n • derivativeCoeff s m₀ k none n f.val =
+      0 := hn
   have he := congrArg
     (WeightedBesselPotentialSpace.toDistribution (E := Vel 3) (F := ℂ)
       (m := s) (ℓ := k - 2 * m₀) (p := 2)) (sub_eq_zero.mp hz)
   change
     (WeightedBesselPotentialSpace.inclusionWeight ℂ (commonWeight_le m₀ k a)
-      (phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.component a))).toDistribution =
+      (phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.derivative a))).toDistribution =
     (a.symbol n • WeightedBesselPotentialSpace.inclusionWeight ℂ
       (commonWeight_le m₀ k none)
       (phaseFourierCoeff s (derivativeWeight m₀ k none) n
-        (f.component none))).toDistribution at he
+        (f.derivative none))).toDistribution at he
   exact he.trans (WeightedBesselPotentialSpace.toDistribution_smul _ _)
 
-/-- The distribution of a weighted jet is determined by its zeroth-order component. -/
-theorem WeightedJet.component_none_injective (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
-    Function.Injective (WeightedJet.component (s := s) (m₀ := m₀) (k := k) none) := by
+/-- The distribution of a phase Sobolev field is determined by its zeroth-order component. -/
+theorem PhaseSobolev.derivative_none_injective (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    Function.Injective (PhaseSobolev.derivative (s := s) (m₀ := m₀) (k := k) none) := by
   intro f g h
   apply Subtype.ext
   apply PiLp.ext
   intro a
-  change f.component a = g.component a
+  change f.derivative a = g.derivative a
   apply phaseFourierCoeff_injective s (derivativeWeight m₀ k a)
   funext n
   apply WeightedBesselPotentialSpace.toDistribution_injective
-  rw [f.toDistribution_phaseFourierCoeff_component a n,
-    g.toDistribution_phaseFourierCoeff_component a n, h]
+  rw [f.toDistribution_phaseFourierCoeff_derivative a n,
+    g.toDistribution_phaseFourierCoeff_derivative a n, h]
 
-/-- A real weighted jet has real-valued velocity distributions almost everywhere in space. -/
-def WeightedJet.IsReal {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : WeightedJet s m₀ k) : Prop :=
+/-- A real phase Sobolev field has real-valued velocity distributions almost everywhere in space. -/
+def PhaseSobolev.IsReal {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : PhaseSobolev s m₀ k) : Prop :=
   ∀ a : SpatialDerivative, ∀ᵐ x : Position ∂volume,
-    (f.component a x).toDistribution.IsReal
+    (f.derivative a x).toDistribution.IsReal
 
-/-- `phaseFourierCoeff s w j (UnitAddTorus.mFourierModeLp n u)` equals `if n = j then u else 0`.
--/
-private theorem phaseFourierCoeff_mode (s w : ℝ) (n j : Fin 3 → ℤ)
+theorem phaseFourierCoeff_mode (s w : ℝ) (n j : Fin 3 → ℤ)
     (u : WeightedBesselPotentialSpace (Vel 3) ℂ s w 2) :
     phaseFourierCoeff s w j (UnitAddTorus.mFourierModeLp n u) = if n = j then u else 0 := by
   classical
@@ -198,14 +367,14 @@ private theorem phaseFourierCoeff_mode (s w : ℝ) (n j : Fin 3 → ℤ)
     exact lp.single_apply_ne
       (E := fun _ : Fin 3 → ℤ => WeightedBesselPotentialSpace (Vel 3) ℂ s w 2) 2 n u (Ne.symm h)
 
-set_option synthInstance.maxHeartbeats 150000 in
-/-- The single spatial Fourier mode of a weighted jet, in the original
+/-- The single spatial Fourier mode of a phase Sobolev field, in the original
 derivative-dependent velocity weights. -/
-def WeightedJet.spatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : WeightedJet s m₀ k)
-    (n : Fin 3 → ℤ) : WeightedJet s m₀ k := by
+def PhaseSobolev.spatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : PhaseSobolev s m₀ k)
+    (n : Fin 3 → ℤ) : PhaseSobolev s m₀ k := by
   classical
-  let c (a : SpatialDerivative) := phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.component a)
-  let p : PhaseJet s m₀ k := WithLp.toLp 2 (fun a => UnitAddTorus.mFourierModeLp n (c a))
+  let c (a : SpatialDerivative) := phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.derivative a)
+  let p : PhaseDerivativeProduct s m₀ k := WithLp.toLp 2 (fun a => UnitAddTorus.mFourierModeLp n (c
+      a))
   refine ⟨p, ?_⟩
   apply (Submodule.mem_iInf _).mpr
   intro a
@@ -225,28 +394,27 @@ def WeightedJet.spatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (f : WeightedJe
     apply WeightedBesselPotentialSpace.toDistribution_injective
     simpa only [WeightedBesselPotentialSpace.toDistribution_inclusionWeight,
       WeightedBesselPotentialSpace.toDistribution_smul] using
-        f.toDistribution_phaseFourierCoeff_component a n
+        f.toDistribution_phaseFourierCoeff_derivative a n
   · simp [if_neg h]
 
-set_option maxHeartbeats 650000 in
-set_option synthInstance.maxHeartbeats 150000 in
-/-- Finite spatial Fourier sums converge in the full weighted jet norm.
+set_option synthInstance.maxHeartbeats 100000 in
+/-- Finite spatial Fourier sums converge in the full phase Sobolev field norm.
 Each derivative stays in its own velocity space during this approximation. -/
-theorem WeightedJet.hasSum_spatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
-    (f : WeightedJet s m₀ k) : HasSum f.spatialMode f := by
+theorem PhaseSobolev.hasSum_spatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
+    (f : PhaseSobolev s m₀ k) : HasSum f.spatialMode f := by
   classical
-  have hcomp (a : SpatialDerivative) : HasSum (fun n => (f.spatialMode n).component a)
-      (f.component a) := by
+  have hcomp (a : SpatialDerivative) : HasSum (fun n => (f.spatialMode n).derivative a)
+      (f.derivative a) := by
     let L := UnitAddTorus.isHilbertSum_mFourierModeLp (d := Fin 3)
       (H := WeightedBesselPotentialSpace (Vel 3) ℂ s (derivativeWeight m₀ k a) 2)
     let U := L.linearIsometryEquiv
-    have h := (lp.hasSum_single (p := 2) ENNReal.ofNat_ne_top (U (f.component a))).map
+    have h := (lp.hasSum_single (p := 2) ENNReal.ofNat_ne_top (U (f.derivative a))).map
       U.symm.toContinuousLinearEquiv.toContinuousLinearMap U.symm.continuous
-    change HasSum (fun n => U.symm (lp.single 2 n (U (f.component a) n)))
-      (U.symm (U (f.component a))) at h
-    have he (n : Fin 3 → ℤ) : U.symm (lp.single 2 n (U (f.component a) n)) =
-        (f.spatialMode n).component a := by
-      change L.linearIsometryEquiv.symm (lp.single 2 n (U (f.component a) n)) = _
+    change HasSum (fun n => U.symm (lp.single 2 n (U (f.derivative a) n)))
+      (U.symm (U (f.derivative a))) at h
+    have he (n : Fin 3 → ℤ) : U.symm (lp.single 2 n (U (f.derivative a) n)) =
+        (f.spatialMode n).derivative a := by
+      change L.linearIsometryEquiv.symm (lp.single 2 n (U (f.derivative a) n)) = _
       rw [L.linearIsometryEquiv_symm_apply_single]
       rfl
     simpa only [he, U.symm_apply_apply] using h
@@ -256,27 +424,27 @@ theorem WeightedJet.hasSum_spatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
   apply tendsto_pi_nhds.2
   intro a
   change Filter.Tendsto (fun B : Finset (Fin 3 → ℤ) =>
-    WeightedJet.component a (∑ n ∈ B, f.spatialMode n)) _ (𝓝 (f.component a))
-  set_option synthInstance.maxHeartbeats 650000 in simp only [map_sum]
+    PhaseSobolev.derivative a (∑ n ∈ B, f.spatialMode n)) _ (𝓝 (f.derivative a))
+  simp only [map_sum]
   exact hcomp a
 
 /-- A phase component whose Fourier coefficients vanish outside a finite
 set is exactly the corresponding finite Fourier sum. -/
-theorem WeightedJet.component_eq_sum_spatialMode {s k : ℝ} {m₀ : ℝ≥0}
-    (f : WeightedJet s m₀ k) (a : SpatialDerivative) (D : Finset (Fin 3 → ℤ))
-    (hD : ∀ n ∉ D, phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.component a) = 0) :
-    f.component a = ∑ n ∈ D, (f.spatialMode n).component a := by
+theorem PhaseSobolev.derivative_eq_sum_spatialMode {s k : ℝ} {m₀ : ℝ≥0}
+    (f : PhaseSobolev s m₀ k) (a : SpatialDerivative) (D : Finset (Fin 3 → ℤ))
+    (hD : ∀ n ∉ D, phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.derivative a) = 0) :
+    f.derivative a = ∑ n ∈ D, (f.spatialMode n).derivative a := by
   classical
   let w := derivativeWeight m₀ k a
   apply phaseFourierCoeff_injective s w
   funext n
-  change phaseFourierCoeff s w n (f.component a) =
-    phaseFourierCoeff s w n (∑ j ∈ D, (f.spatialMode j).component a)
+  change phaseFourierCoeff s w n (f.derivative a) =
+    phaseFourierCoeff s w n (∑ j ∈ D, (f.spatialMode j).derivative a)
   rw [map_sum (phaseFourierCoeff s w n)]
 
   have h (j : Fin 3 → ℤ) :
-      phaseFourierCoeff s w n ((f.spatialMode j).component a) =
-        if j = n then phaseFourierCoeff s w j (f.component a) else 0 :=
+      phaseFourierCoeff s w n ((f.spatialMode j).derivative a) =
+        if j = n then phaseFourierCoeff s w j (f.derivative a) else 0 :=
     phaseFourierCoeff_mode s w j n _
   simp only [h, Finset.sum_ite_eq']
   split_ifs with hn
@@ -289,16 +457,16 @@ private theorem derivativeWeight_le_none (m₀ : ℝ≥0) (k : ℝ) (a : Spatial
   simp only [derivativeWeight, SpatialDerivative.order, Nat.cast_zero, mul_zero, sub_zero]
   exact sub_le_self _ (mul_nonneg m₀.property (Nat.cast_nonneg _))
 
-set_option synthInstance.maxHeartbeats 150000 in
-/-- Construct a weighted jet from one Fourier mode with a prescribed velocity
+/-- Construct a phase Sobolev field from one Fourier mode with a prescribed velocity
 coefficient. Differentiation in space only multiplies the velocity coefficient. -/
-def WeightedJet.singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (n : Fin 3 → ℤ)
+def PhaseSobolev.singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (n : Fin 3 → ℤ)
     (u : WeightedBesselPotentialSpace (Vel 3) ℂ s (derivativeWeight m₀ k none) 2) :
-    WeightedJet s m₀ k := by
+    PhaseSobolev s m₀ k := by
   classical
   let c (a : SpatialDerivative) := a.symbol n •
     WeightedBesselPotentialSpace.inclusionWeight ℂ (derivativeWeight_le_none m₀ k a) u
-  let p : PhaseJet s m₀ k := WithLp.toLp 2 (fun a => UnitAddTorus.mFourierModeLp n (c a))
+  let p : PhaseDerivativeProduct s m₀ k := WithLp.toLp 2 (fun a => UnitAddTorus.mFourierModeLp n (c
+      a))
   refine ⟨p, ?_⟩
   apply (Submodule.mem_iInf _).mpr
   intro a
@@ -321,14 +489,13 @@ def WeightedJet.singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (n : Fin 
       one_smul]
   · simp [if_neg h]
 
-set_option synthInstance.maxHeartbeats 150000 in
 /-- The mode constructor recovers its prescribed top coefficient and
 has zero top coefficients at every other frequency. -/
-theorem WeightedJet.phaseFourierCoeff_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
+theorem PhaseSobolev.phaseFourierCoeff_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
     (n j : Fin 3 → ℤ)
     (u : WeightedBesselPotentialSpace (Vel 3) ℂ s (derivativeWeight m₀ k none) 2) :
     phaseFourierCoeff s (derivativeWeight m₀ k none) j
-      ((WeightedJet.singleSpatialMode n u).component none) = if n = j then u else 0 := by
+      ((PhaseSobolev.singleSpatialMode n u).derivative none) = if n = j then u else 0 := by
   have h : WeightedBesselPotentialSpace.inclusionWeight ℂ
       (derivativeWeight_le_none m₀ k none) u = u := by
     apply WeightedBesselPotentialSpace.toDistribution_injective
@@ -338,10 +505,8 @@ theorem WeightedJet.phaseFourierCoeff_singleSpatialMode {s : ℝ} {m₀ : ℝ≥
       (derivativeWeight_le_none m₀ k none) u)) = _
   rw [h, SpatialDerivative.symbol, one_smul, phaseFourierCoeff_mode]
 
-set_option synthInstance.maxHeartbeats 150000 in
-/-- `WeightedJet.singleSpatialMode (s := s) (m₀ := m₀) (k := k) n` is continuous. -/
 theorem continuous_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (n : Fin 3 → ℤ) :
-    Continuous (WeightedJet.singleSpatialMode (s := s) (m₀ := m₀) (k := k) n) := by
+    Continuous (PhaseSobolev.singleSpatialMode (s := s) (m₀ := m₀) (k := k) n) := by
   let c (a : SpatialDerivative)
       (u : WeightedBesselPotentialSpace (Vel 3) ℂ s (derivativeWeight m₀ k none) 2) :=
     a.symbol n • WeightedBesselPotentialSpace.inclusionWeight ℂ (derivativeWeight_le_none m₀ k a) u
@@ -351,19 +516,17 @@ theorem continuous_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ} (n : F
       WeightedBesselPotentialSpace (Vel 3) ℂ s (derivativeWeight m₀ k none) 2 →L[ℂ] _).continuous
         |>.const_smul (a.symbol n)
   have hp : Continuous (fun u => (WithLp.toLp 2 fun a => UnitAddTorus.mFourierModeLp n (c a u)) :
-      _ → PhaseJet s m₀ k) := by
+      _ → PhaseDerivativeProduct s m₀ k) := by
     exact (PiLp.continuous_toLp 2 _).comp (continuous_pi fun a =>
       (UnitAddTorus.mFourierModeLp n).continuous.comp (hc a))
   exact hp.subtype_mk _
 
-/-- `f.spatialMode n` equals `WeightedJet.singleSpatialMode n (phaseFourierCoeff s
-(derivativeWeight m₀ k none) n (f.component none))`. -/
-theorem WeightedJet.spatialMode_eq_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
-    (f : WeightedJet s m₀ k) (n : Fin 3 → ℤ) :
-    f.spatialMode n = WeightedJet.singleSpatialMode n
-      (phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.component none)) := by
-  apply WeightedJet.component_none_injective s m₀ k
-  let u := phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.component none)
+theorem PhaseSobolev.spatialMode_eq_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} {k : ℝ}
+    (f : PhaseSobolev s m₀ k) (n : Fin 3 → ℤ) :
+    f.spatialMode n = PhaseSobolev.singleSpatialMode n
+      (phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.derivative none)) := by
+  apply PhaseSobolev.derivative_none_injective s m₀ k
+  let u := phaseFourierCoeff s (derivativeWeight m₀ k none) n (f.derivative none)
   change UnitAddTorus.mFourierModeLp n u = UnitAddTorus.mFourierModeLp n
     ((SpatialDerivative.symbol none n) •
       WeightedBesselPotentialSpace.inclusionWeight ℂ (derivativeWeight_le_none m₀ k none) u)
@@ -372,22 +535,26 @@ theorem WeightedJet.spatialMode_eq_singleSpatialMode {s : ℝ} {m₀ : ℝ≥0} 
   simp only [SpatialDerivative.symbol, one_smul,
     WeightedBesselPotentialSpace.toDistribution_inclusionWeight]
 
-set_option maxHeartbeats 1500000 in
-set_option synthInstance.maxHeartbeats 150000 in
 /-- Finite sums of periodic modes with Schwartz velocity coefficients are
-dense in the full weighted jet space, including all the derivative weights. -/
-theorem WeightedJet.dense_span_schwartz_modes (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
-    Dense (↑(Submodule.span ℂ {f : WeightedJet s m₀ k | ∃ (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)),
-      f = WeightedJet.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ)}) :
-        Set (WeightedJet s m₀ k)) := by
-  let S₀ := {f : WeightedJet s m₀ k | ∃ (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)),
-    f = WeightedJet.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ)}
+dense in the full phase Sobolev space, including all the derivative weights. -/
+theorem PhaseSobolev.dense_span_schwartz_modes (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
+    Dense (↑(Submodule.span ℂ {f : PhaseSobolev s m₀ k | ∃ (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)),
+      f = PhaseSobolev.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ)}) :
+        Set (PhaseSobolev s m₀ k)) := by
+  let S₀ := {f : PhaseSobolev s m₀ k | ∃ (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)),
+    f = PhaseSobolev.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ)}
   let P := Submodule.span ℂ S₀
+  haveI : ContinuousAdd (PhaseSobolev s m₀ k) :=
+    @IsTopologicalAddGroup.toContinuousAdd _ _ _ SeminormedAddCommGroup.toIsTopologicalAddGroup
+  haveI : ContinuousConstSMul ℂ (PhaseSobolev s m₀ k) :=
+    UniformContinuousConstSMul.instContinuousConstSMul ℂ _
+  let Pc := P.topologicalClosure
+  have hPc : IsClosed (Pc : Set (PhaseSobolev s m₀ k)) := P.isClosed_topologicalClosure
   intro f
   change f ∈ closure (P : Set _)
-  have hmode (n : Fin 3 → ℤ) : f.spatialMode n ∈ P.topologicalClosure := by
+  have hmode (n : Fin 3 → ℤ) : f.spatialMode n ∈ Pc := by
     rw [f.spatialMode_eq_singleSpatialMode n]
-    let L := WeightedJet.singleSpatialMode (s := s) (m₀ := m₀) (k := k) n
+    let L := PhaseSobolev.singleSpatialMode (s := s) (m₀ := m₀) (k := k) n
     let T := Set.range (WeightedBesselPotentialSpace.ofSchwartz : 𝓢(Vel 3, ℂ) →
       WeightedBesselPotentialSpace (Vel 3) ℂ s (derivativeWeight m₀ k none) 2)
     have hT : Dense T := WeightedBesselPotentialSpace.denseRange_ofSchwartz (by norm_num)
@@ -395,9 +562,9 @@ theorem WeightedJet.dense_span_schwartz_modes (s : ℝ) (m₀ : ℝ≥0) (k : �
       (image_closure_subset_closure_image (continuous_singleSpatialMode n) ⟨_, hT _, rfl⟩)
     rintro _ ⟨_, ⟨φ, rfl⟩, rfl⟩
     exact Submodule.subset_span ⟨n, φ, rfl⟩
-  have hsum (B : Finset (Fin 3 → ℤ)) : (∑ n ∈ B, f.spatialMode n) ∈ P.topologicalClosure :=
+  have hsum (B : Finset (Fin 3 → ℤ)) : (∑ n ∈ B, f.spatialMode n) ∈ Pc :=
     Submodule.sum_mem _ fun n _ => hmode n
-  exact P.isClosed_topologicalClosure.mem_of_tendsto f.hasSum_spatialMode
+  exact hPc.mem_of_tendsto f.hasSum_spatialMode
     (Filter.Eventually.of_forall hsum)
 
 /-- `phaseFourierCoeff t z n (A.compLpL 2 volume f)` equals `A (phaseFourierCoeff s w n f)`. -/
@@ -440,18 +607,16 @@ private theorem toDistribution_inclusionVelocity (hs : s ≤ t) (hk : k ≤ l)
   rw [WeightedBesselPotentialSpace.toDistribution_inclusionWeight]
   exact WeightedBesselPotentialSpace.toDistribution_inclusion hs u
 
-set_option maxHeartbeats 950000 in
-set_option synthInstance.maxHeartbeats 150000 in
-/-- Inclusion of weighted jets under a decrease of velocity order and velocity
+/-- Inclusion of phase Sobolev fields under a decrease of velocity order and velocity
 weight. The inclusion preserves the velocity distribution in every component. -/
-def WeightedJet.inclusion (hs : s ≤ t) (hk : k ≤ l) :
-    WeightedJet t m₀ l →L[ℂ] WeightedJet s m₀ k := by
+def PhaseSobolev.inclusion (hs : s ≤ t) (hk : k ≤ l) :
+    PhaseSobolev t m₀ l →L[ℂ] PhaseSobolev s m₀ k := by
   let A (a : SpatialDerivative) :
       PhaseL2 t (derivativeWeight m₀ l a) →L[ℂ] PhaseL2 s (derivativeWeight m₀ k a) :=
     (inclusionVelocity (m₀ := m₀) hs hk a).compLpL 2 (volume : Measure Position)
-  let U : WeightedJet t m₀ l →L[ℂ] PhaseJet s m₀ k :=
+  let U : PhaseSobolev t m₀ l →L[ℂ] PhaseDerivativeProduct s m₀ k :=
     (PiLp.continuousLinearEquiv 2 ℂ _).symm.toContinuousLinearMap.comp
-      (ContinuousLinearMap.pi fun a => (A a).comp (WeightedJet.component a))
+      (ContinuousLinearMap.pi fun a => (A a).comp (PhaseSobolev.derivative a))
   refine U.codRestrict _ fun f => ?_
   apply (Submodule.mem_iInf _).mpr
   intro a
@@ -459,67 +624,52 @@ def WeightedJet.inclusion (hs : s ≤ t) (hk : k ≤ l) :
   intro n
   apply sub_eq_zero.mpr
   change (WeightedBesselPotentialSpace.inclusionWeight ℂ (commonWeight_le m₀ k a)
-      (phaseFourierCoeff s _ n (A a (f.component a)))) =
+      (phaseFourierCoeff s _ n (A a (f.derivative a)))) =
     a.symbol n • WeightedBesselPotentialSpace.inclusionWeight ℂ (commonWeight_le m₀ k none)
-      (phaseFourierCoeff s _ n (A none (f.component none)))
+      (phaseFourierCoeff s _ n (A none (f.derivative none)))
   apply WeightedBesselPotentialSpace.toDistribution_injective
   simp only [A, phaseFourierCoeff_compLp, WeightedBesselPotentialSpace.toDistribution_smul,
     WeightedBesselPotentialSpace.toDistribution_inclusionWeight, toDistribution_inclusionVelocity]
-  exact f.toDistribution_phaseFourierCoeff_component a n
+  exact f.toDistribution_phaseFourierCoeff_derivative a n
 
-set_option synthInstance.maxHeartbeats 150000 in
-/-- If `s ≤ t` and `k ≤ l`, then for almost every `x : Position` with respect to `volume`,
-`(((WeightedJet.inclusion hs hk f).component a) x).toDistribution` equals `(f.component a
-x).toDistribution`. -/
-theorem WeightedJet.toDistribution_component_inclusion (hs : s ≤ t) (hk : k ≤ l)
-    (f : WeightedJet t m₀ l) (a : SpatialDerivative) :
+theorem PhaseSobolev.toDistribution_derivative_inclusion (hs : s ≤ t) (hk : k ≤ l)
+    (f : PhaseSobolev t m₀ l) (a : SpatialDerivative) :
     ∀ᵐ x : Position ∂volume,
-      (((WeightedJet.inclusion hs hk f).component a) x).toDistribution =
-        (f.component a x).toDistribution := by
+      (((PhaseSobolev.inclusion hs hk f).derivative a) x).toDistribution =
+        (f.derivative a x).toDistribution := by
   change ∀ᵐ x : Position ∂volume, (((inclusionVelocity hs hk a).compLpL 2 volume
-    (f.component a)) x).toDistribution = _
-  filter_upwards [(inclusionVelocity hs hk a).coeFn_compLpL (f.component a)] with x hx
+    (f.derivative a)) x).toDistribution = _
+  filter_upwards [(inclusionVelocity hs hk a).coeFn_compLpL (f.derivative a)] with x hx
   rw [hx, toDistribution_inclusionVelocity]
 
-set_option synthInstance.maxHeartbeats 150000 in
-/-- If `s ≤ t` and `k ≤ l`, then `(phaseFourierCoeff s _ n ((WeightedJet.inclusion hs hk
-f).component a)).toDistribution` equals `(phaseFourierCoeff t _ n (f.component
-a)).toDistribution`. -/
-theorem WeightedJet.toDistribution_coeff_inclusion (hs : s ≤ t) (hk : k ≤ l)
-    (f : WeightedJet t m₀ l) (a : SpatialDerivative) (n : Fin 3 → ℤ) :
-    (phaseFourierCoeff s _ n ((WeightedJet.inclusion hs hk f).component a)).toDistribution =
-      (phaseFourierCoeff t _ n (f.component a)).toDistribution := by
+theorem PhaseSobolev.toDistribution_coeff_inclusion (hs : s ≤ t) (hk : k ≤ l)
+    (f : PhaseSobolev t m₀ l) (a : SpatialDerivative) (n : Fin 3 → ℤ) :
+    (phaseFourierCoeff s _ n ((PhaseSobolev.inclusion hs hk f).derivative a)).toDistribution =
+      (phaseFourierCoeff t _ n (f.derivative a)).toDistribution := by
   change (phaseFourierCoeff s _ n ((inclusionVelocity hs hk a).compLpL 2 volume
-    (f.component a))).toDistribution = _
+    (f.derivative a))).toDistribution = _
   rw [phaseFourierCoeff_compLp, toDistribution_inclusionVelocity]
 
-set_option synthInstance.maxHeartbeats 150000 in
-/-- If `s ≤ t` and `k ≤ l`, then `WeightedJet.inclusion (m₀ := m₀) hs hk` is injective. -/
-theorem WeightedJet.inclusion_injective (hs : s ≤ t) (hk : k ≤ l) :
-    Function.Injective (WeightedJet.inclusion (m₀ := m₀) hs hk) := by
+theorem PhaseSobolev.inclusion_injective (hs : s ≤ t) (hk : k ≤ l) :
+    Function.Injective (PhaseSobolev.inclusion (m₀ := m₀) hs hk) := by
   intro f g h
-  apply WeightedJet.component_none_injective t m₀ l
+  apply PhaseSobolev.derivative_none_injective t m₀ l
   apply phaseFourierCoeff_injective t (derivativeWeight m₀ l none)
   funext n
   apply WeightedBesselPotentialSpace.toDistribution_injective
-  rw [← WeightedJet.toDistribution_coeff_inclusion hs hk f none n,
-    ← WeightedJet.toDistribution_coeff_inclusion hs hk g none n, h]
+  rw [← PhaseSobolev.toDistribution_coeff_inclusion hs hk f none n,
+    ← PhaseSobolev.toDistribution_coeff_inclusion hs hk g none n, h]
 
-set_option maxHeartbeats 850000 in
-set_option synthInstance.maxHeartbeats 150000 in
-/-- If `s ≤ t` and `k ≤ l`, then `WeightedJet.inclusion hs hk (WeightedJet.singleSpatialMode (m₀
-:= m₀) n (WeightedBesselPotentialSpace.ofSchwartz φ))` equals `WeightedJet.singleSpatialMode n
-(WeightedBesselPotentialSpace.ofSchwartz φ)`. -/
 private theorem inclusion_singleSpatialMode (hs : s ≤ t) (hk : k ≤ l)
     (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)) :
-    WeightedJet.inclusion hs hk (WeightedJet.singleSpatialMode (m₀ := m₀) n
+    PhaseSobolev.inclusion hs hk (PhaseSobolev.singleSpatialMode (m₀ := m₀) n
       (WeightedBesselPotentialSpace.ofSchwartz φ)) =
-        WeightedJet.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ) := by
-  apply WeightedJet.component_none_injective s m₀ k
+        PhaseSobolev.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ) := by
+  apply PhaseSobolev.derivative_none_injective s m₀ k
   apply phaseFourierCoeff_injective s (derivativeWeight m₀ k none)
   funext j
   apply WeightedBesselPotentialSpace.toDistribution_injective
-  rw [WeightedJet.toDistribution_coeff_inclusion]
+  rw [PhaseSobolev.toDistribution_coeff_inclusion]
   change (phaseFourierCoeff t _ j (UnitAddTorus.mFourierModeLp n
     (SpatialDerivative.symbol none n • WeightedBesselPotentialSpace.inclusionWeight ℂ
       (derivativeWeight_le_none m₀ l none)
@@ -535,58 +685,53 @@ private theorem inclusion_singleSpatialMode (hs : s ≤ t) (hk : k ≤ l)
       WeightedBesselPotentialSpace.toDistribution_ofSchwartz]
   · simp only [phaseFourierCoeff_mode, if_neg hn, WeightedBesselPotentialSpace.toDistribution_zero]
 
-set_option synthInstance.maxHeartbeats 150000 in
-/-- Stronger weighted jets are dense in the weaker space, by the common
+/-- Stronger phase Sobolev fields are dense in the weaker space, by the common
 finite Fourier–Schwartz core. -/
-theorem WeightedJet.inclusion_denseRange (hs : s ≤ t) (hk : k ≤ l) :
-    DenseRange (WeightedJet.inclusion (m₀ := m₀) hs hk) := by
-  let L := WeightedJet.inclusion (m₀ := m₀) hs hk
-  have hS : {f : WeightedJet s m₀ k | ∃ (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)),
-      f = WeightedJet.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ)} ⊆
+theorem PhaseSobolev.inclusion_denseRange (hs : s ≤ t) (hk : k ≤ l) :
+    DenseRange (PhaseSobolev.inclusion (m₀ := m₀) hs hk) := by
+  let L := PhaseSobolev.inclusion (m₀ := m₀) hs hk
+  have hS : {f : PhaseSobolev s m₀ k | ∃ (n : Fin 3 → ℤ) (φ : 𝓢(Vel 3, ℂ)),
+      f = PhaseSobolev.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ)} ⊆
       (L.toLinearMap.range : Set _) := by
     rintro f ⟨n, φ, rfl⟩
-    exact ⟨WeightedJet.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ),
+    exact ⟨PhaseSobolev.singleSpatialMode n (WeightedBesselPotentialSpace.ofSchwartz φ),
       inclusion_singleSpatialMode hs hk n φ⟩
-  exact (WeightedJet.dense_span_schwartz_modes s m₀ k).mono (Submodule.span_le.mpr hS)
+  exact (PhaseSobolev.dense_span_schwartz_modes s m₀ k).mono (Submodule.span_le.mpr hS)
 
-set_option maxHeartbeats 950000 in
-set_option synthInstance.maxHeartbeats 150000 in
 /-- The Fourier projection used to regularize in space is contractive at
 every velocity order and in all the derivative-dependent weights. -/
-theorem WeightedJet.norm_sum_spatialMode_le (f : WeightedJet s m₀ k)
+theorem PhaseSobolev.norm_sum_spatialMode_le (f : PhaseSobolev s m₀ k)
     (S : Finset (Fin 3 → ℤ)) : ‖∑ n ∈ S, f.spatialMode n‖ ≤ ‖f‖ := by
   classical
   let g := ∑ n ∈ S, f.spatialMode n
-  have hcomp (a : SpatialDerivative) : ‖g.component a‖ ^ 2 ≤ ‖f.component a‖ ^ 2 := by
-    let c (n : Fin 3 → ℤ) := phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.component a)
-    let d (n : Fin 3 → ℤ) := phaseFourierCoeff s (derivativeWeight m₀ k a) n (g.component a)
+  have hcomp (a : SpatialDerivative) : ‖g.derivative a‖ ^ 2 ≤ ‖f.derivative a‖ ^ 2 := by
+    let c (n : Fin 3 → ℤ) := phaseFourierCoeff s (derivativeWeight m₀ k a) n (f.derivative a)
+    let d (n : Fin 3 → ℤ) := phaseFourierCoeff s (derivativeWeight m₀ k a) n (g.derivative a)
     have he (j : Fin 3 → ℤ) : d j = if j ∈ S then c j else 0 := by
       unfold d g
-      set_option synthInstance.maxHeartbeats 650000 in simp only [map_sum]
+      simp only [map_sum]
       change (∑ n ∈ S, phaseFourierCoeff s _ j (UnitAddTorus.mFourierModeLp n (c n))) = _
       simp only [phaseFourierCoeff_mode, Finset.sum_ite_eq']
     have hsum (u : PhaseL2 s (derivativeWeight m₀ k a)) :
         HasSum (fun n => ‖phaseFourierCoeff s _ n u‖ ^ 2) (‖u‖ ^ 2) := by
       simpa only [phaseFourierCoeff_eq] using UnitAddTorus.hasSum_sq_norm_mFourierCoeff u
     calc
-      _ = ∑' n, ‖d n‖ ^ 2 := (hsum (g.component a)).tsum_eq.symm
+      _ = ∑' n, ‖d n‖ ^ 2 := (hsum (g.derivative a)).tsum_eq.symm
       _ = ∑ n ∈ S, ‖d n‖ ^ 2 := tsum_eq_sum (fun n hn => by simp [he, hn])
       _ = ∑ n ∈ S, ‖c n‖ ^ 2 := Finset.sum_congr rfl fun n hn => by rw [he, if_pos hn]
-      _ ≤ ‖f.component a‖ ^ 2 :=
-        ((hsum (f.component a)).summable.sum_le_tsum S fun _ _ => sq_nonneg _).trans_eq
-          (hsum (f.component a)).tsum_eq
+      _ ≤ ‖f.derivative a‖ ^ 2 :=
+        ((hsum (f.derivative a)).summable.sum_le_tsum S fun _ _ => sq_nonneg _).trans_eq
+          (hsum (f.derivative a)).tsum_eq
   apply le_of_sq_le_sq _ (norm_nonneg _)
   change ‖g‖ ^ 2 ≤ ‖f‖ ^ 2
   rw [g.norm_sq_eq, f.norm_sq_eq]
   exact Finset.sum_le_sum fun a _ => hcomp a
 
-set_option synthInstance.maxHeartbeats 150000 in
-/-- `(fun f : WeightedJet s m₀ k => f.spatialMode n)` is continuous. -/
-theorem WeightedJet.continuous_spatialMode (n : Fin 3 → ℤ) :
-    Continuous (fun f : WeightedJet s m₀ k => f.spatialMode n) := by
-  simp only [WeightedJet.spatialMode_eq_singleSpatialMode]
+theorem PhaseSobolev.continuous_spatialMode (n : Fin 3 → ℤ) :
+    Continuous (fun f : PhaseSobolev s m₀ k => f.spatialMode n) := by
+  simp only [PhaseSobolev.spatialMode_eq_singleSpatialMode]
   exact (continuous_singleSpatialMode n).comp
     ((phaseFourierCoeff s (derivativeWeight m₀ k none) n).continuous.comp
-      (WeightedJet.component none).continuous)
+      (PhaseSobolev.derivative none).continuous)
 
 end KineticTheory.Boltzmann.AMSY

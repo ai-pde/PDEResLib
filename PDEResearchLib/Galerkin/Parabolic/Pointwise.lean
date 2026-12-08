@@ -53,7 +53,7 @@ theorem isWeakSolution_of_pointwise (hT : 0 < T) (ha : ParabolicForm G a M θ γ
   have hdv : PDEResLib.HasWeakLineDeriv volume ⟨Ioo 0 T, isOpen_Ioo⟩
       (fun t => ⟪G.ι (u t), G.ι v⟫) 1 (fun t => u' t v) :=
     (PDEResLib.TimeDependent.hasWeakLineDeriv_iff_forall_apply.1 hd).2.2 v
-  have key := integral_deriv_mul_of_weakDeriv hT hu'v hdv
+  have key := PDEResLib.integral_deriv_mul_of_weakDeriv hT hu'v hdv
     (gc := fun t => ⟪uc t, G.ι v⟫) (hc.inner continuousOn_const)
     (by filter_upwards [hae] with t ht; simp [ht]) hφ (hφT T le_rfl)
   have h2 : ∫ t in (0 : ℝ)..T, φ t * u' t v
@@ -104,7 +104,7 @@ theorem isPointwiseSolution_of_weak (hT : 0 < T) (ha : ParabolicForm G a M θ γ
       fun φ hφ hφc hφs => by
         have h1 : ∫ t in (0 : ℝ)..T, deriv φ t * ⟪G.ι (u t), G.ι (v - P v)⟫ =
             -∫ t in (0 : ℝ)..T, φ t * w t (v - P v) :=
-          (hasWeakLineDeriv_Ioo_iff.1 (hd (v - P v))).2.2 φ hφ hφc hφs
+          (PDEResLib.hasWeakLineDeriv_Ioo_iff.1 (hd (v - P v))).2.2 φ hφ hφc hφs
         rw [intervalIntegral.integral_of_le hT.le, intervalIntegral.integral_of_le hT.le,
           integral_eq_zero_of_ae (by
             filter_upwards [h0] with t ht; rw [ht, mul_zero, Pi.zero_apply])] at h1

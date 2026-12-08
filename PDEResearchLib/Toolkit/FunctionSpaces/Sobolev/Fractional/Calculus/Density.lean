@@ -1,7 +1,7 @@
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.Approximation.Density
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Calculus.TranslationEstimate
 import PDEResearchLib.Toolkit.FunctionSpaces.Sobolev.Fractional.Space
-import PDEResearchLib.Toolkit.MeasureTheory.RadialIntegrals
+import PDEResearchLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
 
 /-!
 # Density of test functions in `W^{s,p}(E)`
@@ -48,7 +48,7 @@ norm).
 * `tendsto_cutoff_smul_sub` (the truncation lemma of the old layer, with the translation-modulus
   hypothesis replaced by the weaker `[v]_{W^{s,p}(E)} < ∞`) is not needed for the density proof.
   Its kernel part is the Lipschitz kernel `fracLipKernel` of
-  `Toolkit/MeasureTheory/RadialIntegrals.lean`.
+  `Toolkit/MeasureTheory/Integrals/RadialIntegrals.lean`.
 * The unbundled statements hold on any finite-dimensional normed `E` and measure `D^k` in the
   operator norm, as `MemWsp` does. The bundled `WspSpace` uses Frobenius norms, so its density
   statement assumes an inner product on `E`; the two norms are compared through

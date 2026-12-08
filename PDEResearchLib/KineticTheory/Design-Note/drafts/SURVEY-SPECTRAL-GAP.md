@@ -25,8 +25,8 @@ B2 MS Thm 1.1 ε=0 (weakest hypotheses). B3 AMUXY JFA Thm 1.1 + Prop 2.2 (d=3, |
 Landau L1 = MS (5.3)/Mouhot Thm 1.3; L2 = MS Thm 1.2 (σ-norm; gap iff γ ≥ −2).
 
 ## Landau in the library (KEY)
-landau_implosion (KineticTheory/Landau/Implosion/Statement.lean:60) assumes hguo : ∃ δ, Landau.GuoCoercive 3 γ δ for
-γ∈(√3,2] (also Bridge/Package.lean:459). GuoCoercive (Landau/Coercivity.lean:233): δ·sigmaNormSq((I−P)g) ≤ −∫(linOp g)g
+landau_implosion (KineticTheory/Equations/Landau/Implosion/Statement.lean:60) assumes hguo : ∃ δ, Landau.GuoCoercive 3 γ δ for
+γ∈(√3,2] (also Bridge/Package.lean:459). GuoCoercive (Equations/Landau/Coercivity.lean:233): δ·sigmaNormSq((I−P)g) ≤ −∫(linOp g)g
 for g ∈ C²_c — EXACTLY coercivity; MS Thm 1.2 (Guo 2002 Lemma 5) discharges it; LandauCoercive (Instance.lean:335) and
 CollisionOperator.coercive (CollisionInterface.lean:159) follow (landauCoercive_of_guo :1021).
 Matches: kernel |z|^{γ+2}(I−ẑ⊗ẑ) = MS (1.7); µ=M_{1,0,1}; P = macroProj 0 1; sign via integral_linOp_mul (γ>−1).

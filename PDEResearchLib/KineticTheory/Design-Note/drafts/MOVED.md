@@ -12,6 +12,6 @@
   misparses (`∫` swallows the following `+`); the library version is parenthesized.
 - From `DualityExistenceKinetic.lean.draft`, ported on 2026-11-30: **Part C** (kinetic layer) to
   `PDEResLib/KineticTheory/LinearCauchy/{WeakSolution,DualityExistence}.lean` plus
-  `timeTestFunctions` in `KineticTheory/PhaseSpace.lean` (log:
+  `timeTestFunctions` in `KineticTheory/Foundations/Basic.lean` (log:
   `../HahnBanach/C-2026-11-30.tsv`). The draft now holds only the `LinearCMP` worked
   example (AMUXY CMP 2011 Thm 4.2), deferred by decision HB-8.

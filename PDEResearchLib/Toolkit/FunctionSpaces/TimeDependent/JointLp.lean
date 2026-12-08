@@ -392,6 +392,15 @@ theorem lpUncurry_symm_apply_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
     ∀ᵐ t ∂μ, (lpUncurry 𝕜 hp).symm g t =ᵐ[ν] fun y => g (t, y) :=
   lpCurry_apply_ae 𝕜 hp g
 
+theorem ae_eq_lpUncurry_symm_iff (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) {F : T → Lp E p ν} :
+    F =ᵐ[μ] (lpUncurry 𝕜 hp).symm g ↔ ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y => g (t, y) := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · filter_upwards [h, lpUncurry_symm_apply_ae 𝕜 hp g] with t h1 h2
+    rw [h1]
+    exact h2
+  · filter_upwards [h, lpUncurry_symm_apply_ae 𝕜 hp g] with t h1 h2
+    exact Lp.ext (h1.trans h2.symm)
+
 /-- For `G ∈ Lᵖ(μ; Lᵖ(ν))`, the sections of `lpUncurry 𝕜 hp G` are a.e. the values of `G`. -/
 theorem lpUncurry_apply_ae (hp : p ≠ ∞) (G : Lp (Lp E p ν) p μ) :
     ∀ᵐ t ∂μ, (fun y => lpUncurry 𝕜 hp G (t, y)) =ᵐ[ν] G t := by

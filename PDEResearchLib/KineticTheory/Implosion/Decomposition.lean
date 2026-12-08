@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Hydrodynamics
+import PDEResearchLib.KineticTheory.Foundations.Hydrodynamics
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import PDEResearchLib.KineticTheory.Implosion.SelfSimilar.ErrorsClosedForm
 
@@ -23,7 +23,7 @@ time-dependent one is `ℝ → Vel 3 → Vel 3 → ℝ`.
 
 ## Main statements
 
-* `basis_orthonormal` (2.20): proved (`Φᵢ = macroBasis` of `KineticTheory/Hydrodynamics.lean`);
+* `basis_orthonormal` (2.20): proved (`Φᵢ = macroBasis` of `KineticTheory/Foundations/Hydrodynamics.lean`);
 * `FE_eq_coords` ((3.12): the moments in terms of `⟨·, Φⱼ⟩`), `pairV_basis_FM` (3.13), `FE_FM`,
   `FM_FE` (3.16): proved from `basis_orthonormal`;
 * `pairV_transport_micro` (3.14): proved, with an added hypothesis `hdom` (locally uniform

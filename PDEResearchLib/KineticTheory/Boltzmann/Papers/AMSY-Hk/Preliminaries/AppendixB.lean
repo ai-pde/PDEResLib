@@ -605,29 +605,4 @@ theorem exists_weakCollision_add_sobolev_and_difference_le_weighted_sq
   · rw [hEq, add_mul, one_mul]
     linarith
 
-/-- The perturbative case of AMSY Proposition 2.4 on Schwartz tests.
-The background is nonnegative and close to the Maxwellian in the moment
-of (B.6). The error term is the squared velocity norm of weight gamma over two. -/
-theorem exists_weakCollision_add_sobolev_le_weighted_sq
-    {K : CollisionKernel 3} {s γ a c C : ℝ} {B : ℝ≥0}
-    (h : HasAngularTailBound K s B) (hs₀ : 0 < s) (hs : s < 1)
-    (hfwd : IsForwardSupported K) (hk : Measurable K.kin)
-    (hkin : ∀ r ≥ 0, K.kin r = r ^ γ) (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1)
-    (ha : a ∈ Ioc 0 (Real.pi / 2)) (hc : 0 < c) (hC : 0 < C)
-    (hang : ∀ θ ∈ Ioc 0 a, c * θ ^ (-2 - 2 * s) ≤ K.ang (Real.cos θ) ∧
-      K.ang (Real.cos θ) ≤ C * θ ^ (-2 - 2 * s)) :
-    ∃ c₁ C₁ : ℝ, ∃ δ : ℝ≥0∞, 0 < c₁ ∧ 0 ≤ C₁ ∧ 0 < δ ∧
-      ∀ {F : Vel 3 → ℝ}, Measurable F → (∀ v, 0 ≤ F v) →
-      Integrable (fun v => bracket v ^ max 2 (2 * s + γ) * |F v - stdMaxwellian 3 v|) →
-      (∫⁻ v, ENNReal.ofReal (bracket v ^ max 2 (2 * s + γ) * |F v - stdMaxwellian 3 v|)) ≤ δ →
-      ∀ g : 𝓢(Vel 3, ℝ),
-        2 * weakCollision K F g g + c₁ *
-          ‖(WeightedBesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) :
-            WeightedBesselPotentialSpace (Vel 3) ℂ s (γ / 2) 2)‖ ^ 2 ≤
-          C₁ * ∫ v, bracket v ^ γ * g v ^ 2 := by
-  obtain ⟨c₁, C₁, δ, hc₁, hC₁, hδ, hco⟩ :=
-    exists_weakCollision_add_sobolev_and_difference_le_weighted_sq
-      h hs₀ hs hfwd hk hkin hγ hγ₁ ha hc hC hang
-  exact ⟨c₁, C₁, δ, hc₁, hC₁, hδ, fun hF hF₀ hFi hg g => (hco hF hF₀ hFi hg g).1⟩
-
 end KineticTheory.Boltzmann.AMSY

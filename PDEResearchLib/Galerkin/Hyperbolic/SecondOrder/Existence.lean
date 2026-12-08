@@ -1,7 +1,7 @@
 import PDEResearchLib.Galerkin.Hyperbolic.SecondOrder.Energy
 import PDEResearchLib.Galerkin.Hyperbolic.FirstOrder.GalerkinSystem
 import PDEResearchLib.Galerkin.Parabolic.GalerkinSystem
-import PDEResearchLib.Galerkin.WeakDerivative
+import PDEResearchLib.Toolkit.FunctionSpaces.TimeDependent.WeakDerivative
 
 /-!
 # Second-order hyperbolic (wave-type) problems: existence
@@ -109,7 +109,7 @@ theorem exists_weakSolution_secondOrder (G : GelfandTriple V H) (B : Basis G)
     fun ℓ => (tendsto_clm_of_weak hconv₁ ℓ).comp hs₂.tendsto_atTop
   refine ⟨a, b, Lp.memLp a, Lp.memLp b, ?_, ?_⟩
   -- Step 4a: the velocity relation passes to the limit.
-  · refine (hasWeakLineDeriv_ι_iff_C1 G ((Lp.memLp a).integrable one_le_two)
+  · refine (PDEResLib.hasWeakLineDeriv_ι_iff_C1 G ((Lp.memLp a).integrable one_le_two)
       ((Lp.memLp b).integrable one_le_two)).2 fun v φ hφ hφc hφs => ?_
     obtain ⟨ℓ₁, hℓ₁⟩ := exists_clm_integral (X := V) _ (memLp_cont_smul (E := StrongDual ℝ V)
       (hφ.continuous_deriv le_rfl) aestronglyMeasurable_const

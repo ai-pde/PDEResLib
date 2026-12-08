@@ -1,4 +1,4 @@
-import PDEResearchLib.KineticTheory.Boltzmann.Papers.He2018.WeightedCollision
+import PDEResearchLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.WeightedCollision
 import PDEResearchLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSchwartz
 
 /-!

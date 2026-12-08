@@ -7,7 +7,7 @@ Main folders never import this folder.
 First pass (2026-12-03), at file level: files imported by no file of the Thm 1.1 / Thm 1.2 code
 (closure of `Existence/Local*` and `Existence/Global*`). Declaration-level classification (moving
 unused lemmas out of files that are otherwise used) follows when Thm 1.2 is complete; see
-`Design-Note/AMSY-Hk/REFACTOR-ROADMAP.md`, Phase 3.
+`Equations/Boltzmann/Papers/AMSY-Hk/Design-Note/REFACTOR-ROADMAP.md`, Phase 3.
 
 | Folder | Content | Origin |
 |---|---|---|
@@ -26,7 +26,7 @@ recomputed at declaration level. Whole files with no used declaration moved here
 unused declarations of 37 mixed files moved to same-topic files here that import the slimmed main
 file. New folders: `ProjectedPolynomial/` (the superseded projected f₁ chain of Thm 1.2),
 `Existence/`, `Coercivity/`, `LinearInstance/`, `Spaces/`, `UpperBounds/`; `Spectral/` and `Energy/`
-grew. Full record: `Design-Note/AMSY-Hk/SUPPLEMENTARY-MOVES-2026-12-04.md`. Size: 20,562 lines in
+grew. Full record: `Equations/Boltzmann/Papers/AMSY-Hk/Design-Note/SUPPLEMENTARY-MOVES-2026-12-04.md`. Size: 20,562 lines in
 99 files (main: 70,419 lines).
 
 **Status: frozen.** This folder is out of scope for the refactor of the main code. It is not

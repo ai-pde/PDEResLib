@@ -276,7 +276,7 @@ in `Spaces/DerivDM.lean`; Lemma C.13 and (A.6) in `Spaces/FMComparable.lean`.
   and the continuation criterion, part D) is an explicit hypothesis of `nonlinear_stability`. (An
   optional Ważewski route, `MacroFiniteCodim`/`kinetic_selection`, unused by the Landau proof, was
   deleted on 2026-11-17; the abstract selection lemma remains in the toolkit as
-  `NonlinearStability.exists_forall_norm_lt_of_outgoing`.)
+  `FixedPoint.Brouwer.exists_forall_norm_lt_of_outgoing`.)
 
 ## 5. Profile properties used, against `ImplodingProfile`
 
@@ -353,8 +353,8 @@ same SWWZ profile.
 
 A Ważewski route modelled on that selection (`exists_global_of_bootstrap`, `MacroFiniteCodim`)
 was formalized here earlier and deleted on 2026-11-17 (unused by the Landau proof); the abstract
-selection lemma is `NonlinearStability.exists_forall_norm_lt_of_outgoing`
-(`Toolkit/NonlinearStability/Wazewski.lean`).
+selection lemma is `FixedPoint.Brouwer.exists_forall_norm_lt_of_outgoing`
+(`Toolkit/FunctionalAnalysis/FixedPoint/Brouwer/Wazewski.lean`).
 
 **What the cutoff paper needs on top of this interface:**
 - collision estimates for a family of weights `w_{m,ℓ}`, uniform in `m`;

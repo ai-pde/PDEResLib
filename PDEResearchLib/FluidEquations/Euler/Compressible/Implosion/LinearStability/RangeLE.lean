@@ -3,12 +3,14 @@ import PDEResearchLib.FluidEquations.Euler.Compressible.Implosion.LinearStabilit
 import PDEResearchLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.Commute
 import PDEResearchLib.FluidEquations.Euler.Compressible.Implosion.LinearStability.Radialize.Norm
 import PDEResearchLib.Toolkit.FunctionalAnalysis.Semigroup.Resolvent
+import PDEResearchLib.Toolkit.FunctionalAnalysis.Operators.ClosableOperator
 
 /-!
 # The range condition for `L_E` in `X^{2k}_{ℂ,η}` (inputs of `range_closure_LE`)
 
-* `isClosable_of_re_inner_le`, `exists_closure_smul_sub_eq` (abstract): a densely defined
-  quasi-dissipative operator `A` (`Re⟨Ax, x⟩ ≤ ω‖x‖²`) on a Hilbert space is closable, and if
+* `exists_closure_smul_sub_eq` (abstract): for a densely defined quasi-dissipative operator `A`
+  (`Re⟨Ax, x⟩ ≤ ω‖x‖²`) on a Hilbert space, closable by `LinearPMap.isClosable_of_re_inner_le`
+  (`Toolkit/FunctionalAnalysis/ClosableOperator.lean`), if
   `(λ − A)(D(A))` is dense for some `λ > ω` then `λ − Ā` is onto (`‖(λ − A)x‖ ≥ (λ − ω)‖x‖`, so
   approximate solutions converge and the limit lies in the graph of `Ā`).
 * `xNormSq_le_hkNormSq`: on test fields, `‖W‖²_{X^{2k}_η} ≲ ‖W‖²_{H^{2k}_{⟨X⟩^{η+4k}}}` (the K5
@@ -42,60 +44,6 @@ section Abstract
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
 omit [CompleteSpace E] in
-/-- A densely defined quasi-dissipative operator is closable. -/
-theorem isClosable_of_re_inner_le (A : E →ₗ.[ℂ] E) (hdense : Dense (A.domain : Set E)) {om : ℝ}
-    (hd : ∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2) : A.IsClosable := by
-  set g := A.graph.topologicalClosure
-  have hg : ∀ (q : E × E) (_hq : q ∈ g) (_hq' : q.fst = 0), q.snd = 0 := by
-    intro q hq hq1
-    -- `Re⟨q.2, z⟩ ≤ 0` for `z ∈ D(A)`
-    have key : ∀ z : A.domain, RCLike.re ⟪q.2, (z : E)⟫_ℂ ≤ 0 := by
-      intro z
-      have hstep : ∀ t : ℝ, 0 < t → t * RCLike.re ⟪q.2, (z : E)⟫_ℂ ≤
-          om * ‖(z : E)‖ ^ 2 - RCLike.re ⟪A z, (z : E)⟫_ℂ := by
-        intro t ht
-        have hS : IsClosed {p : E × E | RCLike.re ⟪A z + (t : ℂ) • p.2, (z : E) + (t : ℂ) • p.1⟫_ℂ
-            ≤ om * ‖(z : E) + (t : ℂ) • p.1‖ ^ 2} :=
-          isClosed_le (RCLike.continuous_re.comp ((continuous_const.add
-            (continuous_const.smul continuous_snd)).inner (continuous_const.add
-              (continuous_const.smul continuous_fst))))
-            (continuous_const.mul ((continuous_const.add
-              (continuous_const.smul continuous_fst)).norm.pow 2))
-        have hsub : (A.graph : Set (E × E)) ⊆ {p : E × E | RCLike.re ⟪A z + (t : ℂ) • p.2,
-            (z : E) + (t : ℂ) • p.1⟫_ℂ ≤ om * ‖(z : E) + (t : ℂ) • p.1‖ ^ 2} := by
-          intro p hp
-          obtain ⟨y, hy1, hy2⟩ := (A.mem_graph_iff).1 hp
-          have := hd (z + (t : ℂ) • y)
-          rw [LinearPMap.map_add, LinearPMap.map_smul] at this
-          simp only [Set.mem_setOf_eq]
-          rw [← hy1, ← hy2]
-          simpa using this
-        have hq' : q ∈ closure (A.graph : Set (E × E)) := by
-          rw [← Submodule.topologicalClosure_coe]; exact hq
-        have h1 := closure_minimal hsub hS hq'
-        simp only [Set.mem_setOf_eq, hq1, smul_zero, add_zero] at h1
-        rw [inner_add_left, map_add, inner_smul_left, Complex.conj_ofReal] at h1
-        simp only [RCLike.re_to_complex, Complex.re_ofReal_mul] at h1 ⊢
-        linarith
-      by_contra hpos
-      push Not at hpos
-      set c := om * ‖(z : E)‖ ^ 2 - RCLike.re ⟪A z, (z : E)⟫_ℂ
-      have := hstep ((|c| + 1) / RCLike.re ⟪q.2, (z : E)⟫_ℂ) (by positivity)
-      rw [div_mul_cancel₀ _ hpos.ne'] at this
-      linarith [le_abs_self c]
-    have hall : ∀ z : E, RCLike.re ⟪q.2, z⟫_ℂ ≤ 0 := fun z =>
-      hdense.induction (P := fun z => RCLike.re ⟪q.2, z⟫_ℂ ≤ 0) (fun z hz => key ⟨z, hz⟩)
-        (isClosed_le (RCLike.continuous_re.comp (continuous_const.inner continuous_id))
-          continuous_const) z
-    have := hall q.2
-    rw [inner_self_eq_norm_sq] at this
-    exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1
-      (le_antisymm this (sq_nonneg _)))
-  exact ⟨g.toLinearPMap, (Submodule.toLinearPMap_graph_eq g hg).symm⟩
-
-omit [CompleteSpace E] in
-/-- If `∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2` and `om < lam`, then the
-norm of `(x : E)` is bounded above by `(lam - om)⁻¹ * ‖lam • (x : E) - A x‖`. -/
 theorem norm_le_of_re_inner_le (A : E →ₗ.[ℂ] E) {om : ℝ}
     (hd : ∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2) {lam : ℝ}
     (hlam : om < lam) (x : A.domain) :
@@ -118,7 +66,7 @@ theorem exists_closure_smul_sub_eq (A : E →ₗ.[ℂ] E) (hdense : Dense (A.dom
     {om : ℝ} (hd : ∀ x : A.domain, RCLike.re ⟪A x, (x : E)⟫_ℂ ≤ om * ‖(x : E)‖ ^ 2) {lam : ℝ}
     (hlam : om < lam) (hran : DenseRange fun x : A.domain => lam • (x : E) - A x) (y : E) :
     ∃ x : A.closure.domain, lam • (x : E) - A.closure x = y := by
-  have hcl := isClosable_of_re_inner_le A hdense hd
+  have hcl := A.isClosable_of_re_inner_le hdense hd
   obtain ⟨u, hu, hlim⟩ := mem_closure_iff_seq_limit.1 (hran y)
   choose z hz using hu
   set f : ℕ → E := fun n => (z n : E)

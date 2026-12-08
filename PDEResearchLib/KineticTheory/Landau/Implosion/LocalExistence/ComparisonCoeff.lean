@@ -4,7 +4,7 @@ import PDEResearchLib.KineticTheory.Landau.NonDivergence
 /-!
 # Local well-posedness: the supersolution barrier of the comparison principle (BCGJVY §10.5)
 
-Part of `KineticTheory/Landau/Implosion/LocalExistence.lean`, upstream of `Comparison.lean`.
+Part of `KineticTheory/Equations/Landau/Implosion/LocalExistence.lean`, upstream of `Comparison.lean`.
 The weight `Φ(X, V) = ⟨X⟩⟨V⟩^{−p}` (`cmpWeight`) is a strict supersolution of the self-similar
 Landau equation linearized at `F = M + M₁^{1/2}G` (`G` small in `Y^{k_L}_{η̄}`) up to a
 multiple of itself: `e Q(F, Φ) < λΦ + (c̄_x X + V)·∇_XΦ + c̄_v V·∇_VΦ` for `e ∈ [1, E]`
