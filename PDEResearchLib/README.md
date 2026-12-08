@@ -3,14 +3,17 @@
 This standalone Lean library contains the research modules copied from `pde_ai/PDEResLib`.
 Mathlib is its only direct package dependency.
 
-From the project root (the directory containing `lakefile.toml`), run:
+From the project root (the directory containing `lakefile.lean`), run:
 
 ```sh
 lake exe cache get
 lake build
 ```
 
-The default target builds every Lean module, including the paper formalizations and tests.
+The default target builds every active Lean module, including the paper formalizations and tests.
+It also builds the 40 compilable modules of the frozen AMSY–Hk Supplementary archive.
+The other 59 archived sources are retained for reference. They have unresolved donor imports
+or proof errors, or depend on a file with one of those failures.
 Import individual modules by their new paths, for example
 `import PDEResearchLib.Galerkin.Setting`. Existing declaration namespaces are preserved.
 
