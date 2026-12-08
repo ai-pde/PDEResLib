@@ -68,7 +68,7 @@ variable [CompleteSpace E]
 /-- The algebra of bounded operators as a normed `ℚ`-algebra (needed by
 `NormedSpace.exp_add_of_commute`). -/
 local instance : NormedAlgebra ℚ (E →L[ℝ] E) :=
-  toolkit_unfold% (_root_.Library.StoneTheorem.instNormedAlgebraRatContinuousLinearMapRealId_pDEResearchLib)
+  toolkit_unfold% (_root_.Library.StoneTheorem.instNormedAlgebraRatContinuousLinearMapRealId_pDEResLib)
 
 /-- The group law `exp ((s + t) • K) = exp (s • K) * exp (t • K)`. -/
 theorem exp_smul_add (K : E →L[ℝ] E) (s t : ℝ) :
