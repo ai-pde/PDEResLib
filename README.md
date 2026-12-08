@@ -1,6 +1,6 @@
 # PDEResLib
 
-<p align="left"><strong><a href="https://ai-pde.github.io/pdereslib/docs/" target="_blank" rel="noopener noreferrer">[API Docs]</a></strong></p>
+<p align="left"><strong><a href="https://ai-pde.github.io/pdereslib/docs/" target="_blank" rel="noopener noreferrer">[API Docs]</a> <a href="https://ai-pde.github.io/pdereslib/blueprint/" target="_blank" rel="noopener noreferrer">[Blueprint]</a></strong></p>
 
 The PDE Research Library is a reusable Lean library for PDE analysis driven by research problems and curated by mathematicians.
 
