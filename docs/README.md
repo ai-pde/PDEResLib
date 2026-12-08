@@ -37,7 +37,10 @@ arXiv abstract URL when available.
 
 ## Choose API entries and tell the mathematical story
 
-1. In [Catalog.lean](../docbuild/Catalog.lean), import the defining module and add the
+1. The public API includes public declarations scoring **50 or higher** in the declaration survey
+   (current snapshot `4de4429`). The checked-in catalog freezes that selection. When refreshing
+   the scores, synchronize its imports and names with the qualifying public rows.
+   In [Catalog.lean](../docbuild/Catalog.lean), import the defining module and add the
    fully qualified name to the array. Lean checks the name, docstring, and defining module.
    The namespace may differ from the library name. Remove a name to withdraw the API entry.
 2. Edit [the blueprint chapter](../docbuild/blueprint/PDEBlueprint/Blueprint.lean).

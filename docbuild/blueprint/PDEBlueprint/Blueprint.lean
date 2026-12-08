@@ -21,7 +21,7 @@ previous term. Iteration gives a geometric upper bound tending to zero.
 :::
 
 :::theorem "level-radius"
-{pdeStatement "EllipticRegularity.exists_eq_zero_of_level_radius"}
+Under the level–radius iteration hypotheses, the energy vanishes at the limiting level and inner radius.
 :::
 
 :::proof "level-radius"

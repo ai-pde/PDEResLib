@@ -74,7 +74,14 @@ def blueprint_data(entries, references):
         markdown = f"{e['doc']}\n\n[Lean declaration `{name}`]({target})\n\n{definitions}"
         pairs.append("(" + json.dumps(name, ensure_ascii=False) + ", " + json.dumps(markdown, ensure_ascii=False) + ")")
     bibliography = "\n\n".join(r["plaintext"] for r in references)
-    contents = "def pdeStatements : List (String × String) := [\n" + ",\n".join(pairs) + "\n]\n"
+    # Keep generated list expressions shallow when the API spans thousands of names.
+    chunks = [pairs[i:i + 40] for i in range(0, len(pairs), 40)]
+    contents = "".join(
+        f"private def pdeChunk{i} : List (String × String) := [\n" + ",\n".join(chunk) + "\n]\n"
+        for i, chunk in enumerate(chunks)
+    )
+    chunk_names = ", ".join(f"pdeChunk{i}" for i in range(len(chunks)))
+    contents += f"def pdeStatements : List (String × String) := [{chunk_names}].flatten\n"
     contents += "def pdeReferences : String := " + json.dumps(bibliography, ensure_ascii=False) + "\n"
     path = BLUEPRINT / "PDEBlueprint/Generated.lean"
     if not path.exists() or path.read_text() != contents:
