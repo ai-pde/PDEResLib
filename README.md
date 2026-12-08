@@ -1,6 +1,6 @@
 # PDEResLib
 
-[API docs](https://ai-pde.github.io/pdereslib/docs/)
+[![Open API docs](https://img.shields.io/badge/Open%20API%20docs-1456A1?style=for-the-badge)](https://ai-pde.github.io/pdereslib/docs/)
 
 The PDE Research Library is a reusable Lean library for PDE analysis driven by research problems and curated by mathematicians.
 
