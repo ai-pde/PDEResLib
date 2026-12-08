@@ -7,6 +7,7 @@ import html
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -32,9 +33,26 @@ def read_catalog(stage):
     return json.loads(path.read_text())
 
 
-def tool():
+def tool(stage):
     patch = DOCS / "api/doc-gen4.patch"
-    directory = CACHE / ("doc-gen4-" + hashlib.sha256(patch.read_bytes()).hexdigest()[:16])
+    cache_key = hashlib.sha256(patch.read_bytes()).hexdigest()[:16]
+    build_env = {}
+    if sys.platform == "darwin":
+        # The pinned FFI packages invoke cc directly. Its default target can
+        # differ from Lean's, and Lake can reuse those incompatible objects.
+        version = subprocess.check_output([LAKE, "env", "lean", "--version"], cwd=ROOT, text=True)
+        target = re.search(r"\b(arm64|aarch64|x86_64)-apple-darwin", version)
+        if not target:
+            raise RuntimeError(f"Cannot determine Lean's macOS architecture from {version.strip()}")
+        arch = "arm64" if target[1] == "aarch64" else target[1]
+        cache_key += "-" + arch
+        bindir = stage / "bin"
+        bindir.mkdir()
+        compiler = bindir / "cc"
+        compiler.write_text(f'#!/bin/sh\nexec /usr/bin/clang -arch {arch} "$@"\n')
+        compiler.chmod(0o755)
+        build_env["PATH"] = str(bindir) + os.pathsep + os.environ["PATH"]
+    directory = CACHE / ("doc-gen4-" + cache_key)
     if not directory.exists():
         with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
             checkout = Path(tmp) / "checkout"
@@ -43,7 +61,7 @@ def tool():
             run(["git", "checkout", "-q", "--detach", "FETCH_HEAD"], checkout)
             run(["git", "apply", patch], checkout)
             checkout.rename(directory)
-    run([LAKE, "--log-level=error", "build", "doc-gen4"], directory)
+    run([LAKE, "--log-level=error", "build", "doc-gen4"], directory, env=build_env)
     return directory / ".lake/build/bin/doc-gen4"
 
 
@@ -274,7 +292,7 @@ def main():
             if args.action == "check":
                 check(SITE, entries)
                 return
-            exe = tool()
+            exe = tool(stage)
             run([exe, "bibPrepass", "--build", stage, ROOT / "docs/references.bib"])
             references = stage / "doc-data/references.json"
             refs = json.loads(references.read_text())
