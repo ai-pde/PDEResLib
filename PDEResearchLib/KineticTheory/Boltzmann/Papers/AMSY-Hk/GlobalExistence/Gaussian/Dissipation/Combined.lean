@@ -38,6 +38,7 @@ private theorem phaseComponents_mem_weightedSubmodule {s k : ℝ} {m₀ : ℝ≥
   exact f.toDistribution_phaseFourierCoeff_derivative a n
 
 set_option maxHeartbeats 400000 in
+set_option synthInstance.maxHeartbeats 160000 in
 /-- The weighted Sobolev components of the Gaussian field assemble in the
 closed spatial derivative graph. Their energy is the sum over the components. -/
 theorem exists_gaussianSobolevTrajectory_of_phaseProfiles

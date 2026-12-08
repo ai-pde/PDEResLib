@@ -261,6 +261,7 @@ private theorem norm_velocity_core_congr_weight {a b : ℝ} (h : a = b) (φ : S)
   subst b
   rfl
 
+set_option maxHeartbeats 1600000 in
 private theorem exists_forward_source_derivative_le {K : CollisionKernel 3} {s γ k α : ℝ}
     {B m₀ : ℝ≥0} (hK : HasAngularTailBound K s B) (hfwd : IsForwardSupported K)
     (hk : Measurable K.kin) (hkin : ∀ r ≥ 0, K.kin r = r ^ γ)

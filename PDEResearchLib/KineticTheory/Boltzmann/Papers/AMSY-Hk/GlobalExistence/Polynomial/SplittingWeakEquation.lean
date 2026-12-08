@@ -97,6 +97,7 @@ theorem polynomialWeakEquation_of_gaussian_volterra
     rw [hc', hL', add_comm (C t) (A t)]
   rwa [← he]
 
+set_option synthInstance.maxHeartbeats 160000 in
 /-- A local solution supplies the Gaussian Volterra summand and the
 polynomial weak equation with the same datum, for the common cutoff. -/
 theorem IsWeakSolution.exists_gaussian_polynomial_splitting

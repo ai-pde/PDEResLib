@@ -67,6 +67,7 @@ theorem tendsto_plainCollisionGraph_tensor {K : CollisionKernel 3} {s γ : ℝ}
       (congrArg 𝓝 (plainCollisionGraph_tensor_coordinates hK c v a ψ hv).2.symm)
     exact Eventually.of_forall fun n =>
       (plainCollisionGraph_tensor_coordinates hK c (vₙ n) a (ψₙ n) (hvₙ n)).2.symm
+set_option maxHeartbeats 1600000 in
 /-- The free transport of compact tensor approximants converges in the ordinary phase pivot.
 Differentiation acts only on the spatial factor and velocity multiplication acts on the
 Schwartz factor. -/

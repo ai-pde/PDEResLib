@@ -91,6 +91,7 @@ private theorem memLp_phaseEquationRHS {s d e : ℝ}
   have h := memLp_bounded_collision (E := E) (F := F) (G := G) B hg hu
   exact h.sub hv
 
+set_option maxHeartbeats 1600000 in
 /-- In the energy pivot, the separated weak equation identifies the dual
 derivative built from transport and the continuous collision form. -/
 theorem phaseEnergyEquation_memW {K : CollisionKernel 3}

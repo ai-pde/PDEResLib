@@ -149,10 +149,13 @@ theorem hasPhaseWeakEquation_sub {T : ℝ} {f₀ g₀ : Phase → ℝ} {f g : �
   rw [integral_sub hfa hga]
   linarith only [(hf.2.2 φ).2, (hg.2.2 φ).2]
 
+set_option maxHeartbeats 1600000 in
+set_option synthInstance.maxHeartbeats 160000 in
 /-- The transport correction in (4.16) is bounded relative to the phase weight. -/
 theorem exists_norm_transportWeight_phaseVelocityWeight_le (α ℓ : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ z,
       ‖transportWeight (phaseVelocityWeight α ℓ) z‖ ≤ C * phaseVelocityWeight α ℓ z := by
+  haveI : ContinuousSMul ℝ HilbertPhase := IsBoundedSMul.continuousSMul
   obtain ⟨A, hA, hb⟩ := exists_norm_iteratedFDeriv_spatialVelocityWeight_le α ℓ 1
   refine ⟨3 * A, by positivity, fun z => ?_⟩
   let W := spatialVelocityWeight α ℓ

@@ -11,6 +11,7 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.AMSY
 
+set_option synthInstance.maxHeartbeats 160000 in
 /-- Construct the Gaussian trajectory of (S2) from the original
 polynomial trajectory, with the actual localization feedback. -/
 theorem exists_gaussianSpatialVolterra {m₀ : ℝ≥0} {k T M : ℝ}

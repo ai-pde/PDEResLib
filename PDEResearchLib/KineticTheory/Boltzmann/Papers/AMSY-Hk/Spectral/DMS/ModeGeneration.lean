@@ -226,6 +226,7 @@ private theorem norm_le_norm_lionsTestMap (φ : modeTestSpace K n) :
 
 end Lions
 
+set_option maxHeartbeats 1600000 in
 /-- **Range condition**: `1 - Lₙ` is onto. The solution is the weak solution given by Lions'
 projection lemma on the graph space of `T`, tested against `D(T) ∩ D(Aₙ)`. -/
 theorem exists_sub_modeOperator_eq {K : CollisionKernel 3} {s γ : ℝ} {C : ℝ≥0}

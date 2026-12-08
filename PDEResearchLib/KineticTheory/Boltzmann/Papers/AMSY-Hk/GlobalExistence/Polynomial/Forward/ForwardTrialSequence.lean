@@ -8,6 +8,7 @@ open scoped NNReal SchwartzMap ENNReal PDEResLib.TorusSobolev
 
 namespace KineticTheory.Boltzmann.AMSY
 
+set_option maxHeartbeats 1600000 in
 private theorem trial_secondCountable (m₀ : ℝ≥0) (k : ℝ) :
     SecondCountableTopology (ForwardTrialSpace m₀ k) := by
   haveI : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩

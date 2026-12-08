@@ -33,6 +33,7 @@ local notation "S" => 𝓢(Vel 3, ℂ)
 local notation "J[" s "," m "," k "]" => PhaseSobolev s m k
 local notation "V[" m "," k "]" => PhaseSobolev 1 m (k + 3 * m)
 
+set_option synthInstance.maxHeartbeats 160000 in
 theorem PhaseSobolev.continuous_energy (s : ℝ) (m₀ : ℝ≥0) (k : ℝ) :
     Continuous (fun u : PhaseSobolev s m₀ k => u.energy) := by
   simp only [← norm_sq_weightedEnergyEmbedding]

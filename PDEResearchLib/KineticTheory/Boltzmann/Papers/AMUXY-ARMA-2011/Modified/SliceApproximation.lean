@@ -255,6 +255,7 @@ theorem exists_diagonal_extension
     hK hγ hκ hT₀ hT le_rfl hK.s_pos.le t ht
   exact ⟨Γ, hΓ⟩
 
+set_option maxHeartbeats 1600000 in
 /-- The sharp diagonal estimate on measurable Gaussian slices of the orders used
 for uniqueness. The same realization agrees with angular limits on compact tests. -/
 theorem exists_modified_diagonal_le_gaussianSlices_of_background_order

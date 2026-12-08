@@ -9,8 +9,6 @@ open scoped Topology ComplexInnerProductSpace ENNReal SchwartzMap LineDeriv Four
 
 noncomputable section
 
-set_option maxHeartbeats 800000
-
 namespace KineticTheory.Boltzmann.AMUXY.ARMA
 
 local notation "V" => Vel 3
@@ -137,6 +135,7 @@ theorem spatialCutoffSchwartz_lineDeriv (N : ℕ) (m : Z) (φ : 𝓢(Z, ℂ)) :
 
 private theorem fderiv_spatialCutoffSymbol_velocity (N : ℕ) (z m : Z) (hm : m.fst = 0) :
     fderiv ℝ (spatialCutoffSymbol N).m z m = 0 := by
+  haveI : ContinuousSMul ℝ Z := IsBoundedSMul.continuousSMul
   let L := WithLp.fstL 2 ℝ V V
   let f (x : V) : ℂ := cutoffProfile (((1 / 4 : ℝ) ^ N) * ‖x‖ ^ 2)
   have hf : Differentiable ℝ f := by

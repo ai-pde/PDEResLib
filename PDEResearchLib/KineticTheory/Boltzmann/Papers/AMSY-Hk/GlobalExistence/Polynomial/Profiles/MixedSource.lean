@@ -19,6 +19,9 @@ open scoped NNReal ENNReal SchwartzMap PDEResLib.TorusSobolev
 
 noncomputable section
 
+set_option synthInstance.maxHeartbeats 160000
+set_option maxHeartbeats 1600000
+
 namespace KineticTheory.Boltzmann.AMSY
 
 open NonCutoff

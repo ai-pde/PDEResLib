@@ -67,6 +67,7 @@ def forwardTopCollisionTest (m₀ : ℝ≥0) (k : ℝ) :
     ForwardTrialSpace m₀ k →L[ℝ] Lp R[1, derivativeWeight m₀ (k + 3 * m₀) none] 2 μ :=
   (forwardSquareComponent le_rfl none le_rfl).comp (forwardTrialToViscous m₀ k)
 
+set_option synthInstance.maxHeartbeats 160000 in
 /-- The third derivative used after moving one spatial derivative onto the test. -/
 def forwardThirdCollisionTest {m₀ : ℝ≥0} {k : ℝ} (a : SecondIndex) (i : Fin 3) :
     ForwardTrialSpace m₀ k →L[ℝ] Lp R[1, k + 3 * m₀ - m₀ * 2] 2 μ :=

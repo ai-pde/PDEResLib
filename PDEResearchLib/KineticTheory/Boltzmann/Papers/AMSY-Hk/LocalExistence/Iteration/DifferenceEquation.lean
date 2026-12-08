@@ -40,6 +40,7 @@ private theorem bilinear_sub_shared_add {E F G : Type*}
   simp only [ha, hs₁, hs₂]
   abel
 
+set_option maxHeartbeats 1600000 in
 /-- Subtracting two frozen problems with the same datum gives the
 continuous diagonal, mixed, and Maxwellian-source terms of (7.21). -/
 theorem frozenDifferenceEquation_memW {K : CollisionKernel 3}

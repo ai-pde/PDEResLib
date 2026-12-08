@@ -58,6 +58,7 @@ private theorem cauchySeq_compLpL_of_factorization {E F G : Type*}
     simpa only [hP] using ht
   exact ht'.cauchySeq
 
+set_option maxHeartbeats 1600000 in
 /-- Strong convergence of the lower test field yields strong convergence
 of the Fourier coefficients used in the separated weak equation. -/
 theorem cauchySeq_topComponent_of_lower {s k l d e : ℝ} {m₀ : ℝ≥0} {ν : Measure ℝ}

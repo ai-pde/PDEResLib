@@ -147,6 +147,7 @@ theorem exists_gaussianSpatial_decay_for_splitting {K : CollisionKernel 3} {s γ
   let decay := @exists_gaussianSpatial_decay_of_sin K s γ a b B hK hs hs₁ hγ ha hb.1 hkin
   exact ⟨b, hb.1, hb.2, decay hb.2⟩
 
+set_option synthInstance.maxHeartbeats 160000 in
 /-- A real local solution admits a real Gaussian Volterra summand with
 the physical polynomial weak equation, for the same cutoff on the horizon. -/
 theorem IsWeakSolution.exists_real_gaussian_polynomial_splitting

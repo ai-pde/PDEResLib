@@ -77,7 +77,7 @@ private theorem exists_polynomialL2Field {T w M : ℝ} {F : ℝ → Phase → �
   exact ⟨hMem.coeFn_toLp,
     (ENNReal.toReal_mono ENNReal.ofReal_ne_top hn).trans_eq ENNReal.toReal_ofReal'⟩
 
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 3200000 in
 /-- On polynomial slices the graph-dual collision source and the compact angular
 limit are evaluations of the same continuous velocity pairing. -/
 theorem exists_polynomialModifiedCollisionSource

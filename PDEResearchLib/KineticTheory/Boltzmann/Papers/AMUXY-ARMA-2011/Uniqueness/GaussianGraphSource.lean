@@ -61,6 +61,7 @@ theorem HasGaussianVelocitySlices.exists_source_L2Field
     (ENNReal.toReal_mono ENNReal.ofReal_ne_top hx).trans_eq
       ENNReal.toReal_ofReal'⟩
 
+set_option maxHeartbeats 1600000 in
 /-- The Gaussian slice fields give a graph-dual source and identify its action on
 weighted compact tests. The same pairing is available on every graph test. -/
 theorem exists_gaussianModifiedCollisionSource

@@ -114,7 +114,7 @@ theorem exists_countable_dense_compactVelocitySobolev (s r : ℝ) :
   intro y hy
   exact ⟨⟨y, hy⟩, Classical.choose_spec (hB hy)⟩
 
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 3200000 in
 /-- Global strong raw coercivity bounds the modified diagonal on weighted
 velocity slices after spending half of its dissipation. -/
 theorem HasRawCoercivityOnCompactTests.exists_modifiedDiagonal_le
