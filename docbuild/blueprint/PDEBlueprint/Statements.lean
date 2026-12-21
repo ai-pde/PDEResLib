@@ -1,3 +1,4 @@
+import VersoBlueprint
 import VersoManual.Markdown
 import VersoManual
 import PDEBlueprint.Generated
@@ -38,6 +39,7 @@ meta def pdeBibliography : BlockCommandOf Unit := fun _ => do
   ``(Verso.Doc.Block.concat #[$[$(← markdownBlocks pdeReferences)],*])
 
 block_extension Block.pdeTopic (label path : String) where
+  extraJs := [include_str "TopicFolding.js"]
   data := toJson (label, path)
   traverse _ _ _ := pure none
   toHtml := open Verso.Output.Html in some fun _ go _ data contents => do
@@ -51,21 +53,37 @@ block_extension Block.pdeTopic (label path : String) where
     return .seq #[.raw "\\par\\medskip\\noindent\\textbf{", .text (path.replace "/" " / "),
       .raw "}\\par\n", .seq ((← contents.mapM go).toList.intersperse .paragraphBreak).toArray]
 
-private meta partial def topicBlock (parent : String) (topic : Json) : DocElabM Term := do
+@[block_command]
+meta def pdeTopicIntro : BlockCommandOf PDEStatementConfig := fun cfg => do
+  ``(Verso.Doc.Block.concat #[$[$(← markdownBlocks cfg.name)],*])
+
+private meta partial def topicLabels (topic : Json) : List String :=
+  let children := (topic.getObjValAs? (Array Json) "children").toOption.getD #[]
+  ((topic.getObjValAs? String "label").toOption.getD "") :: children.toList.flatMap topicLabels
+
+open Lean.Doc.Syntax in
+private meta partial def topicBlock (labels : List String) (parent parentLabel : String)
+    (topic : Json) : DocElabM Term := do
   let label : String ← ofExcept <| topic.getObjValAs? String "label"
   let desc ← ofExcept <| topic.getObjValAs? String "description"
   let path := if parent.isEmpty then label else parent ++ "/" ++ label
-  let mut body ← markdownBlocks desc
+  let graphLabel := if labels.count label > 1 then path else label
+  let mut args := #[← `(doc_arg| $(Syntax.mkStrLit graphLabel):str)]
+  if !parent.isEmpty then
+    args := args.push (← `(doc_arg| ($(mkIdent `uses):ident := $(Syntax.mkStrLit parentLabel):str)))
+  let mut contents := #[← `(block| command{$(mkIdent `pdeTopicIntro):ident $(Syntax.mkStrLit desc):str})]
   for name in (topic.getObjValAs? (Array String) "declarations").toOption.getD #[] do
-    let some (_, md) := pdeStatements.find? (·.1 == name)
-      | throwError "Missing API declaration {name} for {path}"
-    body := body.push (← ``(Verso.Doc.Block.other Block.pdeMarkdown #[$[$(← markdownBlocks md)],*]))
+    contents := contents.push (← `(block| command{$(mkIdent `pdeStatement):ident $(Syntax.mkStrLit name):str}))
+  let node ← elabBlock (← `(block| ::: $(mkIdent `definition):ident $args* { $contents* }))
+  let mut body := #[node]
   for child in (topic.getObjValAs? (Array Json) "children").toOption.getD #[] do
-    body := body.push (← topicBlock path child)
+    body := body.push (← topicBlock labels path graphLabel child)
   ``(Verso.Doc.Block.other (Block.pdeTopic $(quote label) $(quote path)) #[$[$body],*])
 
 @[block_command]
-meta def pdeTopicTree : BlockCommandOf Unit := fun _ => do
+meta def pdeTopicTree : BlockCommandOf PDEStatementConfig := fun cfg => do
   let topics ← ofExcept <| Json.parse pdeTopicsJson >>= Json.getArr?
-  let blocks ← topics.mapM (topicBlock "")
-  ``(Verso.Doc.Block.concat #[$[$blocks],*])
+  let labels := topics.toList.flatMap topicLabels
+  let some root := topics.find? (fun topic => (topic.getObjValAs? String "label").toOption == some cfg.name)
+    | throwError "Unknown topic chapter: {cfg.name}"
+  topicBlock labels "" "" root

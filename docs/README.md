@@ -49,6 +49,9 @@ arXiv abstract URL when available.
    A declaration name inserts its checked docstring and API link inside the topic.
    Topic paths distinguish repeated labels. The HTML reader can expand each topic,
    and the PDF prints the complete tree with the topic paths as headings.
+   The native Dependency Graph represents each topic as a Blueprint definition.
+   Its statement-dependency edges record topic parentage, and its node previews contain
+   the topic descriptions and selected declarations.
    To preview both formats locally, run `./scripts/docs pdf`.
 3. Run the complete build when changing visibility or chapter references. A withdrawn name
    that is still referenced by a chapter causes an elaboration error. Each API generation

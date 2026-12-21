@@ -129,6 +129,7 @@ def blueprint_data(entries, references):
 
 
 def check_topics(directory):
+    from collections import Counter
     from html.parser import HTMLParser
 
     class Tree(HTMLParser):
@@ -163,13 +164,33 @@ def check_topics(directory):
             if tag == "details":
                 self.stack.pop()
 
-    paths = []
+    chapters = {}
     for page in directory.rglob("*.html"):
         tree = Tree()
         tree.feed(page.read_text())
-        paths.extend(tree.paths)
-    if paths != [p for p, _ in topic_paths(read_topics())]:
+        if tree.paths:
+            root = tree.paths[0]
+            if root in chapters:
+                raise ValueError(f"Duplicate topic chapter: {root}")
+            chapters[root] = tree.paths
+    topics = read_topics()
+    expected = {t["label"]: [p for p, _ in topic_paths([t])] for t in topics}
+    if chapters != expected:
         raise ValueError("Rendered blueprint topics differ from Topics.json")
+    labels = {path: path.rsplit("/", 1)[-1] for paths in chapters.values() for path in paths}
+    counts = Counter(labels.values())
+    names = {path: label if counts[label] == 1 else path for path, label in labels.items()}
+    edges = {(names[path.rsplit("/", 1)[0]], name) for path, name in names.items() if "/" in path}
+    manifest = json.loads((directory / "-verso-data/blueprint-manifest.json").read_text())
+    graph, = manifest["graphs"]
+    # Lean quotes simple names containing spaces or punctuation with guillemets.
+    def label(name):
+        return name[1:-1] if name.startswith("«") and name.endswith("»") else name
+
+    if Counter(label(n["label"]) for n in graph["nodes"]) != Counter(names.values()):
+        raise ValueError("Native graph nodes differ from the blueprint topics")
+    if Counter((label(e["source"]), label(e["target"])) for e in graph["edges"]) != Counter(edges):
+        raise ValueError("Native graph edges differ from the topic hierarchy")
 
 
 def check(site, entries):
