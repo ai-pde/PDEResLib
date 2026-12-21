@@ -6,20 +6,6 @@ The PDE Research Library is a reusable Lean library for PDE analysis driven by r
 
 Build the library with `lake build` and import individual modules, for example `import PDEResLib.Toolkit.FunctionalAnalysis.Duality.GelfandTriple`. Build the [curated API and mathematical blueprint](docs/README.md) with `./scripts/docs build`. The blueprint is available in HTML and PDF.
 
-## Challenges
-
-Some features and challenges of PDEs and their formalization
-
-- **Highly sensitive to small changes.** Compare the two equations on the same domain.
-
-  $$\partial_t u + u\cdot\nabla_x u = \epsilon\Delta_x u, \qquad x\in\Omega$$
-
-  $$\partial_t u + u\cdot\nabla_x u = 0, \qquad x\in\Omega$$
-
-- **Many notions of solutions for the same equation.** Weak, strong, classical, local, global.
-- **Highly quantitative.** Inequalities and estimates play a central role.
-- PDE analysts really like to use phrases like “It is classical to prove...” and “By the standard density argument...” while neither “classical” nor “standard” analysis can be easily found in textbooks.
-
 ## Our plan
 
 Build a reusable Lean library for PDE analysis driven by research problems and curated by mathematicians.
@@ -39,7 +25,7 @@ Build a reusable Lean library for PDE analysis driven by research problems and c
 
 PDEResLib is more than a passive collection of existing results:
 
-- Fix gaps in papers: *To err is human*.
+- Fix gaps in papers: 
 - Dependency graph
 - Develop abstract settings applicable across research works
   - Modularize classical arguments in PDE analysis
