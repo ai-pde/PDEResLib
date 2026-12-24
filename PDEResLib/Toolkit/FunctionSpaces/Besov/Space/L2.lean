@@ -1,6 +1,7 @@
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Fourier.LpSpace
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Embeddings
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 
 /-!
 # `B^0_{2,2} = L²`
@@ -166,11 +167,12 @@ theorem tsum_enorm_block_le (v : V) :
 
 /-! ### Plancherel for a block -/
 
-/-- `eLpNorm f 2 volume ^ 2` is the integral `∫⁻ ξ, ‖f ξ‖ₑ ^ 2`. -/
-theorem eLpNorm_two_sq (f : V → ℂ) : eLpNorm f 2 volume ^ 2 = ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
-  have h := eLpNorm_nnreal_pow_eq_lintegral (f := f) (μ := volume) (p := 2) two_ne_zero
-  simp only [NNReal.coe_ofNat, ENNReal.coe_ofNat] at h
-  simpa only [← ENNReal.rpow_natCast, Nat.cast_ofNat] using h
+/-- The square of the extended integral seminorm at exponent two. -/
+theorem eLpNorm_two_sq (f : V → ℂ) :
+    PDEResLib.eLpNormWithoutMeasurability f 2 volume ^ 2 = ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq_lintegral two_ne_zero ENNReal.ofNat_ne_top,
+    ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+  norm_num
 
 /-- The block symbol as an `L^∞` function. -/
 def blockLinfty (j : ℕ) : Lp ℂ ∞ (volume : Measure V) :=
@@ -206,7 +208,8 @@ theorem distLpNorm_blockOp_sq (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
     change (χ.blockLinfty j : V → ℂ) ξ * (𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ = _
     rw [show (χ.blockLinfty j : V → ℂ) ξ = χ.blockSchwartz j ξ from h2]
     rfl
-  rw [eLpNorm_congr_ae hae, eLpNorm_two_sq]
+  rw [← PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable _),
+    PDEResLib.eLpNormWithoutMeasurability_congr_ae hae, eLpNorm_two_sq]
   simp_rw [enorm_mul, mul_pow]
 
 /-! ### The `B^0_{2,2}` norm on the Fourier side -/
@@ -229,7 +232,7 @@ theorem besovNorm_sq (u : 𝓢'(V, ℂ)) :
 theorem enorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :
     ‖h‖ₑ ^ 2 = ∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2 := by
   rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def,
-    eLpNorm_two_sq]
+    ← PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable _), eLpNorm_two_sq]
 
 /-- **Tonelli**: `‖h‖²_{B^0_{2,2}} = ∫ (∑_j |θ_j(ξ)|²) |ĥ(ξ)|² dξ` for `h ∈ L²`. -/
 theorem besovNorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :
@@ -268,7 +271,141 @@ theorem besovNorm_le_distLpNorm (u : 𝓢'(V, ℂ)) :
         congr 2
         ring
 
+/-- `‖h‖_{L²} ≤ 2 ‖h‖_{B^0_{2,2}}` for `h ∈ L²`. -/
+theorem enorm_le_two_mul_besovNorm (h : Lp ℂ 2 (volume : Measure V)) :
+    ‖h‖ₑ ≤ 2 * χ.besovNorm 0 2 2 (h : 𝓢'(V, ℂ)) := by
+  refine (ENNReal.pow_le_pow_left_iff two_ne_zero).mp ?_
+  calc ‖h‖ₑ ^ 2 = ∫⁻ ξ, 1 * ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2 := by
+        simp [enorm_sq_eq_lintegral]
+    _ ≤ ∫⁻ ξ, 3 * ((∑' j, ‖(χ.block j ξ : ℂ)‖ₑ ^ 2) *
+          ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2) := by
+        refine lintegral_mono fun ξ => ?_
+        rw [← mul_assoc]
+        exact mul_le_mul_left (χ.one_le_three_mul_tsum_enorm_block_sq ξ) _
+    _ = 3 * χ.besovNorm 0 2 2 (h : 𝓢'(V, ℂ)) ^ 2 := by
+        rw [lintegral_const_mul' _ _ (by norm_num), besovNorm_sq_eq_lintegral]
+    _ ≤ 4 * χ.besovNorm 0 2 2 (h : 𝓢'(V, ℂ)) ^ 2 := by gcongr; norm_num
+    _ = (2 * χ.besovNorm 0 2 2 (h : 𝓢'(V, ℂ))) ^ 2 := by rw [mul_pow]; norm_num
+
 /-! ### Membership: finite `B^0_{2,2}` norm forces `u ∈ L²` -/
+
+/-- The dyadic blocks commute with the low-frequency cutoffs: `Δ_j S_N u = S_N Δ_j u`. -/
+theorem blockOp_lowOp (j N : ℕ) (u : 𝓢'(V, ℂ)) :
+    χ.blockOp j (χ.lowOp N u) = χ.lowOp N (χ.blockOp j u) := by
+  rw [blockOp, lowOp, TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
+      (χ.lowSchwartz N).hasTemperateGrowth (χ.blockSchwartz j).hasTemperateGrowth,
+    TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
+      (χ.blockSchwartz j).hasTemperateGrowth (χ.lowSchwartz N).hasTemperateGrowth, mul_comm]
+
+/-- `S_N Δ_j u = Δ_j u` for `j + 1 ≤ N`. -/
+theorem lowOp_blockOp_of_le {j N : ℕ} (hjN : j + 1 ≤ N) (u : 𝓢'(V, ℂ)) :
+    χ.lowOp N (χ.blockOp j u) = χ.blockOp j u := by
+  rw [lowOp, blockOp, TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply
+    (χ.blockSchwartz j).hasTemperateGrowth (χ.lowSchwartz N).hasTemperateGrowth]
+  congr 2
+  funext ξ
+  simp only [Pi.mul_apply, blockSchwartz_apply, lowSchwartz_apply]
+  by_cases h : χ.block j ξ = 0
+  · simp [h]
+  · rw [χ.low_eq_one ((χ.norm_lt_of_block_ne_zero h).le.trans
+      (pow_le_pow_right₀ one_le_two hjN))]
+    simp
+
+/-- **Membership**: `‖u‖_{L²} ≤ 2 ‖u‖_{B^0_{2,2}}` for every `u ∈ 𝓢'`. In particular a
+tempered distribution of finite `B^0_{2,2}` norm is an `L²` function. -/
+theorem distLpNorm_two_le_besovNorm (u : 𝓢'(V, ℂ)) :
+    distLpNorm 2 u ≤ 2 * χ.besovNorm 0 2 2 u := by
+  by_cases hB : χ.besovNorm 0 2 2 u = ∞
+  · rw [hB, ENNReal.mul_top two_ne_zero]; exact le_top
+  set d : ℕ → ℝ≥0∞ := fun j => distLpNorm 2 (χ.blockOp j u) with hd
+  have hdB : ∀ j, d j ≤ χ.besovNorm 0 2 2 u := fun j => by
+    have := χ.besovSeq_le_besovNorm (s := 0) (p := 2) (q := 2) two_ne_zero u j
+    simpa [besovSeq, weight_zero] using this
+  choose f hf hfn using fun j => exists_eq_of_distLpNorm_ne_top (ne_top_of_le_ne_top hB (hdB j))
+  -- the partial sums `S_N u` as `L²` functions
+  set F : ℕ → Lp ℂ 2 (volume : Measure V) := fun N => ∑ j ∈ Finset.range (N + 1), f j with hF
+  have hFN : ∀ N, (F N : 𝓢'(V, ℂ)) = χ.lowOp N u := fun N => by
+    rw [← χ.sum_blockOp N u]
+    have := map_sum (MeasureTheory.Lp.toTemperedDistributionCLM ℂ volume 2) f
+      (Finset.range (N + 1))
+    simp only [hF]
+    refine this.trans (Finset.sum_congr rfl fun j _ => hf j)
+  -- tails of `∑ ‖Δ_j u‖²`
+  have hsum : ∑' j, d j ^ 2 ≠ ∞ := by
+    rw [← besovNorm_sq]; exact ENNReal.pow_ne_top hB
+  set tail : ℕ → ℝ≥0∞ := fun M => ∑' k, d (k + M) ^ 2 with htail
+  have htail0 : Tendsto tail atTop (𝓝 0) := ENNReal.tendsto_sum_nat_add (fun j => d j ^ 2) hsum
+  set L := χ.lowConst 1 with hL
+  have hLt : L ≠ ∞ := χ.lowConst_ne_top 1
+  -- the key estimate
+  have hkey : ∀ M N, M ≤ N → ‖F N - F M‖ₑ ^ 2 ≤ 16 * L ^ 2 * tail M := by
+    intro M N hMN
+    have hcoe : ((F N - F M : Lp ℂ 2 (volume : Measure V)) : 𝓢'(V, ℂ)) =
+        χ.lowOp N u - χ.lowOp M u := by
+      have := map_sub (MeasureTheory.Lp.toTemperedDistributionCLM ℂ volume 2) (F N) (F M)
+      exact this.trans (congrArg₂ (· - ·) (hFN N) (hFN M))
+    have hblock : ∀ j, distLpNorm 2 (χ.blockOp j ((F N - F M : Lp ℂ 2 volume) : 𝓢'(V, ℂ))) ^ 2
+        ≤ (2 * L) ^ 2 * (if M ≤ j then d j ^ 2 else 0) := fun j => by
+      rw [hcoe, map_sub, blockOp_lowOp, blockOp_lowOp]
+      split_ifs with hj
+      · rw [← mul_pow]
+        refine ENNReal.pow_le_pow_left ?_
+        calc distLpNorm 2 (χ.lowOp N (χ.blockOp j u) - χ.lowOp M (χ.blockOp j u))
+            ≤ distLpNorm 2 (χ.lowOp N (χ.blockOp j u)) +
+                distLpNorm 2 (χ.lowOp M (χ.blockOp j u)) := distLpNorm_sub_le _ _
+          _ ≤ L * d j + L * d j := add_le_add (χ.distLpNorm_lowOp_le' N _)
+                (χ.distLpNorm_lowOp_le' M _)
+          _ = 2 * L * d j := by ring
+      · push Not at hj
+        rw [χ.lowOp_blockOp_of_le (by omega), χ.lowOp_blockOp_of_le (by omega), sub_self,
+          distLpNorm_zero]
+        simp
+    have hsplit : ∑' j, (if M ≤ j then d j ^ 2 else 0) = tail M := by
+      rw [← ENNReal.summable.sum_add_tsum_nat_add' (k := M)]
+      rw [Finset.sum_eq_zero fun j hj => by
+        rw [if_neg (by simpa using hj)], zero_add]
+      simp [htail]
+    calc ‖F N - F M‖ₑ ^ 2 ≤ (2 * χ.besovNorm 0 2 2 ((F N - F M : Lp ℂ 2 volume) : 𝓢'(V, ℂ))) ^ 2 :=
+          ENNReal.pow_le_pow_left (χ.enorm_le_two_mul_besovNorm _)
+      _ = 4 * ∑' j, distLpNorm 2 (χ.blockOp j ((F N - F M : Lp ℂ 2 volume) : 𝓢'(V, ℂ))) ^ 2 := by
+          rw [mul_pow, besovNorm_sq]; norm_num
+      _ ≤ 4 * ∑' j, (2 * L) ^ 2 * (if M ≤ j then d j ^ 2 else 0) := by
+          gcongr with j; exact hblock j
+      _ = 16 * L ^ 2 * tail M := by
+          rw [ENNReal.tsum_mul_left, hsplit, mul_pow, ← mul_assoc, ← mul_assoc]
+          norm_num
+  -- `(F N)` is Cauchy in `L²`
+  have hcauchy : CauchySeq F := by
+    rw [EMetric.cauchySeq_iff']
+    intro ε hε
+    by_cases hεt : ε = ∞
+    · exact ⟨0, fun n _ => hεt ▸ edist_lt_top _ _⟩
+    have hε2 : 0 < ε ^ 2 := by positivity
+    have hlim : Tendsto (fun M => 16 * L ^ 2 * tail M) atTop (𝓝 0) := by
+      simpa using ENNReal.Tendsto.const_mul htail0
+        (Or.inr (ENNReal.mul_ne_top (by norm_num) (ENNReal.pow_ne_top hLt)))
+    obtain ⟨M, hM⟩ := (hlim.eventually (gt_mem_nhds hε2)).exists_forall_of_atTop
+    refine ⟨M, fun n hn => ?_⟩
+    rw [edist_eq_enorm_sub, ← ENNReal.pow_lt_pow_left_iff two_ne_zero]
+    exact (hkey M n hn).trans_lt (hM M le_rfl)
+  obtain ⟨G, hG⟩ := cauchySeq_tendsto_of_complete hcauchy
+  -- the limit is `u`
+  have hGu : (G : 𝓢'(V, ℂ)) = u := by
+    have h1 := ((MeasureTheory.Lp.toTemperedDistributionCLM ℂ volume 2).continuous.tendsto G).comp
+      hG
+    have h2 : Tendsto (fun N => ((F N : Lp ℂ 2 volume) : 𝓢'(V, ℂ))) atTop (𝓝 u) := by
+      simp_rw [hFN]; exact χ.tendsto_lowOp u
+    exact tendsto_nhds_unique h1 h2
+  rw [← hGu, distLpNorm_coe]
+  exact χ.enorm_le_two_mul_besovNorm G
+
+/-- A tempered distribution of finite `B^0_{2,2}` norm is an `L²` function. -/
+theorem exists_Lp_two_of_besovNorm_ne_top {u : 𝓢'(V, ℂ)} (hu : χ.besovNorm 0 2 2 u ≠ ∞) :
+    ∃ h : Lp ℂ 2 (volume : Measure V), (h : 𝓢'(V, ℂ)) = u := by
+  have := χ.distLpNorm_two_le_besovNorm u
+  obtain ⟨h, hh, -⟩ := exists_eq_of_distLpNorm_ne_top
+    (ne_top_of_le_ne_top (ENNReal.mul_ne_top (by norm_num) hu) this)
+  exact ⟨h, hh⟩
 
 end Cutoff
 

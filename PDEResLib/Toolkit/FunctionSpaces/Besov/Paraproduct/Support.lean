@@ -38,9 +38,9 @@ theorem exists_ae_norm_le_of_memLp_top {a : V → ℂ} (ha : MemLp a ⊤ volume)
     ∃ C, ∀ᵐ z ∂(volume : Measure V), ‖a z‖ ≤ C := by
   refine ⟨(eLpNorm a ⊤ volume).toReal, ?_⟩
   filter_upwards [ae_le_eLpNormEssSup (f := a) (μ := volume)] with z hz
-  rw [eLpNorm_exponent_top]
+  rw [eLpNorm_exponent_top ha.aestronglyMeasurable]
   rw [← ofReal_norm] at hz
-  exact (ENNReal.ofReal_le_iff_le_toReal (by rw [← eLpNorm_exponent_top]; exact ha.2.ne)).1 hz
+  exact (ENNReal.ofReal_le_iff_le_toReal (by rw [← eLpNorm_exponent_top ha.aestronglyMeasurable]; exact ha.eLpNorm_ne_top)).1 hz
 
 /-- The convolution in the symmetric form `(K ⋆ a)(y) = ∫ K(y − z) a(z) dz`. -/
 theorem conv_apply_eq (K a : V → ℂ) (y : V) :
@@ -57,7 +57,7 @@ theorem memLp_top_schwartz_conv (K : 𝓢(V, ℂ)) {a : V → ℂ} (ha : MemLp a
   refine memLp_top_of_bound ?_ ((∫ v, ‖K v‖) * C) (Eventually.of_forall fun y => ?_)
   · exact AEStronglyMeasurable.integral_prod_right'
       (f := fun p : V × V => K (p.1 - p.2) * a p.2)
-      ((K.continuous.comp continuous_sub).aestronglyMeasurable.mul ha.1.comp_snd)
+      ((K.continuous.comp continuous_sub).aestronglyMeasurable.mul ha.aestronglyMeasurable.comp_snd)
   · calc ‖∫ z, K (y - z) * a z‖ ≤ ∫ z, ‖K (y - z)‖ * C := by
           refine norm_integral_le_of_norm_le ((K.integrable.norm.comp_sub_left y).mul_const C) ?_
           filter_upwards [hC] with z hz
@@ -90,7 +90,7 @@ theorem integral_mul_conv_swap {H : V → ℂ} (hH : Integrable H volume) (L : �
     simp [neg_sub]
   have hint : Integrable (fun p : V × V => H p.1 * (L (p.1 - p.2) * a p.2))
       (volume.prod volume) := by
-    refine (h1.mul_bdd ha.1.comp_snd (Measure.quasiMeasurePreserving_snd.ae hC)).congr
+    refine (h1.mul_bdd ha.aestronglyMeasurable.comp_snd (Measure.quasiMeasurePreserving_snd.ae hC)).congr
       (Eventually.of_forall fun p => ?_)
     simp only
     ring
@@ -118,12 +118,13 @@ theorem integral_mul_fourierInv_sub {G : V → ℂ} (hG : Integrable G volume) (
     · simp [Circle.norm_coe]
   calc ∫ y, G y * (𝓕⁻ σ : 𝓢(V, ℂ)) (y - c)
         = ∫ y, ∫ ξ, G y * ((𝐞 (inner ℝ ξ (y - c)) : ℂ) * σ ξ) := by
-        congr 1; ext y; rw [hexp, integral_const_mul]
+        exact congrArg (fun f : V → ℂ => ∫ y, f y)
+          (funext fun y => by rw [hexp, integral_const_mul])
     _ = ∫ ξ, ∫ y, G y * ((𝐞 (inner ℝ ξ (y - c)) : ℂ) * σ ξ) := integral_integral_swap hint
     _ = _ := by
-        congr 1; ext ξ
+        apply integral_congr_ae (ae_of_all _ fun ξ => ?_)
         rw [← integral_const_mul, ← integral_const_mul]
-        congr 1; ext y
+        apply integral_congr_ae (ae_of_all _ fun y => ?_)
         rw [inner_sub_right, sub_eq_add_neg, AddChar.map_add_eq_mul, Circle.coe_mul]
         ring
 
@@ -138,7 +139,7 @@ theorem integral_fourierChar_mul_fourierInv (τ : 𝓢(V, ℂ)) (x ζ : V) :
   set F : V → ℂ := fun u => (𝐞 (inner ℝ ζ x) : ℂ) * ((𝐞 (-inner ℝ u ζ) : ℂ) *
     (𝓕⁻ τ : 𝓢(V, ℂ)) u)
   calc ∫ y, (𝐞 (inner ℝ ζ y) : ℂ) * (𝓕⁻ τ : 𝓢(V, ℂ)) (x - y) = ∫ y, F (x - y) := by
-        congr 1; ext y
+        apply integral_congr_ae (ae_of_all _ fun y => ?_)
         simp only [F, ← mul_assoc, ← Circle.coe_mul, ← AddChar.map_add_eq_mul]
         congr 4
         rw [inner_sub_left, real_inner_comm x ζ, real_inner_comm y ζ]
@@ -155,7 +156,8 @@ theorem integral_kernel_triple_eq_zero (τ σ₁ σ₂ : 𝓢(V, ℂ))
     (𝓕⁻ τ).integrable.comp_sub_left x
   have hG := integrable_mul_schwartz_sub hK (𝓕⁻ σ₂) w
   calc _ = ∫ y, ((𝓕⁻ τ : 𝓢(V, ℂ)) (x - y) * (𝓕⁻ σ₂ : 𝓢(V, ℂ)) (y - w)) *
-        (𝓕⁻ σ₁ : 𝓢(V, ℂ)) (y - z) := by congr 1; ext y; ring
+        (𝓕⁻ σ₁ : 𝓢(V, ℂ)) (y - z) := by
+          exact integral_congr_ae (ae_of_all _ fun y => by ring)
     _ = _ := integral_mul_fourierInv_sub hG σ₁ z
     _ = 0 := by
       refine integral_eq_zero_of_ae (Eventually.of_forall fun ξ => ?_)
@@ -223,6 +225,94 @@ theorem conv_mul_conv_eq_zero (τ σ₁ σ₂ : 𝓢(V, ℂ)) {a b : V → ℂ} 
 namespace Cutoff
 
 variable (χ : Cutoff V)
+
+/-- A block of an `L^∞` function is in `L^∞`. -/
+theorem memLp_top_blockFn (i : ℕ) {a : V → ℂ} (ha : MemLp a ⊤ volume) :
+    MemLp (χ.blockFn i a) ⊤ volume :=
+  memLp_top_schwartz_conv (𝓕⁻ (χ.blockSchwartz i)) ha
+
+/-- `Δ_j` commutes with finite sums of `L^∞` functions. -/
+theorem blockFn_finset_sum {ι : Type*} (s : Finset ι) {f : ι → V → ℂ}
+    (hf : ∀ i ∈ s, MemLp (f i) ⊤ volume) (j : ℕ) :
+    χ.blockFn j (fun y => ∑ i ∈ s, f i y) = ∑ i ∈ s, χ.blockFn j (f i) := by
+  ext x
+  simp only [blockFn, Finset.sum_apply, conv_apply_eq, Finset.mul_sum]
+  exact integral_finsetSum s fun i hi =>
+    ((𝓕⁻ (χ.blockSchwartz j)).integrable.comp_sub_left x).mul_of_top_left (hf i hi)
+
+/-- `Δ_j(Δ_i a · Δ_k b) = 0` when the frequencies of blocks `i` and `k` cannot add up to a
+frequency of block `j`. -/
+theorem blockFn_blockFn_mul_blockFn_eq_zero {i j k : ℕ}
+    (hcond : ∀ ξ η : V, χ.block i ξ ≠ 0 → χ.block k η ≠ 0 → χ.block j (ξ + η) = 0)
+    {a b : V → ℂ} (ha : MemLp a ⊤ volume) (hb : MemLp b ⊤ volume) :
+    χ.blockFn j (fun y => χ.blockFn i a y * χ.blockFn k b y) = 0 := by
+  refine conv_mul_conv_eq_zero (χ.blockSchwartz j) (χ.blockSchwartz i) (χ.blockSchwartz k)
+    ha hb fun ξ η => ?_
+  simp only [blockSchwartz_apply]
+  by_cases h1 : χ.block i ξ = 0
+  · simp [h1]
+  by_cases h2 : χ.block k η = 0
+  · simp [h2]
+  simp [hcond ξ η h1 h2]
+
+/-- `Δ_j(S_{k−3}a · Δ_k b) = 0` unless `|j − k| ≤ 2`. -/
+theorem blockFn_lowPart_mul_blockFn {j k : ℕ} (hjk : j + 3 ≤ k ∨ k + 3 ≤ j) {a b : V → ℂ}
+    (ha : MemLp a ⊤ volume) (hb : MemLp b ⊤ volume) :
+    χ.blockFn j (fun y => χ.lowPart k a y * χ.blockFn k b y) = 0 := by
+  have hsum : (fun y => χ.lowPart k a y * χ.blockFn k b y) =
+      fun y => ∑ i ∈ Finset.range (k - 2), χ.blockFn i a y * χ.blockFn k b y := by
+    ext y
+    simp [lowPart, Finset.sum_apply, Finset.sum_mul]
+  rw [hsum, χ.blockFn_finset_sum (f := fun i y => χ.blockFn i a y * χ.blockFn k b y) _
+    (fun i _ => (χ.memLp_top_blockFn i ha).fun_mul (χ.memLp_top_blockFn k hb)) j]
+  refine Finset.sum_eq_zero fun i hi => ?_
+  rw [Finset.mem_range] at hi
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
+  refine χ.blockFn_blockFn_mul_blockFn_eq_zero (fun ξ η hξ hη => ?_) ha hb
+  have h1 := χ.norm_lt_of_block_ne_zero hξ
+  have h2 := χ.norm_lt_of_block_ne_zero hη
+  have h3 := χ.lt_norm_of_block_ne_zero (by omega) hη
+  simp only [show m + 3 - 1 = m + 2 by omega] at h3
+  have hi' : (2 : ℝ) ^ (i + 1) ≤ 2 ^ (m + 1) := pow_le_pow_right₀ one_le_two (by omega)
+  have e2 : (2 : ℝ) ^ (m + 2) = 2 * 2 ^ (m + 1) := by ring
+  have e4 : (2 : ℝ) ^ (m + 3 + 1) = 8 * 2 ^ (m + 1) := by ring
+  rcases hjk with hjk | hjk
+  · apply χ.block_eq_zero_of_le
+    have hj : (2 : ℝ) ^ (j + 1) ≤ 2 ^ (m + 1) := pow_le_pow_right₀ one_le_two (by omega)
+    have := norm_sub_le (ξ + η) ξ
+    rw [add_sub_cancel_left] at this
+    linarith
+  · obtain ⟨n, rfl⟩ : ∃ n, j = n + 1 := ⟨j - 1, by omega⟩
+    apply χ.block_succ_eq_zero_of_le
+    have hn : (2 : ℝ) ^ (m + 5) ≤ 2 ^ n := pow_le_pow_right₀ one_le_two (by omega)
+    have e5 : (2 : ℝ) ^ (m + 5) = 16 * 2 ^ (m + 1) := by ring
+    have := norm_add_le ξ η
+    linarith
+
+/-- `Δ_j(Δ_k a · Δ̃_k b) = 0` for `j ≥ k + 5`. -/
+theorem blockFn_blockFn_mul_nearPart {j k : ℕ} (hjk : k + 5 ≤ j) {a b : V → ℂ}
+    (ha : MemLp a ⊤ volume) (hb : MemLp b ⊤ volume) :
+    χ.blockFn j (fun y => χ.blockFn k a y * χ.nearPart k b y) = 0 := by
+  have hsum : (fun y => χ.blockFn k a y * χ.nearPart k b y) =
+      fun y => ∑ i ∈ Finset.Icc (k - 2) (k + 2), χ.blockFn k a y * χ.blockFn i b y := by
+    ext y
+    simp [nearPart, Finset.sum_apply, Finset.mul_sum]
+  rw [hsum, χ.blockFn_finset_sum (f := fun i y => χ.blockFn k a y * χ.blockFn i b y) _
+    (fun i _ => (χ.memLp_top_blockFn k ha).fun_mul (χ.memLp_top_blockFn i hb)) j]
+  refine Finset.sum_eq_zero fun i hi => ?_
+  rw [Finset.mem_Icc] at hi
+  refine χ.blockFn_blockFn_mul_blockFn_eq_zero (fun ξ η hξ hη => ?_) ha hb
+  have h1 := χ.norm_lt_of_block_ne_zero hξ
+  have h2 := χ.norm_lt_of_block_ne_zero hη
+  have hi' : (2 : ℝ) ^ (i + 1) ≤ 2 ^ (k + 3) := pow_le_pow_right₀ one_le_two (by omega)
+  obtain ⟨n, rfl⟩ : ∃ n, j = n + 1 := ⟨j - 1, by omega⟩
+  apply χ.block_succ_eq_zero_of_le
+  have hn : (2 : ℝ) ^ (k + 4) ≤ 2 ^ n := pow_le_pow_right₀ one_le_two (by omega)
+  have e3 : (2 : ℝ) ^ (k + 3) = 4 * 2 ^ (k + 1) := by ring
+  have e4 : (2 : ℝ) ^ (k + 4) = 8 * 2 ^ (k + 1) := by ring
+  have := norm_add_le ξ η
+  have : (0 : ℝ) < 2 ^ (k + 1) := by positivity
+  linarith
 
 end Cutoff
 

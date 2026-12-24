@@ -110,8 +110,10 @@ theorem exists_eLpNorm_le_of_forall_tendsto_const_of_compact (hΩ : IsPreconnect
         = eLpNorm (((A n).toReal)⁻¹ • weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) :=
           eLpNorm_congr_ae ((hf n).weakIteratedFDeriv_const_smul _ le_rfl)
       _ ≤ ENNReal.ofReal ((A n).toReal)⁻¹ * D n :=
-          eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x => by
-            rw [Pi.smul_apply, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 (hα n).le)]) p
+          eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+            (((hf n).memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.const_smul
+              ((A n).toReal)⁻¹) (Eventually.of_forall fun x => by
+                rw [Pi.smul_apply, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 (hα n).le)]) p
       _ = ENNReal.ofReal (((A n).toReal)⁻¹ * (D n).toReal) := by
           rw [ENNReal.ofReal_mul (inv_nonneg.2 (hα n).le), ENNReal.ofReal_toReal (hDtop n)]
       _ ≤ _ := by
@@ -188,7 +190,7 @@ theorem exists_eLpNorm_le_of_isClosed_of_compact (hΩ : IsPreconnected (Ω : Set
   obtain ⟨n, hn⟩ := (hfc.eventually (gt_mem_nhds zero_lt_one)).exists
   have hcLp : MemLp (fun _ : E => c) p (μ.restrict Ω) := by
     have h1 : MemLp (f n - fun _ => c) p (μ.restrict Ω) :=
-      ⟨(hf n).memLp.1.sub aestronglyMeasurable_const, hn.trans ENNReal.one_lt_top⟩
+      hn.trans ENNReal.one_lt_top
     have h2 := (hf n).memLp.sub h1
     rwa [sub_sub_cancel] at h2
   have hcW : MemWkp μ Ω p 1 (fun _ : E => c) :=
@@ -254,8 +256,8 @@ theorem exists_eLpNorm_sub_setAverage_le_of_compact (hΩ : IsPreconnected (Ω : 
         refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hb (fun _ => bot_le)
           fun n => ?_
         simp only [sub_zero]
-        rw [← eLpNorm_one_eq_lintegral_enorm]
-        exact eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 (hint n).1
+        rw [← eLpNorm_one_eq_lintegral_eNorm (hint n).aestronglyMeasurable]
+        exact eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 (hint n).aestronglyMeasurable
       have heq : ∀ n, ∫ x in Ω, (f n x - c) ∂μ = -(μ.real Ω • c) := fun n => by
         rw [integral_sub ((hfS n).1.memLp.integrable hp1) (integrable_const c), (hfS n).2,
           setIntegral_const, zero_sub]
@@ -276,6 +278,70 @@ theorem exists_eLpNorm_sub_setAverage_le_of_compact (hΩ : IsPreconnected (Ω : 
   filter_upwards [hf.weakIteratedFDeriv_sub (hconst m) le_rfl, hconstD m] with x h1 h2
   rw [show (fun x => f x - m) = f - fun _ => m from rfl, h1, Pi.sub_apply, h2, Pi.zero_apply,
     sub_zero]
+
+/-- **The mean-zero Poincaré inequality, from a compact embedding**: under the hypotheses of
+`PDEResLib.exists_eLpNorm_sub_setAverage_le_of_compact`, there is `C ≥ 0` with
+`‖f‖_{Lᵖ(Ω)} ≤ C ‖Df‖_{Lᵖ(Ω)}` for every `f ∈ W^{1,p}(Ω; F)` with `∫_Ω f = 0`. -/
+theorem exists_eLpNorm_le_of_setIntegral_eq_zero_of_compact (hΩ : IsPreconnected (Ω : Set E))
+    (hμΩ : μ Ω ≠ ∞)
+    (hcpt : ∀ f : ℕ → E → F, (∀ n, MemWkp μ Ω p 1 (f n)) → ∀ M : ℝ,
+      (∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M) →
+      (∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) →
+      ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+        Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : E → F, MemWkp μ Ω p 1 f → ∫ x in Ω, f x ∂μ = 0 →
+      eLpNorm f p (μ.restrict Ω) ≤
+        ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
+  obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_sub_setAverage_le_of_compact hΩ hμΩ hcpt
+  refine ⟨C, hC0, fun f hf h0 => (le_of_eq ?_).trans (hC f hf)⟩
+  rw [setAverage_eq, h0, smul_zero]
+  simp
+
+/-- **Poincaré inequality for functions vanishing on a set of positive measure, from a compact
+embedding**: let `Ω` be a connected open set on which bounded sequences of `W^{1,p}(Ω; F)` have
+subsequences converging in `Lᵖ(Ω)`, and `m > 0`. Then there is `C ≥ 0` with
+`‖f‖_{Lᵖ(Ω)} ≤ C ‖Df‖_{Lᵖ(Ω)}` for every `f ∈ W^{1,p}(Ω; F)` which vanishes a.e. on some set
+`Z ⊆ Ω` of measure `μ Z ≥ m`. -/
+theorem exists_eLpNorm_le_of_measure_le_of_compact (hΩ : IsPreconnected (Ω : Set E))
+    (hcpt : ∀ f : ℕ → E → F, (∀ n, MemWkp μ Ω p 1 (f n)) → ∀ M : ℝ,
+      (∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M) →
+      (∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) →
+      ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+        Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0))
+    {m : ℝ≥0∞} (hm : m ≠ 0) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : E → F, MemWkp μ Ω p 1 f → ∀ Z ⊆ (Ω : Set E), m ≤ μ Z →
+      f =ᵐ[μ.restrict Z] 0 →
+        eLpNorm f p (μ.restrict Ω) ≤
+          ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
+  set S : Set (E → F) := {f | MemWkp μ Ω p 1 f ∧ ∃ Z ⊆ (Ω : Set E), m ≤ μ Z ∧
+    f =ᵐ[μ.restrict Z] 0}
+  obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_le_of_forall_tendsto_const_of_compact hΩ hcpt (S := S)
+    (fun f hf => hf.1)
+    (fun f hf c _ => ⟨hf.1.const_smul c, hf.2.elim fun Z hZ =>
+      ⟨Z, hZ.1, hZ.2.1, hZ.2.2.mono fun x hx => by simp [hx]⟩⟩)
+    (fun f hfS c hfc _ => by
+      -- `‖c‖ m^{1/p} ≤ ‖fₙ - c‖_{Lᵖ(Zₙ)} ≤ ‖fₙ - c‖_{Lᵖ(Ω)} → 0`
+      by_contra hc
+      have hbound : ∀ n, ‖c‖ₑ * m ^ (1 / p.toReal) ≤
+          eLpNorm (f n - fun _ => c) p (μ.restrict Ω) := fun n => by
+        obtain ⟨Z, hZΩ, hmZ, hZ0⟩ := (hfS n).2
+        have hZ0' : μ.restrict Z ≠ 0 := by
+          rw [Ne, Measure.restrict_eq_zero]
+          exact (lt_of_lt_of_le (pos_iff_ne_zero.2 hm) hmZ).ne'
+        calc ‖c‖ₑ * m ^ (1 / p.toReal) ≤ ‖-c‖ₑ * μ Z ^ (1 / p.toReal) := by
+              rw [enorm_neg]; gcongr
+          _ = eLpNorm (fun _ : E => -c) p (μ.restrict Z) := by
+              rw [eLpNorm_const _ hp0 hZ0', Measure.restrict_apply_univ]
+          _ = eLpNorm (f n - fun _ => c) p (μ.restrict Z) := by
+              refine eLpNorm_congr_ae (hZ0.mono fun x hx => ?_)
+              simp [hx]
+          _ ≤ _ := eLpNorm_mono_measure _ (Measure.restrict_mono hZΩ le_rfl)
+      have hpos : 0 < ‖c‖ₑ * m ^ (1 / p.toReal) :=
+        ENNReal.mul_pos (enorm_ne_zero.2 hc)
+          (ENNReal.rpow_pos_of_nonneg (pos_iff_ne_zero.2 hm) (by positivity)).ne'
+      exact absurd (ge_of_tendsto' hfc hbound) (not_le.2 hpos))
+  exact ⟨C, hC0, fun f hf Z hZΩ hmZ hZ0 => hC f ⟨hf, Z, hZΩ, hmZ, hZ0⟩⟩
 
 /-! ### The bundled form -/
 
@@ -326,7 +392,10 @@ theorem WkpSpace.exists_eLpNorm_le_of_isClosed_of_compact (hΩ : IsPreconnected 
           (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_ofMemWkp hg))
       rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hj with rfl | rfl
       · refine h0.congr fun n => ?_
-        refine (eLpNorm_congr_norm_ae ?_).trans (eLpNorm_congr_ae (e n)).symm
+        have hm := (hf n).aestronglyMeasurable.sub hg.aestronglyMeasurable
+        have hDm := ((hf n).memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable.sub
+          (hg.memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable
+        refine (eLpNorm_congr_norm_ae hm hDm ?_).trans (eLpNorm_congr_ae (e n)).symm
         refine ae_of_all _ fun x => ?_
         rw [Pi.sub_apply, Pi.sub_apply, weakIteratedFDeriv_zero_apply,
           weakIteratedFDeriv_zero_apply, ← map_sub, LinearIsometryEquiv.norm_map]
@@ -364,7 +433,9 @@ theorem WkpSpace.exists_eLpNorm_le_of_isClosed_of_isCompactOperator
     have hle : eLpNorm (weakIteratedFDeriv μ Ω j (u n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M := by
       rw [eLpNorm_congr_ae (weakIteratedFDeriv_congr_ae (WkpSpace.coeFn_ofMemWkp (hf n)))]
       fin_cases j
-      · refine le_trans (le_of_eq (eLpNorm_congr_norm_ae (ae_of_all _ fun x => ?_))) (h0 n)
+      · have hm := ((hf n).memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable
+        refine (eLpNorm_congr_norm_ae hm (hf n).aestronglyMeasurable (ae_of_all _ fun x => ?_)).trans_le
+          (h0 n)
         simp only [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map]
       · exact h1 n
     exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq ENNReal.toReal_ofReal'

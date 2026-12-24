@@ -218,6 +218,19 @@ theorem sum_window_blockSchwartz_eq_lowSchwartz {j : ℕ} (hj : j ≤ 1) :
   congr 1
   simpa using χ.sum_range_block (j + 1) ξ
 
+/-- The exact norm scaling of a positive-index window with a power weight
+on the convolution variable. See `sum_window_blockSchwartz_eq_lowSchwartz`
+for the windows that contain the low block. -/
+theorem eLpNorm_norm_rpow_mul_norm_fourierInv_sum_window (j : ℕ) (s : ℝ≥0∞) (a : ℝ) :
+    eLpNorm (fun x => ‖x‖ ^ a * ‖(𝓕⁻ (∑ i ∈ window (j + 2), χ.blockSchwartz i) :
+      𝓢(V, ℂ)) x‖) s volume =
+      ENNReal.ofReal (((2 : ℝ) ^ j) ^
+        ((Module.finrank ℝ V : ℝ) * (1 - (1 / s).toReal) - a)) *
+        eLpNorm (fun x => ‖x‖ ^ a * ‖(𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0) :
+          𝓢(V, ℂ)) x‖) s volume := by
+  rw [fourierInv_sum_window_blockSchwartz,
+    FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel]
+
 /-! ### `L^p` bounds -/
 
 /-- The constant of the low-frequency cutoff at scale `1`, `‖𝓕⁻ χ‖_{L^s}`. -/

@@ -257,7 +257,7 @@ theorem exists_eLpNorm_fourierInv_le_seminorm :
   simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
     FourierTransform.fourierInvCLM_apply, SchwartzMap.toLpCLM_apply,
     SchwartzMap.norm_toLp] at h
-  rw [← ENNReal.ofReal_toReal ((𝓕⁻ m : 𝓢(V, ℂ)).memLp 1 volume).2.ne]
+  rw [← ENNReal.ofReal_toReal ((𝓕⁻ m : 𝓢(V, ℂ)).memLp 1 volume).eLpNorm_ne_top]
   exact ENNReal.ofReal_le_ofReal h
 
 /-- `‖𝓕⁻ m_ε‖_{L¹}` is bounded uniformly in `ε ∈ (0, 1]`. -/
@@ -354,10 +354,64 @@ theorem hasTemperateGrowth_inner (m : V) :
     (fun ξ : V => ((inner ℝ ξ m : ℝ) : ℂ)).HasTemperateGrowth := by
   fun_prop
 
+omit [MeasurableSpace V] [BorelSpace V] in
+/-- The localised derivative symbol is `χ_j(ξ) ⟨ξ, m⟩`. -/
+theorem derivSymbol_apply (m : V) (j : ℕ) (ξ : V) :
+    χ.derivSymbol m j ξ = χ.block j ξ * ((inner ℝ ξ m : ℝ) : ℂ) := by
+  rw [derivSymbol, SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_inner m),
+    blockSchwartz_apply, smul_eq_mul, mul_comm]
+
+/-- The kernels of the localised derivative symbols are rescalings of a single kernel. -/
+theorem fourierInv_derivSymbol_succ (m : V) (k : ℕ) :
+    𝓕⁻ (χ.derivSymbol m (k + 1)) = ((2 : ℂ) ^ k) •
+      FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) := by
+  have h2 : ((2 : ℂ) ^ k) ≠ 0 := pow_ne_zero _ two_ne_zero
+  have hdil : 𝓕⁻ (((2 : ℂ) ^ k)⁻¹ • χ.derivSymbol m (k + 1)) =
+      FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) := by
+    refine fourierInv_eq_scaledKernel _ fun ξ => ?_
+    rw [smul_apply, derivSymbol_apply, derivSymbol_apply, block_succ_eq,
+      inner_smul_left, smul_eq_mul]
+    simp only [RCLike.conj_to_real, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_pow,
+      Complex.ofReal_ofNat]
+    field_simp
+  have hlin : 𝓕⁻ (((2 : ℂ) ^ k)⁻¹ • χ.derivSymbol m (k + 1)) =
+      ((2 : ℂ) ^ k)⁻¹ • 𝓕⁻ (χ.derivSymbol m (k + 1)) :=
+    (FourierTransform.fourierInvCLM ℂ 𝓢(V, ℂ)).map_smul _ _
+  rw [← hdil, hlin, smul_smul, mul_inv_cancel₀ h2, one_smul]
+
 /-- The constant of the derivative kernels. -/
 def derivConst (m : V) : ℝ≥0∞ :=
   max (eLpNorm ((𝓕⁻ (χ.derivSymbol m 0) : 𝓢(V, ℂ)) : V → ℂ) 1 volume)
     (eLpNorm ((𝓕⁻ (χ.derivSymbol m 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume)
+
+/-- The constant in the kernel bound for derivatives is finite. -/
+theorem derivConst_ne_top (m : V) : χ.derivConst m ≠ ∞ :=
+  max_ne_top (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
+    (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
+
+/-- The `L¹` norm of the `j`-th localised derivative kernel is at most `C_m 2^j`. -/
+theorem eLpNorm_fourierInv_derivSymbol_le (m : V) (j : ℕ) :
+    eLpNorm ((𝓕⁻ (χ.derivSymbol m j) : 𝓢(V, ℂ)) : V → ℂ) 1 volume ≤
+      χ.derivConst m * weight 1 j := by
+  rcases j with _ | k
+  · simp [weight, derivConst]
+  · have hcoe : ((((2 : ℂ) ^ k) • FourierSchwartz.scaledKernel (χ.derivSymbol m 1)
+        (pow_pos two_pos k) : 𝓢(V, ℂ)) : V → ℂ) = ((2 : ℂ) ^ k) •
+          (FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) : V → ℂ) := rfl
+    rw [fourierInv_derivSymbol_succ, hcoe, eLpNorm_const_smul,
+      FourierSchwartz.eLpNorm_scaledKernel]
+    simp only [one_div, inv_one, ENNReal.toReal_one, sub_self, mul_zero, Real.rpow_zero,
+      ENNReal.ofReal_one, one_mul]
+    have hw : ‖(2 : ℂ) ^ k‖ₑ ≤ weight 1 (k + 1) := by
+      rw [← ofReal_norm, norm_pow, Complex.norm_two, weight, one_mul]
+      refine ENNReal.ofReal_le_ofReal ?_
+      rw [← Real.rpow_natCast]
+      refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+      push_cast
+      linarith
+    calc ‖(2 : ℂ) ^ k‖ₑ * eLpNorm ((𝓕⁻ (χ.derivSymbol m 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume
+        ≤ weight 1 (k + 1) * χ.derivConst m := mul_le_mul' hw (le_max_right _ _)
+      _ = χ.derivConst m * weight 1 (k + 1) := mul_comm _ _
 
 end Cutoff
 

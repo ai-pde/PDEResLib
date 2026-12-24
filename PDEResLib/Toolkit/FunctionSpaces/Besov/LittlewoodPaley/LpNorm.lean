@@ -134,6 +134,17 @@ theorem distLpNorm_smul (c : ℂ) (T : 𝓢'(V, ℂ)) :
           rw [← mul_assoc, ← enorm_mul, mul_inv_cancel₀ hc, enorm_one, one_mul]
       _ = distLpNorm p (c • T) := hgn
 
+/-- The `L^p` norm of a tempered distribution is unchanged under negation. -/
+theorem distLpNorm_neg (T : 𝓢'(V, ℂ)) : distLpNorm p (-T) = distLpNorm p T := by
+  rw [← neg_one_smul ℂ T, distLpNorm_smul]
+  simp
+
+/-- The triangle inequality for a difference of tempered distributions. -/
+theorem distLpNorm_sub_le (T S : 𝓢'(V, ℂ)) :
+    distLpNorm p (T - S) ≤ distLpNorm p T + distLpNorm p S := by
+  rw [sub_eq_add_neg]
+  exact (distLpNorm_add_le T (-S)).trans_eq (by rw [distLpNorm_neg])
+
 /-- If `distLpNorm p T = 0`, then `T` vanishes. -/
 theorem eq_zero_of_distLpNorm_eq_zero {T : 𝓢'(V, ℂ)} (h : distLpNorm p T = 0) : T = 0 := by
   obtain ⟨f, rfl, hf⟩ := exists_eq_of_distLpNorm_ne_top (h ▸ ENNReal.zero_ne_top)

@@ -109,8 +109,9 @@ theorem enorm_besselPotential_ofSchwartz_fourierLow_le (a : ℝ) (j : ℕ) (f : 
 /-- Low frequency projections converge in the Schwartz topology. -/
 theorem tendsto_schwartz_fourierLow (f : 𝓢(V, ℂ)) :
     Tendsto (fun j => χ.schwartzLowOp j f) atTop (𝓝 f) := by
-  have h := ((FourierTransform.fourierInvCLM ℂ 𝓢(V, ℂ)).continuous.tendsto (𝓕 f)).comp
-    (χ.tendsto_smulLeft_lowSchwartz (𝓕 f))
+  have hF : Tendsto (fun u : 𝓢(V, ℂ) => 𝓕⁻ u) (𝓝 (𝓕 f)) (𝓝 (𝓕⁻ (𝓕 f))) :=
+    (FourierTransform.fourierInvCLM ℂ 𝓢(V, ℂ)).continuous.tendsto (𝓕 f)
+  have h := hF.comp (χ.tendsto_smulLeft_lowSchwartz (𝓕 f))
   change Tendsto (fun j => 𝓕⁻ (smulLeftCLM ℂ (χ.lowSchwartz j : V → ℂ) (𝓕 f)))
     atTop (𝓝 (𝓕⁻ (𝓕 f))) at h
   simpa only [schwartzLowOp, fourierMultiplierCLM_apply,
@@ -159,7 +160,7 @@ theorem exists_tsum_weight_mul_eLpNorm_sum_fourierBlock_sq_le (a : ℝ) (r : ℕ
   have hn (j : ℕ) : eLpNorm (⇑(∑ k ∈ S j, B k)) 2 volume ≤ ∑ k ∈ S j, n k := by
     rw [show (⇑(∑ k ∈ S j, B k) : V → ℂ) =
       (∑ k ∈ S j, (B k : V → ℂ)) from funext fun x => by simp only [sum_apply, Finset.sum_apply]]
-    exact eLpNorm_sum_le (fun k _ => (B k).continuous.aestronglyMeasurable) one_le_two
+    exact eLpNorm_sum_le one_le_two
   have h := (ENNReal.tsum_le_tsum fun j =>
     ENNReal.pow_le_pow_left (mul_le_mul_right (hn j) (weight a j))).trans
       (tsum_weight_mul_sum_window_sq_le r a S hS n)

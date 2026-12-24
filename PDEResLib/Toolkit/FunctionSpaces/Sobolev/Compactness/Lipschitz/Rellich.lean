@@ -93,6 +93,21 @@ theorem totallyBounded_setOf_memWkp_of_hasLipschitzBoundary
   · exact totallyBounded_setOf_memWkp_of_convex hp (subsingleton_of_subsingleton.convex) hΩb M
   · exact totallyBounded_setOf_memWkp_of_hasConeCondition hp (hL.hasConeCondition hΩb) hΩb M
 
+/-- **Rellich–Kondrachov on bounded Lipschitz domains, sequence form**: for `Ω` bounded and open
+with Lipschitz boundary, `1 ≤ p ≤ ∞` and `F` finite-dimensional, a sequence
+`fₙ ∈ W^{1,p}(Ω; F)` with `‖fₙ‖_{Lᵖ(Ω)} ≤ M` and `‖Dfₙ‖_{Lᵖ(Ω)} ≤ M` has a subsequence
+converging in `Lᵖ(Ω; F)`. -/
+theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_hasLipschitzBoundary
+    (hL : HasLipschitzBoundary (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
+    {f : ℕ → E → F} (hf : ∀ n, MemWkp μ Ω p 1 (f n)) {M : ℝ}
+    (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
+    (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
+    ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+  exists_subseq_tendsto_eLpNorm_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_hasLipschitzBoundary (μ := μ) (F := F) hL hΩb M)
+    (fun n => (hf n).memLp) fun n => ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
+
 end Unbundled
 
 /-! ### The bundled spaces -/

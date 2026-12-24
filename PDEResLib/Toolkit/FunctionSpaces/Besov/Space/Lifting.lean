@@ -114,13 +114,27 @@ theorem besovNorm_fourierMultiplierCLM_le {a : V → ℂ} (ha : a.HasTemperateGr
           ring
   calc χ.besovNorm (s - σ) p q (TemperedDistribution.fourierMultiplierCLM ℂ a u)
       ≤ eLpNorm (fun j => C' * ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
-        eLpNorm_mono_enorm fun j => by simpa using hpt j
+        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable
+          fun j => by simpa using hpt j
     _ = C' * eLpNorm (fun j => ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
         eLpNorm_count_const_mul _ _
     _ ≤ C' * (3 * χ.besovNorm s p q u) := mul_le_mul_right (eLpNorm_count_window_le _ hq) _
     _ = 3 * C' * χ.besovNorm s p q u := by ring
 
 /-! ### Derivatives -/
+
+open LineDeriv in
+/-- **Derivatives** map `B^s_{p,q}` to `B^{s−1}_{p,q}`:
+`‖∂_m u‖_{B^{s−1}_{p,q}} ≤ 2π · 3 · 2^{|s|} · C_m · ‖u‖_{B^s_{p,q}}`. -/
+theorem besovNorm_lineDeriv_le (m : V) (hq : 1 ≤ q) (u : 𝓢'(V, ℂ)) :
+    χ.besovNorm (s - 1) p q (∂_{m} u) ≤
+      ‖2 * Real.pi * Complex.I‖ₑ * (3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) * χ.derivConst m)) *
+        χ.besovNorm s p q u := by
+  rw [TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM, besovNorm_smul, mul_assoc _ (3 * _)]
+  exact mul_le_mul_right (χ.besovNorm_fourierMultiplierCLM_le (s := s) (p := p)
+    (hasTemperateGrowth_inner m)
+    (χ.derivSymbol m) (fun j ξ => χ.derivSymbol_apply m j ξ)
+    (χ.eLpNorm_fourierInv_derivSymbol_le m) hq u) _
 
 end Cutoff
 

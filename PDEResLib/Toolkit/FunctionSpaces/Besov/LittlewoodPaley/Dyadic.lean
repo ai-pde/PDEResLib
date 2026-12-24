@@ -88,6 +88,11 @@ theorem low_eq_zero {N : ℕ} {ξ : V} (h : 2 ^ (N + 1) ≤ ‖ξ‖) : χ.low N
 theorem contDiff_low (N : ℕ) : ContDiff ℝ ∞ (χ.low N) :=
   χ.contDiff.comp (contDiff_const_smul _)
 
+/-- The low-frequency cutoffs are dilates of each other: `χ_{N+1}(ξ) = χ_N(ξ/2)`. -/
+theorem low_succ_apply (N : ℕ) (ξ : V) :
+    χ.low (N + 1) ξ = χ.low N ((2 : ℝ)⁻¹ • ξ) := by
+  simp only [low, smul_smul, pow_succ, mul_inv]
+
 /-! ### Dyadic blocks -/
 
 /-- The dyadic blocks: `block 0 = low 0` and `block (j + 1) = low (j + 1) - low j`. -/
