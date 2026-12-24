@@ -150,7 +150,8 @@ theorem HasAngularTailBound.exists_enorm_partnerProductDifference_low_dyadic_le
     have heT : ((T v).re : ℂ) = T v := Complex.ext (by simp) (by simp [hT v])
     rw [hP, Complex.ofReal_mul, heH, heT]
   have hng : eLpNorm (fun v => (g v : ℂ)) 2 volume = eLpNorm g 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun _ => Complex.norm_real _)
+    eLpNorm_congr_norm_ae (Complex.continuous_ofReal.comp_aestronglyMeasurable hg.aestronglyMeasurable)
+      hg.aestronglyMeasurable (ae_of_all _ fun _ => Complex.norm_real _)
   change ‖partnerProductDifference (K.angularTruncation ε) φ g Hᵣ T‖ₑ ≤ _
   rw [h.partnerProductDifference_angularTruncation_eq_ofReal (by decide) hε hφ.continuous.measurable
     hφ.integrable g Hᵣ T hT]

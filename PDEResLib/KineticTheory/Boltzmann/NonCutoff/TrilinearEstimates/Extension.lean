@@ -66,7 +66,6 @@ private theorem eLpNorm_weighted_schwartz_ne_top (w : ℝ) (p : ℝ≥0∞) [Fac
   (MemLp.ae_eq (coeFn_weightedSchwartzToLp w p g)
     (Lp.memLp (weightedSchwartzToLp w p g))).eLpNorm_ne_top
 
-set_option maxHeartbeats 1200000 in
 /-- He (1.24)–(1.26) for the continuous Boltzmann operator on the full weighted spaces.
 The Schwartz pairing determines this extension. The first input has the sum of the weighted
 L¹ and L² norms, and the other inputs are the real weighted Sobolev spaces. -/
@@ -87,9 +86,11 @@ theorem HasAngularTailBound.exists_weakCollision_weighted_extension
         ∀ g h f : S, Q (weightedSchwartzToIntersection u v g) (jH a w₁ h) (jH b w₂ f) =
           weakCollision K g h (cS f) := by
   dsimp only
-  obtain ⟨B, hB, hbound⟩ :=
+  have hobt :=
     h.exists_enorm_weakCollision_power_weighted_le hfwd hs₀ hs hβ ha hb hab hkin hδ hw
-  obtain ⟨A, hA⟩ := exists_weakCollision_schwartz_trilinear h hs₀.le hs (by linarith) hkin
+  obtain ⟨B, hB, hbound⟩ := hobt
+  have hobt := exists_weakCollision_schwartz_trilinear h hs₀.le hs (by linarith) hkin
+  obtain ⟨A, hA⟩ := hobt
   let β := γ + 2 * s
   let u := max (β + max (-w₁) 0 + max (-w₂) 0)
     (if 0 < β then 0 else if β = 0 then δ else -β)
@@ -108,15 +109,15 @@ theorem HasAngularTailBound.exists_weakCollision_weighted_extension
     rw [ENNReal.toReal_add (eLpNorm_weighted_schwartz_ne_top u 1 g)
       (eLpNorm_weighted_schwartz_ne_top v 2 g)] at hh'
     simpa only [mul_assoc, WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ] using hh'
-  obtain ⟨Q, hQ, he⟩ := exists_extend_trilinear_of_bound A
+  have hobt := exists_extend_trilinear_of_bound A
     (weightedSchwartzToIntersection u v) (jH a w₁) (jH b w₂)
     (denseRange_weightedSchwartzToIntersection u v)
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ a w₁)
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ b w₂)
     ENNReal.toReal_nonneg hnorm
+  obtain ⟨Q, hQ, he⟩ := hobt
   exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g h f => (he g h f).trans (hA g h f)⟩
 
-set_option maxHeartbeats 1200000 in
 /-- He (1.27) for Maxwell molecules on the full weighted spaces. The first input is
 represented by its weighted L¹ class and the Sobolev orders can be arbitrary real numbers. -/
 theorem HasAngularTailBound.exists_weakCollision_maxwell_extension
@@ -132,9 +133,11 @@ theorem HasAngularTailBound.exists_weakCollision_maxwell_extension
         ∀ g h f : S, Q (weightedSchwartzToLp u 1 g) (jH a w₁ h) (jH b w₂ f) =
           weakCollision K g h (cS f) := by
   dsimp only
-  obtain ⟨B, hB, hbound⟩ := h.exists_enorm_weakCollision_maxwell_le hfwd hs₀ hs hab hkin hw
+  have hobt := h.exists_enorm_weakCollision_maxwell_le hfwd hs₀ hs hab hkin hw
+  obtain ⟨B, hB, hbound⟩ := hobt
   have hp : ∀ r ≥ 0, K.kin r = r ^ (0 : ℝ) := by simpa only [Real.rpow_zero] using hkin
-  obtain ⟨A, hA⟩ := exists_weakCollision_schwartz_trilinear h hs₀.le hs (by norm_num) hp
+  have hobt := exists_weakCollision_schwartz_trilinear h hs₀.le hs (by norm_num) hp
+  obtain ⟨A, hA⟩ := hobt
   let u := 2 * s + max (-w₁) 0 + max (-w₂) 0
   have hnorm (g h f : S) :
       ‖A g h f‖ ≤ B.toReal * ‖weightedSchwartzToLp u 1 g‖ * ‖jH a w₁ h‖ * ‖jH b w₂ f‖ := by
@@ -146,15 +149,15 @@ theorem HasAngularTailBound.exists_weakCollision_maxwell_extension
         (ENNReal.mul_ne_top (by simp) (by simp))) hh
     simpa only [ENNReal.toReal_mul, toReal_enorm, mul_assoc,
       WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ] using hh'
-  obtain ⟨Q, hQ, he⟩ := exists_extend_trilinear_of_bound A
+  have hobt := exists_extend_trilinear_of_bound A
     (weightedSchwartzToLp u 1) (jH a w₁) (jH b w₂)
     (denseRange_weightedSchwartzToLp u 1 (by norm_num))
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ a w₁)
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ b w₂)
     ENNReal.toReal_nonneg hnorm
+  obtain ⟨Q, hQ, he⟩ := hobt
   exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g h f => (he g h f).trans (hA g h f)⟩
 
-set_option maxHeartbeats 3000000 in
 /-- The zero-weight case of AMUXY (2011), Proposition 2.9, on the full Sobolev
 spaces. The second input has order `s + m` all the way down to `m = s - 1`. -/
 theorem HasAngularTailBound.exists_weakCollision_soft_unweighted_extension
@@ -171,12 +174,16 @@ theorem HasAngularTailBound.exists_weakCollision_soft_unweighted_extension
         ∀ g h f : S,
           Q (weightedSchwartzToIntersection 0 0 g) (jH (s + m) 0 h) (jH (s - m) 0 f) =
             weakCollision K g h (cS f) := by
-  obtain ⟨ρ, hρ⟩ := CZLaplacianSchwartz.exists_isProfile
-  obtain ⟨χ, hχ⟩ := Besov.Cutoff.exists_radial (V := Vel 3) hρ
-  obtain ⟨B, hB, hbound⟩ := h.exists_enorm_weakCollision_soft_unweighted_le
+  have hobt := CZLaplacianSchwartz.exists_isProfile
+  obtain ⟨ρ, hρ⟩ := hobt
+  have hobt := Besov.Cutoff.exists_radial (V := Vel 3) hρ
+  obtain ⟨χ, hχ⟩ := hobt
+  have hobt := h.exists_enorm_weakCollision_soft_unweighted_le
     hfwd hs₀ hs hγ hβ₀ (by linarith) hkin (a := s + m) (b := s - m)
     (by linarith) (by ring) (by linarith) χ hχ hρ
-  obtain ⟨A, hA⟩ := exists_weakCollision_schwartz_trilinear h hs₀.le hs hγ hkin
+  obtain ⟨B, hB, hbound⟩ := hobt
+  have hobt := exists_weakCollision_schwartz_trilinear h hs₀.le hs hγ hkin
+  obtain ⟨A, hA⟩ := hobt
   have hnorm (g H T : S) :
       ‖A g H T‖ ≤ B.toReal * ‖weightedSchwartzToIntersection 0 0 g‖ *
         ‖jH (s + m) 0 H‖ * ‖jH (s - m) 0 T‖ := by
@@ -185,7 +192,10 @@ theorem HasAngularTailBound.exists_weakCollision_soft_unweighted_extension
     simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, Complex.ofReal_re] at hh
     have he (p : ℝ≥0∞) :
         eLpNorm (cS g) p volume = eLpNorm (fun v => bracket v ^ (0 : ℝ) * g v) p volume := by
-      refine eLpNorm_congr_norm_ae (ae_of_all volume fun v => ?_)
+      have hcont : Continuous (fun v => bracket v ^ (0 : ℝ) * g v) :=
+        (continuous_bracket_rpow 0).mul g.continuous
+      refine eLpNorm_congr_norm_ae (cS g).continuous.aestronglyMeasurable
+        hcont.aestronglyMeasurable (ae_of_all volume fun v => ?_)
       change ‖cS g v‖ = ‖bracket v ^ (0 : ℝ) * g v‖
       rw [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, Complex.norm_real,
         Real.rpow_zero, one_mul]
@@ -198,15 +208,15 @@ theorem HasAngularTailBound.exists_weakCollision_soft_unweighted_extension
     simpa only [ENNReal.toReal_mul, toReal_enorm, ENNReal.toReal_add hp₁ hp₂, mul_assoc,
       WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ,
       WeightedBesselPotentialSpace.norm_ofSchwartz_of_eq_zero rfl] using hh'
-  obtain ⟨Q, hQ, he⟩ := exists_extend_trilinear_of_bound A
+  have hobt := exists_extend_trilinear_of_bound A
     (weightedSchwartzToIntersection 0 0) (jH (s + m) 0) (jH (s - m) 0)
     (denseRange_weightedSchwartzToIntersection 0 0)
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ (s + m) 0)
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ (s - m) 0)
     ENNReal.toReal_nonneg hnorm
+  obtain ⟨Q, hQ, he⟩ := hobt
   exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g H T => (he g H T).trans (hA g H T)⟩
 
-set_option maxHeartbeats 1200000 in
 /-- Weighted soft-potential collision operator on the full real Sobolev spaces.
 The bound uses the exact orders `s + m` and `s - m` at both endpoints. -/
 theorem HasAngularTailBound.exists_weakCollision_soft_weighted_extension
@@ -226,9 +236,11 @@ theorem HasAngularTailBound.exists_weakCollision_soft_weighted_extension
             weakCollision K g h (cS f) := by
   dsimp only
   let w := max ℓ 0
-  obtain ⟨B, hB, hbound⟩ :=
+  have hobt :=
     h.exists_enorm_weakCollision_soft_weighted_le (ℓ := ℓ) hfwd hs₀ hs hγ hβ₀ hβ hm₀ hm₁ hkin
-  obtain ⟨A, hA⟩ := exists_weakCollision_schwartz_trilinear h hs₀.le hs hγ hkin
+  obtain ⟨B, hB, hbound⟩ := hobt
+  have hobt := exists_weakCollision_schwartz_trilinear h hs₀.le hs hγ hkin
+  obtain ⟨A, hA⟩ := hobt
   have hnorm (g H T : S) :
       ‖A g H T‖ ≤ B.toReal * ‖weightedSchwartzToIntersection w 0 g‖ *
         ‖jH (s + m) w H‖ * ‖jH (s - m) (-ℓ) T‖ := by
@@ -244,12 +256,13 @@ theorem HasAngularTailBound.exists_weakCollision_soft_weighted_extension
     simpa only [ENNReal.toReal_mul, toReal_enorm, ENNReal.toReal_add hp₁ hp₂,
       Real.rpow_zero, one_mul, mul_assoc, WeightedBesselPotentialSpace.norm_ofRealSchwartzₗ]
       using hh'
-  obtain ⟨Q, hQ, he⟩ := exists_extend_trilinear_of_bound A
+  have hobt := exists_extend_trilinear_of_bound A
     (weightedSchwartzToIntersection w 0) (jH (s + m) w) (jH (s - m) (-ℓ))
     (denseRange_weightedSchwartzToIntersection w 0)
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ (s + m) w)
     (WeightedBesselPotentialSpace.denseRange_ofRealSchwartzₗ (s - m) (-ℓ))
     ENNReal.toReal_nonneg hnorm
+  obtain ⟨Q, hQ, he⟩ := hobt
   exact ⟨B.toReal, ENNReal.toReal_nonneg, Q, hQ, fun g H T => (he g H T).trans (hA g H T)⟩
 
 end KineticTheory.Boltzmann.NonCutoff

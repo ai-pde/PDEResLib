@@ -187,7 +187,6 @@ theorem IsGalerkinSolution.eq_add_integral {hs : (Fintype.card d : ℝ) / 2 + 1 
   show _ = proj N (u₀ : VectorField d s) + (_ - proj N (u₀ : VectorField d s))
   abel
 
-set_option maxHeartbeats 800000 in
 /-- **Error estimate** for the Fourier–Galerkin scheme: for a.e. `t ∈ (0,T]`,
 `‖u(t) − u_N(t)‖²_{L²} ≤ (‖(I − P_N)u₀‖²_{L²} + A² T)(1 + K T e^{KT})` with `K = 2 C_L R + 1` and
 `A = (1 + N²)^{−(s−1)/2} C_T R²`, provided `‖u‖_{Hˢ}, ‖u_N‖_{Hˢ} ≤ R`. -/
@@ -250,7 +249,7 @@ theorem ae_norm_sq_err_le (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (
   have huNm : AEStronglyMeasurable uN (volume.restrict (Ioc 0 T)) :=
     (hcont.aestronglyMeasurable measurableSet_Icc).mono_measure hμ
   have hEfm : AEStronglyMeasurable Ef (volume.restrict (Ioc 0 T)) :=
-    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu.1.1).sub
+    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu.1.aestronglyMeasurable).sub
       ((GalSpace.toSol N).continuous.comp_aestronglyMeasurable huNm)
   have hwm : AEStronglyMeasurable e (volume.restrict (Ioc 0 T)) :=
     continuous_subtype_val.comp_aestronglyMeasurable hEfm

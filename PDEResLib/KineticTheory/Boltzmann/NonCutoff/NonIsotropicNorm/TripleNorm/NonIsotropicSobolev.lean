@@ -40,8 +40,8 @@ theorem HasAngularTailBound.exists_enorm_sq_ofSchwartz_le_nonIsotropicEnergy
     (hlow : ∀ θ ∈ Ioc 0 a, c * θ ^ (-1 - 2 * s) ≤
       Real.sin θ ^ (d - 2) * K.ang (Real.cos θ)) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel d, ℝ),
-      ‖(BesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) :
-          BesselPotentialSpace (Vel d) ℂ s 2)‖ₑ ^ 2 ≤ D * nonIsotropicEnergy K g := by
+      ‖(PDEResLib.BesselPotentialSpace.ofSchwartz (g.postcompCLM Complex.ofRealCLM) :
+          PDEResLib.BesselPotentialSpace (Vel d) ℂ s 2)‖ₑ ^ 2 ≤ D * nonIsotropicEnergy K g := by
   haveI : NeZero d := ⟨by omega⟩
   obtain ⟨D, hD, hFourier⟩ :=
     h.exists_lintegral_fourier_le_collisionDifferenceEnergy_add_sq hd hs₀ hs hfwd hk ha haπ hc hlow
@@ -49,7 +49,11 @@ theorem HasAngularTailBound.exists_enorm_sq_ofSchwartz_le_nonIsotropicEnergy
   obtain ⟨B, hB, hweight⟩ := exists_lintegral_weighted_sq_le_nonIsotropicEnergy
     h.measurable_ang hd hs₀.le ha (haπ.trans (by linarith [Real.pi_pos])) hc hlow hkin
   let A := ENNReal.ofReal ((2 : ℝ) ^ s)
-  refine ⟨A * (B + D * (1 + B)), by unfold A; finiteness, fun g => ?_⟩
+  have hfinite : A * (B + D * (1 + B)) ≠ ⊤ :=
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+      (ENNReal.add_ne_top.mpr ⟨hB, ENNReal.mul_ne_top hD
+        (ENNReal.add_ne_top.mpr ⟨ENNReal.one_ne_top, hB⟩)⟩)
+  refine ⟨A * (B + D * (1 + B)), hfinite, fun g => ?_⟩
   let G := g.postcompCLM Complex.ofRealCLM
   let U (ξ : Vel d) := ‖(𝓕 G : 𝓢(Vel d, ℂ)) ξ‖ₑ ^ 2
   let W (ξ : Vel d) := ENNReal.ofReal (‖ξ‖ ^ (2 * s))
@@ -93,7 +97,7 @@ theorem HasAngularTailBound.exists_enorm_sq_ofSchwartz_le_nonIsotropicEnergy
       exact le_add_right le_rfl
     rw [mul_assoc, add_mul, one_mul]
     exact mul_le_mul_right (add_le_add hJ hL) D
-  rw [BesselPotentialSpace.enorm_sq_ofSchwartz]
+  rw [PDEResLib.BesselPotentialSpace.enorm_sq_ofSchwartz]
   change (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * U ξ) ≤ _
   have hb (ξ : Vel d) :
       ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * U ξ ≤ A * (U ξ + W ξ * U ξ) := by
@@ -194,7 +198,6 @@ namespace NonCutoff
 
 variable {d : ℕ}
 
-set_option maxHeartbeats 500000 in
 /-- Multiplication by a positive Maxwellian power maps any polynomially
 weighted L² input into both L¹ and L². -/
 theorem exists_eLpNorm_maxwellianPower_mul_le (ρ : ℝ) (hρ : 0 < ρ) (ℓ : ℝ) :
@@ -205,8 +208,8 @@ theorem exists_eLpNorm_maxwellianPower_mul_le (ρ : ℝ) (hρ : 0 < ρ) (ℓ : �
         D * eLpNorm (fun v => bracket v ^ ℓ * g v) 2 volume := by
   let G := stdMaxwellianPowerSchwartz d ρ hρ
   let χ := SchwartzMap.smulLeftCLM ℂ (fun v : Vel d => ((bracket v ^ (-ℓ) : ℝ) : ℂ)) G
-  have hχ₂ : eLpNorm χ 2 volume ≠ ⊤ := (χ.memLp 2 volume).2.ne
-  have hχt : eLpNorm χ ⊤ volume ≠ ⊤ := (χ.memLp ⊤ volume).2.ne
+  have hχ₂ : eLpNorm χ 2 volume ≠ ⊤ := (χ.memLp 2 volume).eLpNorm_ne_top
+  have hχt : eLpNorm χ ⊤ volume ≠ ⊤ := (χ.memLp ⊤ volume).eLpNorm_ne_top
   refine ⟨eLpNorm χ 2 volume + eLpNorm χ ⊤ volume, ENNReal.add_ne_top.mpr ⟨hχ₂, hχt⟩,
     fun g => ?_⟩
   let w (v : Vel d) := bracket v ^ ℓ * g v
@@ -214,7 +217,8 @@ theorem exists_eLpNorm_maxwellianPower_mul_le (ρ : ℝ) (hρ : 0 < ρ) (ℓ : �
   have hw : Continuous w := (continuous_bracket_rpow _).mul g.continuous
   have hU : Continuous U := Complex.continuous_ofReal.comp hw
   have hnorm : eLpNorm U 2 volume = eLpNorm w 2 volume :=
-    eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun v => Complex.norm_real (w v))
+    eLpNorm_congr_norm_ae hU.aestronglyMeasurable hw.aestronglyMeasurable
+      (ae_of_all _ fun v => Complex.norm_real (w v))
   let F := SchwartzMap.smulLeftCLM ℂ (G : Vel d → ℂ) (g.postcompCLM Complex.ofRealCLM)
   have hF : (F : Vel d → ℂ) = fun v => χ v • U v := by
     funext v
@@ -222,7 +226,7 @@ theorem exists_eLpNorm_maxwellianPower_mul_le (ρ : ℝ) (hρ : 0 < ρ) (ℓ : �
     rw [SchwartzMap.smulLeftCLM_apply_apply G.hasTemperateGrowth]
     have hχ (v : Vel d) : χ v = (bracket v ^ (-ℓ) : ℝ) * G v := by
       simpa only [smul_eq_mul] using SchwartzMap.smulLeftCLM_apply_apply
-        (BesselPotentialSpace.hasTemperateGrowth_bracket_rpow (-ℓ)) G v
+        (PDEResLib.BesselPotentialSpace.hasTemperateGrowth_bracket_rpow (-ℓ)) G v
     rw [hχ]
     change G v * (g v : ℂ) = ((bracket v ^ (-ℓ) : ℝ) : ℂ) * G v * (w v : ℂ)
     rw [show (w v : ℂ) = (bracket v ^ ℓ : ℝ) * (g v : ℂ) from Complex.ofReal_mul _ _]
@@ -236,9 +240,9 @@ theorem exists_eLpNorm_maxwellianPower_mul_le (ρ : ℝ) (hρ : 0 < ρ) (ℓ : �
   rw [hF, add_mul, ← hnorm]
   have hfirst := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1)
     (μ := volume) (φ := (χ : Vel d → ℂ)) (f := U)
-      hU.aestronglyMeasurable χ.continuous.aestronglyMeasurable
+      χ.continuous.aestronglyMeasurable hU.aestronglyMeasurable
   have hsecond := eLpNorm_smul_le_eLpNorm_top_mul_eLpNorm
-    (μ := volume) (f := U) 2 hU.aestronglyMeasurable (χ : Vel d → ℂ)
+    (μ := volume) (φ := (χ : Vel d → ℂ)) (f := U) 2 χ.continuous.aestronglyMeasurable
   exact add_le_add hfirst hsecond
 
 /-- Gaussian localization turns the weighted non-isotropic control into
@@ -253,9 +257,9 @@ theorem exists_enorm_sq_ofSchwartz_maxwellianPower_le_nonIsotropicEnergy
     (hasymp : Tendsto (fun θ : ℝ => θ ^ (2 + 2 * s) * K.ang (Real.cos θ))
       (𝓝[>] 0) (𝓝 b₀)) (ρ : ℝ) (hρ : 0 < ρ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ g : 𝓢(Vel 3, ℝ),
-      ‖(BesselPotentialSpace.ofSchwartz (SchwartzMap.smulLeftCLM ℂ
+      ‖(PDEResLib.BesselPotentialSpace.ofSchwartz (SchwartzMap.smulLeftCLM ℂ
           (stdMaxwellianPowerSchwartz 3 ρ hρ : Vel 3 → ℂ)
-            (g.postcompCLM Complex.ofRealCLM)) : BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ ^ 2 ≤
+            (g.postcompCLM Complex.ofRealCLM)) : PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ ^ 2 ≤
       D * nonIsotropicEnergy K g := by
   let R := K.regularizedPower 0
   have hkR (r : ℝ) : R.kin r = 1 := by simp [R, CollisionKernel.regularizedPower]
@@ -287,7 +291,7 @@ theorem exists_enorm_sq_ofSchwartz_maxwellianPower_le_nonIsotropicEnergy
   have hu (v : Vel 3) : u v = bracket v ^ (γ / 2) * g v :=
     SchwartzMap.smulLeftCLM_apply_apply hw g v
   have hχ (v : Vel 3) : χ v = (bracket v ^ (-γ / 2) : ℝ) * G v :=
-    SchwartzMap.smulLeftCLM_apply_apply (BesselPotentialSpace.hasTemperateGrowth_bracket_rpow _) G v
+    SchwartzMap.smulLeftCLM_apply_apply (PDEResLib.BesselPotentialSpace.hasTemperateGrowth_bracket_rpow _) G v
   have he : SchwartzMap.smulLeftCLM ℂ (χ : Vel 3 → ℂ) U =
       SchwartzMap.smulLeftCLM ℂ (G : Vel 3 → ℂ) (g.postcompCLM Complex.ofRealCLM) := by
     ext v
@@ -302,13 +306,13 @@ theorem exists_enorm_sq_ofSchwartz_maxwellianPower_le_nonIsotropicEnergy
       _ = G v * (((bracket v ^ (-γ / 2) : ℝ) : ℂ) * (bracket v ^ (γ / 2) : ℝ)) *
           (g v : ℂ) := by ring
       _ = _ := by rw [hcancel, mul_one]
-  have hmul := BesselPotentialSpace.norm_ofSchwartz_smulLeftCLM_le (s := s) χ U
+  have hmul := PDEResLib.BesselPotentialSpace.norm_ofSchwartz_smulLeftCLM_le (s := s) χ U
   rw [he] at hmul
-  have hd : ‖(BesselPotentialSpace.ofSchwartz (SchwartzMap.smulLeftCLM ℂ
+  have hd : ‖(PDEResLib.BesselPotentialSpace.ofSchwartz (SchwartzMap.smulLeftCLM ℂ
         (G : Vel 3 → ℂ) (g.postcompCLM Complex.ofRealCLM)) :
-          BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ ≤
-      ENNReal.ofReal L * ‖(BesselPotentialSpace.ofSchwartz U :
-        BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ := by
+          PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ ≤
+      ENNReal.ofReal L * ‖(PDEResLib.BesselPotentialSpace.ofSchwartz U :
+        PDEResLib.BesselPotentialSpace (Vel 3) ℂ s 2)‖ₑ := by
     rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul hL]
     exact ENNReal.ofReal_le_ofReal hmul
   have hU : nonIsotropicEnergy R u ≤ P * nonIsotropicEnergy K g := by
@@ -348,7 +352,7 @@ theorem exists_nonIsotropicEnergy_regularizedZero_mul_maxwellianPower_le
   have hq (v : Vel 3) : q v = bracket v ^ (-γ / 2) * stdMaxwellian 3 v ^ ρ := by
     unfold q Q
     rw [SchwartzMap.postcompCLM_apply, Complex.reCLM_apply,
-      SchwartzMap.smulLeftCLM_apply_apply (BesselPotentialSpace.hasTemperateGrowth_bracket_rpow _),
+      SchwartzMap.smulLeftCLM_apply_apply (PDEResLib.BesselPotentialSpace.hasTemperateGrowth_bracket_rpow _),
       stdMaxwellianPowerSchwartz_apply, smul_eq_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
   obtain ⟨B, hB, hmult⟩ := hC.exists_nonIsotropicEnergy_mul_schwartz_le
     (by decide) hs.le hs' (by norm_num; linarith) hkin hk ha haπ hc hlo q

@@ -36,9 +36,12 @@ namespace KineticTheory.Landau.Implosion.A2
 open KineticTheory.Implosion
 open KineticTheory.Landau.Implosion
 open FluidEquations.CompressibleEuler.Implosion (ImplodingProfile R3)
-open FluidEquations.CompressibleEuler.Implosion.LinearStability (St5 embL radialTest XC ofRad
+open FluidEquations.CompressibleEuler.Implosion.LinearStability (St5 embL radialTest XPar XC ofRad
   ofRadL preOpX LERad Phi1Weight macro_linear_stability exists_c0Semigroup_LE lamEta
   denseRange_ofRad wNormSq)
+
+local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
+  IsBoundedSMul.continuousSMul
 
 /-! ### Auxiliary bounds -/
 
@@ -173,7 +176,6 @@ theorem Ufn_sub {L N : ℕ} {O : Fin L → ℝ → R3 → St5} {Oh : Fin N → �
 variable (P : ImplodingProfile) {γ : ℝ} (hadm : Admissible γ P.r) (hc : LandauCoercive γ)
   (ht : LandauTrilinear γ)
 
-set_option maxHeartbeats 600000 in
 /-- **The map `A₂`**: all six conjuncts of `exists_bridgeA2` (in its order); `A2_uniform` is the
 fourth, `A2_sub` the last. -/
 theorem exists_A2_full : ∃ A2 : (ℝ → MacroField) → ℝ → MacroField,

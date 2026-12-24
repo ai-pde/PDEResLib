@@ -64,8 +64,10 @@ variable {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight} {P : Para
 
 /-- If `3 ≤ 2 * P.k` and `0 < δ`, then `it.Winf jb s` is smooth. -/
 theorem FPIter.contDiff_Winf_slice (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)
-    (hδ : 0 < δ) (jb : it.JetBounds) (s : ℝ) : ContDiff ℝ ∞ (it.Winf jb s) :=
-  (it.contDiff_Winf hk hδ jb).comp (contDiff_const.prodMk contDiff_id)
+    (hδ : 0 < δ) (jb : it.JetBounds) (s : ℝ) : ContDiff ℝ ∞ (it.Winf jb s) := by
+  have hs : ContDiff ℝ ∞ (fun X : Vel 3 => (s, X)) := contDiff_const.prodMk contDiff_id
+  change ContDiff ℝ ∞ ((jointW (it.Winf jb)) ∘ (fun X : Vel 3 => (s, X)))
+  exact (it.contDiff_Winf hk hδ jb).comp hs
 
 /-- If `3 ≤ 2 * P.k` and `0 < δ`, then `iterDtW j (it.Winf jb) s` is smooth. -/
 theorem FPIter.contDiff_iterDtW_Winf (it : H.FPIter δ hR W1in Fmin Cb θ) (hk : 3 ≤ 2 * P.k)

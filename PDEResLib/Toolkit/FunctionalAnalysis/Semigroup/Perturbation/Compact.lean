@@ -58,7 +58,7 @@ theorem isCompactOperator_sub_of_compact (T S : C0Semigroup ℂ X) (K : X →L[�
       (T.continuousOn_uncurry.mono (prod_mono Icc_subset_Ici_self (subset_univ _)))
   set C : Set X := closure (convexHull ℝ L) with hC
   have hCc : IsCompact C :=
-    ((totallyBounded_convexHull X hLc.totallyBounded).closure).isCompact_of_isClosed
+    ((totallyBounded_convexHull.mpr hLc.totallyBounded).closure).isCompact_of_isClosed
       isClosed_closure
   have hCconv : Convex ℝ C := (convex_convexHull ℝ L).closure
   -- the image of the unit ball lies in `t • C`
@@ -68,9 +68,15 @@ theorem isCompactOperator_sub_of_compact (T S : C0Semigroup ℂ X) (K : X →L[�
   set g : ℝ → X := fun s => T (t - s) (K (S s x)) with hg
   have hgc : ContinuousOn g (Icc 0 t) := by
     have h1 : ContinuousOn (fun s : ℝ => K (S s x)) (Icc 0 t) :=
-      K.continuous.comp_continuousOn ((S.continuousOn_apply x).mono fun s hs => hs.1)
-    exact T.continuousOn_uncurry.comp ((continuousOn_const.sub continuousOn_id).prodMk h1)
-      fun s hs => ⟨show (0 : ℝ) ≤ t - s by linarith [hs.2], mem_univ _⟩
+      K.continuous.comp_continuousOn ((S.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 t ⊆ Ici (0 : ℝ)))
+    let f (s : ℝ) : ℝ × X := (t - s, K (S s x))
+    have hf : ContinuousOn f (Icc 0 t) :=
+      (continuousOn_const.sub continuousOn_id).prodMk h1
+    have hmap : MapsTo f (Icc 0 t) (Ici 0 ×ˢ univ) := by
+      intro s hs
+      exact ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
+    change ContinuousOn ((fun p : ℝ × X => T p.1 p.2) ∘ f) (Icc 0 t)
+    exact T.continuousOn_uncurry.comp hf hmap
   have hgL : ∀ s ∈ Icc (0 : ℝ) t, g s ∈ L := fun s hs =>
     ⟨(t - s, K (S s x)), ⟨⟨by linarith [hs.2], by linarith [hs.1]⟩,
       subset_closure ⟨S s x, mem_closedBall_zero_iff.2 (hSB s hs x hx1), rfl⟩⟩, rfl⟩

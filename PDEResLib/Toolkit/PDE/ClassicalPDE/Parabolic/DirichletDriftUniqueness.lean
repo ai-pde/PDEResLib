@@ -105,9 +105,9 @@ theorem heat_energy_dissipation_dirichlet_drift (b : E) (hΩ : IsOpen Ω) (hb : 
     hK' subset_closure hΩ.measurableSet hb.measure_lt_top
     (f := fun x τ => w x τ ^ 2)
     (f' := fun x τ => 2 * w x τ * (Δ (fun y => w y τ) x - fderiv ℝ (fun y => w y τ) x b))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
-      ((hlap_cont.mono (prod_mono_right hwin)).sub (hdrift_cont.mono (prod_mono_right hwin))))
+    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
+      ((hlap_cont.mono (prod_mono_right hwin)).fun_sub (hdrift_cont.mono (prod_mono_right hwin))))
     (fun x hx τ hτ => by
       have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
       simpa using h)
@@ -121,10 +121,10 @@ theorem heat_energy_dissipation_dirichlet_drift (b : E) (hΩ : IsOpen Ω) (hb : 
         continuousOn_const
     have hint_lap : IntegrableOn (fun x => w x t * Δ (fun y => w y t) x) Ω :=
       integrableOn_of_continuousOn_closure hb hΩO
-        ((hw_slice t ht).continuousOn.mul hlapC)
+        ((hw_slice t ht).continuousOn.fun_mul hlapC)
     have hint_drift : IntegrableOn (fun x => w x t * fderiv ℝ (fun y => w y t) x b) Ω :=
       integrableOn_of_continuousOn_closure hb hΩO
-        ((hw_slice t ht).continuousOn.mul hDcont)
+        ((hw_slice t ht).continuousOn.fun_mul hDcont)
     -- split the integral of 2*w*(Δw - fderiv w b)
     have hsplit : ∫ x in Ω, 2 * w x t * (Δ (fun y => w y t) x -
         fderiv ℝ (fun y => w y t) x b) =

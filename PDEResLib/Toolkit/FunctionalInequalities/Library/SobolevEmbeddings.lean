@@ -95,20 +95,21 @@ theorem gns_test {d : ℕ} {p q : ℝ} (hp : 1 ≤ p) (hpd : p < d) (hq : q = so
   have hfd : eLpNorm (fderiv ℝ φ) (ENNReal.ofReal p) volume ≤
       ∑ i, eLpNorm (fun y => fderiv ℝ φ y (Pi.single i 1)) (ENNReal.ofReal p) volume := by
     calc eLpNorm (fderiv ℝ φ) (ENNReal.ofReal p) volume
-        = eLpNorm (fun y => ‖fderiv ℝ φ y‖) (ENNReal.ofReal p) volume := (eLpNorm_norm _).symm
+        = eLpNorm (fun y => ‖fderiv ℝ φ y‖) (ENNReal.ofReal p) volume :=
+          (eLpNorm_norm _ (measurable_fderiv ℝ φ).aestronglyMeasurable).symm
       _ ≤ eLpNorm (∑ i, fun y => |fderiv ℝ φ y (Pi.single i 1)|) (ENNReal.ofReal p) volume := by
-          refine eLpNorm_mono fun y => ?_
+          refine eLpNorm_mono (measurable_fderiv ℝ φ).norm.aestronglyMeasurable fun y => ?_
           rw [Finset.sum_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_norm,
             abs_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)]
           exact hop _
       _ ≤ ∑ i, eLpNorm (fun y => |fderiv ℝ φ y (Pi.single i 1)|) (ENNReal.ofReal p) volume :=
-          eLpNorm_sum_le (fun i _ => (hcont i).abs.aestronglyMeasurable) hp1'
+          eLpNorm_sum_le hp1'
       _ = ∑ i, eLpNorm (fun y => fderiv ℝ φ y (Pi.single i 1)) (ENNReal.ofReal p) volume := by
           refine Finset.sum_congr rfl fun i _ => ?_
           have : (fun y => |fderiv ℝ φ y (Pi.single i 1)|)
               = fun y => ‖fderiv ℝ φ y (Pi.single i 1)‖ := by
             funext y; simp [Real.norm_eq_abs]
-          rw [this, eLpNorm_norm]
+          rw [this, eLpNorm_norm _ (hcont i).aestronglyMeasurable]
   have hKle : (K : ℝ≥0∞) ≤ ENNReal.ofReal ((K : ℝ) + 1) := by
     rw [← ENNReal.ofReal_coe_nnreal]
     exact ENNReal.ofReal_le_ofReal (by linarith)
@@ -151,13 +152,13 @@ theorem eLpNorm_le_of_mem_closure_baseSet {d : ℕ+} {U : Set (Fin d → ℝ)} {
     have hup : ∀ j, eLpNorm (F j) p (μU d U) ≤
         eLpNorm (fun x => F j x - G x) p (μU d U) + eLpNorm G p (μU d U) := by
       intro j
-      have := eLpNorm_add_le ((hF j).sub hG) hG hp1
+      have := eLpNorm_add_le (μ := μU d U) (f := F j - G) (g := G) hp1
       rwa [sub_add_cancel] at this
     have hlow : ∀ j, eLpNorm G p (μU d U) - eLpNorm (fun x => F j x - G x) p (μU d U) ≤
         eLpNorm (F j) p (μU d U) := by
       intro j
       rw [tsub_le_iff_right]
-      have := eLpNorm_add_le (hF j) (hG.sub (hF j)) hp1
+      have := eLpNorm_add_le (μ := μU d U) (f := F j) (g := G - F j) hp1
       rw [add_sub_cancel, eLpNorm_sub_comm] at this
       exact this
     have h1 : Tendsto (fun j => eLpNorm G p (μU d U) - eLpNorm (fun x => F j x - G x) p (μU d U))
@@ -179,16 +180,16 @@ theorem eLpNorm_le_of_mem_closure_baseSet {d : ℕ+} {U : Set (Fin d → ℝ)} {
       (fun j => eLpNorm (WkpU.weakDeriv (f j) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) p (μU d U))
       atTop (𝓝 (eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) p
         (μU d U))) := fun i =>
-    hconv (fun j => (WkpU.weakDeriv_memLp (f j) 1 le_rfl _).1)
-      (WkpU.weakDeriv_memLp u 1 le_rfl _).1 (WkpU.weakDeriv_memLp u 1 le_rfl _).eLpNorm_ne_top
+    hconv (fun j => (WkpU.weakDeriv_memLp (f j) 1 le_rfl _).aestronglyMeasurable)
+      (WkpU.weakDeriv_memLp u 1 le_rfl _).aestronglyMeasurable (WkpU.weakDeriv_memLp u 1 le_rfl _).eLpNorm_ne_top
       (Sobolev.tendsto_eLpNorm_weakDeriv_sub_of_tendsto hflim i)
   have hmeas : ∀ j, AEStronglyMeasurable (φ j) (μU d U) :=
     fun j => (hφ j).2.2.continuous.aestronglyMeasurable
   have hTIM : TendstoInMeasure (μU d U) φ atTop (u : (Fin d → ℝ) → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 hmeas (WkpU.aestronglyMeasurable u) hLp
+    tendstoInMeasure_of_tendsto_eLpNorm hp0 hLp
   obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
   have hlim := Lp.eLpNorm_lim_le_liminf_eLpNorm (p := q) (fun j => hmeas (ns j))
-    (u : (Fin d → ℝ) → ℝ) hae
+    (u : (Fin d → ℝ) → ℝ) (aestronglyMeasurable_of_tendsto_ae atTop (fun j => hmeas (ns j)) hae) hae
   refine hlim.trans ?_
   have hsum : Tendsto (fun j => ENNReal.ofReal C * ∑ i,
       eLpNorm (WkpU.weakDeriv (f (ns j)) 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) p (μU d U))
@@ -238,7 +239,10 @@ theorem exists_eLpNorm_le_sum_weakDeriv_of_mem_WkpU0 {d : ℕ+} {p : ℝ≥0∞}
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [eLpNorm_congr_ae (Sobolev.weakDeriv_testElem_ae p hφ i)]
         unfold μU
-        refine (eLpNorm_restrict_eq_of_support_subset ?_).symm
+        have hm : AEStronglyMeasurable (fun x => fderiv ℝ φ x (Pi.single i 1))
+            (volume : Measure (Fin d → ℝ)) :=
+          (hφ.2.2.continuous_fderiv (by simp)).clm_apply continuous_const |>.aestronglyMeasurable
+        refine (eLpNorm_restrict_eq_of_support_subset hm ?_).symm
         exact (subset_tsupport _).trans ((tsupport_fderiv_apply_subset ℝ _).trans hφ.2.1)
 
 /-- [tbnode: ref:b97d3ed5841e09e9e60cddb0] **Hölder's inequality for the integral of a product**:
@@ -253,9 +257,11 @@ theorem abs_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α} 
   simp_rw [ofReal_norm] at h1
   rw [Real.norm_eq_abs] at h1
   refine h1.trans ?_
-  rw [← eLpNorm_one_eq_lintegral_enorm, ← ENNReal.toReal_mul]
+  have hm : AEStronglyMeasurable (fun x => f x * g x) μ :=
+    hf.aestronglyMeasurable.mul hg.aestronglyMeasurable
+  rw [← eLpNorm_one_eq_lintegral_eNorm hm, ← ENNReal.toReal_mul]
   refine ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) ?_
-  have h := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hg.1 hf.1
+  have h := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hf.aestronglyMeasurable hg.aestronglyMeasurable
   exact h
 
 end Inequalities
@@ -342,8 +348,7 @@ theorem exists_continuous_representative_of_test_approx {d : ℕ+} {p : ℝ≥0�
     filter_upwards [hfφ j] with x hx
     simp only [hx]
   have hTIM : TendstoInMeasure (μU d Set.univ) φ atTop (u : (Fin d → ℝ) → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0
-      (fun j => (hφ j).2.2.continuous.aestronglyMeasurable) (WkpU.aestronglyMeasurable u) hLp
+    tendstoInMeasure_of_tendsto_eLpNorm hp0 hLp
   obtain ⟨ns, hns, hae⟩ := hTIM.exists_seq_tendsto_ae
   have hae' : ũ =ᵐ[μU d Set.univ] (u : (Fin d → ℝ) → ℝ) := by
     filter_upwards [hae] with x hx

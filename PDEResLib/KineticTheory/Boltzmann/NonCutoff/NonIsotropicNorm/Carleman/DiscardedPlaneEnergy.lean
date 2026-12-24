@@ -131,7 +131,6 @@ private theorem lintegral_plane_rpow_shift_le {α β s ρ k t : ℝ}
   simpa only [one_mul, Real.one_rpow, ENNReal.ofReal_one, mul_one] using
     lintegral_plane_rpow_shift_le_atRadius (L₀ := 1) zero_le_one hk ht₀ v e g hplane
 
-set_option maxHeartbeats 500000 in
 /-- The part discarded from the plane integral at a fixed radius is bounded by a weighted velocity
 square integral of exponent $α+β-k-1$. -/
 private theorem lintegral_discardedPlane_le_on_atRadius
@@ -216,7 +215,6 @@ private theorem lintegral_discardedPlane_le_on_atRadius
       lintegral_prod _ ht₁.aemeasurable]
     exact (mul_le_mul_right (hdiff g hg) P).trans_eq (mul_assoc P (D * A) _).symm
 
-set_option maxHeartbeats 500000 in
 /-- Integrating the discarded plane contribution gives a bound by the weighted velocity square
 integral of exponent $α+β-k-1$. -/
 private theorem lintegral_discardedPlane_le_on

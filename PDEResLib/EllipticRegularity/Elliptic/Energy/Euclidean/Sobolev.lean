@@ -37,8 +37,8 @@ variable {d : ℕ+}
 /-- `‖f‖_p^p = ∫ f^p` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_ofReal_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ} (hp : 0 < p)
     {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
-    eLpNorm f (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top,
+    eLpNormWithoutMeasurability f (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ := by
+  rw [eLpNormWithoutMeasurability_eq_lintegral (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul, one_div_mul_cancel hp.ne', ENNReal.rpow_one]
   refine lintegral_congr fun x => ?_
   rw [Real.enorm_eq_ofReal (hf x), ENNReal.ofReal_rpow_of_nonneg (hf x) hp.le]
@@ -46,7 +46,7 @@ theorem eLpNorm_ofReal_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} 
 /-- `‖f‖_p = (∫ f^p)^{1/p}` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_eq_lintegral_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ}
     (hp : 0 < p) {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
-    eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ) ^ (1 / p) := by
+    eLpNormWithoutMeasurability f (ENNReal.ofReal p) μ = (∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ) ^ (1 / p) := by
   rw [← eLpNorm_ofReal_rpow hp hf, ← ENNReal.rpow_mul, mul_one_div_cancel hp.ne',
     ENNReal.rpow_one]
 
@@ -94,11 +94,15 @@ theorem exists_eLpNorm_smoothMul_le {p : ℝ} (hp : 1 ≤ p) :
           eLpNorm (weakFDeriv volume Ω fun x => ζ x * v x) (ENNReal.ofReal p)
             (volume.restrict Ω) := by
         have h := hS Ω hΩ _ hw0 A hvA
-        rwa [finrank_euclideanSpace_fin, ← eLpNorm_weakFDeriv] at h
+        have hm := (hw0.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+        have hDm := (hw0.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+        rwa [finrank_euclideanSpace_fin, ← eLpNormWithoutMeasurability_eq hm, ← eLpNorm_weakFDeriv,
+          eLpNormWithoutMeasurability_eq hDm] at h
     _ ≤ S * volume A ^ (1 / ((d : ℕ) : ℝ)) *
           (ENNReal.ofReal s * eLpNorm (A.indicator G) (ENNReal.ofReal p) (volume.restrict Ω)) := by
         gcongr
-        exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hgrad _
+        exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+          (hw0.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable hgrad _
     _ ≤ ENNReal.ofReal ((S + 1) * s) * volume A ^ (1 / ((d : ℕ) : ℝ)) *
           eLpNorm (A.indicator G) (ENNReal.ofReal p) (volume.restrict Ω) := by
         rw [ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_coe_nnreal]
@@ -211,7 +215,8 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
       have : ¬ k < v x := fun h' => hxA ⟨hxB, h'⟩
       rw [Set.indicator_of_notMem (show x ∉ {x | k < v x} from this)]
       simp [f, max_eq_right (by linarith : v x - k ≤ 0)]
-  have hmain := hSob hBt hT hζ hζc hζB hwA hDG
+  have hmain := hSob (Ω := Bo) (v := f) (ζ := ζ) (A := A) (G := G) hBt hT hζ hζc hζB hwA
+    hDG
   -- (i) `‖(v − k)₊‖_{L^p(B_ρ)} ≤ ‖ζ (v − k)₊‖_{L^p(B_r)}`
   have h1 : eLpNorm f (ENNReal.ofReal p) (volume.restrict (ball x₀ ρ)) ≤
       eLpNorm (fun x => ζ x * f x) (ENNReal.ofReal p) (volume.restrict B) := by
@@ -231,14 +236,12 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
   have hG' : eLpNorm (A.indicator G) (ENNReal.ofReal p) (volume.restrict B) ≤
       eLpNorm (fun y => ‖weakFDeriv volume Bo v y‖) (ENNReal.ofReal p) (volume.restrict A) +
         ENNReal.ofReal c * eLpNorm f (ENNReal.ofReal p) (volume.restrict B) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hA, hμA]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hA.nullMeasurableSet, hμA]
     have hcf : eLpNorm (fun y => c * f y) (ENNReal.ofReal p) (volume.restrict A) =
         ENNReal.ofReal c * eLpNorm f (ENNReal.ofReal p) (volume.restrict A) := by
       rw [← Real.enorm_eq_ofReal hc0, ← eLpNorm_const_smul]; rfl
-    have hAB : volume.restrict A ≤ volume.restrict B :=
-      Measure.restrict_mono Set.inter_subset_left le_rfl
-    refine (eLpNorm_add_le (hDvm.mono_measure hAB)
-      (hfm.aestronglyMeasurable.const_mul c) hp1).trans (add_le_add le_rfl ?_)
+    refine (eLpNorm_add_le (f := fun y => ‖weakFDeriv volume Bo v y‖)
+      (g := fun y => c * f y) (μ := volume.restrict A) hp1).trans (add_le_add le_rfl ?_)
     rw [hcf]
     exact mul_le_mul' le_rfl
       (eLpNorm_mono_measure f (Measure.restrict_mono Set.inter_subset_left le_rfl))
@@ -290,18 +293,21 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
   have hI : ∀ {W : Set (EuclideanSpace ℝ (Fin d))}, W ⊆ B →
       eLpNorm f (ENNReal.ofReal p) (volume.restrict W) =
         (∫⁻ y in W, ENNReal.ofReal (max (u y - k) 0 ^ p)) ^ (1 / p) := fun hW => by
-    rw [eLpNorm_eq_lintegral_rpow hp0 hf0]
+    rw [← eLpNormWithoutMeasurability_eq hfm.aestronglyMeasurable, eLpNorm_eq_lintegral_rpow hp0 hf0]
     congr 1
     refine lintegral_congr_ae ((hvu' hW).mono fun y hy => ?_)
     simp only [hf, hy.1]
   have hAeq : (A : Set (EuclideanSpace ℝ (Fin d))) =ᵐ[volume]
       (B ∩ {y | k < u y} : Set (EuclideanSpace ℝ (Fin d))) := by
     filter_upwards [(ae_restrict_iff' hBm).1 hvu] with y hy
-    change (y ∈ B ∧ k < v y) = (y ∈ B ∧ k < u y)
-    exact propext ⟨fun h => ⟨h.1, hy h.1 ▸ h.2⟩, fun h => ⟨h.1, (hy h.1).symm ▸ h.2⟩⟩
+    change (y ∈ B ∧ k < v y) ↔ (y ∈ B ∧ k < u y)
+    exact ⟨fun h => ⟨h.1, hy h.1 ▸ h.2⟩, fun h => ⟨h.1, (hy h.1).symm ▸ h.2⟩⟩
   have hGr : N = (∫⁻ y in B ∩ {y | k < u y}, ENNReal.ofReal (g y ^ p)) ^ (1 / p) := by
     change eLpNorm _ _ _ = _
-    rw [eLpNorm_eq_lintegral_rpow hp0 (fun _ => norm_nonneg _), Measure.restrict_congr_set hAeq]
+    have hAB : volume.restrict A ≤ volume.restrict B := Measure.restrict_mono Set.inter_subset_left le_rfl
+    have hm := hDvm.mono_measure hAB
+    rw [← eLpNormWithoutMeasurability_eq hm,
+      eLpNorm_eq_lintegral_rpow hp0 (fun _ => norm_nonneg _), Measure.restrict_congr_set hAeq]
     congr 1
     refine lintegral_congr_ae ?_
     filter_upwards [ae_restrict_of_ae_restrict_of_subset Set.inter_subset_left hvg] with y hy

@@ -47,10 +47,11 @@ theorem IsWeakTransportMode.hasWeakLineDeriv_fourier
   have hcalc : c • Lp.toTemperedDistribution f - Lp.toTemperedDistribution g =
       -(2 * (Real.pi : ℂ) * Complex.I) •
         smulLeftCLM ℂ (fun v : Vel d => (⟪v, k⟫ : ℂ)) (Lp.toTemperedDistribution f) := by
-    rw [h, neg_smul]
+    rw [h]
     dsimp [c]
     push_cast
-    abel
+    abel_nf
+    simp only [smul_assoc]
   have hweak : HasWeakLineDeriv volume ⊤ F k (c • F - G : L²ᵥ) := by
     apply hasWeakLineDeriv_coeFn_iff_lineDerivOp.mpr
     change LineDeriv.lineDerivOp k (Lp.toTemperedDistribution (𝓕 f : L²ᵥ)) =

@@ -346,7 +346,7 @@ theorem isWeakMultiDerivU_pullLocPP [Fact (1 ≤ p)] (hV : IsOpen V) (hVeq : D.t
           * (D.jac i j z * φ z)) atTop
         (𝓝 (-∑ j, ∫ z in K, (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ)
           (D.toFun z) * (D.jac i j z * φ z))) :=
-      (tendsto_finset_sum _ fun j _ => hlimR j).neg
+      (tendsto_finsetSum _ fun j _ => hlimR j).neg
     have h2 : -∑ j, ∫ z in K, (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ)
         (D.toFun z) * (D.jac i j z * φ z) = -∫ z in K, D.pullDeriv u i z * φ z := by
       congr 1
@@ -558,7 +558,6 @@ theorem wdV_coeffMulElem {U : Set (Fin d → ℝ)} {hU : IsOpen U} (hUb : IsBoun
     + (contMul (U := U) (continuous_partial ha k) g.val).1 : (Fin d → ℝ) →ₘ[μU d U] ℝ) x = _
   rw [h1, Pi.add_apply, h2, h3]
   rfl
-set_option maxHeartbeats 1600000 in
 /-- **The derived weak identity against one test function** (core of
 `IsLocalNaturalWeakSolution.partialElem_restrict`): the solution property of `u` enters only through
 the identity against the shifted test functions `1_H (η₃ · (−D_k^{−h} (1_{V∩W''}(η v))))`

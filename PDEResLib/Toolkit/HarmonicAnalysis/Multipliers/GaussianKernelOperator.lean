@@ -191,24 +191,23 @@ theorem eLpNorm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
   set C : ℝ := gaussNorm * (eLpNorm u 2 volume).toReal with hC
   have hC0 : 0 ≤ C := mul_nonneg gaussNorm_nonneg ENNReal.toReal_nonneg
   have h1 : eLpNorm (Tfun u) 2 volume ≤ eLpNorm (C • fun x => ‖m x‖) 2 volume := by
-    refine eLpNorm_mono_real fun x => ?_
+    refine eLpNorm_mono_real (aestronglyMeasurable_Tfun hu.aestronglyMeasurable) fun x => ?_
     rw [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs]
     exact abs_Tfun_le hu x
-  rw [eLpNorm_const_smul, eLpNorm_norm, Real.enorm_eq_ofReal hC0] at h1
+  rw [eLpNorm_const_smul, eLpNorm_norm _ continuous_m.aestronglyMeasurable, Real.enorm_eq_ofReal hC0] at h1
   exact h1
 
 /-- If `u` belongs to $L^2$ with respect to `volume`, then `Tfun u` belongs to $L^2$ with respect
 to `volume`. -/
 theorem memLp_Tfun {u : ℝ → ℝ} (hu : MemLp u 2 volume) : MemLp (Tfun u) 2 volume :=
-  ⟨aestronglyMeasurable_Tfun hu.1, lt_of_le_of_lt (eLpNorm_Tfun_le hu)
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top memLp_m.2)⟩
+  (eLpNorm_Tfun_le hu).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top memLp_m.eLpNorm_lt_top)
 
 /-- If `u` belongs to $L^2$ with respect to `volume`, then `(eLpNorm (Tfun u) 2 volume).toReal` is
 bounded above by `gaussNorm * (eLpNorm m 2 volume).toReal * (eLpNorm u 2 volume).toReal`. -/
 theorem norm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
     (eLpNorm (Tfun u) 2 volume).toReal
       ≤ gaussNorm * (eLpNorm m 2 volume).toReal * (eLpNorm u 2 volume).toReal := by
-  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top memLp_m.2.ne)
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top memLp_m.eLpNorm_ne_top)
     (eLpNorm_Tfun_le hu)
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal
     (mul_nonneg gaussNorm_nonneg ENNReal.toReal_nonneg)] at h
@@ -250,7 +249,7 @@ theorem integrable_G_mul_sq_fst {g : ℝ → ℝ} (hg : MemLp g 2 volume) :
   have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ => G (p.1 - p.2) * g p.1 ^ 2)
       ((volume : Measure ℝ).prod volume) :=
     (continuous_G.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul
-      (hg.1.comp_fst.pow 2)
+      (hg.aestronglyMeasurable.comp_fst.pow 2)
   rw [integrable_prod_iff hmeas]
   constructor
   · refine Filter.Eventually.of_forall fun x => ?_
@@ -270,7 +269,7 @@ theorem integrable_G_mul_sq_snd {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
   have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ => G (p.1 - p.2) * u p.2 ^ 2)
       ((volume : Measure ℝ).prod volume) :=
     (continuous_G.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul
-      (hu.1.comp_snd.pow 2)
+      (hu.aestronglyMeasurable.comp_snd.pow 2)
   rw [integrable_prod_iff' hmeas]
   constructor
   · refine Filter.Eventually.of_forall fun y => ?_

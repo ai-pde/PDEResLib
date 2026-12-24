@@ -297,7 +297,6 @@ theorem cmp_selfSimilar_pointwise {T : ℝ} {Ft : ℝ → PhaseFn}
   ring
 
 variable (hγ hc ht B Wt P) in
-set_option maxHeartbeats 400000 in
 /-- **Helper: the barrier argument of the comparison principle** (BCGJVY §10.5). For a solution
 `F̃` of (10.1) with `g = 0` in the small class and a subsolution `0 ≤ ψ ≤ K M`, on each `[0, s₁]`
 there are `Φ > 0` and `λ` such that for every `κ > 0` the function
@@ -397,14 +396,13 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
         rw [abs_mul, abs_of_nonneg hs.1]; exact mul_le_mul_of_nonneg_left hs.2 (abs_nonneg _)
       linarith [neg_abs_le (lam * s)]
     have hJj : ‖z‖ ≤ J * j := by
-      have h1 : ‖z.1‖ ≤ J := by
-        rw [hJ]; unfold bracket; exact Real.le_sqrt_of_sq_le (by nlinarith [norm_nonneg z.1])
-      have h2 : ‖z.2‖ ≤ j := by
-        rw [hj]; unfold bracket; exact Real.le_sqrt_of_sq_le (by nlinarith [norm_nonneg z.2])
+      have h1 : ‖z.1‖ ≤ J := PDEResLib.norm_le_bracket _
+      have h2 : ‖z.2‖ ≤ j := PDEResLib.norm_le_bracket _
       have hJ1 : 1 ≤ J := one_le_bracket _
       have hj1 : 1 ≤ j := one_le_bracket _
       rw [Prod.norm_def]
-      refine max_le ?_ ?_ <;> nlinarith [norm_nonneg z.1, norm_nonneg z.2]
+      exact max_le (h1.trans (le_mul_of_one_le_right hJ0.le hj1))
+        (h2.trans (le_mul_of_one_le_left hj0.le hJ1))
     have hbig : (|K| + 1) * Cd < m * (J * j) := by
       have h1 : (|K| + 1) * Cd / m < J * j := by linarith
       rw [div_lt_iff₀ hm0] at h1
@@ -416,7 +414,8 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       have h2 : ψ s z.1 z.2 ≤ |K| * B'.M s z.1 z.2 :=
         hψK.trans (mul_le_mul_of_nonneg_right (le_abs_self K) hM0.le)
       have h3 : 0 ≤ √(B'.M1 s z.1 z.2) * |Ft s z.1 z.2| := mul_nonneg hq0 (abs_nonneg _)
-      nlinarith [abs_nonneg K]
+      have h4 : 0 ≤ |K| * (√(B'.M1 s z.1 z.2) * |Ft s z.1 z.2|) := mul_nonneg (abs_nonneg K) h3
+      linarith only [h1, h2, h3, h4, hM0]
     have hΦz : Φ z = J * j ^ (-p) := rfl
     rw [hΦz]
     have hA : (|K| + 1) * (B'.M s z.1 z.2 + √(B'.M1 s z.1 z.2) * |Ft s z.1 z.2|) ≤
@@ -428,7 +427,7 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       rw [show (|K| + 1) * Cd * (j ^ (-p) / j) = (|K| + 1) * Cd * j ^ (-p) / j by ring,
         div_lt_iff₀ hj0]
       have := mul_lt_mul_of_pos_right hbig hjp
-      nlinarith
+      exact this.trans_eq (by ring)
     linarith
   · -- no first zero
     intro s hs z hz0 hbefore hat
@@ -449,8 +448,8 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       rw [he']
       constructor
       · have h1 : 1 ≤ ε₀⁻¹ := one_le_inv_iff₀.2 ⟨hε₀, hε₁⟩
-        have h2 : 1 ≤ Real.exp (omega γ B.r * s) := Real.one_le_exp (by nlinarith [hs.1])
-        nlinarith
+        have h2 : 1 ≤ Real.exp (omega γ B.r * s) := Real.one_le_exp (mul_nonneg hω hs.1.le)
+        exact one_le_mul_of_one_le_of_one_le h1 h2
       · rw [hE]; gcongr; exact hs.2
     have he0 : 0 < e := lt_of_lt_of_le one_pos heI.1
     -- the barrier, the equation and the subsolution at `(s, X, V)`
@@ -578,7 +577,7 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
       rw [hcF, hcψ, hcΦ]
       have : (Fs V - ψ s X V + κ' * cmpWeight p X V) * divergence (drift γ Fs) V = 0 := by
         rw [hw0, zero_mul]
-      nlinarith
+      linarith only [hHess, this]
     -- conclude
     have hΦz : Φ z = cmpWeight p X V := rfl
     have hbar2 : κ' * (e * collision γ Fs (cmpWeight p X) V) < κ' * (lam * cmpWeight p X V +
@@ -588,7 +587,8 @@ theorem landau_comparison_barrier (hadm : Admissible γ B.r) :
     rw [hΦz] at htime
     have hκe : κ * (Real.exp (lam * s) * (lam * 1)) = κ' * lam := by rw [hκ']; ring
     rw [hκe] at htime
-    nlinarith
+    rw [← he] at hdeq hsub'
+    linarith only [htime, hdeq, hsub', hY0, hW0, hbar2, hQe]
 
 variable (hγ hc ht B Wt P) in
 /-- **Comparison principle** for the self-similar Landau equation (the maximum-principle part of

@@ -146,7 +146,8 @@ theorem sphere_mean_value_of_ball_mean_value [Nontrivial E] {u : E → ℝ} {c :
       exact Icc_subset_Icc (by linarith) hrR.le
     refine intervalIntegral.integral_hasDerivAt_right (hφc.mono hsub).intervalIntegrable ?_
       (hφc.continuousAt (Icc_mem_nhds (by linarith) hrR))
-    exact (hφc.mono fun ρ hρ => ⟨by linarith [hρ.1], hρ.2.le⟩).stronglyMeasurableAtFilter
+    have hsub' : Ioo (0 : ℝ) R ⊆ Icc (-R) R := fun _ hρ => ⟨by linarith [hρ.1], hρ.2.le⟩
+    exact (hφc.mono hsub').stronglyMeasurableAtFilter
       isOpen_Ioo r ⟨hr, hrR⟩
   have hderiv2 : HasDerivAt (fun s => ∫ ρ in (0 : ℝ)..s, φ ρ) (α * u c * (n * r ^ (n - 1))) r :=
     ((hasDerivAt_pow n r).const_mul (α * u c)).congr_of_eventuallyEq
@@ -203,7 +204,7 @@ theorem integral_radialKernel_pos {ε : ℝ} (hε : 0 < ε) (x : E) :
       ∫ t in ball x ε, radialKernel ε hε (x - t) :=
     setIntegral_mono_set ((hηc.continuousOn.integrableOn_compact (isCompact_closedBall x ε)
       ).mono_set ball_subset_closedBall) (ae_of_all _ fun t => radialKernel_nonneg ε hε _)
-      (ball_subset_ball (by linarith)).eventuallyLE
+      (Filter.Eventually.of_forall (ball_subset_ball (by linarith)))
   rw [h1] at h2
   exact lt_of_lt_of_le (ENNReal.toReal_pos (measure_ball_pos volume x (by positivity)).ne'
     measure_ball_lt_top.ne) h2

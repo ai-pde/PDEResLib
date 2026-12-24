@@ -569,8 +569,9 @@ theorem sq_Dab_Dab_le (B : Background) (Wt : SpatialWeight) (α β : MI) (p : MI
   have hmem : ((p.1 + α, p.2 + β) : MI × MI) ∈ M := PhaseCalc.mem_miPairs.2 hnp
   have h3 : |B'.Dab Wt s (p.1 + α) (p.2 + β) f X V| ≤ S := by
     rw [hS]
-    exact Finset.single_le_sum (f := fun q : MI × MI => |B'.Dab Wt s q.1 q.2 f X V|)
-      (fun q _ => abs_nonneg _) hmem
+    let terms : MI × MI → ℝ := fun q => |B'.Dab Wt s q.1 q.2 f X V|
+    change terms (p.1 + α, p.2 + β) ≤ ∑ q ∈ M, terms q
+    exact Finset.single_le_sum (f := terms) (fun q _ => abs_nonneg _) hmem
   have h6 : 0 ≤ ∑ q ∈ miPairs ((p.1 + α).abs + (p.2 + β).abs),
       (if (q.1 ≤ p.1 + α ∧ q.1 ≠ p.1 + α ∧ q.2 ≤ p.2 + β) then
         |B'.Dab Wt s q.1 q.2 f X V| else 0) :=
@@ -628,8 +629,9 @@ theorem YkNormSq_Dab_le (B : Background) (Wt : SpatialWeight) (η : ℝ) (α β 
     have hmem : ((p.1 + α, p.2 + β) : MI × MI) ∈ M := PhaseCalc.mem_miPairs.2 hnp
     have h3 : |B'.Dab Wt s (p.1 + α) (p.2 + β) f X V| ≤ S := by
       rw [hS]
-      exact Finset.single_le_sum (f := fun q : MI × MI => |B'.Dab Wt s q.1 q.2 f X V|)
-        (fun q _ => abs_nonneg _) hmem
+      let terms : MI × MI → ℝ := fun q => |B'.Dab Wt s q.1 q.2 f X V|
+      change terms (p.1 + α, p.2 + β) ≤ ∑ q ∈ M, terms q
+      exact Finset.single_le_sum (f := terms) (fun q _ => abs_nonneg _) hmem
     have h4 : |B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V| ≤ (1 + |C p|) * S := by
       have := abs_sub_abs_le_abs_sub (B'.Dab Wt s p.1 p.2 (B'.Dab Wt s α β f) X V)
         (B'.Dab Wt s (p.1 + α) (p.2 + β) f X V)

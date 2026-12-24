@@ -260,7 +260,7 @@ theorem integral_exp_neg_sub_div_sq {c : ℝ} (hc : 0 ≤ c) :
     have hlt : |v| < √(v ^ 2 + 4 * c) := by
       rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
     have hpos : 0 < (v + √(v ^ 2 + 4 * c)) / 2 := by linarith [neg_abs_le v]
-    refine ⟨_, hpos, ?_⟩
+    refine ⟨(v + √(v ^ 2 + 4 * c)) / 2, hpos, ?_⟩
     have key : c / ((v + √(v ^ 2 + 4 * c)) / 2) = (√(v ^ 2 + 4 * c) - v) / 2 := by
       rw [div_eq_iff hpos.ne']; linear_combination (-1 / 4 : ℝ) * hD
     simp only [hf, key]

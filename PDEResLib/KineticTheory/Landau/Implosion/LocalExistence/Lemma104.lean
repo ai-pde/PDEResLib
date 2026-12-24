@@ -253,9 +253,12 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
     intro i
     have hAc : Continuous (A i) := (hA i).continuous
     have hAs : HasCompactSupport (A i) := (hdqs _).mul_left
-    rw [integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
-      (((hdq _).continuous.mul hAc).integrable_of_hasCompactSupport hAs.mul_left) (hIA i)
-      ((hqc.mul hAc).integrable_of_hasCompactSupport hAs.mul_left)
+    have hderiv : Integrable (fun p : Vel 3 × Vel 3 =>
+        fderiv ℝ (fun z : Vel 3 × Vel 3 => q z.1 z.2) p (eX i) * A i p) :=
+      (((hdq (eX i)).continuous.mul hAc).integrable_of_hasCompactSupport hAs.mul_left)
+    have hprod : Integrable (fun p : Vel 3 × Vel 3 => q p.1 p.2 * A i p) :=
+      (hqc.mul hAc).integrable_of_hasCompactSupport hAs.mul_left
+    rw [integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable hderiv (hIA i) hprod
       (fun x _ => hqd x) (fun x _ => ((hA i).differentiable (by simp)) x)]
     congr 1
     refine integral_congr_ae (Eventually.of_forall fun p => ?_)
@@ -266,9 +269,12 @@ theorem deltaW_inner (B' : Background) (Wt : SpatialWeight) (s ν : ℝ) (hν : 
     intro i
     have hBc : Continuous (Bf i) := (hB i).continuous
     have hBs : HasCompactSupport (Bf i) := (hdqs _).mul_left
-    rw [integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
-      (((hdq _).continuous.mul hBc).integrable_of_hasCompactSupport hBs.mul_left) (hIB i)
-      ((hqc.mul hBc).integrable_of_hasCompactSupport hBs.mul_left)
+    have hderiv : Integrable (fun p : Vel 3 × Vel 3 =>
+        fderiv ℝ (fun z : Vel 3 × Vel 3 => q z.1 z.2) p (eV i) * Bf i p) :=
+      (((hdq (eV i)).continuous.mul hBc).integrable_of_hasCompactSupport hBs.mul_left)
+    have hprod : Integrable (fun p : Vel 3 × Vel 3 => q p.1 p.2 * Bf i p) :=
+      (hqc.mul hBc).integrable_of_hasCompactSupport hBs.mul_left
+    rw [integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable hderiv (hIB i) hprod
       (fun x _ => hqd x) (fun x _ => ((hB i).differentiable (by simp)) x)]
     congr 1
     refine integral_congr_ae (Eventually.of_forall fun p => ?_)

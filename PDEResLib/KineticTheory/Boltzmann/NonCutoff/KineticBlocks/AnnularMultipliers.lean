@@ -217,7 +217,9 @@ theorem tendsto_fourierInv_mul_smul_of_eq_one (m f : 𝓢(V, ℂ)) (hm : m 0 = 1
       filter_upwards with ξ
       rw [Circle.norm_smul, norm_mul]
       exact mul_le_mul_of_nonneg_right (SchwartzMap.norm_le_seminorm ℝ m _) (norm_nonneg _)
-    · exact Filter.Eventually.of_forall fun _ => by fun_prop
+    · exact Filter.Eventually.of_forall fun ξ =>
+        (continuous_const.smul ((m.continuous.comp (continuous_id.smul continuous_const)).mul
+          continuous_const)).continuousAt
   simpa only [ContinuousAt, zero_smul, hm, one_mul] using h
 
 /-- Uniform weighted inverse-transform bounds when a Schwartz symbol is

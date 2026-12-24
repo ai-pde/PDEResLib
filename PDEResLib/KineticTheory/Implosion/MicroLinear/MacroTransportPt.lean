@@ -356,11 +356,9 @@ theorem Dab_sumK_rest_le {Kf : Option (Fin 3) × Fin 5 → Idx → PhaseFn}
     Finset.univ).trans (Finset.sum_le_sum fun j _ =>
     (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => hsome j i))
   refine (add_le_add h1 h2).trans (le_of_eq ?_)
-  rw [hG, hE, Fintype.sum_prod_type, Fintype.sum_option]
+  rw [mul_assoc _ (bracket (B'.Vring s X V) ^ (2 * α.abs + 9)) (√(B'.M1 s X V)),
+    ← hG, ← hE, Fintype.sum_prod_type, Fintype.sum_option]
   simp only [add_mul, Finset.sum_mul]
-  congr 1
-  · exact Finset.sum_congr rfl fun i _ => by ring
-  · exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 
 /-! ### The pointwise bounds for `P_m[V·∇_X F_M]` -/

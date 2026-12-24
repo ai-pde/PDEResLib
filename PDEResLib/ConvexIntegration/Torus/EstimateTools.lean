@@ -30,8 +30,7 @@ theorem toReal_eLpNorm_sum_le {E : Type*} [NormedAddCommGroup E] {δ : Type*} (s
     {p : ℝ≥0∞} (hp : 1 ≤ p) :
     (eLpNorm (fun x => ∑ k ∈ s, F k x) p (vol ι)).toReal
       ≤ ∑ k ∈ s, (eLpNorm (F k) p (vol ι)).toReal := by
-  have h := eLpNorm_sum_le (f := F) (s := s) (μ := vol ι)
-    (fun k hk => (hF k hk).aestronglyMeasurable) hp
+  have h := eLpNorm_sum_le (f := F) (s := s) (μ := vol ι) hp
   have e : (∑ k ∈ s, F k) = fun x => ∑ k ∈ s, F k x := by
     funext x; simp [Finset.sum_apply]
   rw [e] at h
@@ -123,7 +122,8 @@ theorem w1pNorm_const_smul (p : ℝ≥0∞) {v : (Fin d → ℝ) → Fin d → �
   unfold w1pNorm
   have e : (fun x => c • v x) = c • v := rfl
   rw [e]
-  simp_rw [pd_const_smul hv c, eLpNorm_const_smul, ENNReal.toReal_mul, Real.enorm_eq_ofReal_abs,
+  simp_rw [pd_const_smul hv c, PDEResLib.eLpNormWithoutMeasurability_const_smul,
+    ENNReal.toReal_mul, Real.enorm_eq_ofReal_abs,
     ENNReal.toReal_ofReal (abs_nonneg c), ← Finset.mul_sum, mul_add]
 
 /-- `‖Σₖ vₖ‖_{W^{1,p}} ≤ Σₖ ‖vₖ‖_{W^{1,p}}`. -/
@@ -188,7 +188,7 @@ theorem abs_pipe_le (μ : ℝ) (j : Fin d) (y : Fin d → ℝ) : |pipe P μ j y|
   unfold pipe pipeMax
   rw [Finset.abs_prod]
   calc ∏ i, |pipeFactor P μ j i (y i)| ≤ ∏ _i : Fin d, max 1 (phiMax P) :=
-        Finset.prod_le_prod (fun i _ => abs_nonneg _) fun i _ => by
+        Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) fun i _ => by
           unfold pipeFactor
           split_ifs
           · simp

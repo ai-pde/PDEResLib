@@ -1110,6 +1110,7 @@ theorem divergence_theorem_vector_field_of_continuousOn_of_strip (hm : 0 < m) (h
       exact hGF y (subset_closure hy)
     unfold div
     rw [hev.fderiv_eq]
+  clear_value G
   have hGuc : UniformContinuous G := hGcs.uniformContinuous_of_continuous hGcont
   have hΩc : Ωᶜ.Nonempty := by
     rw [Set.nonempty_compl]
@@ -1125,6 +1126,7 @@ theorem divergence_theorem_vector_field_of_continuousOn_of_strip (hm : 0 < m) (h
     rw [mul_zero] at this
     refine this.congr fun k => ?_
     simp only [hεdef, div_eq_mul_inv, one_mul]
+  clear_value ε
   have hεlt : ∀ θ : ℝ, 0 < θ → ∃ N, ∀ k ≥ N, ε k < θ := by
     intro θ hθ
     obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.1 hεtend) θ hθ
@@ -1144,7 +1146,7 @@ theorem divergence_theorem_vector_field_of_continuousOn_of_strip (hm : 0 < m) (h
   have hfrK : IsCompact (frontier Ω) := isCompact_frontier hb
   have hintFr : ∀ H : EN m → EN m, ContinuousOn H (frontier Ω) →
       IntegrableOn (fun x => ⟪H x, ν x⟫) (frontier Ω) μHE[m] := fun H hH =>
-    (hH.inner hνc).integrableOn_of_subset_isCompact hfrK isClosed_frontier.measurableSet
+    (hH.inner (𝕜 := ℝ) hνc).integrableOn_of_subset_isCompact hfrK isClosed_frontier.measurableSet
       Subset.rfl hfr.ne
   have hbdry : Tendsto (fun k => ∫ x in frontier Ω, ⟪ContinuousBoundary.mollify (ε k) G x, ν x⟫ ∂μHE[m]) atTop
       (𝓝 (∫ x in frontier Ω, ⟪F x, ν x⟫ ∂μHE[m])) := by
@@ -1193,7 +1195,7 @@ theorem divergence_theorem_vector_field_of_continuousOn_of_strip (hm : 0 < m) (h
     rw [measureReal_def]
     calc (volume (S k)).toReal ≤ (ENNReal.ofReal (C * ε k)).toReal :=
           ENNReal.toReal_mono ENNReal.ofReal_ne_top (hSvol k)
-      _ = C * ε k := ENNReal.toReal_ofReal (by positivity)
+      _ = C * ε k := ENNReal.toReal_ofReal (mul_nonneg hC (hεpos k).le)
   have hAball : ∀ k, ∀ x ∈ A k, closedBall x (ε k) ⊆ Ω := by
     intro k x hx y hy
     by_contra hyΩ
@@ -1311,7 +1313,9 @@ theorem divergence_theorem_vector_field_of_continuousOn_of_strip (hm : 0 < m) (h
         simp only [indicator_of_notMem hxA, indicator_of_mem hxS, zero_add]
     rw [setIntegral_congr_fun hΩ.measurableSet h1,
       integral_add (hintΩ.indicator (hAmeas k)) (hintΩ.indicator (hSmeas k)),
-      setIntegral_indicator (hSmeas k), inter_eq_right.2 (fun x hx => hx.1)]
+      setIntegral_indicator (hSmeas k), inter_eq_right.2 (show S k ⊆ Ω from by
+        intro x hx
+        exact hx.1)]
   /- Step 3: conclude by uniqueness of limits. -/
   have hvol : Tendsto (fun k => ∫ x in Ω, div (ContinuousBoundary.mollify (ε k) G) x) atTop
       (𝓝 (∫ x in Ω, div F x)) := by
@@ -1504,8 +1508,7 @@ theorem divergence_theorem_vector_field_of_continuousOn_closure (hm : 0 < m) (h�
     obtain ⟨g, hg⟩ := ContinuousMap.exists_restrict_eq isClosed_closure
       ⟨(closure Ω).restrict F, hFc.restrict⟩
     refine ⟨g, g.continuous, fun x hx => ?_⟩
-    have h := DFunLike.congr_fun hg ⟨x, hx⟩
-    simpa using h
+    exact DFunLike.congr_fun hg ⟨x, hx⟩
   have hGΩ : ContDiffOn ℝ 1 G Ω := hF.congr fun x hx => hGF (subset_closure hx)
   have hdiv : ∀ x ∈ Ω, div G x = div F x := by
     intro x hx

@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import Mathlib.Analysis.Distribution.TemperedDistribution
 import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
@@ -66,8 +67,8 @@ def IsFourierRep (u : 𝓢'(V, ℂ)) (g : V → ℂ) : Prop :=
 `N(g) = ‖g‖_{L¹(B(0,1))} + ‖|ξ|ˢ g‖_{L²(V)}`, valued in `ℝ≥0∞` (finiteness is membership).
 Reference: `HomogeneousSobolevFourierComplete.lowNorm`. -/
 def lowNorm (s : ℝ) (g : V → ℂ) : ℝ≥0∞ :=
-  eLpNorm g 1 (volume.restrict (ball (0 : V) 1)) +
-    eLpNorm (fun ξ => ((‖ξ‖ ^ s : ℝ) : ℂ) * g ξ) 2 volume
+  PDEResLib.eLpNormWithoutMeasurability g 1 (volume.restrict (ball (0 : V) 1)) +
+    PDEResLib.eLpNormWithoutMeasurability (fun ξ => ((‖ξ‖ ^ s : ℝ) : ℂ) * g ξ) 2 volume
 
 end HomogeneousSobolev
 

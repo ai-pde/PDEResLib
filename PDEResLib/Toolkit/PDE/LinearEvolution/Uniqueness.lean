@@ -110,7 +110,7 @@ theorem gelfand_ι : R.gelfand.ι = R.inc :=
 theorem exists_norm_gardingForm_le :
     ∃ M, ∀ᵐ t ∂volume.restrict (Ioo 0 T), ‖R.gardingForm t‖ ≤ M := by
   have h := R.memLp_gardingForm.eLpNorm_lt_top
-  rw [eLpNorm_exponent_top] at h
+  rw [eLpNorm_exponent_top R.memLp_gardingForm.aestronglyMeasurable] at h
   refine ⟨(eLpNormEssSup R.gardingForm (volume.restrict (Ioo 0 T))).toReal, ?_⟩
   filter_upwards [ae_le_eLpNormEssSup (f := R.gardingForm) (μ := volume.restrict (Ioo 0 T))]
     with t ht
@@ -136,7 +136,7 @@ theorem memLp_timeDeriv {u : ℝ → W} (hu : MemLp u 2 (volume.restrict (Ioo 0 
   have h3 : MemLp (fun t => R.gardingForm t (u t)) 2 (volume.restrict (Ioo 0 T)) := by
     refine MemLp.of_le_mul (F := W) hu (c := M)
       (Continuous.comp_aestronglyMeasurable₂ (g := fun (B : W →L[ℝ] Vm →L[ℝ] ℝ) (w : W) => B w)
-        (continuous_fst.clm_apply continuous_snd) R.memLp_gardingForm.1 hu.1) ?_
+        (continuous_fst.clm_apply continuous_snd) R.memLp_gardingForm.aestronglyMeasurable hu.aestronglyMeasurable) ?_
     filter_upwards [hM] with t ht
     exact ((R.gardingForm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right ht (norm_nonneg _))
   exact MemLp.sub (E := StrongDual ℝ Vm) h2 h3
@@ -240,19 +240,25 @@ theorem continuousRep_zero_of_isZeroDataSolution (hT : 0 < T)
     ((R.memLp_timeDeriv hu).integrable one_le_two).apply_continuousLinearMap v
   have hqi : IntegrableOn (fun t => R.gelfand.jι (R.incW (u t)) v) (Ioo 0 T) :=
     ((R.gelfand.jι.comp_memLp' hu').integrable one_le_two).apply_continuousLinearMap v
-  have hprim := ae_eq_add_integral_of_forall_integral_mul_deriv_eq hqi.locallyIntegrableOn hwi
-    fun η hη hηT => R.integral_deriv_mul_eq hu (hη.of_le (by exact_mod_cast le_top))
-      (h v hv η (hη.of_le (by exact_mod_cast le_top)) hηT)
+  let q (t : ℝ) := ⟪ũ t, R.inc v⟫
+  let w (t : ℝ) := 0 + ∫ s in 0..t, R.timeDeriv u s v
+  have hprim : ∀ᵐ t ∂volume.restrict (Ioo 0 T), R.gelfand.jι (R.incW (u t)) v = w t :=
+    ae_eq_add_integral_of_forall_integral_mul_deriv_eq hqi.locallyIntegrableOn hwi
+      fun η hη hηT => R.integral_deriv_mul_eq hu (hη.of_le (by exact_mod_cast le_top))
+        (h v hv η (hη.of_le (by exact_mod_cast le_top)) hηT)
   have hc₂ : ContinuousOn (fun t => 0 + ∫ s in 0..t, R.timeDeriv u s v) (Icc 0 T) := by
     have := intervalIntegral.continuousOn_primitive_interval (μ := volume)
       (a := 0) (b := T) (f := fun t => R.timeDeriv u t v)
       (by rw [uIcc_of_le hT.le, IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hwi)
     rw [uIcc_of_le hT.le] at this
     exact continuousOn_const.add this
-  have heq := eqOn_Icc_of_ae_eq hT (hc.inner continuousOn_const) hc₂ (by
+  have hqc : ContinuousOn q (Icc 0 T) := hc.inner continuousOn_const
+  have hqw : q =ᵐ[volume.restrict (Ioo 0 T)] w := by
     filter_upwards [hae, hprim] with t h1 h2
-    rw [h1, ← h2, GelfandTriple.jι_apply, gelfand_ι]) ⟨le_rfl, hT.le⟩
-  simpa using heq
+    change ⟪ũ t, R.inc v⟫ = w t
+    rw [show ũ t = R.inc (R.incW (u t)) from h1, ← h2, GelfandTriple.jι_apply, gelfand_ι]
+  have heq : EqOn q w (Icc 0 T) := eqOn_Icc_of_ae_eq hT hqc hc₂ hqw
+  exact (heq ⟨le_rfl, hT.le⟩).trans (by simp [w])
 
 /-- **Uniqueness in the weaker triple.** Let `D ⊆ V₋` have dense span and let `u ∈ L²(0, T; W)`
 satisfy, for every `φ ∈ D` and every `η ∈ C¹` vanishing on `[T, ∞)`,
@@ -324,7 +330,7 @@ private theorem integrable_apply_of_memLp_of_memLp {E : Type*} [NormedAddCommGro
     [NormedSpace ℝ E] {μ : Measure ℝ} {g : ℝ → StrongDual ℝ E} (hg : MemLp g 2 μ) {u : ℝ → E}
     (hu : MemLp u 2 μ) : Integrable (fun t => g t (u t)) μ :=
   (hg.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ E)).aestronglyMeasurable_comp₂ hg.1 hu.1)
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ E)).aestronglyMeasurable_comp₂ hg.aestronglyMeasurable hu.aestronglyMeasurable)
     (Eventually.of_forall fun t => (g t).le_opNorm (u t))
 
 /-- `∫ f₁ = ∫ f₂` gives `∫ (f₁ − f₂) = 0` for integrable `f₁`, `f₂`. -/

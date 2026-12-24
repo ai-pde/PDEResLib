@@ -93,7 +93,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_weightedL2_le_collisionRoot
       N(γ + 2 * s, f) ≤ C * J(K, f) := by
   obtain ⟨A, hA, h⟩ := hK.exists_weightedVelocityEnergy_le
   refine ⟨A ^ (1 / 2 : ℝ), ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA, fun {f} hf => ?_⟩
-  rw [eLpNorm_two_bracket_mul_eq, two_mul, add_halves,
+  rw [eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ hf.aestronglyMeasurable, two_mul, add_halves,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   exact ENNReal.rpow_le_rpow (h hf) (by norm_num)
 
@@ -111,8 +111,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedL2_of_tendsto_collisionRoo
   have hm (u : V → ℝ) (hu : Measurable u) : Measurable (W u) :=
     (continuous_bracket_rpow _).measurable.mul hu
   have hmem : MemLp (W f) 2 volume :=
-    ⟨(hm f hf).aestronglyMeasurable, (hN hf).trans_lt
-      (lt_top_iff_ne_top.mpr (ENNReal.mul_ne_top hC (collisionRoot_ne_top.mpr hE)))⟩
+    memLp_iff.mpr ((hN hf).trans_lt
+      (lt_top_iff_ne_top.mpr (ENNReal.mul_ne_top hC (collisionRoot_ne_top.mpr hE))))
   have hz := ENNReal.Tendsto.const_mul ht (a := C) (Or.inr hC)
   rw [mul_zero] at hz
   refine tendsto_eLpNorm_of_tendsto_eLpNorm_sub
@@ -334,8 +334,7 @@ private theorem AMUXY.JFA.energyApproximation_sub
     intro n
     dsimp only
     rw [he]
-    exact eLpNorm_sub_le (hmeas n).aestronglyMeasurable (hmeas' n).aestronglyMeasurable
-      (by norm_num)
+    exact eLpNorm_sub_le (by norm_num)
 
 /-- A scalar pulls out of the square root of non-isotropic energy. -/
 private theorem AMUXY.JFA.collisionRoot_smul (K : CollisionKernel 3) (c : ℝ) (f : V → ℝ) :
@@ -391,7 +390,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.formLimit_of_memLp
   have hNg := ne_top_of_le_ne_top (ENNReal.mul_ne_top hC (collisionRoot_ne_top.mpr hgE)) (hN hg)
   rw [he] at hNg
   refine (hB hf hg hh hfE hgE hhE ?_).1
-  exact ne_top_of_le_ne_top (ENNReal.mul_ne_top hf₂.2.ne hNg) (min_le_left _ _)
+  exact ne_top_of_le_ne_top (ENNReal.mul_ne_top hf₂.eLpNorm_ne_top hNg) (min_le_left _ _)
 
 /-- Difference of two members of the velocity energy domain has finite energy. -/
 theorem AMUXY.JFA.collisionEnergy_sub_ne_top {K : CollisionKernel 3} {f g : V → ℝ}
@@ -524,7 +523,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_one_sided_product
     exact ((min_le_left _ _).trans (mul_le_mul_right (hN g hg) U)).trans_eq
       (show U * (D * Y) = D * U * Y by ac_rfl)
   have H := (hc hf hg hh hfE hgE hhE
-    (ne_top_of_le_ne_top (ENNReal.mul_ne_top hf₂.2.ne hNg) (min_le_left _ _))).2
+    (ne_top_of_le_ne_top (ENNReal.mul_ne_top hf₂.eLpNorm_ne_top hNg) (min_le_left _ _))).2
   refine H.trans ((mul_le_mul_left (mul_le_mul_right
     (add_le_add (add_le_add h₁ h₂) h₃) C) _).trans ?_)
   change C * (D * X * Y + D * X * Y + D * U * Y) * J(K, h) ≤ B * (X + U) * Y * J(K, h)
@@ -558,7 +557,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.tendsto_collisionForm_of_tendsto_sub
   let X := J(K, f) + eLpNorm f 2 volume
   let Y := J(K, g)
   let Z := J(K, h)
-  have hX : X ≠ ⊤ := ENNReal.add_ne_top.mpr ⟨collisionRoot_ne_top.mpr hfE, hf₂.2.ne⟩
+  have hX : X ≠ ⊤ := ENNReal.add_ne_top.mpr ⟨collisionRoot_ne_top.mpr hfE, hf₂.eLpNorm_ne_top⟩
   have hY : Y ≠ ⊤ := collisionRoot_ne_top.mpr hgE
   have hZ : Z ≠ ⊤ := collisionRoot_ne_top.mpr hhE
   have hg' := tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub K

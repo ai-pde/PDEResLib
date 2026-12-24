@@ -429,7 +429,10 @@ theorem exists_enorm_signedWeakCollision_maxwellianPower_le
     min (L 0 f * L β g) (L β f * L 0 g)
   have hL : eLpNorm (fun v => bracket v ^ (s + γ / 2) * f v) 2 volume =
       (L β f) ^ (1 / 2 : ℝ) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)]
+    have hm : AEStronglyMeasurable (fun v => bracket v ^ (s + γ / 2) * f v) volume :=
+      ((PDEResLib.contDiff_bracket_rpow (s + γ / 2)).continuous.mul
+        f.continuous).aestronglyMeasurable
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hm]
     norm_num
     congr 1
     apply lintegral_congr

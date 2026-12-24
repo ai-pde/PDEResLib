@@ -29,7 +29,6 @@ theorem transverseBracketSq_sub_smul (v e : E) (he : ‖e‖ = 1) (t : ℝ) :
   rw [real_inner_smul_right, real_inner_self_eq_norm_sq, he]
   ring
 
-set_option maxHeartbeats 600000 in
 /-- If the integrated longitudinal Gaussian factor is bounded by an
 integrable axial bracket weight, the three-dimensional squared-difference
 integral is bounded by the weighted squared (L^2) norm. -/

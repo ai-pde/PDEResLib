@@ -79,7 +79,9 @@ lemma integrable_exp_neg_sq : Integrable (fun x : ℝ => Real.exp (-x^2)) := by
 lemma integrable_pi_gaussian (m : ℕ) :
     Integrable (fun u : Fin m → ℝ => ∏ i : Fin m, Real.exp (-(u i)^2)) := by
   rw [MeasureTheory.volume_pi]
-  exact MeasureTheory.Integrable.fintype_prod_dep (fun _ => integrable_exp_neg_sq)
+  exact MeasureTheory.Integrable.fintype_prod_dep (E := fun _ : Fin m => ℝ)
+    (f := fun _ x => Real.exp (-x ^ 2)) (μ := fun _ => volume)
+    (fun _ => integrable_exp_neg_sq)
 
 section Derivatives
 /-- If `x > 0`, then the derivative of `fun τ => 1 / (Real.sqrt τ)^n` at `x` is `-((n : ℝ) / (2 *
@@ -105,11 +107,21 @@ t))` at `x` is `(-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) •
 lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun x' => Real.exp (-‖x'‖^2 / (4 * α * t)))
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x) x := by
-  apply HasFDerivAt.congr_fderiv (HasDerivAt.comp_hasFDerivAt x (HasDerivAt.comp (‖x‖^2) (Real.hasDerivAt_exp (-‖x‖^2 / (4 * α * t))) ((hasDerivAt_id (‖x‖^2)).neg.div_const (4 * α * t))) (hasFDerivAt_norm_sq x))
-  ext v
-  simp only [_root_.smul_apply, smul_eq_mul]
-  field_simp
-  ring
+  let c : ℝ := 4 * α * t
+  let R : ℝ := ‖x‖ ^ 2
+  have hg : HasDerivAt (fun r : ℝ => -r / c) (-1 / c) R :=
+    (hasDerivAt_id R).neg.div_const c
+  have he : HasDerivAt (fun r : ℝ => Real.exp (-r / c))
+      (Real.exp (-R / c) * (-1 / c)) R :=
+    hg.exp
+  have coeff : (Real.exp (-R / c) * (-1 / c)) * 2 =
+      -(1 / (2 * α * t)) * Real.exp (-R / c) := by
+    dsimp only [c]
+    field_simp
+    ring
+  have hnorm : HasFDerivAt (fun y : E n => ‖y‖ ^ 2) ((2 : ℝ) • innerSL ℝ x) x :=
+    hasFDerivAt_norm_sq x
+  exact (he.comp_hasFDerivAt x hnorm).congr_fderiv (by rw [smul_smul, coeff])
 
 
 /-- If `0 < α` and `0 < t`, then the derivative of `fun τ => heatKernelND α x τ` at `t` is `(-((n
@@ -123,10 +135,21 @@ lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht
        + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
          ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) t := by
   unfold heatKernelND
-  have h1 := HasDerivAt.comp t (@deriv_sqrt_inv_pow_n (4 * Real.pi * α * t) n (by positivity)) ((hasDerivAt_id t).const_mul (4 * Real.pi * α))
-  have h2 := HasDerivAt.comp t (Real.hasDerivAt_exp (-‖x‖^2 / (4 * α * t))) ((((hasDerivAt_id t).const_mul (4 * α)).inv (ne_of_gt (by positivity))).const_mul (-‖x‖^2))
-  apply HasDerivAt.congr_deriv (h1.mul h2)
-  simp only [Function.comp_apply, id_eq, Pi.inv_apply]
+  generalize ‖x‖ = R
+  clear x
+  have ha : 4 * Real.pi * α * t > 0 := by positivity
+  have hb : 4 * α * t ≠ 0 := by positivity
+  have hA : HasDerivAt (fun τ : ℝ => 4 * Real.pi * α * τ) (4 * Real.pi * α) t := by
+    simpa only [id_eq, mul_one] using (hasDerivAt_id t).const_mul (4 * Real.pi * α)
+  have hB : HasDerivAt (fun τ : ℝ => 4 * α * τ) (4 * α) t := by
+    simpa only [id_eq, mul_one] using (hasDerivAt_id t).const_mul (4 * α)
+  have h1 := (deriv_sqrt_inv_pow_n (n := n) ha).comp t hA
+  have hExp : HasDerivAt (fun τ => -R ^ 2 / (4 * α * τ))
+      ((0 * (4 * α * t) - -R ^ 2 * (4 * α)) / (4 * α * t) ^ 2) t :=
+    (hasDerivAt_const t (-R ^ 2)).div hB hb
+  have h2 := hExp.exp
+  refine (h1.mul h2).congr_deriv ?_
+  simp only [Function.comp_apply]
   ring_nf
   field_simp
 

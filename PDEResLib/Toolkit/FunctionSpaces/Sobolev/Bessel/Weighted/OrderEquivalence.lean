@@ -67,7 +67,8 @@ theorem enorm_besselPotentialSpace_ofSchwartz (m : ℝ) (f : 𝓢(E, F)) :
     ‖(BesselPotentialSpace.ofSchwartz f : BesselPotentialSpace E F m 2)‖ₑ =
       eLpNorm (fun ξ => bracket ξ ^ m • 𝓕 f ξ) 2 volume := by
   refine (ENNReal.pow_right_strictMono two_ne_zero).injective ?_
-  rw [BesselPotentialSpace.enorm_sq_ofSchwartz, eLpNorm_bracket_smul_sq]
+  rw [BesselPotentialSpace.enorm_sq_ofSchwartz,
+    eLpNorm_bracket_smul_sq_of_aestronglyMeasurable m (𝓕 f).continuous.aestronglyMeasurable]
   congr 1 with ξ
   rw [bracket_rpow_eq, show 2 * m / 2 = m by ring]
 
@@ -439,25 +440,49 @@ theorem exists_norm_le_of_weight_le (m : ℝ) {ℓ ℓ' : ℝ} (h : ℓ ≤ ℓ'
         exact mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)
     _ = max C₁ 0 * max C₂ 0 * ‖u‖ := (mul_assoc _ _ _).symm
 
+private def inclusionWeightFun {ℓ' : ℝ} (h : ℓ ≤ ℓ')
+    (u : WeightedBesselPotentialSpace E F m ℓ' 2) : WeightedBesselPotentialSpace E F m ℓ 2 :=
+  ofMemWeightedSobolev (u.memWeightedSobolev.mono_weight h)
+
+private theorem toDistribution_inclusionWeightFun {ℓ' : ℝ} (h : ℓ ≤ ℓ')
+    (u : WeightedBesselPotentialSpace E F m ℓ' 2) :
+    (inclusionWeightFun h u).toDistribution = u.toDistribution :=
+  toDistribution_ofMemWeightedSobolev _
+
+private def inclusionWeightLinear {ℓ' : ℝ} (h : ℓ ≤ ℓ') :
+    WeightedBesselPotentialSpace E F m ℓ' 2 →ₗ[ℂ] WeightedBesselPotentialSpace E F m ℓ 2 where
+  toFun := inclusionWeightFun h
+  map_add' u v := by
+    apply toDistribution_injective
+    rw [toDistribution_add, toDistribution_inclusionWeightFun, toDistribution_inclusionWeightFun,
+      toDistribution_inclusionWeightFun, toDistribution_add]
+  map_smul' c u := by
+    apply toDistribution_injective
+    rw [toDistribution_smul, toDistribution_inclusionWeightFun, toDistribution_inclusionWeightFun,
+      toDistribution_smul, RingHom.id_apply]
+
+private theorem norm_inclusionWeightLinear_le {ℓ' : ℝ} (h : ℓ ≤ ℓ')
+    (u : WeightedBesselPotentialSpace E F m ℓ' 2) :
+    ‖inclusionWeightLinear h u‖ ≤ Classical.choose (exists_norm_le_of_weight_le
+      (E := E) (F := F) m h) * ‖u‖ :=
+  (Classical.choose_spec (exists_norm_le_of_weight_le (E := E) (F := F) m h)).2
+    u (inclusionWeightFun h u) (toDistribution_inclusionWeightFun h u)
+
 variable (F) in
 /-- The bounded inclusion `H^m_{ℓ'} ⊂ H^m_ℓ` for `ℓ ≤ ℓ'`, the identity on tempered
 distributions. -/
 def inclusionWeight {ℓ' : ℝ} (h : ℓ ≤ ℓ') :
     WeightedBesselPotentialSpace E F m ℓ' 2 →L[ℂ] WeightedBesselPotentialSpace E F m ℓ 2 :=
-  LinearMap.mkContinuous
-    { toFun := fun u => ofMemWeightedSobolev (u.memWeightedSobolev.mono_weight h)
-      map_add' := fun u v => by ext1; rfl
-      map_smul' := fun c u => by ext1; rfl }
+  (inclusionWeightLinear h).mkContinuous
     (Classical.choose (exists_norm_le_of_weight_le (E := E) (F := F) m h))
-    (fun u => (Classical.choose_spec (exists_norm_le_of_weight_le (E := E) (F := F) m h)).2 u _
-      rfl)
+    (norm_inclusionWeightLinear_le h)
 
 /-- If `ℓ ≤ ℓ'`, then `(inclusionWeight F h u).toDistribution` equals `u.toDistribution`. -/
 @[simp]
 theorem toDistribution_inclusionWeight {ℓ' : ℝ} (h : ℓ ≤ ℓ')
     (u : WeightedBesselPotentialSpace E F m ℓ' 2) :
     (inclusionWeight F h u).toDistribution = u.toDistribution :=
-  rfl
+  toDistribution_inclusionWeightFun h u
 
 end WeightedBesselPotentialSpace
 

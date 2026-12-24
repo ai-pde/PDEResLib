@@ -28,8 +28,17 @@ theorem eLpNorm_one_eq {f : (ι → ℝ) → ℝ} (hc : Continuous f) :
 
 /-- A component is bounded by the (sup-)norm: `‖Fⱼ‖_{L^p} ≤ ‖F‖_{L^p}`. -/
 theorem eLpNorm_apply_le {δ : Type*} [Fintype δ] (F : (ι → ℝ) → δ → ℝ) (j : δ) (p : ℝ≥0∞) :
+    PDEResLib.eLpNormWithoutMeasurability (fun x => F x j) p (vol ι) ≤
+      PDEResLib.eLpNormWithoutMeasurability F p (vol ι) :=
+  PDEResLib.eLpNormWithoutMeasurability_mono_eNorm_ae (Eventually.of_forall fun x =>
+    eNorm_le_iff_norm_le.mpr (norm_le_pi_norm (F x) j))
+
+/-- The component bound using the Mathlib seminorm on a.e. strongly measurable vector fields. -/
+theorem eLpNorm_apply_le_of_aestronglyMeasurable {δ : Type*} [Fintype δ]
+    {F : (ι → ℝ) → δ → ℝ} (hF : AEStronglyMeasurable F (vol ι)) (j : δ) (p : ℝ≥0∞) :
     eLpNorm (fun x => F x j) p (vol ι) ≤ eLpNorm F p (vol ι) :=
-  eLpNorm_mono fun x => norm_le_pi_norm (F x) j
+  eLpNorm_mono ((continuous_apply j).comp_aestronglyMeasurable hF)
+    (fun x => norm_le_pi_norm (F x) j)
 
 /-- `‖F‖_{L^p} ≤ Σᵢ ‖Fᵢ‖_{L^p}` for a continuous vector field (sup norm on `δ → ℝ`). -/
 theorem eLpNorm_le_sum_eLpNorm_apply {δ : Type*} [Fintype δ] {F : (ι → ℝ) → δ → ℝ}
@@ -39,14 +48,16 @@ theorem eLpNorm_le_sum_eLpNorm_apply {δ : Type*} [Fintype δ] {F : (ι → ℝ)
     (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun i _ => norm_nonneg _)).2 fun i =>
       Finset.single_le_sum (f := fun i => ‖F x i‖) (fun i _ => norm_nonneg _) (Finset.mem_univ i)
   calc eLpNorm F p (vol ι) ≤ eLpNorm (fun x => ∑ i, ‖F x i‖) p (vol ι) :=
-        eLpNorm_mono_ae (Eventually.of_forall fun x => by
+        eLpNorm_mono_ae hF.aestronglyMeasurable (Eventually.of_forall fun x => by
           rw [Real.norm_eq_abs, abs_of_nonneg (Finset.sum_nonneg fun i _ => norm_nonneg _)]
           exact h1 x)
     _ = eLpNorm (∑ i, fun x => ‖F x i‖) p (vol ι) := by
         congr 1; funext x; simp [Finset.sum_apply]
     _ ≤ ∑ i, eLpNorm (fun x => ‖F x i‖) p (vol ι) :=
-        eLpNorm_sum_le (fun i _ => ((continuous_apply i).comp hF).norm.aestronglyMeasurable) hp
-    _ = ∑ i, eLpNorm (fun x => F x i) p (vol ι) := by simp_rw [eLpNorm_norm]
+        eLpNorm_sum_le hp
+    _ = ∑ i, eLpNorm (fun x => F x i) p (vol ι) := by
+          exact Finset.sum_congr rfl fun j _ =>
+            eLpNorm_norm _ ((continuous_apply j).comp hF).aestronglyMeasurable
 
 /-- The partial derivative of a vector field is computed componentwise. -/
 theorem pd_apply_coord [DecidableEq ι] {δ : Type*} [Fintype δ] {v : (ι → ℝ) → δ → ℝ}
@@ -75,7 +86,7 @@ theorem eLpNorm_fun_sum_le {δ : Type*} (s : Finset δ) {F : δ → (ι → ℝ)
     eLpNorm (fun x => ∑ j ∈ s, F j x) p (vol ι) ≤ ∑ j ∈ s, eLpNorm (F j) p (vol ι) := by
   have : (fun x => ∑ j ∈ s, F j x) = ∑ j ∈ s, F j := by funext x; simp [Finset.sum_apply]
   rw [this]
-  exact eLpNorm_sum_le (fun j hj => (hF j hj).aestronglyMeasurable) hp
+  exact eLpNorm_sum_le hp
 
 /-- `∑ _k : Fin d, ENNReal.ofReal c` equals the nonnegative extended-real value of `d * c`. -/
 theorem sum_const_ofReal (d : ℕ) (c : ℝ) :

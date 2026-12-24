@@ -163,8 +163,12 @@ theorem macro_transport_term_le_mt (hQ : TransportAdmissible Q B.r) (k : ℕ) (�
       integrable_gauss_mul Wt B' hg α 0 X (hsl (FMAux.sm_Dab B' Wt s α 0 hFm))
         (2 * (α.abs + MI.abs 0) + 9) (d := K1 * (B'.Cs s X * (bracket X)⁻¹) * E) fun V =>
           (hb1 B' hB' s hs W hW.1 X V).trans (le_of_eq (by rw [hE]; ring))
+    have hRcX : Continuous (R X) := by
+      have hslice : Continuous (fun V : Vel 3 => (X, V)) := continuous_const.prodMk continuous_id
+      have h := hRc.comp hslice
+      simpa only [Function.comp_def] using h
     have iR : Integrable fun V => R X V * B'.Dab Wt s α 0 g X V :=
-      integrable_gauss_mul Wt B' hg α 0 X (hRc.comp (continuous_const.prodMk continuous_id))
+      integrable_gauss_mul Wt B' hg α 0 X hRcX
         (2 * α.abs + 9) (d := KR * (B'.Cs s X * (bracket X)⁻¹) * E0) fun V =>
           (hRb X V).trans (le_of_eq (by rw [hE0]; ring))
     have iP : ∀ (j : Fin 3) (i : Fin 5), Integrable fun V =>

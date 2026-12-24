@@ -402,7 +402,6 @@ theorem barrier_case_far {A Lam D r σ σ₀ τ Rσ Y : ℝ} (hA1 : A ≤ 1) (hL
     _ ≤ τ * Y := hY
     _ ≤ (2 - σ) * Y := mul_le_mul_of_nonneg_right hlarge.le hY0
 
-set_option maxHeartbeats 1000000 in
 variable (d) in
 /-- **The key estimate**: for `q` large and `ε` small, `𝓜⁻_σ f(e) ≥ 0` at every unit vector `e`,
 uniformly in `σ ∈ [σ₀, 2)`. Near `y = 0` the second-order expansion of `f` gives a positive
@@ -420,16 +419,16 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
   set q : ℕ := ⌈6 * d * Lam / lam⌉₊ + d + 1 with hq_def
   have hq1 : 6 * d * Lam / lam ≤ (q : ℝ) - 1 := by
     rw [hq_def]; push_cast; linarith [Nat.le_ceil (6 * d * Lam / lam)]
-  have hqd : d ≤ 2 * q := by omega
+  have hdq : d ≤ q := Nat.le_succ_of_le (Nat.le_add_left d _)
+  have hqd : d ≤ 2 * q := hdq.trans (Nat.le_mul_of_pos_left q two_pos)
   have hd0 : (0 : ℝ) < d := by linarith
   have hkey : 3 * Lam ≤ lam * (q - 1) / (2 * d) := by
     rw [le_div_iff₀ (by positivity)]
     have h := mul_le_mul_of_nonneg_left hq1 hl.le
     have e : lam * (6 * d * Lam / lam) = 6 * d * Lam := by field_simp
     linarith
-  have hq0 : (1 : ℝ) ≤ q := by
-    have : 1 ≤ q := by omega
-    exact_mod_cast this
+  have hq1n : 1 ≤ q := Nat.le_add_left 1 _
+  have hq0 : (1 : ℝ) ≤ q := by exact_mod_cast hq1n
   set r : ℝ := 1 / (2 * (q + 2)) with hr_def
   have hr : 0 < r := by positivity
   have hr4 : r ≤ 1 / 4 := by
@@ -451,7 +450,7 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
   have hτIstar : τ * (lam * c₃ * Istar) = 4 * Lam * (d * ω) / (σ₀ * r ^ 2) := by
     rw [hIstar_def]; field_simp
   clear_value K Istar c₃ τ r
-  refine ⟨q, (1 / 4) ^ K, by omega, by positivity, pow_le_one₀ (by norm_num) (by norm_num), ?_⟩
+  refine ⟨q, (1 / 4) ^ K, hq1n, by positivity, pow_le_one₀ (by norm_num) (by norm_num), ?_⟩
   intro σ hσ hσ2 ε hε hεK e he
   have hσ0 : 0 < σ := hσ₀.trans_le hσ
   have h2σ : 0 < 2 - σ := by linarith
@@ -495,7 +494,7 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
       (by positivity : (0 : ℝ) ≤ 2 * A)
     rw [← hδ] at h1
     refine mul_le_mul_of_nonneg_right ?_ (nlKernel_nonneg σ y)
-    nlinarith [hf0 (e - y)]
+    linarith [mul_nonneg hl.le (hf0 (e - y))]
   have hLF : ∀ y, (ball (0 : E) r).indicator P1 y + (ball (-e) (1 / 2)).indicator P2 y -
       (ball (0 : E) r)ᶜ.indicator P3 y ≤ F y := fun y => by
     by_cases hy : y ∈ ball (0 : E) r
@@ -537,7 +536,7 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
         have h0 : 0 ≤ lam * f (e + y) * nlKernel d σ y :=
           mul_nonneg (mul_nonneg hl.le (hf0 _)) (nlKernel_nonneg σ y)
         simp only [P3] at this ⊢
-        nlinarith
+        linarith
   -- integrability of the three pieces
   have hJ2 := integrableOn_ball_kernel_sq hd hσ2 hr (d := d)
   have hJ1 : IntegrableOn (fun y : E => ⟪e, y⟫ ^ 2 * nlKernel d σ y) (ball 0 r) :=
@@ -548,7 +547,7 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
         refine mul_le_mul_of_nonneg_right ?_ (nlKernel_nonneg σ y)
         have := abs_real_inner_le_norm e y
         rw [he, one_mul] at this
-        nlinarith [abs_nonneg ⟪e, y⟫, sq_abs ⟪e, y⟫])
+        exact sq_le_sq.2 (by rwa [abs_norm]))
   have hP1 : IntegrableOn P1 (ball (0 : E) r) := by
     have := (hJ1.const_mul (A * q * lam * (q - 1) / 2)).sub (hJ2.const_mul (2 * A * q * Lam))
     refine MeasureTheory.IntegrableOn.congr_fun this (fun y _ => ?_) measurableSet_ball
@@ -699,7 +698,7 @@ theorem barrier_key (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (hlL : lam
   have hsum : (2 - σ) * (I1 + I2 - I3) ≤ (2 - σ) * G :=
     mul_le_mul_of_nonneg_left hmono h2σ.le
   have hT2 : 0 ≤ (2 - σ) * I2 := mul_nonneg h2σ.le hI2'
-  rcases hcase with h | h <;> nlinarith
+  rcases hcase with h | h <;> linarith
 
 /-! ### Scaling and the lower bound -/
 

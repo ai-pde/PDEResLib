@@ -238,11 +238,13 @@ private theorem tested_primitive_smooth (x : S.generator.domain) {F : ℝ → H}
   have hgI : Integrable g μ := hg.integrable (by norm_num)
   have hI₁ : IntegrableOn (fun t => ⟪ψ, g t⟫_ℂ) (Ioo 0 T) :=
     ((innerSL ℂ ψ).restrictScalars ℝ).integrable_comp hgI
+  have hc₂ : ContinuousOn (fun t => ⟪χ, u t⟫_ℂ) (Icc 0 T) := continuousOn_const.inner hu
   have hI₂ : IntegrableOn (fun t => ⟪χ, u t⟫_ℂ) (Ioo 0 T) :=
-    (continuousOn_const.inner hu).integrableOn_Icc.mono_set Ioo_subset_Icc_self
+    hc₂.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+  have hc₃ : ContinuousOn (fun t => ⟪φ, F t⟫_ℂ) (Icc 0 T) :=
+    continuousOn_const.inner hF.continuous.continuousOn
   have hI₃ : IntegrableOn (fun t => ⟪φ, F t⟫_ℂ) (Ioo 0 T) :=
-    (continuousOn_const.inner hF.continuous.continuousOn).integrableOn_Icc.mono_set
-      Ioo_subset_Icc_self
+    hc₃.integrableOn_Icc.mono_set Ioo_subset_Icc_self
   have hI : IntervalIntegrable Dd volume 0 T :=
     (intervalIntegrable_iff_integrableOn_Ioo_of_le hT.le).2 ((hI₁.neg.sub hI₂).add hI₃)
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hT.le hU hDer hI
@@ -308,7 +310,7 @@ private theorem integral_norm_sub_eq {μ : Measure ℝ} {F G : ℝ → H}
     (hF : Integrable F μ) (hG : Integrable G μ) :
     (∫ r, ‖F r - G r‖ ∂μ) = ‖hF.toL1 F - hG.toL1 G‖ := by
   have hsub : Integrable (fun r => F r - G r) μ := hF.sub hG
-  rw [Lp.norm_def, eLpNorm_one_eq_lintegral_enorm,
+  rw [Lp.norm_def, eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _),
     integral_norm_eq_lintegral_enorm hsub.aestronglyMeasurable]
   congr 1
   apply lintegral_congr_ae
@@ -319,7 +321,7 @@ private theorem integral_norm_sub_eq {μ : Measure ℝ} {F G : ℝ → H}
 omit [InnerProductSpace ℂ H] [CompleteSpace H] in
 private theorem norm_toL1_eq {μ : Measure ℝ} {F : ℝ → H} (hF : Integrable F μ) :
     ‖hF.toL1 F‖ = ∫ r, ‖F r‖ ∂μ := by
-  rw [Lp.norm_def, eLpNorm_congr_ae hF.coeFn_toL1, eLpNorm_one_eq_lintegral_enorm,
+  rw [Lp.norm_def, eLpNorm_congr_ae hF.coeFn_toL1, eLpNorm_one_eq_lintegral_eNorm hF.aestronglyMeasurable,
     integral_norm_eq_lintegral_enorm hF.aestronglyMeasurable]
 
 private theorem tendsto_integral_clm_of_uniform_diff {E : Type*}

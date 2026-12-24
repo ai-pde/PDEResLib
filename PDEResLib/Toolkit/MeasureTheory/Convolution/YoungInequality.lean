@@ -110,12 +110,14 @@ theorem eLpNorm_convolution_le_top {k f : G → ℝ} (hk : AEStronglyMeasurable 
 
 /-- **Young's inequality, `r = ∞`, `p = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^∞} ‖f‖_{L^1}`. -/
 theorem eLpNorm_convolution_le_top_left {k f : G → ℝ} (hf : AEStronglyMeasurable f μ) :
-    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤ eLpNorm k ∞ μ * eLpNorm f 1 μ :=
+    PDEResLib.eLpNormWithoutMeasurability (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤
+      PDEResLib.eLpNormWithoutMeasurability k ∞ μ * PDEResLib.eLpNormWithoutMeasurability f 1 μ :=
   _root_.Library.YoungConvolution.eLpNorm_convolution_le_top_left μ hf
 
 /-- **Young's inequality, `p = ∞`, `r = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^1} ‖f‖_{L^∞}`. -/
 theorem eLpNorm_convolution_le_top_right {k f : G → ℝ} (hk : AEStronglyMeasurable k μ) :
-    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤ eLpNorm k 1 μ * eLpNorm f ∞ μ :=
+    PDEResLib.eLpNormWithoutMeasurability (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤
+      PDEResLib.eLpNormWithoutMeasurability k 1 μ * PDEResLib.eLpNormWithoutMeasurability f ∞ μ :=
   _root_.Library.YoungConvolution.eLpNorm_convolution_le_top_right μ hk
 
 end Endpoints
@@ -191,8 +193,8 @@ theorem ae_enorm_convolution_eq_lintegral_of_nonneg {k f : G → ℝ} {p r q : �
   have hfinite {g : G → ℝ} {a : ℝ} (ha : 0 < a)
       (hg : MemLp g (ENNReal.ofReal a) μ) : (∫⁻ t, ‖g t‖ₑ ^ a ∂μ) ≠ ⊤ := by
     have h := hg.eLpNorm_ne_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [ha]) (by simp),
-      ENNReal.toReal_ofReal ha.le] at h
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [ha]) (by simp)
+      hg.aestronglyMeasurable, ENNReal.toReal_ofReal ha.le] at h
     intro htop
     exact h (by rw [htop, ENNReal.top_rpow_of_pos (one_div_pos.mpr ha)])
   filter_upwards [ae_convolutionExistsAt μ hk.aestronglyMeasurable hf.aestronglyMeasurable

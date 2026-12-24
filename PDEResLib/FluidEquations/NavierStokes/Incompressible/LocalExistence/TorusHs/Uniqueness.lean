@@ -42,8 +42,8 @@ theorem ns_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {ν : ℝ} (hν 
     Measure.restrict_congr_set Ioc_ae_eq_Icc
   -- the difference estimate with `vᵢ = ι uᵢ`, `K = max R₁ R₂`, `R = max R₂ 0`
   have hdiff := ae_norm_sq_sub_le_ns hs hν hT hu₁ hu₂
-    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu₁.1.1)
-    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu₂.1.1)
+    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu₁.1.aestronglyMeasurable)
+    ((TorusSobolev.Solenoidal.inclusion hss).continuous.comp_aestronglyMeasurable hu₂.1.aestronglyMeasurable)
         (K := max R₁ R₂)
     (R := max R₂ 0) (hR₁.mono fun _ h => h.trans (le_max_left _ _))
     (hR₂.mono fun _ h => h.trans (le_max_right _ _))

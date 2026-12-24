@@ -127,7 +127,7 @@ theorem MemWkp.exists_eLpNorm_le_of_le_sobolevConjugate (hp : 1 ≤ p) (hpn : p 
   refine ⟨max 1 C₀, max_ne_top ENNReal.one_ne_top ENNReal.coe_ne_top, fun f hf r hpr hrs => ?_⟩
   have hgns : eLpNorm f s μ ≤ C₀ * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ :=
     hf.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn (inv_sobolevConjugate hp0 hpn)
-  have hfm : AEStronglyMeasurable f μ := (hf.memLp_top).1
+  have hfm : AEStronglyMeasurable f μ := hf.memLp_top.aestronglyMeasurable
   -- the interpolation parameter
   have hrt : r ≠ ∞ := ne_top_of_le_ne_top ENNReal.coe_ne_top hrs
   set R := r.toReal with hR

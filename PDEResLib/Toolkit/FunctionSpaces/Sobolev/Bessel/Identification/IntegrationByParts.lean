@@ -60,10 +60,10 @@ theorem MemWkp.integral_smul_weakFDeriv_apply_eq_neg [p.HolderConjugate q]
   have hDv := (ContinuousLinearMap.apply ℝ F w).comp_memLp' (hv.memLp_weakFDeriv le_rfl)
   simp only [Measure.restrict_univ, Opens.coe_top] at hu' hv' hDu hDv
   have i1 : Integrable (fun x => u x • weakFDeriv μ ⊤ v x w) μ :=
-    memLp_one_iff_integrable.1 (hDv.smul (r := 1) hu')
+    memLp_one_iff_integrable.1 (hu'.smul (r := 1) hDv)
   have i2 : Integrable (fun x => weakFDeriv μ ⊤ u x w • v x) μ :=
-    memLp_one_iff_integrable.1 (hv'.smul (r := 1) hDu)
-  have h0 := hD.integral_eq_zero (memLp_one_iff_integrable.1 (hv'.smul (r := 1) hu'))
+    memLp_one_iff_integrable.1 (hDu.smul (r := 1) hv')
+  have h0 := hD.integral_eq_zero (memLp_one_iff_integrable.1 (hu'.smul (r := 1) hv'))
     ((i1.add i2).congr (ae_of_all _ fun x => by simp))
   simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply] at h0
   rw [integral_add i1 i2] at h0

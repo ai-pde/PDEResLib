@@ -44,7 +44,7 @@ theorem ofIsometryGroup_generator {D : Submodule ℝ E} {A : D →ₗ[ℝ] E}
   have hgenAt : ∀ z : D, T.HasGenAt z (A z) := fun z => by
     have hd := hgen.hasDerivAt 0 z
     rw [hS.map_zero, hasDerivAt_iff_tendsto_slope] at hd
-    refine (hd.mono_left (nhdsWithin_mono _ fun h (hh : 0 < h) => hh.ne')).congr fun h => ?_
+    refine (hd.mono_left (nhdsWithin_mono _ (show Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh => hh.ne'))).congr fun h => ?_
     simp [slope, T, ofIsometryGroup, hS.map_zero]
   have hDsub : ∀ z : D, (z : E) ∈ T.generator.domain := fun z =>
     T.mem_domain_of_hasGenAt (hgenAt z)

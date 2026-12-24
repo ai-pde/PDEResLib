@@ -193,8 +193,11 @@ private theorem convolution_neg_eq_conj {G₁ G₂ : E → ℂ} (h₁ : ∀ᵐ �
   rw [convolution_def, convolution_def, ← integral_conj,
     ← integral_neg_eq_self (fun η => B (G₁ η) (G₂ (-ξ - η))) volume]
   refine integral_congr_ae ?_
-  have h₂' : ∀ᵐ η ∂volume, G₂ (-(ξ - η)) = conj (G₂ (ξ - η)) :=
-    (quasiMeasurePreserving_sub_left_of_right_invariant volume ξ).ae h₂
+  have hsub : QuasiMeasurePreserving (fun η : E => ξ - η) volume volume :=
+    quasiMeasurePreserving_sub_left_of_right_invariant volume ξ
+  have h₂' : ∀ᵐ η ∂volume, G₂ (-(ξ - η)) = conj (G₂ (ξ - η)) := by
+    have h := hsub.ae h₂
+    simpa only [Function.comp_def] using h
   filter_upwards [h₁, h₂'] with η e₁ e₂
   rw [show -ξ - -η = -(ξ - η) by abel, e₁, e₂, hB]
 

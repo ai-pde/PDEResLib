@@ -72,6 +72,7 @@ private theorem stab_pow_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     (hspec : ∀ μ ∈ spectrum ℂ a, ‖μ‖ ≤ ρ) : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ, ‖a ^ n‖ ≤ C₀ * R ^ n := by
   have hR : 0 < R := hρ.trans_lt hρR
   have hsr : spectralRadius ℂ a ≤ ENNReal.ofReal ρ := by
+    rw [spectralRadius_eq_of_unital]
     refine iSup₂_le fun μ hμ => ?_
     refine ENNReal.coe_le_coe.2 ((Real.le_toNNReal_iff_coe_le hρ).2 ?_)
     rw [coe_nnnorm]

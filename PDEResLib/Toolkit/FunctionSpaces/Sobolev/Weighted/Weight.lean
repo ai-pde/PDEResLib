@@ -247,7 +247,7 @@ theorem memLp_of_continuousOn_of_compact {g : E → G} {K : Set E} (hK : IsCompa
     (hC : ∀ x ∈ K, ‖g x‖ ≤ C) (p : ℝ≥0∞) : MemLp g p (w.measure μ) := by
   have hgK : K.indicator g = g := Set.indicator_eq_self.2 fun x hx =>
     by_contra fun h => hx (hzero x h)
-  rw [← hgK, memLp_indicator_iff_restrict hK.measurableSet]
+  rw [← hgK, memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet]
   have : IsFiniteMeasure ((w.measure μ).restrict K) :=
     isFiniteMeasure_restrict.2 (w.measure_lt_top_of_isCompact μ hK hKΩ).ne
   have hm : AEStronglyMeasurable g ((w.measure μ).restrict K) :=
@@ -291,7 +291,7 @@ theorem tendsto_integral_smul_of_tendsto_Lp {α : Type*} [MeasurableSpace α] {�
     {h₀ : Lp G p ν} (hh : Tendsto h l (𝓝 h₀)) :
     Tendsto (fun i => ∫ x, ψ x • h i x ∂ν) l (𝓝 (∫ x, ψ x • h₀ x ∂ν)) := by
   have hint : ∀ g : Lp G p ν, Integrable (fun x => ψ x • g x) ν :=
-    fun g => memLp_one_iff_integrable.1 ((Lp.memLp g).smul hψq)
+    fun g => memLp_one_iff_integrable.1 (hψq.smul (Lp.memLp g))
   refine tendsto_integral_of_L1 _ (hint h₀).1 (Eventually.of_forall fun i => hint (h i)) ?_
   have hlim := ENNReal.Tendsto.const_mul ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hh)
     (Or.inr hψq.eLpNorm_ne_top)
@@ -300,9 +300,10 @@ theorem tendsto_integral_smul_of_tendsto_Lp {α : Type*} [MeasurableSpace α] {�
     fun i => ?_
   calc ∫⁻ x, ‖ψ x • h i x - ψ x • h₀ x‖ₑ ∂ν
       = eLpNorm (ψ • (⇑(h i) - ⇑h₀)) 1 ν := by
-        rw [eLpNorm_one_eq_lintegral_enorm]
+        rw [eLpNorm_one_eq_lintegral_eNorm
+          (hψq.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
         simp [smul_sub]
-    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm
-        ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)) hψq.1
+    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm hψq.aestronglyMeasurable
+        ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
 
 end PDEResLib

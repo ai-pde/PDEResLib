@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import Mathlib
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Library.SobolevSpaces
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.SmoothDomains
@@ -68,7 +69,7 @@ would give an equivalent seminorm, but the textbook kernel is Euclidean), and th
 `μU d U ⊗ μU d U`; on the diagonal the quotient is `0` by Lean's convention, a null set.
 Reference: `Sobolev.slobENorm` (`PDE/FunctionSpaces/SobolevSpace/SlobodeckijDomain.lean`). -/
 def slobENorm (σ : ℝ) (q : ℝ≥0∞) (U : Set (Fin d → ℝ)) (g : (Fin d → ℝ) → ℝ) : ℝ≥0∞ :=
-  eLpNorm (fun z : (Fin d → ℝ) × (Fin d → ℝ) =>
+  PDEResLib.eLpNormWithoutMeasurability (fun z : (Fin d → ℝ) × (Fin d → ℝ) =>
       (g z.1 - g z.2) /
         ‖(WithLp.toLp 2 (z.1 - z.2) : EuclideanSpace ℝ (Fin d))‖ ^ (σ + (d : ℝ) / q.toReal))
     q ((μU d U).prod (μU d U))
@@ -161,7 +162,7 @@ theorem slobENorm_congr_ae (σ : ℝ) (q : ℝ≥0∞) {U : Set (Fin d → ℝ)}
     (h : g =ᵐ[μU d U] g') : slobENorm σ q U g = slobENorm σ q U g' := by
   haveI : SFinite (μU d U) := by unfold μU; infer_instance
   unfold slobENorm
-  refine eLpNorm_congr_ae ?_
+  refine PDEResLib.eLpNormWithoutMeasurability_congr_ae ?_
   set N : Set (Fin d → ℝ) := {x | g x ≠ g' x} with hNdef
   have hN : μU d U N = 0 := h
   rw [Filter.EventuallyEq, ae_iff]
@@ -190,7 +191,7 @@ theorem slobENorm_const_mul (σ : ℝ) (q : ℝ≥0∞) (U : Set (Fin d → ℝ)
     funext z
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [← mul_sub, mul_div_assoc]
-  rw [hker, eLpNorm_const_smul]
+  rw [hker, PDEResLib.eLpNormWithoutMeasurability_const_smul]
 
 end SlobodeckijAPI
 

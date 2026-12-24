@@ -124,10 +124,13 @@ theorem euclideanAdm_neg {x : EuclideanSpace ℝ (Fin d)} {r : ℝ} :
 theorem euclideanAdm_lintegral_lt_top (hp : 0 < p) {x : EuclideanSpace ℝ (Fin d)} {r : ℝ} :
     ∀ ug ∈ euclideanAdm d p x r, ∫⁻ y in ball x r, ENNReal.ofReal (|ug.1 y| ^ p) < ⊤ := by
   rintro ⟨u, g⟩ ⟨hu, -, -⟩
-  have hn := eLpNorm_norm (p := ENNReal.ofReal p) (μ := volume.restrict (ball x r)) u
+  have hm : AEStronglyMeasurable u (volume.restrict (ball x r)) := hu.memLp.aestronglyMeasurable
+  have hn := eLpNorm_norm (p := ENNReal.ofReal p) (μ := volume.restrict (ball x r)) u hm
   simp only [Real.norm_eq_abs] at hn
   dsimp only
-  rw [← eLpNorm_ofReal_rpow hp (fun y => abs_nonneg _), hn]
+  have habs : AEStronglyMeasurable (fun y => |u y|) (volume.restrict (ball x r)) :=
+    hm.aemeasurable.abs.aestronglyMeasurable
+  rw [← eLpNorm_ofReal_rpow hp (fun y => abs_nonneg _), eLpNormWithoutMeasurability_eq habs, hn]
   exact ENNReal.rpow_lt_top_of_nonneg hp.le hu.memLp.eLpNorm_ne_top
 
 /-! ### The isoperimetric inequality for pairs -/
@@ -163,8 +166,8 @@ theorem exists_isoperimetric_pair (hp : 1 ≤ p) :
   have hm : ∀ P : ℝ → Prop, volume (B ∩ {y | P (v y)}) = volume (B ∩ {y | P (u y)}) :=
     fun P => measure_congr <| by
       filter_upwards [hvu'] with y hy
-      change (y ∈ B ∧ P (v y)) = (y ∈ B ∧ P (u y))
-      exact propext ⟨fun h' => ⟨h'.1, hy h'.1 ▸ h'.2⟩, fun h' => ⟨h'.1, (hy h'.1).symm ▸ h'.2⟩⟩
+      change (y ∈ B ∧ P (v y)) ↔ (y ∈ B ∧ P (u y))
+      exact ⟨fun h' => ⟨h'.1, hy h'.1 ▸ h'.2⟩, fun h' => ⟨h'.1, (hy h'.1).symm ▸ h'.2⟩⟩
   have hiso := hI x₀ r hr Ω hBΩ (ENNReal.ofReal p) (ENNReal.one_le_ofReal.2 hp) v hv k h hkh
     (by rw [hm (· ≤ k)]; exact hZ)
   have hint : ∫⁻ y in B ∩ {y | k < v y ∧ v y < h}, ‖weakFDeriv volume Ω v y‖ₑ =
@@ -172,8 +175,8 @@ theorem exists_isoperimetric_pair (hp : 1 ≤ p) :
     rw [Measure.restrict_congr_set (show (B ∩ {y | k < v y ∧ v y < h} : Set _) =ᵐ[volume]
       (B ∩ {y | k < u y ∧ u y < h} : Set _) from by
         filter_upwards [hvu'] with y hy
-        change (y ∈ B ∧ (k < v y ∧ v y < h)) = (y ∈ B ∧ (k < u y ∧ u y < h))
-        exact propext ⟨fun h' => ⟨h'.1, hy h'.1 ▸ h'.2⟩,
+        change (y ∈ B ∧ (k < v y ∧ v y < h)) ↔ (y ∈ B ∧ (k < u y ∧ u y < h))
+        exact ⟨fun h' => ⟨h'.1, hy h'.1 ▸ h'.2⟩,
           fun h' => ⟨h'.1, (hy h'.1).symm ▸ h'.2⟩⟩)]
     refine lintegral_congr_ae ?_
     filter_upwards [ae_restrict_of_ae_restrict_of_subset Set.inter_subset_left hvg] with y hy

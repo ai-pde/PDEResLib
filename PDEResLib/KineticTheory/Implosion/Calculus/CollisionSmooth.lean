@@ -69,7 +69,7 @@ theorem norm_iteratedFDeriv_slice_le {G : P × Vel 3 → ℝ} (hG : ContDiff ℝ
     iteratedFDeriv_comp_add_left]
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   have h1 : ∏ _i : Fin n, ‖ContinuousLinearMap.inr ℝ P (Vel 3)‖ ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => norm_nonneg _) fun _ _ =>
+    Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun _ _ =>
       ContinuousLinearMap.norm_inr_le_one ℝ P (Vel 3)
   have h2 : (p, (0 : Vel 3)) + ContinuousLinearMap.inr ℝ P (Vel 3) w = (p, w) := by simp
   rw [h2]

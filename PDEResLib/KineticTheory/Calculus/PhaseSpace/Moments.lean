@@ -161,7 +161,7 @@ theorem norm_iteratedFDeriv_slice_le {G : P × Ω → ℝ} (hG : ContDiff ℝ �
   rw [iteratedFDeriv_slice hG]
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   exact mul_le_of_le_one_right (norm_nonneg _)
-    (Finset.prod_le_one (fun _ _ => norm_nonneg _) fun _ _ =>
+    (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun _ _ =>
       ContinuousLinearMap.norm_inl_le_one ℝ P Ω)
 
 /-- If `G` is smooth, then the map `fun V => iteratedFDeriv ℝ n (fun q => G (q, V)) p` is
@@ -201,7 +201,8 @@ theorem hasFDerivAt_moment_of_contDiff {G : P → Ω → ℝ}
     have h := ((hG.differentiable one_ne_zero (p, V)).hasFDerivAt.comp p
       (hasFDerivAt_prodMk_left (𝕜 := ℝ) p V)).differentiableAt
     exact h
-  refine hasFDerivAt_moment hε (fun p _ V => (hd p V).hasFDerivAt) (fun p _ => ?_)
+  refine hasFDerivAt_moment (G' := fun p V => fderiv ℝ (fun q => G q V) p) (p₀ := p₀) hε
+    (fun p _ V => (hd p V).hasFDerivAt) (fun p _ => ?_)
     (continuous_fderiv_slice hG p₀).aestronglyMeasurable hφm hφ hb hwb hG0
   exact (hG.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
 
@@ -314,9 +315,11 @@ theorem hasFDerivAt_momD (hG : LocDom μ w G) (hφm : AEStronglyMeasurable φ μ
   have he : ∫ V, φ V • e (iteratedFDeriv ℝ (n + 1) (fun q => G q V) p₀) ∂μ =
       e (momD μ G φ (n + 1) p₀) := by
     simp_rw [← map_smul]
-    exact ContinuousLinearEquiv.integral_comp_comm (𝕜 := ℝ) (μ := μ)
+    have h' := ContinuousLinearEquiv.integral_comp_comm (𝕜 := ℝ) (μ := μ)
       (E := ContinuousMultilinearMap ℝ (fun _ : Fin (n + 1) => P) ℝ)
-      (F := P →L[ℝ] ContinuousMultilinearMap ℝ (fun _ : Fin n => P) ℝ) e.toContinuousLinearEquiv _
+      (F := P →L[ℝ] ContinuousMultilinearMap ℝ (fun _ : Fin n => P) ℝ) e.toContinuousLinearEquiv
+      (fun V => φ V • iteratedFDeriv ℝ (n + 1) (fun q => G q V) p₀)
+    exact h'
   rw [he] at h
   exact h
 

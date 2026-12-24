@@ -29,6 +29,9 @@ open KineticTheory.Landau.Implosion (st5ToMacro)
 open FluidEquations.CompressibleEuler.Implosion (ImplodingProfile R3)
 open FluidEquations.CompressibleEuler.Implosion.LinearStability
 
+local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
+  IsBoundedSMul.continuousSMul
+
 /-! ### Duhamel integrals of functions of `(s, X)` -/
 
 /-- `∫₀ˢ c(s') O(s − s', X) ds'`. -/
@@ -250,8 +253,10 @@ theorem Yc_eq_mild (_D : UData T ψ φ εφ h εh) (α : Fin L → ℂ) {c : Fin
         (fun s' => T (s - s') (c i s' • (ofRad (h i) : XC (w.par η ϖ hϖ) (2 * k)))) volume 0 s := by
       intro i _
       refine ContinuousOn.intervalIntegrable_of_Icc hs ?_
-      refine T.continuousOn_uncurry.comp ((continuous_const.sub continuous_id).prodMk
-        ((hc i).smul continuous_const)).continuousOn fun r hr => ⟨?_, mem_univ _⟩
+      refine T.continuousOn_uncurry.comp
+        (f := fun r => (s - r, c i r • (ofRad (h i) : XC (w.par η ϖ hϖ) (2 * k))))
+        ((continuous_const.sub continuous_id).prodMk
+          ((hc i).smul continuous_const)).continuousOn fun r hr => ⟨?_, mem_univ _⟩
       show (0 : ℝ) ≤ s - r
       linarith [hr.2]
     simp_rw [map_sum]

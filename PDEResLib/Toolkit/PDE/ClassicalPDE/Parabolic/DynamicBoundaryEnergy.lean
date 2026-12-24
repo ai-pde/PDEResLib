@@ -189,8 +189,8 @@ lemma energy_continuousOn (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
   intro t ht
   have hsub : Icc 0 (t + 1) ∈ 𝓝[Ici 0] t := by
-    apply inter_mem_nhdsWithin
-    exact Iic_mem_nhds (by linarith [mem_Ici.mp ht])
+    change Ici 0 ∩ Iic (t + 1) ∈ 𝓝[Ici 0] t
+    exact inter_mem_nhdsWithin _ (Iic_mem_nhds (by linarith))
   refine ContinuousWithinAt.mono_of_mem_nhdsWithin ?_ hsub
   have hIcc : Icc (0:ℝ) (t + 1) ⊆ Ici 0 := fun τ hτ => hτ.1
   have h1 : ContinuousOn (fun τ => ∫ x in Ω, w x τ ^ 2) (Icc 0 (t + 1)) :=
@@ -202,7 +202,7 @@ lemma energy_continuousOn (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     continuousOn_setIntegral_of_continuousOn hcl frontier_subset_closure
       isClosed_frontier.measurableSet (frontier_lt_top hC1 hb)
       isCompact_Icc
-      ((ha.comp continuousOn_fst fun p hp => hp.1).mul
+      ((ha.comp continuousOn_fst fun p (hp : p ∈ closure Ω ×ˢ Icc 0 (t + 1)) => hp.1).mul
         ((hw.cont.mono (prod_mono_right hIcc)).pow 2))
   exact (h1.add h2) t ⟨mem_Ici.mp ht, by linarith⟩
 

@@ -152,8 +152,10 @@ theorem totallyBounded_setOf_ae_eq_of_lipschitzOn {Ω : Set α} (hΩ : TotallyBo
     rw [Pi.sub_apply, h2, h3, Pi.sub_apply]
   have hbound : eLpNorm (rep u - rep v) p (μ.restrict Ω) ≤
       μ Ω ^ p.toReal⁻¹ * ENNReal.ofReal (c * η) := by
+    have hm := ((Lp.aestronglyMeasurable (u : Lp F p (μ.restrict Ω))).sub
+      (Lp.aestronglyMeasurable (v : Lp F p (μ.restrict Ω)))).congr hae
     have := eLpNorm_le_of_ae_bound (p := p) (μ := μ.restrict Ω) (f := rep u - rep v)
-      (C := c * η) (ae_restrict_of_forall_mem hΩm fun x hx => hclose x hx)
+      (C := c * η) hm (ae_restrict_of_forall_mem hΩm fun x hx => hclose x hx)
     simpa [Measure.restrict_apply MeasurableSet.univ] using this
   rw [Lp.dist_def, eLpNorm_congr_ae hae]
   calc (eLpNorm (rep u - rep v) p (μ.restrict Ω)).toReal
@@ -221,8 +223,8 @@ theorem totallyBounded_setOf_contDiffOn (hp : p ≠ ∞) {Ω U : Set E}
       (integrable_indicator_iff hKm).2 (hψc.integrableOn_compact hK)
     refine ⟨hint, ?_⟩
     rw [integral_norm_eq_lintegral_enorm hint.aestronglyMeasurable,
-      ← eLpNorm_one_eq_lintegral_enorm,
-      eLpNorm_indicator_eq_eLpNorm_restrict hKm]
+      ← eLpNorm_one_eq_lintegral_eNorm hint.aestronglyMeasurable,
+      eLpNorm_indicator_eq_eLpNorm_restrict hKm.nullMeasurableSet]
     refine ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (ENNReal.rpow_ne_top_of_nonneg (by
         have := ENNReal.toReal_mono hp hp1

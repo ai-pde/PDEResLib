@@ -76,10 +76,13 @@ theorem HasAngularTailBound.lintegral_sphere_smulAddNormSmulInv_le (h : HasAngul
   have hf : Measurable (Function.uncurry f) := by
     change Measurable fun p : ℝ × ℝ => ENNReal.ofReal (K.ang p.1 * ((1 - p.1) / 2) *
       (if r * (p.2 * √((1 - p.1) / 2)) ≤ R then M else 0) * p.2 ^ (2 - 2 * s))
-    refine Measurable.ennreal_ofReal (Measurable.mul (Measurable.mul
-      ((h.measurable_ang.comp measurable_fst).mul (by fun_prop)) (Measurable.ite
-        (measurableSet_le (by fun_prop) measurable_const) measurable_const measurable_const))
-      (by fun_prop))
+    have ht : Measurable (fun p : ℝ × ℝ => (1 - p.1) / 2) :=
+      (measurable_const.sub measurable_fst).div_const _
+    have hR : Measurable (fun p : ℝ × ℝ => r * (p.2 * √((1 - p.1) / 2))) :=
+      measurable_const.mul (measurable_snd.mul (Real.continuous_sqrt.measurable.comp ht))
+    exact (((h.measurable_ang.comp measurable_fst).mul ht).mul
+      (Measurable.ite (measurableSet_le hR measurable_const) measurable_const measurable_const)).mul
+        (measurable_snd.pow_const _) |>.ennreal_ofReal
   have hf0 : ∀ t ∈ Ioo (-1 : ℝ) 0, ∀ ρ, f t ρ = 0 := fun t ht ρ => by
     simp [f, hK.ang_eq_zero ⟨ht.1.le, ht.2⟩]
   have step1 : ∀ σ : sphere (0 : Vel d) 1, ENNReal.ofReal

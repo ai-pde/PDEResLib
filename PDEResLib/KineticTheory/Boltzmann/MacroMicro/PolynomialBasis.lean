@@ -89,29 +89,29 @@ private theorem macroMomentExpansion_axis (a : MacroMomentIdx → ℝ) (j : Fin 
   have hC : (∑ i, a (MacroMomentIdx.cubic i) * (v i * ‖v‖ ^ 2)) =
       a (MacroMomentIdx.cubic j) * (t * t ^ 2) := by
     rw [Finset.sum_eq_single j]
-    · simp [v, EuclideanSpace.single_apply, Real.norm_eq_abs, sq_abs]
+    · simp [v, PiLp.single_apply, Real.norm_eq_abs, sq_abs]
     · intro i _ hi
-      simp [v, EuclideanSpace.single_apply, Ne.symm hi]
+      simp [v, PiLp.single_apply, Ne.symm hi]
     · simp
   have hD : (∑ i, a (MacroMomentIdx.diagonal i) * v i ^ 2) =
       a (MacroMomentIdx.diagonal j) * t ^ 2 := by
     rw [Finset.sum_eq_single j]
-    · simp [v, EuclideanSpace.single_apply]
+    · simp [v, PiLp.single_apply]
     · intro i _ hi
-      simp [v, EuclideanSpace.single_apply, Ne.symm hi]
+      simp [v, PiLp.single_apply, Ne.symm hi]
     · simp
   have hQ : (∑ i, a (MacroMomentIdx.cross i) * (v i * v (i + 1))) = 0 := by
     apply Finset.sum_eq_zero
     intro i _
     by_cases hi : i = j
     · subst i
-      simp [v, EuclideanSpace.single_apply, Ne.symm (fin_three_succ_ne j)]
-    · simp [v, EuclideanSpace.single_apply, Ne.symm hi]
+      simp [v, PiLp.single_apply, Ne.symm (fin_three_succ_ne j)]
+    · simp [v, PiLp.single_apply, Ne.symm hi]
   have hL : (∑ i, a (MacroMomentIdx.linear i) * v i) = a (MacroMomentIdx.linear j) * t := by
     rw [Finset.sum_eq_single j]
-    · simp [v, EuclideanSpace.single_apply]
+    · simp [v, PiLp.single_apply]
     · intro i _ hi
-      simp [v, EuclideanSpace.single_apply, Ne.symm hi]
+      simp [v, PiLp.single_apply, Ne.symm hi]
     · simp
   change macroMomentExpansion a v = _
   rw [macroMomentExpansion_eq, hC, hD, hQ, hL]
@@ -128,7 +128,7 @@ private theorem macroMoment_cross_eq (a : MacroMomentIdx → ℝ)
   simp only [hC, hD, hL, h₀, zero_mul, Finset.sum_const_zero, zero_add, add_zero]
   have hj (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> decide
   rcases hj j with rfl | rfl | rfl <;>
-    norm_num [Fin.sum_univ_three, EuclideanSpace.single_apply,
+    norm_num [Fin.sum_univ_three, PiLp.single_apply,
     PiLp.add_apply, show (0 : Fin 3) + 1 = 1 by rfl,
     show (1 : Fin 3) + 1 = 2 by rfl, show (2 : Fin 3) + 1 = 0 by rfl,
     show (0 : Fin 3) ≠ 1 by decide, show (0 : Fin 3) ≠ 2 by decide,

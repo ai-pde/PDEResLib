@@ -33,8 +33,9 @@ private theorem continuousOn_re_eval {S : Set ℝ} {Φ : ℝ → ZeroAtInftyCont
     ContinuousOn (fun p : ℝ × Sp n => (Φ p.1 p.2).re) (S ×ˢ univ) := by
   have hb : ContinuousOn (fun t => (Φ t).toBCF) S :=
     ZeroAtInftyContinuousMap.isometry_toBCF.continuous.comp_continuousOn hΦ
+  have hs : MapsTo Prod.fst (S ×ˢ (univ : Set (Sp n))) S := fun _ hp => hp.1
   have h : ContinuousOn (fun p : ℝ × Sp n => ((Φ p.1).toBCF, p.2)) (S ×ˢ univ) :=
-    (hb.comp continuousOn_fst fun p hp => hp.1).prodMk continuousOn_snd
+    (hb.comp continuousOn_fst hs).prodMk continuousOn_snd
   exact Complex.continuous_re.comp_continuousOn (continuous_eval.comp_continuousOn h)
 
 /-- If `(n : ℝ) / 2 < r` and `g` is continuous on `S`, then `(fun p : ℝ × Sp n => pointwise n m hr

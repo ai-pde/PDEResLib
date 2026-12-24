@@ -70,6 +70,7 @@ theorem exists_contDiff_near_real {K : Set E} (hK : IsCompact K) {f : E → ℝ}
       ε hε
   refine ⟨G, hG, fun x hx => ?_⟩
   have := hh ⟨x, hx⟩
+  change |h ⟨x, hx⟩ - f x| < ε at this
   simpa [hhG] using this
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]

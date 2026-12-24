@@ -63,15 +63,17 @@ theorem locallyIntegrable_of_ae_velocityL2_bound {d : ℕ} {T : ℝ}
       refine (lintegral_mono_ae (g := fun _ : Vel d => M ^ 2) ?_).trans_eq
         (by simp only [lintegral_const])
       filter_upwards [ae_restrict_of_ae ht] with x hx
-      rw [← eLpNorm_two_sq]
+      have hm : AEStronglyMeasurable (fun v => F (t, x, v)) μv :=
+        (hF.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))).aestronglyMeasurable
+      rw [← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq hm]
       exact pow_le_pow_left'
         ((eLpNorm_mono_measure (fun v => F (t, x, v)) Measure.restrict_le_self).trans hx) 2
     · rw [lintegral_const]
-  have hLp : MemLp F 2 (ν'.prod (μ'.prod μv)) :=
-    ⟨hF.aestronglyMeasurable, by
-      apply (ENNReal.pow_lt_top_iff.mp ?_).resolve_right (by decide : (2 : ℕ) ≠ 0)
-      rw [eLpNorm_two_sq]
-      exact hE.trans_lt (by finiteness)⟩
+  have hLp : MemLp F 2 (ν'.prod (μ'.prod μv)) := by
+    rw [memLp_iff, ← eLpNormWithoutMeasurability_eq hF.aestronglyMeasurable]
+    apply (ENNReal.pow_lt_top_iff.mp ?_).resolve_right (by decide : (2 : ℕ) ≠ 0)
+    rw [eLpNorm_two_sq]
+    exact hE.trans_lt (by finiteness)
   exact hLp.integrable (by norm_num)
 
 /-- The tested transport pairing of a tensor expressed in terms of its density and flux. -/

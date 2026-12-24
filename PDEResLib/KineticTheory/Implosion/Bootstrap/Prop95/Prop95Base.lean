@@ -643,6 +643,7 @@ theorem boot_continuous_bs {B' : Background} (hB : B.Sibling B') {ε₀ T : ℝ}
         fun τ => XnInner Wt (2 * (P.k + 1)) (etaBar B.r) (H.ϖ (2 * P.k + 2) (etaBar B.r))
           (W1 τ + H.A2 W1hat τ) (W1 τ + H.A2 W1hat τ) := by
       funext τ; rw [H.X_sq_bs]; rfl
+    change Continuous (fun τ => H.X (2 * P.k + 2) (etaBar B.r) (W1 τ + H.A2 W1hat τ) ^ 2)
     rw [e]
     exact continuous_iff_continuousAt.2 fun τ =>
       (hasDerivAt_XnInner_even Wt (P.k + 1) _ hsum τ).continuousAt

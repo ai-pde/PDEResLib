@@ -6,7 +6,7 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Kato.Basic
 
 The `ℝⁿ` counterpart of `FluidEquations/…/Incompressible/LocalExistence/TorusHs/Space.lean`.
 Because of the loss of a derivative, the solution map of the linearized problem is a contraction
-only in `L²` on an `Hˢ`-bounded set (Kato's two-norm scheme, `Toolkit/Kato`). The space is
+only in `L²` on an `Hˢ`-bounded set (Kato's two-norm scheme, `Hyperbolic/Kato/Basic.lean`). The space is
 
   `X_{T,R} = Kato.paths T B_R = {g ∈ C([0,T]; L²) : g(t) ∈ B_R for all t}`,
   `B_R = incl(Hˢ_ℝ ∩ B̄_R(0)) ⊂ L²`,

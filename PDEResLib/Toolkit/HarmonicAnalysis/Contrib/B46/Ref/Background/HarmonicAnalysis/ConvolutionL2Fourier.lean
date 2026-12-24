@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Analysis.Fourier.Inversion
@@ -76,7 +77,8 @@ theorem enorm_conv_le {f g : V → ℂ} (hf : AEStronglyMeasurable f volume)
           Real.HolderConjugate.two_two hfx.aemeasurable.enorm hg.aemeasurable.enorm
         simpa using h
     _ = eLpNorm f 2 volume * eLpNorm g 2 volume := by
-        rw [← eLpNorm_two_eq, ← eLpNorm_two_eq, eLpNorm_sub_left hf x]
+        rw [← eLpNorm_two_eq_of_aestronglyMeasurable hfx,
+          ← eLpNorm_two_eq_of_aestronglyMeasurable hg, eLpNorm_sub_left hf x]
 
 /-- Real form of the Cauchy–Schwarz bound for `f, g ∈ L²`. -/
 theorem norm_conv_le {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp g 2) (x : V) :
@@ -222,8 +224,9 @@ theorem eLpNorm_fourier_schwartz (φ : 𝓢(V, ℂ)) :
   exact (eLpNorm_congr_ae (coeFn_fourier_toLp φ)).symm
 
 /-- The extended norm of `𝓕⁻ H x` is bounded above by the $L^1$ seminorm of `H` for `volume`. -/
-theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ eLpNorm H 1 volume := by
-  rw [Real.fourierInv_eq, eLpNorm_one_eq_lintegral_enorm]
+theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ PDEResLib.eLpNormWithoutMeasurability H 1 volume := by
+  rw [Real.fourierInv_eq, PDEResLib.eLpNormWithoutMeasurability_eq_lintegral one_ne_zero ENNReal.one_ne_top]
+  simp only [ENNReal.toReal_one, one_div_one, ENNReal.rpow_one]
   refine (enorm_integral_le_lintegral_enorm _).trans_eq ?_
   congr 1
   funext v
@@ -250,12 +253,7 @@ theorem fourierInv_sub {H₁ H₂ : V → ℂ} (hH₁ : Integrable H₁) (hH₂ 
 theorem eLpNorm_mul_le_two_two {F G : V → ℂ} (hF : AEStronglyMeasurable F volume)
     (hG : AEStronglyMeasurable G volume) :
     eLpNorm (fun ξ => F ξ * G ξ) 1 volume ≤ eLpNorm F 2 volume * eLpNorm G 2 volume := by
-  have h := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hG hF
-  have e : (F • G) = fun ξ => F ξ * G ξ := by
-    funext ξ
-    rfl
-  rw [e] at h
-  exact h
+  exact eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hF hG
 
 /-- `fun ξ => ftL2 f ξ * ftL2 g ξ` is integrable. -/
 theorem integrable_ftL2_mul (f g : Lp ℂ 2 (volume : Measure V)) :
@@ -319,9 +317,9 @@ theorem norm_conv_sub_fourierInv_le (f g : Lp ℂ 2 (volume : Measure V)) (x : V
   have hb3 : ‖𝓕⁻ ((fun ξ => 𝓕 (φ : V → ℂ) ξ * 𝓕 (ψ : V → ℂ) ξ) -
       fun ξ => ftL2 f ξ * ftL2 g ξ) x‖ₑ ≤
       ‖φ.toLp 2 volume - f‖ₑ * ‖ψ.toLp 2 volume‖ₑ + ‖f‖ₑ * ‖ψ.toLp 2 volume - g‖ₑ := by
-    refine (enorm_fourierInv_le _ x).trans ?_
+    refine ((enorm_fourierInv_le _ x).trans PDEResLib.eLpNormWithoutMeasurability_le).trans ?_
     rw [hdiff]
-    refine (eLpNorm_add_le ((hmφ.sub hmf).mul hmψ) (hmf.mul (hmψ.sub hmg)) le_rfl).trans ?_
+    refine (eLpNorm_add_le le_rfl).trans ?_
     refine add_le_add ((eLpNorm_mul_le_two_two (hmφ.sub hmf) hmψ).trans_eq ?_)
       ((eLpNorm_mul_le_two_two hmf (hmψ.sub hmg)).trans_eq ?_)
     · rw [eLpNorm_fourier_schwartz_sub, eLpNorm_fourier_schwartz]

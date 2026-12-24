@@ -438,11 +438,12 @@ theorem comp_eq_of_generator_intertwines
   have key : ∀ x ∈ T.generator.domain, S t (i x) = i (T t x) := by
     intro x hx
     let F (s : ℝ) := S (t - s) (i (T s x))
-    have hc : ContinuousOn F (Icc 0 t) :=
-      S.continuousOn_uncurry.comp
-        ((continuousOn_const.sub continuousOn_id).prodMk
-          (i.continuous.comp_continuousOn ((T.continuousOn_apply x).mono Icc_subset_Ici_self)))
-        (fun s hs => ⟨sub_nonneg.mpr hs.2, mem_univ _⟩)
+    have hprod : ContinuousOn (fun s : ℝ => (t - s, i (T s x))) (Icc 0 t) :=
+      (continuousOn_const.sub continuousOn_id).prodMk
+        (i.continuous.comp_continuousOn ((T.continuousOn_apply x).mono Icc_subset_Ici_self))
+    have hmaps : MapsTo (fun s : ℝ => (t - s, i (T s x))) (Icc 0 t) (Ici 0 ×ˢ (univ : Set Y)) :=
+      fun s hs => ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
+    have hc : ContinuousOn F (Icc 0 t) := S.continuousOn_uncurry.comp (f := fun s => (t - s, i (T s x))) hprod hmaps
     have hd : ∀ s ∈ Ico 0 t, HasDerivWithinAt F 0 (Ici s) s := by
       intro s hs
       have hts := sub_pos.mpr hs.2

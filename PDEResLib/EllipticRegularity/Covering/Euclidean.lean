@@ -119,7 +119,8 @@ theorem ae_tendsto_measure_inter_cubeAt_div {d : ℕ} (E : Set (EuclideanSpace �
   filter_upwards [(CalderonZygmund.vitaliFamily d).ae_tendsto_measure_inter_div E] with x hx
   refine (hx.comp (CalderonZygmund.closedCubes_tendsto_filterAt x)).congr fun j => ?_
   simp only [Function.comp_apply, DyadicCube.volume_closedSet]
-  rw [measure_congr ((ae_eq_refl E).inter (DyadicCube.closedSet_ae_eq_set _))]
+  have he : E =ᵐ[volume] E := Filter.EventuallyEqSet.rfl
+  rw [measure_congr (he.inter (DyadicCube.closedSet_ae_eq_set _))]
 
 /-- The dyadic cubes of `[0, 1)ᵈ` in `ℝᵈ`. -/
 def euclideanUnitCube (d : ℕ) : DyadicSystem (EuclideanSpace ℝ (Fin d)) volume where

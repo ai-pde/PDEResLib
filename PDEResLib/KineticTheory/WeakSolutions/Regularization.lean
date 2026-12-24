@@ -168,7 +168,9 @@ theorem inner_regularizeL2 (n : ℕ) (f g : L²) :
 
 theorem norm_regularize_le : ∃ C, ∀ n w, ‖E.regularize n w‖ ≤ C * ‖w‖ := by
   obtain ⟨C, hC⟩ := E.exists_norm_cutoffOp_le
-  exact ⟨C, fun n w => (E.norm_convolve_normed_le _ _).trans (hC n w)⟩
+  refine ⟨C, fun n w => ?_⟩
+  change ‖E.convolve (mollifierKernel n) (integrable_mollifierKernel n) (E.cutoffOp n w)‖ ≤ C * ‖w‖
+  exact (E.norm_convolve_normed_le (mollifierBump n) (E.cutoffOp n w)).trans (hC n w)
 
 theorem tendsto_regularize (w : W) : Tendsto (fun n => E.regularize n w) atTop (𝓝 w) :=
   tendsto_apply_apply_of_norm_le (A := fun n => E.convolve _ (integrable_mollifierKernel n))

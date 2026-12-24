@@ -65,7 +65,8 @@ theorem weightedVelocityEnergy_ne_top_ofSchwartz {d : ℕ} (p : ℝ) (g : 𝓢(V
     fun_prop
   have hmem := h.memLp 2 volume
   have hfin := hmem.eLpNorm_ne_top
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)] at hfin
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
+    hmem.aestronglyMeasurable] at hfin
   simp only [ENNReal.toReal_ofNat, one_div] at hfin
   have he (v : Vel d) : ‖h v‖ₑ ^ (2 : ℝ) =
       ENNReal.ofReal (bracket v ^ p * g v ^ 2) := by

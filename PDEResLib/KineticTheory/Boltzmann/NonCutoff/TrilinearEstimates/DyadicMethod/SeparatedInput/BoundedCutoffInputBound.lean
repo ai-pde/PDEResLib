@@ -108,7 +108,13 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le_of_weighted_bound
       rw [funext he] at hDi ⊢
       rw [funext hje] at hj
       have hb := hnear hDi hj
-      rw [eLpNorm_norm (fderiv ℝ (fderiv ℝ H))] at hb
+      have hm : AEStronglyMeasurable (fderiv ℝ (fderiv ℝ H)) (volume : Measure (Vel d)) :=
+        (measurable_fderiv ℝ (fderiv ℝ H)).aestronglyMeasurable
+      have hn : eLpNorm (fun v : Vel d => ‖fderiv ℝ (fderiv ℝ H) v‖) 2 volume =
+          eLpNorm (fderiv ℝ (fderiv ℝ H)) 2 volume :=
+        eLpNorm_norm (μ := (volume : Measure (Vel d))) (p := 2)
+          (fderiv ℝ (fderiv ℝ (H : Vel d → ℝ))) hm
+      rw [hn] at hb
       dsimp only [X, B, w, μ]
       simpa only [A₁, mul_assoc] using hb
     have hfar : ‖∫ x, F x ∂μ‖ₑ ≤ A₂ := by
@@ -118,7 +124,8 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le_of_weighted_bound
         (hforward.angularTruncation ε) hd hs₀ hs vs hr hM hΦ
         (Complex.continuous_ofReal.comp H.continuous) T.continuous
       have hn : eLpNorm (Complex.ofReal ∘ (H : Vel d → ℝ)) 2 volume = eLpNorm H 2 volume :=
-        eLpNorm_congr_norm_ae (ae_of_all _ fun v => Complex.norm_real (H v))
+        eLpNorm_congr_norm_ae (Complex.continuous_ofReal.comp H.continuous).aestronglyMeasurable
+          H.continuous.aestronglyMeasurable (ae_of_all _ fun v => Complex.norm_real (H v))
       rw [hn] at hb
       refine (lintegral_mono fun v => lintegral_mono fun σ => ?_).trans hb
       · change ‖F (v, σ)‖ₑ ≤ _
@@ -151,7 +158,7 @@ theorem HasAngularTailBound.enorm_partnerInputDifference_le_of_weighted_bound
       rw [enorm_smul]
       exact mul_le_mul_right (hpoint vs) _
     _ = _ := by
-      rw [lintegral_mul_const'' _ hg.enorm, eLpNorm_one_eq_lintegral_enorm]
+      rw [lintegral_mul_const'' _ hg.enorm, eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
       simp only [A₁, A₂, mul_add]
       congr 1 <;> ac_rfl
 

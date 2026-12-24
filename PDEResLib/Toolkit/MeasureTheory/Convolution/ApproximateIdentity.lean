@@ -73,7 +73,7 @@ theorem eLpNorm_convolution_lsmul_le (hK : AEStronglyMeasurable K μ)
   have : ‖(lsm : ℝ →L[ℝ] G →L[ℝ] G)‖ₑ ≤ 1 := by
     rw [← ofReal_norm, ← ENNReal.ofReal_one]
     exact ENNReal.ofReal_le_ofReal ContinuousLinearMap.opNorm_lsmul_le
-  rw [eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_one_eq_lintegral_enorm hK]
   calc _ ≤ 1 * ((∫⁻ t, ‖K t‖ₑ ∂μ) * eLpNorm g p μ) := by gcongr
     _ = _ := one_mul _
 
@@ -88,8 +88,8 @@ theorem ae_convolutionExistsAt_lsmul (hK : Integrable K μ) (hg : MemLp g p μ) 
 /-- The convolution of `K ∈ L¹` and `g ∈ Lᵖ` is in `Lᵖ`, `1 ≤ p ≤ ∞`. -/
 theorem memLp_convolution_lsmul (hK : Integrable K μ) (hg : MemLp g p μ) (hp : 1 ≤ p) :
     MemLp (K ⋆[lsm, μ] g) p μ :=
-  ⟨YoungConvolution.aestronglyMeasurable_convolution μ _ hK.1 hg.1,
-    (eLpNorm_convolution_lsmul_le hK.1 hg.1 hp).trans_lt (ENNReal.mul_lt_top hK.2 hg.2)⟩
+  (eLpNorm_convolution_lsmul_le hK.1 hg.aestronglyMeasurable hp).trans_lt
+    (ENNReal.mul_lt_top hK.hasFiniteIntegral hg.eLpNorm_lt_top)
 
 end Scalar
 
@@ -125,8 +125,9 @@ theorem tendsto_eLpNorm_comp_sub_sub_of_continuous (hp' : p ≠ ⊤) (hg : Conti
   have hsupp' : ∀ {x}, g (x - h) ≠ 0 → x ∈ S := fun {x} hx =>
     mem_cthickening_of_dist_le x (x - h) 1 _ (subset_tsupport g hx)
       (by simpa [dist_eq_norm] using hh1)
-  refine (eLpNorm_sub_le_of_dist_bdd μ hp' isClosed_cthickening.measurableSet hδ.le
-    (f := fun x => g (x - h)) (fun x => ?_) (fun x hx => hsupp' hx) (fun x hx => hsupp hx)).trans
+  refine (eLpNorm_sub_le_of_dist_bdd μ hp' isClosed_cthickening.measurableSet.nullMeasurableSet hδ.le
+    (f := fun x => g (x - h))
+    (((hg.comp (continuous_sub_right h)).sub hg).aestronglyMeasurable) (fun x => ?_) (fun x hx => hsupp' hx) (fun x hx => hsupp hx)).trans
     ?_
   · refine (hgη ?_).le
     rw [dist_eq_norm, sub_sub_cancel_left, norm_neg]
@@ -155,7 +156,7 @@ theorem tendsto_eLpNorm_comp_sub_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemL
     (tendsto_eLpNorm_comp_sub_sub_of_continuous (μ := μ) hp' hf hfc) (ε / 3)
     (pos_iff_ne_zero.2 hε3)] with h hh
   have hmp : MeasurePreserving (fun x : E => x - h) μ μ := measurePreserving_sub_right μ h
-  have hgf' : AEStronglyMeasurable (g - f) μ := hg.1.sub hf.aestronglyMeasurable
+  have hgf' : AEStronglyMeasurable (g - f) μ := hg.aestronglyMeasurable.sub hf.aestronglyMeasurable
   have h1 : eLpNorm (fun x => g (x - h) - f (x - h)) p μ ≤ ε / 3 := by
     rw [show (fun x => g (x - h) - f (x - h)) = (g - f) ∘ fun x => x - h from rfl,
       eLpNorm_comp_measurePreserving hgf' hmp]
@@ -167,11 +168,8 @@ theorem tendsto_eLpNorm_comp_sub_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemL
       (fun x => f (x - h) - f x) + fun x => f x - g x := by
     funext x; simp only [Pi.add_apply]; abel
   rw [hsplit]
-  refine (eLpNorm_add_le ((hgf'.comp_measurePreserving hmp).add
-    ((hf.comp (continuous_sub_right h)).sub hf).aestronglyMeasurable)
-    (hf.aestronglyMeasurable.sub hg.1) hp).trans ?_
-  refine (add_le_add (eLpNorm_add_le (hgf'.comp_measurePreserving hmp)
-    ((hf.comp (continuous_sub_right h)).sub hf).aestronglyMeasurable hp) h3).trans ?_
+  refine (eLpNorm_add_le hp).trans ?_
+  refine (add_le_add (eLpNorm_add_le hp) h3).trans ?_
   calc _ ≤ ε / 3 + ε / 3 + ε / 3 := add_le_add (add_le_add h1 hh) le_rfl
     _ = ε := ENNReal.add_thirds ε
 
@@ -200,9 +198,9 @@ theorem eLpNorm_convolution_sub_le_lintegral (hK : Integrable K μ) (hK1 : ∫ t
     exact convolution_lsmul_sub_eq_integral hK hK1 hx
   have hFm : AEStronglyMeasurable (fun z : E × E => K z.2 • (g (z.1 - z.2) - g z.1))
       (μ.prod μ) := by
-    have h1 := hK.1.convolution_integrand lsm hg.1
+    have h1 := hK.1.convolution_integrand lsm hg.aestronglyMeasurable
     have h2 : AEStronglyMeasurable (fun z : E × E => K z.2 • g z.1) (μ.prod μ) :=
-      hK.1.comp_snd.smul hg.1.comp_fst
+      hK.1.comp_snd.smul hg.aestronglyMeasurable.comp_fst
     refine (h1.sub h2).congr (Eventually.of_forall fun z => ?_)
     simp [smul_sub]
   rw [eLpNorm_congr_ae hrepr]
@@ -225,9 +223,9 @@ theorem tendsto_eLpNorm_convolution_sub {ι : Type*} {l : Filter ι} {K : ι →
   set M : ℝ≥0∞ := 2 * eLpNorm g p μ
   have hM : M ≠ ⊤ := ENNReal.mul_ne_top (by simp) hg.eLpNorm_ne_top
   have hωM : ∀ t, ω t ≤ M := fun t => by
-    refine (eLpNorm_sub_le (hg.1.comp_measurePreserving (measurePreserving_sub_right μ t)) hg.1
-      hp).trans_eq ?_
-    rw [eLpNorm_comp_measurePreserving hg.1 (measurePreserving_sub_right μ t)]
+    refine (eLpNorm_sub_le hp).trans_eq ?_
+    change eLpNorm (g ∘ fun x => x - t) p μ + eLpNorm g p μ = M
+    rw [eLpNorm_comp_measurePreserving hg.aestronglyMeasurable (measurePreserving_sub_right μ t)]
     exact (two_mul _).symm
   rw [ENNReal.tendsto_nhds_zero]
   intro ε hε

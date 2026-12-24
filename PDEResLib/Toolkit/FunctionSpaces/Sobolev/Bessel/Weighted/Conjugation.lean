@@ -93,7 +93,7 @@ def lpConjugation (e : H ≃ₗᵢ⋆[ℂ] H) : Lp H p μ ≃ₗᵢ⋆[ℂ] Lp H
     change ‖(e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H).compLpL p μ u‖ = ‖u‖
     rw [Lp.norm_def, Lp.norm_def]
     congr 1
-    apply eLpNorm_congr_norm_ae
+    refine eLpNorm_congr_norm_ae (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _) ?_
     filter_upwards [ContinuousLinearMap.coeFn_compLpL (p := p) (μ := μ)
       (e.toContinuousLinearEquiv : H →SL[starRingEnd ℂ] H) u] with x hx
     rw [hx]

@@ -185,8 +185,9 @@ theorem norm_iteratedFDeriv_resc_le (B' : Background) (s : ℝ) {g : PhaseFn} (h
         B'.Cs s X ^ (∑ i, (List.ofFn r).count (.inr i)) * pdXV α β g X V =
         B'.Dab Wt s α β g X V := rfl
     rw [e]
-    exact Finset.single_le_sum (f := fun q : MI × MI => |B'.Dab Wt s q.1 q.2 g X V|)
-      (fun _ _ => abs_nonneg _) hq
+    let terms : MI × MI → ℝ := fun q => |B'.Dab Wt s q.1 q.2 g X V|
+    change terms (α, β) ≤ ∑ q ∈ miPairs n, terms q
+    exact Finset.single_le_sum (f := terms) (fun _ _ => abs_nonneg _) hq
   calc ∑ r : Fin n → PhaseEmbedding.Idx, |iteratedFDeriv ℝ n
         (jt (resc X V (Wt.φ X) (B'.Cs s X) g)) 0 (fun j => ed (r j))|
       ≤ ∑ _r : Fin n → PhaseEmbedding.Idx, S := Finset.sum_le_sum fun r _ => hterm r

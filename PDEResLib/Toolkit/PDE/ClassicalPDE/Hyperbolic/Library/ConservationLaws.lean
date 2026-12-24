@@ -331,11 +331,15 @@ theorem integrable_of_continuousOn_halfPlanes {U K : Set (ℝ × ℝ)} (hU : IsO
       · tauto
     rw [← Measure.restrict_univ (μ := volume), huniv, aestronglyMeasurable_union_iff,
       aestronglyMeasurable_union_iff, aestronglyMeasurable_union_iff]
+    have hleL : {q : ℝ × ℝ | q.1 < 0} ⊆ {q | q.1 ≤ 0} := fun q hq =>
+      show q.1 ≤ 0 from (show q.1 < 0 from hq).le
+    have hleR : {q : ℝ × ℝ | 0 < q.1} ⊆ {q | 0 ≤ q.1} := fun q hq =>
+      show 0 ≤ q.1 from (show 0 < q.1 from hq).le
     refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-    · refine ((hFL.mono (inter_subset_inter_right _ fun q (hq : q.1 < 0) => le_of_lt hq)).aestronglyMeasurable
+    · refine ((hFL.mono (inter_subset_inter_right _ hleL)).aestronglyMeasurable
         hLm).congr ?_
       exact (ae_restrict_iff' hLm).mpr (ae_of_all _ fun q hq => ((hF q hq.1).1 hq.2).symm)
-    · refine ((hFR.mono (inter_subset_inter_right _ fun q (hq : 0 < q.1) => le_of_lt hq)).aestronglyMeasurable
+    · refine ((hFR.mono (inter_subset_inter_right _ hleR)).aestronglyMeasurable
         hRm).congr ?_
       exact (ae_restrict_iff' hRm).mpr (ae_of_all _ fun q hq => ((hF q hq.1).2 hq.2).symm)
     · rw [Measure.restrict_eq_zero.mpr hN]; exact aestronglyMeasurable_zero_measure _

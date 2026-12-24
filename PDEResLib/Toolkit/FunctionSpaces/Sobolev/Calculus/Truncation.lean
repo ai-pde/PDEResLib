@@ -623,9 +623,7 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
   set step : ℝ → ℝ := fun t => if 0 < t then 1 else 0
   have hDu₀ := hu₀.memLp_weakFDeriv le_rfl
   refine tendsto_of_subseq_tendsto fun ns hns => ?_
-  obtain ⟨ms, hms, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm hp0
-    (fun m => (hu (ns m)).aestronglyMeasurable) hu₀.aestronglyMeasurable
-    (h0.comp hns)).exists_seq_tendsto_ae
+  obtain ⟨ms, hms, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm hp0 (h0.comp hns)).exists_seq_tendsto_ae
   refine ⟨ms, ?_⟩
   set v : ℕ → E → ℝ := fun m => u (ns (ms m))
   have hv : ∀ m, MemWkp μ Ω p 1 (v m) := fun m => hu _
@@ -637,7 +635,7 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
     refine tendsto_eLpNorm_zero_of_dominated hp' (fun m =>
       (((measurable_step.comp_aemeasurable (hv m).aestronglyMeasurable.aemeasurable).sub
         (measurable_step.comp_aemeasurable hu₀.aestronglyMeasurable.aemeasurable))
-          |>.aestronglyMeasurable.norm).mul hDu₀.1.norm) hDu₀.norm
+          |>.aestronglyMeasurable.norm).mul hDu₀.aestronglyMeasurable.norm) hDu₀.norm
       (fun m => ae_of_all _ fun x => ?_) ?_
     · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
       exact mul_le_of_le_one_left (norm_nonneg _) (hstep _ _)
@@ -666,7 +664,10 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
         weakFDeriv μ Ω (fun y => max (u₀ y) 0) x) p (μ.restrict Ω)
       ≤ eLpNorm (fun x => ‖weakFDeriv μ Ω (v m) x - weakFDeriv μ Ω u₀ x‖ + t2 m x) p
           (μ.restrict Ω) := by
-        refine eLpNorm_mono_ae_real ?_
+        have hm :=
+          (((hv m).posPart.memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
+            (hu₀.posPart.memLp_weakFDeriv le_rfl).aestronglyMeasurable)
+        refine eLpNorm_mono_ae_real hm ?_
         filter_upwards [hm1, hm0] with x hx1 hx0
         rw [hx1, hx0]
         simp only [t2, step, Set.indicator, Set.mem_setOf_eq]
@@ -677,13 +678,10 @@ theorem tendsto_eLpNorm_weakFDeriv_posPart_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
           abs_neg, one_mul, zero_mul, add_zero, norm_zero] <;> linarith
     _ ≤ eLpNorm (fun x => weakFDeriv μ Ω (v m) x - weakFDeriv μ Ω u₀ x) p (μ.restrict Ω) +
           eLpNorm (t2 m) p (μ.restrict Ω) := by
-        refine (eLpNorm_add_le (((hv m).memLp_weakFDeriv le_rfl).1.sub hDu₀.1).norm
-          ?_ hp).trans_eq ?_
-        · exact (((measurable_step.comp_aemeasurable
-            (hv m).aestronglyMeasurable.aemeasurable).sub (measurable_step.comp_aemeasurable
-            hu₀.aestronglyMeasurable.aemeasurable)).aestronglyMeasurable.norm).mul hDu₀.1.norm
-        · rw [eLpNorm_norm]
-          rfl
+        have hm := ((hv m).memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
+          hDu₀.aestronglyMeasurable
+        exact (eLpNorm_add_le hp).trans_eq
+          (congrArg (· + eLpNorm (t2 m) p (μ.restrict Ω)) (eLpNorm_norm _ hm))
 
 end Continuity
 
@@ -731,7 +729,7 @@ theorem MemWkpZero.posPart_sub_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemW
     simpa [hG0 n] using h
   refine memWkpZero_of_tendsto hp hGu hWk ?_ ?_
   · refine tendsto_eLpNorm_zero_of_dominated hp'
-      (fun n => (hGu n).memLp.1.sub hWk.memLp.1) (hW.memLp.norm.const_mul 2)
+      (fun n => (hGu n).memLp.aestronglyMeasurable.sub hWk.memLp.aestronglyMeasurable) (hW.memLp.norm.const_mul 2)
       (fun n => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
     · simp only [Real.norm_eq_abs]
       linarith [abs_sub (G n (u x)) (max (u x - k) 0), hGt n (u x),
@@ -744,7 +742,8 @@ theorem MemWkpZero.posPart_sub_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemW
     (hDu.comp_contDiff_real (hGc n) (hGb n)).weakFDeriv_ae_eq
   have h2 := hW.weakFDeriv_posPart_sub_const k
   refine tendsto_eLpNorm_zero_of_dominated hp' (fun n =>
-      ((hGu n).memWkp.memLp_weakFDeriv le_rfl).1.sub (hWk.memLp_weakFDeriv le_rfl).1)
+      ((hGu n).memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
+        (hWk.memLp_weakFDeriv le_rfl).aestronglyMeasurable)
     ((hW.memLp_weakFDeriv le_rfl).norm.const_mul 2) (fun n => ?_) ?_
   · filter_upwards [h1 n, h2] with x hx1 hx2
     rw [hx1, hx2]

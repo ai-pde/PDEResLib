@@ -114,7 +114,7 @@ theorem eLpNorm_restrict_normed_convolution_le {X : Type*} [NormedAddCommGroup X
           p volume := eLpNorm_mono_measure _ Measure.restrict_le_self
     _ ≤ eLpNorm ((Ω : Set ℝ).indicator f) p volume :=
         eLpNorm_normed_convolution_le φ hp ((aestronglyMeasurable_indicator_iff hΩ).2 hf)
-    _ = eLpNorm f p (volume.restrict Ω) := eLpNorm_indicator_eq_eLpNorm_restrict hΩ
+    _ = eLpNorm f p (volume.restrict Ω) := eLpNorm_indicator_eq_eLpNorm_restrict hΩ.nullMeasurableSet
 
 end Aux
 
@@ -136,13 +136,18 @@ theorem norm_sq_ι_sub_eq_integral {v v' : ℝ → V} {s t : ℝ}
       (2 * ⟪G.ι (v τ), G.ι (v' τ)⟫) τ := fun τ hτ =>
     (G.ι.hasFDerivAt.comp_hasDerivAt τ (hd τ hτ)).norm_sq
   have hvc : ContinuousOn v (uIcc s t) := fun τ hτ => (hd τ hτ).continuousAt.continuousWithinAt
+  have hcont : ContinuousOn (fun τ => 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫) (uIcc s t) :=
+    continuousOn_const.mul ((G.ι.continuous.comp_continuousOn hvc).inner
+      (G.ι.continuous.comp_continuousOn hc))
   have hint : IntervalIntegrable (fun τ => 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫) volume s t :=
-    (continuousOn_const.mul ((G.ι.continuous.comp_continuousOn hvc).inner
-      (G.ι.continuous.comp_continuousOn hc))).intervalIntegrable
-  rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt hd' hint,
-    ← intervalIntegral.integral_const_mul]
-  refine intervalIntegral.integral_congr fun τ _ => ?_
-  simp [real_inner_comm]
+    hcont.intervalIntegrable
+  calc
+    _ = ∫ τ in s..t, 2 * ⟪G.ι (v τ), G.ι (v' τ)⟫ :=
+      (intervalIntegral.integral_eq_sub_of_hasDerivAt hd' hint).symm
+    _ = ∫ τ in s..t, 2 * G.jι (v' τ) (v τ) :=
+      intervalIntegral.integral_congr fun τ _ =>
+        congrArg (2 * ·) ((real_inner_comm _ _).trans (G.jι_apply _ _).symm)
+    _ = _ := intervalIntegral.integral_const_mul _ _
 
 variable {G} {a b : ℝ} {p q : ℝ≥0∞} {u : ℝ → V} {w : ℝ → StrongDual ℝ V}
 
@@ -288,16 +293,16 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
   set Dw : ℝ := (eLpNorm wb q (volume.restrict Ω')).toReal + (eLpNorm w q μ).toReal with hDw
   have hIoo : ∀ n, Ioo a b ⊆ shrinkOpens Ω' (φ n).rOut := fun n => Ioo_subset_Icc_self.trans (hK n)
   have hdB : ∀ n, d n ≤ Du := fun n =>
-    (ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hR.memLp.2.ne, h.memLp.2.ne⟩)
-      ((eLpNorm_sub_le (hunL n).1 h.memLp.1 hp1).trans (add_le_add
+    (ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hR.memLp.eLpNorm_ne_top, h.memLp.eLpNorm_ne_top⟩)
+      ((eLpNorm_sub_le (f := un n) (g := u) (μ := μ) hp1).trans (add_le_add
         (eLpNorm_restrict_normed_convolution_le (φ n) measurableSet_Ioo (hIoo n) hp1
-          hR.memLp.1) le_rfl))).trans_eq (ENNReal.toReal_add hR.memLp.2.ne h.memLp.2.ne)
+          hR.memLp.aestronglyMeasurable) le_rfl))).trans_eq (ENNReal.toReal_add hR.memLp.eLpNorm_ne_top h.memLp.eLpNorm_ne_top)
   have heB : ∀ n, e n ≤ Dw := fun n =>
-    (ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hR.memLp_deriv.2.ne, h.memLp_deriv.2.ne⟩)
-      ((eLpNorm_sub_le (hwnL n).1 h.memLp_deriv.1 hq1).trans (add_le_add
+    (ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hR.memLp_deriv.eLpNorm_ne_top, h.memLp_deriv.eLpNorm_ne_top⟩)
+      ((eLpNorm_sub_le (f := wn n) (g := w) (μ := μ) hq1).trans (add_le_add
         (eLpNorm_restrict_normed_convolution_le (φ n) measurableSet_Ioo (hIoo n) hq1
-          hR.memLp_deriv.1) le_rfl))).trans_eq
-      (ENNReal.toReal_add hR.memLp_deriv.2.ne h.memLp_deriv.2.ne)
+          hR.memLp_deriv.aestronglyMeasurable) le_rfl))).trans_eq
+      (ENNReal.toReal_add hR.memLp_deriv.eLpNorm_ne_top h.memLp_deriv.eLpNorm_ne_top)
   /- The cross terms: one of `d`, `e` tends to `0` (the one with finite exponent), the other one
   is bounded. -/
   obtain ⟨γ, hγt, hγ⟩ : ∃ γ : ℕ → ℝ, Tendsto γ atTop (𝓝 0) ∧
@@ -354,15 +359,17 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
       (((hHi (hZ n) (hD n)).add (hHi (hZ n) (hD m))).add (hHi (hZ m) (hD n))).add
         (hHi (hZ m) (hD m))
     have hGb_le : ∫ τ in Ioo a b, Gb τ ≤ (e n + e m) * (d n + d m) := by
-      have i1 := hHi (hZ n) (hD n)
-      have i2 := hHi (hZ n) (hD m)
-      have i3 := hHi (hZ m) (hD n)
-      have i4 := hHi (hZ m) (hD m)
-      simp only [hGb]
-      rw [integral_add, integral_add, integral_add]
-      · nlinarith [hH n n, hH n m, hH m n, hH m m]
-      all_goals first
-        | exact i1 | exact i2 | exact i3 | exact i4 | exact i1.add i2 | exact (i1.add i2).add i3
+      let f (i j : ℕ) (τ : ℝ) := ‖(wn i - w) τ‖ * ‖(un j - u) τ‖
+      have hi (i j : ℕ) : IntegrableOn (f i j) (Ioo a b) := hHi (hZ i) (hD j)
+      change (∫ τ in Ioo a b, (f n n + f n m + f m n + f m m) τ) ≤ _
+      rw [integral_add' (((hi n n).add (hi n m)).add (hi m n)) (hi m m),
+        integral_add' ((hi n n).add (hi n m)) (hi m n), integral_add' (hi n n) (hi n m),
+        add_mul, mul_add, mul_add]
+      have hnn : (∫ τ in Ioo a b, f n n τ) ≤ e n * d n := hH n n
+      have hnm : (∫ τ in Ioo a b, f n m τ) ≤ e n * d m := hH n m
+      have hmn : (∫ τ in Ioo a b, f m n τ) ≤ e m * d n := hH m n
+      have hmm : (∫ τ in Ioo a b, f m m τ) ≤ e m * d m := hH m m
+      linarith only [hnn, hnm, hmn, hmm]
     have hnu : ∀ τ, ‖un n τ - un m τ‖ ≤ ‖(un n - u) τ‖ + ‖(un m - u) τ‖ := fun τ => by
       simpa using norm_sub_le (un n τ - u τ) (un m τ - u τ)
     have hnw : ∀ τ, ‖wn n τ - wn m τ‖ ≤ ‖(wn n - w) τ‖ + ‖(wn m - w) τ‖ := fun τ => by
@@ -445,10 +452,9 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
     hUC.tendstoUniformlyOn_of_tendsto hũt
   /- A subsequence along which `uₙ → u` and `wₙ → w` a.e. on `(a, b)`. -/
   have hTMu : TendstoInMeasure μ un atTop u :=
-    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero (fun n => (hunL n).1) h.memLp.1 hdconv1
+    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hdconv1
   have hTMw : TendstoInMeasure μ wn atTop w :=
-    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero (fun n => (hwnL n).1) h.memLp_deriv.1
-      hzconv1
+    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hzconv1
   obtain ⟨ns₁, hns₁, hae₁⟩ := hTMu.exists_seq_tendsto_ae
   obtain ⟨ns₂, hns₂, hae₂⟩ := (hTMw.comp hns₁.tendsto_atTop).exists_seq_tendsto_ae
   set ns : ℕ → ℕ := fun k => ns₁ (ns₂ k) with hns
@@ -468,8 +474,8 @@ theorem MemW.exists_continuousOn_norm_sq_eq [p.HolderConjugate q] (hab : a < b)
     have hsub : uIcc s t ⊆ Icc a b := uIcc_subset_Icc hs ht
     have hwuI : IntegrableOn (fun τ => w τ (u τ)) (Ioo a b) :=
       (hHi h.memLp_deriv h.memLp).mono'
-        ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ h.memLp_deriv.1
-          h.memLp.1) (Eventually.of_forall fun τ => (w τ).le_opNorm (u τ))
+        ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ h.memLp_deriv.aestronglyMeasurable
+          h.memLp.aestronglyMeasurable) (Eventually.of_forall fun τ => (w τ).le_opNorm (u τ))
     have hwuI' : IntervalIntegrable (fun τ => w τ (u τ)) volume s t := by
       refine (IntegrableOn.mono_set ?_ (uIcc_subset_Icc hs ht)).intervalIntegrable
       rw [IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]
@@ -593,8 +599,8 @@ theorem norm_continuousRep_sq_eq (hab : a < b)
 theorem integrableOn_apply (h : G.MemW a b p q u w) :
     IntegrableOn (fun τ => w τ (u τ)) (Ioo a b) :=
   (h.memLp_deriv.norm.integrable_mul h.memLp.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ h.memLp_deriv.1
-      h.memLp.1) (Eventually.of_forall fun τ => (w τ).le_opNorm (u τ))
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ h.memLp_deriv.aestronglyMeasurable
+      h.memLp.aestronglyMeasurable) (Eventually.of_forall fun τ => (w τ).le_opNorm (u τ))
 
 end MemW
 

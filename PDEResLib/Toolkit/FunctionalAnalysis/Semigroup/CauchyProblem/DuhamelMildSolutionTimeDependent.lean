@@ -364,12 +364,12 @@ theorem continuousOn_duhamelForcing :
       · have hev : (fun _ : ℝ => (0 : X)) =ᶠ[𝓝 t₀] fun t => F t s :=
           Eventually.of_forall fun t => by
             rw [hF]; dsimp only
-            rw [indicator_of_notMem fun h => hs0 h.1]
+            rw [indicator_of_notMem (show s ∉ Ioc 0 t from fun h => hs0 h.1)]
         exact continuousAt_const.congr hev
     · have hev : (fun _ : ℝ => (0 : X)) =ᶠ[𝓝 t₀] fun t => F t s := by
         filter_upwards [gt_mem_nhds hgt] with t ht
         rw [hF]; dsimp only
-        rw [indicator_of_notMem fun h => absurd h.2 (not_le.mpr ht)]
+        rw [indicator_of_notMem (show s ∉ Ioc 0 t from fun h => (not_le.mpr ht) h.2)]
       exact continuousAt_const.congr hev
 
 end Forcing

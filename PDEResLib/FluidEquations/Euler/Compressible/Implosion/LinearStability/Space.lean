@@ -319,14 +319,16 @@ theorem xInner_conj (V W : radialTest) :
   cases n with
   | zero => exact conj_integral_mul_wInner _ _ _
   | succ n =>
+    have htop : conj (topInner p.φ1 p.η (n + 1) (W : R3 → St5) V) =
+        topInner p.φ1 p.η (n + 1) (V : R3 → St5) W := by
+      unfold topInner
+      split_ifs
+      · exact conj_integral_mul_wInner _ _ _
+      · rw [← integral_conj]
+        exact integral_congr_ae (ae_of_all _ fun X => by
+          simp only [map_mul, map_sum, Complex.conj_ofReal, conj_wInner])
     simp only [xInner, map_add, map_mul, Complex.conj_ofReal, l2Inner,
-      conj_integral_mul_wInner, topInner]
-    congr 1
-    split_ifs
-    · exact conj_integral_mul_wInner _ _ _
-    · rw [← integral_conj]
-      congr 1; funext X
-      simp only [map_mul, map_sum, Complex.conj_ofReal, conj_wInner]
+      conj_integral_mul_wInner, htop]
 
 section Lin
 
@@ -864,7 +866,7 @@ theorem ladder_odd (η : ℝ) (k : ℕ) : ∃ M : ℝ, 0 ≤ M ∧ ∀ t t' : �
   have hN : ladN η W (2 * k + 1) = (-(∫ X, T1 X) - ∫ X, T2 X).re := by
     rw [hRe]
     show _ = (-(integral volume T1) - integral volume T2).re
-    congr 1; linear_combination hI
+    exact congrArg Complex.re (by linear_combination hI)
   have ib := integral_three (integrable_dens hW hWc (2 * k + 2) (e + 2))
     (integrable_dens hW hWc (2 * k) (e - 2)) (integrable_dens hW hWc (2 * k + 1) e)
     (t / 2) (1 / (2 * t) + 3 * M / (2 * t')) (3 * M * t' / 2)

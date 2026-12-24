@@ -127,7 +127,8 @@ theorem measure_inter_lt_strip_le {u g : ℝ × Y → ℝ} (hu : Measurable u) (
     have hCS := setLIntegral_ofReal_sq_le (μ := volume.prod μY) hg hg0 (D j)
     have hD : ∫⁻ y in D j, ENNReal.ofReal (g y ^ 2) ∂(volume.prod μY) ≤
         ENNReal.ofReal ((θ₀ / 2 ^ j) ^ 2) * K :=
-      (lintegral_mono_set (inter_subset_inter_right _ fun y hy => hy.1)).trans (hen j hj)
+      (lintegral_mono_set (show D j ⊆ W ∩ {y | kk j < u y} from
+        inter_subset_inter_right W (fun _ hy => hy.1))).trans (hen j hj)
     have hXle : X ≤ ENNReal.ofReal β ^ (1 - 1 / ν) *
         (volume.prod μY) (W ∩ {y | kk (j + 1) ≤ u y}) :=
       mul_le_mul_right (measure_mono (inter_subset_inter_right _ fun y hy =>

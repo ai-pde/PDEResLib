@@ -888,8 +888,9 @@ theorem eLpNorm_conv_two_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm : Integ
     (hC₀ : ∀ w, ‖m w‖ ≤ C₀) {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) :
     eLpNorm (conv (𝓕⁻ m) f) 2 volume ≤ ENNReal.ofReal C₀ * eLpNorm f 2 volume := by
   have hC₀0 : 0 ≤ C₀ := nonneg_of_norm_le hC₀
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      (continuous_conv_fourierInv hm hf).aestronglyMeasurable,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
   have h := lintegral_enorm_conv_fourierInv_sq_le hm hC₀ hf
   calc (∫⁻ x, ‖conv (𝓕⁻ m) f x‖ₑ ^ 2) ^ (1 / (2 : ℝ))
@@ -1168,9 +1169,9 @@ theorem exists_lintegral_rpow_conv_le_of_two_lt (hn : 0 < n) {p : ℝ} (hp : 2 <
 theorem eLpNorm_le_of_lintegral_rpow_le {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp2 : p ≠ ⊤)
     {g f : EuclideanSpace ℝ (Fin n) → ℂ} {C : ℝ} (hC : 0 ≤ C)
     (h : ∫⁻ x, ‖g x‖ₑ ^ p.toReal ≤ ENNReal.ofReal C * ∫⁻ x, ‖f x‖ₑ ^ p.toReal) :
-    eLpNorm g p volume ≤ ENNReal.ofReal (C ^ (1 / p.toReal)) * eLpNorm f p volume := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2,
+    PDEResLib.eLpNormWithoutMeasurability g p volume ≤ ENNReal.ofReal (C ^ (1 / p.toReal)) * PDEResLib.eLpNormWithoutMeasurability f p volume := by
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq_lintegral hp0 hp2,
+    PDEResLib.eLpNormWithoutMeasurability_eq_lintegral hp0 hp2,
     ← ENNReal.ofReal_rpow_of_nonneg hC (by positivity),
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   exact ENNReal.rpow_le_rpow h (by positivity)
@@ -1219,6 +1220,11 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (n : ℕ) {p : ℝ≥0∞} (hp1
     intro C hC0 hC
     refine ⟨C ^ (1 / p.toReal), fun m hm hC₀ hK hA f => ?_⟩
     rw [hconv m hm f]
+    have hf : AEStronglyMeasurable (f : EuclideanSpace ℝ (Fin n) → ℂ) volume :=
+      f.continuous.aestronglyMeasurable
+    have hg := (continuous_conv_fourierInv hm f.integrable).aestronglyMeasurable
+      (μ := (volume : Measure (EuclideanSpace ℝ (Fin n))))
+    rw [← PDEResLib.eLpNormWithoutMeasurability_eq hf, ← PDEResLib.eLpNormWithoutMeasurability_eq hg]
     exact eLpNorm_le_of_lintegral_rpow_le hp0 hp2 hC0 (hC m hm hC₀ hK hA f f.integrable)
   rcases lt_trichotomy p.toReal 2 with h | h | h
   · obtain ⟨C, hC0, hC⟩ := exists_lintegral_rpow_conv_le hn hr1 h A C₀

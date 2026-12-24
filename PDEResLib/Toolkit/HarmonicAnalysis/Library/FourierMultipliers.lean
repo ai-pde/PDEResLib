@@ -1388,8 +1388,8 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
   have hcont := (ENNReal.continuous_rpow_const (y := 1 / q)).tendsto 0
   have := hcont.comp hL
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at this
-  refine this.congr fun i => ?_
-  simp only [Function.comp_apply, eLpNorm_eq_eLpNorm' hp0 hp', eLpNorm', hq]
+  refine this.congr' (hmeas.mono fun i hi => ?_)
+  simp only [Function.comp_apply, eLpNorm_eq_eLpNorm' hp0 hp' hi, eLpNorm', hq]
 
 /-- If `f` is integrable, then the inverse Fourier transform of `f` is continuous. -/
 theorem continuous_fourierInv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : V → E}
@@ -1419,7 +1419,7 @@ theorem integrable_and_integral_norm_iteratedFDeriv_mul_le {ψ : V → ℂ} (hψ
     exact mul_le_mul_of_nonneg_right (hC i hi' w) (norm_nonneg _)
   have hmint : Integrable m := by
     rw [hm]
-    refine integrable_finset_sum _ fun i _ => ?_
+    refine integrable_finsetSum _ fun i _ => ?_
     exact (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _
   have hcont : Continuous (iteratedFDeriv ℝ N fun w => ψ w * G w) :=
     (hψ.mul (G.smooth ⊤)).continuous_iteratedFDeriv (natCast_le_infty N)
@@ -1429,7 +1429,7 @@ theorem integrable_and_integral_norm_iteratedFDeriv_mul_le {ψ : V → ℂ} (hψ
   calc ∫ w, ‖iteratedFDeriv ℝ N (fun w => ψ w * G w) w‖ ≤ ∫ w, m w :=
         integral_mono hint.norm hmint hpt
     _ = _ := by
-        rw [hm, integral_finset_sum _ fun i _ =>
+        rw [hm, integral_finsetSum _ fun i _ =>
           (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [integral_const_mul]

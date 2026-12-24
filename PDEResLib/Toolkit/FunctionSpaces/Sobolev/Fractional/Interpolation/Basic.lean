@@ -120,7 +120,8 @@ theorem fracDiffENorm_rpow_le_near_far (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσε :
   set g₀ := hg.mk g
   rw [fracDiffENorm_congr_ae hg.ae_eq_mk, fracDiffENorm_congr_ae hg.ae_eq_mk,
     eLpNorm_congr_ae hg.ae_eq_mk, fracDiffENorm_rpow_eq_lintegral_prod hp0 hp,
-    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
+    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm.aestronglyMeasurable,
     ← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
   set ν := μ.restrict Ω
   set K : E × E → ℝ≥0∞ := fun z =>
@@ -297,16 +298,15 @@ theorem fracDiffENorm_rpow_le_of_ae_enorm_le [SFinite μ] {q : ℝ≥0∞} (hp0 
   have hp : p ≠ ⊤ := ne_top_of_le_ne_top hq hpq
   have hq0 : q ≠ 0 := ((pos_iff_ne_zero.2 hp0).trans_le hpq).ne'
   have hpq' : 0 ≤ q.toReal - p.toReal := sub_nonneg.2 (ENNReal.toReal_mono hq hpq)
-  rw [fracDiffENorm, fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hq,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-    one_div_mul_cancel (ENNReal.toReal_pos hq0 hq).ne',
-    one_div_mul_cancel (ENNReal.toReal_pos hp0 hp).ne', ENNReal.rpow_one, ENNReal.rpow_one,
+  rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hq,
+    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp,
     ← lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hpq'
       (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hM))]
   refine lintegral_mono_ae ?_
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae hgM,
     Measure.quasiMeasurePreserving_snd.ae hgM] with z h₁ h₂
-  exact enorm_fracDiffQuot_rpow_le_of_enorm_le hp0 hpq hq s h₁ h₂
+  simpa only [enorm_fracDiffQuot_rpow hq0 hq, enorm_fracDiffQuot_rpow hp0 hp] using
+    (enorm_fracDiffQuot_rpow_le_of_enorm_le hp0 hpq hq s h₁ h₂)
 
 omit [MeasurableSpace E] in
 /-- The order-`(σ, q)` difference quotient is the order-`(ε, p)` one times the weight

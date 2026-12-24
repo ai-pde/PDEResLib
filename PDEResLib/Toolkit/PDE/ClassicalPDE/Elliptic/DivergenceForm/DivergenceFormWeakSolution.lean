@@ -376,9 +376,13 @@ theorem le_coeffForm_self (hlam : 0 ≤ lam) (u : WkpSpace volume Ω 2 1 ℝ) :
     rw [heq]
     exact MemLp.integrable_mul (Lp.memLp (u.partialDerivLp i le_rfl))
       (Lp.memLp (u.partialDerivLp i le_rfl))
+  let sqTerm (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) : ℝ := (u.partialDerivLp i le_rfl x) ^ 2
+  have hsqi (i : Fin d) : Integrable (sqTerm i) (volume.restrict (Ω : Set _)) := hsq_int i
+  have hsum : Integrable (fun x => ∑ i, sqTerm i x) (volume.restrict (Ω : Set _)) :=
+    integrable_finsetSum Finset.univ (f := sqTerm) (fun i _ => hsqi i)
   rw [← integral_finsetSum _ fun i _ => hsq_int i, ← integral_const_mul]
   apply integral_mono_ae
-  · exact Integrable.const_mul (integrable_finsetSum _ fun i _ => hsq_int i) _
+  · exact hsum.const_mul _
   · exact integrable_finsetSum _ fun i _ =>
       integrable_finsetSum _ fun j _ => coeffForm_integrable A u u i j
   · exact ae_of_all _ fun x => by
@@ -413,11 +417,15 @@ theorem coeffForm_self_le (hlam : 0 ≤ lam) (u : WkpSpace volume Ω 2 1 ℝ) :
     rw [heq]
     exact MemLp.integrable_mul (Lp.memLp (u.partialDerivLp i le_rfl))
       (Lp.memLp (u.partialDerivLp i le_rfl))
+  let sqTerm (i : Fin d) (x : EuclideanSpace ℝ (Fin d)) : ℝ := (u.partialDerivLp i le_rfl x) ^ 2
+  have hsqi (i : Fin d) : Integrable (sqTerm i) (volume.restrict (Ω : Set _)) := hsq_int i
+  have hsum : Integrable (fun x => ∑ i, sqTerm i x) (volume.restrict (Ω : Set _)) :=
+    integrable_finsetSum Finset.univ (f := sqTerm) (fun i _ => hsqi i)
   rw [← integral_finsetSum _ fun i _ => hsq_int i, ← integral_const_mul]
   apply integral_mono_ae
   · exact integrable_finsetSum _ fun i _ =>
       integrable_finsetSum _ fun j _ => coeffForm_integrable A u u i j
-  · exact Integrable.const_mul (integrable_finsetSum _ fun i _ => hsq_int i) _
+  · exact hsum.const_mul _
   · exact ae_of_all _ fun x => by
       dsimp only
       have h := A.upper x (fun i => u.partialDerivLp i le_rfl x)

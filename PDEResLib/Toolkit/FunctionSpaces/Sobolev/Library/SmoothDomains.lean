@@ -425,7 +425,7 @@ theorem isOpen_image_toPi {s : Set (EN m)} (hs : IsOpen s) : IsOpen (toPi m '' s
 /-- If `s` is bounded, then `toPi m '' s` is bounded. -/
 theorem isBounded_image_toPi {s : Set (EN m)} (hs : Bornology.IsBounded s) :
     Bornology.IsBounded (toPi m '' s) :=
-  (toPi m).lipschitz.isBounded_image hs
+  (toPi m).lipschitzWith.isBounded_image hs
 
 /-- `toPi m '' s` equals `(toPi m).symm ⁻¹' s`. -/
 theorem image_toPi_eq_preimage (s : Set (EN m)) : toPi m '' s = (toPi m).symm ⁻¹' s :=
@@ -940,7 +940,6 @@ theorem continuous_derivAlong {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ
   exact (ContinuousMultilinearMap.apply ℝ (fun _ => Fin d → ℝ) ℝ (unitSeq s)).continuous.comp
     (hφ.continuous_iteratedFDeriv le_rfl)
 
-set_option maxHeartbeats 800000 in
 /-- **Weak derivative of a `C¹` function** on an open set: the classical derivative.
 -/
 theorem isWeakMultiDerivU_contClass (hU : IsOpen U) {φ : (Fin d → ℝ) → ℝ} (hφ : ContDiff ℝ 1 φ)
@@ -1036,7 +1035,6 @@ open MeasureTheory ENNReal Filter Topology NNReal Metric
 open scoped Convolution
 variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 variable {hU : IsOpen U}
-set_option maxHeartbeats 1000000 in
 /-- **The mollified weak derivative is the mollifier convolved with the weak derivative**
 (Evans §5.3.1, step 2): for `u ∈ W^{k,p}(U)` and every `x` whose closed `φ.rOut`-ball lies in
 `U`, `D^s (mollify φ U u) x = mollify φ U (D^s_weak u) x`.
@@ -1273,6 +1271,14 @@ theorem convolution_normed_comm (φ : ContDiffBump (0 : Fin d → ℝ)) (g : (Fi
   rw [convolution_eq_swap, convolution_def]
   simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, mul_comm]
 
+private theorem lintegral_convolution_normed_le (φ : ContDiffBump (0 : Fin d → ℝ))
+    {q : ℝ} (hq : 1 ≤ q) {g : (Fin d → ℝ) → ℝ} (hg : StronglyMeasurable g) :
+    ∫⁻ x, ‖∫ t, g t • φ.normed volume (x - t)‖ₑ ^ q ≤ ∫⁻ x, ‖g x‖ₑ ^ q := by
+  refine le_trans (lintegral_mono fun x => ?_) (lintegral_convolution_pow_le hq
+    φ.continuous_normed.measurable.eNorm hg.measurable.eNorm (lintegral_enorm_normed φ))
+  refine ENNReal.rpow_le_rpow ((eNorm_integral_le_lintegral_eNorm _).trans ?_) (by linarith)
+  exact le_of_eq (lintegral_congr fun t => eNorm_smul _ _)
+
 /-- **Young's inequality for the normalized bump** on functions:
 `‖g ⋆ η‖_{Lᵖ(ℝᵈ)} ≤ ‖g‖_{Lᵖ(ℝᵈ)}` for `1 ≤ p < ∞`.
 -/
@@ -1281,39 +1287,25 @@ theorem eLpNorm_convolution_normed_le (φ : ContDiffBump (0 : Fin d → ℝ))
     {g : (Fin d → ℝ) → ℝ} (hg : AEStronglyMeasurable g volume) :
     eLpNorm (g ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) p volume
       ≤ eLpNorm g p volume := by
-  set g₀ := hg.mk g with hg₀def
-  have hg₀meas : StronglyMeasurable g₀ := hg.stronglyMeasurable_mk
-  have h_ae : g =ᵐ[volume] g₀ := hg.ae_eq_mk
+  let g₀ := hg.mk g
+  have hg₀ : StronglyMeasurable g₀ := hg.stronglyMeasurable_mk
   have hconv : (g ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume)
       = fun x => ∫ t, g₀ t • φ.normed volume (x - t) := by
     funext x
     simp only [convolution_def, ContinuousLinearMap.lsmul_apply]
-    exact integral_congr_ae (h_ae.mono fun t ht => by dsimp only; rw [ht])
-  have hpt_bound : ∀ x : Fin d → ℝ, ‖(∫ t, g₀ t • φ.normed volume (x - t))‖ₑ
-      ≤ ∫⁻ t, ‖g₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ := by
-    intro x
-    refine (enorm_integral_le_lintegral_enorm _).trans
-      (le_of_eq (lintegral_congr fun t => ?_))
-    rw [smul_eq_mul, enorm_mul]
-  have hmass : (∫⁻ y, ‖φ.normed volume y‖ₑ) = 1 := lintegral_enorm_normed φ
-  have hw_meas : Measurable fun z : Fin d → ℝ => ‖φ.normed volume z‖ₑ :=
-    φ.continuous_normed.measurable.enorm
-  have hF_meas : Measurable fun t => ‖g₀ t‖ₑ := hg₀meas.measurable.enorm
+    exact integral_congr_ae (hg.ae_eq_mk.mono fun t ht => by dsimp only; rw [ht])
+  have hm₁ : Measurable (fun z : (Fin d → ℝ) × (Fin d → ℝ) => g₀ z.2) :=
+    hg₀.measurable.comp measurable_snd
+  have hm₂ : Measurable (fun z : (Fin d → ℝ) × (Fin d → ℝ) => φ.normed volume (z.1 - z.2)) :=
+    φ.continuous_normed.measurable.comp (measurable_fst.sub measurable_snd)
+  have hm : AEStronglyMeasurable (fun x => ∫ t, g₀ t • φ.normed volume (x - t)) volume :=
+    (hm₁.smul hm₂).stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
   have hpR : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]
     exact ENNReal.toReal_mono hpt hp1
-  rw [hconv, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt]
-  refine ENNReal.rpow_le_rpow ?_ (by positivity)
-  calc (∫⁻ x, ‖(∫ t, g₀ t • φ.normed volume (x - t))‖ₑ ^ p.toReal)
-      ≤ ∫⁻ x, (∫⁻ t, ‖g₀ t‖ₑ * ‖φ.normed volume (x - t)‖ₑ) ^ p.toReal := by
-        refine lintegral_mono fun x => ?_
-        exact ENNReal.rpow_le_rpow (hpt_bound x) (by positivity)
-    _ ≤ ∫⁻ x, ‖g₀ x‖ₑ ^ p.toReal :=
-        lintegral_convolution_pow_le hpR hw_meas hF_meas hmass
-    _ = ∫⁻ x, ‖g x‖ₑ ^ p.toReal := by
-        refine lintegral_congr_ae (h_ae.mono fun x hx => ?_)
-        dsimp only
-        rw [hx]
+  rw [hconv, eLpNorm_congr_ae hg.ae_eq_mk, eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg₀.aestronglyMeasurable]
+  exact ENNReal.rpow_le_rpow (lintegral_convolution_normed_le φ hpR hg₀) (by positivity)
 
 /-- The convolution of a bounded function with a normalized bump is bounded by the same
 constant.
@@ -1438,7 +1430,7 @@ theorem tendsto_eLpNorm_convolution_sub_of_continuous
   -- pass to the `eLpNorm`
   have heq : ∀ n, eLpNorm (fun x => conv n x - h x) p volume
       = (∫⁻ x, ‖conv n x - h x‖ₑ ^ p.toReal) ^ (1 / p.toReal) := fun n =>
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt ((hconv_cont n).sub hh).aestronglyMeasurable
   show Tendsto (fun n => eLpNorm (fun x => conv n x - h x) p volume) atTop (𝓝 0)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
@@ -1517,12 +1509,12 @@ theorem tendsto_eLpNorm_convolution_normed_sub
           ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x
           + ((h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x)) p volume
         + eLpNorm (fun x => h x - g x) p volume :=
-        eLpNorm_add_le (hm1.add hm2) hm3 hp1
+        eLpNorm_add_le hp1
     _ ≤ (eLpNorm ((g - h) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) p volume
           + eLpNorm (fun x =>
             (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x) p volume)
         + eLpNorm (fun x => h x - g x) p volume :=
-        add_le_add (eLpNorm_add_le hm1 hm2 hp1) le_rfl
+        add_le_add (eLpNorm_add_le hp1) le_rfl
     _ ≤ (ε / 3 + ε / 3) + ε / 3 := add_le_add (add_le_add h1 hn) h3
     _ = ε := ENNReal.add_thirds ε
 
@@ -1534,7 +1526,7 @@ theorem tendsto_eLpNorm_mollify_sub (hU : IsOpen U) {p : ℝ≥0∞} (hp1 : 1 �
     Tendsto (fun n => eLpNorm (fun x => mollify (Mollifier.stdBumpSeq n) U f x - f x) p (μU d U))
       atTop (𝓝 0) := by
   have hext : MemLp (extZ U f) p volume := by
-    rw [extZ, memLp_indicator_iff_restrict hU.measurableSet]; exact hf
+    rw [extZ, memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet]; exact hf
   have hglob := tendsto_eLpNorm_convolution_normed_sub hp1 hpt hext
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hglob
     (fun _ => bot_le) (fun n => ?_)
@@ -1636,7 +1628,7 @@ theorem tendsto_setIntegral_abs_mollify_sub (hU : IsOpen U) {f : (Fin d → ℝ)
   set h : (Fin d → ℝ) → ℝ := K'.indicator (extZ U f) with hhdef
   -- `h ∈ L¹(ℝᵈ)`
   have hh : MemLp h 1 volume := by
-    rw [hhdef, memLp_indicator_iff_restrict hK'c.isClosed.measurableSet, memLp_one_iff_integrable]
+    rw [hhdef, memLp_indicator_iff_restrict hK'c.isClosed.measurableSet.nullMeasurableSet, memLp_one_iff_integrable]
     have h1 : IntegrableOn (f : (Fin d → ℝ) → ℝ) K' volume :=
       hf.integrableOn_compact_subset hK'U hK'c
     exact h1.congr_fun (fun x hx => (Set.indicator_of_mem (hK'U hx) _).symm)
@@ -1677,7 +1669,7 @@ theorem tendsto_setIntegral_abs_mollify_sub (hU : IsOpen U) {f : (Fin d → ℝ)
           setIntegral_le_integral hint.norm (ae_of_all _ fun x => abs_nonneg _)
       _ = (eLpNorm (fun x =>
             (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] φ.normed volume) x - h x) 1 volume).toReal := by
-          rw [eLpNorm_one_eq_lintegral_enorm, ← integral_norm_eq_lintegral_enorm hint.1]
+          rw [eLpNorm_one_eq_lintegral_eNorm hint.aestronglyMeasurable, ← integral_norm_eq_lintegral_eNorm hint.1]
           simp [Real.norm_eq_abs]
   have hlim : Tendsto (fun n => (eLpNorm (fun x =>
       (h ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (Mollifier.stdBumpSeq (d := d) n).normed volume) x
@@ -1821,7 +1813,6 @@ theorem tendsto_integral_mul_of_tendsto_setIntegral_abs (hU : IsOpen U)
   · have := hconv.const_mul C
     rwa [mul_zero] at this
 
-set_option maxHeartbeats 1600000 in
 /-- **Sobolev chain rule (defining identity)**: for `u ∈ W^{1,p}(U)` (`1 ≤ p ≤ ∞`), `F ∈ C¹(ℝ)`
 with `|F'| ≤ M`, and every test function `ψ ∈ C_c^∞(U)`,
 `∫_U F(u) ∂ᵢψ = −∫_U F'(u) ∂ᵢu ψ`.
@@ -1974,7 +1965,7 @@ theorem integral_comp_mul_fderiv_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1 �
     have hFun_meas : ∀ n, AEStronglyMeasurable (fun x => deriv F (un n x)) (μU d U) := fun n =>
       hF'.comp_aestronglyMeasurable (hun_cont n).aestronglyMeasurable
     have hFu_meas : AEStronglyMeasurable (fun x => deriv F (uf x)) (μU d U) :=
-      hF'.comp_aestronglyMeasurable hu_mem.1
+      hF'.comp_aestronglyMeasurable hu_mem.aestronglyMeasurable
     have hT1_loc : ∀ n, LocallyIntegrableOn (T1 n) U volume := fun n =>
       locallyIntegrableOn_mul_of_bounded hU (hFun_meas n) (fun x => hM _)
         ((hgn_loc n).sub hg_loc)
@@ -2306,7 +2297,6 @@ Reference: `Sobolev.abs_max_zero_sub_le` (`PDE/FunctionSpaces/SobolevSpace/Posit
 theorem abs_max_zero_sub_le (a b : ℝ) : |max a 0 - max b 0| ≤ 1 * |a - b| := by
   rw [one_mul]; exact abs_max_sub_max_le_abs a b 0
 
-set_option maxHeartbeats 800000 in
 /-- [tbnode: ref:1147240a54e5a77af0363fea] **Weak identity for the positive part**: for
 `u ∈ W^{1,p}(U)` and `ψ ∈ C_c^∞(U)`, `∫_U u⁺ ∂ᵢψ = −∫_U 1_{u>0} ∂ᵢu ψ`.
 Reference: `Sobolev.integral_posPart_mul_fderiv_eq` (`PositivePart.lean`, lines 201–269). -/
@@ -2350,7 +2340,7 @@ theorem integral_posPart_mul_fderiv_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1
       atTop (𝓝 (∫ x, max (uf x) 0 * Dψ x ∂(μU d U))) := by
     refine tendsto_integral_of_dominated_convergence (fun x => |uf x| * |Dψ x|) ?_ hbound1 ?_ ?_
     · intro n
-      exact ((contDiff_posApprox (hεne n)).continuous.comp_aestronglyMeasurable hu_mem.1).mul
+      exact ((contDiff_posApprox (hεne n)).continuous.comp_aestronglyMeasurable hu_mem.aestronglyMeasurable).mul
         hDψcont.aestronglyMeasurable
     · intro n
       refine ae_of_all _ fun x => ?_
@@ -2367,8 +2357,8 @@ theorem integral_posPart_mul_fderiv_eq {hU : IsOpen U} {p : ℝ≥0∞} [Fact (1
     refine tendsto_integral_of_dominated_convergence
       (fun x => |(g : (Fin d → ℝ) → ℝ) x| * |ψ x|) ?_ hbound2 ?_ ?_
     · intro n
-      exact (((continuous_posApproxDeriv (hεne n)).comp_aestronglyMeasurable hu_mem.1).mul
-        hg_mem.1).mul hψcont.aestronglyMeasurable
+      exact (((continuous_posApproxDeriv (hεne n)).comp_aestronglyMeasurable hu_mem.aestronglyMeasurable).mul
+        hg_mem.aestronglyMeasurable).mul hψcont.aestronglyMeasurable
     · intro n
       refine ae_of_all _ fun x => ?_
       rw [Real.norm_eq_abs, abs_mul, abs_mul]
@@ -2417,7 +2407,7 @@ theorem memLp_posPartClass (hU : IsOpen U) {p : ℝ≥0∞} (u : Lp_locU d 1 U)
     (hu : MemLp (u : (Fin d → ℝ) → ℝ) p (μU d U)) :
     MemLp ((posPartClass hU u : (Fin d → ℝ) →ₘ[μU d U] ℝ) : (Fin d → ℝ) → ℝ) p (μU d U) := by
   refine (memLp_congr_ae (posPartClass_coe hU u)).mpr ?_
-  refine MemLp.mono' hu.norm ((continuous_id.max continuous_const).comp_aestronglyMeasurable hu.1)
+  refine MemLp.mono' hu.norm ((continuous_id.max continuous_const).comp_aestronglyMeasurable hu.aestronglyMeasurable)
     (ae_of_all _ fun x => ?_)
   simp only [Real.norm_eq_abs]
   rw [abs_of_nonneg (le_max_right _ _)]
@@ -2433,7 +2423,7 @@ theorem memLp_indicatorPosMulClass (hU : IsOpen U) {p : ℝ≥0∞} (u g : Lp_lo
   refine (memLp_congr_ae (indicatorPosMulClass_coe hU u g)).mpr ?_
   refine MemLp.mono' hg.norm
     ((aestronglyMeasurable_indicator_pos
-      (u : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable).mul hg.1) (ae_of_all _ fun x => ?_)
+      (u : (Fin d → ℝ) →ₘ[μU d U] ℝ).aestronglyMeasurable).mul hg.aestronglyMeasurable) (ae_of_all _ fun x => ?_)
   simp only [Real.norm_eq_abs, abs_mul]
   calc |if 0 < (u : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0| * |(g : (Fin d → ℝ) → ℝ) x|
       ≤ 1 * |(g : (Fin d → ℝ) → ℝ) x| :=
@@ -3357,7 +3347,7 @@ theorem tendsto_eLpNorm_zero_of_dominated {X : Type*} [MeasurableSpace X] {μ : 
       rw [← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal hx
     · have := hg.eLpNorm_lt_top
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt] at this
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable] at this
       exact (ENNReal.rpow_lt_top_iff_of_pos (by positivity)).mp this |>.ne
     · filter_upwards [hlim] with x hx
       have h1 : Tendsto (fun n => ‖f n x‖ₑ) atTop (𝓝 ‖(0 : ℝ)‖ₑ) :=
@@ -3367,7 +3357,7 @@ theorem tendsto_eLpNorm_zero_of_dominated {X : Type*} [MeasurableSpace X] {μ : 
       exact h3
   have heq : ∀ n, eLpNorm (f n) p μ
       = (∫⁻ x, ‖f n x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-    fun n => eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt
+    fun n => eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (hf n)
   simp_rw [heq]
   have h0 : (0 : ℝ≥0∞) = 0 ^ (1 / p.toReal) := by
     rw [ENNReal.zero_rpow_of_pos (by positivity)]
@@ -3438,8 +3428,7 @@ theorem exists_subseq_ae_tendsto [Fact (1 ≤ p)] {u : ℕ → WkpU d 1 p U hU}
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp1).ne'
   have hm : TendstoInMeasure (μU d U) (fun n => ((u n : (Fin d → ℝ) → ℝ))) atTop
       (u₀ : (Fin d → ℝ) → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm hp0 (fun n => (WkpU.memLp (u n)).1) (WkpU.memLp u₀).1
-      (tendsto_eLpNorm_sub_of_tendsto h)
+    tendstoInMeasure_of_tendsto_eLpNorm hp0 (tendsto_eLpNorm_sub_of_tendsto h)
   exact hm.exists_seq_tendsto_ae
 
 /-- The absolute value of `(if 0 < a then (1 : ℝ) else 0) - (if 0 < b then (1 : ℝ) else 0)` is
@@ -3464,7 +3453,7 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
     have h0 := tendsto_eLpNorm_sub_of_tendsto h
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ => bot_le)
       fun n => ?_
-    refine eLpNorm_mono_ae ?_
+    refine eLpNorm_mono_ae (WkpU.aestronglyMeasurable (posPartElem (u n) - posPartElem u₀)) ?_
     filter_upwards [WkpU.coeFn_sub' (posPartElem (u n)) (posPartElem u₀), posPartElem_coe (u n),
       posPartElem_coe u₀] with x h1 h2 h3
     rw [h1, h2, h3, Real.norm_eq_abs, Real.norm_eq_abs]
@@ -3479,7 +3468,7 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
     set a₀ : (Fin d → ℝ) → ℝ :=
       fun x => if 0 < (u₀ : (Fin d → ℝ) → ℝ) x then (1 : ℝ) else 0 with ha₀
     have hDn_meas : ∀ n, AEStronglyMeasurable (Dn n) (μU d U) :=
-      fun n => (WkpU.weakDeriv_memLp (u n) 1 le_rfl (fun _ => i)).1
+      fun n => (WkpU.weakDeriv_memLp (u n) 1 le_rfl (fun _ => i)).aestronglyMeasurable
     have hD₀_mem : MemLp D₀ p (μU d U) := WkpU.weakDeriv_memLp u₀ 1 le_rfl (fun _ => i)
     have ha_meas : ∀ n, AEStronglyMeasurable (a n) (μU d U) :=
       fun n => aestronglyMeasurable_indicator_pos (WkpU.aestronglyMeasurable (u n))
@@ -3489,15 +3478,15 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
     set A : ℕ → (Fin d → ℝ) → ℝ := fun n x => a n x * (Dn n x - D₀ x) with hA
     set B : ℕ → (Fin d → ℝ) → ℝ := fun n x => (a n x - a₀ x) * D₀ x with hB
     have hA_meas : ∀ n, AEStronglyMeasurable (A n) (μU d U) :=
-      fun n => (ha_meas n).mul ((hDn_meas n).sub hD₀_mem.1)
+      fun n => (ha_meas n).mul ((hDn_meas n).sub hD₀_mem.aestronglyMeasurable)
     have hB_meas : ∀ n, AEStronglyMeasurable (B n) (μU d U) :=
-      fun n => ((ha_meas n).sub ha₀_meas).mul hD₀_mem.1
+      fun n => ((ha_meas n).sub ha₀_meas).mul hD₀_mem.aestronglyMeasurable
     -- `A n → 0` in `Lᵖ`
     have hAlim : Tendsto (fun n => eLpNorm (A n) p (μU d U)) atTop (𝓝 0) := by
       have h1 := tendsto_eLpNorm_weakDeriv_sub_of_tendsto h i
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ => bot_le)
         fun n => ?_
-      refine eLpNorm_mono_ae (ae_of_all _ fun x => ?_)
+      refine eLpNorm_mono_ae (hA_meas n) (ae_of_all _ fun x => ?_)
       simp only [hA, Real.norm_eq_abs, abs_mul]
       calc |a n x| * |Dn n x - D₀ x| ≤ 1 * |Dn n x - D₀ x| :=
             mul_le_mul_of_nonneg_right (abs_indicator_pos_le_one _) (abs_nonneg _)
@@ -3541,7 +3530,7 @@ theorem tendsto_posPartElem_of_ae_tendsto [Fact (1 ≤ p)] (hpt : p ≠ ⊤)
       simp only [Pi.add_apply, hA, hB, ha, ha₀, hDn, hD₀]
       ring
     rw [heq]
-    exact eLpNorm_add_le (hA_meas n) (hB_meas n) hp1
+    exact eLpNorm_add_le hp1
 
 /-- **`W^{1,p}`-continuity of the positive part** (`1 ≤ p < ∞`): `uₙ → u` in `W^{1,p}(U)` implies
 `uₙ⁺ → u⁺` in `W^{1,p}(U)`.
@@ -4359,7 +4348,6 @@ theorem smooth_mul_mem_Cc_inftyU {φ ψ : (Fin d → ℝ) → ℝ} (hφ : ContDi
    tsupport_mul_subset_right.trans hψ.2.1,
    hφ.mul hψ.2.2⟩
 
-set_option maxHeartbeats 1600000 in
 /-- [tbnode: ref:1db0c663d22c4282cfdc66f3] **Product rule**: if `g = D_i f` weakly on `U` and `φ ∈ C^∞(ℝᵈ)`, then
 `D_i(φ f) = φ g + f D_i φ` weakly on `U`.
 -/
@@ -4457,7 +4445,7 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 theorem memLp_contMul_of_bounded {p : ℝ≥0∞} {c f : (Fin d → ℝ) → ℝ}
     (hc : AEStronglyMeasurable c (μU d U)) {C : ℝ} (hC : ∀ x, |c x| ≤ C)
     (hf : MemLp f p (μU d U)) : MemLp (fun x => c x * f x) p (μU d U) := by
-  refine MemLp.mono' (hf.norm.const_mul C) (hc.mul hf.1) ?_
+  refine MemLp.mono' (hf.norm.const_mul C) (hc.mul hf.aestronglyMeasurable) ?_
   exact ae_of_all _ fun x => by
     simp only [Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (hC x) (abs_nonneg _)
@@ -4721,7 +4709,7 @@ theorem measurePreserving_reflect (i : Fin d) (c : ℝ) :
 
 /-- `reflect i c` is of differentiability order `n`. -/
 theorem contDiff_reflect (i : Fin d) (c : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (reflect i c) := by
-  have h1 : ContDiff ℝ n (fun x : Fin d → ℝ => x i) := contDiff_apply ℝ ℝ i
+  have h1 : ContDiff ℝ n (fun x : Fin d → ℝ => x i) := contDiff_apply ℝ (fun _ => ℝ) i
   exact contDiff_id.sub (((h1.sub contDiff_const).const_smul (2 : ℝ)).smul contDiff_const)
 
 /-- `reflect i c` is continuous. -/
@@ -4903,7 +4891,7 @@ theorem hasFDerivAt_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) (x : Fin d → �
 
 /-- `sideArg i c σ n` is smooth. -/
 theorem contDiff_sideArg (i : Fin d) (c σ : ℝ) (n : ℕ) : ContDiff ℝ ∞ (sideArg i c σ n) := by
-  have h1 : ContDiff ℝ ∞ (fun x : Fin d → ℝ => x i) := contDiff_apply ℝ ℝ i
+  have h1 : ContDiff ℝ ∞ (fun x : Fin d → ℝ => x i) := contDiff_apply ℝ (fun _ => ℝ) i
   exact ((((h1.sub contDiff_const).const_smul σ).neg).mul contDiff_const).sub contDiff_const
 
 /-- `sideCutoff i c σ n` is smooth. -/
@@ -5448,7 +5436,7 @@ theorem memLp_contMul_of_isBounded (hU : IsOpen U) (hUb : Bornology.IsBounded U)
     {φ : (Fin d → ℝ) → ℝ} (hφ : Continuous φ) {p : ℝ≥0∞} {f : (Fin d → ℝ) → ℝ}
     (hf : MemLp f p (μU d U)) : MemLp (fun x => φ x * f x) p (μU d U) := by
   obtain ⟨K, hK⟩ := hUb.isCompact_closure.exists_bound_of_continuousOn hφ.continuousOn
-  refine MemLp.mono' (hf.norm.const_mul (max K 0)) (hφ.aestronglyMeasurable.mul hf.1) ?_
+  refine MemLp.mono' (hf.norm.const_mul (max K 0)) (hφ.aestronglyMeasurable.mul hf.aestronglyMeasurable) ?_
   rw [μU, ae_restrict_iff' hU.measurableSet]
   refine ae_of_all _ fun x hx => ?_
   simp only [Real.norm_eq_abs, abs_mul]
@@ -5679,7 +5667,7 @@ theorem map_affMap_volume (x₀ : Fin d → ℝ) {r : Fin d → ℝ} (hr : ∀ i
       ⇑((affLin r : (Fin d → ℝ) →L[ℝ] (Fin d → ℝ)) : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ)) :=
     (affLin r).continuous.measurable
   rw [h2, ← Measure.map_map (measurable_const_add x₀) hmeas, h1,
-    Measure.map_smul, map_add_left_eq_self, det_affLin, abs_of_pos (inv_pos.mpr hprod)]
+    Measure.map_smul _ (measurable_const_add x₀).aemeasurable, map_add_left_eq_self, det_affLin, abs_of_pos (inv_pos.mpr hprod)]
 
 /-- `A_* (vol|_V) = (∏ᵢ rᵢ)⁻¹ • vol|_U` for `V = A⁻¹(U)`.
 -/
@@ -5894,7 +5882,7 @@ theorem map_sRefl_restrict (i : Fin d) (c : ℝ) {t : ℝ} (ht : 0 < t) {s : Set
   have hcomp : sRefl i c t = reflect i c ∘ dil i c t := rfl
   have hmd : Measurable (dil i c t) := measurable_affMap _ _
   rw [hcomp, ← Measure.map_map (measurable_reflect i c) hmd, h1,
-    Measure.map_smul, h2, ← reflect_image_eq_preimage, ← image_comp]
+    Measure.map_smul _ (measurable_reflect i c).aemeasurable, h2, ← reflect_image_eq_preimage, ← image_comp]
 
 /-- If `0 < t` and `s` is measurable, then the map `fun x => F (sRefl i c t x)` belongs to $L^{p}$
 with respect to `volume.restrict s` if and only if `F` belongs to $L^{p}$ with respect to
@@ -5996,10 +5984,12 @@ theorem memLp_ext (hV : IsOpen V) (hVS : GoodBox i c σ V) {f : (Fin d → ℝ) 
   have hV'm : MeasurableSet (V ∩ posSide i c σ) := hV.measurableSet.inter hH'm
   unfold ext
   refine MemLp.add ?_ ?_
-  · rw [memLp_indicator_iff_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
+  · change MemLp ((negSide i c σ).indicator f) p (μU d V)
+    rw [memLp_indicator_iff_restrict hHm.nullMeasurableSet, μU, Measure.restrict_restrict hHm, inter_comm]
     exact hf
-  · rw [memLp_indicator_iff_restrict hH'm, μU, Measure.restrict_restrict hH'm, inter_comm]
-    refine memLp_finset_sum _ fun j _ => MemLp.const_mul ?_ (lam j)
+  · change MemLp ((posSide i c σ).indicator (fun x => ∑ j, lam j * f (sRefl i c (tj j) x))) p (μU d V)
+    rw [memLp_indicator_iff_restrict hH'm.nullMeasurableSet, μU, Measure.restrict_restrict hH'm, inter_comm]
+    refine memLp_finsetSum _ fun j _ => MemLp.const_mul ?_ (lam j)
     exact (memLp_comp_sRefl_iff i c (tj_pos j) hV'm f p).mpr
       (hf.mono_measure (Measure.restrict_mono (GoodBox.image_subset i c σ hVS j) le_rfl))
 
@@ -6159,7 +6149,7 @@ theorem contDiff_coef (i j : Fin d) : ContDiff ℝ ∞ (D.coef i j) := by
   have h1 : ContDiff ℝ ∞ (fderiv ℝ D.toFun) := D.contDiff.fderiv_right infty_add_one_le
   have h2 : ContDiff ℝ ∞ fun x => fderiv ℝ D.toFun (D.invFun x) (Pi.single i 1) :=
     (h1.comp D.contDiff_inv).clm_apply contDiff_const
-  exact (contDiff_apply ℝ ℝ j).comp h2
+  exact (contDiff_apply ℝ (fun _ => ℝ) j).comp h2
 
 /-- `D.coef i j` is continuous. -/
 theorem continuous_coef (i j : Fin d) : Continuous (D.coef i j) :=
@@ -6384,7 +6374,6 @@ theorem pullDerivClass_coe (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (hUb : 
       =ᵐ[μU d V] D.pullDeriv u i :=
   AEEqFun.coeFn_mk _ _
 
-set_option maxHeartbeats 800000 in
 /-- **Weak derivatives of `u ∘ Ψ`**: `∂ᵢ(u ∘ Ψ) = Σⱼ (Mᵢⱼ ∘ Ψ)(∂ⱼu ∘ Ψ)` in the weak sense on
 `V = Ψ⁻¹(U)`.
 -/
@@ -6612,12 +6601,12 @@ theorem norm_derivtoLp_pullback_sq_le (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U =
   -- integrability
   have hmemD : MemLp (D.pullDeriv u i) 2 (μU d V) := D.memLp_pullDeriv hV hVeq hUb u i
   have hintL : Integrable (fun z => D.pullDeriv u i z * D.pullDeriv u i z) (μU d V) := by
-    have h := (memLp_two_iff_integrable_sq hmemD.1).mp hmemD
+    have h := (memLp_two_iff_integrable_sq hmemD.aestronglyMeasurable).mp hmemD
     exact h.congr (ae_of_all _ fun z => by ring)
   have hintR : ∀ j, Integrable (fun z => Du j (D.toFun z) * Du j (D.toFun z)) (μU d V) := by
     intro j
     have hm := D.memLp_weakDeriv_comp hVeq u j
-    have h := (memLp_two_iff_integrable_sq hm.1).mp hm
+    have h := (memLp_two_iff_integrable_sq hm.aestronglyMeasurable).mp hm
     exact h.congr (ae_of_all _ fun z => by ring)
   -- pointwise Cauchy–Schwarz on `V`
   have hpt : ∀ z ∈ V, D.pullDeriv u i z * D.pullDeriv u i z
@@ -6821,12 +6810,12 @@ theorem contDiff_flatten {k : WithTop ℕ∞} (x0 : E n) {γ : (Fin n → ℝ) �
       funext x
       simp [flatten, hi, initCLM_apply]
     rw [this]
-    exact (contDiff_apply ℝ ℝ (Fin.last n)).sub (hγ.comp (initCLM n).contDiff)
+    exact (contDiff_apply ℝ (fun _ => ℝ) (Fin.last n)).sub (hγ.comp (initCLM n).contDiff)
   · have : (fun x : E n => flatten x0 γ x i) = fun x => x i - x0 i := by
       funext x
       simp [flatten, hi]
     rw [this]
-    exact (contDiff_apply ℝ ℝ i).sub contDiff_const
+    exact (contDiff_apply ℝ (fun _ => ℝ) i).sub contDiff_const
 
 /-- If `γ` is continuous, then `flatten x0 γ` is continuous. -/
 theorem continuous_flatten (x0 : E n) {γ : (Fin n → ℝ) → ℝ} (hγ : Continuous γ) :
@@ -7923,7 +7912,7 @@ theorem H1U0.setIntegral_sq_le_of_forall_test {d : ℕ+} {U : Set (Fin d → ℝ
   have hclosed : IsClosed {v : WkpU d 1 2 U hU | ‖R (WkpU.toLp v)‖ ^ 2 ≤
       K * ∑ i : Fin d, ‖R (WkpU.derivtoLp v 1 le_rfl (fun _ => i))‖ ^ 2} := by
     refine isClosed_le ((R.continuous.comp h_cont_toLp).norm.pow 2) ?_
-    exact continuous_const.mul (continuous_finsetSum _ fun i _ =>
+    exact continuous_const.mul (continuous_finsetSum Finset.univ fun i _ =>
       ((R.continuous.comp (h_cont_deriv i)).norm.pow 2))
   have hbase : WkpU0.baseSet d 1 2 U hU ⊆ {v : WkpU d 1 2 U hU | ‖R (WkpU.toLp v)‖ ^ 2 ≤
       K * ∑ i : Fin d, ‖R (WkpU.derivtoLp v 1 le_rfl (fun _ => i))‖ ^ 2} := by
@@ -7980,7 +7969,6 @@ namespace Sobolev.DomainEN
 
 variable {m : ℕ} {Ω : Set (EN m)}
 
-set_option maxHeartbeats 4000000 in
 /-- **Zero trace of continuous `H¹₀` representatives on smooth domains** (n-dimensional; the
 ungrounded step G0001 s1.10.9): if `Ω ⊆ ℝⁿ = EN m` is bounded open with smooth boundary,
 `ũ` is continuous on `Ω̄` and agrees a.e. on `Ω` with an element of `H¹₀(Ω)`, then `ũ = 0` on
@@ -8030,8 +8018,8 @@ theorem eq_zero_on_frontier_of_ae_eq_H1U0 (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   have hBpos : 0 < volume B := Metric.measure_ball_pos _ _ hρpos
   have hBfin : volume B < ⊤ := measure_ball_lt_top
   -- the layers
-  set L : ℝ → Set (EN m) := fun h =>
-    {y : EN m | horiz y ∈ B ∧ c.g (horiz y) - h < vert y ∧ vert y < c.g (horiz y)} with hLdef
+  let L : ℝ → Set (EN m) := fun h =>
+    {y : EN m | horiz y ∈ B ∧ c.g (horiz y) - h < vert y ∧ vert y < c.g (horiz y)}
   have hcyl : ∀ y : EN m, horiz y ∈ B → |vert y - c.g (horiz y)| < c.ht →
       y ∈ cylinder c.g c.r c.ht := by
     intro y hy hyv
@@ -8070,10 +8058,11 @@ theorem eq_zero_on_frontier_of_ae_eq_H1U0 (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     have hle : ‖y - graphMap c.g z'‖ ≤ ‖horiz y - z'‖ + |vert y - c.g z'| := by
       apply le_of_pow_le_pow_left₀ two_ne_zero (by positivity)
       rw [hsq, add_sq, sq_abs]
-      nlinarith [norm_nonneg (horiz y - z'), abs_nonneg (vert y - c.g z')]
+      linarith [mul_nonneg (mul_nonneg zero_le_two (norm_nonneg (horiz y - z')))
+        (abs_nonneg (vert y - c.g z'))]
     linarith
   -- the chart map `Φ = toPi ∘ T` and the coordinate layers `A h = Φ '' L h`
-  set Φh : EN m ≃ₜ RN m := c.T.toHomeomorph.trans (toPi m).toHomeomorph with hΦh
+  let Φh : EN m ≃ₜ RN m := c.T.toHomeomorph.trans (toPi m).toHomeomorph
   have hΦapp : ∀ y, Φh y = toPi m (c.T y) := fun y => rfl
   have hΦemb : MeasurableEmbedding Φh := Φh.measurableEmbedding
   have hΦrig : ∀ y, Φh y = Sobolev.ChartFlattening.rigidFun c.T (toPi m y) := by
@@ -8094,7 +8083,7 @@ theorem eq_zero_on_frontier_of_ae_eq_H1U0 (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     exact (hBm.preimage hhc.measurable).inter ((measurableSet_lt
       ((hgc.comp hhc).sub continuous_const).measurable hvc.measurable).inter
       (measurableSet_lt hvc.measurable (hgc.comp hhc).measurable))
-  set A : ℝ → Set (RN m) := fun h => Φh '' L h with hAdef
+  let A : ℝ → Set (RN m) := fun h => Φh '' L h
   have hAm : ∀ h, MeasurableSet (A h) := fun h => hΦemb.measurableSet_image.mpr (hLm h)
   have hpre : ∀ h, Φh ⁻¹' A h = L h := fun h => Φh.injective.preimage_image _
   have hAV : ∀ h, h ≤ c.ht → A h ⊆ V := by
@@ -8116,7 +8105,8 @@ theorem eq_zero_on_frontier_of_ae_eq_H1U0 (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     show (volume.restrict V).restrict (A h) = _
     rw [Measure.restrict_restrict (hAm h), inter_eq_left.mpr (hAV h hh)]
   -- the unit vertical vector and its image under the chart
-  set e : EN m := WithLp.toLp 2 ((0 : EM m), (1 : ℝ)) with he
+  let e : EN m := WithLp.toLp 2 ((0 : EM m), (1 : ℝ))
+  have he : e = WithLp.toLp 2 ((0 : EM m), (1 : ℝ)) := rfl
   set v : RN m := Sobolev.ChartFlattening.rigidLin c.T (toPi m e) with hv
   have hv1 : ∑ i, v i ^ 2 = 1 := by
     have h1 : v = toPi m (c.T.linearIsometryEquiv e) := by
@@ -8159,9 +8149,9 @@ theorem eq_zero_on_frontier_of_ae_eq_H1U0 (hΩ : IsOpen Ω) (hb : IsBounded Ω)
       intro f hf
       rw [hμA h hht, integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun p => sq_nonneg _)
         (hf.pow 2).aestronglyMeasurable]
-    set ψ : EN m → ℝ := fun y => φ (Φh y) with hψ
+    let ψ : EN m → ℝ := fun y => φ (Φh y)
     have hψeq : ψ = φ ∘ (Sobolev.ChartFlattening.rigidFun c.T ∘ toPi m) := by
-      funext y; simp only [hψ, hΦrig, Function.comp_apply]
+      funext y; simp only [ψ, hΦrig, Function.comp_apply]
     have hψ1 : ContDiff ℝ 1 ψ := by
       rw [hψeq]
       exact hφ1.comp (((Sobolev.ChartFlattening.contDiff_rigidFun c.T).comp
@@ -8220,8 +8210,10 @@ theorem eq_zero_on_frontier_of_ae_eq_H1U0 (hΩ : IsOpen Ω) (hb : IsBounded Ω)
             exact ENNReal.ofReal_le_ofReal (hpt _)
         _ = ∑ i : Fin (dN m), ∫⁻ y in L h,
               ENNReal.ofReal (fderiv ℝ φ (Φh y) (Pi.single i 1) ^ 2) :=
-            lintegral_finsetSum _ fun i _ =>
-              ((((hDc i).comp Φh.continuous).pow 2).measurable.ennreal_ofReal)
+            lintegral_finsetSum _ fun i _ => by
+              have hci : Continuous fun y => fderiv ℝ φ (Φh y) (Pi.single i 1) ^ 2 :=
+                ((hDc i).comp Φh.continuous).pow 2
+              exact hci.measurable.ennreal_ofReal
         _ = _ := Finset.sum_congr rfl fun i _ =>
               htr (fun p => ENNReal.ofReal (fderiv ℝ φ p (Pi.single i 1) ^ 2))
     have hE : ∫⁻ p in A h, ENNReal.ofReal (φ p ^ 2) ≤ ENNReal.ofReal (h ^ 2) *
@@ -8255,17 +8247,17 @@ theorem eq_zero_on_frontier_of_ae_eq_H1U0 (hΩ : IsOpen Ω) (hb : IsBounded Ω)
     have h2 : ∀ i : Fin (dN m), ∫ p in A h, (WkpU.derivtoLp w.val 1 le_rfl (fun _ => i) :
         RN m → ℝ) p ^ 2 ∂(μU (dN m) V) ≤ ‖w‖ ^ 2 := by
       intro i
-      set f := WkpU.derivtoLp w.val 1 le_rfl (fun _ => i)
+      let f := WkpU.derivtoLp w.val 1 le_rfl (fun _ => i)
       calc ∫ p in A h, f p ^ 2 ∂(μU (dN m) V) ≤ ∫ p, f p ^ 2 ∂(μU (dN m) V) :=
             setIntegral_le_integral (Lp.memLp f).integrable_sq
               (ae_of_all _ fun p => sq_nonneg _)
         _ = ‖f‖ ^ 2 := hsqnorm f
-        _ ≤ ‖w‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (WkpU.norm_derivtoLp_le _ _ _ _) 2
-    calc ∑ i : Fin (dN m), ∫ p in A h, (WkpU.derivtoLp w.val 1 le_rfl (fun _ => i) :
-          RN m → ℝ) p ^ 2 ∂(μU (dN m) V)
-        ≤ ∑ _i : Fin (dN m), ‖w‖ ^ 2 := Finset.sum_le_sum fun i _ => h2 i
-      _ = n * ‖w‖ ^ 2 := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        _ ≤ ‖w‖ ^ 2 := by
+          have hfw : ‖f‖ ≤ ‖w‖ := WkpU.norm_derivtoLp_le w.val 1 le_rfl (fun _ => i)
+          exact pow_le_pow_left₀ (norm_nonneg f) hfw 2
+    have h4 : ∑ _i : Fin (dN m), ‖w‖ ^ 2 = n * ‖w‖ ^ 2 := by
+      simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul, n]
+    exact (Finset.sum_le_sum fun i _ => h2 i).trans h4.le
   have hlower : ∀ h, 0 < h → h ≤ c.ht → h ≤ δ / 3 →
       a ^ 2 / 4 * (h * (volume B).toReal) ≤ ∫ p in A h, W p ^ 2 ∂(μU (dN m) V) := by
     intro h hh hht hhδ
@@ -8295,25 +8287,34 @@ theorem eq_zero_on_frontier_of_ae_eq_H1U0 (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   -- the contradiction
   have hVB : 0 < (volume B).toReal := ENNReal.toReal_pos hBpos.ne' hBfin.ne
   have ha2 : 0 < a ^ 2 := by positivity
-  set K : ℝ := n * ‖w‖ ^ 2 with hK
-  have hK0 : 0 ≤ K := by positivity
-  set h : ℝ := min (min c.ht (δ / 3)) (a ^ 2 * (volume B).toReal / (8 * (K + 1))) with hhdef
-  have hpos : 0 < h := lt_min (lt_min c.hht (by positivity)) (by positivity)
-  have hht : h ≤ c.ht := (min_le_left _ _).trans (min_le_left _ _)
-  have hhδ : h ≤ δ / 3 := (min_le_left _ _).trans (min_le_right _ _)
-  have hhs : h ≤ a ^ 2 * (volume B).toReal / (8 * (K + 1)) := min_le_right _ _
-  have key := (hlower h hpos hht hhδ).trans (hupper h hpos hht)
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = n * ‖w‖ ^ 2 := ⟨_, rfl⟩
+  have hK0 : 0 ≤ K := by rw [hK]; positivity
+  obtain ⟨h, hhdef⟩ : ∃ h : ℝ,
+      h = min (min c.ht (δ / 3)) (a ^ 2 * (volume B).toReal / (8 * (K + 1))) := ⟨_, rfl⟩
+  have hpos : 0 < h := by
+    rw [hhdef]; exact lt_min (lt_min c.hht (by positivity)) (by positivity)
+  have hht : h ≤ c.ht := by rw [hhdef]; exact (min_le_left _ _).trans (min_le_left _ _)
+  have hhδ : h ≤ δ / 3 := by rw [hhdef]; exact (min_le_left _ _).trans (min_le_right _ _)
+  have hhs : h ≤ a ^ 2 * (volume B).toReal / (8 * (K + 1)) := by
+    rw [hhdef]; exact min_le_right _ _
+  have key : a ^ 2 / 4 * (h * (volume B).toReal) ≤ h ^ 2 * K := by
+    rw [hK]; exact (hlower h hpos hht hhδ).trans (hupper h hpos hht)
   -- `a²/4 · h · |B| ≤ h² K` forces `a²|B|/4 ≤ h K`
   have key' : a ^ 2 / 4 * (volume B).toReal ≤ h * K := by
-    have : h * (a ^ 2 / 4 * (volume B).toReal) ≤ h * (h * K) := by nlinarith
+    have : h * (a ^ 2 / 4 * (volume B).toReal) ≤ h * (h * K) := by
+      calc h * (a ^ 2 / 4 * (volume B).toReal) = a ^ 2 / 4 * (h * (volume B).toReal) := by ring
+        _ ≤ h ^ 2 * K := key
+        _ = h * (h * K) := by ring
     exact le_of_mul_le_mul_left this hpos
   have hhK : h * K ≤ a ^ 2 * (volume B).toReal / 8 := by
     calc h * K ≤ a ^ 2 * (volume B).toReal / (8 * (K + 1)) * K :=
           mul_le_mul_of_nonneg_right hhs hK0
       _ ≤ a ^ 2 * (volume B).toReal / (8 * (K + 1)) * (K + 1) :=
           mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-      _ = a ^ 2 * (volume B).toReal / 8 := by field_simp
-  nlinarith
+      _ = a ^ 2 * (volume B).toReal / 8 := by
+          rw [div_mul_eq_mul_div, mul_div_mul_right _ _ (by linarith : (0 : ℝ) < K + 1).ne']
+  have hprod : 0 < a ^ 2 * (volume B).toReal := mul_pos ha2 hVB
+  linarith
 
 end Sobolev.DomainEN
 

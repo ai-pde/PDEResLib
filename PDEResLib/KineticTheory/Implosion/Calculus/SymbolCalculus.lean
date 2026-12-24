@@ -250,7 +250,7 @@ theorem sym_Ubar {a b : Idx → PhaseFn} (ha : ∀ j X V, 0 ≤ a j X V ∧ a j 
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
       rw [one_mul]; exact PiLp.norm_apply_le v i
   refine symX B Wt ha (w := fun j X => j.1.Ubar X i)
-    (fun j _ => (contDiff_apply ℝ ℝ i).comp (PiLp.contDiff_ofLp.comp j.1.contDiff_Ubar))
+    (fun j _ => (contDiff_apply ℝ (fun _ => ℝ) i).comp (PiLp.contDiff_ofLp.comp j.1.contDiff_Ubar))
     (fun j _ X => (Cs_pos' j X).le) fun k => ?_
   obtain ⟨K, hK⟩ := B.P.vel_decay k
   refine ⟨|K| / c, fun j hj X => ?_⟩

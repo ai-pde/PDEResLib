@@ -142,8 +142,6 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
       (μ.restrict (B i)) ≤ T := by
     intro i hi
     have hle : μ.restrict (B i) ≤ μ.restrict Ω := Measure.restrict_mono (hBΩ i hi) le_rfl
-    have hu := (Lp.aestronglyMeasurable (u : Lp F p (μ.restrict Ω))).mono_measure hle
-    have hv := (Lp.aestronglyMeasurable (v : Lp F p (μ.restrict Ω))).mono_measure hle
     have hau := (ha u i hi).1
     have hav := (ha v i hi).1
     have e : ⇑(u : Lp F p (μ.restrict Ω)) - ⇑(v : Lp F p (μ.restrict Ω)) =
@@ -151,7 +149,7 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
           (a v i - ⇑(v : Lp F p (μ.restrict Ω)))) := by abel
     have hmid : eLpNorm (a u i - a v i) p (μ.restrict (B i)) ≤
         μ Ω ^ p.toReal⁻¹ * ENNReal.ofReal (4 * ε) := by
-      refine (eLpNorm_le_of_ae_bound (ae_restrict_of_forall_mem (hBm i hi) fun x hx =>
+      refine (eLpNorm_le_of_ae_bound (hau.sub hav) (ae_restrict_of_forall_mem (hBm i hi) fun x hx =>
         hclose i hi x hx)).trans ?_
       rw [Measure.restrict_apply_univ]
       exact mul_le_mul' (ENNReal.rpow_le_rpow (measure_mono (μ := μ) (hBΩ i hi))
@@ -160,13 +158,18 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
         ENNReal.ofReal ε := by
       rw [eLpNorm_sub_comm]; exact (ha v i hi).2.2.2
     rw [e]
-    refine (eLpNorm_add_le (hu.sub hau) ((hau.sub hav).add (hav.sub hv)) hp1).trans ?_
+    refine (eLpNorm_add_le (μ := μ.restrict (B i)) hp1).trans ?_
     refine (add_le_add (ha u i hi).2.2.2
-      (eLpNorm_add_le (hau.sub hav) (hav.sub hv) hp1)).trans ?_
+      (eLpNorm_add_le (μ := μ.restrict (B i)) hp1)).trans ?_
     rw [← add_assoc]
     exact add_le_add (add_le_add le_rfl hmid) hlast
-  have htot := (eLpNorm_restrict_le_sum s B hΩB (⇑(u : Lp F p (μ.restrict Ω)) -
-    ⇑(v : Lp F p (μ.restrict Ω))) hp1).trans (Finset.sum_le_sum hpiece)
+  have hsum := eLpNorm_restrict_le_sum (ν := μ) s B hΩB
+    (⇑(u : Lp F p (μ.restrict Ω)) - ⇑(v : Lp F p (μ.restrict Ω))) hp1
+  rw [eLpNormWithoutMeasurability_eq
+    ((Lp.aestronglyMeasurable (u : Lp F p (μ.restrict Ω))).sub (Lp.aestronglyMeasurable
+      (v : Lp F p (μ.restrict Ω))))] at hsum
+  have htot := hsum.trans (Finset.sum_le_sum fun i hi =>
+    eLpNormWithoutMeasurability_le.trans (hpiece i hi))
   rw [Finset.sum_const, nsmul_eq_mul] at htot
   have hTt : T ≠ ∞ := by finiteness
   rw [Lp.dist_def]
@@ -329,7 +332,7 @@ theorem enorm_coneAverage_sub_le {g : E → F} (hg : StronglyMeasurable g) {c : 
     intro w hw
     have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := μ.restrict
       (ball (w + ρ • c) R \ ball (w + ρ • c) (R - t))) hq hg.aestronglyMeasurable
-    rw [eLpNorm_one_eq_lintegral_enorm, Measure.restrict_apply_univ,
+    rw [eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable, Measure.restrict_apply_univ,
       measure_ball_diff_ball_eq, ENNReal.toReal_one, div_one] at h
     refine h.trans (mul_le_mul' ?_ le_rfl)
     exact eLpNorm_mono_measure _ (Measure.restrict_mono (sdiff_subset.trans (hsub w hw)) le_rfl)

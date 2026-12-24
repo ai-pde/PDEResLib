@@ -161,13 +161,16 @@ theorem lintegral_convolution_sq_le {K G : E → ℝ≥0∞} (hK : AEMeasurable 
     ∫⁻ ξ, (∫⁻ ζ, K ζ * G (ξ - ζ)) ^ 2 ≤ (∫⁻ ζ, K ζ) ^ 2 * ∫⁻ η, G η ^ 2 := by
   have h := eLpNorm_lintegral_mul_sub_le hK hG.aemeasurable (p := 2) (r := 1) (q := 2)
     one_le_two le_rfl two_pos (by norm_num)
-  have hsq : ∀ f : E → ℝ≥0∞, eLpNorm f 2 volume ^ 2 = ∫⁻ x, f x ^ 2 := fun f => by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  have hC : AEStronglyMeasurable (fun ξ => ∫⁻ ζ, K ζ * G (ξ - ζ)) (volume : Measure E) :=
+    (hK.comp_snd.mul ((hG.comp measurable_sub).aemeasurable)).lintegral_prod_right'.aestronglyMeasurable
+  have hsq (f : E → ℝ≥0∞) (hf : AEStronglyMeasurable f volume) :
+      eLpNorm f 2 volume ^ 2 = ∫⁻ x, f x ^ 2 := by
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
     simp only [enorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
     rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     norm_num
-  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, eLpNorm_one_eq_lintegral_enorm] at h
-  simpa only [hsq, mul_pow, enorm_eq_self] using pow_le_pow_left₀ bot_le h 2
+  rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, eLpNorm_one_eq_lintegral_enorm hK.aestronglyMeasurable] at h
+  simpa only [mul_pow, hsq _ hC, hsq _ hG.aestronglyMeasurable, enorm_eq_self] using pow_le_pow_left₀ bot_le h 2
 
 end Young
 

@@ -51,7 +51,7 @@ theorem integral_momentInteraction_row_energy {I : Type*} [Fintype I]
     apply integrable_finsetSum
     intro i _
     have h := (hf i).mono_measure hν
-    exact (memLp_two_iff_integrable_sq_norm h.1).mp h
+    exact (memLp_two_iff_integrable_sq_norm h.aestronglyMeasurable).mp h
   have hInner {f g : ℝ → L} (hf : MemLp f 2 ν) (hg : MemLp g 2 ν) :
       Integrable (fun x => ⟪f x, g x⟫) ν :=
     memLp_one_iff_integrable.mp ((innerSL ℝ : L →L[ℝ] L →L[ℝ] ℝ).memLp_of_bilin 1 hf hg)

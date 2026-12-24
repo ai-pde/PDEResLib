@@ -252,7 +252,7 @@ theorem isLinEulerSolution_of_pointwise (hs : (Fintype.card d : ℝ) / 2 + 1 < s
       funext t
       simp only [linEulerRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.1.prodMk hf.1))
+    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
   have hRi : IntegrableOn (linEulerRhs hs v f u) (Ioc 0 T) := by
     refine Integrable.mono' ((hui.norm.const_mul (transportConst d (s - 1) * K)).add hfi.norm) hRm
       (.of_forall fun t => ?_)

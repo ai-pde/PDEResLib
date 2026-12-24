@@ -83,7 +83,7 @@ theorem integrable_norm_rpow_mul_exp_neg_mul_sq {a b : ℝ} (ha : 0 ≤ a) (hb :
   refine (integrable_fun_norm_addHaar volume (f := fun y => y ^ a * rexp (-b * y ^ 2))).2 ?_
   have hd : (1 : ℝ) ≤ finrank ℝ V := by exact_mod_cast Module.finrank_pos
   refine (integrableOn_rpow_mul_exp_neg_mul_rpow (p := 2) (s := (finrank ℝ V : ℝ) - 1 + a)
-    (by linarith) one_le_two hb).congr_fun (fun y hy => (radial_profile_eq hy).symm)
+    (by linarith) zero_lt_two hb).congr_fun (fun y hy => (radial_profile_eq hy).symm)
     measurableSet_Ioi
 
 /-- **Weighted Gaussian integral on `ℝ^d`.** -/

@@ -170,8 +170,8 @@ theorem lintegral_rpow_enorm_le_of_support_subset_slab {φ : E → F} (hφ : Con
       (hψ.comp (continuous_const.add (continuous_id.smul continuous_const))).aestronglyMeasurable
     have h2 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal q)
       (by simpa using hq) hm
-    rw [eLpNorm_one_eq_lintegral_enorm, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp; linarith)
-      ENNReal.ofReal_ne_top, hν, ENNReal.toReal_ofReal hq0] at h2
+    rw [eLpNorm_one_eq_lintegral_eNorm hm, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp; linarith)
+      ENNReal.ofReal_ne_top hm, hν, ENNReal.toReal_ofReal hq0] at h2
     simp only [ENNReal.toReal_one, div_one] at h2
     calc ‖φ x‖ₑ ^ q ≤ (∫⁻ s, ‖ψ (x + s • v)‖ₑ ∂ν) ^ q :=
           ENNReal.rpow_le_rpow (enorm_le_setLIntegral_enorm_fderiv hφ ℓ hv hsupp x) hq0
@@ -208,7 +208,8 @@ theorem eLpNorm_le_of_support_subset_slab {φ : E → F} (hφ : ContDiff ℝ 1 �
   have hψ : Continuous fun x => fderiv ℝ φ x v :=
     (hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const
   rcases eq_or_ne p ∞ with rfl | hp_top
-  · rw [eLpNorm_exponent_top, eLpNorm_exponent_top]
+  · rw [eLpNorm_exponent_top hφ.continuous.aestronglyMeasurable,
+      eLpNorm_exponent_top hψ.aestronglyMeasurable]
     refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x => ?_)
     refine (enorm_le_setLIntegral_enorm_fderiv hφ ℓ hv hsupp x).trans ?_
     calc ∫⁻ s in Icc (a - b) 0, ‖fderiv ℝ φ (x + s • v) v‖ₑ
@@ -218,8 +219,8 @@ theorem eLpNorm_le_of_support_subset_slab {φ : E → F} (hφ : ContDiff ℝ 1 �
   · have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
     have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp_top hp
     have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top hφ.continuous.aestronglyMeasurable,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp_top hψ.aestronglyMeasurable]
     calc (∫⁻ x, ‖φ x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
         ≤ (ENNReal.ofReal (b - a) ^ p.toReal *
             ∫⁻ x, ‖fderiv ℝ φ x v‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
@@ -278,8 +279,12 @@ theorem eLpNorm_testFunction_le_of_subset_slab {Ω : Opens E} (φ : 𝓓(Ω, F))
   have hsupp : support φ ⊆ Ω := (subset_tsupport _).trans φ.tsupport_subset
   have hsupp' : support (fun x => fderiv ℝ φ x v) ⊆ Ω := fun x hx =>
     φ.tsupport_subset (support_fderiv_subset ℝ fun h => hx (by simp [h]))
-  rw [eLpNorm_restrict_eq_of_support_subset hsupp, eLpNorm_restrict_eq_of_support_subset hsupp']
-  exact eLpNorm_le_of_support_subset_slab (φ.contDiff.of_le (by simp)) ℓ hv (hsupp.trans hΩ) hp
+  have hφ : ContDiff ℝ 1 φ := φ.contDiff.of_le (by simp)
+  have hψ : Continuous fun x => fderiv ℝ φ x v :=
+    (hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  rw [eLpNorm_restrict_eq_of_support_subset hφ.continuous.aestronglyMeasurable hsupp,
+    eLpNorm_restrict_eq_of_support_subset hψ.aestronglyMeasurable hsupp']
+  exact eLpNorm_le_of_support_subset_slab hφ ℓ hv (hsupp.trans hΩ) hp
 
 end Lp
 

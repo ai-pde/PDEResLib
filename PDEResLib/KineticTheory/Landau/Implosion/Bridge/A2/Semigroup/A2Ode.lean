@@ -21,6 +21,9 @@ namespace KineticTheory.Landau.Implosion.A2
 open FluidEquations.CompressibleEuler.Implosion (ImplodingProfile R3)
 open FluidEquations.CompressibleEuler.Implosion.LinearStability
 
+local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
+  IsBoundedSMul.continuousSMul
+
 variable {P : ImplodingProfile} {χ : R3 → ℝ} {w : Phi1Weight P χ} {η ϖ : ℝ} {hϖ : 0 < ϖ}
   {k : ℕ}
 

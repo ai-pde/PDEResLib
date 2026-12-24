@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.SmoothDomains
@@ -108,9 +109,15 @@ theorem measurePreserving_sub_left (x : V) :
 
 /-- The $L^2$ seminorm of `f` for `volume` equals `(∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)`. -/
 theorem eLpNorm_two_eq {f : V → ℂ} :
-    eLpNorm f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+    PDEResLib.eLpNormWithoutMeasurability f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq_lintegral two_ne_zero ENNReal.ofNat_ne_top]
   simp
+
+/-- The (L^2) lower-integral formula for an a.e. strongly measurable function. -/
+theorem eLpNorm_two_eq_of_aestronglyMeasurable {f : V → ℂ}
+    (hf : AEStronglyMeasurable f volume) :
+    eLpNorm f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) :=
+  (PDEResLib.eLpNormWithoutMeasurability_eq hf).symm.trans eLpNorm_two_eq
 
 /-- [tbnode: ref:166d5f20214d46ecb7062c38] **Plancherel**: the `L²` Fourier transform is an
 isometry of `L²(V)`, `‖𝓕a‖_{L²} = ‖a‖_{L²}` (extended norms).
@@ -179,12 +186,11 @@ theorem eLpNorm_fourierInv_eq_of_integrable {H : V → ℂ} (hH : Integrable H) 
       eLpNorm_congr_ae hH2.coeFn_toLp]
   · have hHT : eLpNorm H 2 volume = ⊤ := by
       by_contra h
-      exact hH2 ⟨hH.aestronglyMeasurable, lt_top_iff_ne_top.mpr h⟩
+      exact hH2 (lt_top_iff_ne_top.mpr h)
     rw [hHT]
     by_contra h
     have hu : MemLp (𝓕⁻ H) 2 :=
-      ⟨(FourierL2.continuous_fourierInv_of_integrable hH).aestronglyMeasurable,
-        lt_top_iff_ne_top.mpr h⟩
+      lt_top_iff_ne_top.mpr h
     exact hH2 ((Lp.memLp _).ae_eq (fourier_toLp_fourierInv_ae_eq hH hu))
 
 end ConvolutionL2
@@ -474,7 +480,9 @@ theorem eLpNorm_fourier_eq_of_integrable {H : V → ℂ} (hH : Integrable H) :
 theorem lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq {H : V → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖H x‖ₑ ^ 2 = ∫⁻ ξ, ‖𝓕 H ξ‖ₑ ^ 2 := by
   have h := eLpNorm_fourier_eq_of_integrable hH
-  rw [ConvolutionL2.eLpNorm_two_eq, ConvolutionL2.eLpNorm_two_eq] at h
+  rw [ConvolutionL2.eLpNorm_two_eq_of_aestronglyMeasurable
+      (FourierL2.continuous_fourier_of_integrable hH).aestronglyMeasurable,
+    ConvolutionL2.eLpNorm_two_eq_of_aestronglyMeasurable hH.aestronglyMeasurable] at h
   have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a => by
     rw [← ENNReal.rpow_mul]; norm_num
   have := congrArg (fun a : ℝ≥0∞ => a ^ (2 : ℝ)) h

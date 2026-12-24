@@ -96,7 +96,7 @@ theorem eLpNorm_le_eLpNorm_sub_add {α G : Type*} [MeasurableSpace α] {ν : Mea
     (hD : AEStronglyMeasurable D ν) (hp1 : 1 ≤ p) :
     eLpNorm A p ν ≤ eLpNorm (A - D) p ν + eLpNorm D p ν :=
   calc eLpNorm A p ν = eLpNorm (A - D + D) p ν := by rw [sub_add_cancel]
-    _ ≤ _ := eLpNorm_add_le (hA.sub hD) hD hp1
+    _ ≤ _ := eLpNorm_add_le hp1
 
 /-! ### Mollification of `C¹` functions -/
 
@@ -113,6 +113,33 @@ theorem lintegral_enorm_normed_eq_one (φ : ContDiffBump (0 : E)) :
     ∫⁻ t, ‖φ.normed μ t‖ₑ ∂μ = 1 := by
   rw [← ofReal_integral_norm_eq_lintegral_enorm φ.integrable_normed]
   simp_rw [Real.norm_of_nonneg (φ.nonneg_normed _), φ.integral_normed, ENNReal.ofReal_one]
+
+private theorem lintegral_weighted_segment (P W : E → ℝ≥0∞) (hP : Measurable P) (hW : Measurable W) :
+    (∫⁻ x, ∫⁻ t, W t * (∫⁻ s in Icc (0 : ℝ) 1, P (x - s • t)) ∂μ ∂μ) =
+      (∫⁻ t, W t ∂μ) * ∫⁻ y, P y ∂μ := by
+  let I : Measure ℝ := volume.restrict (Icc 0 1)
+  let H (x t : E) := ∫⁻ s, P (x - s • t) ∂I
+  have hF : Measurable (fun z : (E × E) × ℝ => P (z.1.1 - z.2 • z.1.2)) :=
+    hP.comp (measurable_fst.fst.sub (measurable_snd.smul measurable_fst.snd))
+  have hH : Measurable (fun z : E × E => H z.1 z.2) := hF.lintegral_prod_right'
+  have hcol (t : E) : (∫⁻ x, H x t ∂μ) = ∫⁻ y, P y ∂μ := by
+    have hslice : Measurable (fun z : E × ℝ => P (z.1 - z.2 • t)) :=
+      hP.comp (measurable_fst.sub (measurable_snd.smul measurable_const))
+    change (∫⁻ x, ∫⁻ s, P (x - s • t) ∂I ∂μ) = _
+    rw [lintegral_lintegral_swap hslice.aemeasurable]
+    simp_rw [lintegral_sub_right_eq_self P]
+    rw [lintegral_const, show I Set.univ = 1 by simp [I], mul_one]
+  change (∫⁻ x, ∫⁻ t, W t * H x t ∂μ ∂μ) = _
+  have hprod : AEMeasurable (Function.uncurry fun x t => W t * H x t) (μ.prod μ) :=
+    ((hW.comp measurable_snd).mul hH).aemeasurable
+  rw [lintegral_lintegral_swap hprod]
+  calc (∫⁻ t, ∫⁻ x, W t * H x t ∂μ ∂μ) =
+      ∫⁻ t, W t * (∫⁻ y, P y ∂μ) ∂μ := by
+        refine lintegral_congr fun t => ?_
+        have hm : Measurable (fun x : E => H x t) :=
+          hH.comp (measurable_id.prodMk (measurable_const (a := t)))
+        exact (lintegral_const_mul (μ := μ) (W t) hm).trans (congrArg (W t * ·) (hcol t))
+    _ = _ := lintegral_mul_const _ hW
 
 /-- **Local smoothing estimate**: let `ψ` be `C¹` on an open set `U` containing a compact set
 `K ⊇ cthickening r Ω`, `r = φ.rOut`. Then the mollification of `1_K ψ` by the normalized bump
@@ -181,13 +208,9 @@ theorem eLpNorm_normed_convolution_indicator_sub_le (φ : ContDiffBump (0 : E)) 
             simp only [hG_def]
             rw [indicator_of_mem (hmem s hs)]
   -- measurability of the integrands
-  have hGm : Measurable fun z : (E × E) × ℝ => G (z.1.1 - z.2 • z.1.2) ^ q :=
-    (hG.comp (measurable_fst.fst.sub (measurable_snd.smul measurable_fst.snd))).pow_const q
   have hH : ∀ x, Measurable fun t => ∫⁻ s in I, G (x - s • t) := fun x =>
     ((hG.comp ((measurable_const.sub (measurable_snd.smul measurable_fst)))).lintegral_prod_right'
       (ν := volume.restrict I))
-  have hHq : Measurable fun z : E × E => ∫⁻ s in I, G (z.1 - s • z.2) ^ q :=
-    hGm.lintegral_prod_right'
   -- the pointwise bound after Jensen's inequality, twice
   have hpt' : ∀ x ∈ Ω, ‖(ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - ψ) x‖ₑ ^ q ≤
       ENNReal.ofReal r ^ q * ∫⁻ t, w t * (∫⁻ s in I, G (x - s • t) ^ q) ∂μ := by
@@ -214,32 +237,27 @@ theorem eLpNorm_normed_convolution_indicator_sub_le (φ : ContDiffBump (0 : E)) 
           setLIntegral_mono' hΩ hpt'
       _ ≤ ∫⁻ x, ENNReal.ofReal r ^ q * ∫⁻ t, w t * (∫⁻ s in I, G (x - s • t) ^ q) ∂μ ∂μ :=
           setLIntegral_le_lintegral _ _
-      _ = ENNReal.ofReal r ^ q * ∫⁻ t, ∫⁻ x, w t * (∫⁻ s in I, G (x - s • t) ^ q) ∂μ ∂μ := by
-          rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le
-            ENNReal.ofReal_ne_top)]
-          congr 1
-          exact lintegral_lintegral_swap ((hw.comp measurable_snd).mul hHq).aemeasurable
-      _ = ENNReal.ofReal r ^ q * ∫⁻ t, w t * ∫⁻ y, G y ^ q ∂μ ∂μ := by
-          congr 1
-          refine lintegral_congr fun t => ?_
-          rw [lintegral_const_mul (w t) (f := fun x => ∫⁻ s in I, G (x - s • t) ^ q)
-            (hHq.comp (measurable_id.prodMk measurable_const))]
-          congr 1
-          rw [lintegral_lintegral_swap (f := fun x s => G (x - s • t) ^ q)
-            (ν := volume.restrict I) (hGm.comp ((measurable_fst.prodMk
-            measurable_const).prodMk measurable_snd)).aemeasurable]
-          simp_rw [lintegral_sub_right_eq_self (fun y => G y ^ q)]
-          rw [lintegral_const, Measure.restrict_apply MeasurableSet.univ, univ_inter,
-            Real.volume_Icc, sub_zero, ENNReal.ofReal_one, mul_one]
+      _ = ENNReal.ofReal r ^ q * (∫⁻ y, G y ^ q ∂μ) := by
+          rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le ENNReal.ofReal_ne_top)]
+          have hh := lintegral_weighted_segment (μ := μ) (fun y => G y ^ q) w (hG.pow_const q) hw
+          rw [hh, hw1, one_mul]
       _ = ENNReal.ofReal r ^ q * ∫⁻ y in K, ‖fderiv ℝ ψ y‖ₑ ^ q ∂μ := by
-          rw [lintegral_mul_const _ hw, hw1, one_mul, ← lintegral_indicator hKm]
-          congr 1
+          refine congrArg (fun z : ℝ≥0∞ => ENNReal.ofReal r ^ q * z) ?_
+          rw [← lintegral_indicator hKm]
           refine lintegral_congr fun y => ?_
           by_cases hy : y ∈ K
           · simp [hG_def, hy]
           · simp [hG_def, hy, ENNReal.zero_rpow_of_pos hq0]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp',
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp']
+  have hψΩ : AEStronglyMeasurable ψ (μ.restrict Ω) :=
+    (hψ.continuousOn.mono ((self_subset_cthickening Ω).trans (hΩK.trans hKU))).aestronglyMeasurable hΩ
+  have hconv : AEStronglyMeasurable (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) μ :=
+    φ.continuous_normed.aestronglyMeasurable.convolution
+      (ContinuousLinearMap.lsmul ℝ ℝ) hgi.aestronglyMeasurable
+  have hder : AEStronglyMeasurable (fderiv ℝ ψ) (μ.restrict K) :=
+    ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hKU).aestronglyMeasurable hKm
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp'
+      ((hconv.mono_measure Measure.restrict_le_self).sub hψΩ),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hder]
   calc (∫⁻ x in Ω, ‖(ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - ψ) x‖ₑ ^ q ∂μ) ^ (1 / q)
       ≤ (ENNReal.ofReal r ^ q * ∫⁻ y in K, ‖fderiv ℝ ψ y‖ₑ ^ q ∂μ) ^ (1 / q) :=
         ENNReal.rpow_le_rpow hlin (by positivity)

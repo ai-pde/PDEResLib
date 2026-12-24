@@ -602,9 +602,11 @@ private theorem integrableOn_cube_of_memLp {φ : EuclideanSpace ℝ (Fin n) → 
   have hac : volume.restrict (cube c r) ≪ weightMeasure n :=
     (Measure.absolutelyContinuous_of_le (Measure.restrict_mono hR le_rfl)).trans <|
       (Measure.absolutelyContinuous_smul (ENNReal.inv_ne_zero.mpr (weight_ne_top R))).trans
-        (Measure.absolutelyContinuous_of_le (Measure.le_sum _ R))
+        (Measure.absolutelyContinuous_of_le (Measure.le_sum (fun j : ℕ =>
+          (2 ^ j * weight n j)⁻¹ • volume.restrict (cube 0 ((j : ℝ) + 1))) R))
   refine ⟨hφ.aestronglyMeasurable.mono_ac hac, (hle _).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_)⟩
-  simpa [eLpNorm_one_eq_lintegral_enorm] using hφ.eLpNorm_lt_top
+  rw [← eLpNorm_one_eq_lintegral_eNorm hφ.aestronglyMeasurable]
+  exact hφ.eLpNorm_lt_top
 
 /-- Functions in `L¹` of the weighted measure are a.e.-strongly measurable. -/
 private theorem aestronglyMeasurable_of_memLp {φ : EuclideanSpace ℝ (Fin n) → F}
@@ -658,18 +660,19 @@ instance instCompleteSpace : CompleteSpace (Space n F) := by
   have hgBMO : ∀ k, MemBMO (g k) := fun k => (u k).memBMO.sub (memBMO_const _)
   have hmean : ∀ k, ⨍ y in cube 0 1, g k y = 0 := fun k =>
     (setAverage_sub_const h0 hT (hint k 0 1) _).trans (sub_self _)
+  have hgmeas (k : ℕ) : AEStronglyMeasurable (g k) (weightMeasure n) :=
+    ((u k).stronglyMeasurable_toFun.sub stronglyMeasurable_const).aestronglyMeasurable
   have hL1 : ∀ k m,
       eLpNorm (g k - g m) 1 (weightMeasure n) ≤ 2 * ENNReal.ofReal (dist (u k) (u m)) :=
     fun k m => by
       have hmean' : ⨍ y in cube 0 1, (g k y - g m y) = 0 := by
         rw [setAverage_sub (hgint k 0 1) (hgint m 0 1), hmean, hmean, sub_self]
-      rw [← hdist, eLpNorm_one_eq_lintegral_enorm]
+      rw [← hdist, eLpNorm_one_eq_lintegral_eNorm ((hgmeas k).sub (hgmeas m))]
       simpa [hmean'] using lintegral_weightMeasure_le ((hgBMO k).sub (hgBMO m))
-  have hmem : ∀ k, MemLp (g k) 1 (weightMeasure n) := fun k =>
-    ⟨((u k).stronglyMeasurable_toFun.sub stronglyMeasurable_const).aestronglyMeasurable, by
-      rw [eLpNorm_one_eq_lintegral_enorm]
-      exact (lintegral_weightMeasure_le (u k).memBMO).trans_lt
-        (ENNReal.mul_lt_top ENNReal.ofNat_lt_top (u k).memBMO.seminormOn_lt_top)⟩
+  have hmem : ∀ k, MemLp (g k) 1 (weightMeasure n) := fun k => by
+    rw [memLp_iff, eLpNorm_one_eq_lintegral_eNorm (hgmeas k)]
+    exact (lintegral_weightMeasure_le (u k).memBMO).trans_lt
+      (ENNReal.mul_lt_top ENNReal.ofNat_lt_top (u k).memBMO.seminormOn_lt_top)
   have hB : ∀ N, ENNReal.ofReal ((2⁻¹ : ℝ) ^ N) = 2⁻¹ ^ N := fun N => by
     rw [ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
   obtain ⟨f, hf, hlim⟩ := Lp.cauchy_complete_eLpNorm le_rfl hmem
@@ -688,7 +691,9 @@ instance instCompleteSpace : CompleteSpace (Space n F) := by
       have := ENNReal.Tendsto.const_mul hlim (.inr hC)
       rw [mul_zero] at this
       exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds this (fun _ => bot_le)
-        fun k => by simpa [eLpNorm_one_eq_lintegral_enorm] using hle _
+        fun k => by
+          rw [eLpNorm_one_eq_lintegral_eNorm ((hgmeas k).sub hf.aestronglyMeasurable)]
+          exact hle _
   have hbound : ∀ k, seminorm (g k - f) ≤ ENNReal.ofReal ((2⁻¹ : ℝ) ^ k) := fun k => by
     refine (seminormOn_le_liminf (u := fun m => g k - g m)
       (fun c r _ _ => (hgint k c r).sub (hfint c r))

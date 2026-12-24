@@ -212,8 +212,10 @@ theorem fderiv_ofReal_comp_apply {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : 
 
 /-- `‖ℝ ↪ ℂ ∘ g‖_{L^p} = ‖g‖_{L^p}`. -/
 theorem eLpNorm_ofReal_comp (g : EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ≥0∞) :
-    eLpNorm (fun x => ((g x : ℝ) : ℂ)) p volume = eLpNorm g p volume :=
-  eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by simp)
+    PDEResLib.eLpNormWithoutMeasurability (fun x => ((g x : ℝ) : ℂ)) p volume =
+      PDEResLib.eLpNormWithoutMeasurability g p volume :=
+  PDEResLib.eLpNormWithoutMeasurability_congr_eNorm_ae
+    (Eventually.of_forall fun x => by rw [← ofReal_norm, ← ofReal_norm, Complex.norm_real])
 
 /-- The coordinate Hessian commutes with `ℝ ↪ ℂ` for `C²` functions. -/
 theorem coordHessian_ofReal_comp {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)

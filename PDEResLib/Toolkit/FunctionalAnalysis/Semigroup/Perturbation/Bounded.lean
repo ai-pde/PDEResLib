@@ -452,8 +452,9 @@ private theorem pert_tendsto_D (x : X) :
   have hS0 : pertFun T B 0 x = x := by simpa using pertFun_eqn T B le_rfl x
   have hΨ : ContinuousOn (fun p : ℝ × ℝ => T p.1 (B (pertFun T B p.2 x))) (Ici 0 ×ˢ Ici 0) :=
     T.continuousOn_uncurry.comp (continuousOn_fst.prodMk (B.continuous.comp_continuousOn
-      ((pertFun_continuousOn T B x).comp continuousOn_snd fun p hp => hp.2)))
-      fun p hp => ⟨hp.1, mem_univ _⟩
+      ((pertFun_continuousOn T B x).comp continuousOn_snd
+        fun p (hp : p ∈ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ)) => hp.2)))
+      fun p (hp : p ∈ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ)) => ⟨hp.1, mem_univ _⟩
   refine pert_avg (fun ε hε => ?_) (fun h hh => ?_)
   · obtain ⟨δ, hδ, H⟩ := Metric.continuousWithinAt_iff.1
       (hΨ (0, 0) ⟨mem_Ici.2 le_rfl, mem_Ici.2 le_rfl⟩) ε hε
@@ -467,7 +468,7 @@ private theorem pert_tendsto_D (x : X) :
     simp only [hS0, T.map_zero_apply] at this
     exact this.le
   · exact (hΨ.comp ((continuousOn_const.sub continuousOn_id).prodMk continuousOn_id)
-      fun σ hσ => ⟨show (0 : ℝ) ≤ h - σ by linarith [hσ.2], hσ.1⟩).intervalIntegrable_of_Icc
+      fun σ (hσ : σ ∈ Icc 0 h) => ⟨show (0 : ℝ) ≤ h - σ by linarith [hσ.2], hσ.1⟩).intervalIntegrable_of_Icc
       hh.le
 
 /-- If `0 ≤ h`, then `h⁻¹ • (pertSemigroup T B h x - x)` equals `h⁻¹ • (T h x - x) + h⁻¹ • ∫ σ in

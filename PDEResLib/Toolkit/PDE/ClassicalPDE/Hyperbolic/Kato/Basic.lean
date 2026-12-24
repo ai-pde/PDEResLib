@@ -106,7 +106,7 @@ theorem mem_of_ae_mem {T : ℝ} (hT : 0 < T) {φ : ℝ → Y} (hφ : ContinuousO
     {K : Set Y} (hK : IsClosed K) (h : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), φ t ∈ K) :
     ∀ t ∈ Icc 0 T, φ t ∈ K := by
   have hpos : volume (Ioc (0 : ℝ) T) ≠ 0 := by simp [hT]
-  haveI : (ae (volume.restrict (Ioc (0 : ℝ) T))).NeBot := ae_restrict_neBot.2 hpos
+  have : (ae (volume.restrict (Ioc (0 : ℝ) T))).NeBot := ae_restrict_neBot.2 hpos
   have hne : K.Nonempty := let ⟨t, ht⟩ := h.exists; ⟨_, ht⟩
   have hEq := Measure.eqOn_Icc_of_ae_eq volume hT.ne (f := fun t => Metric.infDist (φ t) K)
     (g := fun _ => 0) ?_ ((Metric.continuous_infDist_pt _).comp_continuousOn hφ) continuousOn_const

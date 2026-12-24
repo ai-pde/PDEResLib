@@ -76,7 +76,8 @@ theorem fderiv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) {Y : R
       exact hχ.eq_one Z (le_of_lt hZ)
     rw [h.fderiv_eq]; exact fderiv_const_apply _
   · have h : χ =ᶠ[nhds Y] fun _ => 0 := by
-      filter_upwards [(continuous_norm.isOpen_preimage _ isOpen_Ioi).mem_nhds hY] with Z hZ
+      have hn : {Z | 2 < ‖Z‖} ∈ nhds Y := (isOpen_lt continuous_const continuous_norm).mem_nhds hY
+      filter_upwards [hn] with Z hZ
       exact hχ.eq_zero Z (le_of_lt hZ)
     rw [h.fderiv_eq]; exact fderiv_const_apply _
 

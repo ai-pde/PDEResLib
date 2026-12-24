@@ -160,7 +160,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_near_cutoff_weightCommutator_
         D * (eLpNorm (U f : V → ℝ) 1 volume + eLpNorm (U f : V → ℝ) 2 volume) *
           eLpNorm (U g : V → ℝ) 2 volume *
             ‖(BesselPotentialSpace.ofSchwartz ((U h).postcompCLM Complex.ofRealCLM) :
-              BesselPotentialSpace V ℂ s 2)‖ₑ := by
+              PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ := by
   obtain ⟨R, hR, hk, hkin, _, hAng⟩ := hK.exists_kinetic_representative_eq_ang
   obtain ⟨C, hC⟩ := hR.exists_angular_tail_bound
   obtain ⟨A, hA, hRem⟩ := hR.exists_lintegral_localTestRemainder_le hk hβ ℓ hℓ
@@ -188,7 +188,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_near_cutoff_weightCommutator_
   let T := localIncomingFrozen J γ ℓ F G H
   let P := (eLpNorm F 1 volume + eLpNorm F 2 volume) * eLpNorm G 2 volume *
     ‖(BesselPotentialSpace.ofSchwartz (H.postcompCLM Complex.ofRealCLM) :
-      BesselPotentialSpace V ℂ s 2)‖ₑ
+      PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ
   have hXm : Measurable X := by
     have hz : Measurable (fun x : Y => x.2.1 - x.1) := by fun_prop
     have hm : Measurable (fun x : Y => localAngularDensity J γ x.1 x.2) := by

@@ -57,7 +57,6 @@ def groupedWeakCollisionSum
         (∑ p ∈ M, ∑ m ∈ M.filter (fun m => m + 10 < p),
           Q (φa p) (χ.blockSchwartz p) (withLow (wide p)) (χ.blockSchwartz m))
 
-set_option maxHeartbeats 400000 in
 /-- At a finite frequency truncation the four grouped Fourier sums converge,
 as the angular cutoff is removed, to the corresponding signed collision
 forms. Both the full and annular kinetic symbols are represented by their

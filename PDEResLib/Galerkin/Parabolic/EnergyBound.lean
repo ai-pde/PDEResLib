@@ -43,7 +43,9 @@ private lemma ae_apply_self_eq_zero {μ : Measure ℝ} (hu : AEStronglyMeasurabl
   obtain ⟨S, ⟨c, hcc, hSc⟩, hSu⟩ := hu.isSeparable_ae_range
   have hall : ∀ᵐ t ∂μ, ∀ v ∈ c, L t v = 0 := (ae_ball_iff hcc).2 fun v _ => h v
   filter_upwards [hSu, hall] with t ht hL
-  exact closure_minimal hL (isClosed_eq (L t).continuous continuous_const) (hSc ht)
+  have hs : c ⊆ {v | L t v = 0} := fun v hv => hL v hv
+  have hc : IsClosed {v | L t v = 0} := isClosed_eq (L t).continuous continuous_const
+  exact closure_minimal hs hc (hSc ht)
 
 /-- The energy identity `‖uc(t)‖² = ‖uc(0)‖² + 2∫₀ᵗ u'(u)` for any continuous representative `uc`
 (Lions–Magenes, `GelfandTriple.MemW.exists_continuousOn_norm_sq_eq`). -/
@@ -152,7 +154,7 @@ theorem IsPointwiseSolution.norm_sq_le (hT : 0 < T) (ha : ParabolicForm G a M θ
       simp [ht]
   have hfI : IntervalIntegrable (fun s => θ⁻¹ * ‖f s‖ ^ 2) volume 0 T :=
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).2
-      ((memLp_two_iff_integrable_sq_norm hf.1).1 hf)).const_mul _
+      ((memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).1 hf)).const_mul _
   intro t ht
   have hg := add_two_mul_integral_le_exp_mul_mul_add_integral hT (by positivity : 0 ≤ 2 * |γ|)
       (sq_nonneg ‖u₀‖) hgI hfI

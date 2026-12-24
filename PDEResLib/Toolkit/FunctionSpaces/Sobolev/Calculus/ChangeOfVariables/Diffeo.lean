@@ -125,7 +125,8 @@ theorem tendsto_lintegral_normed_convolution_comp_sub {g : E' → G}
     (((contDiffOn_normed_convolution (φ n) hg).continuousOn.mono
       hn).aestronglyMeasurable hK'.measurableSet).sub
       (hg.integrableOn_compact_subset hK'V hK').aestronglyMeasurable
-  rw [eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_one_eq_lintegral_enorm (show AEStronglyMeasurable
+    ((φ n).normed μ' ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ'] g - g) (μ'.restrict K') from hmeas)]
   exact lintegral_comp_le_of_map_le (hΦ.aemeasurable hK.measurableSet) hdom
     hmeas.enorm
 

@@ -113,7 +113,7 @@ lemma exists_dyad_lt {m : ℝ} (hm : 0 < m) : ∃ q, dyad q < m :=
   (tendsto_dyad.eventually (gt_mem_nhds hm)).exists
 
 /-- The intervals `J q = I_{2^{-q}} = (2^{-q}, 1 - 2^{-q})` (the `I_q` of the paper). -/
-def J (q : ℕ) : Set ℝ := Iσ (dyad q)
+noncomputable def J (q : ℕ) : Set ℝ := Iσ (dyad q)
 
 /-- `t` belongs to `J q` if and only if `dyad q` is strictly less than `t` and `t` is strictly
 less than `1 - dyad q`. -/

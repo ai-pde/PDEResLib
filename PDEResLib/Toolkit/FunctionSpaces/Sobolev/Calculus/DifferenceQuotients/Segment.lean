@@ -279,12 +279,12 @@ private theorem ae_sub_eq_of_stronglyMeasurable {f g : E → F} {h : E}
           add_le_add le_rfl enorm_sub_le
         _ = _ := add_comm _ _
     have h₁ : ∫⁻ x, ‖a (x + h)‖ₑ ∂μ = eLpNorm a 1 μ := by
-      rw [eLpNorm_one_eq_lintegral_enorm]
+      rw [eLpNorm_one_eq_lintegral_eNorm ham.aestronglyMeasurable]
       exact lintegral_add_right_eq_self (fun x => ‖a x‖ₑ) h
     have h₂ : ∫⁻ x, ‖∫ t in (0 : ℝ)..1, (Gn n - g) (x + t • h)‖ₑ ∂μ ≤ eLpNorm (Gn n - g) 1 μ := by
       have := setLIntegral_enorm_intervalIntegral_comp_add_smul_rpow_le (μ := μ) hbm
         (A := univ) (S := univ) (h := h) (fun _ _ _ _ => mem_univ _) le_rfl
-      simpa [eLpNorm_one_eq_lintegral_enorm] using this
+      simpa [eLpNorm_one_eq_lintegral_eNorm hbm.aestronglyMeasurable] using this
     calc ∫⁻ x, ‖D x‖ₑ ∂μ
         ≤ ∫⁻ x, ‖a (x + h)‖ₑ + ‖a x‖ₑ + ‖∫ t in (0 : ℝ)..1, (Gn n - g) (x + t • h)‖ₑ ∂μ :=
           lintegral_mono_ae hpt
@@ -295,7 +295,7 @@ private theorem ae_sub_eq_of_stronglyMeasurable {f g : E → F} {h : E}
             lintegral_add_left (f := fun x => ‖a (x + h)‖ₑ)
             (ham.comp_measurable (measurable_add_const h)).enorm]
       _ ≤ 2 * eLpNorm (Fn n - f) 1 μ + eLpNorm (Gn n - g) 1 μ := by
-          rw [h₁, ← eLpNorm_one_eq_lintegral_enorm, two_mul]
+          rw [h₁, ← eLpNorm_one_eq_lintegral_eNorm ham.aestronglyMeasurable, two_mul]
           exact add_le_add le_rfl h₂
   have hlim : Tendsto (fun n => 2 * eLpNorm (Fn n - f) 1 μ + eLpNorm (Gn n - g) 1 μ) atTop
       (𝓝 0) := by
@@ -402,7 +402,8 @@ holds a.e. on every set `A` of such points. -/
 theorem ae_restrict_of_ae_forall_add_smul_mem {Ω : Set E} (hΩ : IsOpen Ω) {A : Set E} {h : E}
     (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω) {P : E → Prop}
     (H : ∀ᵐ x ∂μ, (∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω) → P x) : ∀ᵐ x ∂μ.restrict A, P x :=
-  ae_restrict_of_ae_restrict_of_subset hA
+  ae_restrict_of_ae_restrict_of_subset
+    (show A ⊆ {x | ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω} from fun x hx => hA x hx)
     ((ae_restrict_iff' (isOpen_setOf_forall_add_smul_mem hΩ h).measurableSet).2 H)
 
 /-- **Weak derivatives integrate along segments**: if `g` is a weak derivative of `f` along `h` on
@@ -466,6 +467,15 @@ theorem HasWeakLineDeriv.eLpNorm_sub_comp_add_le {Ω : Opens E} {f g : E → F} 
       filter_upwards [hfg.ae_intervalIntegrable_and_sub_eq,
         ae_intervalIntegral_comp_add_smul_congr hΩm hgg' h] with x h₁ h₂ hseg
       rw [(h₁ hseg).2, (h₂ hseg).2])
+  have hgm' := hgm.stronglyMeasurable_mk
+  have hpath : Measurable (fun z : E × ℝ => z.1 + z.2 • h) :=
+    measurable_fst.add (measurable_snd.smul measurable_const)
+  have hm : AEStronglyMeasurable (fun x => ∫ t in (0 : ℝ)..1, g' (x + t • h))
+      (μ.restrict A) := by
+    rw [show (fun x => ∫ t in (0 : ℝ)..1, g' (x + t • h)) =
+      (fun x => ∫ t in Ioc (0 : ℝ) 1, g' (x + t • h)) from
+      funext fun _ => intervalIntegral.integral_of_le zero_le_one]
+    exact ((hgm'.comp_measurable hpath).integral_prod_right').aestronglyMeasurable
   rw [eLpNorm_congr_ae hid]
   rcases eq_or_ne p ⊤ with rfl | hp
   · -- `p = ∞`: an a.e. bound along a.e. segment
@@ -474,8 +484,8 @@ theorem HasWeakLineDeriv.eLpNorm_sub_comp_add_le {Ω : Opens E} {f g : E → F} 
       refine (ae_restrict_iff' hΩm).1 ?_
       filter_upwards [hgg', ae_le_eLpNormEssSup (f := g) (μ := μ.restrict Ω)] with y h₁ h₂
       rw [← h₁]
-      simpa [M, eLpNorm_exponent_top] using h₂
-    rw [eLpNorm_exponent_top]
+      simpa only [M, eLpNorm_exponent_top hgm] using h₂
+    rw [eLpNorm_exponent_top hm]
     refine eLpNormEssSup_le_of_ae_enorm_bound (ae_restrict_of_ae_forall_add_smul_mem Ω.isOpen hA ?_)
     filter_upwards [ae_ae_add_smul_notMem (ae_iff.1 hM) h] with x hx hseg
     refine enorm_intervalIntegral_le_of_ae_le ?_
@@ -485,8 +495,8 @@ theorem HasWeakLineDeriv.eLpNorm_sub_comp_add_le {Ω : Opens E} {f g : E → F} 
   · -- `p < ∞`: Jensen's inequality
     have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
     have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
-    rw [eLpNorm_congr_ae hgg', eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]
+    rw [eLpNorm_congr_ae hgg', eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hgm'.aestronglyMeasurable]
     refine ENNReal.rpow_le_rpow ?_ (by positivity)
     exact setLIntegral_enorm_intervalIntegral_comp_add_smul_rpow_le hgm.stronglyMeasurable_mk hA hq
 
@@ -521,11 +531,11 @@ theorem HasWeakLineDeriv.tendsto_eLpNorm_slope_sub {Ω : Opens E} {f g : E → F
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hq : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
-  set g' := hg.1.mk g
-  have hgg' : g =ᵐ[μ.restrict Ω] g' := hg.1.ae_eq_mk
+  set g' := hg.aestronglyMeasurable.mk g
+  have hgg' : g =ᵐ[μ.restrict Ω] g' := hg.aestronglyMeasurable.ae_eq_mk
   set G : E → F := (Ω : Set E).indicator g'
-  have hGm : StronglyMeasurable G := hg.1.stronglyMeasurable_mk.indicator hΩm
-  have hGp : MemLp G p μ := (memLp_indicator_iff_restrict hΩm).2 (hg.ae_eq hgg')
+  have hGm : StronglyMeasurable G := hg.aestronglyMeasurable.stronglyMeasurable_mk.indicator hΩm
+  have hGp : MemLp G p μ := (memLp_indicator_iff_restrict hΩm.nullMeasurableSet).2 (hg.ae_eq hgg')
   -- the points whose segment `[x, x + t • v]` lies in `Ω`
   set B : ℝ → Set E := fun t => {x | ∀ s ∈ Icc (0 : ℝ) 1, x + s • (t • v) ∈ Ω}
   have hBm : ∀ t, MeasurableSet (B t) := fun t =>
@@ -575,11 +585,15 @@ theorem HasWeakLineDeriv.tendsto_eLpNorm_slope_sub {Ω : Opens E} {f g : E → F
   rw [Real.dist_eq, sub_zero, lt_min_iff] at ht
   have ht0' : t ≠ 0 := ht0
   refine (eLpNorm_mono_measure _ (Measure.restrict_mono (hAB t ht.1.le) le_rfl)).trans ?_
-  rw [eLpNorm_congr_ae (hrep t ht0'), eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]
   have hH : StronglyMeasurable (Function.uncurry fun x s => G (x + s • (t • v)) - G x) :=
     ((hGm.comp_measurable (measurable_fst.add (measurable_snd.smul measurable_const))).sub
       (hGm.comp_measurable measurable_fst) :
         StronglyMeasurable fun z : E × ℝ => G (z.1 + z.2 • (t • v)) - G z.1)
+  have hm : AEStronglyMeasurable (fun x => ∫ s in (0 : ℝ)..1, G (x + s • (t • v)) - G x)
+      (μ.restrict (B t)) := by
+    simp_rw [intervalIntegral.integral_of_le zero_le_one]
+    exact hH.integral_prod_right'.aestronglyMeasurable
+  rw [eLpNorm_congr_ae (hrep t ht0'), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm]
   have hbd : ∀ s ∈ Ioc (0 : ℝ) 1,
       ∫⁻ x in B t, ‖G (x + s • (t • v)) - G x‖ₑ ^ p.toReal ∂μ ≤ ε ^ p.toReal := by
     intro s hs
@@ -596,7 +610,9 @@ theorem HasWeakLineDeriv.tendsto_eLpNorm_slope_sub {Ω : Opens E} {f g : E → F
         _ = η := div_mul_cancel₀ η (by positivity)
     have h₁ := hηε hw
     simp only [sub_neg_eq_add] at h₁
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp] at h₁
+    have hD : AEStronglyMeasurable (fun x => G (x + s • (t • v)) - G x) μ :=
+      ((hGm.comp_measurable (measurable_add_const _)).sub hGm).aestronglyMeasurable
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hD] at h₁
     have h₂ := ENNReal.rpow_le_rpow h₁ hq0.le
     rw [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one] at h₂
     exact (setLIntegral_le_lintegral _ _).trans h₂

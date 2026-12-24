@@ -173,7 +173,7 @@ private theorem AMUXY.JFA.graphPairing_add {K : CollisionKernel 3} {s γ : ℝ}
 
 private def AMUXY.JFA.globalCollisionMultilinear {K : CollisionKernel 3} {s γ : ℝ}
     (hK : IsPowerLawNonCutoff K s γ) (hγ : max (-3) (-3 / 2 - 2 * s) < γ) :
-    MultilinearMap ℝ (fun _ : Fin 3 => D K) ℝ where
+    MultilinearMap (RingHom.id ℝ) (fun _ : Fin 3 => D K) ℝ where
   toFun x := graphPairing K (x 0) (x 1) (x 2)
   map_update_add' x i u v := by
     have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega

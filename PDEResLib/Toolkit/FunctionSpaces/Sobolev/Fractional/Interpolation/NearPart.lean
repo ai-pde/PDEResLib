@@ -148,8 +148,8 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
     (hg.enorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
   have hG₂ : AEMeasurable (fun z : E × E => ‖g z.2‖ₑ ^ q) (ν.prod ν) :=
     (hg.enorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
-  have hLp : eLpNorm g p ν ^ q = ∫⁻ x, ‖g x‖ₑ ^ q ∂ν :=
-    eLpNorm_rpow_toReal_eq_lintegral hp0 hp
+  have hLp : eLpNorm g p ν ^ q = ∫⁻ x, ‖g x‖ₑ ^ q ∂ν := by
+    rw [← eLpNormWithoutMeasurability_eq hg, eLpNorm_rpow_toReal_eq_lintegral hp0 hp]
   have hνu : ν univ = μ Ω := Measure.restrict_apply_univ Ω
   have hFar : ∫⁻ z in Far, F z ∂(ν.prod ν) ≤
       2 ^ q * (μ Ω * ENNReal.ofReal (δ ^ (-e))) * eLpNorm g p ν ^ q := by
@@ -451,7 +451,8 @@ private theorem lintegral_enorm_sub_rpow_le_of_shift_cover_aux {U : Set E} (hU :
                 exact ENNReal.ofReal_le_ofReal hhρ
         · rw [indicator_of_notMem hh]
           refine le_of_eq ((lintegral_congr fun x => ?_).trans lintegral_zero)
-          exact indicator_of_notMem (fun hx => hh (mem_closedBall_zero_iff.2 hx.1)) _
+          exact indicator_of_notMem (s := S₂)
+            (fun (hx : (x, h) ∈ S₂) => hh (mem_closedBall_zero_iff.2 hx.1)) _
       calc ∫⁻ x in U ∩ R i, ∫⁻ y, S.indicator b (x, y) ∂ν ∂μ
           = ∫⁻ x in U ∩ R i, ∫⁻ h, S₂.indicator F₂ (x, h) ∂μ ∂μ := lintegral_congr hinner
         _ = ∫⁻ h, ∫⁻ x in U ∩ R i, S₂.indicator F₂ (x, h) ∂μ ∂μ :=

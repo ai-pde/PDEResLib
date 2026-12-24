@@ -1,6 +1,7 @@
 import Mathlib
 import PDEResLib.Toolkit.HarmonicAnalysis.Library.FourierTransform
 import PDEResLib.Toolkit.MeasureTheory.Library.LpInequalities
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import PDEResLib.Toolkit.Calculus.Library.UniformLimits
 import PDEResLib.Toolkit.HarmonicAnalysis.Library.LittlewoodPaleyProjections
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.FourierSobolev
@@ -93,7 +94,7 @@ def piece (φ : V → ℂ) (k : ℤ) (f : V → ℂ) : V → ℂ := 𝓕⁻ (sym
 /-- `‖f‖_{H^{s,q}} = (∑_k (1+2^k)^{sq} ‖P_k f‖₂^q)^{1/q}`, in `ℝ≥0∞`. -/
 def dyadicNorm (φ : V → ℂ) (s q : ℝ) (f : V → ℂ) : ℝ≥0∞ :=
   (∑' k : ℤ, ENNReal.ofReal ((1 + (2 : ℝ) ^ k) ^ (s * q)) *
-    eLpNorm (piece φ k f) 2 volume ^ q) ^ (1 / q)
+    PDEResLib.eLpNormWithoutMeasurability (piece φ k f) 2 volume ^ q) ^ (1 / q)
 
 /-- `a ≤ b` in `ℝ≥0∞` as soon as `a² ≤ b²`. -/
 theorem le_of_sq_le_sq {a b : ℝ≥0∞} (h : a ^ 2 ≤ b ^ 2) : a ≤ b := by
@@ -214,7 +215,7 @@ Reference: `LittlewoodPaleyBesov.dyadicNorm`
 (`PDE/Background/HarmonicAnalysis/LittlewoodPaleyBesovL2.lean`). -/
 def dyadicNorm (φ : V → ℝ) (s q : ℝ) (f : V → ℂ) : ℝ≥0∞ :=
   (∑' k : ℤ, ENNReal.ofReal ((1 + (2 : ℝ) ^ k) ^ (s * q)) *
-    eLpNorm (piece φ k f) 2 volume ^ q) ^ (1 / q)
+    PDEResLib.eLpNormWithoutMeasurability (piece φ k f) 2 volume ^ q) ^ (1 / q)
 
 end LittlewoodPaleyBesov
 

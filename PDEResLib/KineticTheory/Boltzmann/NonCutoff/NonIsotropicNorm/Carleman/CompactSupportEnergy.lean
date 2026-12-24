@@ -548,16 +548,15 @@ theorem exists_schwartz_approx_nonIsotropicEnergy_of_support
     intro htop
     rw [htop, ENNReal.top_rpow_of_pos (by norm_num)] at h
     exact h rfl
-  have hL2 (f : V → ℝ) : (∫⁻ v : V, ENNReal.ofReal (f v ^ 2)) = eLpNorm f 2 volume ^ 2 := by
-    rw [eLpNorm_two_sq]
+  have hL2 (f : V → ℝ) (hf : Measurable f) : (∫⁻ v : V, ENNReal.ofReal (f v ^ 2)) = eLpNorm f 2 volume ^ 2 := by
+    rw [← PDEResLib.eLpNormWithoutMeasurability_eq hf.aestronglyMeasurable, eLpNorm_two_sq]
     apply lintegral_congr
     intro v
     rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
   have hmem : MemLp g 2 volume := by
-    refine ⟨hg.aestronglyMeasurable, ?_⟩
-    have h := (ENNReal.add_ne_top.mp hfin).2
-    rw [hL2, ENNReal.pow_ne_top_iff] at h
-    exact h.resolve_right (by norm_num) |>.lt_top
+    have h : (∫⁻ v : V, ENNReal.ofReal (g v ^ 2)) ≠ ⊤ := (ENNReal.add_ne_top.mp hfin).2
+    rw [hL2 g hg, ENNReal.pow_ne_top_iff] at h
+    exact (h.resolve_right (by norm_num)).lt_top
   let ρ (n : ℕ) := bumpOfRadius V (1 / ((n : ℝ) + 1))
   let L : ℝ →L[ℝ] ℝ →L[ℝ] ℝ := ContinuousLinearMap.lsmul ℝ ℝ
   let u (n : ℕ) := ((ρ n).normed volume ⋆[L, volume] g)
@@ -608,7 +607,7 @@ theorem exists_schwartz_approx_nonIsotropicEnergy_of_support
       have hz : u n v = 0 := Function.notMem_support.mp
         (fun hh => (not_le_of_gt hv) (mem_closedBall_zero_iff.mp (huSupp n hh)))
       rw [Pi.sub_apply, hz, hsupp v (by linarith), sub_self]
-    simpa only [← hL2, ENNReal.rpow_two] using (hbound _ hm hsup).1
+    simpa only [← hL2 _ hm, ENNReal.rpow_two] using (hbound _ hm hsup).1
   · change Tendsto (fun n => eLpNorm (u n - g) 2 volume) atTop (𝓝 0)
     exact hL2lim
 

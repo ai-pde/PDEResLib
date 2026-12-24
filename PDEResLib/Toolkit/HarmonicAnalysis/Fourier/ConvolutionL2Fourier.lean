@@ -73,7 +73,7 @@ theorem integrable_conv_integrand {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp
 
 /-- The $L^2$ seminorm of `f` for `volume` equals `(∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)`. -/
 theorem eLpNorm_two_eq {f : V → ℂ} :
-    eLpNorm f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) :=
+    PDEResLib.eLpNormWithoutMeasurability f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) :=
   _root_.Library.ConvolutionL2.eLpNorm_two_eq
 
 /-- **Cauchy–Schwarz**: `|(f ⋆ g)(x)| ≤ ‖f‖₂ ‖g‖₂` (in `ℝ≥0∞`, for any measurable `f, g`). -/
@@ -89,7 +89,8 @@ theorem enorm_conv_le {f g : V → ℂ} (hf : AEStronglyMeasurable f volume)
           Real.HolderConjugate.two_two hfx.aemeasurable.enorm hg.aemeasurable.enorm
         simpa using h
     _ = eLpNorm f 2 volume * eLpNorm g 2 volume := by
-        rw [← eLpNorm_two_eq, ← eLpNorm_two_eq]
+        rw [← _root_.Library.ConvolutionL2.eLpNorm_two_eq_of_aestronglyMeasurable hfx,
+          ← _root_.Library.ConvolutionL2.eLpNorm_two_eq_of_aestronglyMeasurable hg]
         congr 1
         exact eLpNorm_comp_measurePreserving hf (Measure.measurePreserving_sub_left volume x)
 

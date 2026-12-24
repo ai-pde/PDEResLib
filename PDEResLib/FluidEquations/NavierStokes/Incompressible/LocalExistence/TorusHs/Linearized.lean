@@ -339,7 +339,7 @@ private theorem isLinNSSolution_of_primitive (hs : (Fintype.card d : ℝ) / 2 + 
       funext t
       simp only [linNSRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk hu.1)
+    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk hu.aestronglyMeasurable)
   have hRi : IntegrableOn (linNSRhs hs ν v u) (Ioc 0 T) := by
     obtain ⟨Lc, hL⟩ : ∃ Lc : ℝ, ∀ x : VectorField d (s + 1), ‖laplacian x‖ ≤ Lc * ‖x‖ :=
       ⟨_, (laplacian (d := d) (s := s + 1)).le_opNorm⟩

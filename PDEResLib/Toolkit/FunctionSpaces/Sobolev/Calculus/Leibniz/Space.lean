@@ -91,13 +91,16 @@ private theorem norm_derivLp_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
   -- the operator norms of the weak differentials of `u` are bounded by `‖u‖`
   have hu : ∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω) ≤
       ENNReal.ofReal ‖u‖ := fun i hi => by
-    refine (eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _).trans ?_
+    refine (eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable
+      (fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _)).trans ?_
     rw [← enorm_derivLp i hi, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (norm_derivLp_le i hi u)
   have h1 : ‖derivLp j hj w‖ₑ ≤ ENNReal.ofReal (√((finrank ℝ E : ℝ) ^ j)) *
       (ENNReal.ofReal M * ∑ _s : Finset (Fin j), ENNReal.ofReal ‖u‖) := by
     rw [enorm_derivLp]
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x =>
+    have hm := FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+      (w.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x =>
       FrobeniusMultilinear.norm_toFrobenius_le _) p).trans ?_
     rw [eLpNorm_congr_ae hw]
     gcongr

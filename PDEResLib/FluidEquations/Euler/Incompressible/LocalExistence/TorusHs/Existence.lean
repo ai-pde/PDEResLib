@@ -11,7 +11,7 @@ Copied from `Galerkin/Tests/Problem105/Existence.lean`; declarations renamed.
 `T = c / (1 + ‖u₀‖_{Hˢ})`, with `‖u(t)‖_{Hˢ} ≤ 2‖u₀‖ + 1`, `u` strongly measurable into `Hˢ` and
 continuous into `L²`.
 
-Proof (Kato's two-norm scheme, `Toolkit/Kato`): `R = 2‖u₀‖ + 1`, `c = 1/(4C_E + 8C_L + 2)`
+Proof (Kato's two-norm scheme, `Hyperbolic/Kato/Basic.lean`): `R = 2‖u₀‖ + 1`, `c = 1/(4C_E + 8C_L + 2)`
 (`C_E = transportEnergyConst`, `C_L = l2DriftConst`), `T = c/(1 + ‖u₀‖)`:
 * for `T' ≤ τ = 1/(2C_E R + 1)`, `e^{(2C_E R + 1)T'} ≤ e < 4`, hence the solution map `Φ` of the
   linearized problem maps `X_{T',R} = Kato.paths T' B_R` into itself (`exists_solutionMap_euler`);

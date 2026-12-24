@@ -66,9 +66,8 @@ theorem MemWkp.memWkp_sobolevConjugate {p : ℝ≥0} {k : ℕ} (hf : MemWkp μ �
   have hgns := hD.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn
     (inv_sobolevConjugate (zero_lt_one.trans_le hp) hpn)
   rw [restrict_top_eq]
-  refine ⟨by simpa only [restrict_top_eq] using (hf.memLp_weakIteratedFDeriv (by omega)).1,
-    hgns.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_)⟩
-  simpa only [restrict_top_eq] using (hD.memLp_weakIteratedFDeriv le_rfl).2
+  refine hgns.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_)
+  simpa only [restrict_top_eq] using (hD.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top
 
 /-- Exponent bookkeeping for one Sobolev step: if `(m + 1) p < n` and `1/q = 1/p - (m+1)/n`, then
 `p* = np/(n - p)` satisfies `m p* < n` and `1/q = 1/p* - m/n`. -/
@@ -164,8 +163,8 @@ theorem MemWkp.exists_holderWith_weakIteratedFDeriv {i m : ℕ} {p : ℝ≥0}
     have hB1 : 0 < μ (ball (0 : E) 1) := measure_ball_pos μ 0 one_pos
     refine ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_ne_zero hB1.ne' measure_ball_lt_top.ne)
       (ENNReal.add_ne_top.2 ⟨?_, ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_⟩)
-    · simpa only [restrict_top_eq] using hD.memLp.2.ne
-    · simpa only [restrict_top_eq] using (hD.memLp_weakIteratedFDeriv le_rfl).2.ne
+    · simpa only [restrict_top_eq] using hD.memLp.eLpNorm_ne_top
+    · simpa only [restrict_top_eq] using (hD.memLp_weakIteratedFDeriv le_rfl).eLpNorm_ne_top
   exact ⟨K.toNNReal, fun x => ENNReal.le_toNNReal_of_coe_le (hsup x) hK⟩
 
 end PDEResLib

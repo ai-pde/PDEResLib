@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
@@ -58,17 +59,22 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {a : X → ℝ} {M : �
 
 /-- `‖a g‖_{L²} ≤ M ‖g‖_{L²}` (as `eLpNorm`s) when `|a| ≤ M` a.e. -/
 theorem eLpNorm_mul_le_of_ae_bound (haM : ∀ᵐ x ∂μ, |a x| ≤ M) (g : X → ℝ) :
-    eLpNorm (fun x => a x * g x) 2 μ ≤ ENNReal.ofReal M * eLpNorm g 2 μ := by
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := g) ?_ 2
+    PDEResLib.eLpNormWithoutMeasurability (fun x => a x * g x) 2 μ ≤
+      ENNReal.ofReal M * PDEResLib.eLpNormWithoutMeasurability g 2 μ := by
+  refine PDEResLib.eLpNormWithoutMeasurability_le_mul ENNReal.ofReal_ne_top two_ne_zero
+    ENNReal.ofNat_ne_top ?_
   filter_upwards [haM] with x hx
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
-  exact mul_le_mul_of_nonneg_right hx (abs_nonneg _)
+  rw [eNorm_mul, Real.eNorm_eq_ofReal_abs]
+  gcongr
 
 /-- `a g ∈ L²` for `g ∈ L²` and `a` a.e. bounded. -/
 theorem memLp_mul_of_ae_bound (ha : AEStronglyMeasurable a μ) (haM : ∀ᵐ x ∂μ, |a x| ≤ M)
-    {g : X → ℝ} (hg : MemLp g 2 μ) : MemLp (fun x => a x * g x) 2 μ :=
-  ⟨ha.mul hg.1, lt_of_le_of_lt (eLpNorm_mul_le_of_ae_bound haM g)
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg.2)⟩
+    {g : X → ℝ} (hg : MemLp g 2 μ) : MemLp (fun x => a x * g x) 2 μ := by
+  have hm : AEStronglyMeasurable (fun x => a x * g x) μ := ha.mul hg.aestronglyMeasurable
+  rw [memLp_iff, ← PDEResLib.eLpNormWithoutMeasurability_eq hm]
+  refine (eLpNorm_mul_le_of_ae_bound haM g).trans_lt ?_
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq hg.aestronglyMeasurable]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg.eLpNorm_lt_top
 
 /-- [tbnode: ref:7a7095e951993ab55e042f9f] **The multiplication operator** `M_a : g ↦ a g` on the
 real space `L²(μ)`, for an a.e.-strongly measurable `a` with `|a| ≤ M` a.e. (`0 ≤ M`), as a
@@ -95,8 +101,12 @@ noncomputable def mulCLM (ha : AEStronglyMeasurable a μ) (haM : ∀ᵐ x ∂μ,
       change ‖MemLp.toLp (fun x => a x * g x)
         (memLp_mul_of_ae_bound ha haM (Lp.memLp g))‖ ≤ M * ‖g‖
       rw [Lp.norm_toLp, Lp.norm_def]
-      have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp g).2.ne)
-        (eLpNorm_mul_le_of_ae_bound haM (g := (g : X → ℝ)))
+      have hg := Lp.memLp g
+      have h := eLpNorm_mul_le_of_ae_bound haM g
+      have hm : AEStronglyMeasurable (fun x => a x * g x) μ := ha.mul hg.aestronglyMeasurable
+      rw [PDEResLib.eLpNormWithoutMeasurability_eq hm,
+        PDEResLib.eLpNormWithoutMeasurability_eq hg.aestronglyMeasurable] at h
+      have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg.eLpNorm_ne_top) h
       rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hM] at h)
 
 end L2Mul
@@ -184,7 +194,7 @@ Reuse rationale: needed for every linearity / splitting argument with the convol
 `∫ K(x − y) g(y) dy` on `L²` (it is the hypothesis of `integral_add`, `integral_sub`). -/
 theorem ae_integrable_conv {K g : E → ℝ} (hK : Integrable K μ) (hg : MemLp g 2 μ) :
     ∀ᵐ x ∂μ, Integrable (fun y => K (x - y) * g y) μ := by
-  have hY := lintegral_conv_sq_le (μ := μ) hK.1.enorm hg.1.enorm
+  have hY := lintegral_conv_sq_le (μ := μ) hK.1.enorm hg.aestronglyMeasurable.eNorm
   have hK1 : ∫⁻ y, ‖K y‖ₑ ∂μ ≠ ⊤ := hK.2.ne
   have hg2 : ∫⁻ y, ‖g y‖ₑ ^ 2 ∂μ ≠ ⊤ := by
     have := hg.integrable_sq.2.ne
@@ -193,9 +203,9 @@ theorem ae_integrable_conv {K g : E → ℝ} (hK : Integrable K μ) (hg : MemLp 
     ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.pow_ne_top hK1) hg2) hY
   have hmeasF : AEMeasurable (fun x => (∫⁻ y, ‖K (x - y)‖ₑ * ‖g y‖ₑ ∂μ) ^ 2) μ :=
     (((hK.1.enorm.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ)).mul
-      hg.1.enorm.comp_snd).lintegral_prod_right').pow_const 2
+      hg.aestronglyMeasurable.eNorm.comp_snd).lintegral_prod_right').pow_const 2
   filter_upwards [ae_lt_top' hmeasF hfin] with x hx
-  refine ⟨(hK.1.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_left μ x)).mul hg.1, ?_⟩
+  refine ⟨(hK.1.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub_left μ x)).mul hg.aestronglyMeasurable, ?_⟩
   have hlt : ∫⁻ y, ‖K (x - y)‖ₑ * ‖g y‖ₑ ∂μ < ⊤ := by
     refine lt_of_le_of_ne le_top fun h => ?_
     rw [h, ENNReal.top_pow two_ne_zero] at hx
@@ -213,9 +223,12 @@ theorem eLpNorm_conv_le {K g : E → ℝ} (hK : AEStronglyMeasurable K μ)
     (hg : AEStronglyMeasurable g μ) :
     eLpNorm (fun x => ∫ y, K (x - y) * g y ∂μ) 2 μ ≤ eLpNorm K 1 μ * eLpNorm g 2 μ := by
   have hY := lintegral_conv_sq_le (μ := μ) hK.enorm hg.enorm
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
-    eLpNorm_one_eq_lintegral_enorm]
+  have hm : AEStronglyMeasurable (fun x => ∫ y, K (x - y) * g y ∂μ) μ :=
+    ((hK.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ)).mul
+      hg.comp_snd).integral_prod_right'
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hg,
+    eLpNorm_one_eq_lintegral_eNorm hK]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
   have hpt : ∀ x, ‖∫ y, K (x - y) * g y ∂μ‖ₑ ^ 2 ≤ (∫⁻ y, ‖K (x - y)‖ₑ * ‖g y‖ₑ ∂μ) ^ 2 := by
     intro x
@@ -250,7 +263,7 @@ theorem norm_sub_le {a a' K K' : E → ℝ} {M' ε : ℝ} (hK : Integrable K μ)
   have hcm : ∀ {K₀ : E → ℝ}, Integrable K₀ μ →
       AEStronglyMeasurable (fun x => ∫ y, K₀ (x - y) * g y ∂μ) μ := fun hK₀ =>
     ((hK₀.1.comp_quasiMeasurePreserving (quasiMeasurePreserving_sub μ μ)).mul
-      hg.1.comp_snd).integral_prod_right'
+      hg.aestronglyMeasurable.comp_snd).integral_prod_right'
   set c : E → ℝ := fun x => ∫ y, K (x - y) * g y ∂μ with hc_def
   set c' : E → ℝ := fun x => ∫ y, (K - K') (x - y) * g y ∂μ with hc'_def
   have hform : ((T - T') g : E → ℝ) =ᵐ[μ] fun x => (a x - a' x) * c x + a' x * c' x := by
@@ -272,28 +285,30 @@ theorem norm_sub_le {a a' K K' : E → ℝ} {M' ε : ℝ} (hK : Integrable K μ)
       (mul_le_mul_of_nonneg_right (haM' x) (abs_nonneg _))
   have h1 : eLpNorm (fun x => ε * |c x|) 2 μ ≤
       ENNReal.ofReal ε * (eLpNorm K 1 μ * eLpNorm (g : E → ℝ) 2 μ) := by
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := c) (c := ε) (Eventually.of_forall fun x => ?_)
+    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := c) (c := ε) ((hcm hK).norm.const_mul ε) (Eventually.of_forall fun x => ?_)
       2).trans ?_
     · rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_abs, abs_of_nonneg hε0]
-    · gcongr; exact eLpNorm_conv_le hK.1 hg.1
+    · gcongr; exact eLpNorm_conv_le hK.aestronglyMeasurable hg.aestronglyMeasurable
   have h2 : eLpNorm (fun x => M' * |c' x|) 2 μ ≤
       ENNReal.ofReal M' * (eLpNorm (K - K') 1 μ * eLpNorm (g : E → ℝ) 2 μ) := by
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := c') (c := M') (Eventually.of_forall fun x => ?_)
+    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := c') (c := M') ((hcm hKK').norm.const_mul M') (Eventually.of_forall fun x => ?_)
       2).trans ?_
     · rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_abs, abs_of_nonneg hM'0]
-    · gcongr; exact eLpNorm_conv_le hKK'.1 hg.1
+    · gcongr; exact eLpNorm_conv_le hKK'.aestronglyMeasurable hg.aestronglyMeasurable
   have hadd : eLpNorm (fun x => ε * |c x| + M' * |c' x|) 2 μ ≤
       eLpNorm (fun x => ε * |c x|) 2 μ + eLpNorm (fun x => M' * |c' x|) 2 μ :=
-    eLpNorm_add_le ((hcm hK).norm.const_mul ε) ((hcm hKK').norm.const_mul M') one_le_two
-  have hK1 : eLpNorm K 1 μ ≠ ⊤ := (memLp_one_iff_integrable.mpr hK).2.ne
-  have hKK1 : eLpNorm (K - K') 1 μ ≠ ⊤ := (memLp_one_iff_integrable.mpr hKK').2.ne
-  have hg2 : eLpNorm (g : E → ℝ) 2 μ ≠ ⊤ := hg.2.ne
+    eLpNorm_add_le one_le_two
+  have hK1 : eLpNorm K 1 μ ≠ ⊤ := (memLp_one_iff_integrable.mpr hK).eLpNorm_ne_top
+  have hKK1 : eLpNorm (K - K') 1 μ ≠ ⊤ := (memLp_one_iff_integrable.mpr hKK').eLpNorm_ne_top
+  have hg2 : eLpNorm (g : E → ℝ) 2 μ ≠ ⊤ := hg.eLpNorm_ne_top
   have hA : ENNReal.ofReal ε * (eLpNorm K 1 μ * eLpNorm (g : E → ℝ) 2 μ) ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top hK1 hg2)
   have hB : ENNReal.ofReal M' * (eLpNorm (K - K') 1 μ * eLpNorm (g : E → ℝ) 2 μ) ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top hKK1 hg2)
+  have hm : AEStronglyMeasurable (fun x => (a x - a' x) * c x + a' x * c' x) μ :=
+    (Lp.aestronglyMeasurable ((T - T') g)).congr hform
   have htot := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hA, hB⟩)
-    ((eLpNorm_mono hpt).trans (hadd.trans (add_le_add h1 h2)))
+    ((eLpNorm_mono hm hpt).trans (hadd.trans (add_le_add h1 h2)))
   rw [ENNReal.toReal_add hA hB, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_mul,
     ENNReal.toReal_mul, ENNReal.toReal_ofReal hε0, ENNReal.toReal_ofReal hM'0] at htot
   rw [Lp.norm_def, Lp.norm_def g, eLpNorm_congr_ae hform]

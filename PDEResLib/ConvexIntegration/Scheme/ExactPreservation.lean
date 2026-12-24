@@ -31,7 +31,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 `w1pNorm q v`. -/
 theorem w1pNorm_mono_exponent {p q : ℝ≥0∞} (hpq : p ≤ q) {v : (ι → ℝ) → ι → ℝ}
     (hv : ContDiff ℝ ∞ v) (hper : IsPeriodic v) : w1pNorm p v ≤ w1pNorm q v := by
-  unfold w1pNorm
+  rw [w1pNorm_eq_of_contDiff p (hv.of_le (by simp)), w1pNorm_eq_of_contDiff q (hv.of_le (by simp))]
   have h1 : (eLpNorm v p (vol ι)).toReal ≤ (eLpNorm v q (vol ι)).toReal :=
     ENNReal.toReal_mono (hper.eLpNorm_ne_top hv.continuous q)
       (eLpNorm_le_eLpNorm_of_le hpq hv.continuous.aestronglyMeasurable)
@@ -56,8 +56,11 @@ noncomputable def initialState (hρ : IsSmoothPeriodic ρ₀) (hu : IsSmoothPeri
 theorem exists_bound_initialDefect (hρ : IsSmoothPeriodic ρ₀) (hu : IsSmoothPeriodic u₀) :
     ∃ K, 0 ≤ K ∧ ∀ t ∈ Icc (0 : ℝ) 1,
       (eLpNorm (residualDefect ρ₀ u₀ t) 1 (vol (Fin (n + 1)))).toReal ≤ K := by
-  obtain ⟨K, hK0, hK⟩ := (isSmoothPeriodic_residualDefect hρ hu).exists_bound_nonneg 0 1
-  exact ⟨K, hK0, fun t ht => ENNReal.toReal_le_of_le_ofReal hK0 (eLpNorm_le_of_forall_le (hK t ht))⟩
+  have hs := isSmoothPeriodic_residualDefect hρ hu
+  obtain ⟨K, hK0, hK⟩ := hs.exists_bound_nonneg 0 1
+  refine ⟨K, hK0, fun t ht => ENNReal.toReal_le_of_le_ofReal hK0 ?_⟩
+  rw [← PDEResLib.eLpNormWithoutMeasurability_eq (hs.continuous_slice t).aestronglyMeasurable]
+  exact eLpNorm_le_of_forall_le (hK t ht)
 
 end initial
 

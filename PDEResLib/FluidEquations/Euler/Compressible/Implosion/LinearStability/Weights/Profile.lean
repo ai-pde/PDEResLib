@@ -209,7 +209,7 @@ theorem iteratedFDeriv_cutoff_eq_zero {χ : R3 → ℝ} (hχ : IsRadialCutoff χ
     filter_upwards [(continuous_norm.isOpen_preimage _ isOpen_Iio).mem_nhds hY] with Z hZ
     exact hχ.eq_one Z (le_of_lt hZ)
   · refine hc 0 ?_
-    filter_upwards [(continuous_norm.isOpen_preimage _ isOpen_Ioi).mem_nhds hY] with Z hZ
+    filter_upwards [(continuous_norm.isOpen_preimage (Ioi (2 : ℝ)) isOpen_Ioi).mem_nhds hY] with Z hZ
     exact hχ.eq_zero Z (le_of_lt hZ)
 
 /-- If `IsRadialCutoff χ`, then `cutoffR χ R` is smooth. -/

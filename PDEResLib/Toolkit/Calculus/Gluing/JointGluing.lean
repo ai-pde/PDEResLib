@@ -139,7 +139,7 @@ theorem hasFDerivAt_ite_jg {G : ℝ × E → W} (hG : Differentiable ℝ G)
   rcases lt_trichotomy p.1 0 with hp | hp | hp
   · rw [if_neg (not_le.2 hp)]
     refine (hasFDerivAt_const (0 : W) p).congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds hp] with q hq
+    filter_upwards [(isOpen_lt continuous_fst (continuous_const (y := (0 : ℝ)))).mem_nhds hp] with q hq
     rw [if_neg (not_le.2 hq)]
   · have hp' : p = (0, p.2) := Prod.ext hp rfl
     rw [if_pos hp.ge, hp', h1]
@@ -152,7 +152,7 @@ theorem hasFDerivAt_ite_jg {G : ℝ × E → W} (hG : Differentiable ℝ G)
     split_ifs <;> simp
   · rw [if_pos hp.le]
     refine (hG p).hasFDerivAt.congr_of_eventuallyEq ?_
-    filter_upwards [(isOpen_lt continuous_const continuous_fst).mem_nhds hp] with q hq
+    filter_upwards [(isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_fst).mem_nhds hp] with q hq
     rw [if_pos hq.le]
 
 /-- **Flat functions extend by zero** (joint form): if all derivatives of the smooth `f` vanish
@@ -233,7 +233,7 @@ theorem uniqueDiffOn_halfSpace_jg : UniqueDiffOn ℝ {p : ℝ × E | 0 ≤ p.1} 
   refine uniqueDiffOn_convex (convex_halfSpace_ge (f := fun p : ℝ × E => p.1)
     ⟨fun _ _ => rfl, fun _ _ => rfl⟩ 0) ⟨(1, 0), ?_⟩
   refine mem_interior_iff_mem_nhds.2 ?_
-  filter_upwards [(isOpen_lt continuous_const continuous_fst).mem_nhds
+  filter_upwards [(isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_fst).mem_nhds
     (show (0 : ℝ) < ((1, 0) : ℝ × E).1 from one_pos)] with q hq
   exact hq.le
 
@@ -272,7 +272,7 @@ theorem iteratedFDeriv_piecewise_of_neg (k : ℕ) {p : ℝ × E} (hp : p.1 < 0) 
     iteratedFDeriv ℝ k (fun q : ℝ × E => if 0 ≤ q.1 then f q else F q) p =
       iteratedFDeriv ℝ k F p := by
   refine (Filter.EventuallyEq.iteratedFDeriv (𝕜 := ℝ) ?_ k).eq_of_nhds
-  filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds hp] with _q hq
+  filter_upwards [(isOpen_lt continuous_fst (continuous_const (y := (0 : ℝ)))).mem_nhds hp] with _q hq
   exact if_neg (not_le.2 hq)
 
 /-- The time derivatives of the glued function on `s ≥ 0` are those of `f`. -/

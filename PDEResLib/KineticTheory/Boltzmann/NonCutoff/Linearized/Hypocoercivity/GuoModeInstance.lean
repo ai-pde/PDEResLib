@@ -49,7 +49,9 @@ theorem guoMode_isHypocoerciveCompensator (ξ : Vel 3) {δ : ℝ} (hδ : 0 ≤ �
     let P := modeMacroSpace.starProjection
     change guoModeInteraction ξ δ (P (P f)) = guoModeInteraction ξ δ (P f)
     rw [Submodule.starProjection_eq_self_iff.mpr (modeMacroSpace.starProjection_apply_mem f)]
-  · exact fun _ => guoModeInteraction_mem ξ δ _
+  · intro f
+    change guoModeInteraction ξ δ (modeMacroSpace.starProjection f) ∈ modeMacroSpace
+    exact guoModeInteraction_mem ξ δ (modeMacroSpace.starProjection f)
   · simpa only [RCLike.re_to_real] using guoMode_macro_coercive ξ hδ
 
 end KineticTheory.Boltzmann.NonCutoff.Hypocoercivity

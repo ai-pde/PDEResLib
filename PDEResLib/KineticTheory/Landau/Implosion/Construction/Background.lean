@@ -471,9 +471,13 @@ theorem moments_sqrtM1 (B' : Background) (s : ℝ) (X : Vel 3) (g : PhaseFn)
       ring
     show ∫ V, ‖V‖ ^ 2 * G V = _
     simp_rw [hpt]
-    rw [integral_add (f := fun V => ‖U‖ ^ 2 * G V + 2 * C * (G V * ⟪U, B'.Vring s X V⟫))
-      ((i1.const_mul _).add (i4.const_mul _)) (i2.const_mul _),
-      integral_add (i1.const_mul _) (i4.const_mul _), integral_const_mul, integral_const_mul,
+    have ia : Integrable (fun V => ‖U‖ ^ 2 * G V) := i1.const_mul (‖U‖ ^ 2)
+    have ib : Integrable (fun V => 2 * C * (G V * ⟪U, B'.Vring s X V⟫)) := i4.const_mul (2 * C)
+    have ic : Integrable (fun V => (3 * C ^ 2) * (G V * (‖B'.Vring s X V‖ ^ 2 / 3))) :=
+      i2.const_mul (3 * C ^ 2)
+    have iab : Integrable (fun V => ‖U‖ ^ 2 * G V + 2 * C * (G V * ⟪U, B'.Vring s X V⟫)) :=
+      ia.add ib
+    rw [integral_add iab ic, integral_add ia ib, integral_const_mul, integral_const_mul,
       integral_const_mul, hmass]
     have h4 : ∫ V, G V * ⟪U, B'.Vring s X V⟫ = ⟪U, (B'.FE s g X).1⟫ := by
       rw [show (B'.FE s g X).1 = ∫ V, G V • B'.Vring s X V from rfl, ← integral_inner i3]
@@ -562,11 +566,8 @@ theorem moments_solF (B' : Background) (s : ℝ) (X : Vel 3) (g : PhaseFn)
     simp only [WMac, Prod.fst_zero, Prod.snd_zero, smul_zero, add_zero, zero_smul]
     module
   · simp_rw [mul_add]
-    rw [integral_add (f := fun V => ‖V‖ ^ 2 * Gg V)
-      (g := fun V => ‖V‖ ^ 2 * GW V + ‖V‖ ^ 2 * GM V) ig3 (iw3.add im3),
-      integral_add (f := fun V => ‖V‖ ^ 2 * GW V) (g := fun V => ‖V‖ ^ 2 * GM V) iw3 im3]
-    simp only [hGg, hGW, hGM]
-    rw [g3, w3, m3]
+    have iWM : Integrable (fun V => ‖V‖ ^ 2 * GW V + ‖V‖ ^ 2 * GM V) := iw3.add im3
+    rw [integral_add ig3 iWM, integral_add iw3 im3, g3, w3, m3]
     simp only [WMac, Prod.fst_zero, Prod.snd_zero, inner_zero_right]
     ring
 

@@ -318,7 +318,7 @@ private theorem lintegral_norm_rpow_mul_schwartz_ne_top {q : ℝ}
     exact mul_le_of_le_one_left'
       (ENNReal.rpow_le_one_of_one_le_of_neg h₁ (neg_neg_of_pos hq₀))
   have hf₂ : (∫⁻ x, ‖f x‖ₑ ^ 2) ≠ ⊤ := by
-    rw [← eLpNorm_two_sq]
+    rw [← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq f.continuous.aestronglyMeasurable]
     exact ENNReal.pow_ne_top (f.memLp 2 volume).eLpNorm_ne_top
   change (∫⁻ x, F x) ≠ ⊤
   rw [← lintegral_add_compl _ hB]
@@ -334,7 +334,7 @@ theorem exists_lintegral_relative_rpow_schwartz_le_bessel {σ : ℝ}
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (f : 𝓢(V, ℝ)) (u : V),
       (∫⁻ x, ‖x - u‖ₑ ^ (-(2 * σ)) * ‖f x‖ₑ ^ 2) ≤ C *
         ‖(BesselPotentialSpace.ofSchwartz (f.postcompCLM Complex.ofRealCLM) :
-          BesselPotentialSpace V ℂ σ 2)‖ₑ ^ 2 := by
+          PDEResLib.BesselPotentialSpace V ℂ σ 2)‖ₑ ^ 2 := by
   obtain ⟨A, hA, hH⟩ := exists_lintegral_norm_rpow_sq_le_fractional_difference
     (q := 2 * σ) (by positivity) hσ₃
   let n := Module.finrank ℝ V
@@ -384,20 +384,20 @@ theorem exists_lintegral_relative_rpow_schwartz_le_bessel {σ : ℝ}
 /-- A coordinate derivative increases the Bessel order by at most one. -/
 private theorem enorm_ofSchwartz_lineDeriv_le (σ : ℝ) (e : V) (f : 𝓢(V, ℝ)) :
     ‖(BesselPotentialSpace.ofSchwartz ((∂_{e} f : 𝓢(V, ℝ)).postcompCLM Complex.ofRealCLM) :
-      BesselPotentialSpace V ℂ σ 2)‖ₑ ≤ ENNReal.ofReal (2 * Real.pi * ‖e‖) *
+      PDEResLib.BesselPotentialSpace V ℂ σ 2)‖ₑ ≤ ENNReal.ofReal (2 * Real.pi * ‖e‖) *
       ‖(BesselPotentialSpace.ofSchwartz (f.postcompCLM Complex.ofRealCLM) :
-        BesselPotentialSpace V ℂ (σ + 1) 2)‖ₑ := by
+        PDEResLib.BesselPotentialSpace V ℂ (σ + 1) 2)‖ₑ := by
   let F := f.postcompCLM Complex.ofRealCLM
   have he : (∂_{e} f : 𝓢(V, ℝ)).postcompCLM Complex.ofRealCLM = ∂_{e} F := by
     ext x
     simp only [SchwartzMap.postcompCLM_apply, SchwartzMap.lineDerivOp_apply_eq_fderiv]
     exact congrFun (congrArg DFunLike.coe
       (Complex.ofRealCLM.hasFDerivAt.comp x (f.hasFDerivAt x)).fderiv).symm e
-  let u : BesselPotentialSpace V ℂ (σ + 1) 2 := BesselPotentialSpace.ofSchwartz F
+  let u : PDEResLib.BesselPotentialSpace V ℂ (σ + 1) 2 := BesselPotentialSpace.ofSchwartz F
   have h := BesselPotentialSpace.norm_lineDerivCLM_le e u
   let D := BesselPotentialSpace.lineDerivCLM ℂ e u
   have hD : D = (BesselPotentialSpace.ofSchwartz (∂_{e} F) :
-      BesselPotentialSpace V ℂ ((σ + 1) - 1) 2) := by
+      PDEResLib.BesselPotentialSpace V ℂ ((σ + 1) - 1) 2) := by
     apply BesselPotentialSpace.toDistribution_injective
     simp only [D, u, BesselPotentialSpace.toDistribution_lineDerivCLM,
       BesselPotentialSpace.toDistribution_ofSchwartz]
@@ -407,7 +407,7 @@ private theorem enorm_ofSchwartz_lineDeriv_le (σ : ℝ) (e : V) (f : 𝓢(V, �
   change ENNReal.ofReal ‖D‖ ≤ _ at hr
   rw [hD, ofReal_norm, ENNReal.ofReal_mul (by positivity), ofReal_norm] at hr
   have heq := congrArg (fun t : ℝ =>
-    ‖(BesselPotentialSpace.ofSchwartz (∂_{e} F) : BesselPotentialSpace V ℂ t 2)‖ₑ)
+    ‖(BesselPotentialSpace.ofSchwartz (∂_{e} F) : PDEResLib.BesselPotentialSpace V ℂ t 2)‖ₑ)
     (show (σ + 1) - 1 = σ by ring)
   rw [heq] at hr
   rw [he]
@@ -421,15 +421,17 @@ theorem exists_lintegral_relative_rpow_fderiv_le_bessel {σ : ℝ}
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (f : 𝓢(V, ℝ)) (u : V),
       (∫⁻ x, ‖x - u‖ₑ ^ (-(2 * σ)) * ‖fderiv ℝ f x‖ₑ ^ (2 : ℕ)) ≤ C *
         ‖(BesselPotentialSpace.ofSchwartz (f.postcompCLM Complex.ofRealCLM) :
-          BesselPotentialSpace V ℂ (σ + 1) 2)‖ₑ ^ 2 := by
+          PDEResLib.BesselPotentialSpace V ℂ (σ + 1) 2)‖ₑ ^ 2 := by
   have hHardy : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (f : 𝓢(V, ℝ)) (u : V),
       (∫⁻ x, ‖x - u‖ₑ ^ (-(2 * σ)) * ‖f x‖ₑ ^ (2 : ℕ)) ≤ C *
         ‖(BesselPotentialSpace.ofSchwartz (f.postcompCLM Complex.ofRealCLM) :
-          BesselPotentialSpace V ℂ σ 2)‖ₑ ^ 2 := by
+          PDEResLib.BesselPotentialSpace V ℂ σ 2)‖ₑ ^ 2 := by
     rcases eq_or_lt_of_le hσ₀ with h | h
     · subst σ
       refine ⟨1, by norm_num, fun f u => ?_⟩
-      rw [BesselPotentialSpace.enorm_ofSchwartz_zero, eLpNorm_two_sq]
+      rw [BesselPotentialSpace.enorm_ofSchwartz_zero,
+        ← eLpNormWithoutMeasurability_eq
+          (f.postcompCLM Complex.ofRealCLM).continuous.aestronglyMeasurable, eLpNorm_two_sq]
       simp only [mul_zero, neg_zero, ENNReal.rpow_zero, one_mul,
         SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, ← ofReal_norm, Complex.norm_real]
       rfl

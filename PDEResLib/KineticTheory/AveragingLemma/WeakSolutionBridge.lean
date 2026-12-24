@@ -151,7 +151,7 @@ private theorem integral_transportAdjoint_eq
       (𝓝 (∫ q, f q.1 q.2 * transportAdjoint ψ q ∂μT)) := by
     refine tendsto_integral_of_dominated_convergence
       (fun q => ‖f q.1 q.2 * transportAdjoint ψ q‖ + C₀ * ‖f q.1 q.2 * (‖q.2.2‖ * ψ q)‖)
-      (fun n => hf.1.mul (continuous_transportAdjoint (htest n)).aestronglyMeasurable)
+      (fun n => hf.aestronglyMeasurable.mul (continuous_transportAdjoint (htest n)).aestronglyMeasurable)
       ((hf.integrable_mul h₃).norm.add ((hf.integrable_mul h₂).norm.const_mul C₀))
       (fun n => ae_of_all _ fun q => ?_) (ae_of_all _ fun q => ?_)
     · rw [transportAdjoint_cutoff_mul (hζs n) hψ, norm_mul]
@@ -182,7 +182,7 @@ private theorem integral_transportAdjoint_eq
   have hrhs : Tendsto (fun n => ∫ q, S q.1 q.2 * ψn n q ∂μT) atTop
       (𝓝 (∫ q, S q.1 q.2 * ψ q ∂μT)) := by
     refine tendsto_integral_of_dominated_convergence (fun q => ‖S q.1 q.2 * ψ q‖)
-      (fun n => hS.1.mul (htest n).1.continuous.aestronglyMeasurable)
+      (fun n => hS.aestronglyMeasurable.mul (htest n).1.continuous.aestronglyMeasurable)
       (hS.integrable_mul h₁).norm (fun n => ae_of_all _ fun q => ?_) (ae_of_all _ fun q => ?_)
     · exact (norm_mul _ _).trans_le ((mul_le_mul_of_nonneg_left (hψnψ n q)
         (norm_nonneg _)).trans_eq (norm_mul _ _).symm)
@@ -246,8 +246,8 @@ private theorem memLp_of_restrict {X : ℝ × (Vel d × Vel d) → ℂ} (h : Mem
     funext q
     by_cases hq : q.1 ∈ Ioo 0 T
     · exact indicator_of_mem (mk_mem_prod hq (mem_univ _)) X
-    · rw [indicator_of_notMem (fun h => hq h.1), hX q hq]
-  rw [← hind, memLp_indicator_iff_restrict (measurableSet_Ioo.prod MeasurableSet.univ),
+    · rw [indicator_of_notMem (s := Ioo 0 T ×ˢ univ) (fun h => hq h.1), hX q hq]
+  rw [← hind, memLp_indicator_iff_restrict (measurableSet_Ioo.prod MeasurableSet.univ).nullMeasurableSet,
     ← restrict_eq_volume_restrict]
   exact h
 
@@ -380,7 +380,6 @@ private theorem hasFDerivAt_tensorTest (hθ : ContDiff ℝ ∞ θ) (p : ℝ × (
   simp [tensorTestDeriv]
   ring
 
-set_option maxHeartbeats 3200000 in
 /-- If `θ` is smooth, then `tensorTest θ χ φ` is smooth. -/
 private theorem contDiff_tensorTest (hθ : ContDiff ℝ ∞ θ) : ContDiff ℝ ∞ (tensorTest θ χ φ) := by
   have h₁ : ContDiff ℝ ∞ (fun p : ℝ × (Vel d × Vel d) => (θ p.1 : ℂ)) :=
@@ -542,7 +541,7 @@ theorem isWeakWholeSpaceTransport_of_isWeakSolution
       {F : ℝ → Vel d × Vel d → ℝ} (hF : MemLp (fun q : ℝ × (Vel d × Vel d) => F q.1 q.2) 2 μT) :
       MemLp (fun q : ℝ × (Vel d × Vel d) => g q.1 * F q.1 q.2) 2 μT := by
     obtain ⟨C, hC⟩ := exists_bound_of_vanish hg hg0
-    refine hF.of_le_mul (c := C) ((hg.comp continuous_fst).aestronglyMeasurable.mul hF.1)
+    refine hF.of_le_mul (c := C) ((hg.comp continuous_fst).aestronglyMeasurable.mul hF.aestronglyMeasurable)
       (ae_of_all _ fun q => ?_)
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _)

@@ -40,14 +40,14 @@ theorem eLpNorm_fourierInv_dilate_mul_le
   rw [ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hgi]
   calc
     _ ≤ eLpNorm (A • k) 2 volume := by
-      apply eLpNorm_mono
+      refine eLpNorm_mono hgi.aestronglyMeasurable ?_
       intro ξ
       simpa only [Pi.smul_apply, smul_eq_mul, Real.norm_of_nonneg (mul_nonneg hA (hk ξ))]
         using hpt ξ
     _ = _ := by
       rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hA, YoungConvolution.eLpNorm_dilate volume
         (inv_pos.mpr hN) m.continuous.norm.aestronglyMeasurable]
-      rw [eLpNorm_norm, inv_pow, inv_inv]
+      rw [eLpNorm_norm _ m.continuous.aestronglyMeasurable, inv_pow, inv_inv]
       have hscale : ENNReal.ofReal (N ^ Module.finrank ℝ V) ^ (1 / (2 : ℝ≥0∞)).toReal =
           ENNReal.ofReal (N ^ ((Module.finrank ℝ V : ℝ) / 2)) := by
         have hhalf : (1 / (2 : ℝ≥0∞)).toReal = (1 / 2 : ℝ) := by norm_num

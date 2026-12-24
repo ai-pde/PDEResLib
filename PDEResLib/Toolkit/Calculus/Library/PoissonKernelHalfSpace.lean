@@ -80,7 +80,7 @@ theorem integral_rpow_neg_one_add_norm_sq {V : Type*} [NormedAddCommGroup V]
     rw [integrable_prod_iff' hmeas]
     refine ⟨Filter.Eventually.of_forall fun x => ?_, ?_⟩
     · have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := s - 1)
-        (b := 1 + ‖x‖ ^ 2) (by linarith) le_rfl (by positivity)
+        (b := 1 + ‖x‖ ^ 2) (by linarith) zero_lt_one (by positivity)
       refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
       simp only [Real.rpow_one, neg_mul, Function.uncurry_apply_pair]
     · have hint := (integrable_rpow_neg_one_add_norm_sq (E := V) (μ := volume) (r := 2 * s)

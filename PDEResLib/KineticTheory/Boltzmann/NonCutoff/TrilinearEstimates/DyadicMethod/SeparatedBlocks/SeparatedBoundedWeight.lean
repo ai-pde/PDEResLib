@@ -61,12 +61,8 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_le_of_wei
   have hφi : Integrable (fun z : Vel 3 => (φ ‖z‖ : ℂ)) := P.integrable.congr
     (ae_of_all _ fun z => (hP z).symm)
   let Hᵣ := H.postcompCLM Complex.reCLM
-  have hnH : eLpNorm Hᵣ 2 volume = eLpNorm H 2 volume := by
-    apply eLpNorm_congr_norm_ae
-    exact ae_of_all _ fun v => by
-      have hv : ((H v).re : ℂ) = H v := Complex.ext (by simp) (by simp [hHr v])
-      rw [← hv, Complex.norm_real]
-      rfl
+  have hnH : eLpNorm Hᵣ 2 volume = eLpNorm H 2 volume :=
+    PDEResLib.eLpNorm_postcompCLM_re_eq hHr 2 volume
   have hgC : Integrable (fun v => (g v : ℂ)) := Complex.ofRealCLM.integrable_comp hg
   let r := L⁻¹
   have hL : 0 < L := pow_pos (by norm_num) _

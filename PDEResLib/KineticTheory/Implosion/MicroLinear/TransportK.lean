@@ -485,7 +485,6 @@ theorem integrable_of_lintegral_le {F : PhaseFn}
     Integrable (fun p : Vel 3 × Vel 3 => F p.1 p.2) (volume.prod volume) :=
   integrable_uncurry_of_lintegral hF (hle.trans_lt hM)
 
-set_option maxHeartbeats 400000 in
 /-- **The `(α, β)` term of Corollary 6.7** (BCGJVY, proof of Corollary 6.7): Lemma 6.6 applied
 to `D_{α,β}g` together with the commutator `h₁ = [D_{α,β}, ∂_s + T + d_M]g`, bounded by
 Lemma C.10 (2), (4) and (6.1a)–(6.1b) as `(Λ^{1/2} + Λ^θ)|D^{≤|α|+|β|}g|`; the time derivative
@@ -699,7 +698,19 @@ theorem transport_term_ge (hQ : TransportAdmissible Q B.r) (α β : MI) {η : �
         B'.Dab Wt s α β (g s) p.1 p.2)) (volume.prod volume) :=
     integrable_of_lintegral_le (hJc.mul (((hdc.add hTc).sub
       (SpAux.continuous_Dab B' Wt s α β hF12)).mul huc)) ENNReal.ofReal_lt_top hB4'
-  have key := integral_split4 η h1 h2 h3 h4 hpt
+  have key := integral_split4 η
+    (F := fun X V => B'.Dab Wt s α β (fun X V => deriv (fun τ => g τ X V) s +
+      B'.transport (g s) X V + (B'.dM s X V - 3 / 2 * B.cv) * g s X V) X V *
+        B'.Dab Wt s α β (g s) X V)
+    (A1 := fun X V => deriv (fun τ => B'.Dab Wt τ α β (g τ) X V) s * B'.Dab Wt s α β (g s) X V)
+    (A2 := fun X V => (B'.transport (B'.Dab Wt s α β (g s)) X V -
+      3 / 2 * B.cv * B'.Dab Wt s α β (g s) X V) * B'.Dab Wt s α β (g s) X V)
+    (A3 := fun X V => B'.Dab Wt s α β (fun Y W => B'.dM s Y W * g s Y W) X V *
+      B'.Dab Wt s α β (g s) X V)
+    (A4 := fun X V => (deriv (fun τ => B'.Dab Wt τ α β (g τ) X V) s +
+      B'.transport (B'.Dab Wt s α β (g s)) X V - B'.Dab Wt s α β
+        (fun Y W => deriv (fun τ => g τ Y W) s + B'.transport (g s) Y W) X V) *
+      B'.Dab Wt s α β (g s) X V) h1 h2 h3 h4 hpt
   rw [key]
   -- the four integrals
   have e1 : ∫ X, ∫ V, bracket X ^ η *

@@ -217,12 +217,14 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
     have hvolAtop : volume A ≠ ⊤ := measure_ball_lt_top.ne
     set E₁ := {y | y ∈ A ∧ u y ≤ ν / 2} with hE₁def
     set E₂ := {y | y ∈ A ∧ ν / 2 < u y} with hE₂def
+    have hE₁A : E₁ ⊆ A := fun y hy => hy.1
+    have hE₂A : E₂ ⊆ A := fun y hy => hy.1
     have hwc : ContinuousOn w A :=
       (continuousOn_const.mul (hu.1.mono (hA1.trans hB'1)).neg).add continuousOn_const
     have hE₁ : ENNReal.ofReal ((ν / 2) ^ ε) * volume E₁ ≤ ENNReal.ofReal W * volume A :=
       calc _ ≤ ∫⁻ y in A, ENNReal.ofReal (w y ^ ε) :=
             ofReal_rpow_mul_volume_le measurableSet_ball hwc (by positivity) hε.le
-              (fun y hy => hy.1) fun y hy => by
+              hE₁A fun y hy => by
                 simp only [hw_def]; nlinarith [hy.2]
         _ = (⨍⁻ y in A, ENNReal.ofReal (w y ^ ε) ∂volume) * volume A := by
             rw [setLAverage_eq, ENNReal.div_mul_cancel hvolA0 hvolAtop]
@@ -231,7 +233,7 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
       have := hu.1; fun_prop
     have hE₂ : ENNReal.ofReal ((ν / 2) ^ p) * volume E₂ ≤ volume (ball (0 : E) 1) :=
       (ofReal_rpow_mul_volume_le measurableSet_ball hmax1 (by positivity) hp.le
-        (fun y hy => hB'1 (hA1 hy.1)) fun y hy => hy.2.le.trans (le_max_left _ _)).trans hI
+        (hE₂A.trans (hA1.trans hB'1)) fun y hy => hy.2.le.trans (le_max_left _ _)).trans hI
     have hAE : volume A ≤ volume E₁ + volume E₂ :=
       (measure_mono fun y hy => (le_or_gt (u y) (ν / 2)).elim (fun h => Or.inl ⟨hy, h⟩)
         fun h => Or.inr ⟨hy, h⟩).trans (measure_union_le _ _)
@@ -249,8 +251,8 @@ theorem localMax_isPucciSub_core (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
     have hβ : 0 < β := ENNReal.toReal_pos (measure_ball_pos _ _ one_pos).ne' measure_ball_lt_top.ne
     have hB1 : volume (ball (0 : E) 1) = ENNReal.ofReal β :=
       (ENNReal.ofReal_toReal measure_ball_lt_top.ne).symm
-    have hE₁top : volume E₁ ≠ ⊤ := ((measure_mono fun y hy => hy.1).trans_lt hvolAtop.lt_top).ne
-    have hE₂top : volume E₂ ≠ ⊤ := ((measure_mono fun y hy => hy.1).trans_lt hvolAtop.lt_top).ne
+    have hE₁top : volume E₁ ≠ ⊤ := ((measure_mono hE₁A).trans_lt hvolAtop.lt_top).ne
+    have hE₂top : volume E₂ ≠ ⊤ := ((measure_mono hE₂A).trans_lt hvolAtop.lt_top).ne
     set a : ℝ := (θ * R / 4) ^ d with ha
     have hAr : (volume A).toReal = a * β := by
       rw [hvolA, hB1, ← ENNReal.ofReal_mul (by positivity), ENNReal.toReal_ofReal (by positivity)]
@@ -397,7 +399,8 @@ theorem localMax_isPucciSub_ball (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
   rw [hxz, ← h1,
     setLAverage_comp_affine volume z hR (ball z R) fun y => ENNReal.ofReal (max (u y) 0 ^ p),
     show (fun y => R ^ 2 * f (z + R • y)) = R ^ 2 • fun y => f (z + R • y) from rfl,
-    eLpNorm_const_smul, eLpNorm_comp_affine hd z hR, Real.enorm_of_nonneg (by positivity),
+    eLpNorm_const_smul, eLpNorm_comp_affine_of_aestronglyMeasurable hd z hR _
+      (hfc.aestronglyMeasurable measurableSet_ball), Real.enorm_of_nonneg (by positivity),
     ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)] at key
   convert key using 4
   field_simp

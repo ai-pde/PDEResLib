@@ -227,7 +227,7 @@ theorem isLinSolution_of_pointwise (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ}
       funext t
       simp only [linRhs, Function.comp_apply]
     rw [he]
-    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.1.prodMk hf.1))
+    exact hc.comp_aestronglyMeasurable (hv.aestronglyMeasurable.prodMk (hu.aestronglyMeasurable.prodMk hf.aestronglyMeasurable))
   have hRi : IntegrableOn (linRhs a hs v f u) (Ioc 0 T) := by
     refine Integrable.mono' ((hui.norm.const_mul (C₀ + C₁ * K)).add hfi.norm) hRm
       (.of_forall fun t => ?_)
@@ -314,7 +314,7 @@ theorem lin_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {v f : ℝ → �
     with hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
-    continuous_subtype_val.comp_aestronglyMeasurable (h₁.1.1.sub h₂.1.1)
+    continuous_subtype_val.comp_aestronglyMeasurable (h₁.1.aestronglyMeasurable.sub h₂.1.aestronglyMeasurable)
   have hprim : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       inclusion _ (s' := s - 1) (by linarith) (w t)
         = inclusion _ (by linarith) (0 : 𝐇[n, m] s) - ∫ τ in (0 : ℝ)..t, g τ := by

@@ -104,7 +104,7 @@ theorem IsWeakSolution.ae_integralL2_le_of_damping (N : E.RenormalizedDerivative
   have hpm (n : ℕ) : AEStronglyMeasurable (p n) μ := by
     simp only [p, ← E.inner_potentialCutoffL2_compL2 hc hm hcm]
     exact ((((E.potentialCutoffL2 hc hm hcm n).continuous.inner (R.continuous_compL2.comp
-      (M n).continuous)).comp E.toL2.continuous).comp_aestronglyMeasurable hu.1)
+      (M n).continuous)).comp E.toL2.continuous).comp_aestronglyMeasurable hu.aestronglyMeasurable)
   have hpb (n : ℕ) : ∀ᵐ τ ∂μ, ‖p n τ‖ ≤ R.lipConst * K ^ 2 * ∫ z, m z.2 * E.toL2 (u τ) z ^ 2 := by
     filter_upwards [hDt] with τ hτ
     rw [← integral_const_mul]
@@ -127,7 +127,7 @@ theorem IsWeakSolution.ae_integralL2_le_of_damping (N : E.RenormalizedDerivative
   have hpi (n : ℕ) : Integrable (p n) μ := (hD'.const_mul _).mono' (hpm n) (hpb n)
   have hai (n : ℕ) : Integrable (a n) μ := by
     have hQ := (E.cutoffOp n).comp_memLp' hu
-    have hNQ := hQ.of_le_mul (N.continuous_op.comp_aestronglyMeasurable hQ.1)
+    have hNQ := hQ.of_le_mul (N.continuous_op.comp_aestronglyMeasurable hQ.aestronglyMeasurable)
       (Eventually.of_forall fun τ => N.norm_op_le _)
     exact PDEResLib.GelfandTriple.integrable_dual_apply ((E.cutoffOp n).comp_memLp' hNQ) hF
   -- the cut-off inequalities

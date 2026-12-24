@@ -235,6 +235,41 @@ theorem collisionDifferenceEnergy_le_regularizedPower_of_nonneg
   rw [hkin _ hr.le, one_mul, ← sq_rpow_half γ hr.le]
   exact Real.rpow_le_rpow (sq_nonneg _) (by linarith) (by positivity)
 
+private theorem collisionDifferenceEnergy_eq_lintegral_nested {K : CollisionKernel d}
+    (hk : Measurable K.kin) (hb : Measurable K.ang) {g : Vel d → ℝ} (hg : Measurable g) :
+    collisionDifferenceEnergy K g =
+      ∫⁻ v : Vel d, ∫⁻ vs : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1,
+        ENNReal.ofReal (K.B (v - vs) σ) *
+          ENNReal.ofReal (stdMaxwellian d vs * (g (postVel v vs σ) - g v) ^ 2)
+        ∂sphereMeasure d := by
+  let W (x : Z) := ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
+  let F (v : Vel d) (p : Vel d × Vel d × Vel d) := ENNReal.ofReal
+    (stdMaxwellian d p.1 * (g p.2.1 - g v) ^ 2)
+  let G (x : Z) := F x.1.1 (x.1.2, postVel x.1.1 x.1.2 x.2, postVelStar x.1.1 x.1.2 x.2)
+  have hrel : Measurable (fun x : Z => x.1.1 - x.1.2) :=
+    measurable_fst.fst.sub measurable_fst.snd
+  have hW : Measurable W :=
+    (K.measurable_B_comp hk hb hrel (measurable_subtype_coe.comp measurable_snd)).ennreal_ofReal
+  have hm : Measurable (stdMaxwellian d) :=
+    (continuous_maxwellian (d := d) (ρ := 1) (u := 0) (θ := 1)).measurable
+  have hpost : Measurable (fun x : Z => postVel x.1.1 x.1.2 x.2) := by
+    unfold postVel
+    fun_prop
+  have hG : Measurable G :=
+    ((hm.comp measurable_fst.snd).mul (((hg.comp hpost).sub (hg.comp measurable_fst.fst)).pow_const
+      2)).ennreal_ofReal
+  let ν := sphereMeasure d
+  let μ : Measure (Vel d) := volume
+  have hmul : Measurable (W * G) := hW.mul hG
+  unfold collisionDifferenceEnergy collisionDifferenceEnergyOn
+  rw [Measure.restrict_univ]
+  change (∫⁻ x : Z, G x ∂((μ.prod μ).prod ν).withDensity W) = _
+  rw [lintegral_withDensity_eq_lintegral_mul _ hW hG,
+    lintegral_prod (W * G) (μ := μ.prod μ) (ν := ν) hmul.aemeasurable,
+    lintegral_prod (fun q : Vel d × Vel d => ∫⁻ σ, (W * G) (q, σ) ∂ν)
+      (μ := μ) (ν := μ) hmul.lintegral_prod_right'.aemeasurable]
+  rfl
+
 /-- The exact polar Carleman formula for the first component of the
 non-isotropic energy in AMUXY JFA (2012), Proposition 2.10. -/
 theorem collisionDifferenceEnergy_eq_lintegral_orthogonal (hd : 2 ≤ d)
@@ -249,28 +284,20 @@ theorem collisionDifferenceEnergy_eq_lintegral_orthogonal (hd : 2 ≤ d)
                 ‖t • (e : Vel d) + ↑y‖ ^ 2)) *
               ENNReal.ofReal (stdMaxwellian d (v + t • (e : Vel d) + ↑y) *
                 (g (v + t • (e : Vel d)) - g v) ^ 2))) ∂sphereMeasure d := by
-  let W (x : Z) := ENNReal.ofReal (K.B (x.1.1 - x.1.2) x.2)
-  let F (v : Vel d) (p : Vel d × Vel d × Vel d) := ENNReal.ofReal
-    (stdMaxwellian d p.1 * (g p.2.1 - g v) ^ 2)
-  let G (x : Z) := F x.1.1 (x.1.2, postVel x.1.1 x.1.2 x.2, postVelStar x.1.1 x.1.2 x.2)
-  have hW : Measurable W :=
-    (K.measurable_B_comp hk hb (by fun_prop) (by fun_prop)).ennreal_ofReal
-  have hF (v : Vel d) : Measurable (F v) := by
-    simp only [F, stdMaxwellian_def]
-    fun_prop
-  have hG : Measurable G := by
-    simp only [G, F, stdMaxwellian_def]
-    fun_prop
-  unfold collisionDifferenceEnergy collisionDifferenceEnergyOn
-  rw [Measure.restrict_univ]
-  change (∫⁻ x : Z, G x ∂((volume.prod volume).prod (sphereMeasure d)).withDensity W) = _
-  rw [lintegral_withDensity_eq_lintegral_mul _ hW hG, lintegral_prod _ (hW.mul hG).aemeasurable,
-    lintegral_prod _ (hW.mul hG).lintegral_prod_right'.aemeasurable]
+  refine (collisionDifferenceEnergy_eq_lintegral_nested (K := K) (g := g) hk hb hg).trans ?_
+  let F (v : Vel d) (p : Vel d × Vel d × Vel d) :=
+    ENNReal.ofReal (stdMaxwellian d p.1 * (g p.2.1 - g v) ^ 2)
+  have hm : Measurable (stdMaxwellian d) :=
+    (continuous_maxwellian (d := d) (ρ := 1) (u := 0) (θ := 1)).measurable
+  have hF (v : Vel d) : Measurable (F v) :=
+    ((hm.comp measurable_fst).mul (((hg.comp measurable_snd.fst).sub measurable_const).pow_const
+      2)).ennreal_ofReal
   apply lintegral_congr
   intro v
-  exact lintegral_kernel_mul_eq_lintegral_orthogonal hd K hk hb v (hF v)
+  refine Eq.trans ?_ ((lintegral_kernel_mul_eq_lintegral_orthogonal hd K hk hb v (hF v)).trans ?_)
+  · exact lintegral_congr fun vs => lintegral_congr fun σ => by rfl
+  · exact lintegral_congr fun e => lintegral_congr fun t => lintegral_congr fun y => by rfl
 
-set_option maxHeartbeats 700000 in
 /-- Pre/post exchange places the background in the Carleman formula at
 `v+y`. This is the form used in AMUXY JFA (2012), Proposition 2.10. -/
 theorem collisionDifferenceEnergyWith_eq_lintegral_orthogonal_post (hd : 2 ≤ d)
@@ -322,7 +349,6 @@ theorem collisionDifferenceEnergyWith_eq_lintegral_orthogonal_post (hd : 2 ≤ d
       (g (v + t • (e : Vel d)) - g v) ^ 2 := by ring
   simp only [F, he]
 
-set_option maxHeartbeats 700000 in
 /-- Pre/post exchange places the Maxwellian in the Carleman formula at
 `v+y`. This is the form used in AMUXY JFA (2012), Proposition 2.10. -/
 theorem collisionDifferenceEnergy_eq_lintegral_orthogonal_postMaxwellian (hd : 2 ≤ d)

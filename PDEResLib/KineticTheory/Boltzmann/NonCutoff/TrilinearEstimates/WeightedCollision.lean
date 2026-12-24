@@ -21,7 +21,7 @@ namespace KineticTheory.Boltzmann.NonCutoff
 
 /-- The extended $H^m$ norm of a Schwartz velocity test. -/
 private abbrev sobolevNorm (m : ℝ) (u : 𝓢(Vel 3, ℂ)) : ℝ≥0∞ :=
-  ‖(BesselPotentialSpace.ofSchwartz u : BesselPotentialSpace (Vel 3) ℂ m 2)‖ₑ
+  ‖(BesselPotentialSpace.ofSchwartz u : PDEResLib.BesselPotentialSpace (Vel 3) ℂ m 2)‖ₑ
 
 /-- The extended weighted Sobolev norm of a Schwartz velocity test. -/
 private abbrev weightedSobolevNorm (m w : ℝ) (u : 𝓢(Vel 3, ℂ)) : ℝ≥0∞ :=
@@ -46,13 +46,14 @@ private theorem eLpNorm_mulVelocitySchwartz_block_eq (χ : Besov.Cutoff (Vel 3))
     (g : 𝓢(Vel 3, ℂ)) (hg : ∀ v, (g v).im = 0) (p : ℝ≥0∞) (j : ℕ) :
     eLpNorm (mulVelocitySchwartz (χ.blockSchwartz j) g) p volume =
       eLpNorm (fun v => χ.block j v * (g v).re) p volume := by
-  apply eLpNorm_congr_norm_ae
+  have hχ : Continuous (χ.block j) := (χ.contDiff_block j).continuous
+  refine eLpNorm_congr_norm_ae (mulVelocitySchwartz (χ.blockSchwartz j) g).continuous.aestronglyMeasurable
+    (hχ.mul (Complex.continuous_re.comp g.continuous)).aestronglyMeasurable ?_
   filter_upwards with v
   have he : ((g v).re : ℂ) = g v := Complex.ext rfl (hg v).symm
   rw [mulVelocitySchwartz_apply, Besov.Cutoff.blockSchwartz_apply, ← he, ← Complex.ofReal_mul,
     Complex.norm_real, Complex.ofReal_re]
 
-set_option maxHeartbeats 950000 in
 /-- The localized low- and high-frequency estimates imply the global collision bound with separate
 velocity weights on the two Sobolev test factors. -/
 private theorem exists_weighted_bound_of_localized_estimates_of_weights
@@ -221,7 +222,6 @@ private theorem exists_weighted_bound_of_localized_estimates
   simpa only [hw] using exists_weighted_bound_of_localized_estimates_of_weights h hfwd hs₀ hs hγ
     hk hkin χ hχ β w₁ w₂ δ u hδ hw.ge hu₀ (by rw [hw]; linarith) hu₂ φ hφ hφspec q A hA hblock
 
-set_option maxHeartbeats 650000 in
 /-- Combines the low and high kinetic blocks with independent weights on the
 two Sobolev factors. The second Lebesgue norm occurs only for the low block. -/
 theorem HasAngularTailBound.exists_weighted_bound_of_kinetic_estimates_of_weights
@@ -245,8 +245,8 @@ theorem HasAngularTailBound.exists_weighted_bound_of_kinetic_estimates_of_weight
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
       ‖signedWeakCollision K φ₀ (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤
         D * (eLpNorm g 1 volume + q * eLpNorm g 2 volume) *
-          (‖(BesselPotentialSpace.ofSchwartz h : BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
-            ‖(BesselPotentialSpace.ofSchwartz f : BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ)) :
+          (‖(BesselPotentialSpace.ofSchwartz h : PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
+            ‖(BesselPotentialSpace.ofSchwartz f : PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ)) :
     ∃ B : ℝ≥0∞, B ≠ ⊤ ∧ ∀ g h f : 𝓢(Vel 3, ℂ), (∀ v, (g v).im = 0) →
       (∀ v, (h v).im = 0) → (∀ v, (f v).im = 0) →
       ‖weakCollision K (fun v => (g v).re) (fun v => (h v).re) f‖ₑ ≤

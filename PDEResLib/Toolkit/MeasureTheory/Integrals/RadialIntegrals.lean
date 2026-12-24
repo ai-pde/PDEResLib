@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 
 /-!
 # Radial kernel integrals on a finite-dimensional normed space
@@ -506,7 +507,8 @@ theorem eLpNorm_fracLipKernel_rpow {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hp : p �
       ENNReal.ofReal (L ^ (s * p.toReal) * B ^ (p.toReal - s * p.toReal)) *
         ∫⁻ h, ENNReal.ofReal (min ‖h‖ 1) ^ p.toReal / ‖h‖ₑ ^ (finrank ℝ E + s * p.toReal) ∂μ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp₀ hp, ← ENNReal.rpow_mul, one_div,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp
+    (measurable_fracLipKernel p s L B).aestronglyMeasurable, ← ENNReal.rpow_mul, one_div,
     inv_mul_cancel₀ hq.ne', ENNReal.rpow_one]
   simp_rw [enorm_fracLipKernel_rpow hp₀ hp hL.le hB.le]
   exact lintegral_min_rpow_div_eq μ hq.le (mul_nonneg hs hq.le) hL hB
@@ -535,7 +537,8 @@ theorem eLpNorm_fracLipKernel [Nontrivial E] {p : ℝ≥0∞} (hp₀ : p ≠ 0) 
       (ENNReal.ofReal (finrank ℝ E / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
   have h1s : 0 < 1 - s := sub_pos.2 hs₁
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp₀ hp]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp
+    (measurable_fracLipKernel p s L B).aestronglyMeasurable]
   simp_rw [enorm_fracLipKernel_rpow hp₀ hp hL hB]
   rw [lintegral_min_rpow_div μ hs₀ hs₁ hq hL hB,
     show (finrank ℝ E : ℝ) * L ^ (s * p.toReal) * B ^ (p.toReal - s * p.toReal) /
@@ -553,7 +556,8 @@ theorem eLpNorm_fracLipKernel_lt_top {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hp : p 
     (hs₀ : 0 < s) (hs₁ : s < 1) (hL : 0 ≤ L) (hB : 0 ≤ B) :
     eLpNorm (fracLipKernel p s L B) p μ < ⊤ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp₀ hp]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp
+    (measurable_fracLipKernel p s L B).aestronglyMeasurable]
   simp_rw [enorm_fracLipKernel_rpow hp₀ hp hL hB]
   exact ENNReal.rpow_lt_top_of_nonneg (by positivity)
     (lintegral_min_rpow_div_lt_top μ hs₀ hs₁ hq hL hB).ne
@@ -569,15 +573,21 @@ theorem eLpNorm_prod_le_of_le_mul {G K H : Type*} [NormedAddCommGroup G] [Normed
     [ν₀.IsAddRightInvariant] [SFinite μ'] [SFinite ν] (hμ : μ' ≤ ν₀) {g : E → G} {k : E → K}
     {F : E × E → H} (hg : AEStronglyMeasurable g ν) (hk : StronglyMeasurable k)
     (hF : ∀ᵐ z ∂(μ'.prod ν), ‖F z‖ ≤ ‖g z.2‖ * ‖k (z.1 - z.2)‖) :
-    eLpNorm F p (μ'.prod ν) ≤ eLpNorm g p ν * eLpNorm k p ν₀ := by
+    eLpNormWithoutMeasurability F p (μ'.prod ν) ≤ eLpNorm g p ν * eLpNorm k p ν₀ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
   have hk' : Measurable fun z : E × E => ‖k (z.1 - z.2)‖ₑ :=
     hk.enorm.comp (measurable_fst.sub measurable_snd)
-  refine (eLpNorm_mono_ae_real hF).trans ?_
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp₀ hp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp₀ hp,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp₀ hp, ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
-  gcongr
-  simp_rw [enorm_mul, enorm_norm, ENNReal.mul_rpow_of_nonneg _ _ hq.le]
+  rw [eLpNormWithoutMeasurability_eq_lintegral hp₀ hp, eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hg,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hk.aestronglyMeasurable,
+    ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
+  apply ENNReal.rpow_le_rpow _ (by positivity)
+  refine (lintegral_mono_ae (g := fun z => ‖g z.2‖ₑ ^ p.toReal * ‖k (z.1 - z.2)‖ₑ ^ p.toReal)
+    (hF.mono fun z hz => ?_)).trans ?_
+  ·
+    have hnorm := ENNReal.ofReal_le_ofReal hz
+    rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm, ofReal_norm] at hnorm
+    simpa only [eNorm_norm, ENNReal.mul_rpow_of_nonneg _ _ hq.le] using
+      ENNReal.rpow_le_rpow hnorm hq.le
   rw [lintegral_prod_symm (fun z : E × E => ‖g z.2‖ₑ ^ p.toReal * ‖k (z.1 - z.2)‖ₑ ^ p.toReal)
       (((hg.enorm.pow_const _).comp_snd).mul (hk'.pow_const _).aemeasurable),
     ← lintegral_mul_const'' _ (hg.enorm.pow_const _)]

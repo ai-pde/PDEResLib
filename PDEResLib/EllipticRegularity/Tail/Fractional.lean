@@ -85,7 +85,8 @@ theorem tailIntegral_comp_affine (v : EuclideanSpace ℝ (Fin d) → ℝ)
   have hmap : Measure.map g volume = ENNReal.ofReal |(r ^ d)⁻¹| • volume := by
     have : (g : _ → _) = (z + ·) ∘ (r • ·) := rfl
     rw [this, ← Measure.map_map (measurable_const_add z) (measurable_const_smul r),
-      Measure.map_addHaar_smul _ hr.ne', Measure.map_smul, map_add_left_eq_self,
+      Measure.map_addHaar_smul _ hr.ne', Measure.map_smul _ (measurable_const_add z).aemeasurable,
+      map_add_left_eq_self,
       finrank_euclideanSpace_fin]
   have hpre : g ⁻¹' (ball z (r * ρ))ᶜ = (ball 0 ρ)ᶜ := by
     ext w

@@ -146,6 +146,7 @@ theorem one_add_pow_mul_norm_iteratedFDeriv_gradS_le (g : 𝓢(Vel d, ℝ)) (a j
       ≤ (1 + ‖v‖) ^ a * (‖gradCLM (d := d)‖ * ‖iteratedFDeriv ℝ (j + 1) g v‖) := by gcongr
     _ = _ := by ring
 
+open scoped NestedOperatorNorm in
 /-- **Continuity of `Γ_m` on `𝓢 × 𝓢`** (seminorm form): for a Schwartz weight `m ≠ 0` with
 `∇m = −κ m v`, `|v|^k |∇ⁿ(m^{−1}Q(m f, m g))(v)| ≤ C p(f) p(g)`, `p = sup_{Iic (M, M)} ‖·‖`. -/
 theorem gammaWeighted_seminorm_le (hγ : 0 ≤ γ) (hm : ∀ v, m v ≠ 0)
@@ -244,7 +245,7 @@ theorem gammaWeighted_seminorm_le (hγ : 0 ≤ γ) (hm : ∀ v, m v ≠ 0)
   -- the flux `H`
   obtain ⟨cH, hcH, hH⟩ : ∃ c : ℝ, 0 ≤ c ∧ ∀ (f g : 𝓢(Vel d, ℝ)), ∀ j ≤ n + 1, ∀ v : Vel d,
       (1 + ‖v‖) ^ K * ‖iteratedFDeriv ℝ j (guoFluxS hγ m κ f g) v‖ ≤ c * (p f * p g) := by
-    refine ⟨‖ContinuousLinearMap.apply ℝ (Vel d) (E := Vel d)‖ * 2 ^ (n + 1) * (cA * cW) +
+    refine ⟨‖ContinuousLinearMap.apply ℝ (Vel d) (E' := Vel d)‖ * 2 ^ (n + 1) * (cA * cW) +
       ‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d)‖ * 2 ^ (n + 1) * (cB * 2 ^ M),
       by positivity, fun f g j hj v => ?_⟩
     have hpf := hp0 f
@@ -259,7 +260,7 @@ theorem gammaWeighted_seminorm_le (hγ : 0 ≤ γ) (hm : ∀ v, m v ≠ 0)
     have e : ⇑(guoFluxS hγ m κ f g) = ⇑T1 - ⇑T2 := by rw [hT1, hT2]; rfl
     rw [e, iteratedFDeriv_sub_apply (T1.contDiffAt _) (T2.contDiffAt _)]
     have hT1b : (1 + ‖v‖) ^ K * ‖iteratedFDeriv ℝ j T1 v‖ ≤
-        ‖ContinuousLinearMap.apply ℝ (Vel d) (E := Vel d)‖ * 2 ^ j *
+        ‖ContinuousLinearMap.apply ℝ (Vel d) (E' := Vel d)‖ * 2 ^ j *
           (cA * p f * (cW * p g)) := by
       rw [hT1, SchwartzMap.bilinLeftCLM_apply]
       exact one_add_pow_mul_norm_iteratedFDeriv_bilin_le _ ((conjGradS κ g).smooth ⊤)
@@ -276,7 +277,7 @@ theorem gammaWeighted_seminorm_le (hγ : 0 ≤ γ) (hm : ∀ v, m v ≠ 0)
         ≤ (1 + ‖v‖) ^ K * ‖iteratedFDeriv ℝ j T1 v‖ +
           (1 + ‖v‖) ^ K * ‖iteratedFDeriv ℝ j T2 v‖ := by
           rw [← mul_add]; gcongr; exact norm_sub_le _ _
-      _ ≤ ‖ContinuousLinearMap.apply ℝ (Vel d) (E := Vel d)‖ * 2 ^ (n + 1) *
+      _ ≤ ‖ContinuousLinearMap.apply ℝ (Vel d) (E' := Vel d)‖ * 2 ^ (n + 1) *
             (cA * p f * (cW * p g)) +
           ‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d)‖ * 2 ^ (n + 1) *
             (cB * p f * (2 ^ M * p g)) := by

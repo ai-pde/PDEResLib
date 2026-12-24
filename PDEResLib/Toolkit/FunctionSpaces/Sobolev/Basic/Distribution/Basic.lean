@@ -91,7 +91,7 @@ theorem toDistribution_of_not_locallyIntegrableOn (hf : ¬LocallyIntegrableOn f 
 @[simp]
 theorem toDistribution_zero : (toDistribution μ Ω (0 : E → F) : 𝓓'^{n}(Ω, F)) = 0 := by
   ext φ
-  rw [toDistribution_apply (integrableOn_zero.locallyIntegrableOn)]
+  rw [toDistribution_apply (f := (0 : E → F)) (integrableOn_zero.locallyIntegrableOn)]
   simp
 
 /-- `f ↦ T_f` commutes with multiplication by scalars (for all `f`, since `c • f` is locally

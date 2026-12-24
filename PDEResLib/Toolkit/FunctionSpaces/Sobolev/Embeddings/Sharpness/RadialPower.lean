@@ -84,7 +84,7 @@ theorem eLpNorm_norm_rpow_top_eq_top (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 
   set C := (eLpNorm (fun x : E => ‖x‖ ^ α) ∞ (μ.restrict (ball 0 r))).toReal
   have hae : ∀ᵐ x ∂μ.restrict (ball 0 r), ‖x‖ ^ α ≤ C := by
     have h1 := ae_le_eLpNormEssSup (f := fun x : E => ‖x‖ ^ α) (μ := μ.restrict (ball 0 r))
-    rw [← eLpNorm_exponent_top] at h1
+    rw [← eLpNorm_exponent_top ((measurable_norm.pow_const _).aestronglyMeasurable)] at h1
     filter_upwards [h1] with x hx
     have := ENNReal.toReal_mono h hx
     rwa [toReal_enorm, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] at this
@@ -115,7 +115,7 @@ theorem eLpNorm_norm_rpow_top_eq_top (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 
 /-- For `α < 0`, `‖x‖^α ∉ L^∞(B(0, r))`. -/
 theorem not_memLp_top_norm_rpow (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) {α : ℝ}
     (hα : α < 0) : ¬ MemLp (fun x : E => ‖x‖ ^ α) ∞ (μ.restrict (ball 0 r)) := fun h =>
-  h.2.ne (eLpNorm_norm_rpow_top_eq_top μ hn hr hα)
+  h.eLpNorm_ne_top (eLpNorm_norm_rpow_top_eq_top μ hn hr hα)
 
 /-- For `α < 0`, no function equal to `‖x‖^α` a.e. on `B(0, r)` is bounded on `B(0, r)`. -/
 theorem not_exists_bounded_ae_eq_norm_rpow (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r)
@@ -124,7 +124,7 @@ theorem not_exists_bounded_ae_eq_norm_rpow (hn : 0 < finrank ℝ E) {r : ℝ} (h
       (fun x : E => ‖x‖ ^ α) =ᵐ[μ.restrict (ball 0 r)] g := by
   rintro ⟨g, ⟨M, hM⟩, hg⟩
   have h1 : eLpNorm g ∞ (μ.restrict (ball 0 r)) ≤ ENNReal.ofReal M := by
-    rw [eLpNorm_exponent_top]
+    rw [eLpNorm_exponent_top ((measurable_norm.pow_const _).aestronglyMeasurable.congr hg)]
     refine eLpNormEssSup_le_of_ae_bound ?_
     filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
     rw [Real.norm_eq_abs]; exact hM x hx
@@ -234,7 +234,10 @@ theorem hasWeakFDeriv_norm_rpow (hn : 0 < finrank ℝ E) {α : ℝ} (hα : 1 - f
         have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
         have hc : ContinuousAt (fun e : ℝ => (‖x‖ ^ 2 + e ^ 2) ^ (α / 2)) 0 :=
           ((continuous_const.add (continuous_pow 2)).continuousAt).rpow_const
-            (Or.inl (by simp; positivity))
+            ((Or.inl (by
+              change ‖x‖ ^ (2 : ℕ) + (0 : ℝ) ^ (2 : ℕ) ≠ 0
+              rw [zero_pow two_ne_zero, add_zero]
+              exact pow_ne_zero 2 hx'.ne')))
         have := hc.tendsto.comp hε0
         simp only [Function.comp_def, zero_pow two_ne_zero, add_zero, sq_norm_rpow_half] at this
         exact this))
@@ -271,7 +274,10 @@ theorem hasWeakFDeriv_norm_rpow (hn : 0 < finrank ℝ E) {α : ℝ} (hα : 1 - f
         have hx' : 0 < ‖x‖ := norm_pos_iff.2 hx
         have hc : ContinuousAt (fun e : ℝ => (‖x‖ ^ 2 + e ^ 2) ^ (α / 2 - 1)) 0 :=
           ((continuous_const.add (continuous_pow 2)).continuousAt).rpow_const
-            (Or.inl (by simp; positivity))
+            ((Or.inl (by
+              change ‖x‖ ^ (2 : ℕ) + (0 : ℝ) ^ (2 : ℕ) ≠ 0
+              rw [zero_pow two_ne_zero, add_zero]
+              exact pow_ne_zero 2 hx'.ne')))
         have h1 := ((hc.tendsto.comp hε0).const_mul α).smul_const (innerSL ℝ x)
         have e : (‖x‖ ^ 2 + (0 : ℝ) ^ 2) ^ (α / 2 - 1) = ‖x‖ ^ (α - 2) := by
           rw [zero_pow two_ne_zero, add_zero, show α / 2 - 1 = (α - 2) / 2 by ring,
@@ -330,7 +336,7 @@ theorem eLpNorm_norm_rpow_ball (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) (
   set q := p.toReal
   have hq : 0 < q := ENNReal.toReal_pos hp0 hpt
   have hnb : 0 < (finrank ℝ E : ℝ) + α * q := by linarith
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (measurable_norm.pow_const _).aestronglyMeasurable]
   have hcongr : ∫⁻ x in ball (0 : E) R, ‖‖x‖ ^ α‖ₑ ^ q ∂μ =
       ∫⁻ x in ball (0 : E) R, ‖x‖ₑ ^ (α * q) ∂μ := by
     refine lintegral_congr_ae (ae_restrict_of_ae ?_)

@@ -254,7 +254,7 @@ theorem HasSchwartzFDerivAt.hasFDerivAt_clm_apply {Φ : P → 𝓢(E, F)} {Φ' :
   rw [hasFDerivAt_iff_isLittleO_nhds_zero]
   have hsum : (fun h : P => ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 (Φ (x₀ + h) - Φ x₀ - Φ' h))
       =o[𝓝 0] fun h => ‖h‖ :=
-    IsLittleO.sum fun i _ => hΦ i.1 i.2
+    IsLittleO.fun_sum (s := s) fun i _ => hΦ i.1 i.2
   have hbound : (fun h : P => T (Φ (x₀ + h)) - T (Φ x₀) - (T.comp Φ') h)
       =O[𝓝 0] fun h => ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 (Φ (x₀ + h) - Φ x₀ - Φ' h) := by
     refine IsBigO.of_bound C (Eventually.of_forall fun h => ?_)
@@ -283,7 +283,7 @@ theorem HasSchwartzFDerivAt.comp_clm {Φ : P → 𝓢(E, F)} {Φ' : P →L[ℝ] 
   obtain ⟨s, C, -, hC⟩ := Seminorm.bound_of_continuous (schwartz_withSeminorms ℝ E F) q hqc
   have hsum : (fun h : P => ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 (Φ (x₀ + h) - Φ x₀ - Φ' h))
       =o[𝓝 0] fun h => ‖h‖ :=
-    IsLittleO.sum fun i _ => hΦ i.1 i.2
+    IsLittleO.fun_sum (s := s) fun i _ => hΦ i.1 i.2
   have hbound : (fun h : P => SchwartzMap.seminorm ℝ k n (A (Φ (x₀ + h)) - A (Φ x₀) - (A.comp Φ') h))
       =O[𝓝 0] fun h => ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 (Φ (x₀ + h) - Φ x₀ - Φ' h) := by
     refine IsBigO.of_bound C (Eventually.of_forall fun h => ?_)
@@ -381,18 +381,18 @@ theorem norm_weightedJet_le (K n : ℕ) (ψ : 𝓢(E, ℂ)) :
 /-- `weightedJet K n` preserves addition. -/
 theorem weightedJet_add (K n : ℕ) (ψ₁ ψ₂ : 𝓢(E, ℂ)) :
     weightedJet K n (ψ₁ + ψ₂) = weightedJet K n ψ₁ + weightedJet K n ψ₂ := by
-  ext y
+  apply DFunLike.ext
+  intro y
   simp only [weightedJet_apply, BoundedContinuousFunction.coe_add, Pi.add_apply]
-  have h : ⇑(ψ₁ + ψ₂) = ⇑ψ₁ + ⇑ψ₂ := rfl
-  rw [h, iteratedFDeriv_add_apply ((ψ₁.smooth n).contDiffAt) ((ψ₂.smooth n).contDiffAt),
+  rw [iteratedFDeriv_add_apply ((ψ₁.smooth n).contDiffAt) ((ψ₂.smooth n).contDiffAt),
     smul_add]
 /-- `weightedJet K n` preserves scalar multiplication. -/
 theorem weightedJet_smul (K n : ℕ) (c : ℂ) (ψ : 𝓢(E, ℂ)) :
     weightedJet K n (c • ψ) = c • weightedJet K n ψ := by
-  ext y
-  simp only [weightedJet_apply, BoundedContinuousFunction.coe_smul]
-  have h : ⇑(c • ψ) = c • ⇑ψ := rfl
-  rw [h, iteratedFDeriv_const_smul_apply ((ψ.smooth n).contDiffAt), smul_comm]
+  apply DFunLike.ext
+  intro y
+  simp only [weightedJet_apply, BoundedContinuousFunction.coe_smul, Pi.smul_apply]
+  rw [iteratedFDeriv_const_smul_apply ((ψ.smooth n).contDiffAt), smul_comm]
 end SchwartzRef
 /-- The Banach space of finite weighted jets `(D^n ψ weighted by (1 + ‖y‖^K))_{n ≤ N}`.  (A `def`,
 so that all algebraic instances are derived from the normed-space structure declared below.) -/

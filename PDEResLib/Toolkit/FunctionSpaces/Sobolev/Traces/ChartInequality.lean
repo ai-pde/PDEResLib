@@ -86,8 +86,8 @@ theorem ofReal_mul_enorm_rpow_le_lintegral_Ioo {p : ℝ} (hp : 1 ≤ p)
       (hint.mono_set Ioo_subset_Icc_self).aestronglyMeasurable
     have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
       (by simpa using hp) hm
-    rw [eLpNorm_one_eq_lintegral_enorm, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_one_eq_lintegral_eNorm hm, eLpNorm_eq_lintegral_rpow_eNorm_toReal
+      (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top hm,
       ENNReal.toReal_ofReal hp0, Measure.restrict_apply_univ, Real.volume_Ioo, sub_zero,
       ENNReal.toReal_one, div_one] at h1
     calc I ^ p ≤ (J ^ (1 / p) * H ^ (1 - 1 / p)) ^ p := ENNReal.rpow_le_rpow h1 hp0

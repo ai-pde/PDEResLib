@@ -173,8 +173,11 @@ theorem continuous_sectionLp_of_hasCompactSupport [Fact (1 ≤ p)] (hf : Continu
       rw [Prod.dist_eq, dist_self]
       exact max_lt ht' hδ
     exact (dist_eq_norm (f (t', y)) _ ▸ hδf hd).le
-  have h1 := eLpNorm_le_of_ae_bound (p := p) hb
-  rw [eLpNorm_restrict_eq_of_support_subset hsupp, Measure.restrict_apply_univ] at h1
+  have hm : AEStronglyMeasurable (fun y => f (t', y) - f (t, y)) ν :=
+    ((memLp_prodMk_left_of_hasCompactSupport (p := p) hf hfc t').sub
+      (memLp_prodMk_left_of_hasCompactSupport (p := p) hf hfc t)).aestronglyMeasurable
+  have h1 := eLpNorm_le_of_ae_bound (p := p) hm.restrict hb
+  rw [eLpNorm_restrict_eq_of_support_subset hm hsupp, Measure.restrict_apply_univ] at h1
   have hlt : (ν K) ^ p.toReal⁻¹ * ENNReal.ofReal (ε / M) ≠ ∞ :=
     ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity) hK) ENNReal.ofReal_ne_top
   refine (ENNReal.toReal_mono hlt h1).trans_lt ?_
@@ -191,20 +194,19 @@ variable [MeasurableSpace T] {μ : Measure T} [SFinite ν]
 theorem memLp_prod_iff_lintegral_lintegral (hp0 : p ≠ 0) (hp : p ≠ ∞) {f : T × Y → E}
     (hf : AEStronglyMeasurable f (μ.prod ν)) :
     MemLp f p (μ.prod ν) ↔ ∫⁻ t, ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν ∂μ < ∞ := by
-  rw [← lintegral_prod _ (hf.enorm.pow_const _), ← eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top
-    hp0 hp]
-  exact ⟨fun h => h.2, fun h => ⟨hf, h⟩⟩
+  rw [memLp_iff, ← lintegral_prod _ (hf.eNorm.pow_const _)]
+  exact eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hf
 
 /-- Almost every section of a function in `Lᵖ(μ × ν)` is in `Lᵖ(ν)`, `p < ∞`. -/
 theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
     ∀ᵐ t ∂μ, MemLp (fun y => f (t, y)) p ν := by
   by_cases hp0 : p = 0
   · subst hp0
-    filter_upwards [hf.1.prodMk_left] with t ht using memLp_zero_iff_aestronglyMeasurable.2 ht
-  have hint := (memLp_prod_iff_lintegral_lintegral hp0 hp hf.1).1 hf
-  filter_upwards [hf.1.prodMk_left,
-    ae_lt_top' (hf.1.enorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt
-  exact ⟨ht, (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp).2 hlt⟩
+    filter_upwards [hf.aestronglyMeasurable.prodMk_left] with t ht using memLp_zero_iff_aestronglyMeasurable.2 ht
+  have hint := (memLp_prod_iff_lintegral_lintegral hp0 hp hf.aestronglyMeasurable).1 hf
+  filter_upwards [hf.aestronglyMeasurable.prodMk_left,
+    ae_lt_top' (hf.aestronglyMeasurable.enorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt
+  exact (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp ht).2 hlt
 
 /-- If `p ≠ ∞` and `f` belongs to $L^{p}$ with respect to `μ.prod ν`, then for almost every `t`
 with respect to `μ`, `sectionLp p ν f t` agrees with the map `fun y => f (t, y)` almost everywhere
@@ -216,20 +218,6 @@ theorem sectionLp_ae_eq (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.
   exact ht.coeFn_toLp
 
 variable [Fact (1 ≤ p)]
-
-/-- Norm identity (Tonelli): `‖t ↦ [f (t, ·)]‖_{Lᵖ(μ; Lᵖ(ν))} = ‖f‖_{Lᵖ(μ × ν)}`. -/
-theorem eLpNorm_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
-    eLpNorm (sectionLp p ν f) p μ = eLpNorm f p (μ.prod ν) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
-  have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
-    lintegral_prod _ (hf.1.enorm.pow_const _)]
-  congr 1
-  refine lintegral_congr_ae ?_
-  filter_upwards [ae_memLp_prodMk_left hp hf] with t ht
-  rw [sectionLp_of_memLp ht, Lp.enorm_def, eLpNorm_congr_ae ht.coeFn_toLp,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, ← ENNReal.rpow_mul, one_div, inv_mul_cancel₀ hpr,
-    ENNReal.rpow_one]
 
 variable [IsSeparable ν] [SeparableSpace E]
 
@@ -252,17 +240,20 @@ theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : S
       (fun t => ((∫⁻ y, ‖f (t, y) - hx.mk x y‖ₑ ^ p.toReal ∂ν) ^ (1 / p.toReal)).toReal)
       fun _ => ‖x‖ := by
     ext t
+    have hm₀ : AEStronglyMeasurable (fun y => f (t, y)) ν :=
+      (hf.comp_measurable measurable_prodMk_left).aestronglyMeasurable
     by_cases ht : t ∈ S
     · have hmem : MemLp (fun y => f (t, y)) p ν :=
-        ⟨(hf.comp_measurable measurable_prodMk_left).aestronglyMeasurable,
-          (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp).2 ht⟩
+        (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).2 ht
+      have hm' : AEStronglyMeasurable (fun y => f (t, y) - hx.mk x y) ν :=
+        hm₀.sub hx.stronglyMeasurable_mk.aestronglyMeasurable
       rw [piecewise_eq_of_mem _ _ _ ht, sectionLp_of_memLp hmem, Lp.dist_def,
-        ← eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]
+        ← eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm']
       refine congrArg ENNReal.toReal (eLpNorm_congr_ae ?_)
       filter_upwards [hmem.coeFn_toLp, hx.ae_eq_mk] with y h1 h2
       simp [h1, h2]
     · have hmem : ¬MemLp (fun y => f (t, y)) p ν := fun h =>
-        ht ((eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp).1 h.2)
+        ht ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).1 h.eLpNorm_lt_top)
       rw [piecewise_eq_of_notMem _ _ _ ht, sectionLp_of_not_memLp hmem, dist_zero_left]
   rw [heq]
   exact Measurable.piecewise (measurableSet_lt hm measurable_const)
@@ -276,10 +267,26 @@ theorem aestronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E}
   filter_upwards [Measure.ae_ae_of_ae_prod hf.ae_eq_mk] with t ht
   exact (sectionLp_congr ht).symm
 
+/-- Norm identity (Tonelli): `‖t ↦ [f (t, ·)]‖_{Lᵖ(μ; Lᵖ(ν))} = ‖f‖_{Lᵖ(μ × ν)}`. -/
+theorem eLpNorm_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
+    eLpNorm (sectionLp p ν f) p μ = eLpNorm f p (μ.prod ν) := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
+  have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
+  have hm := hf.aestronglyMeasurable
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (aestronglyMeasurable_sectionLp hp hm),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm, lintegral_prod _ (hm.eNorm.pow_const _)]
+  congr 1
+  refine lintegral_congr_ae ?_
+  filter_upwards [ae_memLp_prodMk_left hp hf] with t ht
+  rw [sectionLp_of_memLp ht, Lp.eNorm_def, eLpNorm_congr_ae ht.coeFn_toLp,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp ht.aestronglyMeasurable, ← ENNReal.rpow_mul, one_div, inv_mul_cancel₀ hpr,
+    ENNReal.rpow_one]
+
 /-- The sections of a function in `Lᵖ(μ × ν)` form an element of `Lᵖ(μ; Lᵖ(ν))`. -/
 theorem memLp_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
-    MemLp (sectionLp p ν f) p μ :=
-  ⟨aestronglyMeasurable_sectionLp hp hf.1, by rw [eLpNorm_sectionLp hp hf]; exact hf.2⟩
+    MemLp (sectionLp p ν f) p μ := by
+  rw [memLp_iff, eLpNorm_sectionLp hp hf]
+  exact hf.eLpNorm_lt_top
 
 /-! ### The isometric isomorphism -/
 
@@ -361,7 +368,7 @@ private theorem lpCurry_surjective (hp : p ≠ ∞) :
         ext t; by_cases ht : t ∈ s <;> simp [f, ht, ENNReal.zero_rpow_of_pos hpr]
       rw [this, lintegral_indicator_const hs]
       exact ENNReal.mul_lt_top (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp
-        (Lp.memLp c).2) hμs
+        (Lp.memLp c).eLpNorm_lt_top) hμs
     refine ⟨hf.toLp f, ?_⟩
     rw [Lp.simpleFunc.coe_indicatorConst]
     refine eq_of_ae_ae_eq ?_

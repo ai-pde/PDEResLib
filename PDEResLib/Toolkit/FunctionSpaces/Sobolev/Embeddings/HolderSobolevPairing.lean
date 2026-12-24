@@ -60,10 +60,11 @@ theorem abs_integral_mul_le [ENNReal.HolderConjugate p q] {f g : α → ℝ} (hf
   simp_rw [ofReal_norm_eq_enorm] at h1
   rw [Real.norm_eq_abs] at h1
   refine h1.trans ?_
-  rw [← eLpNorm_one_eq_lintegral_enorm, ← ENNReal.toReal_mul]
-  refine ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) ?_
-  have h := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hg.1 hf.1
-  exact h
+  have hm : AEStronglyMeasurable (fun x => f x * g x) μ :=
+    hf.aestronglyMeasurable.mul hg.aestronglyMeasurable
+  rw [← eLpNorm_one_eq_lintegral_eNorm hm, ← ENNReal.toReal_mul]
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top)
+    (eLpNorm_smul_le_mul_eLpNorm hf.aestronglyMeasurable hg.aestronglyMeasurable)
 
 end Holder
 

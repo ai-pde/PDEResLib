@@ -154,8 +154,7 @@ theorem flux_maxwellian_eq_zero {γ : ℝ} (hγ : -1 < γ) (hθ : 0 < θ) (ρ ρ
         kernel_apply_self, zero_add, kernelLin_apply]
     rw [maxwellian_gradient_eq hθ.ne', maxwellian_gradient_eq hθ.ne', kernel_smul_right,
       kernel_smul_right, hk, smul_smul, smul_smul, sub_eq_zero]
-    congr 1
-    ring
+    exact congrArg (fun a : ℝ => a • kernel γ (v - w) (w - u)) (by ring)
   simp only [hzero, integral_zero]
 
 /-- **Maxwellians are Landau equilibria**: for `γ > −1` and `θ > 0`,

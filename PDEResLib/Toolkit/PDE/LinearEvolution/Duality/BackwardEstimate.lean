@@ -114,7 +114,7 @@ theorem memLp_gardingForm_flip {h : ℝ → V} (hc : Continuous h) :
   obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc.continuousOn (s := Icc 0 P.T))
   have hflip : AEStronglyMeasurable (fun t => (P.gardingForm t).flip) P.μ :=
     (ContinuousLinearMap.flipₗᵢ ℝ W V ℝ).continuous.comp_aestronglyMeasurable
-      P.memLp_gardingForm.1
+      P.memLp_gardingForm.aestronglyMeasurable
   refine MemLp.of_le_mul (F := W →L[ℝ] V →L[ℝ] ℝ) P.memLp_gardingForm (c := S)
     (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : V →L[ℝ] W →L[ℝ] ℝ) (v : V) => L v)
       (continuous_fst.clm_apply continuous_snd) hflip hc.aestronglyMeasurable) ?_
@@ -303,8 +303,8 @@ theorem backward_energy_le {κ Cr : ℝ} (hκ : 0 < κ) (hCr : 0 ≤ Cr) (r : V 
   -- `⟪u, G⟫ = ∫ w q(h)`
   have hqu : Integrable (fun t => q t (u t)) P.μ :=
     (hq.norm.integrable_mul (Lp.memLp u).norm).mono'
-      ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hq.1
-        (Lp.memLp u).1) (Eventually.of_forall fun t => (q t).le_opNorm (u t))
+      ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hq.aestronglyMeasurable
+        (Lp.memLp u).aestronglyMeasurable) (Eventually.of_forall fun t => (q t).le_opNorm (u t))
   have hqu' : (fun t => q t (u t)) =ᵐ[P.μ] fun t => w t * q t (h t) := by
     filter_upwards [hu] with t ht
     rw [ht, map_smul, smul_eq_mul]

@@ -184,8 +184,8 @@ theorem ae_norm_sq_sub_le_euler (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : �
       hg_def
   have hg : IntegrableOn g (Ioc 0 T) := h₁.2.1.sub h₂.2.1
   have hwm : AEStronglyMeasurable w (volume.restrict (Ioc 0 T)) :=
-    (continuous_subtype_val.comp_aestronglyMeasurable h₁.1.1).sub
-      (continuous_subtype_val.comp_aestronglyMeasurable h₂.1.1)
+    (continuous_subtype_val.comp_aestronglyMeasurable h₁.1.aestronglyMeasurable).sub
+      (continuous_subtype_val.comp_aestronglyMeasurable h₂.1.aestronglyMeasurable)
   have hprim : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       VectorField.inclusion (t := s - 1) (by linarith) (w t)
         = VectorField.inclusion (by linarith) (0 : VectorField d s) - ∫ τ in (0 : ℝ)..t, g τ := by

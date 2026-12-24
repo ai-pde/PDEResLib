@@ -798,7 +798,6 @@ theorem sigma_zero (B' : Background) (Q : CollisionOperator) (s : ℝ) (X : Vel 
 end FMAux
 
 
-set_option maxHeartbeats 400000 in
 /-- **BCGJVY (C.13) with `N = 0`.** Pointwise in `X`,
 `‖R_{α,β}(X, ·)‖_σ ≲ ‖D^{<|α|+|β|} f(X, ·)‖_σ`. Proof in the paper: the expansion of `R_{α,β}` used
 for (C.12) writes it as a finite combination of `D_{α',β'}Φᵢ` with coefficients
@@ -828,8 +827,9 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
   refine ⟨(Fintype.card ι : ℝ) * (Fintype.card ι * (Cψ * Cc)), fun B' hB' s hs f hf X => ?_⟩
   have hfS : Sm f := hf.1
   by_cases hn : n = 0
-  · have hα : α = 0 := MI_eq_zero (by omega)
-    have hβ : β = 0 := MI_eq_zero (by omega)
+  · have hab : α.abs = 0 ∧ β.abs = 0 := Nat.add_eq_zero_iff.1 (hn_def.symm.trans hn)
+    have hα : α = 0 := MI_eq_zero hab.1
+    have hβ : β = 0 := MI_eq_zero hab.2
     subst hα hβ
     simp only [Dab_zero, sub_self, sigma_zero]
     exact zero_le
@@ -868,32 +868,32 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
     intro l hl
     have h := length_partsNR l
     have h2 : (partsNR l).length ≤ 2 ^ n :=
-      (Nat.le_of_lt_succ (by omega)).trans (Nat.pow_le_pow_right (by norm_num) hl)
+      (Nat.le.intro h).trans (Nat.pow_le_pow_right (by norm_num) hl)
     have h3 : ((partsNR l).length : ℝ) ≤ 2 ^ n := by exact_mod_cast h2
     calc ((partsNR l).length : ℝ) ^ 2 ≤ (2 ^ n) ^ 2 := by gcongr
       _ = 4 ^ n := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
   -- the lower-order sums
   have hrest : ∀ (i : Fin 5) (l : List (Fin 3)), l.length ≤ n →
       ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
-        B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-          B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis i s) X W) ^ 2) *
+        B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X W *
+          B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).2) 0 (B'.basis i s) X W) ^ 2) *
         ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3)) ≤
           ENNReal.ofReal (4 ^ n * (Cg * Kχ ^ 2 * Mμ)) * Sσ := by
     intro i l hl
     have h := coef_sigma_le B' Q s X (Finset.univ : Finset (Fin (partsNR l).length))
-      (fun j => B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X)
-      (fun j => B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis i s) X)
-      (fun j => hgS (cnt (partsNR l)[j.1].1)) (fun j => hgc (cnt (partsNR l)[j.1].1))
-      (fun j => hΦc i (cnt (partsNR l)[j.1].2) 0) (fun j V => by
+      (fun j => B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X)
+      (fun j => B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).2) 0 (B'.basis i s) X)
+      (fun j => hgS (cnt ((partsNR l)[j.1]'j.2).1)) (fun j => hgc (cnt ((partsNR l)[j.1]'j.2).1))
+      (fun j => hΦc i (cnt ((partsNR l)[j.1]'j.2).2) 0) (fun j V => by
         have hc := cnt_le_of_parts (List.getElem_mem j.2)
-        have hmem : (cnt (partsNR l)[j.1].2, (0 : MI)) ∈ miPairs n := by
+        have hmem : (cnt ((partsNR l)[j.1]'j.2).2, (0 : MI)) ∈ miPairs n := by
           refine mem_miPairs.2 ?_
-          show (cnt (partsNR l)[j.1].2).abs + MI.abs 0 ≤ n
+          show (cnt ((partsNR l)[j.1]'j.2).2).abs + MI.abs 0 ≤ n
           rw [miabs_zero]; omega
-        exact hχ i (cnt (partsNR l)[j.1].2, 0) hmem V) hCg0.le hCg hMμ
+        exact hχ i (cnt ((partsNR l)[j.1]'j.2).2, 0) hmem V) hCg0.le hCg hMμ
     refine h.trans ?_
     have hsum : ∑ j : Fin (partsNR l).length,
-        B'.sigmaNormSq Q s X (B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X) ≤
+        B'.sigmaNormSq Q s X (B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X) ≤
           ((partsNR l).length : ℝ≥0∞) * Sσ := by
       calc _ ≤ ∑ _j : Fin (partsNR l).length, Sσ := Finset.sum_le_sum fun j _ => by
             obtain ⟨-, -, h3⟩ := partsNR_spec l _ (List.getElem_mem j.2)
@@ -901,7 +901,7 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
         _ = _ := by simp
     calc ENNReal.ofReal ((Finset.univ : Finset (Fin (partsNR l).length)).card *
           (Cg * Kχ ^ 2 * Mμ)) * ∑ j : Fin (partsNR l).length,
-            B'.sigmaNormSq Q s X (B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X)
+            B'.sigmaNormSq Q s X (B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X)
         ≤ ENNReal.ofReal ((partsNR l).length * (Cg * Kχ ^ 2 * Mμ)) *
             (((partsNR l).length : ℝ≥0∞) * Sσ) := by
           rw [Finset.card_univ, Fintype.card_fin]; gcongr
@@ -916,32 +916,30 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
     exact (coef_sigma_single B' Q s X _ _ (hgS a) (hgc a) (hΦc i b 0) (hχ i (b, 0) hb)
       hCg0.le hCg hMμ).trans (by gcongr; exact hS1 a ha)
   -- the expansion as one finite combination
-  set r : Fin 5 → ℝ := fun i => ∫ W, ∑ j : Fin N,
-      B'.Dab Wt s (cnt (partsNR (lX α))[j.1].1) 0 f X W *
-        B'.Dab Wt s (cnt (partsNR (lX α))[j.1].2) 0 (B'.basis i s) X W with hr
-  set c2 : Fin 5 × Fin N → ℝ := fun q =>
-      (∫ W, B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].1) 0 f X W * B'.basis q.1 s X W) +
-        ∫ W, ∑ j : Fin (partsNR (partsNR (lX α))[q.2.1].1).length,
-          B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].1) 0 f X W *
-            B'.Dab Wt s (cnt (partsNR (partsNR (lX α))[q.2.1].1)[j.1].2) 0
-              (B'.basis q.1 s) X W with hc2
-  set c3 : Fin 5 ⊕ Fin 5 → ℝ := fun t => if β = 0 then 0 else Sum.elim
+  let r : Fin 5 → ℝ := fun i => ∫ W, ∑ j : Fin N,
+      B'.Dab Wt s (cnt ((partsNR (lX α))[j.1]'j.2).1) 0 f X W *
+        B'.Dab Wt s (cnt ((partsNR (lX α))[j.1]'j.2).2) 0 (B'.basis i s) X W
+  let c2 : Fin 5 × Fin N → ℝ := fun q =>
+      (∫ W, B'.Dab Wt s (cnt ((partsNR (lX α))[q.2.1]'q.2.2).1) 0 f X W * B'.basis q.1 s X W) +
+        ∫ W, ∑ j : Fin (partsNR ((partsNR (lX α))[q.2.1]'q.2.2).1).length,
+          B'.Dab Wt s (cnt ((partsNR ((partsNR (lX α))[q.2.1]'q.2.2).1)[j.1]'j.2).1) 0 f X W *
+            B'.Dab Wt s (cnt ((partsNR ((partsNR (lX α))[q.2.1]'q.2.2).1)[j.1]'j.2).2) 0
+              (B'.basis q.1 s) X W
+  let c3 : Fin 5 ⊕ Fin 5 → ℝ := fun t => if β = 0 then 0 else Sum.elim
       (fun i => ∫ W, B'.Dab Wt s α 0 f X W * B'.basis i s X W)
-      (fun i => -∫ W, B'.Dab Wt s α β f X W * B'.basis i s X W) t with hc3
-  set ψ3 : Fin 5 ⊕ Fin 5 → Vel 3 → ℝ := Sum.elim
-      (fun i => B'.Dab Wt s 0 β (B'.basis i s) X) (fun i => B'.basis i s X) with hψ3
-  set cc : ι → ℝ := Sum.elim r (Sum.elim c2 c3) with hcc
-  set ψψ : ι → Vel 3 → ℝ := Sum.elim (fun i => B'.Dab Wt s 0 β (B'.basis i s) X)
-    (Sum.elim (fun q => B'.Dab Wt s (cnt (partsNR (lX α))[q.2.1].2) β (B'.basis q.1 s) X) ψ3)
-    with hψψ
+      (fun i => -∫ W, B'.Dab Wt s α β f X W * B'.basis i s X W) t
+  let ψ3 : Fin 5 ⊕ Fin 5 → Vel 3 → ℝ := Sum.elim
+      (fun i => B'.Dab Wt s 0 β (B'.basis i s) X) (fun i => B'.basis i s X)
+  let cc : ι → ℝ := Sum.elim r (Sum.elim c2 c3)
+  let ψψ : ι → Vel 3 → ℝ := Sum.elim (fun i => B'.Dab Wt s 0 β (B'.basis i s) X)
+    (Sum.elim (fun q => B'.Dab Wt s (cnt ((partsNR (lX α))[q.2.1]'q.2.2).2) β (B'.basis q.1 s) X) ψ3)
   have hR : (fun V => B'.Dab Wt s α β (B'.projMacro s f) X V -
       B'.projMacro s (B'.Dab Wt s α β f) X V) = fun V => ∑ t, cc t * ψψ t V := by
     funext V
     rw [comm_expand B' Wt hs hf α β X V, Fintype.sum_sum_type, Fintype.sum_sum_type,
       Fintype.sum_sum_type]
-    simp only [hcc, hψψ, hψ3, Sum.elim_inl, Sum.elim_inr, hc3]
-    congr 1
-    congr 1
+    simp only [cc, ψψ, ψ3, Sum.elim_inl, Sum.elim_inr, c3]
+    refine congrArg₂ (· + ·) rfl (congrArg₂ (· + ·) rfl ?_)
     by_cases hβ : β = 0
     · subst hβ
       simp [Dab_zero]
@@ -965,10 +963,10 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
     · exact hCψ B' hB' s hs X i (0, β) h0β
     · have hc := cnt_le_of_parts (List.getElem_mem q.2.2)
       rw [length_lX] at hc
-      have hmem : (cnt (partsNR (lX α))[q.2.1].2, β) ∈ miPairs n := mem_miPairs.2 (by
-        show (cnt (partsNR (lX α))[q.2.1].2).abs + β.abs ≤ n
+      have hmem : (cnt ((partsNR (lX α))[q.2.1]'q.2.2).2, β) ∈ miPairs n := mem_miPairs.2 (by
+        show (cnt ((partsNR (lX α))[q.2.1]'q.2.2).2).abs + β.abs ≤ n
         omega)
-      exact hCψ B' hB' s hs X q.1 (cnt (partsNR (lX α))[q.2.1].2, β) hmem
+      exact hCψ B' hB' s hs X q.1 (cnt ((partsNR (lX α))[q.2.1]'q.2.2).2, β) hmem
     · exact hCψ B' hB' s hs X i (0, β) h0β
     · have h := hCψ B' hB' s hs X i (0, 0) (mem_miPairs.2 (by simp [miabs_zero]))
       simp only [Dab_zero] at h
@@ -976,16 +974,20 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
   -- coefficient bounds
   have hcb : ∀ t, ENNReal.ofReal (cc t ^ 2) * ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3)) ≤
       ENNReal.ofReal Cc * Sσ := by
+    have h4n : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
+    have hCc4 : Cc / 4 = 4 ^ n * (Cg * Kχ ^ 2 * Mμ) := by simp only [Cc]; ring
     have hCc1 : 4 ^ n * (Cg * Kχ ^ 2 * Mμ) ≤ Cc := by
-      simp only [Cc]; nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 4) n]
+      simp only [Cc]
+      exact mul_le_mul_of_nonneg_right
+        (le_mul_of_one_le_left (zero_le_one.trans h4n) (by norm_num)) hCgK
     have hCc2 : Cg * Kχ ^ 2 * Mμ ≤ Cc := by
       simp only [Cc]
-      nlinarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 4) (n := n)]
+      exact le_mul_of_one_le_left hCgK (one_le_mul_of_one_le_of_one_le (by norm_num) h4n)
     rintro (i | q | t)
     · exact (hrest i (lX α) hlα).trans (by gcongr)
     · obtain ⟨-, -, h3⟩ := partsNR_spec (lX α) _ (List.getElem_mem q.2.2)
       rw [length_lX] at h3
-      set l := (partsNR (lX α))[q.2.1].1
+      set l := ((partsNR (lX α))[q.2.1]'q.2.2).1
       have hl : l.length ≤ n := by omega
       have e1 := hfirst q.1 (cnt l) 0 (by rw [miabs_cnt]; omega)
         (mem_miPairs.2 (by simp [miabs_zero]))
@@ -993,14 +995,14 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
       have e2 := hrest q.1 l hl
       have e3 := ofReal_sq_add_le
         (∫ W, B'.Dab Wt s (cnt l) 0 f X W * B'.basis q.1 s X W)
-        (∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-          B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis q.1 s) X W)
+        (∫ W, ∑ j : Fin (partsNR l).length, B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X W *
+          B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).2) 0 (B'.basis q.1 s) X W)
       calc ENNReal.ofReal (cc (Sum.inr (Sum.inl q)) ^ 2) *
             ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3))
           ≤ (2 * ENNReal.ofReal ((∫ W, B'.Dab Wt s (cnt l) 0 f X W * B'.basis q.1 s X W) ^ 2) +
               2 * ENNReal.ofReal ((∫ W, ∑ j : Fin (partsNR l).length,
-                B'.Dab Wt s (cnt (partsNR l)[j.1].1) 0 f X W *
-                  B'.Dab Wt s (cnt (partsNR l)[j.1].2) 0 (B'.basis q.1 s) X W) ^ 2)) *
+                B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).1) 0 f X W *
+                  B'.Dab Wt s (cnt ((partsNR l)[j.1]'j.2).2) 0 (B'.basis q.1 s) X W) ^ 2)) *
               ENNReal.ofReal (B'.Cs s X ^ (Q.γ + 3)) := by gcongr; exact e3
         _ ≤ 2 * (ENNReal.ofReal (Cg * Kχ ^ 2 * Mμ) * Sσ) +
               2 * (ENNReal.ofReal (4 ^ n * (Cg * Kχ ^ 2 * Mμ)) * Sσ) := by
@@ -1008,26 +1010,26 @@ theorem SpAux.projMacro_comm_sigma (B : Background) (Q : CollisionOperator) (Wt 
             gcongr
         _ ≤ 2 * (ENNReal.ofReal (Cc / 4) * Sσ) + 2 * (ENNReal.ofReal (Cc / 4) * Sσ) := by
             gcongr
-            · simp only [Cc]; nlinarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 4) (n := n)]
-            · simp only [Cc]; nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 4) n]
+            · rw [hCc4]; exact le_mul_of_one_le_left hCgK h4n
+            · rw [hCc4]
         _ = (2 + 2) * ENNReal.ofReal (Cc / 4) * Sσ := by ring
         _ = ENNReal.ofReal Cc * Sσ := by
             rw [show (2 + 2 : ℝ≥0∞) = ENNReal.ofReal 4 by norm_num,
               ← ENNReal.ofReal_mul (by norm_num)]
             congr 2; ring
     · by_cases hβ : β = 0
-      · simp only [hcc, hc3, Sum.elim_inr, if_pos hβ]
+      · simp only [cc, c3, Sum.elim_inr, if_pos hβ]
         simp
       have hβ1 : 1 ≤ β.abs := by
         by_contra h
         exact hβ (MI_eq_zero (by omega))
       have hαn : α.abs ≤ n - 1 := by omega
       rcases t with i | i
-      · simp only [hcc, hc3, Sum.elim_inr, Sum.elim_inl, if_neg hβ]
+      · simp only [cc, c3, Sum.elim_inr, Sum.elim_inl, if_neg hβ]
         have e1 := hfirst i α 0 hαn (mem_miPairs.2 (by simp [miabs_zero]))
         simp only [Dab_zero] at e1
         exact e1.trans (by gcongr)
-      · simp only [hcc, hc3, Sum.elim_inr, if_neg hβ]
+      · simp only [cc, c3, Sum.elim_inr, if_neg hβ]
         rw [neg_sq, ibp_Dab B' Wt hs hf i α β X, mul_pow, ← pow_mul, mul_comm β.abs 2,
           pow_mul, neg_one_sq, one_pow, one_mul]
         have h0β : ((0 : MI), β) ∈ miPairs n := mem_miPairs.2 (by simp [miabs_zero, n])

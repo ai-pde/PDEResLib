@@ -92,11 +92,12 @@ theorem continuous_commMat (hχ : IsRadialCutoff χ) (R0 s : ℝ) :
     ((contDiff_modSound P hχ R0 s).continuous_fderiv (by simp)).clm_apply continuous_const
   refine continuous_matOf fun i j => ?_
   refine Continuous.add (continuous_if_const _ (fun _ => hd) fun _ => continuous_const) ?_
-  unfold cplEnt
+  change Continuous (fun X => cplEnt
+    (fun a => fderiv ℝ (modSound P χ R0 s) X (e3 a)) i j)
   by_cases hi : (i : ℕ) < 3
-  · simp only [hi, dite_true]
+  · simp only [cplEnt, dif_pos hi]
     exact continuous_if_const _ (fun _ => hg _) fun _ => continuous_const
-  · simp only [hi, dite_false]
+  · simp only [cplEnt, dif_neg hi]
     refine continuous_if_const _ (fun _ => ?_) fun _ => continuous_const
     by_cases hj : (j : ℕ) < 3
     · simp only [hj, dite_true]; exact hg _
@@ -366,13 +367,18 @@ theorem top_principal_le (hχ : IsRadialCutoff χ) (w : Phi1Weight P χ) (hr : P
   have hEX := hE η hη R0 s hR0 hs X
   have hom0 : 0 ≤ om X := (hw.1 X).le
   have hwN := wNormSq_nonneg (V X)
-  have h1 := mul_le_mul_of_nonneg_left hd hom0
-  have h2 := mul_le_mul_of_nonneg_right hEX hwN
-  have h3 := mul_le_mul_of_nonneg_left h2 hom0
-  change om X * N X - ((2 * k : ℕ) : ℝ) * (om X * _) ≤ _
+  have h1 : om X * (N X - 2 * k * RCLike.re (wInner (commMat P χ R0 s X (V X)) (V X))) ≤
+      om X * ((-2 * lamEta P η + errFun (P.modBg χ R0) s η X - 2 * k * w.μ1 / bracket X) *
+        wNormSq (V X)) := mul_le_mul_of_nonneg_left hd hom0
+  have h3 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hEX hwN) hom0
+  change om X * N X - ((2 * k : ℕ) : ℝ) *
+      (om X * RCLike.re (wInner (commMat P χ R0 s X (V X)) (V X))) ≤
+    (-2 * lamEta P η - 2 * k * w.μ1 / bracket X +
+      a1 * (bracket X ^ (-P.r) + Rs R0 P.cx s ^ (-P.r + 1) * bracket X ^ (-1 : ℝ))) *
+        om X * wNormSq (V X)
   push_cast
-  simp only [hom] at h1 h3 ⊢
-  nlinarith [h1, h3]
+  clear_value om N
+  linarith [h1, h3]
 
 /-- If `W` is smooth, then `remSum P k W` is continuous. -/
 theorem continuous_remSum (k : ℕ) {W : R3 → St5} (hW : ContDiff ℝ ∞ W) :
@@ -507,7 +513,6 @@ theorem norm_elem_le' (i j : Fin 5) : ‖elem i j‖ ≤ 1 := by
   exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v => by
     simpa using PiLp.norm_apply_le v j
 
-set_option synthInstance.maxHeartbeats 80000 in
 /-- If `∀ a b, ContDiff ℝ ∞ (fun Y => M Y a b)`, then the norm of `iteratedFDeriv ℝ n (fun Y =>
 matOf (M Y)) X` is bounded above by `∑ a, ∑ b, ‖iteratedFDeriv ℝ n (fun Y => M Y a b) X‖`. -/
 theorem norm_iteratedFDeriv_matOf_sum_le {M : R3 → Fin 5 → Fin 5 → ℝ}
@@ -521,9 +526,10 @@ theorem norm_iteratedFDeriv_matOf_sum_le {M : R3 → Fin 5 → Fin 5 → ℝ}
   have hab : ∀ a b, ContDiff ℝ ∞ (fun Y => M Y a b • elem a b) := fun a b =>
     (h a b).smul contDiff_const
   rw [e, iteratedFDeriv_sum fun a _ => (ContDiff.sum fun b _ => hab a b).of_le (infty_ge n)]
-  rw [Finset.sum_apply]
+  rw [Finset.sum_apply (M := fun _ : R3 => R3 [×n]→L[ℝ] St5 →L[ℂ] St5) X]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
-  rw [iteratedFDeriv_sum fun b _ => (hab a b).of_le (infty_ge n), Finset.sum_apply]
+  rw [iteratedFDeriv_sum fun b _ => (hab a b).of_le (infty_ge n),
+    Finset.sum_apply (M := fun _ : R3 => R3 [×n]→L[ℝ] St5 →L[ℂ] St5) X]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => ?_)
   refine (norm_iteratedFDeriv_smul_const_le (h a b) _ n X).trans ?_
   exact mul_le_of_le_one_right (norm_nonneg _) (norm_elem_le' a b)

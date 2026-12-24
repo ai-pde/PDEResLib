@@ -79,7 +79,7 @@ theorem ae_enorm_schwartz_le_of_fourier_support_ball
     simp only [div_eq_mul_inv, one_mul]
     exact mul_comm _ _
   have hn : ENNReal.ofReal ‖f.toLp 2 volume‖ = eLpNorm f 2 volume := by
-    rw [SchwartzMap.norm_toLp, ENNReal.ofReal_toReal (f.memLp 2 volume).2.ne]
+    rw [SchwartzMap.norm_toLp, ENNReal.ofReal_toReal (f.memLp 2 volume).eLpNorm_ne_top]
   filter_upwards [hb, f.coeFn_toLp 2 (volume : Measure V)] with x hx hfx
   rw [hfx] at hx
   rw [← ofReal_norm]
@@ -103,16 +103,12 @@ theorem eLpNorm_schwartz_mul_le_of_fourier_support_ball
     exact mul_le_mul' hx le_rfl
   calc
     _ ≤ eLpNorm (C • fun x => ‖g x‖ₑ) 2 volume := by
-      apply eLpNorm_mono_enorm_ae
+      refine eLpNorm_mono_eNorm_ae (f.continuous.mul g.continuous).aestronglyMeasurable ?_
       simpa only [Pi.smul_apply, smul_eq_mul, enorm_eq_self] using he
     _ = _ := by
       change eLpNorm (fun x => C * ‖g x‖ₑ) 2 volume = _
-      have hC : C ≠ ⊤ := by
-        dsimp only [C]
-        exact ENNReal.mul_ne_top
-          (ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
-            measure_ball_lt_top.ne) ENNReal.ofReal_ne_top) (f.memLp 2 volume).2.ne
-      rw [PDEResLib.eLpNorm_const_mul_ennreal hC _ (by norm_num) (by simp), eLpNorm_enorm]
+      have hg := g.continuous.aestronglyMeasurable (μ := (volume : Measure V))
+      rw [MeasureTheory.eLpNorm_const_mul_ennreal hg.eNorm.aestronglyMeasurable, eLpNorm_eNorm _ hg]
       exact mul_assoc _ _ _
 
 /-- Interpolating the support bound with (L²) gives the (L⁶) Bernstein
@@ -125,7 +121,7 @@ theorem eLpNorm_schwartz_six_le_of_fourier_support_ball
   let v := volume (ball (0 : V) 1)
   let C := v ^ (1 / 2 : ℝ) * ENNReal.ofReal (R ^ ((Module.finrank ℝ V : ℝ) / 2))
   have htop : eLpNorm f ∞ volume ≤ C * eLpNorm f 2 volume := by
-    rw [eLpNorm_exponent_top]
+    rw [eLpNorm_exponent_top f.continuous.aestronglyMeasurable]
     exact eLpNormEssSup_le_of_ae_enorm_bound
       (ae_enorm_schwartz_le_of_fourier_support_ball f hR hsupp)
   have h := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow

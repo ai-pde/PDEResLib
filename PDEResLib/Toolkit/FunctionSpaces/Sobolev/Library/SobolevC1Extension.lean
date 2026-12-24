@@ -245,7 +245,7 @@ theorem locallyIntegrableOn_pullDeriv (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U =
       (D.continuous_jac i j).continuousOn hV.isLocallyClosed
   rw [locallyIntegrableOn_iff hV.isLocallyClosed]
   intro K hKV hK
-  exact integrable_finset_sum _ fun j _ => (hterm j).integrableOn_compact_subset hKV hK
+  exact integrable_finsetSum _ fun j _ => (hterm j).integrableOn_compact_subset hKV hK
 
 /-- The candidate weak derivative as an `L¹_loc(V)` class.
 Reference: `Sobolev.C1MeasDiffeo.pullDerivClass` (`PDE/FunctionSpaces/SobolevSpace/C1DiffeoPullback.lean`). -/
@@ -453,7 +453,7 @@ theorem isWeakMultiDerivU_pullLoc [Fact (1 ≤ p)] (hV : IsOpen V) (hVeq : D.toF
           * (D.jac i j z * φ z)) atTop
         (𝓝 (-∑ j, ∫ z in K, (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ)
           (D.toFun z) * (D.jac i j z * φ z))) :=
-      (tendsto_finset_sum _ fun j _ => hlimR j).neg
+      (tendsto_finsetSum _ fun j _ => hlimR j).neg
     have h2 : -∑ j, ∫ z in K, (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ)
         (D.toFun z) * (D.jac i j z * φ z) = -∫ z in K, D.pullDeriv u i z * φ z := by
       congr 1
@@ -493,7 +493,9 @@ theorem eLpNorm_jac_mul_le (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (u : Wk
         (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z)) p (μU d V)
       ≤ eLpNorm (M • fun z =>
         (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z)) p (μU d V) := by
-    refine eLpNorm_mono_ae ?_
+    refine eLpNorm_mono_ae
+      ((D.continuous_jac i j).aestronglyMeasurable.mul
+        (D.memLp_weakDeriv_comp hVeq u j).aestronglyMeasurable) ?_
     unfold μU
     rw [ae_restrict_iff' hV.measurableSet]
     refine ae_of_all _ fun z hz => ?_
@@ -520,7 +522,7 @@ theorem memLp_pullDeriv (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (u : WkpU 
     refine ae_of_all _ fun z hz => ?_
     simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg hM0]
     exact mul_le_mul_of_nonneg_right (hM z hz i j) (abs_nonneg _)
-  exact memLp_finset_sum _ fun j _ => hterm j
+  exact memLp_finsetSum _ fun j _ => hterm j
 
 /-- **The pullback `u ∘ Ψ ∈ W^{1,p}(V)`**, for `V = Ψ⁻¹(U)` and a Jacobian bound `|∂ᵢΨⱼ| ≤ M`
 on `V`.
@@ -629,8 +631,7 @@ theorem exists_norm_pullback_le (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) {M
           have h := eLpNorm_sum_le (μ := μU d V) (p := p) (s := Finset.univ)
             (f := fun j z => D.jac (s 0) j z *
               (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z))
-            (fun j _ => (D.continuous_jac (s 0) j).aestronglyMeasurable.mul
-              (D.memLp_weakDeriv_comp hVeq u j).aestronglyMeasurable) Fact.out
+            Fact.out
           refine le_trans (le_of_eq ?_) h
           congr 1
           funext z
@@ -878,7 +879,7 @@ theorem memLp_reflectExtFunS {p : ℝ≥0∞} (hp1 : 1 ≤ p)
   have hpre : reflect i c ⁻¹' (H' ∩ V) ⊆ V ∩ H := by
     rw [inter_comm]; exact preimage_posPart_subset hVR
   have h1 : MemLp (H.indicator F) p (μU d V) := by
-    rw [memLp_indicator_iff_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
+    rw [memLp_indicator_iff_restrict hHm.nullMeasurableSet, μU, Measure.restrict_restrict hHm, inter_comm]
     exact hF
   have h2' : MemLp (fun y => a * F (reflect i c y)) p (volume.restrict (H' ∩ V)) := by
     have h3 : MemLp F p (volume.restrict (reflect i c ⁻¹' (H' ∩ V))) :=
@@ -886,15 +887,15 @@ theorem memLp_reflectExtFunS {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     have h4 := h3.comp_measurePreserving (measurePreserving_reflect_restrict i c (H' ∩ V))
     exact h4.const_mul a
   have h2 : MemLp (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V) := by
-    rw [memLp_indicator_iff_restrict hH'm, μU, Measure.restrict_restrict hH'm]
+    rw [memLp_indicator_iff_restrict hH'm.nullMeasurableSet, μU, Measure.restrict_restrict hH'm]
     exact h2'
   refine ⟨h1.add h2, ?_⟩
   have e1 : eLpNorm (H.indicator F) p (μU d V) = eLpNorm F p (μU d (V ∩ H)) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hHm.nullMeasurableSet, μU, Measure.restrict_restrict hHm, inter_comm]
     rfl
   have e2 : eLpNorm (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V)
       ≤ ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hH'm, μU, Measure.restrict_restrict hH'm]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hH'm.nullMeasurableSet, μU, Measure.restrict_restrict hH'm]
     have e3 : (fun y => a * F (reflect i c y)) = a • (F ∘ reflect i c) := by
       funext y; simp
     have e4 := eLpNorm_const_smul a (F ∘ reflect i c) p (volume.restrict (H' ∩ V))
@@ -908,7 +909,7 @@ theorem memLp_reflectExtFunS {p : ℝ≥0∞} (hp1 : 1 ≤ p)
   calc eLpNorm (reflectExtFunS i c σ a F) p (μU d V)
       ≤ eLpNorm (H.indicator F) p (μU d V)
         + eLpNorm (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V) :=
-        eLpNorm_add_le h1.aestronglyMeasurable h2.aestronglyMeasurable hp1
+        eLpNorm_add_le hp1
     _ ≤ eLpNorm F p (μU d (V ∩ H)) + ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) :=
         add_le_add e1.le e2
     _ = (1 + ENNReal.ofReal |a|) * eLpNorm F p (μU d (V ∩ H)) := by ring
@@ -1983,7 +1984,6 @@ theorem pieceSupport_subset_image_of_tsupport_subset (c : CylinderChart Ω) {V :
 
 /-! ### The extension operator -/
 
-set_option maxHeartbeats 800000 in
 /-- **Bounded linear extension operator on a bounded `C¹` domain** (Evans §5.4, Theorem 1; the
 statement of Problem 1425 for `W^{1,∞}` and, in fact, every `1 ≤ p ≤ ∞`): for a bounded open
 `Ω ⊆ ℝⁿ` with `C¹` boundary and an open `V ⊇ closure Ω`, there are

@@ -153,9 +153,9 @@ theorem lintegral_hsMeasure (s : ℝ) (g : E → ℝ≥0∞) :
 omit [InnerProductSpace ℂ F] [CompleteSpace F] in
 /-- The `L²((1 + ‖ξ‖²)^s dξ)` norm of a function: `(∫ (1 + ‖ξ‖²)^s ‖G(ξ)‖² dξ)^{1/2}`. -/
 theorem eLpNorm_two_hsMeasure (s : ℝ) (G : E → F) :
-    eLpNorm G 2 (hsMeasure E s) =
+    eLpNormWithoutMeasurability G 2 (hsMeasure E s) =
       (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
+  rw [eLpNormWithoutMeasurability_eq_lintegral two_ne_zero ENNReal.ofNat_ne_top,
     lintegral_hsMeasure]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
 
@@ -165,11 +165,9 @@ theorem memLp_hsMeasure_iff {s : ℝ} {G : E → F} (hG : AEStronglyMeasurable G
     MemLp G 2 (hsMeasure E s) ↔
       ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 < ⊤ := by
   rw [← lintegral_hsMeasure]
-  refine ⟨fun h => ?_, fun h => ⟨hG.mono_ac (hsMeasure_absolutelyContinuous s), ?_⟩⟩
-  · simpa using (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero
-      ENNReal.ofNat_ne_top).1 h.2
-  · exact (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero ENNReal.ofNat_ne_top).2
-      (by simpa using h)
+  rw [memLp_iff]
+  simpa using eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
+    (hG.mono_ac (hsMeasure_absolutelyContinuous s))
 
 /-- `hsMeasure E s` is locally finite. -/
 instance hsMeasure.instIsLocallyFiniteMeasure (s : ℝ) :
@@ -222,8 +220,11 @@ omit [CompleteSpace F] in
 /-- The `L²` norm of `⟨ξ⟩^{-s} f` for `hsMeasure s` is the `L²` norm of `f`. -/
 theorem eLpNorm_weightInv_smul (s : ℝ) {f : E → F} (hf : AEStronglyMeasurable f volume) :
     eLpNorm (fun ξ => weightInv s ξ • f ξ) 2 (hsMeasure E s) = eLpNorm f 2 volume := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  have hm : AEStronglyMeasurable (fun ξ => weightInv s ξ • f ξ) (hsMeasure E s) :=
+    ((continuous_weightInv s).aestronglyMeasurable.smul hf).mono_ac
+      (hsMeasure_absolutelyContinuous s)
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]
   rw [lintegral_weightInv_smul s hf]
 
@@ -231,10 +232,9 @@ omit [CompleteSpace F] in
 /-- If `f` belongs to $L^2$ with respect to `volume`, then the map `fun ξ => weightInv s ξ • f ξ`
 belongs to $L^2$ with respect to `hsMeasure E s`. -/
 theorem memLp_weightInv_smul (s : ℝ) {f : E → F} (hf : MemLp f 2 volume) :
-    MemLp (fun ξ => weightInv s ξ • f ξ) 2 (hsMeasure E s) :=
-  ⟨(((continuous_weightInv s).aestronglyMeasurable.smul hf.1)).mono_ac
-      (hsMeasure_absolutelyContinuous s),
-    by rw [eLpNorm_weightInv_smul s hf.1]; exact hf.2⟩
+    MemLp (fun ξ => weightInv s ξ • f ξ) 2 (hsMeasure E s) := by
+  rw [memLp_iff, eLpNorm_weightInv_smul s hf.aestronglyMeasurable]
+  exact hf.eLpNorm_lt_top
 
 omit [CompleteSpace F] in
 /-- Conversely, `⟨ξ⟩^{s} h ∈ L²(dξ)` for `h ∈ L²(hsMeasure s)`. -/
@@ -242,10 +242,10 @@ theorem memLp_weightInv_inv_smul (s : ℝ) {h : E → F} (hh : MemLp h 2 (hsMeas
     MemLp (fun ξ => (weightInv s ξ)⁻¹ • h ξ) 2 volume := by
   have hm : AEStronglyMeasurable (fun ξ => (weightInv s ξ)⁻¹ • h ξ) volume :=
     (((continuous_weightInv s).inv₀ (weightInv_ne_zero s)).aestronglyMeasurable.smul
-      (hh.1.mono_ac (absolutelyContinuous_hsMeasure s)))
-  refine ⟨hm, ?_⟩
+      (hh.aestronglyMeasurable.mono_ac (absolutelyContinuous_hsMeasure s)))
+  rw [memLp_iff]
   rw [← eLpNorm_weightInv_smul s hm]
-  refine (eLpNorm_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)).trans_lt hh.2
+  refine (eLpNorm_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)).trans_lt hh.eLpNorm_lt_top
   simp [smul_smul, mul_inv_cancel₀ (weightInv_ne_zero s ξ)]
 
 variable (E F) in
@@ -289,7 +289,7 @@ def weightMulₗᵢ (s : ℝ) :
     rw [h1, h2, smul_smul, mul_inv_cancel₀ (weightInv_ne_zero s ξ), one_smul]
   norm_map' g := by
     simp only [LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Lp.norm_toLp]
-    rw [eLpNorm_weightInv_smul s (Lp.memLp g).1, Lp.norm_def]
+    rw [eLpNorm_weightInv_smul s (Lp.memLp g).aestronglyMeasurable, Lp.norm_def]
 
 omit [CompleteSpace F] in
 /-- `weightMulₗᵢ E F s g` agrees with the map `fun ξ => weightInv s ξ • g ξ` almost everywhere
@@ -390,7 +390,7 @@ theorem integrable_smul_fourierRep {s' : ℝ} (u : BesselPotentialSpace E F s' 2
   set ψ : 𝓢(E, ℂ) := SchwartzMap.smulLeftCLM ℂ
     (fun ξ : E => (((1 + ‖ξ‖ ^ 2) ^ (-s' / 2) : ℝ) : ℂ)) φ
   have h1 : Integrable (fun ξ => ψ ξ • weightedFourier u ξ) :=
-    memLp_one_iff_integrable.1 ((Lp.memLp _).smul (ψ.memLp 2 volume))
+    memLp_one_iff_integrable.1 ((ψ.memLp 2 volume).smul (Lp.memLp (weightedFourier u)))
   refine h1.congr ?_
   filter_upwards [coeFn_fourierRep u] with ξ hξ
   rw [hξ, smul_smul, SchwartzMap.smulLeftCLM_apply_apply hc, smul_eq_mul, weightInv, mul_comm]

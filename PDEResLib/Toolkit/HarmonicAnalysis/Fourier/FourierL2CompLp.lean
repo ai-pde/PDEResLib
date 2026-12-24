@@ -45,7 +45,7 @@ theorem _root_.ContinuousLinearMap.toTemperedDistribution_compLp_apply (L : H �
     Lp.toTemperedDistribution (L.compLp f) ψ = L (Lp.toTemperedDistribution f ψ) := by
   rw [Lp.toTemperedDistribution_apply, Lp.toTemperedDistribution_apply]
   have hi : Integrable (fun x => ψ x • f x) :=
-    (memLp_one_iff_integrable.mp ((Lp.memLp f).smul (ψ.memLp 2 volume)))
+    (memLp_one_iff_integrable.mp ((ψ.memLp 2 volume).smul (Lp.memLp f)))
   change _ = (L.restrictScalars ℝ) (∫ x, ψ x • f x)
   rw [← (L.restrictScalars ℝ).integral_comp_comm hi]
   apply integral_congr_ae

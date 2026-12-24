@@ -229,8 +229,12 @@ theorem limBg_EC (s : ℝ) (X : R3) : (limBg P).EC s X = 0 := by
 theorem limBg_EU (s : ℝ) (X : R3) : (limBg P).EU s X = 0 := by
   have hCb : DifferentiableAt ℝ (soundField P.C) X :=
     (P.contDiff_sound.differentiable (by simp)) X
-  rw [Background.EU_eq_of_vel _ hCb (P.soundField_pos X).ne' (P.euler_vel X)]
-  simp only [limBg, sub_self, smul_zero]
+  have he := (limBg P).EU_eq_of_vel (s := s) (X := X)
+    hCb (P.soundField_pos X).ne' (P.euler_vel X)
+  change (limBg P).EU s X = (soundField P.C X)⁻¹ •
+    ((3 * soundField P.C X) • gradient (soundField P.C) X -
+      (3 * soundField P.C X) • gradient (soundField P.C) X) at he
+  simpa only [sub_self, smul_zero] using he
 
 /-! ### Radially symmetric test fields -/
 

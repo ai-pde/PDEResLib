@@ -670,7 +670,7 @@ theorem boundedCollision_diagonal_ne_top (q a b p : ℝ) {E : ℝ}
     have he (v : Vel d) : ENNReal.ofReal (u v ^ 2) = ‖u v‖ₑ ^ (2 : ℕ) := by
       rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
     simp_rw [he]
-    rw [← eLpNorm_two_sq]
+    rw [← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable u)]
     exact ENNReal.pow_ne_top (Lp.eLpNorm_ne_top u)
   refine ne_top_of_le_ne_top (b := C * ENNReal.ofReal A * ∫⁻ v, ENNReal.ofReal (u v ^ 2))
     (ENNReal.mul_ne_top (ENNReal.mul_ne_top hCt ENNReal.ofReal_ne_top) hf) ?_

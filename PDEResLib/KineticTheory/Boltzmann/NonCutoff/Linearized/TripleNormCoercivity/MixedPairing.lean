@@ -122,7 +122,7 @@ theorem particleDirichletForm_toReal_eq_neg_symmetricPerturbationPairing
   simp_rw [he, integral_neg]
   rw [ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat,
     ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun _ => sq_nonneg _)
-      (hA.1.pow 2)]
+      (hA.aestronglyMeasurable.pow 2)]
   ring
 
 /-- A bound on the signed mixed pairing controls the single-particle

@@ -154,7 +154,7 @@ theorem norm_le_sum_single {m : ℕ}
         refine Finset.sum_le_sum fun r _ => ?_
         rw [norm_smul, Real.norm_eq_abs, Finset.abs_prod]
         exact mul_le_mul_of_nonneg_right
-          (Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun t _ => hcoord _ _) (abs_nonneg _)
+          (Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun t _ => hcoord _ _) (abs_nonneg _)
     _ = (∑ r : Fin m → Fin n, |M (fun t => EuclideanSpace.single (r t) 1)|) * ∏ t, ‖v t‖ := by
         rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 

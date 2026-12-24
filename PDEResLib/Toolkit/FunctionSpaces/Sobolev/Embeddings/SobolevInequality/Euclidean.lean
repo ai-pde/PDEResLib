@@ -58,24 +58,29 @@ theorem eLpNorm_le_sum_eLpNorm_apply_single {A : α → EuclideanSpace ℝ (Fin 
     (hA : AEStronglyMeasurable A ν) (hp : 1 ≤ p) :
     eLpNorm A p ν ≤ ∑ i, eLpNorm (fun x => A x fun _ => EuclideanSpace.single i 1) p ν := by
   have hm : ∀ i : Fin n, AEStronglyMeasurable
-      (fun x => ‖A x fun _ => EuclideanSpace.single i (1 : ℝ)‖) ν := fun i =>
-    ((continuous_eval_const _).comp_aestronglyMeasurable hA).norm
+      (fun x => A x fun _ => EuclideanSpace.single i (1 : ℝ)) ν := fun i =>
+    (continuous_eval_const _).comp_aestronglyMeasurable hA
   calc eLpNorm A p ν
       ≤ eLpNorm (∑ i, fun x => ‖A x fun _ => EuclideanSpace.single i (1 : ℝ)‖) p ν := by
-        refine eLpNorm_mono_real fun x => ?_
+        refine eLpNorm_mono_real hA fun x => ?_
         rw [Finset.sum_apply]
         exact norm_le_sum_norm_apply_single_fin_one (A x)
     _ ≤ ∑ i, eLpNorm (fun x => ‖A x fun _ => EuclideanSpace.single i (1 : ℝ)‖) p ν :=
-        eLpNorm_sum_le (fun i _ => hm i) hp
-    _ = _ := Finset.sum_congr rfl fun i _ => eLpNorm_norm _
+        eLpNorm_sum_le hp
+    _ = _ := Finset.sum_congr rfl fun i _ => eLpNorm_norm _ (hm i)
 
 /-- `Σᵢ ‖A eᵢ‖_{Lᵖ} ≤ n ‖A‖_{Lᵖ}` for a family `A` of `1`-multilinear maps on `ℝⁿ`. -/
 theorem sum_eLpNorm_apply_single_le (A : α → EuclideanSpace ℝ (Fin n) [×1]→L[ℝ] F) :
-    ∑ i, eLpNorm (fun x => A x fun _ => EuclideanSpace.single i 1) p ν ≤ n * eLpNorm A p ν := by
-  calc ∑ i, eLpNorm (fun x => A x fun _ => EuclideanSpace.single i 1) p ν
-      ≤ ∑ _i : Fin n, eLpNorm A p ν := Finset.sum_le_sum fun i _ => eLpNorm_mono fun x => by
-        simpa using (A x).le_opNorm fun _ => EuclideanSpace.single i (1 : ℝ)
-    _ = n * eLpNorm A p ν := by simp
+    ∑ i, eLpNormWithoutMeasurability (fun x => A x fun _ => EuclideanSpace.single i 1) p ν ≤
+      n * eLpNormWithoutMeasurability A p ν := by
+  calc ∑ i, eLpNormWithoutMeasurability (fun x => A x fun _ => EuclideanSpace.single i 1) p ν
+      ≤ ∑ _i : Fin n, eLpNormWithoutMeasurability A p ν := by
+        refine Finset.sum_le_sum fun i _ =>
+          eLpNormWithoutMeasurability_mono_eNorm_ae (ae_of_all _ fun x => ?_)
+        rw [← ofReal_norm, ← ofReal_norm]
+        exact ENNReal.ofReal_le_ofReal (by
+          simpa using (A x).le_opNorm fun _ => EuclideanSpace.single i (1 : ℝ))
+    _ = n * eLpNormWithoutMeasurability A p ν := by simp
 
 end Lp
 
@@ -92,7 +97,18 @@ theorem MemWkp.sum_eLpNorm_weakPartialDeriv_le (hu : MemWkp μ Ω p 1 u) (r : �
       n * eLpNorm (weakIteratedFDeriv μ Ω 1 u) r (μ.restrict Ω) := by
   refine le_of_eq_of_le (Finset.sum_congr rfl fun i _ => eLpNorm_congr_ae
     (hu.weakPartialDeriv_single_ae_eq le_rfl i)) ?_
-  exact sum_eLpNorm_apply_single_le _
+  have hm := (hu.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+  have hD (i : Fin n) : AEStronglyMeasurable
+      (fun x => weakIteratedFDeriv μ Ω 1 u x (fun _ => EuclideanSpace.single i 1)) (μ.restrict Ω) :=
+    (continuous_eval_const _).comp_aestronglyMeasurable hm
+  calc ∑ i, eLpNorm (fun x => weakIteratedFDeriv μ Ω 1 u x
+        (fun _ => EuclideanSpace.single i 1)) r (μ.restrict Ω)
+      = ∑ i, eLpNormWithoutMeasurability (fun x => weakIteratedFDeriv μ Ω 1 u x
+          (fun _ => EuclideanSpace.single i 1)) r (μ.restrict Ω) :=
+        Finset.sum_congr rfl fun i _ => (eLpNormWithoutMeasurability_eq (hD i)).symm
+    _ ≤ _ := by
+      rw [← eLpNormWithoutMeasurability_eq hm]
+      exact sum_eLpNorm_apply_single_le _
 
 end Weak
 

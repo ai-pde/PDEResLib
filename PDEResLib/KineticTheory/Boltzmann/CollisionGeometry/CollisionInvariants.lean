@@ -63,7 +63,6 @@ private theorem eq_of_unit_arccos_inner_eq_zero
   have hn : ‖(e : Vel d) - (σ : Vel d)‖ = 0 := by nlinarith
   exact Subtype.ext (sub_eq_zero.mp (norm_eq_zero.mp hn))
 
-set_option maxHeartbeats 600000 in
 /-- An identity holding for small positive scattering angles and small displacements
 forces the sum on every centered velocity sphere to be independent of direction. -/
 theorem center_sum_eq_of_local_collision_identity (hd : 2 ≤ d) {θ₀ : ℝ} (hθ₀ : 0 < θ₀)
@@ -100,7 +99,9 @@ theorem center_sum_eq_of_local_collision_identity (hd : 2 ≤ d) {θ₀ : ℝ} (
   have hstep : Continuous (fun w : sphere (0 : Vel d) 1 => ‖r • ((w : Vel d) - u)‖) :=
     (hsub.const_smul r).norm
   have hmove : ∀ᶠ w : sphere (0 : Vel d) 1 in 𝓝 u, ‖r • ((w : Vel d) - u)‖ < 1 :=
-    hstep.continuousAt (isOpen_Iio.mem_nhds (by simp))
+    hstep.continuousAt (isOpen_Iio.mem_nhds (by
+      change ‖r • ((u : Vel d) - (u : Vel d))‖ < (1 : ℝ)
+      simpa only [sub_self, smul_zero, norm_zero] using (zero_lt_one : (0 : ℝ) < 1)))
   filter_upwards [hangle, hmove] with w hwθ hwstep
   rcases (Real.arccos_nonneg ⟪(u : Vel d), (w : Vel d)⟫).eq_or_lt with hz | hp
   · rw [← eq_of_unit_arccos_inner_eq_zero u w hz.symm]

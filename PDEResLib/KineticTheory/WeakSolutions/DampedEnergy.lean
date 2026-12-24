@@ -188,7 +188,7 @@ theorem IsWeakSolution.ae_energy_eq_of_damping {F : ℝ → StrongDual ℝ W} {u
       (fun τ => ∫ z, c z * E.cutoff n z.2 ^ 2 * E.toL2 (u τ) z ^ 2) μ := by
     simp only [← E.inner_potentialCutoffL2 hc hm hcm n]
     exact (((ContinuousLinearMap.continuous _).inner (ContinuousLinearMap.continuous _)).comp
-      E.toL2.continuous).comp_aestronglyMeasurable hu.1
+      E.toL2.continuous).comp_aestronglyMeasurable hu.aestronglyMeasurable
   have hbb (n : ℕ) : ∀ᵐ τ ∂μ, ‖∫ z, c z * E.cutoff n z.2 ^ 2 * E.toL2 (u τ) z ^ 2‖ ≤
       K ^ 2 * ∫ z, m z.2 * E.toL2 (u τ) z ^ 2 := by
     filter_upwards [hDt] with τ hτ

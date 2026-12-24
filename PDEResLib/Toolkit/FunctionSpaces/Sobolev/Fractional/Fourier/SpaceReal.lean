@@ -113,7 +113,11 @@ theorem WkpSpace.norm_eq_of_ae_eq_comp {k : ℕ} (L : F →ₗᵢ[ℝ] G) (u : W
     have hjk := Nat.lt_succ_iff.1 j.2
     refine (ENNReal.ofReal_eq_ofReal_iff (norm_nonneg _) (norm_nonneg _)).1 ?_
     rw [ofReal_norm, ofReal_norm, WkpSpace.enorm_derivLp, WkpSpace.enorm_derivLp]
-    refine eLpNorm_congr_norm_ae ?_
+    refine eLpNorm_congr_norm_ae
+      (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+        (v.memWkp.memLp_weakIteratedFDeriv hjk).aestronglyMeasurable)
+      (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+        (u.memWkp.memLp_weakIteratedFDeriv hjk).aestronglyMeasurable) ?_
     filter_upwards [weakIteratedFDeriv_congr_ae (j := j) huv,
       u.memWkp.ae_norm_toFrobenius_weakIteratedFDeriv_linearIsometry_comp L hjk] with x h1 h2
     rw [h1, h2]

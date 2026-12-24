@@ -59,8 +59,13 @@ theorem measurable_smallDisplacementDensity (q θ₀ : ℝ) :
   have hv : Continuous (fun x : Z => ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖) := by fun_prop
   unfold smallDisplacementDensity
   apply Measurable.ite
-  · exact (measurableSet_lt measurable_const hz.norm.measurable).inter
-      ((ht measurableSet_Ioc).inter (measurableSet_le hv.measurable measurable_const))
+  · have h₁ : MeasurableSet {x : Z | 0 < ‖x.1.1 - x.1.2‖} :=
+      measurableSet_lt measurable_const hz.norm.measurable
+    have h₂ : MeasurableSet {x : Z | deviationAngle (x.1.1 - x.1.2) x.2 ∈ Ioc 0 θ₀} :=
+      ht measurableSet_Ioc
+    have h₃ : MeasurableSet {x : Z | ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖ ≤ 1} :=
+      measurableSet_le hv.measurable measurable_const
+    exact h₁.inter (h₂.inter h₃)
   · exact ENNReal.measurable_ofReal.comp (hz.norm.measurable.pow measurable_const)
   · exact measurable_const
 
@@ -432,8 +437,12 @@ theorem measurable_displacementWindowDensity (q θ₀ lo hi : ℝ) :
     Real.continuous_arccos.measurable.comp ((hz.inner hs).measurable.div hz.norm.measurable)
   have hd : Measurable (fun x : Z => ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖) := by
     fun_prop
-  exact Measurable.ite ((measurableSet_lt measurable_const hz.norm.measurable).inter
-    ((ha measurableSet_Ioc).inter (hd measurableSet_Icc)))
+  have h₁ : MeasurableSet {x : Z | 0 < ‖z x‖} :=
+    measurableSet_lt measurable_const hz.norm.measurable
+  have h₂ : MeasurableSet {x : Z | deviationAngle (z x) x.2 ∈ Ioc 0 θ₀} := ha measurableSet_Ioc
+  have h₃ : MeasurableSet {x : Z | ‖postVel x.1.1 x.1.2 x.2 - x.1.1‖ ∈ Icc lo hi} :=
+    hd measurableSet_Icc
+  exact Measurable.ite (h₁.inter (h₂.inter h₃))
     (ENNReal.measurable_ofReal.comp (hz.norm.measurable.pow measurable_const)) measurable_const
 
 /-- The pure-power model restricted to a displacement interval and an angular cap. -/

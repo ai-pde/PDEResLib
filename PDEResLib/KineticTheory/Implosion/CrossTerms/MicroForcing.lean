@@ -514,12 +514,14 @@ theorem XnSq_microForcing_le (B : Background) (Q : CollisionOperator) (Wt : Spat
         ϖ * (3 / 5 * ∑ i, FMAux.wc mf i X ^ 2)) := by
     funext X; unfold xI; rw [FMAux.topPair_eq hmf n X, FMAux.macroPair_eq]
   have hcont : Continuous (xI Wt (2 * n) η ϖ mf mf) := by
+    have htop : Continuous (fun X => ∑ i, lapIter n (FMAux.wc mf i) X ^ 2) :=
+      continuous_finsetSum Finset.univ fun i _ =>
+        (FMAux.contDiff_lapIter_wc hmf n i).continuous.pow 2
+    have hmacro : Continuous (fun X => ∑ i, FMAux.wc mf i X ^ 2) :=
+      continuous_finsetSum Finset.univ fun i _ => (FMAux.contDiff_wc hmf i).continuous.pow 2
     rw [hxe]
     exact (contDiff_bracket_rpow η).continuous.mul (((Wt.contDiff.continuous.pow _).mul
-      (continuous_const.mul (continuous_finsetSum _ fun i _ =>
-        (FMAux.contDiff_lapIter_wc hmf n i).continuous.pow 2))).add
-      (continuous_const.mul (continuous_const.mul (continuous_finsetSum _ fun i _ =>
-        (FMAux.contDiff_wc hmf i).continuous.pow 2))))
+      (continuous_const.mul htop)).add (continuous_const.mul (continuous_const.mul hmacro)))
   have hfin : B'.YkLamNormSq Q Wt s ν (2 * n + 1) η g < ⊤ :=
     ENNReal.sum_lt_top.2 fun p _ => ENNReal.mul_lt_top ENNReal.ofReal_lt_top
       (B'.YLamNormSq_lt_top_ml Q (B'.isPhaseRegular_Dab Wt hg hs p.1 p.2) hs)

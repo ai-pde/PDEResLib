@@ -141,8 +141,11 @@ theorem rf_mulXT_maj (B : Background) {η T : ℝ} {c : ℝ → Vel 3 → ℝ}
           rw [lintegral_finsetSum _ fun k _ => ((hΨm _).const_mul _).mul_const _]
           refine Finset.sum_congr rfl fun k _ => ?_
           rw [lintegral_mul_const _ ((hΨm _).const_mul _), lintegral_const_mul _ (hΨm _)]
-      _ < ⊤ := ENNReal.sum_lt_top.2 fun k _ => ENNReal.mul_lt_top
-          (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hΨi _)) (hMtop k)
+      _ < ⊤ := ENNReal.sum_lt_top.2 fun k _ => by
+        have hcoef : ENNReal.ofReal ((rfLL α).length * K (cnt ((rfLL α)[k.1]).2) ^ 2) < ⊤ :=
+          ENNReal.ofReal_lt_top
+        have hψ : (∫⁻ X, Ψ ((rfLL α)[k.1]).1.length X) < ⊤ := hΨi ((rfLL α)[k.1]).1.length
+        exact ENNReal.mul_lt_top (ENNReal.mul_lt_top hcoef hψ) (hMtop k)
   · intro σ hσ X V
     have hJV := bracket_pos V
     have hpt := rf_mulX_pt B η (hcs σ hσ) (hh σ) α β m K bb (fun a X V => hbnd a σ hσ X V) X V
@@ -201,9 +204,16 @@ theorem rf_projMicro_regular (B' : Background) {η : ℝ} {G : ℝ → PhaseFn}
     (hG : IsRegularFamily η G) :
     IsRegularFamily η (fun s => B'.projMicro s (G s)) := by
   -- joint smoothness: `P_m G = G + Σᵢ (−cᵢ) Φᵢ`
-  have hsi : ∀ i : Fin 5, SmT (fun τ Y U => -rfCoef B' G i τ Y * B'.basis i τ Y U) := fun i =>
-    ContDiff.mul ((rf_contDiff_coef B' hG i).neg.comp (contDiff_fst.prodMk contDiff_snd.fst))
-      (SymCalcT.smT_basis B' i)
+  have hsi (i : Fin 5) : SmT (fun τ Y U => -rfCoef B' G i τ Y * B'.basis i τ Y U) := by
+    have hproj : ContDiff ℝ ∞ (fun p : ℝ × (Vel 3 × Vel 3) => (p.1, p.2.1)) :=
+      contDiff_fst.prodMk contDiff_snd.fst
+    have hcoef : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 => -rfCoef B' G i p.1 p.2) :=
+      (rf_contDiff_coef B' hG i).neg
+    have hc : ContDiff ℝ ∞ ((fun p : ℝ × Vel 3 => -rfCoef B' G i p.1 p.2) ∘
+        (fun p : ℝ × (Vel 3 × Vel 3) => (p.1, p.2.1))) := hcoef.comp hproj
+    have hb : ContDiff ℝ ∞ (fun p : ℝ × (Vel 3 × Vel 3) => B'.basis i p.1 p.2.1 p.2.2) :=
+      SymCalcT.smT_basis B' i
+    exact hc.mul hb
   have e : (fun s => B'.projMicro s (G s)) = fun τ Y U =>
       G τ Y U + -rfCoef B' G 0 τ Y * B'.basis 0 τ Y U + -rfCoef B' G 1 τ Y * B'.basis 1 τ Y U +
         -rfCoef B' G 2 τ Y * B'.basis 2 τ Y U + -rfCoef B' G 3 τ Y * B'.basis 3 τ Y U +

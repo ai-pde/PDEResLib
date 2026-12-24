@@ -95,8 +95,11 @@ theorem ae_exists_density_gt_of_partition_of_lt_one (htop : Bornology.IsBounded 
       exact this ▸ (hmeas k Q hQ).compl
   have hB : μ B = 0 := by
     by_contra h0
+    have hBtop : B ⊆ top := by
+      intro x hx
+      exact hEtop hx.1
     obtain ⟨K, hKB, hK, hKpos⟩ := hBm.exists_lt_isCompact_of_ne_top
-      (htop.subset fun x hx => hEtop hx.1).measure_lt_top.ne (pos_iff_ne_zero.2 h0)
+      (htop.subset hBtop).measure_lt_top.ne (pos_iff_ne_zero.2 h0)
     have hKE : K ⊆ E := fun x hx => (hKB hx).1
     have hlim := ENNReal.Tendsto.const_mul
       ((tendsto_measure_cthickening_of_isCompact (μ := μ) hK).comp hρ) (Or.inr hc.ne_top)

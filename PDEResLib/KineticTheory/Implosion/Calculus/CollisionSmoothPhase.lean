@@ -153,7 +153,7 @@ theorem isBoundedFamily_of_param {a : P → ℝ} (ha : ContDiff ℝ ∞ a) :
   rw [e, ContinuousLinearMap.iteratedFDeriv_comp_right _ ha _ (by exact_mod_cast le_top)]
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   have h1 : ∏ _i : Fin n, ‖ContinuousLinearMap.fst ℝ P (Vel 3)‖ ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => norm_nonneg _) fun _ _ =>
+    Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun _ _ =>
       ContinuousLinearMap.norm_fst_le ℝ P (Vel 3)
   calc _ ≤ ‖iteratedFDeriv ℝ n a p‖ * 1 := by gcongr; exact le_rfl
     _ ≤ _ := by rw [mul_one]; exact hp.le
@@ -246,8 +246,8 @@ theorem weighted_sqrtM1_le (s : ℝ) (m N : ℕ) : ∃ F : Vel 3 → ℝ, Contin
     have hκ : Continuous κ := by
       refine Continuous.sqrt (Continuous.rpow_const (by fun_prop) fun X => Or.inl ?_)
       have := B.thetaS_pos s X; positivity
-    have ha : Continuous a := continuous_const.div (by fun_prop) fun X => by
-      have := B.thetaS_pos s X; positivity
+    have ha : Continuous a := continuous_const.div (continuous_const.mul hθ) fun X =>
+      mul_ne_zero (show (4 : ℝ) ≠ 0 by norm_num) (hθp X)
     have hap : ∀ X, a X ^ (m + N) ≠ 0 := fun X => by
       have := B.thetaS_pos s X; simp only [a]; positivity
     exact (((((hU.norm.add continuous_const).pow m).mul ((continuous_const.add

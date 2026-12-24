@@ -212,7 +212,7 @@ theorem norm_gradient_le_integral {O : Set E} (hO : IsOpen O) {c : E} {r : ℝ} 
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     calc |∫ y in ball x (r / 2), u y| ≤ ∫ y in ball x (r / 2), |u y| :=
           abs_integral_le_integral_abs
-      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y => abs_nonneg _) hsub.eventuallyLE
+      _ ≤ I := setIntegral_mono_set hint (ae_of_all _ fun y => abs_nonneg _) (Filter.Eventually.of_forall hsub)
   refine (norm_gradient_le_sup hO hr2 hB2 hu hharm hM).trans (le_of_eq ?_)
   rw [div_pow]
   field_simp
@@ -242,7 +242,7 @@ theorem le_of_mean_value_of_ball_subset {u : E → ℝ} {c x : E} {R ρ : ℝ} (
   have hα : 0 < α := measureReal_ball_pos 0 one_pos
   have hmono : ∫ y in ball x ρ, u y ≤ ∫ y in ball c R, u y :=
     setIntegral_mono_set hint (ae_restrict_of_forall_mem isOpen_ball.measurableSet hu0)
-      hsub.eventuallyLE
+      (Filter.Eventually.of_forall hsub)
   rw [hx, hc, setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul, measureReal_ball_eq_mul x hρ,
     measureReal_ball_eq_mul c hR]
   calc (ρ ^ finrank ℝ E * α)⁻¹ * ∫ y in ball x ρ, u y

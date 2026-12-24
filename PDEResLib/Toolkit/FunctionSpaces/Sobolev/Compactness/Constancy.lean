@@ -98,7 +98,13 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
     · filter_upwards [hev] with j hj
       exact ((contDiffOn_normed_convolution (φ j) hloc).continuousOn.mono
         (subset_union_right.trans hj.1)).integrableOn_compact hK₀c
-    · simpa [eLpNorm_one_eq_lintegral_enorm] using hL1
+    · refine hL1.congr' ?_
+      filter_upwards [hev] with j hj
+      have hm : AEStronglyMeasurable (ψ j - f) (μ.restrict K₀) :=
+        (((contDiffOn_normed_convolution (φ j) hloc).continuousOn.mono
+          (subset_union_right.trans hj.1)).aestronglyMeasurable hK₀m).sub
+          (hfi.mono_set hK₀Ω).aestronglyMeasurable
+      exact eLpNorm_one_eq_lintegral_eNorm hm
   have hc : Tendsto (fun j => ψ j x₀) atTop (𝓝 C) := by
     rw [show C = (μ.real K₀)⁻¹ • ∫ x in K₀, f x ∂μ from setAverage_eq μ f K₀]
     refine (hint.const_smul (μ.real K₀)⁻¹).congr' ?_
@@ -106,8 +112,6 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
     rw [setIntegral_congr_fun hK₀m fun x hx => hj.2 x (Or.inr hx), setIntegral_const, smul_smul,
       inv_mul_cancel₀ hreal, one_smul]
   -- hence `f = C` a.e. on `K`
-  have hfK : AEStronglyMeasurable f (μ.restrict K) :=
-    (hfi.mono_set hKΩ).aestronglyMeasurable
   have hbound : ∀ᶠ j in atTop, eLpNorm (f - fun _ => C) 1 (μ.restrict K) ≤
       eLpNorm (ψ j - f) 1 (μ.restrict K') + ‖ψ j x₀ - C‖ₑ * μ K := by
     filter_upwards [hev] with j hj
@@ -115,9 +119,7 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
       filter_upwards [ae_restrict_mem hK.measurableSet] with x hx
       simp [hj.2 x (Or.inl hx)]
     rw [eLpNorm_congr_ae hae]
-    refine (eLpNorm_add_le ?_ aestronglyMeasurable_const le_rfl).trans (add_le_add ?_ ?_)
-    · exact (((contDiffOn_normed_convolution (φ j) hloc).continuousOn.mono
-        (subset_union_left.trans hj.1)).aestronglyMeasurable hK.measurableSet).sub hfK |>.neg
+    refine (eLpNorm_add_le (μ := μ.restrict K) le_rfl).trans (add_le_add ?_ ?_)
     · rw [eLpNorm_neg]
       exact eLpNorm_mono_measure _ (Measure.restrict_mono subset_union_left le_rfl)
     · rw [eLpNorm_const' _ one_ne_zero ENNReal.one_ne_top, Measure.restrict_apply_univ]
@@ -129,7 +131,7 @@ theorem exists_ae_eq_const_of_hasWeakFDeriv_zero_of_convex (hΩc : Convex ℝ (�
   rw [sub_self, enorm_zero, zero_mul, add_zero] at hlim
   have h0 : eLpNorm (f - fun _ => C) 1 (μ.restrict K) = 0 :=
     le_antisymm (ge_of_tendsto hlim hbound) bot_le
-  rw [eLpNorm_eq_zero_iff (hfK.sub aestronglyMeasurable_const) one_ne_zero] at h0
+  rw [eLpNorm_eq_zero_iff one_ne_zero] at h0
   filter_upwards [h0] with x hx
   simpa [sub_eq_zero] using hx
 

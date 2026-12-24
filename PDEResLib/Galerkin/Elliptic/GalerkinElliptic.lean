@@ -35,15 +35,30 @@ private theorem galerkin_step {a : V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (ha
     (K : Submodule ℝ V) [FiniteDimensional ℝ K] (ℓ : StrongDual ℝ V) :
     ∃ u ∈ K, ∀ v ∈ K, a u v = ℓ v := by
   let Φ : K →ₗ[ℝ] Module.Dual ℝ K := a.toLinearMap₁₂.compl₁₂ K.subtype K.subtype
+  have hΦ (u v : K) : Φ u v = a u v := rfl
+  clear_value Φ
   have hinj : Function.Injective Φ := by
-    refine (injective_iff_map_eq_zero Φ).2 fun u hu => ?_
+    apply (injective_iff_map_eq_zero Φ).2
+    intro u hu
     have h := ha.coercive u
-    rw [show a u u = 0 from LinearMap.congr_fun hu u] at h
+    have hzero : Φ u u = 0 := LinearMap.congr_fun hu u
+    rw [hΦ] at hzero
+    rw [hzero] at h
     by_contra hne
-    nlinarith [ha.α_pos, pow_pos (norm_pos_iff.2 (Subtype.coe_ne_coe.2 hne)) 2]
-  obtain ⟨u, hu⟩ := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-    Subspace.dual_finrank_eq.symm).1 hinj ((ℓ : V →ₗ[ℝ] ℝ) ∘ₗ K.subtype)
-  exact ⟨u, u.2, fun v hv => LinearMap.congr_fun hu ⟨v, hv⟩⟩
+    exact (not_le_of_gt (mul_pos ha.α_pos
+      (pow_pos (norm_pos_iff.2 (Subtype.coe_ne_coe.2 hne)) 2))) h
+  letI : FiniteDimensional ℝ (Module.Dual ℝ K) :=
+    Subspace.instModuleDualFiniteDimensional
+  have hdim : Module.finrank ℝ K = Module.finrank ℝ (Module.Dual ℝ K) :=
+    (Subspace.dual_finrank_eq (K := ℝ) (V := K)).symm
+  have hsurj : Function.Surjective Φ :=
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := Φ) hdim).1 hinj
+  obtain ⟨u, hu⟩ := hsurj ((ℓ : V →ₗ[ℝ] ℝ) ∘ₗ K.subtype)
+  have hform : ∀ v : K, a u v = ℓ v := fun v =>
+    (hΦ u v).symm.trans (LinearMap.congr_fun hu v)
+  refine ⟨(u : V), u.property, ?_⟩
+  intro v hv
+  exact hform ⟨v, hv⟩
 
 /-- **Existence and uniqueness for elliptic problems, by the Galerkin method.** -/
 theorem exists_unique_elliptic {a : V →L[ℝ] V →L[ℝ] ℝ} {M α : ℝ} (ha : EllipticForm a M α)

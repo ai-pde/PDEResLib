@@ -164,7 +164,8 @@ theorem tendsto_setLIntegral_of_tendsto_Lp {v : ℕ → Lp ℂ 2 (volume : Measu
       filter_upwards [hu k, Lp.coeFn_sub (v k) w] with x h1 h2
       rw [h1, h2, Pi.sub_apply]
     calc ∫⁻ x in s, ‖u k x - w x‖ₑ = eLpNorm (fun x => u k x - w x) 1 (volume.restrict s) :=
-          eLpNorm_one_eq_lintegral_enorm.symm
+          (eLpNorm_one_eq_lintegral_eNorm
+            ((Lp.aestronglyMeasurable (v k - w)).congr hae.symm).restrict).symm
       _ ≤ eLpNorm (fun x => u k x - w x) 2 (volume.restrict s) *
             volume.restrict s Set.univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal) :=
           eLpNorm_le_eLpNorm_mul_rpow_measure_univ (by norm_num)
@@ -220,7 +221,7 @@ theorem seminorm_riesz_le (hn : 0 < n) (j : Fin n) :
     by_cases hxS : x ∈ S k
     · simpa [hgkdef, Set.indicator_of_mem hxS] using hx
     · simpa [hgkdef, Set.indicator_of_notMem hxS] using hM0
-  have hgk_mem : ∀ k, MemLp (gk k) 2 volume := fun k => (Lp.memLp g).indicator (hSm k)
+  have hgk_mem : ∀ k, MemLp (gk k) 2 volume := fun k => (Lp.memLp g).indicator (hSm k).nullMeasurableSet
   set gL : ℕ → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
     fun k => (hgk_mem k).toLp (gk k)
   have hgL_sub : ∀ k, ‖gL k - g‖ ≤ ε k := fun k => by

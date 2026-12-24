@@ -549,12 +549,12 @@ theorem compact_perturbation {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
   obtain ⟨ϖ1, hϖ1, hco3⟩ := hco2 k hk
   obtain ⟨ϖ0, hϖ0, hE⟩ := exists_mul_integral_closedBall_norm_sq_le P w η hk1 hRη hCη.le
     (δ := lamEta P η / 4) (by positivity)
-  set ϖ := max ϖ1 ϖ0
+  let ϖ := max ϖ1 ϖ0
   have hϖ : 0 < ϖ := lt_of_lt_of_le hϖ1 (le_max_left _ _)
   obtain ⟨hLs, hLE⟩ := hco3 ϖ (le_max_left _ _)
   obtain ⟨N, g, h, M, hM, hgh, hIBP, hEhr⟩ := hE ϖ (le_max_right _ _)
-  set p1 := w.par η 1 one_pos
-  set K0 : XC p1 0 →L[ℂ] XC p1 (2 * k + 6) := finRankOp M g h
+  let p1 := w.par η 1 one_pos
+  let K0 : XC p1 0 →L[ℂ] XC p1 (2 * k + 6) := finRankOp M g h
   have hB0 : ∀ W : R3 → St5, 0 ≤ ∫ X in Metric.closedBall 0 Rη, ‖W X‖ ^ 2 :=
     fun W => integral_nonneg fun X => sq_nonneg _
   have hK : ∀ W : radialTest, RCLike.re ⟪kOnX P w hϖ k K0 (ofRad W),
@@ -564,7 +564,7 @@ theorem compact_perturbation {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
     have e1 : kOnX P w hϖ k K0 (ofRad W) = ∑ i,
         ((M : ℂ) * xInner w.field η ϖ (2 * k) (h i : R3 → St5) W) •
           (ofRad (h i) : XC (w.par η ϖ hϖ) (2 * k)) := by
-      simp only [kOnX, Phi1Weight.incl, ContinuousLinearMap.comp_apply, incl_ofRad]
+      simp only [K0, kOnX, Phi1Weight.incl, ContinuousLinearMap.comp_apply, incl_ofRad]
       rw [finRankOp_apply, map_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [map_smul, incl_ofRad, inner_ofRad]
@@ -582,10 +582,10 @@ theorem compact_perturbation {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
     fun R0 s hR01 hR0 hs W => ?_, fun W => ?_⟩
   · have h1 := hLs R0 s hR01 hR0 hs W hW
     have hN : 0 ≤ xNormSq w.field η ϖ (2 * k) W := (xInner_self_eq (w.par η ϖ hϖ) (2 * k) W).2
-    nlinarith
+    linarith only [h1, mul_nonneg hlam.le hN]
   · -- (a)
     intro f
-    rw [finRankOp_apply]
+    simp only [K0, finRankOp_apply]
     refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
     exact Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨h i, (hgh i).2.2, rfl⟩)
   · -- (b)
@@ -595,7 +595,7 @@ theorem compact_perturbation {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
       (w.incl P p1 (w.par η ϖ hϖ) rfl rfl (n := 2 * k + 6) (m := 2 * k) (by omega) le_rfl)
   · -- reality
     intro f hf
-    rw [finRankOp_apply]
+    simp only [K0, finRankOp_apply]
     refine Submodule.sum_mem _ fun i _ => ?_
     have him := inner_ofRad_im_eq_zero (g i) (hgh i).1 hf
     have hre : (M : ℂ) * ⟪(ofRad (g i) : XC p1 0), f⟫_ℂ =
@@ -611,7 +611,7 @@ theorem compact_perturbation {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
     change RCLike.re (xInner w.field η ϖ (2 * k) (LEs P χ R0 s W) W) -
       M * ∑ i, ‖xInner w.field η ϖ (2 * k) (h i : R3 → St5) W‖ ^ 2 ≤
       -lamEta P η * xNormSq w.field η ϖ (2 * k) W
-    nlinarith
+    linarith only [h1, h2]
   · -- (d) for `L_E`
     rw [inner_sub_left, map_sub, hK, inner_ofRad, norm_ofRad_sq]
     have h1 := hLE W W.2
@@ -619,7 +619,7 @@ theorem compact_perturbation {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Ph
     change RCLike.re (xInner w.field η ϖ (2 * k) (LE P W) W) -
       M * ∑ i, ‖xInner w.field η ϖ (2 * k) (h i : R3 → St5) W‖ ^ 2 ≤
       -lamEta P η * xNormSq w.field η ϖ (2 * k) W
-    nlinarith
+    linarith only [h1, h2]
 
 end LinearStability
 

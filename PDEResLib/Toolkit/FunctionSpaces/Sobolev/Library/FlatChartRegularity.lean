@@ -1691,14 +1691,13 @@ theorem eLpNorm_transferClass_le (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂)
   calc eLpNorm (U₁.indicator f) p (μU d U₂)
       ≤ eLpNorm (U₁.indicator f) p volume := eLpNorm_mono_measure _ Measure.restrict_le_self
     _ = eLpNorm f p (μU d U₁) := by
-        rw [eLpNorm_indicator_eq_eLpNorm_restrict hU₁.measurableSet]; rfl
+        rw [eLpNorm_indicator_eq_eLpNorm_restrict hU₁.measurableSet.nullMeasurableSet]; rfl
 
 /-- Reference: `Sobolev.memLp_transferClass` (`PDE/FunctionSpaces/SobolevSpace/ChartTransfer.lean`). -/
 theorem memLp_transferClass (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂)
     {f : (Fin d → ℝ) →ₘ[μU d U₁] ℝ} (hf : MemLp f p (μU d U₁)) :
     MemLp ((transferClass hU₁ hU₂ hf : (Fin d → ℝ) →ₘ[μU d U₂] ℝ) : (Fin d → ℝ) → ℝ) p
       (μU d U₂) := by
-  refine ⟨(transferClass hU₁ hU₂ hf : (Fin d → ℝ) →ₘ[μU d U₂] ℝ).aestronglyMeasurable, ?_⟩
   exact (eLpNorm_transferClass_le hU₁ hU₂ hf).trans_lt hf.eLpNorm_lt_top
 
 variable (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂) (hW : IsOpen W) (hUW : U₁ ∩ W = U₂ ∩ W)
@@ -2454,7 +2453,7 @@ theorem memLp_cont_mul_of_memLp (hU : IsOpen U) (hUb : IsBounded U) {a : (Fin d 
     (ha : Continuous a) {w : (Fin d → ℝ) → ℝ} (hw : MemLp w 2 (μU d U)) :
     MemLp (fun x => a x * w x) 2 (μU d U) := by
   obtain ⟨K, -, hK⟩ := exists_ae_bound_of_continuous_muU hU hUb ha
-  refine MemLp.mono' (hw.norm.const_mul K) (ha.aestronglyMeasurable.mul hw.1) ?_
+  refine MemLp.mono' (hw.norm.const_mul K) (ha.aestronglyMeasurable.mul hw.aestronglyMeasurable) ?_
   filter_upwards [hK] with x hx
   simp only [Real.norm_eq_abs, abs_mul] at hx ⊢
   exact mul_le_mul_of_nonneg_right hx (abs_nonneg _)
@@ -2616,16 +2615,15 @@ Reference: `Sobolev.norm_integral_mul_le_eLpNorm_mul` (`PDE/FunctionSpaces/Sobol
 theorem norm_integral_mul_le_eLpNorm_mul {U : Set (Fin d → ℝ)} {f g : (Fin d → ℝ) → ℝ}
     (hf : MemLp f 2 (μU d U)) (hg : MemLp g 2 (μU d U)) :
     ‖∫ x, f x * g x ∂(μU d U)‖ ≤ (eLpNorm f 2 (μU d U) * eLpNorm g 2 (μU d U)).toReal := by
+  have hm : AEStronglyMeasurable (fun x => f x * g x) (μU d U) :=
+    hf.aestronglyMeasurable.mul hg.aestronglyMeasurable
   have hH : eLpNorm (fun x => f x * g x) 1 (μU d U)
-      ≤ eLpNorm f 2 (μU d U) * eLpNorm g 2 (μU d U) := by
-    have h := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hg.1 hf.1
-    have e : (f • g) = fun x => f x * g x := by funext x; rfl
-    rw [e] at h
-    exact h
+      ≤ eLpNorm f 2 (μU d U) * eLpNorm g 2 (μU d U) :=
+    eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1)
+      hf.aestronglyMeasurable hg.aestronglyMeasurable
   calc ‖∫ x, f x * g x ∂(μU d U)‖ ≤ ∫ x, ‖f x * g x‖ ∂(μU d U) := norm_integral_le_integral_norm _
     _ = (eLpNorm (fun x => f x * g x) 1 (μU d U)).toReal := by
-        rw [integral_norm_eq_lintegral_enorm (f := fun x => f x * g x) (hf.1.mul hg.1),
-          eLpNorm_one_eq_lintegral_enorm]
+        rw [integral_norm_eq_lintegral_enorm hm, eLpNorm_one_eq_lintegral_eNorm hm]
     _ ≤ (eLpNorm f 2 (μU d U) * eLpNorm g 2 (μU d U)).toReal :=
         ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) hH
 

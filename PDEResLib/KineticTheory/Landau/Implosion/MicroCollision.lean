@@ -135,7 +135,7 @@ theorem projMicro_rescale (B : Background) (s : ℝ) (g : PhaseFn) (X : Vel 3) :
     rw [mul_comm, ← mul_assoc, Real.mul_self_sqrt (by positivity), inv_pow,
       inv_mul_cancel₀ (by positivity)]
   unfold Background.projMicro Background.projMacro refProjMicro refProjMacro
-  congr 1
+  refine congrArg (fun t : ℝ => g X (U + C • W) - t) ?_
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [hpair, basis_eq_refBasis B, hV]
   calc √(C⁻¹ ^ 3) * C ^ 3 * (∫ w, g X (U + C • w) * refBasis i w) *

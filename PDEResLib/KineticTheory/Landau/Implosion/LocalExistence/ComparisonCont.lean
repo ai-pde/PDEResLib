@@ -234,8 +234,7 @@ theorem cmp_Dab_sq_le (B : Background) (Wt : SpatialWeight) {ν : ℝ} (hν : 0 
   have h2 : (B'.YkNormSq Wt s 1 6 (etaBar B.r) (B'.Dab Wt s α β G)).toReal ≤ K := by
     have := ENNReal.toReal_mono hfin h1
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hK0] at this
-    exact this.trans (by nlinarith [ENNReal.toReal_nonneg (a := B'.YkNormSq Wt s ν kL
-      (etaBar B.r) G)])
+    exact this.trans ((mul_le_mul_of_nonneg_left hY1 hK0).trans_eq (mul_one K))
   have hc3 : 0 ≤ C6 * B'.Cs s X ^ 3 := by have := B'.Cs_pos s X; positivity
   calc B'.Dab Wt s α β G X V ^ 2 ≤ C6 * B'.Cs s X ^ 3 *
         (B'.YkNormSq Wt s 1 6 (etaBar B.r) (B'.Dab Wt s α β G)).toReal :=

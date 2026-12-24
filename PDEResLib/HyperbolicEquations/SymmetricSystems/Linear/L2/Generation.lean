@@ -96,23 +96,32 @@ theorem isClosable_preOp : S.preOp.IsClosable := by
   rw [hx0, inner_zero_left] at h
   rw [← inner_conj_symm, h, map_zero]
 
+private theorem re_inner_le_of_mem_graph_closure {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] (A : E →ₗ.[ℂ] E) {ω : ℝ}
+    (hA : ∀ g : A.domain, RCLike.re ⟪A g, (g : E)⟫_ℂ ≤ ω * ‖(g : E)‖ ^ 2)
+    (hcA : A.IsClosable) (g : A.closure.domain) :
+    RCLike.re ⟪A.closure g, (g : E)⟫_ℂ ≤ ω * ‖(g : E)‖ ^ 2 := by
+  have hp : ((g : E), A.closure g) ∈ A.graph.topologicalClosure := by
+    rw [hcA.graph_closure_eq_closure_graph]
+    exact A.closure.mem_graph g
+  let lhs (p : E × E) := RCLike.re ⟪p.2, p.1⟫_ℂ
+  let rhs (p : E × E) := ω * ‖p.1‖ ^ 2
+  have hl : Continuous lhs := RCLike.continuous_re.comp (continuous_snd.inner continuous_fst)
+  have hr : Continuous rhs := continuous_const.mul (continuous_fst.norm.pow 2)
+  have hc : IsClosed {p | lhs p ≤ rhs p} := isClosed_le hl hr
+  have hg : (A.graph : Set (E × E)) ⊆ {p | lhs p ≤ rhs p} := by
+    intro q hq
+    obtain ⟨g, h₁, h₂⟩ := (LinearPMap.mem_graph_iff _).mp hq
+    change RCLike.re ⟪q.2, q.1⟫_ℂ ≤ ω * ‖q.1‖ ^ 2
+    rw [← h₁, ← h₂]
+    exact hA g
+  exact closure_minimal hg hc (by simpa only [SetLike.mem_coe, ← Submodule.topologicalClosure_coe]
+    using hp)
+
 /-- The closure of `L` is dissipative with rate `rate n C`. -/
 theorem re_inner_closure_le {C : ℝ} (hS : S.Regular C) (f : S.preOp.closure.domain) :
     RCLike.re (inner ℂ (S.preOp.closure f) (f : L2 n m)) ≤ rate n C * ‖(f : L2 n m)‖ ^ 2 := by
-  have hmem : ((f : L2 n m), S.preOp.closure f) ∈ S.preOp.graph.topologicalClosure := by
-    rw [S.isClosable_preOp.graph_closure_eq_closure_graph]
-    exact S.preOp.closure.mem_graph f
-  have hsub : (S.preOp.graph.topologicalClosure : Set (L2 n m × L2 n m)) ⊆
-      {p | RCLike.re ⟪p.2, p.1⟫_ℂ ≤ rate n C * ‖p.1‖ ^ 2} := by
-    rw [Submodule.topologicalClosure_coe]
-    refine closure_minimal (fun p hp => ?_) (isClosed_le ?_ ?_)
-    · obtain ⟨g, h1, h2⟩ := (LinearPMap.mem_graph_iff _).mp hp
-      show RCLike.re ⟪p.2, p.1⟫_ℂ ≤ rate n C * ‖p.1‖ ^ 2
-      rw [← h1, ← h2]
-      exact S.re_inner_preOp_le hS g
-    · exact RCLike.continuous_re.comp (continuous_snd.inner continuous_fst)
-    · exact continuous_const.mul (continuous_fst.norm.pow 2)
-  exact hsub hmem
+  exact re_inner_le_of_mem_graph_closure S.preOp (S.re_inner_preOp_le hS) S.isClosable_preOp f
 
 /-- A closed operator `A` with `d ‖x‖ ≤ ‖c x - A x‖` (`d > 0`) has `c - A` of closed range. -/
 theorem isClosed_range_sub_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

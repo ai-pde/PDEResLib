@@ -324,7 +324,6 @@ theorem hasFDerivAt_taylorRem (ha : ContDiff ℝ ∞ a) (X Y : R3) :
 theorem contDiff_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) : ContDiff ℝ ∞ (taylorRem a X) :=
   (ha.sub contDiff_const).sub ((fderiv ℝ a X).contDiff.comp (contDiff_id.sub contDiff_const))
 
-set_option synthInstance.maxHeartbeats 80000 in
 /-- If `a` is smooth, then the norm of `iteratedFDeriv ℝ i (taylorRem a X) X` equals `if 2 ≤ i
 then ‖iteratedFDeriv ℝ i a X‖ else 0`. -/
 theorem norm_iteratedFDeriv_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) (i : ℕ) :
@@ -339,8 +338,9 @@ theorem norm_iteratedFDeriv_taylorRem (ha : ContDiff ℝ ∞ a) (X : R3) (i : �
   · rw [← norm_iteratedFDeriv_fderiv, hD,
       fun_iteratedFDeriv_sub_apply ((ha.fderiv_right (m := ∞) le_rfl).contDiffAt.of_le
         (infty_ge _)) contDiff_const.contDiffAt,
-      iteratedFDeriv_const_of_ne (by omega), Pi.zero_apply, sub_zero, norm_iteratedFDeriv_fderiv,
-      if_pos (by omega)]
+      iteratedFDeriv_const_of_ne (by omega)]
+    simp only [Pi.zero_apply, sub_zero]
+    rw [norm_iteratedFDeriv_fderiv, if_pos (by omega)]
 
 /-- **Leibniz rule with the first-order commutator** (the Cartesian form of Lemma B.1):
 `Δᵏ⁺¹(aV) − aΔᵏ⁺¹V − 2(k+1) Σ_m ∂_m a ∂_mΔᵏV` only involves `∇ⁱa` with `i ≥ 2`. -/

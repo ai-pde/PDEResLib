@@ -110,9 +110,12 @@ theorem homogeneousSobolevENorm_trace_sq_le {V : WithLp 2 (E × ℝ) → ℝ} (h
     ENNReal.ofReal (2 * Real.pi) * homogeneousSobolevENorm (1 / 2)
         (hV0.ofReal.toLp (fun x => (V (WithLp.toLp 2 (x, 0)) : ℂ)) : 𝓢'(E, ℂ)) ^ 2 ≤
       ∫⁻ p in upperHalfSpace E, ‖fderiv ℝ V p‖ₑ ^ 2 := by
-  set u := hV0.ofReal.toLp (fun x => (V (WithLp.toLp 2 (x, 0)) : ℂ))
-  have hu : (u : E → ℂ) =ᵐ[volume] fun x => (V (WithLp.toLp 2 (x, 0)) : ℂ) :=
-    hV0.ofReal.coeFn_toLp
+  let f (x : E) : ℂ := V (WithLp.toLp 2 (x, 0))
+  have hf : MemLp f 2 (volume : Measure E) := hV0.ofReal
+  let u := hf.toLp f
+  have hu : (u : E → ℂ) =ᵐ[volume] f := hf.coeFn_toLp
+  change ENNReal.ofReal (2 * Real.pi) * homogeneousSobolevENorm (1 / 2)
+    (u : 𝓢'(E, ℂ)) ^ 2 ≤ ∫⁻ p in upperHalfSpace E, ‖fderiv ℝ V p‖ₑ ^ 2
   have hui : Integrable (u : E → ℂ) := (integrable_slice hV.continuous hVc 0).congr hu.symm
   have hFou : ((𝓕 u : Lp ℂ 2 (volume : Measure E)) : E → ℂ) =ᵐ[volume]
       fun ξ => partialFourier V ξ 0 :=

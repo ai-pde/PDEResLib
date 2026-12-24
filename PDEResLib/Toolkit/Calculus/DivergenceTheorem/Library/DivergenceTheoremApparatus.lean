@@ -2757,11 +2757,12 @@ lemma fderiv_slice {f : (EN m) → ℝ} (hf : ContDiff ℝ 1 f) (s : ℝ)
   have hf' : HasFDerivAt (fun z' => f (ι z'))
       (fderiv ℝ (fun z' => f (ι z')) z) (z + (0 : ℝ) • w') := by
     simpa using ((hsliceC.differentiable one_ne_zero) z).hasFDerivAt
-  have hL := hf'.comp_hasDerivAt 0 (hasDerivAt_line z w' 0)
+  have hL := hf'.comp_hasDerivAt (f := fun t : ℝ => z + t • w') 0 (hasDerivAt_line z w' 0)
   -- right side as the line derivative of `f` along the moved line
   have hg' : HasFDerivAt f (fderiv ℝ f (ι z)) (ι z + (0 : ℝ) • WithLp.toLp 2 (w', 0)) := by
     simpa using ((hf.differentiable one_ne_zero) (ι z)).hasFDerivAt
-  have hR := hg'.comp_hasDerivAt 0 (hasDerivAt_line (ι z) (WithLp.toLp 2 (w', 0)) 0)
+  have hR := hg'.comp_hasDerivAt (f := fun t : ℝ => ι z + t • (WithLp.toLp 2 (w', 0) : EN m)) 0
+    (hasDerivAt_line (ι z) (WithLp.toLp 2 (w', 0)) 0)
   have hR' : HasDerivAt (fun t : ℝ => f (ι (z + t • w')))
       (fderiv ℝ f (ι z) (WithLp.toLp 2 (w', 0))) 0 := by
     refine HasDerivAt.congr_of_eventuallyEq hR (Eventually.of_forall fun t => ?_)
@@ -2868,7 +2869,7 @@ theorem fderiv_shear_horizontal {g : (EM m) → ℝ} (hg : ContDiff ℝ 1 g)
       (fderiv ℝ (shear g u) p v) 0 := by
     have hf' : HasFDerivAt (shear g u) (fderiv ℝ (shear g u) p) (p + (0 : ℝ) • v) := by
       simpa using (((contDiff_shear hg hu).differentiable one_ne_zero) p).hasFDerivAt
-    have h := hf'.comp_hasDerivAt 0 (hasDerivAt_line p v 0)
+    have h := hf'.comp_hasDerivAt (f := fun t : ℝ => p + t • v) 0 (hasDerivAt_line p v 0)
     exact h
   -- the same curve written through the graph coordinates
   have hcurve : ∀ t : ℝ, shear g u (p + t • v)
@@ -2882,8 +2883,10 @@ theorem fderiv_shear_horizontal {g : (EM m) → ℝ} (hg : ContDiff ℝ 1 g)
   have hγ2 : HasDerivAt (fun t : ℝ => g (horiz p + t • w') + vert p)
       (fderiv ℝ g (horiz p) w') 0 := by
     have hgd : HasFDerivAt g (fderiv ℝ g (horiz p)) (horiz p + (0 : ℝ) • w') := by
-      simpa using ((hg.differentiable one_ne_zero) (horiz p)).hasFDerivAt
-    simpa using (hgd.comp_hasDerivAt 0 (hasDerivAt_line (horiz p) w' 0)).add_const (vert p)
+      rw [zero_smul, add_zero]
+      exact ((hg.differentiable one_ne_zero) (horiz p)).hasFDerivAt
+    simpa using (hgd.comp_hasDerivAt (f := fun t : ℝ => horiz p + t • w') 0
+      (hasDerivAt_line (horiz p) w' 0)).add_const (vert p)
   have hγ1 : HasDerivAt (fun t : ℝ => horiz p + t • w') w' 0 := hasDerivAt_line _ _ 0
   have hpair := hγ1.prodMk hγ2
   have htoLp : HasDerivAt
@@ -2893,7 +2896,8 @@ theorem fderiv_shear_horizontal {g : (EM m) → ℝ} (hg : ContDiff ℝ 1 g)
         ((WithLp.prodContinuousLinearEquiv 2 ℝ (EM m) ℝ).symm : ((EM m) × ℝ) →L[ℝ] (EN m))
         ((horiz p + (0 : ℝ) • w', g (horiz p + (0 : ℝ) • w') + vert p) : (EM m) × ℝ) :=
       (WithLp.prodContinuousLinearEquiv 2 ℝ (EM m) ℝ).symm.hasFDerivAt
-    exact hP.comp_hasDerivAt 0 hpair
+    exact hP.comp_hasDerivAt
+      (f := fun t : ℝ => ((horiz p + t • w', g (horiz p + t • w') + vert p) : (EM m) × ℝ)) 0 hpair
   have hu' : HasFDerivAt u
       (fderiv ℝ u (WithLp.toLp 2 (horiz p, g (horiz p) + vert p)))
       (WithLp.toLp 2 (horiz p + (0 : ℝ) • w', g (horiz p + (0 : ℝ) • w') + vert p) : (EN m)) := by
@@ -3826,7 +3830,7 @@ lemma integrableOn_frontier_inner (hm : 0 < m) (hΩ : IsOpen Ω)
         isClosed_frontier.measurableSet
   have hsum : IntegrableOn (fun x => ∑ k, ψ k x * f x * ⟪ν x, w⟫)
       (frontier Ω) μHE[m] :=
-    integrable_finset_sum (Finset.univ : Finset (Fin (N + 1))) fun k _ => hpieces k
+    integrable_finsetSum (Finset.univ : Finset (Fin (N + 1))) fun k _ => hpieces k
   refine IntegrableOn.congr_fun hsum (fun x hx => ?_) isClosed_frontier.measurableSet
   have h1 : (∑ k, ψ k x) = 1 := hψsum (frontier_subset_closure hx)
   calc (∑ k, ψ k x * f x * ⟪ν x, w⟫)
@@ -4021,7 +4025,7 @@ theorem divergence_compact_support (hm : 0 < m) (hΩ : IsOpen Ω)
     rw [← Finset.sum_mul, h1, one_mul]
   -- LHS splits
   have hL : ∫ x in Ω, fderiv ℝ u x w = ∑ k, ∫ x in Ω, fderiv ℝ (v k) x w := by
-    rw [← integral_finset_sum]
+    rw [← integral_finsetSum]
     · refine setIntegral_congr_fun hΩ.measurableSet fun x hx => ?_
       have hloc : u =ᶠ[𝓝 x] fun y => ∑ k, v k y := by
         filter_upwards [hΩ.mem_nhds hx] with y hy
@@ -4038,7 +4042,7 @@ theorem divergence_compact_support (hm : 0 < m) (hΩ : IsOpen Ω)
   -- RHS splits
   have hR : ∫ x in frontier Ω, u x * ⟪ν x, w⟫ ∂μHE[m]
       = ∑ k, ∫ x in frontier Ω, v k x * ⟪ν x, w⟫ ∂μHE[m] := by
-    rw [← integral_finset_sum]
+    rw [← integral_finsetSum]
     · refine setIntegral_congr_fun isClosed_frontier.measurableSet fun x hx => ?_
       rw [husum x (frontier_subset_closure hx), Finset.sum_mul]
     · intro k _
@@ -4177,11 +4181,11 @@ theorem divergence_theorem_vector_field (hm : 0 < m) (hΩ : IsOpen Ω)
         refine setIntegral_congr_fun hΩ.measurableSet fun x _ => ?_
         exact Finset.sum_congr rfl fun i _ => (hDcomp i x).symm
     _ = ∑ i, ∫ x in Ω, fderiv ℝ (fun y => ⟪G y, b i⟫) x (b i) :=
-        integral_finset_sum _ fun i _ => hintΩ i
+        integral_finsetSum _ fun i _ => hintΩ i
     _ = ∑ i, ∫ x in frontier Ω, ⟪G x, b i⟫ * ⟪ν x, b i⟫ ∂μHE[m] :=
         Finset.sum_congr rfl fun i _ => hscalar i
     _ = ∫ x in frontier Ω, (∑ i, ⟪G x, b i⟫ * ⟪ν x, b i⟫) ∂μHE[m] :=
-        (integral_finset_sum _ fun i _ => hintFr i).symm
+        (integral_finsetSum _ fun i _ => hintFr i).symm
     _ = ∫ x in frontier Ω, ⟪F x, ν x⟫ ∂μHE[m] := by
         refine setIntegral_congr_fun isClosed_frontier.measurableSet
           fun x hx => ?_
@@ -4256,7 +4260,7 @@ lemma continuousOn_div {O : Set (EN m)} (hO : IsOpen O) {F : EN m → EN m}
     (hF : ContDiffOn ℝ 1 F O) : ContinuousOn (div F) O := by
   have hDF : ContinuousOn (fderiv ℝ F) O :=
     hF.continuousOn_fderiv_of_isOpen hO le_rfl
-  refine continuousOn_finset_sum _ fun i _ => ?_
+  refine continuousOn_finsetSum _ fun i _ => ?_
   exact (hDF.clm_apply continuousOn_const).inner continuousOn_const
 
 /-- [tbnode: ref:24f2cace8a76debcc2d88b29] **Product rule for the divergence**: at a point where `u` and `F`

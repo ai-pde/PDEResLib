@@ -170,11 +170,11 @@ theorem le_mul_exp_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : MemLp u 
     hW.le_add_two_mul_integral_of_subgradient hT hΦ hN hNC hsub' hτ
   -- integrability
   have hz : MemLp (fun s => N (u s)) 2 P.μ := MemLp.of_le_mul hu
-    (hN.comp_aestronglyMeasurable hu.1) (Eventually.of_forall fun s => hNC (u s))
+    (hN.comp_aestronglyMeasurable hu.aestronglyMeasurable) (Eventually.of_forall fun s => hNC (u s))
   have hwz : IntegrableOn (fun s => P.viscousDeriv κ r F u s (N (u s))) (Ioo 0 P.T) :=
     ((P.memLp_viscousDeriv hF hu hM).norm.integrable_mul hz.norm).mono'
       ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
-        (P.memLp_viscousDeriv hF hu hM).1 hz.1)
+        (P.memLp_viscousDeriv hF hu hM).aestronglyMeasurable hz.aestronglyMeasurable)
       (Eventually.of_forall fun s => ContinuousLinearMap.le_opNorm _ _)
   have hβf : IntegrableOn (fun s => β s * f s) (Ioo 0 P.T) :=
     hβ.mul_continuousOn_of_subset hf measurableSet_Ioo isCompact_Icc Ioo_subset_Icc_self
@@ -228,7 +228,7 @@ theorem integrableOn_viscous_integrand (hu : MemLp u 2 P.μ) {h : ℝ → V}
       P.gardingForm t (P.incVW (u t)) (h t) + κ * r (u t) (h t)) (Ioo 0 P.T) := by
   have hA := P.memLp_viscousAdjointDual κ r hh
   refine ((hA.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hA.1 hu.1)
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hA.aestronglyMeasurable hu.aestronglyMeasurable)
     (Eventually.of_forall fun t => ContinuousLinearMap.le_opNorm _ _)).congr ?_
   exact Eventually.of_forall fun t => by simp only [ContinuousLinearMap.id_apply,
     viscousAdjointDual_apply]

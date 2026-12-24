@@ -285,8 +285,8 @@ theorem HasWeakLineDeriv.integral_fderiv_smul_eq_neg_of_memLp {p q : ℝ≥0∞}
     {φ : E → 𝕜} (hφ : ContDiff ℝ ∞ φ) (hφq : MemLp φ q μ)
     (hDφ : MemLp (fun x => fderiv ℝ φ x v) q μ) :
     ∫ x, fderiv ℝ φ x v • f x ∂μ = -∫ x, φ x • g x ∂μ :=
-  h.integral_fderiv_smul_eq_neg_of_integrable hφ (memLp_one_iff_integrable.1 (hf.smul hφq))
-    (memLp_one_iff_integrable.1 (hg.smul hφq)) (memLp_one_iff_integrable.1 (hf.smul hDφ))
+  h.integral_fderiv_smul_eq_neg_of_integrable hφ (memLp_one_iff_integrable.1 (hφq.smul hf))
+    (memLp_one_iff_integrable.1 (hφq.smul hg)) (memLp_one_iff_integrable.1 (hDφ.smul hf))
 
 /-- **Weak derivatives tested against Schwartz functions**: if `g` is a weak derivative of `f`
 along `v` on the whole space with `f, g ∈ Lᵖ`, `1 ≤ p`, then `∫ (∂_v φ) • f = -∫ φ • g` for every

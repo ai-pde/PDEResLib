@@ -220,7 +220,7 @@ theorem LocDecay.slice_decay {F : E × Vel d → ℝ} (hF : LocDecay F) (x : E) 
     refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
     have : (x, (0 : Vel d)) + ContinuousLinearMap.inr ℝ E (Vel d) v = (x, v) := by simp
     rw [this]
-    refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one (fun _ _ => norm_nonneg _)
+    refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _)
       fun _ _ => ?_)
     exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w => by simp
   calc ‖v‖ ^ k * _ ≤ (1 + ‖v‖) ^ k * ‖iteratedFDeriv ℝ n F (x, v)‖ := by
@@ -280,7 +280,7 @@ theorem LocPoly.comp_fst {a : E → ℝ} (ha : ContDiff ℝ ∞ a) [ProperSpace 
   rw [e, ContinuousLinearMap.iteratedFDeriv_comp_right _ ha _ (by exact_mod_cast le_top)]
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   have h1 : ∏ _i : Fin n, ‖ContinuousLinearMap.fst ℝ E (Vel d)‖ ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => norm_nonneg _) fun _ _ =>
+    Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun _ _ =>
       ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun p => by simpa using norm_fst_le p
   have h2 := hC x (by simpa using hx)
   rw [Real.norm_eq_abs, abs_norm] at h2
@@ -386,7 +386,8 @@ theorem hasFDerivAt_vconv (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * (1 + 
   have hdiff : Differentiable ℝ F := hF.1.differentiable (by simp)
   have hint : ∀ p : E × Vel d, ‖p.1‖ ≤ R →
       Integrable fun w => F (p.1, p.2 - w) * K w := fun p hp =>
-    integrable_vconv_integrand hKc hK (hFc.comp (continuous_const.prodMk continuous_id))
+    integrable_vconv_integrand hKc hK
+      (hFc.comp ((continuous_const (y := p.1)).prodMk (continuous_id (X := Vel d))))
       (fun v => hC0 p.1 v hp) p.2
   have hbound : ∀ w, ∀ p ∈ Metric.ball p₀ 1,
       ‖K w • fderiv ℝ F (p.1, p.2 - w)‖ ≤
@@ -403,8 +404,10 @@ theorem hasFDerivAt_vconv (hKc : Continuous K) (hK : ∀ z, |K z| ≤ CK * (1 + 
     rw [abs_mul, abs_norm] at h
     refine h.trans ?_
     gcongr
-  refine hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds p₀ one_pos) ?_
-    (hint p₀ (by simp [R])) ?_ (Eventually.of_forall hbound)
+  refine hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (F := fun p : E × Vel d => fun w => F (p.1, p.2 - w) * K w)
+    (F' := fun p : E × Vel d => fun w => K w • fderiv ℝ F (p.1, p.2 - w))
+    (Metric.ball_mem_nhds p₀ one_pos) ?_ (hint p₀ (by simp [R])) ?_ (Eventually.of_forall hbound)
     (integrable_one_add_norm_neg.const_mul _) ?_
   · exact Eventually.of_forall fun p => ((hFc.comp (continuous_const.prodMk
       (continuous_const.sub continuous_id))).mul hKc).aestronglyMeasurable

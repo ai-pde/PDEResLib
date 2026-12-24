@@ -644,7 +644,8 @@ theorem setIntegral_mul_laplacian_eq_zero_of_snd_eq_zero {Ω : Set 𝔼} (hΩ : 
       · refine ⟨{y : 𝔼 | y.snd < δ}, isOpen_snd_lt δ, hy, ?_⟩
         refine (contDiffOn_const (c := (0 : 𝔼))).congr fun z hz => ?_
         show cutoff δ z.snd • W z = 0
-        rw [cutoff_eq_zero hδ (le_of_lt hz.2), zero_smul]
+        have hcut : cutoff δ z.snd = 0 := cutoff_eq_zero hδ (show z.snd ≤ δ from le_of_lt hz.2)
+        rw [hcut, zero_smul]
       · exact ⟨Ω ∩ S, hOS, hy,
           ((hcc.contDiffOn.mono (subset_univ _)).smul hWc1).mono inter_subset_right⟩
     -- the divergence theorem, with vanishing boundary term
@@ -889,8 +890,10 @@ private theorem setIntegral_oddExtSnd_mul_eq {u : 𝔼 → ℝ} {x₀ : 𝔼} (h
     · rintro ⟨h1, h2⟩; exact ⟨h1, by linarith⟩
   have hcov : ∫ t in B ∩ S', F t = ∫ t in B ∩ S, F (reflectSnd t) := by
     rw [← himg]
-    exact reflectSnd.measurePreserving.setIntegral_image_emb
-      reflectSnd.toHomeomorph.measurableEmbedding F (B ∩ S)
+    have hm : MeasurePreserving (reflectSnd : 𝔼 → 𝔼) volume volume :=
+      LinearIsometryEquiv.measurePreserving (reflectSnd : 𝔼 ≃ₗᵢ[ℝ] 𝔼)
+    exact hm.setIntegral_image_emb (reflectSnd : 𝔼 ≃ₗᵢ[ℝ] 𝔼).toHomeomorph.measurableEmbedding
+      F (B ∩ S)
   have hFr : EqOn (fun t => F (reflectSnd t)) (fun t => -(u t * g (reflectSnd t))) (B ∩ S) := by
     intro t ht
     show oddExtSnd u (reflectSnd t) * g (reflectSnd t) = -(u t * g (reflectSnd t))

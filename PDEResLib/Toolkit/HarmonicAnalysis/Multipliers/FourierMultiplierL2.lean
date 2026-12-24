@@ -88,7 +88,7 @@ theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : 
 
 /-- Multiplication by a bounded symbol, as a map `L² → L²`. -/
 def mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) : Lp ℂ 2 (volume : Measure V) :=
-  ((Lp.memLp g).mul s.memLp_top).toLp
+  (s.memLp_top.mul (Lp.memLp g)).toLp
 
 /-- `(mulL2 s g : V → ℂ)` agrees with the map `fun x => s.m x * g x` almost everywhere with
 respect to `volume`. -/
@@ -173,7 +173,7 @@ theorem tendsto_multiplier {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
   set G : V → ℝ := fun ξ => ‖(𝓕 g : Lp ℂ 2 (volume : Measure V)) ξ‖ ^ 2 with hG
   have hGi : Integrable G := integrable_norm_sq_fourier g
   have hmeas : AEStronglyMeasurable (𝓕 g : Lp ℂ 2 (volume : Measure V)) volume :=
-    (Lp.memLp _).1
+    (Lp.memLp _).aestronglyMeasurable
   -- the squared distances tend to zero
   have hsq : Filter.Tendsto (fun i => ∫ ξ, ‖(s i).m ξ - s₀.m ξ‖ ^ 2 * G ξ) l (nhds 0) := by
     have h0 : (0 : ℝ) = ∫ ξ, ‖s₀.m ξ - s₀.m ξ‖ ^ 2 * G ξ := by simp

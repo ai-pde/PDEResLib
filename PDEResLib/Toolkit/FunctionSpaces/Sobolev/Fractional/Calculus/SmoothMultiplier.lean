@@ -107,18 +107,29 @@ theorem fracDiffENorm_bilin_le_of_lipschitzOnWith (Φ : G₁ →L[ℝ] G₂ →L
       calc ‖φ z.1 - φ z.2‖ ≤ ‖φ z.1‖ + ‖φ z.2‖ := norm_sub_le _ _
         _ ≤ M + M := add_le_add (hφM _ h₁) (hφM _ h₂)
         _ = ((2 * M : ℝ≥0) : ℝ) := by push_cast; ring
-  refine (eLpNorm_mono_ae_real hpt).trans ?_
-  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg Φ), ofReal_norm]
-  gcongr
-  refine (eLpNorm_add_le ?_ ?_ hp).trans (add_le_add ?_ ?_)
-  · exact ((hg.fracDiffQuot p s).norm).const_smul _
-  · exact hg.comp_snd.norm.mul (hk.comp_measurable
+  have hgm := hg.fracDiffQuot p s
+  have h₁ : AEStronglyMeasurable ((M : ℝ) • fun z => ‖fracDiffQuot p s g z‖)
+      ((μ.restrict Ω).prod (μ.restrict Ω)) := hgm.norm.const_smul _
+  have h₂ : AEStronglyMeasurable (fun z : E × E => ‖g z.2‖ * ‖k (z.1 - z.2)‖)
+      ((μ.restrict Ω).prod (μ.restrict Ω)) :=
+    hg.comp_snd.norm.mul (hk.comp_measurable
       (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
-  · rw [eLpNorm_const_smul, eLpNorm_norm, Real.enorm_eq_ofReal M.coe_nonneg,
+  rw [fracDiffENorm, fracDiffENorm, eLpNormWithoutMeasurability_eq hgm]
+  have hm : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω),
+      ‖fracDiffQuot p s (fun x => Φ (φ x) (g x)) z‖ₑ ≤
+        ‖(‖Φ‖ • ((M : ℝ) • (fun z => ‖fracDiffQuot p s g z‖) +
+          fun z : E × E => ‖g z.2‖ * ‖k (z.1 - z.2)‖)) z‖ₑ := hpt.mono fun z hz => by
+    rw [← ofReal_norm, Real.enorm_eq_ofReal_abs]
+    exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
+  refine (eLpNormWithoutMeasurability_mono_eNorm_ae hm).trans ?_
+  rw [eLpNormWithoutMeasurability_eq ((h₁.add h₂).const_smul ‖Φ‖),
+    eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg Φ), ofReal_norm]
+  gcongr
+  refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
+  · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.enorm_eq_ofReal M.coe_nonneg,
       ENNReal.ofReal_coe_nnreal]
-    rfl
-  · rw [mul_comm]
-    exact eLpNorm_prod_le_of_le_mul hp₀ hp' Measure.restrict_le_self hg hk
+  · rw [mul_comm, ← eLpNormWithoutMeasurability_eq h₂]
+    exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self hg hk
       (ae_of_all _ fun z => by rw [norm_mul, norm_norm, norm_norm])
 
 /-- **Bilinear Lipschitz multipliers, finiteness**: under the hypotheses of
@@ -173,13 +184,13 @@ theorem MemWsp.contDiffOn_smul (hf : MemWsp μ Ω p s f) (hp : 1 ≤ p) (hp' : p
   · obtain ⟨L, hLS⟩ := hL #S (card_finset_fin_le S)
     exact (leibnizTermCLM E F S).aestronglyMeasurable_comp₂
       (hLS.continuousOn.aestronglyMeasurable Ω.isOpen.measurableSet)
-      (hf.1.memLp_weakIteratedFDeriv (card_finset_fin_le Sᶜ)).1
+      (hf.1.memLp_weakIteratedFDeriv (card_finset_fin_le Sᶜ)).aestronglyMeasurable
   · obtain ⟨L, hLS⟩ := hL #S (card_finset_fin_le S)
     have hmem := hf.1.memLp_weakIteratedFDeriv (card_finset_fin_le Sᶜ)
     exact fracDiffENorm_bilin_lt_top_of_lipschitzOnWith (leibnizTermCLM E F S) hp hp' hσ0
       (Int.fract_lt_one s) Ω.isOpen.measurableSet.nullMeasurableSet hLS
-      (fun x hx => (hM' _ (card_finset_fin_le S) x hx).trans (Real.le_coe_toNNReal M)) hmem.1
-      (hg _ (card_finset_fin_le Sᶜ)) hmem.2
+      (fun x hx => (hM' _ (card_finset_fin_le S) x hx).trans (Real.le_coe_toNNReal M)) hmem.aestronglyMeasurable
+      (hg _ (card_finset_fin_le Sᶜ)) hmem.eLpNorm_lt_top
 
 end Multiplier
 

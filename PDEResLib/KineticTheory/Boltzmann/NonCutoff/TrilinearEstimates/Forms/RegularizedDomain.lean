@@ -56,10 +56,13 @@ theorem AMUXY.JFA.gaussianWeightedInputEnergy_le_liminf {K : CollisionKernel 3}
       liminf (fun n => gaussianWeightedInputEnergy K 1 (F n) (G n)) atTop := by
   have hm (n : ℕ) : Measurable (fun x : Z => ENNReal.ofReal (Real.sqrt (M x.1.2) *
       perturbationInputDifference (F n) (G n) (collisionPair x) ^ 2)) := by
-    have hF' := hF n
-    have hG' := hG n
-    simp only [perturbationInputDifference, stdMaxwellian_def]
-    fun_prop
+    have hp : Measurable (collisionPair (d := 3)) := continuous_collisionPair.measurable
+    have hΔ : Measurable (fun x : Z => perturbationInputDifference (F n) (G n) (collisionPair x)) :=
+      (((hF n).comp hp.snd.snd).mul ((hG n).comp hp.snd.fst)).sub
+        (((hF n).comp hp.fst.snd).mul ((hG n).comp hp.fst.fst))
+    have hM : Measurable (fun x : Z => Real.sqrt (M x.1.2)) :=
+      (continuous_maxwellian.measurable.comp measurable_fst.snd).sqrt
+    exact (hM.mul (hΔ.pow_const 2)).ennreal_ofReal
   have hF₄ := ae_all_collision_velocities hk hb (measurableSet_tendsto_fun hF hf) hf'
   have hG₄ := ae_all_collision_velocities hk hb (measurableSet_tendsto_fun hG hg) hg'
   unfold gaussianWeightedInputEnergy
@@ -80,9 +83,18 @@ private theorem AMUXY.JFA.gaussianWeightedTestEnergy_le_liminf {K : CollisionKer
   have hm (n : ℕ) : Measurable (fun x : Z => ENNReal.ofReal
       (quarterMaxwellianTestDifference (H n) (collisionPair x) ^ 2 +
         quarterMaxwellianDifferenceMul (H n) (collisionPair x) ^ 2)) := by
-    have hH' := hH n
-    simp only [quarterMaxwellianTestDifference, quarterMaxwellianDifferenceMul, stdMaxwellian_def]
-    fun_prop
+    let q (v : V) := Real.sqrt (Real.sqrt (M v))
+    have hq : Measurable q := continuous_maxwellian.measurable.sqrt.sqrt
+    have hp : Measurable (collisionPair (d := 3)) := continuous_collisionPair.measurable
+    have h₁ := (hH n).comp hp.fst.fst
+    have h₂ := (hH n).comp hp.snd.fst
+    have hq₁ := hq.comp hp.fst.snd
+    have hq₂ := hq.comp hp.snd.snd
+    have hDiff : Measurable (fun x : Z => quarterMaxwellianTestDifference (H n) (collisionPair x)) :=
+      (hq₁.mul h₁).sub (hq₂.mul h₂)
+    have hMul : Measurable (fun x : Z => quarterMaxwellianDifferenceMul (H n) (collisionPair x)) :=
+      (hq₁.sub hq₂).mul h₁
+    exact ((hDiff.pow_const 2).add (hMul.pow_const 2)).ennreal_ofReal
   have hH₄ := ae_all_collision_velocities hk hb (measurableSet_tendsto_fun hH hh) hh'
   unfold gaussianWeightedTestEnergy
   simp only [Pi.one_apply, inv_one, one_mul]
@@ -106,7 +118,10 @@ private theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedEnergy_of_tendsto_
   have ht := hK.tendsto_weightedL2_of_tendsto_collisionRoot_sub hf
     (fun n => (F n).continuous.measurable) hfE hF
   have h := ht.ennrpow_const 2
-  simpa only [← ENNReal.rpow_two, weightedVelocityEnergy_eq_eLpNorm_sq] using h
+  have hsq (n : ℕ) := weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable
+    (γ + 2 * s) (F n).continuous.aestronglyMeasurable
+  simp only [hsq, weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _ hf.aestronglyMeasurable]
+  simpa only [ENNReal.rpow_two] using h
 
 /-- For Corollary 3.5, both redistributed squares retain their bounds on
 measurable inputs of finite collision energy. -/
@@ -202,8 +217,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_two
   simp only [ENNReal.mul_rpow_of_nonneg _ _ hq]
   let X := weightedVelocityEnergy (γ + 2 * s) f * nonIsotropicEnergy K g
   let Y := weightedVelocityEnergy (γ + 2 * s) g * nonIsotropicEnergy K f
-  have hN (f : V → ℝ) : (weightedVelocityEnergy (γ + 2 * s) f) ^ q = N f := by
-    rw [weightedVelocityEnergy_eq_eLpNorm_sq, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+  have hN (f : V → ℝ) (hfm : Measurable f) : (weightedVelocityEnergy (γ + 2 * s) f) ^ q = N f := by
+    rw [weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _ hfm.aestronglyMeasurable,
+      ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     have he : (γ + 2 * s) / 2 = p := by dsimp only [p]; ring
     norm_num [q, N, he]
   have hsum := ENNReal.rpow_add_le_add_rpow X Y hq (by norm_num [q])
@@ -211,7 +227,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_two
     simp only [D, X, Y, J, ENNReal.mul_rpow_of_nonneg _ _ hq]
     ac_rfl).le.trans ?_
   exact mul_le_mul_left (mul_le_mul_right (by
-    simpa only [X, Y, ENNReal.mul_rpow_of_nonneg _ _ hq, hN, J] using hsum) D) _
+    simpa only [X, Y, ENNReal.mul_rpow_of_nonneg _ _ hq, hN f hf, hN g hg, J] using hsum) D) _
 
 /-- AMUXY JFA 2012, Corollary 3.5 in weighted L² and real dissipation norms. -/
 theorem NonCutoff.IsPowerLawNonCutoff.exists_norm_symmetricPairing_regularized_le_two_weights

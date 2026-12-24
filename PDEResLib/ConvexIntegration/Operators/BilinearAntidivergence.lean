@@ -30,7 +30,7 @@ variable {d : ℕ}
 differentiability order `n`. -/
 theorem contDiff_coord {F : (Fin d → ℝ) → Fin d → ℝ} {n : WithTop ℕ∞} (hF : ContDiff ℝ n F)
     (i : Fin d) : ContDiff ℝ n fun y => F y i :=
-  (contDiff_apply ℝ ℝ i).comp hF
+  (contDiff_apply ℝ (fun _ => ℝ) i).comp hF
 
 /-- If `F` is differentiable, then `fun y => F y i` is differentiable. -/
 theorem differentiable_coord {F : (Fin d → ℝ) → Fin d → ℝ} (hF : Differentiable ℝ F) (i : Fin d) :

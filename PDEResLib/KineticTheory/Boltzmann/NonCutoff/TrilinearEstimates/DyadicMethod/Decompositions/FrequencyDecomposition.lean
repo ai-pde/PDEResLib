@@ -528,14 +528,19 @@ theorem integrable_fourierCollisionDensity {K : CollisionKernel d}
   let ν := sphereMeasure d
   let ang (ξ : Vel d) (σ : Ω) : ℝ := K.ang (⟪ξ, (σ : Vel d)⟫ / ‖ξ‖)
   let M (x : Vel d × (Ω × Vel d)) : ℝ := ‖T x.1‖ * (ang x.1 x.2.1 * ‖H (x.1 - x.2.2)‖)
-  have hm : Measurable M := by
-    have ha : Measurable (fun x : Vel d × (Ω × Vel d) => ang x.1 x.2.1) :=
-      hb.comp (by fun_prop)
-    exact (hT.comp measurable_fst).norm.mul (ha.mul (hH.comp (by fun_prop)).norm)
+  have hs : Measurable (fun x : Vel d × (Ω × Vel d) => (x.2.1 : Vel d)) :=
+    measurable_subtype_coe.comp measurable_snd.fst
+  have hi : Measurable (fun x : Vel d × (Ω × Vel d) => ⟪x.1, (x.2.1 : Vel d)⟫ / ‖x.1‖) :=
+    ((continuous_inner (𝕜 := ℝ)).measurable.comp (measurable_fst.prodMk hs)).div
+      measurable_fst.norm
+  have ha : Measurable (fun x : Vel d × (Ω × Vel d) => ang x.1 x.2.1) := hb.comp hi
+  have hsub : Measurable (fun x : Vel d × (Ω × Vel d) => x.1 - x.2.2) :=
+    measurable_fst.sub measurable_snd.snd
+  have hm : Measurable M := (hT.comp measurable_fst).norm.mul (ha.mul (hH.comp hsub).norm)
   have hM0 (x : Vel d × (Ω × Vel d)) : 0 ≤ M x :=
     mul_nonneg (norm_nonneg _) (mul_nonneg (K.ang_nonneg _) (norm_nonneg _))
   have hiH (ξ : Vel d) : Integrable (fun η => ‖H (ξ - η)‖) μ :=
-    (μ.measurePreserving_sub_left ξ).integrable_comp_of_integrable hHi.norm
+    hHi.norm.comp_sub_left ξ
   have hslice (ξ : Vel d) : Integrable (fun q : Ω × Vel d => M (ξ, q)) (ν.prod μ) := by
     exact (((hK.integrable_ang ξ).mul_prod (hiH ξ)).const_mul ‖T ξ‖)
   have hcalc (ξ : Vel d) :
@@ -544,8 +549,7 @@ theorem integrable_fourierCollisionDensity {K : CollisionKernel d}
     simp_rw [Real.norm_of_nonneg (hM0 (ξ, _))]
     rw [integral_prod _ (hslice ξ)]
     have hshift : (∫ η, ‖H (ξ - η)‖ ∂μ) = ∫ η, ‖H η‖ ∂μ :=
-      (μ.measurePreserving_sub_left ξ).integral_comp
-        (MeasurableEquiv.subLeft ξ).measurableEmbedding (fun η => ‖H η‖)
+      integral_sub_left_eq_self (fun η => ‖H η‖) μ ξ
     simp_rw [M, integral_const_mul, hshift]
     rw [← integral_mul_const, ← integral_const_mul]
   obtain ⟨C, hC⟩ := K.exists_integral_ang_le
@@ -560,16 +564,15 @@ theorem integrable_fourierCollisionDensity {K : CollisionKernel d}
     exact hC ξ
   have hb0 : 0 ≤ B := (norm_nonneg _).trans (hnG 0)
   have hmeas : Measurable (fourierCollisionDensity K F G H T) := by
-    have ha : Measurable (fun x : Vel d × (Ω × Vel d) => ang x.1 x.2.1) :=
-      hb.comp (by fun_prop)
     have hshift : Measurable (fun x : Vel d × (Ω × Vel d) =>
         x.2.2 - postVelStar x.1 0 x.2.1) := by
       unfold postVelStar
       fun_prop
-    unfold fourierCollisionDensity
+    have heta : Measurable (fun x : Vel d × (Ω × Vel d) => x.2.2) := measurable_snd.snd
+    have hdiff : Measurable (fun x : Vel d × (Ω × Vel d) =>
+        F (x.2.2 - postVelStar x.1 0 x.2.1) - F x.2.2) := (hF.comp hshift).sub (hF.comp heta)
     exact (Complex.continuous_conj.measurable.comp (hT.comp measurable_fst)).mul
-      (ha.smul ((((hF.comp hshift).sub (hF.comp (measurable_snd.comp measurable_snd))).mul
-        (hG.comp (measurable_snd.comp measurable_snd))).mul (hH.comp (by fun_prop))))
+      (ha.smul ((hdiff.mul (hG.comp heta)).mul (hH.comp hsub)))
   refine (hMi.const_mul ((A + A) * B)).mono' hmeas.aestronglyMeasurable (ae_of_all _ fun x => ?_)
   unfold fourierCollisionDensity M
   rw [norm_mul, norm_smul, Complex.norm_conj, Real.norm_of_nonneg (K.ang_nonneg _)]
@@ -657,7 +660,7 @@ theorem fourierInteractions_angularTruncation (χ : Besov.Cutoff (Vel d))
     Tendsto (fun ε => Cutoff.weakCollision (K.angularTruncation ε) g h (fun v => conj (f v)))
       (𝓝[>] 0) (𝓝 (weakCollision K g h (fun v => conj (f v)))) := by
   have hfc : Continuous f := by
-    simpa using hfd.continuous.star
+    simpa only [Pi.star_def, starRingEnd_apply, star_star] using hfd.continuous.star
   refine ⟨fun ε hε => ?_, tendsto_weakCollision_angularTruncation hK hk hg.aemeasurable
     hh.aemeasurable hfd hM hM₁ hL hrem⟩
   exact Cutoff.tendsto_fourierInteractionPartialSum χ (K.isGradCutoff_angularTruncation hK hε)

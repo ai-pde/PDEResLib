@@ -134,8 +134,8 @@ private theorem setIntegral_sphere_eq_integral_toSphere_of_contDiff [Nontrivial 
   refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
   have hy : ‖(y : E)‖ = 1 := by simp
   dsimp only
-  rw [setIntegral_congr_fun measurableSet_Ioi (g := (Iio (1 : ℝ)).indicator fun r =>
-      r ^ (n - 1) * h (r • (y : E))) fun r (hr : 0 < r) => ?_]
+  rw [setIntegral_congr_fun (s := Ioi (0 : ℝ)) measurableSet_Ioi (g := (Iio (1 : ℝ)).indicator fun r =>
+      r ^ (n - 1) * h (r • (y : E))) fun r (hr : r ∈ Ioi (0 : ℝ)) => ?_]
   · rw [integral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio,
       Iio_inter_Ioi]
     exact integral_radial_div hG hn y

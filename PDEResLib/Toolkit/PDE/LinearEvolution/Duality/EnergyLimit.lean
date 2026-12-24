@@ -84,8 +84,7 @@ private theorem isClosed_energySet (L : W →L[ℝ] H) : IsClosed (energySet L T
   have hsn : Tendsto (fun n => eLpNorm (⇑(w n) - ⇑wlim) 2 (volume.restrict (Ioo 0 T))) atTop
       (𝓝 0) := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' w wlim).mp hlim
   have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n => ⇑(w n)) atTop ⇑wlim :=
-    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero (fun n => Lp.aestronglyMeasurable (w n))
-      (Lp.aestronglyMeasurable wlim) hsn
+    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero hsn
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
   have hall : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ i, ‖L (w (ns i) t)‖ ^ 2 +
       c * ‖LpToLpRestrictCLM ℝ W ℝ (volume.restrict (Ioo 0 T)) 2 (Ioc 0 t) (w (ns i))‖ ^ 2 ≤

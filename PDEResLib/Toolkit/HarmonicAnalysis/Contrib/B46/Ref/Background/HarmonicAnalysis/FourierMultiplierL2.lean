@@ -81,7 +81,7 @@ theorem BoundedSymbol.memLp_top (s : BoundedSymbol V) : MemLp s.m ∞ (volume : 
 
 /-- Multiplication by a bounded symbol, as a map `L² → L²`. -/
 def mulL2 (s : BoundedSymbol V) (g : Lp ℂ 2 (volume : Measure V)) : Lp ℂ 2 (volume : Measure V) :=
-  ((Lp.memLp g).mul s.memLp_top).toLp
+  (s.memLp_top.mul (Lp.memLp g)).toLp
 
 /-- `(mulL2 s g : V → ℂ)` agrees with the map `fun x => s.m x * g x` almost everywhere with
 respect to `volume`. -/

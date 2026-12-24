@@ -26,7 +26,7 @@ theorem _root_.MeasureTheory.MemLp.mul_prod {p : ℝ≥0∞} (hp : p ≠ ∞) {f
     (hf : MemLp f p μ) (hg : MemLp g p ν) :
     MemLp (fun z : α × β => f z.1 * g z.2) p (μ.prod ν) := by
   have hm : AEStronglyMeasurable (fun z : α × β => f z.1 * g z.2) (μ.prod ν) :=
-    hf.1.comp_fst.mul hg.1.comp_snd
+    hf.aestronglyMeasurable.comp_fst.mul hg.aestronglyMeasurable.comp_snd
   rcases eq_or_ne p 0 with rfl | hp0
   · exact memLp_zero_iff_aestronglyMeasurable.2 hm
   rw [← integrable_norm_rpow_iff hm hp0 hp]

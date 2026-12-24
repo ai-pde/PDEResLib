@@ -217,13 +217,13 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
   have hfi : ∀ x ∈ Icc a b, ∀ y ∈ Icc a b, IntervalIntegrable f volume x y := fun x hx y hy =>
     (hf.mono (uIcc_subset_Icc hx hy)).intervalIntegrable
   set z : ℝ → V := fun τ => N (u τ) with hzdef
-  have hz : MemLp z 2 μ := MemLp.of_le_mul h.memLp (hN.comp_aestronglyMeasurable h.memLp.1)
+  have hz : MemLp z 2 μ := MemLp.of_le_mul h.memLp (hN.comp_aestronglyMeasurable h.memLp.aestronglyMeasurable)
     (Eventually.of_forall fun τ => hNC (u τ))
   -- pairings with `z` are integrable on `(a, b)`
   have hpair : ∀ {F : ℝ → StrongDual ℝ V}, MemLp F 2 μ →
       IntegrableOn (fun τ => F τ (z τ)) (Ioo a b) :=
     fun {F} hF => (hF.norm.integrable_mul hz.norm).mono'
-      ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.1 hz.1)
+      ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.aestronglyMeasurable hz.aestronglyMeasurable)
       (Eventually.of_forall fun τ => (F _).le_opNorm _)
   have hii : ∀ {φ : ℝ → ℝ}, IntegrableOn φ (Ioo a b) → ∀ x ∈ Icc a b, ∀ y ∈ Icc a b,
       IntervalIntegrable φ volume x y := fun hφ x hx y hy => by
@@ -233,7 +233,7 @@ theorem le_add_two_mul_integral_of_subgradient (hab : a < b) (h : G.MemW a b 2 2
   -- the Steklov averages of `w`
   set g : ℝ → StrongDual ℝ V := (Ioo a b).indicator w with hgdef
   have hg : MemLp g 2 volume :=
-    (memLp_indicator_iff_restrict (ε := StrongDual ℝ V) measurableSet_Ioo).2 h.memLp_deriv
+    (memLp_indicator_iff_restrict (ε := StrongDual ℝ V) measurableSet_Ioo.nullMeasurableSet).2 h.memLp_deriv
   set S : ℝ → ℝ → StrongDual ℝ V := fun ε =>
     steklovKernel ε ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] g with hSdef
   have hS : ∀ ε, MemLp (S ε) 2 volume := fun ε =>

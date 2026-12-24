@@ -682,8 +682,12 @@ theorem abp_measure_estimate (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam) (
     have hopen : IsOpen (ball (0 : E) (2 * ρ₁) ∩ u ⁻¹' Ioi M) :=
       (hu.2.1.mono (ball_subset_ball (by linarith))).isOpen_inter_preimage isOpen_ball isOpen_Ioi
     convert measurableSet_ball.diff hopen.measurableSet using 1
-    ext y; simp only [G, mem_setOf_eq, mem_sdiff, mem_inter_iff, mem_preimage, mem_Ioi, not_and,
-      not_lt]; tauto
+    ext y
+    change (y ∈ ball (0 : E) (2 * ρ₁) ∧ u y ≤ M) ↔
+      y ∈ ball (0 : E) (2 * ρ₁) ∧ ¬(y ∈ ball (0 : E) (2 * ρ₁) ∧ M < u y)
+    simp only [not_lt, and_congr_right_iff]
+    intro hy
+    simp [hy]
   -- each covering term is controlled by its core
   have hterm : ∀ i : U, ENNReal.ofReal (Cr * Fx i * (32 / 6) ^ 2 * (6 * ρ i)) ^ d ≤
       ENNReal.ofReal a' * volume (ball (i : E) (ρ i)) +

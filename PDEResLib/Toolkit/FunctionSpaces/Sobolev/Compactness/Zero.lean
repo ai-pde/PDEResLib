@@ -121,8 +121,10 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
   rintro u ⟨f, ⟨hW, φ, hφ⟩, hfM, hDfM, hu⟩
   -- convergence of the values and of the differentials of the approximating test functions
   have h0 : Tendsto (fun n => eLpNorm (fun x => φ n x - f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_zero_of_ae_le_mul 1 (fun n => Eventually.of_forall fun x => by
-      rw [norm_iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero, one_mul])
+    tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable 1
+      (fun n => (φ n).contDiff.continuous.aestronglyMeasurable.sub hW.aestronglyMeasurable)
+      (fun n => Eventually.of_forall fun x => by
+        rw [norm_iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero, one_mul])
       (hφ 0 (Nat.zero_le 1))
   have h1 := hφ 1 le_rfl
   obtain ⟨n, hn0, hn1⟩ := ((ENNReal.tendsto_nhds_zero.1 h0 (ENNReal.ofReal (min (ε / 2) 1))
@@ -139,27 +141,29 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
   refine ⟨hmem.toLp _, ⟨φ n, ((φ n).contDiff.of_le (by simp)).contDiffOn, ?_, ?_,
     hmem.coeFn_toLp⟩, ?_⟩
   · -- the `Lᵖ` bound of `φ n`
-    rw [eLpNorm_restrict_eq_of_support_subset (hsupp.trans hsK),
-      ← eLpNorm_restrict_eq_of_support_subset hsupp]
+    have hm := (φ n).contDiff.continuous.aestronglyMeasurable (μ := μ)
+    rw [eLpNorm_restrict_eq_of_support_subset hm (hsupp.trans hsK),
+      ← eLpNorm_restrict_eq_of_support_subset hm hsupp]
     calc eLpNorm (φ n) p (μ.restrict Ω)
         = eLpNorm ((fun x => φ n x - f x) + f) p (μ.restrict Ω) := by
           congr 1; funext x; simp
       _ ≤ eLpNorm (fun x => φ n x - f x) p (μ.restrict Ω) + eLpNorm f p (μ.restrict Ω) :=
-          eLpNorm_add_le (hφc.aestronglyMeasurable.sub hW.memLp.aestronglyMeasurable)
-            hW.memLp.aestronglyMeasurable hp1
+          eLpNorm_add_le hp1
       _ ≤ ENNReal.ofReal 1 + ENNReal.ofReal M := by
           gcongr
           exact hn0.trans (ENNReal.ofReal_le_ofReal (min_le_right _ _))
       _ ≤ _ := hMM'
   · -- the `Lᵖ` bound of `D (φ n)`
-    rw [eLpNorm_restrict_eq_of_support_subset (f := fderiv ℝ (φ n)) (by exact hsupp'.trans hsK),
-      ← eLpNorm_restrict_eq_of_support_subset (f := fderiv ℝ (φ n)) (by exact hsupp')]
+    have hm := ((φ n).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable (μ := μ)
+    rw [eLpNorm_restrict_eq_of_support_subset hm (hsupp'.trans hsK),
+      ← eLpNorm_restrict_eq_of_support_subset hm hsupp']
     have hD := (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
     have hDφ : AEStronglyMeasurable (iteratedFDeriv ℝ 1 (φ n)) (μ.restrict Ω) :=
       ((φ n).contDiff.continuous_iteratedFDeriv (by simp)).aestronglyMeasurable
     calc eLpNorm (fderiv ℝ (φ n)) p (μ.restrict Ω)
         = eLpNorm (iteratedFDeriv ℝ 1 (φ n)) p (μ.restrict Ω) :=
-          eLpNorm_congr_norm_ae (Eventually.of_forall fun x => (norm_iteratedFDeriv_one _).symm)
+          eLpNorm_congr_norm_ae (hm.mono_measure Measure.restrict_le_self) hDφ
+            (Eventually.of_forall fun x => (norm_iteratedFDeriv_one _).symm)
       _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (φ n) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) +
             eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
           eLpNorm_le_eLpNorm_sub_add hDφ hD hp1
@@ -203,7 +207,8 @@ theorem WkpZero.toLp_mem_setOf_memWkpZero {R : ℝ} {u : WkpZero μ Ω p 1 F} (h
   · calc eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω)
         ≤ ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by
           rw [WkpSpace.enorm_derivLp]
-          exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+          exact eLpNorm_mono (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+            fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ ≤ ENNReal.ofReal R := by
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le 1 le_rfl w).trans hw)

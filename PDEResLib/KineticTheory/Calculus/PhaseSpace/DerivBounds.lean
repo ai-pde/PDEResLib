@@ -140,7 +140,7 @@ theorem BD.comp_clm {f : E → F} (hf : BD n C f) (L : G →L[ℝ] E) (hL : ‖L
   rw [e, L.iteratedFDeriv_comp_right hf.1 0 (natCast_le_top i), map_zero]
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   calc ‖iteratedFDeriv ℝ i f 0‖ * ∏ _k : Fin i, ‖L‖ ≤ C * ∏ _k : Fin i, (1 : ℝ) :=
-        mul_le_mul (hf.2 i hi) (Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun _ _ => hL)
+        mul_le_mul (hf.2 i hi) (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hL)
           (Finset.prod_nonneg fun _ _ => norm_nonneg _) hf.nonneg
     _ = C := by simp
 
@@ -266,7 +266,7 @@ theorem BD.of_point {f : E → F} (hf : ContDiff ℝ ∞ f) (x₀ : E) {r : ℝ}
   refine le_trans ?_ (hb i hi)
   refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
   calc ∏ _k : Fin i, ‖L‖ ≤ ∏ _k : Fin i, r :=
-        Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun _ _ => hL
+        Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hL
     _ = r ^ i := by simp
 
 /-- If `f` is smooth with derivatives through order `n` bounded at the origin by `C` and `|c| ≤

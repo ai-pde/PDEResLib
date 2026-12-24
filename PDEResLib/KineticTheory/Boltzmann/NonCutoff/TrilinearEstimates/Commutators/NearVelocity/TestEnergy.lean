@@ -18,7 +18,7 @@ private theorem fractionalEmbedding_schwartz {t : ℝ} (ht : 0 < t) (ht' : t < 1
     let H := h.postcompCLM Complex.ofRealCLM
     eLpNorm H (fracSobolevConjugate 3 t 2) volume ^ 2 ≤
       (fracSobolevConst (volume : Measure V) t 2 : ℝ≥0∞) ^ 2 * fracFourierConst 3 t *
-        ‖(BesselPotentialSpace.ofSchwartz H : BesselPotentialSpace V ℂ t 2)‖ₑ ^ 2 := by
+        ‖(BesselPotentialSpace.ofSchwartz H : PDEResLib.BesselPotentialSpace V ℂ t 2)‖ₑ ^ 2 := by
   intro H
   have hn : Module.finrank ℝ V = 3 := by simp [finrank_euclideanSpace]
   have ht3 : t * (2 : ℝ) < Module.finrank ℝ V := by rw [hn]; norm_num; linarith
@@ -32,7 +32,7 @@ private theorem fractionalEmbedding_schwartz {t : ℝ} (ht : 0 < t) (ht' : t < 1
   rw [hL, Lp.toTemperedDistribution_toLp_eq, ← BesselPotentialSpace.toDistribution_ofSchwartz
     (s := t) (p := 2)]
   have h := BesselPotentialSpace.homogeneousSobolevENorm_le_enorm ht.le le_rfl
-    (BesselPotentialSpace.ofSchwartz H : BesselPotentialSpace V ℂ t 2)
+    (BesselPotentialSpace.ofSchwartz H : PDEResLib.BesselPotentialSpace V ℂ t 2)
   exact mul_le_mul' le_rfl (mul_le_mul' le_rfl (pow_le_pow_left' h 2))
 
 /-- AMUXY ARMA 2011, Lemma 2.6, for the cancellation term of Lemma 2.7.
@@ -44,7 +44,7 @@ theorem exists_lintegral_relative_power_test_sq_le {γ : ℝ}
       (∫⁻ v : V, ‖h v‖ₑ ^ 2 * ∫⁻ u : V, ‖v - u‖ₑ ^ γ * ‖f u‖ₑ) ≤
         D * eLpNorm f 2 volume *
           ‖(BesselPotentialSpace.ofSchwartz (h.postcompCLM Complex.ofRealCLM) :
-            BesselPotentialSpace V ℂ t 2)‖ₑ ^ 2 := by
+            PDEResLib.BesselPotentialSpace V ℂ t 2)‖ₑ ^ 2 := by
   intro t
   let α := γ + 3
   let r := (1 / 2 + α / 3 : ℝ)⁻¹
@@ -75,7 +75,7 @@ theorem exists_lintegral_relative_power_test_sq_le {γ : ℝ}
   have he : α - Module.finrank ℝ V = γ := by rw [hn]; unfold α; ring
   simp only [rieszPotential, he, ← ENNReal.rpow_natCast, Nat.cast_ofNat, ← ENNReal.rpow_mul] at hb
   have hF : (∫⁻ v, ‖f v‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) = eLpNorm f 2 volume := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf.aestronglyMeasurable]
     norm_num
   have hN : (fracSobolevConjugate 3 t 2 : ℝ≥0∞) = ENNReal.ofReal (2 * r) := by
     rw [coe_fracSobolevConjugate_eq_ofReal]
@@ -90,7 +90,8 @@ theorem exists_lintegral_relative_power_test_sq_le {γ : ℝ}
   have hH : (∫⁻ v, ‖h v‖ₑ ^ (2 * r)) ^ (1 / r) =
       eLpNorm H (fracSobolevConjugate 3 t 2) volume ^ 2 := by
     rw [hN, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (by positivity) ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (by positivity),
+      (by positivity) ENNReal.ofReal_ne_top H.continuous.aestronglyMeasurable,
+      ENNReal.toReal_ofReal (by positivity),
       ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul, Nat.cast_ofNat]
     have hexp : 1 / (2 * r) * 2 = 1 / r := by field_simp
     rw [hexp]

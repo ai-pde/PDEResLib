@@ -132,26 +132,38 @@ theorem projMicro_add_FM_bs {s : ℝ} {g : PhaseFn} (hg : ∀ X, IsSchwartzFn (g
   simp only [projMicro, B.projMacro_add_FM_bs hg hm w]
   ring
 
+/-- `F_E` in the coordinates `⟨g, Φⱼ⟩` (`FE_eq_coords`). -/
+theorem FE_eq_feOf_pair_bs {s : ℝ} {g : PhaseFn} {X : Vel 3}
+    (hg : ∀ j, Integrable (fun V => g X V * B.basis j s X V)) :
+    B.FE s g X = feOf (fun j => pairV (g X) (B.basis j s X)) := by
+  rw [B.FE_eq_coords s g X hg]; rfl
+
+private theorem feOf_add (f g : Fin 5 → ℝ) : feOf (f + g) = feOf f + feOf g := by
+  refine Prod.ext ?_ (Prod.ext ?_ ?_)
+  · simp only [feOf, Pi.add_apply, Prod.fst_add, add_div, add_smul]; abel
+  · simp only [feOf, Pi.add_apply, Prod.snd_add, Prod.fst_add]; ring
+  · simp only [feOf, Pi.add_apply, Prod.snd_add]; ring
+
 /-- `F_E` is additive on Schwartz functions. -/
 theorem FE_add_bs (s : ℝ) {f g : PhaseFn} (hf : ∀ X, IsSchwartzFn (f X))
     (hg : ∀ X, IsSchwartzFn (g X)) :
     B.FE s (fun X V => f X V + g X V) = B.FE s f + B.FE s g := by
   funext X
-  have hfi := fun j => B.integrable_mul_basis_of_schwartz (hf X) j s X
-  have hgi := fun j => B.integrable_mul_basis_of_schwartz (hg X) j s X
+  have hfi (j : Fin 5) : Integrable (fun V => f X V * B.basis j s X V) :=
+    B.integrable_mul_basis_of_schwartz (hf X) j s X
+  have hgi (j : Fin 5) : Integrable (fun V => g X V * B.basis j s X V) :=
+    B.integrable_mul_basis_of_schwartz (hg X) j s X
   have hsum : ∀ j, Integrable (fun V => (fun X V => f X V + g X V) X V * B.basis j s X V) :=
     fun j => ((hfi j).add (hgi j)).congr (Filter.Eventually.of_forall fun V => by
       simp [add_mul])
   have hp : ∀ j, pairV ((fun X V => f X V + g X V) X) (B.basis j s X) =
       pairV (f X) (B.basis j s X) + pairV (g X) (B.basis j s X) := fun j => by
     unfold pairV; simp only [add_mul]; exact integral_add (hfi j) (hgi j)
-  rw [Pi.add_apply, B.FE_eq_coords s _ X hsum, B.FE_eq_coords s f X hfi,
-    B.FE_eq_coords s g X hgi]
-  simp only [hp]
-  refine Prod.ext ?_ (Prod.ext ?_ ?_)
-  · simp only [Prod.fst_add, add_div, add_smul]; abel
-  · simp only [Prod.snd_add, Prod.fst_add]; ring
-  · simp only [Prod.snd_add]; ring
+  have hf' := B.FE_eq_feOf_pair_bs (g := f) (s := s) (X := X) hfi
+  have hg' := B.FE_eq_feOf_pair_bs (g := g) (s := s) (X := X) hgi
+  have hfg := B.FE_eq_feOf_pair_bs (g := fun X V => f X V + g X V) (s := s) (X := X) hsum
+  rw [Pi.add_apply, hfg, hf', hg', ← feOf_add]
+  exact congrArg feOf (funext hp)
 
 /-- `F_E` of a micro Schwartz function vanishes. -/
 theorem FE_eq_zero_of_micro_bs (s : ℝ) {g : PhaseFn} (hg : ∀ X, IsSchwartzFn (g X))
@@ -267,12 +279,6 @@ theorem isCollisionInvariant_refPoly_Vring_bs (s : ℝ) (X : Vel 3) (j : Fin 5) 
       inner_smul_left, real_inner_comm U V]
     simp only [RCLike.conj_to_real]
     ring
-
-/-- `F_E` in the coordinates `⟨g, Φⱼ⟩` (`FE_eq_coords`). -/
-theorem FE_eq_feOf_pair_bs {s : ℝ} {g : PhaseFn} {X : Vel 3}
-    (hg : ∀ j, Integrable (fun V => g X V * B.basis j s X V)) :
-    B.FE s g X = feOf (fun j => pairV (g X) (B.basis j s X)) := by
-  rw [B.FE_eq_coords s g X hg]; rfl
 
 /-- `feOf` is linear. -/
 theorem feOf_lin_bs (a b c d : Fin 5 → ℝ) (t : ℝ) :
@@ -561,8 +567,11 @@ theorem MacroStability.LEs_add_bs (H : MacroStability B Q Wt P) {B' : Background
       integral_const_mul]
   have hN0 : ∀ j, pairV (N X) (B'.basis j s X) = 0 := fun j => (hN j).2
   have hFr : B'.FE s r X = B'.FE s r₁ X + B'.FE s r₂ X - B'.FE s c X - t • (0 : Vel 3 × ℝ × ℝ) := by
-    rw [B'.FE_eq_feOf_pair_bs i₁₂, B'.FE_eq_feOf_pair_bs i₁, B'.FE_eq_feOf_pair_bs i₂,
-      B'.FE_eq_feOf_pair_bs ic]
+    have h₂ := B'.FE_eq_feOf_pair_bs (s := s) (g := r) (X := X) i₁₂
+    have h₁ := B'.FE_eq_feOf_pair_bs (s := s) (g := r₁) (X := X) i₁
+    have h₃ := B'.FE_eq_feOf_pair_bs (s := s) (g := r₂) (X := X) i₂
+    have hc := B'.FE_eq_feOf_pair_bs (s := s) (g := c) (X := X) ic
+    rw [h₂, h₁, h₃, hc]
     simp_rw [hpair, hN0]
     rw [Background.feOf_lin_bs]
     congr 2

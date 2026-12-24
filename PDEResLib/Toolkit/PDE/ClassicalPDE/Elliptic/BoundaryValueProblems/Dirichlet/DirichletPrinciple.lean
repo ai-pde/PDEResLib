@@ -254,9 +254,11 @@ theorem dirichletForm_eq_integral_of_ae_eq (u w : WkpSpace volume Ω 2 1 ℝ) {�
     rw [Real.inner_apply, hx, mul_comm]
   rw [dirichletForm_eq_sum]
   simp only [inner_eq]
-  rw [← integral_finsetSum]
+  rw [integral_finsetSum Finset.univ (f := fun i x =>
+    u.partialDerivLp i le_rfl x * fderiv ℝ φ x (EuclideanSpace.single i 1))]
   intro i _
-  exact ((Lp.memLp _).integrable_mul (Lp.memLp (w.partialDerivLp i le_rfl))).congr
+  exact ((Lp.memLp (u.partialDerivLp i le_rfl)).integrable_mul
+    (Lp.memLp (w.partialDerivLp i le_rfl))).congr
     ((ae_eq_refl _).mul (partialDerivLp_ae_eq_of_ae_eq w hw i))
 
 /-- `dirichletForm u (testFunctionToWkpSpace volume Ω 2 1 ℝ φ)` is the integral `∫ x in Ω, ∑ i,

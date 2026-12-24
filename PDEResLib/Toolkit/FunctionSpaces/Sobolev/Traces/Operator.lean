@@ -128,9 +128,9 @@ private theorem eLpNorm_le_of_lintegral_le {μ : Measure E} {p : ℝ≥0∞} (hp
     (h : ∫⁻ x, ‖u x‖ₑ ^ p.toReal ∂boundaryMeasure Ω ≤
       C * ∫⁻ x in Ω, (‖u x‖ₑ ^ p.toReal + ‖D x‖ₑ ^ p.toReal) ∂μ)
     (hu : AEMeasurable (fun x => ‖u x‖ₑ ^ p.toReal) (μ.restrict Ω)) :
-    eLpNorm u p (boundaryMeasure Ω) ≤
-      ((C ^ (1 / p.toReal) : ℝ≥0) : ℝ≥0∞) * (eLpNorm u p (μ.restrict Ω) +
-        eLpNorm D p (μ.restrict Ω)) := by
+    eLpNormWithoutMeasurability u p (boundaryMeasure Ω) ≤
+      ((C ^ (1 / p.toReal) : ℝ≥0) : ℝ≥0∞) * (eLpNormWithoutMeasurability u p (μ.restrict Ω) +
+        eLpNormWithoutMeasurability D p (μ.restrict Ω)) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have hq1 : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]
@@ -142,15 +142,17 @@ private theorem eLpNorm_le_of_lintegral_le {μ : Measure E} {p : ℝ≥0∞} (hp
     rw [← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
   have hpow' : ∀ a : ℝ≥0∞, (a ^ (1 / p.toReal)) ^ p.toReal = a := fun a => by
     rw [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp', ENNReal.coe_rpow_of_nonneg _ hr0]
+  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp',
+    ENNReal.coe_rpow_of_nonneg _ hr0]
   calc (∫⁻ x, ‖u x‖ₑ ^ p.toReal ∂boundaryMeasure Ω) ^ (1 / p.toReal)
-      ≤ ((C : ℝ≥0∞) * (eLpNorm u p (μ.restrict Ω) ^ p.toReal +
-          eLpNorm D p (μ.restrict Ω) ^ p.toReal)) ^ (1 / p.toReal) := by
+      ≤ ((C : ℝ≥0∞) * (eLpNormWithoutMeasurability u p (μ.restrict Ω) ^ p.toReal +
+          eLpNormWithoutMeasurability D p (μ.restrict Ω) ^ p.toReal)) ^ (1 / p.toReal) := by
         refine ENNReal.rpow_le_rpow (h.trans_eq ?_) hr0
-        rw [lintegral_add_left' hu, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp',
-          eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp', hpow', hpow']
-    _ = (C : ℝ≥0∞) ^ (1 / p.toReal) * (eLpNorm u p (μ.restrict Ω) ^ p.toReal +
-          eLpNorm D p (μ.restrict Ω) ^ p.toReal) ^ (1 / p.toReal) :=
+        rw [lintegral_add_left' hu,
+          eLpNormWithoutMeasurability_eq_lintegral hp0 hp',
+          eLpNormWithoutMeasurability_eq_lintegral hp0 hp', hpow', hpow']
+    _ = (C : ℝ≥0∞) ^ (1 / p.toReal) * (eLpNormWithoutMeasurability u p (μ.restrict Ω) ^ p.toReal +
+          eLpNormWithoutMeasurability D p (μ.restrict Ω) ^ p.toReal) ^ (1 / p.toReal) :=
         ENNReal.mul_rpow_of_nonneg _ _ hr0
     _ ≤ _ := by
         refine mul_le_mul_right ((ENNReal.rpow_add_le_add_rpow _ _ hr0 hr1).trans_eq ?_) _
@@ -169,8 +171,12 @@ theorem HasLipschitzBoundary.exists_eLpNorm_boundaryMeasure_le (h : HasLipschitz
     rw [← ENNReal.toReal_one]
     exact ENNReal.toReal_mono hp' hp
   obtain ⟨C, hC⟩ := h.exists_lintegral_boundaryMeasure_le (F := F) hb μ hq1
-  exact ⟨C ^ (1 / p.toReal), fun u hu => eLpNorm_le_of_lintegral_le hp hp' (hC u hu)
-    (hu.continuous.enorm.measurable.pow_const _).aemeasurable⟩
+  refine ⟨C ^ (1 / p.toReal), fun u hu => ?_⟩
+  have h := eLpNorm_le_of_lintegral_le hp hp' (hC u hu)
+    (hu.continuous.enorm.measurable.pow_const _).aemeasurable
+  simpa only [eLpNormWithoutMeasurability_eq hu.continuous.aestronglyMeasurable,
+    eLpNormWithoutMeasurability_eq
+      (hu.continuous_fderiv one_ne_zero).aestronglyMeasurable] using h
 
 end Inequality
 
@@ -260,8 +266,10 @@ theorem HasLipschitzBoundary.exists_eLpNorm_boundaryMeasure_le_enorm
       enorm_le_iff_norm_le]
     exact WkpSpace.norm_toLp_le w
   have h2 : eLpNorm (fderiv ℝ φ) p (μ.restrict Ω) ≤ ‖w‖ₑ := by
-    have hfin := (w.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).2.ne
-    rw [eLpNorm_congr_norm_ae (enorm_weakFDeriv_testRestrict (p := p) φ), ← ofReal_norm,
+    have hm := w.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl
+    have hfin := hm.eLpNorm_ne_top
+    rw [eLpNorm_congr_norm_ae ((φ.contDiff.continuous_fderiv (by simp)).aestronglyMeasurable)
+      hm.aestronglyMeasurable (enorm_weakFDeriv_testRestrict (p := p) φ), ← ofReal_norm,
       ← ENNReal.ofReal_toReal hfin]
     exact ENNReal.ofReal_le_ofReal (WkpSpace.toReal_eLpNorm_le_norm w le_rfl)
   calc eLpNorm φ p (boundaryMeasure (Ω : Set E))
@@ -353,7 +361,9 @@ theorem IsTrace.ae_eq_of_continuousOn (hΩ : HasLipschitzBoundary (Ω : Set E))
     obtain ⟨δ, hδε, hδ0⟩ := ((hδ.filter_mono nhdsWithin_le_nhds).and
       (self_mem_nhdsWithin (s := Ioi (0 : ℝ)))).exists
     filter_upwards [Metric.tendstoUniformlyOn_iff.1 hunif δ hδ0] with n hn
-    refine (eLpNorm_le_of_ae_bound (C := δ) ?_).trans hδε.le
+    refine (eLpNorm_le_of_ae_bound (C := δ)
+      ((Lp.aestronglyMeasurable (T (testRestrict μ Ω p F (φ n)))).sub
+        (Lp.aestronglyMeasurable (hmv.toLp v))) ?_).trans hδε.le
     filter_upwards [hT (φ n) _ (coeFn_testRestrict (φ n)), hmv.coeFn_toLp,
       ae_mem_frontier_boundaryMeasure] with x h1 h2 h3
     rw [Pi.sub_apply, h1, h2, ← dist_eq_norm, dist_comm]

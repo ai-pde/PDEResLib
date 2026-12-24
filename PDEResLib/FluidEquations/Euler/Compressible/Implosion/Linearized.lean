@@ -249,9 +249,14 @@ theorem EU_eq {s : ℝ} {X : R3} (hC : DifferentiableAt ℝ (bg.Cs s) X) (hC0 : 
   congr 1
   field_simp
 
-set_option maxHeartbeats 1000000 in
-/-- The `Ũ`-identity, with the derivatives of `ρ, U, P, C̄_s` given as jets. -/
-private theorem decomp_U_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
+section decompU
+
+/-! `decomp_U_aux` is proved one coordinate at a time, so that each coordinate's large
+rational-function identity gets its own heartbeat budget. As a single proof it measured
+330,488 heartbeats; split, the coordinates measure 125,598, 119,151 and 119,114, and
+`decomp_U_aux` itself 3,050 (`#count_heartbeats`, Lean/Mathlib v4.36). -/
+
+variable {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
     {rS cS pS : ℝ} {rX cX pX : Fin 3 → ℝ} {US : R3} {UX : Fin 3 → R3}
     (hρ : HasFDerivAt (fun p : ℝ × R3 => ρ p.1 p.2) (jetCLM rS rX) (s, X))
     (hU : HasFDerivAt (fun p : ℝ × R3 => U p.1 p.2) (jetCLM US UX) (s, X))
@@ -260,52 +265,84 @@ private theorem decomp_U_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3}
     (hUb : HasFDerivAt bg.Ub (fderiv ℝ bg.Ub X) X)
     (hρ0 : ρ s X ≠ 0) (hC0 : bg.Cs s X ≠ 0)
     (hvel : fderiv ℝ bg.Ub X (bg.cx • X + bg.Ub X) + (3 * bg.C X) • gradient bg.C X =
-      bg.cv • bg.Ub X) :
-    bg.projU ρ U P s X = dS (bg.pertU ρ U) s X -
-      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X +
-      (bg.Cs s X ^ 3) • bg.EU s X + bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X := by
-  have hUb2 : HasFDerivAt (fun p : ℝ × R3 => bg.Ub p.2)
-      ((fderiv ℝ bg.Ub X).comp (ContinuousLinearMap.snd ℝ ℝ R3)) (s, X) :=
-    hUb.comp (s, X) (hasFDerivAt_snd)
-  have hUt := (HasFDerivAt.inv_real hC hC0).fun_smul (hρ.fun_smul (hU.sub hUb2))
-  have hPt := (HasFDerivAt.inv_real (hC.pow 2) (pow_ne_zero 2 hC0)).fun_mul
-    ((hP.add ((hρ.const_mul (1/3 : ℝ)).fun_mul (hU.sub hUb2).norm_sq)).sub
-      ((hC.pow 5).const_mul (3/5 : ℝ)))
-  have hPS := (hC.pow 5).const_mul (3/5 : ℝ)
-  have hρs := hasFDerivAt_of_joint hρ
-  have hCs := hasFDerivAt_of_joint hC
-  have hUts := hasFDerivAt_of_joint (f := bg.pertU ρ U) hUt
-  have hS : ∀ j, HasFDerivAt
-      (fun Y => bg.Cs s Y • bg.stress (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s Y (e3 j))
-      _ X := fun j => by
-    simp only [stress, rhoTot_pert]
-    exact hCs.fun_smul ((HasFDerivAt.inv_real hρs hρ0).fun_smul
-      (((HasFDerivAt.inner ℝ hUts (hasFDerivAt_const (e3 j) X)).fun_smul hUts).sub
-        ((hUts.norm_sq.const_mul (1/3 : ℝ)).smul_const (e3 j))))
-  have hSd := fun j => (hS j).fderiv
-  have hCX : DifferentiableAt ℝ (bg.Cs s) X := hCs.differentiableAt
-  have hC3 : (3 * (bg.Cs s X)⁻¹ * bg.C X *
-      (bg.pertP ρ U P s X + bg.pertB ρ U P s X)) • gradient bg.C X =
-      ((bg.Cs s X)⁻¹ * (bg.pertP ρ U P s X + bg.pertB ρ U P s X)) •
-        (bg.cv • bg.Ub X - fderiv ℝ bg.Ub X (bg.cx • X + bg.Ub X)) := by
-    rw [← hvel, add_sub_cancel_left, smul_smul]
-    congr 1
-    ring
-  rw [NU, LU, hC3, bg.EU_eq hCX hC0]
-  simp only [hSd]
-  obtain ⟨BX, hBX⟩ : ∃ BX, fderiv ℝ bg.Ub X = jet3 BX := ⟨_, eq_jet3 _⟩
-  ext i
-  fin_cases i <;>
-  · simp [projU, resRho, resVel, transport, stress, rhoTot_pert, EC,
+      bg.cv • bg.Ub X)
+include hρ hU hP hC hUb hρ0 hC0 hvel
+
+set_option hygiene false in
+/-- The proof of one coordinate of `decomp_U_aux`. -/
+local macro "decomp_U_coord_tac" : tactic => `(tactic| (
+    have hUb2 : HasFDerivAt (fun p : ℝ × R3 => bg.Ub p.2)
+        ((fderiv ℝ bg.Ub X).comp (ContinuousLinearMap.snd ℝ ℝ R3)) (s, X) :=
+      hUb.comp (s, X) (hasFDerivAt_snd)
+    have hUt := (HasFDerivAt.inv_real hC hC0).fun_smul (hρ.fun_smul (hU.sub hUb2))
+    have hPt := (HasFDerivAt.inv_real (hC.pow 2) (pow_ne_zero 2 hC0)).fun_mul
+      ((hP.add ((hρ.const_mul (1/3 : ℝ)).fun_mul (hU.sub hUb2).norm_sq)).sub
+        ((hC.pow 5).const_mul (3/5 : ℝ)))
+    have hPS := (hC.pow 5).const_mul (3/5 : ℝ)
+    have hρs := hasFDerivAt_of_joint hρ
+    have hCs := hasFDerivAt_of_joint hC
+    have hUts := hasFDerivAt_of_joint (f := bg.pertU ρ U) hUt
+    have hS : ∀ j, HasFDerivAt
+        (fun Y => bg.Cs s Y • bg.stress (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s Y (e3 j))
+        _ X := fun j => by
+      simp only [stress, rhoTot_pert]
+      exact hCs.fun_smul ((HasFDerivAt.inv_real hρs hρ0).fun_smul
+        (((HasFDerivAt.inner ℝ hUts (hasFDerivAt_const (e3 j) X)).fun_smul hUts).sub
+          ((hUts.norm_sq.const_mul (1/3 : ℝ)).smul_const (e3 j))))
+    have hSd := fun j => (hS j).fderiv
+    have hCX : DifferentiableAt ℝ (bg.Cs s) X := hCs.differentiableAt
+    have hC3 : (3 * (bg.Cs s X)⁻¹ * bg.C X *
+        (bg.pertP ρ U P s X + bg.pertB ρ U P s X)) • gradient bg.C X =
+        ((bg.Cs s X)⁻¹ * (bg.pertP ρ U P s X + bg.pertB ρ U P s X)) •
+          (bg.cv • bg.Ub X - fderiv ℝ bg.Ub X (bg.cx • X + bg.Ub X)) := by
+      rw [← hvel, add_sub_cancel_left, smul_smul]
+      congr 1
+      ring
+    rw [NU, LU, hC3, bg.EU_eq hCX hC0]
+    simp only [hSd]
+    obtain ⟨BX, hBX⟩ : ∃ BX, fderiv ℝ bg.Ub X = jet3 BX := ⟨_, eq_jet3 _⟩
+    simp [projU, resRho, resVel, transport, stress, rhoTot_pert, EC,
       dS_of_joint (f := bg.pertU ρ U) hUt, dS_of_joint hρ, dS_of_joint hU, dS_of_joint hC,
       fderiv_of_joint (f := bg.pertU ρ U) hUt, fderiv_of_joint (f := bg.pertP ρ U P) hPt,
       fderiv_of_joint hρ, fderiv_of_joint hU, fderiv_of_joint hC, fderiv_of_joint hP, div3,
       gradient_apply_e3, hBX, Fin.sum_univ_three, PiLp.single_apply, PiLp.inner_apply,
       EuclideanSpace.real_norm_sq_eq, pertU, pertP, pertB, pertRho, rhoS, PS]
     field_simp
-    ring
+    ring))
 
-set_option maxHeartbeats 1000000 in
+private theorem decomp_U_coord0 :
+    (bg.projU ρ U P s X).ofLp 0 = (dS (bg.pertU ρ U) s X -
+      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
+      bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 0 := by
+  decomp_U_coord_tac
+
+private theorem decomp_U_coord1 :
+    (bg.projU ρ U P s X).ofLp 1 = (dS (bg.pertU ρ U) s X -
+      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
+      bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 1 := by
+  decomp_U_coord_tac
+
+private theorem decomp_U_coord2 :
+    (bg.projU ρ U P s X).ofLp 2 = (dS (bg.pertU ρ U) s X -
+      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X + (bg.Cs s X ^ 3) • bg.EU s X +
+      bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X).ofLp 2 := by
+  decomp_U_coord_tac
+
+/-- The `Ũ`-identity, with the derivatives of `ρ, U, P, C̄_s` given as jets. -/
+private theorem decomp_U_aux :
+    bg.projU ρ U P s X = dS (bg.pertU ρ U) s X -
+      bg.LU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X +
+      (bg.Cs s X ^ 3) • bg.EU s X + bg.NU (bg.pertU ρ U) (bg.pertP ρ U P) (bg.pertB ρ U P) s X := by
+  ext i
+  fin_cases i
+  exacts [decomp_U_coord0 bg hρ hU hP hC hUb hρ0 hC0 hvel,
+    decomp_U_coord1 bg hρ hU hP hC hUb hρ0 hC0 hvel,
+    decomp_U_coord2 bg hρ hU hP hC hUb hρ0 hC0 hvel]
+
+end decompU
+
+-- measured: 640807 heartbeats (`#count_heartbeats`, Lean/Mathlib v4.36)
+set_option maxHeartbeats 770000 in
 /-- The `P̃`- and `B̃`-identities, with jets. -/
 private theorem decomp_PB_aux {ρ P : ℝ → R3 → ℝ} {U : ℝ → R3 → R3} {s : ℝ} {X : R3}
     {rS cS pS : ℝ} {rX cX pX : Fin 3 → ℝ} {US : R3} {UX : Fin 3 → R3}

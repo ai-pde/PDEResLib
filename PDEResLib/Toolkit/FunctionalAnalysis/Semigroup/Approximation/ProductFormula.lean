@@ -283,7 +283,7 @@ private theorem tendstoUniformlyOn_pow_of_norm_pow_le {G : ℝ → X →L[𝕜] 
       rfl)
   refine ContinuousLinearMap.tendstoUniformlyOn_apply_of_dense
     (G := fun (n : ℕ) t => G (t / n) ^ n) (G' := fun t => T t)
-    (C := max M (MT * Real.exp (|ωT| * τ)))
+    (s := Icc 0 τ) (C := max M (MT * Real.exp (|ωT| * τ)))
     (fun n t ht => (hG _ (div_nonneg ht.1 n.cast_nonneg) n).trans (le_max_left _ _))
     (fun t ht => (hT.norm_le_of_mem_Icc ht).trans (le_max_right _ _)) hD (fun x hx => ?_) x
   obtain ⟨z, -, hlim⟩ := hA x hx
@@ -378,7 +378,7 @@ theorem tendstoUniformlyOn_pow_of_hasCore {F : ℝ → X →L[𝕜] X} {M ω : �
       simpa using this
     have hexp : Tendsto (fun h : ℝ => h⁻¹ * (Real.exp (-(ω * h)) - 1)) (𝓝[>] 0) (𝓝 (-ω)) := by
       have := (hasDerivAt_iff_tendsto_slope.1 hder).mono_left
-        (nhdsWithin_mono (0 : ℝ) fun h (hh : 0 < h) => hh.ne')
+        (nhdsWithin_mono (0 : ℝ) (show Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh => hh.ne'))
       refine this.congr fun h => ?_
       simp [slope_def_field]
       ring

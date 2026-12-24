@@ -75,14 +75,11 @@ theorem continuousLp_of_limit {F : ℝ → (ι → ℝ) → E} (hF : IsSmoothPer
         = fun x => (g t x - F t x) + (F t x - F t₀ x) := by
       funext x; exact (sub_add_sub_cancel _ _ _).symm
     rw [hsplit]
-    refine (eLpNorm_add_le ((Lp.aestronglyMeasurable (g t)).sub
-      (hF.continuous_slice t).aestronglyMeasurable)
-      ((hF.continuous_slice t).sub (hF.continuous_slice t₀)).aestronglyMeasurable hq).trans ?_
+    refine (eLpNorm_add_le hq).trans ?_
     gcongr
     · show eLpNorm (fun x => g t x - F t x) q (vol ι) ≤ _
       rw [hF.eLpNorm_coe_sub q (g t) t, edist_dist, dist_eq_norm]
       exact ENNReal.ofReal_le_ofReal (hbound t ht hside)
-    · exact le_rfl
   intro t₀ ht₀
   by_cases hmem : t₀ ∈ Ioo (0 : ℝ) 1
   · -- interior point
@@ -91,7 +88,10 @@ theorem continuousLp_of_limit {F : ℝ → (ι → ℝ) → E} (hF : IsSmoothPer
       tendsto_iff_edist_tendsto_0.1 hcont
     refine (h1.mono_left nhdsWithin_le_nhds).congr' ?_
     filter_upwards [nhdsWithin_le_nhds (isOpen_Ioo.mem_nhds hmem)] with t ht
-    rw [hf₁ t ht, hf₁ t₀ hmem, eLpNorm_coe_sub_coe]
+    rw [hf₁ t ht, hf₁ t₀ hmem]
+    have hm : AEStronglyMeasurable (fun x => g t x - g t₀ x) (vol ι) :=
+      (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)
+    rw [PDEResLib.eLpNormWithoutMeasurability_eq hm, eLpNorm_coe_sub_coe]
   · -- endpoint: `t₀ = 0` or `t₀ = 1`
     have hcases : t₀ = 0 ∨ t₀ = 1 := by
       rcases ht₀ with ⟨h0, h1⟩
@@ -111,10 +111,10 @@ theorem continuousLp_of_limit {F : ℝ → (ι → ℝ) → E} (hF : IsSmoothPer
       (Eventually.of_forall fun _ => by simp) ?_
     filter_upwards [hside, self_mem_nhdsWithin] with t ht htI
     by_cases htm : t ∈ Ioo (0 : ℝ) 1
-    · exact hend t₀ hmem t htm ht
+    · exact PDEResLib.eLpNormWithoutMeasurability_le.trans (hend t₀ hmem t htm ht)
     · -- `t` is itself an endpoint: both values are those of `F`
       rw [hf₂ t htm, hf₂ t₀ hmem]
-      exact le_add_self
+      exact PDEResLib.eLpNormWithoutMeasurability_le.trans le_add_self
 
 end generic
 

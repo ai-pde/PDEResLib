@@ -375,7 +375,7 @@ theorem HkU.eq_zero_of_multiInner_self_eq_zero (u : WkpU d k 2 U hU)
     rcases (ENNReal.toReal_eq_zero_iff _).mp this with h' | h'
     · exact h'
     · exact absurd h' hm.eLpNorm_lt_top.ne
-  have hae := (eLpNorm_eq_zero_iff hm.1 (by norm_num)).mp hz
+  have hae := (eLpNorm_eq_zero_iff (by norm_num)).mp hz
   refine WkpU.ext_ae (hae.trans ?_)
   exact (AEEqFun.coeFn_zero (μ := μU d U) (β := ℝ)).symm
 

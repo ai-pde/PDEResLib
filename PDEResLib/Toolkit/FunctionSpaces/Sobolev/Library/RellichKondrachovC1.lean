@@ -556,8 +556,7 @@ theorem memLp_sobolevConjugate_of_hasC1Boundary {Ω : Set (EN m)} (hΩ : IsOpen 
     MemLp (u : RN m → ℝ) (ENNReal.ofReal (Inequalities.sobolevConjugate (dN m : ℕ) p.toReal))
       (μU (dN m) (toPi m '' Ω)) := by
   obtain ⟨C, hC, hCu⟩ := exists_sobolev_inequality_of_hasC1Boundary hΩ hb hC1 hpt hpn
-  exact ⟨WkpU.aestronglyMeasurable u,
-    lt_of_le_of_lt (hCu u) (ENNReal.mul_lt_top hC.lt_top enorm_lt_top)⟩
+  exact lt_of_le_of_lt (hCu u) (ENNReal.mul_lt_top hC.lt_top enorm_lt_top)
 
 
 end Sobolev

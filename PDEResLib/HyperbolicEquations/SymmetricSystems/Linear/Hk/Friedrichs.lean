@@ -436,9 +436,8 @@ private theorem exists_norm_gammaT_le {C : ℝ} {k : ℕ} (hA : ∀ j, CoeffBoun
     rw [coe_gammaT]
     simp [Finset.sum_apply]
   rw [hfun, eLpNorm_neg]
-  refine (eLpNorm_add_le (Finset.aestronglyMeasurable_sum _ fun l _ =>
-    (cA l).aestronglyMeasurable) cB.aestronglyMeasurable one_le_two).trans ?_
-  refine (add_le_add (eLpNorm_sum_le (fun l _ => (cA l).aestronglyMeasurable) one_le_two)
+  refine (eLpNorm_add_le one_le_two).trans ?_
+  refine (add_le_add (eLpNorm_sum_le one_le_two)
     eB).trans ?_
   calc ∑ l, eLpNorm (commut (S.A l) i (pd l (U : Sp n → St m))) 2 volume +
         ENNReal.ofReal (√CB * N)
@@ -1084,13 +1083,16 @@ theorem exists_eLpNorm_op_convolution_le {C : ℝ} (hS : S.Regular C) :
   have hGe : eLpNorm (G : Sp n → St m) 2 volume = ENNReal.ofReal ‖G‖ := by
     rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top G)]
   rw [hsplit]
-  refine (eLpNorm_add_le hcG.aestronglyMeasurable
-    ((S.continuous_op hv).sub hcG).aestronglyMeasurable one_le_two).trans ?_
+  refine (eLpNorm_add_le one_le_two).trans ?_
   have h1 : eLpNorm (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) 2 volume ≤ ENNReal.ofReal ‖G‖ :=
     (PDEResLib.eLpNorm_normed_convolution_le _ one_le_two
       (Lp.aestronglyMeasurable G)).trans hGe.le
   have h2 : eLpNorm (fun x => S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x) 2
       volume ≤ ENNReal.ofReal (B * ‖V‖) := by
+    have hm : AEStronglyMeasurable
+        (fun x => S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x) :=
+      ((S.continuous_op hv).sub hcG).aestronglyMeasurable
+    rw [← PDEResLib.eLpNormWithoutMeasurability_eq hm]
     refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε
       (Lp.aestronglyMeasurable V) (Filter.Eventually.of_forall
         (S.enorm_op_convolution_sub_le h hS hε hM₀' hM₁' (hM₀ ε hε) (hM₁ ε hε)))).trans

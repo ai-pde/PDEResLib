@@ -198,7 +198,7 @@ omit [FiniteDimensional ℝ V] in
 /-- The norm determinant of an injective map is positive. -/
 theorem _root_.ContinuousLinearMap.normDet_pos {A : U →L[ℝ] V} (hA : Injective A) :
     0 < (A : U →ₗ[ℝ] V).normDet :=
-  (LinearMap.normDet_nonneg _).lt_of_ne' (((A : U →ₗ[ℝ] V).normDet_ne_zero_tfae.out 0 4).2 hA)
+  (LinearMap.normDet_nonneg _).lt_of_ne' (((A : U →ₗ[ℝ] V).normDet_ne_zero_tfae.out 1 5).2 hA)
 
 end NormDet
 

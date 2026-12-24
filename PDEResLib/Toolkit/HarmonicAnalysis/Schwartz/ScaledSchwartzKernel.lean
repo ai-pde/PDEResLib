@@ -56,7 +56,7 @@ theorem fourier_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (ξ : V) 
 /-- `‖𝓕⁻ m‖_{L^s} < ∞` for every `s` (`𝓕⁻ m` is a Schwartz function). -/
 theorem eLpNorm_fourierInv_ne_top (m : 𝓢(V, ℂ)) (s : ℝ≥0∞) :
     eLpNorm ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) s volume ≠ ∞ :=
-  ((𝓕⁻ m : 𝓢(V, ℂ)).memLp s volume).2.ne
+  ((𝓕⁻ m : 𝓢(V, ℂ)).memLp s volume).eLpNorm_ne_top
 
 /-- **Scaling law**: `‖K_N‖_{L^s} = N^{d(1 − 1/s)} ‖𝓕⁻ m‖_{L^s}` (`K_N(x) = N^d (𝓕⁻ m)(Nx)`). -/
 theorem eLpNorm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (s : ℝ≥0∞) :
@@ -71,14 +71,16 @@ theorem eLpNorm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (s : ℝ�
   have hfun : (scaledKernel m hN : V → ℂ) = ((N ^ d : ℝ) : ℂ) • fun x => K (N • x) := by
     funext x
     rw [Pi.smul_apply, smul_eq_mul, scaledKernel_apply]
+  have hKc : Continuous K := (𝓕⁻ m : 𝓢(V, ℂ)).continuous
   have hdil : eLpNorm (fun x => K (N • x)) s volume =
       ENNReal.ofReal ((N ^ d)⁻¹) ^ t * eLpNorm K s volume := by
     have h1 : eLpNorm (fun x => K (N • x)) s volume =
         eLpNorm (YoungConvolution.dilate N fun x => ‖K x‖) s volume := by
-      rw [← eLpNorm_norm]
+      rw [← eLpNorm_norm _ (show AEStronglyMeasurable (fun x => K (N • x)) volume from
+        (hKc.comp (continuous_const.smul continuous_id)).aestronglyMeasurable)]
       rfl
     rw [h1, YoungConvolution.eLpNorm_dilate volume hN (g := fun x => ‖K x‖)
-      (by fun_prop : Continuous fun x => ‖K x‖).aestronglyMeasurable, eLpNorm_norm]
+      (by fun_prop : Continuous fun x => ‖K x‖).aestronglyMeasurable, eLpNorm_norm _ hKc.aestronglyMeasurable]
   rw [hfun, eLpNorm_const_smul, hdil, ← mul_assoc]
   congr 1
   rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hNd,

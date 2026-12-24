@@ -292,14 +292,18 @@ private theorem lintegral_bracket_mul_enorm_le {f g : V → ℝ} (hf : Measurabl
         eLpNorm (fun v => bracket v ^ q * g v) 2 volume := by
   let F (v : V) := bracket v ^ p * f v
   let G (v : V) := bracket v ^ q * g v
-  have hF := (continuous_bracket_rpow p).measurable.mul hf
-  have hG := (continuous_bracket_rpow q).measurable.mul hg
+  have hF : Measurable F := (continuous_bracket_rpow p).measurable.mul hf
+  have hG : Measurable G := (continuous_bracket_rpow q).measurable.mul hg
   have H := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume : Measure V)
     Real.HolderConjugate.two_two (f := fun v => ‖F v‖ₑ) (g := fun v => ‖G v‖ₑ)
     hF.enorm.aemeasurable hG.enorm.aemeasurable
   simp only [Pi.mul_apply] at H
-  simp only [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
-    ENNReal.toReal_ofNat]
+  change _ ≤ eLpNorm F 2 volume * eLpNorm G 2 volume
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      hF.aestronglyMeasurable,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      hG.aestronglyMeasurable]
+  simp only [ENNReal.toReal_ofNat]
   refine (lintegral_congr fun v => ?_).le.trans H
   simp only [F, G, enorm_mul, Real.enorm_of_nonneg (bracket_rpow_nonneg _ _)]
   rw [Real.rpow_add (bracket_pos v), ENNReal.ofReal_mul (bracket_rpow_nonneg _ _)]

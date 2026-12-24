@@ -41,7 +41,6 @@ theorem exists_theta {γ δ : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) :
     _ = 1 + δ := by
         rw [← Real.rpow_mul (by linarith), show -γ⁻¹ * -γ = 1 by field_simp, Real.rpow_one]
 
-set_option maxHeartbeats 800000 in
 variable (d) in
 /-- **The core Harnack estimate** (CS Theorem 10.1). -/
 theorem exists_mul_rpow_le_of_isNonlocalPucci (hd : 0 < d) {lam Lam σ₀ : ℝ} (hl : 0 < lam)

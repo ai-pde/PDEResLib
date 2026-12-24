@@ -62,7 +62,7 @@ theorem tendsto_integral_prod_low_smul {ι : Type*} [Fintype ι] {z : ι → X �
     rw [norm_smul, norm_prod]
     apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
     calc
-      _ ≤ ∏ _ : ι, C := Finset.prod_le_prod (fun _ _ => norm_nonneg _)
+      _ ≤ ∏ _ : ι, C := Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
         (fun i _ => hbound n (z i x))
       _ = _ := Finset.prod_const C
   · refine ae_of_all _ fun x => tendsto_const_nhds.congr' ?_

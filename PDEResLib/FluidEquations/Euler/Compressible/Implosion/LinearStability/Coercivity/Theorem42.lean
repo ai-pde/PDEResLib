@@ -182,7 +182,10 @@ theorem topRem_le (hχ : IsRadialCutoff χ) (k : ℕ) :
       (3 * (3 ^ (k + 1) * SA) + 3 ^ (k + 1) * SZ +
         (N : ℝ) * (5 * (12 * |K1| + 6 * |K2|) * 3 ^ k)) * 3 ^ N * remSum P (k + 1) W X} :=
     isClosed_le hcont (continuous_const.mul (continuous_remSum P (k + 1) hW1))
-  have hsub : ({0}ᶜ : Set R3) ⊆ _ := fun X hX => key X hX
+  have hsub : ({0}ᶜ : Set R3) ⊆ {X : R3 | ‖topRem P χ R0 s (k + 1) W X‖ ≤
+      (3 * (3 ^ (k + 1) * SA) + 3 ^ (k + 1) * SZ +
+        (N : ℝ) * (5 * (12 * |K1| + 6 * |K2|) * 3 ^ k)) * 3 ^ N * remSum P (k + 1) W X} :=
+    fun X hX => key X hX
   have := hcl.closure_subset_iff.2 hsub
   rw [(dense_compl_singleton (0 : R3)).closure_eq] at this
   exact this (mem_univ X)

@@ -45,7 +45,6 @@ variable {n : ℕ}
 
 /-- The real Euclidean space of dimension `n`. -/
 local notation "E" => EuclideanSpace ℝ (Fin n)
-set_option maxHeartbeats 400000 in
 /-- **Segment fundamental theorem of calculus**: `|v(y) − v(x)| ≤ |y − x| ∫₀¹ ‖Dv(x + t(y−x))‖ dt`.
 Reference: `Morrey.abs_sub_le_integral_segment` (`PDE/Inequalities/MorreyLocalEstimate.lean`).
 Reuse rationale: the segment form of the fundamental theorem of calculus is the pointwise input of every potential estimate (Morrey, Poincaré on convex sets). -/
@@ -143,7 +142,6 @@ theorem subst_integral_mul' (g : ℝ → ℝ) (ρ : ℝ) :
   have h := smul_integral_comp_mul_left g ρ (a := (0:ℝ)) (b := 1)
   simp only [mul_zero, mul_one, smul_eq_mul] at h; exact h
 
-set_option maxHeartbeats 800000 in
 /-- Radial form of the segment integral: `‖ρσ‖ ∫₀¹ F(tρσ) dt = ∫₀^ρ F(sσ) ds` for `ρ ≥ 0`.
 Reference: `Morrey.pointwise_LHS_eq` (`PDE/Inequalities/MorreyLocalEstimate.lean`).
 Reuse rationale: the radial reparametrization of segment integrals in polar coordinates. -/
@@ -154,11 +152,12 @@ theorem pointwise_LHS_eq {F : E → ℝ} (σ : sphere (0 : E) 1) (ρ : ℝ) (hρ
   · simp
   have hσ : ‖(σ : E)‖ = 1 := mem_sphere_zero_iff_norm.mp σ.2
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos hρ_pos, hσ, mul_one]
-  simp_rw [show ∀ t : ℝ, F (t • ρ • (σ : E)) = F ((ρ * t) • (σ : E)) from
-    fun t => by congr 1; rw [smul_smul]; ring_nf]
-  exact subst_integral_mul' (fun s => F (s • ↑σ)) ρ
+  have hfun : (fun t : ℝ => F (t • (ρ • (σ : E)))) =
+      (fun t : ℝ => F ((ρ * t) • (σ : E))) := funext fun t => by
+    rw [smul_smul, mul_comm t ρ]
+  rw [hfun]
+  exact subst_integral_mul' (fun s => F (s • (σ : E))) ρ
 
-set_option maxHeartbeats 6400000 in
 /-- Polar decomposition of `∫_{B(0,r)} f` for continuous `f`.
 Reference: `Morrey.ball_integral_eq_polar` (`PDE/Inequalities/MorreyLocalEstimate.lean`).
 Reuse rationale: polar coordinates on Euclidean balls for continuous integrands, the basic tool of kernel estimates. -/
@@ -217,7 +216,6 @@ theorem ball_integral_eq_polar (hn : 0 < n) {f : E → ℝ} (hf : Continuous f)
     show Ioi (0:ℝ) ∩ Iio r = Ioo 0 r from Ioi_inter_Iio,
     ← integral_Ioc_eq_integral_Ioo, intervalIntegral.integral_of_le hr.le]
 
-set_option maxHeartbeats 3200000 in
 /-- Integrability of `F(z)/‖z‖^{n−1}` on `B(0,r)` for continuous `F ≥ 0`
 (via `integrableOn_fun_norm_addHaar`).
 Reference: `Morrey.integrableOn_div_norm_pow` (`PDE/Inequalities/MorreyLocalEstimate.lean`).
@@ -250,7 +248,6 @@ theorem integrableOn_div_norm_pow (hn : 0 < n) {F : E → ℝ} (hF : Continuous 
       exact div_le_div_of_nonneg_right (hmax (Metric.ball_subset_closedBall hz))
         (pow_nonneg (norm_nonneg z) _)))
 
-set_option maxHeartbeats 6400000 in
 /-- Polar decomposition `∫_{B(0,r)} F(z)/‖z‖^{n−1} = ∫_S ∫₀ʳ F(ρσ) dρ dσ`.
 Reference: `Morrey.rhs_polar_eq` (`PDE/Inequalities/MorreyLocalEstimate.lean`).
 Reuse rationale: polar coordinates for the Riesz-kernel integral `∫_B F(z)/|z|^{n−1}`. -/
@@ -308,7 +305,6 @@ theorem rhs_polar_eq (hn : 0 < n) {F : E → ℝ} (hF : Continuous F)
     show Ioi (0:ℝ) ∩ Iio r = Ioo 0 r from Ioi_inter_Iio,
     ← integral_Ioc_eq_integral_Ioo, intervalIntegral.integral_of_le hr.le]
 
-set_option maxHeartbeats 6400000 in
 /-- **Core potential inequality** (polar coordinates and Hardy): for continuous `F ≥ 0`,
 `∫_{B(0,r)} ‖w‖ ∫₀¹ F(tw) dt dw ≤ (rⁿ/n) ∫_{B(0,r)} F(z)/‖z‖^{n−1} dz`.
 Reference: `Morrey.core_inequality` (`PDE/Inequalities/MorreyLocalEstimate.lean`).
@@ -378,7 +374,6 @@ theorem integrableOn_ball_of_continuous {f : E → ℝ} (hf : Continuous f) (c :
   hf.continuousOn.integrableOn_compact (isCompact_closedBall c r) |>.mono
     Metric.ball_subset_closedBall le_rfl
 
-set_option maxHeartbeats 1600000 in
 /-- [tbnode: ref:67fb54cee61d259f44ca4e1c] **Local Morrey estimate** for `C¹` functions:
 for `n ≥ 1`, `v ∈ C¹(ℝⁿ)` (Euclidean), `x ∈ ℝⁿ` and `r > 0`,
 `∫_{B(x,r)} |v(y) − v(x)| dy ≤ (rⁿ/n) ∫_{B(x,r)} ‖Dv(z)‖ / |x − z|^{n−1} dz`.
@@ -735,18 +730,18 @@ theorem exists_abs_le_of_test {p : ℝ} (hp : (d : ℝ) < p) :
       exact ENNReal.ofReal_le_ofReal (le_trans (by exact_mod_cast d.pos) hp.le)
     calc eLpNorm (fun z => ‖fderiv ℝ v z‖) (ENNReal.ofReal p) volume
         ≤ eLpNorm (∑ i, fun z => |fderiv ℝ φ (eucl d z) (Pi.single i 1)|) (ENNReal.ofReal p) volume := by
-          refine eLpNorm_mono fun z => ?_
+          refine eLpNorm_mono (measurable_fderiv ℝ v).norm.aestronglyMeasurable fun z => ?_
           rw [Finset.sum_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_norm,
             abs_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)]
           exact norm_fderiv_comp_eucl_le φ z
       _ ≤ ∑ i, eLpNorm (fun z => |fderiv ℝ φ (eucl d z) (Pi.single i 1)|) (ENNReal.ofReal p) volume :=
-          eLpNorm_sum_le (fun i _ => ((hcont i).comp (eucl d).continuous).abs.aestronglyMeasurable) hp1
+          eLpNorm_sum_le hp1
       _ = ∑ i, eLpNorm (fun y => fderiv ℝ φ y (Pi.single i 1)) (ENNReal.ofReal p) volume := by
           refine Finset.sum_congr rfl fun i _ => ?_
           have habs : (fun z : EuclideanSpace ℝ (Fin d) => |fderiv ℝ φ (eucl d z) (Pi.single i 1)|)
               = fun z => ‖((fun y => fderiv ℝ φ y (Pi.single i 1)) ∘ eucl d) z‖ := by
             funext z; simp [Real.norm_eq_abs]
-          rw [habs, eLpNorm_norm]
+          rw [habs, eLpNorm_norm _ (((hcont i).comp (eucl d).continuous).aestronglyMeasurable)]
           exact eLpNorm_comp_measurePreserving (hcont i).aestronglyMeasurable hmp
   rw [h1]
   refine add_le_add le_rfl ?_

@@ -45,7 +45,6 @@ theorem wnorm_congr_ae {F G : α → E} {p : ℝ} {μ : Measure α} (h : F =ᵐ[
   congr 2
   refine measure_congr ?_
   filter_upwards [h] with x hx
-  show (l < ‖F x‖) = (l < ‖G x‖)
   rw [hx]
 
 end WeakLp

@@ -67,7 +67,7 @@ theorem tendsto_intervalIntegral_apply_comp {V : Type*} [NormedAddCommGroup V] [
   · have hc : Continuous (fun x : V => A n (N (A n x))) :=
       (A n).continuous.comp (hN.comp (A n).continuous)
     exact (ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
-      hFs.1 (hc.comp_aestronglyMeasurable hU.1)
+      hFs.aestronglyMeasurable (hc.comp_aestronglyMeasurable hU.aestronglyMeasurable)
   · refine ((F τ).le_opNorm _).trans ?_
     calc ‖F τ‖ * ‖A n (N (A n (u τ)))‖
         ≤ ‖F τ‖ * (max C 0 * (max K 0 * (max C 0 * ‖u τ‖))) := by

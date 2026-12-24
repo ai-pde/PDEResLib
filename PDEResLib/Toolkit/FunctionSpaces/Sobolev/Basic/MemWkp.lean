@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 
 /-!
 # Sobolev functions: the predicate `MemWkp`
@@ -216,18 +217,16 @@ end Uniqueness
 theorem zero : HasWeakFTaylorSeriesUpTo μ Ω k (0 : E → F) 0 :=
   ⟨fun x => by simp only [Pi.zero_apply, map_zero], fun i _ => by
     convert (hasWeakFDeriv_zero (μ := μ) (Ω := Ω) (F := E [×i]→L[ℝ] F)) using 1
-    · rfl
-    · funext x
-      exact curryLeft_zero (E := E) (F := F) i⟩
+    funext x
+    exact curryLeft_zero (E := E) (F := F) i⟩
 
 /-- Families of weak differentials commute with negation. -/
 theorem neg (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) :
     HasWeakFTaylorSeriesUpTo μ Ω k (-f) (-D) :=
   ⟨fun x => by simp only [Pi.neg_apply, h.1 x, map_neg], fun i hi => by
     convert (h.2 i hi).neg using 1
-    · rfl
-    · funext x
-      exact curryLeft_neg (E := E) (F := F) i _⟩
+    funext x
+    exact curryLeft_neg (E := E) (F := F) i _⟩
 
 /-- Families of weak differentials commute with multiplication by a constant of any normed field
 `𝕜` acting on `F` (commuting with the real scalars), e.g. `𝕜 = ℂ` for complex-valued `f`. -/
@@ -236,9 +235,7 @@ theorem const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMulC
     HasWeakFTaylorSeriesUpTo μ Ω k (c • f) (c • D) :=
   ⟨fun x => by ext; simp [h.1 x], fun i hi =>
     ⟨(h.2 i hi).1.smul c, fun v => by
-      convert ((h.2 i hi).2 v).const_smul c using 1
-      · funext x; ext; rfl
-      · funext x; ext; rfl⟩⟩
+      exact ((h.2 i hi).2 v).const_smul c⟩⟩
 
 variable [OpensMeasurableSpace E]
 
@@ -247,9 +244,8 @@ theorem add (h₁ : HasWeakFTaylorSeriesUpTo μ Ω k f D₁) (h₂ : HasWeakFTay
     HasWeakFTaylorSeriesUpTo μ Ω k (f + g) (D₁ + D₂) :=
   ⟨fun x => by simp only [Pi.add_apply, h₁.1 x, h₂.1 x, map_add], fun i hi => by
     convert (h₁.2 i hi).add (h₂.2 i hi) using 1
-    · rfl
-    · funext x
-      exact curryLeft_add (E := E) (F := F) i _ _⟩
+    funext x
+    exact curryLeft_add (E := E) (F := F) i _ _⟩
 
 /-- Families of weak differentials commute with subtraction. -/
 theorem sub (h₁ : HasWeakFTaylorSeriesUpTo μ Ω k f D₁) (h₂ : HasWeakFTaylorSeriesUpTo μ Ω k g D₂) :
@@ -345,8 +341,10 @@ theorem norm_weakFDeriv (f : E → F) (x : E) :
 
 /-- The weak differential and the weak first differential have the same `Lᵖ` norms. -/
 theorem eLpNorm_weakFDeriv (f : E → F) (p : ℝ≥0∞) (ν : Measure E) :
-    eLpNorm (weakFDeriv μ Ω f) p ν = eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν :=
-  eLpNorm_congr_norm_ae (Eventually.of_forall fun x => norm_weakFDeriv f x)
+    eLpNormWithoutMeasurability (weakFDeriv μ Ω f) p ν =
+      eLpNormWithoutMeasurability (weakIteratedFDeriv μ Ω 1 f) p ν :=
+  eLpNormWithoutMeasurability_congr_eNorm_ae (Eventually.of_forall fun x => by
+    rw [← ofReal_norm, ← ofReal_norm, norm_weakFDeriv])
 
 section Uniqueness
 
@@ -434,7 +432,7 @@ theorem MemWkp.memLp (h : MemWkp μ Ω p k f) : MemLp f p (μ.restrict Ω) :=
 `μ.restrict Ω`. -/
 theorem MemWkp.aestronglyMeasurable (h : MemWkp μ Ω p k f) :
     AEStronglyMeasurable f (μ.restrict Ω) :=
-  h.memLp.1
+  h.memLp.aestronglyMeasurable
 
 /-! ### The whole space `Ω = ⊤` -/
 
@@ -770,7 +768,7 @@ theorem HasWeakFTaylorSeriesUpTo.ae_apply_comp_perm (h : HasWeakFTaylorSeriesUpT
     filter_upwards [H j hj] with x hx σ v
     have := Module.Basis.ext_multilinear (f := (D j x).toMultilinearMap.domDomCongr σ)
       (g := (D j x).toMultilinearMap) (fun _ => b) (hx σ)
-    exact congrArg (fun g : MultilinearMap ℝ (fun _ : Fin j => E) F => g v) this
+    exact congrArg (fun g : ((Fin j → E) →ₘₗ[ℝ] F) => g v) this
   intro j hj
   induction j with
   | zero =>

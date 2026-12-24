@@ -135,7 +135,6 @@ private theorem surjective_ofRealLp (m w : ℝ) :
   rw [coe_ofRealLp, he]
   exact (weightedLpIso m w).symm_apply_apply u.1
 
-set_option maxHeartbeats 700000 in
 /-- There exists `f : 𝓢(E, ℝ)` such that `ofRealSchwartzₗ m w f` equals `ofRealLp m w (g.toLp 2)`.
 -/
 private theorem exists_ofRealSchwartz_eq_ofRealLp (m w : ℝ) (g : 𝓢(E, ℝ)) :

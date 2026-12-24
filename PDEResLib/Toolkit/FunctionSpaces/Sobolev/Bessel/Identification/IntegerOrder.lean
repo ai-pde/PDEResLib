@@ -260,7 +260,7 @@ theorem MemWkp.lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) {j :
     dsimp only at hξ ⊢
     rw [hξ, enorm_smul, mul_pow, enorm_prod_fourierSymbol_sq]
   simp_rw [enorm_toFrobenius_sq]
-  rw [lintegral_finsetSum' _ fun s _ => ((hm s).1.enorm.pow_const 2)]
+  rw [lintegral_finsetSum' _ fun s _ => ((hm s).aestronglyMeasurable.eNorm.pow_const 2)]
   simp_rw [key]
   have hsum : ∫⁻ ξ, ∑ s : Fin j → Fin (Module.finrank ℝ E),
       ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ 2) *
@@ -268,8 +268,11 @@ theorem MemWkp.lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) {j :
       ∑ s : Fin j → Fin (Module.finrank ℝ E), ∫⁻ ξ,
         ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ 2) *
           ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
-    lintegral_finsetSum' _ fun s _ => (by fun_prop : AEMeasurable _ volume).mul
-      ((Lp.aestronglyMeasurable _).enorm.pow_const 2)
+    lintegral_finsetSum' _ fun s _ => by
+      have hm : Continuous (fun ξ : E => ∏ i, (2 * π * ⟪ξ, b (s i)⟫) ^ (2 : ℕ)) := by
+        fun_prop
+      exact hm.measurable.ennreal_ofReal.aemeasurable.mul
+        ((Lp.aestronglyMeasurable (𝓕 (h.memLp_top.toLp f))).eNorm.pow_const 2)
   rw [← hsum]
   refine lintegral_congr fun ξ => ?_
   rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun _ _ => by positivity,
@@ -286,8 +289,10 @@ theorem MemWkp.sum_lintegral_enorm_toFrobenius_sq (h : MemWkp volume ⊤ 2 k f) 
         ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 =
       ∑ j ∈ Finset.range (k + 1), ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ (2 * j)) *
         ‖(𝓕 (h.memLp_top.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
-    lintegral_finsetSum' _ fun j _ => (by fun_prop : AEMeasurable _ volume).mul
-      ((Lp.aestronglyMeasurable _).enorm.pow_const 2)
+    lintegral_finsetSum' _ fun j _ => by
+      have hm : Continuous (fun ξ : E => (2 * π * ‖ξ‖) ^ (2 * j)) := by fun_prop
+      exact hm.measurable.ennreal_ofReal.aemeasurable.mul
+        ((Lp.aestronglyMeasurable (𝓕 (h.memLp_top.toLp f))).eNorm.pow_const 2)
   rw [Finset.sum_congr rfl fun j hj => h.lintegral_enorm_toFrobenius_sq
     (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)), ← hsum]
   refine lintegral_congr fun ξ => ?_
@@ -419,7 +424,7 @@ omit [MeasurableSpace E] [BorelSpace E] in
 private theorem norm_basisSymbol_le {j : ℕ} (s : Fin j → ι) (ξ : E) :
     ‖basisSymbol s ξ‖ ≤ (2 * π * ‖ξ‖) ^ j := by
   rw [basisSymbol, norm_prod]
-  refine (Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun i _ => ?_).trans_eq
+  refine (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ => ?_).trans_eq
     (by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin])
   refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
   have hi : |⟪ξ, bE (s i)⟫| ≤ ‖ξ‖ :=

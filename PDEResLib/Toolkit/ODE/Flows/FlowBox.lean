@@ -5,7 +5,6 @@ import PDEResLib.Toolkit.ODE.Flows.ParameterFlowAlongSolution
 import PDEResLib.Toolkit.ODE.Dynamics.OmegaLimitPoint
 import PDEResLib.Toolkit.DeclarationCompatibility
 import PDEResLib.Toolkit.ODE.Library.PoincareReturnMap
-import PDEResLib.Toolkit.PDE.ClassicalPDE.HamiltonJacobi.UxSqTwoUySqEqXSqTwoYSq2D
 
 /-!
 # Flow box of a `C¹` planar field and continuity of the first-return map
@@ -97,7 +96,7 @@ namespace Planar
 
 /-- `det v w = v₁ w₂ − v₂ w₁`. -/
 def det (v w : ℝ × ℝ) : ℝ :=
-  toolkit_unfold% (_root_.HamiltonJacobi.UxSqTwoUySq.det2 v w)
+  v.1 * w.2 - v.2 * w.1
 
 /-- The linear chart `(a, b) ↦ a • v + b • w` of `ℝ²`. -/
 noncomputable def frame (v w : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=

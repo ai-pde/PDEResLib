@@ -256,7 +256,7 @@ theorem integral_sq_convolution_le (hκ : Continuous κ) (hκc : HasCompactSuppo
     integral_nonneg fun _ => sq_nonneg _
   have hB : 0 ≤ ∫ x, ‖g x‖ ^ 2 := integral_nonneg fun _ => sq_nonneg _
   have hI : 0 ≤ ∫ z, |κ z| := integral_nonneg fun _ => abs_nonneg _
-  have h := PDEResLib.eLpNorm_convolution_lsmul_le hκ.aestronglyMeasurable hm.1 one_le_two
+  have h := PDEResLib.eLpNorm_convolution_lsmul_le hκ.aestronglyMeasurable hm.aestronglyMeasurable one_le_two
   rw [← ofReal_integral_norm_eq_lintegral_enorm (hκ.integrable_of_hasCompactSupport hκc)] at h
   simp only [Real.norm_eq_abs] at h
   have h2 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hm.eLpNorm_ne_top) h
@@ -515,11 +515,8 @@ m)` belongs to $L^2$ with respect to `volume`. -/
 theorem HkMollAux.memLp_convolution_mollifier {ε : ℝ} (_hε : 0 < ε) (g : L2 n m) :
     MemLp ((bumpOfRadius (Sp n) ε).normed volume ⋆[lsmul ℝ ℝ, volume] (g : Sp n → St m)) 2
       volume :=
-  ⟨((bumpOfRadius (Sp n) ε).hasCompactSupport_normed.continuous_convolution_left _
-      (bumpOfRadius (Sp n) ε).continuous_normed
-      ((Lp.memLp g).locallyIntegrable one_le_two)).aestronglyMeasurable,
-    (PDEResLib.eLpNorm_normed_convolution_le _ one_le_two
-      (Lp.aestronglyMeasurable g)).trans_lt (Lp.memLp g).2⟩
+  (PDEResLib.eLpNorm_normed_convolution_le _ one_le_two
+    (Lp.aestronglyMeasurable g)).trans_lt (Lp.memLp g).eLpNorm_lt_top
 
 /-- Mollification on `L²`. -/
 def HkMollAux.convL2 {ε : ℝ} (hε : 0 < ε) : L2 n m →L[ℂ] L2 n m :=

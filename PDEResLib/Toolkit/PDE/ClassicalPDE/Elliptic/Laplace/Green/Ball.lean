@@ -465,9 +465,13 @@ theorem continuousOn_poissonKernel {R : ℝ} (hR : 0 < R) (x : E) :
   have hσ : 0 < (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) :=
       measureReal_sphere_pos 0 one_pos
   unfold poissonKernel
-  refine continuousOn_const.div (by fun_prop) fun y hy => ?_
-  have : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr (Ne.symm hy))
-  positivity
+  have hc : Continuous (fun y : E =>
+      ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * R) *
+        ‖x - y‖ ^ finrank ℝ E) :=
+    continuous_const.mul ((continuous_const.sub continuous_id').norm.pow _)
+  refine continuousOn_const.div hc.continuousOn fun y hy => ?_
+  exact mul_ne_zero (mul_ne_zero hσ.ne' hR.ne')
+    (pow_ne_zero _ (norm_pos_iff.mpr (sub_ne_zero.mpr (Ne.symm hy))).ne')
 
 /-- `K(x,·)` is continuous on the sphere for `x` in the ball. -/
 theorem continuousOn_poissonKernel_sphere {R : ℝ} (hR : 0 < R) {x : E}
@@ -647,8 +651,13 @@ theorem eq_integral_sphere_poissonKernel_mul_of_continuousOn (hn : 2 ≤ finrank
       poissonKernel p.1 x ((0 : E) + p.1 • p.2) * u ((0 : E) + p.1 • p.2))
       (Icc ρ₀ R ×ˢ sphere (0 : E) 1) := by
     refine ContinuousOn.mul ?_ (huc.comp hmap_cont.continuousOn hmap)
-    unfold poissonKernel
-    exact ContinuousOn.div (by fun_prop) (by fun_prop) hden
+    have hnum : Continuous (fun p : ℝ × E => p.1 ^ (2 : ℕ) - ‖x‖ ^ (2 : ℕ)) :=
+      (continuous_fst.pow 2).sub continuous_const
+    have hden_cont : Continuous (fun p : ℝ × E =>
+        (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * p.1 *
+          ‖x - ((0 : E) + p.1 • p.2)‖ ^ finrank ℝ E) :=
+      (continuous_const.mul continuous_fst).mul ((continuous_const.sub hmap_cont).norm.pow _)
+    exact ContinuousOn.div hnum.continuousOn hden_cont.continuousOn hden
   have hI_cont : ContinuousOn (fun ρ => ∫ θ in sphere (0 : E) 1,
       poissonKernel ρ x ((0 : E) + ρ • θ) * u ((0 : E) + ρ • θ) ∂μHE[finrank ℝ E - 1]) (Icc ρ₀ R) :=
     continuousOn_integral_sphere_param
@@ -780,8 +789,8 @@ theorem fderiv_apply_eq_sphere_integral_of_continuousOn (hn : 2 ≤ finrank ℝ 
   have hF_cont : ContinuousOn F (Icc (R / 2) R) := by
     refine ContinuousOn.mul ?_ hI_cont
     refine continuousOn_const.div (continuousOn_const.mul continuousOn_id) fun ρ hρ => ?_
-    have : 0 < ρ := by linarith [hρ.1]
-    positivity
+    have hρ' : 0 < ρ := (half_pos hR).trans_le hρ.1
+    exact mul_ne_zero hσ.ne' hρ'.ne'
   rw [hresc R hR]
   exact (eq_of_continuousOn_Icc_of_eqOn_Ioo (by linarith) hF_cont hFu).symm
 

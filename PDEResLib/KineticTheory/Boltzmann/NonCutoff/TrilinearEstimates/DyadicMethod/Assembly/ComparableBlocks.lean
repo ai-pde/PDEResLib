@@ -47,7 +47,8 @@ private theorem low_and_block_even (χ : Besov.Cutoff (Vel 3)) (hχ : ∀ v, χ 
 $L^{p}$ seminorm of `f` for `volume`. -/
 private theorem eLpNorm_schwartz_re_le (f : 𝓢(Vel 3, ℂ)) (p : ℝ≥0∞) :
     eLpNorm (f.postcompCLM Complex.reCLM) p volume ≤ eLpNorm f p volume :=
-  eLpNorm_mono_ae (ae_of_all _ fun v => Complex.abs_re_le_norm (f v))
+  eLpNorm_mono_ae (f.postcompCLM Complex.reCLM).continuous.aestronglyMeasurable
+    (ae_of_all _ fun v => Complex.abs_re_le_norm (f v))
 
 /-- The two bounds in He, Lemma 2.3, for a fixed radial kinetic factor.
 The constant includes the width of the test-frequency windows. -/

@@ -101,7 +101,8 @@ theorem map_affine_addHaar [MeasurableSpace E] [BorelSpace E] [FiniteDimensional
     μ.map (fun y => a + c • y) = ENNReal.ofReal (c ^ (-(Module.finrank ℝ E : ℝ))) • μ := by
   have : (fun y : E => a + c • y) = (fun y => a + y) ∘ fun y => c • y := rfl
   rw [this, ← Measure.map_map (measurable_const_add a) (measurable_const_smul c),
-    Measure.map_addHaar_smul μ hc.ne', Measure.map_smul, map_add_left_eq_self, Real.rpow_neg hc.le,
+    Measure.map_addHaar_smul μ hc.ne', Measure.map_smul _ (measurable_const_add a).aemeasurable,
+    map_add_left_eq_self, Real.rpow_neg hc.le,
     Real.rpow_natCast, abs_of_nonneg (by positivity)]
 
 /-- For `c > 0`, the map `s ↦ t + c s` sends `(−a, 0]` onto `(t − c a, t]`. -/
@@ -296,7 +297,8 @@ def kinetic (d : ℕ) :
         (map_affine_addHaar volume z.1 (pow_pos hr 2))
         (map_prodMap_of_map_eq (by fun_prop) (by fun_prop)
           (map_affine_addHaar volume z.2.1 (pow_pos hr 3)) (map_affine_addHaar volume z.2.2 hr)),
-      Measure.map_smul, (measurePreserving_galileanShear volume _ _).map_eq]
+      Measure.map_smul _ (galileanShear _ _).measurable.aemeasurable,
+      (measurePreserving_galileanShear volume _ _).map_eq]
     simp only [pow_rpow_neg hr.le, ofReal_rpow_neg_mul hr, Module.finrank_self,
       finrank_euclideanSpace_fin]
     congr 3

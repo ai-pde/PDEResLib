@@ -45,12 +45,15 @@ def convolvePositionTest (η : Vel d → ℝ) (hη : Integrable η volume)
   have hZero (v x : Vel d) (_ : v ∈ (univ : Set (Vel d))) (hx : x ∉ C) : g v x = 0 := by
     by_contra! h
     exact hx ⟨(x, v), subset_tsupport _ h, rfl⟩
-  have hg : ContDiff ℝ ∞ (Function.uncurry g) := φ.2.1.comp (contDiff_snd.prodMk contDiff_fst)
+  have hs : ContDiff ℝ ∞ (Prod.swap : Vel d × Vel d → Vel d × Vel d) :=
+    contDiff_snd.prodMk contDiff_fst
+  have hg : ContDiff ℝ ∞ (Function.uncurry g) := φ.2.1.comp hs
   refine ⟨F, ?_, ?_⟩
   · have h := contDiffOn_convolution_right_with_param B isOpen_univ hC hZero hη.locallyIntegrable
       hg.contDiffOn
     rw [univ_prod_univ, contDiffOn_univ] at h
-    exact h.comp (contDiff_snd.prodMk contDiff_fst)
+    have h' := h.comp hs
+    simpa only [Function.comp_def, F, Prod.swap] using h'
   · let Emb (y : Vel d) : Vel d × Vel d := (y, 0)
     have hS : IsCompact (tsupport φ.1 + Emb '' tsupport η) :=
       φ.2.2.isCompact.add (hηc.isCompact.image (continuous_id.prodMk continuous_const))
@@ -128,6 +131,7 @@ private theorem integrable_convolutionPairing {η : Vel d → ℝ} (hη : Integr
       have hAbs (u : L²) : ‖|u|‖ = ‖u‖ := by
         simp only [Lp.norm_def]
         exact congrArg ENNReal.toReal (eLpNorm_congr_norm_ae
+          (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _)
           ((Lp.coeFn_abs u).mono fun z hz => by simp only [hz, Real.norm_eq_abs, abs_abs]))
       simpa only [hAbs, he, LinearIsometry.norm_map, C] using
         (real_inner_le_norm (|(hs y).toLp _|) (|w|))

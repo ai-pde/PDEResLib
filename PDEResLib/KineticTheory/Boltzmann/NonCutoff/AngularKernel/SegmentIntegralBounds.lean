@@ -365,7 +365,6 @@ theorem HasAngularTailBound.lintegral_lintegral_large_displacement_comp_postVel_
     (lintegral_lintegral_mul_comp_lineMap_postVel_le hB hfin hzero hlarge vs hF hκ)
   rw [norm_postVel_sub_eq_mul_sqrt v vs (norm_eq_of_mem_sphere σ)]
 
-set_option maxHeartbeats 400000 in
 /-- The normalized minimum moment controls a test anywhere on the collision
 segment. It is the sum of the small-displacement weight and the
 large-displacement weight multiplied by `r²`. -/

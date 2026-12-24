@@ -88,8 +88,8 @@ theorem heat_energy_dissipation_robin (hΩ : IsOpen Ω) (hb : IsBounded Ω)
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
     hK' subset_closure hΩ.measurableSet hb.measure_lt_top
     (f := fun x τ => w x τ ^ 2) (f' := fun x τ => 2 * w x τ * Δ (fun y => w y τ) x)
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
+    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
       (hlap_cont.mono (prod_mono_right hwin)))
     (fun x hx τ hτ => by
       have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
@@ -279,14 +279,14 @@ theorem heat_energy_dissipation_robin_potential (hΩ : IsOpen Ω) (hb : IsBounde
   -- The integrand is w(x,τ)² with derivative 2 w(x,τ) (Δw(τ)(x) - q(x) w(x,τ))
   have hqcont : ContinuousOn (fun p : E × ℝ => q p.1 * w p.1 p.2)
       (closure Ω ×ˢ Ioo 0 T) :=
-    (hq.comp continuousOn_fst fun p hp => hp.1).mul hw_cont
+    (hq.comp continuousOn_fst fun p (hp : p ∈ closure Ω ×ˢ Ioo 0 T) => hp.1).fun_mul hw_cont
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
     hK' subset_closure hΩ.measurableSet hb.measure_lt_top
     (f := fun x τ => w x τ ^ 2)
     (f' := fun x τ => 2 * w x τ * (Δ (fun y => w y τ) x - q x * w x τ))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
-      ((hlap_cont.mono (prod_mono_right hwin)).sub (hqcont.mono (prod_mono_right hwin))))
+    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
+      ((hlap_cont.mono (prod_mono_right hwin)).fun_sub (hqcont.mono (prod_mono_right hwin))))
     (fun x hx τ hτ => by
       have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
       simpa using h)
@@ -298,12 +298,12 @@ theorem heat_energy_dissipation_robin_potential (hΩ : IsOpen Ω) (hb : IsBounde
     have hlapC : ContinuousOn (Δ (fun y => w y t)) O :=
       (hw_slice t ht).continuousOn_laplacian hO
     have hint_a : IntegrableOn (fun x => w x t * Δ (fun y => w y t) x) Ω :=
-      integrableOn_of_continuousOn_closure hb hΩO ((hw_slice t ht).continuousOn.mul hlapC)
+      integrableOn_of_continuousOn_closure hb hΩO ((hw_slice t ht).continuousOn.fun_mul hlapC)
     have hWcl : ContinuousOn (fun y => w y t) (closure Ω) :=
       hw_cont.comp (continuousOn_id.prodMk continuousOn_const)
         (fun x hx => ⟨hx, ht⟩)
     have hint_b : IntegrableOn (fun x => q x * w x t ^ 2) Ω :=
-      integrableOn_of_continuousOn_closure hb subset_rfl (hq.mul (hWcl.pow 2))
+      integrableOn_of_continuousOn_closure hb subset_rfl (hq.fun_mul (hWcl.fun_pow 2))
     -- ∫ 2w·Δw = 2 ∫ wΔw = 2(−∫|∇w|² − β∫w²) by Green
     have hGreen : ∫ x in Ω, w x t * Δ (fun y => w y t) x =
         -(∫ x in Ω, ‖gradient (fun y => w y t) x‖ ^ 2) -
@@ -363,14 +363,14 @@ theorem heat_energy_dissipation_robin_potential_t (hΩ : IsOpen Ω) (hb : IsBoun
     Metric.isCompact_of_isClosed_isBounded isClosed_closure hb.closure
   -- Step 1: differentiation under the integral
   have hqcont : ContinuousOn (fun p : E × ℝ => q p.1 p.2 * w p.1 p.2)
-      (closure Ω ×ˢ Ioo 0 T) := hq.mul hw_cont
+      (closure Ω ×ˢ Ioo 0 T) := hq.fun_mul hw_cont
   have hd := hasDerivAt_setIntegral_of_continuousOn (μ := volume) (K := Ω) (K' := closure Ω)
     hK' subset_closure hΩ.measurableSet hb.measure_lt_top
     (f := fun x τ => w x τ ^ 2)
     (f' := fun x τ => 2 * w x τ * (Δ (fun y => w y τ) x - q x τ * w x τ))
-    hδpos ((hw_cont.mono (prod_mono_right hwin)).pow 2)
-    ((continuousOn_const.mul (hw_cont.mono (prod_mono_right hwin))).mul
-      ((hlap_cont.mono (prod_mono_right hwin)).sub (hqcont.mono (prod_mono_right hwin))))
+    hδpos ((hw_cont.mono (prod_mono_right hwin)).fun_pow 2)
+    ((continuousOn_const.fun_mul (hw_cont.mono (prod_mono_right hwin))).fun_mul
+      ((hlap_cont.mono (prod_mono_right hwin)).fun_sub (hqcont.mono (prod_mono_right hwin))))
     (fun x hx τ hτ => by
       have h := (hheat x hx τ (hwin (Ioo_subset_Icc_self hτ))).fun_pow 2
       simpa using h)
@@ -382,13 +382,13 @@ theorem heat_energy_dissipation_robin_potential_t (hΩ : IsOpen Ω) (hb : IsBoun
     have hlapC : ContinuousOn (Δ (fun y => w y t)) O :=
       (hw_slice t ht).continuousOn_laplacian hO
     have hint_a : IntegrableOn (fun x => w x t * Δ (fun y => w y t) x) Ω :=
-      integrableOn_of_continuousOn_closure hb hΩO ((hw_slice t ht).continuousOn.mul hlapC)
+      integrableOn_of_continuousOn_closure hb hΩO ((hw_slice t ht).continuousOn.fun_mul hlapC)
     have hWcl : ContinuousOn (fun y => w y t) (closure Ω) :=
       hw_cont.comp (continuousOn_id.prodMk continuousOn_const) (fun x hx => ⟨hx, ht⟩)
     have hQcl : ContinuousOn (fun y => q y t) (closure Ω) :=
       hq.comp (continuousOn_id.prodMk continuousOn_const) (fun x hx => ⟨hx, ht⟩)
     have hint_b : IntegrableOn (fun x => q x t * w x t ^ 2) Ω :=
-      integrableOn_of_continuousOn_closure hb subset_rfl (hQcl.mul (hWcl.pow 2))
+      integrableOn_of_continuousOn_closure hb subset_rfl (hQcl.fun_mul (hWcl.fun_pow 2))
     have hGreen : ∫ x in Ω, w x t * Δ (fun y => w y t) x =
         -(∫ x in Ω, ‖gradient (fun y => w y t) x‖ ^ 2) -
           β * ∫ x, w x t ^ 2 ∂PDEResLib.boundaryMeasure Ω :=

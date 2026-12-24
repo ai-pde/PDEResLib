@@ -383,7 +383,7 @@ theorem eLpNorm_sub_comp_add_le_interp {Ω A : Set E} {g : E → G}
   refine hI.trans (mul_le_mul_of_nonneg_left (ENNReal.rpow_le_rpow ?_ hl0) zero_le)
   calc eLpNorm (fun x => g (x + h) - g x) q₂ (μ.restrict A)
       ≤ eLpNorm (fun x => g (x + h)) q₂ (μ.restrict A) + eLpNorm g q₂ (μ.restrict A) :=
-        eLpNorm_sub_le hghA hgA hq₂
+        eLpNorm_sub_le hq₂
     _ ≤ eLpNorm g q₂ (μ.restrict Ω) + eLpNorm g q₂ (μ.restrict Ω) :=
         add_le_add (eLpNorm_comp_add_right_restrict_le g hAh q₂)
           (eLpNorm_mono_measure _ (Measure.restrict_mono hAΩ le_rfl))
@@ -405,10 +405,16 @@ theorem HasBallTranslationEstimate.interp {U : Set E} {g : E → G} {M N : ℝ�
   have hp' : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hq' : 0 < q.toReal := ENNReal.toReal_pos hq0 hq
   have hl1' : 0 ≤ 1 - l := sub_nonneg.2 hl1
+  have hgB : AEStronglyMeasurable g (μ.restrict B) :=
+    hg.mono_measure (Measure.restrict_mono hBU le_rfl)
+  have hghB : AEStronglyMeasurable (fun x => g (x + h)) (μ.restrict B) :=
+    ⟨fun x => hg.mk g (x + h), hg.stronglyMeasurable_mk.comp_measurable (measurable_add_const h),
+      ae_eq_comp_add_right_restrict hg.ae_eq_mk hBh⟩
+  have hm : AEStronglyMeasurable (fun x => g (x + h) - g x) (μ.restrict B) := hghB.sub hgB
   have h₁ : eLpNorm (fun x => g (x + h) - g x) p (μ.restrict B) ≤
       ENNReal.ofReal (r ^ θ) * M := by
     have h₀ := hG B h c r hB hr hBU hBh hball hc hh
-    rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp] at h₀
+    rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp, eLpNormWithoutMeasurability_eq hm] at h₀
     rwa [← ENNReal.rpow_le_rpow_iff hp', ENNReal.mul_rpow_of_nonneg _ _ hp'.le,
       ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hr.le θ) hp'.le, ← Real.rpow_mul hr.le]
   have hmain : eLpNorm (fun x => g (x + h) - g x) q (μ.restrict B) ≤
@@ -422,7 +428,8 @@ theorem HasBallTranslationEstimate.interp {U : Set E} {g : E → G} {M N : ℝ�
             ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hr.le θ) hl1',
             ← Real.rpow_mul hr.le, mul_assoc]
   have h₃ := ENNReal.rpow_le_rpow hmain hq'.le
-  rwa [eLpNorm_rpow_toReal_eq_lintegral hq0 hq, ENNReal.mul_rpow_of_nonneg _ _ hq'.le,
+  rwa [← eLpNormWithoutMeasurability_eq hm, eLpNorm_rpow_toReal_eq_lintegral hq0 hq,
+    ENNReal.mul_rpow_of_nonneg _ _ hq'.le,
     ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hr.le _) hq'.le, ← Real.rpow_mul hr.le]
     at h₃
 

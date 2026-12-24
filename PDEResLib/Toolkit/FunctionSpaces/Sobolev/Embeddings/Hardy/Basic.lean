@@ -271,8 +271,8 @@ theorem integral_sq_div_norm_sq_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} (h
     have h2 := ((tendsto_const_nhds (x := ‖x‖ ^ 2)).add h1).pow 2
     have h3 := (tendsto_const_nhds (x := ‖x‖ ^ 2)).div h2 (by simpa using hx2.ne')
     convert (tendsto_const_nhds (x := u x ^ 2)).mul h3 using 2
-    · rfl
-    · rw [add_zero, ← pow_mul]; field_simp
+    rw [add_zero, ← pow_mul]
+    field_simp
   have hlint : ∫⁻ x, ENNReal.ofReal (u x ^ 2 / ‖x‖ ^ 2) ∂μ ≤ ENNReal.ofReal C := by
     simp_rw [← hsup]
     rw [lintegral_iSup hfm hmono]

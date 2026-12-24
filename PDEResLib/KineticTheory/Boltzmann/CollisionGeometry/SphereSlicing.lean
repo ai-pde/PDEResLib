@@ -158,8 +158,11 @@ theorem lintegral_toSphere_withLp_prod [Nontrivial E]
       change H (r • x) = W r * F x
       simp only [H, norm_smul, Real.norm_of_nonneg hr.le, hx, mul_one,
         smul_smul, inv_mul_cancel₀ hr.ne', one_smul]
-    have hFs : Measurable fun ω : S(E) => F (WithLp.toLp 2 (cos θ, sin θ • (ω : E))) :=
-      hM.comp (measurable_const.prodMk measurable_id)
+    have hpair : Measurable (fun ω : S(E) => (θ, ω)) :=
+      measurable_const.prodMk measurable_id
+    have hFs : Measurable fun ω : S(E) => F (WithLp.toLp 2 (cos θ, sin θ • (ω : E))) := by
+      have h := hM.comp hpair
+      simpa only [Function.comp_def] using h
     rw [lintegral_congr hp, lintegral_const_mul _ hFs]
     ac_rfl
   have hC : C = ENNReal.ofReal (1 / (m + 1)) := by

@@ -409,15 +409,16 @@ theorem isClosed_inclusion_image_closedBall (h : t ≤ s) (R : ℝ) :
     filter_upwards [(ae_hsMeasure_iff t).1 hns,
       ae_all_iff.2 fun k => fourierRep_inclusion h (y (ns k))] with ξ h₁ h₂
     simpa only [h₂] using h₁
+  have hm : AEStronglyMeasurable (fourierRep p : E → F) (hsMeasure E s) :=
+    (aestronglyMeasurable_fourierRep p).mono_ac (hsMeasure_absolutelyContinuous s)
   -- Fatou: `𝓕p ∈ L²((1 + ‖ξ‖²)^s)` with norm at most `R`
   have hR : eLpNorm (fourierRep p : E → F) 2 (hsMeasure E s) ≤ ENNReal.ofReal R :=
     Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun k => by
       rw [← Lp.enorm_def, ← ofReal_norm, norm_fourierRep]
       exact ENNReal.ofReal_le_ofReal (hyR _))
-      (fun k => (Lp.aestronglyMeasurable _)) hae
+      (fun k => Lp.aestronglyMeasurable _) hm hae
   have hmem : MemLp (fourierRep p : E → F) 2 (hsMeasure E s) :=
-    ⟨(aestronglyMeasurable_fourierRep p).mono_ac (hsMeasure_absolutelyContinuous s),
-      hR.trans_lt ENNReal.ofReal_lt_top⟩
+    hR.trans_lt ENNReal.ofReal_lt_top
   set z : BesselPotentialSpace E F s 2 := (fourierRepₗᵢ E F s).symm (hmem.toLp _)
   have hz : (fourierRep z : E → F) =ᵐ[volume] fourierRep p :=
     coeFn_fourierRep_fourierRepₗᵢ_symm_toLp hmem

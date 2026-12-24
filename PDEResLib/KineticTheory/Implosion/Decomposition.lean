@@ -422,10 +422,19 @@ theorem FE_eq_coords (s : ℝ) (g : PhaseFn) (X : Vel 3)
   refine Prod.ext ?_ (Prod.ext hP2 ?_)
   · simp only [FE]
     simp_rw [hU]
-    rw [integral_add (((hg 1).div_const _).smul_const _ |>.add
-        (((hg 2).div_const _).smul_const _)) (((hg 3).div_const _).smul_const _),
-      integral_add (((hg 1).div_const _).smul_const _) (((hg 2).div_const _).smul_const _),
-      integral_smul_const, integral_smul_const, integral_smul_const, integral_div,
+    let e (i : Fin 3) : Vel 3 := EuclideanSpace.single i 1
+    let f (i : Fin 3) (V : Vel 3) : Vel 3 :=
+      (g X V * B.basis ⟨i.val + 1, by omega⟩ s X V / √kappa) • e i
+    have hf (i : Fin 3) : Integrable (f i) :=
+      ((hg _).div_const _).smul_const (e i)
+    change (∫ V, (f 0 + f 1 + f 2) V) = _
+    have h01 : (∫ V, (f 0 + f 1) V) = (∫ V, f 0 V) + ∫ V, f 1 V :=
+      integral_add (hf 0) (hf 1)
+    have h012 : (∫ V, (f 0 + f 1 + f 2) V) = (∫ V, (f 0 + f 1) V) + ∫ V, f 2 V :=
+      integral_add ((hf 0).add (hf 1)) (hf 2)
+    rw [h012, h01]
+    dsimp only [f, e]
+    rw [integral_smul_const, integral_smul_const, integral_smul_const, integral_div,
       integral_div, integral_div]
     rfl
   · simp only [FE]

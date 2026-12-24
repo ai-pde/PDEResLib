@@ -46,9 +46,10 @@ theorem integral_boundaryMeasure_mul_inner_gradient_eq (hΩ : IsOpen Ω) (hb : I
       (hψ.continuousOn_fderiv_of_isOpen hO le_rfl)
   have hK := hb.isCompact_closure
   have h1 : IntegrableOn (fun x => ⟪gradient u x, gradient ψ x⟫) Ω :=
-    (((hgradu.inner hgradψ).mono hΩO).integrableOn_compact hK).mono_set subset_closure
+    (((hgradu.inner (𝕜 := ℝ) hgradψ).mono hΩO).integrableOn_compact hK).mono_set subset_closure
   have h2 : IntegrableOn (fun x => (f x - ⟪B x, gradient u x⟫ - c x * u x) * ψ x) Ω :=
-    (((((hf.sub (hB.inner hgradu)).sub (hc.mul hu.continuousOn)).mul hψ.continuousOn).mono
+    (((((hf.fun_sub (hB.inner (𝕜 := ℝ) hgradu)).fun_sub (hc.fun_mul hu.continuousOn)).fun_mul
+      hψ.continuousOn).mono
       hΩO).integrableOn_compact hK).mono_set subset_closure
   rw [← hG, ← integral_add h1 h2]
   refine setIntegral_congr_fun hΩ.measurableSet fun x hx => ?_

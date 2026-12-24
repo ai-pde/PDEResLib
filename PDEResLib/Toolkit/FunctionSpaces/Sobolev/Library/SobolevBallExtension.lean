@@ -143,11 +143,22 @@ variable {d : ℕ+} {U : Set (Fin d → ℝ)}
 Reference: `Sobolev.eLpNorm_mul_le_of_abs_le` (`ChainRuleLipschitz.lean`, lines 139–145). -/
 theorem eLpNorm_mul_le_of_abs_le {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {c v : (Fin d → ℝ) → ℝ}
     {M : ℝ} (hM0 : 0 ≤ M) (hc : ∀ x, |c x| ≤ M) :
+    PDEResLib.eLpNormWithoutMeasurability (fun x => c x * v x) p μ ≤
+      ‖M‖ₑ * PDEResLib.eLpNormWithoutMeasurability v p μ := by
+  rw [Real.eNorm_of_nonneg hM0]
+  exact PDEResLib.eLpNormWithoutMeasurability_le_mul_of_ae_le_mul (ae_of_all _ fun x => by
+    simp only [Real.norm_eq_abs, abs_mul]
+    exact mul_le_mul_of_nonneg_right (hc x) (abs_nonneg _))
+
+private theorem eLpNorm_mul_le_of_abs_le_of_aestronglyMeasurable
+    {μ : Measure (Fin d → ℝ)} {p : ℝ≥0∞} {c v : (Fin d → ℝ) → ℝ} {M : ℝ}
+    (hM0 : 0 ≤ M) (hc : ∀ x, |c x| ≤ M)
+    (hm : AEStronglyMeasurable (fun x => c x * v x) μ) :
     eLpNorm (fun x => c x * v x) p μ ≤ ‖M‖ₑ * eLpNorm v p μ := by
-  rw [← eLpNorm_const_smul]
-  refine eLpNorm_mono_ae (ae_of_all _ fun x => ?_)
-  simp only [Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_of_nonneg hM0]
-  exact mul_le_mul_of_nonneg_right (hc x) (abs_nonneg _)
+  rw [Real.eNorm_of_nonneg hM0]
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (ae_of_all _ fun x => by
+    simp only [Real.norm_eq_abs, abs_mul]
+    exact mul_le_mul_of_nonneg_right (hc x) (abs_nonneg _)) p
 
 end Sobolev
 
@@ -695,7 +706,8 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
         rw [eLpNorm_congr_ae (cutoffMulElem_coe hζ u)]
         calc eLpNorm (fun x => ζ x * u x) p (μU d U)
             ≤ ‖B‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
-              eLpNorm_mul_le_of_abs_le hB0 hB
+              eLpNorm_mul_le_of_abs_le_of_aestronglyMeasurable hB0 hB
+                (hζ.2.2.continuous.aestronglyMeasurable.mul (WkpU.aestronglyMeasurable u))
           _ ≤ ENNReal.ofReal (B + M) * WkpU.eNorm 1 p u := by
               rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hB0]
               exact mul_le_mul (ENNReal.ofReal_le_ofReal (by linarith)) hu0 bot_le bot_le
@@ -710,13 +722,14 @@ theorem exists_norm_cutoffMulElem_le {U : Set (Fin d → ℝ)} {hU : IsOpen U} {
                 p (μU d U)
               + eLpNorm (fun x => fderiv ℝ ζ x (Pi.single (s 0) 1) * (u : (Fin d → ℝ) → ℝ) x)
                 p (μU d U) :=
-              eLpNorm_add_le
-                (hζm.mul (WkpU.weakDeriv_memLp u 1 le_rfl _).aestronglyMeasurable)
-                (hDζm.mul (WkpU.aestronglyMeasurable u)) Fact.out
+              eLpNorm_add_le Fact.out
           _ ≤ ‖B‖ₑ * eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) : (Fin d → ℝ) → ℝ) p (μU d U)
               + ‖M‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
-              add_le_add (eLpNorm_mul_le_of_abs_le hB0 hB)
-                (eLpNorm_mul_le_of_abs_le hM0 (hM (s 0)))
+              add_le_add
+                (eLpNorm_mul_le_of_abs_le_of_aestronglyMeasurable hB0 hB
+                  (hζm.mul (WkpU.weakDeriv_memLp u 1 le_rfl _).aestronglyMeasurable))
+                (eLpNorm_mul_le_of_abs_le_of_aestronglyMeasurable hM0 (hM (s 0))
+                  (hDζm.mul (WkpU.aestronglyMeasurable u)))
           _ ≤ ENNReal.ofReal B * WkpU.eNorm 1 p u + ENNReal.ofReal M * WkpU.eNorm 1 p u := by
               rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hB0, Real.enorm_eq_ofReal_abs,
                 abs_of_nonneg hM0]
@@ -758,14 +771,14 @@ theorem exists_zeroExt {U : Set (Fin d → ℝ)} (hU : IsOpen U) {p : ℝ≥0∞
   set g : Fin d → (Fin d → ℝ) → ℝ := fun j =>
     U.indicator (WkpU.weakDeriv v 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) with hg
   have hfLp : MemLp f p (μU d univ) := by
-    rw [hμ, memLp_indicator_iff_restrict hUm]; exact WkpU.memLp v
+    rw [hμ, memLp_indicator_iff_restrict hUm.nullMeasurableSet]; exact WkpU.memLp v
   have hgLp : ∀ j, MemLp (g j) p (μU d univ) := fun j => by
-    rw [hμ, memLp_indicator_iff_restrict hUm]; exact WkpU.weakDeriv_memLp v 1 le_rfl _
+    rw [hμ, memLp_indicator_iff_restrict hUm.nullMeasurableSet]; exact WkpU.weakDeriv_memLp v 1 le_rfl _
   have hfN : eLpNorm f p (μU d univ) = eLpNorm (⇑v : (Fin d → ℝ) → ℝ) p (μU d U) := by
-    rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm]; rfl
+    rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet]; rfl
   have hgN : ∀ j, eLpNorm (g j) p (μU d univ)
       = eLpNorm (WkpU.weakDeriv v 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) p (μU d U) := fun j => by
-    rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm]; rfl
+    rw [hμ, eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet]; rfl
   -- classes
   have hfloc : LocallyIntegrableOn f univ volume :=
     (extZ_locallyIntegrable hU (WkpU.memLp v)).locallyIntegrableOn univ
@@ -1175,7 +1188,8 @@ theorem exists_norm_globalMulElem_le [Fact (1 ≤ p)] (hζ : ContDiff ℝ ∞ ζ
         rw [eLpNorm_congr_ae (globalMulElem_coe hζ hζc u)]
         calc eLpNorm (fun x => ζ x * u x) p (μU d U)
             ≤ ‖B‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
-              eLpNorm_mul_le_of_abs_le hB0 hB
+              eLpNorm_mul_le_of_abs_le_of_aestronglyMeasurable hB0 hB
+                (hζ.continuous.aestronglyMeasurable.mul (WkpU.aestronglyMeasurable u))
           _ ≤ ENNReal.ofReal (B + M) * WkpU.eNorm 1 p u := by
               rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hB0]
               exact mul_le_mul (ENNReal.ofReal_le_ofReal (by linarith)) hu0 bot_le bot_le
@@ -1190,13 +1204,14 @@ theorem exists_norm_globalMulElem_le [Fact (1 ≤ p)] (hζ : ContDiff ℝ ∞ ζ
                 p (μU d U)
               + eLpNorm (fun x => fderiv ℝ ζ x (Pi.single (s 0) 1) * (u : (Fin d → ℝ) → ℝ) x)
                 p (μU d U) :=
-              eLpNorm_add_le
-                (hζm.mul (WkpU.weakDeriv_memLp u 1 le_rfl _).aestronglyMeasurable)
-                (hDζm.mul (WkpU.aestronglyMeasurable u)) Fact.out
+              eLpNorm_add_le Fact.out
           _ ≤ ‖B‖ₑ * eLpNorm (WkpU.weakDeriv u 1 le_rfl (fun _ => s 0) : (Fin d → ℝ) → ℝ) p (μU d U)
               + ‖M‖ₑ * eLpNorm (⇑u : (Fin d → ℝ) → ℝ) p (μU d U) :=
-              add_le_add (eLpNorm_mul_le_of_abs_le hB0 hB)
-                (eLpNorm_mul_le_of_abs_le hM0 (hM (s 0)))
+              add_le_add
+                (eLpNorm_mul_le_of_abs_le_of_aestronglyMeasurable hB0 hB
+                  (hζm.mul (WkpU.weakDeriv_memLp u 1 le_rfl _).aestronglyMeasurable))
+                (eLpNorm_mul_le_of_abs_le_of_aestronglyMeasurable hM0 (hM (s 0))
+                  (hDζm.mul (WkpU.aestronglyMeasurable u)))
           _ ≤ ENNReal.ofReal B * WkpU.eNorm 1 p u + ENNReal.ofReal M * WkpU.eNorm 1 p u := by
               rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hB0, Real.enorm_eq_ofReal_abs,
                 abs_of_nonneg hM0]
@@ -1310,7 +1325,7 @@ theorem norm_pullback_le [Fact (1 ≤ p)] (hr : ∀ i, 0 < r i) (hU : IsOpen U) 
   by_cases hnk : n ≤ k
   · have h1 : ∏ j, r (s j) ≤ (max 1 ‖r‖) ^ k := by
       calc ∏ j, r (s j) ≤ ∏ _j : Fin n, max 1 ‖r‖ :=
-            Finset.prod_le_prod (fun j _ => (hr (s j)).le) (fun j _ =>
+            Finset.prod_le_prod₀ (fun j _ => (hr (s j)).le) (fun j _ =>
               (le_abs_self _).trans ((norm_le_pi_norm r (s j)).trans (le_max_right _ _)))
         _ = (max 1 ‖r‖) ^ n := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
         _ ≤ (max 1 ‖r‖) ^ k := pow_le_pow_right₀ (le_max_left _ _) hnk

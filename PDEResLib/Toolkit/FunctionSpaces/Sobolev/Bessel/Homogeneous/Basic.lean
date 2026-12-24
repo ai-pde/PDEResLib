@@ -224,7 +224,7 @@ private theorem fourier_lp_represents (u : Lp F 2 (volume : Measure E)) :
       ∀ φ : 𝓢(E, ℂ), Integrable (fun ξ => φ ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ) ∧
         𝓕 (u : 𝓢'(E, F)) φ = ∫ ξ, φ ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
   refine ⟨(Lp.memLp _).locallyIntegrable one_le_two, fun φ => ⟨?_, ?_⟩⟩
-  · exact memLp_one_iff_integrable.1 ((Lp.memLp _).smul (φ.memLp 2 volume))
+  · exact memLp_one_iff_integrable.1 ((φ.memLp 2 volume).smul (Lp.memLp (𝓕 u)))
   · rw [Lp.fourier_toTemperedDistribution_eq, Lp.toTemperedDistribution_apply]
 
 /-- **The homogeneous seminorm of an `L²` function**:

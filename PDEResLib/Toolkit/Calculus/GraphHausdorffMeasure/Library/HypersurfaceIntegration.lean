@@ -633,7 +633,8 @@ theorem measurePreserving_euclideanHausdorffMeasure (A : E ≃ₗᵢ[ℝ] F) (d 
     MeasurePreserving A μHE[d] μHE[d] := by
   refine ⟨A.continuous.measurable, ?_⟩
   simp only [Measure.euclideanHausdorffMeasure_def]
-  rw [Measure.map_smul, (measurePreserving_hausdorffMeasure A d).map_eq]
+  rw [Measure.map_smul _ A.continuous.measurable.aemeasurable,
+    (measurePreserving_hausdorffMeasure A d).map_eq]
 
 /-- Change of variables for `μHE[d]`-integrals along a linear isometry equivalence.
 Reference: `IsometryTransport.setIntegral_image_euclideanHausdorffMeasure` (`PDE/Background/CalculusMeasureTheory/HausdorffIsometryTransport.lean`). -/

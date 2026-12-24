@@ -123,8 +123,13 @@ theorem inner_lp_eq_sum_applyCLM {α : Type*} [MeasurableSpace α] {ν : Measure
     (b : OrthonormalBasis ι ℝ E) (f g : Lp (FrobeniusMultilinear E F 1) 2 ν) :
     ⟪f, g⟫ = ∑ i, ⟪(applyCLM (fun _ => b i)).compLp f, (applyCLM (fun _ => b i)).compLp g⟫ := by
   simp_rw [L2.inner_def]
-  rw [← integral_finsetSum _ fun i _ => L2.integrable_inner _ _]
+  let U (i : ι) : Lp F 2 ν := (applyCLM (fun _ : Fin 1 => b i)).compLp f
+  let V (i : ι) : Lp F 2 ν := (applyCLM (fun _ : Fin 1 => b i)).compLp g
+  change (∫ x, ⟪f x, g x⟫ ∂ν) = ∑ i, ∫ x, ⟪U i x, V i x⟫ ∂ν
+  rw [← integral_finsetSum Finset.univ (f := fun i x => ⟪U i x, V i x⟫)
+    fun i _ => L2.integrable_inner (U i) (V i)]
   refine integral_congr_ae ?_
+  dsimp only [U, V]
   have hf := fun i => (applyCLM (F := F) (fun _ : Fin 1 => b i)).coeFn_compLp (p := 2) f
   have hg := fun i => (applyCLM (F := F) (fun _ : Fin 1 => b i)).coeFn_compLp (p := 2) g
   filter_upwards [ae_all_iff.2 hf, ae_all_iff.2 hg] with x hfx hgx

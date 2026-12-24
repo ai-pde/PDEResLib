@@ -61,7 +61,8 @@ theorem map_aff (hr : 0 < r) :
     Measure.map (aff c r) volume = ENNReal.ofReal (((2 * r) ^ n)⁻¹) • volume := by
   have : aff c r = (· + WithLp.toLp 2 fun i => c i - r) ∘ ((2 * r) • ·) := rfl
   rw [this, ← Measure.map_map (measurable_add_const _) (measurable_const_smul _),
-    Measure.map_addHaar_smul volume (by positivity), Measure.map_smul, map_add_right_eq_self,
+    Measure.map_addHaar_smul volume (by positivity),
+    Measure.map_smul _ (measurable_add_const _).aemeasurable, map_add_right_eq_self,
     finrank_euclideanSpace_fin, abs_of_pos (by positivity)]
 
 /-- Change of variables `x = aff c r y` in a lower integral. -/

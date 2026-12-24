@@ -364,9 +364,13 @@ positive on the nonempty open set where `e^{2πi⟪z, e⟫} ≠ 1`. -/
 theorem fracFourierConst_pos {n : ℕ} (hn : n ≠ 0) (σ : ℝ) : 0 < fracFourierConst n σ := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := Nat.exists_eq_add_one.mpr (Nat.pos_of_ne_zero hn)
   set e : EuclideanSpace ℝ (Fin (m + 1)) := EuclideanSpace.single 0 1
+  have hs : Continuous (fun z : EuclideanSpace ℝ (Fin (m + 1)) => (z, e)) :=
+    continuous_id.prodMk continuous_const
+  have hsym : Continuous (fun z : EuclideanSpace ℝ (Fin (m + 1)) => translationDiffSymbol z e) := by
+    have h := continuous_translationDiffSymbol.comp hs
+    simpa only [Function.comp_def] using h
   have hU : IsOpen {z : EuclideanSpace ℝ (Fin (m + 1)) | translationDiffSymbol z e ≠ 0} :=
-    isOpen_ne_fun (continuous_translationDiffSymbol.comp (continuous_id.prodMk continuous_const))
-      continuous_const
+    isOpen_ne_fun hsym continuous_const
   have hz : translationDiffSymbol ((1 / 2 : ℝ) • e) e ≠ 0 := by
     have he : inner ℝ ((1 / 2 : ℝ) • e) e = 1 / 2 := by
       rw [real_inner_smul_left, real_inner_self_eq_norm_sq, PiLp.norm_single, norm_one]

@@ -574,7 +574,7 @@ lemma WkpU.memLp (f : WkpU d k p U hU) : MemLp f.val.val p (μU d U) :=
 /-- The underlying function of an element of `WkpU d k p U hU` is a.e. strongly measurable. -/
 lemma WkpU.aestronglyMeasurable (f : WkpU d k p U hU) :
     AEStronglyMeasurable f.val.val (μU d U) :=
-  f.property.1.1
+  f.property.1.aestronglyMeasurable
 
 
 /-! ## Sobolev Space W^{k, p}(U) as a normed space -/
@@ -735,7 +735,7 @@ lemma WkpUNorm_eq_zero_iff (hp : 1 ≤ p) {f : WkpU d k p U hU} :
                 (Finset.sum_eq_zero_iff.mp hS ⟨0, k.succ_pos⟩ (Finset.mem_univ _))
                 Fin.elim0 (Finset.mem_univ _))
         · exact absurd h (not_lt.mpr (by positivity))
-    exact (eLpNorm_eq_zero_iff (WkpU.aestronglyMeasurable f) hp0).mp h0
+    exact (eLpNorm_eq_zero_iff hp0).mp h0
   · exact fun hf => WkpU.eNorm_eq_zero_of_ae_zero hp0 f hf
 
 
@@ -753,9 +753,7 @@ lemma WkpU.derivELpNorm_add_le {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
         (f.val : (Fin d → ℝ) → ℝ) + (g.val : (Fin d → ℝ) → ℝ) :=
       AEEqFun.coeFn_add f.val.1 g.val.1
     rw [eLpNorm_congr_ae hcoe]
-    exact eLpNorm_add_le
-      (WkpU.aestronglyMeasurable f)
-      (WkpU.aestronglyMeasurable g) hp1
+    exact eLpNorm_add_le hp1
   | n + 1 =>
     simp only [WkpU.derivELpNorm]
     split_ifs with hn
@@ -769,9 +767,7 @@ lemma WkpU.derivELpNorm_add_le {d : ℕ+} {k : ℕ} {p : ℝ≥0∞}
             + (WkpU.weakDeriv g nm hn s : (Fin d → ℝ) → ℝ) :=
         eq_add.trans (AEEqFun.coeFn_add _ _)
       rw [eLpNorm_congr_ae heq]
-      exact eLpNorm_add_le
-        (WkpU.weakDeriv_memLp f nm hn s).aestronglyMeasurable
-        (WkpU.weakDeriv_memLp g nm hn s).aestronglyMeasurable hp1
+      exact eLpNorm_add_le hp1
     · exact le_self_add
 
 /-- Triangle inequality for `eLpNorm`. -/
@@ -1107,7 +1103,7 @@ lemma integral_tendsto_of_Lploc_tendsto
               have h_int := hInt_diff i
               calc ∫ x, ‖(f i x - g x) * ψ x‖ ∂μU d U
                   = (eLpNorm (fun x => (f i x - g x) * ψ x) 1 (μU d U)).toReal := by
-                      rw [eLpNorm_one_eq_lintegral_enorm]
+                      rw [eLpNorm_one_eq_lintegral_eNorm h_int.aestronglyMeasurable]
                       exact (integral_norm_eq_lintegral_enorm h_int.aestronglyMeasurable)
                 _ ≤ (eLpNorm (fun x => f i x - g x) p (μU d U) * C).toReal := by
                       have hR_ne_top :
@@ -1121,8 +1117,7 @@ lemma integral_tendsto_of_Lploc_tendsto
                             simpa [C, Pi.mul_def, smul_eq_mul, mul_comm, mul_left_comm, mul_assoc] using
                               (MeasureTheory.eLpNorm_smul_le_mul_eLpNorm
                                 (μ := μU d U)
-                                (p := p) (q := q) (r := 1)
-                                (f := ψ)
+                                (p := q) (q := p) (r := 1)
                                 hψ_Lq.aestronglyMeasurable
                                 (hfg i).aestronglyMeasurable))
         exact h1.trans h2
@@ -1886,7 +1881,6 @@ noncomputable instance instCompleteSpaceH1U0_dual {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     CompleteSpace (H1U0_dual d U hU) := inferInstance
 
-set_option maxHeartbeats 4000000 in
 /-- The dual `H⁻¹ = (H¹₀)'` is itself a Hilbert space: its inner product is transported from
 `H¹₀` along the Riesz isometry `HkU0_riesz : H¹₀ ≃ₗᵢ⋆[ℝ] (H¹₀)'`. Because the Riesz map is an
 isometry, the induced inner product is compatible with the *existing* operator norm on the dual
@@ -1894,19 +1888,22 @@ isometry, the induced inner product is compatible with the *existing* operator n
 noncomputable instance instInnerProductSpaceH1U0_dual {d : ℕ+}
     {U : Set (Fin d → ℝ)} {hU : IsOpen U} :
     InnerProductSpace ℝ (H1U0_dual d U hU) where
-  inner f g := inner ℝ (HkU0_riesz.symm f) (HkU0_riesz.symm g)
+  inner f g := inner ℝ ((HkU0_riesz (d := d) (k := 1) (U := U) (hU := hU)).symm f)
+    ((HkU0_riesz (d := d) (k := 1) (U := U) (hU := hU)).symm g)
   norm_sq_eq_re_inner f := by
-    rw [← HkU0_riesz.symm.norm_map f]
-    exact norm_sq_eq_re_inner (HkU0_riesz.symm f)
-  conj_inner_symm f g := inner_conj_symm (HkU0_riesz.symm f) (HkU0_riesz.symm g)
+    let e := (HkU0_riesz (d := d) (k := 1) (U := U) (hU := hU)).symm
+    rw [← e.norm_map f]
+    exact norm_sq_eq_re_inner (e f)
+  conj_inner_symm f g :=
+    let e := (HkU0_riesz (d := d) (k := 1) (U := U) (hU := hU)).symm
+    inner_conj_symm (e f) (e g)
   add_left f g h := by
-    show inner ℝ (HkU0_riesz.symm (f + g)) (HkU0_riesz.symm h)
-        = inner ℝ (HkU0_riesz.symm f) (HkU0_riesz.symm h)
-          + inner ℝ (HkU0_riesz.symm g) (HkU0_riesz.symm h)
+    let e := (HkU0_riesz (d := d) (k := 1) (U := U) (hU := hU)).symm
+    show inner ℝ (e (f + g)) (e h) = inner ℝ (e f) (e h) + inner ℝ (e g) (e h)
     rw [map_add, inner_add_left]
   smul_left f g r := by
-    show inner ℝ (HkU0_riesz.symm (r • f)) (HkU0_riesz.symm g)
-        = (starRingEnd ℝ) r * inner ℝ (HkU0_riesz.symm f) (HkU0_riesz.symm g)
+    let e := (HkU0_riesz (d := d) (k := 1) (U := U) (hU := hU)).symm
+    show inner ℝ (e (r • f)) (e g) = (starRingEnd ℝ) r * inner ℝ (e f) (e g)
     rw [map_smulₛₗ, inner_smul_left]
     simp [starRingEnd_apply, star_trivial]
 
@@ -2536,7 +2533,6 @@ section
 open MeasureTheory ENNReal Filter Topology NNReal Metric
 open scoped Convolution
 variable {d : ℕ+} {U : Set (Fin d → ℝ)}
-set_option maxHeartbeats 400000 in
 /-- **The weak derivative of a smooth compactly supported class is classical**: if
 `f =ᵐ φ ∈ Cc∞(U)` and `Df =ᵐ ∂ₛφ` then `Df` is the order-1 weak `s`-derivative of `f`.
 -/
@@ -2816,7 +2812,6 @@ theorem lintegral_le_of_lintegral_update_le {F G : (Fin d → ℝ) → ℝ≥0�
   rw [lintegral_const_mul c (f := fun t => G (update x 0 t)) (hG.comp (measurable_update x))]
   exact h x
 
-set_option maxHeartbeats 1000000 in
 /-- **`L²` Friedrichs inequality for test functions in a slab**: if `φ ∈ C¹` has compact support
 inside `{|x₀| ≤ R}`, then `∫ φ² ≤ (2R)² ∫ (∂₀φ)²`.
 -/
@@ -2912,7 +2907,6 @@ theorem norm_sq_eq_integral_of_ae_eq {g : Lp ℝ 2 (μU d U)} {ψ : (Fin d → �
   exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
     rw [hψ x hx, zero_pow two_ne_zero]
 
-set_option maxHeartbeats 400000 in
 /-- **`L²` Poincaré for test-function representatives**: `‖f‖_{L²} ≤ 2R ‖∂₀f‖_{L²}` when
 `U ⊆ {|x₀| ≤ R}`.
 -/
@@ -2938,7 +2932,6 @@ theorem norm_toLp_le_of_baseSet_L2 {R : ℝ} (hR : 0 ≤ R) (hUR : U ⊆ {x | |x
   exact (pow_le_pow_iff_left₀ (norm_nonneg _)
     (mul_nonneg (mul_nonneg (by norm_num) hR) (norm_nonneg _)) two_ne_zero).mp hsq
 
-set_option maxHeartbeats 400000 in
 /-- **`L²` Poincaré on `H¹₀(U)`**: `‖u‖_{L²} ≤ 2R ‖∂₀u‖_{L²}` for `U ⊆ {|x₀| ≤ R}`.
 -/
 theorem norm_toLp_le_of_mem_H1U0 {R : ℝ} (hR : 0 ≤ R) (hUR : U ⊆ {x | |x 0| ≤ R})
@@ -3078,7 +3071,6 @@ lemma mollify_contDiff (φ : ContDiffBump (0 : Fin d → ℝ)) (hU : IsOpen U)
   HasCompactSupport.contDiff_convolution_right (L := ContinuousLinearMap.lsmul ℝ ℝ)
     φ.hasCompactSupport_normed (extZ_locallyIntegrable hU hf) φ.contDiff_normed
 
-set_option maxHeartbeats 1000000 in
 /-- **Minkowski's integral inequality for a probability kernel** (unconditional, `ℝ≥0∞`
 level): if `∫ w = 1` then `∫ (∫ F t · w(x−t) dt)^p dx ≤ ∫ F^p`.  Sum-form Hölder against the
 probability weight (Jensen), then Tonelli and translation invariance of `volume`.

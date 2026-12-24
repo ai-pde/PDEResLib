@@ -84,39 +84,39 @@ open MeasureTheory Filter
 
 /-- A field assembled from component maps. -/
 private def ofComps {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {t : ℝ}
-    (f : Fin m → E →L[ℂ] BesselPotentialSpace (Sp n) ℂ t 2) : E →L[ℂ] 𝐇[n, m] t :=
+    (f : Fin m → E →L[ℂ] PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) : E →L[ℂ] 𝐇[n, m] t :=
   (componentsₗᵢ (Sp n) t (Fin m)).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
     ((PiLp.continuousLinearEquiv 2 ℂ
-      (fun _ : Fin m => BesselPotentialSpace (Sp n) ℂ t 2)).symm.toContinuousLinearMap.comp
+      (fun _ : Fin m => PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2)).symm.toContinuousLinearMap.comp
       (ContinuousLinearMap.pi f))
 
 /-- `component i (ofComps f x)` equals `f i x`. -/
 private theorem comp_ofComps {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {t : ℝ}
-    (f : Fin m → E →L[ℂ] BesselPotentialSpace (Sp n) ℂ t 2) (x : E) (i : Fin m) :
+    (f : Fin m → E →L[ℂ] PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) (x : E) (i : Fin m) :
     component i (ofComps f x) = f i x := by
   simp [ofComps]
 
 /-- The field with `i`-th component `F` and all others zero. -/
 private def single {t : ℝ} (i : Fin m) :
-    BesselPotentialSpace (Sp n) ℂ t 2 →L[ℂ] 𝐇[n, m] t :=
+    PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2 →L[ℂ] 𝐇[n, m] t :=
   ofComps fun i' => if i' = i then ContinuousLinearMap.id ℂ _ else 0
 
 /-- `component i' (single i F)` equals `if i' = i then F else 0`. -/
-private theorem comp_single {t : ℝ} (i i' : Fin m) (F : BesselPotentialSpace (Sp n) ℂ t 2) :
+private theorem comp_single {t : ℝ} (i i' : Fin m) (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) :
     component i' (single i F) = if i' = i then F else 0 := by
   rw [single, comp_ofComps]; split_ifs <;> rfl
 
 /-- A bilinear field assembled from bilinear component maps. -/
 private def ofComps₂ {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] {t : ℝ}
-    (Φ : Fin m → E →L[ℂ] F →L[ℂ] BesselPotentialSpace (Sp n) ℂ t 2) :
+    (Φ : Fin m → E →L[ℂ] F →L[ℂ] PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) :
     E →L[ℂ] F →L[ℂ] 𝐇[n, m] t :=
   ∑ i, (ContinuousLinearMap.compL ℂ F _ _ (single i)).comp (Φ i)
 
 /-- `component i (ofComps₂ Φ x y)` equals `Φ i x y`. -/
 private theorem comp_ofComps₂ {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] {t : ℝ}
-    (Φ : Fin m → E →L[ℂ] F →L[ℂ] BesselPotentialSpace (Sp n) ℂ t 2) (x : E) (y : F)
+    (Φ : Fin m → E →L[ℂ] F →L[ℂ] PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) (x : E) (y : F)
     (i : Fin m) : component i (ofComps₂ Φ x y) = Φ i x y := by
   simp only [ofComps₂, _root_.sum_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.compL_apply, map_sum, comp_single, Finset.sum_ite_eq, Finset.mem_univ,
@@ -133,8 +133,8 @@ private theorem norm_le_sum_comp {t : ℝ} (u : 𝐇[n, m] t) : ‖u‖ ≤ ∑ 
 /-- The product `(F, G) ↦ F G`, `Hᵗ × H⁰ → H⁰`, `t > n/2` (the Fourier transform of `F` is
 integrable). -/
 private def mulL2CLM {t : ℝ} (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t) :
-    BesselPotentialSpace (Sp n) ℂ t 2 →L[ℂ] BesselPotentialSpace (Sp n) ℂ 0 2 →L[ℂ]
-      BesselPotentialSpace (Sp n) ℂ 0 2 :=
+    PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2 →L[ℂ] PDEResLib.BesselPotentialSpace (Sp n) ℂ 0 2 →L[ℂ]
+      PDEResLib.BesselPotentialSpace (Sp n) ℂ 0 2 :=
   LinearMap.mkContinuous₂
     (LinearMap.mk₂ ℂ
       (fun F G => bilinMulL2 (E := Sp n) (ContinuousLinearMap.mul ℂ ℂ) (integrable_fourierRep ht F) G)
@@ -155,7 +155,7 @@ private def mulL2CLM {t : ℝ} (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t) 
 /-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * t`, then `mulL2CLM ht F G` equals `bilinMulL2 (E := Sp
 n) (ContinuousLinearMap.mul ℂ ℂ) (integrable_fourierRep ht F) G`. -/
 private theorem mulL2CLM_apply {t : ℝ} (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t)
-    (F : BesselPotentialSpace (Sp n) ℂ t 2) (G : BesselPotentialSpace (Sp n) ℂ 0 2) :
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2) (G : PDEResLib.BesselPotentialSpace (Sp n) ℂ 0 2) :
     mulL2CLM ht F G =
       bilinMulL2 (E := Sp n) (ContinuousLinearMap.mul ℂ ℂ) (integrable_fourierRep ht F) G :=
   rfl

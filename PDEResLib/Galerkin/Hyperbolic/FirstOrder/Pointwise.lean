@@ -69,7 +69,7 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
       exact Submodule.mem_iSup_of_mem (k + 1) (Submodule.subset_span ⟨⟨k, Nat.lt_succ_self k⟩, rfl⟩)
     have hg := UniquenessAux.aestronglyMeasurable_of_inner (μ := μ) K hmono hdense
       (g := fun t => r (b t (u t))) fun v => by
-        simpa [r, InnerProductSpace.toDual_symm_apply] using hb.aestronglyMeasurable_apply B hu.1 v
+        simpa [r, InnerProductSpace.toDual_symm_apply] using hb.aestronglyMeasurable_apply B hu.aestronglyMeasurable v
     simpa [r] using (InnerProductSpace.toDual ℝ V).continuous.comp_aestronglyMeasurable hg
   have hBu : MemLp (fun t => b t (u t)) 2 μ :=
     hu.of_le_mul (c := |M|) hBm (ae_of_all _ fun t => (b t (u t)).opNorm_le_bound (by positivity)
@@ -124,8 +124,9 @@ theorem isPointwiseSolutionHyperbolic_of_weak (B : Basis G) (hb : HyperbolicForm
       have hzI : IntervalIntegrable z volume 0 t :=
         (intervalIntegrable_iff_integrableOn_Ioc_of_le htI.1.le).2
           (IntegrableOn.mono_set (hz.integrable one_le_two) (Ioc_subset_Ioc_right htI.2))
-      rw [← G.j_apply, ht, add_apply]
-      exact congrArg _ ((ContinuousLinearMap.apply ℝ ℝ v).intervalIntegral_comp_comm hzI)
+      have he : (∫ τ in (0 : ℝ)..t, z τ) v = ∫ τ in (0 : ℝ)..t, z τ v :=
+        ((ContinuousLinearMap.apply ℝ ℝ v).intervalIntegral_comp_comm hzI).symm
+      rw [← G.j_apply, ht, add_apply, he]
     have hgc : ContinuousOn (fun t => ℓ v + ∫ τ in (0 : ℝ)..t, z τ v) (Icc 0 T) := by
       have hp := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := (0 : ℝ))
         (b := T) (f := fun τ => z τ v) (by

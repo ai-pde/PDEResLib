@@ -282,7 +282,7 @@ namespace HarmonicAnalysisRef
 noncomputable abbrev L2R := Lp (α := ℝ) ℂ 2 (volume : Measure ℝ)
 /-- Multiplication by the indicator of a measurable set `A`, as an element of `L²`. -/
 noncomputable def indicatorL2 {A : Set ℝ} (hA : MeasurableSet A) (g : L2R) : L2R :=
-  ((Lp.memLp g).indicator hA).toLp
+  ((Lp.memLp g).indicator hA.nullMeasurableSet).toLp
 /-- The frequency projection `P_A f = 𝓕⁻(𝟙_A 𝓕 f)`. -/
 noncomputable def freqProj {A : Set ℝ} (hA : MeasurableSet A) (f : L2R) : L2R :=
   𝓕⁻ (indicatorL2 hA (𝓕 f))

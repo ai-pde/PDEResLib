@@ -178,7 +178,6 @@ private theorem eq_zero_of_model_null_of_orthogonal (hd : 2 ≤ d) (q p : ℝ)
     exact (mul_eq_zero.mp (by simpa only [pow_two] using h)).elim id id
   simp [hv, hψv]
 
-set_option maxHeartbeats 900000 in
 /-- Mouhot–Strain, Proposition 4.1, on the microscopic subspace in the conjugated velocity
 space. The physical Dirichlet form controls the squared norm with the weight
 `⟨v⟩^(γ + α)`, where α is the angular order `2s`. -/
@@ -385,7 +384,8 @@ theorem exists_weighted_coercivity_sub_macroProj (hd : 2 ≤ d) {K : CollisionKe
     rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _), hv]
     simp only [w, mul_pow, hpow]
   change ENNReal.ofReal δ * (∫⁻ v, ENNReal.ofReal (bracket v ^ p * f v ^ 2)) ≤ _
-  rw [hsq, ← eLpNorm_two_sq, ← ENNReal.ofReal_toReal (ENNReal.pow_ne_top (Lp.eLpNorm_ne_top u)),
+  rw [hsq, ← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable u),
+    ← ENNReal.ofReal_toReal (ENNReal.pow_ne_top (Lp.eLpNorm_ne_top u)),
     ENNReal.toReal_pow, ← ENNReal.ofReal_mul hδ.le]
   exact hE
 

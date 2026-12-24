@@ -135,7 +135,8 @@ theorem exists_setLAverage_rpow_le_mul_add_of_isPucciSuper_ball (hd : 0 < d) (hl
   rw [hxz, ← hpre (1 / 4),
     setLAverage_comp_affine volume z hR (ball z (R * (1 / 4))) fun y => ENNReal.ofReal (u y ^ ε),
     ← h1, show (fun y => R ^ 2 * f (z + R • y)) = R ^ 2 • fun y => f (z + R • y) from rfl,
-    eLpNorm_const_smul, eLpNorm_comp_affine hd z hR, Real.enorm_of_nonneg (by positivity),
+    eLpNorm_const_smul, eLpNorm_comp_affine_of_aestronglyMeasurable hd z hR _
+      (hfc.aestronglyMeasurable measurableSet_ball), Real.enorm_of_nonneg (by positivity),
     ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_one_div] at key
   convert key using 4
   field_simp

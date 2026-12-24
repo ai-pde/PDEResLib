@@ -128,7 +128,7 @@ theorem CaccPlus.congr {u' g' : EuclideanSpace ℝ (Fin d) → ℝ} (h : CaccPlu
   have hset : (ball x₀ ρ ∩ {y | k < u' y} : Set (EuclideanSpace ℝ (Fin d))) =ᵐ[volume]
       (ball x₀ ρ ∩ {y | k < u y} : Set (EuclideanSpace ℝ (Fin d))) := by
     filter_upwards [hu'] with y hy
-    refine propext ⟨fun ⟨h1, h2⟩ => ⟨h1, ?_⟩, fun ⟨h1, h2⟩ => ⟨h1, ?_⟩⟩
+    refine ⟨fun ⟨h1, h2⟩ => ⟨h1, ?_⟩, fun ⟨h1, h2⟩ => ⟨h1, ?_⟩⟩
     · rwa [Set.mem_setOf_eq, hy h1]
     · rwa [Set.mem_setOf_eq, ← hy h1]
   calc ∫⁻ y in ball x₀ ρ ∩ {y | k < u' y}, ENNReal.ofReal (g' y ^ p)

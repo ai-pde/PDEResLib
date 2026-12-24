@@ -60,7 +60,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_l2_kinetic_we
   have hT (v : Vel 3) : ((Tᵣ v : ℝ) : ℂ) = T v :=
     Complex.ext rfl (by simpa only [Complex.ofReal_im] using (hTr v).symm)
   have hnT : eLpNorm Tᵣ 2 volume = eLpNorm T 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun v => by rw [← hT v, Complex.norm_real])
+    PDEResLib.eLpNorm_postcompCLM_re_eq hTr 2 volume
   have hHess : eLpNorm (fderiv ℝ (fderiv ℝ Tᵣ)) 2 volume ≤
       E * ENNReal.ofReal (L ^ 2) * eLpNorm T 2 volume := by
     have hb := FourierL2.eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball T
@@ -178,14 +178,25 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_small_output_low_le
   intro l g hg hgi H T hTr hTs L N
   let A (z : Vel 3) := ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ
   have hA : eLpNorm A 2 volume ≤ M * ENNReal.ofReal (N ^ (-r)) := by
-    have he : A = fun v => ‖((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
+    let G (v : Vel 3) : ℂ := ((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
+      𝓕⁻ (separatedKineticSymbol ρ j
+        (𝓕 (fun y : Vel 3 => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v
+    have hm : AEStronglyMeasurable G (volume : Measure (Vel 3)) := by
+      have hcont : Continuous (fun v : Vel 3 => (φ ‖v‖ : ℂ)) :=
+        Complex.continuous_ofReal.comp (hφ.comp continuous_norm)
+      change AEStronglyMeasurable (fun v : Vel 3 => ((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
         𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun y : Vel 3 => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v‖ₑ := by
+          (𝓕 (fun y : Vel 3 => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v) _
+      simp_rw [← hRep]
+      exact (((continuous_norm.measurable.pow_const _).complex_ofReal).mul
+        hcont.measurable).aestronglyMeasurable
+    have he : A = fun v => ‖G v‖ₑ := by
       funext v
+      dsimp only [G]
       rw [← hRep, enorm_mul]
       simp only [A, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs,
         abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-    rw [he, eLpNorm_enorm]
+    rw [he, eLpNorm_eNorm G hm]
     exact hWeight j
   have hlim := h.tendsto_signedWeakCollision_of_separated_low_kineticPower (by decide)
     hs₀.le hs χ hρ (by simpa using hγ) j hφ.measurable hRep hgi H.integrable T
@@ -265,13 +276,8 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_small_output_low_bl
   let Gᵣ := G.postcompCLM Complex.reCLM
   let Hᵣ := H.postcompCLM Complex.reCLM
   have hnorm (P : 𝓢(Vel 3, ℂ)) (hP : ∀ v, (P v).im = 0) :
-      eLpNorm (P.postcompCLM Complex.reCLM) 2 volume = eLpNorm P 2 volume := by
-    apply eLpNorm_congr_norm_ae
-    exact ae_of_all _ fun v => by
-      have he : ((P v).re : ℂ) = P v :=
-        Complex.ext rfl (by simpa only [Complex.ofReal_im] using (hP v).symm)
-      rw [← he, Complex.norm_real]
-      rfl
+      eLpNorm (P.postcompCLM Complex.reCLM) 2 volume = eLpNorm P 2 volume :=
+    PDEResLib.eLpNorm_postcompCLM_re_eq hP 2 volume
   have hsigned := hEst l Gᵣ.continuous.measurable Gᵣ.integrable Hᵣ T hT hTs
   rw [hnorm G hG, hnorm H hH] at hsigned
   exact hsigned

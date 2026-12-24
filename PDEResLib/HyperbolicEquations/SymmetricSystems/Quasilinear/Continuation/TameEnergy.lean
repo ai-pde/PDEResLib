@@ -153,7 +153,8 @@ theorem norm_fderiv_compFn_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i
 x` for `volume` is bounded above by `lipNorm hs v`. -/
 theorem eLpNorm_fderiv_compFn_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     eLpNorm (fun x => fderiv ℝ (compFn hs v i) x) ⊤ volume ≤ lipNorm hs v :=
-  eLpNorm_mono fun x => norm_fderiv_compFn_le hs v i x
+  eLpNorm_mono ((contDiff_compFn hs v i).continuous_fderiv one_ne_zero).aestronglyMeasurable
+    fun x => norm_fderiv_compFn_le hs v i x
 
 /-- If `(n : ℝ) / 2 + 1 < s`, then `lipNorm hs v` is finite. -/
 theorem lipNorm_ne_top (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) : lipNorm hs v ≠ ⊤ := by
@@ -164,8 +165,7 @@ theorem lipNorm_ne_top (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) : lipNorm
 $L^\infty$ with respect to `volume`. -/
 theorem memLp_top_fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     MemLp (fun x => fderiv ℝ (compFn hs v i) x) ⊤ volume :=
-  ⟨((contDiff_compFn hs v i).continuous_fderiv one_ne_zero).aestronglyMeasurable,
-    (eLpNorm_fderiv_compFn_le hs v i).trans_lt (lipNorm_ne_top hs v).lt_top⟩
+  memLp_iff.mpr ((eLpNorm_fderiv_compFn_le hs v i).trans_lt (lipNorm_ne_top hs v).lt_top)
 
 /-- If `(n : ℝ) / 2 + 1 < s`, then `fderiv ℝ (compFn hs v i) x h` equals `((toZeroAtInfty (E := Sp
 n) ℂ (finrank_lt' (n := n) hs) (lineDerivCLM ℂ h (component i v)) x).re : ℂ)`. -/

@@ -155,10 +155,10 @@ theorem integral_norm_mul_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : Mem
     ∫ x, ‖f x‖ * ‖g x‖ ≤
       (eLpNorm f 2 volume).toReal * (eLpNorm g 2 volume).toReal := by
   have hf' : MemLp (fun x => (‖f x‖ : ℂ)) 2 volume :=
-    hf.of_le (Complex.continuous_ofReal.comp_aestronglyMeasurable hf.1.norm)
+    hf.of_le (Complex.continuous_ofReal.comp_aestronglyMeasurable hf.aestronglyMeasurable.norm)
       (ae_of_all _ fun x => by simp)
   have hg' : MemLp (fun x => (‖g x‖ : ℂ)) 2 volume :=
-    hg.of_le (Complex.continuous_ofReal.comp_aestronglyMeasurable hg.1.norm)
+    hg.of_le (Complex.continuous_ofReal.comp_aestronglyMeasurable hg.aestronglyMeasurable.norm)
       (ae_of_all _ fun x => by simp)
   have hi : inner ℂ (hf'.toLp _) (hg'.toLp _) = ((∫ x, ‖f x‖ * ‖g x‖ : ℝ) : ℂ) := by
     rw [L2.inner_def, ← integral_complex_ofReal]
@@ -169,9 +169,11 @@ theorem integral_norm_mul_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : Mem
   have hn := norm_inner_le_norm (𝕜 := ℂ) (hf'.toLp _) (hg'.toLp _)
   rw [hi, Lp.norm_toLp, Lp.norm_toLp, Complex.norm_real, Real.norm_eq_abs] at hn
   have e1 : eLpNorm (fun x => (‖f x‖ : ℂ)) 2 volume = eLpNorm f 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun x => by simp)
+    eLpNorm_congr_norm_ae hf'.aestronglyMeasurable hf.aestronglyMeasurable
+      (ae_of_all _ fun x => by simp)
   have e2 : eLpNorm (fun x => (‖g x‖ : ℂ)) 2 volume = eLpNorm g 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun x => by simp)
+    eLpNorm_congr_norm_ae hg'.aestronglyMeasurable hg.aestronglyMeasurable
+      (ae_of_all _ fun x => by simp)
   rw [e1, e2] at hn
   exact (le_abs_self _).trans hn
 
@@ -345,7 +347,7 @@ theorem toReal_eLpNorm_sub_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : Me
       (eLpNorm f 2 volume).toReal + (eLpNorm g 2 volume).toReal := by
   rw [← ENNReal.toReal_add hf.eLpNorm_ne_top hg.eLpNorm_ne_top]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hf.eLpNorm_ne_top, hg.eLpNorm_ne_top⟩)
-    (eLpNorm_sub_le hf.1 hg.1 (by norm_num))
+    (eLpNorm_sub_le (by norm_num))
 
 /-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
 `volume`, then `(eLpNorm (fun x => f x + g x) 2 volume).toReal` is bounded above by `(eLpNorm f 2
@@ -355,7 +357,7 @@ theorem toReal_eLpNorm_add_le {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : Me
       (eLpNorm f 2 volume).toReal + (eLpNorm g 2 volume).toReal := by
   rw [← ENNReal.toReal_add hf.eLpNorm_ne_top hg.eLpNorm_ne_top]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hf.eLpNorm_ne_top, hg.eLpNorm_ne_top⟩)
-    (eLpNorm_add_le hf.1 hg.1 (by norm_num))
+    (eLpNorm_add_le (by norm_num))
 
 /-- If `f` belongs to $L^2$ with respect to `volume` and `g` belongs to $L^2$ with respect to
 `volume`, then the absolute value of `(eLpNorm f 2 volume).toReal - (eLpNorm g 2 volume).toReal`
@@ -377,8 +379,9 @@ theorem toReal_eLpNorm_mul_le {b g : V → ℂ} (hb : AEStronglyMeasurable b vol
   have hle : ∀ᵐ x ∂volume, ‖b x * g x‖ ≤ β * ‖g x‖ := ae_of_all _ fun x => by
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_right (hbβ x) (norm_nonneg _)
-  refine ⟨hg.of_le_mul (hb.mul hg.1) hle, ?_⟩
-  have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul hle 2
+  have hm := hb.mul hg.aestronglyMeasurable
+  refine ⟨hg.of_le_mul hm hle, ?_⟩
+  have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm hle 2
   rw [← ENNReal.toReal_ofReal hβ, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg.eLpNorm_ne_top) h
 
@@ -454,19 +457,19 @@ section Fields
 
 /-- The real part of the continuous representative, as a complex function. -/
 def reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
-    (F : BesselPotentialSpace (Sp n) ℂ r 2) : Sp n → ℂ :=
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) : Sp n → ℂ :=
   fun x => ((toZeroAtInfty ℂ hF F x).re : ℂ)
 
 /-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * r`, then `reFn hF F` is continuous. -/
 theorem continuous_reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
-    (F : BesselPotentialSpace (Sp n) ℂ r 2) : Continuous (reFn hF F) :=
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) : Continuous (reFn hF F) :=
   Complex.continuous_ofReal.comp (Complex.continuous_re.comp (toZeroAtInfty ℂ hF F).continuous)
 
 /-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * r`, then `reFn hF F` belongs to $L^2$ with respect to
 `volume` and the $L^2$ seminorm of `reFn hF F` for `volume` is bounded above by the nonnegative
 extended-real value of `‖F‖`. -/
 theorem memLp_reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
-    (F : BesselPotentialSpace (Sp n) ℂ r 2) :
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) :
     MemLp (reFn hF F) 2 volume ∧ eLpNorm (reFn hF F) 2 volume ≤ ENNReal.ofReal ‖F‖ := by
   have h := coeFn_toL2_ae_eq_toZeroAtInfty hF F
   have h1 : MemLp (toZeroAtInfty ℂ hF F : Sp n → ℂ) 2 volume := (Lp.memLp _).ae_eq h
@@ -475,7 +478,7 @@ theorem memLp_reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
     exact Complex.abs_re_le_norm _
   refine ⟨h1.of_le (continuous_reFn hF F).aestronglyMeasurable (ae_of_all _ hle), ?_⟩
   calc eLpNorm (reFn hF F) 2 volume ≤ eLpNorm (toZeroAtInfty ℂ hF F : Sp n → ℂ) 2 volume :=
-        eLpNorm_mono hle
+        eLpNorm_mono (continuous_reFn hF F).aestronglyMeasurable hle
     _ = ‖toL2 ℂ (nonneg_of_finrank_lt hF) F‖ₑ := by
         rw [← eLpNorm_congr_ae h, Lp.enorm_def]
     _ ≤ ENNReal.ofReal ‖F‖ := by
@@ -485,14 +488,14 @@ theorem memLp_reFn {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
 /-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * r`, then the norm of `reFn hF F x` is bounded above by
 `(sobolevEmbeddingConst (Sp n) r).toReal * ‖F‖`. -/
 theorem norm_reFn_le {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
-    (F : BesselPotentialSpace (Sp n) ℂ r 2) (x : Sp n) :
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) (x : Sp n) :
     ‖reFn hF F x‖ ≤ (sobolevEmbeddingConst (Sp n) r).toReal * ‖F‖ := by
   simp only [reFn, Complex.norm_real, Real.norm_eq_abs]
   exact (Complex.abs_re_le_norm _).trans (norm_fourierInv_fourierRep_le hF F x)
 
 /-- If `(Module.finrank ℝ (Sp n) : ℝ) < 2 * r`, then `reFn hF` preserves subtraction. -/
 theorem reFn_sub {r : ℝ} (hF : (Module.finrank ℝ (Sp n) : ℝ) < 2 * r)
-    (F G : BesselPotentialSpace (Sp n) ℂ r 2) :
+    (F G : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) :
     reFn hF (F - G) = fun x => reFn hF F x - reFn hF G x := by
   funext x
   simp [reFn]
@@ -664,7 +667,7 @@ y` belongs to $L^2$ with respect to `volume`. -/
 theorem memLp_compFn_mul {g : Sp n → ℂ} (hg : MemLp g 2 volume) (i : Fin m) :
     MemLp (fun y => compFn hs v i y * g y) 2 volume :=
   hg.of_le_mul (c := (sobolevEmbeddingConst (Sp n) s).toReal * ‖v‖)
-    ((contDiff_compFn hs v i).continuous.aestronglyMeasurable.mul hg.1)
+    ((contDiff_compFn hs v i).continuous.aestronglyMeasurable.mul hg.aestronglyMeasurable)
     (ae_of_all _ fun x => by
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_right (norm_compFn_le hs v i x) (norm_nonneg _))
@@ -861,7 +864,8 @@ theorem core_le (j : ℕ) (hlip : lipNorm hs v ≠ ⊤) :
   have hM2 : ∀ k i l, MemLp (fun x => ((a.eval k (U x) i l : ℝ) : ℂ) *
       fderiv ℝ (χ.blockFn j (compFn hs v l)) x (ek k)) 2 volume := fun k i l =>
     (hdh2 k l).of_le_mul
-      ((Complex.continuous_ofReal.comp (hcont k i l)).aestronglyMeasurable.mul (hdh2 k l).1)
+      ((Complex.continuous_ofReal.comp (hcont k i l)).aestronglyMeasurable.mul
+        (hdh2 k l).aestronglyMeasurable)
       (ae_of_all _ fun x => by
         rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
         exact mul_le_mul_of_nonneg_right (abs_eval_le a hs v k i l x) (norm_nonneg _))
@@ -896,7 +900,9 @@ theorem core_le (j : ℕ) (hlip : lipNorm hs v ≠ ⊤) :
   -- `‖∇U‖ ≤ ‖∇U‖_∞` a.e.
   have hlipae : ∀ᵐ x ∂volume, ‖fderiv ℝ U x‖ ≤ lip := by
     filter_upwards [enorm_ae_le_eLpNormEssSup (fun x => fderiv ℝ U x) volume] with x hx
-    rw [← eLpNorm_exponent_top] at hx
+    have hDm : AEStronglyMeasurable (fderiv ℝ U) volume :=
+      ((contDiff_pointwise hs v).continuous_fderiv one_ne_zero).aestronglyMeasurable
+    rw [← eLpNorm_exponent_top hDm] at hx
     exact (toReal_enorm _).symm.trans_le (ENNReal.toReal_mono hlip hx)
   -- the symmetric part
   have hsym : ∀ k, -2 * ∑ i, ∑ l, ∫ x, a.eval k (U x) i l *
@@ -1089,9 +1095,11 @@ theorem exists_blockEnergy_le (a : AffineCoeff n m) (χ : Besov.Cutoff (Sp n))
     (continuous_drift_self a hs).comp_continuousOn hw.continuousOn
   have hcE' : ContinuousOn E' (Icc 0 T) := by
     refine continuousOn_finsetSum _ fun i _ => continuousOn_const.mul ?_
-    refine RCLike.continuous_re.comp_continuousOn (ContinuousOn.inner ?_ ?_)
-    · exact ((blockPw χ j hr i).continuous.comp_continuousOn hcD).neg
-    · exact fun τ hτ => (hH i τ hτ).continuousWithinAt
+    have hleft : ContinuousOn (fun τ => -(blockPw χ j hr i (D τ))) (Icc 0 T) :=
+      ((blockPw χ j hr i).continuous.comp_continuousOn hcD).neg
+    have hright : ContinuousOn (H i) (Icc 0 T) :=
+      fun τ hτ => (hH i τ hτ).continuousWithinAt
+    exact (RCLike.continuous_re (K := ℂ)).comp_continuousOn (hleft.inner (𝕜 := ℂ) hright)
   have hcw : ContinuousOn (fun τ => (w τ : 𝐇[n, m] s)) (Icc 0 T) :=
     continuous_subtype_val.comp_continuousOn hw.continuousOn
   have hcB : ContinuousOn (fun τ => blockEnergy χ hs j (w τ : 𝐇[n, m] s)) (Icc 0 T) :=

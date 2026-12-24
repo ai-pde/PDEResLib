@@ -163,7 +163,15 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate (c : E) {r h s 
       rw [hLr, norm_smul, Real.norm_of_nonneg (by linarith)]
       nlinarith [norm_nonneg c]
     have hest := hT S k ((2 * ρ) • c) (ρ * r / 2) hS (by positivity) hSU hSkU hball hc hk
-    rw [eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
+    have hmp := (measurePreserving_add_right μ k).restrict_preimage_emb
+      (measurableEmbedding_addRight k) U
+    have hpre : S ⊆ (fun z => z + k) ⁻¹' U := fun z hz => hSkU z hz
+    have hgk : AEStronglyMeasurable (fun z => g (z + k)) (μ.restrict S) :=
+      (hg.aestronglyMeasurable.comp_measurePreserving hmp).mono_measure
+        (Measure.restrict_mono hpre le_rfl)
+    have hm : AEStronglyMeasurable (fun z => g (z + k) - g z) (μ.restrict S) :=
+      hgk.sub (hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hSU le_rfl))
+    rw [← eLpNormWithoutMeasurability_eq hm, eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
     refine hest.trans_eq ?_
     rw [ENNReal.mul_rpow_of_nonneg _ _ hP.le, ENNReal.mul_rpow_of_nonneg _ _ hP.le, hK_def,
       ← mul_assoc, ENNReal.ofReal_rpow_of_pos (by positivity),
@@ -219,10 +227,13 @@ theorem exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn {h θ : ℝ}
     exact mem_iUnion₂.2 ⟨d, hd, hx, hxd⟩
   set X := eLpNorm g p (μ.restrict U)
   set Y := fracDiffENorm μ U p s g
+  have hm : AEStronglyMeasurable g (μ.restrict A) :=
+    hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hAU le_rfl)
+  rw [← eLpNormWithoutMeasurability_eq hm]
   refine (eLpNorm_restrict_le_sum D B hB g (hp1.trans hpq)).trans ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun d _ => ?_
-  have hT := hasBallTranslationEstimate_fracDiffENorm (μ := μ) (L := L d) hp1 hp he hg.1
+  refine Finset.sum_le_sum fun d _ => eLpNormWithoutMeasurability_le.trans ?_
+  have hT := hasBallTranslationEstimate_fracDiffENorm (μ := μ) (L := L d) hp1 hp he hg.aestronglyMeasurable
   refine (hmain d U (B d) g _
     (hA.inter (isClosed_setOf_finiteCone_subset U d h (θ / 2)).measurableSet)
     (inter_subset_left.trans hAU) (fun x hx => hx.2) hg hT).trans ?_

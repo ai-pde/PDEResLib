@@ -76,10 +76,10 @@ theorem galerkin_solution (ha : ParabolicForm G a M θ γ) (hT : 0 < T)
       _ ≤ |M| * S * S := by gcongr <;> exact hS _
   have hFm : ∀ k : Fin m, AEStronglyMeasurable (fun t => f t (B.w k))
       (volume.restrict (Icc 0 T)) := fun k =>
-    (ContinuousLinearMap.apply ℝ ℝ (B.w k)).continuous.comp_aestronglyMeasurable hf'.1
+    (ContinuousLinearMap.apply ℝ ℝ (B.w k)).continuous.comp_aestronglyMeasurable hf'.aestronglyMeasurable
   have hFint : IntegrableOn (fun t => ‖fun k : Fin m => f t (B.w k)‖) (Icc 0 T) := by
     refine ((hf'.integrable one_le_two).norm.mul_const S).mono' ?_ (ae_of_all _ fun t => ?_)
-    · exact (L.continuous.comp_aestronglyMeasurable hf'.1).norm
+    · exact (L.continuous.comp_aestronglyMeasurable hf'.aestronglyMeasurable).norm
     · rw [norm_norm]
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun k => ?_
       calc ‖f t (B.w k)‖ ≤ ‖f t‖ * ‖B.w k‖ := (f t).le_opNorm _

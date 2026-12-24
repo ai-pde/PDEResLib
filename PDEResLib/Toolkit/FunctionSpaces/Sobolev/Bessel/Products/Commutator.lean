@@ -84,8 +84,10 @@ theorem stronglyMeasurable_besselCommConv (s : ℝ) {G₁ : E → F₁} {G₂ : 
   refine StronglyMeasurable.smul ?_ ?_
   · exact (Complex.continuous_ofReal.comp (((continuous_bracket_rpow s).comp continuous_fst).sub
       ((continuous_bracket_rpow s).comp (continuous_fst.sub continuous_snd)))).stronglyMeasurable
-  · exact B.continuous₂.comp_stronglyMeasurable
-      ((hG₁.comp_measurable measurable_snd).prodMk (hG₂.comp_measurable measurable_sub))
+  · have hpair : StronglyMeasurable (fun p : E × E => (G₁ p.2, G₂ (p.1 - p.2))) :=
+      (hG₁.comp_measurable measurable_snd).prodMk (hG₂.comp_measurable measurable_sub)
+    have h := B.continuous₂.comp_stronglyMeasurable hpair
+    simpa only [Function.comp_def, Function.uncurry] using h
 
 /-- Assume `G₁` is almost everywhere strongly measurable with respect to `volume` and `G₂` is
 almost everywhere strongly measurable with respect to `volume`. Then `besselCommConv B s G₁ G₂` is
@@ -171,7 +173,8 @@ theorem eLpNorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E �
   set g₂ := hG₂.mk G₂
   have s₁ : StronglyMeasurable g₁ := hG₁.stronglyMeasurable_mk
   have s₂ : StronglyMeasurable g₂ := hG₂.stronglyMeasurable_mk
-  simp only [eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul]
+  rw [eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable s s₁.aestronglyMeasurable,
+    eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable (s - 1) s₂.aestronglyMeasurable]
   set w₁ : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η ^ s) * ‖g₁ η‖ₑ
   set v₁ : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η) * ‖g₁ η‖ₑ
   set w₂ : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η ^ (s - 1)) * ‖g₂ η‖ₑ
@@ -179,19 +182,18 @@ theorem eLpNorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E �
   have n₁ : Measurable v₁ :=
     (ENNReal.measurable_ofReal.comp continuous_bracket.measurable).mul s₁.enorm
   have m₂ : Measurable w₂ := (measurable_ofReal_bracket (s - 1)).mul s₂.enorm
-  have c₁ := measurable_lintegral_mul_sub s₂.enorm m₁
-  have c₂ := measurable_lintegral_mul_sub n₁ m₂
   calc eLpNorm (besselCommConv B s g₁ g₂) 2 volume
       ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ * eLpNorm (fun ξ => (∫⁻ η, ‖g₂ η‖ₑ * w₁ (ξ - η)) +
           ∫⁻ η, v₁ η * w₂ (ξ - η)) 2 volume :=
-        eLpNorm_le_mul_eLpNorm_of_ae_le_mul'' _ (c₁.add c₂).aestronglyMeasurable
+        eLpNorm_le_mul_eLpNorm_of_ae_le_mul'' _
+          (aestronglyMeasurable_besselCommConv B s s₁.aestronglyMeasurable s₂.aestronglyMeasurable)
           (ae_of_all _ fun ξ => by
             simpa only [enorm_eq_self] using enorm_besselCommConv_le B hs s₁ s₂ ξ)
     _ ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ *
           (eLpNorm (fun ξ => ∫⁻ η, ‖g₂ η‖ₑ * w₁ (ξ - η)) 2 volume +
             eLpNorm (fun ξ => ∫⁻ η, v₁ η * w₂ (ξ - η)) 2 volume) := by
         gcongr
-        exact eLpNorm_add_le c₁.aestronglyMeasurable c₂.aestronglyMeasurable one_le_two
+        exact eLpNorm_add_le one_le_two
     _ ≤ ENNReal.ofReal (s * 2 ^ s) * ‖B‖ₑ * ((∫⁻ η, ‖g₂ η‖ₑ) * eLpNorm w₁ 2 volume +
           (∫⁻ η, v₁ η) * eLpNorm w₂ 2 volume) := by
         gcongr
@@ -270,8 +272,6 @@ theorem memLp_besselCommConv (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
     MemLp (besselCommConv B s (fourierRep u : E → F₁) (fourierRep v : E → F₂)) 2
       (hsMeasure E 0) := by
   rw [hsMeasure_zero]
-  refine ⟨aestronglyMeasurable_besselCommConv B s (aestronglyMeasurable_fourierRep u)
-    (aestronglyMeasurable_fourierRep v), ?_⟩
   refine (eLpNorm_besselCommConv_le B (one_le_of_finrank_lt_sub_one hs)
     (aestronglyMeasurable_fourierRep u) (aestronglyMeasurable_fourierRep v)).trans_lt ?_
   refine ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top enorm_lt_top)

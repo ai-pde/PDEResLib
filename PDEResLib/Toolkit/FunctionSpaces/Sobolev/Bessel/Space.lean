@@ -128,7 +128,8 @@ instance instAddCommGroup : AddCommGroup (BesselPotentialSpace E F s p) :=
 
 /-- The module structure over `ℂ` on `BesselPotentialSpace E F s p`. -/
 instance instModule : Module ℂ (BesselPotentialSpace E F s p) :=
-  fast_instance% (BesselPotentialSpace.equiv E F s p).module ℂ
+  fast_instance%
+    ({ BesselPotentialSpace.equiv E F s p with map_add' := fun _ _ => rfl } : _ ≃+ _).module ℂ
 
 /-- The tempered distribution underlying an element of `H^{s,p}`. -/
 def toDistribution (u : BesselPotentialSpace E F s p) : 𝓢'(E, F) :=

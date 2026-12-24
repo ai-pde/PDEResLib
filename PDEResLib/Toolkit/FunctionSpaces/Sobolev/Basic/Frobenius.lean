@@ -308,7 +308,8 @@ scalars), transported from `ContinuousMultilinearMap`: `(c • A) v = c • A v`
 the real vector space structure; for `ℂ`-valued maps it is the complex one. -/
 instance instModule {𝕜 : Type*} [Semiring 𝕜] [Module 𝕜 F₂] [SMulCommClass ℝ 𝕜 F₂]
     [ContinuousConstSMul 𝕜 F₂] : Module 𝕜 (FrobeniusMultilinear E₂ F₂ j) :=
-  fast_instance% (FrobeniusMultilinear.equiv E₂ F₂ j).module 𝕜
+  fast_instance%
+    ({ FrobeniusMultilinear.equiv E₂ F₂ j with map_add' := fun _ _ => rfl } : _ ≃+ _).module 𝕜
 
 /-- The successive scalar actions of `R` and `𝕜` are compatible with scalar multiplication on
 `FrobeniusMultilinear E₂ F₂ j`. -/

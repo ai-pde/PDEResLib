@@ -34,6 +34,9 @@ namespace LinearStability
 
 variable (P : ImplodingProfile)
 
+local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
+  IsBoundedSMul.continuousSMul
+
 /-- An inequality on the graph of `P` that is closed in the graph topology extends to the graph of
 its closure. -/
 theorem forall_closure_graph {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -135,18 +138,19 @@ theorem xInner_cjF (φ1 : R3 → ℝ) (η ϖ : ℝ) (n : ℕ) {V W : R3 → St5}
   cases n with
   | zero => exact hl
   | succ n =>
-    simp only [xInner, hl, map_add, map_mul, Complex.conj_ofReal]
-    congr 1
-    unfold topInner
-    rw [lapIter_cjF _ hV, lapIter_cjF _ hW]
-    split_ifs
-    · exact integral_cj _ _ _
-    · rw [← integral_conj]
-      congr 1; funext X
-      have cV := contDiff_lapIter ((n + 1) / 2) hV
-      have cW := contDiff_lapIter ((n + 1) / 2) hW
-      simp only [pd_cjF (cV.differentiable (by simp)), pd_cjF (cW.differentiable (by simp)),
-        map_mul, Complex.conj_ofReal, map_sum, cjF, wInner_cjL]
+    have htop : topInner φ1 η (n + 1) (cjF V) (cjF W) =
+        conj (topInner φ1 η (n + 1) V W) := by
+      unfold topInner
+      rw [lapIter_cjF _ hV, lapIter_cjF _ hW]
+      split_ifs
+      · exact integral_cj _ _ _
+      · rw [← integral_conj]
+        refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
+        have cV := contDiff_lapIter ((n + 1) / 2) hV
+        have cW := contDiff_lapIter ((n + 1) / 2) hW
+        simp only [pd_cjF (cV.differentiable (by simp)), pd_cjF (cW.differentiable (by simp)),
+          map_mul, Complex.conj_ofReal, map_sum, cjF, wInner_cjL]
+    simp only [xInner, htop, hl, map_add, map_mul, Complex.conj_ofReal]
 
 /-- If `W` is differentiable, then `opE bg s (cjF W)` equals `cjF (opE bg s W)`. -/
 theorem opE_cjF (bg : Background) (s : ℝ) {W : R3 → St5} (hW : Differentiable ℝ W) :

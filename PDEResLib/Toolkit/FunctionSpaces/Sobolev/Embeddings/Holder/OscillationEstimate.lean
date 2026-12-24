@@ -171,7 +171,7 @@ theorem setLIntegral_enorm_le_eLpNorm_mul {G : Type*} [NormedAddCommGroup G] {g 
     {A : Set E} (hg : AEStronglyMeasurable g (μ.restrict A)) {p : ℝ≥0∞} (hp1 : 1 ≤ p) :
     ∫⁻ z in A, ‖g z‖ₑ ∂μ ≤ eLpNorm g p (μ.restrict A) * μ A ^ (1 - 1 / p.toReal) := by
   have := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1 hg
-  rwa [eLpNorm_one_eq_lintegral_enorm, ENNReal.toReal_one, div_one, Measure.restrict_apply_univ]
+  rwa [eLpNorm_one_eq_lintegral_eNorm hg, ENNReal.toReal_one, div_one, Measure.restrict_apply_univ]
     at this
 
 variable [μ.IsAddHaarMeasure]
@@ -184,24 +184,29 @@ theorem homothety_lintegral_fderiv_le {ψ : E → F} {S : Set E} (hS : Measurabl
     ENNReal.ofReal (t ^ finrank ℝ E)⁻¹ *
         ∫⁻ z in (fun z => x + t⁻¹ • (z - x)) ⁻¹' S, ‖fderiv ℝ ψ z‖ₑ ∂μ ≤
       ENNReal.ofReal (t ^ (-((finrank ℝ E : ℝ) / p.toReal))) *
-        (μ S ^ (1 - 1 / p.toReal) * eLpNorm (fderiv ℝ ψ) p (μ.restrict S)) := by
+        (μ S ^ (1 - 1 / p.toReal) * eLpNormWithoutMeasurability (fderiv ℝ ψ) p (μ.restrict S)) := by
   set A := (fun z => x + t⁻¹ • (z - x)) ⁻¹' S
   set n := finrank ℝ E
   have hq0 : 0 ≤ 1 - 1 / p.toReal := by linarith
   have hAS : A ⊆ S := preimage_homothety_subset hstar ht0 ht1
   have h1 : ∫⁻ z in A, ‖fderiv ℝ ψ z‖ₑ ∂μ ≤
-      eLpNorm (fderiv ℝ ψ) p (μ.restrict S) *
+      eLpNormWithoutMeasurability (fderiv ℝ ψ) p (μ.restrict S) *
         (ENNReal.ofReal (t ^ n) ^ (1 - 1 / p.toReal) * μ S ^ (1 - 1 / p.toReal)) := by
     simp_rw [← enorm_norm (fderiv ℝ ψ _)]
     refine (setLIntegral_enorm_le_eLpNorm_mul
       (measurable_fderiv ℝ ψ).norm.aestronglyMeasurable hp1).trans ?_
-    rw [measure_preimage_homothety_inv hS x ht0, ENNReal.mul_rpow_of_nonneg _ _ hq0, eLpNorm_norm]
-    gcongr
+    have heq : eLpNorm (fun z => ‖fderiv ℝ ψ z‖) p (μ.restrict A) =
+        eLpNormWithoutMeasurability (fderiv ℝ ψ) p (μ.restrict A) := by
+      rw [← eLpNormWithoutMeasurability_eq (measurable_fderiv ℝ ψ).norm.aestronglyMeasurable]
+      exact eLpNormWithoutMeasurability_congr_eNorm_ae (ae_of_all _ fun z => eNorm_norm _)
+    rw [measure_preimage_homothety_inv hS x ht0, ENNReal.mul_rpow_of_nonneg _ _ hq0, heq]
+    exact mul_le_mul_left (eLpNormWithoutMeasurability_mono_measure
+      (f := fderiv ℝ ψ) (p := p) (Measure.restrict_mono_set _ hAS)) _
   calc ENNReal.ofReal (t ^ n)⁻¹ * ∫⁻ z in A, ‖fderiv ℝ ψ z‖ₑ ∂μ
-      ≤ ENNReal.ofReal (t ^ n)⁻¹ * (eLpNorm (fderiv ℝ ψ) p (μ.restrict S) *
+      ≤ ENNReal.ofReal (t ^ n)⁻¹ * (eLpNormWithoutMeasurability (fderiv ℝ ψ) p (μ.restrict S) *
           (ENNReal.ofReal (t ^ n) ^ (1 - 1 / p.toReal) * μ S ^ (1 - 1 / p.toReal))) := by gcongr
     _ = ENNReal.ofReal ((t ^ n)⁻¹ * (t ^ n) ^ (1 - 1 / p.toReal)) *
-          (μ S ^ (1 - 1 / p.toReal) * eLpNorm (fderiv ℝ ψ) p (μ.restrict S)) := by
+          (μ S ^ (1 - 1 / p.toReal) * eLpNormWithoutMeasurability (fderiv ℝ ψ) p (μ.restrict S)) := by
         rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) hq0,
           ENNReal.ofReal_mul (by positivity)]
         ring
@@ -239,8 +244,13 @@ theorem setLIntegral_enorm_sub_le_of_starShaped {ψ : E → F} {U : Set E} (hU :
                 ∫⁻ z in (fun z => x + t⁻¹ • (z - x)) ⁻¹' S, ‖fderiv ℝ ψ z‖ₑ ∂μ) := by
               rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, mul_comm,
                 setLIntegral_comp_homothety (μ := μ) hS x ht.1 fun z => ‖fderiv ℝ ψ z‖ₑ]
-          _ ≤ _ := mul_le_mul_right
-              (homothety_lintegral_fderiv_le (μ := μ) (ψ := ψ) hS hstar hp1 hq ht.1 ht.2) _
+          _ ≤ _ := by
+              have hD := ((hψ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hSU).aestronglyMeasurable
+                (μ := μ) hS
+              rw [show L = eLpNorm (fderiv ℝ ψ) p (μ.restrict S) from rfl,
+                ← eLpNormWithoutMeasurability_eq hD]
+              exact mul_le_mul_right
+                (homothety_lintegral_fderiv_le (μ := μ) (ψ := ψ) hS hstar hp1 hq ht.1 ht.2) _
     _ = ENNReal.ofReal R * μ S ^ (1 - 1 / p.toReal) * ENNReal.ofReal (1 - n / p.toReal)⁻¹ *
           L := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,

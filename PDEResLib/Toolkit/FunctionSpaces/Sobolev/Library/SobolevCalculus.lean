@@ -163,7 +163,7 @@ theorem mem_WkpU0_univ [Fact (1 ≤ p)] (hpt : p ≠ ⊤) (u : WkpU d 1 p Set.un
       refine h.congr fun m => eLpNorm_congr_ae ?_
       filter_upwards [WkpU.coeFn_sub' (v m) u, hvc m] with x h1 h2
       rw [h1, h2]; ring
-    · obtain ⟨hgm, -⟩ := WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)
+    · have hgm := (WkpU.weakDeriv_memLp u 1 le_rfl (fun _ => i)).aestronglyMeasurable
       have h := tendsto_eLpNorm_zero_of_dominated (μ := μU d Set.univ) hp0 hpt
         (f := fun m x => (ζ m x - 1) *
           (WkpU.weakDeriv u 1 le_rfl (fun _ => i) : (Fin d → ℝ) → ℝ) x +

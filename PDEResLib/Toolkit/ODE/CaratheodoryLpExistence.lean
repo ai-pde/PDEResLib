@@ -110,7 +110,7 @@ theorem memLp_mul_comp {u : ℝ → ℝ} (hu : ContinuousOn u (Icc 0 b)) :
     hfu.aestronglyMeasurable measurableSet_Icc
   have htop : MemLp (fun σ => f (u σ)) ∞ (volume.restrict (Icc 0 b)) :=
     memLp_top_of_bound hmeas C (ae_restrict_of_forall_mem measurableSet_Icc hC)
-  exact MemLp.mul' htop S.hg
+  exact S.hg.fun_mul htop
 
 /-- For `u ∈ C(I)`, the product `g · (f ∘ u)` is integrable on `I`. -/
 theorem integrableOn_mul_comp {u : ℝ → ℝ} (hu : ContinuousOn u (Icc 0 b)) :

@@ -31,14 +31,14 @@ theorem half_lt_of_half_add_one_lt (hs : (n : ℝ) / 2 + 1 < s) : (n : ℝ) / 2 
 
 /-- The continuous representative of a real element equals its real part. -/
 private theorem toZeroAtInfty_eq_ofReal_re {t : ℝ}
-    (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t) {F : BesselPotentialSpace (Sp n) ℂ t 2}
+    (ht : (Module.finrank ℝ (Sp n) : ℝ) < 2 * t) {F : PDEResLib.BesselPotentialSpace (Sp n) ℂ t 2}
     (hF : IsReal F) (x : Sp n) :
     toZeroAtInfty (E := Sp n) ℂ ht F x = ((toZeroAtInfty (E := Sp n) ℂ ht F x).re : ℂ) :=
   Complex.ext rfl (by rw [hF.im_toZeroAtInfty_eq_zero ht x, Complex.ofReal_im])
 
 /-- The value at `x` of the continuous representative, `Hʳ(ℝⁿ; ℂ) →L[ℂ] ℂ` (`r > n/2`). -/
 def evalAt {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n) :
-    BesselPotentialSpace (Sp n) ℂ r 2 →L[ℂ] ℂ :=
+    PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2 →L[ℂ] ℂ :=
   LinearMap.mkContinuous
     { toFun := fun F => toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x
       map_add' := fun F G => by simp
@@ -49,7 +49,7 @@ def evalAt {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n) :
 /-- If `(n : ℝ) / 2 < r`, then `evalAt hr x F` equals `toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n
 := n) hr) F x`. -/
 theorem evalAt_apply {r : ℝ} (hr : (n : ℝ) / 2 < r) (x : Sp n)
-    (F : BesselPotentialSpace (Sp n) ℂ r 2) : evalAt hr x F = toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x :=
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) : evalAt hr x F = toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x :=
   rfl
 
 variable (n m) in
@@ -77,7 +77,7 @@ theorem pointwise_injective (hs : (n : ℝ) / 2 < s) {v w : 𝐇[n, m] s} (hv : 
 
 /-- `|Re 𝓕⁻vᵢ(x)| ≤ C_{n,r} ‖vᵢ‖_{Hʳ}`. -/
 theorem abs_re_toZeroAtInfty_le {r : ℝ} (hr : (n : ℝ) / 2 < r)
-    (F : BesselPotentialSpace (Sp n) ℂ r 2) (x : Sp n) :
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) (x : Sp n) :
     |(toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) hr) F x).re| ≤ (sobolevEmbeddingConst (Sp n) r).toReal * ‖F‖ :=
   (Complex.abs_re_le_norm _).trans (norm_fourierInv_fourierRep_le (finrank_lt (n := n) hr) F x)
 
@@ -94,7 +94,7 @@ theorem exists_abs_pointwise_le (hs : (n : ℝ) / 2 < s) :
 /-- If `(n : ℝ) / 2 + 1 < r`, then `toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n)
 (half_lt_of_half_add_one_lt hr)) F` is continuously differentiable. -/
 theorem contDiff_toZeroAtInfty_one {r : ℝ} (hr : (n : ℝ) / 2 + 1 < r)
-    (F : BesselPotentialSpace (Sp n) ℂ r 2) :
+    (F : PDEResLib.BesselPotentialSpace (Sp n) ℂ r 2) :
     ContDiff ℝ 1 (toZeroAtInfty (E := Sp n) ℂ (finrank_lt (n := n) (half_lt_of_half_add_one_lt hr)) F) :=
   contDiff_toZeroAtInfty _ F (n := 1) (by simpa using finrank_lt (n := n) (r := r - 1) (by linarith))
 

@@ -153,10 +153,12 @@ private theorem weightedSchwartz_toL2_le {s : ℝ} (hs : 0 ≤ s) (ℓ : ℝ) (g
   refine le_trans ?_ (pow_le_pow_left' h 2)
   rw [show WeightedBesselPotentialSpace.toBessel U = BesselPotentialSpace.ofSchwartz f
     from WeightedBesselPotentialSpace.toBessel_ofSchwartz _,
-    BesselPotentialSpace.toL2_ofSchwartz, Lp.enorm_def, weightedVelocityEnergy_eq_eLpNorm_sq]
+    BesselPotentialSpace.toL2_ofSchwartz, Lp.enorm_def,
+    weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _ g.continuous.aestronglyMeasurable]
   apply pow_le_pow_left'
-  rw [← eLpNorm_norm (fun v => bracket v ^ (2 * ℓ / 2) * g v),
-    ← eLpNorm_norm (⇑(f.toLp 2 (volume : Measure V)))]
+  rw [← eLpNorm_norm (fun v => bracket v ^ (2 * ℓ / 2) * g v)
+      ((continuous_bracket_rpow _).mul g.continuous).aestronglyMeasurable,
+    ← eLpNorm_norm (⇑(f.toLp 2 (volume : Measure V))) (Lp.aestronglyMeasurable _)]
   apply le_of_eq
   apply eLpNorm_congr_ae
   filter_upwards [SchwartzMap.coeFn_toLp f 2 (volume : Measure V)] with v hv

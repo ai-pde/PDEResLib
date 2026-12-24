@@ -110,10 +110,11 @@ theorem eLpNorm_convolution_le_bilin_one_left {k : G → E} {f : G → F}
       hf.comp_measurePreserving (measurePreserving_sub_right μ y)
     calc eLpNorm (fun x => L (k y) (f (x - y))) q μ
         ≤ ‖L (k y)‖ₑ * eLpNorm (fun x => f (x - y)) q μ := by
-          have h := eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (μ := μ)
-            (f := fun x => L (k y) (f (x - y))) (g := fun x => f (x - y)) (c := ‖L (k y)‖₊)
+          have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := μ)
+            (f := fun x => L (k y) (f (x - y))) (g := fun x => f (x - y)) (c := ‖L (k y)‖)
+            ((L (k y)).continuous.comp_aestronglyMeasurable hfy)
             (Eventually.of_forall fun x => (L (k y)).le_opNorm (f (x - y))) q
-          simpa [ENNReal.smul_def, enorm] using h
+          simpa only [ofReal_norm] using h
       _ ≤ ‖L‖ₑ * ‖k y‖ₑ * eLpNorm f q μ := by
           rw [show (fun x => f (x - y)) = f ∘ fun x => x - y from rfl,
             eLpNorm_comp_measurePreserving hf (measurePreserving_sub_right μ y)]
@@ -123,7 +124,7 @@ theorem eLpNorm_convolution_le_bilin_one_left {k : G → E} {f : G → F}
   calc ∫⁻ y, eLpNorm (fun x => L (k y) (f (x - y))) q μ ∂μ
       ≤ ∫⁻ y, ‖L‖ₑ * ‖k y‖ₑ * eLpNorm f q μ ∂μ := lintegral_mono hslice
     _ = ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f q μ) := by
-        rw [eLpNorm_one_eq_lintegral_enorm, lintegral_mul_const'' _ (hk.enorm.const_mul _),
+        rw [eLpNorm_one_eq_lintegral_enorm hk, lintegral_mul_const'' _ (hk.enorm.const_mul _),
           lintegral_const_mul' _ _ enorm_ne_top, mul_assoc]
 
 /-! ### Complex-valued functions: the operator `T_g f = f ∗ g`, `(f ∗ g)(x) = ∫ f(y) g(x − y) dy` -/

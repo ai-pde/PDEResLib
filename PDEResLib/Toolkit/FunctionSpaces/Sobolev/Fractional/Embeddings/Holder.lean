@@ -79,7 +79,7 @@ theorem fracDiffENorm_top_le_iff {C : ℝ≥0∞} :
     have ht : ‖z.1 - z.2‖ₑ ^ s ≠ ⊤ :=
       ENNReal.rpow_ne_top_of_ne_zero (enorm_ne_zero.2 (sub_ne_zero.2 h)) enorm_ne_top
     exact ENNReal.div_le_iff h0 ht
-  rw [fracDiffENorm, eLpNorm_exponent_top, eLpNormEssSup]
+  rw [fracDiffENorm, eLpNormWithoutMeasurability_top, eLpNormEssSup]
   refine ⟨fun h => ?_, fun h => essSup_le_of_ae_le _ (h.mono fun z hz => (hpt z).2 hz)⟩
   filter_upwards [ENNReal.ae_le_essSup fun z => ‖fracDiffQuot ⊤ s g z‖ₑ] with z hz
   exact (hpt z).1 (hz.trans h)

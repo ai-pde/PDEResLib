@@ -225,10 +225,7 @@ theorem exists_tsum_enorm_ofSchwartz_smulLeftCLM_blockSchwartz_sq_le (m : ℝ) :
     rw [BesselPotentialSpace.enorm_ofSchwartz_eq_eLpNorm, e]
     change eLpNorm (⇑(SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) G) +
       ⇑(besselPotentialCommutator F m (χ.blockSchwartz j) g)) 2 volume ≤ _
-    refine (eLpNorm_add_le
-      (SchwartzMap.smulLeftCLM F (χ.blockSchwartz j : E → ℂ) G).continuous.aestronglyMeasurable
-      (besselPotentialCommutator F m (χ.blockSchwartz j) g).continuous.aestronglyMeasurable
-      one_le_two).trans (add_le_add (le_of_eq ?_) ?_)
+    refine (eLpNorm_add_le one_le_two).trans (add_le_add (le_of_eq ?_) ?_)
     · refine congrArg (eLpNorm · 2 volume) (funext fun v => ?_)
       rw [SchwartzMap.smulLeftCLM_apply_apply hθ, Besov.Cutoff.blockSchwartz_apply,
         Complex.coe_smul]

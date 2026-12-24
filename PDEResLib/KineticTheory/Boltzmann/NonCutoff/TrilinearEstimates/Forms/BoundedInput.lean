@@ -279,16 +279,34 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_le_of_lipschitz
   have hInt : Integrable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
       (perturbationTest h (collisionPair x).1 - perturbationTest h (collisionPair x).2))
       J.collisionMeasure := by
-    have hm : Measurable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
-        (perturbationTest h (collisionPair x).1 - perturbationTest h (collisionPair x).2)) := by
+    have hm' : Measurable (fun p : P × P => perturbationInputDifference f g p *
+        (perturbationTest h p.1 - perturbationTest h p.2)) := by
       simp only [perturbationInputDifference, perturbationTest, stdMaxwellian_def]
       fun_prop
-    refine ⟨hm.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.mpr ?_⟩
-    have hb₁ := ne_top_of_le_ne_top (by finiteness : 2 * U * (a ^ 2 * F + b ^ 2 * G) ≠ ⊤) hInput
-    have hb₂ := ne_top_of_le_ne_top (ENNReal.mul_ne_top hW' hhE') hTest
+    have hm : Measurable (fun x : Z => perturbationInputDifference f g (collisionPair x) *
+        (perturbationTest h (collisionPair x).1 - perturbationTest h (collisionPair x).2)) :=
+      hm'.comp continuous_collisionPair.measurable
+    refine ⟨hm.aestronglyMeasurable, hasFiniteIntegral_iff_eNorm.mpr ?_⟩
+    have ha₂ : a ^ 2 ≠ ⊤ := by
+      rw [pow_two]
+      exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
+    have hb₂ : b ^ 2 ≠ ⊤ := by
+      rw [pow_two]
+      exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
+    have hfinite : 2 * U * (a ^ 2 * F + b ^ 2 * G) ≠ ⊤ :=
+      ENNReal.mul_ne_top (ENNReal.mul_ne_top (by norm_num) hU)
+        (ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top ha₂ hgE', ENNReal.mul_ne_top hb₂ hG⟩)
+    have hIn : gaussianWeightedInputEnergy J 1 f g ≠ ⊤ := ne_top_of_le_ne_top hfinite hInput
+    have hTe : gaussianWeightedTestEnergy J 1 h ≠ ⊤ :=
+      ne_top_of_le_ne_top (ENNReal.mul_ne_top hW' hhE') hTest
+    have hfin : (2 * gaussianWeightedInputEnergy J 1 f g) ^ (1 / 2 : ℝ) *
+        (gaussianWeightedTestEnergy J 1 h) ^ (1 / 2 : ℝ) ≠ ⊤ :=
+      ENNReal.mul_ne_top
+        (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (ENNReal.mul_ne_top (by norm_num) hIn))
+        (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hTe)
     exact (lintegral_enorm_perturbationDifferences_le_gaussianWeighted J hk
       hJ.measurable_angular (measurable_const : Measurable (fun _ : ℝ => (1 : ℝ)))
-      (fun _ _ => zero_lt_one) hf hg hh).trans_lt (by finiteness)
+      (fun _ _ => zero_lt_one) hf hg hh).trans_lt hfin.lt_top
   have ht := tendsto_symmetricPerturbationPairing_angularTruncation J hk hJ.measurable_angular hInt
   refine ⟨by simpa only [symmetricPerturbationPairing, hcut, he] using ht, ?_⟩
   have hBound : ‖symmetricPerturbationPairing J f g h‖ₑ ≤

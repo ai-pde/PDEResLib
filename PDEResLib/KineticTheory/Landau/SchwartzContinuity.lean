@@ -128,6 +128,21 @@ section Collision
 
 variable {γ : ℝ}
 
+namespace NestedOperatorNorm
+
+-- Make the standard operator norm instances available for the nested evaluation map.
+scoped instance {d : ℕ} : SeminormedAddCommGroup (Vel d →L[ℝ] Vel d) :=
+  ContinuousLinearMap.toSeminormedAddCommGroup
+
+scoped instance {d : ℕ} : SeminormedAddCommGroup ((Vel d →L[ℝ] Vel d) →L[ℝ] Vel d) :=
+  ContinuousLinearMap.toSeminormedAddCommGroup (σ₁₂ := RingHom.id ℝ)
+
+scoped instance {d : ℕ} : NormedSpace ℝ ((Vel d →L[ℝ] Vel d) →L[ℝ] Vel d) :=
+  ContinuousLinearMap.toNormedSpace (σ₁₂ := RingHom.id ℝ)
+
+end NestedOperatorNorm
+
+open scoped NestedOperatorNorm in
 /-- **Continuity of the Landau operator on `𝓢 × 𝓢`** (seminorm form). With
 `Q(f, g) = tr ∇(A[f]∇g − g b[f])`, the derivative bounds of `A[f]`, `b[f]` in terms of Schwartz
 seminorms of `f` (`norm_iteratedFDeriv_convK_le`) and the weighted Leibniz rule
@@ -141,7 +156,7 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
   obtain ⟨M, hM⟩ : ∃ M : ℕ, ⌈γ + 2⌉₊ + ⌈γ + 1⌉₊ + 2 * d + k + n + 4 ≤ M := ⟨_, le_rfl⟩
   have hI0 : 0 ≤ convConst d := convConst_nonneg
   refine ⟨Finset.Iic (M, M), ‖velTraceCLM (d := d)‖ *
-      (‖ContinuousLinearMap.apply ℝ (Vel d) (E := Vel d)‖ * 2 ^ (n + 1) *
+      (‖ContinuousLinearMap.apply ℝ (Vel d) (E' := Vel d)‖ * 2 ^ (n + 1) *
         ((‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d →L[ℝ] Vel d)‖ * 2 ^ M * 2 * convConst d) *
           (‖gradCLM (d := d)‖ * 2 ^ M)) +
       ‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d)‖ * 2 ^ (n + 1) *
@@ -225,7 +240,7 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
     gcongr
     exact norm_sub_le _ _
   have hT1b : (1 + ‖v‖) ^ k * ‖iteratedFDeriv ℝ (n + 1) T1 v‖ ≤
-      ‖ContinuousLinearMap.apply ℝ (Vel d) (E := Vel d)‖ * 2 ^ (n + 1) *
+      ‖ContinuousLinearMap.apply ℝ (Vel d) (E' := Vel d)‖ * 2 ^ (n + 1) *
         ((‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d →L[ℝ] Vel d)‖ * (2 ^ M * Pf) * 2 *
           convConst d) *
           (‖gradCLM (d := d)‖ * (2 ^ M * Pg))) := by
@@ -246,7 +261,7 @@ theorem collision_schwartz_seminorm_le (hγ : 0 ≤ γ) (k n : ℕ) :
         mul_le_mul hvk hD (norm_nonneg _) (by positivity)
     _ = ‖velTraceCLM (d := d)‖ * ((1 + ‖v‖) ^ k * ‖iteratedFDeriv ℝ (n + 1) T1 v‖ +
           (1 + ‖v‖) ^ k * ‖iteratedFDeriv ℝ (n + 1) T2 v‖) := by ring
-    _ ≤ ‖velTraceCLM (d := d)‖ * (‖ContinuousLinearMap.apply ℝ (Vel d) (E := Vel d)‖ *
+    _ ≤ ‖velTraceCLM (d := d)‖ * (‖ContinuousLinearMap.apply ℝ (Vel d) (E' := Vel d)‖ *
           2 ^ (n + 1) * ((‖ContinuousLinearMap.lsmul ℝ ℝ (E := Vel d →L[ℝ] Vel d)‖ *
             (2 ^ M * Pf) * 2 *
             convConst d) * (‖gradCLM (d := d)‖ * (2 ^ M * Pg))) +

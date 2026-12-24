@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import Mathlib
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Library.FourierSobolev
 import PDEResLib.Toolkit.HarmonicAnalysis.Library.SchwartzParametricFamilies
@@ -264,15 +265,16 @@ theorem absolutelyContinuous_homMeasure (s : ℝ) : (volume : Measure V) ≪ hom
   exact (ae_homMeasure_iff s).mp hS
 /-- The `L²(|ξ|^{2s} dξ)` seminorm of a function is `(∫ |ξ|^{2s} |G(ξ)|² dξ)^{1/2}`. -/
 theorem eLpNorm_two_homMeasure (s : ℝ) (G : V → ℂ) :
-    eLpNorm G 2 (homMeasure V s) =
+    PDEResLib.eLpNormWithoutMeasurability G 2 (homMeasure V s) =
       (∫⁻ ξ, HomogeneousSobolevL2.homWeight s ξ * ‖G ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq_lintegral two_ne_zero ENNReal.ofNat_ne_top]
   simp only [ENNReal.toReal_ofNat]
   rw [lintegral_homMeasure]
 /-- `‖G‖_{Ḣˢ} = (∫ |ξ|^{2s} |G(ξ)|² dξ)^{1/2}`. -/
 theorem enorm_eq {s : ℝ} (G : HomHs V s) :
     ‖G‖ₑ = (∫⁻ ξ, HomogeneousSobolevL2.homWeight s ξ * ‖G ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [Lp.enorm_def, eLpNorm_two_homMeasure]
+  rw [Lp.enorm_def, ← PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable G),
+    eLpNorm_two_homMeasure]
 /-- `‖G‖ₑ ^ (2 : ℝ)` is the integral `∫⁻ ξ, HomogeneousSobolevL2.homWeight s ξ * ‖G ξ‖ₑ ^ (2 :
 ℝ)`. -/
 theorem enorm_sq_eq {s : ℝ} (G : HomHs V s) :
@@ -348,15 +350,16 @@ theorem absolutelyContinuous_hsMeasure (s : ℝ) : (volume : Measure V) ≪ hsMe
   exact (ae_hsMeasure_iff s).mp hS
 /-- The `L²(⟨ξ⟩^{2s} dξ)` seminorm of a function is `(∫ (1 + |ξ|²)ˢ |F(ξ)|² dξ)^{1/2}`. -/
 theorem eLpNorm_two_hsMeasure (s : ℝ) (F : V → ℂ) :
-    eLpNorm F 2 (hsMeasure V s) =
+    PDEResLib.eLpNormWithoutMeasurability F 2 (hsMeasure V s) =
       (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq_lintegral two_ne_zero ENNReal.ofNat_ne_top]
   simp only [ENNReal.toReal_ofNat]
   rw [lintegral_hsMeasure]
 /-- `‖F‖_{Hˢ} = (∫ (1 + |ξ|²)ˢ |F(ξ)|² dξ)^{1/2}`. -/
 theorem enorm_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ₑ = (∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [Lp.enorm_def, eLpNorm_two_hsMeasure]
+  rw [Lp.enorm_def, ← PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable F),
+    eLpNorm_two_hsMeasure]
 /-- `‖F‖ₑ ^ (2 : ℝ)` is the integral `∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ)`. -/
 theorem enorm_sq_eq {s : ℝ} (F : Hs V s) :
     ‖F‖ₑ ^ (2 : ℝ) = ∫⁻ ξ, SchwartzHs.weight s ξ * ‖F ξ‖ₑ ^ (2 : ℝ) := by
@@ -764,8 +767,11 @@ theorem lintegral_homWeight_mul_reflectConjFn_sq {t t' : ℝ} (ht : t + t' = 0) 
 -/
 theorem memLp_reflectConjFn {t t' : ℝ} (ht : t + t' = 0) (h : HomHs V t) :
     MemLp (reflectConjFn t h) 2 (homMeasure V t') := by
-  refine ⟨(aestronglyMeasurable_reflectConjFn t h).mono_ac (homMeasure_absolutelyContinuous t'), ?_⟩
-  rw [eLpNorm_two_homMeasure, lintegral_homWeight_mul_reflectConjFn_sq ht h]
+  have hm : AEStronglyMeasurable (reflectConjFn t h) (homMeasure V t') :=
+    (aestronglyMeasurable_reflectConjFn t h).mono_ac (homMeasure_absolutelyContinuous t')
+  change eLpNorm (reflectConjFn t h) 2 (homMeasure V t') < ∞
+  rw [← PDEResLib.eLpNormWithoutMeasurability_eq hm, eLpNorm_two_homMeasure,
+    lintegral_homWeight_mul_reflectConjFn_sq ht h]
   exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
     enorm_ne_top)
 /-- The reflection–conjugation map `R_t : Ḣ^t(V) → Ḣ^{t'}(V)`, `t' = −t`,

@@ -2,7 +2,7 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrinciple
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Library.HeatCauchyProblem
 
 open MeasureTheory Filter InnerProductSpace Measure Set
-open scoped Topology ENNReal Interval Laplacian
+open scoped Topology ENNReal Interval Laplacian Pointwise
 
 namespace Heat
 

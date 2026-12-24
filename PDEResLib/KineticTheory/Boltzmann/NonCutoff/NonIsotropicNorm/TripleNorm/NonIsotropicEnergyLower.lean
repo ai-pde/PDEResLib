@@ -382,7 +382,6 @@ theorem exists_lintegral_maxwellianDifference_ge_at_large_velocity [NeZero d]
   · intro r hr
     rw [one_mul, hkin _ (zero_le_one.trans hr)]
 
-set_option maxHeartbeats 900000 in
 /-- On a bounded set of second velocities, a fixed incoming ball and
 angular band give a uniform positive contribution to the Maxwellian difference. -/
 theorem exists_lintegral_maxwellianDifference_ge_on_bounded_velocity_of_kinetic_ge [NeZero d]
@@ -533,7 +532,6 @@ theorem exists_lintegral_maxwellianDifference_ge_on_bounded_velocity [NeZero d]
   intro r hr
   rw [one_mul, hkin _ (zero_le_one.trans hr)]
 
-set_option maxHeartbeats 1000000 in
 /-- AMUXY JFA (2012), Lemma 2.8. The Maxwellian-difference component
 controls the weighted squared (L^2) norm under the lower angular bound.
 The proof uses angular bands in the original collision variables. -/
@@ -573,7 +571,6 @@ theorem exists_lintegral_maxwellianDifferenceEnergy_ge_of_kinetic_ge [NeZero d]
   · exact (mul_le_mul_left (min_le_left _ _) _).trans (hl vs hR')
   · exact (mul_le_mul_left (min_le_right _ _) _).trans (hbnd vs hR')
 
-set_option maxHeartbeats 1000000 in
 /-- The integrated Maxwellian difference energy controls the weighted velocity norm under the
 kinetic and angular lower bounds. -/
 theorem exists_lintegral_maxwellianDifferenceEnergy_ge [NeZero d]

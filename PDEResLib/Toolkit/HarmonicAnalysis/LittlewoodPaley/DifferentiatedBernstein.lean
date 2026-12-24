@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.Analysis.Complex.OperatorNorm
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.BernsteinL2
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.LittlewoodPaleySquareL2
@@ -28,7 +29,7 @@ theorem eLpNorm_lineDerivOp_le_of_fourier_support_ball
   rw [← LittlewoodPaleySquare.eLpNorm_fourier_eq_of_integrable (∂_{m} f : 𝓢(V, ℂ)).integrable,
     ← LittlewoodPaleySquare.eLpNorm_fourier_eq_of_integrable f.integrable,
     ← Real.enorm_eq_ofReal hA, ← eLpNorm_const_smul]
-  apply eLpNorm_mono
+  refine eLpNorm_mono (𝓕 (∂_{m} f : 𝓢(V, ℂ))).continuous.aestronglyMeasurable ?_
   intro ξ
   rw [← SchwartzMap.fourier_coe, FourierSchwartz.fourier_lineDerivOp_apply,
     SchwartzMap.fourier_coe, Pi.smul_apply, norm_smul, norm_smul, Real.norm_of_nonneg hA]
@@ -120,7 +121,6 @@ private theorem norm_fderiv_fderiv_le_sum_directional (f : 𝓢(V, ℂ)) (x : V)
       intro j _
       rw [lineDerivOp_lineDerivOp_eq_fderiv_fderiv_apply]
 
-set_option maxHeartbeats 800000 in
 /-- The operator norm of the Hessian of a Schwartz function with Fourier
 support in a frequency ball has the quadratic Bernstein bound in (L²). -/
 theorem eLpNorm_fderiv_fderiv_le_of_fourier_support_ball
@@ -139,17 +139,15 @@ theorem eLpNorm_fderiv_fderiv_le_of_fourier_support_ball
   let C := ENNReal.ofReal ((2 * Real.pi * R) ^ 2) * eLpNorm f 2 volume
   have hC (ij : ι) : eLpNorm (M ij) 2 volume ≤ C := by
     change eLpNorm (fun x => ‖D ij x‖) 2 volume ≤ C
-    rw [eLpNorm_norm]
+    rw [eLpNorm_norm _ (D ij).continuous.aestronglyMeasurable]
     simpa only [D, C, b.orthonormal.norm_eq_one, mul_one] using
       eLpNorm_lineDerivOp_lineDerivOp_le_of_fourier_support_ball f (b ij.1) (b ij.2) hR hf
   have hmon : eLpNorm (fderiv ℝ (fderiv ℝ f)) 2 volume ≤
       eLpNorm (∑ ij : ι, M ij) 2 volume :=
-    eLpNorm_mono (f := fderiv ℝ (fderiv ℝ f)) (g := ∑ ij : ι, M ij) hnorm
-  have hmeas (ij : ι) : AEStronglyMeasurable (M ij) (volume : Measure V) :=
-    (D ij).continuous.norm.aestronglyMeasurable
+    eLpNorm_mono (f := fderiv ℝ (fderiv ℝ f)) (g := ∑ ij : ι, M ij)
+      (measurable_fderiv ℝ _).aestronglyMeasurable hnorm
   have hsum : eLpNorm (∑ ij : ι, M ij) 2 volume ≤ ∑ ij : ι, eLpNorm (M ij) 2 volume :=
-    eLpNorm_sum_le (μ := (volume : Measure V)) (p := 2) (f := M) (s := Finset.univ)
-      (fun ij _ => hmeas ij) (by norm_num)
+    eLpNorm_sum_le (μ := (volume : Measure V)) (p := 2) (f := M) (s := Finset.univ) (by norm_num)
   have hsumC : (∑ ij : ι, eLpNorm (M ij) 2 volume) ≤ ∑ _ij : ι, C :=
     Finset.sum_le_sum fun ij _ => hC ij
   refine (hmon.trans (hsum.trans hsumC)).trans_eq ?_
@@ -190,7 +188,8 @@ theorem eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball
   have hm : eLpNorm (fderiv ℝ (fderiv ℝ fun x => (f x).re)) 2 volume ≤
       eLpNorm (fderiv ℝ (fderiv ℝ f)) 2 volume :=
     eLpNorm_mono (f := fderiv ℝ (fderiv ℝ fun x => (f x).re))
-      (g := fderiv ℝ (fderiv ℝ f)) (norm_fderiv_fderiv_re_le f)
+      (g := fderiv ℝ (fderiv ℝ f)) (measurable_fderiv ℝ _).aestronglyMeasurable
+      (norm_fderiv_fderiv_re_le f)
   exact hm.trans (eLpNorm_fderiv_fderiv_le_of_fourier_support_ball f hR hf)
 
 /-- If `1 ≤ p` and `∀ i, eLpNorm (∂_{stdOrthonormalBasis ℝ V i} f : 𝓢(V, ℂ)) p volume ≤ C`, then
@@ -218,13 +217,13 @@ private theorem eLpNorm_fderiv_re_le_of_lineDerivOp_le
     exact norm_clm_le_sum_norm_orthonormalBasis (fderiv ℝ f x)
   have hm : eLpNorm (fderiv ℝ (fun x => (f x).re)) p volume ≤
       eLpNorm (∑ i : ι, M i) p volume :=
-    eLpNorm_mono (f := fderiv ℝ (fun x => (f x).re)) (g := ∑ i : ι, M i) hp
+    eLpNorm_mono (f := fderiv ℝ (fun x => (f x).re)) (g := ∑ i : ι, M i)
+      (measurable_fderiv ℝ _).aestronglyMeasurable hp
   have hs : eLpNorm (∑ i : ι, M i) p volume ≤ ∑ i : ι, eLpNorm (M i) p volume :=
-    eLpNorm_sum_le (μ := (volume : Measure V)) (p := p) (f := M) (s := Finset.univ)
-      (fun i _ => (D i).continuous.norm.aestronglyMeasurable) hp₁
+    eLpNorm_sum_le (μ := (volume : Measure V)) (p := p) (f := M) (s := Finset.univ) hp₁
   have hb (i : ι) : eLpNorm (M i) p volume ≤ C := by
     change eLpNorm (fun x => ‖D i x‖) p volume ≤ C
-    rw [eLpNorm_norm]
+    rw [eLpNorm_norm _ (D i).continuous.aestronglyMeasurable]
     exact hC i
   refine (hm.trans (hs.trans (Finset.sum_le_sum fun i _ => hb i))).trans_eq ?_
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -299,8 +298,9 @@ theorem eLpNorm_fderiv_re_top_le_of_fourier_support_ball
       change 𝓕 ((∂_{b i} f : 𝓢(V, ℂ)) : V → ℂ) ξ = 0
       rw [← SchwartzMap.fourier_coe, FourierSchwartz.fourier_lineDerivOp_apply,
         SchwartzMap.fourier_coe, hz, smul_zero]
-    have hD : eLpNorm D ∞ volume ≤ A * eLpNorm D 2 volume :=
-      eLpNormEssSup_le_of_ae_enorm_bound
+    have hD : eLpNorm D ∞ volume ≤ A * eLpNorm D 2 volume := by
+      rw [eLpNorm_exponent_top D.continuous.aestronglyMeasurable]
+      exact eLpNormEssSup_le_of_ae_enorm_bound
         (ae_enorm_schwartz_le_of_fourier_support_ball D hR hs)
     have hl := eLpNorm_lineDerivOp_le_of_fourier_support_ball f (b i) hR.le
       (fun ξ hξ => (hf ξ hξ).le)

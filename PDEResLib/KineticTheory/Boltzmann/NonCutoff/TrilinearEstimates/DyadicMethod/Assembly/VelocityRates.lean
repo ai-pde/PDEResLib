@@ -25,7 +25,7 @@ theorem tsum_velocity_weight_mul_sq_le
   let H (j : ℕ) := weight w₁ j * h j
   let F (j : ℕ) := weight w₂ j * f j
   have hterm (j : ℕ) : c j * g j * h j * f j ≤ (C * G) * (H j * F j) := by
-    have hg : weight w j * g j ≤ G := ENNReal.le_tsum j
+    have hg : weight w j * g j ≤ G := ENNReal.le_tsum (f := fun k => weight w k * g k) j
     calc
       _ ≤ (C * weight (w₁ + w₂ + w) j) * g j * h j * f j :=
         mul_le_mul_left (mul_le_mul_left (mul_le_mul_left (hc j) _) _) _
@@ -149,14 +149,14 @@ theorem exists_sum_velocity_input_dominant_le_of_weight (β w₁ w₂ δ : ℝ) 
           mul_le_mul_left (mul_le_mul_right (weight_mono hu j) _) _
         _ = (A * (weight u j * x j)) * weight (w₁ + w₂) j := by rw [weight_add]; ac_rfl
         _ ≤ _ := by
-          have hxu : weight u j * x j ≤ X := ENNReal.le_tsum j
+          have hxu : weight u j * x j ≤ X := ENNReal.le_tsum (f := fun k => weight u k * x k) j
           exact mul_le_mul_left (mul_le_mul_right hxu _) _
     have hy : y j ≤ Y * weight (w₁ + w₂) j := by
       have hroot : weight (max (-(w₁ + w₂)) 0) j * y j ≤ Y := by
         have hle : (weight (max (-(w₁ + w₂)) 0) j * y j) ^ 2 ≤
             (∑' k, (weight (max (-(w₁ + w₂)) 0) k * y k) ^ 2) * 1 ^ 2 := by
           rw [one_pow, mul_one]
-          exact ENNReal.le_tsum j
+          exact ENNReal.le_tsum (f := fun k => (weight (max (-(w₁ + w₂)) 0) k * y k) ^ 2) j
         simpa only [Y, mul_one] using ENNReal.le_rpow_half_mul_of_sq_le hle
       calc
         _ = weight (-(w₁ + w₂)) j * weight (w₁ + w₂) j * y j := by
@@ -229,7 +229,7 @@ theorem exists_sum_velocity_comparable_le_of_nonneg (β w₁ w₂ u v : ℝ) (hv
     have hle : (weight (v) j * y j) ^ 2 ≤
         (∑' k, (weight (v) k * y k) ^ 2) * 1 ^ 2 := by
       rw [one_pow, mul_one]
-      exact ENNReal.le_tsum j
+      exact ENNReal.le_tsum (f := fun k => (weight v k * y k) ^ 2) j
     exact (le_mul_of_one_le_left zero_le hw).trans (by
       simpa only [Y, mul_one] using ENNReal.le_rpow_half_mul_of_sq_le hle)
   have hrow (j : ℕ) : (∑ k ∈ S j, (weight β k * x j + if k = 0 then y j else 0) *

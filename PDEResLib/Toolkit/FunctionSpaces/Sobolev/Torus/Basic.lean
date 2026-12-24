@@ -121,7 +121,7 @@ instance instAddCommGroup : AddCommGroup (TorusSobolev d s) :=
 
 /-- The complex vector space structure, transported from `ℓ²` along `TorusSobolev.equiv`. -/
 instance instModule : Module ℂ (TorusSobolev d s) :=
-  fast_instance% (TorusSobolev.equiv d s).module ℂ
+  fast_instance% ({ TorusSobolev.equiv d s with map_add' := fun _ _ => rfl } : _ ≃+ _).module ℂ
 
 /-- An element of `Hˢ(𝕋ᵈ)` is determined by its weighted coefficient sequence. -/
 theorem weightedSeq_injective :

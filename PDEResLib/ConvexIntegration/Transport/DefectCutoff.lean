@@ -143,7 +143,8 @@ variable {R₀ : ℝ → (Fin d → ℝ) → Fin d → ℝ}
 /-- `‖R₀(t)‖_{L¹} = ∫ ‖R₀(t, x)‖ dx`. -/
 theorem toReal_eLpNorm_one (hR : IsSmoothPeriodic R₀) (t : ℝ) :
     (eLpNorm (R₀ t) 1 (vol (Fin d))).toReal = ∫ x, ‖R₀ t x‖ ∂(vol (Fin d)) := by
-  rw [← eLpNorm_norm, Torus.eLpNorm_one_eq (hR.continuous_slice t).norm,
+  rw [← eLpNorm_norm _ (hR.continuous_slice t).aestronglyMeasurable,
+    Torus.eLpNorm_one_eq (hR.continuous_slice t).norm,
     ENNReal.toReal_ofReal (integral_nonneg fun x => abs_nonneg _)]
   simp
 

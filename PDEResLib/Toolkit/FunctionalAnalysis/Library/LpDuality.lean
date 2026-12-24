@@ -230,7 +230,7 @@ theorem eLpNorm_le_of_forall_integral_mul_le [IsFiniteMeasure μ] {p q : ℝ≥0
           rw [← ofReal_integral_eq_lintegral_ofReal (hint N)
             (Eventually.of_forall fun x => hnn N x)]
           exact ENNReal.ofReal_le_ofReal (hIN N)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqt]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hg.aestronglyMeasurable]
   calc (∫⁻ x, ‖g x‖ₑ ^ q.toReal ∂μ) ^ (1 / q.toReal)
       ≤ (ENNReal.ofReal (C ^ q.toReal)) ^ (1 / q.toReal) :=
         ENNReal.rpow_le_rpow hlim (by positivity)
@@ -565,7 +565,7 @@ theorem apply_eq_integral_of_bounded {f : α → ℝ} (hf : Measurable f) {B : �
     have h3 := ((ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0).comp hlint
     simp only [Function.comp_def, ENNReal.zero_rpow_of_pos (by positivity : 0 < 1 / p.toReal)] at h3
     refine h3.congr fun n => ?_
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt ((sf n).measurable.sub hf).aestronglyMeasurable]
     rfl
   -- `∫ sf n · g → ∫ f · g`
   have h2 : Tendsto (fun n => ∫ x, sf n x * repFun hpt Λ x ∂μ) atTop
@@ -593,8 +593,7 @@ theorem memLp_repFun {q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp1 : 1 < p
     simpa using this
   have hbound := eLpNorm_le_of_forall_integral_mul_le (p := p) (q := q) hpr
     (measurable_repFun hpt Λ) (integrable_repFun hpt Λ) (norm_nonneg Λ) ?_
-  · exact ⟨⟨(measurable_repFun hpt Λ).aestronglyMeasurable,
-      lt_of_le_of_lt hbound ENNReal.ofReal_lt_top⟩, hbound⟩
+  · exact ⟨lt_of_le_of_lt hbound ENNReal.ofReal_lt_top, hbound⟩
   rintro f hf ⟨B, hB⟩
   have hB' : ∀ x, |f x| ≤ max B 0 := fun x => (hB x).trans (le_max_left _ _)
   rw [← apply_eq_integral_of_bounded hpt Λ hf (le_max_right _ _) hB']

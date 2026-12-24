@@ -48,11 +48,11 @@ theorem abs_integral_mul_le_norm_mul_norm (f : Lp ℝ p μ) (g : Lp ℝ q μ) :
   simp_rw [ofReal_norm_eq_enorm] at h1
   rw [Real.norm_eq_abs] at h1
   refine h1.trans ?_
-  rw [Lp.norm_def, Lp.norm_def, ← eLpNorm_one_eq_lintegral_enorm, ← ENNReal.toReal_mul]
+  have hm : AEStronglyMeasurable (fun x => f x * g x) μ :=
+    (Lp.aestronglyMeasurable f).mul (Lp.aestronglyMeasurable g)
+  rw [Lp.norm_def, Lp.norm_def, ← eLpNorm_one_eq_lintegral_eNorm hm, ← ENNReal.toReal_mul]
   refine ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top f) (Lp.eLpNorm_ne_top g)) ?_
-  have h := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) (Lp.aestronglyMeasurable g)
-    (Lp.aestronglyMeasurable f)
-  exact h
+  exact eLpNorm_smul_le_mul_eLpNorm (Lp.aestronglyMeasurable f) (Lp.aestronglyMeasurable g)
 
 /-- The pairing functional `f ↦ ∫ f g` has norm at most `‖g‖_{L^q}`. -/
 theorem norm_pairingCLM_le (g : Lp ℝ q μ) : ‖(pairingCLM g : Lp ℝ p μ →L[ℝ] ℝ)‖ ≤ ‖g‖ :=

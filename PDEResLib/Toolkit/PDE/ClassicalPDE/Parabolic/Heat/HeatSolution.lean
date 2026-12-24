@@ -290,7 +290,14 @@ lemma integrable_heatKernelND_mul_of_L1
     (hα : 0 < α) (ht : 0 < t)
     (hg : Integrable g) :
     Integrable (fun y : E n => heatKernelND α (x - y) t * g y) := by
-  exact Integrable.smul_of_top_right hg (Linfty_heatKernelND hα ht)
+  let C := 1 / (Real.sqrt (4 * Real.pi * α * t)) ^ n
+  have hkernel : AEStronglyMeasurable (fun y => heatKernelND α (x - y) t) volume :=
+    meas_heatKernelND
+  refine (hg.norm.const_mul C).mono' (hkernel.mul hg.aestronglyMeasurable) ?_
+  exact Eventually.of_forall fun y => by
+    have hy := heatKernelND_bound_pointwise (x := x) hα ht y
+    rw [norm_mul, Real.norm_of_nonneg hy.1]
+    exact mul_le_mul_of_nonneg_right hy.2 (norm_nonneg _)
 
 /-- Assume `0 < α`, `0 < t`, and `g` is integrable with respect to `volume`. Then `(fun y : E n =>
 heatKernelND α (x - y) t * g y)` is almost everywhere strongly measurable with respect to
@@ -432,8 +439,10 @@ lemma swap_grad_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → ℝ) 
   have h_deriv_full : HasFDerivAt (fun x' => ∫ y, heatKernelND α (x' - y) t * g y ∂volume)
     (∫ y, (g y) • (toDual ℝ (E n)) (HKgradND α (x - y) t) ∂volume) x :=
     hasFDerivAt_integral_of_dominated_of_fderiv_le
-      (Metric.ball_mem_nhds x zero_lt_one)
-      (Eventually.of_forall fun _ => aestronglyMeasurable_heatKernelND_mul hα ht g hg)
+      (F := fun x' y => heatKernelND α (x' - y) t * g y)
+      (F' := fun x' y => (g y) • (toDual ℝ (E n)) (HKgradND α (x' - y) t))
+      (μ := (volume : Measure (E n))) (Metric.ball_mem_nhds x zero_lt_one)
+      (Eventually.of_forall fun x' => aestronglyMeasurable_heatKernelND_mul (x := x') hα ht g hg)
       (integrable_heatKernelND_mul_of_L1 g hα ht hg)
       (meas_HKgradND_mul_dual g hg hα ht)
       (Eventually.of_forall fun y => bound_HKgradND_mul_loc ht hα x y g)
@@ -587,17 +596,10 @@ lemma integral_trace_comm_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} (g : E n 
     LinearMap.trace ℝ (E n) ((∫ y, g y • HKhessianND α (x - y) t ∂volume : E n →L[ℝ] E
         n) : E n →ₗ[ℝ] E n) =
     ∫ y, HKlaplacianND α (x - y) t * g y ∂volume := by
-  let Tr_lin : (E n →L[ℝ] E n) →ₗ[ℝ] ℝ := {
-    toFun := fun A => LinearMap.trace ℝ (E n) (A : E n →ₗ[ℝ] E n)
-    map_add' := fun A B => by
-      have h_add : ((A + B : E n →L[ℝ] E n) : E n →ₗ[ℝ] E n) = (A : E n →ₗ[ℝ] E n) +
-          (B : E n →ₗ[ℝ] E n) := rfl
-      rw [h_add, map_add]
-    map_smul' := fun c A => by
-      have h_smul : ((c • A : E n →L[ℝ] E n) : E n →ₗ[ℝ] E n) = c • (A : E n →ₗ[ℝ] E n) := rfl
-      rw [h_smul, map_smul, RingHom.id_apply]
-  }
-  let Tr : (E n →L[ℝ] E n) →L[ℝ] ℝ := LinearMap.toContinuousLinearMap Tr_lin
+  let Tr : (E n →L[ℝ] E n) →L[ℝ] ℝ :=
+    LinearMap.toContinuousLinearMap (LinearMap.trace ℝ (E n) ∘ₗ ContinuousLinearMap.coeLM ℝ)
+  have hTr (A : E n →L[ℝ] E n) : Tr A = LinearMap.trace ℝ (E n) A := rfl
+  clear_value Tr
   have h_integ_D : Integrable (fun y => g y • HKhessianND α (x - y) t) volume := by
     have h_pos : 0 ≤ KHessianND n α t := by unfold KHessianND; positivity
     have h_bound : ∀ᵐ y ∂volume, ‖g y • HKhessianND α (x - y) t‖ ≤ ‖KHessianND n α t * ‖g y‖‖ := by
@@ -607,23 +609,11 @@ lemma integral_trace_comm_HKhessianND {n : ℕ} {α t : ℝ} {x : E n} (g : E n 
         _ = ‖KHessianND n α t * ‖g y‖‖ := (Real.norm_of_nonneg
             (mul_nonneg h_pos (norm_nonneg _))).symm
     exact Integrable.mono (hg.norm.const_mul (KHessianND n α t)) (meas_HKhessianND_mul g hg) h_bound
-  calc LinearMap.trace ℝ (E n) ((∫ y, g y • HKhessianND α (x - y) t ∂volume : E n →L[ℝ] E n) : E n
-        →ₗ[ℝ] E n)
-    _ = Tr (∫ y, g y • HKhessianND α (x - y) t ∂volume) := rfl
-    _ = ∫ y, Tr (g y • HKhessianND α (x - y) t) ∂volume :=
-        (ContinuousLinearMap.integral_comp_comm Tr h_integ_D).symm
-    _ = ∫ y, HKlaplacianND α (x - y) t * g y ∂volume := by
-      congr 1
-      ext y
-      calc Tr (g y • HKhessianND α (x - y) t)
-        _ = LinearMap.trace ℝ (E n) ((g y • HKhessianND α (x - y) t : E n →L[ℝ] E n) :
-            E n →ₗ[ℝ] E n) := rfl
-        _ = g y • LinearMap.trace ℝ (E n) (HKhessianND α (x - y) t : E n →ₗ[ℝ] E n) := by
-          have h_smul : ((g y • HKhessianND α (x - y) t : E n →L[ℝ] E n) : E n →ₗ[ℝ] E n) = g y •
-              (HKhessianND α (x - y) t : E n →ₗ[ℝ] E n) := rfl
-          rw [h_smul, map_smul]
-        _ = g y * HKlaplacianND α (x - y) t := by rw [trace_HKhessianND _ ht hα]; rfl
-        _ = HKlaplacianND α (x - y) t * g y := mul_comm _ _
+  letI : CompleteSpace (E n →L[ℝ] E n) := FiniteDimensional.completeSpace ℝ _
+  rw [← hTr, ← Tr.integral_comp_comm h_integ_D]
+  refine integral_congr_ae (ae_of_all _ fun y => ?_)
+  change Tr (g y • HKhessianND α (x - y) t) = HKlaplacianND α (x - y) t * g y
+  rw [map_smul, hTr, trace_HKhessianND _ ht hα, smul_eq_mul, mul_comm]
 
 /-- Assume `0 < t`, `0 < α`, and `g` is integrable. Then `Δ (fun x' => ∫ y, heatKernelND α (x' -
 y) t * g y ∂volume) x` is the integral `∫ y, HKlaplacianND α (x - y) t * g y ∂volume`. -/
@@ -639,8 +629,10 @@ lemma swap_laplacian_heatKernelND {n : ℕ} {α t : ℝ} {x : E n} (g : E n → 
   have h_deriv_full : HasFDerivAt (fun x' => ∫ y, g y • HKgradND α (x' - y) t ∂volume)
     (∫ y, g y • HKhessianND α (x - y) t ∂volume) x := by
     exact hasFDerivAt_integral_of_dominated_of_fderiv_le
-      (Metric.ball_mem_nhds x zero_lt_one)
-      (Eventually.of_forall fun _ => aestronglyMeasurable_HKgradND_mul g hg hα ht)
+      (F := fun x' y => g y • HKgradND α (x' - y) t)
+      (F' := fun x' y => g y • HKhessianND α (x' - y) t)
+      (μ := (volume : Measure (E n))) (Metric.ball_mem_nhds x zero_lt_one)
+      (Eventually.of_forall fun x' => aestronglyMeasurable_HKgradND_mul (x := x') g hg hα ht)
       (integ_HKgradND_mul_of_L1 g hα ht hg)
       (meas_HKhessianND_mul g hg)
       (bound_HKhessianND_mul g ht hα)

@@ -303,9 +303,9 @@ theorem decay_iteratedFDeriv_of_forward {ι : Type*} [Fintype ι] [FiniteDimensi
     show ∏ w, (1 - ρ w) ≤ 1 - ρ w
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ w)]
     refine mul_le_of_le_one_right (by linarith [hρ1 w]) ?_
-    exact Finset.prod_le_one (fun v _ => by linarith [hρ1 v]) fun v _ => by linarith [hρ v]
+    exact Finset.prod_le_one₀ (fun v _ => by linarith [hρ1 v]) fun v _ => by linarith [hρ v]
   have hP1 : P ≤ 1 :=
-    Finset.prod_le_one (fun v _ => by linarith [hρ1 v]) fun v _ => by linarith [hρ v]
+    Finset.prod_le_one₀ (fun v _ => by linarith [hρ1 v]) fun v _ => by linarith [hρ v]
   refine ⟨K ^ k * ∑ w, |c w|, 1 - P / 2, by linarith, by linarith, fun n p hp => ?_⟩
   refine (norm_iteratedFDeriv_le_sum_basis b k p).trans ?_
   rw [mul_assoc, Finset.sum_mul]

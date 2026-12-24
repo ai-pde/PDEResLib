@@ -166,7 +166,7 @@ theorem tendsto_setIntegral_smul_of_tendsto_Lp {ψ : E → ℝ} (hψ : Continuou
     Tendsto (fun i => ∫ x in Ω, ψ x • h i x ∂μ) l (𝓝 (∫ x in Ω, ψ x • h₀ x ∂μ)) := by
   have hψq : MemLp ψ p.conjExponent (μ.restrict Ω) := hψ.memLp_of_hasCompactSupport hψc
   have hint : ∀ g : Lp G p (μ.restrict Ω), Integrable (fun x => ψ x • g x) (μ.restrict Ω) :=
-    fun g => memLp_one_iff_integrable.1 ((Lp.memLp g).smul hψq)
+    fun g => memLp_one_iff_integrable.1 (hψq.smul (Lp.memLp g))
   refine tendsto_integral_of_L1 _ (hint h₀).1 (Eventually.of_forall fun i => hint (h i)) ?_
   have hlim := ENNReal.Tendsto.const_mul ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hh)
     (Or.inr hψq.eLpNorm_ne_top)
@@ -175,10 +175,11 @@ theorem tendsto_setIntegral_smul_of_tendsto_Lp {ψ : E → ℝ} (hψ : Continuou
     fun i => ?_
   calc ∫⁻ x, ‖ψ x • h i x - ψ x • h₀ x‖ₑ ∂μ.restrict Ω
       = eLpNorm (ψ • (⇑(h i) - ⇑h₀)) 1 (μ.restrict Ω) := by
-        rw [eLpNorm_one_eq_lintegral_enorm]
+        rw [eLpNorm_one_eq_lintegral_eNorm
+          (hψq.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)))]
         simp [smul_sub]
-    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm
-        ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)) hψq.1
+    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm hψq.aestronglyMeasurable
+        ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
 
 /-- **Limits with vanishing differentials**: if `gₙ ∈ W^{1,p}(Ω; F)`, `1 ≤ p`, converge in
 `Lᵖ(Ω; F)` to `a` and `‖Dgₙ‖_{Lᵖ(Ω)} → 0`, then `a` has zero weak differential on `Ω`. -/
@@ -217,7 +218,7 @@ theorem hasWeakFDeriv_zero_of_tendsto {F : Type*} [NormedAddCommGroup F] [Normed
       fun n => ?_
     rw [eLpNorm_congr_ae (((hmem n).coeFn_toLp).sub (Lp.coeFn_zero F p _))]
     simp only [sub_zero]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x => ?_) p
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hmem n).aestronglyMeasurable (Eventually.of_forall fun x => ?_) p
     have := (weakIteratedFDeriv μ Ω 1 (g n) x).le_opNorm fun _ => v
     simpa [mul_comm] using this
   have h2 := tendsto_setIntegral_smul_of_tendsto_Lp φ.continuous φ.hasCompactSupport hw
@@ -457,7 +458,9 @@ theorem norm_derivLp_zero (u : WkpSpace μ Ω p k F) :
     ‖derivLp 0 (Nat.zero_le k) u‖ = ‖u.toLp‖ := by
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (coeFn_derivLp 0 _ u)]
   congr 1
-  refine eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+  refine eLpNorm_congr_norm_ae
+    ((Lp.aestronglyMeasurable (derivLp 0 (Nat.zero_le k) u)).congr (coeFn_derivLp 0 (Nat.zero_le k) u))
+    (Lp.aestronglyMeasurable u.toLp) (Eventually.of_forall fun x => ?_)
   rw [weakIteratedFDeriv_zero_apply,
     FrobeniusMultilinear.norm_toFrobenius_continuousMultilinearCurryFin0_symm]
 
@@ -754,7 +757,8 @@ theorem toReal_eLpNorm_le_norm (u : WkpSpace μ Ω p k F) {j : ℕ} (hj : j ≤ 
     (eLpNorm (weakIteratedFDeriv μ Ω j u) p (μ.restrict Ω)).toReal ≤ ‖u‖ := by
   refine le_trans ?_ (norm_derivLp_le j hj u)
   rw [← toReal_enorm, enorm_derivLp]
-  refine ENNReal.toReal_mono ?_ (eLpNorm_mono fun x => ?_)
+  refine ENNReal.toReal_mono ?_ (eLpNorm_mono
+    (u.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable fun x => ?_)
   · rw [← enorm_derivLp j hj u]
     exact enorm_ne_top
   · exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
@@ -768,9 +772,11 @@ theorem norm_le_sum_eLpNorm (w : WkpSpace μ Ω p k F) :
   refine (PiLp.norm_le_sum_norm _).trans (Finset.sum_le_sum fun j _ => ?_)
   rw [toPiLp_apply, ← toReal_enorm, enorm_derivLp]
   have hfin : eLpNorm (weakIteratedFDeriv μ Ω j w) p (μ.restrict Ω) ≠ ⊤ :=
-    (w.memWkp.memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)).2.ne
+    (w.memWkp.memLp_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)).eLpNorm_ne_top
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
-    (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x =>
+    (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((Lp.aestronglyMeasurable (derivLp j (Nat.lt_succ_iff.1 j.2) w)).congr
+        (coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) w)) (Eventually.of_forall fun x =>
       FrobeniusMultilinear.norm_toFrobenius_le _) p)).trans_eq ?_
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.sqrt_nonneg _)]
 

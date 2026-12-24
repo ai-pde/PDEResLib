@@ -515,7 +515,6 @@ section Slice
 
 variable (hγ : 0 ≤ γ) (hc : LandauCoercive γ) (ht : LandauTrilinear γ)
 
-set_option maxHeartbeats 1000000 in
 /-- **(6.11) pointwise in `X`**: with `h = D_{α,β}g(X, ·)`,
 `∫ D_{α,β}(L_M g) h ≤ −C̄_γ‖P_m h‖²_σ + δ‖h‖²_σ + C Σ_{lower} ‖D_{α',β'}g‖²_σ`, and
 `|∫ D_{α,β}(L_M g) h| ≲ ‖h‖²_σ + Σ_{lower} ‖D_{α',β'}g‖²_σ`. -/
@@ -1037,7 +1036,6 @@ theorem Dab_linColl_estimate (k : ℕ) (η : ℝ) {δ : ℝ} (hδ : 0 < δ) :
             (B'.YLamNormSq (landau γ hγ hc ht) s η (B'.Dab Wt s p.1 p.2 g)).toReal := by
   exact Dab_linColl_estimate' hγ hc ht B Wt k η hδ
 
-set_option maxHeartbeats 400000 in
 /-- **BCGJVY Lemma 6.5**, first claim: `⟨L_M g, g⟩_{Y^k_η} ≤ −(C̄_γ/3)‖g‖²_{Y^k_{Λ,η}} +
 C̄_γ‖P_M g‖²_{Y^k_{Λ,η}} + 1_{k>0} C_k ‖g‖²_{Y^{k−1}_{Λ,η}}`, with `C_k` independent of
 `ν ∈ (0, 1]`, `s ≥ 0` and `R₀ ≥ 1`. -/

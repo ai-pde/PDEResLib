@@ -89,7 +89,7 @@ theorem norm_iteratedFDeriv_rotF_apply_le {j : ℕ} (hW : ContDiff ℝ j W) (g :
   rw [D.map_smul_univ (fun l => A (e3 (d l)) (r l)) (fun l => e3 (r l)), norm_smul]
   have hc : ‖∏ l, A (e3 (d l)) (r l)‖ ≤ 1 := by
     rw [norm_prod]
-    exact Finset.prod_le_one (fun _ _ => norm_nonneg _) fun l _ => by
+    exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun l _ => by
       rw [Real.norm_eq_abs]; exact abs_apply_rot_le A hA _ _
   calc ‖∏ l, A (e3 (d l)) (r l)‖ * ‖D fun l => e3 (r l)‖ ≤ 1 * ‖D fun l => e3 (r l)‖ :=
         mul_le_mul_of_nonneg_right hc (norm_nonneg _)

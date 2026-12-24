@@ -142,7 +142,6 @@ theorem exists_displacementWindow_tail_frequency_le (hd : 2 ≤ d) {p : ℝ}
   unfold A E
   ac_rfl
 
-set_option maxHeartbeats 500000 in
 /-- An incoming squared test restricted to a measurable set of partners, written as a
 velocity integral with the corresponding displacement-window loss frequency. -/
 theorem lintegral_displacementWindow_incoming_sq_partner (q θ₀ R hi : ℝ)

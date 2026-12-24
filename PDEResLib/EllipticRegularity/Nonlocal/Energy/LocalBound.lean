@@ -278,6 +278,8 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
     have h1 : (1 / 2 : ℝ) + (1 / 2) ^ (0 + 1) = 1 := by norm_num
     simp only [Y, J, ρ, kl, h1, pow_zero, sub_self, mul_zero, sub_zero, y₀, I₀]
   have hinit : Y 0 ≤ C₀ ^ (-1 / γ) * b ^ (-1 / γ ^ 2) := by
+    have hy : 0 < y₀ := hy₀
+    clear_value A b γ y₀ t₀
     have e1 : C₀ ^ (-1 / γ) = δ ^ (1 / γ) * k ^ 2 * (A ^ (1 / γ))⁻¹ := by
       rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow hA.le (by positivity),
         Real.inv_rpow hδ.le, Real.inv_rpow (by positivity), neg_div, Real.rpow_neg hA.le,
@@ -287,13 +289,17 @@ theorem exists_unit_localBound (hd : 0 < d) {s H : ℝ} (hs : 0 < s) (hs1 : s < 
     have e2 : b ^ (-1 / γ ^ 2) = (b ^ (1 / γ ^ 2))⁻¹ := by
       rw [neg_div, Real.rpow_neg (by positivity)]
     have hk2 : K₀ * δ ^ (-(1 / γ)) * y₀ ≤ k ^ 2 := by
+      clear_value K₀
       have hsq : (Real.sqrt K₀ * δ ^ (-β) * Real.sqrt y₀) ^ 2 = K₀ * δ ^ (-(1 / γ)) * y₀ := by
-        rw [mul_pow, mul_pow, Real.sq_sqrt hK₀.le, Real.sq_sqrt hy₀.le, ← Real.rpow_natCast,
+        rw [mul_pow, mul_pow, Real.sq_sqrt hK₀.le, Real.sq_sqrt hy.le, ← Real.rpow_natCast,
           ← Real.rpow_mul hδ.le]
-        congr 2
-        simp only [β]; field_simp; push_cast; ring_nf
+        have he : -β * (↑(2 : ℕ) : ℝ) = -(1 / γ) := by
+          simp only [β, Nat.cast_ofNat]
+          field_simp
+        rw [he]
       rw [← hsq]
-      exact pow_le_pow_left₀ (by positivity) (le_add_of_nonneg_left (by positivity)) 2
+      rw [hk_def]
+      exact pow_le_pow_left₀ (by positivity) (le_add_of_nonneg_left (mul_nonneg hδ.le ht₀)) 2
     rw [hY00, e1, e2]
     have hδγ : δ ^ (1 / γ) * δ ^ (-(1 / γ)) = 1 := by
       rw [← Real.rpow_add hδ, add_neg_cancel, Real.rpow_zero]

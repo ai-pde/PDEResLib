@@ -162,8 +162,9 @@ theorem aestronglyMeasurable_indicator_slope {Ω : Opens E} {f : E → ℝ}
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hS : MeasurableSet {x | x ∈ Ω ∧ x + t • v ∈ Ω} :=
     hΩm.inter (hΩm.preimage (measurable_add_const _))
+  have hsub : {x | x ∈ Ω ∧ x + t • v ∈ Ω} ⊆ (Ω : Set E) := fun _ hx => hx.1
   refine (aestronglyMeasurable_indicator_iff hS).2 ?_
-  rw [Measure.restrict_restrict hS, inter_eq_left.2 fun x hx => hx.1]
+  rw [Measure.restrict_restrict hS, inter_eq_left.2 hsub]
   exact ((AEStronglyMeasurable.comp_add_right_restrict hΩm hf
     fun x (hx : x ∈ {x | x ∈ Ω ∧ x + t • v ∈ Ω}) => hx.2).sub (hf.mono_measure
       (Measure.restrict_mono (fun x (hx : x ∈ {x | x ∈ Ω ∧ x + t • v ∈ Ω}) => hx.1)
@@ -180,8 +181,9 @@ theorem eLpNorm_indicator_slope {Ω : Opens E} (f : E → ℝ) {t : ℝ} (ht : t
   have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
   have hS : MeasurableSet {x | x ∈ Ω ∧ x + t • v ∈ Ω} :=
     hΩm.inter (hΩm.preimage (measurable_add_const _))
-  rw [eLpNorm_indicator_eq_eLpNorm_restrict hS, Measure.restrict_restrict hS,
-    inter_eq_left.2 fun x hx => hx.1, show (fun x => t⁻¹ • (f (x + t • v) - f x)) =
+  have hsub : {x | x ∈ Ω ∧ x + t • v ∈ Ω} ⊆ (Ω : Set E) := fun _ hx => hx.1
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hS.nullMeasurableSet, Measure.restrict_restrict hS,
+    inter_eq_left.2 hsub, show (fun x => t⁻¹ • (f (x + t • v) - f x)) =
       t⁻¹ • fun x => f (x + t • v) - f x from rfl, eLpNorm_const_smul, enorm_inv ht]
 
 omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
@@ -292,7 +294,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Ope
     eLpNorm_indicator_slope_le (ht n).1.ne' (ht n).2
   have hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) := fun n =>
-    ⟨aestronglyMeasurable_indicator_slope hf.1 _ _, (hQb n).trans_lt ENNReal.coe_lt_top⟩
+    (hQb n).trans_lt ENNReal.coe_lt_top
   have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ p (μ.restrict Ω))‖ ≤ C := fun n => by
     rw [Lp.norm_toLp]
     exact ENNReal.toReal_le_of_le_ofReal C.2 ((hQb n).trans_eq (ENNReal.ofReal_coe_nnreal).symm)
@@ -328,7 +330,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top {Ω :
     eLpNorm_indicator_slope_le (ht n).1.ne' (ht n).2
   have hQi : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) ⊤ (μ.restrict Ω) := fun n =>
-    ⟨aestronglyMeasurable_indicator_slope hf.1 _ _, (hQb n).trans_lt ENNReal.coe_lt_top⟩
+    (hQb n).trans_lt ENNReal.coe_lt_top
   have hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) 2 (μ.restrict Ω) := fun n =>
     (hQi n).mono_exponent le_top
@@ -338,7 +340,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top {Ω :
   have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ 2 (μ.restrict Ω))‖ ≤ M.toReal := fun n => by
     rw [Lp.norm_toLp]
     exact ENNReal.toReal_mono hM ((eLpNorm_le_eLpNorm_mul_rpow_measure_univ le_top
-      (hQ n).1).trans (mul_le_mul' (hQb n) le_rfl))
+      (hQ n).aestronglyMeasurable).trans (mul_le_mul' (hQb n) le_rfl))
   obtain ⟨φ, G, hφ, hconv⟩ := LpDuality.exists_subseq_weakTendsto (q := q) hp1
     ENNReal.ofNat_ne_top hq1 hqt (fun n => (hQ n).toLp _) hub
   refine ⟨G, hasWeakLineDeriv_of_weakTendsto_slope hΩ hp1 ENNReal.ofNat_ne_top
@@ -348,10 +350,11 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top {Ω :
     filter_upwards [(hQ (φ k)).coeFn_toLp, ae_le_eLpNormEssSup (μ := μ.restrict Ω)
       (f := {x | x ∈ Ω ∧ x + t (φ k) • v ∈ Ω}.indicator
         fun x => (t (φ k))⁻¹ • (f (x + t (φ k) • v) - f x))] with x h₁ h₂
-    have h₃ := h₂.trans (by simpa only [eLpNorm_exponent_top] using hQb (φ k))
+    have h₃ := h₂.trans (by
+      simpa only [eLpNorm_exponent_top (hQi (φ k)).aestronglyMeasurable] using hQb (φ k))
     rw [h₁]
     exact NNReal.coe_le_coe.2 (enorm_le_coe.1 h₃)
-  rw [eLpNorm_exponent_top]
+  rw [eLpNorm_exponent_top (Lp.aestronglyMeasurable G)]
   exact eLpNormEssSup_le_of_ae_enorm_bound (hbd.mono fun x hx =>
     enorm_le_coe.2 (NNReal.coe_le_coe.1 hx))
 
@@ -457,15 +460,18 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p :
       exact mem_iUnion.2 ⟨n, hx, mem_ball_zero_iff.2 hn⟩
     · obtain ⟨n, hn⟩ := mem_iUnion.1 hx
       exact hΩn n hn
-  rw [hU]
+  have hGm := hG.2.1.aestronglyMeasurable
+  rw [hU] at hGm ⊢
   rcases eq_or_ne p ⊤ with rfl | hp
-  · rw [eLpNorm_exponent_top]
+  · rw [eLpNorm_exponent_top hGm]
     refine eLpNormEssSup_le_of_ae_enorm_bound ((ae_restrict_iUnion_iff _ _).2 fun n => ?_)
     filter_upwards [hGn n, ae_le_eLpNormEssSup (μ := μ.restrict (Ωn n)) (f := g n)] with x h₁ h₂
     rw [h₁]
-    exact h₂.trans ((eLpNorm_exponent_top (f := g n)).symm.le.trans (hgC n))
-  · exact eLpNorm_restrict_iUnion_le hp0 hp (fun n => (Ωn n).isOpen.measurableSet)
-      (fun m n hmn => hmono hmn) fun n => (eLpNorm_congr_ae (hGn n)).trans_le (hgC n)
+    exact h₂.trans ((eLpNorm_exponent_top (hg n).2.1.aestronglyMeasurable).symm.le.trans (hgC n))
+  · rw [← eLpNormWithoutMeasurability_eq hGm]
+    exact eLpNorm_restrict_iUnion_le hp0 hp (fun n => (Ωn n).isOpen.measurableSet)
+      (fun m n hmn => hmono hmn) fun n =>
+        eLpNormWithoutMeasurability_le.trans ((eLpNorm_congr_ae (hGn n)).trans_le (hgC n))
 
 /-- **Bounded difference quotients along a basis give `W^{1,p}`** (Evans §5.8.2, Theorem 3 (ii)):
 let `b` be a basis of `E`, `1 < p < ∞` and `f ∈ Lᵖ(Ω)` real-valued. If for every `i`, for
@@ -482,7 +488,7 @@ theorem memWkp_one_of_frequently_eLpNorm_sub_le_basis {ι : Type*} [Fintype ι]
   choose g hg hgC using fun i => exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le hp1 hf
     (hC i)
   have hgL : ∀ i, MemLp (g i) p (μ.restrict Ω) := fun i =>
-    ⟨(hg i).2.1.aestronglyMeasurable, (hgC i).trans_lt ENNReal.coe_lt_top⟩
+    (hgC i).trans_lt ENNReal.coe_lt_top
   -- the weak differential, assembled from the directional derivatives
   set c : ι → E →L[ℝ] ℝ := fun i => LinearMap.toContinuousLinearMap (b.coord i)
   set Df : E → E →L[ℝ] ℝ := fun x => ∑ i, g i x • c i

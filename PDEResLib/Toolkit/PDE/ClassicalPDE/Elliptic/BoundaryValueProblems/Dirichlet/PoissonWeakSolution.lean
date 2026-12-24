@@ -157,7 +157,10 @@ theorem dirichletForm_eq_parabilinform_laplace (u v : H1Zero volume Ω ℝ) :
   have hint : ∀ i : Fin d, Integrable
       (fun x => u.1.partialDerivLp i le_rfl x * v.1.partialDerivLp i le_rfl x)
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
-    fun i => (Lp.memLp _).integrable_mul (Lp.memLp _)
+    fun i => by
+      have hu := Lp.memLp (u.1.partialDerivLp i le_rfl)
+      have hv := Lp.memLp (v.1.partialDerivLp i le_rfl)
+      exact hu.integrable_mul hv
   simp only [zero_mul, Finset.sum_const_zero, add_zero]
   rw [integral_finsetSum _ (fun i _ => hint i)]
   rw [dirichletForm_eq_sum]

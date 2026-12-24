@@ -85,9 +85,9 @@ theorem exists_cheaper_coupling {C : X × Y → ℝ≥0∞} {π : Measure (X × 
   set μh : Fin (n + 1) → Measure X := fun i => (P i).map Prod.fst with hμhdef
   set νh : Fin (n + 1) → Measure Y := fun i => (P i).map Prod.snd with hνhdef
   have hμh : ∀ i, IsProbabilityMeasure (μh i) := fun i => by
-    haveI := hPprob i; exact Measure.isProbabilityMeasure_map measurable_fst.aemeasurable
+    haveI := hPprob i; exact (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).2 inferInstance
   have hνh : ∀ i, IsProbabilityMeasure (νh i) := fun i => by
-    haveI := hPprob i; exact Measure.isProbabilityMeasure_map measurable_snd.aemeasurable
+    haveI := hPprob i; exact (Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).2 inferInstance
   have hμnull : ∀ i, μh i (U i)ᶜ = 0 := fun i => by
     rw [hμhdef, Measure.map_apply measurable_fst (hU i).compl]
     refine hPnull i _ (measurable_fst (hU i).compl) ?_

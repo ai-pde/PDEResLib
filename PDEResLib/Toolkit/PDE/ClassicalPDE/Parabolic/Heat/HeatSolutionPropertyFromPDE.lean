@@ -38,7 +38,6 @@ open Measure
 open MeasureTheory Set Complex
 open Set
 
-set_option maxHeartbeats 500000
 
 namespace Heat
 

@@ -168,8 +168,10 @@ theorem symmetricPerturbationPairing_mixed_eq_even_add_cancellation
         rw [hL']
         field_simp
       simp_rw [← sub_mul, ← mul_assoc, integral_mul_const]
-      rw [mul_comm (p w), integral_prod _ (hgain.sub hloss |>.congr
-        (Filter.Eventually.of_forall fun x => (mul_sub _ _ _).symm))]
+      have hi : Integrable (fun z : Vel d × S => W z * (p (postVel z.1 w z.2) - p z.1))
+          (volume.prod (sphereMeasure d)) :=
+        (hgain.sub hloss).congr (Filter.Eventually.of_forall fun x => (mul_sub _ _ _).symm)
+      rw [mul_comm (p w), integral_prod _ hi]
       exact congrArg (fun r : ℝ => r * p w)
         (NonCutoff.integral_cutoff_productDifference_eq_cancellationKernel
           hd hforward hb hε φ hφ w hp hgain hloss)

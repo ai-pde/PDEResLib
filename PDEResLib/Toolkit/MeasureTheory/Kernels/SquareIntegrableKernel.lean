@@ -193,20 +193,19 @@ theorem inner_squareIntegrableKernelOperator {k : X × Y → ℝ} (hk : MemLp k 
       ((Lp.aestronglyMeasurable v).comp_quasiMeasurePreserving
         Measure.quasiMeasurePreserving_fst).mul
         ((Lp.aestronglyMeasurable u).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)
-    refine ⟨hm, ?_⟩
     have hpow : eLpNorm F 2 (μ.prod ν) ^ 2 < ⊤ := by
-      rw [eLpNorm_two_sq]
+      rw [← PDEResLib.eLpNormWithoutMeasurability_eq hm, eLpNorm_two_sq]
       have he (xy : X × Y) : ‖F xy‖ₑ ^ 2 = ‖v xy.1‖ₑ ^ 2 * ‖u xy.2‖ₑ ^ 2 := by
         simp only [F, enorm_mul, mul_pow]
       simp_rw [he]
       rw [lintegral_prod_mul ((Lp.stronglyMeasurable v).aemeasurable.enorm.pow_const (2 : ℕ))
         ((Lp.stronglyMeasurable u).aemeasurable.enorm.pow_const (2 : ℕ))]
-      rw [← eLpNorm_two_sq, ← eLpNorm_two_sq]
+      rw [← eLpNorm_two_sq (v : X → ℝ), ← eLpNorm_two_sq (u : Y → ℝ),
+        PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable v),
+        PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable u)]
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top v).lt_top)
         (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top u).lt_top)
-    by_contra! h
-    have he : eLpNorm F 2 (μ.prod ν) = ⊤ := top_le_iff.mp h
-    simp [he] at hpow
+    exact lt_top_iff_ne_top.mpr fun he => by simp [he] at hpow
   have hi : Integrable (fun xy => k xy * F xy) (μ.prod ν) := hk.integrable_mul hF
   rw [L2.inner_def, integral_prod _ hi]
   apply integral_congr_ae
@@ -240,7 +239,6 @@ theorem memLp_rnDeriv_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite ν]
       rw [← he, withDensity_apply _ hA]
     exact (Measure.setLIntegral_rnDeriv_le A).trans ((hξ A).trans_eq hA'.symm)
   have hh : AEMeasurable (fun xy => (ρ xy).toReal) ζ := hρ.ennreal_toReal.aemeasurable
-  refine ⟨hh.aestronglyMeasurable, ?_⟩
   have ht : (∫⁻ xy, ‖(ρ xy).toReal‖ₑ ^ (2 : ℕ) ∂ζ) < ⊤ := by
     refine lt_of_le_of_lt (b := ∫⁻ xy, S.indicator (fun _ => C ^ (2 : ℕ)) xy ∂ζ)
       (lintegral_mono_ae ?_) ?_
@@ -257,10 +255,9 @@ theorem memLp_rnDeriv_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite ν]
         simp
     · rw [lintegral_indicator hS, lintegral_const, Measure.restrict_apply_univ]
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top hCt.lt_top) hSt.lt_top
-  by_contra! h
-  have he : eLpNorm (fun xy => (ρ xy).toReal) 2 ζ = ⊤ := top_le_iff.mp h
-  rw [← eLpNorm_two_sq, he] at ht
-  simp at ht
+  rw [← eLpNorm_two_sq, PDEResLib.eLpNormWithoutMeasurability_eq hh.aestronglyMeasurable] at ht
+  change eLpNorm (fun xy => (ρ xy).toReal) 2 ζ < ∞
+  exact lt_top_iff_ne_top.mpr fun he => by simp [he] at ht
 
 /-- A measure with bounded density supported on a set of finite product measure
 defines a compact pairing on the two L² spaces. -/

@@ -326,8 +326,8 @@ theorem exists_unstable_correction (Q : H →L[ℂ] H) (hQ : Q * Q = Q)
       IntervalIntegrable (fun r => T (s - r) (φ r)) volume 0 s := by
     intro φ hφ
     refine ContinuousOn.intervalIntegrable_of_Icc hs ?_
-    refine T.continuousOn_uncurry.comp ((continuous_const.sub continuous_id).prodMk
-      hφ).continuousOn fun r hr => ⟨?_, mem_univ _⟩
+    refine T.continuousOn_uncurry.comp (f := fun r => (s - r, φ r))
+      ((continuous_const.sub continuous_id).prodMk hφ).continuousOn fun r hr => ⟨?_, mem_univ _⟩
     show (0 : ℝ) ≤ s - r
     linarith [hr.2]
   set D := T s (-(uV : H)) + ∫ s' in (0 : ℝ)..s, T (s - s') (f s')

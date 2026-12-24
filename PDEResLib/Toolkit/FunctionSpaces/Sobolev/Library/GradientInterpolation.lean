@@ -273,7 +273,9 @@ theorem integral_laplacian_mul_eq_neg_sum_integral_fderiv_mul_weakDeriv
     -∑ i, ⟪g i, WkpU.derivtoLp v 1 le_rfl (fun _ => i)⟫_ℝ} with hS
   have hclosed : IsClosed S :=
     isClosed_eq (continuous_const.inner WkpU.toLpCLM.continuous)
-      (continuous_finsetSum _ fun i _ => continuous_const.inner (hDcont i)).neg
+      (continuous_finsetSum Finset.univ (f := fun i (v : HkU d 1 U hU) =>
+        ⟪g i, WkpU.derivtoLp v 1 le_rfl (fun _ => i)⟫_ℝ)
+        fun i _ => continuous_const.inner (𝕜 := ℝ) (hDcont i)).neg
   have hL : ∀ v : HkU d 1 U hU, ⟪G, WkpU.toLpCLM v⟫_ℝ =
       ∫ y, L y * (v : (Fin d → ℝ) → ℝ) y ∂(μU d U) := by
     intro v
@@ -476,7 +478,7 @@ theorem exists_norm_le_norm_weakLaplacian (hb : Bornology.IsBounded U) :
   have hlapId : ∀ u : WkpU d 2 2 U hU, u ∈ WkpU0 d 2 2 U hU →
       ‖∑ i, WkpU.derivtoLp u 2 le_rfl ![i, i]‖ ^ 2 =
         ∑ i, ∑ j, ‖WkpU.derivtoLp u 2 le_rfl ![i, j]‖ ^ 2 := fun u hu =>
-    closure_minimal hbase hclosed hu
+    closure_minimal (by intro v hv; exact hbase v hv) hclosed hu
   -- Step 3: Poincaré for `u` and `∂ᵢu`, and assembly
   obtain ⟨Cp, hCp, hP⟩ := Elliptic.exists_poincare_dirichletEnergy (hU := hU) hb
   refine ⟨Real.sqrt (1 + Cp + Cp ^ 2), Real.sqrt_pos.mpr (by positivity), fun u hu => ?_⟩

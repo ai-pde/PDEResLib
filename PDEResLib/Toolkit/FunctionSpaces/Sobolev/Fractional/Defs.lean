@@ -36,7 +36,7 @@ definitions are vector-valued and basis-free.
 
 ## Implementation notes
 
-* **Junk-free.** `fracDiffENorm` is an `eLpNorm`, hence a lower integral, defined for every `g`.
+* **Junk-free.** `fracDiffENorm` uses the lower-integral formula for the extended Lᵖ seminorm.
   The identities which hold for every `g` (a.e. congruence, homogeneity, restriction, linear
   changes of variables) need no measurability; the triangle inequality and Fatou's lemma need
   `AEStronglyMeasurable g (μ.restrict Ω)` (`Sobolev/Fractional/Seminorm.lean`).
@@ -76,7 +76,7 @@ variable [MeasurableSpace E]
 `p = ∞`, the a.e. `s`-Hölder seminorm `ess sup ‖g x - g y‖ / ‖x - y‖ˢ`. Defined for every `g` and
 every set `Ω`. -/
 def fracDiffENorm (μ : Measure E) (Ω : Set E) (p : ℝ≥0∞) (s : ℝ) (g : E → G) : ℝ≥0∞ :=
-  eLpNorm (fracDiffQuot p s g) p ((μ.restrict Ω).prod (μ.restrict Ω))
+  eLpNormWithoutMeasurability (fracDiffQuot p s g) p ((μ.restrict Ω).prod (μ.restrict Ω))
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 

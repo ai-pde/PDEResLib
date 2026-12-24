@@ -62,7 +62,7 @@ theorem lintegral_conv_indicator_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm
       volume u ^ (2 : ℝ≥0∞).toReal⁻¹ ≤ ENNReal.ofReal √U := fun hU h => by
     rw [Real.sqrt_eq_rpow, ← ENNReal.ofReal_rpow_of_nonneg hU (by norm_num)]
     exact (ENNReal.rpow_le_rpow h (by norm_num)).trans_eq (by norm_num)
-  rw [← eLpNorm_one_eq_lintegral_enorm]
+  rw [← eLpNorm_one_eq_lintegral_eNorm hc.aestronglyMeasurable]
   calc eLpNorm (conv (𝓕⁻ m) (t.indicator f)) 1 (volume.restrict s)
       ≤ eLpNorm (conv (𝓕⁻ m) (t.indicator f)) 2 (volume.restrict s) *
           volume.restrict s Set.univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal) :=
@@ -73,10 +73,11 @@ theorem lintegral_conv_indicator_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm
         refine mul_le_mul' ?_ (le_of_eq (by norm_num))
         refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
           ((CZKernel.eLpNorm_conv_two_le hm hC₀ (hf.indicator ht)).trans ?_)
-        rw [eLpNorm_indicator_eq_eLpNorm_restrict ht]
+        rw [eLpNorm_indicator_eq_eLpNorm_restrict ht.nullMeasurableSet]
         gcongr
         simpa only [Measure.restrict_apply_univ] using
-          eLpNorm_le_of_ae_bound (μ := volume.restrict t) (p := 2) (ae_restrict_of_ae hM)
+          eLpNorm_le_of_ae_bound (μ := volume.restrict t) (p := 2)
+            hf.aestronglyMeasurable.restrict (ae_restrict_of_ae hM)
     _ ≤ ENNReal.ofReal C₀ * (ENNReal.ofReal √T * ENNReal.ofReal M) * ENNReal.ofReal √S := by
         gcongr
         exacts [hsq hT0 hT, hsq hS0 hS]

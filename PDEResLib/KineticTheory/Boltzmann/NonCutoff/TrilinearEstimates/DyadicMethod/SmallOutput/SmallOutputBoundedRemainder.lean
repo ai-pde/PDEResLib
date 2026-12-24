@@ -11,7 +11,6 @@ noncomputable section
 
 namespace KineticTheory.Boltzmann.NonCutoff
 
-set_option maxHeartbeats 800000 in
 /-- At fixed partner velocity, the near and far test remainders in
 He, Lemma 2.2, are controlled by the weighted supremum of the kinetic profile.
 The same angular minimum weight controls all terms. -/
@@ -48,8 +47,14 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
     ((h.measurable_ang.comp (by fun_prop : Measurable (fun x : Vel d × S =>
       ⟪x.1 - vs, (x.2 : Vel d)⟫ / ‖x.1 - vs‖))).mul hδ).ennreal_ofReal.mul
         ((measurable_fst.sub_const vs).norm.pow_const _).ennreal_ofReal
-  have hJ : Continuous J :=
-    ((hT.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)).enorm
+  letI : SeminormedAddCommGroup (Vel d →L[ℝ] ℝ) :=
+    ContinuousLinearMap.toSeminormedAddCommGroup
+  letI : SeminormedAddCommGroup (Vel d →L[ℝ] Vel d →L[ℝ] ℝ) :=
+    ContinuousLinearMap.toSeminormedAddCommGroup (σ₁₂ := RingHom.id ℝ)
+  let DD : Vel d → (Vel d →L[ℝ] (Vel d →L[ℝ] ℝ)) := fderiv ℝ (fderiv ℝ T)
+  have hD : Continuous DD :=
+    (hT.fderiv_right (m := 1) (by norm_num)).continuous_fderiv (by norm_num)
+  have hJ : Continuous J := continuous_enorm.comp hD
   have hP : Continuous (fun x : ℝ × Vel d × S => P x.1 x.2) := by
     simp only [P, lineMap_apply_module']
     fun_prop
@@ -69,9 +74,11 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
         ac_rfl]
       simp only [W, b, δ, P, mul_assoc] at hb ⊢
       exact hb
-    simpa only [lineMap_apply_zero, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by simp : (2 : ℝ≥0∞) ≠ ⊤),
-      ENNReal.toReal_ofNat, eLpNorm_enorm, enorm_eq_self] using
+    have hp₀ : (2 : ℝ≥0∞) ≠ 0 := by norm_num
+    have hp : (2 : ℝ≥0∞) ≠ ⊤ := by simp
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hH.aestronglyMeasurable,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hG.aestronglyMeasurable]
+    simpa only [lineMap_apply_zero, ENNReal.toReal_ofNat, enorm_eq_self] using
       lintegral_lintegral_comp_lineMap_postVel_mul_le vs (fun v σ => W (v, σ)) hW
         hA hH.enorm hG (k := 0) (by simp) hk
   let N (x : Vel d × S) := ∫⁻ t in Icc (0 : ℝ) 1, W x * (‖H x.1‖ₑ * J (P t x))
@@ -91,11 +98,14 @@ theorem HasAngularTailBound.lintegral_lintegral_cutoffTestRemainder_le_of_weight
         ((hH.enorm.measurable.comp measurable_snd.fst).mul
           (hJ.measurable.comp hP.measurable))
     · intro t ht
-      simpa only [J, eLpNorm_enorm] using hpair hJ ht
+      have he : eLpNorm J 2 volume = eLpNorm DD 2 volume :=
+        eLpNorm_eNorm DD hD.aestronglyMeasurable
+      simpa only [he] using hpair hJ ht
   have hfar {k : ℝ} (hk : k ∈ Icc 0 1) :
       (∫⁻ v, ∫⁻ σ : S, F k (v, σ) ∂τ) ≤
         A * (eLpNorm H 2 volume * eLpNorm T 2 volume) := by
-    simpa only [F, eLpNorm_enorm] using hpair hT.continuous.enorm hk
+    simpa only [F, eLpNorm_eNorm _ hT.continuous.aestronglyMeasurable] using
+      hpair hT.continuous.enorm hk
   have hpoint (x : Vel d × S) :
       ENNReal.ofReal (b x) *
         (‖φ ‖x.1 - vs‖‖ₑ * ‖H x.1‖ₑ * ‖cutoffTestRemainder T r x.1 (w x)‖ₑ) ≤
@@ -226,8 +236,12 @@ theorem HasAngularTailBound.lintegral_physical_cutoffTestRemainder_le_of_weighte
     exact mul_le_mul_right
       (h.lintegral_lintegral_cutoffTestRemainder_le_of_weighted_bound
         hf hd hs₀ hs vs hr hM hφ hH hT) _
-  · rw [lintegral_mul_const'' _ hg.enorm.aemeasurable, ← eLpNorm_one_eq_lintegral_enorm]
-    dsimp only [B]
+  · rw [lintegral_mul_const'' _ hg.enorm.aemeasurable, ← eLpNorm_one_eq_lintegral_eNorm hg.aestronglyMeasurable]
+    let u := eLpNorm g 1 volume
+    let v := eLpNorm H 2 volume
+    let W := ENNReal.ofReal (r ^ (2 - 2 * s)) * eLpNorm (fderiv ℝ (fderiv ℝ T)) 2 volume +
+      2 * ENNReal.ofReal (r ^ (-2 * s)) * eLpNorm T 2 volume
+    change u * (ENNReal.ofReal M * D * v * W) ≤ ENNReal.ofReal M * D * (u * v) * W
     exact le_of_eq (by ac_rfl)
 
 end KineticTheory.Boltzmann.NonCutoff

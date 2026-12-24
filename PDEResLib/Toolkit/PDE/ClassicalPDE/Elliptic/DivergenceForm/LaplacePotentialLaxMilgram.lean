@@ -74,7 +74,10 @@ theorem parabilinform_laplacePotentialCoeffs (α : EuclideanSpace ℝ (Fin d) �
         + ∫ x in Ω, α x * u.1 x * v.1 x := by
   have hI1 : Integrable (fun x => ∑ i, u.1.partialDerivLp i le_rfl x *
       v.1.partialDerivLp i le_rfl x) (volume.restrict Ω) :=
-    integrable_finsetSum _ (fun i _ => (Lp.memLp _).integrable_mul (Lp.memLp _))
+    integrable_finsetSum _ (fun i _ => by
+      have h := (Lp.memLp (u.1.partialDerivLp i le_rfl)).integrable_mul
+        (Lp.memLp (v.1.partialDerivLp i le_rfl))
+      exact h.congr (ae_of_all _ fun x => Pi.mul_apply _ _ x))
   have hI2 : Integrable (fun x => α x * u.1 x * v.1 x) (volume.restrict Ω) :=
     coeff_integrable α hα hM _ _ (Lp.memLp u.1.toLp) (Lp.memLp v.1.toLp)
   rw [laplacePotentialCoeffs, parabilinform_driftFreeCoeffs, ← integral_add hI1 hI2]

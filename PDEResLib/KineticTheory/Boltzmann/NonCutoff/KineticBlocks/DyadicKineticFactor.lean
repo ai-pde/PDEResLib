@@ -109,9 +109,9 @@ theorem eLpNorm_window_convolution_annulus_kineticPower_le_top {d : ℕ}
     let N := (2 : ℝ) ^ j
     let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
     let K₀ : 𝓢(Vel d, ℂ) := 𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0)
-    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+    PDEResLib.eLpNormWithoutMeasurability ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+      ENNReal.ofReal (N ^ (-a)) * PDEResLib.eLpNormWithoutMeasurability (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
         ENNReal.ofReal (M * max (N ^ (-γ)) (R ^ γ)) := by
   dsimp only
   rw [χ.fourierInv_sum_window_blockSchwartz j]
@@ -381,7 +381,7 @@ theorem exists_norm_windowLowKineticCommutator_le_add {d : ℕ} [NeZero d]
       ∃ B₁ B₂ : Vel d → ℝ, eLpNorm B₁ 2 volume ≤ C' ∧ eLpNorm B₂ ∞ volume ≤ D ∧
         ∀ v, ‖windowLowKineticCommutator χ j γ p v‖ ≤ ‖B₁ v‖ + ‖B₂ v‖ := by
     refine ⟨fun v => ‖windowLowKineticCommutator χ j γ p v‖, 0, ?_, by simp, by simp⟩
-    rw [eLpNorm_norm]
+    rw [eLpNorm_norm _ (aestronglyMeasurable_of_eLpNorm_ne_top (hA j))]
     have hj' : j = 0 ∨ j = 1 := by omega
     rcases hj' with rfl | rfl
     · exact (le_max_left _ _).trans (le_max_right _ _)

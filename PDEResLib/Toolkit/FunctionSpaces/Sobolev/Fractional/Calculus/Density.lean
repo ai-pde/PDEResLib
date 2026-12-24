@@ -124,7 +124,9 @@ private theorem tendsto_fracDiffENorm_normed_convolution_sub_aux {ι : Type*}
     ?_ (ae_of_all _ fun h => ?_)
   · -- measurability in `h`
     refine Measurable.aemeasurable (Measurable.div ?_ ((measurable_enorm).pow_const _))
-    simp_rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp']
+    have hm (h : E) : AEStronglyMeasurable (fun x => u i (x + h) - u i x) μ :=
+      (((hum i).comp_measurable (measurable_add_const h)).sub (hum i)).aestronglyMeasurable
+    simp_rw [fun h => eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hm h)]
     refine Measurable.pow_const (Measurable.pow_const ?_ _) _
     have hm : Measurable fun z : E × E => ‖u i (z.2 + z.1) - u i z.2‖ₑ ^ p.toReal :=
       (((hum i).comp_measurable (measurable_snd.add measurable_fst)).sub
@@ -133,12 +135,10 @@ private theorem tendsto_fracDiffENorm_normed_convolution_sub_aux {ι : Type*}
   · -- domination by `2ᵖ ‖g(· + h) - g‖ₚᵖ / ‖h‖^{n + sp}`
     rw [hinc, ← mul_div_assoc, ← ENNReal.mul_rpow_of_nonneg _ _ hq.le]
     gcongr
-    refine (eLpNorm_sub_le (((φ i).hasCompactSupport_normed (μ := μ)).continuous_convolution_left
-      lsm (φ i).continuous_normed ((hgh h).locallyIntegrable hp)).aestronglyMeasurable
-      (hgh h).1 hp).trans ?_
+    refine (eLpNorm_sub_le hp).trans ?_
     rw [two_mul]
     gcongr
-    exact eLpNorm_normed_convolution_le _ hp (hgh h).1
+    exact eLpNorm_normed_convolution_le _ hp (hgh h).aestronglyMeasurable
   · -- the dominating function integrates to `2ᵖ [g]ᵖ`
     rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hq.le (by simp)),
       ← fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hgm.aestronglyMeasurable]
@@ -162,11 +162,11 @@ theorem tendsto_fracDiffENorm_normed_convolution_sub {ι : Type*} {φ : ι → C
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G} (hg : MemLp g p μ)
     (hgs : fracDiffENorm μ univ p s g ≠ ⊤) :
     Tendsto (fun i => fracDiffENorm μ univ p s ((φ i).normed μ ⋆[lsm, μ] g - g)) l (𝓝 0) := by
-  set g₀ := hg.1.mk g
-  have hae : g =ᵐ[μ] g₀ := hg.1.ae_eq_mk
+  set g₀ := hg.aestronglyMeasurable.mk g
+  have hae : g =ᵐ[μ] g₀ := hg.aestronglyMeasurable.ae_eq_mk
   have hae' : g =ᵐ[μ.restrict univ] g₀ := by rwa [Measure.restrict_univ]
   have h₀ := tendsto_fracDiffENorm_normed_convolution_sub_aux (s := s) hφ hp hp'
-    hg.1.stronglyMeasurable_mk (hg.ae_eq hae) (by rwa [← fracDiffENorm_congr_ae hae'])
+    hg.aestronglyMeasurable.stronglyMeasurable_mk (hg.ae_eq hae) (by rwa [← fracDiffENorm_congr_ae hae'])
   refine h₀.congr fun i => fracDiffENorm_congr_ae ?_
   filter_upwards [hae'] with x hx
   rw [Pi.sub_apply, Pi.sub_apply, hx, convolution_congr lsm (EventuallyEq.refl _ _) hae]
@@ -205,11 +205,10 @@ theorem exists_fracDiffENorm_le_of_contDiff (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs
         (A := univ) (h := h) (fun _ _ _ _ => mem_univ _) hp hp'
       rw [Measure.restrict_univ] at this
       exact this.trans (by gcongr; exact le_add_self)
-    · have htr : eLpNorm (g ∘ fun x => x + h) p μ = eLpNorm g p μ :=
+    · have htr : eLpNorm (fun x => g (x + h)) p μ = eLpNorm g p μ :=
         eLpNorm_comp_measurePreserving hgm (measurePreserving_add_right μ h)
       rw [min_eq_right hh, ENNReal.ofReal_ofNat, mul_two]
-      refine (eLpNorm_sub_le (hgm.comp_measurePreserving (measurePreserving_add_right μ h)) hgm
-        hp).trans ?_
+      refine (eLpNorm_sub_le hp).trans ?_
       rw [htr]
       gcongr <;> exact le_self_add
   rw [← ENNReal.rpow_le_rpow_iff hq, ENNReal.mul_rpow_of_nonneg _ _ hq.le, ← ENNReal.rpow_mul,
@@ -266,7 +265,7 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
     rw [sub_smul, one_smul]
   -- `Lᵖ` convergence
   refine ⟨tendsto_eLpNorm_zero_of_dominated hp'
-    (fun i => ((hψc i).aestronglyMeasurable.smul hv.1).sub hv.1) (hv.norm.const_mul (M + 1))
+    (fun i => ((hψc i).aestronglyMeasurable.smul hv.aestronglyMeasurable).sub hv.aestronglyMeasurable) (hv.norm.const_mul (M + 1))
     (fun i => ae_of_all _ fun x => ?_)
     (ae_of_all _ fun x => ?_), ?_⟩
   · rw [hw, norm_smul, Real.norm_eq_abs]
@@ -282,13 +281,13 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
     simp only [fracDiffQuot, A, B, ψ, e, Pi.add_apply]
     module
   have hQ : MemLp (fracDiffQuot p s v) p (μ.prod μ) := by
-    simpa using memLp_fracDiffQuot (Ω := univ) (by simpa using hv.1) (by simpa using hvs.lt_top)
+    simpa using memLp_fracDiffQuot (Ω := univ) (by simpa using hv.aestronglyMeasurable) (by simpa using hvs.lt_top)
   have hAm : ∀ i, AEStronglyMeasurable (A i) (μ.prod μ) := fun i =>
-    (((hψc i).comp continuous_fst).sub continuous_const).aestronglyMeasurable.smul hQ.1
+    (((hψc i).comp continuous_fst).sub continuous_const).aestronglyMeasurable.smul hQ.aestronglyMeasurable
   have hBm : ∀ i, AEStronglyMeasurable (B i) (μ.prod μ) := fun i =>
     ((((continuous_fst.sub continuous_snd).norm.measurable).pow_const _).mul
       (((hψc i).comp continuous_fst).sub ((hψc i).comp continuous_snd)).measurable
-      ).aestronglyMeasurable.smul hv.1.comp_snd
+      ).aestronglyMeasurable.smul hv.aestronglyMeasurable.comp_snd
   have hA : Tendsto (fun i => eLpNorm (A i) p (μ.prod μ)) l (𝓝 0) :=
     tendsto_eLpNorm_zero_of_dominated hp' hAm (hQ.norm.const_mul (M + 1))
       (fun i => ae_of_all _ fun z => by
@@ -321,7 +320,8 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
     simpa using h2
   have hB : ∀ i, eLpNorm (B i) p (μ.prod μ) ≤ eLpNorm v p μ *
       eLpNorm (fracLipKernel p s (a i) (2 * M)) p μ := fun i => by
-    refine eLpNorm_prod_le_of_le_mul (ν₀ := μ) hp0 hp' le_rfl hv.1
+    rw [← eLpNormWithoutMeasurability_eq (hBm i)]
+    refine eLpNorm_prod_le_of_le_mul (ν₀ := μ) hp0 hp' le_rfl hv.aestronglyMeasurable
       (measurable_fracLipKernel p s _ _).stronglyMeasurable (ae_of_all _ fun z => ?_)
     have ht : |ψ i z.1 - ψ i z.2| ≤ a i * ‖z.1 - z.2‖ := by
       have := hχ.dist_le_mul (c i • z.1) (c i • z.2)
@@ -338,8 +338,8 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
     exact mul_le_mul_of_nonneg_right hk (norm_nonneg _)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa using hA.add hκlim) (fun _ => zero_le) fun i => ?_
-  rw [fracDiffENorm_univ, hsplit]
-  exact (eLpNorm_add_le (hAm i) (hBm i) hp).trans
+  rw [fracDiffENorm_univ, hsplit, eLpNormWithoutMeasurability_eq ((hAm i).add (hBm i))]
+  exact (eLpNorm_add_le hp).trans
     (add_le_add le_rfl ((hB i).trans (by gcongr; exact hκ i)))
 
 end Truncation

@@ -39,7 +39,6 @@ import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.Topology.MetricSpace.Thickening
 
-set_option maxHeartbeats 1600000
 
 namespace GraduateBatchB1
 open _root_.Library
@@ -398,7 +397,7 @@ Reuse rationale: ported reference infrastructure (`PDE/Regularity/Elliptic/Diver
 theorem memLp_bdd_mul (hU : IsOpen U) {f g : (Fin d → ℝ) → ℝ} {M : ℝ} (hf : Continuous f)
     (hM : ∀ x ∈ U, |f x| ≤ M) (hg : MemLp g 2 (μU d U)) :
     MemLp (fun x => f x * g x) 2 (μU d U) := by
-  refine MemLp.of_le (hg.const_mul M) (hf.aestronglyMeasurable.mul hg.1) ?_
+  refine MemLp.of_le (hg.const_mul M) (hf.aestronglyMeasurable.mul hg.aestronglyMeasurable) ?_
   have hae : ∀ᵐ x ∂(μU d U), x ∈ U := ae_restrict_mem hU.measurableSet
   filter_upwards [hae] with x hx
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]
@@ -1199,22 +1198,22 @@ variable {α : Type*} {mα : MeasurableSpace α} {μ : Measure α}
 Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/GradientInterpolationLp.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 theorem integrable_mul_of_memLp {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q] {f G : α → ℝ}
     (hf : MemLp f p μ) (hG : MemLp G q μ) : Integrable (fun x => f x * G x) μ :=
-  memLp_one_iff_integrable.mp (MemLp.mul' hG hf)
+  memLp_one_iff_integrable.mp (hf.fun_mul hG)
 
 /-- Hölder: `|∫ f G| ≤ ‖f‖_p ‖G‖_q` for `f ∈ L^p`, `G ∈ L^q`, `1/p + 1/q = 1`.
 Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/GradientInterpolationLp.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 theorem abs_integral_mul_le_of_memLp {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q] {f G : α → ℝ}
     (hf : MemLp f p μ) (hG : MemLp G q μ) :
     |∫ x, f x * G x ∂μ| ≤ (eLpNorm f p μ).toReal * (eLpNorm G q μ).toReal := by
-  have h1 : eLpNorm (fun x => f x * G x) 1 μ ≤ ((1 : ℝ≥0) : ℝ≥0∞) * eLpNorm f p μ * eLpNorm G q μ :=
-    eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm hf.1 hG.1 (fun a b => a * b) 1
-      (Filter.Eventually.of_forall fun x => by simp [norm_mul])
-  rw [ENNReal.coe_one, one_mul] at h1
+  have hm : AEStronglyMeasurable (fun x => f x * G x) μ :=
+    hf.aestronglyMeasurable.mul hG.aestronglyMeasurable
+  have h1 : eLpNorm (fun x => f x * G x) 1 μ ≤ eLpNorm f p μ * eLpNorm G q μ :=
+    eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1)
+      hf.aestronglyMeasurable hG.aestronglyMeasurable
   calc |∫ x, f x * G x ∂μ| ≤ ∫ x, ‖f x * G x‖ ∂μ := by
         rw [← Real.norm_eq_abs]; exact norm_integral_le_integral_norm _
     _ = (eLpNorm (fun x => f x * G x) 1 μ).toReal := by
-        rw [integral_norm_eq_lintegral_enorm (f := fun x => f x * G x) (hf.1.mul hG.1),
-          eLpNorm_one_eq_lintegral_enorm]
+        rw [integral_norm_eq_lintegral_enorm hm, eLpNorm_one_eq_lintegral_enorm hm]
     _ ≤ (eLpNorm f p μ * eLpNorm G q μ).toReal :=
         ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hG.eLpNorm_ne_top) h1
     _ = _ := ENNReal.toReal_mul
@@ -1722,7 +1721,7 @@ theorem memLp_reflectExtFunS {p : ℝ≥0∞} (hp1 : 1 ≤ p)
   have hpre : reflect i c ⁻¹' (H' ∩ V) ⊆ V ∩ H := by
     rw [inter_comm]; exact preimage_posPart_subset hVR
   have h1 : MemLp (H.indicator F) p (μU d V) := by
-    rw [memLp_indicator_iff_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
+    rw [memLp_indicator_iff_restrict hHm.nullMeasurableSet, μU, Measure.restrict_restrict hHm, inter_comm]
     exact hF
   have h2' : MemLp (fun y => a * F (reflect i c y)) p (volume.restrict (H' ∩ V)) := by
     have h3 : MemLp F p (volume.restrict (reflect i c ⁻¹' (H' ∩ V))) :=
@@ -1730,15 +1729,15 @@ theorem memLp_reflectExtFunS {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     have h4 := h3.comp_measurePreserving (measurePreserving_reflect_restrict i c (H' ∩ V))
     exact h4.const_mul a
   have h2 : MemLp (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V) := by
-    rw [memLp_indicator_iff_restrict hH'm, μU, Measure.restrict_restrict hH'm]
+    rw [memLp_indicator_iff_restrict hH'm.nullMeasurableSet, μU, Measure.restrict_restrict hH'm]
     exact h2'
   refine ⟨h1.add h2, ?_⟩
   have e1 : eLpNorm (H.indicator F) p (μU d V) = eLpNorm F p (μU d (V ∩ H)) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hHm, μU, Measure.restrict_restrict hHm, inter_comm]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hHm.nullMeasurableSet, μU, Measure.restrict_restrict hHm, inter_comm]
     rfl
   have e2 : eLpNorm (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V)
       ≤ ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hH'm, μU, Measure.restrict_restrict hH'm]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hH'm.nullMeasurableSet, μU, Measure.restrict_restrict hH'm]
     have e3 : (fun y => a * F (reflect i c y)) = a • (F ∘ reflect i c) := by
       funext y; simp
     have e4 := eLpNorm_const_smul a (F ∘ reflect i c) p (volume.restrict (H' ∩ V))
@@ -1752,7 +1751,7 @@ theorem memLp_reflectExtFunS {p : ℝ≥0∞} (hp1 : 1 ≤ p)
   calc eLpNorm (reflectExtFunS i c σ a F) p (μU d V)
       ≤ eLpNorm (H.indicator F) p (μU d V)
         + eLpNorm (H'.indicator (fun y => a * F (reflect i c y))) p (μU d V) :=
-        eLpNorm_add_le h1.aestronglyMeasurable h2.aestronglyMeasurable hp1
+        eLpNorm_add_le hp1
     _ ≤ eLpNorm F p (μU d (V ∩ H)) + ENNReal.ofReal |a| * eLpNorm F p (μU d (V ∩ H)) :=
         add_le_add e1.le e2
     _ = (1 + ENNReal.ofReal |a|) * eLpNorm F p (μU d (V ∩ H)) := by ring
@@ -2082,7 +2081,7 @@ theorem isWeakMultiDerivU_comm {q m : Fin d} {Z A B C : Lp_locU d 1 univ}
 theorem memLp_mul_of_bound {μ : Measure (Fin d → ℝ)} {φ g : (Fin d → ℝ) → ℝ} {M : ℝ}
     (hφ : Continuous φ) (hM : ∀ x, |φ x| ≤ M) (hg : MemLp g 2 μ) :
     MemLp (fun x => φ x * g x) 2 μ := by
-  refine MemLp.of_le (hg.const_mul M) (hφ.aestronglyMeasurable.mul hg.1) (Eventually.of_forall fun x => ?_)
+  refine MemLp.of_le (hg.const_mul M) (hφ.aestronglyMeasurable.mul hg.aestronglyMeasurable) (Eventually.of_forall fun x => ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]
   exact mul_le_mul_of_nonneg_right ((hM x).trans (le_abs_self M)) (abs_nonneg _)
 
@@ -2580,7 +2579,7 @@ noncomputable def Z₂ (ζ : (Fin d → ℝ) → ℝ) (v : WkpU d 2 2 S hS) (q r
 /-- Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/OddReflectionH2H10.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 theorem memLp_indicator_of_memLp (hS : IsOpen S) {g : (Fin d → ℝ) → ℝ} (hg : MemLp g 2 (μU d S)) :
     MemLp (S.indicator g) 2 volume :=
-  (memLp_indicator_iff_restrict hS.measurableSet).mpr hg
+  (memLp_indicator_iff_restrict hS.measurableSet.nullMeasurableSet).mpr hg
 
 /-- Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/OddReflectionH2H10.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 theorem memLp_Zfun (W : FlatWindow n S V ζ) (v : WkpU d 2 2 S hS) : MemLp (Zfun n ζ v) 2 volume :=
@@ -2930,7 +2929,7 @@ theorem locallyIntegrableOn_pullDeriv (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U =
       (D.continuous_jacFromB1 i j).continuousOn hV.isLocallyClosed
   rw [locallyIntegrableOn_iff hV.isLocallyClosed]
   intro K hKV hK
-  exact integrable_finset_sum _ fun j _ => (hterm j).integrableOn_compact_subset hKV hK
+  exact integrable_finsetSum _ fun j _ => (hterm j).integrableOn_compact_subset hKV hK
 
 /-- Compatibility alias for
 `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.locallyIntegrableOn_pullDeriv`. -/
@@ -3152,7 +3151,7 @@ theorem isWeakMultiDerivU_pullLoc [Fact (1 ≤ p)] (hV : IsOpen V) (hVeq : D.toF
           * (D.jacFromB1 i j z * φ z)) atTop
         (𝓝 (-∑ j, ∫ z in K, (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ)
           (D.toFun z) * (D.jacFromB1 i j z * φ z))) :=
-      (tendsto_finset_sum _ fun j _ => hlimR j).neg
+      (tendsto_finsetSum _ fun j _ => hlimR j).neg
     have h2 : -∑ j, ∫ z in K, (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ)
         (D.toFun z) * (D.jacFromB1 i j z * φ z) = -∫ z in K, (_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pullDeriv (D := D)) u i z * φ z := by
       congr 1
@@ -3204,7 +3203,9 @@ theorem eLpNorm_jac_mul_le (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (u : Wk
         (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z)) p (μU d V)
       ≤ eLpNorm (M • fun z =>
         (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z)) p (μU d V) := by
-    refine eLpNorm_mono_ae ?_
+    refine eLpNorm_mono_ae
+      ((D.continuous_jacFromB1 i j).aestronglyMeasurable.mul
+        (D.memLp_weakDeriv_compFromB1 hVeq u j).aestronglyMeasurable) ?_
     unfold μU
     rw [ae_restrict_iff' hV.measurableSet]
     refine ae_of_all _ fun z hz => ?_
@@ -3231,7 +3232,7 @@ theorem memLp_pullDeriv (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) (u : WkpU 
     refine ae_of_all _ fun z hz => ?_
     simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg hM0]
     exact mul_le_mul_of_nonneg_right (hM z hz i j) (abs_nonneg _)
-  exact memLp_finset_sum _ fun j _ => hterm j
+  exact memLp_finsetSum _ fun j _ => hterm j
 
 /-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_pullDeriv`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.memLp_pullDerivFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.memLp_pullDeriv
@@ -3358,8 +3359,7 @@ theorem exists_norm_pullback_le (hV : IsOpen V) (hVeq : D.toFun ⁻¹' U = V) {M
           have h := eLpNorm_sum_le (μ := μU d V) (p := p) (s := Finset.univ)
             (f := fun j z => D.jacFromB1 (s 0) j z *
               (WkpU.weakDeriv u 1 le_rfl (fun _ => j) : (Fin d → ℝ) → ℝ) (D.toFun z))
-            (fun j _ => (D.continuous_jacFromB1 (s 0) j).aestronglyMeasurable.mul
-              (D.memLp_weakDeriv_compFromB1 hVeq u j).aestronglyMeasurable) Fact.out
+            Fact.out
           refine le_trans (le_of_eq ?_) h
           congr 1
           funext z
@@ -3508,7 +3508,7 @@ theorem exists_jac_bound (hSb : Bornology.IsBounded S) :
 theorem contDiff_jac (hD : ContDiff ℝ ∞ D.toFun) (i j : Fin d) : ContDiff ℝ ∞ (D.jacFromB1 i j) := by
   have h1 : ContDiff ℝ ∞ (fderiv ℝ D.toFun) := hD.fderiv_right (m := ∞) (by norm_cast)
   have h2 : ContDiff ℝ ∞ fun z => fderiv ℝ D.toFun z (Pi.single i 1) := h1.clm_apply contDiff_const
-  exact (contDiff_apply ℝ ℝ j).comp h2
+  exact (contDiff_apply ℝ (fun _ => ℝ) j).comp h2
 
 /-- Compatibility alias for `GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.contDiff_jac`. -/
 private noncomputable abbrev _root_.Library.Sobolev.C1MeasDiffeo.contDiff_jacFromB1 := @_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.contDiff_jac
@@ -3642,7 +3642,7 @@ Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpa
 theorem memLp_bdd_mul_of_bound (hS : IsOpen S) {c f : (Fin d → ℝ) → ℝ} {K : ℝ} (hc : Continuous c)
     (hK : ∀ z ∈ S, |c z| ≤ K) (hf : MemLp f 2 (μU d S)) :
     MemLp (fun z => c z * f z) 2 (μU d S) := by
-  refine MemLp.of_le (hf.const_mul K) (hc.aestronglyMeasurable.mul hf.1) ?_
+  refine MemLp.of_le (hf.const_mul K) (hc.aestronglyMeasurable.mul hf.aestronglyMeasurable) ?_
   have hae : ∀ᵐ z ∂(μU d S), z ∈ S := ae_restrict_mem hS.measurableSet
   filter_upwards [hae] with z hz
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]
@@ -3834,12 +3834,12 @@ theorem integral_pd1_mul_partialDeriv (u : WkpU d 2 2 U hU) {φ : (Fin d → ℝ
         hsum)).integrable_mul hφ2
   have eL : ∫ z in S, (_root_.GraduateBatchB1.Library.Sobolev.C1MeasDiffeo.pd1 (D := D)) u p z * partialDeriv q φ z
       = ∑ j, ∫ z in S, D.jacFromB1 p j z * D.pD1FromB1 u j z * partialDeriv q φ z := by
-    rw [← integral_finset_sum _ fun j _ => hIL j]
+    rw [← integral_finsetSum _ fun j _ => hIL j]
     exact integral_congr_ae (Eventually.of_forall fun z => by beta_reduce; unfold pd1; rw [sum_mul])
   have eR : ∫ z in S, D.pd2FromB1 u p q z * φ z
       = ∑ j, ∫ z in S, (partialDeriv q (D.jacFromB1 p j) z * D.pD1FromB1 u j z
           + D.jacFromB1 p j z * ∑ l, D.jacFromB1 q l z * D.pD2FromB1 u j l z) * φ z := by
-    rw [← integral_finset_sum _ fun j _ => hIR j]
+    rw [← integral_finsetSum _ fun j _ => hIR j]
     exact integral_congr_ae (Eventually.of_forall fun z => by beta_reduce; simp only [_root_.Library.Sobolev.C1MeasDiffeo.pd2FromB1, pd2]; rw [sum_mul])
   rw [eL, eR, ← sum_neg_distrib]
   exact sum_congr rfl fun j _ => hterm j
@@ -5216,14 +5216,13 @@ theorem eLpNorm_transferClass_le (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂)
   calc eLpNorm (U₁.indicator f) p (μU d U₂)
       ≤ eLpNorm (U₁.indicator f) p volume := eLpNorm_mono_measure _ Measure.restrict_le_self
     _ = eLpNorm f p (μU d U₁) := by
-        rw [eLpNorm_indicator_eq_eLpNorm_restrict hU₁.measurableSet]; rfl
+        rw [eLpNorm_indicator_eq_eLpNorm_restrict hU₁.measurableSet.nullMeasurableSet]; rfl
 
 /-- Reuse rationale: ported reference infrastructure (`PDE/FunctionSpaces/SobolevSpace/ChartTransfer.lean`) needed by this batch's frozen results; a batch-specific dependency that stays in Contrib unless promotion review finds independent use. -/
 theorem memLp_transferClass (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂)
     {f : (Fin d → ℝ) →ₘ[μU d U₁] ℝ} (hf : MemLp f p (μU d U₁)) :
     MemLp ((transferClass hU₁ hU₂ hf : (Fin d → ℝ) →ₘ[μU d U₂] ℝ) : (Fin d → ℝ) → ℝ) p
       (μU d U₂) := by
-  refine ⟨(transferClass hU₁ hU₂ hf : (Fin d → ℝ) →ₘ[μU d U₂] ℝ).aestronglyMeasurable, ?_⟩
   exact (eLpNorm_transferClass_le hU₁ hU₂ hf).trans_lt hf.eLpNorm_lt_top
 
 variable (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂) (hW : IsOpen W) (hUW : U₁ ∩ W = U₂ ∩ W)

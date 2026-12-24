@@ -221,7 +221,8 @@ theorem exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow (hΩ : Bornology.IsBou
       rw [← ENNReal.rpow_mul, mul_inv_cancel₀ (by linarith), ENNReal.rpow_one]
     simp_rw [e]
     refine (lintegral_enorm_sub_rpow_mul_le hg' hQ₂ hKb).trans_eq ?_
-    rw [hBdef, eLpNorm_eq_lintegral_rpow_enorm_toReal hq₂0 hq₂, ← ENNReal.rpow_mul,
+    rw [hBdef, eLpNorm_eq_lintegral_rpow_eNorm_toReal hq₂0 hq₂ hg'.aestronglyMeasurable,
+      ← ENNReal.rpow_mul,
       one_div_mul_cancel (by linarith : Q₂ ≠ 0), ENNReal.rpow_one]
   have hmain : fracDiffENorm μ Ω q σ g' ^ Q ≤ (A ^ P) ^ l * (2 ^ Q₂ * K * B ^ Q₂) ^ (1 - l) := by
     rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hqt]

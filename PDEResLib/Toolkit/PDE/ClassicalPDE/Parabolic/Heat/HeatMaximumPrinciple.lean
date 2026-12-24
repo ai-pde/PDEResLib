@@ -12,7 +12,7 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Library.HeatCauchyProbl
 
 
 open MeasureTheory Filter InnerProductSpace Measure Set
-open scoped Topology ENNReal Interval Laplacian
+open scoped Topology ENNReal Interval Laplacian Pointwise
 
 namespace Heat
 
@@ -291,8 +291,8 @@ lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ 
     h_smooth.fderivWithin h_unique_T (by norm_num)
   have h_u1_C1 : ContDiffOn ℝ 1 u_1 (Ω_T n l T) :=
     (CompL1.contDiff.contDiffOn.comp h_fderiv_u_C1 (Set.mapsTo_univ _ _)).congr h_u1_eq
-  let CompL1_u1 := (ContinuousLinearMap.compL ℝ (E n) (E n × ℝ) (E n →L[ℝ] ℝ)).flip
-      (ContinuousLinearMap.inl ℝ (E n) ℝ)
+  let CompL1_u1 : (E n × ℝ →L[ℝ] E n →L[ℝ] ℝ) →L[ℝ] (E n →L[ℝ] E n →L[ℝ] ℝ) :=
+    ContinuousLinearMap.precomp (E n →L[ℝ] ℝ) (ContinuousLinearMap.inl ℝ (E n) ℝ)
   have h_partial_u1_eq : Set.EqOn (fun p ↦ fderivWithin ℝ (fun x' ↦ u_1 (x', p.2))
       (Ω_spatial n l) p.1)
       (fun p ↦ CompL1_u1 (fderivWithin ℝ u_1 (Ω_T n l T) p)) (Ω_T n l T) := by
@@ -574,22 +574,21 @@ lemma heat_equation_no_top_edge_max
         (h_smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn h_map).contDiffAt h_nhds
     have hc_v : ContDiffAt ℝ 2 (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ :=
         hc_u.add (contDiffAt_const.mul (ContDiffAt.norm_sq ℝ contDiffAt_id))
-    have h_max_x : IsLocalMax (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ :=
-      (show IsMaxOn (fun x ↦ u x T + ε * ‖x‖ ^ 2) (Ω_spatial_int n l) x₀ from fun x hx ↦
-          hmax (Set.mk_mem_prod (mem_Omega_spatial_of_int n hx)
-          (Set.right_mem_Icc.mpr hT.le))).isLocalMax h_nhds
-    exact PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax hc_v h_max_x
+    have h_max_x : IsMaxOn (fun x ↦ u x T + ε * ‖x‖ ^ 2) (Ω_spatial_int n l) x₀ := by
+      have h := hmax.comp_of_mapsTo h_map (b := x₀) rfl
+      simpa only [Function.comp_def] using h
+    exact PDEResLib.Laplace.laplacian_nonpos_of_isLocalMax hc_v (h_max_x.isLocalMax h_nhds)
   have h_vt_ge : 0 ≤ derivWithin (fun t ↦ u x₀ t + ε * ‖x₀‖ ^ 2) (Iic T) T := by
     erw [derivWithin_congr_set' T (eventually_of_mem (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT))
-        fun y hy ↦ propext (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h)
-        (fun (h : y ∈ Icc 0 T) ↦ h.2)))]
+        fun y hy ↦ Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h)
+        (fun (h : y ∈ Icc 0 T) ↦ h.2))]
+    have h_map_t : Set.MapsTo (fun t ↦ (x₀, t)) (Icc 0 T) (Ω_T n l T) := fun t ht ↦
+      Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht
     apply deriv_nonneg_of_isLocalMaxOn_Icc_right_S hT
-    · have h_map_t : Set.MapsTo (fun t ↦ (x₀, t)) (Icc 0 T) (Ω_T n l T) := fun t ht ↦
-        Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht
-      exact ((h_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le
+    · exact ((h_smooth.comp (contDiff_const.prodMk contDiff_id).contDiffOn h_map_t).of_le
           (by norm_num)).add contDiffOn_const
-    · exact eventually_of_mem self_mem_nhdsWithin fun t ht ↦
-        hmax (Set.mk_mem_prod (mem_Omega_spatial_of_int n hx0_int) ht)
+    · have h := (hmax.comp_of_mapsTo h_map_t (b := T) rfl).isLocalMaxOn
+      simpa only [Function.comp_def] using h
   have hpde_eq := pde_boundary_val (ε := ε) n hT hl hx0_int h_smooth h_pde
   change derivWithin (fun t ↦ u x₀ t + ε * ‖x₀‖ ^ 2) (Iic T) T
     - α * Δ (fun x ↦ u x T + ε * ‖x‖ ^ 2) x₀ = -2 * (n : ℝ) * α * ε at hpde_eq
@@ -966,9 +965,9 @@ lemma parabolic_no_top_edge_max
   -- time slice: one-sided derivative from below is nonnegative at the max
   have h_vt_ge : 0 ≤ derivWithin (fun t ↦ v x₀ t) (Set.Iic T) T := by
     erw [derivWithin_congr_set' T (eventually_of_mem
-      (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT2)) fun y hy ↦ propext
-      (Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h)
-        (fun (h : y ∈ Icc (T / 2) T) ↦ h.2)))]
+      (mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT2)) fun y hy ↦
+        Iff.intro (fun (h : y ∈ Iic T) ↦ And.intro (le_of_lt hy) h)
+          (fun (h : y ∈ Icc (T / 2) T) ↦ h.2))]
     apply deriv_nonneg_of_isLocalMaxOn_Icc_right_general hT2
     · have h_map_t : Set.MapsTo (fun t ↦ ((x₀ : E n), t)) (Set.Icc (T / 2) T)
           (Ω ×ˢ Set.Ioc 0 T) := h_top_mem

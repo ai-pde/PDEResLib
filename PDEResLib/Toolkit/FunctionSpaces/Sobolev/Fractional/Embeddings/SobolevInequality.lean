@@ -172,11 +172,15 @@ variable {α : Type*} [MeasurableSpace α] {ν : Measure α}
 /-- Markov: `λ^P ν{|u| > λ} ≤ ∫ |u|^P`. -/
 private theorem rpow_mul_meas_lt_le {P : ℝ} (hP : 0 ≤ P) {u : α → ℝ} (hu : Measurable u)
     (l : ℝ) : ENNReal.ofReal l ^ P * ν {x | l < |u x|} ≤ ∫⁻ x, ‖u x‖ₑ ^ P ∂ν := by
-  refine le_trans (mul_le_mul_right (measure_mono fun x (hx : l < |u x|) => ?_) _)
-    (mul_meas_ge_le_lintegral₀ (hu.enorm.pow_const P).aemeasurable (ENNReal.ofReal l ^ P))
-  change _ ≤ ‖u x‖ₑ ^ P
-  rw [Real.enorm_eq_ofReal_abs]
-  exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (le_of_lt hx)) hP
+  have hsub : {x | l < |u x|} ⊆ {x | ENNReal.ofReal l ^ P ≤ ‖u x‖ₑ ^ P} := by
+    intro x (hx : l < |u x|)
+    change _ ≤ ‖u x‖ₑ ^ P
+    rw [Real.enorm_eq_ofReal_abs]
+    exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hx.le) hP
+  calc ENNReal.ofReal l ^ P * ν {x | l < |u x|}
+      ≤ ENNReal.ofReal l ^ P * ν {x | ENNReal.ofReal l ^ P ≤ ‖u x‖ₑ ^ P} := by
+        gcongr
+    _ ≤ _ := mul_meas_ge_le_lintegral₀ (hu.enorm.pow_const P).aemeasurable (ENNReal.ofReal l ^ P)
 
 /-- **Layer cake** over the dyadic levels `τ 2ᵏ`, on any measure space:
 `∫ |u|^Q ≤ τ^{Q−P} ∫ |u|^P + ∑ₖ (τ 2^{k+1})^Q ν{|u| > τ 2ᵏ}`, `0 ≤ P ≤ Q`. -/
@@ -604,22 +608,23 @@ theorem eLpNorm_le_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p) (hs : 0 < s
   have hq0 : q ≠ 0 :=
     ENNReal.coe_ne_zero.2 (fracSobolevConjugate_pos (by positivity) hs.le hsp).ne'
   -- a measurable real representative: `v = ‖u‖`
-  set v : E → ℝ := fun x => ‖hu.1.mk u x‖ with hv
-  have hvm : Measurable v := hu.1.stronglyMeasurable_mk.norm.measurable
+  set v : E → ℝ := fun x => ‖hu.aestronglyMeasurable.mk u x‖ with hv
+  have hvm : Measurable v := hu.aestronglyMeasurable.stronglyMeasurable_mk.norm.measurable
   have hnorm : eLpNorm u q μ = eLpNorm v q μ := by
-    rw [eLpNorm_congr_ae hu.1.ae_eq_mk]; exact (eLpNorm_norm _).symm
+    rw [eLpNorm_congr_ae hu.aestronglyMeasurable.ae_eq_mk]; exact (eLpNorm_norm _ hu.aestronglyMeasurable.stronglyMeasurable_mk.aestronglyMeasurable).symm
   have hsemi : fracDiffENorm μ univ p s v ≤ fracDiffENorm μ univ p s u := by
-    rw [fracDiffENorm_congr_ae (g := hu.1.mk u)
-      (by rw [Measure.restrict_univ]; exact hu.1.ae_eq_mk)]
+    rw [fracDiffENorm_congr_ae (g := hu.aestronglyMeasurable.mk u)
+      (by rw [Measure.restrict_univ]; exact hu.aestronglyMeasurable.ae_eq_mk)]
     simpa using fracDiffENorm_le_mul_of_norm_sub_le (μ := μ) (Ω := univ) (p := p) (s := s)
-      (C := 1) (f := v) (g := hu.1.mk u) fun x y => by
+      (C := 1) (f := v) (g := hu.aestronglyMeasurable.mk u) fun x y => by
         simpa only [hv, NNReal.coe_one, one_mul, Real.norm_eq_abs] using abs_norm_sub_norm_le _ _
   have hA : ∫⁻ x, ‖v x‖ₑ ^ P ∂μ ≠ ⊤ := by
-    have hvL : MemLp v p μ := (hu.ae_eq hu.1.ae_eq_mk).norm
+    have hvL : MemLp v p μ := (hu.ae_eq hu.aestronglyMeasurable.ae_eq_mk).norm
     simpa only [ENNReal.coe_toReal] using
-      (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 ENNReal.coe_ne_top hvL.2).ne
+      (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 ENNReal.coe_ne_top hvL.eLpNorm_lt_top).ne
   have hmain := lintegral_rpow_le_fracDiffENorm hp hs hsp hvm hA hQdef
-  rw [hnorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 ENNReal.coe_ne_top, hQ,
+  rw [hnorm, eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 ENNReal.coe_ne_top
+    hvm.aestronglyMeasurable, hQ,
     coe_fracSobolevConst]
   calc (∫⁻ x, ‖v x‖ₑ ^ Q ∂μ) ^ (1 / Q)
       ≤ (2 ^ Q * (2 * dyadicConst μ s P * fracDiffENorm μ univ p s v ^ P) ^ (Q / P)) ^ (1 / Q) :=

@@ -141,6 +141,11 @@ theorem lintegral_perturbationInputDifference_sq_le (K : CollisionKernel d)
     unfold B b
     simp only [Prod.fst_swap, Prod.snd_swap, mul_pow, collisionPair]
 
+private theorem sq_sub_mul_le (a a' b b' : ℝ) :
+    (a * b - a' * b') ^ 2 ≤ 2 * (b' ^ 2 * (a' - a) ^ 2 + a ^ 2 * (b' - b) ^ 2) := by
+  have h := sq_nonneg (b' * (a - a') - a * (b - b'))
+  nlinarith only [h]
+
 /-- The squared difference of the weighted test is bounded by twice the
 non-isotropic energy. This step needs no angular size bound. -/
 theorem lintegral_perturbationTest_sub_sq_le (K : CollisionKernel d)
@@ -174,18 +179,11 @@ theorem lintegral_perturbationTest_sub_sq_le (K : CollisionKernel d)
     rw [← ENNReal.ofReal_add hA₀ hB₀, ← ENNReal.ofReal_ofNat (n := 2),
       ← ENNReal.ofReal_mul (by norm_num : 0 ≤ (2 : ℝ))]
     apply ENNReal.ofReal_le_ofReal
-    let a := q p.2.2 * (h p.1.1 - h p.2.1)
-    let b := h p.1.1 * (q p.1.2 - q p.2.2)
-    have hab : perturbationTest h p.1 - perturbationTest h p.2 = a + b := by
-      unfold perturbationTest a b
-      ring
-    have ha : a ^ 2 = A p := by
-      unfold a A
-      rw [mul_pow, Real.sq_sqrt (stdMaxwellian_pos _).le]
-      ring
-    have hb' : b ^ 2 = B p := by unfold b B; ring
-    rw [hab, ← ha, ← hb']
-    nlinarith [sq_nonneg (a - b)]
+    have hs := sq_sub_mul_le (h p.1.1) (h p.2.1) (q p.1.2) (q p.2.2)
+    have hqs : (q p.2.2) ^ 2 = μ p.2.2 := Real.sq_sqrt (stdMaxwellian_pos _).le
+    rw [hqs] at hs
+    rw [mul_comm (h p.1.1), mul_comm (h p.2.1)] at hs
+    simpa only [A, B, perturbationTest] using hs
   refine (lintegral_mono fun x => he (collisionPair x)).trans_eq ?_
   have hmA : Measurable fun x : Z => ENNReal.ofReal (A (collisionPair x)) :=
     hkA.comp continuous_collisionPair.measurable
@@ -194,15 +192,15 @@ theorem lintegral_perturbationTest_sub_sq_le (K : CollisionKernel d)
   have hm : Measurable fun x : Z =>
       ENNReal.ofReal (A (collisionPair x)) + ENNReal.ofReal (B (collisionPair x)) := hmA.add hmB
   rw [lintegral_const_mul _ hm, lintegral_add_left hmA, hsA, hsB]
-  congr 1
+  refine congrArg (fun x : ℝ≥0∞ => 2 * x) ?_
   unfold nonIsotropicEnergy
-  congr 1
-  apply lintegral_congr
-  intro x
-  unfold A collisionPair
-  simp only [Prod.fst_swap, Prod.snd_swap]
-  congr 1
-  ring
+  refine congrArg (fun x : ℝ≥0∞ =>
+    x + ∫⁻ y : Z, ENNReal.ofReal (B ((collisionPair y).1.swap, (collisionPair y).2.swap))
+      ∂K.collisionMeasure) ?_
+  exact lintegral_congr fun x => congrArg ENNReal.ofReal (by
+    unfold A collisionPair
+    simp only [Prod.fst_swap, Prod.snd_swap]
+    ring)
 
 /-- Pre/post exchange symmetrizes the integrable gain-minus-loss pairing. -/
 theorem symmetricPerturbationPairing_eq_integral (K : CollisionKernel d)
