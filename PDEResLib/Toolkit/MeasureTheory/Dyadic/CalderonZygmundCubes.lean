@@ -2,7 +2,7 @@ import PDEResLib.Toolkit.MeasureTheory.Dyadic.DyadicCubes
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Covering.Differentiation
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Data.Int.LeastGreatest
+import Mathlib.Order.Int.LeastGreatest
 import Mathlib.Data.Int.Log
 import PDEResLib.Toolkit.DeclarationCompatibility
 import PDEResLib.Toolkit.MeasureTheory.DyadicCubes.Library.DyadicCubes
@@ -114,7 +114,7 @@ theorem tsum_volume_czCubes_le (hl : 0 < l) :
     ∑' Q : czCubes f l, volume (Q : DyadicCube n).set ≤ (∫⁻ x, ‖f x‖ₑ) / ENNReal.ofReal l := by
   calc ∑' Q : czCubes f l, volume (Q : DyadicCube n).set
       ≤ ∑' Q : czCubes f l, (∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l :=
-        ENNReal.tsum_le_tsum fun Q => volume_le_of_mem_czCubes hl Q.2
+        tsum_le_tsum fun Q => volume_le_of_mem_czCubes hl Q.2
     _ = (∑' Q : czCubes f l, ∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ) / ENNReal.ofReal l := by
         simp only [div_eq_mul_inv]; exact ENNReal.tsum_mul_right
     _ = (∫⁻ x in czSet f l, ‖f x‖ₑ) / ENNReal.ofReal l := by rw [lintegral_czSet]

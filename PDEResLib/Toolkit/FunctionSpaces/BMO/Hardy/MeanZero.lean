@@ -102,7 +102,7 @@ theorem meanOsc_eq_ofReal {f : EuclideanSpace ℝ (Fin n) → ℝ} {c : Euclidea
       ((∫ x in cube c r, |f x - ⨍ y in cube c r, f y|) / volume.real (cube c r)) := by
   have hI : Integrable (fun x => f x - ⨍ y in cube c r, f y) (volume.restrict (cube c r)) :=
     hf.sub (integrableOn_const (volume_cube_lt_top c hr.le).ne)
-  rw [meanOsc, setLAverage_eq, ← ofReal_integral_norm_eq_lintegral_enorm hI,
+  rw [meanOsc, setLAverage_eq, ← ofReal_integral_norm_eq_lintegral_eNorm hI,
     ENNReal.ofReal_div_of_pos (volume_real_cube_pos c hr), measureReal_def,
     ENNReal.ofReal_toReal (volume_cube_lt_top c hr.le).ne]
   simp only [Real.norm_eq_abs]

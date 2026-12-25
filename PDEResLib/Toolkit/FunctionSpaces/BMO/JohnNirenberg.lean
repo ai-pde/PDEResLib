@@ -93,7 +93,7 @@ def center (D : DyadicCube n) : EuclideanSpace ℝ (Fin n) :=
 theorem preimage_aff_cube (hr : 0 < r) (D : DyadicCube n) :
     aff c r ⁻¹' cube (aff c r (center D)) (r * 2 ^ D.j) = D.openSet := by
   ext y
-  simp only [mem_preimage, cube, mem_setOf_eq, DyadicCube.mem_openSet_iff, aff_apply, center]
+  simp only [mem_preimage, cube, mem_ofPred_eq, DyadicCube.mem_openSet_iff, aff_apply, center]
   refine forall_congr' fun i => ?_
   have hj := DyadicCube.two_zpow_pos D.j
   rw [show 2 * r * y i + (c i - r) - (2 * r * (((D.m i : ℝ) + 1 / 2) * 2 ^ D.j) + (c i - r)) =
@@ -152,7 +152,7 @@ theorem enorm_setAverage_sub_le {s : Set (EuclideanSpace ℝ (Fin n))} (h0 : vol
   calc ‖(∫ x, f x ∂(volume s)⁻¹ • volume.restrict s) - a‖ₑ
       = ‖∫ x, (f x - a) ∂(volume s)⁻¹ • volume.restrict s‖ₑ := by
         rw [integral_sub hfi (integrable_const a), integral_const]; simp
-    _ ≤ _ := enorm_integral_le_lintegral_enorm _
+    _ ≤ _ := eNorm_integral_le_lintegral_eNorm _
 
 /-! ### One Calderón–Zygmund step inside a cube -/
 
@@ -203,7 +203,7 @@ theorem exists_czCubes (hr : 0 < r) {M : ℝ} (hM : 0 < M) {f : EuclideanSpace �
     refine ⟨Complex.continuous_ofReal.comp_aestronglyMeasurable (aestronglyMeasurable_comp_aff hr
       ((aestronglyMeasurable_indicator_iff hQm).2
         (hf.aestronglyMeasurable.sub aestronglyMeasurable_const).norm)), ?_⟩
-    rw [hasFiniteIntegral_iff_enorm, hgint_eq]
+    rw [hasFiniteIntegral_iff_eNorm, hgint_eq]
     exact hosc.trans_lt ENNReal.ofReal_lt_top
   -- the integral of `|g|` over a dyadic cube whose image lies in `Q`
   have hD_int : ∀ D : DyadicCube n, cube (T (center D)) (r * 2 ^ D.j) ⊆ cube c r →
@@ -347,7 +347,7 @@ theorem volume_le_inv_two_pow (f : EuclideanSpace ℝ (Fin n) → F) {M : ℝ} (
           · linarith [hx hxQ (not_exists.1 h)]
       _ ≤ ∑' i, volume {x | x ∈ cube (c' i) (r' i) ∧
             k * A ≤ ‖f x - ⨍ y in cube (c' i) (r' i), f y‖} := measure_iUnion_le _
-      _ ≤ ∑' i, 2⁻¹ ^ k * volume (cube (c' i) (r' i)) := ENNReal.tsum_le_tsum fun i =>
+      _ ≤ ∑' i, 2⁻¹ ^ k * volume (cube (c' i) (r' i)) := tsum_le_tsum fun i =>
           ih _ _ (hr' i) (hf.mono_set (hsub i)) ((seminormOn_mono (hsub i)).trans hfM)
       _ = 2⁻¹ ^ k * ∑' i, volume (cube (c' i) (r' i)) := ENNReal.tsum_mul_left
       _ ≤ 2⁻¹ ^ k * (2⁻¹ * volume (cube c r)) := by gcongr
@@ -423,7 +423,7 @@ theorem laverage_exp_le (n : ℕ) :
       ∑' k : ℕ, (Ici ((k : ℝ) * A)).indicator (fun _ => ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) := by
     intro x
     have ht : 0 ≤ s x / A := div_nonneg (norm_nonneg _) hA.le
-    refine le_trans ?_ (ENNReal.le_tsum ⌊s x / A⌋₊)
+    refine le_trans ?_ (le_tsum _ ⌊s x / A⌋₊)
     rw [indicator_of_mem (show s x ∈ Ici ((⌊s x / A⌋₊ : ℝ) * A) from
       (le_div_iff₀ hA).1 (Nat.floor_le ht))]
     refine ENNReal.ofReal_le_ofReal ?_
@@ -467,7 +467,7 @@ theorem laverage_exp_le (n : ℕ) :
     _ = ∑' k : ℕ, ∫⁻ x in Q, (Ici ((k : ℝ) * A)).indicator
           (fun _ => ENNReal.ofReal ((3 / 2) ^ (k + 1))) (s x) :=
         lintegral_tsum fun k => (measurable_const.indicator measurableSet_Ici).comp_aemeasurable hs
-    _ ≤ ∑' k : ℕ, ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * volume Q := ENNReal.tsum_le_tsum hterm
+    _ ≤ ∑' k : ℕ, ENNReal.ofReal (3 / 2 * (3 / 4) ^ k) * volume Q := tsum_le_tsum hterm
     _ = ENNReal.ofReal 6 * volume Q := by rw [ENNReal.tsum_mul_right, hsum]
 
 /-- `x^p ≤ (1 + N!) eˣ` for `x ≥ 0`, `0 < p ≤ N`. -/

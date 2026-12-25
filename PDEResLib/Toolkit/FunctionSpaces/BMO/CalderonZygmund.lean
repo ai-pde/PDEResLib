@@ -116,13 +116,13 @@ theorem enorm_conv_sub_conv_le (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → 
       (CZKernel.integrable_conv_integrand_of_continuous hKc hKb hg c)]
     simp_rw [sub_mul]
   rw [hsub]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   calc ∫⁻ y, ‖(K (x - y) - K (c - y)) * T.indicator f y‖ₑ
       ≤ ∫⁻ y, T.indicator (fun y => ‖CZKernel.adjKernel K (y - x) -
           CZKernel.adjKernel K (y - c)‖ₑ * ENNReal.ofReal M) y := by
         refine lintegral_mono_ae (hM.mono fun y hy => ?_)
         by_cases hyT : y ∈ T
-        · rw [Set.indicator_of_mem hyT, Set.indicator_of_mem hyT, enorm_mul]
+        · rw [Set.indicator_of_mem hyT, Set.indicator_of_mem hyT, eNorm_mul]
           refine mul_le_mul' (le_of_eq ?_)
             (by rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal hy)
           simp only [CZKernel.adjKernel, neg_sub, ← map_sub, ← ofReal_norm, Complex.norm_conj]
@@ -198,7 +198,7 @@ theorem meanOsc_conv_le (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → ℂ} (h
             ≤ ∫⁻ x in cube c r, (‖conv K (t.indicator f) x‖ₑ + ENNReal.ofReal (H * M)) :=
               setLIntegral_mono' (isOpen_cube c r).measurableSet fun x hx => by
                 rw [hsplit, Pi.add_apply, add_sub_assoc]
-                exact (enorm_add_le _ _).trans (by gcongr; exact hfar x hx)
+                exact (eNorm_add_le _ _).trans (by gcongr; exact hfar x hx)
           _ = (∫⁻ x in cube c r, ‖conv K (t.indicator f) x‖ₑ) +
                 ENNReal.ofReal (H * M) * ENNReal.ofReal V := by
               rw [lintegral_add_right _ measurable_const, setLIntegral_const, hvol]

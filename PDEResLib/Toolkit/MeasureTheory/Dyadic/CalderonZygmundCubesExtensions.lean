@@ -2,7 +2,7 @@ import PDEResLib.Toolkit.MeasureTheory.Dyadic.DyadicCubes
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Covering.Differentiation
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Data.Int.LeastGreatest
+import Mathlib.Order.Int.LeastGreatest
 import Mathlib.Data.Int.Log
 import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundCubes
 

@@ -47,7 +47,7 @@ variable {h : EuclideanSpace ℝ (Fin n) → ℝ} {l : ℝ}
 
 theorem enorm_cplx (h : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     ‖cplx h x‖ₑ = ‖h x‖ₑ := by
-  simp [cplx, enorm_eq_nnnorm]
+  simp [cplx, eNorm_eq_nnNorm]
 
 theorem integrable_cplx (hh : Integrable h) : Integrable (cplx h) := hh.ofReal
 
@@ -80,7 +80,7 @@ theorem setIntegral_czGood (hh : Integrable h) {E : Set (EuclideanSpace ℝ (Fin
       · exact setIntegral_eq_zero_of_forall_eq_zero fun x hx =>
           badPart_of_notMem fun hxQ => hQE.notMem_of_mem_left hxQ hx
     · refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hc.hasFiniteIntegral.ne)
-        ((ENNReal.tsum_le_tsum fun Q => setLIntegral_le_lintegral _ _).trans
+        ((tsum_le_tsum fun Q => setLIntegral_le_lintegral _ _).trans
           tsum_lintegral_enorm_badPart_le)
   have hg : ∫ x in E, goodPart (cplx h) l x = ∫ x in E, cplx h x := by
     rw [integral_sub hc.integrableOn (integrable_goodPart hc).integrableOn, sub_eq_zero] at hb
@@ -144,7 +144,7 @@ theorem czCube_subset_cube {k : ℤ} (hh : Integrable h)
     obtain ⟨z, hzQ, hz⟩ : ∃ z ∈ Q.set, h z ≠ 0 := by
       by_contra! h0
       rw [setLIntegral_congr_fun Q.measurableSet_set (g := fun _ => 0) fun x hx => by
-        simp only [h0 x hx, enorm_zero], lintegral_zero] at hQ1
+        simp only [h0 x hx, eNorm_zero], lintegral_zero] at hQ1
       exact not_lt_zero hQ1
     have hzR := hsupp hz
     have hside : (2 : ℝ) ^ Q.j ≤ 2 ^ k := zpow_le_zpow_right₀ one_le_two hj
@@ -164,7 +164,7 @@ theorem czCube_subset_cube {k : ℤ} (hh : Integrable h)
       have : 0 ≤ ∫ x, |h x| := integral_nonneg fun x => abs_nonneg (h x)
       linarith
     refine hQ1.not_ge ((setLIntegral_le_lintegral _ _).trans ?_)
-    rw [← ofReal_integral_norm_eq_lintegral_enorm hh, DyadicCube.volume_set,
+    rw [← ofReal_integral_norm_eq_lintegral_eNorm hh, DyadicCube.volume_set,
       ← ENNReal.ofReal_pow (DyadicCube.two_zpow_pos Q.j).le, ← ENNReal.ofReal_mul hl]
     refine ENNReal.ofReal_le_ofReal (hI.trans' ?_ |>.trans ?_)
     · simp only [Real.norm_eq_abs, le_refl]
@@ -180,7 +180,7 @@ theorem volume_real_le_of_mem_czCubes (hh : Integrable h) (hh2 : Integrable fun 
   have hQ1 := hQ.1
   simp_rw [enorm_cplx] at hQ1
   have hQf : volume Q.set ≠ ⊤ := Q.volume_set_ne_top
-  rw [← ofReal_integral_norm_eq_lintegral_enorm hh.integrableOn, ← ofReal_measureReal hQf,
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm hh.integrableOn, ← ofReal_measureReal hQf,
     ← ENNReal.ofReal_mul hl.le, ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)] at hQ1
   have hc : IntegrableOn (fun _ => l / 2) Q.set := integrableOn_const hQf
   have hamgm : ∫ x in Q.set, ‖h x‖ ≤ ∫ x in Q.set, (l / 2 + (2 * l)⁻¹ * h x ^ 2) := by
@@ -333,7 +333,7 @@ theorem AtomicGauge.le_sqrt_integral_sq {P : (EuclideanSpace ℝ (Fin n) → ℝ
     refine hQ1.not_ge ?_
     calc ∫⁻ x in Q.set, ‖h x‖ₑ ≤ ∫⁻ _ in Q.set, ENNReal.ofReal M :=
           lintegral_mono_ae ((ae_restrict_of_ae hM).mono fun x hx => by
-            rw [Real.enorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hx)
+            rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal hx)
       _ ≤ ENNReal.ofReal (lv K) * volume Q.set := by
           rw [setLIntegral_const]; gcongr
   have htel : G 0 + ∑ j ∈ Finset.range K, (G (j + 1) - G j) = h := by

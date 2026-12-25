@@ -59,11 +59,11 @@ def badPart (f : EuclideanSpace ℝ (Fin n) → ℂ) (_l : ℝ) (Q : DyadicCube 
 theorem goodPart_of_mem {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) {x : EuclideanSpace ℝ (Fin n)}
     (hx : x ∈ Q.set) : goodPart f l x = ⨍ y in Q.set, f y := by
   have hx' : x ∈ czSet f l := set_subset_czSet hQ hx
-  rw [goodPart, dif_pos hx', czCubeOf_eq hx' hQ hx]
+  rw [goodPart, dite_eq_left hx', czCubeOf_eq hx' hQ hx]
 
 theorem goodPart_of_notMem {x : EuclideanSpace ℝ (Fin n)} (hx : x ∉ czSet f l) :
     goodPart f l x = f x := by
-  rw [goodPart, dif_neg hx]
+  rw [goodPart, dite_eq_right hx]
 
 theorem badPart_of_mem {Q : DyadicCube n} {x : EuclideanSpace ℝ (Fin n)} (hx : x ∈ Q.set) :
     badPart f l Q x = f x - ⨍ y in Q.set, f y := Set.indicator_of_mem hx _
@@ -81,7 +81,7 @@ theorem sub_goodPart_eq_tsum_badPart (x : EuclideanSpace ℝ (Fin n)) :
       intro Q hQ
       refine badPart_of_notMem fun hxQ => hQ (Subtype.ext ?_)
       exact (czCubeOf_eq hx Q.2 hxQ).symm
-    rw [tsum_eq_single _ h0, goodPart, dif_pos hx]
+    rw [tsum_eq_single _ h0, goodPart, dite_eq_left hx]
     exact (badPart_of_mem (mem_czCubeOf hx)).symm
   · have h0 : ∀ Q : czCubes f l, badPart f l (Q : DyadicCube n) x = 0 := fun Q =>
       badPart_of_notMem fun hxQ => hx (set_subset_czSet Q.2 hxQ)
@@ -92,13 +92,13 @@ theorem sub_goodPart_eq_tsum_badPart (x : EuclideanSpace ℝ (Fin n)) :
 /-- `‖⨍_Q f‖ ≤ (∫_Q ‖f‖) / |Q|` (in `ℝ≥0∞`). -/
 theorem enorm_setAverage_le_div (Q : DyadicCube n) :
     ‖⨍ y in Q.set, f y‖ₑ ≤ (∫⁻ y in Q.set, ‖f y‖ₑ) / volume Q.set := by
-  rw [setAverage_eq, enorm_eq_nnnorm, nnnorm_smul, ENNReal.coe_mul, ← enorm_eq_nnnorm,
-    ← enorm_eq_nnnorm, Real.enorm_eq_ofReal_abs, measureReal_def,
+  rw [setAverage_eq, eNorm_eq_nnNorm, nnNorm_smul, ENNReal.coe_mul, ← eNorm_eq_nnNorm,
+    ← eNorm_eq_nnNorm, Real.eNorm_eq_ofReal_abs, measureReal_def,
     abs_of_pos (inv_pos.mpr (ENNReal.toReal_pos Q.volume_set_pos.ne' Q.volume_set_ne_top)),
     ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos Q.volume_set_pos.ne' Q.volume_set_ne_top),
     ENNReal.ofReal_toReal Q.volume_set_ne_top, div_eq_mul_inv, mul_comm]
   gcongr
-  exact enorm_integral_le_lintegral_enorm _
+  exact eNorm_integral_le_lintegral_eNorm _
 
 /-- `|Q| ‖⨍_Q f‖ ≤ ∫_Q ‖f‖`. -/
 theorem volume_mul_enorm_setAverage_le (Q : DyadicCube n) :
@@ -137,7 +137,7 @@ theorem lintegral_enorm_goodPart_le : ∫⁻ x, ‖goodPart f l x‖ₑ ≤ ∫�
     ← lintegral_add_compl (fun x => ‖f x‖ₑ) (measurableSet_czSet (f := f) (l := l))]
   refine add_le_add ?_ ?_
   · rw [lintegral_czSet, lintegral_czSet]
-    refine ENNReal.tsum_le_tsum fun Q => ?_
+    refine tsum_le_tsum fun Q => ?_
     calc ∫⁻ x in (Q : DyadicCube n).set, ‖goodPart f l x‖ₑ
         = ∫⁻ _ in (Q : DyadicCube n).set, ‖⨍ y in (Q : DyadicCube n).set, f y‖ₑ :=
           setLIntegral_congr_fun Q.1.measurableSet_set fun x hx => by rw [goodPart_of_mem Q.2 hx]
@@ -157,9 +157,9 @@ theorem goodPart_eq_indicator_add : goodPart f l = (czSet f l)ᶜ.indicator f + 
   funext x
   by_cases hx : x ∈ czSet f l
   · rw [Pi.add_apply, Set.indicator_of_notMem (by simpa using hx), zero_add, goodPart, goodPartOn,
-      dif_pos hx, dif_pos hx]
-  · rw [Pi.add_apply, Set.indicator_of_mem (by simpa using hx), goodPart, goodPartOn, dif_neg hx,
-      dif_neg hx, add_zero]
+      dite_eq_left hx, dite_eq_left hx]
+  · rw [Pi.add_apply, Set.indicator_of_mem (by simpa using hx), goodPart, goodPartOn,
+      dite_eq_right hx, dite_eq_right hx, add_zero]
 
 /-- `goodPartOn` is measurable: it is constant on each Calderón–Zygmund cube and vanishes off `Ω`. -/
 theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
@@ -169,16 +169,16 @@ theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
         ((czSet f l)ᶜ ∩ {_x | (0 : ℂ) ∈ s}) := by
     ext x
     simp only [Set.mem_preimage, Set.mem_union, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_compl_iff,
-      Set.mem_setOf_eq, exists_prop]
+      Set.mem_ofPred_eq, exists_prop]
     by_cases hx : x ∈ czSet f l
-    · rw [goodPartOn, dif_pos hx]
+    · rw [goodPartOn, dite_eq_left hx]
       constructor
       · intro h
         exact Or.inl ⟨czCubeOf hx, ⟨czCubeOf_mem hx, h⟩, mem_czCubeOf hx⟩
       · rintro (⟨Q, ⟨hQ, hs⟩, hxQ⟩ | ⟨hx', -⟩)
         · rwa [czCubeOf_eq hx hQ hxQ]
         · exact absurd hx hx'
-    · rw [goodPartOn, dif_neg hx]
+    · rw [goodPartOn, dite_eq_right hx]
       constructor
       · intro h; exact Or.inr ⟨hx, h⟩
       · rintro (⟨Q, ⟨hQ, -⟩, hxQ⟩ | ⟨-, h⟩)
@@ -188,8 +188,8 @@ theorem measurable_goodPartOn : Measurable (goodPartOn f l) := by
   refine (MeasurableSet.biUnion (Set.to_countable _) fun Q _ => Q.measurableSet_set).union
     (measurableSet_czSet.compl.inter ?_)
   by_cases h0 : (0 : ℂ) ∈ s
-  · simp only [h0, Set.setOf_true]; exact MeasurableSet.univ
-  · simp only [h0, Set.setOf_false]; exact MeasurableSet.empty
+  · simp only [h0, Set.ofPred_true]; exact MeasurableSet.univ
+  · simp only [h0, Set.ofPred_false]; exact MeasurableSet.empty
 
 theorem aestronglyMeasurable_goodPart (hf : Integrable f) :
     AEStronglyMeasurable (goodPart f l) volume := by
@@ -200,8 +200,8 @@ theorem aestronglyMeasurable_goodPart (hf : Integrable f) :
 /-- **The good part is integrable.** -/
 theorem integrable_goodPart (hf : Integrable f) : Integrable (goodPart f l) :=
   ⟨aestronglyMeasurable_goodPart hf,
-    hasFiniteIntegral_iff_enorm.mpr (lintegral_enorm_goodPart_le.trans_lt
-      (hasFiniteIntegral_iff_enorm.mp hf.hasFiniteIntegral))⟩
+    hasFiniteIntegral_iff_eNorm.mpr (lintegral_enorm_goodPart_le.trans_lt
+      (hasFiniteIntegral_iff_eNorm.mp hf.hasFiniteIntegral))⟩
 
 /-! ### Properties of the bad parts -/
 
@@ -223,10 +223,10 @@ theorem integral_badPart (Q : DyadicCube n) : ∫ x, badPart f l Q x = 0 := by
 theorem lintegral_enorm_badPart_le (Q : DyadicCube n) :
     ∫⁻ x, ‖badPart f l Q x‖ₑ ≤ 2 * ∫⁻ x in Q.set, ‖f x‖ₑ := by
   rw [badPart]
-  simp_rw [enorm_indicator_eq_indicator_enorm]
+  simp_rw [eNorm_indicator_eq_indicator_eNorm]
   rw [lintegral_indicator Q.measurableSet_set]
   calc ∫⁻ x in Q.set, ‖f x - ⨍ y in Q.set, f y‖ₑ
-      ≤ ∫⁻ x in Q.set, (‖f x‖ₑ + ‖⨍ y in Q.set, f y‖ₑ) := lintegral_mono fun x => enorm_sub_le
+      ≤ ∫⁻ x in Q.set, (‖f x‖ₑ + ‖⨍ y in Q.set, f y‖ₑ) := lintegral_mono fun x => eNorm_sub_le
     _ = (∫⁻ x in Q.set, ‖f x‖ₑ) + ‖⨍ y in Q.set, f y‖ₑ * volume Q.set := by
         rw [lintegral_add_right _ measurable_const, setLIntegral_const]
     _ ≤ (∫⁻ x in Q.set, ‖f x‖ₑ) + ∫⁻ x in Q.set, ‖f x‖ₑ := by
@@ -239,7 +239,7 @@ theorem tsum_lintegral_enorm_badPart_le :
     ∑' Q : czCubes f l, ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ ≤ 2 * ∫⁻ x, ‖f x‖ₑ := by
   calc ∑' Q : czCubes f l, ∫⁻ x, ‖badPart f l (Q : DyadicCube n) x‖ₑ
       ≤ ∑' Q : czCubes f l, 2 * ∫⁻ x in (Q : DyadicCube n).set, ‖f x‖ₑ :=
-        ENNReal.tsum_le_tsum fun Q => lintegral_enorm_badPart_le _
+        tsum_le_tsum fun Q => lintegral_enorm_badPart_le _
     _ = 2 * ∫⁻ x in czSet f l, ‖f x‖ₑ := by rw [ENNReal.tsum_mul_left, lintegral_czSet]
     _ ≤ 2 * ∫⁻ x, ‖f x‖ₑ := mul_le_mul_right (setLIntegral_le_lintegral _ _) _
 

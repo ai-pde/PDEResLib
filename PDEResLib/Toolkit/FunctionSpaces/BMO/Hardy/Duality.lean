@@ -89,10 +89,10 @@ theorem lintegral_enorm_le_one (ha : IsAtom a c r) : ∫⁻ x, ‖a x‖ₑ ≤ 
       ≤ ∫⁻ x, (cube c r).indicator (fun _ => ENNReal.ofReal (volume.real (cube c r))⁻¹) x := by
         refine lintegral_mono fun x => ?_
         by_cases hx : x ∈ cube c r
-        · rw [Set.indicator_of_mem hx, Real.enorm_eq_ofReal_abs]
+        · rw [Set.indicator_of_mem hx, Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal (ha.abs_le x)
         · rw [Set.indicator_of_notMem hx, Function.notMem_support.mp fun h => hx
-            (ha.support_subset h), enorm_zero]
+            (ha.support_subset h), eNorm_zero]
     _ = 1 := by
       rw [lintegral_indicator_const (measurableSet_cube c r), ← ofReal_measureReal
         (volume_cube_lt_top c ha.pos.le).ne, ← ENNReal.ofReal_mul (by positivity),
@@ -161,8 +161,8 @@ theorem norm_liftQL_apply_le {M N : Type*} [SeminormedAddCommGroup M] [NormedSpa
     _ < ‖g‖ * ‖(Submodule.Quotient.mk y : M ⧸ S)‖ + ε := by rw [mul_add]; linarith
 
 theorem norm_atomSum_le : ‖atomSum n‖ ≤ 1 :=
-  (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_one₀ lp.norm_tsumCLM_le (norm_nonneg _)
-    (lp.norm_mapCLM_le _ _ _ _))
+  (ContinuousLinearMap.opNorm_comp_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
+    lp.norm_tsumCLM_le).trans (lp.norm_mapCLM_le _ _ _ _))
 
 theorem H1.norm_toL1_le (x : H1 n) : ‖H1.toL1 x‖ ≤ ‖x‖ :=
   (norm_liftQL_apply_le _ _ x).trans (mul_le_of_le_one_left (norm_nonneg _) norm_atomSum_le)
