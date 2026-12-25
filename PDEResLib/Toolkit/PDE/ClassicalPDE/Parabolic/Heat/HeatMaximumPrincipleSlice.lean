@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrinciple
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Library.HeatCauchyProblem
 
 open MeasureTheory Filter InnerProductSpace Measure Set
 open scoped Topology ENNReal Interval Laplacian
@@ -38,8 +37,19 @@ lemma derivWithin_Iic_nonneg_of_isLocalMaxOn
     {f : ℝ → ℝ} {T : ℝ}
     (hdiff : DifferentiableWithinAt ℝ f (Iic T) T)
     (hmax : IsLocalMaxOn f (Iic T) T) :
-    0 ≤ derivWithin f (Iic T) T :=
-  _root_.Library.nonneg_derivWithin_Iic_of_isLocalMaxOn hdiff hmax
+    0 ≤ derivWithin f (Iic T) T := by
+  have hy : (-1 : ℝ) ∈ posTangentConeAt (Iic T) T := by
+    apply mem_posTangentConeAt_of_segment_subset
+    rintro _ ⟨c, d, hc, hd, hsum, rfl⟩
+    simp only [smul_eq_mul, mem_Iic]
+    nlinarith [(by linear_combination T * hsum : c * T + d * T = T)]
+  have h_eq : fderivWithin ℝ f (Iic T) T (-1 : ℝ)
+      = derivWithin f (Iic T) T * (-1) := by
+    rw [show (-1 : ℝ) = (-1 : ℝ) • (1 : ℝ) by simp, map_smul]
+    simp [fderivWithin_derivWithin, mul_comm]
+  have hnonpos := hmax.hasFDerivWithinAt_nonpos hdiff.hasFDerivWithinAt hy
+  rw [h_eq] at hnonpos
+  nlinarith
 
 /-- Slice-regularity version of `parabolic_perturbation_ineq`: the joint
 `C²` hypothesis on `u` is weakened to `C²` of each spatial slice, which is

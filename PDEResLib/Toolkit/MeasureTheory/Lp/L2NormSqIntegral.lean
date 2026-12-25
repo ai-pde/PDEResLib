@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Function.L2Space
-import PDEResLib.Toolkit.MeasureTheory.Contrib.B46.Ref.Background.MeasureTheory.L2NormSqIntegral
 
 /-!
 # `‖g‖² = ∫ ‖g‖²` on `L²(μ)` for an arbitrary measure space
@@ -20,12 +19,20 @@ namespace L2NormSq
 variable {α F : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGroup F]
 
 /-- `‖g‖² = ∫ ‖g x‖² dμ` for `g ∈ L²(μ, F)`. -/
-theorem norm_sq_eq_integral (g : Lp F 2 μ) : ‖g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2 ∂μ :=
-  _root_.GraduateBatchB46.Library.L2NormSq.norm_sq_eq_integral g
+theorem norm_sq_eq_integral (g : Lp F 2 μ) : ‖g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2 ∂μ := by
+  have h := (Lp.memLp g).eLpNorm_eq_integral_rpow_norm (by norm_num) (by norm_num)
+  rw [Lp.norm_def, h, ENNReal.toReal_ofReal (by positivity)]
+  simp only [ENNReal.toReal_ofNat]
+  have := Real.rpow_inv_natCast_pow (x := ∫ x, ‖g x‖ ^ 2 ∂μ) (n := 2)
+    (integral_nonneg fun x => by positivity) two_ne_zero
+  simpa using this
 
 /-- `‖toLp g‖² = ∫ ‖g x‖² dμ` for `g ∈ L²(μ, F)` given as a function. -/
 theorem norm_toLp_sq_eq_integral {g : α → F} (hg : MemLp g 2 μ) :
-    ‖hg.toLp g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2 ∂μ :=
-  _root_.GraduateBatchB46.Library.L2NormSq.norm_toLp_sq_eq_integral hg
+    ‖hg.toLp g‖ ^ 2 = ∫ x, ‖g x‖ ^ 2 ∂μ := by
+  rw [norm_sq_eq_integral]
+  refine integral_congr_ae ?_
+  filter_upwards [hg.coeFn_toLp] with x hx
+  rw [hx]
 
 end L2NormSq

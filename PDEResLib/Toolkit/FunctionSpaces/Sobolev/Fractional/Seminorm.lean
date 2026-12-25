@@ -67,7 +67,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {G' : Type*} [NormedAddCommGroup G'] [NormedSpace ℝ G']
   {p : ℝ≥0∞} {s : ℝ} {f g : E → G}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- Unfolding `fracDiffQuot`. -/
@@ -171,6 +170,12 @@ theorem norm_fracDiffQuot_comp_le (he : 0 ≤ s + n * p⁻¹.toReal) {Φ : E →
         mul_le_mul_of_nonneg_left h₃ (norm_nonneg _)
     _ = _ := by ring
 
+/-- The difference quotient is symmetric in norm: `‖Q_g(y, x)‖ = ‖Q_g(x, y)‖`. -/
+theorem norm_fracDiffQuot_swap (g : E → G) (z : E × E) :
+    ‖fracDiffQuot p s g z.swap‖ = ‖fracDiffQuot p s g z‖ := by
+  rw [norm_fracDiffQuot, norm_fracDiffQuot, Prod.fst_swap, Prod.snd_swap, norm_sub_rev (g z.2),
+    norm_sub_rev z.2]
+
 variable [MeasurableSpace E]
 
 /-- Difference quotients of functions which are a.e. equal for `ν` are a.e. equal for `ν ⊗ ν`. -/
@@ -210,8 +215,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G' : Type*} [NormedAddCommGroup G'] [NormedSpace ℝ G']
   {μ : Measure E} {Ω Ω' : Set E} {p : ℝ≥0∞} {s : ℝ} {f g : E → G}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
+
+/-- Unfolding `fracDiffENorm`. -/
+theorem fracDiffENorm_def :
+    fracDiffENorm μ Ω p s g = eLpNorm (fracDiffQuot p s g) p ((μ.restrict Ω).prod (μ.restrict Ω)) :=
+  rfl
 
 /-- On the whole space, `[g]_{W^{s,p}(E)} = ‖fracDiffQuot p s g‖_{Lᵖ(μ ⊗ μ)}`. -/
 @[simp]
@@ -262,6 +271,38 @@ theorem fracDiffENorm_congr_norm {f : E → G'} (h : ∀ x y, ‖f x - f y‖ = 
     fracDiffENorm μ Ω p s f = fracDiffENorm μ Ω p s g := by
   refine eLpNorm_congr_norm_ae (Eventually.of_forall fun z => ?_)
   rw [norm_fracDiffQuot, norm_fracDiffQuot, h]
+
+/-- Postcomposition with a continuous linear map of the values:
+`[A ∘ g]_{W^{s,p}(Ω)} ≤ ‖A‖ [g]_{W^{s,p}(Ω)}`. -/
+theorem fracDiffENorm_continuousLinearMap_comp_le (A : G →L[ℝ] G') (g : E → G) :
+    fracDiffENorm μ Ω p s (fun x => A (g x)) ≤ ‖A‖ₑ * fracDiffENorm μ Ω p s g := by
+  refine (fracDiffENorm_le_mul_of_norm_sub_le (C := ‖A‖₊) fun x y => ?_).trans_eq rfl
+  rw [← map_sub, coe_nnnorm]
+  exact A.le_opNorm _
+
+/-- Postcomposition with a linear isometry of the values preserves the seminorm. -/
+theorem fracDiffENorm_linearIsometry_comp (A : G →ₗᵢ[ℝ] G') (g : E → G) :
+    fracDiffENorm μ Ω p s (fun x => A (g x)) = fracDiffENorm μ Ω p s g :=
+  fracDiffENorm_congr_norm fun x y => by rw [← map_sub, A.norm_map]
+
+/-- For `p = ∞`, the seminorm is the a.e. `s`-Hölder seminorm
+`ess sup_{(x, y) ∈ Ω × Ω} ‖g x - g y‖ / ‖x - y‖ˢ`. -/
+theorem fracDiffENorm_top (g : E → G) :
+    fracDiffENorm μ Ω ⊤ s g = essSup (fun z : E × E => ‖g z.1 - g z.2‖ₑ / ‖z.1 - z.2‖ₑ ^ s)
+      ((μ.restrict Ω).prod (μ.restrict Ω)) := by
+  rw [fracDiffENorm, eLpNorm_exponent_top, eLpNormEssSup]
+  congr 1
+  ext z
+  rw [enorm_fracDiffQuot]
+  simp
+
+/-- Without measurability, the double integral is an upper bound (`0 < p < ∞`). -/
+theorem fracDiffENorm_le_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤) (g : E → G) :
+    fracDiffENorm μ Ω p s g ≤ (∫⁻ x in Ω, ∫⁻ y in Ω,
+      ‖g x - g y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ) ^ (1 / p.toReal) := by
+  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]
+  gcongr
+  exact (lintegral_prod_le _).trans_eq (by simp only [enorm_fracDiffQuot_rpow hp0 hp])
 
 /-- `[g]_{W^{s,p}(Ω)}ᵖ` as a single integral over `Ω × Ω`, for every `g` and `0 < p < ∞`:
 `∫ ‖g x - g y‖ᵖ / ‖x - y‖^{n + sp} d(μ|_Ω ⊗ μ|_Ω)`. -/
@@ -321,6 +362,19 @@ theorem memLp_fracDiffQuot (hg : AEStronglyMeasurable g (μ.restrict Ω))
     MemLp (fracDiffQuot p s g) p ((μ.restrict Ω).prod (μ.restrict Ω)) :=
   ⟨hg.fracDiffQuot p s, h⟩
 
+/-- The seminorm vanishes iff `g x = g y` for a.e. `(x, y) ∈ Ω × Ω` (`p ≠ 0`). -/
+theorem fracDiffENorm_eq_zero_iff (hp : p ≠ 0) (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+    fracDiffENorm μ Ω p s g = 0 ↔
+      ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), g z.1 = g z.2 := by
+  rw [fracDiffENorm, eLpNorm_eq_zero_iff (hg.fracDiffQuot p s) hp]
+  refine eventually_congr (Eventually.of_forall fun z => ?_)
+  rw [Pi.zero_apply, ← norm_eq_zero, norm_fracDiffQuot, div_eq_zero_iff, norm_eq_zero,
+    sub_eq_zero]
+  refine ⟨fun h => h.elim id fun h' => ?_, Or.inl⟩
+  rcases (Real.rpow_eq_zero_iff_of_nonneg (norm_nonneg _)).1 h' with ⟨h₁, -⟩
+  rw [norm_eq_zero, sub_eq_zero] at h₁
+  rw [h₁]
+
 /-- `[Σᵢ gᵢ]_{W^{s,p}(Ω)} ≤ Σᵢ [gᵢ]_{W^{s,p}(Ω)}` for finitely many a.e. strongly measurable
 `gᵢ` (`1 ≤ p`). -/
 theorem fracDiffENorm_sum_le {ι : Type*} (S : Finset ι) {g : ι → E → G} (hp : 1 ≤ p)
@@ -333,6 +387,27 @@ theorem fracDiffENorm_sum_le {ι : Type*} (S : Finset ι) {g : ι → E → G} (
     rw [← Finset.sum_sub_distrib, Finset.smul_sum]
   rw [fracDiffENorm, e]
   exact eLpNorm_sum_le (fun i hi => (hg i hi).fracDiffQuot p s) hp
+
+/-- **Triangle inequality for sums of increments** (`1 ≤ p`): if
+`‖f x - f y‖ ≤ C Σ_{i ∈ t} ‖gᵢ x - gᵢ y‖` for all `x, y` and the `gᵢ` are a.e. strongly measurable
+on `Ω`, then `[f]_{W^{s,p}(Ω)} ≤ C Σ_{i ∈ t} [gᵢ]_{W^{s,p}(Ω)}`. -/
+theorem fracDiffENorm_le_mul_sum_of_norm_sub_le {ι : Type*} (t : Finset ι) {f : E → G'}
+    {g : ι → E → G} {C : ℝ≥0} (hp : 1 ≤ p)
+    (hg : ∀ i ∈ t, AEStronglyMeasurable (g i) (μ.restrict Ω))
+    (h : ∀ x y, ‖f x - f y‖ ≤ C * ∑ i ∈ t, ‖g i x - g i y‖) :
+    fracDiffENorm μ Ω p s f ≤ C * ∑ i ∈ t, fracDiffENorm μ Ω p s (g i) := by
+  set ν := (μ.restrict Ω).prod (μ.restrict Ω)
+  have h₁ : fracDiffENorm μ Ω p s f ≤
+      eLpNorm ((C : ℝ) • ∑ i ∈ t, fun z => ‖fracDiffQuot p s (g i) z‖) p ν := by
+    refine eLpNorm_mono_real fun z => ?_
+    simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul, norm_fracDiffQuot]
+    rw [← Finset.sum_div, mul_div_assoc']
+    exact div_le_div_of_nonneg_right (h z.1 z.2) (Real.rpow_nonneg (norm_nonneg _) _)
+  refine h₁.trans ?_
+  rw [eLpNorm_const_smul, Real.enorm_of_nonneg C.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+  gcongr
+  refine (eLpNorm_sum_le (fun i hi => ((hg i hi).fracDiffQuot p s).norm) hp).trans_eq ?_
+  exact Finset.sum_congr rfl fun i _ => eLpNorm_norm _
 
 end Algebra
 
@@ -364,7 +439,21 @@ theorem fracDiffENorm_le_of_tendsto_ae {f : ℕ → E → G}
     (hS : ∀ j, fracDiffENorm μ Ω p s (f j) ≤ S) : fracDiffENorm μ Ω p s g ≤ S :=
   (fracDiffENorm_le_liminf hf h).trans (liminf_le_of_frequently_le' (Frequently.of_forall hS))
 
-/-- The real dimension of `E`, as a real number. -/
+/-- **Lower semicontinuity under `Lᵖ(Ω)` convergence**: if `f j → g` in `Lᵖ(Ω)` and
+`[f j]_{W^{s,p}(Ω)} ≤ S` for all `j`, then `[g]_{W^{s,p}(Ω)} ≤ S`. -/
+theorem fracDiffENorm_le_of_tendsto [Fact (1 ≤ p)] {f : ℕ → Lp G p (μ.restrict Ω)}
+    {u : Lp G p (μ.restrict Ω)} (hf : Tendsto f atTop (𝓝 u)) {S : ℝ≥0∞}
+    (hS : ∀ j, fracDiffENorm μ Ω p s (f j) ≤ S) : fracDiffENorm μ Ω p s u ≤ S := by
+  obtain ⟨ns, -, hae⟩ := (tendstoInMeasure_of_tendsto_Lp hf).exists_seq_tendsto_ae
+  exact fracDiffENorm_le_of_tendsto_ae (fun j => Lp.aestronglyMeasurable (f (ns j))) hae
+    fun j => hS _
+
+/-- The Gagliardo seminorm is **lower semicontinuous** on `Lᵖ(Ω)`. -/
+theorem lowerSemicontinuous_fracDiffENorm [Fact (1 ≤ p)] :
+    LowerSemicontinuous fun u : Lp G p (μ.restrict Ω) => fracDiffENorm μ Ω p s u := by
+  refine lowerSemicontinuous_iff_isClosed_preimage.2 fun S => IsSeqClosed.isClosed ?_
+  exact fun f u hf hu => fracDiffENorm_le_of_tendsto hu hf
+
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 variable [SFinite μ]
@@ -380,6 +469,16 @@ theorem fracDiffENorm_rpow_eq_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     lintegral_prod _ ((hg.fracDiffQuot p s).enorm.pow_const _)]
   simp only [enorm_fracDiffQuot_rpow hp0 hp]
 
+/-- **The double-integral formula**, `0 < p < ∞`, for a.e. strongly measurable `g`:
+`[g]_{W^{s,p}(Ω)} = (∫_Ω ∫_Ω ‖g x - g y‖ᵖ / ‖x - y‖^{n + sp} dμ(y) dμ(x))^{1/p}`. -/
+theorem fracDiffENorm_eq_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤)
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+    fracDiffENorm μ Ω p s g = (∫⁻ x in Ω, ∫⁻ y in Ω,
+      ‖g x - g y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ) ^ (1 / p.toReal) := by
+  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
+    lintegral_prod _ ((hg.fracDiffQuot p s).enorm.pow_const _)]
+  simp only [enorm_fracDiffQuot_rpow hp0 hp]
+
 end Integral
 
 section Translation
@@ -389,7 +488,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} [SFinite μ] {p : ℝ≥0∞} {s : ℝ} {g : E → G}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **The translation form** on the whole space, for a left-invariant `μ`, `0 < p < ∞` and a.e.
@@ -472,6 +570,24 @@ open FrobeniusMultilinear
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+/-- **The Frobenius norm componentwise**: for `D : E → E [×k]→L[ℝ] F` a.e. strongly measurable on
+`Ω` and `b = stdOrthonormalBasis ℝ E`,
+`[D]²_{W^{σ,2}(Ω)} = Σ_t [D (b ∘ t)]²_{W^{σ,2}(Ω)}`, `D` measured pointwise in the Frobenius
+norm. -/
+theorem fracDiffENorm_two_toFrobenius_sq {μ : Measure E} {Ω : Set E} {σ : ℝ} {k : ℕ}
+    {D : E → E [×k]→L[ℝ] F} (hD : AEStronglyMeasurable D (μ.restrict Ω)) :
+    fracDiffENorm μ Ω 2 σ (fun x => toFrobenius (D x)) ^ 2 =
+      ∑ t : Fin k → Fin (Module.finrank ℝ E),
+        fracDiffENorm μ Ω 2 σ (fun x => D x fun i => stdOrthonormalBasis ℝ E (t i)) ^ 2 := by
+  simp only [fracDiffENorm, eLpNorm_two_sq]
+  rw [← lintegral_finsetSum' _ fun t _ => ?_]
+  · refine lintegral_congr fun z => ?_
+    simp only [fracDiffQuot, ← toFrobenius_sub, ← toFrobenius_smul, enorm_toFrobenius_sq]
+    rfl
+  · exact (((ContinuousMultilinearMap.apply ℝ (fun _ : Fin k => E) F
+      fun i => stdOrthonormalBasis ℝ E (t i)).continuous.comp_aestronglyMeasurable
+        hD).fracDiffQuot 2 σ).enorm.pow_const 2
+
 end Frobenius
 
 /-! ### Mollification -/
@@ -480,6 +596,39 @@ section Mollification
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+
+/-- **Mollification does not increase the Gagliardo seminorm** on the whole space: for an
+additive Haar measure `μ`, `1 ≤ p < ∞` and a locally integrable `g`,
+`[φ.normed μ ⋆ g]_{W^{σ,p}(E)} ≤ [g]_{W^{σ,p}(E)}`. -/
+theorem fracDiffENorm_normed_convolution_le [CompleteSpace G] {μ : Measure E}
+    [μ.IsAddHaarMeasure]
+    (φ : ContDiffBump (0 : E)) {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ⊤) {g : E → G}
+    (hg : LocallyIntegrable g μ) (σ : ℝ) :
+    fracDiffENorm μ univ p σ (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) ≤
+      fracDiffENorm μ univ p σ g := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
+  have hcpt := φ.hasCompactSupport_normed (μ := μ)
+  have hex := hcpt.convolutionExists_left (ContinuousLinearMap.lsmul ℝ ℝ) φ.continuous_normed hg
+  have hcont := hcpt.continuous_convolution_left (ContinuousLinearMap.lsmul ℝ ℝ)
+    φ.continuous_normed hg
+  rw [← ENNReal.rpow_le_rpow_iff hq,
+    fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hcont.aestronglyMeasurable,
+    fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hg.aestronglyMeasurable]
+  refine lintegral_mono fun h => ?_
+  gcongr
+  have e : (fun x => (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) (x + h) -
+      (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x) =
+      φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun y => g (y + h) - g y := by
+    funext x
+    simp only [convolution_def]
+    rw [← integral_sub (hex (x + h)) (hex x)]
+    refine integral_congr_ae (Eventually.of_forall fun t => ?_)
+    simp only [ContinuousLinearMap.lsmul_apply, smul_sub, add_sub_right_comm]
+  rw [e]
+  exact eLpNorm_normed_convolution_le φ hp
+    ((hg.aestronglyMeasurable.comp_measurePreserving (measurePreserving_add_right μ h)).sub
+      hg.aestronglyMeasurable)
 
 end Mollification
 

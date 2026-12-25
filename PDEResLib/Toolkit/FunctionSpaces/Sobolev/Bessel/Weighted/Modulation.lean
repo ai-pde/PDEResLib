@@ -87,8 +87,6 @@ theorem norm_iteratedFDeriv_innerSL_le (k : ℕ) (y : E) :
     · rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k), Pi.zero_apply, norm_zero]
       exact (bracket_pos y).le
 
-/-- The Fréchet derivative of `(fun y : E => bracket y ^ ℓ)` is given pointwise by `fun y => ℓ •
-(bracket y ^ (ℓ - 2) • innerSL ℝ y)`. -/
 theorem fderiv_bracket_rpow_eq (ℓ : ℝ) :
     fderiv ℝ (fun y : E => bracket y ^ ℓ) =
       fun y => ℓ • (bracket y ^ (ℓ - 2) • innerSL ℝ y) := by
@@ -117,13 +115,12 @@ theorem exists_norm_iteratedFDeriv_bracket_rpow_le (k : ℕ) (ℓ : ℝ) :
         (mul_le_mul_of_nonneg_right (le_max_left _ _) (bracket_rpow_pos y ℓ).le)
     obtain rfl : i = k + 1 := le_antisymm hi hik
     have hG : ContDiffAt ℝ k (fun y : E => bracket y ^ (ℓ - 2) • innerSL ℝ y) y :=
-      ((contDiff_bracket_rpow (E := E) (ℓ - 2)).smul ((innerSL ℝ).contDiff (E := E))).contDiffAt.of_le
-        (WithTop.coe_le_coe.mpr (le_top : (k : ℕ∞) ≤ ⊤))
+      ((contDiff_bracket_rpow (ℓ - 2)).smul (innerSL ℝ).contDiff).contDiffAt.of_le
+        (by exact_mod_cast le_top)
     rw [← norm_iteratedFDeriv_fderiv, fderiv_bracket_rpow_eq,
       iteratedFDeriv_const_smul_apply' hG, norm_smul, Real.norm_eq_abs]
     have hb := norm_iteratedFDeriv_smul_le (contDiff_bracket_rpow (E := E) (ℓ - 2))
-      ((innerSL ℝ).contDiff (E := E)) y (n := k)
-      (WithTop.coe_le_coe.mpr (le_top : (k : ℕ∞) ≤ ⊤))
+      ((innerSL ℝ).contDiff (E := E)) y (n := k) (by exact_mod_cast le_top)
     have hsum : ∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) *
         ‖iteratedFDeriv ℝ i (fun y => bracket y ^ (ℓ - 2)) y‖ *
         ‖iteratedFDeriv ℝ (k - i) (fun y : E => innerSL ℝ y) y‖ ≤
@@ -163,7 +160,6 @@ end BracketSymbol
 section Elementary
 
 omit [InnerProductSpace ℝ E] in
-/-- `bracket u ^ |c|` is bounded above by `(1 + ‖u‖) ^ ⌈|c|⌉₊`. -/
 theorem bracket_rpow_le_one_add_pow (u : E) (c : ℝ) :
     bracket u ^ |c| ≤ (1 + ‖u‖) ^ ⌈|c|⌉₊ := by
   calc bracket u ^ |c| ≤ (1 + ‖u‖) ^ |c| :=
@@ -278,8 +274,6 @@ theorem exists_norm_iteratedFDeriv_stftKernel_le (w : 𝓢(E, ℂ)) {φ : E → 
     _ = _ := by rw [hP₃]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- If `φ` is of differentiability order `(⊤ : ℕ∞)`, then `stftKernel w φ x x'` is of
-differentiability order `(⊤ : ℕ∞)`. -/
 theorem contDiff_stftKernel (w : 𝓢(E, ℂ)) {φ : E → ℂ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (x x' : E) :
     ContDiff ℝ (⊤ : ℕ∞) (stftKernel w φ x x') := by
   have hw : ContDiff ℝ (⊤ : ℕ∞) (w : E → ℂ) := w.smooth ⊤
@@ -362,8 +356,6 @@ def modulationNorm (w : 𝓢(E, ℂ)) (a b : ℝ) (f : 𝓢(E, F)) : ℝ≥0∞ 
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [CompleteSpace F] in
-/-- The extended norm of `(bracket z.1 ^ a * bracket z.2 ^ b) • v` equals `ENNReal.ofReal (bracket
-z.1 ^ a * bracket z.2 ^ b) * ‖v‖ₑ`. -/
 theorem enorm_bracket_smul (a b : ℝ) (z : E × E) (v : F) :
     ‖(bracket z.1 ^ a * bracket z.2 ^ b) • v‖ₑ =
       ENNReal.ofReal (bracket z.1 ^ a * bracket z.2 ^ b) * ‖v‖ₑ := by
@@ -543,7 +535,6 @@ section Symmetry
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
 
-/-- `(fun z : E × E => (z.2, -z.1))` pushes `volume` forward to `volume`. -/
 theorem measurePreserving_swap_neg :
     MeasurePreserving (fun z : E × E => (z.2, -z.1)) volume volume := by
   have h1 : MeasurePreserving (Prod.swap : E × E → E × E) volume volume := by
@@ -790,8 +781,6 @@ theorem exists_modulationNorm_smulLeftCLM_bracketWeight_le [NormedSpace ℂ F] (
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
-/-- `SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) (SchwartzMap.smulLeftCLM F (bracketWeight ℓ)
-f)` equals `f`. -/
 theorem smulLeftCLM_bracketWeight_neg_smulLeftCLM_bracketWeight_schwartz [NormedSpace ℂ F]
     (ℓ : ℝ) (f : 𝓢(E, F)) :
     SchwartzMap.smulLeftCLM F (bracketWeight (-ℓ)) (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) f)
@@ -817,12 +806,10 @@ theorem exists_modulationNorm_le_smulLeftCLM_bracketWeight [NormedSpace ℂ F] (
 def gaussianWindow : 𝓢(E, ℂ) := ComplexGaussianSchwartz.gaussianS 1 (by norm_num)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- `(gaussianWindow : 𝓢(E, ℂ))` is nonzero. -/
 theorem gaussianWindow_ne_zero : (gaussianWindow : 𝓢(E, ℂ)) ≠ 0 := fun h => by
   have := congrArg (fun g : 𝓢(E, ℂ) => g 0) h
   simp [gaussianWindow] at this
 
-/-- If `w ≠ 0`, then the inverse Fourier transform of `w` is nonzero. -/
 theorem fourierInv_ne_zero {w : 𝓢(E, ℂ)} (hw : w ≠ 0) : 𝓕⁻ w ≠ 0 := fun h => hw <| by
   rw [← (FourierTransform.fourier_fourierInv_eq w : 𝓕 (𝓕⁻ w) = w), h,
     FourierTransform.fourier_zero]
@@ -843,8 +830,6 @@ theorem exists_eLpNorm_le_modulationNorm (w : 𝓢(E, ℂ)) (hw : w ≠ 0) (a : 
       (lintegral_bracket_rpow_mul_enorm_sq_pos w hw _).ne')),
     eLpNorm_le_modulationNorm w hw a⟩
 
-/-- The Fourier transform of `SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f` equals
-`SchwartzMap.smulLeftCLM F (bracketWeight m) (𝓕 f)`. -/
 theorem fourier_fourierMultiplierCLM_bracketWeight_eq (m : ℝ) (f : 𝓢(E, F)) :
     𝓕 (SchwartzMap.fourierMultiplierCLM F (bracketWeight m) f) =
       SchwartzMap.smulLeftCLM F (bracketWeight m) (𝓕 f) := by

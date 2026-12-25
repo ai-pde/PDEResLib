@@ -540,9 +540,6 @@ def continuousRep (a b : ℝ) (u : ℝ → V) : ℝ → H :=
   if h : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
       ũ =ᵐ[volume.restrict (Ioo a b)] (fun t => G.ι (u t)) then h.choose else 0
 
-/-- If `ũ` is continuous on `Icc a b`, then `G.continuousRep a b u` is continuous on `Icc a b` and
-`G.continuousRep a b u` agrees with the map `fun t => G.ι (u t)` almost everywhere with respect to
-`volume.restrict (Ioo a b)`. -/
 theorem continuousRep_spec {ũ : ℝ → H} (hc : ContinuousOn ũ (Icc a b))
     (hae : ũ =ᵐ[volume.restrict (Ioo a b)] (fun t => G.ι (u t))) :
     ContinuousOn (G.continuousRep a b u) (Icc a b) ∧
@@ -559,6 +556,22 @@ theorem eqOn_continuousRep (hab : a < b) {ũ : ℝ → H} (hc : ContinuousOn ũ 
     EqOn (G.continuousRep a b u) ũ (Icc a b) :=
   eqOn_Icc_of_ae_eq hab (continuousRep_spec hc hae).1 hc
     ((continuousRep_spec hc hae).2.trans hae.symm)
+
+/-- The continuous representative only depends on the a.e. class of `u` on `(a, b)`. -/
+theorem continuousRep_congr_ae (hab : a < b) {u₁ u₂ : ℝ → V}
+    (h : u₁ =ᵐ[volume.restrict (Ioo a b)] u₂) :
+    EqOn (G.continuousRep a b u₁) (G.continuousRep a b u₂) (Icc a b) := by
+  have e : (fun t => G.ι (u₁ t)) =ᵐ[volume.restrict (Ioo a b)] (fun t => G.ι (u₂ t)) :=
+    h.fun_comp G.ι
+  by_cases hex : ∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
+      ũ =ᵐ[volume.restrict (Ioo a b)] (fun t => G.ι (u₁ t))
+  · obtain ⟨ũ, hc, hae⟩ := hex
+    exact (G.eqOn_continuousRep hab hc hae).trans (G.eqOn_continuousRep hab hc (hae.trans e)).symm
+  · have hex' : ¬∃ ũ : ℝ → H, ContinuousOn ũ (Icc a b) ∧
+        ũ =ᵐ[volume.restrict (Ioo a b)] (fun t => G.ι (u₂ t)) := fun ⟨ũ, hc, hae⟩ =>
+      hex ⟨ũ, hc, hae.trans e.symm⟩
+    intro t _
+    rw [continuousRep, dif_neg hex, continuousRep, dif_neg hex']
 
 namespace MemW
 
@@ -595,6 +608,60 @@ theorem integrableOn_apply (h : G.MemW a b p q u w) :
   (h.memLp_deriv.norm.integrable_mul h.memLp.norm).mono'
     ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ h.memLp_deriv.1
       h.memLp.1) (Eventually.of_forall fun τ => (w τ).le_opNorm (u τ))
+
+/-- **The `sup` bound** of the Lions–Magenes theorem: for `t ∈ [a, b]`,
+`‖ũ t‖² ≤ (‖ι‖ (b - a)^{-1/p} ‖u‖_{Lᵖ(V)})² + 2 ‖w‖_{L^q(V')} ‖u‖_{Lᵖ(V)}`, with
+`ũ = G.continuousRep a b u`. In particular
+`sup_{[a, b]} ‖ũ‖ ≤ C (‖u‖_{Lᵖ(V)} + ‖w‖_{L^q(V')})`. -/
+theorem norm_continuousRep_sq_le (hab : a < b) (h : G.MemW a b p q u w) {t : ℝ} (ht : t ∈ Icc a b) :
+    ‖G.continuousRep a b u t‖ ^ 2 ≤
+      (‖G.ι‖ * (b - a) ^ (-p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal) ^ 2 +
+        2 * ((eLpNorm w q (volume.restrict (Ioo a b))).toReal *
+          (eLpNorm u p (volume.restrict (Ioo a b))).toReal) := by
+  have hp1 : 1 ≤ p := ENNReal.HolderTriple.le p q 1
+  have hpos : 0 < b - a := sub_pos.2 hab
+  set ũ := G.continuousRep a b u
+  have hc := h.continuousOn_continuousRep hab
+  have hae := h.continuousRep_ae_eq hab
+  have hI : Integrable (fun τ => ‖w τ‖ * ‖u τ‖) (volume.restrict (Ioo a b)) :=
+    h.memLp_deriv.norm.integrable_mul h.memLp.norm
+  have hũI : IntegrableOn (fun τ => ‖ũ τ‖) (Ioo a b) :=
+    (hc.norm.integrableOn_Icc).mono_set Ioo_subset_Icc_self
+  have hsq := sq_le_sq_average_add hab hũI (fun _ _ => norm_nonneg _) (x := ‖ũ t‖)
+    (K := 2 * ∫ τ in Ioo a b, ‖w τ‖ * ‖u τ‖) fun s hs => by
+      have h1 := h.norm_continuousRep_sq_eq hab (Ioo_subset_Icc_self hs) ht
+      have h2 := abs_intervalIntegral_le_setIntegral (g := fun τ => w τ (u τ)) hI
+        (Eventually.of_forall fun τ => by
+          rw [← Real.norm_eq_abs]; exact (w τ).le_opNorm (u τ)) (Ioo_subset_Icc_self hs) ht
+      have h3 := le_abs_self (∫ τ in s..t, w τ (u τ))
+      linarith
+  have hint : ∫ τ in Ioo a b, ‖ũ τ‖ ≤
+      ‖G.ι‖ * ((b - a) ^ (1 - p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal) := by
+    calc ∫ τ in Ioo a b, ‖ũ τ‖ = ∫ τ in Ioo a b, ‖G.ι (u τ)‖ :=
+          integral_congr_ae (hae.mono fun τ hτ => by simp only [ũ] at hτ ⊢; rw [hτ])
+      _ ≤ ∫ τ in Ioo a b, ‖G.ι‖ * ‖u τ‖ :=
+          integral_mono_of_nonneg (Eventually.of_forall fun _ => norm_nonneg _)
+            ((h.memLp.integrable hp1).norm.const_mul _)
+            (Eventually.of_forall fun τ => G.ι.le_opNorm (u τ))
+      _ = ‖G.ι‖ * ∫ τ in Ioo a b, ‖u τ‖ := integral_const_mul _ _
+      _ ≤ _ := by gcongr; exact setIntegral_norm_le_eLpNorm hab.le hp1 h.memLp
+  have hav0 : 0 ≤ (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖ :=
+    mul_nonneg (inv_nonneg.2 hpos.le) (setIntegral_nonneg measurableSet_Ioo fun _ _ =>
+      norm_nonneg _)
+  have hav : (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖ ≤
+      ‖G.ι‖ * (b - a) ^ (-p.toReal⁻¹) * (eLpNorm u p (volume.restrict (Ioo a b))).toReal := by
+    have e : (b - a)⁻¹ * (b - a) ^ (1 - p.toReal⁻¹) = (b - a) ^ (-p.toReal⁻¹) := by
+      rw [Real.rpow_sub hpos, Real.rpow_one, Real.rpow_neg hpos.le]
+      field_simp
+    calc (b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖
+        ≤ (b - a)⁻¹ * (‖G.ι‖ * ((b - a) ^ (1 - p.toReal⁻¹) *
+            (eLpNorm u p (volume.restrict (Ioo a b))).toReal)) :=
+          mul_le_mul_of_nonneg_left hint (inv_nonneg.2 hpos.le)
+      _ = _ := by rw [← e]; ring
+  have hH := integral_norm_mul_norm_le h.memLp_deriv h.memLp
+  calc ‖ũ t‖ ^ 2 ≤ ((b - a)⁻¹ * ∫ τ in Ioo a b, ‖ũ τ‖) ^ 2 +
+        2 * ∫ τ in Ioo a b, ‖w τ‖ * ‖u τ‖ := hsq
+    _ ≤ _ := by gcongr
 
 end MemW
 

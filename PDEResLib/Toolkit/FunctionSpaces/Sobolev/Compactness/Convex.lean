@@ -390,11 +390,34 @@ theorem WkpSpace.isCompactOperator_toLpCLM_of_convex (hp : p ≠ ∞) (hΩc : Co
   WkpSpace.isCompactOperator_toLpCLM_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb)
 
+/-- **Rellich–Kondrachov on bounded convex sets, bundled sequence form**: for `Ω` bounded, convex
+and open, `1 ≤ p < ∞` and `F` finite-dimensional, every bounded sequence of `W^{1,p}(Ω; F)` has a
+subsequence whose classes converge in `Lᵖ(Ω; F)`. -/
+theorem WkpSpace.exists_subseq_tendsto_toLp_of_convex (hp : p ≠ ∞)
+    (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
+    (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
+    ∃ (φ : ℕ → ℕ) (a : Lp F p (μ.restrict Ω)), StrictMono φ ∧
+      Tendsto (fun n => (u (φ n)).toLp) atTop (𝓝 a) :=
+  WkpSpace.exists_subseq_tendsto_toLp_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb) u hC
+
 /-- **Rellich–Kondrachov on balls**: for every ball `B(x₀, r)` of the norm of `E`, `1 ≤ p < ∞` and
 `F` finite-dimensional, the inclusion `W^{1,p}(B(x₀, r); F) → Lᵖ(B(x₀, r); F)` is compact. -/
 theorem WkpSpace.isCompactOperator_toLpCLM_ball (hp : p ≠ ∞) (x₀ : E) (r : ℝ) :
     IsCompactOperator (WkpSpace.toLpCLM ℝ μ ⟨ball x₀ r, isOpen_ball⟩ p 1 F) :=
   WkpSpace.isCompactOperator_toLpCLM_of_convex hp (convex_ball x₀ r) isBounded_ball
+
+/-- **Weak convergence in `Lᵖ` of a bounded sequence of `W^{1,p}` is strong** on bounded convex
+sets: for `1 ≤ p < ∞` and `F` finite-dimensional, a bounded sequence of `W^{1,p}(Ω; F)` whose
+classes converge to `a` weakly in `Lᵖ(Ω; F)` converges to `a` in `Lᵖ(Ω; F)`. -/
+theorem WkpSpace.tendsto_toLp_of_convex_of_forall_dual (hp : p ≠ ∞)
+    (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
+    (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F p (μ.restrict Ω))
+    (hweak : ∀ ℓ : StrongDual ℝ (Lp F p (μ.restrict Ω)),
+      Tendsto (fun n => ℓ (u n).toLp) atTop (𝓝 (ℓ a))) :
+    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+  WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb) u hC a hweak
 
 end Bundled
 
@@ -405,6 +428,26 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E}
 
+/-- **Weak convergence in `L²` of a bounded sequence of `H¹` is strong** under the total
+boundedness hypothesis of `PDEResLib.WkpSpace.isCompactOperator_toLpCLM_of_totallyBounded`
+(`p = 2`): a bounded sequence `uₙ` of `H¹(Ω; F)` with `⟪uₙ, g⟫_{L²} → ⟪a, g⟫_{L²}` for every
+`g ∈ L²(Ω; F)` converges to `a` in `L²(Ω; F)`. -/
+theorem WkpSpace.tendsto_toLp_of_inner_of_totallyBounded
+    (hT : ∀ R : ℝ, TotallyBounded {v : Lp F 2 (μ.restrict Ω) | ∃ f : E → F, MemWkp μ Ω 2 1 f ∧
+      eLpNorm f 2 (μ.restrict Ω) ≤ ENNReal.ofReal R ∧
+      eLpNorm (weakIteratedFDeriv μ Ω 1 f) 2 (μ.restrict Ω) ≤ ENNReal.ofReal R ∧
+      v =ᵐ[μ.restrict Ω] f})
+    (u : ℕ → WkpSpace μ Ω 2 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F 2 (μ.restrict Ω))
+    (hweak : ∀ g : Lp F 2 (μ.restrict Ω),
+      Tendsto (fun n => inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
+    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) := by
+  refine WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded hT u hC a fun ℓ => ?_
+  set g := (InnerProductSpace.toDual ℝ (Lp F 2 (μ.restrict Ω))).symm ℓ
+  have h : ∀ v, ℓ v = inner ℝ v g := fun v => by
+    rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
+  simp_rw [h]
+  exact hweak g
+
 end HilbertReduction
 
 section Hilbert
@@ -413,6 +456,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {Ω : Opens E}
+
+/-- **Weak convergence in `L²` of a bounded sequence of `H¹` is strong** on bounded convex sets:
+for a finite-dimensional inner-product space `F`, a bounded sequence `uₙ` of `H¹(Ω; F)` with
+`⟪uₙ, g⟫_{L²} → ⟪a, g⟫_{L²}` for every `g ∈ L²(Ω; F)` converges to `a` in `L²(Ω; F)`. -/
+theorem WkpSpace.tendsto_toLp_of_convex_of_inner (hΩc : Convex ℝ (Ω : Set E))
+    (hΩb : Bornology.IsBounded (Ω : Set E)) (u : ℕ → WkpSpace μ Ω 2 1 F) {C : ℝ}
+    (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F 2 (μ.restrict Ω))
+    (hweak : ∀ g : Lp F 2 (μ.restrict Ω),
+      Tendsto (fun n => inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
+    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+  WkpSpace.tendsto_toLp_of_inner_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_convex ENNReal.ofNat_ne_top hΩc hΩb) u hC a hweak
 
 end Hilbert
 

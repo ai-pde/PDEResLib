@@ -1,6 +1,4 @@
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.MeasureTheory.Library.LpInequalities
 
 /-!
 # The Riesz–Thorin interpolation theorem for operators on `L^{p₀} + L^{p₁}` (statement)
@@ -39,5 +37,40 @@ open scoped ENNReal
 namespace Interpolation
 
 variable {X : Type*} [MeasurableSpace X]
+
+/-- `f ∈ L^{p₀}(μ) + L^{p₁}(μ)`: `f = f₀ + f₁` with `f₀ ∈ L^{p₀}`, `f₁ ∈ L^{p₁}`. -/
+def MemLpSum (f : X → ℂ) (p₀ p₁ : ℝ≥0∞) (μ : Measure X) : Prop :=
+  ∃ f₀ f₁ : X → ℂ, MemLp f₀ p₀ μ ∧ MemLp f₁ p₁ μ ∧ f = f₀ + f₁
+
+theorem MemLpSum.of_memLp_left {f : X → ℂ} {p₀ p₁ : ℝ≥0∞} {μ : Measure X} (hf : MemLp f p₀ μ) :
+    MemLpSum f p₀ p₁ μ :=
+  ⟨f, 0, hf, MemLp.zero, (add_zero f).symm⟩
+
+theorem MemLpSum.of_memLp_right {f : X → ℂ} {p₀ p₁ : ℝ≥0∞} {μ : Measure X} (hf : MemLp f p₁ μ) :
+    MemLpSum f p₀ p₁ μ :=
+  ⟨0, f, MemLp.zero, hf, (zero_add f).symm⟩
+
+theorem MemLpSum.aestronglyMeasurable {f : X → ℂ} {p₀ p₁ : ℝ≥0∞} {μ : Measure X}
+    (hf : MemLpSum f p₀ p₁ μ) : AEStronglyMeasurable f μ := by
+  obtain ⟨f₀, f₁, h₀, h₁, rfl⟩ := hf
+  exact h₀.1.add h₁.1
+
+/-- **Riesz–Thorin interpolation theorem** for the operator `T` on `L^{p₀}(μ) + L^{p₁}(μ)`, as a
+predicate: if `1 ≤ p₀, q₀, p₁, q₁ ≤ ∞`, `T` is (a.e.) linear on `L^{p₀} + L^{p₁}` with a.e.
+strongly measurable values, and `‖T f‖_{q₀} ≤ C₀ ‖f‖_{p₀}` on `L^{p₀}`, `‖T f‖_{q₁} ≤ C₁ ‖f‖_{p₁}`
+on `L^{p₁}`, then for `θ ∈ [0, 1]`, `1/p = (1−θ)/p₀ + θ/p₁`, `1/q = (1−θ)/q₀ + θ/q₁` and every
+`f ∈ L^p`: `‖T f‖_q ≤ C₀^{1−θ} C₁^θ ‖f‖_p`. -/
+def RieszThorinOperator {Y : Type*} [MeasurableSpace Y] (μ : Measure X) (ν : Measure Y)
+    [SigmaFinite μ] [SigmaFinite ν] (T : (X → ℂ) → Y → ℂ) (p₀ q₀ p₁ q₁ C₀ C₁ : ℝ≥0∞) : Prop :=
+  1 ≤ p₀ → 1 ≤ q₀ → 1 ≤ p₁ → 1 ≤ q₁ →
+  (∀ f : X → ℂ, MemLpSum f p₀ p₁ μ → AEStronglyMeasurable (T f) ν) →
+  (∀ f g : X → ℂ, MemLpSum f p₀ p₁ μ → MemLpSum g p₀ p₁ μ → T (f + g) =ᵐ[ν] T f + T g) →
+  (∀ (c : ℂ) (f : X → ℂ), MemLpSum f p₀ p₁ μ → T (c • f) =ᵐ[ν] c • T f) →
+  (∀ f : X → ℂ, MemLp f p₀ μ → eLpNorm (T f) q₀ ν ≤ C₀ * eLpNorm f p₀ μ) →
+  (∀ f : X → ℂ, MemLp f p₁ μ → eLpNorm (T f) q₁ ν ≤ C₁ * eLpNorm f p₁ μ) →
+  ∀ θ : ℝ, 0 ≤ θ → θ ≤ 1 → ∀ p q : ℝ≥0∞,
+    p⁻¹ = ENNReal.ofReal (1 - θ) * p₀⁻¹ + ENNReal.ofReal θ * p₁⁻¹ →
+    q⁻¹ = ENNReal.ofReal (1 - θ) * q₀⁻¹ + ENNReal.ofReal θ * q₁⁻¹ →
+    ∀ f : X → ℂ, MemLp f p μ → eLpNorm (T f) q ν ≤ C₀ ^ (1 - θ) * C₁ ^ θ * eLpNorm f p μ
 
 end Interpolation

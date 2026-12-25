@@ -1,9 +1,6 @@
 import PDEResLib.Toolkit.MeasureTheory.Integrals.SphereIntegrals
 import Mathlib.Analysis.Fourier.FourierTransform
 import Mathlib.Analysis.Fourier.Inversion
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B273.FourierTransform
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B273.Ref.FourierRef
 
 /-!
 # Spherical means of inverse Fourier transforms
@@ -43,16 +40,15 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- A function invariant under all linear isometries is radial. -/
 theorem apply_eq_of_norm_eq {G : Type*} (f : V → G) (hf : ∀ (A : V ≃ₗᵢ[ℝ] V) (x : V), f (A x) = f x)
-    {x y : V} (h : ‖x‖ = ‖y‖) : f x = f y :=
-  _root_.GraduateBatchB273.Library.RadialFourierRef.apply_eq_of_norm_eq f hf h
+    {x y : V} (h : ‖x‖ = ‖y‖) : f x = f y := by
+  rw [← hf ((ℝ ∙ (x - y))ᗮ.reflection) x, Submodule.reflection_sub h]
 
 /-! ### The spherical mean of the character -/
 
 /-- `sphereChar ω = ∫_S 𝐞(⟪θ, ω⟫) dσ(θ)`. -/
 def sphereChar (ω : V) : ℂ :=
-  toolkit_unfold% (_root_.GraduateBatchB273.Library.RadialFourierRef.sphereChar ω)
+  ∫ θ : sphere (0 : V) 1, ((𝐞 ⟪(θ : V), ω⟫ : Circle) : ℂ) ∂(volume : Measure V).toSphere
 
-/-- `sphereChar (A ω)` equals `sphereChar ω`. -/
 theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
     sphereChar (A ω) = sphereChar ω := by
   unfold sphereChar
@@ -60,24 +56,72 @@ theorem sphereChar_linearIsometryEquiv (A : V ≃ₗᵢ[ℝ] V) (ω : V) :
     (fun x : V => ((𝐞 ⟪x, A ω⟫ : Circle) : ℂ))]
   simp_rw [A.inner_map_map]
 
-/-- The norm of `ρ • (u : V)` equals the absolute value of `ρ`. -/
 theorem norm_smul_sphere (u : sphere (0 : V) 1) (ρ : ℝ) : ‖ρ • (u : V)‖ = |ρ| := by
-  apply _root_.GraduateBatchB273.Library.RadialFourierRef.norm_smul_sphere <;> assumption
+  rw [norm_smul, mem_sphere_zero_iff_norm.1 u.2, mul_one, Real.norm_eq_abs]
 
-/-- `sphereChar (ρ • (u : V))` equals `sphereChar (ρ • (u₀ : V))`. -/
 theorem sphereChar_smul_eq (u u₀ : sphere (0 : V) 1) (ρ : ℝ) :
     sphereChar (ρ • (u : V)) = sphereChar (ρ • (u₀ : V)) :=
-  _root_.GraduateBatchB273.Library.RadialFourierRef.sphereChar_smul_eq u u₀ ρ
+  apply_eq_of_norm_eq _ sphereChar_linearIsometryEquiv
+    (by rw [norm_smul_sphere, norm_smul_sphere])
 
 /-- **Fubini**: `∫_S 𝓕⁻g(rθ) dσ(θ) = ∫_V sphereChar(rω) g(ω) dω` for integrable `g`. -/
 theorem integral_sphere_fourierInv (g : V → ℂ) (hg : Integrable g) (r : ℝ) :
     ∫ θ : sphere (0 : V) 1, 𝓕⁻ g (r • (θ : V)) ∂(volume : Measure V).toSphere =
-      ∫ ω, sphereChar (r • ω) * g ω :=
-  _root_.GraduateBatchB273.Library.RadialFourierRef.integral_sphere_fourierInv g hg r
+      ∫ ω, sphereChar (r • ω) * g ω := by
+  have h1 : ∀ θ : sphere (0 : V) 1, 𝓕⁻ g (r • (θ : V)) =
+      ∫ ω, ((𝐞 ⟪(θ : V), r • ω⟫ : Circle) : ℂ) * g ω := by
+    intro θ
+    rw [Real.fourierInv_eq]
+    congr 1
+    funext ω
+    rw [Circle.smul_def, smul_eq_mul, inner_smul_right, inner_smul_right, real_inner_comm]
+  simp_rw [h1]
+  have hcont : Continuous fun p : sphere (0 : V) 1 × V =>
+      ((𝐞 ⟪(p.1 : V), r • p.2⟫ : Circle) : ℂ) := by
+    refine continuous_subtype_val.comp (Real.continuous_fourierChar.comp ?_)
+    exact (continuous_subtype_val.comp continuous_fst).inner (continuous_const.smul continuous_snd)
+  have hint : Integrable (Function.uncurry fun (θ : sphere (0 : V) 1) (ω : V) =>
+      ((𝐞 ⟪(θ : V), r • ω⟫ : Circle) : ℂ) * g ω)
+      ((volume : Measure V).toSphere.prod volume) := by
+    refine Integrable.mono' (hg.norm.comp_snd (volume : Measure V).toSphere)
+      (hcont.aestronglyMeasurable.mul hg.aestronglyMeasurable.comp_snd) ?_
+    refine Filter.Eventually.of_forall fun p => ?_
+    obtain ⟨θ, ω⟩ := p
+    rw [Function.uncurry_apply_pair, norm_mul, Circle.norm_coe, one_mul]
+  rw [integral_integral_swap hint]
+  unfold sphereChar
+  congr 1
+  funext ω
+  rw [← integral_mul_const]
 
 variable [Nontrivial V]
 
 /-! ### Radialisation commutes with the inverse Fourier transform -/
+
+/-- `𝓕⁻` of a radial function is invariant under linear isometries. -/
+theorem fourierInv_radial (φ : ℝ → ℂ) (A : V ≃ₗᵢ[ℝ] V) (x : V) :
+    𝓕⁻ (fun ω : V => φ ‖ω‖) (A x) = 𝓕⁻ (fun ω : V => φ ‖ω‖) x := by
+  rw [← Real.fourierInv_comp_linearIsometry A]
+  have : ((fun ω : V => φ ‖ω‖) ∘ ⇑A) = fun ω : V => φ ‖ω‖ := by
+    funext ω; simp [A.norm_map]
+  rw [this]
+
+theorem fourierInv_radial_smul_eq (φ : ℝ → ℂ) (u u₀ : sphere (0 : V) 1) (ρ : ℝ) :
+    𝓕⁻ (fun ω : V => φ ‖ω‖) (ρ • (u : V)) = 𝓕⁻ (fun ω : V => φ ‖ω‖) (ρ • (u₀ : V)) :=
+  apply_eq_of_norm_eq _ (fourierInv_radial φ) (by rw [norm_smul_sphere, norm_smul_sphere])
+
+/-- For `x ≠ 0`, `𝓕⁻Φ(x) = 𝓕⁻Φ(‖x‖ u₀)` for a radial `Φ`. -/
+theorem fourierInv_radial_eq_norm_smul (φ : ℝ → ℂ) (u₀ : sphere (0 : V) 1) (x : V) :
+    𝓕⁻ (fun ω : V => φ ‖ω‖) x = 𝓕⁻ (fun ω : V => φ ‖ω‖) (‖x‖ • (u₀ : V)) :=
+  apply_eq_of_norm_eq _ (fourierInv_radial φ)
+    (by rw [norm_smul_sphere, abs_of_nonneg (norm_nonneg x)])
+
+/-- The spherical mean of `𝓕⁻Φ`, `Φ` radial, is `|S| · 𝓕⁻Φ(r u₀)`. -/
+theorem integral_sphere_fourierInv_radial (φ : ℝ → ℂ) (r : ℝ) (u₀ : sphere (0 : V) 1) :
+    ∫ θ : sphere (0 : V) 1, 𝓕⁻ (fun ω : V => φ ‖ω‖) (r • (θ : V)) ∂(volume : Measure V).toSphere =
+      (((volume : Measure V).toSphere univ).toReal : ℂ) * 𝓕⁻ (fun ω : V => φ ‖ω‖) (r • (u₀ : V)) := by
+  simp_rw [fun θ => fourierInv_radial_smul_eq φ θ u₀ r]
+  rw [integral_const, measureReal_def, Complex.real_smul]
 
 /-- **Radialisation commutes with `𝓕⁻`**: for a radial `Φ(ω) = φ(‖ω‖)` and a `0`-homogeneous
 `h`, `|S| ∫_S 𝓕⁻(Φ h)(rθ) dσ = (∫_S h dσ) · ∫_S 𝓕⁻Φ(rθ) dσ`. -/

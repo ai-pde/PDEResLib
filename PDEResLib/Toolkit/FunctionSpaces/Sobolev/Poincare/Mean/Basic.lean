@@ -250,6 +250,36 @@ theorem MemWkp.eLpNorm_le_of_ae_eq_zero (hn : 0 < finrank ℝ E) {Ω : Opens E}
   have h := hu.eLpNorm_sub_setAverage_le hn hconv hdiam hZΩ hZ0 hp
   rwa [average_congr hu0, average_zero, funext fun x => sub_zero (u x)] at h
 
+/-- **Poincaré–Wirtinger inequality, explicit constant**:
+`‖u - ⨍_Ω u‖_{Lᵖ(Ω)} ≤ C Dⁿ μ(Ω)^{-(1 - 1/n)} ‖Du‖_{Lᵖ(Ω)}`, `C = 2 (n μ(B(0,1)) + 2) / n`, for
+every nonempty open convex `Ω` of diameter at most `D`, `1 ≤ p ≤ ∞` and `u ∈ W^{1,p}(Ω; F)`. On a
+ball of radius `r` (`D = 2r`) the right side is `C 2ⁿ μ(B(0,1))^{-(1 - 1/n)} r ‖Du‖_{Lᵖ}`. -/
+theorem MemWkp.eLpNorm_sub_average_le (hn : 0 < finrank ℝ E) {Ω : Opens E}
+    (hconv : Convex ℝ (Ω : Set E)) (hne : (Ω : Set E).Nonempty) {D : ℝ}
+    (hdiam : ∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) {p : ℝ≥0∞} (hp : 1 ≤ p)
+    {u : E → F} (hu : MemWkp μ Ω p 1 u) :
+    eLpNorm (fun x => u x - ⨍ y in Ω, u y ∂μ) p (μ.restrict Ω) ≤
+      ENNReal.ofReal (2 * (finrank ℝ E * μ.real (ball (0 : E) 1) + 2) / finrank ℝ E *
+          D ^ finrank ℝ E) *
+        μ Ω ^ (-(1 - 1 / (finrank ℝ E : ℝ))) * eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) :=
+  hu.eLpNorm_sub_setAverage_le hn hconv hdiam subset_rfl (Ω.isOpen.measure_ne_zero μ hne) hp
+
+/-- **Poincaré inequality with the mean over a subset** (Gilbarg–Trudinger, (7.45)): there is
+`C = C(E, μ) > 0` such that for every open convex `Ω` of diameter at most `D`, every `S ⊆ Ω` with
+`μ(S) > 0`, every `1 ≤ p ≤ ∞` and every `u ∈ W^{1,p}(Ω; F)`,
+`‖u - ⨍_S u‖_{Lᵖ(Ω)} ≤ C Dⁿ μ(S)^{-(1 - 1/n)} ‖Du‖_{Lᵖ(Ω)}`. (`S` need not be measurable.)
+Explicitly `C = 2 (n μ(B(0,1)) + 2) / n` (`PDEResLib.MemWkp.eLpNorm_sub_setAverage_le`). -/
+theorem exists_eLpNorm_sub_setAverage_le (μ : Measure E) [μ.IsAddHaarMeasure] (F : Type*)
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] (hn : 0 < finrank ℝ E) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (Ω : Opens E), Convex ℝ (Ω : Set E) → ∀ D : ℝ,
+      (∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) → ∀ S : Set E, S ⊆ Ω → μ S ≠ 0 →
+      ∀ p : ℝ≥0∞, 1 ≤ p → ∀ u : E → F, MemWkp μ Ω p 1 u →
+        eLpNorm (fun x => u x - ⨍ y in S, u y ∂μ) p (μ.restrict Ω) ≤
+          ENNReal.ofReal (C * D ^ finrank ℝ E) * μ S ^ (-(1 - 1 / (finrank ℝ E : ℝ))) *
+            eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) :=
+  ⟨_, by positivity, fun _ hconv _ hdiam _ hSΩ hS0 _ hp _ hu =>
+    hu.eLpNorm_sub_setAverage_le hn hconv hdiam hSΩ hS0 hp⟩
+
 /-- **Poincaré inequality for functions vanishing on a set of positive measure**: there is
 `C = C(E, μ) > 0` such that `‖u‖_{Lᵖ(Ω)} ≤ C Dⁿ μ(Z)^{-(1 - 1/n)} ‖Du‖_{Lᵖ(Ω)}` for every open
 convex `Ω` of diameter at most `D`, every `Z ⊆ Ω` with `μ(Z) > 0`, `1 ≤ p ≤ ∞` and
@@ -265,5 +295,20 @@ theorem exists_eLpNorm_le_of_ae_eq_zero (μ : Measure E) [μ.IsAddHaarMeasure] (
             eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) :=
   ⟨_, by positivity, fun _ hconv _ hdiam _ hZΩ hZ0 _ hp _ hu hu0 =>
     hu.eLpNorm_le_of_ae_eq_zero hn hconv hdiam hZΩ hZ0 hp hu0⟩
+
+/-- **Poincaré–Wirtinger inequality with explicit constant**: there is `C = C(E, μ) > 0` with
+`‖u - ⨍_Ω u‖_{Lᵖ(Ω)} ≤ C Dⁿ μ(Ω)^{-(1 - 1/n)} ‖Du‖_{Lᵖ(Ω)}` for every nonempty open convex `Ω` of
+diameter at most `D`, `1 ≤ p ≤ ∞` and `u ∈ W^{1,p}(Ω; F)`. Explicitly
+`C = 2 (n μ(B(0,1)) + 2) / n` (`PDEResLib.MemWkp.eLpNorm_sub_average_le`). -/
+theorem exists_eLpNorm_sub_average_le (μ : Measure E) [μ.IsAddHaarMeasure] (F : Type*)
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] (hn : 0 < finrank ℝ E) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (Ω : Opens E), Convex ℝ (Ω : Set E) → (Ω : Set E).Nonempty → ∀ D : ℝ,
+      (∀ x ∈ (Ω : Set E), ∀ y ∈ (Ω : Set E), ‖x - y‖ ≤ D) →
+      ∀ p : ℝ≥0∞, 1 ≤ p → ∀ u : E → F, MemWkp μ Ω p 1 u →
+        eLpNorm (fun x => u x - ⨍ y in Ω, u y ∂μ) p (μ.restrict Ω) ≤
+          ENNReal.ofReal (C * D ^ finrank ℝ E) * μ Ω ^ (-(1 - 1 / (finrank ℝ E : ℝ))) *
+            eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) :=
+  ⟨_, by positivity, fun _ hconv hne _ hdiam _ hp _ hu =>
+    hu.eLpNorm_sub_average_le hn hconv hne hdiam hp⟩
 
 end PDEResLib

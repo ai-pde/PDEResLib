@@ -69,7 +69,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 G] {p : ℝ≥0∞} {s : ℝ}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **Product rule for the difference quotient**:
@@ -114,6 +113,11 @@ theorem norm_fracDiffQuot_le_fracLipKernel {g : E → G} {L B : ℝ} {z : E × E
 theorem fracLipKernel_neg (L B : ℝ) (h : E) :
     fracLipKernel p s L B (-h) = fracLipKernel p s L B h := by
   simp only [fracLipKernel, norm_neg]
+
+/-- The kernel `κ_{L,B}` is nonnegative for `L, B ≥ 0`. -/
+theorem fracLipKernel_nonneg {L B : ℝ} (hL : 0 ≤ L) (hB : 0 ≤ B) (h : E) :
+    0 ≤ fracLipKernel p s L B h :=
+  mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (le_min (mul_nonneg hL (norm_nonneg _)) hB)
 
 end Pointwise
 
@@ -233,6 +237,92 @@ theorem fracDiffENorm_smul_le_of_lipschitzWith (hp : 1 ≤ p) (hp' : p ≠ ⊤) 
   exact_mod_cast eLpNorm_fracLipKernel_le (zero_lt_one.trans_le hp).ne' hp' hs L.coe_nonneg
     (2 * M).coe_nonneg
 
+/-- **Localization from a set to the whole space.** Let `U` be measurable, `δ > 0`, and let `φ`
+vanish outside `K`, where the `δ`-neighbourhood of `K` lies in `U`; let `φ` be `L`-Lipschitz on
+`U` with `‖φ‖ ≤ M` on `U`. Then for `1 ≤ p < ∞`, `s ≥ 0` and `g` a.e. strongly measurable on `U`,
+`[φ g]_{W^{s,p}(E)} ≤ M [g]_{W^{s,p}(U)} + (L^s (2M)^{1-s} + 2 M δ^{-s}) c ‖g‖_{Lᵖ(U)}`,
+`c = ‖κ_{1,1}‖_{Lᵖ}`. The values of `g` outside `U` play no role. -/
+theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs : 0 ≤ s)
+    {U K : Set E} (hU : MeasurableSet U) {δ : ℝ} (hδ : 0 < δ) (hKU : thickening δ K ⊆ U)
+    {φ : E → 𝕜} {L M : ℝ≥0} (hφK : support φ ⊆ K) (hφL : LipschitzOnWith L φ U)
+    (hφM : ∀ x ∈ U, ‖φ x‖ ≤ M) {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict U)) :
+    fracDiffENorm μ univ p s (fun x => φ x • g x) ≤ M * fracDiffENorm μ U p s g +
+      (ENNReal.ofReal (L ^ s * (2 * M) ^ (1 - s)) + 2 * M * ENNReal.ofReal (δ ^ (-s))) *
+        eLpNorm (fracLipKernel p s 1 1) p μ * eLpNorm g p (μ.restrict U) := by
+  have hp₀ : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp'
+  have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp' hp
+  set c := eLpNorm (fracLipKernel (E := E) p s 1 1) p μ
+  set N := eLpNorm g p (μ.restrict U)
+  set Q := fracDiffQuot p s (fun x => φ x • g x)
+  set A := M * fracDiffENorm μ U p s g + ENNReal.ofReal (L ^ s * (2 * M) ^ (1 - s)) * c * N
+  set B := M * N * (ENNReal.ofReal (δ ^ (-s)) * c)
+  have hKU' : K ⊆ U := (self_subset_thickening hδ K).trans hKU
+  have hφU : ∀ x ∉ U, φ x = 0 := fun x hx => notMem_support.1 fun h => hx (hKU' (hφK h))
+  -- on `U × U`: the multiplier bound on `U`
+  have hUU : ∫⁻ z in U ×ˢ U, ‖Q z‖ₑ ^ p.toReal ∂μ.prod μ ≤ A ^ p.toReal := by
+    rw [← Measure.prod_restrict, ← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp']
+    exact ENNReal.rpow_le_rpow (fracDiffENorm_smul_le_of_lipschitzOnWith hp hp' hs
+      hU.nullMeasurableSet hφL hφM hg) hq.le
+  -- on `Uᶜ × E`: only pairs at distance `≥ δ` contribute
+  have hoff : ∫⁻ z, ‖Q z‖ₑ ^ p.toReal ∂(μ.restrict Uᶜ).prod μ ≤ B ^ p.toReal := by
+    rw [← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp']
+    refine ENNReal.rpow_le_rpow ?_ hq.le
+    have hk := measurable_fracLipKernel (E := E) p s δ⁻¹ 1
+    refine (eLpNorm_prod_le_of_le_mul hp₀ hp' Measure.restrict_le_self
+      (((aestronglyMeasurable_indicator_iff hU).2 hg).const_smul (M : ℝ)) hk.stronglyMeasurable
+      ?_).trans ?_
+    · filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem hU.compl)] with z hz
+      obtain ⟨x, y⟩ := z
+      simp only [mem_compl_iff] at hz
+      have hr : 0 ≤ ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) :=
+        Real.rpow_nonneg (norm_nonneg _) _
+      by_cases hy : y ∈ K
+      · have hxy : δ ≤ ‖x - y‖ := by
+          by_contra h
+          exact hz (hKU (mem_thickening_iff.2 ⟨y, hy, by rw [dist_eq_norm]; linarith⟩))
+        have hmin : min (δ⁻¹ * ‖x - y‖) 1 = 1 :=
+          min_eq_right ((one_le_inv_mul₀ hδ).2 hxy)
+        simp only [Q, fracDiffQuot_apply, hφU x hz, zero_smul, zero_sub, norm_smul, norm_neg,
+          Real.norm_of_nonneg hr, Pi.smul_apply, indicator_of_mem (hKU' hy),
+          Real.norm_of_nonneg M.coe_nonneg, fracLipKernel, hmin, mul_one]
+        have := hφM y (hKU' hy)
+        calc ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) * (‖φ y‖ * ‖g y‖)
+            ≤ ‖x - y‖ ^ (-(s + Module.finrank ℝ E * p⁻¹.toReal)) * (M * ‖g y‖) := by gcongr
+          _ = _ := by ring
+      · simp only [Q, fracDiffQuot_apply, hφU x hz, notMem_support.1 fun h => hy (hφK h),
+          zero_smul, sub_zero, smul_zero, norm_zero]
+        positivity
+    · have hk' := eLpNorm_fracLipKernel_le (μ := μ) hp₀ hp' hs (inv_nonneg.2 hδ.le) zero_le_one
+      rw [Real.one_rpow, mul_one, Real.inv_rpow hδ.le, ← Real.rpow_neg hδ.le] at hk'
+      rw [eLpNorm_const_smul, eLpNorm_indicator_eq_eLpNorm_restrict hU,
+        Real.enorm_eq_ofReal M.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+      exact mul_le_mul_right hk' _
+  -- the symmetry `‖Q(y, x)‖ = ‖Q(x, y)‖`
+  have hswap : ∀ z : E × E, ‖Q z.swap‖ₑ ^ p.toReal = ‖Q z‖ₑ ^ p.toReal := fun z => by
+    rw [← ofReal_norm, ← ofReal_norm, norm_fracDiffQuot_swap]
+  -- assembly: `[φ g]ᵖ ≤ Aᵖ + Bᵖ + Bᵖ ≤ (A + B + B)ᵖ`
+  have hsplit : ∫⁻ z, ‖Q z‖ₑ ^ p.toReal ∂μ.prod μ ≤ (A + B + B) ^ p.toReal := by
+    rw [← lintegral_add_compl _ (hU.prod hU), compl_prod_eq_union]
+    calc _ ≤ A ^ p.toReal + (B ^ p.toReal + B ^ p.toReal) :=
+          add_le_add hUU ((lintegral_union_le _ _ _).trans (add_le_add ?_ ?_))
+      _ ≤ (A + B + B) ^ p.toReal := by
+          rw [← add_assoc]
+          exact (add_le_add (ENNReal.add_rpow_le_rpow_add A B hq1) le_rfl).trans
+            (ENNReal.add_rpow_le_rpow_add _ _ hq1)
+    · rwa [← Measure.prod_restrict, Measure.restrict_univ]
+    · rw [← Measure.prod_restrict, Measure.restrict_univ, ← lintegral_prod_swap]
+      simp_rw [hswap]
+      exact hoff
+  have hfin : fracDiffENorm μ univ p s (fun x => φ x • g x) ≤ A + B + B := by
+    rw [fracDiffENorm_univ]
+    refine (ENNReal.rpow_le_rpow_iff hq).1 ?_
+    rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp']
+    exact hsplit
+  refine hfin.trans_eq ?_
+  simp only [A, B]
+  ring
+
 end Multiplier
 
 /-! ### Compactly supported Lipschitz functions -/
@@ -243,7 +333,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   [FiniteDimensional ℝ E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {p : ℝ≥0∞} {s : ℝ}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **Seminorm of a Lipschitz function supported in `K`**: if `g` is `L`-Lipschitz with
@@ -311,6 +400,76 @@ theorem fracDiffENorm_rpow_le_of_support_subset (hp₀ : p ≠ 0) (hp : p ≠ �
         rw [lintegral_add_left hm₁, hA, hB, eLpNorm_rpow_toReal_eq_lintegral hp₀ hp]
         ring
 
+/-- **Quantitative bound for a Lipschitz function supported in `K`**: if `g` is `L`-Lipschitz
+with `‖g‖ ≤ M` and `g = 0` outside `K`, then for `0 < p < ∞` and `s ≥ 0`,
+`[g]_{W^{s,p}(E)} ≤ (2 μ(K))^{1/p} L^s (2M)^{1-s} c`, `c = ‖κ_{1,1}‖_{Lᵖ}` (explicit value in
+`PDEResLib.eLpNorm_fracLipKernel`). -/
+theorem fracDiffENorm_le_of_support_subset (hp₀ : p ≠ 0) (hp : p ≠ ⊤) (hs : 0 ≤ s) {g : E → G}
+    {L M : ℝ≥0} (hgL : LipschitzWith L g) (hgM : ∀ x, ‖g x‖ ≤ M) {K : Set E}
+    (hK : support g ⊆ K) :
+    fracDiffENorm μ univ p s g ≤ (2 * μ K) ^ p.toReal⁻¹ *
+      ENNReal.ofReal (L ^ s * (2 * M) ^ (1 - s)) * eLpNorm (fracLipKernel p s 1 1) p μ := by
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
+  refine (ENNReal.rpow_le_rpow_iff hq).1 ?_
+  calc fracDiffENorm μ univ p s g ^ p.toReal
+      ≤ 2 * μ K * eLpNorm (fracLipKernel p s L (2 * M)) p μ ^ p.toReal :=
+        fracDiffENorm_rpow_le_of_support_subset hp₀ hp hgL hgM hK
+    _ ≤ 2 * μ K * (ENNReal.ofReal (L ^ s * (2 * M) ^ (1 - s)) *
+          eLpNorm (fracLipKernel p s 1 1) p μ) ^ p.toReal := by
+        gcongr
+        exact_mod_cast eLpNorm_fracLipKernel_le hp₀ hp hs L.coe_nonneg (2 * M).coe_nonneg
+    _ = _ := by
+        rw [mul_assoc ((2 * μ K) ^ p.toReal⁻¹),
+          ENNReal.mul_rpow_of_nonneg ((2 * μ K) ^ p.toReal⁻¹) _ hq.le,
+          ENNReal.rpow_inv_rpow hq.ne']
+
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- **Near/far bound on the kernel**: for `0 < p < ∞`, `L, B ≥ 0` and a threshold `R > 0`,
+`‖κ_{L,B}(h)‖ᵖ ≤ Lᵖ ‖h‖^{(1-s)p - n}` for `‖h‖ < R` and `≤ Bᵖ ‖h‖^{-(n+sp)}` for `‖h‖ ≥ R`. -/
+theorem enorm_fracLipKernel_rpow_le (hp₀ : p ≠ 0) (hp : p ≠ ⊤) (L B : ℝ≥0) {R : ℝ} (h : E) :
+    ‖fracLipKernel p s L B h‖ₑ ^ p.toReal ≤
+      if ‖h‖ < R then (L : ℝ≥0∞) ^ p.toReal * ‖h‖ₑ ^ ((1 - s) * p.toReal - n)
+      else (B : ℝ≥0∞) ^ p.toReal * ‖h‖ₑ ^ (-(n + s * p.toReal)) := by
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
+  rcases eq_or_ne h 0 with rfl | h0
+  · simp [fracLipKernel, ENNReal.zero_rpow_of_pos hq]
+  have hr0 : ‖h‖ₑ ≠ 0 := enorm_ne_zero.2 h0
+  rw [enorm_fracLipKernel_rpow hp₀ hp L.coe_nonneg B.coe_nonneg, div_eq_mul_inv,
+    ← ENNReal.rpow_neg]
+  split_ifs
+  · calc ENNReal.ofReal (min (L * ‖h‖) B) ^ p.toReal * ‖h‖ₑ ^ (-(n + s * p.toReal))
+        ≤ ENNReal.ofReal (L * ‖h‖) ^ p.toReal * ‖h‖ₑ ^ (-(n + s * p.toReal)) := by
+          gcongr
+          exact min_le_left _ _
+      _ = _ := by
+          rw [ENNReal.ofReal_mul L.coe_nonneg, ENNReal.ofReal_coe_nnreal, ofReal_norm,
+            ENNReal.mul_rpow_of_nonneg _ _ hq.le, mul_assoc,
+            ← ENNReal.rpow_add _ _ hr0 enorm_ne_top]
+          congr 2
+          ring
+  · gcongr
+    exact (ENNReal.ofReal_le_ofReal (min_le_right _ _)).trans_eq ENNReal.ofReal_coe_nnreal
+
+/-- **Near/far form of the quantitative bound**: if `g` is `L`-Lipschitz with `‖g‖ ≤ M` and
+`g = 0` outside `K`, then for `0 < p < ∞`, `0 < s < 1` and every threshold `R > 0`,
+`[g]_{W^{s,p}(E)}ᵖ ≤ 2 μ(K) (Lᵖ n R^{(1-s)p} / ((1-s)p) + (2M)ᵖ n R^{-sp} / (sp)) μ(B(0,1))`.
+Taking `R = 1/c` gives the bound `[g] ≲ c^s` for functions oscillating at frequency `c`. -/
+theorem fracDiffENorm_rpow_le_near_far_of_support_subset [Nontrivial E] (hp₀ : p ≠ 0)
+    (hp : p ≠ ⊤) (hs₀ : 0 < s) (hs₁ : s < 1) {R : ℝ} (hR : 0 < R) {g : E → G} {L M : ℝ≥0}
+    (hgL : LipschitzWith L g) (hgM : ∀ x, ‖g x‖ ≤ M) {K : Set E} (hK : support g ⊆ K) :
+    fracDiffENorm μ univ p s g ^ p.toReal ≤ 2 * μ K *
+      (((L : ℝ≥0∞) ^ p.toReal * ENNReal.ofReal (n * R ^ ((1 - s) * p.toReal) /
+          ((1 - s) * p.toReal)) +
+        ((2 * M : ℝ≥0) : ℝ≥0∞) ^ p.toReal * ENNReal.ofReal (n * R ^ (-(s * p.toReal)) /
+          (s * p.toReal))) * μ (ball 0 1)) := by
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
+  refine (fracDiffENorm_rpow_le_of_support_subset hp₀ hp hgL hgM hK).trans ?_
+  gcongr
+  rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp, ← lintegral_near_far_profile μ hs₀ hs₁ hq hR
+    (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.coe_ne_top)
+    (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.coe_ne_top)]
+  exact lintegral_mono fun h => by exact_mod_cast enorm_fracLipKernel_rpow_le hp₀ hp L (2 * M) h
+
 /-- **Finiteness for Lipschitz functions with support of finite measure**: if `g` is Lipschitz
 and bounded and vanishes outside a set of finite measure, then `[g]_{W^{s,p}(Ω)} < ∞` for every
 set `Ω`, `0 < p < ∞` and `0 < s < 1`. -/
@@ -364,6 +523,27 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   [FiniteDimensional ℝ E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {𝕜 : Type*} [NormedField 𝕜] [NormedSpace ℝ 𝕜] [NormedSpace 𝕜 G] {p : ℝ≥0∞} {s : ℝ}
+
+/-- **`C¹` multipliers on bounded sets**: for a bounded set `Ω` (not necessarily measurable),
+`φ ∈ C¹(E; 𝕜)`, `1 ≤ p < ∞`, `0 < s < 1` and `g` a.e. strongly measurable on `Ω` with
+`[g]_{W^{s,p}(Ω)} < ∞` and `g ∈ Lᵖ(Ω)`, the product has `[φ g]_{W^{s,p}(Ω)} < ∞`. -/
+theorem fracDiffENorm_smul_lt_top_of_contDiff (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs₀ : 0 < s)
+    (hs₁ : s < 1) {Ω : Set E} (hΩ : Bornology.IsBounded Ω) {φ : E → 𝕜} (hφ : ContDiff ℝ 1 φ)
+    {g : E → G} (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hgs : fracDiffENorm μ Ω p s g < ⊤)
+    (hg₂ : eLpNorm g p (μ.restrict Ω) < ⊤) :
+    fracDiffENorm μ Ω p s (fun x => φ x • g x) < ⊤ := by
+  obtain ⟨L, hL⟩ := exists_lipschitzOnWith_of_isBounded hΩ.closure hφ
+  obtain ⟨M, hM⟩ := exists_norm_le_of_isBounded hΩ.closure hφ.continuous.continuousOn
+  have hae : ∀ᵐ x ∂μ.restrict Ω, x ∈ closure Ω := by
+    refine ae_iff.2 ?_
+    change μ.restrict Ω (closure Ω)ᶜ = 0
+    rw [Measure.restrict_apply isClosed_closure.measurableSet.compl]
+    exact measure_mono_null (fun x hx => hx.1 (subset_closure hx.2)) measure_empty
+  refine (fracDiffENorm_smul_le_aux hp hp' hae hL (fun x hx => hM x hx) hg).trans_lt ?_
+  refine ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.coe_lt_top hgs,
+    ENNReal.mul_lt_top ?_ hg₂⟩
+  exact eLpNorm_fracLipKernel_lt_top μ (zero_lt_one.trans_le hp).ne' hp' hs₀ hs₁ L.coe_nonneg
+    (2 * M).coe_nonneg
 
 end Bounded
 

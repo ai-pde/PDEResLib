@@ -42,7 +42,6 @@ theorem exists_weakTendsto_subseq_of_norm_le {E : Type*} [NormedAddCommGroup E]
   obtain ⟨s, y₀, hs, hconv⟩ := bounded_seq_weak_subseq (x := y) h
   exact ⟨s, y₀, hs, (weakTendsto_of_tendsto_inner hconv).map S.subtypeL⟩
 
-/-- If `WeakTendsto f u` and `WeakTendsto f v`, then `u` equals `v`. -/
 private theorem eq_of_weakTendsto_of_weakTendsto {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] {f : ℕ → Y} {u v : Y} (hu : WeakTendsto f u) (hv : WeakTendsto f v) :
     u = v := by
@@ -67,5 +66,16 @@ theorem exists_mem_lift_of_tendsto_of_norm_le
   exact ⟨v, eq_of_weakTendsto_of_weakTendsto (hv.map I) hlim,
     hv.norm_le_of_frequently (Frequently.of_forall fun n => hA (ns n)),
     mem_of_weakTendsto_of_isClosed_convex hC hconv (fun n => hf (ns n)) hv⟩
+
+/-- **Lift of a strong limit.** If `‖fₙ‖ ≤ A` and `I fₙ → u`, then `u = I v` with `‖v‖ ≤ A`. -/
+theorem exists_lift_of_tendsto_of_norm_le
+    {V Y : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (I : V →L[ℝ] Y)
+    {f : ℕ → V} {u : Y} {A : ℝ} (hA : ∀ n, ‖f n‖ ≤ A)
+    (hu : Tendsto (fun n => I (f n)) atTop (𝓝 u)) :
+    ∃ v : V, I v = u ∧ ‖v‖ ≤ A := by
+  obtain ⟨v, hv, hV, _⟩ := exists_mem_lift_of_tendsto_of_norm_le I hA
+    isClosed_univ (convex_univ (𝕜 := ℝ) (E := V)) (fun _ => mem_univ _) hu
+  exact ⟨v, hv, hV⟩
 
 end PDEResLib

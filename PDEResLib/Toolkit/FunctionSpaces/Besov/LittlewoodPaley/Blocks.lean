@@ -82,7 +82,6 @@ theorem fourier_schwartzLowOp_apply (N : ℕ) (f : 𝓢(V, ℂ)) (ξ : V) :
 
 /-! ### Telescoping and reconstruction -/
 
-/-- `∑ j` belongs to `Finset.range (N + 1), χ.blockOp j u = χ.lowOp N u`. -/
 theorem sum_blockOp (N : ℕ) (u : 𝓢'(V, ℂ)) :
     ∑ j ∈ Finset.range (N + 1), χ.blockOp j u = χ.lowOp N u := by
   have hsum := TemperedDistribution.fourierMultiplierCLM_sum ℂ (g := fun j => ⇑(χ.blockSchwartz j))
@@ -118,8 +117,6 @@ theorem eq_zero_of_blockOp_eq_zero {u : 𝓢'(V, ℂ)} (h : ∀ j, χ.blockOp j 
 
 /-! ### Products of symbols -/
 
-/-- `χ'.blockOp k (χ.blockOp j u)` equals `TemperedDistribution.fourierMultiplierCLM ℂ
-((χ.blockSchwartz j : V → ℂ) * (χ'.blockSchwartz k : V → ℂ)) u`. -/
 theorem blockOp_blockOp (χ' : Cutoff V) (k j : ℕ) (u : 𝓢'(V, ℂ)) :
     χ'.blockOp k (χ.blockOp j u) =
       TemperedDistribution.fourierMultiplierCLM ℂ
@@ -168,14 +165,10 @@ theorem fourierInv_eq_scaledKernel {m m' : 𝓢(V, ℂ)} {N : ℝ} (hN : 0 < N)
     rw [SchwartzMap.fourier_coe, FourierSchwartz.fourier_scaledKernel, h]
   rw [← hF, FourierTransform.fourierInv_fourier_eq]
 
-/-- The inverse Fourier transform of `χ.lowSchwartz N` equals `FourierSchwartz.scaledKernel
-(χ.lowSchwartz 0) (pow_pos two_pos N)`. -/
 theorem fourierInv_lowSchwartz (N : ℕ) :
     𝓕⁻ (χ.lowSchwartz N) = FourierSchwartz.scaledKernel (χ.lowSchwartz 0) (pow_pos two_pos N) :=
   fourierInv_eq_scaledKernel _ fun ξ => by simp [low]
 
-/-- The inverse Fourier transform of `χ.blockSchwartz (j + 1)` equals
-`FourierSchwartz.scaledKernel (χ.blockSchwartz 1) (pow_pos two_pos j)`. -/
 theorem fourierInv_blockSchwartz_succ (j : ℕ) :
     𝓕⁻ (χ.blockSchwartz (j + 1)) =
       FourierSchwartz.scaledKernel (χ.blockSchwartz 1) (pow_pos two_pos j) :=
@@ -218,12 +211,24 @@ theorem sum_window_blockSchwartz_eq_lowSchwartz {j : ℕ} (hj : j ≤ 1) :
   congr 1
   simpa using χ.sum_range_block (j + 1) ξ
 
+/-- The exact norm scaling of a positive-index window with a power weight
+on the convolution variable. See `sum_window_blockSchwartz_eq_lowSchwartz`
+for the windows that contain the low block. -/
+theorem eLpNorm_norm_rpow_mul_norm_fourierInv_sum_window (j : ℕ) (s : ℝ≥0∞) (a : ℝ) :
+    eLpNorm (fun x => ‖x‖ ^ a * ‖(𝓕⁻ (∑ i ∈ window (j + 2), χ.blockSchwartz i) :
+      𝓢(V, ℂ)) x‖) s volume =
+      ENNReal.ofReal (((2 : ℝ) ^ j) ^
+        ((Module.finrank ℝ V : ℝ) * (1 - (1 / s).toReal) - a)) *
+        eLpNorm (fun x => ‖x‖ ^ a * ‖(𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0) :
+          𝓢(V, ℂ)) x‖) s volume := by
+  rw [fourierInv_sum_window_blockSchwartz,
+    FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel]
+
 /-! ### `L^p` bounds -/
 
 /-- The constant of the low-frequency cutoff at scale `1`, `‖𝓕⁻ χ‖_{L^s}`. -/
 def lowConst (s : ℝ≥0∞) : ℝ≥0∞ := eLpNorm ((𝓕⁻ (χ.lowSchwartz 0) : 𝓢(V, ℂ)) : V → ℂ) s volume
 
-/-- `χ.lowConst s` is finite. -/
 theorem lowConst_ne_top (s : ℝ≥0∞) : χ.lowConst s ≠ ∞ :=
   FourierSchwartz.eLpNorm_fourierInv_ne_top _ s
 
@@ -308,13 +313,10 @@ def blockConst : ℝ≥0∞ :=
   max (eLpNorm ((𝓕⁻ (χ.blockSchwartz 0) : 𝓢(V, ℂ)) : V → ℂ) 1 volume)
     (eLpNorm ((𝓕⁻ (χ.blockSchwartz 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume)
 
-/-- `χ.blockConst` is finite. -/
 theorem blockConst_ne_top : χ.blockConst ≠ ∞ :=
   max_ne_top (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
     (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
 
-/-- The $L^1$ seminorm of `((𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)) : V → ℂ)` for `volume` is bounded
-above by `χ.blockConst`. -/
 theorem eLpNorm_fourierInv_blockSchwartz_le (j : ℕ) :
     eLpNorm ((𝓕⁻ (χ.blockSchwartz j) : 𝓢(V, ℂ)) : V → ℂ) 1 volume ≤ χ.blockConst := by
   rcases j with _ | j

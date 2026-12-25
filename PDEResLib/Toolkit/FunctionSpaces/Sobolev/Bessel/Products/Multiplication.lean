@@ -218,6 +218,12 @@ theorem fourier_fourierInv_smul_eq_integral {q : E → ℂ} (hq : Integrable q) 
         rw [← hexp]
         ring
 
+/-- The function `φ = 𝓕⁻ q` is bounded: it lies in `L^∞`. -/
+theorem memLp_top_fourierInv {q : E → ℂ} (hq : Integrable q) :
+    MemLp (𝓕⁻ q) ∞ (volume : Measure E) :=
+  memLp_top_of_bound (continuous_fourierInv_of_integrable hq).aestronglyMeasurable
+    (∫ ζ, ‖q ζ‖) (ae_of_all _ (norm_fourierInv_le q))
+
 omit [CompleteSpace F] in
 /-- `(𝓕⁻ q) • f` is integrable for integrable `q` and `f`. -/
 theorem integrable_fourierInv_smul {q : E → ℂ} (hq : Integrable q) {f : E → F}
@@ -491,6 +497,14 @@ theorem norm_smulLeftFourierInv_apply_le (u : BesselPotentialSpace E F s 2) :
       (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) * ‖u‖ :=
   norm_extendOfSchwartz_apply_le (by simp) _ (norm_smulLeftFourierInvₗ_le hs hq hqa) u
 
+/-- **Norm bound**: `‖φ u‖_{H^s} ≤ 2^{|s|/2} (∫ ⟨ζ⟩^a ‖q(ζ)‖ dζ) ‖u‖_{H^s}` for `φ = 𝓕⁻ q`. -/
+theorem norm_smulLeftFourierInv_le :
+    ‖smulLeftFourierInv (F := F) hs hq hqa‖ ≤
+      2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖ :=
+  norm_extendOfSchwartz_le (by simp) _
+    (mul_nonneg (by positivity) (integral_nonneg fun ζ => by positivity))
+    (norm_smulLeftFourierInvₗ_le hs hq hqa)
+
 /-- Uniqueness: a bounded operator on `H^s` which is multiplication by `𝓕⁻ q` on Schwartz
 functions is `smulLeftFourierInv`. -/
 theorem smulLeftFourierInv_unique
@@ -524,6 +538,21 @@ theorem existsUnique_smulLeftFourierInv_fourierRep :
   filter_upwards [hM f, coeFn_fourierRep_smulLeftFourierInv_ofSchwartz hs hq hqa f] with ξ h₁ h₂
   rw [h₁, ← h₂, smulLeftFourierInv_ofSchwartz]
 
+/-- The multiplication operators for different orders are compatible with the inclusion
+`H^s ⊂ H^{s'}`. -/
+theorem inclusion_smulLeftFourierInv {s' : ℝ} (h : s' ≤ s) (hs' : |s'| ≤ a)
+    (u : BesselPotentialSpace E F s 2) :
+    inclusion F h (smulLeftFourierInv hs hq hqa u) =
+      smulLeftFourierInv hs' hq hqa (inclusion F h u) := by
+  have key : inclusion F h ∘L smulLeftFourierInv hs hq hqa =
+      smulLeftFourierInv hs' hq hqa ∘L inclusion F h := by
+    refine ext_ofSchwartz (by simp) fun f => ?_
+    simp only [ContinuousLinearMap.comp_apply, inclusion_ofSchwartz]
+    refine ext ?_
+    rw [toDistribution_inclusion, toDistribution_smulLeftFourierInv_ofSchwartz,
+      toDistribution_smulLeftFourierInv_ofSchwartz]
+  exact congrArg (fun M => M u) key
+
 end Operator
 
 /-! ### Identification with the multiplication of distributions and of `L²` functions -/
@@ -551,6 +580,38 @@ theorem toDistribution_smulLeftFourierInv (hφ : (𝓕⁻ q).HasTemperateGrowth)
     (integrable_fourierInv_smul hq f.integrable))] with x hx
   rw [hx, SchwartzMap.smulLeftCLM_apply_apply hφ, smul_smul, smul_eq_mul, mul_comm]
 
+/-- For `s ≥ 0`, `smulLeftFourierInv` is the pointwise multiplication of `L²` functions by
+`φ = 𝓕⁻ q`: `(φ u)(x) = φ(x) u(x)` for almost every `x`. -/
+theorem coeFn_toL2_smulLeftFourierInv (hs0 : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
+    (toL2 F hs0 (smulLeftFourierInv hs hq hqa u) : E → F) =ᵐ[volume]
+      fun x => 𝓕⁻ q x • toL2 F hs0 u x := by
+  set T : Lp F 2 (volume : Measure E) →L[ℂ] Lp F 2 (volume : Measure E) :=
+    (ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F).holderL volume ∞ 2 2
+      ((memLp_top_fourierInv hq).toLp _) with hT
+  have hTg : ∀ g : Lp F 2 (volume : Measure E), (T g : E → F) =ᵐ[volume] fun x => 𝓕⁻ q x • g x :=
+    fun g => by
+      filter_upwards [ContinuousLinearMap.coeFn_holder (r := 2)
+        (ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F)
+        ((memLp_top_fourierInv hq).toLp _) g, (memLp_top_fourierInv hq).coeFn_toLp] with x h₁ h₂
+      rw [hT, show ∀ v, ((ContinuousLinearMap.lsmul ℂ ℂ : ℂ →L[ℂ] F →L[ℂ] F).holderL volume ∞ 2 2
+        ((memLp_top_fourierInv hq).toLp _)) v = ContinuousLinearMap.holder 2
+          (ContinuousLinearMap.lsmul ℂ ℂ) ((memLp_top_fourierInv hq).toLp _) v from fun _ => rfl,
+        h₁, h₂, ContinuousLinearMap.lsmul_apply]
+  have key : toL2 F hs0 ∘L smulLeftFourierInv hs hq hqa = T ∘L toL2 F hs0 := by
+    refine ext_ofSchwartz (by simp) fun f => ?_
+    simp only [ContinuousLinearMap.comp_apply, toL2_ofSchwartz]
+    refine (toL2_eq_iff hs0).2 ?_
+    rw [toDistribution_smulLeftFourierInv_ofSchwartz]
+    refine coe_lp_eq_of_ae_eq ?_
+    filter_upwards [MemLp.coeFn_toLp (memLp_one_iff_integrable.2
+      (integrable_fourierInv_smul hq f.integrable)), hTg (f.toLp 2), f.coeFn_toLp 2 volume]
+      with x h₁ h₂ h₃
+    rw [h₁, h₂, h₃]
+  have hu := congrArg (fun M => M u) key
+  simp only [ContinuousLinearMap.comp_apply] at hu
+  rw [hu]
+  exact hTg _
+
 include hs hq hqa in
 /-- **Multiplication of `H^s` distributions by `φ = 𝓕⁻ q`**: if `φ` has temperate growth and
 `∫ ⟨ζ⟩^a ‖q(ζ)‖ dζ < ∞` with `|s| ≤ a`, then `u ∈ H^s` implies `φ u ∈ H^s`. -/
@@ -558,6 +619,21 @@ theorem memSobolev_smulLeftCLM_fourierInv (hφ : (𝓕⁻ q).HasTemperateGrowth)
     (hu : MemSobolev s 2 u) : MemSobolev s 2 (smulLeftCLM F (𝓕⁻ q) u) := by
   have h := (smulLeftFourierInv hs hq hqa (ofMemSobolev hu)).memSobolev
   rwa [toDistribution_smulLeftFourierInv hs hq hqa hφ, toDistribution_ofMemSobolev] at h
+
+/-- The norm bound for `memSobolev_smulLeftCLM_fourierInv`:
+`‖φ u‖_{H^s} ≤ 2^{|s|/2} (∫ ⟨ζ⟩^a ‖q(ζ)‖ dζ) ‖u‖_{H^s}`. -/
+theorem norm_ofMemSobolev_smulLeftCLM_fourierInv_le (hφ : (𝓕⁻ q).HasTemperateGrowth)
+    {u : 𝓢'(E, F)} (hu : MemSobolev s 2 u) :
+    ‖(ofMemSobolev (memSobolev_smulLeftCLM_fourierInv hs hq hqa hφ hu) :
+        BesselPotentialSpace E F s 2)‖ ≤
+      (2 ^ (|s| / 2) * ∫ ζ, (1 + ‖ζ‖ ^ 2) ^ (a / 2) * ‖q ζ‖) *
+        ‖(ofMemSobolev hu : BesselPotentialSpace E F s 2)‖ := by
+  have e : (ofMemSobolev (memSobolev_smulLeftCLM_fourierInv hs hq hqa hφ hu) :
+      BesselPotentialSpace E F s 2) = smulLeftFourierInv hs hq hqa (ofMemSobolev hu) :=
+    ext <| (toDistribution_ofMemSobolev _).trans <| by
+      rw [toDistribution_smulLeftFourierInv hs hq hqa hφ, toDistribution_ofMemSobolev]
+  rw [e]
+  exact norm_smulLeftFourierInv_apply_le hs hq hqa _
 
 end Identification
 

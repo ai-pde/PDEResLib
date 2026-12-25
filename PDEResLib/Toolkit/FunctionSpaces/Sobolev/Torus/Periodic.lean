@@ -72,6 +72,20 @@ theorem apply_add_latticePt {α : Type*} {f : EuclideanSpace ℝ (Fin n) → α}
     exact (ih (x + ((z a : ℤ) : ℝ) • EuclideanSpace.single a 1)).trans
       (periodic_int_shift hp x a (z a))
 
+/-- The partial derivatives of a periodic function are periodic. -/
+theorem fderiv_apply_add_single {f : EuclideanSpace ℝ (Fin n) → ℂ}
+    (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x) (j : Fin n) (x : EuclideanSpace ℝ (Fin n))
+    (i : Fin n) :
+    fderiv ℝ f (x + EuclideanSpace.single i 1) (EuclideanSpace.single j 1) =
+      fderiv ℝ f x (EuclideanSpace.single j 1) := by
+  have h1 : (fun y => f (y + EuclideanSpace.single i 1)) = f := funext fun y => hp y i
+  rw [← fderiv_comp_add_right (EuclideanSpace.single i 1), h1]
+
+/-- The partial derivatives of a smooth function are smooth. -/
+theorem contDiff_fderiv_apply_single {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : ContDiff ℝ ∞ f)
+    (j : Fin n) : ContDiff ℝ ∞ fun x => fderiv ℝ f x (EuclideanSpace.single j 1) :=
+  (hf.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const
+
 /-- `π` is a quotient map. -/
 theorem isQuotientMap_toTorus :
     Topology.IsQuotientMap (toTorus : EuclideanSpace ℝ (Fin n) → UnitAddTorus (Fin n)) := by
@@ -109,6 +123,58 @@ theorem torusOf_comp_toTorus (f : EuclideanSpace ℝ (Fin n) → ℂ) (hc : Cont
 
 /-! ### Fourier coefficients -/
 
+/-- `f̂(k) = ∫_{(0,1]ⁿ} e^{-2πi k·x} f(x) dx`. -/
+theorem mFourierCoeff_torusOf (f : EuclideanSpace ℝ (Fin n) → ℂ) (hc : Continuous f)
+    (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x) (k : Fin n → ℤ) :
+    mFourierCoeff (torusOf f hc hp) k =
+      ∫ x in {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Ioc (0 : ℝ) 1},
+        mFourier (-k) (toTorus x) * f x := by
+  unfold mFourierCoeff
+  rw [← setIntegral_cell_comp_toTorus]
+  simp
+
+/-- The unit cell `(0,1]ⁿ` and the closed unit cube agree up to a null set. -/
+private theorem cell_ae_eq_Icc :
+    {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Ioc (0 : ℝ) 1} =ᵐ[volume]
+      {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Icc (0 : ℝ) 1} := by
+  have h := (PiLp.volume_preserving_ofLp (Fin n)).quasiMeasurePreserving.preimage_ae_eq
+    (Measure.univ_pi_Ioc_ae_eq_Icc (μ := fun _ : Fin n => (volume : Measure ℝ))
+      (f := fun _ => (0 : ℝ)) (g := fun _ => 1))
+  have e1 : {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Ioc (0 : ℝ) 1} =
+      WithLp.ofLp ⁻¹' (univ.pi fun _ => Ioc (0 : ℝ) 1) := by
+    ext x; simp
+  have e2 : {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Icc (0 : ℝ) 1} =
+      WithLp.ofLp ⁻¹' Icc (fun _ => (0 : ℝ)) (fun _ => 1) := by
+    ext x; simp [Pi.le_def, forall_and]
+  rw [e1, e2]
+  exact h
+
+/-- `f̂(k) = ∫_{[0,1]ⁿ} e^{-2πi k·x} f(x) dx`, over the closed unit cube. -/
+theorem mFourierCoeff_torusOf_Icc (f : EuclideanSpace ℝ (Fin n) → ℂ) (hc : Continuous f)
+    (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x) (k : Fin n → ℤ) :
+    mFourierCoeff (torusOf f hc hp) k =
+      ∫ x in {x : EuclideanSpace ℝ (Fin n) | ∀ i, x i ∈ Icc (0 : ℝ) 1},
+        mFourier (-k) (toTorus x) * f x := by
+  rw [mFourierCoeff_torusOf, setIntegral_congr_set cell_ae_eq_Icc]
+
+/-- A continuous function on the torus is integrable. -/
+private theorem integrable_of_continuousMap (g : C(UnitAddTorus (Fin n), ℂ)) :
+    Integrable (g : UnitAddTorus (Fin n) → ℂ) :=
+  (ContinuousMap.toLp (E := ℂ) 2 volume ℂ g |> fun h => (Lp.memLp h).integrable one_le_two)
+    |>.congr (ContinuousMap.coeFn_toLp volume g)
+
+/-- **Integration by parts on the torus**: `(∂ⱼf)^(k) = 2πi kⱼ f̂(k)` for `C¹` periodic `f`. -/
+theorem mFourierCoeff_torusOf_fderiv (j : Fin n) {f : EuclideanSpace ℝ (Fin n) → ℂ}
+    (hf : ContDiff ℝ 1 f) (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x)
+    (hc' : Continuous fun x => fderiv ℝ f x (EuclideanSpace.single j 1)) (k : Fin n → ℤ) :
+    mFourierCoeff (torusOf (fun x => fderiv ℝ f x (EuclideanSpace.single j 1)) hc'
+        (fun x i => fderiv_apply_add_single hp j x i)) k =
+      2 * Real.pi * Complex.I * (k j : ℂ) * mFourierCoeff (torusOf f hf.continuous hp) k := by
+  refine mFourierCoeff_eq_of_hasWeakLineDeriv (integrable_of_continuousMap _)
+    (integrable_of_continuousMap _) (Ω := ⊤) (subset_univ _) ?_ k
+  rw [torusOf_comp_toTorus, torusOf_comp_toTorus]
+  exact hasWeakLineDeriv_of_contDiffOn hf.contDiffOn _
+
 /-! ### Smooth periodic functions in `Hˢ(𝕋ⁿ)` -/
 
 /-- The Fourier coefficients of a smooth periodic function decay faster than any power, so it
@@ -142,6 +208,19 @@ def ofPeriodic (f : EuclideanSpace ℝ (Fin n) → ℂ) (hf : ContDiff ℝ ∞ f
     (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x) (s : ℝ) (k : Fin n → ℤ) :
     coeff (ofPeriodic f hf hp s) k = mFourierCoeff (torusOf f hf.continuous hp) k :=
   coeff_ofCoeff _ _ k
+
+/-- **The Fourier derivative of a smooth periodic function is its classical derivative**:
+`∂ⱼ (ofPeriodic f) = ofPeriodic (∂ⱼ f)` in `H^{s-1}`. -/
+theorem partialDeriv_ofPeriodic (f : EuclideanSpace ℝ (Fin n) → ℂ) (hf : ContDiff ℝ ∞ f)
+    (hp : ∀ x i, f (x + EuclideanSpace.single i 1) = f x) (s : ℝ) (j : Fin n) :
+    partialDeriv j (ofPeriodic f hf hp s) =
+      ofPeriodic (fun x => fderiv ℝ f x (EuclideanSpace.single j 1))
+        (contDiff_fderiv_apply_single hf j) (fun x i => fderiv_apply_add_single hp j x i)
+        (s - 1) := by
+  ext k
+  rw [coeff_partialDeriv, coeff_ofPeriodic, coeff_ofPeriodic,
+    mFourierCoeff_torusOf_fderiv j (hf.of_le (by exact_mod_cast le_top)) hp
+      (contDiff_fderiv_apply_single hf j).continuous]
 
 /-- `ofPeriodic f` is represented by `f` in `L²(𝕋ⁿ)`. -/
 theorem toL2_ofPeriodic (f : EuclideanSpace ℝ (Fin n) → ℂ) (hf : ContDiff ℝ ∞ f)

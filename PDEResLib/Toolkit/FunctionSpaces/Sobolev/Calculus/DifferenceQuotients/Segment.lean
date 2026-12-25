@@ -416,6 +416,15 @@ theorem HasWeakLineDeriv.ae_restrict_sub_eq_intervalIntegral {Ω : Opens E} {f g
   ae_restrict_of_ae_forall_add_smul_mem Ω.isOpen hA
     (hfg.ae_intervalIntegrable_and_sub_eq.mono fun _ hx hseg => (hx hseg).2)
 
+/-- **Sobolev functions integrate their weak differential along segments**: for
+`f ∈ W^{k,p}(Ω; F)`, `k ≥ 1`, and a set `A` of points whose segment `[x, x + h]` lies in `Ω`,
+`f (x + h) - f x = ∫₀¹ Df (x + t • h) h dt` for a.e. `x ∈ A`. -/
+theorem MemWkp.ae_restrict_sub_eq_intervalIntegral {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ}
+    {f : E → F} (hf : MemWkp μ Ω p k f) (hk : 1 ≤ k) {A : Set E} {h : E}
+    (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω) :
+    ∀ᵐ x ∂μ.restrict A, f (x + h) - f x = ∫ t in (0 : ℝ)..1, weakFDeriv μ Ω f (x + t • h) h :=
+  ((hf.hasWeakFDeriv_weakFDeriv hk).2 h).ae_restrict_sub_eq_intervalIntegral hA
+
 /-- **Difference quotients are averages of the weak derivative**: if `g` is a weak derivative of
 `f` along `v` on `Ω`, `t ≠ 0` and the segment `[x, x + t • v]` lies in `Ω` for every `x ∈ A`, then
 `t⁻¹ (f (x + t • v) - f x) = ∫₀¹ g (x + s • t • v) ds` for a.e. `x ∈ A`. -/
@@ -490,6 +499,17 @@ theorem HasWeakLineDeriv.eLpNorm_sub_comp_add_le {Ω : Opens E} {f g : E → F} 
     refine ENNReal.rpow_le_rpow ?_ (by positivity)
     exact setLIntegral_enorm_intervalIntegral_comp_add_smul_rpow_le hgm.stronglyMeasurable_mk hA hq
 
+/-- **The sharp difference estimate for `W^{1,p}`**: for `f ∈ W^{k,p}(Ω; F)`, `k ≥ 1`,
+`1 ≤ p ≤ ∞`, and a set `A` of points whose segment `[x, x + h]` lies in `Ω`,
+`‖f (· + h) - f‖_{Lᵖ(A)} ≤ ‖Df · h‖_{Lᵖ(Ω)}`. This refines
+`MemWkp.eLpNorm_sub_comp_add_le_of_one_le` (`‖h‖ ‖Df‖` with the operator norm). -/
+theorem MemWkp.eLpNorm_sub_comp_add_le_weakFDeriv_apply {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ}
+    {f : E → F} (hf : MemWkp μ Ω p k f) (hk : 1 ≤ k) (hp1 : 1 ≤ p) {A : Set E} {h : E}
+    (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω) :
+    eLpNorm (fun x => f (x + h) - f x) p (μ.restrict A) ≤
+      eLpNorm (fun x => weakFDeriv μ Ω f x h) p (μ.restrict Ω) :=
+  ((hf.hasWeakFDeriv_weakFDeriv hk).2 h).eLpNorm_sub_comp_add_le hA hp1
+
 /-- **The difference-quotient estimate** (Evans §5.8.2, Theorem 3 (i), with constant `1`): if `g`
 is a weak derivative of `f` along `v` on `Ω` and the segment `[x, x + t • v]` lies in `Ω` for every
 `x ∈ A`, then for `1 ≤ p ≤ ∞`, `‖t⁻¹ (f (· + t • v) - f)‖_{Lᵖ(A)} ≤ ‖g‖_{Lᵖ(Ω)}`. -/
@@ -507,6 +527,16 @@ theorem HasWeakLineDeriv.eLpNorm_slope_le {Ω : Opens E} {f g : E → F} {v : E}
       ≤ ‖t⁻¹‖ₑ * eLpNorm (t • g) p (μ.restrict Ω) := by gcongr
     _ = eLpNorm g p (μ.restrict Ω) := by
       rw [eLpNorm_const_smul, ← mul_assoc, ← enorm_mul, inv_mul_cancel₀ ht, enorm_one, one_mul]
+
+/-- **The difference-quotient estimate for `W^{1,p}`** (Evans §5.8.2, Theorem 3 (i), with
+constant `1`): for `f ∈ W^{k,p}(Ω; F)`, `k ≥ 1`, `1 ≤ p ≤ ∞`, and a set `A` of points whose
+segment `[x, x + t • v]` lies in `Ω`, `‖t⁻¹ (f (· + t • v) - f)‖_{Lᵖ(A)} ≤ ‖Df · v‖_{Lᵖ(Ω)}`. -/
+theorem MemWkp.eLpNorm_slope_le {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ} {f : E → F}
+    (hf : MemWkp μ Ω p k f) (hk : 1 ≤ k) (hp1 : 1 ≤ p) {A : Set E} {t : ℝ} {v : E}
+    (hA : ∀ x ∈ A, ∀ s ∈ Icc (0 : ℝ) 1, x + s • (t • v) ∈ Ω) :
+    eLpNorm (fun x => t⁻¹ • (f (x + t • v) - f x)) p (μ.restrict A) ≤
+      eLpNorm (fun x => weakFDeriv μ Ω f x v) p (μ.restrict Ω) :=
+  ((hf.hasWeakFDeriv_weakFDeriv hk).2 v).eLpNorm_slope_le hA hp1
 
 /-- **Difference quotients converge to the weak derivative in `Lᵖ`**, `1 ≤ p < ∞`: if `g ∈ Lᵖ(Ω)`
 is a weak derivative of `f` along `v` on `Ω` and `x + s • v ∈ Ω` for all `x ∈ A` and

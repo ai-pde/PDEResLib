@@ -61,6 +61,12 @@ theorem normSq_sub_comm (k m : d → ℤ) : normSq (k - m) = normSq (m - k) := b
 theorem bracket_sub_comm (k m : d → ℤ) : bracket (k - m) = bracket (m - k) := by
   rw [bracket, bracket, normSq_sub_comm]
 
+/-- `⟨k⟩ˢ = (1 + ‖k‖²)^{s/2}`. -/
+private theorem rpow_bracket_eq_half (k : d → ℤ) (s : ℝ) :
+    (1 + ‖PoissonSummation.latticePt k‖ ^ 2) ^ (s / 2) = bracket k ^ s := by
+  rw [bracket_eq_sqrt_norm, Real.sqrt_eq_rpow, ← Real.rpow_mul (by positivity)]
+  ring_nf
+
 /-- **Lattice sums**: `Σₖ ⟨k⟩^{−r} < ∞` for `r > d`. -/
 theorem summable_rpow_bracket_neg {r : ℝ} (hr : (Fintype.card d : ℝ) < r) :
     Summable fun k : d → ℤ => bracket k ^ (-r) := by
@@ -82,6 +88,10 @@ theorem summable_rpow_bracket_neg {r : ℝ} (hr : (Fintype.card d : ℝ) < r) :
   refine Real.rpow_le_rpow_of_nonpos hpos ?_ (by linarith)
   rw [bracket_eq_sqrt_norm]
   exact Real.le_sqrt_of_sq_le (by linarith)
+
+/-- `|k| ≤ ⟨k⟩`. -/
+theorem sqrt_normSq_le_bracket (k : d → ℤ) : Real.sqrt (normSq k) ≤ bracket k := by
+  exact Real.sqrt_le_sqrt (by linarith)
 
 /-- `⟨k⟩ ≤ ⟨m⟩ + |k − m| ≤ ⟨m⟩ + ⟨k − m⟩`. -/
 theorem bracket_le_add (k m : d → ℤ) : bracket k ≤ bracket m + bracket (k - m) := by
@@ -129,6 +139,19 @@ theorem rpow_bracket_le_add (k m : d → ℤ) {s : ℝ} (hs : 0 ≤ s) :
         Real.rpow_le_rpow (bracket_pos k).le (bracket_le_add k m) hs
     _ ≤ 2 ^ s * (bracket m ^ s + bracket (k - m) ^ s) :=
         add_rpow_le_two_rpow_mul (bracket_pos m).le (bracket_pos _).le hs
+
+/-- **Peetre's inequality** for brackets: `⟨k⟩ˢ ≤ 2^{|s|/2} ⟨m⟩ˢ ⟨k − m⟩^{|s|}`. -/
+theorem rpow_bracket_le_mul (k m : d → ℤ) (s : ℝ) :
+    bracket k ^ s ≤ 2 ^ (|s| / 2) * bracket m ^ s * bracket (k - m) ^ |s| := by
+  have hlat : PoissonSummation.latticePt (k - m) =
+      PoissonSummation.latticePt k - PoissonSummation.latticePt m := by
+    ext i; simp
+  have h := Peetre.peetre (PoissonSummation.latticePt k) (PoissonSummation.latticePt m) (s / 2)
+  rw [← hlat, abs_div, abs_two, rpow_bracket_eq_half k, show -(s / 2) = (-s) / 2 by ring,
+    rpow_bracket_eq_half m, rpow_bracket_eq_half (k - m), Real.rpow_neg (bracket_pos m).le] at h
+  have hm := rpow_bracket_pos m s
+  rw [mul_inv_le_iff₀ hm] at h
+  linarith
 
 /-- The commutator bound: `|⟨k⟩ˢ − ⟨m⟩ˢ| ≤ s 2ˢ ⟨k − m⟩ (⟨k − m⟩^{s−1} + ⟨m⟩^{s−1})` for `s ≥ 1`
 (mean value theorem for `x ↦ xˢ`, then `bracket_le_add`). -/

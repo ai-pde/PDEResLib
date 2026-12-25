@@ -1,4 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Mikhlin.Basic
-
-import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszTransform
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Mikhlin.LpOperator
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Mikhlin.Riesz
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.Mikhlin.Symbols

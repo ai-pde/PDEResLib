@@ -3,12 +3,6 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.CaccioppoliIne
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.TestFunctionPairing
 import PDEResLib.Toolkit.FunctionalAnalysis.Distributions.SmoothTestFunctionDensity
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import PDEResLib.Toolkit.Calculus.Library.SmoothCutoff
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.FunctionSpaces.Holder.Library.HolderSpaces
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.WeakSolutionFunctionLevel
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.GardingPointwiseEllipticity
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.InteriorC1AlphaNearLaplacianLp
 
 /-!
 # Interior `H²` Estimate for Divergence-Form Elliptic Equations
@@ -55,56 +49,41 @@ namespace Elliptic
 
 variable {d : ℕ}
 
-/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-! ## Partial derivatives -/
 
 /-- The partial derivative `∂ᵢ f (x) = Df(x) eᵢ`. -/
 noncomputable def pd (i : Fin d) (f : E → ℝ) (x : E) : ℝ :=
-  toolkit_unfold% (_root_.Elliptic.Fn.pderiv i f x)
+  fderiv ℝ f x (EuclideanSpace.single i 1)
 
-/-- The topological support of `pd i f` is contained in the topological support of `f`. -/
 theorem tsupport_pd_subset (i : Fin d) (f : E → ℝ) : tsupport (pd i f) ⊆ tsupport f :=
   tsupport_dirDeriv_subset f _
 
-/-- If `x` lies outside the topological support of `f`, then `pd i f x` vanishes. -/
 theorem pd_eq_zero_of_notMem_tsupport {i : Fin d} {f : E → ℝ} {x : E} (hx : x ∉ tsupport f) :
-    pd i f x = 0 := by
-  apply _root_.Elliptic.Fn.pderiv_eq_zero_of_notMem_tsupport <;> assumption
+    pd i f x = 0 :=
+  image_eq_zero_of_notMem_tsupport fun h => hx (tsupport_pd_subset i f h)
 
-/-- If `f` has compact support, then the partial derivative of `f` in direction `i` has compact
-support. -/
 theorem hasCompactSupport_pd {f : E → ℝ} (hf : HasCompactSupport f) (i : Fin d) :
     HasCompactSupport (pd i f) :=
-  _root_.GardingPointwise.hasCompactSupport_pd hf i
+  hasCompactSupport_dirDeriv hf _
 
-/-- If `f` is of differentiability order `n + 1`, then the partial derivative of `f` in direction
-`i` is of differentiability order `n`. -/
 theorem contDiff_pd {n : ℕ} {f : E → ℝ} (hf : ContDiff ℝ (n + 1) f) (i : Fin d) :
     ContDiff ℝ n (pd i f) :=
-  _root_.Elliptic.InteriorC1Alpha.contDiff_coordDeriv hf i
+  contDiff_dirDeriv hf _
 
-/-- If `U` is open and `f` is of differentiability order `n + 1` on `U`, then the partial
-derivative of `f` in direction `i` is of differentiability order `n` on `U`. -/
 theorem contDiffOn_pd_of_isOpen {n : ℕ} {U : Set E} (hU : IsOpen U) {f : E → ℝ}
-    (hf : ContDiffOn ℝ (n + 1) f U) (i : Fin d) : ContDiffOn ℝ n (pd i f) U := by
-  apply _root_.Library.HolderSpace.contDiffOn_partialDeriv <;> assumption
+    (hf : ContDiffOn ℝ (n + 1) f U) (i : Fin d) : ContDiffOn ℝ n (pd i f) U :=
+  contDiffOn_dirDeriv_of_isOpen hU hf _
 
-/-- If `U` is open and `f` is continuously differentiable on `U`, then `pd i f` is continuous on
-`U`. -/
 theorem continuousOn_pd_of_isOpen {U : Set E} (hU : IsOpen U) {f : E → ℝ}
     (hf : ContDiffOn ℝ 1 f U) (i : Fin d) : ContinuousOn (pd i f) U :=
   continuousOn_dirDeriv_of_isOpen hU hf _
 
-/-- If `f` is twice continuously differentiable at `x`, then `pd i (pd k f) x` equals `pd k (pd i
-f) x`. -/
 theorem pd_comm_of_contDiffAt {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (i k : Fin d) :
     pd i (pd k f) x = pd k (pd i f) x :=
   dirDeriv2_comm_of_contDiffAt hf _ _
 
-/-- If `f` is twice continuously differentiable, then `pd i (pd k f) x` equals `pd k (pd i f) x`.
--/
 theorem pd_comm {f : E → ℝ} (hf : ContDiff ℝ 2 f) (i k : Fin d) (x : E) :
     pd i (pd k f) x = pd k (pd i f) x :=
   dirDeriv2_comm hf _ _ x
@@ -125,8 +104,58 @@ theorem exists_cutoff_family {r R : ℝ} (hr : 0 < r) (hrR : r < R) :
     ∃ (C₀ : ℝ) (η : E → E → ℝ), 0 ≤ C₀ ∧ ∀ y : E,
       ContDiff ℝ ∞ (η y) ∧ HasCompactSupport (η y) ∧ tsupport (η y) ⊆ Metric.ball y R ∧
       (∀ x, η y x ∈ Icc (0 : ℝ) 1) ∧ (∀ x ∈ Metric.closedBall y r, η y x = 1) ∧
-      ∀ x, ∑ i, pd i (η y) x ^ 2 ≤ C₀ ^ 2 :=
-  _root_.Library.SmoothCutoff.exists_cutoff_family hr hrR
+      ∀ x, ∑ i, pd i (η y) x ^ 2 ≤ C₀ ^ 2 := by
+  let f : ContDiffBump (0 : E) := ⟨r, (r + R) / 2, hr, by linarith⟩
+  have hf : ContDiff ℝ ∞ f := f.contDiff
+  have hf1 : ContDiff ℝ 1 f := contDiff_infty.mp hf 1
+  have hfc : HasCompactSupport f := f.hasCompactSupport
+  obtain ⟨C, hC⟩ := (hf1.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
+    (hfc.fderiv ℝ)
+  refine ⟨Real.sqrt d * max C 0, fun y x => f (x - y), by positivity, fun y => ?_⟩
+  have hsupp : Function.support (fun x => f (x - y)) ⊆ Metric.closedBall y f.rOut := by
+    intro x hx
+    have h1 : x - y ∈ Metric.ball (0 : E) f.rOut := f.support_eq ▸ hx
+    rw [mem_ball_zero_iff] at h1
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    exact h1.le
+  have hrOut : f.rOut = (r + R) / 2 := rfl
+  refine ⟨hf.comp (contDiff_id.sub contDiff_const),
+    HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall _ _) hsupp, ?_,
+    fun x => ⟨f.nonneg, f.le_one⟩, fun x hx => ?_, fun x => ?_⟩
+  · refine (closure_minimal hsupp Metric.isClosed_closedBall).trans
+      (Metric.closedBall_subset_ball ?_)
+    rw [hrOut]; linarith
+  · apply f.one_of_mem_closedBall
+    rw [Metric.mem_closedBall, dist_zero_right, ← dist_eq_norm]
+    exact hx
+  · -- the gradient bound, transported by translation
+    have hder : ∀ i,
+        pd i (fun x => f (x - y)) x = fderiv ℝ f (x - y) (EuclideanSpace.single i 1) := by
+      intro i
+      unfold pd
+      have h := ((hf1.differentiable one_ne_zero) (x - y)).hasFDerivAt.comp x
+        ((hasFDerivAt_id x).sub_const y)
+      have h' : HasFDerivAt (fun x => f (x - y))
+          ((fderiv ℝ f (x - y)).comp (ContinuousLinearMap.id ℝ E)) x := h
+      rw [h'.fderiv]
+      simp
+    have hbound : ∀ i, pd i (fun x => f (x - y)) x ^ 2 ≤ (max C 0) ^ 2 := by
+      intro i
+      rw [hder i]
+      have h1 : ‖fderiv ℝ f (x - y) (EuclideanSpace.single i 1)‖ ≤
+          ‖fderiv ℝ f (x - y)‖ * ‖(EuclideanSpace.single i (1 : ℝ) : E)‖ :=
+        ContinuousLinearMap.le_opNorm _ _
+      rw [EuclideanSpace.norm_single, norm_one, mul_one, Real.norm_eq_abs] at h1
+      have h2 : |fderiv ℝ f (x - y) (EuclideanSpace.single i 1)| ≤ max C 0 :=
+        h1.trans ((hC (x - y)).trans (le_max_left _ _))
+      calc fderiv ℝ f (x - y) (EuclideanSpace.single i 1) ^ 2
+          = |fderiv ℝ f (x - y) (EuclideanSpace.single i 1)| ^ 2 := (sq_abs _).symm
+        _ ≤ (max C 0) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h2 2
+    calc ∑ i, pd i (fun x => f (x - y)) x ^ 2 ≤ ∑ _i : Fin d, (max C 0) ^ 2 :=
+          Finset.sum_le_sum fun i _ => hbound i
+      _ = d * (max C 0) ^ 2 := by simp
+      _ = (Real.sqrt d * max C 0) ^ 2 := by
+          rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
 
 /-! ## The product rule for `η² w` -/
 
@@ -475,5 +504,55 @@ theorem weak_identity_of_C2_tests {U : Set E} (hU : IsOpen U) {F : E → Fin d �
   PDEResLib.SmoothTestFunctionDensity.integral_sum_dirDeriv_mul_eq_zero_of_forall_smooth
     hU (fun j : Fin d => EuclideanSpace.single j 1) hF
     (fun ψ hψ hψc hψU => h ψ (contDiff_infty.mp hψ 2) hψc hψU) hφ hφc hφU
+
+/-- **Interior `H²` estimate** (uniform constant, no density hypothesis).  For every dimension
+`d`, ellipticity constant `μ > 0` and coefficient-derivative bound `L` there is `C > 0` such
+that: whenever `U ⊆ ℝ^d` is open, `closedBall y 2 ⊆ U`, `A = (aⁱʲ)` is symmetric on `U` with
+`μ|ξ|² ≤ ξᵀAξ ≤ μ⁻¹|ξ|²`, `aⁱʲ ∈ C¹(U)` with `|∂ₖaⁱʲ| ≤ L` on `B(y,2)`, and `u ∈ C²(U)` solves
+`Σⱼ ∂ⱼ(Σᵢ aⁱʲ ∂ᵢu) = 0` on `U`, then
+
+  `∫_{B(y,1)} Σᵢₖ (∂ᵢ∂ₖu)² ≤ C ∫_{B(y,2)} Σᵢ (∂ᵢu)²`. -/
+theorem interior_H2_estimate_unconditional {μ L : ℝ} (hμ : 0 < μ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (U : Set E), IsOpen U → ∀ (y : E), Metric.closedBall y 2 ⊆ U →
+      ∀ (a : E → Fin d → Fin d → ℝ) (u : E → ℝ),
+      (∀ x ∈ U, ∀ i j, a x i j = a x j i) →
+      (∀ x ∈ U, ∀ ξ : Fin d → ℝ, μ * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j) →
+      (∀ x ∈ U, ∀ ξ : Fin d → ℝ, ∑ i, ∑ j, a x i j * ξ i * ξ j ≤ μ⁻¹ * ∑ i, ξ i ^ 2) →
+      (∀ i j, ContDiffOn ℝ 1 (fun x => a x i j) U) →
+      (∀ x ∈ Metric.ball y 2, ∀ i j k, |pd k (fun z => a z i j) x| ≤ L) →
+      ContDiffOn ℝ 2 u U →
+      (∀ x ∈ U, ∑ j, pd j (fun z => ∑ i, a z i j * pd i u z) x = 0) →
+      ∫ x in Metric.ball y 1, ∑ i, ∑ k, pd i (pd k u) x ^ 2 ≤
+        C * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 := by
+  obtain ⟨C, hC, h⟩ := interior_H2_estimate_of_dens (d := d) (L := L) hμ
+  refine ⟨C, hC, fun U hU y hy a u hsymm hlow hup ha haL hu heq =>
+    h U hU y hy a u hsymm hlow hup ha haL hu heq fun F hF hC2 φ hφ hφc hφU => ?_⟩
+  exact weak_identity_of_C2_tests Metric.isOpen_ball
+    (fun j => (hF j).mono (Metric.ball_subset_closedBall.trans hy)) hC2 hφ hφc hφU
+
+/-- **Interior `H²` estimate** (uniform constant), older interface: the coefficient bound
+`|∂ₖaⁱʲ| ≤ L` is assumed on all of `U` and the weak divergence-form identity `hdens` is taken as
+a hypothesis (see `interior_H2_estimate_unconditional` for the version without it). -/
+theorem interior_H2_estimate {μ L : ℝ} (hμ : 0 < μ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (U : Set E), IsOpen U → ∀ (y : E), Metric.closedBall y 2 ⊆ U →
+      ∀ (a : E → Fin d → Fin d → ℝ) (u : E → ℝ),
+      (∀ x ∈ U, ∀ i j, a x i j = a x j i) →
+      (∀ x ∈ U, ∀ ξ : Fin d → ℝ, μ * ∑ i, ξ i ^ 2 ≤ ∑ i, ∑ j, a x i j * ξ i * ξ j) →
+      (∀ x ∈ U, ∀ ξ : Fin d → ℝ, ∑ i, ∑ j, a x i j * ξ i * ξ j ≤ μ⁻¹ * ∑ i, ξ i ^ 2) →
+      (∀ i j, ContDiffOn ℝ 1 (fun x => a x i j) U) →
+      (∀ x ∈ U, ∀ i j k, |pd k (fun z => a z i j) x| ≤ L) →
+      ContDiffOn ℝ 2 u U →
+      (∀ x ∈ U, ∑ j, pd j (fun z => ∑ i, a z i j * pd i u z) x = 0) →
+      (∀ F : E → Fin d → ℝ, (∀ j, ContinuousOn (fun x => F x j) U) →
+        (∀ φ : E → ℝ, ContDiff ℝ 2 φ → HasCompactSupport φ → tsupport φ ⊆ Metric.ball y 2 →
+          ∫ x, ∑ j, pd j φ x * F x j = 0) →
+        ∀ φ : E → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Metric.ball y 2 →
+          ∫ x, ∑ j, pd j φ x * F x j = 0) →
+      ∫ x in Metric.ball y 1, ∑ i, ∑ k, pd i (pd k u) x ^ 2 ≤
+        C * ∫ x in Metric.ball y 2, ∑ i, pd i u x ^ 2 := by
+  obtain ⟨C, hC, h⟩ := interior_H2_estimate_of_dens (d := d) (L := L) hμ
+  exact ⟨C, hC, fun U hU y hy a u hsymm hlow hup ha haL hu heq hdens =>
+    h U hU y hy a u hsymm hlow hup ha
+      (fun x hx => haL x (Metric.ball_subset_closedBall.trans hy hx)) hu heq hdens⟩
 
 end Elliptic

@@ -159,6 +159,13 @@ theorem inner_solutionOperatorL2 (f g : Lp F 2 (μ.restrict Ω)) :
       ⟪solutionOperator μ Ω k F f, solutionOperator μ Ω k F g⟫ := by
   rw [solutionOperatorL2_apply, real_inner_comm, ← inner_solutionOperator, real_inner_comm]
 
+/-- **`S` is symmetric.** -/
+theorem isSymmetric_solutionOperatorL2 :
+    (solutionOperatorL2 μ Ω k F : Lp F 2 (μ.restrict Ω) →ₗ[ℝ] Lp F 2 (μ.restrict Ω)).IsSymmetric :=
+  fun f g => by
+    change ⟪solutionOperatorL2 μ Ω k F f, g⟫ = ⟪f, solutionOperatorL2 μ Ω k F g⟫
+    rw [inner_solutionOperatorL2, real_inner_comm, ← inner_solutionOperatorL2, real_inner_comm]
+
 /-- **`S` is positive**: `⟪S f, f⟫ = ‖R f‖² ≥ 0`. -/
 theorem inner_solutionOperatorL2_self_nonneg (f : Lp F 2 (μ.restrict Ω)) :
     0 ≤ ⟪solutionOperatorL2 μ Ω k F f, f⟫ := by
@@ -216,6 +223,18 @@ def inclusion {k' : ℕ} (h : k ≤ k') : HkZero μ Ω k' F →L[ℝ] HkZero μ 
   ((WkpSpace.inclusion ℝ μ Ω 2 F h).comp (WkpZero μ Ω 2 k' F).subtypeL).codRestrict _
     fun v => (mem_WkpZero_iff.1 v.2).of_le h
 
+omit [μ.IsAddHaarMeasure] in
+/-- The inclusion `H^{k'}₀ → H^k₀` does not change the `L²` class. -/
+theorem toLpCLM_inclusion {k' : ℕ} (h : k ≤ k') (v : HkZero μ Ω k' F) :
+    HkZero.toLpCLM ℝ μ Ω k F (inclusion μ Ω F h v) = HkZero.toLpCLM ℝ μ Ω k' F v :=
+  rfl
+
+omit [μ.IsAddHaarMeasure] in
+/-- The inclusion `H^{k'}₀ → H^k₀` does not increase the norm. -/
+theorem norm_inclusion_apply_le {k' : ℕ} (h : k ≤ k') (v : HkZero μ Ω k' F) :
+    ‖inclusion μ Ω F h v‖ ≤ ‖v‖ :=
+  WkpSpace.norm_inclusion_apply_le (𝕜 := ℝ) h (v : WkpSpace μ Ω 2 k' F)
+
 /-- **Rellich–Kondrachov on `H^k₀`, `k ≥ 1`**: for `Ω` bounded and `F` finite-dimensional, the
 inclusion `H^k₀(Ω; F) → L²(Ω; F)` is compact. -/
 private theorem isCompactOperator_toLpCLM_of_one_le [FiniteDimensional ℝ F]
@@ -224,6 +243,12 @@ private theorem isCompactOperator_toLpCLM_of_one_le [FiniteDimensional ℝ F]
   have : HkZero.toLpCLM ℝ μ Ω k F = (HkZero.toLpCLM ℝ μ Ω 1 F).comp (inclusion μ Ω F hk) := rfl
   rw [this]
   exact (HkZero.isCompactOperator_toLpCLM hΩ).comp_clm _
+
+/-- **`S` is compact** for bounded `Ω`, `k ≥ 1` and finite-dimensional `F`. -/
+theorem isCompactOperator_solutionOperatorL2 [FiniteDimensional ℝ F]
+    (hΩ : Bornology.IsBounded (Ω : Set E)) (hk : 1 ≤ k) :
+    IsCompactOperator (solutionOperatorL2 μ Ω k F) :=
+  (isCompactOperator_toLpCLM_of_one_le hΩ hk).comp_clm _
 
 end HkZero
 

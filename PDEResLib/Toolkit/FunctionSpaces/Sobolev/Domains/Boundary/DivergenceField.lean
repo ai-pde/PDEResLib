@@ -73,4 +73,88 @@ theorem trace_fderiv_gradient_eq_laplacian {u : E → ℝ} {x : E} (hu : ContDif
 
 variable [MeasurableSpace E] [BorelSpace E]
 
+/-- On a bounded set, a function continuous on an open set containing `closure Ω` is integrable
+on `Ω`. -/
+private theorem integrableOn_of_continuousOn_closure {H : Type*} [NormedAddCommGroup H]
+    (hb : IsBounded Ω) (hΩO : closure Ω ⊆ O) {k : E → H} (hk : ContinuousOn k O) :
+    IntegrableOn k Ω :=
+  ((hk.mono hΩO).integrableOn_compact hb.isCompact_closure).mono_set subset_closure
+
+/-- **The divergence theorem for `φ V`**: on a bounded set `Ω` with `C¹` boundary, for
+`φ : E → F` and a vector field `V : E → E` of class `C¹` on an open set containing `closure Ω`,
+`∫_Ω (Dφ(x) (V x) + div V(x) • φ x) dx = ∫_{∂Ω} ⟪V, ν⟫ • φ dσ`, `div V = tr (DV)`. -/
+theorem HasCkBoundary.setIntegral_fderiv_apply_add_smul_eq (h : HasCkBoundary 1 Ω)
+    (hb : IsBounded Ω) (hO : IsOpen O) (hΩO : closure Ω ⊆ O) {φ : E → F} {V : E → E}
+    (hφ : ContDiffOn ℝ 1 φ O) (hV : ContDiffOn ℝ 1 V O) :
+    ∫ x in Ω, (fderiv ℝ φ x (V x) + LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • φ x) =
+      ∫ x, ⟪V x, outwardNormal Ω x⟫ • φ x ∂boundaryMeasure Ω := by
+  set b := stdOrthonormalBasis ℝ E
+  have key := h.setIntegral_sum_fderiv_apply_eq hb hO hΩO
+    (φ := fun i x => ⟪b i, V x⟫ • φ x) (fun i => (contDiffOn_const.inner ℝ hV).smul hφ)
+    fun i => b i
+  rw [h.restrict_volume_eq_restrict_interior hb] at key ⊢
+  convert key using 1
+  · refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
+    have hx' : O ∈ 𝓝 x := hO.mem_nhds (hΩO (subset_closure (interior_subset hx)))
+    have hVd := ((hV.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt
+    have hφd := ((hφ.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt
+    have hi : ∀ i, fderiv ℝ (fun y => ⟪b i, V y⟫ • φ y) x (b i) =
+        ⟪b i, fderiv ℝ V x (b i)⟫ • φ x + ⟪b i, V x⟫ • fderiv ℝ φ x (b i) := fun i => by
+      have hc : HasFDerivAt (fun y => ⟪b i, V y⟫) ((innerSL ℝ (b i)).comp (fderiv ℝ V x)) x :=
+        (innerSL ℝ (b i)).hasFDerivAt.comp x hVd
+      rw [show (fun y => ⟪b i, V y⟫ • φ y) = (fun y => ⟪b i, V y⟫) • φ from rfl,
+        (hc.smul hφd).fderiv]
+      simp [add_comm]
+    simp only [hi, Finset.sum_add_distrib, ← Finset.sum_smul]
+    rw [LinearMap.trace_eq_sum_inner _ b, add_comm]
+    simp only [ContinuousLinearMap.coe_coe]
+    congr 1
+    conv_lhs => rw [← b.sum_repr' (V x)]
+    simp [_root_.map_sum, map_smul]
+  · refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+    dsimp only
+    simp only [smul_smul, ← Finset.sum_smul]
+    congr 1
+    rw [← b.sum_inner_mul_inner (V x) (outwardNormal Ω x)]
+    exact Finset.sum_congr rfl fun i _ => by rw [real_inner_comm (V x), mul_comm]
+
+/-- **Integration by parts along a vector field** on a bounded `C¹` domain, for a continuous
+bilinear map `B` and `f`, `g`, `V` of class `C¹` on an open set containing `closure Ω`:
+`∫_Ω B (Df(x) (V x)) (g x) dx =
+  ∫_{∂Ω} ⟪V, ν⟫ • B f g dσ - ∫_Ω (B (f x) (Dg(x) (V x)) + div V(x) • B (f x) (g x)) dx`. -/
+theorem HasCkBoundary.setIntegral_bilinear_fderiv_field_eq (h : HasCkBoundary 1 Ω)
+    (hb : IsBounded Ω) (hO : IsOpen O) (hΩO : closure Ω ⊆ O) {G W : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup W] [NormedSpace ℝ W]
+    (B : F →L[ℝ] G →L[ℝ] W) {f : E → F} {g : E → G} {V : E → E} (hf : ContDiffOn ℝ 1 f O)
+    (hg : ContDiffOn ℝ 1 g O) (hV : ContDiffOn ℝ 1 V O) :
+    ∫ x in Ω, B (fderiv ℝ f x (V x)) (g x) =
+      ∫ x, ⟪V x, outwardNormal Ω x⟫ • B (f x) (g x) ∂boundaryMeasure Ω -
+        ∫ x in Ω, (B (f x) (fderiv ℝ g x (V x)) +
+          LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (f x) (g x)) := by
+  have hfg : ContDiffOn ℝ 1 (fun x => B (f x) (g x)) O :=
+    (B.contDiff.comp_contDiffOn hf).clm_apply hg
+  have htr : Continuous fun A : E →L[ℝ] E => LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) :=
+    (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ).continuous_of_finiteDimensional
+  have hi1 : IntegrableOn (fun x => B (fderiv ℝ f x (V x)) (g x)) Ω :=
+    integrableOn_of_continuousOn_closure hb hΩO ((B.continuous.comp_continuousOn
+      ((hf.continuousOn_fderiv_of_isOpen hO le_rfl).clm_apply hV.continuousOn)).clm_apply
+        hg.continuousOn)
+  have hi2 : IntegrableOn (fun x => B (f x) (fderiv ℝ g x (V x)) +
+      LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) • B (f x) (g x)) Ω :=
+    integrableOn_of_continuousOn_closure hb hΩO
+      (((B.continuous.comp_continuousOn hf.continuousOn).clm_apply
+      ((hg.continuousOn_fderiv_of_isOpen hO le_rfl).clm_apply hV.continuousOn)).add
+      ((htr.comp_continuousOn (hV.continuousOn_fderiv_of_isOpen hO le_rfl)).smul
+        hfg.continuousOn))
+  rw [eq_sub_iff_add_eq, ← integral_add hi1 hi2,
+    ← h.setIntegral_fderiv_apply_add_smul_eq hb hO hΩO hfg hV,
+    h.restrict_volume_eq_restrict_interior hb]
+  refine setIntegral_congr_fun isOpen_interior.measurableSet fun x hx => ?_
+  have hx' : O ∈ 𝓝 x := hO.mem_nhds (hΩO (subset_closure (interior_subset hx)))
+  rw [(B.hasFDerivAt_of_bilinear ((hf.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt
+    ((hg.contDiffAt hx').differentiableAt one_ne_zero).hasFDerivAt).fderiv]
+  simp only [_root_.add_apply]
+  simp
+  abel
+
 end PDEResLib

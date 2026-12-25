@@ -64,9 +64,6 @@ def graphCylinder (c : E) (ρ η : ℝ) : Set E :=
 
 variable {ℓ hv g}
 
-/-- `x` belongs to `graphCylinder ℓ hv g c ρ η` if and only if the norm of `kerProjAlong ℓ hv (x -
-c)` is strictly less than `ρ` and the absolute value of `ℓ x - g (kerProjAlong ℓ hv x)` is
-strictly less than `η`. -/
 theorem mem_graphCylinder {c x : E} {ρ η : ℝ} :
     x ∈ graphCylinder ℓ hv g c ρ η ↔
       ‖kerProjAlong ℓ hv (x - c)‖ < ρ ∧ |ℓ x - g (kerProjAlong ℓ hv x)| < η :=
@@ -132,6 +129,25 @@ theorem norm_sub_le_kerProjAlong_add_abs (c x : E) :
       refine (norm_add_le _ _).trans ?_
       rw [norm_smul, Real.norm_eq_abs, Submodule.coe_norm, ℓ.map_sub]
 
+/-- A cylinder of radius `ρ` and height `η` around a graph point `c` of an `L`-Lipschitz graph
+lies in the ball of radius `ρ + (η + L ρ) ‖v‖` around `c`. -/
+theorem norm_sub_lt_of_mem_graphCylinder {L : ℝ≥0} (hg : LipschitzWith L g) {c x : E}
+    {ρ η : ℝ} (hc : g (kerProjAlong ℓ hv c) = ℓ c) (hx : x ∈ graphCylinder ℓ hv g c ρ η) :
+    ‖x - c‖ < ρ + (η + L * ρ) * ‖v‖ := by
+  have h1 := abs_apply_sub_lt hc hx
+  have h2 : |g (kerProjAlong ℓ hv x) - g (kerProjAlong ℓ hv c)| ≤ L * ρ := by
+    rw [← Real.dist_eq]
+    refine (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left ?_ L.2)
+    rw [dist_eq_norm, ← map_sub]
+    exact hx.1.le
+  have hv0 : 0 < ‖v‖ := norm_pos_iff.2 (ne_zero_of_apply_eq_one hv)
+  calc ‖x - c‖ ≤ ‖kerProjAlong ℓ hv (x - c)‖ + |ℓ x - ℓ c| * ‖v‖ :=
+        norm_sub_le_kerProjAlong_add_abs c x
+    _ < ρ + (η + L * ρ) * ‖v‖ := by
+      have : |ℓ x - ℓ c| * ‖v‖ ≤ (η + L * ρ) * ‖v‖ :=
+        mul_le_mul_of_nonneg_right (by linarith) hv0.le
+      linarith [hx.1]
+
 end Cylinder
 
 /-! ### Graph charts -/
@@ -147,31 +163,20 @@ structure GraphChart (R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop) (Ω : S
   ℓ : E →L[ℝ] ℝ
   /-- The transversal direction, pointing into `Ω`. -/
   v : E
-  /-- `ℓ v` equals one. -/
   hv : ℓ v = 1
   /-- The graph function on the hyperplane `ker ℓ`. -/
   g : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) → ℝ
-  /-- `g` is continuous. -/
   continuous_g : Continuous g
-  /-- The graph function belongs to the prescribed regularity class on the kernel of the chart
-  functional. -/
   mem_class : R (LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) g
   /-- The radius of the cylinder. -/
   r : ℝ
   /-- The height of the cylinder, measured from the graph. -/
   h : ℝ
-  /-- `r` is positive. -/
   r_pos : 0 < r
-  /-- `h` is positive. -/
   h_pos : 0 < h
-  /-- `g (kerProjAlong ℓ hv center)` equals `ℓ center`. -/
   graph_center : g (kerProjAlong ℓ hv center) = ℓ center
-  /-- `{x ∈ graphCylinder ℓ hv g center r h | g (kerProjAlong ℓ hv x) < ℓ x}` is contained in `Ω`.
-  -/
   supergraph_subset :
     {x ∈ graphCylinder ℓ hv g center r h | g (kerProjAlong ℓ hv x) < ℓ x} ⊆ Ω
-  /-- `Ω ∩ graphCylinder ℓ hv g center r h` is contained in `{x | g (kerProjAlong ℓ hv x) ≤ ℓ x}`.
-  -/
   subset_supergraph : Ω ∩ graphCylinder ℓ hv g center r h ⊆ {x | g (kerProjAlong ℓ hv x) ≤ ℓ x}
 
 namespace GraphChart
@@ -182,24 +187,18 @@ variable {R R' : ∀ H : Submodule ℝ E, (H → ℝ) → Prop} {Ω : Set E} (c 
 cylinder is `c.cylinder c.r c.h`. -/
 def cylinder (ρ η : ℝ) : Set E := graphCylinder c.ℓ c.hv c.g c.center ρ η
 
-/-- `x` belongs to `c.cylinder ρ η` if and only if the norm of `kerProjAlong c.ℓ c.hv (x -
-c.center)` is strictly less than `ρ` and the absolute value of `c.ℓ x - c.g (kerProjAlong c.ℓ c.hv
-x)` is strictly less than `η`. -/
 theorem mem_cylinder {x : E} {ρ η : ℝ} :
     x ∈ c.cylinder ρ η ↔ ‖kerProjAlong c.ℓ c.hv (x - c.center)‖ < ρ ∧
       |c.ℓ x - c.g (kerProjAlong c.ℓ c.hv x)| < η :=
   Iff.rfl
 
-/-- `c.cylinder ρ η` is open. -/
 theorem isOpen_cylinder (ρ η : ℝ) : IsOpen (c.cylinder ρ η) :=
   isOpen_graphCylinder c.continuous_g _ _ _
 
-/-- If `ρ ≤ ρ'` and `η ≤ η'`, then `c.cylinder ρ η` is contained in `c.cylinder ρ' η'`. -/
 theorem cylinder_mono {ρ ρ' η η' : ℝ} (hρ : ρ ≤ ρ') (hη : η ≤ η') :
     c.cylinder ρ η ⊆ c.cylinder ρ' η' :=
   graphCylinder_mono hρ hη
 
-/-- If `0 < ρ` and `0 < η`, then `c.center` belongs to `c.cylinder ρ η`. -/
 theorem center_mem_cylinder {ρ η : ℝ} (hρ : 0 < ρ) (hη : 0 < η) : c.center ∈ c.cylinder ρ η :=
   self_mem_graphCylinder c.graph_center hρ hη
 
@@ -231,10 +230,30 @@ theorem frontier_inter_cylinder {ρ η : ℝ} (hρ : ρ ≤ c.r) (hη : η ≤ c
   frontier_inter_eq c.continuous_g (c.isOpen_cylinder ρ η)
     (c.supergraph_subset_of_le hρ hη) (c.subset_supergraph_of_le hρ hη)
 
+/-- For open `Ω`, inside a subcylinder `Ω` is the strict supergraph. -/
+theorem inter_cylinder_eq_of_isOpen (hΩ : IsOpen Ω) {ρ η : ℝ} (hρ : ρ ≤ c.r) (hη : η ≤ c.h) :
+    Ω ∩ c.cylinder ρ η = {x ∈ c.cylinder ρ η | c.g (kerProjAlong c.ℓ c.hv x) < c.ℓ x} :=
+  inter_eq_setOf_lt_of_isOpen hΩ c.continuous_g (c.isOpen_cylinder ρ η)
+    (c.supergraph_subset_of_le hρ hη) (c.subset_supergraph_of_le hρ hη)
+
 /-- A frontier point in the chart's cylinder lies on the graph. -/
 theorem apply_eq_of_mem_frontier {x : E} (hx : x ∈ frontier Ω) (hxc : x ∈ c.cylinder c.r c.h) :
     c.g (kerProjAlong c.ℓ c.hv x) = c.ℓ x :=
   ((c.frontier_inter_cylinder le_rfl le_rfl).subset ⟨hx, hxc⟩).2
+
+/-- The center of a chart is a frontier point. -/
+theorem center_mem_frontier : c.center ∈ frontier Ω := by
+  have h := c.center_mem_cylinder c.r_pos c.h_pos
+  exact ((c.frontier_inter_cylinder le_rfl le_rfl).superset ⟨h, c.graph_center⟩).1
+
+/-- A chart gives the local supergraph condition at every point of its cylinder. -/
+theorem isLocalSupergraph {x : E} (hx : x ∈ c.cylinder c.r c.h) : IsLocalSupergraph R Ω x :=
+  ⟨c.ℓ, c.v, c.hv, c.g, c.cylinder c.r c.h, c.continuous_g, c.mem_class, c.isOpen_cylinder _ _,
+    hx, c.supergraph_subset, c.subset_supergraph⟩
+
+/-- A chart gives the local supergraph condition at its center. -/
+theorem isLocalSupergraph_center : IsLocalSupergraph R Ω c.center :=
+  c.isLocalSupergraph (c.center_mem_cylinder c.r_pos c.h_pos)
 
 /-- The same chart, regarded in a larger class `R'`. -/
 @[simps!]
@@ -242,8 +261,6 @@ def mono (hRR' : ∀ (H : Submodule ℝ E) (g : H → ℝ), Continuous g → R H
     GraphChart R' Ω :=
   { c with mem_class := hRR' _ _ c.continuous_g c.mem_class }
 
-/-- If `∀ (H : Submodule ℝ E) (g : H → ℝ), Continuous g → R H g → R' H g`, then `(c.mono
-hRR').cylinder ρ η` equals `c.cylinder ρ η`. -/
 @[simp] theorem cylinder_mono_eq
     (hRR' : ∀ (H : Submodule ℝ E) (g : H → ℝ), Continuous g → R H g → R' H g) (ρ η : ℝ) :
     (c.mono hRR').cylinder ρ η = c.cylinder ρ η :=
@@ -271,6 +288,14 @@ def recenter (y : E) (hy : c.g (kerProjAlong c.ℓ c.hv y) = c.ℓ y) (ρ η : �
     c.supergraph_subset ⟨graphCylinder_subset_graphCylinder hρ hη hx.1, hx.2⟩
   subset_supergraph := fun _ hx =>
     c.subset_supergraph ⟨hx.1, graphCylinder_subset_graphCylinder hρ hη hx.2⟩
+
+/-- The cylinders of a recentred chart lie in those of the original chart. -/
+theorem cylinder_recenter_subset {y : E} {hy : c.g (kerProjAlong c.ℓ c.hv y) = c.ℓ y}
+    {ρ η : ℝ} {hρ0 : 0 < ρ} {hη0 : 0 < η}
+    {hρ : ρ + ‖kerProjAlong c.ℓ c.hv (y - c.center)‖ ≤ c.r} {hη : η ≤ c.h} {ρ' η' : ℝ}
+    (hρ' : ρ' + ‖kerProjAlong c.ℓ c.hv (y - c.center)‖ ≤ c.r) (hη' : η' ≤ c.h) :
+    (c.recenter y hy ρ η hρ0 hη0 hρ hη).cylinder ρ' η' ⊆ c.cylinder c.r c.h :=
+  graphCylinder_subset_graphCylinder hρ' hη'
 
 /-- **Changing the graph away from the footprint.** A function `g'` of class `R'` which agrees
 with `g` on the ball of radius `r` around `π center` gives a chart with the same cylinders. -/
@@ -318,12 +343,23 @@ end GraphChart
 structure LipschitzChart (Ω : Set E) extends GraphChart (fun _ _ => True) Ω where
   /-- The Lipschitz constant of the graph. -/
   L : ℝ≥0
-  /-- `g` is Lipschitz with constant `L`. -/
   lipschitzWith_g : LipschitzWith L g
 
 namespace LipschitzChart
 
 variable {Ω : Set E} (c : LipschitzChart Ω)
+
+/-- A cylinder of radius `ρ` and height `η` lies in the ball of radius `ρ + (η + L ρ) ‖v‖` around
+the center. -/
+theorem norm_sub_center_lt {x : E} {ρ η : ℝ} (hx : x ∈ c.cylinder ρ η) :
+    ‖x - c.center‖ < ρ + (η + c.L * ρ) * ‖c.v‖ :=
+  norm_sub_lt_of_mem_graphCylinder c.lipschitzWith_g c.graph_center hx
+
+/-- A cylinder of radius `ρ` and height `η` lies in the ball of radius `ρ + (η + L ρ) ‖v‖` around
+the center. -/
+theorem cylinder_subset_ball (ρ η : ℝ) :
+    c.cylinder ρ η ⊆ ball c.center (ρ + (η + c.L * ρ) * ‖c.v‖) :=
+  fun _ hx => mem_ball_iff_norm.2 (c.norm_sub_center_lt hx)
 
 /-- A chart whose graph is Lipschitz (for some constant) is a Lipschitz chart. -/
 noncomputable def ofGraphChart (c : GraphChart (fun _ g => ∃ L, LipschitzWith L g) Ω) :
@@ -332,11 +368,14 @@ noncomputable def ofGraphChart (c : GraphChart (fun _ g => ∃ L, LipschitzWith 
   L := c.mem_class.choose
   lipschitzWith_g := c.mem_class.choose_spec
 
-/-- `(ofGraphChart c).toGraphChart` equals `c.mono fun _ _ _ _ => trivial`. -/
 @[simp] theorem toGraphChart_ofGraphChart
     (c : GraphChart (fun _ g => ∃ L, LipschitzWith L g) Ω) :
     (ofGraphChart c).toGraphChart = c.mono fun _ _ _ _ => trivial :=
   rfl
+
+/-- A Lipschitz chart as a chart of the class of Lipschitz functions. -/
+def toLipschitzClass : GraphChart (fun _ g => ∃ L, LipschitzWith L g) Ω :=
+  c.toGraphChart.replaceGraph c.g c.continuous_g ⟨c.L, c.lipschitzWith_g⟩ fun _ _ => rfl
 
 end LipschitzChart
 
@@ -388,6 +427,33 @@ there is a chart of class `R` centred there, with cylinder inside any prescribed
 theorem HasGraphBoundary.exists_chart (h : HasGraphBoundary R Ω) (hx₀ : x₀ ∈ frontier Ω)
     (hV : V ∈ 𝓝 x₀) : ∃ c : GraphChart R Ω, c.center = x₀ ∧ c.cylinder c.r c.h ⊆ V :=
   (h x₀ hx₀).exists_chart hx₀ hV
+
+/-- **Existence of a Lipschitz chart.** At every frontier point of a set with Lipschitz boundary
+there is a Lipschitz chart centred there, with cylinder inside any prescribed neighbourhood. -/
+theorem HasLipschitzBoundary.exists_chart (h : HasLipschitzBoundary Ω) (hx₀ : x₀ ∈ frontier Ω)
+    (hV : V ∈ 𝓝 x₀) : ∃ c : LipschitzChart Ω, c.center = x₀ ∧ c.cylinder c.r c.h ⊆ V := by
+  obtain ⟨c, hc, hcV⟩ := HasGraphBoundary.exists_chart h hx₀ hV
+  exact ⟨LipschitzChart.ofGraphChart c, hc, hcV⟩
+
+/-- A set has a graph boundary of class `R` if and only if there is a chart of class `R` centred at
+every frontier point. -/
+theorem hasGraphBoundary_iff_forall_exists_chart :
+    HasGraphBoundary R Ω ↔ ∀ x₀ ∈ frontier Ω, ∃ c : GraphChart R Ω, c.center = x₀ := by
+  refine ⟨fun h x₀ hx₀ => ?_, fun h x₀ hx₀ => ?_⟩
+  · obtain ⟨c, hc, -⟩ := h.exists_chart hx₀ univ_mem
+    exact ⟨c, hc⟩
+  · obtain ⟨c, rfl⟩ := h x₀ hx₀
+    exact c.isLocalSupergraph_center
+
+/-- A set has Lipschitz boundary if and only if there is a Lipschitz chart centred at every
+frontier point. -/
+theorem hasLipschitzBoundary_iff_forall_exists_chart :
+    HasLipschitzBoundary Ω ↔ ∀ x₀ ∈ frontier Ω, ∃ c : LipschitzChart Ω, c.center = x₀ := by
+  refine ⟨fun h x₀ hx₀ => ?_, fun h x₀ hx₀ => ?_⟩
+  · obtain ⟨c, hc, -⟩ := h.exists_chart hx₀ univ_mem
+    exact ⟨c, hc⟩
+  · obtain ⟨c, rfl⟩ := h x₀ hx₀
+    exact c.toLipschitzClass.isLocalSupergraph_center
 
 end Existence
 

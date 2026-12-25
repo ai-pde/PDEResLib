@@ -47,7 +47,49 @@ section Iterated
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Ω : Opens E}
 
+/-- The iterated line derivative of a test function is its iterated differential:
+`(∂^{s} φ) x = D^n φ x s`. -/
+theorem testFunction_iteratedLineDerivOp_apply {n : ℕ} (s : Fin n → E) (φ : 𝓓(Ω, ℝ)) (x : E) :
+    (∂^{s} φ : 𝓓(Ω, ℝ)) x = iteratedFDeriv ℝ n φ x s := by
+  induction n generalizing x with
+  | zero => simp [iteratedLineDerivOp_fin_zero]
+  | succ n ih =>
+    have e : ((∂^{Fin.tail s} φ : 𝓓(Ω, ℝ)) : E → ℝ) =
+        fun y => iteratedFDeriv ℝ n φ y (Fin.tail s) :=
+      funext fun y => ih (Fin.tail s) y
+    have hd : DifferentiableAt ℝ (iteratedFDeriv ℝ n (φ : E → ℝ)) x :=
+      (φ.contDiff.differentiable_iteratedFDeriv
+        (by exact_mod_cast ENat.coe_lt_top n)) x
+    rw [iteratedLineDerivOp_succ_left, testFunction_lineDerivOp_apply, e,
+      fderiv_continuousMultilinear_apply_const_apply hd, iteratedFDeriv_succ_apply_left]
+
+/-- `∂^{tail s} (∂_{s 0} φ) = ∂^{s} φ` for a test function `φ` (the line derivatives of a smooth
+function commute). -/
+theorem testFunction_iteratedLineDerivOp_tail_lineDerivOp {n : ℕ} (s : Fin (n + 1) → E)
+    (φ : 𝓓(Ω, ℝ)) :
+    (∂^{Fin.tail s} (∂_{s 0} φ : 𝓓(Ω, ℝ)) : 𝓓(Ω, ℝ)) = ∂^{s} φ := by
+  refine TestFunction.ext fun x => ?_
+  rw [testFunction_iteratedLineDerivOp_apply, testFunction_iteratedLineDerivOp_apply,
+    iteratedFDeriv_testFunction_lineDerivOp_apply]
+  have e : (Fin.snoc (Fin.tail s) (s 0) : Fin (n + 1) → E) = s ∘ finRotate (n + 1) := by
+    funext i
+    refine Fin.lastCases ?_ (fun i => ?_) i
+    · simp
+    · simp only [Fin.snoc_castSucc, Function.comp_apply, Fin.tail]
+      rw [finRotate_apply, Fin.coeSucc_eq_succ]
+  rw [e, iteratedFDeriv_comp_perm_of_contDiff (φ.contDiff.contDiffAt.of_le (mod_cast le_top))]
+
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- The iterated distributional derivative on a test function:
+`(∂^{s} T) φ = (-1)ⁿ T (∂^{s} φ)`. -/
+theorem iteratedLineDerivOp_apply_testFunction {n : ℕ} (s : Fin n → E) (T : 𝓓'(Ω, F))
+    (φ : 𝓓(Ω, ℝ)) : (∂^{s} T : 𝓓'(Ω, F)) φ = (-1 : ℝ) ^ n • T (∂^{s} φ) := by
+  induction n generalizing T φ with
+  | zero => simp [iteratedLineDerivOp_fin_zero]
+  | succ n ih =>
+    rw [iteratedLineDerivOp_succ_left, Distribution.lineDerivOp_apply_apply, map_neg, ih,
+      testFunction_iteratedLineDerivOp_tail_lineDerivOp, pow_succ, mul_neg_one, neg_smul]
 
 end Iterated
 
@@ -58,6 +100,58 @@ section Weak
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {f g g₁ g₂ : E → F}
+
+omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+/-- **Iterated weak derivatives as distributional derivatives**: for `f`, `g` locally integrable
+on `Ω`, `∂^{s} T_f = T_g` in `𝓓'(Ω, F)` if and only if
+`∫_Ω D^n φ x s • f x ∂μ = (-1)ⁿ ∫_Ω φ x • g x ∂μ` for every test function `φ`. -/
+theorem iteratedLineDerivOp_toDistribution_eq_iff (hf : LocallyIntegrableOn f Ω μ)
+    (hg : LocallyIntegrableOn g Ω μ) {n : ℕ} (s : Fin n → E) :
+    ∂^{s} (toDistribution μ Ω f : 𝓓'(Ω, F)) = toDistribution μ Ω g ↔
+      ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ =
+        (-1 : ℝ) ^ n • ∫ x in Ω, φ x • g x ∂μ := by
+  have key : ∀ φ : 𝓓(Ω, ℝ), (∂^{s} (toDistribution μ Ω f : 𝓓'(Ω, F)) : 𝓓'(Ω, F)) φ =
+      (-1 : ℝ) ^ n • ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ := fun φ => by
+    rw [iteratedLineDerivOp_apply_testFunction, toDistribution_apply hf]
+    simp only [testFunction_iteratedLineDerivOp_apply]
+  have hsq : ((-1 : ℝ) ^ n) * (-1) ^ n = 1 := by rw [← mul_pow]; norm_num
+  constructor
+  · intro h φ
+    have := DFunLike.congr_fun h φ
+    rw [key, toDistribution_apply hg] at this
+    rw [← this, smul_smul, hsq, one_smul]
+  · intro h
+    ext φ
+    rw [key, toDistribution_apply hg, h, smul_smul, hsq, one_smul]
+
+/-- **Uniqueness of iterated weak derivatives**: if `g₁` and `g₂` are locally integrable on `Ω`
+and both satisfy `∫_Ω D^n φ (s) • f = (-1)ⁿ ∫_Ω φ • gᵢ` for every test function `φ`, then
+`g₁ = g₂` `μ`-a.e. on `Ω`. -/
+theorem ae_eq_of_forall_setIntegral_iteratedFDeriv_smul_eq (hg₁ : LocallyIntegrableOn g₁ Ω μ)
+    (hg₂ : LocallyIntegrableOn g₂ Ω μ) {n : ℕ} (s : Fin n → E)
+    (h₁ : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ =
+      (-1 : ℝ) ^ n • ∫ x in Ω, φ x • g₁ x ∂μ)
+    (h₂ : ∀ φ : 𝓓(Ω, ℝ), ∫ x in Ω, iteratedFDeriv ℝ n φ x s • f x ∂μ =
+      (-1 : ℝ) ^ n • ∫ x in Ω, φ x • g₂ x ∂μ) :
+    g₁ =ᵐ[μ.restrict Ω] g₂ := by
+  refine ae_eq_of_integral_testFunction_smul_eq hg₁ hg₂ fun φ => ?_
+  have h := (h₁ φ).symm.trans (h₂ φ)
+  have hne : ((-1 : ℝ) ^ n) ≠ 0 := pow_ne_zero _ (by norm_num)
+  exact smul_right_injective F hne h
+
+/-- **Iterated weak derivatives of Sobolev functions**: for `f ∈ W^{k,p}(Ω; F)` with `1 ≤ p` and
+`n ≤ k`, the iterated weak derivative of `f` along `s : Fin n → E` is `x ↦ D^n f x s`:
+`∂^{s} T_f = T_{D^n f (s)}`. -/
+theorem MemWkp.iteratedLineDerivOp_toDistribution [IsLocallyFiniteMeasure μ] {p : ℝ≥0∞}
+    {k : ℕ} (h : MemWkp μ Ω p k f) (hp : 1 ≤ p) {n : ℕ} (hn : n ≤ k) (s : Fin n → E) :
+    ∂^{s} (toDistribution μ Ω f : 𝓓'(Ω, F)) =
+      toDistribution μ Ω (fun x => weakIteratedFDeriv μ Ω n f x s) := by
+  have hf : LocallyIntegrableOn f Ω μ := locallyIntegrableOn_of_memLp_restrict h.memLp hp
+  have hD : LocallyIntegrableOn (fun x => weakIteratedFDeriv μ Ω n f x s) Ω μ :=
+    locallyIntegrableOn_of_memLp_restrict
+      (memLp_apply_const (h.memLp_weakIteratedFDeriv hn) s) hp
+  exact (iteratedLineDerivOp_toDistribution_eq_iff hf hD s).2 fun φ =>
+    h.setIntegral_iteratedFDeriv_smul_eq hn φ s
 
 end Weak
 

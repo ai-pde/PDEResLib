@@ -73,8 +73,6 @@ theorem besselCommConv_congr {G₁ G₁' : E → F₁} {G₂ G₂' : E → F₂}
   simp only [Function.comp_apply] at e₂
   rw [e₁, e₂]
 
-/-- If `G₁` is strongly measurable and `G₂` is strongly measurable, then `besselCommConv B s G₁
-G₂` is strongly measurable. -/
 theorem stronglyMeasurable_besselCommConv (s : ℝ) {G₁ : E → F₁} {G₂ : E → F₂}
     (hG₁ : StronglyMeasurable G₁) (hG₂ : StronglyMeasurable G₂) :
     StronglyMeasurable (besselCommConv B s G₁ G₂) := by
@@ -87,9 +85,6 @@ theorem stronglyMeasurable_besselCommConv (s : ℝ) {G₁ : E → F₁} {G₂ : 
   · exact B.continuous₂.comp_stronglyMeasurable
       ((hG₁.comp_measurable measurable_snd).prodMk (hG₂.comp_measurable measurable_sub))
 
-/-- Assume `G₁` is almost everywhere strongly measurable with respect to `volume` and `G₂` is
-almost everywhere strongly measurable with respect to `volume`. Then `besselCommConv B s G₁ G₂` is
-almost everywhere strongly measurable with respect to `volume`. -/
 theorem aestronglyMeasurable_besselCommConv (s : ℝ) {G₁ : E → F₁} {G₂ : E → F₂}
     (hG₁ : AEStronglyMeasurable G₁ volume) (hG₂ : AEStronglyMeasurable G₂ volume) :
     AEStronglyMeasurable (besselCommConv B s G₁ G₂) volume := by
@@ -150,6 +145,13 @@ theorem enorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E →
         exact lintegral_add_left (((measurable_ofReal_bracket s).mul hG₁.enorm).mul
           (hG₂.enorm.comp (measurable_const.sub measurable_id))) _
     _ = _ := by rw [lintegral_mul_sub_comm w (fun η => ‖G₂ η‖ₑ) ξ]
+
+/-- The commutator kernel in the form `∫ (⟨ξ⟩ˢ − ⟨η⟩ˢ) B(G₁(ξ − η), G₂(η)) dη`. -/
+theorem besselCommConv_eq_integral_sub (s : ℝ) (G₁ : E → F₁) (G₂ : E → F₂) (ξ : E) :
+    besselCommConv B s G₁ G₂ ξ =
+      ∫ η, ((bracket ξ ^ s - bracket η ^ s : ℝ) : ℂ) • B (G₁ (ξ - η)) (G₂ η) := by
+  rw [besselCommConv, ← integral_sub_left_eq_self _ volume ξ]
+  simp only [sub_sub_cancel]
 
 /-- **The commutator estimate on the Fourier side**, `s ≥ 1`:
 `‖besselCommConv B s G₁ G₂‖_{L²} ≤ s 2ˢ ‖B‖ (‖G₁‖_{L²(⟨ξ⟩^{2s})} ‖G₂‖_{L¹} +
@@ -221,7 +223,6 @@ variable {F₁ F₂ F₃ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace �
   (B : F₁ →L[ℂ] F₂ →L[ℂ] F₃) {s : ℝ}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- If `(Module.finrank ℝ E : ℝ) < 2 * (s - 1)`, then `1` is bounded above by `s`. -/
 theorem one_le_of_finrank_lt_sub_one (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1)) : 1 ≤ s := by
   have : (0 : ℝ) ≤ Module.finrank ℝ E := Nat.cast_nonneg _
   linarith
@@ -293,8 +294,6 @@ def besselCommutator (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
 
 variable (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
 
-/-- `(fourierRep (besselCommutator B hs u v) : E → F₃)` agrees with `besselCommConv B s
-(fourierRep u : E → F₁) (fourierRep v : E → F₂)` almost everywhere with respect to `volume`. -/
 theorem fourierRep_besselCommutator (u : BesselPotentialSpace E F₁ s 2)
     (v : BesselPotentialSpace E F₂ (s - 1) 2) :
     (fourierRep (besselCommutator B hs u v) : E → F₃) =ᵐ[volume]

@@ -55,7 +55,6 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {p : ℝ≥0∞}
 
-/-- Real scalar multiplication as a continuous bilinear map. -/
 local notation "lsm" => ContinuousLinearMap.lsmul ℝ ℝ
 
 /-! ### Young's inequality for scalar kernels -/
@@ -98,6 +97,82 @@ end Scalar
 section Translation
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {K : E → ℝ} {g : E → G}
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- Translating a convolution translates the function: `(K ⋆ g)(x + h) = (K ⋆ g(· + h))(x)`. -/
+theorem convolution_lsmul_comp_add_right (K : E → ℝ) (g : E → G) (h x : E) :
+    (K ⋆[lsm, μ] g) (x + h) = (K ⋆[lsm, μ] fun y => g (y + h)) x := by
+  simp only [convolution_def, add_sub_right_comm]
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- Translating a convolution translates the kernel: `(K ⋆ g)(x + h) = (K(· + h) ⋆ g)(x)`. -/
+theorem convolution_lsmul_comp_add_right_eq_kernel (K : E → ℝ) (g : E → G) (h x : E) :
+    (K ⋆[lsm, μ] g) (x + h) = ((fun t => K (t + h)) ⋆[lsm, μ] g) x := by
+  simp only [convolution_def]
+  rw [← integral_add_right_eq_self _ h]
+  simp only [add_sub_add_right_eq_sub]
+
+/-- The increments of `K ⋆ g` are the convolution of the increments of the kernel:
+`(K ⋆ g)(x + h) - (K ⋆ g)(x) = ((K(· + h) - K) ⋆ g)(x)` for a.e. `x`, for `K ∈ L¹`, `g ∈ Lᵖ`. -/
+theorem convolution_lsmul_comp_add_sub_ae_eq (hK : Integrable K μ) (hg : MemLp g p μ)
+    (hp : 1 ≤ p) (h : E) :
+    (fun x => (K ⋆[lsm, μ] g) (x + h) - (K ⋆[lsm, μ] g) x) =ᵐ[μ]
+      (fun t => K (t + h) - K t) ⋆[lsm, μ] g := by
+  filter_upwards [ae_convolutionExistsAt_lsmul (hK.comp_add_right h) hg hp,
+    ae_convolutionExistsAt_lsmul hK hg hp] with x h1 h2
+  rw [convolution_lsmul_comp_add_right_eq_kernel, convolution_def, convolution_def,
+    convolution_def, ← integral_sub h1 h2]
+  simp only [ContinuousLinearMap.lsmul_apply, sub_smul]
+
+/-- The increments of `K ⋆ g` are the convolution with the increments of `g`:
+`(K ⋆ g)(x + h) - (K ⋆ g)(x) = (K ⋆ (g(· + h) - g))(x)` for a.e. `x`, for `K ∈ L¹`, `g ∈ Lᵖ`. -/
+theorem convolution_lsmul_comp_add_sub_ae_eq_increment (hK : Integrable K μ) (hg : MemLp g p μ)
+    (hp : 1 ≤ p) (h : E) :
+    (fun x => (K ⋆[lsm, μ] g) (x + h) - (K ⋆[lsm, μ] g) x) =ᵐ[μ]
+      K ⋆[lsm, μ] fun y => g (y + h) - g y := by
+  have hgh : MemLp (fun y => g (y + h)) p μ :=
+    hg.comp_measurePreserving (measurePreserving_add_right μ h)
+  filter_upwards [ae_convolutionExistsAt_lsmul hK hgh hp, ae_convolutionExistsAt_lsmul hK hg hp]
+    with x h1 h2
+  rw [convolution_lsmul_comp_add_right, convolution_def, convolution_def, convolution_def,
+    ← integral_sub h1 h2]
+  simp only [ContinuousLinearMap.lsmul_apply, smul_sub]
+
+/-- **Translation modulus of a convolution**: for `K ∈ L¹`, `g ∈ Lᵖ`, `1 ≤ p ≤ ∞`,
+`‖(K ⋆ g)(· + h) - K ⋆ g‖_p ≤ ‖K(· + h) - K‖₁ ‖g‖_p`. -/
+theorem eLpNorm_convolution_comp_add_sub_le (hK : Integrable K μ) (hg : MemLp g p μ)
+    (hp : 1 ≤ p) (h : E) :
+    eLpNorm (fun x => (K ⋆[lsm, μ] g) (x + h) - (K ⋆[lsm, μ] g) x) p μ ≤
+      (∫⁻ t, ‖K (t + h) - K t‖ₑ ∂μ) * eLpNorm g p μ := by
+  rw [eLpNorm_congr_ae (convolution_lsmul_comp_add_sub_ae_eq hK hg hp h)]
+  exact eLpNorm_convolution_lsmul_le ((hK.comp_add_right h).1.sub hK.1) hg.1 hp
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- **Lipschitz kernels**: a compactly supported `L`-Lipschitz `K` has a linear `L¹` translation
+modulus, `∫ ‖K(t + h) - K t‖ dμ(t) ≤ 2 μ(tsupport K) L ‖h‖`. -/
+theorem lintegral_enorm_comp_add_sub_le_of_lipschitzWith {L : ℝ≥0} (hK : LipschitzWith L K)
+    (h : E) : ∫⁻ t, ‖K (t + h) - K t‖ₑ ∂μ ≤ 2 * μ (tsupport K) * L * ‖h‖ₑ := by
+  set S := tsupport K
+  set T := S ∪ (· + h) ⁻¹' S
+  have hT : MeasurableSet T :=
+    (isClosed_tsupport K).measurableSet.union
+      ((isClosed_tsupport K).preimage (continuous_add_const h)).measurableSet
+  have hle : ∀ t, ‖K (t + h) - K t‖ₑ ≤ T.indicator (fun _ => (L : ℝ≥0∞) * ‖h‖ₑ) t := fun t => by
+    by_cases ht : t ∈ T
+    · rw [indicator_of_mem ht, ← edist_eq_enorm_sub]
+      refine (hK.edist_le_mul _ _).trans_eq ?_
+      rw [edist_eq_enorm_sub, add_sub_cancel_left]
+    · simp only [T, mem_union, mem_preimage, not_or] at ht
+      rw [image_eq_zero_of_notMem_tsupport ht.1, image_eq_zero_of_notMem_tsupport ht.2]
+      simp
+  calc ∫⁻ t, ‖K (t + h) - K t‖ₑ ∂μ ≤ ∫⁻ t, T.indicator (fun _ => (L : ℝ≥0∞) * ‖h‖ₑ) t ∂μ :=
+        lintegral_mono hle
+    _ = L * ‖h‖ₑ * μ T := lintegral_indicator_const hT _
+    _ ≤ L * ‖h‖ₑ * (μ S + μ S) := by
+        gcongr
+        refine (measure_union_le _ _).trans ?_
+        rw [measure_preimage_add_right]
+    _ = 2 * μ S * L * ‖h‖ₑ := by ring
 
 omit [NormedSpace ℝ G] in
 /-- Translations of a continuous compactly supported function converge in `Lᵖ`, `p < ∞`:
@@ -317,11 +392,104 @@ theorem tendsto_eLpNorm_convolution_sub_of_support_subset {ι : Type*} {l : Filt
     (fun _ hδ => tendsto_setLIntegral_compl_ball_of_support_subset hr hKs hδ) hp hp' hg
 
 omit [CompleteSpace G] in
+/-- Change of variables `t = ε u`, `ε > 0`, in a lower Lebesgue integral:
+`∫ F(ε⁻¹ t) dμ(t) = εⁿ ∫ F dμ`, `n = dim E`. -/
+theorem lintegral_comp_inv_smul_of_pos (F : E → ℝ≥0∞) {ε : ℝ} (hε : 0 < ε) :
+    ∫⁻ t, F (ε⁻¹ • t) ∂μ = ENNReal.ofReal (ε ^ Module.finrank ℝ E) * ∫⁻ u, F u ∂μ := by
+  have hε' : ε⁻¹ ≠ 0 := inv_ne_zero hε.ne'
+  have h := lintegral_map_equiv F (MeasurableEquiv.smul₀ ε⁻¹ hε' : E ≃ᵐ E) (μ := μ)
+  have hmap : Measure.map (MeasurableEquiv.smul₀ ε⁻¹ hε' : E ≃ᵐ E) μ =
+      ENNReal.ofReal |((ε⁻¹) ^ Module.finrank ℝ E)⁻¹| • μ := Measure.map_addHaar_smul μ hε'
+  rw [hmap, lintegral_smul_measure, inv_pow, inv_inv, abs_of_pos (by positivity)] at h
+  rw [smul_eq_mul] at h
+  rw [h]
+  rfl
+
+omit [CompleteSpace G] in
+/-- The `L¹` mass of the dilation `K_ε = ε^{-n} K(ε⁻¹ ·)` outside the ball of radius `δ` equals the
+mass of `K` outside the ball of radius `δ / ε` (for `δ ≤ 0`: the `L¹` norms agree). -/
+theorem setLIntegral_compl_ball_dilate (K : E → ℝ) {ε : ℝ} (hε : 0 < ε) (δ : ℝ) :
+    ∫⁻ t in (ball 0 δ)ᶜ, ‖(ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • t)‖ₑ ∂μ =
+      ∫⁻ u in (ball 0 (δ / ε))ᶜ, ‖K u‖ₑ ∂μ := by
+  set n := Module.finrank ℝ E
+  have hc : ENNReal.ofReal ((ε ^ n)⁻¹) * ENNReal.ofReal (ε ^ n) = 1 := by
+    rw [← ENNReal.ofReal_mul (by positivity), inv_mul_cancel₀ (by positivity), ENNReal.ofReal_one]
+  have hmem : ∀ t : E, ε⁻¹ • t ∈ ball (0 : E) (δ / ε) ↔ t ∈ ball (0 : E) δ := fun t => by
+    simp only [mem_ball_zero_iff, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hε]
+    rw [inv_mul_lt_iff₀ hε, mul_div_cancel₀ _ hε.ne']
+  have hind : ∀ t, ((ball (0 : E) δ)ᶜ).indicator (fun t => ‖(ε ^ n)⁻¹ * K (ε⁻¹ • t)‖ₑ) t =
+      ENNReal.ofReal ((ε ^ n)⁻¹) *
+        ((ball (0 : E) (δ / ε))ᶜ).indicator (fun u => ‖K u‖ₑ) (ε⁻¹ • t) := by
+    intro t
+    by_cases ht : t ∈ ball (0 : E) δ
+    · rw [indicator_of_notMem (notMem_compl_iff.2 ht),
+        indicator_of_notMem (notMem_compl_iff.2 ((hmem t).2 ht)), mul_zero]
+    · rw [indicator_of_mem (mem_compl ht), indicator_of_mem (mem_compl (mt (hmem t).1 ht)),
+        enorm_mul, Real.enorm_of_nonneg (by positivity)]
+  rw [← lintegral_indicator measurableSet_ball.compl,
+    ← lintegral_indicator measurableSet_ball.compl]
+  simp_rw [hind]
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_comp_inv_smul_of_pos _ hε,
+    ← mul_assoc, hc, one_mul]
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] [CompleteSpace G] in
+/-- The mass of an integrable function outside large balls tends to zero. -/
+theorem tendsto_setLIntegral_compl_ball_atTop (hK : Integrable K μ) :
+    Tendsto (fun R : ℝ => ∫⁻ u in (ball 0 R)ᶜ, ‖K u‖ₑ ∂μ) atTop (𝓝 0) := by
+  have h := tendsto_lintegral_filter_of_dominated_convergence' (μ := μ) (l := atTop)
+    (F := fun R u => ((ball (0 : E) R)ᶜ).indicator (fun u => ‖K u‖ₑ) u) (f := fun _ => 0)
+    (fun u => ‖K u‖ₑ)
+    (Eventually.of_forall fun R => hK.1.enorm.indicator measurableSet_ball.compl)
+    (Eventually.of_forall fun R => ae_of_all _ fun u => indicator_le_self _ _ u) hK.2.ne
+    (ae_of_all _ fun u => tendsto_const_nhds.congr' ((eventually_gt_atTop ‖u‖).mono
+      fun R hR => (indicator_of_notMem (notMem_compl_iff.2 (mem_ball_zero_iff.2 hR)) _).symm))
+  rw [lintegral_zero] at h
+  exact h.congr fun R => lintegral_indicator measurableSet_ball.compl _
+
+omit [CompleteSpace G] in
+/-- The dilation `K_ε = ε^{-n} K(ε⁻¹ ·)`, `ε > 0`, of an integrable kernel is integrable. -/
+theorem integrable_dilate (hK : Integrable K μ) {ε : ℝ} (hε : 0 < ε) :
+    Integrable (fun x => (ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x)) μ :=
+  (hK.comp_smul (inv_ne_zero hε.ne')).const_mul _
+
+omit [CompleteSpace G] in
 /-- Dilation preserves the integral: `∫ ε^{-n} K(ε⁻¹ x) dμ(x) = ∫ K`, `ε > 0`. -/
 theorem integral_dilate (K : E → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∫ x, (ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x) ∂μ = ∫ x, K x ∂μ := by
   rw [integral_const_mul, Measure.integral_comp_inv_smul_of_nonneg μ K hε.le, smul_eq_mul,
     ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
+
+omit [CompleteSpace G] in
+/-- Dilation preserves the `L¹` norm: `∫ ‖ε^{-n} K(ε⁻¹ x)‖ dμ(x) = ∫ ‖K‖`, `ε > 0`. -/
+theorem lintegral_enorm_dilate (K : E → ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∫⁻ x, ‖(ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x)‖ₑ ∂μ = ∫⁻ x, ‖K x‖ₑ ∂μ := by
+  have := setLIntegral_compl_ball_dilate (μ := μ) K hε 0
+  simpa only [ball_zero, zero_div, compl_empty, Measure.restrict_univ] using this
+
+omit [CompleteSpace G] in
+/-- The mass of the dilations `K_ε = ε^{-n} K(ε⁻¹ ·)` of an integrable kernel outside a fixed ball
+tends to `0` as `ε → 0⁺`. -/
+theorem tendsto_setLIntegral_compl_ball_dilate (hK : Integrable K μ) {δ : ℝ} (hδ : 0 < δ) :
+    Tendsto (fun ε : ℝ => ∫⁻ t in (ball 0 δ)ᶜ,
+      ‖(ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • t)‖ₑ ∂μ) (𝓝[>] 0) (𝓝 0) := by
+  have h1 : Tendsto (fun ε : ℝ => δ / ε) (𝓝[>] 0) atTop := by
+    simpa [div_eq_mul_inv] using tendsto_inv_nhdsGT_zero.const_mul_atTop hδ
+  refine ((tendsto_setLIntegral_compl_ball_atTop hK).comp h1).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε hε
+  exact (setLIntegral_compl_ball_dilate K hε δ).symm
+
+/-- **Dilations of an integrable kernel form an approximate identity**, `1 ≤ p < ∞`: for any
+`K ∈ L¹(E)` with `∫ K = 1` (of any sign) and `g ∈ Lᵖ`, the dilations
+`K_ε = ε^{-n} K(ε⁻¹ ·)`, `n = dim E`, satisfy `‖K_ε ⋆ g - g‖_p → 0` as `ε → 0⁺`. -/
+theorem tendsto_eLpNorm_convolution_dilate_sub (hK : Integrable K μ)
+    (hK1 : ∫ t, K t ∂μ = 1) (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemLp g p μ) :
+    Tendsto (fun ε : ℝ => eLpNorm ((fun x => (ε ^ Module.finrank ℝ E)⁻¹ * K (ε⁻¹ • x)) ⋆[lsm, μ] g
+      - g) p μ) (𝓝[>] 0) (𝓝 0) := by
+  have hpos : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
+  exact tendsto_eLpNorm_convolution_sub (hpos.mono fun ε hε => integrable_dilate hK hε)
+    (hpos.mono fun ε hε => (integral_dilate K hε).trans hK1) hK.2.ne
+    (hpos.mono fun ε hε => (lintegral_enorm_dilate K hε).le)
+    (fun _ hδ => tendsto_setLIntegral_compl_ball_dilate hK hδ) hp hp' hg
 
 end ApproximateIdentity
 

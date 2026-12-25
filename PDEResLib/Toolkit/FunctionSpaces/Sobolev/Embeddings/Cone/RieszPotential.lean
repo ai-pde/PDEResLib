@@ -80,6 +80,18 @@ theorem rieszKernel_le_of_le (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) {y 
     have : (1 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
     linarith))
 
+/-- The Riesz kernel is integrable on the unit ball: `∫_{B(0,1)} |y|^{1-n} dy < ∞`. -/
+theorem lintegral_ball_rieszKernel_lt_top (μ : Measure E) [μ.IsAddHaarMeasure]
+    (hn : 0 < finrank ℝ E) : ∫⁻ y in ball (0 : E) 1, rieszKernel y ∂μ < ∞ := by
+  have hint : IntegrableOn (fun y : E => ‖y‖ ^ (1 - (finrank ℝ E : ℝ))) (ball 0 1) μ := by
+    refine integrableOn_ball_of_norm_le_rpow (C := 1) (α := (finrank ℝ E : ℝ) - 1) hn
+      (by linarith) (ae_of_all _ fun y => ?_)
+      ((continuous_norm.measurable.pow_const _).aestronglyMeasurable)
+    rw [one_mul, neg_sub, Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
+  refine lt_of_le_of_lt (lintegral_mono fun y => ?_) hint.2
+  rw [rieszKernel, ← ofReal_norm]
+  exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+
 /-- **The integral of the Riesz kernel over the unit ball** (polar coordinates):
 `∫_{B(0,1)} |y|^{1-n} dy = n μ(B(0,1))`. For Lebesgue measure on `ℝⁿ` this is the area
 `n ωₙ = 2 π^{n/2} / Γ(n/2)` of the unit sphere. -/
@@ -261,6 +273,23 @@ theorem eLpNorm_lintegral_rieszKernel_le {W : Set E} {M : ℝ≥0∞}
               rw [← ENNReal.rpow_add_of_nonneg _ _ (by linarith) zero_le_one]; ring_nf
         rw [← mul_assoc, hMq, ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
           mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
+
+/-- **Integrated kernel bound** (Tonelli): if `∫_A |x - z|^{1-n} dx ≤ M` for every `z`, then
+`∫_A ∫_W |x - z|^{1-n} g(z) dz dx ≤ M ∫_W g`. -/
+theorem setLIntegral_lintegral_rieszKernel_le {A W : Set E} {M : ℝ≥0∞}
+    (hM : ∀ z, ∫⁻ x in A, rieszKernel (x - z) ∂μ ≤ M) {g : E → ℝ≥0∞}
+    (hg : AEMeasurable g (μ.restrict W)) :
+    ∫⁻ x in A, ∫⁻ z in W, rieszKernel (x - z) * g z ∂μ ∂μ ≤ M * ∫⁻ z in W, g z ∂μ := by
+  have hprod : AEMeasurable (Function.uncurry fun x z => rieszKernel (x - z) * g z)
+      ((μ.restrict A).prod (μ.restrict W)) :=
+    (measurable_rieszKernel.comp measurable_sub).aemeasurable.mul
+      (hg.comp_snd (μ := μ.restrict A))
+  rw [lintegral_lintegral_swap hprod]
+  calc ∫⁻ z in W, ∫⁻ x in A, rieszKernel (x - z) * g z ∂μ ∂μ
+      = ∫⁻ z in W, (∫⁻ x in A, rieszKernel (x - z) ∂μ) * g z ∂μ := lintegral_congr fun z =>
+        lintegral_mul_const _ (measurable_rieszKernel.comp (measurable_id.sub_const z))
+    _ ≤ ∫⁻ z in W, M * g z ∂μ := lintegral_mono fun z => mul_le_mul_left (hM z) _
+    _ = M * ∫⁻ z in W, g z ∂μ := lintegral_const_mul'' _ hg
 
 /-- **The Riesz potential on a set of finite measure, explicit constant** (Gilbarg–Trudinger,
 Lemma 7.12): `‖V_W g‖_{Lᵖ(W)} ≤ (n μ(B(0,1)) + 1) μ(W)^{1/n} ‖g‖_{Lᵖ(W)}` for `1 ≤ p ≤ ∞`, with

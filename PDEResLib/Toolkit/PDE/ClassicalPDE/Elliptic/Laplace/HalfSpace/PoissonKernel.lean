@@ -59,7 +59,6 @@ namespace PDEResLib.Laplace
 half-space `E × (0, ∞)`, `n = dim E`. -/
 def halfSpacePoissonConst (n : ℕ) : ℝ := Real.Gamma ((n + 1 : ℝ) / 2) / π ^ ((n + 1 : ℝ) / 2)
 
-/-- `halfSpacePoissonConst n` is positive. -/
 theorem halfSpacePoissonConst_pos (n : ℕ) : 0 < halfSpacePoissonConst n :=
   div_pos (Real.Gamma_pos_of_pos (by positivity)) (by positivity)
 
@@ -122,6 +121,12 @@ theorem halfSpacePoissonKernel_neg (z : ℝ) (x : E) :
 theorem halfSpacePoissonKernel_sub_comm (z : ℝ) (x y : E) :
     halfSpacePoissonKernel E z (x - y) = halfSpacePoissonKernel E z (y - x) := by
   rw [← neg_sub, halfSpacePoissonKernel_neg]
+
+/-- The Poisson kernel is invariant under linear isometries: `P_z(L x) = P_z(x)`. -/
+theorem halfSpacePoissonKernel_linearIsometryEquiv {E' : Type*} [NormedAddCommGroup E']
+    [InnerProductSpace ℝ E'] (L : E ≃ₗᵢ[ℝ] E') (z : ℝ) (x : E) :
+    halfSpacePoissonKernel E' z (L x) = halfSpacePoissonKernel E z x := by
+  simp only [halfSpacePoissonKernel, L.norm_map, ← L.toLinearEquiv.finrank_eq]
 
 /-- **Scaling**: `P_{rz}(r x) = r^{−n} P_z(x)` for `r > 0`. -/
 theorem halfSpacePoissonKernel_smul {r : ℝ} (hr : 0 < r) (z : ℝ) (x : E) :

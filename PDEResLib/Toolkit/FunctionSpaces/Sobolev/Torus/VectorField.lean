@@ -74,6 +74,10 @@ def ofComponents (f : d → TorusSobolev d s) : VectorField d s := WithLp.toLp 2
 @[simp] theorem component_ofComponents (f : d → TorusSobolev d s) (i : d) :
     component i (ofComponents f) = f i := rfl
 
+/-- A vector field is `ofComponents` of its components. -/
+theorem ofComponents_component (u : VectorField d s) :
+    ofComponents (fun i => component i u) = u := rfl
+
 /-- A vector field is determined by its components. -/
 @[ext] theorem ext {u v : VectorField d s} (h : ∀ i, component i u = component i v) : u = v :=
   PiLp.ext (p := 2) (α := fun _ : d => TorusSobolev d s) h
@@ -178,8 +182,6 @@ def map (A : TorusSobolev d s →L[ℂ] TorusSobolev d t) : VectorField d s →L
 theorem coeff_map (A : TorusSobolev d s →L[ℂ] TorusSobolev d t) (u : VectorField d s) (i : d)
     (k : d → ℤ) : coeff (map A u) i k = TorusSobolev.coeff (A (component i u)) k := rfl
 
-/-- If `0 ≤ C` and `∀ x, ‖A x‖ ≤ C * ‖x‖`, then the norm of `map A u` is bounded above by `C *
-‖u‖`. -/
 private theorem norm_map_le_of (A : TorusSobolev d s →L[ℂ] TorusSobolev d t) {C : ℝ}
     (hC : 0 ≤ C) (hA : ∀ x, ‖A x‖ ≤ C * ‖x‖) (u : VectorField d s) : ‖map A u‖ ≤ C * ‖u‖ := by
   refine le_of_pow_le_pow_left₀ two_ne_zero (by positivity) ?_
@@ -350,11 +352,9 @@ def divergence : VectorField d s →L[ℂ] TorusSobolev d (s - 1) :=
   rw [← TorusSobolev.coeffCLM_apply, divergence, _root_.sum_apply, map_sum]
   exact Finset.sum_congr rfl fun j _ => TorusSobolev.coeff_partialDeriv j _ k
 
-/-- `projSymbol N (-k)` equals `projSymbol N k`. -/
 private theorem projSymbol_neg (N : ℕ) (k : d → ℤ) : projSymbol N (-k) = projSymbol N k := by
   simp only [projSymbol, normSq_neg]
 
-/-- The complex conjugate of `projSymbol N k` equals `projSymbol (d := d) N k`. -/
 private theorem conj_projSymbol (N : ℕ) (k : d → ℤ) :
     conj (projSymbol N k) = projSymbol (d := d) N k := by
   unfold projSymbol; split_ifs <;> simp
@@ -364,6 +364,24 @@ def IsReal (u : VectorField d s) : Prop := ∀ i k, coeff u i (-k) = conj (coeff
 
 /-- `u` is divergence-free: `Σⱼ kⱼ ûⱼ(k) = 0`. -/
 def IsDivFree (u : VectorField d s) : Prop := ∀ k : d → ℤ, ∑ j, (k j : ℂ) * coeff u j k = 0
+
+/-- `u` is divergence-free iff `div u = 0`. -/
+theorem isDivFree_iff_divergence_eq_zero (u : VectorField d s) :
+    IsDivFree u ↔ divergence u = 0 := by
+  have hc : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
+    simp [Real.pi_ne_zero, Complex.I_ne_zero]
+  have key : ∀ k, TorusSobolev.coeff (divergence u) k =
+      2 * Real.pi * Complex.I * ∑ j, (k j : ℂ) * coeff u j k := by
+    intro k
+    rw [coeff_divergence, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  constructor
+  · intro h
+    exact TorusSobolev.ext fun k => by rw [key, h k, mul_zero, TorusSobolev.coeff_zero]
+  · intro h k
+    have := key k
+    rw [h, TorusSobolev.coeff_zero] at this
+    exact (mul_eq_zero.1 this.symm).resolve_left hc
 
 /-- A coefficientwise multiplier by `c(k)` preserves `IsDivFree`. -/
 private theorem isDivFree_of_coeff_eq {u : VectorField d s} {v : VectorField d t}
@@ -402,6 +420,19 @@ theorem IsReal.proj (N : ℕ) {u : VectorField d s} (hu : IsReal u) : IsReal (pr
 theorem IsDivFree.proj (N : ℕ) {u : VectorField d s} (hu : IsDivFree u) :
     IsDivFree (proj N u) :=
   isDivFree_of_coeff_eq _ (fun i k => coeff_proj N u i k) hu
+
+/-- `∂ⱼ` preserves real fields. -/
+theorem IsReal.partialDeriv (j : d) {u : VectorField d s} (hu : IsReal u) :
+    IsReal (partialDeriv j u) := by
+  intro i k
+  simp only [coeff_partialDeriv, hu i k, map_mul, Complex.conj_ofReal, Complex.conj_I,
+    Pi.neg_apply, Int.cast_neg, map_intCast, map_ofNat]
+  ring
+
+/-- `∂ⱼ` preserves divergence-free fields. -/
+theorem IsDivFree.partialDeriv (j : d) {u : VectorField d s} (hu : IsDivFree u) :
+    IsDivFree (partialDeriv j u) :=
+  isDivFree_of_coeff_eq _ (fun i k => coeff_partialDeriv j u i k) hu
 
 /-- `Δ` preserves real fields. -/
 theorem IsReal.laplacian {u : VectorField d s} (hu : IsReal u) : IsReal (laplacian u) := by

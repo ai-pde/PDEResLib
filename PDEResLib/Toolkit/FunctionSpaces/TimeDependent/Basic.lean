@@ -108,6 +108,16 @@ section Interval
 
 variable {a b : ℝ} {μ : Measure ℝ} [NullSingletonClass μ] {p : ℝ≥0∞} {f : ℝ → X}
 
+/-- `Lᵖ(a, b)` does not see the endpoints: `Ioo` and `Icc`. -/
+theorem memLp_restrict_Ioo_iff_Icc :
+    MemLp f p (μ.restrict (Ioo a b)) ↔ MemLp f p (μ.restrict (Icc a b)) := by
+  rw [restrict_Ioo_eq_restrict_Icc]
+
+/-- `Lᵖ(a, b)` does not see the endpoints: `Ioo` and `Ioc`. -/
+theorem memLp_restrict_Ioo_iff_Ioc :
+    MemLp f p (μ.restrict (Ioo a b)) ↔ MemLp f p (μ.restrict (Ioc a b)) := by
+  rw [restrict_Ioo_eq_restrict_Ioc]
+
 /-- The interval integral over `a ≤ b` is the set integral over `(a, b)`. -/
 theorem intervalIntegral_eq_setIntegral_Ioo [NormedSpace ℝ X] (hab : a ≤ b) (f : ℝ → X) :
     ∫ t in a..b, f t ∂μ = ∫ t in Ioo a b, f t ∂μ := by
@@ -142,6 +152,27 @@ theorem setIntegral_norm_le_eLpNorm (hab : a ≤ b) (hp : 1 ≤ p)
     (ENNReal.rpow_ne_top_of_nonneg hr ENNReal.ofReal_ne_top))
       (lintegral_enorm_le_eLpNorm hp hf.1)).trans_eq ?_
   rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (sub_nonneg.2 hab)]
+
+/-- **Hölder's inequality on a subinterval**: for `1 ≤ p`, `f ∈ Lᵖ(a, b; X)` and `s, t ∈ [a, b]`,
+`‖∫_s^t f‖ ≤ |t - s|^{1 - 1/p} ‖f‖_{Lᵖ(a, b)}` (with `1/∞ = 0`). -/
+theorem norm_intervalIntegral_le_of_memLp [NormedSpace ℝ X] (hp : 1 ≤ p)
+    (hf : MemLp f p (volume.restrict (Ioo a b))) {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
+    ‖∫ τ in s..t, f τ‖ ≤
+      |t - s| ^ (1 - p.toReal⁻¹) * (eLpNorm f p (volume.restrict (Ioo a b))).toReal := by
+  wlog hst : s ≤ t generalizing s t
+  · rw [intervalIntegral.integral_symm, norm_neg, abs_sub_comm]
+    exact this ht hs (le_of_not_ge hst)
+  have hμ : volume.restrict (Ioo s t) ≤ volume.restrict (Ioo a b) :=
+    Measure.restrict_mono (Ioo_subset_Ioo hs.1 ht.2) le_rfl
+  calc ‖∫ τ in s..t, f τ‖ ≤ ∫ τ in s..t, ‖f τ‖ :=
+        intervalIntegral.norm_integral_le_integral_norm hst
+    _ = ∫ τ in Ioo s t, ‖f τ‖ := intervalIntegral_eq_setIntegral_Ioo hst _
+    _ ≤ (t - s) ^ (1 - p.toReal⁻¹) * (eLpNorm f p (volume.restrict (Ioo s t))).toReal :=
+        setIntegral_norm_le_eLpNorm hst hp (hf.mono_measure hμ)
+    _ ≤ |t - s| ^ (1 - p.toReal⁻¹) * (eLpNorm f p (volume.restrict (Ioo a b))).toReal := by
+        rw [abs_of_nonneg (sub_nonneg.2 hst)]
+        exact mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hf.2.ne (eLpNorm_mono_measure _ hμ))
+          (Real.rpow_nonneg (sub_nonneg.2 hst) _)
 
 omit [NullSingletonClass μ] in
 /-- **Hölder's inequality** for the product of the norms of `f ∈ Lᵖ` and `g ∈ L^q`, `p, q`
@@ -250,6 +281,27 @@ section OneDimensional
 
 variable [NormedSpace ℝ X] [CompleteSpace X] {Ω : Opens ℝ} {p : ℝ≥0∞} {k : ℕ} {u : ℝ → X}
 
+/-- **`W^{1,p}` in one dimension**: on an open set `Ω ⊆ ℝ`, `u ∈ W^{1,p}(Ω; X)` iff `u ∈ Lᵖ(Ω)`
+and `u` has a weak derivative along `1` in `Lᵖ(Ω)`. -/
+theorem memWkp_one_iff_hasWeakLineDeriv :
+    MemWkp volume Ω p 1 u ↔ MemLp u p (volume.restrict Ω) ∧
+      ∃ w, HasWeakLineDeriv volume Ω u 1 w ∧ MemLp w p (volume.restrict Ω) := by
+  rw [memWkp_one_iff]
+  refine ⟨fun ⟨hu, Df, hDf, hp⟩ => ⟨hu, fun t => Df t 1, hDf.2 1,
+    (ContinuousLinearMap.apply ℝ X (1 : ℝ)).comp_memLp' hp⟩, fun ⟨hu, w, hw, hp⟩ => ⟨hu, ?_⟩⟩
+  let L : X →L[ℝ] ℝ →L[ℝ] X :=
+    (ContinuousLinearMap.toSpanSingletonCLE : X ≃L[ℝ] ℝ →L[ℝ] X).toContinuousLinearMap
+  refine ⟨fun t => L (w t), ?_, L.comp_memLp' hp⟩
+  rw [hasWeakFDeriv_iff_basis (Module.Basis.singleton Unit ℝ)]
+  refine ⟨hw.1, L.locallyIntegrableOn_comp hw.2.1, fun _ => ?_⟩
+  simpa [L] using hw
+
+/-- For `u ∈ W^{k,p}(Ω; X)`, `k ≥ 1`, `t ↦ weakFDeriv volume Ω u t 1` is a weak derivative of `u`
+along `1`. -/
+theorem hasWeakLineDeriv_weakFDeriv (hu : MemWkp volume Ω p k u) (hk : 1 ≤ k) :
+    HasWeakLineDeriv volume Ω u 1 (fun t => weakFDeriv volume Ω u t 1) :=
+  (hu.hasWeakFDeriv_weakFDeriv hk).2 1
+
 /-! The remaining statements are on the time interval `(a, b)`, with the measure written
 `volume.restrict (Ioo a b)` rather than `volume.restrict ↑⟨Ioo a b, _⟩` (the core's form for
 `Ω = ⟨Ioo a b, _⟩`): the two are equal by definition, but instance search (e.g. for
@@ -257,7 +309,35 @@ variable [NormedSpace ℝ X] [CompleteSpace X] {Ω : Opens ℝ} {p : ℝ≥0∞}
 
 variable {a b : ℝ}
 
+/-- For `u ∈ W^{k,p}(a, b; X)`, `k ≥ 1`, the weak derivative `t ↦ weakFDeriv volume (a, b) u t 1`
+is in `Lᵖ(a, b)`. -/
+theorem memLp_weakFDeriv_one (hu : MemWkp volume ⟨Ioo a b, isOpen_Ioo⟩ p k u) (hk : 1 ≤ k) :
+    MemLp (fun t => weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1) p
+      (volume.restrict (Ioo a b)) :=
+  (ContinuousLinearMap.apply ℝ X (1 : ℝ)).comp_memLp' (hu.memLp_weakFDeriv hk)
+
+/-- An element of `W^{k,p}(a, b; X)` is in `Lᵖ(a, b)`. -/
+theorem memLp (u : W^{k,p}(a, b; X)) : MemLp u p (volume.restrict (Ioo a b)) :=
+  u.memWkp.memLp
+
 variable [Fact (1 ≤ p)]
+
+/-- `‖u‖_{Lᵖ(a, b)} ≤ ‖u‖_{W^{k,p}(a, b)}`. -/
+theorem toReal_eLpNorm_le_norm (u : W^{k,p}(a, b; X)) :
+    (eLpNorm u p (volume.restrict (Ioo a b))).toReal ≤ ‖u‖ := by
+  rw [WkpSpace.coeFn_def]
+  exact WkpSpace.norm_toLp_le u
+
+/-- `‖u'‖_{Lᵖ(a, b)} ≤ ‖u‖_{W^{k,p}(a, b)}` for the weak derivative
+`u' = weakFDeriv volume (a, b) u · 1`, `k ≥ 1`. -/
+theorem toReal_eLpNorm_weakFDeriv_one_le (u : W^{k,p}(a, b; X)) (hk : 1 ≤ k) :
+    (eLpNorm (fun t => weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1) p
+      (volume.restrict (Ioo a b))).toReal ≤ ‖u‖ := by
+  refine le_trans ?_ (WkpSpace.toReal_eLpNorm_le_norm u hk)
+  rw [← eLpNorm_weakFDeriv]
+  refine ENNReal.toReal_mono (u.memWkp.memLp_weakFDeriv hk).2.ne
+    (eLpNorm_mono fun t => ?_)
+  simpa using (weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t).le_opNorm 1
 
 end OneDimensional
 
@@ -281,43 +361,63 @@ variable {G} {a b : ℝ} {p q : ℝ≥0∞} {u u₁ u₂ : ℝ → V} {w w₁ w�
 
 namespace MemW
 
-/-- If `G.MemW a b p q u w`, then `u` belongs to $L^{p}$ with respect to `volume.restrict (Ioo a
-b)`. -/
 theorem memLp (h : G.MemW a b p q u w) : MemLp u p (volume.restrict (Ioo a b)) :=
   h.1
 
-/-- If `G.MemW a b p q u w`, then `w` belongs to $L^{q}$ with respect to `volume.restrict (Ioo a
-b)`. -/
 theorem memLp_deriv (h : G.MemW a b p q u w) : MemLp w q (volume.restrict (Ioo a b)) :=
   h.2.1
 
-/-- A time-Sobolev pair satisfies the weak derivative identity along the time direction on the
-open interval. -/
 theorem hasWeakLineDeriv (h : G.MemW a b p q u w) :
     HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => G.jι (u t)) 1 w :=
   h.2.2
 
-/-- The time-Sobolev derivative of a sum is the sum of the derivatives in the Gelfand triple. -/
+/-- `ι ∘ u ∈ Lᵖ(a, b; H)`. -/
+theorem memLp_ι (h : G.MemW a b p q u w) :
+    MemLp (fun t => G.ι (u t)) p (volume.restrict (Ioo a b)) :=
+  G.ι.comp_memLp' h.1
+
+/-- `jι ∘ u ∈ Lᵖ(a, b; V')`. -/
+theorem memLp_jι (h : G.MemW a b p q u w) :
+    MemLp (fun t => G.jι (u t)) p (volume.restrict (Ioo a b)) :=
+  G.jι.comp_memLp' h.1
+
+/-- **Uniqueness of the time derivative**: two derivatives of `u` agree a.e. on `(a, b)`. -/
+theorem deriv_ae_eq (h₁ : G.MemW a b p q u w₁) (h₂ : G.MemW a b p q u w₂) :
+    w₁ =ᵐ[volume.restrict (Ioo a b)] w₂ :=
+  h₁.hasWeakLineDeriv.ae_eq h₂.hasWeakLineDeriv
+
+/-- `MemW` only depends on the a.e. classes of `u` and `w` on `(a, b)`. -/
+theorem congr_ae (h : G.MemW a b p q u₁ w₁) (hu : u₁ =ᵐ[volume.restrict (Ioo a b)] u₂)
+    (hw : w₁ =ᵐ[volume.restrict (Ioo a b)] w₂) : G.MemW a b p q u₂ w₂ :=
+  ⟨h.1.ae_eq hu, h.2.1.ae_eq hw, h.2.2.congr_ae (hu.fun_comp G.jι) hw⟩
+
 theorem add (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) :
     G.MemW a b p q (u₁ + u₂) (w₁ + w₂) := by
   refine ⟨h₁.1.add h₂.1, MemLp.add (ε := StrongDual ℝ V) h₁.2.1 h₂.2.1,
     (h₁.2.2.add h₂.2.2).congr_ae (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
   simp
 
-/-- Negating both a time-Sobolev function and its weak derivative preserves the time-Sobolev
-relation. -/
 theorem neg (h : G.MemW a b p q u w) : G.MemW a b p q (-u) (-w) := by
   refine ⟨h.1.neg, h.2.1.neg,
     h.2.2.neg.congr_ae (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
   simp
 
-/-- The time-Sobolev derivative of a difference is the difference of the derivatives in the
-Gelfand triple. -/
 theorem sub (h₁ : G.MemW a b p q u₁ w₁) (h₂ : G.MemW a b p q u₂ w₂) :
     G.MemW a b p q (u₁ - u₂) (w₁ - w₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
 
+theorem const_smul (c : ℝ) (h : G.MemW a b p q u w) : G.MemW a b p q (c • u) (c • w) := by
+  refine ⟨h.1.const_smul c, h.2.1.const_smul c,
+    (h.2.2.const_smul c).congr_ae (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
+  simp
+
 end MemW
+
+theorem memW_zero : G.MemW a b p q 0 0 := by
+  refine ⟨MemLp.zero, MemLp.zero (ε := StrongDual ℝ V),
+    (hasWeakLineDeriv_zero (F := StrongDual ℝ V)).congr_ae
+      (Eventually.of_forall fun t => ?_) EventuallyEq.rfl⟩
+  simp
 
 /-- **Weak derivatives in `H` are tested in `V'`**: for `f, g : ℝ → H` locally integrable on `Ω`,
 `g` is the weak derivative of `f` iff `j ∘ g` is the weak derivative of `j ∘ f` (`j` is
@@ -331,6 +431,13 @@ theorem hasWeakLineDeriv_iff_j {Ω : Opens ℝ} {f g : ℝ → H} :
   rw [map_neg, ← G.j.integral_comp_comm (integrable_fderiv_testFunction_smul φ 1 hf),
     ← G.j.integral_comp_comm (integrable_testFunction_smul φ hg)]
   simpa using h.2.2 φ
+
+/-- A function in `W^{1,p}(a, b; V)` satisfies `MemW` with `q = p`, its derivative being the image
+under `jι` of its weak derivative in `V`. -/
+theorem memW_of_memWkp (hu : MemWkp volume ⟨Ioo a b, isOpen_Ioo⟩ p 1 u) :
+    G.MemW a b p p u (fun t => G.jι (weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t 1)) :=
+  ⟨hu.memLp, G.jι.comp_memLp' (TimeDependent.memLp_weakFDeriv_one hu le_rfl),
+    (TimeDependent.hasWeakLineDeriv_weakFDeriv hu le_rfl).continuousLinearMap_comp G.jι⟩
 
 end GelfandTriple
 

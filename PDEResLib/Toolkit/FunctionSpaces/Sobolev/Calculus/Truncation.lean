@@ -71,7 +71,6 @@ section Approx
 `t / √(t² + ε²)` has absolute value at most `1`. -/
 def absApprox (ε t : ℝ) : ℝ := √(t ^ 2 + ε ^ 2)
 
-/-- If `ε ≠ 0`, then `absApprox ε t` is positive. -/
 theorem absApprox_pos {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : 0 < absApprox ε t :=
   Real.sqrt_pos.2 (by positivity)
 
@@ -145,28 +144,23 @@ def posApproxDeriv (ε t : ℝ) : ℝ := max t 0 / absApprox ε t
 `(-∞, 0]`. -/
 def posApprox (ε z : ℝ) : ℝ := ∫ t in (0 : ℝ)..z, posApproxDeriv ε t
 
-/-- If `ε ≠ 0`, then `posApproxDeriv ε` is continuous. -/
 theorem continuous_posApproxDeriv {ε : ℝ} (hε : ε ≠ 0) : Continuous (posApproxDeriv ε) :=
   (continuous_id.max continuous_const).div (contDiff_absApprox hε (n := 0)).continuous
     fun t => (absApprox_pos hε t).ne'
 
-/-- `posApproxDeriv ε t` is nonnegative. -/
 theorem posApproxDeriv_nonneg {ε : ℝ} (t : ℝ) : 0 ≤ posApproxDeriv ε t :=
   div_nonneg (le_max_right _ _) (Real.sqrt_nonneg _)
 
-/-- If `ε ≠ 0`, then `posApproxDeriv ε t` is bounded above by `1`. -/
 theorem posApproxDeriv_le_one {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : posApproxDeriv ε t ≤ 1 := by
   refine div_le_one_of_le₀ ?_ (absApprox_pos hε t).le
   rcases le_total t 0 with ht | ht
   · rw [max_eq_right ht]; exact (absApprox_pos hε t).le
   · rw [max_eq_left ht]; exact (le_abs_self t).trans (abs_le_absApprox ε t)
 
-/-- If `ε ≠ 0`, then the absolute value of `posApproxDeriv ε t` is bounded above by `1`. -/
 theorem abs_posApproxDeriv_le_one {ε : ℝ} (hε : ε ≠ 0) (t : ℝ) : |posApproxDeriv ε t| ≤ 1 := by
   rw [abs_of_nonneg (posApproxDeriv_nonneg t)]
   exact posApproxDeriv_le_one hε t
 
-/-- If `t ≤ 0`, then `posApproxDeriv ε t` vanishes. -/
 theorem posApproxDeriv_of_nonpos {ε t : ℝ} (ht : t ≤ 0) : posApproxDeriv ε t = 0 := by
   rw [posApproxDeriv, max_eq_right ht, zero_div]
 
@@ -177,7 +171,6 @@ theorem hasDerivAt_posApprox {ε : ℝ} (hε : ε ≠ 0) (z : ℝ) :
   exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
     (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt
 
-/-- If `ε ≠ 0`, then the derivative of `posApprox ε` equals `posApproxDeriv ε`. -/
 theorem deriv_posApprox {ε : ℝ} (hε : ε ≠ 0) : deriv (posApprox ε) = posApproxDeriv ε :=
   funext fun z => (hasDerivAt_posApprox hε z).deriv
 
@@ -187,7 +180,6 @@ theorem contDiff_posApprox {ε : ℝ} (hε : ε ≠ 0) : ContDiff ℝ 1 (posAppr
   exact ⟨fun z => (hasDerivAt_posApprox hε z).differentiableAt,
     by rw [deriv_posApprox hε]; exact continuous_posApproxDeriv hε⟩
 
-/-- If `ε ≠ 0`, then the absolute value of `deriv (posApprox ε) s` is bounded above by `1`. -/
 theorem abs_deriv_posApprox_le_one {ε : ℝ} (hε : ε ≠ 0) (s : ℝ) :
     |deriv (posApprox ε) s| ≤ 1 := by
   rw [deriv_posApprox hε]; exact abs_posApproxDeriv_le_one hε s
@@ -212,7 +204,6 @@ theorem posApprox_of_nonneg {ε z : ℝ} (hε : ε ≠ 0) (hz : 0 ≤ z) :
   · rw [Set.uIcc_of_le hz] at ht
     rw [posApproxDeriv, max_eq_left ht.1]
 
-/-- If `ε ≠ 0`, then `posApprox ε z` is nonnegative. -/
 theorem posApprox_nonneg {ε z : ℝ} (hε : ε ≠ 0) : 0 ≤ posApprox ε z := by
   rcases le_total z 0 with hz | hz
   · rw [posApprox_of_nonpos hz]
@@ -260,11 +251,9 @@ theorem tendsto_posApproxDeriv (t : ℝ) :
 
 end Approx
 
-/-- The absolute value of `Real.sign t` is bounded above by `1`. -/
 private theorem abs_real_sign_le_one (t : ℝ) : |Real.sign t| ≤ 1 := by
   rcases Real.sign_apply_eq t with h | h | h <;> simp [h]
 
-/-- `Real.sign` is measurable. -/
 private theorem measurable_real_sign : Measurable Real.sign :=
   Measurable.ite measurableSet_Iio measurable_const
     (Measurable.ite measurableSet_Ioi measurable_const measurable_const)
@@ -482,6 +471,14 @@ private theorem memWkp_one_of_hasWeakFDeriv {f : E → ℝ} {Df : E → E →L[�
 
 namespace MemWkp
 
+/-- **Absolute value in `W^{1,p}`**: `u ∈ W^{1,p}(Ω)` implies `|u| ∈ W^{1,p}(Ω)`. -/
+theorem abs (hu : MemWkp μ Ω p 1 u) : MemWkp μ Ω p 1 (fun x => |u x|) := by
+  have hD := (hu.hasWeakFDeriv_weakFDeriv le_rfl).abs
+  refine memWkp_one_of_hasWeakFDeriv hD hu.memLp.norm (hu.memLp_weakFDeriv le_rfl).norm
+    fun x => ?_
+  rw [norm_smul]
+  exact mul_le_of_le_one_left (norm_nonneg _) (abs_real_sign_le_one _)
+
 /-- The weak differential of `|u|` is `sign u • Du`, a.e. on `Ω`. -/
 theorem weakFDeriv_abs (hu : MemWkp μ Ω p 1 u) :
     weakFDeriv μ Ω (fun x => |u x|) =ᵐ[μ.restrict Ω]
@@ -507,6 +504,10 @@ theorem weakFDeriv_posPart (hu : MemWkp μ Ω p 1 u) :
     weakFDeriv μ Ω (fun x => max (u x) 0) =ᵐ[μ.restrict Ω]
       {x | 0 < u x}.indicator (weakFDeriv μ Ω u) :=
   (hu.hasWeakFDeriv_weakFDeriv le_rfl).posPart.weakFDeriv_ae_eq
+
+/-- **Negative part in `W^{1,p}`**: `u ∈ W^{1,p}(Ω)` implies `u⁻ = max (-u) 0 ∈ W^{1,p}(Ω)`. -/
+theorem negPart (hu : MemWkp μ Ω p 1 u) : MemWkp μ Ω p 1 (fun x => max (-u x) 0) :=
+  hu.neg.posPart
 
 /-- **The weak differential of `u⁻`**: `D u⁻ = -1_{u < 0} Du` a.e. on `Ω`. -/
 theorem weakFDeriv_negPart (hu : MemWkp μ Ω p 1 u) :
@@ -546,6 +547,19 @@ theorem weakFDeriv_posPart_sub_const (hu : MemWkp μ Ω p 1 u) (k : ℝ) :
       {x | k < u x}.indicator (weakFDeriv μ Ω u) :=
   ((hu.hasWeakFDeriv_weakFDeriv le_rfl).posPart_sub_const k).weakFDeriv_ae_eq
 
+/-- **Maximum with a constant `c ≤ 0`**: `u ∈ W^{1,p}(Ω)` implies `max u c ∈ W^{1,p}(Ω)`. -/
+theorem max_const (hu : MemWkp μ Ω p 1 u) {c : ℝ} (hc : c ≤ 0) :
+    MemWkp μ Ω p 1 (fun x => max (u x) c) := by
+  have hD := (hu.hasWeakFDeriv_weakFDeriv le_rfl).max_const c
+  refine memWkp_one_of_hasWeakFDeriv hD (hu.memLp.of_le
+    hD.locallyIntegrableOn.aestronglyMeasurable (ae_of_all _ fun x => ?_))
+    (hu.memLp_weakFDeriv le_rfl).norm fun x => norm_indicator_le_norm_self _ _
+  simp only [Real.norm_eq_abs]
+  rcases le_total (u x) c with h | h
+  · rw [max_eq_right h, abs_of_nonpos hc, abs_of_nonpos (h.trans hc)]
+    linarith
+  · rw [max_eq_left h]
+
 /-- **Maximum with a constant on a set of finite measure**: for `μ Ω < ∞`, `u ∈ W^{1,p}(Ω)`
 implies `max u c ∈ W^{1,p}(Ω)` for every `c`. -/
 theorem max_const_of_measure_ne_top (hΩ : μ Ω ≠ ⊤) (hu : MemWkp μ Ω p 1 u) (c : ℝ) :
@@ -560,12 +574,36 @@ theorem max_const_of_measure_ne_top (hΩ : μ Ω ≠ ⊤) (hu : MemWkp μ Ω p 1
   · rw [max_eq_left h]
     linarith [abs_nonneg c]
 
+/-- **The weak differential of `max u c`**: `D max u c = 1_{u > c} Du` a.e. on `Ω`. -/
+theorem weakFDeriv_max_const (hu : MemWkp μ Ω p 1 u) (c : ℝ) :
+    weakFDeriv μ Ω (fun x => max (u x) c) =ᵐ[μ.restrict Ω]
+      {x | c < u x}.indicator (weakFDeriv μ Ω u) :=
+  ((hu.hasWeakFDeriv_weakFDeriv le_rfl).max_const c).weakFDeriv_ae_eq
+
+/-- **Minimum with a constant `c ≥ 0`**: `u ∈ W^{1,p}(Ω)` implies `min u c ∈ W^{1,p}(Ω)`. -/
+theorem min_const (hu : MemWkp μ Ω p 1 u) {c : ℝ} (hc : 0 ≤ c) :
+    MemWkp μ Ω p 1 (fun x => min (u x) c) := by
+  exact (hu.neg.max_const (neg_nonpos.2 hc)).neg.congr_ae
+    (ae_of_all _ fun x => by simp [max_neg_neg])
+
 /-- **Minimum with a constant on a set of finite measure**: for `μ Ω < ∞`, `u ∈ W^{1,p}(Ω)`
 implies `min u c ∈ W^{1,p}(Ω)` for every `c`. -/
 theorem min_const_of_measure_ne_top (hΩ : μ Ω ≠ ⊤) (hu : MemWkp μ Ω p 1 u) (c : ℝ) :
     MemWkp μ Ω p 1 (fun x => min (u x) c) := by
   exact (hu.neg.max_const_of_measure_ne_top hΩ (-c)).neg.congr_ae
     (ae_of_all _ fun x => by simp [max_neg_neg])
+
+/-- **The weak differential of `min u c`**: `D min u c = 1_{u < c} Du` a.e. on `Ω`. -/
+theorem weakFDeriv_min_const (hu : MemWkp μ Ω p 1 u) (c : ℝ) :
+    weakFDeriv μ Ω (fun x => min (u x) c) =ᵐ[μ.restrict Ω]
+      {x | u x < c}.indicator (weakFDeriv μ Ω u) :=
+  ((hu.hasWeakFDeriv_weakFDeriv le_rfl).min_const c).weakFDeriv_ae_eq
+
+/-- **Double truncation**: for `0 ≤ k ≤ h` and `u ∈ W^{1,p}(Ω)`,
+`min ((u - k)⁺) (h - k) ∈ W^{1,p}(Ω)`. -/
+theorem min_max_sub_const (hu : MemWkp μ Ω p 1 u) {k h : ℝ} (hk : 0 ≤ k) (hkh : k ≤ h) :
+    MemWkp μ Ω p 1 (fun x => min (max (u x - k) 0) (h - k)) :=
+  (hu.posPart_sub_const hk).min_const (sub_nonneg.2 hkh)
 
 /-- **Double truncation on a set of finite measure**: for `μ Ω < ∞` and `u ∈ W^{1,p}(Ω)`,
 `min ((u - k)⁺) (h - k) ∈ W^{1,p}(Ω)` for all `k`, `h`. -/
@@ -594,6 +632,28 @@ theorem weakFDeriv_min (hu : MemWkp μ Ω p 1 u) (hv : MemWkp μ Ω p 1 v) :
       fun x => if u x ≤ v x then weakFDeriv μ Ω u x else weakFDeriv μ Ω v x :=
   ((hu.hasWeakFDeriv_weakFDeriv le_rfl).min (hv.hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
 
+/-- **Maximum in `W^{1,p}`**: `u, v ∈ W^{1,p}(Ω)` implies `max u v ∈ W^{1,p}(Ω)`. -/
+theorem max (hu : MemWkp μ Ω p 1 u) (hv : MemWkp μ Ω p 1 v) :
+    MemWkp μ Ω p 1 (fun x => max (u x) (v x)) := by
+  have hD := (hu.hasWeakFDeriv_weakFDeriv le_rfl).max (hv.hasWeakFDeriv_weakFDeriv le_rfl)
+  refine memWkp_one_of_hasWeakFDeriv hD ((hu.memLp.norm.add hv.memLp.norm).of_le
+    hD.locallyIntegrableOn.aestronglyMeasurable (ae_of_all _ fun x => ?_))
+    ((hu.memLp_weakFDeriv le_rfl).norm.add (hv.memLp_weakFDeriv le_rfl).norm) fun x => ?_
+  · simp only [Pi.add_apply, Real.norm_eq_abs]
+    refine le_trans ?_ (le_abs_self _)
+    rcases le_total (u x) (v x) with h | h
+    · rw [max_eq_right h]; linarith [abs_nonneg (u x)]
+    · rw [max_eq_left h]; linarith [abs_nonneg (v x)]
+  · simp only [Pi.add_apply]
+    split_ifs
+    · linarith [norm_nonneg (weakFDeriv μ Ω v x)]
+    · linarith [norm_nonneg (weakFDeriv μ Ω u x)]
+
+/-- **Minimum in `W^{1,p}`**: `u, v ∈ W^{1,p}(Ω)` implies `min u v ∈ W^{1,p}(Ω)`. -/
+theorem min (hu : MemWkp μ Ω p 1 u) (hv : MemWkp μ Ω p 1 v) :
+    MemWkp μ Ω p 1 (fun x => min (u x) (v x)) := by
+  exact (hu.neg.max hv.neg).neg.congr_ae (ae_of_all _ fun x => by simp [max_neg_neg])
+
 end MemWkp
 
 end MemWkp
@@ -605,7 +665,6 @@ section Continuity
 variable {p : ℝ≥0∞}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
-/-- `fun t : ℝ => if 0 < t then (1 : ℝ) else 0` is measurable. -/
 private theorem measurable_step : Measurable fun t : ℝ => if 0 < t then (1 : ℝ) else 0 :=
   Measurable.ite measurableSet_Ioi measurable_const measurable_const
 
@@ -694,8 +753,6 @@ section MemWkpZero
 variable {p : ℝ≥0∞}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
-/-- If `0 ≤ k`, then the absolute value of `max (t - k) 0` is bounded above by the absolute value
-of `t`. -/
 private theorem abs_max_sub_zero_le {k : ℝ} (hk : 0 ≤ k) (t : ℝ) : |max (t - k) 0| ≤ |t| := by
   rcases le_total (t - k) 0 with h | h
   · simp [h]
@@ -774,6 +831,62 @@ namespace MemWkpZero
 theorem posPart (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) :
     MemWkpZero μ Ω p 1 (fun x => max (u x) 0) :=
   (hu.posPart_sub_const hp hp' le_rfl).congr_ae (ae_of_all _ fun x => by simp)
+
+/-- **Negative part in `W₀^{1,p}`**: `u ∈ W₀^{1,p}(Ω)`, `1 ≤ p < ∞`, implies
+`u⁻ = max (-u) 0 ∈ W₀^{1,p}(Ω)`. -/
+theorem negPart (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) :
+    MemWkpZero μ Ω p 1 (fun x => max (-u x) 0) :=
+  hu.neg.posPart hp hp'
+
+/-- **Absolute value in `W₀^{1,p}`**: `u ∈ W₀^{1,p}(Ω)`, `1 ≤ p < ∞`, implies
+`|u| ∈ W₀^{1,p}(Ω)`. -/
+theorem abs (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) :
+    MemWkpZero μ Ω p 1 (fun x => |u x|) :=
+  ((hu.posPart hp hp').add (hu.negPart hp hp')).congr_ae (ae_of_all _ fun x => by
+    simp only [Pi.add_apply]
+    rcases le_total (u x) 0 with h | h
+    · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h), abs_of_nonpos h, zero_add]
+    · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h), abs_of_nonneg h, add_zero])
+
+/-- **Minimum with a constant `c ≥ 0` in `W₀^{1,p}`**: `u ∈ W₀^{1,p}(Ω)`, `1 ≤ p < ∞`, implies
+`min u c ∈ W₀^{1,p}(Ω)`. -/
+theorem min_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) {c : ℝ} (hc : 0 ≤ c) :
+    MemWkpZero μ Ω p 1 (fun x => min (u x) c) :=
+  (hu.sub (hu.posPart_sub_const hp hp' hc)).congr_ae (ae_of_all _ fun x => by
+    simp only [Pi.sub_apply]
+    rcases le_total (u x) c with h | h
+    · rw [max_eq_right (sub_nonpos.2 h), min_eq_left h, sub_zero]
+    · rw [max_eq_left (sub_nonneg.2 h), min_eq_right h, sub_sub_cancel])
+
+/-- **Maximum with a constant `c ≤ 0` in `W₀^{1,p}`**: `u ∈ W₀^{1,p}(Ω)`, `1 ≤ p < ∞`, implies
+`max u c ∈ W₀^{1,p}(Ω)`. -/
+theorem max_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) {c : ℝ} (hc : c ≤ 0) :
+    MemWkpZero μ Ω p 1 (fun x => max (u x) c) :=
+  (hu.neg.min_const hp hp' (neg_nonneg.2 hc)).neg.congr_ae
+    (ae_of_all _ fun x => by simp [min_neg_neg])
+
+/-- **Double truncation in `W₀^{1,p}`**: for `0 ≤ k ≤ h`, `u ∈ W₀^{1,p}(Ω)` and `1 ≤ p < ∞`,
+`min ((u - k)⁺) (h - k) ∈ W₀^{1,p}(Ω)`. -/
+theorem min_max_sub_const (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) {k h : ℝ}
+    (hk : 0 ≤ k) (hkh : k ≤ h) :
+    MemWkpZero μ Ω p 1 (fun x => min (max (u x - k) 0) (h - k)) :=
+  (hu.posPart_sub_const hp hp' hk).min_const hp hp' (sub_nonneg.2 hkh)
+
+/-- **Maximum in `W₀^{1,p}`**: `u, v ∈ W₀^{1,p}(Ω)`, `1 ≤ p < ∞`, imply
+`max u v ∈ W₀^{1,p}(Ω)`. -/
+theorem max (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) (hv : MemWkpZero μ Ω p 1 v) :
+    MemWkpZero μ Ω p 1 (fun x => max (u x) (v x)) :=
+  (hv.add ((hu.sub hv).posPart hp hp')).congr_ae (ae_of_all _ fun x => by
+    simp only [Pi.add_apply, Pi.sub_apply]
+    rcases le_total (u x) (v x) with h | h
+    · rw [max_eq_right (sub_nonpos.2 h), max_eq_right h, add_zero]
+    · rw [max_eq_left (sub_nonneg.2 h), max_eq_left h, add_sub_cancel])
+
+/-- **Minimum in `W₀^{1,p}`**: `u, v ∈ W₀^{1,p}(Ω)`, `1 ≤ p < ∞`, imply
+`min u v ∈ W₀^{1,p}(Ω)`. -/
+theorem min (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZero μ Ω p 1 u) (hv : MemWkpZero μ Ω p 1 v) :
+    MemWkpZero μ Ω p 1 (fun x => min (u x) (v x)) :=
+  (hu.neg.max hp hp' hv.neg).neg.congr_ae (ae_of_all _ fun x => by simp [max_neg_neg])
 
 end MemWkpZero
 

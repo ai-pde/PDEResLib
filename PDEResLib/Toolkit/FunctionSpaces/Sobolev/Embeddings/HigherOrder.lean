@@ -2,8 +2,6 @@ import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.SobolevInequality.Bas
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Embeddings.Holder.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.MemWkpDeriv
 
-attribute [local instance 2000] Fin.fintype
-
 /-!
 # Higher-order Sobolev embeddings on the whole space
 
@@ -110,6 +108,57 @@ theorem MemWkp.memLp_of_inv_eq {m : ℕ} {p q : ℝ≥0} (hf : MemWkp μ ⊤ p m
     MemLp f q μ := by
   simpa only [restrict_top_eq] using
     (MemWkp.memWkp_of_inv_eq (k := 0) m (by simpa using hf) hp hmp hq).memLp
+
+/-- **The iterated Gagliardo–Nirenberg–Sobolev inequality** for `F` finite-dimensional, `1 ≤ p`,
+`m p < n` and `1/q = 1/p - m/n`: there is `C` with `‖D^j f‖_{L^q} ≤ C ‖D^{j+m} f‖_{Lᵖ}` for every
+`f ∈ W^{j+m,p}(E; F)` (operator norms). -/
+theorem exists_eLpNorm_weakIteratedFDeriv_le (j : ℕ) : ∀ (m : ℕ) {p q : ℝ≥0}, 1 ≤ p →
+    (m : ℝ) * p < finrank ℝ E → (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / finrank ℝ E →
+      ∃ C : ℝ≥0, ∀ f : E → F, MemWkp μ ⊤ p (j + m) f →
+        eLpNorm (weakIteratedFDeriv μ ⊤ j f) q μ ≤
+          C * eLpNorm (weakIteratedFDeriv μ ⊤ (j + m) f) p μ
+  | 0, p, q, _, _, hq => by
+    have : q = p := by
+      rw [Nat.cast_zero, zero_div, sub_zero, inv_inj] at hq
+      exact_mod_cast hq
+    exact ⟨1, fun f _ => by simp [this]⟩
+  | m + 1, p, q, hp, hmp, hq => by
+    obtain ⟨hpn, hm', hq'⟩ := sobolevConjugate_step hp hmp hq
+    have hn : 0 < finrank ℝ E := by
+      have : (1 : ℝ≥0) < finrank ℝ E := hp.trans_lt hpn
+      exact_mod_cast (zero_lt_one.trans this)
+    obtain ⟨C, hC⟩ := exists_eLpNorm_weakIteratedFDeriv_le j m
+      (hp.trans (lt_sobolevConjugate (zero_lt_one.trans_le hp) hpn).le) hm' hq'
+    refine ⟨C * SNormLESNormFDerivOfEqConst (E [×(j + m)]→L[ℝ] F) μ p, fun f hf => ?_⟩
+    have hf' : MemWkp μ ⊤ p (j + m + 1) f := by simpa [add_assoc] using hf
+    have hD : MemWkp μ ⊤ p 1 (weakIteratedFDeriv μ ⊤ (j + m) f) :=
+      hf'.weakIteratedFDeriv_memWkp le_rfl
+    have hgns := hD.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn
+      (inv_sobolevConjugate (zero_lt_one.trans_le hp) hpn)
+    have hjm : eLpNorm (weakIteratedFDeriv μ ⊤ 1 (weakIteratedFDeriv μ ⊤ (j + m) f)) p μ =
+        eLpNorm (weakIteratedFDeriv μ ⊤ (j + m + 1) f) p μ := by
+      simpa only [restrict_top_eq] using
+        hf'.eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv (Nat.lt_succ_self _)
+    calc eLpNorm (weakIteratedFDeriv μ ⊤ j f) q μ
+        ≤ C * eLpNorm (weakIteratedFDeriv μ ⊤ (j + m) f) (sobolevConjugate (finrank ℝ E) p) μ :=
+          hC f (hf'.memWkp_sobolevConjugate hp hpn)
+      _ ≤ C * (SNormLESNormFDerivOfEqConst (E [×(j + m)]→L[ℝ] F) μ p *
+            eLpNorm (weakIteratedFDeriv μ ⊤ (j + m + 1) f) p μ) := by
+          rw [← hjm]; gcongr
+      _ = _ := by rw [ENNReal.coe_mul, mul_assoc, add_assoc]
+
+/-- **Sobolev inequality of order `m`**: for `F` finite-dimensional, `1 ≤ p`, `m p < n` and
+`1/q = 1/p - m/n`, there is `C` with `‖f‖_{L^q} ≤ C ‖D^m f‖_{Lᵖ}` for every `f ∈ W^{m,p}(E; F)`. -/
+theorem exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv {m : ℕ} {p q : ℝ≥0} (hp : 1 ≤ p)
+    (hmp : (m : ℝ) * p < finrank ℝ E) (hq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - m / finrank ℝ E) :
+    ∃ C : ℝ≥0, ∀ f : E → F, MemWkp μ ⊤ p m f →
+      eLpNorm f q μ ≤ C * eLpNorm (weakIteratedFDeriv μ ⊤ m f) p μ := by
+  obtain ⟨C, hC⟩ := exists_eLpNorm_weakIteratedFDeriv_le (μ := μ) (F := F) 0 m hp hmp hq
+  refine ⟨C, fun f hf => ?_⟩
+  have := hC f (by simpa using hf)
+  rw [zero_add] at this
+  refine le_of_eq_of_le ?_ this
+  exact eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by simp)
 
 /-- **Hölder continuity of the derivatives of `W^{i+1+m,p}(E; F)` functions**, `F`
 finite-dimensional, `1 ≤ p`, `m p < n < (m + 1) p`: the weak differential `D^i f` has a

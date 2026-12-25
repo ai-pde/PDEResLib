@@ -68,4 +68,17 @@ theorem ae_tendsto_normed_convolution {f : E → G} (hf : LocallyIntegrableOn f 
       (closedBall_subset_cthickening hxC δ) hy) f).symm
   exact (convolution_eq_of_eqOn _ (support_normed_subset_closedBall (φ i)) heq).symm
 
+/-- **Almost everywhere convergence of the standard mollifications** on `Ω`: for `f` locally
+integrable on `Ω`, `(bumpOfRadius E (1 / (n + 1))).normed μ ⋆ f → f` at almost every point of
+`Ω`. -/
+theorem ae_tendsto_bumpOfRadius_convolution {f : E → G} (hf : LocallyIntegrableOn f Ω μ) :
+    ∀ᵐ x ∂μ.restrict Ω, Tendsto (fun n : ℕ =>
+      ((bumpOfRadius E (1 / ((n : ℝ) + 1))).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x)
+        atTop (𝓝 (f x)) :=
+  ae_tendsto_normed_convolution hf (K := 2) ((tendsto_bumpOfRadius_rOut E).comp
+    (tendsto_nhdsWithin_iff.2
+      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
+        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩))
+    (Eventually.of_forall fun _ => (bumpOfRadius_rOut_eq_two_mul_rIn _).le)
+
 end PDEResLib

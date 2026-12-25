@@ -231,6 +231,14 @@ end Pieces
 
 /-! ### Integrability on subsets -/
 
+/-- A function in `Lᵖ(U)`, `p ≥ 1`, is integrable on every `K ⊆ U` of finite measure. -/
+theorem _root_.MeasureTheory.MemLp.integrableOn_of_subset {E : Type*} [MeasurableSpace E]
+    {μ : Measure E} {G : Type*} [NormedAddCommGroup G] {p : ℝ≥0∞} {U K : Set E} {g : E → G}
+    (hg : MemLp g p (μ.restrict U)) (hp : 1 ≤ p) (hKU : K ⊆ U) (hK : μ K ≠ ∞) :
+    IntegrableOn g K μ := by
+  haveI : IsFiniteMeasure (μ.restrict K) := isFiniteMeasure_restrict.2 hK
+  exact (hg.mono_measure (Measure.restrict_mono hKU le_rfl)).integrable hp
+
 /-! ### Averages -/
 
 /-- The average over `B` is bounded by the average of the norm: `‖⨍_B g‖ₑ ≤ μ(B)⁻¹ ∫_B ‖g‖ₑ`. -/
@@ -323,6 +331,18 @@ theorem eLpNorm_rpow_smul {α : Type*} [MeasurableSpace α] {μ : Measure α} {w
 
 /-! ### Translation differences -/
 
+/-- `‖g(· + h) - g‖_{Lᵖ} ≤ 2 ‖g‖_{Lᵖ}` (`1 ≤ p`; triangle inequality and translation
+invariance). -/
+theorem eLpNorm_comp_add_sub_le {E G : Type*} [AddGroup E] [MeasurableSpace E] [MeasurableAdd E]
+    {μ : Measure E} [μ.IsAddRightInvariant] [NormedAddCommGroup G] {p : ℝ≥0∞} {g : E → G}
+    (hp1 : 1 ≤ p) (hg : AEStronglyMeasurable g μ) (h : E) :
+    eLpNorm (fun x => g (x + h) - g x) p μ ≤ 2 * eLpNorm g p μ := by
+  have hτ := measurePreserving_add_right μ h
+  calc eLpNorm (fun x => g (x + h) - g x) p μ
+      ≤ eLpNorm (g ∘ (· + h)) p μ + eLpNorm g p μ :=
+        eLpNorm_sub_le (hg.comp_measurePreserving hτ) hg hp1
+    _ = 2 * eLpNorm g p μ := by rw [eLpNorm_comp_measurePreserving hg hτ, two_mul]
+
 /-! ### Comparing `Lᵖ` spaces of comparable measures -/
 
 section LpOfLE
@@ -360,12 +380,49 @@ theorem eLpNorm_const_mul_ennreal {α : Type*} [MeasurableSpace α] {ν : Measur
     ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
     mul_one_div_cancel hP.ne', ENNReal.rpow_one]
 
+/-- At most one of the dyadic intervals `(τ 2ᵏ, τ 2ᵏ⁺¹)` contains a given `t`, so
+`∑ₖ 1_{(τ2ᵏ, τ2ᵏ⁺¹)}(t) c ≤ c`. -/
+theorem tsum_indicator_dyadic_le {τ : ℝ} (hτ : 0 < τ) (t : ℝ) (c : ℝ≥0∞) :
+    ∑' k : ℕ, {s : ℝ | τ * 2 ^ k < s ∧ s < 2 * (τ * 2 ^ k)}.indicator (fun _ => c) t ≤ c := by
+  by_cases h : ∃ k : ℕ, τ * 2 ^ k < t ∧ t < 2 * (τ * 2 ^ k)
+  · obtain ⟨k, hk⟩ := h
+    rw [tsum_eq_single k fun j hj => ?_]
+    · simp [indicator, hk]
+    simp only [indicator_apply_eq_zero, mem_setOf_eq]
+    rintro ⟨h1, h2⟩
+    rcases lt_or_gt_of_ne hj with hjk | hjk
+    · have : τ * 2 ^ (j + 1) ≤ τ * 2 ^ k :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ.le
+      rw [pow_succ] at this
+      linarith
+    · have : τ * 2 ^ (k + 1) ≤ τ * 2 ^ j :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_right₀ one_le_two hjk) hτ.le
+      rw [pow_succ] at this
+      linarith
+  · push Not at h
+    refine (ENNReal.tsum_eq_zero.2 fun k => ?_).trans_le bot_le
+    simp only [indicator_apply_eq_zero, mem_setOf_eq]
+    exact fun h' => absurd h'.2 (not_lt.2 (h k h'.1))
+
 /-! ### Limits in different `Lᵖ` spaces and a closed graph construction -/
 
 section ClosedGraph
 
 variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {G : Type*} [NormedAddCommGroup G]
   {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)]
+
+/-- **Limits in `Lᵖ` and in `L^q` agree**: if `f k → a` in `Lᵖ(ν)`, `g k → b` in `L^q(ν)` and
+`f k = g k` a.e. for every `k`, then `a = b` a.e. (both are limits in measure). -/
+theorem ae_eq_of_tendsto_of_ae_eq {f : ℕ → Lp G p ν} {g : ℕ → Lp G q ν} {a : Lp G p ν}
+    {b : Lp G q ν} (hf : Tendsto f atTop (𝓝 a)) (hg : Tendsto g atTop (𝓝 b))
+    (hfg : ∀ k, (f k : α → G) =ᵐ[ν] g k) : (a : α → G) =ᵐ[ν] b := by
+  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at hf hg
+  refine tendstoInMeasure_ae_unique (f := fun k => (f k : α → G))
+    (tendstoInMeasure_of_tendsto_eLpNorm (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
+      (fun k => Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _) hf)
+    (tendstoInMeasure_of_tendsto_eLpNorm (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ q)).ne'
+      (fun k => Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _)
+      (hg.congr fun k => (eLpNorm_congr_ae ((hfg k).sub EventuallyEq.rfl)).symm))
 
 variable [NormedSpace ℝ G] {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y] (i : X →L[ℝ] Lp G p ν) (j : Y →L[ℝ] Lp G q ν)
@@ -375,12 +432,65 @@ section Linear
 
 include hj hT
 
+private theorem map_add_of_ae_eq (x y : X) : T (x + y) = T x + T y := by
+  refine hj (Lp.ext ?_)
+  filter_upwards [hT (x + y), hT x, hT y, Lp.coeFn_add (i x) (i y),
+    Lp.coeFn_add (j (T x)) (j (T y))] with z h1 h2 h3 h4 h5
+  rw [map_add j, h5, Pi.add_apply, h1, map_add i, h4, Pi.add_apply, h2, h3]
+
+private theorem map_smul_of_ae_eq (c : ℝ) (x : X) : T (c • x) = c • T x := by
+  refine hj (Lp.ext ?_)
+  filter_upwards [hT (c • x), hT x, Lp.coeFn_smul c (i x), Lp.coeFn_smul c (j (T x))]
+    with z h1 h2 h3 h4
+  rw [map_smul j, h4, Pi.smul_apply, h1, map_smul i, h3, Pi.smul_apply, h2]
+
 end Linear
 
 variable [CompleteSpace X] [CompleteSpace Y]
 
+/-- **Closed graph construction for inclusions of function spaces**: let `X`, `Y` be Banach spaces
+with continuous linear maps `i : X → Lᵖ(ν)` and `j : Y → L^q(ν)`, `j` injective. A map
+`T : X → Y` which is the identity on the underlying functions (`j (T x) = i x` a.e.) is a
+continuous linear map (closed graph theorem, with `ae_eq_of_tendsto_of_ae_eq`). -/
+def continuousLinearMapOfAEEq : X →L[ℝ] Y where
+  toFun := T
+  map_add' := map_add_of_ae_eq i j hj T hT
+  map_smul' := map_smul_of_ae_eq i j hj T hT
+  cont := by
+    let L : X →ₗ[ℝ] Y :=
+      ⟨⟨T, map_add_of_ae_eq i j hj T hT⟩, map_smul_of_ae_eq i j hj T hT⟩
+    refine L.continuous_of_seq_closed_graph fun u x y hux huy => hj (Lp.ext ?_)
+    have e := ae_eq_of_tendsto_of_ae_eq ((i.continuous.tendsto x).comp hux)
+      ((j.continuous.tendsto y).comp huy) fun k => (hT (u k)).symm
+    exact e.symm.trans (hT x).symm
+
+theorem continuousLinearMapOfAEEq_apply (x : X) : continuousLinearMapOfAEEq i j hj T hT x = T x :=
+  rfl
+
 end ClosedGraph
 
 /-! ### Exponents through their reciprocals -/
+
+/-- For `1 ≤ u, v`, `u ≤ v` iff `1/v ≤ 1/u` (with `1/∞ = 0`). -/
+theorem _root_.ENNReal.le_iff_toReal_inv_le {u v : ℝ≥0∞} (hu : 1 ≤ u) (hv : 1 ≤ v) :
+    u ≤ v ↔ v.toReal⁻¹ ≤ u.toReal⁻¹ := by
+  rcases eq_or_ne v ⊤ with rfl | hvt
+  · simp only [le_top, ENNReal.toReal_top, inv_zero, true_iff]
+    positivity
+  have hv0 : 0 < v.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hv).ne' hvt
+  rcases eq_or_ne u ⊤ with rfl | hut
+  · simp only [top_le_iff, hvt, ENNReal.toReal_top, inv_zero, false_iff, not_le]
+    positivity
+  have hu0 : 0 < u.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hu).ne' hut
+  rw [← ENNReal.toReal_le_toReal hut hvt, inv_le_inv₀ hv0 hu0]
+
+/-- The exponent `(ofReal x)⁻¹` has reciprocal `x` (`x ≥ 0`). -/
+theorem _root_.ENNReal.toReal_inv_inv_ofReal {x : ℝ} (hx : 0 ≤ x) :
+    ((ENNReal.ofReal x)⁻¹).toReal⁻¹ = x := by
+  rw [ENNReal.toReal_inv, inv_inv, ENNReal.toReal_ofReal hx]
+
+/-- The exponent `(ofReal x)⁻¹` is at least `1` for `x ≤ 1`. -/
+theorem _root_.ENNReal.one_le_inv_ofReal {x : ℝ} (hx : x ≤ 1) : 1 ≤ (ENNReal.ofReal x)⁻¹ :=
+  ENNReal.one_le_inv.2 (ENNReal.ofReal_le_one.2 hx)
 
 end PDEResLib

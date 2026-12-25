@@ -86,7 +86,6 @@ theorem pi_restrict_Icc_add_one (x : ι → ℝ) [Fintype ι] :
   rw [volume_pi, ← pi_univ_Icc, Measure.restrict_pi_pi]
   rfl
 
-/-- The volume of `Icc x (x + 1)` equals one. -/
 theorem volume_Icc_add_one (x : ι → ℝ) : volume (Icc x (x + 1)) = 1 := by
   simp [Real.volume_Icc_pi]
 
@@ -229,6 +228,33 @@ theorem enorm_le_sum_setLIntegral_Icc_iteratedFDeriv [CompleteSpace F] {u : (ι 
       (fun k => Pi.single ((∅ : Finset ι).equivFin.symm k : ι) (1 : ℝ)) = u x :=
     iteratedFDeriv_zero_apply _
   rwa [h0] at h
+
+/-- **The unit-cube bound on `EuclideanSpace ℝ ι`**: `‖u x‖ ≤ Σ_{T ⊆ ι} ∫_{x + [0,1]^ι} ‖∂_T u‖`
+for `u` of class `C^∞`, with `∂_T u = D^{|T|} u (e_T)`, `e_i = EuclideanSpace.single i 1`. -/
+theorem enorm_le_sum_setLIntegral_iteratedFDeriv_euclideanSpace [CompleteSpace F]
+    {u : EuclideanSpace ℝ ι → F} (hu : ContDiff ℝ ∞ u) (x : EuclideanSpace ℝ ι) :
+    ‖u x‖ₑ ≤ ∑ T : Finset ι, ∫⁻ y in {y : EuclideanSpace ℝ ι | ∀ i, y i ∈ Icc (x i) (x i + 1)},
+      ‖iteratedFDeriv ℝ #T u y
+        (fun k => EuclideanSpace.single (T.equivFin.symm k : ι) (1 : ℝ))‖ₑ := by
+  let L : (ι → ℝ) →L[ℝ] EuclideanSpace ℝ ι :=
+    ((PiLp.continuousLinearEquiv 2 ℝ fun _ : ι => ℝ).symm : (ι → ℝ) →L[ℝ] EuclideanSpace ℝ ι)
+  have hL : ∀ y, L y = WithLp.toLp 2 y := fun _ => rfl
+  have h := enorm_le_sum_setLIntegral_Icc_iteratedFDeriv (hu.comp L.contDiff) (WithLp.ofLp x)
+  have hder : ∀ (T : Finset ι) (y : ι → ℝ),
+      iteratedFDeriv ℝ #T (u ∘ L) y (fun k => Pi.single (T.equivFin.symm k : ι) (1 : ℝ)) =
+        iteratedFDeriv ℝ #T u (WithLp.toLp 2 y)
+          (fun k => EuclideanSpace.single (T.equivFin.symm k : ι) (1 : ℝ)) := by
+    intro T y
+    rw [L.iteratedFDeriv_comp_right hu y (by exact_mod_cast le_top)]
+    rfl
+  simp only [hder, comp_apply, hL, WithLp.toLp_ofLp] at h
+  refine h.trans (le_of_eq (Finset.sum_congr rfl fun T _ => ?_))
+  have hpre : {y : EuclideanSpace ℝ ι | ∀ i, y i ∈ Icc (x i) (x i + 1)} =
+      WithLp.ofLp ⁻¹' Icc (WithLp.ofLp x) (WithLp.ofLp x + 1) := by
+    ext y
+    simp [Pi.le_def, forall_and]
+  rw [hpre, ← (PiLp.volume_preserving_ofLp ι).setLIntegral_comp_preimage_emb
+    (MeasurableEquiv.toLp 2 (ι → ℝ)).symm.measurableEmbedding]
 
 /-! ### The `L²` version -/
 

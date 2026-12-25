@@ -8,3 +8,8 @@ require mathlib from git "https://github.com/leanprover-community/mathlib4.git" 
 @[default_target]
 lean_lib PDEResLib where
   globs := #[.submodules `PDEResLib]
+
+-- Original PDE modules used by the undergraduate and graduate demos.
+@[default_target]
+lean_lib PDE where
+  globs := #[.submodules `PDE]

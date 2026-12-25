@@ -102,22 +102,21 @@ def shrinkOpens (Ω : Opens E) (ε : ℝ) : Opens E where
 
 variable {Ω Ω' : Opens E} {ε ε' : ℝ} {x : E}
 
-/-- `x` belongs to `shrinkOpens Ω ε` if and only if `closedBall x ε` is contained in `Ω`. -/
 theorem mem_shrinkOpens : x ∈ shrinkOpens Ω ε ↔ closedBall x ε ⊆ Ω :=
   Iff.rfl
 
-/-- `shrinkOpens (⊤ : Opens E) ε` equals `⊤`. -/
 @[simp]
 theorem shrinkOpens_top : shrinkOpens (⊤ : Opens E) ε = ⊤ :=
   eq_top_iff.2 fun _ _ => subset_univ _
 
-/-- If `0 ≤ ε`, then `shrinkOpens Ω ε` is bounded above by `Ω`. -/
 theorem shrinkOpens_le (hε : 0 ≤ ε) : shrinkOpens Ω ε ≤ Ω :=
   fun _ hx => hx (mem_closedBall_self hε)
 
-/-- If `ε ≤ ε'`, then `shrinkOpens Ω ε'` is bounded above by `shrinkOpens Ω ε`. -/
 theorem shrinkOpens_anti (h : ε ≤ ε') : shrinkOpens Ω ε' ≤ shrinkOpens Ω ε :=
   fun _ hx => (closedBall_subset_closedBall h).trans hx
+
+theorem shrinkOpens_mono (h : Ω ≤ Ω') : shrinkOpens Ω ε ≤ shrinkOpens Ω' ε :=
+  fun _ hx => hx.trans (SetLike.coe_subset_coe.2 h)
 
 /-- A compact subset of `Ω` lies in `Ω_ε` for some `ε > 0`. -/
 theorem _root_.IsCompact.exists_subset_shrinkOpens {K : Set E} (hK : IsCompact K)
@@ -142,6 +141,19 @@ theorem exists_closedBall_add_subset_of_mem_shrinkOpens (hx : x ∈ shrinkOpens 
     (hε : 0 ≤ ε) : ∃ δ > 0, closedBall x (ε + δ) ⊆ Ω := by
   obtain ⟨δ, hδ, hsub⟩ := (isCompact_closedBall x ε).exists_cthickening_subset_open Ω.isOpen hx
   exact ⟨δ, hδ, by rwa [cthickening_closedBall hδ.le hε, add_comm] at hsub⟩
+
+/-- If `Ω ≠ E`, then `Ω_ε` is the set of points at distance greater than `ε` from `Ωᶜ`. -/
+theorem mem_shrinkOpens_iff_lt_infDist (hΩ : ((Ω : Set E)ᶜ).Nonempty) :
+    x ∈ shrinkOpens Ω ε ↔ ε < infDist x (Ω : Set E)ᶜ := by
+  refine ⟨fun hx => ?_, fun hx y hy => ?_⟩
+  · rcases lt_or_ge ε 0 with hε | hε
+    · exact hε.trans_le infDist_nonneg
+    obtain ⟨δ, hδ, hsub⟩ := exists_closedBall_add_subset_of_mem_shrinkOpens hx hε
+    refine (lt_add_of_pos_right ε hδ).trans_le ((le_infDist hΩ).2 fun y hy => ?_)
+    by_contra! h
+    exact hy (hsub (mem_closedBall'.2 h.le))
+  · by_contra hyΩ
+    exact (hx.trans_le ((infDist_le_dist_of_mem hyΩ).trans (mem_closedBall'.1 hy))).false
 
 /-- The sets `Ω_ε = {x | closedBall x ε ⊆ Ω}` of a convex set `Ω` are convex. -/
 theorem convex_shrinkOpens (hΩ : Convex ℝ (Ω : Set E)) (ε : ℝ) :
@@ -221,7 +233,6 @@ theorem convolution_eventuallyEq_of_eventually_eqOn (hk : support k ⊆ closedBa
   filter_upwards [h] with y hy using convolution_eq_of_eqOn L hk hy
 
 omit [MeasurableSpace E] [NormedSpace ℝ K] [BorelSpace E] [μ.IsAddHaarMeasure] in
-/-- If `support k ⊆ closedBall 0 r`, then `k` has compact support. -/
 private theorem hasCompactSupport_of_support_subset (hks : support k ⊆ closedBall 0 r) :
     HasCompactSupport k :=
   HasCompactSupport.intro (isCompact_closedBall 0 r) fun _ ht => notMem_support.1 (ht <| hks ·)
@@ -261,8 +272,6 @@ theorem hasFDerivAt_convolution_left_of_locallyIntegrableOn (hf : LocallyIntegra
       (convolution_eventuallyEq_of_eventually_eqOn L hks h)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
-/-- If `support k ⊆ closedBall 0 r`, then the support of `fderiv ℝ k` is contained in `closedBall
-0 r`. -/
 private theorem support_fderiv_subset_closedBall (hks : support k ⊆ closedBall 0 r) :
     support (fderiv ℝ k) ⊆ closedBall 0 r :=
   (support_fderiv_subset ℝ).trans (closure_minimal hks isClosed_closedBall)
@@ -351,12 +360,10 @@ def bumpOfRadius (ε : ℝ) : ContDiffBump (0 : E) :=
 
 variable {ε : ℝ}
 
-/-- If `0 < ε`, then `(bumpOfRadius E ε).rOut` equals `ε`. -/
 @[simp]
 theorem bumpOfRadius_rOut (hε : 0 < ε) : (bumpOfRadius E ε).rOut = ε := by
   simp [bumpOfRadius, hε]
 
-/-- If `0 < ε`, then `(bumpOfRadius E ε).rIn` equals `ε / 2`. -/
 @[simp]
 theorem bumpOfRadius_rIn (hε : 0 < ε) : (bumpOfRadius E ε).rIn = ε / 2 := by
   simp [bumpOfRadius, hε]
@@ -395,6 +402,12 @@ theorem support_normed_subset_closedBall :
 theorem support_bumpOfRadius_normed_subset {ε : ℝ} (hε : 0 < ε) :
     support ((bumpOfRadius E ε).normed μ) ⊆ closedBall 0 ε :=
   (support_normed_subset_closedBall _).trans
+    (closedBall_subset_closedBall (bumpOfRadius_rOut hε).le)
+
+/-- The topological support of the mollifier of radius `ε > 0` is in `closedBall 0 ε`. -/
+theorem tsupport_bumpOfRadius_normed_subset {ε : ℝ} (hε : 0 < ε) :
+    tsupport ((bumpOfRadius E ε).normed μ) ⊆ closedBall 0 ε :=
+  ((bumpOfRadius E ε).tsupport_normed_eq (μ := μ)).trans_subset
     (closedBall_subset_closedBall (bumpOfRadius_rOut hε).le)
 
 /-- **Smoothness of mollifications**: the mollification `φ.normed μ ⋆ f` of a function locally

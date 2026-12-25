@@ -51,6 +51,64 @@ private theorem MemWkp.restrict_ball_bounds {g : E → F} (hg : MemWkp μ ⊤ p 
   exact (eLpNorm_congr_ae (hg.weakIteratedFDeriv_mono_set_ae_eq (Ω' := ⟨ball 0 R, isOpen_ball⟩)
     le_top le_rfl)).le.trans (eLpNorm_mono_measure _ Measure.restrict_le_self)
 
+/-- **Rellich–Kondrachov from an extension property, sequence form**: let `Ω` be bounded, open,
+`1 ≤ p < ∞`, `F` finite-dimensional, and assume that every `f ∈ W^{1,p}(Ω; F)` has an extension
+`g ∈ W^{1,p}(E; F)`, `g = f` a.e. on `Ω`, with
+`‖g‖_{Lᵖ} + ‖Dg‖_{Lᵖ} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})`, `C < ∞`. Then every sequence bounded in
+`W^{1,p}(Ω; F)` has a subsequence converging in `Lᵖ(Ω; F)`. -/
+theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_extension (hp : p ≠ ∞)
+    (hΩb : Bornology.IsBounded (Ω : Set E)) {C : ℝ≥0∞} (hC : C ≠ ∞)
+    (hext : ∀ f : E → F, MemWkp μ Ω p 1 f → ∃ g : E → F, MemWkp μ ⊤ p 1 g ∧
+      g =ᵐ[μ.restrict Ω] f ∧ eLpNorm g p μ + eLpNorm (weakIteratedFDeriv μ ⊤ 1 g) p μ ≤
+        C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)))
+    {f : ℕ → E → F} (hf : ∀ n, MemWkp μ Ω p 1 (f n)) {M : ℝ}
+    (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
+    (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
+    ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) := by
+  choose g hg hgf hgC using fun n => hext (f n) (hf n)
+  obtain ⟨R, hR⟩ := hΩb.subset_ball 0
+  set B : Opens E := ⟨ball 0 R, isOpen_ball⟩
+  set M' : ℝ := (C * (ENNReal.ofReal M + ENNReal.ofReal M)).toReal
+  have hM' : ENNReal.ofReal M' = C * (ENNReal.ofReal M + ENNReal.ofReal M) :=
+    ENNReal.ofReal_toReal (ENNReal.mul_ne_top hC (by simp))
+  have hbound : ∀ n, eLpNorm (g n) p μ + eLpNorm (weakIteratedFDeriv μ ⊤ 1 (g n)) p μ ≤
+      ENNReal.ofReal M' := fun n => (hgC n).trans (by rw [hM']; gcongr; exacts [hfM n, hDfM n])
+  have hB := fun n => (hg n).restrict_ball_bounds (μ := μ) R
+  obtain ⟨h, φ, hφ, hh, hlim⟩ := MemWkp.exists_subseq_tendsto_eLpNorm_of_convex (Ω := B) hp
+    (convex_ball 0 R) isBounded_ball (fun n => (hB n).1)
+    (fun n => (hB n).2.1.trans (le_self_add.trans (hbound n)))
+    (fun n => (hB n).2.2.trans (le_add_self.trans (hbound n)))
+  refine ⟨h, φ, hφ, hh.mono_measure (Measure.restrict_mono hR le_rfl), ?_⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
+    fun n => ?_
+  rw [← eLpNorm_congr_ae ((hgf (φ n)).sub (EventuallyEq.refl _ h))]
+  exact eLpNorm_mono_measure _ (Measure.restrict_mono hR le_rfl)
+
+/-- **Rellich–Kondrachov from an extension property, total boundedness**: under the hypotheses of
+`MemWkp.exists_subseq_tendsto_eLpNorm_of_extension`, the `Lᵖ(Ω)`-classes of the
+`f ∈ W^{1,p}(Ω; F)` with `‖f‖_{Lᵖ(Ω)} ≤ M` and `‖Df‖_{Lᵖ(Ω)} ≤ M` form a totally bounded subset of
+`Lᵖ(Ω; F)`. -/
+theorem totallyBounded_setOf_memWkp_of_extension (hp : p ≠ ∞)
+    (hΩb : Bornology.IsBounded (Ω : Set E)) {C : ℝ≥0∞} (hC : C ≠ ∞)
+    (hext : ∀ f : E → F, MemWkp μ Ω p 1 f → ∃ g : E → F, MemWkp μ ⊤ p 1 g ∧
+      g =ᵐ[μ.restrict Ω] f ∧ eLpNorm g p μ + eLpNorm (weakIteratedFDeriv μ ⊤ 1 g) p μ ≤
+        C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)))
+    (M : ℝ) :
+    TotallyBounded {u : Lp F p (μ.restrict Ω) | ∃ f : E → F, MemWkp μ Ω p 1 f ∧
+      eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
+      eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
+      u =ᵐ[μ.restrict Ω] f} := by
+  refine totallyBounded_of_forall_exists_cauchySeq fun u hu => ?_
+  choose f hf hfM hDfM hu using hu
+  obtain ⟨g, φ, hφ, hg, hlim⟩ :=
+    MemWkp.exists_subseq_tendsto_eLpNorm_of_extension hp hΩb hC hext hf hfM hDfM
+  refine ⟨φ, hφ, (?_ : Tendsto (u ∘ φ) atTop (𝓝 (hg.toLp g))).cauchySeq⟩
+  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
+  refine hlim.congr fun n => eLpNorm_congr_ae ?_
+  filter_upwards [hu (φ n), hg.coeFn_toLp] with x h1 h2
+  simp [h1, h2]
+
 /-- **Rellich–Kondrachov for functions with bounded supports**: for `1 ≤ p < ∞` and `F`
 finite-dimensional, a sequence bounded in `W^{1,p}(E; F)` whose members vanish a.e. outside a
 fixed bounded set `K` has a subsequence converging in `Lᵖ(E; F)`. -/

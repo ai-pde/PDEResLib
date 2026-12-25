@@ -54,25 +54,21 @@ def _root_.SchwartzMap.conjCLM : 𝓢(D, ℂ) →SL[starRingEnd ℂ] 𝓢(D, ℂ
         rw [h, Complex.conjLIE.norm_iteratedFDeriv_comp_left]
         exact SchwartzMap.le_seminorm ℂ _ _ φ x⟩
 
-/-- `SchwartzMap.conjCLM φ x` equals the complex conjugate of `φ x`. -/
 @[simp]
 theorem _root_.SchwartzMap.conjCLM_apply (φ : 𝓢(D, ℂ)) (x : D) :
     SchwartzMap.conjCLM φ x = conj (φ x) :=
   rfl
 
-/-- `SchwartzMap.conjCLM` is an involution. -/
 @[simp]
 theorem _root_.SchwartzMap.conjCLM_conjCLM (φ : 𝓢(D, ℂ)) :
     SchwartzMap.conjCLM (SchwartzMap.conjCLM φ) = φ := by
   ext x
   simp
 
-/-- `(SchwartzMap.conjCLM : 𝓢(D, ℂ) → 𝓢(D, ℂ))` is surjective. -/
 theorem _root_.SchwartzMap.conjCLM_surjective :
     Function.Surjective (SchwartzMap.conjCLM : 𝓢(D, ℂ) → 𝓢(D, ℂ)) :=
   fun φ => ⟨_, SchwartzMap.conjCLM_conjCLM φ⟩
 
-/-- `∂_{m} (SchwartzMap.conjCLM φ)` equals `SchwartzMap.conjCLM (∂_{m} φ)`. -/
 theorem _root_.SchwartzMap.lineDerivOp_conjCLM (m : D) (φ : 𝓢(D, ℂ)) :
     ∂_{m} (SchwartzMap.conjCLM φ) = SchwartzMap.conjCLM (∂_{m} φ) := by
   ext x
@@ -128,21 +124,36 @@ Schwartz function `φ`. -/
 def _root_.TemperedDistribution.IsReal (u : 𝓢'(D, ℂ)) : Prop :=
   ∀ φ : 𝓢(D, ℂ), u (SchwartzMap.conjCLM φ) = conj (u φ)
 
-/-- The zero tempered distribution is real. -/
 theorem _root_.TemperedDistribution.isReal_zero : (0 : 𝓢'(D, ℂ)).IsReal :=
   fun φ => by simp
 
 variable {u v : 𝓢'(D, ℂ)}
 
-/-- The sum of two real tempered distributions is real. -/
 theorem _root_.TemperedDistribution.IsReal.add (hu : u.IsReal) (hv : v.IsReal) :
     (u + v).IsReal :=
   fun φ => by simp [hu φ, hv φ]
 
-/-- Multiplication by a real scalar preserves reality of a tempered distribution. -/
 theorem _root_.TemperedDistribution.IsReal.real_smul (c : ℝ) (hu : u.IsReal) :
     ((c : ℂ) • u).IsReal :=
   fun φ => by simp [hu φ]
+
+theorem _root_.TemperedDistribution.IsReal.neg (hu : u.IsReal) : (-u).IsReal :=
+  fun φ => by simp [hu φ]
+
+theorem _root_.TemperedDistribution.IsReal.sub (hu : u.IsReal) (hv : v.IsReal) :
+    (u - v).IsReal :=
+  fun φ => by simp [hu φ, hv φ]
+
+theorem _root_.TemperedDistribution.isReal_sum {ι : Type*} (S : Finset ι) {u : ι → 𝓢'(D, ℂ)}
+    (hu : ∀ i ∈ S, (u i).IsReal) : (∑ i ∈ S, u i).IsReal :=
+  by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simpa using isReal_zero
+  | insert a S ha ih =>
+    rw [Finset.sum_insert ha]
+    exact (hu a (Finset.mem_insert_self a S)).add
+      (ih fun i hi => hu i (Finset.mem_insert_of_mem hi))
 
 /-- Real tempered distributions form a closed set (for the topology of pointwise convergence). -/
 theorem _root_.TemperedDistribution.isClosed_setOf_isReal :

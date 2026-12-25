@@ -50,41 +50,27 @@ structure WeakerTriple (W Vm Hm : Type*)
     [NormedAddCommGroup Hm] [InnerProductSpace ℝ Hm] [CompleteSpace Hm] (T : ℝ) where
   /-- The inclusion `W → V₋`. -/
   incW : W →L[ℝ] Vm
-  /-- `incW` is injective. -/
   incW_injective : Function.Injective incW
   /-- The inclusion `V₋ → H₋`. -/
   inc : Vm →L[ℝ] Hm
-  /-- `inc` is injective. -/
   injective : Function.Injective inc
-  /-- `inc` has dense range. -/
   denseRange : DenseRange inc
   /-- The skew form `σ₋ : V₋ × W → ℝ` (test slot first). -/
   skewForm : Vm →L[ℝ] W →L[ℝ] ℝ
   /-- The constant `C_σ` in the quasi-skewness bound `|σ₋(w, w)| ≤ C_σ ‖w‖²_{H₋}`. -/
   skewConst : ℝ
-  /-- `skewConst` is nonnegative. -/
   skewConst_nonneg : 0 ≤ skewConst
-  /-- For every `w`, the absolute value of `skewForm (incW w) w` is bounded above by `skewConst *
-  ‖inc (incW w)‖ ^ 2`. -/
   abs_skewForm_self_le : ∀ w, |skewForm (incW w) w| ≤ skewConst * ‖inc (incW w)‖ ^ 2
   /-- The Gårding form `b₋(t) : W × V₋ → ℝ` (solution slot first). -/
   gardingForm : ℝ → W →L[ℝ] Vm →L[ℝ] ℝ
-  /-- `gardingForm` belongs to $L^\infty$ with respect to `volume.restrict (Ioo 0 T)`. -/
   memLp_gardingForm : MemLp gardingForm ∞ (volume.restrict (Ioo 0 T))
   /-- The coercivity constant `c ≥ 0` of the Gårding inequality. -/
   gardingConst : ℝ
-  /-- `gardingConst` is nonnegative. -/
   gardingConst_nonneg : 0 ≤ gardingConst
   /-- The coefficient `a(t)` of the Gårding inequality. -/
   gardingCoeff : ℝ → ℝ
-  /-- `gardingCoeff` is integrable on `Ioo 0 T`. -/
   integrableOn_gardingCoeff : IntegrableOn gardingCoeff (Ioo 0 T)
-  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, `gardingCoeff t` is
-  nonnegative. -/
   gardingCoeff_nonneg : ∀ᵐ t ∂volume.restrict (Ioo 0 T), 0 ≤ gardingCoeff t
-  /-- For almost every `t` with respect to `volume.restrict (Ioo 0 T)`, for every `w : W`,
-  `gardingConst * ‖incW w‖ ^ 2 - gardingCoeff t * ‖inc (incW w)‖ ^ 2` is bounded above by
-  `gardingForm t w (incW w)`. -/
   garding : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ w : W,
     gardingConst * ‖incW w‖ ^ 2 - gardingCoeff t * ‖inc (incW w)‖ ^ 2 ≤
       gardingForm t w (incW w)
@@ -387,6 +373,52 @@ variable {V W H Vm Hm : Type*}
   [NormedAddCommGroup Vm] [NormedSpace ℝ Vm] [CompleteSpace Vm]
   [NormedAddCommGroup Hm] [InnerProductSpace ℝ Hm] [CompleteSpace Hm]
   (Q : ProjectedEvolutionData V W H)
+
+/-- **Uniqueness of weak solutions with an unbounded skew form.** Let `R` be a weaker triple
+`W ↪ V₋ ↪ H₋` on `(0, T)` and `D ⊆ V₋` a set with dense span whose elements are represented by
+vectors `ψ` in the domain of `σ`: `⟪w, ψ⟫_H = ⟪w, φ⟫_{H₋}`, `σ(ψ, w) = σ₋(φ, w)` and
+`b(t; w, ψ) = b₋(t; w, φ)` (a.e. `t`) for all `w ∈ W`. Then two weak solutions in
+`L²(0, T; W)` with the same data coincide a.e. on `(0, T)`. -/
+theorem ae_eq_of_isWeakSolution (R : WeakerTriple W Vm Hm Q.T) {D : Set Vm}
+    (hD : Dense (Submodule.span ℝ D : Set Vm))
+    (hrep : ∀ φ ∈ D, ∃ ψ : V, ∃ hψ : ψ ∈ Q.skewForm.domain,
+      (∀ w, ⟪Q.incWH w, Q.ι ψ⟫ = ⟪R.inc (R.incW w), R.inc φ⟫) ∧
+      (∀ w, Q.skewForm ⟨ψ, hψ⟩ (Q.incWH w) = R.skewForm φ w) ∧
+      ∀ᵐ t ∂Q.μ, ∀ w, Q.gardingForm t w ψ = R.gardingForm t w φ)
+    {u₀ : H} {F : ℝ → StrongDual ℝ W} {u₁ u₂ : ℝ → W} (hu₁ : MemLp u₁ 2 Q.μ)
+    (hu₂ : MemLp u₂ 2 Q.μ) (h₁ : Q.IsWeakSolution u₀ F u₁) (h₂ : Q.IsWeakSolution u₀ F u₂) :
+    u₁ =ᵐ[Q.μ] u₂ := by
+  have hz := R.ae_eq_zero_of_isZeroDataSolution hD (hu₁.sub hu₂) fun φ hφ η hη hηT => by
+    obtain ⟨ψ, hψ, hi, hs, hb⟩ := hrep φ hφ
+    have hh : (fun t => η t • ψ) ∈ backwardTests V Q.T :=
+      ⟨hη.smul contDiff_const, fun t ht => by simp [hηT t ht]⟩
+    have hd : ∀ t, η t • ψ ∈ Q.skewForm.domain := fun t => Q.skewForm.domain.smul_mem _ hψ
+    have hσ : ∀ t, Q.skewForm ⟨η t • ψ, hd t⟩ = η t • Q.skewForm ⟨ψ, hψ⟩ := fun t =>
+      Q.skewForm.toFun.map_smul (η t) ⟨ψ, hψ⟩
+    have hg : Continuous (fun t => Q.skewForm ⟨η t • ψ, hd t⟩) := by
+      simp only [hσ]
+      exact hη.continuous.smul continuous_const
+    have hA := Q.memLp_adjointDual_of_continuous hh hg
+    have hI : ∀ {u : ℝ → W}, MemLp u 2 Q.μ → Integrable (fun t =>
+        -⟪Q.incWH (u t), Q.ι (deriv (fun t => η t • ψ) t)⟫ -
+          Q.skewForm ⟨η t • ψ, hd t⟩ (Q.incWH (u t)) + Q.gardingForm t (u t) (η t • ψ)) Q.μ :=
+      fun hu => (integrable_apply_of_memLp_of_memLp hA hu).congr
+        (Eventually.of_forall fun t => by
+          simp only [add_apply, sub_apply,
+            neg_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
+            ContinuousLinearMap.flip_apply]
+          rw [real_inner_comm])
+    have e := integral_sub_eq_zero (hI hu₁) (hI hu₂)
+      ((h₁ _ hh hd hg).trans (h₂ _ hh hd hg).symm)
+    refine Eq.trans (integral_congr_ae ?_) e
+    filter_upwards [hb] with t ht
+    have e1 : ∀ w : W, ⟪R.inc (R.incW w), R.inc φ⟫ = ⟪Q.incWH w, Q.ι ψ⟫ := fun w => (hi w).symm
+    rw [Pi.sub_apply, e1, ← hs, ← ht, deriv_smul_const ((contDiff_one_iff_deriv.1 hη).1 t) ψ]
+    simp only [hσ, map_sub, map_smul, inner_smul_right, inner_sub_left, smul_eq_mul, smul_apply,
+      sub_apply]
+    ring
+  filter_upwards [hz] with t ht
+  exact sub_eq_zero.1 ht
 
 end ProjectedEvolutionData
 

@@ -40,6 +40,14 @@ def LocSummableDerivs (f : α → E → F) : Prop :=
   ∀ x₀ : E, ∃ r : ℝ, 0 < r ∧ ∀ k : ℕ, ∃ u : α → ℝ, Summable u ∧
     ∀ i, ∀ x ∈ ball x₀ r, ‖iteratedFDeriv ℝ k (f i) x‖ ≤ u i
 
+omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+/-- Global bounds give locally summable ones. -/
+theorem LocSummableDerivs.of_global {f : α → E → F} (h : ∀ k : ℕ, ∃ u : α → ℝ, Summable u ∧
+    ∀ i x, ‖iteratedFDeriv ℝ k (f i) x‖ ≤ u i) : LocSummableDerivs f := fun _ =>
+  ⟨1, one_pos, fun k => by
+    obtain ⟨u, hu, hb⟩ := h k
+    exact ⟨u, hu, fun i x _ => hb i x⟩⟩
+
 omit [CompleteSpace F] in
 /-- The cutoff series: with a bump `χ` (`χ = 1` near `x₀`, supported in `ball x₀ r`), the terms
 `χ fᵢ` have summable derivative bounds on the whole space. -/
@@ -132,6 +140,14 @@ theorem iteratedFDeriv_tsum_of_loc (hf : ∀ i, ContDiff ℝ ∞ (f i)) (h : Loc
     (fun i => hχ.smul (hf i)) (fun k _ => hVs k)
     (fun k i x _ => hVb k i x) (by exact_mod_cast le_top) x]
   simp_rw [e2]
+
+/-- **Bound of the derivatives of the series** on a ball where the terms have summable bounds. -/
+theorem norm_iteratedFDeriv_tsum_le_of_loc (hf : ∀ i, ContDiff ℝ ∞ (f i))
+    (h : LocSummableDerivs f) {k : ℕ} {S : Set E} {u : α → ℝ} (hus : Summable u)
+    (hub : ∀ i, ∀ x ∈ S, ‖iteratedFDeriv ℝ k (f i) x‖ ≤ u i) {x : E} (hx : x ∈ S) :
+    ‖iteratedFDeriv ℝ k (fun y => ∑' i, f i y) x‖ ≤ ∑' i, u i := by
+  rw [iteratedFDeriv_tsum_of_loc hf h k x]
+  exact tsum_of_norm_bounded hus.hasSum fun i => hub i x hx
 
 /-- **Termwise time derivatives along slices** of a series on `ℝ × E`. -/
 theorem iteratedDeriv_slice_tsum_of_loc {f : α → ℝ × E → F} (hf : ∀ i, ContDiff ℝ ∞ (f i))

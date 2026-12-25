@@ -1,8 +1,7 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.SymbolZeroKernelBounds
-
+import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.FourierL1KernelBound
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.FourierMultipliers
 
 /-!
 # The annular cutoffs as an approximate identity in `L^p`, `1 < p < ∞`
@@ -48,15 +47,91 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
     (hmeas : ∀ᶠ i in l, AEStronglyMeasurable (F i) volume) {M : ℝ}
     (hbound : ∀ᶠ i in l, ∀ x, ‖F i x‖ ≤ M ∧ ‖x‖ ^ Module.finrank ℝ V * ‖F i x‖ ≤ M)
     (hlim : ∀ x, Tendsto (fun i => F i x) l (𝓝 0)) :
-    Tendsto (fun i => eLpNorm (F i) p volume) l (𝓝 0) :=
-  _root_.Library.FourierCutoffApproxIdentity.tendsto_eLpNorm_zero_of_decay hp hp' hmeas hbound hlim
+    Tendsto (fun i => eLpNorm (F i) p volume) l (𝓝 0) := by
+  have hd1 : 1 ≤ Module.finrank ℝ V := Module.finrank_pos
+  set q : ℝ := p.toReal with hq
+  have hq1 : 1 < q := by
+    have := (ENNReal.toReal_lt_toReal ENNReal.one_ne_top hp').mpr hp
+    simpa using this
+  have hq0 : 0 < q := by linarith
+  have hp0 : p ≠ 0 := (zero_lt_one.trans hp).ne'
+  -- the real dominating function
+  set M' : ℝ := 2 ^ Module.finrank ℝ V * max M 0 with hM'
+  have hM'nn : 0 ≤ M' := by positivity
+  have hdom : ∀ᶠ i in l, ∀ x, ‖F i x‖ ≤ M' / (1 + ‖x‖) ^ Module.finrank ℝ V := by
+    filter_upwards [hbound] with i hi x
+    obtain ⟨h1, h2⟩ := hi x
+    have hMnn : M ≤ max M 0 := le_max_left _ _
+    have hpos : 0 < (1 + ‖x‖) ^ Module.finrank ℝ V := by positivity
+    rw [le_div_iff₀ hpos]
+    rcases le_or_gt ‖x‖ 1 with hx | hx
+    · have : (1 + ‖x‖) ^ Module.finrank ℝ V ≤ 2 ^ Module.finrank ℝ V :=
+        pow_le_pow_left₀ (by positivity) (by linarith) _
+      calc ‖F i x‖ * (1 + ‖x‖) ^ Module.finrank ℝ V ≤ max M 0 * 2 ^ Module.finrank ℝ V :=
+            mul_le_mul (h1.trans hMnn) this (by positivity) (le_max_right _ _)
+        _ = M' := by rw [hM']; ring
+    · have : (1 + ‖x‖) ^ Module.finrank ℝ V ≤
+          2 ^ Module.finrank ℝ V * ‖x‖ ^ Module.finrank ℝ V := by
+        rw [← mul_pow]
+        exact pow_le_pow_left₀ (by positivity) (by linarith) _
+      calc ‖F i x‖ * (1 + ‖x‖) ^ Module.finrank ℝ V
+          ≤ ‖F i x‖ * (2 ^ Module.finrank ℝ V * ‖x‖ ^ Module.finrank ℝ V) :=
+            mul_le_mul_of_nonneg_left this (norm_nonneg _)
+        _ = 2 ^ Module.finrank ℝ V * (‖x‖ ^ Module.finrank ℝ V * ‖F i x‖) := by ring
+        _ ≤ 2 ^ Module.finrank ℝ V * max M 0 :=
+            mul_le_mul_of_nonneg_left (h2.trans hMnn) (by positivity)
+  -- the `ℝ≥0∞`-valued dominating function `bound x = M'^q (1 + ‖x‖)^{-dq}`
+  set bound : V → ℝ≥0∞ := fun x =>
+    ENNReal.ofReal (M' ^ q * (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) * q))) with hbound_def
+  have hbound_eq : ∀ x, ENNReal.ofReal (M' / (1 + ‖x‖) ^ Module.finrank ℝ V) ^ q = bound x := by
+    intro x
+    have h1 : (0 : ℝ) ≤ (1 + ‖x‖) ^ Module.finrank ℝ V := by positivity
+    rw [hbound_def]
+    show ENNReal.ofReal (M' / (1 + ‖x‖) ^ Module.finrank ℝ V) ^ q =
+      ENNReal.ofReal (M' ^ q * (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) * q)))
+    rw [ENNReal.ofReal_rpow_of_nonneg (div_nonneg hM'nn h1) hq0.le,
+      Real.div_rpow hM'nn h1, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
+      Real.rpow_neg (by positivity), div_eq_mul_inv]
+  have hfin : ∫⁻ x, bound x ≠ ⊤ := by
+    have hr : (Module.finrank ℝ V : ℝ) < (Module.finrank ℝ V : ℝ) * q := by
+      have : (1 : ℝ) ≤ Module.finrank ℝ V := by exact_mod_cast hd1
+      nlinarith
+    have hfin' := finite_integral_one_add_norm (E := V) (μ := volume) hr
+    have hfun : bound = fun x => ENNReal.ofReal (M' ^ q) *
+        ENNReal.ofReal ((1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) * q))) :=
+      funext fun x => ENNReal.ofReal_mul (by positivity)
+    rw [hfun, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin'.ne
+  -- dominated convergence for `∫⁻ ‖F i‖ₑ^q`
+  have hL : Tendsto (fun i => ∫⁻ x, ‖F i x‖ₑ ^ q) l (𝓝 0) := by
+    have := tendsto_lintegral_filter_of_dominated_convergence' (μ := volume)
+      (F := fun i x => ‖F i x‖ₑ ^ q) (f := fun _ => 0) bound
+      (hmeas.mono fun i hi => hi.enorm.pow_const q)
+      (hdom.mono fun i hi => ae_of_all _ fun x => by
+        rw [← hbound_eq x, ← ofReal_norm_eq_enorm]
+        exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hi x)) hq0.le)
+      hfin
+      (ae_of_all _ fun x => by
+        have h := ((ENNReal.continuous_rpow_const (y := q)).comp
+          (continuous_enorm (E := ℂ))).tendsto (0 : ℂ)
+        have h' := h.comp (hlim x)
+        simp only [Function.comp_apply, enorm_zero, ENNReal.zero_rpow_of_pos hq0] at h'
+        exact h')
+    simpa using this
+  -- conclude: `eLpNorm = (∫⁻ ‖F‖ₑ^q)^(1/q)`
+  have hcont := (ENNReal.continuous_rpow_const (y := 1 / q)).tendsto 0
+  have := hcont.comp hL
+  rw [ENNReal.zero_rpow_of_pos (by positivity)] at this
+  refine this.congr fun i => ?_
+  simp only [Function.comp_apply, eLpNorm_eq_eLpNorm' hp0 hp', eLpNorm', hq]
 
 /-! ### Continuity of `𝓕⁻` of an integrable function -/
 
-/-- If `f` is integrable, then the inverse Fourier transform of `f` is continuous. -/
 theorem continuous_fourierInv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : V → E}
-    (hf : Integrable f) : Continuous (𝓕⁻ f) :=
-  _root_.Library.FourierCutoffApproxIdentity.continuous_fourierInv hf
+    (hf : Integrable f) : Continuous (𝓕⁻ f) := by
+  rw [Real.fourierInv_eq_fourier_comp_neg]
+  exact VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+    (by exact continuous_inner (𝕜 := ℝ) (E := V)) hf.comp_neg
 
 /-! ### Leibniz majorants for products with Schwartz functions -/
 
@@ -67,16 +142,56 @@ theorem integrable_and_integral_norm_iteratedFDeriv_mul_le {ψ : V → ℂ} (hψ
     Integrable (iteratedFDeriv ℝ N fun w => ψ w * G w) ∧
     ∫ w, ‖iteratedFDeriv ℝ N (fun w => ψ w * G w) w‖ ≤
       ∑ i ∈ Finset.range (N + 1), (N.choose i : ℝ) * C i *
-        ∫ w, ‖iteratedFDeriv ℝ (N - i) (G : V → ℂ) w‖ :=
-  _root_.Library.FourierCutoffApproxIdentity.integrable_and_integral_norm_iteratedFDeriv_mul_le hψ hC G
+        ∫ w, ‖iteratedFDeriv ℝ (N - i) (G : V → ℂ) w‖ := by
+  set m : V → ℝ := fun w => ∑ i ∈ Finset.range (N + 1),
+    (N.choose i : ℝ) * C i * ‖iteratedFDeriv ℝ (N - i) (G : V → ℂ) w‖ with hm
+  have hpt : ∀ w, ‖iteratedFDeriv ℝ N (fun w => ψ w * G w) w‖ ≤ m w := by
+    intro w
+    refine (norm_iteratedFDeriv_mul_le (𝕜 := ℝ) hψ (G.smooth ⊤) w
+      (natCast_le_infty N)).trans ?_
+    refine Finset.sum_le_sum fun i hi => ?_
+    have hi' : i ≤ N := Finset.mem_range_succ_iff.mp hi
+    rw [mul_assoc, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    exact mul_le_mul_of_nonneg_right (hC i hi' w) (norm_nonneg _)
+  have hmint : Integrable m := by
+    rw [hm]
+    refine integrable_finset_sum _ fun i _ => ?_
+    exact (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _
+  have hcont : Continuous (iteratedFDeriv ℝ N fun w => ψ w * G w) :=
+    (hψ.mul (G.smooth ⊤)).continuous_iteratedFDeriv (natCast_le_infty N)
+  have hint : Integrable (iteratedFDeriv ℝ N fun w => ψ w * G w) :=
+    Integrable.mono' hmint hcont.aestronglyMeasurable (ae_of_all _ hpt)
+  refine ⟨hint, ?_⟩
+  calc ∫ w, ‖iteratedFDeriv ℝ N (fun w => ψ w * G w) w‖ ≤ ∫ w, m w :=
+        integral_mono hint.norm hmint hpt
+    _ = _ := by
+        rw [hm, integral_finset_sum _ fun i _ =>
+          (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [integral_const_mul]
 
 /-- A symbol of order `0` vanishing on the unit ball has all its derivatives bounded by its
 symbol constants, everywhere. -/
 theorem norm_iteratedFDeriv_le_of_isSymbolZero_of_ball {ψ : V → ℂ} {N : ℕ} {A : ℕ → ℝ}
     (hψ : IsSymbolZero N A ψ) (hzero : ∀ w : V, ‖w‖ < 1 → ψ w = 0) {i : ℕ} (hi : i ≤ N) (w : V) :
     ‖iteratedFDeriv ℝ i ψ w‖ ≤ max (A i) 0 := by
-  simp only [SymbolClassZero.IsSymbolZero.iffMigrated] at *
-  exact _root_.Library.FourierCutoffApproxIdentity.norm_iteratedFDeriv_le_of_isSymbolZero_of_ball hψ hzero hi w
+  rcases lt_or_ge ‖w‖ 1 with hw | hw
+  · have : iteratedFDeriv ℝ i ψ w = 0 := by
+      refine iteratedFDeriv_eq_zero_of_ball (r := 1 - ‖w‖) (by linarith) (fun v hv => ?_) i
+      rw [mem_ball, dist_eq_norm] at hv
+      refine hzero v ?_
+      calc ‖v‖ = ‖(v - w) + w‖ := by rw [sub_add_cancel]
+        _ ≤ ‖v - w‖ + ‖w‖ := norm_add_le _ _
+        _ < 1 := by linarith
+    rw [this, norm_zero]
+    exact le_max_right _ _
+  · have hw0 : w ≠ 0 := by
+      intro h; rw [h, norm_zero] at hw; linarith
+    calc ‖iteratedFDeriv ℝ i ψ w‖ ≤ ‖w‖ ^ i * ‖iteratedFDeriv ℝ i ψ w‖ :=
+          le_mul_of_one_le_left (norm_nonneg _) (one_le_pow₀ hw)
+      _ ≤ A i := hψ.norm_iteratedFDeriv_le hi hw0
+      _ ≤ max (A i) 0 := le_max_left _ _
 
 /-! ### The two pieces of `Ψ_ε − 1` -/
 
@@ -88,32 +203,47 @@ include hη
 /-- `w ↦ η(‖w‖/ε)` is a symbol of order `0` uniformly in `ε > 0`. -/
 theorem exists_isSymbolZero_profileDiv (N : ℕ) :
     ∃ A : ℕ → ℝ, ∀ ε : ℝ, 0 < ε → IsSymbolZero N A (fun w : V => η (‖w‖ / ε)) := by
-  simp only [AnnularCutoff.IsProfile.iffMigrated, SymbolClassZero.IsSymbolZero.iffMigrated] at *
-  exact _root_.Library.FourierCutoffApproxIdentity.exists_isSymbolZero_profileDiv hη N
+  obtain ⟨A, hA⟩ := exists_isSymbolZero_profileLow (V := V) hη N
+  exact ⟨A, fun ε hε => (hA ε⁻¹ (inv_pos.mpr hε)).congr fun w => by rw [div_eq_inv_mul]⟩
 
-/-- If `0 < ε`, then `(fun w : V => η (‖w‖ / ε))` is smooth. -/
 theorem contDiff_profileDiv {ε : ℝ} (hε : 0 < ε) :
     ContDiff ℝ ∞ (fun w : V => η (‖w‖ / ε)) := by
-  simp only [AnnularCutoff.IsProfile.iffMigrated] at *
-  exact _root_.Library.FourierCutoffApproxIdentity.contDiff_profileDiv hη hε
+  have hfun : (fun w : V => η (‖w‖ / ε)) = fun w => η (ε⁻¹ * ‖w‖) := by
+    funext w; rw [div_eq_inv_mul]
+  rw [hfun]
+  exact contDiff_profile_mul_norm hη (inv_pos.mpr hε)
 
 /-- `Ψ_ε − η(‖·‖/ε)` vanishes on the unit ball when `ε ≤ 1`. -/
 theorem cutoff_sub_profileDiv_eq_zero {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) {w : V} (hw : ‖w‖ < 1) :
     cutoff η ε w - η (‖w‖ / ε) = 0 := by
-  simp only [AnnularCutoff.IsProfile.iffMigrated] at *
-  exact _root_.Library.FourierCutoffApproxIdentity.cutoff_sub_profileDiv_eq_zero hη hε hε1 hw
+  rcases eq_or_ne w 0 with rfl | hw0
+  · rw [cutoff_eq_zero_of_le hη hε (by rw [norm_zero]; positivity), norm_zero, zero_div,
+      hη.eq_zero 0 (by norm_num), sub_zero]
+  · have hw0' : 0 < ‖w‖ := norm_pos_iff.mpr hw0
+    have h2 : η (1 / (ε * ‖w‖)) = 1 := by
+      refine hη.eq_one _ ?_
+      rw [le_div_iff₀ (by positivity), one_mul]
+      calc ε * ‖w‖ ≤ 1 * 1 := mul_le_mul hε1 hw.le (norm_nonneg _) zero_le_one
+        _ = 1 := mul_one 1
+    unfold cutoff
+    rw [h2, mul_one, sub_self]
 
 /-- `Ψ_ε − η(‖·‖/ε)` vanishes at `w ≠ 0` once `ε ≤ ‖w‖⁻¹`. -/
 theorem cutoff_sub_profileDiv_eq_zero_of_le {ε : ℝ} (hε : 0 < ε) {w : V} (hw0 : w ≠ 0)
     (hw : ε ≤ ‖w‖⁻¹) : cutoff η ε w - η (‖w‖ / ε) = 0 := by
-  simp only [AnnularCutoff.IsProfile.iffMigrated] at *
-  exact _root_.Library.FourierCutoffApproxIdentity.cutoff_sub_profileDiv_eq_zero_of_le hη hε hw0 hw
+  have hw0' : 0 < ‖w‖ := norm_pos_iff.mpr hw0
+  have h2 : η (1 / (ε * ‖w‖)) = 1 := by
+    refine hη.eq_one _ ?_
+    rw [le_div_iff₀ (by positivity), one_mul]
+    calc ε * ‖w‖ ≤ ‖w‖⁻¹ * ‖w‖ := mul_le_mul_of_nonneg_right hw (norm_nonneg _)
+      _ = 1 := inv_mul_cancel₀ hw0'.ne'
+  unfold cutoff
+  rw [h2, mul_one, sub_self]
 
 /-- `η(‖w‖/ε) − 1 = 0` once `ε ≤ ‖w‖`. -/
 theorem profileDiv_sub_one_eq_zero {ε : ℝ} (hε : 0 < ε) {w : V} (hw : ε ≤ ‖w‖) :
     η (‖w‖ / ε) - 1 = 0 := by
-  simp only [AnnularCutoff.IsProfile.iffMigrated] at *
-  exact _root_.Library.FourierCutoffApproxIdentity.profileDiv_sub_one_eq_zero hη hε hw
+  rw [hη.eq_one _ (by rw [le_div_iff₀ hε, one_mul]; exact hw), sub_self]
 
 end Pieces
 
@@ -125,8 +255,15 @@ theorem tendsto_integral_norm_zero {u : ℝ → V → ℂ} {G : V → ℂ} (hG :
     (hmeas : ∀ ε, 0 < ε → AEStronglyMeasurable (u ε) volume)
     (hbound : ∀ ε, 0 < ε → ∀ w, ‖u ε w‖ ≤ K * ‖G w‖)
     (hlim : ∀ᵐ w, Tendsto (fun ε => u ε w) (𝓝[>] (0 : ℝ)) (𝓝 0)) :
-    Tendsto (fun ε => ∫ w, ‖u ε w‖) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
-  _root_.Library.FourierCutoffApproxIdentity.tendsto_integral_norm_zero hG hmeas hbound hlim
+    Tendsto (fun ε => ∫ w, ‖u ε w‖) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have h := tendsto_integral_filter_of_dominated_convergence (μ := volume) (l := 𝓝[>] (0 : ℝ))
+    (F := fun ε w => ‖u ε w‖) (f := fun _ => (0 : ℝ)) (fun w => K * ‖G w‖)
+    (eventually_nhdsWithin_of_forall fun ε hε => (hmeas ε hε).norm)
+    (eventually_nhdsWithin_of_forall fun ε hε => ae_of_all _ fun w => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]; exact hbound ε hε w)
+    (hG.norm.const_mul K)
+    (hlim.mono fun w hw => by simpa using hw.norm)
+  simpa using h
 
 /-! ### The main theorem -/
 

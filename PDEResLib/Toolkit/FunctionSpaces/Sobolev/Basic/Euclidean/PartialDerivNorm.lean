@@ -31,4 +31,15 @@ theorem norm_apply_single_le_norm {j : ℕ} (A : EuclideanSpace ℝ (Fin n) [×j
   refine (A.le_opNorm _).trans (le_of_eq ?_)
   simp
 
+/-- **Weak partial derivatives are bounded by the Sobolev norm**: `‖∂^α u‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{k,p}}`
+for `u ∈ W^{k,p}(Ω; F)` and `|α| ≤ k` (any `1 ≤ p ≤ ∞`, in particular `p = ∞`). -/
+theorem WkpSpace.toReal_eLpNorm_weakPartialDeriv_le_norm {μ : Measure (EuclideanSpace ℝ (Fin n))}
+    [IsLocallyFiniteMeasure μ] {Ω : Opens (EuclideanSpace ℝ (Fin n))} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    {k : ℕ} (u : WkpSpace μ Ω p k F) {α : Fin n → ℕ} (hα : ∑ i, α i ≤ k) :
+    (eLpNorm (weakPartialDeriv μ Ω α u) p (μ.restrict Ω)).toReal ≤ ‖u‖ := by
+  refine le_trans ?_ (u.toReal_eLpNorm_le_norm hα)
+  refine ENNReal.toReal_mono (u.memWkp.memLp_weakIteratedFDeriv hα).2.ne
+    (eLpNorm_mono fun x => ?_)
+  exact norm_apply_single_le_norm _ _
+
 end PDEResLib

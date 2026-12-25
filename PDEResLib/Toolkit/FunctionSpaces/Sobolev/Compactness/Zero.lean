@@ -176,6 +176,39 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
           rw [ENNReal.toReal_ofReal (le_min (half_pos hε).le zero_le_one)]
           linarith [min_le_left (ε / 2) 1]
 
+/-- **Rellich–Kondrachov on `W₀^{1,p}`, sequence form**: for `Ω` bounded open, `1 ≤ p < ∞` and `F`
+finite-dimensional, a sequence `fₙ ∈ W₀^{1,p}(Ω; F)` with `‖fₙ‖_{Lᵖ(Ω)} ≤ M` and
+`‖Dfₙ‖_{Lᵖ(Ω)} ≤ M` has a subsequence converging in `Lᵖ(Ω; F)`. -/
+theorem MemWkpZero.exists_subseq_tendsto_eLpNorm (hp : p ≠ ∞)
+    (hΩ : Bornology.IsBounded (Ω : Set E)) {f : ℕ → E → F} (hf : ∀ n, MemWkpZero μ Ω p 1 (f n))
+    {M : ℝ} (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
+    (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
+    ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+  exists_subseq_tendsto_eLpNorm_of_totallyBounded
+    (totallyBounded_setOf_memWkpZero (μ := μ) (F := F) hp hΩ M) (fun n => (hf n).memLp)
+    fun n => ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
+
+/-- **Rellich–Kondrachov on `W₀^{1,p}`, sequence form with a gradient bound**: for `E` nontrivial,
+`Ω` bounded open, `1 ≤ p < ∞` and `F` finite-dimensional, a sequence `fₙ ∈ W₀^{1,p}(Ω; F)` with
+`‖Dfₙ‖_{Lᵖ(Ω)} ≤ M` has a subsequence converging in `Lᵖ(Ω; F)` (the Poincaré inequality bounds
+`‖fₙ‖_{Lᵖ(Ω)}`). -/
+theorem MemWkpZero.exists_subseq_tendsto_eLpNorm_of_eLpNorm_le [Nontrivial E] (hp : p ≠ ∞)
+    (hΩ : Bornology.IsBounded (Ω : Set E)) {f : ℕ → E → F} (hf : ∀ n, MemWkpZero μ Ω p 1 (f n))
+    {M : ℝ} (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤
+      ENNReal.ofReal M) :
+    ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) := by
+  obtain ⟨C, hC, hP⟩ := exists_eLpNorm_le_of_isBounded (μ := μ) (F := F) hΩ
+  set M' := max M (C * M)
+  refine MemWkpZero.exists_subseq_tendsto_eLpNorm hp hΩ hf (M := M') (fun n => ?_)
+    (fun n => (hDfM n).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))
+  refine (hP p (f n) Fact.out (hf n)).trans ?_
+  calc ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω)
+      ≤ ENNReal.ofReal C * ENNReal.ofReal M := by gcongr; exact hDfM n
+    _ = ENNReal.ofReal (C * M) := (ENNReal.ofReal_mul hC.le).symm
+    _ ≤ ENNReal.ofReal M' := ENNReal.ofReal_le_ofReal (le_max_right _ _)
+
 end Unbundled
 
 /-! ### The bundled spaces -/
@@ -218,6 +251,32 @@ theorem WkpZero.isCompactOperator_toLp (hp : p ≠ ∞) (hΩ : Bornology.IsBound
     |>.isCompact_of_isClosed isClosed_closure
   rintro _ ⟨u, hu, rfl⟩
   exact WkpZero.toLp_mem_setOf_memWkpZero (mem_closedBall_zero_iff.1 hu)
+
+/-- **Rellich–Kondrachov on `W₀^{1,p}`, bundled sequence form**: for `Ω` bounded open,
+`1 ≤ p < ∞` and `F` finite-dimensional, every bounded sequence of `W₀^{1,p}(Ω; F)` has a
+subsequence whose classes converge in `Lᵖ(Ω; F)`. -/
+theorem WkpZero.exists_subseq_tendsto_toLp (hp : p ≠ ∞) (hΩ : Bornology.IsBounded (Ω : Set E))
+    (u : ℕ → WkpZero μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
+    ∃ (φ : ℕ → ℕ) (a : Lp F p (μ.restrict Ω)), StrictMono φ ∧
+      Tendsto (fun n => (u (φ n) : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 a) := by
+  obtain ⟨a, -, φ, hφ, hlim⟩ :=
+    (((totallyBounded_setOf_memWkpZero (μ := μ) (F := F) hp hΩ C).closure).isCompact_of_isClosed
+      isClosed_closure).tendsto_subseq
+      fun n => subset_closure (WkpZero.toLp_mem_setOf_memWkpZero (hC n))
+  exact ⟨φ, a, hφ, hlim⟩
+
+/-- **Weak convergence in `Lᵖ` of a bounded sequence of `W₀^{1,p}` is strong**: for `Ω` bounded
+open, `1 ≤ p < ∞` and `F` finite-dimensional, a bounded sequence of `W₀^{1,p}(Ω; F)` whose classes
+converge to `a` weakly in `Lᵖ(Ω; F)` (against every continuous linear functional) converges to `a`
+in `Lᵖ(Ω; F)`. -/
+theorem WkpZero.tendsto_toLp_of_forall_dual (hp : p ≠ ∞) (hΩ : Bornology.IsBounded (Ω : Set E))
+    (u : ℕ → WkpZero μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F p (μ.restrict Ω))
+    (hweak : ∀ ℓ : StrongDual ℝ (Lp F p (μ.restrict Ω)),
+      Tendsto (fun n => ℓ (u n : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 (ℓ a))) :
+    Tendsto (fun n => (u n : WkpSpace μ Ω p 1 F).toLp) atTop (𝓝 a) :=
+  tendsto_of_totallyBounded_of_forall_dual
+    (totallyBounded_setOf_memWkpZero (μ := μ) (F := F) hp hΩ C)
+    (fun n => WkpZero.toLp_mem_setOf_memWkpZero (hC n)) hweak
 
 end Bundled
 

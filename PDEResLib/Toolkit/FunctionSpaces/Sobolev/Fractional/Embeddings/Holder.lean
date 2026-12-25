@@ -99,6 +99,27 @@ theorem ae_norm_sub_le_of_fracDiffENorm_top_le {C : ℝ≥0∞} (hC : C ≠ ⊤)
     ENNReal.ofReal_le_ofReal_iff (by positivity)] at hz
   exact hz
 
+/-- A Hölder function on all of `E` has `[g]_{W^{r,∞}(Ω)} ≤ C` on every set. -/
+theorem fracDiffENorm_top_le_of_holderWith {C r : ℝ≥0} (h : HolderWith C r g) :
+    fracDiffENorm μ Ω ⊤ r g ≤ C :=
+  fracDiffENorm_top_le_iff.2 (Eventually.of_forall fun z => by
+    simpa only [edist_eq_enorm_sub] using h.edist_le z.1 z.2)
+
+/-- `[g]_{W^{r,∞}(Ω)} ≤ eHolderNorm r g`. -/
+theorem fracDiffENorm_top_le_eHolderNorm (r : ℝ≥0) (g : E → G) :
+    fracDiffENorm μ Ω ⊤ r g ≤ eHolderNorm r g :=
+  le_iInf₂ fun _ hC => fracDiffENorm_top_le_of_holderWith hC
+
+/-- A function which is `HolderOnWith C r` on a null-measurable set `Ω` has
+`[g]_{W^{r,∞}(Ω)} ≤ C`. -/
+theorem fracDiffENorm_top_le_of_holderOnWith [SFinite μ] (hΩ : NullMeasurableSet Ω μ)
+    {C r : ℝ≥0} (h : HolderOnWith C r g Ω) : fracDiffENorm μ Ω ⊤ r g ≤ C := by
+  have hm : ∀ᵐ x ∂μ.restrict Ω, x ∈ Ω := ae_restrict_mem₀ hΩ
+  refine fracDiffENorm_top_le_iff.2 ?_
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae hm,
+    Measure.quasiMeasurePreserving_snd.ae hm] with z h₁ h₂
+  simpa only [edist_eq_enorm_sub] using h.edist_le h₁ h₂
+
 end Seminorm
 
 /-! ### Metric steps: from an a.e. bound to a Hölder function -/
@@ -169,6 +190,53 @@ theorem exists_holderOnWith_of_ae_prod {ν : Measure X} [SFinite ν] {f : X → 
   exact ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun ε hε => key ε hε)
 
 omit [MeasurableSpace X] [HereditarilyLindelofSpace X] in
+/-- **Extension to the closure**: a function which is `HolderOnWith C r` on `S`, `0 < r`, with
+values in a complete space, agrees on `S` with a function which is `HolderOnWith C r` on
+`closure S`. -/
+theorem exists_holderOnWith_closure_eqOn [CompleteSpace Y] {f : X → Y} {S : Set X} (hr : 0 < r)
+    (hf : HolderOnWith C r f S) :
+    ∃ f' : X → Y, EqOn f' f S ∧ HolderOnWith C r f' (closure S) := by
+  classical
+  have hT : ∀ x ∈ closure S, ∃ y, Tendsto f (𝓝[S] x) (𝓝 y) := by
+    intro x hx
+    haveI := mem_closure_iff_nhdsWithin_neBot.1 hx
+    have hc : Cauchy (map f (𝓝[S] x)) := by
+      refine Metric.cauchy_iff.2 ⟨inferInstance, fun ε hε => ?_⟩
+      obtain ⟨δ, hδ, hδf⟩ := Metric.uniformContinuousOn_iff.1 (hf.uniformContinuousOn hr) ε hε
+      refine ⟨f '' (S ∩ Metric.ball x (δ / 2)),
+        image_mem_map (inter_mem_nhdsWithin S (Metric.ball_mem_nhds x (half_pos hδ))), ?_⟩
+      rintro _ ⟨a, ⟨haS, ha⟩, rfl⟩ _ ⟨b, ⟨hbS, hb⟩, rfl⟩
+      refine hδf a haS b hbS ?_
+      calc dist a b ≤ dist a x + dist b x := dist_triangle_right _ _ _
+        _ < δ / 2 + δ / 2 := add_lt_add ha hb
+        _ = δ := add_halves δ
+    exact CompleteSpace.complete hc
+  set f' : X → Y := fun x =>
+    if x ∈ S then f x else if h : ∃ y, Tendsto f (𝓝[S] x) (𝓝 y) then h.choose else f x
+  have hf'S : EqOn f' f S := fun x hx => if_pos hx
+  have hlim : ∀ x ∈ closure S, Tendsto f (𝓝[S] x) (𝓝 (f' x)) := by
+    intro x hx
+    by_cases hxS : x ∈ S
+    · rw [hf'S hxS]
+      exact hf.continuousOn hr x hxS
+    · simp only [f', if_neg hxS, dif_pos (hT x hx)]
+      exact (hT x hx).choose_spec
+  refine ⟨f', hf'S, holderOnWith_iff_dist_le.2 fun x hx y hy => ?_⟩
+  haveI := mem_closure_iff_nhdsWithin_neBot.1 hx
+  haveI := mem_closure_iff_nhdsWithin_neBot.1 hy
+  have h₁ : Tendsto (fun q : X × X => dist (f q.1) (f q.2)) (𝓝[S] x ×ˢ 𝓝[S] y)
+      (𝓝 (dist (f' x) (f' y))) :=
+    ((hlim x hx).comp tendsto_fst).dist ((hlim y hy).comp tendsto_snd)
+  have h₂ : Tendsto (fun q : X × X => (C : ℝ) * dist q.1 q.2 ^ (r : ℝ)) (𝓝[S] x ×ˢ 𝓝[S] y)
+      (𝓝 (C * dist x y ^ (r : ℝ))) := by
+    refine Tendsto.const_mul _ (Tendsto.rpow_const ?_ (Or.inr r.2))
+    exact (tendsto_fst.mono_right nhdsWithin_le_nhds).dist
+      (tendsto_snd.mono_right nhdsWithin_le_nhds)
+  exact le_of_tendsto_of_tendsto h₁ h₂ (Filter.mem_of_superset
+    (prod_mem_prod self_mem_nhdsWithin self_mem_nhdsWithin)
+    fun q hq => (holderOnWith_iff_dist_le.1 hf) q.1 hq.1 q.2 hq.2)
+
+omit [MeasurableSpace X] [HereditarilyLindelofSpace X] in
 /-- **Hölder extension** (real values, `0 < r ≤ 1`): a function which is `HolderOnWith C r` on a
 set `S` agrees on `S` with a function which is `HolderWith C r` on all of `X`, namely
 `x ↦ inf_{y ∈ S} (f y + C dist(x, y)ʳ)` (`r = 1` is `LipschitzOnWith.extend_real`). -/
@@ -237,7 +305,112 @@ private theorem ae_edist_le_of_fracDiffENorm_top_le (h : fracDiffENorm μ Ω ⊤
       edist (g z.1) (g z.2) ≤ C * edist z.1 z.2 ^ (r : ℝ) := by
   simpa only [edist_eq_enorm_sub] using fracDiffENorm_top_le_iff.1 h
 
+/-- **A finite `p = ∞` seminorm gives a Hölder bound on a full-measure subset**: if
+`[g]_{W^{r,∞}(Ω)} ≤ C`, `0 < r`, and `Ω` is null-measurable, then `g` is `HolderOnWith C r` on a
+subset of `Ω` of full measure. -/
+theorem exists_subset_holderOnWith_of_fracDiffENorm_top_le (hΩ : NullMeasurableSet Ω μ)
+    (hr : 0 < r) (h : fracDiffENorm μ Ω ⊤ r g ≤ C) :
+    ∃ S ⊆ Ω, (∀ᵐ x ∂μ.restrict Ω, x ∈ S) ∧ HolderOnWith C r g S := by
+  obtain ⟨S, -, hS, hg⟩ := exists_holderOnWith_of_ae_prod hr (ae_edist_le_of_fracDiffENorm_top_le h)
+  refine ⟨S ∩ Ω, inter_subset_right, ?_, hg.mono inter_subset_left⟩
+  filter_upwards [hS, ae_restrict_mem₀ hΩ] with x h₁ h₂ using ⟨h₁, h₂⟩
+
+omit [NormedSpace ℝ E] [SecondCountableTopology E] in
+/-- The support of a measure is contained in the closure of every set of full measure. -/
+private theorem support_subset_closure {ν : Measure E} {S : Set E} (hS : ∀ᵐ x ∂ν, x ∈ S) :
+    ν.support ⊆ closure S := by
+  intro x hx
+  rw [mem_closure_iff_nhds]
+  intro t ht
+  by_contra hts
+  rw [not_nonempty_iff_eq_empty] at hts
+  have hpos := (Measure.mem_support_iff_forall x).1 hx t ht
+  refine hpos.ne' (measure_mono_null (fun y hy => show y ∉ S from fun hyS => ?_) (ae_iff.1 hS))
+  exact (eq_empty_iff_forall_notMem.1 hts) y ⟨hy, hyS⟩
+
+/-- **Hölder representative on the support** (values in a complete space, any set `Ω`): if
+`[g]_{W^{r,∞}(Ω)} ≤ C` and `0 < r`, then `g` agrees a.e. on `Ω` with a function which is
+`HolderOnWith C r` on the support of `μ|_Ω` (a closed set of full measure). -/
+theorem exists_holderOnWith_support_ae_eq [CompleteSpace G] (hr : 0 < r)
+    (h : fracDiffENorm μ Ω ⊤ r g ≤ C) :
+    ∃ g' : E → G, g' =ᵐ[μ.restrict Ω] g ∧ HolderOnWith C r g' (μ.restrict Ω).support := by
+  obtain ⟨S, -, hS, hg⟩ := exists_holderOnWith_of_ae_prod hr (ae_edist_le_of_fracDiffENorm_top_le h)
+  obtain ⟨g', hg'S, hg'⟩ := exists_holderOnWith_closure_eqOn hr hg
+  exact ⟨g', hS.mono fun x hx => hg'S hx, hg'.mono (support_subset_closure hS)⟩
+
+omit [NormedSpace ℝ E] [SecondCountableTopology E] [SFinite μ] in
+/-- For an open set `Ω` and a measure positive on nonempty open sets, the support of `μ|_Ω`
+contains `closure Ω`. -/
+private theorem closure_subset_support_restrict [OpensMeasurableSpace E] [μ.IsOpenPosMeasure]
+    (hΩ : IsOpen Ω) : closure Ω ⊆ (μ.restrict Ω).support := by
+  refine closure_minimal (fun x hx => ?_) Measure.isClosed_support
+  refine Measure.interior_inter_support ⟨hΩ.interior_eq.symm ▸ hx, ?_⟩
+  rw [Measure.support_eq_univ]
+  exact mem_univ x
+
 variable [OpensMeasurableSpace E] [μ.IsOpenPosMeasure]
+
+/-- **Hölder representative on `closure Ω`** (values in a complete space, `Ω` open, `μ` positive
+on nonempty open sets): if `[g]_{W^{r,∞}(Ω)} ≤ C` and `0 < r`, then `g` agrees a.e. on `Ω` with a
+function which is `HolderOnWith C r` on `closure Ω`, in particular continuous on `closure Ω`. -/
+theorem exists_holderOnWith_closure_ae_eq [CompleteSpace G] (hΩ : IsOpen Ω) (hr : 0 < r)
+    (h : fracDiffENorm μ Ω ⊤ r g ≤ C) :
+    ∃ g' : E → G, g' =ᵐ[μ.restrict Ω] g ∧ HolderOnWith C r g' (closure Ω) := by
+  obtain ⟨g', hg', hH⟩ := exists_holderOnWith_support_ae_eq hr h
+  exact ⟨g', hg', hH.mono (closure_subset_support_restrict hΩ)⟩
+
+/-- **The `p = ∞` seminorm is the Hölder constant of the best representative** (`Ω` open, `μ`
+positive on nonempty open sets, complete values, `0 < r`): `[g]_{W^{r,∞}(Ω)} ≤ C` iff `g` agrees
+a.e. on `Ω` with a function which is `HolderOnWith C r` on `Ω`. -/
+theorem fracDiffENorm_top_le_iff_exists_holderOnWith [CompleteSpace G] (hΩ : IsOpen Ω)
+    (hr : 0 < r) :
+    fracDiffENorm μ Ω ⊤ r g ≤ C ↔ ∃ g' : E → G, g' =ᵐ[μ.restrict Ω] g ∧ HolderOnWith C r g' Ω := by
+  refine ⟨fun h => ?_, fun ⟨g', hg', hH⟩ => ?_⟩
+  · obtain ⟨g', hg', hH⟩ := exists_holderOnWith_closure_ae_eq hΩ hr h
+    exact ⟨g', hg', hH.mono subset_closure⟩
+  · rw [← fracDiffENorm_congr_ae hg']
+    exact fracDiffENorm_top_le_of_holderOnWith hΩ.measurableSet.nullMeasurableSet hH
+
+/-- **Finiteness of the `p = ∞` seminorm** (`Ω` open, `μ` positive on nonempty open sets,
+complete values, `0 < r`): `[g]_{W^{r,∞}(Ω)} < ∞` iff `g` agrees a.e. on `Ω` with a function
+which is Hölder of exponent `r` on `Ω`. -/
+theorem fracDiffENorm_top_lt_top_iff [CompleteSpace G] (hΩ : IsOpen Ω) (hr : 0 < r) :
+    fracDiffENorm μ Ω ⊤ r g < ⊤ ↔
+      ∃ (C : ℝ≥0) (g' : E → G), g' =ᵐ[μ.restrict Ω] g ∧ HolderOnWith C r g' Ω := by
+  refine ⟨fun h => ?_, fun ⟨C, g', hg', hH⟩ => ?_⟩
+  · obtain ⟨g', hg', hH⟩ := (fracDiffENorm_top_le_iff_exists_holderOnWith hΩ hr).1
+      (ENNReal.coe_toNNReal h.ne).ge
+    exact ⟨_, g', hg', hH⟩
+  · exact (((fracDiffENorm_top_le_iff_exists_holderOnWith hΩ hr).2 ⟨g', hg', hH⟩).trans_lt
+      ENNReal.coe_lt_top)
+
+/-- **Whole space**: `[g]_{W^{r,∞}(E)}` is the smallest Hölder constant `eHolderNorm r g'` of a
+representative `g'` of `g`, and it is attained (`μ` positive on nonempty open sets, complete
+values, `0 < r`). -/
+theorem exists_ae_eq_eHolderNorm_eq_fracDiffENorm [CompleteSpace G] (hr : 0 < r) (g : E → G) :
+    ∃ g' : E → G, g' =ᵐ[μ] g ∧ eHolderNorm r g' = fracDiffENorm μ univ ⊤ r g := by
+  by_cases h : fracDiffENorm μ univ ⊤ r g = ⊤
+  · refine ⟨g, ae_eq_refl g, le_antisymm ?_ (fracDiffENorm_top_le_eHolderNorm r g)⟩
+    rw [h]
+    exact le_top
+  obtain ⟨g', hg', hH⟩ := exists_holderOnWith_closure_ae_eq isOpen_univ hr
+    (ENNReal.coe_toNNReal h).ge
+  rw [closure_univ, holderOnWith_univ] at hH
+  refine ⟨g', by rwa [Measure.restrict_univ] at hg',
+    le_antisymm (hH.eHolderNorm_le.trans_eq (ENNReal.coe_toNNReal h)) ?_⟩
+  rw [← fracDiffENorm_congr_ae hg']
+  exact fracDiffENorm_top_le_eHolderNorm r g'
+
+/-- **Whole space**: `[g]_{W^{r,∞}(E)} < ∞` iff `g` has a representative in Mathlib's `MemHolder r`
+(`μ` positive on nonempty open sets, complete values, `0 < r`). -/
+theorem fracDiffENorm_univ_top_lt_top_iff [CompleteSpace G] (hr : 0 < r) :
+    fracDiffENorm μ univ ⊤ r g < ⊤ ↔ ∃ g' : E → G, g' =ᵐ[μ] g ∧ MemHolder r g' := by
+  refine ⟨fun h => ?_, fun ⟨g', hg', hH⟩ => ?_⟩
+  · obtain ⟨g', hg', he⟩ := exists_ae_eq_eHolderNorm_eq_fracDiffENorm (μ := μ) hr g
+    exact ⟨g', hg', eHolderNorm_lt_top.1 (he ▸ h)⟩
+  · have hg'' : g' =ᵐ[μ.restrict univ] g := by rwa [Measure.restrict_univ]
+    rw [← fracDiffENorm_congr_ae hg'']
+    exact (fracDiffENorm_top_le_eHolderNorm r g').trans_lt hH.eHolderNorm_lt_top
 
 end Representatives
 

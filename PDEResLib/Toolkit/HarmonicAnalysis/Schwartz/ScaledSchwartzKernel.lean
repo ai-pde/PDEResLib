@@ -1,8 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungBilinear
 import Mathlib.Analysis.Fourier.Convolution
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.LittlewoodPaleyProjections
 
 /-!
 # Scaled Schwartz convolution kernels `K_N(x) = N^d (𝓕⁻ m)(N x)`
@@ -35,23 +33,29 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 
 /-- The scaled kernel `K_N(x) = N^d (𝓕⁻ m)(N x)` of the symbol `m(·/N)`, as a Schwartz function. -/
 def scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) : 𝓢(V, ℂ) :=
-  toolkit_unfold% (_root_.Library.FourierSchwartz.scaledKernel_ref m hN)
+  ((N ^ Module.finrank ℝ V : ℝ) : ℂ) •
+    SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (scaleEquiv N hN.ne') (𝓕⁻ m)
 
-/-- If `0 < N`, then `scaledKernel m hN x` equals `((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m :
-𝓢(V, ℂ)) (N • x)`. -/
 theorem scaledKernel_apply (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (x : V) :
-    scaledKernel m hN x = ((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m : 𝓢(V, ℂ)) (N • x) :=
-  _root_.Library.FourierSchwartz.scaledKernel_apply m hN x
+    scaledKernel m hN x = ((N ^ Module.finrank ℝ V : ℝ) : ℂ) * (𝓕⁻ m : 𝓢(V, ℂ)) (N • x) := by
+  simp [scaledKernel]
 
-/-- `𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ` equals `m ξ`. -/
 theorem fourier_fourierInv_apply (m : 𝓢(V, ℂ)) (ξ : V) :
-    𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ = m ξ :=
-  _root_.Library.FourierSchwartz.fourier_fourierInv_apply_ref m ξ
+    𝓕 ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) ξ = m ξ := by
+  rw [← SchwartzMap.fourier_coe, FourierTransform.fourier_fourierInv_eq]
 
 /-- **Fourier scaling law**: `𝓕 K_N (ξ) = m(ξ/N)`. -/
 theorem fourier_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (ξ : V) :
-    𝓕 (scaledKernel m hN : V → ℂ) ξ = m (N⁻¹ • ξ) :=
-  _root_.Library.FourierSchwartz.fourier_scaledKernel_ref m hN ξ
+    𝓕 (scaledKernel m hN : V → ℂ) ξ = m (N⁻¹ • ξ) := by
+  have hfun : (scaledKernel m hN : V → ℂ) =
+      fun x => ((N ^ Module.finrank ℝ V : ℝ) : ℂ) • (fun y => (𝓕⁻ m : 𝓢(V, ℂ)) (N • y)) x := by
+    funext x
+    rw [scaledKernel_apply, smul_eq_mul]
+  rw [hfun, fourier_const_smul_apply,
+    fourier_comp_smul_apply ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) hN.ne', fourier_fourierInv_apply,
+    smul_eq_mul, Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul,
+    abs_of_pos (inv_pos.mpr (pow_pos hN _)), mul_inv_cancel₀ (pow_pos hN _).ne',
+    Complex.ofReal_one, one_mul]
 
 /-- `‖𝓕⁻ m‖_{L^s} < ∞` for every `s` (`𝓕⁻ m` is a Schwartz function). -/
 theorem eLpNorm_fourierInv_ne_top (m : 𝓢(V, ℂ)) (s : ℝ≥0∞) :
@@ -173,10 +177,31 @@ theorem eLpNorm_convolution_scaledKernel_le (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0
   congr 3
   ring_nf
 
+/-- **Reproducing identity**: if `m̃ · m = m` pointwise (e.g. `m̃ = 1` on the support of `m`), the
+scaled kernels satisfy `K̃_N ⋆ K_N = K_N`. -/
+theorem convolution_scaledKernel_eq_of_mul_eq {m₁ m₂ : 𝓢(V, ℂ)} (h : ∀ ξ, m₁ ξ * m₂ ξ = m₂ ξ)
+    {N : ℝ} (hN : 0 < N) :
+    (scaledKernel m₁ hN : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume]
+        (scaledKernel m₂ hN : V → ℂ) = (scaledKernel m₂ hN : V → ℂ) := by
+  set K₁ := scaledKernel m₁ hN with hK₁
+  set K₂ := scaledKernel m₂ hN with hK₂
+  set g : V → ℂ := (K₁ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (K₂ : V → ℂ) with hg
+  have hg_cont : Continuous g := by
+    refine BddAbove.continuous_convolution_right_of_integrable (ContinuousLinearMap.mul ℂ ℂ) ?_
+      K₁.integrable K₂.continuous
+    exact ⟨SchwartzMap.seminorm ℝ 0 0 K₂, fun x ⟨y, hy⟩ => hy ▸ norm_le_seminorm ℝ K₂ y⟩
+  have hg_int : Integrable g := K₁.integrable.integrable_convolution _ K₂.integrable
+  have hFg : 𝓕 g = 𝓕 (K₂ : V → ℂ) := by
+    funext ξ
+    rw [hg, Real.fourier_mul_convolution_eq K₁.integrable K₂.integrable, fourier_scaledKernel,
+      fourier_scaledKernel, h]
+  have hFK₂ : Integrable (𝓕 (K₂ : V → ℂ)) := by
+    rw [← SchwartzMap.fourier_coe]
+    exact (𝓕 K₂).integrable
+  calc g = 𝓕⁻ (𝓕 g) := (hg_cont.fourierInv_fourier_eq hg_int (hFg ▸ hFK₂)).symm
+    _ = 𝓕⁻ (𝓕 (K₂ : V → ℂ)) := by rw [hFg]
+    _ = (K₂ : V → ℂ) := K₂.continuous.fourierInv_fourier_eq K₂.integrable hFK₂
+
 end FourierSchwartz
 
 end
-
--- Keep the generated equation and congruence lemmas available to importers.
-toolkit_realize
-  FourierSchwartz.scaledKernel.eq_1

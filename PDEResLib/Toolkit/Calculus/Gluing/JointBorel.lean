@@ -45,6 +45,19 @@ theorem exists_borelCutoff : ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧ (∀ 
 
 variable {ψ : ℝ → ℝ}
 
+/-- The Borel terms vanish, with all derivatives, for `|s| ≥ ε` (`ε > 0`). -/
+theorem iteratedDeriv_borelTerm_eq_zero_of_le (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) {ε : ℝ}
+    (hε : 0 < ε) (j i : ℕ) {s : ℝ} (hs : ε < |s|) : iteratedDeriv i (borelTerm ψ ε j) s = 0 := by
+  have h : borelTerm ψ ε j =ᶠ[𝓝 s] fun _ => (0 : ℝ) := by
+    have ho : IsOpen {t : ℝ | ε < |t|} := isOpen_lt continuous_const continuous_abs
+    filter_upwards [ho.mem_nhds hs] with t ht
+    have h1 : 1 ≤ |ε⁻¹ * t| := by
+      rw [abs_mul, abs_of_pos (inv_pos.2 hε), ← div_eq_inv_mul, le_div_iff₀ hε, one_mul]
+      exact ht.le
+    simp [borelTerm, hψ0 _ h1]
+  rw [h.iteratedDeriv_eq, iteratedDeriv_const]
+  split_ifs <;> rfl
+
 /-- **Derivative bounds of the Borel terms** in the form used for summation:
 `|βⱼ⁽ⁱ⁾(s)| ≤ Aᵢ εⱼ/(j−i)!` for `i < j`, `0 < ε ≤ 1` (`Aᵢ` depends only on `ψ`). -/
 theorem abs_iteratedDeriv_borelTerm_le' (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0) :
@@ -82,7 +95,6 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
 def borelTermSmul (ψ : ℝ → ℝ) (ε : ℝ) (j : ℕ) (v : E → V) (p : ℝ × E) : V :=
   borelTerm ψ ε j p.1 • v p.2
 
-/-- If `ψ` is smooth and `v` is smooth, then `borelTermSmul ψ ε j v` is smooth. -/
 theorem contDiff_borelTermSmul (hψ : ContDiff ℝ ∞ ψ) (ε : ℝ) (j : ℕ) {v : E → V}
     (hv : ContDiff ℝ ∞ v) : ContDiff ℝ ∞ (borelTermSmul ψ ε j v) :=
   ((contDiff_borelTerm hψ ε j).comp contDiff_fst).smul (hv.comp contDiff_snd)
@@ -214,6 +226,11 @@ theorem iteratedDeriv_slice_jointBorel_zero (hψ : ContDiff ℝ ∞ ψ)
     have := hj₀ j hj 0 le_rfl X hX
     rwa [norm_iteratedFDeriv_zero] at this
   exact hb.2 m
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [CompleteSpace V] in
+/-- The time slices of the joint Borel series are the one-dimensional Borel series. -/
+theorem jointBorel_slice_eq (X : E) :
+    (fun t => jointBorel ψ ε v (t, X)) = borel ψ ε (fun j => v j X) := rfl
 
 /-- **The `X`-slices**: `D_Xᵐ G(s, ·)(X) = Σⱼ βⱼ(s) Dᵐvⱼ(X)`. -/
 theorem iteratedFDeriv_slice_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ t, 1 ≤ |t| → ψ t = 0)

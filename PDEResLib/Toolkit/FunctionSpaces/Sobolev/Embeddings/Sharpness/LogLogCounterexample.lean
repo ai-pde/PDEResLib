@@ -505,6 +505,13 @@ theorem hasWeakFDeriv_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
   filter_upwards [Ioo_mem_nhdsGT hR] with r hr
   exact hbound r hr.1 hr.2.le
 
+/-- **`log log (1/|x|) ∈ W^{1,n}(B(0, e⁻¹))`** for `n = dim E ≥ 2`. -/
+theorem memWkp_log_neg_log_norm (hn : 2 ≤ finrank ℝ E) :
+    MemWkp μ ⟨ball 0 (Real.exp (-1)), isOpen_ball⟩ (finrank ℝ E) 1
+      (fun x : E => Real.log (-Real.log ‖x‖)) :=
+  memWkp_one_iff.2 ⟨memLp_log_neg_log_norm, _, hasWeakFDeriv_log_neg_log_norm hn,
+    memLp_fderiv_log_neg_log_norm hn⟩
+
 omit [FiniteDimensional ℝ E] in
 /-- **`log log (1/|x|) ∉ L^∞(B(0, e⁻¹))`**. -/
 theorem eLpNorm_log_neg_log_norm_top :
@@ -570,6 +577,22 @@ omit [FiniteDimensional ℝ E] in
 theorem not_memLp_top_log_neg_log_norm :
     ¬ MemLp (fun x : E => Real.log (-Real.log ‖x‖)) ⊤ (μ.restrict (ball 0 (Real.exp (-1)))) :=
   fun h => h.2.ne eLpNorm_log_neg_log_norm_top
+
+/-- **The endpoint Sobolev inequality fails**: for `n = dim E ≥ 2` there is no estimate
+`‖v‖_{L^∞(Ω)} ≤ C (‖v‖_{Lⁿ(Ω)} + ‖Dv‖_{Lⁿ(Ω)})` on `W^{1,n}(Ω)`, `Ω = B(0, e⁻¹)`. -/
+theorem not_exists_eLpNorm_top_le (hn : 2 ≤ finrank ℝ E) :
+    ¬ ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ v : E → ℝ,
+      MemWkp μ ⟨ball 0 (Real.exp (-1)), isOpen_ball⟩ (finrank ℝ E) 1 v →
+        eLpNorm v ⊤ (μ.restrict (ball 0 (Real.exp (-1)))) ≤
+          C * (eLpNorm v (finrank ℝ E) (μ.restrict (ball 0 (Real.exp (-1)))) +
+            eLpNorm (weakFDeriv μ ⟨ball 0 (Real.exp (-1)), isOpen_ball⟩ v) (finrank ℝ E)
+              (μ.restrict (ball 0 (Real.exp (-1))))) := by
+  rintro ⟨C, hC, hbound⟩
+  have hu := memWkp_log_neg_log_norm (μ := μ) hn
+  have h := hbound _ hu
+  rw [eLpNorm_log_neg_log_norm_top] at h
+  exact (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2 ⟨hu.memLp.2,
+    (hu.memLp_weakFDeriv le_rfl).2⟩)).ne (top_le_iff.1 h)
 
 end LogLog
 

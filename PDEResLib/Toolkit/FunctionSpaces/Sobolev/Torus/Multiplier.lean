@@ -50,16 +50,12 @@ section Diag
 
 variable {ι : Type*}
 
-/-- A uniformly bounded family of coordinate operators sends square-summable vectors to
-square-summable vectors by diagonal action. -/
 private theorem memℓp_diag (w : ι → ℂ) (C : ℝ) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι => ℂ) 2) : Memℓp (fun i => w i * a i) 2 := by
   refine Memℓp.mono (g := fun i => C * ‖a i‖) ((lp.memℓp a).norm.const_smul C) fun i => ?_
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (hw i) (norm_nonneg _)
 
-/-- If `0 ≤ C` and `∀ i, ‖w i‖ ≤ C`, then the norm of `(⟨fun i => w i * a i, memℓp_diag w C hw a⟩
-: lp (fun _ : ι => ℂ) 2)` is bounded above by `C * ‖a‖`. -/
 private theorem norm_diag_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι => ℂ) 2) :
     ‖(⟨fun i => w i * a i, memℓp_diag w C hw a⟩ : lp (fun _ : ι => ℂ) 2)‖ ≤ C * ‖a‖ := by
@@ -88,12 +84,9 @@ private def diagLp (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i
         exact mul_left_comm _ _ _ }
     C fun a => norm_diag_le w C hC hw a
 
-/-- If `0 ≤ C` and `∀ i, ‖w i‖ ≤ C`, then `diagLp w C hC hw a i` equals `w i * a i`. -/
 @[simp] private theorem diagLp_apply (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι => ℂ) 2) (i : ι) : diagLp w C hC hw a i = w i * a i := rfl
 
-/-- If `0 ≤ C` and `∀ i, ‖w i‖ ≤ C`, then the norm of `diagLp w C hC hw a` is bounded above by `C
-* ‖a‖`. -/
 private theorem norm_diagLp_apply_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ i, ‖w i‖ ≤ C)
     (a : lp (fun _ : ι => ℂ) 2) : ‖diagLp w C hC hw a‖ ≤ C * ‖a‖ :=
   (diagLp w C hC hw).le_of_opNorm_le (LinearMap.mkContinuous_norm_le _ hC _) a
@@ -106,12 +99,27 @@ variable {d : Type*} [Fintype d]
 
 /-- `m` is a multiplier `Hˢ → Hᵗ` with bound `C`: `|m(k)| ⟨k⟩ᵗ ≤ C ⟨k⟩ˢ` for all `k`. -/
 structure IsMultiplier (m : (d → ℤ) → ℂ) (s t C : ℝ) : Prop where
-  /-- `C` is nonnegative. -/
   nonneg : 0 ≤ C
-  /-- For every `k`, `‖m k‖ * bracket k ^ t` is bounded above by `C * bracket k ^ s`. -/
   bound : ∀ k, ‖m k‖ * bracket k ^ t ≤ C * bracket k ^ s
 
 namespace IsMultiplier
+
+/-- A multiplier bound can be weakened to a larger constant. -/
+theorem mono_const {m : (d → ℤ) → ℂ} {s t C C' : ℝ} (h : IsMultiplier m s t C) (hC : C ≤ C') :
+    IsMultiplier m s t C' :=
+  ⟨h.nonneg.trans hC, fun k =>
+    (h.bound k).trans (mul_le_mul_of_nonneg_right hC (rpow_bracket_pos k s).le)⟩
+
+/-- Composition: `Hˢ → Hᵗ → Hʳ`. -/
+theorem mul {m₁ m₂ : (d → ℤ) → ℂ} {s t r C₁ C₂ : ℝ} (h₁ : IsMultiplier m₁ t r C₁)
+    (h₂ : IsMultiplier m₂ s t C₂) : IsMultiplier (fun k => m₁ k * m₂ k) s r (C₁ * C₂) := by
+  refine ⟨mul_nonneg h₁.nonneg h₂.nonneg, fun k => ?_⟩
+  calc ‖m₁ k * m₂ k‖ * bracket k ^ r = ‖m₂ k‖ * (‖m₁ k‖ * bracket k ^ r) := by
+        rw [norm_mul]; ring
+    _ ≤ ‖m₂ k‖ * (C₁ * bracket k ^ t) := mul_le_mul_of_nonneg_left (h₁.bound k) (norm_nonneg _)
+    _ = C₁ * (‖m₂ k‖ * bracket k ^ t) := by ring
+    _ ≤ C₁ * (C₂ * bracket k ^ s) := mul_le_mul_of_nonneg_left (h₂.bound k) h₁.nonneg
+    _ = C₁ * C₂ * bracket k ^ s := by ring
 
 /-- The adjoint symbol `conj m` (same bound, on `Hˢ → Hˢ`). -/
 theorem star {m : (d → ℤ) → ℂ} {s C : ℝ} (h : IsMultiplier m s s C) :
@@ -127,8 +135,6 @@ end IsMultiplier
 
 variable {s t r C : ℝ}
 
-/-- If `IsMultiplier m s t C`, then the norm of `((bracket k ^ t * bracket k ^ (-s) : ℝ) : ℂ) * m
-k` is bounded above by `C`. -/
 private theorem norm_weight_le {s t C : ℝ} (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s t C)
     (k : d → ℤ) : ‖((bracket k ^ t * bracket k ^ (-s) : ℝ) : ℂ) * m k‖ ≤ C := by
   rw [norm_mul, Complex.norm_real,
@@ -161,6 +167,12 @@ theorem norm_mult_le (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s t C) (u : 
     ‖mult m hm u‖ ≤ C * ‖u‖ := by
   simpa [mult, norm_def] using
     norm_diagLp_apply_le _ C hm.nonneg (norm_weight_le m hm) u.weightedSeq
+
+/-- Multipliers compose by multiplying symbols. -/
+theorem mult_mult {m₁ m₂ m : (d → ℤ) → ℂ} {C₁ C₂ C₃ : ℝ} (h₁ : IsMultiplier m₁ t r C₁)
+    (h₂ : IsMultiplier m₂ s t C₂) (h : IsMultiplier m s r C₃) (hm : ∀ k, m k = m₁ k * m₂ k)
+    (u : TorusSobolev d s) : mult m₁ h₁ (mult m₂ h₂ u) = mult m h u :=
+  ext fun k => by simp [hm, mul_assoc]
 
 /-- The adjoint of a multiplier `Hˢ → Hˢ` is the multiplier with the conjugate symbol. -/
 theorem inner_mult_left (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s s C) (u v : TorusSobolev d s) :
@@ -235,7 +247,6 @@ theorem isMultiplier_bessel_neg (r : ℝ) :
     IsMultiplier (d := d) (fun k => ((bracket k ^ (-r) : ℝ) : ℂ)) (s - r) s 1 := by
   simpa using isMultiplier_bessel (d := d) (s := s - r) (-r)
 
-/-- `((bracket k ^ (-r) : ℝ) : ℂ) * (((bracket k ^ r : ℝ) : ℂ) * c)` equals `c`. -/
 private theorem bessel_neg_mul (r : ℝ) (k : d → ℤ) (c : ℂ) :
     ((bracket k ^ (-r) : ℝ) : ℂ) * (((bracket k ^ r : ℝ) : ℂ) * c) = c := by
   rw [← mul_assoc, ← Complex.ofReal_mul, rpow_bracket_neg_mul_rpow, Complex.ofReal_one, one_mul]
@@ -319,6 +330,15 @@ def laplacian : TorusSobolev d s →L[ℂ] TorusSobolev d (s - 2) := mult _ isMu
     coeff (laplacian u) k = -(4 * Real.pi ^ 2 * normSq k : ℝ) * coeff u k :=
   coeff_mult _ _ u k
 
+/-- `Δ = Σⱼ ∂ⱼ∂ⱼ`, on coefficients. -/
+theorem coeff_laplacian_eq_sum (u : TorusSobolev d s) (k : d → ℤ) :
+    coeff (laplacian u) k = ∑ j, coeff (partialDeriv j (partialDeriv j u)) k := by
+  simp only [coeff_laplacian, coeff_partialDeriv, normSq]
+  push_cast
+  rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  linear_combination (-(4 * (Real.pi : ℂ) ^ 2 * (k j : ℂ) ^ 2 * coeff u k)) * Complex.I_sq
+
 /-! ### Fourier truncation `P_N` -/
 
 /-- The symbol of `P_N`: the indicator of `|k|² ≤ N²`. -/
@@ -335,6 +355,25 @@ def proj (N : ℕ) : TorusSobolev d s →L[ℂ] TorusSobolev d s := mult _ (isMu
 @[simp] theorem coeff_proj (N : ℕ) (u : TorusSobolev d s) (k : d → ℤ) :
     coeff (proj N u) k = projSymbol N k * coeff u k :=
   coeff_mult _ _ u k
+
+/-- `P_N` is a projection: `P_N P_N = P_N`. -/
+theorem proj_proj (N : ℕ) (u : TorusSobolev d s) : proj N (proj N u) = proj N u := by
+  ext k
+  simp only [coeff_proj]
+  unfold projSymbol
+  split_ifs <;> simp
+
+/-- `P_N` is self-adjoint. -/
+theorem inner_proj_left (N : ℕ) (u v : TorusSobolev d s) : ⟪proj N u, v⟫_ℂ = ⟪u, proj N v⟫_ℂ := by
+  rw [inner_eq, inner_eq]
+  refine tsum_congr fun k => ?_
+  simp only [coeff_proj]
+  unfold projSymbol
+  split_ifs <;> simp
+
+/-- `‖P_N u‖_{Hˢ} ≤ ‖u‖_{Hˢ}`. -/
+theorem norm_proj_le (N : ℕ) (u : TorusSobolev d s) : ‖proj N u‖ ≤ ‖u‖ :=
+  (norm_mult_le _ _ u).trans_eq (one_mul _)
 
 /-- `P_N u → u` in `Hˢ`. -/
 theorem tendsto_proj (u : TorusSobolev d s) : Tendsto (fun N => proj N u) atTop (𝓝 u) := by
@@ -371,6 +410,12 @@ theorem tendsto_proj (u : TorusSobolev d s) : Tendsto (fun N => proj N u) atTop 
   rw [Real.sqrt_zero] at h
   exact h.congr fun N => Real.sqrt_sq (norm_nonneg _)
 
+/-- `P_N` commutes with every multiplier `Hˢ → Hᵗ`. -/
+theorem proj_mult_comm (m : (d → ℤ) → ℂ) (hm : IsMultiplier m s t C) (N : ℕ)
+    (u : TorusSobolev d s) :
+    proj N (mult m hm u) = mult m hm (proj N u) :=
+  ext fun k => by simp only [coeff_proj, coeff_mult]; ring
+
 /-- The symbol of `P_N` maps `Hˢ` to `Hᵗ` (`s ≤ t`), with bound `(1 + N²)^{(t−s)/2}`. -/
 theorem isMultiplier_projSmooth (N : ℕ) (h : s ≤ t) :
     IsMultiplier (d := d) (projSymbol N) s t ((1 + (N : ℝ) ^ 2) ^ ((t - s) / 2)) := by
@@ -398,6 +443,11 @@ def projSmooth (N : ℕ) (h : s ≤ t) : TorusSobolev d s →L[ℂ] TorusSobolev
 @[simp] theorem coeff_projSmooth (N : ℕ) (h : s ≤ t) (u : TorusSobolev d s) (k : d → ℤ) :
     coeff (projSmooth N h u) k = projSymbol N k * coeff u k :=
   coeff_mult _ _ u k
+
+/-- **Bernstein-type bound**: `‖P_N u‖_{Hᵗ} ≤ (1 + N²)^{(t−s)/2} ‖u‖_{Hˢ}` for `s ≤ t`. -/
+theorem norm_projSmooth_le (N : ℕ) (h : s ≤ t) (u : TorusSobolev d s) :
+    ‖projSmooth N h u‖ ≤ (1 + (N : ℝ) ^ 2) ^ ((t - s) / 2) * ‖u‖ :=
+  norm_mult_le _ _ u
 
 end TorusSobolev
 

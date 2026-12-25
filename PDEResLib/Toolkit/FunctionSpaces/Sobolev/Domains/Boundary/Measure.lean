@@ -109,13 +109,14 @@ noncomputable abbrev boundaryMeasure (Ω : Set E) : Measure E :=
 
 variable {Ω : Set E}
 
-/-- `boundaryMeasure Ω s` equals `μHE[finrank ℝ E - 1] (s ∩ frontier Ω)`. -/
 theorem boundaryMeasure_apply (s : Set E) :
     boundaryMeasure Ω s = μHE[finrank ℝ E - 1] (s ∩ frontier Ω) :=
   restrict_apply' isClosed_frontier.measurableSet
 
-/-- For almost every `x` with respect to `boundaryMeasure Ω`, `x` belongs to the boundary of `Ω`.
--/
+/-- The boundary measure is carried by the frontier. -/
+theorem boundaryMeasure_compl_frontier : boundaryMeasure Ω (frontier Ω)ᶜ = 0 := by
+  simp [boundaryMeasure_apply]
+
 theorem ae_mem_frontier_boundaryMeasure : ∀ᵐ x ∂boundaryMeasure Ω, x ∈ frontier Ω :=
   ae_restrict_mem isClosed_frontier.measurableSet
 
@@ -135,25 +136,21 @@ variable (ℓ : E →L[ℝ] ℝ) (v : E) (g : LinearMap.ker (ℓ : E →ₗ[ℝ]
 /-- The **graph map** `y ↦ y + g y • v` of `g : ker ℓ → ℝ` along `v`. -/
 def graphAlong (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) : E := (y : E) + g y • v
 
-/-- `graphAlong ℓ v g y` equals `(y : E) + g y • v`. -/
 theorem graphAlong_apply (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     graphAlong ℓ v g y = (y : E) + g y • v := rfl
 
 variable {ℓ v g}
 
-/-- If `ℓ v = 1`, then `kerProjAlong ℓ hv (graphAlong ℓ v g y)` equals `y`. -/
 @[simp]
 theorem kerProjAlong_graphAlong (hv : ℓ v = 1) (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     kerProjAlong ℓ hv (graphAlong ℓ v g y) = y :=
   kerProjAlong_coe_add_smul hv y (g y)
 
-/-- If `ℓ v = 1`, then `ℓ (graphAlong ℓ v g y)` equals `g y`. -/
 @[simp]
 theorem apply_graphAlong (hv : ℓ v = 1) (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) :
     ℓ (graphAlong ℓ v g y) = g y := by
   simp [graphAlong, hv]
 
-/-- If `g` is continuous, then `graphAlong ℓ v g` is continuous. -/
 theorem continuous_graphAlong (hg : Continuous g) : Continuous (graphAlong ℓ v g) :=
   continuous_subtype_val.add (hg.smul continuous_const)
 
@@ -301,9 +298,6 @@ private theorem restrict_cylinder_apply (c : GraphChart R Ω) {A : Set E} (hA : 
   simp only [mem_inter_iff]
   tauto
 
-/-- If `A` is measurable, then `(ν.restrict (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map
-(graphAlong c.ℓ c.v c.g) A` equals `ν (graphAlong c.ℓ c.v c.g ⁻¹' A ∩ ball (kerProjAlong c.ℓ c.hv
-c.center) ρ)`. -/
 private theorem map_restrict_ball_apply (c : GraphChart R Ω) {A : Set E} (hA : MeasurableSet A)
     (ν : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))) (ρ : ℝ) :
     (ν.restrict (ball (kerProjAlong c.ℓ c.hv c.center) ρ)).map (graphAlong c.ℓ c.v c.g) A =
@@ -399,6 +393,25 @@ section Consequences
 variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
   {R : ∀ H : Submodule ℝ E, (H → ℝ) → Prop} {Ω : Set E}
 
+/-- The boundary measure of a subcylinder of a chart (positive radius and height) is positive. -/
+theorem GraphChart.boundaryMeasure_cylinder_pos (c : GraphChart R Ω) {ρ η : ℝ} (hρ0 : 0 < ρ)
+    (hρ : ρ ≤ c.r) (hη0 : 0 < η) (hη : η ≤ c.h) : 0 < boundaryMeasure Ω (c.cylinder ρ η) := by
+  haveI := isAddHaarMeasure_euclideanHausdorffMeasure_ker c.hv
+  have hS := c.image_ball_subset_frontier hρ hη0 hη
+  have h := c.le_boundaryMeasure_image hS
+  rw [← c.boundaryMeasure_cylinder_eq hρ hη0 hη] at h
+  refine pos_iff_ne_zero.2 fun h0 => ?_
+  rw [h0, mul_zero] at h
+  exact (measure_ball_pos _ _ hρ0).ne' (le_antisymm h bot_le)
+
+/-- **The boundary measure charges every neighbourhood of a frontier point** of a set with a graph
+boundary (for instance a Lipschitz boundary). -/
+theorem HasGraphBoundary.boundaryMeasure_pos (h : HasGraphBoundary R Ω) {x : E}
+    (hx : x ∈ frontier Ω) {U : Set E} (hU : U ∈ 𝓝 x) : 0 < boundaryMeasure Ω U := by
+  obtain ⟨c, -, hcU⟩ := h.exists_chart hx hU
+  exact (c.boundaryMeasure_cylinder_pos c.r_pos le_rfl c.h_pos le_rfl).trans_le
+    (measure_mono hcU)
+
 /-- The boundary measure of a subcylinder of a Lipschitz chart is finite. -/
 theorem LipschitzChart.boundaryMeasure_cylinder_lt_top (c : LipschitzChart Ω) {ρ η : ℝ}
     (hρ : ρ ≤ c.r) (hη0 : 0 < η) (hη : η ≤ c.h) : boundaryMeasure Ω (c.cylinder ρ η) < ∞ := by
@@ -406,6 +419,18 @@ theorem LipschitzChart.boundaryMeasure_cylinder_lt_top (c : LipschitzChart Ω) {
   rw [c.boundaryMeasure_cylinder_eq hρ hη0 hη]
   exact (c.boundaryMeasure_image_le _).trans_lt
     (ENNReal.mul_lt_top (ENNReal.pow_lt_top ENNReal.coe_lt_top) measure_ball_lt_top)
+
+/-- **The boundary measure of a Lipschitz domain is locally finite.** -/
+theorem HasLipschitzBoundary.isLocallyFiniteMeasure_boundaryMeasure
+    (h : HasLipschitzBoundary Ω) : IsLocallyFiniteMeasure (boundaryMeasure Ω) := by
+  refine ⟨fun x => ?_⟩
+  by_cases hx : x ∈ frontier Ω
+  · obtain ⟨c, rfl, -⟩ := h.exists_chart hx univ_mem
+    exact ⟨_, (c.isOpen_cylinder c.r c.h).mem_nhds (c.center_mem_cylinder c.r_pos c.h_pos),
+      c.boundaryMeasure_cylinder_lt_top le_rfl c.h_pos le_rfl⟩
+  · refine ⟨(frontier Ω)ᶜ, isClosed_frontier.isOpen_compl.mem_nhds hx, ?_⟩
+    rw [boundaryMeasure_compl_frontier]
+    exact ENNReal.zero_lt_top
 
 /-- **The boundary measure of a bounded Lipschitz domain is finite.** -/
 theorem HasLipschitzBoundary.isFiniteMeasure_boundaryMeasure (h : HasLipschitzBoundary Ω)

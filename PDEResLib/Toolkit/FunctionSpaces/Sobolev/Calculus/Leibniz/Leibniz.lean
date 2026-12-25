@@ -202,6 +202,26 @@ theorem HasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul (hψ : ContD
         (fun i => PDEResLib.weakIteratedFDeriv μ Ω i f x) :=
   (h.weakIteratedFDeriv.contDiffOn_smul hψ).weakIteratedFDeriv_ae_eq hj
 
+/-- **The Leibniz formula, applied**: if `f` has weak differentials up to order `k` on `Ω` and
+`ψ ∈ C^k(Ω)`, then for `j ≤ k` and a.e. `x ∈ Ω`, for all `m : Fin j → E`,
+`D^j (ψ • f) x (m) = Σ_{s ⊆ Fin j} D^{|s|} ψ x (m|_s) • D^{|sᶜ|} f x (m|_{sᶜ})`. -/
+theorem HasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul_apply
+    (hψ : ContDiffOn ℝ k ψ Ω) (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) (hj : j ≤ k) :
+    ∀ᵐ x ∂μ.restrict Ω, ∀ m : Fin j → E,
+      PDEResLib.weakIteratedFDeriv μ Ω j (fun x => ψ x • f x) x m =
+        ∑ s : Finset (Fin j), iteratedFDeriv ℝ #s ψ x (fun i => m (s.orderEmbOfFin rfl i)) •
+          PDEResLib.weakIteratedFDeriv μ Ω #sᶜ f x (fun i => m (sᶜ.orderEmbOfFin rfl i)) := by
+  filter_upwards [h.weakIteratedFDeriv_contDiffOn_smul hψ hj] with x hx m
+  rw [hx, leibniz_apply]
+
+/-- **The weak differential of a product** with `ψ ∈ C¹(Ω)`:
+`D (ψ • f) = ψ • Df + Dψ ⊗ f` a.e. on `Ω`. -/
+theorem HasWeakFDeriv.weakFDeriv_smul_of_contDiffOn {Df : E → E →L[ℝ] F}
+    (hψ : ContDiffOn ℝ 1 ψ Ω) (h : HasWeakFDeriv μ Ω f Df) :
+    weakFDeriv μ Ω (fun x => ψ x • f x) =ᵐ[μ.restrict Ω]
+      fun x => ψ x • Df x + (fderiv ℝ ψ x).smulRight (f x) :=
+  (h.smul_of_contDiffOn hψ).weakFDeriv_ae_eq
+
 /-! ### Sobolev functions -/
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
@@ -296,6 +316,15 @@ theorem exists_bound_iteratedFDeriv {S : Set E}
     · exact (hM i (by omega) x hx).trans (le_max_left _ _)
     · obtain rfl : i = k + 1 := by omega
       exact (hC x hx).trans (le_max_right _ _)
+
+/-- **Smooth multipliers on bounded domains**: for `Ω` bounded, `ψ ∈ C^k(E)` and
+`f ∈ W^{k,p}(Ω; F)`, `ψ • f ∈ W^{k,p}(Ω; F)`. -/
+theorem MemWkp.contDiff_smul_of_isBounded (hΩ : Bornology.IsBounded (Ω : Set E))
+    (hψ : ContDiff ℝ k ψ) (hf : MemWkp μ Ω p k f) : MemWkp μ Ω p k (fun x => ψ x • f x) := by
+  obtain ⟨M, hM⟩ := exists_bound_iteratedFDeriv (ψ := ψ) (k := k) (S := closure Ω) fun i hi =>
+    hΩ.isCompact_closure.exists_bound_of_continuousOn
+      (hψ.continuous_iteratedFDeriv (by exact_mod_cast hi)).continuousOn
+  exact hf.contDiffOn_smul hψ.contDiffOn fun i hi x hx => hM i hi x (subset_closure hx)
 
 /-- **Compactly supported multipliers**: for `ψ ∈ C^k(E)` with compact support and
 `f ∈ W^{k,p}(Ω; F)`, `ψ • f ∈ W^{k,p}(Ω; F)`. -/

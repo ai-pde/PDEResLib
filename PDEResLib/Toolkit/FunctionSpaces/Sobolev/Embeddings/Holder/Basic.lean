@@ -299,6 +299,32 @@ theorem MemWkp.exists_holderWith_ae_eq (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p
     gcongr
     exact Measure.restrict_le_self
 
+/-- `W^{1,p}(E; F) ⊆ C^{0, 1 - n/p}(E; F)`: for `n < p < ∞`, `1 ≤ p`, every `f ∈ W^{1,p}(E; F)`
+has a continuous representative with
+`eHolderNorm (1 - n/p) g ≤ 3 μ(B(0, 1))^{-1/p} (1 - n/p)⁻¹ ‖Df‖_{Lᵖ}` (in particular
+`MemHolder (1 - n/p) g`). -/
+theorem MemWkp.exists_eHolderNorm_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hpt : p ≠ ⊤)
+    (hnp : (finrank ℝ E : ℝ≥0∞) < p) :
+    ∃ g : E → F, Continuous g ∧ g =ᵐ[μ] f ∧ MemHolder (1 - finrank ℝ E / p.toReal).toNNReal g ∧
+      eHolderNorm (1 - finrank ℝ E / p.toReal).toNNReal g ≤ 3 * μ (ball 0 1) ^ (-(1 / p.toReal)) *
+        ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ * eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ
+    := by
+  obtain ⟨-, ha⟩ := exponent_bounds_of_lt hp1 hnp
+  obtain ⟨g, hgf, hg, -⟩ := hf.exists_holderWith_ae_eq hp1 hpt hnp
+  refine ⟨g, hg.continuous (Real.toNNReal_pos.2 (by linarith)), hgf, hg.memHolder,
+    hg.eHolderNorm_le.trans ENNReal.coe_toNNReal_le_self⟩
+
+/-- **`W^{1,p}(E; F) ⊆ L^∞(E; F)`** for `n < p < ∞`, `1 ≤ p`:
+`‖f‖_{L^∞} ≤ μ(B(0, 1))^{-1/p} (‖f‖_{Lᵖ} + (1 - n/p)⁻¹ ‖Df‖_{Lᵖ})`. -/
+theorem MemWkp.eLpNorm_top_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hpt : p ≠ ⊤)
+    (hnp : (finrank ℝ E : ℝ≥0∞) < p) :
+    eLpNorm f ⊤ μ ≤ μ (ball 0 1) ^ (-(1 / p.toReal)) * (eLpNorm f p μ +
+      ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
+        eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ) := by
+  obtain ⟨g, hgf, -, hsup⟩ := hf.exists_holderWith_ae_eq hp1 hpt hnp
+  rw [← eLpNorm_congr_ae hgf, eLpNorm_exponent_top]
+  exact eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall hsup)
+
 /-! ### `W₀^{1,p}(Ω; F)` -/
 
 section Zero
@@ -325,6 +351,35 @@ theorem MemWkpZero.memWkp_indicator_eLpNorm (hf : MemWkpZero μ Ω p 1 f) (hp1 :
             (indicator_nonneg (fun _ _ => norm_nonneg _) _)])
     _ = eLpNorm (fun x => ‖D x‖) p (μ.restrict Ω) := eLpNorm_indicator_eq_eLpNorm_restrict hΩ
     _ = eLpNorm D p (μ.restrict Ω) := eLpNorm_norm _
+
+/-- **Morrey's inequality on `W₀^{1,p}(Ω; F)`**, any open `Ω`, `n < p < ∞`, `1 ≤ p`: the extension
+by zero of `f` has a representative `g` on `E` which is Hölder continuous with exponent `1 - n/p`
+and constant `3 μ(B(0, 1))^{-1/p} (1 - n/p)⁻¹ ‖Df‖_{Lᵖ(Ω)}`, and bounded by
+`μ(B(0, 1))^{-1/p} (‖f‖_{Lᵖ(Ω)} + (1 - n/p)⁻¹ ‖Df‖_{Lᵖ(Ω)})`. -/
+theorem MemWkpZero.exists_holderWith_ae_eq (hf : MemWkpZero μ Ω p 1 f) (hp1 : 1 ≤ p)
+    (hpt : p ≠ ⊤) (hnp : (finrank ℝ E : ℝ≥0∞) < p) :
+    ∃ g : E → F, g =ᵐ[μ] (Ω : Set E).indicator f ∧
+      HolderWith (3 * μ (ball 0 1) ^ (-(1 / p.toReal)) *
+        ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
+          eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)).toNNReal
+        (1 - finrank ℝ E / p.toReal).toNNReal g ∧
+      ∀ x, ‖g x‖ₑ ≤ μ (ball 0 1) ^ (-(1 / p.toReal)) * (eLpNorm f p (μ.restrict Ω) +
+        ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
+          eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)) := by
+  obtain ⟨hW, h0, h1⟩ := hf.memWkp_indicator_eLpNorm hp1
+  rw [← h0, ← h1]
+  exact hW.exists_holderWith_ae_eq hp1 hpt hnp
+
+/-- **`W₀^{1,p}(Ω; F) ⊆ L^∞(Ω; F)`**, any open `Ω`, `n < p < ∞`, `1 ≤ p`:
+`‖f‖_{L^∞(Ω)} ≤ μ(B(0, 1))^{-1/p} (‖f‖_{Lᵖ(Ω)} + (1 - n/p)⁻¹ ‖Df‖_{Lᵖ(Ω)})`. -/
+theorem MemWkpZero.eLpNorm_top_le (hf : MemWkpZero μ Ω p 1 f) (hp1 : 1 ≤ p) (hpt : p ≠ ⊤)
+    (hnp : (finrank ℝ E : ℝ≥0∞) < p) :
+    eLpNorm f ⊤ (μ.restrict Ω) ≤ μ (ball 0 1) ^ (-(1 / p.toReal)) *
+      (eLpNorm f p (μ.restrict Ω) + ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
+        eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)) := by
+  obtain ⟨hW, h0, h1⟩ := hf.memWkp_indicator_eLpNorm hp1
+  rw [← h0, ← h1, ← eLpNorm_indicator_eq_eLpNorm_restrict Ω.isOpen.measurableSet]
+  exact hW.eLpNorm_top_le hp1 hpt hnp
 
 end Zero
 

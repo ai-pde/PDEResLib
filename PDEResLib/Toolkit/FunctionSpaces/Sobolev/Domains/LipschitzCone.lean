@@ -60,15 +60,12 @@ variable (c : LipschitzChart Ω)
 /-- The unit axis `v / ‖v‖` of a chart, pointing into `Ω`. -/
 noncomputable def axis : E := ‖c.v‖⁻¹ • c.v
 
-/-- The norm of `c.axis` equals one. -/
 theorem norm_axis : ‖c.axis‖ = 1 :=
   norm_smul_inv_norm (𝕜 := ℝ) (ne_zero_of_apply_eq_one c.hv)
 
-/-- `kerProjAlong c.ℓ c.hv c.axis` vanishes. -/
 theorem kerProjAlong_axis : kerProjAlong c.ℓ c.hv c.axis = 0 := by
   simp [axis, map_smul]
 
-/-- `c.ℓ c.axis` equals `‖c.v‖⁻¹`. -/
 theorem apply_axis : c.ℓ c.axis = ‖c.v‖⁻¹ := by
   simp [axis, c.hv]
 
@@ -295,8 +292,64 @@ theorem hasConeCondition (hL : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
   obtain ⟨H, θ, hH, hθ, hc⟩ := hL.exists_coneConditionOn_closure hb
   exact ⟨H, θ, hH, hθ, hc.mono interior_subset subset_closure le_rfl le_rfl⟩
 
+/-- The closure of a bounded set with Lipschitz boundary satisfies the cone condition. -/
+theorem hasConeCondition_closure (hL : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
+    HasConeCondition (closure Ω) := by
+  obtain ⟨H, θ, hH, hθ, hc⟩ := hL.exists_coneConditionOn_closure hb
+  exact ⟨H, θ, hH, hθ, hc.mono (interior_subset.trans subset_closure) subset_rfl le_rfl le_rfl⟩
+
+/-- The interior of a bounded set with Lipschitz boundary satisfies the cone condition. -/
+theorem hasConeCondition_interior (hL : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
+    HasConeCondition (interior Ω) := by
+  obtain ⟨H, θ, hH, hθ, hc⟩ := hL.exists_coneConditionOn_closure hb
+  exact ⟨H, θ, hH, hθ, hc.mono subset_rfl (interior_subset.trans subset_closure) le_rfl le_rfl⟩
+
 end HasLipschitzBoundary
 
 /-! ### The segment form of the old Sobolev layer -/
+
+/-- **Finite cones contain the old segment cones.** If `x ∈ U` and
+`finiteCone x d H θ ⊆ U` with `θ > 0`, then for `0 < ρ < H θ / 2`, every `k` with
+`‖k - (2 ρ / θ) • d‖ ≤ ρ` and every `t ∈ [0, 1]`, the point `x + t • k` lies in `U`. -/
+theorem add_smul_mem_of_finiteCone_subset {U : Set E} {x d : E} {H θ ρ t : ℝ} {k : E}
+    (hθ : 0 < θ) (hsub : finiteCone x d H θ ⊆ U) (hx : x ∈ U) (hρ : ρ ∈ Ioo 0 (H * θ / 2))
+    (hk : k ∈ closedBall ((2 / θ * ρ) • d) ρ) (ht : t ∈ Icc (0 : ℝ) 1) : x + t • k ∈ U := by
+  rcases ht.1.eq_or_lt with rfl | ht0
+  · simpa using hx
+  set s := 2 / θ * ρ with hs_def
+  have hs : 0 < s := by have := hρ.1; positivity
+  have hsH : s < H := by
+    rw [hs_def, div_mul_eq_mul_div, div_lt_iff₀ hθ]
+    linarith [hρ.2]
+  refine hsub ⟨t * s, ⟨mul_pos ht0 hs, ?_⟩, s⁻¹ • k, ?_, ?_⟩
+  · calc t * s ≤ 1 * s := mul_le_mul_of_nonneg_right ht.2 hs.le
+      _ < H := by rwa [one_mul]
+  · rw [mem_closedBall, dist_eq_norm] at hk
+    rw [mem_ball, dist_eq_norm, show s⁻¹ • k - d = s⁻¹ • (k - s • d) by
+      rw [smul_sub, smul_smul, inv_mul_cancel₀ hs.ne', one_smul], norm_smul,
+      Real.norm_of_nonneg (inv_nonneg.2 hs.le)]
+    calc s⁻¹ * ‖k - s • d‖ ≤ s⁻¹ * ρ := mul_le_mul_of_nonneg_left hk (inv_nonneg.2 hs.le)
+      _ = θ / 2 := by rw [hs_def]; field_simp [hρ.1.ne']
+      _ < θ := half_lt_self hθ
+  · rw [smul_smul, mul_assoc, mul_inv_cancel₀ hs.ne', mul_one]
+
+/-- **Cone cover of a bounded set with Lipschitz boundary, segment form** (the form of the old
+Sobolev layer, with `w i = - d i`). For bounded `Ω` with Lipschitz boundary in a nontrivial proper
+space there are finitely many open pieces `R i` covering `closure Ω` with a Lebesgue number
+`δ > 0`, unit vectors `d i` and constants `Λ ≥ 0`, `r₀ > 0` such that for `0 < ρ < r₀`,
+`x ∈ Ω ∩ R i`, `‖k - (Λ ρ) • d i‖ ≤ ρ` and `t ∈ [0, 1]`, the point `x + t • k` lies in `Ω`. -/
+theorem HasLipschitzBoundary.exists_cone_cover [ProperSpace E] [Nontrivial E]
+    (hL : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
+    ∃ (ι : Type) (_ : Fintype ι) (R : ι → Set E) (d : ι → E) (Λ r₀ δ : ℝ),
+      0 < r₀ ∧ 0 < δ ∧ 0 ≤ Λ ∧ (∀ i, IsOpen (R i)) ∧ (∀ i, ‖d i‖ = 1) ∧
+      closure Ω ⊆ ⋃ i, R i ∧ (∀ x ∈ closure Ω, ∃ i, ball x δ ⊆ R i) ∧
+      ∀ i, ∀ ρ ∈ Ioo 0 r₀, ∀ x ∈ Ω ∩ R i, ∀ k ∈ closedBall ((Λ * ρ) • d i) ρ,
+        ∀ t ∈ Icc (0 : ℝ) 1, x + t • k ∈ Ω := by
+  obtain ⟨ι, hι, R, d, H, θ, δ, hH, hθ, hδ, hR, hd, hcov, hleb, hcone⟩ :=
+    hL.exists_finiteCone_cover hb
+  refine ⟨ι, hι, R, d, 2 / θ, H * θ / 2, δ, by positivity, hδ, by positivity, hR, hd, hcov,
+    hleb, fun i ρ hρ x hx k hk t ht => ?_⟩
+  exact add_smul_mem_of_finiteCone_subset hθ
+    ((hcone i x ⟨subset_closure hx.1, hx.2⟩).trans interior_subset) hx.1 hρ hk ht
 
 end PDEResLib

@@ -47,11 +47,13 @@ variable {Y : Type*} [MetricSpace Y]
 /-- The continuous paths `g : [0,T] → Y` with values in `K`. -/
 def paths (T : ℝ) (K : Set Y) : Set C(Icc (0 : ℝ) T, Y) := {g | ∀ t, g t ∈ K}
 
+theorem mem_paths {T : ℝ} {K : Set Y} {g : C(Icc (0 : ℝ) T, Y)} :
+    g ∈ paths T K ↔ ∀ t, g t ∈ K := Iff.rfl
+
 /-- The constant path at a point of `K` lies in `paths T K`. -/
 theorem const_mem_paths {T : ℝ} {K : Set Y} {y : Y} (hy : y ∈ K) :
     ContinuousMap.const (Icc (0 : ℝ) T) y ∈ paths T K := fun _ => hy
 
-/-- Paths taking values in a closed subset of a complete normed space form a complete set. -/
 theorem isComplete_paths [CompleteSpace Y] (T : ℝ) {K : Set Y} (hK : IsClosed K) :
     IsComplete (paths T K) := by
   have : paths T K = ⋂ t, (fun g : C(Icc (0 : ℝ) T, Y) => g t) ⁻¹' K := by
@@ -61,6 +63,10 @@ theorem isComplete_paths [CompleteSpace Y] (T : ℝ) {K : Set Y} (hK : IsClosed 
 
 /-- The lifespan `min τ (1 / (2 (C + 1)))` of Kato's scheme; it is positive for `τ > 0`, `C ≥ 0`. -/
 def lifespan (τ C : ℝ) : ℝ := min τ (1 / (2 * (C + 1)))
+
+theorem lifespan_pos {τ C : ℝ} (hτ : 0 < τ) (hC : 0 ≤ C) : 0 < lifespan τ C := by
+  unfold lifespan
+  exact lt_min hτ (by positivity)
 
 /-- **Kato's two-norm scheme.** Let the maps `Φ T` of paths leave `paths T K` invariant for
 `0 < T ≤ τ` and be Lipschitz there with constant `C T`. Then for **every** `0 < T ≤ lifespan τ C`
@@ -137,8 +143,6 @@ def lift (ι : X → Y) {T : ℝ} (hT : 0 ≤ T) (g : C(Icc (0 : ℝ) T, Y)) (t 
   classical
   exact if h : g (projIcc 0 T hT t) ∈ range ι then h.choose else Classical.arbitrary X
 
-/-- If `0 ≤ T` and `∀ t, g t ∈ range ι`, then `ι (lift ι hT g t)` equals `g (projIcc 0 T hT t)`.
--/
 theorem lift_spec (ι : X → Y) {T : ℝ} (hT : 0 ≤ T) {g : C(Icc (0 : ℝ) T, Y)}
     (hg : ∀ t, g t ∈ range ι) (t : ℝ) :
     ι (lift ι hT g t) = g (projIcc 0 T hT t) := by

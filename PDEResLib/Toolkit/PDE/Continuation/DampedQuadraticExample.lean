@@ -135,7 +135,7 @@ theorem exists_isClassicalSegment [CompleteSpace V] (hν : 0 < ν) {ρ : ℝ} (h
       rw [add_sub_cancel_left, sub_self, max_eq_left hh.le, hhdef, mul_div_assoc',
         div_le_iff₀ (by positivity)]
       nlinarith
-  obtain ⟨u, hu0, hu, hball⟩ := Library.ODE.exists_forall_hasDerivWithinAt_Icc_mem_closedBall hPL (x := x)
+  obtain ⟨u, hu0, hu, hball⟩ := hPL.exists_forall_hasDerivWithinAt_Icc_mem_closedBall (x := x)
     (mem_closedBall_zero_iff.2 hx)
   exact ⟨u, ⟨by linarith, hu0, rfl, hu⟩, fun t =>
     (mem_closedBall_zero_iff.1 (hball t) : ‖u t‖ ≤ 2 * ρ)⟩

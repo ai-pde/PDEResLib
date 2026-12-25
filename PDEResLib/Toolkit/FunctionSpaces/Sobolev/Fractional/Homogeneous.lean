@@ -45,6 +45,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 theorem MemWsp.memWkp (h : MemWsp μ Ω p s f) : MemWkp μ Ω p ⌊s⌋₊ f :=
   h.1
 
+/-- For noninteger `s = k + σ`, `f ∈ W^{s,p}(Ω)` has `[D^k f]_{W^{σ,p}(Ω)} < ∞`. -/
+theorem MemWsp.fracDiffENorm_lt_top (h : MemWsp μ Ω p s f) (hs : Int.fract s ≠ 0) :
+    fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ f) < ⊤ :=
+  h.2 hs
+
 /-- `W^{s,p}(Ω) ⊆ Lᵖ(Ω)`. -/
 theorem MemWsp.memLp (h : MemWsp μ Ω p s f) : MemLp f p (μ.restrict Ω) :=
   h.1.memLp
@@ -68,11 +73,21 @@ theorem MemWsp.congr_ae (h : MemWsp μ Ω p s f) (hfg : f =ᵐ[μ.restrict Ω] g
     rw [← fracDiffENorm_congr_ae (weakIteratedFDeriv_congr_ae hfg)]
     exact h.2 hs⟩
 
+/-- `MemWsp` only depends on the a.e. class of `f` on `Ω`. -/
+theorem memWsp_congr_ae (hfg : f =ᵐ[μ.restrict Ω] g) : MemWsp μ Ω p s f ↔ MemWsp μ Ω p s g :=
+  ⟨fun h => h.congr_ae hfg, fun h => h.congr_ae hfg.symm⟩
+
 /-- `0 ∈ W^{s,p}(Ω)`. -/
 theorem memWsp_zero : MemWsp μ Ω p s (0 : E → F) :=
   ⟨memWkp_zero, fun _ => by
     rw [fracDiffENorm_congr_ae (HasWeakFTaylorSeriesUpTo.zero.weakIteratedFDeriv_ae_eq le_rfl)]
     simp⟩
+
+/-- `W^{s,p}(Ω)` is closed under negation. -/
+theorem MemWsp.neg (h : MemWsp μ Ω p s f) : MemWsp μ Ω p s (-f) :=
+  ⟨h.1.neg, fun hs => by
+    rw [fracDiffENorm_congr_ae (h.1.weakIteratedFDeriv_neg le_rfl), fracDiffENorm_neg]
+    exact h.2 hs⟩
 
 /-- `W^{s,p}(Ω)` is closed under multiplication by scalars of any normed field `𝕜` acting on `F`
 (commuting with the real scalars), e.g. `𝕜 = ℂ` for complex-valued `f`. -/
@@ -90,6 +105,10 @@ theorem MemWsp.add (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp 
       fracDiffQuot_add]
     exact ((memLp_fracDiffQuot (hf.1.memLp_weakIteratedFDeriv le_rfl).1 (hf.2 hs)).add
       (memLp_fracDiffQuot (hg.1.memLp_weakIteratedFDeriv le_rfl).1 (hg.2 hs))).2⟩
+
+/-- `W^{s,p}(Ω)` is closed under subtraction (every `p`). -/
+theorem MemWsp.sub (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp μ Ω p s (f - g) := by
+  simpa only [sub_eq_add_neg] using hf.add hg.neg
 
 end MemWsp
 
@@ -141,6 +160,13 @@ theorem homogeneousWspENorm_of_not (h : ¬∃ D, HasWeakFTaylorSeriesUpTo μ Ω 
   by_cases hs : Int.fract s = 0
   · rw [homogeneousWspENorm_of_fract_eq_zero hs, homogeneousWkpENorm_of_not h]
   · rw [homogeneousWspENorm, if_neg hs, if_neg h]
+
+omit [BorelSpace E] in
+/-- A function with finite seminorm has weak differentials up to order `⌊s⌋₊`. -/
+theorem exists_hasWeakFTaylorSeriesUpTo_of_homogeneousWspENorm_ne_top
+    (h : homogeneousWspENorm μ Ω p s f ≠ ⊤) : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D := by
+  by_contra h'
+  exact h (homogeneousWspENorm_of_not h')
 
 /-- **The seminorm through any family of weak differentials** (noninteger `s`):
 `homogeneousWspENorm μ Ω p s f = [D k]_{W^{σ,p}(Ω)}`, `k = ⌊s⌋₊`, `σ = Int.fract s`. -/
@@ -198,6 +224,46 @@ theorem homogeneousWspENorm_neg (f : E → F) :
   rw [show -f = (-1 : ℝ) • f by simp, homogeneousWspENorm_const_smul]
   simp
 
+/-- The seminorm only depends on the a.e. class of `f` on `Ω`. -/
+theorem homogeneousWspENorm_congr_ae (hfg : f =ᵐ[μ.restrict Ω] g) :
+    homogeneousWspENorm μ Ω p s f = homogeneousWspENorm μ Ω p s g := by
+  by_cases hs : Int.fract s = 0
+  · simp only [homogeneousWspENorm_of_fract_eq_zero hs]
+    exact homogeneousWkpENorm_congr_ae hfg
+  by_cases h : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D
+  · obtain ⟨D, hD⟩ := h
+    rw [homogeneousWspENorm_of_fract_ne_zero hs ⟨D, hD⟩,
+      homogeneousWspENorm_of_fract_ne_zero hs ⟨_, hD.congr_ae hfg⟩]
+    exact fracDiffENorm_congr_ae ((weakIteratedFDeriv_congr_ae (j := ⌊s⌋₊) hfg).mono
+      fun x hx => by simp only [hx])
+  · rw [homogeneousWspENorm_of_not h,
+      homogeneousWspENorm_of_not fun ⟨_, hD⟩ => h ⟨_, hD.congr_ae hfg.symm⟩]
+
+/-- **Restriction**: `homogeneousWspENorm μ Ω' p s f ≤ homogeneousWspENorm μ Ω p s f` for
+`Ω' ⊆ Ω`. -/
+theorem homogeneousWspENorm_mono_set [SFinite μ] (hΩ : Ω' ≤ Ω) (f : E → F) :
+    homogeneousWspENorm μ Ω' p s f ≤ homogeneousWspENorm μ Ω p s f := by
+  by_cases hs : Int.fract s = 0
+  · simp only [homogeneousWspENorm_of_fract_eq_zero hs]
+    exact homogeneousWkpENorm_mono_set hΩ f
+  by_cases h : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D
+  · obtain ⟨D, hD⟩ := h
+    rw [(hD.mono_set hΩ).homogeneousWspENorm_eq hs, hD.homogeneousWspENorm_eq hs]
+    exact fracDiffENorm_mono_set (SetLike.coe_subset_coe.2 hΩ) _
+  · rw [homogeneousWspENorm_of_not h]
+    exact le_top
+
+omit [BorelSpace E] in
+/-- The top term of a family of weak differentials of an a.e. strongly measurable function is a.e.
+strongly measurable (for `k = 0` it is `f` itself). -/
+private theorem HasWeakFTaylorSeriesUpTo.aestronglyMeasurable_top_of {k : ℕ}
+    (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
+    AEStronglyMeasurable (D k) (μ.restrict Ω) := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · rw [h.zero_eq]
+    exact (continuousMultilinearCurryFin0 ℝ E F).symm.continuous.comp_aestronglyMeasurable hf
+  · exact h.aestronglyMeasurable_top hk
+
 /-- The triangle inequality, given the measurability of the top differentials. -/
 private theorem homogeneousWspENorm_add_le_aux (hp : 1 ≤ p) (hs : Int.fract s ≠ 0)
     (h₁ : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D₁) (h₂ : HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ g D₂)
@@ -233,6 +299,33 @@ theorem homogeneousWspENorm_add_le (hs : 1 ≤ s) (hp : 1 ≤ p) (f g : E → F)
       exact le_top
   · rw [homogeneousWspENorm_of_not hf, top_add]
     exact le_top
+
+/-- **Triangle inequality**, all `s`, `1 ≤ p`, for a.e. strongly measurable `f, g`. -/
+theorem homogeneousWspENorm_add_le_of_aestronglyMeasurable (hp : 1 ≤ p)
+    (hf : AEStronglyMeasurable f (μ.restrict Ω)) (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+    homogeneousWspENorm μ Ω p s (f + g) ≤
+      homogeneousWspENorm μ Ω p s f + homogeneousWspENorm μ Ω p s g := by
+  by_cases hσ : Int.fract s = 0
+  · simp only [homogeneousWspENorm_of_fract_eq_zero hσ]
+    exact homogeneousWkpENorm_add_le_of_aestronglyMeasurable hp hf hg
+  by_cases hf' : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ f D
+  · by_cases hg' : ∃ D, HasWeakFTaylorSeriesUpTo μ Ω ⌊s⌋₊ g D
+    · obtain ⟨D₁, h₁⟩ := hf'
+      obtain ⟨D₂, h₂⟩ := hg'
+      exact homogeneousWspENorm_add_le_aux hp hσ h₁ h₂ (h₁.aestronglyMeasurable_top_of hf)
+        (h₂.aestronglyMeasurable_top_of hg)
+    · rw [homogeneousWspENorm_of_not hg', add_top]
+      exact le_top
+  · rw [homogeneousWspENorm_of_not hf', top_add]
+    exact le_top
+
+/-- `homogeneousWspENorm (f - g) ≤ homogeneousWspENorm f + homogeneousWspENorm g`
+(`s ≥ 1`, `1 ≤ p`). -/
+theorem homogeneousWspENorm_sub_le (hs : 1 ≤ s) (hp : 1 ≤ p) (f g : E → F) :
+    homogeneousWspENorm μ Ω p s (f - g) ≤
+      homogeneousWspENorm μ Ω p s f + homogeneousWspENorm μ Ω p s g := by
+  rw [sub_eq_add_neg, ← homogeneousWspENorm_neg (μ := μ) (Ω := Ω) (p := p) (s := s) g]
+  exact homogeneousWspENorm_add_le hs hp f (-g)
 
 /-! #### Relation with `MemWsp` -/
 

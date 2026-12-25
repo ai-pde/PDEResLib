@@ -328,4 +328,98 @@ theorem setIntegral_sq_div_norm_sq_le_of_tsupport_subset (hn : 3 ≤ finrank ℝ
         dsimp only
         linarith
 
+/-- **Hardy's inequality for `C¹_c` functions**, in `L²` form:
+`‖u / ‖x‖‖_{L²} ≤ 2 / (n - 2) ‖Du‖_{L²}` for `u ∈ C¹_c(E)`, `n ≥ 3`. -/
+theorem eLpNorm_div_norm_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} (hu : ContDiff ℝ 1 u)
+    (huc : HasCompactSupport u) :
+    eLpNorm (fun x => u x / ‖x‖) 2 μ ≤
+      ENNReal.ofReal (2 / ((finrank ℝ E : ℝ) - 2)) * eLpNorm (fderiv ℝ u) 2 μ := by
+  obtain ⟨hint, hle⟩ := integral_sq_div_norm_sq_le (μ := μ) hn hu huc
+  have hc : 0 < (finrank ℝ E : ℝ) - 2 := by
+    have : (3 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
+    linarith
+  have hm : AEStronglyMeasurable (fun x => u x / ‖x‖) μ :=
+    (hu.continuous.measurable.div continuous_norm.measurable).aestronglyMeasurable
+  have h1 : MemLp (fun x => u x / ‖x‖) 2 μ :=
+    (memLp_two_iff_integrable_sq hm).2 (hint.congr (Eventually.of_forall fun x => by
+      simp [div_pow]))
+  have h2 : MemLp (fderiv ℝ u) 2 μ :=
+    (hu.continuous_fderiv one_ne_zero).memLp_of_hasCompactSupport (huc.fderiv ℝ)
+  rw [← ENNReal.ofReal_toReal h1.eLpNorm_ne_top, ← ENNReal.ofReal_toReal h2.eLpNorm_ne_top,
+    toReal_eLpNorm_two_eq_sqrt_integral_norm_sq h1,
+    toReal_eLpNorm_two_eq_sqrt_integral_norm_sq h2, ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  rw [← Real.sqrt_sq (by positivity : 0 ≤ 2 / ((finrank ℝ E : ℝ) - 2)), ← Real.sqrt_mul
+    (by positivity)]
+  refine Real.sqrt_le_sqrt ?_
+  convert hle using 2
+  simp [div_pow]
+
+/-- **Hardy's inequality on `H¹(E)`** (Evans §5.8.4, Theorem 7), `L²` form: for
+`u ∈ W^{1,2}(E)`, `n = dim E ≥ 3`, `u / ‖x‖ ∈ L²(E)` and
+`‖u / ‖x‖‖_{L²} ≤ 2 / (n - 2) ‖Du‖_{L²}`, `Du = weakFDeriv μ ⊤ u`. -/
+theorem MemWkp.eLpNorm_div_norm_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} (hu : MemWkp μ ⊤ 2 1 u) :
+    MemLp (fun x => u x / ‖x‖) 2 μ ∧ eLpNorm (fun x => u x / ‖x‖) 2 μ ≤
+      ENNReal.ofReal (2 / ((finrank ℝ E : ℝ) - 2)) * eLpNorm (weakFDeriv μ ⊤ u) 2 μ := by
+  obtain ⟨ψ, hψc, hψs, hψf, hψD⟩ := hu.exists_contDiff_tendsto one_le_two ENNReal.ofNat_ne_top
+  set c := ENNReal.ofReal (2 / ((finrank ℝ E : ℝ) - 2))
+  set Du := weakFDeriv μ ⊤ u
+  have huL : MemLp u 2 μ := by simpa using hu.memLp
+  have hDu : MemLp Du 2 μ := by simpa using hu.memLp_weakFDeriv le_rfl
+  have hm : AEStronglyMeasurable (fun x => u x / ‖x‖) μ :=
+    (huL.1.aemeasurable.div continuous_norm.measurable.aemeasurable).aestronglyMeasurable
+  -- a subsequence converging a.e.
+  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero
+    (fun k => (hψc k).continuous.aestronglyMeasurable) huL.1 hψf).exists_seq_tendsto_ae
+  have hlim : ∀ᵐ x ∂μ, Tendsto (fun i => ψ (ns i) x / ‖x‖) atTop (𝓝 (u x / ‖x‖)) :=
+    hae.mono fun x hx => hx.div_const _
+  have hfatou := Lp.eLpNorm_lim_le_liminf_eLpNorm (p := 2) (fun i =>
+    ((hψc (ns i)).continuous.measurable.div continuous_norm.measurable).aestronglyMeasurable)
+    _ hlim
+  -- the bound along the subsequence
+  have hbound : ∀ i, eLpNorm (fun x => ψ (ns i) x / ‖x‖) 2 μ ≤
+      c * (eLpNorm (fun x => fderiv ℝ (ψ (ns i)) x - Du x) 2 μ + eLpNorm Du 2 μ) := by
+    intro i
+    refine (PDEResLib.eLpNorm_div_norm_le hn (hψc (ns i)) (hψs (ns i))).trans ?_
+    gcongr
+    exact eLpNorm_le_add_of_norm_le
+      (((hψc (ns i)).continuous_fderiv one_ne_zero).aestronglyMeasurable.sub hDu.1) hDu.1
+      one_le_two fun x => norm_le_norm_sub_add _ _
+  have hconv : Tendsto (fun i => c * (eLpNorm (fun x => fderiv ℝ (ψ (ns i)) x - Du x) 2 μ +
+      eLpNorm Du 2 μ)) atTop (𝓝 (c * eLpNorm Du 2 μ)) := by
+    have h := (hψD.comp hns.tendsto_atTop).add_const (eLpNorm Du 2 μ)
+    rw [zero_add] at h
+    exact ENNReal.Tendsto.const_mul h (Or.inr ENNReal.ofReal_ne_top)
+  have hle : eLpNorm (fun x => u x / ‖x‖) 2 μ ≤ c * eLpNorm Du 2 μ := by
+    refine hfatou.trans ?_
+    rw [← hconv.liminf_eq]
+    exact liminf_le_liminf (Eventually.of_forall hbound)
+  exact ⟨⟨hm, hle.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hDu.2)⟩, hle⟩
+
+/-- **Hardy's inequality on `H¹(E)`** (Evans §5.8.4, Theorem 7): for `u ∈ W^{1,2}(E)`,
+`n = dim E ≥ 3`, `u / ‖x‖ ∈ L²(E)` and `∫ u² / ‖x‖² ≤ (2 / (n - 2))² ∫ ‖Du‖²` (the sharp
+constant). -/
+theorem MemWkp.integral_sq_div_norm_sq_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ}
+    (hu : MemWkp μ ⊤ 2 1 u) :
+    MemLp (fun x => u x / ‖x‖) 2 μ ∧ ∫ x, u x ^ 2 / ‖x‖ ^ 2 ∂μ ≤
+      (2 / ((finrank ℝ E : ℝ) - 2)) ^ 2 * ∫ x, ‖weakFDeriv μ ⊤ u x‖ ^ 2 ∂μ := by
+  obtain ⟨h1, hle⟩ := hu.eLpNorm_div_norm_le hn
+  refine ⟨h1, ?_⟩
+  have hDu : MemLp (weakFDeriv μ ⊤ u) 2 μ := by simpa using hu.memLp_weakFDeriv le_rfl
+  have hc : 0 < (finrank ℝ E : ℝ) - 2 := by
+    have : (3 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
+    linarith
+  rw [← ENNReal.ofReal_toReal h1.eLpNorm_ne_top, ← ENNReal.ofReal_toReal hDu.eLpNorm_ne_top,
+    toReal_eLpNorm_two_eq_sqrt_integral_norm_sq h1,
+    toReal_eLpNorm_two_eq_sqrt_integral_norm_sq hDu, ← ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hle
+  have hA : 0 ≤ ∫ x, ‖u x / ‖x‖‖ ^ 2 ∂μ := integral_nonneg fun x => sq_nonneg _
+  have := pow_le_pow_left₀ (Real.sqrt_nonneg _) hle 2
+  rw [Real.sq_sqrt hA, mul_pow, Real.sq_sqrt (integral_nonneg fun x => sq_nonneg _)] at this
+  have e : (fun x => u x ^ 2 / ‖x‖ ^ 2) = fun x => ‖u x / ‖x‖‖ ^ 2 := by
+    funext x
+    simp [div_pow]
+  rw [e]
+  exact this
+
 end PDEResLib

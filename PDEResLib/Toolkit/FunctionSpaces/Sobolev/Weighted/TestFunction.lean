@@ -170,7 +170,6 @@ def testFunctionToWeightedWkpSpace : 𝓓(Ω, F) →ₗ[𝕜] WeightedWkpSpace �
   map_add' := ofTestFunction_add
   map_smul' := ofTestFunction_smul
 
-/-- `testFunctionToWeightedWkpSpace 𝕜 μ w p k F φ` equals `ofTestFunction φ`. -/
 @[simp]
 theorem testFunctionToWeightedWkpSpace_apply (φ : 𝓓(Ω, F)) :
     testFunctionToWeightedWkpSpace 𝕜 μ w p k F φ = ofTestFunction φ :=
@@ -209,6 +208,19 @@ theorem tendsto_iff_eLpNorm {w : ContinuousWeight Ω} {ι : Type*} {l : Filter �
 
 variable [μ.IsAddHaarMeasure]
 
+omit [Fact (1 ≤ p)] in
+/-- The weak differentials of `ofTestFunction φ`, as elements of `Lᵖ(w μ)`, are the classical
+differentials of `φ`. -/
+theorem coeFn_derivLp_ofTestFunction {w : ContinuousWeight Ω} (φ : 𝓓(Ω, F)) {j : ℕ}
+    (hj : j ≤ k) :
+    (derivLp j hj (ofTestFunction φ : WeightedWkpSpace μ w p k F) :
+      E → FrobeniusMultilinear E F j) =ᵐ[w.measure μ]
+        fun x => FrobeniusMultilinear.toFrobenius (iteratedFDeriv ℝ j φ x) := by
+  filter_upwards [coeFn_derivLp j hj (ofTestFunction φ : WeightedWkpSpace μ w p k F),
+    (w.ae_measure_iff μ).2 (weakIteratedFDeriv_ofTestFunction_ae_eq (μ := μ) (w := w) (p := p)
+      (k := k) φ j)] with x h1 h2
+  rw [h1, h2]
+
 /-- The inclusion `W^{k',p}_w → W^{k,p}_w` (`𝕜`-linear) maps test functions to themselves. -/
 @[simp]
 theorem inclusion_ofTestFunction {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 F]
@@ -234,6 +246,15 @@ theorem denseRange_ofTestFunction (hp : p ≠ ⊤) :
   filter_upwards [(w.ae_measure_iff μ).2 (weakIteratedFDeriv_ofTestFunction_ae_eq (μ := μ)
     (w := w) (p := p) (k := k) (φ n) j)] with x hx
   rw [hx]
+
+/-- **Test functions are dense in `W^{k,p}(E, w; F)`**, bundled form: for every continuous weight
+and `1 ≤ p < ∞`, the elements represented by test functions are dense. -/
+theorem dense_setOf_testFunction (hp : p ≠ ⊤) :
+    Dense {u : WeightedWkpSpace μ w p k F | ∃ φ : 𝓓((⊤ : Opens E), F),
+      (u : E → F) =ᵐ[w.measure μ] φ} :=
+  (denseRange_ofTestFunction hp).mono <| by
+    rintro _ ⟨φ, rfl⟩
+    exact ⟨φ, coeFn_ofTestFunction φ⟩
 
 section Extension
 
@@ -280,6 +301,16 @@ theorem norm_extendOfTestFunction_apply_le (hp : p ≠ ⊤) {T : 𝓓((⊤ : Ope
     hp
   exact LinearMap.norm_extendOfNorm_apply_le (f := T) hd M hT u
 
+/-- **Uniqueness of the extension**: a continuous linear map agreeing with `T` on test functions
+is the extension of `T`. -/
+theorem extendOfTestFunction_eq (hp : p ≠ ⊤) {T : 𝓓((⊤ : Opens E), F) →ₗ[𝕜] G} {M : ℝ}
+    (hT : ∀ φ, ‖T φ‖ ≤ M * ‖(ofTestFunction φ : WeightedWkpSpace μ w p k F)‖)
+    (g : WeightedWkpSpace μ w p k F →L[𝕜] G) (hg : ∀ φ, g (ofTestFunction φ) = T φ) :
+    extendOfTestFunction 𝕜 T = g := by
+  have hd := denseRange_testFunctionToWeightedWkpSpace (𝕜 := 𝕜) (μ := μ) (w := w) (k := k) (F := F)
+    hp
+  exact LinearMap.extendOfNorm_unique (f := T) hd M hT g (LinearMap.ext hg)
+
 end Extension
 
 end Normed
@@ -319,6 +350,19 @@ section Euclidean
 variable {n : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin n))} [μ.IsAddHaarMeasure]
   {Ω : Opens (EuclideanSpace ℝ (Fin n))} {w : ContinuousWeight Ω} {k : ℕ}
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
+
+/-- **The norm of a test function in coordinates on `ℝⁿ`**:
+`‖φ‖²_{H^k_w} = Σ_{j ≤ k} Σ_{i : Fin j → Fin n} ∫_Ω w ‖∂_{i 0} ⋯ ∂_{i (j-1)} φ‖²`, the classical
+partial derivatives being taken along ordered tuples `i` of coordinate directions. -/
+theorem norm_sq_ofTestFunction_euclidean (φ : 𝓓(Ω, F)) :
+    ‖(ofTestFunction φ : WeightedWkpSpace μ w 2 k F)‖ ^ 2 =
+      ∑ j : Fin (k + 1), ∑ i : Fin j → Fin n, ∫ x in Ω, w x *
+        ‖iteratedFDeriv ℝ j φ x (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 ∂μ := by
+  rw [norm_sq_eq_sum_euclidean]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => integral_congr_ae ?_
+  filter_upwards [weakIteratedFDeriv_ofTestFunction_ae_eq (μ := μ) (w := w) (p := 2) (k := k) φ j]
+    with x hx
+  rw [hx]
 
 end Euclidean
 

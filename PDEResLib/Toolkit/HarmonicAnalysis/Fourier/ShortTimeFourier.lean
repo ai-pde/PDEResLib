@@ -56,7 +56,6 @@ def windowMul (w : 𝓢(E, ℂ)) (x : E) (f : 𝓢(E, F)) : 𝓢(E, F) :=
   SchwartzMap.smulLeftCLM F (⇑(SchwartzMap.compSubConstCLM ℂ x w)) f
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- `windowMul w x f y` equals `w (y - x) • f y`. -/
 @[simp]
 theorem windowMul_apply (w : 𝓢(E, ℂ)) (x : E) (f : 𝓢(E, F)) (y : E) :
     windowMul w x f y = w (y - x) • f y := by
@@ -68,7 +67,6 @@ window `w ∈ 𝓢(E, ℂ)`, a function on the phase space `E × E`. -/
 def shortTimeFourier (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (z : E × E) : F :=
   𝓕 (windowMul w z.1 f) z.2
 
-/-- `shortTimeFourier w f (x, ξ)` is the integral `∫ y, 𝐞 (-⟪y, ξ⟫) • (w (y - x) • f y)`. -/
 theorem shortTimeFourier_apply (w : 𝓢(E, ℂ)) (f : 𝓢(E, F)) (x ξ : E) :
     shortTimeFourier w f (x, ξ) = ∫ y, 𝐞 (-⟪y, ξ⟫) • (w (y - x) • f y) := by
   simp only [shortTimeFourier, SchwartzMap.fourier_coe, Real.fourier_eq, windowMul_apply]
@@ -108,6 +106,28 @@ theorem lintegral_enorm_sq_shortTimeFourier (w : 𝓢(E, ℂ)) (f : 𝓢(E, H)) 
   rw [lintegral_enorm_sq_fourier_schwartz]
   congr 1 with y
   rw [windowMul_apply, enorm_smul, mul_pow]
+
+/-- Plancherel for the short-time Fourier transform on the whole phase space. -/
+theorem lintegral_enorm_sq_shortTimeFourier_prod (w : 𝓢(E, ℂ)) (f : 𝓢(E, H)) :
+    (∫⁻ z : E × E, ‖shortTimeFourier w f z‖ₑ ^ 2 ∂volume.prod volume) =
+      (∫⁻ x, ‖w x‖ₑ ^ 2) * ∫⁻ y, ‖f y‖ₑ ^ 2 := by
+  have hc := (continuous_shortTimeFourier w f).enorm.measurable.pow_const 2
+  rw [lintegral_prod _ hc.aemeasurable]
+  simp_rw [lintegral_enorm_sq_shortTimeFourier]
+  have hm : Measurable (fun z : E × E => ‖w (z.2 - z.1)‖ₑ ^ 2 * ‖f z.2‖ₑ ^ 2) :=
+    ((w.continuous.enorm.measurable.comp (measurable_snd.sub measurable_fst)).pow_const 2).mul
+      ((f.continuous.enorm.measurable.comp measurable_snd).pow_const 2)
+  rw [lintegral_lintegral_swap hm.aemeasurable]
+  have he (y : E) : (∫⁻ x, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2) =
+      (∫⁻ x, ‖w x‖ₑ ^ 2) * ‖f y‖ₑ ^ 2 := by
+    have hw : Measurable (fun x => ‖w (y - x)‖ₑ ^ 2) :=
+      (w.continuous.enorm.measurable.comp (measurable_const.sub measurable_id)).pow_const 2
+    rw [lintegral_mul_const _ hw]
+    exact congrArg (fun a => a * ‖f y‖ₑ ^ 2)
+      (lintegral_sub_left_eq_self (μ := volume) (fun u => ‖w u‖ₑ ^ 2) y)
+  change (∫⁻ y, ∫⁻ x, ‖w (y - x)‖ₑ ^ 2 * ‖f y‖ₑ ^ 2) = _
+  simp_rw [he]
+  rw [lintegral_const_mul _ (f.continuous.enorm.measurable.pow_const 2)]
 
 end Plancherel
 

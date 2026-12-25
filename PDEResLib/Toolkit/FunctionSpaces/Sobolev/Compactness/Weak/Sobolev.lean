@@ -79,8 +79,6 @@ private def setIntegralSmulCLM {G : Type*} [NormedAddCommGroup G] [NormedSpace �
     cont := continuous_iff_continuousAt.2 fun g₀ =>
       tendsto_setIntegral_smul_of_tendsto_Lp hψ hψc (h := fun g => g) tendsto_id }
 
-/-- If `ψ` is continuous and `ψ` has compact support, then `setIntegralSmulCLM (μ := μ) hψ hψc g`
-is the integral `∫ x in Ω, ψ x • g x ∂μ`. -/
 private theorem setIntegralSmulCLM_apply {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {ψ : E → ℝ} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ) (g : Lp G p (μ.restrict Ω)) :
     setIntegralSmulCLM (μ := μ) hψ hψc g = ∫ x in Ω, ψ x • g x ∂μ := rfl
@@ -136,6 +134,18 @@ private theorem weakTendsto_of_isometry_piLp (T : X →ₗ[ℝ] PiLp p β) (hT :
     (C := 1) (fun x => by rw [one_mul, LinearMap.mkContinuous_apply, hT])
     (weakTendsto_piLp_iff.2 h)
 
+/-- Weak sequential compactness of bounded sets passes from the factors of a finite `ℓᵖ` product
+to a space embedded in it by a linear isometry with closed range. -/
+private theorem exists_subseq_weakTendsto_of_isometry_piLp (T : X →ₗ[ℝ] PiLp p β)
+    (hT : ∀ x, ‖x‖ = ‖T x‖) (hcl : IsClosed (Set.range T))
+    (h : ∀ i (y : ℕ → β i) (M : ℝ), (∀ n, ‖y n‖ ≤ M) →
+      ∃ (φ : ℕ → ℕ) (b : β i), StrictMono φ ∧ WeakTendsto (fun n => y (φ n)) b)
+    (x : ℕ → X) {M : ℝ} (hM : ∀ n, ‖x n‖ ≤ M) :
+    ∃ (φ : ℕ → ℕ) (a : X), StrictMono φ ∧ WeakTendsto (fun n => x (φ n)) a :=
+  exists_subseq_weakTendsto_of_isClosed_range (T.mkContinuous 1 fun x => by rw [one_mul, hT])
+    (C := 1) (fun x => by rw [one_mul, LinearMap.mkContinuous_apply, hT]) hcl
+    (fun y _ hy => exists_subseq_weakTendsto_piLp h y hy) x hM
+
 end Generic
 
 /-! ### Weak convergence in `W^{k,p}` -/
@@ -156,9 +166,115 @@ theorem weakTendsto_iff_derivLp {u : ℕ → WkpSpace μ Ω p k F} {v : WkpSpace
   simp only [toPiLp_apply]
   exact h j (Nat.lt_succ_iff.1 j.2)
 
+omit [Fact (1 ≤ p)] in
+/-- `D^0 u` is `u`, through the identification `F ≃ FrobeniusMultilinear E F 0`. -/
+private theorem derivLp_zero_eq (u : WkpSpace μ Ω p k F) :
+    u.derivLp 0 (Nat.zero_le k) =
+      (((FrobeniusMultilinear.continuousLinearEquiv E F 0).symm :
+          (E [×0]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F 0).comp
+        ((continuousMultilinearCurryFin0 ℝ E F).symm.toContinuousLinearEquiv :
+          F →L[ℝ] E [×0]→L[ℝ] F)).compLp u.toLp := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_derivLp 0 (Nat.zero_le k) u, ContinuousLinearMap.coeFn_compLp
+    (((FrobeniusMultilinear.continuousLinearEquiv E F 0).symm :
+          (E [×0]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F 0).comp
+        ((continuousMultilinearCurryFin0 ℝ E F).symm.toContinuousLinearEquiv :
+          F →L[ℝ] E [×0]→L[ℝ] F)) u.toLp] with x h1 h2
+  rw [h1, h2, weakIteratedFDeriv_zero_apply]
+  rfl
+
 variable [IsLocallyFiniteMeasure μ]
 
+/-- **Weak limits of the differentials are the differentials of a weak limit**: if `uₙ ∈ W^{k,p}`
+and `D^j uₙ ⇀ G j` weakly in `Lᵖ(Ω)` for every `j ≤ k` (`1 ≤ p ≤ ∞`), then there is
+`u ∈ W^{k,p}(Ω; F)` with `D^j u = G j` for `j ≤ k`, and `uₙ ⇀ u` weakly in `W^{k,p}`. -/
+theorem exists_derivLp_eq_of_weakTendsto {u : ℕ → WkpSpace μ Ω p k F}
+    {G : ∀ j : ℕ, Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)}
+    (hG : ∀ j (hj : j ≤ k), WeakTendsto (fun n => (u n).derivLp j hj) (G j)) :
+    ∃ v : WkpSpace μ Ω p k F, (∀ j (hj : j ≤ k), v.derivLp j hj = G j) ∧ WeakTendsto u v := by
+  set G' : PiLp p (fun j : Fin (k + 1) => Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)) :=
+    WithLp.toLp p fun j => G j
+  have hconv : WeakTendsto (fun n => toPiLp μ Ω p k F (u n)) G' :=
+    weakTendsto_piLp_iff.2 fun j => hG j (Nat.lt_succ_iff.1 j.2)
+  have hmem : G' ∈ Set.range (toPiLp μ Ω p k F) :=
+    mem_of_weakTendsto_of_isClosed_of_convex isClosed_range_toPiLp
+      (LinearMap.range (toPiLp μ Ω p k F)).convex (fun n => Set.mem_range_self _) hconv
+  obtain ⟨v, hv⟩ := hmem
+  have hvG : ∀ j (hj : j ≤ k), v.derivLp j hj = G j := fun j hj => by
+    have := congrArg (fun H => H ⟨j, Nat.lt_succ_of_le hj⟩) hv
+    simpa [G'] using this
+  refine ⟨v, hvG, weakTendsto_iff_derivLp.2 fun j hj => ?_⟩
+  rw [hvG j hj]
+  exact hG j hj
+
+/-- **Weak limits in `Lᵖ` of `W^{k,p}` functions with weakly convergent differentials**: if
+`uₙ ∈ W^{k,p}(Ω; F)`, `uₙ ⇀ f` weakly in `Lᵖ(Ω; F)` and `D^j uₙ ⇀ G j` weakly in `Lᵖ(Ω)` for
+`1 ≤ j ≤ k` (`1 ≤ p ≤ ∞`), then `f` is the class of some `u ∈ W^{k,p}` with `D^j u = G j` for
+`1 ≤ j ≤ k`, and `uₙ ⇀ u` weakly in `W^{k,p}`. -/
+theorem exists_toLp_eq_of_weakTendsto {u : ℕ → WkpSpace μ Ω p k F} {f : Lp F p (μ.restrict Ω)}
+    {G : ∀ j : ℕ, Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω)}
+    (h0 : WeakTendsto (fun n => (u n).toLp) f)
+    (hG : ∀ j (hj : j ≤ k), 0 < j → WeakTendsto (fun n => (u n).derivLp j hj) (G j)) :
+    ∃ v : WkpSpace μ Ω p k F, v.toLp = f ∧ (∀ j (hj : j ≤ k), 0 < j → v.derivLp j hj = G j) ∧
+      WeakTendsto u v := by
+  set Φ : F →L[ℝ] FrobeniusMultilinear E F 0 :=
+    ((FrobeniusMultilinear.continuousLinearEquiv E F 0).symm :
+          (E [×0]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F 0).comp
+        ((continuousMultilinearCurryFin0 ℝ E F).symm.toContinuousLinearEquiv :
+          F →L[ℝ] E [×0]→L[ℝ] F)
+  let G' : ∀ j : ℕ, Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω) := fun j =>
+    match j with
+    | 0 => Φ.compLp f
+    | j + 1 => G (j + 1)
+  have hG' : ∀ j (hj : j ≤ k), WeakTendsto (fun n => (u n).derivLp j hj) (G' j) := by
+    intro j hj
+    cases j with
+    | zero =>
+      have e : ∀ n, (u n).derivLp 0 hj = Φ.compLpL p (μ.restrict Ω) (u n).toLp :=
+        fun n => derivLp_zero_eq (u n)
+      simp only [e]
+      exact h0.map (Φ.compLpL p (μ.restrict Ω))
+    | succ j => exact hG (j + 1) hj (Nat.succ_pos j)
+  obtain ⟨v, hvG, hv⟩ := exists_derivLp_eq_of_weakTendsto hG'
+  refine ⟨v, weakTendsto_unique (hv.map (toLpCLM ℝ μ Ω p k F)) h0, fun j hj hj0 => ?_, hv⟩
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj0.ne'
+  exact hvG (j + 1) hj
+
 /-! ### Weak sequential compactness -/
+
+/-- **Weak sequential compactness of bounded sets of `W^{k,p}(Ω; F)`**, `1 < p < ∞`, `F`
+finite-dimensional, `Ω` any open set: every bounded sequence in `W^{k,p}(Ω; F)` has a weakly
+convergent subsequence. -/
+theorem exists_subseq_weakTendsto [FiniteDimensional ℝ F] (hp1 : 1 < p) (hpt : p ≠ ⊤)
+    (u : ℕ → WkpSpace μ Ω p k F) {M : ℝ} (hM : ∀ n, ‖u n‖ ≤ M) :
+    ∃ (φ : ℕ → ℕ) (v : WkpSpace μ Ω p k F), StrictMono φ ∧
+      WeakTendsto (fun n => u (φ n)) v := by
+  haveI : ∀ j, FiniteDimensional ℝ (FrobeniusMultilinear E F j) := fun j =>
+    LinearEquiv.finiteDimensional
+      ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm.toLinearEquiv)
+  exact exists_subseq_weakTendsto_of_isometry_piLp (toPiLp μ Ω p k F) norm_def
+    isClosed_range_toPiLp (fun j z _ hz => exists_subseq_weakTendsto_Lp hp1 hpt z hz) u hM
+
+/-- **Bounded sequences converging weakly in `Lᵖ` converge weakly in `W^{k,p}`**: let
+`1 < p < ∞` and `F` finite-dimensional. If `(uₙ)` is bounded in `W^{k,p}(Ω; F)` and `uₙ ⇀ f`
+weakly in `Lᵖ(Ω; F)` (e.g. `uₙ → f` in `Lᵖ`), then `f` is the class of some `u ∈ W^{k,p}(Ω; F)`
+and the whole sequence converges weakly to `u` in `W^{k,p}`. -/
+theorem exists_weakTendsto_of_weakTendsto_toLp [FiniteDimensional ℝ F] (hp1 : 1 < p)
+    (hpt : p ≠ ⊤) (u : ℕ → WkpSpace μ Ω p k F) {M : ℝ} (hM : ∀ n, ‖u n‖ ≤ M)
+    {f : Lp F p (μ.restrict Ω)} (h : WeakTendsto (fun n => (u n).toLp) f) :
+    ∃ v : WkpSpace μ Ω p k F, v.toLp = f ∧ WeakTendsto u v := by
+  -- every subsequence has a further subsequence converging weakly to an element over `f`
+  have key : ∀ ns : ℕ → ℕ, Tendsto ns atTop atTop → ∃ (ms : ℕ → ℕ) (v : WkpSpace μ Ω p k F),
+      v.toLp = f ∧ WeakTendsto (fun n => u (ns (ms n))) v := by
+    intro ns hns
+    obtain ⟨ms, v, hms, hv⟩ := exists_subseq_weakTendsto hp1 hpt (fun n => u (ns n)) fun n => hM _
+    refine ⟨ms, v, weakTendsto_unique (hv.map (toLpCLM ℝ μ Ω p k F)) ?_, hv⟩
+    exact weakTendsto_comp_tendsto_atTop h (hns.comp hms.tendsto_atTop)
+  obtain ⟨-, v, hvf, -⟩ := key id tendsto_id
+  refine ⟨v, hvf, weakTendsto_of_forall_subseq fun ns hns => ?_⟩
+  obtain ⟨ms, v', hv'f, hv'⟩ := key ns hns
+  obtain rfl : v' = v := ext (hv'f.trans hvf.symm)
+  exact ⟨ms, hv'⟩
 
 end WkpSpace
 

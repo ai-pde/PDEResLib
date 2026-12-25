@@ -381,6 +381,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Opens E} {p : ℝ≥0∞} [Fact (1 ≤ p)] {k : ℕ}
 
+/-- **The translation estimate in `W^{k,p}(Ω; F)`**, `k ≥ 1`, `1 ≤ p < ∞`: if the segment
+`[x, x + h]` lies in `Ω` for every `x ∈ A`, then
+`‖u (· + h) - u‖_{Lᵖ(A)} ≤ ‖h‖ ‖u‖_{W^{k,p}(Ω)}`. -/
+theorem WkpSpace.eLpNorm_sub_comp_add_le (hp : p ≠ ∞) (hk : 1 ≤ k) (u : WkpSpace μ Ω p k F)
+    {A : Set E} {h : E} (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω) :
+    eLpNorm (fun x => u (x + h) - u x) p (μ.restrict A) ≤ ‖h‖ₑ * ‖u‖ₑ := by
+  refine ((u.memWkp.of_le hk).eLpNorm_sub_comp_add_le Fact.out hp hA).trans ?_
+  gcongr
+  refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
+  rw [eLpNorm_weakFDeriv,
+    homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
+  exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+
 end Bundled
 
 /-! ### Translations of sets -/

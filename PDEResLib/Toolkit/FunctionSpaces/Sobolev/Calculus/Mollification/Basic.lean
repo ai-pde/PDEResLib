@@ -205,6 +205,30 @@ theorem MemWkp.tendsto_eLpNorm_restrict_iteratedFDeriv_normed_convolution_sub
   refine eLpNorm_congr_ae (ae_restrict_of_forall_mem hK.measurableSet fun x hx => ?_)
   simp only [Pi.sub_apply, h.iteratedFDeriv_normed_convolution (φ i) hj (hi hx)]
 
+/-- **Interior mollification of Sobolev functions**: for `f ∈ W^{n,p}(Ω)`, `1 ≤ p < ∞`, the
+mollification `φ.normed μ ⋆ f` is smooth on `Ω_ε` (`contDiffOn_normed_convolution`) and lies in
+`W^{n,p}(Ω_ε)`. -/
+theorem MemWkp.normed_convolution_shrinkOpens (h : MemWkp μ Ω p n f) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
+    (φ : ContDiffBump (0 : E)) :
+    MemWkp μ (shrinkOpens Ω φ.rOut) p n (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) := by
+  refine memWkp_of_contDiffOn ((contDiffOn_normed_convolution φ
+    (locallyIntegrableOn_of_memLp_restrict h.memLp hp)).of_le
+      (WithTop.coe_le_coe.2 le_top)) fun j hj => ?_
+  set D := weakIteratedFDeriv μ Ω j f
+  have hD : MemLp ((Ω : Set E).indicator D) p μ :=
+    (memLp_indicator_iff_restrict (ε := E [×j]→L[ℝ] F) Ω.isOpen.measurableSet).2
+      (h.memLp_weakIteratedFDeriv hj)
+  have hm : MemLp (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator D) p μ :=
+    ⟨(φ.hasCompactSupport_normed.continuous_convolution_left _ φ.continuous_normed
+      (hD.locallyIntegrable hp)).aestronglyMeasurable,
+      (eLpNorm_normed_convolution_le φ hp hD.1).trans_lt hD.2⟩
+  refine MemLp.ae_eq (ε := E [×j]→L[ℝ] F) ?_ (hm.restrict _)
+  refine (ae_restrict_of_forall_mem
+    (shrinkOpens Ω φ.rOut).isOpen.measurableSet fun x hx => ?_)
+  rw [h.iteratedFDeriv_normed_convolution φ hj hx]
+  exact convolution_eq_of_eqOn _ (support_normed_subset_closedBall φ)
+    fun y hy => indicator_of_mem (hx hy) D
+
 /-- For `f ∈ W^{n,p}(E)` and `j ≤ n`, `D^j (φ.normed μ ⋆ f) = φ.normed μ ⋆ D^j f` everywhere. -/
 theorem MemWkp.iteratedFDeriv_normed_convolution_top (h : MemWkp μ ⊤ p n f)
     (φ : ContDiffBump (0 : E)) (hj : j ≤ n) (x : E) :
@@ -237,6 +261,15 @@ theorem MemWkp.memLp_iteratedFDeriv_normed_convolution (h : MemWkp μ ⊤ p n f)
     (WithTop.coe_le_coe.2 le_top)).aestronglyMeasurable,
     (h.eLpNorm_iteratedFDeriv_normed_convolution_le hp hp' φ hj).trans_lt
       (h.memLp_weakIteratedFDeriv_top hj).2⟩
+
+/-- **Mollification in `W^{n,p}(E)`**: the mollification of `f ∈ W^{n,p}(E)`, `1 ≤ p < ∞`, is a
+smooth function in `W^{n,p}(E)`. -/
+theorem MemWkp.normed_convolution (h : MemWkp μ ⊤ p n f) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
+    (φ : ContDiffBump (0 : E)) :
+    MemWkp μ ⊤ p n (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) :=
+  memWkp_of_contDiffOn ((h.contDiff_normed_convolution hp φ).of_le
+    (WithTop.coe_le_coe.2 le_top)).contDiffOn
+    fun j hj => by simpa using h.memLp_iteratedFDeriv_normed_convolution hp hp' φ hj
 
 /-- **Convergence of mollified Sobolev functions on `E`**: for `f ∈ W^{n,p}(E)`, `1 ≤ p < ∞`, and
 `j ≤ n`, `D^j (φ i.normed μ ⋆ f) → D^j f` in `Lᵖ(E)` as the radii tend to `0`. -/

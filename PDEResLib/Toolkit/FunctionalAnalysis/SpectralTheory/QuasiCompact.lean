@@ -63,20 +63,16 @@ private theorem qc_factor {z : ℂ} (hz : z ∈ resolventSet ℂ V) :
   abel
 
 omit [CompleteSpace X] in
-/-- If `z ∈ resolventSet ℂ V`, then `algebraMap ℂ (X →L[ℂ] X) z - (V + C)` is a unit if and only
-if `1 - resolvent V z * C` is a unit. -/
 private theorem qc_isUnit_iff {z : ℂ} (hz : z ∈ resolventSet ℂ V) :
     IsUnit (algebraMap ℂ (X →L[ℂ] X) z - (V + C)) ↔ IsUnit (1 - resolvent V z * C) := by
   rw [qc_factor hz, ← hz.unit_spec]
   exact Units.isUnit_units_mul _ _
 
 omit [CompleteSpace X] in
-/-- If `C` is a compact operator, then `resolvent V z * C` is a compact operator. -/
 private theorem qc_compact (hC : IsCompactOperator C) (z : ℂ) :
     IsCompactOperator (resolvent V z * C) :=
   hC.clm_comp (resolvent V z)
 
-/-- If `0 ≤ r`, then `{z : ℂ | r < ‖z‖}` is preconnected. -/
 private theorem qc_isPreconnected {r : ℝ} (hr : 0 ≤ r) : IsPreconnected {z : ℂ | r < ‖z‖} := by
   have himg : (fun p : ℝ × ℝ => (p.1 : ℂ) * Complex.exp (p.2 * Complex.I)) ''
       (Set.Ioi r ×ˢ Set.univ) = {z : ℂ | r < ‖z‖} := by
@@ -92,8 +88,6 @@ private theorem qc_isPreconnected {r : ℝ} (hr : 0 ≤ r) : IsPreconnected {z :
   rw [← himg]
   exact (isPreconnected_Ioi.prod isPreconnected_univ).image _ (by fun_prop)
 
-/-- If `‖V‖ < r`, then `fun z => resolvent V z * C` is analytic on a neighborhood of `{z : ℂ | r <
-‖z‖}`. -/
 private theorem qc_analytic (hV : ‖V‖ < r) :
     AnalyticOnNhd ℂ (fun z => resolvent V z * C) {z : ℂ | r < ‖z‖} := by
   refine DifferentiableOn.analyticOnNhd (fun z hz => ?_)
@@ -144,8 +138,6 @@ private theorem qc_res_sub {z : ℂ} (hzU : z ∈ resolventSet ℂ (V + C))
 
 end Aux
 
-/-- If `‖V‖ < r < r'` and `C` is compact, the spectrum of `V + C` has only finitely many points of
-modulus at least `r'`. -/
 theorem finite_spectrum_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r) {r' : ℝ}
     (hrr' : r < r') : (_root_.spectrum ℂ (V + C) ∩ {z : ℂ | r' ≤ ‖z‖}).Finite := by
   set K := _root_.spectrum ℂ (V + C) ∩ {z : ℂ | r' ≤ ‖z‖} with hK
@@ -157,6 +149,37 @@ theorem finite_spectrum_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r
   have hzV : z ∈ resolventSet ℂ V := qc_mem_resolventSet (lt_trans hV (hKΩ hz))
   rw [← qc_isUnit_iff hzV]
   exact spectrum.mem_iff.mp hz.1
+
+theorem hasEigenvalue_add_compact (hC : IsCompactOperator C) (hV : ‖V‖ < r) {z : ℂ}
+    (hz : z ∈ _root_.spectrum ℂ (V + C)) (hrz : r < ‖z‖) :
+    Module.End.HasEigenvalue ((V + C : X →L[ℂ] X) : X →ₗ[ℂ] X) z := by
+  have hzV : z ∈ resolventSet ℂ V := qc_mem_resolventSet (lt_trans hV hrz)
+  have hnu : ¬ IsUnit (1 - resolvent V z * C) := by
+    rw [← qc_isUnit_iff hzV]; exact spectrum.mem_iff.mp hz
+  rcases (qc_compact (V := V) hC z).hasEigenvalue_or_mem_resolventSet
+    (one_ne_zero (α := ℂ)) with h | h
+  · obtain ⟨x, hx⟩ := h.exists_hasEigenvector
+    have hFx : (resolvent V z * C) x = x := by
+      have := hx.apply_eq_smul
+      simpa using this
+    have hx0 : (1 - resolvent V z * C) x = 0 := by
+      change x - (resolvent V z * C) x = 0
+      rw [hFx, sub_self]
+    have h0 : (algebraMap ℂ (X →L[ℂ] X) z - (V + C)) x = 0 := by
+      rw [qc_factor hzV]
+      change (algebraMap ℂ (X →L[ℂ] X) z - V) ((1 - resolvent V z * C) x) = 0
+      rw [hx0, map_zero]
+    have hUx : (V + C) x = z • x := by
+      have h1 : (algebraMap ℂ (X →L[ℂ] X) z - (V + C)) x = z • x - (V + C) x := by
+        rw [Algebra.algebraMap_eq_smul_one]; rfl
+      rw [h1, sub_eq_zero] at h0
+      exact h0.symm
+    exact Module.End.hasEigenvalue_of_hasEigenvector
+      ⟨Module.End.mem_eigenspace_iff.mpr hUx, hx.2⟩
+  · exfalso
+    apply hnu
+    have h' : IsUnit (algebraMap ℂ (X →L[ℂ] X) 1 - resolvent V z * C) := h
+    rwa [map_one] at h'
 
 /-- The Riesz projection onto the spectrum outside `|z| = ρ` has finite rank. -/
 theorem finiteDimensional_range_one_sub_rieszProj (hC : IsCompactOperator C) (hV : ‖V‖ < r)

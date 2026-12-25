@@ -211,7 +211,7 @@ theorem ae_eq_add_intervalIntegral_of_forall_weak_initial {S : Set E}
   let J := InnerProductSpace.toDual ℝ E
   have hJ (x : E) : G.jι x = J x := by
     ext v; simp [G, J, GelfandTriple.jι_apply, GelfandTriple.refl_ι]
-  have hw' : IntegrableOn (fun t => innerSL ℝ (w t)) (Ioo a b) := (innerSL (E := E) ℝ).integrable_comp hw
+  have hw' : IntegrableOn (fun t => innerSL ℝ (w t)) (Ioo a b) := (innerSL ℝ).integrable_comp hw
   have h' : ∀ v ∈ S, ∀ η : ℝ → ℝ, ContDiff ℝ ∞ η → (∀ t, b ≤ t → η t = 0) →
       -∫ t in Ioo a b, G.jι (q t) v * deriv η t =
         η a * ⟪q₀, G.ι v⟫ + ∫ t in Ioo a b, innerSL ℝ (w t) v * η t := fun v hv η hη hb => by

@@ -106,6 +106,49 @@ theorem exists_inner_eq_of_norm_le (A : V →ₗ[ℝ] H) (ℓ : V →ₗ[ℝ] �
   · rw [InnerProductSpace.toDual_symm_apply, hw]
   · rwa [LinearIsometryEquiv.norm_map]
 
+/-- **Duality existence principle**, weak-form version: the adjoint is given as a family of
+continuous functionals `a φ = B(·, φ)` on the solution space `H`. If `|ℓ φ| ≤ C ‖a φ‖` (dual norm),
+there is `u ∈ H` with `B(u, φ) = ℓ φ` for all test `φ`, `‖u‖ ≤ C`. -/
+theorem exists_apply_eq_of_norm_le (a : V →ₗ[ℝ] StrongDual ℝ H) (ℓ : V →ₗ[ℝ] ℝ) {C : ℝ}
+    (hC : 0 ≤ C) (h : ∀ φ, |ℓ φ| ≤ C * ‖a φ‖) :
+    ∃ u : H, (∀ φ, a φ u = ℓ φ) ∧ ‖u‖ ≤ C := by
+  let A : V →ₗ[ℝ] H := (InnerProductSpace.toDual ℝ H).symm.toLinearEquiv.toLinearMap ∘ₗ a
+  obtain ⟨u, hu, huC⟩ := exists_inner_eq_of_norm_le A ℓ hC (fun φ => by
+    simpa [A, LinearIsometryEquiv.norm_map] using h φ)
+  refine ⟨u, fun φ => ?_, huC⟩
+  rw [← hu φ, real_inner_comm]
+  simp [A, InnerProductSpace.toDual_symm_apply]
+
+/-- **Lions' projection lemma** (J.-L. Lions 1961; Showalter, *Monotone operators*, III.2): `H`
+Hilbert, `j : Φ → H` with `‖j φ‖ ≤ K q φ` for a seminorm-like `q`, `a : Φ → H'` coercive,
+`α (q φ)² ≤ a φ (j φ)`. Every `ℓ` with `|ℓ φ| ≤ M q φ` is `a(u, ·)` for some `u ∈ H`. -/
+theorem exists_apply_eq_of_coercive (a : V →ₗ[ℝ] StrongDual ℝ H) (j : V →ₗ[ℝ] H) (q : V → ℝ)
+    (ℓ : V →ₗ[ℝ] ℝ) {α K M : ℝ} (hα : 0 < α) (hK : 0 ≤ K) (hM : 0 ≤ M)
+    (hj : ∀ φ, ‖j φ‖ ≤ K * q φ) (hcoer : ∀ φ, α * q φ ^ 2 ≤ a φ (j φ))
+    (hℓ : ∀ φ, |ℓ φ| ≤ M * q φ) :
+    ∃ u : H, (∀ φ, a φ u = ℓ φ) ∧ ‖u‖ ≤ M * K / α := by
+  refine exists_apply_eq_of_norm_le a ℓ (by positivity) fun φ => ?_
+  -- `α q² ≤ a φ (j φ) ≤ ‖a φ‖ K q`, hence `q ≤ (K/α) ‖a φ‖` (also when `q φ ≤ 0`).
+  have hq : q φ ≤ K / α * ‖a φ‖ := by
+    rcases le_or_gt (q φ) 0 with hq0 | hq0
+    · exact hq0.trans (by positivity)
+    have h1 : α * q φ ^ 2 ≤ ‖a φ‖ * (K * q φ) :=
+      (hcoer φ).trans ((le_abs_self _).trans <| by
+        simpa [Real.norm_eq_abs] using ((a φ).le_opNorm (j φ)).trans
+          (mul_le_mul_of_nonneg_left (hj φ) (norm_nonneg _)))
+    rw [div_mul_eq_mul_div, le_div_iff₀ hα]
+    nlinarith
+  calc |ℓ φ| ≤ M * q φ := hℓ φ
+    _ ≤ M * (K / α * ‖a φ‖) := mul_le_mul_of_nonneg_left hq hM
+    _ = M * K / α * ‖a φ‖ := by ring
+
+omit [CompleteSpace H] in
+/-- Uniqueness: if the adjoint images separate points (e.g. dense range of the adjoint), the
+duality solution is unique. -/
+theorem eq_of_apply_eq (a : V →ₗ[ℝ] StrongDual ℝ H) (hsep : ∀ w : H, (∀ φ, a φ w = 0) → w = 0)
+    {u₁ u₂ : H} (h : ∀ φ, a φ u₁ = a φ u₂) : u₁ = u₂ :=
+  sub_eq_zero.mp (hsep _ fun φ => by rw [map_sub, h, sub_self])
+
 end Hilbert
 
 end LinearMap

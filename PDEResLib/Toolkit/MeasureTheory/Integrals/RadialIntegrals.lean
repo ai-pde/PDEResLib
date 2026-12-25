@@ -341,6 +341,23 @@ theorem lintegral_ball_norm_rpow_lt_top {b R : ℝ} (hb : -(finrank ℝ E : ℝ)
   rw [lintegral_ball_norm_rpow μ hb hR]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top
 
+/-- `∫_{‖x‖ ≥ R} ‖x‖ᵇ dμ < ∞` for `b < -dim E` and `R > 0` (`E` may be trivial). -/
+theorem lintegral_compl_ball_norm_rpow_lt_top {b R : ℝ} (hb : b < -(finrank ℝ E : ℝ))
+    (hR : 0 < R) : ∫⁻ x in (ball 0 R)ᶜ, ‖x‖ₑ ^ b ∂μ < ⊤ := by
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · have h : (ball (0 : E) R)ᶜ = ∅ := by ext x; simp [Subsingleton.elim x 0, hR]
+    simp [h]
+  rw [lintegral_compl_ball_norm_rpow μ hb hR]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top
+
+/-- **Near part** of the radial profile of a Lipschitz function (`A_σ`):
+`∫_{B(0,R)} ‖h‖^{(1-σ)q - n} dμ = n R^{(1-σ)q} / ((1-σ)q) · μ(B(0,1))` for `σ < 1`, `q > 0`. -/
+theorem lintegral_ball_norm_rpow_near [Nontrivial E] {σ q R : ℝ} (hσ : σ < 1) (hq : 0 < q)
+    (hR : 0 < R) : ∫⁻ x in ball 0 R, ‖x‖ₑ ^ ((1 - σ) * q - finrank ℝ E) ∂μ =
+      ENNReal.ofReal (finrank ℝ E * R ^ ((1 - σ) * q) / ((1 - σ) * q)) * μ (ball 0 1) := by
+  rw [lintegral_ball_norm_rpow μ (by nlinarith) hR,
+    show (finrank ℝ E : ℝ) + ((1 - σ) * q - finrank ℝ E) = (1 - σ) * q by ring]
+
 /-- **Far part** of the radial profile of a bounded function (`B_σ`):
 `∫_{‖h‖ ≥ R} ‖h‖^{-(n + σq)} dμ = n R^{-σq} / (σq) · μ(B(0,1))` for `σ > 0`, `q > 0`. -/
 theorem lintegral_compl_ball_norm_rpow_far [Nontrivial E] {σ q R : ℝ} (hσ : 0 < σ) (hq : 0 < q)
@@ -348,6 +365,23 @@ theorem lintegral_compl_ball_norm_rpow_far [Nontrivial E] {σ q R : ℝ} (hσ : 
       ENNReal.ofReal (finrank ℝ E * R ^ (-(σ * q)) / (σ * q)) * μ (ball 0 1) := by
   rw [lintegral_compl_ball_norm_rpow μ (by nlinarith) hR,
     show (finrank ℝ E : ℝ) + -(finrank ℝ E + σ * q) = -(σ * q) by ring, neg_neg]
+
+/-- **The near/far radial profile** of a Lipschitz function: for `0 < σ < 1`, `q > 0`, `R > 0` and
+constants `c₁, c₂ < ∞`, the profile equal to `c₁ ‖h‖^{(1-σ)q - n}` on `‖h‖ < R` and to
+`c₂ ‖h‖^{-(n+σq)}` on `‖h‖ ≥ R` has integral
+`(c₁ n R^{(1-σ)q} / ((1-σ)q) + c₂ n R^{-σq} / (σq)) · μ(B(0,1))`. -/
+theorem lintegral_near_far_profile [Nontrivial E] {σ q R : ℝ} (hσ₀ : 0 < σ) (hσ₁ : σ < 1)
+    (hq : 0 < q) (hR : 0 < R) {c₁ c₂ : ℝ≥0∞} (hc₁ : c₁ ≠ ⊤) (hc₂ : c₂ ≠ ⊤) :
+    ∫⁻ h, (if ‖h‖ < R then c₁ * ‖h‖ₑ ^ ((1 - σ) * q - finrank ℝ E)
+      else c₂ * ‖h‖ₑ ^ (-(finrank ℝ E + σ * q))) ∂μ =
+      (c₁ * ENNReal.ofReal (finrank ℝ E * R ^ ((1 - σ) * q) / ((1 - σ) * q)) +
+        c₂ * ENNReal.ofReal (finrank ℝ E * R ^ (-(σ * q)) / (σ * q))) * μ (ball 0 1) := by
+  rw [← lintegral_add_compl _ measurableSet_ball,
+    setLIntegral_congr_fun measurableSet_ball fun h hh => if_pos (mem_ball_zero_iff.1 hh),
+    setLIntegral_congr_fun measurableSet_ball.compl fun h hh =>
+      if_neg (by simpa using hh), lintegral_const_mul' _ _ hc₁, lintegral_const_mul' _ _ hc₂,
+    lintegral_ball_norm_rpow_near μ hσ₁ hq hR, lintegral_compl_ball_norm_rpow_far μ hσ₀ hq hR]
+  ring
 
 /-- **Dilation of the truncated kernel**: for `a, b > 0`, `q ≥ 0` and `sq ≥ 0`,
 `∫ min(a‖h‖, b)^q / ‖h‖^{n+sq} dμ = a^{sq} b^{q-sq} ∫ min(‖h‖, 1)^q / ‖h‖^{n+sq} dμ`
@@ -599,6 +633,18 @@ theorem setLIntegral_ball_norm_sub (f : E → ℝ≥0∞) (x : E) (R : ℝ) :
   exact (measurePreserving_sub_right μ x).setLIntegral_comp_preimage_emb
     (measurableEmbedding_subRight x) f _
 
+omit [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- The real power of the norm is dominated by the `ℝ≥0∞`-power: `ofReal (‖x‖ ^ c) ≤ ‖x‖ₑ ^ c`
+(equality off `x = 0`). -/
+theorem ofReal_norm_rpow_le_enorm_rpow (x : E) (c : ℝ) :
+    ENNReal.ofReal (‖x‖ ^ c) ≤ ‖x‖ₑ ^ c := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · rcases lt_trichotomy c 0 with hc | rfl | hc
+    · simp [ENNReal.zero_rpow_of_neg hc]
+    · simp
+    · simp [Real.zero_rpow hc.ne']
+  · rw [← ofReal_norm, ENNReal.ofReal_rpow_of_pos (norm_pos_iff.2 hx)]
+
 /-- **The singular weight is integrable on bounded sets**: for bounded `U, V ⊆ E` and `a < dim E`,
 `∫_U ∫_V ‖x - y‖^{-a} dμ(y) dμ(x) < ∞` (no measurability of `U`, `V` is needed). The integrand is
 the `ℝ≥0∞`-power, which is `∞` on the diagonal when `a > 0`, so this also bounds
@@ -631,5 +677,15 @@ theorem lintegral_prod_norm_sub_rpow_lt_top {U V : Set E} (hU : Bornology.IsBoun
     _ ≤ ∫⁻ _ in ball (0 : E) R, C ∂μ := setLIntegral_mono measurable_const hinner
     _ = C * μ (ball 0 R) := setLIntegral_const _ C
     _ < ⊤ := ENNReal.mul_lt_top hC measure_ball_lt_top
+
+/-- Real-valued form of `PDEResLib.lintegral_prod_norm_sub_rpow_lt_top`:
+`∫_U ∫_V ‖x - y‖^{-a} < ∞` for bounded `U, V` and `a < dim E`, the weight taken in `ℝ`
+(so `0` on the diagonal when `a ≠ 0`). -/
+theorem lintegral_prod_ofReal_norm_sub_rpow_lt_top {U V : Set E} (hU : Bornology.IsBounded U)
+    (hV : Bornology.IsBounded V) {a : ℝ} (ha : a < finrank ℝ E) :
+    ∫⁻ z, ENNReal.ofReal (‖z.1 - z.2‖ ^ (-a)) ∂((μ.restrict U).prod (μ.restrict V)) < ⊤ := by
+  refine lt_of_le_of_lt (lintegral_mono fun z => ?_)
+    (lintegral_prod_norm_sub_rpow_lt_top μ hU hV ha)
+  exact ofReal_norm_rpow_le_enorm_rpow (z.1 - z.2) (-a)
 
 end PDEResLib

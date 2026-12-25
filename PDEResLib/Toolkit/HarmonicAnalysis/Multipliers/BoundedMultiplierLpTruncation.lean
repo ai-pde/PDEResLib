@@ -1,8 +1,6 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Multipliers.BoundedMeasurableMultiplierL2
 import PDEResLib.Toolkit.HarmonicAnalysis.CalderonZygmund.CalderonZygmundLaplacianSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Riesz.RieszPotentialFourierTransform
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.CalderonZygmundHomogeneous
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.CriticalSobolevEmbedding
 
 /-!
 # `L^p` bounds for a bounded multiplier from uniform bounds for its annular truncations
@@ -58,8 +56,8 @@ theorem tendsto_fourierInv_of_tendsto_integral_norm_sub {G : ℕ → V → ℂ} 
   exact squeeze_zero (fun k => norm_nonneg _) (fun k => norm_fourierInv_sub_le (hG k) hG₀ x) h
 
 /-- `𝓕 F` is continuous for Schwartz `F`. -/
-theorem continuous_fourier_coe (F : 𝓢(V, ℂ)) : Continuous (𝓕 (F : V → ℂ)) :=
-  _root_.Library.RieszPotentialFT.continuous_fourier_schwartz F
+theorem continuous_fourier_coe (F : 𝓢(V, ℂ)) : Continuous (𝓕 (F : V → ℂ)) := by
+  rw [← SchwartzMap.fourier_coe]; exact (𝓕 F : 𝓢(V, ℂ)).continuous
 
 /-- **Fatou argument for multipliers.** If the annular truncations `Ψ_ε m` of a bounded measurable
 symbol `m` are `L^p`-bounded on Schwartz functions uniformly in `ε > 0`, then so is `m`. -/
@@ -131,5 +129,31 @@ theorem eLpNorm_fourierInv_mul_fourier_le_of_cutoff [Nontrivial V] {η : ℝ →
   refine hF.trans (liminf_le_of_frequently_le' (Eventually.of_forall fun k => ?_).frequently)
   exact htr (ε k) (hεpos k) F
 
+/-- The symbol `ξᵢξⱼ/|ξ|²` is measurable. -/
+theorem measurable_symbol {n : ℕ} (i j : Fin n) : Measurable (CZLaplacianSchwartz.symbol i j) := by
+  have hcoord : ∀ k : Fin n, Measurable (fun w : EuclideanSpace ℝ (Fin n) => w k) := fun k =>
+    (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin n) k).continuous.measurable
+  exact ((hcoord i).mul (hcoord j)).div (Finset.measurable_sum _ fun k _ => (hcoord k).pow_const 2)
+
+/-- **`L^p` boundedness of the second-order Riesz transform** `f ↦ 𝓕⁻(ξᵢξⱼ/|ξ|² 𝓕f)` on Schwartz
+functions, `n ≥ 1`, `1 < p < ∞`, with a constant `C = C(n, p)`. -/
+theorem exists_eLpNorm_symbol_le {n : ℕ} (hn : 0 < n) (i j : Fin n) {p : ℝ≥0∞} (hp1 : 1 < p)
+    (hp2 : p ≠ ⊤) :
+    ∃ C : ℝ, ∀ F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ),
+      eLpNorm (𝓕⁻ (fun w => ((CZLaplacianSchwartz.symbol i j w : ℝ) : ℂ) *
+        𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume ≤
+        ENNReal.ofReal C * eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume := by
+  haveI : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
+    refine ⟨⟨EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ), 0, fun h => ?_⟩⟩
+    simpa using congrArg (fun v : EuclideanSpace ℝ (Fin n) => v ⟨0, hn⟩) h
+  obtain ⟨η, hη⟩ := CZLaplacianSchwartz.exists_isProfile
+  obtain ⟨A, hA⟩ := CZLaplacianSchwartz.kernelBounds hη i j
+  obtain ⟨B, -, hB⟩ := CZLaplacianSchwartz.norm_truncSymbol_le hη i j
+  obtain ⟨C, hC⟩ := CZKernel.exists_eLpNorm_fourierInv_mul_fourier_le n hp1 hp2 A B
+  refine ⟨C, fun F => eLpNorm_fourierInv_mul_fourier_le_of_cutoff hη (measurable_symbol i j)
+    (CZLaplacianSchwartz.abs_symbol_le_one i j) (fun ε hε F => ?_) F⟩
+  obtain ⟨hdiff, hker⟩ := hA ε hε
+  exact hC (CZLaplacianSchwartz.truncSymbol η i j ε)
+    (CZLaplacianSchwartz.integrable_truncSymbol hη i j hε) (hB ε) hdiff hker F
 
 end BoundedMultiplierLp

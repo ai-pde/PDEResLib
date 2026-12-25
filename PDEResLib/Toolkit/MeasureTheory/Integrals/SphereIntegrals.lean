@@ -59,7 +59,6 @@ variable {E F G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measu
 /-! ### Linear isometries act on the unit sphere preserving `toSphere` -/
 
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F] in
-/-- `A σ` belongs to `sphere (0 : F) 1`. -/
 private theorem linearIsometryEquiv_mem_sphere (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : E) 1) :
     A σ ∈ sphere (0 : F) 1 := by
   rw [mem_sphere_zero_iff_norm, A.norm_map, norm_eq_of_mem_sphere]
@@ -74,11 +73,9 @@ def sphereMeasurableEquiv (A : E ≃ₗᵢ[ℝ] F) : sphere (0 : E) 1 ≃ᵐ sph
   measurable_toFun := ((A.continuous.comp continuous_subtype_val).subtype_mk _).measurable
   measurable_invFun := ((A.symm.continuous.comp continuous_subtype_val).subtype_mk _).measurable
 
-/-- `((sphereMeasurableEquiv A σ : sphere (0 : F) 1) : F)` equals `A σ`. -/
 @[simp] theorem sphereMeasurableEquiv_apply_coe (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : E) 1) :
     ((sphereMeasurableEquiv A σ : sphere (0 : F) 1) : F) = A σ := rfl
 
-/-- `(((sphereMeasurableEquiv A).symm σ : sphere (0 : E) 1) : E)` equals `A.symm σ`. -/
 @[simp] theorem sphereMeasurableEquiv_symm_apply_coe (A : E ≃ₗᵢ[ℝ] F) (σ : sphere (0 : F) 1) :
     (((sphereMeasurableEquiv A).symm σ : sphere (0 : E) 1) : E) = A.symm σ := rfl
 
@@ -169,6 +166,49 @@ theorem lintegral_toSphere_comp_inner_of_norm_eq {k l : E} (h : ‖k‖ = ‖l�
   lintegral_toSphere_inner_inner_swap h fun a _ => F a
 
 /-! ### Azimuthal symmetry -/
+
+/-- **Azimuthal symmetry**: for a unit vector `e` and `F(⟪e, ·⟫)` integrable on the sphere,
+`∫ F(⟪e, σ⟫) σ dσ = (∫ F(⟪e, σ⟫) ⟪e, σ⟫ dσ) e`. -/
+theorem integral_toSphere_smul_coe_eq {e : E} (he : ‖e‖ = 1) {F : ℝ → ℝ}
+    (hF : Integrable (fun σ : sphere (0 : E) 1 => F ⟪e, σ⟫) (volume : Measure E).toSphere) :
+    ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere =
+      (∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ * ⟪e, σ⟫ ∂(volume : Measure E).toSphere) • e := by
+  set v := ∫ σ : sphere (0 : E) 1, F ⟪e, σ⟫ • (σ : E) ∂(volume : Measure E).toSphere
+  have hint : Integrable (fun σ : sphere (0 : E) 1 => F ⟪e, σ⟫ • (σ : E))
+      (volume : Measure E).toSphere :=
+    hF.norm.mono' (hF.aestronglyMeasurable.smul continuous_subtype_val.aestronglyMeasurable)
+      (ae_of_all _ fun σ => by rw [norm_smul, norm_eq_of_mem_sphere, mul_one])
+  -- `v` is orthogonal to every `w ⊥ e`, by the reflection in `(ℝ ∙ w)ᗮ`.
+  have hperp : ∀ w : E, ⟪w, e⟫ = 0 → ⟪w, v⟫ = 0 := by
+    intro w hw
+    set R := (ℝ ∙ w)ᗮ.reflection
+    have hRe : R e = e := Submodule.reflection_mem_subspace_eq_self
+      (Submodule.mem_orthogonal_singleton_iff_inner_right.2 hw)
+    have hRv : R v = v := by
+      calc R v = ∫ σ : sphere (0 : E) 1, R (F ⟪e, σ⟫ • (σ : E)) ∂(volume : Measure E).toSphere :=
+            (R.toLinearIsometry.integral_comp_comm _).symm
+        _ = ∫ σ : sphere (0 : E) 1, F ⟪e, R σ⟫ • R σ ∂(volume : Measure E).toSphere := by
+            refine integral_congr_ae (ae_of_all _ fun σ => ?_)
+            simp only [map_smul]
+            rw [← R.inner_map_map e σ, hRe]
+        _ = v := integral_toSphere_comp_linearIsometryEquiv R (fun x => F ⟪e, x⟫ • x)
+    have h : ⟪w, v⟫ = -⟪w, v⟫ := by
+      conv_lhs => rw [← hRv, ← R.inner_map_map, Submodule.reflection_reflection]
+      rw [Submodule.reflection_orthogonalComplement_singleton_eq_neg, inner_neg_left]
+    linarith
+  -- hence `v = ⟪e, v⟫ e`.
+  have hee : ⟪e, e⟫ = 1 := by rw [real_inner_self_eq_norm_sq, he, one_pow]
+  have hv : v = ⟪e, v⟫ • e := by
+    set w := v - ⟪e, v⟫ • e
+    have hwe : ⟪w, e⟫ = 0 := by
+      rw [inner_sub_left, inner_smul_left, hee, real_inner_comm]; simp
+    have hww : ⟪w, w⟫ = 0 := by
+      rw [inner_sub_right, inner_smul_right, hperp w hwe, hwe, mul_zero, sub_zero]
+    exact (sub_eq_zero.1 (inner_self_eq_zero.1 hww))
+  rw [hv]
+  congr 1
+  refine (integral_inner hint e).symm.trans (integral_congr_ae (ae_of_all _ fun σ => ?_))
+  simp only [inner_smul_right, mul_comm]
 
 /-- **Azimuthal cancellation**: for a unit vector `e` and **any** `F`, the component of `σ`
 orthogonal to `e` averages to zero against `F(⟪e, σ⟫)`:

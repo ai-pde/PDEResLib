@@ -296,6 +296,69 @@ theorem tendsto_eLpNorm_apply_sub {α : Type*} {m₀ : MeasurableSpace α} {ν :
   tendsto_eLpNorm_zero_of_ae_le_mul (∏ i, ‖m i‖) (fun n => ae_of_all _ fun x => by
     simpa [mul_comm] using (D n x - D₀ x).le_opNorm m) h
 
+/-- **The Laplacian–Hessian identity on `W₀^{2,2}(Ω)`, one pair of directions**: for
+`f ∈ W₀^{2,2}(Ω)`, any open `Ω`, and `v, w ∈ E`,
+`∫_Ω D²f(v, v) D²f(w, w) = ∫_Ω D²f(v, w)²`, `D²f = weakIteratedFDeriv μ Ω 2 f`. -/
+theorem MemWkpZero.setIntegral_weakIteratedFDeriv_two_mul_eq {f : E → ℝ}
+    (hf : MemWkpZero μ Ω 2 2 f) (v w : E) :
+    ∫ x in Ω, weakIteratedFDeriv μ Ω 2 f x ![v, v] * weakIteratedFDeriv μ Ω 2 f x ![w, w] ∂μ =
+      ∫ x in Ω, (weakIteratedFDeriv μ Ω 2 f x ![v, w]) ^ 2 ∂μ := by
+  obtain ⟨hW, φ, hφ⟩ := hf
+  set D := weakIteratedFDeriv μ Ω 2 f
+  have hD : MemLp D 2 (μ.restrict Ω) := hW.memLp_weakIteratedFDeriv le_rfl
+  have hDm : ∀ m : Fin 2 → E, MemLp (fun x => D x m) 2 (μ.restrict Ω) := fun m =>
+    (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => E) ℝ m).comp_memLp' hD
+  have hφm : ∀ n (m : Fin 2 → E), MemLp (fun x => iteratedFDeriv ℝ 2 (φ n) x m) 2
+      (μ.restrict Ω) := fun n m =>
+    (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => E) ℝ m).comp_memLp'
+      ((memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) 2).restrict (Ω : Set E))
+  have hlim : ∀ m : Fin 2 → E, Tendsto (fun n => eLpNorm ((fun x => iteratedFDeriv ℝ 2 (φ n) x m)
+      - fun x => D x m) 2 (μ.restrict Ω)) atTop (𝓝 0) := fun m =>
+    tendsto_eLpNorm_apply_sub m (hφ 2 le_rfl)
+  set B := ContinuousLinearMap.mul ℝ ℝ
+  have h1 := tendsto_integral_bilin_of_tendsto_eLpNorm (p := 2) (q := 2) B (hφm · ![v, v])
+    (hDm ![v, v]) (hφm · ![w, w]) (hDm ![w, w]) (hlim ![v, v]) (hlim ![w, w])
+  have h2 := tendsto_integral_bilin_of_tendsto_eLpNorm (p := 2) (q := 2) B (hφm · ![v, w])
+    (hDm ![v, w]) (hφm · ![v, w]) (hDm ![v, w]) (hlim ![v, w]) (hlim ![v, w])
+  simp only [B, ContinuousLinearMap.mul_apply'] at h1 h2
+  simp only [sq]
+  refine tendsto_nhds_unique h1 (h2.congr fun n => ?_)
+  -- the classical identity for the test functions
+  have hc' : ContDiff ℝ ((3 : ℕ∞) : WithTop ℕ∞) (φ n) :=
+    (φ n).contDiff.of_le (WithTop.coe_le_coe.2 le_top)
+  have hc : ContDiff ℝ 3 (φ n) := hc'
+  have hz : ∀ (m : Fin 2 → E) x, x ∉ (Ω : Set E) → iteratedFDeriv ℝ 2 (φ n) x m = 0 :=
+    fun m x hx => by rw [iteratedFDeriv_testFunction_eq_zero (φ n) 2 hx]; rfl
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by simp [hz _ x hx],
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by simp [hz _ x hx]]
+  simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [integral_fderiv_fderiv_mul_eq hc (φ n).hasCompactSupport v w]
+  simp only [sq]
+
+/-- **The Laplacian–Hessian identity on `W₀^{2,2}(Ω)`**: for `f ∈ W₀^{2,2}(Ω)`, any open `Ω`,
+and any orthonormal basis `b` of `E`, `∫_Ω (Δf)² = ∫_Ω ‖D²f‖²_F`, where
+`Δf = ∑ᵢ D²f(bᵢ, bᵢ)` (independent of `b`) and `‖D²f x‖²_F = frobeniusInner 2 (D²f x) (D²f x)`. -/
+theorem MemWkpZero.setIntegral_sum_sq_eq_frobeniusInner {f : E → ℝ}
+    (hf : MemWkpZero μ Ω 2 2 f) {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) :
+    ∫ x in Ω, (∑ i, weakIteratedFDeriv μ Ω 2 f x ![b i, b i]) ^ 2 ∂μ =
+      ∫ x in Ω, frobeniusInner 2 (weakIteratedFDeriv μ Ω 2 f x)
+        (weakIteratedFDeriv μ Ω 2 f x) ∂μ := by
+  set D := weakIteratedFDeriv μ Ω 2 f
+  have hD : MemLp D 2 (μ.restrict Ω) := hf.memWkp.memLp_weakIteratedFDeriv le_rfl
+  have hDm : ∀ m : Fin 2 → E, MemLp (fun x => D x m) 2 (μ.restrict Ω) := fun m =>
+    (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => E) ℝ m).comp_memLp' hD
+  have hint : ∀ m m' : Fin 2 → E, Integrable (fun x => D x m * D x m') (μ.restrict Ω) :=
+    fun m m' => (integrable_bilin_of_memLp (p := 2) (q := 2) (ContinuousLinearMap.mul ℝ ℝ)
+      (hDm m) (hDm m')).1
+  simp_rw [frobeniusInner_two_self_eq_sum b, sq, Finset.sum_mul_sum]
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint _ _,
+    integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint _ _]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [integral_finsetSum _ fun j _ => hint _ _, integral_finsetSum _ fun j _ => hint _ _]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [hf.setIntegral_weakIteratedFDeriv_two_mul_eq]
+  simp only [sq, D]
+
 end Weak
 
 end PDEResLib

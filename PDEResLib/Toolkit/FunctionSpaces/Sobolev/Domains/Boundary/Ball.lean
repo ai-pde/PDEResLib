@@ -103,4 +103,15 @@ theorem setIntegral_divergence_ball_eq {c : E} {r : ℝ} (hr : 0 < r) {O : Set E
   rw [frontier_ball c hr.ne'] at hx
   simp only [outwardNormal_ball hr hx]
 
+/-- On a ball, `∫_B div V = 0` for a vector field `V` of class `C¹` near `closedBall c r` with
+`⟪V x, x - c⟫ = 0` on `sphere c r`. -/
+theorem setIntegral_divergence_ball_eq_zero {c : E} {r : ℝ} (hr : 0 < r) {O : Set E}
+    (hO : IsOpen O) (hBO : closedBall c r ⊆ O) {V : E → E} (hV : ContDiffOn ℝ 1 V O)
+    (hV0 : ∀ x ∈ sphere c r, ⟪V x, x - c⟫ = 0) :
+    ∫ x in ball c r, LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) = 0 := by
+  rw [setIntegral_divergence_ball_eq hr hO hBO hV]
+  refine integral_eq_zero_of_ae (ae_mem_frontier_boundaryMeasure.mono fun x hx => ?_)
+  rw [frontier_ball c hr.ne'] at hx
+  simp [inner_smul_right, hV0 x hx]
+
 end PDEResLib

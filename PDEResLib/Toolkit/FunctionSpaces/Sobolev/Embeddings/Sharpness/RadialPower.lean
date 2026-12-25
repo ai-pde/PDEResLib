@@ -318,6 +318,44 @@ theorem memWkp_norm_rpow (hn : 0 < finrank ℝ E) {r : ℝ} (hr : 0 < r) {α : �
 
 /-! ### Translated radial powers and a series with dense singularities -/
 
+/-- The weak differential of the translated radial power `‖x - y‖^α`, `α > 1 - n`. -/
+theorem hasWeakFDeriv_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} (hα : 1 - finrank ℝ E < α)
+    (y : E) (Ω : Opens E) :
+    HasWeakFDeriv μ Ω (fun x : E => ‖x - y‖ ^ α)
+      (fun x => (α * ‖x - y‖ ^ (α - 2)) • innerSL ℝ (x - y)) := by
+  have h := (hasWeakFDeriv_norm_rpow (μ := μ) hn hα ⊤).comp_add_right (-y)
+  simp only [← sub_eq_add_neg] at h
+  exact h.mono fun x _ => trivial
+
+/-- A translate `‖x - y‖^α`, `y ∈ B(0, 1)`, lies in `W^{1,p}(B(0, 1))`, with `Lᵖ` norms of the
+function and of its weak differential bounded by those of `‖x‖^α` on `B(0, 2)`. -/
+theorem memWkp_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
+    (hpt : p ≠ ∞) (hu : -(finrank ℝ E : ℝ) < α * p.toReal)
+    (hg : -(finrank ℝ E : ℝ) < (α - 1) * p.toReal) {y : E} (hy : y ∈ ball (0 : E) 1) :
+    MemWkp μ ⟨ball 0 1, isOpen_ball⟩ p 1 (fun x : E => ‖x - y‖ ^ α) := by
+  have h := (memWkp_norm_rpow (μ := μ) hn (r := 2) two_pos hp hpt hu hg).comp_add_right (-y)
+  simp only [← sub_eq_add_neg] at h
+  refine h.mono_set fun x (hx : x ∈ ball (0 : E) 1) => ?_
+  change x - y ∈ ball (0 : E) 2
+  rw [mem_ball, dist_zero_right] at hx hy ⊢
+  calc ‖x - y‖ ≤ ‖x‖ + ‖y‖ := norm_sub_le _ _
+    _ < 2 := by linarith
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- Translation bound: `‖h(· - y)‖_{Lᵖ(B(0,1))} ≤ ‖h‖_{Lᵖ(B(0,2))}` for `y ∈ B(0, 1)`. -/
+theorem eLpNorm_comp_sub_ball_le {G : Type*} [NormedAddCommGroup G] (h : E → G) (p : ℝ≥0∞)
+    {y : E} (hy : y ∈ ball (0 : E) 1) :
+    eLpNorm (fun x => h (x - y)) p (μ.restrict (ball 0 1)) ≤
+      eLpNorm h p (μ.restrict (ball 0 2)) := by
+  have e := eLpNorm_comp_add_right (μ := μ) (-y) h p (ball 0 2)
+  simp only [← sub_eq_add_neg] at e
+  rw [← e]
+  refine eLpNorm_mono_measure _ (Measure.restrict_mono (fun x hx => ?_) le_rfl)
+  change x - y ∈ ball (0 : E) 2
+  rw [mem_ball, dist_zero_right] at hx hy ⊢
+  calc ‖x - y‖ ≤ ‖x‖ + ‖y‖ := norm_sub_le _ _
+    _ < 2 := by linarith
+
 /-- **The `Lᵖ` norm of a radial power on a ball**, in closed form (polar coordinates): for
 `0 < p < ∞`, `α p > -n` and `R > 0`,
 `‖‖x‖^α‖_{Lᵖ(B(0,R))} = (n μ(B(0,1)) R^{n + α p} / (n + α p))^{1/p}`. -/
@@ -344,5 +382,195 @@ theorem eLpNorm_norm_rpow_ball (hn : 0 < finrank ℝ E) {R : ℝ} (hR : 0 < R) (
     ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)]
   congr 2
   ring
+
+/-- **Uniform bound for translated radial powers, explicit constant**: for `1 ≤ p < ∞`,
+`α p > -n`, `(α - 1) p > -n` and `y ∈ B(0, 1)`, the `W^{1,p}(B(0,1))` norm of `‖· - y‖^α` is at
+most `A(α) + √n |α| A(α - 1)`, where `A(b) = (n μ(B(0,1)) 2^{n + b p} / (n + b p))^{1/p}` is
+`‖‖x‖^b‖_{Lᵖ(B(0,2))}` (`PDEResLib.eLpNorm_norm_rpow_ball`).
+
+This is the classical constant `‖|x|^α‖_{Lᵖ(B(0,2))} + Σᵢ ‖∂ᵢ|x|^α‖_{Lᵖ(B(0,2))}` in closed form,
+with the coordinate sum `Σᵢ ‖∂ᵢ u‖` replaced by `√n ‖Du‖` (`|∂ᵢ|x|^α| ≤ |D|x|^α|`), as Core's
+`W^{1,p}` norm `‖w‖ ≤ ‖w‖_{Lᵖ} + √n ‖Dw‖_{Lᵖ}` (`PDEResLib.WkpSpace.norm_le_sum_eLpNorm`)
+requires. -/
+theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : ℝ≥0∞}
+    [Fact (1 ≤ p)] (hpt : p ≠ ∞) (hu : -(finrank ℝ E : ℝ) < α * p.toReal)
+    (hg : -(finrank ℝ E : ℝ) < (α - 1) * p.toReal) {y : E} (hy : y ∈ ball (0 : E) 1) :
+    ‖WkpSpace.ofMemWkp (memWkp_norm_sub_rpow (μ := μ) hn Fact.out hpt hu hg hy)‖ ≤
+      (finrank ℝ E * μ.real (ball (0 : E) 1) * 2 ^ (finrank ℝ E + α * p.toReal) /
+          (finrank ℝ E + α * p.toReal)) ^ (1 / p.toReal) +
+        √(finrank ℝ E : ℝ) * |α| * (finrank ℝ E * μ.real (ball (0 : E) 1) *
+          2 ^ (finrank ℝ E + (α - 1) * p.toReal) /
+            (finrank ℝ E + (α - 1) * p.toReal)) ^ (1 / p.toReal) := by
+  have hp : 1 ≤ p := Fact.out
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
+  set B : Opens E := ⟨ball 0 1, isOpen_ball⟩
+  set ν := μ.restrict (ball (0 : E) 1)
+  set n := finrank ℝ E
+  have hα : 1 - (n : ℝ) < α := by
+    have hp1 : 1 ≤ p.toReal := by
+      rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp
+    by_contra h
+    have : (α - 1) * p.toReal ≤ -(n : ℝ) := by
+      calc (α - 1) * p.toReal ≤ (α - 1) * 1 := mul_le_mul_of_nonpos_left hp1 (by linarith)
+        _ ≤ -(n : ℝ) := by linarith
+    linarith
+  set Du : E → E →L[ℝ] ℝ := fun z => (α * ‖z‖ ^ (α - 2)) • innerSL ℝ z
+  have hW2 := memWkp_norm_rpow (μ := μ) hn (r := 2) two_pos hp hpt hu hg
+  set B2 : Opens E := ⟨ball 0 2, isOpen_ball⟩
+  have hDu2 : weakFDeriv μ B2 (fun z : E => ‖z‖ ^ α) =ᵐ[μ.restrict (ball 0 2)] Du :=
+    (hasWeakFDeriv_norm_rpow hn hα B2).weakFDeriv_ae_eq
+  set c₀ := (eLpNorm (fun z : E => ‖z‖ ^ α) p (μ.restrict (ball 0 2))).toReal
+  set c₁ := (eLpNorm Du p (μ.restrict (ball 0 2))).toReal
+  have hc₀ : eLpNorm (fun z : E => ‖z‖ ^ α) p (μ.restrict (ball 0 2)) ≠ ∞ := hW2.memLp.2.ne
+  have hc₁ : eLpNorm Du p (μ.restrict (ball 0 2)) ≠ ∞ := by
+    rw [← eLpNorm_congr_ae hDu2]; exact (hW2.memLp_weakFDeriv le_rfl).2.ne
+  -- the two constants in closed form
+  have hA₀ : c₀ = (n * μ.real (ball (0 : E) 1) * 2 ^ (n + α * p.toReal) /
+      (n + α * p.toReal)) ^ (1 / p.toReal) := by
+    have hnb : 0 < (n : ℝ) + α * p.toReal := by linarith
+    simp only [c₀]
+    rw [eLpNorm_norm_rpow_ball (μ := μ) hn two_pos α hp0 hpt hu,
+      ENNReal.toReal_ofReal (by positivity)]
+  have hA₁ : c₁ ≤ |α| * (n * μ.real (ball (0 : E) 1) * 2 ^ (n + (α - 1) * p.toReal) /
+      (n + (α - 1) * p.toReal)) ^ (1 / p.toReal) := by
+    have hnb : 0 < (n : ℝ) + (α - 1) * p.toReal := by linarith
+    have hDu : ∀ z : E, ‖Du z‖ ≤ |α| * ‖z‖ ^ (α - 1) := fun z => by
+      rcases eq_or_ne z 0 with rfl | hz
+      · simp [Du]
+        positivity
+      have hz0 : 0 < ‖z‖ := norm_pos_iff.2 hz
+      simp only [Du, norm_smul, innerSL_apply_norm, Real.norm_eq_abs, abs_mul,
+        abs_of_pos (Real.rpow_pos_of_pos hz0 _), mul_assoc]
+      rw [← Real.rpow_add_one hz0.ne']
+      ring_nf
+      exact le_rfl
+    have hle : eLpNorm Du p (μ.restrict (ball 0 2)) ≤
+        ‖|α|‖ₑ * eLpNorm (fun z : E => ‖z‖ ^ (α - 1)) p (μ.restrict (ball 0 2)) := by
+      rw [← eLpNorm_const_smul]
+      refine eLpNorm_mono_real fun z => (hDu z).trans_eq ?_
+      simp only [Pi.smul_apply, smul_eq_mul]
+    rw [eLpNorm_norm_rpow_ball (μ := μ) hn two_pos (α - 1) hp0 hpt hg] at hle
+    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top enorm_ne_top ENNReal.ofReal_ne_top)
+      hle).trans_eq ?_
+    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), toReal_enorm,
+      Real.norm_eq_abs, abs_abs]
+  have hvy := memWkp_norm_sub_rpow (μ := μ) hn hp hpt hu hg hy
+  refine (WkpSpace.norm_le_sum_eLpNorm _).trans ?_
+  rw [Fin.sum_univ_two]
+  simp only [Fin.val_zero, Fin.val_one, pow_zero, Real.sqrt_one, one_mul, pow_one]
+  have hcoe := WkpSpace.coeFn_ofMemWkp hvy
+  rw [← hA₀, mul_assoc]
+  gcongr
+  · refine ENNReal.toReal_mono hc₀ ?_
+    calc eLpNorm (weakIteratedFDeriv μ B 0 (WkpSpace.ofMemWkp hvy)) p ν
+        = eLpNorm (fun z : E => ‖z - y‖ ^ α) p ν :=
+          eLpNorm_congr_norm_ae (hcoe.mono fun z hz => by
+            rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map, hz])
+      _ ≤ _ := eLpNorm_comp_sub_ball_le (fun z : E => ‖z‖ ^ α) p hy
+  · refine le_trans (ENNReal.toReal_mono hc₁ ?_) hA₁
+    have h1 := weakIteratedFDeriv_congr_ae (μ := μ) (Ω := B) (j := 1) hcoe
+    have h2 := (hasWeakFDeriv_norm_sub_rpow (μ := μ) hn hα y B).weakFDeriv_ae_eq
+    calc eLpNorm (weakIteratedFDeriv μ B 1 (WkpSpace.ofMemWkp hvy)) p ν
+        = eLpNorm (fun z => Du (z - y)) p ν := eLpNorm_congr_norm_ae
+          ((h1.and h2).mono fun z hz => by
+            rw [hz.1, ← norm_weakFDeriv, hz.2])
+      _ ≤ _ := eLpNorm_comp_sub_ball_le Du p hy
+
+/-- **Uniform bound for translated radial powers**: the `W^{1,p}(B(0,1))` norms of `‖· - y‖^α`,
+`y ∈ B(0, 1)`, are bounded (by `‖‖x‖^α‖_{Lᵖ(B(0,2))} + √n ‖D‖x‖^α‖_{Lᵖ(B(0,2))}`; in closed form,
+`PDEResLib.norm_ofMemWkp_norm_sub_rpow_le`). -/
+theorem exists_norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : ℝ≥0∞}
+    [Fact (1 ≤ p)] (hpt : p ≠ ∞) (hu : -(finrank ℝ E : ℝ) < α * p.toReal)
+    (hg : -(finrank ℝ E : ℝ) < (α - 1) * p.toReal) :
+    ∃ K : ℝ, ∀ (y : E) (hy : y ∈ ball (0 : E) 1),
+      ‖WkpSpace.ofMemWkp (memWkp_norm_sub_rpow (μ := μ) hn Fact.out hpt hu hg hy)‖ ≤ K :=
+  ⟨_, fun _ hy => norm_ofMemWkp_norm_sub_rpow_le (μ := μ) hn hpt hu hg hy⟩
+
+/-- **A Sobolev function singular on a dense set** (Evans, §5.2.2, Example 3): for `1 ≤ p < ∞`,
+`α p > -n`, `(α - 1) p > -n` and points `x_k ∈ B(0, 1)`, the series
+`w = Σ_k 2^{-(k+1)} ‖· - x_k‖^α` converges in `W^{1,p}(B(0, 1))` (the partial sums `S_N` converge
+together with their weak differentials in `Lᵖ`), converges a.e. on `B(0, 1)`, and its limit is a.e.
+the pointwise sum. For `α < 0` and `{x_k}` dense, `w` is unbounded on every open subset. -/
+theorem exists_memWkp_tsum_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p : ℝ≥0∞}
+    [Fact (1 ≤ p)] (hpt : p ≠ ∞) (hu : -(finrank ℝ E : ℝ) < α * p.toReal)
+    (hg : -(finrank ℝ E : ℝ) < (α - 1) * p.toReal) (x : ℕ → E) (hx : ∀ k, x k ∈ ball (0 : E) 1) :
+    ∃ w : E → ℝ, MemWkp μ ⟨ball 0 1, isOpen_ball⟩ p 1 w ∧
+      (∀ j ≤ 1, Tendsto (fun N => eLpNorm (fun z =>
+        weakIteratedFDeriv μ ⟨ball 0 1, isOpen_ball⟩ j
+          (fun z => ∑ k ∈ Finset.range N, (1 / 2 : ℝ) ^ (k + 1) * ‖z - x k‖ ^ α) z -
+        weakIteratedFDeriv μ ⟨ball 0 1, isOpen_ball⟩ j w z) p (μ.restrict (ball 0 1)))
+          atTop (𝓝 0)) ∧
+      (∀ᵐ z ∂μ.restrict (ball 0 1), Summable fun k => (1 / 2 : ℝ) ^ (k + 1) * ‖z - x k‖ ^ α) ∧
+      w =ᵐ[μ.restrict (ball 0 1)] fun z => ∑' k, (1 / 2 : ℝ) ^ (k + 1) * ‖z - x k‖ ^ α := by
+  have hp : 1 ≤ p := Fact.out
+  set B : Opens E := ⟨ball 0 1, isOpen_ball⟩
+  set ν := μ.restrict (ball (0 : E) 1)
+  set n := finrank ℝ E
+  set c : ℕ → ℝ := fun k => (1 / 2 : ℝ) ^ (k + 1)
+  have hc0 : ∀ k, 0 ≤ c k := fun k => by positivity
+  set f : ℕ → E → ℝ := fun k z => ‖z - x k‖ ^ α
+  have hv : ∀ k, MemWkp μ B p 1 (f k) := fun k => memWkp_norm_sub_rpow hn hp hpt hu hg (hx k)
+  set v : ℕ → WkpSpace μ B p 1 ℝ := fun k => WkpSpace.ofMemWkp (hv k)
+  obtain ⟨K, hK⟩ := exists_norm_ofMemWkp_norm_sub_rpow_le (μ := μ) hn hpt hu hg
+  have hbound : ∀ k, ‖v k‖ ≤ K := fun k => hK (x k) (hx k)
+  have hsum : Summable fun k => c k • v k :=
+    Summable.of_norm_bounded ((summable_geometric_two.mul_left (1 / 2)).mul_right K)
+      fun k => by
+        rw [norm_smul, Real.norm_of_nonneg (hc0 k)]
+        have : c k = 1 / 2 * (1 / 2) ^ k := by simp only [c]; ring
+        rw [this]
+        exact mul_le_mul_of_nonneg_left (hbound k) (by positivity)
+  set W := ∑' k, c k • v k
+  have hlim := hsum.hasSum.tendsto_sum_nat
+  -- the partial sums as functions
+  set S : ℕ → E → ℝ := fun N z => ∑ k ∈ Finset.range N, c k * ‖z - x k‖ ^ α
+  have hScoe : ∀ N, ((∑ k ∈ Finset.range N, c k • v k : WkpSpace μ B p 1 ℝ) : E → ℝ) =ᵐ[ν] S N := by
+    intro N
+    induction N with
+    | zero =>
+      simp only [Finset.range_zero, Finset.sum_empty, S]
+      exact Lp.coeFn_zero _ _ _
+    | succ N ih =>
+      simp only [Finset.sum_range_succ, WkpSpace.toLp_add,
+        WkpSpace.toLp_smul, S] at ih ⊢
+      filter_upwards [Lp.coeFn_add (∑ k ∈ Finset.range N, c k • v k).toLp (c N • (v N).toLp),
+        Lp.coeFn_smul (c N) (v N).toLp, ih, WkpSpace.coeFn_ofMemWkp (hv N)] with z h1 h2 h3 h4
+      rw [h1, Pi.add_apply, h2, Pi.smul_apply, h3, smul_eq_mul, h4]
+  have hj : ∀ j ≤ 1, Tendsto (fun N => eLpNorm (fun z => weakIteratedFDeriv μ B j (S N) z -
+      weakIteratedFDeriv μ B j W z) p ν) atTop (𝓝 0) := by
+    intro j hj
+    have hcong : ∀ N, (fun z => weakIteratedFDeriv μ B j
+        ((∑ k ∈ Finset.range N, c k • v k : WkpSpace μ B p 1 ℝ) : E → ℝ) z -
+          weakIteratedFDeriv μ B j W z) =ᵐ[ν]
+        fun z => weakIteratedFDeriv μ B j (S N) z - weakIteratedFDeriv μ B j W z := fun N =>
+      (weakIteratedFDeriv_congr_ae (μ := μ) (Ω := B) (j := j) (hScoe N)).mono fun z hz => by
+        simp only [hz]
+    exact (WkpSpace.tendsto_iff_eLpNorm.1 hlim j hj).congr fun N => eLpNorm_congr_ae (hcong N)
+  refine ⟨W, W.memWkp, hj, ?_⟩
+  -- a.e. convergence of the partial sums along a subsequence
+  have h0 : Tendsto (fun N => eLpNorm (S N - (W : E → ℝ)) p ν) atTop (𝓝 0) :=
+    (hj 0 (Nat.zero_le 1)).congr fun N => eLpNorm_congr_norm_ae (ae_of_all _ fun z => by
+      rw [weakIteratedFDeriv_zero_apply, weakIteratedFDeriv_zero_apply, ← map_sub,
+        LinearIsometryEquiv.norm_map, Pi.sub_apply])
+  have hSm : ∀ N, AEStronglyMeasurable (S N) ν := fun N =>
+    (Finset.measurable_sum _ fun k _ => measurable_const.mul
+      ((continuous_norm.comp (continuous_id.sub continuous_const)).measurable.pow_const
+        _)).aestronglyMeasurable
+  have hmeas : TendstoInMeasure ν S atTop (W : E → ℝ) :=
+    tendstoInMeasure_of_tendsto_eLpNorm (zero_lt_one.trans_le hp).ne' hSm W.memWkp.memLp.1 h0
+  obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
+  have key : ∀ᵐ z ∂ν, Summable (fun k => c k * ‖z - x k‖ ^ α) ∧
+      (W : E → ℝ) z = ∑' k, c k * ‖z - x k‖ ^ α := by
+    filter_upwards [hae] with z hz
+    have hnn : ∀ k, 0 ≤ c k * ‖z - x k‖ ^ α := fun k =>
+      mul_nonneg (hc0 k) (Real.rpow_nonneg (norm_nonneg _) _)
+    have hmono : Monotone fun N => S N z := fun N M hNM =>
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hNM) fun k _ _ => hnn k
+    have hle : ∀ N, S N z ≤ (W : E → ℝ) z := fun N =>
+      (hmono (hns.id_le N)).trans ((hmono.comp hns.monotone).ge_of_tendsto hz N)
+    have hs : Summable (fun k => c k * ‖z - x k‖ ^ α) := summable_of_sum_range_le hnn hle
+    refine ⟨hs, tendsto_nhds_unique hz ?_⟩
+    exact (hs.hasSum.tendsto_sum_nat).comp hns.tendsto_atTop
+  exact ⟨key.mono fun z hz => hz.1, key.mono fun z hz => hz.2⟩
 
 end PDEResLib

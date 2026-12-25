@@ -64,6 +64,14 @@ theorem laplacian_comp_linearIsometryEquiv_eq_zero {u : E → F} (A : E' ≃ₗ�
     (h : Δ u (A x) = 0) : Δ (u ∘ A) x = 0 := by
   rw [laplacian_comp_linearIsometryEquiv, h]
 
+/-- Harmonicity is preserved by composition with a linear isometry on the right. -/
+theorem harmonicAt_comp_linearIsometryEquiv {u : E → F} (A : E' ≃ₗᵢ[ℝ] E) {x : E'}
+    (hu : HarmonicAt u (A x)) : HarmonicAt (u ∘ A) x := by
+  refine ⟨hu.1.comp x A.contDiff.contDiffAt, ?_⟩
+  filter_upwards [A.continuous.continuousAt.eventually hu.2] with y hy
+  rw [laplacian_comp_linearIsometryEquiv]
+  exact hy
+
 /-- **Translation invariance of the Laplacian:** `Δ(u(· + a))(x) = (Δu)(x + a)`
 (unconditionally). -/
 theorem laplacian_comp_add_right (u : E → F) (a x : E) :

@@ -122,6 +122,19 @@ theorem besovNorm_fourierMultiplierCLM_le {a : V → ℂ} (ha : a.HasTemperateGr
 
 /-! ### Derivatives -/
 
+open LineDeriv in
+/-- **Derivatives** map `B^s_{p,q}` to `B^{s−1}_{p,q}`:
+`‖∂_m u‖_{B^{s−1}_{p,q}} ≤ 2π · 3 · 2^{|s|} · C_m · ‖u‖_{B^s_{p,q}}`. -/
+theorem besovNorm_lineDeriv_le (m : V) (hq : 1 ≤ q) (u : 𝓢'(V, ℂ)) :
+    χ.besovNorm (s - 1) p q (∂_{m} u) ≤
+      ‖2 * Real.pi * Complex.I‖ₑ * (3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) * χ.derivConst m)) *
+        χ.besovNorm s p q u := by
+  rw [TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM, besovNorm_smul, mul_assoc _ (3 * _)]
+  exact mul_le_mul_right (χ.besovNorm_fourierMultiplierCLM_le (s := s) (p := p)
+    (hasTemperateGrowth_inner m)
+    (χ.derivSymbol m) (fun j ξ => χ.derivSymbol_apply m j ξ)
+    (χ.eLpNorm_fourierInv_derivSymbol_le m) hq u) _
+
 end Cutoff
 
 end Besov

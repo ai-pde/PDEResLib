@@ -118,6 +118,39 @@ private theorem integral_mul_exp_neg_le_aux (hab : a ≤ b) (hβ : IntervalInteg
     hβx
   nlinarith
 
+/-- **Grönwall's inequality (integral form).** Let `β ≥ 0` a.e. on `[a, b]` be integrable, and let
+`φ t ≤ α t + ∫_a^t β s φ s ds` for `t ∈ [a, b]`, with `β φ` and `α β` integrable on `[a, b]`. Then
+`φ t ≤ α t + ∫_a^t α s β s exp (∫_s^t β) ds` for `t ∈ [a, b]`. -/
+theorem le_add_integral_mul_exp_of_le_add_integral_mul (hβ : IntervalIntegrable β volume a b)
+    (hβ0 : ∀ᵐ s ∂volume.restrict (Icc a b), 0 ≤ β s)
+    (hβφ : IntervalIntegrable (fun s => β s * φ s) volume a b)
+    (hαβ : IntervalIntegrable (fun s => α s * β s) volume a b)
+    (hφ : ∀ t ∈ Icc a b, φ t ≤ α t + ∫ s in a..t, β s * φ s) {t : ℝ} (ht : t ∈ Icc a b) :
+    φ t ≤ α t + ∫ s in a..t, α s * β s * Real.exp (∫ r in s..t, β r) := by
+  have hsub : uIcc a t ⊆ uIcc a b := uIcc_subset_uIcc left_mem_uIcc (Icc_subset_uIcc ht)
+  have hβt : IntervalIntegrable β volume a t := hβ.mono_set hsub
+  obtain ⟨h1, -⟩ := integral_mul_exp_neg_le_aux ht.1 hβt
+    (ae_restrict_of_ae_restrict_of_subset (Icc_subset_Icc le_rfl ht.2) hβ0)
+    (hβφ.mono_set hsub) (hαβ.mono_set hsub)
+    (fun s hs => hφ s ⟨hs.1, hs.2.trans ht.2⟩)
+  set B : ℝ → ℝ := fun t => ∫ s in a..t, β s with hB
+  have hR : ∫ s in a..t, β s * φ s ≤ ∫ s in a..t, α s * β s * Real.exp (∫ r in s..t, β r) := by
+    have hexp : ∫ s in a..t, α s * β s * Real.exp (∫ r in s..t, β r) =
+        Real.exp (B t) * ∫ s in a..t, α s * β s * Real.exp (-B s) := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun s hs => ?_
+      have hs' : s ∈ uIcc a b := uIcc_subset_uIcc left_mem_uIcc (Icc_subset_uIcc ht)
+        (uIcc_subset_uIcc left_mem_uIcc right_mem_uIcc hs)
+      have e : ∫ r in s..t, β r = B t - B s :=
+        (intervalIntegral.integral_interval_sub_left (hβ.mono_set hsub)
+          (hβ.mono_set (uIcc_subset_uIcc left_mem_uIcc hs'))).symm
+      rw [e, sub_eq_add_neg, Real.exp_add]
+      ring
+    rw [hexp]
+    have h2 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos (B t)).le
+    rwa [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h2
+  linarith [hφ t ht]
+
 /-- **Grönwall's inequality (integral form), monotone `α`.** Let `β ≥ 0` a.e. on `[a, b]` be
 integrable, `α` monotone on `[a, b]`, and `φ t ≤ α t + ∫_a^t β s φ s ds` for `t ∈ [a, b]`, with
 `β φ` integrable. Then `φ t ≤ α t exp (∫_a^t β)` for `t ∈ [a, b]`. -/

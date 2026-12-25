@@ -102,11 +102,29 @@ theorem contDiff_toZeroAtInfty (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
   contDiff_fourierInv u hn
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- If `(Module.finrank ℝ E : ℝ) < 2 * (s - 1)`, then `(Module.finrank ℝ E : ℝ)` is strictly less
-than `2 * s`. -/
 theorem finrank_lt_of_sub_one (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1)) :
     (Module.finrank ℝ E : ℝ) < 2 * s := by
   linarith
+
+/-- `∫ ‖ξ‖ ‖𝓕u(ξ)‖ dξ ≤ C_{E,s−1} ‖u‖_{H^s}` for `s > 1 + d/2`. -/
+theorem integral_norm_mul_norm_fourierRep_le (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
+    (u : BesselPotentialSpace E F s 2) :
+    ∫ ξ, ‖ξ‖ * ‖fourierRep u ξ‖ ≤ (sobolevEmbeddingConst E (s - 1)).toReal * ‖u‖ := by
+  have hint : Integrable fun ξ => ‖ξ‖ * ‖fourierRep u ξ‖ := by
+    simpa only [pow_one] using integrable_pow_mul_fourierRep u (k := 1) (by simpa using hs)
+  have h := lintegral_pow_mul_enorm_le s 1 (aestronglyMeasurable_fourierRep u)
+  simp only [pow_one, Nat.cast_one] at h
+  rw [← enorm_sq_eq_lintegral, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul,
+    show (1 : ℝ) - s = -(s - 1) by ring, ← sobolevEmbeddingConst] at h
+  norm_num at h
+  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun ξ => by positivity)
+    hint.aestronglyMeasurable]
+  have he : ∀ ξ, ENNReal.ofReal (‖ξ‖ * ‖fourierRep u ξ‖) = ‖ξ‖ₑ * ‖fourierRep u ξ‖ₑ := fun ξ => by
+    rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm]
+  simp_rw [he]
+  rw [← toReal_enorm u, ← ENNReal.toReal_mul]
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top
+    (sobolevEmbeddingConst_lt_top (s := s - 1) (by linarith)).ne enorm_ne_top) h
 
 open Real in
 /-- **Derivatives of the continuous representative**: for `s > 1 + d/2`,

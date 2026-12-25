@@ -69,16 +69,12 @@ irrelevant to every statement. -/
 def fundamentalSolution (x : E) : ℝ := fundamentalSolutionRadial E ‖x‖
 
 omit [FiniteDimensional ℝ E] in
-/-- If `finrank ℝ E = 2`, then `fundamentalSolutionRadial E r` equals `-Real.log r / (μHE[finrank
-ℝ E - 1] : Measure E).real (sphere 0 1)`. -/
 theorem fundamentalSolutionRadial_of_finrank_eq_two (h : finrank ℝ E = 2) (r : ℝ) :
     fundamentalSolutionRadial E r =
       -Real.log r / (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) := by
   rw [fundamentalSolutionRadial, if_pos h]
 
 omit [FiniteDimensional ℝ E] in
-/-- If `finrank ℝ E ≠ 2`, then `fundamentalSolutionRadial E r` equals `r ^ (2 - (finrank ℝ E : ℝ))
-/ (((finrank ℝ E : ℝ) - 2) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1))`. -/
 theorem fundamentalSolutionRadial_of_finrank_ne_two (h : finrank ℝ E ≠ 2) (r : ℝ) :
     fundamentalSolutionRadial E r = r ^ (2 - (finrank ℝ E : ℝ)) /
       (((finrank ℝ E : ℝ) - 2) * (μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1)) := by
@@ -99,6 +95,12 @@ theorem measureReal_sphere_eq_two_pi (h : finrank ℝ E = 2) :
   rw [← hb, measureReal_def, InnerProductSpace.volume_ball, h]
   have hΓ : Real.Gamma 2 = 1 := by simp
   norm_num [Real.sq_sqrt Real.pi_pos.le, hΓ, Real.pi_pos.le]
+
+/-- `Φ(x) = −log ‖x‖ / (2π)` in the plane. -/
+theorem fundamentalSolution_of_finrank_eq_two (h : finrank ℝ E = 2) (x : E) :
+    fundamentalSolution x = -Real.log ‖x‖ / (2 * Real.pi) := by
+  rw [fundamentalSolution, fundamentalSolutionRadial_of_finrank_eq_two h,
+    measureReal_sphere_eq_two_pi h]
 
 omit [FiniteDimensional ℝ E] in
 /-- `Φ(x) = 1 / ((n − 2) σₙ ‖x‖^{n−2})` for `n ≥ 3`. -/
@@ -122,6 +124,13 @@ theorem fundamentalSolution_pos (h : 3 ≤ finrank ℝ E) {x : E} (hx : x ≠ 0)
   have := norm_pos_iff.mpr hx
   rw [fundamentalSolution_of_three_le_finrank h]
   positivity
+
+omit [FiniteDimensional ℝ E] in
+theorem measurable_fundamentalSolution : Measurable (fundamentalSolution : E → ℝ) := by
+  unfold fundamentalSolution fundamentalSolutionRadial
+  split_ifs
+  · exact ((Real.measurable_log.comp measurable_norm).neg).div_const _
+  · exact (measurable_norm.pow_const _).div_const _
 
 /-! ### Derivatives -/
 
@@ -245,9 +254,6 @@ theorem hasGradientAt_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
   rw [hasGradientAt_iff_hasFDerivAt]
   exact h
 
-/-- If `x ≠ x₀`, then the gradient of `(fun y : E => fundamentalSolution (y - x₀))` at `x` equals
-`-(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * ‖x - x₀‖ ^ finrank ℝ E)) • (x -
-x₀)`. -/
 theorem gradient_fundamentalSolution_sub {x₀ x : E} (hx : x ≠ x₀) :
     gradient (fun y : E => fundamentalSolution (y - x₀)) x =
       -(1 / ((μHE[finrank ℝ E - 1] : Measure E).real (sphere 0 1) * ‖x - x₀‖ ^ finrank ℝ E)) •
@@ -287,6 +293,13 @@ theorem laplacian_fundamentalSolution {x : E} (hx : x ≠ 0) :
     push_cast
     field_simp
     ring
+
+/-- `Φ` is harmonic on `E ∖ {0}`. -/
+theorem harmonicOnNhd_fundamentalSolution :
+    HarmonicOnNhd (fundamentalSolution : E → ℝ) {x | x ≠ 0} := fun _ hx =>
+  ⟨contDiffAt_infty.mp (contDiffAt_fundamentalSolution hx) 2, by
+    filter_upwards [isOpen_ne.mem_nhds hx] with y hy
+    exact laplacian_fundamentalSolution hy⟩
 
 /-- The scaled translate `y ↦ Φ(c • (y − p))` is harmonic at every `x` with `c • (x − p) ≠ 0`. -/
 theorem laplacian_fundamentalSolution_smul_sub {c : ℝ} {x p : E} (h : c • (x - p) ≠ 0) :

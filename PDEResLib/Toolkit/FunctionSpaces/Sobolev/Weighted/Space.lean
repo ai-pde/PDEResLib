@@ -89,6 +89,11 @@ theorem MemWeightedWkp.of_le (h : MemWeightedWkp μ w p k f) (hjk : j ≤ k) :
 theorem memWeightedWkp_zero : MemWeightedWkp μ w p k (0 : E → F) :=
   ⟨0, .zero, fun i _ => MemLp.zero (ε := E [×i]→L[ℝ] F)⟩
 
+/-- `W^{k,p}(Ω, w)` is closed under negation. -/
+theorem MemWeightedWkp.neg (h : MemWeightedWkp μ w p k f) : MemWeightedWkp μ w p k (-f) :=
+  let ⟨D, hD, hp⟩ := h
+  ⟨-D, hD.neg, fun i hi => (hp i hi).neg⟩
+
 /-- `W^{k,p}(Ω, w)` is closed under multiplication by a constant of any normed field `𝕜` acting
 on `F` (commuting with the real scalars), e.g. `𝕜 = ℂ` for complex-valued `f`. -/
 theorem MemWeightedWkp.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F]
@@ -103,6 +108,11 @@ theorem MemWeightedWkp.add [OpensMeasurableSpace E] (hf : MemWeightedWkp μ w p 
   let ⟨D₁, hD₁, hp₁⟩ := hf
   let ⟨D₂, hD₂, hp₂⟩ := hg
   ⟨D₁ + D₂, hD₁.add hD₂, fun i hi => MemLp.add (ε := E [×i]→L[ℝ] F) (hp₁ i hi) (hp₂ i hi)⟩
+
+/-- `W^{k,p}(Ω, w)` is closed under subtraction. -/
+theorem MemWeightedWkp.sub [OpensMeasurableSpace E] (hf : MemWeightedWkp μ w p k f)
+    (hg : MemWeightedWkp μ w p k g) : MemWeightedWkp μ w p k (f - g) := by
+  simpa only [sub_eq_add_neg] using hf.add hg.neg
 
 variable [BorelSpace E] [FiniteDimensional ℝ E]
 
@@ -147,6 +157,12 @@ theorem MemWeightedWkp.weakIteratedFDeriv_const_smul {𝕜 : Type*} [NormedField
     weakIteratedFDeriv μ Ω j (c • f) =ᵐ[μ.restrict Ω] c • weakIteratedFDeriv μ Ω j f :=
   (h.hasWeakFTaylorSeriesUpTo.const_smul c).weakIteratedFDeriv_ae_eq hj
 
+omit [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- **The trivial weight**: `W^{k,p}(Ω, 1; F) = W^{k,p}(Ω; F)`. -/
+theorem memWeightedWkp_one_iff : MemWeightedWkp μ (ContinuousWeight.one Ω) p k f ↔
+    MemWkp μ Ω p k f := by
+  rw [MemWeightedWkp, ContinuousWeight.measure_one, memWkp_iff]
+
 end Predicate
 
 /-! ### The subspace of `Lᵖ(w μ)` -/
@@ -172,6 +188,11 @@ theorem smul_mem_WeightedWkp {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜
     (c : 𝕜) {u : Lp F p (w.measure μ)} (hu : u ∈ WeightedWkp μ w p k F) :
     c • u ∈ WeightedWkp μ w p k F :=
   (MemWeightedWkp.const_smul c hu).congr_ae ((w.ae_measure_iff μ).1 (Lp.coeFn_smul _ _).symm)
+
+/-- Membership in `WeightedWkp`. -/
+theorem mem_WeightedWkp_iff {u : Lp F p (w.measure μ)} :
+    u ∈ WeightedWkp μ w p k F ↔ MemWeightedWkp μ w p k u :=
+  Iff.rfl
 
 /-- `W^{k',p}_w ⊆ W^{k,p}_w` for `k ≤ k'`. -/
 theorem WeightedWkp_anti (h : k ≤ k') : WeightedWkp μ w p k' F ≤ WeightedWkp μ w p k F :=
@@ -228,8 +249,6 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
     (fun u v h => by cases u; cases v; exact congrArg toWeightedWkpSpace (Subtype.ext h))
     fun _ _ => rfl
 
-/-- The successive scalar actions of `R` and `𝕜` are compatible with scalar multiplication on
-`WeightedWkpSpace μ w p k F`. -/
 instance instIsScalarTower {R 𝕜 : Type*} [NormedField R] [NormedField 𝕜] [NormedSpace R F]
     [NormedSpace 𝕜 F] [SMulCommClass ℝ R F] [SMulCommClass ℝ 𝕜 F] [SMul R 𝕜]
     [IsScalarTower R 𝕜 F] : IsScalarTower R 𝕜 (WeightedWkpSpace μ w p k F) :=
@@ -452,6 +471,12 @@ theorem norm_eq_sum (hp : p ≠ ∞) (u : WeightedWkpSpace μ w p k F) :
   rw [norm_def, PiLp.norm_eq_sum (ENNReal.toReal_pos (zero_lt_one.trans_le Fact.out).ne' hp)]
   rfl
 
+/-- The squared norm of `W^{k,2}_w`: `‖u‖² = Σ_{j ≤ k} ‖D^j u‖²_{L²(w μ)}`. -/
+theorem norm_sq_eq_sum (u : WeightedWkpSpace μ w 2 k F) :
+    ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ‖derivLp j (Nat.lt_succ_iff.1 j.2) u‖ ^ 2 := by
+  rw [norm_def, PiLp.norm_sq_eq_of_L2]
+  rfl
+
 /-- `‖D^j u‖_{Lᵖ(w μ)} ≤ ‖u‖`. -/
 theorem norm_derivLp_le (j : ℕ) (hj : j ≤ k) (u : WeightedWkpSpace μ w p k F) :
     ‖derivLp j hj u‖ ≤ ‖u‖ :=
@@ -461,11 +486,23 @@ theorem norm_derivLp_le (j : ℕ) (hj : j ≤ k) (u : WeightedWkpSpace μ w p k 
 theorem norm_toLp_le (u : WeightedWkpSpace μ w p k F) : ‖u.toLp‖ ≤ ‖u‖ :=
   (norm_derivLp_zero u).symm.trans_le (norm_derivLp_le 0 _ u)
 
+/-- `D^j u` depends continuously on `u`. -/
+theorem continuous_derivLp (j : ℕ) (hj : j ≤ k) :
+    Continuous (derivLp j hj : WeightedWkpSpace μ w p k F → _) :=
+  ((derivLpₗ μ w p k F j hj).mkContinuous 1 fun u => by
+    simpa using norm_derivLp_le j hj u).continuous
+
 /-! ### The inclusion `W^{k',p}_w → W^{k,p}_w` -/
 
 section Inclusion
 
 variable {k' : ℕ}
+
+omit [Fact (1 ≤ p)] in
+/-- The weak differentials do not depend on the order of the space. -/
+theorem derivLp_inclusionₗ (h : k ≤ k') (j : ℕ) (hj : j ≤ k)
+    (u : WeightedWkpSpace μ w p k' F) :
+    derivLp j hj (inclusionₗ μ w p F h u) = derivLp j (hj.trans h) u := rfl
 
 /-- The inclusion `W^{k',p}_w → W^{k,p}_w` does not increase the norm. -/
 theorem norm_inclusionₗ_le (h : k ≤ k') (u : WeightedWkpSpace μ w p k' F) :
@@ -617,6 +654,9 @@ def toLpCLM : WeightedWkpSpace μ w p k F →L[𝕜] Lp F p (w.measure μ) :=
 @[simp]
 theorem toLpCLM_apply (u : WeightedWkpSpace μ w p k F) : toLpCLM 𝕜 μ w p k F u = u.toLp := rfl
 
+theorem norm_toLpCLM_le : ‖toLpCLM 𝕜 μ w p k F‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 variable (𝕜 μ w p k F) in
 /-- The weak differential `u ↦ D^j u ∈ Lᵖ(w μ; FrobeniusMultilinear E F j)` (`j ≤ k`) as a
 continuous linear map of norm at most `1`, `𝕜`-linear for any nontrivially normed field `𝕜`
@@ -627,10 +667,12 @@ def derivLpCLM (j : ℕ) (hj : j ≤ k) :
     { toFun := derivLp j hj, map_add' := derivLp_add j hj, map_smul' := derivLp_smul j hj } 1
     fun u => by simpa using norm_derivLp_le j hj u
 
-/-- If `j ≤ k`, then `derivLpCLM 𝕜 μ w p k F j hj u` equals `derivLp j hj u`. -/
 @[simp]
 theorem derivLpCLM_apply (j : ℕ) (hj : j ≤ k) (u : WeightedWkpSpace μ w p k F) :
     derivLpCLM 𝕜 μ w p k F j hj u = derivLp j hj u := rfl
+
+theorem norm_derivLpCLM_le (j : ℕ) (hj : j ≤ k) : ‖derivLpCLM 𝕜 μ w p k F j hj‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 variable (𝕜 μ w p F) in
 /-- The inclusion `W^{k',p}(Ω, w; F) → W^{k,p}(Ω, w; F)` for `k ≤ k'`, of norm at most `1`,
@@ -644,6 +686,10 @@ def inclusion (h : k ≤ k') : WeightedWkpSpace μ w p k' F →L[𝕜] WeightedW
 @[simp]
 theorem toLp_inclusion (h : k ≤ k') (u : WeightedWkpSpace μ w p k' F) :
     (inclusion 𝕜 μ w p F h u).toLp = u.toLp := rfl
+
+/-- The inclusion `W^{k',p}_w → W^{k,p}_w` has norm at most `1`. -/
+theorem norm_inclusion_le (h : k ≤ k') : ‖inclusion 𝕜 μ w p F h‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 end ContinuousLinearMaps
 
@@ -695,6 +741,55 @@ section InnerProduct
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E} {w : ContinuousWeight Ω}
   {k : ℕ} {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
+
+/-- The inner product of `H^k_w`: `⟪u, v⟫ = Σ_{j ≤ k} ∫_Ω w ⟪D^j u, D^j v⟫_F`, with the Frobenius
+inner product of `j`-multilinear maps. -/
+theorem inner_def (u v : WeightedWkpSpace μ w 2 k F) :
+    ⟪u, v⟫ = ∑ j : Fin (k + 1), ∫ x in Ω, w x * frobeniusInner j (weakIteratedFDeriv μ Ω j u x)
+      (weakIteratedFDeriv μ Ω j v x) ∂μ := by
+  change ⟪toPiLp μ w 2 k F u, toPiLp μ w 2 k F v⟫ = _
+  rw [PiLp.inner_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [toPiLp_apply, toPiLp_apply, L2.inner_def, w.integral_measure]
+  refine integral_congr_ae ((w.ae_measure_iff μ).1 ?_)
+  filter_upwards [(w.ae_measure_iff μ).2 (ae_restrict_mem Ω.isOpen.measurableSet),
+    coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u, coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) v]
+    with x _ h1 h2
+  rw [h1, h2, smul_eq_mul]
+  rfl
+
+/-- **The norm in coordinates on `ℝⁿ`**: for `E = EuclideanSpace ℝ (Fin n)`,
+`‖u‖² = Σ_{j ≤ k} Σ_{i : Fin j → Fin n} ∫_Ω w ‖∂_{i 0} ⋯ ∂_{i (j-1)} u‖²`, the iterated weak partial
+derivatives being taken along ordered tuples `i` of coordinate directions. -/
+theorem norm_sq_eq_sum_euclidean {n : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin n))}
+    {Ω : Opens (EuclideanSpace ℝ (Fin n))} {w : ContinuousWeight Ω}
+    (u : WeightedWkpSpace μ w 2 k F) :
+    ‖u‖ ^ 2 = ∑ j : Fin (k + 1), ∑ i : Fin j → Fin n, ∫ x in Ω, w x *
+      ‖weakIteratedFDeriv μ Ω j u x (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 ∂μ := by
+  rw [← real_inner_self_eq_norm_sq, inner_def]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.2
+  set b := EuclideanSpace.basisFun (Fin n) ℝ
+  have hpt : ∀ x, frobeniusInner j (weakIteratedFDeriv μ Ω j u x) (weakIteratedFDeriv μ Ω j u x)
+      = ∑ i : Fin j → Fin n,
+        ‖weakIteratedFDeriv μ Ω j u x (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2 := by
+    intro x
+    have h := FrobeniusMultilinear.norm_sq_eq_sum b
+      (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x))
+    rw [← real_inner_self_eq_norm_sq, FrobeniusMultilinear.inner_eq_frobeniusInnerWith b] at h
+    simp only [b, EuclideanSpace.basisFun_apply] at h
+    rw [frobeniusInner, frobeniusInnerWith_eq (stdOrthonormalBasis ℝ _) b]
+    exact h
+  -- integrability of each term
+  have hint : ∀ i : Fin j → Fin n, Integrable (fun x => w x *
+      ‖weakIteratedFDeriv μ Ω j u x (fun l => EuclideanSpace.single (i l) (1 : ℝ))‖ ^ 2)
+      (μ.restrict Ω) := by
+    intro i
+    have hm := memLp_apply_const (u.memWeightedWkp.memLp_weakIteratedFDeriv hj)
+      (fun l => EuclideanSpace.single (i l) (1 : ℝ))
+    exact (w.integrable_measure_iff μ).1 hm.norm.integrable_sq
+  simp only [hpt, Finset.mul_sum]
+  exact integral_finsetSum _ fun i _ => hint i
 
 end InnerProduct
 

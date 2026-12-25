@@ -47,6 +47,21 @@ variable [μ.IsAddHaarMeasure]
 
 /-! ### Interior convergence of mollifications -/
 
+/-- **Interior mollification**: if `Ω'` lies in a compact subset `K` of `Ω` and the radii of the
+bump functions `φ i` tend to `0`, then eventually the mollification `φ i.normed μ ⋆ f` of
+`f ∈ W^{k,p}(Ω)` (`1 ≤ p < ∞`) is smooth on `Ω'` and lies in `W^{k,p}(Ω')`. -/
+theorem MemWkp.eventually_memWkp_normed_convolution (h : MemWkp μ Ω p k f) (hp : 1 ≤ p)
+    (hp' : p ≠ ⊤) {K : Set E} (hK : IsCompact K) (hΩ'K : (Ω' : Set E) ⊆ K) (hKΩ : K ⊆ Ω)
+    {ι : Type*} {φ : ι → ContDiffBump (0 : E)} {l : Filter ι}
+    (hφ : Tendsto (fun i => (φ i).rOut) l (𝓝 0)) :
+    ∀ᶠ i in l, ContDiffOn ℝ ∞ ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) Ω' ∧
+      MemWkp μ Ω' p k ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) := by
+  filter_upwards [hφ.eventually (hK.eventually_subset_shrinkOpens hKΩ)] with i hi
+  have hle : Ω' ≤ shrinkOpens Ω (φ i).rOut := fun x hx => hi (hΩ'K hx)
+  exact ⟨(contDiffOn_normed_convolution (φ i)
+    (locallyIntegrableOn_of_memLp_restrict h.memLp hp)).mono hle,
+    (h.normed_convolution_shrinkOpens hp hp' (φ i)).mono_set hle⟩
+
 /-- **Interior approximation by mollification** (Evans §5.3.1, Theorem 1): for `f ∈ W^{k,p}(Ω)`,
 `1 ≤ p < ∞`, an open `Ω'` contained in a compact subset `K` of `Ω`, and `j ≤ k`,
 `D^j (φ i.normed μ ⋆ f) → D^j f` in `Lᵖ(Ω')` as the radii of the bump functions tend to `0`; that

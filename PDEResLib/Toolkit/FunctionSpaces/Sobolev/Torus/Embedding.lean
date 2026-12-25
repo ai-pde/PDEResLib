@@ -56,23 +56,21 @@ variable {s : ℝ}
 /-- The Wiener norm `Σₖ |û(k)|`. -/
 def wiener (u : TorusSobolev d s) : ℝ := ∑' k, ‖coeff u k‖
 
-/-- `(bracket k ^ (-s)) ^ (2 : ℝ)` equals `bracket k ^ (-2 * s)`. -/
+/-- The Wiener norm is nonnegative. -/
+theorem wiener_nonneg (u : TorusSobolev d s) : 0 ≤ wiener u := tsum_nonneg fun _ => norm_nonneg _
+
 private theorem rpow_neg_sq (k : d → ℤ) :
     (bracket k ^ (-s)) ^ (2 : ℝ) = bracket k ^ (-2 * s) := by
   rw [← Real.rpow_mul (bracket_pos k).le]; ring_nf
 
-/-- `(bracket k ^ s * ‖coeff u k‖) ^ (2 : ℝ)` equals `bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2`. -/
 private theorem weighted_sq (u : TorusSobolev d s) (k : d → ℤ) :
     (bracket k ^ s * ‖coeff u k‖) ^ (2 : ℝ) = bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2 := by
   rw [Real.rpow_two, mul_pow, rpow_bracket_sq]
 
-/-- `bracket k ^ (-s) * (bracket k ^ s * ‖coeff u k‖)` equals the norm of `coeff u k`. -/
 private theorem weighted_mul (u : TorusSobolev d s) (k : d → ℤ) :
     bracket k ^ (-s) * (bracket k ^ s * ‖coeff u k‖) = ‖coeff u k‖ := by
   rw [← mul_assoc, ← Real.rpow_add (bracket_pos k)]; simp
 
-/-- If `(Fintype.card d : ℝ) / 2 < s`, then the map `fun k => ‖coeff u k‖` is summable and `∑' k,
-‖coeff u k‖` is bounded above by `sobolevConst d s * ‖u‖`. -/
 private theorem cs (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
     (Summable fun k => ‖coeff u k‖) ∧ ∑' k, ‖coeff u k‖ ≤ sobolevConst d s * ‖u‖ := by
   have h := Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg (Real.HolderConjugate.two_two)
@@ -121,15 +119,39 @@ def toC (hs : (Fintype.card d : ℝ) / 2 < s) : TorusSobolev d s →L[ℂ] C(Uni
       · simp only [norm_smul, mFourier_norm, mul_one]
         exact wiener_le hs u
 
-/-- `s > d/2` implies `s ≥ 0`. -/
-theorem nonneg_of_half_card_lt (hs : (Fintype.card d : ℝ) / 2 < s) : 0 ≤ s := by
-  have : (0 : ℝ) ≤ Fintype.card d := Nat.cast_nonneg _
-  linarith
+/-- `toC u = Σₖ û(k) e_k` in `C(𝕋ᵈ)`. -/
+theorem toC_eq_tsum (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    toC hs u = ∑' k, coeff u k • mFourier k := rfl
+
+/-- `(toC u)(x) = Σₖ û(k) e^{2πi k·x}`. -/
+theorem toC_apply (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) (x : UnitAddTorus d) :
+    toC hs u x = ∑' k, coeff u k * mFourier k x := by
+  have h := (ContinuousMap.evalCLM ℂ x).hasSum
+    (summable_coeff_smul_mFourier hs u).hasSum
+  simp only [ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply, smul_eq_mul] at h
+  exact h.tsum_eq.symm
 
 /-- The Fourier series of `u` converges uniformly to `toC u`. -/
 theorem hasSum_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
     HasSum (fun k => coeff u k • mFourier k) (toC hs u) :=
   (summable_coeff_smul_mFourier hs u).hasSum
+
+/-- `‖u‖_∞ ≤ Σ |û(k)| ≤ sobolevConst d s ‖u‖_{Hˢ}`. -/
+theorem norm_toC_le_wiener (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    ‖toC hs u‖ ≤ wiener u := by
+  refine (norm_tsum_le_tsum_norm ?_).trans ?_
+  · simpa only [norm_smul, mFourier_norm, mul_one] using summable_norm_coeff hs u
+  · simp only [norm_smul, mFourier_norm, mul_one, wiener, le_refl]
+
+/-- **Sobolev embedding**: `‖u‖_∞ ≤ sobolevConst d s ‖u‖_{Hˢ}` for `s > d/2`. -/
+theorem norm_toC_le (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
+    ‖toC hs u‖ ≤ sobolevConst d s * ‖u‖ :=
+  (norm_toC_le_wiener hs u).trans (wiener_le hs u)
+
+/-- `s > d/2` implies `s ≥ 0`. -/
+theorem nonneg_of_half_card_lt (hs : (Fintype.card d : ℝ) / 2 < s) : 0 ≤ s := by
+  have : (0 : ℝ) ≤ Fintype.card d := Nat.cast_nonneg _
+  linarith
 
 /-- `toC u` is a continuous representative of `toL2 u ∈ L²(𝕋ᵈ)`. -/
 theorem toLp_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
@@ -140,6 +162,29 @@ theorem toLp_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s) :
   simp only [mFourierCoeff_toL2] at h2
   simp only [map_smul] at h1
   exact h1.unique h2
+
+/-- The Fourier coefficients of `toC u` are `û(k)`. -/
+theorem mFourierCoeff_toC (hs : (Fintype.card d : ℝ) / 2 < s) (u : TorusSobolev d s)
+    (k : d → ℤ) : mFourierCoeff (toC hs u) k = coeff u k := by
+  rw [← mFourierCoeff_toLp, toLp_toC hs u, mFourierCoeff_toL2]
+
+/-- `Hˢ → C(𝕋ᵈ)` is injective. -/
+theorem toC_injective (hs : (Fintype.card d : ℝ) / 2 < s) :
+    Function.Injective (toC (d := d) hs) := fun u v h => by
+  ext k
+  rw [← mFourierCoeff_toC hs, ← mFourierCoeff_toC hs, h]
+
+/-- Compatibility of `toC` with the inclusions: the continuous function of `u ∈ Hˢ` does not
+depend on the space `Hᵗ ⊃ Hˢ` (`t > d/2`) it is viewed in. -/
+theorem toC_inclusion {t : ℝ} (hs : (Fintype.card d : ℝ) / 2 < s)
+    (ht : (Fintype.card d : ℝ) / 2 < t) (h : t ≤ s) (u : TorusSobolev d s) :
+    toC ht (inclusion h u) = toC hs u := by
+  simp only [toC_eq_tsum, coeff_inclusion]
+
+/-- Compatibility of `toC` with the identification `ofEq` of equal exponents. -/
+theorem toC_ofEq {t : ℝ} (hs : (Fintype.card d : ℝ) / 2 < s) (ht : (Fintype.card d : ℝ) / 2 < t)
+    (h : s = t) (u : TorusSobolev d s) : toC ht (ofEq h u) = toC hs u := by
+  simp only [toC_eq_tsum, coeff_ofEq]
 
 end TorusSobolev
 

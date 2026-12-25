@@ -348,6 +348,17 @@ theorem comp_contDiff_of_measure_ne_top {p : ℝ≥0∞} (hΩ : μ Ω ≠ ⊤) (
   refine (norm_le_norm_add_norm_sub' (G (u x)) (G 0)).trans (le_trans ?_ (le_abs_self _))
   linarith
 
+/-- **`Lᵖ` bound for the weak differential of `G ∘ u`**: `‖D(G ∘ u)‖_{Lᵖ(Ω)} ≤ C ‖Du‖_{Lᵖ(Ω)}` for
+`u ∈ W^{1,p}(Ω; F)` and `‖DG‖ ≤ C`. -/
+theorem eLpNorm_weakFDeriv_comp_contDiff_le {p : ℝ≥0∞} (hu : MemWkp μ Ω p 1 u)
+    (hG : ContDiff ℝ 1 G) (hC : ∀ y, ‖fderiv ℝ G y‖ ≤ C) :
+    eLpNorm (weakFDeriv μ Ω (fun x => G (u x))) p (μ.restrict Ω) ≤
+      ENNReal.ofReal C * eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) := by
+  rw [eLpNorm_congr_ae (hu.weakFDeriv_comp_contDiff hG hC)]
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ae_of_all _ fun x =>
+    (ContinuousLinearMap.opNorm_comp_le _ _).trans
+      (mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _))) p
+
 end MemWkp
 
 /-! ### `Lᵖ` bounds for compositions with Lipschitz maps -/
@@ -355,6 +366,14 @@ end MemWkp
 section Lipschitz
 
 variable {α : Type*} {m : MeasurableSpace α} {ν : Measure α} {p : ℝ≥0∞} {L : ℝ≥0} {f : α → F}
+
+omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H] in
+/-- `‖G ∘ f‖_{Lᵖ} ≤ L ‖f‖_{Lᵖ}` for an `L`-Lipschitz map `G` with `G 0 = 0` (any `p`). -/
+theorem eLpNorm_comp_le_of_lipschitzWith_of_map_zero (hL : LipschitzWith L G) (hG0 : G 0 = 0) :
+    eLpNorm (fun x => G (f x)) p ν ≤ L * eLpNorm f p ν := by
+  have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := ν) (f := fun x => G (f x)) (g := f)
+    (c := L) (ae_of_all _ fun x => by simpa [hG0] using hL.norm_sub_le (f x) 0) p
+  rwa [ENNReal.ofReal_coe_nnreal] at h
 
 omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H] in
 /-- `‖G ∘ f‖_{Lᵖ} ≤ ‖G 0‖_{Lᵖ} + L ‖f‖_{Lᵖ}` for an `L`-Lipschitz map `G`, `1 ≤ p`; for a finite

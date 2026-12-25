@@ -126,6 +126,28 @@ theorem MemWkp.enorm_sub_le_of_closedBall_subset (hf : MemWkp μ Ω p 1 f) (hp1 
     ← eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hB hD)]
   exact hhol x y
 
+/-- **Local sup bound on `W^{1,p}(Ω; F)`**, any open `Ω`, `n < p < ∞`, `1 ≤ p`: every
+representative `g` continuous on `Ω` satisfies
+`μ(B(x, r))^{1/p} ‖g x‖ ≤ ‖f‖_{Lᵖ(B(x, r))} + r (1 - n/p)⁻¹ ‖Df‖_{Lᵖ(B(x, r))}` whenever
+`B̄(x, r) ⊆ Ω`. -/
+theorem MemWkp.measure_ball_rpow_mul_enorm_le_of_closedBall_subset (hf : MemWkp μ Ω p 1 f)
+    (hp1 : 1 ≤ p) (hpt : p ≠ ⊤) (hnp : (finrank ℝ E : ℝ≥0∞) < p) {g : E → F}
+    (hgc : ContinuousOn g Ω) (hgf : g =ᵐ[μ.restrict Ω] f) {x : E} {r : ℝ} (hr : 0 < r)
+    (hxr : closedBall x r ⊆ Ω) :
+    μ (ball x r) ^ (1 / p.toReal) * ‖g x‖ₑ ≤ eLpNorm f p (μ.restrict (ball x r)) +
+      ENNReal.ofReal r * ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
+        eLpNorm (weakFDeriv μ Ω f) p (μ.restrict (ball x r)) := by
+  obtain ⟨U, hKU, hUΩ, f', hf', heq, hD⟩ :=
+    hf.exists_memWkp_top_eqOn (isCompact_closedBall _ _) hxr
+  obtain ⟨h, hhc, hhf, hsup, -⟩ := hf'.exists_continuous_ae_eq_estimates hp1 hpt hnp
+  have hhg := eqOn_of_localize hUΩ hgc hgf hhc hhf heq
+  have hB : ball x r ⊆ U := ball_subset_closedBall.trans hKU
+  have hf'f : f' =ᵐ[μ.restrict (ball x r)] f :=
+    (ae_restrict_mem measurableSet_ball).mono fun z hz => heq (hB hz)
+  rw [← hhg (hKU (mem_closedBall_self hr.le)), ← eLpNorm_congr_ae hf'f,
+    ← eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hB hD)]
+  exact hsup x r hr
+
 omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- **Local-to-global for a.e. properties**: a property which holds a.e. on a ball around every
 point of an open set `Ω` holds a.e. on `Ω` (Lindelöf). -/

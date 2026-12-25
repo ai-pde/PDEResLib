@@ -75,6 +75,16 @@ transform `𝓕f(ξ) = ∫ e^{-2πi⟪x, ξ⟫} f(x) dx`, it is the Fourier mult
 def translationDiffSymbol (h ξ : E) : ℂ :=
   (Real.fourierChar (inner ℝ h ξ) : ℂ) - 1
 
+/-- Unfolding `translationDiffSymbol`. -/
+theorem translationDiffSymbol_apply (h ξ : E) :
+    translationDiffSymbol h ξ = (Real.fourierChar (inner ℝ h ξ) : ℂ) - 1 :=
+  rfl
+
+/-- The symbol is symmetric: `m_h(ξ) = m_ξ(h)`. -/
+theorem translationDiffSymbol_comm (h ξ : E) :
+    translationDiffSymbol h ξ = translationDiffSymbol ξ h := by
+  rw [translationDiffSymbol, translationDiffSymbol, real_inner_comm]
+
 /-- `m_0(ξ) = 0`. -/
 @[simp]
 theorem translationDiffSymbol_zero_left (ξ : E) : translationDiffSymbol 0 ξ = 0 := by
@@ -163,6 +173,11 @@ theorem hasTemperateGrowth_fourierChar :
 theorem hasTemperateGrowth_fourierChar_inner (h : E) :
     (fun ξ : E => (Real.fourierChar (inner ℝ h ξ) : ℂ)).HasTemperateGrowth :=
   hasTemperateGrowth_fourierChar.comp (Function.hasTemperateGrowth_inner_right h)
+
+/-- The symbol `ξ ↦ e^{2πi⟪h, ξ⟫} - 1` has temperate growth. -/
+theorem hasTemperateGrowth_translationDiffSymbol (h : E) :
+    (translationDiffSymbol h).HasTemperateGrowth :=
+  (hasTemperateGrowth_fourierChar_inner h).sub (Function.HasTemperateGrowth.const 1)
 
 end Symbol
 
@@ -385,6 +400,25 @@ theorem fracFourierConst_pos {n : ℕ} (hn : n ≠ 0) (σ : ℝ) : 0 < fracFouri
   rw [Ne, ENNReal.rpow_eq_top_iff]
   simp [hz0]
 
+/-- **An explicit bound for the constant**:
+`fracFourierConst n σ ≤ ∫ min(4, 4π² ‖z‖²) ‖z‖^{-n-2σ} dz` on any `n`-dimensional real
+inner-product space, from `|e^{2πit} - 1| ≤ min(2, 2π|t|)`. -/
+theorem fracFourierConst_le_lintegral_min (σ : ℝ) :
+    fracFourierConst (Module.finrank ℝ E) σ ≤
+      ∫⁻ z : E, min 4 (ENNReal.ofReal (2 * π) ^ 2 * ‖z‖ₑ ^ 2) *
+        (‖z‖ₑ ^ ((Module.finrank ℝ E : ℝ) + 2 * σ))⁻¹ := by
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · rw [Module.finrank_zero_of_subsingleton, fracFourierConst_zero]
+    exact zero_le
+  obtain ⟨v, hv⟩ := exists_ne (0 : E)
+  have he : ‖‖v‖⁻¹ • v‖ = 1 := by
+    rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv)]
+  rw [← lintegral_translationDiffSymbol_unit he]
+  refine lintegral_mono fun z => ?_
+  have hz := enorm_translationDiffSymbol_sq_le z (‖v‖⁻¹ • v)
+  rw [← ofReal_norm (‖v‖⁻¹ • v), he, ENNReal.ofReal_one, one_pow, mul_one] at hz
+  gcongr
+
 /-- `∫ min(4, C ‖z‖²) ‖z‖^{-n-2σ} dz < ∞` for `0 < σ < 1` and `C < ∞`. -/
 private theorem lintegral_min_mul_rpow_lt_top [Nontrivial E] {σ : ℝ} (hσ0 : 0 < σ)
     (hσ1 : σ < 1) {C : ℝ≥0∞} (hC : C ≠ ⊤) :
@@ -565,6 +599,19 @@ theorem lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top (hf : MemLp f 2 v
         (‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + 2 * σ))⁻¹ < ⊤ := by
   rw [lintegral_lintegral_enorm_sub_comp_add_right_sq hf σ]
   exact ENNReal.mul_lt_top (fracFourierConst_lt_top _ hσ0 hσ1) (ENNReal.pow_lt_top hfσ)
+
+/-- For `f ∈ L²(E; F)` on a nontrivial `E` and `0 < σ < 1`, the double integral of translation
+differences is finite iff `f ∈ Ḣ^σ`. -/
+theorem lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top_iff [Nontrivial E]
+    (hf : MemLp f 2 volume) {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) :
+    ∫⁻ h : E, (∫⁻ x, ‖f (x + h) - f x‖ₑ ^ 2) *
+        (‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + 2 * σ))⁻¹ < ⊤ ↔
+      homogeneousSobolevENorm σ (hf.toLp f : 𝓢'(E, F)) < ⊤ := by
+  refine ⟨fun h => ?_, lintegral_lintegral_enorm_sub_comp_add_right_sq_lt_top hf hσ0 hσ1⟩
+  rw [lintegral_lintegral_enorm_sub_comp_add_right_sq hf σ] at h
+  have hc := (fracFourierConst_pos (Module.finrank_pos (R := ℝ) (M := E)).ne' σ).ne'
+  have h' := ENNReal.lt_top_of_mul_ne_top_right h.ne hc
+  exact lt_top_iff_ne_top.2 fun htop => by simp [htop] at h'
 
 end DoubleIntegral
 

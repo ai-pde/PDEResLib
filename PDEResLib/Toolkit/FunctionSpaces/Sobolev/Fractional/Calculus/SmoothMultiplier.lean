@@ -54,7 +54,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G₁ G₂ G₃ : Type*} [NormedAddCommGroup G₁] [NormedSpace ℝ G₁] [NormedAddCommGroup G₂]
   [NormedSpace ℝ G₂] [NormedAddCommGroup G₃] [NormedSpace ℝ G₃] {p : ℝ≥0∞} {s : ℝ}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
@@ -180,6 +179,49 @@ theorem MemWsp.contDiffOn_smul (hf : MemWsp μ Ω p s f) (hp : 1 ≤ p) (hp' : p
       (Int.fract_lt_one s) Ω.isOpen.measurableSet.nullMeasurableSet hLS
       (fun x hx => (hM' _ (card_finset_fin_le S) x hx).trans (Real.le_coe_toNNReal M)) hmem.1
       (hg _ (card_finset_fin_le Sᶜ)) hmem.2
+
+/-- **Smooth multipliers on bounded sets**: for a bounded open `Ω`, `ψ ∈ C^{k+1}(E)`,
+`k = ⌊s⌋₊`, and `f ∈ W^{s,p}(Ω; F)` whose lower-order differentials `D^j f`, `j < k`, have
+finite Gagliardo seminorm of order `σ = Int.fract s` on `Ω`, `ψ f ∈ W^{s,p}(Ω; F)`
+(`1 ≤ p < ∞`). -/
+theorem MemWsp.contDiff_smul_of_isBounded (hf : MemWsp μ Ω p s f) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
+    (hb : Bornology.IsBounded (Ω : Set E)) (hψ : ContDiff ℝ (⌊s⌋₊ + 1) ψ)
+    (hlow : ∀ j < ⌊s⌋₊, fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω j f) < ⊤) :
+    MemWsp μ Ω p s (fun x => ψ x • f x) := by
+  refine hf.contDiffOn_smul hp hp' (hψ.of_le (by exact_mod_cast Nat.le_succ _)).contDiffOn
+    (fun i hi => ?_) (fun i hi => ?_) hlow
+  · obtain ⟨M, hM⟩ := exists_norm_le_of_isBounded hb.closure
+      (hψ.continuous_iteratedFDeriv (by exact_mod_cast hi.trans (Nat.le_succ _))).continuousOn
+    exact ⟨M, fun x hx => hM x (subset_closure hx)⟩
+  · exact exists_lipschitzOnWith_of_isBounded hb
+      (hψ.iteratedFDeriv_right (by exact_mod_cast (by omega : 1 + i ≤ ⌊s⌋₊ + 1)))
+
+/-- **Smooth multipliers on the whole space**: for `ψ ∈ C^{k+1}(E)`, `k = ⌊s⌋₊`, with bounded
+derivatives up to order `k + 1`, and `f ∈ W^{s,p}(E; F)`, `ψ f ∈ W^{s,p}(E; F)` (`1 ≤ p < ∞`,
+every real `s ≥ 0`). -/
+theorem MemWsp.contDiff_smul (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
+    (hψ : ContDiff ℝ (⌊s⌋₊ + 1) ψ)
+    (hM : ∀ i ≤ ⌊s⌋₊ + 1, ∃ M, ∀ x, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) :
+    MemWsp μ ⊤ p s (fun x => ψ x • f x) := by
+  by_cases hσ : Int.fract s = 0
+  · exact (memWsp_iff_of_fract_eq_zero hσ).2 ((memWsp_iff_of_fract_eq_zero hσ).1 hf
+      |>.contDiffOn_smul (hψ.of_le (by exact_mod_cast Nat.le_succ _)).contDiffOn
+        (exists_bound_iteratedFDeriv fun i hi => let ⟨M, hM⟩ := hM i (hi.trans (Nat.le_succ _))
+          ⟨M, fun x _ => hM x⟩).choose_spec)
+  have hσ0 : 0 < Int.fract s := (Int.fract_nonneg s).lt_of_ne' hσ
+  refine hf.contDiffOn_smul hp hp' (hψ.of_le (by exact_mod_cast Nat.le_succ _)).contDiffOn
+    (fun i hi => ?_) (fun i hi => ?_) (fun j hj => ?_)
+  · obtain ⟨M, hM⟩ := hM i (hi.trans (Nat.le_succ _))
+    exact ⟨M, fun x _ => hM x⟩
+  · obtain ⟨M, hM⟩ := hM (i + 1) (Nat.add_le_add_right hi 1)
+    refine ⟨M.toNNReal, (lipschitzWith_of_nnnorm_fderiv_le
+      (hψ.differentiable_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_of_le hi))
+      fun x => ?_).lipschitzOnWith⟩
+    rw [← NNReal.coe_le_coe, coe_nnnorm, norm_fderiv_iteratedFDeriv]
+    exact (hM x).trans (Real.le_coe_toNNReal M)
+  · have h := (hf.1.weakIteratedFDeriv_memWkp (show j + 1 ≤ ⌊s⌋₊ from hj)).fracDiffENorm_lt_top
+      hp hp' hσ0 (Int.fract_lt_one s)
+    simpa only [Opens.coe_top] using h
 
 end Multiplier
 

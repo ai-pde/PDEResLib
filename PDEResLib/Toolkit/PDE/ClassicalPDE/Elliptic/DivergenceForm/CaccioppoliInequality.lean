@@ -3,7 +3,6 @@ import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Library.InteriorH2Estimates
 
 /-!
 # The Caccioppoli Inequality
@@ -52,7 +51,52 @@ theorem sq_sum_bilin_le {d : ℕ} {a : Fin d → Fin d → ℝ}
     (ξ ζ : Fin d → ℝ) :
     (∑ i, ∑ j, a i j * ξ i * ζ j) ^ 2 ≤
       (∑ i, ∑ j, a i j * ξ i * ξ j) * (∑ i, ∑ j, a i j * ζ i * ζ j) := by
-  apply _root_.Library.Elliptic.sq_sum_bilin_le_of_fintype <;> assumption
+  -- Abbreviations for the three bilinear form values
+  set Bξξ := ∑ i, ∑ j, a i j * ξ i * ξ j
+  set Bξζ := ∑ i, ∑ j, a i j * ξ i * ζ j
+  set Bζζ := ∑ i, ∑ j, a i j * ζ i * ζ j
+  -- Symmetry of the cross term: B(ζ,ξ) = B(ξ,ζ)
+  have hcross : ∑ i, ∑ j, a i j * ζ i * ξ j = Bξζ := by
+    trans ∑ j, ∑ i, a i j * ζ i * ξ j
+    · exact Finset.sum_comm
+    · congr 1; ext j; congr 1; ext i; rw [hsymm i j]; ring
+  -- Nonneg quadratic: for all t, B(ξ + tζ, ξ + tζ) = Bξξ + 2t Bξζ + t^2 Bζζ ≥ 0
+  have hquad : ∀ t : ℝ, 0 ≤ Bξξ + 2 * t * Bξζ + t ^ 2 * Bζζ := by
+    intro t
+    have pw : ∀ (i j : Fin d), a i j * (ξ i + t * ζ i) * (ξ j + t * ζ j) =
+      a i j * ξ i * ξ j + t * (a i j * ξ i * ζ j) +
+      t * (a i j * ζ i * ξ j) + t ^ 2 * (a i j * ζ i * ζ j) :=
+      fun i j => by ring
+    have hexp : ∑ i, ∑ j, a i j * (ξ i + t * ζ i) * (ξ j + t * ζ j) =
+        Bξξ + 2 * t * Bξζ + t ^ 2 * Bζζ := by
+      simp_rw [pw]
+      simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hcross]
+      ring
+    rw [← hexp]; exact hpsd _
+  -- Discriminant argument
+  have hBζζ_nn : 0 ≤ Bζζ := hpsd ζ
+  by_cases hBζζ : Bζζ = 0
+  · -- Case Bζζ = 0: then Bξζ must be 0
+    have hBξζ_eq : Bξζ = 0 := by
+      by_contra hne
+      have h1 := hquad (-(Bξξ + 1) / (2 * Bξζ))
+      simp only [hBζζ, mul_zero, add_zero] at h1
+      have h3 : 2 * (-(Bξξ + 1) / (2 * Bξζ)) * Bξζ = -(Bξξ + 1) := by
+        field_simp
+      linarith
+    simp [hBξζ_eq, hBζζ]
+  · -- Case Bζζ > 0: substitute t = -Bξζ/Bζζ
+    have hBζζ_pos : 0 < Bζζ := lt_of_le_of_ne hBζζ_nn (Ne.symm hBζζ)
+    have h1 := hquad (-Bξζ / Bζζ)
+    rw [← sub_nonneg]
+    have key : 0 ≤ (Bξξ + 2 * (-Bξζ / Bζζ) * Bξζ + (-Bξζ / Bζζ) ^ 2 * Bζζ) * Bζζ :=
+      mul_nonneg h1 hBζζ_pos.le
+    have halg : (Bξξ + 2 * (-Bξζ / Bζζ) * Bξζ + (-Bξζ / Bζζ) ^ 2 * Bζζ) * Bζζ =
+        Bξξ * Bζζ - Bξζ ^ 2 := by
+      have := hBζζ_pos.ne'
+      field_simp
+      ring
+    linarith
 
 /-! ### The Caccioppoli inequality: abstract form on a pair of sets -/
 
@@ -286,13 +330,10 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
 variable {d : ℕ}
 
 -- Abbreviation for the Euclidean space we work on.
-/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 -- The two concentric balls.
-/-- The open unit ball centered at the origin. -/
 local notation "B₁" => Metric.ball (0 : E) 1
-/-- The open half-unit ball centered at the origin. -/
 local notation "B½" => Metric.ball (0 : E) (1 / 2)
 
 /-- **Caccioppoli inequality** (interior gradient estimate for divergence-form

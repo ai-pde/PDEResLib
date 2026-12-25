@@ -4,9 +4,6 @@ import PDEResLib.Toolkit.Calculus.Integration.UnitBallVolumeSphereArea
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.MeanInequalitiesPow
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.FourierMultipliers
-import PDEResLib.Toolkit.MeasureTheory.Dyadic.CalderonZygmundCubesExtensions
-import PDEResLib.Toolkit.MeasureTheory.Library.LpInequalities
 
 /-!
 # Radial power integrals over annuli and exterior domains
@@ -37,23 +34,43 @@ set_option linter.unusedSectionVars false
 
 namespace HomogeneousKernelAnnulus
 
+/-- Subadditivity of `x ↦ x^α` on `[0, ∞)` for `0 ≤ α ≤ 1`, in the form
+`t^α − s^α ≤ (t − s)^α` (`0 ≤ s ≤ t`). -/
+theorem rpow_sub_rpow_le {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
+    t ^ α - s ^ α ≤ (t - s) ^ α := by
+  have h := NNReal.rpow_add_le_add_rpow (Real.toNNReal (t - s)) (Real.toNNReal s) hα hα1
+  have h' := NNReal.coe_le_coe.mpr h
+  simp only [NNReal.coe_rpow, NNReal.coe_add, Real.coe_toNNReal _ (sub_nonneg.mpr hst),
+    Real.coe_toNNReal _ hs, sub_add_cancel] at h'
+  linarith
+
 section General
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [Nontrivial E] [MeasureSpace E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure]
 
-/-- Local notation for `Module.finrank ℝ`. -/
 local notation "dim" => Module.finrank ℝ
 
-/-- `{y : E | s < ‖y‖ ∧ ‖y‖ < t}` is measurable. -/
 theorem measurableSet_openAnnulus (s t : ℝ) : MeasurableSet {y : E | s < ‖y‖ ∧ ‖y‖ < t} :=
   (measurableSet_lt measurable_const measurable_norm).inter
     (measurableSet_lt measurable_norm measurable_const)
 
+theorem continuousOn_rpow_norm (β : ℝ) : ContinuousOn (fun y : E => ‖y‖ ^ β) {0}ᶜ :=
+  continuous_norm.continuousOn.rpow_const fun _ hy => Or.inl (norm_ne_zero_iff.mpr hy)
+
+/-- `‖y‖^β` is integrable on every open annulus `{s < ‖y‖ < t}`, `s > 0`. -/
+theorem integrableOn_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) :
+    IntegrableOn (fun y : E => ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} :=
+  (Distrib.PVHomogeneous.integrableOn_annulus (continuousOn_rpow_norm β) hs t).mono_set
+    fun y hy => ⟨hy.1, hy.2.le⟩
+
+theorem natCast_finrank_sub_one : ((dim E - 1 : ℕ) : ℝ) = (dim E : ℝ) - 1 := by
+  rw [Nat.cast_sub (Module.finrank_pos (R := ℝ) (M := E)), Nat.cast_one]
+
 /-- The radial factor `r^{d−1} · r^β = r^{d−1+β}` for `r > 0`. -/
 theorem pow_mul_rpow_eq {β r : ℝ} (hr : 0 < r) :
-    r ^ (dim E - 1) * r ^ β = r ^ ((dim E : ℝ) - 1 + β) :=
-  _root_.Library.HomogeneousKernelAnnulus.pow_mul_rpow_eq hr
+    r ^ (dim E - 1) * r ^ β = r ^ ((dim E : ℝ) - 1 + β) := by
+  rw [Real.rpow_add hr, ← Real.rpow_natCast, natCast_finrank_sub_one (E := E)]
 
 /-- **Polar coordinates on an annulus**: `∫_{s<|y|<t} |y|^β = σ ∫_s^t r^{d−1+β} dr`. -/
 theorem setIntegral_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
@@ -91,10 +108,52 @@ theorem setIntegral_rpow_norm_annulus (β : ℝ) {s t : ℝ} (hs : 0 < s) (hst :
         rw [hn]; exact hmem
       rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
 
+/-- `∫_{s<|y|<t} |y|^{α−d} = σ (t^α − s^α)/α` for `α > 0`. -/
+theorem setIntegral_rpow_norm_annulus_eq {α : ℝ} (hα : 0 < α) {s t : ℝ} (hs : 0 < s)
+    (hst : s ≤ t) :
+    ∫ y in {y : E | s < ‖y‖ ∧ ‖y‖ < t}, ‖y‖ ^ (α - dim E) =
+      (volume : Measure E).toSphere.real univ * ((t ^ α - s ^ α) / α) := by
+  rw [setIntegral_rpow_norm_annulus (α - dim E) hs hst]
+  congr 1
+  have : (dim E : ℝ) - 1 + (α - dim E) = α - 1 := by ring
+  rw [this, integral_rpow (Or.inl (by linarith)), sub_add_cancel]
+
+/-- `∫_{s<|y|<t} |y|^{α−d} ≤ σ (t − s)^α / α` for `0 < α ≤ 1`. -/
+theorem setIntegral_rpow_norm_annulus_le {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) {s t : ℝ}
+    (hs : 0 < s) (hst : s ≤ t) :
+    ∫ y in {y : E | s < ‖y‖ ∧ ‖y‖ < t}, ‖y‖ ^ (α - dim E) ≤
+      (volume : Measure E).toSphere.real univ * ((t - s) ^ α / α) := by
+  rw [setIntegral_rpow_norm_annulus_eq hα hs hst]
+  gcongr
+  exact rpow_sub_rpow_le hα.le hα1 hs.le hst
+
 /-- `‖y‖^β` is integrable on `{s < ‖y‖}` for `β < −d`, `s > 0`. -/
 theorem integrableOn_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s : ℝ} (hs : 0 < s) :
-    IntegrableOn (fun y : E => ‖y‖ ^ β) {y | s < ‖y‖} :=
-  _root_.Library.HomogeneousKernelAnnulus.integrableOn_rpow_norm_gtNorm hβ hs
+    IntegrableOn (fun y : E => ‖y‖ ^ β) {y | s < ‖y‖} := by
+  rw [← integrable_indicator_iff (Distrib.PVHomogeneous.measurableSet_gtNorm s)]
+  refine Distrib.PVHomogeneous.integrable_of_toSphere_mul _ (fun _ => (1 : ℝ))
+    ((Ioi s).indicator fun r => r ^ β) ?_ (integrable_const 1) ?_
+  · intro u r hr
+    have hn : ‖r • (u : E)‖ = r := Distrib.PVHomogeneous.norm_smul_sphere u hr.le
+    by_cases hmem : r ∈ Ioi s
+    · have hx : r • (u : E) ∈ {y : E | s < ‖y‖} := by
+        show s < ‖r • (u : E)‖
+        rw [hn]; exact hmem
+      rw [indicator_of_mem hx, indicator_of_mem hmem, hn, one_mul]
+    · have hx : r • (u : E) ∉ {y : E | s < ‖y‖} := by
+        show ¬ (s < ‖r • (u : E)‖)
+        rw [hn]; exact hmem
+      rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
+  · have h1 : IntegrableOn (fun r : ℝ => r ^ ((dim E : ℝ) - 1 + β)) (Ioi s) :=
+      integrableOn_Ioi_rpow_of_lt (by linarith) hs
+    have h2 : IntegrableOn ((Ioi s).indicator fun r : ℝ => r ^ ((dim E : ℝ) - 1 + β)) (Ioi 0) :=
+      ((integrable_indicator_iff measurableSet_Ioi).mpr h1).integrableOn
+    refine h2.congr_fun (fun r hr => ?_) measurableSet_Ioi
+    have hr' : 0 < r := hr
+    by_cases hmem : r ∈ Ioi s
+    · simp only [indicator_of_mem hmem]
+      exact (pow_mul_rpow_eq (E := E) hr').symm
+    · simp [indicator_of_notMem hmem]
 
 /-- **Polar coordinates on an exterior domain**: for `β < −d`,
 `∫_{|y|>s} |y|^β = σ · (−s^{d+β}/(d+β))`. -/
@@ -136,6 +195,15 @@ theorem setIntegral_rpow_norm_gtNorm {β : ℝ} (hβ : β < -(dim E : ℝ)) {s :
         rw [hn]; exact hmem
       rw [indicator_of_notMem hx, indicator_of_notMem hmem, mul_zero]
 
+/-- `∫_{|y|>s} |y|^{α−d−1} = σ s^{α−1}/(1 − α)` for `α < 1`. -/
+theorem setIntegral_rpow_norm_gtNorm_eq {α : ℝ} (hα1 : α < 1) {s : ℝ} (hs : 0 < s) :
+    ∫ y in {y : E | s < ‖y‖}, ‖y‖ ^ (α - dim E - 1) =
+      (volume : Measure E).toSphere.real univ * (s ^ (α - 1) / (1 - α)) := by
+  rw [setIntegral_rpow_norm_gtNorm (by linarith) hs]
+  congr 1
+  have : (dim E : ℝ) + (α - dim E - 1) = α - 1 := by ring
+  rw [this, show (1 : ℝ) - α = -(α - 1) by ring, div_neg, neg_div]
+
 end General
 
 /-! ### Specialisation to `EuclideanSpace ℝ (Fin N)` -/
@@ -144,17 +212,68 @@ section EuclideanSpace
 
 open Heat UnitSphereArea
 
+theorem finrank_E (N : ℕ) : Module.finrank ℝ (E N) = N := finrank_euclideanSpace_fin
+
+/-- `∫_{s<|y|<t} |y|^{α−N} ≤ σ_N (t − s)^α / α` on `ℝ^N` (`N ≥ 1`, `0 < α ≤ 1`). -/
+theorem setIntegral_rpow_norm_annulus_le_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
+    {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
+    ∫ y in {y : E N | s < ‖y‖ ∧ ‖y‖ < t}, ‖y‖ ^ (α - N) ≤ unitSphereArea N * ((t - s) ^ α / α) := by
+  haveI : Nontrivial (E N) := by
+    have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
+      intro h
+      have := congrArg (fun v : E N => v ⟨0, by omega⟩) h
+      simp at this
+    exact nontrivial_of_ne _ _ h
+  have := setIntegral_rpow_norm_annulus_le (E := E N) hα hα1 hs hst
+  rwa [finrank_E] at this
+
+theorem integrableOn_rpow_norm_annulus_E {N : ℕ} (β : ℝ) {s t : ℝ} (hs : 0 < s) :
+    IntegrableOn (fun y : E N => ‖y‖ ^ β) {y | s < ‖y‖ ∧ ‖y‖ < t} := by
+  rcases Nat.eq_zero_or_pos N with hN | hN
+  · subst hN
+    have : {y : E 0 | s < ‖y‖ ∧ ‖y‖ < t} = ∅ := by
+      ext y
+      simp only [mem_setOf_eq, mem_empty_iff_false, iff_false, not_and]
+      intro h
+      have : ‖y‖ = 0 := by
+        rw [norm_eq_zero]
+        exact Subsingleton.elim _ _
+      linarith
+    rw [this]
+    exact integrableOn_empty
+  · haveI : Nontrivial (E N) := by
+      have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
+        intro h
+        have := congrArg (fun v : E N => v ⟨0, by omega⟩) h
+        simp at this
+      exact nontrivial_of_ne _ _ h
+    exact integrableOn_rpow_norm_annulus β hs
+
 /-- `‖y‖^{α−N−1}` is integrable on `{s < ‖y‖}` for `α < 1`, `s > 0`, `N ≥ 1`. -/
 theorem integrableOn_rpow_norm_gtNorm_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα1 : α < 1) {s : ℝ}
     (hs : 0 < s) :
-    IntegrableOn (fun y : E N => ‖y‖ ^ (α - N - 1)) {y | s < ‖y‖} :=
-  _root_.Library.HomogeneousKernelAnnulus.integrableOn_rpow_norm_gtNorm_E hN hα1 hs
+    IntegrableOn (fun y : E N => ‖y‖ ^ (α - N - 1)) {y | s < ‖y‖} := by
+  haveI : Nontrivial (E N) := by
+    have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
+      intro h
+      have := congrArg (fun v : E N => v ⟨0, by omega⟩) h
+      simp at this
+    exact nontrivial_of_ne _ _ h
+  refine integrableOn_rpow_norm_gtNorm (E := E N) ?_ hs
+  rw [finrank_E]; linarith
 
 /-- `∫_{|y|>s} |y|^{α−N−1} = σ_N s^{α−1}/(1 − α)` on `ℝ^N` (`N ≥ 1`, `α < 1`). -/
 theorem setIntegral_rpow_norm_gtNorm_eq_E {N : ℕ} (hN : 1 ≤ N) {α : ℝ} (hα1 : α < 1) {s : ℝ}
     (hs : 0 < s) :
-    ∫ y in {y : E N | s < ‖y‖}, ‖y‖ ^ (α - N - 1) = unitSphereArea N * (s ^ (α - 1) / (1 - α)) :=
-  _root_.Library.HomogeneousKernelAnnulus.setIntegral_rpow_norm_gtNorm_eq_E hN hα1 hs
+    ∫ y in {y : E N | s < ‖y‖}, ‖y‖ ^ (α - N - 1) = unitSphereArea N * (s ^ (α - 1) / (1 - α)) := by
+  haveI : Nontrivial (E N) := by
+    have h : (EuclideanSpace.single (⟨0, by omega⟩ : Fin N) (1 : ℝ) : E N) ≠ 0 := by
+      intro h
+      have := congrArg (fun v : E N => v ⟨0, by omega⟩) h
+      simp at this
+    exact nontrivial_of_ne _ _ h
+  have := setIntegral_rpow_norm_gtNorm_eq (E := E N) hα1 hs
+  rwa [finrank_E] at this
 
 end EuclideanSpace
 

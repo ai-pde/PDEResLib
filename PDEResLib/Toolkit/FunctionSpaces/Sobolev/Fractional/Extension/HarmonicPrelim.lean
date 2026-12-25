@@ -122,6 +122,14 @@ theorem enorm_sq_eq_sum_enorm_apply_sq (b : OrthonormalBasis ι ℝ V) (L : V �
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
 
+/-- `⟪∇f, ∇g⟫ = ∑ᵢ ∂_{bᵢ} f ∂_{bᵢ} g` for an orthonormal basis `b`. -/
+theorem inner_gradient_eq_sum [CompleteSpace V] (b : OrthonormalBasis ι ℝ V) (f g : V → ℝ)
+    (p : V) : ⟪gradient f p, gradient g p⟫ = ∑ i, fderiv ℝ f p (b i) * fderiv ℝ g p (b i) := by
+  rw [← b.sum_inner_mul_inner]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [real_inner_comm _ (b i), gradient, gradient, InnerProductSpace.toDual_symm_apply,
+    InnerProductSpace.toDual_symm_apply]
+
 end Basis
 
 /-! ### Fubini on the half-space -/
@@ -152,6 +160,21 @@ theorem lintegral_upperHalfSpace {f : WithLp 2 (E × ℝ) → ℝ≥0∞}
     Measure.restrict_univ] at hg ⊢
   exact lintegral_prod_symm (fun q => f (WithLp.toLp 2 q)) hg
 
+/-- **Fubini on the upper half-space**: `∫_{z > 0} f = ∫_{z > 0} ∫_x f(x, z)` for `f` integrable
+on the half-space, with values in any Banach space. -/
+theorem integral_upperHalfSpace {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    [CompleteSpace G] {f : WithLp 2 (E × ℝ) → G}
+    (hf : IntegrableOn f {p | 0 < (WithLp.ofLp p).2}) :
+    ∫ p in {p : WithLp 2 (E × ℝ) | 0 < (WithLp.ofLp p).2}, f p =
+      ∫ z in Set.Ioi (0 : ℝ), ∫ x, f (WithLp.toLp 2 (x, z)) := by
+  have hT := WithLp.volume_preserving_toLp E ℝ
+  have hE := (MeasurableEquiv.toLp 2 (E × ℝ)).measurableEmbedding
+  have hi := ((hT.restrict_preimage_emb hE _).integrable_comp_emb hE).mpr hf
+  rw [← hT.setIntegral_preimage_emb hE]
+  rw [toLp_preimage_upperHalfSpace, Measure.volume_eq_prod, ← Measure.prod_restrict,
+    Measure.restrict_univ] at hi ⊢
+  exact integral_prod_symm _ hi
+
 end HalfSpace
 
 /-! ### Exponential decay -/
@@ -168,6 +191,23 @@ theorem pow_mul_exp_neg_le {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) (k : ℕ) :
     _ = k.factorial := by
         rw [mul_comm (Real.exp _), mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
           mul_one]
+
+/-- `‖ξ‖ᵏ e^{-a‖ξ‖}` is integrable for `a > 0`, on any finite-dimensional real normed space with
+any additive Haar measure. -/
+theorem integrable_norm_pow_mul_exp_neg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E)
+    [μ.IsAddHaarMeasure] {a : ℝ} (ha : 0 < a) (k : ℕ) :
+    Integrable (fun ξ : E => ‖ξ‖ ^ k * Real.exp (-(a * ‖ξ‖))) μ := by
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · exact Integrable.of_finite
+  · refine (integrable_fun_norm_addHaar μ (f := fun y : ℝ => y ^ k * Real.exp (-(a * y)))).mpr ?_
+    set n := Module.finrank ℝ E - 1
+    have hn : (-1 : ℝ) < ((n + k : ℕ) : ℝ) := by
+      linarith [Nat.cast_nonneg (α := ℝ) (n + k)]
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) hn le_rfl ha
+    refine h.congr_fun (fun y _ => ?_) measurableSet_Ioi
+    simp only [Real.rpow_natCast, Real.rpow_one, smul_eq_mul, pow_add, neg_mul]
+    ring
 
 /-! ### Plancherel and Parseval for integrable functions -/
 
@@ -202,6 +242,20 @@ theorem lintegral_enorm_fourier_sq_of_integrable {H : E → ℂ} (hH : Integrabl
   rw [e, lintegral_enorm_fourierInv_sq_of_integrable hG]
   exact hneg.lintegral_comp_emb (MeasurableEquiv.neg E).measurableEmbedding
     (fun x => ‖H x‖ₑ ^ 2)
+
+/-- **Parseval**: `∫ 𝓕⁻H · conj f = ∫ H · conj (𝓕 f)` for integrable `H, f`. -/
+theorem integral_fourierInv_mul_conj {H f : E → ℂ} (hH : Integrable H) (hf : Integrable f) :
+    ∫ x, 𝓕⁻ H x * starRingEnd ℂ (f x) = ∫ ξ, H ξ * starRingEnd ℂ (𝓕 f ξ) := by
+  have hconj : 𝓕⁻ (fun x => starRingEnd ℂ (f x)) = fun ξ => starRingEnd ℂ (𝓕 f ξ) := by
+    funext ξ
+    rw [Real.fourierInv_eq, Real.fourier_eq, ← integral_conj]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun v => ?_)
+    simp only [Circle.smul_def, smul_eq_mul, map_mul, ← Circle.coe_inv_eq_conj,
+      AddChar.map_neg_eq_inv, inv_inv]
+  have h := FourierL2.integral_fourierInv_mul_eq hH
+    (Complex.conjCLE.toContinuousLinearMap.integrable_comp hf)
+  simp only [ContinuousLinearEquiv.coe_coe, conjCLE_apply] at h
+  rw [h, hconj]
 
 end Plancherel
 

@@ -81,4 +81,34 @@ theorem exists_iterates_tendsto_of_contraction {X Y : Type*} [MetricSpace Y] [Co
     (cauchySeq_of_sq_dist_le_contracting hρ₀ hρ hd₀ d hd le_rfl hdstep)
   exact ⟨f, y, rfl, hf, hstep', hy⟩
 
+/-- **The limit keeps the strong bound and the constraint.** Iterates bounded by `M` in a Hilbert
+space `V`, whose images under `I : V →L[ℝ] Y` contract geometrically in squared norm and lie in a
+closed set `S`, converge in `Y` to `I u` with `‖u‖ ≤ M` and `I u ∈ S`. -/
+theorem exists_tendsto_lift_of_contraction
+    {V Y : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+    (J : V →L[ℝ] Y) {f : ℕ → V} {ρ C M : ℝ}
+    (hρ₀ : 0 ≤ ρ) (hρ : ρ < 1) (hC : 0 ≤ C) (hM : ∀ n, ‖f n‖ ≤ M)
+    (d : ℕ → ℝ) (hd : ∀ n, ‖J (f n) - J (f (n + 1))‖ ^ 2 ≤ d n)
+    (h₀ : d 0 ≤ C) (hstep : ∀ n, d (n + 1) ≤ ρ * d n)
+    {S : Set Y} (hS : IsClosed S) (hf : ∀ n, J (f n) ∈ S) :
+    ∃ u : V, Tendsto (fun n => J (f n)) atTop (𝓝 (J u)) ∧ ‖u‖ ≤ M ∧ J u ∈ S := by
+  have h := cauchySeq_of_sq_dist_le_contracting (f := fun n => J (f n)) hρ₀ hρ hC d
+    (fun n => by simpa only [dist_eq_norm] using hd n) h₀ hstep
+  obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete h
+  obtain ⟨u, hu, hub⟩ := PDEResLib.exists_lift_of_tendsto_of_norm_le J hM hy
+  exact ⟨u, hu.symm ▸ hy, hub, hu.symm ▸ hS.mem_of_tendsto hy (Eventually.of_forall hf)⟩
+
+/-- **Uniqueness from a self-contracting estimate**: if `‖f − g‖² ≤ e` and `e ≤ ρ e` with `ρ < 1`,
+then `f = g`. -/
+theorem eq_of_sq_norm_sub_le_contracting {Y : Type*} [NormedAddCommGroup Y]
+    {f g : Y} {ρ e : ℝ} (hρ : ρ < 1) (hD : ‖f - g‖ ^ 2 ≤ e) (h : e ≤ ρ * e) : f = g := by
+  have he : e ≤ 0 := le_of_not_gt fun hp =>
+    (not_lt_of_ge h) (mul_lt_of_lt_one_left hp hρ)
+  have hz : ‖f - g‖ = 0 := by
+    have hs := hD.trans he
+    exact le_antisymm (le_of_sq_le_sq (by simpa only [zero_pow (by decide : 2 ≠ 0)] using hs)
+      le_rfl) (norm_nonneg _)
+  exact sub_eq_zero.mp (norm_eq_zero.mp hz)
+
 end FixedPoint

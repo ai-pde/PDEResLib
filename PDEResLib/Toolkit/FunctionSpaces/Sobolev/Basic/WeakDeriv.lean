@@ -95,7 +95,6 @@ noncomputable def testFunctionMul (φ : 𝓓(Ω, ℝ)) {ψ : E → ℝ} (hψ : C
   ⟨fun x => φ x * ψ x, contDiff_testFunction_mul φ hψ, φ.hasCompactSupport.mul_right,
     tsupport_mul_subset_left.trans φ.tsupport_subset⟩
 
-/-- If `ψ` is smooth on `Ω`, then `testFunctionMul φ hψ x` equals `φ x * ψ x`. -/
 @[simp]
 theorem testFunctionMul_apply (φ : 𝓓(Ω, ℝ)) {ψ : E → ℝ} (hψ : ContDiffOn ℝ ∞ ψ Ω) (x : E) :
     testFunctionMul φ hψ x = φ x * ψ x :=
@@ -218,6 +217,12 @@ theorem locallyIntegrableOn_deriv (h : HasWeakFDeriv μ Ω f Df) : LocallyIntegr
 theorem hasWeakLineDeriv (h : HasWeakFDeriv μ Ω f Df) (v : E) :
     HasWeakLineDeriv μ Ω f v (fun x => Df x v) :=
   h.2 v
+
+/-- A weak differential gives the weak derivative along any linear combination of directions. -/
+theorem hasWeakLineDeriv_sum {ι : Type*} (h : HasWeakFDeriv μ Ω f Df) (s : Finset ι)
+    (c : ι → ℝ) (v : ι → E) :
+    HasWeakLineDeriv μ Ω f (∑ i ∈ s, c i • v i) (fun x => ∑ i ∈ s, c i • Df x (v i)) := by
+  simpa only [map_sum, map_smul] using h.hasWeakLineDeriv (∑ i ∈ s, c i • v i)
 
 end HasWeakFDeriv
 
@@ -504,11 +509,21 @@ theorem HasWeakLineDeriv.congr_ae (h : HasWeakLineDeriv μ Ω f v g)
     integral_congr_ae (hg.mono fun x hx => by simp only [hx])
   rw [e1, e2, h.2.2 φ]
 
+/-- Being a weak derivative only depends on the a.e. classes on `Ω`. -/
+theorem hasWeakLineDeriv_congr_ae (hf : f =ᵐ[μ.restrict Ω] f') (hg : g =ᵐ[μ.restrict Ω] g') :
+    HasWeakLineDeriv μ Ω f v g ↔ HasWeakLineDeriv μ Ω f' v g' :=
+  ⟨fun h => h.congr_ae hf hg, fun h => h.congr_ae hf.symm hg.symm⟩
+
 /-- Weak differentials are compatible with a.e. equality on `Ω` of the function and of its
 differential. -/
 theorem HasWeakFDeriv.congr_ae (h : HasWeakFDeriv μ Ω f Df) (hf : f =ᵐ[μ.restrict Ω] f')
     (hDf : Df =ᵐ[μ.restrict Ω] Df') : HasWeakFDeriv μ Ω f' Df' :=
   ⟨h.1.congr hDf, fun v => (h.2 v).congr_ae hf (hDf.mono fun x hx => by simp only [hx])⟩
+
+/-- Being a weak differential only depends on the a.e. classes on `Ω`. -/
+theorem hasWeakFDeriv_congr_ae (hf : f =ᵐ[μ.restrict Ω] f')
+    (hDf : Df =ᵐ[μ.restrict Ω] Df') : HasWeakFDeriv μ Ω f Df ↔ HasWeakFDeriv μ Ω f' Df' :=
+  ⟨fun h => h.congr_ae hf hDf, fun h => h.congr_ae hf.symm hDf.symm⟩
 
 /-- A weak derivative on `Ω` is a weak derivative on every smaller open set. -/
 theorem HasWeakLineDeriv.mono (h : HasWeakLineDeriv μ Ω f v g) (hΩ : Ω' ≤ Ω) :
@@ -621,6 +636,12 @@ theorem HasWeakFDeriv.contDiffOn_smul (hψ : ContDiffOn ℝ ∞ ψ Ω) (h : HasW
       (hψ.continuousOn_fderiv_of_isOpen Ω.isOpen (by simp)) h.locallyIntegrableOn),
     fun v => ?_⟩
   simpa using (h.2 v).contDiffOn_smul hψ
+
+/-- **Product rule** for a weak differential and a smooth function `ψ`. -/
+theorem HasWeakFDeriv.contDiff_smul (hψ : ContDiff ℝ ∞ ψ) (h : HasWeakFDeriv μ Ω f Df) :
+    HasWeakFDeriv μ Ω (fun x => ψ x • f x)
+      (fun x => ψ x • Df x + (fderiv ℝ ψ x).smulRight (f x)) :=
+  h.contDiffOn_smul hψ.contDiffOn
 
 end ProductRule
 

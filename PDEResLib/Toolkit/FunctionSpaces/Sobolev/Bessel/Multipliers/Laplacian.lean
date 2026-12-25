@@ -68,13 +68,19 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- The Fourier symbol of the Laplacian in Mathlib's normalisation: `-4π²‖ξ‖²`. -/
 def laplacianSymbol (ξ : E) : ℝ := -(4 * π ^ 2 * ‖ξ‖ ^ 2)
 
-/-- The complexified Laplacian symbol has temperate growth. -/
+theorem continuous_laplacianSymbol : Continuous (laplacianSymbol (E := E)) := by
+  unfold laplacianSymbol
+  fun_prop
+
+theorem measurable_laplacianSymbol [MeasurableSpace E] [OpensMeasurableSpace E] :
+    Measurable fun ξ : E => (laplacianSymbol ξ : ℂ) :=
+  (Complex.continuous_ofReal.comp continuous_laplacianSymbol).measurable
+
 theorem hasTemperateGrowth_laplacianSymbol [InnerProductSpace ℝ E] :
     (fun ξ : E => (laplacianSymbol ξ : ℂ)).HasTemperateGrowth := by
   unfold laplacianSymbol
   fun_prop
 
-/-- The norm of `(laplacianSymbol ξ : ℂ)` is bounded above by `4 * π ^ 2 * (1 + ‖ξ‖ ^ 2)`. -/
 theorem norm_laplacianSymbol_le (ξ : E) :
     ‖(laplacianSymbol ξ : ℂ)‖ ≤ 4 * π ^ 2 * (1 + ‖ξ‖ ^ 2) := by
   rw [Complex.norm_real, Real.norm_eq_abs, laplacianSymbol, abs_neg,
@@ -285,7 +291,6 @@ theorem norm_laplacian_le (h : t + 2 ≤ s) (u : BesselPotentialSpace E F s 2) :
     ‖laplacian E F h u‖ ≤ 4 * π ^ 2 * ‖u‖ :=
   norm_le_of_eq_laplacian h rfl
 
-/-- If `t + 2 ≤ s`, then the norm of `laplacian E F h` is bounded above by `4 * π ^ 2`. -/
 theorem opNorm_laplacian_le (h : t + 2 ≤ s) : ‖laplacian E F h‖ ≤ 4 * π ^ 2 :=
   LinearMap.mkContinuous_norm_le _ (by positivity) _
 
@@ -334,6 +339,20 @@ end Laplacian
 /-! ### The Laplacian `H² → L²` -/
 
 section L2
+
+/-- For `u ∈ H²`, `-4π²‖ξ‖² 𝓕u ∈ L²`. -/
+theorem memLp_laplacianSymbol_smul_fourierRep_two (u : BesselPotentialSpace E F 2 2) :
+    MemLp (fun ξ => (laplacianSymbol ξ : ℂ) • fourierRep u ξ) 2 volume := by
+  simpa [hsMeasure_zero] using
+    memLp_laplacianSymbol_smul_fourierRep (t := 0) (by norm_num) u
+
+/-- On Schwartz functions, the Laplacian `H^s → L²` (`s ≥ 2`) is the classical Laplacian. -/
+theorem besselLp_laplacian_ofSchwartz (h : (0 : ℝ) + 2 ≤ s) (φ : 𝓢(E, F)) :
+    besselLp (laplacian E F h (ofSchwartz φ)) = (Δ φ).toLp 2 := by
+  refine injective_lp_toTemperedDistribution ?_
+  beta_reduce
+  rw [← toDistribution_eq_besselLp_of_zero, laplacian_ofSchwartz, toDistribution_ofSchwartz,
+    Lp.toTemperedDistribution_toLp_eq]
 
 /-- **`𝓕(Δu) = -4π²‖ξ‖² 𝓕u`** for `u ∈ L² ∩ H^s` (`s ≥ 2`), with `Δu ∈ L²` and the `L²` Fourier
 transform. -/

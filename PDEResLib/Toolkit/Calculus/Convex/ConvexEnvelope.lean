@@ -31,7 +31,6 @@ namespace Geometry
 
 variable {d : ℕ}
 
-/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- The **convex envelope** of `g` on `s`: the supremum of the affine functions below `g` on `s`. -/

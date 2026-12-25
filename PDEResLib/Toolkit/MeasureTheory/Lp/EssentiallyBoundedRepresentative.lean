@@ -1,7 +1,4 @@
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.Contrib.B1.EllipticForms
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.Library.EllipticForms
 
 /-!
 # Everywhere-bounded representatives of essentially bounded functions
@@ -26,10 +23,23 @@ variable {X : Type*}
 /-- The everywhere-bounded representative of an essentially bounded function: `a x` where
 `|a x| ≤ Λ`, and `0` elsewhere. -/
 noncomputable def boundedRep (a : X → ℝ) (Λ : ℝ) : X → ℝ :=
-  toolkit_unfold% (_root_.Library.boundedRep a Λ)
+  fun x => if |a x| ≤ Λ then a x else 0
+
+theorem measurable_boundedRep [MeasurableSpace X] {a : X → ℝ} (ha : Measurable a) (Λ : ℝ) :
+    Measurable (boundedRep a Λ) := by
+  have habs : Measurable fun x => |a x| := by
+    simpa only [Real.norm_eq_abs] using ha.norm
+  exact Measurable.ite (measurableSet_le habs measurable_const) ha measurable_const
+
+theorem abs_boundedRep_le (a : X → ℝ) (Λ : ℝ) (x : X) : |boundedRep a Λ x| ≤ max Λ 0 := by
+  unfold boundedRep
+  split_ifs with h
+  · exact h.trans (le_max_left _ _)
+  · simp
+
+theorem boundedRep_ae_eq [MeasurableSpace X] {μ : Measure X} {a : X → ℝ} {Λ : ℝ}
+    (h : ∀ᵐ x ∂μ, |a x| ≤ Λ) : boundedRep a Λ =ᵐ[μ] a := by
+  filter_upwards [h] with x hx
+  simp [boundedRep, hx]
 
 end MeasureTheory
-
--- Keep the generated equation and congruence lemmas available to importers.
-toolkit_realize
-  MeasureTheory.boundedRep.eq_1

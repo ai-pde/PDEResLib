@@ -38,6 +38,10 @@ noncomputable def sobolevConjugate (n : ℕ) (p : ℝ≥0) : ℝ≥0 :=
 
 variable {n : ℕ} {p : ℝ≥0}
 
+/-- The junk value: `p* = 0` for `n ≤ p`. -/
+theorem sobolevConjugate_of_le (h : (n : ℝ≥0) ≤ p) : sobolevConjugate n p = 0 := by
+  simp [sobolevConjugate, tsub_eq_zero_of_le h]
+
 /-- `p* = np/(n - p)` in `ℝ`, for `p < n`. -/
 theorem coe_sobolevConjugate (h : p < n) :
     (sobolevConjugate n p : ℝ) = n * p / (n - p) := by

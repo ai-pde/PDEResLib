@@ -126,4 +126,11 @@ theorem sqrtWeightIso_apply_ae (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 
     (sqrtWeightIso 𝕜 E μ hw hpos f : α → E) =ᵐ[μ] fun x => √(w x) • f x :=
   (memLp_sqrt_smul hw hpos (Lp.memLp f)).coeFn_toLp
 
+/-- The inverse of `sqrtWeightIso` is multiplication by `1/√w`. -/
+theorem sqrtWeightIso_symm_apply_ae (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x)
+    (g : Lp E 2 μ) :
+    ((sqrtWeightIso 𝕜 E μ hw hpos).symm g : α → E)
+      =ᵐ[μ.withDensity fun x => ENNReal.ofReal (w x)] fun x => (√(w x))⁻¹ • g x :=
+  (memLp_inv_sqrt_smul hw hpos (Lp.memLp g)).coeFn_toLp
+
 end PDEResLib

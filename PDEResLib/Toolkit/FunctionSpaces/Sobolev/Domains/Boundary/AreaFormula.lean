@@ -489,6 +489,38 @@ theorem lintegral_normDet_fderiv_eq_euclideanHausdorffMeasure_image (hs : Measur
     (le_of_forall_le_one_add_sq_mul fun _ hη =>
       euclideanHausdorffMeasure_image_le_mul_lintegral hs hf' hinj hη)
 
+/-- **The area formula, measure form**: under the hypotheses of the area formula, the
+pushforward under `f` of `μHE[dim U]` on `s` with density `normDet (f' x)` is `μHE[dim U]` on
+`f '' s`. -/
+theorem map_withDensity_normDet_fderiv_eq (hs : MeasurableSet s)
+    (hf' : ∀ x ∈ s, HasFDerivWithinAt f (f' x) s x) (hinj : ∀ x ∈ s, Injective (f' x))
+    (hf : InjOn f s) :
+    (((μHE[finrank ℝ U] : Measure U).restrict s).withDensity
+        fun x => ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet).map f =
+      (μHE[finrank ℝ U] : Measure V).restrict (f '' s) := by
+  classical
+  have hfc : ContinuousOn f s := fun x hx => (hf' x hx).continuousWithinAt
+  have hu : Measurable (s.piecewise f 0) :=
+    hfc.measurable_piecewise continuous_zero.continuousOn hs
+  have hfu : ∀ x ∈ s, s.piecewise f 0 x = f x := fun x hx => piecewise_eq_of_mem _ _ _ hx
+  have h'f : AEMeasurable f (((μHE[finrank ℝ U] : Measure U).restrict s).withDensity
+      fun x => ENNReal.ofReal (f' x : U →ₗ[ℝ] V).normDet) :=
+    ⟨s.piecewise f 0, hu, (withDensity_absolutelyContinuous _ _).ae_le
+      (ae_restrict_of_forall_mem hs fun x hx => (hfu x hx).symm)⟩
+  ext t ht
+  have hpre : MeasurableSet (f ⁻¹' t ∩ s) := by
+    have : f ⁻¹' t ∩ s = s.piecewise f 0 ⁻¹' t ∩ s := by
+      ext x
+      simp only [mem_inter_iff, mem_preimage, and_congr_left_iff]
+      intro hx
+      rw [hfu x hx]
+    rw [this]
+    exact (hu ht).inter hs
+  rw [map_apply_of_aemeasurable h'f ht, restrict_apply ht, withDensity_apply',
+    Measure.restrict_restrict' hs, lintegral_normDet_fderiv_eq_euclideanHausdorffMeasure_image
+      hpre (fun x hx => (hf' x hx.2).mono inter_subset_right) (fun x hx => hinj x hx.2)
+      (hf.mono inter_subset_right), image_preimage_inter]
+
 end AreaFormula
 
 /-! ### The Jacobian of a graph map -/
@@ -644,6 +676,23 @@ theorem normDet_subtypeL_add_smulRight (hv : ℓ v = 1)
   field_simp
   ring
 
+/-- **The Jacobian of an orthogonal graph map**: over `(ℝ ∙ ν)ᗮ = ker ⟪ν, ·⟫` along a unit
+normal `ν`, the norm determinant of `h ↦ h + L h • ν` is `√(1 + ‖L‖²)`. -/
+theorem normDet_subtypeL_add_smulRight_orthogonal {ν : E} (hν : ‖ν‖ = 1)
+    (L : LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ) :
+    (((LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ)).subtypeL + L.smulRight ν :
+        LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) →L[ℝ] E) :
+        LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ) →ₗ[ℝ] E).normDet = √(1 + ‖L‖ ^ 2) := by
+  have hv : innerSL ℝ ν ν = 1 := by
+    rw [innerSL_apply_apply, real_inner_self_eq_norm_sq, hν, one_pow]
+  have h0 : ⟪(((InnerProductSpace.toDual ℝ (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ))).symm L :
+      LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ)) : E), ν⟫ = 0 := by
+    rw [real_inner_comm, ← innerSL_apply_apply]
+    exact ((InnerProductSpace.toDual ℝ (LinearMap.ker (innerSL ℝ ν : E →ₗ[ℝ] ℝ))).symm L).2
+  rw [← Real.sqrt_sq (LinearMap.normDet_nonneg _), sq_normDet_subtypeL_add_smulRight hv, h0,
+    innerSL_apply_norm, hν]
+  norm_num
+
 end GraphJacobian
 
 /-! ### The area formula for graphs -/
@@ -753,6 +802,23 @@ theorem GraphChart.boundaryMeasure_restrict_cylinder_eq (c : GraphChart R Ω) {�
     c.inter_frontier_inter_cylinder_eq_image A hρ hη0 hη]
   exact euclideanHausdorffMeasure_image_graphAlong c.hv ((hΦ hA).inter measurableSet_ball)
     fun y hy => (hg y hy.2).hasFDerivAt.hasFDerivWithinAt
+
+/-- **Integrals over the boundary in a chart** (area formula, lower integral form):
+`∫_{∂Ω ∩ cylinder} f dσ = ∫_{ball} f (Φ y) J y dν(y)` for every `f ≥ 0`, with `Φ` the graph
+map, `ν = μHE[n-1]` on `ker ℓ` and `J y = ‖Dg(y) ∘ π - ℓ‖ / ‖ℓ‖`. -/
+theorem GraphChart.setLIntegral_boundaryMeasure_cylinder (c : GraphChart R Ω) {ρ η : ℝ}
+    (hρ : ρ ≤ c.r) (hη0 : 0 < η) (hη : η ≤ c.h)
+    (hg : ∀ y ∈ ball (kerProjAlong c.ℓ c.hv c.center) ρ, DifferentiableAt ℝ c.g y)
+    (f : E → ℝ≥0∞) :
+    ∫⁻ x in c.cylinder ρ η, f x ∂boundaryMeasure Ω =
+      ∫⁻ y in ball (kerProjAlong c.ℓ c.hv c.center) ρ,
+        ENNReal.ofReal (‖fderiv ℝ c.g y ∘L kerProjAlong c.ℓ c.hv - c.ℓ‖ / ‖c.ℓ‖) *
+          f (graphAlong c.ℓ c.v c.g y) ∂μHE[finrank ℝ E - 1] := by
+  rw [c.boundaryMeasure_restrict_cylinder_eq hρ hη0 hη hg,
+    (measurableEmbedding_graphAlong c.hv c.continuous_g).lintegral_map]
+  exact lintegral_withDensity_eq_lintegral_mul_non_measurable _
+    (ENNReal.measurable_ofReal.comp c.measurable_jacobian)
+    (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) _
 
 /-- **Integrals over the boundary in a chart** (area formula, Bochner form):
 `∫_{∂Ω ∩ cylinder} F dσ = ∫_{ball} J y • F (Φ y) dν(y)` for every `F : E → G`, with `Φ` the

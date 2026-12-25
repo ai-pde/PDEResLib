@@ -335,6 +335,14 @@ theorem MemWkp.hasWeakFDeriv_smul [p.HolderConjugate q] (hu : MemWkp μ Ω p 1 u
     (memLp_restrict_of_subset hu.memLp) (memLp_restrict_of_subset (hu.memLp_weakFDeriv le_rfl))
     (memLp_restrict_of_subset hv.memLp) (memLp_restrict_of_subset (hv.memLp_weakFDeriv le_rfl))
 
+/-- **The weak differential of a product**: `D (u • v) = u • Dv + Du ⊗ v` a.e. on `Ω` for
+`u ∈ W^{1,p}(Ω)`, `v ∈ W^{1,q}(Ω; F)`, `1/p + 1/q = 1`. -/
+theorem MemWkp.weakFDeriv_smul [p.HolderConjugate q] (hu : MemWkp μ Ω p 1 u)
+    (hv : MemWkp μ Ω q 1 v) :
+    weakFDeriv μ Ω (fun x => u x • v x) =ᵐ[μ.restrict Ω]
+      fun x => u x • weakFDeriv μ Ω v x + (weakFDeriv μ Ω u x).smulRight (v x) :=
+  (hu.hasWeakFDeriv_smul hv).weakFDeriv_ae_eq
+
 /-- **`W^{1,p} · W^{1,q} ⊆ W^{1,r}`**: for `u ∈ W^{1,p}(Ω)`, `v ∈ W^{1,q}(Ω; F)` with
 `1/p + 1/q = 1`, the product `u • v` lies in `W^{1,r}(Ω; F)` as soon as `u • v` and
 `u • Dv + Du ⊗ v` lie in `Lʳ(Ω)`. -/
@@ -373,6 +381,14 @@ theorem MemWkp.hasWeakFDeriv_smul_of_memWkp_top (hq : 1 ≤ q) (hu : MemWkp μ �
     (hv.hasWeakFDeriv_weakFDeriv le_rfl) (memLp_restrict_of_subset hu.memLp)
     (memLp_restrict_of_subset (hu.memLp_weakFDeriv le_rfl)) (memLp_restrict_of_le hv.memLp hq)
     (memLp_restrict_of_le (hv.memLp_weakFDeriv le_rfl) hq)
+
+/-- **Multipliers in `W^{1,∞}`**: `u ∈ W^{1,∞}(Ω)` and `v ∈ W^{1,q}(Ω; F)`, `1 ≤ q ≤ ∞`, give
+`u • v ∈ W^{1,q}(Ω; F)`. -/
+theorem MemWkp.smul_of_memWkp_top (hq : 1 ≤ q) (hu : MemWkp μ Ω ⊤ 1 u)
+    (hv : MemWkp μ Ω q 1 v) : MemWkp μ Ω q 1 (fun x => u x • v x) :=
+  memWkp_one_iff.2 ⟨hv.memLp.smul hu.memLp, _, hu.hasWeakFDeriv_smul_of_memWkp_top hq hv,
+    ((hv.memLp_weakFDeriv le_rfl).smul hu.memLp).add
+      (memLp_smulRight (p := ⊤) (hu.memLp_weakFDeriv le_rfl) hv.memLp)⟩
 
 /-- **The weak differential of a product with a `W^{1,∞}` multiplier**:
 `D (u • v) = u • Dv + Du ⊗ v` a.e. on `Ω` for `u ∈ W^{1,∞}(Ω)`, `v ∈ W^{1,q}(Ω; F)`,

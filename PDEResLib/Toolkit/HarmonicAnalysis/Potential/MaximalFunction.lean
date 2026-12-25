@@ -399,4 +399,39 @@ theorem lintegral_maximalFunction_rpow_le {f : E → ℝ≥0∞} (hf : AEMeasura
   refine (setLIntegral_mono' measurableSet_Ioi hlevel).trans ?_
   rw [lintegral_const_mul' _ _ (by simp), lintegral_Ioi_lintegral_indicator_mul hg hp]
 
+/-- **Strong type `(p, p)` of the maximal function, norm form**: for `1 < p < ∞` and
+a.e.-measurable `f : E → ℝ≥0∞`, `‖M f‖_{Lᵖ} ≤ 2 (3ⁿ p/(p-1))^{1/p} ‖f‖_{Lᵖ}`, `n = dim E`. -/
+theorem eLpNorm_maximalFunction_le {f : E → ℝ≥0∞} (hf : AEMeasurable f μ) {p : ℝ≥0∞}
+    (hp : 1 < p) (hpt : p ≠ ⊤) :
+    eLpNorm (maximalFunction μ f) p μ ≤ 2 * (3 ^ finrank ℝ E *
+      ENNReal.ofReal (p.toReal / (p.toReal - 1))) ^ (1 / p.toReal) * eLpNorm f p μ := by
+  have hP : 1 < p.toReal := by
+    rw [← ENNReal.toReal_one]; exact ENNReal.toReal_strict_mono hpt hp
+  have hP0 : 0 < p.toReal := by linarith
+  have hp0 : p ≠ 0 := (zero_lt_one.trans hp).ne'
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt]
+  simp only [enorm_eq_self]
+  calc (∫⁻ x, maximalFunction μ f x ^ p.toReal ∂μ) ^ (1 / p.toReal)
+      ≤ (2 ^ p.toReal * 3 ^ finrank ℝ E * ENNReal.ofReal (p.toReal / (p.toReal - 1)) *
+          ∫⁻ x, f x ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
+        ENNReal.rpow_le_rpow (lintegral_maximalFunction_rpow_le hf hP) (by positivity)
+    _ = _ := by
+        rw [mul_assoc (2 ^ p.toReal), ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
+          ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
+          mul_one_div_cancel hP0.ne', ENNReal.rpow_one, mul_assoc]
+
+omit [BorelSpace E] in
+/-- **The maximal function on `L^∞`**: `‖M f‖_{L^∞} ≤ ‖f‖_{L^∞}` for every `f : E → ℝ≥0∞`. -/
+theorem eLpNorm_maximalFunction_top_le (f : E → ℝ≥0∞) :
+    eLpNorm (maximalFunction μ f) ⊤ μ ≤ eLpNorm f ⊤ μ := by
+  rw [eLpNorm_exponent_top, eLpNorm_exponent_top]
+  refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
+  rw [enorm_eq_self]
+  refine maximalFunction_le_of_forall fun r _ => ?_
+  rw [← setLIntegral_const]
+  refine lintegral_mono_ae (ae_restrict_of_ae ?_)
+  filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with y hy
+  rwa [enorm_eq_self] at hy
+
 end PDEResLib

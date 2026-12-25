@@ -96,20 +96,16 @@ private def homothetyHomeomorph (c : E) {t : ℝ} (ht : t ≠ 0) : E ≃ₜ E :=
     (Homeomorph.addRight c)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- If `t ≠ 0`, then `homothetyHomeomorph c ht x` equals `c + t • (x - c)`. -/
 private theorem homothetyHomeomorph_apply (c : E) {t : ℝ} (ht : t ≠ 0) (x : E) :
     homothetyHomeomorph c ht x = c + t • (x - c) := by
   simp [homothetyHomeomorph, sub_eq_add_neg, add_comm]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- If `t ≠ 0`, then `(homothetyHomeomorph c ht).symm y` equals `c + t⁻¹ • (y - c)`. -/
 private theorem homothetyHomeomorph_symm_apply (c : E) {t : ℝ} (ht : t ≠ 0) (y : E) :
     (homothetyHomeomorph c ht).symm y = c + t⁻¹ • (y - c) := by
   rw [Homeomorph.symm_apply_eq, homothetyHomeomorph_apply]
   simp [smul_smul, ht]
 
-/-- If `t ≠ 0`, then `μ.map (homothetyHomeomorph c ht)` equals `(Real.toNNReal |t ^ finrank ℝ
-E|⁻¹) • μ`. -/
 private theorem map_homothetyHomeomorph [μ.IsAddHaarMeasure] (c : E) {t : ℝ} (ht : t ≠ 0) :
     μ.map (homothetyHomeomorph c ht) = (Real.toNNReal |t ^ finrank ℝ E|⁻¹) • μ := by
   ext S hS
@@ -119,8 +115,6 @@ private theorem map_homothetyHomeomorph [μ.IsAddHaarMeasure] (c : E) {t : ℝ} 
   rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- If `t ≠ 0`, then the Fréchet derivative of `homothetyHomeomorph c ht` at `x` is `t •
-ContinuousLinearMap.id ℝ E`. -/
 private theorem hasFDerivAt_homothetyHomeomorph (c : E) {t : ℝ} (ht : t ≠ 0) (x : E) :
     HasFDerivAt (homothetyHomeomorph c ht) (t • ContinuousLinearMap.id ℝ E) x := by
   rw [show ⇑(homothetyHomeomorph c ht) = fun x => c + t • (x - c) from
@@ -128,7 +122,6 @@ private theorem hasFDerivAt_homothetyHomeomorph (c : E) {t : ℝ} (ht : t ≠ 0)
   exact (((hasFDerivAt_id x).sub_const c).const_smul t).const_add c
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- If `t ≠ 0`, then `(homothetyHomeomorph c ht).symm` is smooth. -/
 private theorem contDiff_homothetyHomeomorph_symm (c : E) {t : ℝ} (ht : t ≠ 0) :
     ContDiff ℝ ∞ (homothetyHomeomorph c ht).symm := by
   rw [show ⇑(homothetyHomeomorph c ht).symm = fun y => c + t⁻¹ • (y - c) from
@@ -136,7 +129,6 @@ private theorem contDiff_homothetyHomeomorph_symm (c : E) {t : ℝ} (ht : t ≠ 
   exact contDiff_const.add ((contDiff_id.sub contDiff_const).const_smul _)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- `B.compContinuousLinearMap fun _ => t • ContinuousLinearMap.id ℝ E` equals `t ^ j • B`. -/
 private theorem compContinuousLinearMap_smul_id {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {j : ℕ} (B : E [×j]→L[ℝ] F) (t : ℝ) :
     (B.compContinuousLinearMap fun _ => t • ContinuousLinearMap.id ℝ E) = t ^ j • B := by
@@ -430,6 +422,30 @@ section Bundled
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
   [Fact (1 ≤ p)]
+
+/-- **Approximation up to the boundary**, bundled form: for a bounded open set `Ω`, strictly
+star-shaped with respect to `c`, and `1 ≤ p < ∞`, the elements of `W^{k,p}(Ω; F)` that are
+restrictions of test functions on `E` are dense in `W^{k,p}(Ω; F)`. -/
+theorem WkpSpace.dense_setOf_testFunction_of_starShaped (hp : p ≠ ⊤)
+    (hb : Bornology.IsBounded (Ω : Set E)) (c : E)
+    (hstar : ∀ x ∈ closure (Ω : Set E), ∀ t ∈ Ioo (0 : ℝ) 1, c + t • (x - c) ∈ Ω) :
+    Dense {u : WkpSpace μ Ω p k F | ∃ φ : 𝓓((⊤ : Opens E), F),
+      (u : E → F) =ᵐ[μ.restrict Ω] φ} := by
+  intro u
+  obtain ⟨φ, hlim⟩ := u.memWkp.exists_testFunction_tendsto_of_starShaped Fact.out hp hb c hstar
+  have hφ : ∀ n, MemWkp μ Ω p k (φ n) := fun n =>
+    memWkp_of_contDiffOn ((φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top))
+      fun j _ => (memLp_iteratedFDeriv_testFunction (μ := μ) (φ n) j).restrict _
+  refine mem_closure_of_tendsto (f := fun n => WkpSpace.ofMemWkp (hφ n)) (b := atTop) ?_
+    (Eventually.of_forall fun n => ⟨φ n, coeFn_ofMemWkp _⟩)
+  rw [WkpSpace.tendsto_iff_eLpNorm]
+  intro j hj
+  refine (hlim j hj).congr fun n => eLpNorm_congr_ae ?_
+  filter_upwards [weakIteratedFDeriv_congr_ae (j := j) (coeFn_ofMemWkp (hφ n)),
+    weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω)
+      ((φ n).contDiff.contDiffOn.of_le (by exact_mod_cast le_top) : ContDiffOn ℝ k (φ n) Ω) hj]
+    with x h1 h2
+  rw [h1, h2]
 
 end Bundled
 

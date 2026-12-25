@@ -201,6 +201,37 @@ theorem HasWeakFDeriv.comp_contDiffOn {u : E' → F} {Du : E' → E' →L[ℝ] F
     rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (hB x hx)
 
+/-- **Chain rule for the chosen weak differential**: under the hypotheses of
+`HasWeakFDeriv.comp_contDiffOn`, `D (u ∘ Φ)(x) = Du(Φ x) ∘ DΦ(x)` for a.e. `x ∈ U`. -/
+theorem HasWeakFDeriv.weakFDeriv_comp_ae_eq {u : E' → F} {Du : E' → E' →L[ℝ] F}
+    (h : HasWeakFDeriv μ' V u Du) (hΦ : ContDiffOn ℝ 1 Φ U) (hmaps : MapsTo Φ U V)
+    (hdom : ∀ K, IsCompact K → K ⊆ U → ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ (μ.restrict K).map Φ ≤ C • μ') :
+    weakFDeriv μ U (u ∘ Φ) =ᵐ[μ.restrict U] fun x => (Du (Φ x)).comp (fderiv ℝ Φ x) :=
+  (h.comp_contDiffOn hΦ hmaps hdom).weakFDeriv_ae_eq
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [CompleteSpace F] [μ.IsAddHaarMeasure]
+  [μ'.IsAddHaarMeasure] in
+/-- **`Lᵖ` bound for the chain rule**: if `(μ.restrict U).map Φ ≤ C • μ'` and `‖DΦ‖ ≤ M` on `U`,
+then `‖Du(Φ ·) ∘ DΦ‖_{Lᵖ(U)} ≤ M C^{1/p} ‖Du‖_{Lᵖ(V)}`. -/
+theorem eLpNorm_comp_fderiv_le {Du : E' → E' →L[ℝ] F}
+    (hDu : AEStronglyMeasurable Du (μ'.restrict V)) (hΦ : ContinuousOn Φ U)
+    (hmaps : MapsTo Φ U V) {C : ℝ≥0∞} (hdom : (μ.restrict U).map Φ ≤ C • μ') {M : ℝ}
+    (hM : ∀ x ∈ U, ‖fderiv ℝ Φ x‖ ≤ M) (p : ℝ≥0∞) :
+    eLpNorm (fun x => (Du (Φ x)).comp (fderiv ℝ Φ x)) p (μ.restrict U) ≤
+      ENNReal.ofReal M * (C ^ (1 / p).toReal * eLpNorm Du p (μ'.restrict V)) := by
+  have hΦm := hΦ.aemeasurable (μ := μ) U.isOpen.measurableSet
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := Du ∘ Φ) (c := M)
+    (ae_restrict_of_forall_mem U.isOpen.measurableSet fun x hx => ?_) p).trans ?_
+  · calc ‖(Du (Φ x)).comp (fderiv ℝ Φ x)‖ ≤ ‖Du (Φ x)‖ * ‖fderiv ℝ Φ x‖ :=
+          ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ M * ‖(Du ∘ Φ) x‖ := by
+          rw [mul_comm, Function.comp_apply]
+          gcongr
+          exact hM x hx
+  · gcongr
+    exact eLpNorm_comp_le_of_map_le hDu hΦm (map_restrict_le_smul_restrict_of_mapsTo
+      U.isOpen.measurableSet V.isOpen.measurableSet hΦm hmaps hdom) p
+
 end ChainRule
 
 /-! ### Diffeomorphisms of open subsets of `E` -/
@@ -208,6 +239,24 @@ end ChainRule
 section Jacobian
 
 variable {μ : Measure E} [μ.IsAddHaarMeasure] {Φ : E → E} {U V : Opens E}
+
+/-- An injective `C¹` map with invertible differential does not concentrate mass on compact
+sets. -/
+theorem exists_map_restrict_le_smul_of_det_ne_zero (hΦ : ContDiffOn ℝ 1 Φ U) (hinj : InjOn Φ U)
+    (hdet : ∀ x ∈ U, (fderiv ℝ Φ x).det ≠ 0) :
+    ∀ K, IsCompact K → K ⊆ U → ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ (μ.restrict K).map Φ ≤ C • μ := by
+  intro K hK hKU
+  obtain ⟨C, hC, h⟩ := exists_map_restrict_le_of_det_ne_zero (μ := μ) U.isOpen hΦ hinj hdet hK hKU
+  exact ⟨C, hC, h.trans (by gcongr; exact Measure.restrict_le_self)⟩
+
+/-- **Chain rule under a `C¹` diffeomorphism**: if `Φ` is of class `C¹` and injective on `U`
+with `det DΦ ≠ 0` there and `Φ(U) ⊆ V`, then `D (u ∘ Φ)(x) = Du(Φ x) ∘ DΦ(x)` weakly on `U` for
+every `u` with weak differential `Du` on `V`. -/
+theorem HasWeakFDeriv.comp_of_det_ne_zero {u : E → F} {Du : E → E →L[ℝ] F}
+    (h : HasWeakFDeriv μ V u Du) (hΦ : ContDiffOn ℝ 1 Φ U) (hmaps : MapsTo Φ U V)
+    (hinj : InjOn Φ U) (hdet : ∀ x ∈ U, (fderiv ℝ Φ x).det ≠ 0) :
+    HasWeakFDeriv μ U (u ∘ Φ) (fun x => (Du (Φ x)).comp (fderiv ℝ Φ x)) :=
+  h.comp_contDiffOn hΦ hmaps (exists_map_restrict_le_smul_of_det_ne_zero hΦ hinj hdet)
 
 end Jacobian
 

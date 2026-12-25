@@ -5,10 +5,6 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.TangentCone.Pi
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Library.LaplacianCalculusApparatus
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatMaximumPrincipleFromPDE
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.Library.HeatCauchyProblem
 
 
 open MeasureTheory Filter InnerProductSpace Measure Set
@@ -19,39 +15,30 @@ namespace Heat
 variable (n : ℕ) (l T α : ℝ)
 variable (hl : 0 < l) (hT : 0 < T) (hα : 0 < α)
 
-/-- The closed spatial cube with coordinate intervals `Icc 0 l`. -/
 def Ω_spatial (n : ℕ) (l : ℝ) : Set (E n) :=
   WithLp.ofLp ⁻¹' Set.pi univ (fun _ ↦ Icc 0 l)
 
-/-- The open spatial cube with coordinate intervals `Ioo 0 l`. -/
 def Ω_spatial_int (n : ℕ) (l : ℝ) : Set (E n) :=
   WithLp.ofLp ⁻¹' Set.pi univ (fun _ ↦ Ioo 0 l)
 
-/-- The closed space-time cylinder over the spatial cube for times in `Icc 0 T`. -/
 def Ω_T (n : ℕ) (l T : ℝ) : Set (E n × ℝ) :=
   Ω_spatial n l ×ˢ Icc 0 T
 
-/-- The parabolic boundary consisting of the initial slice and the lateral boundary. -/
 def S_boundary (n : ℕ) (l T : ℝ) : Set (E n × ℝ) :=
   (Ω_spatial n l ×ˢ {0}) ∪ (frontier (Ω_spatial n l) ×ˢ Icc 0 T)
 
-/-- The terminal time slice over the open spatial cube. -/
 def Top_Edge (n : ℕ) (l T : ℝ) : Set (E n × ℝ) :=
   Ω_spatial_int n l ×ˢ {T}
 
-/-- The open space-time cylinder over the spatial cube for times in `Ioo 0 T`. -/
 def Interior (n : ℕ) (l T : ℝ) : Set (E n × ℝ) :=
   Ω_spatial_int n l ×ˢ Ioo 0 T
 
-/-- If `f` is twice continuously differentiable at `x`, then `gradient f` is differentiable at
-`x`. -/
 lemma differentiableAt_gradient_of_contDiffAt (f : E n → ℝ) (x : E n) (hf : ContDiffAt ℝ 2 f x) :
     DifferentiableAt ℝ (gradient f) x :=
-  _root_.Library.Heat.differentiableAt_gradient_of_contDiffAt n f x hf
+  ((LinearIsometryEquiv.contDiff _).contDiffAt.comp x (ContDiffAt.fderiv (f := fun _ y ↦ f y) (g :=
+      fun p ↦ p) (hf.comp (x, x) contDiffAt_snd) contDiffAt_id (by norm_num) : ContDiffAt ℝ 1 _
+      x)).differentiableAt (by norm_num)
 
-/-- If `f` is twice continuously differentiable at `x₀`, then `Δ f x₀` expands as the sum `∑ i :
-Fin n, deriv (fun t : ℝ ↦ deriv (fun s : ℝ ↦ f (x₀ + s • (WithLp.equiv 2 (Fin n → ℝ)).symm
-(Pi.single i (1 : ℝ)))) t) (0 : ℝ)`. -/
 lemma laplacian_eq_sum_deriv
     {f : E n → ℝ} {x₀ : E n}
     (h_smooth : ContDiffAt ℝ 2 f x₀) :
@@ -137,7 +124,6 @@ lemma laplacianWithin_eq_laplacian {V : Type*} [NormedAddCommGroup V] [InnerProd
   simp only [tensorIteratedFDerivWithinTwo, tensorIteratedFDerivTwo,
     bilinearIteratedFDerivWithinTwo, bilinearIteratedFDerivTwo, h2]
 
-/-- If `0 < l` and `0 < T`, then derivatives over `ℝ` within `Ω_T n l T` are unique. -/
 lemma hΩ {l T : ℝ} (hl : 0 < l) (hT : 0 < T) : UniqueDiffOn ℝ (Ω_T n l T) := by
   unfold Ω_T Ω_spatial
   apply UniqueDiffOn.prod
@@ -147,7 +133,6 @@ lemma hΩ {l T : ℝ} (hl : 0 < l) (hT : 0 < T) : UniqueDiffOn ℝ (Ω_T n l T) 
     exact uniqueDiffOn_Icc hl
   · exact uniqueDiffOn_Icc hT
 
-/-- For every `p ∈ Interior n l T`, `Ω_T n l T` belongs to `𝓝 p`. -/
 lemma h_int_nhds {l T : ℝ} : ∀ p ∈ Interior n l T, Ω_T n l T ∈ 𝓝 p := by
   intro p hp
   have h_subset : Interior n l T ⊆ Ω_T n l T := by
@@ -163,9 +148,6 @@ lemma h_int_nhds {l T : ℝ} : ∀ p ∈ Interior n l T, Ω_T n l T ∈ 𝓝 p :
     · exact isOpen_Ioo
   exact Filter.mem_of_superset (h_open.mem_nhds hp) h_subset
 
-/-- If `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2`, then for every `x t`, if `(x, t)` belongs to `Interior
-n l T`, then the derivative of `fun t' ↦ v x t'` at `t` equals the derivative of `fun t' ↦ u x t'`
-at `t`. -/
 lemma perturb_dt
     {l T ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
     (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2) :
@@ -173,15 +155,11 @@ lemma perturb_dt
     → deriv (fun t' ↦ v x t') t = deriv (fun t' ↦ u x t') t :=
   fun x t _ ↦ by simp [hv_def]
 
-/-- If `f` is of differentiability order `⊤`, then `fun x'' => f (x'' - y)` is differentiable at
-`x'`. -/
 lemma diff_shifted_f (f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y x' : E n) :
   DifferentiableAt ℝ (fun x'' => f (x'' - y)) x' := by
   exact Differentiable.differentiableAt ((hf_smooth.differentiable
       (by exact WithTop.top_ne_zero)).comp (differentiable_id.sub (differentiable_const y)))
 
-/-- If `f` is of differentiability order `⊤`, then the gradient of `fun x'' => Φ y * f (x'' - y)`
-at `x'` equals `Φ y • gradient (fun x'' => f (x'' - y)) x'`. -/
 lemma gradient_const_mul (Φ f : E n → ℝ) (hf_smooth : ContDiff ℝ ⊤ f) (y : E n) (x' : E n) :
     gradient (fun x'' => Φ y * f (x'' - y)) x' = Φ y • gradient (fun x'' => f (x'' - y)) x' := by
   simp_rw [← smul_eq_mul]
@@ -196,9 +174,6 @@ lemma laplacian_norm_sq_smul {ε : ℝ} (x : E n) :
   simpa [finrank_euclideanSpace_fin] using
     PDEResLib.Laplace.laplacian_const_add_mul_norm_sub_sq 0 ε 0 x
 
-/-- Assume `v = fun x t ↦ u x t + ε * ‖x‖ ^ 2` and `(fun p : E n × ℝ ↦ u p.1 p.2)` is twice
-continuously differentiable on `Ω_T n l T`. Then for every `x t`, if `(x, t)` belongs to `Interior
-n l T`, then `Δ (fun x' ↦ v x' t) x` equals `Δ (fun x' ↦ u x' t) x + 2 * (n : ℝ) * ε`. -/
 lemma perturb_laplacian
     {l T ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
     (hv_def : v = fun x t ↦ u x t + ε * ‖x‖ ^ 2)
@@ -216,8 +191,6 @@ lemma perturb_laplacian
     · exact ContDiffAt.norm_sq ℝ (contDiffAt_id : ContDiffAt ℝ 2 (fun x' : E n ↦ x') x)
   exact (hc_u.laplacian_add hc_norm).trans (by rw [laplacian_norm_sq_smul])
 
-/-- Adding the spatial quadratic perturbation makes the heat operator strictly negative at
-interior points. -/
 lemma heat_equation_perturbation_ineq_nd
     {l T α ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
     (hn : 0 < n) (hα : 0 < α) (hε : 0 < ε)
@@ -234,7 +207,6 @@ lemma heat_equation_perturbation_ineq_nd
     have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
     aesop
 
-/-- If `x₀ ∈ Ω_spatial_int n l`, then `x₀` belongs to `Ω_spatial n l`. -/
 lemma mem_Omega_spatial_of_int {l : ℝ} {x₀ : E n} (hx0_in : x₀ ∈ Ω_spatial_int n l) :
     x₀ ∈ Ω_spatial n l := by
   unfold Ω_spatial_int at hx0_in
@@ -242,8 +214,6 @@ lemma mem_Omega_spatial_of_int {l : ℝ} {x₀ : E n} (hx0_in : x₀ ∈ Ω_spat
   intro i hi
   exact Ioo_subset_Icc_self (hx0_in i hi)
 
-/-- If `p.2 ∈ t`, then `fderivWithin ℝ (fun x' ↦ f (x', p.2)) s p.1` equals `(fderivWithin ℝ f (s
-×ˢ t) p).comp (ContinuousLinearMap.inl ℝ E ℝ)`. -/
 lemma fderivWithin_slice_eq_comp_inl {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {s : Set E} {t : Set ℝ}
     {f : E × ℝ → F} {p : E × ℝ}
@@ -262,9 +232,6 @@ lemma fderivWithin_slice_eq_comp_inl {E F : Type*} [NormedAddCommGroup E] [Norme
     exact h_eq ▸ HasFDerivAt.prodMk (hasFDerivAt_id p.1) (hasFDerivAt_const p.2 p.1)
   rw [h_has.hasFDerivWithinAt.fderivWithin h_unique]
 
-/-- Assume `0 < l`, `0 < T`, and `(fun p : E n × ℝ ↦ u p.1 p.2)` is twice continuously
-differentiable on `Ω_T n l T`. Then `(fun p : E n × ℝ ↦ fderivWithin ℝ (fun x' ↦ fderivWithin ℝ
-(fun y ↦ u y p.2) (Ω_spatial n l) x') (Ω_spatial n l) p.1)` is continuous on `Ω_T n l T`. -/
 lemma continuousOn_second_spatial_fderiv {n : ℕ} {l T : ℝ} {u : E n → ℝ → ℝ}
     (hl : 0 < l) (hT : 0 < T)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T)) :
@@ -327,9 +294,6 @@ lemma continuousOn_spatial_laplacian {n : ℕ} {l T : ℝ} {u : E n → ℝ → 
     (ContinuousLinearMap.apply ℝ (E n →L[ℝ] ℝ) (b i)).continuous).comp_continuousOn
       (continuousOn_second_spatial_fderiv hl hT h_smooth)
 
-/-- Assume `0 < T`, `0 < l`, `x₀ ∈ Ω_spatial_int n l`, and `(fun p : E n × ℝ ↦ u p.1 p.2)` is
-twice continuously differentiable on `Ω_T n l T`. Then the map `fun t ↦ Δ (fun x' ↦ u x' t) x₀` is
-continuous within `Iic T` at `T`. -/
 lemma u_laplacian_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     (hT : 0 < T) (hl : 0 < l)
     (hx0_in : x₀ ∈ Ω_spatial_int n l)
@@ -364,8 +328,6 @@ lemma u_laplacian_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     exact ContinuousWithinAt.comp (h_cont_lapl (x₀, T) h_pt) h_comp h_mapsTo
   · exact Icc_mem_nhdsLE hT
 
-/-- If `p.1 ∈ s`, then `derivWithin (fun y ↦ f (p.1, y)) t p.2` equals `fderivWithin ℝ f (s ×ˢ t)
-p (0, 1)`. -/
 lemma derivWithin_slice_eq {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {s : Set E} {t : Set ℝ}
     {f : E × ℝ → F} {p : E × ℝ}
@@ -386,9 +348,6 @@ lemma derivWithin_slice_eq {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   rw [h_has.hasFDerivWithinAt.fderivWithin h_unique]
   rfl
 
-/-- Assume `0 < T`, `0 < l`, `x₀ ∈ Ω_spatial_int n l`, and `(fun p : E n × ℝ ↦ u p.1 p.2)` is
-twice continuously differentiable on `Ω_T n l T`. Then the map `fun t ↦ derivWithin (fun s ↦ u x₀
-s) (Iic T) t` is continuous within `Iic T` at `T`. -/
 lemma u_t_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     (hT : 0 < T) (hl : 0 < l) (hx0_in : x₀ ∈ Ω_spatial_int n l)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T)) :
@@ -436,8 +395,6 @@ lemma u_t_continuous {l T : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
   rw [h_nhds_eq]
   exact h_res
 
-/-- At terminal time the perturbed heat profile satisfies the one-sided heat identity with
-correction $-2nαε$. -/
 lemma pde_boundary_val {l T α ε : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
     (hT : 0 < T) (hl : 0 < l) (hx0_in : x₀ ∈ Ω_spatial_int n l)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T))
@@ -478,8 +435,6 @@ lemma pde_boundary_val {l T α ε : ℝ} {x₀ : E n} {u : E n → ℝ → ℝ}
   rw [h_v_t, h_v_lapl, h_pde_T]
   ring
 
-/-- A strictly perturbed heat solution cannot attain its space-time maximum at an interior point.
--/
 lemma heat_equation_no_interior_max
     {l T α ε : ℝ} {u : E n → ℝ → ℝ} {v : E n → ℝ → ℝ}
     (hα : 0 < α)
@@ -511,8 +466,6 @@ lemma heat_equation_no_interior_max
   rw [h_v_t_zero] at h_ineq
   nlinarith
 
-/-- If `p ∈ Ω_T n l T`, then `p` belongs to `S_boundary n l T` or `p` belongs to `Interior n l T`
-or `p` belongs to `Top_Edge n l T`. -/
 lemma Omega_T_decompose {l T : ℝ} {p : E n × ℝ} (hp : p ∈ Ω_T n l T) :
     p ∈ S_boundary n l T ∨ p ∈ Interior n l T ∨ p ∈ Top_Edge n l T := by
   obtain ⟨x, t⟩ := p
@@ -541,17 +494,24 @@ lemma Omega_T_decompose {l T : ℝ} {p : E n × ℝ} (hp : p ∈ Ω_T n l T) :
     rw [h_int_eq]
     exact ⟨subset_closure hx, hx_int⟩
 
-/-- Assume `0 < T`, `f` is continuously differentiable on `Icc 0 T`, and `IsLocalMaxOn f (Icc 0 T)
-T`. Then `derivWithin f (Icc 0 T) T` is nonnegative. -/
 lemma deriv_nonneg_of_isLocalMaxOn_Icc_right_S
     {f : ℝ → ℝ} {T : ℝ} (hT : 0 < T)
     (hC1 : ContDiffOn ℝ 1 f (Icc 0 T))
     (hmax : IsLocalMaxOn f (Icc 0 T) T) :
-    0 ≤ derivWithin f (Icc 0 T) T :=
-  _root_.HeatEquation.deriv_nonneg_of_isLocalMaxOn_Icc_right hT hC1 hmax
+    0 ≤ derivWithin f (Icc 0 T) T := by
+  have hy : (-T : ℝ) ∈ posTangentConeAt (Icc 0 T) T := by
+    apply mem_posTangentConeAt_of_segment_subset
+    rintro _ ⟨c, d, hc, hd, hsum, rfl⟩
+    exact ⟨by simp only [smul_eq_mul]; nlinarith, by simp only [smul_eq_mul]; nlinarith⟩
+  have h_eq : fderivWithin ℝ f (Icc 0 T) T (-T) = derivWithin f (Icc 0 T) T * -T := by
+    rw [show (-T : ℝ) = -T • (1 : ℝ) by simp, map_smul]
+    simp [fderivWithin_derivWithin, mul_comm]
+  have hnonpos := hmax.hasFDerivWithinAt_nonpos ((hC1 T ⟨hT.le, le_rfl⟩).differentiableWithinAt (by
+  exact
+    Ne.symm (zero_ne_one' (WithTop ℕ∞)))).hasFDerivWithinAt hy
+  rw [h_eq] at hnonpos
+  nlinarith
 
-/-- The strictly perturbed heat solution cannot attain its maximum in the spatial interior of the
-terminal time slice. -/
 lemma heat_equation_no_top_edge_max
     {l T α ε : ℝ} {u v : E n → ℝ → ℝ}
     (hn : 0 < n) (hl : 0 < l)
@@ -599,8 +559,6 @@ lemma heat_equation_no_top_edge_max
     linarith
   nlinarith
 
-/-- The continuous perturbed heat profile attains its maximum on the initial or lateral boundary
-of the cube. -/
 lemma max_v_on_S_boundary
   {l T : ℝ} {v : E n → ℝ → ℝ}
   (hT : 0 < T)
@@ -619,8 +577,6 @@ lemma max_v_on_S_boundary
     rcases h_Top with ⟨hx0_in, rfl⟩
     exact False.elim (h_no_top x₀ hx0_in hp_max_val)
 
-/-- **Maximum principle for the heat equation on a cube.** The supremum on the closed space-time
-cylinder equals the supremum on its parabolic boundary. -/
 theorem heat_equation_max_principle_cube
     (u : E n → ℝ → ℝ) (hn : 0 < n) (hl : 0 < l) (hT : 0 < T) (hα : 0 < α)
     (h_smooth : ContDiffOn ℝ 2 (fun p : E n × ℝ ↦ u p.1 p.2) (Ω_T n l T))
@@ -695,7 +651,7 @@ with time horizon `T` (blueprint `def:parabolic-cylinder`). It contains the
 open top edge `Ω × {T}` but neither the bottom `Ω × {0}` nor any lateral
 point. -/
 def parabolicCylinder (Ω : Set (E n)) (T : ℝ) : Set (E n × ℝ) :=
-  toolkit_unfold% (_root_.Library.Heat.parabolicCylinder n Ω T)
+  Ω ×ˢ Set.Ioc 0 T
 
 /-- The **parabolic boundary** `Γ_T = closure Ω_T \ Ω_T` (blueprint
 `def:parabolic-boundary`). For `Ω` open and bounded it decomposes as the
@@ -703,7 +659,7 @@ bottom plus the lateral boundary,
 `Γ_T = (closure Ω × {0}) ∪ (frontier Ω × [0, T])`; in particular the open
 top edge `Ω × {T}` does NOT belong to `Γ_T`. -/
 def parabolicBoundary (Ω : Set (E n)) (T : ℝ) : Set (E n × ℝ) :=
-  toolkit_unfold% (_root_.Library.Heat.parabolicBoundary n Ω T)
+  closure (parabolicCylinder n Ω T) \ parabolicCylinder n Ω T
 
 /- Planner strategy (blueprint `lem:heat-parabolic-compact`):
    * `closure (Ω ×ˢ Ioc 0 T) = closure Ω ×ˢ Icc 0 T` via `closure_prod_eq`
@@ -740,8 +696,41 @@ lemma parabolic_compact_nonempty
     IsCompact (closure (parabolicCylinder n Ω T)) ∧
       (closure (parabolicCylinder n Ω T)).Nonempty ∧
       IsCompact (parabolicBoundary n Ω T) ∧
-      (parabolicBoundary n Ω T).Nonempty :=
-  _root_.Library.Heat.parabolic_compact_nonempty n hΩ_open hΩ_bdd hΩ_ne hT
+      (parabolicBoundary n Ω T).Nonempty := by
+  obtain ⟨x₀, hx₀⟩ := hΩ_ne
+  have h_cl_eq : closure (parabolicCylinder n Ω T) = closure Ω ×ˢ Icc 0 T := by
+    unfold parabolicCylinder
+    rw [closure_prod_eq, closure_Ioc hT.ne]
+  have h_cl_comp : IsCompact (closure (parabolicCylinder n Ω T)) := by
+    rw [h_cl_eq]
+    exact hΩ_bdd.isCompact_closure.prod isCompact_Icc
+  have h_bot : (x₀, (0 : ℝ)) ∈ closure (parabolicCylinder n Ω T) := by
+    rw [h_cl_eq]
+    exact ⟨subset_closure hx₀, le_rfl, hT.le⟩
+  have h_bot_not : (x₀, (0 : ℝ)) ∉ parabolicCylinder n Ω T := fun h ↦ lt_irrefl 0 h.2.1
+  -- the closed decomposition Γ_T = (closure Ω × {0}) ∪ (frontier Ω × [0,T])
+  have h_Γ_eq : parabolicBoundary n Ω T =
+      (closure Ω ×ˢ {(0 : ℝ)}) ∪ (frontier Ω ×ˢ Icc 0 T) := by
+    unfold parabolicBoundary
+    rw [h_cl_eq]
+    ext ⟨x, t⟩
+    simp only [Set.mem_sdiff, Set.mem_prod, Set.mem_union, Set.mem_singleton_iff,
+      Set.mem_Icc, Set.mem_Ioc, parabolicCylinder, hΩ_open.frontier_eq]
+    constructor
+    · rintro ⟨⟨hx, ht0, htT⟩, hnot⟩
+      rcases eq_or_lt_of_le ht0 with rfl | ht0'
+      · exact Or.inl ⟨hx, rfl⟩
+      · exact Or.inr ⟨⟨hx, fun hxΩ ↦ hnot ⟨hxΩ, ht0', htT⟩⟩, ht0, htT⟩
+    · rintro (⟨hx, rfl⟩ | ⟨⟨hx, hxn⟩, ht⟩)
+      · exact ⟨⟨hx, le_rfl, hT.le⟩, fun h ↦ lt_irrefl 0 h.2.1⟩
+      · exact ⟨⟨hx, ht⟩, fun h ↦ hxn h.1⟩
+  have h_Γ_closed : IsClosed (parabolicBoundary n Ω T) := by
+    rw [h_Γ_eq]
+    exact (isClosed_closure.prod isClosed_singleton).union (isClosed_frontier.prod isClosed_Icc)
+  have h_Γ_sub : parabolicBoundary n Ω T ⊆ closure (parabolicCylinder n Ω T) :=
+    fun p hp ↦ hp.1
+  exact ⟨h_cl_comp, ⟨_, h_bot⟩, h_cl_comp.of_isClosed_subset h_Γ_closed h_Γ_sub,
+    ⟨(x₀, 0), h_bot, h_bot_not⟩⟩
 
 /- Planner strategy (blueprint `lem:heat-parabolic-perturbation-ineq`):
    Mirror the cube's `heat_equation_perturbation_ineq_nd` above.
@@ -979,6 +968,36 @@ lemma parabolic_no_top_edge_max
   have h_ineq := h_v_pde_ineq x₀ T ⟨hx₀, Set.right_mem_Ioc.mpr hT⟩
   nlinarith
 
+/- Planner strategy (blueprint `lem:heat-parabolic-closure-decompose`):
+   Pure membership case split — cf. the cube's `Omega_T_decompose` above,
+   but simpler (no interior/frontier bookkeeping needed here):
+   * `intro p hp`; `by_cases hp' : p ∈ Ω ×ˢ Set.Ioc 0 T`. If NOT, `p` lies
+     in the set difference `⟨hp, hp'⟩` — left-left disjunct.
+   * If yes: `p.1 ∈ Ω` and `p.2 ∈ Ioc 0 T`; split `p.2 ≤ T` via
+     `eq_or_lt_of_le hp'.2.2` — either `p.2 = T` (right disjunct,
+     `Ω ×ˢ {T}`) or `p.2 < T` (middle disjunct, `Ω ×ˢ Ioo 0 T`).
+   * The closure formula
+     `closure (Ω ×ˢ Ioc 0 T) = closure Ω ×ˢ Icc 0 T` (`closure_prod_eq` +
+     `closure_Ioc hT.ne`, established the same way inside
+     `parabolic_compact_nonempty` above) should NOT be needed for this
+     membership split; `hT` is kept to match the blueprint statement. -/
+/-- Three-piece decomposition of the closed parabolic cylinder (blueprint
+`lem:heat-parabolic-closure-decompose`): every point of
+`closure (Ω × (0, T])` lies in the parabolic boundary
+`closure (Ω × (0, T]) \ (Ω × (0, T])`, in the open interior `Ω × (0, T)`,
+or on the open top edge `Ω × {T}`. -/
+lemma parabolic_closure_decompose
+    {n : ℕ} {Ω : Set (E n)} {T : ℝ} (hT : 0 < T) :
+    closure (Ω ×ˢ Set.Ioc 0 T) ⊆
+      (closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T))
+        ∪ Ω ×ˢ Set.Ioo 0 T ∪ Ω ×ˢ ({T} : Set ℝ) := by
+  intro p hp
+  by_cases hp' : p ∈ Ω ×ˢ Set.Ioc 0 T
+  · rcases eq_or_lt_of_le hp'.2.2 with heq | hlt
+    · exact Or.inr ⟨hp'.1, heq⟩
+    · exact Or.inl (Or.inr ⟨hp'.1, hp'.2.1, hlt⟩)
+  · exact Or.inl (Or.inl ⟨hp, hp'⟩)
+
 /- Planner strategy (blueprint `lem:heat-parabolic-max-on-boundary`):
    Cf. the cube's `max_v_on_S_boundary` above.
    * `parabolic_compact_nonempty n hΩ_open hΩ_bdd hΩ_ne hT` gives
@@ -1016,8 +1035,20 @@ lemma parabolic_max_on_boundary
     (h_no_top : ∀ x₀ ∈ Ω,
       ¬ IsMaxOn (fun p ↦ v p.1 p.2) (closure (Ω ×ˢ Set.Ioc 0 T)) (x₀, T)) :
     ∃ s ∈ closure (Ω ×ˢ Set.Ioc 0 T) \ (Ω ×ˢ Set.Ioc 0 T),
-      ∀ p ∈ closure (Ω ×ˢ Set.Ioc 0 T), v p.1 p.2 ≤ v s.1 s.2 :=
-  _root_.Library.Heat.parabolic_max_on_boundary hΩ_open hΩ_bdd hΩ_ne hT h_v_cont h_no_int h_no_top
+      ∀ p ∈ closure (Ω ×ˢ Set.Ioc 0 T), v p.1 p.2 ≤ v s.1 s.2 := by
+  obtain ⟨h_cl_comp, h_cl_ne, -, -⟩ :=
+    parabolic_compact_nonempty n hΩ_open hΩ_bdd hΩ_ne hT
+  have h_cl_comp' : IsCompact (closure (Ω ×ˢ Set.Ioc 0 T)) := h_cl_comp
+  have h_cl_ne' : (closure (Ω ×ˢ Set.Ioc 0 T)).Nonempty := h_cl_ne
+  obtain ⟨⟨x₀, t₀⟩, hp_in, hp_max⟩ :=
+    h_cl_comp'.exists_isMaxOn h_cl_ne' h_v_cont
+  rcases parabolic_closure_decompose hT hp_in with (h_Γ | h_int) | h_top
+  · exact ⟨(x₀, t₀), h_Γ, hp_max⟩
+  · exact absurd hp_max (h_no_int x₀ t₀ h_int)
+  · obtain ⟨hx₀, ht₀⟩ := h_top
+    rw [Set.mem_singleton_iff] at ht₀
+    subst ht₀
+    exact absurd hp_max (h_no_top x₀ hx₀)
 
 /- Planner strategy (blueprint `thm:heat-max-principle-nd`):
    ASSEMBLE from the five sub-lemmas above
@@ -1197,7 +1228,3 @@ theorem heat_equation_min_principle
     · rintro ⟨p, hp, hy⟩; exact ⟨p, hp, by linarith⟩
   rw [h_img, h_img, Real.sSup_neg, Real.sSup_neg, neg_inj] at h_max
   exact h_max
-
--- Keep the generated equation and congruence lemmas available to importers.
-toolkit_realize
-  Heat.parabolicCylinder.eq_1

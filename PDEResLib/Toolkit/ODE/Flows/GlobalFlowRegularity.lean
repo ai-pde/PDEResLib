@@ -2,10 +2,7 @@ import Mathlib.Topology.Connected.Clopen
 import Mathlib.Analysis.ODE.Gronwall
 import PDEResLib.Toolkit.ODE.Flows.FlowDifferentiability
 import PDEResLib.Toolkit.ODE.Existence.LocallyLipschitzUniqueness
-
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.ODE.Library.AutonomousAsymptotics
-import PDEResLib.Toolkit.ODE.Library.ODEFlows
+import PDEResLib.Toolkit.ODE.Existence.LipschitzGlobalExistenceTwoSided
 
 /-!
 # Global flows of `C¹` fields on finite-dimensional spaces: regularity for all times
@@ -38,26 +35,52 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A global flow of `F` in the ODE sense: `φ 0 = id` and `∂_t φ_t(x) = F (φ_t x)`. -/
 structure IsGlobalFlow (F : E → E) (φ : ℝ → E → E) : Prop where
-  /-- The global flow starts at the prescribed point at time zero. -/
-  init : toolkit_field% (@_root_.Library.ODEFlow.IsGlobalFlow.mk E _ _ F φ)
-  /-- Each global flow trajectory solves the differential equation at every time. -/
-  hasDerivAt : toolkit_field% (@_root_.Library.ODEFlow.IsGlobalFlow.mk E _ _ F φ init)
-
-/-- Fieldwise conversion to the migrated predicate. -/
-theorem IsGlobalFlow.iffMigrated (F : E → E) (φ : ℝ → E → E) :
-    @IsGlobalFlow E _ _ F φ ↔ @_root_.Library.ODEFlow.IsGlobalFlow E _ _ F φ :=
-  ⟨fun h => ⟨h.init, h.hasDerivAt⟩,
-   fun h => ⟨h.init, h.hasDerivAt⟩⟩
+  init : ∀ x, φ 0 x = x
+  hasDerivAt : ∀ t x, HasDerivAt (fun s => φ s x) (F (φ t x)) t
 
 /-- **Global existence**: a globally Lipschitz field on a complete space has a global flow. -/
 theorem exists_isGlobalFlow_of_lipschitzWith [CompleteSpace E] {F : E → E} {K : ℝ≥0}
     (hF : LipschitzWith K F) : ∃ φ : ℝ → E → E, IsGlobalFlow F φ := by
-  simp only [ODEFlow.IsGlobalFlow.iffMigrated] at *
-  exact _root_.Library.ODEFlow.exists_isGlobalFlow_of_lipschitzWith hF
+  choose α hα using fun x => ODE.exists_forall_hasDerivAt_of_lipschitzWith hF x 0
+  exact ⟨fun t x => α x t, fun x => (hα x).1, fun t x => (hα x).2 t⟩
 
 namespace IsGlobalFlow
 
 variable {F : E → E} {φ : ℝ → E → E}
+
+/-- The orbit `t ↦ φ t x` is continuous. -/
+theorem continuous_orbit (hφ : IsGlobalFlow F φ) (x : E) : Continuous fun t => φ t x :=
+  continuous_iff_continuousAt.mpr fun t => (hφ.hasDerivAt t x).continuousAt
+
+/-- **Grönwall comparison of orbits** for a `K`-Lipschitz field:
+`dist (φ_t x) (φ_t y) ≤ dist x y · exp (K |t|)`. -/
+theorem dist_le_of_lipschitzWith (hφ : IsGlobalFlow F φ) {K : ℝ≥0} (hF : LipschitzWith K F)
+    (x y : E) (t : ℝ) : dist (φ t x) (φ t y) ≤ dist x y * Real.exp (K * |t|) := by
+  rcases le_or_gt 0 t with ht | ht
+  · have h := dist_le_of_trajectories_ODE (v := fun _ => F) (K := K) (a := 0) (b := t)
+      (f := fun s => φ s x) (g := fun s => φ s y) (δ := dist x y) (fun _ => hF)
+      (hφ.continuous_orbit x).continuousOn
+      (fun s _ => (hφ.hasDerivAt s x).hasDerivWithinAt)
+      (hφ.continuous_orbit y).continuousOn
+      (fun s _ => (hφ.hasDerivAt s y).hasDerivWithinAt)
+      (by simp [hφ.init])
+    have := h t ⟨ht, le_rfl⟩
+    simpa [abs_of_nonneg ht] using this
+  · -- time reversal: `s ↦ φ (-s) x` solves `x' = -F x`
+    have hneg : ∀ z s, HasDerivAt (fun s => φ (-s) z) (-F (φ (-s) z)) s := by
+      intro z s
+      have h := (hφ.hasDerivAt (-s) z).scomp s (hasDerivAt_neg s)
+      simpa [Function.comp_def] using h
+    have hF' : LipschitzWith K fun z => -F z := ODE.lipschitzWith_neg_field hF
+    have h := dist_le_of_trajectories_ODE (v := fun _ z => -F z) (K := K) (a := 0) (b := -t)
+      (f := fun s => φ (-s) x) (g := fun s => φ (-s) y) (δ := dist x y) (fun _ => hF')
+      (continuous_iff_continuousAt.mpr fun s => (hneg x s).continuousAt).continuousOn
+      (fun s _ => (hneg x s).hasDerivWithinAt)
+      (continuous_iff_continuousAt.mpr fun s => (hneg y s).continuousAt).continuousOn
+      (fun s _ => (hneg y s).hasDerivWithinAt)
+      (by simp [hφ.init])
+    have := h (-t) ⟨by linarith, le_rfl⟩
+    simpa [abs_of_neg ht] using this
 
 /-- `Dφ_0(x) = id`. -/
 theorem fderiv_zero (hφ : IsGlobalFlow F φ) (x : E) :

@@ -1,7 +1,5 @@
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.SpectralBasis.Library.GelfandTripleApparatus
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Regularity.Contrib.B1.ParabolicRegularity
 
 /-!
 # Absolutely continuous coefficients - substrate for the AC Galerkin pipeline
@@ -42,26 +40,56 @@ Mathlib supplies the replacement: `AbsolutelyContinuousOnInterval f a b`, togeth
 open MeasureTheory Set Filter Topology
 open scoped ENNReal NNReal
 
+/-- A scalar `Lᵖ` function times a fixed vector is `Lᵖ`.  Used to lift the Galerkin derivative
+coefficients `deriv dₖ ∈ L²(0,T)` to the vector-valued `u'ₘ = ∑ₖ (deriv dₖ) • wₖ`, where in the
+absolutely continuous regime `deriv dₖ` is merely square integrable, not continuous. -/
+theorem MeasureTheory.MemLp.smul_const {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {μ : Measure α} {p : ℝ≥0∞} {f : α → ℝ}
+    (hf : MemLp f p μ) (c : E) : MemLp (fun x => f x • c) p μ := by
+  refine MemLp.of_le_mul (c := ‖c‖) hf (hf.aestronglyMeasurable.smul_const c) ?_
+  filter_upwards with x
+  rw [norm_smul]
+  exact le_of_eq (mul_comm _ _)
+
 namespace AbsolutelyContinuousOnInterval
 
 variable {X : Type*} [PseudoMetricSpace X]
 
 /-- A constant function is absolutely continuous. -/
-theorem const (c : X) (a b : ℝ) : AbsolutelyContinuousOnInterval (fun _ : ℝ => c) a b :=
-  _root_.Library.AbsolutelyContinuousOnInterval.const c a b
+theorem const (c : X) (a b : ℝ) : AbsolutelyContinuousOnInterval (fun _ : ℝ => c) a b := by
+  have h : LipschitzOnWith 0 (fun _ : ℝ => c) (Set.uIcc a b) :=
+    (LipschitzWith.const c).lipschitzOnWith
+  exact h.absolutelyContinuousOnInterval
 
 /-- Absolute continuity on `uIcc a b` only depends on the values of the function on `uIcc a b`:
 the `ε`-`δ` condition quantifies over interval endpoints drawn from `uIcc a b`. -/
 theorem congr_of_eqOn {f g : ℝ → X} {a b : ℝ}
     (hf : AbsolutelyContinuousOnInterval f a b) (h : Set.EqOn f g (Set.uIcc a b)) :
-    AbsolutelyContinuousOnInterval g a b :=
-  _root_.GraduateBatchB1.AbsolutelyContinuousOnInterval.congr_of_eqOn hf h
+    AbsolutelyContinuousOnInterval g a b := by
+  rw [absolutelyContinuousOnInterval_iff] at hf ⊢
+  intro ε hε
+  obtain ⟨δ, hδpos, hδ⟩ := hf ε hε
+  refine ⟨δ, hδpos, fun E hE hlen => ?_⟩
+  have hsum : ∑ i ∈ Finset.range E.1, dist (g (E.2 i).1) (g (E.2 i).2)
+      = ∑ i ∈ Finset.range E.1, dist (f (E.2 i).1) (f (E.2 i).2) :=
+    Finset.sum_congr rfl (fun i hi => by
+      rw [← h (hE.1 i hi).1, ← h (hE.1 i hi).2])
+  rw [hsum]
+  exact hδ E hE hlen
 
 /-- A finite sum of absolutely continuous functions is absolutely continuous. -/
 theorem sum {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ} {a b : ℝ}
     (h : ∀ i ∈ s, AbsolutelyContinuousOnInterval (f i) a b) :
-    AbsolutelyContinuousOnInterval (fun t => ∑ i ∈ s, f i t) a b :=
-  _root_.GraduateBatchB1.AbsolutelyContinuousOnInterval.sum s h
+    AbsolutelyContinuousOnInterval (fun t => ∑ i ∈ s, f i t) a b := by
+  classical
+  revert h
+  induction s using Finset.induction_on with
+  | empty => intro _; simpa using AbsolutelyContinuousOnInterval.const (0:ℝ) a b
+  | @insert i s hi ih =>
+      intro h
+      have h1 : AbsolutelyContinuousOnInterval (f i) a b := h i (Finset.mem_insert_self i s)
+      have h2 := ih (fun j hj => h j (Finset.mem_insert_of_mem hj))
+      exact (h1.add h2).congr_of_eqOn (fun t _ => by simp [Finset.sum_insert hi])
 
 /-- **Domination**: a function whose increments on `uIcc a b` are bounded by `C` times those of an
 absolutely continuous function `g` is absolutely continuous. -/
@@ -90,8 +118,28 @@ This is the entry point from a Carathéodory ODE solution: `affine_ode_exists_gl
 precisely `y t = y₀ + ∫₀ᵗ (field)`, and the field is integrable. -/
 theorem of_integral_eq (hv : IntervalIntegrable v volume a b)
     (hy : ∀ t ∈ Set.uIcc a b, y t = y a + ∫ s in a..t, v s) :
-    AbsolutelyContinuousOnInterval y a b :=
-  _root_.GraduateBatchB1.AbsolutelyContinuousOnInterval.of_integral_eq hv hy
+    AbsolutelyContinuousOnInterval y a b := by
+  refine ((const (y a) a b).add
+    (hv.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)).congr_of_eqOn ?_
+  intro t ht
+  simpa using (hy t ht).symm
+
+/-- The derivative of a function satisfying the integral equation `y t = y a + ∫ₐᵗ v` is `v`,
+almost everywhere on `(a, b)` (hence a.e. on `[a,b]`, the endpoints being null). -/
+theorem ae_deriv_eq_of_integral_eq (hab : a ≤ b) (hv : IntervalIntegrable v volume a b)
+    (hy : ∀ t ∈ Set.Icc a b, y t = y a + ∫ s in a..t, v s) :
+    ∀ᵐ t, t ∈ Set.Ioo a b → deriv y t = v t := by
+  filter_upwards [hv.ae_hasDerivAt_integral] with t hint ht
+  have huIcc : Set.uIcc a b = Set.Icc a b := Set.uIcc_of_le hab
+  have htIcc : t ∈ Set.uIcc a b := by rw [huIcc]; exact Set.Ioo_subset_Icc_self ht
+  -- `y` agrees with the (shifted) primitive on a neighbourhood of `t`, since `Ioo a b` is open.
+  have hnhds : (fun x => y a + ∫ s in a..x, v s) =ᶠ[𝓝 t] y := by
+    filter_upwards [Ioo_mem_nhds ht.1 ht.2] with x hx
+    exact (hy x (Set.Ioo_subset_Icc_self hx)).symm
+  have haIcc : a ∈ Set.uIcc a b := by rw [huIcc]; exact Set.left_mem_Icc.mpr hab
+  have hd : HasDerivAt y (v t) t :=
+    (((hint htIcc) a haIcc).const_add (y a)).congr_of_eventuallyEq hnhds.symm
+  exact hd.deriv
 
 end AbsolutelyContinuousOnInterval
 
@@ -101,7 +149,7 @@ in `AbsolutelyContinuousOnInterval.integral_mul_deriv_eq_deriv_mul`. -/
 theorem ContDiff.absolutelyContinuousOnInterval {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : ℝ → E} (hf : ContDiff ℝ 1 f) (a b : ℝ) :
     AbsolutelyContinuousOnInterval f a b :=
-  _root_.GraduateBatchB1.ContDiff.absolutelyContinuousOnInterval hf a b
+  (hf.contDiffOn (s := Set.uIcc a b)).absolutelyContinuousOnInterval
 
 /-- **Integrating-factor Grönwall for an absolutely continuous `η`.**  If `η` is absolutely
 continuous on `[0,T]` with `deriv η ≤ K·η + φ` almost everywhere, `φ ≥ 0` integrable and

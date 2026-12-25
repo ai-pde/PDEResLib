@@ -74,7 +74,6 @@ namespace PDEResLib.Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- The Euclidean product of `E` with the normal coordinate line. -/
 local notation "𝔼" => WithLp 2 (E × ℝ)
 
 /-! ### The kernel as a function on the half-space -/
@@ -89,7 +88,6 @@ theorem halfSpacePoissonKernel_eq_inv_norm_pow (p : 𝔼) (y : E) :
   rw [halfSpacePoissonKernel_eq_div_sqrt_pow, h, div_eq_mul_inv]
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
-/-- If `p ∈ upperHalfSpace E`, then `p` differs from `WithLp.toLp 2 (y, 0)`. -/
 private theorem ne_toLp_of_mem {p : 𝔼} (hp : p ∈ upperHalfSpace E) (y : E) :
     p ≠ WithLp.toLp 2 (y, 0) := fun h => by
   have : p.snd = 0 := by rw [h]; rfl
@@ -101,8 +99,6 @@ private theorem const_mul_snd_eq_inner (c : ℝ) :
   funext q
   rw [real_inner_smul_right, real_inner_comm, inner_halfSpaceNormal]
 
-/-- If `p ≠ b`, then `(fun q : 𝔼 => (‖q - b‖ ^ k)⁻¹)` is twice continuously differentiable at `p`.
--/
 private theorem contDiffAt_inv_pow_norm_sub {p b : 𝔼} (hp : p ≠ b) (k : ℕ) :
     ContDiffAt ℝ 2 (fun q : 𝔼 => (‖q - b‖ ^ k)⁻¹) p := by
   have hn : ContDiffAt ℝ 2 (fun q : 𝔼 => ‖q - b‖) p :=
@@ -584,11 +580,9 @@ integral of `g` in the open half-space, `g` itself on and below the hyperplane. 
 def poissonSolution (g : E → ℝ) (p : WithLp 2 (E × ℝ)) : ℝ :=
   if 0 < p.snd then poissonExtension g p else g p.fst
 
-/-- If `p ∈ upperHalfSpace E`, then `poissonSolution g p` equals `poissonExtension g p`. -/
 theorem poissonSolution_of_mem (g : E → ℝ) {p : 𝔼} (hp : p ∈ upperHalfSpace E) :
     poissonSolution g p = poissonExtension g p := if_pos hp
 
-/-- If `p.snd ≤ 0`, then `poissonSolution g p` equals `g p.fst`. -/
 theorem poissonSolution_of_nonpos (g : E → ℝ) {p : 𝔼} (hp : p.snd ≤ 0) :
     poissonSolution g p = g p.fst := if_neg (not_lt.mpr hp)
 
@@ -1044,6 +1038,26 @@ theorem poissonExtension_le_of_ae_le (hθ : MemLp θ q volume) {M : ℝ} (hM : �
 /-! ### Elementary properties: linearity, order, symmetries, measurability -/
 
 omit [Fact (1 ≤ q)] in
+/-- Changing the boundary data on a null set does not change the Poisson integral. -/
+theorem poissonExtension_congr_ae {ψ : E → ℝ} (h : θ =ᵐ[volume] ψ) :
+    poissonExtension θ = poissonExtension ψ := by
+  funext p
+  unfold poissonExtension
+  split_ifs
+  · exact integral_congr_ae (h.mono fun y hy => by dsimp only; rw [hy])
+  · rfl
+
+omit [Fact (1 ≤ q)] in
+/-- `u_{−g} = −u_g`. -/
+theorem poissonExtension_neg (θ : E → ℝ) (p : 𝔼) :
+    poissonExtension (fun y => -θ y) p = -poissonExtension θ p := by
+  unfold poissonExtension
+  split_ifs
+  · simp_rw [mul_neg]
+    exact integral_neg _
+  · exact neg_zero.symm
+
+omit [Fact (1 ≤ q)] in
 /-- `u_{a g} = a u_g`. -/
 theorem poissonExtension_const_mul (a : ℝ) (θ : E → ℝ) (p : 𝔼) :
     poissonExtension (fun y => a * θ y) p = a * poissonExtension θ p := by
@@ -1070,6 +1084,50 @@ theorem poissonExtension_nonneg {g : E → ℝ} (hg : ∀ y, 0 ≤ g y) (p : �
   split_ifs with hz
   · exact integral_nonneg fun y => mul_nonneg (halfSpacePoissonKernel_nonneg hz.le _) (hg y)
   · exact le_rfl
+
+/-- **Monotonicity**: `g ≤ h` a.e. implies `u_g ≤ u_h` in the open half-space (`g, h ∈ Lᵠ`). -/
+theorem poissonExtension_mono {ψ : E → ℝ} (hθ : MemLp θ q volume) (hψ : MemLp ψ q volume)
+    (h : θ ≤ᵐ[volume] ψ) {p : 𝔼} (hp : p ∈ upperHalfSpace E) :
+    poissonExtension θ p ≤ poissonExtension ψ p := by
+  have hz : 0 < (WithLp.ofLp p).2 := hp
+  simp only [poissonExtension, if_pos hz]
+  exact integral_mono_ae (integrable_halfSpacePoissonKernel_sub_mul hθ hz _)
+    (integrable_halfSpacePoissonKernel_sub_mul hψ hz _) (h.mono fun y hy =>
+      mul_le_mul_of_nonneg_left hy (halfSpacePoissonKernel_pos hz _).le)
+
+/-- **Affine data**: `u_{a g + b} = a u_g + b` in the open half-space, for `g ∈ Lᵠ` (the constant
+`b` need not be in `Lᵠ`). -/
+theorem poissonExtension_affine (hθ : MemLp θ q volume) (a b : ℝ) {p : 𝔼}
+    (hp : p ∈ upperHalfSpace E) :
+    poissonExtension (fun x => a * θ x + b) p = a * poissonExtension θ p + b := by
+  have hz : 0 < (WithLp.ofLp p).2 := hp
+  simp only [poissonExtension, if_pos hz]
+  set z := (WithLp.ofLp p).2
+  set x := (WithLp.ofLp p).1
+  have hK : Integrable (fun y => halfSpacePoissonKernel E z (x - y)) :=
+    (integrable_halfSpacePoissonKernel hz).comp_sub_left x
+  have hθK : Integrable (fun y => halfSpacePoissonKernel E z (x - y) * θ y) :=
+    integrable_halfSpacePoissonKernel_sub_mul hθ hz x
+  have hmass : ∫ y, halfSpacePoissonKernel E z (x - y) = 1 := by
+    rw [integral_sub_left_eq_self, integral_halfSpacePoissonKernel hz]
+  simp_rw [mul_add, show ∀ y, halfSpacePoissonKernel E z (x - y) * (a * θ y) =
+      a * (halfSpacePoissonKernel E z (x - y) * θ y) from fun y => by ring]
+  rw [integral_add (hθK.const_mul a) (hK.mul_const b), integral_const_mul,
+    integral_mul_const, hmass, one_mul]
+
+omit [Fact (1 ≤ q)] in
+/-- **Translation**: translating the data translates the Poisson integral horizontally. -/
+theorem poissonExtension_comp_add_right (θ : E → ℝ) (a x : E) (z : ℝ) :
+    poissonExtension (fun y => θ (y + a)) (WithLp.toLp 2 (x, z)) =
+      poissonExtension θ (WithLp.toLp 2 (x + a, z)) := by
+  by_cases hz : 0 < z
+  · rw [poissonExtension_toLp hz, poissonExtension_toLp hz]
+    calc (∫ y, halfSpacePoissonKernel E z (x - y) * θ (y + a)) =
+        ∫ y, halfSpacePoissonKernel E z (x + a - (y + a)) * θ (y + a) := by
+          simp only [add_sub_add_right_eq_sub]
+      _ = _ := integral_add_right_eq_self
+        (fun y => halfSpacePoissonKernel E z (x + a - y) * θ y) a
+  · simp only [poissonExtension, hz, if_false]
 
 omit [Fact (1 ≤ q)] in
 /-- **Dilation**: `u_{g(r ·)}(x, z) = u_g(r x, r z)` for `r > 0`. -/

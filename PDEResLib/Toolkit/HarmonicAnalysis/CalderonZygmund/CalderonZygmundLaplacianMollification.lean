@@ -4,7 +4,6 @@ import PDEResLib.Toolkit.MeasureTheory.Convolution.Mollifier
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.CalderonZygmundLaplacian
 
 /-!
 # The Calderón–Zygmund inequality for the Laplacian: from Schwartz functions to `C²_c`
@@ -42,13 +41,11 @@ def mollify (m : ℕ) (v : EuclideanSpace ℝ (Fin n) → ℝ) : EuclideanSpace 
   (PDEResLib.bumpOfRadius (EuclideanSpace ℝ (Fin n)) (1 / ((m : ℝ) + 1))).normed volume
     ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] v
 
-/-- If `v` is continuous, then `mollify m v` is smooth. -/
 theorem contDiff_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : Continuous v) :
     ContDiff ℝ ∞ (mollify m v) :=
   ContDiffBump.hasCompactSupport_normed _ |>.contDiff_convolution_left _
     (ContDiffBump.contDiff_normed _) hv.locallyIntegrable
 
-/-- If `v` has compact support, then `mollify m v` has compact support. -/
 theorem hasCompactSupport_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hvc : HasCompactSupport v) : HasCompactSupport (mollify m v) :=
   (ContDiffBump.hasCompactSupport_normed _).convolution _ hvc
@@ -70,28 +67,24 @@ theorem fderiv_mollify_apply (m : ℕ) {g : EuclideanSpace ℝ (Fin n) → ℝ} 
 /-- `∂ⱼ v` of a `C²_c` function is `C¹_c`. -/
 theorem contDiff_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v) (j : Fin n) :
     ContDiff ℝ 1 (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
-  _root_.Library.CZLaplacian.contDiff_coordDeriv hv j
+  (hv.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
 
-/-- If `v` has compact support, then the map `fun a => fderiv ℝ v a (EuclideanSpace.single j 1)`
-has compact support. -/
 theorem hasCompactSupport_coordDeriv {v : EuclideanSpace ℝ (Fin n) → ℝ} (hvc : HasCompactSupport v)
     (j : Fin n) : HasCompactSupport (fun a => fderiv ℝ v a (EuclideanSpace.single j 1)) :=
-  _root_.Library.CZLaplacian.hasCompactSupport_coordDeriv hvc j
+  (hvc.fderiv ℝ).comp_left (g := fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ =>
+    L (EuclideanSpace.single j 1)) rfl
 
-/-- If `v` is twice continuously differentiable, then `coordHessian v i j` is continuous. -/
 theorem continuous_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
     (i j : Fin n) : Continuous (coordHessian v i j) :=
-  _root_.Library.CZLaplacian.continuous_coordHessian hv i j
+  ((contDiff_coordDeriv hv j).continuous_fderiv one_ne_zero).clm_apply continuous_const
 
-/-- If `v` has compact support, then `coordHessian v i j` has compact support. -/
 theorem hasCompactSupport_coordHessian {v : EuclideanSpace ℝ (Fin n) → ℝ}
     (hvc : HasCompactSupport v) (i j : Fin n) : HasCompactSupport (coordHessian v i j) :=
-  _root_.Library.CZLaplacian.hasCompactSupport_coordHessian hvc i j
+  hasCompactSupport_coordDeriv (hasCompactSupport_coordDeriv hvc j) i
 
-/-- If `v` is twice continuously differentiable, then `laplacianCoord v` is continuous. -/
 theorem continuous_laplacianCoord {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v) :
     Continuous (laplacianCoord v) :=
-  _root_.Library.CZLaplacian.continuous_laplacianCoord hv
+  continuous_finsetSum _ fun k _ => continuous_coordHessian hv k k
 
 /-- **The Hessian of a mollification is the mollification of the Hessian** (`v ∈ C²_c`). -/
 theorem coordHessian_mollify (m : ℕ) {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
@@ -117,17 +110,30 @@ theorem tendsto_eLpNorm_mollify_sub {f : EuclideanSpace ℝ (Fin n) → ℝ} {p 
 
 /-! ### Real functions as complex Schwartz functions -/
 
+/-- `∂_e (ℝ ↪ ℂ ∘ g) = ℝ ↪ ℂ ∘ ∂_e g` for differentiable `g`. -/
+theorem fderiv_ofReal_comp_apply {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : Differentiable ℝ g)
+    (x e : EuclideanSpace ℝ (Fin n)) :
+    fderiv ℝ (fun y => ((g y : ℝ) : ℂ)) x e = ((fderiv ℝ g x e : ℝ) : ℂ) := by
+  have h := (Complex.ofRealCLM.hasFDerivAt.comp x (hg x).hasFDerivAt).fderiv
+  change fderiv ℝ (Complex.ofRealCLM ∘ g) x e = _
+  rw [h]
+  rfl
+
 /-- `‖ℝ ↪ ℂ ∘ g‖_{L^p} = ‖g‖_{L^p}`. -/
 theorem eLpNorm_ofReal_comp (g : EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ≥0∞) :
     eLpNorm (fun x => ((g x : ℝ) : ℂ)) p volume = eLpNorm g p volume :=
-  _root_.Library.CZLaplacian.eLpNorm_ofReal_comp g p
+  eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by simp)
 
 /-- The coordinate Hessian commutes with `ℝ ↪ ℂ` for `C²` functions. -/
 theorem coordHessian_ofReal_comp {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
     (i j : Fin n) (x : EuclideanSpace ℝ (Fin n)) :
     fderiv ℝ (fun y => fderiv ℝ (fun z => ((v z : ℝ) : ℂ)) y (EuclideanSpace.single j 1)) x
-        (EuclideanSpace.single i 1) = ((coordHessian v i j x : ℝ) : ℂ) :=
-  _root_.Library.CZLaplacian.coordHessian_ofReal_comp hv i j x
+        (EuclideanSpace.single i 1) = ((coordHessian v i j x : ℝ) : ℂ) := by
+  have h1 : (fun y => fderiv ℝ (fun z => ((v z : ℝ) : ℂ)) y (EuclideanSpace.single j 1)) =
+      fun y => ((fderiv ℝ v y (EuclideanSpace.single j 1) : ℝ) : ℂ) :=
+    funext fun y => fderiv_ofReal_comp_apply (hv.differentiable (by norm_num)) y _
+  rw [h1, fderiv_ofReal_comp_apply ((contDiff_coordDeriv hv j).differentiable one_ne_zero)]
+  rfl
 
 /-! ### The Calderón–Zygmund inequality for `C²_c` functions -/
 
@@ -238,6 +244,17 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
     ha0.add (ENNReal.Tendsto.const_mul (hb0.add tendsto_const_nhds) (Or.inr ENNReal.ofReal_ne_top))
   rw [zero_add, zero_add] at hlim
   exact ge_of_tendsto hlim (Eventually.of_forall hbound)
+
+/-- **The Calderón–Zygmund inequality for the Laplacian**: for every dimension `n` and every
+`1 < p < ∞`, `CZLaplacian.SecondDerivativeLp n p` holds, i.e. there is `C_CZ(n, p) ≥ 0` with
+`‖∂ᵢ∂ⱼv‖_{L^p} ≤ C_CZ ‖Δv‖_{L^p}` for all `v ∈ C²_c(ℝⁿ)` and all `i, j`. -/
+theorem secondDerivativeLp (n : ℕ) {p : ℝ} (hp : 1 < p) : SecondDerivativeLp n p := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨0, le_rfl, fun _ _ _ i => i.elim0⟩
+  · have hp1 : 1 < ENNReal.ofReal p := ENNReal.one_lt_ofReal.2 hp
+    obtain ⟨C, hC0, hC⟩ := CZLaplacianSchwartz.lp_estimate hn hp1 ENNReal.ofReal_ne_top
+    exact ⟨C, hC0, fun v hv hvc i j =>
+      eLpNorm_coordHessian_le_of_schwartz hp1.le ENNReal.ofReal_ne_top hC hv hvc i j⟩
 
 end CZLaplacian
 

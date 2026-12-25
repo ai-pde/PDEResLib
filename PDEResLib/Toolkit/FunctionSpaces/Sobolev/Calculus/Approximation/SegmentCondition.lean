@@ -97,7 +97,6 @@ private def IsTestApprox (μ : Measure E) (Ω : Opens E) (p : ℝ≥0∞) (k : �
     iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤
       ENNReal.ofReal ε) ∧ ∀ x ∈ T, ‖φ x - v x‖ ≤ ε
 
-/-- Almost-everywhere equal representatives have the same test approximations. -/
 private theorem IsTestApprox.congr (h : IsTestApprox μ Ω p k f T v)
     (hfg : f =ᵐ[μ.restrict Ω] g) (hvw : ∀ x ∈ T, v x = w x) : IsTestApprox μ Ω p k g T w := by
   intro ε hε
@@ -108,7 +107,6 @@ private theorem IsTestApprox.congr (h : IsTestApprox μ Ω p k f T v)
   · rw [← hvw x hx]
     exact h2 x hx
 
-/-- The zero test sequence approximates the zero function in the test approximation predicate. -/
 private theorem isTestApprox_zero : IsTestApprox μ Ω p k (0 : E → F) T 0 := by
   intro ε hε
   refine ⟨0, fun j hj => ?_, fun x _ => ?_⟩
@@ -125,7 +123,6 @@ private theorem isTestApprox_zero : IsTestApprox μ Ω p k (0 : E → F) T 0 := 
   · rw [FunLike.coe_zero]
     simp [hε.le]
 
-/-- Adding two test approximations gives a test approximation to the sum. -/
 private theorem IsTestApprox.add (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p k g)
     (h₁ : IsTestApprox μ Ω p k f T v) (h₂ : IsTestApprox μ Ω p k g T w) (hp : 1 ≤ p) :
     IsTestApprox μ Ω p k (f + g) T (v + w) := by
@@ -164,9 +161,6 @@ private theorem IsTestApprox.add (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p 
       _ ≤ ε / 2 + ε / 2 := (norm_add_le _ _).trans (add_le_add (h12 x hx) (h22 x hx))
       _ = ε := add_halves ε
 
-/-- Assume `∀ i ∈ s, MemWkp μ Ω p k (g i)`, `∀ i ∈ s, IsTestApprox μ Ω p k (g i) T (w i)`, and `1
-≤ p`. Then `MemWkp μ Ω p k (∑ i ∈ s, g i)` and `IsTestApprox μ Ω p k (∑ i ∈ s, g i) T (∑ i ∈ s, w
-i)`. -/
 private theorem isTestApprox_sum {ι : Type*} (s : Finset ι) {g w : ι → E → F}
     (hg : ∀ i ∈ s, MemWkp μ Ω p k (g i)) (h : ∀ i ∈ s, IsTestApprox μ Ω p k (g i) T (w i))
     (hp : 1 ≤ p) :
@@ -237,8 +231,6 @@ private def transMoll (μ : Measure E) (g : E → F) (a : E) (n : ℕ) : E → F
     fun x => g (x + a)
 
 omit [CompleteSpace F] in
-/-- If `∀ x, g x ≠ 0 → x ∈ S`, then the support of `transMoll μ g a n` is contained in `thickening
-(bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut ((· + a) ⁻¹' S)`. -/
 private theorem support_transMoll_subset {S : Set E} (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E)
     (n : ℕ) :
     support (transMoll μ g a n) ⊆
@@ -250,8 +242,6 @@ private theorem support_transMoll_subset {S : Set E} (hgS : ∀ x, g x ≠ 0 →
   rwa [dist_eq_norm, add_sub_cancel_right]
 
 omit [CompleteSpace F] in
-/-- If `g` belongs to $L^{p}$ with respect to `μ` and `1 ≤ p`, then `transMoll μ g a n` is smooth.
--/
 private theorem contDiff_transMoll (hg : MemLp g p μ) (hp : 1 ≤ p) (a : E) (n : ℕ) :
     ContDiff ℝ ∞ (transMoll μ g a n) :=
   ((bumpOfRadius E (1 / ((n : ℝ) + 1))).hasCompactSupport_normed (μ := μ)).contDiff_convolution_left
@@ -259,7 +249,6 @@ private theorem contDiff_transMoll (hg : MemLp g p μ) (hp : 1 ≤ p) (a : E) (n
     ((hg.comp_measurePreserving (measurePreserving_add_right μ a)).locallyIntegrable hp)
 
 omit [CompleteSpace F] in
-/-- If `S` is compact and `∀ x, g x ≠ 0 → x ∈ S`, then `transMoll μ g a n` has compact support. -/
 private theorem hasCompactSupport_transMoll {S : Set E} (hS : IsCompact S)
     (hgS : ∀ x, g x ≠ 0 → x ∈ S) (a : E) (n : ℕ) : HasCompactSupport (transMoll μ g a n) :=
   HasCompactSupport.intro ((Homeomorph.addRight a).isCompact_preimage.2 hS).cthickening
@@ -795,6 +784,20 @@ private theorem isTestApprox_of_segmentCondition (hf : MemWkp μ Ω p k f) (hp :
     linarith
   rw [notMem_support.1 hb, zero_smul]
 
+/-- **Approximation up to the boundary under the segment condition**, quantitative form: for
+an open set `Ω` with the segment condition, `f ∈ W^{k,p}(Ω; F)`, `1 ≤ p < ∞`, and `ε > 0`, there
+is a test function `φ ∈ 𝓓(E, F)` with `‖D^j φ - D^j f‖_{Lᵖ(Ω)} ≤ ε` for all `j ≤ k`. -/
+theorem MemWkp.exists_testFunction_eLpNorm_sub_le_of_segmentCondition (hf : MemWkp μ Ω p k f)
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasSegmentCondition (Ω : Set E)) {ε : ℝ≥0∞}
+    (hε : 0 < ε) :
+    ∃ φ : 𝓓((⊤ : Opens E), F), ∀ j ≤ k, eLpNorm (fun x => iteratedFDeriv ℝ j φ x -
+      weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤ ε := by
+  rcases eq_or_ne ε ⊤ with rfl | hεt
+  · exact ⟨0, fun _ _ => le_top⟩
+  obtain ⟨φ, hφ, -⟩ := isTestApprox_of_segmentCondition hf hp hp' hΩ ε.toReal
+    (ENNReal.toReal_pos hε.ne' hεt)
+  exact ⟨φ, fun j hj => (hφ j hj).trans_eq (ENNReal.ofReal_toReal hεt)⟩
+
 /-- **Approximation up to the boundary under the segment condition** (Adams–Fournier,
 *Sobolev Spaces*, Theorem 3.22): for an open set `Ω` satisfying the segment condition (bounded
 or not), `f ∈ W^{k,p}(Ω; F)` and `1 ≤ p < ∞`, there are test functions `φ n ∈ 𝓓(E, F)` whose
@@ -818,6 +821,20 @@ private theorem isTestApprox_closure_of_segmentCondition (hf : MemWkp μ Ω p k 
   exact isTestApprox_of_ae_eq_zero hp hp' hΩ hf
     (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx hxR =>
       absurd (hR (subset_closure hx)) hxR) (Or.inr ⟨rfl, hR, hv, hfv⟩)
+
+/-- **Approximation up to the boundary with uniform convergence**, quantitative form (Evans
+§5.3.3, remark after Theorem 3): let `Ω` be a bounded open set with the segment condition,
+`f ∈ W^{k,p}(Ω; F)`, `1 ≤ p < ∞`, with a representative `v` continuous on `closure Ω`. For
+`ε > 0` there is a test function `φ ∈ 𝓓(E, F)` with `‖D^j φ - D^j f‖_{Lᵖ(Ω)} ≤ ε` for `j ≤ k`
+and `‖φ - v‖ ≤ ε` on `closure Ω`. -/
+theorem MemWkp.exists_testFunction_eLpNorm_sub_le_and_norm_sub_le_of_segmentCondition
+    (hf : MemWkp μ Ω p k f) (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasSegmentCondition (Ω : Set E))
+    (hb : Bornology.IsBounded (Ω : Set E)) (hv : ContinuousOn v (closure (Ω : Set E)))
+    (hfv : f =ᵐ[μ.restrict Ω] v) {ε : ℝ} (hε : 0 < ε) :
+    ∃ φ : 𝓓((⊤ : Opens E), F), (∀ j ≤ k, eLpNorm (fun x => iteratedFDeriv ℝ j φ x -
+      weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω) ≤ ENNReal.ofReal ε) ∧
+      ∀ x ∈ closure (Ω : Set E), ‖φ x - v x‖ ≤ ε :=
+  isTestApprox_closure_of_segmentCondition hf hp hp' hΩ hb hv hfv ε hε
 
 /-- **Approximation up to the boundary with uniform convergence** (Evans §5.3.3, remark after
 Theorem 3): for a bounded open set `Ω` with the segment condition and `f ∈ W^{k,p}(Ω; F)`,
@@ -844,9 +861,31 @@ theorem MemWkp.exists_testFunction_tendsto_of_hasLipschitzBoundary (hf : MemWkp 
         weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
   hf.exists_testFunction_tendsto_of_segmentCondition hp hp' hΩ.hasSegmentCondition
 
+/-- **Approximation up to the boundary on `C^m` domains** (any `m`, bounded or not; Evans §5.3.3,
+Theorem 3, without boundedness). -/
+theorem MemWkp.exists_testFunction_tendsto_of_hasCkBoundary {m : ℕ∞} (hf : MemWkp μ Ω p k f)
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasCkBoundary m (Ω : Set E)) :
+    ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), ∀ j ≤ k,
+      Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+        weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
+  hf.exists_testFunction_tendsto_of_segmentCondition hp hp' hΩ.hasSegmentCondition
+
 /-- **Uniform approximation up to the boundary on bounded Lipschitz domains**. -/
 theorem MemWkp.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_hasLipschitzBoundary
     (hf : MemWkp μ Ω p k f) (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : Bornology.IsBounded (Ω : Set E)) (hv : ContinuousOn v (closure (Ω : Set E)))
+    (hfv : f =ᵐ[μ.restrict Ω] v) :
+    ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), (∀ j ≤ k,
+      Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+        weakIteratedFDeriv μ Ω j f x) p (μ.restrict Ω)) atTop (𝓝 0)) ∧
+      TendstoUniformlyOn (fun n x => φ n x) v atTop (closure (Ω : Set E)) :=
+  hf.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_segmentCondition hp hp'
+    hΩ.hasSegmentCondition hb hv hfv
+
+/-- **Uniform approximation up to the boundary on bounded `C^m` domains** (Evans §5.3.3, remark
+after Theorem 3). -/
+theorem MemWkp.exists_testFunction_tendsto_and_tendstoUniformlyOn_of_hasCkBoundary {m : ℕ∞}
+    (hf : MemWkp μ Ω p k f) (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hΩ : HasCkBoundary m (Ω : Set E))
     (hb : Bornology.IsBounded (Ω : Set E)) (hv : ContinuousOn v (closure (Ω : Set E)))
     (hfv : f =ᵐ[μ.restrict Ω] v) :
     ∃ φ : ℕ → 𝓓((⊤ : Opens E), F), (∀ j ≤ k,
@@ -893,6 +932,14 @@ theorem WkpSpace.dense_setOf_testFunction_of_segmentCondition (hp : p ≠ ⊤)
 /-- **Approximation up to the boundary on Lipschitz domains**, bundled form. -/
 theorem WkpSpace.dense_setOf_testFunction_of_hasLipschitzBoundary (hp : p ≠ ⊤)
     (hΩ : HasLipschitzBoundary (Ω : Set E)) :
+    Dense {u : WkpSpace μ Ω p k F | ∃ φ : 𝓓((⊤ : Opens E), F),
+      (u : E → F) =ᵐ[μ.restrict Ω] φ} :=
+  dense_setOf_testFunction_of_segmentCondition hp hΩ.hasSegmentCondition
+
+/-- **Approximation up to the boundary on `C^m` domains**, bundled form (any `m`, bounded or
+not). -/
+theorem WkpSpace.dense_setOf_testFunction_of_hasCkBoundary {m : ℕ∞} (hp : p ≠ ⊤)
+    (hΩ : HasCkBoundary m (Ω : Set E)) :
     Dense {u : WkpSpace μ Ω p k F | ∃ φ : 𝓓((⊤ : Opens E), F),
       (u : E → F) =ᵐ[μ.restrict Ω] φ} :=
   dense_setOf_testFunction_of_segmentCondition hp hΩ.hasSegmentCondition

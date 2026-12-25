@@ -257,4 +257,18 @@ theorem HasWeakLineDeriv.bilin_of_contDiffOn (Φ : G →L[ℝ] F →L[ℝ] H) {c
     simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply,
       FunLike.coe_smul, Pi.smul_apply]
 
+/-- **Product rule for a bilinear map** for weak differentials:
+`D Φ(c, f) = Φ(c, Df) + Φ(Dc, f)` weakly on `Ω`, for `c ∈ C¹(Ω; G)` with `G` finite-dimensional. -/
+theorem HasWeakFDeriv.bilin_of_contDiffOn (Φ : G →L[ℝ] F →L[ℝ] H) {c : E → G}
+    {Df : E → E →L[ℝ] F} (hc : ContDiffOn ℝ 1 c Ω) (h : HasWeakFDeriv μ Ω f Df) :
+    HasWeakFDeriv μ Ω (fun x => Φ (c x) (f x))
+      (fun x => (Φ (c x)).comp (Df x) + (Φ.flip (f x)).comp (fderiv ℝ c x)) := by
+  refine ⟨LocallyIntegrableOn.add (ε'' := E →L[ℝ] H)
+    (locallyIntegrableOn_bilin_of_continuousOn ((ContinuousLinearMap.compL ℝ E F H).comp Φ)
+      Ω.isOpen hc.continuousOn h.locallyIntegrableOn_deriv)
+    (locallyIntegrableOn_bilin_of_continuousOn
+      ((ContinuousLinearMap.compL ℝ E G H).comp Φ.flip).flip Ω.isOpen
+      (hc.continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl) h.locallyIntegrableOn), fun v => ?_⟩
+  simpa using (h.2 v).bilin_of_contDiffOn Φ hc
+
 end PDEResLib

@@ -59,8 +59,6 @@ theorem integrable_mul_comp_sub {𝕜 : Type*} [NormedRing 𝕜] {φ f : V → �
 /-- The weight `(1 + |z|)^{−k}`. -/
 def weight (k : ℕ) (z : V) : ℝ := ((1 + ‖z‖) ^ k)⁻¹
 
-/-- If `1 ≤ q`, then `(weight (Module.finrank ℝ V + 1) : V → ℝ)` belongs to $L^{q}$ with respect
-to `volume`. -/
 theorem memLp_weight (q : ℝ≥0∞) (hq : 1 ≤ q) :
     MemLp (weight (Module.finrank ℝ V + 1) : V → ℝ) q volume := by
   set k := Module.finrank ℝ V + 1 with hk
@@ -88,8 +86,6 @@ theorem memLp_weight (q : ℝ≥0∞) (hq : 1 ≤ q) :
     ← Real.rpow_neg (by positivity), ← Real.rpow_mul (by positivity), neg_mul]
 
 omit [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- If `x ∈ Metric.ball x₀ 1`, then `weight k (x - y)` is bounded above by `2 ^ k * weight k (x₀ -
-y)`. -/
 theorem weight_le (k : ℕ) {x x₀ : V} (y : V) (hx : x ∈ Metric.ball x₀ 1) :
     weight k (x - y) ≤ 2 ^ k * weight k (x₀ - y) := by
   have hd : ‖x₀ - y‖ ≤ 1 + ‖x - y‖ := by
@@ -148,15 +144,11 @@ theorem hasFDerivAt_conv (φ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : MemLp f r vol
     rw [ContinuousLinearMap.comp_id] at h1
     exact h1.mul_const (f y)
 
-/-- `φ ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f` is given pointwise by `fun x => ∫ y, φ (x - y) *
-f y`. -/
 theorem conv_eq (φ : V → ℂ) (f : V → ℂ) :
     (φ ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) = fun x => ∫ y, φ (x - y) * f y := by
   funext x
   exact YoungConvolution.convolution_mulC_apply volume _ _ x
 
-/-- If `f` belongs to $L^{r}$ with respect to `volume`, then `(φ : V → ℂ)
-⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f` is differentiable. -/
 theorem differentiable_conv (φ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : MemLp f r volume) :
     Differentiable ℝ ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) := by
   rw [conv_eq]
@@ -208,7 +200,6 @@ theorem conv_fderiv_eq (φ : 𝓢(V, ℂ)) {g : V → ℂ} (e : V) (hg : Differe
 /-- The first moment `∫ |t| |φ(t)| dt`. -/
 def moment (φ : V → ℂ) : ℝ≥0∞ := eLpNorm (fun t => ‖t‖ * ‖φ t‖) 1 volume
 
-/-- `moment (φ : V → ℂ)` is finite. -/
 theorem moment_ne_top (φ : 𝓢(V, ℂ)) : moment (φ : V → ℂ) ≠ ⊤ :=
   (memLp_one_iff_integrable.mpr (by simpa using φ.integrable_pow_mul volume 1)).eLpNorm_ne_top
 
@@ -274,8 +265,6 @@ theorem eLpNorm_fderiv_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (e
   congr 1
   field_simp
 
-/-- The $L^1$ seminorm of `fun t => fderiv ℝ F t e` for `volume` is bounded above by `eLpNorm (fun
-t => fderiv ℝ F t) 1 volume * ‖e‖ₑ`. -/
 theorem eLpNorm_fderiv_apply_le (F : V → ℂ) (e : V) :
     eLpNorm (fun t => fderiv ℝ F t e) 1 volume ≤
       eLpNorm (fun t => fderiv ℝ F t) 1 volume * ‖e‖ₑ := by
@@ -390,6 +379,24 @@ theorem exists_commutator_blockFn_le :
   calc _ ≤ MomentsAux.moment (χ.kernel j) * ENNReal.ofReal L * eLpNorm h r volume :=
         MomentsAux.eLpNorm_commutator_le (𝓕⁻ (χ.blockSchwartz j)) ha ha' hL hh
     _ ≤ _ := by gcongr
+
+/-- The same for `S_N`. -/
+theorem exists_commutator_lowFn_le :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (N : ℕ) {a h : V → ℂ} {L : ℝ}, Differentiable ℝ a →
+      MemLp a ⊤ volume → (∀ x, ‖fderiv ℝ a x‖ ≤ L) → MemLp h r volume →
+      eLpNorm (fun x => χ.lowFn N (fun y => a y * h y) x - a x * χ.lowFn N h x) r volume ≤
+        C * ENNReal.ofReal ((2 : ℝ) ^ (-(N : ℝ))) * ENNReal.ofReal L * eLpNorm h r volume := by
+  refine ⟨MomentsAux.moment ((𝓕⁻ (χ.lowSchwartz 0) : 𝓢(V, ℂ)) : V → ℂ),
+    MomentsAux.moment_ne_top _, ?_⟩
+  intro N a h L ha ha' hL hh
+  have hmom : MomentsAux.moment (χ.lowKernel N) =
+      MomentsAux.moment ((𝓕⁻ (χ.lowSchwartz 0) : 𝓢(V, ℂ)) : V → ℂ) *
+        ENNReal.ofReal ((2 : ℝ) ^ (-(N : ℝ))) := by
+    rw [lowKernel, fourierInv_lowSchwartz, MomentsAux.moment_scaledKernel, mul_comm,
+      Real.rpow_neg (by norm_num), Real.rpow_natCast]
+  calc _ ≤ MomentsAux.moment (χ.lowKernel N) * ENNReal.ofReal L * eLpNorm h r volume :=
+        MomentsAux.eLpNorm_commutator_le (𝓕⁻ (χ.lowSchwartz N)) ha ha' hL hh
+    _ = _ := by rw [hmom]
 
 /-- Blocks commute with derivatives. -/
 theorem blockFn_fderiv (j : ℕ) (e : V) {g : V → ℂ} (hg : ContDiff ℝ 1 g) (hgr : MemLp g r volume)

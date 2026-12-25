@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Fourier.FourierTransformDeriv
 import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.FourierTransform
 
 /-!
 # Top-order Fourier decay: `(2π‖w‖)^N ‖𝓕 f w‖ ≤ ∫ ‖D^N f‖`
@@ -30,18 +29,73 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
   [MeasurableSpace V] [BorelSpace V]
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The diagonal value
+`fourierPowSMulRight (−innerSL ℝ) g w N (w, …, w) = (−2πi)^N (−‖w‖²)^N g w`. -/
+theorem fourierPowSMulRight_neg_innerSL_apply_diag (g : V → E) (w : V) (N : ℕ) :
+    VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N (fun _ => w) =
+      (-(2 * π * Complex.I)) ^ N • ((-(‖w‖ ^ 2 : ℝ)) ^ N • g w) := by
+  rw [VectorFourier.fourierPowSMulRight_apply]
+  congr 2
+  rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  congr 1
+  show -(innerSL ℝ w w) = _
+  rw [innerSL_apply_apply, real_inner_self_eq_norm_sq]
+
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- `(2π)^N ‖w‖^N ‖g w‖ ≤ ‖fourierPowSMulRight (−innerSL ℝ) g w N‖`. -/
+theorem pow_mul_norm_le_norm_fourierPowSMulRight (g : V → E) (w : V) (N : ℕ) :
+    (2 * π) ^ N * ‖w‖ ^ N * ‖g w‖ ≤
+      ‖VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N‖ := by
+  have h := ContinuousMultilinearMap.le_opNorm
+    (VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N) (fun _ => w)
+  rw [fourierPowSMulRight_neg_innerSL_apply_diag, norm_smul, norm_smul, norm_pow, norm_pow,
+    norm_neg, norm_neg, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h
+  have h2pi : ‖(2 * π * Complex.I : ℂ)‖ = 2 * π := by
+    simp [abs_of_pos Real.pi_pos]
+  rw [h2pi, Real.norm_eq_abs, abs_of_nonneg (by positivity : (0 : ℝ) ≤ ‖w‖ ^ 2)] at h
+  rcases eq_or_ne w 0 with rfl | hw
+  · rcases Nat.eq_zero_or_pos N with rfl | hN
+    · simpa using h
+    · rw [norm_zero, zero_pow hN.ne', mul_zero, zero_mul]
+      exact norm_nonneg _
+  · have hpos : 0 < ‖w‖ ^ N := pow_pos (norm_pos_iff.mpr hw) N
+    have h' : (2 * π) ^ N * ‖w‖ ^ N * ‖g w‖ * ‖w‖ ^ N ≤
+        ‖VectorFourier.fourierPowSMulRight (-innerSL ℝ) g w N‖ * ‖w‖ ^ N := by
+      calc (2 * π) ^ N * ‖w‖ ^ N * ‖g w‖ * ‖w‖ ^ N
+          = (2 * π) ^ N * ((‖w‖ ^ 2) ^ N * ‖g w‖) := by ring
+        _ ≤ _ := h
+    exact le_of_mul_le_mul_right h' hpos
+
 /-- **Top-order Fourier decay**: `(2π)^N ‖w‖^N ‖𝓕 f w‖ ≤ ∫ ‖D^N f‖` for `f ∈ C^N` with integrable
 derivatives of order `≤ N`. -/
 theorem pow_mul_norm_fourier_le {f : V → E} {N : ℕ} (hf : ContDiff ℝ N f)
     (h'f : ∀ n : ℕ, n ≤ N → Integrable (iteratedFDeriv ℝ n f)) (w : V) :
-    (2 * π) ^ N * ‖w‖ ^ N * ‖𝓕 f w‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N f v‖ :=
-  _root_.Library.FourierDecayTopOrder.pow_mul_norm_fourier_le hf h'f w
+    (2 * π) ^ N * ‖w‖ ^ N * ‖𝓕 f w‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N f v‖ := by
+  have h1 := Real.fourier_iteratedFDeriv (N := (N : ℕ∞)) (by exact_mod_cast hf)
+    (fun n hn => h'f n (by exact_mod_cast hn)) (n := N) le_rfl
+  have h2 : ‖𝓕 (iteratedFDeriv ℝ N f) w‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N f v‖ :=
+    VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _
+  rw [h1] at h2
+  exact (pow_mul_norm_le_norm_fourierPowSMulRight (𝓕 f) w N).trans h2
+
+/-- Top-order decay for the inverse transform. -/
+theorem pow_mul_norm_fourierInv_le {f : V → E} {N : ℕ} (hf : ContDiff ℝ N f)
+    (h'f : ∀ n : ℕ, n ≤ N → Integrable (iteratedFDeriv ℝ n f)) (w : V) :
+    (2 * π) ^ N * ‖w‖ ^ N * ‖𝓕⁻ f w‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N f v‖ := by
+  rw [Real.fourierInv_eq_fourier_neg]
+  have := pow_mul_norm_fourier_le hf h'f (-w)
+  rwa [norm_neg] at this
 
 /-- `‖w‖^N ‖𝓕⁻ f w‖ ≤ ∫ ‖D^N f‖` (the factor `(2π)^N ≥ 1` dropped). -/
 theorem pow_mul_norm_fourierInv_le' {f : V → E} {N : ℕ} (hf : ContDiff ℝ N f)
     (h'f : ∀ n : ℕ, n ≤ N → Integrable (iteratedFDeriv ℝ n f)) (w : V) :
-    ‖w‖ ^ N * ‖𝓕⁻ f w‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N f v‖ :=
-  _root_.Library.FourierDecayTopOrder.pow_mul_norm_fourierInv_le' hf h'f w
+    ‖w‖ ^ N * ‖𝓕⁻ f w‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N f v‖ := by
+  refine le_trans ?_ (pow_mul_norm_fourierInv_le hf h'f w)
+  have h1 : (1 : ℝ) ≤ (2 * π) ^ N := one_le_pow₀ (by linarith [Real.two_le_pi])
+  have h0 : 0 ≤ ‖w‖ ^ N * ‖𝓕⁻ f w‖ := by positivity
+  rw [mul_assoc]
+  exact le_mul_of_one_le_left h0 h1
 
 /-- An intermediate real power weight on an inverse Fourier transform is
 controlled by the unweighted and top-order derivative integrals. -/

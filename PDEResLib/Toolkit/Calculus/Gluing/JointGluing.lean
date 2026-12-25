@@ -284,4 +284,13 @@ theorem iteratedDeriv_slice_piecewise_of_nonneg (hf : ContDiff ℝ ∞ f) (hF : 
   iteratedDeriv_slice_eq_of_eqOn_nonneg (g := f) (contDiff_piecewise_of_sJets hf hF hj) hf
     (fun _ hq => if_pos hq) j hs X
 
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- The time derivatives of the glued function on `s < 0` are those of `F`. -/
+theorem iteratedDeriv_slice_piecewise_of_neg (j : ℕ) {s : ℝ} (hs : s < 0) (X : E) :
+    iteratedDeriv j (fun t => if 0 ≤ t then f (t, X) else F (t, X)) s =
+      iteratedDeriv j (fun t => F (t, X)) s := by
+  refine Filter.EventuallyEq.iteratedDeriv_eq j ?_
+  filter_upwards [(isOpen_lt continuous_id continuous_const).mem_nhds hs] with t ht
+  exact if_neg (not_le.2 ht)
+
 end Toolkit.Calculus

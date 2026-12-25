@@ -21,13 +21,20 @@ variable {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace
   [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
 omit [CompleteSpace X] in
-/-- `addBounded (addBounded B K) (-K)` equals `B`. -/
 private theorem addBounded_neg_cancel (B : X →ₗ.[ℂ] X) (K : X →L[ℂ] X) :
     addBounded (addBounded B K) (-K) = B := by
   refine LinearPMap.ext (show (addBounded (addBounded B K) (-K)).domain = B.domain from rfl)
     fun y hy hy' => ?_
   change B ⟨y, hy'⟩ + K y + (-K) y = B ⟨y, hy'⟩
   simp
+
+/-- The generator's Riesz projection commutes with the semigroup. -/
+theorem commute_rieszProjClosed (L : C0Semigroup ℂ X) {c : ℂ} {r : ℝ}
+    (hr : 0 < r) (hL : Metric.sphere c r ⊆ Spectral.resolventSet L.generator)
+    {t : ℝ} (ht : 0 ≤ t) :
+    Commute (L t) (Spectral.rieszProjClosed L.generator c r) := by
+  exact comp_eq_of_generator_intertwines L L _ (fun x =>
+    ⟨Spectral.rieszProjClosed_mem_domain hr hL x, Spectral.rieszProjClosed_commute hr hL x⟩) ht
 
 /-- A dissipative semigroup supplies the large-space resolvent hypotheses
 for one-step spectral enlargement. -/
@@ -82,7 +89,6 @@ theorem apply_eq_add_integral_perturbation_left
   rw [hI] at h
   exact (sub_eq_iff_eq_add.mp (by simpa only [sub_eq_add_neg] using h.symm))
 
-/-- If `b < 0`, then `(∫ s in (0 : ℝ)..t, Real.exp (b * s))` is bounded above by `(-b)⁻¹`. -/
 private theorem integral_exp_mul_le {b t : ℝ} (hb : b < 0) :
     (∫ s in (0 : ℝ)..t, Real.exp (b * s)) ≤ (-b)⁻¹ := by
   have hd (s : ℝ) : HasDerivAt (fun y : ℝ => Real.exp (b * y) / b) (Real.exp (b * s)) s := by
@@ -192,6 +198,33 @@ theorem norm_comp_sub_projection_le_of_enlargement
   exact (norm_add_le _ _).trans ((add_le_add hBt hInt).trans (by
     change _ ≤ (‖Q‖ * MB + C / (a - ω)) * Real.exp (a * t) * ‖x‖
     exact le_of_eq (by ring)))
+
+/-- Decay on the complement of a common Riesz contour transfers to the
+large-space semigroup. The large-space generator can be obtained from
+`exists_perturbation` applied to the dissipative semigroup. -/
+theorem norm_comp_sub_rieszProjClosed_le_of_enlargement
+    (B L : C0Semigroup ℂ X) (l : C0Semigroup ℂ E)
+    (i : E →L[ℂ] X) (A : X →L[ℂ] E)
+    (hL : L.generator = addBounded B.generator (i.comp A))
+    (hi : Spectral.IsExtensionAlong L.generator l.generator i)
+    {c : ℂ} {r : ℝ} (hr : 0 < r)
+    (hLc : Metric.sphere c r ⊆ Spectral.resolventSet L.generator)
+    (hlc : Metric.sphere c r ⊆ Spectral.resolventSet l.generator)
+    {MB Ml ω a : ℝ} (hB : B.IsBound MB ω) (hMl : 0 ≤ Ml) (hω : ω < a)
+    (hl : ∀ t ≥ 0, ‖((1 : E →L[ℂ] E) -
+      Spectral.rieszProjClosed l.generator c r).comp (l t)‖ ≤ Ml * Real.exp (a * t))
+    {t : ℝ} (ht : 0 ≤ t) :
+    let Q := (1 : X →L[ℂ] X) - Spectral.rieszProjClosed L.generator c r
+    ‖(L t).comp Q‖ ≤ (‖Q‖ * MB + ‖i‖ * Ml * ‖A‖ * MB / (a - ω)) * Real.exp (a * t) := by
+  let P := Spectral.rieszProjClosed L.generator c r
+  let Q := (1 : X →L[ℂ] X) - P
+  have hP : (L t).comp P = P.comp (L t) := commute_rieszProjClosed L hr hLc ht
+  have hQ : (L t).comp Q = Q.comp (L t) := by
+    simp only [Q, comp_sub, sub_comp, one_def, comp_id, id_comp, hP]
+  change ‖(L t).comp Q‖ ≤ _
+  rw [hQ]
+  exact norm_comp_sub_projection_le_of_enlargement B L l i A hL hi _ _
+    (hi.rieszProjClosed_comp hr.le hLc hlc) hB hMl hω hl ht
 
 section Hilbert
 

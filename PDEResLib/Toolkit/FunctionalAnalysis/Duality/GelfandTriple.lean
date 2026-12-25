@@ -79,10 +79,21 @@ def j : H →L[ℝ] StrongDual ℝ V :=
         _ ≤ ‖h‖ * (‖G.ι‖ * ‖v‖) := by gcongr; exact G.ι.le_opNorm v
         _ = ‖G.ι‖ * ‖h‖ * ‖v‖ := by ring
 
-/-- `G.j h v` equals `⟪h, G.ι v⟫`. -/
 @[simp]
 theorem j_apply (h : H) (v : V) : G.j h v = ⟪h, G.ι v⟫ :=
   rfl
+
+/-- `⟨j (ι u), v⟩ = ⟪ι u, ι v⟫`. -/
+theorem j_ι_apply (u v : V) : G.j (G.ι u) v = ⟪G.ι u, G.ι v⟫ :=
+  rfl
+
+/-- `‖j‖ ≤ ‖ι‖`. -/
+theorem norm_j_le : ‖G.j‖ ≤ ‖G.ι‖ :=
+  LinearMap.mkContinuous_norm_le _ (norm_nonneg _) _
+
+/-- `‖j h‖ ≤ ‖ι‖ ‖h‖`. -/
+theorem norm_j_apply_le (h : H) : ‖G.j h‖ ≤ ‖G.ι‖ * ‖h‖ :=
+  G.j.le_of_opNorm_le G.norm_j_le h
 
 /-- An element of `H` orthogonal to the range of `ι` is zero (`ι` has dense range). -/
 theorem eq_zero_of_inner_ι_eq_zero {h : H} (hh : ∀ v, ⟪h, G.ι v⟫ = 0) : h = 0 := by
@@ -100,14 +111,22 @@ theorem j_injective : Function.Injective G.j := by
 def jι : V →L[ℝ] StrongDual ℝ V :=
   G.j.comp G.ι
 
-/-- `G.jι u v` equals `⟪G.ι u, G.ι v⟫`. -/
 @[simp]
 theorem jι_apply (u v : V) : G.jι u v = ⟪G.ι u, G.ι v⟫ :=
   rfl
 
-/-- `G.jι u` equals `G.j (G.ι u)`. -/
 theorem jι_apply_eq (u : V) : G.jι u = G.j (G.ι u) :=
   rfl
+
+/-- The embedding `V → V'` is injective. -/
+theorem jι_injective : Function.Injective G.jι :=
+  G.j_injective.comp G.injective
+
+/-- `‖jι u‖ ≤ ‖ι‖² ‖u‖`. -/
+theorem norm_jι_apply_le (u : V) : ‖G.jι u‖ ≤ ‖G.ι‖ ^ 2 * ‖u‖ := by
+  calc ‖G.jι u‖ ≤ ‖G.ι‖ * ‖G.ι u‖ := G.norm_j_apply_le _
+    _ ≤ ‖G.ι‖ * (‖G.ι‖ * ‖u‖) := by gcongr; exact G.ι.le_opNorm u
+    _ = ‖G.ι‖ ^ 2 * ‖u‖ := by ring
 
 /-- The **trivial Gelfand triple** `H ⊂ H ⊂ H'` of a Hilbert space (`ι = id`); its map `j` is the
 Riesz map. -/
@@ -117,10 +136,14 @@ def refl (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
   injective := Function.injective_id
   denseRange := denseRange_id
 
-/-- `(refl H).ι` equals `ContinuousLinearMap.id ℝ H`. -/
 @[simp]
 theorem refl_ι : (refl H).ι = ContinuousLinearMap.id ℝ H :=
   rfl
+
+/-- The map `j` of the trivial triple is the Riesz map `InnerProductSpace.toDual`. -/
+theorem refl_j_apply (h : H) : (refl H).j h = InnerProductSpace.toDual ℝ H h := by
+  ext v
+  simp
 
 include G in
 /-- If `H` is infinite-dimensional, so is `V`: otherwise `ι(V)` would be a finite-dimensional,

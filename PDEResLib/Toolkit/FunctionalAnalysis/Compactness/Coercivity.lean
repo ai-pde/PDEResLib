@@ -79,4 +79,20 @@ theorem exists_mul_norm_sq_le_of_compact_error_of_homogeneous
   refine hc.not_ge (le_of_tendsto_of_tendsto' tendsto_const_nhds hsum fun n => ?_)
   simpa only [(hx (s n)).2.2.1, one_pow, mul_one] using hbound (x (s n)) (hx (s n)).2.1
 
+/-- If the squared norm of a map controls the Hilbert norm up to a compact error,
+it controls the Hilbert norm on any orthogonally defined subspace on which the map is injective. -/
+theorem exists_mul_norm_sq_le_of_compact_error
+    (D : H →L[ℝ] G) {K : H →L[ℝ] Y} (hK : IsCompactOperator K)
+    (S : Set H) {c : ℝ} (hc : 0 < c)
+    (hbound : ∀ x, c * ‖x‖ ^ 2 ≤ ‖D x‖ ^ 2 + ‖K x‖ * ‖x‖)
+    (hker : ∀ x, (∀ y ∈ S, ⟪x, y⟫_ℝ = 0) → D x = 0 → x = 0) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x, (∀ y ∈ S, ⟪x, y⟫_ℝ = 0) → δ * ‖x‖ ^ 2 ≤ ‖D x‖ ^ 2 := by
+  obtain ⟨δ, hδ, hb⟩ := exists_mul_norm_sq_le_of_compact_error_of_homogeneous
+    D hK S Set.univ (fun x => ‖D x‖ ^ 2) (M := 1) hc
+    (fun _ _ => sq_nonneg _)
+    (fun r hr x _ => ⟨Set.mem_univ _, by
+      rw [map_smul, norm_smul, Real.norm_of_nonneg hr.le, mul_pow]⟩)
+    (fun _ _ => by simp) (fun x _ => hbound x) hker
+  exact ⟨δ, hδ, fun x hx => hb x hx (Set.mem_univ _)⟩
+
 end PDEResLib

@@ -72,7 +72,6 @@ private theorem hasDerivAt_exp_ofReal_mul (c : 𝕜) (t : ℝ) :
   simp only [RCLike.real_smul_eq_coe_mul] at h
   exact h
 
-/-- The norm of `NormedSpace.exp ((u : 𝕜) * c)` equals the exponential of `u * RCLike.re c`. -/
 private theorem norm_exp_ofReal_mul (u : ℝ) (c : 𝕜) :
     ‖NormedSpace.exp ((u : 𝕜) * c)‖ = Real.exp (u * RCLike.re c) := by
   rw [norm_exp_eq, RCLike.re_ofReal_mul]
@@ -161,8 +160,6 @@ section MulL2
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-/-- If `g` is almost everywhere strongly measurable with respect to `μ` and `∀ x, ‖g x‖ ≤ C`, then
-the map `fun x => g x * f x` belongs to $L^2$ with respect to `μ`. -/
 private theorem memLp_mul_of_bound (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) (C : ℝ)
     (hC : ∀ x, ‖g x‖ ≤ C) (f : Lp 𝕜 2 μ) : MemLp (fun x => g x * f x) 2 μ :=
   (Lp.memLp f).mul (memLp_top_of_bound hg C (ae_of_all _ hC))
@@ -194,15 +191,10 @@ def mulL2 (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) (C : ℝ) (hC : ∀
       rw [LinearMap.coe_mk, AddHom.coe_mk, hx, norm_mul]
       exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
 
-/-- If `g` is almost everywhere strongly measurable with respect to `μ` and `∀ x, ‖g x‖ ≤ C`, then
-`(mulL2 g hg C hC f : α → 𝕜)` agrees with the map `fun x => g x * f x` almost everywhere with
-respect to `μ`. -/
 theorem coeFn_mulL2 (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) (C : ℝ) (hC : ∀ x, ‖g x‖ ≤ C)
     (f : Lp 𝕜 2 μ) : (mulL2 g hg C hC f : α → 𝕜) =ᵐ[μ] fun x => g x * f x :=
   (memLp_mul_of_bound g hg C hC f).coeFn_toLp
 
-/-- Assume `g` is almost everywhere strongly measurable with respect to `μ`, `∀ x, ‖g x‖ ≤ C`, and
-`0 ≤ C`. Then the norm of `mulL2 g hg C hC` is bounded above by `C`. -/
 theorem norm_mulL2_le (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) {C : ℝ}
     (hC : ∀ x, ‖g x‖ ≤ C) (hC0 : 0 ≤ C) : ‖mulL2 g hg C hC‖ ≤ C :=
   LinearMap.mkContinuous_norm_le _ hC0 _
@@ -219,44 +211,35 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} (m : α → 𝕜)
 private def expSym (t : ℝ) (x : α) : 𝕜 := NormedSpace.exp (((max t 0 : ℝ) : 𝕜) * m x)
 
 omit [MeasurableSpace α] in
-/-- If `0 ≤ t`, then `expSym m t x` equals `NormedSpace.exp ((t : 𝕜) * m x)`. -/
 private theorem expSym_of_nonneg {t : ℝ} (ht : 0 ≤ t) (x : α) :
     expSym m t x = NormedSpace.exp ((t : 𝕜) * m x) := by
   rw [expSym, max_eq_left ht]
 
 omit [MeasurableSpace α] in
-/-- The norm of `expSym m t x` equals the exponential of `max t 0 * RCLike.re (m x)`. -/
 private theorem norm_expSym (t : ℝ) (x : α) :
     ‖expSym m t x‖ = Real.exp (max t 0 * RCLike.re (m x)) :=
   norm_exp_ofReal_mul _ _
 
 omit [MeasurableSpace α] in
-/-- If `∀ x, RCLike.re (m x) ≤ ω`, then the norm of `expSym m t x` is bounded above by the
-exponential of `max t 0 * ω`. -/
 private theorem norm_expSym_le {ω : ℝ} (hω : ∀ x, RCLike.re (m x) ≤ ω) (t : ℝ) (x : α) :
     ‖expSym m t x‖ ≤ Real.exp (max t 0 * ω) := by
   rw [norm_expSym]
   exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (hω x) (le_max_right _ _))
 
-/-- If `m` is almost everywhere strongly measurable with respect to `μ`, then `expSym m t` is
-almost everywhere strongly measurable with respect to `μ`. -/
 private theorem aestronglyMeasurable_expSym (hm : AEStronglyMeasurable m μ) (t : ℝ) :
     AEStronglyMeasurable (expSym m t) μ :=
   NormedSpace.exp_continuous.comp_aestronglyMeasurable (aestronglyMeasurable_const.mul hm)
 
 omit [MeasurableSpace α] in
-/-- The map `fun t => expSym m t x` is continuous. -/
 private theorem continuous_expSym (x : α) : Continuous fun t => expSym m t x :=
   NormedSpace.exp_continuous.comp
     ((RCLike.continuous_ofReal.comp (continuous_id.max continuous_const)).mul continuous_const)
 
 omit [MeasurableSpace α] in
-/-- `expSym m 0 x` equals one. -/
 private theorem expSym_zero (x : α) : expSym m 0 x = 1 := by
   simp [expSym]
 
 omit [MeasurableSpace α] in
-/-- If `0 ≤ s` and `0 ≤ t`, then `expSym m (s + t) x` equals `expSym m s x * expSym m t x`. -/
 private theorem expSym_add {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : α) :
     expSym m (s + t) x = expSym m s x * expSym m t x := by
   rw [expSym_of_nonneg m (add_nonneg hs ht), expSym_of_nonneg m hs, expSym_of_nonneg m ht,
@@ -268,13 +251,10 @@ variable (hm : AEStronglyMeasurable m μ) {ω : ℝ} (hω : ∀ x, RCLike.re (m 
 private def multOp (t : ℝ) : Lp 𝕜 2 μ →L[𝕜] Lp 𝕜 2 μ :=
   mulL2 (expSym m t) (aestronglyMeasurable_expSym m hm t) _ (norm_expSym_le m hω t)
 
-/-- `(multOp m hm hω t f : α → 𝕜)` agrees with the map `fun x => expSym m t x * f x` almost
-everywhere with respect to `μ`. -/
 private theorem coeFn_multOp (t : ℝ) (f : Lp 𝕜 2 μ) :
     (multOp m hm hω t f : α → 𝕜) =ᵐ[μ] fun x => expSym m t x * f x :=
   coeFn_mulL2 _ _ _ _ f
 
-/-- The map `fun t => multOp m hm hω t f` is continuous. -/
 private theorem continuous_multOp_apply (f : Lp 𝕜 2 μ) :
     Continuous fun t => multOp m hm hω t f := by
   rw [continuous_iff_continuousAt]
@@ -325,6 +305,21 @@ def ofMultiplier : C0Semigroup 𝕜 (Lp 𝕜 2 μ) where
     rw [h1, h2, h3, ← mul_assoc, expSym_add m hs ht]
   continuousOn_apply' f := (continuous_multOp_apply m hm hω f).continuousOn
 
+/-- `T t f = e^{t m} f` a.e., for `t ≥ 0`. -/
+theorem ofMultiplier_apply_ae {t : ℝ} (ht : 0 ≤ t) (f : Lp 𝕜 2 μ) :
+    (ofMultiplier m hm hω t f : α → 𝕜) =ᵐ[μ] fun x => NormedSpace.exp ((t : 𝕜) * m x) * f x := by
+  filter_upwards [coeFn_multOp m hm hω t f] with x hx
+  rw [← expSym_of_nonneg m ht]
+  exact hx
+
+/-- `‖T t‖ ≤ e^{ωt}`. -/
+theorem ofMultiplier_isBound : (ofMultiplier m hm hω).IsBound 1 ω := fun t ht => by
+  rw [one_mul]
+  calc ‖multOp m hm hω t‖ ≤ Real.exp (max t 0 * ω) :=
+        norm_mulL2_le (expSym m t) (aestronglyMeasurable_expSym m hm t) (norm_expSym_le m hω t)
+          (Real.exp_pos _).le
+    _ = Real.exp (ω * t) := by rw [max_eq_left ht, mul_comm]
+
 /-! ### The generator -/
 
 /-- The difference quotient `h⁻¹ (T h f − f)`, a.e. -/
@@ -337,7 +332,6 @@ private theorem coeFn_diffQuot (h : ℝ) (f : Lp 𝕜 2 μ) :
   exact congrArg (fun y => h⁻¹ • (y - f x)) h3
 
 omit [MeasurableSpace α] in
-/-- `(fun h : ℝ => h⁻¹ • (expSym m h x * f x - f x))` converges to `m x * f x` along `𝓝[>] 0`. -/
 private theorem tendsto_diffQuot_apply (f : α → 𝕜) (x : α) :
     Tendsto (fun h : ℝ => h⁻¹ • (expSym m h x * f x - f x)) (𝓝[>] 0) (𝓝 (m x * f x)) := by
   refine ((tendsto_exp_slope (m x)).mul_const (f x)).congr' ?_
@@ -345,8 +339,6 @@ private theorem tendsto_diffQuot_apply (f : α → 𝕜) (x : α) :
   rw [expSym_of_nonneg m (le_of_lt hh), smul_mul_assoc, sub_mul, one_mul]
 
 omit [MeasurableSpace α] in
-/-- Assume `∀ x, RCLike.re (m x) ≤ ω'`, `0 < h`, and `h ≤ 1`. Then the norm of `h⁻¹ • (expSym m h
-x * f x - f x)` is bounded above by `Real.exp (max ω' 0) * ‖m x * f x‖`. -/
 private theorem norm_diffQuot_le {ω' : ℝ} (hω' : ∀ x, RCLike.re (m x) ≤ ω') {h : ℝ} (hh : 0 < h)
     (hh1 : h ≤ 1) (f : α → 𝕜) (x : α) :
     ‖h⁻¹ • (expSym m h x * f x - f x)‖ ≤ Real.exp (max ω' 0) * ‖m x * f x‖ := by
@@ -414,6 +406,12 @@ theorem ofMultiplier_mem_domain_iff (f : Lp 𝕜 2 μ) :
 theorem ofMultiplier_generator_ae (f : (ofMultiplier m hm hω).generator.domain) :
     ((ofMultiplier m hm hω).generator f : α → 𝕜) =ᵐ[μ] fun x => m x * (f : Lp 𝕜 2 μ) x :=
   ae_eq_of_hasGenAt m hm hω ((ofMultiplier m hm hω).hasGenAt_generator f)
+
+/-- `A f = m f` as elements of `L²`. -/
+theorem ofMultiplier_generator_eq (f : Lp 𝕜 2 μ) (hmf : MemLp (fun x => m x * f x) 2 μ) :
+    (ofMultiplier m hm hω).generator ⟨f, (ofMultiplier_mem_domain_iff m hm hω f).2 hmf⟩ =
+      hmf.toLp _ :=
+  (ofMultiplier m hm hω).generator_eq_of_hasGenAt _ (ofMultiplier_hasGenAt m hm hω f hmf)
 
 end Semigroup
 

@@ -2,8 +2,6 @@ import PDEResLib.Toolkit.MeasureTheory.Lp.LpDualityRepresentation
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.WeakConvergenceSequences
 import Mathlib.Analysis.Normed.Module.WeakDual
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
-import PDEResLib.Toolkit.FunctionalAnalysis.Library.LpDuality
-import PDEResLib.Toolkit.FunctionalAnalysis.Library.WeakConvergence
 
 /-!
 # Weak convergence and weak sequential compactness in `L^p`, `1 < p < ∞`
@@ -32,6 +30,11 @@ open scoped ENNReal
 namespace WeakConv
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+
+/-- A subsequence of a weakly convergent sequence converges weakly to the same limit. -/
+theorem WeakTendsto.comp_strictMono {x : ℕ → X} {a : X} (h : WeakTendsto x a) {φ : ℕ → ℕ}
+    (hφ : StrictMono φ) : WeakTendsto (fun j => x (φ j)) a :=
+  fun ℓ => (h ℓ).comp hφ.tendsto_atTop
 
 end WeakConv
 
@@ -71,7 +74,7 @@ theorem weakTendsto_iff_forall_integral (hp1 : 1 < p) (hpt : p ≠ ⊤) (u : ℕ
     have := H (pairingCLM h)
     simpa only [pairingCLM_apply] using this
   · intro H Λ
-    obtain ⟨g, hg⟩ := Library.LpDuality.exists_Lq_rep (q := q) hpt Λ hp1
+    obtain ⟨g, hg⟩ := exists_Lq_rep (q := q) hpt Λ hp1
     simp only [hg]
     exact H g
 
@@ -94,7 +97,7 @@ theorem exists_subseq_weakTendsto [MeasurableSpace.CountablyGenerated α] (hp1 :
   obtain ⟨Λw, -, φ, hφ, hlim⟩ :=
     (WeakDual.isSeqCompact_closedBall (𝕜 := ℝ) (E := Lp ℝ q μ) 0 M) hmem
   -- represent the limit functional by an element of `L^p`
-  obtain ⟨ulim, hulim⟩ := Library.LpDuality.exists_Lq_rep (p := q) (q := p) hqt (WeakDual.toStrongDual Λw) hq1
+  obtain ⟨ulim, hulim⟩ := exists_Lq_rep (p := q) (q := p) hqt (WeakDual.toStrongDual Λw) hq1
   refine ⟨φ, ulim, hφ, ?_⟩
   rw [weakTendsto_iff_forall_integral (q := q) hp1 hpt]
   intro h
@@ -107,5 +110,28 @@ theorem exists_subseq_weakTendsto [MeasurableSpace.CountablyGenerated α] (hp1 :
     rw [← WeakDual.toStrongDual_apply, hulim h]
     exact integral_congr_ae (Eventually.of_forall fun x => mul_comm _ _)
   simpa only [h2, h3] using h1
+
+/-- Weak sequential compactness for finitely many bounded sequences simultaneously: one common
+subsequence along which all of them converge weakly. -/
+theorem exists_subseq_weakTendsto_fin [MeasurableSpace.CountablyGenerated α] (hp1 : 1 < p)
+    (hpt : p ≠ ⊤) (hq1 : 1 < q) (hqt : q ≠ ⊤) :
+    ∀ (n : ℕ) (v : Fin n → ℕ → Lp ℝ p μ) (M : ℝ), (∀ i k, ‖v i k‖ ≤ M) →
+      ∃ (φ : ℕ → ℕ) (w : Fin n → Lp ℝ p μ), StrictMono φ ∧
+        ∀ i, WeakConv.WeakTendsto (fun j => v i (φ j)) (w i) := by
+  intro n
+  induction n with
+  | zero =>
+    intro v M _
+    exact ⟨id, fun i => i.elim0, strictMono_id, fun i => i.elim0⟩
+  | succ n ih =>
+    intro v M hM
+    obtain ⟨φ₁, w₁, hφ₁, hw₁⟩ := ih (fun i => v (Fin.castSucc i)) M fun i k => hM _ k
+    obtain ⟨φ₂, wl, hφ₂, hwl⟩ := exists_subseq_weakTendsto (q := q) hp1 hpt hq1 hqt
+      (fun j => v (Fin.last n) (φ₁ j)) (M := M) fun j => hM _ _
+    refine ⟨φ₁ ∘ φ₂, Fin.snoc w₁ wl, hφ₁.comp hφ₂, fun i => ?_⟩
+    refine Fin.lastCases ?_ (fun i => ?_) i
+    · simpa [Fin.snoc_last] using hwl
+    · simp only [Fin.snoc_castSucc]
+      exact (hw₁ i).comp_strictMono hφ₂
 
 end LpDuality

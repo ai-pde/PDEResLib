@@ -204,6 +204,13 @@ theorem integral_toSphere_eq_setIntegral_sphere (f : E → F) :
   rw [← map_toSphere_volume,
     (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet).integral_map]
 
+/-- Lower integrals against `volume.toSphere` are surface integrals over the unit sphere. -/
+theorem lintegral_toSphere_eq_setLIntegral_sphere (f : E → ℝ≥0∞) :
+    ∫⁻ y : sphere (0 : E) 1, f y ∂(volume : Measure E).toSphere =
+      ∫⁻ x in sphere (0 : E) 1, f x ∂μHE[finrank ℝ E - 1] := by
+  rw [← map_toSphere_volume,
+    (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet).lintegral_map]
+
 /-- **The area of a sphere**: `μHE[n - 1] (sphere c r) = rⁿ⁻¹ · n · vol (ball 0 1)` for `r > 0`. -/
 theorem euclideanHausdorffMeasure_sphere (c : E) {r : ℝ} (hr : 0 < r) :
     (μHE[finrank ℝ E - 1] : Measure E) (sphere c r) =
@@ -276,6 +283,18 @@ theorem integral_eq_integral_Ioi_integral_sphere [Nontrivial E] (c : E) {f : E �
   rw [setIntegral_sphere_eq_smul _ c hr,
     integral_toSphere_eq_setIntegral_sphere fun x => f (c + r • x)]
 
+/-- **Polar coordinates for lower integrals**: for measurable `f` and any centre `c`,
+`∫⁻ f = ∫⁻_{(0,∞)} ∫⁻_{sphere c r} f dμHE[n - 1] dr`. -/
+theorem lintegral_eq_lintegral_Ioi_lintegral_sphere [Nontrivial E] (c : E) {f : E → ℝ≥0∞}
+    (hf : Measurable f) :
+    ∫⁻ x, f x = ∫⁻ r in Ioi (0 : ℝ), ∫⁻ x in sphere c r, f x ∂μHE[finrank ℝ E - 1] := by
+  rw [← lintegral_add_left_eq_self (μ := volume) f c,
+    lintegral_eq_lintegral_Ioi_lintegral_toSphere volume
+      (by fun_prop : Measurable fun x => f (c + x))]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) => ?_
+  rw [setLIntegral_sphere_eq_mul _ c hr,
+    lintegral_toSphere_eq_setLIntegral_sphere fun x => f (c + r • x)]
+
 /-- **Polar coordinates on a ball**: for `f` integrable on `ball c R`,
 `∫_{ball c R} f = ∫_{(0,R)} ∫_{sphere c r} f dμHE[n - 1] dr`. -/
 theorem setIntegral_ball_eq_integral_Ioo_integral_sphere [Nontrivial E] (c : E) {R : ℝ}
@@ -294,6 +313,27 @@ theorem setIntegral_ball_eq_integral_Ioo_integral_sphere [Nontrivial E] (c : E) 
   · rw [indicator_of_notMem (show r ∉ Iio R from hrR)]
     refine (setIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_).trans
       (integral_zero _ _)
+    exact indicator_of_notMem (fun h => hrR (by rw [← mem_sphere.1 hx]; exact mem_ball.1 h)) f
+
+omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
+/-- **Polar coordinates on a ball for lower integrals**: for measurable `f`,
+`∫⁻_{ball c R} f = ∫⁻_{(0,R)} ∫⁻_{sphere c r} f dμHE[n - 1] dr`. -/
+theorem setLIntegral_ball_eq_lintegral_Ioo_lintegral_sphere [Nontrivial E] (c : E) {R : ℝ}
+    {f : E → ℝ≥0∞} (hf : Measurable f) :
+    ∫⁻ x in ball c R, f x =
+      ∫⁻ r in Ioo (0 : ℝ) R, ∫⁻ x in sphere c r, f x ∂μHE[finrank ℝ E - 1] := by
+  rw [← lintegral_indicator measurableSet_ball,
+    lintegral_eq_lintegral_Ioi_lintegral_sphere c (hf.indicator measurableSet_ball),
+    ← Iio_inter_Ioi, ← Measure.restrict_restrict measurableSet_Iio,
+    ← lintegral_indicator measurableSet_Iio]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun r (hr : 0 < r) => ?_
+  by_cases hrR : r < R
+  · rw [indicator_of_mem (show r ∈ Iio R from hrR)]
+    refine setLIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_
+    exact indicator_of_mem (mem_ball.2 (by rw [mem_sphere.1 hx]; exact hrR)) f
+  · rw [indicator_of_notMem (show r ∉ Iio R from hrR)]
+    refine (setLIntegral_congr_fun isClosed_sphere.measurableSet fun x hx => ?_).trans
+      (lintegral_zero)
     exact indicator_of_notMem (fun h => hrR (by rw [← mem_sphere.1 hx]; exact mem_ball.1 h)) f
 
 end PDEResLib

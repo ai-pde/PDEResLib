@@ -225,6 +225,77 @@ theorem hasWeakFDeriv_indicator_of_trace_eq_zero (hΩ : HasLipschitzBoundary (Ω
   exact setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero hΩ hb hp hu
     (φ.contDiff.of_le (by exact_mod_cast le_top)) φ.hasCompactSupport v
 
+/-- **Zero extension in `W^{1,p}(E)`**: on a bounded Lipschitz domain, `1 ≤ p < ∞`, if
+`trace u = 0`, then the extension of `u` by zero lies in `W^{1,p}(E; F)`. -/
+theorem memWkp_indicator_of_trace_eq_zero (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) {u : WkpSpace μ Ω p 1 F}
+    (hu : trace μ Ω p F u = 0) : MemWkp μ ⊤ p 1 ((Ω : Set E).indicator (u : E → F)) :=
+  memWkp_one_iff.2 ⟨memLp_indicator_of_le (le_top : Ω ≤ ⊤) u.memWkp.memLp, _,
+    hasWeakFDeriv_indicator_of_trace_eq_zero hΩ hb hp hu,
+    memLp_indicator_of_le (le_top : Ω ≤ ⊤) (u.memWkp.memLp_weakFDeriv le_rfl)⟩
+
 /-! ### `W₀^{1,p} = ker trace` -/
+
+/-- **`W₀^{1,p} = ker trace`** (Evans §5.5, Theorem 2, on Lipschitz domains): on a bounded
+Lipschitz domain and for `1 ≤ p < ∞`, `u ∈ W^{1,p}(Ω; F)` has zero trace iff
+`u ∈ W₀^{1,p}(Ω; F)`. -/
+theorem trace_apply_eq_zero_iff (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) {u : WkpSpace μ Ω p 1 F} :
+    trace μ Ω p F u = 0 ↔ u ∈ WkpZero μ Ω p 1 F :=
+  ⟨fun h => mem_WkpZero_iff.2 (hΩ.memWkpZero_of_memWkp_indicator Fact.out hp
+    (memWkp_indicator_of_trace_eq_zero hΩ hb hp h)), trace_apply_eq_zero_of_mem_WkpZero⟩
+
+/-- **`W₀^{1,p} = ker trace`**, submodule form: on a bounded Lipschitz domain and for
+`1 ≤ p < ∞`, `W₀^{1,p}(Ω; F)` is the kernel of the trace operator. -/
+theorem WkpZero_eq_ker_trace (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) :
+    WkpZero μ Ω p 1 F = LinearMap.ker
+      (trace μ Ω p F : WkpSpace μ Ω p 1 F →ₗ[ℝ] Lp F p (boundaryMeasure (Ω : Set E))) :=
+  Submodule.ext fun _ => (trace_apply_eq_zero_iff hΩ hb hp).symm
+
+/-- **Zero trace iff zero extension in `W^{1,p}(E)`**: on a bounded Lipschitz domain and for
+`1 ≤ p < ∞`, `trace u = 0` iff the extension of `u` by zero lies in `W^{1,p}(E; F)`. -/
+theorem trace_apply_eq_zero_iff_memWkp_indicator (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) {u : WkpSpace μ Ω p 1 F} :
+    trace μ Ω p F u = 0 ↔ MemWkp μ ⊤ p 1 ((Ω : Set E).indicator (u : E → F)) := by
+  rw [trace_apply_eq_zero_iff hΩ hb hp, mem_WkpZero_iff,
+    hΩ.hasSegmentCondition.memWkpZero_iff_memWkp_indicator Fact.out hp]
+
+/-- **`W₀^{1,p} = ker T`** for every trace operator `T` on a bounded Lipschitz domain,
+`1 ≤ p < ∞`. -/
+theorem IsTrace.apply_eq_zero_iff (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤)
+    {T : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))} (hT : IsTrace μ Ω p T)
+    {u : WkpSpace μ Ω p 1 F} : T u = 0 ↔ u ∈ WkpZero μ Ω p 1 F := by
+  rw [hT.eq_trace hΩ hb hp]
+  exact trace_apply_eq_zero_iff hΩ hb hp
+
+/-- **`W₀^{1,p} = ker T`**, submodule form, for every trace operator `T` on a bounded Lipschitz
+domain, `1 ≤ p < ∞`. -/
+theorem IsTrace.WkpZero_eq_ker (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤)
+    {T : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))}
+    (hT : IsTrace μ Ω p T) : WkpZero μ Ω p 1 F =
+      LinearMap.ker (T : WkpSpace μ Ω p 1 F →ₗ[ℝ] Lp F p (boundaryMeasure (Ω : Set E))) :=
+  Submodule.ext fun _ => (hT.apply_eq_zero_iff hΩ hb hp).symm
+
+/-- **`W₀^{1,p} = ker trace`**, unbundled form: on a bounded Lipschitz domain and for
+`1 ≤ p < ∞`, `f ∈ W^{1,p}(Ω; F)` lies in `W₀^{1,p}(Ω; F)` iff its trace vanishes. -/
+theorem MemWkp.memWkpZero_iff_trace_eq_zero (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) {f : E → F} (hf : MemWkp μ Ω p 1 f) :
+    MemWkpZero μ Ω p 1 f ↔ trace μ Ω p F (WkpSpace.ofMemWkp hf) = 0 := by
+  rw [trace_apply_eq_zero_iff hΩ hb hp, mem_WkpZero_iff,
+    memWkpZero_congr_ae (WkpSpace.coeFn_ofMemWkp hf)]
+
+/-- **Continuous functions vanishing on the boundary are in `W₀^{1,p}`**: on a bounded Lipschitz
+domain and for `1 ≤ p < ∞`, if `f ∈ W^{1,p}(Ω; F)` agrees a.e. in `Ω` with a function `v`
+continuous on `closure Ω` which vanishes `σ`-a.e. on `∂Ω`, then `f ∈ W₀^{1,p}(Ω; F)`. -/
+theorem MemWkp.memWkpZero_of_continuousOn (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) {f : E → F} (hf : MemWkp μ Ω p 1 f) {v : E → F}
+    (hv : ContinuousOn v (closure (Ω : Set E))) (hfv : f =ᵐ[μ.restrict Ω] v)
+    (hv0 : v =ᵐ[boundaryMeasure (Ω : Set E)] 0) : MemWkpZero μ Ω p 1 f := by
+  refine (hf.memWkpZero_iff_trace_eq_zero hΩ hb hp).2 (Lp.eq_zero_iff_ae_eq_zero.2 ?_)
+  exact (trace_ae_eq_of_continuousOn hΩ hb hp hv
+    ((WkpSpace.coeFn_ofMemWkp hf).trans hfv)).trans hv0
 
 end PDEResLib

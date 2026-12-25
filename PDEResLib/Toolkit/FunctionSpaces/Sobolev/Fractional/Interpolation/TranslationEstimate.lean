@@ -94,8 +94,16 @@ theorem div_enorm_sub_rpow_le (a : ℝ≥0∞) {e r : ℝ} (he : 0 ≤ e) (hr : 
 
 variable [NormedSpace ℝ G] {p : ℝ≥0∞} {s : ℝ}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
+
+/-- **Kernel lower bound near the diagonal**, in terms of the difference quotient: if
+`‖x - y‖ ≤ R`, `0 < p < ∞` and `n + sp ≥ 0`, then `‖g x - g y‖ᵖ ≤ R^{n+sp} ‖Q_g(x, y)‖ᵖ`. -/
+theorem enorm_sub_rpow_le_mul_enorm_fracDiffQuot_rpow (g : E → G) (hp0 : p ≠ 0) (hp : p ≠ ⊤)
+    (he : 0 ≤ n + s * p.toReal) {R : ℝ} {z : E × E} (hz : ‖z.1 - z.2‖ ≤ R) :
+    ‖g z.1 - g z.2‖ₑ ^ p.toReal ≤
+      ENNReal.ofReal R ^ (n + s * p.toReal) * ‖fracDiffQuot p s g z‖ₑ ^ p.toReal := by
+  rw [enorm_fracDiffQuot_rpow hp0 hp]
+  exact enorm_sub_rpow_le_mul_div_of_norm_le g (ENNReal.toReal_pos hp0 hp) he hz
 
 end Pointwise
 
@@ -107,7 +115,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {p : ℝ≥0∞} {s : ℝ}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- The ball-averaging estimate for a strongly measurable `g`. -/
@@ -321,10 +328,16 @@ section BallTranslation
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
   {G : Type*} [NormedAddCommGroup G]
 
+omit [NormedSpace ℝ E] in
+/-- A translation estimate with ball room persists for a larger size `M'`. -/
+theorem HasBallTranslationEstimate.mono {μ : Measure E} {U : Set E} {g : E → G} {p : ℝ≥0∞}
+    {θ L : ℝ} {M M' : ℝ≥0∞} (hg : HasBallTranslationEstimate μ U g p θ L M) (hM : M ≤ M') :
+    HasBallTranslationEstimate μ U g p θ L M' := fun B h c r hB hr hBU hBh hball hc hh =>
+  (hg B h c r hB hr hBU hBh hball hc hh).trans (by gcongr)
+
 variable [FiniteDimensional ℝ E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   [NormedSpace ℝ G] {p : ℝ≥0∞} {θ L : ℝ}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **The Gagliardo seminorm gives a translation estimate with ball room**: for `1 ≤ p < ∞`,
@@ -430,6 +443,18 @@ end BallTranslation
 
 /-! ### Changing the function on a null set -/
 
+/-- A translation estimate with ball room only depends on the values of `g` a.e. on `U`. -/
+theorem HasBallTranslationEstimate.congr_ae {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
+    [μ.IsAddHaarMeasure] {G : Type*} [NormedAddCommGroup G] {p : ℝ≥0∞} {τ : ℝ} {U : Set E}
+    {g g' : E → G} {L : ℝ} {M : ℝ≥0∞}
+    (hT : HasBallTranslationEstimate μ U g p τ L M) (hgg' : g =ᵐ[μ.restrict U] g') :
+    HasBallTranslationEstimate μ U g' p τ L M := fun B k c r hB hr hBU hBk hball hc hk => by
+  refine le_trans (le_of_eq (lintegral_congr_ae ?_)) (hT B k c r hB hr hBU hBk hball hc hk)
+  filter_upwards [ae_eq_comp_add_right_restrict hgg'.symm hBk,
+    ae_restrict_of_ae_restrict_of_subset hBU hgg'.symm] with z h₁ h₂
+  rw [h₁, h₂]
+
 /-! ### The `W^{1,p}` translation estimate with Hölder gain -/
 
 section Sobolev
@@ -438,6 +463,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : TopologicalSpace.Opens E} {p : ℝ≥0∞} {f : E → F}
+
+/-- **The `W^{1,p}` translation estimate with Hölder gain** (Lyapunov interpolation with an
+`L^{q₂}` bound): let `f ∈ W^{1,p}(Ω; F)`, `1 ≤ p < ∞`, `1 ≤ q₂`, `0 ≤ l ≤ 1`,
+`1/q = (1-l)/p + l/q₂`, and let the segment `[x, x + h]` lie in `Ω` for every `x ∈ A`. Then
+`‖f(· + h) - f‖_{L^q(A)} ≤ (‖h‖ ‖Df‖_{Lᵖ(Ω)})^{1-l} (2 ‖f‖_{L^{q₂}(Ω)})^l`. -/
+theorem MemWkp.eLpNorm_sub_comp_add_le_interp (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
+    (hp : p ≠ ⊤) {A : Set E} {h : E} (hA : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • h ∈ Ω)
+    {q q₂ : ℝ≥0∞} (hq₂ : 1 ≤ q₂) {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l ≤ 1)
+    (hrel : q⁻¹ = ENNReal.ofReal (1 - l) * p⁻¹ + ENNReal.ofReal l * q₂⁻¹) :
+    eLpNorm (fun x => f (x + h) - f x) q (μ.restrict A) ≤
+      (‖h‖ₑ * eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) ^ (1 - l) *
+        (2 * eLpNorm f q₂ (μ.restrict Ω)) ^ l := by
+  have hAΩ : A ⊆ Ω := fun x hx => by simpa using hA x hx 0 ⟨le_rfl, zero_le_one⟩
+  have hAh : ∀ x ∈ A, x + h ∈ Ω := fun x hx => by simpa using hA x hx 1 ⟨zero_le_one, le_rfl⟩
+  refine (PDEResLib.eLpNorm_sub_comp_add_le_interp hf.aestronglyMeasurable hAΩ hAh
+    (zero_lt_one.trans_le hp1).ne' hq₂ hl0 hl1 hrel).trans ?_
+  gcongr
+  exact hf.eLpNorm_sub_comp_add_le hp1 hp hA
 
 end Sobolev
 

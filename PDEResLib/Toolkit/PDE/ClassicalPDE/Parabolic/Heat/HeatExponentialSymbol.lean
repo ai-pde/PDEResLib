@@ -1,7 +1,6 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatBackwardFourierMode
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Radial
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.Heat.HeatExponentialModeWholeLine1D
 
 /-!
 # The heat operator on plane exponentials: principal symbol and the characteristic surface `t = 0`
@@ -55,8 +54,12 @@ theorem laplacian_inner_add_const (ξ : V) (c : ℝ) (x : V) :
 
 /-- `(e^{λs})' = λ e^{λs}`. -/
 theorem deriv_exp_const_mul (lam : ℝ) :
-    deriv (fun s : ℝ => Real.exp (lam * s)) = fun s => lam * Real.exp (lam * s) :=
-  _root_.Heat.deriv_exp_mul lam
+    deriv (fun s : ℝ => Real.exp (lam * s)) = fun s => lam * Real.exp (lam * s) := by
+  funext s
+  have h : HasDerivAt (fun s : ℝ => Real.exp (lam * s)) (Real.exp (lam * s) * (lam * 1)) s :=
+    ((hasDerivAt_id s).const_mul lam).exp
+  rw [h.deriv]
+  ring
 
 /-- `Δ_x e^{λ(⟪ξ,x⟫ + c)} = λ²‖ξ‖² e^{λ(⟪ξ,x⟫ + c)}`. -/
 theorem laplacian_exp_inner_add_const (ξ : V) (c lam : ℝ) (x : V) :

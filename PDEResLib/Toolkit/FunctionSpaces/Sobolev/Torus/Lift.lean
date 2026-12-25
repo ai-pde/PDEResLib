@@ -115,6 +115,14 @@ omit [Fintype d] in
   funext i
   rw [toTorus_apply, cellRep_apply, AddCircle.coe_equivIoc]
 
+omit [Fintype d] in
+/-- `cellRep (π x) = x` for `x ∈ (0, 1]ᵈ`. -/
+theorem cellRep_toTorus_of_mem {x : EuclideanSpace ℝ d} (hx : ∀ i, x i ∈ Ioc (0 : ℝ) 1) :
+    cellRep (toTorus x) = x := by
+  ext i
+  rw [cellRep_apply, toTorus_apply]
+  exact AddCircle.equivIoc_coe_of_mem (by simpa using hx i)
+
 /-- The index `(⌈xᵢ⌉ - 1)ᵢ ∈ ℤᵈ` of the lattice cell `z + (0, 1]ᵈ` containing `x`. -/
 def cellIndex (x : EuclideanSpace ℝ d) : d → ℤ := fun i => ⌈x i⌉ - 1
 
@@ -124,6 +132,24 @@ theorem forall_mem_Ioc_iff_cellIndex_eq (x : EuclideanSpace ℝ d) (z : d → �
     (∀ i, x i ∈ Ioc (z i : ℝ) (z i + 1)) ↔ cellIndex x = z := by
   simp only [funext_iff, cellIndex, mem_Ioc, sub_eq_iff_eq_add, Int.ceil_eq_iff, Int.cast_add,
     Int.cast_one, add_sub_cancel_right]
+
+omit [Fintype d] in
+/-- `x - z ∈ (0, 1]ᵈ` for the cell index `z` of `x`. -/
+theorem sub_latticePt_cellIndex_mem (x : EuclideanSpace ℝ d) (i : d) :
+    (x - PoissonSummation.latticePt (cellIndex x)) i ∈ Ioc (0 : ℝ) 1 := by
+  have h := (forall_mem_Ioc_iff_cellIndex_eq x (cellIndex x)).2 rfl i
+  simp only [PiLp.sub_apply, PoissonSummation.latticePt_apply, mem_Ioc] at h ⊢
+  constructor <;> linarith [h.1, h.2]
+
+omit [Fintype d] in
+/-- `x = cellRep (π x) + z` for the cell index `z` of `x`. -/
+theorem cellRep_toTorus_add_latticePt (x : EuclideanSpace ℝ d) :
+    cellRep (toTorus x) + PoissonSummation.latticePt (cellIndex x) = x := by
+  have h := cellRep_toTorus_of_mem (sub_latticePt_cellIndex_mem x)
+  have e : toTorus (x - PoissonSummation.latticePt (cellIndex x)) = toTorus x := by
+    rw [← toTorus_add_latticePt _ (cellIndex x), sub_add_cancel]
+  rw [e] at h
+  rw [h, sub_add_cancel]
 
 omit [Fintype d] in
 /-- The cell index of `cellRep θ + z` is `z`. -/
@@ -138,19 +164,21 @@ omit [Fintype d] in
 private def cell (z : d → ℤ) : Set (EuclideanSpace ℝ d) := {x | cellIndex x = z}
 
 omit [Fintype d] in
-/-- `x` belongs to `cell z` if and only if for every `i`, `x i` belongs to `Ioc (z i : ℝ) (z i +
-1)`. -/
 private theorem mem_cell {z : d → ℤ} {x : EuclideanSpace ℝ d} :
     x ∈ cell z ↔ ∀ i, x i ∈ Ioc (z i : ℝ) (z i + 1) :=
   (forall_mem_Ioc_iff_cellIndex_eq x z).symm
 
-/-- `cell z` is measurable. -/
 private theorem measurableSet_cell (z : d → ℤ) : MeasurableSet (cell z) := by
   have : cell z = ⋂ i, (fun x : EuclideanSpace ℝ d => x i) ⁻¹' Ioc (z i : ℝ) (z i + 1) := by
     ext x; simp [mem_cell]
   rw [this]
   exact MeasurableSet.iInter fun i =>
     measurableSet_Ioc.preimage (EuclideanSpace.proj i).continuous.measurable
+
+omit [Fintype d] in
+private theorem cell_zero :
+    cell (0 : d → ℤ) = {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1} := by
+  ext x; simp [mem_cell]
 
 /-- `cellRep` is a measurable embedding. -/
 theorem measurableEmbedding_cellRep : MeasurableEmbedding (cellRep : UnitAddTorus d → _) := by
@@ -203,8 +231,6 @@ theorem measurePreserving_cellRep_add (z : d → ℤ) :
   rw [e] at h
   exact h.comp measurePreserving_cellRep
 
-/-- `(fun θ : UnitAddTorus d => cellRep θ + PoissonSummation.latticePt z)` pushes `volume` forward
-to `volume.restrict (cell z)`. -/
 private theorem measurePreserving_cellRep_add' (z : d → ℤ) :
     MeasurePreserving (fun θ : UnitAddTorus d => cellRep θ + PoissonSummation.latticePt z) volume
       (volume.restrict (cell z)) := by
@@ -212,6 +238,27 @@ private theorem measurePreserving_cellRep_add' (z : d → ℤ) :
     ext x; exact mem_cell
   rw [e]
   exact measurePreserving_cellRep_add z
+
+/-- `∫_{𝕋ᵈ} G(cellRep θ + z) dθ = ∫_{z + (0,1]ᵈ} G`. -/
+theorem integral_comp_cellRep_add {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (z : d → ℤ) (G : EuclideanSpace ℝ d → F) :
+    ∫ θ, G (cellRep θ + PoissonSummation.latticePt z) =
+      ∫ x in {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (z i : ℝ) (z i + 1)}, G x :=
+  (measurePreserving_cellRep_add z).integral_comp (measurableEmbedding_cellRep_add z) G
+
+/-- `∫_{(0,1]ᵈ} F(π x) dx = ∫_{𝕋ᵈ} F`: the lift of a function on the torus, integrated over the
+unit cell. -/
+theorem setIntegral_cell_comp_toTorus {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : UnitAddTorus d → F) :
+    ∫ x in {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1}, f (toTorus x) = ∫ θ, f θ := by
+  rw [← measurePreserving_cellRep.integral_comp measurableEmbedding_cellRep]
+  simp
+
+/-- `∫⁻_{(0,1]ᵈ} F(π x) dx = ∫⁻_{𝕋ᵈ} F`. -/
+theorem setLIntegral_cell_comp_toTorus (f : UnitAddTorus d → ℝ≥0∞) :
+    ∫⁻ x in {x : EuclideanSpace ℝ d | ∀ i, x i ∈ Ioc (0 : ℝ) 1}, f (toTorus x) = ∫⁻ θ, f θ := by
+  rw [← measurePreserving_cellRep.lintegral_comp_emb measurableEmbedding_cellRep]
+  simp
 
 /-- The lattice cell of `z` has the measure of the torus: `|π⁻¹(A) ∩ (z + (0,1]ᵈ)| = |A|`. -/
 private theorem volume_preimage_inter_cell {A : Set (UnitAddTorus d)} (hA : MeasurableSet A)
@@ -244,7 +291,6 @@ theorem comp_toTorus_ae_eq {α : Type*} {f g : UnitAddTorus d → α} (h : f =�
 private def cellBox (R : ℝ) : Finset (d → ℤ) := by
   classical exact Fintype.piFinset fun _ => Finset.Icc (-⌈R⌉ - 1) ⌈R⌉
 
-/-- If `‖x‖ ≤ R`, then `cellIndex x` belongs to `cellBox R`. -/
 private theorem cellIndex_mem_cellBox {R : ℝ} {x : EuclideanSpace ℝ d} (hx : ‖x‖ ≤ R) :
     cellIndex x ∈ cellBox R := by
   classical

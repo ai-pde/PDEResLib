@@ -277,6 +277,70 @@ theorem exists_eLpNorm_sub_setAverage_le_of_compact (hΩ : IsPreconnected (Ω : 
   rw [show (fun x => f x - m) = f - fun _ => m from rfl, h1, Pi.sub_apply, h2, Pi.zero_apply,
     sub_zero]
 
+/-- **The mean-zero Poincaré inequality, from a compact embedding**: under the hypotheses of
+`PDEResLib.exists_eLpNorm_sub_setAverage_le_of_compact`, there is `C ≥ 0` with
+`‖f‖_{Lᵖ(Ω)} ≤ C ‖Df‖_{Lᵖ(Ω)}` for every `f ∈ W^{1,p}(Ω; F)` with `∫_Ω f = 0`. -/
+theorem exists_eLpNorm_le_of_setIntegral_eq_zero_of_compact (hΩ : IsPreconnected (Ω : Set E))
+    (hμΩ : μ Ω ≠ ∞)
+    (hcpt : ∀ f : ℕ → E → F, (∀ n, MemWkp μ Ω p 1 (f n)) → ∀ M : ℝ,
+      (∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M) →
+      (∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) →
+      ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+        Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : E → F, MemWkp μ Ω p 1 f → ∫ x in Ω, f x ∂μ = 0 →
+      eLpNorm f p (μ.restrict Ω) ≤
+        ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
+  obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_sub_setAverage_le_of_compact hΩ hμΩ hcpt
+  refine ⟨C, hC0, fun f hf h0 => (le_of_eq ?_).trans (hC f hf)⟩
+  rw [setAverage_eq, h0, smul_zero]
+  simp
+
+/-- **Poincaré inequality for functions vanishing on a set of positive measure, from a compact
+embedding**: let `Ω` be a connected open set on which bounded sequences of `W^{1,p}(Ω; F)` have
+subsequences converging in `Lᵖ(Ω)`, and `m > 0`. Then there is `C ≥ 0` with
+`‖f‖_{Lᵖ(Ω)} ≤ C ‖Df‖_{Lᵖ(Ω)}` for every `f ∈ W^{1,p}(Ω; F)` which vanishes a.e. on some set
+`Z ⊆ Ω` of measure `μ Z ≥ m`. -/
+theorem exists_eLpNorm_le_of_measure_le_of_compact (hΩ : IsPreconnected (Ω : Set E))
+    (hcpt : ∀ f : ℕ → E → F, (∀ n, MemWkp μ Ω p 1 (f n)) → ∀ M : ℝ,
+      (∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M) →
+      (∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) →
+      ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+        Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0))
+    {m : ℝ≥0∞} (hm : m ≠ 0) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : E → F, MemWkp μ Ω p 1 f → ∀ Z ⊆ (Ω : Set E), m ≤ μ Z →
+      f =ᵐ[μ.restrict Z] 0 →
+        eLpNorm f p (μ.restrict Ω) ≤
+          ENNReal.ofReal C * eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
+  set S : Set (E → F) := {f | MemWkp μ Ω p 1 f ∧ ∃ Z ⊆ (Ω : Set E), m ≤ μ Z ∧
+    f =ᵐ[μ.restrict Z] 0}
+  obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_le_of_forall_tendsto_const_of_compact hΩ hcpt (S := S)
+    (fun f hf => hf.1)
+    (fun f hf c _ => ⟨hf.1.const_smul c, hf.2.elim fun Z hZ =>
+      ⟨Z, hZ.1, hZ.2.1, hZ.2.2.mono fun x hx => by simp [hx]⟩⟩)
+    (fun f hfS c hfc _ => by
+      -- `‖c‖ m^{1/p} ≤ ‖fₙ - c‖_{Lᵖ(Zₙ)} ≤ ‖fₙ - c‖_{Lᵖ(Ω)} → 0`
+      by_contra hc
+      have hbound : ∀ n, ‖c‖ₑ * m ^ (1 / p.toReal) ≤
+          eLpNorm (f n - fun _ => c) p (μ.restrict Ω) := fun n => by
+        obtain ⟨Z, hZΩ, hmZ, hZ0⟩ := (hfS n).2
+        have hZ0' : μ.restrict Z ≠ 0 := by
+          rw [Ne, Measure.restrict_eq_zero]
+          exact (lt_of_lt_of_le (pos_iff_ne_zero.2 hm) hmZ).ne'
+        calc ‖c‖ₑ * m ^ (1 / p.toReal) ≤ ‖-c‖ₑ * μ Z ^ (1 / p.toReal) := by
+              rw [enorm_neg]; gcongr
+          _ = eLpNorm (fun _ : E => -c) p (μ.restrict Z) := by
+              rw [eLpNorm_const _ hp0 hZ0', Measure.restrict_apply_univ]
+          _ = eLpNorm (f n - fun _ => c) p (μ.restrict Z) := by
+              refine eLpNorm_congr_ae (hZ0.mono fun x hx => ?_)
+              simp [hx]
+          _ ≤ _ := eLpNorm_mono_measure _ (Measure.restrict_mono hZΩ le_rfl)
+      have hpos : 0 < ‖c‖ₑ * m ^ (1 / p.toReal) :=
+        ENNReal.mul_pos (enorm_ne_zero.2 hc)
+          (ENNReal.rpow_pos_of_nonneg (pos_iff_ne_zero.2 hm) (by positivity)).ne'
+      exact absurd (ge_of_tendsto' hfc hbound) (not_le.2 hpos))
+  exact ⟨C, hC0, fun f hf Z hZΩ hmZ hZ0 => hC f ⟨hf, Z, hZΩ, hmZ, hZ0⟩⟩
+
 /-! ### The bundled form -/
 
 section Bundled

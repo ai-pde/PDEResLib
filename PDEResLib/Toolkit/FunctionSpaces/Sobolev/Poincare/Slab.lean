@@ -100,6 +100,20 @@ theorem enorm_le_setLIntegral_enorm_fderiv {φ : E → F} (hφ : ContDiff ℝ 1 
   refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono_set ?_)
   exact Ioc_subset_Icc_self.trans (Icc_subset_Icc (by rw [hs₀_def]; linarith [hxab.2]) le_rfl)
 
+/-- **Sup bound in a slab**: if `φ` is `C¹` with support in `{a ≤ ℓ x ≤ b}`, `ℓ v = 1` and
+`‖∂_v φ‖ ≤ M` everywhere, then `‖φ x‖ ≤ (b - a) M`. -/
+theorem norm_le_of_support_subset_slab {φ : E → F} (hφ : ContDiff ℝ 1 φ) (ℓ : E →L[ℝ] ℝ)
+    {v : E} (hv : ℓ v = 1) {a b : ℝ} (hab : a ≤ b) (hsupp : support φ ⊆ ℓ ⁻¹' Icc a b) {M : ℝ}
+    (hM : ∀ y, ‖fderiv ℝ φ y v‖ ≤ M) (x : E) : ‖φ x‖ ≤ (b - a) * M := by
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
+  have h := (enorm_le_setLIntegral_enorm_fderiv hφ ℓ hv hsupp x).trans
+    (lintegral_mono (μ := volume.restrict (Icc (a - b) 0)) (g := fun _ => ENNReal.ofReal M)
+      fun s => by rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal (hM _))
+  rw [setLIntegral_const, Real.volume_Icc, ← ofReal_norm,
+    ← ENNReal.ofReal_mul hM0] at h
+  rw [ENNReal.ofReal_le_ofReal_iff (mul_nonneg hM0 (by linarith))] at h
+  linarith
+
 end Pointwise
 
 /-! ### Slabs around bounded sets -/
@@ -281,6 +295,43 @@ theorem eLpNorm_testFunction_le_of_subset_slab {Ω : Opens E} (φ : 𝓓(Ω, F))
   rw [eLpNorm_restrict_eq_of_support_subset hsupp, eLpNorm_restrict_eq_of_support_subset hsupp']
   exact eLpNorm_le_of_support_subset_slab (φ.contDiff.of_le (by simp)) ℓ hv (hsupp.trans hΩ) hp
 
+/-- **Poincaré inequality for test functions in a symmetric slab**: if `Ω ⊆ {|ℓ x| ≤ R}` and
+`ℓ v = 1`, then `‖φ‖_{Lᵖ(Ω)} ≤ 2R ‖∂_v φ‖_{Lᵖ(Ω)}` for every `φ ∈ 𝓓(Ω, F)` and `1 ≤ p ≤ ∞`. -/
+theorem eLpNorm_testFunction_le_of_subset_abs_le {Ω : Opens E} (φ : 𝓓(Ω, F)) (ℓ : E →L[ℝ] ℝ)
+    {v : E} (hv : ℓ v = 1) {R : ℝ} (hΩ : (Ω : Set E) ⊆ {x | |ℓ x| ≤ R}) {p : ℝ≥0∞}
+    (hp : 1 ≤ p) :
+    eLpNorm φ p (μ.restrict Ω) ≤
+      ENNReal.ofReal (2 * R) * eLpNorm (fun x => fderiv ℝ φ x v) p (μ.restrict Ω) := by
+  have h := eLpNorm_testFunction_le_of_subset_slab (μ := μ) φ ℓ hv (a := -R) (b := R)
+    (fun x hx => abs_le.1 (hΩ hx)) hp
+  rwa [sub_neg_eq_add, ← two_mul] at h
+
+/-- **Poincaré inequality for test functions in a ball**: if `Ω ⊆ closedBall c r` and `E` is
+nontrivial, then `‖φ‖_{Lᵖ(Ω)} ≤ 2r ‖Dφ‖_{Lᵖ(Ω)}` (operator norm) for every `φ ∈ 𝓓(Ω, F)` and
+`1 ≤ p ≤ ∞`. -/
+theorem eLpNorm_testFunction_le_of_subset_closedBall [Nontrivial E] {Ω : Opens E}
+    (φ : 𝓓(Ω, F)) {c : E} {r : ℝ} (hΩ : (Ω : Set E) ⊆ Metric.closedBall c r) {p : ℝ≥0∞}
+    (hp : 1 ≤ p) :
+    eLpNorm φ p (μ.restrict Ω) ≤
+      ENNReal.ofReal (2 * r) * eLpNorm (fderiv ℝ φ) p (μ.restrict Ω) := by
+  obtain ⟨v, hv⟩ := exists_ne (0 : E)
+  obtain ⟨ℓ, hℓv, hΩℓ⟩ := exists_subset_slab_of_subset_closedBall hv hΩ
+  have hv' : 0 < ‖v‖ := norm_pos_iff.2 hv
+  refine (eLpNorm_testFunction_le_of_subset_slab φ ℓ hℓv hΩℓ hp).trans ?_
+  have hD : eLpNorm (fun x => fderiv ℝ φ x v) p (μ.restrict Ω) ≤
+      ENNReal.ofReal ‖v‖ * eLpNorm (fderiv ℝ φ) p (μ.restrict Ω) := by
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Filter.Eventually.of_forall fun x => ?_) p
+    rw [mul_comm]
+    exact (fderiv ℝ φ x).le_opNorm v
+  calc ENNReal.ofReal (ℓ c + r / ‖v‖ - (ℓ c - r / ‖v‖)) *
+        eLpNorm (fun x => fderiv ℝ φ x v) p (μ.restrict Ω)
+      ≤ ENNReal.ofReal (2 * r / ‖v‖) * (ENNReal.ofReal ‖v‖ *
+          eLpNorm (fderiv ℝ φ) p (μ.restrict Ω)) := by
+        rw [show ℓ c + r / ‖v‖ - (ℓ c - r / ‖v‖) = 2 * r / ‖v‖ by ring]
+        gcongr
+    _ = ENNReal.ofReal (2 * r) * eLpNorm (fderiv ℝ φ) p (μ.restrict Ω) := by
+        rw [← mul_assoc, ← ENNReal.ofReal_mul' hv'.le, div_mul_cancel₀ _ hv'.ne']
+
 end Lp
 
 /-! ### The one-dimensional case -/
@@ -288,6 +339,13 @@ end Lp
 section OneDim
 
 variable [CompleteSpace F]
+
+/-- **One-dimensional Poincaré (Friedrichs) inequality**: a `C¹` function `g : ℝ → F` supported in
+`[a, b]` satisfies `‖g‖_{Lᵖ} ≤ (b - a) ‖g'‖_{Lᵖ}` for every `1 ≤ p ≤ ∞`. -/
+theorem eLpNorm_le_of_support_subset_Icc {g : ℝ → F} (hg : ContDiff ℝ 1 g) {a b : ℝ}
+    (hsupp : support g ⊆ Icc a b) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    eLpNorm g p volume ≤ ENNReal.ofReal (b - a) * eLpNorm (deriv g) p volume :=
+  eLpNorm_le_of_support_subset_slab hg (ContinuousLinearMap.id ℝ ℝ) (v := 1) rfl hsupp hp
 
 /-- **One-dimensional Poincaré (Friedrichs) inequality, Bochner form**: if `g : ℝ → F` has the
 continuous derivative `g'` and is supported in `[a, b]`, then

@@ -77,8 +77,6 @@ def testFunctionComp (φ : 𝓓^{n}(Ω', F)) (T : E ≃ₜ E') (hT : ContDiff �
     rw [tsupport_comp_eq_preimage]
     exact (preimage_mono φ.tsupport_subset).trans hΩ⟩
 
-/-- If `T` is of differentiability order `n` and `T ⁻¹' Ω' ⊆ Ω`, then `testFunctionComp φ T hT hΩ
-x` equals `φ (T x)`. -/
 @[simp]
 theorem testFunctionComp_apply (φ : 𝓓^{n}(Ω', F)) (T : E ≃ₜ E') (hT : ContDiff ℝ n T)
     (hΩ : T ⁻¹' Ω' ⊆ Ω) (x : E) : testFunctionComp φ T hT hΩ x = φ (T x) :=
@@ -91,26 +89,61 @@ theorem testFunctionComp_symm_comp (φ : 𝓓^{n}(Ω', F)) (T : E ≃ₜ E') (hT
     testFunctionComp (testFunctionComp φ T hT hΩ) T.symm hT' hΩ' = φ :=
   TestFunction.ext fun y => by simp
 
+/-- **Chain rule** for the pullback of a test function by a homeomorphism with derivative `A`. -/
+theorem fderiv_testFunctionComp_apply (φ : 𝓓^{n}(Ω', F)) (hn : n ≠ 0) (T : E ≃ₜ E')
+    (hT : ContDiff ℝ n T) (hΩ : T ⁻¹' Ω' ⊆ Ω) {A : E →L[ℝ] E'} {x : E}
+    (hA : HasFDerivAt T A x) (w : E) :
+    fderiv ℝ (testFunctionComp φ T hT hΩ) x w = fderiv ℝ φ (T x) (A w) := by
+  have hφ : DifferentiableAt ℝ φ (T x) :=
+    (φ.contDiff.differentiable (by exact_mod_cast hn)).differentiableAt
+  change fderiv ℝ (φ ∘ T) x w = _
+  rw [fderiv_comp x hφ hA.differentiableAt, hA.fderiv]
+  rfl
+
+/-- **Chain rule** for the pullback of a test function by a continuous linear equivalence `L`:
+`∂_w (φ ∘ L) = (∂_{L w} φ) ∘ L`. -/
+theorem fderiv_testFunctionComp_continuousLinearEquiv (φ : 𝓓^{n}(Ω', F)) (hn : n ≠ 0)
+    (L : E ≃L[ℝ] E') (hΩ : L ⁻¹' Ω' ⊆ Ω) (x w : E) :
+    fderiv ℝ (testFunctionComp φ L.toHomeomorph L.contDiff hΩ) x w = fderiv ℝ φ (L x) (L w) :=
+  fderiv_testFunctionComp_apply φ hn L.toHomeomorph L.contDiff hΩ (A := (L : E →L[ℝ] E'))
+    L.hasFDerivAt w
+
 end TestFunction
 
 /-! ### Auxiliary maps and preimages -/
 
 section Aux
 
-/-- The Fréchet derivative of `Homeomorph.addRight a` at `x` is `ContinuousLinearMap.id ℝ E`. -/
+private theorem comap_symm_comap (L : E ≃L[ℝ] E') (Ω' : Opens E') :
+    Opens.comap ⟨L.symm, L.symm.continuous⟩ (Opens.comap ⟨L, L.continuous⟩ Ω') = Ω' := by
+  ext y
+  simp
+
 private theorem hasFDerivAt_addRight (a x : E) :
     HasFDerivAt (Homeomorph.addRight a) (ContinuousLinearMap.id ℝ E) x :=
   (hasFDerivAt_id x).add_const a
 
-/-- `(Homeomorph.addRight a).symm` is smooth. -/
 private theorem contDiff_addRight_symm (a : E) : ContDiff ℝ ∞ (Homeomorph.addRight a).symm :=
   contDiff_id.add contDiff_const
+
+omit [NormedSpace ℝ E] in
+private theorem comap_addRight_neg_comap (a : E) (Ω : Opens E) :
+    Opens.comap ⟨(· + -a), continuous_add_const (-a)⟩
+      (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) = Ω := by
+  ext x
+  simp
 
 /-- The dilation `x ↦ t • x` by `t ≠ 0`, as a continuous linear equivalence. -/
 private def dilation {t : ℝ} (ht : t ≠ 0) : E ≃L[ℝ] E :=
   { LinearEquiv.smulOfNeZero ℝ E t ht with
     continuous_toFun := continuous_const_smul t
     continuous_invFun := continuous_const_smul t⁻¹ }
+
+private theorem comap_smul_inv_comap {t : ℝ} (ht : t ≠ 0) (Ω : Opens E) :
+    Opens.comap ⟨(t⁻¹ • ·), continuous_const_smul t⁻¹⟩
+      (Opens.comap ⟨(t • ·), continuous_const_smul t⟩ Ω) = Ω := by
+  ext x
+  simp [smul_inv_smul₀ ht]
 
 end Aux
 
@@ -253,6 +286,27 @@ theorem exists_map_continuousLinearEquiv_eq_smul (μ : Measure E) (μ' : Measure
   ⟨_, Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure (μ.map L) μ',
     Measure.isAddLeftInvariant_eq_smul (μ.map L) μ'⟩
 
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] in
+/-- **Linear change of variables** in a set integral: if `L` pushes `μ` forward to `c • μ'`, then
+`∫_{L⁻¹ s} h ∘ L dμ = c ∫_s h dμ'`. -/
+theorem setIntegral_comp_continuousLinearEquiv_of_map_eq (L : E ≃L[ℝ] E') {c : ℝ≥0}
+    (hμ : μ.map L = c • μ') (h : E' → F) (s : Set E') :
+    ∫ x in L ⁻¹' s, h (L x) ∂μ = c • ∫ y in s, h y ∂μ' := by
+  have := setIntegral_map_equiv (μ := μ) (e := L.toHomeomorph.toMeasurableEquiv) (f := h)
+    (s := s)
+  simp only [Homeomorph.toMeasurableEquiv_coe, ContinuousLinearEquiv.coe_toHomeomorph] at this
+  rw [← this, hμ, Measure.restrict_smul, integral_smul_nnreal_measure]
+
+omit [FiniteDimensional ℝ E] in
+/-- **Linear change of variables** for additive Haar measures: there is `c > 0` with
+`∫_{L⁻¹ s} h ∘ L dμ = c ∫_s h dμ'` for all `h` and `s`. -/
+theorem exists_setIntegral_comp_continuousLinearEquiv (μ : Measure E) (μ' : Measure E')
+    [μ.IsAddHaarMeasure] [μ'.IsAddHaarMeasure] (L : E ≃L[ℝ] E') :
+    ∃ c : ℝ≥0, 0 < c ∧ ∀ (h : E' → F) (s : Set E'),
+      ∫ x in L ⁻¹' s, h (L x) ∂μ = c • ∫ y in s, h y ∂μ' := by
+  obtain ⟨c, hc, hμ⟩ := exists_map_continuousLinearEquiv_eq_smul μ μ' L
+  exact ⟨c, hc, setIntegral_comp_continuousLinearEquiv_of_map_eq L hμ⟩
+
 /-! ### Weak derivatives under continuous linear equivalences -/
 
 section ContinuousLinearEquiv
@@ -260,11 +314,40 @@ section ContinuousLinearEquiv
 variable [μ.IsAddHaarMeasure] [μ'.IsAddHaarMeasure] (L : E ≃L[ℝ] E')
 
 omit [FiniteDimensional ℝ E] in
-/-- There exists `c : ℝ≥0` such that `μ.map L.toHomeomorph` equals `c • μ'`. -/
 private theorem exists_map_toHomeomorph_eq_smul :
     ∃ c : ℝ≥0, μ.map L.toHomeomorph = c • μ' := by
   obtain ⟨c, -, hc⟩ := exists_map_continuousLinearEquiv_eq_smul μ μ' L
   exact ⟨c, hc⟩
+
+omit [NormedSpace ℝ F] in
+/-- Local integrability is preserved by linear changes of variables. -/
+theorem locallyIntegrableOn_comp_continuousLinearEquiv {h : E' → F} {s : Set E'}
+    (hs : IsOpen s) (hh : LocallyIntegrableOn h s μ') :
+    LocallyIntegrableOn (h ∘ L) (L ⁻¹' s) μ := by
+  obtain ⟨c, hc⟩ := exists_map_toHomeomorph_eq_smul (μ := μ) (μ' := μ') L
+  exact locallyIntegrableOn_comp_homeomorph_of_map_eq L.toHomeomorph hc hs hh
+
+omit [NormedSpace ℝ F] in
+/-- Local integrability is invariant under linear changes of variables. -/
+theorem locallyIntegrableOn_comp_continuousLinearEquiv_iff {h : E' → F} {s : Set E'}
+    (hs : IsOpen s) : LocallyIntegrableOn (h ∘ L) (L ⁻¹' s) μ ↔ LocallyIntegrableOn h s μ' := by
+  refine ⟨fun hh => ?_, fun hh => locallyIntegrableOn_comp_continuousLinearEquiv L hs hh⟩
+  have := locallyIntegrableOn_comp_continuousLinearEquiv (μ := μ') (μ' := μ) L.symm
+    (hs.preimage L.continuous) hh
+  rwa [Function.comp_assoc, L.self_comp_symm, Function.comp_id, ← preimage_comp,
+    L.self_comp_symm, preimage_id] at this
+
+omit [NormedSpace ℝ F] in
+/-- `Lᵖ` membership is invariant under linear changes of variables. -/
+theorem memLp_comp_continuousLinearEquiv_iff {h : E' → F} {p : ℝ≥0∞} {s : Set E'} :
+    MemLp (h ∘ L) p (μ.restrict (L ⁻¹' s)) ↔ MemLp h p (μ'.restrict s) := by
+  refine ⟨fun hh => ?_, fun hh => ?_⟩
+  · obtain ⟨c, hc⟩ := exists_map_toHomeomorph_eq_smul (μ := μ') (μ' := μ) L.symm
+    have := memLp_comp_homeomorph_of_map_eq L.symm.toHomeomorph hc hh
+    rwa [ContinuousLinearEquiv.coe_toHomeomorph, Function.comp_assoc, L.self_comp_symm,
+      Function.comp_id, ← preimage_comp, L.self_comp_symm, preimage_id] at this
+  · obtain ⟨c, hc⟩ := exists_map_toHomeomorph_eq_smul (μ := μ) (μ' := μ') L
+    exact memLp_comp_homeomorph_of_map_eq L.toHomeomorph hc hh
 
 variable [CompleteSpace F] {Ω' : Opens E'} {f g : E' → F} {w : E}
 
@@ -275,6 +358,16 @@ theorem HasWeakLineDeriv.comp_continuousLinearEquiv (h : HasWeakLineDeriv μ' Ω
   obtain ⟨c, hc⟩ := exists_map_toHomeomorph_eq_smul (μ := μ) (μ' := μ') L
   exact h.comp_homeomorph_of_map_eq L.toHomeomorph hc (fun _ => L.hasFDerivAt) L.symm.contDiff
 
+/-- Weak derivatives under a linear change of variables, as an equivalence. -/
+theorem hasWeakLineDeriv_comp_continuousLinearEquiv_iff :
+    HasWeakLineDeriv μ (Opens.comap ⟨L, L.continuous⟩ Ω') (f ∘ L) w (g ∘ L) ↔
+      HasWeakLineDeriv μ' Ω' f (L w) g := by
+  refine ⟨fun h => ?_, fun h => h.comp_continuousLinearEquiv L⟩
+  rw [← L.symm_apply_apply w] at h
+  have := h.comp_continuousLinearEquiv (μ := μ') (μ' := μ) L.symm
+  rwa [comap_symm_comap, Function.comp_assoc, L.self_comp_symm, Function.comp_id,
+    Function.comp_assoc, L.self_comp_symm, Function.comp_id] at this
+
 /-- **Weak differentials under a linear change of variables**: `D (f ∘ L) x = (Df (L x)).comp L`.
 -/
 theorem HasWeakFDeriv.comp_continuousLinearEquiv {Df : E' → E' →L[ℝ] F}
@@ -284,6 +377,17 @@ theorem HasWeakFDeriv.comp_continuousLinearEquiv {Df : E' → E' →L[ℝ] F}
   obtain ⟨c, hc⟩ := exists_map_toHomeomorph_eq_smul (μ := μ) (μ' := μ') L
   exact h.comp_homeomorph_of_map_eq L.toHomeomorph hc (fun _ => L.hasFDerivAt) L.symm.contDiff
 
+/-- Weak differentials under a linear change of variables, as an equivalence. -/
+theorem hasWeakFDeriv_comp_continuousLinearEquiv_iff {Df : E' → E' →L[ℝ] F} :
+    HasWeakFDeriv μ (Opens.comap ⟨L, L.continuous⟩ Ω') (f ∘ L)
+        (fun x => (Df (L x)).comp (L : E →L[ℝ] E')) ↔ HasWeakFDeriv μ' Ω' f Df := by
+  refine ⟨fun h => ?_, fun h => h.comp_continuousLinearEquiv L⟩
+  have := h.comp_continuousLinearEquiv (μ := μ') (μ' := μ) L.symm
+  rw [comap_symm_comap, Function.comp_assoc, L.self_comp_symm, Function.comp_id] at this
+  convert this using 2 with y
+  ext v
+  simp
+
 /-- **Sobolev functions under a linear change of variables**: if `f ∈ W^{k,p}(Ω')`, then
 `f ∘ L ∈ W^{k,p}(L⁻¹(Ω'))`, with `j`-th derivative
 `x ↦ (D^j f (L x)).compContinuousLinearMap (fun _ => L)`. -/
@@ -291,6 +395,13 @@ theorem MemWkp.comp_continuousLinearEquiv {p : ℝ≥0∞} {k : ℕ} (h : MemWkp
     MemWkp μ (Opens.comap ⟨L, L.continuous⟩ Ω') p k (f ∘ L) := by
   obtain ⟨c, hc⟩ := exists_map_toHomeomorph_eq_smul (μ := μ) (μ' := μ') L
   exact h.comp_homeomorph_of_map_eq L.toHomeomorph hc (fun _ => L.hasFDerivAt) L.symm.contDiff
+
+/-- Sobolev functions under a linear change of variables, as an equivalence. -/
+theorem memWkp_comp_continuousLinearEquiv_iff {p : ℝ≥0∞} {k : ℕ} :
+    MemWkp μ (Opens.comap ⟨L, L.continuous⟩ Ω') p k (f ∘ L) ↔ MemWkp μ' Ω' p k f := by
+  refine ⟨fun h => ?_, fun h => h.comp_continuousLinearEquiv L⟩
+  have := h.comp_continuousLinearEquiv (μ := μ') (μ' := μ) L.symm
+  rwa [comap_symm_comap, Function.comp_assoc, L.self_comp_symm, Function.comp_id] at this
 
 end ContinuousLinearEquiv
 
@@ -301,7 +412,6 @@ section Translation
 variable [μ.IsAddRightInvariant] (a : E)
 
 omit [NormedSpace ℝ E] [BorelSpace E] [FiniteDimensional ℝ E] in
-/-- `μ.map (Homeomorph.addRight a)` equals `(1 : ℝ≥0) • μ`. -/
 private theorem map_addRight_eq : μ.map (Homeomorph.addRight a) = (1 : ℝ≥0) • μ := by
   rw [one_smul]
   exact map_add_right_eq_self μ a
@@ -322,6 +432,13 @@ theorem HasWeakLineDeriv.comp_add_right (h : HasWeakLineDeriv μ Ω f v g) :
   h.comp_homeomorph_of_map_eq (Homeomorph.addRight a) (map_addRight_eq a)
     (hasFDerivAt_addRight a) (contDiff_addRight_symm a)
 
+/-- Weak derivatives under translations, as an equivalence. -/
+theorem hasWeakLineDeriv_comp_add_right_iff :
+    HasWeakLineDeriv μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) (fun x => f (x + a))
+      v (fun x => g (x + a)) ↔ HasWeakLineDeriv μ Ω f v g := by
+  refine ⟨fun h => ?_, fun h => h.comp_add_right a⟩
+  simpa [comap_addRight_neg_comap] using h.comp_add_right (-a)
+
 /-- **Weak differentials under translations**: `D (f (· + a)) = (Df) (· + a)`. -/
 theorem HasWeakFDeriv.comp_add_right {Df : E → E →L[ℝ] F} (h : HasWeakFDeriv μ Ω f Df) :
     HasWeakFDeriv μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) (fun x => f (x + a))
@@ -329,12 +446,26 @@ theorem HasWeakFDeriv.comp_add_right {Df : E → E →L[ℝ] F} (h : HasWeakFDer
   simpa [Function.comp_def] using h.comp_homeomorph_of_map_eq (Homeomorph.addRight a)
     (map_addRight_eq a) (hasFDerivAt_addRight a) (contDiff_addRight_symm a)
 
+/-- Weak differentials under translations, as an equivalence. -/
+theorem hasWeakFDeriv_comp_add_right_iff {Df : E → E →L[ℝ] F} :
+    HasWeakFDeriv μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) (fun x => f (x + a))
+      (fun x => Df (x + a)) ↔ HasWeakFDeriv μ Ω f Df := by
+  refine ⟨fun h => ?_, fun h => h.comp_add_right a⟩
+  simpa [comap_addRight_neg_comap] using h.comp_add_right (-a)
+
 /-- **Sobolev functions under translations**: if `f ∈ W^{k,p}(Ω)`, then
 `f (· + a) ∈ W^{k,p}(Ω - a)`. -/
 theorem MemWkp.comp_add_right {p : ℝ≥0∞} {k : ℕ} (h : MemWkp μ Ω p k f) :
     MemWkp μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) p k (fun x => f (x + a)) :=
   h.comp_homeomorph_of_map_eq (Homeomorph.addRight a) (map_addRight_eq a)
     (hasFDerivAt_addRight a) (contDiff_addRight_symm a)
+
+/-- Sobolev functions under translations, as an equivalence. -/
+theorem memWkp_comp_add_right_iff {p : ℝ≥0∞} {k : ℕ} :
+    MemWkp μ (Opens.comap ⟨(· + a), continuous_add_const a⟩ Ω) p k (fun x => f (x + a)) ↔
+      MemWkp μ Ω p k f := by
+  refine ⟨fun h => ?_, fun h => h.comp_add_right a⟩
+  simpa [comap_addRight_neg_comap] using h.comp_add_right (-a)
 
 end Translation
 
@@ -346,6 +477,13 @@ variable [μ.IsAddHaarMeasure] {t : ℝ} (ht : t ≠ 0)
 include ht
 
 variable [CompleteSpace F] {Ω : Opens E} {f g : E → F} {v : E}
+
+/-- **Weak derivatives under dilations**: if `g` is a weak derivative of `f` along `v` on `Ω`, then
+`t • g (t • ·)` is a weak derivative of `f (t • ·)` along `v` on `t⁻¹ • Ω`. -/
+theorem HasWeakLineDeriv.comp_smul (h : HasWeakLineDeriv μ Ω f v g) :
+    HasWeakLineDeriv μ (Opens.comap ⟨(t • ·), continuous_const_smul t⟩ Ω) (fun x => f (t • x)) v
+      (fun x => t • g (t • x)) :=
+  (h.smul_direction t).comp_continuousLinearEquiv (μ := μ) (μ' := μ) (dilation ht)
 
 /-- **Weak differentials under dilations**: `D (f (t • ·)) = t • (Df) (t • ·)`. -/
 theorem HasWeakFDeriv.comp_smul {Df : E → E →L[ℝ] F} (h : HasWeakFDeriv μ Ω f Df) :
@@ -364,6 +502,13 @@ theorem HasWeakFDeriv.comp_smul {Df : E → E →L[ℝ] F} (h : HasWeakFDeriv μ
 theorem MemWkp.comp_smul {p : ℝ≥0∞} {k : ℕ} (h : MemWkp μ Ω p k f) :
     MemWkp μ (Opens.comap ⟨(t • ·), continuous_const_smul t⟩ Ω) p k (fun x => f (t • x)) :=
   h.comp_continuousLinearEquiv (μ := μ) (μ' := μ) (dilation ht)
+
+/-- Sobolev functions under dilations, as an equivalence. -/
+theorem memWkp_comp_smul_iff {p : ℝ≥0∞} {k : ℕ} :
+    MemWkp μ (Opens.comap ⟨(t • ·), continuous_const_smul t⟩ Ω) p k (fun x => f (t • x)) ↔
+      MemWkp μ Ω p k f := by
+  refine ⟨fun h => ?_, fun h => h.comp_smul ht⟩
+  simpa [comap_smul_inv_comap ht, smul_inv_smul₀ ht] using h.comp_smul (inv_ne_zero ht)
 
 end Dilation
 
@@ -467,7 +612,38 @@ section LinearIsometryEquiv
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
   [MeasurableSpace H] [BorelSpace H] (ν : Measure H) [ν.IsAddHaarMeasure] (L : H ≃ₗᵢ[ℝ] H)
 
+/-- A linear isometry of a finite-dimensional inner product space preserves every additive Haar
+measure. -/
+theorem map_linearIsometryEquiv_eq_self : ν.map L = ν := by
+  conv_lhs => rw [Measure.isAddLeftInvariant_eq_smul ν volume]
+  rw [Measure.map_smul, L.measurePreserving.map_eq, ← Measure.isAddLeftInvariant_eq_smul]
+
+omit [NormedSpace ℝ F] in
+/-- Linear isometries preserve `Lᵖ` seminorms on corresponding sets. -/
+theorem eLpNorm_comp_linearIsometryEquiv (h : H → F) (p : ℝ≥0∞) (s : Set H) :
+    eLpNorm (h ∘ L) p (ν.restrict (L ⁻¹' s)) = eLpNorm h p (ν.restrict s) :=
+  eLpNorm_comp_homeomorph_of_map_eq L.toHomeomorph (map_linearIsometryEquiv_eq_self ν L) h p s
+
 variable {ν} [CompleteSpace F] {Ω : Opens H} {f g : H → F} {w : H}
+
+/-- **Weak derivatives under linear isometries**: if `g` is a weak derivative of `f` along `L w`
+on `Ω`, then `g ∘ L` is a weak derivative of `f ∘ L` along `w` on `L⁻¹(Ω)`. -/
+theorem HasWeakLineDeriv.comp_linearIsometryEquiv (h : HasWeakLineDeriv ν Ω f (L w) g) :
+    HasWeakLineDeriv ν (Opens.comap ⟨L, L.continuous⟩ Ω) (f ∘ L) w (g ∘ L) :=
+  h.comp_continuousLinearEquiv (μ := ν) (μ' := ν) L.toContinuousLinearEquiv
+
+/-- **Weak differentials under linear isometries**: `D (f ∘ L) x = (Df (L x)).comp L`. -/
+theorem HasWeakFDeriv.comp_linearIsometryEquiv {Df : H → H →L[ℝ] F}
+    (h : HasWeakFDeriv ν Ω f Df) :
+    HasWeakFDeriv ν (Opens.comap ⟨L, L.continuous⟩ Ω) (f ∘ L)
+      (fun x => (Df (L x)).comp (L.toContinuousLinearEquiv : H →L[ℝ] H)) :=
+  h.comp_continuousLinearEquiv (μ := ν) (μ' := ν) L.toContinuousLinearEquiv
+
+/-- **Sobolev functions under linear isometries**: `f ∘ L ∈ W^{k,p}(L⁻¹(Ω))` iff
+`f ∈ W^{k,p}(Ω)`. -/
+theorem memWkp_comp_linearIsometryEquiv_iff {p : ℝ≥0∞} {k : ℕ} :
+    MemWkp ν (Opens.comap ⟨L, L.continuous⟩ Ω) p k (f ∘ L) ↔ MemWkp ν Ω p k f :=
+  memWkp_comp_continuousLinearEquiv_iff (μ := ν) (μ' := ν) L.toContinuousLinearEquiv
 
 end LinearIsometryEquiv
 

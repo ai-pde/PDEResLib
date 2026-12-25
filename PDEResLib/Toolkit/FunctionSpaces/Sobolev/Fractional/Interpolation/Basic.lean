@@ -65,7 +65,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} [SFinite μ] {Ω : Set E} {p : ℝ≥0∞} {σ ε : ℝ} {g : E → G}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 omit [MeasurableSpace E] [OpensMeasurableSpace E] [SecondCountableTopology E]
@@ -193,6 +192,21 @@ theorem fracDiffENorm_rpow_le_interp (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσ : 0 �
         · exact zero_le
     _ = _ := by rw [setLIntegral_const, mul_comm]
 
+/-- On a set of finite measure, `[g]_{W^{ε,p}(Ω)} < ∞` and `g ∈ Lᵖ(Ω)` give
+`[g]_{W^{σ,p}(Ω)} < ∞` for `0 ≤ σ ≤ ε` (`1 ≤ p < ∞`). -/
+theorem fracDiffENorm_lt_top_of_le (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hΩ : μ Ω ≠ ⊤) (hσ : 0 ≤ σ)
+    (hσε : σ ≤ ε) (hg : AEStronglyMeasurable g (μ.restrict Ω))
+    (hε : fracDiffENorm μ Ω p ε g ≠ ⊤) (hgp : eLpNorm g p (μ.restrict Ω) ≠ ⊤) :
+    fracDiffENorm μ Ω p σ g < ⊤ := by
+  have hq0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
+  rw [← ENNReal.rpow_lt_top_iff_of_pos hq0]
+  refine (fracDiffENorm_rpow_le_interp hp1 hp hσ hσε one_pos hg).trans_lt ?_
+  refine ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+    (ENNReal.rpow_lt_top_of_nonneg hq0.le hε), ENNReal.mul_lt_top (ENNReal.mul_lt_top
+    (ENNReal.rpow_lt_top_of_nonneg hq0.le ENNReal.ofNat_ne_top)
+    (ENNReal.mul_lt_top hΩ.lt_top ENNReal.ofReal_lt_top))
+    (ENNReal.rpow_lt_top_of_nonneg hq0.le hgp)⟩
+
 /-- **Interpolation of convergence along a filter** on a set of finite measure: if eventually
 `[f i]_{W^{ε,p}(Ω)} ≤ S < ∞` and `‖f i‖_{Lᵖ(Ω)} → 0`, then `[f i]_{W^{σ,p}(Ω)} → 0` for
 `0 ≤ σ < ε` (`1 ≤ p < ∞`). The filter version of `tendsto_fracDiffENorm_of_tendsto_eLpNorm`.
@@ -262,8 +276,43 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} {Ω : Set E} {p : ℝ≥0∞} {σ ε : ℝ} {g : E → G}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
+
+/-- **Lowering the order on a set of diameter at most `R`**: if `‖x - y‖ ≤ R` for all
+`x, y ∈ Ω`, then `[g]_{W^{σ,p}(Ω)} ≤ R^{ε-σ} [g]_{W^{ε,p}(Ω)}` for `σ ≤ ε`, every `g` and every
+exponent `p`, including the a.e. Hölder seminorms (`p = ∞`). `Ω` need not be measurable. -/
+theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace E]
+    (hσε : σ ≤ ε) {R : ℝ} (hR : ∀ x ∈ Ω, ∀ y ∈ Ω, ‖x - y‖ ≤ R) (g : E → G) :
+    fracDiffENorm μ Ω p σ g ≤ ENNReal.ofReal (R ^ (ε - σ)) * fracDiffENorm μ Ω p ε g := by
+  have h1 : ∀ᵐ x ∂μ.restrict Ω, x ∈ closure Ω :=
+    ae_restrict_of_ae_restrict_of_subset subset_closure
+      (ae_restrict_mem isClosed_closure.measurableSet)
+  have hc : closure Ω ×ˢ closure Ω ⊆ {z : E × E | ‖z.1 - z.2‖ ≤ R} := by
+    rw [← closure_prod_eq]
+    exact closure_minimal (fun z hz => hR _ hz.1 _ hz.2)
+      (isClosed_le (continuous_fst.sub continuous_snd).norm continuous_const)
+  have hae : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), ‖z.1 - z.2‖ ≤ R := by
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae h1,
+      Measure.quasiMeasurePreserving_snd.ae h1] with z h₁ h₂
+    exact hc ⟨h₁, h₂⟩
+  refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (c := (R ^ (ε - σ)).toNNReal)
+    (hae.mono fun z hz => ?_) p).trans_eq (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
+  rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, Real.coe_toNNReal',
+    norm_fracDiffQuot, norm_fracDiffQuot]
+  set c := n * p⁻¹.toReal
+  rcases eq_or_ne z.1 z.2 with h | h
+  · rw [h, sub_self, norm_zero, zero_div, zero_div, mul_zero]
+  have hr : 0 < ‖z.1 - z.2‖ := norm_pos_iff.2 (sub_ne_zero.2 h)
+  have hs : ‖z.1 - z.2‖ ^ (ε + c) = ‖z.1 - z.2‖ ^ (σ + c) * ‖z.1 - z.2‖ ^ (ε - σ) := by
+    rw [← Real.rpow_add hr]
+    ring_nf
+  have hεσ : 0 < ‖z.1 - z.2‖ ^ (ε - σ) := Real.rpow_pos_of_pos hr _
+  set X := ‖g z.1 - g z.2‖ / ‖z.1 - z.2‖ ^ (σ + c)
+  calc X = ‖z.1 - z.2‖ ^ (ε - σ) * (X / ‖z.1 - z.2‖ ^ (ε - σ)) := by field_simp
+    _ ≤ max (R ^ (ε - σ)) 0 * (‖g z.1 - g z.2‖ / ‖z.1 - z.2‖ ^ (ε + c)) := by
+        rw [hs, ← div_div]
+        gcongr
+        exact (Real.rpow_le_rpow hr.le hz (sub_nonneg.2 hσε)).trans (le_max_left _ _)
 
 omit [MeasurableSpace E] in
 /-- **Pointwise Lyapunov bound**: if `‖g x‖, ‖g y‖ ≤ M` and `0 < p ≤ q < ∞`, the difference
@@ -324,6 +373,21 @@ theorem fracDiffQuot_eq_smul (q : ℝ≥0∞) (g : E → G) :
   congr 1
   ring
 
+/-- **Lowering the exponent** (Hölder's inequality): for `q ≤ p` and an a.e. strongly measurable
+`g`, `[g]_{W^{σ,q}(Ω)} ≤ ‖ ‖x - y‖^{-γ} ‖_{Lʳ(Ω × Ω)} [g]_{W^{ε,p}(Ω)}` with `1/q = 1/p + 1/r`
+and `γ = n (1/q - 1/p) - (ε - σ)`. The weight is finite on bounded sets when `q < p` and `σ < ε`
+(`PDEResLib.eLpNorm_norm_sub_rpow_lt_top`). -/
+theorem fracDiffENorm_le_eLpNorm_mul [OpensMeasurableSpace E] [SecondCountableTopology E]
+    {q : ℝ≥0∞} (hqp : q ≤ p) (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+    fracDiffENorm μ Ω q σ g ≤
+      eLpNorm (fun z : E × E => ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ))))
+        (q⁻¹ - p⁻¹)⁻¹ ((μ.restrict Ω).prod (μ.restrict Ω)) * fracDiffENorm μ Ω p ε g := by
+  haveI : ENNReal.HolderTriple (q⁻¹ - p⁻¹)⁻¹ p q :=
+    ⟨by rw [inv_inv]; exact tsub_add_cancel_of_le (ENNReal.inv_le_inv.2 hqp)⟩
+  rw [fracDiffENorm, fracDiffQuot_eq_smul (p := p) (ε := ε)]
+  exact eLpNorm_smul_le_mul_eLpNorm (hg.fracDiffQuot p ε)
+    ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable
+
 end Comparison
 
 /-! ### Additive Haar measures -/
@@ -335,7 +399,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {Ω : Set E} {p : ℝ≥0∞} {σ ε : ℝ} {g : E → G}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- **Interpolation inequality for an additive Haar measure**, on any set `Ω`: for `1 ≤ p < ∞`,
@@ -363,6 +426,66 @@ theorem fracDiffENorm_rpow_le_interp_addHaar (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (h
         congr 1
         ext h
         simp only [F, indicator, mem_compl_iff, mem_ball_zero_iff, not_lt]
+
+/-- **Monotonicity in the order** for an additive Haar measure, on any set `Ω`: for `1 ≤ p < ∞`,
+`0 < σ ≤ ε` and an a.e. strongly measurable `g`,
+`[g]_{W^{σ,p}(Ω)} ≤ [g]_{W^{ε,p}(Ω)} + 2 (n μ(B(0,1)) / (σp))^{1/p} ‖g‖_{Lᵖ(Ω)}`. -/
+theorem fracDiffENorm_le_add_of_le (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσ : 0 < σ) (hσε : σ ≤ ε)
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
+    fracDiffENorm μ Ω p σ g ≤ fracDiffENorm μ Ω p ε g +
+      2 * (ENNReal.ofReal (n / (σ * p.toReal)) * μ (ball 0 1)) ^ p.toReal⁻¹ *
+        eLpNorm g p (μ.restrict Ω) := by
+  have hq1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
+  have hq0 : 0 < p.toReal := zero_lt_one.trans_le hq1
+  have h := fracDiffENorm_rpow_le_interp_addHaar hp1 hp hσ hσε one_pos hg
+  simp only [Real.one_rpow, mul_one, ENNReal.ofReal_one, one_mul] at h
+  calc fracDiffENorm μ Ω p σ g = (fracDiffENorm μ Ω p σ g ^ p.toReal) ^ p.toReal⁻¹ :=
+        (ENNReal.rpow_rpow_inv hq0.ne' _).symm
+    _ ≤ _ := ENNReal.rpow_le_rpow h (inv_nonneg.2 hq0.le)
+    _ ≤ _ := ENNReal.rpow_add_le_add_rpow _ _ (inv_nonneg.2 hq0.le) (inv_le_one_of_one_le₀ hq1)
+    _ = _ := by
+        rw [ENNReal.rpow_rpow_inv hq0.ne', ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 hq0.le),
+          ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 hq0.le), ENNReal.rpow_rpow_inv hq0.ne',
+          ENNReal.rpow_rpow_inv hq0.ne']
+
+/-- The weight of `PDEResLib.fracDiffENorm_le_eLpNorm_mul` is finite on a bounded set `Ω` when
+`0 < q < p` and `σ < ε`: `‖ ‖x - y‖^{-γ} ‖_{Lʳ(Ω × Ω)} < ∞`, `1/r = 1/q - 1/p`,
+`γ = n (1/q - 1/p) - (ε - σ)` (indeed `γ r = n - (ε - σ) r < n`). -/
+theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0∞} (hq0 : q ≠ 0)
+    (hqp : q < p) (hσε : σ < ε) :
+    eLpNorm (fun z : E × E => ‖z.1 - z.2‖ ^ (-(n * (q⁻¹.toReal - p⁻¹.toReal) - (ε - σ))))
+      (q⁻¹ - p⁻¹)⁻¹ ((μ.restrict Ω).prod (μ.restrict Ω)) < ⊤ := by
+  have hqi : q⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 hq0
+  have hlt : p⁻¹ < q⁻¹ := ENNReal.inv_lt_inv.2 hqp
+  have ht0 : q⁻¹ - p⁻¹ ≠ 0 := (tsub_pos_iff_lt.2 hlt).ne'
+  have htt : q⁻¹ - p⁻¹ ≠ ⊤ := ne_top_of_le_ne_top hqi tsub_le_self
+  set t := q⁻¹.toReal - p⁻¹.toReal
+  have ht : (q⁻¹ - p⁻¹).toReal = t := ENNReal.toReal_sub_of_le hlt.le hqi
+  have htpos : 0 < t := ht ▸ ENNReal.toReal_pos ht0 htt
+  have hr0 : (q⁻¹ - p⁻¹)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 htt
+  have hrt : (q⁻¹ - p⁻¹)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 ht0
+  have hr : ((q⁻¹ - p⁻¹)⁻¹).toReal = t⁻¹ := by rw [ENNReal.toReal_inv, ht]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt, hr]
+  refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ne_of_lt ?_)
+  have ha : (n * t - (ε - σ)) * t⁻¹ < n := by
+    rw [sub_mul, mul_assoc, mul_inv_cancel₀ htpos.ne', mul_one]
+    have : 0 < (ε - σ) * t⁻¹ := mul_pos (sub_pos.2 hσε) (inv_pos.2 htpos)
+    linarith
+  refine lt_of_eq_of_lt (lintegral_congr fun z => ?_)
+    (lintegral_prod_ofReal_norm_sub_rpow_lt_top μ hΩ hΩ ha)
+  rw [Real.enorm_eq_ofReal (Real.rpow_nonneg (norm_nonneg _) _),
+    ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (by positivity),
+    ← Real.rpow_mul (norm_nonneg _), neg_mul]
+
+/-- **Lowering the exponent on bounded sets**: for a bounded set `Ω`, `0 < q < p` and `σ < ε`
+there is `C < ∞` with `[f]_{W^{σ,q}(Ω)} ≤ C [f]_{W^{ε,p}(Ω)}` for every a.e. strongly measurable
+`f` (for instance `W^{ε,2}(Ω) ↪ W^{σ,q}(Ω)`, `q < 2`). -/
+theorem exists_fracDiffENorm_le_mul (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0∞} (hq0 : q ≠ 0)
+    (hqp : q < p) (hσε : σ < ε) :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → G, AEStronglyMeasurable f (μ.restrict Ω) →
+      fracDiffENorm μ Ω q σ f ≤ C * fracDiffENorm μ Ω p ε f :=
+  ⟨_, (eLpNorm_norm_sub_rpow_lt_top hΩ hq0 hqp hσε).ne, fun _ hf =>
+    fracDiffENorm_le_eLpNorm_mul hqp.le hf⟩
 
 end Haar
 

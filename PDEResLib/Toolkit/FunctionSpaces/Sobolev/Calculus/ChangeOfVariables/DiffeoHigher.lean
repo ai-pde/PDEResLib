@@ -475,6 +475,27 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_comp_le (h : MemWkp μ' V p k u)
   exact eLpNorm_compTaylorFamily_le hj (fun i hi => (h.memLp_weakIteratedFDeriv
     (hi.trans hj)).1) hΦ hmaps hdom hM hp
 
+omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E'] [MeasurableSpace E']
+  [BorelSpace E'] [CompleteSpace F] [μ.IsAddHaarMeasure] [μ'.IsAddHaarMeasure] in
+/-- A `C^k` map has bounded derivatives up to order `k` on bounded sets. -/
+theorem exists_bound_iteratedFDeriv_of_isBounded (hΦ : ContDiff ℝ k Φ) {s : Set E}
+    (hs : Bornology.IsBounded s) :
+    ∃ M : ℝ, ∀ m, 1 ≤ m → m ≤ k → ∀ x ∈ s, ‖iteratedFDeriv ℝ m Φ x‖ ≤ M := by
+  obtain ⟨B, hB⟩ := hs.isCompact_closure.exists_bound_of_continuousOn
+    (f := fun x (m : Fin (k + 1)) => iteratedFDeriv ℝ m Φ x) (continuous_pi fun m =>
+      hΦ.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 m.2)).continuousOn
+  exact ⟨B, fun m _ hm x hx => (norm_le_pi_norm (fun m : Fin (k + 1) => iteratedFDeriv ℝ m Φ x)
+    ⟨m, by omega⟩).trans (hB x (subset_closure hx))⟩
+
+/-- **Sobolev functions under `C^k` maps on bounded sets**: if `Φ` is of class `C^k` on `E` and
+`U` is bounded, then the derivative bounds are automatic: `u ∘ Φ ∈ W^{k,p}(U)` for
+`u ∈ W^{k,p}(V)` whenever `Φ(U) ⊆ V` and `(μ.restrict U).map Φ ≤ C • μ'` (`C < ∞`). -/
+theorem MemWkp.comp_contDiff_of_isBounded (h : MemWkp μ' V p k u) (hΦ : ContDiff ℝ k Φ)
+    (hU : Bornology.IsBounded (U : Set E)) (hmaps : MapsTo Φ U V) (hC : C ≠ ⊤)
+    (hdom : (μ.restrict U).map Φ ≤ C • μ') : MemWkp μ U p k (u ∘ Φ) :=
+  let ⟨_, hM⟩ := exists_bound_iteratedFDeriv_of_isBounded hΦ hU
+  h.comp_contDiffOn hΦ.contDiffOn hmaps hC hdom hM
+
 end Sobolev
 
 /-! ### Diffeomorphisms of open subsets of `E` -/
@@ -484,6 +505,67 @@ section Jacobian
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F]
   {μ : Measure E} [μ.IsAddHaarMeasure] {Φ : E → E} {U V : Opens E}
   {D : (j : ℕ) → E → E [×j]→L[ℝ] F} {p : ℝ≥0∞} {k j : ℕ} {M : ℝ} {u : E → F}
+
+/-- **Weak Faà di Bruno formula for local diffeomorphisms**: if `Φ` is of class `C^k` (`k ≥ 1`) and
+injective on `U` with `det DΦ ≠ 0` there and `Φ(U) ⊆ V`, then `compTaylorFamily D Φ` is a family of
+weak differentials of `u ∘ Φ` up to order `k` on `U` for every family `D` of `u` on `V`. -/
+theorem HasWeakFTaylorSeriesUpTo.comp_of_det_ne_zero (h : HasWeakFTaylorSeriesUpTo μ V k u D)
+    (hk : 1 ≤ k) (hΦ : ContDiffOn ℝ k Φ U) (hmaps : MapsTo Φ U V) (hinj : InjOn Φ U)
+    (hdet : ∀ x ∈ U, (fderiv ℝ Φ x).det ≠ 0) :
+    HasWeakFTaylorSeriesUpTo μ U k (u ∘ Φ) (compTaylorFamily D Φ) :=
+  h.comp_contDiffOn hΦ hmaps
+    (exists_map_restrict_le_smul_of_det_ne_zero (hΦ.of_le (by exact_mod_cast hk)) hinj hdet)
+
+omit [CompleteSpace F] in
+private theorem map_restrict_le_of_le_abs_det' (hk : 1 ≤ k) (hΦ : ContDiffOn ℝ k Φ U)
+    (hinj : InjOn Φ U) {c : ℝ} (hc : 0 < c) (hdet : ∀ x ∈ U, c ≤ |(fderiv ℝ Φ x).det|) :
+    (μ.restrict U).map Φ ≤ ENNReal.ofReal c⁻¹ • μ :=
+  (map_restrict_le_of_le_abs_det U.isOpen.measurableSet (fun x hx =>
+    ((hΦ.differentiableOn (by exact_mod_cast (by omega : k ≠ 0))).differentiableAt
+      (U.isOpen.mem_nhds hx)).hasFDerivAt.hasFDerivWithinAt) hinj hc hdet).trans
+    (by gcongr; exact Measure.restrict_le_self)
+
+/-- **Sobolev functions under `C^k` maps with Jacobian bounded below**: if `Φ` is of class `C^k`
+(`k ≥ 1`) and injective on `U`, `Φ(U) ⊆ V`, `c ≤ |det DΦ|` (`c > 0`) and `‖D^m Φ‖ ≤ M`
+(`1 ≤ m ≤ k`) on `U`, then `u ∘ Φ ∈ W^{k,p}(U)` for `u ∈ W^{k,p}(V)`, and for `1 ≤ p`, `j ≤ k`,
+`‖D^j (u ∘ Φ)‖_{Lᵖ(U)} ≤ max M 1 ^ j c^{-1/p} Σ_π ‖D^{|π|} u‖_{Lᵖ(V)}` (`π` ranging over the
+ordered partitions of `j`). -/
+theorem MemWkp.comp_of_le_abs_det (h : MemWkp μ V p k u) (hk : 1 ≤ k)
+    (hΦ : ContDiffOn ℝ k Φ U) (hmaps : MapsTo Φ U V) (hinj : InjOn Φ U) {c : ℝ} (hc : 0 < c)
+    (hdet : ∀ x ∈ U, c ≤ |(fderiv ℝ Φ x).det|)
+    (hM : ∀ m, 1 ≤ m → m ≤ k → ∀ x ∈ U, ‖iteratedFDeriv ℝ m Φ x‖ ≤ M) :
+    MemWkp μ U p k (u ∘ Φ) ∧ (1 ≤ p → ∀ j ≤ k,
+      eLpNorm (weakIteratedFDeriv μ U j (u ∘ Φ)) p (μ.restrict U) ≤
+        ENNReal.ofReal (max M 1 ^ j) * (ENNReal.ofReal c⁻¹ ^ (1 / p).toReal *
+          ∑ π : OrderedFinpartition j, eLpNorm (weakIteratedFDeriv μ V π.length u) p
+            (μ.restrict V))) := by
+  have hdom := map_restrict_le_of_le_abs_det' (μ := μ) hk hΦ hinj hc hdet
+  exact ⟨h.comp_contDiffOn hΦ hmaps ENNReal.ofReal_ne_top hdom hM, fun hp j hj =>
+    h.eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps ENNReal.ofReal_ne_top hdom hM hp hj⟩
+
+/-- **Invariance of `W^{k,p}` under `C^k` diffeomorphisms**: let `Φ` be of class `C^k` (`k ≥ 1`) on
+`U` with `Φ(U) ⊆ V` and `‖D^m Φ‖ ≤ M` on `U` (`1 ≤ m ≤ k`), and let `Ψ` be differentiable on `V`
+with `Ψ ∘ Φ = id` on `U` and `‖DΨ‖ ≤ M'` on `V` (e.g. `Φ : U → V` a `C^k` diffeomorphism with
+inverse `Ψ`). Then `u ∘ Φ ∈ W^{k,p}(U)` for `u ∈ W^{k,p}(V)`, and for `1 ≤ p`, `j ≤ k`,
+`‖D^j (u ∘ Φ)‖_{Lᵖ(U)} ≤ max M 1 ^ j (max M' 1)^{n/p} Σ_c ‖D^{|c|} u‖_{Lᵖ(V)}`, `n = dim E`. -/
+theorem MemWkp.comp_of_leftInvOn (h : MemWkp μ V p k u) (hk : 1 ≤ k)
+    (hΦ : ContDiffOn ℝ k Φ U) (hmaps : MapsTo Φ U V) {Ψ : E → E}
+    (hΨ : DifferentiableOn ℝ Ψ V) (hleft : ∀ x ∈ U, Ψ (Φ x) = x) {M' : ℝ}
+    (hM' : ∀ y ∈ V, ‖fderiv ℝ Ψ y‖ ≤ M')
+    (hM : ∀ m, 1 ≤ m → m ≤ k → ∀ x ∈ U, ‖iteratedFDeriv ℝ m Φ x‖ ≤ M) :
+    MemWkp μ U p k (u ∘ Φ) ∧ (1 ≤ p → ∀ j ≤ k,
+      eLpNorm (weakIteratedFDeriv μ U j (u ∘ Φ)) p (μ.restrict U) ≤
+        ENNReal.ofReal (max M 1 ^ j) *
+          (ENNReal.ofReal (max M' 1 ^ Module.finrank ℝ E) ^ (1 / p).toReal *
+            ∑ c : OrderedFinpartition j, eLpNorm (weakIteratedFDeriv μ V c.length u) p
+              (μ.restrict V))) := by
+  have hdom : (μ.restrict U).map Φ ≤ ENNReal.ofReal (max M' 1 ^ Module.finrank ℝ E) • μ :=
+    (map_restrict_le_of_leftInvOn (μ := μ) U.isOpen (fun x hx =>
+      (hΦ.differentiableOn (by exact_mod_cast (by omega : k ≠ 0))).differentiableAt
+        (U.isOpen.mem_nhds hx)) hmaps (fun y hy => hΨ.differentiableAt (V.isOpen.mem_nhds hy))
+      hleft hM').trans (by gcongr; exact Measure.restrict_le_self)
+  exact ⟨h.comp_contDiffOn hΦ hmaps ENNReal.ofReal_ne_top hdom hM, fun hp j hj =>
+    h.eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps ENNReal.ofReal_ne_top hdom hM hp hj⟩
 
 end Jacobian
 

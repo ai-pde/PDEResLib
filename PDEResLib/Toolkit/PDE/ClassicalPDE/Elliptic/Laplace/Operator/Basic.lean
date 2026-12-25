@@ -382,6 +382,15 @@ theorem deriv2_nonneg_of_convexOn {φ : ℝ → ℝ} (hφ : Differentiable ℝ �
     (hconv : ConvexOn ℝ univ φ) (s : ℝ) : 0 ≤ deriv (deriv φ) s :=
   (monotoneOn_univ.mp (hconv.monotoneOn_deriv fun x _ => hφ x)).deriv_nonneg
 
+/-- **Convex functions of harmonic functions are subharmonic**: for `φ` convex and `C²` and `u`
+`C²` at `x` with `Δu(x) = 0`, `Δ(φ ∘ u)(x) ≥ 0`. -/
+theorem laplacian_comp_nonneg_of_convexOn {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ)
+    (hconv : ConvexOn ℝ univ φ) {u : E → ℝ} {x : E} (hu : ContDiffAt ℝ 2 u x)
+    (hharm : Δ u x = 0) : 0 ≤ Δ (fun y => φ (u y)) x := by
+  rw [laplacian_comp hφ.contDiffAt hu, hharm, mul_zero, add_zero]
+  exact mul_nonneg (deriv2_nonneg_of_convexOn (hφ.differentiable (by norm_num)) hconv _)
+    (sq_nonneg _)
+
 end ChainRule
 
 end PDEResLib.Laplace

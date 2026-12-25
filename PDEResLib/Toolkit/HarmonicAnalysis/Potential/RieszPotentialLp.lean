@@ -453,6 +453,43 @@ theorem lintegral_rieszPotential_rpow_le {α p q : ℝ} (hα0 : 0 < α) (hα : �
           ENNReal.rpow_one]
         ring
 
+/-- **The Hardy–Littlewood–Sobolev inequality** (strong type `(p, q)`): for `0 < α < n`,
+`1 < p`, `1/q = 1/p - α/n` (`p, q ∈ ℝ≥0`) and a.e.-measurable `f : E → ℝ≥0∞`,
+`‖I_α f‖_{L^q} ≤ C ‖f‖_{Lᵖ}` with
+`C = rieszPotentialConst μ α p = (n ω/α + (n (p-1) ω/(n - α p))^{(p-1)/p}) (2ᵖ 3ⁿ p/(p-1))^{1/q}`,
+`ω = μ(B(0,1))`, `n = dim E`. -/
+theorem eLpNorm_rieszPotential_le {α : ℝ} (hα0 : 0 < α) (hα : α < finrank ℝ E) {p q : ℝ≥0}
+    (hp : 1 < p) (hpq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - α / finrank ℝ E) {f : E → ℝ≥0∞}
+    (hf : AEMeasurable f μ) :
+    eLpNorm (rieszPotential μ α f) q μ ≤ rieszPotentialConst μ α p * eLpNorm f p μ := by
+  rcases eq_or_ne q 0 with rfl | hq0
+  · simp
+  have hq : 0 < (q : ℝ) := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hq0)
+  have hp' : (1 : ℝ) < p := by exact_mod_cast hp
+  have hp0 : (p : ℝ≥0∞) ≠ 0 := by simpa using (zero_lt_one.trans hp).ne'
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq0) ENNReal.coe_ne_top,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.coe_ne_top]
+  simp only [enorm_eq_self, ENNReal.coe_toReal]
+  calc (∫⁻ x, rieszPotential μ α f x ^ (q : ℝ) ∂μ) ^ (1 / (q : ℝ))
+      ≤ (rieszPotentialConst μ α p ^ (q : ℝ) * (∫⁻ y, f y ^ (p : ℝ) ∂μ) ^ ((q : ℝ) / p)) ^
+          (1 / (q : ℝ)) :=
+        ENNReal.rpow_le_rpow (lintegral_rieszPotential_rpow_le hα0 hα hp' hq hpq hf)
+          (by positivity)
+    _ = _ := by
+        rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
+          mul_one_div_cancel hq.ne', ENNReal.rpow_one]
+        congr 2
+        field_simp
+
+/-- **The Hardy–Littlewood–Sobolev inequality for normed-group-valued functions**:
+`‖I_α ‖f‖‖_{L^q} ≤ C ‖f‖_{Lᵖ}` under the hypotheses of `PDEResLib.eLpNorm_rieszPotential_le`. -/
+theorem eLpNorm_rieszPotential_enorm_le {F : Type*} [NormedAddCommGroup F] {α : ℝ} (hα0 : 0 < α)
+    (hα : α < finrank ℝ E) {p q : ℝ≥0} (hp : 1 < p)
+    (hpq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - α / finrank ℝ E) {f : E → F}
+    (hf : AEStronglyMeasurable f μ) :
+    eLpNorm (rieszPotential μ α fun y => ‖f y‖ₑ) q μ ≤ rieszPotentialConst μ α p * eLpNorm f p μ :=
+  by simpa only [eLpNorm_enorm] using eLpNorm_rieszPotential_le hα0 hα hp hpq hf.enorm
+
 /-! ### The bilinear form -/
 
 /-- **The bilinear Hardy–Littlewood–Sobolev inequality**: for `0 < α < n`, `p, r > 1` with
@@ -503,5 +540,23 @@ theorem lintegral_lintegral_mul_rpow_mul_le {α p r : ℝ} (hα0 : 0 < α) (hα 
       (((measurable_const.sub measurable_id).enorm.pow_const _).aemeasurable.mul hf)
   simp_rw [h]
   exact lintegral_mul_rieszPotential_le hα0 hα hp hr hpr hf hg
+
+/-- **The bilinear inequality for the kernel `‖x - y‖^γ`, `-n < γ < 0`** (the form behind the
+cancellation lemma of kinetic theory): for `p, r > 1` with `1/p + 1/r = 2 + γ/n` and
+a.e.-measurable `f, g : E → ℝ≥0∞`,
+`∫∫ g(x) ‖x - y‖^γ f(y) dμ(y) dμ(x) ≤ C ‖f‖_{Lᵖ} ‖g‖_{Lʳ}`,
+`C = rieszPotentialConst μ (n + γ) p`. -/
+theorem lintegral_lintegral_mul_norm_sub_rpow_mul_le {γ p r : ℝ} (hγ0 : -(finrank ℝ E : ℝ) < γ)
+    (hγ : γ < 0) (hp : 1 < p) (hr : 1 < r) (hpr : p⁻¹ + r⁻¹ = 2 + γ / finrank ℝ E)
+    {f g : E → ℝ≥0∞} (hf : AEMeasurable f μ) (hg : AEMeasurable g μ) :
+    ∫⁻ x, ∫⁻ y, g x * ‖x - y‖ₑ ^ γ * f y ∂μ ∂μ ≤
+      rieszPotentialConst μ (finrank ℝ E + γ) p * (∫⁻ y, f y ^ p ∂μ) ^ (1 / p) *
+        (∫⁻ x, g x ^ r ∂μ) ^ (1 / r) := by
+  have hpr' : p⁻¹ + r⁻¹ + ((finrank ℝ E : ℝ) - (finrank ℝ E + γ)) / finrank ℝ E = 2 := by
+    rw [show (finrank ℝ E : ℝ) - (finrank ℝ E + γ) = -γ by ring, neg_div]
+    linarith
+  have h := lintegral_lintegral_mul_rpow_mul_le (μ := μ) (α := finrank ℝ E + γ) (by linarith)
+    (by linarith) hp hr hpr' hf hg
+  rwa [add_sub_cancel_left] at h
 
 end PDEResLib

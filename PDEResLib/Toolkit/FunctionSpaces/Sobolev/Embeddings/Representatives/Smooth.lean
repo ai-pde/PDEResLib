@@ -153,4 +153,41 @@ theorem MemWkp.exists_continuousOn_ae_eq_of_lt {p : ℝ≥0∞} {k : ℕ} {u : E
   have hyΩ : y ∈ (Ω : Set E) := hBΩ hyB'
   simp [indicator_of_mem hyB', indicator_of_mem hyΩ, hχ1 (ball_subset_closedBall hyB)]
 
+/-- **Interior smoothness of Sobolev functions of high order**: for `n = dim E ≥ 1`, `p ≥ 2` and
+`n + 2N < 2k`, every `f ∈ W^{k,p}(Ω; F)` agrees a.e. on `Ω` with a function `g` of class `C^N` on
+`Ω` whose classical derivatives up to order `N` are a.e. the weak ones. -/
+theorem MemWkp.exists_contDiffOn_ae_eq {p : ℝ≥0∞} {k N : ℕ} {f : E → F}
+    (hf : MemWkp μ Ω p k f) (hp : 2 ≤ p) (hn : 0 < finrank ℝ E)
+    (hk : finrank ℝ E + 2 * N < 2 * k) :
+    ∃ g : E → F, ContDiffOn ℝ N g Ω ∧ f =ᵐ[μ.restrict Ω] g ∧
+      ∀ j ≤ N, ∀ x ∈ (Ω : Set E), 1 ≤ j →
+        ∃ G : E → E [×j]→L[ℝ] F, iteratedFDeriv ℝ j g x = G x ∧
+          G =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f := by
+  obtain ⟨g, hgc, hfg⟩ := hf.exists_continuousOn_ae_eq_of_lt hp hn (by omega)
+  have hrep : ∀ j : ℕ, ∃ G : E → E [×j]→L[ℝ] F, j ≤ N → ContinuousOn G Ω ∧
+      G =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f := fun j => by
+    by_cases hj : j ≤ N
+    · obtain ⟨G, hGc, hG⟩ := (hf.weakIteratedFDeriv_memWkp (j := j) (k := k - j) (by omega))
+        |>.exists_continuousOn_ae_eq_of_lt hp hn (by omega)
+      exact ⟨G, fun _ => ⟨hGc, hG.symm⟩⟩
+    · exact ⟨0, fun h => absurd h hj⟩
+  choose G hG using hrep
+  have hD := (hf.of_le (by omega : N ≤ k)).hasWeakFTaylorSeriesUpTo
+  obtain ⟨hcd, hder⟩ := hD.contDiffOn_of_ae_eq hfg.symm hgc (fun j _ hj => (hG j hj).2)
+    (fun j _ hj => (hG j hj).1)
+  exact ⟨g, hcd, hfg, fun j hj x hx h1 => ⟨G j, hder j h1 hj x hx, (hG j hj).2⟩⟩
+
+/-- **`⋂ₖ W^{k,p}(Ω; F) ⊆ C^∞(Ω; F)`**: for `n = dim E ≥ 1` and `p ≥ 2`, a function lying in
+`W^{k,p}(Ω; F)` for every `k` agrees a.e. on `Ω` with a function smooth on `Ω`. -/
+theorem exists_contDiffOn_infty_ae_eq {p : ℝ≥0∞} {f : E → F} (hf : ∀ k, MemWkp μ Ω p k f)
+    (hp : 2 ≤ p) (hn : 0 < finrank ℝ E) :
+    ∃ g : E → F, ContDiffOn ℝ ∞ g Ω ∧ f =ᵐ[μ.restrict Ω] g := by
+  obtain ⟨g, hgc, hfg⟩ := (hf (finrank ℝ E)).exists_continuousOn_ae_eq_of_lt hp hn (by omega)
+  refine ⟨g, contDiffOn_infty.2 fun N => ?_, hfg⟩
+  obtain ⟨gN, hgN, hfgN, -⟩ := (hf (finrank ℝ E + N + 1)).exists_contDiffOn_ae_eq hp hn
+    (N := N) (by omega)
+  refine hgN.congr fun x hx => ?_
+  exact (Measure.eqOn_open_of_ae_eq (μ := μ) (hfg.symm.trans hfgN) Ω.isOpen hgc
+    hgN.continuousOn hx)
+
 end PDEResLib

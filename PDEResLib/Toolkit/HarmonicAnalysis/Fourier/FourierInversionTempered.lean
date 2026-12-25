@@ -1,6 +1,5 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierL2Integrable
 import Mathlib.Topology.ContinuousMap.ZeroAtInfty
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.FourierTransform
 
 /-!
 # Fourier inversion for a bounded continuous function with integrable distributional transform
@@ -61,8 +60,8 @@ theorem integrable_mul_schwartz {φ : V → ℂ} (hm : AEStronglyMeasurable φ v
   exact (ψ.integrable (μ := volume)).bdd_mul hm (Eventually.of_forall hB)
 
 /-- `𝓕⁻ (𝓕 ψ) = ψ` for a Schwartz function `ψ`, at the level of functions. -/
-theorem fourierInv_fourier_schwartz (ψ : 𝓢(V, ℂ)) : 𝓕⁻ (𝓕 (ψ : V → ℂ)) = ψ :=
-  _root_.Library.FourierSchwartz.fourierInv_fourier_coe ψ
+theorem fourierInv_fourier_schwartz (ψ : 𝓢(V, ℂ)) : 𝓕⁻ (𝓕 (ψ : V → ℂ)) = ψ := by
+  rw [← fourier_coe, ← fourierInv_coe, FourierPair.fourierInv_fourier_eq]
 
 /-- Fubini + inversion: `∫ (𝓕⁻q) 𝓕ψ = ∫ q ψ` for integrable `q` and Schwartz `ψ`. -/
 theorem integral_fourierInv_mul_fourier_schwartz {q : V → ℂ} (hq : Integrable q)

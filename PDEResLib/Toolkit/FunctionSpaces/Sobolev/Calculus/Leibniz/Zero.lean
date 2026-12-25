@@ -39,6 +39,52 @@ attribute [local instance] Measure.IsAddHaarMeasure.isNegInvariant_of_innerRegul
 
 /-! ### Smooth multipliers on `W₀^{k,p}` -/
 
+/-- **Smooth multipliers on `W₀^{k,p}`**: if `ψ ∈ C^k(Ω)` has bounded derivatives up to order `k`
+on `Ω` (`‖D^i ψ‖ ≤ M`), `1 ≤ p < ∞` and `f ∈ W₀^{k,p}(Ω; F)`, then `ψ • f ∈ W₀^{k,p}(Ω; F)`. -/
+theorem MemWkpZero.contDiffOn_smul (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hψ : ContDiffOn ℝ k ψ Ω)
+    (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (hf : MemWkpZero μ Ω p k f) :
+    MemWkpZero μ Ω p k (fun x => ψ x • f x) := by
+  obtain ⟨hfW, φ, hφ⟩ := hf
+  have hφW : ∀ n, MemWkp μ Ω p k (φ n) := fun n => (memWkpZero_testFunction (φ n)).memWkp
+  have hg : ∀ n, MemWkpZero μ Ω p k (fun x => ψ x • φ n x) := fun n =>
+    ((hφW n).contDiffOn_smul hψ hM).memWkpZero_of_ae_eq_zero hp hp' (φ n).hasCompactSupport
+      (φ n).tsupport_subset (ae_of_all _ fun x hx => by
+        rw [image_eq_zero_of_notMem_tsupport hx, smul_zero])
+  refine memWkpZero_of_forall_tendsto hp hg (hfW.contDiffOn_smul hψ hM) fun j hj => ?_
+  have hdiff : ∀ n, MemWkp μ Ω p k (⇑(φ n) - f) := fun n => (hφW n).sub hfW
+  -- the difference of the products is the product of the difference
+  have heq : ∀ n, eLpNorm (fun x => weakIteratedFDeriv μ Ω j (fun y => ψ y • φ n y) x -
+      weakIteratedFDeriv μ Ω j (fun y => ψ y • f y) x) p (μ.restrict Ω) =
+        eLpNorm (weakIteratedFDeriv μ Ω j (fun y => ψ y • (⇑(φ n) - f) y)) p (μ.restrict Ω) := by
+    intro n
+    refine eLpNorm_congr_ae ?_
+    have hs : (fun y => ψ y • (⇑(φ n) - f) y) = (fun y => ψ y • φ n y) - fun y => ψ y • f y := by
+      ext y
+      simp [smul_sub]
+    filter_upwards [((hφW n).contDiffOn_smul hψ hM).weakIteratedFDeriv_sub
+      (hfW.contDiffOn_smul hψ hM) hj] with x hx
+    rw [hs, hx]
+    rfl
+  -- the differences of the factors tend to `0`
+  have hfac : ∀ i ≤ k, Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω i (⇑(φ n) - f)) p
+      (μ.restrict Ω)) atTop (𝓝 0) := by
+    intro i hi
+    refine (hφ i hi).congr fun n => eLpNorm_congr_ae ?_
+    filter_upwards [(hφW n).weakIteratedFDeriv_sub hfW hi,
+      weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω) (k := i)
+        ((φ n).contDiff.of_le (by exact_mod_cast le_top)).contDiffOn le_rfl] with x h1 h2
+    rw [h1, Pi.sub_apply, h2]
+  have hlim : Tendsto (fun n => ENNReal.ofReal M * ∑ s : Finset (Fin j),
+      eLpNorm (weakIteratedFDeriv μ Ω #sᶜ (⇑(φ n) - f)) p (μ.restrict Ω)) atTop (𝓝 0) := by
+    have := ENNReal.Tendsto.const_mul (tendsto_finsetSum Finset.univ fun s _ =>
+      hfac #sᶜ (((Finset.card_le_univ sᶜ).trans_eq (Fintype.card_fin j)).trans hj))
+      (Or.inr (ENNReal.ofReal_ne_top (r := M)))
+    simpa using this
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
+    fun n => ?_
+  rw [heq n]
+  exact (hdiff n).eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le hp hψ hM hj
+
 /-! ### Cutoff localization -/
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in

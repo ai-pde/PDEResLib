@@ -94,18 +94,14 @@ variable (p ν) in
 def sectionLp (f : T × Y → E) (t : T) : Lp E p ν :=
   if h : MemLp (fun y => f (t, y)) p ν then h.toLp _ else 0
 
-/-- If the map `fun y => f (t, y)` belongs to $L^{p}$ with respect to `ν`, then `sectionLp p ν f
-t` equals `h.toLp _`. -/
 theorem sectionLp_of_memLp {f : T × Y → E} {t : T} (h : MemLp (fun y => f (t, y)) p ν) :
     sectionLp p ν f t = h.toLp _ :=
   dif_pos h
 
-/-- If `¬MemLp (fun y => f (t, y)) p ν`, then `sectionLp p ν f t` vanishes. -/
 theorem sectionLp_of_not_memLp {f : T × Y → E} {t : T} (h : ¬MemLp (fun y => f (t, y)) p ν) :
     sectionLp p ν f t = 0 :=
   dif_neg h
 
-/-- `sectionLp p ν f t` equals `sectionLp p ν f' t`. -/
 theorem sectionLp_congr {f f' : T × Y → E} {t : T}
     (h : (fun y => f (t, y)) =ᵐ[ν] fun y => f' (t, y)) :
     sectionLp p ν f t = sectionLp p ν f' t := by
@@ -133,8 +129,6 @@ theorem hasCompactSupport_prodMk_left (hfc : HasCompactSupport f) (t : T) :
   exact (hfc.image continuous_snd).of_isClosed_subset (isClosed_tsupport _)
     (hsub.trans fun y hy => ⟨(t, y), hy, rfl⟩)
 
-/-- If `f` is continuous and `f` has compact support, then the map `fun y => f (t, y)` belongs to
-$L^{p}$ with respect to `ν`. -/
 theorem memLp_prodMk_left_of_hasCompactSupport (hf : Continuous f)
     (hfc : HasCompactSupport f) (t : T) : MemLp (fun y => f (t, y)) p ν :=
   (hf.comp (continuous_const.prodMk continuous_id)).memLp_of_hasCompactSupport
@@ -206,9 +200,6 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
     ae_lt_top' (hf.1.enorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt
   exact ⟨ht, (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp).2 hlt⟩
 
-/-- If `p ≠ ∞` and `f` belongs to $L^{p}$ with respect to `μ.prod ν`, then for almost every `t`
-with respect to `μ`, `sectionLp p ν f t` agrees with the map `fun y => f (t, y)` almost everywhere
-with respect to `ν`. -/
 theorem sectionLp_ae_eq (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
     ∀ᵐ t ∂μ, sectionLp p ν f t =ᵐ[ν] fun y => f (t, y) := by
   filter_upwards [ae_memLp_prodMk_left hp hf] with t ht
@@ -268,8 +259,6 @@ theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : S
   exact Measurable.piecewise (measurableSet_lt hm measurable_const)
     (hd.pow_const _).ennreal_toReal measurable_const
 
-/-- If `p ≠ ∞` and `f` is almost everywhere strongly measurable with respect to `μ.prod ν`, then
-`sectionLp p ν f` is almost everywhere strongly measurable with respect to `μ`. -/
 theorem aestronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E}
     (hf : AEStronglyMeasurable f (μ.prod ν)) : AEStronglyMeasurable (sectionLp p ν f) μ := by
   refine (stronglyMeasurable_sectionLp hp hf.stronglyMeasurable_mk).aestronglyMeasurable.congr ?_
@@ -281,6 +270,14 @@ theorem memLp_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.
     MemLp (sectionLp p ν f) p μ :=
   ⟨aestronglyMeasurable_sectionLp hp hf.1, by rw [eLpNorm_sectionLp hp hf]; exact hf.2⟩
 
+/-- A map `F : T → Lᵖ(ν)` whose values are a.e. the sections of some `f ∈ Lᵖ(μ × ν)` is in
+`Lᵖ(μ; Lᵖ(ν))`. -/
+theorem memLp_of_ae_ae_eq (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν))
+    {F : T → Lp E p ν} (hF : ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y => f (t, y)) : MemLp F p μ := by
+  refine (memLp_sectionLp hp hf).ae_eq ?_
+  filter_upwards [hF, sectionLp_ae_eq hp hf] with t h1 h2
+  exact Lp.ext (h2.trans h1.symm)
+
 /-! ### The isometric isomorphism -/
 
 section Isometry
@@ -288,14 +285,10 @@ section Isometry
 variable (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E]
 
 omit [SFinite ν] [IsSeparable ν] [SeparableSpace E] in
-/-- If `∀ᵐ t ∂μ, (G t : Y → E) =ᵐ[ν] H t`, then `G` equals `H`. -/
 private theorem eq_of_ae_ae_eq {G H : Lp (Lp E p ν) p μ}
     (h : ∀ᵐ t ∂μ, (G t : Y → E) =ᵐ[ν] H t) : G = H :=
   Lp.ext (h.mono fun _ ht => Lp.ext ht)
 
-/-- If `p ≠ ∞`, then for almost every `t` with respect to `μ`, `((memLp_sectionLp hp (Lp.memLp
-g)).toLp _ t : Y → E)` agrees with the map `fun y => g (t, y)` almost everywhere with respect to
-`ν`. -/
 private theorem toLp_sectionLp_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
     ∀ᵐ t ∂μ, ((memLp_sectionLp hp (Lp.memLp g)).toLp _ t : Y → E) =ᵐ[ν] fun y => g (t, y) := by
   filter_upwards [(memLp_sectionLp hp (Lp.memLp g)).coeFn_toLp, sectionLp_ae_eq hp (Lp.memLp g)]
@@ -332,15 +325,12 @@ private def lpCurry (hp : p ≠ ∞) : Lp E p (μ.prod ν) →ₗᵢ[𝕜] Lp (L
     change ‖(memLp_sectionLp hp (Lp.memLp g)).toLp _‖ = ‖g‖
     rw [Lp.norm_toLp, eLpNorm_sectionLp hp (Lp.memLp g), Lp.norm_def]
 
-/-- If `p ≠ ∞`, then for almost every `t` with respect to `μ`, `(lpCurry 𝕜 hp g t : Y → E)` agrees
-with the map `fun y => g (t, y)` almost everywhere with respect to `ν`. -/
 private theorem lpCurry_apply_ae (hp : p ≠ ∞) (g : Lp E p (μ.prod ν)) :
     ∀ᵐ t ∂μ, (lpCurry 𝕜 hp g t : Y → E) =ᵐ[ν] fun y => g (t, y) :=
   toLp_sectionLp_ae hp g
 
 variable [CompleteSpace E]
 
-/-- If `p ≠ ∞`, then `(lpCurry 𝕜 hp : Lp E p (μ.prod ν) → Lp (Lp E p ν) p μ)` is surjective. -/
 private theorem lpCurry_surjective (hp : p ≠ ∞) :
     Function.Surjective (lpCurry 𝕜 hp : Lp E p (μ.prod ν) → Lp (Lp E p ν) p μ) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
@@ -408,6 +398,17 @@ theorem lpUncurry_apply_ae (hp : p ≠ ∞) (G : Lp (Lp E p ν) p μ) :
   rw [LinearIsometryEquiv.symm_apply_apply] at this
   filter_upwards [this] with t ht using ht.symm
 
+/-- `lpUncurry` sends the class of `t ↦ [f (t, ·)]` to the class of `f`. -/
+theorem lpUncurry_toLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν))
+    {F : T → Lp E p ν} (hF : ∀ᵐ t ∂μ, F t =ᵐ[ν] fun y => f (t, y)) :
+    lpUncurry 𝕜 hp ((memLp_of_ae_ae_eq hp hf hF).toLp F) = hf.toLp f := by
+  apply (lpUncurry 𝕜 hp).symm.injective
+  rw [LinearIsometryEquiv.symm_apply_apply]
+  refine (MemLp.toLp_congr _ (Lp.memLp _) ((ae_eq_lpUncurry_symm_iff 𝕜 hp _).2 ?_)).trans
+    (Lp.toLp_coeFn _ _)
+  filter_upwards [hF, Measure.ae_ae_of_ae_prod hf.coeFn_toLp] with t h1 h2
+  exact h1.trans (h2.mono fun _ hy => hy.symm)
+
 end Isometry
 
 /-! ### The pairing used by weak formulations (`p = 2`) -/
@@ -430,12 +431,29 @@ theorem integral_inner_lpUncurry_symm (g : Lp E 2 (μ.prod ν)) {ψ : T × Y →
   filter_upwards [h1, h2] with y k1 k2
   rw [k1, k2]
 
+/-- **Pairing identity, joint form.** As `integral_inner_lpUncurry_symm`, with the iterated
+integral written as an integral over `μ × ν` when `⟪g, ψ⟫` is integrable there. -/
+theorem integral_inner_lpUncurry_symm_eq_integral_prod [SFinite μ] (g : Lp E 2 (μ.prod ν))
+    {ψ : T × Y → E} {Ψ : T → Lp E 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y => ψ (t, y))
+    (hgψ : Integrable (fun z => ⟪g z, ψ z⟫_𝕜) (μ.prod ν)) :
+    ∫ t, ⟪(lpUncurry 𝕜 (p := 2) ENNReal.ofNat_ne_top).symm g t, Ψ t⟫_𝕜 ∂μ =
+      ∫ z, ⟪g z, ψ z⟫_𝕜 ∂μ.prod ν := by
+  rw [integral_inner_lpUncurry_symm g hΨ, integral_prod _ hgψ]
+
 /-- Real scalar form of `integral_inner_lpUncurry_symm`. -/
 theorem integral_inner_lpUncurry_symm_real (g : Lp ℝ 2 (μ.prod ν)) {ψ : T × Y → ℝ}
     {Ψ : T → Lp ℝ 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y => ψ (t, y)) :
     ∫ t, ⟪(lpUncurry ℝ (p := 2) ENNReal.ofNat_ne_top).symm g t, Ψ t⟫_ℝ ∂μ =
       ∫ t, ∫ y, g (t, y) * ψ (t, y) ∂ν ∂μ := by
   simpa only [Real.inner_apply] using integral_inner_lpUncurry_symm (𝕜 := ℝ) g hΨ
+
+/-- Real scalar form of `integral_inner_lpUncurry_symm_eq_integral_prod`. -/
+theorem integral_inner_lpUncurry_symm_eq_integral_prod_real [SFinite μ] (g : Lp ℝ 2 (μ.prod ν))
+    {ψ : T × Y → ℝ} {Ψ : T → Lp ℝ 2 ν} (hΨ : ∀ᵐ t ∂μ, Ψ t =ᵐ[ν] fun y => ψ (t, y))
+    (hgψ : Integrable (fun z => g z * ψ z) (μ.prod ν)) :
+    ∫ t, ⟪(lpUncurry ℝ (p := 2) ENNReal.ofNat_ne_top).symm g t, Ψ t⟫_ℝ ∂μ =
+      ∫ z, g z * ψ z ∂μ.prod ν := by
+  rw [integral_inner_lpUncurry_symm_real g hΨ, integral_prod _ hgψ]
 
 end Pairing
 

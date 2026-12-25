@@ -267,6 +267,15 @@ theorem HasWeakFDeriv.exists_continuousOn_ae_eq_integral (hΩ : IsPreconnected (
   · simp only [P, add_sub_add_right_eq_sub]
     exact intervalIntegral.integral_interval_sub_left (hint x hx) (hint y hy)
 
+/-- **One-dimensional Sobolev functions are continuous**: for `Ω ⊆ ℝ` open and preconnected and
+`f ∈ W^{k,p}(Ω; F)`, `k ≥ 1`, any `p`, `f` agrees a.e. on `Ω` with a function `g` continuous on
+`Ω` with `g x - g y = ∫_y^x f'(t) dt` for `x, y ∈ Ω` (`f' = Df(·) 1` the weak derivative). -/
+theorem MemWkp.exists_continuousOn_ae_eq_integral (hΩ : IsPreconnected (Ω : Set ℝ)) {p : ℝ≥0∞}
+    {k : ℕ} {f : ℝ → F} (hf : MemWkp volume Ω p k f) (hk : 1 ≤ k) :
+    ∃ g : ℝ → F, ContinuousOn g Ω ∧ g =ᵐ[volume.restrict Ω] f ∧
+      ∀ x ∈ (Ω : Set ℝ), ∀ y ∈ (Ω : Set ℝ), g x - g y = ∫ t in y..x, weakFDeriv volume Ω f t 1 :=
+  (hf.hasWeakFDeriv_weakFDeriv hk).exists_continuousOn_ae_eq_integral hΩ
+
 /-! ### Weak derivatives along `1` -/
 
 /-- **Primitives are weakly differentiable**: on a connected open set `Ω ⊆ ℝ`, for `t₀ ∈ Ω` and
@@ -314,5 +323,44 @@ theorem HasWeakLineDeriv.exists_ae_eq_add_intervalIntegral_of_integrableOn {a b 
   abel
 
 /-! ### Jumps -/
+
+/-- **A jump excludes a weak derivative.** If, off the point `c`, `u = G + 1_{(c, ∞)} F` near `c`,
+where `G` and `F` are of class `C¹` at `c` and `F c ≠ 0`, then `u` has no weak derivative on any
+open set containing `c`. -/
+theorem not_hasWeakLineDeriv_of_jump {Ω : Opens ℝ} {c : ℝ} (hc : c ∈ Ω) {G F u : ℝ → ℝ}
+    (hG : ContDiffAt ℝ 1 G c) (hF : ContDiffAt ℝ 1 F c) (hFc : F c ≠ 0)
+    (hu : u =ᶠ[𝓝[≠] c] fun x => G x + (Ioi c).indicator F x) (g : ℝ → ℝ) :
+    ¬ HasWeakLineDeriv volume Ω u 1 g := by
+  intro h
+  have hev := ((((hG.eventually (by simp)).and (hF.eventually (by simp))).and
+    (hF.continuousAt.eventually_ne hFc)).and (Ω.isOpen.mem_nhds hc)).and
+    (eventually_nhdsWithin_iff.1 hu)
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.1 hev
+  let Ω' : Opens ℝ := ⟨ball c δ, isOpen_ball⟩
+  have hΩ' : Ω' ≤ Ω := fun x hx => (hball x hx).1.2
+  have hG' : ContDiffOn ℝ 1 G Ω' := fun x hx => (hball x hx).1.1.1.1.contDiffWithinAt
+  have hF' : ContDiffOn ℝ 1 F Ω' := fun x hx => (hball x hx).1.1.1.2.contDiffWithinAt
+  have hψ : ContDiffOn ℝ 1 (fun x => (F x)⁻¹) Ω' := hF'.inv fun x hx => (hball x hx).1.1.2
+  have h' := ((h.mono hΩ').sub (hasWeakLineDeriv_of_contDiffOn hG' 1)).smul_of_contDiffOn hψ
+  refine not_hasWeakLineDeriv_indicator_Ioi (Ω := Ω') (c := c) (mem_ball_self hδ) _
+    (h'.congr_ae ?_ (ae_eq_refl _))
+  have hne : ∀ᵐ x ∂(volume : Measure ℝ), x ≠ c := by
+    simp [ae_iff]
+  refine (ae_restrict_of_ae hne).mp (ae_restrict_of_forall_mem isOpen_ball.measurableSet ?_)
+  intro x hx hxc
+  have hux := (hball x hx).2 hxc
+  have hFx := (hball x hx).1.1.2
+  simp only [Pi.sub_apply, hux, add_sub_cancel_left, smul_eq_mul]
+  by_cases hxi : x ∈ Ioi c <;> simp [hxi, hFx]
+
+/-- **The sign function has no weak derivative** on an open set containing `0`. -/
+theorem not_hasWeakLineDeriv_sign {Ω : Opens ℝ} (hc : (0 : ℝ) ∈ Ω) (g : ℝ → ℝ) :
+    ¬ HasWeakLineDeriv volume Ω Real.sign 1 g := by
+  refine not_hasWeakLineDeriv_of_jump hc (G := fun _ => -1) (F := fun _ => 2) contDiffAt_const
+    contDiffAt_const two_ne_zero ?_ g
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  rcases lt_or_gt_of_ne hx with hx | hx
+  · simp [Real.sign_of_neg hx, not_lt.2 hx.le]
+  · simp [Real.sign_of_pos hx, hx]; norm_num
 
 end PDEResLib

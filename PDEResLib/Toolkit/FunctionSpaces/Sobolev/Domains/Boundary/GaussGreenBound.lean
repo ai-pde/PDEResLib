@@ -118,6 +118,19 @@ theorem GraphChart.lintegral_comp_graphAlong_le (c : GraphChart R Ω) {ρ η : �
     ← lintegral_smul_measure]
   exact lintegral_mono' (c.map_le_boundaryMeasure_restrict_cylinder hρ hη0 hη) le_rfl
 
+/-- **Flat restriction, upper bound**: on a subcylinder of a Lipschitz chart, the integral of `G`
+over the boundary in the cylinder is at most `(1 + L ‖v‖)^{n-1}` times the integral over the ball
+of `ker ℓ` of the restriction `G ∘ Φ` of `G` to the graph. -/
+theorem LipschitzChart.lintegral_le_lintegral_comp_graphAlong (c : LipschitzChart Ω) {ρ η : ℝ}
+    (hρ : ρ ≤ c.r) (hη0 : 0 < η) (hη : η ≤ c.h) {G : E → ℝ≥0∞} (hG : Measurable G) :
+    ∫⁻ x in c.cylinder ρ η, G x ∂boundaryMeasure Ω ≤
+      ((1 + c.L * ‖c.v‖₊ : ℝ≥0) : ℝ≥0∞) ^ (finrank ℝ E - 1) *
+        ∫⁻ y in ball (kerProjAlong c.ℓ c.hv c.center) ρ, G (graphAlong c.ℓ c.v c.g y)
+          ∂(μHE[finrank ℝ E - 1] : Measure (LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))) := by
+  rw [← lintegral_map hG (continuous_graphAlong c.continuous_g).measurable, ← smul_eq_mul,
+    ← lintegral_smul_measure]
+  exact lintegral_mono' (c.boundaryMeasure_restrict_cylinder_le hρ hη0 hη) le_rfl
+
 end ChartIntegrals
 
 /-! ### The band estimate -/
@@ -456,6 +469,88 @@ theorem HasLipschitzBoundary.exists_enorm_setIntegral_fderiv_apply_le
       simp only [heq x (hB (frontier_subset_closure hx))])
   rw [← integral_congr_ae hD, ← hσ]
   exact hC ψ' hψ' hψ'c w
+
+/-- **Gauss–Green inequality** on a bounded Lipschitz domain: there is `C` with
+`‖∫_Ω Dψ(x) w dμ‖ ≤ C ‖w‖ ∫_{∂Ω} ‖ψ‖ dσ` for every `C¹` function `ψ : E → F` and every `w : E`. -/
+theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_apply_le
+    (h : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
+    ∃ C : ℝ≥0, ∀ ψ : E → F, ContDiff ℝ 1 ψ → ∀ w : E,
+      ‖∫ x in Ω, fderiv ℝ ψ x w ∂μ‖ ≤ C * ‖w‖ * ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω := by
+  obtain ⟨C, hC⟩ := h.exists_enorm_setIntegral_fderiv_apply_le (F := F) μ hb
+  refine ⟨C, fun ψ hψ w => ?_⟩
+  have hint : Integrable ψ (boundaryMeasure Ω) :=
+    memLp_one_iff_integrable.1 (h.memLp_boundaryMeasure hb hψ.continuous.continuousOn 1)
+  have h1 := hC ψ hψ w
+  rw [← ofReal_integral_norm_eq_lintegral_enorm hint, ← ofReal_norm, ← ofReal_norm,
+    ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul C.coe_nonneg,
+    ← ENNReal.ofReal_mul (by positivity)] at h1
+  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
+
+/-- **Gauss–Green inequality**, operator-norm form: on a bounded Lipschitz domain there is `C`
+with `‖∫_Ω Dψ dμ‖ ≤ C ∫_{∂Ω} ‖ψ‖ dσ` for every `C¹` function `ψ : E → F`. -/
+theorem HasLipschitzBoundary.exists_norm_setIntegral_fderiv_le [CompleteSpace F]
+    (h : HasLipschitzBoundary Ω) (hb : IsBounded Ω) :
+    ∃ C : ℝ≥0, ∀ ψ : E → F, ContDiff ℝ 1 ψ →
+      ‖∫ x in Ω, fderiv ℝ ψ x ∂μ‖ ≤ C * ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω := by
+  obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_apply_le (F := F) μ hb
+  refine ⟨C, fun ψ hψ => ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w => ?_⟩
+  have hint : Integrable (fderiv ℝ ψ) (μ.restrict Ω) := by
+    haveI : IsFiniteMeasure (μ.restrict Ω) :=
+      isFiniteMeasure_restrict.2 (hb.measure_lt_top (μ := μ)).ne
+    obtain ⟨M, hM⟩ := (hb.isCompact_closure).exists_bound_of_continuousOn
+      (hψ.continuous_fderiv one_ne_zero).continuousOn
+    refine Integrable.of_bound (hψ.continuous_fderiv one_ne_zero).aestronglyMeasurable M ?_
+    exact ae_mono (Measure.restrict_mono subset_closure le_rfl)
+      ((ae_restrict_iff' isClosed_closure.measurableSet).2 (Eventually.of_forall hM))
+  rw [ContinuousLinearMap.integral_apply hint]
+  exact (hC ψ hψ w).trans_eq (by ring)
+
+/-- **Gauss–Green inequality**, divergence form: on a bounded Lipschitz domain there is `C` with
+`|∫_Ω div V dμ| ≤ C ∫_{∂Ω} ‖V‖ dσ` for every `C¹` vector field `V : E → E`, where
+`div V = tr (DV)` is the (basis-free) divergence. -/
+theorem HasLipschitzBoundary.exists_abs_setIntegral_divergence_le (h : HasLipschitzBoundary Ω)
+    (hb : IsBounded Ω) :
+    ∃ C : ℝ≥0, ∀ V : E → E, ContDiff ℝ 1 V →
+      |∫ x in Ω, LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) ∂μ| ≤
+        C * ∫ x, ‖V x‖ ∂boundaryMeasure Ω := by
+  obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_le (F := E) μ hb
+  let tr : (E →L[ℝ] E) →L[ℝ] ℝ :=
+    LinearMap.toContinuousLinearMap (LinearMap.trace ℝ E ∘ₗ ContinuousLinearMap.coeLM ℝ)
+  refine ⟨‖tr‖₊ * C, fun V hV => ?_⟩
+  have hint : Integrable (fderiv ℝ V) (μ.restrict Ω) := by
+    haveI : IsFiniteMeasure (μ.restrict Ω) :=
+      isFiniteMeasure_restrict.2 (hb.measure_lt_top (μ := μ)).ne
+    obtain ⟨M, hM⟩ := (hb.isCompact_closure).exists_bound_of_continuousOn
+      (hV.continuous_fderiv one_ne_zero).continuousOn
+    refine Integrable.of_bound (hV.continuous_fderiv one_ne_zero).aestronglyMeasurable M ?_
+    exact ae_mono (Measure.restrict_mono subset_closure le_rfl)
+      ((ae_restrict_iff' isClosed_closure.measurableSet).2 (Eventually.of_forall hM))
+  have htr : ∀ A : E →L[ℝ] E, tr A = LinearMap.trace ℝ E (A : E →ₗ[ℝ] E) := fun _ => rfl
+  simp_rw [← htr]
+  rw [tr.integral_comp_comm hint, ← Real.norm_eq_abs]
+  calc ‖tr (∫ x in Ω, fderiv ℝ V x ∂μ)‖ ≤ ‖tr‖ * ‖∫ x in Ω, fderiv ℝ V x ∂μ‖ := tr.le_opNorm _
+    _ ≤ ‖tr‖ * (C * ∫ x, ‖V x‖ ∂boundaryMeasure Ω) := by gcongr; exact hC V hV
+    _ = _ := by push_cast; ring
+
+/-- **Zero boundary values**: on a bounded Lipschitz domain, `∫_Ω Dψ dμ = 0` for every `C¹`
+function `ψ : E → F` vanishing on `∂Ω`. -/
+theorem HasLipschitzBoundary.setIntegral_fderiv_eq_zero [CompleteSpace F]
+    (h : HasLipschitzBoundary Ω) (hb : IsBounded Ω) {ψ : E → F} (hψ : ContDiff ℝ 1 ψ)
+    (hψ0 : ∀ x ∈ frontier Ω, ψ x = 0) : ∫ x in Ω, fderiv ℝ ψ x ∂μ = 0 := by
+  obtain ⟨C, hC⟩ := h.exists_norm_setIntegral_fderiv_le (F := F) μ hb
+  have h0 : ∫ x, ‖ψ x‖ ∂boundaryMeasure Ω = 0 := integral_eq_zero_of_ae
+    (ae_mem_frontier_boundaryMeasure.mono fun x hx => by simp [hψ0 x hx])
+  exact norm_le_zero_iff.1 ((hC ψ hψ).trans_eq (by rw [h0, mul_zero]))
+
+/-- **Zero boundary values**, divergence form: on a bounded Lipschitz domain, `∫_Ω div V dμ = 0`
+for every `C¹` vector field `V` vanishing on `∂Ω`. -/
+theorem HasLipschitzBoundary.setIntegral_divergence_eq_zero (h : HasLipschitzBoundary Ω)
+    (hb : IsBounded Ω) {V : E → E} (hV : ContDiff ℝ 1 V) (hV0 : ∀ x ∈ frontier Ω, V x = 0) :
+    ∫ x in Ω, LinearMap.trace ℝ E (fderiv ℝ V x : E →ₗ[ℝ] E) ∂μ = 0 := by
+  obtain ⟨C, hC⟩ := h.exists_abs_setIntegral_divergence_le μ hb
+  have h0 : ∫ x, ‖V x‖ ∂boundaryMeasure Ω = 0 := integral_eq_zero_of_ae
+    (ae_mem_frontier_boundaryMeasure.mono fun x hx => by simp [hV0 x hx])
+  exact abs_nonpos_iff.1 ((hC V hV).trans_eq (by rw [h0, mul_zero]))
 
 end GaussGreen
 

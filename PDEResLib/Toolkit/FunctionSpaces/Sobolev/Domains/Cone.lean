@@ -104,6 +104,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def finiteCone (x d : E) (h θ : ℝ) : Set E :=
   {y | ∃ t ∈ Ioo (0 : ℝ) h, ∃ w ∈ ball d θ, x + t • w = y}
 
+/-- Membership in a finite cone. -/
+theorem mem_finiteCone {x d y : E} {h θ : ℝ} :
+    y ∈ finiteCone x d h θ ↔ ∃ t ∈ Ioo (0 : ℝ) h, ∃ w ∈ ball d θ, x + t • w = y :=
+  Iff.rfl
+
 /-- `x + t • w` lies in the cone for `0 < t < h` and `‖w - d‖ < θ`. -/
 theorem add_smul_mem_finiteCone {x d w : E} {h θ t : ℝ} (ht : t ∈ Ioo 0 h)
     (hw : w ∈ ball d θ) : x + t • w ∈ finiteCone x d h θ :=
@@ -120,6 +125,17 @@ theorem finiteCone_subset_finiteCone {x d d' : E} {h θ θ' : ℝ} (hb : ball d 
     finiteCone x d h θ ⊆ finiteCone x d' h θ' := by
   rintro _ ⟨t, ht, w, hw, rfl⟩
   exact ⟨t, ht, w, hb hw, rfl⟩
+
+/-- Translating a finite cone translates its vertex. -/
+theorem vadd_finiteCone (a x d : E) (h θ : ℝ) :
+    a +ᵥ finiteCone x d h θ = finiteCone (a + x) d h θ := by
+  ext y
+  simp only [mem_vadd_set, mem_finiteCone, vadd_eq_add]
+  constructor
+  · rintro ⟨_, ⟨t, ht, w, hw, rfl⟩, rfl⟩
+    exact ⟨t, ht, w, hw, by abel⟩
+  · rintro ⟨t, ht, w, hw, rfl⟩
+    exact ⟨_, ⟨t, ht, w, hw, rfl⟩, by abel⟩
 
 /-- A point of a finite cone lies within `h (‖d‖ + θ)` of the vertex. -/
 theorem finiteCone_subset_ball (x d : E) (h θ : ℝ) :
@@ -170,10 +186,20 @@ private theorem add_inv_smul_mem_ball {d w e : E} {t θ : ℝ} (ht : 0 < t)
     _ ≤ ‖w - d‖ + ‖t⁻¹ • e‖ := norm_add_le _ _
     _ < θ := by linarith
 
-/-- If `0 < t`, then `t • (w + t⁻¹ • e)` equals `t • w + e`. -/
 private theorem smul_add_inv_smul {w e : E} {t : ℝ} (ht : 0 < t) :
     t • (w + t⁻¹ • e) = t • w + e := by
   rw [smul_add, smul_smul, mul_inv_cancel₀ ht.ne', one_smul]
+
+/-- Finite cones are open. -/
+theorem isOpen_finiteCone (x d : E) (h θ : ℝ) : IsOpen (finiteCone x d h θ) := by
+  rw [Metric.isOpen_iff]
+  rintro _ ⟨t, ht, w, hw, rfl⟩
+  have hw' : ‖w - d‖ < θ := by rwa [mem_ball, dist_eq_norm] at hw
+  refine ⟨t * (θ - ‖w - d‖), mul_pos ht.1 (by linarith), fun y hy => ?_⟩
+  rw [mem_ball, dist_eq_norm] at hy
+  refine ⟨t, ht, _, add_inv_smul_mem_ball ht.1 hy, ?_⟩
+  rw [smul_add_inv_smul ht.1]
+  abel
 
 /-- The set of vertices `x` whose cone `finiteCone x d h θ` lies in `U` is closed, for any `U`. -/
 theorem isClosed_setOf_finiteCone_subset (U : Set E) (d : E) (h θ : ℝ) :
@@ -243,6 +269,19 @@ theorem convex_insert_finiteCone (x d : E) (h θ : ℝ) :
           = (a + b) • x + ((a * t₁) • w₁ + (b * t₂) • w₂) := by rw [hab, one_smul]
         _ = _ := by rw [add_smul]; abel
 
+/-- **The measure of a finite cone**: `(h θ / 2)ⁿ μ(B₁) ≤ μ(finiteCone x d h θ)` for an additive
+Haar measure `μ` on a finite-dimensional `E`, `n = dim E`, and `0 < h`, `0 < θ`. -/
+theorem le_measure_finiteCone [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (μ : Measure E) [μ.IsAddHaarMeasure] (x d : E) {h θ : ℝ} (hh : 0 < h) (hθ : 0 < θ) :
+    ENNReal.ofReal ((h / 2 * θ) ^ finrank ℝ E) * μ (ball 0 1) ≤ μ (finiteCone x d h θ) := by
+  rw [← Measure.addHaar_ball_of_pos μ (x + (h / 2) • d) (by positivity)]
+  exact measure_mono (ball_subset_finiteCone hh)
+
+/-- Finite cones have finite measure. -/
+theorem measure_finiteCone_ne_top [FiniteDimensional ℝ E] [MeasurableSpace E] {μ : Measure E}
+    [μ.IsAddHaarMeasure] (x d : E) (h θ : ℝ) : μ (finiteCone x d h θ) ≠ ∞ :=
+  ((measure_mono (finiteCone_subset_ball x d h θ)).trans_lt measure_ball_lt_top).ne
+
 /-! ### The cone condition -/
 
 /-- **The cone condition of `A` inside `U`** with height `h` and aperture `θ`: every point `x ∈ A`
@@ -266,11 +305,93 @@ theorem mono (hc : ConeConditionOn U A h θ) (hU : U ⊆ U') (hA : A' ⊆ A) (hh
   obtain ⟨d, hd, hsub⟩ := hc x (hA hx)
   exact ⟨d, hd, (finiteCone_mono hh hθ).trans (hsub.trans hU)⟩
 
+/-- The cone condition persists for smaller heights. -/
+theorem mono_height (hc : ConeConditionOn U A h θ) (hh : h' ≤ h) : ConeConditionOn U A h' θ :=
+  hc.mono subset_rfl subset_rfl hh le_rfl
+
+/-- The cone condition persists for smaller apertures. -/
+theorem mono_aperture (hc : ConeConditionOn U A h θ) (hθ : θ' ≤ θ) :
+    ConeConditionOn U A h θ' :=
+  hc.mono subset_rfl subset_rfl le_rfl hθ
+
 /-- The cone condition (with common constants) passes to unions of the vertex sets. -/
 theorem iUnion {ι : Sort*} {A : ι → Set E} (hc : ∀ i, ConeConditionOn U (A i) h θ) :
     ConeConditionOn U (⋃ i, A i) h θ := fun x hx => by
   obtain ⟨i, hi⟩ := mem_iUnion.1 hx
   exact hc i x hi
+
+/-- The cone condition is invariant under translations. -/
+theorem vadd (hc : ConeConditionOn U A h θ) (a : E) : ConeConditionOn (a +ᵥ U) (a +ᵥ A) h θ := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨d, hd, hsub⟩ := hc x hx
+  refine ⟨d, hd, ?_⟩
+  show finiteCone (a + x) d h θ ⊆ a +ᵥ U
+  rw [← vadd_finiteCone]
+  exact vadd_set_mono hsub
+
+/-- The cone condition is invariant under linear isometric equivalences. -/
+theorem image_linearIsometryEquiv {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    (hc : ConeConditionOn U A h θ) (L : E ≃ₗᵢ[ℝ] E') : ConeConditionOn (L '' U) (L '' A) h θ := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨d, hd, hsub⟩ := hc x hx
+  refine ⟨L d, by rw [L.norm_map, hd], ?_⟩
+  rintro _ ⟨t, ht, w', hw', rfl⟩
+  refine ⟨x + t • L.symm w', hsub ⟨t, ht, L.symm w', ?_, rfl⟩, by simp⟩
+  rw [mem_ball, dist_eq_norm] at hw' ⊢
+  rwa [← L.symm.norm_map, map_sub, L.symm_apply_apply] at hw'
+
+/-- The cone condition under a continuous linear equivalence `L`: the height becomes
+`h / ‖L⁻¹‖` and the aperture `θ / (‖L‖ ‖L⁻¹‖)`. -/
+theorem image_continuousLinearEquiv {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    (hc : ConeConditionOn U A h θ) (L : E ≃L[ℝ] E') :
+    ConeConditionOn (L '' U) (L '' A)
+      (h / ‖(L.symm : E' →L[ℝ] E)‖) (θ / (‖(L : E →L[ℝ] E')‖ * ‖(L.symm : E' →L[ℝ] E)‖)) := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨d, hd, hsub⟩ := hc x hx
+  set N := ‖(L : E →L[ℝ] E')‖
+  set N' := ‖(L.symm : E' →L[ℝ] E)‖
+  set a := ‖L d‖
+  have hdd : L.symm (L d) = d := L.symm_apply_apply d
+  have ha1 : 1 ≤ N' * a := by
+    calc (1 : ℝ) = ‖L.symm (L d)‖ := by rw [hdd, hd]
+      _ ≤ N' * a := (L.symm : E' →L[ℝ] E).le_opNorm _
+  have haN : a ≤ N := by
+    calc a ≤ N * ‖d‖ := (L : E →L[ℝ] E').le_opNorm d
+      _ = N := by rw [hd, mul_one]
+  have ha0 : 0 < a := by
+    rcases (norm_nonneg (L d)).eq_or_lt with h0 | h0
+    · have : a = 0 := h0.symm
+      rw [this, mul_zero] at ha1; linarith
+    · exact h0
+  have hN'0 : 0 < N' := by
+    rcases (norm_nonneg (L.symm : E' →L[ℝ] E)).eq_or_lt with h0 | h0
+    · have : N' = 0 := h0.symm
+      rw [this, zero_mul] at ha1; linarith
+    · exact h0
+  refine ⟨a⁻¹ • L d, by rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 ha0.le),
+    inv_mul_cancel₀ ha0.ne'], ?_⟩
+  rintro _ ⟨t, ht, w', hw', rfl⟩
+  rw [mem_ball, dist_eq_norm] at hw'
+  refine ⟨x + (t / a) • (a • L.symm w'), hsub ⟨t / a, ⟨div_pos ht.1 ha0, ?_⟩, _, ?_, rfl⟩, ?_⟩
+  · rw [div_lt_iff₀ ha0]
+    calc t < h / N' := ht.2
+      _ ≤ h / N' * (N' * a) :=
+          le_mul_of_one_le_right (ht.1.trans ht.2).le ha1
+      _ = h * a := by field_simp
+  · rw [mem_ball, dist_eq_norm]
+    have e : a • L.symm w' - d = L.symm (a • (w' - a⁻¹ • L d)) := by
+      rw [map_smul, map_sub, map_smul, hdd, smul_sub, smul_smul, mul_inv_cancel₀ ha0.ne',
+        one_smul]
+    rw [e]
+    calc ‖L.symm (a • (w' - a⁻¹ • L d))‖ ≤ N' * ‖a • (w' - a⁻¹ • L d)‖ :=
+          (L.symm : E' →L[ℝ] E).le_opNorm _
+      _ = N' * a * ‖w' - a⁻¹ • L d‖ := by
+          rw [norm_smul, Real.norm_of_nonneg ha0.le, mul_assoc]
+      _ ≤ N' * N * ‖w' - a⁻¹ • L d‖ := by gcongr
+      _ < N' * N * (θ / (N * N')) := mul_lt_mul_of_pos_left hw' (by
+          have := ha0.trans_le haN; positivity)
+      _ = θ := by have := ha0.trans_le haN; field_simp
+  · rw [map_add, map_smul, map_smul, L.apply_symm_apply, smul_smul, div_mul_cancel₀ _ ha0.ne']
 
 end ConeConditionOn
 
@@ -278,9 +399,124 @@ namespace HasConeCondition
 
 variable {Ω : Set E}
 
+/-- `ConeConditionOn Ω Ω h θ` with `h, θ > 0` gives the cone condition. -/
+theorem of_coneConditionOn {h θ : ℝ} (hh : 0 < h) (hθ : 0 < θ) (hc : ConeConditionOn Ω Ω h θ) :
+    HasConeCondition Ω :=
+  ⟨h, θ, hh, hθ, hc⟩
+
+/-- The cone condition is invariant under translations. -/
+theorem vadd (hc : HasConeCondition Ω) (a : E) : HasConeCondition (a +ᵥ Ω) := by
+  obtain ⟨h, θ, hh, hθ, hc⟩ := hc
+  exact ⟨h, θ, hh, hθ, hc.vadd a⟩
+
+/-- The cone condition is invariant under linear isometric equivalences. -/
+theorem image_linearIsometryEquiv {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    (hc : HasConeCondition Ω) (L : E ≃ₗᵢ[ℝ] E') : HasConeCondition (L '' Ω) := by
+  obtain ⟨h, θ, hh, hθ, hc⟩ := hc
+  exact ⟨h, θ, hh, hθ, hc.image_linearIsometryEquiv L⟩
+
+/-- The cone condition under a continuous linear equivalence. -/
+theorem image_continuousLinearEquiv {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    (hc : HasConeCondition Ω) (L : E ≃L[ℝ] E') : HasConeCondition (L '' Ω) := by
+  obtain ⟨h, θ, hh, hθ, hc⟩ := hc
+  rcases Ω.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
+  · exact ⟨1, 1, one_pos, one_pos, by simp [ConeConditionOn]⟩
+  obtain ⟨d, hd, -⟩ := hc x hx
+  have h1 : 1 ≤ ‖(L.symm : E' →L[ℝ] E)‖ * ‖(L : E →L[ℝ] E')‖ := by
+    calc (1 : ℝ) = ‖L.symm (L d)‖ := by rw [L.symm_apply_apply, hd]
+      _ ≤ ‖(L.symm : E' →L[ℝ] E)‖ * ‖L d‖ := (L.symm : E' →L[ℝ] E).le_opNorm _
+      _ ≤ ‖(L.symm : E' →L[ℝ] E)‖ * (‖(L : E →L[ℝ] E')‖ * ‖d‖) :=
+          mul_le_mul_of_nonneg_left ((L : E →L[ℝ] E').le_opNorm d) (norm_nonneg _)
+      _ = _ := by rw [hd, mul_one]
+  have hN' : 0 < ‖(L.symm : E' →L[ℝ] E)‖ := by
+    rcases (norm_nonneg (L.symm : E' →L[ℝ] E)).eq_or_lt with h0 | h0
+    · rw [← h0, zero_mul] at h1; linarith
+    · exact h0
+  have hN : 0 < ‖(L : E →L[ℝ] E')‖ := by
+    rcases (norm_nonneg (L : E →L[ℝ] E')).eq_or_lt with h0 | h0
+    · rw [← h0, mul_zero] at h1; linarith
+    · exact h0
+  exact ⟨_, _, div_pos hh hN', div_pos hθ (mul_pos hN hN'), hc.image_continuousLinearEquiv L⟩
+
 end HasConeCondition
 
 /-! ### Convex sets and balls -/
+
+/-- **Convex sets have the cone condition**, with explicit constants: if `Ω` is convex and
+`ball x₀ r ⊆ Ω ⊆ ball x₀ R`, then `ConeConditionOn Ω Ω (r / 4) (min 1 (r / R))`. -/
+theorem coneConditionOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Convex ℝ Ω) {x₀ : E}
+    {r R : ℝ} (hr : 0 < r) (hball : ball x₀ r ⊆ Ω) (hR : Ω ⊆ ball x₀ R) :
+    ConeConditionOn Ω Ω (r / 4) (min 1 (r / R)) := by
+  intro x hx
+  have hxR : ‖x₀ - x‖ < R := by
+    have := hR hx; rwa [mem_ball, dist_eq_norm, ← norm_neg, neg_sub] at this
+  set L := ‖x₀ - x‖
+  have hw2 : ∀ {d w : E}, ‖d‖ = 1 → w ∈ ball d (min 1 (r / R)) → ‖w‖ < 2 := by
+    intro d w hd hw
+    rw [mem_ball, dist_eq_norm] at hw
+    calc ‖w‖ = ‖(w - d) + d‖ := by rw [sub_add_cancel]
+      _ ≤ ‖w - d‖ + ‖d‖ := norm_add_le _ _
+      _ < 2 := by linarith [min_le_left 1 (r / R)]
+  rcases lt_or_ge L (r / 2) with hL | hL
+  · -- the vertex is close to `x₀`: any axis works
+    obtain ⟨d, hd⟩ := exists_norm_eq E zero_le_one
+    refine ⟨d, hd, ?_⟩
+    rintro _ ⟨t, ht, w, hw, rfl⟩
+    refine hball ?_
+    rw [mem_ball, dist_eq_norm]
+    calc ‖x + t • w - x₀‖ = ‖t • w - (x₀ - x)‖ := by congr 1; abel
+      _ ≤ ‖t • w‖ + L := norm_sub_le _ _
+      _ < r := by
+          rw [norm_smul, Real.norm_of_nonneg ht.1.le]
+          nlinarith [hw2 hd hw, ht.1, ht.2, norm_nonneg w]
+  · -- the axis points towards `x₀`
+    have hL0 : 0 < L := by linarith
+    have hR0 : 0 < R := hL0.trans hxR
+    refine ⟨L⁻¹ • (x₀ - x), by rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hL0.le),
+      inv_mul_cancel₀ hL0.ne'], ?_⟩
+    rintro _ ⟨t, ht, w, hw, rfl⟩
+    have hz : x + L • w ∈ Ω := by
+      refine hball ?_
+      rw [mem_ball, dist_eq_norm] at hw ⊢
+      have e : x + L • w - x₀ = L • (w - L⁻¹ • (x₀ - x)) := by
+        rw [smul_sub, smul_smul, mul_inv_cancel₀ hL0.ne', one_smul]; abel
+      rw [e, norm_smul, Real.norm_of_nonneg hL0.le]
+      calc L * ‖w - L⁻¹ • (x₀ - x)‖ ≤ R * ‖w - L⁻¹ • (x₀ - x)‖ :=
+            mul_le_mul_of_nonneg_right hxR.le (norm_nonneg _)
+        _ < R * (r / R) := mul_lt_mul_of_pos_left (hw.trans_le (min_le_right _ _)) hR0
+        _ = r := by field_simp
+    have hmem := hΩ.add_smul_sub_mem hx hz (t := t / L)
+      ⟨div_nonneg ht.1.le hL0.le, (div_le_one hL0).2 (by linarith [ht.2])⟩
+    rwa [add_sub_cancel_left, smul_smul, div_mul_cancel₀ _ hL0.ne'] at hmem
+
+/-- **Every bounded convex set with nonempty interior has the cone condition.** -/
+theorem _root_.Convex.hasConeCondition [Nontrivial E] {Ω : Set E} (hΩ : Convex ℝ Ω)
+    (hb : IsBounded Ω) (hint : (interior Ω).Nonempty) : HasConeCondition Ω := by
+  obtain ⟨x₀, hx₀⟩ := hint
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.1 (mem_interior_iff_mem_nhds.1 hx₀)
+  obtain ⟨R, hR⟩ := hb.subset_ball x₀
+  have hR0 : 0 < R := by
+    have := hR (interior_subset hx₀); rwa [mem_ball, dist_self] at this
+  exact ⟨_, _, by positivity, lt_min one_pos (div_pos hr hR0),
+    coneConditionOn_of_convex hΩ hr hball hR⟩
+
+/-- Balls have the cone condition with height `r / 4` and aperture `1`. -/
+theorem coneConditionOn_ball [Nontrivial E] (x : E) {r : ℝ} (hr : 0 < r) :
+    ConeConditionOn (ball x r) (ball x r) (r / 4) 1 := by
+  simpa [div_self hr.ne'] using
+    coneConditionOn_of_convex (convex_ball x r) hr subset_rfl subset_rfl
+
+/-- Open balls have the cone condition. -/
+theorem hasConeCondition_ball [Nontrivial E] (x : E) {r : ℝ} (hr : 0 < r) :
+    HasConeCondition (ball x r) :=
+  ⟨_, _, by positivity, one_pos, coneConditionOn_ball x hr⟩
+
+/-- Closed balls of positive radius have the cone condition. -/
+theorem hasConeCondition_closedBall [Nontrivial E] (x : E) {r : ℝ} (hr : 0 < r) :
+    HasConeCondition (closedBall x r) :=
+  Convex.hasConeCondition (convex_closedBall x r) isBounded_closedBall
+    ⟨x, interior_mono ball_subset_closedBall
+      (by rw [isOpen_ball.interior_eq]; exact mem_ball_self hr)⟩
 
 /-! ### Finitely many axes -/
 
@@ -304,5 +540,97 @@ theorem exists_finset_forall_coneConditionOn [FiniteDimensional ℝ E] {θ : ℝ
   linarith
 
 /-! ### Cones of the old shape -/
+
+/-- **Old cones give the new cone condition with a fixed axis.** If
+`closedBall (x - ρ • v) ρ ⊆ U` for all `0 < ρ < r₀` and `x ∈ A`, then every `x ∈ A` is the vertex
+of `finiteCone x (-v) r₀ 1 ⊆ U`. -/
+theorem finiteCone_subset_of_closedBall_subset {U A : Set E} {v : E} {r₀ : ℝ}
+    (hball : ∀ ρ ∈ Ioo 0 r₀, ∀ x ∈ A, closedBall (x - ρ • v) ρ ⊆ U) :
+    ∀ x ∈ A, finiteCone x (-v) r₀ 1 ⊆ U := by
+  rintro x hx _ ⟨t, ht, b, hb, rfl⟩
+  refine hball t ht x hx ?_
+  rw [mem_ball, dist_eq_norm, sub_neg_eq_add] at hb
+  rw [mem_closedBall, dist_eq_norm, show x + t • b - (x - t • v) = t • (b + v) by
+    rw [smul_add]; abel, norm_smul, Real.norm_of_nonneg ht.1.le]
+  exact mul_le_of_le_one_right ht.1.le hb.le
+
+/-- **Old cone conditions imply the new one.** If `‖v‖ ≤ M` and
+`closedBall (x - ρ • v) ρ ⊆ U` for all `0 < ρ < r₀` and `x ∈ A`, then
+`ConeConditionOn U A (r₀ / 2) (1 / (M + 1))`. This covers `Sobolev.HasConeCondition U A w Λ r₀`
+(`v = Λ • w`), the Lipschitz cone covers (piecewise, see `ConeConditionOn.iUnion`) and the inward
+cone condition `closedBall (P - ε • a) ε ⊆ U` (`v = a`); see the module docstring. -/
+theorem coneConditionOn_of_closedBall_subset [Nontrivial E] {U A : Set E} {v : E} {r₀ M : ℝ}
+    (hr₀ : 0 < r₀) (hM : ‖v‖ ≤ M)
+    (hball : ∀ ρ ∈ Ioo 0 r₀, ∀ x ∈ A, closedBall (x - ρ • v) ρ ⊆ U) :
+    ConeConditionOn U A (r₀ / 2) (1 / (M + 1)) := by
+  set a := ‖v‖ with ha_def
+  have ha : 0 ≤ a := norm_nonneg v
+  have hM0 : 0 ≤ M := ha.trans hM
+  -- a unit axis `d` with `v = -a • d`
+  obtain ⟨d, hd, hvd⟩ : ∃ d : E, ‖d‖ = 1 ∧ v = -(a • d) := by
+    rcases eq_or_ne v 0 with hv | hv
+    · obtain ⟨d, hd⟩ := exists_norm_eq E zero_le_one
+      exact ⟨d, hd, by simp [ha_def, hv]⟩
+    · have ha0 : 0 < a := norm_pos_iff.2 hv
+      refine ⟨-(a⁻¹ • v), ?_, ?_⟩
+      · rw [norm_neg, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 ha), inv_mul_cancel₀ ha0.ne']
+      · rw [smul_neg, neg_neg, smul_smul, mul_inv_cancel₀ ha0.ne', one_smul]
+  set θ := 1 / (M + 1) with hθ_def
+  have hθ0 : 0 < θ := by positivity
+  have hθ1 : θ ≤ 1 := by rw [hθ_def, div_le_one (by linarith)]; linarith
+  have haθ : a * θ ≤ 1 := by
+    rw [hθ_def, mul_one_div, div_le_one (by linarith)]; linarith
+  set c := (1 + θ) / (1 + a) with hc_def
+  have hc0 : 0 < c := by positivity
+  have hca : c * a ≤ 1 := by
+    rw [hc_def, div_mul_eq_mul_div, div_le_one (by linarith)]; nlinarith
+  have hc1 : c * (1 + a) = 1 + θ := by rw [hc_def]; field_simp
+  have hc2 : c ≤ 2 := by
+    rw [hc_def, div_le_iff₀ (by linarith)]; nlinarith
+  intro x hx
+  refine ⟨d, hd, ?_⟩
+  rintro _ ⟨t, ht, w, hw, rfl⟩
+  rw [mem_ball, dist_eq_norm] at hw
+  have hρ : t * c ∈ Ioo 0 r₀ := ⟨mul_pos ht.1 hc0, by nlinarith [ht.1, ht.2]⟩
+  refine hball _ hρ x hx ?_
+  rw [mem_closedBall, dist_eq_norm]
+  have e : x + t • w - (x - (t * c) • v) = t • ((w - d) + (1 - c * a) • d) := by
+    rw [hvd]
+    module
+  rw [e, norm_smul, Real.norm_of_nonneg ht.1.le]
+  refine mul_le_mul_of_nonneg_left ?_ ht.1.le
+  calc ‖(w - d) + (1 - c * a) • d‖ ≤ ‖w - d‖ + ‖(1 - c * a) • d‖ := norm_add_le _ _
+    _ = ‖w - d‖ + (1 - c * a) := by
+        rw [norm_smul, hd, mul_one, Real.norm_of_nonneg (by linarith)]
+    _ ≤ θ + (1 - c * a) := by linarith
+    _ = c := by linarith
+
+/-- The segment form of the old cone condition (`Sobolev.HasConeCondition U A w Λ r₀` unfolds to
+the hypothesis, on `Fin d → ℝ` with the sup norm) gives the closed-ball form of
+`coneConditionOn_of_closedBall_subset` (only `t = 1` is used). -/
+theorem closedBall_subset_of_forall_add_smul_mem {U A : Set E} {w : E} {Λ r₀ : ℝ}
+    (h : ∀ ρ : ℝ, 0 < ρ → ρ < r₀ → ∀ x ∈ A, ∀ k : E, ‖k + (Λ * ρ) • w‖ ≤ ρ →
+      ∀ t ∈ Icc (0 : ℝ) 1, x + t • k ∈ U) :
+    ∀ ρ ∈ Ioo 0 r₀, ∀ x ∈ A, closedBall (x - ρ • (Λ • w)) ρ ⊆ U := by
+  intro ρ hρ x hx y hy
+  have hk : ‖(y - x) + (Λ * ρ) • w‖ ≤ ρ := by
+    rw [mem_closedBall, dist_eq_norm] at hy
+    rwa [show y - x + (Λ * ρ) • w = y - (x - ρ • (Λ • w)) by rw [smul_smul, mul_comm]; abel]
+  simpa using h ρ hρ.1 hρ.2 x hx (y - x) hk 1 ⟨zero_le_one, le_rfl⟩
+
+/-- **The old cone condition implies the new one.** If (the unfolding of)
+`Sobolev.HasConeCondition U A w Λ r₀` holds with `0 < r₀`, `‖w‖ ≤ 1`, `0 ≤ Λ`, then `A ⊆ U` and
+`ConeConditionOn U A (r₀ / 2) (1 / (Λ + 1))`. -/
+theorem coneConditionOn_of_forall_add_smul_mem [Nontrivial E] {U A : Set E} {w : E} {Λ r₀ : ℝ}
+    (hr₀ : 0 < r₀) (hw : ‖w‖ ≤ 1) (hΛ : 0 ≤ Λ)
+    (h : ∀ ρ : ℝ, 0 < ρ → ρ < r₀ → ∀ x ∈ A, ∀ k : E, ‖k + (Λ * ρ) • w‖ ≤ ρ →
+      ∀ t ∈ Icc (0 : ℝ) 1, x + t • k ∈ U) :
+    A ⊆ U ∧ ConeConditionOn U A (r₀ / 2) (1 / (Λ + 1)) := by
+  refine ⟨fun x hx => ?_, coneConditionOn_of_closedBall_subset hr₀ ?_
+    (closedBall_subset_of_forall_add_smul_mem h)⟩
+  · simpa using h (r₀ / 2) (by positivity) (by linarith) x hx (-((Λ * (r₀ / 2)) • w))
+      (by simp; positivity) 0 ⟨le_rfl, zero_le_one⟩
+  · rw [norm_smul, Real.norm_of_nonneg hΛ]
+    exact mul_le_of_le_one_right hΛ hw
 
 end PDEResLib

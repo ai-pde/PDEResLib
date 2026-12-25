@@ -1,6 +1,5 @@
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Analysis.MeanInequalitiesPow
-import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.NormEquivalence
 
 /-!
 # `ℓ¹ ⊂ ℓ^r` for nonnegative sequences, in `ℝ≥0∞`
@@ -25,8 +24,15 @@ namespace ENNRealSequence
 
 /-- Finite-sum superadditivity of `x ↦ x^r` (`r ≥ 1`) in `ℝ≥0∞`: `∑_{i∈s} aᵢ^r ≤ (∑_{i∈s} aᵢ)^r`. -/
 theorem sum_rpow_le_rpow_sum {ι : Type*} (s : Finset ι) (a : ι → ℝ≥0∞) {r : ℝ} (hr : 1 ≤ r) :
-    ∑ i ∈ s, a i ^ r ≤ (∑ i ∈ s, a i) ^ r :=
-  _root_.Sobolev.enn_sum_rpow_le_rpow_sum s a hr
+    ∑ i ∈ s, a i ^ r ≤ (∑ i ∈ s, a i) ^ r := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi, Finset.sum_insert hi]
+    calc a i ^ r + ∑ j ∈ s, a j ^ r
+        ≤ a i ^ r + (∑ j ∈ s, a j) ^ r := by gcongr
+      _ ≤ (a i + ∑ j ∈ s, a j) ^ r := ENNReal.add_rpow_le_rpow_add _ _ hr
 
 /-- `∑ aᵢ^r ≤ (∑ aᵢ)^r` in `ℝ≥0∞` for `r ≥ 1`. -/
 theorem tsum_rpow_le_rpow_tsum {ι : Type*} (a : ι → ℝ≥0∞) {r : ℝ} (hr : 1 ≤ r) :
@@ -34,5 +40,13 @@ theorem tsum_rpow_le_rpow_tsum {ι : Type*} (a : ι → ℝ≥0∞) {r : ℝ} (h
   rw [ENNReal.tsum_eq_iSup_sum]
   refine iSup_le fun s => (sum_rpow_le_rpow_sum s a hr).trans ?_
   exact ENNReal.rpow_le_rpow (ENNReal.sum_le_tsum s) (zero_le_one.trans hr)
+
+/-- `(∑ aᵢ^r)^{1/r} ≤ ∑ aᵢ` in `ℝ≥0∞` for `r ≥ 1` (`ℓ¹ ⊂ ℓ^r`). -/
+theorem rpow_inv_tsum_rpow_le_tsum {ι : Type*} (a : ι → ℝ≥0∞) {r : ℝ} (hr : 1 ≤ r) :
+    (∑' i, a i ^ r) ^ (1 / r) ≤ ∑' i, a i := by
+  have hr0 : r ≠ 0 := (zero_lt_one.trans_le hr).ne'
+  calc (∑' i, a i ^ r) ^ (1 / r) ≤ ((∑' i, a i) ^ r) ^ (1 / r) :=
+        ENNReal.rpow_le_rpow (tsum_rpow_le_rpow_tsum a hr) (by positivity)
+    _ = ∑' i, a i := by rw [one_div, ENNReal.rpow_rpow_inv hr0]
 
 end ENNRealSequence

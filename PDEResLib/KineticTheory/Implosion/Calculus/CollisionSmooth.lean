@@ -147,7 +147,6 @@ namespace IsSchwartzFamily
 
 variable {f g : P → Vel 3 → ℝ}
 
-/-- If `IsSchwartzFamily f`, then `jointFn f` is smooth. -/
 theorem contDiff (hf : IsSchwartzFamily f) : ContDiff ℝ ∞ (jointFn f) := hf.1
 
 /-- Slices are smooth. -/
@@ -298,7 +297,6 @@ def transLin : (P × Vel 3) × Vel 3 →L[ℝ] P × Vel 3 :=
     (ContinuousLinearMap.snd ℝ (P × Vel 3) (Vel 3) +
       (ContinuousLinearMap.snd ℝ P (Vel 3)).comp (ContinuousLinearMap.fst ℝ (P × Vel 3) (Vel 3)))
 
-/-- `jointFn (transFam f v₀)` equals `(fun y => jointFn f (y + (0, -v₀))) ∘ transLin`. -/
 theorem jointFn_transFam (f : P → Vel 3 → ℝ) (v₀ : Vel 3) :
     jointFn (transFam f v₀) = (fun y => jointFn f (y + (0, -v₀))) ∘ transLin := by
   funext x
@@ -392,19 +390,14 @@ end IsSchwartzFamily
 def SBound (s : Finset (ℕ × ℕ)) (a : Vel 3 → ℝ) (M : ℝ) : Prop :=
   ∀ i ∈ s, ∀ w : Vel 3, ‖w‖ ^ i.1 * ‖iteratedFDeriv ℝ i.2 a w‖ ≤ M
 
-/-- If `a` is a Schwartz function and `b` is a Schwartz function, then `a - b` is a Schwartz
-function. -/
 theorem isSchwartzFn_sub {a b : Vel 3 → ℝ} (ha : IsSchwartzFn a) (hb : IsSchwartzFn b) :
     IsSchwartzFn (a - b) := by
   obtain ⟨φ, rfl⟩ := ha; obtain ⟨ψ, rfl⟩ := hb; exact ⟨φ - ψ, by funext w; rfl⟩
 
-/-- If `a` is a Schwartz function, then `c • a` is a Schwartz function. -/
 theorem isSchwartzFn_smul (c : ℝ) {a : Vel 3 → ℝ} (ha : IsSchwartzFn a) :
     IsSchwartzFn (c • a) := by
   obtain ⟨φ, rfl⟩ := ha; exact ⟨c • φ, by funext w; rfl⟩
 
-/-- If `a` is a Schwartz function and `b` is a Schwartz function, then `a + b` is a Schwartz
-function. -/
 theorem isSchwartzFn_add {a b : Vel 3 → ℝ} (ha : IsSchwartzFn a) (hb : IsSchwartzFn b) :
     IsSchwartzFn (a + b) := by
   obtain ⟨φ, rfl⟩ := ha; obtain ⟨ψ, rfl⟩ := hb; exact ⟨φ + ψ, by funext w; rfl⟩
@@ -453,7 +446,6 @@ theorem dfam_add (f : P → Vel 3 → ℝ) (z₁ z₂ : P × Vel 3) (p : P) :
     Implosion.dfam f (z₁ + z₂) p = Implosion.dfam f z₁ p + Implosion.dfam f z₂ p := by
   funext w; simp [Implosion.dfam]
 
-/-- `Implosion.dfam f (c • z) p` equals `c • Implosion.dfam f z p`. -/
 theorem dfam_smul (f : P → Vel 3 → ℝ) (c : ℝ) (z : P × Vel 3) (p : P) :
     Implosion.dfam f (c • z) p = c • Implosion.dfam f z p := by
   funext w; simp [Implosion.dfam]
@@ -485,16 +477,12 @@ theorem exists_abs_le_sbound : ∃ (s : Finset (ℕ × ℕ)) (C : ℝ), 0 ≤ C 
   calc |Q.Q φ ψ v| ≤ _ := h1
     _ ≤ C * Ma * Mb := by gcongr
 
-/-- Assume `a` is a Schwartz function, `b` is a Schwartz function, and `c` is a Schwartz function.
-Then `Q.Q (a - b) c` equals `Q.Q a c - Q.Q b c`. -/
 theorem sub_left {a b c : Vel 3 → ℝ} (ha : IsSchwartzFn a) (hb : IsSchwartzFn b)
     (hc : IsSchwartzFn c) : Q.Q (a - b) c = Q.Q a c - Q.Q b c := by
   have e : a - b = a + (-1 : ℝ) • b := by funext w; simp [sub_eq_add_neg]
   rw [e, Q.add_left ha (isSchwartzFn_smul _ hb) hc, Q.smul_left _ hb hc]
   funext w; simp [sub_eq_add_neg]
 
-/-- Assume `a` is a Schwartz function, `b` is a Schwartz function, and `c` is a Schwartz function.
-Then `Q.Q a (b - c)` equals `Q.Q a b - Q.Q a c`. -/
 theorem sub_right {a b c : Vel 3 → ℝ} (ha : IsSchwartzFn a) (hb : IsSchwartzFn b)
     (hc : IsSchwartzFn c) : Q.Q a (b - c) = Q.Q a b - Q.Q a c := by
   have e : b - c = b + (-1 : ℝ) • c := by funext w; simp [sub_eq_add_neg]

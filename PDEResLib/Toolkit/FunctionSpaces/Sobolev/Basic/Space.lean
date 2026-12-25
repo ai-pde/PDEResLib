@@ -99,9 +99,16 @@ def Wkp : Submodule ℝ (Lp F p (μ.restrict Ω)) where
   zero_mem' := memWkp_zero.congr_ae (Lp.coeFn_zero _ _ _).symm
   smul_mem' c _ hu := (hu.const_smul c).congr_ae (Lp.coeFn_smul _ _).symm
 
+theorem mem_Wkp_iff {u : Lp F p (μ.restrict Ω)} : u ∈ Wkp μ Ω p k F ↔ MemWkp μ Ω p k u :=
+  Iff.rfl
+
 /-- `W^{k',p} ⊆ W^{k,p}` for `k ≤ k'`. -/
 theorem Wkp_anti (h : k ≤ k') : Wkp μ Ω p k' F ≤ Wkp μ Ω p k F :=
   fun _ hu => MemWkp.of_le hu h
+
+/-- `W^{0,p} = Lᵖ`. -/
+theorem Wkp_zero : Wkp μ Ω p 0 F = ⊤ :=
+  eq_top_iff.2 fun u _ => memWkp_zero_iff.2 (Lp.memLp u)
 
 /-- `Wkp` is closed under multiplication by scalars of any normed field `𝕜` acting on `F`
 (commuting with the real scalars), e.g. `𝕜 = ℂ` for complex-valued functions. -/
@@ -291,7 +298,6 @@ protected def equiv : WkpSpace μ Ω p k F ≃ Wkp μ Ω p k F where
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- The additive commutative group structure on `WkpSpace μ Ω p k F`. -/
 instance instAddCommGroup : AddCommGroup (WkpSpace μ Ω p k F) :=
   (WkpSpace.equiv μ Ω p k F).addCommGroup
 
@@ -309,19 +315,15 @@ instance instModule {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 F] [SMul
       map_add' := fun _ _ => rfl }
     (fun u v h => by cases u; cases v; exact congrArg toWkpSpace (Subtype.ext h)) fun _ _ => rfl
 
-/-- The successive scalar actions of `R` and `𝕜` are compatible with scalar multiplication on
-`WkpSpace μ Ω p k F`. -/
 instance instIsScalarTower {R 𝕜 : Type*} [NormedField R] [NormedField 𝕜] [NormedSpace R F]
     [NormedSpace 𝕜 F] [SMulCommClass ℝ R F] [SMulCommClass ℝ 𝕜 F] [SMul R 𝕜]
     [IsScalarTower R 𝕜 F] : IsScalarTower R 𝕜 (WkpSpace μ Ω p k F) :=
   ⟨fun c d u => congrArg toWkpSpace (Subtype.ext (smul_assoc c d
     (u.ofWkpSpace : Lp F p (μ.restrict Ω))))⟩
 
-/-- `(toWkpSpace u).ofWkpSpace` equals `u`. -/
 @[simp]
 theorem ofWkpSpace_toWkpSpace (u : Wkp μ Ω p k F) : (toWkpSpace u).ofWkpSpace = u := rfl
 
-/-- `toWkpSpace u.ofWkpSpace` equals `u`. -/
 @[simp]
 theorem toWkpSpace_ofWkpSpace (u : WkpSpace μ Ω p k F) : toWkpSpace u.ofWkpSpace = u := rfl
 
@@ -329,20 +331,16 @@ theorem toWkpSpace_ofWkpSpace (u : WkpSpace μ Ω p k F) : toWkpSpace u.ofWkpSpa
 def toLp (u : WkpSpace μ Ω p k F) : Lp F p (μ.restrict Ω) :=
   u.ofWkpSpace
 
-/-- Elements of `WkpSpace μ Ω p k F` can be evaluated as functions of type `E → F`. -/
 instance : CoeFun (WkpSpace μ Ω p k F) (fun _ => E → F) :=
   ⟨fun u => u.toLp⟩
 
-/-- `(u : E → F)` equals `u.toLp`. -/
 theorem coeFn_def (u : WkpSpace μ Ω p k F) : (u : E → F) = u.toLp := rfl
 
-/-- `(toLp : WkpSpace μ Ω p k F → _)` is injective. -/
 theorem toLp_injective : Function.Injective (toLp : WkpSpace μ Ω p k F → _) :=
   fun u v h => by
     cases u; cases v
     exact congrArg toWkpSpace (Subtype.ext h)
 
-/-- If `u.toLp = v.toLp`, then `u` equals `v`. -/
 @[ext]
 theorem ext {u v : WkpSpace μ Ω p k F} (h : u.toLp = v.toLp) : u = v :=
   toLp_injective h
@@ -351,17 +349,13 @@ theorem ext {u v : WkpSpace μ Ω p k F} (h : u.toLp = v.toLp) : u = v :=
 theorem memWkp (u : WkpSpace μ Ω p k F) : MemWkp μ Ω p k u :=
   u.ofWkpSpace.2
 
-/-- `(0 : WkpSpace μ Ω p k F).toLp` vanishes. -/
 @[simp] theorem toLp_zero : (0 : WkpSpace μ Ω p k F).toLp = 0 := rfl
 
-/-- `(u + v).toLp` equals `u.toLp + v.toLp`. -/
 @[simp]
 theorem toLp_add (u v : WkpSpace μ Ω p k F) : (u + v).toLp = u.toLp + v.toLp := rfl
 
-/-- `(-u).toLp` equals `-u.toLp`. -/
 @[simp] theorem toLp_neg (u : WkpSpace μ Ω p k F) : (-u).toLp = -u.toLp := rfl
 
-/-- `(u - v).toLp` equals `u.toLp - v.toLp`. -/
 @[simp]
 theorem toLp_sub (u v : WkpSpace μ Ω p k F) : (u - v).toLp = u.toLp - v.toLp := rfl
 
@@ -382,8 +376,6 @@ def toLpₗ : WkpSpace μ Ω p k F →ₗ[ℝ] Lp F p (μ.restrict Ω) where
 def ofMemWkp {f : E → F} (h : MemWkp μ Ω p k f) : WkpSpace μ Ω p k F :=
   toWkpSpace ⟨h.memLp.toLp f, h.toLp_mem⟩
 
-/-- If `MemWkp μ Ω p k f`, then `(ofMemWkp h : E → F)` agrees with `f` almost everywhere with
-respect to `μ.restrict Ω`. -/
 theorem coeFn_ofMemWkp {f : E → F} (h : MemWkp μ Ω p k f) :
     (ofMemWkp h : E → F) =ᵐ[μ.restrict Ω] f :=
   h.memLp.coeFn_toLp
@@ -406,7 +398,6 @@ def inclusionₗ {k' : ℕ} (h : k ≤ k') : WkpSpace μ Ω p k' F →ₗ[ℝ] W
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- If `k ≤ k'`, then `(inclusionₗ μ Ω p F h u).toLp` equals `u.toLp`. -/
 @[simp]
 theorem toLp_inclusionₗ {k' : ℕ} (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
     (inclusionₗ μ Ω p F h u).toLp = u.toLp := rfl
@@ -436,9 +427,6 @@ def derivLp (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
     Lp (FrobeniusMultilinear E F j) p (μ.restrict Ω) :=
   (u.memLp_toFrobenius_weakIteratedFDeriv hj).toLp _
 
-/-- If `j ≤ k`, then `(derivLp j hj u : E → FrobeniusMultilinear E F j)` agrees with the map `fun
-x => FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x)` almost everywhere with
-respect to `μ.restrict Ω`. -/
 theorem coeFn_derivLp (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
     (derivLp j hj u : E → FrobeniusMultilinear E F j) =ᵐ[μ.restrict Ω]
       fun x => FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x) :=
@@ -461,7 +449,6 @@ theorem norm_derivLp_zero (u : WkpSpace μ Ω p k F) :
   rw [weakIteratedFDeriv_zero_apply,
     FrobeniusMultilinear.norm_toFrobenius_continuousMultilinearCurryFin0_symm]
 
-/-- If `j ≤ k`, then `derivLp j hj` preserves addition. -/
 theorem derivLp_add (j : ℕ) (hj : j ≤ k) (u v : WkpSpace μ Ω p k F) :
     derivLp j hj (u + v) = derivLp j hj u + derivLp j hj v := by
   refine Lp.ext ?_
@@ -509,7 +496,6 @@ def toPiLp : WkpSpace μ Ω p k F →ₗ[ℝ]
   (WithLp.linearEquiv p ℝ _).symm.toLinearMap ∘ₗ
     LinearMap.pi fun j : Fin (k + 1) => derivLpₗ μ Ω p k F j (Nat.lt_succ_iff.1 j.2)
 
-/-- `toPiLp μ Ω p k F u j` equals `derivLp j (Nat.lt_succ_iff.1 j.2) u`. -/
 @[simp]
 theorem toPiLp_apply (u : WkpSpace μ Ω p k F) (j : Fin (k + 1)) :
     toPiLp μ Ω p k F u j = derivLp j (Nat.lt_succ_iff.1 j.2) u := rfl
@@ -542,7 +528,6 @@ variable [Fact (1 ≤ p)]
 instance instNormedAddCommGroup : NormedAddCommGroup (WkpSpace μ Ω p k F) :=
   NormedAddCommGroup.induced _ _ (toPiLp μ Ω p k F) toPiLp_injective
 
-/-- The norm of `u` equals the norm of `toPiLp μ Ω p k F u`. -/
 theorem norm_def (u : WkpSpace μ Ω p k F) : ‖u‖ = ‖toPiLp μ Ω p k F u‖ := rfl
 
 /-- The normed space structure over any normed field `𝕜` acting on `F` (commuting with the real
@@ -561,7 +546,6 @@ def toPiLpₗᵢ : WkpSpace μ Ω p k F →ₗᵢ[ℝ]
   toLinearMap := toPiLp μ Ω p k F
   norm_map' _ := rfl
 
-/-- The underlying function of `toPiLpₗᵢ μ Ω p k F` equals `toPiLp μ Ω p k F`. -/
 @[simp]
 theorem coe_toPiLpₗᵢ : ⇑(toPiLpₗᵢ μ Ω p k F) = toPiLp μ Ω p k F := rfl
 
@@ -598,6 +582,11 @@ theorem norm_toLp_le (u : WkpSpace μ Ω p k F) : ‖u.toLp‖ ≤ ‖u‖ :=
 section Inclusion
 
 variable {k' : ℕ}
+
+omit [Fact (1 ≤ p)] in
+/-- The weak differentials do not depend on the order of the Sobolev space. -/
+theorem derivLp_inclusionₗ (h : k ≤ k') (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k' F) :
+    derivLp j hj (inclusionₗ μ Ω p F h u) = derivLp j (hj.trans h) u := rfl
 
 /-- The inclusion `W^{k',p} → W^{k,p}` does not increase the norm. -/
 theorem norm_inclusionₗ_le (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
@@ -725,6 +714,26 @@ instance instInnerProductSpace : InnerProductSpace 𝕜 (WkpSpace μ Ω 2 k F) w
   add_left u v w := by simp only [map_add, inner_add_left]
   smul_left u v c := by simp only [toPiLp_smul, inner_smul_left]
 
+/-- The inner product of `H^k(Ω; F)` (over `𝕜`) is the inner product of the images under
+`toPiLp`. -/
+theorem inner_eq_inner_toPiLp (u v : WkpSpace μ Ω 2 k F) :
+    inner 𝕜 u v = inner 𝕜 (toPiLp μ Ω 2 k F u) (toPiLp μ Ω 2 k F v) := rfl
+
+/-- The inner product of `H^k(Ω; F)` over `𝕜`: `⟪u, v⟫ = Σ_{j ≤ k} ∫_Ω ⟪D^j u, D^j v⟫`, with the
+Frobenius inner product of `j`-multilinear maps over `𝕜`
+(`FrobeniusMultilinear.inner_eq_sum_inner_ofFrobenius`). -/
+theorem inner_eq_sum_integral_inner (u v : WkpSpace μ Ω 2 k F) :
+    inner 𝕜 u v = ∑ j : Fin (k + 1), ∫ x in Ω,
+      inner 𝕜 (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j u x))
+        (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j v x)) ∂μ := by
+  rw [inner_eq_inner_toPiLp, PiLp.inner_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [toPiLp_apply, toPiLp_apply, L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u,
+    coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) v] with x h1 h2
+  rw [h1, h2]
+
 end InnerProductScalar
 
 section InnerProduct
@@ -732,6 +741,20 @@ section InnerProduct
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} {Ω : Opens E} {k : ℕ}
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
+
+/-- The inner product of `H^k(Ω; F)`: `⟪u, v⟫ = Σ_{j ≤ k} ∫_Ω ⟪D^j u, D^j v⟫_F`, with the
+Frobenius inner product of `j`-multilinear maps. -/
+theorem inner_def (u v : WkpSpace μ Ω 2 k F) :
+    ⟪u, v⟫ = ∑ j : Fin (k + 1), ∫ x in Ω, frobeniusInner j (weakIteratedFDeriv μ Ω j u x)
+      (weakIteratedFDeriv μ Ω j v x) ∂μ := by
+  rw [inner_eq_inner_toPiLp, PiLp.inner_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [toPiLp_apply, toPiLp_apply, L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) u,
+    coeFn_derivLp j (Nat.lt_succ_iff.1 j.2) v] with x h1 h2
+  rw [h1, h2]
+  rfl
 
 end InnerProduct
 
@@ -748,6 +771,20 @@ theorem continuous_derivLp (j : ℕ) (hj : j ≤ k) :
     Continuous (derivLp j hj : WkpSpace μ Ω p k F → _) :=
   ((derivLpₗ μ Ω p k F j hj).mkContinuous 1 fun u => by
     simpa using norm_derivLp_le j hj u).continuous
+
+variable (μ Ω p F) in
+/-- For `k = k'`, `W^{k,p}` and `W^{k',p}` are isometric through the identity of `Lᵖ`. -/
+def equivOfOrderEq (h : k = k') : WkpSpace μ Ω p k F ≃ₗᵢ[ℝ] WkpSpace μ Ω p k' F where
+  toLinearMap := inclusionₗ μ Ω p F h.ge
+  invFun := inclusionₗ μ Ω p F h.le
+  left_inv _ := rfl
+  right_inv _ := rfl
+  norm_map' u := le_antisymm (norm_inclusionₗ_le h.ge u)
+    (norm_inclusionₗ_le h.le (inclusionₗ μ Ω p F h.ge u))
+
+/-- `WkpSpace.equivOfOrderEq` is the identity on the underlying classes in `Lᵖ`. -/
+theorem toLp_equivOfOrderEq (h : k = k') (u : WkpSpace μ Ω p k F) :
+    (equivOfOrderEq μ Ω p F h u).toLp = u.toLp := rfl
 
 /-- `‖D^j u‖_{Lᵖ(Ω)} ≤ ‖u‖_{W^{k,p}}` for the operator norm of the weak differential (`j ≤ k`). -/
 theorem toReal_eLpNorm_le_norm (u : WkpSpace μ Ω p k F) {j : ℕ} (hj : j ≤ k) :
@@ -794,9 +831,11 @@ def toLpCLM : WkpSpace μ Ω p k F →L[𝕜] Lp F p (μ.restrict Ω) :=
   LinearMap.mkContinuous { toFun := toLp, map_add' := toLp_add, map_smul' := toLp_smul } 1
     fun u => by simpa using norm_toLp_le u
 
-/-- `toLpCLM 𝕜 μ Ω p k F u` equals `u.toLp`. -/
 @[simp]
 theorem toLpCLM_apply (u : WkpSpace μ Ω p k F) : toLpCLM 𝕜 μ Ω p k F u = u.toLp := rfl
+
+theorem norm_toLpCLM_le : ‖toLpCLM 𝕜 μ Ω p k F‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 variable (𝕜 μ Ω p k F) in
 /-- The weak `j`-th differential `u ↦ D^j u` (`j ≤ k`) as a continuous linear map
@@ -814,6 +853,9 @@ theorem derivLpCLM_apply (j : ℕ) (hj : j ≤ k) (u : WkpSpace μ Ω p k F) :
     derivLpCLM 𝕜 μ Ω p k F j hj u = u.derivLp j hj :=
   rfl
 
+theorem norm_derivLpCLM_le (j : ℕ) (hj : j ≤ k) : ‖derivLpCLM 𝕜 μ Ω p k F j hj‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 variable (𝕜 μ Ω p F) in
 /-- The inclusion `W^{k',p}(Ω; F) → W^{k,p}(Ω; F)` for `k ≤ k'`, a continuous linear map of norm
 at most `1`, `𝕜`-linear for any nontrivially normed field `𝕜` acting on `F`. -/
@@ -822,10 +864,16 @@ def inclusion (h : k ≤ k') : WkpSpace μ Ω p k' F →L[𝕜] WkpSpace μ Ω p
     { toFun := inclusionₗ μ Ω p F h, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl } 1
     fun u => (norm_inclusionₗ_le h u).trans_eq (one_mul _).symm
 
-/-- If `k ≤ k'`, then `(inclusion 𝕜 μ Ω p F h u).toLp` equals `u.toLp`. -/
 @[simp]
 theorem toLp_inclusion (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
     (inclusion 𝕜 μ Ω p F h u).toLp = u.toLp := rfl
+
+theorem norm_inclusion_apply_le (h : k ≤ k') (u : WkpSpace μ Ω p k' F) :
+    ‖inclusion 𝕜 μ Ω p F h u‖ ≤ ‖u‖ :=
+  norm_inclusionₗ_le h u
+
+theorem norm_inclusion_le (h : k ≤ k') : ‖inclusion 𝕜 μ Ω p F h‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 end ContinuousLinearMaps
 
@@ -839,6 +887,21 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   {p q : ℝ≥0∞} {j k : ℕ}
 
 variable [Fact (1 ≤ p)] [Fact (1 ≤ q)]
+
+variable (μ Ω F) in
+/-- **The inclusion `W^{k,p}(Ω; F) → W^{j,q}(Ω; F)`** for arbitrary orders and exponents, as a
+continuous linear map, given the inclusion `h` of the function spaces (for instance
+`MemWkp.memWkp_of_hasConeCondition`). Continuity is the closed graph theorem
+(`PDEResLib.continuousLinearMapOfAEEq`). -/
+def inclusionOfMemWkp (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q j f) :
+    WkpSpace μ Ω p k F →L[ℝ] WkpSpace μ Ω q j F :=
+  continuousLinearMapOfAEEq (toLpCLM ℝ μ Ω p k F) (toLpCLM ℝ μ Ω q j F) (fun _ _ e => ext e)
+    (fun u => ofMemWkp (h u.memWkp)) fun u => coeFn_ofMemWkp (h u.memWkp)
+
+/-- The inclusion is the identity on the underlying functions. -/
+theorem coeFn_inclusionOfMemWkp (h : ∀ ⦃f : E → F⦄, MemWkp μ Ω p k f → MemWkp μ Ω q j f)
+    (u : WkpSpace μ Ω p k F) : (inclusionOfMemWkp μ Ω F h u : E → F) =ᵐ[μ.restrict Ω] u :=
+  coeFn_ofMemWkp (h u.memWkp)
 
 end InclusionOfMemWkp
 
@@ -911,6 +974,10 @@ def restrict (hΩ : Ω' ≤ Ω) : WkpSpace μ Ω p k F →L[ℝ] WkpSpace μ Ω'
 theorem coeFn_restrict (hΩ : Ω' ≤ Ω) (u : WkpSpace μ Ω p k F) :
     (restrict p k F hΩ u : E → F) =ᵐ[μ.restrict Ω'] u :=
   coeFn_restrictₗ hΩ u
+
+/-- The restriction `W^{k,p}(Ω) → W^{k,p}(Ω')` has norm at most `1`. -/
+theorem norm_restrict_le (hΩ : Ω' ≤ Ω) : ‖restrict (μ := μ) p k F hΩ‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 end RestrictNormed
 

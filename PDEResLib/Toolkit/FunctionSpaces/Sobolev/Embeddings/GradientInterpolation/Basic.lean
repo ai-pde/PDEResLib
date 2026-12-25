@@ -110,6 +110,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] {Ω : Opens E}
   {ι : Type*} [Fintype ι]
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The trace of a bilinear form in an orthonormal basis is bounded by `n` times its norm:
+`|∑ᵢ A(bᵢ, bᵢ)| ≤ card ι ‖A‖`. -/
+theorem abs_sum_apply_le (b : OrthonormalBasis ι ℝ E) (A : E [×2]→L[ℝ] ℝ) :
+    |∑ i, A ![b i, b i]| ≤ Fintype.card ι * ‖A‖ := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc ∑ i, |A ![b i, b i]| ≤ ∑ _i : ι, ‖A‖ := Finset.sum_le_sum fun i _ => by
+        rw [← Real.norm_eq_abs]
+        refine (A.le_opNorm _).trans (le_of_eq ?_)
+        simp [Fin.prod_univ_two, b.orthonormal.1 i]
+    _ = Fintype.card ι * ‖A‖ := by simp [Finset.card_univ]
+
 omit [μ.IsAddHaarMeasure] in
 /-- The weak divergence of the weak gradient is the weak Laplacian: for `u ∈ W^{2,p}(Ω)`, the
 field `∇u` (the Riesz representative of `Du`) satisfies
@@ -197,6 +209,44 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_le {u : E → ℝ} (hu : MemWkp μ
       (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 => E) ℝ ![b i, b i]).comp_memLp' hD2
   rw [hu.setIntegral_norm_weakFDeriv_sq_eq_neg hu0 b]
   exact neg_integral_mul_le_sqrt_mul_sqrt hu.memLp hΔ
+
+/-- **Gradient interpolation in `L²`** on `W^{2,2}(Ω) ∩ W₀^{1,2}(Ω)`, operator-norm form:
+`∫_Ω |Du|² ≤ n ‖u‖_{L²(Ω)} ‖D²u‖_{L²(Ω)}`, `n = dim E`, with `D²u` measured pointwise in the
+operator norm (which is at most the Frobenius norm). -/
+theorem MemWkp.setIntegral_norm_weakFDeriv_sq_le_finrank_mul {u : E → ℝ}
+    (hu : MemWkp μ Ω 2 2 u) (hu0 : MemWkpZero μ Ω 2 1 u) :
+    ∫ x in Ω, ‖weakFDeriv μ Ω u x‖ ^ 2 ∂μ ≤ finrank ℝ E * √(∫ x in Ω, u x ^ 2 ∂μ) *
+      √(∫ x in Ω, ‖weakIteratedFDeriv μ Ω 2 u x‖ ^ 2 ∂μ) := by
+  set b := stdOrthonormalBasis ℝ E
+  have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
+    hu.memLp_weakIteratedFDeriv le_rfl
+  have hint : Integrable (fun x => ‖weakIteratedFDeriv μ Ω 2 u x‖ ^ 2) (μ.restrict Ω) :=
+    hD2.integrable_norm_pow two_ne_zero
+  refine (hu.setIntegral_norm_weakFDeriv_sq_le hu0 b).trans ?_
+  rw [mul_assoc, mul_comm (finrank ℝ E : ℝ), mul_assoc]
+  gcongr
+  calc √(∫ x in Ω, (∑ i, weakIteratedFDeriv μ Ω 2 u x ![b i, b i]) ^ 2 ∂μ)
+      ≤ √(∫ x in Ω, (finrank ℝ E : ℝ) ^ 2 * ‖weakIteratedFDeriv μ Ω 2 u x‖ ^ 2 ∂μ) := by
+        refine Real.sqrt_le_sqrt (integral_mono_of_nonneg (Eventually.of_forall fun x =>
+          sq_nonneg _) (hint.const_mul _) (Eventually.of_forall fun x => ?_))
+        have h := abs_sum_apply_le b (weakIteratedFDeriv μ Ω 2 u x)
+        rw [Fintype.card_fin] at h
+        dsimp only
+        rw [← mul_pow, ← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) h 2
+    _ = √(∫ x in Ω, ‖weakIteratedFDeriv μ Ω 2 u x‖ ^ 2 ∂μ) * finrank ℝ E := by
+        rw [integral_const_mul, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity),
+          mul_comm]
+
+/-- **Gradient interpolation on `H²₀(Ω) = W₀^{2,2}(Ω)`**, any open `Ω`, with constant `1`:
+`∫_Ω |Du|² ≤ ‖u‖_{L²(Ω)} ‖D²u‖_{L²(Ω)}`, with `D²u` measured pointwise in the Frobenius norm,
+`‖D²u x‖²_F = frobeniusInner 2 (D²u x) (D²u x)` (by the Laplacian–Hessian identity). -/
+theorem MemWkpZero.setIntegral_norm_weakFDeriv_sq_le {u : E → ℝ} (hu : MemWkpZero μ Ω 2 2 u) :
+    ∫ x in Ω, ‖weakFDeriv μ Ω u x‖ ^ 2 ∂μ ≤ √(∫ x in Ω, u x ^ 2 ∂μ) *
+      √(∫ x in Ω, frobeniusInner 2 (weakIteratedFDeriv μ Ω 2 u x)
+        (weakIteratedFDeriv μ Ω 2 u x) ∂μ) := by
+  rw [← hu.setIntegral_sum_sq_eq_frobeniusInner (stdOrthonormalBasis ℝ E)]
+  exact hu.memWkp.setIntegral_norm_weakFDeriv_sq_le (hu.of_le (by norm_num)) _
 
 /-- **Gradient interpolation in `L²` for `C³_c` functions**:
 `∫ |Dφ|² ≤ ‖φ‖_{L²} ‖D²φ‖_{L²}`, with `D²φ` measured pointwise in the Frobenius norm. -/

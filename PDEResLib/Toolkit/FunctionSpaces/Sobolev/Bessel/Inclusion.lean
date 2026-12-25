@@ -100,12 +100,15 @@ section Bracket
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- `(1 + ‖ξ‖ ^ 2) ^ a * (1 + ‖ξ‖ ^ 2) ^ b` equals `(1 + ‖ξ‖ ^ 2) ^ (a + b)`. -/
 theorem one_add_norm_sq_rpow_mul_rpow (ξ : E) (a b : ℝ) :
     (1 + ‖ξ‖ ^ 2) ^ a * (1 + ‖ξ‖ ^ 2) ^ b = (1 + ‖ξ‖ ^ 2) ^ (a + b) :=
   (Real.rpow_add (by positivity) a b).symm
 
-/-- If `s' ≤ s`, then `(1 + ‖ξ‖ ^ 2) ^ s'` is bounded above by `(1 + ‖ξ‖ ^ 2) ^ s`. -/
+theorem norm_one_add_norm_sq_rpow_le_one (ξ : E) {t : ℝ} (ht : t ≤ 0) :
+    ‖(((1 + ‖ξ‖ ^ 2) ^ t : ℝ) : ℂ)‖ ≤ 1 := by
+  rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  exact Real.rpow_le_one_of_one_le_of_nonpos (by nlinarith [sq_nonneg ‖ξ‖]) ht
+
 theorem one_add_norm_sq_rpow_le_rpow (ξ : E) {s' s : ℝ} (h : s' ≤ s) :
     (1 + ‖ξ‖ ^ 2) ^ s' ≤ (1 + ‖ξ‖ ^ 2) ^ s :=
   Real.rpow_le_rpow_of_exponent_le (by nlinarith [sq_nonneg ‖ξ‖]) h
@@ -135,6 +138,32 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteS
 /-! ### Comparison of orders -/
 
 section Comparison
+
+/-- For `s' ≤ s`, the weighted Fourier transforms of the same distribution in `H^s` and `H^{s'}`
+differ by the bounded factor `⟨ξ⟩^{s' - s}`: `⟨ξ⟩^{s'} 𝓕u = ⟨ξ⟩^{s' - s} (⟨ξ⟩^s 𝓕u)`. -/
+theorem coeFn_weightedFourier_of_le (h : s' ≤ s) (u : BesselPotentialSpace E F s 2)
+    (v : BesselPotentialSpace E F s' 2) (huv : u.toDistribution = v.toDistribution) :
+    (weightedFourier v : E → F) =ᵐ[volume]
+      fun ξ => (((1 + ‖ξ‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ) • weightedFourier u ξ := by
+  set m : E → ℂ := fun ξ => (((1 + ‖ξ‖ ^ 2) ^ ((s' - s) / 2) : ℝ) : ℂ) with hm_def
+  have hm : m.HasTemperateGrowth := by fun_prop
+  have hmem : MemLp (fun ξ => m ξ • weightedFourier u ξ) 2 (volume : Measure E) := by
+    refine (Lp.memLp (weightedFourier u)).of_le
+      ((hm.1.continuous.aestronglyMeasurable).smul (Lp.aestronglyMeasurable _))
+      (Filter.Eventually.of_forall fun ξ => ?_)
+    rw [norm_smul]
+    exact mul_le_of_le_one_left (norm_nonneg _)
+      (norm_one_add_norm_sq_rpow_le_one ξ (by linarith))
+  suffices hv : weightedFourier v = hmem.toLp _ from hv ▸ hmem.coeFn_toLp
+  rw [weightedFourier_eq_iff, ← huv,
+    ← smulLeftCLM_toTemperedDistribution_eq_of_ae_eq hm hmem.coeFn_toLp,
+    ← smulLeftCLM_fourier_toDistribution,
+    smulLeftCLM_smulLeftCLM_apply (by fun_prop) hm]
+  refine congrArg (fun g => smulLeftCLM F g _) (funext fun ξ => ?_)
+  simp only [Pi.mul_apply, hm_def]
+  rw [← Complex.ofReal_mul, one_add_norm_sq_rpow_mul_rpow]
+  congr 2
+  ring
 
 /-- `‖u‖_{H^{s'}} ≤ ‖u‖_{H^s}` for `s' ≤ s`, in `ℝ≥0∞`. -/
 theorem enorm_le_enorm_of_le (h : s' ≤ s) (u : BesselPotentialSpace E F s 2)
@@ -178,7 +207,6 @@ def inclusion (h : s' ≤ s) : BesselPotentialSpace E F s 2 →L[ℂ] BesselPote
     rw [one_mul]
     exact norm_le_norm_of_le h u _ (toDistribution_ofMemSobolev _).symm
 
-/-- If `s' ≤ s`, then `(inclusion F h u).toDistribution` equals `u.toDistribution`. -/
 @[simp]
 theorem toDistribution_inclusion (h : s' ≤ s) (u : BesselPotentialSpace E F s 2) :
     (inclusion F h u).toDistribution = u.toDistribution := by
@@ -190,27 +218,25 @@ theorem norm_inclusion_apply_le (h : s' ≤ s) (u : BesselPotentialSpace E F s 2
     ‖inclusion F h u‖ ≤ ‖u‖ :=
   norm_le_norm_of_le h u _ (toDistribution_inclusion h u).symm
 
-/-- If `s' ≤ s`, then `inclusion F (E := E) h` is injective. -/
+/-- The inclusion `H^s ⊂ H^{s'}` has norm at most one. -/
+theorem norm_inclusion_le (h : s' ≤ s) : ‖inclusion F (E := E) h‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 theorem inclusion_injective (h : s' ≤ s) :
     Function.Injective (inclusion F (E := E) h) :=
   fun u v huv => ext <| by
     rw [← toDistribution_inclusion h u, huv, toDistribution_inclusion]
 
-/-- `inclusion F le_rfl u` equals `u`. -/
 @[simp]
 theorem inclusion_refl (u : BesselPotentialSpace E F s 2) : inclusion F le_rfl u = u :=
   ext (toDistribution_inclusion _ u)
 
-/-- If `s' ≤ s` and `s'' ≤ s'`, then `inclusion F h' (inclusion F h u)` equals `inclusion F
-(h'.trans h) u`. -/
 @[simp]
 theorem inclusion_inclusion {s'' : ℝ} (h : s' ≤ s) (h' : s'' ≤ s')
     (u : BesselPotentialSpace E F s 2) :
     inclusion F h' (inclusion F h u) = inclusion F (h'.trans h) u :=
   ext <| by simp only [toDistribution_inclusion]
 
-/-- If `s' ≤ s`, then `inclusion F h (ofSchwartz f : BesselPotentialSpace E F s 2)` equals
-`ofSchwartz f`. -/
 @[simp]
 theorem inclusion_ofSchwartz (h : s' ≤ s) (f : 𝓢(E, F)) :
     inclusion F h (ofSchwartz f : BesselPotentialSpace E F s 2) = ofSchwartz f :=
@@ -233,7 +259,6 @@ as a continuous linear map (`coe_toL2`), with `‖u‖_{L²} ≤ ‖u‖_{H^s}` 
 def toL2 (hs : 0 ≤ s) : BesselPotentialSpace E F s 2 →L[ℂ] Lp F 2 (volume : Measure E) :=
   (besselLpₗᵢ E F 0 2).toLinearIsometry.toContinuousLinearMap ∘L inclusion F hs
 
-/-- If `0 ≤ s`, then `toL2 F hs u` equals `besselLp (inclusion F hs u)`. -/
 theorem toL2_apply (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
     toL2 F hs u = besselLp (inclusion F hs u) :=
   rfl
@@ -254,18 +279,14 @@ theorem toL2_eq_iff (hs : 0 ≤ s) {u : BesselPotentialSpace E F s 2}
 theorem norm_toL2_le (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) : ‖toL2 F hs u‖ ≤ ‖u‖ :=
   norm_inclusion_apply_le hs u
 
-/-- If `0 ≤ s`, then `toL2 F (E := E) hs` is injective. -/
 theorem toL2_injective (hs : 0 ≤ s) : Function.Injective (toL2 F (E := E) hs) :=
   fun u v huv => ext <| by rw [← coe_toL2 hs u, ← coe_toL2 hs v, huv]
 
-/-- If `0 ≤ s` and `MemSobolev s 2 (f : 𝓢'(E, F))`, then `toL2 F hs (ofMemSobolev h)` equals `f`.
--/
 @[simp]
 theorem toL2_ofMemSobolev (hs : 0 ≤ s) {f : Lp F 2 (volume : Measure E)}
     (h : MemSobolev s 2 (f : 𝓢'(E, F))) : toL2 F hs (ofMemSobolev h) = f :=
   (toL2_eq_iff hs).2 rfl
 
-/-- If `0 ≤ s`, then `toL2 F hs (ofSchwartz φ)` equals `φ.toLp 2`. -/
 @[simp]
 theorem toL2_ofSchwartz (hs : 0 ≤ s) (φ : 𝓢(E, F)) :
     toL2 F hs (ofSchwartz φ) = φ.toLp 2 :=
@@ -287,6 +308,11 @@ theorem fourierRep_ae_eq_fourier_lp (u : BesselPotentialSpace E F s 2)
   filter_upwards [fourierRep_ae_eq u u₀ (h.trans (toDistribution_ofLp_zero f).symm),
     coeFn_fourierRep u₀] with ξ h₁ h₂
   rw [h₁, h₂, h₀, weightInv, neg_zero, zero_div, Real.rpow_zero, Complex.ofReal_one, one_smul]
+
+/-- `𝓕(toL2 hs u) = fourierRep u` almost everywhere, for `s ≥ 0`. -/
+theorem coeFn_fourier_toL2 (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
+    ((𝓕 (toL2 F hs u) : Lp F 2 (volume : Measure E)) : E → F) =ᵐ[volume] fourierRep u :=
+  (fourierRep_ae_eq_fourier_lp u (coe_toL2 hs u).symm).symm
 
 /-- A tempered distribution `u` whose Fourier transform is a function `G ∈ L²((1 + ‖ξ‖²)^s dξ)`
 is the element `(fourierRepₗᵢ E F s).symm G` of `H^s`. -/
@@ -311,6 +337,15 @@ theorem coeFn_fourierRep_ofMemSobolev_of_fourier_eq {u : 𝓢'(E, F)} {G : E →
       =ᵐ[volume] G := by
   obtain ⟨v, hv, hvG⟩ := exists_eq_of_fourier_eq hG h
   rwa [show ofMemSobolev (memSobolev_of_fourier_apply_eq_integral hG h) = v from ext hv.symm]
+
+/-- **Fourier characterization of `H^s`**: `u ∈ H^s` iff its Fourier transform is a function in
+`L²((1 + ‖ξ‖²)^s dξ)`. -/
+theorem memSobolev_two_iff_exists_fourier {u : 𝓢'(E, F)} :
+    MemSobolev s 2 u ↔
+      ∃ G : E → F, MemLp G 2 (hsMeasure E s) ∧ ∀ φ : 𝓢(E, ℂ), 𝓕 u φ = ∫ ξ, φ ξ • G ξ :=
+  ⟨fun h => ⟨_, Lp.memLp (fourierRep (ofMemSobolev h)),
+      fourier_apply_eq_integral (ofMemSobolev h)⟩,
+    fun ⟨_, hG, h⟩ => memSobolev_of_fourier_apply_eq_integral hG h⟩
 
 /-- `‖f‖²_{H^s} = ∫ (1 + ‖ξ‖²)^s ‖𝓕f(ξ)‖² dξ` for an `L²` function `f ∈ H^s`. -/
 theorem enorm_sq_ofMemSobolev_lp {f : Lp F 2 (volume : Measure E)}
@@ -350,11 +385,6 @@ theorem enorm_sq_ofMemSobolev_of_integrable {g : E → F} (hg : Integrable g)
     ‖ofMemSobolev (memSobolev_of_integrable hg h)‖ₑ ^ 2 =
       ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖𝓕 g ξ‖ₑ ^ 2 :=
   enorm_sq_eq_lintegral_of_ae_eq _ (coeFn_fourierRep_ofMemSobolev_of_integrable hg h)
-
-/-- `𝓕(toL2 hs u) = fourierRep u` almost everywhere, for `s ≥ 0`. -/
-theorem coeFn_fourier_toL2 (hs : 0 ≤ s) (u : BesselPotentialSpace E F s 2) :
-    ((𝓕 (toL2 F hs u) : Lp F 2 (volume : Measure E)) : E → F) =ᵐ[volume] fourierRep u :=
-  (fourierRep_ae_eq_fourier_lp u (coe_toL2 hs u).symm).symm
 
 end FourierChar
 

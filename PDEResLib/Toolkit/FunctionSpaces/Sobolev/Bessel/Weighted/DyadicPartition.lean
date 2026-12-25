@@ -90,6 +90,16 @@ theorem bracket_le_four_mul_two_pow_of_block_ne_zero {j : ℕ} {v : E} (h : χ.b
     _ ≤ 4 * 2 ^ j := by linarith
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- On `supp θ_j`: `⟨v⟩^ℓ ≤ 4^{|ℓ|} 2^{jℓ}`, every real `ℓ`. -/
+theorem bracket_rpow_le_of_block_ne_zero (ℓ : ℝ) {j : ℕ} {v : E} (h : χ.block j v ≠ 0) :
+    bracket v ^ ℓ ≤ 4 ^ |ℓ| * (2 : ℝ) ^ (ℓ * j) := by
+  have h1 := two_pow_le_two_mul_bracket_of_block_ne_zero χ h
+  have h2 := bracket_le_four_mul_two_pow_of_block_ne_zero χ h
+  rw [mul_comm ℓ, Real.rpow_mul zero_le_two, Real.rpow_natCast]
+  exact rpow_le_rpow_abs_mul_rpow (pow_pos two_pos j) (bracket_pos v) (by norm_num) h2
+    (h1.trans (by linarith [bracket_pos v])) ℓ
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- On `supp θ_j`: `2^{jℓ} ≤ 4^{|ℓ|} ⟨v⟩^ℓ`, every real `ℓ`. -/
 theorem two_rpow_le_of_block_ne_zero (ℓ : ℝ) {j : ℕ} {v : E} (h : χ.block j v ≠ 0) :
     (2 : ℝ) ^ (ℓ * j) ≤ 4 ^ |ℓ| * bracket v ^ ℓ := by
@@ -100,7 +110,6 @@ theorem two_rpow_le_of_block_ne_zero (ℓ : ℝ) {j : ℕ} {v : E} (h : χ.block
     (h1.trans (by linarith [bracket_pos v])) h2 ℓ
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- `(bracket v ^ ℓ) ^ 2` equals `bracket v ^ (2 * ℓ)`. -/
 theorem sq_bracket_rpow (ℓ : ℝ) (v : E) : (bracket v ^ ℓ) ^ 2 = bracket v ^ (2 * ℓ) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
   norm_num [mul_comm]
@@ -135,6 +144,41 @@ theorem tsum_weight_sq_mul_enorm_block_sq_le (ℓ : ℝ) (v : E) :
     _ = ENNReal.ofReal (16 ^ |ℓ| * bracket v ^ (2 * ℓ)) * ∑' j, ‖(χ.block j v : ℂ)‖ₑ ^ 2 :=
         ENNReal.tsum_mul_left
     _ ≤ _ := mul_le_mul_right (χ.tsum_enorm_block_sq_le v) _
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- `⟨v⟩^{2ℓ} ≤ 3 · 16^{|ℓ|} ∑_j 2^{2jℓ} |θ_j(v)|²`. -/
+theorem ofReal_bracket_rpow_le_tsum_weight_sq_mul_enorm_block_sq (ℓ : ℝ) (v : E) :
+    ENNReal.ofReal (bracket v ^ (2 * ℓ)) ≤
+      3 * ENNReal.ofReal (16 ^ |ℓ|) * ∑' j, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 := by
+  have hpt : ∀ j, ENNReal.ofReal (bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 ≤
+      ENNReal.ofReal (16 ^ |ℓ|) * (weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2) := fun j => by
+    by_cases h : χ.block j v = 0
+    · simp [h]
+    rw [← mul_assoc]
+    refine mul_le_mul_left ?_ _
+    have h1 := bracket_rpow_le_of_block_ne_zero χ ℓ h
+    rw [weight, ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    calc bracket v ^ (2 * ℓ) = (bracket v ^ ℓ) ^ 2 := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul (bracket_pos v).le]
+          push_cast
+          ring_nf
+      _ ≤ (4 ^ |ℓ| * (2 : ℝ) ^ (ℓ * j)) ^ 2 :=
+          pow_le_pow_left₀ (bracket_rpow_pos v ℓ).le h1 2
+      _ = 16 ^ |ℓ| * ((2 : ℝ) ^ (ℓ * j)) ^ 2 := by
+          rw [mul_pow, ← Real.rpow_natCast (4 ^ |ℓ|), ← Real.rpow_mul (by norm_num),
+            show (16 : ℝ) = 4 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
+          push_cast
+          ring_nf
+  calc ENNReal.ofReal (bracket v ^ (2 * ℓ))
+      ≤ ENNReal.ofReal (bracket v ^ (2 * ℓ)) * (3 * ∑' j, ‖(χ.block j v : ℂ)‖ₑ ^ 2) :=
+        le_mul_of_one_le_right zero_le (χ.one_le_three_mul_tsum_enorm_block_sq v)
+    _ = 3 * ∑' j, ENNReal.ofReal (bracket v ^ (2 * ℓ)) * ‖(χ.block j v : ℂ)‖ₑ ^ 2 := by
+        rw [ENNReal.tsum_mul_left]
+        ring
+    _ ≤ 3 * ∑' j, ENNReal.ofReal (16 ^ |ℓ|) * (weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2) :=
+        mul_le_mul_right (ENNReal.tsum_le_tsum hpt) _
+    _ = _ := by rw [ENNReal.tsum_mul_left, mul_assoc]
 
 /-! ### The weighted `L²` profile -/
 
@@ -176,6 +220,20 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_sq_le (ℓ : ℝ) :
     ← ENNReal.ofReal_pow (bracket_rpow_pos v ℓ).le, sq_bracket_rpow,
     ENNReal.ofReal_mul (by positivity)]
   ring
+
+/-- **Weighted `L²` profile, lower bound** (He 2018, Theorem 5.1 with `m = 0`):
+`‖⟨v⟩^ℓ f‖²_{L²} ≤ C ∑_j 2^{2jℓ} ‖θ_j f‖²_{L²}` for every measurable `f`. -/
+theorem exists_eLpNorm_bracket_smul_sq_le_tsum_weight_mul_eLpNorm_block_smul (ℓ : ℝ) :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ f : E → F, AEStronglyMeasurable f →
+      eLpNorm (fun v => bracket v ^ ℓ • f v) 2 volume ^ 2 ≤
+        C * ∑' j, (weight ℓ j * eLpNorm (fun v => χ.block j v • f v) 2 volume) ^ 2 := by
+  refine ⟨3 * ENNReal.ofReal (16 ^ |ℓ|), by finiteness, fun f hf => ?_⟩
+  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq,
+    ← lintegral_const_mul' _ _ (by finiteness)]
+  refine lintegral_mono fun v => ?_
+  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
+    ← ENNReal.ofReal_pow (bracket_rpow_pos v ℓ).le, sq_bracket_rpow, ← mul_assoc]
+  exact mul_le_mul_left (ofReal_bracket_rpow_le_tsum_weight_sq_mul_enorm_block_sq χ ℓ v) _
 
 end L2
 
@@ -326,5 +384,11 @@ theorem exists_norm_ofMemSobolev_smulLeftCLM_besselBlockSchwartz_le (σ s : ℝ)
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (hCb j) (by positivity)
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- `θ_j ⟨v⟩^0 = θ_j`. -/
+theorem besselBlockSchwartz_zero (j : ℕ) : χ.besselBlockSchwartz 0 j = χ.blockSchwartz j := by
+  ext v
+  simp
 
 end PDEResLib

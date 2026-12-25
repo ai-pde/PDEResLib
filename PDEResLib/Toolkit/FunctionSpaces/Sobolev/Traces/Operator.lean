@@ -188,8 +188,6 @@ variable (μ Ω p F) in
 private def testRestrict : 𝓓((⊤ : Opens E), F) →ₗ[ℝ] WkpSpace μ Ω p 1 F :=
   (WkpSpace.restrict p 1 F (le_top : Ω ≤ ⊤)).toLinearMap ∘ₗ testFunctionToWkpSpace μ ⊤ p 1 F
 
-/-- `(testRestrict μ Ω p F φ : E → F)` agrees with `φ` almost everywhere with respect to
-`μ.restrict Ω`. -/
 private theorem coeFn_testRestrict (φ : 𝓓((⊤ : Opens E), F)) :
     (testRestrict μ Ω p F φ : E → F) =ᵐ[μ.restrict Ω] φ := by
   refine (WkpSpace.coeFn_restrict (le_top : Ω ≤ ⊤)
@@ -197,7 +195,6 @@ private theorem coeFn_testRestrict (φ : 𝓓((⊤ : Opens E), F)) :
   have h := coeFn_testFunctionToWkpSpace (μ := μ) (p := p) (k := 1) φ
   exact ((ae_restrict_iff' (⊤ : Opens E).isOpen.measurableSet).1 h).mono fun x hx => hx trivial
 
-/-- `u` equals `testRestrict μ Ω p F φ`. -/
 private theorem eq_testRestrict {φ : 𝓓((⊤ : Opens E), F)} {u : WkpSpace μ Ω p 1 F}
     (h : (u : E → F) =ᵐ[μ.restrict Ω] φ) : u = testRestrict μ Ω p F φ :=
   WkpSpace.ext (Lp.ext (h.trans (coeFn_testRestrict φ).symm))
@@ -322,6 +319,28 @@ theorem isTrace_trace (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBounded 
     (hp : p ≠ ⊤) : IsTrace μ Ω p (trace μ Ω p F) :=
   isTrace_trace_of_exists (hΩ.exists_isTrace hb hp)
 
+/-- **Uniqueness of traces**: under the segment condition (e.g. for a Lipschitz boundary) and for
+`p < ∞`, two trace operators are equal. -/
+theorem IsTrace.ext (hΩ : HasSegmentCondition (Ω : Set E)) (hp : p ≠ ⊤)
+    {T T' : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))}
+    (hT : IsTrace μ Ω p T) (hT' : IsTrace μ Ω p T') : T = T' :=
+  DFunLike.coe_injective (Continuous.ext_on (WkpSpace.dense_setOf_testFunction_of_segmentCondition
+    (k := 1) hp hΩ) T.continuous T'.continuous fun u ⟨φ, hφ⟩ =>
+      Lp.ext ((hT φ u hφ).trans (hT' φ u hφ).symm))
+
+/-- On a bounded Lipschitz domain, every trace operator is `trace` (`1 ≤ p < ∞`). -/
+theorem IsTrace.eq_trace (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBounded (Ω : Set E))
+    (hp : p ≠ ⊤) {T : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))}
+    (hT : IsTrace μ Ω p T) : T = trace μ Ω p F :=
+  hT.ext hΩ.hasSegmentCondition hp (isTrace_trace hΩ hb hp)
+
+/-- On a bounded Lipschitz domain, `trace` restricts test functions to `∂Ω`. -/
+theorem trace_ae_eq_of_ae_eq_testFunction (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) {φ : 𝓓((⊤ : Opens E), F)}
+    {u : WkpSpace μ Ω p 1 F} (hu : (u : E → F) =ᵐ[μ.restrict Ω] φ) :
+    (trace μ Ω p F u : E → F) =ᵐ[boundaryMeasure (Ω : Set E)] φ :=
+  isTrace_trace hΩ hb hp φ u hu
+
 /-- **Restriction property**: on a bounded Lipschitz domain (`1 ≤ p < ∞`), a trace operator maps
 `u ∈ W^{1,p}(Ω; F)` with a representative `v` continuous on `closure Ω` to the restriction of `v`
 to `∂Ω`. -/
@@ -369,6 +388,17 @@ theorem trace_ae_eq_of_continuousOn (hΩ : HasLipschitzBoundary (Ω : Set E))
     (trace μ Ω p F u : E → F) =ᵐ[boundaryMeasure (Ω : Set E)] v :=
   (isTrace_trace hΩ hb hp).ae_eq_of_continuousOn hΩ hb hp hv huv
 
+/-- On a bounded Lipschitz domain, the trace operators are exactly the continuous linear maps with
+the restriction property for all functions continuous on `closure Ω`. -/
+theorem isTrace_iff_forall_continuousOn (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤)
+    {T : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))} :
+    IsTrace μ Ω p T ↔ ∀ (u : WkpSpace μ Ω p 1 F) (v : E → F),
+      ContinuousOn v (closure (Ω : Set E)) → (u : E → F) =ᵐ[μ.restrict Ω] v →
+        (T u : E → F) =ᵐ[boundaryMeasure (Ω : Set E)] v :=
+  ⟨fun hT _ _ hv huv => hT.ae_eq_of_continuousOn hΩ hb hp hv huv,
+    fun h φ u hu => h u φ φ.continuous.continuousOn hu⟩
+
 /-- **Traces vanish on `W₀^{1,p}(Ω; F)`**, for every open `Ω`. -/
 theorem IsTrace.apply_eq_zero_of_mem_WkpZero
     {T : WkpSpace μ Ω p 1 F →L[ℝ] Lp F p (boundaryMeasure (Ω : Set E))} (hT : IsTrace μ Ω p T)
@@ -397,6 +427,15 @@ theorem trace_apply_eq_zero_of_mem_WkpZero {u : WkpSpace μ Ω p 1 F}
   · rw [trace, dif_neg h]
     rfl
 
+/-- The `Lᵖ(σ)` norm of the trace of a function with a representative `v` continuous on
+`closure Ω` is the `Lᵖ(σ)` norm of `v`. -/
+theorem enorm_trace_apply_eq (hΩ : HasLipschitzBoundary (Ω : Set E))
+    (hb : IsBounded (Ω : Set E)) (hp : p ≠ ⊤) {u : WkpSpace μ Ω p 1 F} {v : E → F}
+    (hv : ContinuousOn v (closure (Ω : Set E))) (huv : (u : E → F) =ᵐ[μ.restrict Ω] v) :
+    ‖trace μ Ω p F u‖ₑ = eLpNorm v p (boundaryMeasure (Ω : Set E)) := by
+  rw [Lp.enorm_def]
+  exact eLpNorm_congr_ae (trace_ae_eq_of_continuousOn hΩ hb hp hv huv)
+
 end Operator
 
 /-! ### Restrictions of continuous functions in `L²(σ)` -/
@@ -405,6 +444,28 @@ section ContinuousRestriction
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- The `L²(σ)` inner product of the restrictions to `∂Ω` of two functions continuous on `∂Ω`
+(bounded Lipschitz `Ω`) is `∫_{∂Ω} ⟪u, v⟫ dσ`. -/
+theorem HasLipschitzBoundary.inner_toLp_boundaryMeasure {Ω : Set E} (hΩ : HasLipschitzBoundary Ω)
+    (hb : IsBounded Ω) {u v : E → F} (hu : ContinuousOn u (frontier Ω))
+    (hv : ContinuousOn v (frontier Ω)) :
+    ⟪(hΩ.memLp_boundaryMeasure hb hu 2).toLp u, (hΩ.memLp_boundaryMeasure hb hv 2).toLp v⟫ =
+      ∫ x, ⟪u x, v x⟫ ∂boundaryMeasure Ω := by
+  rw [L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [(hΩ.memLp_boundaryMeasure hb hu 2).coeFn_toLp,
+    (hΩ.memLp_boundaryMeasure hb hv 2).coeFn_toLp] with x h1 h2
+  rw [h1, h2]
+
+/-- The squared `L²(σ)` norm of the restriction to `∂Ω` of a function continuous on `∂Ω` (bounded
+Lipschitz `Ω`) is `∫_{∂Ω} ‖u‖² dσ`. -/
+theorem HasLipschitzBoundary.norm_toLp_boundaryMeasure_sq {Ω : Set E}
+    (hΩ : HasLipschitzBoundary Ω) (hb : IsBounded Ω) {u : E → F}
+    (hu : ContinuousOn u (frontier Ω)) :
+    ‖(hΩ.memLp_boundaryMeasure hb hu 2).toLp u‖ ^ 2 = ∫ x, ‖u x‖ ^ 2 ∂boundaryMeasure Ω := by
+  rw [← real_inner_self_eq_norm_sq, hΩ.inner_toLp_boundaryMeasure hb hu hu]
+  simp_rw [real_inner_self_eq_norm_sq]
 
 end ContinuousRestriction
 
@@ -428,6 +489,15 @@ theorem inner_trace_trace (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBoun
   filter_upwards [trace_ae_eq_of_continuousOn hΩ hb ENNReal.ofNat_ne_top hv huv,
     trace_ae_eq_of_continuousOn hΩ hb ENNReal.ofNat_ne_top hv' hwv] with x h1 h2
   rw [h1, h2]
+
+/-- The squared `L²(σ)` norm of the trace of a `W^{1,2}` function with a representative `v`
+continuous on `closure Ω` is `∫_{∂Ω} ‖v‖² dσ`. -/
+theorem norm_trace_apply_sq (hΩ : HasLipschitzBoundary (Ω : Set E)) (hb : IsBounded (Ω : Set E))
+    {u : WkpSpace μ Ω 2 1 F} {v : E → F} (hv : ContinuousOn v (closure (Ω : Set E)))
+    (huv : (u : E → F) =ᵐ[μ.restrict Ω] v) :
+    ‖trace μ Ω 2 F u‖ ^ 2 = ∫ x, ‖v x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) := by
+  rw [← real_inner_self_eq_norm_sq, inner_trace_trace hΩ hb hv hv huv huv]
+  simp_rw [real_inner_self_eq_norm_sq]
 
 end Hilbert
 

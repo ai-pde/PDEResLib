@@ -218,6 +218,21 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
       _ = ENNReal.ofReal (ρ * (1 + r) * M') := (ENNReal.ofReal_mul (by positivity)).symm
       _ ≤ ENNReal.ofReal ε := ENNReal.ofReal_le_ofReal hρε
 
+/-- **Rellich–Kondrachov on bounded domains with the cone condition, sequence form**: for `Ω`
+bounded and open with the cone condition, `1 ≤ p < ∞` and `F` finite-dimensional, a sequence
+`fₙ ∈ W^{1,p}(Ω; F)` with `‖fₙ‖_{Lᵖ(Ω)} ≤ M` and `‖Dfₙ‖_{Lᵖ(Ω)} ≤ M` has a subsequence
+converging in `Lᵖ(Ω; F)`. -/
+theorem MemWkp.exists_subseq_tendsto_eLpNorm_of_hasConeCondition (hp : p ≠ ∞)
+    (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) {f : ℕ → E → F}
+    (hf : ∀ n, MemWkp μ Ω p 1 (f n)) {M : ℝ}
+    (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
+    (hDfM : ∀ n, eLpNorm (weakIteratedFDeriv μ Ω 1 (f n)) p (μ.restrict Ω) ≤ ENNReal.ofReal M) :
+    ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+  exists_subseq_tendsto_eLpNorm_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_hasConeCondition (μ := μ) (F := F) hp hΩ hΩb M)
+    (fun n => (hf n).memLp) fun n => ⟨f n, hf n, hfM n, hDfM n, (hf n).memLp.coeFn_toLp⟩
+
 end Unbundled
 
 /-! ### The bundled spaces -/
@@ -228,6 +243,26 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {Ω : Opens E} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- **Rellich–Kondrachov on bounded domains with the cone condition, operator form**: for `Ω`
+bounded and open with the cone condition, `1 ≤ p < ∞` and `F` finite-dimensional, the inclusion
+`W^{1,p}(Ω; F) → Lᵖ(Ω; F)` is a compact operator. -/
+theorem WkpSpace.isCompactOperator_toLpCLM_of_hasConeCondition (hp : p ≠ ∞)
+    (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) :
+    IsCompactOperator (WkpSpace.toLpCLM ℝ μ Ω p 1 F) :=
+  WkpSpace.isCompactOperator_toLpCLM_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb)
+
+/-- **Rellich–Kondrachov on bounded domains with the cone condition, bundled sequence form**:
+for `Ω` bounded and open with the cone condition, `1 ≤ p < ∞` and `F` finite-dimensional, every
+bounded sequence of `W^{1,p}(Ω; F)` has a subsequence whose classes converge in `Lᵖ(Ω; F)`. -/
+theorem WkpSpace.exists_subseq_tendsto_toLp_of_hasConeCondition (hp : p ≠ ∞)
+    (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
+    (u : ℕ → WkpSpace μ Ω p 1 F) {C : ℝ} (hC : ∀ n, ‖u n‖ ≤ C) :
+    ∃ (φ : ℕ → ℕ) (a : Lp F p (μ.restrict Ω)), StrictMono φ ∧
+      Tendsto (fun n => (u (φ n)).toLp) atTop (𝓝 a) :=
+  WkpSpace.exists_subseq_tendsto_toLp_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb) u hC
 
 /-- **Weak convergence in `Lᵖ` of a bounded sequence of `W^{1,p}` is strong** on bounded domains
 with the cone condition: for `1 ≤ p < ∞` and `F` finite-dimensional, a bounded sequence of
@@ -242,6 +277,18 @@ theorem WkpSpace.tendsto_toLp_of_hasConeCondition_of_forall_dual (hp : p ≠ ∞
   WkpSpace.tendsto_toLp_of_forall_dual_of_totallyBounded
     (totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb) u hC a hweak
 
+/-- **Weak convergence in `W^{1,p}(Ω)` implies strong convergence in `Lᵖ(Ω)`** on bounded domains
+with the cone condition: for `1 ≤ p < ∞` and `F` finite-dimensional, if `ℓ (uₙ) → ℓ (v)` for every
+continuous linear functional `ℓ` on `W^{1,p}(Ω; F)`, then `uₙ → v` in `Lᵖ(Ω; F)`. -/
+theorem WkpSpace.tendsto_toLp_of_hasConeCondition_of_weak (hp : p ≠ ∞)
+    (hΩ : HasConeCondition (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E))
+    (u : ℕ → WkpSpace μ Ω p 1 F) (v : WkpSpace μ Ω p 1 F)
+    (hweak : ∀ ℓ : StrongDual ℝ (WkpSpace μ Ω p 1 F),
+      Tendsto (fun n => ℓ (u n)) atTop (𝓝 (ℓ v))) :
+    Tendsto (fun n => (u n).toLp) atTop (𝓝 v.toLp) :=
+  WkpSpace.tendsto_toLp_of_weak_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_hasConeCondition hp hΩ hΩb) u v hweak
+
 end Bundled
 
 section Hilbert
@@ -250,6 +297,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {Ω : Opens E}
+
+/-- **Weak convergence in `L²` of a bounded sequence of `H¹` is strong** on bounded domains with
+the cone condition: for a finite-dimensional inner-product space `F`, a bounded sequence `uₙ` of
+`H¹(Ω; F)` with `⟪uₙ, g⟫_{L²} → ⟪a, g⟫_{L²}` for every `g ∈ L²(Ω; F)` converges to `a` in
+`L²(Ω; F)`. -/
+theorem WkpSpace.tendsto_toLp_of_hasConeCondition_of_inner (hΩ : HasConeCondition (Ω : Set E))
+    (hΩb : Bornology.IsBounded (Ω : Set E)) (u : ℕ → WkpSpace μ Ω 2 1 F) {C : ℝ}
+    (hC : ∀ n, ‖u n‖ ≤ C) (a : Lp F 2 (μ.restrict Ω))
+    (hweak : ∀ g : Lp F 2 (μ.restrict Ω),
+      Tendsto (fun n => inner ℝ (u n).toLp g) atTop (𝓝 (inner ℝ a g))) :
+    Tendsto (fun n => (u n).toLp) atTop (𝓝 a) :=
+  WkpSpace.tendsto_toLp_of_inner_of_totallyBounded
+    (totallyBounded_setOf_memWkp_of_hasConeCondition ENNReal.ofNat_ne_top hΩ hΩb) u hC a hweak
 
 end Hilbert
 

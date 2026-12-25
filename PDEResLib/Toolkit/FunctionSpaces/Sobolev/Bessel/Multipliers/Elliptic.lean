@@ -236,6 +236,18 @@ theorem norm_sq_le_of_fourierRep_ae_eq (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 ≤ R
     (Real.rpow_nonneg (by positivity) _)
     (div_nonneg (Real.rpow_nonneg (by norm_num) _) (by positivity)) h
 
+/-- **Elliptic estimate for distributional Fourier multipliers.** If `|Q(ξ)| ≥ c ‖ξ‖^m` for
+`‖ξ‖ ≥ R ≥ 1` (`m ≥ 0`), `Q` has temperate growth, `u, w ∈ H^s` and `𝓕w = Q · 𝓕u`, then for `u`
+viewed in `H^{s+m}` (as `v`):
+`‖v‖²_{H^{s+m}} ≤ (1 + R²)^m ‖u‖²_{H^s} + (2^m / c²) ‖w‖²_{H^s}`. -/
+theorem norm_sq_le_of_fourier_eq_smulLeftCLM (hm : 0 ≤ m) (hc : 0 < c) (hR : 1 ≤ R)
+    (hQt : Q.HasTemperateGrowth) (hQ : ∀ ξ, R ≤ ‖ξ‖ → c * ‖ξ‖ ^ m ≤ ‖Q ξ‖)
+    {u w : BesselPotentialSpace E F s 2}
+    (hwu : 𝓕 w.toDistribution = smulLeftCLM F Q (𝓕 u.toDistribution))
+    {v : BesselPotentialSpace E F (s + m) 2} (hv : v.toDistribution = u.toDistribution) :
+    ‖v‖ ^ 2 ≤ (1 + R ^ 2) ^ m * ‖u‖ ^ 2 + 2 ^ m / c ^ 2 * ‖w‖ ^ 2 :=
+  norm_sq_le_of_fourierRep_ae_eq hm hc hR hQ
+    (fourierRep_ae_eq_of_fourier_eq hQt hwu) hv
 
 end BesselPotentialSpace
 
@@ -261,7 +273,6 @@ open EllipticSymbol TemperedConstCoeff
 
 variable {d : ℕ}
 
-/-- The real Euclidean space of dimension `d`. -/
 local notation "Eᵈ" => EuclideanSpace ℝ (Fin d)
 
 /-- **The Fourier transform of `P(∂)u`** is `P(2πiξ) 𝓕u` almost everywhere: if `𝓕u` and
@@ -300,6 +311,24 @@ theorem memSobolev_add_of_constCoeffOp {c : (Fin d → ℕ) → ℝ} {m : ℕ} (
     (fun ξ hξ => by simpa only [Real.rpow_natCast] using hQ ξ hξ) hu hPu
     (fourier_constCoeffOp c m u)
 
+/-- **Elliptic estimate for constant-coefficient operators.** If `P(∂) = Σ_{|α| ≤ m} c_α ∂^α` is
+elliptic of order `m ≥ 1`, there are `C > 0` and `R ≥ 1` such that for every `u ∈ H^s(ℝᵈ)` with
+`P(∂)u ∈ H^s(ℝᵈ)`, viewing `u` in `H^{s+m}` (as `v`, see `memSobolev_add_of_constCoeffOp`),
+`‖v‖²_{H^{s+m}} ≤ (1 + R²)^m ‖u‖²_{H^s} + (2^m / C²) ‖P(∂)u‖²_{H^s}`. -/
+theorem exists_norm_sq_le_of_constCoeffOp {c : (Fin d → ℕ) → ℝ} {m : ℕ} (hm : 0 < m)
+    (hc : IsElliptic c m) (s : ℝ) :
+    ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ (u Pu : BesselPotentialSpace Eᵈ ℂ s 2)
+      (v : BesselPotentialSpace Eᵈ ℂ (s + m) 2),
+      Pu.toDistribution = constCoeffOp c m u.toDistribution →
+      v.toDistribution = u.toDistribution →
+      ‖v‖ ^ 2 ≤ (1 + R ^ 2) ^ m * ‖u‖ ^ 2 + 2 ^ m / C ^ 2 * ‖Pu‖ ^ 2 := by
+  obtain ⟨C, R, hC, hR, hQ⟩ :=
+    (isElliptic_fourierCoeff hc).exists_lower_bound_smul hm Real.two_pi_pos
+  refine ⟨C, R, hC, hR, fun u Pu v hPu hv => ?_⟩
+  have h := BesselPotentialSpace.norm_sq_le_of_fourierRep_ae_eq (m := (m : ℝ)) m.cast_nonneg
+    hC hR (fun ξ hξ => by simpa only [Real.rpow_natCast] using hQ ξ hξ)
+    (BesselPotentialSpace.fourierRep_constCoeffOp_ae_eq c m hPu) hv
+  simpa only [Real.rpow_natCast] using h
 
 end ConstCoeff
 

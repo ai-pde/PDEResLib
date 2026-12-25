@@ -112,6 +112,20 @@ theorem measure_absolutelyContinuous : w.measure μ ≪ μ.restrict Ω :=
 theorem absolutelyContinuous_measure : μ.restrict Ω ≪ w.measure μ :=
   absolutelyContinuous_withDensity_ofReal (w.aemeasurable μ) (w.ae_pos μ)
 
+variable (𝕜 : Type*) [RCLike 𝕜] (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [NormedSpace ℝ F] [IsScalarTower ℝ 𝕜 F] in
+/-- The unitary map `f ↦ √w f : L²(w μ; F) ≃ L²(Ω; F)` (`PDEResLib.sqrtWeightIso`), `𝕜`-linear
+over `𝕜 = ℝ` or `ℂ` (`ℂ`-linear for complex-valued functions). -/
+def sqrtIso : Lp F 2 (w.measure μ) ≃ₗᵢ[𝕜] Lp F 2 (μ.restrict Ω) :=
+  sqrtWeightIso 𝕜 F (μ.restrict Ω) (w.aemeasurable μ) (w.ae_pos μ)
+
+variable {𝕜 : Type*} [RCLike 𝕜] (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [NormedSpace ℝ F] [IsScalarTower ℝ 𝕜 F] in
+/-- `w.sqrtIso` is multiplication by `√w`. -/
+theorem sqrtIso_apply_ae (f : Lp F 2 (w.measure μ)) :
+    (w.sqrtIso μ 𝕜 F f : E → F) =ᵐ[μ.restrict Ω] fun x => √(w x) • f x :=
+  sqrtWeightIso_apply_ae (w.aemeasurable μ) (w.ae_pos μ) f
+
 /-- `w μ`-a.e. is the same as `μ`-a.e. on `Ω`. -/
 theorem ae_measure_iff {P : E → Prop} : (∀ᵐ x ∂w.measure μ, P x) ↔ ∀ᵐ x ∂μ.restrict Ω, P x :=
   ⟨fun h => w.absolutelyContinuous_measure μ |>.ae_le h,

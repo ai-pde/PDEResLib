@@ -205,4 +205,91 @@ theorem weak_max_principle {U : Set (EuclideanSpace ℝ (Fin n))}
   have h2 : z pε.1 pε.2 ≤ z pb.1 pb.2 := hpb_max hpε_mem
   nlinarith [hpε2.1, hq2.1, hq2.2]
 
+/-- **Comparison principle** for the Dirichlet heat equation: two solutions
+ordered at time `0` and equal on the lateral boundary stay ordered. -/
+theorem comparison_le {U : Set (EuclideanSpace ℝ (Fin n))}
+    (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
+    {T : ℝ} (hT : 0 < T) {u₁ u₂ : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    (h₁_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₁ p.1 p.2)
+      (closure U ×ˢ Icc 0 T))
+    (h₂_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₂ p.1 p.2)
+      (closure U ×ˢ Icc 0 T))
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₂ y t) x)
+    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      HasDerivAt (u₁ x) (spatialLaplacian u₁ x t) t)
+    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      HasDerivAt (u₂ x) (spatialLaplacian u₂ x t) t)
+    (hinit : ∀ x ∈ closure U, u₁ x 0 ≤ u₂ x 0)
+    (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t) :
+    ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t := by
+  -- w = u₁ - u₂
+  have hw_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₁ p.1 p.2 - u₂ p.1 p.2)
+      (closure U ×ˢ Icc 0 T) := h₁_cont.sub h₂_cont
+  have hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      ContDiffAt ℝ 2 (fun y => u₁ y t - u₂ y t) x := fun x hx t ht =>
+    (h₁_space x hx t ht).sub (h₂_space x hx t ht)
+  -- The time derivative of w
+  have hw_deriv : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      HasDerivAt (fun s => u₁ x s - u₂ x s)
+        (spatialLaplacian u₁ x t - spatialLaplacian u₂ x t) t := fun x hx t ht =>
+    (h₁_heat x hx t ht).sub (h₂_heat x hx t ht)
+  -- spatialLaplacian of w = difference of spatialLaplacians
+  have hslap_eq : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      spatialLaplacian (fun x t => u₁ x t - u₂ x t) x t =
+        spatialLaplacian u₁ x t - spatialLaplacian u₂ x t := by
+    intro x hx t ht
+    simp only [spatialLaplacian, Elliptic.hessianEntry]
+    rw [← Finset.sum_sub_distrib]
+    congr 1; ext i
+    have : (fun y => u₁ y t - u₂ y t) = (fun y => u₁ y t) - fun y => u₂ y t := by ext; simp
+    rw [this, iteratedFDeriv_sub_apply (h₁_space x hx t ht) (h₂_space x hx t ht)]
+    simp
+  -- w is a subsolution: deriv(w) - Δw = 0 ≤ 0
+  have hw_sub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      deriv (fun s => u₁ x s - u₂ x s) t -
+        spatialLaplacian (fun x t => u₁ x t - u₂ x t) x t ≤ 0 := by
+    intro x hx t ht
+    rw [(hw_deriv x hx t ht).deriv, hslap_eq x hx t ht, sub_self]
+  -- w has the right HasDerivAt form for weak_max_principle
+  have hw_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      HasDerivAt (fun s => u₁ x s - u₂ x s)
+        (deriv (fun s => u₁ x s - u₂ x s) t) t := by
+    intro x hx t ht
+    rw [(hw_deriv x hx t ht).deriv]
+    exact hw_deriv x hx t ht
+  -- Apply weak_max_principle
+  obtain ⟨p, hp_pb, hp_max⟩ := weak_max_principle hUopen hUbdd hUne hT
+    hw_cont hw_space hw_time hw_sub
+  -- w ≤ 0 on the parabolic boundary
+  have hw_pb : u₁ p.1 p.2 - u₂ p.1 p.2 ≤ 0 := by
+    rcases hp_pb with ⟨hx_cl, ht0⟩ | ⟨hx_fr, ht⟩
+    · rw [mem_singleton_iff.mp ht0]; linarith [hinit p.1 hx_cl]
+    · linarith [hlat p.1 hx_fr p.2 ht]
+  -- Conclude
+  intro x hx t ht
+  have := hp_max (x, t) (mk_mem_prod hx ht)
+  linarith [hw_pb]
+
+/-- **Comparison principle for the heat equation** (equal lateral boundary values): the special
+case of `comparison_le` in which `u₁ = u₂` on `∂U × [0, T]`. -/
+theorem comparison {U : Set (EuclideanSpace ℝ (Fin n))}
+    (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
+    {T : ℝ} (hT : 0 < T) {u₁ u₂ : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    (h₁_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₁ p.1 p.2)
+      (closure U ×ˢ Icc 0 T))
+    (h₂_cont : ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ => u₂ p.1 p.2)
+      (closure U ×ˢ Icc 0 T))
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₂ y t) x)
+    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      HasDerivAt (u₁ x) (spatialLaplacian u₁ x t) t)
+    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      HasDerivAt (u₂ x) (spatialLaplacian u₂ x t) t)
+    (hinit : ∀ x ∈ closure U, u₁ x 0 ≤ u₂ x 0)
+    (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t = u₂ x t) :
+    ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t :=
+  comparison_le hUopen hUbdd hUne hT h₁_cont h₂_cont h₁_space h₂_space h₁_heat h₂_heat hinit
+    (fun x hx t ht => le_of_eq (hlat x hx t ht))
+
 end Parabolic

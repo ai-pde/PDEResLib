@@ -66,7 +66,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G] {p : ℝ≥0∞} {s : ℝ}
 
-/-- Real scalar multiplication as a continuous bilinear map. -/
 local notation "lsm" => ContinuousLinearMap.lsmul ℝ ℝ
 
 /-! ### Mollification converges in the seminorm -/
@@ -171,6 +170,26 @@ theorem tendsto_fracDiffENorm_normed_convolution_sub {ι : Type*} {φ : ι → C
   filter_upwards [hae'] with x hx
   rw [Pi.sub_apply, Pi.sub_apply, hx, convolution_congr lsm (EventuallyEq.refl _ _) hae]
 
+/-- **Translation modulus of a mollification**: for `f ∈ Lᵖ(E; G)`, `1 ≤ p < ∞`, the mollification
+`v = φ.normed μ ⋆ f` satisfies `‖v(· + h) - v‖_{Lᵖ} ≤ A ‖h‖` for all `h`, with
+`A = ‖Dv‖_{Lᵖ} < ∞`. -/
+theorem exists_eLpNorm_normed_convolution_comp_add_sub_le (φ : ContDiffBump (0 : E))
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) {f : E → G} (hf : MemLp f p μ) :
+    ∃ A : ℝ≥0∞, A ≠ ⊤ ∧ ∀ h : E, eLpNorm (fun x => (φ.normed μ ⋆[lsm, μ] f) (x + h) -
+      (φ.normed μ ⋆[lsm, μ] f) x) p μ ≤ A * ‖h‖ₑ := by
+  set v := φ.normed μ ⋆[lsm, μ] f
+  have hv : ContDiff ℝ ∞ v := (φ.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _
+    φ.contDiff_normed (hf.locallyIntegrable hp)
+  refine ⟨eLpNorm (fderiv ℝ v) p μ, ?_, fun h => ?_⟩
+  · rw [← eLpNorm_congr_norm_ae (Eventually.of_forall fun x =>
+      norm_iteratedFDeriv_one (𝕜 := ℝ) (x := x) v)]
+    exact (memLp_iteratedFDeriv_normed_convolution φ hp hp' hf 1).eLpNorm_ne_top
+  · have := eLpNorm_sub_comp_add_le_of_contDiffOn (μ := μ) isOpen_univ
+      (hv.of_le (by exact_mod_cast le_top)).contDiffOn (A := univ) (h := h)
+      (fun _ _ _ _ => mem_univ _) hp hp'
+    rw [Measure.restrict_univ, mul_comm] at this
+    exact this
+
 end Mollification
 
 /-! ### Smooth functions: the seminorm is controlled by `‖g‖_p + ‖Dg‖_p` -/
@@ -229,6 +248,42 @@ end Smooth
 section Cutoff
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+/-- `‖D^{k+1} f x - D^{k+1} g x‖ = ‖D(D^k f) x - D(D^k g) x‖`: the currying isometry. -/
+theorem norm_iteratedFDeriv_succ_sub (f g : E → F) (k : ℕ) (x : E) :
+    ‖iteratedFDeriv ℝ (k + 1) f x - iteratedFDeriv ℝ (k + 1) g x‖ =
+      ‖fderiv ℝ (iteratedFDeriv ℝ k f) x - fderiv ℝ (iteratedFDeriv ℝ k g) x‖ := by
+  rw [iteratedFDeriv_succ_eq_comp_left, iteratedFDeriv_succ_eq_comp_left, comp_apply, comp_apply,
+    ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map]
+
+/-- **Cutting off at infinity in the seminorm**: let `χ` be smooth, compactly supported, `= 1` on
+the closed unit ball, and `g` smooth with `D^i g ∈ Lᵖ` for `i ≤ k + 1`, `1 ≤ p < ∞`. Then for
+`0 < σ < 1`, `[D^k (χ(·/R) g) - D^k g]_{W^{σ,p}(E)} → 0` as `R = m + 1 → ∞`. -/
+theorem tendsto_fracDiffENorm_iteratedFDeriv_cutoff_smul_sub {χ : E → ℝ}
+    (hχ : ContDiff ℝ ∞ χ) (hχc : HasCompactSupport χ) (hχ1 : ∀ x, ‖x‖ ≤ 1 → χ x = 1)
+    {g : E → F} (hg : ContDiff ℝ ∞ g) (hp : 1 ≤ p) (hp' : p ≠ ⊤) {k : ℕ}
+    (hgp : ∀ i ≤ k + 1, MemLp (iteratedFDeriv ℝ i g) p μ) {σ : ℝ} (hσ₀ : 0 < σ) (hσ₁ : σ < 1) :
+    Tendsto (fun m : ℕ => fracDiffENorm μ univ p σ (fun x => iteratedFDeriv ℝ k
+      (fun y => χ (((m : ℝ) + 1)⁻¹ • y) • g y) x - iteratedFDeriv ℝ k g x)) atTop (𝓝 0) := by
+  obtain ⟨C, hC, hCle⟩ := exists_fracDiffENorm_le_of_contDiff (μ := μ)
+    (G := E [×k]→L[ℝ] F) hp hp' hσ₀ hσ₁
+  set ψ : ℕ → E → F := fun m y => χ (((m : ℝ) + 1)⁻¹ • y) • g y
+  have hψ : ∀ m, ContDiff ℝ ∞ (ψ m) := fun m => (hχ.comp (contDiff_const_smul _)).smul hg
+  have hd : ∀ (u : E → F), ContDiff ℝ ∞ u → ContDiff ℝ 1 (iteratedFDeriv ℝ k u) :=
+    fun u hu => hu.iteratedFDeriv_right (by exact_mod_cast le_top)
+  have h0 := tendsto_eLpNorm_iteratedFDeriv_cutoff_smul_sub (μ := μ) hχ hχc hχ1 hg hp' hgp
+    (Nat.le_succ k)
+  have h1 := tendsto_eLpNorm_iteratedFDeriv_cutoff_smul_sub (μ := μ) hχ hχc hχ1 hg hp' hgp le_rfl
+  have hlim := ENNReal.Tendsto.const_mul (h0.add h1) (Or.inr hC)
+  rw [add_zero, mul_zero] at hlim
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
+    fun m => (hCle _ ((hd _ (hψ m)).sub (hd _ hg))).trans_eq ?_
+  congr 2
+  refine eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+  rw [fderiv_fun_sub ((hd _ (hψ m)).differentiable one_ne_zero x)
+    ((hd _ hg).differentiable one_ne_zero x),
+    ← norm_iteratedFDeriv_succ_sub]
 
 end Cutoff
 
@@ -350,6 +405,176 @@ section Density
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {f : E → F}
 
+/-- **Test functions are in `W^{s,p}(E)`** for every real `s` and `1 ≤ p < ∞`. -/
+theorem memWsp_testFunction (hp : 1 ≤ p) (hp' : p ≠ ⊤) (φ : 𝓓((⊤ : Opens E), F)) :
+    MemWsp μ ⊤ p s φ := by
+  refine ⟨memWkp_testFunction φ, fun hσ => ?_⟩
+  obtain ⟨C, hC, hCle⟩ := exists_fracDiffENorm_le_of_contDiff (μ := μ)
+    (G := E [×⌊s⌋₊]→L[ℝ] F) hp hp' ((Int.fract_nonneg s).lt_of_ne' hσ) (Int.fract_lt_one s)
+  rw [Opens.coe_top, fracDiffENorm_congr_ae
+    (by simpa using weakIteratedFDeriv_testFunction_ae_eq (μ := μ) φ ⌊s⌋₊)]
+  refine (hCle _ (φ.contDiff.iteratedFDeriv_right (by exact_mod_cast le_top))).trans_lt
+    (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
+      ⟨(memLp_iteratedFDeriv_testFunction φ _).eLpNorm_lt_top, ?_⟩))
+  rw [eLpNorm_congr_norm_ae (Eventually.of_forall fun x => norm_fderiv_iteratedFDeriv)]
+  exact (memLp_iteratedFDeriv_testFunction φ _).eLpNorm_lt_top
+
+/-- **Test functions are dense in `W^{s,p}(E)`**, quantitative form: for `f ∈ W^{s,p}(E; F)`,
+`s = k + σ` (`k = ⌊s⌋₊`, `σ = Int.fract s`), `1 ≤ p < ∞` and `ε > 0`, there is a test function
+`ψ ∈ 𝓓(E, F)` with `‖D^j ψ - D^j f‖_{Lᵖ} ≤ ε` for all `j ≤ k` and, for noninteger `s`,
+`[D^k ψ - D^k f]_{W^{σ,p}(E)} ≤ ε` (`D^k` in the operator norm, as in `MemWsp`). Mollify, then
+cut off at infinity. -/
+theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) (hp' : p ≠ ⊤)
+    {ε : ℝ≥0∞} (hε : 0 < ε) :
+    ∃ ψ : 𝓓((⊤ : Opens E), F),
+      (∀ j ≤ ⌊s⌋₊, eLpNorm (fun x => iteratedFDeriv ℝ j ψ x - weakIteratedFDeriv μ ⊤ j f x) p μ
+        ≤ ε) ∧
+      (Int.fract s ≠ 0 → fracDiffENorm μ univ p (Int.fract s)
+        (fun x => iteratedFDeriv ℝ ⌊s⌋₊ ψ x - weakIteratedFDeriv μ ⊤ ⌊s⌋₊ f x) ≤ ε) := by
+  set k := ⌊s⌋₊
+  set σ := Int.fract s
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have hfk : MemWkp μ ⊤ p k f := hf.memWkp
+  have hfL : MemLp f p μ := by simpa using hf.memLp
+  have hDf : ∀ j ≤ k, AEStronglyMeasurable (weakIteratedFDeriv μ ⊤ j f) μ := fun j hj =>
+    (hfk.memLp_weakIteratedFDeriv_top hj).1
+  -- mollification
+  set b : ℕ → ContDiffBump (0 : E) := fun n => bumpOfRadius E (1 / ((n : ℝ) + 1))
+  have hb : Tendsto (fun n => (b n).rOut) atTop (𝓝 0) :=
+    (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
+      ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
+        .of_forall fun _ => Set.mem_Ioi.2 Nat.one_div_pos_of_nat⟩)
+  have hmol : ∀ᶠ i in atTop, (∀ j ∈ Finset.range (k + 1), eLpNorm (fun x => iteratedFDeriv ℝ j
+      ((b i).normed μ ⋆[lsm, μ] f) x - weakIteratedFDeriv μ ⊤ j f x) p μ ≤ ε / 2) ∧
+      (σ ≠ 0 → fracDiffENorm μ univ p σ (fun x => iteratedFDeriv ℝ k
+        ((b i).normed μ ⋆[lsm, μ] f) x - weakIteratedFDeriv μ ⊤ k f x) ≤ ε / 2) := by
+    refine ((eventually_all_finset _).2 fun j hj => ENNReal.tendsto_nhds_zero.1
+      (hfk.tendsto_eLpNorm_iteratedFDeriv_normed_convolution_sub hp hp'
+        hb (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))) _ hε2).and ?_
+    by_cases hσ : σ = 0
+    · exact Eventually.of_forall fun _ h => absurd hσ h
+    have hDs : fracDiffENorm μ univ p σ (weakIteratedFDeriv μ ⊤ k f) ≠ ⊤ := by
+      simpa using (hf.2 hσ).ne
+    refine (ENNReal.tendsto_nhds_zero.1 (tendsto_fracDiffENorm_normed_convolution_sub
+      hb hp hp' (hfk.memLp_weakIteratedFDeriv_top le_rfl) hDs) _
+      hε2).mono fun i hi _ => le_of_eq_of_le ?_ hi
+    congr 1
+    funext x
+    rw [hfk.iteratedFDeriv_normed_convolution_top _ le_rfl x]
+    rfl
+  obtain ⟨i, hi1, hi2⟩ := hmol.exists
+  set v := (b i).normed μ ⋆[lsm, μ] f
+  have hv : ContDiff ℝ ∞ v := hfk.contDiff_normed_convolution hp _
+  have hvp : ∀ j, MemLp (iteratedFDeriv ℝ j v) p μ := fun j =>
+    memLp_iteratedFDeriv_normed_convolution _ hp hp' hfL j
+  have hvc : ∀ j, Continuous (iteratedFDeriv ℝ j v) := fun j =>
+    hv.continuous_iteratedFDeriv (by exact_mod_cast le_top)
+  -- cutoff
+  let χ : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
+  have hχ1 : ∀ x : E, ‖x‖ ≤ 1 → χ x = 1 := fun x hx =>
+    χ.one_of_mem_closedBall (by simpa [χ] using hx)
+  have hcut : ∀ᶠ m : ℕ in atTop, (∀ j ∈ Finset.range (k + 1), eLpNorm (fun x => iteratedFDeriv ℝ j
+      (fun y => χ (((m : ℝ) + 1)⁻¹ • y) • v y) x - iteratedFDeriv ℝ j v x) p μ ≤ ε / 2) ∧
+      (σ ≠ 0 → fracDiffENorm μ univ p σ (fun x => iteratedFDeriv ℝ k
+        (fun y => χ (((m : ℝ) + 1)⁻¹ • y) • v y) x - iteratedFDeriv ℝ k v x) ≤ ε / 2) := by
+    refine ((eventually_all_finset _).2 fun j hj => ENNReal.tendsto_nhds_zero.1
+      (tendsto_eLpNorm_iteratedFDeriv_cutoff_smul_sub (μ := μ) χ.contDiff χ.hasCompactSupport
+        hχ1 hv hp' (fun i _ => hvp i) (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))) _ hε2).and ?_
+    by_cases hσ : σ = 0
+    · exact Eventually.of_forall fun _ h => absurd hσ h
+    exact (ENNReal.tendsto_nhds_zero.1 (tendsto_fracDiffENorm_iteratedFDeriv_cutoff_smul_sub
+      χ.contDiff χ.hasCompactSupport hχ1 hv hp hp' (fun i _ => hvp i)
+      ((Int.fract_nonneg s).lt_of_ne' hσ) (Int.fract_lt_one s)) _ hε2).mono fun m hm _ => hm
+  obtain ⟨m, hm1, hm2⟩ := hcut.exists
+  set R : ℝ := (m : ℝ) + 1
+  have hR : R⁻¹ ≠ 0 := inv_ne_zero (by positivity)
+  let ψ : 𝓓((⊤ : Opens E), F) := ⟨fun y => χ (R⁻¹ • y) • v y,
+    (χ.contDiff.comp (contDiff_const_smul _)).smul hv,
+    (χ.hasCompactSupport.comp_smul hR).smul_right, subset_univ _⟩
+  have hψ : ContDiff ℝ ∞ (ψ : E → F) := ψ.contDiff
+  have hcont : ∀ j, Continuous fun x => iteratedFDeriv ℝ j ψ x - iteratedFDeriv ℝ j v x :=
+    fun j => (hψ.continuous_iteratedFDeriv (by exact_mod_cast le_top)).sub (hvc j)
+  have hsplit : ∀ j, (fun x => iteratedFDeriv ℝ j ψ x - weakIteratedFDeriv μ ⊤ j f x) =
+      (fun x => iteratedFDeriv ℝ j ψ x - iteratedFDeriv ℝ j v x) +
+        fun x => iteratedFDeriv ℝ j v x - weakIteratedFDeriv μ ⊤ j f x := fun j => by
+    funext x
+    simp only [Pi.add_apply, sub_add_sub_cancel]
+  refine ⟨ψ, fun j hj => ?_, fun hσ => ?_⟩
+  · have hj' : j ∈ Finset.range (k + 1) := Finset.mem_range.2 (Nat.lt_succ_of_le hj)
+    rw [hsplit, ← ENNReal.add_halves ε]
+    exact (eLpNorm_add_le (ε := E [×j]→L[ℝ] F) (hcont j).aestronglyMeasurable
+      ((hvc j).aestronglyMeasurable.sub (hDf j hj)) hp).trans (add_le_add (hm1 j hj') (hi1 j hj'))
+  · rw [hsplit, ← ENNReal.add_halves ε]
+    refine (fracDiffENorm_add_le hp ?_ ?_).trans (add_le_add (hm2 hσ) (hi2 hσ))
+    · rw [Measure.restrict_univ]
+      exact (hcont k).aestronglyMeasurable
+    · rw [Measure.restrict_univ]
+      exact (hvc k).aestronglyMeasurable.sub (hDf k le_rfl)
+
+/-- **Test functions are dense in `W^{s,p}(E)`** for `1 ≤ p < ∞` and every real `s`: for
+`f ∈ W^{s,p}(E; F)`, `s = k + σ`, there are test functions `φ n ∈ 𝓓(E, F)` with `D^j φ n → D^j f`
+in `Lᵖ` for `j ≤ k` and, for noninteger `s`, `[D^k φ n - D^k f]_{W^{σ,p}(E)} → 0`. -/
+theorem MemWsp.exists_testFunction_tendsto (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) (hp' : p ≠ ⊤) :
+    ∃ φ : ℕ → 𝓓((⊤ : Opens E), F),
+      (∀ j ≤ ⌊s⌋₊, Tendsto (fun n => eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x -
+        weakIteratedFDeriv μ ⊤ j f x) p μ) atTop (𝓝 0)) ∧
+      (Int.fract s ≠ 0 → Tendsto (fun n => fracDiffENorm μ univ p (Int.fract s)
+        (fun x => iteratedFDeriv ℝ ⌊s⌋₊ (φ n) x - weakIteratedFDeriv μ ⊤ ⌊s⌋₊ f x)) atTop
+          (𝓝 0)) := by
+  choose φ hφ using fun n : ℕ => hf.exists_testFunction_le hp hp'
+    (ENNReal.ofReal_pos.2 (Nat.one_div_pos_of_nat (n := n) (α := ℝ)))
+  have h0 : Tendsto (fun n : ℕ => ENNReal.ofReal (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
+    simpa using ENNReal.tendsto_ofReal (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  exact ⟨φ, fun j hj => tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
+    (fun _ => zero_le) fun n => (hφ n).1 j hj, fun hσ => tendsto_of_tendsto_of_tendsto_of_le_of_le
+      tendsto_const_nhds h0 (fun _ => zero_le) fun n => (hφ n).2 hσ⟩
+
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- At order `0`, classical and weak derivatives are the values:
+`D⁰φ x - D⁰f x = (φ x - f x)` under the identification `E [×0]→L[ℝ] F ≃ F`. -/
+theorem iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero (Ω : Opens E) (φ : E → F) (x : E) :
+    iteratedFDeriv ℝ 0 φ x - weakIteratedFDeriv μ Ω 0 f x =
+      (continuousMultilinearCurryFin0 ℝ E F).symm (φ x - f x) := by
+  rw [iteratedFDeriv_zero_eq_comp, weakIteratedFDeriv_zero_apply, comp_apply,
+    LinearIsometryEquiv.map_sub]
+
+/-- **Test functions are dense in `W^{s,p}(E)`, `0 < s < 1`**, seminorm form: for `f ∈ Lᵖ(E; F)`
+with `[f]_{W^{s,p}(E)} < ∞`, `1 ≤ p < ∞`, there are test functions `φ n ∈ 𝓓(E, F)` with
+`‖φ n - f‖_{Lᵖ} → 0` and `[φ n - f]_{W^{s,p}(E)} → 0`. -/
+theorem exists_testFunction_tendsto_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hs₀ : 0 < s)
+    (hs₁ : s < 1) (hf : MemLp f p μ) (hfs : fracDiffENorm μ univ p s f ≠ ⊤) :
+    ∃ φ : ℕ → 𝓓((⊤ : Opens E), F),
+      Tendsto (fun i => eLpNorm (fun x => φ i x - f x) p μ) atTop (𝓝 0) ∧
+      Tendsto (fun i => fracDiffENorm μ univ p s (fun x => φ i x - f x)) atTop (𝓝 0) := by
+  have hk : ⌊s⌋₊ = 0 := Nat.floor_eq_zero.2 hs₁
+  have hσ : Int.fract s = s := Int.fract_eq_self.2 ⟨hs₀.le, hs₁⟩
+  have hW : MemWsp μ ⊤ p s f := by
+    refine ⟨by rw [hk]; exact memWkp_zero_iff.2 (by simpa using hf), fun _ => ?_⟩
+    rw [hk, hσ, weakIteratedFDeriv_zero, Opens.coe_top, fracDiffENorm_congr_norm (g := f)
+      fun x y => by rw [← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map]]
+    exact hfs.lt_top
+  obtain ⟨φ, h1, h2⟩ := hW.exists_testFunction_tendsto hp hp'
+  have h2 := h2 (by rw [hσ]; exact hs₀.ne')
+  rw [hσ] at h2
+  have h1 := h1 _ le_rfl
+  revert h1 h2
+  generalize ⌊s⌋₊ = k at hk ⊢
+  subst hk
+  intro h2 h1
+  have e1 : ∀ i, eLpNorm (fun x => iteratedFDeriv ℝ 0 (φ i) x - weakIteratedFDeriv μ ⊤ 0 f x) p μ =
+      eLpNorm (fun x => φ i x - f x) p μ := fun i =>
+    eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by
+      rw [iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero, LinearIsometryEquiv.norm_map])
+  have e2 : ∀ i, fracDiffENorm μ univ p s
+      (fun x => iteratedFDeriv ℝ 0 (φ i) x - weakIteratedFDeriv μ ⊤ 0 f x) =
+      fracDiffENorm μ univ p s (fun x => φ i x - f x) := fun i =>
+    fracDiffENorm_congr_norm fun x y => by
+      rw [iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero,
+        iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero, ← LinearIsometryEquiv.map_sub,
+        LinearIsometryEquiv.norm_map]
+  simp only [e1, e2] at h1 h2
+  exact ⟨φ, h1, h2⟩
+
 end Density
 
 /-! ### The bundled form -/
@@ -360,6 +585,79 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {p : ℝ≥0∞} [Fact (1 ≤ p)] {s : ℝ}
+
+/-- **Test functions are dense in `W^{s,p}(E; F)`**, bundled form: for `1 ≤ p < ∞` and every real
+`s`, the elements of `W^{s,p}(E; F)` represented by a test function are dense. -/
+theorem WspSpace.dense_setOf_testFunction (hp : p ≠ ⊤) :
+    Dense {u : WspSpace μ ⊤ p s F | ∃ φ : 𝓓((⊤ : Opens E), F), (u : E → F) =ᵐ[μ] φ} := by
+  intro u
+  have hp1 : 1 ≤ p := Fact.out
+  set k := ⌊s⌋₊
+  obtain ⟨φ, h1, h2⟩ := u.memWsp.exists_testFunction_tendsto hp1 hp
+  have hφ : ∀ n, MemWsp μ ⊤ p s (φ n) := fun n => memWsp_testFunction hp1 hp (φ n)
+  have hw : ∀ n, (WspSpace.ofMemWsp (hφ n) : E → F) =ᵐ[μ] φ n := fun n => by
+    simpa using WspSpace.coeFn_ofMemWsp (hφ n)
+  refine mem_closure_of_tendsto (f := fun n => WspSpace.ofMemWsp (hφ n)) (b := atTop) ?_
+    (Eventually.of_forall fun n => ⟨φ n, hw n⟩)
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine squeeze_zero (fun _ => norm_nonneg _) (fun n => WspSpace.norm_le_add _) ?_
+  rw [← add_zero (0 : ℝ)]
+  have hc : ∀ v : WspSpace μ ⊤ p s F, (v.toWkpSpace : E → F) = v := fun v => rfl
+  have hw' : ∀ n, (WspSpace.ofMemWsp (hφ n) : E → F) =ᵐ[μ.restrict (⊤ : Opens E)] φ n :=
+    fun n => WspSpace.coeFn_ofMemWsp (hφ n)
+  refine Tendsto.add ?_ ?_
+  · -- the `W^{k,p}` part
+    simp only [WspSpace.toWkpSpace_sub]
+    rw [← tendsto_iff_norm_sub_tendsto_zero, WkpSpace.tendsto_iff_eLpNorm]
+    intro j hj
+    have e : ∀ n, eLpNorm (fun x => iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ ⊤ j u x)
+        p μ = eLpNorm (fun x => weakIteratedFDeriv μ ⊤ j (WspSpace.ofMemWsp (hφ n)).toWkpSpace x -
+          weakIteratedFDeriv μ ⊤ j u.toWkpSpace x) p (μ.restrict (⊤ : Opens E)) := fun n => by
+      rw [hc, hc]
+      simp only [restrict_top_eq]
+      refine eLpNorm_congr_ae ?_
+      have h₁ := weakIteratedFDeriv_congr_ae (j := j) (hw' n)
+      have h₂ := weakIteratedFDeriv_testFunction_ae_eq (μ := μ) (φ n) j
+      simp only [restrict_top_eq] at h₁ h₂
+      filter_upwards [h₁, h₂] with x hx₁ hx₂
+      rw [hx₁, hx₂]
+    exact (h1 j hj).congr e
+  · -- the fractional part, through the homogeneous seminorm
+    by_cases hσ : Int.fract s = 0
+    · simp only [WspSpace.fracDiffQuotLp_of_fract_eq_zero hσ, norm_zero]
+      exact tendsto_const_nhds
+    set T : (E [×k]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F k :=
+      (FrobeniusMultilinear.continuousLinearEquiv E F k).symm.toContinuousLinearMap
+    have hb : ∀ n, homogeneousWspENorm μ ⊤ p s ⇑(WspSpace.ofMemWsp (hφ n) - u) ≤
+        ‖T‖ₑ * fracDiffENorm μ univ p (Int.fract s)
+          (fun x => iteratedFDeriv ℝ k (φ n) x - weakIteratedFDeriv μ ⊤ k u x) := by
+      intro n
+      have hae : (⇑(WspSpace.ofMemWsp (hφ n) - u) : E → F) =ᵐ[μ.restrict (⊤ : Opens E)]
+          ⇑(φ n) - ⇑u := by
+        filter_upwards [Lp.coeFn_sub (WspSpace.ofMemWsp (hφ n)).toLp u.toLp, hw' n] with x h₁ h₂
+        rw [Pi.sub_apply, ← h₂, ← Pi.sub_apply, ← h₁]
+        rfl
+      have hg : MemWkp μ ⊤ p k (⇑(φ n) - ⇑u) :=
+        (memWkp_testFunction (φ n)).sub u.memWsp.memWkp
+      rw [homogeneousWspENorm_congr_ae hae,
+        homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, hg.hasWeakFTaylorSeriesUpTo⟩]
+      refine (fracDiffENorm_continuousLinearMap_comp_le T _).trans_eq ?_
+      congr 1
+      have h₁ := (memWkp_testFunction (μ := μ) (p := p) (k := k) (φ n)).weakIteratedFDeriv_sub
+        u.memWsp.memWkp le_rfl
+      have h₂ := weakIteratedFDeriv_testFunction_ae_eq (μ := μ) (φ n) k
+      simp only [Opens.coe_top] at h₁ h₂ ⊢
+      refine fracDiffENorm_congr_ae ?_
+      filter_upwards [h₁, h₂] with x hx₁ hx₂
+      rw [hx₁, Pi.sub_apply, hx₂]
+    have hlim : Tendsto (fun n => homogeneousWspENorm μ ⊤ p s
+        ⇑(WspSpace.ofMemWsp (hφ n) - u)) atTop (𝓝 0) := by
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ?_ (fun _ => zero_le) hb
+      simpa using ENNReal.Tendsto.const_mul (h2 hσ) (Or.inr enorm_ne_top)
+    have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hlim
+    refine this.congr fun n => ?_
+    simp only [comp_apply, ← WspSpace.enorm_fracDiffQuotLp hσ]
+    rfl
 
 end Bundled
 

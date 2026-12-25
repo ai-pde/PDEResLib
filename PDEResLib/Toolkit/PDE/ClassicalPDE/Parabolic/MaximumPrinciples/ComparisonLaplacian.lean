@@ -1,8 +1,6 @@
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.MaximumPrinciples.WeakMaximumPrinciple
 import Mathlib.Analysis.InnerProductSpace.Laplacian
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Operator.Invariance
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Laplace.Library.LaplacianCalculusApparatus
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.MaximumPrinciples.LaplacianHessianTrace
 
 /-!
 # The parabolic comparison principle in Mathlib's `Δ`, on any finite-dimensional inner product space
@@ -34,6 +32,24 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 variable {G E F : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
+/-- Precomposition with a continuous linear equivalence: the iterated derivative of `f ∘ g` is the
+iterated derivative of `f` at `g x`, composed with `g` in every slot (unconditionally). -/
+theorem ContinuousLinearEquiv.iteratedFDeriv_comp_right' (g : G ≃L[𝕜] E) (f : E → F) (x : G)
+    (i : ℕ) :
+    iteratedFDeriv 𝕜 i (f ∘ g) x =
+      (iteratedFDeriv 𝕜 i f (g x)).compContinuousLinearMap fun _ => (g : G →L[𝕜] E) := by
+  have h := g.iteratedFDerivWithin_comp_right f uniqueDiffOn_univ (mem_univ (g x)) i
+  simpa [iteratedFDerivWithin_univ] using h
+
+/-- The second derivative of `f ∘ g` evaluated on a pair of vectors. -/
+theorem ContinuousLinearEquiv.iteratedFDeriv_two_comp_right_apply (g : G ≃L[𝕜] E) (f : E → F)
+    (x : G) (h k : G) :
+    iteratedFDeriv 𝕜 2 (f ∘ g) x ![h, k] = iteratedFDeriv 𝕜 2 f (g x) ![g h, g k] := by
+  rw [g.iteratedFDeriv_comp_right' f x 2, ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  congr 1
+  ext i
+  fin_cases i <;> rfl
+
 end Transport
 
 /-! ### The coordinate trace is Mathlib's `Δ` -/
@@ -46,8 +62,8 @@ variable {n : ℕ}
 theorem sum_hessianEntry_eq_laplacian (w : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     ∑ i, hessianEntry w x i i = Δ w x := by
-  symm
-  apply _root_.Elliptic.laplacian_eq_hessian_trace <;> assumption
+  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis w (EuclideanSpace.basisFun (Fin n) ℝ)]
+  simp [hessianEntry, EuclideanSpace.basisFun_apply]
 
 end Elliptic
 
@@ -147,6 +163,66 @@ theorem weak_max_principle_laplacian {U : Set E}
     have hx' : e x ∈ closure V := (hmemcl _).mpr (by simpa using hx)
     have := hpmax (e x, t) ⟨hx', ht⟩
     simpa [hw] using this
+
+/-- **Comparison principle** for the Dirichlet heat equation `u_t = Δu` (Mathlib's `Δ`) on a
+finite-dimensional inner product space: two solutions ordered at time `0` and on the lateral
+boundary stay ordered on `Ū × [0, T]`. -/
+theorem comparison_le_laplacian {U : Set E}
+    (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
+    {T : ℝ} (hT : 0 < T) {u₁ u₂ : E → ℝ → ℝ}
+    (h₁_cont : ContinuousOn (fun p : E × ℝ => u₁ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₂_cont : ContinuousOn (fun p : E × ℝ => u₂ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₂ y t) x)
+    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₁ x) (Δ (fun y => u₁ y t) x) t)
+    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₂ x) (Δ (fun y => u₂ y t) x) t)
+    (hinit : ∀ x ∈ closure U, u₁ x 0 ≤ u₂ x 0)
+    (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t) :
+    ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t := by
+  -- `w = u₁ − u₂` is a solution, hence a subsolution; apply the maximum principle
+  have hw_cont : ContinuousOn (fun p : E × ℝ => u₁ p.1 p.2 - u₂ p.1 p.2)
+      (closure U ×ˢ Icc 0 T) := h₁_cont.sub h₂_cont
+  have hw_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t - u₂ y t) x :=
+    fun x hx t ht => (h₁_space x hx t ht).sub (h₂_space x hx t ht)
+  have hw_deriv : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (fun s => u₁ x s - u₂ x s)
+      (Δ (fun y => u₁ y t) x - Δ (fun y => u₂ y t) x) t :=
+    fun x hx t ht => (h₁_heat x hx t ht).sub (h₂_heat x hx t ht)
+  have hlap : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, Δ (fun y => u₁ y t - u₂ y t) x
+      = Δ (fun y => u₁ y t) x - Δ (fun y => u₂ y t) x :=
+    fun x hx t ht => (h₁_space x hx t ht).laplacian_sub (h₂_space x hx t ht)
+  have hw_time : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (fun s => u₁ x s - u₂ x s)
+      (deriv (fun s => u₁ x s - u₂ x s) t) t := fun x hx t ht =>
+    (hw_deriv x hx t ht).deriv ▸ hw_deriv x hx t ht
+  have hw_sub : ∀ x ∈ U, ∀ t ∈ Ioc 0 T,
+      deriv (fun s => u₁ x s - u₂ x s) t - Δ (fun y => u₁ y t - u₂ y t) x ≤ 0 := by
+    intro x hx t ht
+    rw [(hw_deriv x hx t ht).deriv, hlap x hx t ht, sub_self]
+  obtain ⟨p, hp, hpmax⟩ := weak_max_principle_laplacian hUopen hUbdd hUne hT
+    (z := fun x t => u₁ x t - u₂ x t) hw_cont hw_space hw_time hw_sub
+  have hpb : u₁ p.1 p.2 - u₂ p.1 p.2 ≤ 0 := by
+    rcases hp with ⟨hx, ht⟩ | ⟨hx, ht⟩
+    · rw [mem_singleton_iff.mp ht]; linarith [hinit p.1 hx]
+    · linarith [hlat p.1 hx p.2 ht]
+  intro x hx t ht
+  have := hpmax (x, t) ⟨hx, ht⟩
+  simp only at this
+  linarith
+
+/-- **Comparison principle** (equal lateral values) for `u_t = Δu` in Mathlib's `Δ`. -/
+theorem comparison_laplacian {U : Set E}
+    (hUopen : IsOpen U) (hUbdd : Bornology.IsBounded U) (hUne : U.Nonempty)
+    {T : ℝ} (hT : 0 < T) {u₁ u₂ : E → ℝ → ℝ}
+    (h₁_cont : ContinuousOn (fun p : E × ℝ => u₁ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₂_cont : ContinuousOn (fun p : E × ℝ => u₂ p.1 p.2) (closure U ×ˢ Icc 0 T))
+    (h₁_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₁ y t) x)
+    (h₂_space : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, ContDiffAt ℝ 2 (fun y => u₂ y t) x)
+    (h₁_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₁ x) (Δ (fun y => u₁ y t) x) t)
+    (h₂_heat : ∀ x ∈ U, ∀ t ∈ Ioc 0 T, HasDerivAt (u₂ x) (Δ (fun y => u₂ y t) x) t)
+    (hinit : ∀ x ∈ closure U, u₁ x 0 ≤ u₂ x 0)
+    (hlat : ∀ x ∈ frontier U, ∀ t ∈ Icc 0 T, u₁ x t = u₂ x t) :
+    ∀ x ∈ closure U, ∀ t ∈ Icc 0 T, u₁ x t ≤ u₂ x t :=
+  comparison_le_laplacian hUopen hUbdd hUne hT h₁_cont h₂_cont h₁_space h₂_space h₁_heat h₂_heat
+    hinit (fun x hx t ht => le_of_eq (hlat x hx t ht))
 
 end General
 

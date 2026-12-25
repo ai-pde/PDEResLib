@@ -65,12 +65,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 attribute [local instance] Measure.IsAddHaarMeasure.isNegInvariant_of_innerRegular
 
-/-- Real scalar multiplication as a continuous bilinear map. -/
 local notation "lsm" => ContinuousLinearMap.lsmul ℝ ℝ
 
 /-! ### Positive convolutions -/
 
 section PositiveConvolution
+
+/-- `∫ K (x - y) g y dμ(y) = ∫ K t g (x - t) dμ(t)` for `ℝ≥0∞`-valued `K`, `g`. -/
+theorem lintegral_comp_sub_mul_eq (K g : E → ℝ≥0∞) (x : E) :
+    ∫⁻ y, K (x - y) * g y ∂μ = ∫⁻ t, K t * g (x - t) ∂μ := by
+  rw [← lintegral_sub_left_eq_self (fun y => K (x - y) * g y) x]
+  simp
 
 end PositiveConvolution
 
@@ -224,14 +229,15 @@ def boxKernel (K ε : ℝ) : E → ℝ≥0∞ :=
 variable {K ε : ℝ}
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- If `‖z‖ ≤ ε`, then `boxKernel E K ε z` equals the nonnegative extended-real value of `K / ε ^
-Module.finrank ℝ E`. -/
 theorem boxKernel_of_norm_le {z : E} (hz : ‖z‖ ≤ ε) :
     boxKernel E K ε z = ENNReal.ofReal (K / ε ^ Module.finrank ℝ E) := by
   rw [boxKernel, indicator_of_mem (by simpa using hz)]
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+theorem boxKernel_of_lt_norm {z : E} (hz : ε < ‖z‖) : boxKernel E K ε z = 0 := by
+  rw [boxKernel, indicator_of_notMem (by simpa using hz)]
+
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
-/-- `boxKernel E K ε` is measurable. -/
 theorem measurable_boxKernel [OpensMeasurableSpace E] (K ε : ℝ) :
     Measurable (boxKernel E K ε) :=
   measurable_const.indicator isClosed_closedBall.measurableSet
@@ -243,6 +249,17 @@ theorem lintegral_boxKernel (hK : 0 ≤ K) (hε : 0 < ε) :
   rw [boxKernel, lintegral_indicator_const isClosed_closedBall.measurableSet,
     Measure.addHaar_closedBall _ _ hε.le, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
     div_mul_cancel₀ _ (pow_pos hε _).ne']
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- **Domination by the box kernel**: a function vanishing outside `closedBall 0 ε` and bounded
+by `K ε^{-d}` is dominated by `boxKernel E K ε`. -/
+theorem enorm_le_boxKernel {G : Type*} [NormedAddCommGroup G] {g : E → G}
+    (hg : ∀ z, ε < ‖z‖ → g z = 0) (hb : ∀ z, ‖g z‖ ≤ K / ε ^ Module.finrank ℝ E) (z : E) :
+    ‖g z‖ₑ ≤ boxKernel E K ε z := by
+  rcases le_or_gt ‖z‖ ε with hz | hz
+  · rw [boxKernel_of_norm_le hz, ← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal (hb z)
+  · simp [hg z hz]
 
 /-- **Young's inequality for the box kernel**: if `‖F x‖ ≤ ∫ boxKernel E K ε (x - y) ‖g y‖ dμ(y)`
 for a.e. `x`, then `‖F‖_p ≤ K |B₁| ‖g‖_p`, `1 ≤ p ≤ ∞`, uniformly in `ε`. -/
@@ -259,6 +276,40 @@ end Box
 /-! ### Box-kernel domination of mollifiers -/
 
 section BoxBump
+
+/-- **A normed bump function is dominated by a box kernel**: if `rOut ≤ K rIn`, then
+`f.normed μ ≤ boxKernel E (K ^ d / μ(B₁)) rOut`. -/
+theorem _root_.ContDiffBump.enorm_normed_le_boxKernel (f : ContDiffBump (0 : E)) {K : ℝ}
+    (hK : f.rOut ≤ K * f.rIn) (z : E) :
+    ‖f.normed μ z‖ₑ ≤
+      boxKernel E (K ^ Module.finrank ℝ E / μ.real (closedBall (0 : E) 1)) f.rOut z := by
+  refine enorm_le_boxKernel (fun z hz => ?_) (fun z => ?_) z
+  · exact notMem_support.mp fun h => by
+      rw [f.support_normed_eq, mem_ball, dist_zero_right] at h
+      linarith
+  · rw [Real.norm_of_nonneg (f.nonneg_normed z)]
+    exact f.normed_le_div_rOut_pow hK z
+
+variable (μ) in
+/-- **The derivative of a normed bump function is dominated by a box kernel**: for every `R`
+there is `M ≥ 0` with `rOut ‖D (f.normed μ)‖ ≤ boxKernel E M rOut` for all bump functions with
+`rOut = R rIn`. -/
+theorem exists_enorm_smul_fderiv_normed_le_boxKernel (R : ℝ) :
+    ∃ M, 0 ≤ M ∧ ∀ f : ContDiffBump (0 : E), f.rOut = R * f.rIn → ∀ z,
+      ‖f.rOut • fderiv ℝ (f.normed μ) z‖ₑ ≤ boxKernel E M f.rOut z := by
+  obtain ⟨M, hM0, hM⟩ := exists_norm_fderiv_normed_le μ (E := E) R
+  refine ⟨M, hM0, fun f hf z => enorm_le_boxKernel
+    (g := fun z => f.rOut • fderiv ℝ (f.normed μ) z) (fun z hz => ?_) (fun z => ?_) z⟩
+  · rw [f.fderiv_normed_eq_zero hz, smul_zero]
+  · rw [norm_smul, Real.norm_of_nonneg f.rOut_pos.le]
+    have h1 := hM f hf z
+    have h2 : 0 < f.rOut ^ Module.finrank ℝ E := pow_pos f.rOut_pos _
+    calc f.rOut * ‖fderiv ℝ (f.normed μ) z‖
+        ≤ f.rOut * (M / f.rOut ^ (Module.finrank ℝ E + 1)) :=
+          mul_le_mul_of_nonneg_left h1 f.rOut_pos.le
+      _ = M / f.rOut ^ Module.finrank ℝ E := by
+          rw [pow_succ]
+          field_simp [f.rOut_pos.ne']
 
 end BoxBump
 
@@ -284,6 +335,17 @@ theorem exists_norm_fderiv_bumpOfRadius_normed_le :
   obtain ⟨M, hM0, hM⟩ := exists_norm_fderiv_normed_le μ (E := E) 2
   refine ⟨M, hM0, fun ε hε x => (hM _ (bumpOfRadius_rOut_eq_two_mul_rIn ε) x).trans_eq ?_⟩
   rw [bumpOfRadius_rOut hε]
+
+/-- **Scaling of the mollifiers of radius `ε`**: `ρ_ε z = ε^{-d} ρ_1 (ε⁻¹ z)` for `ε > 0`, where
+`ρ_ε = (bumpOfRadius E ε).normed μ` and `d = finrank ℝ E`. -/
+theorem bumpOfRadius_normed_eq {ε : ℝ} (hε : 0 < ε) (z : E) :
+    (bumpOfRadius E ε).normed μ z =
+      (ε ^ Module.finrank ℝ E)⁻¹ * (bumpOfRadius E 1).normed μ (ε⁻¹ • z) := by
+  have h := (bumpOfRadius E ε).normed_eq_of_div_eq (μ := μ) (bumpOfRadius E 1) (by
+    rw [bumpOfRadius_rOut_eq_two_mul_rIn ε, bumpOfRadius_rOut_eq_two_mul_rIn 1,
+      mul_div_cancel_right₀ _ (bumpOfRadius E ε).rIn_pos.ne',
+      mul_div_cancel_right₀ _ (bumpOfRadius E 1).rIn_pos.ne']) z
+  rwa [bumpOfRadius_rOut hε, bumpOfRadius_rOut one_pos, one_div, inv_pow] at h
 
 end OfRadius
 

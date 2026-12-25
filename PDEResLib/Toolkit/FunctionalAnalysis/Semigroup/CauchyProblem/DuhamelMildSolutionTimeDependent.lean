@@ -6,8 +6,6 @@ import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Analysis.SpecificLimits.Basic
 import PDEResLib.Toolkit.ODE.Inequalities.GronwallInequalities
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.FunctionalAnalysis.Semigroup.DuhamelMildSolution
 
 /-!
 # Mild solutions of the Duhamel equation with a time-dependent Lipschitz nonlinearity
@@ -117,18 +115,22 @@ variable {T : ℝ}
 
 /-- Extension of `u ∈ C([0,T]; X)` to `ℝ` by the nearest-point projection onto `[0,T]`. -/
 noncomputable def extTD (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) (t : ℝ) : X :=
-  toolkit_unfold% (_root_.Duhamel.ext hT u t)
+  u (projIcc 0 T hT t)
 
 omit [NormedSpace ℝ X] in
-/-- If `0 ≤ T`, then `extTD hT u` is continuous. -/
 lemma continuous_extTD (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) : Continuous (extTD hT u) :=
-  _root_.Duhamel.continuous_ext hT u
+  u.continuous.comp continuous_projIcc
 
 omit [NormedSpace ℝ X] in
-/-- If `0 ≤ T` and `t ∈ Icc 0 T`, then `extTD hT u t` equals `u ⟨t, ht⟩`. -/
 lemma extTD_of_mem (hT : 0 ≤ T) (u : C(Icc (0 : ℝ) T, X)) {t : ℝ} (ht : t ∈ Icc 0 T) :
-    extTD hT u t = u ⟨t, ht⟩ :=
-  _root_.Duhamel.ext_of_mem hT u ht
+    extTD hT u t = u ⟨t, ht⟩ := by
+  simp [extTD, projIcc_of_mem hT ht]
+
+omit [NormedSpace ℝ X] in
+lemma norm_extTD_sub_le (hT : 0 ≤ T) (u v : C(Icc (0 : ℝ) T, X)) (t : ℝ) :
+    ‖extTD hT u t - extTD hT v t‖ ≤ ‖u - v‖ := by
+  have := ContinuousMap.norm_coe_le_norm (u - v) (projIcc 0 T hT t)
+  rwa [ContinuousMap.sub_apply] at this
 
 variable {M : ℝ} (hT : 0 ≤ T) (S : ℝ → X →L[ℝ] X) (hSc : Continuous fun p : ℝ × X => S p.1 p.2)
   (N : ℝ → X → X) (hNc : Continuous fun p : ℝ × X => N p.1 p.2)
@@ -151,8 +153,6 @@ noncomputable def picardTD (u : C(Icc (0 : ℝ) T, X)) : C(Icc (0 : ℝ) T, X) :
     exact (continuous_integrand_td hT S hSc N hNc u).comp
       (continuous_subtype_val.prodMap continuous_id)⟩
 
-/-- `picardTD hT S hSc N hNc w hw u t` equals `w t + ∫ r in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - r) (N r
-(extTD hT u r))`. -/
 lemma picardTD_apply (u : C(Icc (0 : ℝ) T, X)) (t : Icc (0 : ℝ) T) :
     picardTD hT S hSc N hNc w hw u t =
       w t + ∫ r in (0 : ℝ)..(t : ℝ), S ((t : ℝ) - r) (N r (extTD hT u r)) := rfl
@@ -375,7 +375,3 @@ theorem continuousOn_duhamelForcing :
 end Forcing
 
 end Duhamel.TimeDependent
-
--- Keep the generated equation and congruence lemmas available to importers.
-toolkit_realize
-  Duhamel.TimeDependent.extTD.eq_1

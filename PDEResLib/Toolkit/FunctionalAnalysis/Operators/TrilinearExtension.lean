@@ -15,8 +15,6 @@ variable {A B C T : Type*} [NormedAddCommGroup A] [NormedAddCommGroup B]
   [NormedAddCommGroup C] [NormedAddCommGroup T] [NormedSpace ℝ A] [NormedSpace ℝ B]
   [NormedSpace ℝ C] [NormedSpace ℝ T] [CompleteSpace T]
 
-/-- A bilinear map bounded in the norm induced by a dense inclusion extends continuously in its
-second argument and retains each pointwise norm bound. -/
 private theorem exists_extend_bilinear_right
     (f : X →ₗ[ℝ] Y →ₗ[ℝ] T) (j : Y →ₗ[ℝ] B) (hj : DenseRange j)
     (h : ∀ x, ∃ b : ℝ, ∀ y, ‖f x y‖ ≤ b * ‖j y‖) :
@@ -95,5 +93,23 @@ theorem exists_extend_trilinear_of_bound
   · change (g.extendOfNorm i (i x)) (j y) (k z) = _
     rw [LinearMap.extendOfNorm_eq (f := g) hi ⟨D, hg⟩]
     exact hGeq x y z
+
+omit [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z] [Module ℝ X] [Module ℝ Y]
+  [Module ℝ Z] [CompleteSpace T] in
+/-- Agreement on the three dense images determines a continuous trilinear map. -/
+theorem trilinear_eq_of_dense
+    (i : X → A) (j : Y → B) (k : Z → C)
+    (hi : DenseRange i) (hj : DenseRange j) (hk : DenseRange k)
+    {F G : A →L[ℝ] B →L[ℝ] C →L[ℝ] T}
+    (h : ∀ x y z, F (i x) (j y) (k z) = G (i x) (j y) (k z)) : F = G := by
+  have hₖ (x : X) (y : Y) : F (i x) (j y) = G (i x) (j y) :=
+    ContinuousLinearMap.ext fun c => congrFun
+      (hk.equalizer (F (i x) (j y)).continuous (G (i x) (j y)).continuous
+        (funext (h x y))) c
+  have hⱼ (x : X) : F (i x) = G (i x) :=
+    ContinuousLinearMap.ext fun b => congrFun
+      (hj.equalizer (F (i x)).continuous (G (i x)).continuous (funext (hₖ x))) b
+  exact ContinuousLinearMap.ext fun a => congrFun
+    (hi.equalizer F.continuous G.continuous (funext hⱼ)) a
 
 end PDEResLib

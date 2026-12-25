@@ -211,6 +211,20 @@ theorem besovNorm_sq_eq_lintegral (s : ℝ) (u : BesselPotentialSpace E ℂ t 2)
   · exact (((hc j).measurable.enorm.pow_const 2).const_mul _).aemeasurable.mul
       ((aestronglyMeasurable_fourierRep u).enorm.pow_const 2)
 
+/-- **Tonelli** for an `L²` function `h`, every `s`:
+`‖h‖²_{B^s_{2,2}} = ∫ (∑_j 2^{2js} |θ_j(ξ)|²) |𝓕h(ξ)|² dξ` with the `L²` Fourier transform. -/
+theorem _root_.Besov.Cutoff.besovNorm_sq_eq_lintegral_fourier (s : ℝ)
+    (h : Lp ℂ 2 (volume : Measure E)) :
+    χ.besovNorm s 2 2 (h : 𝓢'(E, ℂ)) ^ 2 =
+      ∫⁻ ξ, (∑' j, Besov.Cutoff.weight s j ^ 2 * ‖(χ.block j ξ : ℂ)‖ₑ ^ 2) *
+        ‖(𝓕 h : Lp ℂ 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
+  set u : BesselPotentialSpace E ℂ 0 2 := ofLp h
+  have hu : u.toDistribution = (h : 𝓢'(E, ℂ)) := toDistribution_ofLp_zero h
+  rw [← hu, besovNorm_sq_eq_lintegral]
+  refine lintegral_congr_ae ?_
+  filter_upwards [fourierRep_ae_eq_fourier_lp u hu] with ξ hξ
+  rw [hξ]
+
 /-! ### The norm equivalence -/
 
 /-- `‖u‖²_{H^s} = ∫ (1 + ‖ξ‖²)^s ‖𝓕(u)(ξ)‖² dξ` with the `L²` Fourier transform of the `L²`

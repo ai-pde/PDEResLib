@@ -221,6 +221,19 @@ theorem integral_eq_sub_of_bilinear [CompleteSpace X] [CompleteSpace Y] [Complet
   rw [hCs, hCt]
   abel
 
+/-- **Product rule for primitives, symmetric form**: if `B` is a symmetric bounded bilinear form,
+`p ∈ L¹(a, b; X)` and `P t - P s = ∫_s^t p` on `[a, b]`, then
+`2 ∫_s^t B (p τ) (P τ) = B (P t) (P t) - B (P s) (P s)` for `s, t ∈ [a, b]`. -/
+theorem two_mul_integral_eq_sub_of_bilinear_symm [CompleteSpace X] (B : X →L[ℝ] X →L[ℝ] ℝ)
+    (hB : ∀ x y, B x y = B y x) {P p : ℝ → X} (hp : IntegrableOn p (Ioo a b))
+    (hP : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, P t - P s = ∫ τ in s..t, p τ) {s t : ℝ}
+    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
+    2 * ∫ τ in s..t, B (p τ) (P τ) = B (P t) (P t) - B (P s) (P s) := by
+  rw [← integral_eq_sub_of_bilinear B hp hp hP hP hs ht, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun τ _ => ?_
+  simp only [hB (P τ) (p τ)]
+  ring
+
 end TimeDependent
 
 open TimeDependent
@@ -267,6 +280,25 @@ theorem ae_hasDerivAt_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
   (ae_restrict_iff' measurableSet_Ioo).2 <| ae_hasDerivAt_of_sub_eq_integral
     (h.integrableOn_apply.const_mul 2) fun _ hs _ ht =>
       h.norm_continuousRep_sq_sub_eq hab hs ht
+
+/-- **Product rule, weak form**: on `(a, b)`, the weak derivative of `t ↦ ‖ι (u t)‖²` is
+`t ↦ 2 ⟨w t, u t⟩`. -/
+theorem hasWeakLineDeriv_norm_sq (hab : a < b) (h : G.MemW a b p q u w) :
+    HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ (fun t => ‖G.ι (u t)‖ ^ 2) 1
+      (fun t => 2 * w t (u t)) := by
+  have hc : (a + b) / 2 ∈ Ioo a b := ⟨by linarith, by linarith⟩
+  have hP := hasWeakLineDeriv_intervalIntegral (Ω := ⟨Ioo a b, isOpen_Ioo⟩) isPreconnected_Ioo hc
+    (IntegrableOn.locallyIntegrableOn (h.integrableOn_apply.const_mul 2))
+  have hC : HasWeakLineDeriv volume ⟨Ioo a b, isOpen_Ioo⟩
+      (fun _ => ‖G.continuousRep a b u ((a + b) / 2)‖ ^ 2) 1 0 :=
+    (hasWeakLineDeriv_of_contDiffOn contDiffOn_const 1).congr_ae EventuallyEq.rfl
+      (Eventually.of_forall fun t => by simp)
+  refine (hC.add hP).congr_ae ?_ (Eventually.of_forall fun t => by simp)
+  filter_upwards [h.continuousRep_ae_eq hab, ae_restrict_mem measurableSet_Ioo] with t ht htI
+  simp only [Pi.add_apply]
+  rw [← ht, ← h.norm_continuousRep_sq_sub_eq hab (Ioo_subset_Icc_self hc)
+    (Ioo_subset_Icc_self htI)]
+  ring
 
 /-- **Integration by parts on a Gelfand triple** (the polarised energy identity): for
 `G.MemW a b p q u₁ w₁`, `G.MemW a b p q u₂ w₂`, `p, q` conjugate, and `s, t ∈ [a, b]`,

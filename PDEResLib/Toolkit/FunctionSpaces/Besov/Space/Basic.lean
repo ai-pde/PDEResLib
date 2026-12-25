@@ -33,20 +33,15 @@ section Seq
 
 variable {q : ℝ≥0∞}
 
-/-- If `q ≠ 0` and `q ≠ ∞`, then the $L^{q}$ seminorm of `a` for `Measure.count` equals `(∑' k, a
-k ^ q.toReal) ^ (1 / q.toReal)`. -/
 theorem eLpNorm_count_eq (a : ℕ → ℝ≥0∞) (hq0 : q ≠ 0) (hqt : q ≠ ∞) :
     eLpNorm a q Measure.count = (∑' k, a k ^ q.toReal) ^ (1 / q.toReal) := by
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqt, lintegral_count]
   rfl
 
-/-- The $L^\infty$ seminorm of `a` for `Measure.count` equals `⨆ k, a k`. -/
 theorem eLpNorm_count_top (a : ℕ → ℝ≥0∞) : eLpNorm a ∞ Measure.count = ⨆ k, a k := by
   rw [eLpNorm_exponent_top, eLpNormEssSup_count]
   rfl
 
-/-- The $L^{q}$ seminorm of `fun k => c * a k` for `Measure.count` equals `c * eLpNorm a q
-Measure.count`. -/
 theorem eLpNorm_count_const_mul (c : ℝ≥0∞) (a : ℕ → ℝ≥0∞) :
     eLpNorm (fun k => c * a k) q Measure.count = c * eLpNorm a q Measure.count := by
   rcases eq_or_ne q 0 with rfl | hq0
@@ -90,7 +85,6 @@ theorem eLpNorm_count_shift_le (a b : ℕ → ℝ≥0∞) (h0 : b 0 = 0) (hs : �
   simp_rw [hs]
   exact le_rfl
 
-/-- `∑ j` belongs to `Cutoff.window k, a j ≤ a k + a (k + 1) + Nat.casesOn k 0 (fun m => a m)`. -/
 theorem sum_window_le (a : ℕ → ℝ≥0∞) (k : ℕ) :
     ∑ j ∈ Cutoff.window k, a j ≤ a k + a (k + 1) + Nat.casesOn k 0 (fun m => a m) := by
   rcases k with _ | m
@@ -151,13 +145,10 @@ def besovNorm (u : 𝓢'(V, ℂ)) : ℝ≥0∞ := eLpNorm (χ.besovSeq s p u) q 
 
 variable {s p q}
 
-/-- If `q ≠ 0`, then `χ.besovSeq s p u j` is bounded above by `χ.besovNorm s p q u`. -/
 theorem besovSeq_le_besovNorm (hq : q ≠ 0) (u : 𝓢'(V, ℂ)) (j : ℕ) :
     χ.besovSeq s p u j ≤ χ.besovNorm s p q u :=
   enorm_le_eLpNorm_count (χ.besovSeq s p u) j hq
 
-/-- If `q ≠ 0`, then `distLpNorm p (χ.blockOp j u)` is bounded above by `ENNReal.ofReal ((2 : ℝ) ^
-(-(s * j))) * χ.besovNorm s p q u`. -/
 theorem distLpNorm_blockOp_le_besovNorm (hq : q ≠ 0) (u : 𝓢'(V, ℂ)) (j : ℕ) :
     distLpNorm p (χ.blockOp j u) ≤ ENNReal.ofReal ((2 : ℝ) ^ (-(s * j))) * χ.besovNorm s p q u := by
   have h := χ.besovSeq_le_besovNorm (s := s) (p := p) hq u j
@@ -169,7 +160,6 @@ theorem distLpNorm_blockOp_le_besovNorm (hq : q ≠ 0) (u : 𝓢'(V, ℂ)) (j : 
           neg_add_cancel, Real.rpow_zero, ENNReal.ofReal_one, one_mul]
     _ ≤ _ := mul_le_mul_right h _
 
-/-- `χ.besovNorm s p q 0` vanishes. -/
 @[simp]
 theorem besovNorm_zero : χ.besovNorm s p q 0 = 0 := by
   have : χ.besovSeq s p 0 = 0 := by
@@ -177,8 +167,6 @@ theorem besovNorm_zero : χ.besovNorm s p q 0 = 0 := by
     simp [besovSeq]
   rw [besovNorm, this, eLpNorm_zero]
 
-/-- If `1 ≤ q`, then `χ.besovNorm s p q (u + v)` is bounded above by `χ.besovNorm s p q u +
-χ.besovNorm s p q v`. -/
 theorem besovNorm_add_le (hq : 1 ≤ q) (u v : 𝓢'(V, ℂ)) :
     χ.besovNorm s p q (u + v) ≤ χ.besovNorm s p q u + χ.besovNorm s p q v := by
   refine (eLpNorm_mono_enorm fun j => ?_).trans
@@ -187,7 +175,6 @@ theorem besovNorm_add_le (hq : 1 ≤ q) (u v : 𝓢'(V, ℂ)) :
   rw [← mul_add]
   exact mul_le_mul_right (distLpNorm_add_le _ _) _
 
-/-- `χ.besovNorm s p q (c • u)` equals `‖c‖ₑ * χ.besovNorm s p q u`. -/
 theorem besovNorm_smul (c : ℂ) (u : 𝓢'(V, ℂ)) :
     χ.besovNorm s p q (c • u) = ‖c‖ₑ * χ.besovNorm s p q u := by
   have : χ.besovSeq s p (c • u) = fun j => ‖c‖ₑ * χ.besovSeq s p u j := by
@@ -197,6 +184,15 @@ theorem besovNorm_smul (c : ℂ) (u : 𝓢'(V, ℂ)) :
   rw [besovNorm, this, eLpNorm_count_const_mul]
   rfl
 
+theorem besovNorm_neg (u : 𝓢'(V, ℂ)) : χ.besovNorm s p q (-u) = χ.besovNorm s p q u := by
+  rw [← neg_one_smul ℂ u, besovNorm_smul]
+  simp
+
+theorem besovNorm_sub_le (hq : 1 ≤ q) (u v : 𝓢'(V, ℂ)) :
+    χ.besovNorm s p q (u - v) ≤ χ.besovNorm s p q u + χ.besovNorm s p q v := by
+  rw [sub_eq_add_neg]
+  exact (χ.besovNorm_add_le hq u (-v)).trans_eq (by rw [besovNorm_neg])
+
 /-- **Definiteness**: `‖u‖_{B^s_{p,q}} = 0` forces `u = 0`. -/
 theorem eq_zero_of_besovNorm_eq_zero (hq : q ≠ 0) {u : 𝓢'(V, ℂ)}
     (h : χ.besovNorm s p q u = 0) : u = 0 := by
@@ -204,6 +200,40 @@ theorem eq_zero_of_besovNorm_eq_zero (hq : q ≠ 0) {u : 𝓢'(V, ℂ)}
   have hj := χ.distLpNorm_blockOp_le_besovNorm (s := s) (p := p) hq u j
   rw [h, mul_zero] at hj
   exact le_antisymm hj bot_le
+
+/-- **Independence of the cutoff**: `‖u‖_{B(χ')} ≤ 3 · 2^{|s|} · C_{χ'} · ‖u‖_{B(χ)}`. -/
+theorem besovNorm_le_of_cutoff (χ' : Cutoff V) (hq : 1 ≤ q) (u : 𝓢'(V, ℂ)) :
+    χ'.besovNorm s p q u ≤
+      3 * (ENNReal.ofReal ((2 : ℝ) ^ |s|) * χ'.blockConst) * χ.besovNorm s p q u := by
+  set C := ENNReal.ofReal ((2 : ℝ) ^ |s|) * χ'.blockConst with hC
+  have hpt : ∀ k, χ'.besovSeq s p u k ≤ C * ∑ j ∈ window k, χ.besovSeq s p u j := by
+    intro k
+    calc χ'.besovSeq s p u k
+        = weight s k * distLpNorm p (χ'.blockOp k (∑ j ∈ window k, χ.blockOp j u)) := by
+          rw [besovSeq, ← χ.blockOp_sum_window χ' k u]
+      _ ≤ weight s k * (χ'.blockConst * ∑ j ∈ window k, distLpNorm p (χ.blockOp j u)) := by
+          gcongr
+          exact (χ'.distLpNorm_blockOp_le k _).trans
+            (mul_le_mul_right (distLpNorm_sum_le _ _) _)
+      _ = χ'.blockConst * ∑ j ∈ window k, weight s k * distLpNorm p (χ.blockOp j u) := by
+          rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => by ring
+      _ ≤ χ'.blockConst * ∑ j ∈ window k,
+            ENNReal.ofReal ((2 : ℝ) ^ |s|) * weight s j * distLpNorm p (χ.blockOp j u) := by
+          gcongr with j hj
+          exact weight_le_of_mem_window hj
+      _ = C * ∑ j ∈ window k, χ.besovSeq s p u j := by
+          rw [hC, Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          simp only [besovSeq]
+          ring
+  calc χ'.besovNorm s p q u
+      ≤ eLpNorm (fun k => C * ∑ j ∈ window k, χ.besovSeq s p u j) q Measure.count :=
+        eLpNorm_mono_enorm fun k => by simpa using hpt k
+    _ = C * eLpNorm (fun k => ∑ j ∈ window k, χ.besovSeq s p u j) q Measure.count :=
+        eLpNorm_count_const_mul _ _
+    _ ≤ C * (3 * χ.besovNorm s p q u) := mul_le_mul_right (eLpNorm_count_window_le _ hq) _
+    _ = 3 * C * χ.besovNorm s p q u := by ring
 
 end Cutoff
 

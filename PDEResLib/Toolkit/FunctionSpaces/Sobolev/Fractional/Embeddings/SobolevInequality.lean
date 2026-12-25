@@ -227,7 +227,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G' : Type*} [NormedAddCommGroup G'] [NormedSpace ℝ G']
   {μ : Measure E} {Ω : Set E} {p : ℝ≥0∞} {s : ℝ}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 variable [OpensMeasurableSpace E] [SecondCountableTopology E]
@@ -356,26 +355,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {s : ℝ} {p : ℝ≥0}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 /-- The ratio `δ` of the dyadic lemma, normalised by `δ^{1−σ} = 2^{−(P+1)}`. -/
 private def dyadicRatio (P σ : ℝ) : ℝ≥0∞ := ((2 : ℝ≥0∞) ^ (P + 1))⁻¹ ^ (1 - σ)⁻¹
 
-/-- `(2 : ℝ≥0∞) ^ r` is nonzero. -/
 private theorem two_rpow_ne_zero (r : ℝ) : (2 : ℝ≥0∞) ^ r ≠ 0 :=
   (ENNReal.rpow_pos two_pos ENNReal.ofNat_ne_top).ne'
 
-/-- `(2 : ℝ≥0∞) ^ r` is finite. -/
 private theorem two_rpow_ne_top (r : ℝ) : (2 : ℝ≥0∞) ^ r ≠ ⊤ :=
   ENNReal.rpow_ne_top_of_ne_zero two_ne_zero ENNReal.ofNat_ne_top
 
-/-- `dyadicRatio P σ` is finite. -/
 private theorem dyadicRatio_ne_top (P σ : ℝ) : dyadicRatio P σ ≠ ⊤ :=
   ENNReal.rpow_ne_top_of_ne_zero (ENNReal.inv_ne_zero.2 (two_rpow_ne_top _))
     (ENNReal.inv_ne_top.2 (two_rpow_ne_zero _))
 
-/-- `dyadicRatio P σ` is nonzero. -/
 private theorem dyadicRatio_ne_zero (P σ : ℝ) : dyadicRatio P σ ≠ 0 :=
   (ENNReal.rpow_pos (ENNReal.inv_pos.2 (two_rpow_ne_top _))
     (ENNReal.inv_ne_top.2 (two_rpow_ne_zero _))).ne'
@@ -393,23 +387,19 @@ variable (μ) in
 private def dyadicConst (s P : ℝ) : ℝ≥0∞ :=
   2 ^ P * (dyadicRatio P (s * P / n) ^ (s * P / n))⁻¹ * (2 / μ (ball 0 1)) ^ (1 + s * P / n)
 
-/-- `2 / μ (ball (0 : E) 1)` is nonzero. -/
 private theorem two_div_measure_ball_ne_zero : 2 / μ (ball (0 : E) 1) ≠ 0 :=
   (ENNReal.div_pos two_ne_zero measure_ball_lt_top.ne).ne'
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- `2 / μ (ball (0 : E) 1)` is finite. -/
 private theorem two_div_measure_ball_ne_top : 2 / μ (ball (0 : E) 1) ≠ ⊤ :=
   ENNReal.div_ne_top ENNReal.ofNat_ne_top (measure_ball_pos μ 0 one_pos).ne'
 
-/-- `dyadicConst μ s P` is nonzero. -/
 private theorem dyadicConst_ne_zero (s P : ℝ) : dyadicConst μ s P ≠ 0 :=
   mul_ne_zero (mul_ne_zero (two_rpow_ne_zero _) (ENNReal.inv_ne_zero.2
     (ENNReal.rpow_ne_top_of_ne_zero (dyadicRatio_ne_zero _ _) (dyadicRatio_ne_top _ _))))
     (ENNReal.rpow_pos (pos_iff_ne_zero.2 two_div_measure_ball_ne_zero)
       two_div_measure_ball_ne_top).ne'
 
-/-- `dyadicConst μ s P` is finite. -/
 private theorem dyadicConst_ne_top (s P : ℝ) : dyadicConst μ s P ≠ ⊤ :=
   ENNReal.mul_ne_top (ENNReal.mul_ne_top (two_rpow_ne_top _) (ENNReal.inv_ne_top.2
     (ENNReal.rpow_pos (pos_iff_ne_zero.2 (dyadicRatio_ne_zero _ _))
@@ -424,12 +414,18 @@ depends only on the Haar measure `μ` (through `μ(B₁)` and `n = dim E`), on `
 def fracSobolevConst (s : ℝ) (p : ℝ≥0) : ℝ≥0 :=
   (2 * (2 * dyadicConst μ s p) ^ (1 / (p : ℝ))).toNNReal
 
-/-- `(fracSobolevConst μ s p : ℝ≥0∞)` equals `2 * (2 * dyadicConst μ s p) ^ (1 / (p : ℝ))`. -/
 private theorem coe_fracSobolevConst :
     (fracSobolevConst μ s p : ℝ≥0∞) = 2 * (2 * dyadicConst μ s p) ^ (1 / (p : ℝ)) :=
   ENNReal.coe_toNNReal (ENNReal.mul_ne_top ENNReal.ofNat_ne_top
     (ENNReal.rpow_ne_top_of_ne_zero (mul_ne_zero two_ne_zero (dyadicConst_ne_zero _ _))
       (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (dyadicConst_ne_top _ _))))
+
+/-- The constant of the fractional Sobolev inequality is positive. -/
+theorem fracSobolevConst_pos : 0 < fracSobolevConst μ s p := by
+  rw [← ENNReal.coe_pos, coe_fracSobolevConst]
+  exact pos_iff_ne_zero.2 (mul_ne_zero two_ne_zero (ENNReal.rpow_pos
+    (pos_iff_ne_zero.2 (mul_ne_zero two_ne_zero (dyadicConst_ne_zero _ _)))
+    (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (dyadicConst_ne_top _ _))).ne')
 
 variable [BorelSpace E]
 
@@ -630,6 +626,52 @@ theorem eLpNorm_le_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p) (hs : 0 < s
           show Q / P * (1 / Q) = 1 / P by field_simp,
           ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
           mul_one_div_cancel hP0.ne', ENNReal.rpow_one, mul_assoc]
+    _ ≤ _ := by gcongr
+
+/-- **Embedding `W^{s,p}(E) ⊂ L^q(E)`, `p ≤ q ≤ p*_s`**, in seminorm form
+(Di Nezza–Palatucci–Valdinoci, Cor 6.6): for `u ∈ Lᵖ(E; F)`,
+`‖u‖_{L^q} ≤ ‖u‖_{Lᵖ} + C [u]_{W^{s,p}(E)}` with `C = fracSobolevConst μ s p`. -/
+theorem eLpNorm_le_eLpNorm_add_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p) (hs : 0 < s)
+    (hsp : s * p < Module.finrank ℝ E) {q : ℝ≥0∞} (hpq : (p : ℝ≥0∞) ≤ q)
+    (hq : q ≤ fracSobolevConjugate (Module.finrank ℝ E) s p) {u : E → F} (hu : MemLp u p μ) :
+    eLpNorm u q μ ≤ eLpNorm u p μ + fracSobolevConst μ s p * fracDiffENorm μ univ p s u := by
+  set P : ℝ := (p : ℝ) with hPdef
+  have hP0 : 0 < P := by have : (1 : ℝ) ≤ P := by exact_mod_cast hp
+                         linarith
+  have hn : (0 : ℝ) < n := lt_trans (by positivity) hsp
+  set Q := n * P / (n - s * P) with hQdef
+  have hPQ : P < Q := by
+    have := lt_fracSobolevConjugate (zero_lt_one.trans_le hp) hs hsp
+    rwa [← NNReal.coe_lt_coe, coe_fracSobolevConjugate hsp] at this
+  have hineq := eLpNorm_le_fracSobolevConst_mul_fracDiffENorm hp hs hsp hu
+  rw [coe_fracSobolevConjugate_eq_ofReal] at hq hineq
+  have hp0 : (p : ℝ≥0∞) ≠ 0 := ENNReal.coe_ne_zero.2 (zero_lt_one.trans_le hp).ne'
+  have hqt : q ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hq
+  set r := q.toReal
+  have hPr : P ≤ r := by simpa using ENNReal.toReal_mono hqt hpq
+  have hrQ : r ≤ Q := by
+    have := ENNReal.toReal_mono ENNReal.ofReal_ne_top hq
+    rwa [ENNReal.toReal_ofReal (hP0.trans hPQ).le] at this
+  have hr0 : 0 < r := hP0.trans_le hPr
+  have hgap : 0 < P⁻¹ - Q⁻¹ := sub_pos.2 (inv_strictAnti₀ hP0 hPQ)
+  -- the interpolation exponent `1/q = θ/p + (1−θ)/p*_s`
+  set θ := (r⁻¹ - Q⁻¹) / (P⁻¹ - Q⁻¹)
+  have hθ0 : 0 ≤ θ := div_nonneg (sub_nonneg.2 (inv_anti₀ hr0 hrQ)) hgap.le
+  have hθ1 : θ ≤ 1 := (div_le_one hgap).2 (by linarith [inv_anti₀ hP0 hPr])
+  have hθ : q⁻¹ = ENNReal.ofReal θ * (p : ℝ≥0∞)⁻¹ +
+      ENNReal.ofReal (1 - θ) * (ENNReal.ofReal Q)⁻¹ := by
+    rw [← ENNReal.ofReal_toReal hqt, ← ENNReal.ofReal_coe_nnreal,
+      ← ENNReal.ofReal_inv_of_pos hr0, ← ENNReal.ofReal_inv_of_pos hP0,
+      ← ENNReal.ofReal_inv_of_pos (hP0.trans hPQ), ← ENNReal.ofReal_mul hθ0,
+      ← ENNReal.ofReal_mul (by linarith), ← ENNReal.ofReal_add (by positivity)
+        (mul_nonneg (by linarith) (inv_pos.2 (hP0.trans hPQ)).le)]
+    congr 1
+    linear_combination -(div_mul_cancel₀ (r⁻¹ - Q⁻¹) hgap.ne')
+  calc eLpNorm u q μ ≤ eLpNorm u p μ ^ θ * eLpNorm u (ENNReal.ofReal Q) μ ^ (1 - θ) :=
+        Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hu.1 hp0
+          (ENNReal.ofReal_pos.2 (hP0.trans hPQ)).ne' hθ0 hθ1 hθ
+    _ ≤ eLpNorm u p μ + eLpNorm u (ENNReal.ofReal Q) μ := by
+      rw [mul_comm, add_comm]; exact rpow_mul_rpow_le_add _ _ hθ0 hθ1
     _ ≤ _ := by gcongr
 
 end Main

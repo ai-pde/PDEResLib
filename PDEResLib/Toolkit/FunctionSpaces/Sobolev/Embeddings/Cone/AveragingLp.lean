@@ -252,7 +252,54 @@ theorem HasConeCondition.exists_eLpNorm_le {Ω : Opens E} (hΩ : HasConeConditio
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_of_coneConditionOn μ F hh hθ hp1 hp hpq hpqn
   exact ⟨C, hC, fun f hf => hmain Ω Ω f Ω.isOpen.measurableSet subset_rfl hc hf⟩
 
+/-- **`W^{1,p}(Ω) ↪ L^∞(Ω)` for `p > n` on open sets with the cone condition**: there is
+`C < ∞` with `‖f‖_{L^∞(Ω)} ≤ C (‖f‖_{Lᵖ(Ω)} + ‖Df‖_{Lᵖ(Ω)})` for all `f ∈ W^{1,p}(Ω; F)`,
+`n < p < ∞`. -/
+theorem HasConeCondition.exists_eLpNorm_top_le {Ω : Opens E} (hΩ : HasConeCondition (Ω : Set E))
+    {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hnp : (finrank ℝ E : ℝ≥0∞) < p) (hp : p ≠ ⊤) :
+    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : E → F, MemWkp μ Ω p 1 f →
+      eLpNorm f ⊤ (μ.restrict Ω) ≤
+        C * (eLpNorm f p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)) := by
+  rcases (Ω : Set E).eq_empty_or_nonempty with hΩe | ⟨x, hx⟩
+  · exact ⟨1, ENNReal.one_lt_top, fun f _ => by simp [hΩe]⟩
+  -- `Ω` is nonempty, so `E` is nontrivial
+  obtain ⟨h, θ, -, -, hc⟩ := id hΩ
+  obtain ⟨d, hd, -⟩ := hc x hx
+  have hnt : Nontrivial E := ⟨⟨d, 0, fun h0 => by simp [h0] at hd⟩⟩
+  have hn : (0 : ℝ) < finrank ℝ E := Nat.cast_pos.2 finrank_pos
+  have hnP : (finrank ℝ E : ℝ) < p.toReal := by
+    rw [← ENNReal.toReal_natCast]; exact ENNReal.toReal_strict_mono hp hnp
+  refine hΩ.exists_eLpNorm_le μ F hp1 hp le_top ?_
+  rw [ENNReal.toReal_top, div_zero, sub_neg]
+  exact one_div_lt_one_div_of_lt hn hnP
+
 /-! ### The integral representation on a cone -/
+
+/-- **Sobolev's integral representation on a cone**: for `ψ` of class `C¹` on an open set `U`
+containing the vertex `x` and the cone `K = finiteCone x d h θ` (`h, θ > 0`, `n = dim E`),
+`μ(K) ‖ψ x‖ ≤ ∫_K ‖ψ‖ + ((h (‖d‖ + θ))ⁿ / n) ∫_K ‖Dψ z‖ ‖z - x‖^{1-n} dz`. -/
+theorem measure_finiteCone_mul_enorm_le [Nontrivial E] {ψ : E → F} {U : Set E} (hU : IsOpen U)
+    (hψ : ContDiffOn ℝ 1 ψ U) {x d : E} {h θ : ℝ} (hh : 0 < h) (hθ : 0 < θ) (hxU : x ∈ U)
+    (hK : finiteCone x d h θ ⊆ U) :
+    μ (finiteCone x d h θ) * ‖ψ x‖ₑ ≤ ∫⁻ y in finiteCone x d h θ, ‖ψ y‖ₑ ∂μ +
+      ENNReal.ofReal ((h * (‖d‖ + θ)) ^ finrank ℝ E / finrank ℝ E) *
+        ∫⁻ z in finiteCone x d h θ, ‖fderiv ℝ ψ z‖ₑ / ‖z - x‖ₑ ^ (finrank ℝ E - 1) ∂μ := by
+  set K := finiteCone x d h θ
+  have hKm : MeasurableSet K := (isOpen_finiteCone x d h θ).measurableSet
+  have hstar : ∀ y ∈ insert x K, ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ insert x K :=
+    fun y hy t ht => (convex_insert_finiteCone x d h θ).add_smul_sub_mem (mem_insert x K) hy ht
+  have hriesz := setLIntegral_enorm_sub_le_riesz_of_starShaped (μ := μ) hU hψ (hKm.insert x)
+    (insert_subset hxU hK) hstar
+    (fun y hy => norm_sub_le_of_mem_insert_finiteCone hh.le hθ.le hy)
+  rw [Measure.restrict_congr_set (insert_ae_eq_self x K)] at hriesz
+  have hm : AEMeasurable (fun y => ‖ψ y‖ₑ) (μ.restrict K) :=
+    ((hψ.continuousOn.mono hK).aestronglyMeasurable hKm).enorm
+  calc μ K * ‖ψ x‖ₑ = ∫⁻ _ in K, ‖ψ x‖ₑ ∂μ := by rw [setLIntegral_const, mul_comm]
+    _ ≤ ∫⁻ y in K, (‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ) ∂μ := lintegral_mono fun y => by
+          calc ‖ψ x‖ₑ = ‖ψ y - (ψ y - ψ x)‖ₑ := by rw [sub_sub_cancel]
+            _ ≤ ‖ψ y‖ₑ + ‖ψ y - ψ x‖ₑ := enorm_sub_le
+    _ = ∫⁻ y in K, ‖ψ y‖ₑ ∂μ + ∫⁻ y in K, ‖ψ y - ψ x‖ₑ ∂μ := lintegral_add_left' hm _
+    _ ≤ _ := add_le_add le_rfl hriesz
 
 end Sobolev
 
@@ -263,6 +310,29 @@ section Bundled
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+
+/-- **`W^{k,p}(Ω) ↪ L^q(Ω)` in the bundled space**, `k ≥ 1`, on an open set with the cone
+condition, `1 ≤ p < ∞`, `p ≤ q ≤ ∞`, `1/p - 1/n < 1/q`: there is `C < ∞` with
+`‖u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}`. -/
+theorem HasConeCondition.exists_eLpNorm_le_enorm {Ω : Opens E}
+    (hΩ : HasConeCondition (Ω : Set E)) {p q : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) (hpq : p ≤ q)
+    (hpqn : 1 / p.toReal - 1 / finrank ℝ E < 1 / q.toReal) {k : ℕ} (hk : 1 ≤ k) :
+    ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ u : WkpSpace μ Ω p k F, eLpNorm u q (μ.restrict Ω) ≤ C * ‖u‖ₑ := by
+  obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_le μ F Fact.out hp hpq hpqn
+  refine ⟨2 * C, ENNReal.mul_lt_top ENNReal.ofNat_lt_top hC, fun u => ?_⟩
+  have h₀ : eLpNorm u p (μ.restrict Ω) ≤ ‖u‖ₑ := by
+    have := WkpSpace.homogeneousWkpENorm_le_enorm u (Nat.zero_le k)
+    rwa [homogeneousWkpENorm_zero_order] at this
+  have h₁ : eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) ≤ ‖u‖ₑ := by
+    refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
+    rw [eLpNorm_weakFDeriv,
+      homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
+    exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  calc eLpNorm u q (μ.restrict Ω)
+      ≤ C * (eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω)) :=
+        hmain u (u.memWkp.of_le hk)
+    _ ≤ C * (‖u‖ₑ + ‖u‖ₑ) := by gcongr
+    _ = 2 * C * ‖u‖ₑ := by ring
 
 end Bundled
 

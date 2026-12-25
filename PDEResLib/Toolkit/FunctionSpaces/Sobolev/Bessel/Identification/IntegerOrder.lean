@@ -106,6 +106,13 @@ theorem hasWeakLineDeriv_of_forall_apply_orthonormalBasis {E : Type*} [NormedAdd
   rw [neg_apply, ← e1, ← e2]
   exact (h t).2.2 φ
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] [NormedSpace ℝ F] [CompleteSpace F] in
+/-- A real function is in `W^{k,p}` iff its complexification is. -/
+theorem memWkp_ofReal_iff [OpensMeasurableSpace E] {Ω : Opens E} {g : E → ℝ} :
+    MemWkp μ Ω p k (fun x => (g x : ℂ)) ↔ MemWkp μ Ω p k g :=
+  ⟨fun h => by simpa using h.continuousLinearMap_comp Complex.reCLM,
+    fun h => h.continuousLinearMap_comp Complex.ofRealCLM⟩
+
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
   {f : E → F} {D : (j : ℕ) → E → E [×j]→L[ℝ] F} [μ.HasTemperateGrowth]
   [IsLocallyFiniteMeasure μ] [Fact (1 ≤ p)]
@@ -188,14 +195,12 @@ theorem HasWeakFTaylorSeriesUpTo.fourier_apply_ae_eq (hD : HasWeakFTaylorSeriesU
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [InnerProductSpace ℂ F] [CompleteSpace F] in
-/-- `‖x‖ₑ ^ 2` equals the nonnegative extended-real value of `‖x‖ ^ 2`. -/
 private theorem enorm_sq_eq_ofReal_norm_sq {G : Type*} [NormedAddCommGroup G] (x : G) :
     ‖x‖ₑ ^ 2 = ENNReal.ofReal (‖x‖ ^ 2) := by
   rw [← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [InnerProductSpace ℂ F] [CompleteSpace F] in
-/-- The squared norm of `(2 * π * Complex.I * t : ℂ)` equals `(2 * π * t) ^ 2`. -/
 private theorem norm_fourierSymbol_sq (t : ℝ) :
     ‖(2 * π * Complex.I * t : ℂ)‖ ^ 2 = (2 * π * t) ^ 2 := by
   rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Complex.norm_real,
@@ -205,8 +210,6 @@ private theorem norm_fourierSymbol_sq (t : ℝ) :
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [InnerProductSpace ℂ F]
   [CompleteSpace F] in
-/-- `‖∏ i, (2 * π * Complex.I * ⟪ξ, m i⟫ : ℂ)‖ₑ ^ 2` equals the nonnegative extended-real value of
-`(∏ i, (2 * π * ⟪ξ, m i⟫) ^ 2)`. -/
 private theorem enorm_prod_fourierSymbol_sq {j : ℕ} (ξ : E) (m : Fin j → E) :
     ‖∏ i, (2 * π * Complex.I * ⟪ξ, m i⟫ : ℂ)‖ₑ ^ 2 =
       ENNReal.ofReal (∏ i, (2 * π * ⟪ξ, m i⟫) ^ 2) := by
@@ -302,6 +305,18 @@ theorem hasTemperateGrowth_besselWeight (s : ℝ) :
     (fun ξ : E => (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ)).HasTemperateGrowth := by
   fun_prop
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+  [CompleteSpace F] in
+/-- `‖(1 + ‖ξ‖²)^{s/2} y‖² = (1 + ‖ξ‖²)^s ‖y‖²`. -/
+theorem enorm_besselWeight_smul_sq (s : ℝ) (ξ : E) (y : F) :
+    ‖(((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ) • y‖ₑ ^ 2 =
+      ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖y‖ₑ ^ 2 := by
+  have hpos : (0 : ℝ) < 1 + ‖ξ‖ ^ 2 := by positivity
+  rw [enorm_smul, mul_pow, enorm_sq_eq_ofReal_norm_sq (((1 + ‖ξ‖ ^ 2) ^ (s / 2) : ℝ) : ℂ),
+    Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg hpos.le _),
+    ← Real.rpow_mul_natCast hpos.le]
+  norm_num
+
 /-- **`H^s` on the Fourier side**: an `L²` function `u` is in `H^s` iff
 `(1 + ‖ξ‖²)^{s/2} 𝓕u ∈ L²`. -/
 theorem memSobolev_two_iff_memLp_fourier {s : ℝ} (u : Lp F 2 (volume : Measure E)) :
@@ -319,7 +334,6 @@ theorem memSobolev_two_iff_memLp_fourier {s : ℝ} (u : Lp F 2 (volume : Measure
 
 /-! ### Comparison of the weights -/
 
-/-- `(1 : ℝ)` is bounded above by `(2 * π) ^ 2`. -/
 private theorem one_le_two_pi_sq : (1 : ℝ) ≤ (2 * π) ^ 2 :=
   one_le_pow₀ (by linarith [Real.two_le_pi])
 
@@ -387,9 +401,7 @@ section Construction
 
 variable (u : Lp F 2 (volume : Measure E))
 
-/-- Indices for the coordinates of the finite-dimensional real space `E`. -/
 local notation "ι" => Fin (Module.finrank ℝ E)
-/-- Local notation for `stdOrthonormalBasis ℝ E`. -/
 local notation "bE" => stdOrthonormalBasis ℝ E
 
 /-- The Fourier symbol `∏ᵢ 2πi⟪ξ, b_{sᵢ}⟫` of `∂_{b_{s₀}} ⋯ ∂_{b_{s_{j-1}}}`. -/
@@ -403,10 +415,6 @@ private def basisDeriv {j : ℕ} (s : Fin j → ι) : Lp F 2 (volume : Measure E
   if h : MemLp (fun ξ => basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ) 2 then
     𝓕⁻ (h.toLp _) else 0
 
-/-- If the map `fun ξ => basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ` belongs to
-$L^2$, then the underlying function of `(𝓕 (basisDeriv u s) : Lp F 2 (volume : Measure E))` agrees
-with the map `fun ξ => basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ` almost everywhere
-with respect to `volume`. -/
 private theorem fourier_basisDeriv {j : ℕ} {s : Fin j → ι}
     (h : MemLp (fun ξ => basisSymbol s ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ) 2) :
     ⇑(𝓕 (basisDeriv u s) : Lp F 2 (volume : Measure E)) =ᵐ[volume]
@@ -415,7 +423,6 @@ private theorem fourier_basisDeriv {j : ℕ} {s : Fin j → ι}
   exact h.coeFn_toLp
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- The norm of `basisSymbol s ξ` is bounded above by `(2 * π * ‖ξ‖) ^ j`. -/
 private theorem norm_basisSymbol_le {j : ℕ} (s : Fin j → ι) (ξ : E) :
     ‖basisSymbol s ξ‖ ≤ (2 * π * ‖ξ‖) ^ j := by
   rw [basisSymbol, norm_prod]
@@ -429,8 +436,6 @@ private theorem norm_basisSymbol_le {j : ℕ} (s : Fin j → ι) (ξ : E) :
   exact sq_le_sq' (by nlinarith [Real.pi_pos]) (by nlinarith [Real.pi_pos])
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- `basisSymbol (Fin.cons l t : Fin (j + 1) → ι) ξ` equals `(2 * π * Complex.I * ⟪ξ, bE l⟫ : ℂ) *
-basisSymbol t ξ`. -/
 private theorem basisSymbol_cons {j : ℕ} (l : ι) (t : Fin j → ι) (ξ : E) :
     basisSymbol (Fin.cons l t : Fin (j + 1) → ι) ξ =
       (2 * π * Complex.I * ⟪ξ, bE l⟫ : ℂ) * basisSymbol t ξ := by
@@ -465,7 +470,6 @@ private def basisForm {j : ℕ} (s : Fin j → ι) : E [×j]→L[ℝ] ℝ :=
     fun i => innerSL ℝ (bE (s i))
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- `basisForm s (fun i => bE (t i))` equals `if s = t then 1 else 0`. -/
 private theorem basisForm_apply_basis {j : ℕ} (s t : Fin j → ι) :
     basisForm s (fun i => bE (t i)) = if s = t then 1 else 0 := by
   simp only [basisForm, ContinuousMultilinearMap.compContinuousLinearMap_apply,
@@ -487,14 +491,11 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [MeasurableSp
   [NormedSpace ℝ G₂] (L : G₂ ≃ₗᵢ[ℝ] (E' →L[ℝ] G₁)) {g : E' → G₁} {h : E' → G₂}
 
 omit [OpensMeasurableSpace E'] in
-/-- If `h` belongs to $L^2$ with respect to `μ`, then the map `fun x => L (h x) v` is locally
-integrable on `(⊤ : Opens E')` with respect to `μ`. -/
 private theorem locallyIntegrableOn_linearIsometryEquiv_comp_apply (hh : MemLp h 2 μ) (v : E') :
     LocallyIntegrableOn (fun x => L (h x) v) (⊤ : Opens E') μ :=
   ((((ContinuousLinearMap.apply ℝ G₁ v).comp L.toLinearIsometry.toContinuousLinearMap).comp_memLp'
     hh).locallyIntegrable one_le_two).locallyIntegrableOn _
 
-/-- Composition with a linear isometry equivalence transports the weak Fréchet derivative. -/
 private theorem hasWeakFDeriv_linearIsometryEquiv_comp [CompleteSpace G₁] {κ : Type*} [Fintype κ]
     (b : Module.Basis κ ℝ E') (hg : MemLp g 2 μ) (hh : MemLp h 2 μ)
     (H : ∀ l, HasWeakLineDeriv μ ⊤ g (b l) (fun x => L (h x) (b l))) :
@@ -510,7 +511,6 @@ private def assembledDeriv (j : ℕ) (x : E) : E [×j]→L[ℝ] F :=
   ∑ s : Fin j → ι,
     ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j => E) F (basisForm s) (basisDeriv u s x)
 
-/-- `assembledDeriv u j x (fun i => bE (t i))` equals `basisDeriv u t x`. -/
 private theorem assembledDeriv_apply_basis {j : ℕ} (x : E) (t : Fin j → ι) :
     assembledDeriv u j x (fun i => bE (t i)) = basisDeriv u t x := by
   simp only [assembledDeriv, sum_apply,
@@ -518,7 +518,6 @@ private theorem assembledDeriv_apply_basis {j : ℕ} (x : E) (t : Fin j → ι) 
     basisForm_apply_basis, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
     Finset.mem_univ, if_true]
 
-/-- `assembledDeriv u j` belongs to $L^2$. -/
 private theorem memLp_assembledDeriv (j : ℕ) : MemLp (assembledDeriv u j) 2 := by
   refine memLp_finsetSum Finset.univ (f := fun s x =>
     ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j => E) F (basisForm s)
@@ -527,15 +526,12 @@ private theorem memLp_assembledDeriv (j : ℕ) : MemLp (assembledDeriv u j) 2 :=
     (basisForm s)).comp_memLp' (Lp.memLp _)
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- `(Fin.cons (bE l) (fun i => bE (t i)) : Fin (j + 1) → E)` is given pointwise by `fun i => bE
-((Fin.cons l t : Fin (j + 1) → ι) i)`. -/
 private theorem cons_basis {j : ℕ} (l : ι) (t : Fin j → ι) :
     (Fin.cons (bE l) (fun i => bE (t i)) : Fin (j + 1) → E) =
       fun i => bE ((Fin.cons l t : Fin (j + 1) → ι) i) := by
   funext i
   refine Fin.cases ?_ (fun i => ?_) i <;> simp
 
-/-- The assembled Sobolev derivative recovers the weak line derivative in each basis direction. -/
 private theorem hasWeakLineDeriv_basisDeriv {k j : ℕ} (hjk : j + 1 ≤ k)
     (hv : MemLp (fun ξ => (((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) / 2) : ℝ) : ℂ) •
       (𝓕 u : Lp F 2 (volume : Measure E)) ξ) 2) (l : ι) (t : Fin j → ι) :
@@ -545,7 +541,6 @@ private theorem hasWeakLineDeriv_basisDeriv {k j : ℕ} (hjk : j + 1 ≤ k)
     fourier_basisDeriv u (memLp_basisSymbol_smul u hjk hv (Fin.cons l t))] with ξ h1 h2
   rw [h1, h2, basisSymbol_cons, smul_smul]
 
-/-- The coordinate weak derivatives assemble into a weak Fréchet derivative. -/
 private theorem hasWeakFDeriv_assembledDeriv {k j : ℕ} (hjk : j < k)
     (hv : MemLp (fun ξ => (((1 + ‖ξ‖ ^ 2) ^ ((k : ℝ) / 2) : ℝ) : ℂ) •
       (𝓕 u : Lp F 2 (volume : Measure E)) ξ) 2) :
@@ -604,6 +599,76 @@ theorem memWkp_of_memSobolev (hf : MemLp f 2) (h : MemSobolev (k : ℝ) 2 (hf.to
   (memWkp_of_memLp_fourier _ ((memSobolev_two_iff_memLp_fourier _).1 h)).congr_ae
     (by rw [restrict_top_eq]; exact hf.coeFn_toLp)
 
+/-- **`W^{k,2}(E; F) = H^k(E; F)`**: an `L²` function `f` on `E` with values in a complex Hilbert
+space has weak derivatives up to order `k` in `L²` iff it lies in Mathlib's Bessel potential space
+`H^k = H^{k,2}`. -/
+theorem memWkp_two_iff_memSobolev (hf : MemLp f 2) :
+    MemWkp volume ⊤ 2 k f ↔ MemSobolev (k : ℝ) 2 (hf.toLp f : 𝓢'(E, F)) :=
+  ⟨fun h => h.memSobolev, memWkp_of_memSobolev hf⟩
+
+/-- **`W^{k,2}(E; F) = H^k(E; F)`**, without assuming `f ∈ L²` (which is part of both sides). -/
+theorem memWkp_two_iff_exists_memSobolev :
+    MemWkp volume ⊤ 2 k f ↔ ∃ hf : MemLp f 2, MemSobolev (k : ℝ) 2 (hf.toLp f : 𝓢'(E, F)) :=
+  ⟨fun h => ⟨h.memLp_top, h.memSobolev⟩, fun ⟨hf, h⟩ => memWkp_of_memSobolev hf h⟩
+
+/-- **`W^{k,2}(E) = H^k(E)` for real functions**: a real `L²` function `g` on `E` is in
+`W^{k,2}(E)` iff its complexification lies in Mathlib's `H^k = H^{k,2}`. -/
+theorem memWkp_two_iff_memSobolev_ofReal {g : E → ℝ} (hg : MemLp g 2) :
+    MemWkp volume ⊤ 2 k g ↔
+      MemSobolev (k : ℝ) 2 (hg.ofReal.toLp (fun x => (g x : ℂ)) : 𝓢'(E, ℂ)) := by
+  rw [← memWkp_ofReal_iff, memWkp_two_iff_memSobolev]
+
+/-- **`W^{k,2}(E; F)` on the Fourier side**: an `L²` function `f` is in `W^{k,2}(E; F)` iff
+`∫ (1 + ‖ξ‖²)^k ‖𝓕f(ξ)‖² dξ < ∞`. -/
+theorem memWkp_two_iff_lintegral_fourier_lt_top (hf : MemLp f 2) :
+    MemWkp volume ⊤ 2 k f ↔ ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ (k : ℝ)) *
+      ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤ := by
+  rw [memWkp_two_iff_memSobolev hf, memSobolev_two_iff_lintegral_lt_top]
+
+/-- **Fourier-side `H¹` gives a weak differential in `L²`**: if `f ∈ L²(E; F)` and
+`∫ (2π‖ξ‖)² ‖𝓕f(ξ)‖² dξ < ∞`, then `f` has a weak differential `Df ∈ L²` on `E`, and for every
+orthonormal basis `b` of `E`, `Σᵢ ‖Df (bᵢ)‖²_{L²} = ∫ (2π‖ξ‖)² ‖𝓕f(ξ)‖² dξ`. -/
+theorem exists_hasWeakFDeriv_of_lintegral_fourier_lt_top (hf : MemLp f 2)
+    (h : ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) *
+      ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 < ⊤)
+    {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E) :
+    ∃ Df : E → E →L[ℝ] F, HasWeakFDeriv volume ⊤ f Df ∧ MemLp Df 2 ∧
+      ∑ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 = ∫⁻ ξ, ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) *
+        ‖(𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
+  set Ff := (𝓕 (hf.toLp f) : Lp F 2 (volume : Measure E))
+  have hm : AEMeasurable (fun ξ => ‖Ff ξ‖ₑ ^ 2) volume :=
+    (Lp.aestronglyMeasurable _).enorm.pow_const 2
+  have h1 : MemWkp volume ⊤ 2 1 f := by
+    rw [memWkp_two_iff_lintegral_fourier_lt_top hf]
+    calc _ ≤ ∫⁻ ξ, ENNReal.ofReal 2 * (‖Ff ξ‖ₑ ^ 2 +
+          ENNReal.ofReal ((2 * π * ‖ξ‖) ^ 2) * ‖Ff ξ‖ₑ ^ 2) := by
+          refine lintegral_mono fun ξ => ?_
+          have h := one_add_sq_pow_le 1 ‖ξ‖
+          simp only [pow_one, Finset.sum_range_succ, Finset.range_one,
+            Finset.sum_singleton, mul_zero, pow_zero, mul_one] at h
+          rw [Nat.cast_one, Real.rpow_one, ← one_add_mul, ← mul_assoc, ← ENNReal.ofReal_one,
+            ← ENNReal.ofReal_add zero_le_one (by positivity),
+            ← ENNReal.ofReal_mul zero_le_two]
+          gcongr
+      _ < ⊤ := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left' hm]
+          refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.add_lt_top.2 ⟨?_, h⟩)
+          exact lintegral_enorm_sq_lt_top_of_memLp (Lp.memLp _)
+  obtain ⟨-, Df, hDf, hDp⟩ := memWkp_one_iff.1 h1
+  rw [restrict_top_eq] at hDp
+  refine ⟨Df, hDf, hDp, ?_⟩
+  have key : ∀ i, ∫⁻ x, ‖Df x (b i)‖ₑ ^ 2 =
+      ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 := fun i =>
+    (hDf.hasWeakLineDeriv (b i)).lintegral_enorm_sq_eq hf
+      ((ContinuousLinearMap.apply ℝ F (b i)).comp_memLp' hDp)
+  have hsum : ∫⁻ ξ, ∑ i, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 =
+      ∑ i, ∫⁻ ξ, ENNReal.ofReal ((2 * π * ⟪ξ, b i⟫) ^ 2) * ‖Ff ξ‖ₑ ^ 2 :=
+    lintegral_finsetSum' _ fun i _ => (by fun_prop : AEMeasurable _ volume).mul hm
+  simp_rw [key]
+  rw [← hsum]
+  refine lintegral_congr fun ξ => ?_
+  rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg fun _ _ => sq_nonneg _, sum_inner_sq]
+
 end Fourier
 
 /-! ### The bundled spaces: `W^{k,2}(E; F) ≃ H^k(E; F)` -/
@@ -646,13 +711,10 @@ private def toL2ₗ : WkpSpace (volume : Measure E) ⊤ 2 k F →ₗ[ℝ] Lp F 2
     rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
     exact MemLp.toLp_congr _ _ (ae_of_ae_restrict_top (Lp.coeFn_smul c u.toLp))
 
-/-- `toL2ₗ u` equals `u.memWkp.memLp_top.toLp u`. -/
 private theorem toL2ₗ_apply (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
     toL2ₗ u = u.memWkp.memLp_top.toLp u :=
   rfl
 
-/-- The tempered distribution of the $L^2$ representative belongs to the indicated Sobolev space.
--/
 private theorem memSobolev_toL2ₗ (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
     MemSobolev (k : ℝ) 2 (toL2ₗ u : 𝓢'(E, F)) :=
   u.memWkp.memSobolev
@@ -663,7 +725,6 @@ private def besselToL2 {s : ℝ} (hs : 0 ≤ s) (w : BesselPotentialSpace E F s 
   BesselPotentialSpace.besselLp
     (BesselPotentialSpace.ofMemSobolev (w.memSobolev.mono hs) : BesselPotentialSpace E F 0 2)
 
-/-- If `0 ≤ s`, then `(besselToL2 hs w : 𝓢'(E, F))` equals `w.toDistribution`. -/
 private theorem toTemperedDistribution_besselToL2 {s : ℝ} (hs : 0 ≤ s)
     (w : BesselPotentialSpace E F s 2) : (besselToL2 hs w : 𝓢'(E, F)) = w.toDistribution := by
   rw [besselToL2, ← BesselPotentialSpace.besselPotential_toDistribution, besselPotential_zero,
@@ -705,8 +766,6 @@ private def equivₗ : WkpSpace (volume : Measure E) ⊤ 2 k F ≃ₗ[ℝ] Besse
         (by rw [Lp.toLp_coeFn, toTemperedDistribution_besselToL2]; exact w.memSobolev))
     exact MemLp.toLp_congr _ _ (ae_of_ae_restrict_top h)
 
-/-- The nonnegative extended-real value of `‖equivₗ u‖ ^ 2` is the integral `∫⁻ ξ, ENNReal.ofReal
-((1 + ‖ξ‖ ^ 2) ^ k) * ‖(𝓕 (u.memWkp.memLp_top.toLp u) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2`. -/
 private theorem ofReal_norm_equivₗ_sq (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
     ENNReal.ofReal (‖equivₗ u‖ ^ 2) = ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ k) *
       ‖(𝓕 (u.memWkp.memLp_top.toLp u) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 := by
@@ -714,7 +773,6 @@ private theorem ofReal_norm_equivₗ_sq (u : WkpSpace (volume : Measure E) ⊤ 2
   simp_rw [← Real.rpow_natCast (1 + ‖_‖ ^ 2) k]
   exact BesselPotentialSpace.enorm_sq_ofMemSobolev_lp _
 
-/-- The norm of `equivₗ u` is bounded above by `√2 ^ k * ‖u‖`. -/
 private theorem norm_equivₗ_le (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
     ‖equivₗ u‖ ≤ √2 ^ k * ‖u‖ := by
   have h : ENNReal.ofReal (‖equivₗ u‖ ^ 2) ≤ ENNReal.ofReal (2 ^ k * ‖u‖ ^ 2) := by
@@ -728,7 +786,6 @@ private theorem norm_equivₗ_le (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
   rwa [mul_pow, ← pow_mul, mul_comm k, pow_mul, Real.sq_sqrt zero_le_two]
 
-/-- The norm of `u` is bounded above by `(2 * π) ^ k * ‖equivₗ u‖`. -/
 private theorem norm_le_norm_equivₗ (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
     ‖u‖ ≤ (2 * π) ^ k * ‖equivₗ u‖ := by
   have h : ENNReal.ofReal (‖u‖ ^ 2) ≤ ENNReal.ofReal ((2 * π) ^ (2 * k) * ‖equivₗ u‖ ^ 2) := by
@@ -760,10 +817,31 @@ theorem toDistribution_equivBesselPotentialSpace (u : WkpSpace (volume : Measure
     (equivBesselPotentialSpace F k u).toDistribution = (u.memWkp.memLp_top.toLp u : 𝓢'(E, F)) :=
   rfl
 
+/-- `w ∈ H^k(E; F)` and its preimage in `W^{k,2}(E; F)` are the same tempered distribution. -/
+theorem toDistribution_equivBesselPotentialSpace_symm (w : BesselPotentialSpace E F k 2) :
+    (((equivBesselPotentialSpace F k).symm w).memWkp.memLp_top.toLp _ : 𝓢'(E, F)) =
+      w.toDistribution := by
+  have h := congrArg BesselPotentialSpace.toDistribution
+    ((equivBesselPotentialSpace F k).apply_symm_apply w)
+  rwa [toDistribution_equivBesselPotentialSpace] at h
+
 /-- `‖u‖_{H^k} ≤ (√2)^k ‖u‖_{W^{k,2}}`. -/
 theorem norm_equivBesselPotentialSpace_le (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
     ‖equivBesselPotentialSpace F k u‖ ≤ √2 ^ k * ‖u‖ :=
   norm_equivₗ_le u
+
+/-- `‖u‖_{W^{k,2}} ≤ (2π)^k ‖u‖_{H^k}`. -/
+theorem norm_le_norm_equivBesselPotentialSpace (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
+    ‖u‖ ≤ (2 * π) ^ k * ‖equivBesselPotentialSpace F k u‖ :=
+  norm_le_norm_equivₗ u
+
+/-- **The norm of `H^k` on the Fourier side**, for the image of `u ∈ W^{k,2}(E; F)`:
+`‖u‖²_{H^k} = ∫ (1 + ‖ξ‖²)^k ‖𝓕u(ξ)‖² dξ`. -/
+theorem ofReal_norm_equivBesselPotentialSpace_sq (u : WkpSpace (volume : Measure E) ⊤ 2 k F) :
+    ENNReal.ofReal (‖equivBesselPotentialSpace F k u‖ ^ 2) =
+      ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ k) *
+        ‖(𝓕 (u.memWkp.memLp_top.toLp u) : Lp F 2 (volume : Measure E)) ξ‖ₑ ^ 2 :=
+  ofReal_norm_equivₗ_sq u
 
 end WkpSpace
 

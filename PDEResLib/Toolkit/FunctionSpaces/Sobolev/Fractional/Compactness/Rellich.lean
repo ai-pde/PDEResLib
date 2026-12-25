@@ -81,7 +81,49 @@ section Shift
 
 variable {E : Type*} [NormedAddCommGroup E]
 
+/-- The empty set has the uniform interior shift property. -/
+theorem hasUniformInteriorShift_empty : HasUniformInteriorShift (∅ : Set E) :=
+  ⟨0, 1, one_pos, fun _ _ _ _ hx => hx.elim⟩
+
 variable [NormedSpace ℝ E]
+
+/-- **Convex sets containing a ball**: a bounded convex set `Ω ⊇ closedBall c r`, `r > 0`, has the
+uniform interior shift property: for `x ∈ Ω` and `0 < ρ ≤ r`, the ball of radius `ρ` around
+`x + (ρ / r) (c - x)` lies in `Ω`. -/
+theorem HasUniformInteriorShift.of_convex {Ω : Set E} (hΩc : Convex ℝ Ω)
+    (hΩb : Bornology.IsBounded Ω) {c : E} {r : ℝ} (hr : 0 < r) (hcr : closedBall c r ⊆ Ω) :
+    HasUniformInteriorShift Ω := by
+  obtain ⟨R₁, hR₁⟩ := (isBounded_iff_subset_closedBall c).1 hΩb
+  refine ⟨R₁ / r, r, hr, fun ρ hρ hρr x hx => ⟨x + (ρ / r) • (c - x), fun z hz => ?_, ?_⟩⟩
+  · set t := ρ / r with ht
+    have ht0 : 0 < t := div_pos hρ hr
+    have ht1 : t ≤ 1 := (div_le_one hr).2 hρr
+    have hw : c + t⁻¹ • (z - (x + t • (c - x))) ∈ Ω := by
+      refine hcr ?_
+      rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+        abs_of_pos (inv_pos.2 ht0), ht, inv_div]
+      rw [mem_closedBall, dist_eq_norm] at hz
+      calc r / ρ * ‖z - (x + t • (c - x))‖ ≤ r / ρ * ρ :=
+            mul_le_mul_of_nonneg_left hz (div_nonneg hr.le hρ.le)
+        _ = r := div_mul_cancel₀ r hρ.ne'
+    have h := hΩc hx hw (sub_nonneg.2 ht1) ht0.le (sub_add_cancel 1 t)
+    convert h using 1
+    rw [smul_add, smul_smul, mul_inv_cancel₀ ht0.ne', one_smul]
+    module
+  · rw [sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg (div_nonneg hρ.le hr.le),
+      div_mul_eq_mul_div, div_mul_eq_mul_div, mul_comm R₁ ρ]
+    have hxc : ‖c - x‖ ≤ R₁ := by
+      rw [← dist_eq_norm, dist_comm]
+      exact hR₁ hx
+    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hxc hρ.le) hr.le
+
+/-- **Bounded convex open sets** have the uniform interior shift property. -/
+theorem HasUniformInteriorShift.of_isOpen_convex {Ω : Set E} (hΩo : IsOpen Ω)
+    (hΩc : Convex ℝ Ω) (hΩb : Bornology.IsBounded Ω) : HasUniformInteriorShift Ω := by
+  rcases Ω.eq_empty_or_nonempty with rfl | ⟨c, hc⟩
+  · exact hasUniformInteriorShift_empty
+  obtain ⟨ε, hε, hεΩ⟩ := Metric.isOpen_iff.1 hΩo c hc
+  exact .of_convex hΩc hΩb (half_pos hε) ((closedBall_subset_ball (half_lt_self hε)).trans hεΩ)
 
 end Shift
 
@@ -94,7 +136,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   {Ω : Set E} {p : ℝ≥0∞} {σ : ℝ}
 
-/-- The real dimension of `E`, as a real number. -/
 local notation "n" => (Module.finrank ℝ E : ℝ)
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -372,6 +413,31 @@ theorem exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le (hp : p ≠ ∞) (hΩm
     (totallyBounded_setOf_fracDiffENorm_le hp hΩm hΩb hΩ hσ M) hf
     fun n => ⟨f n, hfM n, hsM n, (hf n).coeFn_toLp⟩
 
+/-- **`W^{σ,p}(Ω) ⋐ Lᵖ(Ω)` on bounded convex open sets, total boundedness**: for `Ω` bounded,
+convex and open, `1 ≤ p < ∞`, `σ > 0`, `F` finite-dimensional and `M : ℝ`, the `Lᵖ(Ω)`-classes of
+the functions `f` with `‖f‖_{Lᵖ(Ω)} ≤ M` and `[f]_{W^{σ,p}(Ω)} ≤ M` form a totally bounded subset
+of `Lᵖ(Ω; F)`. -/
+theorem totallyBounded_setOf_fracDiffENorm_le_of_convex (hp : p ≠ ∞) (hΩo : IsOpen Ω)
+    (hΩc : Convex ℝ Ω) (hΩb : Bornology.IsBounded Ω) (hσ : 0 < σ) (M : ℝ) :
+    TotallyBounded {u : Lp F p (μ.restrict Ω) | ∃ f : E → F,
+      eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal M ∧
+      fracDiffENorm μ Ω p σ f ≤ ENNReal.ofReal M ∧ u =ᵐ[μ.restrict Ω] f} :=
+  totallyBounded_setOf_fracDiffENorm_le hp hΩo.measurableSet hΩb
+    (.of_isOpen_convex hΩo hΩc hΩb) hσ M
+
+/-- **`W^{σ,p}(Ω) ⋐ Lᵖ(Ω)` on bounded convex open sets, sequence form**: for `Ω` bounded, convex
+and open, `1 ≤ p < ∞`, `σ > 0` and `F` finite-dimensional, a sequence `fₙ ∈ Lᵖ(Ω; F)` with
+`‖fₙ‖_{Lᵖ(Ω)} ≤ M` and `[fₙ]_{W^{σ,p}(Ω)} ≤ M` has a subsequence converging in `Lᵖ(Ω; F)`. -/
+theorem exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le_of_convex (hp : p ≠ ∞)
+    (hΩo : IsOpen Ω) (hΩc : Convex ℝ Ω) (hΩb : Bornology.IsBounded Ω) (hσ : 0 < σ)
+    {f : ℕ → E → F} (hf : ∀ n, MemLp (f n) p (μ.restrict Ω)) {M : ℝ}
+    (hfM : ∀ n, eLpNorm (f n) p (μ.restrict Ω) ≤ ENNReal.ofReal M)
+    (hsM : ∀ n, fracDiffENorm μ Ω p σ (f n) ≤ ENNReal.ofReal M) :
+    ∃ (g : E → F) (φ : ℕ → ℕ), StrictMono φ ∧ MemLp g p (μ.restrict Ω) ∧
+      Tendsto (fun n => eLpNorm (f (φ n) - g) p (μ.restrict Ω)) atTop (𝓝 0) :=
+  exists_subseq_tendsto_eLpNorm_of_fracDiffENorm_le hp hΩo.measurableSet hΩb
+    (.of_isOpen_convex hΩo hΩc hΩb) hσ hf hfM hsM
+
 end Rellich
 
 /-! ### Higher order: `W^{k+σ,p}(Ω) ⋐ W^{k,p}(Ω)` from the base cases -/
@@ -450,6 +516,43 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 variable [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
   {Ω : TopologicalSpace.Opens E} {p : ℝ≥0∞} [Fact (1 ≤ p)] {σ : ℝ} {k j : ℕ} {f : E → F}
+
+/-- **`W^{k+σ,p}(Ω) ⋐ W^{k,p}(Ω)` on bounded convex open sets, total boundedness**: let `Ω` be
+bounded, convex and open, `1 ≤ p < ∞`, `σ > 0`, `F` finite-dimensional, `M : ℝ` and `j ≤ k`. For
+the `f ∈ W^{k,p}(Ω; F)` with `‖D^i f‖_{Lᵖ(Ω)} ≤ M` for `i ≤ k` and `[D^k f]_{W^{σ,p}(Ω)} ≤ M`,
+the `Lᵖ(Ω)`-classes of `D^j f` form a totally bounded subset of `Lᵖ(Ω; E [×j]→L[ℝ] F)`
+(operator norms). For `j < k` this is the integer-order Rellich theorem applied to `D^j f`, for
+`j = k` the fractional one. -/
+theorem totallyBounded_setOf_weakIteratedFDeriv_of_convex (hp : p ≠ ∞)
+    (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) (hσ : 0 < σ) (M : ℝ)
+    (hj : j ≤ k) :
+    TotallyBounded {u : Lp (E [×j]→L[ℝ] F) p (μ.restrict Ω) | ∃ f : E → F, MemWkp μ Ω p k f ∧
+      (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
+      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M ∧
+      u =ᵐ[μ.restrict Ω] weakIteratedFDeriv μ Ω j f} :=
+  totallyBounded_setOf_weakIteratedFDeriv_of_totallyBounded
+    (fun _ _ => totallyBounded_setOf_memWkp_of_convex hp hΩc hΩb M)
+    (totallyBounded_setOf_fracDiffENorm_le_of_convex hp Ω.isOpen hΩc hΩb hσ M) hj
+
+/-- **`W^{k+σ,p}(Ω) ⋐ W^{k,p}(Ω)` on bounded convex open sets, sequence form**: let `Ω` be
+bounded, convex and open, `1 ≤ p < ∞`, `σ > 0` and `F` finite-dimensional. A sequence
+`fₙ ∈ W^{k,p}(Ω; F)` with `‖D^i fₙ‖_{Lᵖ(Ω)} ≤ M` for `i ≤ k` and `[D^k fₙ]_{W^{σ,p}(Ω)} ≤ M` has a
+subsequence along which every `D^j fₙ`, `j ≤ k`, converges in `Lᵖ(Ω)`. -/
+theorem MemWkp.exists_subseq_tendsto_of_fracDiffENorm_le_of_convex (hp : p ≠ ∞)
+    (hΩc : Convex ℝ (Ω : Set E)) (hΩb : Bornology.IsBounded (Ω : Set E)) (hσ : 0 < σ)
+    {f : ℕ → E → F} (hf : ∀ n, MemWkp μ Ω p k (f n)) {M : ℝ}
+    (hfM : ∀ n, ∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i (f n)) p (μ.restrict Ω) ≤
+      ENNReal.ofReal M)
+    (hsM : ∀ n, fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k (f n)) ≤ ENNReal.ofReal M) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j ≤ k, ∃ g : E → E [×j]→L[ℝ] F,
+      MemLp g p (μ.restrict Ω) ∧
+      Tendsto (fun n => eLpNorm (weakIteratedFDeriv μ Ω j (f (φ n)) - g) p (μ.restrict Ω))
+        atTop (𝓝 0) :=
+  MemWkp.exists_subseq_tendsto_of_totallyBounded (P := fun f =>
+    (∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i f) p (μ.restrict Ω) ≤ ENNReal.ofReal M) ∧
+      fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) ≤ ENNReal.ofReal M) (fun _ hj =>
+    (totallyBounded_setOf_weakIteratedFDeriv_of_convex hp hΩc hΩb hσ M hj).subset
+      fun _ ⟨f, hf, hP, hu⟩ => ⟨f, hf, hP.1, hP.2, hu⟩) hf fun n => ⟨hfM n, hsM n⟩
 
 end HigherOrder
 

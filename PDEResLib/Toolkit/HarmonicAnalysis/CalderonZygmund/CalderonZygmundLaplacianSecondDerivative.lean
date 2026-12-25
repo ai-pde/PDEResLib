@@ -2,8 +2,6 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.HarmonicAnalysis.Library.CalderonZygmundLaplacian
 
 /-!
 # The Calderón–Zygmund inequality for the Laplacian: second derivatives in `L^p`
@@ -45,11 +43,20 @@ variable {n : ℕ}
 (`eᵢ = EuclideanSpace.single i 1`). -/
 noncomputable def coordHessian (v : EuclideanSpace ℝ (Fin n) → ℝ) (i j : Fin n)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  toolkit_unfold% (_root_.Library.CZLaplacian.coordHessian v i j x)
+  fderiv ℝ (fun y => fderiv ℝ v y (EuclideanSpace.single j 1)) x (EuclideanSpace.single i 1)
 
 /-- The Laplacian as the trace of the coordinate Hessian: `Δv x = Σₖ ∂ₖ∂ₖ v (x)`. -/
 noncomputable def laplacianCoord (v : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  toolkit_formula% (_root_.Library.CZLaplacian.laplacianCoord v x) presenting (∑ k, coordHessian v k k x)
+  ∑ k, coordHessian v k k x
+
+/-- **The Calderón–Zygmund inequality for the Laplacian** in dimension `n` and exponent `p`:
+there is `C_CZ = C_CZ(n, p) ≥ 0` such that every `v ∈ C²_c(ℝⁿ)` satisfies
+`‖∂ᵢ∂ⱼ v‖_{L^p} ≤ C_CZ ‖Δv‖_{L^p}` for all `i, j`. -/
+def SecondDerivativeLp (n : ℕ) (p : ℝ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ v : EuclideanSpace ℝ (Fin n) → ℝ, ContDiff ℝ 2 v → HasCompactSupport v →
+    ∀ i j : Fin n,
+      eLpNorm (coordHessian v i j) (ENNReal.ofReal p) volume ≤
+        ENNReal.ofReal C * eLpNorm (laplacianCoord v) (ENNReal.ofReal p) volume
 
 end CZLaplacian

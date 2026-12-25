@@ -5,7 +5,6 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B273.Ref.FourierRef
 
 /-!
 # Two-sided dyadic geometric sums
@@ -94,5 +93,136 @@ theorem le_mul_one_add_rpow_of_le_dyadic {x b C D y : ℝ} (hx : 0 ≤ x) (hb : 
   · have h := hscale (s := 1) zero_lt_one (by linarith)
     rw [Real.one_rpow] at h
     exact hy.trans (by nlinarith [mul_nonneg hsum (sub_nonneg.mpr h)])
+
+/-- A two-sided geometric bound: if `g (k₀ - j) ≤ A r^j` and `g (k₀ + 1 + j) ≤ A s^j` for all
+`j : ℕ`, then `∑' k : ℤ, g k ≤ A ((1 - r)⁻¹ + (1 - s)⁻¹)`. -/
+theorem tsum_int_le_of_le {g : ℤ → ℝ≥0∞} {A r s : ℝ≥0∞} (k₀ : ℤ)
+    (hneg : ∀ j : ℕ, g (k₀ - j) ≤ A * r ^ j) (hpos : ∀ j : ℕ, g (k₀ + 1 + j) ≤ A * s ^ j) :
+    ∑' k : ℤ, g k ≤ A * ((1 - r)⁻¹ + (1 - s)⁻¹) := by
+  have hshift : ∑' k : ℤ, g k = ∑' k : ℤ, g (k₀ + 1 + k) :=
+    ((Equiv.addLeft (k₀ + 1)).tsum_eq g).symm
+  rw [hshift, ← tsum_nat_add_neg_add_one (f := fun k : ℤ => g (k₀ + 1 + k)) ENNReal.summable]
+  calc ∑' n : ℕ, (g (k₀ + 1 + (n : ℤ)) + g (k₀ + 1 + (-((n : ℤ) + 1))))
+      ≤ ∑' n : ℕ, (A * s ^ n + A * r ^ n) := by
+        refine ENNReal.tsum_le_tsum fun n => add_le_add (hpos n) ?_
+        have : k₀ + 1 + (-((n : ℤ) + 1)) = k₀ - n := by ring
+        rw [this]; exact hneg n
+    _ = A * (1 - s)⁻¹ + A * (1 - r)⁻¹ := by
+        rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, ENNReal.tsum_geometric,
+          ENNReal.tsum_geometric]
+    _ = A * ((1 - r)⁻¹ + (1 - s)⁻¹) := by ring
+
+theorem ofReal_half : ENNReal.ofReal (1 / 2 : ℝ) = 2⁻¹ := by
+  rw [one_div, ENNReal.ofReal_inv_of_pos two_pos, ENNReal.ofReal_ofNat]
+
+/-- `2^{km} ≤ ρ^{−m} 2^{−j}` for `k = k₀ − j`, `k₀ = ⌊log₂ ρ⁻¹⌋`, `m ≥ 1`. -/
+theorem zpow_sub_mul_le {m : ℕ} (hm : 0 < m) {ρ : ℝ} (hρ : 0 < ρ) (j : ℕ) :
+    (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ - j) * m) ≤ 1 / ρ ^ m * (1 / 2) ^ j := by
+  have h2 : (2 : ℝ) ^ Int.log 2 ρ⁻¹ ≤ ρ⁻¹ := Int.zpow_log_le_self one_lt_two (inv_pos.mpr hρ)
+  have hpos : (0 : ℝ) < 2 ^ Int.log 2 ρ⁻¹ := zpow_pos two_pos _
+  have e : (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ - j) * m) =
+      (2 ^ Int.log 2 ρ⁻¹) ^ m * (1 / 2 ^ (j * m)) := by
+    rw [sub_mul, zpow_sub₀ two_ne_zero, zpow_mul, zpow_natCast, ← Nat.cast_mul, zpow_natCast,
+      div_eq_mul_one_div]
+  rw [e]
+  have hA : ((2 : ℝ) ^ Int.log 2 ρ⁻¹) ^ m ≤ 1 / ρ ^ m := by
+    rw [one_div, ← inv_pow]; exact pow_le_pow_left₀ hpos.le h2 m
+  have hB : (1 : ℝ) / 2 ^ (j * m) ≤ (1 / 2) ^ j := by
+    rw [one_div_pow, one_div, one_div]
+    exact inv_anti₀ (by positivity) (pow_le_pow_right₀ (by norm_num) (by nlinarith))
+  exact mul_le_mul hA hB (by positivity) (by positivity)
+
+/-- `2^{km} (2^k ρ)^{−N} ≤ ρ^{−m} 2^{−j}` for `k = k₀ + 1 + j`, `k₀ = ⌊log₂ ρ⁻¹⌋`, `m < N`. -/
+theorem zpow_div_zpow_mul_pow_le {m N : ℕ} (hmN : m < N) {ρ : ℝ} (hρ : 0 < ρ) (j : ℕ) :
+    (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ + 1 + j) * m) / (2 ^ (Int.log 2 ρ⁻¹ + 1 + j) * ρ) ^ N ≤
+      1 / ρ ^ m * (1 / 2) ^ j := by
+  set k₀ := Int.log 2 ρ⁻¹
+  have h2 : ρ⁻¹ < (2 : ℝ) ^ (k₀ + 1) := Int.lt_zpow_succ_log_self one_lt_two ρ⁻¹
+  set a : ℝ := (2 : ℝ) ^ (k₀ + 1) with ha
+  have hapos : 0 < a := zpow_pos two_pos _
+  have haρ : 1 < a * ρ := by
+    have := mul_lt_mul_of_pos_right h2 hρ
+    rwa [inv_mul_cancel₀ hρ.ne'] at this
+  obtain ⟨p, rfl⟩ : ∃ p : ℕ, N = m + p := ⟨N - m, by omega⟩
+  have hp1 : 1 ≤ p := by omega
+  have hb : (2 : ℝ) ^ (j : ℤ) = 2 ^ j := zpow_natCast 2 j
+  have e1 : (2 : ℝ) ^ (k₀ + 1 + j) = a * 2 ^ j := by rw [zpow_add₀ two_ne_zero, hb]
+  have e2 : (2 : ℝ) ^ ((k₀ + 1 + j) * m) = (a * 2 ^ j) ^ m := by
+    rw [zpow_mul, zpow_natCast, e1]
+  rw [e2, e1]
+  have eq : (a * 2 ^ j) ^ m / (a * 2 ^ j * ρ) ^ (m + p) =
+      1 / ρ ^ m * (1 / (a * ρ) ^ p) * (1 / ((2 : ℝ) ^ j) ^ p) := by
+    field_simp
+    ring
+  rw [eq]
+  have h1 : 1 / (a * ρ) ^ p ≤ 1 := by
+    rw [div_le_one (by positivity)]; exact one_le_pow₀ haρ.le
+  have h2' : 1 / ((2 : ℝ) ^ j) ^ p ≤ (1 / 2) ^ j := by
+    rw [one_div_pow, one_div, one_div, ← pow_mul]
+    exact inv_anti₀ (by positivity) (pow_le_pow_right₀ (by norm_num) (by nlinarith))
+  calc 1 / ρ ^ m * (1 / (a * ρ) ^ p) * (1 / ((2 : ℝ) ^ j) ^ p)
+      ≤ 1 / ρ ^ m * 1 * (1 / 2) ^ j := by gcongr
+    _ = 1 / ρ ^ m * (1 / 2) ^ j := by ring
+
+/-- **Dyadic sum bound**: `∑_{k ∈ ℤ} 2^{km} / (1 + 2^k ρ)^N ≤ 4 ρ^{−m}` for `0 < m < N`, `ρ > 0`. -/
+theorem tsum_zpow_mul_div_one_add_pow_le {m N : ℕ} (hm : 0 < m) (hmN : m < N) {ρ : ℝ}
+    (hρ : 0 < ρ) :
+    ∑' k : ℤ, ENNReal.ofReal ((2 : ℝ) ^ (k * m) / (1 + 2 ^ k * ρ) ^ N) ≤
+      ENNReal.ofReal (4 / ρ ^ m) := by
+  have key := tsum_int_le_of_le (g := fun k : ℤ =>
+      ENNReal.ofReal ((2 : ℝ) ^ (k * m) / (1 + 2 ^ k * ρ) ^ N))
+    (A := ENNReal.ofReal (1 / ρ ^ m)) (r := 2⁻¹) (s := 2⁻¹) (Int.log 2 ρ⁻¹) ?_ ?_
+  · refine key.trans (le_of_eq ?_)
+    rw [ENNReal.one_sub_inv_two, inv_inv, ← two_mul, ← ENNReal.ofReal_ofNat 2,
+      ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
+    congr 1; ring
+  · intro j
+    rw [← ofReal_half, ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hden : (1 : ℝ) ≤ (1 + 2 ^ (Int.log 2 ρ⁻¹ - j) * ρ) ^ N :=
+      one_le_pow₀ (by have := zpow_pos (two_pos (α := ℝ)) (Int.log 2 ρ⁻¹ - j); nlinarith)
+    calc (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ - j) * m) / (1 + 2 ^ (Int.log 2 ρ⁻¹ - j) * ρ) ^ N
+        ≤ (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ - j) * m) / 1 := by gcongr
+      _ = (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ - j) * m) := div_one _
+      _ ≤ 1 / ρ ^ m * (1 / 2) ^ j := zpow_sub_mul_le hm hρ j
+  · intro j
+    rw [← ofReal_half, ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hk : (0 : ℝ) < 2 ^ (Int.log 2 ρ⁻¹ + 1 + j) * ρ := by positivity
+    calc (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ + 1 + j) * m) / (1 + 2 ^ (Int.log 2 ρ⁻¹ + 1 + j) * ρ) ^ N
+        ≤ (2 : ℝ) ^ ((Int.log 2 ρ⁻¹ + 1 + j) * m) / (2 ^ (Int.log 2 ρ⁻¹ + 1 + j) * ρ) ^ N := by
+          gcongr
+          · linarith
+      _ ≤ 1 / ρ ^ m * (1 / 2) ^ j := zpow_div_zpow_mul_pow_le hmN hρ j
+
+/-- A one-sided geometric frequency-gap sum is bounded on two square-summable
+sequences, uniformly in both finite summation cutoffs. -/
+theorem sum_range_pow_mul_sum_range_abs_mul_add_le
+    (a b : ℕ → ℝ) (ha : Summable (fun j => a j ^ 2)) (hb : Summable (fun j => b j ^ 2))
+    {q : ℝ} (hq : 0 ≤ q) (hq₁ : q < 1) (M N : ℕ) :
+    ∑ k ∈ Finset.range M, q ^ k * ∑ j ∈ Finset.range N, |a j * b (j + k)| ≤
+      (1 - q)⁻¹ * (Real.sqrt (∑' j, a j ^ 2) * Real.sqrt (∑' j, b j ^ 2)) := by
+  let A := Real.sqrt (∑' j, a j ^ 2)
+  let B := Real.sqrt (∑' j, b j ^ 2)
+  have hinner (k : ℕ) : ∑ j ∈ Finset.range N, |a j * b (j + k)| ≤ A * B := by
+    have hbshift : ∑ j ∈ Finset.range N, b (j + k) ^ 2 ≤ ∑' j, b j ^ 2 := by
+      rw [← Finset.sum_image (s := Finset.range N) (f := fun j => b j ^ 2) (g := fun j => j + k)
+        (fun _ _ _ _ he => Nat.add_right_cancel he)]
+      exact hb.sum_le_tsum _ (fun _ _ => sq_nonneg _)
+    simp_rw [abs_mul]
+    refine (Real.sum_mul_le_sqrt_mul_sqrt (Finset.range N)
+      (fun j => |a j|) (fun j => |b (j + k)|)).trans ?_
+    simp only [sq_abs]
+    exact mul_le_mul (Real.sqrt_le_sqrt (ha.sum_le_tsum _ (fun _ _ => sq_nonneg _)))
+      (Real.sqrt_le_sqrt hbshift) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  calc
+    _ ≤ ∑ k ∈ Finset.range M, q ^ k * (A * B) :=
+      Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hinner k) (pow_nonneg hq _)
+    _ = (∑ k ∈ Finset.range M, q ^ k) * (A * B) := (Finset.sum_mul ..).symm
+    _ ≤ _ := by
+      have hgeo : ∑ k ∈ Finset.range M, q ^ k ≤ (1 - q)⁻¹ := by
+        rw [← tsum_geometric_of_lt_one hq hq₁]
+        exact (summable_geometric_of_lt_one hq hq₁).sum_le_tsum _ (fun _ _ => pow_nonneg hq _)
+      exact mul_le_mul_of_nonneg_right hgeo (by dsimp [A, B]; positivity)
 
 end DyadicSums

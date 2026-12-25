@@ -71,7 +71,6 @@ open scoped ContDiff
 def rpowSymbol (σ a : ℝ) (ξ : V) : ℂ := (((a + ‖ξ‖ ^ 2) ^ (σ / 2) : ℝ) : ℂ)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- If `0 < a`, then `rpowSymbol (V := V) σ a` is smooth. -/
 theorem contDiff_rpowSymbol (σ : ℝ) {a : ℝ} (ha : 0 < a) :
     ContDiff ℝ ∞ (rpowSymbol (V := V) σ a) :=
   Complex.ofRealCLM.contDiff.comp
@@ -83,13 +82,10 @@ def blockRpow (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) : 𝓢(V, ℂ) :=
     ((Complex.ofRealCLM.contDiff.comp (χ.contDiff_block j)).mul (contDiff_rpowSymbol σ ha))
 
 omit [MeasurableSpace V] [BorelSpace V] in
-/-- If `0 < a`, then `χ.blockRpow σ ha j ξ` equals `(χ.block j ξ : ℂ) * rpowSymbol σ a ξ`. -/
 theorem blockRpow_apply (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) (ξ : V) :
     χ.blockRpow σ ha j ξ = (χ.block j ξ : ℂ) * rpowSymbol σ a ξ := rfl
 
 omit [MeasurableSpace V] [BorelSpace V] in
-/-- If `0 < a`, then `(χ.blockRpow σ ha j : V → ℂ)` is given pointwise by `fun ξ =>
-(χ.blockSchwartz j : V → ℂ) ξ * rpowSymbol σ a ξ`. -/
 theorem coe_blockRpow (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) :
     (χ.blockRpow σ ha j : V → ℂ) = fun ξ => (χ.blockSchwartz j : V → ℂ) ξ * rpowSymbol σ a ξ :=
   rfl
@@ -98,8 +94,6 @@ theorem coe_blockRpow (σ : ℝ) {a : ℝ} (ha : 0 < a) (j : ℕ) :
 def besselBlockSchwartz (σ : ℝ) (j : ℕ) : 𝓢(V, ℂ) := χ.blockRpow σ one_pos j
 
 omit [MeasurableSpace V] [BorelSpace V] in
-/-- `χ.besselBlockSchwartz σ j ξ` equals `(χ.block j ξ : ℂ) * (((1 + ‖ξ‖ ^ 2) ^ (σ / 2) : ℝ) :
-ℂ)`. -/
 @[simp] theorem besselBlockSchwartz_apply (σ : ℝ) (j : ℕ) (ξ : V) :
     χ.besselBlockSchwartz σ j ξ = (χ.block j ξ : ℂ) * (((1 + ‖ξ‖ ^ 2) ^ (σ / 2) : ℝ) : ℂ) :=
   rfl
@@ -142,8 +136,6 @@ theorem exists_bound_iteratedFDeriv_normSq (n : ℕ) :
     _ ≤ max M 1 ^ i := le_self_pow₀ (le_max_right _ _) (by omega)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- If `1 ≤ i`, then `iteratedFDeriv ℝ i (fun η : V => a + ‖η‖ ^ 2) η` equals `iteratedFDeriv ℝ i
-(fun η : V => ‖η‖ ^ 2) η`. -/
 theorem iteratedFDeriv_const_add_normSq {a : ℝ} {i : ℕ} (hi : 1 ≤ i) (η : V) :
     iteratedFDeriv ℝ i (fun η : V => a + ‖η‖ ^ 2) η =
       iteratedFDeriv ℝ i (fun η : V => ‖η‖ ^ 2) η := by
@@ -349,15 +341,64 @@ def derivSymbol (m : V) (j : ℕ) : 𝓢(V, ℂ) :=
   SchwartzMap.smulLeftCLM ℂ (fun ξ => ((inner ℝ ξ m : ℝ) : ℂ)) (χ.blockSchwartz j)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- The complex-valued inner product with a fixed real vector has temperate growth. -/
 theorem hasTemperateGrowth_inner (m : V) :
     (fun ξ : V => ((inner ℝ ξ m : ℝ) : ℂ)).HasTemperateGrowth := by
   fun_prop
+
+omit [MeasurableSpace V] [BorelSpace V] in
+theorem derivSymbol_apply (m : V) (j : ℕ) (ξ : V) :
+    χ.derivSymbol m j ξ = χ.block j ξ * ((inner ℝ ξ m : ℝ) : ℂ) := by
+  rw [derivSymbol, SchwartzMap.smulLeftCLM_apply_apply (hasTemperateGrowth_inner m),
+    blockSchwartz_apply, smul_eq_mul, mul_comm]
+
+theorem fourierInv_derivSymbol_succ (m : V) (k : ℕ) :
+    𝓕⁻ (χ.derivSymbol m (k + 1)) = ((2 : ℂ) ^ k) •
+      FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) := by
+  have h2 : ((2 : ℂ) ^ k) ≠ 0 := pow_ne_zero _ two_ne_zero
+  have hdil : 𝓕⁻ (((2 : ℂ) ^ k)⁻¹ • χ.derivSymbol m (k + 1)) =
+      FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) := by
+    refine fourierInv_eq_scaledKernel _ fun ξ => ?_
+    rw [smul_apply, derivSymbol_apply, derivSymbol_apply, block_succ_eq,
+      inner_smul_left, smul_eq_mul]
+    simp only [RCLike.conj_to_real, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_pow,
+      Complex.ofReal_ofNat]
+    field_simp
+  have hlin : 𝓕⁻ (((2 : ℂ) ^ k)⁻¹ • χ.derivSymbol m (k + 1)) =
+      ((2 : ℂ) ^ k)⁻¹ • 𝓕⁻ (χ.derivSymbol m (k + 1)) :=
+    (FourierTransform.fourierInvCLM ℂ 𝓢(V, ℂ)).map_smul _ _
+  rw [← hdil, hlin, smul_smul, mul_inv_cancel₀ h2, one_smul]
 
 /-- The constant of the derivative kernels. -/
 def derivConst (m : V) : ℝ≥0∞ :=
   max (eLpNorm ((𝓕⁻ (χ.derivSymbol m 0) : 𝓢(V, ℂ)) : V → ℂ) 1 volume)
     (eLpNorm ((𝓕⁻ (χ.derivSymbol m 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume)
+
+theorem derivConst_ne_top (m : V) : χ.derivConst m ≠ ∞ :=
+  max_ne_top (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
+    (FourierSchwartz.eLpNorm_fourierInv_ne_top _ 1)
+
+theorem eLpNorm_fourierInv_derivSymbol_le (m : V) (j : ℕ) :
+    eLpNorm ((𝓕⁻ (χ.derivSymbol m j) : 𝓢(V, ℂ)) : V → ℂ) 1 volume ≤
+      χ.derivConst m * weight 1 j := by
+  rcases j with _ | k
+  · simp [weight, derivConst]
+  · have hcoe : ((((2 : ℂ) ^ k) • FourierSchwartz.scaledKernel (χ.derivSymbol m 1)
+        (pow_pos two_pos k) : 𝓢(V, ℂ)) : V → ℂ) = ((2 : ℂ) ^ k) •
+          (FourierSchwartz.scaledKernel (χ.derivSymbol m 1) (pow_pos two_pos k) : V → ℂ) := rfl
+    rw [fourierInv_derivSymbol_succ, hcoe, eLpNorm_const_smul,
+      FourierSchwartz.eLpNorm_scaledKernel]
+    simp only [one_div, inv_one, ENNReal.toReal_one, sub_self, mul_zero, Real.rpow_zero,
+      ENNReal.ofReal_one, one_mul]
+    have hw : ‖(2 : ℂ) ^ k‖ₑ ≤ weight 1 (k + 1) := by
+      rw [← ofReal_norm, norm_pow, Complex.norm_two, weight, one_mul]
+      refine ENNReal.ofReal_le_ofReal ?_
+      rw [← Real.rpow_natCast]
+      refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+      push_cast
+      linarith
+    calc ‖(2 : ℂ) ^ k‖ₑ * eLpNorm ((𝓕⁻ (χ.derivSymbol m 1) : 𝓢(V, ℂ)) : V → ℂ) 1 volume
+        ≤ weight 1 (k + 1) * χ.derivConst m := mul_le_mul' hw (le_max_right _ _)
+      _ = χ.derivConst m * weight 1 (k + 1) := mul_comm _ _
 
 end Cutoff
 

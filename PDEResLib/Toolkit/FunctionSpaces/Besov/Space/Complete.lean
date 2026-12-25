@@ -103,11 +103,9 @@ def besovSubmodule : Submodule ℂ 𝓢'(V, ℂ) where
 /-- The Besov space `B^s_{p,q}` (relative to the cutoff `χ`), with its own norm. -/
 def BesovSpace : Type _ := ↥(χ.besovSubmodule s p q)
 
-/-- The additive commutative group structure on `χ.BesovSpace s p q`. -/
 instance : AddCommGroup (χ.BesovSpace s p q) :=
   inferInstanceAs (AddCommGroup ↥(χ.besovSubmodule s p q))
 
-/-- The module structure over `ℂ` on `χ.BesovSpace s p q`. -/
 instance : Module ℂ (χ.BesovSpace s p q) :=
   inferInstanceAs (Module ℂ ↥(χ.besovSubmodule s p q))
 
@@ -123,58 +121,48 @@ def BesovSpace.mk (u : 𝓢'(V, ℂ)) (hu : χ.besovNorm s p q u < ∞) : χ.Bes
 
 namespace BesovSpace
 
-/-- If `χ.besovNorm s p q u < ∞`, then `(BesovSpace.mk u hu : χ.BesovSpace s p q).toDist` equals
-`u`. -/
 @[simp] theorem toDist_mk (u : 𝓢'(V, ℂ)) (hu : χ.besovNorm s p q u < ∞) :
     (BesovSpace.mk u hu : χ.BesovSpace s p q).toDist = u := rfl
 
-/-- `χ.besovNorm s p q u.toDist` is finite. -/
 theorem besovNorm_toDist_lt_top (u : χ.BesovSpace s p q) : χ.besovNorm s p q u.toDist < ∞ :=
   (u : ↥(χ.besovSubmodule s p q)).2
 
-/-- `χ.besovNorm s p q u.toDist` is finite. -/
 theorem besovNorm_toDist_ne_top (u : χ.BesovSpace s p q) : χ.besovNorm s p q u.toDist ≠ ∞ :=
   (besovNorm_toDist_lt_top u).ne
 
-/-- `(toDist : χ.BesovSpace s p q → 𝓢'(V, ℂ))` is injective. -/
 theorem toDist_injective : Function.Injective (toDist : χ.BesovSpace s p q → 𝓢'(V, ℂ)) :=
   Subtype.val_injective
 
-/-- If `u.toDist = v.toDist`, then `u` equals `v`. -/
 @[ext] theorem ext {u v : χ.BesovSpace s p q} (h : u.toDist = v.toDist) : u = v :=
   toDist_injective h
 
-/-- `(0 : χ.BesovSpace s p q).toDist` vanishes. -/
 @[simp] theorem toDist_zero : (0 : χ.BesovSpace s p q).toDist = 0 := rfl
 
-/-- `(u + v).toDist` equals `u.toDist + v.toDist`. -/
 @[simp] theorem toDist_add (u v : χ.BesovSpace s p q) : (u + v).toDist = u.toDist + v.toDist :=
   rfl
 
-/-- `(-u).toDist` equals `-u.toDist`. -/
 @[simp] theorem toDist_neg (u : χ.BesovSpace s p q) : (-u).toDist = -u.toDist := rfl
 
-/-- `(u - v).toDist` equals `u.toDist - v.toDist`. -/
 @[simp] theorem toDist_sub (u v : χ.BesovSpace s p q) : (u - v).toDist = u.toDist - v.toDist :=
   rfl
 
-/-- `(c • u).toDist` equals `c • u.toDist`. -/
 @[simp] theorem toDist_smul (c : ℂ) (u : χ.BesovSpace s p q) : (c • u).toDist = c • u.toDist :=
   rfl
 
-/-- The norm on `χ.BesovSpace s p q`. -/
+/-- The toDist map as a linear map. -/
+def toDistₗ : χ.BesovSpace s p q →ₗ[ℂ] 𝓢'(V, ℂ) where
+  toFun := toDist
+  map_add' := toDist_add
+  map_smul' := toDist_smul
+
 instance : Norm (χ.BesovSpace s p q) := ⟨fun u => (χ.besovNorm s p q u.toDist).toReal⟩
 
-/-- The norm of `u` equals `(χ.besovNorm s p q u.toDist).toReal`. -/
 theorem norm_def (u : χ.BesovSpace s p q) : ‖u‖ = (χ.besovNorm s p q u.toDist).toReal := rfl
 
-/-- The nonnegative extended-real value of `‖u‖` equals `χ.besovNorm s p q u.toDist`. -/
 theorem ofReal_norm (u : χ.BesovSpace s p q) :
     ENNReal.ofReal ‖u‖ = χ.besovNorm s p q u.toDist :=
   ENNReal.ofReal_toReal (besovNorm_toDist_ne_top u)
 
-/-- The Besov norm defines a complex normed-space core on the space of finite-norm distributions.
--/
 theorem normedSpaceCore : NormedSpace.Core ℂ (χ.BesovSpace s p q) where
   norm_nonneg u := ENNReal.toReal_nonneg
   norm_smul c u := by
@@ -197,15 +185,111 @@ theorem normedSpaceCore : NormedSpace.Core ℂ (χ.BesovSpace s p q) where
       left
       simp
 
-/-- The normed additive group structure on `χ.BesovSpace s p q`. -/
 instance : NormedAddCommGroup (χ.BesovSpace s p q) := NormedAddCommGroup.ofCore normedSpaceCore
 
-/-- The normed vector space structure over `ℂ` on `χ.BesovSpace s p q`. -/
 instance : NormedSpace ℂ (χ.BesovSpace s p q) := NormedSpace.ofCore normedSpaceCore
+
+theorem ofReal_dist (u v : χ.BesovSpace s p q) :
+    ENNReal.ofReal (dist u v) = χ.besovNorm s p q (u.toDist - v.toDist) := by
+  rw [dist_eq_norm, ofReal_norm, toDist_sub]
 
 end BesovSpace
 
 /-! ### Completeness -/
+
+
+/-- **Completeness from an `L^p` embedding**: if `‖u‖_{L^p} ≤ C ‖u‖_{B^s_{p,q}}` for all `u`, then
+`B^s_{p,q}` is a Banach space. -/
+theorem completeSpace_of_embedding {C : ℝ≥0∞} (hC : C ≠ ∞)
+    (hemb : ∀ u : 𝓢'(V, ℂ), distLpNorm p u ≤ C * χ.besovNorm s p q u) :
+    CompleteSpace (χ.BesovSpace s p q) := by
+  refine Metric.complete_of_cauchySeq_tendsto fun u hu => ?_
+  set U : ℕ → 𝓢'(V, ℂ) := fun n => (u n).toDist with hU
+  -- each `u n` is an `L^p` function
+  have hfin : ∀ n, distLpNorm p (U n) ≠ ∞ := fun n =>
+    ne_top_of_le_ne_top (ENNReal.mul_ne_top hC (BesovSpace.besovNorm_toDist_ne_top (u n)))
+      (hemb _)
+  choose v hv hvn using fun n => exists_eq_of_distLpNorm_ne_top (hfin n)
+  -- the `L^p` distance is controlled by the Besov distance
+  have hvd : ∀ m n, ‖v m - v n‖ₑ ≤ C * ENNReal.ofReal (dist (u m) (u n)) := by
+    intro m n
+    rw [BesovSpace.ofReal_dist, ← distLpNorm_coe, coe_Lp_sub, hv, hv]
+    exact hemb _
+  have hvC : CauchySeq v := by
+    rw [Metric.cauchySeq_iff] at hu ⊢
+    intro ε hε
+    obtain ⟨N, hN⟩ := hu (ε / (C.toReal + 1)) (by positivity)
+    refine ⟨N, fun m hm n hn => ?_⟩
+    have h1 := hvd m n
+    have h2 : dist (v m) (v n) ≤ C.toReal * dist (u m) (u n) := by
+      rw [dist_eq_norm, ← ENNReal.toReal_ofReal (norm_nonneg _), ofReal_norm]
+      refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hC ENNReal.ofReal_ne_top) h1).trans_eq ?_
+      rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal dist_nonneg]
+    calc dist (v m) (v n) ≤ C.toReal * dist (u m) (u n) := h2
+      _ ≤ (C.toReal + 1) * dist (u m) (u n) := by
+          gcongr; linarith
+      _ < (C.toReal + 1) * (ε / (C.toReal + 1)) := by
+          gcongr; exact hN m hm n hn
+      _ = ε := by field_simp
+  obtain ⟨f, hf⟩ := cauchySeq_tendsto_of_complete hvC
+  have hfe : Tendsto (fun n => ‖f - v n‖ₑ) atTop (𝓝 0) := by
+    have := (tendsto_iff_edist_tendsto_0.mp hf)
+    simpa only [edist_eq_enorm_sub, enorm_sub_rev] using this
+  set F : 𝓢'(V, ℂ) := (f : 𝓢'(V, ℂ)) with hF
+  -- the key estimate: `‖F − U_m‖_B ≤ ε` once `‖U_n − U_m‖_B ≤ ε` for `n ≥ N`
+  have hkey : ∀ (ε : ℝ) (N m : ℕ), (∀ n ≥ N, dist (u n) (u m) ≤ ε) →
+      χ.besovNorm s p q (F - U m) ≤ ENNReal.ofReal ε := by
+    intro ε N m hN
+    refine eLpNorm_count_le_of_le_add (N := N)
+      (b := fun n => χ.besovSeq s p (U n - U m))
+      (c := fun n j => weight s j * (χ.blockConst * ‖f - v n‖ₑ)) (fun n j => ?_) (fun j => ?_)
+      (fun n hn => ?_)
+    · have hsplit : F - U m = (F - U n) + (U n - U m) := by abel
+      simp only [besovSeq]
+      rw [hsplit, map_add, add_comm (weight s j * _), ← mul_add]
+      refine mul_le_mul_right ((distLpNorm_add_le _ _).trans (add_le_add ?_ le_rfl)) _
+      calc distLpNorm p (χ.blockOp j (F - U n)) ≤ χ.blockConst * distLpNorm p (F - U n) :=
+            χ.distLpNorm_blockOp_le j _
+        _ = χ.blockConst * ‖f - v n‖ₑ := by
+            rw [hF, ← hv n, ← coe_Lp_sub, distLpNorm_coe]
+    · have h := ENNReal.Tendsto.const_mul hfe
+        (Or.inr (ENNReal.mul_ne_top ENNReal.ofReal_ne_top χ.blockConst_ne_top) :
+          (0 : ℝ≥0∞) ≠ 0 ∨ weight s j * χ.blockConst ≠ ∞)
+      rw [mul_zero] at h
+      simpa only [mul_assoc] using h
+    · change χ.besovNorm s p q (U n - U m) ≤ ENNReal.ofReal ε
+      rw [← BesovSpace.ofReal_dist]
+      exact ENNReal.ofReal_le_ofReal (hN n hn)
+  -- `F` lies in the Besov space
+  obtain ⟨N₀, hN₀⟩ := Metric.cauchySeq_iff.mp hu 1 one_pos
+  have hF_mem : χ.besovNorm s p q F < ∞ := by
+    have h1 := hkey 1 N₀ N₀ fun n hn => (hN₀ n hn N₀ le_rfl).le
+    have hsplit : F = (F - U N₀) + U N₀ := by abel
+    rw [hsplit]
+    refine (χ.besovNorm_add_le (Fact.out : (1 : ℝ≥0∞) ≤ q) _ _).trans_lt ?_
+    exact ENNReal.add_lt_top.mpr ⟨h1.trans_lt ENNReal.ofReal_lt_top,
+      BesovSpace.besovNorm_toDist_lt_top _⟩
+  refine ⟨BesovSpace.mk F hF_mem, ?_⟩
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hu (ε / 2) (by positivity)
+  refine ⟨N, fun m hm => ?_⟩
+  have h1 := hkey (ε / 2) N m fun n hn => (hN n hn m hm).le
+  have h2 : ENNReal.ofReal (dist (u m) (BesovSpace.mk F hF_mem)) ≤ ENNReal.ofReal (ε / 2) := by
+    rw [BesovSpace.ofReal_dist, BesovSpace.toDist_mk, ← neg_sub, besovNorm_neg]
+    exact h1
+  rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at h2
+  linarith
+
+/-- **`B^s_{p,q}` is a Banach space for `s > 0`**, via `B^s_{p,q} ⊂ B^0_{p,1} ⊂ L^p`. -/
+theorem completeSpace_of_pos (hs : 0 < s) : CompleteSpace (χ.BesovSpace s p q) := by
+  refine completeSpace_of_embedding (geomConst_ne_top hs 1) fun u => ?_
+  calc distLpNorm p u ≤ χ.besovNorm 0 p 1 u := χ.distLpNorm_le_besovNorm_zero_one u
+    _ ≤ geomConst (s - 0) 1 * χ.besovNorm s p ∞ u := χ.besovNorm_le_of_lt 1 u
+    _ ≤ geomConst s 1 * χ.besovNorm s p q u := by
+        rw [sub_zero]
+        exact mul_le_mul_right (χ.besovNorm_mono_right
+          (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ q)).ne' le_top u) _
 
 end Cutoff
 

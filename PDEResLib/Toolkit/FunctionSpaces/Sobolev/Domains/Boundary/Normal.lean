@@ -69,7 +69,6 @@ def IsOutwardNormal (Ω : Set E) (x n : E) : Prop :=
 
 variable {Ω : Set E} {x n n' : E}
 
-/-- If `IsOutwardNormal Ω x n`, then the norm of `n` equals one. -/
 theorem IsOutwardNormal.norm_eq_one (h : IsOutwardNormal Ω x n) : ‖n‖ = 1 := h.1
 
 /-- Along a fixed direction `w` with `⟪w, n⟫ < 0`, `x + t w` lies in the interior of `Ω` for
@@ -124,6 +123,12 @@ theorem IsOutwardNormal.mem_frontier (h : IsOutwardNormal Ω x n) : x ∈ fronti
       (h.eventually_notMem_closure h2)).exists
     exact ht2 (interior_subset_closure ht1)
 
+/-- The outward normal of the complement is the opposite of the outward normal. -/
+theorem isOutwardNormal_compl_iff : IsOutwardNormal Ωᶜ x (-n) ↔ IsOutwardNormal Ω x n := by
+  simp only [IsOutwardNormal, norm_neg, inner_neg_right, neg_lt_zero, Left.neg_pos_iff,
+    interior_compl, closure_compl, mem_compl_iff, not_not]
+  exact and_congr_right fun _ => forall_congr' fun _ => and_comm
+
 end Def
 
 /-! ### The outward normal field -/
@@ -141,14 +146,11 @@ normal at every frontier point and is continuous on the frontier
 noncomputable def outwardNormal (Ω : Set E) (x : E) : E :=
   if h : ∃ n, IsOutwardNormal Ω x n then h.choose else 0
 
-/-- If `IsOutwardNormal Ω x n`, then `outwardNormal Ω x` equals `n`. -/
 theorem IsOutwardNormal.outwardNormal_eq (h : IsOutwardNormal Ω x n) : outwardNormal Ω x = n := by
   have he : ∃ n, IsOutwardNormal Ω x n := ⟨n, h⟩
   rw [outwardNormal, dif_pos he]
   exact he.choose_spec.unique h
 
-/-- `IsOutwardNormal Ω x (outwardNormal Ω x)` if and only if there exists `n` such that
-`IsOutwardNormal Ω x n`. -/
 theorem isOutwardNormal_outwardNormal_iff :
     IsOutwardNormal Ω x (outwardNormal Ω x) ↔ ∃ n, IsOutwardNormal Ω x n :=
   ⟨fun h => ⟨_, h⟩, fun ⟨_, h⟩ => h.outwardNormal_eq.symm ▸ h⟩
@@ -288,6 +290,15 @@ theorem GraphChart.inner_outwardNormal (c : GraphChart R Ω) {x : E} (hx : x ∈
   rw [c.outwardNormal_eq hx hxc hg, inner_smul_right, real_inner_comm,
     InnerProductSpace.toDual_symm_apply, inv_mul_eq_div]
 
+/-- The transversal direction `v` of a chart points into `Ω`: `⟪v, ν x⟫ < 0`. -/
+theorem GraphChart.inner_v_outwardNormal_neg (c : GraphChart R Ω) {x : E}
+    (hx : x ∈ frontier Ω) (hxc : x ∈ c.cylinder c.r c.h)
+    {L : LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ) →L[ℝ] ℝ}
+    (hg : HasFDerivAt c.g L (kerProjAlong c.ℓ c.hv x)) : ⟪c.v, outwardNormal Ω x⟫ < 0 := by
+  rw [c.inner_outwardNormal hx hxc hg, c.apply_v_eq]
+  exact div_neg_of_neg_of_pos (by norm_num)
+    (norm_pos_iff.2 (c.sub_ne_zero L))
+
 /-- **The normal times the Jacobian.** At the graph point `Φ y = y + g y • v` over a point `y` of
 the ball of a chart, where `g` has derivative `L`, the normal component of `w` times the
 Jacobian `J = ‖L ∘ π - ℓ‖ / ‖ℓ‖` of the area formula is `(L (π w) - ℓ w) / ‖ℓ‖`; this is the
@@ -315,6 +326,21 @@ end Chart
 section Ck
 
 variable [CompleteSpace E] {Ω : Set E} {k : ℕ∞}
+
+/-- **Existence of the outward unit normal** on a `C^k` domain, `k ≥ 1`: at every frontier point
+`x`, `outwardNormal Ω x` is the outward unit normal. -/
+theorem HasCkBoundary.isOutwardNormal_outwardNormal (hk : 1 ≤ k) (h : HasCkBoundary k Ω)
+    {x : E} (hx : x ∈ frontier Ω) : IsOutwardNormal Ω x (outwardNormal Ω x) := by
+  obtain ⟨c, rfl, -⟩ := HasGraphBoundary.exists_chart h hx univ_mem
+  have hgk : ContDiff ℝ k c.g := c.mem_class
+  have hd : Differentiable ℝ c.g := hgk.differentiable (withTop_ne_zero_of_one_le hk)
+  exact isOutwardNormal_outwardNormal_iff.2 ⟨_, c.isOutwardNormal c.center_mem_frontier
+    (c.center_mem_cylinder c.r_pos c.h_pos) (hd _).hasFDerivAt⟩
+
+/-- On a `C^k` domain, `k ≥ 1`, the outward normal field has unit length on the frontier. -/
+theorem HasCkBoundary.norm_outwardNormal (hk : 1 ≤ k) (h : HasCkBoundary k Ω) {x : E}
+    (hx : x ∈ frontier Ω) : ‖outwardNormal Ω x‖ = 1 :=
+  (h.isOutwardNormal_outwardNormal hk hx).norm_eq_one
 
 /-- **Continuity of the outward normal field** on the frontier of a `C^k` domain, `k ≥ 1`. -/
 theorem HasCkBoundary.continuousOn_outwardNormal (hk : 1 ≤ k) (h : HasCkBoundary k Ω) :

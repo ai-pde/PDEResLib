@@ -2,7 +2,6 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Topology.Order.Compact
-import PDEResLib.Toolkit.Calculus.MonomialMultilinear
 
 /-!
 # Constant-coefficient symbols and ellipticity
@@ -32,7 +31,6 @@ namespace EllipticSymbol
 
 variable {d : ℕ}
 
-/-- The real Euclidean space of dimension `d`. -/
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
 /-- The degree `|α| = Σ α i` of a multi-index. -/
@@ -50,7 +48,6 @@ def indicesEq (d m : ℕ) : Finset (Fin d → ℕ) :=
 def indicesLT (d m : ℕ) : Finset (Fin d → ℕ) :=
   (indicesLE d m).filter fun α => ¬ degree α = m
 
-/-- `α` belongs to `indicesLE d m` if and only if `degree α` is bounded above by `m`. -/
 theorem mem_indicesLE {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLE d m ↔ degree α ≤ m := by
   unfold indicesLE
   rw [mem_filter, Fintype.mem_piFinset]
@@ -61,7 +58,6 @@ theorem mem_indicesLE {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLE d m ↔ 
     rw [mem_range, Nat.lt_succ_iff]
     exact le_trans (Finset.single_le_sum (fun j _ => Nat.zero_le (α j)) (mem_univ i)) h
 
-/-- `α` belongs to `indicesEq d m` if and only if `degree α` equals `m`. -/
 theorem mem_indicesEq {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesEq d m ↔ degree α = m := by
   unfold indicesEq
   rw [mem_filter, mem_indicesLE]
@@ -69,7 +65,6 @@ theorem mem_indicesEq {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesEq d m ↔ 
   · exact fun h => h.2
   · exact fun h => ⟨h.le, h⟩
 
-/-- `α` belongs to `indicesLT d m` if and only if `degree α` is strictly less than `m`. -/
 theorem mem_indicesLT {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLT d m ↔ degree α < m := by
   unfold indicesLT
   rw [mem_filter, mem_indicesLE]
@@ -80,12 +75,12 @@ theorem mem_indicesLT {m : ℕ} {α : Fin d → ℕ} : α ∈ indicesLT d m ↔ 
 /-- The monomial `ξ^α = ∏ ξᵢ^{αᵢ}`. -/
 def monomial (α : Fin d → ℕ) (ξ : E) : ℝ := ∏ i, ξ i ^ α i
 
-/-- `monomial α (r • ξ)` equals `r ^ degree α * monomial α ξ`. -/
 theorem monomial_smul (α : Fin d → ℕ) (r : ℝ) (ξ : E) :
-    monomial α (r • ξ) = r ^ degree α * monomial α ξ :=
-  _root_.MultiIndex.monomial_smul α r ξ
+    monomial α (r • ξ) = r ^ degree α * monomial α ξ := by
+  unfold monomial degree
+  simp only [PiLp.smul_apply, smul_eq_mul, mul_pow]
+  rw [prod_mul_distrib, prod_pow_eq_pow_sum]
 
-/-- The absolute value of `monomial α ξ` is bounded above by `‖ξ‖ ^ degree α`. -/
 theorem abs_monomial_le (α : Fin d → ℕ) (ξ : E) : |monomial α ξ| ≤ ‖ξ‖ ^ degree α := by
   unfold monomial degree
   rw [abs_prod, ← prod_pow_eq_pow_sum]
@@ -95,7 +90,6 @@ theorem abs_monomial_le (α : Fin d → ℕ) (ξ : E) : |monomial α ξ| ≤ ‖
   have := PiLp.norm_apply_le ξ i
   rwa [Real.norm_eq_abs] at this
 
-/-- `monomial α` is continuous. -/
 theorem continuous_monomial (α : Fin d → ℕ) : Continuous (monomial α) := by
   unfold monomial
   exact continuous_finsetProd _ fun i _ => (by fun_prop : Continuous fun ξ : E => ξ i).pow _
@@ -120,7 +114,6 @@ def lower (c : (Fin d → ℕ) → 𝕜) (m : ℕ) (ξ : E) : 𝕜 :=
 def IsElliptic (c : (Fin d → ℕ) → 𝕜) (m : ℕ) : Prop :=
   ∀ ξ : E, ξ ≠ 0 → principal c m ξ ≠ 0
 
-/-- `symbol c m ξ` equals `principal c m ξ + lower c m ξ`. -/
 theorem symbol_eq_principal_add_lower (c : (Fin d → ℕ) → 𝕜) (m : ℕ) (ξ : E) :
     symbol c m ξ = principal c m ξ + lower c m ξ := by
   unfold symbol principal lower indicesEq indicesLT
@@ -137,7 +130,6 @@ theorem principal_smul (c : (Fin d → ℕ) → 𝕜) (m : ℕ) (r : ℝ) (ξ : 
   push_cast
   ring
 
-/-- `principal c m` is continuous. -/
 theorem continuous_principal (c : (Fin d → ℕ) → 𝕜) (m : ℕ) : Continuous (principal c m) := by
   unfold principal
   exact continuous_finsetSum _ fun α _ =>
@@ -241,6 +233,84 @@ theorem IsElliptic.exists_lower_bound_smul {c : (Fin d → ℕ) → 𝕜} {m : �
   calc C * a ^ m * ‖ξ‖ ^ m = C * (a ^ m * ‖ξ‖ ^ m) := by ring
     _ ≤ _ := this
 
+/-- **The high-frequency lower bound gives ellipticity**: if `|P(ξ)| ≥ C |ξ|^m` for `|ξ| ≥ R`
+with `C > 0`, then `P_m(ξ) ≠ 0` for every `ξ ≠ 0`. -/
+theorem isElliptic_of_lower_bound {c : (Fin d → ℕ) → 𝕜} {m : ℕ} {C R : ℝ} (hC : 0 < C)
+    (h : ∀ ξ : E, R ≤ ‖ξ‖ → C * ‖ξ‖ ^ m ≤ ‖symbol c m ξ‖) : IsElliptic c m := by
+  intro ξ hξ
+  have hξpos : 0 < ‖ξ‖ := norm_pos_iff.mpr hξ
+  set ω : E := ‖ξ‖⁻¹ • ξ with hω
+  have hωn : ‖ω‖ = 1 := by
+    rw [hω, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hξpos.ne']
+  have hξω : ξ = ‖ξ‖ • ω := by
+    rw [hω, smul_smul, mul_inv_cancel₀ hξpos.ne', one_smul]
+  set C₁ : ℝ := ∑ α ∈ indicesLT d m, ‖c α‖ with hC₁
+  have hC₁nn : 0 ≤ C₁ := sum_nonneg fun α _ => norm_nonneg _
+  -- a large radius `r`
+  set r : ℝ := max (max R 1) (2 * C₁ / C + 1) with hr
+  have hr1 : 1 ≤ r := le_trans (le_max_right _ _) (le_max_left _ _)
+  have hrR : R ≤ r := le_trans (le_max_left _ _) (le_max_left _ _)
+  have hrC : 2 * C₁ / C + 1 ≤ r := le_max_right _ _
+  have hrpos : 0 < r := lt_of_lt_of_le zero_lt_one hr1
+  have hrω : ‖r • ω‖ = r := by rw [norm_smul, hωn, mul_one, Real.norm_eq_abs, abs_of_pos hrpos]
+  have hbound := h (r • ω) (by rw [hrω]; exact hrR)
+  rw [hrω] at hbound
+  -- `|P_m(ω)| ≥ C/2 > 0`
+  have hlow : ‖lower c m (r • ω)‖ ≤ C₁ * r ^ (m - 1) := by
+    have := norm_lower_le c m (ξ := r • ω) (by rw [hrω]; exact hr1)
+    rwa [hrω] at this
+  have hprin : ‖principal c m (r • ω)‖ = r ^ m * ‖principal c m ω‖ := by
+    rw [principal_smul, norm_mul, norm_pow, RCLike.norm_ofReal, abs_of_pos hrpos]
+  have hsplit : ‖symbol c m (r • ω)‖ ≤ ‖principal c m (r • ω)‖ + ‖lower c m (r • ω)‖ := by
+    rw [symbol_eq_principal_add_lower]; exact norm_add_le _ _
+  have hpow : r ^ m = r ^ (m - 1) * r ∨ m = 0 := by
+    rcases Nat.eq_zero_or_pos m with hm | hm
+    · exact Or.inr hm
+    · exact Or.inl (by rw [← pow_succ, Nat.sub_add_cancel hm])
+  have hpos : 0 < ‖principal c m ω‖ := by
+    rcases hpow with hpow | hm0
+    · -- `C r^m ≤ r^m |P_m(ω)| + C₁ r^{m-1}` and `C₁ r^{m-1} ≤ (C/2) r^m`
+      have hC₁' : C₁ ≤ C / 2 * r := by
+        have : 2 * C₁ / C ≤ r := by linarith
+        rw [div_le_iff₀ hC] at this
+        linarith
+      have h1 : C₁ * r ^ (m - 1) ≤ C / 2 * r ^ m := by
+        calc C₁ * r ^ (m - 1) ≤ (C / 2 * r) * r ^ (m - 1) :=
+              mul_le_mul_of_nonneg_right hC₁' (pow_nonneg hrpos.le _)
+          _ = C / 2 * r ^ m := by rw [hpow]; ring
+      have hrm : 0 < r ^ m := pow_pos hrpos m
+      have h2 : r ^ m * (C / 2) ≤ r ^ m * ‖principal c m ω‖ := by linarith
+      have h3 : C / 2 ≤ ‖principal c m ω‖ := le_of_mul_le_mul_left h2 hrm
+      linarith
+    · -- `m = 0`: no lower-order terms, `P = P_m` is constant
+      subst hm0
+      have hlow0 : lower c 0 (r • ω) = 0 := by
+        unfold lower
+        refine sum_eq_zero fun α hα => ?_
+        rw [mem_indicesLT] at hα
+        exact absurd hα (Nat.not_lt_zero _)
+      rw [symbol_eq_principal_add_lower, hlow0, add_zero, hprin] at hbound
+      simp only [pow_zero, one_mul, mul_one] at hbound
+      linarith
+  have : principal c m ξ = (‖ξ‖ : 𝕜) ^ m * principal c m ω := by
+    conv_lhs => rw [hξω]
+    rw [principal_smul]
+  rw [this]
+  refine mul_ne_zero (pow_ne_zero _ ?_) (norm_pos_iff.mp hpos)
+  exact_mod_cast hξpos.ne'
+
+/-- **Characterisation of ellipticity** (`m ≥ 1`): `P(∂)` is elliptic iff there are `C, R > 0`
+with `|P(ξ)| ≥ C |ξ|^m` for all `|ξ| ≥ R`. -/
+theorem isElliptic_iff (c : (Fin d → ℕ) → 𝕜) {m : ℕ} (hm : 0 < m) :
+    IsElliptic c m ↔
+      ∃ C R : ℝ, 0 < C ∧ 0 < R ∧ ∀ ξ : E, R ≤ ‖ξ‖ → C * ‖ξ‖ ^ m ≤ ‖symbol c m ξ‖ := by
+  constructor
+  · intro hc
+    obtain ⟨C, R, hC, hR, h⟩ := hc.exists_lower_bound hm
+    exact ⟨C, R, hC, lt_of_lt_of_le zero_lt_one hR, h⟩
+  · rintro ⟨C, R, hC, -, h⟩
+    exact isElliptic_of_lower_bound hC h
+
 end symbol
 
 /-! ### The Fourier symbol `P(iξ)` of a real operator -/
@@ -249,7 +319,6 @@ end symbol
 def fourierCoeff (c : (Fin d → ℕ) → ℝ) (α : Fin d → ℕ) : ℂ :=
   (c α : ℂ) * Complex.I ^ degree α
 
-/-- `principal (fourierCoeff c) m ξ` equals `Complex.I ^ m * ((principal c m ξ : ℝ) : ℂ)`. -/
 theorem principal_fourierCoeff (c : (Fin d → ℕ) → ℝ) (m : ℕ) (ξ : E) :
     principal (fourierCoeff c) m ξ = Complex.I ^ m * ((principal c m ξ : ℝ) : ℂ) := by
   unfold principal

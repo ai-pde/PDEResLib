@@ -135,6 +135,21 @@ def smulCLM (hψ : ContDiffOn ℝ k ψ Ω) (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖i
     WkpSpace μ Ω p k F →L[ℝ] WkpSpace μ Ω p k F :=
   (smulₗ μ Ω p k F hψ hM).mkContinuous _ (norm_smulₗ_le hψ hM)
 
+/-- `smulCLM` is multiplication by `ψ`, a.e. on `Ω`. -/
+theorem coeFn_smulCLM (hψ : ContDiffOn ℝ k ψ Ω)
+    (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (u : WkpSpace μ Ω p k F) :
+    (smulCLM μ Ω p k F hψ hM u : E → F) =ᵐ[μ.restrict Ω] fun x => ψ x • u x :=
+  coeFn_smulₗ hψ hM u
+
+/-- **The Leibniz estimate in `W^{k,p}`**:
+`‖ψ • u‖_{W^{k,p}} ≤ C(k, n) max(M, 0) ‖u‖_{W^{k,p}}`, `C(k, n) = Σ_{j ≤ k} 2^j √(n^j)`,
+`n = dim E`. -/
+theorem norm_smulCLM_apply_le (hψ : ContDiffOn ℝ k ψ Ω)
+    (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) (u : WkpSpace μ Ω p k F) :
+    ‖smulCLM μ Ω p k F hψ hM u‖ ≤
+      (∑ j ∈ Finset.range (k + 1), 2 ^ j * √((finrank ℝ E : ℝ) ^ j)) * max M 0 * ‖u‖ :=
+  norm_smulₗ_le hψ hM u
+
 /-- The operator norm of `smulCLM`: `‖u ↦ ψ • u‖ ≤ C(k, n) max(M, 0)`. -/
 theorem norm_smulCLM_le (hψ : ContDiffOn ℝ k ψ Ω)
     (hM : ∀ i ≤ k, ∀ x ∈ Ω, ‖iteratedFDeriv ℝ i ψ x‖ ≤ M) :

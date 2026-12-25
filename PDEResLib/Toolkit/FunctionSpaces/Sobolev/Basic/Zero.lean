@@ -242,6 +242,11 @@ theorem MemWkpZero.congr_ae (h : MemWkpZero μ Ω p k f) (hfg : f =ᵐ[μ.restri
   filter_upwards [weakIteratedFDeriv_congr_ae (j := j) hfg] with x hx
   rw [hx]
 
+/-- Membership in `W₀^{k,p}(Ω)` only depends on the a.e. class of `f` on `Ω`. -/
+theorem memWkpZero_congr_ae (hfg : f =ᵐ[μ.restrict Ω] g) :
+    MemWkpZero μ Ω p k f ↔ MemWkpZero μ Ω p k g :=
+  ⟨fun h => h.congr_ae hfg, fun h => h.congr_ae hfg.symm⟩
+
 /-- The zero function is in `W₀^{k,p}(Ω)`. -/
 theorem memWkpZero_zero : MemWkpZero μ Ω p k (0 : E → F) := by
   refine ⟨memWkp_zero, fun _ => 0, fun j hj => tendsto_const_nhds.congr fun n => ?_⟩
@@ -252,6 +257,16 @@ theorem memWkpZero_zero : MemWkpZero μ Ω p k (0 : E → F) := by
   simp [hx, FunLike.coe_zero]
 
 namespace MemWkpZero
+
+/-- `W₀^{k,p}(Ω)` is closed under negation. -/
+theorem neg (h : MemWkpZero μ Ω p k f) : MemWkpZero μ Ω p k (-f) := by
+  obtain ⟨hf, φ, hφ⟩ := h
+  refine ⟨hf.neg, fun n => -φ n, fun j hj => (hφ j hj).congr fun n => ?_⟩
+  rw [← eLpNorm_neg]
+  refine eLpNorm_congr_ae ?_
+  filter_upwards [hf.weakIteratedFDeriv_neg hj] with x hx
+  simp only [Pi.neg_apply, hx, FunLike.coe_neg, iteratedFDeriv_neg_apply]
+  abel
 
 /-- `W₀^{k,p}(Ω)` is closed under addition. -/
 theorem add (hf : MemWkpZero μ Ω p k f) (hg : MemWkpZero μ Ω p k g) :
@@ -268,6 +283,11 @@ theorem add (hf : MemWkpZero μ Ω p k f) (hg : MemWkpZero μ Ω p k g) :
   filter_upwards [hf.weakIteratedFDeriv_add hg hj] with x hx
   rw [hx, FunLike.coe_add, iteratedFDeriv_add_apply (contDiffAt_testFunction (φ n) j x)
     (contDiffAt_testFunction (ψ n) j x), Pi.add_apply]
+
+/-- `W₀^{k,p}(Ω)` is closed under subtraction. -/
+theorem sub (hf : MemWkpZero μ Ω p k f) (hg : MemWkpZero μ Ω p k g) :
+    MemWkpZero μ Ω p k (f - g) := by
+  simpa only [sub_eq_add_neg] using hf.add hg.neg
 
 /-- Postcomposition of a function in `W₀^{k,p}(Ω)` with a continuous linear map of the
 values. -/
@@ -392,6 +412,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {k : ℕ}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {f : E → F}
 
+/-- `W₀^{k,p}(Ω)` with the convergence measured in the norm of `FrobeniusMultilinear` (for an
+inner-product space `E`), as in the norm of the bundled space `WkpSpace`. -/
+theorem memWkpZero_iff_frobenius :
+    MemWkpZero μ Ω p k f ↔ MemWkp μ Ω p k f ∧ ∃ φ : ℕ → 𝓓(Ω, F), ∀ j ≤ k,
+      Tendsto (fun n => eLpNorm (fun x => FrobeniusMultilinear.toFrobenius
+        (iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)) p (μ.restrict Ω))
+        atTop (𝓝 0) :=
+  and_congr_right fun _ => exists_congr fun φ => forall₂_congr fun j _ =>
+    (tendsto_eLpNorm_toFrobenius_iff (a := fun n x =>
+      iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)).symm
+
 end FrobeniusZero
 
 /-! ### The bundled space `W₀^{k,p}(Ω; F)` -/
@@ -451,13 +482,10 @@ instance WkpZero.instModule : Module 𝕜 (WkpZero μ Ω p k F) :=
   Function.Injective.module 𝕜 (WkpZero μ Ω p k F).subtype.toAddMonoidHom
     Subtype.val_injective fun _ _ => rfl
 
-/-- `((c • u : WkpZero μ Ω p k F) : WkpSpace μ Ω p k F)` equals `c • (u : WkpSpace μ Ω p k F)`. -/
 @[simp, norm_cast]
 theorem WkpZero.coe_smul (c : 𝕜) (u : WkpZero μ Ω p k F) :
     ((c • u : WkpZero μ Ω p k F) : WkpSpace μ Ω p k F) = c • (u : WkpSpace μ Ω p k F) := rfl
 
-/-- The successive scalar actions of `ℝ` and `𝕜` are compatible with scalar multiplication on
-`WkpZero μ Ω p k F`. -/
 instance WkpZero.instIsScalarTower [SMul ℝ 𝕜] [IsScalarTower ℝ 𝕜 F] :
     IsScalarTower ℝ 𝕜 (WkpZero μ Ω p k F) :=
   ⟨fun c d u => Subtype.ext (smul_assoc c d (u : WkpSpace μ Ω p k F))⟩
@@ -623,9 +651,18 @@ instance WkpZero.instInnerProductSpace : InnerProductSpace 𝕜 (WkpZero μ Ω 2
   add_left u v w := inner_add_left (𝕜 := 𝕜) (u : WkpSpace μ Ω 2 k F) v w
   smul_left u v c := inner_smul_left (𝕜 := 𝕜) (u : WkpSpace μ Ω 2 k F) v c
 
-/-- `inner 𝕜 u v` equals `inner 𝕜 (u : WkpSpace μ Ω 2 k F) (v : WkpSpace μ Ω 2 k F)`. -/
 theorem WkpZero.inner_coe (u v : WkpZero μ Ω 2 k F) :
     inner 𝕜 u v = inner 𝕜 (u : WkpSpace μ Ω 2 k F) (v : WkpSpace μ Ω 2 k F) := rfl
+
+/-- The inner product of `H^k₀(Ω; F)` over `𝕜`: `⟪u, v⟫ = Σ_{j ≤ k} ∫_Ω ⟪D^j u, D^j v⟫`, with the
+Frobenius inner product of `j`-multilinear maps over `𝕜`. -/
+theorem HkZero.inner_eq_sum_integral_inner (u v : WkpZero μ Ω 2 k F) :
+    inner 𝕜 u v = ∑ j : Fin (k + 1), ∫ x in Ω,
+      inner 𝕜 (FrobeniusMultilinear.toFrobenius
+        (weakIteratedFDeriv μ Ω j (u : WkpSpace μ Ω 2 k F) x))
+        (FrobeniusMultilinear.toFrobenius
+          (weakIteratedFDeriv μ Ω j (v : WkpSpace μ Ω 2 k F) x)) ∂μ :=
+  WkpSpace.inner_eq_sum_integral_inner (u : WkpSpace μ Ω 2 k F) v
 
 end HilbertScalar
 
@@ -688,6 +725,14 @@ variable (μ Ω F) in
 /-- The **negative Sobolev space** `H^{-1}(Ω; F)`. -/
 abbrev H1Neg : Type _ :=
   HkNeg μ Ω 1 F
+
+/-- The inner product of `H^k₀(Ω; F)`: `⟪u, v⟫ = Σ_{j ≤ k} ∫_Ω ⟪D^j u, D^j v⟫_F`, with the
+Frobenius inner product of `j`-multilinear maps. -/
+theorem HkZero.inner_def (u v : HkZero μ Ω k F) :
+    ⟪u, v⟫ = ∑ j : Fin (k + 1), ∫ x in Ω, frobeniusInner j
+      (weakIteratedFDeriv μ Ω j (u : WkpSpace μ Ω 2 k F) x)
+      (weakIteratedFDeriv μ Ω j (v : WkpSpace μ Ω 2 k F) x) ∂μ :=
+  WkpSpace.inner_def (u : WkpSpace μ Ω 2 k F) v
 
 /-- The norm of `H^k₀(Ω; F)` is that of `H^k(Ω; F)`. -/
 theorem HkZero.norm_def (u : HkZero μ Ω k F) : ‖u‖ = ‖(u : WkpSpace μ Ω 2 k F)‖ :=
@@ -763,6 +808,11 @@ theorem HkZero.inner_riesz_riesz (u v : HkZero μ Ω k F) :
     ⟪HkZero.riesz μ Ω k F u, HkZero.riesz μ Ω k F v⟫ = ⟪u, v⟫ := by
   rw [HkNeg.inner_def, LinearIsometryEquiv.symm_apply_apply,
     LinearIsometryEquiv.symm_apply_apply]
+
+/-- The pairing of `ℓ ∈ H^{-k}` with `v ∈ H^k₀` is the inner product of `ℓ` with `R v`. -/
+theorem HkNeg.inner_riesz (ℓ : HkNeg μ Ω k F) (v : HkZero μ Ω k F) :
+    ⟪ℓ, HkZero.riesz μ Ω k F v⟫ = ℓ v := by
+  rw [HkNeg.inner_def, LinearIsometryEquiv.symm_apply_apply, HkZero.inner_riesz_symm_apply]
 
 end Hilbert
 
@@ -897,6 +947,31 @@ theorem MemWkpZero.weakIteratedFDeriv_indicator_ae_eq (h : MemWkpZero μ Ω p k 
       (Ω : Set E).indicator (weakIteratedFDeriv μ Ω j f) :=
   (h.hasWeakFTaylorSeriesUpTo_indicator hΩ).weakIteratedFDeriv_ae_eq hj
 
+/-- **Monotonicity in the domain**: `W₀^{k,p}(Ω) ⊆ W₀^{k,p}(Ω')` for `Ω ⊆ Ω'` (`1 ≤ p`), via
+extension by zero. The approximating test functions are those of `f`, viewed in `𝓓(Ω', F)`. -/
+theorem MemWkpZero.indicator (h : MemWkpZero μ Ω p k f) (hΩ : Ω ≤ Ω') :
+    MemWkpZero μ Ω' p k ((Ω : Set E).indicator f) := by
+  obtain ⟨φ, hφ⟩ := h.2
+  have hΩm : MeasurableSet (Ω : Set E) := Ω.isOpen.measurableSet
+  have hres : (μ.restrict Ω').restrict Ω = μ.restrict Ω := by
+    rw [Measure.restrict_restrict hΩm, Set.inter_eq_left.2 hΩ]
+  have hmono : ∀ n, ((TestFunction.monoCLM ℝ (φ n) : 𝓓(Ω', F)) : E → F) = φ n := fun n => by
+    simp [hΩ]
+  refine ⟨h.memWkp_indicator hΩ, fun n => TestFunction.monoCLM ℝ (φ n), fun j hj =>
+    (hφ j hj).congr fun n => ?_⟩
+  rw [← hres]
+  refine (eLpNorm_indicator_eq_eLpNorm_restrict (μ := μ.restrict Ω') (p := p)
+    (f := fun x => iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) hΩm).symm.trans
+    (eLpNorm_congr_ae ?_)
+  filter_upwards [h.weakIteratedFDeriv_indicator_ae_eq hΩ hj] with x hx
+  rw [hx, hmono]
+  by_cases hxΩ : x ∈ (Ω : Set E)
+  · simp only [Set.indicator_of_mem hxΩ]
+  · simp only [Set.indicator_of_notMem hxΩ, iteratedFDeriv_testFunction_eq_zero (φ n) j hxΩ,
+      sub_zero]
+
 end Extension
 
 end PDEResLib
+
+

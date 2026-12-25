@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.HarmonicAnalysis.LittlewoodPaley.BernsteinL2
-import PDEResLib.Toolkit.HarmonicAnalysis.Contrib.B273.Ref.FourierRef
 
 /-!
 # Comparison of `L²` Fourier multipliers and frequency-localised `L²`–`L^∞` bounds
@@ -33,13 +32,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [Measurabl
 
 /-- A bounded measurable real-valued symbol, as a `BoundedSymbol`. -/
 def BoundedSymbol.ofReal (m : V → ℝ) (hm : Measurable m) (B : ℝ) (hB : ∀ x, |m x| ≤ B) :
-    BoundedSymbol V :=
-  let s := _root_.GraduateBatchB273.Library.FourierMultiplierL2.BoundedSymbol.ofReal m hm B hB
-  ⟨s.m, s.measurable, s.bound, s.norm_le⟩
+    BoundedSymbol V where
+  m := fun x => (m x : ℂ)
+  measurable := Complex.measurable_ofReal.comp hm
+  bound := B
+  norm_le := fun x => by rw [Complex.norm_real, Real.norm_eq_abs]; exact hB x
 
 omit [NormedAddCommGroup V] [InnerProductSpace ℝ V] [BorelSpace V] in
-/-- If `m` is measurable and `∀ x, |m x| ≤ B`, then `(BoundedSymbol.ofReal m hm B hB).m x` equals
-`(m x : ℂ)`. -/
 @[simp] lemma BoundedSymbol.ofReal_m (m : V → ℝ) (hm : Measurable m) (B : ℝ) (hB : ∀ x, |m x| ≤ B)
     (x : V) : (BoundedSymbol.ofReal m hm B hB).m x = (m x : ℂ) := rfl
 
@@ -55,8 +54,6 @@ def heatSymbol (t : ℝ) (ht : 0 ≤ t) : BoundedSymbol V :=
       nlinarith)
 
 omit [InnerProductSpace ℝ V] in
-/-- If `0 ≤ t`, then `(heatSymbol t ht).m ξ` equals `((Real.exp (-(4 * π ^ 2 * t) * ‖ξ‖ ^ 2) : ℝ)
-: ℂ)`. -/
 @[simp] lemma heatSymbol_m (t : ℝ) (ht : 0 ≤ t) (ξ : V) :
     (heatSymbol t ht).m ξ = ((Real.exp (-(4 * π ^ 2 * t) * ‖ξ‖ ^ 2) : ℝ) : ℂ) := rfl
 

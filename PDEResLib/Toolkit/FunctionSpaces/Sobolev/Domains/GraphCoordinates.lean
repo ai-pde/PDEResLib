@@ -63,6 +63,15 @@ theorem kerProjAlong_coe_add_smul (y : LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ)) 
     kerProjAlong ℓ hv ((y : E) + t • v) = y := by
   rw [kerProjAlong_add_smul, kerProjAlong_coe]
 
+/-- The operator norm bound `‖π‖ ≤ 1 + ‖ℓ‖ ‖v‖`. -/
+theorem norm_kerProjAlong_le : ‖kerProjAlong ℓ hv‖ ≤ 1 + ‖ℓ‖ * ‖v‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
+  change ‖(kerProjAlong ℓ hv x : E)‖ ≤ _
+  rw [coe_kerProjAlong]
+  calc ‖x - ℓ x • v‖ ≤ ‖x‖ + ‖ℓ x‖ * ‖v‖ := (norm_sub_le _ _).trans_eq (by rw [norm_smul])
+    _ ≤ ‖x‖ + ‖ℓ‖ * ‖x‖ * ‖v‖ := by gcongr; exact ℓ.le_opNorm x
+    _ = (1 + ‖ℓ‖ * ‖v‖) * ‖x‖ := by ring
+
 end Projection
 
 /-! ### The graph coordinates -/
@@ -113,7 +122,8 @@ variable {μ ν}
 private noncomputable def coordMeas : E ≃ᵐ LinearMap.ker (ℓ : E →ₗ[ℝ] ℝ) × ℝ :=
   (kerProdEquivAlong ℓ hv).toHomeomorph.toMeasurableEquiv
 
-/-- The underlying function of `(coordMeas hv).symm` equals `(kerProdEquivAlong ℓ hv).symm`. -/
+private theorem coe_coordMeas : ⇑(coordMeas hv) = kerProdEquivAlong ℓ hv := rfl
+
 private theorem coe_coordMeas_symm : ⇑(coordMeas hv).symm = (kerProdEquivAlong ℓ hv).symm := rfl
 
 /-- If `μ.map (π, ℓ) = c • ν.prod volume`, the inverse coordinates `(y, t) ↦ y + t • v` push

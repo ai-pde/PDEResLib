@@ -181,6 +181,10 @@ instance instInnerProductSpace : InnerProductSpace ℂ (TorusSobolev d s) where
   add_left u v w := by simp only [weightedSeq_add, inner_add_left]
   smul_left u v c := by simp only [weightedSeq_smul, inner_smul_left]
 
+/-- The inner product of `Hˢ(𝕋ᵈ)` is the `ℓ²` inner product of the weighted sequences. -/
+theorem inner_def (u v : TorusSobolev d s) :
+    ⟪u, v⟫_ℂ = ⟪u.weightedSeq, v.weightedSeq⟫_ℂ := rfl
+
 variable (d s) in
 /-- **`Hˢ(𝕋ᵈ) ≃ ℓ²(ℤᵈ)`**: `u ↦ (⟨k⟩ˢ û(k))ₖ` is a linear isometric equivalence. -/
 def weightedSeqₗᵢ : TorusSobolev d s ≃ₗᵢ[ℂ] lp (fun _ : d → ℤ => ℂ) 2 where
@@ -264,6 +268,10 @@ theorem rpow_bracket_pos (k : d → ℤ) (s : ℝ) : 0 < bracket k ^ s :=
 theorem rpow_bracket_le_rpow (k : d → ℤ) {s t : ℝ} (h : t ≤ s) : bracket k ^ t ≤ bracket k ^ s :=
   Real.rpow_le_rpow_of_exponent_le (one_le_bracket k) h
 
+/-- `⟨k⟩ˢ ≤ 1` for `s ≤ 0`. -/
+theorem rpow_bracket_le_one (k : d → ℤ) {s : ℝ} (h : s ≤ 0) : bracket k ^ s ≤ 1 := by
+  simpa using rpow_bracket_le_rpow k h
+
 /-- `⟨k⟩ˢ ⟨k⟩^{-s} = 1`. -/
 theorem rpow_bracket_mul_rpow_neg (k : d → ℤ) (s : ℝ) :
     bracket k ^ s * bracket k ^ (-s) = 1 := by
@@ -293,7 +301,6 @@ theorem weightedSeq_apply (u : TorusSobolev d s) (k : d → ℤ) :
   rw [coeff, ← mul_assoc, ← Complex.ofReal_mul, rpow_bracket_mul_rpow_neg, Complex.ofReal_one,
     one_mul]
 
-/-- The norm of `coeff u k` equals `bracket k ^ (-s) * ‖u.weightedSeq k‖`. -/
 private theorem norm_coeff_eq (u : TorusSobolev d s) (k : d → ℤ) :
     ‖coeff u k‖ = bracket k ^ (-s) * ‖u.weightedSeq k‖ := by
   rw [coeff, norm_mul, Complex.norm_real, Real.norm_of_nonneg (rpow_bracket_pos k _).le]
@@ -355,6 +362,10 @@ def coeffCLM (k : d → ℤ) : TorusSobolev d s →L[ℂ] ℂ :=
   refine weightedSeq_injective (lp.ext (funext fun k => ?_))
   rw [weightedSeq_apply, weightedSeq_apply, h k]
 
+/-- `u ↦ û` is injective. -/
+theorem coeff_injective : Function.Injective (coeff : TorusSobolev d s → (d → ℤ) → ℂ) :=
+  fun _ _ h => ext fun k => congrFun h k
+
 /-- `‖u‖²_{Hˢ} = Σₖ ⟨k⟩^{2s} |û(k)|²`, as a `HasSum`. -/
 theorem hasSum_norm_sq (u : TorusSobolev d s) :
     HasSum (fun k => bracket k ^ (2 * s) * ‖coeff u k‖ ^ 2) (‖u‖ ^ 2) := by
@@ -413,6 +424,12 @@ def ofCoeff (c : (d → ℤ) → ℂ) (hc : Summable fun k => bracket k ^ (2 * s
 @[simp] theorem ofCoeff_coeff (u : TorusSobolev d s) : ofCoeff (coeff u) (summable_norm_sq u) = u :=
   ext fun k => coeff_ofCoeff _ _ k
 
+/-- `‖ofCoeff c hc‖² = Σₖ ⟨k⟩^{2s} |c k|²`. -/
+theorem norm_ofCoeff_sq (c : (d → ℤ) → ℂ)
+    (hc : Summable fun k => bracket k ^ (2 * s) * ‖c k‖ ^ 2) :
+    ‖ofCoeff c hc‖ ^ 2 = ∑' k, bracket k ^ (2 * s) * ‖c k‖ ^ 2 := by
+  simp only [norm_sq_eq, coeff_ofCoeff]
+
 /-- The Fourier mode `e_k ∈ Hˢ(𝕋ᵈ)`, with `ê_k = δ_k` (the function `x ↦ e^{2πi k·x}`, see
 `TorusSobolev.toL2_fourierMode`). -/
 def fourierMode (k : d → ℤ) : TorusSobolev d s :=
@@ -425,6 +442,20 @@ def fourierMode (k : d → ℤ) : TorusSobolev d s :=
 @[simp] theorem coeff_fourierMode (k j : d → ℤ) :
     coeff (fourierMode (s := s) k) j = (Pi.single k 1 : (d → ℤ) → ℂ) j :=
   coeff_ofCoeff _ _ j
+
+/-- `‖e_k‖_{Hˢ} = ⟨k⟩ˢ`. -/
+theorem norm_fourierMode (k : d → ℤ) : ‖(fourierMode k : TorusSobolev d s)‖ = bracket k ^ s := by
+  have h := hasSum_norm_sq (fourierMode (s := s) k)
+  have h' : HasSum (fun j => bracket j ^ (2 * s) * ‖coeff (fourierMode (s := s) k) j‖ ^ 2)
+      (bracket k ^ (2 * s)) := by
+    convert hasSum_ite_eq k (bracket k ^ (2 * s)) using 1
+    funext j
+    by_cases hj : j = k
+    · subst hj; simp
+    · simp [hj]
+  have heq := h.unique h'
+  rw [← rpow_bracket_sq] at heq
+  exact (pow_left_inj₀ (norm_nonneg _) (rpow_bracket_pos k s).le two_ne_zero).1 heq
 
 /-! ### Equal exponents -/
 
@@ -455,7 +486,6 @@ variable {d : Type*} [Fintype d]
 
 /-! ### Separability of `Hˢ(𝕋ᵈ)` -/
 
-/-- The sequence space over the integer lattice at the specified exponent is separable. -/
 private theorem separableSpace_lp :
     TopologicalSpace.SeparableSpace (lp (fun _ : d → ℤ => ℂ) 2) := by
   have hS : TopologicalSpace.IsSeparable

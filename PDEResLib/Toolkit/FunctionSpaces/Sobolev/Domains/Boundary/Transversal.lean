@@ -30,6 +30,73 @@ namespace PDEResLib
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {Ω : Set E}
 
+/-- On the half-size cylinder of a `C¹` chart, `⟪-v, ν⟫` is bounded below by a positive
+constant. -/
+private theorem GraphChart.exists_inner_neg_v_outwardNormal_ge
+    (c : GraphChart (fun _ g => ContDiff ℝ 1 g) Ω) :
+    ∃ M : ℝ, 0 < M ∧ ∀ x ∈ frontier Ω, x ∈ c.cylinder (c.r / 2) c.h →
+      1 ≤ M * ⟪-c.v, outwardNormal Ω x⟫ := by
+  set π := kerProjAlong c.ℓ c.hv
+  have hg : ContDiff ℝ 1 c.g := c.mem_class
+  obtain ⟨K, hK⟩ := (isCompact_closedBall (π c.center) (c.r / 2)).exists_bound_of_continuousOn
+    (hg.continuous_fderiv one_ne_zero).continuousOn
+  refine ⟨K * ‖(π : E →L[ℝ] LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))‖ + ‖c.ℓ‖ + 1, by
+    have := (norm_nonneg _).trans (hK _ (mem_closedBall_self (by linarith [c.r_pos])))
+    positivity, fun x hx hxc => ?_⟩
+  have hπx : π x ∈ closedBall (π c.center) (c.r / 2) := by
+    rw [mem_closedBall, dist_eq_norm, ← map_sub]
+    exact ((c.mem_cylinder.1 hxc).1).le
+  have hxc' : x ∈ c.cylinder c.r c.h :=
+    c.cylinder_mono (by linarith [c.r_pos]) le_rfl hxc
+  set L := fderiv ℝ c.g (π x)
+  have hL : HasFDerivAt c.g L (π x) := (hg.differentiable one_ne_zero _).hasFDerivAt
+  have hψ : 0 < ‖L ∘L π - c.ℓ‖ := norm_pos_iff.2 (c.sub_ne_zero L)
+  have hinner : ⟪-c.v, outwardNormal Ω x⟫ = 1 / ‖L ∘L π - c.ℓ‖ := by
+    rw [inner_neg_left, c.inner_outwardNormal hx hxc' hL, c.apply_v_eq]
+    ring
+  rw [hinner, mul_one_div, one_le_div hψ]
+  calc ‖L ∘L π - c.ℓ‖ ≤ ‖L ∘L π‖ + ‖c.ℓ‖ := norm_sub_le _ _
+    _ ≤ ‖L‖ * ‖(π : E →L[ℝ] LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))‖ + ‖c.ℓ‖ := by
+        gcongr
+        exact ContinuousLinearMap.opNorm_comp_le _ _
+    _ ≤ K * ‖(π : E →L[ℝ] LinearMap.ker (c.ℓ : E →ₗ[ℝ] ℝ))‖ + ‖c.ℓ‖ := by
+        gcongr
+        exact hK _ hπx
+    _ ≤ _ := by linarith
+
+/-- **A transversal vector field**: on a bounded set with `C¹` boundary there is a smooth,
+compactly supported vector field `X` with `1 ≤ ⟪X x, ν x⟫` at every frontier point. -/
+theorem HasCkBoundary.exists_transversal_field (h : HasCkBoundary 1 Ω) (hb : IsBounded Ω) :
+    ∃ X : E → E, ContDiff ℝ ∞ X ∧ HasCompactSupport X ∧
+      ∀ x ∈ frontier Ω, 1 ≤ ⟪X x, outwardNormal Ω x⟫ := by
+  obtain ⟨A⟩ := HasGraphBoundary.nonempty_graphAtlas h hb.isCompact_closure
+  obtain ⟨ψ, hψ, hψc, hψ01, hsum, hnone, hsome⟩ := A.exists_smooth_partition isOpen_univ
+    (subset_univ _)
+  choose M hM0 hM using fun i => (A.chart i).exists_inner_neg_v_outwardNormal_ge
+  refine ⟨fun x => ∑ i, (M i * ψ (some i) x) • -(A.chart i).v,
+    ContDiff.sum fun i _ => (contDiff_const.mul (hψ _)).smul contDiff_const,
+    HasCompactSupport.intro (isCompact_iUnion fun i => hψc (some i)) fun x hx => ?_,
+    fun x hx => ?_⟩
+  · refine Finset.sum_eq_zero fun i _ => ?_
+    rw [image_eq_zero_of_notMem_tsupport fun h' => hx (mem_iUnion.2 ⟨i, h'⟩), mul_zero,
+      zero_smul]
+  have hnone0 : ψ none x = 0 :=
+    image_eq_zero_of_notMem_tsupport fun h' => hx.2 (hnone h')
+  have hs := hsum x (frontier_subset_closure hx)
+  rw [Fintype.sum_option, hnone0, zero_add] at hs
+  rw [sum_inner, ← hs]
+  refine Finset.sum_le_sum fun i _ => ?_
+  rw [real_inner_smul_left]
+  by_cases h0 : ψ (some i) x = 0
+  · simp [h0]
+  have hxc := (hsome i (subset_tsupport _ h0)).1
+  have hxc' : x ∈ (A.chart i).cylinder ((A.chart i).r / 2) (A.chart i).h := by
+    rw [A.chart_r, A.chart_h]
+    exact (A.chart i).cylinder_mono le_rfl (by linarith [A.h_pos]) hxc
+  have h1 := hM i x hx hxc'
+  have h2 := (hψ01 (some i) x).1
+  nlinarith
+
 /-! ### Unit transversal fields on `C²` domains -/
 
 omit [FiniteDimensional ℝ E] in

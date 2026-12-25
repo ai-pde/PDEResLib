@@ -52,6 +52,15 @@ theorem norm_iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero (φ : E → F) (x :
   rw [iteratedFDeriv_zero_eq_comp, weakIteratedFDeriv_zero_apply, Function.comp_apply, ← map_sub,
     LinearIsometryEquiv.norm_map]
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+/-- The order-`1` derivatives dominate the derivatives along `v`:
+`‖Dφ x v - Df x v‖ ≤ ‖v‖ ‖D¹φ x - D¹f x‖`. -/
+theorem norm_fderiv_apply_sub_weakIteratedFDeriv_le (φ : E → F) (x v : E) :
+    ‖fderiv ℝ φ x v - weakIteratedFDeriv μ Ω 1 f x (fun _ => v)‖ ≤
+      ‖v‖ * ‖iteratedFDeriv ℝ 1 φ x - weakIteratedFDeriv μ Ω 1 f x‖ := by
+  have h := (iteratedFDeriv ℝ 1 φ x - weakIteratedFDeriv μ Ω 1 f x).le_opNorm fun _ => v
+  simpa [iteratedFDeriv_one_apply, mul_comm] using h
+
 /-- **Poincaré inequality on `W₀^{1,p}` in a slab**: if `Ω ⊆ {a ≤ ℓ x ≤ b}` and `ℓ v = 1`, then
 `‖f‖_{Lᵖ(Ω)} ≤ (b - a) ‖∂_v f‖_{Lᵖ(Ω)}` for every `f ∈ W₀^{1,p}(Ω; F)`, `1 ≤ p ≤ ∞`, where
 `∂_v f x = D f x v` is the weak derivative along `v`. -/
@@ -67,6 +76,17 @@ theorem MemWkpZero.eLpNorm_le_of_subset_slab (hf : MemWkpZero μ Ω p 1 f) (hp :
   · simpa [ENNReal.ofReal] using key
   · simpa [ENNReal.ofReal, iteratedFDeriv_one_apply] using
       eLpNorm_testFunction_le_of_subset_slab φ ℓ hv hΩ hp
+
+/-- **Poincaré inequality on `W₀^{1,p}` in a symmetric slab**: if `Ω ⊆ {|ℓ x| ≤ R}` and
+`ℓ v = 1`, then `‖f‖_{Lᵖ(Ω)} ≤ 2R ‖∂_v f‖_{Lᵖ(Ω)}` for every `f ∈ W₀^{1,p}(Ω; F)`,
+`1 ≤ p ≤ ∞`. -/
+theorem MemWkpZero.eLpNorm_le_of_subset_abs_le (hf : MemWkpZero μ Ω p 1 f) (hp : 1 ≤ p)
+    (ℓ : E →L[ℝ] ℝ) {v : E} (hv : ℓ v = 1) {R : ℝ} (hΩ : (Ω : Set E) ⊆ {x | |ℓ x| ≤ R}) :
+    eLpNorm f p (μ.restrict Ω) ≤ ENNReal.ofReal (2 * R) *
+      eLpNorm (fun x => weakIteratedFDeriv μ Ω 1 f x (fun _ => v)) p (μ.restrict Ω) := by
+  have h := hf.eLpNorm_le_of_subset_slab hp ℓ hv (a := -R) (b := R)
+    fun x hx => abs_le.1 (hΩ hx)
+  rwa [sub_neg_eq_add, ← two_mul] at h
 
 /-- **Poincaré inequality on `W₀^{1,p}` in a slab, full differential**: if `Ω ⊆ {a ≤ ℓ x ≤ b}`
 and `ℓ v = 1`, then `‖f‖_{Lᵖ(Ω)} ≤ (b - a) ‖v‖ ‖Df‖_{Lᵖ(Ω)}` (operator norm). -/

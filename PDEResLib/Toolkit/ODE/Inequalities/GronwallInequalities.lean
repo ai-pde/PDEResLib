@@ -5,8 +5,6 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Order.CompletePartialOrder
-import PDEResLib.Toolkit.ODE.Library.ODEMethods
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.DivergenceForm.Contrib.B1.EllipticForms
 
 /-!
 # Grönwall inequalities (differential form)
@@ -34,8 +32,13 @@ namespace Gronwall
 
 /-- The integrating factor `g(τ) = E(τ) e^{−Cτ}` has derivative `(E' − C E) e^{−Cτ}`. -/
 theorem hasDerivAt_mul_exp_neg {E : ℝ → ℝ} {E' C τ : ℝ} (hE : HasDerivAt E E' τ) :
-    HasDerivAt (fun τ => E τ * Real.exp (-C * τ)) ((E' - C * E τ) * Real.exp (-C * τ)) τ :=
-  _root_.GraduateBatchB1.Library.Gronwall.hasDerivAt_mul_exp_neg hE
+    HasDerivAt (fun τ => E τ * Real.exp (-C * τ)) ((E' - C * E τ) * Real.exp (-C * τ)) τ := by
+  have he : HasDerivAt (fun τ : ℝ => Real.exp (-C * τ)) (Real.exp (-C * τ) * -C) τ :=
+    (Real.hasDerivAt_exp (-C * τ)).comp τ
+      (((hasDerivAt_id' τ).const_mul (-C)).congr_deriv (mul_one _))
+  have h : HasDerivAt (fun τ => E τ * Real.exp (-C * τ))
+      (E' * Real.exp (-C * τ) + E τ * (Real.exp (-C * τ) * -C)) τ := hE.mul he
+  exact h.congr_deriv (by ring)
 
 /-- **Grönwall on `[0, T]`.** If `E` is continuous on `[0, T]`, differentiable on `(0, T)`
 with `E' ≤ C E`, then `E(t) ≤ E(0) e^{Ct}` for `t ∈ [0, T]`. -/
@@ -78,6 +81,21 @@ theorem eq_of_hasDerivAt_zero {E : ℝ → ℝ} (hcont : ContinuousOn E (Ici 0))
   have h2 := le_mul_exp_of_hasDerivAt_le (E := fun τ => -E τ) (E' := fun _ => 0) (C := 0)
     hcont.neg (fun τ hτ => (hderiv τ hτ).neg.congr_deriv neg_zero) (fun τ _ => by simp) ht
   simp only [zero_mul, Real.exp_zero, mul_one] at h1 h2
+  linarith
+
+/-- **Endpoint constancy on `[a, b]`.** A function continuous on `[a, b]` with zero derivative on
+the open interval `(a, b)` is constant on `[a, b]` (mean value theorem; no derivative is needed at
+the endpoints). -/
+theorem eq_of_hasDerivAt_zero_Icc {f : ℝ → ℝ} {a b : ℝ} (hcont : ContinuousOn f (Icc a b))
+    (hderiv : ∀ x ∈ Ioo a b, HasDerivAt f 0 x) {x : ℝ} (hx : x ∈ Icc a b) : f x = f a := by
+  rcases eq_or_lt_of_le hx.1 with rfl | hax
+  · rfl
+  obtain ⟨c, -, hc⟩ := exists_hasDerivAt_eq_slope f (fun _ => (0 : ℝ)) hax
+    (hcont.mono (Icc_subset_Icc_right hx.2)) (fun z hz => hderiv z (Ioo_subset_Ioo_right hx.2 hz))
+  have hne : x - a ≠ 0 := sub_ne_zero.mpr hax.ne'
+  have h0 : f x - f a = 0 := by
+    have h := hc.symm
+    rwa [div_eq_iff hne, zero_mul] at h
   linarith
 
 /-- **Uniqueness for the linear ODE `Y' = λ(t) Y` with bounded coefficient**: a function

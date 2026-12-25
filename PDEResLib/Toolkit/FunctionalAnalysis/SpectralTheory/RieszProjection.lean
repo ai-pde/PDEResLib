@@ -46,32 +46,25 @@ variable {T : X →L[ℂ] X} {c : ℂ} {r : ℝ}
 section Aux
 
 omit [CompleteSpace X] in
-/-- `(2 * Real.pi * Complex.I : ℂ)` is nonzero. -/
 private theorem rp_two_pi_I_ne_zero : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
   simp [Real.pi_ne_zero, Complex.I_ne_zero]
 
 omit [CompleteSpace X] in
-/-- If `z` lies outside `_root_.spectrum ℂ T`, then `algebraMap ℂ (X →L[ℂ] X) z - T` is a unit. -/
 private theorem rp_isUnit {z : ℂ} (hz : z ∉ _root_.spectrum ℂ T) :
     IsUnit (algebraMap ℂ (X →L[ℂ] X) z - T) :=
   spectrum.notMem_iff.mp hz
 
 omit [CompleteSpace X] in
-/-- If `z` lies outside `_root_.spectrum ℂ T`, then `(algebraMap ℂ (X →L[ℂ] X) z - T) *
-_root_.resolvent T z` equals one. -/
 private theorem rp_sub_mul_res {z : ℂ} (hz : z ∉ _root_.spectrum ℂ T) :
     (algebraMap ℂ (X →L[ℂ] X) z - T) * _root_.resolvent T z = 1 := by
   rw [resolvent]; exact Ring.mul_inverse_cancel _ (rp_isUnit hz)
 
 omit [CompleteSpace X] in
-/-- If `z` lies outside `_root_.spectrum ℂ T`, then `_root_.resolvent T z * (algebraMap ℂ (X →L[ℂ]
-X) z - T)` equals one. -/
 private theorem rp_res_mul_sub {z : ℂ} (hz : z ∉ _root_.spectrum ℂ T) :
     _root_.resolvent T z * (algebraMap ℂ (X →L[ℂ] X) z - T) = 1 := by
   rw [resolvent]; exact Ring.inverse_mul_cancel _ (rp_isUnit hz)
 
 omit [CompleteSpace X] in
-/-- If `a` commutes with `b`, then `a` commutes with `Ring.inverse b`. -/
 private theorem rp_commute_inv {a b : X →L[ℂ] X} (h : Commute a b) :
     Commute a (Ring.inverse b) := by
   by_cases hb : IsUnit b
@@ -82,17 +75,14 @@ private theorem rp_commute_inv {a b : X →L[ℂ] X} (h : Commute a b) :
     exact Commute.zero_right a
 
 omit [CompleteSpace X] in
-/-- `algebraMap ℂ (X →L[ℂ] X) z` commutes with `T`. -/
 private theorem rp_commute_alg_T (z : ℂ) : Commute (algebraMap ℂ (X →L[ℂ] X) z) T :=
   Algebra.commutes z T
 
 omit [CompleteSpace X] in
-/-- `T` commutes with `_root_.resolvent T z`. -/
 private theorem rp_commute_T_res (z : ℂ) : Commute T (_root_.resolvent T z) :=
   rp_commute_inv ((rp_commute_alg_T z).symm.sub_right (Commute.refl T))
 
 omit [CompleteSpace X] in
-/-- `_root_.resolvent T z` commutes with `_root_.resolvent T w`. -/
 private theorem rp_commute_res_res (z w : ℂ) :
     Commute (_root_.resolvent T z) (_root_.resolvent T w) := by
   have hzw : Commute (algebraMap ℂ (X →L[ℂ] X) z) (algebraMap ℂ (X →L[ℂ] X) w) :=
@@ -124,15 +114,11 @@ private theorem rp_res_sub_res {z w : ℂ} (hz : z ∉ _root_.spectrum ℂ T)
     _ = (w - z) • (Rz * Rw) := by
         rw [h3, mul_smul_comm, mul_one, smul_mul_assoc]
 
-/-- If `z` lies outside `_root_.spectrum ℂ T`, then `_root_.resolvent T` is differentiable at `z`.
--/
 private theorem rp_differentiableAt {z : ℂ} (hz : z ∉ _root_.spectrum ℂ T) :
     DifferentiableAt ℂ (_root_.resolvent T) z :=
   (spectrum.hasDerivAt_resolvent_const_left
     (spectrum.mem_resolventSet_iff.mpr (spectrum.notMem_iff.mp hz))).differentiableAt
 
-/-- If `s` is disjoint from `_root_.spectrum ℂ T`, then `_root_.resolvent T` is continuous on `s`.
--/
 private theorem rp_continuousOn {s : Set ℂ} (hs : Disjoint s (_root_.spectrum ℂ T)) :
     ContinuousOn (_root_.resolvent T) s := fun _ hz =>
   (rp_differentiableAt (hs.notMem_of_mem_left hz)).continuousAt.continuousWithinAt
@@ -145,17 +131,20 @@ private theorem rp_circleIntegral_clm {E F : Type*} [NormedAddCommGroup E] [Norm
   simp only [circleIntegral, ← L.map_smul]
   exact L.intervalIntegral_comp_comm hf.out
 
-/-- `a * (∮ z in C(c, R), f z)` equals `∮ z in C(c, R), a * f z`. -/
 private theorem rp_mul_circleIntegral (a : X →L[ℂ] X) {f : ℂ → X →L[ℂ] X} {c : ℂ} {R : ℝ}
     (hf : CircleIntegrable f c R) :
     a * (∮ z in C(c, R), f z) = ∮ z in C(c, R), a * f z :=
   (rp_circleIntegral_clm (ContinuousLinearMap.mul ℂ (X →L[ℂ] X) a) hf).symm
 
-/-- `(∮ z in C(c, R), f z) * a` equals `∮ z in C(c, R), f z * a`. -/
 private theorem rp_circleIntegral_mul (a : X →L[ℂ] X) {f : ℂ → X →L[ℂ] X} {c : ℂ} {R : ℝ}
     (hf : CircleIntegrable f c R) :
     (∮ z in C(c, R), f z) * a = ∮ z in C(c, R), f z * a :=
   (rp_circleIntegral_clm ((ContinuousLinearMap.mul ℂ (X →L[ℂ] X)).flip a) hf).symm
+
+private theorem rp_circleIntegral_apply {f : ℂ → X →L[ℂ] X} {c : ℂ} {R : ℝ}
+    (hf : CircleIntegrable f c R) (x : X) :
+    (∮ z in C(c, R), f z) x = ∮ z in C(c, R), f z x :=
+  (rp_circleIntegral_clm (ContinuousLinearMap.apply ℂ X x) hf).symm
 
 end Aux
 
@@ -261,7 +250,6 @@ private theorem rp_int_mul_int {r₁ r₂ : ℝ} (h1 : 0 < r₁) (h12 : r₁ < r
 
 
 omit [CompleteSpace X] in
-/-- `(algebraMap ℂ (X →L[ℂ] X) μ - T) x` equals `μ • x - T x`. -/
 private theorem rp_alg_apply (μ : ℂ) (x : X) :
     (algebraMap ℂ (X →L[ℂ] X) μ - T) x = μ • x - T x := by
   simp [Algebra.algebraMap_eq_smul_one]
@@ -308,8 +296,6 @@ private theorem rp_key (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum
   rw [mul_smul_comm, hsplit, add_mul, rp_sub_mul_res hzσ, smul_mul_assoc, one_mul, smul_add,
     smul_smul, inv_mul_cancel₀ (hne z hz), one_smul]
 
-/-- If `0 < r` and `sphere c r` is disjoint from `_root_.spectrum ℂ T`, then `rieszProj T c r *
-rieszProj T c r` equals `rieszProj T c r`. -/
 theorem rieszProj_mul_self (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T)) :
     rieszProj T c r * rieszProj T c r = rieszProj T c r := by
   obtain ⟨ε, hε, -, hA⟩ := rp_exists_annulus hr hS
@@ -343,13 +329,17 @@ theorem commute_rieszProj_of_commute {B : X →L[ℂ] X} (hB : Commute B T) (hr 
   rw [rp_mul_circleIntegral B hint, rp_circleIntegral_mul B hint]
   congr 1; funext z; exact (hres z).eq
 
-/-- If `0 < r` and `sphere c r` is disjoint from `_root_.spectrum ℂ T`, then `T` commutes with
-`rieszProj T c r`. -/
 theorem commute_rieszProj (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T)) :
     Commute T (rieszProj T c r) :=
   commute_rieszProj_of_commute (Commute.refl T) hr hS
 
-/-- If `0 < r` and `_root_.spectrum ℂ T ⊆ ball c r`, then `rieszProj T c r` equals one. -/
+theorem rieszProj_eq_zero (hr : 0 < r) (h : Disjoint (closedBall c r) (_root_.spectrum ℂ T)) :
+    rieszProj T c r = 0 := by
+  unfold rieszProj
+  rw [Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable hr.le Set.countable_empty
+    (rp_continuousOn h) fun z hz =>
+      rp_differentiableAt (h.notMem_of_mem_left (ball_subset_closedBall hz.1)), smul_zero]
+
 theorem rieszProj_eq_one (hr : 0 < r) (h : _root_.spectrum ℂ T ⊆ ball c r) :
     rieszProj T c r = 1 := by
   set B : X →L[ℂ] X := algebraMap ℂ (X →L[ℂ] X) c - T
@@ -488,5 +478,265 @@ theorem existsUnique_range (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spec
     have hx' : A (P z) = P y₀ := by rw [rp_alg_apply]; exact hx
     show P z = Q (P y₀)
     rw [← hx', e2, e3]
+
+/-- On `ker P`, `μ − T` is invertible for `μ` inside the open disc. -/
+theorem existsUnique_ker (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T))
+    {μ : ℂ} (hμ : μ ∈ ball c r) {y : X}
+    (hy : y ∈ LinearMap.ker (rieszProj T c r : X →ₗ[ℂ] X)) :
+    ∃! x : X, x ∈ LinearMap.ker (rieszProj T c r : X →ₗ[ℂ] X) ∧ μ • x - T x = y := by
+  set P := rieszProj T c r
+  set A := algebraMap ℂ (X →L[ℂ] X) μ - T
+  set S := ∮ z in C(c, r), (μ - z)⁻¹ • _root_.resolvent T z
+  set Q := -((2 * Real.pi * Complex.I : ℂ)⁻¹ • S)
+  have hμs : μ ∉ sphere c r := fun h => (mem_ball.mp hμ).ne (mem_sphere.mp h)
+  have hne : ∀ z ∈ sphere c r, μ - z ≠ 0 := fun z hz h => hμs (sub_eq_zero.mp h ▸ hz)
+  have hinv : (∮ z in C(c, r), (μ - z)⁻¹) = -(2 * Real.pi * Complex.I) := by
+    have hf : (fun z : ℂ => (μ - z)⁻¹) = fun z => (-1 : ℂ) * (z - μ)⁻¹ := by
+      funext z; rw [← neg_sub, inv_neg]; ring
+    rw [hf, circleIntegral.integral_const_mul, circleIntegral.integral_sub_inv_of_mem_ball hμ]
+    ring
+  have hAQ : A * Q = 1 - P := by
+    simp only [Q, A, P, rieszProj]
+    rw [mul_neg, mul_smul_comm, rp_key hr hS hμs, hinv, smul_add, smul_smul, mul_neg,
+      inv_mul_cancel₀ rp_two_pi_I_ne_zero, neg_smul, one_smul]
+    abel
+  have hintS : CircleIntegrable (fun z => (μ - z)⁻¹ • _root_.resolvent T z) c r :=
+    ((continuousOn_const.sub continuousOn_id).inv₀ hne |>.smul
+      (rp_continuousOn hS)).circleIntegrable hr.le
+  have hTS : Commute T S := by
+    show T * S = S * T
+    rw [rp_mul_circleIntegral T hintS, rp_circleIntegral_mul T hintS]
+    congr 1; funext z
+    rw [mul_smul_comm, smul_mul_assoc, (rp_commute_T_res z).eq]
+  have hcomm : Commute A Q :=
+    (show Commute (algebraMap ℂ (X →L[ℂ] X) μ) Q from Algebra.commutes μ Q).sub_left
+      ((hTS.smul_right _).neg_right)
+  have hQA : Q * A = 1 - P := by rw [← hcomm.eq, hAQ]
+  have hPQ : Commute P Q := by
+    have hint : CircleIntegrable (fun z => _root_.resolvent T z) c r :=
+      (rp_continuousOn hS).circleIntegrable hr.le
+    exact ((rp_commute_int hint hintS fun z w =>
+      (rp_commute_res_res z w).smul_right _).smul_left _ |>.smul_right _).neg_right
+  have e1 : ∀ v, A (Q v) = v - P v := fun v => by
+    simpa using congrArg (fun F : X →L[ℂ] X => F v) hAQ
+  have e2 : ∀ v, Q (A v) = v - P v := fun v => by
+    simpa using congrArg (fun F : X →L[ℂ] X => F v) hQA
+  have e4 : ∀ v, P (Q v) = Q (P v) := fun v => congrArg (fun F : X →L[ℂ] X => F v) hPQ.eq
+  have hPy : P y = 0 := hy
+  refine ⟨Q y, ⟨?_, ?_⟩, ?_⟩
+  · show P (Q y) = 0
+    rw [e4, hPy, map_zero]
+  · rw [← rp_alg_apply, e1, hPy, sub_zero]
+  · rintro x ⟨hx0, hx⟩
+    have hPx : P x = 0 := hx0
+    have hx' : A x = y := by rw [rp_alg_apply]; exact hx
+    rw [← hx', e2, hPx, sub_zero]
+
+theorem rieszProj_ne_zero (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T))
+    (h : (_root_.spectrum ℂ T ∩ ball c r).Nonempty) : rieszProj T c r ≠ 0 := by
+  intro hP
+  obtain ⟨μ, hμσ, hμ⟩ := h
+  have hker : ∀ y : X, y ∈ LinearMap.ker (rieszProj T c r : X →ₗ[ℂ] X) := fun y => by
+    simp [hP]
+  have hbij : Function.Bijective (algebraMap ℂ (X →L[ℂ] X) μ - T) := by
+    refine ⟨fun x₁ x₂ hx => ?_, fun y => ?_⟩
+    · obtain ⟨x, -, hxu⟩ := existsUnique_ker hr hS hμ (hker ((algebraMap ℂ (X →L[ℂ] X) μ - T) x₁))
+      have e1 := hxu x₁ ⟨hker x₁, (rp_alg_apply μ x₁).symm⟩
+      have e2 := hxu x₂ ⟨hker x₂, by rw [← rp_alg_apply, hx]⟩
+      rw [e1, e2]
+    · obtain ⟨x, ⟨-, hx⟩, -⟩ := existsUnique_ker hr hS hμ (hker y)
+      exact ⟨x, by rw [rp_alg_apply, hx]⟩
+  exact (spectrum.mem_iff.mp hμσ) (ContinuousLinearMap.isUnit_iff_bijective.mpr hbij)
+
+/-- For a compact operator and an isolated `μ ≠ 0` (the only spectrum in `closedBall μ r`), the
+Riesz projection onto `μ` has range the generalized eigenspace `ker (T − μ)ᵐ`, which is
+finite-dimensional. -/
+theorem range_rieszProj_eq_ker_pow (hT : IsCompactOperator T) {μ : ℂ} (hμ : μ ≠ 0)
+    (hr : 0 < r) (hrμ : r < ‖μ‖) (hiso : _root_.spectrum ℂ T ∩ closedBall μ r ⊆ {μ}) :
+    ∃ m : ℕ, LinearMap.range (rieszProj T μ r : X →ₗ[ℂ] X) =
+        LinearMap.ker (RieszSchauder.powSub T μ m) ∧
+      FiniteDimensional ℂ (LinearMap.range (rieszProj T μ r : X →ₗ[ℂ] X)) := by
+  -- `μ ≠ 0` is implied by `0 < r < ‖μ‖`
+  have _ := hμ
+  set P := rieszProj T μ r with hPdef
+  -- spheres and annuli around `μ` inside `closedBall μ r` avoid the spectrum
+  have hsph : ∀ r', 0 < r' → r' ≤ r → Disjoint (sphere μ r') (_root_.spectrum ℂ T) := by
+    intro r' h0 h1
+    rw [Set.disjoint_left]
+    intro z hz hzσ
+    have hz' := hiso ⟨hzσ, sphere_subset_closedBall.trans (closedBall_subset_closedBall h1) hz⟩
+    rw [Set.mem_singleton_iff] at hz'
+    rw [hz', mem_sphere, dist_self] at hz
+    linarith
+  have hS := hsph r hr le_rfl
+  have hsame : ∀ r', 0 < r' → r' ≤ r → rieszProj T μ r' = P := by
+    intro r' h0 h1
+    have hA : Disjoint (closedBall μ r \ ball μ r') (_root_.spectrum ℂ T) := by
+      rw [Set.disjoint_left]
+      intro z hz hzσ
+      have hz' := hiso ⟨hzσ, hz.1⟩
+      rw [Set.mem_singleton_iff] at hz'
+      exact hz.2 (hz' ▸ mem_ball_self h0)
+    simp only [hPdef, rieszProj]
+    rw [rp_annulus h0 h1 hA]
+  have hidem : P * P = P := rieszProj_mul_self hr hS
+  have hTP : Commute T P := commute_rieszProj hr hS
+  set F := LinearMap.range (P : X →ₗ[ℂ] X) with hFdef
+  have hmemF : ∀ y, y ∈ F ↔ P y = y := by
+    intro y
+    constructor
+    · rintro ⟨z, rfl⟩
+      exact congrArg (fun G : X →L[ℂ] X => G z) hidem
+    · intro h; exact ⟨y, h⟩
+  -- (b) `ν − T` is injective on `F` for `ν ≠ μ`
+  have hinjν : ∀ ν : ℂ, ν ≠ μ → ∀ x ∈ F, ν • x - T x = 0 → x = 0 := by
+    intro ν hν x hx hx0
+    have key : ∀ r', 0 < r' → r' ≤ r → ν ∉ closedBall μ r' → x = 0 := by
+      intro r' h0 h1 hνr
+      have hx' : x ∈ LinearMap.range (rieszProj T μ r' : X →ₗ[ℂ] X) := by
+        rw [hsame r' h0 h1]; exact hx
+      obtain ⟨x₀, -, hu⟩ := existsUnique_range h0 (hsph r' h0 h1) hνr
+        (Submodule.zero_mem (LinearMap.range (rieszProj T μ r' : X →ₗ[ℂ] X)))
+      rw [hu x ⟨hx', hx0⟩, ← hu 0 ⟨Submodule.zero_mem _, by simp⟩]
+    by_cases hνr : ν ∈ closedBall μ r
+    · have hd : 0 < dist ν μ := dist_pos.mpr hν
+      have hdr : dist ν μ ≤ r := hνr
+      refine key (dist ν μ / 2) (by positivity) (by linarith) fun h => ?_
+      have : dist ν μ ≤ dist ν μ / 2 := h
+      linarith
+    · exact key r hr le_rfl hνr
+  -- `0 ∉ closedBall μ r`, so `T` is bijective on `F`
+  have h0r : (0 : ℂ) ∉ closedBall μ r := by
+    rw [mem_closedBall, dist_comm, dist_zero_right, not_le]; exact hrμ
+  -- (c) `F` is finite-dimensional
+  have hFcl : IsClosed (F : Set X) := by
+    have : (F : Set X) = {y | P y = y} := Set.ext hmemF
+    rw [this]; exact isClosed_eq P.continuous continuous_id
+  haveI : CompleteSpace F := hFcl.completeSpace_coe
+  have hTF : ∀ v ∈ F, T v ∈ F := by
+    intro v hv
+    rw [hmemF] at hv ⊢
+    have this : T (P v) = P (T v) := congrArg (fun G : X →L[ℂ] X => G v) hTP.eq
+    rw [← this, hv]
+  set G : F →L[ℂ] X := T.comp F.subtypeL
+  have hG : ∀ x, G x ∈ F := fun x => hTF x x.2
+  set TF : F →L[ℂ] F := G.codRestrict F hG
+  have hTFc : IsCompactOperator TF := (hT.comp_clm F.subtypeL).codRestrict hG hFcl
+  have hinj : Function.Injective TF := by
+    refine (injective_iff_map_eq_zero TF).mpr fun x hx => ?_
+    have hx' : T x = 0 := by simpa [TF, G] using congrArg Subtype.val hx
+    obtain ⟨x₀, -, hu⟩ := existsUnique_range hr hS h0r (Submodule.zero_mem F)
+    have e1 := hu x ⟨x.2, by rw [hx', zero_smul, sub_zero]⟩
+    have e2 := hu 0 ⟨Submodule.zero_mem F, by simp⟩
+    exact Subtype.ext (by rw [e1, ← e2]; rfl)
+  have hsurj : Function.Surjective TF := by
+    intro y
+    obtain ⟨x, ⟨hxF, hx⟩, -⟩ := existsUnique_range hr hS h0r (Submodule.neg_mem F y.2)
+    refine ⟨⟨x, hxF⟩, Subtype.ext ?_⟩
+    have : T x = y := by
+      rw [zero_smul, zero_sub, neg_inj] at hx; exact hx
+    simpa [TF, G] using this
+  have hinj' := LinearMap.ker_eq_bot.mpr hinj
+  have hsurj' := LinearMap.range_eq_top.mpr hsurj
+  set e := ContinuousLinearEquiv.ofBijective TF hinj' hsurj'
+  have hid : IsCompactOperator (id : F → F) := by
+    have h := hTFc.comp_clm (e.symm : F →L[ℂ] F)
+    have hc : (⇑TF ∘ ⇑(e.symm : F →L[ℂ] F)) = id := by
+      funext x
+      exact ContinuousLinearEquiv.ofBijective_apply_symm_apply TF hinj' hsurj' x
+    rwa [hc] at h
+  haveI := LocallyCompactSpace.of_isCompactOperator_id hid
+  haveI := ProperSpace.of_locallyCompactSpace ℂ (E := F)
+  have hfin : FiniteDimensional ℂ F :=
+    FiniteDimensional.of_isCompact_closedBall₀ ℂ zero_lt_one (isCompact_closedBall 0 1)
+  -- (d) `F ⊆ ker (T − μ)ᴺ`, `N = dim F`
+  set f : Module.End ℂ F := (T : X →ₗ[ℂ] X).restrict hTF
+  have hf_apply : ∀ x : F, ((f x : F) : X) = T x := fun x => rfl
+  have hpow : ∀ (k : ℕ) (x : F),
+      (((f - μ • 1) ^ k) x : X) = ((T - μ • 1) ^ k : X →L[ℂ] X) x := by
+    intro k
+    induction k with
+    | zero => intro x; simp
+    | succ k ih =>
+      intro x
+      rw [pow_succ, Module.End.mul_apply, ih]
+      show _ = ((T - μ • 1) ^ k : X →L[ℂ] X) ((T - μ • 1 : X →L[ℂ] X) x)
+      congr 1
+  have hbot : ∀ ν : ℂ, ν ≠ μ → f.maxGenEigenspace ν = ⊥ := by
+    intro ν hν
+    have hiter : ∀ (k : ℕ) (x : F), ((f - ν • 1) ^ k) x = 0 → x = 0 := by
+      intro k
+      induction k with
+      | zero => intro x hk; simpa using hk
+      | succ k ih =>
+        intro x hk
+        rw [pow_succ, Module.End.mul_apply] at hk
+        have h1 := ih _ hk
+        have h2 : ν • (x : X) - T x = 0 := by
+          have := congrArg Subtype.val h1
+          simp [hf_apply] at this
+          rw [← neg_sub, this, neg_zero]
+        exact Subtype.ext (hinjν ν hν x x.2 h2)
+    rw [eq_bot_iff]
+    intro x hx
+    rw [Module.End.mem_maxGenEigenspace] at hx
+    obtain ⟨k, hk⟩ := hx
+    rw [Submodule.mem_bot]
+    exact hiter k x hk
+  have htop : f.maxGenEigenspace μ = ⊤ := by
+    rw [eq_top_iff, ← Module.End.iSup_maxGenEigenspace_eq_top f]
+    refine iSup_le fun ν => ?_
+    by_cases hν : ν = μ
+    · rw [hν]
+    · rw [hbot ν hν]; exact bot_le
+  set N := Module.finrank ℂ F
+  have hFker : F ≤ LinearMap.ker (RieszSchauder.powSub T μ N) := by
+    intro x hx
+    have hmem : (⟨x, hx⟩ : F) ∈ f.genEigenspace μ N := by
+      rw [← Module.End.maxGenEigenspace_eq_genEigenspace_finrank, htop]; trivial
+    rw [Module.End.mem_genEigenspace_nat, LinearMap.mem_ker] at hmem
+    have := congrArg Subtype.val hmem
+    rw [hpow] at this
+    exact this
+  -- (e) `ker (T − μ)ᴺ ⊆ F`
+  have hPker : ∀ v : X, P v = 0 → μ • v - T v = 0 → v = 0 := by
+    intro v hv hv0
+    obtain ⟨x₀, -, hu⟩ := existsUnique_ker hr hS (mem_ball_self hr)
+      (Submodule.zero_mem (LinearMap.ker (P : X →ₗ[ℂ] X)))
+    rw [hu v ⟨hv, hv0⟩, ← hu 0 ⟨Submodule.zero_mem _, by simp⟩]
+  have hcommP : Commute (T - μ • (1 : X →L[ℂ] X)) P :=
+    hTP.sub_left ((Commute.one_left P).smul_left μ)
+  have hkerF : LinearMap.ker (RieszSchauder.powSub T μ N) ≤ F := by
+    intro x hx
+    rw [LinearMap.mem_ker] at hx
+    have hx' : ((T - μ • 1) ^ N : X →L[ℂ] X) x = 0 := hx
+    rw [hmemF]
+    have hPu : P (x - P x) = 0 := by
+      rw [map_sub]
+      have this : P (P x) = P x := congrArg (fun G : X →L[ℂ] X => G x) hidem
+      rw [this, sub_self]
+    have hpowu : ((T - μ • 1) ^ N : X →L[ℂ] X) (x - P x) = 0 := by
+      have hc : ((T - μ • 1) ^ N : X →L[ℂ] X) (P x) = P (((T - μ • 1) ^ N : X →L[ℂ] X) x) :=
+        congrArg (fun G : X →L[ℂ] X => G x) (hcommP.pow_left N).eq
+      rw [map_sub, hc, hx', map_zero, sub_zero]
+    -- induction on the power, inside `ker P`
+    have hind : ∀ (k : ℕ) (v : X), P v = 0 → ((T - μ • 1) ^ k : X →L[ℂ] X) v = 0 → v = 0 := by
+      intro k
+      induction k with
+      | zero => intro v _ h; simpa using h
+      | succ k ih =>
+        intro v hv h₀
+        have h : ((T - μ • 1) ^ k : X →L[ℂ] X) ((T - μ • 1 : X →L[ℂ] X) v) = 0 := by
+          rw [pow_succ] at h₀; exact h₀
+        have hPv : P ((T - μ • 1 : X →L[ℂ] X) v) = 0 := by
+          have hc : (T - μ • 1 : X →L[ℂ] X) (P v) = P ((T - μ • 1 : X →L[ℂ] X) v) :=
+            congrArg (fun G : X →L[ℂ] X => G v) hcommP.eq
+          rw [← hc, hv, map_zero]
+        have h1 := ih _ hPv h
+        refine hPker v hv ?_
+        have : T v - μ • v = 0 := by simpa using h1
+        rw [← neg_sub, this, neg_zero]
+    exact (sub_eq_zero.mp (hind N _ hPu hpowu)).symm
+  exact ⟨N, le_antisymm hFker hkerF, hfin⟩
 
 end Spectral

@@ -63,7 +63,6 @@ Hermitian symmetric, `𝓕u(−ξ) = conj 𝓕u(ξ)` for a.e. `ξ` (`isReal_iff_
 def IsReal (u : BesselPotentialSpace E ℂ s 2) : Prop :=
   u.toDistribution.IsReal
 
-/-- `u` is real if and only if `u.toDistribution.IsReal`. -/
 theorem isReal_iff_toDistribution {u : BesselPotentialSpace E ℂ s 2} :
     IsReal u ↔ u.toDistribution.IsReal :=
   Iff.rfl
@@ -88,6 +87,13 @@ theorem IsReal.of_fourierRep_ae_eq {u : BesselPotentialSpace E ℂ s 2} {f : E �
   filter_upwards [ae_comp_neg hu, hu, hf] with ξ h1 h2 h3
   exact h1.trans (h3.trans (congrArg conj h2.symm))
 
+/-- Reality depends only on the Fourier transform (for instance not on the Sobolev level). -/
+theorem isReal_iff_of_fourierRep_ae_eq {u : BesselPotentialSpace E ℂ s 2}
+    {v : BesselPotentialSpace E ℂ t 2}
+    (h : (fourierRep u : E → ℂ) =ᵐ[volume] fourierRep v) : IsReal u ↔ IsReal v :=
+  ⟨fun hu => IsReal.of_fourierRep_ae_eq h.symm (isReal_iff_fourierRep.1 hu),
+    fun hv => IsReal.of_fourierRep_ae_eq h (isReal_iff_fourierRep.1 hv)⟩
+
 /-- A multiplier with Hermitian symmetric symbol maps real elements to real elements. -/
 private theorem IsReal.of_smul {u : BesselPotentialSpace E ℂ s 2} {v : BesselPotentialSpace E ℂ t 2}
     {m : E → ℂ} (hm : ∀ ξ, m (-ξ) = conj (m ξ))
@@ -97,24 +103,27 @@ private theorem IsReal.of_smul {u : BesselPotentialSpace E ℂ s 2} {v : BesselP
   filter_upwards [isReal_iff_fourierRep.1 hu] with ξ h
   rw [smul_eq_mul, smul_eq_mul, h, hm, map_mul]
 
-/-- `(0 : BesselPotentialSpace E ℂ s 2)` is real. -/
 theorem isReal_zero : IsReal (0 : BesselPotentialSpace E ℂ s 2) := by
   rw [isReal_iff_toDistribution, toDistribution_zero]
   exact TemperedDistribution.isReal_zero
 
-/-- If `u` is real and `v` is real, then `u + v` is real. -/
 theorem IsReal.add {u v : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) (hv : IsReal v) :
     IsReal (u + v) := by
   rw [isReal_iff_toDistribution, toDistribution_add]
   exact TemperedDistribution.IsReal.add hu hv
 
-/-- If `u` is real, then `(c : ℂ) • u` is real. -/
 theorem IsReal.real_smul (c : ℝ) {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) :
     IsReal ((c : ℂ) • u) := by
   rw [isReal_iff_toDistribution, toDistribution_smul]
   exact TemperedDistribution.IsReal.real_smul c hu
 
-/-- If `∀ i ∈ S, IsReal (u i)`, then `(∑ i ∈ S, u i)` is real. -/
+theorem IsReal.neg {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) : IsReal (-u) := by
+  simpa using hu.real_smul (-1)
+
+theorem IsReal.sub {u v : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) (hv : IsReal v) :
+    IsReal (u - v) := by
+  simpa only [sub_eq_add_neg] using hu.add hv.neg
+
 theorem isReal_sum {ι : Type*} (S : Finset ι) {u : ι → BesselPotentialSpace E ℂ s 2}
     (hu : ∀ i ∈ S, IsReal (u i)) : IsReal (∑ i ∈ S, u i) := by
   classical
@@ -130,12 +139,10 @@ theorem isClosed_setOf_isReal :
     IsClosed {u : BesselPotentialSpace E ℂ s 2 | IsReal u} :=
   TemperedDistribution.isClosed_setOf_isReal.preimage continuous_toDistribution
 
-/-- If `t ≤ s`, then `inclusion ℂ h u` is real if and only if `u` is real. -/
 theorem isReal_inclusion_iff (h : t ≤ s) {u : BesselPotentialSpace E ℂ s 2} :
     IsReal (inclusion ℂ h u) ↔ IsReal u := by
   rw [isReal_iff_toDistribution, toDistribution_inclusion, isReal_iff_toDistribution]
 
-/-- If `t ≤ s` and `u` is real, then `inclusion ℂ h u` is real. -/
 theorem IsReal.inclusion (h : t ≤ s) {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) :
     IsReal (inclusion ℂ h u) :=
   (isReal_inclusion_iff h).2 hu
@@ -147,20 +154,17 @@ theorem IsReal.mult {m : E → ℂ} {C : ℝ} (hm : IsMultiplier m s t C)
     IsReal (mult ℂ m hm u) :=
   IsReal.of_smul hsym (fourierRep_mult m hm u) hu
 
-/-- If `u` is real, then `bessel ℂ r u` is real. -/
 theorem IsReal.bessel {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) :
     IsReal (bessel ℂ r u) := by
   rw [isReal_iff_toDistribution, toDistribution_bessel]
   exact TemperedDistribution.IsReal.besselPotential r hu
 
-/-- If `u` is real, then `lineDerivCLM ℂ v u` is real. -/
 theorem IsReal.lineDerivCLM (v : E) {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) :
     IsReal (lineDerivCLM ℂ v u) := by
   rw [isReal_iff_toDistribution, toDistribution_lineDerivCLM]
   exact TemperedDistribution.IsReal.lineDerivOp v hu
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- `projSymbol R (-ξ)` equals the complex conjugate of `projSymbol R ξ`. -/
 private theorem projSymbol_neg (R : ℝ) (ξ : E) :
     projSymbol R (-ξ) = conj (projSymbol R ξ) := by
   by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R
@@ -169,7 +173,10 @@ private theorem projSymbol_neg (R : ℝ) (ξ : E) :
   · have hξ' : -ξ ∉ Metric.closedBall (0 : E) R := by simpa using hξ
     simp [projSymbol, Set.indicator_of_notMem hξ, Set.indicator_of_notMem hξ']
 
-/-- If `s ≤ t` and `u` is real, then `projSmooth ℂ R h u` is real. -/
+theorem IsReal.proj (R : ℝ) {u : BesselPotentialSpace E ℂ s 2} (hu : IsReal u) :
+    IsReal (proj ℂ R u) :=
+  hu.mult _ (projSymbol_neg R)
+
 theorem IsReal.projSmooth (R : ℝ) (h : s ≤ t) {u : BesselPotentialSpace E ℂ s 2}
     (hu : IsReal u) : IsReal (projSmooth ℂ R h u) :=
   hu.mult _ (projSymbol_neg R)
@@ -199,8 +206,6 @@ private theorem convolution_neg_eq_conj {G₁ G₂ : E → ℂ} (h₁ : ∀ᵐ �
   rw [show -ξ - -η = -(ξ - η) by abel, e₁, e₂, hB]
 
 include hB in
-/-- Assume `0 ≤ s`, `(fourierRep u : E → ℂ)` is integrable, `(fourierRep v : E → ℂ)` is
-integrable, `u` is real, and `v` is real. Then `bilinMul B hs u v hu hv` is real. -/
 theorem IsReal.bilinMul (hs : 0 ≤ s) {u v : BesselPotentialSpace E ℂ s 2}
     (hu : Integrable (fourierRep u : E → ℂ)) (hv : Integrable (fourierRep v : E → ℂ))
     (hur : IsReal u) (hvr : IsReal v) : IsReal (bilinMul B hs u v hu hv) :=
@@ -217,6 +222,14 @@ theorem IsReal.bilinMulCLM (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
   IsReal.bilinMul hB (nonneg_of_finrank_lt hs) (integrable_fourierRep hs u)
     (integrable_fourierRep hs v) hur hvr
 
+include hB in
+theorem IsReal.bilinMulL2 {u : BesselPotentialSpace E ℂ t 2}
+    (hu : Integrable (fourierRep u : E → ℂ)) (hur : IsReal u)
+    {v : BesselPotentialSpace E ℂ 0 2} (hvr : IsReal v) : IsReal (bilinMulL2 B hu v) :=
+  IsReal.of_fourierRep_ae_eq (fourierRep_bilinMulL2 B hu v)
+    (ae_of_all _ (convolution_neg_eq_conj hB (isReal_iff_fourierRep.1 hur)
+      (isReal_iff_fourierRep.1 hvr)))
+
 end Scalar
 
 /-! ### Real-valued vector fields -/
@@ -229,41 +242,65 @@ variable {ι : Type*} [Fintype ι]
 def IsRealVector (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) : Prop :=
   ∀ i, IsReal (component i u)
 
-/-- `(0 : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)` is real. -/
 theorem isRealVector_zero : IsRealVector (0 : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :=
   fun i => by simpa using isReal_zero
 
-/-- If `u` is real and `v` is real, then `u + v` is real. -/
 theorem IsRealVector.add {u v : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) (hv : IsRealVector v) : IsRealVector (u + v) :=
   fun i => by simpa using (hu i).add (hv i)
 
-/-- If `u` is real, then `(c : ℂ) • u` is real. -/
 theorem IsRealVector.real_smul (c : ℝ) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) : IsRealVector ((c : ℂ) • u) :=
   fun i => by simpa using (hu i).real_smul c
 
-/-- If `t ≤ s`, then `inclusion _ h u` is real if and only if `u` is real. -/
+theorem IsRealVector.neg {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
+    (hu : IsRealVector u) : IsRealVector (-u) :=
+  fun i => by simpa using (hu i).neg
+
+theorem IsRealVector.sub {u v : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
+    (hu : IsRealVector u) (hv : IsRealVector v) : IsRealVector (u - v) :=
+  fun i => by simpa using (hu i).sub (hv i)
+
 theorem isRealVector_inclusion_iff (h : t ≤ s)
     {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2} :
     IsRealVector (inclusion _ h u) ↔ IsRealVector u := by
   simp only [IsRealVector, component_inclusion, isReal_inclusion_iff]
 
-/-- If `t ≤ s` and `u` is real, then `inclusion _ h u` is real. -/
 theorem IsRealVector.inclusion (h : t ≤ s) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) : IsRealVector (inclusion _ h u) :=
   (isRealVector_inclusion_iff h).2 hu
 
-/-- If `u` is real, then `bessel _ r u` is real. -/
+theorem IsRealVector.mult {m : E → ℂ} {C : ℝ} (hm : IsMultiplier m s t C)
+    (hsym : ∀ ξ, m (-ξ) = conj (m ξ)) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
+    (hu : IsRealVector u) : IsRealVector (mult _ m hm u) :=
+  fun i => by rw [component_mult]; exact (hu i).mult hm hsym
+
 theorem IsRealVector.bessel {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
     (hu : IsRealVector u) : IsRealVector (bessel _ r u) :=
   fun i => by rw [component_bessel]; exact (hu i).bessel
 
-/-- If `s ≤ t` and `u` is real, then `projSmooth _ R h u` is real. -/
+theorem IsRealVector.lineDerivCLM (v : E) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
+    (hu : IsRealVector u) : IsRealVector (lineDerivCLM _ v u) :=
+  fun i => by rw [component_lineDerivCLM]; exact (hu i).lineDerivCLM v
+
+theorem IsRealVector.proj (R : ℝ) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
+    (hu : IsRealVector u) : IsRealVector (proj _ R u) :=
+  fun i => by rw [component_proj]; exact (hu i).proj R
+
 theorem IsRealVector.projSmooth (R : ℝ) (h : s ≤ t)
     {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2} (hu : IsRealVector u) :
     IsRealVector (projSmooth _ R h u) :=
   fun i => by rw [component_projSmooth]; exact (hu i).projSmooth R h
+
+theorem IsRealVector.map [DecidableEq ι]
+    {A : BesselPotentialSpace E ℂ s 2 →L[ℂ] BesselPotentialSpace E ℂ t 2}
+    (hA : ∀ f, IsReal f → IsReal (A f)) {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2}
+    (hu : IsRealVector u) : IsRealVector (map A u) :=
+  fun i => by rw [component_map]; exact hA _ (hu i)
+
+theorem isRealVector_ofComponents_iff [DecidableEq ι] {f : ι → BesselPotentialSpace E ℂ s 2} :
+    IsRealVector (ofComponents f) ↔ ∀ i, IsReal (f i) := by
+  simp only [IsRealVector, component_ofComponents]
 
 variable (E s ι) in
 /-- The closed real subspace of real vector fields in `H^s(E; ℂ^ι)`, a real Hilbert space for
@@ -274,12 +311,10 @@ def realSubmodule : Submodule ℝ (BesselPotentialSpace E (EuclideanSpace ℂ ι
   zero_mem' := isRealVector_zero
   smul_mem' c _ hu := hu.real_smul c
 
-/-- `u` belongs to `realSubmodule E s ι` if and only if `u` is real. -/
 theorem mem_realSubmodule {u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2} :
     u ∈ realSubmodule E s ι ↔ IsRealVector u :=
   Iff.rfl
 
-/-- `(realSubmodule E s ι : Set (BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2))` is closed. -/
 theorem isClosed_realSubmodule :
     IsClosed (realSubmodule E s ι : Set (BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)) := by
   have e : (realSubmodule E s ι : Set (BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)) =
@@ -290,11 +325,9 @@ theorem isClosed_realSubmodule :
   rw [e]
   exact isClosed_iInter fun i => isClosed_setOf_isReal.preimage (component i).continuous
 
-/-- `realSubmodule E s ι` is complete. -/
 instance instCompleteSpaceRealSubmodule : CompleteSpace (realSubmodule E s ι) :=
   isClosed_realSubmodule.isComplete.completeSpace_coe
 
-/-- `realSubmodule E s ι` is separable. -/
 instance instSeparableSpaceRealSubmodule :
     TopologicalSpace.SeparableSpace (realSubmodule E s ι) :=
   inferInstance
@@ -305,15 +338,12 @@ def realInclusion (h : t ≤ s) : realSubmodule E s ι →L[ℝ] realSubmodule E
     (realSubmodule E s ι).subtypeL).codRestrict (realSubmodule E t ι)
     fun u => IsRealVector.inclusion h u.2
 
-/-- If `t ≤ s`, then `(realInclusion h u : BesselPotentialSpace E (EuclideanSpace ℂ ι) t 2)`
-equals `inclusion _ h (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2)`. -/
 @[simp]
 theorem coe_realInclusion (h : t ≤ s) (u : realSubmodule E s ι) :
     (realInclusion h u : BesselPotentialSpace E (EuclideanSpace ℂ ι) t 2) =
       inclusion _ h (u : BesselPotentialSpace E (EuclideanSpace ℂ ι) s 2) :=
   rfl
 
-/-- If `t ≤ s`, then `realInclusion (E := E) (ι := ι) h` is injective. -/
 theorem realInclusion_injective (h : t ≤ s) :
     Function.Injective (realInclusion (E := E) (ι := ι) h) :=
   fun _ _ huv => Subtype.ext (inclusion_injective h (congrArg Subtype.val huv))
