@@ -63,6 +63,9 @@ theorem mem_czSet_iff {x : EuclideanSpace ℝ (Fin n)} :
 theorem set_subset_czSet {Q : DyadicCube n} (hQ : Q ∈ czCubes f l) : Q.set ⊆ czSet f l :=
   Set.subset_biUnion_of_mem (u := fun Q : DyadicCube n => Q.set) hQ
 
+theorem measurableSet_czSet : MeasurableSet (czSet f l) :=
+  MeasurableSet.biUnion countable_czCubes fun Q _ => Q.measurableSet_set
+
 /-- Two distinct Calderón–Zygmund cubes are disjoint (ordered case). -/
 theorem disjoint_of_mem_czCubes_of_le {Q Q' : DyadicCube n} (hQ : Q ∈ czCubes f l)
     (hQ' : Q' ∈ czCubes f l) (hne : Q ≠ Q') (hj : Q.j ≤ Q'.j) : Disjoint Q.set Q'.set := by
@@ -79,6 +82,10 @@ theorem czCubes_pairwiseDisjoint : (czCubes f l).PairwiseDisjoint DyadicCube.set
   rcases le_total Q.j Q'.j with hj | hj
   · exact disjoint_of_mem_czCubes_of_le hQ hQ' hne hj
   · exact (disjoint_of_mem_czCubes_of_le hQ' hQ (Ne.symm hne) hj).symm
+
+theorem pairwise_disjoint_czCubes_subtype :
+    Pairwise fun Q Q' : czCubes f l => Disjoint (Q : DyadicCube n).set (Q' : DyadicCube n).set :=
+  fun Q Q' hne => czCubes_pairwiseDisjoint Q.2 Q'.2 fun h => hne (Subtype.ext h)
 
 /-- **Upper bound on the averages**: `∫_Q ‖f‖ ≤ 2^n l |Q|` for a Calderón–Zygmund cube (via the
 parent cube). -/
