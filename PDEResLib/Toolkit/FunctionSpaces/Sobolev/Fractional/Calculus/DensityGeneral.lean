@@ -70,7 +70,10 @@ theorem measurable_eLpNorm_comp_add_sub {u : E → G}
     simp only [Function.comp_apply] at h₁
     rw [h₁, h₂]
   simp only [hR]
-  simp_rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp']
+  have hmh : ∀ h : E, AEStronglyMeasurable (fun x => u₀ (x + h) - u₀ x) μ := fun h =>
+    ((hu.stronglyMeasurable_mk.comp_measurable (measurable_add_const h)).sub
+      hu.stronglyMeasurable_mk).aestronglyMeasurable
+  simp_rw [fun h => eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (hmh h)]
   refine Measurable.pow_const ?_ _
   have hm : Measurable fun z : E × E => ‖u₀ (z.2 + z.1) - u₀ z.2‖ₑ ^ p.toReal :=
     ((hu.stronglyMeasurable_mk.comp_measurable (measurable_snd.add measurable_fst)).sub

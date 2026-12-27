@@ -280,9 +280,10 @@ theorem enorm_setAverage_le_eLpNorm {U B : Set E} (hBU : B ⊆ U) (hB0 : μ B �
   have h := enorm_const_sub_setAverage_rpow_le hB0 hBt hgB hp hp' (0 : G)
   simp only [zero_sub, enorm_neg] at h
   have h2 : ∫⁻ z in B, ‖g z‖ₑ ^ p.toReal ∂μ ≤ eLpNorm g p (μ.restrict U) ^ p.toReal := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (by fun_prop), ← ENNReal.rpow_mul,
-      one_div_mul_cancel hq.ne', ENNReal.rpow_one]
-    exact lintegral_mono_set hBU
+    refine le_trans (le_of_eq ?_) (ENNReal.rpow_le_rpow
+      (eLpNorm_mono_measure g (Measure.restrict_mono hBU le_rfl)) hq.le)
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hgB.aestronglyMeasurable,
+      ← ENNReal.rpow_mul, one_div_mul_cancel hq.ne', ENNReal.rpow_one]
   calc ‖⨍ z in B, g z ∂μ‖ₑ = (‖⨍ z in B, g z ∂μ‖ₑ ^ p.toReal) ^ p.toReal⁻¹ :=
         (ENNReal.rpow_rpow_inv hq.ne' _).symm
     _ ≤ ((μ B)⁻¹ * eLpNorm g p (μ.restrict U) ^ p.toReal) ^ p.toReal⁻¹ :=

@@ -701,7 +701,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     exact this.symm
   have hterm0 : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q * ν {x | τ * 2 ^ 0 < |g x|} ≤
       2 ^ Q * (ENNReal.ofReal τ ^ (Q - P) * X ^ P) := by
-    have hcheb := mul_meas_ge_le_pow_eLpNorm' ν hp0' ENNReal.coe_ne_top (ENNReal.ofReal τ)
+    have hcheb := mul_meas_ge_le_pow_eLpNorm' ν hp0' ENNReal.coe_ne_top (f := g) (ENNReal.ofReal τ)
     rw [ENNReal.coe_toReal, ← hPdef] at hcheb
     have hsub : {x | τ * 2 ^ 0 < |g x|} ⊆ {x | ENNReal.ofReal τ ≤ ‖g x‖ₑ} := fun x hx => by
       simp only [mem_setOf_eq, pow_zero, mul_one] at hx ⊢

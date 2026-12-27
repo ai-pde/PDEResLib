@@ -49,7 +49,11 @@ supremum over `Ω`. -/
 theorem enorm_le_eLpNorm_top_of_continuousOn {g : E → F}
     (hgc : ContinuousOn g Ω) {x : E} (hx : x ∈ Ω) :
     ‖g x‖ₑ ≤ eLpNorm g ⊤ (μ.restrict Ω) := by
-  rw [eLpNorm_exponent_top (by fun_prop)]
+  by_cases hgm : AEStronglyMeasurable g (μ.restrict Ω)
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hgm]
+    exact le_top
+  rw [eLpNorm_exponent_top hgm]
   by_contra h
   rw [not_le] at h
   set U := (Ω : Set E) ∩ g ⁻¹' {z | eLpNormEssSup g (μ.restrict Ω) < ‖z‖ₑ}

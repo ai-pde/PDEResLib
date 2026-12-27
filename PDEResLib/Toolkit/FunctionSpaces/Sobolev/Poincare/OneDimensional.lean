@@ -54,10 +54,11 @@ theorem eLpNorm_le_measure_mul_eLpNorm_deriv {g : ℝ → F} (hg : ContDiff ℝ 
     exact (setLIntegral_eq_of_support_subset fun t ht =>
       hU (support_deriv_subset (f := g) (enorm_ne_zero.1 ht))).symm
   have hgU : eLpNorm g p volume = eLpNorm g p (volume.restrict U) :=
-    (eLpNorm_restrict_eq_of_support_subset (by fun_prop) ((subset_tsupport g).trans hU)).symm
+    (eLpNorm_restrict_eq_of_support_subset hg.continuous.aestronglyMeasurable ((subset_tsupport g).trans hU)).symm
   have h1 : eLpNorm g p volume ≤ M * volume U ^ p.toReal⁻¹ := by
     rw [hgU]
-    refine (eLpNorm_le_of_ae_enorm_bound (by fun_prop) (Filter.Eventually.of_forall hpt)).trans_eq ?_
+    refine (eLpNorm_le_of_ae_enorm_bound hg.continuous.aestronglyMeasurable
+      (Filter.Eventually.of_forall hpt)).trans_eq ?_
     rw [Measure.restrict_apply_univ, smul_eq_mul]
   -- Hölder's inequality on `U`
   have h2 : M ≤ eLpNorm (deriv g) p volume * volume U ^ (1 - p.toReal⁻¹) := by

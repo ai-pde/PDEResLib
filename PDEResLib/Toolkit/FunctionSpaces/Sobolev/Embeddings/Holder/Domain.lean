@@ -288,7 +288,7 @@ theorem HasLipschitzBoundary.exists_fracDiffENorm_top_le_enorm [Nontrivial E]
   refine ⟨C, ENNReal.coe_lt_top, fun u => ?_⟩
   obtain ⟨g, hg, hH, -⟩ := hC u
   rw [← fracDiffENorm_congr_ae hg]
-  refine (fracDiffENorm_top_le_of_holderWith hH).trans_eq ?_
+  refine (fracDiffENorm_top_le_of_holderWith hH hα0).trans_eq ?_
   rw [ENNReal.coe_mul]
   rfl
 
@@ -505,7 +505,7 @@ theorem MemWsp.exists_holderWith_ae_eq_of_hasLipschitzBoundary [Nontrivial E]
     hp hα0 hα1 hαt
   have hgH : fracDiffENorm μ Ω ⊤ α g ≤ C :=
     fracDiffENorm_top_le_of_holderOnWith Ω.isOpen.measurableSet.nullMeasurableSet
-      (hH.mono subset_closure)
+      (hH.mono subset_closure) hα0
   obtain ⟨G, hG, hGg⟩ := exists_holderWith_ae_eq_of_fracDiffENorm_top_le hα0 hα1.le hgH
   exact ⟨G, C, hGg.trans hg, hG⟩
 

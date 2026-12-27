@@ -204,7 +204,7 @@ theorem integrable_norm_pow_mul_exp_neg {E : Type*} [NormedAddCommGroup E] [Norm
     set n := Module.finrank ℝ E - 1
     have hn : (-1 : ℝ) < ((n + k : ℕ) : ℝ) := by
       linarith [Nat.cast_nonneg (α := ℝ) (n + k)]
-    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) hn le_rfl ha
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) hn one_pos ha
     refine h.congr_fun (fun y _ => ?_) measurableSet_Ioi
     simp only [Real.rpow_natCast, Real.rpow_one, smul_eq_mul, pow_add, neg_mul]
     ring
@@ -221,9 +221,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem lintegral_enorm_fourierInv_sq_of_integrable {H : E → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖𝓕⁻ H x‖ₑ ^ 2 = ∫⁻ ξ, ‖H ξ‖ₑ ^ 2 := by
   have h := ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hH
-  rw [_root_.Library.ConvolutionL2.eLpNorm_two_eq_of_aestronglyMeasurable
+  rw [ConvolutionL2.eLpNorm_two_eq
       (FourierL2.continuous_fourierInv_of_integrable hH).aestronglyMeasurable,
-    _root_.Library.ConvolutionL2.eLpNorm_two_eq_of_aestronglyMeasurable hH.aestronglyMeasurable] at h
+    ConvolutionL2.eLpNorm_two_eq hH.aestronglyMeasurable] at h
   have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a => by
     rw [← ENNReal.rpow_mul]; norm_num
   have := congrArg (fun a : ℝ≥0∞ => a ^ (2 : ℝ)) h

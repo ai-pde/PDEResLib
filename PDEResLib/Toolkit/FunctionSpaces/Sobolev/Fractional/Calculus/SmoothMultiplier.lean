@@ -120,7 +120,10 @@ theorem fracDiffENorm_bilin_le_of_lipschitzOnWith (Φ : G₁ →L[ℝ] G₂ →L
           fun z : E × E => ‖g z.2‖ * ‖k (z.1 - z.2)‖)) z‖ₑ := hpt.mono fun z hz => by
     rw [← ofReal_norm, Real.enorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
-  refine (eLpNorm_mono_eNorm_ae (by fun_prop) hm).trans ?_
+  have hφm : AEStronglyMeasurable φ (μ.restrict Ω) :=
+    hφL.continuousOn.aestronglyMeasurable_of_ae_mem hΩV
+  refine (eLpNorm_mono_eNorm_ae
+    ((Φ.aestronglyMeasurable_comp₂ hφm hg).fracDiffQuot p s) hm).trans ?_
   rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg Φ), ofReal_norm]
   gcongr
   refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)

@@ -46,4 +46,16 @@ theorem MemLp.linearIsometryEquiv_comp {𝕜 : Type*} [NontriviallyNormedField �
   hf.congr_norm (e.continuous.comp_aestronglyMeasurable hf.aestronglyMeasurable)
     (Eventually.of_forall fun x => (e.norm_map (f x)).symm)
 
+/-- A function continuous on a set which contains almost every point is a.e. strongly
+measurable; the set need not be measurable. -/
+theorem _root_.ContinuousOn.aestronglyMeasurable_of_ae_mem {X Y : Type*} [TopologicalSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X] [TopologicalSpace Y]
+    [TopologicalSpace.PseudoMetrizableSpace Y] [SecondCountableTopologyEither X Y]
+    {ν : Measure X} {f : X → Y} {V : Set X} (hf : ContinuousOn f V) (hV : ∀ᵐ x ∂ν, x ∈ V) :
+    AEStronglyMeasurable f ν := by
+  obtain ⟨W, hVW, hWm, hW⟩ := exists_measurable_superset_of_null (show ν Vᶜ = 0 from hV)
+  have h := (hf.mono (Set.compl_subset_comm.1 hVW)).aestronglyMeasurable (μ := ν) hWm.compl
+  rwa [Measure.restrict_eq_self_of_ae_mem (show ∀ᵐ x ∂ν, x ∈ Wᶜ from by
+    simpa [ae_iff] using hW)] at h
+
 end PDEResLib

@@ -518,7 +518,8 @@ private theorem eLpNorm_weakFDeriv_le_of_testFunction {p : ℝ≥0∞} (hp2 : 2 
   have h0 := eLpNorm_le_eLpNorm_sub_add hp1 hφm hW.memLp.aestronglyMeasurable
   have h2 := eLpNorm_le_eLpNorm_sub_add hp1 hD2φ
     (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-  rw [eLpNorm_congr_norm_ae
+  rw [eLpNorm_congr_norm_ae (f := fun x => weakFDeriv μ Ω u x - fderiv ℝ φ x)
+    (g := fun x => fderiv ℝ φ x - weakFDeriv μ Ω u x)
     ((hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable.sub hDφ)
     (hDφ.sub (hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable)
     (ae_of_all _ fun x => norm_sub_rev (weakFDeriv μ Ω u x)

@@ -631,7 +631,7 @@ theorem measurable_scaledFold : Measurable (scaledFold ℓ v a) := by
     rfl
   rw [this]
   exact Measurable.ite (show MeasurableSet {x : E | x ∈ {x : E | 0 < ℓ x}} from
-    measurableSet_lt measurable_const ℓ.measurable) measurable_id
+    measurableSet_lt (measurable_const (a := (0 : ℝ))) ℓ.measurable) measurable_id
     (flatScale ℓ v a).continuous.measurable
 
 /-- **The scaled fold dominates `μ|U` by `(1 + a⁻¹) μ|U₊`** for `a > 0` and `Rₐ U ⊆ U`. -/

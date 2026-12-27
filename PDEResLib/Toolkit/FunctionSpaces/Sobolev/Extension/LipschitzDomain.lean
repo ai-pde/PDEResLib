@@ -283,7 +283,7 @@ theorem coe_boxOpens (e : E ≃L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
 theorem isBounded_boxOpens (e : E ≃L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
     IsBounded (boxOpens e a b : Set E) := by
   rw [coe_boxOpens, ← e.image_symm_eq_preimage]
-  exact (e.symm : _ →L[ℝ] _).lipschitzWith.isBounded_image (isBounded_openBox a b)
+  exact (e.symm : (ι → ℝ) →L[ℝ] E).lipschitzWith.isBounded_image (isBounded_openBox a b)
 
 end Coordinates
 

@@ -90,7 +90,7 @@ private theorem norm_two_pi_I_mul (t : ℤ) :
 private theorem norm_sym_le (α : Fin n → ℕ) (m : Fin n → ℤ) :
     ‖sym α m‖ ≤ (2 * Real.pi * bracket m) ^ (∑ i, α i) := by
   rw [sym, norm_prod, ← Finset.prod_pow_eq_pow_sum]
-  refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun i _ => ?_
+  refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ => ?_
   rw [norm_pow, norm_two_pi_I_mul]
   exact pow_le_pow_left₀ (by positivity)
     (mul_le_mul_of_nonneg_left (abs_le_bracket m i) (by positivity)) _

@@ -284,6 +284,7 @@ local notation "n" => (Module.finrank ℝ E : ℝ)
 `x, y ∈ Ω`, then `[g]_{W^{σ,p}(Ω)} ≤ R^{ε-σ} [g]_{W^{ε,p}(Ω)}` for `σ ≤ ε`, every `g` and every
 exponent `p`, including the a.e. Hölder seminorms (`p = ∞`). `Ω` need not be measurable. -/
 theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace E]
+    [SecondCountableTopology E]
     (hσε : σ ≤ ε) {R : ℝ} (hR : ∀ x ∈ Ω, ∀ y ∈ Ω, ‖x - y‖ ≤ R) (g : E → G) :
     fracDiffENorm μ Ω p σ g ≤ ENNReal.ofReal (R ^ (ε - σ)) * fracDiffENorm μ Ω p ε g := by
   have h1 : ∀ᵐ x ∂μ.restrict Ω, x ∈ closure Ω :=
@@ -297,7 +298,34 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae h1,
       Measure.quasiMeasurePreserving_snd.ae h1] with z h₁ h₂
     exact hc ⟨h₁, h₂⟩
-  refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (by fun_prop) (c := (R ^ (ε - σ)).toNNReal)
+  -- if `R ≤ 0`, both difference quotients vanish a.e.
+  rcases le_or_gt R 0 with hR0 | hR0
+  · have h0 : fracDiffQuot p σ g =ᵐ[(μ.restrict Ω).prod (μ.restrict Ω)] 0 :=
+      hae.mono fun z hz => by
+        have : z.1 = z.2 := sub_eq_zero.1 (norm_le_zero_iff.1 (hz.trans hR0))
+        rw [show z = (z.1, z.1) from Prod.ext rfl this.symm, fracDiffQuot_diag, Pi.zero_apply]
+    rw [fracDiffENorm, eLpNorm_congr_ae h0, eLpNorm_zero]
+    exact zero_le
+  -- if the quotient of order `ε` is not measurable, the right side is `∞`
+  by_cases hgε : AEStronglyMeasurable (fracDiffQuot p ε g) ((μ.restrict Ω).prod (μ.restrict Ω))
+  swap
+  · rw [fracDiffENorm, fracDiffENorm, eLpNorm_of_not_aestronglyMeasurable hgε,
+      ENNReal.mul_top (ENNReal.ofReal_pos.2 (Real.rpow_pos_of_pos hR0 _)).ne']
+    exact le_top
+  have hgσ : AEStronglyMeasurable (fracDiffQuot p σ g) ((μ.restrict Ω).prod (μ.restrict Ω)) := by
+    have e : fracDiffQuot p σ g =
+        fun z => (‖z.1 - z.2‖ ^ (ε - σ) : ℝ) • fracDiffQuot p ε g z := by
+      funext z
+      rcases eq_or_ne z.1 z.2 with h | h
+      · rw [fracDiffQuot_apply, fracDiffQuot_apply, h, sub_self (g z.2), smul_zero, smul_zero,
+          smul_zero]
+      · rw [fracDiffQuot_apply, fracDiffQuot_apply, smul_smul,
+          ← Real.rpow_add (norm_pos_iff.2 (sub_ne_zero.2 h))]
+        congr 2
+        ring
+    rw [e]
+    exact ((measurable_fst.sub measurable_snd).norm.pow_const _).aestronglyMeasurable.fun_smul hgε
+  refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul hgσ (c := (R ^ (ε - σ)).toNNReal)
     (hae.mono fun z hz => ?_) p).trans_eq (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
   rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, Real.coe_toNNReal',
     norm_fracDiffQuot, norm_fracDiffQuot]
@@ -468,8 +496,10 @@ theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0
   have hr0 : (q⁻¹ - p⁻¹)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 htt
   have hrt : (q⁻¹ - p⁻¹)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 ht0
   have hr : ((q⁻¹ - p⁻¹)⁻¹).toReal = t⁻¹ := by rw [ENNReal.toReal_inv, ht]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt
-    ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable, hr]
+  have hm : AEStronglyMeasurable (fun z : E × E => ‖z.1 - z.2‖ ^ (-(n * t - (ε - σ))))
+      ((μ.restrict Ω).prod (μ.restrict Ω)) :=
+    ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt hm, hr]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ne_of_lt ?_)
   have ha : (n * t - (ε - σ)) * t⁻¹ < n := by
     rw [sub_mul, mul_assoc, mul_inv_cancel₀ htpos.ne', mul_one]

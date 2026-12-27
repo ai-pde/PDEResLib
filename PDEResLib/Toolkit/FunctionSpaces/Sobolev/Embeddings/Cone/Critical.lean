@@ -139,7 +139,8 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   -- the potential term
   set G : E → ℝ≥0∞ := (U : Set E).indicator fun z => ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
-    (aemeasurable_indicator_iff hUm).2 (hgW.memLp_weakFDeriv le_rfl).1.enorm
+    (aemeasurable_indicator_iff hUm).2 
+      (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.enorm
   have hpot := hgW.ae_enorm_sub_coneAverage_le_rieszPotential hp1 hpt hn2 hr hh hA hAU hcone
   have hrest : eLpNorm (g - T) q (μ.restrict A) ≤ K₂ * b := by
     calc eLpNorm (g - T) q (μ.restrict A)
@@ -151,12 +152,14 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
       _ ≤ eLpNorm (fun x => Λ * rieszPotential μ 1 G x) q μ :=
           eLpNorm_mono_measure _ Measure.restrict_le_self
       _ = Λ * eLpNorm (rieszPotential μ 1 G) q μ :=
-          eLpNorm_const_mul_ennreal ENNReal.ofReal_ne_top (by fun_prop) hq0 ENNReal.coe_ne_top
+          eLpNorm_const_mul_ennreal ENNReal.ofReal_ne_top
+            (measurable_rieszPotential_of_aemeasurable hG).aemeasurable hq0 ENNReal.coe_ne_top
       _ ≤ Λ * (rieszPotentialConst μ 1 p * eLpNorm G p μ) := by
           gcongr
           exact eLpNorm_rieszPotential_le one_pos (by exact_mod_cast hn2) hp hpq hG
       _ = K₂ * b := by
-          rw [eLpNorm_indicator_eq_eLpNorm_restrict hUm, eLpNorm_enorm _ (by fun_prop), mul_assoc]
+          rw [eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet,
+            eLpNorm_enorm _ (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable, mul_assoc]
   -- conclusion
   have hgT : g = T + (g - T) := by abel
   calc eLpNorm g q (μ.restrict A) = eLpNorm (T + (g - T)) q (μ.restrict A) := by rw [← hgT]

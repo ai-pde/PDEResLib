@@ -456,7 +456,7 @@ theorem extension_ae_eq (hΩ : MeasurableSet Ω) {f g : E → G} (h : f =ᵐ[μ.
     A.extension G f =ᵐ[μ] A.extension G g := by
   have hpiece : ∀ o, ∀ᵐ x ∂μ, x ∈ A.foldDomain o → f (A.foldMap o x) = g (A.foldMap o x) :=
     fun o => (ae_restrict_iff' (A.isOpen_foldDomain o).measurableSet).1
-      ((A.quasiMeasurePreserving_foldMap μ hΩ o).ae_eq_comp h)
+      ((A.quasiMeasurePreserving_foldMap μ hΩ o).ae h)
   filter_upwards [ae_all_iff.2 hpiece] with x hx
   rw [extension_apply, extension_apply]
   refine Finset.sum_congr rfl fun o _ => ?_

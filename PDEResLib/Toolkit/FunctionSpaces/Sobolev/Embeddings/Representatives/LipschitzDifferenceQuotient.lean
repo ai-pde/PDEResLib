@@ -57,7 +57,10 @@ theorem memWkp_top_of_frequently_eLpNorm_sub_le {f : E → ℝ} (hf : MemLp f �
     (by simpa using hf) (C := C) fun v => by simpa only [hset, Measure.restrict_univ] using hC v
   refine ⟨hW, ae_norm_le_of_forall_ae_norm_apply_le fun v => ?_⟩
   have h₁ := hb v
-  rw [Opens.coe_top, Measure.restrict_univ, eLpNorm_exponent_top (by fun_prop)] at h₁
+  have hDm : AEStronglyMeasurable (weakFDeriv μ ⊤ f) μ := by
+    simpa only [restrict_top_eq] using (hW.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  rw [Opens.coe_top, Measure.restrict_univ, 
+    eLpNorm_exponent_top (hDm.apply_continuousLinearMap v)] at h₁
   filter_upwards [ae_le_eLpNormEssSup (μ := μ) (f := fun x => weakFDeriv μ ⊤ f x v)] with x hx
   have h₂ := hx.trans h₁
   rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal] at h₂

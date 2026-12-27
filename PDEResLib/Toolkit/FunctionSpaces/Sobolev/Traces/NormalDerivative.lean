@@ -138,7 +138,8 @@ theorem MemWkpZero.weakFDeriv_memWkpZero {f : E → F} (h : MemWkpZero μ Ω p (
   filter_upwards [MemWkp.weakIteratedFDeriv_weakFDeriv_ae_eq hf hj] with x hx
   have hd : ⇑(TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) = fderiv ℝ (φ n) :=
     TestFunction.fderivCLM_apply_of_le _ le_top
-  rw [hd, hx, iteratedFDeriv_succ_eq_comp_right, Function.comp_apply]
+  rw [Pi.sub_apply, Pi.sub_apply, hd, hx, iteratedFDeriv_succ_eq_comp_right,
+    Function.comp_apply]
   have h := (continuousMultilinearCurryRightEquiv' ℝ j E F).symm.norm_map
     (iteratedFDeriv ℝ j (fderiv ℝ (φ n)) x -
       continuousMultilinearCurryRightEquiv' ℝ j E F (weakIteratedFDeriv μ Ω (j + 1) f x))

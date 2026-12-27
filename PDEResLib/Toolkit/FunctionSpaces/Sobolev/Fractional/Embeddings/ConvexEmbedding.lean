@@ -123,7 +123,9 @@ theorem fracDiffENorm_rpow_le_of_translation_restrict {Ω : Set E} (hΩ : Measur
     fracDiffENorm μ Ω p s g ^ p.toReal ≤ ∫⁻ h, φ h ^ p.toReal / ‖h‖ₑ ^ (n + s * p.toReal) ∂μ := by
   rw [fracDiffENorm_rpow_eq_lintegral_translation_restrict hΩ hp0 hp hg]
   refine lintegral_mono fun h => ?_
-  rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp (by fun_prop)]
+  rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp
+    ((AEStronglyMeasurable.comp_add_right_restrict hΩ hg fun x hx => hx.2).sub
+      (hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)))]
   gcongr
   exact hφ h
 
@@ -180,7 +182,8 @@ theorem fracDiffENorm_le_of_translation_restrict {Ω : Set E} (hΩ : MeasurableS
     have h₁ := (fracDiffENorm_rpow_le_of_translation_restrict (s := s) hΩ hp0 hp hg
       hab).trans_eq
       (show _ = eLpNorm (fracLipKernel p s a b) p μ ^ p.toReal by
-        rw [eLpNorm_rpow_toReal_eq_lintegral hp0 hp (by fun_prop)]
+        rw [eLpNorm_rpow_toReal_eq_lintegral hp0 hp
+          (measurable_fracLipKernel _ _ _ _).aestronglyMeasurable]
         simp only [enorm_fracLipKernel_rpow hp0 hp ha hb])
     rw [ENNReal.rpow_le_rpow_iff hq0, eLpNorm_fracLipKernel μ hp0 hp hs0 hs1 ha hb] at h₁
     exact h₁
@@ -294,7 +297,8 @@ theorem exists_fracDiffENorm_le_of_shift_cover (hΩ : μ Ω ≠ ⊤) {ι : Type*
   set N := eLpNorm f p (μ.restrict Ω)
   set D := eLpNorm (weakFDeriv μ Ω f) p (μ.restrict Ω)
   have hmain := hK f hf.aestronglyMeasurable (D ^ p.toReal) fun A _ h hA => by
-    rw [one_mul, eLpNorm_rpow_toReal_eq_lintegral hp0 hp (by fun_prop)]
+    rw [one_mul, eLpNorm_rpow_toReal_eq_lintegral hp0 hp
+      (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable]
     exact hf.lintegral_sub_comp_add_rpow_le hp1 hp hA
   have hpow : ∀ x : ℝ≥0∞, (x ^ p.toReal) ^ r = x := fun x => by
     rw [← ENNReal.rpow_mul, mul_inv_cancel₀ hq0.ne', ENNReal.rpow_one]

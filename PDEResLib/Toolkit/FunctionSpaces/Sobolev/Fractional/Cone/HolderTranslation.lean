@@ -263,7 +263,7 @@ theorem exists_enorm_setAverage_finiteCone_sub_le_of_hasBallTranslationEstimate 
             ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
             ENNReal.ofReal_mul (by positivity)]
           ring
-  refine (le_rpow_one_div_mul_of_rpow_le hq (by rwa [mul_assoc] at hbound)).trans_eq ?_
+  refine (le_rpow_one_div_mul_of_rpow_le hq hbound).trans_eq ?_
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
     ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), ← Real.rpow_mul hρ.le]
   congr 3
@@ -301,7 +301,7 @@ theorem exists_ae_edist_setAverage_finiteCone_le_of_hasBallTranslationEstimate (
   set f := T.indicator g with hf_def
   have hf : LocallyIntegrable f μ := by
     refine MemLp.locallyIntegrable ?_ hp
-    rw [memLp_indicator_iff_restrict hT', Measure.restrict_toMeasurable_of_sFinite]
+    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet, Measure.restrict_toMeasurable_of_sFinite]
     exact hg
   set Λ : ℝ≥0∞ := ENNReal.ofReal ((2 * (1 + θ) / θ) ^ finrank ℝ E)
   filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_enorm_sub_div

@@ -100,8 +100,8 @@ private theorem norm_le_norm_toLp_of_eq_zero {k : ℕ} (hk : k = 0) (w : WkpSpac
   refine (WkpSpace.norm_le_sum_eLpNorm w).trans_eq ?_
   rw [Fin.sum_univ_one, Fin.val_zero, pow_zero, Real.sqrt_one, one_mul, Lp.norm_def]
   congr 1
-  refine eLpNorm_congr_norm_ae (by fun_prop) (Eventually.of_forall fun x => ?_)
-  rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map]
+  rw [weakIteratedFDeriv_zero]
+  exact eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm _
 
 /-- For `0 < s < 1`: `‖u‖_{W^{s,p}(Ω)} ≤ ‖u‖_{Lᵖ(Ω)} + [u]_{W^{s,p}(Ω)}`. -/
 theorem WspSpace.enorm_le_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) (u : WspSpace μ Ω p s F) :
@@ -412,7 +412,9 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_le_fracSobolevConjugate
   set S := fracSobolevConst μ s p
   refine ⟨C + S * C, fun f hf => ?_⟩
   have hTf : MemLp (T f) p μ :=
-    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 ((hC f hf.1).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hf.2)))
+    (memLp_iff_eLpNorm_of_ne_zero (ENNReal.coe_ne_zero.2 (zero_lt_one.trans_le hp).ne')).2
+      ((hC f hf.aestronglyMeasurable).1.trans_lt
+        (ENNReal.mul_lt_top ENNReal.coe_lt_top hf.eLpNorm_lt_top))
   have heq : eLpNorm f q (μ.restrict Ω) = eLpNorm (T f) q (μ.restrict Ω) :=
     eLpNorm_congr_ae ((ae_restrict_iff' hΩ).2 (Eventually.of_forall fun x hx =>
       (hTΩ f x hx).symm))

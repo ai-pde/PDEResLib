@@ -162,7 +162,8 @@ let `a x` be, for every `x ∈ Ω`, the average of `g` over a ball `closedBall y
 `‖x - y‖ ≤ R ρ`. Then
 `‖g - a‖ᵖ_{Lᵖ(Ω)} ≤ (R + 1)^{n + σp} ρ^{σp} μ(B(0, 1))⁻¹ [g]ᵖ_{W^{σ,p}(Ω)}`, `n = dim E`. -/
 theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ : MeasurableSet Ω)
-    (hσ : 0 ≤ σ) {g a : E → F} (hg : MemLp g p (μ.restrict Ω)) {R ρ : ℝ} (hR : 0 ≤ R)
+    (hσ : 0 ≤ σ) {g a : E → F} (hg : MemLp g p (μ.restrict Ω))
+    (ham : AEStronglyMeasurable a (μ.restrict Ω)) {R ρ : ℝ} (hR : 0 ≤ R)
     (hρ : 0 < ρ) (ha : ∀ x ∈ Ω, ∃ y, closedBall y ρ ⊆ Ω ∧ ‖x - y‖ ≤ R * ρ ∧
       a x = ⨍ z in closedBall y ρ, g z ∂μ) :
     eLpNorm (g - a) p (μ.restrict Ω) ^ p.toReal ≤
@@ -209,7 +210,7 @@ theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ 
       _ ≤ R * ρ + ρ := (norm_add_le _ _).trans (add_le_add hxy (by rwa [norm_sub_rev]))
       _ = (R + 1) * ρ := by ring
   -- integration
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (by fun_prop), ← ENNReal.rpow_mul,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (hg.aestronglyMeasurable.sub ham), ← ENNReal.rpow_mul,
     one_div_mul_cancel hq.ne', ENNReal.rpow_one,
     fracDiffENorm_rpow_eq_lintegral hp0 hp' hg.aestronglyMeasurable,
     ← lintegral_const_mul' _ _ hKt]

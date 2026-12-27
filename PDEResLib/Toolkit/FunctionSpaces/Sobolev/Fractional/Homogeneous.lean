@@ -103,8 +103,13 @@ theorem MemWsp.add (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp 
   ⟨hf.1.add hg.1, fun hs => by
     rw [fracDiffENorm_congr_ae (hf.1.weakIteratedFDeriv_add hg.1 le_rfl), fracDiffENorm,
       fracDiffQuot_add]
-    exact (((memLp_fracDiffQuot hp0 (hf.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hf.2 hs)).add
-        (memLp_fracDiffQuot hp0 (hg.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hg.2 hs))).eLpNorm_lt_top)⟩
+    have hfm := (hf.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+    have hgm := (hg.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+    rcases eq_or_ne p 0 with rfl | hp0
+    · rw [eLpNorm_exponent_zero ((hfm.fracDiffQuot _ _).add (hgm.fracDiffQuot _ _))]
+      exact ENNReal.zero_lt_top
+    exact ((memLp_fracDiffQuot hp0 hfm (hf.2 hs)).add
+      (memLp_fracDiffQuot hp0 hgm (hg.2 hs))).eLpNorm_lt_top⟩
 
 /-- `W^{s,p}(Ω)` is closed under subtraction (every `p`). -/
 theorem MemWsp.sub (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp μ Ω p s (f - g) := by

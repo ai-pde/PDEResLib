@@ -425,7 +425,9 @@ theorem lintegral_enorm_fderiv_poissonExtension (hθ : MemLp θ 2 volume) :
       ENNReal.ofReal (2 * Real.pi) *
         homogeneousSobolevENorm (1 / 2) (hθ.ofReal.toLp (fun x => (θ x : ℂ)) : 𝓢'(E, ℂ)) ^ 2 := by
   rw [← lintegral_mul_enorm_fourier_sq_eq]
-  exact lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier hθ.ofReal.coeFn_toLp
+  have h := hθ.ofReal.coeFn_toLp
+  exact lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier
+    (Φ := hθ.ofReal.toLp (fun x => (θ x : ℂ))) h
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- The trace `x ↦ V(x, z)` of a continuous compactly supported `V` on `E ⊕ ℝ` is in every `Lᵖ`. -/
@@ -467,7 +469,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 theorem memLp_two_iff_lintegral_enorm_sq_lt_top {α G : Type*} [MeasurableSpace α]
     {μ : Measure α} [NormedAddCommGroup G] {f : α → G} (hf : AEStronglyMeasurable f μ) :
     MemLp f 2 μ ↔ ∫⁻ a, ‖f a‖ₑ ^ 2 ∂μ < ⊤ := by
-  rw [MemLp, and_iff_right hf, ← eLpNorm_two_sq (by fun_prop), ENNReal.pow_lt_top_iff,
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, ← eLpNorm_two_sq hf, ENNReal.pow_lt_top_iff,
     or_iff_left two_ne_zero]
 
 /-- The gradient of any function on `E ⊕ ℝ` is measurable (as

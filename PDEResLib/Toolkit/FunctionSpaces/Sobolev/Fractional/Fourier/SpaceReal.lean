@@ -158,7 +158,7 @@ theorem homogeneousWspENorm_linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : Me
   · rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, hL.hasWeakFTaylorSeriesUpTo⟩,
       homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
     refine (fracDiffENorm_congr_ae ((h.1.weakIteratedFDeriv_linearIsometry_comp
-      L le_rfl).mono fun x hx => by rw [hx])).trans
+      L le_rfl).mono fun x hx => by rw [hx]; rfl)).trans
       (fracDiffENorm_congr_norm
         ((FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
           ((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin ⌊s⌋₊ => E) F G

@@ -67,7 +67,8 @@ private theorem map_midpointHomeomorph (x : E) :
   have h : (midpointHomeomorph x : E → E) =
       (fun z => (1 / 2 : ℝ) • x + z) ∘ fun y => (1 / 2 : ℝ) • y := rfl
   rw [h, ← Measure.map_map (measurable_const_add _) (measurable_const_smul _),
-    Measure.map_addHaar_smul μ (by norm_num : (1 / 2 : ℝ) ≠ 0), Measure.map_smul,
+    Measure.map_addHaar_smul μ (by norm_num : (1 / 2 : ℝ) ≠ 0),
+    Measure.map_smul _ (measurable_const_add _).aemeasurable,
     map_add_left_eq_self]
   congr 1
   rw [abs_of_pos (by positivity), one_div, inv_pow, inv_inv, ENNReal.ofReal_pow (by norm_num),
@@ -353,7 +354,8 @@ theorem eLpNorm_sub_average_le (hΩ : MeasurableSet Ω) (hΩ0 : μ Ω ≠ 0) (h�
           rw [fracDiffENorm_rpow_eq_lintegral hp0 hp hu.aestronglyMeasurable]
   obtain ⟨x₀, hx₀⟩ := nonempty_of_measure_ne_zero hΩ0
   have hD0 : 0 ≤ D := (norm_nonneg _).trans ((sub_self x₀).symm ▸ hD x₀ hx₀ x₀ hx₀)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp
+    (hu.aestronglyMeasurable.sub aestronglyMeasurable_const)]
   calc (∫⁻ x in Ω, ‖u x - ⨍ y in Ω, u y ∂μ‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
       ≤ ((μ Ω)⁻¹ * (C * fracDiffENorm μ Ω p s u ^ p.toReal)) ^ (1 / p.toReal) :=
         ENNReal.rpow_le_rpow key (by positivity)

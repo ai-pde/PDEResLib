@@ -181,7 +181,13 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate_of_closedBall_s
             (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
         _ ≤ (Λ + 2) * (2 * ρ) := by nlinarith [ht₁.2, ht₂.2]
     have hest := hT S k (-((2 * ρ) • v)) (2 * ρ) hS (by positivity) hSU hSkU hroom hc hk
-    rw [eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
+    rw [eLpNorm_le_iff_lintegral_rpow_le ?_ hp0 hp]
+    swap
+    · have hgS : ∀ {T : Set E}, T ⊆ U → AEStronglyMeasurable g (μ.restrict T) := fun hTU =>
+        hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hTU le_rfl)
+      have hV : MeasurableSet ((· + (-k)) ⁻¹' S) := measurable_add_const _ hS
+      exact (AEStronglyMeasurable.comp_add_right_restrict hV
+        (hgS fun z hz => by simpa using hSkU _ hz) fun x hx => by simpa using hx).sub (hgS hSU)
     refine hest.trans_eq ?_
     rw [← mul_assoc, ENNReal.mul_rpow_of_nonneg _ _ hP.le, hK_def,
       ← ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_rpow_of_nonneg (by positivity)
@@ -324,7 +330,7 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
             ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
             ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity)]
           ring
-  refine (le_rpow_one_div_mul_of_rpow_le hq (by rwa [mul_assoc] at hbound)).trans_eq ?_
+  refine (le_rpow_one_div_mul_of_rpow_le hq hbound).trans_eq ?_
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
     ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity), ← Real.rpow_mul hρ.le]
   congr 3
@@ -364,7 +370,7 @@ theorem exists_ae_edist_setAverage_ball_le_of_hasBallTranslationEstimate (hp : 1
   set f := T.indicator g with hf_def
   have hf : LocallyIntegrable f μ := by
     refine MemLp.locallyIntegrable ?_ hp
-    rw [memLp_indicator_iff_restrict hT', Measure.restrict_toMeasurable_of_sFinite]
+    rw [memLp_indicator_iff_restrict hT'.nullMeasurableSet, Measure.restrict_toMeasurable_of_sFinite]
     exact hg
   set R : ℝ≥0∞ := ENNReal.ofReal ((1 + Λ) ^ finrank ℝ E)
   filter_upwards [(IsUnifLocDoublingMeasure.vitaliFamily μ 1).ae_tendsto_lintegral_enorm_sub_div

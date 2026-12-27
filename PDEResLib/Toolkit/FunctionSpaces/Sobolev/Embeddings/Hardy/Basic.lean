@@ -374,7 +374,7 @@ theorem MemWkp.eLpNorm_div_norm_le (hn : 3 ≤ finrank ℝ E) {u : E → ℝ} (h
     hae.mono fun x hx => hx.div_const _
   have hfatou := Lp.eLpNorm_lim_le_liminf_eLpNorm (p := 2) (fun i =>
     ((hψc (ns i)).continuous.measurable.div continuous_norm.measurable).aestronglyMeasurable)
-    _ hlim
+    _ hm hlim
   -- the bound along the subsequence
   have hbound : ∀ i, eLpNorm (fun x => ψ (ns i) x / ‖x‖) 2 μ ≤
       c * (eLpNorm (fun x => fderiv ℝ (ψ (ns i)) x - Du x) 2 μ + eLpNorm Du 2 μ) := by

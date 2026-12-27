@@ -89,9 +89,11 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
   set X := eLpNorm g 1 (μ.restrict U)
   set G : E → ℝ≥0∞ := (U : Set E).indicator fun z => ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
-    (aemeasurable_indicator_iff hUm).2 (hgW.memLp_weakFDeriv le_rfl).1.enorm
+    (aemeasurable_indicator_iff hUm).2 
+      (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.enorm
   have hGint : ∫⁻ z, G z ∂μ = eLpNorm (weakFDeriv μ U g) 1 (μ.restrict U) := by
-    rw [lintegral_indicator hUm, eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
+    rw [lintegral_indicator hUm, 
+      eLpNorm_one_eq_lintegral_enorm (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable]
   have hpot := hgW.ae_enorm_sub_coneAverage_le_rieszPotential le_rfl ENNReal.one_ne_top hn hr hh
     hA hAU hcone
   -- the level set lies in a level set of the potential, up to a null set
@@ -271,9 +273,9 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
     · rw [indicator_of_notMem hx, indicator_of_notMem hx]
       exact le_of_eq (enorm_zero (E := E →L[ℝ] ℝ))
   have hsum : ∑' k, eLpNorm (weakFDeriv μ U (v k)) 1 νU ≤ Y := by
-    have hDvm := fun k => ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable
-    simp_rw [fun k => eLpNorm_one_eq_lintegral_enorm (hDvm k)]
-    rw [show Y = _ from
+    have hDvm : ∀ k, AEStronglyMeasurable (weakFDeriv μ U (v k)) νU := fun k =>
+      ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable
+    rw [tsum_congr fun k => eLpNorm_one_eq_lintegral_enorm (hDvm k), show Y = _ from
       eLpNorm_one_eq_lintegral_enorm (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
       ← lintegral_tsum fun k => (hDvm k).enorm]
     refine lintegral_mono_ae ?_

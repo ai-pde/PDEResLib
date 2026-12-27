@@ -341,7 +341,7 @@ open FrobeniusMultilinear
 
 /-- For noninteger `s`, the difference quotient of order `σ = Int.fract s` of `D^k u` is in
 `Lᵖ(Ω × Ω)`. -/
-theorem memLp_fracDiffQuot_derivLp (u : WspSpace μ Ω p s F) (hs : Int.fract s ≠ 0) :
+theorem memLp_fracDiffQuot_derivLp [Fact (1 ≤ p)] (u : WspSpace μ Ω p s F) (hs : Int.fract s ≠ 0) :
     MemLp (fracDiffQuot p (Int.fract s) (u.toWkpSpace.derivLp ⌊s⌋₊ le_rfl)) p
       ((μ.restrict Ω).prod (μ.restrict Ω)) := by
   refine memLp_fracDiffQuot (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' (Lp.aestronglyMeasurable _) ?_

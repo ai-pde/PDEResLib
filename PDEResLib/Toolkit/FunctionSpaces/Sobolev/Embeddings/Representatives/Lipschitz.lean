@@ -107,7 +107,7 @@ theorem MemWkp.exists_lipschitzWith_ae_eq_top {f : E → F} (hf : MemWkp μ ⊤ 
   have hbound : ∀ᵐ x ∂μ, ‖weakFDeriv μ ⊤ f x‖ ≤
       ((eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) ⊤ μ).toNNReal : ℝ) := by
     filter_upwards [ae_le_eLpNormEssSup (f := weakFDeriv μ ⊤ f) (μ := μ)] with x hx
-    rw [← eLpNorm_exponent_top (by fun_prop), eLpNorm_weakFDeriv] at hx
+    rw [← eLpNorm_exponent_top hD.aestronglyMeasurable, eLpNorm_weakFDeriv] at hx
     have hfin : eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) ⊤ μ ≠ ⊤ := by
       rw [← eLpNorm_weakFDeriv]; exact hD.eLpNorm_ne_top
     rw [ENNReal.coe_toNNReal_eq_toReal]
@@ -118,7 +118,7 @@ theorem MemWkp.exists_lipschitzWith_ae_eq_top {f : E → F} (hf : MemWkp μ ⊤ 
   have hae : ∀ᵐ y ∂μ, y ∈ {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} := by
     filter_upwards [hgf, ae_le_eLpNormEssSup (f := f) (μ := μ)] with y hy hy'
     show ‖g y‖ₑ ≤ _
-    rw [hy, eLpNorm_exponent_top (by fun_prop)]; exact hy'
+    rw [hy, eLpNorm_exponent_top hf.memLp_top.aestronglyMeasurable]; exact hy'
   have hcl : IsClosed {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} :=
     isClosed_le (continuous_enorm.comp hg.continuous) continuous_const
   have := (show Dense {y | ‖g y‖ₑ ≤ eLpNorm f ⊤ μ} from

@@ -60,7 +60,7 @@ private theorem memLp_of_memWkp_one (hΩ : HasConeCondition (Ω : Set E))
       ((ENNReal.le_iff_toReal_inv_le hb1 hc1).1 hbc)
   obtain ⟨C, hC, hle⟩ := hΩ.exists_eLpNorm_le μ F hc1 hc hcb' (by simpa only [one_div] using hcb)
   exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hb1).ne').2 ((hle g hg).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
-    ⟨hg.memLp.2, (hg.memLp_weakFDeriv le_rfl).2⟩))))
+    ⟨hg.memLp.eLpNorm_lt_top, (hg.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩))))
 
 /-- **Mixed-exponent cone embedding**: let `Ω` be bounded and open with the cone condition,
 `n = dim E ≥ 1`, `1 ≤ p < ∞`, `g ∈ W^{1,p}(Ω; F)` with weak differential `Dg ∈ Lᵃ(Ω)`, `p ≤ a`.
@@ -151,7 +151,7 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     obtain ⟨C, hC, hle⟩ := hΩ.exists_eLpNorm_le_fracDiffENorm μ (E [×⌊t⌋₊]→L[ℝ] F)
       Ω.isOpen.measurableSet hp1 hp hpq'.le (by simpa only [one_div] using hcond)
     exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hq1).ne').2 ((hle _ hD).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
-      ⟨hD.2, h.2 hτ⟩))))
+      ⟨hD.eLpNorm_lt_top, h.2 hτ⟩))))
   | succ i ih =>
     rcases le_or_gt q p with hqp | hpq'
     · exact memLp_of_toReal_inv_le (h.1.memLp_weakIteratedFDeriv hj) hp1 hq1 hΩf
@@ -188,9 +188,8 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
     have hg : MemWkp μ Ω p 1 (weakIteratedFDeriv μ Ω j f) :=
       h.1.weakIteratedFDeriv_memWkp (by omega)
     have hDg : MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f)) a (μ.restrict Ω) :=
-      (hDa.congr_norm ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E)
-        F).continuous.comp_aestronglyMeasurable hDa.aestronglyMeasurable) (Filter.Eventually.of_forall fun x =>
-        (LinearIsometryEquiv.norm_map _ _).symm)).ae_eq
+      (PDEResLib.MemLp.linearIsometryEquiv_comp
+        (continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E) F) hDa).ae_eq
         (h.1.hasWeakFDeriv_weakIteratedFDeriv (by omega)).weakFDeriv_ae_eq.symm
     refine hΩ.memLp_of_memLp_weakFDeriv hb hn hp1 hp hg hpa hDg hq1 ?_
     rw [hax]
