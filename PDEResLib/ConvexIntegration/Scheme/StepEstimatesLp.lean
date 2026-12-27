@@ -36,11 +36,8 @@ noncomputable def w1pNorm (p : ℝ≥0∞) (v : (ι → ℝ) → ι → ℝ) : �
 
 /-- The velocity norm uses Mathlib's seminorm on continuously differentiable fields. -/
 theorem w1pNorm_eq_of_contDiff (p : ℝ≥0∞) {v : (ι → ℝ) → ι → ℝ} (hv : ContDiff ℝ 1 v) :
-    w1pNorm p v = (eLpNorm v p (vol ι)).toReal + ∑ i, (eLpNorm (pd i v) p (vol ι)).toReal := by
-  unfold w1pNorm
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => congrArg ENNReal.toReal
-    (eLpNormWithoutMeasurability_eq (continuous_pd hv le_rfl i).aestronglyMeasurable)
+    w1pNorm p v = (eLpNorm v p (vol ι)).toReal + ∑ i, (eLpNorm (pd i v) p (vol ι)).toReal :=
+  rfl
 
 /-- `w1pNorm p v` is nonnegative. -/
 theorem w1pNorm_nonneg (p : ℝ≥0∞) (v : (ι → ℝ) → ι → ℝ) : 0 ≤ w1pNorm p v :=

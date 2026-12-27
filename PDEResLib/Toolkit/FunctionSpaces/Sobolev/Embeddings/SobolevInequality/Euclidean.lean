@@ -124,17 +124,7 @@ theorem MemWkp.sum_eLpNorm_weakPartialDeriv_le (hu : MemWkp μ Ω p 1 u) (r : �
       n * eLpNorm (weakIteratedFDeriv μ Ω 1 u) r (μ.restrict Ω) := by
   refine le_of_eq_of_le (Finset.sum_congr rfl fun i _ => eLpNorm_congr_ae
     (hu.weakPartialDeriv_single_ae_eq le_rfl i)) ?_
-  have hm := (hu.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
-  have hD (i : Fin n) : AEStronglyMeasurable
-      (fun x => weakIteratedFDeriv μ Ω 1 u x (fun _ => EuclideanSpace.single i 1)) (μ.restrict Ω) :=
-    (continuous_eval_const _).comp_aestronglyMeasurable hm
-  calc ∑ i, eLpNorm (fun x => weakIteratedFDeriv μ Ω 1 u x
-        (fun _ => EuclideanSpace.single i 1)) r (μ.restrict Ω)
-      = ∑ i, eLpNorm (fun x => weakIteratedFDeriv μ Ω 1 u x
-          (fun _ => EuclideanSpace.single i 1)) r (μ.restrict Ω) :=
-        Finset.sum_congr rfl fun i _ => (eLpNormWithoutMeasurability_eq (hD i)).symm
-    _ ≤ _ := by
-      exact sum_eLpNorm_apply_single_le _
+  exact sum_eLpNorm_apply_single_le (hu.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable _
 
 end Weak
 

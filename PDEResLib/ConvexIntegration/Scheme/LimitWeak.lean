@@ -50,9 +50,7 @@ theorem tendstoLocUnifLp_ρ : TendstoLocUnifLp (fun q => (D.sq q).ρ) D.ρ p := 
       (D.tendstoLocallyUniformlyOn_ρ.mono hsub)
   refine (tendsto_iSup_edist_of_tendstoUniformlyOn hU).congr fun q => ?_
   refine iSup_congr fun t => iSup_congr fun ht => ?_
-  have hm := (((D.sq q).ρ_smooth.memLp t p).sub (D.memLp_ρ t)).aestronglyMeasurable
-  exact (D.eLpNorm_ρ_sq_sub_ρ (hsub ht) q).symm.trans
-    (PDEResLib.eLpNormWithoutMeasurability_eq (p := p) hm).symm
+  exact (D.eLpNorm_ρ_sq_sub_ρ (hsub ht) q).symm
 
 /-- `u_q → u` in `L^{p'}`, locally uniformly in time on `(0,1)`. -/
 theorem tendstoLocUnifLp_u : TendstoLocUnifLp (fun q => (D.sq q).u) D.u p' := by
@@ -64,9 +62,7 @@ theorem tendstoLocUnifLp_u : TendstoLocUnifLp (fun q => (D.sq q).u) D.u p' := by
       (D.tendstoLocallyUniformlyOn_u.mono hsub)
   refine (tendsto_iSup_edist_of_tendstoUniformlyOn hU).congr fun q => ?_
   refine iSup_congr fun t => iSup_congr fun ht => ?_
-  have hm := (((D.sq q).u_smooth.memLp t p').sub (D.memLp_u t)).aestronglyMeasurable
-  exact (D.eLpNorm_u_sq_sub_u (hsub ht) q).symm.trans
-    (PDEResLib.eLpNormWithoutMeasurability_eq (p := p') hm).symm
+  exact (D.eLpNorm_u_sq_sub_u (hsub ht) q).symm
 
 /-- `R_q → 0` in `L¹`, locally uniformly in time on `(0,1)`. -/
 theorem tendstoLocUnifLp_R : TendstoLocUnifLp (fun q => (D.sq q).R) (fun _ _ => 0) 1 := by

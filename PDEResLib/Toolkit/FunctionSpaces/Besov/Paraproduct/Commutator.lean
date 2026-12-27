@@ -228,36 +228,18 @@ theorem eLpNorm_nearPart_le (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
 
 omit [Fact (1 ≤ r)] in
 /-- Hölder with an `L^∞` factor on the left. -/
-theorem eLpNorm_mul_le_top_mul {a h : V → ℂ} (hh : AEStronglyMeasurable h volume) :
+theorem eLpNorm_mul_le_top_mul {a h : V → ℂ} (ha : AEStronglyMeasurable a volume) :
     eLpNorm (fun x => a x * h x) r volume ≤
       eLpNorm a ⊤ volume * eLpNorm h r volume := by
-  rcases eq_or_ne r 0 with rfl | hr0
-  · simp [eLpNorm]
-  rw [eLpNorm_exponent_top (by fun_prop)]
-  rcases eq_or_ne r ∞ with rfl | hrt
-  · simp only [eLpNorm_exponent_top (by fun_prop), eLpNormEssSup_eq_essSup_eNorm, eNorm_mul]
-    exact ENNReal.essSup_mul_le (‖a ·‖ₑ) (‖h ·‖ₑ)
-  by_cases ha : eLpNormEssSup a volume = ∞
-  · by_cases hz : h =ᵐ[volume] 0
-    · have hprod : (fun x => a x * h x) =ᵐ[volume] 0 := hz.mono fun x hx => by
-        simp [hx]
-      rw [eLpNorm_congr_ae hprod, eLpNorm_zero]
-      exact bot_le
-    · have hh0 : eLpNorm h r volume ≠ 0 := by
-        rwa [ne_eq, eLpNorm_eq_zero_iff hr0]
-      simpa [ha, ENNReal.top_mul, hh0] using
-        (le_top : eLpNorm (fun x => a x * h x) r volume ≤ ∞)
-  exact eLpNormWithoutMeasurability_le_mul ha hr0 hrt <|
-    (eNorm_ae_le_eLpNormEssSup a volume).mono fun x hx => by
-      rw [eNorm_mul]
-      exact mul_le_mul_left hx _
+  simpa using eLpNorm_le_eLpNorm_top_mul_eLpNorm (g := h) r (· * ·) 1 continuous_mul ha
+    (Filter.Eventually.of_forall fun x => by simp)
 
 omit [Fact (1 ≤ r)] in
 /-- Hölder with an `L^∞` factor on the right. -/
-theorem eLpNorm_mul_le_mul_top {a h : V → ℂ} (ha : AEStronglyMeasurable a volume) :
+theorem eLpNorm_mul_le_mul_top {a h : V → ℂ} (hh : AEStronglyMeasurable h volume) :
     eLpNorm (fun x => a x * h x) r volume ≤
       eLpNorm a r volume * eLpNorm h ⊤ volume := by
-  simpa only [mul_comm] using (eLpNorm_mul_le_top_mul (a := h) (r := r) ha)
+  simpa only [mul_comm] using (eLpNorm_mul_le_top_mul (a := h) (r := r) hh)
 
 omit [Fact (1 ≤ r)] in
 theorem memLp_mul_top {a h : V → ℂ} (ha : MemLp a ⊤ volume) (hh : MemLp h r volume) :

@@ -172,11 +172,8 @@ theorem HasLipschitzBoundary.exists_eLpNorm_boundaryMeasure_le (h : HasLipschitz
     exact ENNReal.toReal_mono hp' hp
   obtain ⟨C, hC⟩ := h.exists_lintegral_boundaryMeasure_le (F := F) hb μ hq1
   refine ⟨C ^ (1 / p.toReal), fun u hu => ?_⟩
-  have h := eLpNorm_le_of_lintegral_le hp hp' (hC u hu)
+  exact eLpNorm_le_of_lintegral_le hp hp' (hC u hu)
     (hu.continuous.enorm.measurable.pow_const _).aemeasurable
-  simpa only [
-    eLpNormWithoutMeasurability_eq
-      (hu.continuous_fderiv one_ne_zero).aestronglyMeasurable] using h
 
 end Inequality
 

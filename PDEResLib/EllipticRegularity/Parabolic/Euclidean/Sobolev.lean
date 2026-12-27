@@ -296,13 +296,6 @@ theorem exists_parabolic_lintegral_max_sub_sq_le_of_memWkp (d : ℕ+) :
     rfl
   have hN : N ≤ ENNReal.ofReal C * e ^ α * γ ^ β := by
     have h := hEmb (volume.restrict I) Bo w G hGm.aemeasurable hslice'
-    have hsliceM (s : ℝ) : AEStronglyMeasurable (fun x => w (s, x)) (volume.restrict B) :=
-      (hwm.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
-    have he' : (fun t : ℝ => eLpNorm (fun x => w (t, x)) 2
-        (volume.restrict (Bo : Set (EuclideanSpace ℝ (Fin d))))) =
-        fun t => eLpNorm (fun x => w (t, x)) 2 (volume.restrict B) :=
-      funext fun t => eLpNormWithoutMeasurability_eq (hsliceM t)
-    rw [he'] at h
     rw [hQμ, finrank_euclideanSpace_fin, ← ENNReal.ofReal_coe_nnreal] at h
     exact h
   -- (v) Young: `|Q|^α N² ≤ C² |B_1|^α (θr² e² + r² γ²)`

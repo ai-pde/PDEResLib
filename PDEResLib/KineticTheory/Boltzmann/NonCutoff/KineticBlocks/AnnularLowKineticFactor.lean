@@ -398,9 +398,9 @@ theorem exists_norm_rpow_mul_norm_fourierInv_cutoff_low_kineticPower_le
     rw [ENNReal.ofReal_add (by positivity) (norm_nonneg _),
       ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm, hM]
     have hUb : ‖U y‖ₑ ≤ eLpNorm U ∞ volume := hUy.trans
-      (PDEResLib.eLpNormWithoutMeasurability_top.symm.le.trans le_rfl)
+      eLpNormEssSup_le_eLpNorm_top
     have hVb : ‖V y‖ₑ ≤ eLpNorm V ∞ volume := hVy.trans
-      (PDEResLib.eLpNormWithoutMeasurability_top.symm.le.trans le_rfl)
+      eLpNormEssSup_le_eLpNorm_top
     refine (add_le_add (add_le_add (hUb.trans hU) (hVb.trans hV))
       (ENNReal.ofReal_le_ofReal (hs y))).trans_eq ?_
     rw [ENNReal.ofReal_mul hD]

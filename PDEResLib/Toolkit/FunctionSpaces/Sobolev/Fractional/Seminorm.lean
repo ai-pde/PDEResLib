@@ -389,12 +389,8 @@ theorem fracDiffENorm_sum_le {ι : Type*} (S : Finset ι) {g : ι → E → G} (
     funext z
     simp only [fracDiffQuot_apply, Finset.sum_apply]
     rw [← Finset.sum_sub_distrib, Finset.smul_sum]
-  have hm : AEStronglyMeasurable (∑ i ∈ S, fracDiffQuot p s (g i))
-      ((μ.restrict Ω).prod (μ.restrict Ω)) :=
-    Finset.aestronglyMeasurable_sum _ fun i hi => (hg i hi).fracDiffQuot p s
   simp only [fracDiffENorm, e]
-  exact (eLpNorm_sum_le hp).trans_eq (Finset.sum_congr rfl fun i hi =>
-    (eLpNormWithoutMeasurability_eq ((hg i hi).fracDiffQuot p s)).symm)
+  exact eLpNorm_sum_le hp
 
 /-- **Triangle inequality for sums of increments** (`1 ≤ p`): if
 `‖f x - f y‖ ≤ C Σ_{i ∈ t} ‖gᵢ x - gᵢ y‖` for all `x, y` and the `gᵢ` are a.e. strongly measurable

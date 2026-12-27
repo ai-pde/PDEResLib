@@ -34,12 +34,7 @@ private theorem exists_schwartz_weakFDeriv_approximation {g : E → ℝ}
     ((φ n).contDiff.continuous_iteratedFDeriv (by simp)).aestronglyMeasurable
   have hBm : AEStronglyMeasurable B μ :=
     (hg.memLp_weakIteratedFDeriv_top le_rfl).aestronglyMeasurable
-  have hraw : Tendsto (fun n => eLpNorm (fun x => A n x - B x) 2 μ)
-      atTop (𝓝 0) := by
-    have he (n : ℕ) : eLpNorm (fun x => A n x - B x) 2 μ =
-        eLpNorm (A n - B) 2 μ :=
-      eLpNormWithoutMeasurability_eq ((hAm n).sub hBm)
-    simpa only [he] using h₁
+  have hraw : Tendsto (fun n => eLpNorm (fun x => A n x - B x) 2 μ) atTop (𝓝 0) := h₁
   have h := tendsto_eLpNorm_apply_sub (D := A) (D₀ := B) (fun _ : Fin 1 => d) hraw
   have e (n : ℕ) (x : E) : (∂_{d} (Φ n)) x = iteratedFDeriv ℝ 1 (φ n) x (fun _ => d) := by
     rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, iteratedFDeriv_one_apply]

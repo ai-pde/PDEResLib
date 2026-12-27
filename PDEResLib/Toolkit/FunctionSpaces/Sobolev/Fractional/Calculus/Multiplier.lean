@@ -187,8 +187,7 @@ private theorem fracDiffENorm_smul_le_aux (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V
       (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
   rw [fracDiffENorm, fracDiffENorm]
   refine (eLpNorm_mono_eNorm_ae (by fun_prop) (hpt.mono fun z hz => ?_)).trans
-    ((eLpNormWithoutMeasurability_eq (h₁.add h₂)).le.trans
-      ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_)))
+    ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_))
   · rw [← ofReal_norm, Real.enorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
   · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.enorm_eq_ofReal M.coe_nonneg,

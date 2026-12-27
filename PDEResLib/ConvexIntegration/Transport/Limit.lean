@@ -163,8 +163,7 @@ theorem norm_integral_defectIntegrand_le {R : ℝ → (ι → ℝ) → ι → �
     continuous_pd (φ.smooth.contDiff_slice t) (by simp) i
   have hm : AEStronglyMeasurable (defectIntegrand R φ t) (vol ι) :=
     aestronglyMeasurable_sum_mul hR.aestronglyMeasurable hg
-  refine (norm_integral_le_eLpNorm_one.trans_eq
-    (congrArg ENNReal.toReal (PDEResLib.eLpNormWithoutMeasurability_eq hm))).trans ?_
+  refine (norm_integral_le_eLpNorm_one).trans ?_
   have h := eLpNorm_sum_mul_le_of_aestronglyMeasurable (r := 1) hR.aestronglyMeasurable hg hC
     fun i x => hφC i t x
   calc (eLpNorm (defectIntegrand R φ t) 1 (vol ι)).toReal
@@ -530,9 +529,7 @@ theorem isWeakSolution : IsWeakSolution ρ u where
       rw [Real.dist_eq, ← Real.norm_eq_abs, e]
       calc ‖∫ x, ∑ i, (uq q t x - u t x) i * pd i ψ x ∂(vol ι)‖
           ≤ (eLpNorm (fun x => ∑ i, (uq q t x - u t x) i * pd i ψ x) 1 (vol ι)).toReal :=
-            norm_integral_le_eLpNorm_one.trans_eq (congrArg ENNReal.toReal
-              (PDEResLib.eLpNormWithoutMeasurability_eq
-                (aestronglyMeasurable_sum_mul hdiff1.aestronglyMeasurable hpdc)))
+            norm_integral_le_eLpNorm_one
         _ ≤ (ENNReal.ofReal (D * C) * eLpNorm (fun x => uq q t x - u t x) 1 (vol ι)).toReal :=
             ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hdiff1.eLpNorm_ne_top)
               (eLpNorm_sum_mul_le_of_aestronglyMeasurable hdiff1.aestronglyMeasurable hpdc hC0 hCb)

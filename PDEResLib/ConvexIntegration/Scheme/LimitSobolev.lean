@@ -45,8 +45,7 @@ theorem tendsto_integral_mul_of_tendsto {ι : Type*} [Fintype ι] {fq : ℕ → 
     funext x; simp
   calc ‖∫ x, (fq q x - f x) * g x ∂(vol ι)‖
       ≤ (eLpNorm (fun x => (fq q x - f x) * g x) 1 (vol ι)).toReal :=
-        norm_integral_le_eLpNorm_one.trans_eq (congrArg ENNReal.toReal
-          (PDEResLib.eLpNormWithoutMeasurability_eq hm))
+        norm_integral_le_eLpNorm_one
     _ ≤ (eLpNorm (fun x => C * (fq q x - f x)) 1 (vol ι)).toReal := by
         refine ENNReal.toReal_mono ?_ (eLpNorm_mono hm fun x => ?_)
         · rw [e', eLpNorm_const_smul, Real.enorm_eq_ofReal hC]
@@ -220,9 +219,7 @@ theorem continuousW1p_of_tendsto_w {u : ℝ → (Fin (n + 1) → ℝ) → Fin (n
     refine (tendsto_iff_edist_tendsto_0.1 (hc t₀ ht₀)).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with t _
     rw [Lp.edist_def]
-    exact (PDEResLib.eLpNormWithoutMeasurability_eq
-      ((Lp.aestronglyMeasurable ((L t).2 i)).sub
-        (Lp.aestronglyMeasurable ((L t₀).2 i)))).symm
+    rfl
   · have hu : ∫ x, u t x j * pd i ψ x ∂(vol (Fin (n + 1)))
         = ∫ x, (L t).1 x j * pd i ψ x ∂(vol (Fin (n + 1))) := by
       refine integral_congr_ae ?_

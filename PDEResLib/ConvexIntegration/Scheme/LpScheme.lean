@@ -166,10 +166,6 @@ theorem hasStep_of_hasStepLp {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' �
   intro η δ σ hη hδ hσ s₀
   obtain ⟨ρ₁, u₁, R₁, sol, est⟩ := h hη hδ hσ s₀.ρ s₀.u s₀.R s₀.sol
   set s₁ : ClassicalDefect ι := ⟨ρ₁, u₁, R₁, sol⟩ with hs₁
-  have hR (s : ClassicalDefect ι) (t : ℝ) :
-      eLpNorm (s.R t) 1 (vol ι) =
-        eLpNorm (s.R t) 1 (vol ι) :=
-    PDEResLib.eLpNormWithoutMeasurability_eq (s.R_smooth.continuous_slice t).aestronglyMeasurable
   refine ⟨s₁, ?_⟩
   refine ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t => ?_,
     fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩

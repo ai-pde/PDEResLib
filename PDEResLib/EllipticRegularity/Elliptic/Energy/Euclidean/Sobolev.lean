@@ -36,18 +36,18 @@ variable {d : ℕ+}
 
 /-- `‖f‖_p^p = ∫ f^p` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_ofReal_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ} (hp : 0 < p)
-    {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
+    {f : α → ℝ} (hfm : AEStronglyMeasurable f μ) (hf : ∀ x, 0 ≤ f x) :
     eLpNorm f (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ := by
-  rw [eLpNormWithoutMeasurability_eq_lintegral (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top hfm,
     ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul, one_div_mul_cancel hp.ne', ENNReal.rpow_one]
   refine lintegral_congr fun x => ?_
   rw [Real.enorm_eq_ofReal (hf x), ENNReal.ofReal_rpow_of_nonneg (hf x) hp.le]
 
 /-- `‖f‖_p = (∫ f^p)^{1/p}` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_eq_lintegral_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ}
-    (hp : 0 < p) {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
+    (hp : 0 < p) {f : α → ℝ} (hfm : AEStronglyMeasurable f μ) (hf : ∀ x, 0 ≤ f x) :
     eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ) ^ (1 / p) := by
-  rw [← eLpNorm_ofReal_rpow hp hf, ← ENNReal.rpow_mul, mul_one_div_cancel hp.ne',
+  rw [← eLpNorm_ofReal_rpow hp hfm hf, ← ENNReal.rpow_mul, mul_one_div_cancel hp.ne',
     ENNReal.rpow_one]
 
 /-! ### The Sobolev inequality for cutoffs -/

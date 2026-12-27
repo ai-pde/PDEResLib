@@ -142,9 +142,7 @@ theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable
     {G : Type*} [NormedAddCommGroup G] (s : ℝ) {H : E → G} (hH : AEStronglyMeasurable H volume) :
     eLpNorm H 2 (hsMeasure E s) =
       eLpNorm (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
-  rw [eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul]
-  exact eLpNormWithoutMeasurability_eq ((measurable_ofReal_bracket s).aemeasurable.mul
-    hH.enorm).aestronglyMeasurable
+  exact eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul s H
 
 /-! ### Convolution on the Fourier side -/
 

@@ -149,20 +149,14 @@ theorem norm_pullback_le (G : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) :
     (mul_le_mul_of_nonneg_right (Φ.norm_fderiv_invFun_le _) (norm_nonneg _))
 
 /-- `‖Φ^* G‖_{L^p} ≤ ‖DΨ‖_{C⁰} ‖G‖_{L^p}` for periodic `G`, `p < ∞`. -/
-theorem eLpNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G) {p : ℝ≥0∞} (hp : p ≠ ⊤) :
+theorem eLpNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G) (hc : Continuous G)
+    {p : ℝ≥0∞} (hp : p ≠ ⊤) :
     eLpNorm (Φ.pullback G) p (vol ι) ≤
       ENNReal.ofReal Φ.normDinv * eLpNorm G p (vol ι) := by
-  have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (μ := vol ι) (p := p)
-    (Eventually.of_forall fun x => Φ.norm_pullback_le G x)
+  have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := vol ι)
+    (Φ.continuous_pullback hc).aestronglyMeasurable
+    (Eventually.of_forall fun x => Φ.norm_pullback_le G x) p
   rwa [Φ.eLpNorm_comp hG hp] at h
-
-/-- The pullback estimate using the Mathlib seminorm of a continuous periodic field. -/
-theorem eLpNorm_pullback_le_of_continuous {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G)
-    (hc : Continuous G) {p : ℝ≥0∞} (hp : p ≠ ⊤) :
-    eLpNorm (Φ.pullback G) p (vol ι) ≤ ENNReal.ofReal Φ.normDinv * eLpNorm G p (vol ι) := by
-  simpa only [
-    PDEResLib.eLpNormWithoutMeasurability_eq (Φ.continuous_pullback hc).aestronglyMeasurable] using
-    Φ.eLpNorm_pullback_le hG hp
 
 /-! ### The divergence of a pullback -/
 

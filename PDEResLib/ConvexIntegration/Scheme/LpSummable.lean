@@ -171,11 +171,7 @@ theorem tendstoLocUnifLp_f : TendstoLocUnifLp S.F S.f r := by
   refine (tendsto_iSup_edist_of_tendstoUniformlyOn hU).congr fun q => ?_
   refine iSup_congr fun t => iSup_congr fun ht => ?_
   rw [FL, ← (S.smooth q).eLpNorm_sub_coe r (S.lim t) t]
-  have hm : AEStronglyMeasurable (fun x => S.F q t x - S.lim t x) (vol (Fin (n + 1))) :=
-    ((S.smooth q).continuous_slice t).aestronglyMeasurable.sub (Lp.aestronglyMeasurable (S.lim t))
-  exact (PDEResLib.eLpNormWithoutMeasurability_eq hm).symm.trans
-    (eLpNorm_congr_ae
-      ((ae_eq_refl (S.F q t)).sub (S.f_ae_eq (hsub ht)).symm))
+  exact eLpNorm_congr_ae ((ae_eq_refl (S.F q t)).sub (S.f_ae_eq (hsub ht)).symm)
 
 /-- `f` is bounded in `L^r` on compact subintervals of `(0,1)`. -/
 theorem locBddLp_f : LocBddLp S.f r := by
