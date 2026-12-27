@@ -1,7 +1,5 @@
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Topology.MetricSpace.Basic
-import PDEResLib.Toolkit.DeclarationCompatibility
-import PDEResLib.Toolkit.FunctionSpaces.Holder.Library.HolderSpaces
 
 /-!
 # Hölder seminorms and norms, and their interpolation
@@ -43,13 +41,11 @@ noncomputable def supENorm (u : X → ℝ) (A : Set X) : ℝ≥0∞ :=
 noncomputable def holderENorm (γ : ℝ) (u : X → ℝ) (A : Set X) : ℝ≥0∞ :=
   supENorm u A + holderSeminorm γ u A
 
-/-- Each Hölder quotient of `u` on `A` is bounded above by the Hölder seminorm. -/
 theorem le_holderSeminorm {γ : ℝ} {u : X → ℝ} {A : Set X} {x y : X} (hx : x ∈ A) (hy : y ∈ A)
     (hxy : x ≠ y) : edist (u x) (u y) / edist x y ^ γ ≤ holderSeminorm γ u A := by
   unfold holderSeminorm
   exact le_iSup₂_of_le x hx (le_iSup₂_of_le y hy (le_iSup_of_le hxy le_rfl))
 
-/-- A bound on all Hölder quotients of `u` on `A` bounds the Hölder seminorm. -/
 theorem holderSeminorm_le {γ : ℝ} {u : X → ℝ} {A : Set X} {M : ℝ≥0∞}
     (h : ∀ x ∈ A, ∀ y ∈ A, x ≠ y → edist (u x) (u y) / edist x y ^ γ ≤ M) :
     holderSeminorm γ u A ≤ M := by

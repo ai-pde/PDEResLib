@@ -1,5 +1,4 @@
 import PDEResLib.Toolkit.FunctionSpaces.Holder.HolderSeminorm
-import PDEResLib.Toolkit.FunctionSpaces.Holder.Library.HolderSpaces
 
 /-!
 # Algebra of Hölder norms: sums, products, boundary values
@@ -25,31 +24,24 @@ section SupNorm
 
 variable {X : Type*} {A : Set X} {u v : X → ℝ}
 
-/-- The value of `u` at a point of `A` is bounded above by its sup norm on `A`. -/
 theorem le_supENorm {x : X} (hx : x ∈ A) : ‖u x‖ₑ ≤ supENorm u A :=
   le_iSup₂_of_le x hx le_rfl
 
-/-- A pointwise bound for `u` on `A` bounds its sup norm on `A`. -/
 theorem supENorm_le {M : ℝ≥0∞} (h : ∀ x ∈ A, ‖u x‖ₑ ≤ M) : supENorm u A ≤ M :=
   iSup₂_le h
 
-/-- The sup norm is monotone in the pointwise norm. -/
 theorem supENorm_mono_fun (h : ∀ x ∈ A, ‖u x‖ₑ ≤ ‖v x‖ₑ) : supENorm u A ≤ supENorm v A :=
   supENorm_le fun x hx => (h x hx).trans (le_supENorm hx)
 
-/-- The triangle inequality for the sup norm. -/
 theorem supENorm_add_le : supENorm (fun x => u x + v x) A ≤ supENorm u A + supENorm v A :=
   supENorm_le fun _ hx => (enorm_add_le _ _).trans (add_le_add (le_supENorm hx) (le_supENorm hx))
 
-/-- The triangle inequality for the sup norm of a difference. -/
 theorem supENorm_sub_le : supENorm (fun x => u x - v x) A ≤ supENorm u A + supENorm v A :=
   supENorm_le fun _ hx => (enorm_sub_le).trans (add_le_add (le_supENorm hx) (le_supENorm hx))
 
-/-- The sup norm is unchanged under negation. -/
 theorem supENorm_neg : supENorm (fun x => -u x) A = supENorm u A := by
   unfold supENorm; simp only [enorm_neg]
 
-/-- The sup norm is submultiplicative. -/
 theorem supENorm_mul_le : supENorm (fun x => u x * v x) A ≤ supENorm u A * supENorm v A :=
   supENorm_le fun x hx => by
     rw [enorm_mul]; exact mul_le_mul' (le_supENorm hx) (le_supENorm hx)
@@ -58,15 +50,12 @@ end SupNorm
 
 variable {X : Type*} [MetricSpace X] {A : Set X} {γ : ℝ} {u v : X → ℝ}
 
-/-- The sup norm is bounded above by the Hölder norm. -/
 theorem supENorm_le_holderENorm : supENorm u A ≤ holderENorm γ u A := le_self_add
 
-/-- The Hölder seminorm is bounded above by the Hölder norm. -/
 theorem holderSeminorm_le_holderENorm : holderSeminorm γ u A ≤ holderENorm γ u A := le_add_self
 
 /-! ### Subadditivity -/
 
-/-- The triangle inequality for the Hölder seminorm. -/
 theorem holderSeminorm_add_le :
     holderSeminorm γ (fun x => u x + v x) A ≤ holderSeminorm γ u A + holderSeminorm γ v A := by
   refine holderSeminorm_le fun x hx y hy hxy => ?_
@@ -78,18 +67,15 @@ theorem holderSeminorm_add_le :
     _ ≤ holderSeminorm γ u A + holderSeminorm γ v A :=
         add_le_add (le_holderSeminorm hx hy hxy) (le_holderSeminorm hx hy hxy)
 
-/-- The Hölder seminorm is unchanged under negation. -/
 theorem holderSeminorm_neg : holderSeminorm γ (fun x => -u x) A = holderSeminorm γ u A := by
   unfold holderSeminorm; simp only [edist_neg_neg]
 
-/-- The triangle inequality for the Hölder seminorm of a difference. -/
 theorem holderSeminorm_sub_le :
     holderSeminorm γ (fun x => u x - v x) A ≤ holderSeminorm γ u A + holderSeminorm γ v A := by
   have h := holderSeminorm_add_le (γ := γ) (A := A) (u := u) (v := fun x => -v x)
   simp only [holderSeminorm_neg, ← sub_eq_add_neg] at h
   exact h
 
-/-- The triangle inequality for the Hölder norm. -/
 theorem holderENorm_add_le :
     holderENorm γ (fun x => u x + v x) A ≤ holderENorm γ u A + holderENorm γ v A := by
   unfold holderENorm
@@ -98,7 +84,6 @@ theorem holderENorm_add_le :
         add_le_add supENorm_add_le holderSeminorm_add_le
     _ = _ := by ring
 
-/-- The triangle inequality for the Hölder norm of a difference. -/
 theorem holderENorm_sub_le :
     holderENorm γ (fun x => u x - v x) A ≤ holderENorm γ u A + holderENorm γ v A := by
   unfold holderENorm
@@ -107,7 +92,6 @@ theorem holderENorm_sub_le :
         add_le_add supENorm_sub_le holderSeminorm_sub_le
     _ = _ := by ring
 
-/-- The Hölder norm is unchanged under negation. -/
 theorem holderENorm_neg : holderENorm γ (fun x => -u x) A = holderENorm γ u A := by
   unfold holderENorm; rw [supENorm_neg, holderSeminorm_neg]
 
