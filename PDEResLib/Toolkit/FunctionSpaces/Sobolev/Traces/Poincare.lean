@@ -467,7 +467,9 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv_add_tr
   have hD : ‖WkpSpace.derivLp 1 le_rfl u‖ₑ ≤
       ENNReal.ofReal s * eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω) := by
     rw [WkpSpace.enorm_derivLp]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (Eventually.of_forall fun x => ?_) p
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+        (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable) (Eventually.of_forall fun x => ?_) p
     have h1 := FrobeniusMultilinear.norm_le_sqrt_finrank_pow_mul
       (FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω 1 (u : E → F) x))
     rwa [FrobeniusMultilinear.ofFrobenius_toFrobenius] at h1
@@ -510,7 +512,9 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_contDiffOn [Nontrivial E]
     (hu.continuousOn.mono hΩO) hwu] at h1
   refine h1.trans_eq ?_
   congr 2
-  refine eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) ?_
+  refine eLpNorm_congr_norm_ae (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+    (((hu.continuousOn_fderiv_of_isOpen hO le_rfl).mono
+      (subset_closure.trans hΩO)).aestronglyMeasurable Ω.isOpen.measurableSet) ?_
   filter_upwards [weakIteratedFDeriv_congr_ae (j := 1) hwu,
     weakIteratedFDeriv_ae_eq_iteratedFDeriv (μ := μ) (Ω := Ω)
       (hu1.mono (subset_closure.trans hΩO)) le_rfl] with x h2 h3

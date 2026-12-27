@@ -380,7 +380,8 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
     filter_upwards [h1, h2, h3] with x h1 h2 h3 using ⟨⟨h1, h2⟩, h3⟩
   rw [hST] at hgood hNb
   refine (fracDiffENorm_mono_set hAV g).trans ?_
-  rw [fracDiffENorm_top_le_iff]
+  rw [fracDiffENorm_top_le_iff ((hgT.aestronglyMeasurable.mono_measure
+    (Measure.restrict_mono inter_subset_left le_rfl)).fracDiffQuot _ _)]
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae hgood,
     Measure.quasiMeasurePreserving_snd.ae hgood] with z hx hy
   obtain ⟨x, y⟩ := z

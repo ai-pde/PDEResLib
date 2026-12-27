@@ -68,8 +68,17 @@ theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞}
     eLpNorm f q (ν.restrict (S ∪ T)) ≤
       eLpNorm f q (ν.restrict S) +
         eLpNorm f q (ν.restrict T) := by
+  by_cases hS : AEStronglyMeasurable f (ν.restrict S)
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hS, top_add]
+    exact le_top
+  by_cases hT : AEStronglyMeasurable f (ν.restrict T)
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hT, add_top]
+    exact le_top
+  have hST := aestronglyMeasurable_union_iff.2 ⟨hS, hT⟩
   rcases eq_or_ne q ⊤ with rfl | hqt
-  · simp only [eLpNorm_exponent_top (by fun_prop)]
+  · rw [eLpNorm_exponent_top hST, eLpNorm_exponent_top hS, eLpNorm_exponent_top hT]
     refine eLpNormEssSup_le_of_ae_enorm_bound ((ae_restrict_union_iff _ _ _).2 ⟨?_, ?_⟩)
     · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict S)] with x hx
       exact hx.trans le_self_add
@@ -77,7 +86,9 @@ theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞}
       exact hx.trans le_add_self
   have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
   have hQ : 1 ≤ q.toReal := by simpa using ENNReal.toReal_mono hqt hq
-  simp only [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hST,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hS,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt hT]
   calc (∫⁻ x in S ∪ T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal)
       ≤ (∫⁻ x in S, ‖f x‖ₑ ^ q.toReal ∂ν + ∫⁻ x in T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal) :=
         ENNReal.rpow_le_rpow (lintegral_union_le _ _ _) (by positivity)
@@ -337,7 +348,8 @@ theorem HasConeCondition.exists_eLpNorm_le_enorm {Ω : Opens E}
     refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
     rw [eLpNorm_weakFDeriv,
       homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-    exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+    exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x =>
+      FrobeniusMultilinear.norm_le_norm_toFrobenius _
   calc eLpNorm u q (μ.restrict Ω)
       ≤ C * (eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω)) :=
         hmain u (u.memWkp.of_le hk)

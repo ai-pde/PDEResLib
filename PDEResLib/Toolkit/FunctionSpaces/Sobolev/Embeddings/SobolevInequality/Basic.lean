@@ -215,7 +215,8 @@ private theorem eLpNorm_weakIteratedFDeriv_le_enorm_derivLp {F : Type*} [NormedA
     [NormedSpace ℝ F] [CompleteSpace F] {r : ℝ≥0∞} (u : WkpSpace μ Ω r 1 F) :
     eLpNorm (weakIteratedFDeriv μ Ω 1 u) r (μ.restrict Ω) ≤ ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by
   rw [WkpSpace.enorm_derivLp]
-  exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable fun x =>
+      FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 /-- **Gagliardo–Nirenberg–Sobolev inequality on the bundled `W₀^{1,p}(Ω; F)`**, `F`
 finite-dimensional, `Du` measured in the norm of `FrobeniusMultilinear`: for `1 ≤ p` and

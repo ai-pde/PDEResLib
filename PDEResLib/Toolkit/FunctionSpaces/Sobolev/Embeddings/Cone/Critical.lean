@@ -94,9 +94,9 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   have hpt : (p : ℝ≥0∞) ≠ ⊤ := ENNReal.coe_ne_top
   have hpe0 : (p : ℝ≥0∞) ≠ 0 := by simpa using hp0.ne'
   -- the representative
-  set g := hf.memLp.1.mk f
-  have hg : StronglyMeasurable g := hf.memLp.1.stronglyMeasurable_mk
-  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.1.ae_eq_mk
+  set g := hf.memLp.aestronglyMeasurable.mk f
+  have hg : StronglyMeasurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk
+  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
   have hgW : MemWkp μ U p 1 g := hf.congr_ae hfg
   have hUm : MeasurableSet (U : Set E) := U.isOpen.measurableSet
   rw [eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hAU hfg),
@@ -240,7 +240,9 @@ theorem MemWkp.memLp_sobolevConjugate_of_hasConeCondition {Ω : Opens E}
     {f : E → F} (hf : MemWkp μ Ω p 1 f) :
     MemLp f (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω) := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_le μ F hp hpn
-  refine ⟨hf.memLp.1, (hmain f hf).trans_lt (ENNReal.mul_lt_top hC ?_)⟩
+  refine (memLp_iff_eLpNorm_of_ne_zero (ENNReal.coe_ne_zero.2
+    (sobolevConjugate_pos (zero_lt_one.trans hp) (by exact_mod_cast hpn)).ne')).2
+    ((hmain f hf).trans_lt (ENNReal.mul_lt_top hC ?_))
   exact ENNReal.add_lt_top.2 ⟨hf.memLp.eLpNorm_lt_top,
     (hf.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩
 
@@ -270,7 +272,8 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le_enorm {Ω : Opens E}
     refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
     rw [eLpNorm_weakFDeriv,
       homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-    exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+    exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x =>
+      FrobeniusMultilinear.norm_le_norm_toFrobenius _
   calc eLpNorm u (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω)
       ≤ C * (eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω)) :=
         hmain u (u.memWkp.of_le hk)

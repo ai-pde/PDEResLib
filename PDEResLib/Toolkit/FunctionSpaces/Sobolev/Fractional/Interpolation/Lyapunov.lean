@@ -284,7 +284,8 @@ theorem fracDiffENorm_rpow_le_of_fracDiffENorm_top [OpensMeasurableSpace E]
   have hP : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hPQ : 0 ≤ q.toReal - p.toReal := sub_nonneg.2 (ENNReal.toReal_mono hq hpq)
   set H := fracDiffENorm μ Ω ⊤ α g
-  have hae := (fracDiffENorm_top_le_iff (μ := μ) (Ω := Ω) (s := α) (g := g) (C := H)).1 le_rfl
+  have hae := (fracDiffENorm_top_le_iff (μ := μ) (Ω := Ω) (s := α) (g := g) (C := H)
+    (hg.fracDiffQuot _ _)).1 le_rfl
   rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hq (hg.fracDiffQuot _ _),
     fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg.fracDiffQuot _ _),
     ← lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hPQ hH)]

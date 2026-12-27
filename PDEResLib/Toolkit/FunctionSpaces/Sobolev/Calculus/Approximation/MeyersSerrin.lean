@@ -341,8 +341,10 @@ private theorem eLpNorm_restrict_iteratedFDeriv_sub_le_sum (hf : MemWkp μ Ω p 
       (by congr 1; funext y; simp)).trans (Finset.sum_le_sum fun l hl => ?_)
     have hl' := Nat.lt_succ_iff.1 (Finset.mem_range.1 hl)
     refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
-    · exact (eLpNorm_norm _ (by fun_prop)).le
-    · rw [eLpNorm_norm _ (by fun_prop)]
+    · exact (eLpNorm_norm _ ((hCm (hV i) (hu i) l (isClosed_tsupport _) (hψV i)).sub
+        (hDm l hl' (hψΩ i)))).le
+    · refine (eLpNorm_norm _ ((hCm (S n).isOpen (hwsm n) l (isClosed_tsupport _)
+        ((hTW i hi).trans hn)).sub (hDm l hl' (hψΩ i)))).trans_le ?_
       exact eLpNorm_mono_measure _ (Measure.restrict_mono (hTW i hi) le_rfl)
   calc eLpNorm (fun x => iteratedFDeriv ℝ j g x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict K)
       ≤ eLpNorm (fun x => ‖iteratedFDeriv ℝ j (w n) x - weakIteratedFDeriv μ Ω j f x‖ +

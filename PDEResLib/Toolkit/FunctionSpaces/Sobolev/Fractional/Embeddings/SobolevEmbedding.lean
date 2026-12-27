@@ -84,8 +84,10 @@ theorem eLpNorm_le_enorm (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finra
 theorem memLp_of_le (hs0 : 0 < s) (hs1 : s < 1) (hsp : s * p < Module.finrank ℝ E)
     (hpq : (p : ℝ≥0∞) ≤ q) (hq : q ≤ fracSobolevConjugate (Module.finrank ℝ E) s p)
     (u : WspSpace μ ⊤ p s F) : MemLp u q μ :=
-  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ q)).ne').2 ((eLpNorm_le_enorm hs0 hs1 hsp hpq hq u).trans_lt
-    (ENNReal.mul_lt_top (by simp) enorm_lt_top)))
+  ((memLp_iff_eLpNorm_of_ne_zero 
+    (zero_lt_one.trans_le ((Fact.out : (1 : ℝ≥0∞) ≤ p).trans hpq)).ne').2
+    ((eLpNorm_le_enorm hs0 hs1 hsp hpq hq u).trans_lt
+      (ENNReal.mul_lt_top (by simp) enorm_lt_top)))
 
 variable [Fact (1 ≤ q)]
 

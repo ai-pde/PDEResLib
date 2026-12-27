@@ -630,7 +630,8 @@ theorem measurable_scaledFold : Measurable (scaledFold ℓ v a) := by
   have : scaledFold ℓ v a = fun x => if x ∈ {x : E | 0 < ℓ x} then x else flatScale ℓ v a x :=
     rfl
   rw [this]
-  exact Measurable.ite (measurableSet_lt measurable_const ℓ.measurable) measurable_id
+  exact Measurable.ite (show MeasurableSet {x : E | x ∈ {x : E | 0 < ℓ x}} from
+    measurableSet_lt measurable_const ℓ.measurable) measurable_id
     (flatScale ℓ v a).continuous.measurable
 
 /-- **The scaled fold dominates `μ|U` by `(1 + a⁻¹) μ|U₊`** for `a > 0` and `Rₐ U ⊆ U`. -/
@@ -689,6 +690,38 @@ theorem _root_.MeasureTheory.MemLp.scaledExtension (hv : ℓ v = 1) (ha : 0 < a)
   exact hg.comp_of_map_le measurable_scaledFold.aemeasurable (map_scaledFold_le hv ha hU)
     ENNReal.ofReal_ne_top
 
+/-- The differential of a scaled extension as a sum of two truncated functions. -/
+private theorem scaledExtensionDeriv_eq_indicator_add {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (ℓ : E →L[ℝ] ℝ) (v : E) (a : ℝ) (Df : E → E →L[ℝ] F) :
+    PDEResLib.scaledExtensionDeriv ℓ v a Df =
+      {x | 0 < ℓ x}.indicator (PDEResLib.scaledExtension ℓ v a Df) +
+        {x | 0 < ℓ x}ᶜ.indicator fun x => (ContinuousLinearMap.compL ℝ E E F).flip
+          (flatScale ℓ v a) (PDEResLib.scaledExtension ℓ v a Df x) := by
+  funext x
+  by_cases hx : 0 < ℓ x
+  · rw [Pi.add_apply, indicator_of_mem (show x ∈ {x : E | 0 < ℓ x} from hx),
+      indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h => h hx), add_zero,
+      scaledExtensionDeriv_of_pos a Df hx, scaledExtension_of_pos a Df hx]
+  · rw [Pi.add_apply, indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x} from hx),
+      indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), zero_add,
+      scaledExtensionDeriv_of_nonpos a Df (not_lt.1 hx),
+      scaledExtension_of_nonpos a Df (not_lt.1 hx)]
+    rfl
+
+/-- The differential of a scaled extension is a.e. strongly measurable. -/
+theorem aestronglyMeasurable_scaledExtensionDeriv (hv : ℓ v = 1) (ha : 0 < a)
+    (hU : MapsTo (flatScale ℓ v a) U U) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {Df : E → E →L[ℝ] F}
+    (hDf : AEStronglyMeasurable Df (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) :
+    AEStronglyMeasurable (scaledExtensionDeriv ℓ v a Df) (μ.restrict U) := by
+  have h₁ : AEStronglyMeasurable (scaledExtension ℓ v a Df) (μ.restrict U) := by
+    rw [scaledExtension_eq_comp]
+    exact hDf.comp_of_map_le measurable_scaledFold.aemeasurable (map_scaledFold_le hv ha hU)
+  have hH : MeasurableSet {x : E | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
+  rw [scaledExtensionDeriv_eq_indicator_add]
+  exact (h₁.indicator hH).add ((ContinuousLinearMap.continuous _).comp_aestronglyMeasurable
+    h₁ |>.indicator hH.compl)
+
 /-- **`Lᵖ` bound for the differential of the scaled extension**:
 `‖scaledExtensionDeriv ℓ v a Df‖_{Lᵖ(U)} ≤ max 1 ‖Rₐ‖ (1 + a⁻¹)^{1/p} ‖Df‖_{Lᵖ(U₊)}`. -/
 theorem eLpNorm_scaledExtensionDeriv_le (hv : ℓ v = 1) (ha : 0 < a)
@@ -698,7 +731,8 @@ theorem eLpNorm_scaledExtensionDeriv_le (hv : ℓ v = 1) (ha : 0 < a)
     eLpNorm (scaledExtensionDeriv ℓ v a Df) p (μ.restrict U) ≤
       ENNReal.ofReal (max 1 ‖flatScale ℓ v a‖) * (ENNReal.ofReal (1 + a⁻¹) ^ (1 / p).toReal *
         eLpNorm Df p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) := by
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (g := scaledExtension ℓ v a Df)
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (aestronglyMeasurable_scaledExtensionDeriv hv ha hU hDf) (g := scaledExtension ℓ v a Df)
     (ae_of_all _ fun x => ?_) p).trans
     (by gcongr; exact eLpNorm_scaledExtension_le hv ha hU hDf p)
   by_cases hx : 0 < ℓ x
@@ -721,22 +755,10 @@ theorem _root_.MeasureTheory.MemLp.scaledExtensionDeriv (hv : ℓ v = 1) (ha : 0
   have h₂ : MemLp (fun x => P (PDEResLib.scaledExtension ℓ v a Df x)) p (μ.restrict U) :=
     P.comp_memLp' h₁
   have hH : MeasurableSet {x : E | 0 < ℓ x} := measurableSet_lt measurable_const ℓ.measurable
-  have e : PDEResLib.scaledExtensionDeriv ℓ v a Df =
-      {x | 0 < ℓ x}.indicator (PDEResLib.scaledExtension ℓ v a Df) +
-        {x | 0 < ℓ x}ᶜ.indicator fun x => P (PDEResLib.scaledExtension ℓ v a Df x) := by
-    funext x
-    by_cases hx : 0 < ℓ x
-    · rw [Pi.add_apply, indicator_of_mem (show x ∈ {x : E | 0 < ℓ x} from hx),
-        indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x}ᶜ from fun h => h hx), add_zero,
-        scaledExtensionDeriv_of_pos a Df hx, scaledExtension_of_pos a Df hx]
-    · rw [Pi.add_apply, indicator_of_notMem (show x ∉ {x : E | 0 < ℓ x} from hx),
-        indicator_of_mem (show x ∈ {x : E | 0 < ℓ x}ᶜ from hx), zero_add,
-        scaledExtensionDeriv_of_nonpos a Df (not_lt.1 hx),
-        scaledExtension_of_nonpos a Df (not_lt.1 hx)]
-      rfl
-  rw [e]
-  exact MemLp.add (ε := E →L[ℝ] F) (MemLp.indicator (ε := E →L[ℝ] F) hH h₁)
-    (MemLp.indicator (ε := E →L[ℝ] F) hH.compl h₂)
+  rw [scaledExtensionDeriv_eq_indicator_add]
+  exact MemLp.add (ε := E →L[ℝ] F) (MemLp.indicator (ε := E →L[ℝ] F)
+    hH.nullMeasurableSet h₁)
+    (MemLp.indicator (ε := E →L[ℝ] F) hH.compl.nullMeasurableSet h₂)
 
 /-- **Scaled extensions map `W^{1,p}(U₊)` to `W^{1,p}(U)`** (`1 ≤ p ≤ ∞`, `a > 0`,
 `Rₐ U ⊆ U`). -/

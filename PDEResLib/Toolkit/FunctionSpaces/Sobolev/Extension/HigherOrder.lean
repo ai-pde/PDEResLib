@@ -251,7 +251,7 @@ theorem memLp_babichFamily (hv : ℓ v = 1) {k : ℕ}
       simp only [scaledExtension_of_nonpos _ _ (not_lt.1 hx), A,
         ContinuousMultilinearMap.compContinuousLinearMapL_apply]
   have h₁ : MemLp ({x | 0 < ℓ x}.indicator (D m)) p (μ.restrict U) := by
-    refine (memLp_indicator_iff_restrict (ε := E [×m]→L[ℝ] F) hH).2 ?_
+    refine (memLp_indicator_iff_restrict (ε := E [×m]→L[ℝ] F) hH.nullMeasurableSet).2 ?_
     rw [Measure.restrict_restrict hH, inter_comm]
     exact hD
   have h₂ : MemLp (fun x => ∑ j : Fin k, babichCoeff k j •
@@ -260,7 +260,8 @@ theorem memLp_babichFamily (hv : ℓ v = 1) {k : ℕ}
       ((A j).comp_memLp' (hD.scaledExtension hv (babichScale_pos j) (hU j))).const_smul
         (babichCoeff k j)
   rw [e]
-  exact MemLp.add (ε := E [×m]→L[ℝ] F) h₁ (MemLp.indicator (ε := E [×m]→L[ℝ] F) hH.compl h₂)
+  exact MemLp.add (ε := E [×m]→L[ℝ] F) h₁ (MemLp.indicator (ε := E [×m]→L[ℝ] F)
+    hH.compl.nullMeasurableSet h₂)
 
 /-- **The higher-order reflection of a family of weak differentials.** If `D` is a family of
 weak differentials of `f` up to order `n ≤ k` on `U₊`, in `Lᵖ(U₊)` (`1 ≤ p`), then
@@ -375,7 +376,7 @@ theorem eLpNorm_babichExtension_le (hv : ℓ v = 1) {k : ℕ}
   rw [babichExtension_eq_indicator_add]
   refine ⟨h₁.add h₂, (eLpNorm_add_le hp).trans ?_⟩
   have e₁ : eLpNorm ({x | 0 < ℓ x}.indicator g) p (μ.restrict U) = eLpNorm g p (μ.restrict Up) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hH, hres]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hH.nullMeasurableSet, hres]
   have hterm : ∀ j : Fin k, eLpNorm (babichCoeff k j • scaledExtension ℓ v (babichScale j) g) p
       (μ.restrict U) ≤ ENNReal.ofReal (|babichCoeff k j| * ((j : ℝ) + 2)) *
         eLpNorm g p (μ.restrict Up) := fun j => by
@@ -402,7 +403,8 @@ theorem eLpNorm_babichExtension_le (hv : ℓ v = 1) {k : ℕ}
           ENNReal.ofReal (|babichCoeff k j| * ((j : ℝ) + 2)) * eLpNorm g p (μ.restrict Up) := by
         rw [e₁]
         gcongr
-        refine (eLpNorm_indicator_le _).trans ((eLpNorm_sum_le hp).trans ?_)
+        refine (eLpNorm_indicator_le _ hH.compl.nullMeasurableSet).trans
+          ((eLpNorm_sum_le hp).trans ?_)
         exact Finset.sum_le_sum fun j _ => hterm j
     _ = ENNReal.ofReal (babichConst k) * eLpNorm g p (μ.restrict Up) := by
         rw [← Finset.sum_mul, ← one_add_mul, babichConst,

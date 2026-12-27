@@ -135,7 +135,9 @@ theorem _root_.Convex.isLocalSupergraph_of_notMem_interior (hΩ : Convex ℝ Ω)
   · -- the strict supergraph lies in `Ω`: slices are intervals containing `ℓ a`
     rintro x ⟨⟨hxB, hxa⟩, hx⟩
     rw [← hGg hxB] at hx
-    have hxρ : dist (π x) (π a) < ρ := by have := mem_ball.1 hxB; linarith
+    have hxρ : dist (π x) (π a) < ρ := by
+      have : dist (π x) (π a) < ρ - ρ / 2 := hxB
+      linarith
     obtain ⟨s, hs, hsx⟩ := exists_lt_of_csInf_lt ⟨_, hmemA _ hxρ⟩ hx
     have hmem : ℓ x ∈ S (π x) := (convex_iff_ordConnected.1
       (convex_setOf_add_smul_mem hΩ _ v)).out hs (hmemA _ hxρ) ⟨hsx.le, hxa.le⟩

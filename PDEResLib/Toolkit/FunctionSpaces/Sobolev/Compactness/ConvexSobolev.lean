@@ -338,7 +338,8 @@ private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p
   have hGN : eLpNorm G (ENNReal.ofReal p) μ = eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p)
       (μ.restrict Ω) := by
     rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet.nullMeasurableSet,
-      eLpNorm_enorm _ (measurable_fderiv ℝ ψ).aestronglyMeasurable]
+      eLpNorm_enorm _
+        ((hψ.continuousOn_fderiv_of_isOpen hΩ le_rfl).aestronglyMeasurable hΩ.measurableSet)]
   set β := (m ^ (1 / p))⁻¹ * eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) with hβ
   have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
     hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet
@@ -436,7 +437,8 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
         (hf.memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable)
       ((hφc j).aestronglyMeasurable.sub hfL.aestronglyMeasurable)
       (Eventually.of_forall fun x => ?_)
-    rw [weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
+    rw [Pi.sub_apply, weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp,
+      Function.comp_apply,
       ← map_sub, LinearIsometryEquiv.norm_map]
   -- the norms converge
   set a := (μ Ω ^ (1 / P))⁻¹ with ha
@@ -657,11 +659,13 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
       · simp [Real.sign_of_pos h]
     · rw [indicator_of_notMem hx, indicator_of_notMem hx]
       exact le_of_eq (enorm_zero (E := E →L[ℝ] ℝ))
-  have hrpow : ∀ (w : E → E [×1]→L[ℝ] ℝ), eLpNorm w p ν ^ P = ∫⁻ x, ‖w x‖ₑ ^ P ∂ν := fun w => by
-    have := eLpNorm_rpow_toReal_eq_lintegral (ν := ν) (f := w) hp0' ENNReal.coe_ne_top
+  have hrpow : ∀ (w : E → E [×1]→L[ℝ] ℝ), AEStronglyMeasurable w ν →
+      eLpNorm w p ν ^ P = ∫⁻ x, ‖w x‖ₑ ^ P ∂ν := fun w hw => by
+    have := eLpNorm_rpow_toReal_eq_lintegral (ν := ν) (f := w) hp0' ENNReal.coe_ne_top hw
     rwa [ENNReal.coe_toReal, ← hPdef] at this
   have hsumP : ∑' k, eLpNorm (weakIteratedFDeriv μ Ω 1 (v k)) p ν ^ P ≤ Y ^ P := by
-    simp_rw [hrpow, hY, hrpow]
+    simp_rw [fun k => hrpow _ ((hvW k).memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable]
+    rw [hY, hrpow _ (hg.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable]
     have e : ∀ (u : E → ℝ) x, ‖weakIteratedFDeriv μ Ω 1 u x‖ₑ = ‖weakFDeriv μ Ω u x‖ₑ :=
       fun u x => by rw [← ofReal_norm, ← ofReal_norm, norm_weakFDeriv]
     simp_rw [e]
@@ -692,6 +696,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   rw [tsum_eq_zero_add' ENNReal.summable] at hdy
   have hXP : ∫⁻ x, ‖g x‖ₑ ^ P ∂ν = X ^ P := by
     have := eLpNorm_rpow_toReal_eq_lintegral (ν := ν) (f := g) hp0' ENNReal.coe_ne_top
+      hgm.aestronglyMeasurable
     rw [ENNReal.coe_toReal, ← hPdef] at this
     exact this.symm
   have hterm0 : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q * ν {x | τ * 2 ^ 0 < |g x|} ≤

@@ -344,7 +344,8 @@ theorem MemWkp.eLpNorm_top_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hpt : 
       ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
         eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ) := by
   obtain ⟨g, hgf, -, hsup⟩ := hf.exists_holderWith_ae_eq hp1 hpt hnp
-  rw [← eLpNorm_congr_ae hgf, eLpNorm_exponent_top (by fun_prop)]
+  rw [← eLpNorm_congr_ae hgf,
+    eLpNorm_exponent_top (hf.memLp_top.aestronglyMeasurable.congr hgf.symm)]
   exact eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall hsup)
 
 /-! ### `W₀^{1,p}(Ω; F)` -/
@@ -405,7 +406,8 @@ theorem MemWkpZero.eLpNorm_top_le (hf : MemWkpZero μ Ω p 1 f) (hp1 : 1 ≤ p) 
       (eLpNorm f p (μ.restrict Ω) + ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω)) := by
   obtain ⟨hW, h0, h1⟩ := hf.memWkp_indicator_eLpNorm hp1
-  rw [← h0, ← h1, ← eLpNorm_indicator_eq_eLpNorm_restrict Ω.isOpen.measurableSet]
+  rw [← h0, ← h1, ← eLpNorm_indicator_eq_eLpNorm_restrict
+    Ω.isOpen.measurableSet.nullMeasurableSet]
   exact hW.eLpNorm_top_le hp1 hpt hnp
 
 end Zero

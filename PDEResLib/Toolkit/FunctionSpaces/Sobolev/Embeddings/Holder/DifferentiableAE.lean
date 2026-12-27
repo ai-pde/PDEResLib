@@ -173,7 +173,7 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
   have hG : MemLp G (ENNReal.ofReal q.toReal) μ := by
     rw [ENNReal.ofReal_toReal hqt]
     exact (memLp_indicator_iff_restrict (f := D) (p := q) (μ := μ)
-      B.isOpen.measurableSet).2 hD
+      B.isOpen.measurableSet.nullMeasurableSet).2 hD
   filter_upwards [ae_restrict_of_ae (ae_tendsto_lintegral_enorm_sub_rpow_div hq1' hG),
     ae_restrict_mem B.isOpen.measurableSet] with x hx hxB
   set L := D x
@@ -246,7 +246,8 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
             exact eLpNorm_mono_measure _ (Measure.restrict_mono
               (by simpa only [add_sub_cancel_left] using hmx) le_rfl)
         _ = (∫⁻ y in closedBall x (2 * ‖h‖), ‖G y - G x‖ₑ ^ q.toReal ∂μ) ^ (1 / q.toReal) :=
-            eLpNorm_eq_lintegral_rpow_enorm_toReal (by positivity) hqt (by fun_prop)
+            eLpNorm_eq_lintegral_rpow_enorm_toReal (by positivity) hqt
+              (hG.aestronglyMeasurable.restrict.sub aestronglyMeasurable_const)
         _ = _ := by
             rw [← Measure.addHaar_closedBall μ x (by positivity)]
             congr 1

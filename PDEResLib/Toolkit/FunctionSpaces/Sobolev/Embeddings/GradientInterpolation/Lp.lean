@@ -515,9 +515,13 @@ private theorem eLpNorm_weakFDeriv_le_of_testFunction {p : ℝ≥0∞} (hp2 : 2 
   have hD2φ : AEStronglyMeasurable (iteratedFDeriv ℝ 2 φ) (μ.restrict Ω) :=
     (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable
   have h1 := eLpNorm_le_eLpNorm_sub_add hp1 (hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable hDφ
-  have h0 := eLpNorm_le_eLpNorm_sub_add hp1 hφm hW.memLp.1
-  have h2 := eLpNorm_le_eLpNorm_sub_add hp1 hD2φ (hW.memLp_weakIteratedFDeriv le_rfl).1
-  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (ae_of_all _ fun x => norm_sub_rev (weakFDeriv μ Ω u x)
+  have h0 := eLpNorm_le_eLpNorm_sub_add hp1 hφm hW.memLp.aestronglyMeasurable
+  have h2 := eLpNorm_le_eLpNorm_sub_add hp1 hD2φ
+    (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+  rw [eLpNorm_congr_norm_ae
+    ((hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable.sub hDφ)
+    (hDφ.sub (hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable)
+    (ae_of_all _ fun x => norm_sub_rev (weakFDeriv μ Ω u x)
     (fderiv ℝ φ x))] at h1
   refine h1.trans (add_le_add le_rfl (hcl.trans ?_))
   gcongr
@@ -535,23 +539,26 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_le {p : ℝ≥0∞} {u : E → ℝ} (hu : 
   set ν := μ.restrict Ω
   set c := ENNReal.ofReal (√((finrank ℝ E : ℝ) + p.toReal - 2))
   have ht0 : Tendsto (fun n => eLpNorm (fun x => φ n x - u x) p ν) atTop (𝓝 0) := by
-    refine (hφ 0 (Nat.zero_le _)).congr fun n =>
-      eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => ?_)
-    have : iteratedFDeriv ℝ 0 (φ n) x - weakIteratedFDeriv μ Ω 0 u x =
-        (continuousMultilinearCurryFin0 ℝ E ℝ).symm (φ n x - u x) := by
+    refine (hφ 0 (Nat.zero_le _)).congr fun n => ?_
+    have : (fun x => iteratedFDeriv ℝ 0 (φ n) x - weakIteratedFDeriv μ Ω 0 u x) =
+        fun x => (continuousMultilinearCurryFin0 ℝ E ℝ).symm (φ n x - u x) := by
+      funext x
       rw [weakIteratedFDeriv_zero_apply, map_sub]
       congr 1
-    rw [this, LinearIsometryEquiv.norm_map]
+    rw [this]
+    exact eLpNorm_linearIsometryEquiv_comp _ _
   have ht1 : Tendsto (fun n => eLpNorm (fun x => fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) p ν)
       atTop (𝓝 0) := by
-    refine (hφ 1 (by norm_num)).congr fun n =>
-      eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => ?_)
-    have : iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x =
-        (continuousMultilinearCurryFin1 ℝ E ℝ).symm (fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) := by
+    refine (hφ 1 (by norm_num)).congr fun n => ?_
+    have : (fun x => iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x) =
+        fun x => (continuousMultilinearCurryFin1 ℝ E ℝ).symm
+          (fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) := by
+      funext x
       rw [weakIteratedFDeriv_one_eq, map_sub]
       congr 1
       ext m; simp [iteratedFDeriv_one_apply]
-    rw [this, LinearIsometryEquiv.norm_map]
+    rw [this]
+    exact eLpNorm_linearIsometryEquiv_comp _ _
   have ht2 := hφ 2 le_rfl
   have hA : eLpNorm u p ν ≠ ⊤ := hW.memLp.eLpNorm_ne_top
   have hB : eLpNorm (weakIteratedFDeriv μ Ω 2 u) p ν ≠ ⊤ :=

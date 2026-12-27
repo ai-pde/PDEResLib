@@ -198,7 +198,9 @@ theorem HasLipschitzBoundary.exists_extension_memWkp_one
     rw [hT, hT, hx]
   · exact hχ.continuous.aestronglyMeasurable.smul
       (A.toGraphAtlas.aestronglyMeasurable_extension μ hΩm hf)
-  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono (by fun_prop) fun x => by
+  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono
+          (hχ.continuous.aestronglyMeasurable.smul
+            (A.toGraphAtlas.aestronglyMeasurable_extension μ hΩm hf)) fun x => by
           rw [hT, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
           exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
       _ ≤ _ := A.toGraphAtlas.eLpNorm_extension_le μ hΩm hp hf
@@ -281,7 +283,7 @@ theorem coe_boxOpens (e : E ≃L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
 theorem isBounded_boxOpens (e : E ≃L[ℝ] (ι → ℝ)) (a b : ι → ℝ) :
     IsBounded (boxOpens e a b : Set E) := by
   rw [coe_boxOpens, ← e.image_symm_eq_preimage]
-  exact e.symm.lipschitz.isBounded_image (isBounded_openBox a b)
+  exact (e.symm : _ →L[ℝ] _).lipschitzWith.isBounded_image (isBounded_openBox a b)
 
 end Coordinates
 

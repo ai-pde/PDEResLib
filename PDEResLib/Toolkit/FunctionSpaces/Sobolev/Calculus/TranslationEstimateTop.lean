@@ -148,7 +148,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
       (hf0.mono_measure (Measure.restrict_mono (fun x hx => by
         simpa using hA x hx 0 ⟨le_rfl, zero_le_one⟩) le_rfl))
   have hgR : ∀ R, AEStronglyMeasurable g (μ.restrict (AR R)) := fun R =>
-    hgA.mono_measure (Measure.restrict_mono (fun x hx => hx.1) le_rfl)
+    hgA.mono_measure (Measure.restrict_mono (show AR R ⊆ A from fun x hx => hx.1) le_rfl)
   have hpiece : ∀ R, eLpNorm g ⊤ (μ.restrict (AR R)) ≤ ‖h‖ₑ * D := by
     intro R
     have hgm := hgR R

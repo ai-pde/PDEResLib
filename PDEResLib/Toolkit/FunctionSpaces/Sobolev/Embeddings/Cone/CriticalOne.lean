@@ -80,9 +80,9 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
   rcases eq_or_ne lam 0 with rfl | hl0
   · simp [ENNReal.zero_rpow_of_pos hQ0]
   -- the representative
-  set g := hf.memLp.1.mk f
-  have hg : StronglyMeasurable g := hf.memLp.1.stronglyMeasurable_mk
-  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.1.ae_eq_mk
+  set g := hf.memLp.aestronglyMeasurable.mk f
+  have hg : StronglyMeasurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk
+  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
   have hgW : MemWkp μ U 1 1 g := hf.congr_ae hfg
   have hUm : MeasurableSet (U : Set E) := U.isOpen.measurableSet
   rw [eLpNorm_congr_ae hfg, eLpNorm_congr_ae (weakFDeriv_congr_ae hfg)]
@@ -172,9 +172,9 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
   set ν := μ.restrict A
   set νU := μ.restrict (U : Set E)
   -- a measurable representative
-  set g := hf.memLp.1.mk f
-  have hfg : f =ᵐ[νU] g := hf.memLp.1.ae_eq_mk
-  have hgm : Measurable g := hf.memLp.1.stronglyMeasurable_mk.measurable
+  set g := hf.memLp.aestronglyMeasurable.mk f
+  have hfg : f =ᵐ[νU] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
+  have hgm : Measurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk.measurable
   have hg : MemWkp μ U 1 1 g := hf.congr_ae hfg
   rw [eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hAU hfg), eLpNorm_congr_ae hfg,
     eLpNorm_congr_ae (weakFDeriv_congr_ae hfg)]
@@ -271,8 +271,11 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
     · rw [indicator_of_notMem hx, indicator_of_notMem hx]
       exact le_of_eq (enorm_zero (E := E →L[ℝ] ℝ))
   have hsum : ∑' k, eLpNorm (weakFDeriv μ U (v k)) 1 νU ≤ Y := by
-    simp only [Y, eLpNorm_one_eq_lintegral_enorm]
-    rw [← lintegral_tsum fun k => ((hvW k).memLp_weakFDeriv le_rfl).1.enorm]
+    have hDvm := fun k => ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable
+    simp_rw [fun k => eLpNorm_one_eq_lintegral_enorm (hDvm k)]
+    rw [show Y = _ from
+      eLpNorm_one_eq_lintegral_enorm (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
+      ← lintegral_tsum fun k => (hDvm k).enorm]
     refine lintegral_mono_ae ?_
     filter_upwards [ae_all_iff.2 hDv] with x hx
     refine (ENNReal.tsum_le_tsum fun k => ?_).trans (tsum_indicator_dyadic_le hτ0 |g x|
@@ -295,7 +298,8 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
   have hdy := lintegral_rpow_le_dyadic (ν := ν) zero_le_one hQ1.le hgm hτ0
   rw [tsum_eq_zero_add' ENNReal.summable] at hdy
   have hXA : ∫⁻ x, ‖g x‖ₑ ^ (1 : ℝ) ∂ν ≤ X := by
-    simp only [ENNReal.rpow_one, X, eLpNorm_one_eq_lintegral_enorm]
+    rw [show X = _ from eLpNorm_one_eq_lintegral_enorm hg.memLp.aestronglyMeasurable]
+    simp only [ENNReal.rpow_one]
     exact lintegral_mono' (Measure.restrict_mono hAU le_rfl) le_rfl
   have hterm0 : ENNReal.ofReal (τ * 2 ^ (0 + 1)) ^ Q * ν {x | τ * 2 ^ 0 < |g x|} ≤
       2 ^ Q * (ENNReal.ofReal τ ^ (Q - 1) * X) := by
@@ -402,7 +406,9 @@ theorem MemWkp.memLp_sobolevConjugate_one_of_hasConeCondition {Ω : Opens E}
     (hΩ : HasConeCondition (Ω : Set E)) (hn : 2 ≤ finrank ℝ E) {f : E → ℝ}
     (hf : MemWkp μ Ω 1 1 f) : MemLp f (sobolevConjugate (finrank ℝ E) 1) (μ.restrict Ω) := by
   obtain ⟨C, hC, hmain⟩ := hΩ.exists_eLpNorm_sobolevConjugate_one_le μ hn
-  refine ⟨hf.memLp.1, (hmain f hf).trans_lt (ENNReal.mul_lt_top hC ?_)⟩
+  refine (memLp_iff_eLpNorm_of_ne_zero (ENNReal.coe_ne_zero.2
+    (sobolevConjugate_pos one_pos (by exact_mod_cast Nat.lt_of_succ_le hn)).ne')).2
+    ((hmain f hf).trans_lt (ENNReal.mul_lt_top hC ?_))
   exact ENNReal.add_lt_top.2 ⟨hf.memLp.eLpNorm_lt_top,
     (hf.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩
 

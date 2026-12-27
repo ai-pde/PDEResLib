@@ -326,7 +326,8 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
     have hG' : eLpNorm G (ENNReal.ofReal p) μ = eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p)
         (μ.restrict Ω) := by
       rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet.nullMeasurableSet,
-        eLpNorm_enorm _ (measurable_fderiv ℝ ψ).aestronglyMeasurable]
+        eLpNorm_enorm _
+        ((hψ.continuousOn_fderiv_of_isOpen hΩ le_rfl).aestronglyMeasurable hΩ.measurableSet)]
     rw [← hG']
     exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
       (eLpNorm_lintegral_mul_sub_le hkm.aemeasurable hGm.aemeasurable hp hr hq0 hpqr)

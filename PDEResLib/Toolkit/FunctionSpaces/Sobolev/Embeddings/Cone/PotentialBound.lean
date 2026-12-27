@@ -272,7 +272,8 @@ theorem MemWkp.enorm_coneAverage_half_sub_le {U : Opens E} {g : E → F} {p : �
       have := (convex_finiteCone x c (2 * ρ) r).add_smul_sub_mem h₁ h₂ ht
       rwa [add_sub_cancel_left] at this
     have htrans := hgV.eLpNorm_sub_comp_add_le le_rfl ENNReal.one_ne_top hseg
-    rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)] at htrans
+    rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), 
+      eLpNorm_one_eq_lintegral_enorm (hgV.memLp_weakFDeriv le_rfl).aestronglyMeasurable] at htrans
     refine htrans.trans ?_
     rw [lintegral_congr_ae (hDV.mono fun z hz => by rw [hz])]
     gcongr
@@ -307,7 +308,7 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
         rieszPotential μ 1 ((U : Set E).indicator fun z => ‖weakFDeriv μ U f z‖ₑ) x := by
   set g := hf.memLp.aestronglyMeasurable.mk f
   have hg : StronglyMeasurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk
-  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.1.ae_eq_mk
+  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
   have hgW : MemWkp μ U p 1 g := hf.congr_ae hfg
   have hUm : MeasurableSet (U : Set E) := U.isOpen.measurableSet
   set L := ‖c‖ + r
@@ -316,7 +317,8 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
   have hΛ₀ : 0 ≤ Λ₀ := by have := measureReal_ball_one_pos μ; positivity
   set G : E → ℝ≥0∞ := (U : Set E).indicator fun z => ‖weakFDeriv μ U g z‖ₑ
   have hG : AEMeasurable G μ :=
-    (aemeasurable_indicator_iff hUm).2 (hgW.memLp_weakFDeriv le_rfl).1.enorm
+    (aemeasurable_indicator_iff hUm).2 
+      (hgW.memLp_weakFDeriv le_rfl).aestronglyMeasurable.enorm
   -- replace `Df` by `Dg` in the potential
   have hI : rieszPotential μ 1 ((U : Set E).indicator fun z => ‖weakFDeriv μ U f z‖ₑ) =
       rieszPotential μ 1 G := by

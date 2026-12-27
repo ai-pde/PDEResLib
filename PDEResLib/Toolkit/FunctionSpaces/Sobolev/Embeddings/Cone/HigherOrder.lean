@@ -277,7 +277,8 @@ theorem WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm [Fact (1 ≤ q)] (u : WkpSp
     eLpNorm (weakIteratedFDeriv μ Ω i u) q (μ.restrict Ω) ≤ ‖u‖ₑ := by
   refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hi)
   rw [homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hi⟩]
-  exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable fun x =>
+      FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 /-- A bound `‖D^j u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}` from an inclusion of function spaces. -/
 private theorem exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp [Fact (1 ≤ p)]

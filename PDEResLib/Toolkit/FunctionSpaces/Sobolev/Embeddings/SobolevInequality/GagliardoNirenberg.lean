@@ -136,27 +136,14 @@ theorem MemWkpZero.eLpNorm_le_mul_rpow_of_forall_testFunction {p q : ℝ≥0∞}
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
   [μ.IsAddHaarMeasure] in
 /-- `‖φ²‖_{Lᵖ} = ‖φ‖_{L^{2p}}²`. -/
-theorem eLpNorm_mul_self (φ : E → ℝ) (p : ℝ≥0∞) :
+theorem eLpNorm_mul_self {φ : E → ℝ} (hφ : AEStronglyMeasurable φ μ) (p : ℝ≥0∞) :
     eLpNorm (fun x => φ x * φ x) p μ =
       eLpNorm φ (p * 2) μ ^ (2 : ℝ) := by
-  rcases eq_or_ne p 0 with rfl | hp0
-  · simp [eLpNorm]
-  rcases eq_or_ne p ∞ with rfl | hpt
-  · rw [ENNReal.top_mul two_ne_zero, eLpNorm_exponent_top (by fun_prop),
-      eLpNorm_exponent_top (by fun_prop)]
-    simp only [eLpNormEssSup_eq_essSup_eNorm, eNorm_mul]
-    simp_rw [← sq (‖φ _‖ₑ), ← ENNReal.rpow_two]
-    let iso := (ENNReal.strictMono_rpow_of_pos two_pos).orderIsoOfSurjective _
-      (ENNReal.rpow_left_bijective (by norm_num : (2 : ℝ) ≠ 0)).2
-    exact (iso.essSup_apply (fun x => ‖φ x‖ₑ) μ).symm
-  have h2p : p * 2 ≠ 0 := mul_ne_zero hp0 two_ne_zero
-  have h2t : p * 2 ≠ (⊤ : ℝ≥0∞) := ENNReal.mul_ne_top hpt ENNReal.ofNat_ne_top
   have he : (fun x => φ x * φ x) = fun x => ‖φ x‖ ^ (2 : ℝ) := by
     funext x
     rw [Real.rpow_two, Real.norm_eq_abs, sq_abs, sq]
-  rw [he, eLpNorm, if_neg hp0, if_neg hpt,
-    eLpNorm, if_neg h2p, if_neg h2t, ENNReal.toReal_mul, ENNReal.toReal_ofNat]
-  exact eLpNorm'_norm_rpow φ p.toReal 2 two_pos
+  have h := eLpNorm_norm_rpow (p := p) φ hφ (two_pos : (0 : ℝ) < 2)
+  rwa [ENNReal.ofReal_ofNat, ← he] at h
 
 omit [μ.IsAddHaarMeasure] in
 /-- `‖D(φ²)‖_{L¹} ≤ 2 ‖φ‖_{L²} ‖Dφ‖_{L²}` for `φ ∈ C¹(E)`. -/
@@ -187,7 +174,7 @@ theorem exists_eLpNorm_four_le_of_finrank_eq_two (μ : Measure E) [μ.IsAddHaarM
   have hψc : HasCompactSupport fun x => φ x * φ x := hc.mul_right
   have h : eLpNorm (fun x => φ x * φ x) 2 μ ≤ K * eLpNorm (fderiv ℝ fun x => φ x * φ x) 1 μ :=
     eLpNorm_le_eLpNorm_fderiv_one μ hψ hψc hconj
-  rw [eLpNorm_mul_self] at h
+  rw [eLpNorm_mul_self hφ.continuous.aestronglyMeasurable] at h
   have h2 := h.trans (mul_le_mul_right (eLpNorm_fderiv_mul_self_le (μ := μ) hφ) _)
   have h3 := ENNReal.rpow_le_rpow h2 (by norm_num : (0 : ℝ) ≤ 1 / 2)
   rw [← ENNReal.rpow_mul, show (2 : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one,
@@ -209,7 +196,7 @@ theorem exists_eLpNorm_six_le_of_finrank_eq_one (μ : Measure E) [μ.IsAddHaarMe
   have hψc : HasCompactSupport fun x => φ x * φ x := hc.mul_right
   -- `‖φ‖_∞² ≤ 2 C₁ ‖φ‖₂ ‖Dφ‖₂`
   have h := (hC₁ _ hψ hψc).trans (mul_le_mul_right (eLpNorm_fderiv_mul_self_le (μ := μ) hφ) _)
-  rw [eLpNorm_mul_self, ENNReal.top_mul two_ne_zero] at h
+  rw [eLpNorm_mul_self hφ.continuous.aestronglyMeasurable, ENNReal.top_mul two_ne_zero] at h
   -- interpolation between `L²` and `L^∞`
   have hI := Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow (μ := μ) (r := 6)
     hφ.continuous.aestronglyMeasurable (p := 2) (q := ⊤) two_ne_zero ENNReal.top_ne_zero

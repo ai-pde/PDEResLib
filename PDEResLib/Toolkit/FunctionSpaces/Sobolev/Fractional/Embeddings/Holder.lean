@@ -63,33 +63,46 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
   {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   {μ : Measure E} {Ω : Set E} {s : ℝ} {g : E → G}
 
+/-- `‖z.1 - z.2‖^{-s} ‖g z.1 - g z.2‖ ≤ C` iff `‖g z.1 - g z.2‖ ≤ C ‖z.1 - z.2‖ˢ`. -/
+private theorem enorm_fracDiffQuot_top_le_iff {C : ℝ≥0∞} (z : E × E) :
+    ‖fracDiffQuot ⊤ s g z‖ₑ ≤ C ↔ ‖g z.1 - g z.2‖ₑ ≤ C * ‖z.1 - z.2‖ₑ ^ s := by
+  rw [enorm_fracDiffQuot]
+  simp only [ENNReal.inv_top, ENNReal.toReal_zero, mul_zero, add_zero]
+  rcases eq_or_ne z.1 z.2 with h | h
+  · simp [h]
+  have h0 : ‖z.1 - z.2‖ₑ ^ s ≠ 0 :=
+    (ENNReal.rpow_pos (enorm_pos.2 (sub_ne_zero.2 h)) enorm_ne_top).ne'
+  have ht : ‖z.1 - z.2‖ₑ ^ s ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_ne_zero (enorm_ne_zero.2 (sub_ne_zero.2 h)) enorm_ne_top
+  exact ENNReal.div_le_iff h0 ht
+
 /-- `[g]_{W^{s,∞}(Ω)} ≤ C` iff `‖g x - g y‖ ≤ C ‖x - y‖ˢ` for a.e. `(x, y) ∈ Ω × Ω`, for every
-`g`, every set `Ω` and every order `s`. -/
-theorem fracDiffENorm_top_le_iff {C : ℝ≥0∞} :
+set `Ω`, every order `s` and every `g` whose difference quotient is a.e. strongly measurable. -/
+theorem fracDiffENorm_top_le_iff {C : ℝ≥0∞}
+    (hg : AEStronglyMeasurable (fracDiffQuot ⊤ s g) ((μ.restrict Ω).prod (μ.restrict Ω))) :
     fracDiffENorm μ Ω ⊤ s g ≤ C ↔
       ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), ‖g z.1 - g z.2‖ₑ ≤ C * ‖z.1 - z.2‖ₑ ^ s := by
-  have hpt : ∀ z : E × E, ‖fracDiffQuot ⊤ s g z‖ₑ ≤ C ↔
-      ‖g z.1 - g z.2‖ₑ ≤ C * ‖z.1 - z.2‖ₑ ^ s := fun z => by
-    rw [enorm_fracDiffQuot]
-    simp only [ENNReal.inv_top, ENNReal.toReal_zero, mul_zero, add_zero]
-    rcases eq_or_ne z.1 z.2 with h | h
-    · simp [h]
-    have h0 : ‖z.1 - z.2‖ₑ ^ s ≠ 0 :=
-      (ENNReal.rpow_pos (enorm_pos.2 (sub_ne_zero.2 h)) enorm_ne_top).ne'
-    have ht : ‖z.1 - z.2‖ₑ ^ s ≠ ⊤ :=
-      ENNReal.rpow_ne_top_of_ne_zero (enorm_ne_zero.2 (sub_ne_zero.2 h)) enorm_ne_top
-    exact ENNReal.div_le_iff h0 ht
-  rw [fracDiffENorm, eLpNorm_exponent_top (by fun_prop), eLpNormEssSup]
-  refine ⟨fun h => ?_, fun h => essSup_le_of_ae_le _ (h.mono fun z hz => (hpt z).2 hz)⟩
+  rw [fracDiffENorm, eLpNorm_exponent_top hg, eLpNormEssSup]
+  refine ⟨fun h => ?_, fun h => essSup_le_of_ae_le _
+    (h.mono fun z hz => (enorm_fracDiffQuot_top_le_iff z).2 hz)⟩
   filter_upwards [ENNReal.ae_le_essSup fun z => ‖fracDiffQuot ⊤ s g z‖ₑ] with z hz
-  exact (hpt z).1 (hz.trans h)
+  exact (enorm_fracDiffQuot_top_le_iff z).1 (hz.trans h)
+
+/-- `[g]_{W^{s,∞}(Ω)} ≤ C` gives `‖g x - g y‖ ≤ C ‖x - y‖ˢ` for a.e. `(x, y) ∈ Ω × Ω`, for every
+`g`, every set `Ω` and every order `s`. -/
+theorem ae_enorm_sub_le_of_fracDiffENorm_top_le {C : ℝ≥0∞} (h : fracDiffENorm μ Ω ⊤ s g ≤ C) :
+    ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), ‖g z.1 - g z.2‖ₑ ≤ C * ‖z.1 - z.2‖ₑ ^ s := by
+  by_cases hg : AEStronglyMeasurable (fracDiffQuot ⊤ s g) ((μ.restrict Ω).prod (μ.restrict Ω))
+  · exact (fracDiffENorm_top_le_iff hg).1 h
+  · rw [fracDiffENorm, eLpNorm_of_not_aestronglyMeasurable hg, top_le_iff] at h
+    exact Eventually.of_forall fun z => (enorm_fracDiffQuot_top_le_iff z).1 (h ▸ le_top)
 
 /-- A finite bound `[g]_{W^{s,∞}(Ω)} ≤ C` is the a.e. pointwise Hölder bound
 `‖g x - g y‖ ≤ C ‖x - y‖ˢ` on `Ω × Ω`. -/
 theorem ae_norm_sub_le_of_fracDiffENorm_top_le {C : ℝ≥0∞} (hC : C ≠ ⊤)
     (h : fracDiffENorm μ Ω ⊤ s g ≤ C) :
     ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), ‖g z.1 - g z.2‖ ≤ C.toReal * ‖z.1 - z.2‖ ^ s := by
-  filter_upwards [fracDiffENorm_top_le_iff.1 h] with z hz
+  filter_upwards [ae_enorm_sub_le_of_fracDiffENorm_top_le h] with z hz
   rcases eq_or_ne z.1 z.2 with h' | h'
   · rw [h', sub_self, norm_zero]
     exact mul_nonneg ENNReal.toReal_nonneg (Real.rpow_nonneg (norm_nonneg _) _)
@@ -100,22 +113,26 @@ theorem ae_norm_sub_le_of_fracDiffENorm_top_le {C : ℝ≥0∞} (hC : C ≠ ⊤)
   exact hz
 
 /-- A Hölder function on all of `E` has `[g]_{W^{r,∞}(Ω)} ≤ C` on every set. -/
-theorem fracDiffENorm_top_le_of_holderWith {C r : ℝ≥0} (h : HolderWith C r g) :
+theorem fracDiffENorm_top_le_of_holderWith {C r : ℝ≥0} (h : HolderWith C r g)
+    (hg : AEStronglyMeasurable (fracDiffQuot ⊤ r g) ((μ.restrict Ω).prod (μ.restrict Ω))) :
     fracDiffENorm μ Ω ⊤ r g ≤ C :=
-  fracDiffENorm_top_le_iff.2 (Eventually.of_forall fun z => by
+  (fracDiffENorm_top_le_iff hg).2 (Eventually.of_forall fun z => by
     simpa only [edist_eq_enorm_sub] using h.edist_le z.1 z.2)
 
 /-- `[g]_{W^{r,∞}(Ω)} ≤ eHolderNorm r g`. -/
-theorem fracDiffENorm_top_le_eHolderNorm (r : ℝ≥0) (g : E → G) :
+theorem fracDiffENorm_top_le_eHolderNorm (r : ℝ≥0) (g : E → G)
+    (hg : AEStronglyMeasurable (fracDiffQuot ⊤ r g) ((μ.restrict Ω).prod (μ.restrict Ω))) :
     fracDiffENorm μ Ω ⊤ r g ≤ eHolderNorm r g :=
-  le_iInf₂ fun _ hC => fracDiffENorm_top_le_of_holderWith hC
+  le_iInf₂ fun _ hC => fracDiffENorm_top_le_of_holderWith hC hg
 
 /-- A function which is `HolderOnWith C r` on a null-measurable set `Ω` has
 `[g]_{W^{r,∞}(Ω)} ≤ C`. -/
 theorem fracDiffENorm_top_le_of_holderOnWith [SFinite μ] (hΩ : NullMeasurableSet Ω μ)
-    {C r : ℝ≥0} (h : HolderOnWith C r g Ω) : fracDiffENorm μ Ω ⊤ r g ≤ C := by
+    {C r : ℝ≥0} (h : HolderOnWith C r g Ω)
+    (hg : AEStronglyMeasurable (fracDiffQuot ⊤ r g) ((μ.restrict Ω).prod (μ.restrict Ω))) :
+    fracDiffENorm μ Ω ⊤ r g ≤ C := by
   have hm : ∀ᵐ x ∂μ.restrict Ω, x ∈ Ω := ae_restrict_mem₀ hΩ
-  refine fracDiffENorm_top_le_iff.2 ?_
+  refine (fracDiffENorm_top_le_iff hg).2 ?_
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae hm,
     Measure.quasiMeasurePreserving_snd.ae hm] with z h₁ h₂
   simpa only [edist_eq_enorm_sub] using h.edist_le h₁ h₂
@@ -303,7 +320,7 @@ omit [SecondCountableTopology E] [SFinite μ] in
 private theorem ae_edist_le_of_fracDiffENorm_top_le (h : fracDiffENorm μ Ω ⊤ r g ≤ C) :
     ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω),
       edist (g z.1) (g z.2) ≤ C * edist z.1 z.2 ^ (r : ℝ) := by
-  simpa only [edist_eq_enorm_sub] using fracDiffENorm_top_le_iff.1 h
+  simpa only [edist_eq_enorm_sub] using ae_enorm_sub_le_of_fracDiffENorm_top_le h
 
 /-- **A finite `p = ∞` seminorm gives a Hölder bound on a full-measure subset**: if
 `[g]_{W^{r,∞}(Ω)} ≤ C`, `0 < r`, and `Ω` is null-measurable, then `g` is `HolderOnWith C r` on a

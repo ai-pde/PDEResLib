@@ -52,7 +52,7 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
       Cn * Real.toNNReal (p * ((finrank ℝ E : ℝ) - 1) / ((finrank ℝ E : ℝ) - p)) *
         eLpNorm (fderiv ℝ u) p μ := by
   by_cases hp'0 : p' = 0
-  · simp [hp'0]
+  · simp [hp'0, eLpNorm_exponent_zero hu.continuous.aestronglyMeasurable]
   set n := finrank ℝ E
   have h1n : (1 : ℝ) < n := by exact_mod_cast hn.lt
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp
@@ -84,11 +84,11 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
     simp [field, this]
   have h4γ : (γ : ℝ) ≠ 0 := (zero_lt_one.trans h1γ).ne'
   by_cases h3u : ∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ = 0
-  · rw [eLpNorm_nnreal_eq_lintegral hp'0 (by fun_prop), h3u, ENNReal.zero_rpow_of_pos] <;> positivity
+  · rw [eLpNorm_nnreal_eq_lintegral hp'0 hu.continuous.aestronglyMeasurable, h3u, ENNReal.zero_rpow_of_pos] <;> positivity
   have h4u : ∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ ≠ ∞ := by
     refine lintegral_rpow_enorm_lt_top_of_eLpNorm'_lt_top
       ((NNReal.coe_pos.trans pos_iff_ne_zero).mpr hp'0) ?_ |>.ne
-    rw [← eLpNorm_nnreal_eq_eLpNorm' hp'0 (by fun_prop)]
+    rw [← eLpNorm_nnreal_eq_eLpNorm' hp'0 hu.continuous.aestronglyMeasurable]
     exact hu.continuous.memLp_of_hasCompactSupport (μ := μ) h2u |>.eLpNorm_lt_top
   have h5u : (∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / q) ≠ 0 :=
     ENNReal.rpow_pos (pos_iff_ne_zero.mpr h3u) h4u |>.ne'
@@ -108,7 +108,6 @@ theorem eLpNorm_le_eLpNorm_fderiv_of_eq_of_endpoint
       · gcongr
         simp_rw [← mul_assoc]
         exact enorm_fderiv_norm_rpow_le (hu.differentiable one_ne_zero) h1γ
-      dsimp [enorm]
       fun_prop
     _ ≤ Cn * γ * ((∫⁻ x, ‖u x‖ₑ ^ (p' : ℝ) ∂μ) ^ (1 / q) *
         (∫⁻ x, ‖fderiv ℝ u x‖ₑ ^ (p : ℝ) ∂μ) ^ (1 / (p : ℝ))) := by

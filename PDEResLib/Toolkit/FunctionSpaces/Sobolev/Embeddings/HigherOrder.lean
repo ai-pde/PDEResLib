@@ -64,7 +64,9 @@ theorem MemWkp.memWkp_sobolevConjugate {p : ℝ≥0} {k : ℕ} (hf : MemWkp μ �
   have hgns := hD.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_eq hp hn
     (inv_sobolevConjugate (zero_lt_one.trans_le hp) hpn)
   rw [restrict_top_eq]
-  refine hgns.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_)
+  refine (memLp_iff_eLpNorm_of_ne_zero (ENNReal.coe_ne_zero.2
+    (sobolevConjugate_pos (zero_lt_one.trans_le hp) hpn).ne')).2
+    (hgns.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_))
   simpa only [restrict_top_eq] using (hD.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top
 
 /-- Exponent bookkeeping for one Sobolev step: if `(m + 1) p < n` and `1/q = 1/p - (m+1)/n`, then
@@ -157,7 +159,8 @@ theorem exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv {m : ℕ} {p q : ℝ≥0} (
   have := hC f (by simpa using hf)
   rw [zero_add] at this
   refine le_of_eq_of_le ?_ this
-  exact eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => by simp)
+  rw [weakIteratedFDeriv_zero]
+  exact (eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f).symm
 
 /-- **Hölder continuity of the derivatives of `W^{i+1+m,p}(E; F)` functions**, `F`
 finite-dimensional, `1 ≤ p`, `m p < n < (m + 1) p`: the weak differential `D^i f` has a

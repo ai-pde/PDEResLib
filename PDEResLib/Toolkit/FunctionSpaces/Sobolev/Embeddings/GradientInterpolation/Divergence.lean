@@ -87,8 +87,9 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   -- `F ∈ L^{p'}(Ω)`
   have hF : MemLp F q ν := by
     have hpow : MemLp (fun x => ‖Du x‖ ^ (r - 1)) q ν := by
-      refine ⟨(hDu.aestronglyMeasurable.norm.aemeasurable.pow_const _).aestronglyMeasurable, ?_⟩
-      have e := eLpNorm_norm_rpow (μ := ν) (p := q) Du (by fun_prop) (show 0 < r - 1 by linarith)
+      refine (memLp_iff_eLpNorm_of_ne_zero
+        (ENNReal.ofReal_pos.2 (div_pos hr0 (by linarith))).ne').2 ?_
+      have e := eLpNorm_norm_rpow (μ := ν) (p := q) Du hDu.aestronglyMeasurable (show 0 < r - 1 by linarith)
       have hq : q * ENNReal.ofReal (r - 1) = p := by
         rw [← ENNReal.ofReal_mul (div_nonneg hr0.le (by linarith)),
           div_mul_cancel₀ _ (by linarith),
@@ -163,7 +164,7 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   simp_rw [e] at hH
   have hmain : X ≤ (K * A ^ (1 / r) * B ^ (1 / r)) * X ^ ((r - 2) / r) := by
     have hug : Integrable (fun x => u x * g x) ν := by
-      have := MemLp.mul' (p := p) (q := q) (r := 1) hg huL
+      have := MemLp.mul' (p := p) (q := q) (r := 1) huL hg
       exact memLp_one_iff_integrable.1 this
     calc X = -∫ x in Ω, u x * g x ∂μ := hX
       _ ≤ ∫ x in Ω, |u x| * |g x| ∂μ := by

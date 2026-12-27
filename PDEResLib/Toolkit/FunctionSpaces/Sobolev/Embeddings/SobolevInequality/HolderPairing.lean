@@ -68,8 +68,9 @@ theorem MemWkpZero.integrableOn_smul {r : ℝ≥0∞}
     (hv : MemWkpZero μ Ω p 1 v) (hp : 1 ≤ p) (hpn : p < finrank ℝ E) {f : E → ℝ}
     (hf : MemLp f r (μ.restrict Ω)) : IntegrableOn (fun x => f x • v x) Ω μ := by
   refine memLp_one_iff_integrable.1 ?_
-  refine (hv.eLpNorm_smul_le hp hpn hf.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hf.eLpNorm_lt_top
-    (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_))
+  refine (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2
+    ((hv.eLpNorm_smul_le hp hpn hf.aestronglyMeasurable).trans_lt
+      (ENNReal.mul_lt_top hf.eLpNorm_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_)))
   exact (hv.memWkp.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top
 
 /-- **Potentials paired with `W₀^{1,p}(Ω)`**: for `1 ≤ p < n`, `1/s + 1/p* = 1/t`,

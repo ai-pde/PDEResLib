@@ -351,9 +351,14 @@ theorem aestronglyMeasurable_partition_smul (o : Option A.ι) {g : E → G}
 /-- `‖ψ o • g‖_{Lᵖ(E)} ≤ ‖g‖_{Lᵖ(fold domain of o)}`. -/
 theorem eLpNorm_partition_smul_le (o : Option A.ι) (g : E → G) (p : ℝ≥0∞) :
     eLpNorm (fun x => A.partition o x • g x) p μ ≤ eLpNorm g p (μ.restrict (A.foldDomain o)) := by
+  by_cases hg : AEStronglyMeasurable g (μ.restrict (A.foldDomain o))
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hg]
+    exact le_top
   rw [A.partition_smul_eq_indicator o g, eLpNorm_indicator_eq_eLpNorm_restrict
-    (A.isOpen_foldDomain o).measurableSet]
-  refine eLpNorm_mono (by fun_prop) fun x => ?_
+    (A.isOpen_foldDomain o).measurableSet.nullMeasurableSet]
+  refine eLpNorm_mono
+    ((A.contDiff_partition o).continuous.aestronglyMeasurable.smul hg) fun x => ?_
   rw [norm_smul]
   exact mul_le_of_le_one_left (norm_nonneg _) (A.norm_partition_le_one o x)
 
@@ -442,7 +447,7 @@ theorem map_foldMap_le (hΩ : MeasurableSet Ω) (o : Option A.ι) :
 theorem quasiMeasurePreserving_foldMap (hΩ : MeasurableSet Ω) (o : Option A.ι) :
     Measure.QuasiMeasurePreserving (A.foldMap o) (μ.restrict (A.foldDomain o))
       (μ.restrict Ω) :=
-  ⟨A.measurable_foldMap hΩ o, absolutelyContinuous_map_of_map_le (A.map_foldMap_le μ hΩ o)⟩
+  ⟨(A.measurable_foldMap hΩ o).aemeasurable, absolutelyContinuous_map_of_map_le (A.map_foldMap_le μ hΩ o)⟩
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 

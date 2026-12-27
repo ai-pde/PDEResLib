@@ -90,7 +90,8 @@ theorem MemWkp.eLpNorm_le_of_forall_contDiff_of_convex {f : E → F} (hf : MemWk
         (hf.memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable)
       ((hφc n).aestronglyMeasurable.sub hfL.aestronglyMeasurable)
       (Eventually.of_forall fun x => ?_)
-    rw [weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
+    rw [Pi.sub_apply, weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp,
+      Function.comp_apply,
       ← map_sub, LinearIsometryEquiv.norm_map, Pi.sub_apply]
   have h1 := hφ 1 le_rfl
   -- the right-hand side converges

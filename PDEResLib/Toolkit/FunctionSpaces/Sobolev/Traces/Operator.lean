@@ -127,7 +127,8 @@ private theorem eLpNorm_le_of_lintegral_le {μ : Measure E} {p : ℝ≥0∞} (hp
     {C : ℝ≥0} {u : E → F} {D : E → E →L[ℝ] F}
     (h : ∫⁻ x, ‖u x‖ₑ ^ p.toReal ∂boundaryMeasure Ω ≤
       C * ∫⁻ x in Ω, (‖u x‖ₑ ^ p.toReal + ‖D x‖ₑ ^ p.toReal) ∂μ)
-    (hu : AEMeasurable (fun x => ‖u x‖ₑ ^ p.toReal) (μ.restrict Ω)) :
+    (huσ : AEStronglyMeasurable u (boundaryMeasure Ω)) (huΩ : AEStronglyMeasurable u (μ.restrict Ω))
+    (hD : AEStronglyMeasurable D (μ.restrict Ω)) :
     eLpNorm u p (boundaryMeasure Ω) ≤
       ((C ^ (1 / p.toReal) : ℝ≥0) : ℝ≥0∞) * (eLpNorm u p (μ.restrict Ω) +
         eLpNorm D p (μ.restrict Ω)) := by
@@ -142,15 +143,15 @@ private theorem eLpNorm_le_of_lintegral_le {μ : Measure E} {p : ℝ≥0∞} (hp
     rw [← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
   have hpow' : ∀ a : ℝ≥0∞, (a ^ (1 / p.toReal)) ^ p.toReal = a := fun a => by
     rw [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (by fun_prop),
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' huσ,
     ENNReal.coe_rpow_of_nonneg _ hr0]
   calc (∫⁻ x, ‖u x‖ₑ ^ p.toReal ∂boundaryMeasure Ω) ^ (1 / p.toReal)
       ≤ ((C : ℝ≥0∞) * (eLpNorm u p (μ.restrict Ω) ^ p.toReal +
           eLpNorm D p (μ.restrict Ω) ^ p.toReal)) ^ (1 / p.toReal) := by
         refine ENNReal.rpow_le_rpow (h.trans_eq ?_) hr0
-        rw [lintegral_add_left' hu,
-          eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (by fun_prop),
-          eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (by fun_prop), hpow', hpow']
+        rw [lintegral_add_left' (huΩ.enorm.pow_const _),
+          eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' huΩ,
+          eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' hD, hpow', hpow']
     _ = (C : ℝ≥0∞) ^ (1 / p.toReal) * (eLpNorm u p (μ.restrict Ω) ^ p.toReal +
           eLpNorm D p (μ.restrict Ω) ^ p.toReal) ^ (1 / p.toReal) :=
         ENNReal.mul_rpow_of_nonneg _ _ hr0
@@ -173,7 +174,8 @@ theorem HasLipschitzBoundary.exists_eLpNorm_boundaryMeasure_le (h : HasLipschitz
   obtain ⟨C, hC⟩ := h.exists_lintegral_boundaryMeasure_le (F := F) hb μ hq1
   refine ⟨C ^ (1 / p.toReal), fun u hu => ?_⟩
   exact eLpNorm_le_of_lintegral_le hp hp' (hC u hu)
-    (hu.continuous.enorm.measurable.pow_const _).aemeasurable
+    hu.continuous.aestronglyMeasurable hu.continuous.aestronglyMeasurable
+    (hu.continuous_fderiv one_ne_zero).aestronglyMeasurable
 
 end Inequality
 

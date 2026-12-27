@@ -256,7 +256,7 @@ theorem exists_fracDiffENorm_top_le_univ (hp : 1 ≤ p) (hp' : p ≠ ∞) (hτn 
     have ha0 : a 0 = ⨍ z in closedBall x r, g z ∂μ := by simp [ha]
     rw [← ha0]
     exact le_of_tendsto' (hlim.edist tendsto_const_nhds) hbound
-  rw [fracDiffENorm_top_le_iff]
+  rw [fracDiffENorm_top_le_iff (hg.aestronglyMeasurable.restrict.fracDiffQuot _ _)]
   have hL' : ∀ᵐ x ∂μ.restrict univ, ∀ r : ℝ, 0 < r →
       edist (g x) (⨍ z in closedBall x r, g z ∂μ) ≤ C₂ * ENNReal.ofReal (r ^ α) * S := by
     rwa [Measure.restrict_univ]

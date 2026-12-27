@@ -163,7 +163,6 @@ private theorem lt_of_memWkp_of_lt {Ω : Opens E} {y : E} (hy : y ∈ Ω) {q : �
       rw [← ENNReal.ofReal_coe_nnreal, coe_sobolevConjugate hqn1] at h
       convert h using 2
       · simp [n]
-      · rfl
     · have hqq : (q.toNNReal : ℝ) = q := Real.coe_toNNReal _ hq0.le
       have hw' : MemWkp μ B (q.toNNReal : ℝ≥0∞) 1 w := hwB
       have hq1' : 1 < q.toNNReal := by rw [← NNReal.coe_lt_coe, hqq]; exact_mod_cast hq1

@@ -468,7 +468,9 @@ theorem HasCkBoundary.exists_extension_memWkp {k : ℕ} (hC : HasCkBoundary k (�
     rw [hT, hT, hx]
   · exact hχ.continuous.aestronglyMeasurable.smul
       (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).1
-  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono (by fun_prop) fun x => by
+  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono
+          (hχ.continuous.aestronglyMeasurable.smul
+            (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).1) fun x => by
           rw [hT, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
           exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
       _ ≤ _ := (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).2
