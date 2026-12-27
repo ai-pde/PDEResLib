@@ -86,7 +86,7 @@ theorem WkpSpace.exists_continuousLinearMap_of_extension {n : ℕ} (T : (E → F
   have hT₀u : ∀ u, (T₀ u : E → F) =ᵐ[μ] T u := hcoe
   -- the `Lᵖ` bound of `T₀`
   have hLp : ∀ u, ‖(T₀ u).toLp‖ ≤ C * ‖u‖ := fun u => by
-    have h₁ := (hTb _ (u.memWkp.memLp.1)).2
+    have h₁ := (hTb _ (u.memWkp.memLp.aestronglyMeasurable)).2
     have e : eLpNorm ((T₀ u).toLp : E → F) p (μ.restrict ((⊤ : Opens E) : Set E)) =
         eLpNorm (T u) p μ := by
       rw [eLpNorm_congr_ae ((htopae _ _).2 (hT₀u u)), restrict_top_eq]

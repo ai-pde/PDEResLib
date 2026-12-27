@@ -514,7 +514,7 @@ private theorem eLpNorm_weakFDeriv_le_of_testFunction {p : ℝ≥0∞} (hp2 : 2 
     (hc.continuous_fderiv (by norm_num)).aestronglyMeasurable
   have hD2φ : AEStronglyMeasurable (iteratedFDeriv ℝ 2 φ) (μ.restrict Ω) :=
     (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable
-  have h1 := eLpNorm_le_eLpNorm_sub_add hp1 (hW.memLp_weakFDeriv (by norm_num)).1 hDφ
+  have h1 := eLpNorm_le_eLpNorm_sub_add hp1 (hW.memLp_weakFDeriv (by norm_num)).aestronglyMeasurable hDφ
   have h0 := eLpNorm_le_eLpNorm_sub_add hp1 hφm hW.memLp.1
   have h2 := eLpNorm_le_eLpNorm_sub_add hp1 hD2φ (hW.memLp_weakIteratedFDeriv le_rfl).1
   rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (ae_of_all _ fun x => norm_sub_rev (weakFDeriv μ Ω u x)
@@ -553,9 +553,9 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_le {p : ℝ≥0∞} {u : E → ℝ} (hu : 
       ext m; simp [iteratedFDeriv_one_apply]
     rw [this, LinearIsometryEquiv.norm_map]
   have ht2 := hφ 2 le_rfl
-  have hA : eLpNorm u p ν ≠ ⊤ := hW.memLp.2.ne
+  have hA : eLpNorm u p ν ≠ ⊤ := hW.memLp.eLpNorm_ne_top
   have hB : eLpNorm (weakIteratedFDeriv μ Ω 2 u) p ν ≠ ⊤ :=
-    (hW.memLp_weakIteratedFDeriv le_rfl).2.ne
+    (hW.memLp_weakIteratedFDeriv le_rfl).eLpNorm_ne_top
   have hrpow : ∀ {a : ℕ → ℝ≥0∞} {A : ℝ≥0∞}, Tendsto a atTop (𝓝 0) →
       Tendsto (fun n => (a n + A) ^ (1 / 2 : ℝ)) atTop (𝓝 (A ^ (1 / 2 : ℝ))) :=
     fun {a A} ha => by

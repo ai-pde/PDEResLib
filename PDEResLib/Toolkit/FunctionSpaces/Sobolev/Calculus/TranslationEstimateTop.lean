@@ -82,7 +82,7 @@ theorem eLpNorm_top_le_of_forall_eLpNorm_natCast_le {g : α → G} (hg : AEStron
     intro q hq
     have hq0 : (q : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Nat.one_le_iff_ne_zero.1 hq)
     have hqr : (0 : ℝ) < q := by exact_mod_cast hq
-    have h1 := mul_meas_ge_le_pow_eLpNorm' ν hq0 (ENNReal.natCast_ne_top q) c
+    have h1 := mul_meas_ge_le_pow_eLpNorm' ν hq0 (ENNReal.natCast_ne_top q) (f := g) c
     rw [ENNReal.toReal_natCast, ENNReal.rpow_natCast] at h1
     have h2 : eLpNorm g q ν ^ (q : ℝ) ≤ C ^ q * M := by
       refine (ENNReal.rpow_le_rpow (h q hq) hqr.le).trans_eq ?_
@@ -141,14 +141,17 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
           rw [norm_smul, Real.norm_of_nonneg ht.1]
           exact mul_le_of_le_one_left (norm_nonneg _) ht.2
       _ < R := hR
+  have hf0 : AEStronglyMeasurable f (μ.restrict Ω) := hf.memLp.aestronglyMeasurable
+  have hgA : AEStronglyMeasurable g (μ.restrict A) :=
+    (AEStronglyMeasurable.comp_add_right_restrict Ω.isOpen.measurableSet hf0 fun x hx => by
+      simpa using hA x hx 1 ⟨zero_le_one, le_rfl⟩).sub
+      (hf0.mono_measure (Measure.restrict_mono (fun x hx => by
+        simpa using hA x hx 0 ⟨le_rfl, zero_le_one⟩) le_rfl))
+  have hgR : ∀ R, AEStronglyMeasurable g (μ.restrict (AR R)) := fun R =>
+    hgA.mono_measure (Measure.restrict_mono (fun x hx => hx.1) le_rfl)
   have hpiece : ∀ R, eLpNorm g ⊤ (μ.restrict (AR R)) ≤ ‖h‖ₑ * D := by
     intro R
-    have hf0 : AEStronglyMeasurable f (μ.restrict Ω) := hf.memLp.1
-    have hgm : AEStronglyMeasurable g (μ.restrict (AR R)) :=
-      (AEStronglyMeasurable.comp_add_right_restrict Ω.isOpen.measurableSet hf0 fun x hx => by
-        simpa using hA x hx.1 1 ⟨zero_le_one, le_rfl⟩).sub
-        (hf0.mono_measure (Measure.restrict_mono (fun x hx => by
-          simpa using hA x hx.1 0 ⟨le_rfl, zero_le_one⟩) le_rfl))
+    have hgm := hgR R
     refine eLpNorm_top_le_of_forall_eLpNorm_natCast_le hgm (hfin R) fun q hq => ?_
     have hq1 : (1 : ℝ≥0∞) ≤ q := by exact_mod_cast hq
     have hfR' : MemWkp μ (ΩR R) ⊤ 1 f := hf.mono_set inf_le_left
@@ -159,7 +162,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
     rw [eLpNorm_weakFDeriv, eLpNorm_congr_ae (hf.weakIteratedFDeriv_mono_set_ae_eq inf_le_left
       le_rfl)]
     have hm : AEStronglyMeasurable (weakIteratedFDeriv μ Ω 1 f) (μ.restrict (ΩR R)) :=
-      (hf.memLp_weakIteratedFDeriv le_rfl).1.mono_measure (Measure.restrict_mono inf_le_left le_rfl)
+      (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.mono_measure (Measure.restrict_mono inf_le_left le_rfl)
     refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ le_top hm).trans ?_
     rw [Measure.restrict_apply_univ, ENNReal.toReal_top, div_zero, sub_zero,
       ENNReal.toReal_natCast]
@@ -167,13 +170,13 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
     exact (eLpNorm_mono_measure _ (Measure.restrict_mono inf_le_left le_rfl)).trans_eq
       (eLpNorm_weakFDeriv f ⊤ _).symm
   -- the pieces cover `A`
-  rw [eLpNorm_exponent_top (by fun_prop)]
+  rw [eLpNorm_exponent_top hgA]
   refine eLpNormEssSup_le_of_ae_enorm_bound ?_
   have hU : ∀ᵐ x ∂μ.restrict (⋃ R, AR R), ‖g x‖ₑ ≤ ‖h‖ₑ * D := by
     rw [ae_restrict_iUnion_iff]
     intro R
     filter_upwards [ae_le_eLpNormEssSup (f := g) (μ := μ.restrict (AR R))] with x hx
-    exact hx.trans (by rw [← eLpNorm_exponent_top (by fun_prop)]; exact hpiece R)
+    exact hx.trans (by rw [← eLpNorm_exponent_top (hgR R)]; exact hpiece R)
   exact ae_restrict_of_ae_restrict_of_subset hcover hU
 
 /-- **The translation estimate for `W^{1,p}`, `1 ≤ p ≤ ∞`**: under the assumptions of
@@ -209,7 +212,8 @@ theorem WkpSpace.eLpNorm_sub_comp_add_le_of_one_le (hk : 1 ≤ k) (u : WkpSpace 
   refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
   rw [eLpNorm_weakFDeriv,
     homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-  exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv hk).aestronglyMeasurable fun x =>
+    FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 end Bundled
 

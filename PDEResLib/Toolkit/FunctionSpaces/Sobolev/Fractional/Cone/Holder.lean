@@ -218,7 +218,7 @@ theorem exists_enorm_setAverage_finiteCone_sub_le (hp : 1 ≤ p) (hp' : p ≠ �
             show ρ / 2 / 2 * θ = θ / 4 * ρ by ring]
       _ ≤ ENNReal.ofReal ((r / 2 * θ) ^ finrank ℝ E) * μ (ball 0 1) := by gcongr
       _ ≤ _ := le_measure_finiteCone μ z w (by linarith) hθ
-  refine enorm_setAverage_sub_setAverage_le_fracDiffENorm hg.1
+  refine enorm_setAverage_sub_setAverage_le_fracDiffENorm hg.aestronglyMeasurable
     (isOpen_finiteCone _ _ _ _).measurableSet (isOpen_finiteCone _ _ _ _).measurableSet hK₁ hK₂
     (measure_finiteCone_ne_top _ _ _ _) (measure_finiteCone_ne_top _ _ _ _)
     (hg.integrableOn_of_subset hp hK₁ (measure_finiteCone_ne_top _ _ _ _))
@@ -265,7 +265,7 @@ theorem exists_ae_edist_setAverage_finiteCone_le (hp : 1 ≤ p) (hp' : p ≠ ∞
     exists_hasBallTranslationEstimate_fracDiffENorm (μ := μ) (G := G) hp hp' hτn
       (8 * (3 + 2 * θ) / θ)
   refine ⟨C * K, ENNReal.mul_ne_top hC hK, fun U g hg => ?_⟩
-  filter_upwards [hmain U g _ hg (hT U g hg.1)] with x hx hxU d ρ hd hρ hKU
+  filter_upwards [hmain U g _ hg (hT U g hg.aestronglyMeasurable)] with x hx hxU d ρ hd hρ hKU
   exact (hx hxU d ρ hd hρ hKU).trans_eq (by ring)
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]
@@ -309,7 +309,7 @@ theorem exists_null_enorm_sub_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p ≠ 
     exists_hasBallTranslationEstimate_fracDiffENorm (μ := μ) (G := G) hp hp' hτn
       (8 * (3 + 2 * θ) / θ)
   refine ⟨C * K, ENNReal.mul_ne_top hC hK, fun U A g hAU hc hg => ?_⟩
-  obtain ⟨N, hN, hNb⟩ := hmain U A g _ hAU hc hg (hT U g hg.1)
+  obtain ⟨N, hN, hNb⟩ := hmain U A g _ hAU hc hg (hT U g hg.aestronglyMeasurable)
   exact ⟨N, hN, fun x hx y hy hxy => (hNb x hx y hy hxy).trans_eq (by ring)⟩
 
 /-- **The fractional Morrey embedding under the cone condition, relative form.** Let
@@ -352,7 +352,7 @@ theorem exists_fracDiffENorm_top_le_of_coneConditionOn (hp : 1 ≤ p) (hp' : p �
   rcases eq_or_ne X ⊤ with hX | hX
   · rw [hX, top_add, ENNReal.mul_top hCpos]
     exact le_top
-  have hg : MemLp g p (μ.restrict U) := ⟨hgm, lt_top_iff_ne_top.2 hX⟩
+  have hg : MemLp g p (μ.restrict U) := ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 (lt_top_iff_ne_top.2 hX))
   -- pass to a measurable hull `T` of `U` and a measurable set `V ⊇ A` of vertices
   set T := toMeasurable μ U
   have hT : MeasurableSet T := measurableSet_toMeasurable μ U

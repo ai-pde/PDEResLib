@@ -181,7 +181,8 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
   have hgq : eLpNorm g q (μ.restrict Ω) ≤ Cq * (ENNReal.ofReal M' + ENNReal.ofReal M') :=
     (hemb g hg).trans (by gcongr)
   have hgqm : MemLp g q (μ.restrict Ω) :=
-    hgq.trans_lt (by finiteness)
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (hp1.trans hpq)).ne').2
+      (hgq.trans_lt (by finiteness))
   refine ⟨fun d => coneAverage μ g d r ρ, fun d hd => ?_⟩
   have hxU : ∀ x ∈ A d, ∀ y ∈ coneBall d r ρ, x + y ∈ Ω := fun x hx y hy =>
     hx.2 (add_mem_finiteCone_of_mem_coneBall hρ hρh hy)

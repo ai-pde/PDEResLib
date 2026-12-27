@@ -305,8 +305,8 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
       ENNReal.ofReal (2 ^ (3 * finrank ℝ E + 1) * (‖c‖ + r) ^ (2 * finrank ℝ E) /
         (μ.real (ball (0 : E) 1) * r ^ (2 * finrank ℝ E))) *
         rieszPotential μ 1 ((U : Set E).indicator fun z => ‖weakFDeriv μ U f z‖ₑ) x := by
-  set g := hf.memLp.1.mk f
-  have hg : StronglyMeasurable g := hf.memLp.1.stronglyMeasurable_mk
+  set g := hf.memLp.aestronglyMeasurable.mk f
+  have hg : StronglyMeasurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk
   have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.1.ae_eq_mk
   have hgW : MemWkp μ U p 1 g := hf.congr_ae hfg
   have hUm : MeasurableSet (U : Set E) := U.isOpen.measurableSet

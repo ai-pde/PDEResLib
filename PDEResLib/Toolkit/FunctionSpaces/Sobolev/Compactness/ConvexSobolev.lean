@@ -238,7 +238,7 @@ theorem exists_rpow_mul_measure_le_lintegral_rpow_mul {p : ℝ} (hp : 1 < p)
     ((hknm.comp measurable_snd).mul
       (hG.comp (measurable_fst.sub measurable_snd))).lintegral_prod_right'
   have hcheb := mul_meas_ge_le_pow_eLpNorm' μ (p := ENNReal.ofReal p) (by simpa using hp0)
-    ENNReal.ofReal_ne_top (t / 2)
+    ENNReal.ofReal_ne_top (f := Yn) (t / 2)
   simp only [enorm_eq_self, ENNReal.toReal_ofReal hp0.le] at hcheb
   -- `{t ≤ Y} ⊆ {t/2 ≤ Yn}`
   have hsub : {x | t ≤ Y x} ⊆ {x | t / 2 ≤ Yn x} := fun x hx => by
@@ -337,7 +337,8 @@ private theorem rpow_mul_measure_lt_enorm_le_of_contDiffOn {p : ℝ} (hp : 1 < p
   have hGm : Measurable G := (measurable_fderiv ℝ ψ).enorm.indicator hΩ.measurableSet
   have hGN : eLpNorm G (ENNReal.ofReal p) μ = eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p)
       (μ.restrict Ω) := by
-    rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet, eLpNorm_enorm _ (by fun_prop)]
+    rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet.nullMeasurableSet,
+      eLpNorm_enorm _ (measurable_fderiv ℝ ψ).aestronglyMeasurable]
   set β := (m ^ (1 / p))⁻¹ * eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) with hβ
   have hψm : AEStronglyMeasurable ψ (μ.restrict Ω) :=
     hψ.continuousOn.aestronglyMeasurable hΩ.measurableSet
@@ -430,7 +431,10 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
   obtain ⟨φ, hφ⟩ := hf.exists_testFunction_tendsto_of_convex hp1 ENNReal.coe_ne_top hΩb hΩc
   have hφc : ∀ j, Continuous (φ j : E → F) := fun j => (φ j).contDiff.continuous
   have h0 : Tendsto (fun j => eLpNorm (fun x => (φ j : E → F) x - f x) p ν) atTop (𝓝 0) := by
-    refine (hφ 0 zero_le_one).congr fun j => eLpNorm_congr_norm_ae (by fun_prop)
+    refine (hφ 0 zero_le_one).congr fun j => eLpNorm_congr_norm_ae
+      ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ j) 0 ν).sub
+        (hf.memLp_weakIteratedFDeriv zero_le_one).aestronglyMeasurable)
+      ((hφc j).aestronglyMeasurable.sub hfL.aestronglyMeasurable)
       (Eventually.of_forall fun x => ?_)
     rw [weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
       ← map_sub, LinearIsometryEquiv.norm_map]
@@ -446,7 +450,9 @@ theorem exists_rpow_mul_measure_lt_enorm_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     refine (tendsto_eLpNorm_of_tendsto_eLpNorm_sub
       (fun j => aestronglyMeasurable_iteratedFDeriv_testFunction (φ j) 1 ν) hDf
       (hφ 1 le_rfl)).congr fun j => ?_
-    exact eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => norm_iteratedFDeriv_one _)
+    exact eLpNorm_congr_norm_ae
+      (aestronglyMeasurable_iteratedFDeriv_testFunction (φ j) 1 ν)
+      (((φ j).contDiff.continuous_fderiv (by simp)).aestronglyMeasurable) (Eventually.of_forall fun x => norm_iteratedFDeriv_one _)
   -- an a.e. convergent subsequence
   have hTIM : TendstoInMeasure ν (fun j => (φ j : E → F)) atTop f :=
     tendstoInMeasure_of_tendsto_eLpNorm hp0' h0
@@ -659,7 +665,7 @@ theorem exists_eLpNorm_sobolevConjugate_le_of_convex {p : ℝ≥0} (hp : 1 < p)
     have e : ∀ (u : E → ℝ) x, ‖weakIteratedFDeriv μ Ω 1 u x‖ₑ = ‖weakFDeriv μ Ω u x‖ₑ :=
       fun u x => by rw [← ofReal_norm, ← ofReal_norm, norm_weakFDeriv]
     simp_rw [e]
-    rw [← lintegral_tsum fun k => ((hvW k).memLp_weakFDeriv le_rfl).1.enorm.pow_const P]
+    rw [← lintegral_tsum fun k => ((hvW k).memLp_weakFDeriv le_rfl).aestronglyMeasurable.enorm.pow_const P]
     refine lintegral_mono_ae ?_
     filter_upwards [ae_all_iff.2 hDv] with x hx
     refine (ENNReal.tsum_le_tsum fun k => ?_).trans (tsum_indicator_dyadic_le hτ0 |g x|
@@ -764,8 +770,10 @@ theorem MemWkp.memLp_sobolevConjugate_of_convex {Ω : Opens E} {p : ℝ≥0} {f 
   obtain ⟨C, hC, h⟩ := exists_eLpNorm_sobolevConjugate_le_of_convex_of_isBounded (μ := μ) hp hpn
     hΩc hΩb
   have hfL : MemLp f p (μ.restrict Ω) := memWkp_zero_iff.1 (hf.of_le zero_le_one)
-  refine ⟨hfL.aestronglyMeasurable, (h f hf).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_)⟩
-  exact ENNReal.add_lt_top.2 ⟨hfL.eLpNorm_lt_top, (hf.memLp_weakIteratedFDeriv le_rfl).2⟩
+  refine (memLp_iff_eLpNorm_of_ne_zero (by
+    exact_mod_cast (sobolevConjugate_pos (zero_lt_one.trans hp) hpn).ne')).2
+    ((h f hf).trans_lt (ENNReal.mul_lt_top hC.lt_top ?_))
+  exact ENNReal.add_lt_top.2 ⟨hfL.eLpNorm_lt_top, (hf.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top⟩
 
 /-- **Uniform Sobolev inequality on balls of a fixed radius**: for `1 < p < n = dim E` and
 `r > 0` there is `C < ∞` with `‖f‖_{L^{p*}(B(y, r))} ≤ C (‖f‖_{Lᵖ(B(y, r))} + ‖Df‖_{Lᵖ(B(y, r))})`,

@@ -68,8 +68,7 @@ namespace IsLpMultiplier
 omit [Fact (1 ≤ p)] in
 theorem memLp (h : IsLpMultiplier p m C) (F : 𝓢(V, ℂ)) :
     MemLp (𝓕⁻ (fun w => m w * 𝓕 (F : V → ℂ) w)) p volume :=
-  ⟨(FourierCutoffApproxIdentity.continuous_fourierInv (h.integrable F)).aestronglyMeasurable,
-    (h.bound F).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (F.memLp p volume).2)⟩
+  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 ((h.bound F).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (F.memLp p volume).2)))
 
 /-- The multiplier on Schwartz functions, with values in `L^p`. -/
 def schwartzOp (h : IsLpMultiplier p m C) : 𝓢(V, ℂ) →ₗ[ℂ] Lp ℂ p (volume : Measure V) where

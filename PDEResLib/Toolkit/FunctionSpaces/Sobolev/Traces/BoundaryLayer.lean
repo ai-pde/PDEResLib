@@ -392,7 +392,7 @@ theorem lintegral_graphBand_le (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E →�
       (fun n => ((hDw n).clm_apply continuousOn_const).aestronglyMeasurable hSo.measurableSet)
       (hm.mono_measure hμS) (tendsto_eLpNorm_of_le hμS hu1 (hlim 1 le_rfl))
   have hum : AEMeasurable (fun x => ‖u x‖ₑ ^ q) (μ.restrict S) :=
-    ((hu.memLp.1.mono_measure hμS).enorm).pow_const q
+    ((hu.memLp.aestronglyMeasurable.mono_measure hμS).enorm).pow_const q
   rw [lintegral_add_left' hum, lintegral_const_mul' _ _ hHq]
   exact le_of_tendsto_of_tendsto' (ENNReal.Tendsto.const_mul (hT hS'm hSS)
     (Or.inr ENNReal.ofReal_ne_top)) (ENNReal.Tendsto.const_mul ((hT hSo.measurableSet le_rfl).add
@@ -535,7 +535,7 @@ theorem lintegral_layer_le_all (A : LipschitzAtlas (Ω : Set E)) (hp : 1 ≤ p) 
           exact le_max_left _ _
   · have hw0 : ENNReal.ofReal A.layerWidth ≠ 0 := (ENNReal.ofReal_pos.2 A.layerWidth_pos).ne'
     have hum : AEMeasurable (fun x => ‖u x‖ₑ ^ q) (μ.restrict Ω) :=
-      hu.memLp.1.enorm.pow_const q
+      hu.memLp.aestronglyMeasurable.enorm.pow_const q
     calc L ≤ ∫⁻ x in Ω, ‖u x‖ₑ ^ q ∂μ := lintegral_mono_set inter_subset_left
       _ ≤ X := by
           rw [hXdef, lintegral_add_left' hum]
@@ -589,13 +589,13 @@ theorem WkpSpace.lintegral_enorm_rpow_add_le (hp' : p ≠ ⊤) (u : WkpSpace μ 
     rw [WkpSpace.coeFn_def, ← Lp.enorm_def, enorm_le_iff_norm_le]
     exact WkpSpace.norm_toLp_le u
   have h2 : ∫⁻ x in Ω, ‖weakFDeriv μ Ω u x‖ₑ ^ q ∂μ ≤ ‖u‖ₑ ^ q := by
-    have hfin := (u.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).2.ne
+    have hfin := (u.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).eLpNorm_ne_top
     rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp' (by fun_prop),
       eLpNorm_weakFDeriv]
     gcongr
     rw [← ofReal_norm, ← ENNReal.ofReal_toReal hfin]
     exact ENNReal.ofReal_le_ofReal (WkpSpace.toReal_eLpNorm_le_norm u le_rfl)
-  rw [lintegral_add_left' (u.memWkp.memLp.1.enorm.pow_const q), two_mul]
+  rw [lintegral_add_left' (u.memWkp.memLp.aestronglyMeasurable.enorm.pow_const q), two_mul]
   exact add_le_add h1 h2
 
 /-- **Strip estimate in a chart**, bundled form (the old `BandData.integral_inner_rpow_le`): for a
@@ -627,7 +627,7 @@ theorem HasLipschitzBoundary.exists_integral_layer_le (h : HasLipschitzBoundary 
   set S := (Ω : Set E) ∩ thickening δ (frontier (Ω : Set E))
   have hX := u.lintegral_enorm_rpow_add_le hp'
   have hS : AEMeasurable (fun x => ‖u x‖ₑ ^ q) (μ.restrict S) :=
-    ((u.memWkp.memLp.1.mono_measure
+    ((u.memWkp.memLp.aestronglyMeasurable.mono_measure
       (Measure.restrict_mono inter_subset_left le_rfl)).enorm).pow_const q
   have hI : ∫ x in S, ‖u x‖ ^ q ∂μ = (∫⁻ x in S, ‖u x‖ₑ ^ q ∂μ).toReal := by
     rw [← integral_toReal hS

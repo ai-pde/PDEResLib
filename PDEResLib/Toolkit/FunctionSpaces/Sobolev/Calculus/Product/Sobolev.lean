@@ -386,8 +386,8 @@ theorem MemWkp.hasWeakFDeriv_smul_of_memWkp_top (hq : 1 ≤ q) (hu : MemWkp μ �
 `u • v ∈ W^{1,q}(Ω; F)`. -/
 theorem MemWkp.smul_of_memWkp_top (hq : 1 ≤ q) (hu : MemWkp μ Ω ⊤ 1 u)
     (hv : MemWkp μ Ω q 1 v) : MemWkp μ Ω q 1 (fun x => u x • v x) :=
-  memWkp_one_iff.2 ⟨hv.memLp.smul hu.memLp, _, hu.hasWeakFDeriv_smul_of_memWkp_top hq hv,
-    ((hv.memLp_weakFDeriv le_rfl).smul hu.memLp).add
+  memWkp_one_iff.2 ⟨hu.memLp.smul hv.memLp, _, hu.hasWeakFDeriv_smul_of_memWkp_top hq hv,
+    (hu.memLp.smul (hv.memLp_weakFDeriv le_rfl)).add
       (memLp_smulRight (p := ⊤) (hu.memLp_weakFDeriv le_rfl) hv.memLp)⟩
 
 /-- **The weak differential of a product with a `W^{1,∞}` multiplier**:

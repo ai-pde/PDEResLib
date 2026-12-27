@@ -273,8 +273,9 @@ theorem memLp_besselCommConv (hs : (Module.finrank ℝ E : ℝ) < 2 * (s - 1))
     MemLp (besselCommConv B s (fourierRep u : E → F₁) (fourierRep v : E → F₂)) 2
       (hsMeasure E 0) := by
   rw [hsMeasure_zero]
-  refine (eLpNorm_besselCommConv_le B (one_le_of_finrank_lt_sub_one hs)
-    (aestronglyMeasurable_fourierRep u) (aestronglyMeasurable_fourierRep v)).trans_lt ?_
+  refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((eLpNorm_besselCommConv_le B (one_le_of_finrank_lt_sub_one hs)
+      (aestronglyMeasurable_fourierRep u) (aestronglyMeasurable_fourierRep v)).trans_lt ?_)
   refine ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top enorm_lt_top)
     (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top (Lp.eLpNorm_lt_top _) ?_,
       ENNReal.mul_lt_top ?_ (Lp.eLpNorm_lt_top _)⟩)

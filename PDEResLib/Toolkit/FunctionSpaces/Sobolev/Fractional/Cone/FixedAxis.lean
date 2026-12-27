@@ -232,8 +232,8 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
     rw [norm_smul, Real.norm_of_nonneg ht]
     exact mul_le_mul_of_nonneg_left hv ht
   -- a strongly measurable representative
-  set g' := hg.1.mk g
-  have hgg' : g =ᵐ[μ.restrict U] g' := hg.1.ae_eq_mk
+  set g' := hg.aestronglyMeasurable.mk g
+  have hgg' : g =ᵐ[μ.restrict U] g' := hg.aestronglyMeasurable.ae_eq_mk
   have hg' : MemLp g' p (μ.restrict U) := hg.ae_eq hgg'
   have hT' := hT.congr_ae hgg'
   set A' := ball (x - (ρ / 2) • v) (ρ / 2)
@@ -288,7 +288,7 @@ theorem exists_enorm_setAverage_ball_sub_le_of_hasBallTranslationEstimate (hp : 
     · rw [norm_neg]
       exact (hvΛ s (by positivity)).trans (by nlinarith)
   have hmain := enorm_setAverage_sub_setAverage_rpow_le_of_translation
-    hg.1.stronglyMeasurable_mk hAm hBm hA0 hAt hB0 hBt
+    hg.aestronglyMeasurable.stronglyMeasurable_mk hAm hBm hA0 hAt hB0 hBt
     (hg'.integrableOn_of_subset hp hAU hAt) (hg'.integrableOn_of_subset hp hBU hBt) hP hD htr
   -- back to `g`
   have hav : ∀ S ⊆ U, ⨍ z in S, g z ∂μ = ⨍ z in S, g' z ∂μ := fun S hS =>

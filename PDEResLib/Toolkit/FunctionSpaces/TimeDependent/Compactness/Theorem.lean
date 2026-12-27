@@ -81,7 +81,7 @@ theorem exists_eLpNorm_sub_cellAverage_le {E : Type*} [NormedAddCommGroup E] [No
   have hgm : AEStronglyMeasurable (g k) (volume.restrict (Ioo a b)) :=
     (hu k).2.1.aestronglyMeasurable
   have hgi : IntegrableOn (g k) (Ioo a b) :=
-    (MemLp.integrable hr ⟨hgm, (hgC k).trans_lt ENNReal.coe_lt_top⟩)
+    (MemLp.integrable hr ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hr).ne').2 ((hgC k).trans_lt ENNReal.coe_lt_top)))
   refine (eLpNorm_sub_cellAverage_le hab hN hp1 hp (hu k) hgi).trans (le_trans ?_ hNε)
   gcongr
   exact (lintegral_enorm_le_eLpNorm hr hgm).trans (mul_le_mul_left (hgC k) _)

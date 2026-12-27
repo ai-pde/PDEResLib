@@ -596,7 +596,7 @@ theorem MemWkp.setIntegral_sq_div_norm_sq_le_ball (hn : 3 ≤ finrank ℝ E) {r 
     refine hfatou.trans ?_
     rw [← hconv.liminf_eq]
     exact liminf_le_liminf (Eventually.of_forall fun i => hbound (ns i))
-  have hM : MemLp (fun x => u x / ‖x‖) 2 ν := hle.trans_lt ENNReal.ofReal_lt_top
+  have hM : MemLp (fun x => u x / ‖x‖) 2 ν := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| hle.trans_lt ENNReal.ofReal_lt_top
   refine ⟨hM, ?_⟩
   have hint : ∫ x in ball 0 r, u x ^ 2 / ‖x‖ ^ 2 ∂μ =
       (eLpNorm (fun x => u x / ‖x‖) 2 ν).toReal ^ 2 := by

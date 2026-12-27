@@ -123,7 +123,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
   have := hcont.comp hL
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at this
   refine this.congr' (hmeas.mono fun i hi => ?_)
-  rw [Function.comp_apply, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hi]
+  exact (eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hi).symm
 
 /-! ### Continuity of `𝓕⁻` of an integrable function -/
 

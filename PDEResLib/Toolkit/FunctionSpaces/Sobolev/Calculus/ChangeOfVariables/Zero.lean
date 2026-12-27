@@ -235,9 +235,9 @@ variable {C : ℝ≥0∞} {L : ℝ≥0}
 omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ E']
   [BorelSpace E'] [μ'.IsAddHaarMeasure] in
 private theorem eLpNorm_weakIteratedFDeriv_zero' {Ω : Opens E} (f : E → F) (ν : Measure E) :
-    eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν :=
-  eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => by
-    rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map])
+    eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν := by
+  rw [weakIteratedFDeriv_zero]
+  exact eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E F).symm f
 
 /-- **`W₀^{1,p}` under proper Lipschitz maps** (`1 ≤ p < ∞`): let `Φ` be `L`-Lipschitz on `U`
 with `Φ(U) ⊆ V`, `(μ.restrict U).map Φ ≤ C • μ'` (`C < ∞`), and proper as a map `U → V`. Then
@@ -265,7 +265,7 @@ theorem MemWkpZero.comp_lipschitzOnWith (hp : 1 ≤ p) (hp' : p ≠ ⊤) (h : Me
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ => bot_le)
       fun n => ?_
     rw [eLpNorm_weakIteratedFDeriv_zero', eLpNorm_weakIteratedFDeriv_zero']
-    exact eLpNorm_comp_le_of_map_le (hg n).memLp.1 hΦm hdomV p
+    exact eLpNorm_comp_le_of_map_le (hg n).memLp.aestronglyMeasurable hΦm hdomV p
   · have h1 := ENNReal.Tendsto.const_mul (ENNReal.Tendsto.const_mul (hgi 1 le_rfl) (Or.inr hCp))
       (Or.inr (ENNReal.coe_ne_top (r := L)))
     rw [mul_zero, mul_zero] at h1

@@ -310,12 +310,12 @@ theorem WspSpace.exists_extension_of_hasLipschitzBoundary (hL : HasLipschitzBoun
   have hfu : ∀ u : WspSpace μ Ω p s F, AEStronglyMeasurable (u : E → F) (μ.restrict Ω) ∧
       eLpNorm (u : E → F) p (μ.restrict Ω) < ⊤ ∧ fracDiffENorm μ Ω p s u < ⊤ := fun u => by
     obtain ⟨h₁, h₂⟩ := (memWsp_iff_of_mem_Ioo hs).1 u.memWsp
-    exact ⟨h₁.1, h₁.2, h₂⟩
+    exact ⟨h₁.aestronglyMeasurable, h₁.eLpNorm_lt_top, h₂⟩
   have hmem : ∀ u : WspSpace μ Ω p s F, MemWsp μ ⊤ p s (T u) := fun u => by
     obtain ⟨h₁, h₂, h₃⟩ := hfu u
     refine (memWsp_iff_of_mem_Ioo hs).2 ⟨?_, ?_⟩
     · rw [restrict_top_eq]
-      exact ⟨hTm _ h₁, ((hC _ h₁).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top h₂))⟩
+      exact ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2 ((hC _ h₁).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top h₂)))
     · rw [htop]
       exact (hC _ h₁).2.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top
         (ENNReal.add_lt_top.2 ⟨h₂, h₃⟩))
@@ -412,7 +412,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_le_fracSobolevConjugate
   set S := fracSobolevConst μ s p
   refine ⟨C + S * C, fun f hf => ?_⟩
   have hTf : MemLp (T f) p μ :=
-    ⟨hTm f hf.1, (hC f hf.1).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hf.2)⟩
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 ((hC f hf.1).1.trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hf.2)))
   have heq : eLpNorm f q (μ.restrict Ω) = eLpNorm (T f) q (μ.restrict Ω) :=
     eLpNorm_congr_ae ((ae_restrict_iff' hΩ).2 (Eventually.of_forall fun x hx =>
       (hTΩ f x hx).symm))
@@ -424,8 +424,8 @@ theorem HasLipschitzBoundary.exists_eLpNorm_le_of_le_fracSobolevConjugate
         eLpNorm_le_eLpNorm_add_fracSobolevConst_mul_fracDiffENorm hp hs₀ hsp hpq hq hTf
     _ ≤ C * X + S * (C * X) := by
         gcongr
-        · exact (hC f hf.1).1.trans (by gcongr; exact le_self_add)
-        · exact (hC f hf.1).2
+        · exact (hC f hf.aestronglyMeasurable).1.trans (by gcongr; exact le_self_add)
+        · exact (hC f hf.aestronglyMeasurable).2
     _ = (C + S * C : ℝ≥0) * X := by push_cast; ring
 
 end Corollaries

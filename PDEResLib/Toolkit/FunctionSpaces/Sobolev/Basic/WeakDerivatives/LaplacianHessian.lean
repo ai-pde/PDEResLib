@@ -68,7 +68,8 @@ theorem integrable_bilin_of_memLp {p q : ℝ≥0∞} [hpq : p.HolderConjugate q]
     simpa [mul_assoc] using this
   have hfin : eLpNorm (fun x => B (a x) (c x)) 1 ν < ⊤ :=
     h1.trans_lt (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top ha.eLpNorm_lt_top) hc.eLpNorm_lt_top)
-  have hint : Integrable (fun x => B (a x) (c x)) ν := memLp_one_iff_integrable.1 hfin
+  have hint : Integrable (fun x => B (a x) (c x)) ν := 
+    memLp_one_iff_integrable.1 ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 hfin)
   refine ⟨hint, ?_⟩
   calc |∫ x, B (a x) (c x) ∂ν| ≤ ∫ x, ‖B (a x) (c x)‖ ∂ν := by
         rw [← Real.norm_eq_abs]; exact norm_integral_le_integral_norm _
@@ -295,9 +296,18 @@ theorem tendsto_eLpNorm_apply_sub {α : Type*} {m₀ : MeasurableSpace α} {ν :
     (m : Fin j → E)
     (h : Tendsto (fun n => eLpNorm (fun x => D n x - D₀ x) p ν) atTop (𝓝 0)) :
     Tendsto (fun n => eLpNorm ((fun x => D n x m) - fun x => D₀ x m) p ν)
-      atTop (𝓝 0) :=
-  tendsto_eLpNorm_zero_of_ae_le_mul (∏ i, ‖m i‖) (fun n => ae_of_all _ fun x => by
-    simpa [← map_sub, mul_comm] using (D n x - D₀ x).le_opNorm m) h
+      atTop (𝓝 0) := by
+  have hlim := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal (∏ i, ‖m i‖)) h
+    (Or.inr ENNReal.ofReal_ne_top)
+  rw [mul_zero] at hlim
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+    (Eventually.of_forall fun _ => zero_le) ?_
+  -- a function with finite `Lᵖ` seminorm is a.e. strongly measurable
+  filter_upwards [h.eventually_lt_const ENNReal.zero_lt_top] with n hn
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin j => E) ℝ m).continuous.comp_aestronglyMeasurable
+      (aestronglyMeasurable_of_eLpNorm_lt_top hn)) (ae_of_all _ fun x => ?_) p
+  simpa [← map_sub, mul_comm] using (D n x - D₀ x).le_opNorm m
 
 /-- **The Laplacian–Hessian identity on `W₀^{2,2}(Ω)`, one pair of directions**: for
 `f ∈ W₀^{2,2}(Ω)`, any open `Ω`, and `v, w ∈ E`,

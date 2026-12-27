@@ -232,7 +232,8 @@ theorem exists_eLpNorm_bracket_smul_sq_le_tsum_weight_mul_eLpNorm_block_smul (�
       eLpNorm (fun v => bracket v ^ ℓ • f v) 2 volume ^ 2 ≤
         C * ∑' j, (weight ℓ j * eLpNorm (fun v => χ.block j v • f v) 2 volume) ^ 2 := by
   refine ⟨3 * ENNReal.ofReal (16 ^ |ℓ|), by finiteness, fun f hf => ?_⟩
-  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq (by fun_prop),
+  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf,
+    eLpNorm_two_sq ((continuous_bracket_rpow ℓ).aestronglyMeasurable.fun_smul hf),
     ← lintegral_const_mul' _ _ (by finiteness)]
   refine lintegral_mono fun v => ?_
   rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),

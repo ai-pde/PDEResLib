@@ -52,7 +52,9 @@ omit [CompleteSpace F] in
 theorem integrable_schwartz_smul_of_memLp {p : ℝ≥0∞} [Fact (1 ≤ p)] {g : E → F}
     (hg : MemLp g p volume) (φ : 𝓢(E, ℂ)) : Integrable (fun ξ => φ ξ • g ξ) := by
   haveI := ENNReal.HolderConjugate.inv_one_sub_inv' (Fact.out : 1 ≤ p)
-  have : MemLp (fun ξ => φ ξ • g ξ) 1 volume := hg.smul (φ.memLp (1 - p⁻¹)⁻¹)
+  have : MemLp (fun ξ => φ ξ • g ξ) 1 volume := 
+    (φ.memLp (1 - p⁻¹)⁻¹ (ENNReal.inv_ne_zero.2 (ENNReal.sub_ne_top ENNReal.one_ne_top))
+      volume).smul hg
   exact memLp_one_iff_integrable.1 this
 
 /-- **`Lᵖ` functions are Fourier transforms**: for `g ∈ Lᵖ(E; F)`, `1 ≤ p ≤ ∞`, there is a

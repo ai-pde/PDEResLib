@@ -427,9 +427,9 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
     (hasWeakFDeriv_norm_rpow hn hα B2).weakFDeriv_ae_eq
   set c₀ := (eLpNorm (fun z : E => ‖z‖ ^ α) p (μ.restrict (ball 0 2))).toReal
   set c₁ := (eLpNorm Du p (μ.restrict (ball 0 2))).toReal
-  have hc₀ : eLpNorm (fun z : E => ‖z‖ ^ α) p (μ.restrict (ball 0 2)) ≠ ∞ := hW2.memLp.2.ne
+  have hc₀ : eLpNorm (fun z : E => ‖z‖ ^ α) p (μ.restrict (ball 0 2)) ≠ ∞ := hW2.memLp.eLpNorm_ne_top
   have hc₁ : eLpNorm Du p (μ.restrict (ball 0 2)) ≠ ∞ := by
-    rw [← eLpNorm_congr_ae hDu2]; exact (hW2.memLp_weakFDeriv le_rfl).2.ne
+    rw [← eLpNorm_congr_ae hDu2]; exact (hW2.memLp_weakFDeriv le_rfl).eLpNorm_ne_top
   -- the two constants in closed form
   have hA₀ : c₀ = (n * μ.real (ball (0 : E) 1) * 2 ^ (n + α * p.toReal) /
       (n + α * p.toReal)) ^ (1 / p.toReal) := by

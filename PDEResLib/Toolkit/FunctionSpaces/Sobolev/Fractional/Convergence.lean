@@ -88,8 +88,8 @@ theorem MemWsp.mono_order [SFinite μ] (h : MemWsp μ Ω p t f) (hp1 : 1 ≤ p) 
   have ht0 : Int.fract t ≠ 0 := ((Int.fract_nonneg s).lt_of_ne' hσ0 |>.trans_le hσ).ne'
   rw [hfl]
   exact fracDiffENorm_lt_top_of_le hp1 hp hΩ (Int.fract_nonneg s) hσ
-    (h.1.memLp_weakIteratedFDeriv le_rfl).1 (h.2 ht0).ne
-    (h.1.memLp_weakIteratedFDeriv le_rfl).2.ne
+    (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (h.2 ht0).ne
+    (h.1.memLp_weakIteratedFDeriv le_rfl).eLpNorm_ne_top
 
 /-- **`W^{t,p}(Ω) ⊆ W^{s,q}(Ω)`** for `q < p`, `0 ≤ s < t` with `⌊s⌋₊ = ⌊t⌋₊`, on a bounded
 set `Ω` and for an additive Haar measure (Hölder's inequality for the weak differentials and for
@@ -103,7 +103,7 @@ theorem MemWsp.mono_order_exponent [μ.IsAddHaarMeasure] (h : MemWsp μ Ω p t f
   obtain ⟨C, hC, hCle⟩ := exists_fracDiffENorm_le_mul (μ := μ)
     (G := E [×⌊t⌋₊]→L[ℝ] F) hb hq0 hqp hσ
   rw [hfl]
-  exact (hCle _ (h.1.memLp_weakIteratedFDeriv le_rfl).1).trans_lt
+  exact (hCle _ (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top hC.lt_top (h.2 ht0))
 
 end Mono

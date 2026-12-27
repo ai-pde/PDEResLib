@@ -283,8 +283,10 @@ theorem fderiv_convolution_lsmul_apply {f : E → G} (hf : LocallyIntegrableOn f
     (hx : x ∈ shrinkOpens Ω r) (hr : 0 ≤ r) (v : E) :
     fderiv ℝ (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x v =
       ((fun t => fderiv ℝ k t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x := by
-  have hi : ConvolutionExistsAt (fderiv ℝ k) f x ((ContinuousLinearMap.lsmul ℝ ℝ).precompL E) μ :=
-    convolutionExistsAt_of_locallyIntegrableOn ((ContinuousLinearMap.lsmul ℝ ℝ).precompL E) hf
+  let L : (E →L[ℝ] ℝ) →L[ℝ] G →L[ℝ] E →L[ℝ] G :=
+    (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] G →L[ℝ] G).precompL E
+  have hi : ConvolutionExistsAt (fderiv ℝ k) f x L μ :=
+    convolutionExistsAt_of_locallyIntegrableOn L hf
       (hk.continuous_fderiv one_ne_zero) (support_fderiv_subset_closedBall hks) hx hr
   rw [(hasFDerivAt_convolution_left_of_locallyIntegrableOn _ hf hk hks hx hr).fderiv,
     convolution_def, ContinuousLinearMap.integral_apply hi, convolution_def]

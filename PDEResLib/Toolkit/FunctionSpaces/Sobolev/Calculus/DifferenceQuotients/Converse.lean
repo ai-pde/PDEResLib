@@ -294,7 +294,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_of_ne_top {Ω : Ope
     eLpNorm_indicator_slope_le (ht n).1.ne' (ht n).2
   have hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) p (μ.restrict Ω) := fun n =>
-    (hQb n).trans_lt ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <| (hQb n).trans_lt ENNReal.coe_lt_top
   have hub : ∀ n, ‖((hQ n).toLp _ : Lp ℝ p (μ.restrict Ω))‖ ≤ C := fun n => by
     rw [Lp.norm_toLp]
     exact ENNReal.toReal_le_of_le_ofReal C.2 ((hQb n).trans_eq (ENNReal.ofReal_coe_nnreal).symm)
@@ -330,7 +330,7 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le_top_of_ne_top {Ω :
     eLpNorm_indicator_slope_le (ht n).1.ne' (ht n).2
   have hQi : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) ⊤ (μ.restrict Ω) := fun n =>
-    (hQb n).trans_lt ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 <| (hQb n).trans_lt ENNReal.coe_lt_top
   have hQ : ∀ n, MemLp ({x | x ∈ Ω ∧ x + t n • v ∈ Ω}.indicator
       fun x => (t n)⁻¹ • (f (x + t n • v) - f x)) 2 (μ.restrict Ω) := fun n =>
     (hQi n).mono_exponent le_top
@@ -488,7 +488,7 @@ theorem memWkp_one_of_frequently_eLpNorm_sub_le_basis {ι : Type*} [Fintype ι]
   choose g hg hgC using fun i => exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le hp1 hf
     (hC i)
   have hgL : ∀ i, MemLp (g i) p (μ.restrict Ω) := fun i =>
-    (hgC i).trans_lt ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hp1).ne').2 <| (hgC i).trans_lt ENNReal.coe_lt_top
   -- the weak differential, assembled from the directional derivatives
   set c : ι → E →L[ℝ] ℝ := fun i => LinearMap.toContinuousLinearMap (b.coord i)
   set Df : E → E →L[ℝ] ℝ := fun x => ∑ i, g i x • c i

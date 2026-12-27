@@ -181,7 +181,7 @@ theorem exists_isCompact_closure_of_bounded_of_bounded_deriv (hab : a < b) (hr :
       (∀ k, (fun t => i (f k t)) =ᵐ[volume.restrict (Ioo a b)] IccExtend hab.le (v k)) ∧
       IsCompact (closure (range v)) := by
   have hgm : ∀ k, MemLp (g k) r (volume.restrict (Ioo a b)) := fun k =>
-    ⟨(hg k).2.1.aestronglyMeasurable, (hgC k).trans_lt ENNReal.coe_lt_top⟩
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans hr).ne').2 ((hgC k).trans_lt ENNReal.coe_lt_top))
   have hgi : ∀ k, IntegrableOn (g k) (Ioo a b) := fun k => (hgm k).integrable hr.le
   choose v hv hvK hFTC using fun k =>
     exists_rep hab hi hj (ae_norm_le_of_eLpNorm_top_le (hfC k)) (hg k) (hgi k)

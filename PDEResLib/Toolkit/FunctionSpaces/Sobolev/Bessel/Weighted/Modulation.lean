@@ -615,7 +615,7 @@ theorem modulationNorm_sq_eq (w : 𝓢(E, ℂ)) (a : ℝ) (f : 𝓢(E, F)) :
     ((((continuous_bracket_rpow a).comp continuous_fst).mul
       ((continuous_bracket_rpow 0).comp continuous_snd)).smul (continuous_shortTimeFourier w f))
   rw [modulationNorm,
-    eLpNorm_two_sq (by fun_prop), Measure.volume_eq_prod,
+    eLpNorm_two_sq hc.aestronglyMeasurable, Measure.volume_eq_prod,
     lintegral_prod _ (hc.enorm.measurable.pow_const 2).aemeasurable]
   have h1 : ∀ x : E, ∫⁻ ξ, ‖(bracket (x, ξ).1 ^ a * bracket (x, ξ).2 ^ (0 : ℝ)) •
       shortTimeFourier w f (x, ξ)‖ₑ ^ 2 = ENNReal.ofReal (bracket x ^ (2 * a)) *

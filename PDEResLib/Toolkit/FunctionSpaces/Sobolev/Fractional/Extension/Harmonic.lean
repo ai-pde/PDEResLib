@@ -116,7 +116,7 @@ theorem integrable_dirDerivSymbol_dampedFourier (Φ : Lp ℂ 2 (volume : Measure
     (4 * Real.pi * ‖v‖)
   refine hi.mono' ?_ (ae_of_all _ fun ξ => ?_)
   · have hm : AEStronglyMeasurable ((𝓕 Φ : Lp ℂ 2 (volume : Measure E)) : E → ℂ) volume :=
-      (Lp.memLp _).1
+      (Lp.memLp _).aestronglyMeasurable
     unfold dirDerivSymbol dampedFourier
     fun_prop
   · have he : ‖dampedFourier Φ z ξ‖ = Real.exp (-(2 * Real.pi * z * ‖ξ‖)) *
@@ -271,7 +271,7 @@ theorem fderiv_poissonExtension_apply (hΦ : (Φ : E → ℂ) =ᵐ[volume] fun x
   set F' : WithLp 2 (E × ℝ) → E → WithLp 2 (E × ℝ) →L[ℝ] ℂ :=
     fun p ξ => Φ' ξ • (cexp (symb ξ p) • symb ξ)
   set s : Set (WithLp 2 (E × ℝ)) := {p | z / 2 < (WithLp.ofLp p).2}
-  have hm : AEStronglyMeasurable Φ' volume := (Lp.memLp _).1
+  have hm : AEStronglyMeasurable Φ' volume := (Lp.memLp _).aestronglyMeasurable
   have hcs := continuous_symb (E := E)
   have hs : s ∈ nhds p₀ := (isOpen_lt_snd (z / 2)).mem_nhds (show z / 2 < z by linarith)
   have hbound : Integrable fun ξ => 4 * Real.pi *
@@ -405,7 +405,7 @@ theorem lintegral_enorm_fderiv_poissonExtension_eq_lintegral_fourier
   · refine lintegral_congr fun ξ => ?_
     rw [lintegral_mul_const _ (by fun_prop), lintegral_Ioi_mul_exp_eq]
   · exact (Measurable.aemeasurable (by fun_prop)).mul
-      ((Lp.memLp _).1.aemeasurable.enorm.pow_const 2).comp_snd
+      ((Lp.memLp _).aestronglyMeasurable.aemeasurable.enorm.pow_const 2).comp_snd
 
 /-! ### `Ḣ^{1/2}`: energy identity and trace inequality -/
 
@@ -567,7 +567,7 @@ theorem integrable_dirichletFormIntegrand
   have hD : AEStronglyMeasurable (fun q : ℝ × E => dampedFourier Φ q.1 q.2) μ :=
     (by fun_prop : Continuous fun q : ℝ × E =>
       (Real.exp (-(2 * Real.pi * q.1 * ‖q.2‖)) : ℂ)).aestronglyMeasurable.mul
-      (Lp.memLp (𝓕 Φ)).1.comp_snd
+      (Lp.memLp (𝓕 Φ)).aestronglyMeasurable.comp_snd
   have hP : Continuous fun q : ℝ × E => partialFourier φ q.2 q.1 :=
     (continuous_partialFourier hφ.continuous hφc).comp (f := Prod.swap) continuous_swap
   have hPd : Continuous fun q : ℝ × E => partialFourier (vertDeriv φ) q.2 q.1 :=
@@ -599,7 +599,7 @@ theorem integrable_dirichletFormIntegrand
           refine (lintegral_prod_symm _ ((by fun_prop : Measurable fun q : ℝ × E =>
             ENNReal.ofReal (8 * Real.pi ^ 2 * ‖q.2‖ ^ 2 *
               Real.exp (-(4 * Real.pi * q.1 * ‖q.2‖)))).aemeasurable.mul
-            ((Lp.memLp (𝓕 Φ)).1.aemeasurable.comp_snd.enorm.pow_const 2))).trans
+            ((Lp.memLp (𝓕 Φ)).aestronglyMeasurable.aemeasurable.comp_snd.enorm.pow_const 2))).trans
             (lintegral_congr fun ξ => ?_)
           simp only [Pi.mul_apply]
           rw [lintegral_mul_const _ (by fun_prop), lintegral_Ioi_mul_exp_eq]

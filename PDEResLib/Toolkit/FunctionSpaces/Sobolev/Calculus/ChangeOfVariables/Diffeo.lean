@@ -216,12 +216,17 @@ omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [CompleteSpace F] [μ.
 then `‖Du(Φ ·) ∘ DΦ‖_{Lᵖ(U)} ≤ M C^{1/p} ‖Du‖_{Lᵖ(V)}`. -/
 theorem eLpNorm_comp_fderiv_le {Du : E' → E' →L[ℝ] F}
     (hDu : AEStronglyMeasurable Du (μ'.restrict V)) (hΦ : ContinuousOn Φ U)
+    (hDΦ : AEStronglyMeasurable (fderiv ℝ Φ) (μ.restrict U))
     (hmaps : MapsTo Φ U V) {C : ℝ≥0∞} (hdom : (μ.restrict U).map Φ ≤ C • μ') {M : ℝ}
     (hM : ∀ x ∈ U, ‖fderiv ℝ Φ x‖ ≤ M) (p : ℝ≥0∞) :
     eLpNorm (fun x => (Du (Φ x)).comp (fderiv ℝ Φ x)) p (μ.restrict U) ≤
       ENNReal.ofReal M * (C ^ (1 / p).toReal * eLpNorm Du p (μ'.restrict V)) := by
   have hΦm := hΦ.aemeasurable (μ := μ) U.isOpen.measurableSet
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (g := Du ∘ Φ) (c := M)
+  have hDuΦ : AEStronglyMeasurable (fun x => Du (Φ x)) (μ.restrict U) :=
+    hDu.comp_of_map_le hΦm (map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
+      V.isOpen.measurableSet hΦm hmaps hdom)
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    ((ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂ hDuΦ hDΦ) (g := Du ∘ Φ) (c := M)
     (ae_restrict_of_forall_mem U.isOpen.measurableSet fun x hx => ?_) p).trans ?_
   · calc ‖(Du (Φ x)).comp (fderiv ℝ Φ x)‖ ≤ ‖Du (Φ x)‖ * ‖fderiv ℝ Φ x‖ :=
           ContinuousLinearMap.opNorm_comp_le _ _

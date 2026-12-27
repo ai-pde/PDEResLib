@@ -145,7 +145,7 @@ theorem MemWkp.fracDiffENorm_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hp :
     fracDiffENorm μ univ p s f ≤
       (ENNReal.ofReal (n / (p.toReal * s * (1 - s))) * μ (ball 0 1)) ^ p.toReal⁻¹ *
         (2 * eLpNorm f p μ) ^ (1 - s) * eLpNorm (weakFDeriv μ ⊤ f) p μ ^ s := by
-  refine fracDiffENorm_le_of_translation hp1 hp hs0 hs1 hf.memLp_top.1 fun h => ?_
+  refine fracDiffENorm_le_of_translation hp1 hp hs0 hs1 hf.memLp_top.aestronglyMeasurable fun h => ?_
   have := hf.eLpNorm_sub_comp_add_le hp1 hp (A := univ) (h := h) fun _ _ _ _ => by simp
   simpa only [Measure.restrict_univ, restrict_top_eq, mul_comm] using this
 
@@ -154,7 +154,7 @@ theorem MemWkp.fracDiffENorm_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hp :
 theorem MemWkp.fracDiffENorm_lt_top (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hp : p ≠ ⊤)
     (hs0 : 0 < s) (hs1 : s < 1) : fracDiffENorm μ univ p s f < ⊤ := by
   have hq0 : 0 < p.toReal := ENNReal.toReal_pos (zero_lt_one.trans_le hp1).ne' hp
-  have hD := (hf.memLp_weakFDeriv le_rfl).2
+  have hD := (hf.memLp_weakFDeriv le_rfl).eLpNorm_lt_top
   rw [restrict_top_eq] at hD
   refine (hf.fracDiffENorm_le hp1 hp hs0 hs1).trans_lt (ENNReal.mul_lt_top
     (ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (inv_nonneg.2 hq0.le)

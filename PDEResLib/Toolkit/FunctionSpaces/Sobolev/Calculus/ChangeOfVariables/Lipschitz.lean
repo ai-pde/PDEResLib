@@ -285,12 +285,14 @@ theorem MemWkp.comp_lipschitzOnWith (h : MemWkp μ' V p 1 u) (hΦ : LipschitzOnW
   obtain ⟨hu, Du, hDu, hDup⟩ := memWkp_one_iff.1 h
   refine memWkp_one_iff.2 ⟨hu.comp_of_map_le hΦm hdomV hC, _, hDu.comp_lipschitzOnWith hΦ hmaps
     fun _ _ hKU => ⟨C, hC, map_restrict_le_of_subset hKU hΦm hdom⟩, ?_⟩
-  refine ⟨(ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂
-    (hDup.1.comp_of_map_le hΦm hdomV) (measurable_fderiv ℝ Φ).aestronglyMeasurable,
-    (eLpNorm_comp_fderiv_le hDup.1 hΦ.continuousOn hmaps hdom (M := L) (fun x hx =>
-      norm_fderiv_le_of_lipschitzOn ℝ (U.isOpen.mem_nhds hx) hΦ) p).trans_lt ?_⟩
-  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.mul_lt_top
-    (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg hC) hDup.2)
+  have hm := (ContinuousLinearMap.compL ℝ E E' F).aestronglyMeasurable_comp₂
+    (hDup.aestronglyMeasurable.comp_of_map_le hΦm hdomV)
+    (measurable_fderiv ℝ Φ).aestronglyMeasurable (μ := μ.restrict U)
+  exact (hDup.comp_of_map_le hΦm hdomV hC).of_le_mul hm
+    (ae_restrict_of_forall_mem U.isOpen.measurableSet fun x hx =>
+      (ContinuousLinearMap.opNorm_comp_le _ _).trans ((mul_comm _ _).trans_le
+        (mul_le_mul_of_nonneg_right (norm_fderiv_le_of_lipschitzOn ℝ
+          (U.isOpen.mem_nhds hx) hΦ) (norm_nonneg _))))
 
 /-- **Chain rule for the weak differential** under a Lipschitz change of variables: under the
 hypotheses of `MemWkp.comp_lipschitzOnWith`, `D (u ∘ Φ)(x) = Du(Φ x) ∘ DΦ(x)` for a.e. `x ∈ U`. -/
@@ -311,7 +313,8 @@ theorem MemWkp.eLpNorm_weakFDeriv_comp_lipschitzOnWith_le (h : MemWkp μ' V p 1 
     eLpNorm (weakFDeriv μ U (u ∘ Φ)) p (μ.restrict U) ≤
       L * (C ^ (1 / p).toReal * eLpNorm (weakFDeriv μ' V u) p (μ'.restrict V)) := by
   rw [eLpNorm_congr_ae (h.weakFDeriv_comp_lipschitzOnWith_ae_eq hΦ hmaps hC hdom)]
-  refine (eLpNorm_comp_fderiv_le (h.memLp_weakFDeriv le_rfl).1 hΦ.continuousOn hmaps hdom
+  refine (eLpNorm_comp_fderiv_le (h.memLp_weakFDeriv le_rfl).aestronglyMeasurable hΦ.continuousOn
+    (measurable_fderiv ℝ Φ).aestronglyMeasurable hmaps hdom
     (M := L) (fun x hx => norm_fderiv_le_of_lipschitzOn ℝ (U.isOpen.mem_nhds hx) hΦ) p).trans ?_
   rw [ENNReal.ofReal_coe_nnreal]
 
@@ -362,7 +365,8 @@ theorem MemWkp.eLpNorm_weakFDeriv_comp_lipschitzOnWith_of_leftInvOn_le (h : MemW
         eLpNorm (weakFDeriv μ V u) p (μ.restrict V)) := by
   rw [eLpNorm_congr_ae (h.weakFDeriv_comp_lipschitzOnWith_ae_eq hT hmaps ENNReal.ofReal_ne_top
     (map_restrict_le_of_leftInvOn' hT hS hmaps hleft))]
-  refine (eLpNorm_comp_fderiv_le (h.memLp_weakFDeriv le_rfl).1 hT.continuousOn hmaps
+  refine (eLpNorm_comp_fderiv_le (h.memLp_weakFDeriv le_rfl).aestronglyMeasurable hT.continuousOn
+    (measurable_fderiv ℝ _).aestronglyMeasurable hmaps
     (map_restrict_le_of_leftInvOn_of_lipschitzOnWith U.isOpen V.isOpen hT.continuousOn hS hmaps
       hleft |>.trans (by gcongr; exact Measure.restrict_le_self))
     (M := L) (fun x hx => norm_fderiv_le_of_lipschitzOn ℝ (U.isOpen.mem_nhds hx) hT) p).trans ?_

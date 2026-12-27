@@ -358,7 +358,10 @@ theorem eLpNorm_weakFDeriv_comp_contDiff_le {p : ℝ≥0∞} (hu : MemWkp μ Ω 
     eLpNorm (weakFDeriv μ Ω (fun x => G (u x))) p (μ.restrict Ω) ≤
       ENNReal.ofReal C * eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω) := by
   rw [eLpNorm_congr_ae (hu.weakFDeriv_comp_contDiff hG hC)]
-  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (ae_of_all _ fun x =>
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    ((ContinuousLinearMap.compL ℝ E F _).aestronglyMeasurable_comp₂
+      ((hG.continuous_fderiv one_ne_zero).comp_aestronglyMeasurable hu.memLp.aestronglyMeasurable)
+      (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable) (ae_of_all _ fun x =>
     (ContinuousLinearMap.opNorm_comp_le _ _).trans
       (mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _))) p
 
@@ -374,8 +377,18 @@ omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H]
 /-- `‖G ∘ f‖_{Lᵖ} ≤ L ‖f‖_{Lᵖ}` for an `L`-Lipschitz map `G` with `G 0 = 0` (any `p`). -/
 theorem eLpNorm_comp_le_of_lipschitzWith_of_map_zero (hL : LipschitzWith L G) (hG0 : G 0 = 0) :
     eLpNorm (fun x => G (f x)) p ν ≤ L * eLpNorm f p ν := by
-  have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (μ := ν) (f := fun x => G (f x)) (g := f)
-    (c := L) (ae_of_all _ fun x => by simpa [hG0] using hL.norm_sub_le (f x) 0) p
+  by_cases hf : AEStronglyMeasurable f ν
+  swap
+  · -- the right side is `∞`, unless `L = 0` and `G` is constant
+    rcases eq_or_ne L 0 with rfl | hL'
+    · have h0 : (fun x => G (f x)) = 0 := funext fun x => by
+        simpa [hG0] using hL.norm_sub_le (f x) 0
+      rw [h0, eLpNorm_zero]
+      exact zero_le
+    · rw [eLpNorm_of_not_aestronglyMeasurable hf, ENNReal.mul_top (by simpa using hL')]
+      exact le_top
+  have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := ν) (f := fun x => G (f x)) (g := f)
+    (hL.continuous.comp_aestronglyMeasurable hf) (c := L) (ae_of_all _ fun x => by simpa [hG0] using hL.norm_sub_le (f x) 0) p
   rwa [ENNReal.ofReal_coe_nnreal] at h
 
 omit [NormedSpace ℝ F] [NormedSpace ℝ H] [CompleteSpace F] [CompleteSpace H] in

@@ -94,7 +94,8 @@ theorem enorm_toLp_smulLeftCLM_bracketWeight (ℓ : ℝ) (g : 𝓢(E, F)) :
       eLpNorm (fun x => bracket x ^ ℓ • g x) 2 volume := by
   rw [Lp.enorm_def]
   refine eLpNorm_congr_ae ?_
-  filter_upwards [SchwartzMap.coeFn_toLp (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g) 2 volume]
+  filter_upwards [SchwartzMap.coeFn_toLp (SchwartzMap.smulLeftCLM F (bracketWeight ℓ) g)
+    two_ne_zero volume]
     with x hx
   rw [hx, smulLeftCLM_bracketWeight_apply]
 

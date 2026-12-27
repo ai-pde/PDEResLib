@@ -151,7 +151,6 @@ theorem norm_iteratedFDeriv_smul_le_indicator {ψ : E → ℝ} (hψ : ContDiff �
       filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
       simp [hy]
     rw [(this.iteratedFDeriv ℝ j).eq_of_nhds, iteratedFDeriv_fun_zero]
-    rfl
 
 end Leibniz
 
@@ -211,7 +210,7 @@ private theorem eLpNorm_restrict_iteratedFDeriv_sub_le_sum (hf : MemWkp μ Ω p 
   -- the weak derivatives of `f` and their measurability on subsets of `Ω`
   have hDm : ∀ l ≤ k, ∀ {s : Set E}, s ⊆ Ω →
       AEStronglyMeasurable (weakIteratedFDeriv μ Ω l f) (μ.restrict s) := fun l hl s hs =>
-    (hf.memLp_weakIteratedFDeriv hl).1.mono_measure (Measure.restrict_mono hs le_rfl)
+    (hf.memLp_weakIteratedFDeriv hl).aestronglyMeasurable.mono_measure (Measure.restrict_mono hs le_rfl)
   have hCm : ∀ {h : E → F} {O : Set E}, IsOpen O → ContDiffOn ℝ ∞ h O → ∀ l : ℕ,
       ∀ {s : Set E}, IsClosed s → s ⊆ O →
         AEStronglyMeasurable (iteratedFDeriv ℝ l h) (μ.restrict s) := fun hO hh l s hs hsO =>
@@ -314,15 +313,21 @@ private theorem eLpNorm_restrict_iteratedFDeriv_sub_le_sum (hf : MemWkp μ Ω p 
   have hindm : ∀ i ∈ I, AEStronglyMeasurable ((T i).indicator (Φ i)) (μ.restrict K) :=
     fun i hi => (aestronglyMeasurable_indicator_iff (hTm i)).2
       ((hΦm i hi).mono_measure (Measure.restrict_mono subset_rfl Measure.restrict_le_self))
-  have hm0 : AEStronglyMeasurable (fun y =>
-      ‖iteratedFDeriv ℝ j (w n) y - weakIteratedFDeriv μ Ω j f y‖) (μ.restrict K) :=
-    ((hCm (S n).isOpen (hwsm n) j hK.isClosed ((subset_union_left).trans hn)).sub
-      (hDm j hj hKΩ)).norm
+  have hm0' : AEStronglyMeasurable (fun y =>
+      iteratedFDeriv ℝ j (w n) y - weakIteratedFDeriv μ Ω j f y) (μ.restrict K) :=
+    (hCm (S n).isOpen (hwsm n) j hK.isClosed ((subset_union_left).trans hn)).sub
+      (hDm j hj hKΩ)
+  have hm0 := hm0'.norm
+  have hgs : ContDiffOn ℝ ∞ g A := (ContDiff.sum fun i (_ : i ∈ I) =>
+    contDiff_smul_of_tsupport_subset (hψ i) (hV i) (hψV i) (hu i)).contDiffOn.congr hg
+  have hmg : AEStronglyMeasurable (fun y =>
+      iteratedFDeriv ℝ j g y - weakIteratedFDeriv μ Ω j f y) (μ.restrict K) :=
+    (hCm hA hgs j hK.isClosed hKA).sub (hDm j hj hKΩ)
   -- integration
   have hΦ : ∀ i ∈ I, eLpNorm ((T i).indicator (Φ i)) p (μ.restrict K) ≤
       ENNReal.ofReal (c i) * ∑ l ∈ Finset.range (k + 1), (e i l + a l n) := by
     intro i hi
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict (hTm i)]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict (hTm i).nullMeasurableSet]
     refine (eLpNorm_mono_measure _ (Measure.restrict_mono subset_rfl
       Measure.restrict_le_self)).trans ?_
     have hΦe : Φ i = c i • fun y => ∑ l ∈ Finset.range (k + 1),
@@ -342,17 +347,19 @@ private theorem eLpNorm_restrict_iteratedFDeriv_sub_le_sum (hf : MemWkp μ Ω p 
   calc eLpNorm (fun x => iteratedFDeriv ℝ j g x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict K)
       ≤ eLpNorm (fun x => ‖iteratedFDeriv ℝ j (w n) x - weakIteratedFDeriv μ Ω j f x‖ +
           ∑ i ∈ I, (T i).indicator (Φ i) x) p (μ.restrict K) :=
-        eLpNorm_mono_ae_real (by fun_prop) (ae_restrict_of_forall_mem hK.measurableSet hpt)
+        eLpNorm_mono_ae_real hmg (ae_restrict_of_forall_mem hK.measurableSet hpt)
     _ ≤ eLpNorm (fun x => ‖iteratedFDeriv ℝ j (w n) x - weakIteratedFDeriv μ Ω j f x‖) p
           (μ.restrict K) + eLpNorm (fun x => ∑ i ∈ I, (T i).indicator (Φ i) x) p
           (μ.restrict K) :=
         eLpNorm_add_le hp
     _ ≤ R n := by
         refine add_le_add ?_ ?_
-        · rw [eLpNorm_norm _ (by fun_prop)]
+        · rw [eLpNorm_norm _ hm0']
           exact eLpNorm_mono_measure _ (Measure.restrict_mono subset_union_left le_rfl)
-        · refine (le_of_eq_of_le (by congr 1; funext y; simp)
-            (eLpNorm_sum_le (f := fun i => (T i).indicator (Φ i)) hp)).trans ?_
+        · have es : (fun x => ∑ i ∈ I, (T i).indicator (Φ i) x) =
+              ∑ i ∈ I, (T i).indicator (Φ i) := by funext y; simp
+          rw [es]
+          refine (eLpNorm_sum_le (f := fun i => (T i).indicator (Φ i)) hp).trans ?_
           exact Finset.sum_le_sum hΦ
 
 /-! ### The Meyers–Serrin theorem -/
@@ -476,8 +483,7 @@ theorem MemWkp.exists_contDiffOn_eLpNorm_sub_le (hf : MemWkp μ Ω p k f) (hp : 
       ContinuousOn.continuousOn_iteratedFDeriv hgsm Ω.isOpen (by exact_mod_cast le_top)
     have hdiff : MemLp (fun x => iteratedFDeriv ℝ j g x - weakIteratedFDeriv μ Ω j f x) p
         (μ.restrict Ω) :=
-      ⟨(hcont.aestronglyMeasurable Ω.isOpen.measurableSet).sub hDf.1,
-        (hΩest j hj).trans_lt hεt.lt_top⟩
+      ((memLp_iff_eLpNorm_of_ne_zero hp0).2 ((hΩest j hj).trans_lt hεt.lt_top))
     have heq : (fun x => iteratedFDeriv ℝ j g x - weakIteratedFDeriv μ Ω j f x) +
         weakIteratedFDeriv μ Ω j f = iteratedFDeriv ℝ j g := by
       funext x

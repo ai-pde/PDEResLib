@@ -42,13 +42,11 @@ variable {α : Type*} [MeasurableSpace α] {V : Type*} [NormedAddCommGroup V] [N
 
 variable [Fact (1 ≤ p)]
 
-omit [Fact (1 ≤ p)] in
 private theorem memLp_smul_of_eLpNorm_le {ν₁ ν₂ : Measure α} (hν : ν₂ ≪ ν₁) {c : α → ℝ}
     (hc : Measurable c) (hcf : ∀ f : α → V, AEStronglyMeasurable f ν₁ →
       eLpNorm (fun x => c x • f x) p ν₂ ≤ eLpNorm f p ν₁) (f : Lp V p ν₁) :
     MemLp (fun x => c x • f x) p ν₂ :=
-  ⟨(hc.aestronglyMeasurable.smul (Lp.aestronglyMeasurable f)).mono_ac hν,
-    (hcf f (Lp.aestronglyMeasurable f)).trans_lt (Lp.eLpNorm_lt_top f)⟩
+  ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 ((hcf f (Lp.aestronglyMeasurable f)).trans_lt (Lp.eLpNorm_lt_top f)))
 
 /-- Multiplication by a measurable real function `c` as a continuous linear map
 `Lᵖ(ν₁; V) → Lᵖ(ν₂; V)`, for `ν₂ ≪ ν₁` and `‖c f‖_{Lᵖ(ν₂)} ≤ ‖f‖_{Lᵖ(ν₁)}`. -/
@@ -98,24 +96,25 @@ private theorem exists_retraction_withDensity (hpt : p ≠ ⊤) (ν : Measure α
   have hc₂ : Measurable fun x => ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) :=
     (hw.pow_const _).coe_nnreal_real
   -- change of density, `‖w^{1/p} f‖_{Lᵖ(ν)} = ‖f‖_{Lᵖ(ν')}`
-  have hdens : ∀ f : α → V,
-      eLpNorm (fun x => ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x) p ν = eLpNorm f p ν' := fun f => by
+  have hdens : ∀ f : α → V, AEStronglyMeasurable f ν →
+      eLpNorm (fun x => ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x) p ν = eLpNorm f p ν' := fun f hf => by
     simpa only [NNReal.coe_rpow, one_div, ENNReal.ofReal_coe_nnreal] using
       eLpNorm_rpow_smul (w := fun x => (w x : ℝ)) hw.coe_nnreal_real.aemeasurable
-        (ae_of_all _ fun x => (w x).2) hp0 hpt f
+        (ae_of_all _ fun x => (w x).2) hp0 hpt hf
   have hone : ∀ x, ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) * (((w x)⁻¹ ^ p.toReal⁻¹ : ℝ≥0) : ℝ) = 1 :=
     fun x => by
       rw [← NNReal.coe_mul, ← NNReal.mul_rpow, mul_inv_cancel₀ (hpos x).ne', NNReal.one_rpow,
         NNReal.coe_one]
   have h1 : ∀ f : α → V, AEStronglyMeasurable f ν →
       eLpNorm (fun x => (((w x)⁻¹ ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x) p ν' ≤ eLpNorm f p ν :=
-    fun f _ => by
-      have := hdens fun x => (((w x)⁻¹ ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x
+    fun f hf => by
+      have := hdens (fun x => (((w x)⁻¹ ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x)
+        (hc₁.aestronglyMeasurable.fun_smul hf)
       simp only [smul_smul, hone, one_smul] at this
       exact this.symm.le
   have h2 : ∀ f : α → V, AEStronglyMeasurable f ν' →
-      eLpNorm (fun x => ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x) p ν ≤ eLpNorm f p ν' := fun f _ =>
-    (hdens f).le
+      eLpNorm (fun x => ((w x ^ p.toReal⁻¹ : ℝ≥0) : ℝ) • f x) p ν ≤ eLpNorm f p ν' := fun f hf =>
+    (hdens f (hf.mono_ac hνν')).le
   refine ⟨mulLp hν'ν hc₁ h1, mulLp hνν' hc₂ h2, fun f => Lp.ext ?_⟩
   filter_upwards [coeFn_mulLp hνν' hc₂ h2 (mulLp hν'ν hc₁ h1 f),
     hνν'.ae_le (coeFn_mulLp hν'ν hc₁ h1 f)] with x h1 h2

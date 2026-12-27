@@ -60,7 +60,7 @@ theorem eLpNorm_conv_le {K g : G → ℝ} (hK : AEStronglyMeasurable K volume)
 
 theorem memLp_conv {K g : G → ℝ} (hK : Integrable K volume) (hg : MemLp g 2 volume) :
     MemLp (conv K g) 2 volume :=
-  (eLpNorm_conv_le hK.1 hg.aestronglyMeasurable).trans_lt
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| (eLpNorm_conv_le hK.1 hg.aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top (memLp_one_iff_integrable.mpr hK).eLpNorm_lt_top hg.eLpNorm_lt_top)
 
 /-- The convolution integral converges a.e. for `K ∈ L¹`, `g ∈ L²`. -/
@@ -127,7 +127,7 @@ theorem aestronglyMeasurable_Tfun {a K g : G → ℝ} (ha : Measurable a)
 
 theorem memLp_Tfun {a K g : G → ℝ} {M : ℝ} (ha : Measurable a) (haM : ∀ x, |a x| ≤ M)
     (hK : Integrable K volume) (hg : MemLp g 2 volume) : MemLp (Tfun a K g) 2 volume :=
-  (eLpNorm_Tfun_le
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| (eLpNorm_Tfun_le
     (aestronglyMeasurable_Tfun ha hK.1 hg.aestronglyMeasurable) haM hK.1 hg.aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
       (ENNReal.mul_lt_top (memLp_one_iff_integrable.mpr hK).eLpNorm_lt_top hg.eLpNorm_lt_top))
@@ -287,7 +287,7 @@ private theorem eLpNorm_mul_le_of_measurable (ha : Measurable a) (haM : ∀ x, |
 
 theorem memLp_mul (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} (hg : MemLp g 2 volume) :
     MemLp (fun x => a x * g x) 2 volume :=
-  (eLpNorm_mul_le_of_measurable ha haM hg.aestronglyMeasurable).trans_lt
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| (eLpNorm_mul_le_of_measurable ha haM hg.aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg.eLpNorm_lt_top)
 
 /-- The multiplication operator `g ↦ a g` on `L²`. -/

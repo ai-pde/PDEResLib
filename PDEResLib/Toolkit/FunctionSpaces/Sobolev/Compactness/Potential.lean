@@ -191,7 +191,8 @@ theorem eLpNorm_indicator_closedBall_enorm_rpow_lt_top (D : ℝ) {r : ℝ} (hr :
     (hrn : ((finrank ℝ E : ℝ) - 1) * r < finrank ℝ E) :
     eLpNorm ((closedBall (0 : E) D).indicator fun w => ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
       (ENNReal.ofReal r) μ < ⊤ := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr) ENNReal.ofReal_ne_top (by fun_prop),
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr) ENNReal.ofReal_ne_top
+      (((measurable_enorm.pow_const _).indicator measurableSet_closedBall).aestronglyMeasurable),
     ENNReal.toReal_ofReal hr.le]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ne_of_lt ?_)
   calc ∫⁻ w, ‖(closedBall (0 : E) D).indicator
@@ -324,7 +325,8 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
     gcongr
     have hG' : eLpNorm G (ENNReal.ofReal p) μ = eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p)
         (μ.restrict Ω) := by
-      rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet, eLpNorm_enorm _ (by fun_prop)]
+      rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet.nullMeasurableSet,
+        eLpNorm_enorm _ (measurable_fderiv ℝ ψ).aestronglyMeasurable]
     rw [← hG']
     exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
       (eLpNorm_lintegral_mul_sub_le hkm.aemeasurable hGm.aemeasurable hp hr hq0 hpqr)

@@ -99,8 +99,8 @@ theorem exists_lipschitzOnWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E)
   obtain ⟨g, -, hgf, hgB, hgL⟩ := hrep f hf
   set A := eLpNorm f ⊤ (μ.restrict Ω)
   set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) ⊤ (μ.restrict Ω)
-  have hAD : A + D ≠ ∞ := ENNReal.add_ne_top.2 ⟨hf.memLp.2.ne,
-    by simpa only [D, ← eLpNorm_weakFDeriv] using (hf.memLp_weakFDeriv le_rfl).2.ne⟩
+  have hAD : A + D ≠ ∞ := ENNReal.add_ne_top.2 ⟨hf.memLp.eLpNorm_ne_top,
+    by simpa only [D, ← eLpNorm_weakFDeriv] using (hf.memLp_weakFDeriv le_rfl).eLpNorm_ne_top⟩
   set K : ℝ≥0 := (max Λ (2 / r₀)).toNNReal * (A + D).toNNReal
   have hK : (K : ℝ≥0∞) = ENNReal.ofReal (max Λ (2 / r₀)) * (A + D) := by
     rw [ENNReal.coe_mul, ENNReal.coe_toNNReal hAD]; rfl
@@ -151,7 +151,7 @@ theorem exists_lipschitzWith_ae_eq_top (hL : HasLipschitzBoundary (Ω : Set E))
   obtain ⟨g', hg'L, hg'g⟩ := hgL.extend_real
   set M := (eLpNorm f ⊤ (μ.restrict Ω)).toReal
   have hM : eLpNorm f ⊤ (μ.restrict Ω) = ENNReal.ofReal M :=
-    (ENNReal.ofReal_toReal hf.memLp.2.ne).symm
+    (ENNReal.ofReal_toReal hf.memLp.eLpNorm_ne_top).symm
   have hM0 : 0 ≤ M := ENNReal.toReal_nonneg
   -- truncating at `±M` does not change `g` on `closure Ω`
   have htr : ∀ x ∈ closure (Ω : Set E), max (-M) (min M (g' x)) = g x := fun x hx => by

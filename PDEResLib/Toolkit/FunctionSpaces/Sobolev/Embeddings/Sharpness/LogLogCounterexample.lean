@@ -594,8 +594,8 @@ theorem not_exists_eLpNorm_top_le (hn : 2 ≤ finrank ℝ E) :
   have hu := memWkp_log_neg_log_norm (μ := μ) hn
   have h := hbound _ hu
   rw [eLpNorm_log_neg_log_norm_top] at h
-  exact (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2 ⟨hu.memLp.2,
-    (hu.memLp_weakFDeriv le_rfl).2⟩)).ne (top_le_iff.1 h)
+  exact (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2 ⟨hu.memLp.eLpNorm_lt_top,
+    (hu.memLp_weakFDeriv le_rfl).eLpNorm_lt_top⟩)).ne (top_le_iff.1 h)
 
 end LogLog
 

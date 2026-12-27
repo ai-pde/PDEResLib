@@ -101,7 +101,7 @@ theorem HasCkBoundary.finrank_mul_setIntegral_norm_sq_eq (hΩ : HasCkBoundary 1 
       (innerSL ℝ : H →L[ℝ] H →L[ℝ] ℝ) isOpen_univ (subset_univ _)
       (contDiffOn_id.sub contDiffOn_const) u u
   have hu2 : Integrable (fun x => ‖u x‖ ^ 2) (volume.restrict (Ω : Set E)) :=
-    (memLp_two_iff_integrable_sq_norm u.memWkp.memLp.1).1 u.memWkp.memLp
+    (memLp_two_iff_integrable_sq_norm u.memWkp.memLp.aestronglyMeasurable).1 u.memWkp.memLp
   have hI : Integrable (fun x => ⟪u x, weakFDeriv volume Ω u x (x - x₀)⟫)
       (volume.restrict (Ω : Set E)) :=
     integrable_apply_of_memLp (p := 2) (q := 2) (K := fun x => innerSL ℝ (u x))
@@ -134,12 +134,12 @@ theorem HasCkBoundary.setIntegral_norm_sq_le_trace [Nontrivial E]
   rw [← hn_def] at hid
   set T := trace volume Ω 2 H u
   have hT2 : Integrable (fun x => ‖T x‖ ^ 2) (boundaryMeasure (Ω : Set E)) :=
-    (memLp_two_iff_integrable_sq_norm (Lp.memLp T).1).1 (Lp.memLp T)
+    (memLp_two_iff_integrable_sq_norm (Lp.memLp T).aestronglyMeasurable).1 (Lp.memLp T)
   have hu2 : Integrable (fun x => ‖u x‖ ^ 2) (volume.restrict (Ω : Set E)) :=
-    (memLp_two_iff_integrable_sq_norm u.memWkp.memLp.1).1 u.memWkp.memLp
+    (memLp_two_iff_integrable_sq_norm u.memWkp.memLp.aestronglyMeasurable).1 u.memWkp.memLp
   have hDu := u.memWkp.memLp_weakFDeriv le_rfl
   have hD2 : Integrable (fun x => ‖weakFDeriv volume Ω u x‖ ^ 2) (volume.restrict (Ω : Set E)) :=
-    (memLp_two_iff_integrable_sq_norm hDu.1).1 hDu
+    (memLp_two_iff_integrable_sq_norm hDu.aestronglyMeasurable).1 hDu
   have hfr : frontier (Ω : Set E) ⊆ closure Ω := frontier_subset_closure
   -- the boundary term
   have hB : ∫ x, ⟪x - x₀, outwardNormal (Ω : Set E) x⟫ * ‖T x‖ ^ 2 ∂boundaryMeasure (Ω : Set E) ≤
