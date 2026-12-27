@@ -122,7 +122,7 @@ theorem fderiv_ofReal_comp_apply {g : EuclideanSpace ℝ (Fin n) → ℝ} (hg : 
 /-- `‖ℝ ↪ ℂ ∘ g‖_{L^p} = ‖g‖_{L^p}`. -/
 theorem eLpNorm_ofReal_comp (g : EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ≥0∞) :
     eLpNorm (fun x => ((g x : ℝ) : ℂ)) p volume = eLpNorm g p volume :=
-  eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by simp)
+  eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => by simp)
 
 /-- The coordinate Hessian commutes with `ℝ ↪ ℂ` for `C²` functions. -/
 theorem coordHessian_ofReal_comp {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : ContDiff ℝ 2 v)
@@ -219,13 +219,13 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
         funext x
         simp only [Pi.sub_apply, laplacianCoord, Finset.sum_apply, Finset.sum_sub_distrib]
       rw [heq]
-      exact eLpNorm_sum_le (fun k _ => (hmeasH _ (hvm2 m) k k).sub (hmeasH _ hv k k)) hp1
+      exact eLpNorm_sum_le hp1
     calc eLpNorm (coordHessian v i j) p volume
         = eLpNorm (coordHessian (mollify m v) i j -
             (coordHessian (mollify m v) i j - coordHessian v i j)) p volume := by
           congr 1; funext x; simp
       _ ≤ eLpNorm (coordHessian (mollify m v) i j) p volume + a m :=
-          eLpNorm_sub_le hF (hF.sub hG) hp1
+          eLpNorm_sub_le hp1
       _ ≤ ENNReal.ofReal C * eLpNorm (laplacianCoord (mollify m v)) p volume + a m :=
           add_le_add (hest m) le_rfl
       _ ≤ ENNReal.ofReal C * (b m + eLpNorm (laplacianCoord v) p volume) + a m := by
@@ -234,7 +234,7 @@ theorem eLpNorm_coordHessian_le_of_schwartz {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp
               = eLpNorm ((laplacianCoord (mollify m v) - laplacianCoord v) + laplacianCoord v)
                   p volume := by rw [sub_add_cancel]
             _ ≤ eLpNorm (laplacianCoord (mollify m v) - laplacianCoord v) p volume +
-                  eLpNorm (laplacianCoord v) p volume := eLpNorm_add_le (hΔm.sub hΔ) hΔ hp1
+                  eLpNorm (laplacianCoord v) p volume := eLpNorm_add_le hp1
             _ ≤ _ := add_le_add hsum le_rfl
       _ = _ := add_comm _ _
   -- pass to the limit

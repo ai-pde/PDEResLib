@@ -55,9 +55,9 @@ theorem ae_tendsto_lintegral_enorm_sub_rpow_div {H : Type*} [NormedAddCommGroup 
     ∀ᵐ x ∂μ, Tendsto (fun r => (∫⁻ y in closedBall x r, ‖G y - G x‖ₑ ^ q ∂μ) /
       μ (closedBall x r)) (𝓝[>] 0) (𝓝 0) := by
   have hq0 : 0 < q := by linarith
-  set G' := hG.1.mk G
-  have hG' : StronglyMeasurable G' := hG.1.stronglyMeasurable_mk
-  have hGG' : G =ᵐ[μ] G' := hG.1.ae_eq_mk
+  set G' := hG.aestronglyMeasurable.mk G
+  have hG' : StronglyMeasurable G' := hG.aestronglyMeasurable.stronglyMeasurable_mk
+  have hGG' : G =ᵐ[μ] G' := hG.aestronglyMeasurable.ae_eq_mk
   obtain ⟨t, htc, ht⟩ := hG'.isSeparable_range
   set v := IsUnifLocDoublingMeasure.vitaliFamily μ 1
   set φ : ℕ → H → E → ℝ≥0∞ := fun N c => (ball (0 : E) N).indicator fun y => ‖G' y - c‖ₑ ^ q
@@ -246,7 +246,7 @@ private theorem MemWkp.ae_hasFDerivAt_of_isBounded {B : Opens E}
             exact eLpNorm_mono_measure _ (Measure.restrict_mono
               (by simpa only [add_sub_cancel_left] using hmx) le_rfl)
         _ = (∫⁻ y in closedBall x (2 * ‖h‖), ‖G y - G x‖ₑ ^ q.toReal ∂μ) ^ (1 / q.toReal) :=
-            eLpNorm_eq_lintegral_rpow_enorm_toReal (by positivity) hqt
+            eLpNorm_eq_lintegral_rpow_enorm_toReal (by positivity) hqt (by fun_prop)
         _ = _ := by
             rw [← Measure.addHaar_closedBall μ x (by positivity)]
             congr 1

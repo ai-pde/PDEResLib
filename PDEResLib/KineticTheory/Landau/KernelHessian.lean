@@ -213,7 +213,7 @@ theorem differentiableAt_kernelDeriv {z : Vel d} (hz : z ≠ 0) (e : Vel d) :
   have hnd : DifferentiableAt ℝ (fun y : Vel d => ‖y‖) z := differentiableAt_id.norm ℝ hz
   have hp : ∀ p : ℝ, DifferentiableAt ℝ (fun y : Vel d => ‖y‖ ^ p) z := fun p =>
     hnd.rpow_const (Or.inl hn)
-  set L := (ContinuousLinearMap.smulRightL ℝ (Vel d) (Vel d)).comp (innerSL ℝ (E := Vel d))
+  set L := (StrongDual.smulRightL ℝ (Vel d) (Vel d)).comp (innerSL ℝ (E := Vel d))
   have hL : ∀ x v : Vel d, (innerSL ℝ x).smulRight v = L x v := fun x v => by
     simp [L]
   clear_value L

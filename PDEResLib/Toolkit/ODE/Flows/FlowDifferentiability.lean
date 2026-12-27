@@ -605,9 +605,9 @@ theorem contDiffOn_flow [FiniteDimensional ℝ E] (S : FlowSetup F x₀ C M ε �
   have hLc : ContinuousOn (jointDeriv F α Y) (ball x₀ 1 ×ˢ Ioo (-ε) ε) := by
     unfold jointDeriv
     refine (hYc.clm_comp continuousOn_const).add ?_
-    have : ContinuousOn (fun p : E × ℝ => ContinuousLinearMap.smulRightL ℝ (E × ℝ) E
+    have : ContinuousOn (fun p : E × ℝ => StrongDual.smulRightL ℝ (E × ℝ) E
         (ContinuousLinearMap.snd ℝ E ℝ) (F (α p.1 p.2))) (ball x₀ 1 ×ˢ Ioo (-ε) ε) :=
-      (ContinuousLinearMap.smulRightL ℝ (E × ℝ) E
+      (StrongDual.smulRightL ℝ (E × ℝ) E
         (ContinuousLinearMap.snd ℝ E ℝ)).continuous.comp_continuousOn
         (S.contDiff.continuous.comp_continuousOn hcont)
     exact this

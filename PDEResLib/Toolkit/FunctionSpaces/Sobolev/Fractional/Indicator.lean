@@ -351,10 +351,10 @@ theorem eLpNorm_sub_average_le (hΩ : MeasurableSet Ω) (hΩ0 : μ Ω ≠ 0) (h�
             setLIntegral_mono' hΩ fun y hy => hpt x hx y hy) zero_le
       _ = (μ Ω)⁻¹ * (C * fracDiffENorm μ Ω p s u ^ p.toReal) := by
           simp_rw [lintegral_const_mul' _ _ hC]
-          rw [fracDiffENorm_rpow_eq_lintegral hp0 hp hu.1]
+          rw [fracDiffENorm_rpow_eq_lintegral hp0 hp hu.aestronglyMeasurable]
   obtain ⟨x₀, hx₀⟩ := nonempty_of_measure_ne_zero hΩ0
   have hD0 : 0 ≤ D := (norm_nonneg _).trans ((sub_self x₀).symm ▸ hD x₀ hx₀ x₀ hx₀)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (by fun_prop)]
   calc (∫⁻ x in Ω, ‖u x - ⨍ y in Ω, u y ∂μ‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
       ≤ ((μ Ω)⁻¹ * (C * fracDiffENorm μ Ω p s u ^ p.toReal)) ^ (1 / p.toReal) :=
         ENNReal.rpow_le_rpow key (by positivity)

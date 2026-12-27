@@ -467,8 +467,8 @@ theorem eLpNorm_rieszPotential_le {α : ℝ} (hα0 : 0 < α) (hα : α < finrank
   have hq : 0 < (q : ℝ) := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hq0)
   have hp' : (1 : ℝ) < p := by exact_mod_cast hp
   have hp0 : (p : ℝ≥0∞) ≠ 0 := by simpa using (zero_lt_one.trans hp).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq0) ENNReal.coe_ne_top,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.coe_ne_top]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq0) ENNReal.coe_ne_top (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.coe_ne_top (by fun_prop)]
   simp only [enorm_eq_self, ENNReal.coe_toReal]
   calc (∫⁻ x, rieszPotential μ α f x ^ (q : ℝ) ∂μ) ^ (1 / (q : ℝ))
       ≤ (rieszPotentialConst μ α p ^ (q : ℝ) * (∫⁻ y, f y ^ (p : ℝ) ∂μ) ^ ((q : ℝ) / p)) ^

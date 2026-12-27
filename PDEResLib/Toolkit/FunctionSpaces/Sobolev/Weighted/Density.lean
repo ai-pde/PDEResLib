@@ -297,8 +297,8 @@ theorem eLpNorm_normed_convolution_le (hw : ∀ x y : E, ‖y‖ ≤ 1 → w (x 
           · simp [ht]
           · gcongr; exact hshift t ht
       _ = _ := by rw [lintegral_mul_const _ hρ, hρ1, one_mul]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp',
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp',
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (by fun_prop),
     hint, hint, ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   exact ENNReal.rpow_le_rpow key (by positivity)
 
@@ -374,7 +374,7 @@ theorem tendsto_eLpNorm_normed_convolution_sub (hw : ∀ x y : E, ‖y‖ ≤ 1 
       (w.measure μ)) l (𝓝 0) := by
   set M : ℝ≥0∞ := ENNReal.ofReal C ^ (1 / p.toReal)
   have hM : M ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
-  have hfμ : AEStronglyMeasurable f μ := hf.1.mono_ac (w.absolutelyContinuous_measure_of_top μ)
+  have hfμ : AEStronglyMeasurable f μ := hf.aestronglyMeasurable.mono_ac (w.absolutelyContinuous_measure_of_top μ)
   have hfl : LocallyIntegrable f μ := by
     have := w.locallyIntegrableOn_of_memLp μ hf hp
     rwa [Opens.coe_top, locallyIntegrableOn_univ] at this
@@ -426,8 +426,8 @@ theorem tendsto_eLpNorm_normed_convolution_sub (hw : ∀ x y : E, ‖y‖ ≤ 1 
     rw [hfg]
     simp only [Pi.add_apply]
     abel
-  have hgw : AEStronglyMeasurable g (w.measure μ) := hf.1.indicator (hS m)
-  have hhw : AEStronglyMeasurable h (w.measure μ) := hf.1.indicator (hS m).compl
+  have hgw : AEStronglyMeasurable g (w.measure μ) := hf.aestronglyMeasurable.indicator (hS m)
+  have hhw : AEStronglyMeasurable h (w.measure μ) := hf.aestronglyMeasurable.indicator (hS m).compl
   have hhμ : AEStronglyMeasurable h μ := hfμ.indicator (hS m).compl
   have hm' : (M + 1) * eLpNorm h p (w.measure μ) ≤ ε / 2 := by
     rw [show h = {x : E | (m : ℝ) + 1 ≤ ‖x‖}.indicator f by simp only [h, hSc]]
@@ -438,11 +438,9 @@ theorem tendsto_eLpNorm_normed_convolution_sub (hw : ∀ x y : E, ‖y‖ ≤ 1 
       ≤ eLpNorm (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] h) p (w.measure μ) +
           eLpNorm (ρ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g - g) p (w.measure μ) +
           eLpNorm h p (w.measure μ) := by
-        refine (eLpNorm_sub_le (((hcont hhl).aestronglyMeasurable).add
-          ((hcont hgl).aestronglyMeasurable.sub hgw)) hhw hp).trans ?_
+        refine (eLpNorm_sub_le hp).trans ?_
         gcongr
-        exact eLpNorm_add_le (hcont hhl).aestronglyMeasurable
-          ((hcont hgl).aestronglyMeasurable.sub hgw) hp
+        exact eLpNorm_add_le hp
     _ ≤ M * eLpNorm h p (w.measure μ) + ε / 2 + eLpNorm h p (w.measure μ) := by
         gcongr
         exact eLpNorm_normed_convolution_le hw (φ i) hi1 hp hp' hhμ

@@ -714,7 +714,7 @@ theorem exists_commutator_le (hs : 0 < s) (hp : p ≠ ⊤) (hq : 1 ≤ q) :
   have hGp : MemLp G p volume := (ContinuousLinearMap.apply ℝ ℂ e).comp_memLp' hdgp
   have hGi : MemLp G ⊤ volume := (ContinuousLinearMap.apply ℝ ℂ e).comp_memLp' hdgi
   have hGinf : eLpNorm G ⊤ volume ≤ ‖e‖ₑ * Lg := by
-    have h := eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (p := ⊤) (μ := volume) (f := G)
+    have h := eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (by fun_prop) (p := ⊤) (μ := volume) (f := G)
       (g := fun x => fderiv ℝ g x) (c := ‖e‖₊) hGi.aestronglyMeasurable (ae_of_all _ fun x => by
         calc ‖G x‖ ≤ ‖fderiv ℝ g x‖ * ‖e‖ := (fderiv ℝ g x).le_opNorm e
           _ = ‖e‖₊ * ‖fderiv ℝ g x‖ := by rw [coe_nnnorm, mul_comm])

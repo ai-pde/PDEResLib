@@ -135,7 +135,7 @@ theorem lintegral_enorm_le_eLpNorm (hp : 1 ≤ p)
     ∫⁻ t in Ioo a b, ‖f t‖ₑ ≤
       eLpNorm f p (volume.restrict (Ioo a b)) * ENNReal.ofReal (b - a) ^ (1 - p.toReal⁻¹) := by
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp hf
-  rwa [eLpNorm_one_eq_lintegral_enorm, Measure.restrict_apply_univ, Real.volume_Ioo,
+  rwa [eLpNorm_one_eq_lintegral_enorm (by fun_prop), Measure.restrict_apply_univ, Real.volume_Ioo,
     ENNReal.toReal_one, div_one, one_div] at h
 
 /-- **Hölder's inequality on a bounded interval**: for `1 ≤ p` and `f ∈ Lᵖ(a, b)`,
@@ -171,7 +171,7 @@ theorem norm_intervalIntegral_le_of_memLp [NormedSpace ℝ X] (hp : 1 ≤ p)
         setIntegral_norm_le_eLpNorm hst hp (hf.mono_measure hμ)
     _ ≤ |t - s| ^ (1 - p.toReal⁻¹) * (eLpNorm f p (volume.restrict (Ioo a b))).toReal := by
         rw [abs_of_nonneg (sub_nonneg.2 hst)]
-        exact mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hf.2.ne (eLpNorm_mono_measure _ hμ))
+        exact mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hf.eLpNorm_ne_top (eLpNorm_mono_measure _ hμ))
           (Real.rpow_nonneg (sub_nonneg.2 hst) _)
 
 omit [NullSingletonClass μ] in
@@ -340,7 +340,7 @@ theorem toReal_eLpNorm_weakFDeriv_one_le (u : W^{k,p}(a, b; X)) (hk : 1 ≤ k) :
   refine le_trans ?_ (WkpSpace.toReal_eLpNorm_le_norm u hk)
   rw [← eLpNorm_weakFDeriv]
   refine ENNReal.toReal_mono (u.memWkp.memLp_weakFDeriv hk).2.ne
-    (eLpNorm_mono fun t => ?_)
+    (eLpNorm_mono (by fun_prop) fun t => ?_)
   simpa using (weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t).le_opNorm 1
 
 end OneDimensional

@@ -48,7 +48,7 @@ theorem eLpNorm_top_le_of_forall_eLpNorm_natCast_le {g : α → G} (hg : AEStron
     (h : ∀ q : ℕ, 1 ≤ q → eLpNorm g q ν ≤ C * M ^ (1 / (q : ℝ))) : eLpNorm g ⊤ ν ≤ C := by
   rcases eq_or_ne C ⊤ with rfl | hC
   · exact le_top
-  rw [eLpNorm_exponent_top]
+  rw [eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound ?_
   by_contra hne
   rw [ae_iff] at hne
@@ -82,7 +82,7 @@ theorem eLpNorm_top_le_of_forall_eLpNorm_natCast_le {g : α → G} (hg : AEStron
     intro q hq
     have hq0 : (q : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Nat.one_le_iff_ne_zero.1 hq)
     have hqr : (0 : ℝ) < q := by exact_mod_cast hq
-    have h1 := mul_meas_ge_le_pow_eLpNorm' ν hq0 (ENNReal.natCast_ne_top q) hg c
+    have h1 := mul_meas_ge_le_pow_eLpNorm' ν hq0 (ENNReal.natCast_ne_top q) c
     rw [ENNReal.toReal_natCast, ENNReal.rpow_natCast] at h1
     have h2 : eLpNorm g q ν ^ (q : ℝ) ≤ C ^ q * M := by
       refine (ENNReal.rpow_le_rpow (h q hq) hqr.le).trans_eq ?_
@@ -167,13 +167,13 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_top (hf : MemWkp μ Ω ⊤ 1 f) {A : Set 
     exact (eLpNorm_mono_measure _ (Measure.restrict_mono inf_le_left le_rfl)).trans_eq
       (eLpNorm_weakFDeriv f ⊤ _).symm
   -- the pieces cover `A`
-  rw [eLpNorm_exponent_top]
+  rw [eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound ?_
   have hU : ∀ᵐ x ∂μ.restrict (⋃ R, AR R), ‖g x‖ₑ ≤ ‖h‖ₑ * D := by
     rw [ae_restrict_iUnion_iff]
     intro R
     filter_upwards [ae_le_eLpNormEssSup (f := g) (μ := μ.restrict (AR R))] with x hx
-    exact hx.trans (by rw [← eLpNorm_exponent_top]; exact hpiece R)
+    exact hx.trans (by rw [← eLpNorm_exponent_top (by fun_prop)]; exact hpiece R)
   exact ae_restrict_of_ae_restrict_of_subset hcover hU
 
 /-- **The translation estimate for `W^{1,p}`, `1 ≤ p ≤ ∞`**: under the assumptions of
@@ -209,7 +209,7 @@ theorem WkpSpace.eLpNorm_sub_comp_add_le_of_one_le (hk : 1 ≤ k) (u : WkpSpace 
   refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
   rw [eLpNorm_weakFDeriv,
     homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-  exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 end Bundled
 

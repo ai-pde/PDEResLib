@@ -125,7 +125,7 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
     have hTg : T = g - (g - T) := by abel
     calc eLpNorm T p (μ.restrict A) = eLpNorm (g - (g - T)) p (μ.restrict A) := by rw [← hTg]
       _ ≤ eLpNorm g p (μ.restrict A) + eLpNorm (g - T) p (μ.restrict A) :=
-          eLpNorm_sub_le hg.aestronglyMeasurable (hg.sub hT).aestronglyMeasurable hp1
+          eLpNorm_sub_le hp1
       _ ≤ a + K₁ * b := add_le_add (eLpNorm_mono_measure _ (Measure.restrict_mono hAU le_rfl))
           hsub
   have hθ0 : 0 ≤ (p : ℝ≥0∞).toReal / (q : ℝ≥0∞).toReal := by positivity
@@ -144,7 +144,7 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   have hrest : eLpNorm (g - T) q (μ.restrict A) ≤ K₂ * b := by
     calc eLpNorm (g - T) q (μ.restrict A)
         ≤ eLpNorm (fun x => Λ * rieszPotential μ 1 G x) q (μ.restrict A) := by
-          refine eLpNorm_mono_enorm_ae ?_
+          refine eLpNorm_mono_enorm_ae (by fun_prop) ?_
           filter_upwards [hpot] with x hx
           simp only [Pi.sub_apply, enorm_eq_self]
           exact hx
@@ -156,12 +156,12 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
           gcongr
           exact eLpNorm_rieszPotential_le one_pos (by exact_mod_cast hn2) hp hpq hG
       _ = K₂ * b := by
-          rw [eLpNorm_indicator_eq_eLpNorm_restrict hUm, eLpNorm_enorm, mul_assoc]
+          rw [eLpNorm_indicator_eq_eLpNorm_restrict hUm, eLpNorm_enorm _ (by fun_prop), mul_assoc]
   -- conclusion
   have hgT : g = T + (g - T) := by abel
   calc eLpNorm g q (μ.restrict A) = eLpNorm (T + (g - T)) q (μ.restrict A) := by rw [← hgT]
     _ ≤ eLpNorm T q (μ.restrict A) + eLpNorm (g - T) q (μ.restrict A) :=
-        eLpNorm_add_le hT.aestronglyMeasurable (hg.sub hT).aestronglyMeasurable
+        eLpNorm_add_le
           (hp1.trans hpq_le)
     _ ≤ M * a + (a + K₁ * b) + K₂ * b := add_le_add hTq hrest
     _ = (M + 1) * a + (K₁ + K₂) * b := by ring
@@ -270,7 +270,7 @@ theorem HasConeCondition.exists_eLpNorm_sobolevConjugate_le_enorm {Ω : Opens E}
     refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
     rw [eLpNorm_weakFDeriv,
       homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-    exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+    exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
   calc eLpNorm u (sobolevConjugate (finrank ℝ E) p) (μ.restrict Ω)
       ≤ C * (eLpNorm u p (μ.restrict Ω) + eLpNorm (weakFDeriv μ Ω u) p (μ.restrict Ω)) :=
         hmain u (u.memWkp.of_le hk)

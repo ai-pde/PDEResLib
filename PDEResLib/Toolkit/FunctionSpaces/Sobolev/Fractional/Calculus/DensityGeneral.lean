@@ -99,7 +99,7 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
   set w : E → ℝ≥0∞ := fun h => ‖h‖ₑ ^ ((Module.finrank ℝ E : ℝ) + s * p.toReal)
   have hu : ∀ᶠ i in l, AEStronglyMeasurable (K i ⋆[lsm, μ] g - g) μ :=
     hKi.mono fun i hi =>
-      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.1).sub hg.1
+      (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1 hg.aestronglyMeasurable).sub hg.aestronglyMeasurable
   -- the increments of `K i ⋆ g - g` are `K i ⋆ g_h - g_h`
   have hinc : ∀ᶠ i in l, ∀ h, eLpNorm (fun x => (K i ⋆[lsm, μ] g - g) (x + h) -
       (K i ⋆[lsm, μ] g - g) x) p μ = eLpNorm (K i ⋆[lsm, μ] gh h - gh h) p μ := by
@@ -128,16 +128,15 @@ theorem tendsto_fracDiffENorm_convolution_sub {ι : Type*} {l : Filter ι}
     refine ae_of_all _ fun h => ?_
     rw [hii h, ← mul_div_assoc, ← ENNReal.mul_rpow_of_nonneg _ _ hq.le]
     gcongr
-    refine (eLpNorm_sub_le (YoungConvolution.aestronglyMeasurable_convolution μ _ hi.1
-      (hgh h).1) (hgh h).1 hp).trans ?_
+    refine (eLpNorm_sub_le hp).trans ?_
     rw [add_mul, one_mul]
     gcongr
-    exact (eLpNorm_convolution_lsmul_le hi.1 (hgh h).1 hp).trans (by gcongr)
+    exact (eLpNorm_convolution_lsmul_le hi.1 (hgh h).aestronglyMeasurable hp).trans (by gcongr)
   · -- the dominating function integrates to `(C + 1)ᵖ [g]ᵖ`
     have hC1 : (C + 1) ^ p.toReal ≠ ⊤ :=
       ENNReal.rpow_ne_top_of_nonneg hq.le (ENNReal.add_ne_top.2 ⟨hC, ENNReal.one_ne_top⟩)
     rw [lintegral_const_mul' _ _ hC1,
-      ← fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hg.1]
+      ← fracDiffENorm_rpow_eq_lintegral_translation hp0 hp' hg.aestronglyMeasurable]
     exact ENNReal.mul_ne_top hC1 (ENNReal.rpow_ne_top_of_nonneg hq.le hgs)
   · -- pointwise convergence
     rcases eq_or_ne h 0 with rfl | hh

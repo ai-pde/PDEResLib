@@ -296,7 +296,7 @@ theorem fracDiffENorm_le_of_le_of_norm_sub_le [SFinite μ] [OpensMeasurableSpace
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae h1,
       Measure.quasiMeasurePreserving_snd.ae h1] with z h₁ h₂
     exact hc ⟨h₁, h₂⟩
-  refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (c := (R ^ (ε - σ)).toNNReal)
+  refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (by fun_prop) (c := (R ^ (ε - σ)).toNNReal)
     (hae.mono fun z hz => ?_) p).trans_eq (by rw [ENNReal.smul_def, smul_eq_mul]; rfl)
   rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, Real.coe_toNNReal',
     norm_fracDiffQuot, norm_fracDiffQuot]
@@ -465,7 +465,7 @@ theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0
   have hr0 : (q⁻¹ - p⁻¹)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 htt
   have hrt : (q⁻¹ - p⁻¹)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 ht0
   have hr : ((q⁻¹ - p⁻¹)⁻¹).toReal = t⁻¹ := by rw [ENNReal.toReal_inv, ht]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt, hr]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt (by fun_prop), hr]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ne_of_lt ?_)
   have ha : (n * t - (ε - σ)) * t⁻¹ < n := by
     rw [sub_mul, mul_assoc, mul_inv_cancel₀ htpos.ne', mul_one]

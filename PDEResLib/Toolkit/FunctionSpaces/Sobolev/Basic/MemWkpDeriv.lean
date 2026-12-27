@@ -226,7 +226,7 @@ theorem memWkp_succ_iff :
     refine ⟨_, hD.hasWeakFDeriv_one k.succ_pos, memWkp_iff.2 ⟨_, hD.shift_of_succ, fun j hj => ?_⟩⟩
     refine ⟨(continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable
       (hp (j + 1) (by omega)).1, ?_⟩
-    rw [eLpNorm_congr_enorm_ae (g := D (j + 1))
+    rw [eLpNorm_congr_enorm_ae (by fun_prop) (by fun_prop) (g := D (j + 1))
       (Eventually.of_forall fun x => LinearIsometryEquiv.enorm_map _ _)]
     exact (hp (j + 1) (by omega)).2
   · obtain ⟨D', hD', hp⟩ := h.exists_hasWeakFTaylorSeriesUpTo
@@ -237,7 +237,7 @@ theorem memWkp_succ_iff :
     | succ i =>
       refine ⟨(continuousMultilinearCurryRightEquiv' ℝ i E F).symm.continuous
         |>.comp_aestronglyMeasurable (hp i (by omega)).1, ?_⟩
-      rw [eLpNorm_congr_enorm_ae (f := succFamily f D' (i + 1)) (g := D' i)
+      rw [eLpNorm_congr_enorm_ae (by fun_prop) (by fun_prop) (f := succFamily f D' (i + 1)) (g := D' i)
         (Eventually.of_forall fun x => LinearIsometryEquiv.enorm_map _ _)]
       exact (hp i (by omega)).2
 
@@ -396,7 +396,7 @@ theorem homogeneousWkpENorm_weakFDeriv_le (f : E → F) :
   · obtain ⟨D, hD⟩ := h
     rw [homogeneousWkpENorm_congr_ae (hD.hasWeakFDeriv_one j.succ_pos).weakFDeriv_ae_eq,
       hD.shift_of_succ.homogeneousWkpENorm_eq, hD.homogeneousWkpENorm_eq]
-    exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_toFrobenius_curryRight_le _
+    exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_toFrobenius_curryRight_le _
   · rw [homogeneousWkpENorm_of_not h]
     exact le_top
 

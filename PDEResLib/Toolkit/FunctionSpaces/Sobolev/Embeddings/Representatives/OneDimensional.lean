@@ -172,7 +172,7 @@ theorem hasWeakFDeriv_primitive (hΩ : IsPreconnected (Ω : Set ℝ)) {c : ℝ} 
   have hDf : LocallyIntegrableOn
       (fun x => ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (h x)) Ω :=
     locallyIntegrableOn_of_norm_le_add hh
-      ((ContinuousLinearMap.smulRightL ℝ ℝ F (ContinuousLinearMap.id ℝ ℝ)).continuous
+      ((StrongDual.smulRightL ℝ ℝ F (ContinuousLinearMap.id ℝ ℝ)).continuous
         |>.comp_aestronglyMeasurable hh.aestronglyMeasurable) 0 1 fun x => by
       rw [ContinuousLinearMap.norm_smulRight_apply, zero_add, one_mul]
       exact mul_le_of_le_one_left (norm_nonneg _) ContinuousLinearMap.norm_id_le

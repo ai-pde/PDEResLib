@@ -227,6 +227,7 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
       simp only [truncCost, nndistCost, NNReal.coe_min, coe_nndist, NNReal.coe_natCast]
       have := dist_triangle x y' y
       rw [dist_comm y' y] at this
+      change min (dist x y) (k : ℝ) ≤ min (dist x y') (k : ℝ) + dist y y'
       rcases le_total (dist x y') k with h | h
       · rw [min_eq_left h]; exact (min_le_left _ _).trans this
       · rw [min_eq_right h]; linarith [min_le_right (dist x y) (k : ℝ), dist_nonneg (x := y)

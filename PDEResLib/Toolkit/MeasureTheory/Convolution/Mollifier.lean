@@ -560,7 +560,7 @@ private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [Norm
   refine ⟨c, ?_⟩
   calc eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal c *
         eLpNorm (ψ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x => ‖g x‖) p μ := by
-        refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (Eventually.of_forall fun x => ?_)
+        refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (Eventually.of_forall fun x => ?_) _
         rw [convolution_def, convolution_def]
         refine (norm_integral_le_of_norm_le ((hex x).integrable.const_mul c)
           (Eventually.of_forall fun t => ?_)).trans ?_

@@ -145,7 +145,7 @@ theorem homogeneousWspENorm_linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : Me
   · rw [homogeneousWspENorm_of_fract_eq_zero hσ, homogeneousWspENorm_of_fract_eq_zero hσ,
       homogeneousWkpENorm_of_exists ⟨_, hL.hasWeakFTaylorSeriesUpTo⟩,
       homogeneousWkpENorm_of_exists ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
-    exact eLpNorm_congr_norm_ae
+    exact eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop)
       (h.1.ae_norm_toFrobenius_weakIteratedFDeriv_linearIsometry_comp L le_rfl)
   · rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, hL.hasWeakFTaylorSeriesUpTo⟩,
       homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]

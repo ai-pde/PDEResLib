@@ -85,14 +85,14 @@ theorem tendsto_toReal_eLpNorm_two {f : ℕ → α → E} {f₀ : α → E}
   have hfin' := ((hf n).sub hf₀).eLpNorm_ne_top
   constructor
   · have h1 : eLpNorm (f n) 2 μ ≤ eLpNorm (f n - f₀) 2 μ + eLpNorm f₀ 2 μ := by
-      have := eLpNorm_add_le ((hf n).sub hf₀).aestronglyMeasurable hf₀.aestronglyMeasurable
+      have := eLpNorm_add_le (f := f n - f₀) (g := f₀) (μ := μ)
         (one_le_two : (1 : ℝ≥0∞) ≤ 2)
       simpa using this
     have := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin', hfin₀⟩) h1
     rw [ENNReal.toReal_add hfin' hfin₀] at this
     linarith
   · have h1 : eLpNorm f₀ 2 μ ≤ eLpNorm (f n - f₀) 2 μ + eLpNorm (f n) 2 μ := by
-      have := eLpNorm_add_le (hf₀.sub (hf n)).aestronglyMeasurable (hf n).aestronglyMeasurable
+      have := eLpNorm_add_le (f := f₀ - f n) (g := f n) (μ := μ)
         (one_le_two : (1 : ℝ≥0∞) ≤ 2)
       rw [show f₀ - f n + f n = f₀ by abel] at this
       rwa [← neg_sub (f n) f₀, eLpNorm_neg] at this
@@ -125,7 +125,7 @@ theorem integral_abs_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b
     ha.aestronglyMeasurable.mul hb.aestronglyMeasurable
   have h1 : ∫ x, |a x| * |b x| ∂μ = ∫ x, ‖a x * b x‖ ∂μ := by
     congr 1; funext x; rw [Real.norm_eq_abs, abs_mul]
-  rw [h1, integral_norm_eq_lintegral_enorm hab, ← eLpNorm_one_eq_lintegral_enorm]
+  rw [h1, integral_norm_eq_lintegral_enorm hab, ← eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   have h2 : eLpNorm (fun x => a x * b x) 1 μ ≤ eLpNorm a 2 μ * eLpNorm b 2 μ := by
     have := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hb.aestronglyMeasurable
       ha.aestronglyMeasurable
@@ -187,7 +187,7 @@ theorem tendsto_eLpNorm_abs_sub {f : ℕ → α → ℝ} {f₀ : α → ℝ}
     Tendsto (fun n => eLpNorm ((fun x => |f n x|) - fun x => |f₀ x|) 2 μ) atTop (𝓝 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL (fun _ => zero_le)
     fun n => ?_
-  refine eLpNorm_mono fun x => ?_
+  refine eLpNorm_mono (by fun_prop) fun x => ?_
   simp only [Pi.sub_apply, Real.norm_eq_abs]
   exact abs_abs_sub_abs_le _ _
 
@@ -217,7 +217,7 @@ theorem cauchy_eLpNorm_sub_of_tendsto {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℕ �
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hL.eventually (gt_mem_nhds hε2))
   refine ⟨N, fun m m' hm hm' => ?_⟩
   have h1 : eLpNorm (f m - f m') p μ ≤ eLpNorm (f m - h) p μ + eLpNorm (f m' - h) p μ := by
-    have := eLpNorm_sub_le ((hf m).sub hh) ((hf m').sub hh) hp
+    have := eLpNorm_sub_le hp
     rwa [show (f m - h) - (f m' - h) = f m - f m' by abel] at this
   calc eLpNorm (f m - f m') p μ ≤ eLpNorm (f m - h) p μ + eLpNorm (f m' - h) p μ := h1
     _ < ε / 2 + ε / 2 := ENNReal.add_lt_add (hN m hm) (hN m' hm')
@@ -244,7 +244,7 @@ theorem ae_eq_of_tendsto_eLpNorm_of_tendsto_ae {p : ℝ≥0∞} (hp : p ≠ 0) {
     {g h : α → E} (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hh : AEStronglyMeasurable h μ)
     (hL : Tendsto (fun n => eLpNorm (f n - h) p μ) atTop (𝓝 0))
     (hpt : ∀ᵐ x ∂μ, Tendsto (fun n => f n x) atTop (𝓝 (g x))) : h =ᵐ[μ] g := by
-  have hmeas : TendstoInMeasure μ f atTop h := tendstoInMeasure_of_tendsto_eLpNorm hp hf hh hL
+  have hmeas : TendstoInMeasure μ f atTop h := tendstoInMeasure_of_tendsto_eLpNorm hp hL
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
   filter_upwards [hae, hpt] with x hx hx'
   exact tendsto_nhds_unique hx (hx'.comp hns.tendsto_atTop)

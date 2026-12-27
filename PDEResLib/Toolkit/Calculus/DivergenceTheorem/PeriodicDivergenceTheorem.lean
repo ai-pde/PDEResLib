@@ -109,7 +109,7 @@ theorem integral_gradSq_add_mul_lap {u : ℝⁿ⁺¹ → ℝ} (hu : ContDiff ℝ
         pd i u x ^ 2 + u x * pd i (pd i u) x := by
       intro i
       rw [fderiv_fun_mul (hud x) (hpdd i x)]
-      simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+      simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
       unfold pd
       ring
     simp only [ContinuousLinearMap.pi_apply, h, lap, Finset.sum_add_distrib, Finset.mul_sum]

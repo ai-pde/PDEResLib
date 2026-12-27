@@ -91,7 +91,7 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
   have hG : AEMeasurable G μ :=
     (aemeasurable_indicator_iff hUm).2 (hgW.memLp_weakFDeriv le_rfl).1.enorm
   have hGint : ∫⁻ z, G z ∂μ = eLpNorm (weakFDeriv μ U g) 1 (μ.restrict U) := by
-    rw [lintegral_indicator hUm, eLpNorm_one_eq_lintegral_enorm]
+    rw [lintegral_indicator hUm, eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   have hpot := hgW.ae_enorm_sub_coneAverage_le_rieszPotential le_rfl ENNReal.one_ne_top hn hr hh
     hA hAU hcone
   -- the level set lies in a level set of the potential, up to a null set
@@ -182,7 +182,7 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
   set Y := eLpNorm (weakFDeriv μ U g) 1 νU
   have hXt : X ≠ ⊤ := hg.memLp.eLpNorm_ne_top
   rcases eq_or_ne X 0 with hX0 | hX0
-  · have : g =ᵐ[νU] 0 := (eLpNorm_eq_zero_iff hg.memLp.1 one_ne_zero).1 hX0
+  · have : g =ᵐ[νU] 0 := (eLpNorm_eq_zero_iff one_ne_zero).1 hX0
     rw [eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hAU this)]
     simp
   -- the base level `τ = 2 M ‖g‖_{L¹(U)}`
@@ -207,7 +207,7 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
     exact (min_le_left _ _).trans (max_le (by linarith [ha0 k]) (abs_nonneg _))
   have hmean : ∀ k, M * eLpNorm (v k) 1 νU ≤ ENNReal.ofReal (a k / 2) := by
     intro k
-    calc M * eLpNorm (v k) 1 νU ≤ M * X := mul_le_mul' le_rfl (eLpNorm_mono fun x => hvg k x)
+    calc M * eLpNorm (v k) 1 νU ≤ M * X := mul_le_mul' le_rfl (eLpNorm_mono (by fun_prop) fun x => hvg k x)
       _ = ENNReal.ofReal (τ / 2) := by
           rw [mul_div_cancel_left₀ _ two_ne_zero, ENNReal.ofReal_toReal hβt]
       _ ≤ _ := ENNReal.ofReal_le_ofReal (by
@@ -335,7 +335,7 @@ theorem exists_eLpNorm_sobolevConjugate_one_restrict_le_of_forall_finiteCone_sub
   -- taking `Q`-th roots
   have hs0 : (sobolevConjugate n 1 : ℝ≥0∞) ≠ 0 := by
     simpa using (sobolevConjugate_pos one_pos (by exact_mod_cast hn1 : (1 : ℝ≥0) < n)).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hs0 ENNReal.coe_ne_top, ENNReal.coe_toReal, ← hQdef]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hs0 ENNReal.coe_ne_top (by fun_prop), ENNReal.coe_toReal, ← hQdef]
   have hQi : 0 < 1 / Q := by positivity
   calc (∫⁻ x, ‖g x‖ₑ ^ Q ∂ν) ^ (1 / Q) ≤ (A₁ * X ^ Q + A₂ * Y ^ Q) ^ (1 / Q) :=
         ENNReal.rpow_le_rpow hint hQi.le

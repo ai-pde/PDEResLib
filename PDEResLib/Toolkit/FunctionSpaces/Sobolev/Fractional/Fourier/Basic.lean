@@ -177,7 +177,7 @@ theorem MemWkp.fracDiffENorm_two_sq_eq {k : ℕ} (h : MemWkp volume ⊤ 2 k f) {
   have hg : ∀ t : Fin k → Fin (Module.finrank ℝ E),
       MemLp (fun x => weakIteratedFDeriv volume ⊤ k f x fun i => b (t i)) 2 :=
     fun t => memLp_apply_const (hDp k le_rfl) _
-  rw [fracDiffENorm_two_toFrobenius_sq (by rw [Measure.restrict_univ]; exact (hDp k le_rfl).1),
+  rw [fracDiffENorm_two_toFrobenius_sq (by rw [Measure.restrict_univ]; exact (hDp k le_rfl).aestronglyMeasurable),
     Finset.sum_congr rfl fun t _ => PDEResLib.fracDiffENorm_two_sq_eq (hg t) σ,
     ← Finset.mul_sum, mul_assoc]
   congr 1

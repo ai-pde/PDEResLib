@@ -166,7 +166,7 @@ theorem homogeneousSobolevENorm_eq_eLpNorm (hg : LocallyIntegrable g volume)
     homogeneousSobolevENorm s u =
       eLpNorm g 2 ((volume : Measure E).withDensity fun ξ => ‖ξ‖ₑ ^ (2 * s)) := by
   rw [homogeneousSobolevENorm_eq hg hi H,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop),
     lintegral_withDensity_eq_lintegral_mul₀ (measurable_enorm_rpow s).aemeasurable
       (hg.aestronglyMeasurable.enorm.pow_const _)]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, Pi.mul_apply]
@@ -241,8 +241,7 @@ theorem homogeneousSobolevENorm_add_le (u v : 𝓢'(E, F)) :
   rw [homogeneousSobolevENorm_eq_eLpNorm (hg.add hh) hi H,
     homogeneousSobolevENorm_eq_eLpNorm hg (fun φ => (Hg φ).1) (fun φ => (Hg φ).2),
     homogeneousSobolevENorm_eq_eLpNorm hh (fun φ => (Hh φ).1) (fun φ => (Hh φ).2)]
-  exact eLpNorm_add_le (hg.aestronglyMeasurable.mono_ac (withDensity_absolutelyContinuous _ _))
-    (hh.aestronglyMeasurable.mono_ac (withDensity_absolutelyContinuous _ _)) one_le_two
+  exact eLpNorm_add_le one_le_two
 
 /-- `‖u - v‖_{Ḣˢ} ≤ ‖u‖_{Ḣˢ} + ‖v‖_{Ḣˢ}`. -/
 theorem homogeneousSobolevENorm_sub_le (u v : 𝓢'(E, F)) :
@@ -549,7 +548,7 @@ theorem MemWkp.homogeneousWkpENorm_eq (h : MemWkp volume ⊤ 2 k f) :
     homogeneousWkpENorm volume ⊤ 2 k f =
       ENNReal.ofReal ((2 * π) ^ k) * homogeneousSobolevENorm k (h.memLp_top.toLp f : 𝓢'(E, F)) := by
   rw [h.hasWeakFTaylorSeriesUpTo.homogeneousWkpENorm_eq, homogeneousSobolevENorm_lp,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top, restrict_top_eq]
+    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop), restrict_top_eq]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]
   rw [h.lintegral_enorm_toFrobenius_sq le_rfl]
   simp_rw [ofReal_two_pi_mul_pow, mul_assoc]

@@ -287,7 +287,7 @@ theorem HasWeakFTaylorSeriesUpTo.babichExtension (hv : ℓ v = 1) {k n : ℕ} (h
     have hDm1 : MemLp (fun x => C (D (m + 1) x)) p
         (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E)) := by
       refine MemLp.congr_norm (g := fun x => C (D (m + 1) x)) (hDL (m + 1) hm) ?_ ?_
-      · exact C.continuous.comp_aestronglyMeasurable (hDL (m + 1) hm).1
+      · exact C.continuous.comp_aestronglyMeasurable (hDL (m + 1) hm).aestronglyMeasurable
       · exact ae_of_all _ fun x => (C.norm_map _).symm
     have h := HasWeakFDeriv.sum_scaledExtension hv (a := fun j : Fin k => babichScale j)
       (fun j => babichScale_pos j) hU (babichCoeff k) A hA hp (hD.2 m hm)
@@ -373,7 +373,7 @@ theorem eLpNorm_babichExtension_le (hv : ℓ v = 1) {k : ℕ}
     Finset.aestronglyMeasurable_sum _ fun j _ => (hj j).const_smul _
   have h₂ := hsum.indicator hH.compl
   rw [babichExtension_eq_indicator_add]
-  refine ⟨h₁.add h₂, (eLpNorm_add_le h₁ h₂ hp).trans ?_⟩
+  refine ⟨h₁.add h₂, (eLpNorm_add_le hp).trans ?_⟩
   have e₁ : eLpNorm ({x | 0 < ℓ x}.indicator g) p (μ.restrict U) = eLpNorm g p (μ.restrict Up) := by
     rw [eLpNorm_indicator_eq_eLpNorm_restrict hH, hres]
   have hterm : ∀ j : Fin k, eLpNorm (babichCoeff k j • scaledExtension ℓ v (babichScale j) g) p
@@ -402,8 +402,7 @@ theorem eLpNorm_babichExtension_le (hv : ℓ v = 1) {k : ℕ}
           ENNReal.ofReal (|babichCoeff k j| * ((j : ℝ) + 2)) * eLpNorm g p (μ.restrict Up) := by
         rw [e₁]
         gcongr
-        refine (eLpNorm_indicator_le _).trans ((eLpNorm_sum_le (fun j _ =>
-          (hj j).const_smul _) hp).trans ?_)
+        refine (eLpNorm_indicator_le _).trans ((eLpNorm_sum_le hp).trans ?_)
         exact Finset.sum_le_sum fun j _ => hterm j
     _ = ENNReal.ofReal (babichConst k) * eLpNorm g p (μ.restrict Up) := by
         rw [← Finset.sum_mul, ← one_add_mul, babichConst,

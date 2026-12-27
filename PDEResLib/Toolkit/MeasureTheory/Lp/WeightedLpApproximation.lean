@@ -33,7 +33,7 @@ private theorem eLpNorm_indicator_mul_sub_le {p : ℝ≥0∞} (hp₂ : p ≤ 2)
       ENNReal.ofReal M * eLpNorm (f - g) p (μ.restrict S) := by
     rw [← eLpNorm_restrict_eq_of_support_subset (by fun_prop) hs]
     refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) ((ae_restrict_mem (μ := μ) hS).mono
-      fun x hx => ?_)
+      fun x hx => ?_) _
     rw [show u x = w x * (χ x * (f x - g x)) from indicator_of_mem hx _, Pi.sub_apply, norm_mul,
       norm_mul, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right

@@ -128,8 +128,8 @@ theorem continuous_toLp_slice (hφ : Continuous φ) (hφc : HasCompactSupport φ
     exact this.le
   have h1 : eLpNorm (fun x => φ (t', x) - φ (t, x)) 2 volume ≤
       (volume K) ^ (1 / 2 : ℝ) * ENNReal.ofReal (ε / M) := by
-    rw [← eLpNorm_restrict_eq_of_support_subset hsupp]
-    refine (eLpNorm_le_of_ae_bound hb).trans (le_of_eq ?_)
+    rw [← eLpNorm_restrict_eq_of_support_subset (by fun_prop) hsupp]
+    refine (eLpNorm_le_of_ae_bound (by fun_prop) hb).trans (le_of_eq ?_)
     rw [Measure.restrict_apply_univ]
     norm_num
   calc (eLpNorm (fun x => φ (t', x) - φ (t, x)) 2 volume).toReal

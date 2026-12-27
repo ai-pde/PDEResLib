@@ -82,13 +82,13 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   have huL : MemLp u p ν := hu.memWkp.memLp
   have hDu : MemLp Du p ν := hu.memWkp.memLp_weakFDeriv le_rfl
   have hGm : AEStronglyMeasurable G ν :=
-    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.1
+    (InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.aestronglyMeasurable
   have hnG : ∀ x, ‖G x‖ = ‖Du x‖ := fun x => LinearIsometryEquiv.norm_map _ _
   -- `F ∈ L^{p'}(Ω)`
   have hF : MemLp F q ν := by
     have hpow : MemLp (fun x => ‖Du x‖ ^ (r - 1)) q ν := by
-      refine ⟨(hDu.1.norm.aemeasurable.pow_const _).aestronglyMeasurable, ?_⟩
-      have e := eLpNorm_norm_rpow (μ := ν) (p := q) Du (show 0 < r - 1 by linarith)
+      refine ⟨(hDu.aestronglyMeasurable.norm.aemeasurable.pow_const _).aestronglyMeasurable, ?_⟩
+      have e := eLpNorm_norm_rpow (μ := ν) (p := q) Du (by fun_prop) (show 0 < r - 1 by linarith)
       have hq : q * ENNReal.ofReal (r - 1) = p := by
         rw [← ENNReal.ofReal_mul (div_nonneg hr0.le (by linarith)),
           div_mul_cancel₀ _ (by linarith),
@@ -98,9 +98,9 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
         rw [← hq]
         simpa [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] using e
       rw [e']
-      exact ENNReal.rpow_lt_top_of_nonneg (by linarith) hDu.2.ne
+      exact ENNReal.rpow_lt_top_of_nonneg (by linarith) hDu.eLpNorm_ne_top
     refine hpow.of_le ((Real.continuous_rpow_const (by linarith) |>.comp_aestronglyMeasurable
-      hDu.1.norm).smul hGm) (Eventually.of_forall fun x => ?_)
+      hDu.aestronglyMeasurable.norm).smul hGm) (Eventually.of_forall fun x => ?_)
     rw [norm_smul, hnG, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
       Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
     rcases (norm_nonneg (Du x)).eq_or_lt with h0 | h0
@@ -139,8 +139,8 @@ theorem MemWkpZero.setIntegral_norm_weakFDeriv_rpow_le_of_divergence {p : ℝ≥
   have hprod : Integrable (fun x => |u x| * (‖Du x‖ ^ (r - 2) * |h x|)) ν := by
     refine Integrable.mono' (((hi1.const_mul (1 / r)).add (hi2.const_mul ((r - 2) / r))).add
       (hi3.const_mul (1 / r))) ?_ (Eventually.of_forall fun x => ?_)
-    · exact (huL.1.norm.mul ((hDu.1.norm.aemeasurable.pow_const (r - 2)).aestronglyMeasurable.mul
-        hh.1.norm)).congr (Eventually.of_forall fun x => by simp [Real.norm_eq_abs])
+    · exact (huL.aestronglyMeasurable.norm.mul ((hDu.aestronglyMeasurable.norm.aemeasurable.pow_const (r - 2)).aestronglyMeasurable.mul
+        hh.aestronglyMeasurable.norm)).congr (Eventually.of_forall fun x => by simp [Real.norm_eq_abs])
     · rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), ← e]
       exact Real.geom_mean_le_arith_mean3_weighted (by positivity) (by
         have : (0 : ℝ) ≤ r - 2 := by linarith

@@ -293,7 +293,7 @@ theorem IsSmoothDecomposition.weakType11 (hn : 0 < n) {ψ : 𝓢(EuclideanSpace 
   have hgi : Integrable g := integrable_goodPart hf
   have hbi : Integrable b := integrable_sub_goodPart hf
   set I : ℝ≥0∞ := ∫⁻ x, ‖f x‖ₑ with hI
-  have hI' : eLpNorm f 1 volume = I := eLpNorm_one_eq_lintegral_enorm
+  have hI' : eLpNorm f 1 volume = I := eLpNorm_one_eq_lintegral_enorm (by fun_prop)
   rw [hI']
   have hl2 : 0 < l / 2 := by positivity
   -- the splitting

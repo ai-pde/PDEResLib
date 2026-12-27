@@ -173,8 +173,7 @@ theorem isLpMultiplier_leray (hn : 0 < n) {p : ℝ≥0∞} (hp1 : 1 < p) (hp2 : 
         ≤ eLpNorm ((δ : ℂ) • (F : EuclideanSpace ℝ (Fin n) → ℂ)) p volume +
             eLpNorm (𝓕⁻ (fun w => ((s w : ℝ) : ℂ) *
               𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w)) p volume :=
-          eLpNorm_sub_le (F.continuous.aestronglyMeasurable.const_smul _)
-            (FourierCutoffApproxIdentity.continuous_fourierInv hsi).aestronglyMeasurable
+          eLpNorm_sub_le
             hp1.le
       _ ≤ eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume +
             ENNReal.ofReal (max C 0) * eLpNorm (F : EuclideanSpace ℝ (Fin n) → ℂ) p volume :=

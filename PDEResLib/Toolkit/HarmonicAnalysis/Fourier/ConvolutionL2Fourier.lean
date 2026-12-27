@@ -74,7 +74,7 @@ theorem integrable_conv_integrand {f g : V → ℂ} (hf : MemLp f 2) (hg : MemLp
 
 theorem eLpNorm_two_eq {f : V → ℂ} :
     eLpNorm f 2 volume = (∫⁻ y, ‖f y‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop)]
   simp
 
 /-- **Cauchy–Schwarz**: `|(f ⋆ g)(x)| ≤ ‖f‖₂ ‖g‖₂` (in `ℝ≥0∞`, for any measurable `f, g`). -/
@@ -236,7 +236,7 @@ theorem eLpNorm_fourier_schwartz (φ : 𝓢(V, ℂ)) :
 /-! ### The inverse Fourier integral: `L¹` bound and linearity -/
 
 theorem enorm_fourierInv_le (H : V → ℂ) (x : V) : ‖𝓕⁻ H x‖ₑ ≤ eLpNorm H 1 volume := by
-  rw [Real.fourierInv_eq, eLpNorm_one_eq_lintegral_enorm]
+  rw [Real.fourierInv_eq, eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   refine (enorm_integral_le_lintegral_enorm _).trans_eq ?_
   congr 1
   funext v
@@ -331,7 +331,7 @@ theorem norm_conv_sub_fourierInv_le (f g : Lp ℂ 2 (volume : Measure V)) (x : V
       ‖φ.toLp 2 volume - f‖ₑ * ‖ψ.toLp 2 volume‖ₑ + ‖f‖ₑ * ‖ψ.toLp 2 volume - g‖ₑ := by
     refine (enorm_fourierInv_le _ x).trans ?_
     rw [hdiff]
-    refine (eLpNorm_add_le ((hmφ.sub hmf).mul hmψ) (hmf.mul (hmψ.sub hmg)) le_rfl).trans ?_
+    refine (eLpNorm_add_le le_rfl).trans ?_
     refine add_le_add ((eLpNorm_mul_le_two_two (hmφ.sub hmf) hmψ).trans_eq ?_)
       ((eLpNorm_mul_le_two_two hmf (hmψ.sub hmg)).trans_eq ?_)
     · rw [eLpNorm_fourier_schwartz_sub, eLpNorm_fourier_schwartz]
@@ -468,9 +468,9 @@ theorem eLpNorm_mul_self_two {F : V → ℂ} :
     eLpNorm (fun ξ => F ξ * F ξ) 2 volume = eLpNorm F 4 volume ^ 2 := by
   have h : eLpNorm (fun ξ => F ξ * F ξ) 2 volume =
       eLpNorm (fun ξ => ‖F ξ‖ ^ (2 : ℝ)) 2 volume := by
-    refine eLpNorm_congr_norm_ae (Eventually.of_forall fun ξ => ?_)
+    refine eLpNorm_congr_norm_ae (by fun_prop) (Eventually.of_forall fun ξ => ?_)
     rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity), Real.rpow_two, sq]
-  rw [h, eLpNorm_norm_rpow F two_pos, ENNReal.ofReal_ofNat, ENNReal.rpow_two]
+  rw [h, eLpNorm_norm_rpow F (by fun_prop) two_pos, ENNReal.ofReal_ofNat, ENNReal.rpow_two]
   norm_num
 
 /-- Cauchy–Schwarz on the Fourier side: `‖F G‖₂² ≤ ‖F²‖₂ ‖G²‖₂`. -/

@@ -277,7 +277,7 @@ theorem WkpSpace.eLpNorm_weakIteratedFDeriv_le_enorm [Fact (1 ≤ q)] (u : WkpSp
     eLpNorm (weakIteratedFDeriv μ Ω i u) q (μ.restrict Ω) ≤ ‖u‖ₑ := by
   refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hi)
   rw [homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hi⟩]
-  exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 /-- A bound `‖D^j u‖_{L^q(Ω)} ≤ C ‖u‖_{W^{k,p}(Ω)}` from an inclusion of function spaces. -/
 private theorem exists_eLpNorm_weakIteratedFDeriv_le_enorm_of_memWkp [Fact (1 ≤ p)]
@@ -317,7 +317,7 @@ theorem HasConeCondition.exists_eLpNorm_le_enorm_higherOrder (hΩ : HasConeCondi
     (Nat.zero_le k) hq1 (by simpa only [Nat.cast_zero, sub_zero] using hpq)
   refine ⟨C, hC, fun u => le_of_eq_of_le ?_ (hle u)⟩
   rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x =>
+  exact (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x =>
     LinearIsometryEquiv.norm_map _ _)).symm
 
 /-- **`W^{k,p}(Ω) ↪ L^∞(Ω)` for `kp > n`** on bounded cone domains, `1 ≤ p < ∞`: there is
@@ -332,7 +332,7 @@ theorem HasConeCondition.exists_eLpNorm_top_le_enorm_higherOrder
       (hf.memLp_top_of_hasConeCondition hΩ hb Fact.out hp hkp)
   refine ⟨C, hC, fun u => le_of_eq_of_le ?_ (hle u)⟩
   rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x =>
+  exact (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x =>
     LinearIsometryEquiv.norm_map _ _)).symm
 
 /-- **`W^{2,2}(Ω) ↪ L^∞(Ω)` in dimension `n ≤ 3`** on bounded cone domains: there is `C < ∞` with
@@ -370,7 +370,7 @@ theorem HasConeCondition.exists_eLpNorm_le_enorm_critical (hΩ : HasConeConditio
       MemWkp.memWkp_of_hasConeCondition_critical hΩ hp hkp hq (by rwa [zero_add])
   refine ⟨C, hC, fun u => le_of_eq_of_le ?_ (hle u)⟩
   rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x =>
+  exact (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x =>
     LinearIsometryEquiv.norm_map _ _)).symm
 
 /-- **The critical embedding `W^{k,1}(Ω) ↪ L^q(Ω)`, `1/q = 1 - k/n`**, on open sets with the cone
@@ -398,7 +398,7 @@ theorem HasConeCondition.exists_eLpNorm_le_enorm_critical_one [FiniteDimensional
       MemWkp.memWkp_of_hasConeCondition_critical_one hΩ hn hk hkn hq (by rwa [zero_add])
   refine ⟨C, hC, fun u => le_of_eq_of_le ?_ (hle u)⟩
   rw [weakIteratedFDeriv_zero]
-  exact (eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x =>
+  exact (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x =>
     LinearIsometryEquiv.norm_map _ _)).symm
 
 end Bundled

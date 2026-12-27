@@ -267,12 +267,12 @@ theorem fracDiffENorm_le_mul_of_norm_sub_le {f : E → G'} {C : ℝ≥0}
     Eventually.of_forall fun z => by
       rw [norm_fracDiffQuot, norm_fracDiffQuot, mul_div_assoc']
       exact div_le_div_of_nonneg_right (h z.1 z.2) (Real.rpow_nonneg (norm_nonneg _) _)
-  simpa [fracDiffENorm] using eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (p := p) hquot
+  simpa [fracDiffENorm] using eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (by fun_prop) (p := p) hquot
 
 /-- If `‖f x - f y‖ = ‖g x - g y‖` for all `x, y`, the seminorms of `f` and `g` agree. -/
 theorem fracDiffENorm_congr_norm {f : E → G'} (h : ∀ x y, ‖f x - f y‖ = ‖g x - g y‖) :
     fracDiffENorm μ Ω p s f = fracDiffENorm μ Ω p s g := by
-  refine eLpNorm_congr_eNorm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun z => ?_)
+  refine eLpNorm_congr_eNorm_ae (by fun_prop) (Eventually.of_forall fun z => ?_)
   rw [← ofReal_norm, ← ofReal_norm, norm_fracDiffQuot, norm_fracDiffQuot, h]
 
 /-- Postcomposition with a continuous linear map of the values:
@@ -293,7 +293,7 @@ theorem fracDiffENorm_linearIsometry_comp (A : G →ₗᵢ[ℝ] G') (g : E → G
 theorem fracDiffENorm_top (g : E → G) :
     fracDiffENorm μ Ω ⊤ s g = essSup (fun z : E × E => ‖g z.1 - g z.2‖ₑ / ‖z.1 - z.2‖ₑ ^ s)
       ((μ.restrict Ω).prod (μ.restrict Ω)) := by
-  rw [fracDiffENorm, eLpNorm_exponent_top, eLpNormEssSup]
+  rw [fracDiffENorm, eLpNorm_exponent_top (by fun_prop), eLpNormEssSup]
   congr 1
   ext z
   rw [enorm_fracDiffQuot]
@@ -303,7 +303,7 @@ theorem fracDiffENorm_top (g : E → G) :
 theorem fracDiffENorm_le_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤) (g : E → G) :
     fracDiffENorm μ Ω p s g ≤ (∫⁻ x in Ω, ∫⁻ y in Ω,
       ‖g x - g y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ) ^ (1 / p.toReal) := by
-  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]
+  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (by fun_prop)]
   gcongr
   exact (lintegral_prod_le _).trans_eq (by simp only [enorm_fracDiffQuot_rpow hp0 hp])
 
@@ -370,7 +370,7 @@ theorem memLp_fracDiffQuot (hg : AEStronglyMeasurable g (μ.restrict Ω))
 theorem fracDiffENorm_eq_zero_iff (hp : p ≠ 0) (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s g = 0 ↔
       ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω), g z.1 = g z.2 := by
-  rw [fracDiffENorm, eLpNorm_eq_zero_iff (hg.fracDiffQuot p s) hp]
+  rw [fracDiffENorm, eLpNorm_eq_zero_iff hp]
   refine eventually_congr (Eventually.of_forall fun z => ?_)
   rw [Pi.zero_apply, ← norm_eq_zero, norm_fracDiffQuot, div_eq_zero_iff, norm_eq_zero,
     sub_eq_zero]
@@ -403,15 +403,15 @@ theorem fracDiffENorm_le_mul_sum_of_norm_sub_le {ι : Type*} (t : Finset ι) {f 
   set ν := (μ.restrict Ω).prod (μ.restrict Ω)
   have h₁ : fracDiffENorm μ Ω p s f ≤
       eLpNorm ((C : ℝ) • ∑ i ∈ t, fun z => ‖fracDiffQuot p s (g i) z‖) p ν := by
-    refine eLpNorm_mono_real fun z => ?_
+    refine eLpNorm_mono_real (by fun_prop) fun z => ?_
     simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul, norm_fracDiffQuot]
     rw [← Finset.sum_div, mul_div_assoc']
     exact div_le_div_of_nonneg_right (h z.1 z.2) (Real.rpow_nonneg (norm_nonneg _) _)
   refine h₁.trans ?_
   rw [eLpNorm_const_smul, Real.enorm_of_nonneg C.coe_nonneg, ENNReal.ofReal_coe_nnreal]
   gcongr
-  refine (eLpNorm_sum_le (fun i hi => ((hg i hi).fracDiffQuot p s).norm) hp).trans_eq ?_
-  exact Finset.sum_congr rfl fun i _ => eLpNorm_norm _
+  refine (eLpNorm_sum_le hp).trans_eq ?_
+  exact Finset.sum_congr rfl fun i _ => eLpNorm_norm _ (by fun_prop)
 
 end Algebra
 
@@ -483,7 +483,7 @@ theorem fracDiffENorm_eq_lintegral (hp0 : p ≠ 0) (hp : p ≠ ⊤)
     (hg : AEStronglyMeasurable g (μ.restrict Ω)) :
     fracDiffENorm μ Ω p s g = (∫⁻ x in Ω, ∫⁻ y in Ω,
       ‖g x - g y‖ₑ ^ p.toReal / ‖x - y‖ₑ ^ (n + s * p.toReal) ∂μ ∂μ) ^ (1 / p.toReal) := by
-  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
+  rw [fracDiffENorm, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (by fun_prop),
     lintegral_prod _ ((hg.fracDiffQuot p s).enorm.pow_const _)]
   simp only [enorm_fracDiffQuot_rpow hp0 hp]
 

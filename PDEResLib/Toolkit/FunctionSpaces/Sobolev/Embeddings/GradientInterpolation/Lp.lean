@@ -503,10 +503,10 @@ private theorem eLpNorm_weakFDeriv_le_of_testFunction {p : ℝ≥0∞} (hp2 : 2 
   have hsupp : tsupport φ ⊆ Ω := φ.tsupport_subset
   have hcl := eLpNorm_fderiv_le (μ := μ) hc φ.hasCompactSupport hp2 hpt
   have e0 : eLpNorm φ p (μ.restrict Ω) = eLpNorm φ p μ :=
-    eLpNorm_restrict_eq_of_support_subset ((subset_tsupport _).trans hsupp)
+    eLpNorm_restrict_eq_of_support_subset (by fun_prop) ((subset_tsupport _).trans hsupp)
   have e2 : eLpNorm (iteratedFDeriv ℝ 2 φ) p (μ.restrict Ω) =
       eLpNorm (iteratedFDeriv ℝ 2 φ) p μ :=
-    eLpNorm_restrict_eq_of_support_subset (ε := E [×2]→L[ℝ] ℝ)
+    eLpNorm_restrict_eq_of_support_subset (by fun_prop) (ε := E [×2]→L[ℝ] ℝ)
       ((subset_tsupport _).trans ((tsupport_iteratedFDeriv_subset 2).trans hsupp))
   rw [← e0, ← eLpNorm_fderiv_restrict_eq_of_tsupport_subset (μ := μ) hsupp p, ← e2] at hcl
   have hφm : AEStronglyMeasurable φ (μ.restrict Ω) := φ.continuous.aestronglyMeasurable
@@ -517,7 +517,7 @@ private theorem eLpNorm_weakFDeriv_le_of_testFunction {p : ℝ≥0∞} (hp2 : 2 
   have h1 := eLpNorm_le_eLpNorm_sub_add hp1 (hW.memLp_weakFDeriv (by norm_num)).1 hDφ
   have h0 := eLpNorm_le_eLpNorm_sub_add hp1 hφm hW.memLp.1
   have h2 := eLpNorm_le_eLpNorm_sub_add hp1 hD2φ (hW.memLp_weakIteratedFDeriv le_rfl).1
-  rw [eLpNorm_congr_norm_ae (ae_of_all _ fun x => norm_sub_rev (weakFDeriv μ Ω u x)
+  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (ae_of_all _ fun x => norm_sub_rev (weakFDeriv μ Ω u x)
     (fderiv ℝ φ x))] at h1
   refine h1.trans (add_le_add le_rfl (hcl.trans ?_))
   gcongr
@@ -536,7 +536,7 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_le {p : ℝ≥0∞} {u : E → ℝ} (hu : 
   set c := ENNReal.ofReal (√((finrank ℝ E : ℝ) + p.toReal - 2))
   have ht0 : Tendsto (fun n => eLpNorm (fun x => φ n x - u x) p ν) atTop (𝓝 0) := by
     refine (hφ 0 (Nat.zero_le _)).congr fun n =>
-      eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+      eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => ?_)
     have : iteratedFDeriv ℝ 0 (φ n) x - weakIteratedFDeriv μ Ω 0 u x =
         (continuousMultilinearCurryFin0 ℝ E ℝ).symm (φ n x - u x) := by
       rw [weakIteratedFDeriv_zero_apply, map_sub]
@@ -545,7 +545,7 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_le {p : ℝ≥0∞} {u : E → ℝ} (hu : 
   have ht1 : Tendsto (fun n => eLpNorm (fun x => fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) p ν)
       atTop (𝓝 0) := by
     refine (hφ 1 (by norm_num)).congr fun n =>
-      eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+      eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => ?_)
     have : iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x =
         (continuousMultilinearCurryFin1 ℝ E ℝ).symm (fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) := by
       rw [weakIteratedFDeriv_one_eq, map_sub]

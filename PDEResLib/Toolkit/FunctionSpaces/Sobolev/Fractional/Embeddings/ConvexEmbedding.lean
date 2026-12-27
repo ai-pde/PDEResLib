@@ -141,7 +141,7 @@ theorem eLpNorm_sub_comp_add_restrict_le (hp1 : 1 ≤ p) {Ω : Set E} {g : E →
     hg.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
   calc eLpNorm (fun x => g (x + h) - g x) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω))
       ≤ eLpNorm (fun x => g (x + h)) p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) +
-          eLpNorm g p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) := eLpNorm_sub_le h₁ h₂ hp1
+          eLpNorm g p (μ.restrict (Ω ∩ (· + h) ⁻¹' Ω)) := eLpNorm_sub_le hp1
     _ ≤ eLpNorm g p (μ.restrict Ω) + eLpNorm g p (μ.restrict Ω) :=
         add_le_add (eLpNorm_comp_add_right_restrict_le g hS p)
           (eLpNorm_mono_measure _ (Measure.restrict_mono inter_subset_left le_rfl))

@@ -284,7 +284,7 @@ theorem integrable_counterexample {Q : Set V} (hQ : MeasurableSet Q) {b₀ : ℝ
 /-- `‖f‖_∞ = 1`. -/
 theorem eLpNorm_top_counterexample {Q : Set V} (hQ : volume Q ≠ 0) (L : ℕ) :
     eLpNorm (counterexample Q L) ∞ volume = 1 := by
-  rw [eLpNorm_exponent_top, counterexample, eLpNormEssSup_indicator_const_eq _ _ ?_, enorm_one]
+  rw [eLpNorm_exponent_top (by fun_prop), counterexample, eLpNormEssSup_indicator_const_eq _ _ ?_, enorm_one]
   refine (measure_pos_of_superset (Set.subset_iUnion (dyadicCopy Q L) 0) ?_).ne'
   rwa [dyadicCopy_zero]
 

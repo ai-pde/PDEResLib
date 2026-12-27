@@ -84,7 +84,7 @@ private theorem hasWeakFDeriv_of_forall_contDiff {μ : Measure ℝ} {f f' : ℝ 
     have h1 := h φ hφ hc
     simp only [mul_comm (f _), mul_comm (f' _)] at h1
     exact h1
-  refine ⟨(ContinuousLinearMap.smulRightL ℝ ℝ ℝ
+  refine ⟨(StrongDual.smulRightL ℝ ℝ ℝ
     (ContinuousLinearMap.id ℝ ℝ)).locallyIntegrableOn_comp (hf'.locallyIntegrableOn _),
     fun w => ?_⟩
   have := hl.smul_direction w
@@ -106,7 +106,7 @@ theorem integral_mul_eq_neg_of_forall_contDiff [p.HolderConjugate q] {u u' v v' 
     ∫ x, u x * v' x = -∫ x, u' x * v x := by
   have hp1 : 1 ≤ p := ENNReal.HolderConjugate.one_le p q
   have hq1 : 1 ≤ q := ENNReal.HolderConjugate.one_le q p
-  set L := ContinuousLinearMap.smulRightL ℝ ℝ ℝ (ContinuousLinearMap.id ℝ ℝ)
+  set L := StrongDual.smulRightL ℝ ℝ ℝ (ContinuousLinearMap.id ℝ ℝ)
   have hDu := hasWeakFDeriv_of_forall_contDiff (hu.locallyIntegrable hp1)
     (hu'.locallyIntegrable hp1) hwu
   have hDv := hasWeakFDeriv_of_forall_contDiff (hv.locallyIntegrable hq1)

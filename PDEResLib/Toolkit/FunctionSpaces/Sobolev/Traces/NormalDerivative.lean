@@ -130,7 +130,7 @@ theorem MemWkpZero.weakFDeriv_memWkpZero {f : E → F} (h : MemWkpZero μ Ω p (
     MemWkpZero μ Ω p k (weakFDeriv μ Ω f) := by
   obtain ⟨hf, φ, hφ⟩ := h
   refine ⟨MemWkp.weakFDeriv_memWkp hf, fun n => TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n), fun j hj =>
-    (hφ (j + 1) (by omega)).congr' (Eventually.of_forall fun n => eLpNorm_congr_norm_ae ?_)⟩
+    (hφ (j + 1) (by omega)).congr' (Eventually.of_forall fun n => eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) ?_)⟩
   filter_upwards [MemWkp.weakIteratedFDeriv_weakFDeriv_ae_eq hf hj] with x hx
   have hd : ⇑(TestFunction.fderivCLM ℝ ⊤ ⊤ (φ n)) = fderiv ℝ (φ n) :=
     TestFunction.fderivCLM_apply_of_le _ le_top

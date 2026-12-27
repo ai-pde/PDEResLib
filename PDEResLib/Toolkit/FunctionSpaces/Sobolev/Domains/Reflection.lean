@@ -353,7 +353,7 @@ theorem eLpNorm_partition_smul_le (o : Option A.ι) (g : E → G) (p : ℝ≥0�
     eLpNorm (fun x => A.partition o x • g x) p μ ≤ eLpNorm g p (μ.restrict (A.foldDomain o)) := by
   rw [A.partition_smul_eq_indicator o g, eLpNorm_indicator_eq_eLpNorm_restrict
     (A.isOpen_foldDomain o).measurableSet]
-  refine eLpNorm_mono fun x => ?_
+  refine eLpNorm_mono (by fun_prop) fun x => ?_
   rw [norm_smul]
   exact mul_le_of_le_one_left (norm_nonneg _) (A.norm_partition_le_one o x)
 
@@ -380,7 +380,7 @@ theorem eLpNorm_atlasOperator_le {T : Option A.ι → (E → G) →ₗ[ℝ] (E �
     funext x
     rw [atlasOperator_apply, Finset.sum_apply]
   rw [e]
-  refine (eLpNorm_sum_le (fun o _ => A.aestronglyMeasurable_partition_smul o (hT o)) hp).trans ?_
+  refine (eLpNorm_sum_le hp).trans ?_
   refine (Finset.sum_le_sum fun o _ => (A.eLpNorm_partition_smul_le o _ p).trans (hB o)).trans_eq ?_
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 

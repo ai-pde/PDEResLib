@@ -181,7 +181,7 @@ theorem exists_eLpNorm_normed_convolution_comp_add_sub_le (φ : ContDiffBump (0 
   have hv : ContDiff ℝ ∞ v := (φ.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _
     φ.contDiff_normed (hf.locallyIntegrable hp)
   refine ⟨eLpNorm (fderiv ℝ v) p μ, ?_, fun h => ?_⟩
-  · rw [← eLpNorm_congr_norm_ae (Eventually.of_forall fun x =>
+  · rw [← eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x =>
       norm_iteratedFDeriv_one (𝕜 := ℝ) (x := x) v)]
     exact (memLp_iteratedFDeriv_normed_convolution φ hp hp' hf 1).eLpNorm_ne_top
   · have := eLpNorm_sub_comp_add_le_of_contDiffOn (μ := μ) isOpen_univ
@@ -279,7 +279,7 @@ theorem tendsto_fracDiffENorm_iteratedFDeriv_cutoff_smul_sub {χ : E → ℝ}
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
     fun m => (hCle _ ((hd _ (hψ m)).sub (hd _ hg))).trans_eq ?_
   congr 2
-  refine eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+  refine eLpNorm_congr_norm_ae (by fun_prop) (Eventually.of_forall fun x => ?_)
   rw [fderiv_fun_sub ((hd _ (hψ m)).differentiable one_ne_zero x)
     ((hd _ hg).differentiable one_ne_zero x),
     ← norm_iteratedFDeriv_succ_sub]
@@ -415,7 +415,7 @@ theorem memWsp_testFunction (hp : 1 ≤ p) (hp' : p ≠ ⊤) (φ : 𝓓((⊤ : O
   refine (hCle _ (φ.contDiff.iteratedFDeriv_right (by exact_mod_cast le_top))).trans_lt
     (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
       ⟨(memLp_iteratedFDeriv_testFunction φ _).eLpNorm_lt_top, ?_⟩))
-  rw [eLpNorm_congr_norm_ae (Eventually.of_forall fun x => norm_fderiv_iteratedFDeriv)]
+  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => norm_fderiv_iteratedFDeriv)]
   exact (memLp_iteratedFDeriv_testFunction φ _).eLpNorm_lt_top
 
 /-- **Test functions are dense in `W^{s,p}(E)`**, quantitative form: for `f ∈ W^{s,p}(E; F)`,
@@ -501,8 +501,7 @@ theorem MemWsp.exists_testFunction_le (hf : MemWsp μ ⊤ p s f) (hp : 1 ≤ p) 
   refine ⟨ψ, fun j hj => ?_, fun hσ => ?_⟩
   · have hj' : j ∈ Finset.range (k + 1) := Finset.mem_range.2 (Nat.lt_succ_of_le hj)
     rw [hsplit, ← ENNReal.add_halves ε]
-    exact (eLpNorm_add_le (ε := E [×j]→L[ℝ] F) (hcont j).aestronglyMeasurable
-      ((hvc j).aestronglyMeasurable.sub (hDf j hj)) hp).trans (add_le_add (hm1 j hj') (hi1 j hj'))
+    exact (eLpNorm_add_le (ε := E [×j]→L[ℝ] F) hp).trans (add_le_add (hm1 j hj') (hi1 j hj'))
   · rw [hsplit, ← ENNReal.add_halves ε]
     refine (fracDiffENorm_add_le hp ?_ ?_).trans (add_le_add (hm2 hσ) (hi2 hσ))
     · rw [Measure.restrict_univ]
@@ -562,7 +561,7 @@ theorem exists_testFunction_tendsto_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ �
   intro h2 h1
   have e1 : ∀ i, eLpNorm (fun x => iteratedFDeriv ℝ 0 (φ i) x - weakIteratedFDeriv μ ⊤ 0 f x) p μ =
       eLpNorm (fun x => φ i x - f x) p μ := fun i =>
-    eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by
+    eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => by
       rw [iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero, LinearIsometryEquiv.norm_map])
   have e2 : ∀ i, fracDiffENorm μ univ p s
       (fun x => iteratedFDeriv ℝ 0 (φ i) x - weakIteratedFDeriv μ ⊤ 0 f x) =

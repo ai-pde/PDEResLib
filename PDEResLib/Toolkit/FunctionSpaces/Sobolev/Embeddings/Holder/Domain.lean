@@ -117,7 +117,7 @@ theorem HasLipschitzBoundary.exists_holderWith_ae_eq_enorm (hL : HasLipschitzBou
     rw [weakIteratedFDeriv_zero] at h
     calc eLpNorm (v : E → F) p μ ≤ eLpNorm (v : E → F) p (μ.restrict ((⊤ : Opens E) : Set E)) :=
           eLpNorm_mono_measure _ (restrict_top_eq μ).ge
-      _ = _ := (eLpNorm_congr_norm_ae (Eventually.of_forall fun x =>
+      _ = _ := (eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x =>
           LinearIsometryEquiv.norm_map _ _)).symm
       _ ≤ ‖v‖ₑ := h
   have hv1 : eLpNorm (weakIteratedFDeriv μ ⊤ 1 (v : E → F)) p μ ≤ ‖T‖ₑ * ‖u‖ₑ :=

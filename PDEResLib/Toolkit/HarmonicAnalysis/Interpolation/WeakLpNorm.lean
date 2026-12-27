@@ -52,7 +52,7 @@ theorem wnorm_le_eLpNorm {F : α → E} {p : ℝ} {μ : Measure α} (hp : 0 < p)
   refine wnorm_le_iff.mpr fun l hl => ?_
   have hp0 : ENNReal.ofReal p ≠ 0 := by simpa using hp
   have hpt : (ENNReal.ofReal p).toReal = p := ENNReal.toReal_ofReal hp.le
-  have hcheb := mul_meas_ge_le_pow_eLpNorm' μ hp0 ENNReal.ofReal_ne_top hF (ENNReal.ofReal l)
+  have hcheb := mul_meas_ge_le_pow_eLpNorm' μ hp0 ENNReal.ofReal_ne_top (ENNReal.ofReal l)
   rw [hpt] at hcheb
   have hsub : μ {x | l < ‖F x‖} ≤ μ {x | ENNReal.ofReal l ≤ ‖F x‖ₑ} := by
     refine measure_mono fun x hx => ?_

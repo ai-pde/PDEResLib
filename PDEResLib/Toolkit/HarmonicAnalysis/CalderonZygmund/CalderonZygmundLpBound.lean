@@ -105,8 +105,8 @@ theorem eLpNorm_conv_two_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm : Integ
     (hC₀ : ∀ w, ‖m w‖ ≤ C₀) {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) :
     eLpNorm (conv (𝓕⁻ m) f) 2 volume ≤ ENNReal.ofReal C₀ * eLpNorm f 2 volume := by
   have hC₀0 : 0 ≤ C₀ := nonneg_of_norm_le hC₀
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop)]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
   have h := lintegral_enorm_conv_fourierInv_sq_le hm hC₀ hf
   calc (∫⁻ x, ‖conv (𝓕⁻ m) f x‖ₑ ^ 2) ^ (1 / (2 : ℝ))
@@ -387,8 +387,8 @@ theorem eLpNorm_le_of_lintegral_rpow_le {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp2 : 
     {g f : EuclideanSpace ℝ (Fin n) → ℂ} {C : ℝ} (hC : 0 ≤ C)
     (h : ∫⁻ x, ‖g x‖ₑ ^ p.toReal ≤ ENNReal.ofReal C * ∫⁻ x, ‖f x‖ₑ ^ p.toReal) :
     eLpNorm g p volume ≤ ENNReal.ofReal (C ^ (1 / p.toReal)) * eLpNorm f p volume := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2,
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2 (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2 (by fun_prop),
     ← ENNReal.ofReal_rpow_of_nonneg hC (by positivity),
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   exact ENNReal.rpow_le_rpow h (by positivity)

@@ -72,12 +72,12 @@ theorem eLpNorm_convolution_le_bilin_of_real {k : G → E} {f : G → F}
   set A := ∫⁻ t, K t ^ r ∂μ with hA
   set B := ∫⁻ t, F t ^ p ∂μ with hB
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top,
+  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top (by fun_prop),
     ENNReal.toReal_ofReal hq.le]
   have hpt : ∀ x, ‖(k ⋆[L, μ] f) x‖ₑ ^ q ≤ ‖L‖ₑ ^ q * (∫⁻ t, K t * F (x - t) ∂μ) ^ q := by
     intro x
@@ -113,12 +113,12 @@ theorem eLpNorm_convolution_le_bilin_top {k : G → E} {f : G → F} (hk : AEStr
   have hK : AEMeasurable (fun t => ‖k t‖ₑ) μ := hk.enorm
   have hF : AEMeasurable (fun t => ‖f t‖ₑ) μ := hf.enorm
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = (∫⁻ t, ‖k t‖ₑ ^ r ∂μ) ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ t, ‖f t‖ₑ ^ p ∂μ) ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_exponent_top]
+  rw [hkA, hfB, eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
   refine (enorm_convolution_le_bilin μ L k f x).trans ?_
   gcongr
@@ -136,7 +136,7 @@ theorem eLpNorm_convolution_le_bilin_top_left {k : G → E} {f : G → F}
     (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[L, μ] f) ∞ μ ≤ ‖L‖ₑ * (eLpNorm k ∞ μ * eLpNorm f 1 μ) := by
   have hF : AEMeasurable (fun t => ‖f t‖ₑ) μ := hf.enorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
   refine (enorm_convolution_le_bilin μ L k f x).trans ?_
   gcongr
@@ -154,7 +154,7 @@ theorem eLpNorm_convolution_le_bilin_top_right {k : G → E} {f : G → F}
     (hk : AEStronglyMeasurable k μ) :
     eLpNorm (k ⋆[L, μ] f) ∞ μ ≤ ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f ∞ μ) := by
   have hK : AEMeasurable (fun t => ‖k t‖ₑ) μ := hk.enorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
   refine (enorm_convolution_le_bilin μ L k f x).trans ?_
   gcongr

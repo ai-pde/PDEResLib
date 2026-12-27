@@ -39,7 +39,7 @@ theorem WkpSpace.toReal_eLpNorm_weakPartialDeriv_le_norm {μ : Measure (Euclidea
     (eLpNorm (weakPartialDeriv μ Ω α u) p (μ.restrict Ω)).toReal ≤ ‖u‖ := by
   refine le_trans ?_ (u.toReal_eLpNorm_le_norm hα)
   refine ENNReal.toReal_mono (u.memWkp.memLp_weakIteratedFDeriv hα).2.ne
-    (eLpNorm_mono fun x => ?_)
+    (eLpNorm_mono (by fun_prop) fun x => ?_)
   exact norm_apply_single_le_norm _ _
 
 end PDEResLib

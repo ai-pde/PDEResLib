@@ -236,7 +236,7 @@ omit [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] [FiniteDimen
   [BorelSpace E'] [μ'.IsAddHaarMeasure] in
 private theorem eLpNorm_weakIteratedFDeriv_zero' {Ω : Opens E} (f : E → F) (ν : Measure E) :
     eLpNorm (weakIteratedFDeriv μ Ω 0 f) p ν = eLpNorm f p ν :=
-  eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by
+  eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => by
     rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map])
 
 /-- **`W₀^{1,p}` under proper Lipschitz maps** (`1 ≤ p < ∞`): let `Φ` be `L`-Lipschitz on `U`

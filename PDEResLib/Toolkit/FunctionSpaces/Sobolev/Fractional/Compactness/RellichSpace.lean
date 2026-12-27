@@ -109,7 +109,7 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded
     calc eLpNorm (weakIteratedFDeriv μ Ω i v) p (μ.restrict Ω)
         ≤ ‖WkpSpace.derivLp i hi v‖ₑ := by
           rw [WkpSpace.enorm_derivLp]
-          exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+          exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ ≤ ENNReal.ofReal R := by
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le i hi v).trans hvR)

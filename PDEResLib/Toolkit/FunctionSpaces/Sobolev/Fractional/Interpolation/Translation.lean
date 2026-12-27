@@ -122,7 +122,7 @@ theorem fracDiffENorm_le_of_translation (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hs0 : 
     · rw [ENNReal.ofReal_min, ENNReal.ofReal_mul ha.le, ofReal_norm, ENNReal.ofReal_toReal hAt,
         ENNReal.ofReal_toReal h2Nt]
       exact le_min (hA h) (eLpNorm_comp_add_sub_le hp1 hg h)
-    · rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, ← ENNReal.rpow_mul,
+    · rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (by fun_prop), ← ENNReal.rpow_mul,
         one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
       simp only [enorm_fracLipKernel_rpow hp0 hp ha.le hb.le]
   have h2 := (ENNReal.rpow_le_rpow_iff hq0).1 h1

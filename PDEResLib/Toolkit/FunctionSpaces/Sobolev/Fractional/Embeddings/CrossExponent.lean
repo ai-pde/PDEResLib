@@ -74,13 +74,13 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
   · rcases hqp.lt_or_eq with hqp | rfl
     · obtain ⟨C, hC, hle⟩ := exists_fracDiffENorm_le_mul (μ := μ) (G := G) hb
         (zero_lt_one.trans_le hq1).ne' hqp hσθ
-      exact (hle g hg.1).trans_lt (ENNReal.mul_lt_top hC.lt_top hgθ.lt_top)
-    · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le hg.1 hgθ hg.2.ne
+      exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top hgθ.lt_top)
+    · exact fracDiffENorm_lt_top_of_le hp1 hp hb.measure_lt_top.ne hσ0 hσθ.le hg.aestronglyMeasurable hgθ hg.eLpNorm_ne_top
   have hMorrey : n < θ * p.toReal → fracDiffENorm μ Ω ⊤ (θ - n / p.toReal) g < ⊤ := fun hθn => by
     obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := G) hb hΩ hp1 hp hθ0
       hθ1 hθn
-    exact (hle g hg.1).trans_lt (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
-      ⟨hg.2, hgθ.lt_top⟩))
+    exact (hle g hg.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top (ENNReal.add_lt_top.2
+      ⟨hg.eLpNorm_lt_top, hgθ.lt_top⟩))
   -- `q = ∞`: Morrey
   rcases eq_or_ne q ⊤ with rfl | hqt
   · simp only [ENNReal.toReal_top, inv_zero, mul_zero, sub_zero] at hsob
@@ -175,7 +175,7 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
       obtain ⟨C, hC, hle⟩ := hL.exists_eLpNorm_le_fracDiffENorm μ G hΩ hb hp1 hp hpq₂ (s := θ)
         (by rw [one_div, one_div, hq₂x]; simp only [x, ι]; linarith)
       exact ((hle g hg).trans_lt (ENNReal.mul_lt_top hC (ENNReal.add_lt_top.2
-        ⟨hg.2, hgθ.lt_top⟩))).ne
+        ⟨hg.eLpNorm_lt_top, hgθ.lt_top⟩))).ne
     set ϑ := (q.toReal⁻¹ - x) / (p.toReal⁻¹ - x)
     have hden : 0 < p.toReal⁻¹ - x := by
       have : q.toReal⁻¹ < p.toReal⁻¹ := inv_strictAnti₀ hP hPQ
@@ -199,7 +199,7 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
         have : σ * (θ / n - η) - (D / n + σ / n - η) * θ = η * (θ - σ) - θ * D / n := by ring
         linarith
       exact lt_of_mul_lt_mul_right key hden.le
-    exact fracDiffENorm_lt_top_of_fracDiffENorm_ne_top hb hp0 hp hq₂1 hq₂t hϑ0 hϑ1 hrel hσϑ hg.1 hgθ
+    exact fracDiffENorm_lt_top_of_fracDiffENorm_ne_top hb hp0 hp hq₂1 hq₂t hϑ0 hϑ1 hrel hσϑ hg.aestronglyMeasurable hgθ
         hg₂
 
 end SameBand
@@ -291,7 +291,7 @@ theorem MemWsp.of_hasLipschitzBoundary [Nontrivial E] (hL : HasLipschitzBoundary
       h.1.weakIteratedFDeriv_memWkp (by omega)
     have hDg' : MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω m f)) a (μ.restrict Ω) :=
       (hDA.congr_norm ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (m + 1) => E)
-        F).continuous.comp_aestronglyMeasurable hDA.1) (Filter.Eventually.of_forall fun x =>
+        F).continuous.comp_aestronglyMeasurable hDA.aestronglyMeasurable) (Filter.Eventually.of_forall fun x =>
         (LinearIsometryEquiv.norm_map _ _).symm)).ae_eq
         (h.1.hasWeakFDeriv_weakIteratedFDeriv hlt).weakFDeriv_ae_eq.symm
     have hgW : MemWkp μ Ω a 1 (weakIteratedFDeriv μ Ω m f) :=

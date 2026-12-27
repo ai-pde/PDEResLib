@@ -100,7 +100,7 @@ private theorem norm_le_norm_toLp_of_eq_zero {k : ℕ} (hk : k = 0) (w : WkpSpac
   refine (WkpSpace.norm_le_sum_eLpNorm w).trans_eq ?_
   rw [Fin.sum_univ_one, Fin.val_zero, pow_zero, Real.sqrt_one, one_mul, Lp.norm_def]
   congr 1
-  refine eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+  refine eLpNorm_congr_norm_ae (by fun_prop) (Eventually.of_forall fun x => ?_)
   rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map]
 
 /-- For `0 < s < 1`: `‖u‖_{W^{s,p}(Ω)} ≤ ‖u‖_{Lᵖ(Ω)} + [u]_{W^{s,p}(Ω)}`. -/

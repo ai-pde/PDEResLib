@@ -76,7 +76,7 @@ theorem eLpNorm_le_sum_eLpNorm_apply_single' {A : α → EuclideanSpace ℝ (Fin
     eLpNorm A p ν ≤ ∑ i, eLpNorm (fun x => A x (EuclideanSpace.single i 1)) p ν := by
   set e := (continuousMultilinearCurryFin1 ℝ (EuclideanSpace ℝ (Fin n)) F).symm
   have h := eLpNorm_le_sum_eLpNorm_apply_single (e.continuous.comp_aestronglyMeasurable hA) hp
-  rw [eLpNorm_congr_norm_ae (Eventually.of_forall fun x => e.norm_map (A x))] at h
+  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => e.norm_map (A x))] at h
   simpa [e] using h
 
 /-- `Σᵢ ‖A eᵢ‖_{Lᵖ} ≤ n ‖A‖_{Lᵖ}` for a family `A` of `1`-multilinear maps on `ℝⁿ`. -/
@@ -96,7 +96,7 @@ theorem sum_eLpNorm_apply_single_le (A : α → EuclideanSpace ℝ (Fin n) [×1]
 theorem sum_eLpNorm_apply_single_le' (A : α → EuclideanSpace ℝ (Fin n) →L[ℝ] F) :
     ∑ i, eLpNorm (fun x => A x (EuclideanSpace.single i 1)) p ν ≤ n * eLpNorm A p ν := by
   calc ∑ i, eLpNorm (fun x => A x (EuclideanSpace.single i 1)) p ν
-      ≤ ∑ _i : Fin n, eLpNorm A p ν := Finset.sum_le_sum fun i _ => eLpNorm_mono fun x => by
+      ≤ ∑ _i : Fin n, eLpNorm A p ν := Finset.sum_le_sum fun i _ => eLpNorm_mono (by fun_prop) fun x => by
         simpa using (A x).le_opNorm (EuclideanSpace.single i (1 : ℝ))
     _ = n * eLpNorm A p ν := by simp
 

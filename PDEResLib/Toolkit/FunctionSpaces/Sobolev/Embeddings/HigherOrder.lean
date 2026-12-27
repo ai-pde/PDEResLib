@@ -157,7 +157,7 @@ theorem exists_eLpNorm_le_eLpNorm_weakIteratedFDeriv {m : ℕ} {p q : ℝ≥0} (
   have := hC f (by simpa using hf)
   rw [zero_add] at this
   refine le_of_eq_of_le ?_ this
-  exact eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by simp)
+  exact eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => by simp)
 
 /-- **Hölder continuity of the derivatives of `W^{i+1+m,p}(E; F)` functions**, `F`
 finite-dimensional, `1 ≤ p`, `m p < n < (m + 1) p`: the weak differential `D^i f` has a

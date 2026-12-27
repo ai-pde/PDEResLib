@@ -172,12 +172,12 @@ theorem eLpNorm_convolution_le {k f : G → ℝ} (hk : AEStronglyMeasurable k μ
   set B := ∫⁻ t, F t ^ p ∂μ with hB
   -- the norms in terms of `A`, `B`
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top,
+  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top (by fun_prop),
     ENNReal.toReal_ofReal hq.le]
   -- pointwise bound raised to the power `q`
   set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
@@ -244,12 +244,12 @@ theorem eLpNorm_convolution_le_top {k f : G → ℝ} (hk : AEStronglyMeasurable 
   have hK : AEMeasurable (fun t => ‖k t‖ₑ) μ := hk.enorm
   have hF : AEMeasurable (fun t => ‖f t‖ₑ) μ := hf.enorm
   have hkA : eLpNorm k (ENNReal.ofReal r) μ = (∫⁻ t, ‖k t‖ₑ ^ r ∂μ) ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ t, ‖f t‖ₑ ^ p ∂μ) ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top (by fun_prop),
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_exponent_top]
+  rw [hkA, hfB, eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x => ?_)
   refine (enorm_convolution_le μ k f x).trans ?_
   have hFx : AEMeasurable (fun t => ‖f (x - t)‖ₑ) μ :=
@@ -265,7 +265,7 @@ theorem eLpNorm_convolution_le_top {k f : G → ℝ} (hk : AEStronglyMeasurable 
 theorem eLpNorm_convolution_le_top_left {k f : G → ℝ} (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤ eLpNorm k ∞ μ * eLpNorm f 1 μ := by
   have hF : AEMeasurable (fun t => ‖f t‖ₑ) μ := hf.enorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x => ?_)
   refine (enorm_convolution_le μ k f x).trans ?_
   have hFx : AEMeasurable (fun t => ‖f (x - t)‖ₑ) μ :=
@@ -281,7 +281,7 @@ theorem eLpNorm_convolution_le_top_left {k f : G → ℝ} (hf : AEStronglyMeasur
 theorem eLpNorm_convolution_le_top_right {k f : G → ℝ} (hk : AEStronglyMeasurable k μ) :
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) ∞ μ ≤ eLpNorm k 1 μ * eLpNorm f ∞ μ := by
   have hK : AEMeasurable (fun t => ‖k t‖ₑ) μ := hk.enorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x => ?_)
   refine (enorm_convolution_le μ k f x).trans ?_
   have hae : ∀ᵐ t ∂μ, ‖f (x - t)‖ₑ ≤ eLpNormEssSup f μ :=
@@ -484,7 +484,7 @@ omit [Nontrivial G] in
 /-- `‖g‖_{L^s} ≠ 0`, since `∫ g = 1`. -/
 theorem eLpNorm_bump_ne_zero (s : ℝ≥0∞) (hs : s ≠ 0) : eLpNorm (bump μ) s μ ≠ 0 := by
   intro h
-  rw [eLpNorm_eq_zero_iff (continuous_bump μ).aestronglyMeasurable hs] at h
+  rw [eLpNorm_eq_zero_iff hs] at h
   have := integral_eq_zero_of_ae h
   rw [integral_bump] at this
   exact one_ne_zero this
@@ -518,7 +518,7 @@ omit [Nontrivial G] in
 theorem eLpNorm_bump_convolution_ne_zero (q : ℝ≥0∞) (hq : q ≠ 0) :
     eLpNorm (bump μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] bump μ) q μ ≠ 0 := by
   intro h
-  rw [eLpNorm_eq_zero_iff (continuous_bump_convolution μ).aestronglyMeasurable hq] at h
+  rw [eLpNorm_eq_zero_iff hq] at h
   have h' := ((continuous_bump_convolution μ).ae_eq_iff_eq μ continuous_zero).mp h
   have := bump_convolution_zero_pos μ
   rw [h'] at this
@@ -729,7 +729,7 @@ theorem ae_enorm_convolution_eq_lintegral_of_nonneg {k f : G → ℝ} {p r q : �
   have hfinite {g : G → ℝ} {a : ℝ} (ha : 0 < a)
       (hg : MemLp g (ENNReal.ofReal a) μ) : (∫⁻ t, ‖g t‖ₑ ^ a ∂μ) ≠ ⊤ := by
     have h := hg.eLpNorm_ne_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [ha]) (by simp),
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [ha]) (by simp) (by fun_prop),
       ENNReal.toReal_ofReal ha.le] at h
     intro htop
     exact h (by rw [htop, ENNReal.top_rpow_of_pos (one_div_pos.mpr ha)])

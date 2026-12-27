@@ -271,13 +271,13 @@ theorem exists_hasWeakFDeriv_iff_forall_exists_hasWeakLineDeriv [FiniteDimension
   have hDf : ∀ x j, Df x (b j) = g (b j) x := fun x j => by
     simp [Df, c, Module.Basis.coord_apply, Finsupp.single_apply]
   refine ⟨Df, (hasWeakFDeriv_iff_basis b).2 ⟨(hg 0).1, ?_, fun j => ?_⟩⟩
-  · have : Df = ∑ i, fun x => ContinuousLinearMap.smulRightL ℝ E F (c i) (g (b i) x) := by
+  · have : Df = ∑ i, fun x => StrongDual.smulRightL ℝ E F (c i) (g (b i) x) := by
       ext x : 1
       simp [Df]
     rw [this]
     exact Finset.sum_induction _ (fun D => LocallyIntegrableOn D Ω μ) (fun _ _ h₁ h₂ => h₁.add h₂)
       (by exact integrableOn_zero.locallyIntegrableOn) fun i _ =>
-        (ContinuousLinearMap.smulRightL ℝ E F (c i)).locallyIntegrableOn_comp (hg (b i)).2.1
+        (StrongDual.smulRightL ℝ E F (c i)).locallyIntegrableOn_comp (hg (b i)).2.1
   · simpa only [hDf] using hg (b j)
 
 /-- **Weak differentiability is distributional differentiability with locally integrable

@@ -453,7 +453,7 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
     have hle : eLpNorm Du p (μ.restrict (ball 0 2)) ≤
         ‖|α|‖ₑ * eLpNorm (fun z : E => ‖z‖ ^ (α - 1)) p (μ.restrict (ball 0 2)) := by
       rw [← eLpNorm_const_smul]
-      refine eLpNorm_mono_real fun z => (hDu z).trans_eq ?_
+      refine eLpNorm_mono_real (by fun_prop) fun z => (hDu z).trans_eq ?_
       simp only [Pi.smul_apply, smul_eq_mul]
     rw [eLpNorm_norm_rpow_ball (μ := μ) hn two_pos (α - 1) hp0 hpt hg] at hle
     refine (ENNReal.toReal_mono (ENNReal.mul_ne_top enorm_ne_top ENNReal.ofReal_ne_top)
@@ -470,14 +470,14 @@ theorem norm_ofMemWkp_norm_sub_rpow_le (hn : 0 < finrank ℝ E) {α : ℝ} {p : 
   · refine ENNReal.toReal_mono hc₀ ?_
     calc eLpNorm (weakIteratedFDeriv μ B 0 (WkpSpace.ofMemWkp hvy)) p ν
         = eLpNorm (fun z : E => ‖z - y‖ ^ α) p ν :=
-          eLpNorm_congr_norm_ae (hcoe.mono fun z hz => by
+          eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (hcoe.mono fun z hz => by
             rw [weakIteratedFDeriv_zero_apply, LinearIsometryEquiv.norm_map, hz])
       _ ≤ _ := eLpNorm_comp_sub_ball_le (fun z : E => ‖z‖ ^ α) p hy
   · refine le_trans (ENNReal.toReal_mono hc₁ ?_) hA₁
     have h1 := weakIteratedFDeriv_congr_ae (μ := μ) (Ω := B) (j := 1) hcoe
     have h2 := (hasWeakFDeriv_norm_sub_rpow (μ := μ) hn hα y B).weakFDeriv_ae_eq
     calc eLpNorm (weakIteratedFDeriv μ B 1 (WkpSpace.ofMemWkp hvy)) p ν
-        = eLpNorm (fun z => Du (z - y)) p ν := eLpNorm_congr_norm_ae
+        = eLpNorm (fun z => Du (z - y)) p ν := eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop)
           ((h1.and h2).mono fun z hz => by
             rw [hz.1, ← norm_weakFDeriv, hz.2])
       _ ≤ _ := eLpNorm_comp_sub_ball_le Du p hy
@@ -555,7 +555,7 @@ theorem exists_memWkp_tsum_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p 
   refine ⟨W, W.memWkp, hj, ?_⟩
   -- a.e. convergence of the partial sums along a subsequence
   have h0 : Tendsto (fun N => eLpNorm (S N - (W : E → ℝ)) p ν) atTop (𝓝 0) :=
-    (hj 0 (Nat.zero_le 1)).congr fun N => eLpNorm_congr_norm_ae (ae_of_all _ fun z => by
+    (hj 0 (Nat.zero_le 1)).congr fun N => eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (ae_of_all _ fun z => by
       rw [weakIteratedFDeriv_zero_apply, weakIteratedFDeriv_zero_apply, ← map_sub,
         LinearIsometryEquiv.norm_map, Pi.sub_apply])
   have hSm : ∀ N, AEStronglyMeasurable (S N) ν := fun N =>
@@ -563,7 +563,7 @@ theorem exists_memWkp_tsum_norm_sub_rpow (hn : 0 < finrank ℝ E) {α : ℝ} {p 
       ((continuous_norm.comp (continuous_id.sub continuous_const)).measurable.pow_const
         _)).aestronglyMeasurable
   have hmeas : TendstoInMeasure ν S atTop (W : E → ℝ) :=
-    tendstoInMeasure_of_tendsto_eLpNorm (zero_lt_one.trans_le hp).ne' hSm W.memWkp.memLp.1 h0
+    tendstoInMeasure_of_tendsto_eLpNorm (zero_lt_one.trans_le hp).ne' h0
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
   have key : ∀ᵐ z ∂ν, Summable (fun k => c k * ‖z - x k‖ ^ α) ∧
       (W : E → ℝ) z = ∑' k, c k * ‖z - x k‖ ^ α := by

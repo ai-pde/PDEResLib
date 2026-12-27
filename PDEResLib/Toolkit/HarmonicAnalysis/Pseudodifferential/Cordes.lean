@@ -136,7 +136,7 @@ private theorem exists_memLp_two_of_schwartz_pairing {q : E → ℂ} (hq : Conti
   have hqLp := hU.ae_eq he.symm
   refine ⟨hqLp, ?_⟩
   rw [Lp.norm_toLp, eLpNorm_congr_ae he]
-  rw [eLpNorm_congr_norm_ae (Eventually.of_forall fun x => RCLike.norm_conj (u x))]
+  rw [eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => RCLike.norm_conj (u x))]
   simpa only [← Lp.norm_def, u, LinearIsometryEquiv.norm_map] using hS
 
 /-- Kohn–Nirenberg left quantization on Schwartz inputs, in the 2π Fourier convention. -/

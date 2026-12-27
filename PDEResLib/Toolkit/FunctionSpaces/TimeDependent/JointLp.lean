@@ -188,7 +188,7 @@ variable [MeasurableSpace T] {μ : Measure T} [SFinite ν]
 theorem memLp_prod_iff_lintegral_lintegral (hp0 : p ≠ 0) (hp : p ≠ ∞) {f : T × Y → E}
     (hf : AEStronglyMeasurable f (μ.prod ν)) :
     MemLp f p (μ.prod ν) ↔ ∫⁻ t, ∫⁻ y, ‖f (t, y)‖ₑ ^ p.toReal ∂ν ∂μ < ∞ := by
-  rw [memLp_iff, ← lintegral_prod _ (hf.eNorm.pow_const _)]
+  rw [memLp_iff_eLpNorm_of_ne_zero hp0, ← lintegral_prod _ (hf.eNorm.pow_const _)]
   exact eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hf
 
 /-- Almost every section of a function in `Lᵖ(μ × ν)` is in `Lᵖ(ν)`, `p < ∞`. -/
@@ -196,11 +196,19 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
     ∀ᵐ t ∂μ, MemLp (fun y => f (t, y)) p ν := by
   by_cases hp0 : p = 0
   · subst hp0
-    filter_upwards [hf.aestronglyMeasurable.prodMk_left] with t ht using memLp_zero_iff_aestronglyMeasurable.2 ht
+    set s := toMeasurable (μ.prod ν) (Function.support f)
+    have hs : (μ.prod ν) s ≠ ∞ := by
+      rw [measure_toMeasurable]
+      exact ((memLp_exponent_zero hf.aestronglyMeasurable).1 hf).ne
+    filter_upwards [hf.aestronglyMeasurable.prodMk_left,
+      Measure.ae_measure_lt_top (measurableSet_toMeasurable _ _) hs] with t ht hlt
+    exact (memLp_exponent_zero ht).2 ((measure_mono fun y hy =>
+      subset_toMeasurable (μ.prod ν) (Function.support f) hy).trans_lt hlt)
   have hint := (memLp_prod_iff_lintegral_lintegral hp0 hp hf.aestronglyMeasurable).1 hf
   filter_upwards [hf.aestronglyMeasurable.prodMk_left,
     ae_lt_top' (hf.aestronglyMeasurable.enorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt
-  exact (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp ht).2 hlt
+  exact (memLp_iff_eLpNorm_of_ne_zero hp0).2
+    ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp ht).2 hlt)
 
 theorem sectionLp_ae_eq (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
     ∀ᵐ t ∂μ, sectionLp p ν f t =ᵐ[ν] fun y => f (t, y) := by
@@ -235,7 +243,8 @@ theorem stronglyMeasurable_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : S
       (hf.comp_measurable measurable_prodMk_left).aestronglyMeasurable
     by_cases ht : t ∈ S
     · have hmem : MemLp (fun y => f (t, y)) p ν :=
-        (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).2 ht
+        (memLp_iff_eLpNorm_of_ne_zero hp0).2
+          ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 hp hm₀).2 ht)
       have hm' : AEStronglyMeasurable (fun y => f (t, y) - hx.mk x y) ν :=
         hm₀.sub hx.stronglyMeasurable_mk.aestronglyMeasurable
       rw [piecewise_eq_of_mem _ _ _ ht, sectionLp_of_memLp hmem, Lp.dist_def,
@@ -274,7 +283,8 @@ theorem eLpNorm_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (�
 /-- The sections of a function in `Lᵖ(μ × ν)` form an element of `Lᵖ(μ; Lᵖ(ν))`. -/
 theorem memLp_sectionLp (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p (μ.prod ν)) :
     MemLp (sectionLp p ν f) p μ := by
-  rw [memLp_iff, eLpNorm_sectionLp hp hf]
+  rw [memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne',
+    eLpNorm_sectionLp hp hf]
   exact hf.eLpNorm_lt_top
 
 /-- A map `F : T → Lᵖ(ν)` whose values are a.e. the sections of some `f ∈ Lᵖ(μ × ν)` is in

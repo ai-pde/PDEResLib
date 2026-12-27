@@ -325,7 +325,7 @@ theorem eLpNorm_testFunction_le_of_subset_closedBall [Nontrivial E] {Ω : Opens 
   refine (eLpNorm_testFunction_le_of_subset_slab φ ℓ hℓv hΩℓ hp).trans ?_
   have hD : eLpNorm (fun x => fderiv ℝ φ x v) p (μ.restrict Ω) ≤
       ENNReal.ofReal ‖v‖ * eLpNorm (fderiv ℝ φ) p (μ.restrict Ω) := by
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Filter.Eventually.of_forall fun x => ?_) p
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (Filter.Eventually.of_forall fun x => ?_) p
     rw [mul_comm]
     exact (fderiv ℝ φ x).le_opNorm v
   calc ENNReal.ofReal (ℓ c + r / ‖v‖ - (ℓ c - r / ‖v‖)) *

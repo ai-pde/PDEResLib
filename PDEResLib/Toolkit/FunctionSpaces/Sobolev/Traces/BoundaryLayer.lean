@@ -94,8 +94,8 @@ theorem lintegral_enorm_rpow_le (hf' : ContinuousOn f' (Ioo a b)) {p : ℝ} (hp 
     hf'.aestronglyMeasurable measurableSet_Ioo
   have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
     (by simpa using hp) hm
-  rw [eLpNorm_one_eq_lintegral_enorm, eLpNorm_eq_lintegral_rpow_enorm_toReal
-    (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top,
+  rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), eLpNorm_eq_lintegral_rpow_enorm_toReal
+    (by simpa using zero_lt_one.trans_le hp) ENNReal.ofReal_ne_top (by fun_prop),
     ENNReal.toReal_ofReal hp0, Measure.restrict_apply_univ, Real.volume_Ioo,
     ENNReal.toReal_one, div_one] at h1
   calc (∫⁻ τ in Ioo a b, ‖f' τ‖ₑ) ^ p
@@ -293,19 +293,19 @@ private theorem tendsto_lintegral_enorm_rpow {α G : Type*} [MeasurableSpace α]
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have key : ∀ h : α → G, ∫⁻ x, ‖h x‖ₑ ^ p.toReal ∂ν = eLpNorm h p ν ^ p.toReal := fun h => by
     rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' (ENNReal.toReal_pos hp0 hp'),
-      eLpNorm_eq_eLpNorm' hp0 hp']
+      eLpNorm_eq_eLpNorm' hp0 hp' (by fun_prop)]
   simp_rw [key]
   refine (ENNReal.continuous_rpow_const.tendsto _).comp ?_
   set a := eLpNorm f₀ p ν
   have hup : ∀ n, eLpNorm (f n) p ν ≤ a + eLpNorm (f n - f₀) p ν := fun n => by
     calc eLpNorm (f n) p ν = eLpNorm (f₀ + (f n - f₀)) p ν := by rw [add_sub_cancel]
-      _ ≤ _ := eLpNorm_add_le hf₀.1 ((hf n).sub hf₀.1) hp
+      _ ≤ _ := eLpNorm_add_le hp
   have hlow : ∀ n, a - eLpNorm (f n - f₀) p ν ≤ eLpNorm (f n) p ν := fun n => by
     rw [tsub_le_iff_right]
     calc a = eLpNorm (f n - (f n - f₀)) p ν := by rw [sub_sub_cancel]
-      _ ≤ _ := eLpNorm_sub_le (hf n) ((hf n).sub hf₀.1) hp
+      _ ≤ _ := eLpNorm_sub_le hp
   have h1 : Tendsto (fun n => a - eLpNorm (f n - f₀) p ν) atTop (𝓝 a) := by
-    simpa using ENNReal.Tendsto.sub tendsto_const_nhds hlim (Or.inl hf₀.2.ne)
+    simpa using ENNReal.Tendsto.sub tendsto_const_nhds hlim (Or.inl hf₀.eLpNorm_ne_top)
   have h2 : Tendsto (fun n => a + eLpNorm (f n - f₀) p ν) atTop (𝓝 a) := by
     simpa using tendsto_const_nhds.add hlim
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le h1 h2 hlow hup
@@ -321,7 +321,7 @@ private theorem tendsto_eLpNorm_of_le {α G G' : Type*} [MeasurableSpace α] [No
   rw [mul_zero] at hC
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hC (fun _ => bot_le)
     fun n => ?_
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ae_of_all _ (hAB n)) p).trans ?_
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (ae_of_all _ (hAB n)) p).trans ?_
   gcongr
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -584,13 +584,13 @@ theorem WkpSpace.lintegral_enorm_rpow_add_le (hp' : p ≠ ⊤) (u : WkpSpace μ 
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp'
   set q := p.toReal
   have h1 : ∫⁻ x in Ω, ‖u x‖ₑ ^ q ∂μ ≤ ‖u‖ₑ ^ q := by
-    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp']
+    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp' (by fun_prop)]
     gcongr
     rw [WkpSpace.coeFn_def, ← Lp.enorm_def, enorm_le_iff_norm_le]
     exact WkpSpace.norm_toLp_le u
   have h2 : ∫⁻ x in Ω, ‖weakFDeriv μ Ω u x‖ₑ ^ q ∂μ ≤ ‖u‖ₑ ^ q := by
     have hfin := (u.memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl).2.ne
-    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp',
+    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' hq, ← eLpNorm_eq_eLpNorm' hp0 hp' (by fun_prop),
       eLpNorm_weakFDeriv]
     gcongr
     rw [← ofReal_norm, ← ENNReal.ofReal_toReal hfin]

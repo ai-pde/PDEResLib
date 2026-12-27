@@ -221,7 +221,7 @@ theorem eLpNorm_comp_fderiv_le {Du : E' → E' →L[ℝ] F}
     eLpNorm (fun x => (Du (Φ x)).comp (fderiv ℝ Φ x)) p (μ.restrict U) ≤
       ENNReal.ofReal M * (C ^ (1 / p).toReal * eLpNorm Du p (μ'.restrict V)) := by
   have hΦm := hΦ.aemeasurable (μ := μ) U.isOpen.measurableSet
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := Du ∘ Φ) (c := M)
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (g := Du ∘ Φ) (c := M)
     (ae_restrict_of_forall_mem U.isOpen.measurableSet fun x hx => ?_) p).trans ?_
   · calc ‖(Du (Φ x)).comp (fderiv ℝ Φ x)‖ ≤ ‖Du (Φ x)‖ * ‖fderiv ℝ Φ x‖ :=
           ContinuousLinearMap.opNorm_comp_le _ _

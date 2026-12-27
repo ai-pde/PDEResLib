@@ -128,7 +128,7 @@ theorem totallyBounded_inclusion_image_of_totallyBounded (h : k ≤ k') {R : ℝ
     calc eLpNorm (weakIteratedFDeriv μ Ω i u) p (μ.restrict Ω)
         ≤ ‖derivLp i hi u‖ₑ := by
           rw [enorm_derivLp]
-          exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+          exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ ≤ ENNReal.ofReal R := by
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal ((norm_derivLp_le i hi u).trans hu)

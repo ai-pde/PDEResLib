@@ -233,6 +233,6 @@ theorem norm_mild_le_of_decay
     simpa only [zero_mul, Real.exp_zero, one_mul] using hB
   have h := exp_mul_norm_projected_duhamel_le S (1 : X →L[ℂ] X) A ht hRate hP f hB' hi
   simpa only [mild, _root_.map_zero, zero_add, zero_mul, Real.exp_zero, one_mul,
-    sub_zero, ContinuousLinearMap.one_apply] using h
+    sub_zero, _root_.one_apply] using h
 
 end C0Semigroup

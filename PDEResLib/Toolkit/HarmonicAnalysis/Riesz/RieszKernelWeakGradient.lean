@@ -74,7 +74,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 theorem fderiv_regKernel_apply {a ε : ℝ} (hε : ε ≠ 0) (z v : V) :
     fderiv ℝ (regKernel a ε) z v = -a * (‖z‖ ^ 2 + ε ^ 2) ^ (-a / 2 - 1) * ⟪z, v⟫ := by
   rw [(hasFDerivAt_regKernel hε z).fderiv]
-  simp only [ContinuousLinearMap.smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul,
+  simp only [_root_.smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul,
     Nat.cast_ofNat]
   ring
 

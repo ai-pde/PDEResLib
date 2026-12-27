@@ -361,7 +361,7 @@ theorem eLpNorm_comp_add_sub_le {E G : Type*} [AddGroup E] [MeasurableSpace E] [
   have hτ := measurePreserving_add_right μ h
   calc eLpNorm (fun x => g (x + h) - g x) p μ
       ≤ eLpNorm (g ∘ (· + h)) p μ + eLpNorm g p μ :=
-        eLpNorm_sub_le (hg.comp_measurePreserving hτ) hg hp1
+        eLpNorm_sub_le hp1
     _ = 2 * eLpNorm g p μ := by rw [eLpNorm_comp_measurePreserving hg hτ, two_mul]
 
 /-! ### Comparing `Lᵖ` spaces of comparable measures -/
@@ -439,10 +439,8 @@ theorem ae_eq_of_tendsto_of_ae_eq {f : ℕ → Lp G p ν} {g : ℕ → Lp G q ν
     (hfg : ∀ k, (f k : α → G) =ᵐ[ν] g k) : (a : α → G) =ᵐ[ν] b := by
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at hf hg
   refine tendstoInMeasure_ae_unique (f := fun k => (f k : α → G))
-    (tendstoInMeasure_of_tendsto_eLpNorm (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne'
-      (fun k => Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _) hf)
+    (tendstoInMeasure_of_tendsto_eLpNorm (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ p)).ne' hf)
     (tendstoInMeasure_of_tendsto_eLpNorm (zero_lt_one.trans_le (Fact.out : (1 : ℝ≥0∞) ≤ q)).ne'
-      (fun k => Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _)
       (hg.congr fun k => (eLpNorm_congr_ae ((hfg k).sub EventuallyEq.rfl)).symm))
 
 variable [NormedSpace ℝ G] {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]

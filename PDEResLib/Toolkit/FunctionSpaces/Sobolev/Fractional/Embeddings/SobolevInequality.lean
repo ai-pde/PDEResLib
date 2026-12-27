@@ -673,7 +673,7 @@ theorem eLpNorm_le_eLpNorm_add_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p)
     congr 1
     linear_combination -(div_mul_cancel₀ (r⁻¹ - Q⁻¹) hgap.ne')
   calc eLpNorm u q μ ≤ eLpNorm u p μ ^ θ * eLpNorm u (ENNReal.ofReal Q) μ ^ (1 - θ) :=
-        Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hu.1 hp0
+        Inequalities.eLpNorm_le_eLpNorm_rpow_mul_eLpNorm_rpow hu.aestronglyMeasurable hp0
           (ENNReal.ofReal_pos.2 (hP0.trans hPQ)).ne' hθ0 hθ1 hθ
     _ ≤ eLpNorm u p μ + eLpNorm u (ENNReal.ofReal Q) μ := by
       rw [mul_comm, add_comm]; exact rpow_mul_rpow_le_add _ _ hθ0 hθ1

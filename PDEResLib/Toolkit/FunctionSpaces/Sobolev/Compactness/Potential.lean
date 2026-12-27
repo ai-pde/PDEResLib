@@ -191,7 +191,7 @@ theorem eLpNorm_indicator_closedBall_enorm_rpow_lt_top (D : ℝ) {r : ℝ} (hr :
     (hrn : ((finrank ℝ E : ℝ) - 1) * r < finrank ℝ E) :
     eLpNorm ((closedBall (0 : E) D).indicator fun w => ‖w‖ₑ ^ (1 - (finrank ℝ E : ℝ)))
       (ENNReal.ofReal r) μ < ⊤ := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr) ENNReal.ofReal_ne_top,
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr) ENNReal.ofReal_ne_top (by fun_prop),
     ENNReal.toReal_ofReal hr.le]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ne_of_lt ?_)
   calc ∫⁻ w, ‖(closedBall (0 : E) D).indicator
@@ -298,7 +298,7 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
     have hA1 : A ≤ eLpNorm ψ (ENNReal.ofReal p) (μ.restrict Ω) * m ^ (1 - 1 / p) := by
       have := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := ENNReal.ofReal p)
         (by simpa using hp) hψm
-      rw [eLpNorm_one_eq_lintegral_enorm, Measure.restrict_apply_univ,
+      rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), Measure.restrict_apply_univ,
         ENNReal.toReal_ofReal hp0.le] at this
       simpa using this
     have hμ0 : μ.restrict Ω ≠ 0 := by
@@ -324,20 +324,19 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
     gcongr
     have hG' : eLpNorm G (ENNReal.ofReal p) μ = eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p)
         (μ.restrict Ω) := by
-      rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet, eLpNorm_enorm]
+      rw [hG, eLpNorm_indicator_eq_eLpNorm_restrict hΩ.measurableSet, eLpNorm_enorm _ (by fun_prop)]
     rw [← hG']
     exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
       (eLpNorm_lintegral_mul_sub_le hkm.aemeasurable hGm.aemeasurable hp hr hq0 hpqr)
   calc eLpNorm ψ (ENNReal.ofReal q) (μ.restrict Ω)
       ≤ eLpNorm (fun x => m⁻¹ * A + m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) := by
-        refine eLpNorm_mono_enorm_ae ((ae_restrict_iff' hΩ.measurableSet).2
+        refine eLpNorm_mono_enorm_ae (by fun_prop) ((ae_restrict_iff' hΩ.measurableSet).2
           (Eventually.of_forall fun x hx => ?_))
         rw [enorm_eq_self]
         exact hpt x hx
     _ ≤ eLpNorm (fun _ : E => m⁻¹ * A) (ENNReal.ofReal q) (μ.restrict Ω) +
           eLpNorm (fun x => m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) :=
-        eLpNorm_add_le aestronglyMeasurable_const
-          (hYm.const_mul _).aestronglyMeasurable (by simpa using (by linarith : (1 : ℝ) ≤ q))
+        eLpNorm_add_le (by simpa using (by linarith : (1 : ℝ) ≤ q))
     _ ≤ _ := add_le_add hconst hpot
 
 end Potential

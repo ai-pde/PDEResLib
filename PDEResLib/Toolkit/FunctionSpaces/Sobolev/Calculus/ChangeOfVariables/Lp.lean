@@ -136,8 +136,7 @@ theorem _root_.MeasureTheory.MemLp.comp_of_map_le {u : E' → F} {p : ℝ≥0∞
     (hu : MemLp u p (μ'.restrict S))
     (hΦ : AEMeasurable Φ (μ.restrict K)) (hdom : (μ.restrict K).map Φ ≤ C • μ'.restrict S)
     (hC : C ≠ ∞) : MemLp (u ∘ Φ) p (μ.restrict K) := by
-  refine (eLpNorm_comp_le_of_map_le hu.aestronglyMeasurable hΦ hdom p).trans_lt ?_
-  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg hC) hu.eLpNorm_lt_top
+  exact (hu.of_measure_le_smul hC hdom).comp_of_map hΦ
 
 end Domination
 
@@ -217,16 +216,29 @@ theorem eLpNorm_comp_le_of_le_abs_det (hs : MeasurableSet s)
 
 /-- **`Lᵖ` change of variables with an upper Jacobian bound**: if `Φ` is injective and
 differentiable on a measurable set `s` with `|det DΦ| ≤ C` there, then
-`‖u‖_{Lᵖ(Φ s)} ≤ C^{1/p} ‖u ∘ Φ‖_{Lᵖ(s)}` for `p < ∞` (no measurability is needed). -/
+`‖u‖_{Lᵖ(Φ s)} ≤ C^{1/p} ‖u ∘ Φ‖_{Lᵖ(s)}` for `p < ∞`. -/
 theorem eLpNorm_image_le_of_abs_det_le (hs : MeasurableSet s)
     (hΦ' : ∀ x ∈ s, HasFDerivWithinAt Φ (Φ' x) s x) (hinj : InjOn Φ s) {C : ℝ}
-    (hdet : ∀ x ∈ s, |(Φ' x).det| ≤ C) (u : E → F) {p : ℝ≥0∞} (hp : p ≠ ∞) :
+    (hdet : ∀ x ∈ s, |(Φ' x).det| ≤ C) {u : E → F}
+    (hu : AEStronglyMeasurable u (μ.restrict (Φ '' s))) {p : ℝ≥0∞} (hp : p ≠ ∞) :
     eLpNorm u p (μ.restrict (Φ '' s)) ≤
       ENNReal.ofReal C ^ (1 / p).toReal * eLpNorm (u ∘ Φ) p (μ.restrict s) := by
   rcases eq_or_ne p 0 with rfl | hp0
-  · simp
+  · simp [eLpNorm_exponent_zero hu]
   have hpos : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
+  by_cases huΦ : AEStronglyMeasurable (u ∘ Φ) (μ.restrict s)
+  swap
+  · -- the right-hand side is `∞`, unless `C ≤ 0` and the image is a null set
+    rw [eLpNorm_of_not_aestronglyMeasurable huΦ]
+    rcases le_or_gt C 0 with hC | hC
+    · have h0 : μ (Φ '' s) = 0 := by
+        have h := lintegral_image_le_of_abs_det_le (μ := μ) hs hΦ' hinj hdet fun _ => 1
+        simpa [ENNReal.ofReal_of_nonpos hC] using h
+      simp [Measure.restrict_eq_zero.2 h0]
+    · rw [ENNReal.mul_top (ENNReal.rpow_pos (ENNReal.ofReal_pos.2 hC) ENNReal.ofReal_ne_top).ne']
+      exact le_top
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hu,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp huΦ,
     show (1 / p).toReal = p.toReal⁻¹ by rw [one_div, ENNReal.toReal_inv], one_div,
     ← ENNReal.mul_rpow_of_nonneg _ _ (inv_nonneg.2 hpos.le)]
   gcongr

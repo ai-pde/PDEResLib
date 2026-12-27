@@ -57,7 +57,7 @@ lemma fundamental_lemma_cov {T : ℝ} (h : ℝ → ℝ)
   have haeIoo : ∀ᵐ x ∂(volume.restrict (Set.Icc (0:ℝ) T)), x ∈ Set.Ioo (0:ℝ) T := by
     rw [ae_restrict_iff' measurableSet_Icc]
     filter_upwards [Ioo_ae_eq_Icc (a := (0:ℝ)) (b := T)] with x hx hxIcc
-    exact (iff_of_eq hx).mpr hxIcc
+    exact hx.mpr hxIcc
   filter_upwards [hres, haeIoo] with x h1 h2
   exact h1 h2
 

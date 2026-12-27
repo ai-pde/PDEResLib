@@ -95,7 +95,7 @@ private theorem continuous_cellStepLp [Fact (1 ≤ p)] (N : ℕ) :
       cellStep a b N y - cellStep a b N y' :=
     (memLp_cellStep N y).coeFn_toLp.sub (memLp_cellStep N y').coeFn_toLp
   rw [eLpNorm_congr_ae hae]
-  have hb := eLpNorm_le_of_ae_bound (p := p) (μ := μ)
+  have hb := eLpNorm_le_of_ae_bound (by fun_prop) (p := p) (μ := μ)
     (Eventually.of_forall fun t => norm_cellStep_sub_le (a := a) (b := b) N y y' t)
   have hfin : μ univ ^ p.toReal⁻¹ * ENNReal.ofReal (dist y y') ≠ ∞ :=
     ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.2 ENNReal.toReal_nonneg)
@@ -216,7 +216,7 @@ theorem totallyBounded_of_bounded_of_cellAverage [Fact (1 ≤ p)] (hab : a < b) 
     refine ⟨N, hN, fun k => ?_⟩
     set x : ℝ → X := f k - cellAverage a b N (f k) with hx
     have hxm : AEStronglyMeasurable x μ :=
-      (hf k).1.sub (stronglyMeasurable_cellAverage _).aestronglyMeasurable
+      (hf k).aestronglyMeasurable.sub (stronglyMeasurable_cellAverage _).aestronglyMeasurable
     have hjixm : AEStronglyMeasurable (fun t => j (i (x t))) μ :=
       (j.comp i).continuous.comp_aestronglyMeasurable hxm
     have hpt : ∀ᵐ t ∂μ, ‖((fun t => i (f k t)) - cellAverage a b N fun t => i (f k t)) t‖ ≤
@@ -232,22 +232,22 @@ theorem totallyBounded_of_bounded_of_cellAverage [Fact (1 ≤ p)] (hab : a < b) 
       simp only [ContinuousLinearMap.comp_apply] at h
       simp only [hx, Pi.sub_apply, map_sub, h]
     have hxC : eLpNorm x p μ ≤ 2 * C := by
-      refine (eLpNorm_sub_le (hf k).1 (stronglyMeasurable_cellAverage _).aestronglyMeasurable
+      refine (eLpNorm_sub_le
         hp1).trans ?_
       rw [two_mul]
-      exact add_le_add (hfC k) ((eLpNorm_cellAverage_le hab hN hp1 hp (hf k).1).trans (hfC k))
+      exact add_le_add (hfC k) ((eLpNorm_cellAverage_le hab hN hp1 hp (hf k).aestronglyMeasurable).trans (hfC k))
     have hjxε : eLpNorm (fun t => j (i (x t))) p μ ≤ ENNReal.ofReal ε₂ := by
       rw [eLpNorm_congr_ae hjx]; exact hNε k
     have hsplit : eLpNorm (fun t => η * ‖x t‖ + Cη * ‖j (i (x t))‖) p μ ≤
         ENNReal.ofReal η * eLpNorm x p μ +
           ENNReal.ofReal Cη * eLpNorm (fun t => j (i (x t))) p μ := by
-      refine (eLpNorm_add_le (hxm.norm.const_mul η) (hjixm.norm.const_mul Cη) hp1).trans ?_
+      refine (eLpNorm_add_le hp1).trans ?_
       gcongr
       · refine (eLpNorm_const_smul_le (c := η) (f := fun t => ‖x t‖)).trans ?_
-        rw [eLpNorm_norm, Real.enorm_eq_ofReal hη0.le]
+        rw [eLpNorm_norm _ (by fun_prop), Real.enorm_eq_ofReal hη0.le]
       · refine (eLpNorm_const_smul_le (c := Cη) (f := fun t => ‖j (i (x t))‖)).trans ?_
-        rw [eLpNorm_norm, Real.enorm_eq_ofReal hCη0]
-    refine (eLpNorm_mono_ae hpt).trans (hsplit.trans ?_)
+        rw [eLpNorm_norm _ (by fun_prop), Real.enorm_eq_ofReal hCη0]
+    refine (eLpNorm_mono_ae (by fun_prop) hpt).trans (hsplit.trans ?_)
     calc ENNReal.ofReal η * eLpNorm x p μ +
           ENNReal.ofReal Cη * eLpNorm (fun t => j (i (x t))) p μ
         ≤ ENNReal.ofReal η * (2 * C) + ENNReal.ofReal Cη * ENNReal.ofReal ε₂ := by gcongr

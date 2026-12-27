@@ -67,7 +67,7 @@ theorem eLpNorm_le_of_abs_le_mul_gbump {ψs : Fin d → ℝ → ℝ} (hψ : ∀ 
     (contDiff_gbump hψ hμ _ c).continuous.aestronglyMeasurable
   calc eLpNorm f 1 (vol (Fin d))
       ≤ ENNReal.ofReal M * eLpNorm (gbump ψs μ lam c) 1 (vol (Fin d)) :=
-        eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
+        eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (by fun_prop)
           (Eventually.of_forall fun y => by simpa only [Real.norm_eq_abs] using hf y)
     _ ≤ ENNReal.ofReal M * ENNReal.ofReal (μ ^ (-(d : ℝ)) * K ^ d) := by
         gcongr

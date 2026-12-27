@@ -289,7 +289,7 @@ theorem homogeneousWkpENorm_add_le_of_aestronglyMeasurable (hp : 1 ≤ p)
       homogeneousWkpENorm μ Ω p k f + homogeneousWkpENorm μ Ω p k g := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simp only [homogeneousWkpENorm_zero_order]
-    exact eLpNorm_add_le hf hg hp
+    exact eLpNorm_add_le hp
   · exact homogeneousWkpENorm_add_le hk hp f g
 
 /-- `|f - g|_{Ẇ^{k,p}} ≤ |f|_{Ẇ^{k,p}} + |g|_{Ẇ^{k,p}}` (`k ≥ 1`, `1 ≤ p`). -/
@@ -316,7 +316,7 @@ theorem HasWeakFTaylorSeriesUpTo.homogeneousWkpENorm_continuousLinearMap_comp_le
     (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) :
     homogeneousWkpENorm μ Ω p k (fun x => A (f x)) ≤ ‖A‖ₑ * homogeneousWkpENorm μ Ω p k f := by
   rw [(h.continuousLinearMap_comp A).homogeneousWkpENorm_eq, h.homogeneousWkpENorm_eq]
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul' (c := ‖A‖₊) (Eventually.of_forall fun x => ?_) p
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul' (by fun_prop) (c := ‖A‖₊) (Eventually.of_forall fun x => ?_) p
   have hx : ‖FrobeniusMultilinear.toFrobenius (A.compContinuousMultilinearMap (D k x))‖ ≤
       ‖A‖ * ‖FrobeniusMultilinear.toFrobenius (D k x)‖ := by
     rw [FrobeniusMultilinear.norm_eq_sqrt_sum_std, FrobeniusMultilinear.norm_eq_sqrt_sum_std,
@@ -338,7 +338,7 @@ theorem homogeneousWkpENorm_eq_zero_iff (hp : p ≠ 0) (hk : 0 < k)
       (weakIteratedFDeriv μ Ω k f x)) (μ.restrict Ω) :=
     FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
       ((hD.aestronglyMeasurable_top hk).congr (hD.weakIteratedFDeriv_ae_eq le_rfl).symm)
-  rw [homogeneousWkpENorm_of_exists ⟨D, hD⟩, eLpNorm_eq_zero_iff hm hp]
+  rw [homogeneousWkpENorm_of_exists ⟨D, hD⟩, eLpNorm_eq_zero_iff hp]
   exact ⟨fun h => h.mono fun x hx => congrArg FrobeniusMultilinear.ofFrobenius hx,
     fun h => h.mono fun x hx => by simp [hx]⟩
 

@@ -48,7 +48,7 @@ theorem abs_integral_mul_le_norm_mul_norm (f : Lp ℝ p μ) (g : Lp ℝ q μ) :
     |∫ x, f x * g x ∂μ| ≤ ‖f‖ * ‖g‖ := by
   have h1 : ‖∫ x, f x * g x ∂μ‖ ≤ (∫⁻ x, ENNReal.ofReal ‖f x * g x‖ ∂μ).toReal :=
     norm_integral_le_lintegral_norm _
-  simp_rw [ofReal_norm_eq_enorm] at h1
+  simp_rw [ofReal_norm] at h1
   rw [Real.norm_eq_abs] at h1
   refine h1.trans ?_
   have hm : AEStronglyMeasurable (fun x => f x * g x) μ :=

@@ -39,13 +39,13 @@ theorem norm_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     have := norm_integral_le_lintegral_norm (fun x => F x * G x) (μ := μ)
     simpa only [ofReal_norm] using this
   have h2 : eLpNorm (fun x => F x * G x) 1 μ ≤ 1 * eLpNorm F p μ * eLpNorm G q μ :=
-    eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm hF.1 hG.1 (fun a b : ℝ => a * b) 1
+    eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm hF.aestronglyMeasurable hG.aestronglyMeasurable (fun a b : ℝ => a * b) 1
       (Filter.Eventually.of_forall fun x => by simp [nnnorm_mul])
   rw [one_mul] at h2
-  rw [← eLpNorm_one_eq_lintegral_enorm] at h1
+  rw [← eLpNorm_one_eq_lintegral_enorm (by fun_prop)] at h1
   refine h1.trans ?_
   rw [← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hF.2.ne hG.2.ne) h2
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hF.eLpNorm_ne_top hG.eLpNorm_ne_top) h2
 
 /-! ### The weight `m` and the Gaussian `G` -/
 
@@ -263,7 +263,7 @@ theorem locallyIntegrable_of_bounded {f : ℝ → ℝ} (hf : AEStronglyMeasurabl
 
 theorem locallyIntegrable_T'fun {g : ℝ → ℝ} (hg : MemLp g 2 volume) :
     LocallyIntegrable (T'fun g) volume :=
-  locallyIntegrable_of_bounded (aestronglyMeasurable_T'fun hg.1)
+  locallyIntegrable_of_bounded (aestronglyMeasurable_T'fun hg.aestronglyMeasurable)
     (fun x => by rw [Real.norm_eq_abs]; exact abs_T'fun_le hg x)
 
 /-- The kernel `G(x − y) g(x)²` is integrable on the product. -/
@@ -312,9 +312,9 @@ theorem integrable_kernel {u g : ℝ → ℝ} (hu : MemLp u 2 volume) (hg : MemL
       ((volume : Measure ℝ).prod volume) := by
   have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ => m p.1 * g p.1 * (G (p.1 - p.2) * u p.2))
       ((volume : Measure ℝ).prod volume) :=
-    ((continuous_m.comp continuous_fst).aestronglyMeasurable.mul hg.1.comp_fst).mul
+    ((continuous_m.comp continuous_fst).aestronglyMeasurable.mul hg.aestronglyMeasurable.comp_fst).mul
       ((continuous_G.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul
-        hu.1.comp_snd)
+        hu.aestronglyMeasurable.comp_snd)
   refine Integrable.mono' (((integrable_G_mul_sq_fst hg).add (integrable_G_mul_sq_snd hu)).const_mul
     (1 / 2)) hmeas (Filter.Eventually.of_forall fun p => ?_)
   rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul]

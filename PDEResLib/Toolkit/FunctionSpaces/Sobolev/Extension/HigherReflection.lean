@@ -698,7 +698,7 @@ theorem eLpNorm_scaledExtensionDeriv_le (hv : ℓ v = 1) (ha : 0 < a)
     eLpNorm (scaledExtensionDeriv ℓ v a Df) p (μ.restrict U) ≤
       ENNReal.ofReal (max 1 ‖flatScale ℓ v a‖) * (ENNReal.ofReal (1 + a⁻¹) ^ (1 / p).toReal *
         eLpNorm Df p (μ.restrict (U ⊓ openHalfSpace ℓ : Opens E))) := by
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := scaledExtension ℓ v a Df)
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (g := scaledExtension ℓ v a Df)
     (ae_of_all _ fun x => ?_) p).trans
     (by gcongr; exact eLpNorm_scaledExtension_le hv ha hU hDf p)
   by_cases hx : 0 < ℓ x

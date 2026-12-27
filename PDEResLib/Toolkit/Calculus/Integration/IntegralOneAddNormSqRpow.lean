@@ -43,7 +43,7 @@ theorem integral_rpow_mul_exp_neg_mul_Ioi_eq {s r : ℝ} (hs : 0 < s) (hr : 0 < 
 theorem integrableOn_rpow_mul_exp_neg_mul_Ioi {s r : ℝ} (hs : 0 < s) (hr : 0 < r) :
     IntegrableOn (fun t : ℝ => t ^ (s - 1) * Real.exp (-(r * t))) (Ioi 0) := by
   have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := s - 1) (b := r)
-    (by linarith) le_rfl hr
+    (by linarith) one_pos hr
   refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
   simp only [Real.rpow_one, neg_mul]
 

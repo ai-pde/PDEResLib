@@ -207,7 +207,7 @@ theorem HasWeakFDeriv.smul_of_contDiffOn {Df : E → E →L[ℝ] F} (hψ : ContD
       (fun x => ψ x • Df x + (fderiv ℝ ψ x).smulRight (f x)) := by
   have hs : IsLocallyClosed (Ω : Set E) := Ω.isOpen.isLocallyClosed
   refine ⟨LocallyIntegrableOn.add (ε'' := E →L[ℝ] F) (h.1.continuousOn_smul hs hψ.continuousOn)
-    (locallyIntegrableOn_bilin_of_continuousOn (ContinuousLinearMap.smulRightL ℝ E F) Ω.isOpen
+    (locallyIntegrableOn_bilin_of_continuousOn (StrongDual.smulRightL ℝ E F) Ω.isOpen
       (hψ.continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl) h.locallyIntegrableOn),
     fun v => ?_⟩
   simpa using (h.2 v).smul_of_contDiffOn hψ

@@ -180,7 +180,7 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_background_le {J : CollisionKern
     have hb (v : V) : |m₀ v / M v ^ ρ| ≤ A := by
       rw [abs_div, abs_of_pos (hMp v), div_le_iff₀ (hMp v)]
       exact hAmp v
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
+    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
     exact ae_of_all _ fun v => by
       simp only [F, Real.norm_eq_abs, abs_mul]
       rw [mul_left_comm A]

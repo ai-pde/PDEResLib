@@ -279,7 +279,7 @@ theorem contDiff_evalR (m : ℕ) : ∀ {j : ℕ} (i : Fin j → Fin 3), j + m + 
       contDiff_succ_iff_hasFDerivAt]
     refine ⟨fun X => dEvalR i X, ?_, fun X => hasFDerivAt_evalR (by omega) i X⟩
     have hd : (fun X => dEvalR (w := w) (η := η) (hϖ := hϖ) (k := k) i X) = fun X =>
-        ∑ a : Fin 3, ContinuousLinearMap.smulRightL ℝ R3 _ (EuclideanSpace.proj a)
+        ∑ a : Fin 3, StrongDual.smulRightL ℝ R3 _ (EuclideanSpace.proj a)
           (evalR (Fin.cons a i) X) := by
       funext X; simp [dEvalR]
     rw [hd]

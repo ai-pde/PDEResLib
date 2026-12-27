@@ -73,7 +73,8 @@ lemma integral_exp_neg_norm_sq_smul {n : ℕ} {α t : ℝ} (hα : 0 < α) (ht : 
 lemma integrable_pi_gaussian (m : ℕ) :
     Integrable (fun u : Fin m → ℝ => ∏ i : Fin m, Real.exp (-(u i)^2)) := by
   rw [MeasureTheory.volume_pi]
-  exact MeasureTheory.Integrable.fintype_prod_dep (fun _ => integrable_exp_neg_sq)
+  exact MeasureTheory.Integrable.fintype_prod_dep
+    (f := fun (_ : Fin m) (x : ℝ) => Real.exp (-x ^ 2)) (fun _ => integrable_exp_neg_sq)
 
 lemma integrable_prod_gaussian (m : ℕ) :
     Integrable (fun p : ℝ × (Fin m → ℝ) => Real.exp (-(p.1)^2) * ∏ i : Fin m, Real.exp (-(p.2 i)^2))
@@ -194,9 +195,9 @@ lemma hasFDerivAt_norm_sq {n : ℕ} (x : E n) :
 lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun x' => Real.exp (-‖x'‖^2 / (4 * α * t)))
       ((-(1 / (2 * α * t)) * Real.exp (-‖x‖^2 / (4 * α * t))) • innerSL ℝ x) x := by
-  apply HasFDerivAt.congr_fderiv (HasDerivAt.comp_hasFDerivAt x
-      (HasDerivAt.comp (‖x‖^2) (Real.hasDerivAt_exp (-‖x‖^2 / (4 * α * t)))
-      ((hasDerivAt_id (‖x‖^2)).neg.div_const (4 * α * t))) (hasFDerivAt_norm_sq x))
+  have h := ((hasFDerivAt_norm_sq x).neg.mul_const (4 * α * t)⁻¹).exp
+  simp only [Pi.neg_apply, ← div_eq_mul_inv] at h
+  apply HasFDerivAt.congr_fderiv h
   ext v
   simp only [_root_.smul_apply, smul_eq_mul]
   field_simp

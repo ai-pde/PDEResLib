@@ -237,7 +237,7 @@ theorem eLpNorm_cellMean_le (hab : a < b) (hN : N ≠ 0) {p : ℝ≥0∞} (hp1 :
   set ν := volume.restrict (cell a b N k)
   have h1 : ‖cellMean a b N f k‖ₑ ≤ ENNReal.ofReal δ⁻¹ * eLpNorm f 1 ν := by
     rw [cellMean, enorm_smul, Real.enorm_eq_ofReal (inv_nonneg.2 hδ.le),
-      eLpNorm_one_eq_lintegral_enorm,
+      eLpNorm_one_eq_lintegral_enorm (by fun_prop),
       intervalIntegral.integral_of_le (cellPoint_mono hab.le (Nat.le_succ _))]
     gcongr
     exact enorm_integral_le_lintegral_enorm _
@@ -357,7 +357,7 @@ theorem eLpNorm_sub_cellAverage_le [CompleteSpace E] (hab : a < b) (hN : N ≠ 0
         eLpNorm (ũ - cellAverage a b N ũ) p (volume.restrict (cell a b N k)) ^ p.toReal
       ≤ ∑ k ∈ Finset.range N, (G k * ENNReal.ofReal δ ^ p.toReal⁻¹) ^ p.toReal := by
         gcongr with k hk
-        refine (eLpNorm_le_of_ae_enorm_bound (C := G k) ?_).trans_eq ?_
+        refine (eLpNorm_le_of_ae_enorm_bound (by fun_prop) (C := G k) ?_).trans_eq ?_
         · filter_upwards [ae_restrict_mem measurableSet_cell] with t ht
           rw [Pi.sub_apply, cellAverage_eq_of_mem hab hN _ ht]
           exact hpt k (Finset.mem_range.1 hk) t ht

@@ -386,7 +386,7 @@ theorem GraphAtlas.babichExtension_ae_eq (A : GraphAtlas R (Ω : Set E)) (k : �
     aestronglyMeasurable_zero.congr h0.symm
   obtain ⟨h₁, h₂⟩ := A.eLpNorm_babichExtension_le k le_rfl hm
   rw [eLpNorm_congr_ae h0, eLpNorm_zero, mul_zero, nonpos_iff_eq_zero,
-    eLpNorm_eq_zero_iff h₁ one_ne_zero, map_sub] at h₂
+    eLpNorm_eq_zero_iff one_ne_zero, map_sub] at h₂
   filter_upwards [h₂] with x hx
   rw [Pi.sub_apply, Pi.zero_apply, sub_eq_zero] at hx
   exact hx
@@ -468,7 +468,7 @@ theorem HasCkBoundary.exists_extension_memWkp {k : ℕ} (hC : HasCkBoundary k (�
     rw [hT, hT, hx]
   · exact hχ.continuous.aestronglyMeasurable.smul
       (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).1
-  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono fun x => by
+  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono (by fun_prop) fun x => by
           rw [hT, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
           exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
       _ ≤ _ := (A.toGraphAtlas.eLpNorm_babichExtension_le k hp hf).2

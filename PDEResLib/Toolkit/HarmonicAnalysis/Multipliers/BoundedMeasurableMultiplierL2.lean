@@ -42,8 +42,8 @@ theorem integrable_mul_fourier {m : V → ℝ} (hm : Measurable m) {C : ℝ} (hb
 /-- `‖𝓕⁻G‖_{L²} = ‖G‖_{L²}` for integrable `G` (Plancherel in `eLpNorm` form). -/
 theorem eLpNorm_fourierInv_two_eq {G : V → ℂ} (hG : Integrable G) :
     eLpNorm (𝓕⁻ G) 2 volume = eLpNorm G 2 volume := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero (by norm_num),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero (by norm_num)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero (by norm_num) (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero (by norm_num) (by fun_prop)]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
   rw [CZKernel.lintegral_enorm_fourierInv_sq hG]
 
@@ -56,7 +56,7 @@ theorem eLpNorm_fourierInv_mul_fourier_le {m : V → ℝ} (hm : Measurable m) {C
     ← FourierMultiplierL2ND.eLpNorm_fourier_coe_two_eq F]
   have hmono : eLpNorm (fun w => ((m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w) 2 volume ≤
       eLpNorm (fun w => (C : ℂ) • 𝓕 (F : V → ℂ) w) 2 volume := by
-    refine eLpNorm_mono fun w => ?_
+    refine eLpNorm_mono (by fun_prop) fun w => ?_
     rw [norm_mul, norm_smul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
       Real.norm_eq_abs, abs_of_nonneg hC]
     exact mul_le_mul_of_nonneg_right (hb w) (norm_nonneg _)
@@ -70,13 +70,13 @@ theorem eLpNorm_re_fourierInv_mul_fourier_le {m : V → ℝ} (hm : Measurable m)
     (hb : ∀ w, |m w| ≤ C) (F : 𝓢(V, ℂ)) :
     eLpNorm (fun x => (𝓕⁻ (fun w => ((m w : ℝ) : ℂ) * 𝓕 (F : V → ℂ) w) x).re) 2 volume ≤
       ENNReal.ofReal C * eLpNorm (F : V → ℂ) 2 volume := by
-  refine (eLpNorm_mono fun x => ?_).trans (eLpNorm_fourierInv_mul_fourier_le hm hC hb F)
+  refine (eLpNorm_mono (by fun_prop) fun x => ?_).trans (eLpNorm_fourierInv_mul_fourier_le hm hC hb F)
   rw [Real.norm_eq_abs]
   exact Complex.abs_re_le_norm _
 
 /-- `‖(f : ℂ)‖_{L^p} = ‖f‖_{L^p}` for a real-valued `f`. -/
 theorem eLpNorm_ofReal_comp (f : V → ℝ) (p : ℝ≥0∞) :
     eLpNorm (fun x => ((f x : ℝ) : ℂ)) p volume = eLpNorm f p volume :=
-  eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x => by simp)
+  eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop) (Filter.Eventually.of_forall fun x => by simp)
 
 end BoundedMultiplierL2

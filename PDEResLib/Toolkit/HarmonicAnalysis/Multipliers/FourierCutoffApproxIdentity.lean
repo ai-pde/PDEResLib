@@ -108,7 +108,7 @@ theorem tendsto_eLpNorm_zero_of_decay [Nontrivial V] {ι : Type*} {l : Filter ι
       (F := fun i x => ‖F i x‖ₑ ^ q) (f := fun _ => 0) bound
       (hmeas.mono fun i hi => hi.enorm.pow_const q)
       (hdom.mono fun i hi => ae_of_all _ fun x => by
-        rw [← hbound_eq x, ← ofReal_norm_eq_enorm]
+        rw [← hbound_eq x, ← ofReal_norm]
         exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hi x)) hq0.le)
       hfin
       (ae_of_all _ fun x => by
@@ -156,7 +156,7 @@ theorem integrable_and_integral_norm_iteratedFDeriv_mul_le {ψ : V → ℂ} (hψ
     exact mul_le_mul_of_nonneg_right (hC i hi' w) (norm_nonneg _)
   have hmint : Integrable m := by
     rw [hm]
-    refine integrable_finset_sum _ fun i _ => ?_
+    refine integrable_finsetSum _ fun i _ => ?_
     exact (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _
   have hcont : Continuous (iteratedFDeriv ℝ N fun w => ψ w * G w) :=
     (hψ.mul (G.smooth ⊤)).continuous_iteratedFDeriv (natCast_le_infty N)
@@ -166,7 +166,7 @@ theorem integrable_and_integral_norm_iteratedFDeriv_mul_le {ψ : V → ℂ} (hψ
   calc ∫ w, ‖iteratedFDeriv ℝ N (fun w => ψ w * G w) w‖ ≤ ∫ w, m w :=
         integral_mono hint.norm hmint hpt
     _ = _ := by
-        rw [hm, integral_finset_sum _ fun i _ =>
+        rw [hm, integral_finsetSum _ fun i _ =>
           (FourierL1Kernel.integrable_norm_iteratedFDeriv G (N - i)).const_mul _]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [integral_const_mul]

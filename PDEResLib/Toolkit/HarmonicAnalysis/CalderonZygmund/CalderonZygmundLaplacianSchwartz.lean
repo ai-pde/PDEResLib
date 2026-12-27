@@ -310,7 +310,7 @@ theorem lp_estimate_pair (hn : 0 < n) {η : ℝ → ℝ} (hη : IsProfile η) (i
         = eLpNorm (F - (F - (g : EuclideanSpace ℝ (Fin n) → ℂ))) p volume := by
           congr 1; funext x; simp
       _ ≤ eLpNorm F p volume + eLpNorm (F - (g : EuclideanSpace ℝ (Fin n) → ℂ)) p volume :=
-          eLpNorm_sub_le hFmeas (hFmeas.sub hgmeas) hp1.le
+          eLpNorm_sub_le hp1.le
       _ ≤ _ := add_le_add hT le_rfl
   have hlim : Tendsto (fun ε : ℝ =>
       ENNReal.ofReal C * eLpNorm (lap u : EuclideanSpace ℝ (Fin n) → ℂ) p volume +

@@ -145,7 +145,7 @@ theorem eLpNorm_convolution_comp_add_sub_le (hK : Integrable K μ) (hg : MemLp g
     eLpNorm (fun x => (K ⋆[lsm, μ] g) (x + h) - (K ⋆[lsm, μ] g) x) p μ ≤
       (∫⁻ t, ‖K (t + h) - K t‖ₑ ∂μ) * eLpNorm g p μ := by
   rw [eLpNorm_congr_ae (convolution_lsmul_comp_add_sub_ae_eq hK hg hp h)]
-  exact eLpNorm_convolution_lsmul_le ((hK.comp_add_right h).1.sub hK.1) hg.1 hp
+  exact eLpNorm_convolution_lsmul_le ((hK.comp_add_right h).1.sub hK.1) hg.aestronglyMeasurable hp
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
 /-- **Lipschitz kernels**: a compactly supported `L`-Lipschitz `K` has a linear `L¹` translation

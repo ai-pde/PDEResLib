@@ -288,7 +288,6 @@ theorem measurable_essSup_section {F : α × β → ℝ≥0∞} (hF : Measurable
       have hsub : {x | b < F (x, y)} ⊆ {x | a < F (x, y)} := fun x hx => lt_of_le_of_lt hab hx
       exact measure_mono_null hsub ha
     convert sInf_eq_iInf_ratVal hup using 4
-    exact Iff.rfl
   simp_rw [hrepr]
   refine Measurable.iInf fun q => ?_
   refine Measurable.ite ?_ measurable_const measurable_const
@@ -331,7 +330,8 @@ theorem eLpNorm_integral_le_of_ne_top {f : α × β → E} (hf : StronglyMeasura
   have hpr : (0 : ℝ) ≤ 1 / p.toReal := by positivity
   have hFm : Measurable fun z : α × β => ‖f z‖ₑ := hf.enorm
   have hmain := lintegral_rpow_lintegral_le (μ := μ) (ν := ν) (F := fun z => ‖f z‖ₑ) hFm hp1
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top
+    hf.integral_prod_right'.aestronglyMeasurable]
   calc (∫⁻ x, ‖∫ y, f (x, y) ∂ν‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
       ≤ (∫⁻ x, (∫⁻ y, ‖f (x, y)‖ₑ ∂ν) ^ p.toReal ∂μ) ^ (1 / p.toReal) := by
         refine ENNReal.rpow_le_rpow (lintegral_mono fun x => ?_) hpr
@@ -339,7 +339,8 @@ theorem eLpNorm_integral_le_of_ne_top {f : α × β → E} (hf : StronglyMeasura
     _ ≤ ∫⁻ y, (∫⁻ x, ‖f (x, y)‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) ∂ν := hmain
     _ = ∫⁻ y, eLpNorm (fun x => f (x, y)) p μ ∂ν := by
         refine lintegral_congr fun y => ?_
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top]
+        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top
+          (hf.comp_measurable (by fun_prop)).aestronglyMeasurable]
 
 /-- **Minkowski's integral inequality** for vector-valued functions, `p = ∞`:
 `‖x ↦ ∫ f(x,y) dν‖_{L^∞(μ)} ≤ ∫⁻ ‖f(·,y)‖_{L^∞(μ)} dν`. -/
@@ -354,9 +355,9 @@ theorem eLpNorm_integral_le_top {f : α × β → E} (hf : StronglyMeasurable f)
       ∫⁻ y, essSup (fun x => ‖f (x, y)‖ₑ) μ ∂ν :=
     essSup_lintegral_le (F := fun z => ‖f z‖ₑ) hFm
   have hL : eLpNorm (fun x => ∫ y, f (x, y) ∂ν) ∞ μ = essSup (fun x => ‖∫ y, f (x, y) ∂ν‖ₑ) μ :=
-    eLpNorm_exponent_top
+    eLpNorm_exponent_top hf.integral_prod_right'.aestronglyMeasurable
   have hR : ∀ y, eLpNorm (fun x => f (x, y)) ∞ μ = essSup (fun x => ‖f (x, y)‖ₑ) μ := fun y =>
-    eLpNorm_exponent_top
+    eLpNorm_exponent_top (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
   have hR' : ∫⁻ y, eLpNorm (fun x => f (x, y)) ∞ μ ∂ν = ∫⁻ y, essSup (fun x => ‖f (x, y)‖ₑ) μ ∂ν :=
     lintegral_congr fun y => hR y
   rw [hL, hR']
@@ -397,6 +398,7 @@ theorem ae_lintegral_enorm_lt_top {f : α × β → E} (hf : StronglyMeasurable 
     have hR' : ∫⁻ y, eLpNorm (fun x => f (x, y)) ∞ μ ∂ν =
         ∫⁻ y, essSup (fun x => ‖f (x, y)‖ₑ) μ ∂ν :=
       lintegral_congr fun y => eLpNorm_exponent_top
+        (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
     rw [hR'] at hfin
     filter_upwards [ENNReal.ae_le_essSup (fun x => ∫⁻ y, ‖f (x, y)‖ₑ ∂ν)] with x hx
     exact lt_of_le_of_lt hx (lt_of_le_of_lt h3 hfin)
@@ -409,6 +411,7 @@ theorem ae_lintegral_enorm_lt_top {f : α × β → E} (hf : StronglyMeasurable 
     have hR' : ∫⁻ y, eLpNorm (fun x => f (x, y)) p μ ∂ν =
         ∫⁻ y, (∫⁻ x, ‖f (x, y)‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) ∂ν :=
       lintegral_congr fun y => eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top
+        (hf.comp_measurable (by fun_prop)).aestronglyMeasurable
     rw [hR'] at hfin
     have h1 : (∫⁻ x, (∫⁻ y, ‖f (x, y)‖ₑ ∂ν) ^ p.toReal ∂μ) < ∞ := by
       have := lt_of_le_of_lt hmain hfin

@@ -113,7 +113,7 @@ theorem eLpNorm_Tfun_le {a K g : G → ℝ} {M : ℝ}
     eLpNorm (Tfun a K g) 2 volume ≤ ENNReal.ofReal M * (eLpNorm K 1 volume * eLpNorm g 2 volume) := by
   have h1 : eLpNorm (Tfun a K g) 2 volume ≤
       ENNReal.ofReal M * eLpNorm (conv K g) 2 volume := by
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (g := conv K g)
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) hm (g := conv K g)
       (Filter.Eventually.of_forall fun x => ?_)
     rw [Tfun, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
@@ -204,7 +204,7 @@ theorem coeFn_Top_sub (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (hK : Integ
     (g : Lp ℝ 2 (volume : Measure G)) :
     ((Top ha haM hK - Top ha' haM' hK') g : G → ℝ) =ᵐ[volume]
       fun x => (a x - a' x) * conv K g x + a' x * conv (K - K') g x := by
-  rw [ContinuousLinearMap.sub_apply]
+  rw [_root_.sub_apply]
   filter_upwards [Lp.coeFn_sub (Top ha haM hK g) (Top ha' haM' hK' g), coeFn_Top ha haM hK g,
     coeFn_Top ha' haM' hK' g, conv_sub_left hK hK' (Lp.memLp g)] with x h1 h2 h3 h4
   rw [h1, Pi.sub_apply, h2, h3, h4, Pi.sub_apply]
@@ -274,7 +274,7 @@ theorem eLpNorm_mul_le (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} :
     eLpNorm (fun x => a x * g x) 2 volume ≤
       ENNReal.ofReal M * eLpNorm g 2 volume := by
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
-    (g := g) (Filter.Eventually.of_forall fun x => ?_)
+    (g := g) (Filter.Eventually.of_forall fun x => ?_) _
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
 
@@ -733,7 +733,7 @@ theorem isCompactOperator_Top (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (hK
     have hcpt := isCompactOperator_Top_of_continuous (hχc m) (hχs m) (hχ1 m) (hKmcont m) (hKmc m)
     have heq := Top_mul_eq_comp ha haM (hχc m).measurable (hχ1 m) (hKmi m) (haχ m) (haχM m)
     show IsCompactOperator (Top (haχ m) (haχM m) (hKmi m))
-    rw [heq, ContinuousLinearMap.coe_comp']
+    rw [heq, ContinuousLinearMap.coe_comp]
     exact hcpt.clm_comp _
   -- operator-norm convergence `F m → T`
   have hlim : Tendsto F atTop (𝓝 (Top ha haM hK)) := by

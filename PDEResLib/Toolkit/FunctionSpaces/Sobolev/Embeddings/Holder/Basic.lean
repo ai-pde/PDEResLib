@@ -344,7 +344,7 @@ theorem MemWkp.eLpNorm_top_le (hf : MemWkp μ ⊤ p 1 f) (hp1 : 1 ≤ p) (hpt : 
       ENNReal.ofReal (1 - finrank ℝ E / p.toReal)⁻¹ *
         eLpNorm (weakIteratedFDeriv μ ⊤ 1 f) p μ) := by
   obtain ⟨g, hgf, -, hsup⟩ := hf.exists_holderWith_ae_eq hp1 hpt hnp
-  rw [← eLpNorm_congr_ae hgf, eLpNorm_exponent_top]
+  rw [← eLpNorm_congr_ae hgf, eLpNorm_exponent_top (by fun_prop)]
   exact eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall hsup)
 
 /-! ### `W₀^{1,p}(Ω; F)` -/

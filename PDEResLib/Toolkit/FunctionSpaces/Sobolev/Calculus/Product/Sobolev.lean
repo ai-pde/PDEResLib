@@ -114,7 +114,7 @@ theorem memLp_smulRight {α : Type*} {m : MeasurableSpace α} {ν : Measure α} 
     [p.HolderTriple q r] {c : α → E →L[ℝ] ℝ} {f : α → F} (hc : MemLp c p ν)
     (hf : MemLp f q ν) : MemLp (fun x => (c x).smulRight (f x)) r ν := by
   refine (hc.norm.smul hf.norm).of_le
-    ((ContinuousLinearMap.smulRightL ℝ E F).aestronglyMeasurable_comp₂ hc.aestronglyMeasurable hf.aestronglyMeasurable)
+    ((StrongDual.smulRightL ℝ E F).aestronglyMeasurable_comp₂ hc.aestronglyMeasurable hf.aestronglyMeasurable)
     (Eventually.of_forall fun x => ?_)
   simp [ContinuousLinearMap.norm_smulRight_apply, norm_mul]
 

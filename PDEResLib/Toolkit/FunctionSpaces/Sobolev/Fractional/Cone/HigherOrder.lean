@@ -189,7 +189,7 @@ theorem MemWsp.memLp_weakIteratedFDeriv_of_hasConeCondition (hΩ : HasConeCondit
       h.1.weakIteratedFDeriv_memWkp (by omega)
     have hDg : MemLp (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f)) a (μ.restrict Ω) :=
       (hDa.congr_norm ((continuousMultilinearCurryLeftEquiv ℝ (fun _ : Fin (j + 1) => E)
-        F).continuous.comp_aestronglyMeasurable hDa.1) (Filter.Eventually.of_forall fun x =>
+        F).continuous.comp_aestronglyMeasurable hDa.aestronglyMeasurable) (Filter.Eventually.of_forall fun x =>
         (LinearIsometryEquiv.norm_map _ _).symm)).ae_eq
         (h.1.hasWeakFDeriv_weakIteratedFDeriv (by omega)).weakFDeriv_ae_eq.symm
     refine hΩ.memLp_of_memLp_weakFDeriv hb hn hp1 hp hg hpa hDg hq1 ?_

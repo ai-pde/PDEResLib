@@ -409,8 +409,8 @@ theorem eLpNorm_maximalFunction_le {f : E → ℝ≥0∞} (hf : AEMeasurable f �
     rw [← ENNReal.toReal_one]; exact ENNReal.toReal_strict_mono hpt hp
   have hP0 : 0 < p.toReal := by linarith
   have hp0 : p ≠ 0 := (zero_lt_one.trans hp).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop)]
   simp only [enorm_eq_self]
   calc (∫⁻ x, maximalFunction μ f x ^ p.toReal ∂μ) ^ (1 / p.toReal)
       ≤ (2 ^ p.toReal * 3 ^ finrank ℝ E * ENNReal.ofReal (p.toReal / (p.toReal - 1)) *
@@ -425,7 +425,7 @@ omit [BorelSpace E] in
 /-- **The maximal function on `L^∞`**: `‖M f‖_{L^∞} ≤ ‖f‖_{L^∞}` for every `f : E → ℝ≥0∞`. -/
 theorem eLpNorm_maximalFunction_top_le (f : E → ℝ≥0∞) :
     eLpNorm (maximalFunction μ f) ⊤ μ ≤ eLpNorm f ⊤ μ := by
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top]
+  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
   rw [enorm_eq_self]
   refine maximalFunction_le_of_forall fun r _ => ?_

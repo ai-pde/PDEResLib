@@ -411,7 +411,7 @@ theorem WkpSpace.eLpNorm_sub_comp_add_le (hp : p ≠ ∞) (hk : 1 ≤ k) (u : Wk
   refine le_trans ?_ (WkpSpace.homogeneousWkpENorm_le_enorm u hk)
   rw [eLpNorm_weakFDeriv,
     homogeneousWkpENorm_of_exists ⟨_, u.memWkp.hasWeakFTaylorSeriesUpTo.of_le hk⟩]
-  exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+  exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
 
 end Bundled
 

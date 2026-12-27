@@ -221,7 +221,7 @@ theorem MemWkp.normed_convolution_shrinkOpens (h : MemWkp μ Ω p n f) (hp : 1 �
   have hm : MemLp (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator D) p μ :=
     ⟨(φ.hasCompactSupport_normed.continuous_convolution_left _ φ.continuous_normed
       (hD.locallyIntegrable hp)).aestronglyMeasurable,
-      (eLpNorm_normed_convolution_le φ hp hD.1).trans_lt hD.2⟩
+      (eLpNorm_normed_convolution_le φ hp hD.aestronglyMeasurable).trans_lt hD.eLpNorm_lt_top⟩
   refine MemLp.ae_eq (ε := E [×j]→L[ℝ] F) ?_ (hm.restrict _)
   refine (ae_restrict_of_forall_mem
     (shrinkOpens Ω φ.rOut).isOpen.measurableSet fun x hx => ?_)

@@ -332,29 +332,27 @@ private theorem eLpNorm_restrict_iteratedFDeriv_sub_le_sum (hf : MemWkp μ Ω p 
     gcongr
     refine (eLpNorm_sum_le (f := fun l y =>
       ‖iteratedFDeriv ℝ l (u i) y - weakIteratedFDeriv μ Ω l f y‖ +
-        ‖iteratedFDeriv ℝ l (w n) y - weakIteratedFDeriv μ Ω l f y‖) (fun l hl =>
-      (hmT i hi l (Nat.lt_succ_iff.1 (Finset.mem_range.1 hl))).1.add
-        (hmT i hi l (Nat.lt_succ_iff.1 (Finset.mem_range.1 hl))).2) hp |>.trans_eq'
+        ‖iteratedFDeriv ℝ l (w n) y - weakIteratedFDeriv μ Ω l f y‖) hp |>.trans_eq'
       (by congr 1; funext y; simp)).trans (Finset.sum_le_sum fun l hl => ?_)
     have hl' := Nat.lt_succ_iff.1 (Finset.mem_range.1 hl)
-    refine (eLpNorm_add_le (hmT i hi l hl').1 (hmT i hi l hl').2 hp).trans (add_le_add ?_ ?_)
-    · exact (eLpNorm_norm _).le
-    · rw [eLpNorm_norm]
+    refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
+    · exact (eLpNorm_norm _ (by fun_prop)).le
+    · rw [eLpNorm_norm _ (by fun_prop)]
       exact eLpNorm_mono_measure _ (Measure.restrict_mono (hTW i hi) le_rfl)
   calc eLpNorm (fun x => iteratedFDeriv ℝ j g x - weakIteratedFDeriv μ Ω j f x) p (μ.restrict K)
       ≤ eLpNorm (fun x => ‖iteratedFDeriv ℝ j (w n) x - weakIteratedFDeriv μ Ω j f x‖ +
           ∑ i ∈ I, (T i).indicator (Φ i) x) p (μ.restrict K) :=
-        eLpNorm_mono_ae_real (ae_restrict_of_forall_mem hK.measurableSet hpt)
+        eLpNorm_mono_ae_real (by fun_prop) (ae_restrict_of_forall_mem hK.measurableSet hpt)
     _ ≤ eLpNorm (fun x => ‖iteratedFDeriv ℝ j (w n) x - weakIteratedFDeriv μ Ω j f x‖) p
           (μ.restrict K) + eLpNorm (fun x => ∑ i ∈ I, (T i).indicator (Φ i) x) p
           (μ.restrict K) :=
-        eLpNorm_add_le hm0 (Finset.aestronglyMeasurable_fun_sum _ hindm) hp
+        eLpNorm_add_le hp
     _ ≤ R n := by
         refine add_le_add ?_ ?_
-        · rw [eLpNorm_norm]
+        · rw [eLpNorm_norm _ (by fun_prop)]
           exact eLpNorm_mono_measure _ (Measure.restrict_mono subset_union_left le_rfl)
         · refine (le_of_eq_of_le (by congr 1; funext y; simp)
-            (eLpNorm_sum_le (f := fun i => (T i).indicator (Φ i)) hindm hp)).trans ?_
+            (eLpNorm_sum_le (f := fun i => (T i).indicator (Φ i)) hp)).trans ?_
           exact Finset.sum_le_sum hΦ
 
 /-! ### The Meyers–Serrin theorem -/

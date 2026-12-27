@@ -76,7 +76,7 @@ theorem HasSchwartzFDerivAt.hasFDerivAt_clm_apply {Φ : P → 𝓢(E, F)} {Φ' :
   rw [hasFDerivAt_iff_isLittleO_nhds_zero]
   have hsum : (fun h : P => ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 (Φ (x₀ + h) - Φ x₀ - Φ' h))
       =o[𝓝 0] fun h => ‖h‖ :=
-    IsLittleO.sum fun i _ => hΦ i.1 i.2
+    IsLittleO.sum fun (i : ℕ × ℕ) _ => hΦ i.1 i.2
   have hbound : (fun h : P => T (Φ (x₀ + h)) - T (Φ x₀) - (T.comp Φ') h)
       =O[𝓝 0] fun h => ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 (Φ (x₀ + h) - Φ x₀ - Φ' h) := by
     refine IsBigO.of_bound C (Eventually.of_forall fun h => ?_)
@@ -113,7 +113,7 @@ theorem HasSchwartzFDerivAt.comp_clm {Φ : P → 𝓢(E, F)} {Φ' : P →L[ℝ] 
   obtain ⟨s, C, -, hC⟩ := Seminorm.bound_of_continuous (schwartz_withSeminorms ℝ E F) q hqc
   have hsum : (fun h : P => ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 (Φ (x₀ + h) - Φ x₀ - Φ' h))
       =o[𝓝 0] fun h => ‖h‖ :=
-    IsLittleO.sum fun i _ => hΦ i.1 i.2
+    IsLittleO.sum fun (i : ℕ × ℕ) _ => hΦ i.1 i.2
   have hbound : (fun h : P => SchwartzMap.seminorm ℝ k n (A (Φ (x₀ + h)) - A (Φ x₀) - (A.comp Φ') h))
       =O[𝓝 0] fun h => ∑ i ∈ s, SchwartzMap.seminorm ℝ i.1 i.2 (Φ (x₀ + h) - Φ x₀ - Φ' h) := by
     refine IsBigO.of_bound C (Eventually.of_forall fun h => ?_)

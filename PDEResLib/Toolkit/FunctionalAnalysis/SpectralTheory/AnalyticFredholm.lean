@@ -211,8 +211,8 @@ theorem analyticAt_bop {Mi : ℂ → X →L[ℂ] X} {adj : ℂ → Matrix (Fin k
   simp only [bop]
   refine Finset.analyticAt_fun_sum _ fun i _ => Finset.analyticAt_fun_sum _ fun j _ => ?_
   refine (hadj i j).smul ?_
-  have h1 : AnalyticAt ℂ (fun w => ContinuousLinearMap.smulRightL ℂ X X (c j) (Mi w (e i))) z :=
-    ((ContinuousLinearMap.smulRightL ℂ X X (c j)).analyticAt _).comp (analyticAt_apply_vec h _)
+  have h1 : AnalyticAt ℂ (fun w => StrongDual.smulRightL ℂ X X (c j) (Mi w (e i))) z :=
+    ((StrongDual.smulRightL ℂ X X (c j)).analyticAt _).comp (analyticAt_apply_vec h _)
   have h2 := h1.mul h
   refine h2.congr (Eventually.of_forall fun w => ?_)
   ext x

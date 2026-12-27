@@ -58,7 +58,7 @@ theorem convolution_assoc_of_memLp {k₁ k₂ f : G → ℂ} {p r : ℝ≥0∞} 
   have hr : 1 ≤ r := ENNReal.inv_le_one.mp (hpr ▸ le_add_self)
   refine convolution_assoc (ContinuousLinearMap.mul ℝ ℂ) (ContinuousLinearMap.mul ℝ ℂ)
     (ContinuousLinearMap.mul ℝ ℂ) (ContinuousLinearMap.mul ℝ ℂ)
-    (fun x y z => mul_assoc x y z) hk₁.1 hk₂.1 hf.1 ?_ ?_
+    (fun x y z => mul_assoc x y z) hk₁.1 hk₂.aestronglyMeasurable hf.aestronglyMeasurable ?_ ?_
     (convolutionExistsAt_norm_convolution_norm μ hpr hk₁ hk₂ hf x₀)
   · exact ae_convolutionExistsAt_bilin μ (ContinuousLinearMap.mul ℝ ℂ) (p := r) (r := 1) (q := r)
       hr le_rfl (by rw [inv_one, add_comm]) (memLp_one_iff_integrable.mpr hk₁) hk₂

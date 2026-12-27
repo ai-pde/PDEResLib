@@ -272,7 +272,7 @@ theorem MemWkp.enorm_coneAverage_half_sub_le {U : Opens E} {g : E → F} {p : �
       have := (convex_finiteCone x c (2 * ρ) r).add_smul_sub_mem h₁ h₂ ht
       rwa [add_sub_cancel_left] at this
     have htrans := hgV.eLpNorm_sub_comp_add_le le_rfl ENNReal.one_ne_top hseg
-    rw [eLpNorm_one_eq_lintegral_enorm, eLpNorm_one_eq_lintegral_enorm] at htrans
+    rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)] at htrans
     refine htrans.trans ?_
     rw [lintegral_congr_ae (hDV.mono fun z hz => by rw [hz])]
     gcongr
@@ -358,9 +358,7 @@ theorem MemWkp.ae_enorm_sub_coneAverage_le_rieszPotential {U : Opens E} {A : Set
     exact MemWkp.eLpNorm_sub_coneAverage_le μ F hgW hp1 hp hr (hρ j)
       (by linarith [h2ρ j, hρ j]) hA hAU hcone
   have htim := tendstoInMeasure_of_tendsto_eLpNorm (p := p)
-    (zero_lt_one.trans_le hp1).ne'
-    (fun j => (stronglyMeasurable_coneAverage hg c r (ρ j)).aestronglyMeasurable)
-    hg.aestronglyMeasurable hconv
+    (zero_lt_one.trans_le hp1).ne' hconv
   obtain ⟨ns, -, hae⟩ := htim.exists_seq_tendsto_ae
   -- the averages of `f` and `g` agree on `A`
   have havg : ∀ x ∈ A, coneAverage μ f c r (h / 2) x = coneAverage μ g c r (h / 2) x := by

@@ -198,7 +198,7 @@ theorem HasLipschitzBoundary.exists_extension_memWkp_one
     rw [hT, hT, hx]
   · exact hχ.continuous.aestronglyMeasurable.smul
       (A.toGraphAtlas.aestronglyMeasurable_extension μ hΩm hf)
-  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono fun x => by
+  · calc eLpNorm (T f) p μ ≤ eLpNorm (B f) p μ := eLpNorm_mono (by fun_prop) fun x => by
           rw [hT, norm_smul, Real.norm_eq_abs, abs_of_nonneg (hχI x).1]
           exact mul_le_of_le_one_left (norm_nonneg _) (hχI x).2
       _ ≤ _ := A.toGraphAtlas.eLpNorm_extension_le μ hΩm hp hf

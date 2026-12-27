@@ -77,7 +77,7 @@ theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hb : BddAbo
     eLpNorm (fun x => φ x * F x) p (vol (Fin d))
       ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) := by
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
-    (Eventually.of_forall fun x => ?_)
+    (Eventually.of_forall fun x => ?_) _
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (norm_le_supNorm hb x) (norm_nonneg _)
 

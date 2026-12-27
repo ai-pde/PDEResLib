@@ -293,7 +293,7 @@ theorem eLpNorm_fourierInv_mul_fourier_le {m : V → ℂ} (hm : m.HasTemperateGr
     smulLeftCLM_apply hm, ← eLpNorm_fourier_two_eq f]
   have hmono : eLpNorm (fun w => m w • (𝓕 f : 𝓢(V, ℂ)) w) 2 volume ≤
       eLpNorm (fun w => (C : ℂ) • (𝓕 f : 𝓢(V, ℂ)) w) 2 volume := by
-    refine eLpNorm_mono fun w => ?_
+    refine eLpNorm_mono (by fun_prop) fun w => ?_
     rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hC]
     exact mul_le_mul_of_nonneg_right (hb w) (norm_nonneg _)
   refine hmono.trans (le_of_eq ?_)

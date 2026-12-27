@@ -572,7 +572,7 @@ theorem HasCkBoundary.setIntegral_fderiv_eq [CompleteSpace F] (h : HasCkBoundary
   have hνm : Measurable (outwardNormal Ω) := h.measurable_outwardNormal le_rfl
   have hint : Integrable (fun x => (innerSL ℝ (outwardNormal Ω x)).smulRight (φ x))
       (boundaryMeasure Ω) := by
-    refine hφi.norm.mono' ((ContinuousLinearMap.smulRightL ℝ E F).aestronglyMeasurable_comp₂
+    refine hφi.norm.mono' ((StrongDual.smulRightL ℝ E F).aestronglyMeasurable_comp₂
       ((innerSL ℝ).continuous.comp_aestronglyMeasurable hνm.aestronglyMeasurable)
       hφi.aestronglyMeasurable) (Eventually.of_forall fun x => ?_)
     rw [ContinuousLinearMap.norm_smulRight_apply, innerSL_apply_norm]
