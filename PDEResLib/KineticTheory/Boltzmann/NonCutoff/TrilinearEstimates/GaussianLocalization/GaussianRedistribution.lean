@@ -9,7 +9,7 @@ of the Maxwellian to the input difference and splits the kinetic weight
 between the two squared factors.
 -/
 
-open MeasureTheory Metric PDEResLib
+open MeasureTheory Metric
 open scoped ENNReal
 
 noncomputable section

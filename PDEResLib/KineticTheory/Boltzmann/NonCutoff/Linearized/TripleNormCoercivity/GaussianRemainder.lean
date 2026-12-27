@@ -7,7 +7,7 @@ The Maxwellian convolution of a relative power, and the even Gaussian remainder 
 collision term.
 -/
 
-open MeasureTheory PDEResLib
+open MeasureTheory
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

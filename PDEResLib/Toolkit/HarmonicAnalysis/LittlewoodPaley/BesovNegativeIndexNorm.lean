@@ -116,12 +116,14 @@ theorem besovNorm_le_of_forall {σ : ℝ} {θ : 𝓢(V, ℂ)} {f : V → ℂ} {M
 
 /-- If `‖(θ(A·) ∗ f)(x)‖ ≤ K` for all `x`, the `A`-term of the Besov norm is at most
 `A^{d−σ} K`. -/
-theorem term_le_of_bound (σ : ℝ) (θ : 𝓢(V, ℂ)) (f : V → ℂ) {A : ℝ} (hA : 0 < A) {K : ℝ}
+theorem term_le_of_bound (σ : ℝ) (θ : 𝓢(V, ℂ)) {f : V → ℂ}
+    (hf : AEStronglyMeasurable f volume) {A : ℝ} (hA : 0 < A) {K : ℝ}
     (hK : ∀ x, ‖(((dilate A hA.ne' θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) x‖ ≤ K) :
     ENNReal.ofReal (A ^ ((Module.finrank ℝ V : ℝ) - σ)) *
       eLpNorm (((dilate A hA.ne' θ : 𝓢(V, ℂ)) : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) ∞ volume
         ≤ ENNReal.ofReal (A ^ ((Module.finrank ℝ V : ℝ) - σ) * K) := by
-  rw [ENNReal.ofReal_mul (by positivity), eLpNorm_exponent_top (by fun_prop)]
+  rw [ENNReal.ofReal_mul (by positivity), eLpNorm_exponent_top
+    ((dilate A hA.ne' θ : 𝓢(V, ℂ)).continuous.aestronglyMeasurable.convolution _ hf)]
   exact mul_le_mul' le_rfl (eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall hK))
 
 /-- If `θ(A·) ∗ f` vanishes identically, the `A`-term of the Besov norm is `0`. -/

@@ -170,7 +170,7 @@ C ‖G‖_{L²((1 + ‖ξ‖²)^s)}` for every function `G`. -/
 theorem eLpNorm_smul_le (h : IsMultiplier m s t C) (G : E → F) :
     eLpNorm (fun ξ => m ξ • G ξ) 2 (hsMeasure E t) ≤
       ENNReal.ofReal C * eLpNorm G 2 (hsMeasure E s) := by
-  rw [eLpNorm_two_hsMeasure, eLpNorm_two_hsMeasure]
+  rw [eLpNorm_two_hsMeasure _ (by fun_prop), eLpNorm_two_hsMeasure _ (by fun_prop)]
   calc (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) * ‖m ξ • G ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ)
       ≤ (∫⁻ ξ, ENNReal.ofReal C ^ 2 *
           (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2)) ^ (1 / 2 : ℝ) := by

@@ -126,7 +126,7 @@ theorem eLpNorm_antidiv_nsmul_apply_le (hg : IsPeriodic g) (hgc : Continuous g) 
   have hd : Continuous (fun x => antidiv g ((n : ℝ) • x) j) :=
     hc.comp (continuous_const_smul (n : ℝ))
   rw [antidiv_nsmul_apply hg hgc hn j, eLpNorm_const_smul,
-    eLpNorm_nsmul ((hg.antidiv hgc).apply j) hn hp', enorm_inv (by exact_mod_cast hn),
+    eLpNorm_nsmul ((hg.antidiv hgc).apply j) hc.aestronglyMeasurable hn hp', enorm_inv (by exact_mod_cast hn),
     Real.enorm_natCast]
   gcongr
   exact eLpNorm_antidiv_apply_le hg hgc hp hp' j
@@ -154,7 +154,7 @@ theorem eLpNorm_pd_antidiv_nsmul_apply_le (hg : IsPeriodic g) (hgc : ContDiff �
   have hd : Continuous (fun x => pd i (fun y => antidiv g y j) ((n : ℝ) • x)) :=
     hc.comp (continuous_const_smul (n : ℝ))
   rw [pd_antidiv_nsmul_apply hg hgc hn i j,
-    eLpNorm_nsmul (((hg.antidiv hgc.continuous).apply j).pd i) hn hp']
+    eLpNorm_nsmul (((hg.antidiv hgc.continuous).apply j).pd i) hc.aestronglyMeasurable hn hp']
   exact eLpNorm_pd_antidiv_apply_le hg hgc hp hp' i j
 
 end dilated

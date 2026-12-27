@@ -121,8 +121,9 @@ theorem integral_sphere_symbol_pos_of_even {I : Fin n → ℕ} (hI : ∑ i, I i 
   rw [integral_pos_iff_support_of_nonneg (fun θ => symbol_nonneg_of_even heven _)
     (integrable_symbol_sphere I)]
   obtain ⟨θ₀, hθ₀⟩ := exists_symbol_pos hI heven
-  refine lt_of_lt_of_le ((isOpen_lt continuous_const (continuous_symbol_sphere I)).measure_pos
-    _ ⟨θ₀, hθ₀⟩) (measure_mono ?_)
+  have hU : IsOpen {θ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 | 0 < symbol I θ} :=
+    isOpen_lt continuous_const (continuous_symbol_sphere I)
+  refine lt_of_lt_of_le (hU.measure_pos _ ⟨θ₀, hθ₀⟩) (measure_mono ?_)
   intro θ hθ
   exact (hθ : 0 < symbol I θ).ne'
 

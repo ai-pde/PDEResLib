@@ -289,11 +289,13 @@ theorem HasWeakLineDeriv.integral_lineDerivOp_smul_eq_neg [μ.HasTemperateGrowth
     (φ : 𝓢(E, 𝕜)) : ∫ x, (∂_{v} φ) x • f x ∂μ = -∫ x, φ x • g x ∂μ := by
   have e : (fun x => fderiv ℝ φ x v) = ⇑(∂_{v} φ : 𝓢(E, 𝕜)) :=
     funext fun x => (SchwartzMap.lineDerivOp_apply_eq_fderiv v φ x).symm
+  have hq : p.conjExponent ≠ 0 :=
+    (zero_lt_one.trans_le (ENNReal.HolderConjugate.one_le p.conjExponent p)).ne'
   have hD : MemLp (fun x => fderiv ℝ φ x v) p.conjExponent μ := by
-    rw [e]; exact SchwartzMap.memLp (∂_{v} φ) p.conjExponent μ
+    rw [e]; exact SchwartzMap.memLp (∂_{v} φ) p.conjExponent hq μ
   simp_rw [SchwartzMap.lineDerivOp_apply_eq_fderiv]
   exact h.integral_fderiv_smul_eq_neg_of_memLp (q := p.conjExponent) hf hg (φ.smooth ⊤)
-    (φ.memLp _ μ) hD
+    (φ.memLp _ hq μ) hD
 
 end Integrable
 

@@ -276,7 +276,7 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le_of_subset (hf : MemWkp μ Ω p 1 f)
     · -- the dilated difference
       have hm : AEStronglyMeasurable (fun x => ψ j (c + a • (x - c)) - f (c + a • (x - c)))
           (μ.restrict A) := (hψTc.aestronglyMeasurable hAm).sub hfT
-      refine (eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hAm hAm hTA (ψ j - f)).trans ?_
+      refine (eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hAm hAm hTA (g := ψ j - f) (by fun_prop)).trans ?_
       gcongr
   have hlim : Tendsto (fun j => eLpNorm (ψ j - f) p (μ.restrict K) +
       C * (eLpNorm (fun x => iteratedFDeriv ℝ 1 (ψ j) x - weakIteratedFDeriv μ Ω 1 f x) p

@@ -70,7 +70,7 @@ theorem exists_forall_eLpNorm_sub_le (t₀ : ℝ) {ε : ℝ} (hε : 0 < ε) (p :
   have hper : IsPeriodic fun x => F t x - F t₀ x := (hF.periodic t).sub (hF.periodic t₀)
   have hm : AEStronglyMeasurable (fun x => F t x - F t₀ x) (vol ι) :=
     ((hF.continuous_slice t).sub (hF.continuous_slice t₀)).aestronglyMeasurable
-  refine eLpNorm_le_of_forall_mem_cube_le hper fun x hx => ?_
+  refine eLpNorm_le_of_forall_mem_cube_le hper hm fun x hx => ?_
   have hx' : x ∈ Icc (0 : ι → ℝ) 1 := cube_subset_Icc hx
   have htm : t ∈ Icc (t₀ - 1) (t₀ + 1) := by
     rw [abs_lt] at ht1; constructor <;> linarith [ht1.1, ht1.2]

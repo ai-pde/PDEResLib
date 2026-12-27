@@ -61,16 +61,17 @@ theorem IsPeriodic.norm_le_supNorm (hf : IsPeriodic f) (hc : Continuous f) (x : 
 
 omit [NormedSpace ℝ E] in
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ sup |f|` for a bounded function. -/
-theorem eLpNorm_le_supNorm (hb : BddAbove (range fun x => ‖f x‖)) (p : ENNReal) :
+theorem eLpNorm_le_supNorm (hfm : AEStronglyMeasurable f (vol ι))
+    (hb : BddAbove (range fun x => ‖f x‖)) (p : ENNReal) :
     eLpNorm f p (vol ι) ≤ ENNReal.ofReal (supNorm f) :=
-  eLpNorm_le_of_forall_le (Torus.norm_le_supNorm hb)
+  eLpNorm_le_of_forall_le hfm (Torus.norm_le_supNorm hb)
 
 omit [NormedSpace ℝ E] in
 /-- If `f` is periodic and `f` is continuous, then the $L^{p}$ seminorm of `f` for `vol ι` is
 bounded above by the nonnegative extended-real value of `supNorm f`. -/
 theorem IsPeriodic.eLpNorm_le_supNorm (hf : IsPeriodic f) (hc : Continuous f) (p : ENNReal) :
     eLpNorm f p (vol ι) ≤ ENNReal.ofReal (supNorm f) := by
-  exact Torus.eLpNorm_le_supNorm (hf.bddAbove_norm hc) p
+  exact Torus.eLpNorm_le_supNorm hc.aestronglyMeasurable (hf.bddAbove_norm hc) p
 
 omit [Fintype ι] in
 /-- The supremum norm of `c • f` equals `|c| * supNorm f`. -/
@@ -136,7 +137,7 @@ theorem IsPeriodic.norm_le_cNorm (hf : IsPeriodic f) (hc : Continuous f) (k : �
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ ‖f‖_{C^k}` for periodic continuous `f`. -/
 theorem IsPeriodic.eLpNorm_le_cNorm (hf : IsPeriodic f) (hc : Continuous f) (k : ℕ)
     (p : ENNReal) : eLpNorm f p (vol ι) ≤ ENNReal.ofReal (cNorm k f) := by
-  exact eLpNorm_le_of_forall_le (hf.norm_le_cNorm hc k)
+  exact eLpNorm_le_of_forall_le hc.aestronglyMeasurable (hf.norm_le_cNorm hc k)
 
 end cNorm
 

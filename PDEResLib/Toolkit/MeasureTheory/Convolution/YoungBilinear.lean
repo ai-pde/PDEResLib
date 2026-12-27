@@ -133,10 +133,11 @@ theorem eLpNorm_convolution_le_bilin_top {k : G → E} {f : G → F} (hk : AEStr
 
 /-- **`r = ∞`, `p = 1`**: `‖k ⋆[L] f‖_{L^∞} ≤ ‖L‖ ‖k‖_{L^∞} ‖f‖_{L¹}`. -/
 theorem eLpNorm_convolution_le_bilin_top_left {k : G → E} {f : G → F}
-    (hf : AEStronglyMeasurable f μ) :
+    (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[L, μ] f) ∞ μ ≤ ‖L‖ₑ * (eLpNorm k ∞ μ * eLpNorm f 1 μ) := by
   have hF : AEMeasurable (fun t => ‖f t‖ₑ) μ := hf.enorm
-  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
+  rw [eLpNorm_exponent_top (hk.convolution _ hf), eLpNorm_exponent_top hk,
+    eLpNorm_one_eq_lintegral_enorm hf]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
   refine (enorm_convolution_le_bilin μ L k f x).trans ?_
   gcongr
@@ -151,10 +152,11 @@ theorem eLpNorm_convolution_le_bilin_top_left {k : G → E} {f : G → F}
 
 /-- **`p = ∞`, `r = 1`**: `‖k ⋆[L] f‖_{L^∞} ≤ ‖L‖ ‖k‖_{L¹} ‖f‖_{L^∞}`. -/
 theorem eLpNorm_convolution_le_bilin_top_right {k : G → E} {f : G → F}
-    (hk : AEStronglyMeasurable k μ) :
+    (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) :
     eLpNorm (k ⋆[L, μ] f) ∞ μ ≤ ‖L‖ₑ * (eLpNorm k 1 μ * eLpNorm f ∞ μ) := by
   have hK : AEMeasurable (fun t => ‖k t‖ₑ) μ := hk.enorm
-  rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top (by fun_prop), eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
+  rw [eLpNorm_exponent_top (hk.convolution _ hf), eLpNorm_exponent_top hf,
+    eLpNorm_one_eq_lintegral_enorm hk]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun x => ?_)
   refine (enorm_convolution_le_bilin μ L k f x).trans ?_
   gcongr
@@ -193,7 +195,7 @@ theorem eLpNorm_convolution_le_bilin {k : G → E} {f : G → F} (hk : AEStrongl
       rw [hq, ENNReal.inv_top, add_zero] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hq; subst hr1
-    exact eLpNorm_convolution_le_bilin_top_right μ L hk
+    exact eLpNorm_convolution_le_bilin_top_right μ L hk hf
   by_cases hrt : r = ∞
   · subst hrt
     rw [ENNReal.inv_top, add_zero] at hpqr
@@ -202,7 +204,7 @@ theorem eLpNorm_convolution_le_bilin {k : G → E} {f : G → F} (hk : AEStrongl
       rw [hq, ENNReal.inv_top, add_zero] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hq; subst hp1
-    exact eLpNorm_convolution_le_bilin_top_left μ L hf
+    exact eLpNorm_convolution_le_bilin_top_left μ L hk hf
   have hpR : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp
   have hrR : 1 ≤ r.toReal := by

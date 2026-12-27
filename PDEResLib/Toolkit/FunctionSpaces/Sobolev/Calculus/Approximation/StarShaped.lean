@@ -233,7 +233,7 @@ theorem tendsto_eLpNorm_comp_homothety_sub {Ω : Set E} (hΩ : IsOpen Ω)
     simp only [Pi.add_apply, Pi.sub_apply, G', indicator_of_mem hx, indicator_of_mem (hTΩ x hx)]
     abel
   have h1 : eLpNorm (fun x => (G' - ψ) (c + a • (x - c))) p (μ.restrict Ω) ≤ M * η := by
-    refine (eLpNorm_comp_homothety_le c ha0.ne' hp0 hp' hΩm hΩm hTΩ (G' - ψ)).trans ?_
+    refine (eLpNorm_comp_homothety_le c ha0.ne' hp0 hp' hΩm hΩm hTΩ (g := G' - ψ) (by fun_prop)).trans ?_
     refine mul_le_mul' hM (((eLpNorm_mono_measure _ Measure.restrict_le_self).trans ?_))
     rw [eLpNorm_sub_comm]
     exact hn

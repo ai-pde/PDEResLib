@@ -18,7 +18,7 @@ import PDEResLib.EllipticRegularity.Covering.Euclidean
   `|{u > t} ∩ Q|`; summing over the cubes and the layer-cake formula give the bound.
 -/
 
-open MeasureTheory Metric PDEResLib
+open MeasureTheory Metric
 
 noncomputable section
 

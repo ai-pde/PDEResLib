@@ -548,43 +548,6 @@ theorem measure_preimage_homothety (c : E) {a : ℝ} (ha : a ≠ 0) {S : Set E}
   rw [← this, ← lintegral_indicator_one (hT hS)]
   rfl
 
-/-- **`Lᵖ` norms under a homothety**: if the homothety `T x = c + a • (x - c)`, `a ≠ 0`, maps the
-measurable set `A` into the measurable set `B`, then
-`‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖g‖_{Lᵖ(B)}` for `0 < p < ∞`. -/
-theorem eLpNorm_comp_homothety_le {F : Type*} [NormedAddCommGroup F] (c : E) {a : ℝ}
-    (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
-    (hB : MeasurableSet B) (hAB : ∀ x ∈ A, c + a • (x - c) ∈ B) (g : E → F) :
-    eLpNorm (fun x => g (c + a • (x - c))) p (μ.restrict A) ≤
-      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop),
-    ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
-  refine ENNReal.rpow_le_rpow ?_ (by positivity)
-  rw [← lintegral_indicator hA, ← lintegral_indicator hB,
-    ← lintegral_comp_homothety (μ := μ) c ha]
-  refine lintegral_mono fun x => ?_
-  by_cases hx : x ∈ A
-  · simp [indicator_of_mem hx, indicator_of_mem (hAB x hx)]
-  · simp [indicator_of_notMem hx]
-
-/-- **`Lᵖ` norms under an affine map**: if `T x = b + a • x`, `a ≠ 0`, maps the measurable set `A`
-into the measurable set `B`, then `‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖g‖_{Lᵖ(B)}` for `0 < p < ∞`. -/
-theorem eLpNorm_comp_add_smul_le {F : Type*} [NormedAddCommGroup F] (b : E) {a : ℝ}
-    (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
-    (hB : MeasurableSet B) (hAB : ∀ x ∈ A, b + a • x ∈ B) (g : E → F) :
-    eLpNorm (fun x => g (b + a • x)) p (μ.restrict A) ≤
-      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
-  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop),
-    ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
-  refine ENNReal.rpow_le_rpow ?_ (by positivity)
-  rw [← lintegral_indicator hA, ← lintegral_indicator hB,
-    ← lintegral_comp_add_smul (μ := μ) b ha]
-  refine lintegral_mono fun x => ?_
-  by_cases hx : x ∈ A
-  · simp [indicator_of_mem hx, indicator_of_mem (hAB x hx)]
-  · simp [indicator_of_notMem hx]
-
 /-- Composition with a homothety mapping `A` into `B` preserves a.e. strong measurability from
 `μ.restrict B` to `μ.restrict A`. -/
 theorem AEStronglyMeasurable.comp_homothety {F : Type*} [TopologicalSpace F] {g : E → F}
@@ -614,6 +577,47 @@ theorem AEStronglyMeasurable.comp_add_smul {F : Type*} [TopologicalSpace F] {g :
       (Measure.quasiMeasurePreserving_smul μ ha)
   exact hg.comp_quasiMeasurePreserving (h.restrict hAB)
 
+/-- **`Lᵖ` norms under a homothety**: if the homothety `T x = c + a • (x - c)`, `a ≠ 0`, maps the
+measurable set `A` into the measurable set `B`, then
+`‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖g‖_{Lᵖ(B)}` for `0 < p < ∞`. -/
+theorem eLpNorm_comp_homothety_le {F : Type*} [NormedAddCommGroup F] (c : E) {a : ℝ}
+    (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
+    (hB : MeasurableSet B) (hAB : ∀ x ∈ A, c + a • (x - c) ∈ B) {g : E → F}
+    (hg : AEStronglyMeasurable g (μ.restrict B)) :
+    eLpNorm (fun x => g (c + a • (x - c))) p (μ.restrict A) ≤
+      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (AEStronglyMeasurable.comp_homothety hB hg c ha hAB),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hg,
+    ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
+  refine ENNReal.rpow_le_rpow ?_ (by positivity)
+  rw [← lintegral_indicator hA, ← lintegral_indicator hB,
+    ← lintegral_comp_homothety (μ := μ) c ha]
+  refine lintegral_mono fun x => ?_
+  by_cases hx : x ∈ A
+  · simp [indicator_of_mem hx, indicator_of_mem (hAB x hx)]
+  · simp [indicator_of_notMem hx]
+
+/-- **`Lᵖ` norms under an affine map**: if `T x = b + a • x`, `a ≠ 0`, maps the measurable set `A`
+into the measurable set `B`, then `‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖g‖_{Lᵖ(B)}` for `0 < p < ∞`. -/
+theorem eLpNorm_comp_add_smul_le {F : Type*} [NormedAddCommGroup F] (b : E) {a : ℝ}
+    (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
+    (hB : MeasurableSet B) (hAB : ∀ x ∈ A, b + a • x ∈ B) {g : E → F}
+    (hg : AEStronglyMeasurable g (μ.restrict B)) :
+    eLpNorm (fun x => g (b + a • x)) p (μ.restrict A) ≤
+      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (AEStronglyMeasurable.comp_add_smul hg b ha hAB),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hg,
+    ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
+  refine ENNReal.rpow_le_rpow ?_ (by positivity)
+  rw [← lintegral_indicator hA, ← lintegral_indicator hB,
+    ← lintegral_comp_add_smul (μ := μ) b ha]
+  refine lintegral_mono fun x => ?_
+  by_cases hx : x ∈ A
+  · simp [indicator_of_mem hx, indicator_of_mem (hAB x hx)]
+  · simp [indicator_of_notMem hx]
+
 end Homothety
 
 /-! ### Linear isometries -/
@@ -627,7 +631,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDim
 measure. -/
 theorem map_linearIsometryEquiv_eq_self : ν.map L = ν := by
   conv_lhs => rw [Measure.isAddLeftInvariant_eq_smul ν volume]
-  rw [Measure.map_smul, L.measurePreserving.map_eq, ← Measure.isAddLeftInvariant_eq_smul]
+  rw [Measure.map_smul _ L.continuous.aemeasurable, L.measurePreserving.map_eq, ← Measure.isAddLeftInvariant_eq_smul]
 
 omit [NormedSpace ℝ F] in
 /-- Linear isometries preserve `Lᵖ` seminorms on corresponding sets. -/

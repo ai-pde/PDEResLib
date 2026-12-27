@@ -317,7 +317,7 @@ theorem aestronglyMeasurable_f₁ (α : ℝ) (φ : 𝓢(V, ℂ)) :
   unfold f₁ Function.uncurry
   refine Measurable.mul ?_ ((continuous_fourier_schwartz φ).measurable.comp measurable_snd)
   refine Complex.measurable_ofReal.comp ?_
-  refine Measurable.mul (measurable_fst.pow_const _) ?_
+  refine Measurable.mul (f := fun a : ℝ × V => a.1 ^ (α / 2 - 1)) (measurable_fst.pow_const _) ?_
   exact Real.measurable_exp.comp (measurable_fst.mul (measurable_snd.norm.pow_const 2)).neg
 
 omit [Nontrivial V] in
@@ -328,8 +328,9 @@ theorem aestronglyMeasurable_f₂ (α : ℝ) (φ : 𝓢(V, ℂ)) :
   unfold f₂ Function.uncurry
   refine Measurable.mul ?_ (φ.continuous.measurable.comp measurable_snd)
   refine Complex.measurable_ofReal.comp ?_
-  refine Measurable.mul (measurable_fst.pow_const _) ?_
-  refine Measurable.mul ((measurable_const.div measurable_fst).pow_const _) ?_
+  refine Measurable.mul (f := fun a : ℝ × V => a.1 ^ (α / 2 - 1)) (measurable_fst.pow_const _) ?_
+  refine Measurable.mul (f := fun a : ℝ × V => (π / a.1) ^ ((Module.finrank ℝ V : ℝ) / 2))
+    ((measurable_const.div measurable_fst).pow_const _) ?_
   exact Real.measurable_exp.comp
     ((measurable_const.mul (measurable_snd.norm.pow_const 2)).div measurable_fst).neg
 

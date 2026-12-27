@@ -143,7 +143,7 @@ theorem lintegral_mul_rpow_le_lintegral_rpow_mul {α : Type*} {m : MeasurableSpa
 `PDEResLib.eLpNorm_le_lintegral_mul_of_enorm_le`). -/
 private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
     [NormedAddCommGroup G] [NormedAddCommGroup H] {K : E → ℝ≥0∞} (hK : Measurable K) {g : E → H}
-    (hg : AEStronglyMeasurable g μ) {F : E → G}
+    (hg : AEStronglyMeasurable g μ) {F : E → G} (hFm : AEStronglyMeasurable F μ)
     (hF : ∀ x, ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm F p μ ≤ (∫⁻ z, K z ∂μ) * eLpNorm g p μ := by
   set M := ∫⁻ z, K z ∂μ
@@ -153,7 +153,7 @@ private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
     hK.comp (measurable_const.sub measurable_id)
   have hgm : AEMeasurable (fun y => ‖g y‖ₑ) μ := hg.enorm
   rcases eq_or_ne p ∞ with rfl | hpt
-  · rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top hg]
+  · rw [eLpNorm_exponent_top hFm, eLpNorm_exponent_top hg]
     have hae : ∀ᵐ y ∂μ, ‖g y‖ₑ ≤ eLpNormEssSup g μ := ae_le_eLpNormEssSup
     refine essSup_le_of_ae_le _ (ae_of_all _ fun x => (hF x).trans ?_)
     calc ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ ≤ ∫⁻ y, K (x - y) * eLpNormEssSup g μ ∂μ :=
@@ -176,7 +176,7 @@ private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
           lintegral_congr fun y => by
             rw [lintegral_mul_const' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le enorm_ne_top), hKy]
       _ = M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ := lintegral_const_mul'' _ (hgm.pow_const q)
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (by fun_prop),
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hFm,
     eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg]
   calc (∫⁻ x, ‖F x‖ₑ ^ q ∂μ) ^ (1 / q)
       ≤ (M ^ (q - 1) * (M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ)) ^ (1 / q) := by
@@ -199,8 +199,8 @@ additive Haar measure, `K` a.e.-measurable). This is the `r = 1` case of
 `PDEResLib.eLpNorm_lintegral_mul_sub_le`, extended to `p = ∞` and stated with a pointwise bound
 and vector values. -/
 theorem eLpNorm_le_lintegral_mul_of_enorm_le {G H : Type*} [NormedAddCommGroup G]
-    [NormedAddCommGroup H] {p : ℝ≥0∞} (hp : 1 ≤ p) {F : E → G} {K : E → ℝ≥0∞}
-    (hK : AEMeasurable K μ) {g : E → H} (hg : AEStronglyMeasurable g μ)
+    [NormedAddCommGroup H] {p : ℝ≥0∞} (hp : 1 ≤ p) {F : E → G}
+    (hFm : AEStronglyMeasurable F μ) {K : E → ℝ≥0∞} (hK : AEMeasurable K μ) {g : E → H} (hg : AEStronglyMeasurable g μ)
     (h : ∀ᵐ x ∂μ, ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ) :
     eLpNorm F p μ ≤ (∫⁻ t, K t ∂μ) * eLpNorm g p μ := by
   -- replace `F` by the a.e. equal `S.indicator F`, `S` the set where the bound holds
@@ -209,8 +209,9 @@ theorem eLpNorm_le_lintegral_mul_of_enorm_le {G H : Type*} [NormedAddCommGroup G
     by_cases hx : x ∈ S
     · rw [indicator_of_mem hx]; exact hx
     · simp [hx]
-  rw [eLpNorm_congr_ae (h.mono fun x hx => (indicator_of_mem (show x ∈ S from hx) F).symm :
-    F =ᵐ[μ] S.indicator F)]
+  have hFS : F =ᵐ[μ] S.indicator F :=
+    h.mono fun x hx => (indicator_of_mem (show x ∈ S from hx) F).symm
+  rw [eLpNorm_congr_ae hFS]
   set K' := hK.mk K
   -- `y ↦ K (x - y)` and `y ↦ K' (x - y)` agree a.e., by reflection invariance
   have hrefl : ∀ x, ∀ᵐ y ∂μ, K (x - y) = K' (x - y) := by
@@ -228,7 +229,7 @@ theorem eLpNorm_le_lintegral_mul_of_enorm_le {G H : Type*} [NormedAddCommGroup G
     have : x - y ∈ N := subset_toMeasurable _ _ hne
     simp [indicator_of_mem this] at hy
   refine (eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable hK.measurable_mk hg
-    (F := S.indicator F)
+    (F := S.indicator F) (hFm.congr hFS)
     (fun x => (hF x).trans (le_of_eq (lintegral_congr_ae ((hrefl x).mono fun y hy => by
       simp only [hy]; rfl)))) hp).trans (le_of_eq ?_)
   rw [lintegral_congr_ae hK.ae_eq_mk.symm]

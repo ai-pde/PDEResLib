@@ -204,7 +204,7 @@ theorem norm_integral_weakIntegrand_sub_le {ρ₁ ρ₂ : ℝ → (ι → ℝ) �
           + eLpNorm (fun x => ∑ i, u₁ t x i * pd i (φ t) x) p' (vol ι) :=
       eLpNorm_add_le hp'1
     have e2 : eLpNorm (dt φ t) p' (vol ι) ≤ ENNReal.ofReal C := by
-      exact eLpNorm_le_of_forall_le fun x => by rw [Real.norm_eq_abs]; exact hφt t x
+      exact eLpNorm_le_of_forall_le hdt.aestronglyMeasurable fun x => by rw [Real.norm_eq_abs]; exact hφt t x
     have e3 := eLpNorm_sum_mul_le (r := p') k1.aestronglyMeasurable hpd hC
       fun i x => hφC i t x
     have hfin : ENNReal.ofReal (D * C) * eLpNorm (u₁ t) p' (vol ι) ≠ ⊤ :=

@@ -20,7 +20,7 @@ On `K`, `u ≤ −φ ≤ b`, and `‖ξ‖_{L^d(K)} ≤ B |K ∩ B_r|^{1/d}`, so
 below once `‖f‖_{L^d} ≤ 1/(2C)`.
 -/
 
-open MeasureTheory Metric Filter Topology Geometry PDEResLib
+open MeasureTheory Metric Filter Topology Geometry
 
 noncomputable section
 
@@ -272,6 +272,10 @@ theorem measure_estimate_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤
     simp [hT, smul_smul, hρ.ne']
   have hnorm : ∀ y, ‖T y - z‖ = ρ * ‖y‖ := fun y => by
     simp [hT, norm_smul, Real.norm_of_nonneg hρ.le]
+  have hfm : AEStronglyMeasurable f (volume.restrict Ω) :=
+    aestronglyMeasurable_of_eLpNorm_ne_top fun h => by
+      rw [h, ENNReal.mul_top (ENNReal.ofReal_pos.2 hρ).ne'] at hf
+      exact ENNReal.ofReal_ne_top (top_le_iff.1 hf)
   -- `v = u ∘ T / t ∈ S̄(ρ² f ∘ T / t)` on `T⁻¹ Ω`
   have hv := (hu.comp_affine z hρ).affine hl hlL (inv_nonneg.2 ht.le) 0
   have key := hunit (T ⁻¹' Ω) (fun x => t⁻¹ * u (T x) + 0) (fun x => t⁻¹ * (ρ ^ 2 * f (T x))) hv
@@ -289,7 +293,7 @@ theorem measure_estimate_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤
     (by
       rw [show (fun x => t⁻¹ * (ρ ^ 2 * f (T x))) = (t⁻¹ * ρ ^ 2) • fun x => f (z + ρ • x) by
         funext x; simp [hT, mul_assoc],
-        eLpNorm_const_smul, eLpNorm_comp_affine hd z hρ, Real.enorm_of_nonneg (by positivity),
+        eLpNorm_const_smul, eLpNorm_comp_affine hd z hρ hfm, Real.enorm_of_nonneg (by positivity),
         ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
       calc ENNReal.ofReal (t⁻¹ * ρ ^ 2 * ρ⁻¹) * eLpNorm f d (volume.restrict Ω)
           = ENNReal.ofReal t⁻¹ * (ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω)) := by

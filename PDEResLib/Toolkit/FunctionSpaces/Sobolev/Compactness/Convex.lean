@@ -200,7 +200,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   have hχK : eLpNorm χ p (μ.restrict K) ≤ ENNReal.ofReal (B * (|M| + 1)) := by
     calc eLpNorm χ p (μ.restrict K) ≤ cT * eLpNorm (ψ j) p (μ.restrict TK) :=
           by
-            have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps (ψ j)
+            have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps (g := ψ j) (by fun_prop)
             exact hcomp
       _ ≤ ENNReal.ofReal B * (ENNReal.ofReal 1 + ENNReal.ofReal M) := by
           gcongr

@@ -28,7 +28,7 @@ compact in the sup norm and therefore in `L²`. Operator-norm limits of compact 
 (`isCompactOperator_of_tendsto`).
 -/
 
-open PDEResLib MeasureTheory Filter Topology
+open MeasureTheory Filter Topology
 open scoped Convolution ENNReal
 
 namespace ConvolutionMultiplierCompact

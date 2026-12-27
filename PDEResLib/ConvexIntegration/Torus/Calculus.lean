@@ -95,7 +95,8 @@ theorem eLpNorm_iteratedFDeriv_nsmul {f : (ι → ℝ) → E} (hf : IsPeriodic f
     (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable
   have hmc : AEStronglyMeasurable (fun x => iteratedFDeriv ℝ k f ((n : ℝ) • x)) (vol ι) :=
     ((hc.continuous_iteratedFDeriv le_rfl).comp (continuous_const_smul _)).aestronglyMeasurable
-  have hdilate := eLpNorm_nsmul (hf.iteratedFDeriv k) hn hp
+  have hdilate := eLpNorm_nsmul (hf.iteratedFDeriv k)
+    (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable hn hp
   rw [h, hs, hdilate]
   congr 1
   rw [enorm_pow, Real.enorm_natCast]

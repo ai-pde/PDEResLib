@@ -116,12 +116,12 @@ theorem iteratedFDeriv_clm_add_two {G : Type*} [NormedAddCommGroup G] [NormedSpa
       ext m
       rw [iteratedFDeriv_one_apply, L.fderiv]
       simp
-    rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, h1, fderiv_fun_const,
-      Pi.zero_apply, LinearIsometryEquiv.map_zero]
+    rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, h1, fderiv_fun_const]
+    exact LinearIsometryEquiv.map_zero _
   | succ n ih =>
     have h2 : iteratedFDeriv ℝ (n + 2) (L : V → G) = fun _ => 0 := funext ih
-    rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, h2, fderiv_fun_const,
-      Pi.zero_apply, LinearIsometryEquiv.map_zero]
+    rw [iteratedFDeriv_succ_eq_comp_left, Function.comp_apply, h2, fderiv_fun_const]
+    exact LinearIsometryEquiv.map_zero _
 
 /-- Derivatives vanish where the function vanishes on a ball. -/
 theorem iteratedFDeriv_eq_zero_of_ball {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
@@ -131,7 +131,6 @@ theorem iteratedFDeriv_eq_zero_of_ball {G : Type*} [NormedAddCommGroup G] [Norme
     filter_upwards [ball_mem_nhds w hr] with v hv
     exact h v hv
   rw [(hev.iteratedFDeriv ℝ N).eq_of_nhds, iteratedFDeriv_fun_zero]
-  rfl
 
 /-! ### Elementary integral bounds -/
 

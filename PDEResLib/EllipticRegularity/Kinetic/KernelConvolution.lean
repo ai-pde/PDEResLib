@@ -244,11 +244,13 @@ section Endpoints
 
 /-- **Young's inequality, `q = ∞`** (Hölder): for `1/p + 1/r = 1`,
 `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. -/
-theorem eLpNorm_conv_le_top (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyMeasurable k μ)
+theorem eLpNorm_conv_le_top [SFinite μ] (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyMeasurable k μ)
     (hf : AEStronglyMeasurable f μ) {p r : ℝ} (hpr : p.HolderConjugate r) :
     eLpNorm (conv μ T k f) ∞ μ ≤
       eLpNorm k (ENNReal.ofReal r) μ * eLpNorm f (ENNReal.ofReal p) μ := by
-  rw [eLpNorm_exponent_top (by fun_prop), conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
+  rw [conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk,
+    eLpNorm_exponent_top (stronglyMeasurable_conv hT hk.stronglyMeasurable_mk
+      hf.stronglyMeasurable_mk).aestronglyMeasurable]
   set k' := hk.mk k
   set f' := hf.mk f
   have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk
@@ -277,10 +279,12 @@ theorem eLpNorm_conv_le_top (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStron
   exact (hT.left x).lintegral_comp (hΨ.pow_const p)
 
 /-- **Young's inequality, `q = ∞`, `p = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^∞} ‖f‖_{L^1}`. -/
-theorem eLpNorm_conv_le_top_left (hT : IsKernel μ T) {k f : X → ℝ}
+theorem eLpNorm_conv_le_top_left [SFinite μ] (hT : IsKernel μ T) {k f : X → ℝ}
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) :
     eLpNorm (conv μ T k f) ∞ μ ≤ eLpNorm k ∞ μ * eLpNorm f 1 μ := by
-  rw [eLpNorm_exponent_top (by fun_prop), conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
+  rw [conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk,
+    eLpNorm_exponent_top (stronglyMeasurable_conv hT hk.stronglyMeasurable_mk
+      hf.stronglyMeasurable_mk).aestronglyMeasurable]
   set k' := hk.mk k
   set f' := hf.mk f
   have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk
@@ -299,10 +303,12 @@ theorem eLpNorm_conv_le_top_left (hT : IsKernel μ T) {k f : X → ℝ}
         rw [lintegral_const_mul _ hFx, (hT.left x).lintegral_comp hΨ]
 
 /-- **Young's inequality, `q = ∞`, `r = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^1} ‖f‖_{L^∞}`. -/
-theorem eLpNorm_conv_le_top_right (hT : IsKernel μ T) {k f : X → ℝ}
+theorem eLpNorm_conv_le_top_right [SFinite μ] (hT : IsKernel μ T) {k f : X → ℝ}
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) :
     eLpNorm (conv μ T k f) ∞ μ ≤ eLpNorm k 1 μ * eLpNorm f ∞ μ := by
-  rw [eLpNorm_exponent_top (by fun_prop), conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
+  rw [conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk,
+    eLpNorm_exponent_top (stronglyMeasurable_conv hT hk.stronglyMeasurable_mk
+      hf.stronglyMeasurable_mk).aestronglyMeasurable]
   set k' := hk.mk k
   set f' := hf.mk f
   have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk

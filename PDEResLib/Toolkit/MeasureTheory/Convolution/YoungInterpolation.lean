@@ -285,7 +285,7 @@ theorem eLpNorm_convolution_mulC_le_top_of_conjugate {f g : G → ℂ} (hf : AES
 theorem eLpNorm_convolution_mulC_le_one_top {f g : G → ℂ} (hf : AEStronglyMeasurable f μ) :
     eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) ∞ μ ≤ eLpNorm f 1 μ * eLpNorm g ∞ μ := by
   rw [convolution_mulC_eq]
-  refine (eLpNorm_convolution_le_bilin_top_right μ _ hf).trans ?_
+  refine (eLpNorm_convolution_le_bilin_top_right μ _ hf (by fun_prop)).trans ?_
   calc ‖ContinuousLinearMap.mul ℝ ℂ‖ₑ * (eLpNorm f 1 μ * eLpNorm g ∞ μ)
       ≤ 1 * (eLpNorm f 1 μ * eLpNorm g ∞ μ) := by gcongr; exact enorm_mul_real_complex_le_one
     _ = eLpNorm f 1 μ * eLpNorm g ∞ μ := one_mul _

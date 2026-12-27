@@ -128,7 +128,7 @@ theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul
     {G : Type*} [NormedAddCommGroup G] (s : ℝ) {H : E → G} (hH : AEStronglyMeasurable H volume) :
     eLpNorm H 2 (hsMeasure E s) =
       eLpNorm (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
-  rw [eLpNorm_two_hsMeasure, eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero
+  rw [eLpNorm_two_hsMeasure _ (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero
     ENNReal.ofNat_ne_top ((measurable_ofReal_bracket s).aemeasurable.mul hH.enorm).aestronglyMeasurable]
   simp only [enorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
   congr 1
