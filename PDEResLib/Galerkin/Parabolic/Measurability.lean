@@ -5,7 +5,7 @@ import PDEResLib.Galerkin.Tools
 import PDEResLib.Galerkin.Parabolic.Form
 
 /-!
-# Auxiliary lemmas for `Galerkin/Abstract/Parabolic.lean`
+# Auxiliary lemmas for `Galerkin/Parabolic.lean`
 
 * `Basis.stronglyMeasurable_of_inner`: a weakly measurable `V`-valued function is strongly
   measurable (Pettis, via the finite-dimensional projections onto `span (wₖ)ₖ<n`);

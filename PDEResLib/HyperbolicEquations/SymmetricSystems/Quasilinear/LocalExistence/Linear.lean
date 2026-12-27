@@ -1,5 +1,5 @@
-import PDEResLib.Galerkin.Abstract.Core.BasisExistence
-import PDEResLib.Galerkin.Abstract.Hyperbolic.FirstOrder.Pointwise
+import PDEResLib.Galerkin.BasisExistence
+import PDEResLib.Galerkin.Hyperbolic.FirstOrder.Pointwise
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Quasilinear.Energy
 import PDEResLib.HyperbolicEquations.SymmetricSystems.Quasilinear.EnergyIdentity
 import PDEResLib.Toolkit.ODE.AbsolutelyContinuous

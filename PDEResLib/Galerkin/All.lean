@@ -1,5 +1,5 @@
 /-
-Root import file for the abstract Galerkin theory (`Galerkin/Abstract/`, namespace
+Root import file for the abstract Galerkin theory (`Galerkin/`, namespace
 `AbstractGalerkin`). Purely abstract: no function spaces or domains.
 
 * `Setting`, `BasisExistence` — Galerkin bases for a Gelfand triple `V ⊂ H` (the Toolkit's

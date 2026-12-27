@@ -4,7 +4,7 @@ import PDEResLib.Toolkit.ODE.AbsolutelyContinuous
 import PDEResLib.Galerkin.Tools
 import PDEResLib.Galerkin.Hyperbolic.FirstOrder.Form
 /-!
-# Auxiliary lemmas for `Galerkin.Abstract.Hyperbolic.FirstOrder`
+# Auxiliary lemmas for `Galerkin.Hyperbolic.FirstOrder`
 
 * `Basis.inner_approx_w`: `⟪ι(Σ dⱼ wⱼ), ι wₖ⟫ = dₖ`;
 * `Basis.aestronglyMeasurable_of_inner`: weak measurability against the Hilbert basis `(ι wₖ)`

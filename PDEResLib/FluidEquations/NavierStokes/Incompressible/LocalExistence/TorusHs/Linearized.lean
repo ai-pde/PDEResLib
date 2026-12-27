@@ -1,4 +1,4 @@
-import PDEResLib.Galerkin.Abstract.Parabolic.EnergyBound
+import PDEResLib.Galerkin.Parabolic.EnergyBound
 import PDEResLib.FluidEquations.Euler.Incompressible.LocalExistence.TorusHs.Space
 
 /-!
@@ -22,7 +22,7 @@ the form `a(t; u, w) = ν⟨∇u, ∇w⟩_{Hˢ} + Re⟨(v(t)·∇)u, w⟩_{Hˢ}`
 (`parabolicForm_linNS`: Gårding from `sum_norm_partialDeriv_sq` and `re_inner_transport_ge`) with
 `a(t; w, w) ≥ −CK‖w‖²_{Hˢ}` (`linNSForm_lower`); the abstract theorem
 `exists_unique_pointwiseSolution`, the energy bound `norm_sq_le_of_lower` and the primitive identity
-`exists_primitive` (Galerkin/Abstract/Parabolic/EnergyBound.lean); pointwise ⇒ strong as in
+`exists_primitive` (Galerkin/Parabolic/EnergyBound.lean); pointwise ⇒ strong as in
 the linearized Euler problem (`isLinEulerSolution_of_pointwise`: `inner_eq_rpair_linEuler`,
 `rpair_leray`,
 `intervalIntegral_mem_sigma`, `eq_zero_of_re_pair`) with `pair_inclusion_laplacian` for the viscous

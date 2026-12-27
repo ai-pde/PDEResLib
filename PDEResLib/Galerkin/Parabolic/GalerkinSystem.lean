@@ -1,7 +1,7 @@
 import PDEResLib.Galerkin.Parabolic.Measurability
 
 /-!
-# Auxiliary lemmas for `Galerkin/Abstract/Parabolic.lean`, II: the Galerkin approximations
+# Auxiliary lemmas for `Galerkin/Parabolic.lean`, II: the Galerkin approximations
 
 For fixed `m`, the Galerkin system `dₖ' = ⟨f, wₖ⟩ − a(t; uₘ, wₖ)`, `dₖ(0) = ⟪u₀, ιwₖ⟫`
 (`uₘ = Σⱼ dⱼ wⱼ`) is solved by `exists_galerkin_solution` (`galerkin_solution`, cf. pde_ai's

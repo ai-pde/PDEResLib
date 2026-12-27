@@ -11,7 +11,7 @@ A **convolution kernel** on a measure space `(X, μ)` is a measurable map `T : X
 (`T x t` plays the role of `t⁻¹ ∘ x`, or `x − t` in an abelian group) such that both partial maps
 `t ↦ T x t` and `x ↦ T x t` preserve `μ` (`IsKernel`). This covers convolution on any unimodular
 group (`T x t = t⁻¹ x`), in particular the kinetic (Galilean) group of
-`EllipticRegularity/Abstract/Kinetic/Young.lean`. The convolutions are
+`EllipticRegularity/Kinetic/Young.lean`. The convolutions are
 
   `(k ⋆ f)(x) = ∫ k(t) f(T x t) dμ(t)` (`conv`),   `(f ⋆ m)(x) = ∫ f(T x t) dm(t)` (`convMeasure`).
 
