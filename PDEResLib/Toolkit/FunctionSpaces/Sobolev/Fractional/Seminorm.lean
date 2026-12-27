@@ -589,7 +589,7 @@ theorem fracDiffENorm_two_toFrobenius_sq {μ : Measure E} {Ω : Set E} {σ : ℝ
     fracDiffENorm μ Ω 2 σ (fun x => toFrobenius (D x)) ^ 2 =
       ∑ t : Fin k → Fin (Module.finrank ℝ E),
         fracDiffENorm μ Ω 2 σ (fun x => D x fun i => stdOrthonormalBasis ℝ E (t i)) ^ 2 := by
-  simp only [fracDiffENorm, eLpNorm_two_sq]
+  simp only [fracDiffENorm, eLpNorm_two_sq (by fun_prop)]
   rw [← lintegral_finsetSum' _ fun t _ => ?_]
   · refine lintegral_congr fun z => ?_
     simp only [fracDiffQuot, ← toFrobenius_sub, ← toFrobenius_smul, enorm_toFrobenius_sq]

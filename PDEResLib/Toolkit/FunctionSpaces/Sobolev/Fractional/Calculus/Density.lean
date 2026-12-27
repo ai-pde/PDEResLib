@@ -375,7 +375,7 @@ theorem tendsto_cutoff_smul_sub {χ : E → ℝ} {L : ℝ≥0} (hχ : LipschitzW
     simpa using h2
   have hB : ∀ i, eLpNorm (B i) p (μ.prod μ) ≤ eLpNorm v p μ *
       eLpNorm (fracLipKernel p s (a i) (2 * M)) p μ := fun i => by
-    refine eLpNorm_prod_le_of_le_mul (ν₀ := μ) hp0 hp' le_rfl hv.aestronglyMeasurable
+    refine eLpNorm_prod_le_of_le_mul (ν₀ := μ) hp0 hp' le_rfl (by fun_prop) hv.aestronglyMeasurable
       (measurable_fracLipKernel p s _ _).stronglyMeasurable (ae_of_all _ fun z => ?_)
     have ht : |ψ i z.1 - ψ i z.2| ≤ a i * ‖z.1 - z.2‖ := by
       have := hχ.dist_le_mul (c i • z.1) (c i • z.2)

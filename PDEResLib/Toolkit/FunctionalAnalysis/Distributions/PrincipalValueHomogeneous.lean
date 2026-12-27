@@ -297,7 +297,7 @@ theorem not_integrableOn_ball {f : E → ℝ} (hfc : ContinuousOn f {0}ᶜ)
     intro ε hε hεa
     rw [← setIntegral_abs_annulus hhom hε hεa]
     refine setIntegral_mono_set habs (Eventually.of_forall fun x => abs_nonneg _)
-      (LE.le.eventuallyLE fun x hx => ?_)
+      (Eventually.of_forall fun x hx => ?_)
     rw [mem_ball_zero_iff]
     exact lt_of_le_of_lt hx.2 (by linarith)
   -- choose `ε` so that `c log((a/2)/ε) = B + c`

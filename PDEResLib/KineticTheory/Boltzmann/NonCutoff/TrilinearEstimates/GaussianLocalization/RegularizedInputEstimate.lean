@@ -25,7 +25,7 @@ local notation "M" => stdMaxwellian 3
 
 /-- `fun v => f v ^ 2` is integrable. -/
 private theorem integrable_sq_schwartz (f : 𝓢(V, ℝ)) : Integrable (fun v => f v ^ 2) := by
-  simpa only [Real.norm_eq_abs, sq_abs] using (f.memLp 2 volume).integrable_norm_pow two_ne_zero
+  simpa only [Real.norm_eq_abs, sq_abs] using (f.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
 
 /-- `𝓕 (fun v => (f v : ℂ))` is integrable. -/
 private theorem integrable_fourier_ofReal_schwartz (f : 𝓢(V, ℝ)) :

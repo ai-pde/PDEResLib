@@ -116,11 +116,11 @@ theorem lintegral_mixed_kernel_le
     _ = _ := by
       have hF : (∫⁻ z, f' z ∂μ.prod μ) =
           (∫⁻ r, w r ∂μ) * ∫⁻ z, f z ^ 2 ∂μ.prod μ :=
-        lintegral_translated_weight_mul hw (hf.pow_const 2)
+        lintegral_translated_weight_mul (f := fun z => f z ^ 2) hw (hf.pow_const 2)
       have hG : (∫⁻ z, g' z ∂μ.prod μ) =
           (∫⁻ r, w r ∂μ) * ∫⁻ z, g z ^ 2 ∂μ.prod μ := by
         rw [← lintegral_prod_swap (μ := μ) (ν := μ) g']
-        exact lintegral_translated_weight_mul hw (hg.pow_const 2)
+        exact lintegral_translated_weight_mul (f := fun z => g z ^ 2) hw (hg.pow_const 2)
       rw [hF, hG]
       simp only [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : 0 ≤ (1 / 2 : ℝ))]
       rw [mul_mul_mul_comm, ← sq, rpow_half_pow_two, mul_assoc]

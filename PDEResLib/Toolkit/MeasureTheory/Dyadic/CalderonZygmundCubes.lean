@@ -219,14 +219,14 @@ theorem frequently_closedBall_le (x : EuclideanSpace ℝ (Fin n)) :
 
 /-- The Vitali family of closed sets comparable to balls in `ℝⁿ`. -/
 def vitaliFamily (n : ℕ) : VitaliFamily (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
-  Vitali.vitaliFamily volume (vitaliConst n) frequently_closedBall_le
+  Vitali.vitaliFamily volume (fun _ => vitaliConst n) frequently_closedBall_le
 
 theorem mem_vitaliFamily_setsAt_iff {x : EuclideanSpace ℝ (Fin n)}
     {a : Set (EuclideanSpace ℝ (Fin n))} :
     a ∈ (vitaliFamily n).setsAt x ↔ IsClosed a ∧ (interior a).Nonempty ∧
       ∃ r, a ⊆ closedBall x r ∧
-        volume (closedBall x (3 * r)) ≤ (vitaliConst n : ℝ≥0∞) * volume a :=
-  Iff.rfl
+        volume (closedBall x (3 * r)) ≤ (vitaliConst n : ℝ≥0∞) * volume a := by
+  rfl
 
 /-- The closed dyadic cube of generation `j` containing `x` belongs to the Vitali family at `x`. -/
 theorem closedSet_cubeAt_mem_setsAt (x : EuclideanSpace ℝ (Fin n)) (j : ℤ) :

@@ -78,7 +78,7 @@ theorem memWkpZero_cutoff_posPart_sub {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 /-- `‖f‖₂² = ∫ f²`. -/
 theorem eLpNorm_two_rpow_two {α : Type*} [MeasurableSpace α] {μ : Measure α} (f : α → ℝ) :
     eLpNorm f 2 μ ^ (2 : ℝ) = ∫⁻ x, ENNReal.ofReal (f x ^ 2) ∂μ := by
-  rw [ENNReal.rpow_two, eLpNorm_two_sq]
+  rw [ENNReal.rpow_two, eLpNorm_two_sq (by fun_prop)]
   refine lintegral_congr fun x => ?_
   rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
 

@@ -44,7 +44,7 @@ theorem IsPowerLawNonCutoff.exists_microscopic_energy_bounds_on_formDomain
     have he (v : Vel 3) : G v = bracket v ^ β * macroProj 0 1 g v := by
       dsimp only [G]
       rw [SchwartzMap.smulLeftCLM_apply_apply hw, hP, smul_eq_mul]
-    exact MemLp.ae_eq (Eventually.of_forall he) (G.memLp 2 volume)
+    exact MemLp.ae_eq (Eventually.of_forall he) (G.memLp 2 two_ne_zero volume)
   have hLgP : MemLp (fun v => bracket v ^ β * (g v - macroProj 0 1 g v)) 2 volume :=
     MemLp.ae_eq (Eventually.of_forall fun v => by simp only [Pi.sub_apply, mul_sub])
       (hLg.sub hLP)

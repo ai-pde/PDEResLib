@@ -180,7 +180,7 @@ theorem hasFPowerSeriesOnBall_of_iteratedFDeriv_le {f : E → F} {x₀ : E} {R :
           _ = ‖iteratedFDeriv ℝ (n + 1) f (x₀ + t • y)‖ * ‖y‖ ^ (n + 1) := by simp
           _ ≤ C * K ^ (n + 1) * (n + 1)! * ‖y‖ ^ (n + 1) := by
               gcongr; exact hbound (n + 1) _ (hseg t ht)
-      have := taylor_mean_remainder_bound zero_le_one hφC (right_mem_Icc.mpr zero_le_one) hbd
+      have := taylor_mean_remainder_bound hφC (right_mem_Icc.mpr zero_le_one) hbd
       rw [hT, norm_sub_rev] at this
       simp only [one_smul] at this
       refine this.trans (le_of_eq ?_)

@@ -18,7 +18,7 @@ def macroBasisL2 {d : ℕ} (i : HydroIdx d) : L d :=
 
 private theorem macroBasisL2_apply_ae {d : ℕ} (i : HydroIdx d) :
     (macroBasisL2 i : Vel d → ℝ) =ᵐ[volume] macroBasis 0 1 i :=
-  ((macroBasisSchwartz i).coeFn_toLp 2 volume).trans
+  ((macroBasisSchwartz i).coeFn_toLp two_ne_zero volume).trans
     (Eventually.of_forall (macroBasisSchwartz_apply i))
 
 /-- The normalized hydrodynamic basis is orthonormal in ordinary velocity

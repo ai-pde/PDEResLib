@@ -195,7 +195,7 @@ theorem tsum_weight_mul_eLpNorm_block_smul_sq (ℓ : ℝ) {f : E → F}
       ∫⁻ v, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 * ‖f v‖ₑ ^ 2 := fun j => by
     have hm : AEStronglyMeasurable (fun v => χ.block j v • f v) volume :=
       (χ.contDiff_block j).continuous.aestronglyMeasurable.smul hf
-    rw [mul_pow, eLpNorm_two_sq, ← lintegral_const_mul' _ _ (by simp [weight])]
+    rw [mul_pow, eLpNorm_two_sq (by fun_prop), ← lintegral_const_mul' _ _ (by simp [weight])]
     refine lintegral_congr fun v => ?_
     rw [enorm_smul, mul_pow, ← mul_assoc]
     congr 2
@@ -216,7 +216,7 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_sq_le (ℓ : ℝ) :
     by finiteness, fun f hf => ?_⟩
   have hm : AEStronglyMeasurable (fun v => bracket v ^ ℓ • f v) volume :=
     (continuous_bracket_rpow ℓ).aestronglyMeasurable.smul hf
-  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq,
+  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq (by fun_prop),
     ← lintegral_const_mul' _ _ (by finiteness)]
   refine lintegral_mono fun v => ?_
   refine (mul_le_mul_left (tsum_weight_sq_mul_enorm_block_sq_le χ ℓ v) _).trans_eq ?_
@@ -232,7 +232,7 @@ theorem exists_eLpNorm_bracket_smul_sq_le_tsum_weight_mul_eLpNorm_block_smul (�
       eLpNorm (fun v => bracket v ^ ℓ • f v) 2 volume ^ 2 ≤
         C * ∑' j, (weight ℓ j * eLpNorm (fun v => χ.block j v • f v) 2 volume) ^ 2 := by
   refine ⟨3 * ENNReal.ofReal (16 ^ |ℓ|), by finiteness, fun f hf => ?_⟩
-  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq,
+  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq (by fun_prop),
     ← lintegral_const_mul' _ _ (by finiteness)]
   refine lintegral_mono fun v => ?_
   rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos v ℓ).le, mul_pow (ENNReal.ofReal _),
@@ -257,7 +257,7 @@ theorem exists_lintegral_bracket_rpow_mul_enorm_fourier_le_seminorm (a : ℝ) :
   refine ⟨s, C, hC0, fun m => ?_⟩
   set g := SchwartzMap.smulLeftCLM ℂ (bracketWeight a : E → ℂ) (𝓕 m)
   have hTm : ‖T m‖ = ‖g.toLp 1 (volume : Measure E)‖ := rfl
-  have hfin : eLpNorm (g : E → ℂ) 1 volume ≠ ⊤ := (g.memLp 1 volume).eLpNorm_ne_top
+  have hfin : eLpNorm (g : E → ℂ) 1 volume ≠ ⊤ := (g.memLp 1 one_ne_zero volume).eLpNorm_ne_top
   have e : ∫⁻ u, ENNReal.ofReal (bracket u ^ a) * ‖𝓕 (m : E → ℂ) u‖ₑ =
       eLpNorm (g : E → ℂ) 1 volume := by
     rw [eLpNorm_one_eq_lintegral_eNorm g.continuous.aestronglyMeasurable]

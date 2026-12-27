@@ -61,7 +61,7 @@ theorem HasAngularTailBound.exists_enorm_sq_ofSchwartz_le_nonIsotropicEnergy
   let L := ∫⁻ v : Vel d, ENNReal.ofReal (g v ^ 2)
   have hU : Measurable U := (𝓕 G : 𝓢(Vel d, ℂ)).continuous.enorm.measurable.pow_const 2
   have hsq : Integrable (fun v => g v ^ 2) := by
-    have hi := (g.memLp 2 volume).integrable_norm_pow two_ne_zero
+    have hi := (g.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
     norm_num [Real.norm_eq_abs, sq_abs] at hi
     exact hi
   have hG (v : Vel d) : G v = (g v : ℂ) := rfl
@@ -208,8 +208,8 @@ theorem exists_eLpNorm_maxwellianPower_mul_le (ρ : ℝ) (hρ : 0 < ρ) (ℓ : �
         D * eLpNorm (fun v => bracket v ^ ℓ * g v) 2 volume := by
   let G := stdMaxwellianPowerSchwartz d ρ hρ
   let χ := SchwartzMap.smulLeftCLM ℂ (fun v : Vel d => ((bracket v ^ (-ℓ) : ℝ) : ℂ)) G
-  have hχ₂ : eLpNorm χ 2 volume ≠ ⊤ := (χ.memLp 2 volume).eLpNorm_ne_top
-  have hχt : eLpNorm χ ⊤ volume ≠ ⊤ := (χ.memLp ⊤ volume).eLpNorm_ne_top
+  have hχ₂ : eLpNorm χ 2 volume ≠ ⊤ := (χ.memLp 2 two_ne_zero volume).eLpNorm_ne_top
+  have hχt : eLpNorm χ ⊤ volume ≠ ⊤ := (χ.memLp ⊤ ENNReal.top_ne_zero volume).eLpNorm_ne_top
   refine ⟨eLpNorm χ 2 volume + eLpNorm χ ⊤ volume, ENNReal.add_ne_top.mpr ⟨hχ₂, hχt⟩,
     fun g => ?_⟩
   let w (v : Vel d) := bracket v ^ ℓ * g v

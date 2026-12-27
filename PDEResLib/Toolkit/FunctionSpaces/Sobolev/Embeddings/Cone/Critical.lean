@@ -151,7 +151,7 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
       _ ≤ eLpNorm (fun x => Λ * rieszPotential μ 1 G x) q μ :=
           eLpNorm_mono_measure _ Measure.restrict_le_self
       _ = Λ * eLpNorm (rieszPotential μ 1 G) q μ :=
-          eLpNorm_const_mul_ennreal ENNReal.ofReal_ne_top _ hq0 ENNReal.coe_ne_top
+          eLpNorm_const_mul_ennreal ENNReal.ofReal_ne_top (by fun_prop) hq0 ENNReal.coe_ne_top
       _ ≤ Λ * (rieszPotentialConst μ 1 p * eLpNorm G p μ) := by
           gcongr
           exact eLpNorm_rieszPotential_le one_pos (by exact_mod_cast hn2) hp hpq hG

@@ -24,7 +24,7 @@ derivatives.
 
 * `PDEResLib.lpNorm_congr_ae`: `lpNorm` only depends on the a.e. class of the function.
 * `PDEResLib.lpNorm_rpow_eq_integral`: `‖f‖ₚᵖ = ∫ ‖f‖ᵖ` for `0 < p < ∞`, and its extended form
-  `PDEResLib.eLpNorm_rpow_toReal_eq_lintegral` (`‖f‖ₚᵖ = ∫⁻ ‖f‖ₑᵖ`, no measurability).
+  `PDEResLib.eLpNorm_rpow_toReal_eq_lintegral` (`‖f‖ₚᵖ = ∫⁻ ‖f‖ₑᵖ`).
 * `PDEResLib.eLpNorm_two_sq`, `PDEResLib.lintegral_enorm_sq_eq_enorm_sq`,
   `PDEResLib.lintegral_enorm_sq_lt_top_of_memLp`: squared `L²` norms as lower integrals.
 * `PDEResLib.eLpNorm_restrict_iUnion_le`: an `Lᵖ` bound on every set of an increasing sequence
@@ -81,11 +81,12 @@ end LpNorm
 
 /-! ### The `Lᵖ` seminorm as an integral -/
 
-/-- `‖f‖_{Lᵖ(ν)}ᵖ = ∫ ‖f‖ᵖ dν` for `0 < p < ∞`. -/
+/-- `‖f‖_{Lᵖ(ν)}ᵖ = ∫ ‖f‖ᵖ dν` for an a.e. strongly measurable `f` and `0 < p < ∞`. -/
 theorem eLpNorm_rpow_toReal_eq_lintegral {α ε : Type*} [MeasurableSpace α] [NormedAddCommGroup ε]
-    {ν : Measure α} {f : α → ε} {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) :
+    {ν : Measure α} {f : α → ε} {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤)
+    (hf : AEStronglyMeasurable f ν) :
     eLpNorm f p ν ^ p.toReal = ∫⁻ x, ‖f x‖ₑ ^ p.toReal ∂ν := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), ← ENNReal.rpow_mul,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf, ← ENNReal.rpow_mul,
     one_div_mul_cancel (ENNReal.toReal_pos hp0 hp).ne', ENNReal.rpow_one]
 
 /-! ### Squared `L²` norms as lower integrals -/
@@ -94,20 +95,20 @@ section L2
 
 variable {α G : Type*} [MeasurableSpace α] {ν : Measure α} [NormedAddCommGroup G]
 
-/-- `‖g‖²_{L²} = ∫ ‖g‖²`, for any `g`. -/
-theorem eLpNorm_two_sq (g : α → G) : eLpNorm g 2 ν ^ 2 = ∫⁻ x, ‖g x‖ₑ ^ 2 ∂ν := by
+/-- `‖g‖²_{L²} = ∫ ‖g‖²` for an a.e. strongly measurable `g`. -/
+theorem eLpNorm_two_sq {g : α → G} (hg : AEStronglyMeasurable g ν) : eLpNorm g 2 ν ^ 2 = ∫⁻ x, ‖g x‖ₑ ^ 2 ∂ν := by
   simpa using eLpNorm_rpow_toReal_eq_lintegral (f := g) (ν := ν)
-    (p := 2) two_ne_zero ENNReal.ofNat_ne_top
+    (p := 2) two_ne_zero ENNReal.ofNat_ne_top hg
 
 /-- The square of the `L²` norm as a lower integral. -/
 theorem lintegral_enorm_sq_eq_enorm_sq (u : Lp G 2 ν) : ∫⁻ x, ‖u x‖ₑ ^ 2 ∂ν = ‖u‖ₑ ^ 2 := by
   rw [Lp.eNorm_def,
-    eLpNorm_two_sq]
+    eLpNorm_two_sq (Lp.aestronglyMeasurable u)]
 
 /-- The `L²` norm of `x ↦ ‖g x‖` as a lower integral is finite for `g ∈ L²`. -/
 theorem lintegral_enorm_sq_lt_top_of_memLp {g : α → G} (hg : MemLp g 2 ν) :
     ∫⁻ x, ‖g x‖ₑ ^ 2 ∂ν < ⊤ := by
-  rw [← eLpNorm_two_sq]
+  rw [← eLpNorm_two_sq hg.aestronglyMeasurable]
   exact ENNReal.pow_lt_top hg.eLpNorm_lt_top
 
 end L2
@@ -123,14 +124,23 @@ theorem eLpNorm_restrict_iUnion_le {α G : Type*} [MeasurableSpace α] [NormedAd
     eLpNorm g p (ν.restrict (⋃ k, A k)) ≤ C := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   set w : α → ℝ≥0∞ := fun x => ‖g x‖ₑ ^ p.toReal
-  have hS : ∀ S, MeasurableSet S →
+  -- `C = ∞` is trivial; otherwise `g` is measurable on each piece, hence on the union
+  rcases eq_or_ne C ∞ with rfl | hC
+  · exact le_top
+  have hgm : AEStronglyMeasurable g (ν.restrict (⋃ k, A k)) :=
+    aestronglyMeasurable_iUnion_iff.2 fun k => by
+      by_contra hk
+      have := h k
+      rw [eLpNorm_of_not_aestronglyMeasurable hk] at this
+      exact hC (top_le_iff.1 this)
+  have hS : ∀ S, MeasurableSet S → S ⊆ ⋃ k, A k →
       eLpNorm g p (ν.restrict S) = (ν.withDensity w S) ^ (1 / p.toReal) := by
-    intro S hS
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), withDensity_apply _ hS]
-  rw [hS _ (MeasurableSet.iUnion hA), hmono.measure_iUnion]
+    intro S hS hSA
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hgm.mono_set hSA), withDensity_apply _ hS]
+  rw [hS _ (MeasurableSet.iUnion hA) subset_rfl, hmono.measure_iUnion]
   have hk : ∀ k, ν.withDensity w (A k) ≤ C ^ p.toReal := fun k => by
     have := h k
-    rw [hS _ (hA k)] at this
+    rw [hS _ (hA k) (subset_iUnion A k)] at this
     calc ν.withDensity w (A k) = ((ν.withDensity w (A k)) ^ (1 / p.toReal)) ^ p.toReal := by
           rw [← ENNReal.rpow_mul, one_div_mul_cancel hq.ne', ENNReal.rpow_one]
       _ ≤ C ^ p.toReal := ENNReal.rpow_le_rpow this hq.le
@@ -214,15 +224,16 @@ section Pieces
 variable {α ε : Type*} [MeasurableSpace α] [NormedAddCommGroup ε]
 
 /-- `‖f‖_{Lᵖ(ν)} ≤ ν(K)^{1/p} C` when `‖f‖ ≤ C` a.e. and `f = 0` outside `K` (any set). -/
-theorem eLpNorm_le_of_norm_le_of_support_subset {ν : Measure α} {f : α → ε} {K : Set α}
+theorem eLpNorm_le_of_norm_le_of_support_subset {ν : Measure α} {f : α → ε}
+    (hf : AEStronglyMeasurable f ν) {K : Set α}
     (hK : support f ⊆ K) {C : ℝ} (hC : ∀ᵐ x ∂ν, ‖f x‖ ≤ C) (p : ℝ≥0∞) :
     eLpNorm f p ν ≤ ν K ^ p.toReal⁻¹ * ENNReal.ofReal C := by
   rcases eq_or_ne p 0 with rfl | hp0
-  · simp [eLpNorm]
+  · simp [eLpNorm_exponent_zero hf]
   rcases eq_or_ne p ∞ with rfl | hp
-  · simpa [eLpNorm] using eLpNormEssSup_le_of_ae_bound hC
+  · simpa [eLpNorm_exponent_top hf] using eLpNormEssSup_le_of_ae_bound hC
   have hq := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), one_div]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf, one_div]
   have hsupp : support (fun x => ‖f x‖ₑ ^ p.toReal) ⊆ K := by
     intro x hx
     apply hK
@@ -242,9 +253,10 @@ theorem eLpNorm_le_of_norm_le_of_support_subset {ν : Measure α} {f : α → ε
 `S i ⊆ T` and `0 < p < ∞`, `∑ᵢ ‖f‖_{Lᵖ(S i)}ᵖ ≤ ‖f‖_{Lᵖ(T)}ᵖ`. -/
 theorem sum_eLpNorm_rpow_restrict_le (ν : Measure α) {ι : Type*} [Fintype ι] {S : ι → Set α}
     (hS : ∀ i, NullMeasurableSet (S i) ν) (hd : Pairwise (AEDisjoint ν on S)) {T : Set α}
-    (hST : ∀ i, S i ⊆ T) {f : α → ε} {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hp : p ≠ ⊤) :
+    (hST : ∀ i, S i ⊆ T) {f : α → ε} (hf : AEStronglyMeasurable f (ν.restrict T)) {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hp : p ≠ ⊤) :
     ∑ i, eLpNorm f p (ν.restrict (S i)) ^ p.toReal ≤ eLpNorm f p (ν.restrict T) ^ p.toReal := by
-  simp_rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp]
+  rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp hf, Finset.sum_congr rfl fun i _ =>
+    eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (hf.mono_set (hST i))]
   rw [← tsum_fintype (L := SummationFilter.unconditional ι), ← lintegral_iUnion₀ hS hd]
   exact lintegral_mono_set (iUnion_subset hST)
 
@@ -333,14 +345,18 @@ theorem enorm_const_sub_setAverage_rpow_le {E : Type*} [MeasurableSpace E] {μ :
 /-! ### Weighted `Lᵖ` norms -/
 
 /-- **Weighted `Lᵖ` norms**: `‖w^{1/p} g‖_{Lᵖ(μ)} = ‖g‖_{Lᵖ(w μ)}` for an a.e.-measurable weight
-`w ≥ 0`, every `g` and `0 < p < ∞`. -/
+`w ≥ 0`, an a.e. strongly measurable `g` and `0 < p < ∞`. -/
 theorem eLpNorm_rpow_smul {α : Type*} [MeasurableSpace α] {μ : Measure α} {w : α → ℝ}
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (hw : AEMeasurable w μ)
-    (hnn : ∀ᵐ x ∂μ, 0 ≤ w x) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ∞) (g : α → E) :
+    (hnn : ∀ᵐ x ∂μ, 0 ≤ w x) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ∞) {g : α → E}
+    (hg : AEStronglyMeasurable g μ) :
     eLpNorm (fun x => w x ^ (1 / p.toReal) • g x) p μ =
       eLpNorm g p (μ.withDensity fun x => ENNReal.ofReal (w x)) := by
   have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop),
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
+      (AEStronglyMeasurable.fun_smul (hw.pow_const _).aestronglyMeasurable hg),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
+      (hg.mono_ac (withDensity_absolutelyContinuous _ _)),
     lintegral_withDensity_eq_lintegral_mul_non_measurable₀ _ hw.ennreal_ofReal
       (Eventually.of_forall fun x => ENNReal.ofReal_lt_top)]
   congr 1
@@ -389,12 +405,14 @@ theorem coeFn_lpOfLE (h : ν' ≤ ν) (u : Lp G p ν) : (lpOfLE h u : X → G) =
 
 end LpOfLE
 
-/-- `‖c f‖_{Lᵖ} = c ‖f‖_{Lᵖ}` for `ℝ≥0∞`-valued `f` and `0 < p < ∞`. -/
+/-- `‖c f‖_{Lᵖ} = c ‖f‖_{Lᵖ}` for a.e.-measurable `ℝ≥0∞`-valued `f` and `0 < p < ∞`. -/
 theorem eLpNorm_const_mul_ennreal {α : Type*} [MeasurableSpace α] {ν : Measure α}
-    {c : ℝ≥0∞} (hc : c ≠ ⊤) (f : α → ℝ≥0∞) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) :
+    {c : ℝ≥0∞} (hc : c ≠ ⊤) {f : α → ℝ≥0∞} (hf : AEMeasurable f ν) {p : ℝ≥0∞}
+    (hp0 : p ≠ 0) (hp : p ≠ ⊤) :
     eLpNorm (fun x => c * f x) p ν = c * eLpNorm f p ν := by
   have hP : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hf.const_mul c).aestronglyMeasurable,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf.aestronglyMeasurable]
   simp only [enorm_eq_self]
   simp_rw [ENNReal.mul_rpow_of_nonneg _ _ hP.le]
   rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hP.le hc),

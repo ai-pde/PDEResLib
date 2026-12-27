@@ -160,7 +160,7 @@ theorem memLp_hsMeasure_iff {s : ℝ} {G : E → F} (hG : AEStronglyMeasurable G
     MemLp G 2 (hsMeasure E s) ↔
       ∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2 < ⊤ := by
   rw [← lintegral_hsMeasure]
-  rw [memLp_iff]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   simpa using eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
     (hG.mono_ac (hsMeasure_absolutelyContinuous s))
 
@@ -224,7 +224,7 @@ theorem eLpNorm_weightInv_smul (s : ℝ) {f : E → F} (hf : AEStronglyMeasurabl
 omit [CompleteSpace F] in
 theorem memLp_weightInv_smul (s : ℝ) {f : E → F} (hf : MemLp f 2 volume) :
     MemLp (fun ξ => weightInv s ξ • f ξ) 2 (hsMeasure E s) := by
-  rw [memLp_iff, eLpNorm_weightInv_smul s hf.aestronglyMeasurable]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_weightInv_smul s hf.aestronglyMeasurable]
   exact hf.eLpNorm_lt_top
 
 omit [CompleteSpace F] in
@@ -234,7 +234,7 @@ theorem memLp_weightInv_inv_smul (s : ℝ) {h : E → F} (hh : MemLp h 2 (hsMeas
   have hm : AEStronglyMeasurable (fun ξ => (weightInv s ξ)⁻¹ • h ξ) volume :=
     (((continuous_weightInv s).inv₀ (weightInv_ne_zero s)).aestronglyMeasurable.smul
       (hh.aestronglyMeasurable.mono_ac (absolutelyContinuous_hsMeasure s)))
-  rw [memLp_iff]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   rw [← eLpNorm_weightInv_smul s hm]
   refine (eLpNorm_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)).trans_lt hh.eLpNorm_lt_top
   simp [smul_smul, mul_inv_cancel₀ (weightInv_ne_zero s ξ)]
@@ -392,7 +392,7 @@ theorem integrable_smul_fourierRep {s' : ℝ} (u : BesselPotentialSpace E F s' 2
   set ψ : 𝓢(E, ℂ) := SchwartzMap.smulLeftCLM ℂ
     (fun ξ : E => (((1 + ‖ξ‖ ^ 2) ^ (-s' / 2) : ℝ) : ℂ)) φ
   have h1 : Integrable (fun ξ => ψ ξ • weightedFourier u ξ) :=
-    memLp_one_iff_integrable.1 ((ψ.memLp 2 volume).smul (Lp.memLp (weightedFourier u)))
+    memLp_one_iff_integrable.1 ((ψ.memLp 2 two_ne_zero volume).smul (Lp.memLp (weightedFourier u)))
   refine h1.congr ?_
   filter_upwards [coeFn_fourierRep u] with ξ hξ
   rw [hξ, smul_smul, SchwartzMap.smulLeftCLM_apply_apply hc, smul_eq_mul, weightInv, mul_comm]

@@ -605,13 +605,14 @@ invariance). -/
 theorem eLpNorm_prod_le_of_le_mul {G K H : Type*} [NormedAddCommGroup G] [NormedAddCommGroup K]
     [NormedAddCommGroup H] {p : ℝ≥0∞} (hp₀ : p ≠ 0) (hp : p ≠ ⊤) {ν₀ μ' ν : Measure E}
     [ν₀.IsAddRightInvariant] [SFinite μ'] [SFinite ν] (hμ : μ' ≤ ν₀) {g : E → G} {k : E → K}
-    {F : E × E → H} (hg : AEStronglyMeasurable g ν) (hk : StronglyMeasurable k)
+    {F : E × E → H} (hFm : AEStronglyMeasurable F (μ'.prod ν)) (hg : AEStronglyMeasurable g ν) (hk : StronglyMeasurable k)
     (hF : ∀ᵐ z ∂(μ'.prod ν), ‖F z‖ ≤ ‖g z.2‖ * ‖k (z.1 - z.2)‖) :
     eLpNorm F p (μ'.prod ν) ≤ eLpNorm g p ν * eLpNorm k p ν₀ := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
   have hk' : Measurable fun z : E × E => ‖k (z.1 - z.2)‖ₑ :=
     hk.enorm.comp (measurable_fst.sub measurable_snd)
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hg,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hFm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hg,
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp₀ hp hk.aestronglyMeasurable,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   apply ENNReal.rpow_le_rpow _ (by positivity)

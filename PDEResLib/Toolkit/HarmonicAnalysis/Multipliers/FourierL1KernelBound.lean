@@ -141,12 +141,13 @@ theorem integrable_weight :
 
 /-- **`L¹` bound from a weighted pointwise bound**: if `‖g(x)‖ ≤ A (1 + |x|)^{-(d+1)}` for all
 `x`, then `‖g‖_{L¹} ≤ A ∫ (1 + |x|)^{-(d+1)} dx`. -/
-theorem eLpNorm_one_le_of_norm_le_weight {g : V → ℂ} {A : ℝ} (hA : 0 ≤ A)
+theorem eLpNorm_one_le_of_norm_le_weight {g : V → ℂ} (hg : AEStronglyMeasurable g volume)
+    {A : ℝ} (hA : 0 ≤ A)
     (h : ∀ x, ‖g x‖ ≤ A * (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1))) :
     eLpNorm g 1 volume ≤
       ENNReal.ofReal (A * ∫ x : V, (1 + ‖x‖) ^ (-((Module.finrank ℝ V : ℝ) + 1))) := by
   have hint := integrable_weight (V := V)
-  rw [eLpNorm_one_eq_lintegral_enorm (by fun_prop), ← integral_const_mul,
+  rw [eLpNorm_one_eq_lintegral_enorm hg, ← integral_const_mul,
     ofReal_integral_eq_lintegral_ofReal (hint.const_mul A)
       (Filter.Eventually.of_forall fun x => mul_nonneg hA (by positivity))]
   refine lintegral_mono fun x => ?_
@@ -166,6 +167,7 @@ theorem kernelConst_nonneg : 0 ≤ kernelConst V :=
 theorem eLpNorm_fourier_one_le (m : 𝓢(V, ℂ)) :
     eLpNorm (𝓕 (m : V → ℂ)) 1 volume ≤ ENNReal.ofReal (kernelConst V * derivSum m) := by
   refine (eLpNorm_one_le_of_norm_le_weight
+    (𝓕 m : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
     (mul_nonneg (weightConst_pos (V := V)).le (derivSum_nonneg m))
     (norm_fourier_le_weight m)).trans (le_of_eq ?_)
   congr 1
@@ -176,7 +178,10 @@ theorem eLpNorm_fourier_one_le (m : 𝓢(V, ℂ)) :
 `‖𝓕⁻ m‖_{L¹} ≤ C_d Σ_{j ≤ d+1} ‖D^j m‖_{L¹}`. -/
 theorem eLpNorm_fourierInv_one_le (m : 𝓢(V, ℂ)) :
     eLpNorm (𝓕⁻ (m : V → ℂ)) 1 volume ≤ ENNReal.ofReal (kernelConst V * derivSum m) := by
-  refine (eLpNorm_one_le_of_norm_le_weight
+  have hm : AEStronglyMeasurable (𝓕⁻ (m : V → ℂ)) volume := by
+    rw [← SchwartzMap.fourierInv_coe]
+    exact (𝓕⁻ m : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
+  refine (eLpNorm_one_le_of_norm_le_weight hm
     (mul_nonneg (weightConst_pos (V := V)).le (derivSum_nonneg m))
     (norm_fourierInv_le_weight m)).trans (le_of_eq ?_)
   congr 1

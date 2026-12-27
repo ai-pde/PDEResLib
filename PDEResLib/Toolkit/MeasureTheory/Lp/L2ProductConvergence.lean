@@ -127,8 +127,8 @@ theorem integral_abs_mul_le {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b
     congr 1; funext x; rw [Real.norm_eq_abs, abs_mul]
   rw [h1, integral_norm_eq_lintegral_enorm hab, ← eLpNorm_one_eq_lintegral_enorm (by fun_prop)]
   have h2 : eLpNorm (fun x => a x * b x) 1 μ ≤ eLpNorm a 2 μ * eLpNorm b 2 μ := by
-    have := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hb.aestronglyMeasurable
-      ha.aestronglyMeasurable
+    have := eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) ha.aestronglyMeasurable
+      hb.aestronglyMeasurable
     exact this
   rw [← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top ha.eLpNorm_ne_top hb.eLpNorm_ne_top) h2
@@ -183,11 +183,12 @@ theorem tendsto_integral_mul {f g : ℕ → α → ℝ} {f₀ g₀ : α → ℝ}
 
 /-- `|f n| → |f|` in `L²` when `f n → f` in `L²` (real-valued). -/
 theorem tendsto_eLpNorm_abs_sub {f : ℕ → α → ℝ} {f₀ : α → ℝ}
+    (hf : ∀ n, AEStronglyMeasurable (f n) μ) (hf₀ : AEStronglyMeasurable f₀ μ)
     (hL : Tendsto (fun n => eLpNorm (f n - f₀) 2 μ) atTop (𝓝 0)) :
     Tendsto (fun n => eLpNorm ((fun x => |f n x|) - fun x => |f₀ x|) 2 μ) atTop (𝓝 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL (fun _ => zero_le)
     fun n => ?_
-  refine eLpNorm_mono (by fun_prop) fun x => ?_
+  refine eLpNorm_mono ((hf n).norm.sub hf₀.norm) fun x => ?_
   simp only [Pi.sub_apply, Real.norm_eq_abs]
   exact abs_abs_sub_abs_le _ _
 
@@ -204,7 +205,8 @@ theorem tendsto_integral_abs_mul_abs {f g : ℕ → α → ℝ} {f₀ g₀ : α 
     Tendsto (fun n => ∫ x, |f n x| * |g n x| ∂μ) atTop (𝓝 (∫ x, |f₀ x| * |g₀ x| ∂μ)) :=
   tendsto_integral_mul (f := fun n x => |f n x|) (g := fun n x => |g n x|)
     (fun n => memLp_abs (hf n)) (fun n => memLp_abs (hg n)) (memLp_abs hf₀) (memLp_abs hg₀)
-    (tendsto_eLpNorm_abs_sub hfL) (tendsto_eLpNorm_abs_sub hgL)
+    (tendsto_eLpNorm_abs_sub (fun n => (hf n).aestronglyMeasurable) hf₀.aestronglyMeasurable hfL)
+    (tendsto_eLpNorm_abs_sub (fun n => (hg n).aestronglyMeasurable) hg₀.aestronglyMeasurable hgL)
 
 /-- An `L^p`-convergent sequence is `L^p`-Cauchy (in the form used by
 `LpCauchyLimit.exists_memLp_tendsto_eLpNorm_sub`). -/
@@ -217,7 +219,7 @@ theorem cauchy_eLpNorm_sub_of_tendsto {p : ℝ≥0∞} (hp : 1 ≤ p) {f : ℕ �
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hL.eventually (gt_mem_nhds hε2))
   refine ⟨N, fun m m' hm hm' => ?_⟩
   have h1 : eLpNorm (f m - f m') p μ ≤ eLpNorm (f m - h) p μ + eLpNorm (f m' - h) p μ := by
-    have := eLpNorm_sub_le hp
+    have := eLpNorm_sub_le (f := f m - h) (g := f m' - h) (μ := μ) hp
     rwa [show (f m - h) - (f m' - h) = f m - f m' by abel] at this
   calc eLpNorm (f m - f m') p μ ≤ eLpNorm (f m - h) p μ + eLpNorm (f m' - h) p μ := h1
     _ < ε / 2 + ε / 2 := ENNReal.add_lt_add (hN m hm) (hN m' hm')

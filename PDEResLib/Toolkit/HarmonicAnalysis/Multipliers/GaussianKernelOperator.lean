@@ -39,10 +39,11 @@ theorem norm_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     have := norm_integral_le_lintegral_norm (fun x => F x * G x) (μ := μ)
     simpa only [ofReal_norm] using this
   have h2 : eLpNorm (fun x => F x * G x) 1 μ ≤ 1 * eLpNorm F p μ * eLpNorm G q μ :=
-    eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm hF.aestronglyMeasurable hG.aestronglyMeasurable (fun a b : ℝ => a * b) 1
-      (Filter.Eventually.of_forall fun x => by simp [nnnorm_mul])
+    eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (fun a b : ℝ => a * b) 1 continuous_mul
+      hF.aestronglyMeasurable hG.aestronglyMeasurable (Filter.Eventually.of_forall fun x => by simp [nnnorm_mul])
   rw [one_mul] at h2
-  rw [← eLpNorm_one_eq_lintegral_enorm (by fun_prop)] at h1
+  rw [← eLpNorm_one_eq_lintegral_enorm
+    (hF.aestronglyMeasurable.fun_mul hG.aestronglyMeasurable)] at h1
   refine h1.trans ?_
   rw [← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top hF.eLpNorm_ne_top hG.eLpNorm_ne_top) h2
@@ -183,7 +184,8 @@ theorem eLpNorm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
   exact h1
 
 theorem memLp_Tfun {u : ℝ → ℝ} (hu : MemLp u 2 volume) : MemLp (Tfun u) 2 volume :=
-  (eLpNorm_Tfun_le hu).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top memLp_m.eLpNorm_lt_top)
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <|
+    (eLpNorm_Tfun_le hu).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top memLp_m.eLpNorm_lt_top)
 
 theorem norm_Tfun_le {u : ℝ → ℝ} (hu : MemLp u 2 volume) :
     (eLpNorm (Tfun u) 2 volume).toReal
@@ -241,7 +243,7 @@ theorem T'fun_eq (g : ℝ → ℝ) (x : ℝ) :
   congr 1; funext y; rw [sq_abs]
 
 theorem memLp_m_mul {g : ℝ → ℝ} (hg : MemLp g 2 volume) : MemLp (fun y => m y * g y) 2 volume := by
-  refine hg.of_le (continuous_m.aestronglyMeasurable.mul hg.1)
+  refine hg.of_le (continuous_m.aestronglyMeasurable.mul hg.aestronglyMeasurable)
     (Filter.Eventually.of_forall fun y => ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_of_le_one_left (abs_nonneg _) (abs_m_le_one y)

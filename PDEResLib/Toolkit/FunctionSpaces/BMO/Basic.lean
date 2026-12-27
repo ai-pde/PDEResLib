@@ -825,7 +825,7 @@ instance instCompleteSpace : CompleteSpace (Space n F) := by
       rw [← hdist, eLpNorm_one_eq_lintegral_eNorm ((hgmeas k).sub (hgmeas m))]
       simpa [hmean'] using lintegral_weightMeasure_le ((hgBMO k).sub (hgBMO m))
   have hmem : ∀ k, MemLp (g k) 1 (weightMeasure n) := fun k => by
-    rw [memLp_iff, eLpNorm_one_eq_lintegral_eNorm (hgmeas k)]
+    rw [memLp_iff_eLpNorm_of_ne_zero one_ne_zero, eLpNorm_one_eq_lintegral_eNorm (hgmeas k)]
     exact (lintegral_weightMeasure_le (u k).memBMO).trans_lt
       (ENNReal.mul_lt_top ENNReal.ofNat_lt_top (u k).memBMO.seminormOn_lt_top)
   have hB : ∀ N, ENNReal.ofReal ((2⁻¹ : ℝ) ^ N) = 2⁻¹ ^ N := fun N => by

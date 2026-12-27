@@ -65,14 +65,14 @@ theorem locallyIntegrable_of_ae_velocityL2_bound {d : ℕ} {T : ℝ}
       filter_upwards [ae_restrict_of_ae ht] with x hx
       have hm : AEStronglyMeasurable (fun v => F (t, x, v)) μv :=
         (hF.comp (measurable_const.prodMk (measurable_const.prodMk measurable_id))).aestronglyMeasurable
-      rw [← eLpNorm_two_sq]
+      rw [← eLpNorm_two_sq (by fun_prop)]
       exact pow_le_pow_left'
         ((eLpNorm_mono_measure (fun v => F (t, x, v)) Measure.restrict_le_self).trans hx) 2
     · rw [lintegral_const]
   have hLp : MemLp F 2 (ν'.prod (μ'.prod μv)) := by
-    rw [memLp_iff]
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
     apply (ENNReal.pow_lt_top_iff.mp ?_).resolve_right (by decide : (2 : ℕ) ≠ 0)
-    rw [eLpNorm_two_sq]
+    rw [eLpNorm_two_sq (by fun_prop)]
     exact hE.trans_lt (by finiteness)
   exact hLp.integrable (by norm_num)
 

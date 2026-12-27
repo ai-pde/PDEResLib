@@ -76,7 +76,7 @@ private theorem exists_cutoff_maxwell_difference_le
   have hg := g.continuous.measurable
   have hg₂ : Integrable (fun v => g v ^ 2) := by
     simpa only [Real.norm_eq_abs, sq_abs] using
-      (g.memLp 2 volume).integrable_norm_pow two_ne_zero
+      (g.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
   obtain ⟨hG, hL⟩ := hA.integrableOn_maxwellian_cancellationGain_loss hε
   have hMi : Integrable M (volume : Measure V) :=
     integrable_maxwellian (ρ := 1) (u := (0 : V)) (θ := 1) (by norm_num)
@@ -245,7 +245,7 @@ private theorem exists_maxwellSchwartz_energy_le_forward
       fun_prop
     exact (SchwartzMap.smulLeftCLM_apply_apply hw m v).trans (congrArg _ (hm v))
   let L := eLpNorm (mW : V → ℝ) 1 volume
-  have hL : L ≠ ⊤ := (mW.memLp 1 volume).eLpNorm_ne_top
+  have hL : L ≠ ⊤ := (mW.memLp 1 one_ne_zero volume).eLpNorm_ne_top
   have hkm : Measurable K.kin := by
     rw [show K.kin = (fun _ => 1) from funext hk]
     exact measurable_const

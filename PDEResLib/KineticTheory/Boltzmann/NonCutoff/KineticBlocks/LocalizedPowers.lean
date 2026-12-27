@@ -240,7 +240,7 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
   let f := (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
   have hf : Measurable f :=
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator measurableSet_ball
-  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hf.aestronglyMeasurable).trans ?_
+  refine (YoungConvolution.eLpNorm_convolution_le_top_left volume (by fun_prop) hf.aestronglyMeasurable).trans ?_
   gcongr
   rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
@@ -568,7 +568,7 @@ theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le_top
     eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (norm ⁻¹' Ioc r R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
         eLpNorm k 1 volume * ENNReal.ofReal (M * max (r ^ γ) (R ^ γ)) := by
-  refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk).trans ?_
+  refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk (by fun_prop)).trans ?_
   gcongr
   rw [eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (ae_of_all _ fun x => ?_)

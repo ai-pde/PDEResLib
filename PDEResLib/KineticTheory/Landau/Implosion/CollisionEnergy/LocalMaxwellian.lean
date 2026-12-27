@@ -324,7 +324,7 @@ theorem isSchwartzFn_ref {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) {c : ℝ} (hc
 theorem schwartzFn_integrable_sq {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) :
     Integrable fun x => f x ^ 2 := by
   obtain ⟨φ, rfl⟩ := hf
-  exact (memLp_two_iff_integrable_sq φ.continuous.aestronglyMeasurable).1 (φ.memLp 2)
+  exact (memLp_two_iff_integrable_sq φ.continuous.aestronglyMeasurable).1 (φ.memLp 2 two_ne_zero)
 
 /-- `wL2² = ∫ ⟨V̊⟩^{−2N} f²`. -/
 theorem wL2_sq {N : ℝ} (c : ℝ) (u : Vel 3) {f : Vel 3 → ℝ} (hf : Continuous f) :

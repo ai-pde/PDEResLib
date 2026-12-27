@@ -102,7 +102,7 @@ theorem integral_weakFDeriv_mul_swap {f g : E → ℝ}
       Tendsto (fun n => ∫ x, fD d x * G e n x ∂μ) atTop
         (𝓝 (∫ x, fD d x * gD e x ∂μ)) :=
     tendsto_integral_bilin_of_tendsto_eLpNorm (ContinuousLinearMap.mul ℝ ℝ)
-      (fun _ => hFD d) (hFD d) (fun n => (G e n).memLp 2 μ) (hGD e) (by simp) (hG e)
+      (fun _ => hFD d) (hFD d) (fun n => (G e n).memLp 2 two_ne_zero μ) (hGD e) (by simp) (hG e)
   exact tendsto_nhds_unique (hL v w) ((hL w v).congr (fun n => (hS n).symm))
 
 /-- The momentum stress of (6.3), paired with the first derivative of

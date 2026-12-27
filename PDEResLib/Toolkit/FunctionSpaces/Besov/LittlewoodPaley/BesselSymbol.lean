@@ -257,7 +257,7 @@ theorem exists_eLpNorm_fourierInv_le_seminorm :
   simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
     FourierTransform.fourierInvCLM_apply, SchwartzMap.toLpCLM_apply,
     SchwartzMap.norm_toLp] at h
-  rw [← ENNReal.ofReal_toReal ((𝓕⁻ m : 𝓢(V, ℂ)).memLp 1 volume).eLpNorm_ne_top]
+  rw [← ENNReal.ofReal_toReal ((𝓕⁻ m : 𝓢(V, ℂ)).memLp 1 one_ne_zero volume).eLpNorm_ne_top]
   exact ENNReal.ofReal_le_ofReal h
 
 /-- `‖𝓕⁻ m_ε‖_{L¹}` is bounded uniformly in `ε ∈ (0, 1]`. -/

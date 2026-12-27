@@ -268,7 +268,7 @@ theorem ae_convolutionExistsAt_of_memLp {G₁ : E → F₁} {G₂ : E → F₂} 
   have hKi : ∫⁻ η, K η = ∫⁻ η, ‖G₁ η‖ₑ :=
     lintegral_congr_ae (hG₁.1.ae_eq_mk.mono fun η h => by simp only [K, h])
   have hLi : ∫⁻ η, L η ^ 2 = eLpNorm G₂ 2 volume ^ 2 := by
-    rw [eLpNorm_two_sq]
+    rw [eLpNorm_two_sq (by fun_prop)]
     exact lintegral_congr_ae (hG₂.aestronglyMeasurable.ae_eq_mk.mono fun η h => by simp only [L, h])
   have hfin : ∫⁻ ξ, (∫⁻ η, K η * L (ξ - η)) ^ 2 ≠ ⊤ := by
     refine ne_top_of_le_ne_top ?_ (lintegral_convolution_sq_le hK.aemeasurable hL)

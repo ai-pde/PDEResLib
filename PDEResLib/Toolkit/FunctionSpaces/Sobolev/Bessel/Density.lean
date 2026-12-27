@@ -230,7 +230,7 @@ theorem coeFn_fourierRep_ofSchwartz (f : 𝓢(E, F)) :
     (Lp.toTemperedDistribution_toLp_eq f).symm
   have h := fourierRep_ae_eq_fourier_lp _ e
   rw [SchwartzMap.toLp_fourier_eq] at h
-  exact h.trans ((𝓕 f).coeFn_toLp 2 volume)
+  exact h.trans ((𝓕 f).coeFn_toLp two_ne_zero volume)
 
 /-- The Fourier transform of a Schwartz function `f ∈ H^s`, as an element of
 `L²((1 + ‖ξ‖²)^s dξ)`, is the Schwartz function `𝓕f`. -/
@@ -238,7 +238,7 @@ theorem fourierRep_ofSchwartz (f : 𝓢(E, F)) :
     fourierRep (ofSchwartz f : BesselPotentialSpace E F s 2) = (𝓕 f).toLp 2 (hsMeasure E s) := by
   refine Lp.ext ((hsMeasure_absolutelyContinuous s).ae_le ?_)
   filter_upwards [coeFn_fourierRep_ofSchwartz f,
-    (absolutelyContinuous_hsMeasure s).ae_le ((𝓕 f).coeFn_toLp 2 (hsMeasure E s))] with ξ h₁ h₂
+    (absolutelyContinuous_hsMeasure s).ae_le ((𝓕 f).coeFn_toLp two_ne_zero (hsMeasure E s))] with ξ h₁ h₂
   rw [h₁, h₂]
 
 /-- `‖f‖²_{H^s} = ∫ (1 + ‖ξ‖²)^s ‖𝓕f(ξ)‖² dξ` for a Schwartz function `f`. -/

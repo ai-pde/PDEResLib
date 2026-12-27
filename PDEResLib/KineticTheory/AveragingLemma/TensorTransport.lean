@@ -34,7 +34,7 @@ private theorem velocityPairing_apply (φ : 𝓢(Vel d, ℂ)) (u : L²ᵥ) :
   rw [velocityPairing, ContinuousLinearMap.lpPairing_eq_integral,
     Lp.toTemperedDistribution_apply]
   apply integral_congr_ae
-  filter_upwards [φ.coeFn_toLp 2 volume] with v hv
+  filter_upwards [φ.coeFn_toLp two_ne_zero volume] with v hv
   change (φ.toLp 2 : L²ᵥ) v * u v = φ v * u v
   rw [hv]
 
@@ -112,7 +112,7 @@ private theorem scalarModeEquation {f g : L²ₜₓ} (hfg : IsWeakWholeSpaceTran
     rw [hdist]
     have hInt (i : Option (Fin d)) :
         Integrable (fun p => (SchwartzMap.smulLeftCLM ℂ (coordinateSymbol i) ψ) p • F i p) :=
-      ((SchwartzMap.smulLeftCLM ℂ (coordinateSymbol i) ψ).memLp 2 volume).integrable_mul
+      ((SchwartzMap.smulLeftCLM ℂ (coordinateSymbol i) ψ).memLp 2 two_ne_zero volume).integrable_mul
         (Lp.memLp (F i))
     have heq (i : Option (Fin d)) :
         (fun p => (SchwartzMap.smulLeftCLM ℂ (coordinateSymbol i) ψ) p • F i p) =
@@ -238,8 +238,8 @@ private theorem toTemperedDistribution_timeSpaceTest_apply {r : TimeSpace d × V
     exact h1.trans h2
   clear_value U
   have hint : Integrable (fun q : TimeSpace d × Vel d => ζ q.1 * velocityTest φ i q.2 * r q) :=
-    ((ζ.memLp 2 volume).mul_prod ENNReal.ofNat_ne_top
-      ((velocityTest φ i).memLp 2 volume)).integrable_mul hr
+    ((ζ.memLp 2 two_ne_zero volume).mul_prod ENNReal.ofNat_ne_top
+      ((velocityTest φ i).memLp 2 two_ne_zero volume)).integrable_mul hr
   rw [Lp.toTemperedDistribution_apply, Measure.volume_eq_prod, integral_prod _ hint]
   refine integral_congr_ae ?_
   filter_upwards [(velocityFunctional φ i).coeFn_compLp U, hsec] with z hz hUz
@@ -266,8 +266,8 @@ theorem isWeakWholeSpaceTransport_of_integral_eq {u w : TimeSpace d × Vel d →
   ext χ
   have hint (i : Option (Fin d)) : Integrable (fun q : TimeSpace d × Vel d =>
       fderiv ℝ χ q.1 (EuclideanSpace.single i 1) * velocityTest φ i q.2 * u q) :=
-    (((∂_{EuclideanSpace.single i (1 : ℝ)} χ).memLp 2 volume).mul_prod ENNReal.ofNat_ne_top
-      ((velocityTest φ i).memLp 2 volume)).integrable_mul hu
+    (((∂_{EuclideanSpace.single i (1 : ℝ)} χ).memLp 2 two_ne_zero volume).mul_prod ENNReal.ofNat_ne_top
+      ((velocityTest φ i).memLp 2 two_ne_zero volume)).integrable_mul hu
   simp only [sum_apply, lineDerivOp_apply_apply, map_neg]
   simp only [toTemperedDistribution_timeSpaceTest_apply hw,
     toTemperedDistribution_timeSpaceTest_apply hu, timeSpaceDirection,

@@ -47,7 +47,7 @@ theorem eLpNorm_sqrt_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (hw : AEMeasurable w μ) (hnn : ∀ᵐ x ∂μ, 0 ≤ w x) (g : α → E) :
     eLpNorm (fun x => √(w x) • g x) 2 μ =
       eLpNorm g 2 (μ.withDensity fun x => ENNReal.ofReal (w x)) := by
-  rw [← eLpNorm_rpow_smul hw hnn two_ne_zero ENNReal.ofNat_ne_top g]
+  rw [← eLpNorm_rpow_smul hw hnn two_ne_zero ENNReal.ofNat_ne_top (g := g) (by fun_prop)]
   congr 1
   funext x
   rw [Real.sqrt_eq_rpow]
@@ -64,7 +64,7 @@ theorem memLp_sqrt_smul (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x
   have hm : AEStronglyMeasurable (fun x => √(w x) • g x) μ :=
     hw.sqrt.aestronglyMeasurable.smul
       (hg.aestronglyMeasurable.mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos))
-  rw [memLp_iff,
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
     eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le)]
   exact hg.eLpNorm_lt_top
 
@@ -75,7 +75,7 @@ theorem memLp_inv_sqrt_smul (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 <
     MemLp (fun x => (√(w x))⁻¹ • g x) 2 (μ.withDensity fun x => ENNReal.ofReal (w x)) := by
   have hm : AEStronglyMeasurable (fun x => (√(w x))⁻¹ • g x) μ :=
     hw.sqrt.inv.aestronglyMeasurable.smul hg.aestronglyMeasurable
-  rw [memLp_iff,
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
     ← eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le)]
   have hm' : AEStronglyMeasurable (fun x => √(w x) • ((√(w x))⁻¹ • g x)) μ :=
     hw.sqrt.aestronglyMeasurable.smul hm

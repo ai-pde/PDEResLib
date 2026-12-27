@@ -113,7 +113,7 @@ theorem ae_enorm_schwartz_le_of_fourier_support_ball
       =ᵐ[volume] 𝓕 (f : V → ℂ) := by
     rw [SchwartzMap.toLp_fourier_eq]
     simpa only [SchwartzMap.fourier_coe] using
-      (𝓕 f : 𝓢(V, ℂ)).coeFn_toLp 2 (volume : Measure V)
+      (𝓕 f : 𝓢(V, ℂ)).coeFn_toLp two_ne_zero (volume : Measure V)
   have ha : ∀ᵐ ξ ∂volume, ξ ∉ A → (𝓕 (f.toLp 2 volume) : Lp ℂ 2 volume) ξ = 0 := by
     filter_upwards [hF] with ξ hξ hnot
     rw [hξ]
@@ -134,8 +134,8 @@ theorem ae_enorm_schwartz_le_of_fourier_support_ball
     simp only [div_eq_mul_inv, one_mul]
     exact mul_comm _ _
   have hn : ENNReal.ofReal ‖f.toLp 2 volume‖ = eLpNorm f 2 volume := by
-    rw [SchwartzMap.norm_toLp, ENNReal.ofReal_toReal (f.memLp 2 volume).eLpNorm_ne_top]
-  filter_upwards [hb, f.coeFn_toLp 2 (volume : Measure V)] with x hx hfx
+    rw [SchwartzMap.norm_toLp, ENNReal.ofReal_toReal (f.memLp 2 two_ne_zero volume).eLpNorm_ne_top]
+  filter_upwards [hb, f.coeFn_toLp two_ne_zero (volume : Measure V)] with x hx hfx
   rw [hfx] at hx
   rw [← ofReal_norm]
   apply (ENNReal.ofReal_le_ofReal hx).trans_eq

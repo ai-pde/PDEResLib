@@ -160,7 +160,7 @@ private theorem rp_annulus {r₁ r₂ : ℝ} (h0 : 0 < r₁) (hle : r₁ ≤ r�
 private theorem rp_exists_annulus (hr : 0 < r) (hS : Disjoint (sphere c r) (_root_.spectrum ℂ T)) :
     ∃ ε > 0, ε < r ∧ Disjoint (closedBall c (r + ε) \ ball c (r - ε)) (_root_.spectrum ℂ T) := by
   obtain ⟨δ, hδ, hsub⟩ := (isCompact_sphere c r).exists_thickening_subset_open
-    (spectrum.isClosed T).isOpen_compl hS.subset_compl_right
+    (spectrum.isClosed ℂ T).isOpen_compl hS.subset_compl_right
   refine ⟨min (δ / 2) (r / 2), by positivity, (min_le_right _ _).trans_lt (by linarith), ?_⟩
   rw [Set.disjoint_left]
   intro z hz hzσ

@@ -31,7 +31,7 @@ theorem memLp_velocityMoment {f : P → ℝ} (hf : MemLp f 2 volume)
   filter_upwards [velocityMomentCLM_apply_ae ψL F, he] with x hx hF
   rw [hx]
   apply integral_congr_ae
-  filter_upwards [hF, ψ.coeFn_toLp 2 volume] with v hv hp
+  filter_upwards [hF, ψ.coeFn_toLp two_ne_zero volume] with v hv hp
   rw [hv, hp]
 
 private theorem lineDeriv_schwartzTensor_position (φ : 𝓢(X, ℝ)) (ψ : 𝓢(Y, ℝ)) (d : X) :
@@ -61,9 +61,9 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.velocityMoment {f g : P → ℝ} {d : 
     at he
   dsimp only [U] at he
   have hDF : MemLp (fun z : P => D z.1 * ψ z.2) 2 volume :=
-    (schwartzTensor D ψ).memLp 2 (volume : Measure P)
+    (schwartzTensor D ψ).memLp 2 two_ne_zero (volume : Measure P)
   have hUG : MemLp (fun z : P => u z.1 * ψ z.2) 2 volume :=
-    U.memLp 2 (volume : Measure P)
+    U.memLp 2 two_ne_zero (volume : Measure P)
   have hF : Integrable (fun z : P => f z * (D z.1 * ψ z.2)) volume := hf.integrable_mul hDF
   have hG : Integrable (fun z : P => g z * (u z.1 * ψ z.2)) volume := hg.integrable_mul hUG
   have h₁ := integral_mul_velocityMoment f D ψ hF
@@ -98,7 +98,7 @@ theorem _root_.PDEResLib.HasWeakLineDeriv.velocityTensor {f g : X → ℝ} {d : 
   have hd₂ : MemLp (fun z : P => fderiv ℝ φ z (d, 0)) 2 volume := by
     have he : (dφ : P → ℝ) = fun z => fderiv ℝ φ z (d, 0) :=
       funext fun z => SchwartzMap.lineDerivOp_apply_eq_fderiv (d, 0) φS z
-    have h := dφ.memLp 2 (volume : Measure P)
+    have h := dφ.memLp 2 two_ne_zero (volume : Measure P)
     rwa [he] at h
   have iF : Integrable (fun z : P => fderiv ℝ φ z (d, 0) * (f z.1 * ψ z.2)) volume :=
     hd₂.integrable_mul hF

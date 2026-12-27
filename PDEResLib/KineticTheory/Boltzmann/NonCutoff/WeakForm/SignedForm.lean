@@ -723,7 +723,7 @@ theorem tendsto_signedWeakCollision_of_schwartz
     have hb : L = fun u => ‖u.toLp 1 (volume : Measure (Vel d))‖ := by
       funext u
       change (∫ v, ‖u v‖) = ‖u.toLp 1 (volume : Measure (Vel d))‖
-      rw [Lp.norm_def, eLpNorm_congr_ae (u.coeFn_toLp 1 volume),
+      rw [Lp.norm_def, eLpNorm_congr_ae (u.coeFn_toLp one_ne_zero volume),
         eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable, integral_norm_eq_lintegral_enorm
           u.continuous.measurable.aestronglyMeasurable]
     rw [hb]

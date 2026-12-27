@@ -332,7 +332,7 @@ theorem exists_enorm_far_cutoff_commutator_angularTerm_le {K : CollisionKernel 3
   have hMfin : N 0 M ≠ ⊤ := by
     let m := (stdMaxwellianPowerSchwartz 3 (ρ / 8) (by positivity)).postcompCLM Complex.reCLM
     have hm : (m : V → ℝ) = M := by ext u; simp [m, M]
-    simpa only [N, Real.rpow_zero, one_mul, hm] using (m.memLp 2 volume).eLpNorm_ne_top
+    simpa only [N, Real.rpow_zero, one_mul, hm] using (m.memLp 2 two_ne_zero volume).eLpNorm_ne_top
   let E := D * ENNReal.ofReal A * N 0 M
   refine ⟨E, by unfold E; finiteness, fun {ε} hε {f g h} hf hg hh => ?_⟩
   let I (v u : V) := ∫ σ : S, (K.angularTruncation ε).ang (⟪v - u, (σ : V)⟫ / ‖v - u‖) *

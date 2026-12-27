@@ -111,7 +111,7 @@ theorem eLpNorm_convolution_schwartz_le (K : 𝓢(V, ℂ)) {h : V → ℂ} (hh :
 theorem memLp_convolution_schwartz (K : 𝓢(V, ℂ)) {h : V → ℂ} (hh : MemLp h r volume) :
     MemLp ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) r volume :=
   YoungConvolution.memLp_convolution_mulC volume le_rfl Fact.out (by rw [inv_one, add_comm])
-    (K.memLp 1 volume) hh
+    (K.memLp 1 one_ne_zero volume) hh
 
 /-- The `L¹` norm of the low-frequency kernel does not depend on `N`. -/
 theorem eLpNorm_lowKernel (N : ℕ) : eLpNorm (χ.lowKernel N) 1 volume = χ.lowConst 1 := by

@@ -27,7 +27,7 @@ theorem exists_microscopicNonIsotropicEnergy_le_dirichletForm_of_defect
   obtain ⟨C, hC, hweight⟩ := exists_weightedVelocityEnergy_sub_macroProj_le_dirichletForm
     hγ hs ha haπ hc hk hlow
   refine ⟨A + B * C, by finiteness, fun g => ?_⟩
-  have hW := hweight g.continuous.measurable (g.memLp 2 volume)
+  have hW := hweight g.continuous.measurable (g.memLp 2 two_ne_zero volume)
     (memLp_bracket_rpow_mul_sub_macroProj ((γ + 2 * s) / 2) g)
   have he : (subMacroProjSchwartz g : Vel 3 → ℝ) =
       fun v => g v - macroProj 0 1 g v := funext (subMacroProjSchwartz_apply g)

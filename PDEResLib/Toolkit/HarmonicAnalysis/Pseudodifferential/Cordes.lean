@@ -70,7 +70,7 @@ theorem exists_enorm_leftSymbolPairing_le (hd : Module.finrank ℝ E < 4) :
   let W := ∫⁻ x, ‖w x‖ₑ ^ 2
   have hWe : ENNReal.ofReal (∫ x, ‖w x‖ ^ 2 : ℝ) = W := by
     rw [ofReal_integral_eq_lintegral_ofReal
-      ((w.memLp 2 volume).integrable_norm_pow (by norm_num))
+      ((w.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num))
       (Eventually.of_forall fun x => sq_nonneg ‖w x‖)]
     apply lintegral_congr
     intro x
@@ -129,7 +129,7 @@ private theorem exists_memLp_two_of_schwartz_pairing {q : E → ℂ} (hq : Conti
     change S (schwartzToL2 f) = ∫ x, f x * q x at h
     rw [← h, ← hu, InnerProductSpace.toDual_apply_apply, MeasureTheory.L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [(f.memLp 2 volume).coeFn_toLp] with x hx
+    filter_upwards [(f.memLp 2 two_ne_zero volume).coeFn_toLp] with x hx
     change (schwartzToL2 f) x = f x at hx
     change (schwartzToL2 f) x * conj (u x) = f x * conj (u x)
     rw [hx]
@@ -171,9 +171,9 @@ private theorem continuous_leftQuantize {a : P → ℂ} (ha : Continuous a)
 
 private theorem half_rpow_lintegral_schwartz (f : 𝓢(E, ℂ)) :
     (∫⁻ x, ‖f x‖ₑ ^ 2) ^ (1 / 2 : ℝ) = ENNReal.ofReal ‖schwartzToL2 f‖ := by
-  rw [← eLpNorm_two_sq, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+  rw [← eLpNorm_two_sq (by fun_prop), ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num [schwartzToL2, SchwartzMap.norm_toLp, ENNReal.ofReal_toReal,
-    (f.memLp 2 volume).eLpNorm_ne_top]
+    (f.memLp 2 two_ne_zero volume).eLpNorm_ne_top]
 
 /-- Cordes's estimate on Schwartz inputs, with the quantization given by the Fourier integral. -/
 theorem exists_memLp_leftQuantize_le (hd : Module.finrank ℝ E < 4) :

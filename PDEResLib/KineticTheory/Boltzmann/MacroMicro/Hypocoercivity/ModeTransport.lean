@@ -91,8 +91,8 @@ theorem modeSpeedSchwartz_apply (ξ : Vel 3) (f : 𝓢(Vel 3, ℝ)) (v : Vel 3) 
 theorem schwartz_mem_modeSpeedDomain (ξ : Vel 3) (f : 𝓢(Vel 3, ℝ)) :
     f.toLp 2 volume ∈ (modeSpeedOp ξ).domain := by
   change MemLp (fun v => modeSpeed ξ v * f.toLp 2 volume v) 2 volume
-  exact ((modeSpeedSchwartz ξ f).memLp 2 volume).ae_eq <|
-    (f.coeFn_toLp 2 volume).mono fun v hv => by
+  exact ((modeSpeedSchwartz ξ f).memLp 2 two_ne_zero volume).ae_eq <|
+    (f.coeFn_toLp two_ne_zero volume).mono fun v hv => by
       change modeSpeedSchwartz ξ f v = modeSpeed ξ v * (f.toLp 2 volume) v
       rw [modeSpeedSchwartz_apply, hv]
 
@@ -102,7 +102,7 @@ theorem modeSpeedOp_schwartz (ξ : Vel 3) (f : 𝓢(Vel 3, ℝ)) :
       (modeSpeedSchwartz ξ f).toLp 2 volume := by
   apply Lp.ext
   filter_upwards [modeSpeedOp_apply_ae ξ ⟨f.toLp 2 volume, schwartz_mem_modeSpeedDomain ξ f⟩,
-    f.coeFn_toLp 2 volume, (modeSpeedSchwartz ξ f).coeFn_toLp 2 volume] with v h₁ h₂ h₃
+    f.coeFn_toLp two_ne_zero volume, (modeSpeedSchwartz ξ f).coeFn_toLp two_ne_zero volume] with v h₁ h₂ h₃
   rw [h₁, h₃, modeSpeedSchwartz_apply]
   exact congrArg (modeSpeed ξ v * ·) h₂
 

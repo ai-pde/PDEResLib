@@ -318,8 +318,8 @@ private theorem lintegral_norm_rpow_mul_schwartz_ne_top {q : ℝ}
     exact mul_le_of_le_one_left'
       (ENNReal.rpow_le_one_of_one_le_of_neg h₁ (neg_neg_of_pos hq₀))
   have hf₂ : (∫⁻ x, ‖f x‖ₑ ^ 2) ≠ ⊤ := by
-    rw [← eLpNorm_two_sq]
-    exact ENNReal.pow_ne_top (f.memLp 2 volume).eLpNorm_ne_top
+    rw [← eLpNorm_two_sq (by fun_prop)]
+    exact ENNReal.pow_ne_top (f.memLp 2 two_ne_zero volume).eLpNorm_ne_top
   change (∫⁻ x, F x) ≠ ⊤
   rw [← lintegral_add_compl _ hB]
   exact ENNReal.add_ne_top.mpr
@@ -370,7 +370,7 @@ theorem exists_lintegral_relative_rpow_schwartz_le_bessel {σ : ℝ}
     rw [hdiff, div_eq_mul_inv, ← ENNReal.rpow_neg]
     simp only [K, show Module.finrank ℝ V = 3 from hn, Nat.cast_ofNat]
     rw [show -((3 : ℝ) + σ * 2) = -3 - 2 * σ by ring, mul_comm, ENNReal.rpow_ofNat]
-  rw [hsc, fracDiffENorm_two_sq_eq (F.memLp 2 volume), mul_assoc]
+  rw [hsc, fracDiffENorm_two_sq_eq (F.memLp 2 two_ne_zero volume), mul_assoc]
   apply mul_le_mul_right
   change fracFourierConst n σ *
     homogeneousSobolevENorm σ ((F.toLp 2 volume : Lp ℂ 2 (volume : Measure V)) :
@@ -429,7 +429,7 @@ theorem exists_lintegral_relative_rpow_fderiv_le_bessel {σ : ℝ}
     rcases eq_or_lt_of_le hσ₀ with h | h
     · subst σ
       refine ⟨1, by norm_num, fun f u => ?_⟩
-      rw [BesselPotentialSpace.enorm_ofSchwartz_zero, eLpNorm_two_sq]
+      rw [BesselPotentialSpace.enorm_ofSchwartz_zero, eLpNorm_two_sq (by fun_prop)]
       simp only [mul_zero, neg_zero, ENNReal.rpow_zero, one_mul,
         SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, ← ofReal_norm, Complex.norm_real]
       rfl

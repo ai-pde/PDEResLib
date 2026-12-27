@@ -37,7 +37,7 @@ theorem HasSeparatedMomentEquation.ae_eq_primitive {d : ℕ} {T : ℝ}
       rintro z ⟨c, rfl⟩
       refine ⟨c.2.1.toSchwartzMap c.2.2, c.2.1, ?_⟩
       apply Lp.ext
-      exact ((c.2.1.toSchwartzMap c.2.2).coeFn_toLp 2 volume).trans
+      exact ((c.2.1.toSchwartzMap c.2.2).coeFn_toLp two_ne_zero volume).trans
         (MemLp.coeFn_toLp _).symm)
   apply ae_eq_add_intervalIntegral_of_forall_weak_initial
     (hD.mono (Submodule.subset_span (R := ℝ))) hq hr
@@ -170,7 +170,7 @@ theorem HasPhaseWeakEquation.ae_eq_moment_primitive {d : ℕ} {T : ℝ}
     rw [mul_comm k]
     congr 1
     apply integral_congr_ae
-    filter_upwards [hv, c.coeFn_toLp 2 volume] with x hx hcx
+    filter_upwards [hv, c.coeFn_toLp two_ne_zero volume] with x hx hcx
     rw [hx, hcx, mul_comm]
   obtain ⟨hi₀, hi, hFlux, hSource⟩ := hTest η hη hEnd
   have hMom := h.moment_identity η ψ hη hψ hEnd hi₀ hi

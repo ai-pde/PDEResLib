@@ -70,7 +70,7 @@ theorem hasWeakLineDeriv_of_lineDerivOp_eq_add_sum {ι : Type*} [Fintype ι]
       (hφ.differentiable (by simp) x).hasFDerivAt).fderiv
     exact congrArg (fun L : E →L[ℝ] ℂ => L v) h
   have hint (χ : 𝓢(E, ℂ)) (u : Lp ℂ 2 μ) : Integrable (fun x => χ x * u x) μ :=
-    (χ.memLp 2 μ).integrable_mul (Lp.memLp u)
+    (χ.memLp 2 two_ne_zero μ).integrable_mul (Lp.memLp u)
   have h1 := congrArg (fun T : 𝓢'(E, ℂ) => T ψ) h
   simp only [lineDerivOp_apply_apply, add_apply, map_neg,
     Lp.toTemperedDistribution_apply, FunLike.coe_sum, Finset.sum_apply,
@@ -235,10 +235,10 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv
       ‖t‖ₑ ^ 2 * ∫⁻ η in Ω, ‖D η‖ₑ ^ 2 := by
     calc ∫⁻ η in A, ‖F (η + t • k) - F η‖ₑ ^ 2
         = eLpNorm (fun η => F (η + t • k) - F η) 2 (volume.restrict A) ^ 2 :=
-          by rw [eLpNorm_two_sq]
+          by rw [eLpNorm_two_sq (by fun_prop)]
       _ ≤ eLpNorm (t • D) 2 (volume.restrict Ω) ^ 2 := by gcongr
       _ = ∫⁻ η in Ω, ‖(t • D) η‖ₑ ^ 2 := by
-        rw [eLpNorm_two_sq]
+        rw [eLpNorm_two_sq (by fun_prop)]
       _ = _ := by
         simp only [Pi.smul_apply, enorm_smul, mul_pow]
         exact lintegral_const_mul' _ _ (by simp)

@@ -17,8 +17,8 @@ private theorem densityVector_apply_ae :
   let a := 3 / Real.sqrt 6
   have hs : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
   filter_upwards [Lp.coeFn_sub m (a • e), Lp.coeFn_smul a e,
-    (macroBasisSchwartz (d := 3) .mass).coeFn_toLp 2 volume,
-    (macroBasisSchwartz (d := 3) .energy).coeFn_toLp 2 volume] with v h₁ h₂ h₃ h₄
+    (macroBasisSchwartz (d := 3) .mass).coeFn_toLp two_ne_zero volume,
+    (macroBasisSchwartz (d := 3) .energy).coeFn_toLp two_ne_zero volume] with v h₁ h₂ h₃ h₄
   change (m - a • e : ModeVelocity) v = _
   rw [h₁, Pi.sub_apply, h₂, Pi.smul_apply, smul_eq_mul]
   change (macroBasisSchwartz (d := 3) .mass).toLp 2 volume v -

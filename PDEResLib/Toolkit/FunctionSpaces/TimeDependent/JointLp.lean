@@ -202,8 +202,9 @@ theorem ae_memLp_prodMk_left (hp : p ≠ ∞) {f : T × Y → E} (hf : MemLp f p
       exact ((memLp_exponent_zero hf.aestronglyMeasurable).1 hf).ne
     filter_upwards [hf.aestronglyMeasurable.prodMk_left,
       Measure.ae_measure_lt_top (measurableSet_toMeasurable _ _) hs] with t ht hlt
-    exact (memLp_exponent_zero ht).2 ((measure_mono fun y hy =>
-      subset_toMeasurable (μ.prod ν) (Function.support f) hy).trans_lt hlt)
+    have hsub : Function.support (fun y => f (t, y)) ⊆ Prod.mk t ⁻¹' s := fun y hy =>
+      subset_toMeasurable (μ.prod ν) (Function.support f) hy
+    exact (memLp_exponent_zero ht).2 ((measure_mono hsub).trans_lt hlt)
   have hint := (memLp_prod_iff_lintegral_lintegral hp0 hp hf.aestronglyMeasurable).1 hf
   filter_upwards [hf.aestronglyMeasurable.prodMk_left,
     ae_lt_top' (hf.aestronglyMeasurable.enorm.pow_const _).lintegral_prod_right' hint.ne] with t ht hlt

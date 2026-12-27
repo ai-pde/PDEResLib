@@ -151,7 +151,7 @@ theorem unitaryFTInv_eq (g : V → E) (x : V) :
     unitaryFTInv g x = unitaryConst V • 𝓕⁻ g ((2 * π)⁻¹ • x) := by
   rw [Real.fourierInv_eq']
   unfold unitaryFTInv
-  congr 1
+  refine congrArg (unitaryConst V • ·) ?_
   refine congrArg (fun h : V → E => ∫ ξ, h ξ) ?_
   funext ξ
   congr 2
@@ -632,7 +632,7 @@ lemma integrable_conj_mul (g h : 𝓢(V, ℂ)) : Integrable (fun x => conj (g x)
   rfl
 
 lemma integrable_norm_sq (g : 𝓢(V, ℂ)) : Integrable (fun x => ‖g x‖ ^ 2) :=
-  (g.memLp 2).integrable_norm_pow (p := 2) two_ne_zero
+  (g.memLp 2 two_ne_zero).integrable_norm_pow (p := 2) two_ne_zero
 
 lemma integral_conj_mul_self (f : 𝓢(V, ℂ)) :
     ∫ x, conj (f x) * f x = ((∫ x, ‖f x‖ ^ 2 : ℝ) : ℂ) := by

@@ -33,8 +33,8 @@ theorem memLp_two_mul_of_ae_eLpNorm_slice_le {g : Vel d → ℝ} (hg : MemLp g 2
   have h2 : (2 : ℝ≥0∞).toReal = 2 := by norm_num
   have hgm : AEStronglyMeasurable (fun z : Vel d × Vel d => g z.1) volume :=
     hg.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
-  refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
-    ENNReal.ofNat_ne_top (hgm.mul hf)).2 ?_
+  refine (memLp_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
+    ENNReal.ofNat_ne_top (hgm.fun_mul hf)).2 ?_
   rw [h2]
   have hsq (x : Vel d) (v : Vel d) :
       ‖g x * f (x, v)‖ₑ ^ (2 : ℝ) = ‖g x‖ₑ ^ (2 : ℝ) * ‖f (x, v)‖ₑ ^ (2 : ℝ) := by

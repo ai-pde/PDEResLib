@@ -98,7 +98,7 @@ theorem exists_eLpNorm_le_parabolic_mul (μ : Measure E) [μ.IsAddHaarMeasure]
       exact eLpNorm_mono_eNorm_ae (by fun_prop) (hvG.mono fun x hx => by
         simp only [← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal (hx.trans (Real.le_norm_self _)))
-    rw [← eLpNorm_ofReal_rpow_eq_lintegral _ hQ, ← eLpNorm_two_sq]
+    rw [← eLpNorm_ofReal_rpow_eq_lintegral _ hQ, ← eLpNorm_two_sq (by fun_prop)]
     calc _ ≤ ((C : ℝ≥0∞) * eLpNorm (fun x => w (t, x)) 2 μΩ ^ a *
           eLpNorm (fun x => G (t, x)) 2 μΩ ^ b) ^ Q := by
           refine ENNReal.rpow_le_rpow ((hGN Ω _ hv).trans ?_) hQ.le
@@ -109,7 +109,7 @@ theorem exists_eLpNorm_le_parabolic_mul (μ : Measure E) [μ.IsAddHaarMeasure]
   -- Tonelli
   have key : eLpNorm w (ENNReal.ofReal Q) (ν.prod μΩ) ^ Q ≤ ((C : ℝ≥0∞) * A ^ a * B ^ b) ^ Q := by
     have hGm : AEMeasurable (fun z => ‖G z‖ₑ ^ 2) (ν.prod μΩ) := hG.enorm.pow_const _
-    rw [eLpNorm_ofReal_rpow_eq_lintegral _ hQ, hpow, eLpNorm_two_sq]
+    rw [eLpNorm_ofReal_rpow_eq_lintegral _ hQ, hpow, eLpNorm_two_sq (by fun_prop)]
     calc _ ≤ ∫⁻ t, ∫⁻ x, ‖w (t, x)‖ₑ ^ Q ∂μΩ ∂ν :=
         lintegral_prod_le (μ := ν) (ν := μΩ) (fun z : T × E => ‖w z‖ₑ ^ Q)
       _ ≤ ∫⁻ t, K * ∫⁻ x, ‖G (t, x)‖ₑ ^ 2 ∂μΩ ∂ν := lintegral_mono_ae hslice'

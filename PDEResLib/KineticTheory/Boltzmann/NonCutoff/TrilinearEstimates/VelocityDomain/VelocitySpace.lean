@@ -48,7 +48,7 @@ f) 2 K.collisionMeasure ^ 2`. -/
 theorem nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq (K : CollisionKernel 3)
     {f : V → ℝ} (hf : Measurable f) :
     nonIsotropicEnergy K f = eLpNorm (velocityCollisionVector f) 2 K.collisionMeasure ^ 2 := by
-  rw [eLpNorm_two_sq]
+  rw [eLpNorm_two_sq (by fun_prop)]
   exact sliceEnergy_eq_lintegral_collisionVector K (hf.comp measurable_snd) 0
 
 /-- The ambient Hilbert product for the velocity slice of the dissipation

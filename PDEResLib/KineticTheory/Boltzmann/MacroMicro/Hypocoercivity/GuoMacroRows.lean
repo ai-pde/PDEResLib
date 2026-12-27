@@ -23,7 +23,7 @@ private theorem modeDualMoment_of_expansion (f : ModeVelocity) (r : MacroMomentI
     apply Lp.ext
     filter_upwards [hf, Lp.coeFn_finsetSum (s := Finset.univ) (fun j => r j • φ j),
       ae_all_iff.mpr (fun j => Lp.coeFn_smul (r j) (φ j)),
-      ae_all_iff.mpr (fun j => (macroMomentSchwartz j).coeFn_toLp 2 volume)] with v h h₁ h₂ h₃
+      ae_all_iff.mpr (fun j => (macroMomentSchwartz j).coeFn_toLp two_ne_zero volume)] with v h h₁ h₂ h₃
     rw [h, h₁, Finset.sum_apply]
     exact Finset.sum_congr rfl fun j _ => by rw [h₂ j, Pi.smul_apply, smul_eq_mul, h₃ j]
   rw [he, modeDualMoment, innerSL_apply_apply, real_inner_comm, sum_inner]

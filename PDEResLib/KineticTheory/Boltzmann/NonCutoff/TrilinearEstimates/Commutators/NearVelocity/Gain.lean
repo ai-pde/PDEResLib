@@ -209,9 +209,9 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_near_cutoff_weightCommutator_
     simp_rw [he]
     simpa only [P, mul_assoc] using hRem ε F G H
   have hP : P ≠ ⊤ := by
-    have hf := (F.memLp 1 volume).eLpNorm_ne_top
-    have hf₂ := (F.memLp 2 volume).eLpNorm_ne_top
-    have hg := (G.memLp 2 volume).eLpNorm_ne_top
+    have hf := (F.memLp 1 one_ne_zero volume).eLpNorm_ne_top
+    have hf₂ := (F.memLp 2 two_ne_zero volume).eLpNorm_ne_top
+    have hg := (G.memLp 2 two_ne_zero volume).eLpNorm_ne_top
     unfold P
     finiteness
   have hXi : Integrable X μ := ⟨hXm.aestronglyMeasurable, hasFiniteIntegral_iff_enorm.2

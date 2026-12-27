@@ -199,7 +199,7 @@ lemma hasFDerivAt_exp_neg_norm_sq {n : ℕ} {α t : ℝ} (x : E n) (ht : 0 < t) 
   simp only [Pi.neg_apply, ← div_eq_mul_inv] at h
   apply HasFDerivAt.congr_fderiv h
   ext v
-  simp only [_root_.smul_apply, smul_eq_mul]
+  simp only [_root_.smul_apply, _root_.neg_apply, smul_eq_mul]
   field_simp
   ring
 
@@ -211,17 +211,17 @@ lemma hasDerivAt_heatKernelND_t {n : ℕ} (hα : 0 < α) {t : ℝ} {x : E n} (ht
        + (1 / (Real.sqrt (4 * Real.pi * α * t))^n) *
          ((1 / (4 * α)) * (1 / t^2) * ‖x‖^2) * Real.exp (-‖x‖^2 / (4 * α * t))) t := by
   unfold heatKernelND
-  have h1 := HasDerivAt.comp t (@deriv_sqrt_inv_pow_n (4 * Real.pi * α * t) n (by positivity))
-      ((hasDerivAt_id t).const_mul (4 * Real.pi * α))
-  have h2 := HasDerivAt.comp t (Real.hasDerivAt_exp (-‖x‖^2 / (4 * α * t)))
-      ((((hasDerivAt_id t).const_mul (4 * α)).inv (ne_of_gt (by positivity))).const_mul (-‖x‖^2))
+  have h4 : HasDerivAt (fun τ : ℝ => 4 * Real.pi * α * τ) (4 * Real.pi * α) t := by
+    simpa using (hasDerivAt_id t).const_mul (4 * Real.pi * α)
+  have h1 := (@deriv_sqrt_inv_pow_n (4 * Real.pi * α * t) n (by positivity)).comp t h4
+  have h5 : HasDerivAt (fun τ : ℝ => 4 * α * τ) (4 * α) t := by
+    simpa using (hasDerivAt_id t).const_mul (4 * α)
+  have h2 : HasDerivAt (fun τ : ℝ => Real.exp (-‖x‖^2 / (4 * α * τ)))
+      (Real.exp (-‖x‖^2 / (4 * α * t)) * (-‖x‖^2 * (-(4 * α) / (4 * α * t) ^ 2))) t := by
+    simpa only [div_eq_mul_inv] using ((h5.fun_inv (by positivity)).const_mul (-‖x‖^2)).exp
   apply HasDerivAt.congr_deriv (h1.mul h2)
-  simp only [Function.comp_apply, id_eq, Pi.inv_apply]
-  ring_nf
+  simp only [Function.comp_apply]
   field_simp
-
-
-
 
 lemma hasFDerivAt_heatKernelND_x {n : ℕ} {α t : ℝ} {x : E n} (ht : 0 < t) (hα : 0 < α) :
     HasFDerivAt (fun x' => heatKernelND α x' t)

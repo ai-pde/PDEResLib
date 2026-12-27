@@ -20,8 +20,8 @@ private theorem schwartzToLp_injective :
     Function.Injective (SchwartzMap.toLpCLM ℝ ℝ 2 volume : S →L[ℝ] L) := by
   intro f g he
   change f.toLp 2 volume = g.toLp 2 volume at he
-  have hf := f.coeFn_toLp 2 volume
-  have hg := g.coeFn_toLp 2 volume
+  have hf := f.coeFn_toLp two_ne_zero volume
+  have hg := g.coeFn_toLp two_ne_zero volume
   have hfg : (f : Vel 3 → ℝ) =ᵐ[volume] g := hf.symm.trans (he ▸ hg)
   exact DFunLike.coe_injective (Measure.eq_of_ae_eq hfg f.continuous g.continuous)
 
@@ -82,7 +82,7 @@ theorem integral_macroTransport_mul_dual (dt : MacroCoefficients) (dx : Fin 3 �
         ∫ v, f v * macroMomentDual i v := by
     rw [MeasureTheory.L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [f.coeFn_toLp 2 volume, (macroMomentDual i).coeFn_toLp 2 volume] with v hv hw
+    filter_upwards [f.coeFn_toLp two_ne_zero volume, (macroMomentDual i).coeFn_toLp two_ne_zero volume] with v hv hw
     rw [hv, hw, Real.inner_apply, mul_comm]
   rw [← he]
   change ⟪(SchwartzMap.toLpCLM ℝ ℝ 2 volume : S →L[ℝ] L) f, _⟫ = _

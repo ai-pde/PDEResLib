@@ -186,10 +186,12 @@ noncomputable def lp.diagonal (A : ι → H →L[𝕜] H) {C : ℝ} (hC : 0 ≤ 
     { toFun := fun x => ⟨fun i => A i (x i), memℓp_diag A hA x⟩
       map_add' := fun x y => by
         ext i
-        simp only [lp.coeFn_add, Pi.add_apply, map_add]
+        change A i ((x + y : lp (fun _ : ι => H) 2) i) = A i (x i) + A i (y i)
+        rw [lp.coeFn_add, Pi.add_apply, map_add]
       map_smul' := fun c x => by
         ext i
-        simp only [lp.coeFn_smul, Pi.smul_apply, map_smul, RingHom.id_apply] }
+        change A i ((c • x : lp (fun _ : ι => H) 2) i) = c • A i (x i)
+        rw [lp.coeFn_smul, Pi.smul_apply, map_smul] }
     C fun x => norm_le_of_forall_norm_le hC fun i =>
       ((A i).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hA i) (norm_nonneg _))
 

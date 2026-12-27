@@ -181,9 +181,9 @@ theorem hasDerivAt_paramDeriv (hf : ContDiff ℝ 1 f) (hu : Continuous u)
     refine (hfd.comp hinner).clm_apply ?_
     exact ((hΨd.comp hswap).clm_apply continuous_const).prodMk (hu.comp continuous_snd)
   have hFε : ∀ ε, Continuous (F ε) := fun ε =>
-    hFc.comp (continuous_const.prodMk continuous_id)
+    hFc.along_snd (x := ε)
   have hF'ε : ∀ ε, Continuous (F' ε) := fun ε =>
-    hF'c.comp (continuous_const.prodMk continuous_id)
+    hF'c.along_snd (x := ε)
   -- the parameter derivative is the integral of `F' 0`
   have key : ∀ t, paramDeriv Φ t = ∫ s in (0:ℝ)..t, F' 0 s := by
     intro t

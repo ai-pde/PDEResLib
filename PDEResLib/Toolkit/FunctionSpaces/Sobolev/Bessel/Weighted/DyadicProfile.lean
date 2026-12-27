@@ -93,7 +93,7 @@ theorem BesselPotentialSpace.enorm_ofSchwartz_eq_eLpNorm (s : ℝ) (f : 𝓢(E, 
     ‖(BesselPotentialSpace.ofSchwartz f : BesselPotentialSpace E F s 2)‖ₑ =
       eLpNorm (SchwartzMap.fourierMultiplierCLM F (bracketWeight s) f : E → F) 2 volume := by
   rw [BesselPotentialSpace.enorm_def, BesselPotentialSpace.besselLp_ofSchwartz, Lp.enorm_def]
-  exact eLpNorm_congr_ae (SchwartzMap.coeFn_toLp _ 2 volume)
+  exact eLpNorm_congr_ae (SchwartzMap.coeFn_toLp _ two_ne_zero volume)
 
 /-- `‖f‖_{H^0} = ‖f‖_{L²}` for a Schwartz function `f`. -/
 theorem BesselPotentialSpace.enorm_ofSchwartz_zero (f : 𝓢(E, F)) :
@@ -356,7 +356,7 @@ omit [CompleteSpace F] in
 /-- The pointwise inner product of two Schwartz functions is integrable. -/
 theorem integrable_inner_schwartz (f g : 𝓢(E, F)) : Integrable (fun x => ⟪f x, g x⟫_ℂ) := by
   refine (L2.integrable_inner (𝕜 := ℂ) (f.toLp 2) (g.toLp 2)).congr ?_
-  filter_upwards [f.coeFn_toLp 2 volume, g.coeFn_toLp 2 volume] with x hf hg
+  filter_upwards [f.coeFn_toLp two_ne_zero volume, g.coeFn_toLp two_ne_zero volume] with x hf hg
   rw [hf, hg]
 
 /-- `‖f‖_{H^s_ℓ} = ‖f‖_{H^s}` for `ℓ = 0` and a Schwartz function `f`. -/

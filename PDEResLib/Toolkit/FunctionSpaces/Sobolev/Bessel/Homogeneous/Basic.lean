@@ -277,7 +277,7 @@ private theorem fourier_lp_represents (u : Lp F 2 (volume : Measure E)) :
       ∀ φ : 𝓢(E, ℂ), Integrable (fun ξ => φ ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ) ∧
         𝓕 (u : 𝓢'(E, F)) φ = ∫ ξ, φ ξ • (𝓕 u : Lp F 2 (volume : Measure E)) ξ := by
   refine ⟨(Lp.memLp _).locallyIntegrable one_le_two, fun φ => ⟨?_, ?_⟩⟩
-  · exact memLp_one_iff_integrable.1 ((φ.memLp 2 volume).smul (Lp.memLp (𝓕 u)))
+  · exact memLp_one_iff_integrable.1 ((φ.memLp 2 two_ne_zero volume).smul (Lp.memLp (𝓕 u)))
   · rw [Lp.fourier_toTemperedDistribution_eq, Lp.toTemperedDistribution_apply]
 
 /-- **The homogeneous seminorm of an `L²` function**:
@@ -596,7 +596,7 @@ private theorem lintegral_fourier_le_homogeneousWkpENorm_sq (hf : MemLp f 2 volu
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simp only [mul_zero, pow_zero, ENNReal.ofReal_one, one_mul, homogeneousWkpENorm_zero_order,
       restrict_top_eq]
-    rw [lintegral_enorm_fourier_sq, eLpNorm_two_sq]
+    rw [lintegral_enorm_fourier_sq, eLpNorm_two_sq (by fun_prop)]
     exact (lintegral_congr_ae (hf.coeFn_toLp.mono fun x hx => by simp only [hx])).le
   by_cases hD : ∃ D, HasWeakFTaylorSeriesUpTo volume ⊤ k f D
   swap
@@ -619,7 +619,7 @@ private theorem lintegral_fourier_le_homogeneousWkpENorm_sq (hf : MemLp f 2 volu
     rw [← h.lintegral_enorm_toFrobenius_sq le_rfl]
     calc _ = homogeneousWkpENorm volume ⊤ 2 k (fn n) ^ 2 := by
           rw [homogeneousWkpENorm_of_exists ⟨_, h.hasWeakFTaylorSeriesUpTo⟩, restrict_top_eq,
-            eLpNorm_two_sq]
+            eLpNorm_two_sq (by fun_prop)]
       _ ≤ _ := by
           gcongr
           exact homogeneousWkpENorm_normed_convolution_le _ hf hk hD

@@ -142,7 +142,7 @@ private theorem exists_ofRealSchwartz_eq_ofRealLp (m w : ℝ) (g : 𝓢(E, ℝ))
   let G := SchwartzMap.postcompCLM Complex.ofRealCLM g
   have hGlp : G.toLp 2 = LpComplexification.ofRealLp (g.toLp 2) := by
     apply Lp.ext
-    filter_upwards [G.coeFn_toLp 2, g.coeFn_toLp 2,
+    filter_upwards [G.coeFn_toLp two_ne_zero, g.coeFn_toLp two_ne_zero,
       LpComplexification.coeFn_ofRealLp (g.toLp 2)] with x hx hy hz
     simp only [hx, hz, hy, G, SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply]
   let P := SchwartzMap.fourierMultiplierCLM ℂ (bracketWeight (-m) : E → ℂ) G

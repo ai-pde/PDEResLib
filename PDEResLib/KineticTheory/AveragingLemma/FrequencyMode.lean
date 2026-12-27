@@ -54,11 +54,11 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_deriv
   have hDm : AEStronglyMeasurable D volume :=
     ((hF.comp (measurable_add_const _)).sub hF).aestronglyMeasurable
   have hsquared : (∫⁻ η, ‖D η‖ₑ ^ 2) ≤ ‖t‖ₑ ^ 2 * ∫⁻ η, ‖G η‖ₑ ^ 2 := by
-    rw [← eLpNorm_two_sq D]
+    rw [← eLpNorm_two_sq (g := D) (by fun_prop)]
     calc
       _ ≤ eLpNorm (fun η => t • G η) 2 volume ^ 2 := by gcongr
       _ = _ := by
-        rw [eLpNorm_two_sq]
+        rw [eLpNorm_two_sq (by fun_prop)]
         simp only [enorm_smul, mul_pow]
         exact lintegral_const_mul' _ _ (by simp)
   have hshift :=

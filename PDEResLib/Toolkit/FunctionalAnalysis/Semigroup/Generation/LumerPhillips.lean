@@ -170,7 +170,8 @@ theorem re_inner_generator_le (T : C0Semigroup 𝕜 X) {ω : ℝ} (hT : T.IsBoun
   rw [hasDerivAt_iff_tendsto_slope] at hd
   have h2 : Tendsto (fun h : ℝ => h⁻¹ * (Real.exp (ω * h) - 1) * ‖(x : X)‖ ^ 2) (𝓝[>] 0)
       (𝓝 (ω * ‖(x : X)‖ ^ 2)) := by
-    refine ((hd.mono_left (nhdsWithin_mono _ fun h (hh : 0 < h) => hh.ne')).mul_const _).congr
+    refine ((hd.mono_left (nhdsWithin_mono _
+      (show Set.Ioi (0 : ℝ) ⊆ {0}ᶜ from fun _ hh => hh.ne'))).mul_const _).congr
       fun h => ?_
     simp [slope, smul_eq_mul]
   refine le_of_tendsto_of_tendsto h1 h2 (eventually_nhdsWithin_of_forall fun h (hh : 0 < h) => ?_)

@@ -158,7 +158,6 @@ theorem chi_deriv_eq_zero {j : ℕ} (hj : j ≠ 0) {Y : Vel 3} (hY : ‖Y‖ < 1
       filter_upwards [hU.mem_nhds hY] with Z hZ
       exact B.χ_eq_zero Z hZ.le
     rw [(hev.iteratedFDeriv ℝ j).self_of_nhds, iteratedFDeriv_fun_zero]
-    rfl
 
 /-- Derivatives of the rescaled cutoff `χ(X/R)`. -/
 theorem chiR_iteratedFDeriv {R : ℝ} (j : ℕ) (X : Vel 3) :

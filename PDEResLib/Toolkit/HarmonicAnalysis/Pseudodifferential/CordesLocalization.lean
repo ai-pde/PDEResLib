@@ -262,7 +262,7 @@ private theorem enorm_integral_localizedPairIntegrand (w f g : 𝓢(E, ℂ))
 
 private theorem integrable_sq_schwartz (w : 𝓢(E, ℂ)) :
     Integrable (fun x => ‖w x‖ ^ 2) :=
-  (w.memLp 2 volume).integrable_norm_pow (by norm_num)
+  (w.memLp 2 two_ne_zero volume).integrable_norm_pow (by norm_num)
 
 private theorem integrable_pairIntegrand {a : P → ℂ} (ha : Continuous a)
     {M : ℝ} (hM : ∀ y, ‖a y‖ ≤ M) (f g : 𝓢(E, ℂ)) : Integrable (pairIntegrand a f g) := by

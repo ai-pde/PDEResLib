@@ -133,7 +133,7 @@ private theorem tendsto_weightedSize
   have hAr : A ^ (1 / 2 : ℝ) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA
   have hm (f : V → ℝ) (hf : Measurable f) (hE : nonIsotropicEnergy K f ≠ ⊤) :
       MemLp (W f) 2 volume := by
-    rw [memLp_iff]
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
     exact (weightedSize_le_energySize K h f hf).trans_lt (lt_top_iff_ne_top.mpr
       (ENNReal.mul_ne_top hAr ((energySize_ne_top_iff K f).2 hE)))
   have hzero := ENNReal.Tendsto.const_mul hJ (a := A ^ (1 / 2 : ℝ)) (Or.inr hAr)
@@ -375,7 +375,7 @@ private theorem exists_angularPairingLimit_with_norm_bound
   have h₀t (v : 𝓢(V, ℝ)) : L 0 v ≠ ⊤ := by
     unfold L
     simp only [Real.rpow_zero, one_mul]
-    have hI := (v.memLp 2 volume).integrable_norm_pow two_ne_zero
+    have hI := (v.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
     apply ne_top_of_le_ne_top (hasFiniteIntegral_iff_enorm.mp hI.hasFiniteIntegral).ne
     refine (lintegral_congr fun w => ?_).le
     rw [← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _), Real.norm_eq_abs, sq_abs]

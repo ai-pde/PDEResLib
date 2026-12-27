@@ -51,7 +51,7 @@ theorem inner_weightedSchwartz_modeWeight (p : ℝ) (hp : p ≤ 0)
       ⟪φ.toLp 2 volume, f⟫ := by
   simp only [MeasureTheory.L2.inner_def]
   apply integral_congr_ae
-  filter_upwards [(weightedSchwartzCLM (-p) φ).coeFn_toLp 2 volume, φ.coeFn_toLp 2 volume,
+  filter_upwards [(weightedSchwartzCLM (-p) φ).coeFn_toLp two_ne_zero volume, φ.coeFn_toLp two_ne_zero volume,
     ConvolutionMultiplierCompact.coeFn_MulOp (continuous_bracket_rpow p).measurable
       (modeWeight_abs_le_one hp) f] with v h₁ h₂ h₃
   rw [h₁, h₂, show (modeVelocityWeight p hp f : Vel 3 → ℝ) v = _ from h₃,

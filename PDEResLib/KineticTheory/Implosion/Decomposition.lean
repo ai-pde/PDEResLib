@@ -382,7 +382,7 @@ theorem memLp_basis (i : Fin 5) (s : ℝ) (X : Vel 3) : MemLp (B.basis i s X) 2 
 theorem integrable_mul_basis_of_schwartz {f : Vel 3 → ℝ} (hf : IsSchwartzFn f) (i : Fin 5)
     (s : ℝ) (X : Vel 3) : Integrable (fun V => f V * B.basis i s X V) := by
   obtain ⟨φ, rfl⟩ := hf
-  exact (φ.memLp 2).integrable_mul (B.memLp_basis i s X)
+  exact (φ.memLp 2 two_ne_zero).integrable_mul (B.memLp_basis i s X)
 
 /-- The moments (3.8b) in terms of the coordinates `aⱼ = ⟨g, Φⱼ⟩` (3.12)–(3.13). -/
 theorem FE_eq_coords (s : ℝ) (g : PhaseFn) (X : Vel 3)

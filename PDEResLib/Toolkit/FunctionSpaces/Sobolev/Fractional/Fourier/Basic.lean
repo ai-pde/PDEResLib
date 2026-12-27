@@ -90,7 +90,7 @@ theorem fracDiffENorm_two_sq_eq (hf : MemLp f 2 volume) (σ : ℝ) :
   have hm : AEStronglyMeasurable (fun x => f (x + h) - f x) volume :=
     (hf.aestronglyMeasurable.comp_measurePreserving (measurePreserving_add_right volume h)).sub
       hf.aestronglyMeasurable
-  rw [eLpNorm_two_sq, div_eq_mul_inv, mul_comm σ 2]
+  rw [eLpNorm_two_sq (by fun_prop), div_eq_mul_inv, mul_comm σ 2]
 
 end Seminorm
 

@@ -176,7 +176,7 @@ theorem eLpNorm_two_sq (f : V → ℂ) :
 
 /-- The block symbol as an `L^∞` function. -/
 def blockLinfty (j : ℕ) : Lp ℂ ∞ (volume : Measure V) :=
-  ((χ.blockSchwartz j).memLp ∞ volume).toLp _
+  ((χ.blockSchwartz j).memLp ∞ ENNReal.top_ne_zero volume).toLp _
 
 /-- `Δ_j h = 𝓕⁻(θ_j · 𝓕 h)` for `h ∈ L²`, with the `L²` Fourier transform. -/
 theorem blockOp_coe_Lp_two (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
@@ -186,7 +186,7 @@ theorem blockOp_coe_Lp_two (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
   rw [blockOp, TemperedDistribution.fourierMultiplierCLM_apply,
     MeasureTheory.Lp.fourier_toTemperedDistribution_eq,
     ← MeasureTheory.Lp.toTemperedDistribution_smul_eq (p := ∞) (q := 2) (r := 2)
-      (χ.blockSchwartz j).hasTemperateGrowth ((χ.blockSchwartz j).memLp ∞ volume),
+      (χ.blockSchwartz j).hasTemperateGrowth ((χ.blockSchwartz j).memLp ∞ ENNReal.top_ne_zero volume),
     MeasureTheory.Lp.fourierInv_toTemperedDistribution_eq]
   rfl
 
@@ -203,12 +203,12 @@ theorem distLpNorm_blockOp_sq (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
   have hae : (⇑(χ.blockLinfty j • 𝓕 h : Lp ℂ 2 (volume : Measure V))) =ᵐ[volume]
       fun ξ => (χ.block j ξ : ℂ) * (𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ := by
     filter_upwards [Lp.coeFn_lpSMul (r := 2) (χ.blockLinfty j) (𝓕 h : Lp ℂ 2 (volume : Measure V)),
-      ((χ.blockSchwartz j).memLp ∞ volume).coeFn_toLp] with ξ h1 h2
+      ((χ.blockSchwartz j).memLp ∞ ENNReal.top_ne_zero volume).coeFn_toLp] with ξ h1 h2
     rw [h1]
     change (χ.blockLinfty j : V → ℂ) ξ * (𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ = _
     rw [show (χ.blockLinfty j : V → ℂ) ξ = χ.blockSchwartz j ξ from h2]
     rfl
-  rw [eLpNorm_congr_ae hae, eLpNorm_two_sq]
+  rw [eLpNorm_congr_ae hae, eLpNorm_two_sq (by fun_prop)]
   simp_rw [enorm_mul, mul_pow]
 
 /-! ### The `B^0_{2,2}` norm on the Fourier side -/
@@ -230,7 +230,7 @@ theorem besovNorm_sq (u : 𝓢'(V, ℂ)) :
 /-- `‖h‖ₑ ^ 2` is the integral `∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2`. -/
 theorem enorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :
     ‖h‖ₑ ^ 2 = ∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2 := by
-  rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def, eLpNorm_two_sq]
+  rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def, eLpNorm_two_sq (by fun_prop)]
 
 /-- **Tonelli**: `‖h‖²_{B^0_{2,2}} = ∫ (∑_j |θ_j(ξ)|²) |ĥ(ξ)|² dξ` for `h ∈ L²`. -/
 theorem besovNorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :

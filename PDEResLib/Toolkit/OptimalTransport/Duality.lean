@@ -251,8 +251,9 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
     -- `φ ≤ −ψ`
     have hφψ : ∀ x, φ x ≤ -ψ x := fun x => by
       have := hle x x
-      simp only [truncCost, nndistCost, nndist_self, zero_le, min_eq_left,
-        NNReal.coe_zero] at this
+      have h0 : (truncCost nndistCost k (x, x) : ℝ) = 0 :=
+        NNReal.coe_eq_zero.2 (le_antisymm ((min_le_left _ _).trans (nndist_self x).le) zero_le)
+      rw [h0] at this
       linarith
     refine le_iSup_of_le (fun x => -ψ x) <| le_iSup_of_le hfl <| le_iSup_of_le hψμ.neg <|
       le_iSup_of_le hψ.neg (ENNReal.ofReal_le_ofReal ?_)
@@ -268,7 +269,8 @@ theorem wasserstein_one_eq_iSup (μ ν : Measure X) [IsProbabilityMeasure μ]
         rw [← ENNReal.ofReal_coe_nnreal]
         refine ENNReal.ofReal_le_ofReal ?_
         simp only [Pi.neg_apply, nndistCost, coe_nndist, ← sub_eq_add_neg]
-        exact (le_abs_self _).trans (by simpa [Real.dist_eq] using hf.dist_le_mul x y)
+        exact (le_abs_self _).trans
+          (by simpa only [Real.dist_eq, NNReal.coe_one, one_mul] using! hf.dist_le_mul x y)
     simpa [integral_neg, sub_eq_add_neg] using h
 
 end KR

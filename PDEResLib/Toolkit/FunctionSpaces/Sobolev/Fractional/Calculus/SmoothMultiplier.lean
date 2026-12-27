@@ -127,7 +127,7 @@ theorem fracDiffENorm_bilin_le_of_lipschitzOnWith (Φ : G₁ →L[ℝ] G₂ →L
   · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.enorm_eq_ofReal M.coe_nonneg,
       ENNReal.ofReal_coe_nnreal]
   · rw [mul_comm]
-    exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self hg hk
+    exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self (by fun_prop) hg hk
       (ae_of_all _ fun z => by rw [norm_mul, norm_norm, norm_norm])
 
 /-- **Bilinear Lipschitz multipliers, finiteness**: under the hypotheses of

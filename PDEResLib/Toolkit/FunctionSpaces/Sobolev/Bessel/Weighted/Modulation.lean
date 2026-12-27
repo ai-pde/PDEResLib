@@ -364,7 +364,7 @@ theorem enorm_bracket_smul (a b : ℝ) (z : E × E) (v : F) :
 
 /-- `‖w‖₂² > 0` for a nonzero Schwartz function. -/
 theorem integral_norm_sq_pos (w : 𝓢(E, ℂ)) (hw : w ≠ 0) : 0 < ∫ u, ‖w u‖ ^ 2 := by
-  have hi : Integrable (fun u => ‖w u‖ ^ 2) := (w.memLp 2 volume).integrable_norm_pow two_ne_zero
+  have hi : Integrable (fun u => ‖w u‖ ^ 2) := (w.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
   refine (integral_nonneg fun u => by positivity).lt_of_ne fun h => hw ?_
   have h0 := (integral_eq_zero_iff_of_nonneg (fun u => by positivity) hi).1 h.symm
   have hc : Continuous fun u => ‖w u‖ ^ 2 := by fun_prop
@@ -615,7 +615,7 @@ theorem modulationNorm_sq_eq (w : 𝓢(E, ℂ)) (a : ℝ) (f : 𝓢(E, F)) :
     ((((continuous_bracket_rpow a).comp continuous_fst).mul
       ((continuous_bracket_rpow 0).comp continuous_snd)).smul (continuous_shortTimeFourier w f))
   rw [modulationNorm,
-    eLpNorm_two_sq, Measure.volume_eq_prod,
+    eLpNorm_two_sq (by fun_prop), Measure.volume_eq_prod,
     lintegral_prod _ (hc.enorm.measurable.pow_const 2).aemeasurable]
   have h1 : ∀ x : E, ∫⁻ ξ, ‖(bracket (x, ξ).1 ^ a * bracket (x, ξ).2 ^ (0 : ℝ)) •
       shortTimeFourier w f (x, ξ)‖ₑ ^ 2 = ENNReal.ofReal (bracket x ^ (2 * a)) *

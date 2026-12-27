@@ -95,9 +95,9 @@ theorem lintegral_enorm_sq_fourier_schwartz (h : 𝓢(E, H)) :
     ∫⁻ ξ, ‖𝓕 h ξ‖ₑ ^ 2 = ∫⁻ y, ‖h y‖ₑ ^ 2 := by
   have h1 := SchwartzMap.norm_fourier_toL2_eq h
   rw [SchwartzMap.norm_toLp, SchwartzMap.norm_toLp] at h1
-  rw [← eLpNorm_two_sq, ← eLpNorm_two_sq,
-    (ENNReal.toReal_eq_toReal_iff' ((𝓕 h).memLp 2 volume).eLpNorm_ne_top
-      (h.memLp 2 volume).eLpNorm_ne_top).1 h1]
+  rw [← eLpNorm_two_sq (by fun_prop), ← eLpNorm_two_sq (by fun_prop),
+    (ENNReal.toReal_eq_toReal_iff' ((𝓕 h).memLp 2 two_ne_zero volume).eLpNorm_ne_top
+      (h.memLp 2 two_ne_zero volume).eLpNorm_ne_top).1 h1]
 
 /-- **Plancherel in `ξ`**: `∫ ‖V_w f(x, ξ)‖² dξ = ∫ |w(y - x)|² ‖f(y)‖² dy`. -/
 theorem lintegral_enorm_sq_shortTimeFourier (w : 𝓢(E, ℂ)) (f : 𝓢(E, H)) (x : E) :
@@ -222,7 +222,7 @@ theorem smul_shortTimeFourier_smulLeftCLM (w : 𝓢(E, ℂ)) {φ : E → ℂ}
     refine Integrable.mono' (g := fun p : E × E => ‖w (p.1 - p.2)‖ ^ 2 * ‖P p.1‖) ?_ ?_ ?_
     · refine (integrable_prod_iff ?_).2 ⟨Filter.Eventually.of_forall fun y => ?_, ?_⟩
       · exact (Continuous.aestronglyMeasurable (by fun_prop))
-      · simpa using (((w.memLp 2 volume).integrable_norm_pow two_ne_zero).comp_sub_left
+      · simpa using (((w.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero).comp_sub_left
           y).mul_const ‖P y‖
       · have : ∀ y, ∫ x', ‖‖w (y - x')‖ ^ 2 * ‖P y‖‖ = (∫ u, ‖w u‖ ^ 2) * ‖P y‖ := fun y => by
           simp_rw [norm_mul, norm_pow, norm_norm]

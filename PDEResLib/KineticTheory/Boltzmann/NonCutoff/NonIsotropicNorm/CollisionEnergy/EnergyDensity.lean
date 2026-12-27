@@ -56,7 +56,7 @@ private theorem eLpNorm_collisionEnergyVector_eq (K : CollisionKernel d) {g : V 
     fun_prop
   have hE : eLpNorm (collisionEnergyVector g) 2 K.collisionMeasure ^ 2 =
       nonIsotropicEnergy K g := by
-    rw [eLpNorm_two_sq]
+    rw [eLpNorm_two_sq (by fun_prop)]
     simp_rw [h]
     rw [lintegral_add_left hM]
     rfl
@@ -209,7 +209,7 @@ theorem tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
   letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
   have hm (f : V → ℝ) (hf : Measurable f) (h : nonIsotropicEnergy K f ≠ ⊤) :
       MemLp (collisionEnergyVector f) 2 K.collisionMeasure := by
-    rw [memLp_iff, eLpNorm_collisionEnergyVector_eq K hf]
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_collisionEnergyVector_eq K hf]
     exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h
   have he (i : ι) : collisionEnergyVector (F i - g) =
       collisionEnergyVector (F i) - collisionEnergyVector g := by

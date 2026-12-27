@@ -69,7 +69,7 @@ theorem convExists (j : ℕ) {f : V → ℂ} (hf : MemLp f 2 volume) (x : V) :
   (YoungConvolution.convolutionExistsAt_mulC_iff volume _ _ x).mpr
     (YoungConvolution.convolutionExistsAt_bilin_of_conjugate volume _
       (p := 2) (r := 2) (by rw [ENNReal.inv_two_add_inv_two])
-      ((FourierTransformInv.fourierInv (χ.blockSchwartz j)).memLp 2 volume) hf x)
+      ((FourierTransformInv.fourierInv (χ.blockSchwartz j)).memLp 2 two_ne_zero volume) hf x)
 
 theorem blockFn_add (j : ℕ) {f g : V → ℂ} (hf : MemLp f 2 volume) (hg : MemLp g 2 volume) :
     χ.blockFn j (fun y => f y + g y) = fun x => χ.blockFn j f x + χ.blockFn j g x := by

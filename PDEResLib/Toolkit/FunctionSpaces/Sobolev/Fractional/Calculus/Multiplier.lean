@@ -193,7 +193,7 @@ private theorem fracDiffENorm_smul_le_aux (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V
   · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.enorm_eq_ofReal M.coe_nonneg,
       ENNReal.ofReal_coe_nnreal]
   · rw [mul_comm]
-    exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self hg hk
+    exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self (by fun_prop) hg hk
       (ae_of_all _ fun z => by rw [norm_mul, norm_norm, norm_norm])
 
 /-- **Lipschitz multipliers on a set**: if `φ` is `L`-Lipschitz on `Ω` with `‖φ‖ ≤ M` on `Ω`
@@ -268,12 +268,12 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
   have hφU : ∀ x ∉ U, φ x = 0 := fun x hx => notMem_support.1 fun h => hx (hKU' (hφK h))
   -- on `U × U`: the multiplier bound on `U`
   have hUU : ∫⁻ z in U ×ˢ U, ‖Q z‖ₑ ^ p.toReal ∂μ.prod μ ≤ A ^ p.toReal := by
-    rw [← Measure.prod_restrict, ← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp']
+    rw [← Measure.prod_restrict, ← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp' (by fun_prop)]
     exact ENNReal.rpow_le_rpow (fracDiffENorm_smul_le_of_lipschitzOnWith hp hp' hs
       hU.nullMeasurableSet hφL hφM hg) hq.le
   -- on `Uᶜ × E`: only pairs at distance `≥ δ` contribute
   have hoff : ∫⁻ z, ‖Q z‖ₑ ^ p.toReal ∂(μ.restrict Uᶜ).prod μ ≤ B ^ p.toReal := by
-    rw [← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp']
+    rw [← eLpNorm_rpow_toReal_eq_lintegral hp₀ hp' (by fun_prop)]
     refine ENNReal.rpow_le_rpow ?_ hq.le
     have hk := measurable_fracLipKernel (E := E) p s δ⁻¹ 1
     refine (eLpNorm_prod_le_of_le_mul hp₀ hp' Measure.restrict_le_self
@@ -324,7 +324,7 @@ theorem fracDiffENorm_univ_smul_le_of_thickening_subset (hp : 1 ≤ p) (hp' : p 
   have hfin : fracDiffENorm μ univ p s (fun x => φ x • g x) ≤ A + B + B := by
     rw [fracDiffENorm_univ]
     refine (ENNReal.rpow_le_rpow_iff hq).1 ?_
-    rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp']
+    rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp' (by fun_prop)]
     exact hsplit
   refine hfin.trans_eq ?_
   simp only [A, B]
@@ -400,14 +400,14 @@ theorem fracDiffENorm_rpow_le_of_support_subset (hp₀ : p ≠ 0) (hp : p ≠ �
     refine (lintegral_congr h).trans ?_
     rw [lintegral_mul_const _ hχ, lintegral_indicator_one hK', measure_toMeasurable]
   calc fracDiffENorm μ univ p s g ^ p.toReal = ∫⁻ z, ‖fracDiffQuot p s g z‖ₑ ^ p.toReal ∂μ.prod μ :=
-        by rw [fracDiffENorm_univ, eLpNorm_rpow_toReal_eq_lintegral hp₀ hp]
+        by rw [fracDiffENorm_univ, eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (by fun_prop)]
     _ ≤ ∫⁻ z, (χ z.1 + χ z.2) * k (z.1 - z.2) ∂μ.prod μ := lintegral_mono hpt
     _ = 2 * μ K * eLpNorm (fracLipKernel p s L (2 * M)) p μ ^ p.toReal := by
         simp_rw [add_mul]
         have hkm : AEStronglyMeasurable (fracLipKernel (E := E) p s L (2 * M)) μ :=
           (measurable_fracLipKernel _ _ _ _).aestronglyMeasurable
         rw [lintegral_add_left hm₁, hA, hB,
-          eLpNorm_rpow_toReal_eq_lintegral hp₀ hp]
+          eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (by fun_prop)]
         ring
 
 /-- **Quantitative bound for a Lipschitz function supported in `K`**: if `g` is `L`-Lipschitz
@@ -475,7 +475,7 @@ theorem fracDiffENorm_rpow_le_near_far_of_support_subset [Nontrivial E] (hp₀ :
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp₀ hp
   refine (fracDiffENorm_rpow_le_of_support_subset hp₀ hp hgL hgM hK).trans ?_
   gcongr
-  rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp, ← lintegral_near_far_profile μ hs₀ hs₁ hq hR
+  rw [eLpNorm_rpow_toReal_eq_lintegral hp₀ hp (by fun_prop), ← lintegral_near_far_profile μ hs₀ hs₁ hq hR
     (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.coe_ne_top)
     (ENNReal.rpow_ne_top_of_nonneg hq.le ENNReal.coe_ne_top)]
   exact lintegral_mono fun h => by exact_mod_cast enorm_fracLipKernel_rpow_le hp₀ hp L (2 * M) h

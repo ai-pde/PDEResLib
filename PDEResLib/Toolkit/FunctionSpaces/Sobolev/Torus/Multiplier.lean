@@ -63,6 +63,7 @@ private theorem norm_diag_le (w : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hC]
   rw [← h]
   refine lp.norm_mono two_ne_zero fun i => ?_
+  change ‖w i * a i‖ ≤ _
   rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, norm_mul, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg hC]
   exact mul_le_mul_of_nonneg_right (hw i) (norm_nonneg _)

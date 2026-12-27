@@ -427,7 +427,7 @@ theorem HasBallTranslationEstimate.interp {U : Set E} {g : E → G} {M N : ℝ�
   have h₁ : eLpNorm (fun x => g (x + h) - g x) p (μ.restrict B) ≤
       ENNReal.ofReal (r ^ θ) * M := by
     have h₀ := hG B h c r hB hr hBU hBh hball hc hh
-    rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp] at h₀
+    rw [← eLpNorm_rpow_toReal_eq_lintegral hp0 hp (by fun_prop)] at h₀
     rwa [← ENNReal.rpow_le_rpow_iff hp', ENNReal.mul_rpow_of_nonneg _ _ hp'.le,
       ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hr.le θ) hp'.le, ← Real.rpow_mul hr.le]
   have hmain : eLpNorm (fun x => g (x + h) - g x) q (μ.restrict B) ≤
@@ -441,7 +441,7 @@ theorem HasBallTranslationEstimate.interp {U : Set E} {g : E → G} {M N : ℝ�
             ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hr.le θ) hl1',
             ← Real.rpow_mul hr.le, mul_assoc]
   have h₃ := ENNReal.rpow_le_rpow hmain hq'.le
-  rwa [eLpNorm_rpow_toReal_eq_lintegral hq0 hq,
+  rwa [eLpNorm_rpow_toReal_eq_lintegral hq0 hq (by fun_prop),
     ENNReal.mul_rpow_of_nonneg _ _ hq'.le,
     ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg hr.le _) hq'.le, ← Real.rpow_mul hr.le]
     at h₃

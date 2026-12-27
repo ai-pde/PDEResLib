@@ -144,7 +144,7 @@ theorem exists_eLpNorm_fourierInv_dilate_mul_fourier_low_kineticPower_le
   have hΦ : Integrable Φ := integrable_low_kineticPower χ hγ
   obtain ⟨B, hB, H⟩ := exists_norm_fourier_low_kineticPower_le_on_dilate χ m hr hm hγ
   refine ⟨ENNReal.ofReal B * eLpNorm m 2 volume,
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (m.memLp 2 volume).eLpNorm_ne_top, fun N hN => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (m.memLp 2 two_ne_zero volume).eLpNorm_ne_top, fun N hN => ?_⟩
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   dsimp only
   have h := PDEResLib.eLpNorm_fourierInv_dilate_mul_le m hN₀

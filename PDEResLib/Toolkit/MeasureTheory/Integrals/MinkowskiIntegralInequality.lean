@@ -339,7 +339,7 @@ theorem eLpNorm_integral_le_of_ne_top {f : α × β → E} (hf : StronglyMeasura
     _ ≤ ∫⁻ y, (∫⁻ x, ‖f (x, y)‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) ∂ν := hmain
     _ = ∫⁻ y, eLpNorm (fun x => f (x, y)) p μ ∂ν := by
         refine lintegral_congr fun y => ?_
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp_top
+        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (f := fun x => f (x, y)) hp0 hp_top
           (hf.comp_measurable (by fun_prop)).aestronglyMeasurable]
 
 /-- **Minkowski's integral inequality** for vector-valued functions, `p = ∞`:

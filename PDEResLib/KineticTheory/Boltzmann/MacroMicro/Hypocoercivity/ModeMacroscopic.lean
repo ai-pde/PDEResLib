@@ -111,7 +111,7 @@ theorem modeMacroCoefficients_eq (f : ModeVelocity) :
   have h (i : HydroIdx 3) : ⟪macroBasisL2 i, f⟫ = ∫ v, f v * macroBasis 0 1 i v := by
     rw [MeasureTheory.L2.inner_def]
     apply integral_congr_ae
-    filter_upwards [(macroBasisSchwartz i).coeFn_toLp 2 volume] with v hv
+    filter_upwards [(macroBasisSchwartz i).coeFn_toLp two_ne_zero volume] with v hv
     change ⟪(macroBasisSchwartz i).toLp 2 volume v, f v⟫ = _
     rw [hv, macroBasisSchwartz_apply, Real.inner_apply, mul_comm]
   unfold modeMacroCoefficients MacroCoefficients.ofVelocity

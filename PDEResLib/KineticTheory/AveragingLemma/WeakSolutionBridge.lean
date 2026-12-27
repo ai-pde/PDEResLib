@@ -311,7 +311,7 @@ private def velocityWeight (i : Option (Fin d)) (v : Vel d) : ℂ :=
 private theorem memLp_velocityWeight_mul (φ : 𝓢(Vel d, ℂ)) (i : Option (Fin d)) :
     MemLp (fun v => velocityWeight i v * φ v) 2 := by
   cases i with
-  | none => simpa [velocityWeight] using φ.memLp 2
+  | none => simpa [velocityWeight] using φ.memLp 2 two_ne_zero
   | some j =>
     have hfun : (fun v => velocityWeight (some j) v * φ v) =
         ⇑(SchwartzMap.smulLeftCLM ℂ (fun v : Vel d => (v j : ℂ)) φ) := by
@@ -435,7 +435,7 @@ private theorem memLp_ofReal_mul {g : ℝ → ℝ} (hg : Continuous g)
     (hgT : ∀ t, t ∉ Ioo 0 T → g t = 0) (ξ : 𝓢(TimeSpace d, ℂ)) :
     MemLp (fun z : TimeSpace d => (g (z none) : ℂ) * ξ z) 2 := by
   obtain ⟨C, hC⟩ := exists_bound_of_vanish hg hgT
-  refine (ξ.memLp 2).of_le_mul (c := C) ((Complex.continuous_ofReal.comp
+  refine (ξ.memLp 2 two_ne_zero).of_le_mul (c := C) ((Complex.continuous_ofReal.comp
     (hg.comp (EuclideanSpace.proj none).continuous)).aestronglyMeasurable.mul
       ξ.continuous.aestronglyMeasurable) (ae_of_all _ fun z => ?_)
   rw [norm_mul, Complex.norm_real]
@@ -447,7 +447,7 @@ private theorem memLp_tensorTest (hθ : ContDiff ℝ ∞ θ) (hθT : ∀ t, θ t
     MemLp (tensorTest θ χ φ) 2 μT := by
   refine memLp_restrict_of_comp ?_
   have h := (memLp_ofReal_mul hθ.continuous (fun t ht => eq_zero_of_notMem_Ioo hθT ht) χ).mul_prod
-    ENNReal.ofNat_ne_top (φ.memLp 2)
+    ENNReal.ofNat_ne_top (φ.memLp 2 two_ne_zero)
   refine (show (fun q : TimeSpace d × Vel d => tensorTest θ χ φ (timeSpaceVelEquiv q)) =
       fun q => (θ (q.1 none) : ℂ) * χ q.1 * φ q.2 from funext fun q => ?_) ▸ h
   rw [tensorTest, timeSpaceEquiv_timeSpaceVelEquiv]
@@ -476,7 +476,7 @@ private theorem memLp_deriv_mul (hθ : ContDiff ℝ ∞ θ) (hθT : ∀ t, θ t 
   refine memLp_restrict_of_comp ?_
   have h := (memLp_ofReal_mul (hθ.continuous_deriv (by simp))
     (fun t ht => deriv_eq_zero_of_notMem_Ioo hθ hθT ht) χ).mul_prod
-      ENNReal.ofNat_ne_top (φ.memLp 2)
+      ENNReal.ofNat_ne_top (φ.memLp 2 two_ne_zero)
   refine (show (fun q : TimeSpace d × Vel d =>
       ((deriv θ (timeSpaceVelEquiv q).1 : ℝ) : ℂ) * χ (timeSpaceEquiv ((timeSpaceVelEquiv q).1,
         (timeSpaceVelEquiv q).2.1)) * φ (timeSpaceVelEquiv q).2.2) =

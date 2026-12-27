@@ -549,7 +549,7 @@ theorem exists_schwartz_approx_nonIsotropicEnergy_of_support
     rw [htop, ENNReal.top_rpow_of_pos (by norm_num)] at h
     exact h rfl
   have hL2 (f : V → ℝ) (hf : Measurable f) : (∫⁻ v : V, ENNReal.ofReal (f v ^ 2)) = eLpNorm f 2 volume ^ 2 := by
-    rw [eLpNorm_two_sq]
+    rw [eLpNorm_two_sq (by fun_prop)]
     apply lintegral_congr
     intro v
     rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]

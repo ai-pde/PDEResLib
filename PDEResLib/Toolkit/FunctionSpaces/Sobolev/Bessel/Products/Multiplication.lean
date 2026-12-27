@@ -408,7 +408,7 @@ theorem ofMemSobolev_of_integrable_schwartz (f : 𝓢(E, F)) :
       ofSchwartz f :=
   ext <| (toDistribution_ofMemSobolev _).trans <|
     (coe_lp_eq_of_ae_eq ((memLp_one_iff_integrable.2 f.integrable).coeFn_toLp.trans
-      (f.coeFn_toLp 1 volume).symm)).trans (Lp.toTemperedDistribution_toLp_eq f)
+      (f.coeFn_toLp one_ne_zero volume).symm)).trans (Lp.toTemperedDistribution_toLp_eq f)
 
 end Integrable
 
@@ -607,7 +607,7 @@ theorem coeFn_toL2_smulLeftFourierInv (hs0 : 0 ≤ s) (u : BesselPotentialSpace 
     rw [toDistribution_smulLeftFourierInv_ofSchwartz]
     refine coe_lp_eq_of_ae_eq ?_
     filter_upwards [MemLp.coeFn_toLp (memLp_one_iff_integrable.2
-      (integrable_fourierInv_smul hq f.integrable)), hTg (f.toLp 2), f.coeFn_toLp 2 volume]
+      (integrable_fourierInv_smul hq f.integrable)), hTg (f.toLp 2), f.coeFn_toLp two_ne_zero volume]
       with x h₁ h₂ h₃
     rw [h₁, h₂, h₃]
   have hu := congrArg (fun M => M u) key

@@ -126,7 +126,7 @@ theorem coeFn_riesz_toLp (j : Fin n) (F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ))
   have hG : (G : EuclideanSpace ℝ (Fin n) → ℂ) =ᵐ[volume]
       fun w => (rieszSymbol j).m w * 𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ) w := by
     filter_upwards [coeFn_mulL2 (rieszSymbol j) ((𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).toLp 2),
-      (𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).coeFn_toLp 2] with w h1 h2
+      (𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).coeFn_toLp two_ne_zero] with w h1 h2
     rw [h1, h2, SchwartzMap.fourier_coe]
   have hFi : Integrable (𝓕 (F : EuclideanSpace ℝ (Fin n) → ℂ)) := by
     rw [← SchwartzMap.fourier_coe]; exact (𝓕 F : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)).integrable

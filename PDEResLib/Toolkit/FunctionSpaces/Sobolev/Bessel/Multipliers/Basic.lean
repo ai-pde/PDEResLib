@@ -188,7 +188,7 @@ theorem memLp_smul (h : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
   have hm : AEStronglyMeasurable (fun ξ => m ξ • G ξ) (hsMeasure E t) :=
     (h.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable G).mono_ac
       (absolutelyContinuous_hsMeasure s))).mono_ac (hsMeasure_absolutelyContinuous t)
-  rw [memLp_iff]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   refine (h.eLpNorm_smul_le G).trans_lt ?_
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Lp.eLpNorm_lt_top G)
 

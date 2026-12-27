@@ -23,12 +23,12 @@ private theorem fractionalEmbedding_schwartz {t : ℝ} (ht : 0 < t) (ht' : t < 1
   have hn : Module.finrank ℝ V = 3 := by simp [finrank_euclideanSpace]
   have ht3 : t * (2 : ℝ) < Module.finrank ℝ V := by rw [hn]; norm_num; linarith
   have hSob := eLpNorm_le_fracSobolevConst_mul_fracDiffENorm
-    (μ := (volume : Measure V)) (p := 2) (by norm_num) ht ht3 (H.memLp 2 volume)
+    (μ := (volume : Measure V)) (p := 2) (by norm_num) ht ht3 (H.memLp 2 two_ne_zero volume)
   rw [hn] at hSob
   refine (pow_le_pow_left' hSob 2).trans ?_
   norm_num only [NNReal.coe_ofNat, ENNReal.coe_ofNat]
-  rw [mul_pow, fracDiffENorm_two_sq_eq (H.memLp 2 volume), hn, mul_assoc]
-  have hL : (H.memLp 2 volume).toLp H = H.toLp 2 volume := rfl
+  rw [mul_pow, fracDiffENorm_two_sq_eq (H.memLp 2 two_ne_zero volume), hn, mul_assoc]
+  have hL : (H.memLp 2 two_ne_zero volume).toLp H = H.toLp 2 volume := rfl
   rw [hL, Lp.toTemperedDistribution_toLp_eq, ← BesselPotentialSpace.toDistribution_ofSchwartz
     (s := t) (p := 2)]
   have h := BesselPotentialSpace.homogeneousSobolevENorm_le_enorm ht.le le_rfl

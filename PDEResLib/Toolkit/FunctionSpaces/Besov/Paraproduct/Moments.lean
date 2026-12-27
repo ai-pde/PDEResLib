@@ -429,7 +429,7 @@ theorem exists_fderiv_blockFn_le :
   set D : ℕ → ℝ≥0∞ := fun i =>
     eLpNorm (fun t => fderiv ℝ ((𝓕⁻ (χ.blockSchwartz i) : 𝓢(V, ℂ)) : V → ℂ) t) 1 volume with hD
   have hDne : ∀ i, D i ≠ ⊤ := fun i =>
-    ((SchwartzMap.fderivCLM ℝ V ℂ (𝓕⁻ (χ.blockSchwartz i))).memLp 1 volume).eLpNorm_ne_top
+    ((SchwartzMap.fderivCLM ℝ V ℂ (𝓕⁻ (χ.blockSchwartz i))).memLp 1 one_ne_zero volume).eLpNorm_ne_top
   refine ⟨max (D 0) (D 1), max_ne_top (hDne 0) (hDne 1), ?_⟩
   intro j e h hh
   have hker : eLpNorm (fun t => fderiv ℝ (χ.kernel j) t e) 1 volume ≤

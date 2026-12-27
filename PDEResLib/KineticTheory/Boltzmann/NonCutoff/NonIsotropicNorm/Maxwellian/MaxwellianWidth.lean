@@ -518,7 +518,7 @@ theorem NonCutoff.HasAngularTailBound.exists_collisionDifferenceEnergyWith_regul
     SchwartzMap.smulLeftCLM_apply_apply hw g v
   have hu₂ : Integrable (fun v => u v ^ 2) := by
     simpa only [Real.norm_eq_abs, sq_abs] using
-      (u.memLp 2 volume).integrable_norm_pow two_ne_zero
+      (u.memLp 2 two_ne_zero volume).integrable_norm_pow two_ne_zero
   let U := u.postcompCLM Complex.ofRealCLM
   have hUF : Integrable (𝓕 (fun v => (u v : ℂ))) := by
     rw [show (fun v => (u v : ℂ)) = (U : Vel d → ℂ) from rfl, ← SchwartzMap.fourier_coe]

@@ -19,7 +19,7 @@ For the affine map `T y = a + r y` (`r > 0`):
   and `volume_ball_eq`, `volume_real_ball_pos` (`|B_r(x)| = rᵈ |B_1| > 0`).
 -/
 
-open MeasureTheory Metric PDEResLib
+open MeasureTheory Metric
 open scoped ENNReal
 
 noncomputable section

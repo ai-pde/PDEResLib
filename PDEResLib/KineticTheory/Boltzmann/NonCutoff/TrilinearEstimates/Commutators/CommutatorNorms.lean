@@ -40,7 +40,7 @@ private theorem AMUXY.JFA.eLpNorm_schwartz_weightedMeasure (p : ℝ) (f : S) :
 
 private theorem AMUXY.JFA.SchwartzMap.memWeightedVelocityL2 (p : ℝ) (f : S) :
     MemLp f 2 ((ContinuousWeight.bracketRpow V (2 * p)).measure volume) := by
-  rw [memLp_iff]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   rw [eLpNorm_schwartz_weightedMeasure, ← eLpNorm_congr_ae (coeFn_weightedSchwartzToLp p 2 f)]
   exact (Lp.memLp _).eLpNorm_lt_top
 
@@ -62,7 +62,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.memLp_schwartz_collisionVector
     (hK : IsPowerLawNonCutoff K s γ) (h : S) :
     MemLp (velocityCollisionVector h) 2 K.collisionMeasure := by
   obtain ⟨A, hA, hbound⟩ := hK.exists_schwartz_energy_le_weightedSobolev
-  rw [memLp_iff]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   have he := ne_top_of_le_ne_top (by finiteness) (hbound h)
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K h.continuous.measurable] at he
   exact lt_top_iff_ne_top.mpr (fun hh => he (by rw [hh]; simp))
@@ -74,7 +74,7 @@ def NonCutoff.IsPowerLawNonCutoff.schwartzToVelocityDissipation
   ⟨WithLp.toLp 2 (h.toLp 2 volume,
       (hK.memLp_schwartz_collisionVector h).toLp (velocityCollisionVector h)),
     (MemLp.coeFn_toLp (hK.memLp_schwartz_collisionVector h)).trans
-      (velocityCollisionVector_congr_ae K (h.coeFn_toLp 2)).symm⟩
+      (velocityCollisionVector_congr_ae K (h.coeFn_toLp two_ne_zero)).symm⟩
 
 /-- The collision coordinate has the original dissipation seminorm on Schwartz tests. -/
 theorem NonCutoff.IsPowerLawNonCutoff.enorm_schwartzToVelocityDissipation_snd

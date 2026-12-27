@@ -63,7 +63,7 @@ theorem weightedVelocityEnergy_ne_top_ofSchwartz {d : ℕ} (p : ℝ) (g : 𝓢(V
   have ht : (fun v : Vel d => bracket v ^ (p / 2)).HasTemperateGrowth := by
     simp_rw [bracket_rpow_eq]
     fun_prop
-  have hmem := h.memLp 2 volume
+  have hmem := h.memLp 2 two_ne_zero volume
   have hfin := hmem.eLpNorm_ne_top
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
     hmem.aestronglyMeasurable] at hfin
@@ -95,6 +95,6 @@ theorem memLp_bracket_rpow_mul_sub_macroProj {d : ℕ} (p : ℝ) (g : 𝓢(Vel d
     rw [show h v = _ from SchwartzMap.smulLeftCLM_apply_apply ht _ v]
     simp [smul_eq_mul]
   rw [← funext he]
-  exact h.memLp 2 volume
+  exact h.memLp 2 two_ne_zero volume
 
 end KineticTheory.Boltzmann

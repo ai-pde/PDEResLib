@@ -467,7 +467,7 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 theorem memLp_two_iff_lintegral_enorm_sq_lt_top {α G : Type*} [MeasurableSpace α]
     {μ : Measure α} [NormedAddCommGroup G] {f : α → G} (hf : AEStronglyMeasurable f μ) :
     MemLp f 2 μ ↔ ∫⁻ a, ‖f a‖ₑ ^ 2 ∂μ < ⊤ := by
-  rw [MemLp, and_iff_right hf, ← eLpNorm_two_sq, ENNReal.pow_lt_top_iff,
+  rw [MemLp, and_iff_right hf, ← eLpNorm_two_sq (by fun_prop), ENNReal.pow_lt_top_iff,
     or_iff_left two_ne_zero]
 
 /-- The gradient of any function on `E ⊕ ℝ` is measurable (as

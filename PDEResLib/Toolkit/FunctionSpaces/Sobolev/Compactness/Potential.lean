@@ -319,7 +319,7 @@ theorem eLpNorm_le_of_contDiffOn_of_convex [Nontrivial E] {Ω : Set E} (hΩ : Is
   have hpot : eLpNorm (fun x => m⁻¹ * c * Y x) (ENNReal.ofReal q) (μ.restrict Ω) ≤
       m⁻¹ * c * eLpNorm k (ENNReal.ofReal r) μ *
         eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p) (μ.restrict Ω) := by
-    rw [eLpNorm_const_mul_ennreal hm1 Y (ENNReal.ofReal_pos.2 hq0).ne' ENNReal.ofReal_ne_top,
+    rw [eLpNorm_const_mul_ennreal hm1 (f := Y) (by fun_prop) (ENNReal.ofReal_pos.2 hq0).ne' ENNReal.ofReal_ne_top,
       mul_assoc (m⁻¹ * c)]
     gcongr
     have hG' : eLpNorm G (ENNReal.ofReal p) μ = eLpNorm (fderiv ℝ ψ) (ENNReal.ofReal p)

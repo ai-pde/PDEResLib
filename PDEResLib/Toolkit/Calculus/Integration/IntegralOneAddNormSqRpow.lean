@@ -84,7 +84,8 @@ theorem integrable_uncurry_rpow_mul_exp {s : ℝ} (hs : (Module.finrank ℝ V : 
       (((measurable_const.add (measurable_snd.norm.pow_const 2)).mul measurable_fst).neg.exp)
   rw [integrable_prod_iff' hmeas]
   refine ⟨Filter.Eventually.of_forall fun x => ?_, ?_⟩
-  · exact integrableOn_rpow_mul_exp_neg_mul_Ioi hs0 (show (0 : ℝ) < 1 + ‖x‖ ^ 2 by positivity)
+  · simp only [Function.uncurry_apply_pair]
+    exact integrableOn_rpow_mul_exp_neg_mul_Ioi hs0 (show (0 : ℝ) < 1 + ‖x‖ ^ 2 by positivity)
   · have hint := (integrable_rpow_neg_one_add_norm_sq (E := V) (μ := volume) (r := 2 * s)
       (by linarith)).const_mul (Real.Gamma s)
     refine hint.congr (Filter.Eventually.of_forall fun x => ?_)
