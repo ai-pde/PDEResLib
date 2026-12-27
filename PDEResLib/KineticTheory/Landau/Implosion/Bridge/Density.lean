@@ -328,12 +328,13 @@ theorem tendsto_XnInner (Wt : SpatialWeight) (N : ℕ) (η ϖ : ℝ) {A B : ℕ 
     (hbi : Integrable fun X => bracket X ^ η * b X ^ 2) :
     Tendsto (fun n => XnInner Wt N η ϖ (A n) (B n)) atTop (𝓝 (XnInner Wt N η ϖ A0 B0)) := by
   obtain ⟨C, hC0, hC⟩ := abs_xnDens_le Wt N η ϖ
+  let bound (X : Vel 3) := C * ((bracket X ^ η * a X ^ 2 + bracket X ^ η * b X ^ 2) / 2)
+  have hi : Integrable bound := ((hai.add hbi).div_const 2).const_mul C
+  have hm (n : ℕ) : AEStronglyMeasurable (xnDens Wt N η ϖ (A n) (B n)) volume :=
+    (continuous_xnDens Wt N η ϖ (hA n) (hB n)).aestronglyMeasurable
   simp only [XnInner_eq_integral]
-  refine tendsto_integral_of_dominated_convergence
-    (fun X => C * ((bracket X ^ η * a X ^ 2 + bracket X ^ η * b X ^ 2) / 2))
-    (fun n => (continuous_xnDens Wt N η ϖ (hA n) (hB n)).aestronglyMeasurable)
-    (((hai.add hbi).div_const 2).const_mul C) (fun n => Eventually.of_forall fun X => ?_)
-    (Eventually.of_forall fun X => ?_)
+  refine tendsto_integral_of_dominated_convergence bound hm hi
+    (fun n => Eventually.of_forall fun X => ?_) (Eventually.of_forall fun X => ?_)
   · rw [Real.norm_eq_abs]
     refine (hC _ _ (hA n) (hB n) X).trans (mul_le_mul_of_nonneg_left ?_ hC0)
     have hjη : 0 ≤ bracket X ^ η := (Real.rpow_pos_of_pos (bracket_pos X) _).le

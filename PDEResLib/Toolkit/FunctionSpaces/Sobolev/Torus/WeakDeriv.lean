@@ -553,8 +553,8 @@ theorem exists_eq_comp_toTorus_of_hasWeakLineDeriv {f : L²(𝕋)} {Ω : Opens (
       by_cases hx : K x = 0
       · rw [hx]; exact (indicator_apply_eq_zero.2 fun _ => hx).symm
       · rw [indicator_of_mem (hsupp x hx)]
-    rw [hKΩ, memLp_indicator_iff_restrict Ω.isOpen.measurableSet]
-    exact h2.of_le_mul (contDiff_cutoff.continuous.aestronglyMeasurable.smul h2.1)
+    rw [hKΩ, memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet]
+    exact h2.of_le_mul (contDiff_cutoff.continuous.aestronglyMeasurable.smul h2.aestronglyMeasurable)
       (Eventually.of_forall fun x => by rw [norm_smul]; gcongr; exact hC x)
   obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall 0).1
     (hasCompactSupport_cutoff (d := d) hε).isCompact.isBounded

@@ -34,9 +34,9 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_localized_power_le
         ‖signedWeakCollision K φ (fun v => (f v).re) (fun v => (g v).re) k‖ₑ ≤
           D * (eLpNorm f 1 volume + eLpNorm f 2 volume) *
             (‖(BesselPotentialSpace.ofSchwartz g :
-              BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
+              PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
             ‖(BesselPotentialSpace.ofSchwartz k :
-              BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ) := by
+              PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ) := by
   let r := min (γ + 2 * s + 3 / 2) (3 / 4)
   have hr : 0 < r := lt_min (by linarith) (by norm_num)
   have hr₁ : r < 1 := (min_le_right _ _).trans_lt (by norm_num)

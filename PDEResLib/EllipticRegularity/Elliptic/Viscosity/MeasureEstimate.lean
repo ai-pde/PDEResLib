@@ -20,7 +20,7 @@ On `K`, `u ≤ −φ ≤ b`, and `‖ξ‖_{L^d(K)} ≤ B |K ∩ B_r|^{1/d}`, so
 below once `‖f‖_{L^d} ≤ 1/(2C)`.
 -/
 
-open MeasureTheory Metric Filter Topology Geometry
+open MeasureTheory Metric Filter Topology Geometry PDEResLib
 
 noncomputable section
 
@@ -91,7 +91,7 @@ theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : la
     ∃ M ε₀ c : ℝ, 1 < M ∧ 0 < ε₀ ∧ 0 < c ∧ ∀ (Ω : Set E) (u f : E → ℝ),
       IsPucciSuper lam Lam f Ω u → ContinuousOn f Ω → (∀ x ∈ Ω, 0 ≤ u x) →
       closedBall (0 : E) 1 ⊆ Ω → (∃ x ∈ ball (0 : E) θ, u x ≤ 1) →
-      eLpNorm f d (volume.restrict Ω) ≤ ENNReal.ofReal ε₀ →
+      eLpNormWithoutMeasurability f d (volume.restrict Ω) ≤ ENNReal.ofReal ε₀ →
       ENNReal.ofReal c ≤ volume {y | y ∈ ball (0 : E) r ∧ u y ≤ M} := by
   have hLam : 0 < Lam := hl.trans_le hlL
   have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
@@ -208,7 +208,10 @@ theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : la
     calc eLpNorm (fun y => max (f y + ξ y) 0) d (volume.restrict K)
         ≤ eLpNorm ((fun y => ‖f y‖) + (ball (0 : E) ρ).indicator fun _ => B) d
             (volume.restrict K) := by
-          refine eLpNorm_mono fun y => ?_
+          have hmax : Continuous (fun y : ℝ => max y 0) := continuous_id.max continuous_const
+          have hmeas : AEStronglyMeasurable (fun y => max (f y + ξ y) 0) (volume.restrict K) :=
+            hmax.comp_aestronglyMeasurable (hmeasK.add hξc.aestronglyMeasurable)
+          refine eLpNorm_mono hmeas fun y => ?_
           have h1 := hξB y
           have h2 : 0 ≤ (ball (0 : E) ρ).indicator (fun _ => B) y :=
             Set.indicator_nonneg (fun _ _ => by positivity) y
@@ -217,21 +220,22 @@ theorem measure_estimate_isPucciSuper_unit (hd : 0 < d) (hl : 0 < lam) (hlL : la
           exact max_le (by linarith [le_abs_self (f y), Real.norm_eq_abs (f y)]) (by positivity)
       _ ≤ eLpNorm (fun y => ‖f y‖) d (volume.restrict K) +
             eLpNorm ((ball (0 : E) ρ).indicator fun _ => B) d (volume.restrict K) :=
-          eLpNorm_add_le hmeasK.norm
-            (stronglyMeasurable_const.indicator measurableSet_ball).aestronglyMeasurable
-            (by exact_mod_cast hd)
+          eLpNorm_add_le (by exact_mod_cast hd)
       _ ≤ _ := by
-          rw [eLpNorm_norm, eLpNorm_indicator_const measurableSet_ball (by simp; omega) (by simp),
+          rw [eLpNorm_norm f hmeasK, eLpNorm_indicator_const measurableSet_ball.nullMeasurableSet
+            (by exact_mod_cast hd.ne') (by simp),
             Measure.restrict_apply measurableSet_ball, Real.enorm_of_nonneg (by positivity),
             ENNReal.toReal_natCast]
           gcongr
-          exact (eLpNorm_mono_measure _ (Measure.restrict_mono_set _ hKsub)).trans hf
+          rw [← eLpNormWithoutMeasurability_eq hmeasK]
+          exact (eLpNormWithoutMeasurability_mono_measure (Measure.restrict_mono_set _ hKsub)).trans hf
   -- conclude
   set V := volume {y | y ∈ ball (0 : E) r ∧ u y ≤ b + 1}
   have hKV : volume (ball (0 : E) ρ ∩ K) ≤ V := measure_mono fun y ⟨hy, hyK⟩ =>
     ⟨ball_subset_ball (by rw [hρ]; linarith) hy, by linarith [hKu y hyK]⟩
+  have hVsub : {y | y ∈ ball (0 : E) r ∧ u y ≤ b + 1} ⊆ ball (0 : E) r := fun _ hy => hy.1
   have hVtop : V ≠ ⊤ :=
-    ((measure_mono fun y hy => hy.1).trans_lt (measure_ball_lt_top (x := (0 : E)) (r := r))).ne
+    ((measure_mono hVsub).trans_lt (measure_ball_lt_top (x := (0 : E)) (r := r))).ne
   have hmain :
       (1 : ENNReal) ≤ ENNReal.ofReal (C * (1 / (2 * C) + B * V.toReal ^ (1 / (d : ℝ)))) := by
     refine hlhs.trans (key.trans ?_)
@@ -259,7 +263,7 @@ theorem measure_estimate_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤
     ∃ M ε₀ c : ℝ, 1 < M ∧ 0 < ε₀ ∧ 0 < c ∧ ∀ (Ω : Set E) (u f : E → ℝ) (z : E) (ρ t : ℝ),
       0 < ρ → 0 < t → IsPucciSuper lam Lam f Ω u → ContinuousOn f Ω → (∀ x ∈ Ω, 0 ≤ u x) →
       closedBall z ρ ⊆ Ω → (∃ x ∈ ball z (θ * ρ), u x ≤ t) →
-      ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω) ≤ ENNReal.ofReal (ε₀ * t) →
+      ENNReal.ofReal ρ * eLpNormWithoutMeasurability f d (volume.restrict Ω) ≤ ENNReal.ofReal (ε₀ * t) →
       ENNReal.ofReal (c * ρ ^ d) ≤ volume {y | y ∈ ball z (r * ρ) ∧ u y ≤ M * t} := by
   obtain ⟨M, ε₀, c, hM, hε₀, hc, hunit⟩ := measure_estimate_isPucciSuper_unit hd hl hlL hθ0 hθ hr
   refine ⟨M, ε₀, c, hM, hε₀, hc, fun Ω u f z ρ t hρ ht hu hfc hu0 hΩ ⟨x, hx, hux⟩ hf => ?_⟩
@@ -286,10 +290,10 @@ theorem measure_estimate_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤
     (by
       rw [show (fun x => t⁻¹ * (ρ ^ 2 * f (T x))) = (t⁻¹ * ρ ^ 2) • fun x => f (z + ρ • x) by
         funext x; simp [hT, mul_assoc],
-        eLpNorm_const_smul, eLpNorm_comp_affine hd z hρ, Real.enorm_of_nonneg (by positivity),
+        eLpNormWithoutMeasurability_const_smul, eLpNorm_comp_affine hd z hρ, Real.enorm_of_nonneg (by positivity),
         ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-      calc ENNReal.ofReal (t⁻¹ * ρ ^ 2 * ρ⁻¹) * eLpNorm f d (volume.restrict Ω)
-          = ENNReal.ofReal t⁻¹ * (ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω)) := by
+      calc ENNReal.ofReal (t⁻¹ * ρ ^ 2 * ρ⁻¹) * eLpNormWithoutMeasurability f d (volume.restrict Ω)
+          = ENNReal.ofReal t⁻¹ * (ENNReal.ofReal ρ * eLpNormWithoutMeasurability f d (volume.restrict Ω)) := by
             rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
             congr 2
             field_simp

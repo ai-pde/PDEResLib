@@ -425,8 +425,13 @@ theorem abp_integral (hd : 0 < d) :
   -- `d`-th powers: `‖a⁺‖_d^d = ∫ (a⁺)^d` and `c^d = 42^d / |B₁|`
   have hN : eLpNorm (fun y => max (a y) 0) d (volume.restrict (abpContact g)) ^ d =
       ∫⁻ y in abpContact g, ENNReal.ofReal (max (a y) 0) ^ d := by
+    have hm : AEStronglyMeasurable a (volume.restrict (abpContact g)) :=
+      (ha.aestronglyMeasurable measurableSet_closedBall).mono_measure
+        (Measure.restrict_mono_set _ fun _ hy => ball_subset_closedBall hy.1)
+    have hmax : Continuous (fun r : ℝ => max r 0) := continuous_id.max continuous_const
     have := eLpNorm_nnreal_pow_eq_lintegral (f := fun y => max (a y) 0)
       (μ := volume.restrict (abpContact g)) (p := (d : ℝ≥0)) (by exact_mod_cast hd.ne')
+      (hmax.comp_aestronglyMeasurable hm)
     simp only [ENNReal.coe_natCast, NNReal.coe_natCast, ENNReal.rpow_natCast] at this
     rw [this]
     simp_rw [Real.enorm_of_nonneg (le_max_right _ _)]

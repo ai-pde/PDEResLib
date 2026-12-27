@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
@@ -27,7 +28,7 @@ compact in the sup norm and therefore in `L²`. Operator-norm limits of compact 
 (`isCompactOperator_of_tendsto`).
 -/
 
-open MeasureTheory Filter Topology
+open PDEResLib MeasureTheory Filter Topology
 open scoped Convolution ENNReal
 
 namespace ConvolutionMultiplierCompact
@@ -59,20 +60,20 @@ theorem eLpNorm_conv_le {K g : G → ℝ} (hK : AEStronglyMeasurable K volume)
 
 theorem memLp_conv {K g : G → ℝ} (hK : Integrable K volume) (hg : MemLp g 2 volume) :
     MemLp (conv K g) 2 volume :=
-  ⟨aestronglyMeasurable_conv hK.1 hg.1, lt_of_le_of_lt (eLpNorm_conv_le hK.1 hg.1)
-    (ENNReal.mul_lt_top (memLp_one_iff_integrable.mpr hK).2 hg.2)⟩
+  (eLpNorm_conv_le hK.1 hg.aestronglyMeasurable).trans_lt
+    (ENNReal.mul_lt_top (memLp_one_iff_integrable.mpr hK).eLpNorm_lt_top hg.eLpNorm_lt_top)
 
 /-- The convolution integral converges a.e. for `K ∈ L¹`, `g ∈ L²`. -/
 theorem ae_convolutionExistsAt_conv {K g : G → ℝ} (hK : Integrable K volume)
     (hg : MemLp g 2 volume) :
     ∀ᵐ x ∂(volume : Measure G), ConvolutionExistsAt K g x (ContinuousLinearMap.lsmul ℝ ℝ) volume := by
-  refine YoungConvolution.ae_convolutionExistsAt volume hK.1 hg.1 (p := 2) (r := 1) (q := 2)
+  refine YoungConvolution.ae_convolutionExistsAt volume hK.1 hg.aestronglyMeasurable (p := 2) (r := 1) (q := 2)
     one_le_two le_rfl two_pos (by norm_num) ?_ ?_
-  · have := (memLp_one_iff_integrable.mpr hK).2
-    rw [eLpNorm_one_eq_lintegral_enorm] at this
+  · have := (memLp_one_iff_integrable.mpr hK).eLpNorm_lt_top
+    rw [eLpNorm_one_eq_lintegral_eNorm hK.aestronglyMeasurable] at this
     simpa using this.ne
-  · have := hg.2
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
+  · have := hg.eLpNorm_lt_top
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hg.aestronglyMeasurable,
       ENNReal.toReal_ofNat] at this
     exact (ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).mp this |>.ne
 
@@ -107,26 +108,38 @@ theorem Tfun_eq (a K g : G → ℝ) (x : G) : Tfun a K g x = a x * ∫ y, K (x -
 
 theorem eLpNorm_Tfun_le {a K g : G → ℝ} {M : ℝ} (ha : ∀ x, |a x| ≤ M)
     (hK : AEStronglyMeasurable K volume) (hg : AEStronglyMeasurable g volume) :
-    eLpNorm (Tfun a K g) 2 volume ≤ ENNReal.ofReal M * (eLpNorm K 1 volume * eLpNorm g 2 volume) := by
-  have h1 : eLpNorm (Tfun a K g) 2 volume ≤ ENNReal.ofReal M * eLpNorm (conv K g) 2 volume := by
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := conv K g)
-      (Filter.Eventually.of_forall fun x => ?_) 2
+    eLpNormWithoutMeasurability (Tfun a K g) 2 volume ≤
+      ENNReal.ofReal M * (eLpNormWithoutMeasurability K 1 volume * eLpNormWithoutMeasurability g 2 volume) := by
+  have h1 : eLpNormWithoutMeasurability (Tfun a K g) 2 volume ≤
+      ENNReal.ofReal M * eLpNormWithoutMeasurability (conv K g) 2 volume := by
+    refine eLpNormWithoutMeasurability_le_mul_of_ae_le_mul (g := conv K g)
+      (Filter.Eventually.of_forall fun x => ?_)
     rw [Tfun, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (ha x) (abs_nonneg _)
   refine h1.trans ?_
-  gcongr
-  exact eLpNorm_conv_le hK hg
+  rw [eLpNormWithoutMeasurability_eq hK, eLpNormWithoutMeasurability_eq hg,
+    eLpNormWithoutMeasurability_eq (aestronglyMeasurable_conv hK hg)]
+  exact mul_le_mul_right (eLpNorm_conv_le hK hg) _
 
 theorem aestronglyMeasurable_Tfun {a K g : G → ℝ} (ha : Measurable a)
     (hK : AEStronglyMeasurable K volume) (hg : AEStronglyMeasurable g volume) :
     AEStronglyMeasurable (Tfun a K g) volume :=
   ha.aestronglyMeasurable.mul (aestronglyMeasurable_conv hK hg)
 
+private theorem eLpNorm_Tfun_le_of_aestronglyMeasurable {a K g : G → ℝ} {M : ℝ}
+    (hm : AEStronglyMeasurable (Tfun a K g) volume)
+    (haM : ∀ x, |a x| ≤ M) (hK : AEStronglyMeasurable K volume)
+    (hg : AEStronglyMeasurable g volume) :
+    eLpNorm (Tfun a K g) 2 volume ≤ ENNReal.ofReal M * (eLpNorm K 1 volume * eLpNorm g 2 volume) := by
+  simpa only [eLpNormWithoutMeasurability_eq hm, eLpNormWithoutMeasurability_eq hK,
+    eLpNormWithoutMeasurability_eq hg] using eLpNorm_Tfun_le haM hK hg
+
 theorem memLp_Tfun {a K g : G → ℝ} {M : ℝ} (ha : Measurable a) (haM : ∀ x, |a x| ≤ M)
     (hK : Integrable K volume) (hg : MemLp g 2 volume) : MemLp (Tfun a K g) 2 volume :=
-  ⟨aestronglyMeasurable_Tfun ha hK.1 hg.1, lt_of_le_of_lt (eLpNorm_Tfun_le haM hK.1 hg.1)
+  (eLpNorm_Tfun_le_of_aestronglyMeasurable
+    (aestronglyMeasurable_Tfun ha hK.1 hg.aestronglyMeasurable) haM hK.1 hg.aestronglyMeasurable).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (ENNReal.mul_lt_top (memLp_one_iff_integrable.mpr hK).2 hg.2))⟩
+      (ENNReal.mul_lt_top (memLp_one_iff_integrable.mpr hK).eLpNorm_lt_top hg.eLpNorm_lt_top))
 
 section Operator
 
@@ -159,10 +172,12 @@ theorem norm_TopLin_le (g : Lp ℝ 2 (volume : Measure G)) :
   change ‖MemLp.toLp (Tfun a K g) (memLp_Tfun ha haM hK (Lp.memLp g))‖ ≤
     M * (eLpNorm K 1 volume).toReal * ‖g‖
   rw [Lp.norm_toLp, Lp.norm_def]
-  have h := eLpNorm_Tfun_le haM hK.1 (Lp.memLp g).1
+  have hg := Lp.aestronglyMeasurable g
+  have h := eLpNorm_Tfun_le_of_aestronglyMeasurable
+    (aestronglyMeasurable_Tfun ha hK.1 hg) haM hK.1 hg
   have hne : ENNReal.ofReal M * (eLpNorm K 1 volume * eLpNorm (g : G → ℝ) 2 volume) ≠ ∞ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (ENNReal.mul_ne_top (memLp_one_iff_integrable.mpr hK).2.ne (Lp.memLp g).2.ne)
+      (ENNReal.mul_ne_top (memLp_one_iff_integrable.mpr hK).eLpNorm_ne_top (Lp.memLp g).eLpNorm_ne_top)
   have h2 := ENNReal.toReal_mono hne h
   rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal hM] at h2
   linarith [h2]
@@ -219,21 +234,21 @@ theorem norm_Top_sub_apply_le (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (hK
   set c' := conv (K - K') (g : G → ℝ) with hc'
   have hKK' : Integrable (K - K') volume := hK.sub hK'
   have hm1 : AEStronglyMeasurable (fun x => (a x - a' x) * c x) volume :=
-    (ha.sub ha').aestronglyMeasurable.mul (aestronglyMeasurable_conv hK.1 hg.1)
+    (ha.sub ha').aestronglyMeasurable.mul (aestronglyMeasurable_conv hK.1 hg.aestronglyMeasurable)
   have hm2 : AEStronglyMeasurable (fun x => a' x * c' x) volume :=
-    ha'.aestronglyMeasurable.mul (aestronglyMeasurable_conv hKK'.1 hg.1)
+    ha'.aestronglyMeasurable.mul (aestronglyMeasurable_conv hKK'.1 hg.aestronglyMeasurable)
   have h1 : eLpNorm (fun x => (a x - a' x) * c x) 2 volume ≤
       ENNReal.ofReal ε * (eLpNorm K 1 volume * eLpNorm (g : G → ℝ) 2 volume) :=
-    eLpNorm_Tfun_le (a := fun x => a x - a' x) hε hK.1 hg.1
+    eLpNorm_Tfun_le_of_aestronglyMeasurable (a := fun x => a x - a' x) hm1 hε hK.1 hg.aestronglyMeasurable
   have h2 : eLpNorm (fun x => a' x * c' x) 2 volume ≤
       ENNReal.ofReal M' * (eLpNorm (K - K') 1 volume * eLpNorm (g : G → ℝ) 2 volume) :=
-    eLpNorm_Tfun_le haM' hKK'.1 hg.1
+    eLpNorm_Tfun_le_of_aestronglyMeasurable (a := a') hm2 haM' hKK'.1 hg.aestronglyMeasurable
   have hadd : eLpNorm (fun x => (a x - a' x) * c x + a' x * c' x) 2 volume ≤
       eLpNorm (fun x => (a x - a' x) * c x) 2 volume + eLpNorm (fun x => a' x * c' x) 2 volume :=
-    eLpNorm_add_le hm1 hm2 one_le_two
-  have hK1 : eLpNorm K 1 volume ≠ ∞ := (memLp_one_iff_integrable.mpr hK).2.ne
-  have hKK1 : eLpNorm (K - K') 1 volume ≠ ∞ := (memLp_one_iff_integrable.mpr hKK').2.ne
-  have hg2 : eLpNorm (g : G → ℝ) 2 volume ≠ ∞ := hg.2.ne
+    eLpNorm_add_le (μ := volume) one_le_two
+  have hK1 : eLpNorm K 1 volume ≠ ∞ := (memLp_one_iff_integrable.mpr hK).eLpNorm_ne_top
+  have hKK1 : eLpNorm (K - K') 1 volume ≠ ∞ := (memLp_one_iff_integrable.mpr hKK').eLpNorm_ne_top
+  have hg2 : eLpNorm (g : G → ℝ) 2 volume ≠ ∞ := hg.eLpNorm_ne_top
   have hfin : ENNReal.ofReal ε * (eLpNorm K 1 volume * eLpNorm (g : G → ℝ) 2 volume) +
       ENNReal.ofReal M' * (eLpNorm (K - K') 1 volume * eLpNorm (g : G → ℝ) 2 volume) ≠ ∞ :=
     ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top hK1 hg2),
@@ -265,15 +280,24 @@ section Multiplier
 variable {a : EuclideanSpace ℝ (Fin n) → ℝ} {M : ℝ}
 
 theorem eLpNorm_mul_le (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} :
-    eLpNorm (fun x => a x * g x) 2 volume ≤ ENNReal.ofReal M * eLpNorm g 2 volume := by
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (g := g) (Filter.Eventually.of_forall fun x => ?_) 2
+    eLpNormWithoutMeasurability (fun x => a x * g x) 2 volume ≤
+      ENNReal.ofReal M * eLpNormWithoutMeasurability g 2 volume := by
+  refine eLpNormWithoutMeasurability_le_mul_of_ae_le_mul
+    (g := g) (Filter.Eventually.of_forall fun x => ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
 
+private theorem eLpNorm_mul_le_of_measurable (ha : Measurable a) (haM : ∀ x, |a x| ≤ M)
+    {g : G → ℝ} (hg : AEStronglyMeasurable g volume) :
+    eLpNorm (fun x => a x * g x) 2 volume ≤ ENNReal.ofReal M * eLpNorm g 2 volume := by
+  have hm : AEStronglyMeasurable (fun x => a x * g x) volume := ha.aestronglyMeasurable.mul hg
+  simpa only [eLpNormWithoutMeasurability_eq hm, eLpNormWithoutMeasurability_eq hg]
+    using eLpNorm_mul_le haM (g := g)
+
 theorem memLp_mul (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} (hg : MemLp g 2 volume) :
     MemLp (fun x => a x * g x) 2 volume :=
-  ⟨ha.aestronglyMeasurable.mul hg.1, lt_of_le_of_lt (eLpNorm_mul_le haM)
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg.2)⟩
+  (eLpNorm_mul_le_of_measurable ha haM hg.aestronglyMeasurable).trans_lt
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hg.eLpNorm_lt_top)
 
 /-- The multiplication operator `g ↦ a g` on `L²`. -/
 noncomputable def MulOp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) :
@@ -296,8 +320,8 @@ noncomputable def MulOp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) :
       have hM : 0 ≤ M := (abs_nonneg _).trans (haM 0)
       change ‖MemLp.toLp (fun x => a x * g x) (memLp_mul ha haM (Lp.memLp g))‖ ≤ M * ‖g‖
       rw [Lp.norm_toLp, Lp.norm_def]
-      have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp g).2.ne)
-        (eLpNorm_mul_le haM (g := (g : G → ℝ)))
+      have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp g).eLpNorm_ne_top)
+        (eLpNorm_mul_le_of_measurable ha haM (Lp.aestronglyMeasurable g))
       rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hM] at h)
 
 theorem coeFn_MulOp (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (g : Lp ℝ 2 (volume : Measure G)) :
@@ -335,7 +359,7 @@ theorem abs_conv_le (hK' : MemLp K' 2 volume) {g : G → ℝ} (hg : MemLp g 2 vo
     hK'.comp_measurePreserving (Measure.measurePreserving_sub_left volume y)
   have h := GaussianKernel.norm_integral_mul_le (p := 2) (q := 2) hKy hg
   have e : eLpNorm (fun t => K' (y - t)) 2 volume = eLpNorm K' 2 volume :=
-    eLpNorm_comp_measurePreserving hK'.1 (Measure.measurePreserving_sub_left volume y)
+    eLpNorm_comp_measurePreserving hK'.aestronglyMeasurable (Measure.measurePreserving_sub_left volume y)
   rwa [e] at h
 
 /-- `|(K' ∗ g)(y) − (K' ∗ g)(y')| ≤ ‖K'(y−·) − K'(y'−·)‖₂ ‖g‖₂`. -/
@@ -401,8 +425,11 @@ theorem eLpNorm_sub_translate_le (hK'c : Continuous K') {ρ : ℝ}
             _ ≤ ‖y'‖ + ‖y' - t‖ := norm_sub_le _ _
         linarith
       rw [h1, h2, sub_zero, norm_zero]
-  refine (eLpNorm_mono hbound).trans (le_of_eq ?_)
-  rw [eLpNorm_indicator_const Metric.isClosed_closedBall.measurableSet two_ne_zero
+  have hm : AEStronglyMeasurable (fun t => K' (y - t) - K' (y' - t)) volume :=
+    ((hK'c.comp (continuous_const.sub continuous_id)).sub
+      (hK'c.comp (continuous_const.sub continuous_id))).aestronglyMeasurable
+  refine (eLpNorm_mono hm hbound).trans (le_of_eq ?_)
+  rw [eLpNorm_indicator_const Metric.isClosed_closedBall.measurableSet.nullMeasurableSet two_ne_zero
     ENNReal.ofNat_ne_top, Real.enorm_of_nonneg hεpos, ENNReal.toReal_ofNat]
 
 end Compactness
@@ -461,14 +488,14 @@ theorem norm_extB_le (R : ℝ)
 theorem eLpNorm_indicator_ball_const (R c : ℝ) :
     eLpNorm ((Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R).indicator (fun _ => c)) 2 volume =
       ‖c‖ₑ * volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_indicator_const Metric.isClosed_closedBall.measurableSet two_ne_zero
+  rw [eLpNorm_indicator_const Metric.isClosed_closedBall.measurableSet.nullMeasurableSet two_ne_zero
     ENNReal.ofNat_ne_top, ENNReal.toReal_ofNat]
 
 theorem memLp_extB (R : ℝ)
     (u : BoundedContinuousFunction (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) ℝ) :
     MemLp (extB R u) 2 volume := by
-  refine ⟨(measurable_extB R u).aestronglyMeasurable, ?_⟩
-  refine lt_of_le_of_lt (eLpNorm_mono (norm_extB_le R u)) ?_
+  refine lt_of_le_of_lt (eLpNorm_mono (measurable_extB R u).aestronglyMeasurable
+    (norm_extB_le R u)) ?_
   rw [eLpNorm_indicator_ball_const]
   exact ENNReal.mul_lt_top enorm_lt_top
     (ENNReal.rpow_lt_top_of_nonneg (by norm_num) (isCompact_closedBall _ _).measure_lt_top.ne)
@@ -497,6 +524,7 @@ theorem lipschitzWith_PhiB (R : ℝ) :
   rw [Lp.dist_def, eLpNorm_congr_ae ((coeFn_PhiB R u).sub (coeFn_PhiB R v))]
   have h := eLpNorm_mono (μ := volume) (p := 2) (f := extB R u - extB R v)
     (g := (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R).indicator (fun _ => dist u v))
+    ((measurable_extB R u).aestronglyMeasurable.sub (measurable_extB R v).aestronglyMeasurable)
     (fun x => norm_extB_sub_le R u v x)
   rw [eLpNorm_indicator_ball_const] at h
   have hfin : ‖dist u v‖ₑ * volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R) ^ (1 / 2 : ℝ)
@@ -685,8 +713,8 @@ theorem isCompactOperator_Top (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) (hK
     obtain ⟨Km, hKmc, hKmint, hKmcont, -⟩ :=
       hK.exists_hasCompactSupport_integral_sub_le (by positivity : (0 : ℝ) < 1 / ((m : ℝ) + 1))
     refine ⟨Km, hKmc, hKmcont, ?_⟩
-    rw [eLpNorm_one_eq_lintegral_enorm,
-      ← integral_norm_eq_lintegral_enorm (hK.sub (hKmcont.integrable_of_hasCompactSupport hKmc)).1]
+    have hsub := (hK.sub (hKmcont.integrable_of_hasCompactSupport hKmc)).aestronglyMeasurable
+    rw [eLpNorm_one_eq_lintegral_eNorm hsub, ← integral_norm_eq_lintegral_enorm hsub]
     exact hKmint
   choose Km hKmc hKmcont hKmnorm using hKm
   have hKmi : ∀ m, Integrable (Km m) volume := fun m =>

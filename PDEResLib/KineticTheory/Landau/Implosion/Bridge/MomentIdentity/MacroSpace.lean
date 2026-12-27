@@ -166,6 +166,100 @@ theorem hasFDerivAt_coord_qpsi (s : ℝ) (X : Vel 3) (α : ℝ) (β : Vel 3) (γ
   simp only [one_mul, mul_one, real_inner_comm, conj_trivial]
   ring
 
+private theorem velocity_polynomial_divergence {s : ℝ} (X : Vel 3) (α : ℝ)
+    (β : Vel 3) (γ : ℝ) (V : Vel 3) :
+    ∑ k : Fin 3, fderiv ℝ (fun W => W k * qpsi α β γ (B.Vring s X W)) V
+        (EuclideanSpace.single k 1) =
+      3 * qpsi α β γ (B.Vring s X V) + qpsi ((B.Cs s X)⁻¹ * ⟪β, B.Ubar X⟫)
+        (β + (2 * γ * (B.Cs s X)⁻¹) • B.Ubar X) (2 * γ) (B.Vring s X V) := by
+  have hk (k : Fin 3) : fderiv ℝ (fun W => W k * qpsi α β γ (B.Vring s X W)) V
+      (EuclideanSpace.single k 1) = _ := hasFDerivAt_coord_qpsi B s X α β γ k V
+  have hC := B.Cs_pos s X
+  simp_rw [hk]
+  simp only [Fin.sum_univ_three, qpsi, Background.Vring, TrAux.inner_coord,
+    EuclideanSpace.real_norm_sq_eq, PiLp.smul_apply, PiLp.sub_apply, PiLp.add_apply,
+    smul_eq_mul]
+  field_simp
+  ring
+
+private theorem polyGrowth_fderiv_velocityPolynomial {s : ℝ} (X : Vel 3) (α : ℝ)
+    (β : Vel 3) (γ : ℝ) (k : Fin 3) :
+    PolyGrowth fun V => fderiv ℝ (fun W => W k * qpsi α β γ (B.Vring s X W)) V
+      (EuclideanSpace.single k 1) := by
+  let C := B.Cs s X
+  let Vᵣ := B.Vring s X
+  have e : (fun V => fderiv ℝ (fun W => W k * qpsi α β γ (Vᵣ W)) V (EuclideanSpace.single k 1)) =
+      fun V => qpsi α β γ (Vᵣ V) + V k * (C⁻¹ * (β k + γ * (2 * Vᵣ V k))) :=
+    funext fun V => hasFDerivAt_coord_qpsi B s X α β γ k V
+  rw [e]
+  have hq : PolyGrowth (fun V => qpsi α β γ (Vᵣ V)) :=
+    polyGrowth_comp_affine (polyGrowth_qpsi α β γ) C⁻¹ (B.Ubar X)
+  have hV : PolyGrowth (fun V => Vᵣ V k) :=
+    polyGrowth_comp_affine (polyGrowth_apply k) C⁻¹ (B.Ubar X)
+  exact hq.add ((polyGrowth_apply k).mul ((PolyGrowth.const C⁻¹).mul
+    ((PolyGrowth.const (β k)).add ((PolyGrowth.const γ).mul ((PolyGrowth.const 2).mul hV)))))
+
+private theorem integral_velocity_moment {u P Q : Vel 3 → ℝ} (hu : IsSchwartzFn u)
+    (c : ℝ) (hP : PolyGrowth P) (hQ : PolyGrowth Q) (hPd : Differentiable ℝ P)
+    (hderiv : ∀ k : Fin 3, PolyGrowth (fun V =>
+      fderiv ℝ (fun W => W k * P W) V (EuclideanSpace.single k 1)))
+    (hdiv : ∀ V : Vel 3, ∑ k : Fin 3,
+      fderiv ℝ (fun W => W k * P W) V (EuclideanSpace.single k 1) = 3 * P V + Q V) :
+    Integrable (fun V => fderiv ℝ u V (c • V) * P V) ∧
+    ∫ V, fderiv ℝ u V (c • V) * P V =
+      -c * (3 * (∫ V, u V * P V) + ∫ V, u V * Q V) := by
+  obtain ⟨φ, hφu⟩ := id hu
+  let f (k : Fin 3) (V : Vel 3) := V k * P V
+  let du (k : Fin 3) (V : Vel 3) := fderiv ℝ u V (EuclideanSpace.single k 1)
+  let df (k : Fin 3) (V : Vel 3) := fderiv ℝ (f k) V (EuclideanSpace.single k 1)
+  have hf (k : Fin 3) : PolyGrowth (f k) := (polyGrowth_apply k).mul hP
+  have hdu (k : Fin 3) : IsSchwartzFn (du k) :=
+    ⟨(LineDeriv.lineDerivOp (EuclideanSpace.single k (1 : ℝ)) φ : 𝓢(Vel 3, ℝ)), by
+      funext V
+      rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, hφu]⟩
+  have hdiff_u : Differentiable ℝ u := hφu ▸ φ.differentiable
+  have hdiff_f (k : Fin 3) : Differentiable ℝ (f k) :=
+    ((contDiff_apply_coord k).differentiable (by simp)).mul hPd
+  have hik (k : Fin 3) : Integrable (fun V => f k V * du k V) := by
+    simpa only [mul_comm] using integrable_schwartz_mul_poly (hdu k) (hf k)
+  have hjk (k : Fin 3) : Integrable (fun V => df k V * u V) := by
+    have hd : PolyGrowth (df k) := hderiv k
+    exact (integrable_schwartz_mul_poly hu hd).congr (ae_of_all _ fun V => mul_comm _ _)
+  have ibp (k : Fin 3) : ∫ V, f k V * du k V = -∫ V, df k V * u V := by
+    refine integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (hjk k) (hik k) ?_
+      (fun V _ => hdiff_f k V) (fun V _ => hdiff_u V)
+    simpa only [mul_comm] using integrable_schwartz_mul_poly hu (hf k)
+  have hpt (V : Vel 3) : fderiv ℝ u V (c • V) * P V =
+      c * ∑ k : Fin 3, f k V * du k V := by
+    rw [map_smul, smul_eq_mul, Implosion.LEsAux.fderiv_eq_sum (fderiv ℝ u V) V, Finset.mul_sum,
+      Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [f, du]
+    ring
+  have hI : Integrable (fun V => fderiv ℝ u V (c • V) * P V) :=
+    ((integrable_finsetSum _ fun k _ => hik k).const_mul c).congr
+      (Eventually.of_forall fun V => (hpt V).symm)
+  have hsum (V : Vel 3) : ∑ k : Fin 3, df k V * u V = 3 * (u V * P V) + u V * Q V := by
+    calc
+      _ = (∑ k : Fin 3, df k V) * u V := (Finset.sum_mul ..).symm
+      _ = (3 * P V + Q V) * u V := congrArg (· * u V) (hdiv V)
+      _ = _ := by ring
+  have j1 : Integrable (fun V => u V * P V) := integrable_schwartz_mul_poly hu hP
+  have j2 : Integrable (fun V => u V * Q V) := integrable_schwartz_mul_poly hu hQ
+  refine ⟨hI, ?_⟩
+  calc
+    _ = ∫ V, c * ∑ k : Fin 3, f k V * du k V :=
+      integral_congr_ae (Eventually.of_forall hpt)
+    _ = c * ∑ k : Fin 3, ∫ V, f k V * du k V := by
+      rw [integral_const_mul, integral_finsetSum _ fun k _ => hik k]
+    _ = c * -(∫ V, ∑ k : Fin 3, df k V * u V) := by
+      simp only [ibp, Finset.sum_neg_distrib, integral_finsetSum _ fun k _ => hjk k]
+    _ = c * -(∫ V, 3 * (u V * P V) + u V * Q V) :=
+      congrArg (fun z : ℝ => c * -z) (integral_congr_ae (Eventually.of_forall hsum))
+    _ = _ := by
+      rw [integral_add (j1.const_mul 3) j2, integral_const_mul]
+      ring
+
 /-- **Integration by parts in `V`** (see the module docstring). -/
 theorem velocity_moment {s : ℝ} {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g)
     (X : Vel 3) (α : ℝ) (β : Vel 3) (γ : ℝ) :
@@ -175,83 +269,36 @@ theorem velocity_moment {s : ℝ} {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular 
       qpsi α β γ (B.Vring s X V) =
       -B.cv * (3 * vMom B s g (qpsi α β γ) X + vMom B s g (qpsi ((B.Cs s X)⁻¹ *
         ⟪β, B.Ubar X⟫) (β + (2 * γ * (B.Cs s X)⁻¹) • B.Ubar X) (2 * γ)) X) := by
-  set u : Vel 3 → ℝ := fun W => √(B.M1 s X W) * g X W with hu
-  obtain ⟨φ, hφ⟩ := B.isSchwartzFn_sqrtM1_mul s X (hg.schwartzFn X)
-  have hφu : ⇑φ = u := hφ
-  set C := B.Cs s X
-  have hC := B.Cs_pos s X
-  set f : Fin 3 → Vel 3 → ℝ := fun k W => W k * qpsi α β γ (B.Vring s X W) with hf
-  have hq := polyGrowth_comp_affine (polyGrowth_qpsi α β γ) C⁻¹ (B.Ubar X)
-  have pf : ∀ k, PolyGrowth (f k) := fun k => (polyGrowth_apply k).mul hq
-  have pdf : ∀ k, PolyGrowth fun V => fderiv ℝ (f k) V (EuclideanSpace.single k 1) := by
-    intro k
-    have e : (fun V => fderiv ℝ (f k) V (EuclideanSpace.single k 1)) = fun V =>
-        qpsi α β γ (B.Vring s X V) +
-          V k * (C⁻¹ * (β k + γ * (2 * B.Vring s X V k))) :=
-      funext fun V => hasFDerivAt_coord_qpsi B s X α β γ k V
-    rw [e]
-    refine hq.add ((polyGrowth_apply k).mul ((PolyGrowth.const _).mul
-      ((PolyGrowth.const _).add ((PolyGrowth.const _).mul ((PolyGrowth.const _).mul ?_)))))
-    exact polyGrowth_comp_affine (polyGrowth_apply k) C⁻¹ (B.Ubar X)
-  have hdu : ∀ k, IsSchwartzFn fun V => fderiv ℝ u V (EuclideanSpace.single k 1) := fun k =>
-    ⟨(LineDeriv.lineDerivOp (EuclideanSpace.single k (1 : ℝ)) φ : 𝓢(Vel 3, ℝ)), by
-      funext V; rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, hφu]⟩
-  have hus : IsSchwartzFn u := ⟨φ, hφu⟩
-  have hdiff_u : Differentiable ℝ u := hφu ▸ φ.differentiable
-  have hdiff_f : ∀ k, Differentiable ℝ (f k) := fun k =>
-    (contDiff_apply_coord k).mul ((contDiff_qpsi α β γ).comp (by fun_prop)) |>.differentiable
-      (by simp)
-  have ibp : ∀ k, ∫ V, f k V * fderiv ℝ u V (EuclideanSpace.single k 1) =
-      -∫ V, fderiv ℝ (f k) V (EuclideanSpace.single k 1) * u V := by
-    intro k
-    refine integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable ?_ ?_ ?_
-      (fun V _ => hdiff_f k V) (fun V _ => hdiff_u V)
-    · simpa only [mul_comm] using integrable_schwartz_mul_poly hus (pdf k)
-    · simpa only [mul_comm] using integrable_schwartz_mul_poly (hdu k) (pf k)
-    · simpa only [mul_comm] using integrable_schwartz_mul_poly hus (pf k)
-  have hpt : ∀ V, fderiv ℝ u V (B.cv • V) * qpsi α β γ (B.Vring s X V) =
-      B.cv * ∑ k : Fin 3, f k V * fderiv ℝ u V (EuclideanSpace.single k 1) := by
-    intro V
-    rw [map_smul, smul_eq_mul, Implosion.LEsAux.fderiv_eq_sum (fderiv ℝ u V) V, Finset.mul_sum,
-      Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    simp only [hf]; ring
-  have hik : ∀ k, Integrable fun V => f k V * fderiv ℝ u V (EuclideanSpace.single k 1) :=
-    fun k => by simpa only [mul_comm] using integrable_schwartz_mul_poly (hdu k) (pf k)
-  have hI : Integrable fun V => fderiv ℝ u V (B.cv • V) * qpsi α β γ (B.Vring s X V) :=
-    ((integrable_finsetSum _ fun k _ => hik k).const_mul B.cv).congr
-      (Eventually.of_forall fun V => (hpt V).symm)
-  refine ⟨hI, ?_⟩
-  simp_rw [hpt]
-  rw [integral_const_mul, integral_finsetSum _ fun k _ => hik k]
-  simp_rw [ibp]
-  have hsum : ∀ V, ∑ k : Fin 3, fderiv ℝ (f k) V (EuclideanSpace.single k 1) * u V =
-      u V * (3 * qpsi α β γ (B.Vring s X V) + qpsi (C⁻¹ * ⟪β, B.Ubar X⟫)
-        (β + (2 * γ * C⁻¹) • B.Ubar X) (2 * γ) (B.Vring s X V)) := by
-    intro V
-    have hk : ∀ k, fderiv ℝ (f k) V (EuclideanSpace.single k 1) = _ :=
-      fun k => hasFDerivAt_coord_qpsi B s X α β γ k V
-    have hCd : C = B.Cs s X := rfl
-    simp only [hk, hCd, Fin.sum_univ_three, qpsi, Background.Vring, TrAux.inner_coord,
-      EuclideanSpace.real_norm_sq_eq, PiLp.smul_apply, PiLp.sub_apply, PiLp.add_apply,
-      smul_eq_mul]
-    field_simp
-    ring
-  have hint2 : ∀ k, Integrable fun V => fderiv ℝ (f k) V (EuclideanSpace.single k 1) * u V :=
-    fun k => by simpa only [mul_comm] using integrable_schwartz_mul_poly hus (pdf k)
-  rw [Finset.sum_neg_distrib, ← integral_finsetSum _ fun k _ => hint2 k]
-  simp_rw [hsum]
-  have j1 := integrable_sqrtM1_mul_poly B (τ := s) (hg.schwartzFn X) (polyGrowth_qpsi α β γ)
-  have j2 := integrable_sqrtM1_mul_poly B (τ := s) (hg.schwartzFn X)
-    (polyGrowth_qpsi (C⁻¹ * ⟪β, B.Ubar X⟫) (β + (2 * γ * C⁻¹) • B.Ubar X) (2 * γ))
-  have e : (fun V => u V * (3 * qpsi α β γ (B.Vring s X V) + qpsi (C⁻¹ * ⟪β, B.Ubar X⟫)
-      (β + (2 * γ * C⁻¹) • B.Ubar X) (2 * γ) (B.Vring s X V))) = fun V =>
-      3 * (√(B.M1 s X V) * g X V * qpsi α β γ (B.Vring s X V)) +
-        √(B.M1 s X V) * g X V * qpsi (C⁻¹ * ⟪β, B.Ubar X⟫)
-          (β + (2 * γ * C⁻¹) • B.Ubar X) (2 * γ) (B.Vring s X V) := by
-    funext V; simp only [hu]; ring
-  rw [e, integral_add (j1.const_mul 3) j2, integral_const_mul]
-  simp only [vMom]
-  ring
+  let C := B.Cs s X
+  let Vᵣ := B.Vring s X
+  let P (V : Vel 3) := qpsi α β γ (Vᵣ V)
+  let Q (V : Vel 3) := qpsi (C⁻¹ * ⟪β, B.Ubar X⟫)
+    (β + (2 * γ * C⁻¹) • B.Ubar X) (2 * γ) (Vᵣ V)
+  have hP : PolyGrowth P := polyGrowth_comp_affine (polyGrowth_qpsi α β γ) C⁻¹ (B.Ubar X)
+  have hQ : PolyGrowth Q :=
+    polyGrowth_comp_affine (polyGrowth_qpsi (C⁻¹ * ⟪β, B.Ubar X⟫)
+      (β + (2 * γ * C⁻¹) • B.Ubar X) (2 * γ)) C⁻¹ (B.Ubar X)
+  have hVr : ContDiff ℝ ∞ Vᵣ := by
+    change ContDiff ℝ ∞ (fun V : Vel 3 => C⁻¹ • (V - B.Ubar X))
+    have hC : ContDiff ℝ ∞ (fun _ : Vel 3 => (C⁻¹ : ℝ)) := contDiff_const
+    have hvec : ContDiff ℝ ∞ (fun V : Vel 3 => V - B.Ubar X) := contDiff_id.sub contDiff_const
+    exact hC.smul hvec
+  have hPd : Differentiable ℝ P :=
+    ((contDiff_qpsi α β γ).comp hVr).differentiable (by simp)
+  let u (V : Vel 3) := √(B.M1 s X V) * g X V
+  have hu : IsSchwartzFn u := B.isSchwartzFn_sqrtM1_mul s X (hg.schwartzFn X)
+  have hD (k : Fin 3) : PolyGrowth (fun V =>
+      fderiv ℝ (fun W => W k * P W) V (EuclideanSpace.single k 1)) :=
+    polyGrowth_fderiv_velocityPolynomial B (s := s) X α β γ k
+  have hdiv (V : Vel 3) : ∑ k : Fin 3,
+      fderiv ℝ (fun W => W k * P W) V (EuclideanSpace.single k 1) = 3 * P V + Q V :=
+    velocity_polynomial_divergence B (s := s) X α β γ V
+  change Integrable (fun V => fderiv ℝ u V (B.cv • V) * P V) ∧
+    ∫ V, fderiv ℝ u V (B.cv • V) * P V = -B.cv * (3 * (∫ V, u V * P V) + ∫ V, u V * Q V)
+  obtain ⟨φ, hφu⟩ := id hu
+  clear_value P Q u
+  rw [← hφu]
+  exact integral_velocity_moment ⟨φ, rfl⟩ B.cv hP hQ hPd hD hdiv
+
 
 end KineticTheory.Landau.Implosion.MacroId

@@ -60,7 +60,7 @@ lemma sum_fderiv_single_eq_div (hF : Differentiable ℝ F) (x : (Fin (n + 1) →
 
 /-- If `F` is continuously differentiable, then the divergence of `F` is continuous. -/
 lemma continuous_div (hF : ContDiff ℝ 1 F) : Continuous (div F) :=
-  continuous_finsetSum _ fun i _ => continuous_pd ((contDiff_apply ℝ ℝ i).comp hF) le_rfl i
+  continuous_finsetSum _ fun i _ => continuous_pd ((contDiff_apply ℝ (fun _ => ℝ) i).comp hF) le_rfl i
 
 /-- **Divergence theorem on the torus**: `∫_{𝕋} div F = 0` for a `C¹` periodic vector field. -/
 theorem integral_div_eq_zero (hF : ContDiff ℝ 1 F) (hper : IsPeriodic F) :
@@ -133,7 +133,7 @@ theorem integral_mul_div {F : (Fin (n + 1) → ℝ) → (Fin (n + 1) → ℝ)} (
     (hfp : IsPeriodic f) (hFp : IsPeriodic F) :
     ∫ x, f x * div F x ∂(vol (Fin (n + 1)))
       = - ∫ x, ∑ i, pd i f x * F x i ∂(vol (Fin (n + 1))) := by
-  have hFi : ∀ i, ContDiff ℝ 1 fun y => F y i := fun i => (contDiff_apply ℝ ℝ i).comp hF
+  have hFi : ∀ i, ContDiff ℝ 1 fun y => F y i := fun i => (contDiff_apply ℝ (fun _ => ℝ) i).comp hF
   have hFip : ∀ i, IsPeriodic fun y => F y i := fun i => hFp.apply i
   have h1 : ∀ i ∈ (Finset.univ : Finset (Fin (n + 1))),
       Integrable (fun x => f x * pd i (fun y => F y i) x) (vol (Fin (n + 1))) := fun i _ =>

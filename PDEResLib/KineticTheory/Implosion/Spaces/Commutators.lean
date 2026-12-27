@@ -266,8 +266,14 @@ theorem Dab_comp (α₁ β₁ α β : MI) : ∃ C : ℝ, ∀ B', B.Sibling B' �
         have := PhaseCalc.cnt_eq_zero h0
         rw [hk, this] at hk1
         simp at hk1
-    have hD : |B'.Dab Wt s α' (β + β₁) f X V| ≤ S :=
-      PhaseCalc.abs_le_sum_ite (F := fun p : MI × MI => B'.Dab Wt s p.1 p.2 f X V) hmem hcond
+    have hD : |B'.Dab Wt s α' (β + β₁) f X V| ≤ S := by
+      let terms : MI × MI → ℝ := fun q =>
+        if q.1 ≤ α₁ + α ∧ q.1 ≠ α₁ + α ∧ q.2 ≤ β₁ + β then
+          |B'.Dab Wt s q.1 q.2 f X V| else 0
+      have hs : terms (α', β + β₁) ≤ S :=
+        Finset.single_le_sum (f := terms) (fun j _ => by dsimp [terms]; split <;> positivity) hmem
+      rwa [show terms (α', β + β₁) = |B'.Dab Wt s α' (β + β₁) f X V| by
+        exact ite_eq_left hcond] at hs
     have hkC : |A k| * Cφ ^ k ≤ C' :=
       Finset.single_le_sum hC'0 (Finset.mem_range.2 (by omega))
     have hDab' : B'.Dab Wt s α' (β + β₁) f X V =

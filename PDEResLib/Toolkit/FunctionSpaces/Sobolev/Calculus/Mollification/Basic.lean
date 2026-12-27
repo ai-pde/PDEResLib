@@ -250,17 +250,15 @@ theorem MemWkp.eLpNorm_iteratedFDeriv_normed_convolution_le (h : MemWkp μ ⊤ p
     eLpNorm (iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f)) p μ ≤
       eLpNorm (weakIteratedFDeriv μ ⊤ j f) p μ := by
   rw [funext (h.iteratedFDeriv_normed_convolution_top φ hj)]
-  exact eLpNorm_normed_convolution_le φ hp (h.memLp_weakIteratedFDeriv_top hj).1
+  exact eLpNorm_normed_convolution_le φ hp (h.memLp_weakIteratedFDeriv_top hj).aestronglyMeasurable
 
 /-- The derivatives up to order `n` of the mollification of `f ∈ W^{n,p}(E)`, `1 ≤ p < ∞`, are in
 `Lᵖ(E)`. -/
 theorem MemWkp.memLp_iteratedFDeriv_normed_convolution (h : MemWkp μ ⊤ p n f) (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) (φ : ContDiffBump (0 : E)) (hj : j ≤ n) :
     MemLp (iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f)) p μ :=
-  ⟨((h.contDiff_normed_convolution hp φ).continuous_iteratedFDeriv
-    (WithTop.coe_le_coe.2 le_top)).aestronglyMeasurable,
-    (h.eLpNorm_iteratedFDeriv_normed_convolution_le hp hp' φ hj).trans_lt
-      (h.memLp_weakIteratedFDeriv_top hj).2⟩
+  (h.eLpNorm_iteratedFDeriv_normed_convolution_le hp hp' φ hj).trans_lt
+    (h.memLp_weakIteratedFDeriv_top hj).eLpNorm_lt_top
 
 /-- **Mollification in `W^{n,p}(E)`**: the mollification of `f ∈ W^{n,p}(E)`, `1 ≤ p < ∞`, is a
 smooth function in `W^{n,p}(E)`. -/

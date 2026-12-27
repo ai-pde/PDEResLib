@@ -91,7 +91,7 @@ theorem AMUXY.JFA.gaussianWeightedTestEnergy_one_le (K : CollisionKernel 3) (hk 
     rw [← lintegral_map hA (measurable_swap.comp continuous_collisionPair.measurable),
       ← map_collisionPair_eq K hk hb, lintegral_map hA continuous_collisionPair.measurable]
   rw [hAswap, lintegral_collisionPair_swap_labels K hk hb hB]
-  congr 2
+  refine congrArg₂ (fun a b : ℝ≥0∞ => 2 * a + 3 * b) ?_ rfl
   apply lintegral_congr
   intro x
   change ENNReal.ofReal (Real.sqrt (M x.1.2) *

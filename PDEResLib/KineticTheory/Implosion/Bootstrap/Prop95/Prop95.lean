@@ -276,7 +276,6 @@ theorem boot_forcing_le_bs {δ w r l ρ s : ℝ} (hδ : 0 < δ) (hr : 0 < r) (hs
     rw [this]
     nlinarith
 
-set_option maxHeartbeats 400000 in
 /-- **BCGJVY Proposition 9.5 on `[0, T)`** (the statement of `fixedPoint_invariant_on`), proved
 from the pointwise differential inequalities `boot_low_deriv_bs` ((9.58a)), `boot_mix_deriv_bs`
 ((9.61a)), `boot_bar_deriv_bs` ((9.66)–(9.68)), the initial bounds `boot_initial_bs`, the
@@ -321,7 +320,7 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
   have hKM0 : 0 ≤ KM := by positivity
   set ρ := min (w / 2) ((B.r - 1) / B.r) with hρ
   have hρ0 : 0 < ρ := lt_min (by positivity) (div_pos (by linarith) hr0)
-  set l := ellR Q.γ B.r with hldef
+  let l := ellR Q.γ B.r
   have hl0 : 0 < l := div_pos (one_div_pos.2 hr0) hw0
   set p := l * (B.r - 1) with hp
   have hp0 : 0 < p := mul_pos hl0 (by linarith)
@@ -481,7 +480,10 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
     have e2 : KM * B'.eps Q δ s = exp (-(w * s)) * ((C₀ + 1) * δ) +
         (CL + CM) * δ / μ * exp (-(w * s)) := by
       rw [heps, hKM]; field_simp
-    rw [e2]; linarith
+    have hk : exp (-((w + (2 * lam - a * w - w) / 2) * s)) * (EL 0 + δ ^ (-a) * x 0 ^ 2) +
+        (CL + CM) * δ / μ * exp (-(w * s)) ≤ KM * B'.eps Q δ s :=
+      (add_le_add h1 (le_refl ((CL + CM) * δ / μ * exp (-(w * s))))).trans_eq e2.symm
+    exact le_trans h hk
   -- the bootstrap functional
   set f : ℝ → ℝ := fun τ => max (max (EL τ / B'.eps Q δ τ ^ (1 - 2 * ell))
     (x τ ^ 2 / B'.eps Q δ τ ^ (4 / 3 : ℝ))) (EB τ / δ ^ (2 * ell)) with hfd
@@ -508,8 +510,11 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
       · exact (hcEB.mono Icc_subset_Ici_self).div continuousOn_const fun τ _ =>
           (Real.rpow_pos_of_pos hδ _).ne'
     have hf0 : f 0 ≤ 1 := by
-      have hd2 := hd2' δ hδ hd2''
-      have hd3 := hd3' δ hδ hd3''
+      have hK0 := hKMs 0 le_rfl
+      rw [hε0] at hK0
+      have hCI : CI * δ ^ (2 * ell) ≤ 1 / 8 := by
+        have hd3 := hd3' δ hδ hd3''
+        linarith only [hd3]
       have hdp := Real.rpow_pos_of_pos hδ (2 * ell)
       have hdl1 : δ ^ (2 * ell) ≤ 1 := Real.rpow_le_one hδ.le hδ1 (by positivity)
       refine max_le (max_le ?_ ?_) ?_
@@ -520,9 +525,8 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
           rw [hKM]; have : 0 ≤ (CL + CM) / μ := by positivity
           linarith
         have h1 : EL 0 ≤ C₀ * δ := hEL0
-        have h2 : C₀ * δ ^ (2 * ell) ≤ 1 := by
-          have := mul_le_mul_of_nonneg_right hC hdp.le
-          linarith
+        have h2 : C₀ * δ ^ (2 * ell) ≤ 1 :=
+          (mul_le_mul_of_nonneg_right hC hdp.le).trans (hK0.trans (by norm_num))
         calc EL 0 ≤ C₀ * δ := h1
           _ = C₀ * δ ^ (2 * ell) * δ ^ (1 - 2 * ell) := by rw [mul_assoc, ← e]
           _ ≤ 1 * δ ^ (1 - 2 * ell) :=
@@ -533,15 +537,14 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
           rw [← Real.rpow_add hδ]; ring_nf
         have h1 : x 0 ^ 2 ≤ δ ^ (4 / 3 + 2 * ell) := hx0
         rw [e] at h1
-        have := mul_le_of_le_one_left (Real.rpow_pos_of_pos hδ (4 / 3 : ℝ)).le hdl1
-        linarith
+        exact h1.trans (mul_le_of_le_one_left (Real.rpow_pos_of_pos hδ (4 / 3 : ℝ)).le hdl1)
       · rw [div_le_one hdp]
         have e : δ ^ (4 * ell) = δ ^ (2 * ell) * δ ^ (2 * ell) := by
           rw [← Real.rpow_add hδ]; ring_nf
         have h1 : EB 0 ≤ CI * δ ^ (4 * ell) := hEB0
         rw [e, ← mul_assoc] at h1
-        have := mul_le_mul_of_nonneg_right (show CI * δ ^ (2 * ell) ≤ 1 / 8 by linarith) hdp.le
-        linarith
+        exact h1.trans (by simpa only [one_mul] using
+          mul_le_mul_of_nonneg_right (hCI.trans (by norm_num : (1 / 8 : ℝ) ≤ 1)) hdp.le)
     refine bootstrap_bs hfc hf0 fun t' ht' hle s hs => ?_
     have hb := himpr t' ht'.1 (ht'.2.trans_lt htT) fun s hs => hfBoot s (hle s hs)
     obtain ⟨hm, heb, -⟩ := hb s hs
@@ -552,15 +555,15 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
     · rw [div_le_iff₀ (Real.rpow_pos_of_pos hεs _)]
       have e : B'.eps Q δ s = B'.eps Q δ s ^ (2 * ell) * B'.eps Q δ s ^ (1 - 2 * ell) := by
         rw [← Real.rpow_add hεs]; norm_num
-      have h1 : EL s ≤ KM * B'.eps Q δ s := by linarith
+      have h1 : EL s ≤ KM * B'.eps Q δ s := (le_add_of_nonneg_right hqx).trans hm
       rw [e, ← mul_assoc] at h1
-      have := mul_le_mul_of_nonneg_right hK (Real.rpow_pos_of_pos hεs (1 - 2 * ell)).le
-      have := Real.rpow_pos_of_pos hεs (1 - 2 * ell)
-      linarith
+      exact h1.trans (mul_le_mul_of_nonneg_right (hK.trans (by norm_num : (1 / 8 : ℝ) ≤ 1 / 2))
+        (Real.rpow_pos_of_pos hεs (1 - 2 * ell)).le)
     · rw [div_le_iff₀ (Real.rpow_pos_of_pos hεs _)]
       have hEL0' : 0 ≤ EL s := H.energyLow_nonneg_bs _ _ _ _
       have h1 : B'.eps Q δ s ^ (-a) * x s ^ 2 ≤ KM * B'.eps Q δ s := by
-        rw [← hq]; linarith
+        rw [← hq]
+        exact (le_add_of_nonneg_left hEL0').trans hm
       have e : B'.eps Q δ s ^ a * B'.eps Q δ s ^ (-a) = 1 := by
         rw [← Real.rpow_add hεs]; simp
       have e2 : B'.eps Q δ s ^ a * B'.eps Q δ s =
@@ -578,11 +581,11 @@ theorem prop95_on_bs (hQ : TransportAdmissible Q B.r) (E : B.CollisionYEstimates
               rw [mul_assoc, ← e2]; ring
           _ ≤ 1 / 8 * B'.eps Q δ s ^ (4 / 3 : ℝ) :=
               mul_le_mul_of_nonneg_right hK (Real.rpow_pos_of_pos hεs _).le
-      have := Real.rpow_pos_of_pos hεs (4 / 3 : ℝ)
-      linarith
+      exact h3.trans (mul_le_mul_of_nonneg_right (by norm_num : (1 / 8 : ℝ) ≤ 1 / 2)
+        (Real.rpow_pos_of_pos hεs (4 / 3 : ℝ)).le)
     · rw [div_le_iff₀ (Real.rpow_pos_of_pos hδ _)]
-      have := Real.rpow_pos_of_pos hδ (2 * ell)
-      linarith
+      exact heb.trans (hEBfin.trans (mul_le_mul_of_nonneg_right (by norm_num : (3 / 8 : ℝ) ≤ 1 / 2)
+        (Real.rpow_pos_of_pos hδ (2 * ell)).le))
   -- conclusions
   intro s hs
   have hf := hgood s hs.1 hs.2 s ⟨hs.1, le_rfl⟩

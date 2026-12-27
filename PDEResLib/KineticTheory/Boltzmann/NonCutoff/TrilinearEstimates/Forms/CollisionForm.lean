@@ -220,12 +220,22 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_collisionForm_le_of_gamma_gt_neg_th
 theorem AMUXY.JFA.enorm_weightedVelocityL2 (p : ℝ) (f : WeightedVelocityL2 p) :
     ‖f‖ₑ = eLpNorm (fun v => bracket v ^ p * f v) 2 volume := by
   rw [Lp.enorm_def]
-  generalize (f : V → ℝ) = F
-  rw [ContinuousWeight.measure_of_top]
+  have hfm := Lp.aestronglyMeasurable f
+  generalize (f : V → ℝ) = F at hfm ⊢
   let w := ContinuousWeight.bracketRpow V (2 * p)
   have hm : Measurable (w : V → ℝ) := w.continuous_of_top.measurable
+  have hpos : ∀ᵐ v ∂(volume : Measure V), 0 < w v := ae_of_all _ w.pos_of_top
+  have hfw : AEStronglyMeasurable F
+      ((volume : Measure V).withDensity fun v => ENNReal.ofReal (w v)) := by
+    rw [ContinuousWeight.measure_of_top] at hfm
+    exact hfm
+  have hf := hfw.mono_ac (absolutelyContinuous_withDensity_ofReal hm.aemeasurable hpos)
+  have hmul : AEStronglyMeasurable (fun v => √(w v) • F v) (volume : Measure V) :=
+    hm.sqrt.aestronglyMeasurable.smul hf
   have h := eLpNorm_sqrt_smul (μ := (volume : Measure V)) hm.aemeasurable
-    (ae_of_all _ fun z => (w.pos_of_top z).le) F
+    (hpos.mono fun _ hv => hv.le) F
+  rw [eLpNormWithoutMeasurability_eq hfw, eLpNormWithoutMeasurability_eq hmul] at h
+  rw [ContinuousWeight.measure_of_top]
   have hw (v : V) : Real.sqrt (w v) = bracket v ^ p := by
     rw [show w v = bracket v ^ (2 * p) from rfl, Real.sqrt_eq_rpow,
       ← Real.rpow_mul (bracket_pos v).le, show 2 * p * (1 / 2) = p by ring]

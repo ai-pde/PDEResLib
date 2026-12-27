@@ -221,7 +221,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem lintegral_enorm_fourierInv_sq_of_integrable {H : E → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖𝓕⁻ H x‖ₑ ^ 2 = ∫⁻ ξ, ‖H ξ‖ₑ ^ 2 := by
   have h := ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable hH
-  rw [ConvolutionL2.eLpNorm_two_eq, ConvolutionL2.eLpNorm_two_eq] at h
+  rw [_root_.Library.ConvolutionL2.eLpNorm_two_eq_of_aestronglyMeasurable
+      (FourierL2.continuous_fourierInv_of_integrable hH).aestronglyMeasurable,
+    _root_.Library.ConvolutionL2.eLpNorm_two_eq_of_aestronglyMeasurable hH.aestronglyMeasurable] at h
   have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a => by
     rw [← ENNReal.rpow_mul]; norm_num
   have := congrArg (fun a : ℝ≥0∞ => a ^ (2 : ℝ)) h

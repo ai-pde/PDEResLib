@@ -9,7 +9,7 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Fourier.FourierPositiveBounded
 # Riesz transforms map `L² ∩ L^∞` into BMO
 
 The Riesz symbol `rieszSymbol j = −i ξ_j / |ξ|`, its real profile `rieszReal`, and the Riesz
-transform `riesz j` on `L²(ℝⁿ)` are defined in `Toolkit/HarmonicAnalysis/RieszTransform.lean`
+transform `riesz j` on `L²(ℝⁿ)` are defined in `Toolkit/HarmonicAnalysis/Riesz/RieszTransform.lean`
 (namespace `RieszTransform`), together with their basic properties (boundedness, homogeneity,
 smoothness off `0`, symbol class `0`); they are re-exported here under their old names
 `BMO.rieszSymbol`, `BMO.riesz`, …. This file contains the BMO part:
@@ -34,8 +34,9 @@ noncomputable section
 
 namespace BMO
 
-/- The Riesz symbol and the `L²` Riesz transform live in `Toolkit/HarmonicAnalysis/RieszTransform`;
-their old names in `BMO` are kept as aliases. -/
+/- The Riesz symbol and the `L²` Riesz transform live in
+`Toolkit/HarmonicAnalysis/Riesz/RieszTransform.lean`; their old names in `BMO` are
+kept as aliases. -/
 export RieszTransform (measurable_rieszSymbol_fun norm_rieszSymbol_fun_le rieszSymbol riesz
   rieszReal rieszSymbol_m rieszReal_smul contDiffAt_rieszReal)
 
@@ -159,7 +160,8 @@ theorem tendsto_setLIntegral_of_tendsto_Lp {v : ℕ → Lp ℂ 2 (volume : Measu
       filter_upwards [hu k, Lp.coeFn_sub (v k) w] with x h1 h2
       rw [h1, h2, Pi.sub_apply]
     calc ∫⁻ x in s, ‖u k x - w x‖ₑ = eLpNorm (fun x => u k x - w x) 1 (volume.restrict s) :=
-          eLpNorm_one_eq_lintegral_enorm.symm
+          (eLpNorm_one_eq_lintegral_eNorm
+            ((Lp.aestronglyMeasurable (v k - w)).congr hae.symm).restrict).symm
       _ ≤ eLpNorm (fun x => u k x - w x) 2 (volume.restrict s) *
             volume.restrict s Set.univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal) :=
           eLpNorm_le_eLpNorm_mul_rpow_measure_univ (by norm_num)
@@ -169,12 +171,12 @@ theorem tendsto_setLIntegral_of_tendsto_Lp {v : ℕ → Lp ℂ 2 (volume : Measu
           norm_num
           gcongr
           exact Measure.restrict_le_self
-      _ = ‖v k - w‖ₑ * volume s ^ (1 / 2 : ℝ) := by rw [eLpNorm_congr_ae hae, Lp.enorm_def]
+      _ = ‖v k - w‖ₑ * volume s ^ (1 / 2 : ℝ) := by rw [eLpNorm_congr_ae hae, Lp.eNorm_def]
   have h0 : Tendsto (fun k => ‖v k - w‖ₑ * volume s ^ (1 / 2 : ℝ)) atTop (𝓝 0) := by
     have hv' : Tendsto (fun k => edist (v k) w) atTop (𝓝 0) := tendsto_iff_edist_tendsto_0.1 hv
     have := ENNReal.Tendsto.mul_const hv'
       (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) hs))
-    simpa [edist_eq_enorm_sub] using this
+    simpa [eDist_eq_eNorm_sub] using this
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ => bot_le) hle
 
 end General
@@ -215,7 +217,7 @@ theorem seminorm_riesz_le (hn : 0 < n) (j : Fin n) :
     by_cases hxS : x ∈ S k
     · simpa [hgkdef, Set.indicator_of_mem hxS] using hx
     · simpa [hgkdef, Set.indicator_of_notMem hxS] using hM0
-  have hgk_mem : ∀ k, MemLp (gk k) 2 volume := fun k => (Lp.memLp g).indicator (hSm k)
+  have hgk_mem : ∀ k, MemLp (gk k) 2 volume := fun k => (Lp.memLp g).indicator (hSm k).nullMeasurableSet
   set gL : ℕ → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
     fun k => (hgk_mem k).toLp (gk k)
   have hgL_sub : ∀ k, ‖gL k - g‖ ≤ ε k := fun k => by

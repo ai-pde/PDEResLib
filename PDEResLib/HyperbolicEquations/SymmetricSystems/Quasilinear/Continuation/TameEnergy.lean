@@ -127,7 +127,8 @@ theorem norm_fderiv_compFn_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i
 
 theorem eLpNorm_fderiv_compFn_le (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     eLpNorm (fun x => fderiv ℝ (compFn hs v i) x) ⊤ volume ≤ lipNorm hs v :=
-  eLpNorm_mono fun x => norm_fderiv_compFn_le hs v i x
+  eLpNorm_mono ((contDiff_compFn hs v i).continuous_fderiv one_ne_zero).aestronglyMeasurable
+    fun x => norm_fderiv_compFn_le hs v i x
 
 theorem lipNorm_ne_top (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) : lipNorm hs v ≠ ⊤ := by
   obtain ⟨C, -, hC⟩ := exists_lipNorm_le (m := m) hs
@@ -135,8 +136,7 @@ theorem lipNorm_ne_top (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) : lipNorm
 
 theorem memLp_top_fderiv_compFn (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m) :
     MemLp (fun x => fderiv ℝ (compFn hs v i) x) ⊤ volume :=
-  ⟨((contDiff_compFn hs v i).continuous_fderiv one_ne_zero).aestronglyMeasurable,
-    (eLpNorm_fderiv_compFn_le hs v i).trans_lt (lipNorm_ne_top hs v).lt_top⟩
+  memLp_iff.mpr ((eLpNorm_fderiv_compFn_le hs v i).trans_lt (lipNorm_ne_top hs v).lt_top)
 
 theorem fderiv_compFn_apply (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (i : Fin m)
     (x h : Sp n) :

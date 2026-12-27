@@ -23,7 +23,6 @@ local notation "Z" => (P × sphere (0 : V) 1)
 /-- The standard Maxwellian in dimension `d`. -/
 local notation "M" => stdMaxwellian d
 
-set_option maxHeartbeats 500000 in
 /-- Bounded velocity cutoffs with a uniform displacement estimate converge
 in the non-isotropic energy on the finite-energy domain. The sequence
 (q_n) represents the part removed by the cutoffs and tends pointwise to zero. -/

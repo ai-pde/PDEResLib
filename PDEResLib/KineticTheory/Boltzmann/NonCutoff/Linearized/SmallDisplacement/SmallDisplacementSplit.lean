@@ -27,7 +27,6 @@ theorem lintegral_smallDisplacement_incoming_sq (q θ₀ : ℝ)
     ∫⁻ v, smallDisplacementFrequency q θ₀ v * ENNReal.ofReal (g v ^ 2) :=
   lintegral_collision_incoming_sq_withDensity (measurable_smallDisplacementDensity q θ₀) hg
 
-set_option maxHeartbeats 1000000 in
 /-- The model energy is the loss-frequency quadratic term plus the incoming cross term
 minus the two outgoing gain terms. A finite incoming diagonal suffices for the decomposition. -/
 theorem smallDisplacementDirichletForm_split (q θ₀ : ℝ)

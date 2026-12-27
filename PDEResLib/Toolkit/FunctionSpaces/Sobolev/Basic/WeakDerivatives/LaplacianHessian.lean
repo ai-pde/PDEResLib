@@ -59,23 +59,24 @@ theorem integrable_bilin_of_memLp {p q : ℝ≥0∞} [hpq : p.HolderConjugate q]
     (B : V →L[ℝ] W →L[ℝ] ℝ) {a : α → V} {c : α → W} (ha : MemLp a p ν) (hc : MemLp c q ν) :
     Integrable (fun x => B (a x) (c x)) ν ∧
       |∫ x, B (a x) (c x) ∂ν| ≤ ‖B‖ * (eLpNorm a p ν).toReal * (eLpNorm c q ν).toReal := by
+  have hm : AEStronglyMeasurable (fun x => B (a x) (c x)) ν :=
+    B.aestronglyMeasurable_comp₂ ha.aestronglyMeasurable hc.aestronglyMeasurable
   have h1 : eLpNorm (fun x => B (a x) (c x)) 1 ν ≤ ‖B‖₊ * eLpNorm a p ν * eLpNorm c q ν := by
-    have := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm (p := p) (q := q) (r := 1) ha.1 hc.1
-      (fun v w => B v w) ‖B‖₊ (Eventually.of_forall fun x => B.le_opNorm₂ (a x) (c x))
+    have := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := p) (q := q) (r := 1)
+      (fun v w => B v w) ‖B‖₊ (by fun_prop) ha.aestronglyMeasurable hc.aestronglyMeasurable
+      (Eventually.of_forall fun x => B.le_opNorm₂ (a x) (c x))
     simpa [mul_assoc] using this
   have hfin : eLpNorm (fun x => B (a x) (c x)) 1 ν < ⊤ :=
-    h1.trans_lt (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top ha.2) hc.2)
-  have hm : AEStronglyMeasurable (fun x => B (a x) (c x)) ν :=
-    B.aestronglyMeasurable_comp₂ ha.1 hc.1
-  have hint : Integrable (fun x => B (a x) (c x)) ν := memLp_one_iff_integrable.1 ⟨hm, hfin⟩
+    h1.trans_lt (ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top ha.eLpNorm_lt_top) hc.eLpNorm_lt_top)
+  have hint : Integrable (fun x => B (a x) (c x)) ν := memLp_one_iff_integrable.1 hfin
   refine ⟨hint, ?_⟩
   calc |∫ x, B (a x) (c x) ∂ν| ≤ ∫ x, ‖B (a x) (c x)‖ ∂ν := by
         rw [← Real.norm_eq_abs]; exact norm_integral_le_integral_norm _
     _ = (eLpNorm (fun x => B (a x) (c x)) 1 ν).toReal := by
-        rw [eLpNorm_one_eq_lintegral_enorm, integral_norm_eq_lintegral_enorm hm]
+        rw [eLpNorm_one_eq_lintegral_eNorm hm, integral_norm_eq_lintegral_enorm hm]
     _ ≤ (‖B‖₊ * eLpNorm a p ν * eLpNorm c q ν).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ha.2.ne)
-          hc.2.ne) h1
+        ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top ha.eLpNorm_ne_top)
+          hc.eLpNorm_ne_top) h1
     _ = ‖B‖ * (eLpNorm a p ν).toReal * (eLpNorm c q ν).toReal := by
         simp [ENNReal.toReal_mul]
 
@@ -104,9 +105,9 @@ theorem tendsto_integral_bilin_of_tendsto_eLpNorm {p q : ℝ≥0∞} [hpq : p.Ho
   -- the bound on `‖cₙ‖_q`
   have hcb : ∀ n, (eLpNorm (c n) q ν).toReal ≤
       (eLpNorm (c n - c₀) q ν).toReal + (eLpNorm c₀ q ν).toReal := fun n => by
-    rw [← ENNReal.toReal_add ((hc n).sub hc₀).2.ne hc₀.2.ne]
-    refine ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨((hc n).sub hc₀).2.ne, hc₀.2.ne⟩) ?_
-    simpa using eLpNorm_add_le ((hc n).sub hc₀).1 hc₀.1 (ENNReal.HolderConjugate.one_le q p)
+    rw [← ENNReal.toReal_add ((hc n).sub hc₀).eLpNorm_ne_top hc₀.eLpNorm_ne_top]
+    refine ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨((hc n).sub hc₀).eLpNorm_ne_top, hc₀.eLpNorm_ne_top⟩) ?_
+    simpa using eLpNorm_add_le (f := c n - c₀) (g := c₀) (μ := ν) (ENNReal.HolderConjugate.one_le q p)
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_)
     (g := fun n => ‖B‖ * (eLpNorm (a n - a₀) p ν).toReal *
@@ -291,10 +292,12 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarM
 values at fixed vectors. -/
 theorem tendsto_eLpNorm_apply_sub {α : Type*} {m₀ : MeasurableSpace α} {ν : Measure α}
     {p : ℝ≥0∞} {j : ℕ} {D : ℕ → α → E [×j]→L[ℝ] ℝ} {D₀ : α → E [×j]→L[ℝ] ℝ}
-    (m : Fin j → E) (h : Tendsto (fun n => eLpNorm (fun x => D n x - D₀ x) p ν) atTop (𝓝 0)) :
-    Tendsto (fun n => eLpNorm ((fun x => D n x m) - fun x => D₀ x m) p ν) atTop (𝓝 0) :=
+    (m : Fin j → E)
+    (h : Tendsto (fun n => eLpNormWithoutMeasurability (fun x => D n x - D₀ x) p ν) atTop (𝓝 0)) :
+    Tendsto (fun n => eLpNormWithoutMeasurability ((fun x => D n x m) - fun x => D₀ x m) p ν)
+      atTop (𝓝 0) :=
   tendsto_eLpNorm_zero_of_ae_le_mul (∏ i, ‖m i‖) (fun n => ae_of_all _ fun x => by
-    simpa [mul_comm] using (D n x - D₀ x).le_opNorm m) h
+    simpa [← map_sub, mul_comm] using (D n x - D₀ x).le_opNorm m) h
 
 /-- **The Laplacian–Hessian identity on `W₀^{2,2}(Ω)`, one pair of directions**: for
 `f ∈ W₀^{2,2}(Ω)`, any open `Ω`, and `v, w ∈ E`,

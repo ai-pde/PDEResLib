@@ -193,9 +193,16 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
       _ = ENNReal.ofReal (B * (|M| + 1)) := by
           rw [← ENNReal.ofReal_add zero_le_one (abs_nonneg _), ← ENNReal.ofReal_mul hB0,
             add_comm (1 : ℝ)]
+  have hχKm : AEStronglyMeasurable χ (μ.restrict K) :=
+    (hχ.continuousOn.mono hKU).aestronglyMeasurable hKm
+  have hχpull : AEStronglyMeasurable (fun x => ψ j (c + a • (x - c))) (μ.restrict K) := hχKm
+  have hψTKm := hψTK.aestronglyMeasurable (μ := μ) hTKm
   have hχK : eLpNorm χ p (μ.restrict K) ≤ ENNReal.ofReal (B * (|M| + 1)) := by
     calc eLpNorm χ p (μ.restrict K) ≤ cT * eLpNorm (ψ j) p (μ.restrict TK) :=
-          eLpNorm_comp_homothety_le c ha0.ne' hp0 hp hKm hTKm hMaps (ψ j)
+          by
+            have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps (ψ j)
+            rw [eLpNormWithoutMeasurability_eq hχpull, eLpNormWithoutMeasurability_eq hψTKm] at hcomp
+            exact hcomp
       _ ≤ ENNReal.ofReal B * (ENNReal.ofReal 1 + ENNReal.ofReal M) := by
           gcongr
           refine (eLpNorm_le_eLpNorm_sub_add (hψTK.aestronglyMeasurable hTKm) hfTK hp1).trans
@@ -213,6 +220,15 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
     rw [show χ = ψ j ∘ T from rfl, fderiv_comp x hψd hTd.differentiableAt, hTd.fderiv]
     ext v
     simp
+  have hDψ : ContinuousOn (fderiv ℝ (ψ j)) (shrinkOpens Ω δ₀) :=
+    hψs.continuousOn_fderiv_of_isOpen (shrinkOpens Ω δ₀).isOpen le_rfl
+  have hDψTKm := (hDψ.mono hTKδ).aestronglyMeasurable (μ := μ) hTKm
+  have hDψTm : AEStronglyMeasurable (fun x => fderiv ℝ (ψ j) (T x)) (μ.restrict K) :=
+    ((hDψ.comp hTc.continuousOn (fun _ hx => hx)).mono hKU).aestronglyMeasurable hKm
+  have hDψpull : AEStronglyMeasurable (fun x => fderiv ℝ (ψ j) (c + a • (x - c)))
+      (μ.restrict K) := hDψTm
+  have hDχm := ((hχ.continuousOn_fderiv_of_isOpen hU le_rfl).mono hKU).aestronglyMeasurable
+    (μ := μ) hKm
   have hD1 : ContinuousOn (iteratedFDeriv ℝ 1 (ψ j)) TK := by
     have h1 : iteratedFDeriv ℝ 1 (ψ j) = fun x =>
         (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (ψ j) x) := by
@@ -220,18 +236,24 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
       simp
     rw [h1]
     exact ((continuousMultilinearCurryFin1 ℝ E F).symm.continuous.comp_continuousOn
-      (hψs.continuousOn_fderiv_of_isOpen (shrinkOpens Ω δ₀).isOpen le_rfl)).mono hTKδ
+      hDψ).mono hTKδ
   have hDχK : eLpNorm (fderiv ℝ χ) p (μ.restrict K) ≤ ENNReal.ofReal (B * (|M| + 1)) := by
     calc eLpNorm (fderiv ℝ χ) p (μ.restrict K)
         ≤ eLpNorm (fun x => fderiv ℝ (ψ j) (T x)) p (μ.restrict K) := by
-          refine eLpNorm_mono_ae (ae_restrict_of_forall_mem hKm fun x hx => ?_)
+          refine eLpNorm_mono_ae hDχm (ae_restrict_of_forall_mem hKm fun x hx => ?_)
           rw [hderiv x (hKU hx), norm_smul, Real.norm_of_nonneg ha0.le]
           exact mul_le_of_le_one_left (norm_nonneg _) ha1.le
       _ ≤ cT * eLpNorm (fderiv ℝ (ψ j)) p (μ.restrict TK) :=
-          eLpNorm_comp_homothety_le c ha0.ne' hp0 hp hKm hTKm hMaps (fderiv ℝ (ψ j))
+          by
+            have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps
+              (fderiv ℝ (ψ j))
+            rw [eLpNormWithoutMeasurability_eq hDψpull,
+              eLpNormWithoutMeasurability_eq hDψTKm] at hcomp
+            exact hcomp
       _ = cT * eLpNorm (iteratedFDeriv ℝ 1 (ψ j)) p (μ.restrict TK) := by
           congr 1
-          exact eLpNorm_congr_norm_ae (Eventually.of_forall fun x =>
+          exact eLpNorm_congr_norm_ae hDψTKm (hD1.aestronglyMeasurable hTKm)
+            (Eventually.of_forall fun x =>
             (norm_iteratedFDeriv_one _).symm)
       _ ≤ ENNReal.ofReal B * (ENNReal.ofReal 1 + ENNReal.ofReal M) := by
           gcongr
@@ -244,8 +266,8 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   have hχΩm : AEStronglyMeasurable χ (μ.restrict Ω) :=
     (hχ.continuousOn.mono (hΩK.trans hKU)).aestronglyMeasurable hΩm
   have hχmem : MemLp χ p (μ.restrict Ω) :=
-    ⟨hχΩm, ((eLpNorm_mono_measure _ (Measure.restrict_mono hΩK le_rfl)).trans hχK).trans_lt
-      ENNReal.ofReal_lt_top⟩
+    ((eLpNorm_mono_measure _ (Measure.restrict_mono hΩK le_rfl)).trans hχK).trans_lt
+      ENNReal.ofReal_lt_top
   refine ⟨hχmem.toLp χ, ⟨χ, hχ, hχK, hDχK, hχmem.coeFn_toLp⟩, ?_⟩
   have hfT : AEStronglyMeasurable (fun x => f (T x)) (μ.restrict Ω) :=
     AEStronglyMeasurable.comp_homothety Ω.isOpen.measurableSet hf.aestronglyMeasurable c ha0.ne'
@@ -260,17 +282,21 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   have h2 : eLpNorm (fun x => f (T x) - χ x) p (μ.restrict Ω) ≤
       ENNReal.ofReal B * ENNReal.ofReal ε' := by
     calc eLpNorm (fun x => f (T x) - χ x) p (μ.restrict Ω)
-        = eLpNorm (fun x => (f - ψ j) (c + a • (x - c))) p (μ.restrict Ω) := rfl
-      _ ≤ cT * eLpNorm (f - ψ j) p (μ.restrict TK) :=
-          eLpNorm_comp_homothety_le c ha0.ne' hp0 hp hΩm hTKm
+        ≤ cT * eLpNorm (f - ψ j) p (μ.restrict TK) := by
+          have hm : AEStronglyMeasurable (fun x => (f - ψ j) (c + a • (x - c)))
+              (μ.restrict Ω) := hfT.sub hχΩm
+          have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hΩm hTKm
             (fun x hx => ⟨x, hΩK hx, rfl⟩) (f - ψ j)
+          rw [eLpNormWithoutMeasurability_eq hm,
+            eLpNormWithoutMeasurability_eq (hfTK.sub hψTKm)] at hcomp
+          exact hcomp
       _ ≤ ENNReal.ofReal B * ENNReal.ofReal ε' := by
           gcongr
           rw [eLpNorm_sub_comm]
           exact hjα
   have htot : eLpNorm ((fun x => f x - f (T x)) + fun x => f (T x) - χ x) p (μ.restrict Ω) ≤
       ENNReal.ofReal (ε / 4) + ENNReal.ofReal B * ENNReal.ofReal ε' :=
-    (eLpNorm_add_le (hf.aestronglyMeasurable.sub hfT) (hfT.sub hχΩm) hp1).trans
+    (eLpNorm_add_le hp1).trans
       (add_le_add (hdil.trans (hsmall _ hDfM)) h2)
   rw [Lp.dist_def, eLpNorm_congr_ae hae]
   have hBε : B * ε' ≤ ε / 4 :=
@@ -324,7 +350,8 @@ theorem WkpSpace.toLp_mem_setOf_memWkp {R : ℝ} {u : WkpSpace μ Ω p 1 F} (hu 
   · calc eLpNorm (weakIteratedFDeriv μ Ω 1 u) p (μ.restrict Ω)
         ≤ ‖WkpSpace.derivLp 1 le_rfl u‖ₑ := by
           rw [WkpSpace.enorm_derivLp]
-          exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+          exact eLpNorm_mono (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+            fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ ≤ ENNReal.ofReal R := by
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal ((WkpSpace.norm_derivLp_le 1 le_rfl u).trans hu)

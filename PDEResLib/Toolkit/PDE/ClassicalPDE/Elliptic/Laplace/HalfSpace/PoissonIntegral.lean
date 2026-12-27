@@ -289,10 +289,12 @@ private theorem integrable_one_add_norm_rpow_neg :
 
 /-- `(p, y) ↦ P_{p.snd}(p.fst − y)` is measurable. -/
 private theorem measurable_kernel_pair :
-    Measurable fun w : 𝔼 × E => halfSpacePoissonKernel E w.1.snd (w.1.fst - w.2) :=
-  measurable_halfSpacePoissonKernel_uncurry.comp
-    ((((WithLp.sndL 2 ℝ E ℝ).continuous.comp continuous_fst).prodMk
-      (((WithLp.fstL 2 ℝ E ℝ).continuous.comp continuous_fst).sub continuous_snd)).measurable)
+    Measurable fun w : 𝔼 × E => halfSpacePoissonKernel E w.1.snd (w.1.fst - w.2) := by
+  have harg : Continuous (fun w : 𝔼 × E => (w.1.snd, w.1.fst - w.2)) :=
+    ((WithLp.sndL 2 ℝ E ℝ).continuous.comp continuous_fst).prodMk
+      (((WithLp.fstL 2 ℝ E ℝ).continuous.comp continuous_fst).sub continuous_snd)
+  have h := (measurable_halfSpacePoissonKernel_uncurry (E := E)).comp harg.measurable
+  simpa only [Function.comp_def, Function.uncurry] using h
 
 /-! ### Bounded data: continuity, mean value property, harmonicity -/
 
@@ -698,8 +700,11 @@ theorem integral_halfSpacePoissonKernel_mul_halfSpacePoissonKernel {a b : ℝ} (
   set g : E → ℝ := fun y => halfSpacePoissonKernel E a (y - u) with hg
   have hne : ∀ q : 𝔼, 0 ≤ q.snd → q + e ≠ WithLp.toLp 2 (u, 0) := fun q hq =>
     ne_toLp_of_mem (show 0 < (q + e).snd by rw [hesnd]; linarith) u
-  have hVdiff : ∀ q : 𝔼, 0 ≤ q.snd → ContDiffAt ℝ 2 V q := fun q hq =>
-    (contDiffAt_halfSpacePoissonKernel u (hne q hq)).comp q (contDiffAt_id.add contDiffAt_const)
+  have hVdiff : ∀ q : 𝔼, 0 ≤ q.snd → ContDiffAt ℝ 2 V q := fun q hq => by
+    have harg : ContDiffAt ℝ 2 (fun x : 𝔼 => x + e) q :=
+      contDiffAt_id.add contDiffAt_const
+    have h := (contDiffAt_halfSpacePoissonKernel u (hne q hq)).comp q harg
+    simpa only [hV, hk, Function.comp_def] using h
   have hV2 : ContDiffOn ℝ 2 V (upperHalfSpace E) := fun q hq =>
     (hVdiff q (le_of_lt hq)).contDiffWithinAt
   have hVharm : ∀ q ∈ upperHalfSpace E, Δ V q = 0 := by
@@ -826,9 +831,12 @@ theorem abs_poissonExtension_le (hθ : MemLp θ q volume) {z : ℝ} (hz : 0 < z)
       eLpNorm (halfSpacePoissonKernel E z) q.conjExponent volume * eLpNorm θ q volume := by
     rw [poissonExtension_toLp hz]
     refine (enorm_integral_le_lintegral_enorm _).trans ?_
-    rw [← eLpNorm_one_eq_lintegral_enorm, ← eLpNorm_comp_measurePreserving hP.1
+    have hm : AEStronglyMeasurable (fun y => halfSpacePoissonKernel E z (x - y) * θ y) volume :=
+      hPx.aestronglyMeasurable.mul hθ.aestronglyMeasurable
+    rw [← eLpNorm_one_eq_lintegral_eNorm hm, ← eLpNorm_comp_measurePreserving hP.aestronglyMeasurable
       (Measure.measurePreserving_sub_left volume x)]
-    exact eLpNorm_smul_le_mul_eLpNorm (φ := fun y => halfSpacePoissonKernel E z (x - y)) hθ.1 hPx.1
+    exact eLpNorm_smul_le_mul_eLpNorm (φ := fun y => halfSpacePoissonKernel E z (x - y))
+      hPx.aestronglyMeasurable hθ.aestronglyMeasurable
   rw [← Real.norm_eq_abs, ← ENNReal.ofReal_le_iff_le_toReal
     (ENNReal.mul_ne_top hP.eLpNorm_ne_top hθ.eLpNorm_ne_top), ofReal_norm]
   exact hb
@@ -845,7 +853,7 @@ theorem poissonExtension_add (hθ : MemLp θ q volume) {a b : ℝ} (ha : 0 < a) 
     ((((continuous_halfSpacePoissonKernel hb).comp (continuous_const.sub continuous_fst)).mul
       ((continuous_halfSpacePoissonKernel ha).comp
         (continuous_fst.sub continuous_snd))).aestronglyMeasurable).mul
-      (hθ.1.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)
+      (hθ.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)
   have hint : Integrable F (volume.prod volume) := by
     rw [integrable_prod_iff' hFm]
     refine ⟨Filter.Eventually.of_forall fun u => ?_, ?_⟩
@@ -885,7 +893,7 @@ theorem harmonicOnNhd_poissonExtension (hθ : MemLp θ q volume) :
       (f := fun w : E × E => halfSpacePoissonKernel E a (w.1 - w.2) * θ w.2)
       (((continuous_halfSpacePoissonKernel ha).comp
         (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul
-        (hθ.1.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd))
+        (hθ.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd))
   have hharm := harmonic_poissonExtension_of_abs_le hgm (abs_poissonExtension_le hθ ha)
   set c : 𝔼 := WithLp.toLp 2 (0, -a) with hc_def
   have hcs : ∀ p : 𝔼, (p + c).snd = p.snd - a := fun p => by
@@ -920,7 +928,7 @@ theorem eLpNorm_poissonExtension_le (hθ : MemLp θ q volume) {z : ℝ} (hz : 0 
       eLpNorm θ q volume := by
   simp_rw [poissonExtension_toLp' hz]
   have hmink := MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable
-    (aestronglyMeasurable_mul_sub (continuous_halfSpacePoissonKernel (E := E) hz) hθ.1)
+    (aestronglyMeasurable_mul_sub (continuous_halfSpacePoissonKernel (E := E) hz) hθ.aestronglyMeasurable)
     (Fact.out : 1 ≤ q)
   refine hmink.trans (le_of_eq ?_)
   have hsec : ∀ y, eLpNorm (fun x => halfSpacePoissonKernel E z y * θ (x - y)) q volume =
@@ -928,7 +936,7 @@ theorem eLpNorm_poissonExtension_le (hθ : MemLp θ q volume) {z : ℝ} (hz : 0 
     intro y
     rw [show (fun x => halfSpacePoissonKernel E z y * θ (x - y)) =
       halfSpacePoissonKernel E z y • (θ ∘ fun x => x - y) from rfl, eLpNorm_const_smul,
-      eLpNorm_comp_measurePreserving hθ.1 (measurePreserving_sub_right volume y)]
+      eLpNorm_comp_measurePreserving hθ.aestronglyMeasurable (measurePreserving_sub_right volume y)]
   simp_rw [hsec]
   rw [lintegral_mul_const _ (continuous_halfSpacePoissonKernel hz).measurable.enorm,
     lintegral_enorm_halfSpacePoissonKernel hz, one_mul]
@@ -970,9 +978,9 @@ theorem tendsto_poissonExtension (hθ : MemLp θ q volume) (hq : q ≠ ⊤) :
   have hFm : AEStronglyMeasurable (fun p : E × E =>
       halfSpacePoissonKernel E z p.2 * (θ (p.1 - p.2) - θ p.1)) (volume.prod volume) := by
     simp_rw [mul_sub]
-    exact (aestronglyMeasurable_mul_sub (continuous_halfSpacePoissonKernel hz) hθ.1).sub
+    exact (aestronglyMeasurable_mul_sub (continuous_halfSpacePoissonKernel hz) hθ.aestronglyMeasurable).sub
       ((((continuous_halfSpacePoissonKernel hz).comp continuous_snd).aestronglyMeasurable).mul
-        (hθ.1.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst))
+        (hθ.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst))
   refine (MinkowskiIntegral.eLpNorm_integral_le_of_aestronglyMeasurable hFm hq1).trans ?_
   have hsec : ∀ y, eLpNorm (fun x => halfSpacePoissonKernel E z y * (θ (x - y) - θ x)) q volume ≤
       ε / 2 * ‖halfSpacePoissonKernel E z y‖ₑ + C * ENNReal.ofReal (z * B y) := by
@@ -988,11 +996,10 @@ theorem tendsto_poissonExtension (hθ : MemLp θ q volume) (hq : q ≠ ⊤) :
       have hφ : eLpNorm (fun x => θ (x - y) - θ x) q volume ≤ C :=
         calc eLpNorm (fun x => θ (x - y) - θ x) q volume
             ≤ eLpNorm (fun x => θ (x - y)) q volume + eLpNorm θ q volume :=
-              eLpNorm_sub_le (f := fun x => θ (x - y))
-                (hθ.1.comp_measurePreserving (measurePreserving_sub_right volume y)) hθ.1 hq1
+              eLpNorm_sub_le (f := fun x => θ (x - y)) hq1
           _ = C := by
             rw [show (fun x => θ (x - y)) = θ ∘ fun x => x - y from rfl,
-              eLpNorm_comp_measurePreserving hθ.1 (measurePreserving_sub_right volume y), hC,
+              eLpNorm_comp_measurePreserving hθ.aestronglyMeasurable (measurePreserving_sub_right volume y), hC,
               two_mul]
       have hP : ‖halfSpacePoissonKernel E z y‖ₑ ≤ ENNReal.ofReal (z * B y) := by
         rw [Real.enorm_of_nonneg (halfSpacePoissonKernel_pos hz y).le]
@@ -1155,16 +1162,21 @@ measurable. -/
 theorem measurable_poissonExtension_uncurry {θ : ℝ → E → ℝ}
     (hθ : Measurable (Function.uncurry θ)) :
     Measurable fun w : ℝ × 𝔼 => poissonExtension (θ w.1) w.2 := by
-  have hF : StronglyMeasurable fun w : (ℝ × 𝔼) × E =>
-      halfSpacePoissonKernel E (WithLp.ofLp w.1.2).2 ((WithLp.ofLp w.1.2).1 - w.2) *
-        θ w.1.1 w.2 := by
-    refine (Measurable.mul ?_ ?_).stronglyMeasurable
-    · exact measurable_halfSpacePoissonKernel_uncurry.comp
-        (by fun_prop : Continuous fun w : (ℝ × 𝔼) × E =>
-          ((WithLp.ofLp w.1.2).2, (WithLp.ofLp w.1.2).1 - w.2)).measurable
-    · exact hθ.comp (measurable_fst.fst.prodMk measurable_snd)
-  have hset : MeasurableSet {w : ℝ × 𝔼 | 0 < (WithLp.ofLp w.2).2} :=
-    measurableSet_lt measurable_const (by fun_prop)
+  let P (w : (ℝ × 𝔼) × E) := (w.1.2.snd, w.1.2.fst - w.2)
+  let Q (w : (ℝ × 𝔼) × E) := (w.1.1, w.2)
+  have hp : Measurable P :=
+    (((WithLp.sndL 2 ℝ E ℝ).continuous.comp continuous_fst.snd).prodMk
+      (((WithLp.fstL 2 ℝ E ℝ).continuous.comp continuous_fst.snd).sub continuous_snd)).measurable
+  have hq : Measurable Q := measurable_fst.fst.prodMk measurable_snd
+  let F : (ℝ × 𝔼) × E → ℝ :=
+    (Function.uncurry (halfSpacePoissonKernel E) ∘ P) * (Function.uncurry θ ∘ Q)
+  have hF : StronglyMeasurable F :=
+    (((measurable_halfSpacePoissonKernel_uncurry (E := E)).comp hp).mul (hθ.comp hq)).stronglyMeasurable
+  have hheight : Measurable (fun w : ℝ × 𝔼 => w.2.snd) :=
+    (WithLp.sndL 2 ℝ E ℝ).continuous.measurable.comp measurable_snd
+  have hset : MeasurableSet {w : ℝ × 𝔼 | 0 < w.2.snd} :=
+    measurableSet_lt measurable_const hheight
+  change Measurable (fun w : ℝ × 𝔼 => if 0 < w.2.snd then ∫ y, F (w, y) else 0)
   exact Measurable.ite hset (hF.integral_prod_right' (ν := (volume : Measure E))).measurable
     measurable_const
 

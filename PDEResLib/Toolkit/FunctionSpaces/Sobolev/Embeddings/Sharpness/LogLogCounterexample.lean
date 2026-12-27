@@ -524,7 +524,10 @@ theorem eLpNorm_log_neg_log_norm_top :
   have hae : ∀ᵐ x ∂μ.restrict (ball 0 R), ‖Real.log (-Real.log ‖x‖)‖ ≤ C := by
     filter_upwards [ae_le_eLpNormEssSup (f := fun x : E => Real.log (-Real.log ‖x‖))
       (μ := μ.restrict (ball 0 R))] with x hx
-    rw [← eLpNorm_exponent_top] at hx
+    have hm : AEStronglyMeasurable (fun x : E => Real.log (-Real.log ‖x‖))
+        (μ.restrict (ball 0 R)) :=
+      (Real.measurable_log.comp (Real.measurable_log.comp measurable_norm).neg).aestronglyMeasurable
+    rw [← eLpNorm_exponent_top hm] at hx
     have := ENNReal.toReal_mono h hx
     rwa [toReal_enorm] at this
   -- the punctured ball where `u > C`
@@ -576,7 +579,7 @@ omit [FiniteDimensional ℝ E] in
 /-- `log log (1/|x|)` is not essentially bounded on `B(0, e⁻¹)`. -/
 theorem not_memLp_top_log_neg_log_norm :
     ¬ MemLp (fun x : E => Real.log (-Real.log ‖x‖)) ⊤ (μ.restrict (ball 0 (Real.exp (-1)))) :=
-  fun h => h.2.ne eLpNorm_log_neg_log_norm_top
+  fun h => h.eLpNorm_ne_top eLpNorm_log_neg_log_norm_top
 
 /-- **The endpoint Sobolev inequality fails**: for `n = dim E ≥ 2` there is no estimate
 `‖v‖_{L^∞(Ω)} ≤ C (‖v‖_{Lⁿ(Ω)} + ‖Dv‖_{Lⁿ(Ω)})` on `W^{1,n}(Ω)`, `Ω = B(0, e⁻¹)`. -/

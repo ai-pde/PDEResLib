@@ -142,7 +142,6 @@ theorem abs_aux {a b c d J : ℝ} (h : a - b = c - d) (hc : |c| ≤ J) :
     _ ≤ |a| + |c| + |d| := by gcongr; exact abs_sub _ _
     _ ≤ |a| + J + |d| := by gcongr
 
-set_option maxHeartbeats 400000 in
 /-- **One multi-index of the top-order cross term.** -/
 theorem alpha_term (hQ : TransportAdmissible Q B.r) (α : MI) (η : ℝ) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ B', B.Sibling B' → ∀ s, 0 ≤ s → ∀ W, IsMacroRegular η W →

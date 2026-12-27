@@ -66,7 +66,8 @@ lemma measure_gt_le_of_measure_le {Q : Set X} (hQ : μ Q ≠ ⊤) {u : X → ℝ
     μ {y | y ∈ Q ∧ L < u y} ≤ ENNReal.ofReal (1 - c) * μ Q := by
   have hS : MeasurableSet {y | u y ≤ L} := measurableSet_le hu measurable_const
   have hsplit := measure_inter_add_sdiff (μ := μ) Q hS
-  have hle : μ {y | y ∈ Q ∧ u y ≤ L} ≠ ⊤ := (measure_mono (fun y hy => hy.1)).trans_lt hQ.lt_top |>.ne
+  have hsub : {y | y ∈ Q ∧ u y ≤ L} ⊆ Q := fun _ hy => hy.1
+  have hle : μ {y | y ∈ Q ∧ u y ≤ L} ≠ ⊤ := ((measure_mono hsub).trans_lt hQ.lt_top).ne
   have hdiff : Q \ {y | u y ≤ L} = {y | y ∈ Q ∧ L < u y} := by ext y; simp
   rw [hdiff, add_comm] at hsplit
   have heq := ENNReal.eq_sub_of_add_eq hle hsplit
@@ -102,10 +103,11 @@ lemma measure_gt_pow_succ_le (D : DyadicSystem X μ) {u : X → ℝ} (hu : Measu
   -- `F'`: `F` together with the null parts `P \ F` of the cubes `P` almost contained in `F`
   set S : ℕ → Set (Set X) := fun j => {P | P ∈ D.cubes j ∧ μ (P \ F) = 0}
   set N := ⋃ j, ⋃ P ∈ S j, P \ F
+  have hS (j : ℕ) : (S j).Countable := (D.countable_cubes j).mono fun _ (h : _ ∈ S j) => h.1
   have hN : μ N = 0 := measure_iUnion_null fun j =>
-    (measure_biUnion_null_iff ((D.countable_cubes j).mono fun _ h => h.1)).2 fun _ h => h.2
+    (measure_biUnion_null_iff (hS j)).2 fun _ h => h.2
   have hNmeas : MeasurableSet N := MeasurableSet.iUnion fun j =>
-    MeasurableSet.biUnion ((D.countable_cubes j).mono fun _ h => h.1) fun P h =>
+    MeasurableSet.biUnion (hS j) fun P h =>
       (D.measurableSet_of_mem j P h.1).diff (hmeas _)
   have hFtop : F ⊆ D.top := fun y hy => hy.1
   have hF'top : F ∪ N ⊆ D.top := Set.union_subset hFtop <| Set.iUnion_subset fun j =>
@@ -171,7 +173,8 @@ theorem measure_gt_le_rpow {M μ₀ : ℝ} (hM : 1 < M) (hμ₀ : 0 < μ₀) (h�
   refine ⟨_, (1 - μ₀)⁻¹, hε, inv_pos.2 ha0, fun D u hu hpt htop t ht => ?_⟩
   rcases le_or_gt t 1 with ht1 | ht1
   · -- `t ≤ 1`: the bound exceeds `|Q₀|`
-    refine (measure_mono fun y (hy : y ∈ D.top ∧ _) => hy.1).trans
+    have hsub : {y | y ∈ D.top ∧ t < u y} ⊆ D.top := fun _ hy => hy.1
+    refine (measure_mono hsub).trans
       (le_mul_of_one_le_left bot_le ?_)
     rw [← ENNReal.ofReal_one]
     exact ENNReal.ofReal_le_ofReal <| one_le_mul_of_one_le_of_one_le ((one_le_inv₀ ha0).2 ha1.le)

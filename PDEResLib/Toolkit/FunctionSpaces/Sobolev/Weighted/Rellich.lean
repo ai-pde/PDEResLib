@@ -135,8 +135,8 @@ theorem totallyBounded_setOf_contDiff_tsupport_subset (hp : p ≠ ∞) {K : Set 
       exact ⟨g, hg.contDiffOn, (eLpNorm_mono_measure _ Measure.restrict_le_self).trans hgM,
         (eLpNorm_mono_measure _ Measure.restrict_le_self).trans hDgM,
         (hΦ f).trans (ae_restrict_of_ae hfg)⟩
-    obtain ⟨ga, -, hgaK, -, -, hfa⟩ := ha
-    obtain ⟨gb, -, hgbK, -, -, hfb⟩ := hb
+    obtain ⟨ga, hga, hgaK, -, -, hfa⟩ := ha
+    obtain ⟨gb, hgb, hgbK, -, -, hfb⟩ := hb
     have hsupp : Function.support (ga - gb) ⊆ K :=
       (Function.support_sub _ _).trans (Set.union_subset ((subset_tsupport _).trans hgaK)
         ((subset_tsupport _).trans hgbK))
@@ -144,7 +144,8 @@ theorem totallyBounded_setOf_contDiff_tsupport_subset (hp : p ≠ ∞) {K : Set 
     refine le_of_eq (congrArg ENNReal.toReal ?_)
     calc eLpNorm (⇑a - ⇑b) p μ = eLpNorm (ga - gb) p μ := eLpNorm_congr_ae (hfa.sub hfb)
       _ = eLpNorm (ga - gb) p (μ.restrict K) :=
-          (eLpNorm_restrict_eq_of_support_subset hsupp).symm
+          (eLpNorm_restrict_eq_of_support_subset
+            (hga.continuous.sub hgb.continuous).aestronglyMeasurable hsupp).symm
       _ = eLpNorm (⇑(Φ a) - ⇑(Φ b)) p (μ.restrict K) :=
           eLpNorm_congr_ae (((hΦ a).trans (ae_restrict_of_ae hfa)).sub
             ((hΦ b).trans (ae_restrict_of_ae hfb))).symm
@@ -220,7 +221,8 @@ omit [μ.IsAddHaarMeasure] in
 /-- The `Lᵖ(w μ)` norm of a weak differential of `v` is at most `‖v‖` (operator norm). -/
 private theorem eLpNorm_weakIteratedFDeriv_le (v : WeightedWkpSpace μ w p k F) {j : ℕ}
     (hj : j ≤ k) : eLpNorm (weakIteratedFDeriv μ Ω j v) p (w.measure μ) ≤ ENNReal.ofReal ‖v‖ := by
-  refine (eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _).trans ?_
+  refine (eLpNorm_mono (v.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+    fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _).trans ?_
   rw [← eLpNorm_congr_ae (coeFn_derivLp j hj v), ← Lp.enorm_def, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (norm_derivLp_le j hj v)
 
@@ -333,8 +335,9 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
       simp only [Pi.sub_apply]
       rw [h4, h5]
     have he : eLpNorm G p (w.measure μ) ≤ C'p * edist (Φ j a) (Φ j b) := by
-      rw [eLpNorm_congr_ae hgK, eLpNorm_indicator_eq_eLpNorm_restrict hK.measurableSet,
-        Lp.edist_def, ← eLpNorm_norm (⇑(Φ j a) - ⇑(Φ j b))]
+      rw [eLpNorm_congr_ae hgK, eLpNorm_indicator_eq_eLpNorm_restrict hK.measurableSet.nullMeasurableSet,
+        Lp.edist_def, ← eLpNorm_norm (⇑(Φ j a) - ⇑(Φ j b))
+          ((Lp.aestronglyMeasurable (Φ j a)).sub (Lp.aestronglyMeasurable (Φ j b)))]
       refine (eLpNorm_le_of_measure_le_smul hc'le).trans ?_
       rw [smul_eq_mul]
       gcongr
@@ -345,7 +348,13 @@ theorem totallyBounded_inclusion_image_of_ae_eq_zero (hp : p ≠ ∞) (h : k' < 
     have hfrob : ‖derivLp j (Nat.lt_succ_iff.1 j.2) (inclusion ℝ μ w p F h.le (a - b))‖ₑ ≤
         ENNReal.ofReal √((n : ℝ) ^ (j : ℕ)) * eLpNorm G p (w.measure μ) := by
       rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_derivLp _ _ _)]
-      exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x => by
+      have hm := ((inclusion ℝ μ w p F h.le (a - b)).memWeightedWkp.memLp_weakIteratedFDeriv
+        (Nat.lt_succ_iff.1 j.2)).aestronglyMeasurable
+      exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (f := fun x =>
+        FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω j
+          (inclusion ℝ μ w p F h.le (a - b)) x)) (g := G)
+        ((FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable hm))
+        (Eventually.of_forall fun x => by
         rw [hGdef, norm_norm]
         exact FrobeniusMultilinear.norm_toFrobenius_le _) p
     have htot := hfrob.trans (mul_le_mul_of_nonneg_left he (by simp))

@@ -41,13 +41,8 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_small_output_blocks
   let Gᵣ := G.postcompCLM Complex.reCLM
   let Hᵣ := H.postcompCLM Complex.reCLM
   have hnorm (P : 𝓢(Vel 3, ℂ)) (hP : ∀ v, (P v).im = 0) (p : ℝ≥0∞) :
-      eLpNorm (P.postcompCLM Complex.reCLM) p volume = eLpNorm P p volume := by
-    apply eLpNorm_congr_norm_ae
-    exact ae_of_all _ fun v => by
-      have he : ((P v).re : ℂ) = P v :=
-        Complex.ext rfl (by simpa only [Complex.ofReal_im] using (hP v).symm)
-      rw [← he, Complex.norm_real]
-      rfl
+      eLpNorm (P.postcompCLM Complex.reCLM) p volume = eLpNorm P p volume :=
+    PDEResLib.eLpNorm_postcompCLM_re_eq hP p volume
   have hw (u : ℝ) (hu : 0 < u) : |φ u| ≤ M * u ^ (-2 * s) := by
     let e : Vel 3 := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
     have he : ‖e‖ = 1 := by simp [e]

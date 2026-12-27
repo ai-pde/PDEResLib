@@ -67,8 +67,7 @@ private theorem inputSize_sub_le (K : CollisionKernel 3) (unweighted : Bool)
       simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply]
       ring
     rw [he]
-    exact (eLpNorm_add_le (hf.sub hr).aestronglyMeasurable
-      (hg.sub hr).neg.aestronglyMeasurable (by norm_num)).trans_eq (by rw [eLpNorm_neg])
+    exact (eLpNorm_add_le (by norm_num)).trans_eq (by rw [eLpNorm_neg])
 
 /-- Assume `fun n => energySize K ((F n : V → ℝ) - f)` converges to `0` along `l` and `unweighted
 = true → Tendsto (fun n => eLpNorm ((F n : V → ℝ) - f) 2 volume) l (𝓝 0)`. Then `fun n =>
@@ -114,7 +113,7 @@ private theorem weightedSize_le_energySize (K : CollisionKernel 3) {β : ℝ}
     (f : V → ℝ) (hf : Measurable f) :
     weightedSize β f ≤ A ^ (1 / 2 : ℝ) * energySize K f := by
   unfold weightedSize energySize
-  rw [eLpNorm_two_bracket_mul_eq, two_mul, add_halves,
+  rw [eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ hf.aestronglyMeasurable, two_mul, add_halves,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   exact ENNReal.rpow_le_rpow (h f hf) (by norm_num)
 
@@ -134,7 +133,7 @@ private theorem tendsto_weightedSize
   have hAr : A ^ (1 / 2 : ℝ) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA
   have hm (f : V → ℝ) (hf : Measurable f) (hE : nonIsotropicEnergy K f ≠ ⊤) :
       MemLp (W f) 2 volume := by
-    refine ⟨((continuous_bracket_rpow _).measurable.mul hf).aestronglyMeasurable, ?_⟩
+    rw [memLp_iff]
     exact (weightedSize_le_energySize K h f hf).trans_lt (lt_top_iff_ne_top.mpr
       (ENNReal.mul_ne_top hAr ((energySize_ne_top_iff K f).2 hE)))
   have hzero := ENNReal.Tendsto.const_mul hJ (a := A ^ (1 / 2 : ℝ)) (Or.inr hAr)
@@ -148,7 +147,7 @@ private theorem tendsto_weightedSize
     rw [he]
     exact weightedSize_le_energySize K h _ ((F n).continuous.measurable.sub hf)
   exact tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-    (fun n => (hm _ (F n).continuous.measurable (hF n)).1) (hm _ hf hE) hdiff
+    (fun n => (hm _ (F n).continuous.measurable (hF n)).aestronglyMeasurable) (hm _ hf hE) hdiff
 
 /-- The angularly truncated symmetric perturbation pairings converge to `p` as the cutoff tends to
 zero from above. -/
@@ -269,9 +268,8 @@ private def oneSidedTerm (β : ℝ) (left : Bool) (f g : V → ℝ) : ℝ≥0∞
 vanishes. -/
 private theorem eLpNorm_eq_zero_of_weightedSize_eq_zero {β : ℝ} {f : V → ℝ}
     (hf : Measurable f) (h : weightedSize β f = 0) : eLpNorm f 2 volume = 0 := by
-  have hm := (continuous_bracket_rpow (β / 2)).measurable.mul hf
-  have hz := (eLpNorm_eq_zero_iff hm.aestronglyMeasurable (by norm_num : (2 : ℝ≥0∞) ≠ 0)).mp h
-  refine (eLpNorm_eq_zero_iff hf.aestronglyMeasurable (by norm_num)).mpr ?_
+  have hz := (eLpNorm_eq_zero_iff (by norm_num : (2 : ℝ≥0∞) ≠ 0)).mp h
+  refine (eLpNorm_eq_zero_iff (by norm_num)).mpr ?_
   filter_upwards [hz] with v hv
   exact (mul_eq_zero.mp hv).resolve_left (bracket_rpow_pos _ _).ne'
 
@@ -290,7 +288,7 @@ private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
       · exact ⟨false, (by intro h; cases h), fun _ => hG, by rw [min_eq_right h]; rfl⟩
     · have ht : eLpNorm g 2 volume = ⊤ := by
         by_contra! hv
-        exact hG ⟨hg.aestronglyMeasurable, hv.lt_top⟩
+        exact hG (memLp_iff.mpr hv.lt_top)
       refine ⟨true, fun _ => hF, (by intro h; cases h), ?_⟩
       unfold oneSidedTerm
       simp only [if_true]
@@ -300,7 +298,7 @@ private theorem exists_oneSidedTerm_eq_min (β : ℝ) {f g : V → ℝ}
   · have hG := hm.resolve_left hF
     have ht : eLpNorm f 2 volume = ⊤ := by
       by_contra! hv
-      exact hF ⟨hf.aestronglyMeasurable, hv.lt_top⟩
+      exact hF (memLp_iff.mpr hv.lt_top)
     refine ⟨false, (by intro h; cases h), fun _ => hG, ?_⟩
     unfold oneSidedTerm
     simp only [Bool.false_eq_true, if_false]
@@ -344,7 +342,7 @@ private theorem inputSize_ne_top (K : CollisionKernel 3) {f : V → ℝ}
   have hJ := (energySize_ne_top_iff K f).2 hE
   cases flag
   · simpa only [inputSize, Bool.false_eq_true, if_false, add_zero] using hJ
-  · exact ENNReal.add_ne_top.mpr ⟨hJ, (hm rfl).2.ne⟩
+  · exact ENNReal.add_ne_top.mpr ⟨hJ, (hm rfl).eLpNorm_ne_top⟩
 
 /-- The angularly truncated pairings admit a limit controlled by the energy and weighted velocity
 seminorms of the inputs. -/
@@ -532,16 +530,16 @@ theorem exists_energyPerturbationPairing_and_enorm_le
         have hl := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
           (fun n => (G n).continuous.aestronglyMeasurable)
           he (hG.lp_tendsto he)
-        exact ENNReal.Tendsto.mul hWF (Or.inr he.2.ne) hl (Or.inr hwF)
+        exact ENNReal.Tendsto.mul hWF (Or.inr he.eLpNorm_ne_top) hl (Or.inr hwF)
       · have he := hmF hflag
         have hl := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
           (fun n => (F n).continuous.aestronglyMeasurable)
           he (hF.lp_tendsto he)
-        exact ENNReal.Tendsto.mul hl (Or.inr hwG) hWG (Or.inr he.2.ne)
+        exact ENNReal.Tendsto.mul hl (Or.inr hwG) hWG (Or.inr he.eLpNorm_ne_top)
     have hfinMin : oneSidedTerm β flag f g ≠ ⊤ := by
       cases hflag : flag
-      · exact ENNReal.mul_ne_top hwF (hmG hflag).2.ne
-      · exact ENNReal.mul_ne_top (hmF hflag).2.ne hwG
+      · exact ENNReal.mul_ne_top hwF (hmG hflag).eLpNorm_ne_top
+      · exact ENNReal.mul_ne_top (hmF hflag).eLpNorm_ne_top hwG
     have hSum := ((ENNReal.Tendsto.mul hWF (Or.inr hjG) hJG (Or.inr hwF)).add
       (ENNReal.Tendsto.mul hWG (Or.inr hjF) hJF (Or.inr hwG))).add hMin
     have hSumFin := ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr
@@ -622,15 +620,15 @@ theorem exists_energyPerturbationPairing_and_enorm_le_of_kineticPower
     have ht (v : V → ℝ) (hv : Measurable v) (hL : ¬MemLp v 2 volume) :
         eLpNorm v 2 volume = ⊤ := by
       by_contra! hh
-      exact hL ⟨hv.aestronglyMeasurable, hh.lt_top⟩
+      exact hL (memLp_iff.mpr hh.lt_top)
     have hn (v : V → ℝ) (hv : Measurable v) (hL : ¬MemLp v 2 volume) : N v ≠ 0 := by
       intro hn
       have he : weightedSize (2 * (s + γ / 2)) v = 0 := by
         unfold weightedSize
         rw [show 2 * (s + γ / 2) / 2 = s + γ / 2 by ring]
         exact hn
-      exact hL ⟨hv.aestronglyMeasurable,
-        (eLpNorm_eq_zero_of_weightedSize_eq_zero hv he).symm ▸ ENNReal.zero_lt_top⟩
+      exact hL (memLp_iff.mpr
+        ((eLpNorm_eq_zero_of_weightedSize_eq_zero hv he).symm ▸ ENNReal.zero_lt_top))
     rw [ht f hf h'.1, ht g hg h'.2, ENNReal.top_mul (hn g hg h'.2),
       ENNReal.mul_top (hn f hf h'.1), min_self] at hmin
     exact hmin rfl

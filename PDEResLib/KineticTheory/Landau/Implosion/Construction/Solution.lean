@@ -775,9 +775,19 @@ theorem constructed_augmented {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR γ B.r)} {C : �
   have hFm : IsRegularFamily (etaBar B.r) Fm := hcon.system.2.1
   have hWc : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 => (fun τ => W1 τ + H.A2 W1 τ) p.1 p.2) :=
     hfam.1.add hA2.1
-  have hsm : ContDiff ℝ ∞ (fun p : ℝ × Vel 3 × Vel 3 =>
-      (fun τ Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) p.1 p.2.1 p.2.2) :=
+  let G (p : ℝ × Vel 3 × Vel 3) : ℝ :=
+    Fm p.1 p.2.1 p.2.2 + B'.FM p.1 (W1 p.1 + H.A2 W1 p.1) p.2.1 p.2.2
+  have hsm : ContDiff ℝ ∞ G :=
     hFm.1.add (B'.contDiff_FM_rm (W := fun τ => W1 τ + H.A2 W1 τ) hWc)
+  have hslice (s : ℝ) (X V : Vel 3) :
+      DifferentiableAt ℝ (fun τ : ℝ => Fm τ X V + B'.FM τ (W1 τ + H.A2 W1 τ) X V) s := by
+    have hd : Differentiable ℝ G := hsm.differentiable (by simp)
+    let k (τ : ℝ) : ℝ × Vel 3 × Vel 3 := (τ, X, V)
+    have hk : DifferentiableAt ℝ k s :=
+      differentiableAt_id.prodMk (differentiableAt_const (X, V))
+    change DifferentiableAt ℝ (G ∘ k) s
+    clear_value G k
+    exact (hd (k s)).comp s hk
   have hreg : ∀ s, 0 ≤ s → ∀ X,
       IsSchwartzFn ((fun τ Y U => Fm τ Y U + B'.FM τ (W1 τ + H.A2 W1 τ) Y U) s X) := by
     intro s _ X
@@ -789,17 +799,8 @@ theorem constructed_augmented {δ : ℝ} {hR : 1 ≤ δ ^ (-ellR γ B.r)} {C : �
   refine ⟨fun s hs => ?_, fun X V => ?_, fun s hs X V => ?_⟩
   · exact isPhaseRegular_add (hFm.isPhaseRegular s)
       (isPhaseRegular_FM B' hs.1 (Background.isMacroRegular_add_bs (hfam.2.1 s).1 (hA2.2.1 s).1))
-  · have h : Continuous fun τ : ℝ => Fm τ X V + B'.FM τ (W1 τ + H.A2 W1 τ) X V :=
-      hsm.continuous.comp (continuous_id.prodMk (continuous_const (y := (X, V))))
-    exact h.continuousAt.continuousWithinAt
-  · have hin : DifferentiableAt ℝ (fun τ : ℝ => ((τ, X, V) : ℝ × Vel 3 × Vel 3)) s :=
-      differentiableAt_id.prodMk (differentiableAt_const (X, V))
-    have hdiff : Differentiable ℝ (fun p : ℝ × Vel 3 × Vel 3 =>
-        Fm p.1 p.2.1 p.2.2 + B'.FM p.1 (W1 p.1 + H.A2 W1 p.1) p.2.1 p.2.2) :=
-      hsm.differentiable (by simp)
-    have hd0 := (hdiff (s, X, V)).comp s hin
-    have hd : DifferentiableAt ℝ (fun τ : ℝ => Fm τ X V + B'.FM τ (W1 τ + H.A2 W1 τ) X V) s :=
-      hd0
+  · exact (hslice 0 X V).continuousAt.continuousWithinAt
+  · have hd := hslice s X V
     have heq := hPS.2.2 s hs.1 X V
     refine hd.hasDerivAt.congr_deriv ?_
     simp only [augRHS, zero_mul, add_zero]
@@ -1184,7 +1185,7 @@ theorem initial_data_properties (hadm : Admissible γ B.r) (hsupp : MacroInitial
       by_contra hneg
       have := h.2
       have : (B.withR0 (δ ^ (-ellR (landau γ hγ hc ht).γ B.r)) hR).Cs 0 X ≤ 0 :=
-        this.trans (mul_nonpos_of_nonpos_of_nonneg (not_le.mp hneg).le (by positivity))
+        this.trans (mul_nonpos_of_nonpos_of_nonneg (not_le.mp hneg).le (add_nonneg hj0 hRp))
       linarith [(B.withR0 (δ ^ (-ellR (landau γ hγ hc ht).γ B.r)) hR).Cs_pos 0 X]
     constructor
     · calc c₀ ≤ cC * (bracket X ^ (-B.r + 1) + Rs0 ^ (-B.r + 1)) := by

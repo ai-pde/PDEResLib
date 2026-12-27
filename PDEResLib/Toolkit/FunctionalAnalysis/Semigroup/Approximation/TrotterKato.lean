@@ -73,7 +73,8 @@ omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 /-- `s ↦ S (t − s) (u s)` is continuous on `[0, t]` for `u` continuous on `[0, t]`. -/
 theorem continuousOn_apply_sub_apply {u : ℝ → X} {t : ℝ} (hu : ContinuousOn u (Icc 0 t)) :
     ContinuousOn (fun s => S (t - s) (u s)) (Icc 0 t) :=
-  S.continuousOn_uncurry.comp ((continuousOn_const.sub continuousOn_id).prodMk hu)
+  S.continuousOn_uncurry.comp (f := fun s => (t - s, u s))
+    ((continuousOn_const.sub continuousOn_id).prodMk hu)
     fun _ hs => ⟨sub_nonneg.2 hs.2, mem_univ _⟩
 
 /-- The derivative of `s ↦ S (t − s) R_S T s R_T x` on `(0, t)`. -/

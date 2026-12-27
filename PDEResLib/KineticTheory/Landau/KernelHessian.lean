@@ -216,12 +216,17 @@ theorem differentiableAt_kernelDeriv {z : Vel d} (hz : z ≠ 0) (e : Vel d) :
   set L := (ContinuousLinearMap.smulRightL ℝ (Vel d) (Vel d)).comp (innerSL ℝ (E := Vel d))
   have hL : ∀ x v : Vel d, (innerSL ℝ x).smulRight v = L x v := fun x v => by
     simp [L]
+  clear_value L
   have hS1 : DifferentiableAt ℝ (fun x : Vel d => (innerSL ℝ x).smulRight e) z := by
-    simp only [hL]; exact L.differentiableAt.clm_apply (differentiableAt_const e)
+    simp only [hL]
+    exact (L.differentiableAt (x := z)).clm_apply (differentiableAt_const e)
   have hS2 : DifferentiableAt ℝ (fun x : Vel d => (innerSL ℝ x).smulRight x) z := by
-    simp only [hL]; exact L.differentiableAt.clm_apply differentiableAt_id
+    simp only [hL]
+    have hi : DifferentiableAt ℝ (fun x : Vel d => x) z := differentiableAt_id
+    exact (L.differentiableAt (x := z)).clm_apply hi
   have hS3 : DifferentiableAt ℝ (fun x : Vel d => (innerSL ℝ e).smulRight x) z := by
-    simp only [hL]; exact (L e).differentiableAt
+    simp only [hL]
+    exact (L e).differentiableAt (x := z)
   have hI : DifferentiableAt ℝ (fun x : Vel d => ⟪x, e⟫) z :=
     differentiableAt_id.inner ℝ (differentiableAt_const e)
   unfold kernelDeriv

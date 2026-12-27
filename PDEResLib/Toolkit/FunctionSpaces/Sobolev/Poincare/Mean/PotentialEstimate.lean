@@ -251,26 +251,30 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
   set δ : ℕ → E → ℝ≥0∞ := fun m z =>
     ‖iteratedFDeriv ℝ 1 (φ m) z - weakIteratedFDeriv μ Ω 1 u z‖ₑ
   set e : ℕ → E → ℝ≥0∞ := fun m x => ‖φ m x - u x‖ₑ
-  have hDu : AEMeasurable Du ν := (hu.memLp_weakFDeriv le_rfl).1.enorm
+  have hDu : AEMeasurable Du ν := (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable.eNorm
   have huS : IntegrableOn u S μ :=
     IntegrableOn.mono_set (memLp_one_iff_integrable.1 hu.memLp) hSΩ
   have hφi : ∀ m, Integrable (φ m) μ := fun m =>
     (φ m).continuous.integrable_of_hasCompactSupport (φ m).hasCompactSupport
   -- the convergences
+  have hm (j m : ℕ) (hj : j ≤ 1) : AEStronglyMeasurable (fun x =>
+      iteratedFDeriv ℝ j (φ m) x - weakIteratedFDeriv μ Ω j u x) ν :=
+    (((φ m).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable.sub
+      (hu.memLp_weakIteratedFDeriv hj).aestronglyMeasurable)
   have he : Tendsto (fun m => ∫⁻ x in Ω, e m x ∂μ) atTop (𝓝 0) := by
     refine (hφ 0 (Nat.zero_le 1)).congr fun m => ?_
-    rw [eLpNorm_one_eq_lintegral_enorm]
+    rw [eLpNorm_one_eq_lintegral_eNorm (hm 0 m (Nat.zero_le 1))]
     refine lintegral_congr fun x => ?_
     rw [weakIteratedFDeriv_zero_apply, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
       ← map_sub, LinearIsometryEquiv.enorm_map]
   have hδ : Tendsto (fun m => ∫⁻ z in Ω, δ m z ∂μ) atTop (𝓝 0) := by
     refine (hφ 1 le_rfl).congr fun m => ?_
-    rw [eLpNorm_one_eq_lintegral_enorm]
+    exact eLpNorm_one_eq_lintegral_eNorm (hm 1 m le_rfl)
   have hkm : ∀ x, Measurable fun z : E => rieszKernel (x - z) := fun x =>
     measurable_rieszKernel.comp (measurable_const.sub measurable_id)
   have hδm : ∀ m, AEMeasurable (δ m) ν := fun m =>
     (((φ m).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable.sub
-      (hu.memLp_weakIteratedFDeriv le_rfl).1).enorm
+      (hu.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).enorm
   set V : ℕ → E → ℝ≥0∞ := fun m x => ∫⁻ z in Ω, rieszKernel (x - z) * δ m z ∂μ
   set a : ℕ → ℝ≥0∞ := fun m => (μ S)⁻¹ * ∫⁻ y in Ω, e m y ∂μ
   -- the pointwise bound
@@ -334,7 +338,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
       c * (K * μ Ω ^ (1 / (n : ℝ)) * ∫⁻ z in Ω, δ m z ∂μ) := by
     intro m
     have hem : AEMeasurable (e m) ν :=
-      ((φ m).continuous.aestronglyMeasurable.sub hu.memLp.1).enorm
+      ((φ m).continuous.aestronglyMeasurable.sub hu.memLp.aestronglyMeasurable).enorm
     calc ∫⁻ x in Ω, (L x - c * R x) ∂μ ≤ ∫⁻ x in Ω, (e m x + a m + c * V m x) ∂μ := by
           refine setLIntegral_mono' Ω.isOpen.measurableSet fun x hx => ?_
           rw [tsub_le_iff_right]
@@ -360,7 +364,7 @@ theorem MemWkp.ae_enorm_sub_setAverage_le (hn : 0 < finrank ℝ E) {Ω : Opens E
   have h0 : ∫⁻ x in Ω, (L x - c * R x) ∂μ = 0 :=
     le_antisymm (ge_of_tendsto' hlim hbound) bot_le
   have hmeas : AEMeasurable (fun x => L x - c * R x) ν :=
-    ((hu.memLp.1.sub aestronglyMeasurable_const).enorm).sub
+    ((hu.memLp.aestronglyMeasurable.sub aestronglyMeasurable_const).enorm).sub
       ((measurable_lintegral_rieszKernel_mul hDu).const_mul c).aemeasurable
   filter_upwards [(lintegral_eq_zero_iff' hmeas).1 h0] with x hx
   exact tsub_eq_zero_iff_le.1 hx

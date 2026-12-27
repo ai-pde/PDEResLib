@@ -61,7 +61,8 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
   set N := (2 : ℝ) ^ j
   let Hᵣ := H.postcompCLM Complex.reCLM
   have hnH : eLpNorm Hᵣ 2 volume = eLpNorm H 2 volume := by
-    apply eLpNorm_congr_norm_ae
+    refine eLpNorm_congr_norm_ae Hᵣ.continuous.aestronglyMeasurable
+      H.continuous.aestronglyMeasurable ?_
     exact ae_of_all _ fun v => by
       have hv : ((H v).re : ℂ) = H v := Complex.ext (by simp) (by simp [hHr v])
       rw [← hv, Complex.norm_real]
@@ -69,14 +70,25 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_separated_low_le_of
   -- The weighted kinetic norm `‖|z|^{2s} φ(|z|)‖_{L²} ≤ M N^{-r}`.
   let A (z : Vel 3) := ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ
   have hA : eLpNorm A 2 volume ≤ M * ENNReal.ofReal (N ^ (-r)) := by
-    have he : A = fun v => ‖((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
+    let G (v : Vel 3) : ℂ := ((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
+      𝓕⁻ (separatedKineticSymbol ρ j
+        (𝓕 (fun y : Vel 3 => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v
+    have hm : AEStronglyMeasurable G (volume : Measure (Vel 3)) := by
+      have hcont : Continuous (fun v : Vel 3 => (φ ‖v‖ : ℂ)) :=
+        Complex.continuous_ofReal.comp (hφ.continuous.comp continuous_norm)
+      change AEStronglyMeasurable (fun v : Vel 3 => ((‖v‖ ^ (2 * s) : ℝ) : ℂ) *
         𝓕⁻ (separatedKineticSymbol ρ j
-          (𝓕 (fun y : Vel 3 => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v‖ₑ := by
+          (𝓕 (fun y : Vel 3 => ((‖y‖ ^ γ : ℝ) : ℂ) * χ.lowSchwartz 0 y))) v) _
+      simp_rw [← hφ.fourierInv_eq]
+      exact (((continuous_norm.measurable.pow_const _).complex_ofReal).mul
+        hcont.measurable).aestronglyMeasurable
+    have he : A = fun v => ‖G v‖ₑ := by
       funext v
+      dsimp only [G]
       rw [← hφ.fourierInv_eq, enorm_mul]
       simp only [A, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs,
         abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-    rw [he, eLpNorm_enorm]
+    rw [he, eLpNorm_eNorm G hm]
     exact hweight j
   -- The Taylor split happens at displacement `L⁻¹`, the scale of the low input `H`.
   have hL : 0 < L := by positivity

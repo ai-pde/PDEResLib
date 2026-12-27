@@ -26,7 +26,11 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_one_le
   have hB : B ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
   refine ⟨3 * B, ENNReal.mul_ne_top (by norm_num) hB, ?_⟩
   intro f hf
-  simp_rw [eLpNorm_one_eq_lintegral_enorm]
+  have hmBlock (j : ℕ) : AEStronglyMeasurable (fun x => χ.block j x * f x) volume :=
+    ((χ.contDiff_block j).continuous.measurable.mul hf).aestronglyMeasurable
+  have hmWeight : AEStronglyMeasurable (fun x => bracket x ^ w * f x) volume :=
+    ((continuous_bracket_rpow w).measurable.mul hf).aestronglyMeasurable
+  simp_rw [fun j => eLpNorm_one_eq_lintegral_eNorm (hmBlock j), eLpNorm_one_eq_lintegral_eNorm hmWeight]
   have hfinite (j : ℕ) : weight w j ≠ ⊤ := ENNReal.ofReal_ne_top
   simp_rw [← lintegral_const_mul' _ _ (hfinite _)]
   have hm (j : ℕ) : AEMeasurable (fun x => weight w j * ‖χ.block j x * f x‖ₑ)

@@ -79,7 +79,7 @@ section lattice
 variable [Fintype ι]
 
 /-- The lattice `ℤ^ι ⊆ ℝ^ι`, as the `ℤ`-span of the standard basis (an additive subgroup). -/
-abbrev lattice (ι : Type*) [Fintype ι] : AddSubgroup (ι → ℝ) :=
+noncomputable abbrev lattice (ι : Type*) [Fintype ι] : AddSubgroup (ι → ℝ) :=
   (Submodule.span ℤ (Set.range (Pi.basisFun ℝ ι))).toAddSubgroup
 
 /-- `x` belongs to `lattice ι` if and only if there exists `m : ι → ℤ` such that `x` equals
@@ -496,10 +496,10 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Multiplication by a nonzero natural number preserves null sets under pullback for the
 specified restricted measures. -/
 lemma quasiMeasurePreserving_nsmul {n : ℕ} (hn : n ≠ 0) :
-    Measure.QuasiMeasurePreserving (fun x : ι → ℝ => (n : ℝ) • x) (volume.restrict (cube ι))
+    QuasiMeasurePreserving (fun x : ι → ℝ => (n : ℝ) • x) (volume.restrict (cube ι))
       volume := by
-  have h : Measure.QuasiMeasurePreserving (fun x : ι → ℝ => (n : ℝ) • x) volume volume := by
-    refine ⟨measurable_const_smul _, ?_⟩
+  have h : QuasiMeasurePreserving (fun x : ι → ℝ => (n : ℝ) • x) volume volume := by
+    refine ⟨(measurable_const_smul _).aemeasurable, ?_⟩
     rw [map_nsmul_volume hn]
     exact (Measure.AbsolutelyContinuous.refl _).smul_left _
   exact h.mono_left (Measure.absolutelyContinuous_of_le Measure.restrict_le_self)

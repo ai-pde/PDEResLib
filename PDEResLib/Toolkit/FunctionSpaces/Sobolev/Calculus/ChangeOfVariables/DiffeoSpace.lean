@@ -109,7 +109,7 @@ theorem norm_compContDiffOnₗ_le (u : WkpSpace μ' V p k F) :
   have hb := u.memWkp.eLpNorm_weakIteratedFDeriv_comp_le hΦ hmaps hC hdom hM Fact.out hj
   have hfin : ∀ π : OrderedFinpartition j,
       eLpNorm (weakIteratedFDeriv μ' V π.length u) p (μ'.restrict V) ≠ ⊤ := fun π =>
-    (u.memWkp.memLp_weakIteratedFDeriv (π.length_le.trans hj)).2.ne
+    (u.memWkp.memLp_weakIteratedFDeriv (π.length_le.trans hj)).eLpNorm_ne_top
   have hC' : C ^ (1 / p).toReal ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hC
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top

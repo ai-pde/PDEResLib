@@ -52,9 +52,9 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_soft_unweighted_le
       ‖weakCollision K (fun v => (g v).re) (fun v => (H v).re) T‖ₑ ≤
         B * (eLpNorm g 1 volume + eLpNorm g 2 volume) *
         (‖(BesselPotentialSpace.ofSchwartz H :
-          BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
+          PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
           ‖(BesselPotentialSpace.ofSchwartz T :
-            BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ) := by
+            PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ) := by
   let r := min (γ + 2 * s + 3 / 2) (3 / 4)
   have hr : 0 < r := lt_min (by linarith) (by norm_num)
   obtain ⟨t, R, hst, ht₀, ht, hRb, hR, hRa, horder⟩ := exists_small_output_rate hs₀ hs hβ₀ ha
@@ -84,8 +84,8 @@ theorem HasAngularTailBound.exists_enorm_weakCollision_soft_unweighted_le
   let gᵣ := SchwartzMap.postcompCLM Complex.reCLM g
   let Hᵣ := SchwartzMap.postcompCLM Complex.reCLM H
   let P :=
-    ‖(BesselPotentialSpace.ofSchwartz H : BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
-    ‖(BesselPotentialSpace.ofSchwartz T : BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ
+    ‖(BesselPotentialSpace.ofSchwartz H : PDEResLib.BesselPotentialSpace (Vel 3) ℂ a 2)‖ₑ *
+    ‖(BesselPotentialSpace.ofSchwartz T : PDEResLib.BesselPotentialSpace (Vel 3) ℂ b 2)‖ₑ
   have hlim := h.tendsto_sum_signedWeakCollision_kineticBlocks χ hχ
     (by decide) hs₀.le hs hγ hkin φ hφ hrep gᵣ Hᵣ T
   apply le_of_tendsto hlim.enorm
@@ -164,7 +164,6 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_soft_singular_weigh
   simpa only [← ofReal_norm, WeightedBesselPotentialSpace.norm_def,
     WeightedBesselPotentialSpace.toBessel_ofSchwartz] using hh
 
-set_option maxHeartbeats 1200000 in
 /-- Weighted soft-potential estimate in the range of AMUXY (2011), Proposition 2.9.
 Velocity localization permits the full Sobolev interval with order `s + m`.
 The second-input weight is the maximum of the two weights used in the paper's proof. -/

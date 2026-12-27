@@ -228,7 +228,8 @@ theorem ae_eq_add_integral_of_forall_integral_mul_deriv_eq {a b c : ℝ} {q w : 
   have hRac : AbsolutelyContinuousOnInterval R a b :=
     hwi.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
   have hRc : ContinuousOn (fun t => c + R t) (Icc a b) :=
-    continuousOn_const.add (by simpa [uIcc_of_le hab.le] using hRac.continuousOn)
+    continuousOn_const.add (f := fun _ => c) (g := R) (by
+      simpa only [uIcc_of_le hab.le] using hRac.continuousOn)
   have hD : LocallyIntegrableOn (fun t => q t - (c + R t)) (Ioo a b) :=
     hq.sub ((hRc.mono Ioo_subset_Icc_self).locallyIntegrableOn measurableSet_Ioo)
   rw [ae_restrict_iff' measurableSet_Ioo]

@@ -22,7 +22,7 @@ local notation "Z" => (V × V) × sphere (0 : V) 1
 
 /-- The convention for the squared weight in Proposition 2.2. -/
 theorem weightedVelocityEnergy_eq_eLpNorm_sq (p : ℝ) (g : V → ℝ) :
-    weightedVelocityEnergy p g = eLpNorm (fun v => bracket v ^ (p / 2) * g v) 2 volume ^ 2 :=
+    weightedVelocityEnergy p g = eLpNormWithoutMeasurability (fun v => bracket v ^ (p / 2) * g v) 2 volume ^ 2 :=
   KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq p g
 
 /-- Form-core approximation with pointwise convergence in velocity after
@@ -54,7 +54,9 @@ theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.exists_velo
       (C * nonIsotropicEnergy K ((F n : V → ℝ) - g)) ^ (1 / 2 : ℝ) := by
     have hh := ENNReal.rpow_le_rpow (hweight ((F n).continuous.measurable.sub hg))
       (by norm_num : (0 : ℝ) ≤ 1 / 2)
-    rw [weightedVelocityEnergy_eq_eLpNorm_sq, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul,
+    rw [weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _
+        ((F n).continuous.measurable.sub hg).aestronglyMeasurable,
+      ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul,
       show ((2 : ℕ) : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one] at hh
     change eLpNorm (fun v => w v * F n v - w v * g v) 2 volume ≤ _
     simpa only [w, Pi.sub_apply, mul_sub] using hh
@@ -64,9 +66,7 @@ theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.exists_velo
     simp_rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2)]
     simpa only [mul_zero] using ENNReal.Tendsto.const_mul hlim
       (a := C ^ (1 / 2 : ℝ)) (Or.inr (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hC))
-  obtain ⟨m, hm, hm'⟩ := (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num)
-    (fun n => (hw.mul (F n).continuous.measurable).aestronglyMeasurable)
-    (hw.mul hg).aestronglyMeasurable hW).exists_seq_tendsto_ae
+  obtain ⟨m, hm, hm'⟩ := (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) hW).exists_seq_tendsto_ae
   refine ⟨F ∘ m, fun n => hF (m n), hlim.comp hm.tendsto_atTop, ?_⟩
   filter_upwards [hm'] with v hv
   change Tendsto (fun n => w v * F (m n) v) atTop (𝓝 (w v * g v)) at hv

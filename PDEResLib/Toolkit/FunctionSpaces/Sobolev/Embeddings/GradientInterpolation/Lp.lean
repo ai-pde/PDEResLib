@@ -385,8 +385,8 @@ theorem rpow_integral_norm_fderiv_rpow_le_eLpNorm_top {φ : E → ℝ} (hφ : Co
   have hφM : ∀ᵐ x ∂μ, |φ x| ≤ M := by
     have hmem : MemLp φ ⊤ μ := hφ1.continuous.memLp_of_hasCompactSupport hφc
     filter_upwards [ae_le_eLpNormEssSup (f := φ) (μ := μ)] with x hx
-    rw [← eLpNorm_exponent_top] at hx
-    have := ENNReal.toReal_mono hmem.2.ne hx
+    rw [← eLpNorm_exponent_top hmem.aestronglyMeasurable] at hx
+    have := ENNReal.toReal_mono hmem.eLpNorm_ne_top hx
     rwa [toReal_enorm, Real.norm_eq_abs] at this
   have hY : Continuous fun x => ‖fderiv ℝ φ x‖ ^ (r - 2) * ‖iteratedFDeriv ℝ 2 φ x‖ :=
     ((hφ1.continuous_fderiv one_ne_zero).norm.rpow_const fun x => Or.inr (by linarith)).mul
@@ -477,10 +477,12 @@ private theorem eLpNorm_le_eLpNorm_sub_add {G : Type*} [NormedAddCommGroup G] {�
     (hg : AEStronglyMeasurable g ν) :
     eLpNorm f p ν ≤ eLpNorm (fun x => f x - g x) p ν + eLpNorm g p ν :=
   calc eLpNorm f p ν ≤ eLpNorm (fun x => ‖f x - g x‖ + ‖g x‖) p ν :=
-        eLpNorm_mono_real fun x => by simpa using norm_add_le (f x - g x) (g x)
+        eLpNorm_mono_real hf fun x => by simpa using norm_add_le (f x - g x) (g x)
     _ ≤ eLpNorm (fun x => ‖f x - g x‖) p ν + eLpNorm (fun x => ‖g x‖) p ν :=
-        eLpNorm_add_le (hf.sub hg).norm hg.norm hp
-    _ = _ := by rw [eLpNorm_norm, eLpNorm_norm]
+        eLpNorm_add_le (f := fun x => ‖f x - g x‖) (g := fun x => ‖g x‖) hp
+    _ = _ := by
+      have hsub : AEStronglyMeasurable (fun x => f x - g x) ν := hf.sub hg
+      rw [eLpNorm_norm _ hsub, eLpNorm_norm _ hg]
 
 variable {Ω : Opens E}
 

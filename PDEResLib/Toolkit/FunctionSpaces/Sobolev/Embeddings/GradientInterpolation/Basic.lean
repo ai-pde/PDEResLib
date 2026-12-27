@@ -74,22 +74,30 @@ theorem MemWkpZero.setIntegral_weakFDeriv_apply_eq_neg {p q : ℝ≥0∞} [p.Hol
       ((φ n).hasCompactSupport.fderiv ℝ)).restrict _
   have ht0 : Tendsto (fun n => eLpNorm (⇑(φ n) - u) p (μ.restrict Ω)) atTop (𝓝 0) := by
     refine (hφ 0 (Nat.zero_le _)).congr fun n =>
-      eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+      eLpNorm_congr_norm_ae
+        ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) 0 _).sub
+          (hW.memLp_weakIteratedFDeriv (Nat.zero_le 1)).aestronglyMeasurable)
+        ((hφ0 n).aestronglyMeasurable.sub hu0.aestronglyMeasurable)
+        (Eventually.of_forall fun x => ?_)
     have : iteratedFDeriv ℝ 0 (φ n) x - weakIteratedFDeriv μ Ω 0 u x =
         (continuousMultilinearCurryFin0 ℝ E ℝ).symm (φ n x - u x) := by
       rw [weakIteratedFDeriv_zero_apply, map_sub]
       congr 1
-    rw [this, LinearIsometryEquiv.norm_map, Pi.sub_apply]
+    rw [Pi.sub_apply, this, LinearIsometryEquiv.norm_map, Pi.sub_apply]
   have ht1 : Tendsto (fun n => eLpNorm (fderiv ℝ (φ n) - weakFDeriv μ Ω u) p (μ.restrict Ω))
       atTop (𝓝 0) := by
     refine (hφ 1 le_rfl).congr fun n =>
-      eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+      eLpNorm_congr_norm_ae
+        ((aestronglyMeasurable_iteratedFDeriv_testFunction (φ n) 1 _).sub
+          (hW.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)
+        ((hφ1 n).aestronglyMeasurable.sub hDu.aestronglyMeasurable)
+        (Eventually.of_forall fun x => ?_)
     have : iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x =
         (continuousMultilinearCurryFin1 ℝ E ℝ).symm (fderiv ℝ (φ n) x - weakFDeriv μ Ω u x) := by
       rw [weakIteratedFDeriv_one_eq, map_sub]
       congr 1
       ext m; simp [iteratedFDeriv_one_apply]
-    rw [this, LinearIsometryEquiv.norm_map, Pi.sub_apply]
+    rw [Pi.sub_apply, this, LinearIsometryEquiv.norm_map, Pi.sub_apply]
   set B₁ : (E →L[ℝ] ℝ) →L[ℝ] E →L[ℝ] ℝ := (ContinuousLinearMap.apply ℝ ℝ).flip
   set B₂ := ContinuousLinearMap.mul ℝ ℝ
   have h1 := tendsto_integral_bilin_of_tendsto_eLpNorm (p := p) (q := q) B₁ hφ1 hDu
@@ -181,7 +189,7 @@ theorem MemWkp.setIntegral_norm_weakFDeriv_sq_eq_neg {u : E → ℝ} (hu : MemWk
   set G : E → E := fun x => (InnerProductSpace.toDual ℝ E).symm (weakFDeriv μ Ω u x)
   have hDu : MemLp (weakFDeriv μ Ω u) 2 (μ.restrict Ω) := hu.memLp_weakFDeriv (by norm_num)
   have hG : MemLp G 2 (μ.restrict Ω) :=
-    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.1)
+    hDu.of_le ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hDu.aestronglyMeasurable)
       (Eventually.of_forall fun x => by simp [G])
   have hD2 : MemLp (weakIteratedFDeriv μ Ω 2 u) 2 (μ.restrict Ω) :=
     hu.memLp_weakIteratedFDeriv le_rfl

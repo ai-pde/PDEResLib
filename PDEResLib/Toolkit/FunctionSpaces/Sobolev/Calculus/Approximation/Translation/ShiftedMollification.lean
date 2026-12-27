@@ -59,7 +59,7 @@ theorem tendsto_eLpNorm_normed_convolution_comp_add_sub
     Tendsto (fun i => eLpNorm (fun x => ((ψ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g)
       (x + σ i) - g (x + σ i)) p (μ.restrict V)) l (𝓝 0) := by
   set g₀ : E → G := (Ω : Set E).indicator g
-  have hg₀ : MemLp g₀ p μ := (memLp_indicator_iff_restrict Ω.isOpen.measurableSet).2 hg
+  have hg₀ : MemLp g₀ p μ := (memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet).2 hg
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (tendsto_eLpNorm_normed_convolution_sub hψ hp hp' hg₀) (Eventually.of_forall fun _ => bot_le)
     ?_

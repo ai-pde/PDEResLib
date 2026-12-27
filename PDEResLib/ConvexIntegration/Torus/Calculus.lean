@@ -91,7 +91,13 @@ theorem eLpNorm_iteratedFDeriv_nsmul {f : (ι → ℝ) → E} (hf : IsPeriodic f
     funext x; exact iteratedFDeriv_nsmul_apply hc n x
   have hs := eLpNorm_const_smul ((n : ℝ) ^ k) (fun x => iteratedFDeriv ℝ k f ((n : ℝ) • x)) p
     (vol ι)
-  rw [h, hs, eLpNorm_nsmul (hf.iteratedFDeriv k) hn hp]
+  have hm : AEStronglyMeasurable (iteratedFDeriv ℝ k f) (vol ι) :=
+    (hc.continuous_iteratedFDeriv le_rfl).aestronglyMeasurable
+  have hmc : AEStronglyMeasurable (fun x => iteratedFDeriv ℝ k f ((n : ℝ) • x)) (vol ι) :=
+    ((hc.continuous_iteratedFDeriv le_rfl).comp (continuous_const_smul _)).aestronglyMeasurable
+  have hdilate := eLpNorm_nsmul (hf.iteratedFDeriv k) hn hp
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq hmc, PDEResLib.eLpNormWithoutMeasurability_eq hm] at hdilate
+  rw [h, hs, hdilate]
   congr 1
   rw [enorm_pow, Real.enorm_natCast]
 
@@ -171,7 +177,7 @@ theorem contDiff_grad_smooth {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f
 /-- If `F` is smooth, then the divergence of `F` is smooth. -/
 theorem contDiff_div_smooth {F : (ι → ℝ) → ι → ℝ} (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ ∞ (div F) :=
-  ContDiff.sum fun i _ => contDiff_pd_smooth ((contDiff_apply ℝ ℝ i).comp hF) i
+  ContDiff.sum fun i _ => contDiff_pd_smooth ((contDiff_apply ℝ (fun _ => ℝ) i).comp hF) i
 
 /-- If `f` is smooth, then the Laplacian of `f` is smooth. -/
 theorem contDiff_lap_smooth {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (lap f) :=

@@ -100,9 +100,9 @@ theorem prim_eq_integral_Icc (x : ι → ℝ) :
 /-- The integrand of the substituted form, jointly smooth in `(x, s)`. -/
 lemma contDiff_prim_integrand {k : WithTop ℕ∞} (hc : ContDiff ℝ k h) (j : ι) :
     ContDiff ℝ k fun q : (ι → ℝ) × ℝ => (q.1 j) • h (q.1 + (q.1 j * (q.2 - 1)) • unitVec j) :=
-  ((contDiff_apply ℝ ℝ j).comp contDiff_fst).smul
+  ((contDiff_apply ℝ (fun _ => ℝ) j).comp contDiff_fst).smul
     (hc.comp (contDiff_fst.add
-      ((((contDiff_apply ℝ ℝ j).comp contDiff_fst).mul (contDiff_snd.sub contDiff_const)).smul
+      ((((contDiff_apply ℝ (fun _ => ℝ) j).comp contDiff_fst).mul (contDiff_snd.sub contDiff_const)).smul
         contDiff_const)))
 
 /-- If `h` is of differentiability order `k`, then `prim j h` is of differentiability order `k`.
@@ -118,7 +118,6 @@ theorem contDiff_prim {k : ℕ} (hc : ContDiff ℝ k h) (j : ι) : ContDiff ℝ 
 theorem contDiff_prim_smooth (hc : ContDiff ℝ ∞ h) (j : ι) : ContDiff ℝ ∞ (prim j h) :=
   contDiff_infty.2 fun k => contDiff_prim (hc.of_le (by exact_mod_cast le_top)) j
 
-set_option maxHeartbeats 800000 in
 /-- If `h` is continuous, then `prim j h` is continuous. -/
 theorem continuous_prim (hc : Continuous h) (j : ι) : Continuous (prim j h) := by
   have : prim j h = fun x => ∫ s in Icc (0 : ℝ) 1,
@@ -220,11 +219,11 @@ theorem norm_prim_le_avg (hh : IsPeriodic h) (hc : Continuous h) {x : ι → ℝ
 theorem eLpNorm_prim_le (hh : IsPeriodic h) (hc : Continuous h) {p : ENNReal} (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) : eLpNorm (prim j h) p (vol ι) ≤ eLpNorm h p (vol ι) := by
   calc eLpNorm (prim j h) p (vol ι) ≤ eLpNorm (avg j fun y => ‖h y‖) p (vol ι) := by
-        refine eLpNorm_mono_ae ?_
+        refine eLpNorm_mono_ae (continuous_prim hc j).aestronglyMeasurable ?_
         filter_upwards [ae_restrict_mem measurableSet_cube] with x hx
         exact (norm_prim_le_avg hh hc hx).trans (le_abs_self _)
     _ ≤ eLpNorm (fun y => ‖h y‖) p (vol ι) := eLpNorm_avg_le hh.norm hc.norm hp hp' j
-    _ = eLpNorm h p (vol ι) := eLpNorm_norm h
+    _ = eLpNorm h p (vol ι) := eLpNorm_norm h hc.aestronglyMeasurable
 
 omit [Fintype ι] in
 /-- `prim j h` is periodic when `h` is periodic with vanishing `j`-average. -/

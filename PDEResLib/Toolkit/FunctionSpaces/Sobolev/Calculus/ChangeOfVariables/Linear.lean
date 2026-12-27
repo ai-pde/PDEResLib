@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
 
 /-!
@@ -553,10 +554,10 @@ measurable set `A` into the measurable set `B`, then
 theorem eLpNorm_comp_homothety_le {F : Type*} [NormedAddCommGroup F] (c : E) {a : ℝ}
     (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
     (hB : MeasurableSet B) (hAB : ∀ x ∈ A, c + a • (x - c) ∈ B) (g : E → F) :
-    eLpNorm (fun x => g (c + a • (x - c))) p (μ.restrict A) ≤
-      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
+    eLpNormWithoutMeasurability (fun x => g (c + a • (x - c))) p (μ.restrict A) ≤
+      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNormWithoutMeasurability g p (μ.restrict B) := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
+  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp, eLpNormWithoutMeasurability_eq_lintegral hp0 hp,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   rw [← lintegral_indicator hA, ← lintegral_indicator hB,
@@ -571,10 +572,10 @@ into the measurable set `B`, then `‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖
 theorem eLpNorm_comp_add_smul_le {F : Type*} [NormedAddCommGroup F] (b : E) {a : ℝ}
     (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
     (hB : MeasurableSet B) (hAB : ∀ x ∈ A, b + a • x ∈ B) (g : E → F) :
-    eLpNorm (fun x => g (b + a • x)) p (μ.restrict A) ≤
-      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
+    eLpNormWithoutMeasurability (fun x => g (b + a • x)) p (μ.restrict A) ≤
+      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNormWithoutMeasurability g p (μ.restrict B) := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
+  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp, eLpNormWithoutMeasurability_eq_lintegral hp0 hp,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   rw [← lintegral_indicator hA, ← lintegral_indicator hB,
@@ -592,7 +593,7 @@ theorem AEStronglyMeasurable.comp_homothety {F : Type*} [TopologicalSpace F] {g 
     AEStronglyMeasurable (fun x => g (c + a • (x - c))) (μ.restrict A) := by
   have hT : Measurable fun x : E => c + a • (x - c) :=
     (continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const))).measurable
-  refine hg.comp_quasiMeasurePreserving ⟨hT, Measure.AbsolutelyContinuous.mk fun N hN hN0 => ?_⟩
+  refine hg.comp_quasiMeasurePreserving ⟨hT.aemeasurable, Measure.AbsolutelyContinuous.mk fun N hN hN0 => ?_⟩
   rw [Measure.restrict_apply hN] at hN0
   rw [Measure.map_apply hT hN, Measure.restrict_apply (hT hN)]
   refine le_antisymm ?_ bot_le
@@ -602,6 +603,16 @@ theorem AEStronglyMeasurable.comp_homothety {F : Type*} [TopologicalSpace F] {g 
     _ = ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ * μ (N ∩ B) :=
         measure_preimage_homothety c ha (hN.inter hB)
     _ = 0 := by rw [hN0, mul_zero]
+
+/-- An affine dilation carries a.e. strong measurability back along its restricted domain. -/
+theorem AEStronglyMeasurable.comp_add_smul {F : Type*} [TopologicalSpace F] {g : E → F}
+    {A B : Set E} (hg : AEStronglyMeasurable g (μ.restrict B)) (b : E) {a : ℝ} (ha : a ≠ 0)
+    (hAB : MapsTo (fun x => b + a • x) A B) :
+    AEStronglyMeasurable (fun x => g (b + a • x)) (μ.restrict A) := by
+  have h : QuasiMeasurePreserving (fun x => b + a • x) μ μ :=
+    (measurePreserving_add_left μ b).quasiMeasurePreserving.comp
+      (Measure.quasiMeasurePreserving_smul μ ha)
+  exact hg.comp_quasiMeasurePreserving (h.restrict hAB)
 
 end Homothety
 

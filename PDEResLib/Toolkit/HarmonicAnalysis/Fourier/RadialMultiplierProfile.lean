@@ -108,9 +108,17 @@ omit [FiniteDimensional ℝ V] [BorelSpace V] in
 /-- A complex Schwartz function with vanishing imaginary part has the `L^p` norms of its real
 part. -/
 theorem eLpNorm_postcompCLM_re_eq {f : 𝓢(V, ℂ)} (hf : ∀ x, (f x).im = 0) (p : ℝ≥0∞)
-    (μ : Measure V) : eLpNorm (f.postcompCLM Complex.reCLM) p μ = eLpNorm f p μ :=
-  eLpNorm_congr_norm_ae (ae_of_all _ fun x => by
-    rw [← ofReal_postcompCLM_re_apply hf x, Complex.norm_real])
+    (μ : Measure V) : eLpNorm (f.postcompCLM Complex.reCLM) p μ = eLpNorm f p μ := by
+  have he : (fun x => (f.postcompCLM Complex.reCLM x : ℂ)) = (f : V → ℂ) :=
+    funext (ofReal_postcompCLM_re_apply hf)
+  by_cases hm : AEStronglyMeasurable (f : V → ℂ) μ
+  · have hm' : AEStronglyMeasurable (f.postcompCLM Complex.reCLM : V → ℝ) μ :=
+      Complex.continuous_re.comp_aestronglyMeasurable hm
+    exact eLpNorm_congr_norm_ae hm' hm
+      (ae_of_all _ fun x => by rw [← ofReal_postcompCLM_re_apply hf x, Complex.norm_real])
+  · have hm' : ¬ AEStronglyMeasurable (f.postcompCLM Complex.reCLM : V → ℝ) μ := fun h =>
+      hm (he ▸ Complex.continuous_ofReal.comp_aestronglyMeasurable h)
+    rw [eLpNorm_of_not_aestronglyMeasurable hm', eLpNorm_of_not_aestronglyMeasurable hm]
 
 /-- A multiplier with Hermitian symmetry preserves real-valued Schwartz functions. -/
 theorem im_fourierMultiplierCLM_eq_zero_of_conj

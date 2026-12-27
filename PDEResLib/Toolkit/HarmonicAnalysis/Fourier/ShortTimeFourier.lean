@@ -96,6 +96,8 @@ theorem lintegral_enorm_sq_fourier_schwartz (h : 𝓢(E, H)) :
   have h1 := SchwartzMap.norm_fourier_toL2_eq h
   rw [SchwartzMap.norm_toLp, SchwartzMap.norm_toLp] at h1
   rw [← eLpNorm_two_sq, ← eLpNorm_two_sq,
+    eLpNormWithoutMeasurability_eq (𝓕 h).continuous.aestronglyMeasurable,
+    eLpNormWithoutMeasurability_eq h.continuous.aestronglyMeasurable,
     (ENNReal.toReal_eq_toReal_iff' ((𝓕 h).memLp 2 volume).eLpNorm_ne_top
       (h.memLp 2 volume).eLpNorm_ne_top).1 h1]
 
@@ -250,16 +252,15 @@ theorem smul_shortTimeFourier_smulLeftCLM (w : 𝓢(E, ℂ)) {φ : E → ℂ}
       smul_eq_mul]
     rw [mul_comm ‖φ y‖]
     exact mul_le_mul_of_nonneg_left (w.norm_le_seminorm ℂ _) (by positivity)
-  have e2 : ∫ y, Ψ x' y • windowMul w x' f y =
-      ∫ y, Ψ x' y • 𝓕⁻ (𝓕 (windowMul w x' f : E → F)) y := by
-    congr 1 with y
-    congr 1
+  have hFourier : 𝓕⁻ (𝓕 (windowMul w x' f : E → F)) = (windowMul w x' f : E → F) := by
     rw [← SchwartzMap.fourier_coe, ← SchwartzMap.fourierInv_coe,
       FourierTransform.fourierInv_fourier_eq]
   have hgi : Integrable (𝓕 (windowMul w x' f : E → F)) := (𝓕 (windowMul w x' f)).integrable
-  rw [e2, ← integral_fourierInv_smul_eq_integral_smul_fourierInv hΨi hgi]
-  congr 1 with ξ'
-  congr 1
+  rw [← hFourier, ← integral_fourierInv_smul_eq_integral_smul_fourierInv hΨi hgi]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ' => ?_)
+  change 𝓕⁻ (Ψ x') ξ' • shortTimeFourier w f (x', ξ') =
+    𝓕⁻ (stftKernel w φ x x') (ξ' - ξ) • shortTimeFourier w f (x', ξ')
+  apply congrArg (fun z : ℂ => z • shortTimeFourier w f (x', ξ'))
   simp only [hΨ, Real.fourierInv_eq, Circle.smul_def, smul_eq_mul, ← mul_assoc,
     ← Circle.coe_mul, ← AddChar.map_add_eq_mul, inner_add_right, inner_neg_right,
     sub_eq_add_neg]

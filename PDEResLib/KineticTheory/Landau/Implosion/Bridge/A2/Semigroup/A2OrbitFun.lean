@@ -35,6 +35,9 @@ open FluidEquations.CompressibleEuler.Implosion (ImplodingProfile R3)
 open FluidEquations.CompressibleEuler.Implosion.LinearStability
 open Toolkit.Calculus
 
+local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
+  IsBoundedSMul.continuousSMul
+
 /-! ### Summability of the Borel series -/
 
 section Borel

@@ -40,7 +40,6 @@ private theorem exists_extend_bilinear_right
 
 set_option maxSynthPendingDepth 4 in
 set_option synthInstance.maxSize 1024 in
-set_option maxHeartbeats 800000 in
 /-- A trilinear map bounded in three norms induced by dense linear maps has a continuous
 trilinear extension. The bound carries over with the same constant. -/
 theorem exists_extend_trilinear_of_bound

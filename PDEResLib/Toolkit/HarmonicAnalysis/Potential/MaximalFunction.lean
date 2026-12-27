@@ -95,7 +95,7 @@ theorem lintegral_rpow_eq_lintegral_meas_lt {ν : Measure α} [SFinite ν] {G : 
   have hGG : G =ᵐ[ν] G' := hG.ae_eq_mk
   have hset : ∀ s : ℝ, ν {x | ENNReal.ofReal s < G x} = ν {x | ENNReal.ofReal s < G' x} :=
     fun s => measure_congr (hGG.mono fun x hx => by
-      show (ENNReal.ofReal s < G x) = (ENNReal.ofReal s < G' x); rw [hx])
+      show (ENNReal.ofReal s < G x) ↔ (ENNReal.ofReal s < G' x); rw [hx])
   simp_rw [hset]
   rw [lintegral_congr_ae (hGG.mono fun x hx => show G x ^ p = G' x ^ p by rw [hx])]
   have hG' : Measurable G' := hG.measurable_mk

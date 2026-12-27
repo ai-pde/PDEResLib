@@ -53,7 +53,7 @@ theorem contDiff_prim_param {H : ℝ → (Fin d → ℝ) → ℝ} (hH : ContDiff
     have h1 : ContDiff ℝ ∞ fun q : (ℝ × (Fin d → ℝ)) × ℝ => q.1.2 :=
       (contDiff_snd : ContDiff ℝ ∞ (Prod.snd : ℝ × (Fin d → ℝ) → Fin d → ℝ)).comp
         (contDiff_fst : ContDiff ℝ ∞ (Prod.fst : (ℝ × (Fin d → ℝ)) × ℝ → ℝ × (Fin d → ℝ)))
-    exact (contDiff_apply ℝ ℝ j).comp h1
+    exact (contDiff_apply ℝ (fun _ => ℝ) j).comp h1
   exact hc.smul (hH.comp ((contDiff_fst.comp contDiff_fst).prodMk
     ((contDiff_snd.comp contDiff_fst).add ((hc.mul (contDiff_snd.sub contDiff_const)).smul
       contDiff_const))))
@@ -106,7 +106,7 @@ theorem contDiff_dotProduct_grad_param {F : ℝ → (Fin d → ℝ) → ℝ} {G 
     (hF : ContDiff ℝ ∞ (Function.uncurry F)) (hG : ContDiff ℝ ∞ (Function.uncurry G)) :
     ContDiff ℝ ∞ fun p : ℝ × (Fin d → ℝ) => dotProduct (grad (F p.1) p.2) (G p.1 p.2) := by
   simp only [dotProduct, grad_apply]
-  exact ContDiff.sum fun i _ => (contDiff_pd_param hF i).mul ((contDiff_apply ℝ ℝ i).comp hG)
+  exact ContDiff.sum fun i _ => (contDiff_pd_param hF i).mul ((contDiff_apply ℝ (fun _ => ℝ) i).comp hG)
 
 /-- The bilinear antidivergence of a jointly smooth pair is jointly smooth. -/
 theorem contDiff_bilinearAntidiv_param {F H : ℝ → (Fin d → ℝ) → ℝ}
@@ -116,6 +116,12 @@ theorem contDiff_bilinearAntidiv_param {F H : ℝ → (Fin d → ℝ) → ℝ}
   have hw : ContDiff ℝ ∞ (Function.uncurry fun t y =>
       dotProduct (grad (F t) y) (antidiv (H t) y)) :=
     contDiff_dotProduct_grad_param (G := fun t => antidiv (H t)) hF hA
-  exact (hF.smul hA).sub (contDiff_antidiv_param hw)
+  have hm : ContDiff ℝ ∞ (fun p : ℝ × (Fin d → ℝ) => F p.1 p.2 • antidiv (H p.1) p.2) :=
+    hF.smul hA
+  have hB : ContDiff ℝ ∞ (fun p : ℝ × (Fin d → ℝ) =>
+      antidiv (fun y => dotProduct (grad (F p.1) y) (antidiv (H p.1) y)) p.2) :=
+    contDiff_antidiv_param (H := fun t y => dotProduct (grad (F t) y) (antidiv (H t) y)) hw
+  simp only [bilinearAntidiv]
+  exact hm.sub hB
 
 end Torus

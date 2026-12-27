@@ -274,8 +274,8 @@ private theorem volume_preimage_inter_cell {A : Set (UnitAddTorus d)} (hA : Meas
 
 /-- `π` is quasi-measure-preserving: preimages of null sets are null. -/
 theorem quasiMeasurePreserving_toTorus :
-    Measure.QuasiMeasurePreserving (toTorus : EuclideanSpace ℝ d → UnitAddTorus d) := by
-  refine ⟨measurable_toTorus, Measure.AbsolutelyContinuous.mk fun A hA h0 => ?_⟩
+    QuasiMeasurePreserving (toTorus : EuclideanSpace ℝ d → UnitAddTorus d) := by
+  refine ⟨measurable_toTorus.aemeasurable, Measure.AbsolutelyContinuous.mk fun A hA h0 => ?_⟩
   rw [Measure.map_apply measurable_toTorus hA]
   have hsub : toTorus ⁻¹' A ⊆ ⋃ z : d → ℤ, toTorus ⁻¹' A ∩ cell z := fun x hx =>
     mem_iUnion.2 ⟨cellIndex x, hx, rfl⟩
@@ -335,7 +335,7 @@ theorem memLp_comp_toTorus {E : Type*} [NormedAddCommGroup E] {p : ℝ≥0∞}
   obtain ⟨C, hC, hle⟩ := exists_map_toTorus_restrict_le hs
   have hac : Measure.map toTorus (volume.restrict s) ≪ volume :=
     (Measure.absolutelyContinuous_of_le_smul hle)
-  exact (memLp_map_measure_iff (hF.1.mono_ac hac)
+  exact (memLp_map_measure_iff (hF.aestronglyMeasurable.mono_ac hac)
     measurable_toTorus.aemeasurable).1 (hF.of_measure_le_smul hC hle)
 
 /-- The lift of an integrable function on the torus is locally integrable. -/

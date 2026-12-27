@@ -152,7 +152,10 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
       _ < 7 * r := by linarith
   have hFc : ContinuousOn F (closedBall z R) := by
     rw [hF]
-    exact ((hcont.mono (hK1.trans ball_subset_closedBall)).sub (by fun_prop)).sub (by fun_prop)
+    exact ((hcont.mono (hK1.trans ball_subset_closedBall)).sub
+      (L.continuous.add continuous_const).continuousOn).sub
+      (((continuous_const.mul (contDiff_gauss z μ (n := 0)).continuous).add
+        continuous_const).continuousOn)
   obtain ⟨p, hpK, hpmin⟩ := (isCompact_closedBall z R).exists_isMinOn
     ⟨z, mem_closedBall_self (by positivity)⟩ hFc
   have hp1 : p ∈ ball (0 : E) 1 := hK1 hpK
@@ -161,22 +164,32 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
   -- `F < 0` at `x₀`, hence at `p`
   have hFx₀ : F x₀ < 0 := by
     have : e₀ < Real.exp (-μ * ‖x₀ - z‖ ^ 2) := by
-      have : (3 * r) ^ 2 < R ^ 2 := by rw [hR]; nlinarith
-      rw [he₀, hzx, Real.exp_lt_exp]; nlinarith
-    rw [hF]; dsimp only; rw [hx₀]; nlinarith
+      have : (3 * r) ^ 2 < R ^ 2 := by
+        have hr2 : 0 < r ^ 2 := by positivity
+        have e1 : (3 * r) ^ 2 = 9 * r ^ 2 := by ring
+        have e2 : R ^ 2 = 49 / 4 * r ^ 2 := by rw [hR]; ring
+        rw [e1, e2]; linarith
+      rw [he₀, hzx, Real.exp_lt_exp]
+      have := mul_lt_mul_of_pos_left this hμ0
+      linarith
+    have hmul := mul_lt_mul_of_pos_left this hh
+    rw [hF]; dsimp only; rw [hx₀]; linarith
   have hFp : F p < 0 := (hpmin hx₀K).trans_lt hFx₀
   have hFp' := hFp
   rw [hF] at hFp'
   dsimp only at hFp'
   have hG1 : Real.exp (-μ * ‖p - z‖ ^ 2) ≤ 1 :=
-    Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg ‖p - z‖])
+    Real.exp_le_one_iff.2 (by
+      have := mul_nonneg hμ0.le (sq_nonneg ‖p - z‖)
+      linarith)
   -- `p` is not in the half-space
   have htp : ⟪ν, p - x₀⟫ < 2 * r := by
     by_contra hcon
     push Not at hcon
     have := hH p hp1 hcon
-    have : 0 < e₀ := Real.exp_pos _
-    nlinarith
+    have : 0 < h * e₀ := mul_pos hh (Real.exp_pos _)
+    have := mul_le_mul_of_nonneg_left hG1 hh.le
+    linarith
   have hdec : ⟪ν, p - x₀⟫ = ⟪ν, p - z⟫ + 3 * r := by
     rw [hsplit, inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hν]; ring
   have hCS : -‖p - z‖ ≤ ⟪ν, p - z⟫ := by
@@ -191,9 +204,11 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
     have hle : Real.exp (-μ * ‖p - z‖ ^ 2) ≤ e₀ := by
       rw [he₀, Real.exp_le_exp]
       have : R ^ 2 ≤ ‖p - z‖ ^ 2 := pow_le_pow_left₀ (by positivity) hcon 2
-      nlinarith
+      have := mul_le_mul_of_nonneg_left this hμ0.le
+      linarith
     have := hℓ p hp1
-    nlinarith
+    have := mul_le_mul_of_nonneg_left hle hh.le
+    linarith
   have hp4 : p ∈ ball x₀ (4 * r) := by
     rw [mem_ball, dist_eq_norm]
     have hsq : ‖p - x₀‖ ^ 2 = ‖p - z‖ ^ 2 + 6 * r * ⟪ν, p - z⟫ + 9 * r ^ 2 := by
@@ -202,7 +217,12 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
       ring
     have : ‖p - x₀‖ ^ 2 < (4 * r) ^ 2 := by
       have : ‖p - z‖ ^ 2 < R ^ 2 := pow_lt_pow_left₀ hpR (norm_nonneg _) two_ne_zero
-      nlinarith
+      have e2 : R ^ 2 = 49 / 4 * r ^ 2 := by rw [hR]; ring
+      have hr2 : 0 < r ^ 2 := by positivity
+      have hin := mul_lt_mul_of_pos_left (show ⟪ν, p - z⟫ < -r by linarith) hr
+      have e3 : (4 * r) ^ 2 = 16 * r ^ 2 := by ring
+      rw [hsq, e3]
+      linarith
     exact lt_of_pow_lt_pow_left₀ 2 (by positivity) this
   refine ⟨p, hp4, ?_⟩
   -- touch `u` from below at `p` by the shifted barrier
@@ -230,7 +250,8 @@ theorem exists_le_of_isPucciSuper_halfspace (hd : 0 < d) (hl : 0 < lam) (hlL : l
   have hGp : e₀ ≤ Real.exp (-μ * ‖p - z‖ ^ 2) := by
     rw [he₀, Real.exp_le_exp]
     have : ‖p - z‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hpR.le 2
-    nlinarith
+    have := mul_le_mul_of_nonneg_left this hμ0.le
+    linarith
   have hbr : 2 * μ * d * Lam ≤ 4 * μ ^ 2 * lam * ‖p - z‖ ^ 2 - 2 * μ * d * Lam := by
     have : r ^ 2 ≤ ‖p - z‖ ^ 2 := pow_le_pow_left₀ hr.le hpr 2
     have h1 := mul_le_mul_of_nonneg_left this (by positivity : (0 : ℝ) ≤ 4 * μ ^ 2 * lam)

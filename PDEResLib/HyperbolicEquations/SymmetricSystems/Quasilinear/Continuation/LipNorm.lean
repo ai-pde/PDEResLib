@@ -53,7 +53,8 @@ theorem exists_lipNorm_le (hs : (n : ℝ) / 2 + 1 < s) :
   refine ⟨(sobolevEmbeddingConst (Sp n) (s - 1)).toReal * (2 * Real.pi), ?_, fun v => ?_⟩
   · have := (sobolevEmbeddingConst (Sp n) (s - 1)).toReal_nonneg
     positivity
-  rw [lipNorm, eLpNorm_exponent_top]
+  rw [lipNorm, eLpNorm_exponent_top
+    ((contDiff_pointwise hs v).continuous_fderiv one_ne_zero).aestronglyMeasurable]
   exact eLpNormEssSup_le_of_ae_bound (ae_of_all _ fun x => norm_fderiv_pointwise_le hs v x)
 
 theorem lipNorm_incl {s₀ : ℝ} (hs₀ : (n : ℝ) / 2 + 1 < s₀) (hs : (n : ℝ) / 2 + 1 < s)
@@ -76,9 +77,8 @@ private theorem lipNorm_le_add (hs : (n : ℝ) / 2 + 1 < s) (v v' : 𝐇[n, m] s
     simp only [pointwise, Pi.add_apply, map_sub, ZeroAtInftyContinuousMap.coe_sub, Pi.sub_apply,
       Complex.sub_re]
     ring
-  have hD : (fun x => fderiv ℝ (pointwise n m h0 v) x) =
-      (fun x => fderiv ℝ (pointwise n m h0 v') x) +
-        fun x => fderiv ℝ (pointwise n m h0 (v - v')) x := by
+  have hD : fderiv ℝ (pointwise n m h0 v) =
+      fderiv ℝ (pointwise n m h0 v') + fderiv ℝ (pointwise n m h0 (v - v')) := by
     funext x
     rw [hsub, Pi.add_apply]
     exact fderiv_add ((contDiff_pointwise hs v').differentiable one_ne_zero x)
@@ -86,7 +86,9 @@ private theorem lipNorm_le_add (hs : (n : ℝ) / 2 + 1 < s) (v v' : 𝐇[n, m] s
   have hb := eLpNormEssSup_le_of_ae_bound (μ := volume)
     (ae_of_all _ fun x => norm_fderiv_pointwise_le hs (v - v') x)
   unfold lipNorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, hD]
+  rw [eLpNorm_exponent_top ((contDiff_pointwise hs v).continuous_fderiv one_ne_zero).aestronglyMeasurable,
+    eLpNorm_exponent_top ((contDiff_pointwise hs v').continuous_fderiv one_ne_zero).aestronglyMeasurable,
+    hD]
   exact (eLpNormEssSup_add_le_of_normed _ _).trans (add_le_add le_rfl hb)
 
 /-- `v ↦ ‖∇U‖_∞` is Lipschitz on `Hˢ`. -/

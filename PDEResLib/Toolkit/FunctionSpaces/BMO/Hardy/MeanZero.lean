@@ -38,10 +38,15 @@ theorem volume_real_cube_pos (c : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 
 `φ` is `B (2r)ⁿ` times an atom. -/
 structure BddMeanZero (φ : EuclideanSpace ℝ (Fin n) → ℝ) (c : EuclideanSpace ℝ (Fin n))
     (r B : ℝ) : Prop where
+  /-- `r` is positive. -/
   pos : 0 < r
+  /-- `φ` is almost everywhere strongly measurable with respect to `volume`. -/
   aestronglyMeasurable : AEStronglyMeasurable φ volume
+  /-- The support of `φ` is contained in `cube c r`. -/
   support_subset : Function.support φ ⊆ cube c r
+  /-- For almost every `x`, the absolute value of `φ x` is bounded above by `B`. -/
   ae_abs_le : ∀ᵐ x, |φ x| ≤ B
+  /-- The profile has mean zero. -/
   integral_eq_zero : ∫ x, φ x = 0
 
 namespace BddMeanZero
@@ -97,7 +102,7 @@ theorem meanOsc_eq_ofReal {f : EuclideanSpace ℝ (Fin n) → ℝ} {c : Euclidea
       ((∫ x in cube c r, |f x - ⨍ y in cube c r, f y|) / volume.real (cube c r)) := by
   have hI : Integrable (fun x => f x - ⨍ y in cube c r, f y) (volume.restrict (cube c r)) :=
     hf.sub (integrableOn_const (volume_cube_lt_top c hr.le).ne)
-  rw [meanOsc, setLAverage_eq, ← ofReal_integral_norm_eq_lintegral_enorm hI,
+  rw [meanOsc, setLAverage_eq, ← ofReal_integral_norm_eq_lintegral_eNorm hI,
     ENNReal.ofReal_div_of_pos (volume_real_cube_pos c hr), measureReal_def,
     ENNReal.ofReal_toReal (volume_cube_lt_top c hr.le).ne]
   simp only [Real.norm_eq_abs]
@@ -105,6 +110,7 @@ theorem meanOsc_eq_ofReal {f : EuclideanSpace ℝ (Fin n) → ℝ} {c : Euclidea
 /-- The sign `±1` of a real number (`+1` at `0`). -/
 private def sgn (t : ℝ) : ℝ := if 0 ≤ t then 1 else -1
 
+/-- `sgn` is measurable. -/
 private theorem measurable_sgn : Measurable sgn :=
   Measurable.ite measurableSet_Ici measurable_const measurable_const
 

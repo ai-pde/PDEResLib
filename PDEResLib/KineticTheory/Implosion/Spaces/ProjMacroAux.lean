@@ -1099,8 +1099,12 @@ namespace FMAux
 open PhaseCalc
 
 theorem cont_Dab_slice (B' : Background) (Wt : SpatialWeight) (s : ℝ) (a b : MI) {g : PhaseFn}
-    (hg : Sm g) (X : Vel 3) : Continuous (B'.Dab Wt s a b g X) :=
-  (SpAux.continuous_Dab B' Wt s a b hg).comp (continuous_const.prodMk continuous_id)
+    (hg : Sm g) (X : Vel 3) : Continuous (B'.Dab Wt s a b g X) := by
+  have hslice : Continuous (fun V : Vel 3 => (X, V)) :=
+    (continuous_const (y := X)).prodMk (continuous_id (X := Vel 3))
+  change Continuous ((fun q : Vel 3 × Vel 3 => B'.Dab Wt s a b g q.1 q.2) ∘
+    (fun V : Vel 3 => (X, V)))
+  exact (SpAux.continuous_Dab B' Wt s a b (f := g) hg).comp hslice
 
 theorem basis_bound_X (B' : Background) (Wt : SpatialWeight) (i : Fin 5) {s : ℝ} (hs : 0 ≤ s)
     (X₀ : Vel 3) (a : MI) : ∃ C, ∀ Y ∈ Metric.ball X₀ 1, ∀ W,

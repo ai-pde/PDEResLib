@@ -199,7 +199,10 @@ theorem tendsto_iff_eLpNorm {w : ContinuousWeight Ω} {ι : Type*} {l : Filter �
         weakIteratedFDeriv μ Ω j (u i) x - weakIteratedFDeriv μ Ω j u₀ x) p (w.measure μ))
         l (𝓝 0) := by
     intro j hj
-    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm', ← tendsto_eLpNorm_toFrobenius_iff]
+    rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
+    refine Iff.trans ?_ (tendsto_eLpNorm_toFrobenius_iff_of_aestronglyMeasurable
+      (fun i => ((u i).memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
+        (u₀.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable))
     refine tendsto_congr fun i => eLpNorm_congr_ae ?_
     filter_upwards [coeFn_derivLp j hj (u i), coeFn_derivLp j hj u₀] with x h1 h2
     rw [Pi.sub_apply, h1, h2, FrobeniusMultilinear.toFrobenius_sub]

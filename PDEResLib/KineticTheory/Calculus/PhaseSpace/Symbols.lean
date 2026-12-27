@@ -87,7 +87,7 @@ theorem BD.comp_clm_le {f : E → F} (hf : BD n C f) (L : G →L[ℝ] E) {c : �
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   have hp : ∏ _k : Fin i, ‖L‖ ≤ c ^ i := by
     calc ∏ _k : Fin i, ‖L‖ ≤ ∏ _k : Fin i, c :=
-          Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun _ _ => hL
+          Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hL
       _ = c ^ i := by simp
   calc ‖iteratedFDeriv ℝ i f 0‖ * ∏ _k : Fin i, ‖L‖ ≤ C * c ^ i :=
         mul_le_mul (hf.2 i hi) hp (Finset.prod_nonneg fun _ _ => norm_nonneg _) hf.nonneg
@@ -107,7 +107,7 @@ theorem BD.comp_clm_small {f : E → F} (hf : BD n C f) (h0 : f 0 = 0) (L : G �
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   have hp : ∏ _k : Fin i, ‖L‖ ≤ ε := by
     calc ∏ _k : Fin i, ‖L‖ ≤ ∏ _k : Fin i, ε :=
-          Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun _ _ => hL
+          Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hL
       _ = ε ^ i := by simp
       _ ≤ ε ^ 1 := pow_le_pow_of_le_one hε hε1 hi0
       _ = ε := pow_one ε
@@ -366,7 +366,7 @@ theorem norm_coordX_le (i : Fin dx) :
 theorem isSymbol_coordV (i : Fin dv) (hb : ∀ j, P j → ∀ X V, 0 ≤ b j X V) {C : ℝ} (hC : 0 ≤ C)
     (hV : ∀ j, P j → ∀ X V, |V i| ≤ C * m j X V) (hbm : ∀ j, P j → ∀ X V, b j X V ≤ C * m j X V) :
     IsSymbol P a b m (fun _ _ V => V i) := by
-  refine ⟨fun _ _ => (contDiff_apply ℝ ℝ i).comp ((PiLp.contDiff_ofLp).comp contDiff_snd),
+  refine ⟨fun _ _ => (contDiff_apply ℝ (fun _ => ℝ) i).comp ((PiLp.contDiff_ofLp).comp contDiff_snd),
     fun n => ⟨2 * C, by positivity, fun j hj X V => ?_⟩⟩
   have h1 := (BDn.BD.clm (n := n) _ (norm_coordV_le (dx := dx) i)).const_smul (b j X V)
   have h2 := (BDn.BD.const (n := n) (E := Vel dx × Vel dv) (V i)).add h1
@@ -381,7 +381,7 @@ theorem isSymbol_coordV (i : Fin dv) (hb : ∀ j, P j → ∀ X V, 0 ≤ b j X V
 theorem isSymbol_coordX (i : Fin dx) (ha : ∀ j, P j → ∀ X V, 0 ≤ a j X V) {C : ℝ} (hC : 0 ≤ C)
     (hX : ∀ j, P j → ∀ X V, |X i| ≤ C * m j X V) (ham : ∀ j, P j → ∀ X V, a j X V ≤ C * m j X V) :
     IsSymbol P a b m (fun _ X _ => X i) := by
-  refine ⟨fun _ _ => (contDiff_apply ℝ ℝ i).comp ((PiLp.contDiff_ofLp).comp contDiff_fst),
+  refine ⟨fun _ _ => (contDiff_apply ℝ (fun _ => ℝ) i).comp ((PiLp.contDiff_ofLp).comp contDiff_fst),
     fun n => ⟨2 * C, by positivity, fun j hj X V => ?_⟩⟩
   have h1 := (BDn.BD.clm (n := n) _ (norm_coordX_le (dv := dv) i)).const_smul (a j X V)
   have h2 := (BDn.BD.const (n := n) (E := Vel dx × Vel dv) (X i)).add h1

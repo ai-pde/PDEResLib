@@ -39,7 +39,7 @@ theorem edist_div_rpow_le_two_mul_supENorm_add_holderSeminorm {α β : ℝ} (hβ
     calc edist (u x) (u y) / edist x y ^ β
         ≤ edist (u x) (u y) / 1 := ENNReal.div_le_div_left h1 _
       _ = edist (u x) (u y) := div_one _
-      _ ≤ ‖u x‖ₑ + ‖u y‖ₑ := by rw [edist_eq_enorm_sub]; exact enorm_sub_le
+      _ ≤ ‖u x‖ₑ + ‖u y‖ₑ := by rw [eDist_eq_eNorm_sub]; exact eNorm_sub_le
       _ ≤ supENorm u A + supENorm u A := add_le_add (le_supENorm hx) (le_supENorm hy)
       _ = 2 * supENorm u A := (two_mul _).symm
       _ ≤ 2 * supENorm u A + holderSeminorm α u A := le_self_add

@@ -908,8 +908,8 @@ import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.MaximumPrinciples.WeakMaximum
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.DivergenceForm.DeGiorgiIterationLemma
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.DivergenceForm.InteriorH2Estimate
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Elliptic.Regularity.DivergenceForm.Library.DeGiorgi
-import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Kato.Basic
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Library.ConservationLaws
+import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Kato.Basic
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Wave.AnisotropicWaveReduction
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Hyperbolic.Wave.Contrib.B278.Ref.WaveUniquenessRef
 import PDEResLib.Toolkit.PDE.ClassicalPDE.Parabolic.DirichletDriftUniqueness

@@ -176,7 +176,7 @@ theorem memLp_pd (u : WkpSpace volume Ω p 1 ℝ) (i : Fin d) :
 theorem aestronglyMeasurable_pd (u : WkpSpace volume Ω p 1 ℝ) (i : Fin d) :
     AEStronglyMeasurable (weakPartialDerivSingle volume Ω i u)
       (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
-  (memLp_pd u i).1
+  (memLp_pd u i).aestronglyMeasurable
 
 theorem aestronglyMeasurable_gradNorm (u : WkpSpace volume Ω p 1 ℝ) :
     AEStronglyMeasurable (gradNorm u) (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
@@ -202,7 +202,7 @@ theorem eLpNorm_pd_le (u : WkpSpace volume Ω p 1 ℝ) (i : Fin d) :
     eLpNorm (weakPartialDerivSingle volume Ω i u) p
         (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
       ≤ eLpNorm (gradNorm u) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
-  refine eLpNorm_mono fun x => ?_
+  refine eLpNorm_mono (aestronglyMeasurable_pd u i) fun x => ?_
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (gradNorm_nonneg u x)]
   exact abs_pd_le_gradNorm u i x
 
@@ -230,7 +230,7 @@ theorem eLpNorm_ne_zero_of_ne_zero [Fact (1 ≤ p)] (hp0 : p ≠ 0) {u : WkpZero
   intro h
   have h0 : (u.1.toLp : EuclideanSpace ℝ (Fin d) → ℝ)
       =ᵐ[volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))] 0 :=
-    (eLpNorm_eq_zero_iff (Lp.aestronglyMeasurable _) hp0).mp h
+    (eLpNorm_eq_zero_iff hp0).mp h
   have h1 : u.1.toLp = 0 := Lp.eq_zero_iff_ae_eq_zero.2 h0
   exact hu (Subtype.ext (WkpSpace.toLp_injective h1))
 
@@ -247,16 +247,20 @@ theorem eLpNorm_weakIteratedFDeriv_one_le_sum [Fact (1 ≤ p)] (u : WkpSpace vol
   have h1 : eLpNorm (weakIteratedFDeriv volume Ω 1 u) p
         (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))
       ≤ eLpNorm (∑ i, g i) p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) := by
-    refine eLpNorm_mono_ae ?_
+    refine eLpNorm_mono_ae (u.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable ?_
     filter_upwards [ae_all_iff.2 fun i => u.memWkp.weakPartialDeriv_single_ae_eq le_rfl i]
       with x hx
     refine (norm_le_sum_norm_apply_single_fin_one _).trans (le_of_eq ?_)
     rw [Finset.sum_apply, Real.norm_eq_abs,
       abs_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)]
     exact Finset.sum_congr rfl fun i _ => by rw [← hx i, Real.norm_eq_abs]
-  refine h1.trans ((eLpNorm_sum_le (fun i _ => (memLp_pd u i).abs.1)
-    Fact.out).trans (le_of_eq (Finset.sum_congr rfl fun i _ => ?_)))
-  exact eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x => by simp)
+  have hsum := eLpNorm_sum_le (f := g) (s := Finset.univ) (μ := volume.restrict Ω)
+    (Fact.out : 1 ≤ p)
+  refine h1.trans (hsum.trans_eq (Finset.sum_congr rfl fun i _ => ?_))
+  have he : g i = fun x => ‖weakPartialDerivSingle volume Ω i u x‖ := by
+    funext x
+    rw [Real.norm_eq_abs]
+  rw [he, eLpNorm_norm _ (aestronglyMeasurable_pd u i)]
 
 /-- **Lower bound for Dirichlet eigenvalues of the `p`-Laplacian** (`1 < p < ∞`, any dimension
 `d ≥ 1`): there is `C = C_{p,d} > 0` such that for every bounded open `Ω ⊂ ℝᵈ`, every weak

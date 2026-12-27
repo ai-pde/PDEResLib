@@ -246,7 +246,7 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_singular_low_kineti
       ring
   let A (z : Vel 3) := ENNReal.ofReal (‖z‖ ^ (2 * s)) * ‖φ ‖z‖‖ₑ
   have hAeq : eLpNorm A 2 volume = eLpNorm U 2 volume := by
-    rw [← eLpNorm_enorm U]
+    rw [← eLpNorm_eNorm U hUi.aestronglyMeasurable]
     apply eLpNorm_congr_ae
     filter_upwards [Measure.ae_ne volume (0 : Vel 3)] with z hz
     dsimp only [A, U, β]
@@ -255,7 +255,9 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_singular_low_kineti
       Real.enorm_eq_ofReal (by positivity : 0 ≤ ‖z‖ ^ γ * ‖z‖ ^ (2 * s)),
       ENNReal.ofReal_mul (by positivity)]
     ac_rfl
-  have hA : eLpNorm A 2 volume ≠ ⊤ := hAeq ▸ hUi.2.ne
+  have hA : eLpNorm A 2 volume ≠ ⊤ := by
+    rw [hAeq]
+    exact hUi.eLpNorm_ne_top
   refine ⟨B * eLpNorm A 2 volume, ENNReal.mul_ne_top hB hA, φ, hφ, hrad,
     fun g H T hT L hL hTs => ?_⟩
   obtain ⟨hφi, hlim⟩ := physical_block_inputs h hs₀.le hs hγ χ 0 hφ hrad g H T

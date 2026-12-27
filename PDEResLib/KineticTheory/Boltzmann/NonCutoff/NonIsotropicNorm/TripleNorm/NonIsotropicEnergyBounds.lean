@@ -143,7 +143,6 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_gaussian_le
     simpa only [Real.rpow_zero, one_mul, mul_one, add_zero, p] using hbound vs
   exact (mul_le_mul_right hG D).trans_eq (by ac_rfl)
 
-set_option maxHeartbeats 1500000 in
 /-- The post-collisional Gaussian contribution to Lemma 2.6. The power
 at the endpoint is interpreted in the extended nonnegative reals, so
 even a negative power gives a continuous test for the segment estimate. -/
@@ -296,7 +295,6 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_min_mul_postGaussian_le
       simp only [β, mul_comm (2 : ℝ) s]
       ac_rfl)
 
-set_option maxHeartbeats 1500000 in
 /-- The angularly integrated Maxwellian difference, with the velocity
 of the other particle kept fixed. -/
 theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianPowerDifference_le
@@ -392,7 +390,6 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianPowerDifference
       exact hpre vs
     exact (add_le_add hUbound (hpost vs)).trans_eq (by rw [add_mul])
 
-set_option maxHeartbeats 1500000 in
 /-- The angularly integrated Maxwellian difference, with the velocity
 of the other particle kept fixed. -/
 theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianDifference_le
@@ -486,8 +483,15 @@ theorem lintegral_maxwellianDifferenceEnergy_eq_of_measurable {K : CollisionKern
         ENNReal.ofReal (K.B (v - vs) σ *
           (Real.sqrt (stdMaxwellian d (postVel v vs σ)) - Real.sqrt (stdMaxwellian d v)) ^ 2)
           ∂sphereMeasure d) * ENNReal.ofReal (g vs ^ 2) := by
-  exact lintegral_weightedDifference_eq_of_measurable hb hk
-    (Real.continuous_sqrt.comp continuous_maxwellian).measurable hg
+  let q (v : Vel d) := Real.sqrt (stdMaxwellian d v)
+  have hq : Measurable q := (Real.continuous_sqrt.comp continuous_maxwellian).measurable
+  change (∫⁻ x : (Vel d × Vel d) × sphere (0 : Vel d) 1,
+      ENNReal.ofReal (g x.1.2 ^ 2 * (q (postVel x.1.1 x.1.2 x.2) - q x.1.1) ^ 2)
+        ∂K.collisionMeasure) =
+    ∫⁻ vs : Vel d, (∫⁻ v : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1,
+      ENNReal.ofReal (K.B (v - vs) σ * (q (postVel v vs σ) - q v) ^ 2) ∂sphereMeasure d) *
+        ENNReal.ofReal (g vs ^ 2)
+  exact lintegral_weightedDifference_eq_of_measurable (K := K) (q := q) (g := g) hb hk hq hg
 
 /-- Tonelli's identity for the Maxwellian-difference energy with a radial power. -/
 theorem lintegral_maxwellianDifferenceEnergy_eq {K : CollisionKernel d}
@@ -505,7 +509,6 @@ theorem lintegral_maxwellianDifferenceEnergy_eq {K : CollisionKernel d}
   simp_rw [hkin _ (norm_nonneg _)]
   fun_prop
 
-set_option maxHeartbeats 800000 in
 /-- AMUXY JFA (2012), Lemma 2.6. Only the angular upper tail bound is
 needed for the upper estimate of the Maxwellian-difference energy. -/
 theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianPowerDifferenceEnergy_le
@@ -537,7 +540,6 @@ theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianPowerDifference
   rw [ENNReal.ofReal_mul (bracket_rpow_pos _ _).le, ← mul_assoc]
   exact mul_le_mul_left (hb v) _
 
-set_option maxHeartbeats 800000 in
 /-- AMUXY JFA (2012), Lemma 2.6. Only the angular upper tail bound is
 needed for the upper estimate of the Maxwellian-difference energy. -/
 theorem NonCutoff.HasAngularTailBound.exists_lintegral_maxwellianDifferenceEnergy_le

@@ -82,7 +82,6 @@ private theorem measurable_gainPostVelocity (second : Bool) :
   · change Measurable (fun x : Z => postVelStar x.1.1 x.1.2 x.2)
     fun_prop
 
-set_option maxHeartbeats 600000 in
 /-- A bounded collision density supported in a velocity ball with scattering cosines
 bounded away from both endpoints has a bounded joint gain density on the two velocity balls. -/
 theorem map_gainPostVelocity_le_smul_restrict

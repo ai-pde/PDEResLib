@@ -78,7 +78,7 @@ theorem eLpNorm_normed_convolution_indicator_le (φ : ContDiffBump (0 : E)) (hp 
       eLpNorm f p (μ.restrict U) := by
   refine (eLpNorm_normed_convolution_le φ hp
     ((aestronglyMeasurable_indicator_iff hU).2 hf)).trans_eq ?_
-  exact eLpNorm_indicator_eq_eLpNorm_restrict hU
+  exact eLpNorm_indicator_eq_eLpNorm_restrict hU.nullMeasurableSet
 
 /-! ### The mollification error for compactly supported functions -/
 
@@ -120,7 +120,10 @@ theorem eLpNorm_normed_convolution_sub_le_of_hasCompactSupport [CompleteSpace F]
     · exact (support_normed_convolution_subset φ ψ).trans
         (cthickening_subset_of_subset _ (subset_tsupport ψ))
     · exact (subset_tsupport ψ).trans (self_subset_cthickening _)
-  rw [← eLpNorm_restrict_eq_of_support_subset hsupp]
+  have hm : AEStronglyMeasurable (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] ψ - ψ) μ :=
+    (φ.continuous_normed.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ)
+      hψ.continuous.aestronglyMeasurable).sub hψ.continuous.aestronglyMeasurable
+  rw [← eLpNorm_restrict_eq_of_support_subset hm hsupp]
   exact h.trans (by gcongr; exact Measure.restrict_le_self)
 
 /-! ### Bounds through the values on a basis -/
@@ -155,14 +158,12 @@ theorem eLpNorm_le_mul_sum_eLpNorm_apply_basis {X : Type*} [MeasurableSpace X] {
     eLpNorm g p ν ≤
       ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ₑ * ∑ i, eLpNorm (fun x => g x (b i)) p ν := by
   obtain ⟨c, hcdef⟩ : ∃ c, c = ‖(b.equivFunL : E →L[ℝ] (ι → ℝ))‖ := ⟨_, rfl⟩
-  have hgi : ∀ i, AEStronglyMeasurable (fun x => ‖g x (b i)‖) ν := fun i =>
-    (hg.apply_continuousLinearMap (b i)).norm
   have hn : ∀ i, eLpNorm (fun x => ‖g x (b i)‖) p ν = eLpNorm (fun x => g x (b i)) p ν :=
-    fun i => eLpNorm_norm _
+    fun i => eLpNorm_norm _ (hg.apply_continuousLinearMap (b i))
   have hc : (0 : ℝ) ≤ c := hcdef ▸ norm_nonneg _
-  rw [← eLpNorm_norm g]
+  rw [← eLpNorm_norm g hg]
   calc eLpNorm (fun x => ‖g x‖) p ν ≤ eLpNorm (fun x => c * ∑ i, ‖g x (b i)‖) p ν := by
-        refine eLpNorm_mono_real fun x => ?_
+        refine eLpNorm_mono_real hg.norm fun x => ?_
         rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
         rw [hcdef]
         exact norm_le_mul_sum_norm_apply_basis b (g x)
@@ -175,7 +176,7 @@ theorem eLpNorm_le_mul_sum_eLpNorm_apply_basis {X : Type*} [MeasurableSpace X] {
             = eLpNorm (∑ i, fun x => ‖g x (b i)‖) p ν := by
               congr 1; funext x; rw [Finset.sum_apply]
           _ ≤ ∑ i, eLpNorm (fun x => ‖g x (b i)‖) p ν :=
-              eLpNorm_sum_le (fun i _ => hgi i) hp
+              eLpNorm_sum_le hp
     _ = _ := by rw [hcdef, enorm_norm]; simp only [hn]
 
 end PDEResLib

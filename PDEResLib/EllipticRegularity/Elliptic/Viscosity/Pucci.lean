@@ -2,7 +2,9 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Data.Real.Pointwise
+import Mathlib.Algebra.Group.Pointwise.Set.Basic
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Basic.Real.Pointwise
 
 /-!
 # Pucci extremal operators
@@ -27,6 +29,7 @@ is stated for the classes defined by `𝓜⁻` and `𝓜⁺` (Caffarelli–Cabr�
 -/
 
 open Matrix
+open scoped Pointwise
 
 noncomputable section
 

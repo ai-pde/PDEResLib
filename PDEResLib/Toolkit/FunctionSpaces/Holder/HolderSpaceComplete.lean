@@ -61,7 +61,7 @@ theorem holder_space_complete {X : Type*} [MetricSpace X] (A : Set X) {γ : ℝ}
         obtain ⟨N, hN⟩ := hpt (ENNReal.ofReal (ε / 2)) (ENNReal.ofReal_pos.mpr (half_pos hε))
         refine ⟨N, fun m hm n hn => ?_⟩
         have h := hN m hm n hn x hx
-        rw [← edist_eq_enorm_sub, edist_le_ofReal (half_pos hε).le] at h
+        rw [← eDist_eq_eNorm_sub, edist_le_ofReal (half_pos hε).le] at h
         linarith
       obtain ⟨l, hl⟩ := cauchySeq_tendsto_of_complete hc
       exact ⟨l, fun _ => hl⟩
@@ -80,7 +80,7 @@ theorem holder_space_complete {X : Type*} [MetricSpace X] (A : Set X) {γ : ℝ}
     · refine supENorm_le fun x hx => ?_
       show ‖u m x - v x‖ₑ ≤ ε
       have ht : Tendsto (fun n => ‖u m x - u n x‖ₑ) atTop (𝓝 ‖u m x - v x‖ₑ) :=
-        (tendsto_const_nhds.sub (hv x hx)).enorm
+        (tendsto_const_nhds.sub (hv x hx)).eNorm
       refine le_of_tendsto ht ?_
       filter_upwards [eventually_ge_atTop N₁] with n hn
       exact hN₁ m hm₁ n hn x hx

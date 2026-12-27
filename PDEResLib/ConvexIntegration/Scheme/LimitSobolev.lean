@@ -39,12 +39,16 @@ theorem tendsto_integral_mul_of_tendsto {ι : Type*} [Fintype ι] {fq : ℕ → 
     funext x; ring
   rw [e]
   have hdiff : Integrable (fun x => fq q x - f x) (vol ι) := (hfq q).sub hf
+  have hm : AEStronglyMeasurable (fun x => (fq q x - f x) * g x) (vol ι) :=
+    hdiff.aestronglyMeasurable.mul hgm
   have e' : (fun x => C * (fq q x - f x)) = C • fun x => fq q x - f x := by
     funext x; simp
   calc ‖∫ x, (fq q x - f x) * g x ∂(vol ι)‖
-      ≤ (eLpNorm (fun x => (fq q x - f x) * g x) 1 (vol ι)).toReal := norm_integral_le_eLpNorm_one
+      ≤ (eLpNorm (fun x => (fq q x - f x) * g x) 1 (vol ι)).toReal :=
+        norm_integral_le_eLpNorm_one.trans_eq (congrArg ENNReal.toReal
+          (PDEResLib.eLpNormWithoutMeasurability_eq hm))
     _ ≤ (eLpNorm (fun x => C * (fq q x - f x)) 1 (vol ι)).toReal := by
-        refine ENNReal.toReal_mono ?_ (eLpNorm_mono fun x => ?_)
+        refine ENNReal.toReal_mono ?_ (eLpNorm_mono hm fun x => ?_)
         · rw [e', eLpNorm_const_smul, Real.enorm_eq_ofReal hC]
           exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
             (memLp_one_iff_integrable.2 hdiff).eLpNorm_ne_top
@@ -75,7 +79,7 @@ theorem tendsto_eLpNorm_u_coord_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n + 1
       ≤ (eLpNorm (fun x => (sq q).u t x - g x) pt (vol (Fin (n + 1)))).toReal := by
         refine ENNReal.toReal_mono ?_ ?_
         · rw [(sq q).u_smooth.eLpNorm_sub_coe pt g t]; exact edist_ne_top _ _
-        · exact (Torus.eLpNorm_apply_le (fun x => (sq q).u t x - g x) j 1).trans
+        · exact (Torus.eLpNorm_apply_le_of_aestronglyMeasurable hA j 1).trans
             (eLpNorm_le_eLpNorm_of_le Fact.out hA)
     _ = dist ((sq q).u_smooth.toLp pt t) g := by
         rw [(sq q).u_smooth.eLpNorm_sub_coe pt g t, edist_dist, ENNReal.toReal_ofReal dist_nonneg]
@@ -97,7 +101,7 @@ theorem tendsto_eLpNorm_pd_u_coord_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n 
       ≤ (eLpNorm (fun x => pd i ((sq q).u t) x - G x) pt (vol (Fin (n + 1)))).toReal := by
         refine ENNReal.toReal_mono ?_ ?_
         · rw [((sq q).pd_u_smooth i).eLpNorm_sub_coe pt G t]; exact edist_ne_top _ _
-        · exact (Torus.eLpNorm_apply_le (fun x => pd i ((sq q).u t) x - G x) j 1).trans
+        · exact (Torus.eLpNorm_apply_le_of_aestronglyMeasurable hA j 1).trans
             (eLpNorm_le_eLpNorm_of_le Fact.out hA)
     _ = dist (((sq q).pd_u_smooth i).toLp pt t) G := by
         rw [((sq q).pd_u_smooth i).eLpNorm_sub_coe pt G t, edist_dist,
@@ -177,7 +181,7 @@ theorem ae_eq_fst_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n + 1)) pt}
     calc eLpNorm (fun x => v x - g x) r (vol (Fin (n + 1)))
         ≤ eLpNorm (fun x => (sq q).u t x - g x) r (vol (Fin (n + 1)))
           + eLpNorm (fun x => (sq q).u t x - v x) r (vol (Fin (n + 1))) := by
-          rw [e]; exact eLpNorm_sub_le hA hB hr1
+          rw [e]; exact eLpNorm_sub_le hr1
       _ ≤ eLpNorm (fun x => (sq q).u t x - g x) pt (vol (Fin (n + 1)))
           + eLpNorm (fun x => (sq q).u t x - v x) r' (vol (Fin (n + 1))) :=
           add_le_add (eLpNorm_le_eLpNorm_of_le hrpt hA) (eLpNorm_le_eLpNorm_of_le hrr' hB)
@@ -188,7 +192,7 @@ theorem ae_eq_fst_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n + 1)) pt}
   rw [add_zero] at hT
   have hzero : eLpNorm (fun x => v x - g x) r (vol (Fin (n + 1))) = 0 :=
     nonpos_iff_eq_zero.1 (ge_of_tendsto' hT hbound)
-  have h0 := (eLpNorm_eq_zero_iff hmeas hr0).1 hzero
+  have h0 := (eLpNorm_eq_zero_iff hr0).1 hzero
   filter_upwards [h0] with x hx
   exact sub_eq_zero.1 hx
 
@@ -207,7 +211,9 @@ theorem continuousW1p_of_tendsto_w {u : ℝ → (Fin (n + 1) → ℝ) → Fin (n
     refine (tendsto_iff_edist_tendsto_0.1 (hc t₀ ht₀)).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with t ht
     rw [Lp.edist_def]
-    refine eLpNorm_congr_ae ?_
+    rw [← PDEResLib.eLpNormWithoutMeasurability_eq
+      ((Lp.aestronglyMeasurable (L t).1).sub (Lp.aestronglyMeasurable (L t₀).1))]
+    refine PDEResLib.eLpNormWithoutMeasurability_congr_ae ?_
     filter_upwards [hae t ht, hae t₀ ht₀] with x h1 h2
     rw [Pi.sub_apply, h1, h2]
   · intro t₀ ht₀
@@ -215,7 +221,10 @@ theorem continuousW1p_of_tendsto_w {u : ℝ → (Fin (n + 1) → ℝ) → Fin (n
       (continuous_apply i).comp_continuousOn (continuous_snd.comp_continuousOn hLc)
     refine (tendsto_iff_edist_tendsto_0.1 (hc t₀ ht₀)).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with t _
-    rw [Lp.edist_def]; rfl
+    rw [Lp.edist_def]
+    exact (PDEResLib.eLpNormWithoutMeasurability_eq
+      ((Lp.aestronglyMeasurable ((L t).2 i)).sub
+        (Lp.aestronglyMeasurable ((L t₀).2 i)))).symm
   · have hu : ∫ x, u t x j * pd i ψ x ∂(vol (Fin (n + 1)))
         = ∫ x, (L t).1 x j * pd i ψ x ∂(vol (Fin (n + 1))) := by
       refine integral_congr_ae ?_

@@ -67,8 +67,8 @@ theorem integral_momentInteraction_deriv {a b s t : ℝ} (ha : a ≤ s) (h : s �
   have hQm : AEStronglyMeasurable Q ν :=
     (hQc.mono hSub).aestronglyMeasurable measurableSet_Ioc
   have hF (n : ℕ) : AEStronglyMeasurable (F n) ν :=
-    (hpν.1.inner ((momentSlope v (r n)).continuous.comp_aestronglyMeasurable hQm)).sub
-      (((momentSlope v (-r n)).continuous.comp_aestronglyMeasurable hPm).inner hqν.1)
+    (hpν.aestronglyMeasurable.inner ((momentSlope v (r n)).continuous.comp_aestronglyMeasurable hQm)).sub
+      (((momentSlope v (-r n)).continuous.comp_aestronglyMeasurable hPm).inner hqν.aestronglyMeasurable)
   have hInt : Integrable (fun x => ‖p x‖ * ‖DQ x‖ + ‖DP x‖ * ‖q x‖) ν :=
     (hpν.norm.integrable_mul hDQν.norm).add (hDPν.norm.integrable_mul hqν.norm)
   have hBound (n : ℕ) : ∀ᵐ x ∂ν, ‖F n x‖ ≤ ‖p x‖ * ‖DQ x‖ + ‖DP x‖ * ‖q x‖ := by

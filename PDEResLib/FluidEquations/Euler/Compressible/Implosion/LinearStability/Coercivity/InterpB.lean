@@ -768,36 +768,38 @@ theorem level_gradSq {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) {h : R3 �
       |β| * (2 * s * (∫ X, bracket X ^ β * gradSq (j + 2) h X) +
         3 / s * ∫ X, bracket X ^ (β - 2 * δ1) * gradSq (j + 1) h X) := by
   have hc : ∀ r : ℕ, ContDiff ℝ r h := fun r => contDiff_infty.1 hh.1 r
-  have hg : ∀ γ : Fin j → Fin 3, ContDiff ℝ ∞ (fun X => iteratedFDeriv ℝ j h X 𝐞[γ]) :=
-    fun γ => PDEResLib.contDiff_iteratedFDeriv_apply hh.1 j _
-  have hgc : ∀ γ : Fin j → Fin 3, HasCompactSupport (fun X => iteratedFDeriv ℝ j h X 𝐞[γ]) :=
-    fun γ => HyperbolicEquations.hasCompactSupport_iteratedFDeriv_apply hh.2 j _
+  let D (γ : Fin j → Fin 3) (X : R3) : St5 := iteratedFDeriv ℝ j h X 𝐞[γ]
+  have hg (γ : Fin j → Fin 3) : ContDiff ℝ ∞ (D γ) :=
+    PDEResLib.contDiff_iteratedFDeriv_apply hh.1 j _
+  have hgc (γ : Fin j → Fin 3) : HasCompactSupport (D γ) :=
+    HyperbolicEquations.hasCompactSupport_iteratedFDeriv_apply hh.2 j _
   have hw := continuous_bracket_rpow (E := R3) β
   have hw' := continuous_bracket_rpow (E := R3) (β - 2 * δ1)
   have P1 : ∀ X, bracket X ^ β * gradSq (j + 2) h X =
-      ∑ γ : Fin j → Fin 3, bracket X ^ β * sq2 (fun X => iteratedFDeriv ℝ j h X 𝐞[γ]) X :=
+      ∑ γ : Fin j → Fin 3, bracket X ^ β * sq2 (D γ) X :=
       fun X => by
     rw [gradSq_succ_succ, Finset.mul_sum]
     refine Finset.sum_congr rfl fun γ _ => ?_
-    simp only [sq2]
-    congr 1
+    simp only [sq2, D]
+    refine congrArg (fun t => bracket X ^ β * t) ?_
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
     rw [HyperbolicEquations.iteratedFDeriv_cons_apply
       (((hc (j + 1 + 1)).differentiable_iteratedFDeriv (by norm_cast; omega)) X),
       iteratedFDeriv_cons_eq b γ (hc (j + 1))]
   have P2 : ∀ X, bracket X ^ β * gradSq j (lap h) X =
-      ∑ γ : Fin j → Fin 3, bracket X ^ β * ‖lap (fun X => iteratedFDeriv ℝ j h X 𝐞[γ]) X‖ ^ 2 :=
+      ∑ γ : Fin j → Fin 3, bracket X ^ β * ‖lap (D γ) X‖ ^ 2 :=
       fun X => by
     rw [gradSq, Finset.mul_sum]
     refine Finset.sum_congr rfl fun γ _ => ?_
+    simp only [D]
     rw [iteratedFDeriv_lap_apply (hc (j + 1 + 1)), lap_iteratedFDeriv_apply (hc (j + 1 + 1))]
   have P3 : ∀ X, bracket X ^ (β - 2 * δ1) * gradSq (j + 1) h X =
       ∑ γ : Fin j → Fin 3,
-        bracket X ^ (β - 2 * δ1) * sq1 (fun X => iteratedFDeriv ℝ j h X 𝐞[γ]) X := fun X => by
+        bracket X ^ (β - 2 * δ1) * sq1 (D γ) X := fun X => by
     rw [gradSq_succ, Finset.sum_comm, Finset.mul_sum]
     refine Finset.sum_congr rfl fun γ _ => ?_
-    simp only [sq1]
-    congr 1
+    simp only [sq1, D]
+    refine congrArg (fun t => bracket X ^ (β - 2 * δ1) * t) ?_
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [HyperbolicEquations.iteratedFDeriv_cons_apply
       (((hc (j + 1)).differentiable_iteratedFDeriv (by norm_cast; omega)) X)]
@@ -806,8 +808,8 @@ theorem level_gradSq {β δ1 s : ℝ} (hδ1' : δ1 ≤ 1) (hs : 0 < s) {h : R3 �
     integral_finsetSum _ fun γ _ => integrable_mul_norm_sq hw (contDiff_lap (hg γ)).continuous
       (hasCompactSupport_lap (hgc γ)),
     integral_finsetSum _ fun γ _ => integrable_sq1 hw' (hg γ) (hgc γ)]
-  have each := fun γ => level_le (β := β) hδ1' hs (hg γ) (hgc γ)
-  refine (Finset.sum_le_sum fun γ _ => each γ).trans (le_of_eq ?_)
+  have each (γ : Fin j → Fin 3) := level_le (g := D γ) (β := β) hδ1' hs (hg γ) (hgc γ)
+  refine (Finset.sum_le_sum (s := Finset.univ) fun γ _ => each γ).trans (le_of_eq ?_)
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum]
 

@@ -723,18 +723,20 @@ theorem top_ibp_le (hQ : TransportAdmissible Q B.r) (α : MI) (j : Fin 3) (i l :
   have hEn := fun m => En_fin B Wt m hB' hs hW
   have I1 : Integrable fun X => fderiv ℝ f X (EuclideanSpace.single j 1) *
       (cA B' s j i l X * Gm Wt B' s η α g l X) := by
-    have h := integrable_of_sq_bound η (F := fun X =>
-        (Wt.φ X ^ (j :: lX α).length * dXL (j :: lX α) c X) *
-          ((Wt.φ X)⁻¹ ^ 1 * cA B' s j i l X * ∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W))
-      ((mt _).aestronglyMeasurable.mul (((mφ.inv.pow_const 1).mul mA).aestronglyMeasurable.mul
-        hm0)) (measurable_En Wt _ hW.1) (h1 B' hB' s hs W hW.1 η g hg) (hEn _) hS0
+    have hm := (mt (j :: lX α)).aestronglyMeasurable.mul
+      (((mφ.inv.pow_const (1 : ℕ)).mul mA).aestronglyMeasurable.mul hm0)
+    have hbound := h1 B' hB' s hs W hW.1 η g hg
+    have hSm := measurable_En Wt (j :: lX α).length hW.1
+    have hSint := hEn (j :: lX α).length
+    have h := integrable_of_sq_bound η hm hSm hbound hSint hS0
     exact h.congr (Filter.Eventually.of_forall fun X => (e1 X).symm)
   have I3 : Integrable fun X => f X * (cA B' s j i l X * Gm Wt B' s η α g l X) := by
-    have h := integrable_of_sq_bound η (F := fun X =>
-        (Wt.φ X ^ (lX α).length * dXL (lX α) c X) *
-          ((Wt.φ X)⁻¹ ^ 0 * cA B' s j i l X * ∫ W, B'.Dab Wt s α 0 g X W * B'.basis l s X W))
-      ((mt _).aestronglyMeasurable.mul (((mφ.inv.pow_const 0).mul mA).aestronglyMeasurable.mul
-        hm0)) (measurable_En Wt _ hW.1) (h3 B' hB' s hs W hW.1 η g hg) (hEn _) hS0
+    have hm := (mt (lX α)).aestronglyMeasurable.mul
+      (((mφ.inv.pow_const (0 : ℕ)).mul mA).aestronglyMeasurable.mul hm0)
+    have hbound := h3 B' hB' s hs W hW.1 η g hg
+    have hSm := measurable_En Wt (lX α).length hW.1
+    have hSint := hEn (lX α).length
+    have h := integrable_of_sq_bound η hm hSm hbound hSint hS0
     exact h.congr (Filter.Eventually.of_forall fun X => (e3 X).symm)
   have mF2 : AEStronglyMeasurable fun X => (Wt.φ X ^ α.abs * dXL (lX α) c X) *
       (fderiv ℝ (cA B' s j i l) X (EuclideanSpace.single j 1) *

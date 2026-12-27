@@ -203,7 +203,6 @@ theorem linearizedEnergy_toReal_eq_of_map_swap {μ : Measure Z}
   simp_rw [hpair]
   ring
 
-set_option maxHeartbeats 1000000 in
 /-- The incoming diagonal of a collision density factors as an angular average
 integrated against the Maxwellian partner. -/
 theorem lintegral_collision_incoming_sq_withDensity {D : Z → ℝ≥0∞}
@@ -248,7 +247,6 @@ theorem lintegral_collision_incoming_sq_withDensity {D : Z → ℝ≥0∞}
   rw [h, lintegral_mul_const c hW]
   exact (mul_assoc _ _ _).symm
 
-set_option maxHeartbeats 1000000 in
 /-- For a collision measure with pre/post and particle-label symmetry, the energy
 splits into the incoming diagonal, the cross-loss pairing and two gain pairings. -/
 theorem linearizedEnergy_split_of_symmetries {μ : Measure Z}

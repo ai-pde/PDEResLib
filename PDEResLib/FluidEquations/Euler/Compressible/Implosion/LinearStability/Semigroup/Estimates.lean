@@ -18,6 +18,9 @@ namespace LinearStability
 
 variable (P : ImplodingProfile)
 
+local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
+  IsBoundedSMul.continuousSMul
+
 /-! ### Proposition 4.7: estimates -/
 
 section Estimates
@@ -120,6 +123,14 @@ theorem norm_mkQ_apply_le {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
           rw [mul_div_assoc', div_lt_iff₀ (by positivity)]; nlinarith [norm_nonneg A]
         linarith
 
+private theorem continuousOn_perturbation_integrand {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℂ X] [CompleteSpace X] (TL : C0Semigroup ℂ X)
+    {g : ℝ → X} {τ : ℝ} (hg : ContinuousOn g (Icc 0 τ)) :
+    ContinuousOn (fun s => TL (τ - s) (g s)) (Icc 0 τ) :=
+  TL.continuousOn_uncurry.comp (f := fun s => (τ - s, g s))
+    ((continuousOn_const.sub continuousOn_id).prodMk hg)
+    fun _ hs => ⟨sub_nonneg.2 hs.2, mem_univ _⟩
+
 /-- A bounded perturbation preserves a closed real subspace invariant under the semigroup and
 the perturbation (variation of constants and Grönwall in the quotient). -/
 theorem perturbation_preserves {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
@@ -129,21 +140,21 @@ theorem perturbation_preserves {X : Type*} [NormedAddCommGroup X] [NormedSpace �
     (hS : ∀ t : ℝ, 0 ≤ t → ∀ x : X, S t x = TL t x + ∫ s in (0 : ℝ)..t, TL (t - s) (B (S s x)))
     {t : ℝ} (ht : 0 ≤ t) {f : X} (hf : f ∈ E) : S t f ∈ E := by
   obtain ⟨M, om, hM, hom, hb⟩ := TL.exists_isBound
-  set q : X →L[ℝ] X ⧸ E := E.mkQL
-  set φ : ℝ → ℝ := fun s => ‖q (S s f)‖
-  set Cc : ℝ := M * Real.exp (om * t) * ‖B‖
+  let q : X →L[ℝ] X ⧸ E := E.mkQL
+  let φ : ℝ → ℝ := fun s => ‖q (S s f)‖
+  let Cc : ℝ := M * Real.exp (om * t) * ‖B‖
   have hCc : 0 ≤ Cc := by positivity
   have hu : ContinuousOn (fun s => S s f) (Ici 0) := S.continuousOn_apply f
   have hφc : ContinuousOn φ (Ici 0) := (q.continuous.comp_continuousOn hu).norm
   -- the integral inequality
   have hineq : ∀ τ ∈ Icc 0 t, φ τ ≤ Cc * ∫ s in (0 : ℝ)..τ, φ s := by
     intro τ hτ
+    have hright : ContinuousOn (fun s : ℝ => B (S s f)) (Icc 0 τ) :=
+      B.continuous.comp_continuousOn (hu.mono Icc_subset_Ici_self)
     have hg : ContinuousOn (fun s => TL (τ - s) (B (S s f))) (Icc 0 τ) :=
-      TL.continuousOn_uncurry.comp ((continuousOn_const.sub continuousOn_id).prodMk
-        (B.continuous.comp_continuousOn (hu.mono fun s hs => hs.1)))
-        fun s (hs : s ∈ Icc 0 τ) => ⟨show (0 : ℝ) ≤ τ - s by linarith [hs.2], mem_univ _⟩
+      continuousOn_perturbation_integrand TL hright
     have hgi : IntervalIntegrable (fun s => TL (τ - s) (B (S s f))) volume 0 τ :=
-      (hg.mono (by rw [uIcc_of_le hτ.1])).intervalIntegrable
+      hg.intervalIntegrable_of_Icc hτ.1
     have h1 : q (S τ f) = ∫ s in (0 : ℝ)..τ, q (TL (τ - s) (B (S s f))) := by
       rw [hS τ hτ.1, map_add, (q.intervalIntegral_comp_comm hgi)]
       have : q (TL τ f) = 0 := (Submodule.Quotient.mk_eq_zero E).2 (hTL τ hτ.1 f hf)
@@ -168,7 +179,7 @@ theorem perturbation_preserves {X : Type*} [NormedAddCommGroup X] [NormedSpace �
     · exact ((continuousOn_const.mul hφc).mono fun s hs => by
         rw [uIcc_of_le hτ.1] at hs; exact hs.1).intervalIntegrable
   -- Grönwall for `Φ(τ) = ∫₀^τ φ`
-  set Φ : ℝ → ℝ := fun τ => ∫ s in (0 : ℝ)..τ, φ s
+  let Φ : ℝ → ℝ := fun τ => ∫ s in (0 : ℝ)..τ, φ s
   have hφo : ContinuousOn φ (Ioi 0) := hφc.mono Ioi_subset_Ici_self
   have hΦd : ∀ τ ∈ Ioo 0 t, HasDerivAt Φ (φ τ) τ := fun τ hτ =>
     intervalIntegral.integral_hasDerivAt_right

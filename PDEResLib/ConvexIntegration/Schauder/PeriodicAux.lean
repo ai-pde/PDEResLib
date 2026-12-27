@@ -249,7 +249,7 @@ theorem sq_mul_le_integral_sq {n : ℕ} {g : (Fin (n + 1) → ℝ) → ℝ} (hg 
     (setIntegral_cube_add_left hg2 c).symm
   have h2 : ∫ y in Metric.ball p r, g (c + y) ^ 2 ≤ ∫ y in cube (Fin (n + 1)), g (c + y) ^ 2 :=
     setIntegral_mono_set (integrableOn_cube_of_continuous hcont)
-      (Eventually.of_forall fun y => sq_nonneg _) hball.eventuallyLE
+      (Eventually.of_forall fun y => sq_nonneg _) (Filter.Eventually.of_forall hball)
   have h3 : ∫ y in Metric.ball p r, a ^ 2 ≤ ∫ y in Metric.ball p r, g (c + y) ^ 2 := by
     refine setIntegral_mono_on (integrableOn_const measure_ball_lt_top.ne)
       ((integrableOn_cube_of_continuous hcont).mono_set hball) Metric.isOpen_ball.measurableSet

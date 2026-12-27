@@ -426,6 +426,10 @@ section SchwartzContinuity
 
 variable {K : CollisionKernel d} {Φ : ℝ → ℝ}
 
+private theorem schwartz_seminorm_zero {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (d k n : ℕ) : SchwartzMap.seminorm ℝ k n (0 : 𝓢(Vel d, F)) = 0 :=
+  map_zero (SchwartzMap.seminorm ℝ k n : Seminorm ℝ 𝓢(Vel d, F))
+
 /-- Schwartz seminorms controlling the test and its first two derivatives. -/
 private def collisionTestSeminorms (T : 𝓢(Vel d, ℂ)) : ℝ :=
   SchwartzMap.seminorm ℝ 2 0 T + 2 * SchwartzMap.seminorm ℝ 0 0 T +
@@ -720,7 +724,7 @@ theorem tendsto_signedWeakCollision_of_schwartz
       funext u
       change (∫ v, ‖u v‖) = ‖u.toLp 1 (volume : Measure (Vel d))‖
       rw [Lp.norm_def, eLpNorm_congr_ae (u.coeFn_toLp 1 volume),
-        eLpNorm_one_eq_lintegral_enorm, integral_norm_eq_lintegral_enorm
+        eLpNorm_one_eq_lintegral_eNorm u.continuous.aestronglyMeasurable, integral_norm_eq_lintegral_enorm
           u.continuous.measurable.aestronglyMeasurable]
     rw [hb]
     exact (SchwartzMap.continuous_toLp (p := 1)).norm
@@ -733,7 +737,12 @@ theorem tendsto_signedWeakCollision_of_schwartz
       a.integrable b.continuous.measurable (SchwartzMap.norm_le_seminorm ℝ b) c
   have hL0 : L 0 = 0 := by simp [L]
   have hM0 : M 0 = 0 := map_zero _
-  have hS0 : S 0 = 0 := by simp [S, collisionTestSeminorms]
+  have hS0 : S 0 = 0 := by
+    change collisionTestSeminorms (0 : 𝓢(Vel d, ℂ)) = 0
+    rw [collisionTestSeminorms,
+      (SchwartzMap.fderivCLM ℝ (Vel d) ℂ).map_zero,
+      (SchwartzMap.fderivCLM ℝ (Vel d) (Vel d →L[ℝ] ℂ)).map_zero]
+    simp only [schwartz_seminorm_zero, mul_zero, add_zero]
   have hg' := (hL.tendsto _).comp (hg.sub (tendsto_const_nhds (x := g₀)))
   have hH' := (hM.tendsto _).comp (hH.sub (tendsto_const_nhds (x := H₀)))
   have hT' := (hS.tendsto _).comp (hT.sub (tendsto_const_nhds (x := T₀)))

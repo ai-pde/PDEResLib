@@ -80,7 +80,7 @@ variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {H : Type*} [Normed
 private theorem eLpNorm_restrict_eq_of_ae_eq_indicator {h : α → H} {s t : Set α}
     (hs : MeasurableSet s) (hst : s ⊆ t) (hh : h =ᵐ[ν.restrict t] s.indicator h) :
     eLpNorm h p (ν.restrict t) = eLpNorm h p (ν.restrict s) := by
-  rw [eLpNorm_congr_ae hh, eLpNorm_indicator_eq_eLpNorm_restrict hs,
+  rw [eLpNorm_congr_ae hh, eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet,
     Measure.restrict_restrict hs, inter_eq_left.2 hst]
 
 end Indicator
@@ -118,8 +118,8 @@ private theorem isTestApprox_zero : IsTestApprox μ Ω p k (0 : E → F) T 0 := 
       rw [hx, FunLike.coe_zero]
       simp
     rw [eLpNorm_congr_ae h0]
-    refine (eLpNorm_mono_ae_real (g := fun _ => (0 : ℝ)) (ae_of_all _ fun x => by simp)).trans ?_
-    simp
+    exact (eLpNorm_fun_zero (α := E) (ε := E [×j]→L[ℝ] F)
+      (p := p) (μ := μ.restrict Ω)).trans_le bot_le
   · rw [FunLike.coe_zero]
     simp [hε.le]
 
@@ -148,10 +148,7 @@ private theorem IsTestApprox.add (hf : MemWkp μ Ω p k f) (hg : MemWkp μ Ω p 
           simp only [hD, hx, Pi.add_apply]
           abel
       _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) :=
-          (eLpNorm_add_le ((aestronglyMeasurable_iteratedFDeriv_testFunction φ₁ j _).sub
-            (hf.memLp_weakIteratedFDeriv hj).1)
-            ((aestronglyMeasurable_iteratedFDeriv_testFunction φ₂ j _).sub
-              (hg.memLp_weakIteratedFDeriv hj).1) hp).trans (add_le_add (h11 j hj) (h21 j hj))
+          (eLpNorm_add_le hp).trans (add_le_add (h11 j hj) (h21 j hj))
       _ = ENNReal.ofReal ε := hε2
   · calc ‖(φ₁ + φ₂) x - (v + w) x‖ = ‖(φ₁ x - v x) + (φ₂ x - w x)‖ := by
           rw [FunLike.coe_add]
@@ -194,9 +191,7 @@ private theorem IsTestApprox.of_approx (hp : 1 ≤ p) (hf : MemWkp μ Ω p k f)
         funext x
         simp only [Pi.add_apply, sub_add_sub_cancel]
     _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) :=
-        (eLpNorm_add_le ((aestronglyMeasurable_iteratedFDeriv_testFunction φ j _).sub
-          (hg.memLp_weakIteratedFDeriv hj).1) ((hg.memLp_weakIteratedFDeriv hj).1.sub
-            (hf.memLp_weakIteratedFDeriv hj).1) hp).trans (add_le_add (hφ1 j hj) (hgf j hj))
+        (eLpNorm_add_le hp).trans (add_le_add (hφ1 j hj) (hgf j hj))
     _ = ENNReal.ofReal ε := by
         rw [← ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le, add_halves]
 
@@ -259,7 +254,7 @@ omit [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure] in
 /-- A Sobolev function vanishing outside `Ω` lies in `Lᵖ(E)`. -/
 private theorem MemWkp.memLp_of_support_subset (hg : MemWkp μ Ω p k g)
     (hgΩ : ∀ x, g x ≠ 0 → x ∈ (Ω : Set E)) : MemLp g p μ := by
-  have h := (memLp_indicator_iff_restrict Ω.isOpen.measurableSet).2 hg.memLp
+  have h := (memLp_indicator_iff_restrict Ω.isOpen.measurableSet.nullMeasurableSet).2 hg.memLp
   rwa [indicator_eq_self.2 fun x hx => hgΩ x hx] at h
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [μ.IsAddHaarMeasure] in
@@ -301,7 +296,7 @@ private theorem eventually_eLpNorm_transMoll_sub_le (hp : 1 ≤ p) (hp' : p ≠ 
       G = fun j => (Ω : Set E).indicator (weakIteratedFDeriv μ Ω j g) := ⟨_, rfl⟩
   have hG : ∀ j ≤ k, MemLp (G j) p μ := fun j hj => by
     rw [hGdef]
-    exact (memLp_indicator_iff_restrict (ε := E [×j]→L[ℝ] F) hΩm).2
+    exact (memLp_indicator_iff_restrict (ε := E [×j]→L[ℝ] F) hΩm.nullMeasurableSet).2
       (hg.memLp_weakIteratedFDeriv hj)
   have hty : Tendsto (fun t : ℝ => t • y) (𝓝[>] 0) (𝓝 0) := by
     have h : Tendsto (fun t : ℝ => t • y) (𝓝 0) (𝓝 ((0 : ℝ) • y)) :=
@@ -390,10 +385,6 @@ private theorem eventually_eLpNorm_transMoll_sub_le (hp : 1 ≤ p) (hp' : p ≠ 
         rw [← h1 hxt, h0 hxt fun h' => hxth (self_subset_thickening (half_pos hδ) _ h')]
       · simp only [hGdef]
         exact indicator_of_notMem hxa _
-  have hGm : AEStronglyMeasurable (fun x => G j (x + a)) μ :=
-    (hG j hj).1.comp_measurePreserving (measurePreserving_add_right μ a)
-  have hDm : AEStronglyMeasurable (iteratedFDeriv ℝ j φ) μ :=
-    (hφ.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable
   calc eLpNorm (fun x => iteratedFDeriv ℝ j φ x - weakIteratedFDeriv μ Ω j g x) p
         (μ.restrict Ω)
       = eLpNorm (Fj + fun x => G j (x + a) - G j x) p (μ.restrict Ω) := by
@@ -404,8 +395,7 @@ private theorem eventually_eLpNorm_transMoll_sub_le (hp : 1 ≤ p) (hp' : p ≠ 
         simp only [Fj, Pi.add_apply, sub_add_sub_cancel, hGx]
     _ ≤ eLpNorm Fj p (μ.restrict Ω) +
           eLpNorm (fun x => G j (x + a) - G j x) p (μ.restrict Ω) :=
-        eLpNorm_add_le (ε := E [×j]→L[ℝ] F) (hDm.sub hGm).restrict
-          (hGm.sub (hG j hj).1).restrict hp
+        eLpNorm_add_le (f := Fj) (g := fun x => G j (x + a) - G j x) (μ := μ.restrict Ω) hp
     _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) := by
         refine add_le_add ?_ ((eLpNorm_mono_measure _ Measure.restrict_le_self).trans
           (htG j hj'))
@@ -460,7 +450,7 @@ private theorem eventually_norm_transMoll_sub_le (hg : MemWkp μ Ω p k g)
       by_contra hne
       exact hza (hgS _ hne).1
   have hh₃m : AEStronglyMeasurable h₃ μ :=
-    (hgm.1.comp_measurePreserving (measurePreserving_add_right μ a)).congr hh₃
+    (hgm.aestronglyMeasurable.comp_measurePreserving (measurePreserving_add_right μ a)).congr hh₃
   have hmoll : Tendsto (fun n : ℕ => (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,
@@ -617,7 +607,7 @@ private theorem isTestApprox_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤)
     simp only [g]
     by_cases hxS : x ∈ S i
     · exact indicator_of_mem (show x ∈ (Ω : Set E) ∩ S i from ⟨hxΩ, hxS⟩) _
-    · rw [indicator_of_notMem fun h => hxS h.2]
+    · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i => hxS h.2)]
       by_cases hxt : x ∈ tsupport (ψ i)
       · rw [hx fun h => hxS ⟨hxt, h⟩, smul_zero]
       · rw [image_eq_zero_of_notMem_tsupport hxt, zero_smul]
@@ -647,11 +637,11 @@ private theorem isTestApprox_of_ae_eq_zero (hp : 1 ≤ p) (hp' : p ≠ ⊤)
         simp only [g]
         by_cases hxt : x ∈ tsupport (ψ i)
         · exact indicator_of_mem (show x ∈ (Ω : Set E) ∩ S i from ⟨hxΩ, hxt, hxR⟩) _
-        · rw [indicator_of_notMem fun h => hxt h.2.1, image_eq_zero_of_notMem_tsupport hxt,
+        · rw [indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i => hxt h.2.1), image_eq_zero_of_notMem_tsupport hxt,
             zero_smul]
       simp only [hgx, ← Finset.sum_smul, hψ1 x ⟨subset_closure hxΩ, hxR⟩, one_smul]
     · rw [hx hxR]
-      exact Finset.sum_eq_zero fun i _ => indicator_of_notMem (fun h => hxR h.2.2) _
+      exact Finset.sum_eq_zero fun i _ => indicator_of_notMem (fun h : x ∈ (Ω : Set E) ∩ S i => hxR h.2.2) _
   · rw [Finset.sum_apply]
     rcases hT with rfl | ⟨rfl, hcl, -, -⟩
     · exact absurd hx (notMem_empty x)
@@ -721,7 +711,11 @@ theorem MemWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub (hf : MemWkp �
       with x h1 h2 h3
     rw [← h1, h2, h3]
   have hloc' := (ae_restrict_iff' V.isOpen.measurableSet).1 hloc
-  refine eLpNorm_mono_ae_real ?_
+  have hm : AEStronglyMeasurable (fun x =>
+      weakIteratedFDeriv μ Ω j (fun y => χR y • f y) x - weakIteratedFDeriv μ Ω j f x)
+      (μ.restrict Ω) := (hfχ.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
+        (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+  refine eLpNorm_mono_ae_real hm ?_
   filter_upwards [ae_restrict_of_ae hloc', hf.weakIteratedFDeriv_contDiffOn_smul
     (hχR.contDiffOn.of_le (by exact_mod_cast le_top)) hj,
     ae_restrict_mem Ω.isOpen.measurableSet] with x hl hL hxΩ

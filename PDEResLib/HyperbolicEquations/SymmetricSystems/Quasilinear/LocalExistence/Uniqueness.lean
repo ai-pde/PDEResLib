@@ -36,7 +36,8 @@ theorem quasi_uniqueness (hs : (n : ℝ) / 2 + 1 < s) {T : ℝ} {u₀ : 𝐇ᵣ[
   have hμ : volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc (0 : ℝ) T) :=
     Measure.restrict_congr_set Ioc_ae_eq_Icc
   -- the difference estimate with `vᵢ = uᵢ`, `K = max (max R₁ R₂) 0`, `R = max R₂ 0`
-  have hdiff := ae_norm_sq_sub_le_quasi a hs hT hu₁ hu₂ hu₁.1.1 hu₂.1.1
+  have hdiff := ae_norm_sq_sub_le_quasi a hs hT hu₁ hu₂
+    hu₁.1.aestronglyMeasurable hu₂.1.aestronglyMeasurable
     (K := max (max R₁ R₂) 0) (R := max R₂ 0)
     (hR₁.mono fun _ h => h.trans ((le_max_left _ _).trans (le_max_left _ _)))
     (hR₂.mono fun _ h => h.trans ((le_max_right _ _).trans (le_max_left _ _)))

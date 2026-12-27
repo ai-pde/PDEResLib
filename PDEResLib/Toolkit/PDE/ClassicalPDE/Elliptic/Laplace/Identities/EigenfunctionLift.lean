@@ -417,7 +417,7 @@ theorem norm_iteratedFDeriv_le_lift {g : E → ℝ} {φ : ℝ → ℝ} {Ω : Set
   rw [iteratedFDeriv_eq_comp_sliceEmb hΩ hg hφ hφ0 k hx]
   refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
   have hprod : ∏ _i : Fin k, ‖sliceEmb E‖ ≤ 1 :=
-    Finset.prod_le_one (fun _ _ => ContinuousLinearMap.opNorm_nonneg _)
+    Finset.prod_le_one₀ (fun _ _ => ContinuousLinearMap.opNorm_nonneg _)
       (fun _ _ => norm_sliceEmb_le)
   calc ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ * ∏ _i : Fin k, ‖sliceEmb E‖
       ≤ ‖iteratedFDeriv ℝ k (lift g φ) (sliceEmb E x)‖ * 1 :=

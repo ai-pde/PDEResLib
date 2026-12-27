@@ -484,8 +484,7 @@ theorem tendsto_eLpNorm_fourierInv_cutoff_sub [Nontrivial V] {η : ℝ → ℝ} 
     (Eventually.of_forall fun _ => zero_le) ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   rw [hdecomp ε hε]
-  exact eLpNorm_add_le (continuous_fourierInv (hhint ε hε)).aestronglyMeasurable
-    (continuous_fourierInv (hℓint ε hε)).aestronglyMeasurable hp.le
+  exact eLpNorm_add_le hp.le
 
 end FourierCutoffApproxIdentity
 

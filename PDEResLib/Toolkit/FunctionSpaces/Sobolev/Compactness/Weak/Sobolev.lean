@@ -62,9 +62,9 @@ map `Lᵖ(Ω; G) → G`. -/
 private def setIntegralSmulCLM {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {ψ : E → ℝ} (hψ : Continuous ψ) (hψc : HasCompactSupport ψ) :
     Lp G p (μ.restrict Ω) →L[ℝ] G :=
-  have hint : ∀ g : Lp G p (μ.restrict Ω), Integrable (fun x => ψ x • g x) (μ.restrict Ω) :=
-    fun g => memLp_one_iff_integrable.1 ((Lp.memLp g).smul
-      (hψ.memLp_of_hasCompactSupport hψc : MemLp ψ p.conjExponent (μ.restrict Ω)))
+  have hψp : MemLp ψ p.conjExponent (μ.restrict Ω) := hψ.memLp_of_hasCompactSupport hψc
+  have hint (g : Lp G p (μ.restrict Ω)) : Integrable (fun x => ψ x • g x) (μ.restrict Ω) :=
+    memLp_one_iff_integrable.1 (hψp.smul (Lp.memLp g))
   { toFun := fun g => ∫ x in Ω, ψ x • g x ∂μ
     map_add' := fun f g => by
       rw [← integral_add (hint f) (hint g)]

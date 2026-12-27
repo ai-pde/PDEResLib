@@ -46,7 +46,7 @@ theorem norm_iteratedFDeriv_mul_pow_le_resc {E F : Type*} [NormedAddCommGroup E]
     (fun _ : Fin k => L)
   have h3 : ∏ _i : Fin k, ‖L‖ ≤ r⁻¹ ^ k := by
     calc ∏ _i : Fin k, ‖L‖ ≤ ∏ _i : Fin k, r⁻¹ :=
-          Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun _ _ => hL
+          Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hL
       _ = r⁻¹ ^ k := by simp
   calc ‖(iteratedFDeriv ℝ k g 0).compContinuousLinearMap fun _ => L‖ * r ^ k
       ≤ ‖iteratedFDeriv ℝ k g 0‖ * r⁻¹ ^ k * r ^ k := by

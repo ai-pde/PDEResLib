@@ -846,7 +846,6 @@ theorem integral_collisionDifference_sq_eq_fourier_of_mass_one
   rw [hInt]
   ring
 
-set_option maxHeartbeats 400000 in
 /-- AMUXY JFA (2012), (2.21), at angular cutoff. A centered unit-mass
 Maxwellian gives a positive Fourier quadratic form. -/
 theorem integral_maxwellian_collisionDifference_sq_eq_fourier

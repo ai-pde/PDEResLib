@@ -96,7 +96,7 @@ theorem norm_taylorComp_le (q : FormalMultilinearSeries ℝ E' F)
   rw [mul_comm]
   gcongr
   calc ∏ i, ‖p (c.partSize i)‖ ≤ ∏ _i : Fin c.length, max M 1 :=
-        Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun i _ =>
+        Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ =>
           (hp _ (c.partSize_pos i) (c.partSize_le i)).trans (le_max_left _ _)
     _ = max M 1 ^ c.length := by simp
     _ ≤ max M 1 ^ n := pow_le_pow_right₀ (le_max_right _ _) c.length_le
@@ -390,7 +390,7 @@ theorem memLp_compTaylorFamily (hjk : j ≤ k) (hD : ∀ i ≤ j, MemLp (D i) p 
   have hΦm : AEMeasurable Φ (μ.restrict U) := hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
   have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
     V.isOpen.measurableSet hΦm hmaps hdom
-  obtain ⟨hmeas, hle⟩ := compTaylorFamily_aux hjk (fun i hi => (hD i hi).1) hΦ hmaps hdom hM
+  obtain ⟨hmeas, hle⟩ := compTaylorFamily_aux hjk (fun i hi => (hD i hi).aestronglyMeasurable) hΦ hmaps hdom hM
   have hg : MemLp (fun x => max M 1 ^ j * ∑ c : OrderedFinpartition j, ‖D c.length (Φ x)‖) p
       (μ.restrict U) := by
     refine MemLp.const_mul (memLp_finsetSum (Finset.univ : Finset (OrderedFinpartition j))
@@ -416,17 +416,16 @@ theorem eLpNorm_compTaylorFamily_le (hjk : j ≤ k)
   have hΦm : AEMeasurable Φ (μ.restrict U) := hΦ.continuousOn.aemeasurable U.isOpen.measurableSet
   have hdV := map_restrict_le_smul_restrict_of_mapsTo U.isOpen.measurableSet
     V.isOpen.measurableSet hΦm hmaps hdom
-  obtain ⟨-, hle⟩ := compTaylorFamily_aux hjk hD hΦ hmaps hdom hM
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hle p).trans ?_
+  obtain ⟨hmeas, hle⟩ := compTaylorFamily_aux hjk hD hΦ hmaps hdom hM
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hmeas hle p).trans ?_
   gcongr
   have e : (fun x => ∑ c : OrderedFinpartition j, ‖D c.length (Φ x)‖) =
       ∑ c : OrderedFinpartition j, fun x => ‖(D c.length ∘ Φ) x‖ := by
     funext x
     simp
   rw [e, Finset.mul_sum]
-  refine (eLpNorm_sum_le (fun c _ => ((hD c.length c.length_le).comp_of_map_le hΦm hdV).norm)
-    hp).trans (Finset.sum_le_sum fun c _ => ?_)
-  rw [eLpNorm_norm]
+  refine (eLpNorm_sum_le hp).trans (Finset.sum_le_sum fun c _ => ?_)
+  rw [eLpNorm_norm _ ((hD c.length c.length_le).comp_of_map_le hΦm hdV)]
   exact eLpNorm_comp_le_of_map_le (hD c.length c.length_le) hΦm hdV p
 
 variable [μ.IsAddHaarMeasure] [μ'.IsAddHaarMeasure] {u : E' → F}
@@ -473,7 +472,7 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_comp_le (h : MemWkp μ' V p k u)
   rw [eLpNorm_congr_ae (h.weakIteratedFDeriv_comp_ae_eq hΦ hmaps (fun K hK hKU =>
     ⟨C, hC, map_restrict_le_of_subset hKU hΦm hdom⟩) hj)]
   exact eLpNorm_compTaylorFamily_le hj (fun i hi => (h.memLp_weakIteratedFDeriv
-    (hi.trans hj)).1) hΦ hmaps hdom hM hp
+    (hi.trans hj)).aestronglyMeasurable) hΦ hmaps hdom hM hp
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E'] [MeasurableSpace E']
   [BorelSpace E'] [CompleteSpace F] [μ.IsAddHaarMeasure] [μ'.IsAddHaarMeasure] in

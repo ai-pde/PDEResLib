@@ -636,7 +636,7 @@ theorem abs_ddL_eV_le {f : PhaseFn} (hf : Sm f) (t : List (Fin 3)) (X w : Vel 3)
   conv_lhs => rw [← List.ofFn_get t]
   rw [← iteratedFDeriv_slice_eq_ddL X _ hf, ← Real.norm_eq_abs]
   refine ((iteratedFDeriv ℝ _ (f X) w).le_opNorm _).trans ?_
-  refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one (fun _ _ => norm_nonneg _)
+  refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _)
     fun k _ => ?_)
   rw [PiLp.norm_single, norm_one]
 

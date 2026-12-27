@@ -145,7 +145,9 @@ theorem isCollisionInvariant_of_smallDisplacementDirichletForm_eq_zero
   have hzeroD : D x = 0 := by
     by_contra hx
     have hy : ∀ᶠ w in 𝓝 x, 0 < ‖z w‖ ∧ θ w ∈ Ioo 0 θ₀ ∧ t w < 1 ∧ D w ≠ 0 := by
-      filter_upwards [hz.norm.continuousAt (isOpen_Ioi.mem_nhds hr),
+      have hr' : ‖z x‖ ∈ Ioi (0 : ℝ) := hr
+      have hz' : ∀ᶠ w in 𝓝 x, 0 < ‖z w‖ := hz.norm.continuousAt (isOpen_Ioi.mem_nhds hr')
+      filter_upwards [hz',
         hθc (isOpen_Ioo.mem_nhds hθ), ht.continuousAt (isOpen_Iio.mem_nhds hdist),
         hD.continuousAt (isOpen_compl_singleton.mem_nhds hx)] with w hw₁ hw₂ hw₃ hw₄
       exact ⟨hw₁, hw₂, hw₃, hw₄⟩

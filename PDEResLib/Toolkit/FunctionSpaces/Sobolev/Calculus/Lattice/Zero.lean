@@ -55,12 +55,29 @@ section Convergence
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- **Continuity of the positive part in `Lᵖ`**: `|a⁺ - b⁺| ≤ |a - b|`. -/
 theorem tendsto_eLpNorm_posPart_sub {a : ℕ → E → ℝ} {a₀ : E → ℝ}
-    (h : Tendsto (fun n => eLpNorm (fun x => a n x - a₀ x) p (μ.restrict Ω)) atTop (𝓝 0)) :
-    Tendsto (fun n => eLpNorm (fun x => Max.max (a n x) 0 - Max.max (a₀ x) 0) p
+    (h : Tendsto (fun n => eLpNormWithoutMeasurability (fun x => a n x - a₀ x) p (μ.restrict Ω))
+      atTop (𝓝 0)) :
+    Tendsto (fun n => eLpNormWithoutMeasurability (fun x => Max.max (a n x) 0 - Max.max (a₀ x) 0) p
       (μ.restrict Ω)) atTop (𝓝 0) :=
   tendsto_eLpNorm_zero_of_ae_le_mul 1 (fun n => ae_of_all _ fun x => by
-    rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+    simp only [one_mul, Real.norm_eq_abs]
     exact abs_max_sub_max_le_abs _ _ _) h
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
+theorem tendsto_eLpNorm_posPart_sub_of_aestronglyMeasurable {a : ℕ → E → ℝ} {a₀ : E → ℝ}
+    (ha : ∀ n, AEStronglyMeasurable (a n) (μ.restrict Ω))
+    (ha₀ : AEStronglyMeasurable a₀ (μ.restrict Ω))
+    (h : Tendsto (fun n => eLpNorm (fun x => a n x - a₀ x) p (μ.restrict Ω)) atTop (𝓝 0)) :
+    Tendsto (fun n => eLpNorm (fun x => Max.max (a n x) 0 - Max.max (a₀ x) 0) p
+      (μ.restrict Ω)) atTop (𝓝 0) := by
+  have hmax : Continuous (fun x : ℝ => max x 0) := continuous_id.max continuous_const
+  have hm (n : ℕ) : AEStronglyMeasurable (fun x => max (a n x) 0 - max (a₀ x) 0)
+      (μ.restrict Ω) :=
+    (hmax.comp_aestronglyMeasurable (ha n)).sub (hmax.comp_aestronglyMeasurable ha₀)
+  refine tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable 1 hm
+    (fun n => ae_of_all _ fun x => ?_) h
+  simp only [one_mul, Real.norm_eq_abs]
+  exact abs_max_sub_max_le_abs _ _ _
 
 omit [μ.IsAddHaarMeasure] in
 /-- The differentials of `u - aₙ` converge if those of `aₙ` do. -/
@@ -71,7 +88,11 @@ private theorem tendsto_eLpNorm_weakFDeriv_sub_left {u : E → ℝ} {a : ℕ →
     Tendsto (fun n => eLpNorm (fun x => weakFDeriv μ Ω (fun y => u y - a n y) x -
       weakFDeriv μ Ω (fun y => u y - a₀ y) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
   have hDu := hu.hasWeakFDeriv_weakFDeriv le_rfl
-  refine tendsto_eLpNorm_zero_of_ae_le_mul 1 (fun n => ?_) h
+  have hm : ∀ n, AEStronglyMeasurable (fun x => weakFDeriv μ Ω (fun y => u y - a n y) x -
+      weakFDeriv μ Ω (fun y => u y - a₀ y) x) (μ.restrict Ω) :=
+    fun n => ((hu.sub (ha n)).memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
+      ((hu.sub ha₀).memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  refine tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable 1 hm (fun n => ?_) h
   have e1 : weakFDeriv μ Ω (fun y => u y - a n y) =ᵐ[μ.restrict Ω]
       weakFDeriv μ Ω u - weakFDeriv μ Ω (a n) :=
     (hDu.sub ((ha n).hasWeakFDeriv_weakFDeriv le_rfl)).weakFDeriv_ae_eq
@@ -97,16 +118,7 @@ private theorem MemWkpZero.exists_testFunction_tendsto (hv : MemWkpZero μ Ω p 
       Tendsto (fun n => eLpNorm (fun x => φ n x - v x) p (μ.restrict Ω)) atTop (𝓝 0) ∧
       Tendsto (fun n => eLpNorm (fun x => fderiv ℝ (φ n) x - weakFDeriv μ Ω v x) p
         (μ.restrict Ω)) atTop (𝓝 0) := by
-  obtain ⟨-, φ, hφ⟩ := hv
-  refine ⟨φ, (hφ 0 (Nat.zero_le 1)).congr fun n => eLpNorm_congr_norm_ae (ae_of_all _ fun x => ?_),
-    (hφ 1 le_rfl).congr fun n => eLpNorm_congr_norm_ae (ae_of_all _ fun x => ?_)⟩
-  · rw [iteratedFDeriv_zero_eq_comp, weakIteratedFDeriv_zero_apply, Function.comp_apply,
-      ← map_sub, LinearIsometryEquiv.norm_map]
-  · have h : iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 v x =
-        (continuousMultilinearCurryFin1 ℝ E ℝ).symm (fderiv ℝ (φ n) x - weakFDeriv μ Ω v x) := by
-      ext m
-      simp [weakIteratedFDeriv_one_eq]
-    rw [h, LinearIsometryEquiv.norm_map]
+  exact (memWkpZero_one_iff.1 hv).2
 
 /-- **The squeeze property of `W₀^{1,p}`**, `1 ≤ p < ∞`: if `u ∈ W^{1,p}(Ω)`, `v ∈ W₀^{1,p}(Ω)` and
 `0 ≤ u ≤ v` a.e. on `Ω`, then `u ∈ W₀^{1,p}(Ω)`. -/
@@ -128,7 +140,8 @@ theorem MemWkpZero.of_nonneg_of_le (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkp
   set gp : ℕ → E → ℝ := fun n x => Max.max (g n x) 0
   set vp : E → ℝ := fun x => Max.max (v x) 0
   have hgp : ∀ n, MemWkp μ Ω p 1 (gp n) := fun n => (hg n).posPart
-  have hgp0 := tendsto_eLpNorm_posPart_sub hφ0
+  have hgp0 := tendsto_eLpNorm_posPart_sub_of_aestronglyMeasurable
+    (fun n => (hg n).aestronglyMeasurable) hv'.aestronglyMeasurable hφ0
   have hgp1 := tendsto_eLpNorm_weakFDeriv_posPart_sub hp hp' hg hv' hφ0 hg1
   -- `aₙ = u - gₙ⁺ → a₀ = u - v⁺`
   set a : ℕ → E → ℝ := fun n x => u x - gp n x
@@ -136,16 +149,21 @@ theorem MemWkpZero.of_nonneg_of_le (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkp
   have ha : ∀ n, MemWkp μ Ω p 1 (a n) := fun n => hu.sub (hgp n)
   have ha₀ : MemWkp μ Ω p 1 a₀ := hu.sub hv'.posPart
   have ha0 : Tendsto (fun n => eLpNorm (fun x => a n x - a₀ x) p (μ.restrict Ω)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_zero_of_ae_le_mul 1 (fun n => ae_of_all _ fun x => by
-      rw [one_mul, sub_sub_sub_cancel_left, norm_sub_rev]) hgp0
+    tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable 1
+      (fun n => (ha n).aestronglyMeasurable.sub ha₀.aestronglyMeasurable)
+      (fun n => ae_of_all _ fun x => by
+        simp only [a, a₀, gp, vp, one_mul, sub_sub_sub_cancel_left, norm_sub_rev]; exact le_rfl) hgp0
   have ha1 := tendsto_eLpNorm_weakFDeriv_sub_left hu hgp hv'.posPart hgp1
   -- `hₙ = u - aₙ⁺ → u - a₀⁺`
   set h : ℕ → E → ℝ := fun n x => u x - Max.max (a n x) 0
   have hh0 : Tendsto (fun n => eLpNorm (fun x => h n x - (u x - Max.max (a₀ x) 0)) p
       (μ.restrict Ω)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_zero_of_ae_le_mul 1 (fun n => ae_of_all _ fun x => by
-      rw [one_mul, sub_sub_sub_cancel_left, norm_sub_rev])
-      (tendsto_eLpNorm_posPart_sub ha0)
+    tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable 1
+      (fun n => (hu.sub (ha n).posPart).aestronglyMeasurable.sub
+        (hu.sub ha₀.posPart).aestronglyMeasurable)
+      (fun n => ae_of_all _ fun x => by simp only [h, one_mul, sub_sub_sub_cancel_left, norm_sub_rev]; exact le_rfl)
+      (tendsto_eLpNorm_posPart_sub_of_aestronglyMeasurable
+        (fun n => (ha n).aestronglyMeasurable) ha₀.aestronglyMeasurable ha0)
   have hh1 := tendsto_eLpNorm_weakFDeriv_sub_left hu (fun n => (ha n).posPart) ha₀.posPart
     (tendsto_eLpNorm_weakFDeriv_posPart_sub hp hp' ha ha₀ ha0 ha1)
   -- `u - a₀⁺ = u` a.e.
@@ -240,7 +258,8 @@ theorem MemWkp.memWkpZero_posPart_sub_const_of_continuousOn (hp : 1 ≤ p) (hp' 
         (by positivity) (by rwa [Measure.restrict_apply_univ])))
     rw [ENNReal.ofReal_zero, mul_zero] at hlim
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
-      fun n => eLpNorm_le_of_ae_bound (ae_of_all _ fun x => ?_)
+      fun n => eLpNorm_le_of_ae_bound ((hw n).aestronglyMeasurable.sub hw₀.aestronglyMeasurable)
+        (ae_of_all _ fun x => ?_)
     rw [Real.norm_eq_abs]
     refine (abs_max_sub_max_le_abs _ _ _).trans_eq ?_
     rw [show ψ x - (M + ε n) - (ψ x - M) = -ε n by ring, abs_neg, abs_of_pos (hε n)]
@@ -248,8 +267,8 @@ theorem MemWkp.memWkpZero_posPart_sub_const_of_continuousOn (hp : 1 ≤ p) (hp' 
   have hDψ := hψ.memLp_weakFDeriv le_rfl
   have h1 : Tendsto (fun n => eLpNorm (fun x => weakFDeriv μ Ω (w n) x -
       weakFDeriv μ Ω (fun y => Max.max (ψ y - M) 0) x) p (μ.restrict Ω)) atTop (𝓝 0) := by
-    refine tendsto_eLpNorm_zero_of_dominated hp' (fun n => ((hw n).memLp_weakFDeriv le_rfl).1.sub
-      (hw₀.memLp_weakFDeriv le_rfl).1) hDψ.norm (fun n => ?_) ?_
+    refine tendsto_eLpNorm_zero_of_dominated hp' (fun n => ((hw n).memLp_weakFDeriv le_rfl).aestronglyMeasurable.sub
+      (hw₀.memLp_weakFDeriv le_rfl).aestronglyMeasurable) hDψ.norm (fun n => ?_) ?_
     · filter_upwards [hψ.weakFDeriv_posPart_sub_const (M + ε n),
         hψ.weakFDeriv_posPart_sub_const M] with x h1 h2
       rw [h1, h2]

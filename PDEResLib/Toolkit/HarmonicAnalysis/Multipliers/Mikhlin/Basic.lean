@@ -212,8 +212,8 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (hn : 0 < n) {p : ℝ≥0∞} (
   have hlin : 𝓕⁻ (fun w => m w * G w) =
       𝓕⁻ (fun w => ((mr w : ℝ) : ℂ) * G w) + Complex.I • 𝓕⁻ (fun w => ((mi w : ℝ) : ℂ) * G w) := by
     rw [hsplit, SymbolZeroKernel.fourierInv_add hir (hii.smul Complex.I)]
-    congr 1
-    ext x
+    refine congrArg (fun f => 𝓕⁻ (fun w => ((mr w : ℝ) : ℂ) * G w) + f) ?_
+    funext x
     simp only [Real.fourierInv_eq, Pi.smul_apply]
     simp_rw [smul_comm _ Complex.I]
     exact integral_smul _ _
@@ -226,10 +226,7 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (hn : 0 < n) {p : ℝ≥0∞} (
         Complex.I • 𝓕⁻ (fun w => ((mi w : ℝ) : ℂ) * G w)) p volume
       ≤ eLpNorm (𝓕⁻ (fun w => ((mr w : ℝ) : ℂ) * G w)) p volume +
           eLpNorm (Complex.I • 𝓕⁻ (fun w => ((mi w : ℝ) : ℂ) * G w)) p volume :=
-        eLpNorm_add_le (FourierCutoffApproxIdentity.continuous_fourierInv hir).aestronglyMeasurable
-          ((FourierCutoffApproxIdentity.continuous_fourierInv hii).aestronglyMeasurable.const_smul
-            _)
-          (hp1.le)
+        eLpNorm_add_le hp1.le
     _ = eLpNorm (𝓕⁻ (fun w => ((mr w : ℝ) : ℂ) * G w)) p volume +
           eLpNorm (𝓕⁻ (fun w => ((mi w : ℝ) : ℂ) * G w)) p volume := by
         rw [eLpNorm_const_smul, ← ofReal_norm, Complex.norm_I, ENNReal.ofReal_one, one_mul]

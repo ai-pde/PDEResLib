@@ -10,7 +10,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 `‖u(t)‖_{Hˢ} ≤ 2‖u₀‖ + 1`, strongly measurable into `Hˢ` and continuous into `L²`.
 
 The `ℝⁿ` counterpart of `FluidEquations/…/Incompressible/LocalExistence/TorusHs`. Proof (Kato's
-two-norm scheme, `Toolkit/Kato`): the solution map of the linearized problem (`lin_existence`)
+two-norm scheme, `Hyperbolic/Kato/Basic.lean`): the solution map of the linearized problem (`lin_existence`)
 sends `X_{T,R} = Kato.paths T B_R` (`B_R` = image of the closed `Hˢ`-ball of real fields in `L²`,
 closed by `isClosed_inclusion_image_realSubmodule_closedBall`) into itself for small `T`, and is a
 contraction in `C([0,T]; L²)` by the **difference estimate** (`L²` energy identity, the `L²` bound

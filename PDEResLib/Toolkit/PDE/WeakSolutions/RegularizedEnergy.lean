@@ -65,7 +65,7 @@ theorem tendsto_source_pairing_intervalIntegral (A : ℕ → V →L[ℝ] V) {C :
   refine tendsto_integral_of_dominated_convergence
     (fun τ => C * (‖F τ‖ * ‖u τ‖)) (fun n => ?_) ?_ (fun n => ?_) ?_
   · exact (ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂
-      hFs.1 ((A n).comp_memLp' hU).1
+      hFs.aestronglyMeasurable ((A n).comp_memLp' hU).aestronglyMeasurable
   · exact ((hFs.norm.integrable_mul hU.norm)).const_mul C
   · exact ae_of_all _ fun τ => ((F τ).le_opNorm _).trans
       ((mul_le_mul_of_nonneg_left (hA n (u τ)) (norm_nonneg _)).trans_eq (by ring))
@@ -75,7 +75,7 @@ theorem tendsto_source_pairing_intervalIntegral (A : ℕ → V →L[ℝ] V) {C :
 theorem integrable_dual_apply {μ : Measure ℝ} (hu : MemLp u 2 μ) (hF : MemLp F 2 μ) :
     Integrable (fun τ => F τ (u τ)) μ :=
   (hF.norm.integrable_mul hu.norm).mono'
-    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.1 hu.1)
+    ((ContinuousLinearMap.id ℝ (StrongDual ℝ V)).aestronglyMeasurable_comp₂ hF.aestronglyMeasurable hu.aestronglyMeasurable)
     (Eventually.of_forall fun τ => (F τ).le_opNorm (u τ))
 
 /-- Dominated convergence for source pairings along any countably generated filter: if `B_i → B₀`
@@ -92,8 +92,8 @@ private theorem tendsto_integral_norm_apply_sub {ι : Type*} {l : Filter ι}
     (Eventually.of_forall fun i => ae_of_all _ fun τ => ?_)
     ((hF.norm.integrable_mul hu.norm).const_mul _) (ae_of_all _ fun τ => ?_)
   · let I := ContinuousLinearMap.id ℝ (StrongDual ℝ V)
-    exact ((I.aestronglyMeasurable_comp₂ hF.1 ((B i).comp_memLp' hu).1).sub
-      (I.aestronglyMeasurable_comp₂ hF.1 (B₀.comp_memLp' hu).1)).norm
+    exact ((I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable ((B i).comp_memLp' hu).aestronglyMeasurable).sub
+      (I.aestronglyMeasurable_comp₂ hF.aestronglyMeasurable (B₀.comp_memLp' hu).aestronglyMeasurable)).norm
   · rw [norm_norm, ← map_sub]
     refine ((F τ).le_opNorm _).trans ?_
     have h := (norm_sub_le (B i (u τ)) (B₀ (u τ))).trans
@@ -252,17 +252,17 @@ private theorem abs_intervalIntegral_le {g : ℝ → ℝ} (hg : IntegrableOn g (
     (ht : t ∈ Icc 0 T) : |∫ τ in 0..t, g τ| ≤ ∫ τ in Ioo 0 T, |g τ| := by
   rw [intervalIntegral.integral_of_le ht.1]
   refine abs_integral_le_integral_abs.trans ?_
-  have hst : Ioc 0 t ≤ᵐ[volume] Ioo 0 T :=
-    (show Ioc 0 t ≤ Ioc 0 T from Ioc_subset_Ioc_right ht.2).eventuallyLE.trans
-      Ioo_ae_eq_Ioc.symm.le
+  have hst : Ioc 0 t ≤ᵐ[volume] Ioo 0 T := by
+    filter_upwards [Ioo_ae_eq_Ioc (a := (0 : ℝ)) (b := T) (μ := volume)] with τ hτ hmem
+    exact hτ.mpr (Ioc_subset_Ioc_right ht.2 hmem)
   exact setIntegral_mono_set hg.abs (ae_of_all _ fun _ => abs_nonneg _) hst
 
 /-- A function integrable on `(0, T)` is interval integrable on `[0, t]`, `t ∈ [0, T]`. -/
 private theorem intervalIntegrable_of_integrableOn {g : ℝ → ℝ} (hg : IntegrableOn g (Ioo 0 T))
-    {t : ℝ} (ht : t ∈ Icc 0 T) : IntervalIntegrable g volume 0 t :=
-  (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1).2 (hg.mono_set_ae
-    ((show Ioc 0 t ≤ Ioc 0 T from Ioc_subset_Ioc_right ht.2).eventuallyLE.trans
-      Ioo_ae_eq_Ioc.symm.le))
+    {t : ℝ} (ht : t ∈ Icc 0 T) : IntervalIntegrable g volume 0 t := by
+  apply (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1).2 (hg.mono_set_ae ?_)
+  filter_upwards [Ioo_ae_eq_Ioc (a := (0 : ℝ)) (b := T) (μ := volume)] with τ hτ hmem
+  exact hτ.mpr (Ioc_subset_Ioc_right ht.2 hmem)
 
 /-- **Energy identity through regularized tests.** Let `u ∈ L²(0, T; V)` satisfy the weak equation
 `u' = F - 𝒯 u` on tests `ι φ`, `φ ∈ D`, whose span is dense in `V`; the transport of a test is

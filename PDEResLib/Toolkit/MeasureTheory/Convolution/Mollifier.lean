@@ -510,7 +510,7 @@ theorem tendsto_eLpNorm_restrict_normed_convolution_sub {Ω : Opens E} {K : Set 
   obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open Ω.isOpen hKΩ
   set L := cthickening δ K
   have hg : MemLp (L.indicator f) p μ :=
-    (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet).2
+    (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet.nullMeasurableSet).2
       (hf.mono_measure (Measure.restrict_mono hsub le_rfl))
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (tendsto_eLpNorm_normed_convolution_sub hφ hp hp' hg) (Eventually.of_forall fun _ => bot_le)
@@ -541,7 +541,7 @@ private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [Norm
     [NormedSpace ℝ K₁] [CompleteSpace K₁] (L : G₁ →L[ℝ] H₁ →L[ℝ] K₁) {κ : E → G₁} {r : ℝ}
     (hr : 0 < r) (hκs : support κ ⊆ closedBall 0 r) {B : ℝ} (hB : ∀ t, ‖κ t‖ ≤ B) {g : E → H₁}
     (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemLp g p μ) :
-    ∃ C : ℝ, eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal C * eLpNorm g p μ := by
+    ∃ C : ℝ, eLpNormWithoutMeasurability (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal C * eLpNorm g p μ := by
   let ψ : ContDiffBump (0 : E) := ⟨r, 2 * r, hr, by linarith⟩
   have hc : 0 < ∫ x, ψ x ∂μ := ψ.integral_pos
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
@@ -558,9 +558,12 @@ private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [Norm
   set c := ‖L‖ * (B * ∫ x, ψ x ∂μ)
   have hc0 : 0 ≤ c := by positivity
   refine ⟨c, ?_⟩
-  calc eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal c *
+  calc eLpNormWithoutMeasurability (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal c *
         eLpNorm (ψ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x => ‖g x‖) p μ := by
-        refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x => ?_) p
+        rw [← eLpNormWithoutMeasurability_eq (
+          (ψ.continuous_normed (μ := μ)).aestronglyMeasurable.convolution
+            (ContinuousLinearMap.lsmul ℝ ℝ) hg.aestronglyMeasurable.norm)]
+        refine eLpNormWithoutMeasurability_le_mul_of_ae_le_mul (Eventually.of_forall fun x => ?_)
         rw [convolution_def, convolution_def]
         refine (norm_integral_le_of_norm_le ((hex x).integrable.const_mul c)
           (Eventually.of_forall fun t => ?_)).trans ?_
@@ -573,8 +576,8 @@ private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [Norm
           exact mul_le_mul_of_nonneg_left (le_abs_self _) hc0
     _ ≤ ENNReal.ofReal c * eLpNorm g p μ := by
         gcongr
-        refine (eLpNorm_normed_convolution_le ψ hp hg.1.norm).trans ?_
-        rw [eLpNorm_norm]
+        refine (eLpNorm_normed_convolution_le ψ hp hg.aestronglyMeasurable.norm).trans ?_
+        rw [eLpNorm_norm _ hg.aestronglyMeasurable]
 
 /-- The derivatives of the mollification of an `Lᵖ` function, `1 ≤ p < ∞`, are in `Lᵖ(E)`. -/
 theorem memLp_iteratedFDeriv_normed_convolution (φ : ContDiffBump (0 : E)) (hp : 1 ≤ p)
@@ -594,9 +597,10 @@ theorem memLp_iteratedFDeriv_normed_convolution (φ : ContDiffBump (0 : E)) (hp 
   obtain ⟨C, hC⟩ := eLpNorm_convolution_le_of_bounded
     (ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j => E) F) φ.rOut_pos
     ((support_iteratedFDeriv_subset j).trans φ.tsupport_normed_eq.subset) hB hp hp' hf
-  refine ⟨(hsm.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable, ?_⟩
-  rw [heq]
-  exact hC.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.2)
+  have hm := (hsm.continuous_iteratedFDeriv (m := j) (by exact_mod_cast le_top)).aestronglyMeasurable
+    (μ := μ)
+  rw [← heq, eLpNormWithoutMeasurability_eq hm] at hC
+  exact hC.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)
 
 end LpDeriv
 

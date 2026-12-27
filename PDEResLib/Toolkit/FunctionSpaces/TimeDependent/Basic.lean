@@ -147,10 +147,10 @@ theorem setIntegral_norm_le_eLpNorm (hab : a ≤ b) (hp : 1 ≤ p)
   have hr : 0 ≤ 1 - p.toReal⁻¹ := by
     rw [sub_nonneg, ← ENNReal.toReal_inv]
     exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using ENNReal.inv_le_one.2 hp)
-  rw [integral_norm_eq_lintegral_enorm hf.1, mul_comm]
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hf.2.ne
+  rw [integral_norm_eq_lintegral_enorm hf.aestronglyMeasurable, mul_comm]
+  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top
     (ENNReal.rpow_ne_top_of_nonneg hr ENNReal.ofReal_ne_top))
-      (lintegral_enorm_le_eLpNorm hp hf.1)).trans_eq ?_
+      (lintegral_enorm_le_eLpNorm hp hf.aestronglyMeasurable)).trans_eq ?_
   rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (sub_nonneg.2 hab)]
 
 /-- **Hölder's inequality on a subinterval**: for `1 ≤ p`, `f ∈ Lᵖ(a, b; X)` and `s, t ∈ [a, b]`,
@@ -180,16 +180,20 @@ conjugate: `∫ ‖f‖ ‖g‖ ≤ ‖f‖_{Lᵖ} ‖g‖_{L^q}`. -/
 theorem integral_norm_mul_norm_le {Y : Type*} [NormedAddCommGroup Y] {q : ℝ≥0∞}
     [p.HolderConjugate q] {g : ℝ → Y} (hf : MemLp f p μ) (hg : MemLp g q μ) :
     ∫ t, ‖f t‖ * ‖g t‖ ∂μ ≤ (eLpNorm f p μ).toReal * (eLpNorm g q μ).toReal := by
-  have h := eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (p := p) (q := q) (r := 1) hf.1 hg.1
-    (fun x y => ‖x‖ * ‖y‖) 1 (Eventually.of_forall fun t => by simp [nnnorm_mul])
-  rw [ENNReal.coe_one, one_mul, eLpNorm_one_eq_lintegral_enorm] at h
-  have hm : AEStronglyMeasurable (fun t => ‖f t‖ * ‖g t‖) μ := hf.1.norm.mul hg.1.norm
+  have hm : AEStronglyMeasurable (fun t => ‖f t‖ * ‖g t‖) μ :=
+    hf.aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm
+  have h := eLpNorm_le_eLpNorm_mul_eLpNorm_of_eNorm (p := p) (q := q) (r := 1)
+    (fun x y => ‖x‖ * ‖y‖) 1 (fun _ _ => hm) hf.aestronglyMeasurable hg.aestronglyMeasurable
+    (Eventually.of_forall fun t => by
+      rw [← ofReal_norm, Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)),
+        ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, ofReal_norm, one_mul])
+  rw [one_mul, eLpNorm_one_eq_lintegral_enorm hm] at h
   calc ∫ t, ‖f t‖ * ‖g t‖ ∂μ = ∫ t, ‖‖f t‖ * ‖g t‖‖ ∂μ :=
         integral_congr_ae (Eventually.of_forall fun t => (Real.norm_of_nonneg (by positivity)).symm)
     _ = (∫⁻ t, ‖‖f t‖ * ‖g t‖‖ₑ ∂μ).toReal := integral_norm_eq_lintegral_enorm hm
     _ ≤ _ := by
       rw [← ENNReal.toReal_mul]
-      exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.2.ne hg.2.ne) h
+      exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) h
 
 omit [NullSingletonClass μ] in
 /-- **Convergence of a pairing**, `p, q` conjugate: if `g ∈ Lᵖ`, `Fₙ → 0` a.e., `‖Fₙ‖_{L^q} ≤ M`,
@@ -205,11 +209,11 @@ theorem tendsto_integral_norm_mul_norm {Y : Type*} [NormedAddCommGroup Y] {q : �
   · obtain rfl : p = 1 := (ENNReal.HolderConjugate.eq_top_iff_eq_one ⊤ p).1 rfl
     have hb : ∀ n, ∀ᵐ t ∂μ, ‖F n t‖ ≤ M := fun n => by
       filter_upwards [ae_le_eLpNormEssSup (f := F n) (μ := μ)] with t ht
-      rw [← eLpNorm_exponent_top] at ht
-      simpa using (ENNReal.toReal_mono (hF n).2.ne ht).trans (hM n)
+      rw [← eLpNorm_exponent_top (hF n).aestronglyMeasurable] at ht
+      simpa using (ENNReal.toReal_mono (hF n).eLpNorm_ne_top ht).trans (hM n)
     simpa using tendsto_integral_of_dominated_convergence (F := fun n t => ‖F n t‖ * ‖g t‖)
       (f := fun _ => 0)
-      (fun t => M * ‖g t‖) (fun n => (hF n).1.norm.mul hg.1.norm)
+      (fun t => M * ‖g t‖) (fun n => (hF n).aestronglyMeasurable.norm.mul hg.aestronglyMeasurable.norm)
       ((memLp_one_iff_integrable.1 hg).norm.const_mul M)
       (fun n => (hb n).mono fun t ht => by
         rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
@@ -247,7 +251,7 @@ theorem abs_intervalIntegral_le_setIntegral {g G : ℝ → ℝ} (hG : Integrable
           ((ae_restrict_of_ae_restrict_of_subset hsub hgG').mono fun τ h => by
             simpa only [Real.norm_eq_abs] using h)
     _ ≤ ∫ τ in Ioc a b, G τ :=
-        setIntegral_mono_set hG' (hgG'.mono fun τ h => (abs_nonneg _).trans h) hsub.eventuallyLE
+        setIntegral_mono_set hG' (hgG'.mono fun τ h => (abs_nonneg _).trans h) (Filter.Eventually.of_forall hsub)
 
 end Interval
 

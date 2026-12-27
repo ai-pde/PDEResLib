@@ -168,8 +168,8 @@ omit [CompleteSpace F] in
 /-- **The multiplier estimate on the Fourier side**: `‖m G‖_{L²((1 + ‖ξ‖²)^t)} ≤
 C ‖G‖_{L²((1 + ‖ξ‖²)^s)}` for every function `G`. -/
 theorem eLpNorm_smul_le (h : IsMultiplier m s t C) (G : E → F) :
-    eLpNorm (fun ξ => m ξ • G ξ) 2 (hsMeasure E t) ≤
-      ENNReal.ofReal C * eLpNorm G 2 (hsMeasure E s) := by
+    eLpNormWithoutMeasurability (fun ξ => m ξ • G ξ) 2 (hsMeasure E t) ≤
+      ENNReal.ofReal C * eLpNormWithoutMeasurability G 2 (hsMeasure E s) := by
   rw [eLpNorm_two_hsMeasure, eLpNorm_two_hsMeasure]
   calc (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) * ‖m ξ • G ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ)
       ≤ (∫⁻ ξ, ENNReal.ofReal C ^ 2 *
@@ -184,11 +184,14 @@ theorem eLpNorm_smul_le (h : IsMultiplier m s t C) (G : E → F) :
 
 omit [CompleteSpace F] in
 theorem memLp_smul (h : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
-    MemLp (fun ξ => m ξ • G ξ) 2 (hsMeasure E t) :=
-  ⟨(h.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable G).mono_ac
-      (absolutelyContinuous_hsMeasure s))).mono_ac (hsMeasure_absolutelyContinuous t),
-    (h.eLpNorm_smul_le G).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (Lp.eLpNorm_lt_top G))⟩
+    MemLp (fun ξ => m ξ • G ξ) 2 (hsMeasure E t) := by
+  have hm : AEStronglyMeasurable (fun ξ => m ξ • G ξ) (hsMeasure E t) :=
+    (h.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable G).mono_ac
+      (absolutelyContinuous_hsMeasure s))).mono_ac (hsMeasure_absolutelyContinuous t)
+  rw [memLp_iff, ← eLpNormWithoutMeasurability_eq hm]
+  refine (h.eLpNorm_smul_le G).trans_lt ?_
+  rw [eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable G)]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Lp.eLpNorm_lt_top G)
 
 end IsMultiplier
 
@@ -225,8 +228,11 @@ private theorem norm_multLpₗ_le (m : E → ℂ) (hm : IsMultiplier m s t C)
     (G : Lp F 2 (hsMeasure E s)) : ‖multLpₗ F m hm G‖ ≤ C * ‖G‖ := by
   change ‖(hm.memLp_smul G).toLp _‖ ≤ C * ‖G‖
   rw [Lp.norm_toLp, Lp.norm_def, ← ENNReal.toReal_ofReal hm.nonneg, ← ENNReal.toReal_mul]
+  have hmul := hm.eLpNorm_smul_le G
+  rw [eLpNormWithoutMeasurability_eq (hm.memLp_smul G).aestronglyMeasurable,
+    eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable G)] at hmul
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.eLpNorm_ne_top G))
-    (hm.eLpNorm_smul_le G)
+    hmul
 
 variable (F) in
 /-- The Fourier multiplier on the Fourier side: `G ↦ m G`,
@@ -598,7 +604,8 @@ theorem tendsto_proj (u : BesselPotentialSpace E F s 2) :
       gcongr
       by_cases hξ : ξ ∈ Metric.closedBall (0 : E) R <;> simp [hξ]
     · have h2 := Lp.eLpNorm_lt_top G
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top] at h2
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+        hG.aestronglyMeasurable] at h2
       simp only [ENNReal.toReal_ofNat] at h2
       exact (ENNReal.rpow_lt_top_iff_of_pos (by norm_num)).1 h2 |>.ne
     · refine ae_of_all _ fun ξ => tendsto_const_nhds.congr' ?_
@@ -608,7 +615,9 @@ theorem tendsto_proj (u : BesselPotentialSpace E F s 2) :
   have h := (ENNReal.continuous_rpow_const (y := 1 / 2)).tendsto 0 |>.comp hlim
   rw [ENNReal.zero_rpow_of_pos (by norm_num)] at h
   refine h.congr fun R => ?_
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+  have hm : AEStronglyMeasurable (fun ξ => (Metric.closedBall 0 R).indicator G ξ - G ξ)
+      (hsMeasure E s) := ((hG.indicator Metric.isClosed_closedBall.measurableSet).sub hG).aestronglyMeasurable
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm]
   simp only [ENNReal.toReal_ofNat, Function.comp_apply, one_div]
 
 /-- `P_R` commutes with every multiplier. -/

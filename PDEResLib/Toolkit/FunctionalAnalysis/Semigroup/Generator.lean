@@ -151,7 +151,7 @@ theorem hasDerivWithinAt_Ioi_apply {x y : X} (h : T.HasGenAt x y) {t : ℝ} (ht 
 omit [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] in
 theorem intervalIntegrable_apply {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (x : X) :
     IntervalIntegrable (fun s => T s x) volume a b :=
-  ((T.continuousOn_apply x).mono fun _ hs => (le_min ha hb).trans hs.1).intervalIntegrable
+  ((T.continuousOn_apply x).mono fun _ (hs : _ ∈ uIcc a b) => (le_min ha hb).trans hs.1).intervalIntegrable
 
 variable [CompleteSpace X]
 

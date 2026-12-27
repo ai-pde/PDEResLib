@@ -143,7 +143,7 @@ theorem sum {δ : Type*} (s : Finset δ) {F : δ → ℝ → (ι → ℝ) → E}
 theorem apply {δ : Type*} [Fintype δ] {U : ℝ → (ι → ℝ) → δ → ℝ} (hU : IsSmoothPeriodic U)
     (j : δ) :
     IsSmoothPeriodic fun t x => U t x j where
-  contDiff := (contDiff_apply ℝ ℝ j).comp hU.contDiff
+  contDiff := (contDiff_apply ℝ (fun _ => ℝ) j).comp hU.contDiff
   periodic t := (hU.periodic t).apply j
 
 /-- If `∀ j, IsSmoothPeriodic (U j)`, then `fun t x j => U j t x` is smooth and periodic. -/

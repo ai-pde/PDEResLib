@@ -221,8 +221,8 @@ theorem SD_op (W : R3 → St5) (X : R3) : (SD h).op W X = Dm (opE bg s W X) := b
   simp only [PiLp.add_apply, PiLp.neg_apply, WithLp.ofLp_sum, Finset.sum_apply, add_apply,
     smul_apply, PiLp.smul_apply, matOf_aMat, matOf_apply, Dm_apply, smul_eq_mul, neg_apply]
   rw [neg_add, mul_add, mul_neg, Finset.mul_sum, Finset.mul_sum, neg_neg]
-  congr 1
-  · congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
+  · refine congrArg Neg.neg ?_
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [mul_add, mul_left_comm (wt i : ℂ) (bg.Cs s X : ℂ), wt_mul_Sm]
     simp only [aFun]

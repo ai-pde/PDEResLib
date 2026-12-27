@@ -362,7 +362,9 @@ theorem norm_derivLp_zero (u : WeightedWkpSpace μ w p k F) :
     ‖derivLp 0 (Nat.zero_le k) u‖ = ‖u.toLp‖ := by
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (coeFn_derivLp 0 _ u)]
   congr 1
-  refine eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+  refine eLpNorm_congr_norm_ae
+    (u.memLp_toFrobenius_weakIteratedFDeriv (Nat.zero_le k)).aestronglyMeasurable
+    (Lp.aestronglyMeasurable u.toLp) (Eventually.of_forall fun x => ?_)
   rw [weakIteratedFDeriv_zero_apply,
     FrobeniusMultilinear.norm_toFrobenius_continuousMultilinearCurryFin0_symm]
 

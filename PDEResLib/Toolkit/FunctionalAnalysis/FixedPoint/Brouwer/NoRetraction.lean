@@ -195,8 +195,8 @@ theorem no_C1_retraction {U : Set (EuclideanSpace ℝ (Fin n))} (hU : IsOpen U)
       have hgc : ContDiffAt ℝ 1 g x :=
         contDiffAt_id.add ((hw.contDiffAt (hU.mem_nhds hxU)).const_smul t)
       have hstrict : HasStrictFDerivAt g (e : EuclideanSpace ℝ (Fin n) →L[ℝ] _) x := by
-        rw [he, ← (hg' x hxU).fderiv]
-        exact hgc.hasStrictFDerivAt one_ne_zero
+        rw [he]
+        exact hgc.hasStrictFDerivAt (hg' x hxU) one_ne_zero
       rw [← hstrict.map_nhds_eq_of_equiv]
       exact image_mem_map (isOpen_ball.mem_nhds hx)
     -- the image of the open ball lies in the open ball

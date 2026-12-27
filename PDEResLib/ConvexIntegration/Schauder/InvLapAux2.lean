@@ -177,7 +177,7 @@ lemma summable_weight : Summable fun k : Fin (n + 1) → ℤ => ((1 + qn k) ^ (n
     (summable_prod_weight (n + 1))
   rw [show ((1 + qn k) ^ (n + 1))⁻¹ = ∏ _i : Fin (n + 1), (1 + qn k)⁻¹ by
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, inv_pow]]
-  refine Finset.prod_le_prod (fun i _ => by have := qn_nonneg k; positivity) fun i _ => ?_
+  refine Finset.prod_le_prod₀ (fun i _ => by have := qn_nonneg k; positivity) fun i _ => ?_
   refine inv_anti₀ (by positivity) ?_
   have : ((k i : ℤ) : ℝ) ^ 2 ≤ qn k := Finset.single_le_sum (f := fun i => ((k i : ℝ)) ^ 2)
     (fun j _ => sq_nonneg _) (Finset.mem_univ i)

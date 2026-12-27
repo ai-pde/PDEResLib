@@ -62,7 +62,7 @@ theorem lintegral_conv_indicator_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm
       volume u ^ (2 : ℝ≥0∞).toReal⁻¹ ≤ ENNReal.ofReal √U := fun hU h => by
     rw [Real.sqrt_eq_rpow, ← ENNReal.ofReal_rpow_of_nonneg hU (by norm_num)]
     exact (ENNReal.rpow_le_rpow h (by norm_num)).trans_eq (by norm_num)
-  rw [← eLpNorm_one_eq_lintegral_enorm]
+  rw [← eLpNorm_one_eq_lintegral_eNorm hc.aestronglyMeasurable]
   calc eLpNorm (conv (𝓕⁻ m) (t.indicator f)) 1 (volume.restrict s)
       ≤ eLpNorm (conv (𝓕⁻ m) (t.indicator f)) 2 (volume.restrict s) *
           volume.restrict s Set.univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal) :=
@@ -73,10 +73,11 @@ theorem lintegral_conv_indicator_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm
         refine mul_le_mul' ?_ (le_of_eq (by norm_num))
         refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
           ((CZKernel.eLpNorm_conv_two_le hm hC₀ (hf.indicator ht)).trans ?_)
-        rw [eLpNorm_indicator_eq_eLpNorm_restrict ht]
+        rw [eLpNorm_indicator_eq_eLpNorm_restrict ht.nullMeasurableSet]
         gcongr
         simpa only [Measure.restrict_apply_univ] using
-          eLpNorm_le_of_ae_bound (μ := volume.restrict t) (p := 2) (ae_restrict_of_ae hM)
+          eLpNorm_le_of_ae_bound (μ := volume.restrict t) (p := 2)
+            hf.aestronglyMeasurable.restrict (ae_restrict_of_ae hM)
     _ ≤ ENNReal.ofReal C₀ * (ENNReal.ofReal √T * ENNReal.ofReal M) * ENNReal.ofReal √S := by
         gcongr
         exacts [hsq hT0 hT, hsq hS0 hS]
@@ -115,13 +116,13 @@ theorem enorm_conv_sub_conv_le (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → 
       (CZKernel.integrable_conv_integrand_of_continuous hKc hKb hg c)]
     simp_rw [sub_mul]
   rw [hsub]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   calc ∫⁻ y, ‖(K (x - y) - K (c - y)) * T.indicator f y‖ₑ
       ≤ ∫⁻ y, T.indicator (fun y => ‖CZKernel.adjKernel K (y - x) -
           CZKernel.adjKernel K (y - c)‖ₑ * ENNReal.ofReal M) y := by
         refine lintegral_mono_ae (hM.mono fun y hy => ?_)
         by_cases hyT : y ∈ T
-        · rw [Set.indicator_of_mem hyT, Set.indicator_of_mem hyT, enorm_mul]
+        · rw [Set.indicator_of_mem hyT, Set.indicator_of_mem hyT, eNorm_mul]
           refine mul_le_mul' (le_of_eq ?_)
             (by rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal hy)
           simp only [CZKernel.adjKernel, neg_sub, ← map_sub, ← ofReal_norm, Complex.norm_conj]
@@ -197,7 +198,7 @@ theorem meanOsc_conv_le (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → ℂ} (h
             ≤ ∫⁻ x in cube c r, (‖conv K (t.indicator f) x‖ₑ + ENNReal.ofReal (H * M)) :=
               setLIntegral_mono' (isOpen_cube c r).measurableSet fun x hx => by
                 rw [hsplit, Pi.add_apply, add_sub_assoc]
-                exact (enorm_add_le _ _).trans (by gcongr; exact hfar x hx)
+                exact (eNorm_add_le _ _).trans (by gcongr; exact hfar x hx)
           _ = (∫⁻ x in cube c r, ‖conv K (t.indicator f) x‖ₑ) +
                 ENNReal.ofReal (H * M) * ENNReal.ofReal V := by
               rw [lintegral_add_right _ measurable_const, setLIntegral_const, hvol]

@@ -138,7 +138,7 @@ theorem dd_comm {g : PhaseFun dx dv} (hg : Sm g) (u w : Vel dx × Vel dv) :
     simp
   rw [key, key]
   have hc : ContDiffAt ℝ ∞ (jt g) (X, V) := ContDiff.contDiffAt (f := jt g) hg
-  exact ContDiffAt.isSymmSndFDerivAt hc (by simp; exact WithTop.coe_le_coe.mpr le_top) _ _
+  exact ContDiffAt.isSymmSndFDerivAt hc (by simp) _ _
 
 theorem dd_iter_comm {g : PhaseFun dx dv} (hg : Sm g) (u w : Vel dx × Vel dv) (n : ℕ) :
     dd u ((dd w)^[n] g) = (dd w)^[n] (dd u g) := by
@@ -641,7 +641,7 @@ theorem abs_ddL_le {g : PhaseFun dx dv} (hg : Sm g) {l : List (Vel dx × Vel dv)
     |ddL l g X V| ≤ ‖iteratedFDeriv ℝ l.length (jt g) (X, V)‖ := by
   rw [ddL_eq hg, ← Real.norm_eq_abs]
   refine ((iteratedFDeriv ℝ l.length (jt g) (X, V)).le_opNorm _).trans ?_
-  refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one (fun _ _ => norm_nonneg _)
+  refine mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _)
     fun k _ => hl _ (List.get_mem _ _))
 
 /-- The affine rescaling `g(X₀ + a Y, V₀ + b W)`. -/
@@ -741,8 +741,7 @@ theorem abs_scaled_pdXV_le {g : PhaseFun dx dv} (hg : Sm g) (α : Fin dx → ℕ
   rw [length_lst, ddL_resc hg, hmap, ddL_map_smul hg, hprod] at h1
   rw [pdXV_eq hg]
   convert h1 using 2
-  · simp [resc]
-  · rfl
+  simp [resc]
 
 /-! #### The scaling field `a X·∇_X + b V·∇_V` and time derivatives -/
 
@@ -791,7 +790,7 @@ theorem dd_sc {g : PhaseFun dx dv} (hg : Sm g) (a b : ℝ) (u : Vel dx × Vel dv
   have hD : Differentiable ℝ (fderiv ℝ (jt g)) :=
     (hg.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
   have hc : ContDiffAt ℝ ∞ (jt g) (X, V) := ContDiff.contDiffAt (f := jt g) hg
-  have hsym := ContDiffAt.isSymmSndFDerivAt hc (by simp; exact WithTop.coe_le_coe.mpr le_top)
+  have hsym := ContDiffAt.isSymmSndFDerivAt hc (by simp)
     (Lr a b (X, V)) u
   have h1 : jt (sc a b g) = fun p => fderiv ℝ (jt g) p (Lr a b p) := rfl
   rw [Pi.add_apply, Pi.add_apply, sc_eq_dd, dd_dd_eq hg, hsym]
@@ -903,7 +902,7 @@ theorem dd_dt {f : ℝ → PhaseFun dx dv} (hf : SmT f) (s : ℝ) (u : Vel dx ×
   have hD : Differentiable ℝ (fderiv ℝ (jtT f)) :=
     (hf.fderiv_right (m := ∞) le_rfl).differentiable (by simp)
   have hc : ContDiffAt ℝ ∞ (jtT f) (s, (X, V)) := ContDiff.contDiffAt (f := jtT f) hf
-  have hsym := ContDiffAt.isSymmSndFDerivAt hc (by simp; exact WithTop.coe_le_coe.mpr le_top)
+  have hsym := ContDiffAt.isSymmSndFDerivAt hc (by simp)
     ((1 : ℝ), (0 : Vel dx × Vel dv)) (0, u)
   have h1 := dd_eq_T (hf.dts s) u s X V
   have h2 := dt_eq_T (hf.dir u) s X V

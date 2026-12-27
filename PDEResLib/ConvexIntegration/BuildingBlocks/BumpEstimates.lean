@@ -62,13 +62,17 @@ theorem eLpNorm_le_of_abs_le_mul_gbump {ψs : Fin d → ℝ → ℝ} (hψ : ∀ 
     {μ : ℝ} (hμ : 2 ≤ μ) {lam : ℕ} (hlam : lam ≠ 0) (c : Fin d → ℝ) {K : ℝ}
     (hK : ∀ i s, |ψs i s| ≤ K) {f : (Fin d → ℝ) → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hf : ∀ y, |f y| ≤ M * |gbump ψs μ lam c y|) :
-    eLpNorm f 1 (vol (Fin d)) ≤ ENNReal.ofReal (M * (μ ^ (-(d : ℝ)) * K ^ d)) := by
-  calc eLpNorm f 1 (vol (Fin d))
-      ≤ ENNReal.ofReal M * eLpNorm (gbump ψs μ lam c) 1 (vol (Fin d)) :=
-        eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-          (Eventually.of_forall fun y => by simpa only [Real.norm_eq_abs] using hf y) 1
+    PDEResLib.eLpNormWithoutMeasurability f 1 (vol (Fin d)) ≤ ENNReal.ofReal (M * (μ ^ (-(d : ℝ)) * K ^ d)) := by
+  have hb : AEStronglyMeasurable (gbump ψs μ lam c) (vol (Fin d)) :=
+    (contDiff_gbump hψ hμ _ c).continuous.aestronglyMeasurable
+  calc PDEResLib.eLpNormWithoutMeasurability f 1 (vol (Fin d))
+      ≤ ENNReal.ofReal M * PDEResLib.eLpNormWithoutMeasurability (gbump ψs μ lam c) 1 (vol (Fin d)) :=
+        PDEResLib.eLpNormWithoutMeasurability_le_mul_of_ae_le_mul
+          (Eventually.of_forall fun y => by simpa only [Real.norm_eq_abs] using hf y)
     _ ≤ ENNReal.ofReal M * ENNReal.ofReal (μ ^ (-(d : ℝ)) * K ^ d) := by
-        gcongr; exact eLpNorm_gbump_one_le hψ hμ hlam c hK
+        rw [PDEResLib.eLpNormWithoutMeasurability_eq hb]
+        gcongr
+        exact eLpNorm_gbump_one_le hψ hμ hlam c hK
     _ = _ := (ENNReal.ofReal_mul hM).symm
 
 /-- If `f` is smooth, then `pdIter σ k (fun y => c * f y)` is given pointwise by `fun y => c *
@@ -104,6 +108,11 @@ theorem eLpNorm_pdIter_mul_gbump_le {ψs : Fin d → ℝ → ℝ} (hψ : ∀ i, 
     (abs_update_le hK (hKd i (hi.trans hk)) σ) hL (f := fun x => ((lam : ℝ) * μ) ^ i *
       gbump (Function.update ψs σ (deriv^[i] (ψs σ))) μ lam c x)
     (fun y => by rw [abs_mul, abs_of_nonneg hL])
+  have hm : AEStronglyMeasurable (fun x => ((lam : ℝ) * μ) ^ i *
+      gbump (Function.update ψs σ (deriv^[i] (ψs σ))) μ lam c x) (vol (Fin d)) :=
+    (continuous_const.mul (contDiff_gbump
+      (isBumpProfile_update hψ ((hψ σ).iterate_deriv i) σ) hμ _ c).continuous).aestronglyMeasurable
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq hm] at h
   refine h.trans (le_of_eq ?_)
   congr 1; ring
 
@@ -113,7 +122,7 @@ theorem eLpNorm_fun_sum_le' {E : Type*} [NormedAddCommGroup E] {δ : Type*} (s :
     eLpNorm (fun x => ∑ j ∈ s, F j x) p (vol (Fin d)) ≤ ∑ j ∈ s, eLpNorm (F j) p (vol (Fin d)) := by
   have : (fun x => ∑ j ∈ s, F j x) = ∑ j ∈ s, F j := by funext x; simp [Finset.sum_apply]
   rw [this]
-  exact eLpNorm_sum_le (fun j hj => (hF j hj).aestronglyMeasurable) hp
+  exact eLpNorm_sum_le hp
 
 /-- Summing `L¹`-type bounds. -/
 theorem eLpNorm_fun_sum_le_ofReal {E : Type*} [NormedAddCommGroup E] {δ : Type*} [Fintype δ]

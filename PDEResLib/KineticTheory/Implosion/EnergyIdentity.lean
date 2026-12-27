@@ -113,7 +113,7 @@ theorem dd_comm {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u w : ℝ ×
     simp
   rw [key, key]
   exact ContDiffAt.isSymmSndFDerivAt hG.contDiffAt
-    (by simp; exact WithTop.coe_le_coe.mpr le_top) _ _
+    (by simp) _ _
 
 theorem dd_lap {G : ℝ × Vel 3 → F} (hG : ContDiff ℝ ∞ G) (u : ℝ × Vel 3) :
     dd u (lap G) = lap (dd u G) := by
@@ -295,10 +295,14 @@ theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : 
   have hG : ContDiff ℝ ∞ G := hW.1
   have hdt : ∀ τ, dtW W τ = fun Y => TimeCalc.dd TimeCalc.tdir G (τ, Y) :=
     fun τ => funext fun Y => (TimeCalc.hasDerivAt_slice hG τ Y).deriv
-  have hsl : ∀ τ, ContDiff ℝ ∞ (W τ) := fun τ =>
-    hG.comp (contDiff_const.prodMk contDiff_id)
+  have hslice (τ : ℝ) : ContDiff ℝ ∞ (fun Y : Vel 3 => (τ, Y)) :=
+    contDiff_const.prodMk contDiff_id
+  have hsl : ∀ τ, ContDiff ℝ ∞ (W τ) := fun τ => by
+    have h := hG.comp (hslice τ)
+    simpa only [Function.comp_def, hGdef] using h
   have hsl' : ∀ τ, ContDiff ℝ ∞ (dtW W τ) := fun τ => by
-    rw [hdt]; exact (TimeCalc.contDiff_dd hG _).comp (contDiff_const.prodMk contDiff_id)
+    have h := (TimeCalc.contDiff_dd hG TimeCalc.tdir).comp (hslice τ)
+    simpa only [hdt, Function.comp_def] using h
   -- the integrands
   set I : ℝ → Vel 3 → ℝ := fun τ X => bracket X ^ η * (Wt.φ X ^ (2 * (2 * m)) *
     qf (lapIter m (W τ) X) (lapIter m (W τ) X) + ϖ * qf (W τ X) (W τ X)) with hI
@@ -321,7 +325,7 @@ theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : 
   have cL' : ∀ τ, Continuous (lapIter m (dtW W τ)) := fun τ =>
     (Background.LapAux.contDiff_lapIter (hsl' τ) m).continuous
   have cq : ∀ {f g : Vel 3 → Vel 3 × ℝ × ℝ}, Continuous f → Continuous g →
-      Continuous fun X => qf (f X) (g X) := fun hf hg => continuous_qf.comp (hf.prodMk hg)
+      Continuous fun X => qf (f X) (g X) := fun hf hg => (continuous_qf.comp (hf.prodMk hg) :)
   have cI : ∀ τ, Continuous (I τ) := fun τ =>
     cJ.mul (((cφ.pow _).mul (cq (cL τ) (cL τ))).add
       (continuous_const.mul (cq (hsl τ).continuous (hsl τ).continuous)))
@@ -336,8 +340,8 @@ theorem hasDerivAt_XnInner_even (Wt : SpatialWeight) (m : ℕ) {η : ℝ} (ϖ : 
   set S : ℕ → Vel 3 → ℝ≥0∞ := fun n X => ⨆ τ ∈ Icc (-T) T, ENNReal.ofReal (H n τ X) with hS
   have mS : ∀ n, Measurable (S n) := fun n => measurable_biSup_ofReal (fun τ =>
     (continuous_bracket.rpow_const fun X => Or.inl (bracket_pos X).ne').mul
-      ((((hsl τ).continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow 2).add
-        (((hsl' τ).continuous_iteratedFDeriv (by exact_mod_cast le_top)).norm.pow 2))) _
+      ((((hsl τ).continuous_iteratedFDeriv (m := n) (by simp)).norm.pow 2).add
+        (((hsl' τ).continuous_iteratedFDeriv (m := n) (by simp)).norm.pow 2))) _
   have fS : ∀ n, ∫⁻ X, S n X ≠ ⊤ := fun n => (hW.2 T n).ne
   set D := 4 * 9 ^ m * Cφ ^ (2 * (2 * m)) + 4 * |ϖ|
   set A : Vel 3 → ℝ := fun X => D * ((S (2 * m) X).toReal + (S 0 X).toReal)

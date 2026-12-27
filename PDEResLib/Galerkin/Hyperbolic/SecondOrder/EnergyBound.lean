@@ -31,7 +31,6 @@ private theorem form_approx' {G : GelfandTriple V H} (B : Basis G) (L : V →L[�
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-set_option maxHeartbeats 800000 in
 /-- The energy bound of `galerkin_secondOrder_energy` with an explicit dependence on the data,
 on every `[0, t]` (Grönwall with horizon `t`). -/
 private theorem energy_explicit {G : GelfandTriple V H} (B : Basis G)
@@ -260,14 +259,23 @@ theorem exists_weakSolution_secondOrder_bound (G : GelfandTriple V H) (B : Basis
     intro τ hτ
     have hsub : Ioc (0:ℝ) τ ⊆ Ioc 0 T := Ioc_subset_Ioc_right hτ.2
     have hP : ContinuousOn (fun t => ‖u₀‖ ^ 2 + ‖u₁‖ ^ 2 + ∫ s in (0:ℝ)..t, ‖f s‖ ^ 2) (Icc 0 T) :=
-      continuousOn_const.add (by
-        simpa [uIcc_of_le hT.le] using intervalIntegral.continuousOn_primitive_interval (μ := volume)
-          (a := 0) (b := T) (by
-            rw [uIcc_of_le hT.le]
-            exact (integrableOn_Icc_iff_integrableOn_Ioc enorm_ne_top).2 hf.norm.integrable_sq))
-    have hg : MemLp (fun t => (Ioc 0 τ).indicator (fun t => innerSL ℝ ((a : ℝ → V) t)) t) 2 μ :=
-      (MemLp.of_le (Lp.memLp a) ((innerSL ℝ).continuous.comp_aestronglyMeasurable
-        (Lp.aestronglyMeasurable a)) (ae_of_all _ fun t => by simp)).indicator measurableSet_Ioc
+      by
+        change ContinuousOn ((fun _ => ‖u₀‖ ^ 2 + ‖u₁‖ ^ 2) +
+          (fun t => ∫ s in (0 : ℝ)..t, ‖f s‖ ^ 2)) (Icc 0 T)
+        have hi : IntegrableOn (fun t => ‖f t‖ ^ 2) (uIcc 0 T) volume := by
+          rw [uIcc_of_le hT.le]
+          exact (integrableOn_Icc_iff_integrableOn_Ioc enorm_ne_top).2 hf.norm.integrable_sq
+        have hi' := intervalIntegral.continuousOn_primitive_interval hi
+        rw [uIcc_of_le hT.le] at hi'
+        exact continuousOn_const.add hi'
+    let k (t : ℝ) : V →L[ℝ] ℝ := innerSL ℝ ((a : ℝ → V) t)
+    have hgm : AEStronglyMeasurable k μ :=
+      (innerSL ℝ : V →L[ℝ] V →L[ℝ] ℝ).continuous.comp_aestronglyMeasurable
+        (Lp.aestronglyMeasurable a)
+    have hgl : MemLp k 2 μ :=
+      (Lp.memLp a).of_le hgm (ae_of_all _ fun t => by simp [k])
+    have hg : MemLp ((Ioc 0 τ).indicator k) 2 μ :=
+      hgl.indicator measurableSet_Ioc.nullMeasurableSet
     obtain ⟨ℓ, hℓ⟩ := exists_clm_integral _ hg
     have e : ∀ (g : Lp V 2 μ) (v : ℝ → V), (g : ℝ → V) =ᵐ[μ] v →
         ℓ g = ∫ t in Ioc 0 τ, ⟪(a : ℝ → V) t, v t⟫ := fun g v hgv => by
@@ -275,7 +283,7 @@ theorem exists_weakSolution_secondOrder_bound (G : GelfandTriple V H) (B : Basis
       trans ∫ t in Ioc 0 T, (Ioc 0 τ).indicator (fun t => ⟪(a : ℝ → V) t, v t⟫) t
       · refine integral_congr_ae ?_
         filter_upwards [hgv] with t ht
-        by_cases h : t ∈ Ioc 0 τ <;> simp [h, ht]
+        by_cases h : t ∈ Ioc 0 τ <;> simp [h, ht, k]
       · rw [setIntegral_indicator measurableSet_Ioc, inter_eq_right.2 hsub]
     have haI : IntegrableOn (fun t => ‖(a : ℝ → V) t‖ ^ 2) (Ioc 0 τ) :=
       IntegrableOn.mono_set (Lp.memLp a).norm.integrable_sq hsub

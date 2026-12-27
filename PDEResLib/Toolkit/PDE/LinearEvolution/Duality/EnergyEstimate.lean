@@ -71,7 +71,7 @@ theorem memLp_viscousDeriv (hF : MemLp F 2 P.μ) (hu : MemLp u 2 P.μ) {M₀ : �
   have h3 : MemLp (fun t => P.gardingForm t (P.incVW (u t))) 2 P.μ := by
     refine MemLp.of_le_mul (F := W) hw (c := M₀)
       (Continuous.comp_aestronglyMeasurable₂ (g := fun (B : W →L[ℝ] V →L[ℝ] ℝ) (w : W) => B w)
-        (continuous_fst.clm_apply continuous_snd) P.memLp_gardingForm.1 hw.1) ?_
+        (continuous_fst.clm_apply continuous_snd) P.memLp_gardingForm.aestronglyMeasurable hw.aestronglyMeasurable) ?_
     filter_upwards [hM] with t ht
     exact ((P.gardingForm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right ht (norm_nonneg _))
   have h4 : MemLp (fun t => κ • r (u t)) 2 P.μ :=
@@ -170,16 +170,18 @@ theorem continuousRep_zero_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : 
   have hW := P.memW_of_isViscousWeakSolution hF hu hM hsol
   have hc := hW.continuousOn_continuousRep hT
   have hae := hW.continuousRep_ae_eq hT
-  set ũ := P.gelfand.continuousRep 0 P.T u
-  refine sub_eq_zero.1 (P.gelfand.eq_zero_of_inner_ι_eq_zero fun v => ?_)
-  rw [gelfand_ι]
+  apply P.gelfand.j_injective
+  ext v
+  rw [GelfandTriple.j_apply, GelfandTriple.j_apply, gelfand_ι]
   have hwi : IntegrableOn (fun t => P.viscousDeriv κ r F u t v) (Ioo 0 P.T) :=
     ((P.memLp_viscousDeriv hF hu hM).integrable one_le_two).apply_continuousLinearMap v
   have hqi : IntegrableOn (fun t => P.gelfand.jι (u t) v) (Ioo 0 P.T) :=
     ((P.gelfand.jι.comp_memLp' hu).integrable one_le_two).apply_continuousLinearMap v
-  have hprim := ae_eq_add_integral_of_forall_integral_mul_deriv_eq hqi.locallyIntegrableOn hwi
-    fun η hη hηT => P.integral_deriv_mul_eq_of_isViscousWeakSolution hF hu hM hsol
-      (hη.of_le (by exact_mod_cast le_top)) hηT v
+  have hprim : ∀ᵐ t ∂P.μ, P.gelfand.jι (u t) v =
+      ⟪u₀, P.ι v⟫ + ∫ s in 0..t, P.viscousDeriv κ r F u s v :=
+    ae_eq_add_integral_of_forall_integral_mul_deriv_eq hqi.locallyIntegrableOn hwi
+      fun η hη hηT => P.integral_deriv_mul_eq_of_isViscousWeakSolution hF hu hM hsol
+        (hη.of_le (by exact_mod_cast le_top)) hηT v
   have hc₂ : ContinuousOn (fun t => ⟪u₀, P.ι v⟫ + ∫ s in 0..t, P.viscousDeriv κ r F u s v)
       (Icc 0 P.T) := by
     have := intervalIntegral.continuousOn_primitive_interval (μ := volume)
@@ -187,11 +189,18 @@ theorem continuousRep_zero_of_isViscousWeakSolution (hF : MemLp F 2 P.μ) (hu : 
       (by rw [uIcc_of_le hT.le, IntegrableOn, ← restrict_Ioo_eq_restrict_Icc]; exact hwi)
     rw [uIcc_of_le hT.le] at this
     exact continuousOn_const.add this
-  have heq := eqOn_Icc_of_ae_eq hT (hc.inner continuousOn_const) hc₂ (by
+  let q (t : ℝ) := ⟪P.gelfand.continuousRep 0 P.T u t, P.ι v⟫
+  let w (t : ℝ) := ⟪u₀, P.ι v⟫ + ∫ s in 0..t, P.viscousDeriv κ r F u s v
+  have hqc : ContinuousOn q (Icc 0 P.T) := hc.inner continuousOn_const
+  have hqw : q =ᵐ[P.μ] w := by
     filter_upwards [hae, hprim] with t h1 h2
-    rw [h1, ← h2, GelfandTriple.jι_apply, gelfand_ι]) ⟨le_rfl, hT.le⟩
-  simp only [intervalIntegral.integral_same, add_zero] at heq
-  rw [inner_sub_left, heq, sub_self]
+    change ⟪P.gelfand.continuousRep 0 P.T u t, P.ι v⟫ = w t
+    rw [h1, show w t = P.gelfand.jι (u t) v from h2.symm,
+      GelfandTriple.jι_apply, gelfand_ι]
+  have h0 : q 0 = ⟪u₀, P.ι v⟫ := by
+    have heq : EqOn q w (Icc 0 P.T) := eqOn_Icc_of_ae_eq hT hqc hc₂ hqw
+    exact (heq ⟨le_rfl, hT.le⟩).trans (by simp [w])
+  exact h0
 
 /-- Interval integrability on `[0, t] ⊆ [0, T]` from integrability on `(0, T)`. -/
 private theorem intervalIntegrable_of_integrableOn {f : ℝ → ℝ} (hf : IntegrableOn f (Ioo 0 P.T))
@@ -254,11 +263,11 @@ theorem energy_le_of_isViscousWeakSolution {Cr : ℝ} (hκ : 0 ≤ κ) (hCr : 0 
     add_nonneg hs (add_nonneg P.skewConst_nonneg (mul_nonneg hκ hCr))
   -- integrability
   have hFi : IntegrableOn (fun s => ‖F s‖ ^ 2) (Ioo 0 P.T) :=
-    (memLp_two_iff_integrable_sq_norm hF.1).1 hF
+    (memLp_two_iff_integrable_sq_norm hF.aestronglyMeasurable).1 hF
   have hXi : IntegrableOn (fun s => ‖P.incVW (u s)‖ ^ 2) (Ioo 0 P.T) :=
-    (memLp_two_iff_integrable_sq_norm (P.incVW.comp_memLp' hu).1).1 (P.incVW.comp_memLp' hu)
+    (memLp_two_iff_integrable_sq_norm (P.incVW.comp_memLp' hu).aestronglyMeasurable).1 (P.incVW.comp_memLp' hu)
   have hNi : IntegrableOn (fun s => ‖u s‖ ^ 2) (Ioo 0 P.T) :=
-    (memLp_two_iff_integrable_sq_norm hu.1).1 hu
+    (memLp_two_iff_integrable_sq_norm hu.aestronglyMeasurable).1 hu
   have hEc : ContinuousOn (fun s => ‖ũ s‖ ^ 2) (Icc 0 P.T) := (hcont.norm).pow 2
   have hβEi : IntegrableOn (fun s => β s * ‖ũ s‖ ^ 2) (Ioo 0 P.T) :=
     hβi.mul_continuousOn_of_subset hEc measurableSet_Ioo isCompact_Icc Ioo_subset_Icc_self

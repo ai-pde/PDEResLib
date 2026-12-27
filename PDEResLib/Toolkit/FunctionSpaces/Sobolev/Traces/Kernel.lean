@@ -81,9 +81,14 @@ private theorem exists_testFunction_tendsto (hΩ : HasLipschitzBoundary (Ω : Se
       (Or.inr (ENNReal.ofReal_ne_top (r := ‖v‖)))
     rw [mul_zero] at h
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ => bot_le)
-      fun n => eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x => ?_) p
-    have h1 := (iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x).le_opNorm fun _ => v
-    simpa [iteratedFDeriv_one_apply, weakFDeriv_apply, mul_comm] using h1
+      fun n => eLpNorm_le_mul_eLpNorm_of_ae_le_mul ?_ (Eventually.of_forall fun x => ?_) p
+    · have hφd : Continuous (fderiv ℝ (φ n)) := (φ n).contDiff.continuous_fderiv (by simp)
+      have hu : AEStronglyMeasurable (weakFDeriv μ Ω (u : E → F)) (μ.restrict Ω) :=
+        (u.memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+      exact (hφd.clm_apply continuous_const).aestronglyMeasurable.sub
+        ((ContinuousLinearMap.apply ℝ F v).continuous.comp_aestronglyMeasurable hu)
+    · have h1 := (iteratedFDeriv ℝ 1 (φ n) x - weakIteratedFDeriv μ Ω 1 u x).le_opNorm fun _ => v
+      simpa [iteratedFDeriv_one_apply, weakFDeriv_apply, mul_comm] using h1
 
 /-! ### Integration by parts with zero trace -/
 
@@ -165,7 +170,7 @@ theorem setIntegral_fderiv_apply_smul_eq_neg_of_trace_eq_zero
           rw [Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal ((hM x).trans (le_abs_self M))
       _ = ‖M‖ₑ * eLpNorm (φ n) 1 σ := by
-          rw [lintegral_const_mul' _ _ enorm_ne_top, eLpNorm_one_eq_lintegral_enorm]
+          rw [lintegral_const_mul' _ _ enorm_ne_top, eLpNorm_one_eq_lintegral_eNorm (φ n).continuous.aestronglyMeasurable]
       _ ≤ _ := by
           gcongr
           refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp1

@@ -36,9 +36,8 @@ theorem fourier_cancellationDilate_apply {d : ℕ} {Φ : Vel d → ℂ} (hΦ : I
   rw [sub_add_cancel] at h
   change 𝓕 D ξ = 𝓕 (D - Φ) ξ + 𝓕 Φ ξ at h
   change 𝓕 (D - Φ) ξ = _
-  rw [eq_sub_of_add_eq h.symm]
-  congr 1
-  change 𝓕 (fun z : Vel d => (↑((c ^ d : ℝ)⁻¹) : ℂ) • Φ (c⁻¹ • z)) ξ = _
+  refine (eq_sub_of_add_eq h.symm).trans (congrArg (· - 𝓕 Φ ξ) ?_)
+  change 𝓕 (fun z : Vel d => (↑((c ^ d : ℝ)⁻¹) : ℂ) • Φ (c⁻¹ • z)) ξ = 𝓕 Φ (c • ξ)
   rw [FourierSchwartz.fourier_const_smul_apply,
     FourierSchwartz.fourier_comp_smul_apply _ (inv_ne_zero hc.ne'),
     finrank_euclideanSpace_fin, inv_pow, inv_inv, inv_inv,
@@ -426,7 +425,8 @@ theorem HasAngularTailBound.lintegral_fourier_cancellationDilate_mul_le
       have hbound := mul_le_mul_left hM (‖G ξ‖ₑ * ‖H ξ‖ₑ)
       exact hbound.trans_eq (by change (ENNReal.ofReal (A ξ / 8) * B) * _ = _; ac_rfl)
   · have hB : B ≠ ∞ := ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top
-    rw [lintegral_const_mul' _ _ hB, ← eLpNorm_one_eq_lintegral_enorm]
-    exact mul_le_mul_right (eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hH hG) B
+    have hm : AEStronglyMeasurable (fun ξ => M ξ * H ξ) volume := hG.mul hH
+    rw [lintegral_const_mul' _ _ hB, ← eLpNorm_one_eq_lintegral_eNorm hm]
+    exact mul_le_mul_right (eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1) hG hH) B
 
 end KineticTheory.Boltzmann.NonCutoff

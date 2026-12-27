@@ -69,7 +69,7 @@ theorem integrable_source {F : ℝ → StrongDual ℝ W} (hF : MemLp F 2 P.μ) {
   obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc'.continuousOn (s := Icc 0 P.T))
   refine ((hF.integrable one_le_two).norm.mul_const S).mono'
     (Continuous.comp_aestronglyMeasurable₂ (g := fun (L : StrongDual ℝ W) (w : W) => L w)
-      (continuous_fst.clm_apply continuous_snd) hF.1 hc'.aestronglyMeasurable) ?_
+      (continuous_fst.clm_apply continuous_snd) hF.aestronglyMeasurable hc'.aestronglyMeasurable) ?_
   refine ae_restrict_of_forall_mem measurableSet_Ioo fun t ht => ?_
   exact ((F t).le_opNorm _).trans
     (mul_le_mul_of_nonneg_left (hS t (Ioo_subset_Icc_self ht)) (norm_nonneg _))

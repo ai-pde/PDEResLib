@@ -200,9 +200,6 @@ theorem wInner_embL (a b : Vel 3 × ℝ × ℝ) :
     embL, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk,
     inner_eq_sum, Fin.sum_univ_three]
   norm_num
-  push_cast
-  rw [Complex.conj_ofReal]
-  ring
 
 /-- Part B's iterated Laplacian is part C's on smooth fields. -/
 theorem lsLapIter_eq {W : R3 → St5} (hW : ContDiff ℝ ∞ W) (k : ℕ) :

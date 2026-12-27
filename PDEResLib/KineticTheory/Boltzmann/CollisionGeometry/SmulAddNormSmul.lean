@@ -727,8 +727,12 @@ private theorem angleDeriv_pos (hb : 0 ≤ b) (hba : b < a) (θ : ℝ) :
     (quad_pos hb hba (neg_one_le_cos θ))
 
 /-- If `0 ≤ b` and `b < a`, then `angleMap a b` is continuous. -/
-private theorem continuous_angleMap (hb : 0 ≤ b) (hba : b < a) : Continuous (angleMap a b) :=
-  continuous_arccos.comp (Continuous.div (by fun_prop) (by fun_prop)
+private theorem continuous_angleMap (hb : 0 ≤ b) (hba : b < a) : Continuous (angleMap a b) := by
+  have hnum : Continuous (fun θ : ℝ => a * Real.cos θ + b) :=
+    (continuous_const.mul Real.continuous_cos).add continuous_const
+  have hden : Continuous (fun θ : ℝ => Real.sqrt (a ^ 2 + 2 * a * b * Real.cos θ + b ^ 2)) :=
+    ((continuous_const.add (continuous_const.mul Real.continuous_cos)).add continuous_const).sqrt
+  exact continuous_arccos.comp (hnum.div hden
     fun θ => (Real.sqrt_pos.2 (quad_pos hb hba (neg_one_le_cos θ))).ne')
 
 /-- If `0 ≤ b` and `b < a`, then `angleMap a b` is strictly increasing on `Icc 0 π`. -/

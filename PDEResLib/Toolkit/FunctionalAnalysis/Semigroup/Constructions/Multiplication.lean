@@ -116,7 +116,9 @@ private theorem tendsto_eLpNorm_two_of_dominated {ι : Type*} {l : Filter ι}
     Tendsto (fun i => eLpNorm (F i - G) 2 μ) l (𝓝 0) := by
   have h2 : (2 : ℝ≥0∞) ≠ 0 := two_ne_zero
   have h2t : (2 : ℝ≥0∞) ≠ ∞ := ENNReal.ofNat_ne_top
-  simp_rw [eLpNorm_eq_lintegral_rpow_enorm_toReal h2 h2t]
+  have heq : (fun i => eLpNorm (F i - G) 2 μ) =ᶠ[l]
+      (fun i => (∫⁻ x, ‖(F i - G) x‖ₑ ^ (2 : ℝ≥0∞).toReal ∂μ) ^ (1 / (2 : ℝ≥0∞).toReal)) :=
+    hF.mono fun i hi => eLpNorm_eq_lintegral_rpow_eNorm_toReal h2 h2t (hi.sub hG)
   have hint : Tendsto (fun i => ∫⁻ x, ‖(F i - G) x‖ₑ ^ (2 : ℝ≥0∞).toReal ∂μ) l
       (𝓝 (∫⁻ _x, (0 : ℝ≥0∞) ∂μ)) := by
     refine tendsto_lintegral_filter_of_dominated_convergence'
@@ -150,7 +152,7 @@ private theorem tendsto_eLpNorm_two_of_dominated {ι : Type*} {l : Filter ι}
   rw [lintegral_zero] at hint
   have hc := (ENNReal.continuous_rpow_const (y := 1 / (2 : ℝ≥0∞).toReal)).tendsto 0
   rw [ENNReal.zero_rpow_of_pos (by simp)] at hc
-  exact hc.comp hint
+  exact (hc.comp hint).congr' heq.symm
 
 end Dominated
 
@@ -162,7 +164,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 private theorem memLp_mul_of_bound (g : α → 𝕜) (hg : AEStronglyMeasurable g μ) (C : ℝ)
     (hC : ∀ x, ‖g x‖ ≤ C) (f : Lp 𝕜 2 μ) : MemLp (fun x => g x * f x) 2 μ :=
-  (Lp.memLp f).mul (memLp_top_of_bound hg C (ae_of_all _ hC))
+  (memLp_top_of_bound hg C (ae_of_all _ hC)).fun_mul (Lp.memLp f)
 
 /-- Multiplication by a bounded a.e.-strongly measurable function `g`, as a bounded operator on
 `L²(μ; 𝕜)`. -/
@@ -371,7 +373,7 @@ theorem ofMultiplier_hasGenAt (f : Lp 𝕜 2 μ) (hmf : MemLp (fun x => m x * f 
     (F := fun h x => h⁻¹ • (expSym m h x * f x - f x)) (G := fun x => m x * f x) hb
     (Eventually.of_forall fun h => (((aestronglyMeasurable_expSym m hm h).mul
       (Lp.aestronglyMeasurable f)).sub (Lp.aestronglyMeasurable f)).const_smul _)
-    hmf.1
+    hmf.aestronglyMeasurable
     (hev.mono fun h hh => ae_of_all _ fun x => norm_diffQuot_le m hω hh.1 hh.2 f x)
     (ae_of_all _ fun x =>
       le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (le_max_right _ _)))

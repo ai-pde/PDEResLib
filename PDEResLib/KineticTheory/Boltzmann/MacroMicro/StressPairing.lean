@@ -30,7 +30,17 @@ private theorem exists_schwartz_weakFDeriv_approximation {g : E → ℝ}
   let B (x : E) := weakIteratedFDeriv μ ⊤ 1 g x
   have h₁ : Tendsto (fun n => eLpNorm (A n - B) 2 μ) atTop (𝓝 0) := by
     exact hφ 1 le_rfl
-  have h := tendsto_eLpNorm_apply_sub (D := A) (D₀ := B) (fun _ : Fin 1 => d) h₁
+  have hAm (n : ℕ) : AEStronglyMeasurable (A n) μ :=
+    ((φ n).contDiff.continuous_iteratedFDeriv (by simp)).aestronglyMeasurable
+  have hBm : AEStronglyMeasurable B μ :=
+    (hg.memLp_weakIteratedFDeriv_top le_rfl).aestronglyMeasurable
+  have hraw : Tendsto (fun n => eLpNormWithoutMeasurability (fun x => A n x - B x) 2 μ)
+      atTop (𝓝 0) := by
+    have he (n : ℕ) : eLpNormWithoutMeasurability (fun x => A n x - B x) 2 μ =
+        eLpNorm (A n - B) 2 μ :=
+      eLpNormWithoutMeasurability_eq ((hAm n).sub hBm)
+    simpa only [he] using h₁
+  have h := tendsto_eLpNorm_apply_sub (D := A) (D₀ := B) (fun _ : Fin 1 => d) hraw
   have e (n : ℕ) (x : E) : (∂_{d} (Φ n)) x = iteratedFDeriv ℝ 1 (φ n) x (fun _ => d) := by
     rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, iteratedFDeriv_one_apply]
     rfl
@@ -38,8 +48,12 @@ private theorem exists_schwartz_weakFDeriv_approximation {g : E → ℝ}
     funext fun x => (e n x).symm
   have eB : (fun x => B x (fun _ : Fin 1 => d)) = fun x => weakFDeriv μ ⊤ g x d :=
     funext fun x => (weakFDeriv_apply g x d).symm
+  have hm : AEStronglyMeasurable (fun x => weakFDeriv μ ⊤ g x d) μ := by
+    have hgD : AEStronglyMeasurable (weakFDeriv μ ⊤ g) μ := by
+      simpa only [restrict_top_eq] using (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+    exact (ContinuousLinearMap.apply ℝ ℝ d).continuous.comp_aestronglyMeasurable hgD
   refine h.congr fun n => ?_
-  exact congrArg₂ (fun (f g : E → ℝ) => eLpNorm (f - g) 2 μ) (eA n) eB
+  rw [eA n, eB, eLpNormWithoutMeasurability_eq ((∂_{d} (Φ n)).continuous.aestronglyMeasurable.sub hm)]
 
 /-- Directional derivatives of a Sobolev function can be exchanged between
 two factors in their integrated scalar product. Only first derivatives

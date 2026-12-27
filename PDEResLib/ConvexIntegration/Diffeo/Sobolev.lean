@@ -43,13 +43,14 @@ theorem eLpNorm_fderiv_le_sum_pd {E : Type*} [NormedAddCommGroup E] [NormedSpace
   have hc : ∀ i, Continuous (pd i G) := fun i => continuous_pd hG le_rfl i
   calc eLpNorm (fderiv ℝ G) p (vol ι)
       ≤ eLpNorm (∑ i, fun x => ‖pd i G x‖) p (vol ι) := by
-        refine eLpNorm_mono fun x => ?_
+        refine eLpNorm_mono (hG.continuous_fderiv one_ne_zero).aestronglyMeasurable fun x => ?_
         rw [Finset.sum_apply, Real.norm_eq_abs,
           abs_of_nonneg (Finset.sum_nonneg fun _ _ => norm_nonneg _)]
         exact norm_clm_le_sum _
     _ ≤ ∑ i, eLpNorm (fun x => ‖pd i G x‖) p (vol ι) :=
-        eLpNorm_sum_le (fun i _ => (hc i).norm.aestronglyMeasurable) hp
-    _ = ∑ i, eLpNorm (pd i G) p (vol ι) := by simp_rw [eLpNorm_norm]
+        eLpNorm_sum_le hp
+    _ = ∑ i, eLpNorm (pd i G) p (vol ι) :=
+      Finset.sum_congr rfl fun i _ => eLpNorm_norm _ (hc i).aestronglyMeasurable
 
 namespace SDiff
 
@@ -104,7 +105,7 @@ theorem w1pNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
   have hN3 := Φ.normD2inv_nonneg
   -- the `L^p` part
   have h0 : (eLpNorm (Φ.pullback G) p (vol ι)).toReal ≤ Φ.normDinv * A := by
-    have h := Φ.eLpNorm_pullback_le hG hp
+    have h := Φ.eLpNorm_pullback_le_of_continuous hG hGc.continuous hp
     calc (eLpNorm (Φ.pullback G) p (vol ι)).toReal
         ≤ (ENNReal.ofReal Φ.normDinv * eLpNorm G p (vol ι)).toReal :=
           ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hGfin) h
@@ -119,34 +120,35 @@ theorem w1pNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
       refine ((fderiv ℝ (Φ.pullback G) x).le_opNorm _).trans ?_
       rw [Pi.norm_single, norm_one, mul_one]
       exact Φ.norm_fderiv_pullback_le hGc x
-    have hm1 : AEStronglyMeasurable (fun x => Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖)
-        (vol ι) :=
-      (continuous_const.mul ((hGc.continuous_fderiv one_ne_zero).comp Φ.continuous).norm)
-        |>.aestronglyMeasurable
-    have hm2 : AEStronglyMeasurable (fun x => Φ.normD2inv * Φ.normD * ‖G (Φ x)‖) (vol ι) :=
-      (continuous_const.mul (hGc.continuous.comp Φ.continuous).norm).aestronglyMeasurable
+    have hm1 : AEStronglyMeasurable (fun x => fderiv ℝ G (Φ x)) (vol ι) :=
+      ((hGc.continuous_fderiv one_ne_zero).comp Φ.continuous).aestronglyMeasurable
+    have hm2 : AEStronglyMeasurable (fun x => G (Φ x)) (vol ι) :=
+      (hGc.continuous.comp Φ.continuous).aestronglyMeasurable
     have e1 : eLpNorm (fun x => Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖) p (vol ι)
         = ENNReal.ofReal (Φ.normDinv * Φ.normD) * eLpNorm (fderiv ℝ G) p (vol ι) := by
       have : (fun x => Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖)
           = (Φ.normDinv * Φ.normD) • fun x => ‖fderiv ℝ G (Φ x)‖ := rfl
       rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity),
-        eLpNorm_norm (f := fun x => fderiv ℝ G (Φ x)), Φ.eLpNorm_comp hG.fderiv hp]
+        eLpNorm_norm _ hm1,
+        Φ.eLpNorm_comp_of_continuous hG.fderiv (hGc.continuous_fderiv one_ne_zero) hp]
     have e2 : eLpNorm (fun x => Φ.normD2inv * Φ.normD * ‖G (Φ x)‖) p (vol ι)
         = ENNReal.ofReal (Φ.normD2inv * Φ.normD) * eLpNorm G p (vol ι) := by
       have : (fun x => Φ.normD2inv * Φ.normD * ‖G (Φ x)‖)
           = (Φ.normD2inv * Φ.normD) • fun x => ‖G (Φ x)‖ := rfl
       rw [this, eLpNorm_const_smul, Real.enorm_eq_ofReal (by positivity),
-        eLpNorm_norm (f := fun x => G (Φ x)), Φ.eLpNorm_comp hG hp]
+        eLpNorm_norm _ hm2,
+        Φ.eLpNorm_comp_of_continuous hG hGc.continuous hp]
     have hle : eLpNorm (pd i (Φ.pullback G)) p (vol ι)
         ≤ ENNReal.ofReal (Φ.normDinv * Φ.normD) * eLpNorm (fderiv ℝ G) p (vol ι)
           + ENNReal.ofReal (Φ.normD2inv * Φ.normD) * eLpNorm G p (vol ι) := by
       calc eLpNorm (pd i (Φ.pullback G)) p (vol ι)
           ≤ eLpNorm (fun x => Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖
               + Φ.normD2inv * Φ.normD * ‖G (Φ x)‖) p (vol ι) :=
-            eLpNorm_mono_real fun x => hpt x
+            eLpNorm_mono_real (continuous_pd (Φ.contDiff_pullback (k := 1) hGc) le_rfl i).aestronglyMeasurable
+              hpt
         _ ≤ eLpNorm (fun x => Φ.normDinv * Φ.normD * ‖fderiv ℝ G (Φ x)‖) p (vol ι)
             + eLpNorm (fun x => Φ.normD2inv * Φ.normD * ‖G (Φ x)‖) p (vol ι) :=
-            eLpNorm_add_le hm1 hm2 hp1
+            eLpNorm_add_le hp1
         _ = _ := by rw [e1, e2]
     have hfin1 : ENNReal.ofReal (Φ.normDinv * Φ.normD) * eLpNorm (fderiv ℝ G) p (vol ι) ≠ ⊤ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top hDGfin
@@ -159,7 +161,7 @@ theorem w1pNorm_pullback_le {G : (ι → ℝ) → ι → ℝ} (hG : IsPeriodic G
       _ = Φ.normDinv * Φ.normD * B + Φ.normD2inv * Φ.normD * A := by
           rw [ENNReal.toReal_add hfin1 hfin2, ENNReal.toReal_mul, ENNReal.toReal_mul,
             ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)]
-  unfold ConvexIntegration.w1pNorm
+  rw [ConvexIntegration.w1pNorm_eq_of_contDiff p (Φ.contDiff_pullback (k := 1) hGc)]
   have hsum : ∑ i, (eLpNorm (pd i (Φ.pullback G)) p (vol ι)).toReal
       ≤ Fintype.card ι * (Φ.normDinv * Φ.normD * B + Φ.normD2inv * Φ.normD * A) := by
     calc ∑ i, (eLpNorm (pd i (Φ.pullback G)) p (vol ι)).toReal

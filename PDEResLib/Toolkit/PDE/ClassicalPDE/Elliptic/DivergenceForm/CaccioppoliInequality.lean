@@ -258,42 +258,23 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
         have h2 : 0 ≤ 4 * v x ^ 2 * (Lam ^ 2 * C₀ ^ 2 * sp2 - c ^ 2) :=
           mul_nonneg (by positivity) (by nlinarith)
         linarith
-    -- Integrate: combine cross + Young terms into single nonneg integral
-    have hint_combo : IntegrableOn
-        (fun x => (∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) +
-          (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) +
-           2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2))) T μ :=
-      hint_eta_cross.add ((hint_eta2p2.const_mul _).add (hv2.const_mul _))
-    have hnn : (0 : ℝ) ≤ ∫ x in T,
-        ((∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) +
-         (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) +
-          2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2))) ∂μ :=
-      setIntegral_nonneg (hT) hpw_nn
-    -- Split the combined integral back
-    -- ∫ (f + (c₁g + c₂h)) = ∫ f + c₁ ∫ g + c₂ ∫ h
-    have hint_c1 : IntegrableOn (fun x => lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2)) T μ :=
-      hint_eta2p2.const_mul _
-    have hint_c2 : IntegrableOn (fun x => 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) T μ :=
-      hv2.const_mul _
-    have h_split1 := integral_add hint_eta_cross (hint_c1.add hint_c2)
-    have h_split2 := integral_add hint_c1 hint_c2
-    have h_const1 : ∫ x in T, lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) ∂μ =
-        lam / 2 * Ip := integral_const_mul _ _
-    have h_const2 : ∫ x in T, 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2) ∂μ =
-        2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv := integral_const_mul _ _
-    -- Chain: 0 ≤ ∫(f+g) = ∫f + ∫g = ∫f + (c₁Ip + c₂Iv)
-    calc 0 ≤ ∫ x in T,
-          ((∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)) +
-           (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) +
-            2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2))) ∂μ := hnn
-      _ = (∫ x in T, (∑ i, ∑ j, a x i j * p x i *
-            (2 * η x * Dη x j * v x)) ∂μ) +
-          ∫ x in T, (lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2) +
-            2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)) ∂μ := h_split1
-      _ = (∫ x in T, (∑ i, ∑ j, a x i j * p x i *
-            (2 * η x * Dη x j * v x)) ∂μ) +
-          (lam / 2 * Ip + 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv) := by
-          rw [h_split2, h_const1, h_const2]
+    let cross : α → ℝ := fun x => ∑ i, ∑ j, a x i j * p x i * (2 * η x * Dη x j * v x)
+    let grad : α → ℝ := fun x => lam / 2 * (η x ^ 2 * ∑ i, (p x i) ^ 2)
+    let lower : α → ℝ := fun x => 2 * Lam ^ 2 * C₀ ^ 2 / lam * (v x ^ 2)
+    have hcross : IntegrableOn cross T μ := hint_eta_cross
+    have hgrad : IntegrableOn grad T μ := hint_eta2p2.const_mul _
+    have hlower : IntegrableOn lower T μ := hv2.const_mul _
+    have hnonneg : 0 ≤ ∫ x in T, (cross + (grad + lower)) x ∂μ :=
+      setIntegral_nonneg hT hpw_nn
+    have hgrad_eq : ∫ x in T, grad x ∂μ = lam / 2 * Ip := integral_const_mul _ _
+    have hlower_eq : ∫ x in T, lower x ∂μ = 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv :=
+      integral_const_mul _ _
+    change 0 ≤ (∫ x in T, cross x ∂μ) + (lam / 2 * Ip + 2 * Lam ^ 2 * C₀ ^ 2 / lam * Iv)
+    clear_value cross grad lower
+    change 0 ≤ ∫ x in T, cross x + (grad + lower) x ∂μ at hnonneg
+    rw [integral_add hcross (hgrad.add hlower)] at hnonneg
+    simp only [Pi.add_apply, integral_add hgrad hlower, hgrad_eq, hlower_eq] at hnonneg
+    exact hnonneg
   /-  (4) Absorb: λIp ≤ (λ/2)Ip + (2Λ²C₀²/λ)Iv  ⟹  Ip ≤ (4Λ²C₀²/λ²)Iv  -/
   have hIv_nn : 0 ≤ Iv :=
     setIntegral_nonneg (hT) (fun x _ => sq_nonneg _)
@@ -316,7 +297,7 @@ theorem setIntegral_sum_sq_le_of_tested_identity {α : Type*} [MeasurableSpace �
     exact setIntegral_mono_set hint_eta2p2
       (ae_of_all _ fun x =>
         mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg _))
-      hST.eventuallyLE
+      (Filter.Eventually.of_forall hST)
   /-  (6) Package: ≤ max 1 (4C₀²Λ²/λ²) · Iv  -/
   calc ∫ x in S, (∑ i, (p x i) ^ 2) ∂μ
       ≤ Ip := hrestrict
@@ -635,7 +616,7 @@ theorem setIntegral_ball_sum_sq_le_of_tested_source (y : E) {r R : ℝ} (hrR : r
     rw [setIntegral_congr_fun Metric.isOpen_ball.measurableSet heq]
     exact setIntegral_mono_set hint_eta2p2
       (ae_of_all _ fun x => mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ => sq_nonneg _))
-      (Metric.ball_subset_ball hrR).eventuallyLE
+      (Filter.Eventually.of_forall (Metric.ball_subset_ball hrR))
   exact hrestrict.trans hIp_bd
 
 end Elliptic

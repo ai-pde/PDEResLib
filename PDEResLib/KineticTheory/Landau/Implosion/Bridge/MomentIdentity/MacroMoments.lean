@@ -101,7 +101,8 @@ theorem integrable_sqrtM1_mul_poly {τ : ℝ} {f : PhaseFn} {Y : Vel 3} (hf : Is
 /-- `M₁^{1/2} f V̊ⱼ` is integrable for a Schwartz slice. -/
 theorem integrable_sqrtM1_mul_coord {τ : ℝ} {f : PhaseFn} {Y : Vel 3} (hf : IsSchwartzFn (f Y))
     (j : Fin 3) : Integrable (fun V => √(B.M1 τ Y V) * f Y V * B.Vring τ Y V j) :=
-  integrable_sqrtM1_mul_poly B hf (polyGrowth_apply j)
+  integrable_sqrtM1_mul_poly B (τ := τ) (f := f) (Y := Y)
+    (ψ := fun w : Vel 3 => w j) hf (polyGrowth_apply j)
 
 /-- Coordinates of a vector moment `∫ h V̊` (integrable coordinates). -/
 theorem integral_smul_Vring_coord {τ : ℝ} {Y : Vel 3} {h : Vel 3 → ℝ}

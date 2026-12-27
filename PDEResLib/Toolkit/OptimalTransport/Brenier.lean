@@ -152,9 +152,9 @@ theorem isOptimal_half_add {μ ν : Measure V} {π π' : Measure (V × V)}
     rw [← two_smul ℝ≥0∞ m, smul_smul, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top,
       one_smul]
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [Measure.map_smul, Measure.map_add _ _ measurable_fst, hπ.isCoupling.map_fst,
+  · rw [Measure.map_smul _ measurable_fst.aemeasurable, Measure.map_add _ _ measurable_fst, hπ.isCoupling.map_fst,
       hπ'.isCoupling.map_fst, hhalf]
-  · rw [Measure.map_smul, Measure.map_add _ _ measurable_snd, hπ.isCoupling.map_snd,
+  · rw [Measure.map_smul _ measurable_snd.aemeasurable, Measure.map_add _ _ measurable_snd, hπ.isCoupling.map_snd,
       hπ'.isCoupling.map_snd, hhalf]
   · rw [transportCost, lintegral_smul_measure, lintegral_add_measure, ← transportCost,
       ← transportCost, hπ.cost_eq, hπ'.cost_eq, ← two_mul, smul_eq_mul, ← mul_assoc,

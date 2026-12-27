@@ -84,7 +84,7 @@ theorem monomial_smul (α : Fin d → ℕ) (r : ℝ) (ξ : E) :
 theorem abs_monomial_le (α : Fin d → ℕ) (ξ : E) : |monomial α ξ| ≤ ‖ξ‖ ^ degree α := by
   unfold monomial degree
   rw [abs_prod, ← prod_pow_eq_pow_sum]
-  refine prod_le_prod (fun i _ => abs_nonneg _) fun i _ => ?_
+  refine prod_le_prod₀ (fun i _ => abs_nonneg _) fun i _ => ?_
   rw [abs_pow]
   refine pow_le_pow_left₀ (abs_nonneg _) ?_ _
   have := PiLp.norm_apply_le ξ i

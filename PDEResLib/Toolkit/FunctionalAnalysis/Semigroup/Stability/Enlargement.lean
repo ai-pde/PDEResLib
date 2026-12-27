@@ -127,22 +127,32 @@ theorem norm_comp_sub_projection_le_of_enlargement
     simp [Q, q, he, map_sub]
   refine opNorm_le_bound _ (by positivity) fun x => ?_
   let F (s : ℝ) := i (q (l (t - s) (A (B s x))))
-  have hF : ContinuousOn F (Icc 0 t) :=
-    (i.comp q).continuous.comp_continuousOn (l.continuousOn_uncurry.comp
-      ((continuousOn_const.sub continuousOn_id).prodMk
-        (A.continuous.comp_continuousOn ((B.continuousOn_apply x).mono Icc_subset_Ici_self)))
-      (fun s hs => ⟨sub_nonneg.mpr hs.2, mem_univ _⟩))
+  have hBcont : ContinuousOn (fun s => B s x) (Icc 0 t) :=
+    (B.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 t ⊆ Ici (0 : ℝ))
+  have hF : ContinuousOn F (Icc 0 t) := by
+    let path (s : ℝ) : ℝ × E := (t - s, A (B s x))
+    have hp : ContinuousOn path (Icc 0 t) :=
+      (continuousOn_const.sub continuousOn_id).prodMk (A.continuous.comp_continuousOn hBcont)
+    have hm : MapsTo path (Icc 0 t) (Ici 0 ×ˢ univ) := by
+      intro s hs
+      exact ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
+    change ContinuousOn ((i.comp q) ∘ ((fun p : ℝ × E => l p.1 p.2) ∘ path)) (Icc 0 t)
+    exact (i.comp q).continuous.comp_continuousOn (l.continuousOn_uncurry.comp hp hm)
   have hFi : IntervalIntegrable F volume 0 t :=
     hF.intervalIntegrable_of_Icc ht
   have hEq : Q (L t x) = Q (B t x) + ∫ s in (0 : ℝ)..t, F s := by
     rw [apply_eq_add_integral_perturbation_left B L (i.comp A) hL ht x, Q.map_add]
-    congr 1
-    have hc : ContinuousOn (fun s => L (t - s) ((i.comp A) (B s x))) (Icc 0 t) :=
-      L.continuousOn_uncurry.comp
-        ((continuousOn_const.sub continuousOn_id).prodMk
-          ((i.comp A).continuous.comp_continuousOn
-            ((B.continuousOn_apply x).mono Icc_subset_Ici_self)))
-        (fun s hs => ⟨sub_nonneg.mpr hs.2, mem_univ _⟩)
+    apply congrArg (Q (B t x) + ·)
+    have hc : ContinuousOn (fun s => L (t - s) ((i.comp A) (B s x))) (Icc 0 t) := by
+      let path (s : ℝ) : ℝ × X := (t - s, (i.comp A) (B s x))
+      have hp : ContinuousOn path (Icc 0 t) :=
+        (continuousOn_const.sub continuousOn_id).prodMk
+          ((i.comp A).continuous.comp_continuousOn hBcont)
+      have hm : MapsTo path (Icc 0 t) (Ici 0 ×ˢ univ) := by
+        intro s hs
+        exact ⟨sub_nonneg.mpr hs.2, mem_univ _⟩
+      change ContinuousOn ((fun p : ℝ × X => L p.1 p.2) ∘ path) (Icc 0 t)
+      exact L.continuousOn_uncurry.comp hp hm
     rw [← Q.intervalIntegral_comp_comm (hc.intervalIntegrable_of_Icc ht)]
     apply intervalIntegral.integral_congr
     intro s hs

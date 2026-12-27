@@ -56,10 +56,8 @@ theorem MemWkpZero.eLpNorm_smul_le {r : ℝ≥0∞}
     eLpNorm (fun x => f x • v x) 1 (μ.restrict Ω) ≤ eLpNorm f r (μ.restrict Ω) *
       (SNormLESNormFDerivOfEqConst F μ p *
         eLpNorm (weakIteratedFDeriv μ Ω 1 v) p (μ.restrict Ω)) := by
-  have hH := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm (p := r)
-    (q := (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞)) (r := 1) hf hv.memLp.1
-    (fun a w => a • w) 1 (Eventually.of_forall fun x => by simp [norm_smul])
-  rw [ENNReal.coe_one, one_mul] at hH
+  have hH := eLpNorm_smul_le_mul_eLpNorm (p := r)
+    (q := (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞)) (r := 1) hf hv.memLp.aestronglyMeasurable
   exact hH.trans (mul_le_mul_right
     (hv.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn) _)
 
@@ -69,10 +67,10 @@ theorem MemWkpZero.integrableOn_smul {r : ℝ≥0∞}
     [ENNReal.HolderTriple r (sobolevConjugate (finrank ℝ E) p) 1] {v : E → F}
     (hv : MemWkpZero μ Ω p 1 v) (hp : 1 ≤ p) (hpn : p < finrank ℝ E) {f : E → ℝ}
     (hf : MemLp f r (μ.restrict Ω)) : IntegrableOn (fun x => f x • v x) Ω μ := by
-  refine memLp_one_iff_integrable.1 ⟨hf.1.smul hv.memLp.1, ?_⟩
-  refine (hv.eLpNorm_smul_le hp hpn hf.1).trans_lt (ENNReal.mul_lt_top hf.2
+  refine memLp_one_iff_integrable.1 ?_
+  refine (hv.eLpNorm_smul_le hp hpn hf.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hf.eLpNorm_lt_top
     (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_))
-  exact (hv.memWkp.memLp_weakIteratedFDeriv le_rfl).2
+  exact (hv.memWkp.memLp_weakIteratedFDeriv le_rfl).eLpNorm_lt_top
 
 /-- **Potentials paired with `W₀^{1,p}(Ω)`**: for `1 ≤ p < n`, `1/s + 1/p* = 1/t`,
 `1/t + 1/p* = 1` (for `p = 2`: `s = n/2`), `u, w ∈ W₀^{1,p}(Ω)` and `V` a.e. strongly measurable
@@ -87,11 +85,13 @@ theorem MemWkpZero.eLpNorm_mul_mul_le {s t : ℝ≥0∞}
       (SNormLESNormFDerivOfEqConst ℝ μ p * eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω))
     := by
   set q : ℝ≥0∞ := (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞)
-  have h1 := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm (p := s) (q := q) (r := t) hV hu.memLp.1
-    (fun a b => a * b) 1 (Eventually.of_forall fun x => by simp [norm_mul])
-  have h2 := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm (p := t) (q := q) (r := 1)
-    (hV.mul hu.memLp.1) hw.memLp.1 (fun a b => a * b) 1
-    (Eventually.of_forall fun x => by simp [norm_mul])
+  have h1 := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := s) (q := q) (r := t)
+    (fun a b : ℝ => a * b) 1 (continuous_fst.mul continuous_snd)
+    hV hu.memLp.aestronglyMeasurable (ae_of_all _ fun x => by simp [norm_mul])
+  have h2 := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := t) (q := q) (r := 1)
+    (fun a b : ℝ => a * b) 1 (continuous_fst.mul continuous_snd)
+    (hV.mul hu.memLp.aestronglyMeasurable) hw.memLp.aestronglyMeasurable
+    (ae_of_all _ fun x => by simp [norm_mul])
   rw [ENNReal.coe_one, one_mul] at h1 h2
   refine h2.trans ?_
   gcongr
@@ -112,18 +112,22 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_apply_mul_le {s t : ℝ≥0∞}
           eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω)) := by
   set q : ℝ≥0∞ := (sobolevConjugate (finrank ℝ E) p : ℝ≥0∞)
   have hDu : AEStronglyMeasurable (weakFDeriv μ Ω u) (μ.restrict Ω) :=
-    (hu.memWkp.memLp_weakFDeriv le_rfl).1
-  have h1 := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm (p := s) (q := (p : ℝ≥0∞)) (r := t) hb hDu
-    (fun y (A : E →L[ℝ] ℝ) => A y) 1 (Eventually.of_forall fun x => by
-      simpa [mul_comm] using (weakFDeriv μ Ω u x).le_opNorm (b x))
-  have h2 := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm (p := t) (q := q) (r := 1)
-    ((isBoundedBilinearMap_apply (𝕜 := ℝ) (E := E) (F := ℝ)).continuous.comp_aestronglyMeasurable
-      (hDu.prodMk hb)) hw.memLp.1 (fun a c => a * c) 1
-    (Eventually.of_forall fun x => by simp [norm_mul])
+    (hu.memWkp.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  have hEval := (isBoundedBilinearMap_apply (𝕜 := ℝ) (E := E) (F := ℝ)).continuous
+  have h1 := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := s) (q := (p : ℝ≥0∞)) (r := t)
+    (fun y (A : E →L[ℝ] ℝ) => A y) 1 (hEval.comp continuous_swap) hb hDu
+    (ae_of_all _ fun x => by simpa [mul_comm] using (weakFDeriv μ Ω u x).le_opNorm (b x))
+  have h2 := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm (p := t) (q := q) (r := 1)
+    (fun a c : ℝ => a * c) 1 (continuous_fst.mul continuous_snd)
+    (hEval.comp_aestronglyMeasurable (hDu.prodMk hb)) hw.memLp.aestronglyMeasurable
+    (ae_of_all _ fun x => by simp [norm_mul])
   rw [ENNReal.coe_one, one_mul] at h1 h2
   refine h2.trans ?_
   gcongr
-  · rw [← eLpNorm_weakFDeriv]; exact h1
+  · rw [← eLpNormWithoutMeasurability_eq
+      (hu.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable, ← eLpNorm_weakFDeriv,
+      eLpNormWithoutMeasurability_eq hDu]
+    exact h1
   · exact hw.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn
 
 section Bundled
@@ -165,17 +169,21 @@ theorem exists_h1Neg_eq_setIntegral {r : ℝ≥0∞}
       ‖L v‖ ≤ (eLpNorm f r (ν.restrict U)).toReal * C * ‖v‖ := by
     intro v
     have hD := (hmem v).memWkp.memLp_weakIteratedFDeriv (j := 1) le_rfl
-    have hle := (hmem v).eLpNorm_smul_le (r := r) (by norm_num) hn hf.1
+    have hle := (hmem v).eLpNorm_smul_le (r := r) (by norm_num) hn hf.aestronglyMeasurable
     simp only [smul_eq_mul] at hle
     have hfin : eLpNorm f r (ν.restrict U) *
         (C * eLpNorm (weakIteratedFDeriv ν U 1 (v : WkpSpace ν U 2 1 ℝ)) (2 : ℝ≥0)
           (ν.restrict U)) ≠ ⊤ :=
-      ENNReal.mul_ne_top hf.2.ne (ENNReal.mul_ne_top ENNReal.coe_ne_top hD.2.ne)
+      ENNReal.mul_ne_top hf.eLpNorm_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top hD.eLpNorm_ne_top)
     have hnorm := WkpSpace.toReal_eLpNorm_le_norm (v : WkpSpace ν U 2 1 ℝ) (j := 1) le_rfl
     calc ‖L v‖ ≤ (∫⁻ x in U, ENNReal.ofReal ‖f x * (v : WkpSpace ν U 2 1 ℝ) x‖ ∂ν).toReal :=
           norm_integral_le_lintegral_norm _
       _ = (eLpNorm (fun x => f x * (v : WkpSpace ν U 2 1 ℝ) x) 1 (ν.restrict U)).toReal := by
-          rw [eLpNorm_one_eq_lintegral_enorm]; simp_rw [ofReal_norm]
+          have hm : AEStronglyMeasurable (fun x => f x * (v : WkpSpace ν U 2 1 ℝ) x)
+              (ν.restrict U) :=
+            hf.aestronglyMeasurable.mul (hmem v).memLp.aestronglyMeasurable
+          rw [eLpNorm_one_eq_lintegral_eNorm hm]
+          simp_rw [ofReal_norm]
       _ ≤ (eLpNorm f r (ν.restrict U) * (C * eLpNorm (weakIteratedFDeriv ν U 1
             (v : WkpSpace ν U 2 1 ℝ)) (2 : ℝ≥0) (ν.restrict U))).toReal :=
           ENNReal.toReal_mono hfin hle

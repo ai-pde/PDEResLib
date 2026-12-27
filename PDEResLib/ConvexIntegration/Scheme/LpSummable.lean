@@ -137,7 +137,10 @@ theorem continuousLp_f : ContinuousLp S.f r (Icc 0 1) := by
     tendsto_iff_edist_tendsto_0.1 (S.continuousOn_lim t₀ ht₀)
   refine h1.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with t ht
-  exact (S.eLpNorm_f_sub_f ht ht₀).symm
+  have hm : AEStronglyMeasurable (fun x => S.f t x - S.f t₀ x) (vol (Fin (n + 1))) :=
+    ((Lp.aestronglyMeasurable (S.lim t)).congr (S.f_ae_eq ht).symm).sub
+      ((Lp.aestronglyMeasurable (S.lim t₀)).congr (S.f_ae_eq ht₀).symm)
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq hm, S.eLpNorm_f_sub_f ht ht₀]
 
 /-- `‖f(t) − F_0(t)‖_{L^r} ≤ B` from a bound `B` on the partial sums of `b`. -/
 theorem eLpNorm_f_sub_le {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {B : ℝ}
@@ -168,7 +171,11 @@ theorem tendstoLocUnifLp_f : TendstoLocUnifLp S.F S.f r := by
   refine (tendsto_iSup_edist_of_tendstoUniformlyOn hU).congr fun q => ?_
   refine iSup_congr fun t => iSup_congr fun ht => ?_
   rw [FL, ← (S.smooth q).eLpNorm_sub_coe r (S.lim t) t]
-  exact (eLpNorm_congr_ae ((ae_eq_refl _).sub (S.f_ae_eq (hsub ht)))).symm
+  have hm : AEStronglyMeasurable (fun x => S.F q t x - S.lim t x) (vol (Fin (n + 1))) :=
+    ((S.smooth q).continuous_slice t).aestronglyMeasurable.sub (Lp.aestronglyMeasurable (S.lim t))
+  exact (PDEResLib.eLpNormWithoutMeasurability_eq hm).symm.trans
+    (PDEResLib.eLpNormWithoutMeasurability_congr_ae
+      ((ae_eq_refl (S.F q t)).sub (S.f_ae_eq (hsub ht)).symm))
 
 /-- `f` is bounded in `L^r` on compact subintervals of `(0,1)`. -/
 theorem locBddLp_f : LocBddLp S.f r := by
@@ -176,7 +183,8 @@ theorem locBddLp_f : LocBddLp S.f r := by
   have hsub : Icc a b ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc ha.le hb.le
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (S.continuousOn_lim.mono hsub)
   refine ⟨max C 0, le_max_right _ _, fun t ht => ?_⟩
-  rw [eLpNorm_congr_ae (S.f_ae_eq (hsub ht)), ← Lp.norm_def]
+  rw [PDEResLib.eLpNormWithoutMeasurability_congr_ae (S.f_ae_eq (hsub ht)),
+    PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable (S.lim t)), ← Lp.norm_def]
   exact (hC t ht).trans (le_max_left _ _)
 
 end LpSummableSeq

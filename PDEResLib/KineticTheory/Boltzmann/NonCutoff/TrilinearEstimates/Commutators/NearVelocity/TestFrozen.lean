@@ -25,7 +25,7 @@ local notation "μ" => Measure.prod (volume : Measure V) (volume.prod (sphereMea
 local notation "μ₀" => Measure.prod (Measure.prod (volume : Measure V) volume) (sphereMeasure 3)
 local notation "Hnorm(" s ", " h ")" =>
   ‖(BesselPotentialSpace.ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM h) :
-    BesselPotentialSpace V ℂ s 2)‖ₑ
+    PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ
 
 /-- The coefficient of the two incoming factors in the signed term in
 AMUXY JFA 2012, Proposition 3.13. -/

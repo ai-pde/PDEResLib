@@ -506,46 +506,52 @@ theorem sum_lap_pd_le_ladN {f : R3 → St5} (hf : IsTestField f) (η : ℝ) (k :
   rw [← pd_lapIter k hf.1 a]
   exact norm_sq_le_wNormSq _
 
-/-- **Lemmas B.2, B.3 (B.2b)**: all `I_j` (`j ≤ 2k+1`, weights `⟨X⟩^{2j+η}`) are controlled by the
-two ends `N_{2k+1}, N_0` of the `Δ`-ladder. -/
-theorem Iw_le_ladder (η : ℝ) (k : ℕ) :
+private theorem Iw_succ_le_of_bounds (η : ℝ) (k : ℕ) {f : R3 → St5}
+    (hf : IsTestField f) (c : ℝ)
+    (h : ∀ a : Fin 3, Iw 1 (η + 2) (2 * k) (pd a f) ≤ 2 *
+      (∫ X, bracket X ^ (2 * ((2 * k : ℕ) : ℝ) * 1 + (η + 2)) *
+        ‖lapIter k (pd a f) X‖ ^ 2) + c * Iw 1 (η + 2) 0 (pd a f)) :
+    Iw 1 η (2 * k + 1) f ≤ 2 * ladN η f (2 * k + 1) + c * Iw 1 η 1 f := by
+  let A (a : Fin 3) : ℝ := ∫ X, bracket X ^ (2 * ((2 * k : ℕ) : ℝ) * 1 + (η + 2)) *
+    ‖lapIter k (pd a f) X‖ ^ 2
+  let B (a : Fin 3) : ℝ := Iw 1 (η + 2) 0 (pd a f)
+  have hA : (∑ a, A a) ≤ ladN η f (2 * k + 1) := sum_lap_pd_le_ladN hf η k
+  have hB : Iw 1 η 1 f = ∑ a, B a := Iw_succ_eq hf η 0
+  have hsumA : (∑ a, 2 * A a) = 2 * ∑ a, A a := (Finset.mul_sum ..).symm
+  have hsumB : (∑ a, c * B a) = c * ∑ a, B a := (Finset.mul_sum ..).symm
+  calc
+    _ = ∑ a : Fin 3, Iw 1 (η + 2) (2 * k) (pd a f) := Iw_succ_eq hf η (2 * k)
+    _ ≤ ∑ a : Fin 3, (2 * A a + c * B a) := Finset.sum_le_sum fun a _ => h a
+    _ = 2 * (∑ a, A a) + c * (∑ a, B a) :=
+      (Finset.sum_add_distrib ..).trans (congrArg₂ (· + ·) hsumA hsumB)
+    _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left hA (by norm_num))
+      (congrArg (c * ·) hB.symm).le
+
+private theorem Iw_le_ladder_of_succ (η : ℝ) (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : R3 → St5, IsTestField f →
-      Iw 1 η (2 * k + 1) f ≤ C * (ladN η f (2 * k + 1) + ladN η f 0) := by
-  rcases k with _ | k
-  · refine ⟨1, zero_le_one, fun f hf => ?_⟩
-    rw [Iw_succ_eq hf]
-    have h := sum_lap_pd_le_ladN hf η 0
-    have e : ∀ a : Fin 3, Iw 1 (η + 2) 0 (pd a f) = ∫ X, bracket X ^ (2 * ((2 * 0 : ℕ) : ℝ) * 1 +
-        (η + 2)) * ‖lapIter 0 (pd a f) X‖ ^ 2 := fun a => by
-      unfold Iw; congr 1; funext X; simp [gradSq_zero, lapIter]
-    simp only [e]
-    have := ladN_nonneg η f 0
-    linarith
+      Iw 1 η (2 * (k + 1) + 1) f ≤ C * (ladN η f (2 * (k + 1) + 1) + ladN η f 0) := by
   obtain ⟨C3, hC3⟩ := interp_B3 one_pos le_rfl (η + 2) (k + 1) one_pos
-  set c3 := |C3|
+  let c3 := |C3|
   obtain ⟨C2, hC2⟩ := interp_B2 one_pos le_rfl η (n := 1) (m := 2 * (k + 1) + 1) (by omega)
     (ν := 1 / (2 * (c3 + 1))) (by positivity)
   refine ⟨4 + 2 * c3 * |C2| + 4, by positivity, fun f hf => ?_⟩
-  set I := Iw 1 η (2 * (k + 1) + 1) f
+  let I := Iw 1 η (2 * (k + 1) + 1) f
   have hI0 := Iw_zero_le_ladN hf η
-  have hL := sum_lap_pd_le_ladN hf η (k + 1)
   have hN0 := ladN_nonneg η f 0
   have hNt := ladN_nonneg η f (2 * (k + 1) + 1)
   have hIw0 := Iw_nonneg 1 η 0 f
-  have hII : ∀ a : Fin 3, Iw 1 (η + 2) (2 * (k + 1)) (pd a f) ≤ (1 + 1) *
+  have hII : ∀ a : Fin 3, Iw 1 (η + 2) (2 * (k + 1)) (pd a f) ≤ 2 *
       (∫ X, bracket X ^ (2 * ((2 * (k + 1) : ℕ) : ℝ) * 1 + (η + 2)) *
-        ‖lapIter (k + 1) (pd a f) X‖ ^ 2) + c3 * Iw 1 (η + 2) 0 (pd a f) := fun a =>
-    (hC3 _ (isTestField_pd hf a)).trans (by
-      gcongr
-      · exact Iw_nonneg _ _ _ _
-      · exact le_abs_self _)
-  have h1 : I ≤ 2 * ladN η f (2 * (k + 1) + 1) + c3 * Iw 1 η 1 f := by
-    have e1 : Iw 1 η 1 f = ∑ a : Fin 3, Iw 1 (η + 2) 0 (pd a f) := Iw_succ_eq hf η 0
-    rw [show I = ∑ a : Fin 3, Iw 1 (η + 2) (2 * (k + 1)) (pd a f) from Iw_succ_eq hf η _,
-      e1, Finset.mul_sum]
-    refine (Finset.sum_le_sum fun a _ => hII a).trans ?_
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum]
-    linarith
+        ‖lapIter (k + 1) (pd a f) X‖ ^ 2) + c3 * Iw 1 (η + 2) 0 (pd a f) := by
+    intro a
+    let Y := Iw 1 (η + 2) 0 (pd a f)
+    have hY : C3 * Y ≤ c3 * Y :=
+      mul_le_mul_of_nonneg_right (le_abs_self C3) (Iw_nonneg 1 (η + 2) 0 (pd a f))
+    have h3a := hC3 (pd a f) (isTestField_pd hf a)
+    rw [show (1 : ℝ) + 1 = 2 by norm_num] at h3a
+    exact h3a.trans (add_le_add le_rfl hY)
+  have h1 : I ≤ 2 * ladN η f (2 * (k + 1) + 1) + c3 * Iw 1 η 1 f :=
+    Iw_succ_le_of_bounds η (k + 1) hf c3 hII
   have h2 := hC2 f hf
   have hc3 : 0 ≤ c3 := abs_nonneg _
   have h3 : c3 * Iw 1 η 1 f ≤ c3 * (1 / (2 * (c3 + 1)) * I + C2 * Iw 1 η 0 f) :=
@@ -559,10 +565,31 @@ theorem Iw_le_ladder (η : ℝ) (k : ℕ) :
   have h6 : c3 * (C2 * Iw 1 η 0 f) ≤ c3 * (|C2| * ladN η f 0) := mul_le_mul_of_nonneg_left h5 hc3
   have h7 : c3 * (1 / (2 * (c3 + 1)) * I) ≤ 1 / 2 * I := by
     rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right h4 hI
-  have : 0 ≤ c3 * |C2| * ladN η f 0 := by positivity
-  have : 0 ≤ c3 * |C2| * ladN η f (2 * (k + 1) + 1) := by positivity
+  have hP0 : 0 ≤ c3 * |C2| * ladN η f 0 := by positivity
+  have hPt : 0 ≤ c3 * |C2| * ladN η f (2 * (k + 1) + 1) := by positivity
   rw [mul_add] at h3
-  nlinarith
+  linarith only [h1, h3, h6, h7, hP0, hPt, hNt, hN0]
+
+/-- **Lemmas B.2, B.3 (B.2b)**: all `I_j` (`j ≤ 2k+1`, weights `⟨X⟩^{2j+η}`) are controlled by the
+two ends `N_{2k+1}, N_0` of the `Δ`-ladder. -/
+theorem Iw_le_ladder (η : ℝ) (k : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ f : R3 → St5, IsTestField f →
+      Iw 1 η (2 * k + 1) f ≤ C * (ladN η f (2 * k + 1) + ladN η f 0) := by
+  rcases k with _ | k
+  · refine ⟨1, zero_le_one, fun f hf => ?_⟩
+    change Iw 1 η 1 f ≤ 1 * (ladN η f 1 + ladN η f 0)
+    rw [one_mul]
+    have h1 : Iw 1 η 1 f ≤ ladN η f 1 := by
+      rw [Iw_succ_eq hf η 0]
+      have e (a : Fin 3) : Iw 1 (η + 2) 0 (pd a f) =
+          ∫ X, bracket X ^ (2 * ((2 * 0 : ℕ) : ℝ) * 1 + (η + 2)) *
+            ‖lapIter 0 (pd a f) X‖ ^ 2 := by
+        unfold Iw
+        exact integral_congr_ae (ae_of_all _ fun X => by simp [gradSq_zero, lapIter])
+      simp only [e]
+      exact sum_lap_pd_le_ladN hf η 0
+    exact h1.trans (le_add_of_nonneg_right (ladN_nonneg η f 0))
+  · exact Iw_le_ladder_of_succ η k
 
 /-- All `I_j`, `j ≤ 2k+1`, are controlled by the two ends of the ladder. -/
 theorem Iw_le_ladder_all (η : ℝ) (k : ℕ) :

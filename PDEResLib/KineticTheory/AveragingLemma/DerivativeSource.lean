@@ -228,13 +228,17 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv
       _ ≤ ∫⁻ η, P₀ η + 9 * (R : ℝ≥0∞) ^ 2 * P₁ η := setLIntegral_le_lintegral _ _
       _ = _ := by
         rw [lintegral_add_right _ (hP₁.const_mul _), lintegral_const_mul _ hP₁]
+  have hDm : AEStronglyMeasurable (t • D) (volume.restrict Ω) := hweak.2.1.aestronglyMeasurable
+  have hFm : AEStronglyMeasurable (fun η => F (η + t • k) - F η) (volume.restrict A) :=
+    ((hF.comp (measurable_add_const _)).sub hF).aestronglyMeasurable
   have hsq : ∫⁻ η in A, ‖F (η + t • k) - F η‖ₑ ^ 2 ≤
       ‖t‖ₑ ^ 2 * ∫⁻ η in Ω, ‖D η‖ₑ ^ 2 := by
     calc ∫⁻ η in A, ‖F (η + t • k) - F η‖ₑ ^ 2
         = eLpNorm (fun η => F (η + t • k) - F η) 2 (volume.restrict A) ^ 2 :=
-          (eLpNorm_two_sq _).symm
+          by rw [← eLpNormWithoutMeasurability_eq hFm, eLpNorm_two_sq]
       _ ≤ eLpNorm (t • D) 2 (volume.restrict Ω) ^ 2 := by gcongr
-      _ = ∫⁻ η in Ω, ‖(t • D) η‖ₑ ^ 2 := eLpNorm_two_sq _
+      _ = ∫⁻ η in Ω, ‖(t • D) η‖ₑ ^ 2 := by
+        rw [← eLpNormWithoutMeasurability_eq hDm, eLpNorm_two_sq]
       _ = _ := by
         simp only [Pi.smul_apply, enorm_smul, mul_pow]
         exact lintegral_const_mul' _ _ (by simp)

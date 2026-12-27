@@ -1,3 +1,4 @@
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Paraproduct.Function
 
 /-!
@@ -15,6 +16,7 @@ import PDEResLib.Toolkit.FunctionSpaces.Besov.Paraproduct.Function
   `Δ_j = Δ_j Δ̃_j` (`blockFn_sum_window`) and use `‖∂_e K_j‖_{L¹} ≤ C 2^j |e|` (dilation).
 -/
 
+open PDEResLib
 open MeasureTheory SchwartzMap Filter Topology
 open scoped FourierTransform ENNReal Convolution
 open LineDeriv
@@ -47,7 +49,7 @@ theorem integrable_comp_sub_mul {𝕜 : Type*} [NormedRing 𝕜] {φ f : V → �
   haveI : ENNReal.HolderTriple r' r 1 := ⟨by rw [inv_one, hr']⟩
   have hφx : MemLp (fun y => φ (x - y)) r' volume :=
     (hφ r' hr'1).comp_measurePreserving (Measure.measurePreserving_sub_left volume x)
-  exact memLp_one_iff_integrable.mp (hf.mul' hφx)
+  exact memLp_one_iff_integrable.mp (hφx.fun_mul hf)
 
 /-- The same in the form `t ↦ φ(t) f(x − t)`. -/
 theorem integrable_mul_comp_sub {𝕜 : Type*} [NormedRing 𝕜] {φ f : V → 𝕜}
@@ -124,9 +126,9 @@ theorem hasFDerivAt_conv (φ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : MemLp f r vol
       (weight (Module.finrank ℝ V + 1) (x₀ - y) * ‖f y‖))
     (Metric.ball_mem_nhds x₀ one_pos) ?_ ?_ ?_ ?_ ?_ ?_
   · exact Eventually.of_forall fun x =>
-      (φ.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul hf.1
+      (φ.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul hf.aestronglyMeasurable
   · exact integrable_comp_sub_mul (fun q _ => φ.memLp q volume) hf x₀
-  · exact hf.1.smul (hφc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+  · exact hf.aestronglyMeasurable.smul (hφc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
   · refine ae_of_all _ fun y x hx => ?_
     rw [norm_smul]
     calc ‖f y‖ * ‖fderiv ℝ φ (x - y)‖
@@ -162,7 +164,7 @@ theorem fderiv_conv_apply (φ : 𝓢(V, ℂ)) {f : V → ℂ} (hf : MemLp f r vo
     fun q _ => ((SchwartzMap.fderivCLM ℝ V ℂ φ).memLp q volume).norm
   have hint : Integrable (fun y => f y • fderiv ℝ φ (x - y)) volume := by
     refine (integrable_comp_sub_mul hD hf.norm x).mono' ?_ (ae_of_all _ fun y => ?_)
-    · exact hf.1.smul ((SchwartzMap.fderivCLM ℝ V ℂ φ).continuous.comp
+    · exact hf.aestronglyMeasurable.smul ((SchwartzMap.fderivCLM ℝ V ℂ φ).continuous.comp
         (continuous_const.sub continuous_id)).aestronglyMeasurable
     · rw [norm_smul, mul_comm]
   rw [conv_eq, (hasFDerivAt_conv φ hf x).fderiv, ContinuousLinearMap.integral_apply hint,
@@ -257,8 +259,13 @@ theorem eLpNorm_fderiv_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (e
     rfl
   have hmeas : AEStronglyMeasurable (fun s : V => ‖fderiv ℝ (F : V → ℂ) s e‖) volume :=
     (∂_{e} F : 𝓢(V, ℂ)).continuous.norm.aestronglyMeasurable
-  rw [← eLpNorm_norm, hfun, eLpNorm_const_smul, YoungConvolution.eLpNorm_dilate volume hN hmeas,
-    ← mul_assoc, eLpNorm_norm]
+  have hscaled : AEStronglyMeasurable
+      (fun t => fderiv ℝ (FourierSchwartz.scaledKernel m hN : V → ℂ) t e) volume :=
+    (∂_{e} (FourierSchwartz.scaledKernel m hN) : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
+  have hbase : AEStronglyMeasurable (fun t => fderiv ℝ (F : V → ℂ) t e) volume :=
+    (∂_{e} F : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
+  rw [← eLpNorm_norm _ hscaled, hfun, eLpNorm_const_smul,
+    YoungConvolution.eLpNorm_dilate volume hN hmeas, ← mul_assoc, eLpNorm_norm _ hbase]
   congr 1
   rw [div_one, ENNReal.toReal_one, ENNReal.rpow_one, Real.enorm_eq_ofReal (by positivity),
     ← ENNReal.ofReal_mul (by positivity)]
@@ -266,15 +273,19 @@ theorem eLpNorm_fderiv_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (e
   field_simp
 
 theorem eLpNorm_fderiv_apply_le (F : V → ℂ) (e : V) :
-    eLpNorm (fun t => fderiv ℝ F t e) 1 volume ≤
-      eLpNorm (fun t => fderiv ℝ F t) 1 volume * ‖e‖ₑ := by
-  refine (eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (c := ‖e‖₊)
-    (f := fun t => fderiv ℝ F t e) (g := fun t => fderiv ℝ F t)
-    (ae_of_all _ fun t => ?_) 1).trans_eq ?_
-  · rw [mul_comm]
-    exact (fderiv ℝ F t).le_opNNNorm e
-  · rw [ENNReal.smul_def, smul_eq_mul, mul_comm]
-    rfl
+    eLpNormWithoutMeasurability (fun t => fderiv ℝ F t e) 1 volume ≤
+      eLpNormWithoutMeasurability (fderiv ℝ F) 1 volume * ‖e‖ₑ := by
+  rw [mul_comm, ← ofReal_norm]
+  exact eLpNormWithoutMeasurability_le_mul_of_ae_le_mul
+    (ae_of_all _ fun t => ((fderiv ℝ F t).le_opNorm e).trans_eq (mul_comm _ _))
+
+theorem eLpNorm_fderiv_apply_le_of_aestronglyMeasurable {F : V → ℂ} (e : V)
+    (hF : AEStronglyMeasurable (fderiv ℝ F) volume) :
+    eLpNorm (fun t => fderiv ℝ F t e) 1 volume ≤ eLpNorm (fderiv ℝ F) 1 volume * ‖e‖ₑ := by
+  have he : AEStronglyMeasurable (fun t => fderiv ℝ F t e) volume :=
+    hF.apply_continuousLinearMap e
+  rw [← eLpNormWithoutMeasurability_eq he, ← eLpNormWithoutMeasurability_eq hF]
+  exact eLpNorm_fderiv_apply_le F e
 
 /-- **Commutator estimate** for a Schwartz kernel and a Lipschitz function:
 `‖φ ⋆ (a h) − a (φ ⋆ h)‖_{L^r} ≤ (∫ |t| |φ(t)| dt) L ‖h‖_{L^r}`. -/
@@ -290,7 +301,7 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
   set MH := M ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] H with hMH
   have hMm : MemLp M 1 volume :=
     memLp_one_iff_integrable.mpr (by simpa using φ.integrable_pow_mul volume 1)
-  have hah : MemLp (fun y => a y * h y) r volume := hh.mul' ha'
+  have hah : MemLp (fun y => a y * h y) r volume := ha'.fun_mul hh
   have hS : ∀ q : ℝ≥0∞, 1 ≤ q → MemLp (φ : V → ℂ) q volume := fun q _ => φ.memLp q volume
   have hae := YoungConvolution.ae_convolutionExistsAt_bilin volume
     (ContinuousLinearMap.lsmul ℝ ℝ) (p := r) (r := 1) (q := r) Fact.out le_rfl
@@ -333,14 +344,21 @@ theorem eLpNorm_commutator_le (φ : 𝓢(V, ℂ)) {a h : V → ℂ} {L : ℝ} (h
         ≤ ENNReal.ofReal 1 :=
           ENNReal.ofReal_le_ofReal ContinuousLinearMap.opNorm_lsmul_le
       _ = 1 := ENNReal.ofReal_one
-  calc _ ≤ eLpNorm (L • MH) r volume := eLpNorm_mono_ae hpt
+  have hφm := φ.continuous.aestronglyMeasurable (μ := (volume : Measure V))
+  have hconv₁ := hφm.convolution (ContinuousLinearMap.mul ℂ ℂ) hah.aestronglyMeasurable
+  have hconv₂ := hφm.convolution (ContinuousLinearMap.mul ℂ ℂ) hh.aestronglyMeasurable
+  have hm : AEStronglyMeasurable (fun x =>
+      ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (fun y => a y * h y)) x -
+        a x * ((φ : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] h) x) volume :=
+    hconv₁.sub (ha'.aestronglyMeasurable.mul hconv₂)
+  calc _ ≤ eLpNorm (L • MH) r volume := eLpNorm_mono_ae hm hpt
     _ = ENNReal.ofReal L * eLpNorm MH r volume := by
         rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hL0]
     _ ≤ ENNReal.ofReal L * (1 * (eLpNorm M 1 volume * eLpNorm H r volume)) := by
         gcongr
-        exact (YoungConvolution.eLpNorm_convolution_le_bilin_one_left volume _ hMm.1
-          hh.norm.1 Fact.out).trans (mul_le_mul_left hlsmul _)
-    _ = _ := by rw [one_mul, hH, eLpNorm_norm, moment]; ring
+        exact (YoungConvolution.eLpNorm_convolution_le_bilin_one_left volume _ hMm.aestronglyMeasurable
+          hh.norm.aestronglyMeasurable Fact.out).trans (mul_le_mul_left hlsmul _)
+    _ = _ := by rw [one_mul, hH, eLpNorm_norm _ hh.aestronglyMeasurable, moment]; ring
 
 end MomentsAux
 
@@ -424,14 +442,18 @@ theorem exists_fderiv_blockFn_le :
       max (D 0) (D 1) * ENNReal.ofReal ((2 : ℝ) ^ (j : ℝ)) * ‖e‖ₑ := by
     rcases j with _ | j
     · rw [Nat.cast_zero, Real.rpow_zero, ENNReal.ofReal_one, mul_one]
-      exact (MomentsAux.eLpNorm_fderiv_apply_le (χ.kernel 0) e).trans
+      exact (MomentsAux.eLpNorm_fderiv_apply_le_of_aestronglyMeasurable e
+        (((𝓕⁻ (χ.blockSchwartz 0) : 𝓢(V, ℂ)).smooth 1).continuous_fderiv
+          one_ne_zero).aestronglyMeasurable).trans
         (mul_le_mul_left (le_max_left (D 0) (D 1)) _)
     · rw [kernel, fourierInv_blockSchwartz_succ, MomentsAux.eLpNorm_fderiv_scaledKernel]
       calc ENNReal.ofReal (2 ^ j) * eLpNorm (fun t => fderiv ℝ
             ((𝓕⁻ (χ.blockSchwartz 1) : 𝓢(V, ℂ)) : V → ℂ) t e) 1 volume
           ≤ ENNReal.ofReal (2 ^ j) * (D 1 * ‖e‖ₑ) := by
             gcongr
-            exact MomentsAux.eLpNorm_fderiv_apply_le _ e
+            exact MomentsAux.eLpNorm_fderiv_apply_le_of_aestronglyMeasurable e
+              (((𝓕⁻ (χ.blockSchwartz 1) : 𝓢(V, ℂ)).smooth 1).continuous_fderiv
+                one_ne_zero).aestronglyMeasurable
         _ ≤ ENNReal.ofReal ((2 : ℝ) ^ ((j + 1 : ℕ) : ℝ)) * (max (D 0) (D 1) * ‖e‖ₑ) := by
             gcongr
             · rw [Real.rpow_natCast]
@@ -451,11 +473,11 @@ theorem exists_fderiv_blockFn_le :
   calc _ ≤ eLpNorm H r volume *
         eLpNorm ((∂_{e} (𝓕⁻ (χ.blockSchwartz j)) : 𝓢(V, ℂ)) : V → ℂ) 1 volume :=
         YoungConvolution.eLpNorm_convolution_mulC_le_one_left volume
-          (∂_{e} (𝓕⁻ (χ.blockSchwartz j)) : 𝓢(V, ℂ)).continuous.aestronglyMeasurable hH.1 Fact.out
+          (∂_{e} (𝓕⁻ (χ.blockSchwartz j)) : 𝓢(V, ℂ)).continuous.aestronglyMeasurable hH.aestronglyMeasurable Fact.out
     _ ≤ (∑ i ∈ window j, eLpNorm (χ.blockFn i h) r volume) *
         (max (D 0) (D 1) * ENNReal.ofReal ((2 : ℝ) ^ (j : ℝ)) * ‖e‖ₑ) := by
         gcongr
-        · exact eLpNorm_sum_le (fun i _ => (χ.memLp_blockFn i hh).1) Fact.out
+        · exact eLpNorm_sum_le Fact.out
         · exact hker
     _ = _ := by ring
 

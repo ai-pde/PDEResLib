@@ -20,6 +20,9 @@ namespace LinearStability
 
 variable (P : ImplodingProfile)
 
+local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
+  IsBoundedSMul.continuousSMul
+
 /-! ### Consistency across the spaces `X^n_η` -/
 
 section Consistency

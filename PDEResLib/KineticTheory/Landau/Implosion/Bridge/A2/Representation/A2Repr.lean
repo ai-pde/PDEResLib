@@ -130,8 +130,9 @@ theorem densK_nonneg (hϖ : 0 < ϖ) (k : ℕ) (X : R3) (u v : St5) :
 /-- `wNormSq` is continuous. -/
 theorem continuous_wNormSq_fun : Continuous wNormSq := by
   unfold wNormSq
-  exact continuous_finsetSum _ fun c _ => continuous_const.mul
-    ((continuous_norm.comp (PiLp.continuous_apply 2 _ c)).pow 2)
+  refine continuous_finsetSum _ fun c _ => ?_
+  have hc : Continuous (fun v : St5 => v c) := PiLp.continuous_apply 2 _ c
+  exact continuous_const.mul (hc.norm.pow 2)
 
 /-- `fun q : St5 × St5 => densK w η ϖ k X q.1 q.2` is continuous. -/
 theorem continuous_densK (k : ℕ) (X : R3) :

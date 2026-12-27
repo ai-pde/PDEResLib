@@ -31,6 +31,10 @@ private theorem AMUXY.JFA.eLpNorm_schwartz_weightedMeasure (p : ℝ) (f : S) :
   have h := eLpNorm_sqrt_smul (μ := (volume : Measure V))
     w.continuous_of_top.measurable.aemeasurable (ae_of_all _ fun v => (w.pos_of_top v).le)
     (f : V → ℝ)
+  have hmul : AEStronglyMeasurable (fun v => √(w v) • f v) (volume : Measure V) :=
+    w.continuous_of_top.measurable.sqrt.aestronglyMeasurable.smul f.continuous.aestronglyMeasurable
+  rw [eLpNormWithoutMeasurability_eq hmul,
+    eLpNormWithoutMeasurability_eq f.continuous.aestronglyMeasurable] at h
   have hw (v : V) : Real.sqrt (w v) = bracket v ^ p := by
     rw [show w v = bracket v ^ (2 * p) from rfl, Real.sqrt_eq_rpow,
       ← Real.rpow_mul (bracket_pos v).le, show 2 * p * (1 / 2) = p by ring]
@@ -38,7 +42,7 @@ private theorem AMUXY.JFA.eLpNorm_schwartz_weightedMeasure (p : ℝ) (f : S) :
 
 private theorem AMUXY.JFA.SchwartzMap.memWeightedVelocityL2 (p : ℝ) (f : S) :
     MemLp f 2 ((ContinuousWeight.bracketRpow V (2 * p)).measure volume) := by
-  refine ⟨f.continuous.aestronglyMeasurable, ?_⟩
+  rw [memLp_iff]
   rw [eLpNorm_schwartz_weightedMeasure, ← eLpNorm_congr_ae (coeFn_weightedSchwartzToLp p 2 f)]
   exact (Lp.memLp _).eLpNorm_lt_top
 
@@ -52,7 +56,7 @@ theorem AMUXY.JFA.WeightedVelocityL2.enorm_ofSchwartz (b : ℝ) (f : S) :
   rw [WeightedVelocityL2.ofSchwartz, Lp.enorm_def,
     eLpNorm_congr_ae (MemLp.coeFn_toLp (SchwartzMap.memWeightedVelocityL2 (b / 2) f)),
     eLpNorm_schwartz_weightedMeasure,
-    eLpNorm_two_bracket_mul_eq]
+    eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ f.continuous.aestronglyMeasurable]
   rw [weightedVelocityEnergy, show 2 * (b / 2) = b by ring]
 
 private theorem NonCutoff.IsPowerLawNonCutoff.memLp_schwartz_collisionVector
@@ -60,7 +64,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.memLp_schwartz_collisionVector
     (hK : IsPowerLawNonCutoff K s γ) (h : S) :
     MemLp (velocityCollisionVector h) 2 K.collisionMeasure := by
   obtain ⟨A, hA, hbound⟩ := hK.exists_schwartz_energy_le_weightedSobolev
-  refine ⟨(measurable_velocityCollisionVector h.continuous.measurable).aestronglyMeasurable, ?_⟩
+  rw [memLp_iff]
   have he := ne_top_of_le_ne_top (by finiteness) (hbound h)
   rw [nonIsotropicEnergy_eq_eLpNorm_velocityCollisionVector_sq K h.continuous.measurable] at he
   exact lt_top_iff_ne_top.mpr (fun hh => he (by rw [hh]; simp))

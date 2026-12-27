@@ -67,7 +67,9 @@ theorem exists_lipschitz_ae_eq_top_of_dist_lt (hL : HasLipschitzBoundary (Ω : S
   refine ⟨g, hgc, hgf, hgB, fun x hx y hy hxy => ?_⟩
   obtain ⟨x', y', h1, h2, h3, hlen⟩ := hpath x hx y hy hxy
   set D := eLpNorm (weakIteratedFDeriv μ Ω 1 f) ⊤ (μ.restrict Ω)
-  rw [eLpNorm_weakFDeriv] at hgL
+  rw [← eLpNormWithoutMeasurability_eq (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
+    eLpNorm_weakFDeriv,
+    eLpNormWithoutMeasurability_eq (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable] at hgL
   calc ‖g x - g y‖ₑ ≤ ‖g x - g x'‖ₑ + ‖g x' - g y'‖ₑ + ‖g y' - g y‖ₑ := by
         rw [show g x - g y = (g x - g x') + (g x' - g y') + (g y' - g y) by abel]
         exact (enorm_add_le _ _).trans (add_le_add_left (enorm_add_le _ _) _)

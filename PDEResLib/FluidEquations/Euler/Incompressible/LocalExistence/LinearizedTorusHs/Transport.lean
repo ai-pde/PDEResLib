@@ -329,9 +329,14 @@ private theorem coeff_commutator_deriv (hs : (Fintype.card d : ℝ) / 2 + 1 < s)
   rw [TorusSobolev.coeff_besselCommutator, hg, ← TorusSobolev.coeff_besselCommutator hs,
       TorusSobolev.coeff_besselCommutator_eq hs, TorusSobolev.coeff_mulCLM,
       e1]
-  congr 2
-  funext m
-  ring
+  have hcomm :
+      (fun m : d → ℤ => ((bracket m ^ s : ℝ) : ℂ) *
+        (2 * Real.pi * Complex.I * (m j : ℂ) * TorusSobolev.coeff g m)) =
+      (fun m => 2 * Real.pi * Complex.I * (m j : ℂ) *
+        (((bracket m ^ s : ℝ) : ℂ) * TorusSobolev.coeff g m)) := by
+    funext m
+    ring
+  rw [hcomm]
 
 /-- **`Hˢ` energy bound** for the transport operator, `s > d/2 + 1`:
 `Re ⟨(v·∇)w, w⟩_{Hˢ} ≥ −C ‖v‖_{Hˢ} ‖w‖²_{Hˢ}` for real divergence-free `v` and `w ∈ H^{s+1}`. -/

@@ -65,9 +65,11 @@ variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {F : Type*} [Normed
 
 /-- `‖f‖_{L^q(S ∪ T)} ≤ ‖f‖_{L^q(S)} + ‖f‖_{L^q(T)}` for `1 ≤ q`. -/
 theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞} (hq : 1 ≤ q) :
-    eLpNorm f q (ν.restrict (S ∪ T)) ≤ eLpNorm f q (ν.restrict S) + eLpNorm f q (ν.restrict T) := by
+    eLpNormWithoutMeasurability f q (ν.restrict (S ∪ T)) ≤
+      eLpNormWithoutMeasurability f q (ν.restrict S) +
+        eLpNormWithoutMeasurability f q (ν.restrict T) := by
   rcases eq_or_ne q ⊤ with rfl | hqt
-  · simp only [eLpNorm_exponent_top]
+  · simp only [eLpNormWithoutMeasurability_top]
     refine eLpNormEssSup_le_of_ae_enorm_bound ((ae_restrict_union_iff _ _ _).2 ⟨?_, ?_⟩)
     · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict S)] with x hx
       exact hx.trans le_self_add
@@ -75,7 +77,7 @@ theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞}
       exact hx.trans le_add_self
   have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
   have hQ : 1 ≤ q.toReal := by simpa using ENNReal.toReal_mono hqt hq
-  simp only [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqt]
+  simp only [eLpNormWithoutMeasurability_eq_lintegral hq0 hqt]
   calc (∫⁻ x in S ∪ T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal)
       ≤ (∫⁻ x in S, ‖f x‖ₑ ^ q.toReal ∂ν + ∫⁻ x in T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal) :=
         ENNReal.rpow_le_rpow (lintegral_union_le _ _ _) (by positivity)
@@ -85,14 +87,19 @@ theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞}
 /-- `‖f‖_{L^q(A)} ≤ ∑ᵢ ‖f‖_{L^q(Bᵢ)}` if `A ⊆ ⋃ᵢ Bᵢ` (a finite union), `1 ≤ q`. -/
 theorem eLpNorm_restrict_le_sum {ι : Type*} (s : Finset ι) {A : Set α} (B : ι → Set α)
     (hAB : A ⊆ ⋃ i ∈ s, B i) (f : α → F) {q : ℝ≥0∞} (hq : 1 ≤ q) :
-    eLpNorm f q (ν.restrict A) ≤ ∑ i ∈ s, eLpNorm f q (ν.restrict (B i)) := by
+    eLpNormWithoutMeasurability f q (ν.restrict A) ≤
+      ∑ i ∈ s, eLpNormWithoutMeasurability f q (ν.restrict (B i)) := by
   classical
   suffices H : ∀ s : Finset ι,
-      eLpNorm f q (ν.restrict (⋃ i ∈ s, B i)) ≤ ∑ i ∈ s, eLpNorm f q (ν.restrict (B i)) from
-    (eLpNorm_mono_measure _ (Measure.restrict_mono hAB le_rfl)).trans (H s)
+      eLpNormWithoutMeasurability f q (ν.restrict (⋃ i ∈ s, B i)) ≤
+        ∑ i ∈ s, eLpNormWithoutMeasurability f q (ν.restrict (B i)) from
+    (eLpNormWithoutMeasurability_mono_measure (Measure.restrict_mono hAB le_rfl)).trans (H s)
   intro s
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty =>
+    simp only [Finset.notMem_empty, iUnion_of_empty, iUnion_empty, Measure.restrict_empty,
+      Finset.sum_empty, nonpos_iff_eq_zero]
+    rw [eLpNormWithoutMeasurability_eq (aestronglyMeasurable_zero_measure f), eLpNorm_measure_zero]
   | insert a s ha ih =>
     rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
     exact (eLpNorm_restrict_union_le _ _ f hq).trans (add_le_add le_rfl ih)
@@ -116,8 +123,8 @@ theorem MemWkp.eLpNorm_sub_coneAverage_le {U : Opens E} {A : Set E} {f : E → F
     (hcone : ∀ x ∈ A, finiteCone x c h r ⊆ U) :
     eLpNorm (f - coneAverage μ f c r ρ) p (μ.restrict A) ≤
       ENNReal.ofReal (ρ * (‖c‖ + r)) * eLpNorm (weakFDeriv μ U f) p (μ.restrict U) := by
-  set g := hf.memLp.1.mk f
-  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.1.ae_eq_mk
+  set g := hf.memLp.aestronglyMeasurable.mk f
+  have hfg : f =ᵐ[μ.restrict U] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
   have hg : MemWkp μ U p 1 g := hf.congr_ae hfg
   have hBU : ∀ x ∈ A, ∀ y ∈ coneBall c r ρ, x + y ∈ U := fun x hx y hy =>
     hcone x hx (add_mem_finiteCone_of_mem_coneBall hρ hρh hy)
@@ -137,8 +144,8 @@ theorem MemWkp.eLpNorm_sub_coneAverage_le {U : Opens E} {A : Set E} {f : E → F
     filter_upwards [ae_restrict_of_ae_restrict_of_subset hAU hfg, ae_restrict_mem hA] with x h₁ h₂
     simp only [Pi.sub_apply, h₁, havg x h₂]
   rw [h₁, eLpNorm_congr_ae (weakFDeriv_congr_ae hfg)]
-  refine PDEResLib.eLpNorm_sub_coneAverage_le hf.memLp.1.stronglyMeasurable_mk hr hρ hA
-    (fun x hx => integrableOn_comp_add_of_memLp hf.memLp.1.stronglyMeasurable_mk hp1 hg.memLp
+  refine PDEResLib.eLpNorm_sub_coneAverage_le hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hr hρ hA
+    (fun x hx => integrableOn_comp_add_of_memLp hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk hp1 hg.memLp
       (measure_coneBall_ne_top μ c r ρ) (hBU x hx)) hp1 hp fun y hy => ?_
   have hseg : ∀ x ∈ A, ∀ t ∈ Icc (0 : ℝ) 1, x + t • y ∈ U := by
     intro x hx t ht
@@ -232,7 +239,11 @@ theorem exists_eLpNorm_restrict_le_of_coneConditionOn {h θ : ℝ} (hh : 0 < h) 
     obtain ⟨d, hd, hxd⟩ := mem_iUnion₂.1 (hD U A h hcone hx)
     exact mem_iUnion₂.2 ⟨d, hd, hx, hxd⟩
   have hq1 : 1 ≤ q := hp1.trans hpq
+  have hm : AEStronglyMeasurable f (μ.restrict A) :=
+    hf.memLp.aestronglyMeasurable.mono_measure (Measure.restrict_mono hAU le_rfl)
+  rw [← eLpNormWithoutMeasurability_eq hm]
   refine (eLpNorm_restrict_le_sum D B hB f hq1).trans ?_
+  refine (Finset.sum_le_sum fun i _ => eLpNormWithoutMeasurability_le).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun d _ => ?_
   exact hmain d U (B d) f

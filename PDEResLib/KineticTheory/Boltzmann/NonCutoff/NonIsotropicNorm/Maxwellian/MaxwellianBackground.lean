@@ -53,7 +53,6 @@ private theorem norm_sub_sq_le_two_mul_fourier_quadratic {p : ℝ} (h₀ : 0 ≤
   nlinarith [mul_nonneg h₀ (sq_nonneg ‖u - v‖),
     mul_nonneg (sub_nonneg.mpr h₁) (sub_nonneg.mpr hx)]
 
-set_option maxHeartbeats 600000 in
 /-- The upper estimate in Lemma 2.17, uniform in the angular cutoff,
 with the homogeneous Fourier term left explicit. -/
 theorem HasAngularTailBound.cutoff_collisionDifferenceEnergyWith_le_maxwellian_add_fourier
@@ -223,7 +222,6 @@ private theorem min_sq_le_exp_deficit {b x : ℝ} (hb : 0 < b) (hx : 0 ≤ x) :
   · rw [min_eq_right h, mul_one, div_le_div_iff₀ (by positivity) ht]
     nlinarith [mul_nonneg hb.le (sub_nonneg.mpr h)]
 
-set_option maxHeartbeats 600000 in
 /-- The angular lower bound controls the high-frequency order-s Fourier
 energy by the Maxwellian collision-difference energy. -/
 theorem HasAngularTailBound.exists_lintegral_fourier_high_le_collisionDifferenceEnergyWith
@@ -370,13 +368,14 @@ theorem HasAngularTailBound.exists_lintegral_fourier_le_collisionDifferenceEnerg
   let U (ξ : Vel d) := ENNReal.ofReal (‖F ξ‖ ^ 2)
   let W (ξ : Vel d) := ENNReal.ofReal (‖ξ‖ ^ (2 * s))
   have hE : MeasurableSet E := measurableSet_le measurable_const continuous_norm.measurable
-  have hUF : Measurable U :=
-    ((FourierL2.continuous_fourier_of_integrable hgi.ofReal).norm.pow 2).measurable.ennreal_ofReal
+  have hgiC : Integrable (fun v => (g v : ℂ)) := hgi.ofReal
+  have hFc : Continuous F := FourierL2.continuous_fourier_of_integrable hgiC
+  have hUF : Measurable U := (hFc.norm.pow 2).measurable.ennreal_ofReal
   have hf₂ : Integrable (fun v => ‖(g v : ℂ)‖ ^ 2) := by
     simpa only [Complex.norm_real, Real.norm_eq_abs, sq_abs] using hg₂
   have hU : (∫⁻ ξ, U ξ) = ∫⁻ v : Vel d, ENNReal.ofReal (g v ^ 2) := by
     rw [← ofReal_integral_eq_lintegral_ofReal hg₂ (ae_of_all _ fun _ => sq_nonneg _)]
-    have he := FourierL2.lintegral_enorm_fourier_sq_eq_ofReal hgi.ofReal hf₂
+    have he := FourierL2.lintegral_enorm_fourier_sq_eq_ofReal hgiC hf₂
     have hg (v : Vel d) : ‖(g v : ℂ)‖ ^ 2 = g v ^ 2 := by
       rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
     have hx : (∫ v : Vel d, ‖(g v : ℂ)‖ ^ 2) = ∫ v : Vel d, g v ^ 2 :=
@@ -403,7 +402,6 @@ theorem HasAngularTailBound.exists_lintegral_fourier_le_collisionDifferenceEnerg
   rw [add_mul, mul_add D, mul_add B]
   exact add_le_add (le_add_right le_rfl) (le_add_left le_rfl)
 
-set_option maxHeartbeats 800000 in
 /-- AMUXY JFA (2012), Lemma 2.17, on the Fourier-invertible core. The
 remainder here only needs the unweighted squared L² norm of the test. -/
 theorem HasAngularTailBound.exists_collisionDifferenceEnergyWith_sq_le
@@ -432,8 +430,11 @@ theorem HasAngularTailBound.exists_collisionDifferenceEnergyWith_sq_le
     let ν : Measure Z := (volume.prod volume).prod (sphereMeasure d)
     have hstar : Measure.QuasiMeasurePreserving (fun x : Z => x.1.2) ν volume :=
       Measure.quasiMeasurePreserving_snd.comp Measure.quasiMeasurePreserving_fst
+    have hzero₀ : ∀ᵐ x : Z ∂ν, f x.1.2 ^ 2 = 0 :=
+      MeasureTheory.QuasiMeasurePreserving.ae hstar
+        (p := fun v => f v ^ 2 = 0) hz
     have hzero : ∀ᵐ x : Z ∂K.collisionMeasure, f x.1.2 ^ 2 = 0 :=
-      (withDensity_absolutelyContinuous ν _).ae_le (hstar.ae hz)
+      (withDensity_absolutelyContinuous ν _).ae_le hzero₀
     have he : collisionDifferenceEnergyWith K (fun v => f v ^ 2) g = 0 := by
       unfold collisionDifferenceEnergyWith
       calc

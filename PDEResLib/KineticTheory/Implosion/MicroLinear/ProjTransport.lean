@@ -342,7 +342,7 @@ theorem Dab_projMacro_freeTransport_eq {B' : Background} (hB' : B.Sibling B') {s
     (sm_basis B' _ s), B'.Dab_mulX_option Wt s (hr _) (sm_basis B' _ s),
     Fintype.sum_prod_type]
   have hφ := SymCalc.phi_pos Wt X
-  congr 1
+  apply congrArg₂ (· + ·)
   · refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ =>
       Finset.sum_congr rfl fun o _ => ?_
     simp only [lT, GT, ψT, List.length_append, List.length_singleton, dXL_append_ml, m]

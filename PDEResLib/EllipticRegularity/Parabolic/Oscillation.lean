@@ -456,8 +456,11 @@ theorem measureToPointwise_pdgClass {γ μ₀ : ℝ} (hγ : 0 ≤ γ) (hμ₀ : 
     le_trans (by gcongr; exact min_le_left _ _) hinfo
   obtain ⟨p, hp1, hp2, hS0⟩ := exists_initial_window P hr hum hμ₁ (ℓ := h₁ / 8) (by positivity)
     (by linarith [sq_nonneg r]) hinfo'
+  let S := {σ | σ ∈ Ioc p (p + h₁ / 8) ∧ σ ∈ Ioi (z.1 - r ^ 2) ∧
+    ENNReal.ofReal (μ₁ / 2) * μY (P.spatial.ball z.2 (r / 2)) ≤
+      μY (P.spatial.ball z.2 (r / 2) ∩ {x | u (σ, x) ≤ 0})}
   have hout1 := hV1' z r hr u hu hu1 (r / 2) hr2 (by linarith) p (by rw [hlam₁sq]; linarith)
-    (by linarith [sq_nonneg r]) _ (fun σ hσ => hσ.1) (fun σ hσ => hσ.2.1) hS0 (fun σ hσ => hσ.2.2)
+    (by linarith [sq_nonneg r]) S (fun σ hσ => hσ.1) (fun σ hσ => hσ.2.1) hS0 (fun σ hσ => hσ.2.2)
   -- the chain, at the scale `a`
   set a := lam₁ * r / 8 with ha
   have ha0 : 0 < a := by positivity

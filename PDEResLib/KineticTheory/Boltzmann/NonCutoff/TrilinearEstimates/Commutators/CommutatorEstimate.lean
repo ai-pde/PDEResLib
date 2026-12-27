@@ -39,7 +39,8 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_L2_gaussianLocalized_le
     simp only [weightedVelocityEnergy, gaussianLocalized_apply]
     exact hbnd f
   have h₃ := h₂.trans (mul_le_mul' le_rfl (hW f.continuous.measurable))
-  rw [weightedVelocityEnergy_eq_eLpNorm_sq, zero_div] at h₃
+  rw [weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _
+      (U f).continuous.aestronglyMeasurable, zero_div] at h₃
   simp only [Real.rpow_zero, one_mul] at h₃
   have h₄ := ENNReal.rpow_le_rpow h₃ (by norm_num : 0 ≤ (1 / 2 : ℝ))
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul] at h₄
@@ -55,8 +56,11 @@ private theorem AMUXY.JFA.exists_gaussianLocalized_L1_add_L2_le (p : ℝ) :
   refine ⟨D, hD, fun f => ?_⟩
   have he (q : ℝ≥0∞) :
       eLpNorm ((U f).postcompCLM Complex.ofRealCLM) q volume = eLpNorm (U f : V → ℝ) q volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
-  simpa only [← gaussianLocalized_postcomp_ofReal, he, eLpNorm_two_bracket_mul_eq,
+    eLpNorm_congr_norm_ae ((U f).postcompCLM Complex.ofRealCLM).continuous.aestronglyMeasurable
+      (U f).continuous.aestronglyMeasurable
+      (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
+  simpa only [← gaussianLocalized_postcomp_ofReal, he,
+    eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ f.continuous.aestronglyMeasurable,
     weightedVelocityEnergy, show 2 * (p / 2) = p by ring] using h f
 
 /-- Gaussian localization of any positive width is bounded from the collision energy
@@ -66,7 +70,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianLocalized_sobolev_le_of_pos
     (hK : IsPowerLawNonCutoff K s γ) (a : ℝ) (ha : 0 < a) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ h : S,
       ‖(BesselPotentialSpace.ofSchwartz ((gaussianLocalized a ha h).postcompCLM Complex.ofRealCLM) :
-        BesselPotentialSpace V ℂ s 2)‖ₑ ≤ D * nonIsotropicEnergy K h ^ (1 / 2 : ℝ) := by
+        PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ ≤ D * nonIsotropicEnergy K h ^ (1 / 2 : ℝ) := by
   obtain ⟨b₀, hb₀, hlimit⟩ := hK.grazing_asymptotic
   obtain ⟨A, hA, h⟩ := exists_enorm_sq_ofSchwartz_maxwellianPower_le_nonIsotropicEnergy
     K hK.s_pos hK.s_lt_one hK.neg_three_lt_gamma hb₀ hK.forward_supported hK.measurable_angular
@@ -83,7 +87,7 @@ private theorem NonCutoff.IsPowerLawNonCutoff.exists_gaussianLocalized_sobolev_l
     (hK : IsPowerLawNonCutoff K s γ) :
     ∃ D : ℝ≥0∞, D ≠ ⊤ ∧ ∀ h : S,
       ‖(BesselPotentialSpace.ofSchwartz ((U h).postcompCLM Complex.ofRealCLM) :
-        BesselPotentialSpace V ℂ s 2)‖ₑ ≤ D * nonIsotropicEnergy K h ^ (1 / 2 : ℝ) :=
+        PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ ≤ D * nonIsotropicEnergy K h ^ (1 / 2 : ℝ) :=
   hK.exists_gaussianLocalized_sobolev_le_of_pos (1 / 40) (by norm_num)
 
 /-- AMUXY JFA 2012, Proposition 3.13. The sharp commutator bound has

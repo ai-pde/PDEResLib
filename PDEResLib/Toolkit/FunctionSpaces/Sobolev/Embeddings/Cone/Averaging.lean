@@ -183,8 +183,7 @@ theorem integrableOn_comp_add_of_memLp {g : E → F} (hg : StronglyMeasurable g)
     {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hgp : MemLp g p (μ.restrict U)) (hS : μ S ≠ ⊤) {x : E}
     (hxS : ∀ y ∈ S, x + y ∈ U) : IntegrableOn (fun y => g (x + y)) S μ := by
   haveI : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hS
-  refine MemLp.integrable hp1 ⟨(hg.comp_measurable (measurable_const_add x)).aestronglyMeasurable,
-    lt_of_le_of_lt ?_ hgp.2⟩
+  refine MemLp.integrable hp1 (lt_of_le_of_lt ?_ hgp.eLpNorm_lt_top)
   have := eLpNorm_comp_add_right_restrict_le (μ := μ) g (A := S) (h := x)
     (fun y hy => by rw [add_comm]; exact hxS y hy) p
   simpa only [add_comm _ x] using this
@@ -335,14 +334,14 @@ theorem eLpNorm_restrict_le_of_forall_enorm_le {A : Set α} (hA : MeasurableSet 
   rcases eq_or_ne q ⊤ with rfl | hq
   · simp only [ENNReal.toReal_top, div_zero, sub_zero, ENNReal.rpow_one, ENNReal.rpow_zero,
       mul_one]
-    rw [eLpNorm_exponent_top]
+    rw [eLpNorm_exponent_top hT]
     exact eLpNormEssSup_le_of_ae_enorm_bound (ae_restrict_of_forall_mem hA hm)
   have hP0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hPQ : p.toReal ≤ q.toReal := ENNReal.toReal_mono hq hpq
   have hQ0 : 0 < q.toReal := hP0.trans_le hPQ
   have hq0 : q ≠ 0 := (ENNReal.toReal_pos_iff.1 hQ0).1.ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hq,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hq hT,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hT]
   calc (∫⁻ x in A, ‖T x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal)
       ≤ (m ^ (q.toReal - p.toReal) * ∫⁻ x in A, ‖T x‖ₑ ^ p.toReal ∂ν) ^ (1 / q.toReal) := by
         gcongr
@@ -378,9 +377,10 @@ theorem ofReal_mul_rpow_mul_ofReal_mul_rpow {a b : ℝ} (ha : 0 ≤ a) (hb : 0 �
 
 /-- `‖f‖_{Lᵖ} ≤ K` iff `∫ ‖f‖ᵖ ≤ Kᵖ`, for `0 < p < ∞`. -/
 theorem eLpNorm_le_iff_lintegral_rpow_le {f : α → F} {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤)
-    {K : ℝ≥0∞} : eLpNorm f p ν ≤ K ↔ ∫⁻ x, ‖f x‖ₑ ^ p.toReal ∂ν ≤ K ^ p.toReal := by
+    {K : ℝ≥0∞} : eLpNormWithoutMeasurability f p ν ≤ K ↔
+      ∫⁻ x, ‖f x‖ₑ ^ p.toReal ∂ν ≤ K ^ p.toReal := by
   have hP0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, ← ENNReal.rpow_le_rpow_iff hP0,
+  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp, ← ENNReal.rpow_le_rpow_iff hP0,
     ← ENNReal.rpow_mul, one_div_mul_cancel hP0.ne', ENNReal.rpow_one]
 
 /-- **Summation of dyadic increments**: if `F j → g` in measure, `‖F 0‖_{L^q} ≤ K₀` and
@@ -398,7 +398,7 @@ theorem eLpNorm_le_of_tendstoInMeasure_of_dyadic {Fs : ℕ → α → F} {g : α
       calc eLpNorm (Fs (J + 1)) q ν = eLpNorm (Fs J + (Fs (J + 1) - Fs J)) q ν := by
             rw [add_sub_cancel]
         _ ≤ eLpNorm (Fs J) q ν + eLpNorm (Fs (J + 1) - Fs J) q ν :=
-            eLpNorm_add_le (hF J) ((hF (J + 1)).sub (hF J)) hq
+            eLpNorm_add_le hq
         _ ≤ (K₀ + c * ∑ j ∈ Finset.range J, r ^ j) + c * r ^ J := add_le_add ih (hstep J)
         _ = K₀ + c * ∑ j ∈ Finset.range (J + 1), r ^ j := by
             rw [Finset.sum_range_succ, mul_add, add_assoc]
@@ -408,7 +408,8 @@ theorem eLpNorm_le_of_tendstoInMeasure_of_dyadic {Fs : ℕ → α → F} {g : α
     rw [← ENNReal.tsum_geometric]
     exact ENNReal.sum_le_tsum _
   obtain ⟨ns, _, hae⟩ := hlim.exists_seq_tendsto_ae
-  exact (Lp.eLpNorm_lim_le_liminf_eLpNorm (fun i => hF (ns i)) g hae).trans
+  have hg := aestronglyMeasurable_of_tendsto_ae atTop (fun i => hF (ns i)) hae
+  exact (Lp.eLpNorm_lim_le_liminf_eLpNorm (fun i => hF (ns i)) g hg hae).trans
     (liminf_le_of_frequently_le' (Frequently.of_forall fun i => hbound (ns i)))
 
 end Interpolation
@@ -435,12 +436,13 @@ theorem enorm_coneAverage_le {g : E → F} {c : E} {r ρ : ℝ} (hr : 0 < r) (h�
     (hi : IntegrableOn (fun y => g (x + y)) (coneBall c r ρ) μ) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     (hp : p ≠ ⊤) :
     ‖coneAverage μ g c r ρ x‖ₑ ≤
-      (μ (coneBall c r ρ))⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict U) := by
+      (μ (coneBall c r ρ))⁻¹ ^ (1 / p.toReal) *
+        eLpNormWithoutMeasurability g p (μ.restrict U) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hP1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   refine le_rpow_one_div_mul_of_rpow_le (by linarith) ?_
   have h := enorm_coneAverage_rpow_le hr hρ hxU hi hP1
-  rwa [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, ← ENNReal.rpow_mul,
+  rwa [eLpNormWithoutMeasurability_eq_lintegral hp0 hp, ← ENNReal.rpow_mul,
     one_div_mul_cancel (by linarith), ENNReal.rpow_one]
 
 /-- **(b′) Approximation in `Lᵖ`, norm form**: if every translation by `y ∈ coneBall c r ρ`
@@ -453,9 +455,11 @@ theorem eLpNorm_sub_coneAverage_le {g : E → F} (hg : StronglyMeasurable g) {c 
     eLpNorm (g - coneAverage μ g c r ρ) p (μ.restrict A) ≤ K := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hP1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
-  rw [eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
+  rw [← eLpNormWithoutMeasurability_eq
+    (hg.sub (stronglyMeasurable_coneAverage hg c r ρ)).aestronglyMeasurable,
+    eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
   exact lintegral_sub_coneAverage_rpow_le hg hr hρ hA hi hP1 fun y hy =>
-    (eLpNorm_le_iff_lintegral_rpow_le hp0 hp).1 (htr y hy)
+    (eLpNorm_le_iff_lintegral_rpow_le hp0 hp).1 (eLpNormWithoutMeasurability_le.trans (htr y hy))
 
 /-- **(c′) Dyadic increments, norm form**: under the translation estimate
 `‖g (· + k) - g‖_{Lᵖ(S_k)} ≤ K` on the sets `S_k` of `enorm_coneAverage_half_sub_rpow_le`,
@@ -473,7 +477,8 @@ theorem enorm_coneAverage_half_sub_le {g : E → F} (hg : StronglyMeasurable g) 
   have hP1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   refine le_rpow_one_div_mul_of_rpow_le (by linarith) ?_
   refine (enorm_coneAverage_half_sub_rpow_le hg hr hρ hi₁ hi₂ hP1 (K := K ^ p.toReal)
-    fun k => (eLpNorm_le_iff_lintegral_rpow_le hp0 hp).1 (htr k)).trans (le_of_eq ?_)
+    fun k => (eLpNorm_le_iff_lintegral_rpow_le hp0 hp).1
+      (eLpNormWithoutMeasurability_le.trans (htr k))).trans (le_of_eq ?_)
   ring
 
 /-- `(ρ₁ 2^{-j})^α = ρ₁^α (2^{-α})^j`. -/
@@ -645,16 +650,16 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
       rwa [← add_assoc, add_sub_cancel] at this
   -- (a) for the first average
   have hM0 : ∀ x ∈ A, ‖Fs 0 x‖ₑ ≤ a₀ * Ng := fun x hx =>
-    enorm_coneAverage_le hr (hρpos 0) (hBU x hx _ (hρpos 0) (by linarith [hρlt 0]))
-      (hint x hx _ (hρpos 0) (by linarith [hρlt 0])) hp1 hp
+    (enorm_coneAverage_le hr (hρpos 0) (hBU x hx _ (hρpos 0) (by linarith [hρlt 0]))
+      (hint x hx _ (hρpos 0) (by linarith [hρlt 0])) hp1 hp).trans
+        (mul_le_mul_right eLpNormWithoutMeasurability_le _)
   -- `Lᵖ` bounds
   have hgA : eLpNorm g p (μ.restrict A) ≤ Ng :=
     eLpNorm_mono_measure _ (Measure.restrict_mono hAU le_rfl)
   have hL0 : eLpNorm (Fs 0) p (μ.restrict A) ≤ Ng + ENNReal.ofReal (ρ₁ ^ s) * G := by
     have e : Fs 0 = g - (g - Fs 0) := by rw [sub_sub_cancel]
     rw [e]
-    refine (eLpNorm_sub_le hg.aestronglyMeasurable
-      (hg.aestronglyMeasurable.sub (hFm 0).aestronglyMeasurable) hp1).trans ?_
+    refine (eLpNorm_sub_le hp1).trans ?_
     gcongr
     simpa [hρs_def] using hB 0
   have hLj : ∀ j, eLpNorm (Fs (j + 1) - Fs j) p (μ.restrict A) ≤
@@ -662,8 +667,7 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
     intro j
     have e : Fs (j + 1) - Fs j = (g - Fs j) - (g - Fs (j + 1)) := by abel
     rw [e]
-    refine (eLpNorm_sub_le (hg.aestronglyMeasurable.sub (hFm j).aestronglyMeasurable)
-      (hg.aestronglyMeasurable.sub (hFm (j + 1)).aestronglyMeasurable) hp1).trans ?_
+    refine (eLpNorm_sub_le hp1).trans ?_
     have hle : ENNReal.ofReal (ρs (j + 1) ^ s) ≤ ENNReal.ofReal (ρs j ^ s) := by
       refine ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (hρpos _).le ?_ hs.le)
       rw [hρsucc]; linarith [hρpos j]
@@ -698,8 +702,7 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
       _ = cc * N * rr ^ j := by ring
   -- convergence of the averages
   have hconv : TendstoInMeasure (μ.restrict A) Fs atTop g := by
-    refine tendstoInMeasure_of_tendsto_eLpNorm hp0 (fun j => (hFm j).aestronglyMeasurable)
-      hg.aestronglyMeasurable ?_
+    refine tendstoInMeasure_of_tendsto_eLpNorm hp0 ?_
     have hlim : Tendsto (fun j => ENNReal.ofReal (ρs j ^ s) * G) atTop (𝓝 0) := by
       have h1 : Tendsto (fun j : ℕ => ρ₁ ^ s * ((1 / 2 : ℝ) ^ s) ^ j) atTop (𝓝 0) := by
         simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
@@ -740,13 +743,13 @@ theorem exists_eLpNorm_restrict_le_of_translation (c : E) {r h s : ℝ} (hr : 0 
   obtain ⟨C, hC, hmain⟩ := exists_eLpNorm_restrict_le_aux μ (F := F) c hr hh hp1 hp hpq hpqs
   refine ⟨C, hC, fun U A g G hA hAU hcone hgU htr => ?_⟩
   -- replace `g` by a strongly measurable representative
-  set g' := hgU.1.mk g
-  have hgg' : g =ᵐ[μ.restrict U] g' := hgU.1.ae_eq_mk
+  set g' := hgU.aestronglyMeasurable.mk g
+  have hgg' : g =ᵐ[μ.restrict U] g' := hgU.aestronglyMeasurable.ae_eq_mk
   have hmem : ∀ ρ ∈ Ioo 0 (h / 2), ∀ x ∈ A, insert x (finiteCone x c (2 * ρ) r) ⊆ U :=
     fun ρ hρ x hx => insert_subset (hAU hx)
       ((finiteCone_mono (by linarith [hρ.2]) le_rfl).trans (hcone x hx))
   rw [eLpNorm_congr_ae (ae_restrict_of_ae_restrict_of_subset hAU hgg'), eLpNorm_congr_ae hgg']
-  refine hmain U A g' G hgU.1.stronglyMeasurable_mk hA hcone (hgU.ae_eq hgg') ?_ hAU
+  refine hmain U A g' G hgU.aestronglyMeasurable.stronglyMeasurable_mk hA hcone (hgU.ae_eq hgg') ?_ hAU
   intro ρ hρ S k hS hSk
   have hSU : S ⊆ U := fun z hz => by
     obtain ⟨x, hx, h₁, -⟩ := hSk z hz

@@ -34,10 +34,15 @@ private theorem AMUXY.JFA.gaussianWeightedInputEnergy_regularizedKineticRatio_eq
   let R := K.regularizedPower γ
   let F (x : Z) := Real.sqrt (M x.1.2) * perturbationInputDifference f g (collisionPair x) ^ 2
   let w (x : Z) := regularizedKineticRatio γ ‖x.1.1 - x.1.2‖
-  have hF : Measurable F := by
-    simp only [F, perturbationInputDifference, stdMaxwellian_def]
+  have hΔ : Measurable (fun x : Z => perturbationInputDifference f g (collisionPair x)) := by
+    unfold perturbationInputDifference collisionPair
     fun_prop
-  have hw : Measurable w := (measurable_regularizedKineticRatio γ).comp (by fun_prop)
+  have hM : Measurable (fun x : Z => Real.sqrt (M x.1.2)) :=
+    (continuous_maxwellian.measurable.comp measurable_fst.snd).sqrt
+  have hF : Measurable F := hM.mul (hΔ.pow_const 2)
+  have hdist : Measurable (fun x : Z => ‖x.1.1 - x.1.2‖) :=
+    (measurable_fst.fst.sub measurable_fst.snd).norm
+  have hw : Measurable w := (measurable_regularizedKineticRatio γ).comp hdist
   have hR : Measurable R.kin := by
     change Measurable (fun r : ℝ => (1 + r ^ 2) ^ (γ / 2))
     fun_prop
@@ -92,7 +97,7 @@ private theorem AMUXY.JFA.two_weight_pairing_bound (K : CollisionKernel 3) (hkm 
   have hLp (u : V → ℝ) (hu : Measurable u) :
       (weightedVelocityEnergy β u) ^ p =
         eLpNorm (fun v => bracket v ^ (β / 2) * u v) 2 volume := by
-    rw [eLpNorm_two_bracket_mul_eq (β / 2) u]
+    rw [eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable (β / 2) hu.aestronglyMeasurable]
     simp only [weightedVelocityEnergy, p, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
   have hI' := ENNReal.rpow_le_rpow (mul_le_mul_right hI 2) hp
   have hT' := ENNReal.rpow_le_rpow hT hp

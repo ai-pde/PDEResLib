@@ -49,7 +49,10 @@ theorem tendstoLocUnifLp_ρ : TendstoLocUnifLp (fun q => (D.sq q).ρ) D.ρ p := 
     (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact isCompact_Icc).1
       (D.tendstoLocallyUniformlyOn_ρ.mono hsub)
   refine (tendsto_iSup_edist_of_tendstoUniformlyOn hU).congr fun q => ?_
-  exact iSup_congr fun t => iSup_congr fun ht => (D.eLpNorm_ρ_sq_sub_ρ (hsub ht) q).symm
+  refine iSup_congr fun t => iSup_congr fun ht => ?_
+  have hm := (((D.sq q).ρ_smooth.memLp t p).sub (D.memLp_ρ t)).aestronglyMeasurable
+  exact (D.eLpNorm_ρ_sq_sub_ρ (hsub ht) q).symm.trans
+    (PDEResLib.eLpNormWithoutMeasurability_eq (p := p) hm).symm
 
 /-- `u_q → u` in `L^{p'}`, locally uniformly in time on `(0,1)`. -/
 theorem tendstoLocUnifLp_u : TendstoLocUnifLp (fun q => (D.sq q).u) D.u p' := by
@@ -60,7 +63,10 @@ theorem tendstoLocUnifLp_u : TendstoLocUnifLp (fun q => (D.sq q).u) D.u p' := by
     (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact isCompact_Icc).1
       (D.tendstoLocallyUniformlyOn_u.mono hsub)
   refine (tendsto_iSup_edist_of_tendstoUniformlyOn hU).congr fun q => ?_
-  exact iSup_congr fun t => iSup_congr fun ht => (D.eLpNorm_u_sq_sub_u (hsub ht) q).symm
+  refine iSup_congr fun t => iSup_congr fun ht => ?_
+  have hm := (((D.sq q).u_smooth.memLp t p').sub (D.memLp_u t)).aestronglyMeasurable
+  exact (D.eLpNorm_u_sq_sub_u (hsub ht) q).symm.trans
+    (PDEResLib.eLpNormWithoutMeasurability_eq (p := p') hm).symm
 
 /-- `R_q → 0` in `L¹`, locally uniformly in time on `(0,1)`. -/
 theorem tendstoLocUnifLp_R : TendstoLocUnifLp (fun q => (D.sq q).R) (fun _ _ => 0) 1 := by
@@ -73,11 +79,13 @@ theorem tendstoLocUnifLp_R : TendstoLocUnifLp (fun q => (D.sq q).R) (fun _ _ => 
   have hsub : ∀ q ≥ q₀, Icc a b ⊆ J q := fun q hq t ht =>
     J_mono hq (mem_J_iff_lt_min.2 (hq₀.trans_le (min_le_min ht.1 (by linarith [ht.2]))))
   have hbound : ∀ q ≥ q₀,
-      (⨆ t ∈ Icc a b, eLpNorm (fun x => (D.sq q).R t x - 0) 1 (vol (Fin (n + 1))))
+      (⨆ t ∈ Icc a b, PDEResLib.eLpNormWithoutMeasurability
+        (fun x => (D.sq q).R t x - 0) 1 (vol (Fin (n + 1))))
         ≤ ENNReal.ofReal (dyad (q + 1)) := by
     intro q hq
     refine iSup₂_le fun t ht => ?_
     simp only [sub_zero]
+    rw [PDEResLib.eLpNormWithoutMeasurability_eq ((D.sq q).R_smooth.continuous_slice t).aestronglyMeasurable]
     have hfin : eLpNorm ((D.sq q).R t) 1 (vol (Fin (n + 1))) ≠ ⊤ :=
       ((D.sq q).R_smooth.periodic t).eLpNorm_ne_top ((D.sq q).R_smooth.continuous_slice t) 1
     rw [← ENNReal.ofReal_toReal hfin]
@@ -94,7 +102,8 @@ theorem locBddLp_ρ : LocBddLp D.ρ p := by
   have hsub := Icc_subset_Ioo_of ha hb
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (D.continuousOn_limρ.mono hsub)
   refine ⟨max C 0, le_max_right _ _, fun t ht => ?_⟩
-  rw [D.ρ_eq_of_mem (hsub ht), ← Lp.norm_def]
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq (D.memLp_ρ t).aestronglyMeasurable,
+    D.ρ_eq_of_mem (hsub ht), ← Lp.norm_def]
   exact (hC t ht).trans (le_max_left _ _)
 
 /-- `u` is bounded in `L^{p'}` on compact subintervals of `(0,1)`. -/
@@ -103,7 +112,8 @@ theorem locBddLp_u : LocBddLp D.u p' := by
   have hsub := Icc_subset_Ioo_of ha hb
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (D.continuousOn_limu.mono hsub)
   refine ⟨max C 0, le_max_right _ _, fun t ht => ?_⟩
-  rw [D.u_eq_of_mem (hsub ht), ← Lp.norm_def]
+  rw [PDEResLib.eLpNormWithoutMeasurability_eq (D.memLp_u t).aestronglyMeasurable,
+    D.u_eq_of_mem (hsub ht), ← Lp.norm_def]
   exact (hC t ht).trans (le_max_left _ _)
 
 /-- The hypotheses of the passage to the limit in the weak formulation. -/

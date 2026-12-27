@@ -149,7 +149,8 @@ theorem continuousOn_uncurry [CompleteSpace X] :
   have hp1 : 0 ≤ p.1 := hp.1
   set K := M * Real.exp (ω * (p.1 + 1))
   have h2 : Tendsto (fun q : ℝ × X => T q.1 p.2) (𝓝[Ici 0 ×ˢ univ] p) (𝓝 (T p.1 p.2)) :=
-    ((T.continuousOn_apply p.2).comp continuousOn_fst (fun q hq => hq.1)) p hp
+    ((T.continuousOn_apply p.2).comp continuousOn_fst
+      (fun _ (hq : _ ∈ Ici (0 : ℝ) ×ˢ (univ : Set X)) => hq.1)) p hp
   have h1 : Tendsto (fun q : ℝ × X => T q.1 (q.2 - p.2)) (𝓝[Ici 0 ×ˢ univ] p) (𝓝 0) := by
     have hlim : Tendsto (fun q : ℝ × X => K * ‖q.2 - p.2‖) (𝓝[Ici 0 ×ˢ univ] p) (𝓝 0) := by
       have : Tendsto (fun q : ℝ × X => ‖q.2 - p.2‖) (𝓝 p) (𝓝 0) := by

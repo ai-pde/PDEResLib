@@ -23,13 +23,14 @@ local notation "Y" => V × (V × Ω)
 local notation "μ" => Measure.prod (volume : Measure V) (volume.prod (sphereMeasure 3))
 local notation "cS" => SchwartzMap.postcompCLM (E := V) Complex.ofRealCLM
 local notation "Hnorm(" s ", " h ")" =>
-  ‖(BesselPotentialSpace.ofSchwartz (cS h) : BesselPotentialSpace V ℂ s 2)‖ₑ
+  ‖(BesselPotentialSpace.ofSchwartz (cS h) : PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ
 
 /-- The ordinary velocity (L^2) norm is controlled by (H^s) for (sge0). -/
 theorem AMUXY.JFA.eLpNorm_two_le_sobolev {s : ℝ} (hs : 0 ≤ s) (h : S) :
     eLpNorm h 2 volume ≤ Hnorm(s, h) := by
   have hnorm : eLpNorm (cS h) 2 volume = eLpNorm h 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
+    eLpNorm_congr_norm_ae (cS h).continuous.aestronglyMeasurable h.continuous.aestronglyMeasurable
+      (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
   rw [← hnorm, ← BesselPotentialSpace.enorm_ofSchwartz_zero]
   exact BesselPotentialSpace.enorm_le_enorm_of_le hs
     (BesselPotentialSpace.ofSchwartz _) (BesselPotentialSpace.ofSchwartz _) (by simp)

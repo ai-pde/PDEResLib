@@ -96,7 +96,7 @@ theorem IsPeriodic.pipe (μ : ℝ) (j : Fin d) : IsPeriodic (ConvexIntegration.p
 /-- If `2 ≤ μ`, then `pipe P μ j` is smooth. -/
 theorem contDiff_pipe (hμ : 2 ≤ μ) (j : Fin d) : ContDiff ℝ ∞ (pipe P μ j) := by
   rw [pipe_eq_prod_fun]
-  exact contDiff_prod' fun i _ => (pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ ℝ i)
+  exact contDiff_prod' fun i _ => (pipeFactor_contDiff P hμ j i).comp (contDiff_apply ℝ (fun _ => ℝ) i)
 
 /-- If `2 ≤ μ`, then `pipe P μ j` is continuous. -/
 theorem continuous_pipe (hμ : 2 ≤ μ) (j : Fin d) : Continuous (pipe P μ j) :=

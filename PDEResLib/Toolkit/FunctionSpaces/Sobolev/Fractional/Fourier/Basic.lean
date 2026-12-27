@@ -83,11 +83,14 @@ theorem fracDiffENorm_two_sq_eq (hf : MemLp f 2 volume) (σ : ℝ) :
       fracFourierConst (Module.finrank ℝ E) σ *
         homogeneousSobolevENorm σ (hf.toLp f : 𝓢'(E, F)) ^ 2 := by
   have h := fracDiffENorm_rpow_eq_lintegral_translation (μ := (volume : Measure E)) (s := σ)
-    two_ne_zero ENNReal.ofNat_ne_top hf.1
+    two_ne_zero ENNReal.ofNat_ne_top hf.aestronglyMeasurable
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat] at h
   rw [h, ← lintegral_lintegral_enorm_sub_comp_add_right_sq hf σ]
   refine lintegral_congr fun h => ?_
-  rw [eLpNorm_two_sq, div_eq_mul_inv, mul_comm σ 2]
+  have hm : AEStronglyMeasurable (fun x => f (x + h) - f x) volume :=
+    (hf.aestronglyMeasurable.comp_measurePreserving (measurePreserving_add_right volume h)).sub
+      hf.aestronglyMeasurable
+  rw [← eLpNormWithoutMeasurability_eq hm, eLpNorm_two_sq, div_eq_mul_inv, mul_comm σ 2]
 
 end Seminorm
 

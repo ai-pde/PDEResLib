@@ -40,9 +40,7 @@ theorem le_exp_neg_mul_add_integral_of_ae_le {E e σ : ℝ → ℝ} {κ a b t : 
     have h1 := he'.absolutelyContinuousOnInterval_intervalIntegral (c := a) (by simp)
     have h2 := (ContDiffOn.absolutelyContinuousOnInterval (f := fun _ : ℝ => E a) (a := a)
       (b := t) contDiffOn_const).add h1
-    convert h2 using 1
-    · rfl
-    · funext x; simp [hFdef]
+    exact h2
   have hX : AbsolutelyContinuousOnInterval (fun s => rexp (κ * s)) a t :=
     ContDiffOn.absolutelyContinuousOnInterval (by fun_prop)
   have hEF : ∀ s ∈ Icc a t, E s = F s := fun s hs => hE s ⟨hs.1, hs.2.trans ht.2⟩
@@ -82,11 +80,10 @@ theorem le_exp_neg_mul_add_integral_of_ae_le {E e σ : ℝ → ℝ} {κ a b t : 
         gcongr; linarith
     _ = _ := by
         rw [mul_add, ← mul_assoc, ← Real.exp_add, ← intervalIntegral.integral_const_mul]
-        congr 1
+        refine congrArg₂ (· + ·) ?_ (integral_congr fun τ _ => ?_)
         · congr 2; ring
-        refine integral_congr fun τ _ => ?_
-        rw [← mul_assoc, ← Real.exp_add]
-        congr 2
-        ring
+        · rw [← mul_assoc, ← Real.exp_add]
+          congr 2
+          ring
 
 end Gronwall

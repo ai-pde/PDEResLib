@@ -30,6 +30,9 @@ namespace LinearStability
 
 variable (P : ImplodingProfile)
 
+local instance (p : XPar) (n : ℕ) : ContinuousSMul ℂ (XC p n) :=
+  IsBoundedSMul.continuousSMul
+
 /-- **Macroscopic linear stability** (BCGJVY Theorem 4.2, Propositions 4.6, 4.7, §4.3.3). -/
 theorem macro_linear_stability {χ : R3 → ℝ} (hχ : IsRadialCutoff χ) (w : Phi1Weight P χ)
     (hr : P.r ≤ 2) :

@@ -367,18 +367,21 @@ theorem integrable_macroPair_of_regular {η η' : ℝ} (hη : η' ≤ η) {f : M
   have hfin := hf.2 0
   simp only [CharP.cast_eq_zero, mul_zero, add_zero, norm_iteratedFDeriv_zero] at hfin
   have hc : Continuous f := hf.1.continuous
-  have hdom : Integrable fun X => 7 / 2 * (bracket X ^ η * ‖f X‖ ^ 2) := by
-    refine Integrable.const_mul ⟨(((continuous_bracket_rpow
-      η).mul (hc.norm.pow 2))).aestronglyMeasurable, ?_⟩ _
-    show HasFiniteIntegral (fun X => bracket X ^ η * ‖f X‖ ^ 2) volume
+  have hw : Continuous (fun X : Vel 3 => bracket X ^ η * ‖f X‖ ^ 2) :=
+    (continuous_bracket_rpow η).mul (hc.norm.pow 2)
+  have hnormal : Integrable (fun X : Vel 3 => bracket X ^ η * ‖f X‖ ^ 2) := by
+    refine ⟨hw.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun X => mul_nonneg
-      (Real.rpow_pos_of_pos (bracket_pos X)
-        _).le (sq_nonneg _))]
+      (Real.rpow_nonneg (bracket_pos X).le η) (sq_nonneg _))]
     exact hfin
-  refine hdom.mono' (((continuous_bracket_rpow
-    η').mul (((hc.fst.inner hc.fst).add (hc.snd.fst.mul hc.snd.fst)).add
-      (continuous_const.mul (hc.snd.snd.mul hc.snd.snd)))).aestronglyMeasurable)
-    (Eventually.of_forall fun X => ?_)
+  have hdom : Integrable (fun X : Vel 3 => 7 / 2 * (bracket X ^ η * ‖f X‖ ^ 2)) :=
+    hnormal.const_mul _
+  have hpair : Continuous (fun X : Vel 3 => macroPair id id f f X) :=
+    ((hc.fst.inner hc.fst).add (hc.snd.fst.mul hc.snd.fst)).add
+      (continuous_const.mul (hc.snd.snd.mul hc.snd.snd))
+  have hm : AEStronglyMeasurable (fun X : Vel 3 => bracket X ^ η' * macroPair id id f f X) volume :=
+    ((continuous_bracket_rpow η').mul hpair).aestronglyMeasurable
+  refine hdom.mono' hm (Eventually.of_forall fun X => ?_)
   have hjj : bracket X ^ η' ≤ bracket X ^ η := Real.rpow_le_rpow_of_exponent_le (hj1 X) hη
   have hj0 : 0 ≤ bracket X ^ η' := (Real.rpow_pos_of_pos
     (bracket_pos X) _).le

@@ -29,7 +29,7 @@ theorem eLpNorm_ofReal_eq {h : (ι → ℝ) → ℝ} (hc : Continuous h) {p : �
     eLpNorm h (ENNReal.ofReal p) (vol ι)
       = (ENNReal.ofReal (∫ x, |h x| ^ p ∂vol ι)) ^ (1 / p) := by
   have hp0 : 0 < p := by linarith
-  rw [eLpNorm_eq_eLpNorm' (by simpa using hp0) ENNReal.ofReal_ne_top, eLpNorm',
+  rw [eLpNorm_eq_eLpNorm' (by simpa using hp0) ENNReal.ofReal_ne_top hc.aestronglyMeasurable, eLpNorm',
     ENNReal.toReal_ofReal hp0.le]
   congr 1
   rw [ofReal_integral_eq_lintegral_ofReal (integrable_abs_rpow hc hp0.le)

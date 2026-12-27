@@ -379,7 +379,6 @@ theorem bracket_mul_lam {c : ℝ} (hc : 0 < c) (u V : Vel 3) :
 /-- `kappa2` is positive. -/
 theorem kappa2_pos : 0 < kappa2 := by norm_num [kappa2]
 
-set_option maxHeartbeats 400000 in
 /-- **Core of Lemma 5.4**: integrations by parts and pointwise bounds for `N₁, …, N₆`. -/
 theorem Nloc_core (hγ : 0 ≤ γ) (N : ℝ) (hN : 0 ≤ N) : ∃ K : ℝ, 0 ≤ K ∧ ∀ c, 0 < c →
     ∀ (u : Vel 3) (f g h : Vel 3 → ℝ), IsSchwartzFn f → IsSchwartzFn g → IsSchwartzFn h →

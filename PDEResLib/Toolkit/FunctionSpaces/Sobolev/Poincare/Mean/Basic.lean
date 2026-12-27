@@ -84,13 +84,14 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
   have hν0 : ν ≠ 0 := by rwa [Ne, Measure.restrict_eq_zero]
   have hu1 : MemWkp μ Ω 1 1 u := hu.mono_exponent hp hΩt
   set Du : E → ℝ≥0∞ := fun z => ‖weakFDeriv μ Ω u z‖ₑ
-  have hDu : AEMeasurable Du ν := (hu.memLp_weakFDeriv le_rfl).1.enorm
+  have hDm := (hu.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  have hDu : AEMeasurable Du ν := hDm.eNorm
   set V : E → ℝ≥0∞ := fun x => ∫⁻ z in Ω, rieszKernel (x - z) * Du z ∂μ
   set cD : ℝ≥0∞ := ENNReal.ofReal (D ^ n / n)
   set uΩ := ⨍ y in Ω, u y ∂μ
   set uS := ⨍ y in S, u y ∂μ
   set G := eLpNorm (weakFDeriv μ Ω u) p ν
-  have hGDu : eLpNorm Du p ν = G := eLpNorm_enorm _
+  have hGDu : eLpNorm Du p ν = G := eLpNorm_eNorm _ hDm
   -- the potential estimate for the mean over `Ω`
   have hpt := hu1.ae_enorm_sub_setAverage_le (μ := μ) hn hconv hD hdiam Ω.isOpen.measurableSet
     subset_rfl hΩ0
@@ -99,7 +100,8 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
   -- term 1: `‖u - u_Ω‖_p ≤ c K μ(Ω)^{1/n} ‖Du‖_p`
   have hT1 : eLpNorm (fun x => u x - uΩ) p ν ≤ c * (K * μ Ω ^ (1 / (n : ℝ))) * G := by
     have h1 : eLpNorm (fun x => u x - uΩ) p ν ≤ c.toNNReal • eLpNorm V p ν :=
-      eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul' (hpt.mono fun x hx => by
+      eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul'
+        (hu.aestronglyMeasurable.sub aestronglyMeasurable_const) (hpt.mono fun x hx => by
         rw [ENNReal.coe_toNNReal hc, enorm_eq_self]; exact hx) p
     have h2 := eLpNorm_lintegral_rieszKernel_le (μ := μ) (W := Ω) (fun x => hK x Ω) hDu hp
     rw [hGDu] at h2
@@ -129,8 +131,8 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
       _ = _ := lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.coe_ne_top
           (ENNReal.rpow_ne_top_of_nonneg (by positivity) hSt))
   have hL1 : ∫⁻ z in Ω, Du z ∂μ ≤ G * μ Ω ^ (1 - 1 / p.toReal) := by
-    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp (hu.memLp_weakFDeriv le_rfl).1
-    rw [eLpNorm_one_eq_lintegral_enorm, Measure.restrict_apply_univ] at h
+    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp hDm
+    rw [eLpNorm_one_eq_lintegral_eNorm hDm, Measure.restrict_apply_univ] at h
     simpa using h
   have hμS : (μ S).toReal ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hS0, hSt⟩
   have hdiff : ‖uΩ - uS‖ₑ ≤
@@ -159,8 +161,7 @@ theorem eLpNorm_sub_setAverage_le_of_kernel_bound (hn : 0 < finrank ℝ E) {K : 
     have e : (fun x => u x - uS) = (fun x => u x - uΩ) + fun _ : E => uΩ - uS := by
       ext x; simp
     rw [e]
-    exact eLpNorm_add_le (hu.memLp.1.sub aestronglyMeasurable_const)
-      aestronglyMeasurable_const hp
+    exact eLpNorm_add_le (μ := ν) hp
   have hb1 : c * (K * μ Ω ^ (1 / (n : ℝ))) * G ≤
       cD * K * μ S ^ (-(1 - 1 / (n : ℝ))) * G := by
     calc c * (K * μ Ω ^ (1 / (n : ℝ))) * G

@@ -109,9 +109,9 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
   have hDuV : MemLp Du 1 (μ.restrict V) := memLp_one_iff_integrable.2
     ((hu.locallyIntegrableOn_deriv.integrableOn_compact_subset hVΩ hVc).mono_set subset_closure)
   have huK : AEStronglyMeasurable u (μ.restrict K) :=
-    huV.1.mono_measure (Measure.restrict_mono hKV le_rfl)
+    huV.aestronglyMeasurable.mono_measure (Measure.restrict_mono hKV le_rfl)
   have hDuK : AEStronglyMeasurable Du (μ.restrict K) :=
-    hDuV.1.mono_measure (Measure.restrict_mono hKV le_rfl)
+    hDuV.aestronglyMeasurable.mono_measure (Measure.restrict_mono hKV le_rfl)
   -- the mollifiers, of radii small enough that `K ⊆ Ω'_ε`
   have hmoll : Tendsto (fun n : ℕ => (bumpOfRadius E (1 / ((n : ℝ) + 1))).rOut) atTop (𝓝 0) :=
     (tendsto_bumpOfRadius_rOut E).comp (tendsto_nhdsWithin_iff.2
@@ -138,8 +138,7 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
     tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hψ le_rfl
       ENNReal.one_ne_top hDuV
   -- a subsequence converging a.e. on `K`
-  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hwK huK
-    hconv_u).exists_seq_tendsto_ae
+  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hconv_u).exists_seq_tendsto_ae
   -- the classical identity for the mollified functions
   set φn : (n : ℕ) → 𝓓(shrinkOpens Ω' (ψ n).rOut, ℝ) := fun n =>
     ⟨φ, φ.contDiff, φ.hasCompactSupport, hKψ n⟩
@@ -192,8 +191,8 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
     rw [mul_zero] at hlim
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
       fun i => ?_
-    rw [Function.comp_apply, eLpNorm_one_eq_lintegral_enorm, ← lintegral_const_mul' _ _
-      ENNReal.coe_ne_top]
+    rw [Function.comp_apply, eLpNorm_one_eq_lintegral_enorm ((hwK (ns i)).sub huK),
+      ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
     refine lintegral_mono fun x => ?_
     rw [← edist_eq_enorm_sub, Pi.sub_apply, ← edist_eq_enorm_sub]
     exact hL _ _
@@ -262,9 +261,13 @@ private theorem integral_fderiv_smul_comp_eq (hu : HasWeakFDeriv μ Ω u Du) (hG
     rw [mul_zero, add_zero] at hlim
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
       fun i => ?_
-    rw [Function.comp_apply, eLpNorm_one_eq_lintegral_enorm, ← lintegral_const_mul' _ _
-      ENNReal.ofReal_ne_top, ← lintegral_add_right' _ (hY (ns i)).enorm]
-    exact lintegral_mono fun x => hpt (ns i) x
+    refine (lintegral_mono fun x => hpt (ns i) x).trans ?_
+    rw [lintegral_add_right' _ (hY (ns i)).enorm,
+      lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    change _ ≤ ENNReal.ofReal (C * ‖v‖) * eLpNorm (Dw (ns i) - Du) 1 (μ.restrict K) +
+      ∫⁻ x in K, ‖Y (ns i) x‖ₑ ∂μ
+    gcongr
+    exact lintegral_eNorm_le_eLpNorm_one
   have hlhs' : Tendsto (fun i => -∫ x, φ x • fderiv ℝ G (w (ns i) x) (Dw (ns i) x v) ∂μ) atTop
       (𝓝 (∫ x, fderiv ℝ φ x v • G (u x) ∂μ)) := by
     simpa only [hclass] using hlhs
@@ -383,18 +386,18 @@ theorem eLpNorm_comp_le_of_lipschitzWith (hL : LipschitzWith L G) (hp : 1 ≤ p)
     eLpNorm (fun x => G (f x)) p ν ≤ eLpNorm (fun _ => G 0) p ν + L * eLpNorm f p ν := by
   calc eLpNorm (fun x => G (f x)) p ν
       ≤ eLpNorm ((fun _ => ‖G 0‖) + fun x => (L : ℝ) * ‖f x‖) p ν := by
-        refine eLpNorm_mono_real fun x => ?_
+        refine eLpNorm_mono_real (hL.continuous.comp_aestronglyMeasurable hf) fun x => ?_
         have h := hL.norm_sub_le (f x) 0
         rw [sub_zero] at h
         simp only [Pi.add_apply]
         linarith [norm_le_norm_add_norm_sub' (G (f x)) (G 0)]
     _ ≤ eLpNorm (fun _ => ‖G 0‖) p ν + eLpNorm (fun x => (L : ℝ) * ‖f x‖) p ν :=
-        eLpNorm_add_le aestronglyMeasurable_const (hf.norm.const_mul _) hp
+        eLpNorm_add_le hp
     _ = eLpNorm (fun _ => G 0) p ν + L * eLpNorm f p ν := by
         congr 1
-        · exact eLpNorm_norm (fun _ : α => G 0)
+        · exact eLpNorm_norm (fun _ : α => G 0) aestronglyMeasurable_const
         · rw [show (fun x => (L : ℝ) * ‖f x‖) = (L : ℝ) • fun x => ‖f x‖ from rfl,
-            eLpNorm_const_smul, eLpNorm_norm]
+            eLpNorm_const_smul, eLpNorm_norm _ hf]
           simp
 
 end Lipschitz

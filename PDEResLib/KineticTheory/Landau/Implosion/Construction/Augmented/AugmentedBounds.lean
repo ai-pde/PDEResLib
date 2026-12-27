@@ -42,15 +42,19 @@ theorem aug_XnNorm_neg (Wt : SpatialWeight) (n : ℕ) (η ϖ : ℝ) (W : MacroFi
   have e1 : (fun Y => ((-W) Y).1) = -(fun Y => (W Y).1) := by funext Y; simp
   have e2 : (fun Y => ((-W) Y).2.1) = -(fun Y => (W Y).2.1) := by funext Y; simp
   have e3 : (fun Y => ((-W) Y).2.2) = -(fun Y => (W Y).2.2) := by funext Y; simp
-  unfold XnNorm XnInner
-  congr 1
-  refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
-  simp only [topPair, macroPair, e1, e2, e3, aug_lapIter_neg, id]
-  split_ifs
-  · simp
-  · simp only [Pi.neg_apply, fderiv_neg, neg_apply, inner_neg_neg, neg_mul_neg]
-    congr 1
-    simp
+  have hbase (X : Vel 3) : macroPair id id (-W) (-W) X = macroPair id id W W X := by
+    rw [macroPair, macroPair, e1, e2, e3]
+    simp only [id, Pi.neg_apply, inner_neg_neg, neg_mul_neg]
+  have htop (X : Vel 3) : topPair n (-W) (-W) X = topPair n W W X := by
+    unfold topPair
+    split_ifs
+    · rw [macroPair, macroPair, e1, e2, e3]
+      simp only [aug_lapIter_neg, Pi.neg_apply, inner_neg_neg, neg_mul_neg]
+    · refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [macroPair, e1, e2, e3, aug_lapIter_neg, fderiv_neg, neg_apply,
+        inner_neg_neg, neg_mul_neg]
+  apply congrArg Real.sqrt
+  exact integral_congr_ae (Filter.Eventually.of_forall fun X => by simp only [htop X, hbase X])
 
 /-- `‖a − b‖_{Xⁿ_η} ≲ ‖a‖_{Xᵐ_η} + ‖b‖_{Xᵐ_η}` for macro-regular `a, b` (`m = n` for even `n`,
 the triangle inequality `XnNorm_add_le_bs`; `m = n + 5` for odd `n`, via `XnNorm_odd_le_bs`). -/
@@ -80,17 +84,23 @@ theorem aug_YkNorm_add_le (B : Background) (Wt : SpatialWeight) {B' : Background
     (hf : IsPhaseRegular η f) (hg : IsPhaseRegular η g) :
     B'.YkNorm Wt s ν k η (fun X V => f X V + g X V) ≤
       2 * (B'.YkNorm Wt s ν k η f + B'.YkNorm Wt s ν k η g) := by
-  have hA := lwp_YkNormSq_lt_top B Wt ν k η B' hB s hs f hf
-  have hB' := lwp_YkNormSq_lt_top B Wt ν k η B' hB s hs g hg
-  have h := YkNormSq_add_le B' Wt s ν k η (f := f) (g := g) hf.1 hg.1
+  let A := B'.YkNormSq Wt s ν k η f
+  let D := B'.YkNormSq Wt s ν k η g
+  have hA : A ≠ ⊤ := (lwp_YkNormSq_lt_top B Wt ν k η B' hB s hs f hf).ne
+  have hD : D ≠ ⊤ := (lwp_YkNormSq_lt_top B Wt ν k η B' hB s hs g hg).ne
+  have h : B'.YkNormSq Wt s ν k η (fun X V => f X V + g X V) ≤ 2 * A + 2 * D :=
+    YkNormSq_add_le B' Wt s ν k η (f := f) (g := g) hf.1 hg.1
   have h2 : (B'.YkNormSq Wt s ν k η (fun X V => f X V + g X V)).toReal ≤
-      2 * (B'.YkNormSq Wt s ν k η f).toReal + 2 * (B'.YkNormSq Wt s ν k η g).toReal := by
-    have := ENNReal.toReal_mono (by finiteness) h
-    rwa [ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul,
-      ENNReal.toReal_mul, ENNReal.toReal_ofNat] at this
+      2 * A.toReal + 2 * D.toReal := by
+    have h2A : (2 : ℝ≥0∞) * A ≠ ⊤ := ENNReal.mul_ne_top (by simp) hA
+    have h2D : (2 : ℝ≥0∞) * D ≠ ⊤ := ENNReal.mul_ne_top (by simp) hD
+    have hreal := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨h2A, h2D⟩) h
+    rwa [ENNReal.toReal_add h2A h2D, ENNReal.toReal_mul, ENNReal.toReal_mul,
+      ENNReal.toReal_ofNat] at hreal
   unfold Background.YkNorm
-  obtain ⟨a, ha⟩ : ∃ a, a = (B'.YkNormSq Wt s ν k η f).toReal := ⟨_, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b, b = (B'.YkNormSq Wt s ν k η g).toReal := ⟨_, rfl⟩
+  change Real.sqrt _ ≤ 2 * (Real.sqrt A.toReal + Real.sqrt D.toReal)
+  obtain ⟨a, ha⟩ : ∃ a, a = A.toReal := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b, b = D.toReal := ⟨_, rfl⟩
   rw [← ha, ← hb] at h2 ⊢
   have ha0 : 0 ≤ a := ha ▸ ENNReal.toReal_nonneg
   have hb0 : 0 ≤ b := hb ▸ ENNReal.toReal_nonneg

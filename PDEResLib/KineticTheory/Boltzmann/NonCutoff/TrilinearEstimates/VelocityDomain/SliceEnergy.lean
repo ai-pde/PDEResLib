@@ -95,7 +95,8 @@ theorem sliceDissipation_eq_eLpNorm_sq (K : CollisionKernel 3) {f : Phase → �
     unfold CollisionKernel.collisionMeasure
     infer_instance
   have hm := measurable_phaseCollisionVector hf
-  rw [eLpNorm_two_sq, phaseCollisionMeasure,
+  rw [← eLpNormWithoutMeasurability_eq hm.aestronglyMeasurable, eLpNorm_two_sq,
+    phaseCollisionMeasure,
     lintegral_prod _ (hm.enorm.pow_const 2).aemeasurable]
   exact lintegral_congr (sliceEnergy_eq_lintegral_collisionVector K hf)
 
@@ -107,7 +108,7 @@ theorem memLp_phaseCollisionVector_iff (K : CollisionKernel 3) {f : Phase → �
   · intro h
     exact ENNReal.pow_ne_top h.eLpNorm_ne_top
   · intro h
-    refine ⟨(measurable_phaseCollisionVector hf).aestronglyMeasurable, lt_top_iff_ne_top.mpr ?_⟩
+    refine lt_top_iff_ne_top.mpr ?_
     intro he
     exact h (by rw [he, ENNReal.top_pow (by decide : (2 : ℕ) ≠ 0)])
 

@@ -60,7 +60,10 @@ theorem HasAngularTailBound.lintegral_small_physical_remainder_lineMap_le
         _ = 1 := by ring⟩
   have hpair := h.lintegral_physical_relative_min_average_postVel_mul_le hforward hd hs₀ hs hr
     (ι := ι) κ hκ hκI hΦ.enorm hT.enorm hg.enorm hJ
-  simp only [eLpNorm_enorm] at hpair
+  have hm := ((hH.fderiv_right (m := 1) (by norm_num)).continuous_fderiv
+    (by norm_num)).aestronglyMeasurable (μ := (volume : Measure (Vel d)))
+  simp only [J, eLpNorm_eNorm _ hm, eLpNorm_eNorm _ hT.aestronglyMeasurable,
+    eLpNorm_eNorm _ hg.aestronglyMeasurable] at hpair
   refine le_trans ?_ hpair
   refine lintegral_mono fun vs => lintegral_mono fun v => lintegral_mono fun σ => ?_
   let w := postVel v vs σ

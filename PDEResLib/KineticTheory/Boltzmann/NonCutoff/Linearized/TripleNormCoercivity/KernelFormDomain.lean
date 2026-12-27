@@ -30,10 +30,9 @@ theorem IsPowerLawNonCutoff.exists_microscopic_energy_bounds_on_formDomain
       hK.kinetic_power hK.measurable_angular hg⟩⟩
   have hWg := ne_top_of_le_ne_top (ENNReal.mul_ne_top hC hE) (hW hg)
   let β := (γ + 2 * s) / 2
-  rw [weightedVelocityEnergy_eq_eLpNorm_sq] at hWg
+  rw [weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _ hg.aestronglyMeasurable] at hWg
   have hLg : MemLp (fun v => bracket v ^ β * g v) 2 volume :=
-    ⟨((continuous_bracket_rpow _).measurable.mul hg).aestronglyMeasurable,
-      lt_top_iff_ne_top.mpr fun he => hWg (by simp [β, he])⟩
+    lt_top_iff_ne_top.mpr fun he => hWg (by simp [β, he])
   let P : 𝓢(Vel 3, ℝ) := ∑ i, (∫ w, g w * macroBasis 0 1 i w) • macroBasisSchwartz i
   have hP (v : Vel 3) : P v = macroProj 0 1 g v := by
     simp [P, macroProj, smul_eq_mul]

@@ -44,7 +44,9 @@ theorem coeFn_reLp (F : Lp ℂ p μ) : (reLp F : α → ℝ) =ᵐ[μ] fun x => (
 theorem norm_ofRealLp (f : Lp ℝ p μ) : ‖ofRealLp f‖ = ‖f‖ := by
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (coeFn_ofRealLp f)]
   congr 1
-  exact eLpNorm_congr_norm_ae (Filter.Eventually.of_forall fun x => by simp)
+  have hf := (Lp.memLp f).aestronglyMeasurable
+  exact eLpNorm_congr_norm_ae (Complex.continuous_ofReal.comp_aestronglyMeasurable hf) hf
+    (Filter.Eventually.of_forall fun x => by simp)
 
 theorem enorm_ofRealLp (f : Lp ℝ p μ) : ‖ofRealLp f‖ₑ = ‖f‖ₑ := by
   rw [← ofReal_norm, ← ofReal_norm, norm_ofRealLp]

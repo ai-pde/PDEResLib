@@ -1,4 +1,5 @@
 import PDEResLib.Toolkit.MeasureTheory.Integrals.MinkowskiIntegralInequality
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 import PDEResLib.Toolkit.HarmonicAnalysis.Interpolation.WeakLpNorm
 import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.MeasureTheory.Integral.Layercake
@@ -76,6 +77,11 @@ theorem conv_eq_mk (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyMeasur
   filter_upwards [h1, hk.ae_eq_mk] with t h1 h2
   simp only [Function.comp_apply] at h1
   rw [h1, h2]
+
+private theorem stronglyMeasurable_conv [SFinite μ] (hT : IsKernel μ T) {k f : X → ℝ}
+    (hk : StronglyMeasurable k) (hf : StronglyMeasurable f) :
+    StronglyMeasurable (conv μ T k f) :=
+  ((hk.comp_measurable measurable_snd).mul (hf.comp_measurable hT.measurable)).integral_prod_right'
 
 /-! ### Young's inequality, finite exponents -/
 
@@ -160,6 +166,10 @@ theorem eLpNorm_conv_le (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyM
   rw [conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
   set k' := hk.mk k
   set f' := hf.mk f
+  have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk
+  have hf' : StronglyMeasurable f' := hf.stronglyMeasurable_mk
+  have hc : AEStronglyMeasurable (conv μ T k' f') μ :=
+    (stronglyMeasurable_conv hT hk' hf').aestronglyMeasurable
   have hp0 : 0 < p := by linarith
   have hr0 : 0 < r := by linarith
   have hp1 : 1 / p ≤ 1 := by rw [div_le_one hp0]; exact hp
@@ -173,12 +183,14 @@ theorem eLpNorm_conv_le (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyM
   set A := ∫⁻ t, Φ t ^ r ∂μ with hA
   set B := ∫⁻ t, Ψ t ^ p ∂μ with hB
   have hkA : eLpNorm k' (ENNReal.ofReal r) μ = A ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+        hk'.aestronglyMeasurable,
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f' (ENNReal.ofReal p) μ = B ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+        hf'.aestronglyMeasurable,
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top,
+  rw [hkA, hfB, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq) ENNReal.ofReal_ne_top hc,
     ENNReal.toReal_ofReal hq.le]
   set C := A ^ ((1 / r - 1 / q) * q) * B ^ ((1 / p - 1 / q) * q) with hC
   have hpt : ∀ x, ‖conv μ T k' f' x‖ₑ ^ q ≤ (∫⁻ t, Φ t ^ r * Ψ (T x t) ^ p ∂μ) * C := by
@@ -234,22 +246,27 @@ section Endpoints
 `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^r} ‖f‖_{L^p}`. -/
 theorem eLpNorm_conv_le_top (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStronglyMeasurable k μ)
     (hf : AEStronglyMeasurable f μ) {p r : ℝ} (hpr : p.HolderConjugate r) :
-    eLpNorm (conv μ T k f) ∞ μ ≤
-      eLpNorm k (ENNReal.ofReal r) μ * eLpNorm f (ENNReal.ofReal p) μ := by
-  rw [conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
+    PDEResLib.eLpNormWithoutMeasurability (conv μ T k f) ∞ μ ≤
+      PDEResLib.eLpNormWithoutMeasurability k (ENNReal.ofReal r) μ * PDEResLib.eLpNormWithoutMeasurability f (ENNReal.ofReal p) μ := by
+  rw [PDEResLib.eLpNormWithoutMeasurability_top, PDEResLib.eLpNormWithoutMeasurability_eq hk,
+    PDEResLib.eLpNormWithoutMeasurability_eq hf, conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
   set k' := hk.mk k
   set f' := hf.mk f
+  have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk
+  have hf' : StronglyMeasurable f' := hf.stronglyMeasurable_mk
   have hp0 : 0 < p := hpr.pos
   have hr0 : 0 < r := hpr.symm.pos
   have hΦ : Measurable fun t => ‖k' t‖ₑ := hk.stronglyMeasurable_mk.measurable.enorm
   have hΨ : Measurable fun t => ‖f' t‖ₑ := hf.stronglyMeasurable_mk.measurable.enorm
   have hkA : eLpNorm k' (ENNReal.ofReal r) μ = (∫⁻ t, ‖k' t‖ₑ ^ r ∂μ) ^ (1 / r) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hr0) ENNReal.ofReal_ne_top
+        hk'.aestronglyMeasurable,
       ENNReal.toReal_ofReal hr0.le]
   have hfB : eLpNorm f' (ENNReal.ofReal p) μ = (∫⁻ t, ‖f' t‖ₑ ^ p ∂μ) ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+        hf'.aestronglyMeasurable,
       ENNReal.toReal_ofReal hp0.le]
-  rw [hkA, hfB, eLpNorm_exponent_top]
+  rw [hkA, hfB]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x => ?_)
   refine (enorm_conv_le k' f' x).trans ?_
   have hFx : Measurable (fun t => ‖f' (T x t)‖ₑ) := hΨ.comp (hT.left x).measurable
@@ -263,12 +280,16 @@ theorem eLpNorm_conv_le_top (hT : IsKernel μ T) {k f : X → ℝ} (hk : AEStron
 /-- **Young's inequality, `q = ∞`, `p = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^∞} ‖f‖_{L^1}`. -/
 theorem eLpNorm_conv_le_top_left (hT : IsKernel μ T) {k f : X → ℝ}
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) :
-    eLpNorm (conv μ T k f) ∞ μ ≤ eLpNorm k ∞ μ * eLpNorm f 1 μ := by
-  rw [conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
+    PDEResLib.eLpNormWithoutMeasurability (conv μ T k f) ∞ μ ≤ PDEResLib.eLpNormWithoutMeasurability k ∞ μ * PDEResLib.eLpNormWithoutMeasurability f 1 μ := by
+  rw [PDEResLib.eLpNormWithoutMeasurability_top, PDEResLib.eLpNormWithoutMeasurability_eq hk,
+    PDEResLib.eLpNormWithoutMeasurability_eq hf, conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
   set k' := hk.mk k
   set f' := hf.mk f
+  have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk
+  have hf' : StronglyMeasurable f' := hf.stronglyMeasurable_mk
   have hΨ : Measurable fun t => ‖f' t‖ₑ := hf.stronglyMeasurable_mk.measurable.enorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_exponent_top hk'.aestronglyMeasurable,
+    eLpNorm_one_eq_lintegral_enorm hf'.aestronglyMeasurable]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x => ?_)
   refine (enorm_conv_le k' f' x).trans ?_
   have hFx : Measurable (fun t => ‖f' (T x t)‖ₑ) := hΨ.comp (hT.left x).measurable
@@ -282,12 +303,16 @@ theorem eLpNorm_conv_le_top_left (hT : IsKernel μ T) {k f : X → ℝ}
 /-- **Young's inequality, `q = ∞`, `r = 1`**: `‖k ⋆ f‖_{L^∞} ≤ ‖k‖_{L^1} ‖f‖_{L^∞}`. -/
 theorem eLpNorm_conv_le_top_right (hT : IsKernel μ T) {k f : X → ℝ}
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) :
-    eLpNorm (conv μ T k f) ∞ μ ≤ eLpNorm k 1 μ * eLpNorm f ∞ μ := by
-  rw [conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
+    PDEResLib.eLpNormWithoutMeasurability (conv μ T k f) ∞ μ ≤ PDEResLib.eLpNormWithoutMeasurability k 1 μ * PDEResLib.eLpNormWithoutMeasurability f ∞ μ := by
+  rw [PDEResLib.eLpNormWithoutMeasurability_top, PDEResLib.eLpNormWithoutMeasurability_eq hk,
+    PDEResLib.eLpNormWithoutMeasurability_eq hf, conv_eq_mk hT hk hf, eLpNorm_congr_ae hk.ae_eq_mk, eLpNorm_congr_ae hf.ae_eq_mk]
   set k' := hk.mk k
   set f' := hf.mk f
+  have hk' : StronglyMeasurable k' := hk.stronglyMeasurable_mk
+  have hf' : StronglyMeasurable f' := hf.stronglyMeasurable_mk
   have hΦ : Measurable fun t => ‖k' t‖ₑ := hk.stronglyMeasurable_mk.measurable.enorm
-  rw [eLpNorm_exponent_top, eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_exponent_top hf'.aestronglyMeasurable,
+    eLpNorm_one_eq_lintegral_enorm hk'.aestronglyMeasurable]
   refine eLpNormEssSup_le_of_ae_enorm_bound (Filter.Eventually.of_forall fun x => ?_)
   refine (enorm_conv_le k' f' x).trans ?_
   have hae : ∀ᵐ t ∂μ, ‖f' (T x t)‖ₑ ≤ eLpNormEssSup f' μ :=
@@ -308,6 +333,9 @@ theorem eLpNorm_conv_le_of_inv_add_inv [SFinite μ] (hT : IsKernel μ T) {k f : 
     (hk : AEStronglyMeasurable k μ) (hf : AEStronglyMeasurable f μ) {p r q : ℝ≥0∞} (hp : 1 ≤ p)
     (hr : 1 ≤ r) (hpqr : p⁻¹ + r⁻¹ = 1 + q⁻¹) :
     eLpNorm (conv μ T k f) q μ ≤ eLpNorm k r μ * eLpNorm f p μ := by
+  have hconv : AEStronglyMeasurable (conv μ T k f) μ := by
+    rw [conv_eq_mk hT hk hf]
+    exact (stronglyMeasurable_conv hT hk.stronglyMeasurable_mk hf.stronglyMeasurable_mk).aestronglyMeasurable
   have hp0 : p ≠ 0 := (lt_of_lt_of_le zero_lt_one hp).ne'
   have hr0 : r ≠ 0 := (lt_of_lt_of_le zero_lt_one hr).ne'
   have hpinv : p⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hp
@@ -325,7 +353,9 @@ theorem eLpNorm_conv_le_of_inv_add_inv [SFinite μ] (hT : IsKernel μ T) {k f : 
       rw [hq, ENNReal.inv_top, add_zero] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hq; subst hr1
-    exact eLpNorm_conv_le_top_right hT hk hf
+    simpa only [PDEResLib.eLpNormWithoutMeasurability_eq hconv,
+      PDEResLib.eLpNormWithoutMeasurability_eq hk, PDEResLib.eLpNormWithoutMeasurability_eq hf]
+      using eLpNorm_conv_le_top_right hT hk hf
   by_cases hrt : r = ∞
   · subst hrt
     rw [ENNReal.inv_top, add_zero] at hpqr
@@ -334,7 +364,9 @@ theorem eLpNorm_conv_le_of_inv_add_inv [SFinite μ] (hT : IsKernel μ T) {k f : 
       rw [hq, ENNReal.inv_top, add_zero] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hq; subst hp1
-    exact eLpNorm_conv_le_top_left hT hk hf
+    simpa only [PDEResLib.eLpNormWithoutMeasurability_eq hconv,
+      PDEResLib.eLpNormWithoutMeasurability_eq hk, PDEResLib.eLpNormWithoutMeasurability_eq hf]
+      using eLpNorm_conv_le_top_left hT hk hf
   have hpR : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]; exact ENNReal.toReal_mono hpt hp
   have hrR : 1 ≤ r.toReal := by
@@ -360,7 +392,9 @@ theorem eLpNorm_conv_le_of_inv_add_inv [SFinite μ] (hT : IsKernel μ T) {k f : 
       rw [Real.holderConjugate_iff]
       exact ⟨hp1, by rw [← one_div, ← one_div]; exact hsum1⟩
     have h := eLpNorm_conv_le_top hT hk hf hconj
-    rwa [ENNReal.ofReal_toReal hrt, ENNReal.ofReal_toReal hpt] at h
+    simpa only [PDEResLib.eLpNormWithoutMeasurability_eq hconv,
+      PDEResLib.eLpNormWithoutMeasurability_eq hk, PDEResLib.eLpNormWithoutMeasurability_eq hf,
+      ENNReal.ofReal_toReal hrt, ENNReal.ofReal_toReal hpt] using h
   · have hq0 : q ≠ 0 := by
       intro h0
       rw [h0, ENNReal.inv_zero, add_top] at hpqr

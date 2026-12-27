@@ -56,7 +56,8 @@ private theorem eLpNorm_collisionEnergyVector_eq (K : CollisionKernel d) {g : V 
     fun_prop
   have hE : eLpNorm (collisionEnergyVector g) 2 K.collisionMeasure ^ 2 =
       nonIsotropicEnergy K g := by
-    rw [eLpNorm_two_sq]
+    rw [← eLpNormWithoutMeasurability_eq (measurable_collisionEnergyVector hg).aestronglyMeasurable,
+      eLpNorm_two_sq]
     simp_rw [h]
     rw [lintegral_add_left hM]
     rfl
@@ -75,8 +76,7 @@ theorem nonIsotropicEnergy_rpow_half_add_le (K : CollisionKernel d)
     apply WithLp.ofLp_injective
     apply Prod.ext <;> simp [collisionEnergyVector] <;> ring
   rw [h]
-  exact eLpNorm_add_le (measurable_collisionEnergyVector hf).aestronglyMeasurable
-    (measurable_collisionEnergyVector hg).aestronglyMeasurable (by norm_num)
+  exact eLpNorm_add_le (by norm_num)
 
 /-- The square root of the non-isotropic energy is unchanged by negation. -/
 theorem nonIsotropicEnergy_rpow_half_neg (K : CollisionKernel d)
@@ -183,8 +183,7 @@ theorem exists_schwartz_approx_nonIsotropicEnergy
         (nonIsotropicEnergy_rpow_half_add_le K (hu.sub hg) hg)
     refine ⟨U m, hUf, hUbound, fun hmem => ?_⟩
     rw [he]
-    refine (eLpNorm_add_le (hu.sub (hf n)).aestronglyMeasurable
-      (hg.sub (hf n)).neg.aestronglyMeasurable (by norm_num)).trans ?_
+    refine (eLpNorm_add_le (by norm_num)).trans ?_
     rw [eLpNorm_neg, ← ENNReal.add_halves δ]
     exact add_le_add h₄ (h₂ hmem)
   let δ (n : ℕ) := ENNReal.ofReal (1 / ((n : ℝ) + 1))
@@ -210,10 +209,9 @@ theorem tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
       (𝓝 ((nonIsotropicEnergy K g) ^ (1 / 2 : ℝ))) := by
   letI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
   have hm (f : V → ℝ) (hf : Measurable f) (h : nonIsotropicEnergy K f ≠ ⊤) :
-      MemLp (collisionEnergyVector f) 2 K.collisionMeasure :=
-    ⟨(measurable_collisionEnergyVector hf).aestronglyMeasurable,
-      (eLpNorm_collisionEnergyVector_eq K hf).symm ▸
-        (ENNReal.rpow_lt_top_of_nonneg (by norm_num) h)⟩
+      MemLp (collisionEnergyVector f) 2 K.collisionMeasure := by
+    rw [memLp_iff, eLpNorm_collisionEnergyVector_eq K hf]
+    exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h
   have he (i : ι) : collisionEnergyVector (F i - g) =
       collisionEnergyVector (F i) - collisionEnergyVector g := by
     funext x
@@ -224,7 +222,7 @@ theorem tendsto_nonIsotropicEnergy_rpow_half_of_tendsto_sub
     simp_rw [← he, fun n => eLpNorm_collisionEnergyVector_eq K ((hF n).sub hg)]
     exact hlim
   have h := tendsto_eLpNorm_of_tendsto_eLpNorm_sub
-    (fun n => (hm _ (hF n) (hfin n)).1) (hm _ hg hE) hlim'
+    (fun n => (measurable_collisionEnergyVector (hF n)).aestronglyMeasurable) (hm _ hg hE) hlim'
   simpa only [fun i => eLpNorm_collisionEnergyVector_eq K (hF i),
     eLpNorm_collisionEnergyVector_eq K hg] using h
 

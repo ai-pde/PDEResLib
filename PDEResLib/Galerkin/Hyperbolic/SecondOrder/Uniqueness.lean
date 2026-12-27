@@ -112,7 +112,7 @@ theorem pointwiseSolution_secondOrder_unique (B : Basis G) (ha : SecondOrderForm
     simpa only [sub_self] using hu.sub hv
   set e := u - v
   set E := (Ioc (0 : ℝ) T).indicator e
-  have hE : MemLp E 2 volume := (memLp_indicator_iff_restrict measurableSet_Ioc).2 he.1
+  have hE : MemLp E 2 volume := (memLp_indicator_iff_restrict measurableSet_Ioc.nullMeasurableSet).2 he.1
   -- 2. `g = -A₁ E ∈ L²(0,T; H)`
   set g : ℝ → H := fun t => ∑' k, (-(a₁ t (E t))) (B.w k) • G.ι (B.w k)
   have hrep : ∀ t, HasSum (fun k => (-(a₁ t (E t))) (B.w k) • G.ι (B.w k)) (g t) ∧
@@ -124,7 +124,7 @@ theorem pointwiseSolution_secondOrder_unique (B : Basis G) (ha : SecondOrderForm
     rw [show g t = g' from h1.tsum_eq]; exact ⟨h1, h2, h3⟩
   have hgm : AEStronglyMeasurable g volume :=
     aestronglyMeasurable_of_tendsto_ae atTop (fun n => Finset.aestronglyMeasurable_fun_sum _
-      fun k _ => (UniquenessAux.aestronglyMeasurable_apply_apply a₁ ha.meas₁ hE.1
+      fun k _ => (UniquenessAux.aestronglyMeasurable_apply_apply a₁ ha.meas₁ hE.aestronglyMeasurable
         aestronglyMeasurable_const).neg.smul_const _)
       (ae_of_all _ fun t => (hrep t).1.tendsto_sum_nat)
   have hg : MemLp g 2 volume := (hE.norm.const_mul |M|).of_le hgm (ae_of_all _ fun t => by
@@ -143,7 +143,7 @@ theorem pointwiseSolution_secondOrder_unique (B : Basis G) (ha : SecondOrderForm
     filter_upwards [pointwise_principal_eq_zero B ha' hT h] with t ht
     simpa [sub_eq_zero] using ht
   -- 5. Grönwall for `Φ(τ) = ∫₀^τ ‖E‖²`
-  have hint : Integrable (fun t => ‖E t‖ ^ 2) := (memLp_two_iff_integrable_sq_norm hE.1).1 hE
+  have hint : Integrable (fun t => ‖E t‖ ^ 2) := (memLp_two_iff_integrable_sq_norm hE.aestronglyMeasurable).1 hE
   have hgint : Integrable (fun t => ‖g t‖ ^ 2) := (memLp_two_iff_integrable_sq_norm hgm).1 hg
   set Φ : ℝ → ℝ := fun τ => ∫ t in (0 : ℝ)..τ, ‖E t‖ ^ 2
   have hΦc : Continuous Φ :=

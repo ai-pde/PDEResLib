@@ -98,7 +98,7 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
   set p' : ℝ≥0∞ := (1 - p⁻¹)⁻¹ with hp'
   -- the integrand on `V × V`
   set F : V × V → ℂ := fun z => g z.2 * K (z.2 - z.1) * f z.1 with hF
-  have hfm : AEStronglyMeasurable (f : V → ℂ) volume := (Lp.memLp f).1
+  have hfm : AEStronglyMeasurable (f : V → ℂ) volume := (Lp.memLp f).aestronglyMeasurable
   have hFm : AEStronglyMeasurable F (volume.prod volume) := by
     have h1 : AEStronglyMeasurable (fun z : V × V => g z.2 * K (z.2 - z.1))
         (volume.prod volume) := by
@@ -108,17 +108,17 @@ theorem fourierMultiplierCLM_coe_Lp_apply (σ : 𝓢(V, ℂ)) (f : Lp ℂ p (vol
   -- Hölder bound for the inner integral
   set C : ℝ≥0∞ := eLpNorm (K : V → ℂ) p' volume * eLpNorm (f : V → ℂ) p volume with hC
   have hCfin : C < ∞ :=
-    ENNReal.mul_lt_top (K.memLp p' volume).2 (Lp.memLp f).2
+    ENNReal.mul_lt_top (K.memLp p' volume).eLpNorm_lt_top (Lp.memLp f).eLpNorm_lt_top
   have hinner : ∀ x, ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ ≤ C := by
     intro x
     have htrans : eLpNorm (fun y => K (x - y)) p' volume = eLpNorm (K : V → ℂ) p' volume :=
       eLpNorm_comp_measurePreserving (g := (K : V → ℂ)) (f := fun y => x - y)
         K.continuous.aestronglyMeasurable (volume.measurePreserving_sub_left x)
     haveI : ENNReal.HolderTriple p' p 1 := ENNReal.HolderTriple.symm
-    have hHolder := eLpNorm_smul_le_mul_eLpNorm (μ := volume) (p := p') (q := p) (r := 1)
-      (φ := fun y => K (x - y)) hfm
-      ((K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable)
-    rw [eLpNorm_one_eq_lintegral_enorm, htrans] at hHolder
+    have hKm : AEStronglyMeasurable (fun y => K (x - y)) volume :=
+      (K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+    have hHolder := eLpNorm_smul_le_mul_eLpNorm (μ := volume) (p := p') (q := p) (r := 1) hKm hfm
+    rw [eLpNorm_one_eq_lintegral_enorm (hKm.smul hfm), htrans] at hHolder
     simpa [enorm_mul] using hHolder
   have hFint : Integrable F (volume.prod volume) := by
     refine ⟨hFm, ?_⟩
@@ -171,8 +171,7 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
   by_cases hK0 : eLpNorm ((𝓕⁻ σ : 𝓢(V, ℂ)) : V → ℂ) (1 + q⁻¹ - p⁻¹)⁻¹ volume = 0
   · -- a kernel of zero norm vanishes, hence so do the symbol and the multiplier
     have hK : (𝓕⁻ σ : 𝓢(V, ℂ)) = 0 := by
-      have hae := (eLpNorm_eq_zero_iff (𝓕⁻ σ : 𝓢(V, ℂ)).continuous.aestronglyMeasurable
-        hs0).mp hK0
+      have hae := (eLpNorm_eq_zero_iff hs0).mp hK0
       ext x
       exact congrFun ((Continuous.ae_eq_iff_eq (μ := volume) (𝓕⁻ σ : 𝓢(V, ℂ)).continuous
         continuous_zero).mp hae) x
@@ -210,12 +209,12 @@ theorem distLpNorm_fourierMultiplierCLM_le (σ : 𝓢(V, ℂ)) {q : ℝ≥0∞} 
     have hle : p⁻¹ ≤ 1 + q⁻¹ := hpinv.trans le_self_add
     rw [add_comm, tsub_add_cancel_of_le hle]
   have hconv := YoungConvolution.eLpNorm_convolution_mulC_le (μ := volume)
-    K.continuous.aestronglyMeasurable (Lp.memLp f).1 hp1 hs1 hrel
+    K.continuous.aestronglyMeasurable (Lp.memLp f).aestronglyMeasurable hp1 hs1 hrel
   have hmem : MemLp ((K : V → ℂ) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (f : V → ℂ)) q volume :=
     YoungConvolution.memLp_convolution_mulC (μ := volume) hs1 hp1
       (by rw [add_comm, hrel, add_comm]) (K.memLp s volume) (Lp.memLp f)
   have hconv := YoungConvolution.eLpNorm_convolution_mulC_le (μ := volume)
-    K.continuous.aestronglyMeasurable (Lp.memLp f).1 hp1 hs1 hrel
+    K.continuous.aestronglyMeasurable (Lp.memLp f).aestronglyMeasurable hp1 hs1 hrel
   rw [fourierMultiplierCLM_coe_Lp σ f hmem, distLpNorm_coe, ← hf, Lp.enorm_def, Lp.enorm_def,
     eLpNorm_congr_ae hmem.coeFn_toLp]
   exact hconv

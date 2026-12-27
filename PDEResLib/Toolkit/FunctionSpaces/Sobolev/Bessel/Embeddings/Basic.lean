@@ -277,7 +277,7 @@ theorem eLpNorm_top_le (hs : (Module.finrank ℝ E : ℝ) < 2 * s)
     (u : BesselPotentialSpace E F s 2) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {f : Lp F p (volume : Measure E)} (h : u.toDistribution = (f : 𝓢'(E, F))) :
     eLpNorm (f : E → F) ⊤ volume ≤ sobolevEmbeddingConst E s * ‖u‖ₑ := by
-  rw [eLpNorm_exponent_top]
+  rw [eLpNorm_exponent_top (f := (f : E → F)) (Lp.aestronglyMeasurable f)]
   refine eLpNormEssSup_le_of_ae_enorm_bound ?_
   filter_upwards [ae_eq_fourierInv_fourierRep hs u h] with x hx
   rw [hx]

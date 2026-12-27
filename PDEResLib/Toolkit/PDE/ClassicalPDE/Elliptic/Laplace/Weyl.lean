@@ -161,7 +161,7 @@ theorem volume_ball_half_le_integral_radialKernel (x : E) :
       ≤ ∫ t in ball x ε, radialKernel ε hε (x - t) :=
     setIntegral_mono_set (integrableOn_ball_of_continuousOn hηc.continuousOn)
       (ae_of_all _ fun t => radialKernel_nonneg ε hε _)
-      (ball_subset_ball (by linarith)).eventuallyLE
+      (Filter.Eventually.of_forall (ball_subset_ball (by linarith)))
   rwa [h1, setIntegral_radialKernel_sub hε] at h2
 
 include hε in

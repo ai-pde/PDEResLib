@@ -62,6 +62,12 @@ theorem continuous_pdXV {g : PhaseFn} (hg : Sm g) (α β : MI) :
   have h : Sm (pdXV α β g) := by rw [pdXV_eq hg]; exact hg.ddLs _
   exact h.continuous
 
+private theorem continuous_const_mul_weight_sq (c η : ℝ) (m : ℕ)
+    {g : PhaseFn} (hg : Sm g) (α β : MI) :
+    Continuous (fun q : Vel 3 × Vel 3 =>
+      c * (bracket q.1 ^ η * bracket q.2 ^ m * pdXV α β g q.1 q.2 ^ 2)) :=
+  (continuous_const (y := c)).mul ((continuous_weight η m).mul ((continuous_pdXV hg α β).pow 2))
+
 /-- The basic finiteness: `∫∫ c ⟨X⟩^{η'} ⟨V⟩^{m'} (∂^{α'}∂^{β'} g)² < ∞` for `η' ≤ η + 2|α'|`. -/
 theorem fin_term {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (c : ℝ) (α β : MI) (m : ℕ)
     {η' : ℝ} (hη : η' ≤ η + 2 * α.abs) :
@@ -120,9 +126,9 @@ theorem isPhaseRegular_mulV {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) 
   refine lintegral_lintegral_lt_top_of_sum_ml Finset.univ F (fun j => ?_) (fun j X V => ?_)
     (fun j _ => ?_) _ (fun X V => ?_)
   · fin_cases j
-    · exact continuous_const.mul ((continuous_weight _ _).mul ((continuous_pdXV hg.1 α β).pow 2))
-    · exact continuous_const.mul ((continuous_weight _ _).mul
-        ((continuous_pdXV hg.1 α _).pow 2))
+    · exact continuous_const_mul_weight_sq 2 (η + 2 * α.abs) (m + 2) hg.1 α β
+    · exact continuous_const_mul_weight_sq (2 * (β i : ℝ) ^ 2) (η + 2 * α.abs) m
+        hg.1 α (β - Pi.single i 1)
   · fin_cases j
     · exact mul_nonneg (by norm_num) (mul_nonneg (weight_nonneg _ _ X V) (sq_nonneg _))
     · exact mul_nonneg (by positivity) (mul_nonneg (weight_nonneg _ _ X V) (sq_nonneg _))
@@ -195,13 +201,15 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
   set t : ι → PhaseFn := fun i X V => Sum.elim (fun j => a * X j * pdXV (α + Pi.single j 1) β g X V)
     (Sum.elim (fun j => b * V j * pdXV α (β + Pi.single j 1) g X V)
       fun _ => c * pdXV α β g X V) i with ht
-  set F : ι → PhaseFn := fun i X V => Sum.elim
-    (fun j => 7 * a ^ 2 * (bracket X ^ (η + 2 * (α + Pi.single j 1).abs) * bracket V ^ m *
-      pdXV (α + Pi.single j 1) β g X V ^ 2))
-    (Sum.elim (fun j => 7 * b ^ 2 * (bracket X ^ (η + 2 * α.abs) * bracket V ^ (m + 2) *
-      pdXV α (β + Pi.single j 1) g X V ^ 2))
-      fun _ => 7 * c ^ 2 * (bracket X ^ (η + 2 * α.abs) * bracket V ^ m *
-          pdXV α β g X V ^ 2)) i with hF
+  let fX (j : Fin 3) : PhaseFn := fun X V =>
+    7 * a ^ 2 * (bracket X ^ (η + 2 * (α + Pi.single j 1).abs) * bracket V ^ m *
+      pdXV (α + Pi.single j 1) β g X V ^ 2)
+  let fV (j : Fin 3) : PhaseFn := fun X V =>
+    7 * b ^ 2 * (bracket X ^ (η + 2 * α.abs) * bracket V ^ (m + 2) *
+      pdXV α (β + Pi.single j 1) g X V ^ 2)
+  let fZ : PhaseFn := fun X V =>
+    7 * c ^ 2 * (bracket X ^ (η + 2 * α.abs) * bracket V ^ m * pdXV α β g X V ^ 2)
+  let F : ι → PhaseFn := Sum.elim fX (Sum.elim fV (fun _ => fZ))
   have hsum : ∀ X V, (sc a b (pdXV α β g) + c • pdXV α β g) X V = ∑ i, t i X V := by
     intro X V
     show sc a b (pdXV α β g) X V + c * pdXV α β g X V = _
@@ -211,19 +219,48 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
       pdX_pdXV hS, pdV_pdXV hS]
     ring
   have hcard : (Fintype.card ι : ℝ) = 7 := by simp [ι]
-  refine lintegral_lintegral_lt_top_of_sum_ml Finset.univ F (fun i => ?_) (fun i X V => ?_)
-    (fun i _ => ?_) _ (fun X V => ?_)
-  · rcases i with j | j | u
-    · exact continuous_const.mul ((continuous_weight _ m).mul ((continuous_pdXV hS _ _).pow 2))
-    · exact continuous_const.mul ((continuous_weight _ _).mul ((continuous_pdXV hS _ _).pow 2))
-    · exact continuous_const.mul ((continuous_weight _ m).mul ((continuous_pdXV hS _ _).pow 2))
-  · rcases i with j | j | u <;>
+  have hfX (j : Fin 3) : Continuous (fun p : Vel 3 × Vel 3 => fX j p.1 p.2) := by
+    have h := continuous_const_mul_weight_sq (7 * a ^ 2) (η + 2 * (α + Pi.single j 1).abs) m
+      (g := g) hS (α + Pi.single j 1) β
+    dsimp only [fX]
+    with_reducible
+      exact h
+  have hfV (j : Fin 3) : Continuous (fun p : Vel 3 × Vel 3 => fV j p.1 p.2) := by
+    have h := continuous_const_mul_weight_sq (7 * b ^ 2) (η + 2 * α.abs) (m + 2)
+      (g := g) hS α (β + Pi.single j 1)
+    dsimp only [fV]
+    with_reducible
+      exact h
+  have hfZ : Continuous (fun p : Vel 3 × Vel 3 => fZ p.1 p.2) := by
+    have h := continuous_const_mul_weight_sq (7 * c ^ 2) (η + 2 * α.abs) m (g := g) hS α β
+    dsimp only [fZ]
+    with_reducible
+      exact h
+  have hcont (i : ι) : Continuous (fun p : Vel 3 × Vel 3 => F i p.1 p.2) := by
+    rcases i with j | j | z
+    · exact hfX j
+    · exact hfV j
+    · exact hfZ
+  have hnonneg (i : ι) (X V : Vel 3) : 0 ≤ F i X V := by
+    rcases i with j | j | z
+    · change 0 ≤ fX j X V
       exact mul_nonneg (by positivity) (mul_nonneg (weight_nonneg _ _ X V) (sq_nonneg _))
-  · rcases i with j | j | u
-    · exact fin_term hg _ _ _ m le_rfl
-    · exact fin_term hg _ _ _ (m + 2) le_rfl
-    · exact fin_term hg _ _ _ m le_rfl
-  · rw [hsum]
+    · change 0 ≤ fV j X V
+      exact mul_nonneg (by positivity) (mul_nonneg (weight_nonneg _ _ X V) (sq_nonneg _))
+    · change 0 ≤ fZ X V
+      exact mul_nonneg (by positivity) (mul_nonneg (weight_nonneg _ _ X V) (sq_nonneg _))
+  have hfinite (i : ι) : (∫⁻ X, ∫⁻ V, ENNReal.ofReal (F i X V)) < ⊤ := by
+    rcases i with j | j | z
+    · exact fin_term hg (7 * a ^ 2) (α + Pi.single j 1) β m le_rfl
+    · exact fin_term hg (7 * b ^ 2) α (β + Pi.single j 1) (m + 2) le_rfl
+    · exact fin_term hg (7 * c ^ 2) α β m le_rfl
+  let G : PhaseFn := fun X V => bracket X ^ (η + 2 * α.abs) * bracket V ^ m *
+    (sc a b (pdXV α β g) + c • pdXV α β g) X V ^ 2
+  change (∫⁻ X, ∫⁻ V, ENNReal.ofReal (G X V)) < ⊤
+  refine lintegral_lintegral_lt_top_of_sum_ml Finset.univ F hcont hnonneg
+    (fun i _ => hfinite i) G (fun X V => ?_)
+  · dsimp only [G]
+    rw [hsum]
     have hw := weight_nonneg (η + 2 * α.abs) m X V
     have h1 := mul_le_mul_of_nonneg_left (sq_sum_le_card fun i => t i X V) hw
     rw [hcard, Finset.mul_sum, Finset.mul_sum] at h1
@@ -231,7 +268,7 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
     have hJX := bracket_pos X
     have hJV := bracket_pos V
     rcases i with j | j | u
-    · simp only [ht, hF, Sum.elim_inl]
+    · simp only [ht, F, fX, Sum.elim_inl]
       have hX : X j ^ 2 ≤ bracket X ^ 2 := by
         have h1 : |X j| ≤ ‖X‖ := by simpa using PiLp.norm_apply_le X j
         have h2 := norm_le_bracket X
@@ -252,7 +289,7 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
             bracket X ^ 2 := by
             gcongr
         _ = _ := by ring
-    · simp only [ht, hF, Sum.elim_inl, Sum.elim_inr]
+    · simp only [ht, F, fV, Sum.elim_inl, Sum.elim_inr]
       have hV : V j ^ 2 ≤ bracket V ^ 2 := by
         have h1 : |V j| ≤ ‖V‖ := by simpa using PiLp.norm_apply_le V j
         have h2 := norm_le_bracket V
@@ -268,7 +305,7 @@ theorem isPhaseRegular_sc {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) (a
             bracket V ^ 2 := by
             gcongr
         _ = _ := by ring
-    · simp only [ht, hF, Sum.elim_inr]
+    · simp only [ht, F, fZ, Sum.elim_inr]
       exact le_of_eq (by ring)
 
 theorem isPhaseRegular_freeTransport {η : ℝ} {g : PhaseFn} (hg : IsPhaseRegular η g) :

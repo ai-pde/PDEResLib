@@ -95,7 +95,7 @@ theorem MemWkp.exists_testFunction_tendsto_of_subset (h : MemWkp μ Ω p k f) (h
   set L := cthickening δ K
   have hLc : IsCompact L := hK.cthickening
   set g : E → F := L.indicator f
-  have hg : MemLp g p μ := (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet).2
+  have hg : MemLp g p μ := (memLp_indicator_iff_restrict isClosed_cthickening.measurableSet.nullMeasurableSet).2
     (h.memLp.mono_measure (Measure.restrict_mono hsub le_rfl))
   have hgc : HasCompactSupport g :=
     HasCompactSupport.intro hLc fun x hx => indicator_of_notMem hx f

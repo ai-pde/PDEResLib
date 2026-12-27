@@ -19,7 +19,6 @@ namespace KineticTheory.Boltzmann
 
 variable {d : ℕ} [NeZero d]
 
-set_option maxHeartbeats 600000 in
 /-- Remove the angular cutoff first in (2.1), then remove the two
 velocity truncations. The weighted moment is the one for the full
 non-cutoff weak form. -/

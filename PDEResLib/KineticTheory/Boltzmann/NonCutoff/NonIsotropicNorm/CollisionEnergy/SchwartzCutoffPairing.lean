@@ -62,7 +62,10 @@ theorem HasAngularTailBound.integrable_incoming_schwartz_angularTruncation
     have hB := J.measurable_B_comp hk hJ
       (show Measurable (fun x : Z => x.1.1 - x.1.2) by fun_prop)
       (show Measurable (fun x : Z => (x.2 : Vel d)) by fun_prop)
-    exact (hB.smul (by fun_prop)).aestronglyMeasurable, ?_⟩
+    have hfg : Measurable (fun x : Z => f x.1.2 * g x.1.1) :=
+      (f.continuous.measurable.comp measurable_fst.snd).mul
+        (g.continuous.measurable.comp measurable_fst.fst)
+    exact (hB.smul hfg).aestronglyMeasurable, ?_⟩
   apply hasFiniteIntegral_iff_enorm.mpr
   have hpt (x : Z) : ‖J.B (x.1.1 - x.1.2) x.2 • (f x.1.2 * g x.1.1)‖ₑ ≤
       F x.1 * D x := by

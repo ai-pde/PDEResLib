@@ -113,8 +113,10 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
   have hpM : Measurable fun x : Vel d × Vel d => p x.1 x.2 := by
     unfold p
     fun_prop
-  have hA : Measurable fun x : Vel d × Vel d => A x.1 x.2 :=
-    hG.indicator (measurableSet_lt measurable_const hpM)
+  have hA : Measurable fun x : Vel d × Vel d => A x.1 x.2 := by
+    have hset : MeasurableSet {x : Vel d × Vel d | 0 < p x.1 x.2} :=
+      measurableSet_lt measurable_const hpM
+    exact hG.ite hset measurable_const
   have hd' : 2 ≤ Module.finrank ℝ (Vel d) := by rw [finrank_euclideanSpace_fin]; exact hd
   letI : Nontrivial (Vel d) := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have h₁ : (∫⁻ u : Vel d, ∫⁻ σ : S,
@@ -165,8 +167,11 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
   · apply lintegral_congr
     intro e
     have he := norm_eq_of_mem_sphere e
-    have hMe : Measurable fun u : Vel d => A u e :=
-      hA.comp (measurable_id.prodMk measurable_const)
+    have hpair : Measurable (fun u : Vel d => (u, (e : Vel d))) :=
+      measurable_id.prodMk measurable_const
+    have hMe : Measurable fun u : Vel d => A u e := by
+      have h := hA.comp hpair
+      simpa only [Function.comp_def] using h
     rw [← lintegral_neg_eq_self (fun u : Vel d => A u e)]
     have hMe' : Measurable fun u : Vel d => A (-u) e := hMe.comp measurable_neg
     rw [PDEResLib.lintegral_eq_lintegral_unitAxis he hMe']
@@ -193,26 +198,9 @@ theorem lintegral_collisionDisplacements_eq_lintegral_orthogonal (hd : 2 ≤ d)
   · exact (hA.comp
       (measurable_fst.prodMk (measurable_subtype_coe.comp measurable_snd))).aemeasurable
 
-/-- Fixed-incoming-velocity form of the Carleman representation, for
-arbitrary measurable nonnegative tests on the incoming partner and both
-outgoing velocities. -/
-theorem lintegral_collision_eq_lintegral_orthogonal (hd : 2 ≤ d) (v : Vel d)
-    {F : Vel d × Vel d × Vel d → ℝ≥0∞} (hF : Measurable F) :
-    (∫⁻ vs : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1,
-      F (vs, postVel v vs σ, postVelStar v vs σ) ∂sphereMeasure d) =
-      ∫⁻ e : sphere (0 : Vel d) 1, (∫⁻ t in Ioi (0 : ℝ), ∫⁻ y : (ℝ ∙ (e : Vel d))ᗮ,
-        ENNReal.ofReal ((2 : ℝ) ^ (d - 1) * (t / ‖t • (e : Vel d) + ↑y‖) ^ (d - 2)) *
-          F (v + t • (e : Vel d) + ↑y, v + t • (e : Vel d), v + ↑y))
-            ∂sphereMeasure d := by
-  let G (p : Vel d × Vel d) := F (v + p.1 + p.2, v + p.1, v + p.2)
-  have hG : Measurable G := hF.comp (by fun_prop)
-  refine Eq.trans ?_ (lintegral_collisionDisplacements_eq_lintegral_orthogonal hd hG)
-  rw [← lintegral_sub_left_eq_self (fun vs : Vel d => ∫⁻ σ : sphere (0 : Vel d) 1,
-    F (vs, postVel v vs σ, postVelStar v vs σ) ∂sphereMeasure d) v]
-  apply lintegral_congr
-  intro u
-  apply lintegral_congr
-  intro σ
+private theorem incoming_collision_shift (v u : Vel d) (σ : sphere (0 : Vel d) 1) :
+    ((v - u, postVel v (v - u) σ, postVelStar v (v - u) σ) : Vel d × Vel d × Vel d) =
+      (v + -postVelStar u 0 σ + -postVel u 0 σ, v + -postVelStar u 0 σ, v + -postVel u 0 σ) := by
   have h : v - (v - u) = u := by abel
   have h₁ := postVel_sub_self_eq_neg v (v - u) σ
   have h₂ := sub_postVelStar v (v - u) σ
@@ -229,8 +217,35 @@ theorem lintegral_collision_eq_lintegral_orthogonal (hd : 2 ≤ d) (v : Vel d)
     calc
       v - u = v - (postVel u 0 σ + postVelStar u 0 σ) := congrArg (v - ·) hs.symm
       _ = _ := by abel
-  dsimp only [G]
-  rw [hvp, hvsp, hsum]
+  exact Prod.ext hsum (Prod.ext hvp hvsp)
+
+/-- Fixed-incoming-velocity form of the Carleman representation, for
+arbitrary measurable nonnegative tests on the incoming partner and both
+outgoing velocities. -/
+theorem lintegral_collision_eq_lintegral_orthogonal (hd : 2 ≤ d) (v : Vel d)
+    {F : Vel d × Vel d × Vel d → ℝ≥0∞} (hF : Measurable F) :
+    (∫⁻ vs : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1,
+      F (vs, postVel v vs σ, postVelStar v vs σ) ∂sphereMeasure d) =
+      ∫⁻ e : sphere (0 : Vel d) 1, (∫⁻ t in Ioi (0 : ℝ), ∫⁻ y : (ℝ ∙ (e : Vel d))ᗮ,
+        ENNReal.ofReal ((2 : ℝ) ^ (d - 1) * (t / ‖t • (e : Vel d) + ↑y‖) ^ (d - 2)) *
+          F (v + t • (e : Vel d) + ↑y, v + t • (e : Vel d), v + ↑y))
+            ∂sphereMeasure d := by
+  let G (p : Vel d × Vel d) := F (v + p.1 + p.2, v + p.1, v + p.2)
+  have hp : Measurable (fun p : Vel d × Vel d => (v + p.1 + p.2, v + p.1, v + p.2)) := by
+    fun_prop
+  have hG : Measurable G := by
+    have h := hF.comp hp
+    simpa only [Function.comp_def, G] using h
+  have hshift : (∫⁻ vs : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1,
+      F (vs, postVel v vs σ, postVelStar v vs σ) ∂sphereMeasure d) =
+      ∫⁻ u : Vel d, ∫⁻ σ : sphere (0 : Vel d) 1,
+        G (-postVelStar u 0 σ, -postVel u 0 σ) ∂sphereMeasure d := by
+    rw [← lintegral_sub_left_eq_self (fun vs : Vel d => ∫⁻ σ : sphere (0 : Vel d) 1,
+      F (vs, postVel v vs σ, postVelStar v vs σ) ∂sphereMeasure d) v]
+    exact lintegral_congr fun u => lintegral_congr fun σ =>
+      congrArg F (incoming_collision_shift v u σ)
+  rw [hshift]
+  exact lintegral_collisionDisplacements_eq_lintegral_orthogonal hd hG
 
 /-- The Carleman representation with a measurable collision kernel. The
 kinetic argument is `‖t e + y‖`, and the angular argument is the difference

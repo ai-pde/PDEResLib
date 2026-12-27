@@ -44,7 +44,6 @@ def signedVelocityPartialSum (χ : Besov.Cutoff (Vel d)) (K : CollisionKernel d)
     let T := mulVelocitySchwartz (collisionVelocitySymbol χ k j) f
     signedWeakCollision K (φ k) (fun v => (G v).re) (fun v => (H v).re) T
 
-set_option maxHeartbeats 750000 in
 /-- The localized signed forms from (2.14)–(2.15) converge to the full weak
 form when summed in the rectangular velocity decomposition. -/
 theorem NonCutoff.HasAngularTailBound.tendsto_signedVelocityPartialSum_rpow [NeZero d]

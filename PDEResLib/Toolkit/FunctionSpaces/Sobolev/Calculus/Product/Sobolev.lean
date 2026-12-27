@@ -104,17 +104,17 @@ theorem lintegral_enorm_mul_le_eLpNorm_mul {α : Type*} {m : MeasurableSpace α}
     (hb : AEStronglyMeasurable b ν) :
     ∫⁻ x, ‖a x * b x‖ₑ ∂ν ≤ eLpNorm a p ν * eLpNorm b q ν :=
   calc ∫⁻ x, ‖a x * b x‖ₑ ∂ν = eLpNorm (a • b) 1 ν := by
-        rw [eLpNorm_one_eq_lintegral_enorm]
+        rw [eLpNorm_one_eq_lintegral_enorm (ha.smul hb)]
         rfl
-    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hb ha
+    _ ≤ _ := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) ha hb
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
 /-- Hölder's inequality for `c ⊗ f` (`c` operator-valued). -/
 theorem memLp_smulRight {α : Type*} {m : MeasurableSpace α} {ν : Measure α} {r : ℝ≥0∞}
     [p.HolderTriple q r] {c : α → E →L[ℝ] ℝ} {f : α → F} (hc : MemLp c p ν)
     (hf : MemLp f q ν) : MemLp (fun x => (c x).smulRight (f x)) r ν := by
-  refine (hf.norm.smul hc.norm).of_le
-    ((ContinuousLinearMap.smulRightL ℝ E F).aestronglyMeasurable_comp₂ hc.1 hf.1)
+  refine (hc.norm.smul hf.norm).of_le
+    ((ContinuousLinearMap.smulRightL ℝ E F).aestronglyMeasurable_comp₂ hc.aestronglyMeasurable hf.aestronglyMeasurable)
     (Eventually.of_forall fun x => ?_)
   simp [ContinuousLinearMap.norm_smulRight_apply, norm_mul]
 
@@ -129,7 +129,7 @@ theorem locallyIntegrableOn_smul_of_forall_isCompact [OpensMeasurableSpace E]
     LocallyIntegrableOn (fun x => u x • g x) Ω μ := by
   rw [locallyIntegrableOn_iff Ω.isOpen.isLocallyClosed]
   intro K hKΩ hK
-  exact memLp_one_iff_integrable.1 ((hg K hK hKΩ).smul (r := 1) (hu K hK hKΩ))
+  exact memLp_one_iff_integrable.1 ((hu K hK hKΩ).smul (r := 1) (hg K hK hKΩ))
 
 omit [BorelSpace E] [CompleteSpace F] in
 /-- Local integrability of `Du ⊗ v` from Hölder conditions on compact subsets. -/
@@ -216,8 +216,8 @@ private theorem hasWeakFDeriv_smul_of_ne_top [p.HolderConjugate q] (hp : p ≠ �
           rw [← sub_smul, ← ofReal_norm, ← ofReal_norm, norm_smul, norm_mul, norm_norm,
             Pi.sub_apply]
       _ ≤ eLpNorm (w n - u) p (μ.restrict K) * eLpNorm (fun x => ‖v x‖) q (μ.restrict K) :=
-          lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q) (hwK.sub (huK K hK hKΩ).1)
-            (hvK K hK hKΩ).1.norm
+          lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q) (hwK.sub (huK K hK hKΩ).aestronglyMeasurable)
+            (hvK K hK hKΩ).aestronglyMeasurable.norm
   · -- the differentials
     have hconv : Tendsto (fun n => eLpNorm (w n - u) p (μ.restrict K)) atTop (𝓝 0) :=
       tendsto_eLpNorm_restrict_normed_convolution_sub (Ω := Ω') hK hKV hψ hp1 hp huV
@@ -257,16 +257,16 @@ private theorem hasWeakFDeriv_smul_of_ne_top [p.HolderConjugate q] (hp : p ≠ �
             ← ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _)]
           exact ENNReal.ofReal_le_ofReal h1
       _ = ∫⁻ x in K, ‖(w n - u) x * ‖Dv x‖‖ₑ ∂μ + ∫⁻ x in K, ‖‖(Dw n - Du) x‖ * ‖v x‖‖ₑ ∂μ :=
-          lintegral_add_left' ((hwK.sub (huK K hK hKΩ).1).aemeasurable.mul
-            (hDvK K hK hKΩ).1.norm.aemeasurable).enorm _
+          lintegral_add_left' ((hwK.sub (huK K hK hKΩ).aestronglyMeasurable).aemeasurable.mul
+            (hDvK K hK hKΩ).aestronglyMeasurable.norm.aemeasurable).enorm _
       _ ≤ _ := by
           refine add_le_add (lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q)
-            (hwK.sub (huK K hK hKΩ).1)
-            (hDvK K hK hKΩ).1.norm) ?_
+            (hwK.sub (huK K hK hKΩ).aestronglyMeasurable)
+            (hDvK K hK hKΩ).aestronglyMeasurable.norm) ?_
           refine (lintegral_enorm_mul_le_eLpNorm_mul (p := p) (q := q)
-            (hDwK.sub (hDuK K hK hKΩ).1).norm
-            (hvK K hK hKΩ).1.norm).trans_eq ?_
-          rw [eLpNorm_norm]
+            (hDwK.sub (hDuK K hK hKΩ).aestronglyMeasurable).norm
+            (hvK K hK hKΩ).aestronglyMeasurable.norm).trans_eq ?_
+          rw [eLpNorm_norm _ (hDwK.sub (hDuK K hK hKΩ).aestronglyMeasurable)]
 
 /-- **The product rule for weak differentials**: let `u : E → ℝ` and `v : E → F` have weak
 differentials `Du`, `Dv` on `Ω`, with `u, Du ∈ Lᵖ(K)` and `v, Dv ∈ L^q(K)` for every compact
@@ -356,8 +356,8 @@ theorem MemWkp.smul_of_memLp [p.HolderConjugate q] (hu : MemWkp μ Ω p 1 u)
 /-- **`W^{1,p} · W^{1,q} ⊆ W^{1,1}`** for conjugate exponents `1/p + 1/q = 1`. -/
 theorem MemWkp.smul [p.HolderConjugate q] (hu : MemWkp μ Ω p 1 u) (hv : MemWkp μ Ω q 1 v) :
     MemWkp μ Ω 1 1 (fun x => u x • v x) :=
-  hu.smul_of_memLp hv (hv.memLp.smul hu.memLp)
-    ((((hv.memLp_weakFDeriv le_rfl).smul hu.memLp)).add
+  hu.smul_of_memLp hv (hu.memLp.smul hv.memLp)
+    (((hu.memLp.smul (hv.memLp_weakFDeriv le_rfl))).add
       (memLp_smulRight (hu.memLp_weakFDeriv le_rfl) hv.memLp))
 
 /-- **`W^{1,p} · W^{1,q} ⊆ W^{1,r}`, Hölder form**: for `u ∈ W^{1,p}(Ω) ∩ Lᵃ(Ω)` and
@@ -367,8 +367,8 @@ theorem MemWkp.smul_of_holderTriple {a b : ℝ≥0∞} [p.HolderConjugate q] [a.
     [p.HolderTriple b r] (hu : MemWkp μ Ω p 1 u) (hv : MemWkp μ Ω q 1 v)
     (hua : MemLp u a (μ.restrict Ω)) (hvb : MemLp v b (μ.restrict Ω)) :
     MemWkp μ Ω r 1 (fun x => u x • v x) :=
-  hu.smul_of_memLp hv (hv.memLp.smul hua)
-    (((hv.memLp_weakFDeriv le_rfl).smul hua).add
+  hu.smul_of_memLp hv (hua.smul hv.memLp)
+    ((hua.smul (hv.memLp_weakFDeriv le_rfl)).add
       (memLp_smulRight (hu.memLp_weakFDeriv le_rfl) hvb))
 
 /-- **Multipliers in `W^{1,∞}`**: for `u ∈ W^{1,∞}(Ω)` and `v ∈ W^{1,q}(Ω; F)`, `1 ≤ q ≤ ∞`,

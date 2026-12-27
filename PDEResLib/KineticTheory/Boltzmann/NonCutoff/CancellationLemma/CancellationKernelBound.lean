@@ -96,6 +96,8 @@ theorem HasAngularTailBound.enorm_integral_cancellationKernel_convolution_mul_le
   have hS : Integrable S := h.integrable_cancellationKernel hε hεπ φ hφ hΦ
   have hM : Measurable M := (hAm.div_const _).smul
     (FourierL2.continuous_fourier_of_integrable hg).measurable
+  have hMF : AEStronglyMeasurable (M • (F : Vel d → ℂ)) volume :=
+    hM.aestronglyMeasurable.smul F.continuous.aestronglyMeasurable
   have hD : D ≠ ⊤ := ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.ofReal_ne_top
   rw [integral_cancellation_convolution_mul_eq hS hg f, ← SchwartzMap.fourierInv_coe]
   change ‖∫ ξ, (𝓕 S ξ * 𝓕 g ξ) * F ξ‖ₑ ≤ D * (eLpNorm M 2 volume * eLpNorm f 2 volume)
@@ -114,14 +116,17 @@ theorem HasAngularTailBound.enorm_integral_cancellationKernel_convolution_mul_le
           Real.enorm_eq_ofReal (div_nonneg (hA ξ) (by norm_num : (0 : ℝ) ≤ 8))] at *
         exact (le_of_eq (by ac_rfl)).trans (hpoint'.trans_eq (by unfold D; ac_rfl))
     _ = D * eLpNorm (M • (F : Vel d → ℂ)) 1 volume := by
-      rw [lintegral_const_mul' D _ hD, eLpNorm_one_eq_lintegral_enorm]
+      rw [lintegral_const_mul' D _ hD, eLpNorm_one_eq_lintegral_eNorm hMF]
       rfl
     _ ≤ _ := by
       have hF : eLpNorm F 2 volume = eLpNorm f 2 volume := by
         rw [SchwartzMap.fourierInv_coe,
           ConvolutionL2.eLpNorm_fourierInv_eq_of_integrable f.integrable]
       rw [← hF]
-      exact mul_le_mul_right (eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1)
-        F.continuous.aestronglyMeasurable hM.aestronglyMeasurable) D
+      have hprod : eLpNorm (M • (F : Vel d → ℂ)) 1 volume ≤
+          eLpNorm M 2 volume * eLpNorm F 2 volume :=
+        eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1)
+          hM.aestronglyMeasurable F.continuous.aestronglyMeasurable
+      exact mul_le_mul_right hprod D
 
 end KineticTheory.Boltzmann.NonCutoff

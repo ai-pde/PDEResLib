@@ -45,7 +45,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
   [MeasurableSpace V] [BorelSpace V]
 
 /-- `Hᵗ(V; ℂ)`. -/
-local notation "𝐇ᵥ[" t "]" => BesselPotentialSpace V ℂ t 2
+local notation "𝐇ᵥ[" t "]" => PDEResLib.BesselPotentialSpace V ℂ t 2
 
 /-- The product of functions on the Fourier side, `(F ⋆ₘ G)(ξ) = ∫ F(η) G(ξ − η) dη`. -/
 local notation:67 F:68 " ⋆ₘ " G:68 =>
@@ -359,7 +359,7 @@ theorem finrank_lt_self (hs : (n : ℝ) / 2 + 1 < s) : (Module.finrank ℝ (Sp n
 
 /-- The `L²` form `Σᵢ ⟨Σₖ Aₖ(v) ∂ₖ f, f⟩` for `f ∈ H¹`, written out in components. -/
 def Qform (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s)
-    (f : Fin m → BesselPotentialSpace (Sp n) ℂ 1 2) : ℂ :=
+    (f : Fin m → PDEResLib.BesselPotentialSpace (Sp n) ℂ 1 2) : ℂ :=
   ∑ i, ((∑ k, ∑ l, ((a.A0 k i l : ℝ) : ℂ) * ⟪Dop (ek k) (f l), Jop (f i)⟫_ℂ) +
     ∑ k, ∑ j, ∑ l, ((a.A1 k j i l : ℝ) : ℂ) *
       ⟪bilinMulL2 μℂ (integrable_fourierRep (finrank_lt_self hs) (component j v))
@@ -377,7 +377,7 @@ theorem quasiK_nonneg (s : ℝ) : 0 ≤ quasiK a s := by
   positivity
 
 theorem abs_re_Qform_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : IsRealVector v)
-    (f : Fin m → BesselPotentialSpace (Sp n) ℂ 1 2) {B : ℝ} (hB : ∀ i, ‖Jop (f i)‖ ≤ B) :
+    (f : Fin m → PDEResLib.BesselPotentialSpace (Sp n) ℂ 1 2) {B : ℝ} (hB : ∀ i, ‖Jop (f i)‖ ≤ B) :
     |(Qform a hs v f).re| ≤ quasiK a s * ‖v‖ * B ^ 2 := by
   have hQ : Qform a hs v f
       = ∑ k, (∑ i, ∑ l, ((a.A0 k i l : ℝ) : ℂ) * ⟪Dop (ek k) (f l), Jop (f i)⟫_ℂ)
@@ -414,7 +414,7 @@ theorem abs_re_Qform_le (hs : (n : ℝ) / 2 + 1 < s) {v : 𝐇[n, m] s} (hv : Is
 /-! ### Part 1 -/
 
 /-- The components of `w ∈ Hˢ`, as elements of `H¹`. -/
-def fW (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) : Fin m → BesselPotentialSpace (Sp n) ℂ 1 2 :=
+def fW (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) : Fin m → PDEResLib.BesselPotentialSpace (Sp n) ℂ 1 2 :=
   fun l => inclusion ℂ (one_lt_of_half_add_one_lt hs).le (component l w)
 
 theorem incl_deriv_eq_Dop (hs : (n : ℝ) / 2 + 1 < s) (w : 𝐇[n, m] s) (l : Fin m)
@@ -445,7 +445,7 @@ theorem incl_mulCLM_eq_mulL2 (hs : (n : ℝ) / 2 + 1 < s) (v w : 𝐇[n, m] s) (
 /-! ### Part 2 -/
 
 /-- `Λˢw` for `w ∈ H^{s+1}`, in components, as elements of `H¹`. -/
-def fB (w : 𝐇[n, m] (s + 1)) : Fin m → BesselPotentialSpace (Sp n) ℂ 1 2 :=
+def fB (w : 𝐇[n, m] (s + 1)) : Fin m → PDEResLib.BesselPotentialSpace (Sp n) ℂ 1 2 :=
   fun l => inclusion ℂ (s' := 1) (s := s + 1 - s) (by linarith) (bessel ℂ s (component l w))
 
 theorem coeFn_fB (w : 𝐇[n, m] (s + 1)) (l : Fin m) :
@@ -475,7 +475,7 @@ theorem Lb_mulCLM_eq (hs : (n : ℝ) / 2 + 1 < s) (v : 𝐇[n, m] s) (w : 𝐇[n
           (Dop e (fB w l))
         + besselCommutator μℂ (finrank_lt_sub_one hs) (component j v)
           (lineDerivCLM ℂ e (component l (inclusion _ (s' := s) hw w))) := by
-  set G : BesselPotentialSpace (Sp n) ℂ s 2 :=
+  set G : PDEResLib.BesselPotentialSpace (Sp n) ℂ s 2 :=
     inclusion ℂ (s' := s) (s := s + 1 - 1) h1 (lineDerivCLM ℂ e (component l w)) with hGdef
   have hG : lineDerivCLM ℂ e (component l (inclusion _ (s' := s) hw w)) =
       inclusion ℂ (by linarith) G :=

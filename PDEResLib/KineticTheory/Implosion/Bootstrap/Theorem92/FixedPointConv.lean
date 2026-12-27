@@ -185,7 +185,7 @@ theorem norm_iteratedFDeriv_basis_le_fpc (Cb : ℕ → ℕ → ℝ → ℝ) {k :
   calc ‖iteratedFDeriv ℝ m (iterDtW j W s) X fun i => (L1.get i).2‖
       ≤ ‖iteratedFDeriv ℝ m (iterDtW j W s) X‖ * ∏ i, ‖(L1.get i).2‖ := h1
     _ ≤ ‖iteratedFDeriv ℝ m (iterDtW j W s) X‖ * 1 :=
-        mul_le_mul_of_nonneg_left (Finset.prod_le_one (fun _ _ => norm_nonneg _)
+        mul_le_mul_of_nonneg_left (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _)
           fun i _ => hys i) (norm_nonneg _)
     _ ≤ C * Cb (2 * (m + 2)) j T := by
         rw [mul_one]; exact h2.trans (mul_le_mul_of_nonneg_left h3 hC0)

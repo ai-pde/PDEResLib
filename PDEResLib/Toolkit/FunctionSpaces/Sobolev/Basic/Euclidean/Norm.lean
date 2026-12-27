@@ -213,15 +213,15 @@ private theorem norm_rpow_eq_sum_integral (hp : p ≠ ∞) (u : WkpSpace μ Ω p
     (toReal_ne_zero hp)]
   refine sum_congr rfl fun j _ => ?_
   have hm := u.memLp_toFrobenius_weakIteratedFDeriv (Nat.lt_succ_iff.1 j.2)
-  rw [← lpNorm_rpow_eq_integral hm.1 (zero_lt_one.trans_le Fact.out).ne' hp, Lp.norm_def,
-    eLpNorm_congr_ae (coeFn_derivLp _ _ u), toReal_eLpNorm hm.1]
+  rw [← lpNorm_rpow_eq_integral hm.aestronglyMeasurable (zero_lt_one.trans_le Fact.out).ne' hp, Lp.norm_def,
+    eLpNorm_congr_ae (coeFn_derivLp _ _ u), toReal_eLpNorm]
 
 private theorem lpNorm_apply_single_rpow_eq (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) (j : ℕ)
     (hj : j ≤ k) (s : Fin j → Fin n) :
     lpNorm (fun x => weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1) p
       (μ.restrict Ω) ^ p.toReal = ∫ x in Ω,
         ‖weakIteratedFDeriv μ Ω j u x fun m => EuclideanSpace.single (s m) 1‖ ^ p.toReal ∂μ :=
-  lpNorm_rpow_eq_integral (memLp_apply_const (u.memWkp.memLp_weakIteratedFDeriv hj) _).1
+  lpNorm_rpow_eq_integral (memLp_apply_const (u.memWkp.memLp_weakIteratedFDeriv hj) _).aestronglyMeasurable
     (zero_lt_one.trans_le Fact.out).ne' hp
 
 private theorem integrable_norm_apply_single_rpow (hp : p ≠ ∞) (u : WkpSpace μ Ω p k F) (j : ℕ)

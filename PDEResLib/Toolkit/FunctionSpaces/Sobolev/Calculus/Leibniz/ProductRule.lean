@@ -62,7 +62,8 @@ private theorem tendsto_integral_smul_smul {K : Set E} {a b : E → ℝ}
         ((norm_nonneg _).trans (ha x))
     · rw [haK x hx, zero_mul, norm_zero]
       exact mul_nonneg ((norm_nonneg _).trans (ha x)) (le_max_right _ _)
-  · simpa only [eLpNorm_one_eq_lintegral_enorm, Pi.sub_apply] using h
+  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h
+      (fun _ => bot_le) (fun n => lintegral_eNorm_le_eLpNorm_one (f := u n - u₀))
 
 /-! ### The scalar product rule -/
 

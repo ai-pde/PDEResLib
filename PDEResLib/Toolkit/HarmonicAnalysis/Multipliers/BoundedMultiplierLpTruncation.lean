@@ -124,8 +124,10 @@ theorem eLpNorm_fourierInv_mul_fourier_le_of_cutoff [Nontrivial V] {η : ℝ →
     tendsto_fourierInv_of_tendsto_integral_norm_sub hGki hGi hL1 x
   have hmeasK : ∀ k, AEStronglyMeasurable (𝓕⁻ (Gk k)) volume := fun k =>
     (FourierCutoffApproxIdentity.continuous_fourierInv (hGki k)).aestronglyMeasurable
+  have hmeas : AEStronglyMeasurable (𝓕⁻ G) volume :=
+    (FourierCutoffApproxIdentity.continuous_fourierInv hGi).aestronglyMeasurable
   have hF := MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm (p := p) (μ := volume) hmeasK (𝓕⁻ G)
-    (ae_of_all _ hpt)
+    hmeas (ae_of_all _ hpt)
   refine hF.trans (liminf_le_of_frequently_le' (Eventually.of_forall fun k => ?_).frequently)
   exact htr (ε k) (hεpos k) F
 

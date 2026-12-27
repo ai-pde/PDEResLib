@@ -1,5 +1,6 @@
 import PDEResLib.EllipticRegularity.Geometry
 import Mathlib.MeasureTheory.Integral.Average
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 
 /-!
 # Affine changes of variables
@@ -18,7 +19,8 @@ For the affine map `T y = a + r y` (`r > 0`):
   and `volume_ball_eq`, `volume_real_ball_pos` (`|B_r(x)| = rᵈ |B_1| > 0`).
 -/
 
-open MeasureTheory Metric
+open MeasureTheory Metric PDEResLib
+open scoped ENNReal
 
 noncomputable section
 
@@ -104,17 +106,33 @@ theorem lintegral_eq_comp_affine (f : E → ENNReal) (a : E) {r : ℝ} (hr : 0 <
 /-- `‖g ∘ T‖_{L^d(T⁻¹ S)} = r^{−1} ‖g‖_{L^d(S)}` for `T y = a + r y`, `r > 0`. -/
 theorem eLpNorm_comp_affine {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] (hd : 0 < d)
     (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) (g : E → ε) :
-    eLpNorm (fun y => g (a + r • y)) d (volume.restrict ((fun y => a + r • y) ⁻¹' S)) =
-      ENNReal.ofReal r⁻¹ * eLpNorm g d (volume.restrict S) := by
-  have h := (measurableEmbedding_affine a hr.ne').eLpNorm_map_measure (g := g) (p := d)
-    (μ := volume.restrict ((fun y => a + r • y) ⁻¹' S))
-  rw [map_restrict_preimage_affine volume a hr, eLpNorm_smul_measure_of_ne_top (by simp),
-    finrank_euclideanSpace_fin] at h
-  rw [show (fun y => g (a + r • y)) = g ∘ fun y => a + r • y from rfl, ← h, smul_eq_mul]
+    eLpNormWithoutMeasurability (fun y => g (a + r • y)) d
+        (volume.restrict ((fun y => a + r • y) ⁻¹' S)) =
+      ENNReal.ofReal r⁻¹ * eLpNormWithoutMeasurability g d (volume.restrict S) := by
+  have hd0 : (d : ℝ≥0∞) ≠ 0 := by exact_mod_cast hd.ne'
+  have hdt : (d : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top d
+  rw [eLpNormWithoutMeasurability_eq_lintegral hd0 hdt,
+    eLpNormWithoutMeasurability_eq_lintegral hd0 hdt, ENNReal.toReal_natCast,
+    setLIntegral_comp_affine volume a hr S (fun y => ‖g y‖ₑ ^ (d : ℝ)),
+    finrank_euclideanSpace_fin, ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   congr 1
   rw [ENNReal.ofReal_rpow_of_pos (Real.rpow_pos_of_pos hr _), ← Real.rpow_mul hr.le,
-    ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_natCast, neg_mul,
-    mul_one_div_cancel (Nat.cast_ne_zero.mpr hd.ne'), Real.rpow_neg_one]
+    neg_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr hd.ne'), Real.rpow_neg_one]
+
+/-- The affine change of variables for Mathlib's seminorm of a.e. strongly measurable data. -/
+theorem eLpNorm_comp_affine_of_aestronglyMeasurable {ε : Type*}
+    [TopologicalSpace ε] [ContinuousENorm ε] (hd : 0 < d)
+    (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) {g : E → ε}
+    (hg : AEStronglyMeasurable g (volume.restrict S)) :
+    eLpNorm (fun y => g (a + r • y)) d (volume.restrict ((fun y => a + r • y) ⁻¹' S)) =
+      ENNReal.ofReal r⁻¹ * eLpNorm g d (volume.restrict S) := by
+  have hm : AEStronglyMeasurable (fun y => g (a + r • y))
+      (volume.restrict ((fun y => a + r • y) ⁻¹' S)) := by
+    refine hg.comp_quasiMeasurePreserving ⟨(measurableEmbedding_affine a hr.ne').measurable.aemeasurable, ?_⟩
+    rw [map_restrict_preimage_affine volume a hr]
+    exact (Measure.AbsolutelyContinuous.refl _).smul_left _
+  simpa only [eLpNormWithoutMeasurability_eq hm, eLpNormWithoutMeasurability_eq hg] using
+    eLpNorm_comp_affine hd a hr S g
 
 /-- `|B_r(x)| = rᵈ |B_1|` for `r > 0`. -/
 theorem volume_ball_eq (x : E) {r : ℝ} (hr : 0 < r) :

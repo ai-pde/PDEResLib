@@ -87,7 +87,7 @@ theorem integral_nonlinOp_mul (hγ : -1 < γ) (hθ : 0 < θ) {f g h : Vel d → 
     intro v; rw [nonlinOp, collision_eq_divergence]; ring
   simp_rw [e1]
   rw [integral_divergence_mul hFl (hφ.of_le (by norm_num)) hφc]
-  congr 1
+  apply congrArg Neg.neg
   refine integral_congr_ae (Eventually.of_forall fun v => ?_)
   have hs := (sqrtMaxwellian_pos (u := u) hθ v).ne'
   have hsd : DifferentiableAt ℝ (sqrtMaxwellian (d := d) u θ) v :=

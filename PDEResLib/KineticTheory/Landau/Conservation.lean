@@ -291,9 +291,10 @@ def diffCLM (γ : ℝ) (f : Vel d → ℝ) : Vel d → Vel d →L[ℝ] Vel d :=
 /-- If `-1 < γ`, then `diffMatrix γ f v w` equals `diffCLM γ f v w`. -/
 theorem diffMatrix_eq_diffCLM (hγ : -1 < γ) (f : 𝓢(Vel d, ℝ)) (v w : Vel d) :
     diffMatrix γ f v w = diffCLM γ f v w := by
+  have hI := integrable_convK_integrand (continuous_kernelCLM hγ) (norm_kernelCLM_le hγ)
+    (ContinuousLinearMap.lsmul ℝ ℝ) f v
   unfold diffCLM convK
-  rw [ContinuousLinearMap.integral_apply
-    (integrable_convK_integrand (continuous_kernelCLM hγ) (norm_kernelCLM_le hγ) _ f v)]
+  rw [ContinuousLinearMap.integral_apply hI]
   simp only [ContinuousLinearMap.lsmul_apply]
   change _ = ∫ x, f (v - x) • kernel γ x w
   unfold diffMatrix

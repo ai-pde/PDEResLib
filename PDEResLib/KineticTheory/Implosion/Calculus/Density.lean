@@ -156,7 +156,7 @@ theorem locConst (y : Vel d) (hy : ‖y‖ < 1 ∨ 2 < ‖y‖) : ∃ a, c.χ =�
     filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hy] with z hz
     exact c.eq_one z (le_of_lt hz)
   · refine ⟨0, ?_⟩
-    filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hy] with z hz
+    filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_norm).mem_nhds hy] with z hz
     exact c.eq_zero z (le_of_lt hz)
 
 end XCutoff

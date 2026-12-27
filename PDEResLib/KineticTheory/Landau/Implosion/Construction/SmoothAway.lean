@@ -110,7 +110,7 @@ theorem norm_iteratedFDeriv_le_pdXV {g : PhaseFun dx dv} (hg : Sm g) (n : ℕ)
         (∏ j, ‖v j‖) * K := by
         refine Finset.sum_le_sum fun r _ => ?_
         rw [norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, Finset.abs_prod]
-        exact mul_le_mul (Finset.prod_le_prod (fun _ _ => abs_nonneg _)
+        exact mul_le_mul (Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _)
           fun j _ => abs_coord_le _ _) (hMb r) (abs_nonneg _)
           (Finset.prod_nonneg fun _ _ => norm_nonneg _)
     _ = (dx + dv : ℝ) ^ n * K * ∏ j, ‖v j‖ := by

@@ -48,15 +48,15 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F] [Complete
 supremum over `Ω`. -/
 theorem enorm_le_eLpNorm_top_of_continuousOn {g : E → F}
     (hgc : ContinuousOn g Ω) {x : E} (hx : x ∈ Ω) :
-    ‖g x‖ₑ ≤ eLpNorm g ⊤ (μ.restrict Ω) := by
+    ‖g x‖ₑ ≤ eLpNormWithoutMeasurability g ⊤ (μ.restrict Ω) := by
+  rw [eLpNormWithoutMeasurability_top]
   by_contra h
   rw [not_le] at h
-  set U := (Ω : Set E) ∩ g ⁻¹' {z | eLpNorm g ⊤ (μ.restrict Ω) < ‖z‖ₑ}
+  set U := (Ω : Set E) ∩ g ⁻¹' {z | eLpNormEssSup g (μ.restrict Ω) < ‖z‖ₑ}
   have hU : IsOpen U := hgc.isOpen_inter_preimage Ω.isOpen
     (isOpen_lt continuous_const continuous_enorm)
   have hpos : 0 < μ U := hU.measure_pos μ ⟨x, hx, h⟩
   have hae := ae_le_eLpNormEssSup (f := g) (μ := μ.restrict Ω)
-  rw [← eLpNorm_exponent_top] at hae
   have h0 : μ.restrict Ω U = 0 :=
     measure_mono_null (fun y hy => not_le.2 hy.2) (ae_iff.1 hae)
   rw [Measure.restrict_apply hU.measurableSet, inter_eq_left.2 inter_subset_left] at h0
@@ -76,8 +76,8 @@ theorem MemWkp.enorm_sub_le_of_segment_subset (hf : MemWkp μ Ω ⊤ 1 f) {g : E
   have hL : ∀ᵐ z ∂μ, ‖(Ω : Set E).indicator Df z‖ ≤ L := by
     have h1 : ∀ᵐ z ∂μ.restrict Ω, ‖Df z‖ ≤ L := by
       filter_upwards [ae_le_eLpNormEssSup (f := Df) (μ := μ.restrict Ω)] with z hz
-      rw [← eLpNorm_exponent_top] at hz
-      have := ENNReal.toReal_mono hDf.2.ne hz
+      rw [← eLpNorm_exponent_top hDf.aestronglyMeasurable] at hz
+      have := ENNReal.toReal_mono hDf.eLpNorm_ne_top hz
       rwa [toReal_enorm] at this
     rw [ae_restrict_iff' hΩ] at h1
     filter_upwards [h1] with z hz
@@ -122,7 +122,7 @@ theorem MemWkp.enorm_sub_le_of_segment_subset (hf : MemWkp μ Ω ⊤ 1 f) {g : E
       · simp only [g', indicator_of_mem hwΩ, hw hwΩ]
       · simp only [g', indicator_of_notMem hwΩ]
     have hg'm : AEStronglyMeasurable g' μ :=
-      (aestronglyMeasurable_indicator_iff hΩ).2 (hf.memLp.1.congr hgf.symm)
+      (aestronglyMeasurable_indicator_iff hΩ).2 (hf.memLp.aestronglyMeasurable.congr hgf.symm)
     have hg'c : Tendsto g' (𝓝 z) (𝓝 (g z)) := by
       refine (hgc.continuousAt (Ω.isOpen.mem_nhds hz)).tendsto.congr' ?_
       filter_upwards [Ω.isOpen.mem_nhds hz] with w hw
@@ -142,7 +142,7 @@ theorem MemWkp.enorm_sub_le_of_segment_subset (hf : MemWkp μ Ω ⊤ 1 f) {g : E
     (hconv x (hseg (left_mem_segment ℝ x y)))).norm
   have hle : ‖g y - g x‖ ≤ L * ‖y - x‖ := le_of_tendsto hlim hlip
   rw [← ofReal_norm, norm_sub_rev, ← ofReal_norm, norm_sub_rev x y,
-    ← ENNReal.ofReal_toReal hDf.2.ne, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg]
+    ← ENNReal.ofReal_toReal hDf.eLpNorm_ne_top, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg]
   exact ENNReal.ofReal_le_ofReal hle
 
 /-- **Lipschitz representative along segments of `W^{1,∞}(Ω; F)`**, any open `Ω`: every
@@ -157,6 +157,6 @@ theorem MemWkp.exists_segment_lipschitz_ae_eq (hf : MemWkp μ Ω ⊤ 1 f) :
   refine ⟨g, hgc, hgf, fun x hx => ?_, fun x y hseg =>
     hf.enorm_sub_le_of_segment_subset hgc hgf hseg⟩
   rw [← eLpNorm_congr_ae hgf]
-  exact enorm_le_eLpNorm_top_of_continuousOn hgc hx
+  exact (enorm_le_eLpNorm_top_of_continuousOn hgc hx).trans eLpNormWithoutMeasurability_le
 
 end PDEResLib

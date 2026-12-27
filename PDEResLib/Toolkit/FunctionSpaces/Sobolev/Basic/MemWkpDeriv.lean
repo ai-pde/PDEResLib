@@ -255,11 +255,10 @@ theorem MemWkp.weakFDeriv_memWkp (h : MemWkp μ Ω p (k + 1) f) :
     MemWkp μ Ω p k (weakFDeriv μ Ω f) :=
   memWkp_iff.2 ⟨_, h.hasWeakFTaylorSeriesUpTo.shift_of_succ, fun j hj => by
     have hD := h.memLp_weakIteratedFDeriv (j := j + 1) (by omega)
-    refine ⟨(continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable
-      hD.1, ?_⟩
-    rw [eLpNorm_congr_enorm_ae (g := weakIteratedFDeriv μ Ω (j + 1) f)
-      (Eventually.of_forall fun x => LinearIsometryEquiv.enorm_map _ _)]
-    exact hD.2⟩
+    have hDm := hD.aestronglyMeasurable
+    have hm := (continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable hDm
+    exact (eLpNorm_congr_eNorm_ae hm hDm
+      (Eventually.of_forall fun x => LinearIsometryEquiv.eNorm_map _ _)).trans_lt hD⟩
 
 /-- **The weak differentials of the weak differential**: for `f ∈ W^{k+1,p}(Ω)` and `j ≤ k`,
 `D^j (Df) x (m) (v) = D^{j+1} f x (m, v)` for a.e. `x ∈ Ω`. -/
@@ -308,9 +307,19 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_one_weakIteratedFDeriv (h : MemWkp μ 
     (hj : j < k) :
     eLpNorm (weakIteratedFDeriv μ Ω 1 (weakIteratedFDeriv μ Ω j f)) p (μ.restrict Ω) =
       eLpNorm (weakIteratedFDeriv μ Ω (j + 1) f) p (μ.restrict Ω) := by
-  rw [← eLpNorm_weakFDeriv,
-    eLpNorm_congr_ae (h.hasWeakFDeriv_weakIteratedFDeriv hj).weakFDeriv_ae_eq]
-  exact eLpNorm_congr_norm_ae (Eventually.of_forall fun x => LinearIsometryEquiv.norm_map _ _)
+  have hw := h.weakIteratedFDeriv_memWkp (k := 1) (Nat.succ_le_of_lt hj)
+  have h₁ := (hw.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+  have h₂ := (hw.memLp_weakFDeriv le_rfl).aestronglyMeasurable
+  have hR := (h.memLp_weakIteratedFDeriv (Nat.succ_le_of_lt hj)).aestronglyMeasurable
+  calc
+    _ = eLpNorm (weakFDeriv μ Ω (weakIteratedFDeriv μ Ω j f)) p (μ.restrict Ω) :=
+      (eLpNorm_congr_norm_ae h₂ h₁
+        (Eventually.of_forall fun x => norm_weakFDeriv _ x)).symm
+    _ = _ := by
+      have hae := (h.hasWeakFDeriv_weakIteratedFDeriv hj).weakFDeriv_ae_eq
+      rw [eLpNorm_congr_ae hae]
+      exact eLpNorm_congr_norm_ae (h₂.congr hae) hR
+        (Eventually.of_forall fun x => LinearIsometryEquiv.norm_map _ _)
 
 end Chosen
 

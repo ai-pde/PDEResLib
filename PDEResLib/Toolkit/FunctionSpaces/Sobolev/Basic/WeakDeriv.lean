@@ -336,7 +336,7 @@ theorem HasWeakLineDeriv.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpa
 theorem HasWeakFDeriv.const_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 F]
     [SMulCommClass ℝ 𝕜 F] (c : 𝕜) (h : HasWeakFDeriv μ Ω f Df) :
     HasWeakFDeriv μ Ω (c • f) (c • Df) :=
-  ⟨h.1.smul c, fun v => by convert (h.2 v).const_smul c using 1; rfl⟩
+  ⟨h.1.smul c, fun v => (h.2 v).const_smul c⟩
 
 /-! #### Linearity in the direction -/
 

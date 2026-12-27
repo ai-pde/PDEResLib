@@ -308,8 +308,7 @@ theorem exists_isTwoTimeFlow {u : ℝ → (Fin d → ℝ) → Fin d → ℝ} (hu
         have e1 : X t s ∘ X s t = id := funext (hinv t s)
         rw [e1, fderiv_id] at h
         exact h.symm
-      exact ⟨⟨_, C, by rw [ContinuousLinearMap.mul_def, h1, ContinuousLinearMap.one_def],
-        by rw [ContinuousLinearMap.mul_def, h2, ContinuousLinearMap.one_def]⟩, rfl⟩
+      exact ⟨⟨_, C, h1, h2⟩, rfl⟩
     have hD : ∀ s, HasDerivAt
         (fun s => LinearMap.det (fderiv ℝ (X s t) x : (Fin d → ℝ) →ₗ[ℝ] Fin d → ℝ)) 0 s := by
       intro s

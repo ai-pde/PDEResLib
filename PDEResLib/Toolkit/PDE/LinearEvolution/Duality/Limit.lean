@@ -68,8 +68,7 @@ private theorem isClosed_aeMemSet (L : W →L[ℝ] H) {K : Set H} (hK : IsClosed
   have hsn : Tendsto (fun n => eLpNorm (⇑(w n) - ⇑wlim) 2 (volume.restrict (Ioo 0 T))) atTop
       (𝓝 0) := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' w wlim).mp hlim
   have hmeas : TendstoInMeasure (volume.restrict (Ioo 0 T)) (fun n => ⇑(w n)) atTop ⇑wlim :=
-    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero (fun n => Lp.aestronglyMeasurable (w n))
-      (Lp.aestronglyMeasurable wlim) hsn
+    tendstoInMeasure_of_tendsto_eLpNorm two_ne_zero hsn
   obtain ⟨ns, hns, hae⟩ := hmeas.exists_seq_tendsto_ae
   have hall : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ i, L (w (ns i) t) ∈ K :=
     ae_all_iff.mpr fun i => hw (ns i)

@@ -29,7 +29,7 @@ theorem eLpNorm_count_mono_exponent (a : ℕ → ℝ≥0∞) {q₁ q₂ : ℝ≥
     eLpNorm a q₂ Measure.count ≤ eLpNorm a q₁ Measure.count := by
   set N := eLpNorm a q₁ Measure.count with hN
   have ha : ∀ k, a k ≤ N := fun k => by
-    simpa using enorm_le_eLpNorm_count a k hq₁ (p := q₁)
+    simpa using eNorm_le_eLpNorm_count a k hq₁ (p := q₁)
   rcases eq_or_ne q₂ ∞ with rfl | hq₂t
   · rw [eLpNorm_count_top]
     exact iSup_le ha
@@ -67,12 +67,13 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- The constant `‖(2^{-jε})_j‖_{ℓ^q}`. -/
 def geomConst (ε : ℝ) (q : ℝ≥0∞) : ℝ≥0∞ := eLpNorm (fun j => weight (-ε) j) q Measure.count
 
+/-- If `0 < ε`, then `geomConst ε q` is finite. -/
 theorem geomConst_ne_top {ε : ℝ} (hε : 0 < ε) (q : ℝ≥0∞) : geomConst ε q ≠ ∞ := by
   have hw1 : ∀ j, weight (-ε) j ≤ 1 := fun j => by
     rw [← weight_zero j]
     exact weight_mono (by linarith) j
   rcases eq_or_ne q 0 with rfl | hq0
-  · simp [geomConst]
+  · simp [geomConst, eLpNorm_exponent_zero, Measurable.of_discrete.aestronglyMeasurable]
   rcases eq_or_ne q ∞ with rfl | hqt
   · rw [geomConst, eLpNorm_count_top]
     exact ne_top_of_le_ne_top ENNReal.one_ne_top (iSup_le hw1)
@@ -103,8 +104,8 @@ theorem besovNorm_mono_right {s : ℝ} {q₁ q₂ : ℝ≥0∞} (hq₁ : q₁ �
 /-- `B^{s₂}_{p,q} ⊂ B^{s₁}_{p,q}` for `s₁ ≤ s₂`. -/
 theorem besovNorm_mono_left {s₁ s₂ : ℝ} {q : ℝ≥0∞} (h : s₁ ≤ s₂) (u : 𝓢'(V, ℂ)) :
     χ.besovNorm s₁ p q u ≤ χ.besovNorm s₂ p q u :=
-  eLpNorm_mono_enorm fun j => by
-    simp only [enorm_eq_self, besovSeq]
+  eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j => by
+    simp only [eNorm_eq_self, besovSeq]
     exact mul_le_mul_left (weight_mono h j) _
 
 /-- `B^{s₂}_{p,∞} ⊂ B^{s₁}_{p,q}` for `s₁ < s₂`, with constant `‖(2^{-j(s₂−s₁)})‖_{ℓ^q}`. -/
@@ -120,7 +121,7 @@ theorem besovNorm_le_of_lt {s₁ s₂ : ℝ} (q : ℝ≥0∞) (u : 𝓢'(V, ℂ)
       _ ≤ weight (-(s₂ - s₁)) j * M := mul_le_mul_right h _
       _ = M * weight (-(s₂ - s₁)) j := mul_comm _ _
   calc χ.besovNorm s₁ p q u ≤ eLpNorm (fun j => M * weight (-(s₂ - s₁)) j) q Measure.count :=
-        eLpNorm_mono_enorm fun j => by simpa using hpt j
+        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j => by simpa using hpt j
     _ = M * geomConst (s₂ - s₁) q := eLpNorm_count_const_mul _ _
     _ = geomConst (s₂ - s₁) q * M := mul_comm _ _
 
@@ -151,7 +152,7 @@ theorem besovNorm_sub_le_mul_besovNorm {p₂ : ℝ≥0∞} [Fact (1 ≤ p₂)] (
           ring
   calc χ.besovNorm (s - δ) p₂ q u
       ≤ eLpNorm (fun j => C * χ.besovSeq s p u j) q Measure.count :=
-        eLpNorm_mono_enorm fun j => by simpa using hpt j
+        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable fun j => by simpa using hpt j
     _ = C * χ.besovNorm s p q u := eLpNorm_count_const_mul _ _
 
 /-- `L^p ⊂ B^0_{p,∞}`. -/
@@ -162,9 +163,10 @@ theorem besovNorm_zero_top_le (u : 𝓢'(V, ℂ)) :
   rw [besovSeq, weight_zero, one_mul]
   exact χ.distLpNorm_blockOp_le j u
 
+/-- The `B^0_{p,1}` norm is the sum of the `L^p` norms of the blocks. -/
 theorem besovNorm_zero_one_eq (u : 𝓢'(V, ℂ)) :
     χ.besovNorm 0 p 1 u = ∑' j, distLpNorm p (χ.blockOp j u) := by
-  rw [besovNorm, eLpNorm_one_eq_lintegral_enorm, lintegral_count]
+  rw [besovNorm, eLpNorm_one_eq_lintegral_eNorm Measurable.of_discrete.aestronglyMeasurable, lintegral_count]
   simp [besovSeq, weight_zero]
 
 /-- `B^0_{p,1} ⊂ L^p` with norm `≤ 1`: `‖u‖_{L^p} ≤ ∑_j ‖Δ_j u‖_{L^p}`. -/
@@ -174,11 +176,11 @@ theorem distLpNorm_le_besovNorm_zero_one (u : 𝓢'(V, ℂ)) :
   · rw [hB]; exact le_top
   rw [besovNorm_zero_one_eq] at hB ⊢
   have hfin : ∀ j, distLpNorm p (χ.blockOp j u) ≠ ∞ := fun j =>
-    ne_top_of_le_ne_top hB (ENNReal.le_tsum j)
+    ne_top_of_le_ne_top hB (le_tsum (fun j => distLpNorm p (χ.blockOp j u)) j)
   choose f hf hfn using fun j => exists_eq_of_distLpNorm_ne_top (hfin j)
   -- absolute convergence in `L^p`
   have hnorm : ∀ j, ‖f j‖ = (distLpNorm p (χ.blockOp j u)).toReal := fun j => by
-    rw [← hfn j, ← toReal_enorm]
+    rw [← hfn j, ← toReal_eNorm]
   have hsumm : Summable fun j => ‖f j‖ := by
     simp_rw [hnorm]
     exact ENNReal.summable_toReal hB

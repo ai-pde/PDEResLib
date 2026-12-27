@@ -743,7 +743,9 @@ theorem MacroStability.LEs_eq_tpF_lr {B : Background} {Q : CollisionOperator}
   have hFr : B'.FE s r X = Background.feOf (fun j => pairV (LEsAux.tpF B' s w X)
       (B'.basis j s X)) + B'.FE s (fun Y U => (√(B'.M1 s Y U))⁻¹ * B'.errorM s Y U) X -
       0 - t • (0 : Vel 3 × ℝ × ℝ) := by
-    rw [B'.FE_eq_feOf_pair_bs i₁, B'.FE_eq_feOf_pair_bs ic]
+    rw [B'.FE_eq_feOf_pair_bs (s := s) (X := X) (g := r) i₁,
+      B'.FE_eq_feOf_pair_bs (s := s) (X := X)
+        (g := fun Y U => (√(B'.M1 s Y U))⁻¹ * B'.errorM s Y U) ic]
     simp_rw [hpair]
     rw [Background.feOf_lin_bs]
     congr 2

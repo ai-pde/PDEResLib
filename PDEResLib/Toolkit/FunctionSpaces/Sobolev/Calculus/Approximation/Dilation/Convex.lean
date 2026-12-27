@@ -149,8 +149,16 @@ theorem eLpNorm_sub_comp_homothety_le_of_contDiffOn {A : Set E} (hA : IsOpen A) 
           by_cases hy : y ∈ A
           · simp [hG_def, hy]
           · simp [hG_def, hy, ENNReal.zero_rpow_of_pos hq0]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]
+  have hT : Continuous (fun x : E => c + a • (x - c)) :=
+    continuous_const.add (continuous_const.smul (continuous_id.sub continuous_const))
+  have hmaps : MapsTo (fun x : E => c + a • (x - c)) A A :=
+    fun x hx => hstar x hx a ⟨le_rfl, ha1⟩
+  have hf : AEStronglyMeasurable (fun x => ψ x - ψ (c + a • (x - c))) (μ.restrict A) :=
+    (hψ.continuousOn.sub (hψ.continuousOn.comp hT.continuousOn hmaps)).aestronglyMeasurable hAm
+  have hd : AEStronglyMeasurable (fderiv ℝ ψ) (μ.restrict A) :=
+    (hψ.continuousOn_fderiv_of_isOpen hA le_rfl).aestronglyMeasurable hAm
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hd]
   calc (∫⁻ x in A, ‖ψ x - ψ (c + a • (x - c))‖ₑ ^ q ∂μ) ^ (1 / q)
       ≤ (ENNReal.ofReal (R * (1 - a)) ^ q * ENNReal.ofReal (a ^ n)⁻¹ *
           ∫⁻ y in A, ‖fderiv ℝ ψ y‖ₑ ^ q ∂μ) ^ (1 / q) :=
@@ -231,12 +239,8 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le_of_subset (hf : MemWkp μ Ω p 1 f)
     have hKA : eLpNorm (ψ j - f) p (μ.restrict A) ≤ eLpNorm (ψ j - f) p (μ.restrict K) :=
       eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)
     rw [hdecomp]
-    refine (eLpNorm_add_le ((hfA.sub (hψc.aestronglyMeasurable hAm)).add
-      ((hψc.aestronglyMeasurable hAm).sub (hψTc.aestronglyMeasurable hAm)))
-      ((hψTc.aestronglyMeasurable hAm).sub hfT) hp1).trans (add_le_add ((eLpNorm_add_le
-      (hfA.sub (hψc.aestronglyMeasurable hAm))
-      ((hψc.aestronglyMeasurable hAm).sub (hψTc.aestronglyMeasurable hAm)) hp1).trans
-      (add_le_add ?_ ?_)) ?_)
+    refine (eLpNorm_add_le hp1).trans
+      (add_le_add ((eLpNorm_add_le hp1).trans (add_le_add ?_ ?_)) ?_)
     · -- the difference `f - ψ j`
       rw [← eLpNorm_neg]
       refine le_of_eq_of_le ?_ hKA
@@ -248,28 +252,33 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le_of_subset (hf : MemWkp μ Ω p 1 f)
         hp).trans ?_
       gcongr
       have hD := (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+      have hd := hψ.continuousOn_fderiv_of_isOpen hA le_rfl
+      have hD1 : ContinuousOn (iteratedFDeriv ℝ 1 (ψ j)) A := by
+        have h1 : iteratedFDeriv ℝ 1 (ψ j) = fun x =>
+            (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (ψ j) x) := by
+          ext x m
+          simp
+        rw [h1]
+        exact (continuousMultilinearCurryFin1 ℝ E F).symm.continuous.comp_continuousOn hd
       calc eLpNorm (fderiv ℝ (ψ j)) p (μ.restrict A)
           = eLpNorm (iteratedFDeriv ℝ 1 (ψ j)) p (μ.restrict A) :=
-            eLpNorm_congr_norm_ae (Eventually.of_forall fun x =>
-              (norm_iteratedFDeriv_one _).symm)
+            eLpNorm_congr_norm_ae (hd.aestronglyMeasurable hAm)
+              (hD1.aestronglyMeasurable hAm)
+              (Eventually.of_forall fun x => (norm_iteratedFDeriv_one _).symm)
         _ ≤ eLpNorm (iteratedFDeriv ℝ 1 (ψ j) - weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) +
-              eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) := by
-            have hD1 : ContinuousOn (iteratedFDeriv ℝ 1 (ψ j)) A := by
-              have h1 : iteratedFDeriv ℝ 1 (ψ j) = fun x =>
-                  (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ (ψ j) x) := by
-                ext x m
-                simp
-              rw [h1]
-              exact (continuousMultilinearCurryFin1 ℝ E F).symm.continuous.comp_continuousOn
-                (hψ.continuousOn_fderiv_of_isOpen hA le_rfl)
-            exact eLpNorm_le_eLpNorm_sub_add (hD1.aestronglyMeasurable hAm)
+              eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict A) :=
+            eLpNorm_le_eLpNorm_sub_add (hD1.aestronglyMeasurable hAm)
               (hD.mono_measure (Measure.restrict_mono hAΩ le_rfl)) hp1
         _ ≤ _ := by
             gcongr
             · exact eLpNorm_mono_measure _ (Measure.restrict_mono hAK le_rfl)
             · exact eLpNorm_mono_measure _ (Measure.restrict_mono hAΩ le_rfl)
     · -- the dilated difference
+      have hm : AEStronglyMeasurable (fun x => ψ j (c + a • (x - c)) - f (c + a • (x - c)))
+          (μ.restrict A) := (hψTc.aestronglyMeasurable hAm).sub hfT
+      rw [← eLpNormWithoutMeasurability_eq hm]
       refine (eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hAm hAm hTA (ψ j - f)).trans ?_
+      rw [eLpNormWithoutMeasurability_eq ((hψc.aestronglyMeasurable hAm).sub hfA)]
       gcongr
   have hlim : Tendsto (fun j => eLpNorm (ψ j - f) p (μ.restrict K) +
       C * (eLpNorm (fun x => iteratedFDeriv ℝ 1 (ψ j) x - weakIteratedFDeriv μ Ω 1 f x) p
@@ -363,7 +372,12 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) := fun k =>
     hf.eLpNorm_sub_comp_homothety_le_of_subset hp1 hp (hAo k) (hK k) (hAK k) (hKΩ k) c ha0 ha1
       (hstar k) fun x hx => hR x (hAΩ k hx)
-  have h := eLpNorm_restrict_iUnion_le hp0 hp (fun k => (hAo k).measurableSet) hAmono hpiece
+  have hm : AEStronglyMeasurable (fun x => f x - f (c + a • (x - c))) (μ.restrict Ω) :=
+    hf.aestronglyMeasurable.sub (AEStronglyMeasurable.comp_homothety Ω.isOpen.measurableSet
+      hf.aestronglyMeasurable c ha0.ne' fun x hx => hΩc.add_smul_sub_mem hc hx ⟨ha0.le, ha1⟩)
+  rw [← eLpNormWithoutMeasurability_eq hm]
+  have h := eLpNorm_restrict_iUnion_le hp0 hp (fun k => (hAo k).measurableSet) hAmono
+    (fun k => eLpNormWithoutMeasurability_le.trans (hpiece k))
   rwa [hAU] at h
 
 end Sobolev

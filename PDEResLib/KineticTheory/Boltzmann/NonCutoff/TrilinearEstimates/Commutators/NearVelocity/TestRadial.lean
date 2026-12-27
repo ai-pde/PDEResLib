@@ -15,7 +15,7 @@ local notation "S" => 𝓢(V, ℝ)
 local notation "M₂" => Measure.prod (volume : Measure V) volume
 local notation "Hnorm(" s ", " h ")" =>
   ‖(BesselPotentialSpace.ofSchwartz (SchwartzMap.postcompCLM Complex.ofRealCLM h) :
-    BesselPotentialSpace V ℂ s 2)‖ₑ
+    PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ
 
 /-- The relative power restricted to positive speeds of at most one. -/
 def supportedRelativePower (a : ℝ) (p : V × V) : ℝ≥0∞ :=
@@ -63,7 +63,7 @@ theorem exists_lintegral_supportedRelativePower_mul_sq_le {a : ℝ} (ha : -(3 / 
       exact le_of_eq (by ac_rfl)
     · simp only [supportedRelativePower, if_neg hv, zero_mul]
       exact bot_le
-  · rw [eLpNorm_two_sq]
+  · rw [← eLpNormWithoutMeasurability_eq g.continuous.aestronglyMeasurable, eLpNorm_two_sq]
     exact lintegral_localRadial_mul_partner_le a f.continuous.measurable
       (g.continuous.measurable.enorm.pow_const 2)
 

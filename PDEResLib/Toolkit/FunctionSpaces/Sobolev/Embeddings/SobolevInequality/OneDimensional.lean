@@ -42,7 +42,8 @@ theorem enorm_le_lintegral_enorm_deriv {φ : ℝ → F} (hφ : ContDiff ℝ 1 φ
 /-- `‖φ‖_∞ ≤ ‖φ'‖_{L¹}` for `φ ∈ C¹_c(ℝ; F)` (fundamental theorem of calculus). -/
 theorem eLpNorm_top_le_eLpNorm_fderiv_of_real {φ : ℝ → F} (hφ : ContDiff ℝ 1 φ)
     (hc : HasCompactSupport φ) : eLpNorm φ ∞ volume ≤ eLpNorm (fderiv ℝ φ) 1 volume := by
-  rw [eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_exponent_top hφ.continuous.aestronglyMeasurable,
+    eLpNorm_one_eq_lintegral_eNorm (hφ.continuous_fderiv one_ne_zero).aestronglyMeasurable]
   refine essSup_le_of_ae_le _ (ae_of_all _ fun x => ?_)
   refine (enorm_le_lintegral_enorm_deriv hφ hc x).trans (le_of_eq ?_)
   simp_rw [← ofReal_norm, norm_deriv_eq_norm_fderiv]

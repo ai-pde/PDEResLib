@@ -74,6 +74,36 @@ theorem gaussB_of_gsym {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : �
         have := bracket_pos (B'.Vring s X V); gcongr
     _ = _ := by rw [pow_add]; ring
 
+private theorem gauss_basis_product_bound {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G)
+    {K0 : ℝ} (hK0 : 0 ≤ K0) {n : ℕ}
+    (hm : ∀ j : Idx, SpAux.Adm B j → ∀ X V, m j X V ≤ K0 * jv j X V ^ n * √(j.1.M1 j.2 X V))
+    {B' : Background} (hB' : B.Sibling B') {s : ℝ} (hs : 0 ≤ s)
+    (l : Fin 5) (a : MI) : ∃ K : ℝ, 0 ≤ K ∧ ∀ X V,
+      |B'.Dab Wt s a 0 (fun Y W => G (B', s) Y W * B'.basis l s Y W) X V| ≤
+        K * bracket (B'.Vring s X V) ^ (2 * (a.abs + n + 2)) * B'.M1 s X V := by
+  have hadm : SpAux.Adm B (B', s) := ⟨hB', hs⟩
+  have hprod : GaussSym B Wt
+      (fun j X V => m j X V * (jv j X V ^ 2 * √(j.1.M1 j.2 X V)))
+      (fun j Y W => G j Y W * j.1.basis l j.2 Y W) := hG.mul (gsym_basis B Wt l)
+  obtain ⟨C, hC, h⟩ := GaussSym.Dab_le hprod a 0
+  refine ⟨C * K0, by positivity, fun X V => (h B' hB' s hs X V).trans ?_⟩
+  have hmX := hm (B', s) hadm X V
+  simp only [jv, vr] at hmX ⊢
+  have hj := one_le_bracket (B'.Vring s X V)
+  have hM := B'.M1_pos s X V
+  have hq : √(B'.M1 s X V) * √(B'.M1 s X V) = B'.M1 s X V := Real.mul_self_sqrt hM.le
+  calc C * bracket (B'.Vring s X V) ^ (MI.abs 0 + 2 * a.abs) * (m (B', s) X V *
+        (bracket (B'.Vring s X V) ^ 2 * √(B'.M1 s X V)))
+      ≤ C * bracket (B'.Vring s X V) ^ (MI.abs 0 + 2 * a.abs) * ((K0 *
+          bracket (B'.Vring s X V) ^ n * √(B'.M1 s X V)) *
+            (bracket (B'.Vring s X V) ^ 2 * √(B'.M1 s X V))) := by gcongr
+    _ = C * K0 * bracket (B'.Vring s X V) ^ (2 * a.abs + n + 2) *
+          (√(B'.M1 s X V) * √(B'.M1 s X V)) := by rw [FMAux.miabs_zero]; ring
+    _ = C * K0 * bracket (B'.Vring s X V) ^ (2 * a.abs + n + 2) * B'.M1 s X V := by rw [hq]
+    _ ≤ _ := by
+        gcongr
+        omega
+
 /-- **`P_m` of a Gaussian symbol is Gaussian-bounded**: the coefficients `⟨G, Φₗ⟩_V` have bounded
 weighted derivatives (`iv_gauss_deriv_le`). -/
 theorem gaussB_projMicro {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : ℝ} (hK0 : 0 ≤ K0)
@@ -84,32 +114,7 @@ theorem gaussB_projMicro {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : 
   have hadm : SpAux.Adm B (B', s) := ⟨hB', hs⟩
   set g0 := G (B', s)
   have hg0 : Sm g0 := hG.smooth _ hadm
-  -- the coefficients `wₗ = ⟨g₀, Φₗ⟩_V`
-  have hprod : ∀ l : Fin 5, GaussSym B Wt
-      (fun j X V => m j X V * (jv j X V ^ 2 * √(j.1.M1 j.2 X V)))
-      (fun j Y W => G j Y W * j.1.basis l j.2 Y W) := fun l => hG.mul (gsym_basis B Wt l)
-  have hbd : ∀ (l : Fin 5) (a : MI), ∃ K : ℝ, 0 ≤ K ∧ ∀ X V,
-      |B'.Dab Wt s a 0 (fun Y W => g0 Y W * B'.basis l s Y W) X V| ≤
-        K * bracket (B'.Vring s X V) ^ (2 * (a.abs + n + 2)) * B'.M1 s X V := by
-    intro l a
-    obtain ⟨C, hC, h⟩ := GaussSym.Dab_le (hprod l) a 0
-    refine ⟨C * K0, by positivity, fun X V => (h B' hB' s hs X V).trans ?_⟩
-    have hmX := hm (B', s) hadm X V
-    simp only [jv, vr] at hmX ⊢
-    have hj := one_le_bracket (B'.Vring s X V)
-    have hM := B'.M1_pos s X V
-    have hq : √(B'.M1 s X V) * √(B'.M1 s X V) = B'.M1 s X V := Real.mul_self_sqrt hM.le
-    calc C * bracket (B'.Vring s X V) ^ (MI.abs 0 + 2 * a.abs) * (m (B', s) X V *
-          (bracket (B'.Vring s X V) ^ 2 * √(B'.M1 s X V)))
-        ≤ C * bracket (B'.Vring s X V) ^ (MI.abs 0 + 2 * a.abs) * ((K0 *
-            bracket (B'.Vring s X V) ^ n * √(B'.M1 s X V)) *
-              (bracket (B'.Vring s X V) ^ 2 * √(B'.M1 s X V))) := by gcongr
-      _ = C * K0 * bracket (B'.Vring s X V) ^ (2 * a.abs + n + 2) *
-            (√(B'.M1 s X V) * √(B'.M1 s X V)) := by rw [FMAux.miabs_zero]; ring
-      _ = C * K0 * bracket (B'.Vring s X V) ^ (2 * a.abs + n + 2) * B'.M1 s X V := by rw [hq]
-      _ ≤ _ := by
-          gcongr
-          omega
+  have hbd := gauss_basis_product_bound B Wt hG hK0 hm hB' hs
   have hL : ∀ l : Fin 5, FMAux.LDX (fun Y W => g0 Y W * B'.basis l s Y W) := fun l =>
     MacroTr.LDX_gauss Wt B' s (hg0.mul (FMAux.sm_basis B' l s)) fun a => by
       obtain ⟨K, -, h⟩ := hbd l a; exact ⟨K, _, h⟩
@@ -144,7 +149,8 @@ theorem gaussB_projMicro {m G : Idx → PhaseFn} (hG : GaussSym B Wt m G) {K0 : 
   set Ew : Fin 5 → ℝ := fun l => ∑ j ∈ Finset.range (a.abs + 1), ∑ r : Fin j → Fin 3,
     (Kw l (cnt (List.ofFn r)) * Iμ ((cnt (List.ofFn r)).abs + n + 2)) ^ 2
   have hEw : ∀ l X, FMAux.En Wt a.abs (w l) X ≤ Ew l := fun l X =>
-    MacroTr.En_le_of_bdd Wt a.abs X _ (fun t => hwb l t X)
+    MacroTr.En_le_of_bdd Wt a.abs X (fun t => Kw l (cnt t) * Iμ ((cnt t).abs + n + 2))
+      (fun t => hwb l t X)
   set N := N1 + ∑ l, NB l
   set K := |K1| + ∑ l, (1 + 2 ^ a.abs) * KB l * √(Ew l)
   refine ⟨K, N, fun X V => ?_⟩

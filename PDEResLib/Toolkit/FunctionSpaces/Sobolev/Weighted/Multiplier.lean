@@ -81,7 +81,7 @@ theorem MemWeightedWkp.contDiffOn_smul (hψ : ContDiffOn ℝ k ψ Ω)
   refine ⟨_, hD.contDiffOn_smul hψ, fun j hj => ?_⟩
   exact MemLp.mono ((memLp_finsetSum Finset.univ fun s _ =>
       (hp _ ((card_finset_fin_le sᶜ).trans hj)).norm).const_mul M)
-    (aestronglyMeasurable_leibniz_weighted hψ hj fun i hi => (hp i (hi.trans hj)).1)
+    (aestronglyMeasurable_leibniz_weighted hψ hj fun i hi => (hp i (hi.trans hj)).aestronglyMeasurable)
     (ae_norm_leibniz_le (fun i hi => hM i (hi.trans hj)) D)
 
 /-- **The weighted Leibniz estimate**: for `f ∈ W^{k,p}(Ω, w; F)`, `1 ≤ p`, `ψ ∈ C^k(Ω)` with
@@ -93,13 +93,14 @@ theorem MemWeightedWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp1 : 1 �
     eLpNorm (weakIteratedFDeriv μ Ω j (fun x => ψ x • f x)) p (w.measure μ) ≤
       ENNReal.ofReal M * ∑ s : Finset (Fin j),
         eLpNorm (weakIteratedFDeriv μ Ω #sᶜ f) p (w.measure μ) := by
-  rw [eLpNorm_congr_ae ((w.ae_measure_iff μ).2
-    (hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul hψ hj))]
-  refine (eLpNorm_mono_ae (ae_norm_leibniz_le (fun i hi => hM i (hi.trans hj))
+  have he := (w.ae_measure_iff μ).2
+    (hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul hψ hj)
+  have hm := ((hf.contDiffOn_smul hψ hM).memLp_weakIteratedFDeriv hj).aestronglyMeasurable.congr he
+  rw [eLpNorm_congr_ae he]
+  refine (eLpNorm_mono_ae hm (ae_norm_leibniz_le (fun i hi => hM i (hi.trans hj))
     (fun i => weakIteratedFDeriv μ Ω i f))).trans ?_
-  have hsm : ∀ s ∈ (Finset.univ : Finset (Finset (Fin j))),
-      AEStronglyMeasurable (fun x => ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) (w.measure μ) :=
-    fun s _ => (hf.memLp_weakIteratedFDeriv ((card_finset_fin_le sᶜ).trans hj)).1.norm
+  have hsm (s : Finset (Fin j)) :=
+    (hf.memLp_weakIteratedFDeriv ((card_finset_fin_le sᶜ).trans hj)).aestronglyMeasurable
   calc eLpNorm (fun x => M * ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
         (w.measure μ)
       = ‖M‖ₑ * eLpNorm (∑ s : Finset (Fin j), fun x => ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
@@ -111,9 +112,9 @@ theorem MemWeightedWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp1 : 1 �
     _ ≤ ‖M‖ₑ * ∑ s : Finset (Fin j), eLpNorm (fun x => ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
           (w.measure μ) := by
         gcongr
-        exact eLpNorm_sum_le hsm hp1
+        exact eLpNorm_sum_le hp1
     _ = _ := by
-        simp only [eLpNorm_norm]
+        simp only [eLpNorm_norm _ (hsm _)]
         rcases le_or_gt 0 M with hM0 | hM0
         · rw [Real.enorm_of_nonneg hM0]
         · have hΩ : (Ω : Set E) = ∅ := Set.eq_empty_of_forall_notMem fun x hx =>
@@ -203,7 +204,13 @@ theorem MemWeightedWkp.tendsto_eLpNorm_weakIteratedFDeriv_cutoff_smul_sub
       hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_mono_set_ae_eq hVΩ hj] with x h1 h2 h3
     rw [← h1, h2, h3]
   have hloc' := (ae_restrict_iff' V.isOpen.measurableSet).1 hloc
-  refine eLpNorm_mono_ae_real ?_
+  have hmem := hf.contDiffOn_smul hχRk (fun i hi x _ => hD i hi x)
+  have hm : AEStronglyMeasurable
+      (fun x => weakIteratedFDeriv μ Ω j (fun y => χR y • f y) x - weakIteratedFDeriv μ Ω j f x)
+      (w.measure μ) :=
+    (hmem.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
+      (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+  refine eLpNorm_mono_ae_real hm ?_
   filter_upwards [(w.ae_measure_iff μ).2 (ae_restrict_of_ae hloc'),
     (w.ae_measure_iff μ).2 (hf.hasWeakFTaylorSeriesUpTo.weakIteratedFDeriv_contDiffOn_smul hχRk hj),
     (w.ae_measure_iff μ).2 (ae_restrict_mem Ω.isOpen.measurableSet)] with x hl hL hxΩ
@@ -290,13 +297,16 @@ private theorem norm_derivLp_smulₗ_le (hψ : ContDiffOn ℝ k ψ Ω)
       ((w.ae_measure_iff μ).1 (coeFn_smulₗ hψ hM u)))
   have hu : ∀ i ≤ k, eLpNorm (weakIteratedFDeriv μ Ω i u) p (w.measure μ) ≤
       ENNReal.ofReal ‖u‖ := fun i hi => by
-    refine (eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _).trans ?_
+    refine (eLpNorm_mono (u.memWeightedWkp.memLp_weakIteratedFDeriv hi).aestronglyMeasurable
+      (fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _)).trans ?_
     rw [← eLpNorm_congr_ae (coeFn_derivLp i hi u), ← Lp.enorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (norm_derivLp_le i hi u)
   have h1 : ‖derivLp j hj v‖ₑ ≤ ENNReal.ofReal (√((finrank ℝ E : ℝ) ^ j)) *
       (ENNReal.ofReal M * ∑ _s : Finset (Fin j), ENNReal.ofReal ‖u‖) := by
     rw [Lp.enorm_def, eLpNorm_congr_ae (coeFn_derivLp j hj v)]
-    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x =>
+    have hm := FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+      (v.memWeightedWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x =>
       FrobeniusMultilinear.norm_toFrobenius_le _) p).trans ?_
     rw [eLpNorm_congr_ae hv]
     gcongr

@@ -168,8 +168,12 @@ theorem MemWkpZero.eLpNorm_le_eLpNorm_weakIteratedFDeriv_of_le (hf : MemWkpZero 
         eLpNorm (weakIteratedFDeriv μ Ω 1 f) p (μ.restrict Ω) :=
   hf.eLpNorm_le_of_forall_testFunction_fderiv (by exact_mod_cast hp)
     Measure.AbsolutelyContinuous.rfl _ fun φ => by
-      rw [eLpNorm_restrict_eq_of_support_subset ((subset_tsupport _).trans φ.tsupport_subset),
-        eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset]
+      have hd := (φ.contDiff.continuous_fderiv (by simp)).aestronglyMeasurable (μ := μ)
+      rw [eLpNorm_restrict_eq_of_support_subset φ.contDiff.continuous.aestronglyMeasurable
+        ((subset_tsupport _).trans φ.tsupport_subset),
+        ← eLpNormWithoutMeasurability_eq (hd.mono_measure Measure.restrict_le_self),
+        eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset,
+        eLpNormWithoutMeasurability_eq hd]
       exact eLpNorm_le_eLpNorm_fderiv_of_le μ (φ.contDiff.of_le (by exact_mod_cast le_top))
         ((subset_tsupport _).trans φ.tsupport_subset) hp h2p hpq hΩ
 

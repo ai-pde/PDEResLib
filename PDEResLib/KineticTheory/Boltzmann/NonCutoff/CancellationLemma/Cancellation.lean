@@ -851,7 +851,7 @@ theorem tendsto_integral_angularTruncation_postVel_sub (hd : 2 ≤ d)
     refine mul_le_mul_of_nonneg_left ((norm_integral_le_integral_norm _).trans ?_)
       (UnitSphereArea.unitSphereArea_nonneg _)
     exact setIntegral_mono_set hv.norm (ae_of_all _ fun _ => norm_nonneg _)
-      (Ioc_subset_Ioc_left hε.le).eventuallyLE
+      (Filter.Eventually.of_forall (Ioc_subset_Ioc_left hε.le))
   · filter_upwards [hS.prod_right_ae] with v hv
     by_cases hfv : f v = 0
     · simp [hfv]

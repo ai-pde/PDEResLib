@@ -168,19 +168,22 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
   refine ⟨K, δ, hδ, fun u hu => ?_⟩
   obtain ⟨f, hf, hfM, hDfM, hu⟩ := hu
   -- a strongly measurable representative
-  set g : E → F := hf.memLp.1.mk f
-  have hfg : f =ᵐ[μ.restrict Ω] g := hf.memLp.1.ae_eq_mk
-  have hgs : StronglyMeasurable g := hf.memLp.1.stronglyMeasurable_mk
+  set g : E → F := hf.memLp.aestronglyMeasurable.mk f
+  have hfg : f =ᵐ[μ.restrict Ω] g := hf.memLp.aestronglyMeasurable.ae_eq_mk
+  have hgs : StronglyMeasurable g := hf.memLp.aestronglyMeasurable.stronglyMeasurable_mk
   have hg : MemWkp μ Ω p 1 g := hf.congr_ae hfg
   have hgM : eLpNorm g p (μ.restrict Ω) ≤ ENNReal.ofReal M' := by
     rw [← eLpNorm_congr_ae hfg]; exact hfM.trans hMM'
   have hDgM : eLpNorm (weakFDeriv μ Ω g) p (μ.restrict Ω) ≤ ENNReal.ofReal M' := by
-    rw [← eLpNorm_congr_ae (weakFDeriv_congr_ae hfg), eLpNorm_weakFDeriv]
+    rw [← eLpNorm_congr_ae (weakFDeriv_congr_ae hfg),
+      ← eLpNormWithoutMeasurability_eq (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
+      eLpNorm_weakFDeriv,
+      eLpNormWithoutMeasurability_eq (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable]
     exact hDfM.trans hMM'
   have hgq : eLpNorm g q (μ.restrict Ω) ≤ Cq * (ENNReal.ofReal M' + ENNReal.ofReal M') :=
     (hemb g hg).trans (by gcongr)
   have hgqm : MemLp g q (μ.restrict Ω) :=
-    ⟨hgs.aestronglyMeasurable, hgq.trans_lt (by finiteness)⟩
+    hgq.trans_lt (by finiteness)
   refine ⟨fun d => coneAverage μ g d r ρ, fun d hd => ?_⟩
   have hxU : ∀ x ∈ A d, ∀ y ∈ coneBall d r ρ, x + y ∈ Ω := fun x hx y hy =>
     hx.2 (add_mem_finiteCone_of_mem_coneBall hρ hρh hy)
@@ -189,7 +192,7 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
   · -- the uniform bound
     have hb := enorm_coneAverage_le hr hρ (hxU x hx) (integrableOn_comp_add_of_memLp hgs hp1
       hg.memLp (measure_coneBall_ne_top μ d r ρ) (hxU x hx)) hp1 hp
-    rw [hmB] at hb
+    rw [hmB, eLpNormWithoutMeasurability_eq hg.memLp.aestronglyMeasurable] at hb
     refine (ENNReal.ofReal_le_iff_le_toReal hKt).1 ?_
     rw [ofReal_norm]
     exact hb.trans (by gcongr)

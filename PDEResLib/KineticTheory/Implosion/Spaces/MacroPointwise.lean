@@ -276,7 +276,7 @@ theorem norm_iteratedFDeriv_iteratedFDeriv_apply_le_mp {F : Type*} [NormedAddCom
     rw [Fin.prod_univ_add]
     simp only [Fin.append_left, Fin.append_right]
     exact mul_le_of_le_one_right (Finset.prod_nonneg fun _ _ => norm_nonneg _)
-      (Finset.prod_le_one (fun _ _ => norm_nonneg _) fun i _ => he i)
+      (Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ => he i)
   exact mul_le_mul_of_nonneg_left hP (norm_nonneg _)
 
 /-- **The scalar unit-cube bound**: if `⟨Y⟩^η ≥ c > 0` for `‖Y‖ ≤ R + 2` and

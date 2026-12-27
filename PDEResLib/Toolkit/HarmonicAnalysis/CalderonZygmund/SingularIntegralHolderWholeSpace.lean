@@ -352,7 +352,10 @@ theorem holderConst_nonneg {α : ℝ} (hα : 0 < α) (hα1 : α < 1) : 0 ≤ hol
   have h4 : (0 : ℝ) ≤ 3 ^ α := Real.rpow_nonneg (by norm_num) _
   have h5 : (0 : ℝ) ≤ 4 ^ α := Real.rpow_nonneg (by norm_num) _
   have h6 : (0 : ℝ) ≤ 2 ^ (α - 1) := Real.rpow_nonneg (by norm_num) _
-  positivity
+  exact add_nonneg (add_nonneg
+    (mul_nonneg h1 (add_nonneg (div_nonneg h4 hα.le) (div_nonneg h5 hα.le)))
+    (mul_nonneg (by positivity) h2))
+    (div_nonneg (mul_nonneg (mul_nonneg (by positivity) h6) h1) h3.le)
 
 /-- **Hölder estimate for singular integrals on `ℝⁿ`** (`n ≥ 1`). Let `K` be integrable and
 differentiable with `‖K(x)‖ ≤ A‖x‖^{−n}`, `‖∇K(x)‖ ≤ A‖x‖^{−n−1}` (`x ≠ 0`) and

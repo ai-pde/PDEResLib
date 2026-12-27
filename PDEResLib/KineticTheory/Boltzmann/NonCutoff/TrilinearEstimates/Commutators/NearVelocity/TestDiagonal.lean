@@ -22,7 +22,7 @@ local notation "Z" => (V₃ × V₃) × sphere (0 : V₃) 1
 local notation "σ₃" => sphereMeasure 3
 local notation "cS" => SchwartzMap.postcompCLM (E := V₃) Complex.ofRealCLM
 local notation "Hnorm(" s ", " h ")" =>
-  ‖(BesselPotentialSpace.ofSchwartz (cS h) : BesselPotentialSpace V₃ ℂ s 2)‖ₑ
+  ‖(BesselPotentialSpace.ofSchwartz (cS h) : PDEResLib.BesselPotentialSpace V₃ ℂ s 2)‖ₑ
 
 private theorem cutoff_weakCollision_eq_integral {K : CollisionKernel 3}
     (hk : Measurable K.kin) (hb : Measurable K.ang) (f h : S)
@@ -224,9 +224,9 @@ theorem exists_collisionDifferenceEnergyWith_le_sobolev_of_nonneg
   obtain ⟨A, hA, htest⟩ := exists_lintegral_relative_power_test_sq_le hγ hγ'
   refine ⟨2 * B + D * A, by finiteness, fun f h hf => ?_⟩
   have hcomplex (g : S) (v : V₃) : (cS g v).im = 0 := by simp [SchwartzMap.postcompCLM_apply]
-  have hlp (p : ℝ≥0∞) : eLpNorm (cS f) p volume = eLpNorm f p volume := by
-    apply eLpNorm_congr_norm_ae
-    exact ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply]
+  have hlp (p : ℝ≥0∞) : eLpNorm (cS f) p volume = eLpNorm f p volume :=
+    eLpNorm_congr_norm_ae (cS f).continuous.aestronglyMeasurable f.continuous.aestronglyMeasurable
+      (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
   have hw := hbound (cS f) (cS h) (cS h) (hcomplex f) (hcomplex h) (hcomplex h)
   simp only [SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, Complex.ofReal_re,
     hlp, ← pow_two] at hw

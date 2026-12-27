@@ -30,7 +30,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
   [CompleteSpace F] {s : ℝ}
 
 /-- `Hˢ(V; F)`. -/
-local notation "𝐇[" s "]" => BesselPotentialSpace V F s 2
+local notation "𝐇[" s "]" => PDEResLib.BesselPotentialSpace V F s 2
 
 /-- `|‖a‖² − ‖b‖²| ≤ 2C ‖a − b‖` for `‖a‖, ‖b‖ ≤ C`. -/
 private lemma abs_norm_sq_sub_le {E : Type*} [NormedAddCommGroup E] {a b : E} {C : ℝ}

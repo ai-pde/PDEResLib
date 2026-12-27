@@ -35,7 +35,7 @@ variable {ι 𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGrou
 /-- A family of continuous linear maps with uniformly bounded norms is equicontinuous. -/
 theorem equicontinuous_of_norm_le {T : ι → E →L[𝕜] F} {C : ℝ} (hT : ∀ i, ‖T i‖ ≤ C) :
     Equicontinuous fun i => ⇑(T i) :=
-  ((NormedSpace.equicontinuous_TFAE T).out 5 1).1 (⟨C, hT⟩ : ∃ C, ∀ i, ‖T i‖ ≤ C)
+  ((NormedSpace.equicontinuous_tfae T).out 6 2).1 (⟨C, hT⟩ : ∃ C, ∀ i, ‖T i‖ ≤ C)
 
 /-- Strong convergence of a uniformly bounded family on a dense set extends to every point. -/
 theorem tendsto_apply_of_dense {T : ι → E →L[𝕜] F} {T' : E →L[𝕜] F} {C : ℝ}

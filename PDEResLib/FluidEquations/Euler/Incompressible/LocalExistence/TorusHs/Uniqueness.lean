@@ -42,7 +42,8 @@ theorem euler_uniqueness (hs : (Fintype.card d : ℝ) / 2 + 1 < s) {T : ℝ}
   have hμ : volume.restrict (Ioc (0 : ℝ) T) = volume.restrict (Icc (0 : ℝ) T) :=
     Measure.restrict_congr_set Ioc_ae_eq_Icc
   -- the difference estimate with `vᵢ = uᵢ`, `K = max R₁ R₂`, `R = max R₂ 0`
-  have hdiff := ae_norm_sq_sub_le_euler hs hT hu₁ hu₂ hu₁.1.1 hu₂.1.1 (K := max R₁ R₂)
+  have hdiff := ae_norm_sq_sub_le_euler hs hT hu₁ hu₂
+    hu₁.1.aestronglyMeasurable hu₂.1.aestronglyMeasurable (K := max R₁ R₂)
     (R := max R₂ 0) (hR₁.mono fun _ h => h.trans (le_max_left _ _))
     (hR₂.mono fun _ h => h.trans (le_max_right _ _))
     (hR₂.mono fun _ h => h.trans (le_max_left _ _))

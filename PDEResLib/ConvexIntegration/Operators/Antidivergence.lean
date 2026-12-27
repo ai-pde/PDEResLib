@@ -231,8 +231,7 @@ theorem eLpNorm_antidivCoeff_le (hh : IsPeriodic h) (hc : Continuous h) {p : ENN
   unfold antidivCoeff
   calc eLpNorm (avgUpTo j h - avgUpTo (j + 1) h) p (vol (Fin d))
       ≤ eLpNorm (avgUpTo j h) p (vol (Fin d)) + eLpNorm (avgUpTo (j + 1) h) p (vol (Fin d)) :=
-        eLpNorm_sub_le (continuous_avgUpTo hc _).aestronglyMeasurable
-          (continuous_avgUpTo hc _).aestronglyMeasurable hp
+        eLpNorm_sub_le hp
     _ ≤ eLpNorm h p (vol (Fin d)) + eLpNorm h p (vol (Fin d)) :=
         add_le_add (eLpNorm_avgUpTo_le hh hc hp hp' _) (eLpNorm_avgUpTo_le hh hc hp hp' _)
     _ = 2 * eLpNorm h p (vol (Fin d)) := (two_mul _).symm

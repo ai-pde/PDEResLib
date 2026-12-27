@@ -259,7 +259,7 @@ theorem contDiff_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (la
     (c : Fin d → ℝ) : ContDiff ℝ ∞ (gbump φs μ lam c) := by
   show ContDiff ℝ ∞ (fun x : Fin d → ℝ => ∏ i, pbump μ (φs i) (lam * x i - c i))
   exact contDiff_prod fun i _ => (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
-    ((contDiff_const.mul (contDiff_apply ℝ ℝ i)).sub contDiff_const)
+    ((contDiff_const.mul (contDiff_apply ℝ (fun _ => ℝ) i)).sub contDiff_const)
 
 /-- `gbump φs μ lam c` is periodic. -/
 theorem isPeriodic_gbump (lam : ℕ) (c : Fin d → ℝ) : IsPeriodic (gbump φs μ lam c) := by
@@ -281,8 +281,8 @@ theorem isSmoothPeriodic_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤
   show ContDiff ℝ ∞
     (fun p : ℝ × (Fin d → ℝ) => ∏ i, pbump μ (φs i) ((lam : ℝ) * p.2 i - c p.1 i))
   exact contDiff_prod fun i _ => (pbump.contDiff (hφ i).smooth (hφ i).support hμ).comp
-    ((contDiff_const.mul ((contDiff_apply ℝ ℝ i).comp contDiff_snd)).sub
-      ((contDiff_apply ℝ ℝ i).comp (hc.comp contDiff_fst)))
+    ((contDiff_const.mul ((contDiff_apply ℝ (fun _ => ℝ) i).comp contDiff_snd)).sub
+      ((contDiff_apply ℝ (fun _ => ℝ) i).comp (hc.comp contDiff_fst)))
 
 /-- The map `fun t => mshift κ t j` is smooth. -/
 theorem contDiff_mshift (κ : ℝ) (j : Fin d) : ContDiff ℝ ∞ fun t => mshift κ t j := by
@@ -301,7 +301,7 @@ theorem pd_gbump (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) (lam : �
   have hg : ∀ k ∈ (Finset.univ : Finset (Fin d)),
       DifferentiableAt ℝ (fun x : Fin d → ℝ => pbump μ (φs k) (lam * x k - c k)) x := fun k _ =>
     ((pbump.contDiff (hφ k).smooth (hφ k).support hμ).comp
-      ((contDiff_const.mul (contDiff_apply ℝ ℝ k)).sub contDiff_const)).differentiable
+      ((contDiff_const.mul (contDiff_apply ℝ (fun _ => ℝ) k)).sub contDiff_const)).differentiable
       (by simp) x
   show fderiv ℝ (fun x => ∏ k, pbump μ (φs k) (lam * x k - c k)) x (Pi.single i 1) = _
   rw [fderiv_finsetProd hg]
@@ -415,7 +415,7 @@ theorem abs_gbump_le {K : ℝ} (hK : ∀ i s, |φs i s| ≤ K) (lam : ℝ) (c : 
     (x : Fin d → ℝ) : |gbump φs μ lam c x| ≤ K ^ d := by
   rw [gbump, Finset.abs_prod]
   calc ∏ i, |pbump μ (φs i) (lam * x i - c i)| ≤ ∏ _i : Fin d, K :=
-        Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => by unfold pbump; exact hK i _)
+        Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => by unfold pbump; exact hK i _)
     _ = K ^ d := by simp [Finset.prod_const]
 
 /-- `‖gbump‖_{L^r} ≤ μ^{−d/r} K^d` when `|φsᵢ| ≤ K`. -/
@@ -448,7 +448,7 @@ theorem eLpNorm_gbump_le (hφ : ∀ i, IsBumpProfile (φs i)) (hμ : 2 ≤ μ) {
     mul_nonneg (inv_nonneg.2 hμ0.le) (integral_nonneg fun s => Real.rpow_nonneg (abs_nonneg _) _)
   have hX : ∏ i, (μ⁻¹ * ∫ s, |φs i s| ^ r) ≤ (μ⁻¹ * K ^ r) ^ d := by
     calc ∏ i, (μ⁻¹ * ∫ s, |φs i s| ^ r) ≤ ∏ _i : Fin d, (μ⁻¹ * K ^ r) :=
-          Finset.prod_le_prod (fun i _ => hfac0 i)
+          Finset.prod_le_prod₀ (fun i _ => hfac0 i)
             (fun i _ => mul_le_mul_of_nonneg_left (hI i) (inv_nonneg.2 hμ0.le))
       _ = (μ⁻¹ * K ^ r) ^ d := by simp [Finset.prod_const]
   have hX0 : 0 ≤ ∏ i, (μ⁻¹ * ∫ s, |φs i s| ^ r) := Finset.prod_nonneg fun i _ => hfac0 i

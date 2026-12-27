@@ -134,15 +134,16 @@ theorem exists_eLpNorm_le_measure_rpow_mul_eLpNorm_fderiv (hn : 0 < finrank ℝ 
         change ‖fderiv ℝ φ z‖ₑ = 0
         rw [h0, ← ofReal_norm, norm_zero, ENNReal.ofReal_zero]
       simp [this] at hz).symm
-  rw [← eLpNorm_restrict_eq_of_support_subset hsφ,
-    ← eLpNorm_restrict_eq_of_support_subset (f := fderiv ℝ φ) hsD]
+  have hDφ := hφ.continuous_fderiv one_ne_zero
+  rw [← eLpNorm_restrict_eq_of_support_subset hφ.continuous.aestronglyMeasurable hsφ,
+    ← eLpNorm_restrict_eq_of_support_subset hDφ.aestronglyMeasurable hsD]
   have h1 : eLpNorm φ p (μ.restrict U) ≤ (C₀.toNNReal : ℝ≥0∞) *
       eLpNorm (fun x => ∫⁻ z in U, rieszKernel (x - z) * g z ∂μ) p (μ.restrict U) :=
-    eLpNorm_le_mul_eLpNorm_of_ae_le_mul' (ae_of_all _ fun x => by
+    eLpNorm_le_mul_eLpNorm_of_ae_le_mul' hφ.continuous.aestronglyMeasurable (ae_of_all _ fun x => by
       rw [enorm_eq_self, ENNReal.coe_toNNReal hC₀, ← hgU]
       exact hC φ hφ hφc x) p
   have h3 : eLpNorm g p (μ.restrict U) = eLpNorm (fderiv ℝ φ) p (μ.restrict U) :=
-    eLpNorm_enorm _
+    eLpNorm_eNorm _ hDφ.aestronglyMeasurable
   calc eLpNorm φ p (μ.restrict U)
       ≤ (C₀.toNNReal : ℝ≥0∞) * (K * μ U ^ (1 / (finrank ℝ E : ℝ)) * eLpNorm g p (μ.restrict U)) :=
         h1.trans (by gcongr; exact hK U hg hp)
@@ -163,9 +164,13 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_memWkpZero (hn : 0 < finrank ℝ E
     ENNReal.rpow_ne_top_of_nonneg (by positivity) hΩ
   have h := hf.eLpNorm_le_of_forall_testFunction_fderiv hp Measure.AbsolutelyContinuous.rfl
     (A * (μ Ω ^ (1 / (finrank ℝ E : ℝ))).toNNReal) fun φ => by
-      rw [eLpNorm_restrict_eq_of_support_subset ((subset_tsupport _).trans φ.tsupport_subset),
-        eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset, ENNReal.coe_mul,
-        ENNReal.coe_toNNReal hfin]
+      have hm := φ.contDiff.continuous_fderiv (by simp)
+      rw [eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable
+          ((subset_tsupport _).trans φ.tsupport_subset),
+        ← eLpNormWithoutMeasurability_eq (hm.aestronglyMeasurable (μ := μ.restrict Ω)),
+        eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset,
+        eLpNormWithoutMeasurability_eq (hm.aestronglyMeasurable (μ := μ)),
+        ENNReal.coe_mul, ENNReal.coe_toNNReal hfin]
       exact hA Ω φ (φ.contDiff.of_le (by exact_mod_cast le_top)) φ.hasCompactSupport
         φ.tsupport_subset hp
   rwa [ENNReal.coe_mul, ENNReal.coe_toNNReal hfin] at h

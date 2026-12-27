@@ -63,8 +63,7 @@ theorem nonIsotropicEnergy_le_particleDirichletForm_add_maxwellianDifferenceEner
     apply lintegral_congr
     intro x
     simp only [U, Prod.fst_swap, Prod.snd_swap, collisionPair]
-    congr 1
-    ring
+    rw [sub_sq_comm (q x.1.1) (q (postVel x.1.1 x.1.2 x.2))]
   have hpt (p : P × P) : J p ≤ 2 * (A p + B p) := by
     let a := q p.2.2 * g p.2.1 - q p.1.2 * g p.1.1
     let b := g p.2.1 * (q p.2.2 - q p.1.2)

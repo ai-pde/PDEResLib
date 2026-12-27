@@ -677,12 +677,17 @@ theorem integrand_facts_odd (Wt : SpatialWeight) (k : ℕ) (η ϖ : ℝ) (hϖ : 
       continuous_const
   have hcont : Continuous (fun X => bracket X ^ η * (Wt.φ X ^ (2 * n) *
       topPair n W W X + ϖ * macroPair id id W W X)) := by
-    simp_rw [hT, hM]
+    have hmacro : Continuous (macroPair id id W W) := by
+      have hsum : Continuous (fun X => ∑ i, FMAux.wc W i X ^ 2) :=
+        continuous_finsetSum Finset.univ fun i _ => by
+          exact ((FMAux.contDiff_wc hcW i).continuous.pow 2)
+      have he := funext hM
+      rw [he]
+      exact continuous_const.mul hsum
+    simp_rw [hT]
     exact (contDiff_bracket_rpow η).continuous.mul (((Wt.contDiff.continuous.pow _).mul
       (continuous_const.mul (continuous_finsetSum _ fun c _ => continuous_finsetSum _
-        fun i _ => (hdc i c).pow 2))).add (continuous_const.mul
-      (continuous_const.mul (continuous_finsetSum _ fun i _ =>
-        ((FMAux.contDiff_wc hcW i).continuous.pow 2)))))
+        fun i _ => (hdc i c).pow 2))).add (continuous_const.mul hmacro))
   refine ⟨hcont.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall hnn)]
   set c1 := Cp ^ (2 * n) * (9 * Lm ^ 2 * 9 ^ k) with hc1

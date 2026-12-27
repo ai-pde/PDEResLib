@@ -162,10 +162,10 @@ theorem integral_le_of_isClassicalSegment {a b : ℝ} {x y : V} {u : ℝ → V}
   have hc := (continuousOn_of_isClassicalSegment hu).mono hsub
   have key := intervalIntegral.integral_le_sub_of_hasDeriv_right_of_le (g := fun τ => -‖u τ‖ ^ 2)
     (g' := fun τ => -(2 * ⟪u τ, field ν B (u τ)⟫)) (φ := fun τ => ν * ‖u τ‖ ^ 2) ht.1
-    (hc.norm.pow 2).neg
+    (hc.norm.fun_pow 2).fun_neg
     (fun τ hτ => ((hasDerivAt_of_isClassicalSegment hu
       ⟨hτ.1, hτ.2.trans_le ht.2⟩).norm_sq.neg).hasDerivWithinAt)
-    ((continuousOn_const.mul (hc.norm.pow 2)).integrableOn_Icc)
+    ((continuousOn_const.fun_mul (hc.norm.fun_pow 2)).integrableOn_Icc)
     (fun τ hτ => by
       have := two_mul_inner_field_le (hR τ ⟨hτ.1.le, hτ.2.le.trans ht.2⟩)
       linarith)
@@ -296,10 +296,12 @@ theorem exists_global_of_norm_le_of_bootstrap [CompleteSpace V] (hν : 0 < ν)
     (fun v => two_mul_inner_le hν v)
     (fun b x u y hb _ hu => by
       have hc := continuousOn_of_isClassicalSegment hu
-      refine ⟨((continuousOn_const.mul (hc.norm.pow 2)).integrableOn_Icc).mono_set
-          Ioo_subset_Icc_self,
-        ((continuousOn_const.mul (hc.inner ((B.continuous.comp_continuousOn hc).clm_apply hc))
-          ).integrableOn_Icc).mono_set Ioo_subset_Icc_self, ?_, ?_⟩
+      have hcd : ContinuousOn (fun t => 2 * ν * ‖u t‖ ^ 2) (Icc 0 b) :=
+        continuousOn_const.fun_mul (hc.norm.fun_pow 2)
+      have hcn : ContinuousOn (fun t => 2 * ⟪u t, B (u t) (u t)⟫) (Icc 0 b) :=
+        continuousOn_const.fun_mul (hc.inner ((B.continuous.comp_continuousOn hc).clm_apply hc))
+      refine ⟨hcd.integrableOn_Icc.mono_set Ioo_subset_Icc_self,
+        hcn.integrableOn_Icc.mono_set Ioo_subset_Icc_self, ?_, ?_⟩
       · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
         exact (norm_sq_add_integral_eq hu t (Ioo_subset_Icc_self ht)).le
       · have := norm_sq_add_integral_eq hu b ⟨hb.le, le_rfl⟩
@@ -318,7 +320,7 @@ theorem exists_global_of_norm_le_of_bootstrap [CompleteSpace V] (hν : 0 < ν)
     have hsmall (t : ℝ) : ENNReal.ofReal (‖u t‖ ^ 2) ≤ ENNReal.ofReal (R ^ 2) :=
       ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (norm_nonneg _)
         ((hball t).trans (by rw [hρdef]; linarith)) 2)
-    have hc := continuousOn_const.mul ((continuousOn_of_isClassicalSegment hu).norm.pow 2)
+    have hc := continuousOn_const.fun_mul ((continuousOn_of_isClassicalSegment hu).norm.fun_pow 2)
       (f := fun _ => 2 * ν)
     exact ⟨a + h, le_rfl, u, u (a + h), mem_univ _, hu, ae_of_all _ fun t => hsmall t,
       hsmall _, ((hc.mono Ioo_subset_Icc_self).aemeasurable measurableSet_Ioo).ennreal_ofReal,

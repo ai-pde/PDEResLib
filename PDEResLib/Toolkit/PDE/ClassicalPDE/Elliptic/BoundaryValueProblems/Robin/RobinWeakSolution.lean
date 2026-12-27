@@ -187,9 +187,13 @@ theorem isWeakSolution_of_forall_testFunction (hΩ : HasLipschitzBoundary (Ω : 
       robinBilin (trace volume Ω 2 ℝ) β u w = robinRHS (trace volume Ω 2 ℝ) (-F) G w} :=
     isClosed_eq (robinBilin (trace volume Ω 2 ℝ) β u).continuous
       (robinRHS (trace volume Ω 2 ℝ) (-F) G).continuous
-  exact closure_minimal (fun w hw => h hw.choose w hw.choose_spec) hcl
-    (WkpSpace.dense_setOf_testFunction_of_hasLipschitzBoundary (μ := volume) (k := 1)
-      ENNReal.ofNat_ne_top hΩ w)
+  let D := {w : WkpSpace volume Ω 2 1 ℝ | ∃ φ : 𝓓((⊤ : Opens E), ℝ),
+    (w : E → ℝ) =ᵐ[volume.restrict (Ω : Set E)] φ}
+  have hd : Dense D :=
+    WkpSpace.dense_setOf_testFunction_of_hasLipschitzBoundary ENNReal.ofNat_ne_top hΩ
+  refine closure_minimal (s := D) ?_ hcl (hd w)
+  rintro v ⟨φ, hφ⟩
+  exact h φ v hφ
 
 /-! ### A classical solution is the weak solution -/
 

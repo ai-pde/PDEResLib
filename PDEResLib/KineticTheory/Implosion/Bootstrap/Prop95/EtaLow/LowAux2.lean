@@ -102,17 +102,20 @@ theorem macroForcing_FM_add_lw (B' : Background) (Wt : SpatialWeight) {s : ℝ} 
     B'.macroForcing s (B'.FM s (W + W')) = fun X V =>
       B'.macroForcing s (B'.FM s W) X V + B'.macroForcing s (B'.FM s W') X V := by
   funext X V
-  have e : (fun Y U => freeTransport (B'.FM s (W + W')) Y U +
-      (2 * B'.dM s Y U + B'.dMtilde s Y U) * B'.FM s (W + W') Y U) = fun Y U =>
-      (freeTransport (B'.FM s W) Y U + (2 * B'.dM s Y U + B'.dMtilde s Y U) * B'.FM s W Y U) +
-      (freeTransport (B'.FM s W') Y U + (2 * B'.dM s Y U + B'.dMtilde s Y U) * B'.FM s W' Y U) := by
+  let arg (U : MacroField) : PhaseFn := fun Y V' =>
+    freeTransport (B'.FM s U) Y V' + (2 * B'.dM s Y V' + B'.dMtilde s Y V') * B'.FM s U Y V'
+  have e : arg (W + W') = fun Y U => arg W Y U + arg W' Y U := by
     funext Y U
+    dsimp only [arg]
     rw [B'.freeTransport_FM_add_lw s hW hW', B'.FM_add]
     ring
-  unfold macroForcing
+  have h₁ : ∀ l, Integrable (fun U => arg W X U * B'.basis l s X U) :=
+    B'.integrable_mfArg_basis_lw Wt hs hW X
+  have h₂ : ∀ l, Integrable (fun U => arg W' X U * B'.basis l s X U) :=
+    B'.integrable_mfArg_basis_lw Wt hs hW' X
+  change B'.projMicro s (arg (W + W')) X V = B'.projMicro s (arg W) X V + B'.projMicro s (arg W') X V
   rw [e]
-  exact B'.projMicro_add_lw s X (fun l => B'.integrable_mfArg_basis_lw Wt hs hW X l)
-    (fun l => B'.integrable_mfArg_basis_lw Wt hs hW' X l) V
+  exact B'.projMicro_add_lw s (a := arg W) (b := arg W') X h₁ h₂ V
 
 /-- The macro forcing of a macro-regular field is a `YLin` summand (smooth, finite `Y_η` norms of
 all `D_{a,b}`; from `CrossAux.macroForcing_pieces_bs`). -/

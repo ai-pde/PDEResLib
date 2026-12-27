@@ -32,17 +32,17 @@ theorem memLp_two_mul_of_ae_eLpNorm_slice_le {g : Vel d → ℝ} (hg : MemLp g 2
     MemLp (fun z : Vel d × Vel d => g z.1 * f z) 2 volume := by
   have h2 : (2 : ℝ≥0∞).toReal = 2 := by norm_num
   have hgm : AEStronglyMeasurable (fun z : Vel d × Vel d => g z.1) volume :=
-    hg.1.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
-  refine ⟨hgm.mul hf, (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top two_ne_zero
-    ENNReal.ofNat_ne_top).2 ?_⟩
+    hg.aestronglyMeasurable.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
+  refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero
+    ENNReal.ofNat_ne_top (hgm.mul hf)).2 ?_
   rw [h2]
   have hsq (x : Vel d) (v : Vel d) :
       ‖g x * f (x, v)‖ₑ ^ (2 : ℝ) = ‖g x‖ₑ ^ (2 : ℝ) * ‖f (x, v)‖ₑ ^ (2 : ℝ) := by
     rw [enorm_mul, ENNReal.mul_rpow_of_nonneg _ _ zero_le_two]
   have hslice' : ∀ᵐ x ∂volume, ∫⁻ v, ‖f (x, v)‖ₑ ^ (2 : ℝ) ≤ M ^ (2 : ℝ) := by
-    filter_upwards [hslice] with x hx
+    filter_upwards [hslice, hf.prodMk_left] with x hx hfx
     rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' zero_lt_two, ← h2,
-      ← eLpNorm_eq_eLpNorm' two_ne_zero ENNReal.ofNat_ne_top]
+      ← eLpNorm_eq_eLpNorm' two_ne_zero ENNReal.ofNat_ne_top hfx]
     exact ENNReal.rpow_le_rpow hx (by norm_num)
   have hmeas : AEMeasurable (fun z : Vel d × Vel d => ‖g z.1 * f z‖ₑ ^ (2 : ℝ))
       ((volume : Measure (Vel d)).prod volume) :=
@@ -60,8 +60,8 @@ theorem memLp_two_mul_of_ae_eLpNorm_slice_le {g : Vel d → ℝ} (hg : MemLp g 2
           lintegral_mul_const' _ _ (ENNReal.rpow_ne_top_of_nonneg zero_le_two hM)
     _ < ∞ := by
           refine ENNReal.mul_lt_top ?_ (ENNReal.rpow_lt_top_of_nonneg zero_le_two hM)
-          have h := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top two_ne_zero
-            ENNReal.ofNat_ne_top hg.2
+          have h := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top two_ne_zero
+            ENNReal.ofNat_ne_top hg.eLpNorm_lt_top
           rwa [h2] at h
 
 /-- `(1 + |x|²)^{-r}` is square integrable on `ℝᵈ` when `d < 4r`. -/

@@ -52,7 +52,7 @@ the mean value property nor a measure on `E`. The strong maximum principle is
 -/
 
 open InnerProductSpace Filter Set Module
-open scoped Topology RealInnerProductSpace Laplacian
+open scoped Topology RealInnerProductSpace Laplacian Pointwise
 
 namespace PDEResLib.Laplace
 

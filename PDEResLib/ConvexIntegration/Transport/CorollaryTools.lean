@@ -145,7 +145,7 @@ theorem modelDensity_not_ae_zero : ¬ (modelDensity P hd =ᵐ[vol (Fin d)] 0) :=
 theorem eLpNorm_modelDensity_ne_zero {p : ℝ≥0∞} (hp : p ≠ 0) :
     eLpNorm (modelDensity P hd) p (vol (Fin d)) ≠ 0 := by
   intro h
-  rw [eLpNorm_eq_zero_iff (contDiff_modelDensity P hd).continuous.aestronglyMeasurable hp] at h
+  rw [eLpNorm_eq_zero_iff hp] at h
   exact modelDensity_not_ae_zero P hd h
 
 end model

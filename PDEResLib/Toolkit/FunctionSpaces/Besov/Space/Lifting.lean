@@ -114,7 +114,8 @@ theorem besovNorm_fourierMultiplierCLM_le {a : V → ℂ} (ha : a.HasTemperateGr
           ring
   calc χ.besovNorm (s - σ) p q (TemperedDistribution.fourierMultiplierCLM ℂ a u)
       ≤ eLpNorm (fun j => C' * ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
-        eLpNorm_mono_enorm fun j => by simpa using hpt j
+        eLpNorm_mono_eNorm Measurable.of_discrete.aestronglyMeasurable
+          fun j => by simpa using hpt j
     _ = C' * eLpNorm (fun j => ∑ i ∈ window j, χ.besovSeq s p u i) q Measure.count :=
         eLpNorm_count_const_mul _ _
     _ ≤ C' * (3 * χ.besovNorm s p q u) := mul_le_mul_right (eLpNorm_count_window_le _ hq) _

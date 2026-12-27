@@ -178,15 +178,23 @@ private theorem fracDiffENorm_smul_le_aux (hp : 1 ≤ p) (hp' : p ≠ ⊤) {Ω V
       calc ‖φ z.1 - φ z.2‖ ≤ ‖φ z.1‖ + ‖φ z.2‖ := norm_sub_le _ _
         _ ≤ M + M := add_le_add (hφM _ h₁) (hφM _ h₂)
         _ = ((2 * M : ℝ≥0) : ℝ) := by push_cast; ring
-  refine (eLpNorm_mono_ae_real hpt).trans ((eLpNorm_add_le ?_ ?_ hp).trans (add_le_add ?_ ?_))
-  · exact ((hg.fracDiffQuot p s).norm).const_smul _
-  · exact hg.comp_snd.norm.mul (hk.comp_measurable
+  have hgm := hg.fracDiffQuot p s
+  have h₁ : AEStronglyMeasurable ((M : ℝ) • fun z => ‖fracDiffQuot p s g z‖)
+      ((μ.restrict Ω).prod (μ.restrict Ω)) := hgm.norm.const_smul _
+  have h₂ : AEStronglyMeasurable (fun z : E × E => ‖g z.2‖ * ‖k (z.1 - z.2)‖)
+      ((μ.restrict Ω).prod (μ.restrict Ω)) :=
+    hg.comp_snd.norm.mul (hk.comp_measurable
       (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
-  · rw [eLpNorm_const_smul, eLpNorm_norm, Real.enorm_eq_ofReal M.coe_nonneg,
+  rw [fracDiffENorm, fracDiffENorm, eLpNormWithoutMeasurability_eq hgm]
+  refine (eLpNormWithoutMeasurability_mono_eNorm_ae (hpt.mono fun z hz => ?_)).trans
+    ((eLpNormWithoutMeasurability_eq (h₁.add h₂)).le.trans
+      ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_)))
+  · rw [← ofReal_norm, Real.enorm_eq_ofReal_abs]
+    exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
+  · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.enorm_eq_ofReal M.coe_nonneg,
       ENNReal.ofReal_coe_nnreal]
-    rfl
-  · rw [mul_comm]
-    exact eLpNorm_prod_le_of_le_mul hp₀ hp' Measure.restrict_le_self hg hk
+  · rw [mul_comm, ← eLpNormWithoutMeasurability_eq h₂]
+    exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self hg hk
       (ae_of_all _ fun z => by rw [norm_mul, norm_norm, norm_norm])
 
 /-- **Lipschitz multipliers on a set**: if `φ` is `L`-Lipschitz on `Ω` with `‖φ‖ ≤ M` on `Ω`
@@ -397,7 +405,10 @@ theorem fracDiffENorm_rpow_le_of_support_subset (hp₀ : p ≠ 0) (hp : p ≠ �
     _ ≤ ∫⁻ z, (χ z.1 + χ z.2) * k (z.1 - z.2) ∂μ.prod μ := lintegral_mono hpt
     _ = 2 * μ K * eLpNorm (fracLipKernel p s L (2 * M)) p μ ^ p.toReal := by
         simp_rw [add_mul]
-        rw [lintegral_add_left hm₁, hA, hB, eLpNorm_rpow_toReal_eq_lintegral hp₀ hp]
+        have hkm : AEStronglyMeasurable (fracLipKernel (E := E) p s L (2 * M)) μ :=
+          (measurable_fracLipKernel _ _ _ _).aestronglyMeasurable
+        rw [lintegral_add_left hm₁, hA, hB, ← eLpNormWithoutMeasurability_eq hkm,
+          eLpNorm_rpow_toReal_eq_lintegral hp₀ hp]
         ring
 
 /-- **Quantitative bound for a Lipschitz function supported in `K`**: if `g` is `L`-Lipschitz

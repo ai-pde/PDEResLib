@@ -761,7 +761,7 @@ theorem integrand_facts (Wt : SpatialWeight) (k : ℕ) (η ϖ : ℝ) (hϖ : 0 �
     exact (contDiff_bracket_rpow η).continuous.mul (((Wt.contDiff.continuous.pow _).mul
       (continuous_const.mul (continuous_finsetSum _ fun i _ =>
         ((contDiff_lapIter_wc hcW k i).continuous.pow 2)))).add (continuous_const.mul
-      (continuous_const.mul (continuous_finsetSum _ fun i _ =>
+      (continuous_const.mul (continuous_finsetSum (f := fun i X => wc W i X ^ 2) Finset.univ fun i _ =>
         ((contDiff_wc hcW i).continuous.pow 2)))))
   refine ⟨hcont.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall hnn)]

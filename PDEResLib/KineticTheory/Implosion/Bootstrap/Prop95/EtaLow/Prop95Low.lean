@@ -27,7 +27,6 @@ variable {B : Background} {Q : CollisionOperator} {Wt : SpatialWeight} {P : Para
 
 /-! ### The pointwise differential inequalities (BCGJVY §9.5.1–9.5.3) -/
 
-set_option maxHeartbeats 400000 in
 /-- **The `E_{k+1,η_}` differential inequality** (BCGJVY (9.58a)): for `δ` small, along
 a solution of (9.39) on `[0, T)` with input in the ball (9.36), at every `s ∈ (0, T)` where the
 bootstrap assumptions (9.45) hold (`BootAt`),

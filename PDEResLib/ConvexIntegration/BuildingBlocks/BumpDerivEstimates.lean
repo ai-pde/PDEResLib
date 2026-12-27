@@ -314,8 +314,7 @@ theorem eLpNorm_pdIter_add_le_ep {σ : Fin d} {f g : (Fin d → ℝ) → ℝ} (h
     (h₂ : eLpNorm (pdIter σ k g) p (vol (Fin d)) ≤ ENNReal.ofReal A₂) :
     eLpNorm (pdIter σ k fun x => f x + g x) p (vol (Fin d)) ≤ ENNReal.ofReal (A₁ + A₂) := by
   rw [pdIter_add_ep hf hg, ENNReal.ofReal_add hA₁ hA₂]
-  exact (eLpNorm_add_le (contDiff_pdIter hf k).continuous.aestronglyMeasurable
-    (contDiff_pdIter hg k).continuous.aestronglyMeasurable hp).trans (add_le_add h₁ h₂)
+  exact (eLpNorm_add_le hp).trans (add_le_add h₁ h₂)
 
 end general
 

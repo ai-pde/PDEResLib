@@ -65,9 +65,11 @@ variable {α E : Type*} [MeasurableSpace α] {μ : Measure α} [NormedAddCommGro
 
 /-- The Riesz representatives of a family in `Lᵖ(μ; E')` form a family in `Lᵖ(μ; E)`. -/
 theorem memLp_toDual_symm {g : α → StrongDual ℝ E} {p : ℝ≥0∞} (hg : MemLp g p μ) :
-    MemLp (fun t => (InnerProductSpace.toDual ℝ E).symm (g t)) p μ :=
-  ⟨(InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hg.1,
-    (eLpNorm_congr_norm_ae (Eventually.of_forall fun t => by simp)).trans_lt hg.2⟩
+    MemLp (fun t => (InnerProductSpace.toDual ℝ E).symm (g t)) p μ := by
+  have hgm := hg.aestronglyMeasurable
+  exact (eLpNorm_congr_norm_ae
+    ((InnerProductSpace.toDual ℝ E).symm.continuous.comp_aestronglyMeasurable hgm) hgm
+    (Eventually.of_forall fun t => LinearIsometryEquiv.norm_map _ _)).trans_lt hg
 
 variable (μ) in
 /-- The **Riesz representative** in `L²(μ; E)` of a family `g ∈ L²(μ; E')` of functionals:
@@ -96,7 +98,8 @@ theorem norm_l2Rep {g : α → StrongDual ℝ E} (hg : MemLp g 2 μ) :
     ‖l2Rep μ g‖ = (eLpNorm g 2 μ).toReal := by
   rw [Lp.norm_def, eLpNorm_congr_ae (l2Rep_ae_eq hg)]
   congr 1
-  exact eLpNorm_congr_norm_ae (Eventually.of_forall fun t => by simp)
+  exact eLpNorm_congr_norm_ae (memLp_toDual_symm hg).aestronglyMeasurable hg.aestronglyMeasurable
+    (Eventually.of_forall fun t => LinearIsometryEquiv.norm_map _ _)
 
 omit [CompleteSpace E] in
 /-- `‖u‖²_{L²(μ; E)} = ∫ ‖u t‖² dμ`. -/

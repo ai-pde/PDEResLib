@@ -5,6 +5,7 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
+import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
 
 /-!
 # Localized powers `‖v‖^γ φ(v/r)`: Fourier scaling, integrability, convolution bounds
@@ -222,7 +223,7 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le [Nontrivial E]
   simp only [ENNReal.ofReal_one, ENNReal.ofReal_ofNat] at hYoung
   refine hYoung.trans ?_
   gcongr
-  rw [eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
     lintegral_indicator measurableSet_ball]
   exact lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM
@@ -231,9 +232,9 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le [Nontrivial E]
 theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
     {γ r M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ) (hr : 0 < r) (k : E → ℝ)
     {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
-    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+    eLpNormWithoutMeasurability (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-        eLpNorm k ∞ volume * (ENNReal.ofReal M *
+        eLpNormWithoutMeasurability k ∞ volume * (ENNReal.ofReal M *
           (ENNReal.ofReal (finrank ℝ E * r ^ (finrank ℝ E + γ) / (finrank ℝ E + γ)) *
             volume (ball (0 : E) 1))) := by
   let f := (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
@@ -241,7 +242,8 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator measurableSet_ball
   refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hf.aestronglyMeasurable).trans ?_
   gcongr
-  rw [eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNormWithoutMeasurability_eq hf.aestronglyMeasurable,
+    eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
     lintegral_indicator measurableSet_ball]
   exact lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM
@@ -269,9 +271,11 @@ theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le [Nontrivial E]
   simp only [ENNReal.ofReal_one, ENNReal.ofReal_ofNat] at hYoung
   refine hYoung.trans ?_
   gcongr
+  have hm : AEStronglyMeasurable (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) (volume.restrict s) :=
+    ((measurable_norm.pow_const γ).complex_ofReal.mul hφ).aestronglyMeasurable
   rw [show f = s.indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖) from rfl,
-    eLpNorm_indicator_eq_eLpNorm_restrict hs, eLpNorm_norm,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by simp)]
+    eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet, eLpNorm_norm _ hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm]
   simp only [ENNReal.toReal_ofNat]
   exact ENNReal.rpow_le_rpow (lintegral_annulus_enorm_norm_rpow_mul_sq_le ha haR hM) (by norm_num)
 
@@ -391,17 +395,21 @@ theorem ae_ball_add_annulus_power_eq_convolution [Nontrivial E]
       exact norm_nonneg _
     · simp [hx]
   have hb₁ : MemLp ((ball (0 : E) r).indicator f) 1 volume := by
-    refine ⟨(hf.indicator measurableSet_ball).aestronglyMeasurable, ?_⟩
-    simp only [eLpNorm_one_eq_lintegral_enorm, enorm_indicator_eq_indicator_enorm,
+    change eLpNorm _ _ _ < ∞
+    rw [eLpNorm_one_eq_lintegral_eNorm (hf.indicator measurableSet_ball).aestronglyMeasurable]
+    simp only [ enorm_indicator_eq_indicator_enorm,
       lintegral_indicator measurableSet_ball]
     simp only [f, enorm_norm]
     exact (lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM).trans_lt (by
       exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         (ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top))
   have hb₂ : MemLp (A.indicator f) 2 volume := by
-    refine ⟨(hf.indicator hs).aestronglyMeasurable, ?_⟩
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hs, eLpNorm_norm,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by simp)]
+    change eLpNorm _ _ _ < ∞
+    have hm : AEStronglyMeasurable (fun v => ((‖v‖ ^ γ : ℝ) : ℂ) * φ v) (volume.restrict A) :=
+      ((measurable_norm.pow_const γ).complex_ofReal.mul hφ).aestronglyMeasurable
+    rw [show A.indicator f = A.indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖) from rfl,
+      eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet, eLpNorm_norm _ hm,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hm]
     simp only [ENNReal.toReal_ofNat]
     apply ENNReal.rpow_lt_top_of_nonneg (by norm_num)
     refine ((lintegral_annulus_enorm_norm_rpow_mul_sq_le hr hrR hM).trans_lt ?_).ne
@@ -452,20 +460,20 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
   let U (a q : ℝ) : E → ℝ :=
     (fun v => ‖G (ball 0 r) a q v‖) + (fun v => ‖G A a q v‖)
   have hmeas (s : Set E) (hs : MeasurableSet s) (a q : ℝ) :
-      AEStronglyMeasurable (fun v => ‖G s a q v‖) volume := by
+      AEStronglyMeasurable (G s a q) volume := by
     have hk : Measurable (k a) := (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
     have hf : Measurable (s.indicator (f q)) :=
       (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
-    exact ((hk.comp measurable_snd).mul (hf.comp measurable_sub)).stronglyMeasurable
-      |>.integral_prod_right' |>.aestronglyMeasurable |>.norm
+    exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
   have hu (a q : ℝ) : AEStronglyMeasurable (U a q) volume :=
-    (hmeas _ measurableSet_ball _ _).add (hmeas _ (measurable_norm measurableSet_Ioc) _ _)
+    (hmeas _ measurableSet_ball _ _).norm.add (hmeas _ (measurable_norm measurableSet_Ioc) _ _).norm
   have hnorm (a q : ℝ) :
       eLpNorm (U a q) 2 volume ≤ eLpNorm (G (ball 0 r) a q) 2 volume +
         eLpNorm (G A a q) 2 volume := by
-    simpa only [U, A, eLpNorm_norm] using
-      (eLpNorm_add_le (hmeas _ measurableSet_ball a q)
-        (hmeas _ (measurable_norm measurableSet_Ioc) a q) (by norm_num : (1 : ℝ≥0∞) ≤ 2))
+    simpa only [U, eLpNorm_norm _ (hmeas _ measurableSet_ball a q),
+      eLpNorm_norm _ (hmeas A (measurable_norm measurableSet_Ioc) a q)] using
+        (eLpNorm_add_le (μ := volume) (f := fun v => ‖G (ball 0 r) a q v‖)
+          (g := fun v => ‖G A a q v‖) (by norm_num : (1 : ℝ≥0∞) ≤ 2))
   have hform (a q : ℝ) (ha : 0 ≤ a) (hq : -(finrank ℝ E : ℝ) < q) :
       ∀ᵐ v ∂volume,
         ((∫⁻ y in ball 0 r, ENNReal.ofReal (k a (v - y) * f q y) ∂volume) +
@@ -482,17 +490,25 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
     exact mul_comm _ _
   let T (v : E) := ∫ y, κ (v - y) * (((‖y‖ ^ γ : ℝ) : ℂ) * φ y) *
     ((‖v‖ ^ p - ‖y‖ ^ p : ℝ) : ℂ)
+  have hTm : AEStronglyMeasurable T volume := by
+    have hm : Measurable (fun z : E × E => κ (z.1 - z.2) *
+        (((‖z.2‖ ^ γ : ℝ) : ℂ) * φ z.2) * ((‖z.1‖ ^ p - ‖z.2‖ ^ p : ℝ) : ℂ)) :=
+      ((κ.continuous.measurable.comp measurable_sub).mul
+        ((((measurable_norm.pow_const γ).complex_ofReal).mul hφ).comp measurable_snd)).mul
+        ((((measurable_norm.comp measurable_fst).pow_const p).sub
+          ((measurable_norm.comp measurable_snd).pow_const p)).complex_ofReal)
+    exact hm.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
   have hmain (v : E) := enorm_integral_localizedPower_sub_le_ball_add_annulus
     κ.continuous.measurable hφ (r := r) hR v γ hp hp2
   dsimp only at hmain ⊢
   simp_rw [← hF, hk] at hmain
   split_ifs with hp₁
-  · refine (eLpNorm_mono_enorm_ae (f := T) (g := U 1 (γ + p - 1)) ?_).trans (hnorm 1 _)
+  · refine (eLpNorm_mono_enorm_ae (g := U 1 (γ + p - 1)) hTm ?_).trans (hnorm 1 _)
     filter_upwards [hform 1 (γ + p - 1) zero_le_one hγp] with v hv
     simpa only [T, A, if_pos hp₁, hv] using hmain v
   · have he : eLpNorm T 2 volume ≤
         eLpNorm (p • (U 1 (γ + p - 1) + U p γ)) 2 volume := by
-      apply eLpNorm_mono_enorm_ae
+      refine eLpNorm_mono_enorm_ae hTm ?_
       filter_upwards [hform 1 (γ + p - 1) zero_le_one hγp, hform p γ hp.le hγ] with v h₁ h₂
       have hn (a q : ℝ) : 0 ≤ U a q v := add_nonneg (norm_nonneg _) (norm_nonneg _)
       simpa only [T, A, if_neg hp₁, h₁, h₂, Pi.smul_apply, Pi.add_apply, enorm_smul,
@@ -501,7 +517,7 @@ theorem eLpNorm_integral_localizedPower_sub_le [Nontrivial E]
     refine he.trans ?_
     rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hp.le]
     gcongr
-    exact (eLpNorm_add_le (hu _ _) (hu _ _) (by norm_num)).trans
+    exact (eLpNorm_add_le (by norm_num : (1 : ℝ≥0∞) ≤ 2)).trans
       (add_le_add (hnorm _ _) (hnorm _ _))
 
 /-- For a fixed Schwartz kernel the localized power commutator has finite
@@ -523,8 +539,8 @@ theorem eLpNorm_integral_localizedPower_sub_ne_top [Nontrivial E]
   have hC (a q : ℝ) (ha : 0 ≤ a) (hq : -(finrank ℝ E : ℝ) < q) : C a q ≠ ⊤ := by
     have hmeas : AEStronglyMeasurable (k a) volume :=
       ((measurable_norm.pow_const a).mul κ.continuous.norm.measurable).aestronglyMeasurable
-    have h₂ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 2 ha).2.ne
-    have h₁ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 1 ha).2.ne
+    have h₂ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 2 ha).eLpNorm_ne_top
+    have h₁ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 1 ha).eLpNorm_ne_top
     apply ENNReal.add_ne_top.mpr
     refine ⟨ne_top_of_le_ne_top ?_ (eLpNorm_convolution_indicator_ball_norm_rpow_mul_le
       hq zero_lt_one hmeas hφ hM),
@@ -550,12 +566,12 @@ theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le_top
     {γ r R M : ℝ} (hr : 0 < r)
     {k : E → ℝ} (hk : AEStronglyMeasurable k volume)
     {φ : E → ℂ} (hM : ∀ v, ‖φ v‖ ≤ M) :
-    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+    eLpNormWithoutMeasurability (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (norm ⁻¹' Ioc r R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-        eLpNorm k 1 volume * ENNReal.ofReal (M * max (r ^ γ) (R ^ γ)) := by
+        eLpNormWithoutMeasurability k 1 volume * ENNReal.ofReal (M * max (r ^ γ) (R ^ γ)) := by
   refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk).trans ?_
   gcongr
-  rw [eLpNorm_exponent_top]
+  rw [eLpNormWithoutMeasurability_top]
   refine eLpNormEssSup_le_of_ae_enorm_bound (ae_of_all _ fun x => ?_)
   by_cases hx : x ∈ norm ⁻¹' Ioc r R
   · rw [indicator_of_mem hx, enorm_norm, ← ofReal_norm, norm_mul, Complex.norm_real,
@@ -601,20 +617,20 @@ theorem exists_norm_integral_localizedPower_sub_le_near_add_far_of_one_le [Nontr
         if p ≤ 1 then eLpNorm (C s 1 (γ + p - 1)) t volume else
           ENNReal.ofReal p *
             (eLpNorm (C s 1 (γ + p - 1)) t volume + eLpNorm (C s p γ) t volume) := by
+    have hmeas (a q : ℝ) : AEStronglyMeasurable (C s a q) volume := by
+      have hk : Measurable (k a) :=
+        (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
+      have hf : Measurable (s.indicator (f q)) :=
+        (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
+      exact hk.aestronglyMeasurable.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf.aestronglyMeasurable
     unfold B
     split_ifs with hp₁
-    · exact le_of_eq (eLpNorm_norm _)
-    · have hmeas (a q : ℝ) : AEStronglyMeasurable (fun v => ‖C s a q v‖) volume := by
-        have hk : Measurable (k a) :=
-          (measurable_norm.pow_const a).mul κ.continuous.norm.measurable
-        have hf : Measurable (s.indicator (f q)) :=
-          (((measurable_norm.pow_const q).complex_ofReal.mul hφ).norm).indicator hs
-        exact ((hk.comp measurable_snd).mul (hf.comp measurable_sub)).stronglyMeasurable
-          |>.integral_prod_right' |>.aestronglyMeasurable |>.norm
-      rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hp.le]
+    · exact (eLpNorm_norm _ (hmeas 1 (γ + p - 1))).le
+    · rw [eLpNorm_const_smul, Real.enorm_eq_ofReal hp.le]
       gcongr
-      simpa only [eLpNorm_norm] using eLpNorm_add_le
-        (hmeas 1 (γ + p - 1)) (hmeas p γ) ht
+      simpa only [eLpNorm_norm _ (hmeas 1 (γ + p - 1)), eLpNorm_norm _ (hmeas p γ)] using
+        (eLpNorm_add_le (μ := volume) (f := fun v => ‖C s 1 (γ + p - 1) v‖)
+          (g := fun v => ‖C s p γ v‖) ht)
   refine ⟨B (ball 0 r), B A, ?_, ?_, ?_⟩
   · exact hB _ measurableSet_ball ht
   · exact hB A (measurable_norm measurableSet_Ioc) le_top

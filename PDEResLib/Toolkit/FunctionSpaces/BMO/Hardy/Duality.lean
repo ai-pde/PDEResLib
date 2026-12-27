@@ -39,7 +39,7 @@ with norm `inf Σ |λ_j|`: formally `ℓ¹(atoms)` modulo the kernel of the summ
   (`seminorm_le_of_forall_isAtom`).
 * Surjectivity: bounded mean-zero functions on `cube 0 (2^k)` lie in `H¹` with
   `‖h‖_{H¹} ≤ C_k ‖h‖₂` (`exists_H1_of_sq`, by iterated Calderón–Zygmund decompositions,
-  `Toolkit/BMO/Hardy/CZDecomposition.lean`); so `ℓ` is `L²`-bounded there, and Hahn–Banach plus Riesz
+  `Toolkit/FunctionSpaces/BMO/Hardy/CZDecomposition.lean`); so `ℓ` is `L²`-bounded there, and Hahn–Banach plus Riesz
   give `β_k ∈ L²` representing `ℓ` on the atoms of the cube (`exists_rep`). Normalized by their mean
   over `cube 0 1`, the `β_k` are compatible and glue to `b ∈ BMO` with `⟨b, ·⟩ = ℓ` on atoms, hence
   everywhere (`H1.ext`).
@@ -89,10 +89,10 @@ theorem lintegral_enorm_le_one (ha : IsAtom a c r) : ∫⁻ x, ‖a x‖ₑ ≤ 
       ≤ ∫⁻ x, (cube c r).indicator (fun _ => ENNReal.ofReal (volume.real (cube c r))⁻¹) x := by
         refine lintegral_mono fun x => ?_
         by_cases hx : x ∈ cube c r
-        · rw [Set.indicator_of_mem hx, Real.enorm_eq_ofReal_abs]
+        · rw [Set.indicator_of_mem hx, Real.eNorm_eq_ofReal_abs]
           exact ENNReal.ofReal_le_ofReal (ha.abs_le x)
         · rw [Set.indicator_of_notMem hx, Function.notMem_support.mp fun h => hx
-            (ha.support_subset h), enorm_zero]
+            (ha.support_subset h), eNorm_zero]
     _ = 1 := by
       rw [lintegral_indicator_const (measurableSet_cube c r), ← ofReal_measureReal
         (volume_cube_lt_top c ha.pos.le).ne, ← ENNReal.ofReal_mul (by positivity),
@@ -102,7 +102,8 @@ end IsAtom
 
 theorem Atom.norm_le_one (a : Atom n) : ‖(a.1 : Lp ℝ 1 (volume : Measure (EuclideanSpace ℝ (Fin n))))‖ ≤ 1 := by
   obtain ⟨φ, c, r, ha, hae⟩ := a.2
-  rw [Lp.norm_def, eLpNorm_congr_ae hae, eLpNorm_one_eq_lintegral_enorm]
+  rw [Lp.norm_def, eLpNorm_congr_ae hae,
+    eLpNorm_one_eq_lintegral_eNorm ha.stronglyMeasurable.aestronglyMeasurable]
   exact ENNReal.toReal_le_of_le_ofReal zero_le_one (ha.lintegral_enorm_le_one.trans_eq
     ENNReal.ofReal_one.symm)
 
@@ -160,8 +161,8 @@ theorem norm_liftQL_apply_le {M N : Type*} [SeminormedAddCommGroup M] [NormedSpa
     _ < ‖g‖ * ‖(Submodule.Quotient.mk y : M ⧸ S)‖ + ε := by rw [mul_add]; linarith
 
 theorem norm_atomSum_le : ‖atomSum n‖ ≤ 1 :=
-  (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_one₀ lp.norm_tsumCLM_le (norm_nonneg _)
-    (lp.norm_mapCLM_le _ _ _ _))
+  (ContinuousLinearMap.opNorm_comp_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
+    lp.norm_tsumCLM_le).trans (lp.norm_mapCLM_le _ _ _ _))
 
 theorem H1.norm_toL1_le (x : H1 n) : ‖H1.toL1 x‖ ≤ ‖x‖ :=
   (norm_liftQL_apply_le _ _ x).trans (mul_le_of_le_one_left (norm_nonneg _) norm_atomSum_le)
@@ -248,8 +249,9 @@ theorem integrable_atom_mul_toFun (a : Atom n) (b : Space n ℝ) :
     Integrable fun x => (a.1 : EuclideanSpace ℝ (Fin n) → ℝ) x * b.toFun x :=
   a.integrable_mul fun c r hr => MemBMOOn.integrableOn b.memBMO c r hr (Set.subset_univ _)
 
-theorem abs_coeffs_le (b : Space n ℝ) (a : Atom n) : |coeffs b a| ≤ ‖b‖ :=
-  a.abs_integral_mul_comp_le b.memBMO continuous_id fun _ _ => le_rfl
+theorem abs_coeffs_le (b : Space n ℝ) (a : Atom n) : |coeffs b a| ≤ ‖b‖ := by
+  rw [Space.norm_def, coeffs]
+  exact a.abs_integral_mul_comp_le b.memBMO (g := fun t => t) continuous_id fun _ _ => le_rfl
 
 /-- `b ↦ (∫ a b)_a`, a bounded linear map `BMO → ℓ^∞(atoms)`. -/
 def coeffsCLM : Space n ℝ →L[ℝ] lp (fun _ : Atom n => ℝ) ∞ :=

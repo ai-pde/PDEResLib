@@ -52,7 +52,11 @@ theorem MemWkpZero.mono_exponent {p q : ℝ≥0∞} {k : ℕ} {f : E → F}
   obtain ⟨φ, hφ⟩ := h.2
   refine ⟨φ, fun j hj => ?_⟩
   rcases eq_or_ne q 0 with rfl | hq0
-  · simp
+  · have hm (n : ℕ) : AEStronglyMeasurable (fun x =>
+        iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) (μ.restrict Ω) :=
+      ((φ n).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)).aestronglyMeasurable.sub
+        (h.1.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
+    exact tendsto_const_nhds.congr fun n => (eLpNorm_exponent_zero (hm n)).symm
   have hexp : 0 ≤ 1 / q.toReal - 1 / p.toReal := by
     rcases eq_or_ne p ∞ with rfl | hp
     · simp
@@ -68,7 +72,7 @@ theorem MemWkpZero.mono_exponent {p q : ℝ≥0∞} {k : ℕ} {f : E → F}
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
     (fun _ => bot_le) fun n => eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp ?_
   exact ((φ n).contDiff.continuous_iteratedFDeriv (by exact_mod_cast le_top)
-    ).aestronglyMeasurable.sub (h.1.memLp_weakIteratedFDeriv hj).1
+    ).aestronglyMeasurable.sub (h.1.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
 
 /-! ### Hölder on the support -/
 
@@ -85,7 +89,7 @@ theorem eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero {α G : Type*} {m : Me
     by_cases hxA : x ∈ A'
     · rw [indicator_of_mem hxA]
     · rw [indicator_of_notMem hxA, hx fun h => hxA (subset_toMeasurable ν A h)]
-  rw [eLpNorm_congr_ae hind, eLpNorm_indicator_eq_eLpNorm_restrict hA', ← measure_toMeasurable A,
+  rw [eLpNorm_congr_ae hind, eLpNorm_indicator_eq_eLpNorm_restrict hA'.nullMeasurableSet, ← measure_toMeasurable A,
     ← Measure.restrict_apply_univ]
   exact (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hpq hg.restrict).trans
     (mul_le_mul_left (eLpNorm_mono_measure g Measure.restrict_le_self) _)
@@ -129,7 +133,8 @@ theorem exists_eLpNorm_top_le_eLpNorm_fderiv_of_finrank_eq_one (μ : Measure E)
         rw [lintegral_map hmeas L.continuous.measurable]
         exact lintegral_const_mul _ (hmeas.comp L.continuous.measurable)
       _ = _ := by rw [hmap, lintegral_smul_measure, ENNReal.smul_def, smul_eq_mul, ← mul_assoc]
-  rw [eLpNorm_exponent_top, eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_exponent_top hφ.continuous.aestronglyMeasurable,
+    eLpNorm_one_eq_lintegral_eNorm (hφ.continuous_fderiv one_ne_zero).aestronglyMeasurable]
   exact essSup_le_of_ae_le _ (ae_of_all _ fun x => by simpa [mul_assoc] using hbound x)
 
 /-- **`W₀^{1,1}(Ω) ⊂ L^∞(Ω)` in dimension one**: if `dim E = 1`, there is `C` with
@@ -174,7 +179,7 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_ae_eq_zero (μ : Measure E) [μ.Is
     have hexp : 1 / (p : ℝ≥0∞).toReal - 1 / (q : ℝ≥0∞).toReal = 1 / (n : ℝ) := by
       simp only [ENNReal.coe_toReal, one_div]
       rw [inv_sobolevConjugate hp0 hpn]; ring
-    have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero hA hw.memLp.1 hpq
+    have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero hA hw.memLp.aestronglyMeasurable hpq
     rw [hexp] at h1
     have h2 := hw.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn
     calc eLpNorm w p (μ.restrict Ω)
@@ -187,12 +192,14 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_ae_eq_zero (μ : Measure E) [μ.Is
     obtain ⟨C, hC⟩ := exists_eLpNorm_top_le_of_finrank_eq_one μ ℝ hn1.symm
     refine ⟨C, fun Ω hΩ w hw A hA => ?_⟩
     have hw1 := hw.mono_exponent (ENNReal.one_le_coe_iff.2 hp) hΩ
-    have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero hA hw.memLp.1
+    have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero hA hw.memLp.aestronglyMeasurable
       (le_top : (p : ℝ≥0∞) ≤ ∞)
     have h2 := hC Ω w hw1
     have h3 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero (hDA Ω w _ hw.1 A hA)
-      (hw.1.memLp_weakFDeriv le_rfl).1 (ENNReal.one_le_coe_iff.2 hp)
-    rw [eLpNorm_weakFDeriv, eLpNorm_weakFDeriv] at h3
+      (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable (ENNReal.one_le_coe_iff.2 hp)
+    simp_rw [← eLpNormWithoutMeasurability_eq (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
+      eLpNorm_weakFDeriv,
+      eLpNormWithoutMeasurability_eq (hw.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable] at h3
     have hsum : (μ.restrict Ω) A ^ (1 / (p : ℝ≥0∞).toReal - 1 / (∞ : ℝ≥0∞).toReal) *
         (μ.restrict Ω) A ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (p : ℝ≥0∞).toReal) =
         (μ.restrict Ω) A ^ (1 / (n : ℝ)) := by
@@ -241,8 +248,11 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_ae_eq_zero (μ : Measure E) [μ.Is
     have h2 := hws.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hs1 hsn
     rw [hconj] at h2
     have h3 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero (hDA Ω w _ hw.1 A hA)
-      (hw.1.memLp_weakFDeriv le_rfl).1 (ENNReal.coe_le_coe.2 hsp)
-    rw [eLpNorm_weakFDeriv, eLpNorm_weakFDeriv, hexp] at h3
+      (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable (ENNReal.coe_le_coe.2 hsp)
+    simp_rw [← eLpNormWithoutMeasurability_eq (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
+      eLpNorm_weakFDeriv,
+      eLpNormWithoutMeasurability_eq (hw.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable] at h3
+    rw [hexp] at h3
     calc eLpNorm w p (μ.restrict Ω)
         ≤ SNormLESNormFDerivOfEqConst ℝ μ s *
             (eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω) *

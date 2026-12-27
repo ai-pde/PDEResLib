@@ -49,7 +49,8 @@ private theorem lintegral_local_rpow_mul_le {p : ℝ}
   rw [hq₂]
   apply mul_le_mul_right
   have hroot : (∫⁻ u, ‖F u‖ₑ ^ (2 : ℝ) ∂μ) ^ (1 / 2 : ℝ) = eLpNorm F 2 μ := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      hF.aestronglyMeasurable]
     norm_num
   rw [hroot]
   exact eLpNorm_mono_measure F Measure.restrict_le_self

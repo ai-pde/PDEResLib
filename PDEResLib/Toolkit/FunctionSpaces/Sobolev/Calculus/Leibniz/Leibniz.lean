@@ -247,7 +247,7 @@ theorem MemWkp.contDiffOn_smul (hψ : ContDiffOn ℝ k ψ Ω)
   refine MemLp.mono (((memLp_finsetSum Finset.univ fun s _ =>
       (hp _ ((card_finset_fin_le sᶜ).trans hj)).norm).const_mul M))
     (aestronglyMeasurable_leibniz (P := fun i => iteratedFDeriv ℝ i ψ) (Q := D) hψc
-      fun i hi => (hp i (hi.trans hj)).1)
+      fun i hi => (hp i (hi.trans hj)).aestronglyMeasurable)
     (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx =>
       norm_leibniz_le_on (fun i hi => hM i (hi.trans hj)) hx)
 
@@ -268,13 +268,14 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp : 1 ≤ p)
     eLpNorm (weakIteratedFDeriv μ Ω j (fun x => ψ x • f x)) p (μ.restrict Ω) ≤
       ENNReal.ofReal M * ∑ s : Finset (Fin j),
         eLpNorm (weakIteratedFDeriv μ Ω #sᶜ f) p (μ.restrict Ω) := by
-  rw [eLpNorm_congr_ae (hf.weakIteratedFDeriv_contDiffOn_smul hψ hj)]
-  refine (eLpNorm_mono_ae (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx =>
+  have he := hf.weakIteratedFDeriv_contDiffOn_smul hψ hj
+  have hm := ((hf.contDiffOn_smul hψ hM).memLp_weakIteratedFDeriv hj).aestronglyMeasurable.congr he
+  rw [eLpNorm_congr_ae he]
+  refine (eLpNorm_mono_ae hm (ae_restrict_of_forall_mem Ω.isOpen.measurableSet fun x hx =>
     norm_leibniz_le_on (fun i hi => hM i (hi.trans hj)) (Q := fun i => weakIteratedFDeriv μ Ω i f)
       hx)).trans ?_
-  have hsm : ∀ s ∈ (Finset.univ : Finset (Finset (Fin j))),
-      AEStronglyMeasurable (fun x => ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) (μ.restrict Ω) :=
-    fun s _ => (hf.memLp_weakIteratedFDeriv ((card_finset_fin_le sᶜ).trans hj)).1.norm
+  have hsm (s : Finset (Fin j)) :=
+    (hf.memLp_weakIteratedFDeriv ((card_finset_fin_le sᶜ).trans hj)).aestronglyMeasurable
   calc eLpNorm (fun x => M * ∑ s : Finset (Fin j), ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
         (μ.restrict Ω)
       = ‖M‖ₑ * eLpNorm (∑ s : Finset (Fin j), fun x => ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
@@ -286,9 +287,9 @@ theorem MemWkp.eLpNorm_weakIteratedFDeriv_contDiffOn_smul_le (hp : 1 ≤ p)
     _ ≤ ‖M‖ₑ * ∑ s : Finset (Fin j), eLpNorm (fun x => ‖weakIteratedFDeriv μ Ω #sᶜ f x‖) p
           (μ.restrict Ω) := by
         gcongr
-        exact eLpNorm_sum_le hsm hp
+        exact eLpNorm_sum_le hp
     _ = _ := by
-        simp only [eLpNorm_norm]
+        simp only [eLpNorm_norm _ (hsm _)]
         rcases le_or_gt 0 M with hM0 | hM0
         · rw [Real.enorm_of_nonneg hM0]
         · have hΩ : (Ω : Set E) = ∅ := Set.eq_empty_of_forall_notMem fun x hx =>

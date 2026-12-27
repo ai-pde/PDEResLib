@@ -196,9 +196,12 @@ private theorem lintegral_relative_min_comp_lineMap_postVel_mul_le_eLpNorm
   refine (lintegral_relative_min_comp_lineMap_postVel_mul_le h hforward hd hs₀ hs hr hκ
     hA hf hg hH).trans_eq ?_
   rw [ENNReal.ofReal_mul hC, he]
+  have hnorm (F : Vel d → ℝ≥0∞) (hF : Measurable F) : eLpNorm F 2 volume =
+      (∫⁻ z, F z ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by simp) hF.aestronglyMeasurable]
+    simp only [ENNReal.toReal_ofNat, eNorm_eq_self]
   simp only [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (by simp : (2 : ℝ≥0∞) ≠ ⊤), ENNReal.toReal_ofNat, enorm_eq_self, relativePairingConst]
+    hnorm A hA, hnorm f hf, hnorm g hg, hnorm H hH.measurable, relativePairingConst]
   let R := ENNReal.ofReal (r ^ (2 - 2 * s))
   have hR : R ^ (1 / 2 : ℝ) * R ^ (1 / 2 : ℝ) = R := by
     rw [← ENNReal.rpow_add_of_nonneg (1 / 2) (1 / 2) (by norm_num) (by norm_num)]
@@ -381,14 +384,17 @@ theorem HasAngularTailBound.lintegral_large_physical_difference_mul_comp_lineMap
     have h := h.lintegral_physical_relative_min_comp_lineMap_postVel_mul_le
       hforward hd hs₀ hs hr (ι := ι) (κ := 0) (by simp)
       hΦ.enorm hT.enorm hg.enorm hH.enorm
-    simpa only [U, W, w, u, z, b, B, lineMap_apply_zero, lineMap_apply_one, eLpNorm_enorm,
-      mul_assoc] using h
+    simpa only [U, W, w, u, z, b, B, lineMap_apply_zero, lineMap_apply_one,
+      eLpNorm_eNorm T hT.aestronglyMeasurable, eLpNorm_eNorm g hg.aestronglyMeasurable,
+      eLpNorm_eNorm H hH.aestronglyMeasurable, mul_assoc] using h
   have hVle : (∫⁻ x, V x ∂μ) ≤ B := by
     rw [hcollapse V hV]
     have h := h.lintegral_physical_relative_min_comp_lineMap_postVel_mul_le
       hforward hd hs₀ hs hr (ι := ι) (κ := 1) (by simp)
       hΦ.enorm hT.enorm hg.enorm hH.enorm
-    simpa only [V, W, w, u, z, b, B, lineMap_apply_one, eLpNorm_enorm, mul_assoc] using h
+    simpa only [V, W, w, u, z, b, B, lineMap_apply_one,
+      eLpNorm_eNorm T hT.aestronglyMeasurable, eLpNorm_eNorm g hg.aestronglyMeasurable,
+      eLpNorm_eNorm H hH.aestronglyMeasurable, mul_assoc] using h
   calc
     _ ≤ ∫⁻ vs, ∫⁻ v, ∫⁻ σ, R * (U (vs, v, σ) + V (vs, v, σ)) ∂sphereMeasure d := by
       refine lintegral_mono fun vs => lintegral_mono fun v => lintegral_mono fun σ => ?_

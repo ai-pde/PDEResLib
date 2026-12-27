@@ -60,7 +60,7 @@ theorem norm_truncatedForm_le (n : ℕ) (t : ℝ) : ‖P.truncatedForm n t‖ �
 /-- The truncated Gårding form is a.e. strongly measurable. -/
 theorem aestronglyMeasurable_truncatedForm (n : ℕ) :
     AEStronglyMeasurable (P.truncatedForm n) P.μ := by
-  have hb := P.memLp_gardingForm.1
+  have hb := P.memLp_gardingForm.aestronglyMeasurable
   have hn : Measurable fun t => ‖hb.mk _ t‖ :=
     (StronglyMeasurable.norm (f := hb.mk _) hb.stronglyMeasurable_mk).measurable
   have hsm : StronglyMeasurable fun t =>
@@ -138,7 +138,7 @@ theorem tendsto_integral_truncate_sub {h : ℝ → V} (hc : Continuous h) :
       ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ^ 2) atTop (𝓝 0) := by
   obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn (hc.continuousOn (s := Icc 0 P.T))
   have hb2 : Integrable (fun t => ‖P.gardingForm t‖ ^ 2) P.μ :=
-    (memLp_two_iff_integrable_sq_norm (f := P.gardingForm) P.memLp_gardingForm.1).1
+    (memLp_two_iff_integrable_sq_norm (f := P.gardingForm) P.memLp_gardingForm.aestronglyMeasurable).1
       P.memLp_gardingForm
   set C := ‖P.coerciveForm‖
   have hflip : ∀ (B : W →L[ℝ] V →L[ℝ] ℝ) (v : V), ‖B.flip v‖ ≤ ‖B‖ * ‖v‖ := fun B v => by
@@ -169,7 +169,7 @@ theorem tendsto_integral_truncate_sub {h : ℝ → V} (hc : Continuous h) :
   have hmeas : ∀ n : ℕ, AEStronglyMeasurable
       (fun t => ‖(P.truncatedForm n t).flip (h t) - (P.gardingForm t).flip (h t)‖ ^ 2) P.μ :=
     fun n => (((hap (P.aestronglyMeasurable_truncatedForm n)).sub
-      (hap P.memLp_gardingForm.1)).norm).pow 2
+      (hap P.memLp_gardingForm.aestronglyMeasurable)).norm).pow 2
   have hlim := tendsto_integral_of_dominated_convergence (f := fun _ => (0 : ℝ))
     (fun t => (2 * S ^ 2) * (‖P.gardingForm t‖ ^ 2 + C ^ 2)) hmeas
     ((hb2.add (integrable_const _)).const_mul _)

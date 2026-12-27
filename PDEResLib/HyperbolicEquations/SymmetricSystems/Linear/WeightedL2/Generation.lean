@@ -122,8 +122,7 @@ def wSys (S : SymmetricSystem n m) (hw : Good w) : SymmetricSystem n m where
   B x := S.B x - ∑ k, (pdw w k x / (2 * w x)) • S.A k x
   contDiff_A := S.contDiff_A
   contDiff_B := S.contDiff_B.sub (ContDiff.sum fun k _ =>
-    ((contDiff_pdw hw k).div (contDiff_const.mul hw.2) fun x => by
-      have := hw.1 x; positivity).smul (S.contDiff_A k))
+    ((contDiff_pdw hw k).div (contDiff_const.mul hw.2) fun x => (mul_pos (by norm_num : 0 < (2 : ℝ)) (hw.1 x)).ne').smul (S.contDiff_A k))
   isSelfAdjoint_A := S.isSelfAdjoint_A
 
 theorem regular_wSys {S : SymmetricSystem n m} {C : ℝ} (hS : S.Regular C) (hw : Good w)

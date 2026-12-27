@@ -464,8 +464,8 @@ theorem integrable_sq_div_norm_sq_of_forall_le {ν : Measure E} {u : E → ℝ}
     have h2 := ((tendsto_const_nhds (x := ‖x‖ ^ 2)).add h1).pow 2
     have h3 := (tendsto_const_nhds (x := ‖x‖ ^ 2)).div h2 (by simpa using hx2.ne')
     convert (tendsto_const_nhds (x := u x ^ 2)).mul h3 using 2
-    · rfl
-    · rw [add_zero, ← pow_mul]; field_simp
+    rw [add_zero, ← pow_mul]
+    field_simp
   have hlint : ∫⁻ x, ENNReal.ofReal (u x ^ 2 / ‖x‖ ^ 2) ∂ν ≤ ENNReal.ofReal C := by
     simp_rw [← hsup]
     rw [lintegral_iSup' hfm (Eventually.of_forall hmono)]
@@ -526,14 +526,21 @@ theorem MemWkp.setIntegral_sq_div_norm_sq_le_ball (hn : 3 ≤ finrank ℝ E) {r 
     (memLp_restrict_of_continuousOn (isCompact_closedBall (0 : E) r)
       ((hφc n).continuous_fderiv one_ne_zero).continuousOn).mono_measure
       (Measure.restrict_mono ball_subset_closedBall le_rfl)
+  have hm (j n : ℕ) (hj : j ≤ 1) : AEStronglyMeasurable (fun x =>
+      iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ B j u x) ν :=
+    ((φ n).contDiff.continuous_iteratedFDeriv (m := j)
+      (by exact_mod_cast le_top)).aestronglyMeasurable.sub
+      (hu.memLp_weakIteratedFDeriv hj).aestronglyMeasurable
   -- convergence of `φ n` and `D (φ n)` in `L²(B)`
   have h0 : Tendsto (fun n => eLpNorm ((φ n : E → ℝ) - u) 2 ν) atTop (𝓝 0) :=
-    (hφ 0 zero_le_one).congr fun n => eLpNorm_congr_norm_ae (Eventually.of_forall fun x => by
+    (hφ 0 zero_le_one).congr fun n => eLpNorm_congr_norm_ae (hm 0 n zero_le_one)
+      ((hφL n).aestronglyMeasurable.sub huL.aestronglyMeasurable) (Eventually.of_forall fun x => by
       rw [iteratedFDeriv_zero_eq_comp, Function.comp_apply, weakIteratedFDeriv_zero_apply,
         ← map_sub, LinearIsometryEquiv.norm_map, Pi.sub_apply])
   have h1 : Tendsto (fun n => eLpNorm (fderiv ℝ (φ n : E → ℝ) - weakFDeriv μ B u) 2 ν) atTop
       (𝓝 0) := by
-    refine (hφ 1 le_rfl).congr fun n => eLpNorm_congr_norm_ae (Eventually.of_forall fun x => ?_)
+    refine (hφ 1 le_rfl).congr fun n => eLpNorm_congr_norm_ae (hm 1 n le_rfl)
+      ((hDφL n).aestronglyMeasurable.sub hDu.aestronglyMeasurable) (Eventually.of_forall fun x => ?_)
     have e : iteratedFDeriv ℝ 1 (φ n : E → ℝ) x =
         (continuousMultilinearCurryFin1 ℝ E ℝ).symm (fderiv ℝ (φ n : E → ℝ) x) := by
       ext m; rw [iteratedFDeriv_one_apply, continuousMultilinearCurryFin1_symm_apply]
@@ -572,25 +579,24 @@ theorem MemWkp.setIntegral_sq_div_norm_sq_le_ball (hn : 3 ≤ finrank ℝ E) {r 
       ENNReal.ofReal (√(C * (∫ x in ball 0 r, ‖fderiv ℝ (φ n : E → ℝ) x‖ ^ 2 ∂μ +
         (∫ x in ball 0 r, (φ n : E → ℝ) x ^ 2 ∂μ) / r ^ 2))) := fun n => by
     obtain ⟨hi, hle⟩ := PDEResLib.setIntegral_sq_div_norm_sq_le_ball (μ := μ) hn hr (hφc n)
-    rw [(hquot _ hi (hφL n).1).2, ← hRHS _ _ (hφL n) (hDφL n)]
+    rw [(hquot _ hi (hφL n).aestronglyMeasurable).2, ← hRHS _ _ (hφL n) (hDφL n)]
     exact ENNReal.ofReal_le_ofReal (Real.sqrt_le_sqrt hle)
   -- Fatou along an a.e. convergent subsequence
-  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero
-    (fun n => (hφL n).1) huL.1 h0).exists_seq_tendsto_ae
+  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm (p := 2) two_ne_zero h0).exists_seq_tendsto_ae
   have hlim : ∀ᵐ x ∂ν, Tendsto (fun i => (φ (ns i) : E → ℝ) x / ‖x‖) atTop (𝓝 (u x / ‖x‖)) :=
     hae.mono fun x hx => hx.div_const _
   have hfatou := Lp.eLpNorm_lim_le_liminf_eLpNorm (p := 2) (fun i =>
-    ((hφL (ns i)).1.aemeasurable.div continuous_norm.measurable.aemeasurable).aestronglyMeasurable)
-    _ hlim
+    ((hφL (ns i)).aestronglyMeasurable.aemeasurable.div
+      continuous_norm.measurable.aemeasurable).aestronglyMeasurable)
+    _ (huL.aestronglyMeasurable.aemeasurable.div
+      continuous_norm.measurable.aemeasurable).aestronglyMeasurable hlim
   have hconv := ENNReal.tendsto_ofReal ((hR.comp hns.tendsto_atTop).sqrt)
   have hle : eLpNorm (fun x => u x / ‖x‖) 2 ν ≤ ENNReal.ofReal (√(C *
       (∫ x in ball 0 r, ‖weakFDeriv μ B u x‖ ^ 2 ∂μ + (∫ x in ball 0 r, u x ^ 2 ∂μ) / r ^ 2))) := by
     refine hfatou.trans ?_
     rw [← hconv.liminf_eq]
     exact liminf_le_liminf (Eventually.of_forall fun i => hbound (ns i))
-  have hm : AEStronglyMeasurable (fun x => u x / ‖x‖) ν :=
-    (huL.1.aemeasurable.div continuous_norm.measurable.aemeasurable).aestronglyMeasurable
-  have hM : MemLp (fun x => u x / ‖x‖) 2 ν := ⟨hm, hle.trans_lt ENNReal.ofReal_lt_top⟩
+  have hM : MemLp (fun x => u x / ‖x‖) 2 ν := hle.trans_lt ENNReal.ofReal_lt_top
   refine ⟨hM, ?_⟩
   have hint : ∫ x in ball 0 r, u x ^ 2 / ‖x‖ ^ 2 ∂μ =
       (eLpNorm (fun x => u x / ‖x‖) 2 ν).toReal ^ 2 := by

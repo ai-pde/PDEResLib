@@ -75,7 +75,7 @@ theorem exists_isoperimetric_of_measurable (μ : Measure E) [μ.IsAddHaarMeasure
       eLpNorm w 1 (μ.restrict B) := by
     set A' := {y | h ≤ u y}
     have hA'm : MeasurableSet A' := measurableSet_le measurable_const hum
-    rw [eLpNorm_one_eq_lintegral_enorm]
+    rw [eLpNorm_one_eq_lintegral_eNorm hw.aestronglyMeasurable]
     calc ENNReal.ofReal (h - k) * μ {y | y ∈ ball x₀ r ∧ h ≤ u y}
         = ∫⁻ x in B, A'.indicator (fun _ => ENNReal.ofReal (h - k)) x ∂μ := by
           rw [lintegral_indicator_const hA'm, Measure.restrict_apply hA'm]
@@ -95,7 +95,7 @@ theorem exists_isoperimetric_of_measurable (μ : Measure E) [μ.IsAddHaarMeasure
       ∫⁻ y in ball x₀ r ∩ {y | k < u y ∧ u y < h}, ‖weakFDeriv μ B u y‖ₑ ∂μ := by
     have hTm : MeasurableSet {y | k < u y ∧ u y < h} :=
       (measurableSet_lt measurable_const hum).inter (measurableSet_lt hum measurable_const)
-    rw [eLpNorm_one_eq_lintegral_enorm,
+    rw [eLpNorm_one_eq_lintegral_eNorm (hw.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
       lintegral_congr_ae ((MemWkp.weakFDeriv_min_max_sub_const hu1 k h).mono fun x hx =>
         (show ‖weakFDeriv μ B w x‖ₑ = {y | k < u y ∧ u y < h}.indicator
           (fun y => ‖weakFDeriv μ B u y‖ₑ) x by
@@ -133,13 +133,13 @@ theorem exists_isoperimetric (μ : Measure E) [μ.IsAddHaarMeasure] (hn : 0 < fi
   refine ⟨C, hC, fun x₀ r hr q hq u hu k h hkh hZ => ?_⟩
   set B : Opens E := ⟨ball x₀ r, isOpen_ball⟩
   -- a measurable representative `v` of `u` on `B`
-  set v := hu.memLp.1.mk u
-  have hv : Measurable v := hu.memLp.1.stronglyMeasurable_mk.measurable
-  have huv : u =ᵐ[μ.restrict B] v := hu.memLp.1.ae_eq_mk
+  set v := hu.memLp.aestronglyMeasurable.mk u
+  have hv : Measurable v := hu.memLp.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have huv : u =ᵐ[μ.restrict B] v := hu.memLp.aestronglyMeasurable.ae_eq_mk
   have huv' : ∀ᵐ y ∂μ, y ∈ ball x₀ r → u y = v y := (ae_restrict_iff' measurableSet_ball).1 huv
   have hset : ∀ P : ℝ → Prop, ({y | y ∈ ball x₀ r ∧ P (u y)} : Set E) =ᵐ[μ]
       ({y | y ∈ ball x₀ r ∧ P (v y)} : Set E) := fun P => huv'.mono fun y hy => by
-    change (y ∈ ball x₀ r ∧ P (u y)) = (y ∈ ball x₀ r ∧ P (v y))
+    change (y ∈ ball x₀ r ∧ P (u y)) ↔ (y ∈ ball x₀ r ∧ P (v y))
     by_cases hyB : y ∈ ball x₀ r
     · rw [hy hyB]
     · simp [hyB]

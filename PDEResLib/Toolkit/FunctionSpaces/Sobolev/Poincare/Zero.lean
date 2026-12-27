@@ -98,7 +98,10 @@ theorem MemWkpZero.eLpNorm_le_of_subset_slab' (hf : MemWkpZero μ Ω p 1 f) (hp 
   rcases le_or_gt a b with hab | hab
   · rw [ENNReal.ofReal_mul (by linarith), mul_assoc]
     gcongr
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (Eventually.of_forall fun x => ?_) p
+    have hm := (hf.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+    have hvm := (ContinuousMultilinearMap.apply ℝ (fun _ : Fin 1 => E) F
+      (fun _ => v)).continuous.comp_aestronglyMeasurable hm
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hvm (Eventually.of_forall fun x => ?_) p
     have h := (weakIteratedFDeriv μ Ω 1 f x).le_opNorm fun _ => v
     simpa [mul_comm] using h
   · simp [ENNReal.ofReal_of_nonpos (by linarith : b - a ≤ 0)]
@@ -153,7 +156,8 @@ theorem WkpZero.exists_norm_toLp_le_of_isBounded [Nontrivial E]
   have h2 : eLpNorm (weakIteratedFDeriv μ Ω 1 w) p (μ.restrict Ω) ≤
       ‖WkpSpace.derivLp 1 le_rfl w‖ₑ := by
     rw [WkpSpace.enorm_derivLp]
-    exact eLpNorm_mono fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
+    exact eLpNorm_mono (w.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+      fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius _
   have h3 : eLpNorm w.toLp p (μ.restrict Ω) ≤
       ENNReal.ofReal C * ‖WkpSpace.derivLp 1 le_rfl w‖ₑ :=
     h1.trans (by gcongr)

@@ -136,8 +136,8 @@ theorem _root_.MeasureTheory.MemLp.comp_of_map_le {u : E' → F} {p : ℝ≥0∞
     (hu : MemLp u p (μ'.restrict S))
     (hΦ : AEMeasurable Φ (μ.restrict K)) (hdom : (μ.restrict K).map Φ ≤ C • μ'.restrict S)
     (hC : C ≠ ∞) : MemLp (u ∘ Φ) p (μ.restrict K) := by
-  refine ⟨hu.1.comp_of_map_le hΦ hdom, (eLpNorm_comp_le_of_map_le hu.1 hΦ hdom p).trans_lt ?_⟩
-  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg hC) hu.2
+  refine (eLpNorm_comp_le_of_map_le hu.aestronglyMeasurable hΦ hdom p).trans_lt ?_
+  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg hC) hu.eLpNorm_lt_top
 
 end Domination
 

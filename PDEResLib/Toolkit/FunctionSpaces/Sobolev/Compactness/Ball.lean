@@ -72,6 +72,12 @@ theorem exists_eLpNorm_sub_setAverage_le_ball (hp : p ≠ ∞) :
   have hDh : HasWeakFDeriv μ Ω₁ h (fun y => R • weakFDeriv μ ΩR f (R • y + x₀)) :=
     hO ▸ ((hf.hasWeakFDeriv_weakFDeriv le_rfl).comp_add_right x₀).comp_smul hR.ne'
   have hae := hDh.weakFDeriv_ae_eq
+  have hmaps : MapsTo (fun y => x₀ + R • y) (Ω₁ : Set E) ΩR := by
+    intro y hy
+    change x₀ + R • y ∈ ball x₀ R
+    simpa only [add_comm] using (hmem y).2 hy
+  have hDm := (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
+  have hDcomp := AEStronglyMeasurable.comp_add_smul hDm x₀ hR.ne' hmaps
   -- the differential of `h`
   have hD : eLpNorm (weakIteratedFDeriv μ Ω₁ 1 h) p (μ.restrict Ω₁) ≤ ENNReal.ofReal R *
       (ENNReal.ofReal |R ^ n|⁻¹ ^ (1 / q) *
@@ -79,14 +85,17 @@ theorem exists_eLpNorm_sub_setAverage_le_ball (hp : p ≠ ∞) :
     calc eLpNorm (weakIteratedFDeriv μ Ω₁ 1 h) p (μ.restrict Ω₁)
         ≤ ENNReal.ofReal R *
             eLpNorm (fun y => weakIteratedFDeriv μ ΩR 1 f (x₀ + R • y)) p (μ.restrict Ω₁) := by
-          refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hae.mono fun y hy => ?_) p
+          refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+            (hh.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hae.mono fun y hy => ?_) p
           have h1 := congrArg norm hy
           rw [norm_weakFDeriv, norm_smul, norm_weakFDeriv, Real.norm_of_nonneg hR.le] at h1
           rw [h1, add_comm]
       _ ≤ _ := by
           gcongr
-          exact eLpNorm_comp_add_smul_le (μ := μ) x₀ hR.ne' hp0 hp hΩ₁m hΩRm
-            (fun y hy => by rw [add_comm]; exact (hmem y).2 hy) _
+          have hcomp := eLpNorm_comp_add_smul_le (μ := μ) x₀ hR.ne' hp0 hp hΩ₁m hΩRm
+            (fun y hy => hmaps hy) (weakIteratedFDeriv μ ΩR 1 f)
+          rw [eLpNormWithoutMeasurability_eq hDcomp, eLpNormWithoutMeasurability_eq hDm] at hcomp
+          exact hcomp
   -- the averages agree
   set m : F := ⨍ y in ball x₀ R, f y ∂μ
   have havg : ⨍ y in Ω₁, h y ∂μ = m := by
@@ -128,14 +137,22 @@ theorem exists_eLpNorm_sub_setAverage_le_ball (hp : p ≠ ∞) :
           one_smul]
         abel
       exact (hmem _).1 (by rw [hx']; exact hx)
-    have := eLpNorm_comp_add_smul_le (μ := μ) (-(R⁻¹ • x₀)) (inv_ne_zero hR.ne') hp0 hp hΩRm
-      hΩ₁m hmaps (fun y => h y - ⨍ z in Ω₁, h z ∂μ)
-    convert this using 3 with x
-    rw [havg]
-    simp only [h]
-    congr 2
-    rw [smul_add, smul_neg, smul_smul, smul_smul, mul_inv_cancel₀ hR.ne', one_smul, one_smul]
-    abel
+    let l (y : E) := h y - ⨍ z in Ω₁, h z ∂μ
+    have hl : AEStronglyMeasurable l (μ.restrict Ω₁) :=
+      hh.aestronglyMeasurable.sub aestronglyMeasurable_const
+    have hlcomp := AEStronglyMeasurable.comp_add_smul hl (-(R⁻¹ • x₀)) (inv_ne_zero hR.ne')
+      (show MapsTo (fun x => -(R⁻¹ • x₀) + R⁻¹ • x) (ΩR : Set E) Ω₁ from fun x hx => hmaps x hx)
+    have hc := eLpNorm_comp_add_smul_le (μ := μ) (-(R⁻¹ • x₀)) (inv_ne_zero hR.ne') hp0 hp hΩRm
+      hΩ₁m hmaps l
+    rw [eLpNormWithoutMeasurability_eq hlcomp, eLpNormWithoutMeasurability_eq hl] at hc
+    have he : (fun x => l (-(R⁻¹ • x₀) + R⁻¹ • x)) = fun x => f x - m := by
+      funext x
+      dsimp only [l, h]
+      have hx : R • (-(R⁻¹ • x₀) + R⁻¹ • x) + x₀ = x := by
+        rw [smul_add, smul_neg, smul_smul, smul_smul, mul_inv_cancel₀ hR.ne', one_smul, one_smul]
+        abel
+      rw [havg, hx]
+    rwa [he] at hc
   -- combine
   have hcancel : ENNReal.ofReal |R⁻¹ ^ n|⁻¹ ^ (1 / q) * ENNReal.ofReal |R ^ n|⁻¹ ^ (1 / q) = 1 := by
     rw [← ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.ofReal_mul (by positivity),

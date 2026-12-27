@@ -76,8 +76,11 @@ theorem HasAngularTailBound.lintegral_large_inputDifference_le
       ∫⁻ v, ∫⁻ σ, W v σ *
           (‖g (lineMap v (postVel v vs σ) k)‖ₑ * ‖f (postVel v vs σ)‖ₑ) ∂sphereMeasure d ≤
         A * (eLpNorm g 2 volume * eLpNorm f 2 volume) := by
-    simpa only [AffineMap.lineMap_apply_one, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by simp : (2 : ℝ≥0∞) ≠ ⊤), ENNReal.toReal_ofNat]
+    have hp0 : (2 : ℝ≥0∞) ≠ 0 := by norm_num
+    have hpt : (2 : ℝ≥0∞) ≠ ⊤ := by simp
+    simpa only [AffineMap.lineMap_apply_one,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hg.aestronglyMeasurable,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hf.aestronglyMeasurable, ENNReal.toReal_ofNat]
       using lintegral_lintegral_comp_lineMap_postVel_mul_le vs W hW hA
         hg' hf' hk (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩)
   let U (k : ℝ) (v : Vel d) (σ : S) :=
@@ -171,8 +174,11 @@ theorem HasAngularTailBound.lintegral_small_inputDifference_le
     ‖G (lineMap v (postVel v vs σ) t)‖ₑ * ‖f (postVel v vs σ)‖ₑ
   have hpoint : ∫⁻ v, ∫⁻ σ, W v σ * J v σ ∂ν ≤
       A * (eLpNorm G 2 volume * eLpNorm f 2 volume) := by
-    simpa only [J, AffineMap.lineMap_apply_one, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by simp : (2 : ℝ≥0∞) ≠ ⊤), ENNReal.toReal_ofNat]
+    have hp0 : (2 : ℝ≥0∞) ≠ 0 := by norm_num
+    have hpt : (2 : ℝ≥0∞) ≠ ⊤ := by simp
+    simpa only [J, AffineMap.lineMap_apply_one,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hG.aestronglyMeasurable,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt hf.aestronglyMeasurable, ENNReal.toReal_ofNat]
       using lintegral_lintegral_comp_lineMap_postVel_mul_le vs W hW hA
         hG.enorm hf.enorm ht (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩)
   let P (v : Vel d) (σ : S) :=

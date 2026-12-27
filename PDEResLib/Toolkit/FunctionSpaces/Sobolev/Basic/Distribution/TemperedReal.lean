@@ -249,7 +249,9 @@ theorem _root_.TemperedDistribution.isReal_iff_of_fourier_apply_eq_integral {g :
     intro K hK
     have h := ((Measure.measurePreserving_neg (volume : Measure E)).integrableOn_comp_preimage
       (Homeomorph.neg E).measurableEmbedding).2 (hg _ hK.neg)
-    simpa [Function.comp_def] using h
+    open scoped Pointwise in
+    have hs : (fun x : E => -x) ⁻¹' (-K) = K := by ext x; simp
+    rwa [hs] at h
   have hG : LocallyIntegrable G volume :=
     fun x => (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrableAtFilter_comp (hgn x)
   have e1 : ∀ φ : 𝓢(E, ℂ), u (SchwartzMap.conjCLM φ) =
@@ -257,9 +259,8 @@ theorem _root_.TemperedDistribution.isReal_iff_of_fourier_apply_eq_integral {g :
     rw [happ, SchwartzMap.fourierInv_conjCLM]
   have e2 : ∀ φ : 𝓢(E, ℂ), conj (u φ) = ∫ ξ, SchwartzMap.conjCLM (𝓕 φ) ξ • G ξ := fun φ => by
     rw [happ, ← integral_conj, ← integral_neg_eq_self]
-    congr 1
-    ext ξ
-    simp [G, SchwartzMap.fourierInv_apply_eq]
+    apply integral_congr_ae
+    exact ae_of_all _ fun ξ => by simp [G, SchwartzMap.fourierInv_apply_eq]
   have hT : Function.Surjective fun φ : 𝓢(E, ℂ) => SchwartzMap.conjCLM (𝓕 φ) := fun ψ =>
     ⟨𝓕⁻ (SchwartzMap.conjCLM ψ), by simp⟩
   have key := forall_integral_eq_iff hg hG hT

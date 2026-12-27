@@ -108,7 +108,7 @@ theorem norm_iteratedFDeriv_apply_le {W : R3 → St5} {n : ℕ} {v : Fin n → R
   calc ‖iteratedFDeriv ℝ n W x‖ * ∏ k, ‖v k‖
       ≤ ‖iteratedFDeriv ℝ n W x‖ * 1 := by
         gcongr
-        exact Finset.prod_le_one (fun k _ => norm_nonneg _) fun k _ => hv k
+        exact Finset.prod_le_one₀ (fun k _ => norm_nonneg _) fun k _ => hv k
     _ = _ := mul_one _
 
 /-- The norm of `(EuclideanSpace.single a (1 : ℝ) : R3)` is bounded above by `1`. -/

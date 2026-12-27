@@ -261,7 +261,7 @@ theorem setLIntegral_graphRegion_eq (hv : ℓ v = 1) {g : LinearMap.ker (ℓ : E
       (g y), lintegral_indicator hI]
   · rw [indicator_of_notMem hyA]
     have h0 : ∀ t : ℝ, S.indicator G ((y : E) + t • v) = 0 := fun t =>
-      indicator_of_notMem (fun h => hyA (hy t ▸ h.1)) _
+      indicator_of_notMem (fun (h : (y : E) + t • v ∈ S) => hyA (hy t ▸ h.1)) _
     simp [h0]
 
 end GraphRegion

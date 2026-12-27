@@ -163,7 +163,7 @@ private theorem inh_close {f : ℝ → X} (hf : Continuous f) {a₀ r₀ : ℝ} 
       ‖T a (f r) - T a₀ (f r₀)‖ ≤ ε := by
   have hc : ContinuousWithinAt (fun p : ℝ × ℝ => T p.1 (f p.2)) (Ici 0 ×ˢ univ) (a₀, r₀) :=
     (T.continuousOn_uncurry.comp (continuousOn_fst.prodMk (hf.comp continuous_snd).continuousOn)
-      fun p hp => ⟨hp.1, mem_univ _⟩) _ ⟨ha₀, mem_univ _⟩
+      fun p (hp : p ∈ Ici (0 : ℝ) ×ˢ (univ : Set ℝ)) => ⟨hp.1, mem_univ _⟩) _ ⟨ha₀, mem_univ _⟩
   obtain ⟨δ, hδ, H⟩ := Metric.continuousWithinAt_iff.1 hc ε hε
   refine ⟨δ, hδ, fun a r ha h1 h2 => ?_⟩
   have := H (x := (a, r)) ⟨ha, mem_univ _⟩ (by
@@ -202,7 +202,7 @@ private theorem inh_hasDerivAt_comp {t s : ℝ} (hs : s < t) {u : ℝ → X} {u'
 
 theorem continuousOn_mild {f : ℝ → X} {τ : ℝ} (hf : ContinuousOn f (Icc 0 τ)) (x : X) :
     ContinuousOn (T.mild x f) (Icc 0 τ) :=
-  ((T.continuousOn_apply x).mono fun _ ht => ht.1).add (T.inh_continuousOn_forcing hf)
+  ((T.continuousOn_apply x).mono (Icc_subset_Ici_self : Icc 0 τ ⊆ Ici (0 : ℝ))).add (T.inh_continuousOn_forcing hf)
 
 /-- **Classical regularity.** For `x ∈ D(A)` and `f ∈ C¹`, the mild solution takes values in
 `D(A)` and satisfies `u' = A u + f` on `[0, ∞)`. -/
@@ -219,7 +219,7 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
   have hvc : ∀ τ, ContinuousOn v (Icc 0 τ) := fun τ =>
     T.inh_continuousOn_forcing hfc.continuousOn
   have hgc : ∀ τ, ContinuousOn g (Icc 0 τ) := fun τ =>
-    ((T.continuousOn_apply (f 0)).mono fun _ hs => hs.1).add
+    ((T.continuousOn_apply (f 0)).mono (Icc_subset_Ici_self : Icc 0 τ ⊆ Ici (0 : ℝ))).add
       (T.inh_continuousOn_forcing hf'c.continuousOn)
   have hgIci : ContinuousOn g (Ici 0) := fun s hs => by
     refine ((hgc (s + 1)) s ⟨hs, by linarith⟩).mono_of_mem_nhdsWithin ?_
@@ -240,7 +240,7 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
         · rw [sub_zero, abs_lt]; constructor <;> linarith [hσ.1, hσ.2]
       · exact (T.inh_continuousOn_apply continuousOn_id
           (hfc.comp (continuous_const.sub continuous_id)).continuousOn
-          fun r hr => show (0 : ℝ) ≤ r from ht₀.trans hr.1).intervalIntegrable_of_Icc
+          fun r (hr : r ∈ Icc t₀ (t₀ + h)) => show (0 : ℝ) ≤ r from ht₀.trans hr.1).intervalIntegrable_of_Icc
           (by linarith)
     have hB : Tendsto (fun h => ∫ σ in (0 : ℝ)..t₀, T σ (h⁻¹ • (f (t₀ + h - σ) - f (t₀ - σ))))
         (𝓝[>] 0) (𝓝 (∫ σ in (0 : ℝ)..t₀, T σ (deriv f (t₀ - σ)))) := by
@@ -272,7 +272,9 @@ theorem mild_classical (x : T.generator.domain) {f : ℝ → X} (hf : ContDiff �
           _ ≤ K * C := mul_le_mul (hTK σ hσ') hq (norm_nonneg _) hK.le
       · refine Eventually.of_forall fun σ _ => ?_
         have hd := (hasDerivAt_iff_tendsto_slope_zero.1 (hfd (t₀ - σ))).mono_left
-          (nhdsWithin_mono _ fun h (hh : (0 : ℝ) < h) => mem_compl_singleton_iff.2 hh.ne')
+          (nhdsWithin_mono _ (show Ioi (0 : ℝ) ⊆ {0}ᶜ from by
+            intro h hh
+            exact mem_compl_singleton_iff.2 (ne_of_gt hh)))
         refine (((T σ).continuous.tendsto _).comp hd).congr fun h => ?_
         simp only [Function.comp_apply]
         rw [show t₀ - σ + h = t₀ + h - σ by ring]

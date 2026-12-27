@@ -90,7 +90,6 @@ private theorem exists_norm_fourier_low_kineticPower_le_on_dilate
       (Real.rpow_le_rpow_of_nonpos (mul_pos hr hN₀) (hs.trans hJ) (neg_nonpos.mpr hβ.le)) hA
     _ = _ := by rw [Real.mul_rpow hr.le hN₀.le, ← mul_assoc]
 
-set_option maxHeartbeats 600000 in
 /-- Pointwise inverse transform estimate for a low physical kinetic block
 localized to a frequency annulus. -/
 theorem exists_norm_fourierInv_dilate_mul_fourier_low_kineticPower_le
@@ -145,7 +144,7 @@ theorem exists_eLpNorm_fourierInv_dilate_mul_fourier_low_kineticPower_le
   have hΦ : Integrable Φ := integrable_low_kineticPower χ hγ
   obtain ⟨B, hB, H⟩ := exists_norm_fourier_low_kineticPower_le_on_dilate χ m hr hm hγ
   refine ⟨ENNReal.ofReal B * eLpNorm m 2 volume,
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (m.memLp 2 volume).2.ne, fun N hN => ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (m.memLp 2 volume).eLpNorm_ne_top, fun N hN => ?_⟩
   have hN₀ : 0 < N := zero_lt_one.trans_le hN
   dsimp only
   have h := PDEResLib.eLpNorm_fourierInv_dilate_mul_le m hN₀
@@ -212,8 +211,7 @@ theorem exists_eLpNorm_norm_rpow_mul_fourierInv_annular_low_kineticPower_le
       (ENNReal.ofReal_le_ofReal (PDEResLib.rpow_neg_le_scaledPowerCommutatorRate hN)) _)
   change eLpNorm P 2 volume ≤ _
   rw [show P = E + W (γ + p) by funext v; exact (sub_add_cancel _ _).symm, add_mul]
-  exact (eLpNorm_add_le hE.aestronglyMeasurable (hW (γ + p) hq).aestronglyMeasurable
-    (by norm_num)).trans (add_le_add hEbound hshift')
+  exact (eLpNorm_add_le (by norm_num)).trans (add_le_add hEbound hshift')
 
 /-- The annular velocity cutoff as a complex Schwartz test function. -/
 private def annularCutoffSchwartz {d : ℕ} {ρ : ℝ → ℝ}
@@ -250,7 +248,7 @@ theorem exists_rpow_mul_norm_fourierInv_cutoff_schwartz_le
     (AnnularCutoff.hasCompactSupport_cutoff (V := Vel d) hρ (by norm_num)).comp_left
       Complex.ofReal_zero
   have hms : ∀ ξ ∈ tsupport (m : Vel d → ℂ), (1 / 32 : ℝ) ≤ ‖ξ‖ :=
-    closure_minimal (annularCutoffSchwartz_norm_le hρ)
+    closure_minimal (fun ξ hξ => annularCutoffSchwartz_norm_le hρ ξ hξ)
       (isClosed_le continuous_const continuous_norm)
   obtain ⟨C, hC, hb⟩ :=
     FourierDecayTopOrder.exists_rpow_mul_norm_fourierInv_dilate_mul_dilate_le_of_support_lower_bound
@@ -399,7 +397,11 @@ theorem exists_norm_rpow_mul_norm_fourierInv_cutoff_low_kineticPower_le
     refine (ENNReal.ofReal_le_ofReal hbnd).trans ?_
     rw [ENNReal.ofReal_add (by positivity) (norm_nonneg _),
       ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm, hM]
-    refine (add_le_add (add_le_add (hUy.trans hU) (hVy.trans hV))
+    have hUb : ‖U y‖ₑ ≤ eLpNorm U ∞ volume := hUy.trans
+      (PDEResLib.eLpNormWithoutMeasurability_top.symm.le.trans PDEResLib.eLpNormWithoutMeasurability_le)
+    have hVb : ‖V y‖ₑ ≤ eLpNorm V ∞ volume := hVy.trans
+      (PDEResLib.eLpNormWithoutMeasurability_top.symm.le.trans PDEResLib.eLpNormWithoutMeasurability_le)
+    refine (add_le_add (add_le_add (hUb.trans hU) (hVb.trans hV))
       (ENNReal.ofReal_le_ofReal (hs y))).trans_eq ?_
     rw [ENNReal.ofReal_mul hD]
     dsimp only [C]

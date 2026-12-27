@@ -133,7 +133,10 @@ theorem HasAngularTailBound.exists_enorm_signedWeakCollision_le_of_bounded_kinet
   have hT (v : Vel 3) : ((Tᵣ v : ℝ) : ℂ) = T v :=
     Complex.ext rfl (by simpa only [Complex.ofReal_im] using (hTr v).symm)
   have hnT : eLpNorm Tᵣ 2 volume = eLpNorm T 2 volume :=
-    eLpNorm_congr_norm_ae (ae_of_all _ fun v => by rw [← hT v, Complex.norm_real])
+    eLpNorm_congr_norm_ae Tᵣ.continuous.aestronglyMeasurable
+      T.continuous.aestronglyMeasurable (ae_of_all _ fun v => by
+        change ‖Tᵣ v‖ = ‖T v‖
+        rw [← hT v, Complex.norm_real])
   have hHess : eLpNorm (fderiv ℝ (fderiv ℝ Tᵣ)) 2 volume ≤
       E * ENNReal.ofReal (L ^ 2) * eLpNorm T 2 volume := by
     have hb := FourierL2.eLpNorm_fderiv_fderiv_re_le_of_fourier_support_ball T

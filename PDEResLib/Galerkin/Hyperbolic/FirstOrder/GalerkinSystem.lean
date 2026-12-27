@@ -88,7 +88,7 @@ theorem exists_galerkin_hyperbolic (hb : HyperbolicForm G b M γ) {T : ℝ} (hT 
           (Finset.single_le_sum (f := fun i : Fin m => ‖B.w i‖) (fun i _ => norm_nonneg _) (Finset.mem_univ k))
           (abs_nonneg _)
   have hFm : ∀ k : Fin m, AEStronglyMeasurable (fun t => ⟪f t, G.ι (B.w k)⟫)
-      (volume.restrict (Icc 0 T)) := fun k => hfI.1.inner aestronglyMeasurable_const
+      (volume.restrict (Icc 0 T)) := fun k => hfI.aestronglyMeasurable.inner aestronglyMeasurable_const
   have hFint : IntegrableOn (fun t => ‖(fun k : Fin m => ⟪f t, G.ι (B.w k)⟫)‖) (Icc 0 T) := by
     have hint : Integrable (fun t => ‖f t‖) (volume.restrict (Icc 0 T)) :=
       (hfI.integrable (by norm_num)).norm
@@ -209,7 +209,7 @@ omit [CompleteSpace H] in
 the finite measure space. -/
 theorem integrable_inner_of_memLp {μ : Measure ℝ} [IsFiniteMeasure μ] {z : ℝ → H}
     (hz : MemLp z 2 μ) (x : H) : Integrable (fun t => ⟪z t, x⟫) μ :=
-  ((hz.integrable (by norm_num)).norm.mul_const ‖x‖).mono' (hz.1.inner aestronglyMeasurable_const)
+  ((hz.integrable (by norm_num)).norm.mul_const ‖x‖).mono' (hz.aestronglyMeasurable.inner aestronglyMeasurable_const)
     (ae_of_all _ fun t => norm_inner_le_norm _ _)
 
 /-- The hyperbolic form satisfies the pointwise bilinear bound with the nonnegative constant
@@ -224,7 +224,7 @@ integrable time function. -/
 theorem HyperbolicForm.integrable_apply (hb : HyperbolicForm G b M γ) {μ : Measure ℝ} [IsFiniteMeasure μ]
     {z : ℝ → H} (hz : MemLp z 2 μ) (v : V) : Integrable (fun t => b t (z t) v) μ :=
   (((hz.integrable (by norm_num)).norm.const_mul |M|).mul_const ‖v‖).mono'
-    (hb.aestronglyMeasurable_apply B hz.1 v)
+    (hb.aestronglyMeasurable_apply B hz.aestronglyMeasurable v)
     (ae_of_all _ fun t => by rw [Real.norm_eq_abs]; exact hb.abs_apply_le t _ v)
 
 /-- Fixing the second argument bounds the operator norm of the resulting functional by `|M| *
@@ -317,7 +317,7 @@ theorem exists_clm_inner {T : ℝ} {ψ : ℝ → ℝ} (hψ : Continuous ψ) {z :
     (fun v => by
       simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
         smul_eq_mul]
-      exact hψ.aestronglyMeasurable.mul (hz.1.inner aestronglyMeasurable_const))
+      exact hψ.aestronglyMeasurable.mul (hz.aestronglyMeasurable.inner aestronglyMeasurable_const))
     (fun v => by
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
       simp only [FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply,
@@ -341,7 +341,7 @@ theorem exists_clm_form (hb : HyperbolicForm G b M γ) {T : ℝ} {ψ : ℝ → �
     (((hz.integrable (by norm_num)).norm.const_mul |M|).const_mul C)
     (fun v => by
       simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
-      exact hψ.aestronglyMeasurable.mul (hb.aestronglyMeasurable_apply B hz.1 v))
+      exact hψ.aestronglyMeasurable.mul (hb.aestronglyMeasurable_apply B hz.aestronglyMeasurable v))
     (fun v => by
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
       simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, abs_mul]

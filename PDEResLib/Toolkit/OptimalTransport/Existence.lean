@@ -243,9 +243,9 @@ theorem isClosed_couplingSet (μ : Measure X) (ν : Measure Y) [IsProbabilityMea
   set ν' : ProbabilityMeasure Y := ⟨ν, inferInstance⟩
   have hset : couplingSet μ ν =
       (fun π : ProbabilityMeasure (X × Y) =>
-          π.map continuous_fst.measurable.aemeasurable) ⁻¹' {μ'} ∩
+          π.map Prod.fst) ⁻¹' {μ'} ∩
         (fun π : ProbabilityMeasure (X × Y) =>
-          π.map continuous_snd.measurable.aemeasurable) ⁻¹' {ν'} := by
+          π.map Prod.snd) ⁻¹' {ν'} := by
     ext π
     simp only [couplingSet, mem_setOf_eq, mem_inter_iff, mem_preimage, mem_singleton_iff]
     constructor

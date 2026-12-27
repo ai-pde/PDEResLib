@@ -711,7 +711,8 @@ theorem isClosed_range_toProdLp : IsClosed (Set.range (toProdLp μ Ω p s F)) :=
   have hmem : MemWsp μ Ω p s G.fst := by
     refine memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top.2 ⟨G.fst.memWkp, ?_⟩
     rw [G.fst.homogeneousWspENorm_eq_fracDiffENorm_derivLp hs, fracDiffENorm,
-      eLpNorm_congr_ae hae]
+      eLpNormWithoutMeasurability_congr_ae hae,
+      eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable G.snd)]
     exact Lp.eLpNorm_lt_top _
   have hQ : (ofWkpSpace G.fst hmem).fracDiffQuotLp = G.snd :=
     Lp.ext ((coeFn_fracDiffQuotLp hs _).trans hae)

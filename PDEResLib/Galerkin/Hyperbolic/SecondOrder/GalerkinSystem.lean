@@ -125,7 +125,7 @@ theorem exists_galerkin_secondOrder (ha : SecondOrderForm G a₀ a₁ M K θ γ)
   have hF'm : ∀ i, AEStronglyMeasurable (fun t => F' t i) (volume.restrict (Icc 0 T)) :=
     Fin.addCases (fun k => by simp [F', aestronglyMeasurable_const])
       fun k => by
-        simpa [F'] using hfI.1.inner (aestronglyMeasurable_const (b := G.ι (B.w k)))
+        simpa [F'] using hfI.aestronglyMeasurable.inner (aestronglyMeasurable_const (b := G.ι (B.w k)))
   have hF'int : IntegrableOn (fun t => ‖F' t‖) (Icc 0 T) := by
     refine (hfI.integrable (by norm_num)).norm.mono'
       (aemeasurable_pi_iff.2 fun i => (hF'm i).aemeasurable).aestronglyMeasurable.norm

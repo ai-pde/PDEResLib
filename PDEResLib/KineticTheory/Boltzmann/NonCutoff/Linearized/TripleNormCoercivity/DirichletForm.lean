@@ -140,8 +140,8 @@ theorem memLp_particleTestDifference (K : CollisionKernel d)
     MemLp (fun x : Z => particleTestDifference g (collisionPair x)) 2 K.collisionMeasure := by
   have hm := (measurable_particleTestDifference hg).comp
     (continuous_collisionPair (d := d)).measurable
-  refine ⟨hm.aestronglyMeasurable, ?_⟩
-  apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by simp) (by simp)).2
+  apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
+    (by simp) (by simp) hm.aestronglyMeasurable).2
   simp only [ENNReal.toReal_ofNat]
   rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num]
   simp only [ENNReal.rpow_natCast]
@@ -152,7 +152,9 @@ theorem memLp_particleTestDifference (K : CollisionKernel d)
   intro h
   apply hF
   have hhalf : (1 / 2 : ℝ≥0∞) ≠ 0 := ENNReal.div_ne_zero.mpr ⟨one_ne_zero, by norm_num⟩
-  simp only [particleDirichletForm, h, ENNReal.mul_top hhalf]
+  have h' : (∫⁻ x : Z, ENNReal.ofReal ((particleTestDifference g (collisionPair x)) ^ 2)
+        ∂K.collisionMeasure) = ∞ := h
+  simp only [particleDirichletForm, h', ENNReal.mul_top hhalf]
 
 /-- On the finite energy domain the linearized Dirichlet form equals the
 quadratic pairing of the two weak Maxwellian perturbation terms. -/
@@ -202,7 +204,7 @@ theorem linearizedDirichletForm_toReal_eq_neg_symmetricPerturbationPairings
   unfold linearizedDirichletForm symmetricPerturbationPairing
   simp_rw [hsum, hp, hp', htest]
   have hm : AEStronglyMeasurable (fun x : Z => (A x + B x) ^ 2) K.collisionMeasure :=
-    ((hA.add hB).1.pow 2)
+    ((hA.add hB).aestronglyMeasurable.pow 2)
   rw [ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat,
     ← integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun _ => sq_nonneg _) hm]
   simp_rw [hsq]

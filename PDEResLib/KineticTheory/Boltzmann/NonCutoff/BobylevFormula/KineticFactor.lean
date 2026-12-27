@@ -358,7 +358,7 @@ theorem tendsto_integral_conj_angularTruncation_fourier_kin (hK : HasFiniteMomen
       (𝓝[>] 0) (𝓝 (weakCollision K g h (fun v => conj (f v)))) := by
   have hfc : Continuous f := by
     have := hfd.continuous.star
-    simpa using this
+    simpa only [Pi.star_def, starRingEnd_apply, star_star] using this
   refine (tendsto_weakCollision_angularTruncation hK hk hg.aemeasurable hh.aemeasurable
     hfd hf₀ hf₁ hf₂ hgh).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε

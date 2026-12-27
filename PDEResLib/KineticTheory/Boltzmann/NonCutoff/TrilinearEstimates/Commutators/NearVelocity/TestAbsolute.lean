@@ -81,7 +81,7 @@ theorem exists_collisionDifferenceEnergyWith_abs_le_sobolev
       collisionDifferenceEnergyWith J (fun v => |f v|) h ≤
         M * (eLpNorm f 1 volume + eLpNorm f 2 volume) *
           ‖(BesselPotentialSpace.ofSchwartz (h.postcompCLM Complex.ofRealCLM) :
-            BesselPotentialSpace V ℂ s 2)‖ₑ ^ 2 := by
+            PDEResLib.BesselPotentialSpace V ℂ s 2)‖ₑ ^ 2 := by
   obtain ⟨M, hM, hbound⟩ := exists_collisionDifferenceEnergyWith_le_sobolev_of_nonneg
     ht hfwd hs₀ hs hγ hγ' hβ₀ hβ hkin hk
   refine ⟨M, hM, fun f h => ?_⟩
@@ -98,7 +98,7 @@ theorem exists_collisionDifferenceEnergyWith_abs_le_sobolev
     (ENNReal.continuous_ofReal.continuousAt.tendsto.comp
       ((htend x.1.2).mul_const _)).liminf_eq
   have hl (n : ℕ) (p : ℝ≥0∞) : eLpNorm (g n) p volume ≤ eLpNorm f p volume := by
-    refine eLpNorm_mono_ae (ae_of_all _ fun v => ?_)
+    refine eLpNorm_mono_ae (g n).continuous.aestronglyMeasurable (ae_of_all _ fun v => ?_)
     simpa only [Real.norm_eq_abs, abs_of_nonneg (hg n v).1] using (hg n v).2
   unfold collisionDifferenceEnergyWith
   simp_rw [← he]

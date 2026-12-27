@@ -258,7 +258,6 @@ theorem iteratedFDeriv_slice_jointBorel (hψ : ContDiff ℝ ∞ ψ) (hψ0 : ∀ 
       rw [e]
       have h := (summable_nat_add_iff j₀).2 (summable_inv_factorial_sub (A 0) 0)
       convert h using 2 with j
-      congr 3
     · simp only [u]
       split_ifs with hj
       · have hY' : Y ∈ ball (0 : E) (‖X₀‖ + 1) := by
