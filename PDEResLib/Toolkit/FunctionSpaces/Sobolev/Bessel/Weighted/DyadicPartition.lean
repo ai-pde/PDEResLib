@@ -195,7 +195,7 @@ theorem tsum_weight_mul_eLpNorm_block_smul_sq (ℓ : ℝ) {f : E → F}
       ∫⁻ v, weight ℓ j ^ 2 * ‖(χ.block j v : ℂ)‖ₑ ^ 2 * ‖f v‖ₑ ^ 2 := fun j => by
     have hm : AEStronglyMeasurable (fun v => χ.block j v • f v) volume :=
       (χ.contDiff_block j).continuous.aestronglyMeasurable.smul hf
-    rw [mul_pow, ← eLpNormWithoutMeasurability_eq hm, eLpNorm_two_sq, ← lintegral_const_mul' _ _ (by simp [weight])]
+    rw [mul_pow, eLpNorm_two_sq, ← lintegral_const_mul' _ _ (by simp [weight])]
     refine lintegral_congr fun v => ?_
     rw [enorm_smul, mul_pow, ← mul_assoc]
     congr 2
@@ -216,7 +216,7 @@ theorem exists_tsum_weight_mul_eLpNorm_block_smul_sq_le (ℓ : ℝ) :
     by finiteness, fun f hf => ?_⟩
   have hm : AEStronglyMeasurable (fun v => bracket v ^ ℓ • f v) volume :=
     (continuous_bracket_rpow ℓ).aestronglyMeasurable.smul hf
-  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, ← eLpNormWithoutMeasurability_eq hm, eLpNorm_two_sq,
+  rw [tsum_weight_mul_eLpNorm_block_smul_sq χ ℓ hf, eLpNorm_two_sq,
     ← lintegral_const_mul' _ _ (by finiteness)]
   refine lintegral_mono fun v => ?_
   refine (mul_le_mul_left (tsum_weight_sq_mul_enorm_block_sq_le χ ℓ v) _).trans_eq ?_

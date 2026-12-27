@@ -1,6 +1,6 @@
 import PDEResLib.EllipticRegularity.Geometry
 import Mathlib.MeasureTheory.Integral.Average
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Affine changes of variables
@@ -106,13 +106,13 @@ theorem lintegral_eq_comp_affine (f : E → ENNReal) (a : E) {r : ℝ} (hr : 0 <
 /-- `‖g ∘ T‖_{L^d(T⁻¹ S)} = r^{−1} ‖g‖_{L^d(S)}` for `T y = a + r y`, `r > 0`. -/
 theorem eLpNorm_comp_affine {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] (hd : 0 < d)
     (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) (g : E → ε) :
-    eLpNormWithoutMeasurability (fun y => g (a + r • y)) d
+    eLpNorm (fun y => g (a + r • y)) d
         (volume.restrict ((fun y => a + r • y) ⁻¹' S)) =
-      ENNReal.ofReal r⁻¹ * eLpNormWithoutMeasurability g d (volume.restrict S) := by
+      ENNReal.ofReal r⁻¹ * eLpNorm g d (volume.restrict S) := by
   have hd0 : (d : ℝ≥0∞) ≠ 0 := by exact_mod_cast hd.ne'
   have hdt : (d : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top d
-  rw [eLpNormWithoutMeasurability_eq_lintegral hd0 hdt,
-    eLpNormWithoutMeasurability_eq_lintegral hd0 hdt, ENNReal.toReal_natCast,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hd0 hdt (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hd0 hdt (by fun_prop), ENNReal.toReal_natCast,
     setLIntegral_comp_affine volume a hr S (fun y => ‖g y‖ₑ ^ (d : ℝ)),
     finrank_euclideanSpace_fin, ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   congr 1
@@ -131,7 +131,7 @@ theorem eLpNorm_comp_affine_of_aestronglyMeasurable {ε : Type*}
     refine hg.comp_quasiMeasurePreserving ⟨(measurableEmbedding_affine a hr.ne').measurable.aemeasurable, ?_⟩
     rw [map_restrict_preimage_affine volume a hr]
     exact (Measure.AbsolutelyContinuous.refl _).smul_left _
-  simpa only [eLpNormWithoutMeasurability_eq hm, eLpNormWithoutMeasurability_eq hg] using
+  simpa only [] using
     eLpNorm_comp_affine hd a hr S g
 
 /-- `|B_r(x)| = rᵈ |B_1|` for `r > 0`. -/

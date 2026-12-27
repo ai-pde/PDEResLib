@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
 
 /-!
@@ -554,10 +554,10 @@ measurable set `A` into the measurable set `B`, then
 theorem eLpNorm_comp_homothety_le {F : Type*} [NormedAddCommGroup F] (c : E) {a : ℝ}
     (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
     (hB : MeasurableSet B) (hAB : ∀ x ∈ A, c + a • (x - c) ∈ B) (g : E → F) :
-    eLpNormWithoutMeasurability (fun x => g (c + a • (x - c))) p (μ.restrict A) ≤
-      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNormWithoutMeasurability g p (μ.restrict B) := by
+    eLpNorm (fun x => g (c + a • (x - c))) p (μ.restrict A) ≤
+      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp, eLpNormWithoutMeasurability_eq_lintegral hp0 hp,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop),
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   rw [← lintegral_indicator hA, ← lintegral_indicator hB,
@@ -572,10 +572,10 @@ into the measurable set `B`, then `‖g ∘ T‖_{Lᵖ(A)} ≤ |aⁿ|^{-1/p} ‖
 theorem eLpNorm_comp_add_smul_le {F : Type*} [NormedAddCommGroup F] (b : E) {a : ℝ}
     (ha : a ≠ 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {A B : Set E} (hA : MeasurableSet A)
     (hB : MeasurableSet B) (hAB : ∀ x ∈ A, b + a • x ∈ B) (g : E → F) :
-    eLpNormWithoutMeasurability (fun x => g (b + a • x)) p (μ.restrict A) ≤
-      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNormWithoutMeasurability g p (μ.restrict B) := by
+    eLpNorm (fun x => g (b + a • x)) p (μ.restrict A) ≤
+      ENNReal.ofReal |a ^ finrank ℝ E|⁻¹ ^ (1 / p.toReal) * eLpNorm g p (μ.restrict B) := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp, eLpNormWithoutMeasurability_eq_lintegral hp0 hp,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop),
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   refine ENNReal.rpow_le_rpow ?_ (by positivity)
   rw [← lintegral_indicator hA, ← lintegral_indicator hB,

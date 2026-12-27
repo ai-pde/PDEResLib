@@ -109,9 +109,9 @@ theorem eLpNorm_window_convolution_annulus_kineticPower_le_top {d : ℕ}
     let N := (2 : ℝ) ^ j
     let K : 𝓢(Vel d, ℂ) := 𝓕⁻ (∑ i ∈ Besov.Cutoff.window (j + 2), χ.blockSchwartz i)
     let K₀ : 𝓢(Vel d, ℂ) := 𝓕⁻ (χ.lowSchwartz 3 - χ.lowSchwartz 0)
-    PDEResLib.eLpNormWithoutMeasurability ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-      ENNReal.ofReal (N ^ (-a)) * PDEResLib.eLpNormWithoutMeasurability (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
         ENNReal.ofReal (M * max (N ^ (-γ)) (R ^ γ)) := by
   dsimp only
   rw [χ.fourierInv_sum_window_blockSchwartz j]

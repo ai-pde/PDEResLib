@@ -124,9 +124,7 @@ theorem MemWkpZero.eLpNorm_weakFDeriv_apply_mul_le {s t : ℝ≥0∞}
   rw [ENNReal.coe_one, one_mul] at h1 h2
   refine h2.trans ?_
   gcongr
-  · rw [← eLpNormWithoutMeasurability_eq
-      (hu.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable, ← eLpNorm_weakFDeriv,
-      eLpNormWithoutMeasurability_eq hDu]
+  · rw [← eLpNorm_weakFDeriv]
     exact h1
   · exact hw.eLpNorm_le_eLpNorm_weakIteratedFDeriv_sobolevConjugate hp hpn
 

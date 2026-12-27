@@ -468,10 +468,10 @@ theorem exists_hasWeakLineDeriv_of_frequently_eLpNorm_sub_le {Ω : Opens E} {p :
     filter_upwards [hGn n, ae_le_eLpNormEssSup (μ := μ.restrict (Ωn n)) (f := g n)] with x h₁ h₂
     rw [h₁]
     exact h₂.trans ((eLpNorm_exponent_top (hg n).2.1.aestronglyMeasurable).symm.le.trans (hgC n))
-  · rw [← eLpNormWithoutMeasurability_eq hGm]
+  · skip
     exact eLpNorm_restrict_iUnion_le hp0 hp (fun n => (Ωn n).isOpen.measurableSet)
       (fun m n hmn => hmono hmn) fun n =>
-        eLpNormWithoutMeasurability_le.trans ((eLpNorm_congr_ae (hGn n)).trans_le (hgC n))
+        ((eLpNorm_congr_ae (hGn n)).trans_le (hgC n))
 
 /-- **Bounded difference quotients along a basis give `W^{1,p}`** (Evans §5.8.2, Theorem 3 (ii)):
 let `b` be a basis of `E`, `1 < p < ∞` and `f ∈ Lᵖ(Ω)` real-valued. If for every `i`, for

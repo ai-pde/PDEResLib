@@ -94,7 +94,6 @@ theorem exists_eLpNorm_sub_setAverage_le_ball (hp : p ≠ ∞) :
           gcongr
           have hcomp := eLpNorm_comp_add_smul_le (μ := μ) x₀ hR.ne' hp0 hp hΩ₁m hΩRm
             (fun y hy => hmaps hy) (weakIteratedFDeriv μ ΩR 1 f)
-          rw [eLpNormWithoutMeasurability_eq hDcomp, eLpNormWithoutMeasurability_eq hDm] at hcomp
           exact hcomp
   -- the averages agree
   set m : F := ⨍ y in ball x₀ R, f y ∂μ
@@ -144,7 +143,6 @@ theorem exists_eLpNorm_sub_setAverage_le_ball (hp : p ≠ ∞) :
       (show MapsTo (fun x => -(R⁻¹ • x₀) + R⁻¹ • x) (ΩR : Set E) Ω₁ from fun x hx => hmaps x hx)
     have hc := eLpNorm_comp_add_smul_le (μ := μ) (-(R⁻¹ • x₀)) (inv_ne_zero hR.ne') hp0 hp hΩRm
       hΩ₁m hmaps l
-    rw [eLpNormWithoutMeasurability_eq hlcomp, eLpNormWithoutMeasurability_eq hl] at hc
     have he : (fun x => l (-(R⁻¹ • x₀) + R⁻¹ • x)) = fun x => f x - m := by
       funext x
       dsimp only [l, h]

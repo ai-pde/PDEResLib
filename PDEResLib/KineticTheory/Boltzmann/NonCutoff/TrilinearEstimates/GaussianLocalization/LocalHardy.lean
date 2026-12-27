@@ -318,7 +318,7 @@ private theorem lintegral_norm_rpow_mul_schwartz_ne_top {q : ℝ}
     exact mul_le_of_le_one_left'
       (ENNReal.rpow_le_one_of_one_le_of_neg h₁ (neg_neg_of_pos hq₀))
   have hf₂ : (∫⁻ x, ‖f x‖ₑ ^ 2) ≠ ⊤ := by
-    rw [← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq f.continuous.aestronglyMeasurable]
+    rw [← eLpNorm_two_sq]
     exact ENNReal.pow_ne_top (f.memLp 2 volume).eLpNorm_ne_top
   change (∫⁻ x, F x) ≠ ⊤
   rw [← lintegral_add_compl _ hB]
@@ -429,9 +429,7 @@ theorem exists_lintegral_relative_rpow_fderiv_le_bessel {σ : ℝ}
     rcases eq_or_lt_of_le hσ₀ with h | h
     · subst σ
       refine ⟨1, by norm_num, fun f u => ?_⟩
-      rw [BesselPotentialSpace.enorm_ofSchwartz_zero,
-        ← eLpNormWithoutMeasurability_eq
-          (f.postcompCLM Complex.ofRealCLM).continuous.aestronglyMeasurable, eLpNorm_two_sq]
+      rw [BesselPotentialSpace.enorm_ofSchwartz_zero, eLpNorm_two_sq]
       simp only [mul_zero, neg_zero, ENNReal.rpow_zero, one_mul,
         SchwartzMap.postcompCLM_apply, Complex.ofRealCLM_apply, ← ofReal_norm, Complex.norm_real]
       rfl

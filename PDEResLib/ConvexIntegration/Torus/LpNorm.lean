@@ -41,41 +41,41 @@ variable {E : Type*} [NormedAddCommGroup E] {f : (ι → ℝ) → E} {p : ℝ≥
 
 /-- Translation invariance of the `L^p(𝕋^ι)` seminorm, `p < ∞`. -/
 theorem eLpNorm_add_left (hf : IsPeriodic f) (x₀ : ι → ℝ) (hp : p ≠ ∞) :
-    eLpNormWithoutMeasurability (fun x => f (x₀ + x)) p (vol ι) = eLpNormWithoutMeasurability f p (vol ι) := by
+    eLpNorm (fun x => f (x₀ + x)) p (vol ι) = eLpNorm f p (vol ι) := by
   rcases eq_or_ne p 0 with rfl | hp0
-  · simp [eLpNormWithoutMeasurability]
-  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp,
-    eLpNormWithoutMeasurability_eq_lintegral hp0 hp]
+  · simp [eLpNorm]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop)]
   congr 1
   exact setLIntegral_cube_add_left (hf.comp' fun v => ‖v‖ₑ ^ p.toReal) x₀
 
 /-- If `f` is periodic and `p ≠ ∞`, then the $L^{p}$ seminorm of `fun x => f (x + x₀)` for `vol ι`
 equals the $L^{p}$ seminorm of `f` for `vol ι`. -/
 theorem eLpNorm_add_right (hf : IsPeriodic f) (x₀ : ι → ℝ) (hp : p ≠ ∞) :
-    eLpNormWithoutMeasurability (fun x => f (x + x₀)) p (vol ι) = eLpNormWithoutMeasurability f p (vol ι) := by
+    eLpNorm (fun x => f (x + x₀)) p (vol ι) = eLpNorm f p (vol ι) := by
   simp_rw [add_comm _ x₀]; exact eLpNorm_add_left hf x₀ hp
 
 /-- Dilation invariance of the `L^p(𝕋^ι)` seminorm: `‖f(n ·)‖_{L^p} = ‖f‖_{L^p}` for `n ∈ ℕ`,
 `n ≠ 0`, `p < ∞`. -/
 theorem eLpNorm_nsmul (hf : IsPeriodic f) {n : ℕ} (hn : n ≠ 0) (hp : p ≠ ∞) :
-    eLpNormWithoutMeasurability (fun x => f ((n : ℝ) • x)) p (vol ι) = eLpNormWithoutMeasurability f p (vol ι) := by
+    eLpNorm (fun x => f ((n : ℝ) • x)) p (vol ι) = eLpNorm f p (vol ι) := by
   rcases eq_or_ne p 0 with rfl | hp0
-  · simp [eLpNormWithoutMeasurability]
-  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp,
-    eLpNormWithoutMeasurability_eq_lintegral hp0 hp]
+  · simp [eLpNorm]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop)]
   congr 1
   exact setLIntegral_cube_nsmul (hf.comp' fun v => ‖v‖ₑ ^ p.toReal) hn
 
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ C` whenever `‖f x‖ ≤ C` everywhere (the torus has measure one). -/
 theorem eLpNorm_le_of_forall_le {C : ℝ} (hfC : ∀ x, ‖f x‖ ≤ C) :
-    eLpNormWithoutMeasurability f p (vol ι) ≤ ENNReal.ofReal C := by
+    eLpNorm f p (vol ι) ≤ ENNReal.ofReal C := by
   have := eLpNorm_le_of_norm_le_of_support_subset (ν := vol ι) (K := univ)
     (subset_univ _) (Filter.Eventually.of_forall hfC) p
   rwa [vol_univ, ENNReal.one_rpow, one_mul] at this
 
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ C` whenever `‖f x‖ ≤ C` on the cube, for periodic `f`. -/
 theorem eLpNorm_le_of_forall_mem_cube_le (hf : IsPeriodic f) {C : ℝ}
-    (hfC : ∀ x ∈ cube ι, ‖f x‖ ≤ C) : eLpNormWithoutMeasurability f p (vol ι) ≤ ENNReal.ofReal C :=
+    (hfC : ∀ x ∈ cube ι, ‖f x‖ ≤ C) : eLpNorm f p (vol ι) ≤ ENNReal.ofReal C :=
   eLpNorm_le_of_forall_le (hf.forall_of_forall_mem_cube (P := fun v => ‖v‖ ≤ C) hfC)
 
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ ‖f‖_{L^q(𝕋^ι)}` for `p ≤ q`. -/

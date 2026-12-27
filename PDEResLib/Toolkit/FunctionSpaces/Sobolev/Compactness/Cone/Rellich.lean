@@ -176,9 +176,7 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
     rw [← eLpNorm_congr_ae hfg]; exact hfM.trans hMM'
   have hDgM : eLpNorm (weakFDeriv μ Ω g) p (μ.restrict Ω) ≤ ENNReal.ofReal M' := by
     rw [← eLpNorm_congr_ae (weakFDeriv_congr_ae hfg),
-      ← eLpNormWithoutMeasurability_eq (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
-      eLpNorm_weakFDeriv,
-      eLpNormWithoutMeasurability_eq (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable]
+      eLpNorm_weakFDeriv]
     exact hDfM.trans hMM'
   have hgq : eLpNorm g q (μ.restrict Ω) ≤ Cq * (ENNReal.ofReal M' + ENNReal.ofReal M') :=
     (hemb g hg).trans (by gcongr)
@@ -192,7 +190,7 @@ theorem totallyBounded_setOf_memWkp_of_hasConeCondition (hp : p ≠ ∞)
   · -- the uniform bound
     have hb := enorm_coneAverage_le hr hρ (hxU x hx) (integrableOn_comp_add_of_memLp hgs hp1
       hg.memLp (measure_coneBall_ne_top μ d r ρ) (hxU x hx)) hp1 hp
-    rw [hmB, eLpNormWithoutMeasurability_eq hg.memLp.aestronglyMeasurable] at hb
+    rw [hmB] at hb
     refine (ENNReal.ofReal_le_iff_le_toReal hKt).1 ?_
     rw [ofReal_norm]
     exact hb.trans (by gcongr)

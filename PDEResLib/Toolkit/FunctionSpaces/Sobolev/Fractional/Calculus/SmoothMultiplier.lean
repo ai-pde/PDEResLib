@@ -113,21 +113,20 @@ theorem fracDiffENorm_bilin_le_of_lipschitzOnWith (Φ : G₁ →L[ℝ] G₂ →L
       ((μ.restrict Ω).prod (μ.restrict Ω)) :=
     hg.comp_snd.norm.mul (hk.comp_measurable
       (measurable_fst.sub measurable_snd)).aestronglyMeasurable.norm
-  rw [fracDiffENorm, fracDiffENorm, eLpNormWithoutMeasurability_eq hgm]
+  rw [fracDiffENorm, fracDiffENorm]
   have hm : ∀ᵐ z ∂(μ.restrict Ω).prod (μ.restrict Ω),
       ‖fracDiffQuot p s (fun x => Φ (φ x) (g x)) z‖ₑ ≤
         ‖(‖Φ‖ • ((M : ℝ) • (fun z => ‖fracDiffQuot p s g z‖) +
           fun z : E × E => ‖g z.2‖ * ‖k (z.1 - z.2)‖)) z‖ₑ := hpt.mono fun z hz => by
     rw [← ofReal_norm, Real.enorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal (hz.trans (le_abs_self _))
-  refine (eLpNormWithoutMeasurability_mono_eNorm_ae hm).trans ?_
-  rw [eLpNormWithoutMeasurability_eq ((h₁.add h₂).const_smul ‖Φ‖),
-    eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg Φ), ofReal_norm]
+  refine (eLpNorm_mono_eNorm_ae (by fun_prop) hm).trans ?_
+  rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg Φ), ofReal_norm]
   gcongr
   refine (eLpNorm_add_le hp).trans (add_le_add ?_ ?_)
   · rw [eLpNorm_const_smul, eLpNorm_norm _ hgm, Real.enorm_eq_ofReal M.coe_nonneg,
       ENNReal.ofReal_coe_nnreal]
-  · rw [mul_comm, ← eLpNormWithoutMeasurability_eq h₂]
+  · rw [mul_comm]
     exact eLpNorm_prod_le_of_le_mul hp₀ hp' (ν₀ := μ) Measure.restrict_le_self hg hk
       (ae_of_all _ fun z => by rw [norm_mul, norm_norm, norm_norm])
 

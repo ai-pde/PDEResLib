@@ -211,9 +211,7 @@ theorem continuousW1p_of_tendsto_w {u : ℝ → (Fin (n + 1) → ℝ) → Fin (n
     refine (tendsto_iff_edist_tendsto_0.1 (hc t₀ ht₀)).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with t ht
     rw [Lp.edist_def]
-    rw [← PDEResLib.eLpNormWithoutMeasurability_eq
-      ((Lp.aestronglyMeasurable (L t).1).sub (Lp.aestronglyMeasurable (L t₀).1))]
-    refine PDEResLib.eLpNormWithoutMeasurability_congr_ae ?_
+    refine eLpNorm_congr_ae ?_
     filter_upwards [hae t ht, hae t₀ ht₀] with x h1 h2
     rw [Pi.sub_apply, h1, h2]
   · intro t₀ ht₀

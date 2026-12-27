@@ -167,9 +167,7 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_memWkpZero (hn : 0 < finrank ℝ E
       have hm := φ.contDiff.continuous_fderiv (by simp)
       rw [eLpNorm_restrict_eq_of_support_subset φ.continuous.aestronglyMeasurable
           ((subset_tsupport _).trans φ.tsupport_subset),
-        ← eLpNormWithoutMeasurability_eq (hm.aestronglyMeasurable (μ := μ.restrict Ω)),
         eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset,
-        eLpNormWithoutMeasurability_eq (hm.aestronglyMeasurable (μ := μ)),
         ENNReal.coe_mul, ENNReal.coe_toNNReal hfin]
       exact hA Ω φ (φ.contDiff.of_le (by exact_mod_cast le_top)) φ.hasCompactSupport
         φ.tsupport_subset hp

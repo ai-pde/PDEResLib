@@ -197,9 +197,7 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_ae_eq_zero (μ : Measure E) [μ.Is
     have h2 := hC Ω w hw1
     have h3 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero (hDA Ω w _ hw.1 A hA)
       (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable (ENNReal.one_le_coe_iff.2 hp)
-    simp_rw [← eLpNormWithoutMeasurability_eq (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
-      eLpNorm_weakFDeriv,
-      eLpNormWithoutMeasurability_eq (hw.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable] at h3
+    simp_rw [eLpNorm_weakFDeriv] at h3
     have hsum : (μ.restrict Ω) A ^ (1 / (p : ℝ≥0∞).toReal - 1 / (∞ : ℝ≥0∞).toReal) *
         (μ.restrict Ω) A ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (p : ℝ≥0∞).toReal) =
         (μ.restrict Ω) A ^ (1 / (n : ℝ)) := by
@@ -249,9 +247,7 @@ theorem exists_eLpNorm_le_measure_rpow_mul_of_ae_eq_zero (μ : Measure E) [μ.Is
     rw [hconj] at h2
     have h3 := eLpNorm_le_eLpNorm_mul_rpow_measure_of_ae_eq_zero (hDA Ω w _ hw.1 A hA)
       (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable (ENNReal.coe_le_coe.2 hsp)
-    simp_rw [← eLpNormWithoutMeasurability_eq (hw.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
-      eLpNorm_weakFDeriv,
-      eLpNormWithoutMeasurability_eq (hw.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable] at h3
+    simp_rw [eLpNorm_weakFDeriv] at h3
     rw [hexp] at h3
     calc eLpNorm w p (μ.restrict Ω)
         ≤ SNormLESNormFDerivOfEqConst ℝ μ s *

@@ -111,12 +111,12 @@ variable {α G H : Type*} {m : MeasurableSpace α} {ν : Measure α} [NormedAddC
 /-- Domination: if `‖b n‖ ≤ C ‖a n‖` a.e. and `‖a n‖_{Lᵖ} → 0`, then `‖b n‖_{Lᵖ} → 0`. -/
 theorem tendsto_eLpNorm_zero_of_ae_le_mul {a : ι → α → G} {b : ι → α → H} (C : ℝ)
     (hle : ∀ n, ∀ᵐ x ∂ν, ‖b n x‖ ≤ C * ‖a n x‖)
-    (ha : Tendsto (fun n => eLpNormWithoutMeasurability (a n) p ν) l (𝓝 0)) :
-    Tendsto (fun n => eLpNormWithoutMeasurability (b n) p ν) l (𝓝 0) := by
+    (ha : Tendsto (fun n => eLpNorm (a n) p ν) l (𝓝 0)) :
+    Tendsto (fun n => eLpNorm (b n) p ν) l (𝓝 0) := by
   have hlim := ENNReal.Tendsto.const_mul ha (Or.inr (ENNReal.ofReal_ne_top (r := C)))
   rw [mul_zero] at hlim
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
-    fun n => eLpNormWithoutMeasurability_le_mul_of_ae_le_mul (hle n)
+    fun n => eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (hle n)
 
 /-- The domination estimate for the Mathlib seminorm when the dominated functions are
 a.e. strongly measurable. -/
@@ -193,11 +193,11 @@ omit [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
 /-- The `L^r` norm over `Ω` of the derivative of a function supported in `Ω` is its `L^r` norm
 over `E`. -/
 theorem eLpNorm_fderiv_restrict_eq_of_tsupport_subset {φ : E → F} (hφ : tsupport φ ⊆ Ω)
-    (r : ℝ≥0∞) : eLpNormWithoutMeasurability (fderiv ℝ φ) r (μ.restrict Ω) =
-      eLpNormWithoutMeasurability (fderiv ℝ φ) r μ := by
+    (r : ℝ≥0∞) : eLpNorm (fderiv ℝ φ) r (μ.restrict Ω) =
+      eLpNorm (fderiv ℝ φ) r μ := by
   have h : Function.support (fderiv ℝ φ) ⊆ (Ω : Set E) :=
     (subset_tsupport _).trans ((tsupport_fderiv_subset ℝ (f := φ)).trans hφ)
-  exact eLpNormWithoutMeasurability_restrict_eq_of_support_subset h
+  exact eLpNorm_restrict_eq_of_support_subset (by fun_prop) h
 
 variable [μ.IsAddHaarMeasure]
 
@@ -418,8 +418,8 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [
 /-- Convergence in `Lᵖ` of multilinear-map-valued functions does not depend on whether they are
 measured pointwise in the operator norm or in the norm of `FrobeniusMultilinear`. -/
 theorem tendsto_eLpNorm_toFrobenius_iff {a : ι → α → E₂ [×j]→L[ℝ] F₂} :
-    Tendsto (fun i => eLpNormWithoutMeasurability (fun x => FrobeniusMultilinear.toFrobenius (a i x)) p ν) l (𝓝 0) ↔
-      Tendsto (fun i => eLpNormWithoutMeasurability (a i) p ν) l (𝓝 0) :=
+    Tendsto (fun i => eLpNorm (fun x => FrobeniusMultilinear.toFrobenius (a i x)) p ν) l (𝓝 0) ↔
+      Tendsto (fun i => eLpNorm (a i) p ν) l (𝓝 0) :=
   ⟨tendsto_eLpNorm_zero_of_ae_le_mul 1 fun i => ae_of_all _ fun x => by
       simpa using FrobeniusMultilinear.norm_le_norm_toFrobenius (a i x),
     tendsto_eLpNorm_zero_of_ae_le_mul _ fun i => ae_of_all _ fun x =>
@@ -430,9 +430,7 @@ theorem tendsto_eLpNorm_toFrobenius_iff_of_aestronglyMeasurable
     {a : ι → α → E₂ [×j]→L[ℝ] F₂} (ha : ∀ i, AEStronglyMeasurable (a i) ν) :
     Tendsto (fun i => eLpNorm (fun x => FrobeniusMultilinear.toFrobenius (a i x)) p ν) l (𝓝 0) ↔
       Tendsto (fun i => eLpNorm (a i) p ν) l (𝓝 0) := by
-  simpa only [eLpNormWithoutMeasurability_eq (ha _),
-    eLpNormWithoutMeasurability_eq
-      (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable (ha _))] using
+  simpa only [] using
     (tendsto_eLpNorm_toFrobenius_iff (a := a) (p := p) (l := l) (ν := ν))
 
 end Frobenius

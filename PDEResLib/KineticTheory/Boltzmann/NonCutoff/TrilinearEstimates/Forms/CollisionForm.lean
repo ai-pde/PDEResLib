@@ -234,7 +234,6 @@ theorem AMUXY.JFA.enorm_weightedVelocityL2 (p : ℝ) (f : WeightedVelocityL2 p) 
     hm.sqrt.aestronglyMeasurable.smul hf
   have h := eLpNorm_sqrt_smul (μ := (volume : Measure V)) hm.aemeasurable
     (hpos.mono fun _ hv => hv.le) F
-  rw [eLpNormWithoutMeasurability_eq hfw, eLpNormWithoutMeasurability_eq hmul] at h
   rw [ContinuousWeight.measure_of_top]
   have hw (v : V) : Real.sqrt (w v) = bracket v ^ p := by
     rw [show w v = bracket v ^ (2 * p) from rfl, Real.sqrt_eq_rpow,

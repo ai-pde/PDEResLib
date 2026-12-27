@@ -201,7 +201,6 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
     calc eLpNorm χ p (μ.restrict K) ≤ cT * eLpNorm (ψ j) p (μ.restrict TK) :=
           by
             have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps (ψ j)
-            rw [eLpNormWithoutMeasurability_eq hχpull, eLpNormWithoutMeasurability_eq hψTKm] at hcomp
             exact hcomp
       _ ≤ ENNReal.ofReal B * (ENNReal.ofReal 1 + ENNReal.ofReal M) := by
           gcongr
@@ -247,8 +246,6 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
           by
             have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps
               (fderiv ℝ (ψ j))
-            rw [eLpNormWithoutMeasurability_eq hDψpull,
-              eLpNormWithoutMeasurability_eq hDψTKm] at hcomp
             exact hcomp
       _ = cT * eLpNorm (iteratedFDeriv ℝ 1 (ψ j)) p (μ.restrict TK) := by
           congr 1
@@ -287,8 +284,6 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
               (μ.restrict Ω) := hfT.sub hχΩm
           have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hΩm hTKm
             (fun x hx => ⟨x, hΩK hx, rfl⟩) (f - ψ j)
-          rw [eLpNormWithoutMeasurability_eq hm,
-            eLpNormWithoutMeasurability_eq (hfTK.sub hψTKm)] at hcomp
           exact hcomp
       _ ≤ ENNReal.ofReal B * ENNReal.ofReal ε' := by
           gcongr

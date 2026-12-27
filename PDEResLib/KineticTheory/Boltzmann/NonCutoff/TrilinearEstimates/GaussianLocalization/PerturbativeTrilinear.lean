@@ -1,6 +1,6 @@
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.QuarticGaussianPairing
 import PDEResLib.KineticTheory.Boltzmann.NonCutoff.TrilinearEstimates.GaussianLocalization.RegularKineticEstimate
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # The perturbative trilinear pairing
@@ -505,9 +505,9 @@ theorem exists_tendsto_symmetricPerturbationPairing_and_enorm_le
 /-- The $L^2$ seminorm of `fun v => bracket v ^ a * f v` for `volume` equals `(∫⁻ v : V,
 ENNReal.ofReal (bracket v ^ (2 * a) * f v ^ 2)) ^ (1 / 2 : ℝ)`. -/
 theorem eLpNorm_two_bracket_mul_eq (a : ℝ) (f : V → ℝ) :
-    eLpNormWithoutMeasurability (fun v => bracket v ^ a * f v) 2 volume =
+    eLpNorm (fun v => bracket v ^ a * f v) 2 volume =
       (∫⁻ v : V, ENNReal.ofReal (bracket v ^ (2 * a) * f v ^ 2)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNormWithoutMeasurability_eq_lintegral (by norm_num) (by norm_num)]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
   norm_num
   congr 1
   apply lintegral_congr
@@ -525,7 +525,7 @@ theorem eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable (a : ℝ) {f : V → 
       (∫⁻ v : V, ENNReal.ofReal (bracket v ^ (2 * a) * f v ^ 2)) ^ (1 / 2 : ℝ) := by
   have hm : AEStronglyMeasurable (fun v => bracket v ^ a * f v) volume :=
     (contDiff_bracket_rpow (E := V) a).continuous.aestronglyMeasurable.mul hf
-  rw [← eLpNormWithoutMeasurability_eq hm, eLpNorm_two_bracket_mul_eq]
+  rw [eLpNorm_two_bracket_mul_eq]
 
 /-- Theorem 1.2 of AMUXY JFA (2012) on the finite-energy real Schwartz
 core, with the three input terms in the same norm form as in the paper. -/

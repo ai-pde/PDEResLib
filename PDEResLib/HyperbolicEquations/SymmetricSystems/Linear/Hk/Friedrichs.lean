@@ -1049,7 +1049,6 @@ theorem exists_eLpNorm_op_convolution_le {C : ℝ} (hS : S.Regular C) :
     have hm : AEStronglyMeasurable
         (fun x => S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (G : Sp n → St m)) x) :=
       ((S.continuous_op hv).sub hcG).aestronglyMeasurable
-    rw [← PDEResLib.eLpNormWithoutMeasurability_eq hm]
     refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε
       (Lp.aestronglyMeasurable V) (Filter.Eventually.of_forall
         (S.enorm_op_convolution_sub_le h hS hε hM₀' hM₁' (hM₀ ε hε) (hM₁ ε hε)))).trans

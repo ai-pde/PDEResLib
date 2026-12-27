@@ -29,8 +29,8 @@ private theorem modeWeightedMicroscopic_norm_sq (q : ℝ) (hq : q / 2 ≤ 0) (f 
     rw [show w v = _ from hv, Pi.sub_apply, hP]
   rw [weightedVelocityEnergy_eq_eLpNorm_sq, ENNReal.toReal_pow]
   change ‖modeVelocityWeight (q / 2) hq w‖ ^ 2 = _
-  rw [Lp.norm_def, ← PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable _),
-    PDEResLib.eLpNormWithoutMeasurability_congr_ae he]
+  rw [Lp.norm_def,
+    eLpNorm_congr_ae he]
 
 /-- JFA microscopic coercivity supplies the soft-potential seminorm bound in the abstract
 modified-entropy estimate. -/

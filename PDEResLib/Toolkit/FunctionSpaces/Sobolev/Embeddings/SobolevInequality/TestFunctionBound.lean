@@ -178,9 +178,7 @@ theorem MemWkpZero.eLpNorm_le_of_forall_contDiff (hf : MemWkpZero μ Ω p 1 f) (
     rw [eLpNorm_restrict_eq_of_support_subset φ.contDiff.continuous.aestronglyMeasurable
       ((subset_tsupport _).trans φ.tsupport_subset)]
     have hd := φ.contDiff.continuous_fderiv (by simp : (∞ : WithTop ℕ∞) ≠ 0)
-    rw [← eLpNormWithoutMeasurability_eq (hd.aestronglyMeasurable (μ := μ.restrict Ω)),
-      eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset,
-      eLpNormWithoutMeasurability_eq (hd.aestronglyMeasurable (μ := μ))]
+    rw [eLpNorm_fderiv_restrict_eq_of_tsupport_subset φ.tsupport_subset]
     exact h φ (φ.contDiff.of_le (by exact_mod_cast le_top)) φ.hasCompactSupport
 
 end FirstOrder

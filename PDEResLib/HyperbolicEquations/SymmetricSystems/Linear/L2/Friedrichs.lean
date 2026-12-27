@@ -379,19 +379,18 @@ variable {n m : ℕ}
 theorem eLpNorm_le_add3 {f a b w : Sp n → St m} (ha : AEStronglyMeasurable a)
     (hb : AEStronglyMeasurable b) (hw : AEStronglyMeasurable w) {r : ℝ}
     (h : ∀ x, ‖f x‖ ≤ ‖a x‖ + ‖b x‖ + r * ‖w x‖) :
-    PDEResLib.eLpNormWithoutMeasurability f 2 volume ≤
+    eLpNorm f 2 volume ≤
       eLpNorm a 2 volume + eLpNorm b 2 volume + ‖r‖ₑ * eLpNorm w 2 volume := by
   let A : Sp n → ℝ := fun x => ‖a x‖
   let B : Sp n → ℝ := fun x => ‖b x‖
   let W : Sp n → ℝ := fun x => ‖w x‖
-  have hmono : PDEResLib.eLpNormWithoutMeasurability f 2 volume ≤
-      PDEResLib.eLpNormWithoutMeasurability (A + B + r • W) 2 volume :=
-    PDEResLib.eLpNormWithoutMeasurability_mono_eNorm_ae
+  have hmono : eLpNorm f 2 volume ≤
+      eLpNorm (A + B + r • W) 2 volume :=
+    eLpNorm_mono_eNorm_ae (by fun_prop)
       (Filter.Eventually.of_forall fun x => by
         rw [← ofReal_norm, ← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal ((h x).trans (le_abs_self _)))
   have hm : AEStronglyMeasurable (A + B + r • W) := (ha.norm.add hb.norm).add (hw.norm.const_smul r)
-  rw [PDEResLib.eLpNormWithoutMeasurability_eq hm] at hmono
   refine hmono.trans ((eLpNorm_add_le one_le_two).trans ?_)
   have hsum : eLpNorm (A + B) 2 volume ≤ eLpNorm A 2 volume + eLpNorm B 2 volume :=
     eLpNorm_add_le one_le_two
@@ -581,8 +580,6 @@ theorem exists_test_approx {U F : L2 n m}
         (add_le_add ?_ ?_)) _)
       · rw [norm_smul]; exact mul_le_of_le_one_left (norm_nonneg _) hχ1
       · rw [norm_smul]; exact mul_le_of_le_one_left (norm_nonneg _) hχ1
-    rw [← PDEResLib.eLpNormWithoutMeasurability_eq
-      (hu.1.continuous.aestronglyMeasurable.sub (Lp.aestronglyMeasurable U))]
     refine (eLpNorm_le_add3
       (hρc.continuous_convolution_left _ hρ (hUl.sub hg.locallyIntegrable)).aestronglyMeasurable
       ((hρc.continuous_convolution_left _ hρ hg.locallyIntegrable).sub hg).aestronglyMeasurable
@@ -613,7 +610,6 @@ theorem exists_test_approx {U F : L2 n m}
             rw [add_sub_cancel]
         _ ≤ _ := norm_add_le _ _
     have hcF := hρc.continuous_convolution_left (lsmul ℝ ℝ) hρ hFl
-    rw [← PDEResLib.eLpNormWithoutMeasurability_eq (S.continuous_op hu.1).aestronglyMeasurable]
     refine (eLpNorm_le_add3 hcF.aestronglyMeasurable
       ((S.continuous_op hv).sub hcF).aestronglyMeasurable hv.continuous.aestronglyMeasurable
       hpt).trans ?_
@@ -625,7 +621,6 @@ theorem exists_test_approx {U F : L2 n m}
       have hm : AEStronglyMeasurable
           (fun x => S.op v x - (ρ ⋆[lsmul ℝ ℝ, volume] (F : Sp n → St m)) x) :=
         ((S.continuous_op hv).sub hcF).aestronglyMeasurable
-      rw [← PDEResLib.eLpNormWithoutMeasurability_eq hm]
       refine (PDEResLib.eLpNorm_le_of_enorm_le_boxKernel one_le_two hK'0 hε
         (Lp.aestronglyMeasurable U) (Filter.Eventually.of_forall
           (S.enorm_op_convolution_sub_le h hS hε hM₀' hM₁' (hM₀ ε hε) (hM₁ ε hε)))).trans

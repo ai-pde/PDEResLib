@@ -76,7 +76,7 @@ variable [MeasurableSpace E]
 `p = ∞`, the a.e. `s`-Hölder seminorm `ess sup ‖g x - g y‖ / ‖x - y‖ˢ`. Defined for every `g` and
 every set `Ω`. -/
 def fracDiffENorm (μ : Measure E) (Ω : Set E) (p : ℝ≥0∞) (s : ℝ) (g : E → G) : ℝ≥0∞ :=
-  eLpNormWithoutMeasurability (fracDiffQuot p s g) p ((μ.restrict Ω).prod (μ.restrict Ω))
+  eLpNorm (fracDiffQuot p s g) p ((μ.restrict Ω).prod (μ.restrict Ω))
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 

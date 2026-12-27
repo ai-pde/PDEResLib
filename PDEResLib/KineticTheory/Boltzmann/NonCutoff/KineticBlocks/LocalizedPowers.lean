@@ -5,7 +5,7 @@ import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.FourierTransformSchwartz
 import PDEResLib.Toolkit.HarmonicAnalysis.Schwartz.ScaledSchwartzKernel
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import PDEResLib.Toolkit.MeasureTheory.Integrals.RadialIntegrals
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Localized powers `‖v‖^γ φ(v/r)`: Fourier scaling, integrability, convolution bounds
@@ -232,9 +232,9 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le [Nontrivial E]
 theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
     {γ r M : ℝ} (hγ : -(finrank ℝ E : ℝ) < γ) (hr : 0 < r) (k : E → ℝ)
     {φ : E → ℂ} (hφ : Measurable φ) (hM : ∀ v, ‖φ v‖ ≤ M) :
-    eLpNormWithoutMeasurability (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-        eLpNormWithoutMeasurability k ∞ volume * (ENNReal.ofReal M *
+        eLpNorm k ∞ volume * (ENNReal.ofReal M *
           (ENNReal.ofReal (finrank ℝ E * r ^ (finrank ℝ E + γ) / (finrank ℝ E + γ)) *
             volume (ball (0 : E) 1))) := by
   let f := (ball (0 : E) r).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)
@@ -242,8 +242,7 @@ theorem eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top [Nontrivial E]
     (((measurable_norm.pow_const γ).complex_ofReal.mul hφ).norm).indicator measurableSet_ball
   refine (YoungConvolution.eLpNorm_convolution_le_top_left volume hf.aestronglyMeasurable).trans ?_
   gcongr
-  rw [eLpNormWithoutMeasurability_eq hf.aestronglyMeasurable,
-    eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
+  rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   simp only [f, enorm_indicator_eq_indicator_enorm, enorm_norm,
     lintegral_indicator measurableSet_ball]
   exact lintegral_ball_enorm_norm_rpow_mul_le hγ hr hM
@@ -566,12 +565,12 @@ theorem eLpNorm_convolution_indicator_annulus_norm_rpow_mul_le_top
     {γ r R M : ℝ} (hr : 0 < r)
     {k : E → ℝ} (hk : AEStronglyMeasurable k volume)
     {φ : E → ℂ} (hM : ∀ v, ‖φ v‖ ≤ M) :
-    eLpNormWithoutMeasurability (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+    eLpNorm (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (norm ⁻¹' Ioc r R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-        eLpNormWithoutMeasurability k 1 volume * ENNReal.ofReal (M * max (r ^ γ) (R ^ γ)) := by
+        eLpNorm k 1 volume * ENNReal.ofReal (M * max (r ^ γ) (R ^ γ)) := by
   refine (YoungConvolution.eLpNorm_convolution_le_top_right volume hk).trans ?_
   gcongr
-  rw [eLpNormWithoutMeasurability_top]
+  rw [eLpNorm_exponent_top (by fun_prop)]
   refine eLpNormEssSup_le_of_ae_enorm_bound (ae_of_all _ fun x => ?_)
   by_cases hx : x ∈ norm ⁻¹' Ioc r R
   · rw [indicator_of_mem hx, enorm_norm, ← ofReal_norm, norm_mul, Complex.norm_real,

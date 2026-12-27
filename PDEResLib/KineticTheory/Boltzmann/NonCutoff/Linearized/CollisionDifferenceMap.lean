@@ -71,7 +71,7 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
     simp_rw [← ofReal_norm, Real.norm_of_nonneg (sq_nonneg (f u _))]
     refine (hdiag u).trans_lt (ENNReal.mul_lt_top hCt.lt_top ?_)
     simp_rw [hL]
-    rw [← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable u)]
+    rw [← eLpNorm_two_sq]
     exact ENNReal.pow_lt_top (Lp.eLpNorm_ne_top u).lt_top
   have hLift {g h : Vel d → ℝ} (he : g =ᵐ[volume] h) :
       (fun y : P => g y.1) =ᵐ[ν] fun y => h y.1 :=
@@ -118,7 +118,7 @@ theorem exists_smallDisplacement_collisionDifferenceCLM (hd : 2 ≤ d) (γ α : 
         ((Lp.stronglyMeasurable u).measurable.pow_const 2).aestronglyMeasurable).symm
     have hu₂ : (∫⁻ v, ENNReal.ofReal (u v ^ 2)) ≠ ⊤ := by
       simp_rw [hL]
-      rw [← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable u)]
+      rw [← eLpNorm_two_sq]
       exact ENNReal.pow_ne_top (Lp.eLpNorm_ne_top u)
     have hb := ENNReal.toReal_mono (ENNReal.mul_ne_top hCt hu₂) (hdiag u)
     rw [ENNReal.toReal_mul, hu, ← hi] at hb

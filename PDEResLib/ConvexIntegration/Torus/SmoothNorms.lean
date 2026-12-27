@@ -62,7 +62,7 @@ theorem IsPeriodic.norm_le_supNorm (hf : IsPeriodic f) (hc : Continuous f) (x : 
 omit [NormedSpace ℝ E] in
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ sup |f|` for a bounded function. -/
 theorem eLpNorm_le_supNorm (hb : BddAbove (range fun x => ‖f x‖)) (p : ENNReal) :
-    PDEResLib.eLpNormWithoutMeasurability f p (vol ι) ≤ ENNReal.ofReal (supNorm f) :=
+    eLpNorm f p (vol ι) ≤ ENNReal.ofReal (supNorm f) :=
   eLpNorm_le_of_forall_le (Torus.norm_le_supNorm hb)
 
 omit [NormedSpace ℝ E] in
@@ -70,7 +70,6 @@ omit [NormedSpace ℝ E] in
 bounded above by the nonnegative extended-real value of `supNorm f`. -/
 theorem IsPeriodic.eLpNorm_le_supNorm (hf : IsPeriodic f) (hc : Continuous f) (p : ENNReal) :
     eLpNorm f p (vol ι) ≤ ENNReal.ofReal (supNorm f) := by
-  rw [← PDEResLib.eLpNormWithoutMeasurability_eq hc.aestronglyMeasurable]
   exact Torus.eLpNorm_le_supNorm (hf.bddAbove_norm hc) p
 
 omit [Fintype ι] in
@@ -137,7 +136,6 @@ theorem IsPeriodic.norm_le_cNorm (hf : IsPeriodic f) (hc : Continuous f) (k : �
 /-- `‖f‖_{L^p(𝕋^ι)} ≤ ‖f‖_{C^k}` for periodic continuous `f`. -/
 theorem IsPeriodic.eLpNorm_le_cNorm (hf : IsPeriodic f) (hc : Continuous f) (k : ℕ)
     (p : ENNReal) : eLpNorm f p (vol ι) ≤ ENNReal.ofReal (cNorm k f) := by
-  rw [← PDEResLib.eLpNormWithoutMeasurability_eq hc.aestronglyMeasurable]
   exact eLpNorm_le_of_forall_le (hf.norm_le_cNorm hc k)
 
 end cNorm

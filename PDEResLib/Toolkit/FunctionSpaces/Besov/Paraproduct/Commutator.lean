@@ -229,24 +229,24 @@ theorem eLpNorm_nearPart_le (j : ℕ) {h : V → ℂ} (hh : MemLp h r volume) :
 omit [Fact (1 ≤ r)] in
 /-- Hölder with an `L^∞` factor on the left. -/
 theorem eLpNorm_mul_le_top_mul {a h : V → ℂ} (hh : AEStronglyMeasurable h volume) :
-    eLpNormWithoutMeasurability (fun x => a x * h x) r volume ≤
-      eLpNormWithoutMeasurability a ⊤ volume * eLpNormWithoutMeasurability h r volume := by
+    eLpNorm (fun x => a x * h x) r volume ≤
+      eLpNorm a ⊤ volume * eLpNorm h r volume := by
   rcases eq_or_ne r 0 with rfl | hr0
-  · simp [eLpNormWithoutMeasurability]
-  rw [eLpNormWithoutMeasurability_top]
+  · simp [eLpNorm]
+  rw [eLpNorm_exponent_top (by fun_prop)]
   rcases eq_or_ne r ∞ with rfl | hrt
-  · simp only [eLpNormWithoutMeasurability_top, eLpNormEssSup_eq_essSup_eNorm, eNorm_mul]
+  · simp only [eLpNorm_exponent_top (by fun_prop), eLpNormEssSup_eq_essSup_eNorm, eNorm_mul]
     exact ENNReal.essSup_mul_le (‖a ·‖ₑ) (‖h ·‖ₑ)
   by_cases ha : eLpNormEssSup a volume = ∞
   · by_cases hz : h =ᵐ[volume] 0
     · have hprod : (fun x => a x * h x) =ᵐ[volume] 0 := hz.mono fun x hx => by
         simp [hx]
-      rw [eLpNormWithoutMeasurability_congr_ae hprod, eLpNormWithoutMeasurability_zero]
+      rw [eLpNorm_congr_ae hprod, eLpNorm_zero]
       exact bot_le
-    · have hh0 : eLpNormWithoutMeasurability h r volume ≠ 0 := by
-        rwa [eLpNormWithoutMeasurability_eq hh, ne_eq, eLpNorm_eq_zero_iff hr0]
+    · have hh0 : eLpNorm h r volume ≠ 0 := by
+        rwa [ne_eq, eLpNorm_eq_zero_iff hr0]
       simpa [ha, ENNReal.top_mul, hh0] using
-        (le_top : eLpNormWithoutMeasurability (fun x => a x * h x) r volume ≤ ∞)
+        (le_top : eLpNorm (fun x => a x * h x) r volume ≤ ∞)
   exact eLpNormWithoutMeasurability_le_mul ha hr0 hrt <|
     (eNorm_ae_le_eLpNormEssSup a volume).mono fun x hx => by
       rw [eNorm_mul]
@@ -255,8 +255,8 @@ theorem eLpNorm_mul_le_top_mul {a h : V → ℂ} (hh : AEStronglyMeasurable h vo
 omit [Fact (1 ≤ r)] in
 /-- Hölder with an `L^∞` factor on the right. -/
 theorem eLpNorm_mul_le_mul_top {a h : V → ℂ} (ha : AEStronglyMeasurable a volume) :
-    eLpNormWithoutMeasurability (fun x => a x * h x) r volume ≤
-      eLpNormWithoutMeasurability a r volume * eLpNormWithoutMeasurability h ⊤ volume := by
+    eLpNorm (fun x => a x * h x) r volume ≤
+      eLpNorm a r volume * eLpNorm h ⊤ volume := by
   simpa only [mul_comm] using (eLpNorm_mul_le_top_mul (a := h) (r := r) ha)
 
 omit [Fact (1 ≤ r)] in
@@ -451,8 +451,6 @@ theorem eLpNorm_blockFn_lowFn_mul_high (hp : p ≠ ⊤) (m : ℕ) {a G : V → �
     have hprod := eLpNorm_mul_le_top_mul (a := χ.lowFn m a) (r := p) hGm
     have hprodM : AEStronglyMeasurable (fun x => χ.lowFn m a x * (G x - χ.lowFn N G x))
         volume := hAm.mul hGm
-    rw [eLpNormWithoutMeasurability_eq hprodM, eLpNormWithoutMeasurability_eq hAm,
-      eLpNormWithoutMeasurability_eq hGm] at hprod
     refine hprod.trans_eq ?_
     congr 1
     exact eLpNorm_sub_comm G _ p volume
@@ -572,8 +570,6 @@ theorem eLpNorm_commutator_le_near (hp : p ≠ ⊤) (j : ℕ) {f G : V → ℂ}
     have hDm := hDi.aestronglyMeasurable
     have hprod := eLpNorm_mul_le_mul_top (h := D) (r := p) hm
     have hprodM : AEStronglyMeasurable (fun x => Fh x * D x) volume := hm.mul hDm
-    rw [eLpNormWithoutMeasurability_eq hprodM, eLpNormWithoutMeasurability_eq hDm,
-      eLpNormWithoutMeasurability_eq hm] at hprod
     refine hprod.trans ?_
     gcongr
     calc eLpNorm D ⊤ volume ≤ eLpNorm G ⊤ volume + eLpNorm H ⊤ volume :=

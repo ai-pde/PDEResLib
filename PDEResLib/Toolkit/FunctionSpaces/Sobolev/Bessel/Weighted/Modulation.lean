@@ -528,7 +528,6 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
     ((((continuous_bracket_rpow a).comp continuous_fst).mul
       ((continuous_bracket_rpow b).comp continuous_snd)).smul
         (continuous_shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f))).aestronglyMeasurable
-  rw [eLpNormWithoutMeasurability_eq hm] at h
   refine h.trans_eq ?_
   simp only [Pi.smul_apply, smul_eq_mul]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -594,7 +593,7 @@ theorem le_rpow_inv_two_mul_of_sq_le {x y K : ℝ≥0∞} (h : x ^ 2 ≤ K * y ^
 omit [CompleteSpace F] in
 /-- The weighted `L²` norm `‖⟨y⟩^a f‖_{L²}`. -/
 theorem eLpNorm_bracket_smul_sq (a : ℝ) (g : E → F) :
-    eLpNormWithoutMeasurability (fun y => bracket y ^ a • g y) 2 volume ^ 2 =
+    eLpNorm (fun y => bracket y ^ a • g y) 2 volume ^ 2 =
       ∫⁻ y, ENNReal.ofReal (bracket y ^ (2 * a)) * ‖g y‖ₑ ^ 2 := by
   rw [eLpNorm_two_sq]
   congr 1 with y
@@ -611,7 +610,7 @@ theorem eLpNorm_bracket_smul_sq_of_aestronglyMeasurable (a : ℝ) {g : E → F}
       ∫⁻ y, ENNReal.ofReal (bracket y ^ (2 * a)) * ‖g y‖ₑ ^ 2 := by
   have hm : AEStronglyMeasurable (fun y => bracket y ^ a • g y) volume :=
     (continuous_bracket_rpow a).aestronglyMeasurable.smul hg
-  rw [← eLpNormWithoutMeasurability_eq hm, eLpNorm_bracket_smul_sq]
+  rw [eLpNorm_bracket_smul_sq]
 
 /-- The position-weighted phase-space norm as a single integral:
 `‖⟨x⟩^a V_w f‖² = ∫ ‖f(y)‖² (∫ ⟨x⟩^{2a} |w(y - x)|² dx) dy`. -/
@@ -622,7 +621,7 @@ theorem modulationNorm_sq_eq (w : 𝓢(E, ℂ)) (a : ℝ) (f : 𝓢(E, F)) :
       shortTimeFourier w f z) :=
     ((((continuous_bracket_rpow a).comp continuous_fst).mul
       ((continuous_bracket_rpow 0).comp continuous_snd)).smul (continuous_shortTimeFourier w f))
-  rw [modulationNorm, ← eLpNormWithoutMeasurability_eq hc.aestronglyMeasurable,
+  rw [modulationNorm,
     eLpNorm_two_sq, Measure.volume_eq_prod,
     lintegral_prod _ (hc.enorm.measurable.pow_const 2).aemeasurable]
   have h1 : ∀ x : E, ∫⁻ ξ, ‖(bracket (x, ξ).1 ^ a * bracket (x, ξ).2 ^ (0 : ℝ)) •

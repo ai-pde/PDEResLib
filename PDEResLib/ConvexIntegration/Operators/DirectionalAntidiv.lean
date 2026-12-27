@@ -416,8 +416,8 @@ seminorm of `fun x => (-1 : ℝ) ^ k * u x * φ x` for `vol (Fin d)` is bounded 
 `ENNReal.ofReal K * eLpNorm u p (vol (Fin d))`. -/
 theorem eLpNorm_sign_mul_le {u φ : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ) (hφc : Continuous φ)
     {K : ℝ} (hK0 : 0 ≤ K) (hK : ∀ x, |φ x| ≤ K) (k : ℕ) (p : ℝ≥0∞) :
-    PDEResLib.eLpNormWithoutMeasurability (fun x => (-1 : ℝ) ^ k * u x * φ x) p (vol (Fin d))
-      ≤ ENNReal.ofReal K * PDEResLib.eLpNormWithoutMeasurability u p (vol (Fin d)) := by
+    eLpNorm (fun x => (-1 : ℝ) ^ k * u x * φ x) p (vol (Fin d))
+      ≤ ENNReal.ofReal K * eLpNorm u p (vol (Fin d)) := by
   have e : (fun x => (-1 : ℝ) ^ k * u x * φ x) = fun x => ((-1 : ℝ) ^ k * φ x) * u x := by
     funext x; ring
   rw [e]
@@ -434,8 +434,7 @@ private theorem eLpNorm_sign_mul_le_of_continuous {u φ : (Fin d → ℝ) → �
       ≤ ENNReal.ofReal K * eLpNorm u p (vol (Fin d)) := by
   have hm : AEStronglyMeasurable (fun x => (-1 : ℝ) ^ k * u x * φ x) (vol (Fin d)) :=
     ((continuous_const.mul hu).mul hφc).aestronglyMeasurable
-  simpa only [PDEResLib.eLpNormWithoutMeasurability_eq hm,
-    PDEResLib.eLpNormWithoutMeasurability_eq hu.aestronglyMeasurable] using
+  simpa only [] using
     eLpNorm_sign_mul_le (u := u) hφ hφc hK0 hK k p
 
 /-- If `m ≠ 0`, then the nonnegative extended-real value of `((m : ℝ)⁻¹) ^ k` equals `((m :
@@ -448,8 +447,8 @@ theorem ofReal_inv_natCast_pow {m : ℕ} (hm : m ≠ 0) (k : ℕ) :
 /-- The $L^{p}$ seminorm of `fun x => g x • unitVec σ` for `vol (Fin d)` is bounded above by the
 $L^{p}$ seminorm of `g` for `vol (Fin d)`. -/
 theorem eLpNorm_smul_unitVec_le (g : (Fin d → ℝ) → ℝ) (σ : Fin d) (p : ℝ≥0∞) :
-    PDEResLib.eLpNormWithoutMeasurability (fun x => g x • unitVec σ) p (vol (Fin d)) ≤ PDEResLib.eLpNormWithoutMeasurability g p (vol (Fin d)) := by
-  refine PDEResLib.eLpNormWithoutMeasurability_mono_eNorm_ae (Eventually.of_forall fun x => ?_)
+    eLpNorm (fun x => g x • unitVec σ) p (vol (Fin d)) ≤ eLpNorm g p (vol (Fin d)) := by
+  refine eLpNorm_mono_eNorm_ae (by fun_prop) (Eventually.of_forall fun x => ?_)
   rw [← ofReal_norm, ← ofReal_norm, norm_smul]
   apply ENNReal.ofReal_le_ofReal
   have : ‖(unitVec σ : Fin d → ℝ)‖ ≤ 1 :=
@@ -462,8 +461,7 @@ private theorem eLpNorm_smul_unitVec_le_of_continuous {g : (Fin d → ℝ) → �
     eLpNorm (fun x => g x • unitVec σ) p (vol (Fin d)) ≤ eLpNorm g p (vol (Fin d)) := by
   have hm : AEStronglyMeasurable (fun x => g x • unitVec σ) (vol (Fin d)) :=
     (hg.smul continuous_const).aestronglyMeasurable
-  simpa only [PDEResLib.eLpNormWithoutMeasurability_eq hm,
-    PDEResLib.eLpNormWithoutMeasurability_eq hg.aestronglyMeasurable] using eLpNorm_smul_unitVec_le g σ p
+  simpa only [] using eLpNorm_smul_unitVec_le g σ p
 
 /-- Assume `u` is continuous, `v` is continuous, and `1 ≤ p`. Then the $L^{p}$ seminorm of `fun x
 => u x + v x` for `vol (Fin d)` is bounded above by `eLpNorm u p (vol (Fin d)) + eLpNorm v p (vol

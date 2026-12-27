@@ -384,7 +384,7 @@ theorem exists_weighted_coercivity_sub_macroProj (hd : 2 ≤ d) {K : CollisionKe
     rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _), hv]
     simp only [w, mul_pow, hpow]
   change ENNReal.ofReal δ * (∫⁻ v, ENNReal.ofReal (bracket v ^ p * f v ^ 2)) ≤ _
-  rw [hsq, ← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable u),
+  rw [hsq, ← eLpNorm_two_sq,
     ← ENNReal.ofReal_toReal (ENNReal.pow_ne_top (Lp.eLpNorm_ne_top u)),
     ENNReal.toReal_pow, ← ENNReal.ofReal_mul hδ.le]
   exact hE

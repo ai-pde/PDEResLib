@@ -145,7 +145,7 @@ private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
     [NormedAddCommGroup G] [NormedAddCommGroup H] {K : E → ℝ≥0∞} (hK : Measurable K) {g : E → H}
     (hg : AEStronglyMeasurable g μ) {F : E → G}
     (hF : ∀ x, ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
-    eLpNormWithoutMeasurability F p μ ≤ (∫⁻ z, K z ∂μ) * eLpNorm g p μ := by
+    eLpNorm F p μ ≤ (∫⁻ z, K z ∂μ) * eLpNorm g p μ := by
   set M := ∫⁻ z, K z ∂μ
   have hKx : ∀ x, ∫⁻ y, K (x - y) ∂μ = M := fun x => lintegral_sub_left_eq_self K x
   have hKy : ∀ y, ∫⁻ x, K (x - y) ∂μ = M := fun y => lintegral_sub_right_eq_self K y
@@ -153,7 +153,7 @@ private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
     hK.comp (measurable_const.sub measurable_id)
   have hgm : AEMeasurable (fun y => ‖g y‖ₑ) μ := hg.enorm
   rcases eq_or_ne p ∞ with rfl | hpt
-  · rw [eLpNormWithoutMeasurability_top, eLpNorm_exponent_top hg]
+  · rw [eLpNorm_exponent_top (by fun_prop), eLpNorm_exponent_top hg]
     have hae : ∀ᵐ y ∂μ, ‖g y‖ₑ ≤ eLpNormEssSup g μ := ae_le_eLpNormEssSup
     refine essSup_le_of_ae_le _ (ae_of_all _ fun x => (hF x).trans ?_)
     calc ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ ≤ ∫⁻ y, K (x - y) * eLpNormEssSup g μ ∂μ :=
@@ -176,7 +176,7 @@ private theorem eLpNorm_le_lintegral_mul_of_enorm_le_of_measurable {G H : Type*}
           lintegral_congr fun y => by
             rw [lintegral_mul_const' _ _ (ENNReal.rpow_ne_top_of_nonneg hq0.le enorm_ne_top), hKy]
       _ = M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ := lintegral_const_mul'' _ (hgm.pow_const q)
-  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hpt,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpt (by fun_prop),
     eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg]
   calc (∫⁻ x, ‖F x‖ₑ ^ q ∂μ) ^ (1 / q)
       ≤ (M ^ (q - 1) * (M * ∫⁻ y, ‖g y‖ₑ ^ q ∂μ)) ^ (1 / q) := by
@@ -202,14 +202,14 @@ theorem eLpNorm_le_lintegral_mul_of_enorm_le {G H : Type*} [NormedAddCommGroup G
     [NormedAddCommGroup H] {p : ℝ≥0∞} (hp : 1 ≤ p) {F : E → G} {K : E → ℝ≥0∞}
     (hK : AEMeasurable K μ) {g : E → H} (hg : AEStronglyMeasurable g μ)
     (h : ∀ᵐ x ∂μ, ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ) :
-    eLpNormWithoutMeasurability F p μ ≤ (∫⁻ t, K t ∂μ) * eLpNorm g p μ := by
+    eLpNorm F p μ ≤ (∫⁻ t, K t ∂μ) * eLpNorm g p μ := by
   -- replace `F` by the a.e. equal `S.indicator F`, `S` the set where the bound holds
   set S := {x | ‖F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ}
   have hF : ∀ x, ‖S.indicator F x‖ₑ ≤ ∫⁻ y, K (x - y) * ‖g y‖ₑ ∂μ := fun x => by
     by_cases hx : x ∈ S
     · rw [indicator_of_mem hx]; exact hx
     · simp [hx]
-  rw [eLpNormWithoutMeasurability_congr_ae (h.mono fun x hx => (indicator_of_mem (show x ∈ S from hx) F).symm :
+  rw [eLpNorm_congr_ae (h.mono fun x hx => (indicator_of_mem (show x ∈ S from hx) F).symm :
     F =ᵐ[μ] S.indicator F)]
   set K' := hK.mk K
   -- `y ↦ K (x - y)` and `y ↦ K' (x - y)` agree a.e., by reflection invariance

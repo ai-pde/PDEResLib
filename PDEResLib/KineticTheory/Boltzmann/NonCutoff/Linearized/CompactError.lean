@@ -58,7 +58,7 @@ private theorem lintegral_Lp_sq_toReal (u : H) :
     rw [← enorm_pow, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
   constructor
   · simp_rw [he]
-    rw [← eLpNorm_two_sq, eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable u)]
+    rw [← eLpNorm_two_sq]
     exact ENNReal.pow_ne_top (Lp.eLpNorm_ne_top u)
   · rw [L2NormSq.norm_sq_eq_integral]
     simp_rw [Real.norm_eq_abs, sq_abs]

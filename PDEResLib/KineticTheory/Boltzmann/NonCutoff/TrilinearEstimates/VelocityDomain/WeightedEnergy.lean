@@ -18,7 +18,7 @@ local notation "V" => Vel 3
 
 /-- The convention for the squared weight in Proposition 2.2. -/
 theorem _root_.KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq (p : ℝ) (g : V → ℝ) :
-    weightedVelocityEnergy p g = eLpNormWithoutMeasurability (fun v => bracket v ^ (p / 2) * g v) 2 volume ^ 2 := by
+    weightedVelocityEnergy p g = eLpNorm (fun v => bracket v ^ (p / 2) * g v) 2 volume ^ 2 := by
   rw [eLpNorm_two_sq, weightedVelocityEnergy]
   refine lintegral_congr fun v => ?_
   rw [← ofReal_norm, Real.norm_eq_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs,
@@ -31,7 +31,7 @@ theorem _root_.KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq_of_a
     weightedVelocityEnergy p g = eLpNorm (fun v => bracket v ^ (p / 2) * g v) 2 volume ^ 2 := by
   have hm : AEStronglyMeasurable (fun v => bracket v ^ (p / 2) * g v) volume :=
     (continuous_bracket_rpow (p / 2)).aestronglyMeasurable.mul hg
-  rw [KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq, eLpNormWithoutMeasurability_eq hm]
+  rw [KineticTheory.Boltzmann.weightedVelocityEnergy_eq_eLpNorm_sq]
 
 /-- The weighted velocity term in Proposition 2.2 is controlled on the full
 measurable energy domain, including inputs in no unweighted (L^2) space. -/

@@ -30,7 +30,7 @@ private theorem AMUXY.JFA.farVelocities_measurable : MeasurableSet farVelocities
 
 private theorem AMUXY.JFA.root_weightedVelocityEnergy (p : ℝ) (f : V → ℝ) :
     weightedVelocityEnergy (2 * p) f ^ (1 / 2 : ℝ) =
-      eLpNormWithoutMeasurability (fun v => bracket v ^ p * f v) 2 volume :=
+      eLpNorm (fun v => bracket v ^ p * f v) 2 volume :=
   (eLpNorm_two_bracket_mul_eq p f).symm
 
 private theorem AMUXY.JFA.root_weightedVelocityEnergy_mono (f : V → ℝ) {a b : ℝ} (hab : a ≤ b) :
@@ -112,9 +112,9 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_weighted_le {J : CollisionKernel
       ‖∫ v : V, ∫ u in {u : V | 1 < ‖v - u‖}, ‖v - u‖ ^ γ * M u ^ ρ *
         f u * g v * h v * (∫ σ : Ω, J.ang (⟪v - u, (σ : V)⟫ / ‖v - u‖) *
           (bracket (postVel v u σ) ^ ℓ - bracket v ^ ℓ) ∂sphereMeasure 3)‖ₑ ≤
-        E * eLpNormWithoutMeasurability (fun v => bracket v ^ (β / 2) * f v) 2 volume *
-        eLpNormWithoutMeasurability (fun v => bracket v ^ ((a + β) / 2) * g v) 2 volume *
-        eLpNormWithoutMeasurability (fun v => bracket v ^ (ℓ + γ - (a + β) / 2) * h v) 2 volume) :
+        E * eLpNorm (fun v => bracket v ^ (β / 2) * f v) 2 volume *
+        eLpNorm (fun v => bracket v ^ ((a + β) / 2) * g v) 2 volume *
+        eLpNorm (fun v => bracket v ^ (ℓ + γ - (a + β) / 2) * h v) 2 volume) :
     let β := γ + 2 * s
     let a := 2 * (ℓ - s)
     let L (b : ℝ) (f : V → ℝ) := weightedVelocityEnergy b f ^ (1 / 2 : ℝ)
@@ -147,9 +147,9 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_background_le {J : CollisionKern
         F u * g v * h v *
         (∫ σ : Ω, J.ang (⟪v - u, (σ : V)⟫ / ‖v - u‖) *
           (bracket (postVel v u σ) ^ ℓ - bracket v ^ ℓ) ∂sphereMeasure 3)‖ₑ ≤
-        E * eLpNormWithoutMeasurability (fun v => bracket v ^ (β / 2) * F v) 2 volume *
-        eLpNormWithoutMeasurability (fun v => bracket v ^ ((a + β) / 2) * g v) 2 volume *
-        eLpNormWithoutMeasurability (fun v => bracket v ^ (ℓ + γ - (a + β) / 2) * h v) 2 volume) :
+        E * eLpNorm (fun v => bracket v ^ (β / 2) * F v) 2 volume *
+        eLpNorm (fun v => bracket v ^ ((a + β) / 2) * g v) 2 volume *
+        eLpNorm (fun v => bracket v ^ (ℓ + γ - (a + β) / 2) * h v) 2 volume) :
     let β := γ + 2 * s
     let a := 2 * (ℓ - s)
     let L (b : ℝ) (f : V → ℝ) := weightedVelocityEnergy b f ^ (1 / 2 : ℝ)
@@ -180,7 +180,7 @@ private theorem AMUXY.JFA.enorm_far_angularTerm_background_le {J : CollisionKern
     have hb (v : V) : |m₀ v / M v ^ ρ| ≤ A := by
       rw [abs_div, abs_of_pos (hMp v), div_le_iff₀ (hMp v)]
       exact hAmp v
-    apply eLpNormWithoutMeasurability_le_mul_of_ae_le_mul
+    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
     exact ae_of_all _ fun v => by
       simp only [F, Real.norm_eq_abs, abs_mul]
       rw [mul_left_comm A]
@@ -365,9 +365,6 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_enorm_far_cutoff_background_commuta
             AEStronglyMeasurable (fun x => bracket x ^ p * v x) volume :=
           ((contDiff_bracket_rpow (E := V) p).continuous.measurable.mul hv).aestronglyMeasurable
         dsimp only
-        rw [eLpNormWithoutMeasurability_eq (hweight _ hF'),
-          eLpNormWithoutMeasurability_eq (hweight _ g.continuous.measurable),
-          eLpNormWithoutMeasurability_eq (hweight _ h.continuous.measurable)]
         exact hCest hε hF' g.continuous.measurable h.continuous.measurable)
   have hH : L β h ≤ F ^ (1 / 2 : ℝ) * H := by
     simpa only [L, H, β, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : 0 ≤ (1 / 2 : ℝ))]

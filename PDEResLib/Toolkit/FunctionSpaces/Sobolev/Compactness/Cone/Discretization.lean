@@ -165,11 +165,8 @@ theorem totallyBounded_of_forall_exists_equicontinuousOn {ι : Type*} {Ω : Set 
     exact add_le_add (add_le_add le_rfl hmid) hlast
   have hsum := eLpNorm_restrict_le_sum (ν := μ) s B hΩB
     (⇑(u : Lp F p (μ.restrict Ω)) - ⇑(v : Lp F p (μ.restrict Ω))) hp1
-  rw [eLpNormWithoutMeasurability_eq
-    ((Lp.aestronglyMeasurable (u : Lp F p (μ.restrict Ω))).sub (Lp.aestronglyMeasurable
-      (v : Lp F p (μ.restrict Ω))))] at hsum
   have htot := hsum.trans (Finset.sum_le_sum fun i hi =>
-    eLpNormWithoutMeasurability_le.trans (hpiece i hi))
+    (hpiece i hi))
   rw [Finset.sum_const, nsmul_eq_mul] at htot
   have hTt : T ≠ ∞ := by finiteness
   rw [Lp.dist_def]

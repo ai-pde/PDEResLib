@@ -1,7 +1,7 @@
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Fourier.LpSpace
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Space.Embeddings
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # `B^0_{2,2} = L²`
@@ -169,8 +169,8 @@ theorem tsum_enorm_block_le (v : V) :
 
 /-- The square of the extended integral seminorm at exponent two. -/
 theorem eLpNorm_two_sq (f : V → ℂ) :
-    PDEResLib.eLpNormWithoutMeasurability f 2 volume ^ 2 = ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
-  rw [PDEResLib.eLpNormWithoutMeasurability_eq_lintegral two_ne_zero ENNReal.ofNat_ne_top,
+    eLpNorm f 2 volume ^ 2 = ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop),
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
@@ -208,8 +208,7 @@ theorem distLpNorm_blockOp_sq (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
     change (χ.blockLinfty j : V → ℂ) ξ * (𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ = _
     rw [show (χ.blockLinfty j : V → ℂ) ξ = χ.blockSchwartz j ξ from h2]
     rfl
-  rw [← PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable _),
-    PDEResLib.eLpNormWithoutMeasurability_congr_ae hae, eLpNorm_two_sq]
+  rw [eLpNorm_congr_ae hae, eLpNorm_two_sq]
   simp_rw [enorm_mul, mul_pow]
 
 /-! ### The `B^0_{2,2}` norm on the Fourier side -/
@@ -231,8 +230,7 @@ theorem besovNorm_sq (u : 𝓢'(V, ℂ)) :
 /-- `‖h‖ₑ ^ 2` is the integral `∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2`. -/
 theorem enorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :
     ‖h‖ₑ ^ 2 = ∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2 := by
-  rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def,
-    ← PDEResLib.eLpNormWithoutMeasurability_eq (Lp.aestronglyMeasurable _), eLpNorm_two_sq]
+  rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def, eLpNorm_two_sq]
 
 /-- **Tonelli**: `‖h‖²_{B^0_{2,2}} = ∫ (∑_j |θ_j(ξ)|²) |ĥ(ξ)|² dξ` for `h ∈ L²`. -/
 theorem besovNorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :

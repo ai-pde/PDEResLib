@@ -60,11 +60,10 @@ theorem eLpNorm_le_add_of_norm_le {α G H₁ H₂ : Type*} [MeasurableSpace α] 
     [NormedAddCommGroup G] [NormedAddCommGroup H₁] [NormedAddCommGroup H₂] {u : α → G}
     {v : α → H₁} {w : α → H₂} (hv : AEStronglyMeasurable v ν) (hw : AEStronglyMeasurable w ν)
     {p : ℝ≥0∞} (hp1 : 1 ≤ p) (h : ∀ x, ‖u x‖ ≤ ‖v x‖ + ‖w x‖) :
-    eLpNormWithoutMeasurability u p ν ≤ eLpNorm v p ν + eLpNorm w p ν := by
+    eLpNorm u p ν ≤ eLpNorm v p ν + eLpNorm w p ν := by
   have hb : AEStronglyMeasurable (fun x => ‖v x‖ + ‖w x‖) ν := hv.norm.add hw.norm
-  calc eLpNormWithoutMeasurability u p ν ≤ eLpNorm (fun x => ‖v x‖ + ‖w x‖) p ν := by
-        rw [← eLpNormWithoutMeasurability_eq hb]
-        refine eLpNormWithoutMeasurability_mono_eNorm_ae (Eventually.of_forall fun x => ?_)
+  calc eLpNorm u p ν ≤ eLpNorm (fun x => ‖v x‖ + ‖w x‖) p ν := by
+        refine eLpNorm_mono_eNorm_ae (by fun_prop) (Eventually.of_forall fun x => ?_)
         rw [← ofReal_norm, ← ofReal_norm, Real.norm_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
         exact ENNReal.ofReal_le_ofReal (h x)
     _ ≤ eLpNorm (fun x => ‖v x‖) p ν + eLpNorm (fun x => ‖w x‖) p ν := eLpNorm_add_le hp1
@@ -76,7 +75,6 @@ private theorem eLpNorm_le_add_of_norm_le_of_aestronglyMeasurable {α G H₁ H�
     (hu : AEStronglyMeasurable u ν) (hv : AEStronglyMeasurable v ν) (hw : AEStronglyMeasurable w ν)
     {p : ℝ≥0∞} (hp : 1 ≤ p) (h : ∀ x, ‖u x‖ ≤ ‖v x‖ + ‖w x‖) :
     eLpNorm u p ν ≤ eLpNorm v p ν + eLpNorm w p ν := by
-  rw [← eLpNormWithoutMeasurability_eq hu]
   exact eLpNorm_le_add_of_norm_le hv hw hp h
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

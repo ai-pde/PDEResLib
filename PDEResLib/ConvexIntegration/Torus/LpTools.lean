@@ -28,9 +28,9 @@ theorem eLpNorm_one_eq {f : (ι → ℝ) → ℝ} (hc : Continuous f) :
 
 /-- A component is bounded by the (sup-)norm: `‖Fⱼ‖_{L^p} ≤ ‖F‖_{L^p}`. -/
 theorem eLpNorm_apply_le {δ : Type*} [Fintype δ] (F : (ι → ℝ) → δ → ℝ) (j : δ) (p : ℝ≥0∞) :
-    PDEResLib.eLpNormWithoutMeasurability (fun x => F x j) p (vol ι) ≤
-      PDEResLib.eLpNormWithoutMeasurability F p (vol ι) :=
-  PDEResLib.eLpNormWithoutMeasurability_mono_eNorm_ae (Eventually.of_forall fun x =>
+    eLpNorm (fun x => F x j) p (vol ι) ≤
+      eLpNorm F p (vol ι) :=
+  eLpNorm_mono_eNorm_ae (by fun_prop) (Eventually.of_forall fun x =>
     eNorm_le_iff_norm_le.mpr (norm_le_pi_norm (F x) j))
 
 /-- The component bound using the Mathlib seminorm on a.e. strongly measurable vector fields. -/

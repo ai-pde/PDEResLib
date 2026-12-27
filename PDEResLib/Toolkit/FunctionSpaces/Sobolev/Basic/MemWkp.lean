@@ -1,5 +1,5 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Basic.WeakDeriv
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Sobolev functions: the predicate `MemWkp`
@@ -337,9 +337,9 @@ theorem norm_weakFDeriv (f : E → F) (x : E) :
 
 /-- The weak differential and the weak first differential have the same `Lᵖ` norms. -/
 theorem eLpNorm_weakFDeriv (f : E → F) (p : ℝ≥0∞) (ν : Measure E) :
-    eLpNormWithoutMeasurability (weakFDeriv μ Ω f) p ν =
-      eLpNormWithoutMeasurability (weakIteratedFDeriv μ Ω 1 f) p ν :=
-  eLpNormWithoutMeasurability_congr_eNorm_ae (Eventually.of_forall fun x => by
+    eLpNorm (weakFDeriv μ Ω f) p ν =
+      eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν :=
+  eLpNorm_congr_eNorm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => by
     rw [← ofReal_norm, ← ofReal_norm, norm_weakFDeriv])
 
 section Uniqueness

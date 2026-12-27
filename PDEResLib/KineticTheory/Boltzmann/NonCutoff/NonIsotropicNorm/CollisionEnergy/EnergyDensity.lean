@@ -56,8 +56,7 @@ private theorem eLpNorm_collisionEnergyVector_eq (K : CollisionKernel d) {g : V 
     fun_prop
   have hE : eLpNorm (collisionEnergyVector g) 2 K.collisionMeasure ^ 2 =
       nonIsotropicEnergy K g := by
-    rw [← eLpNormWithoutMeasurability_eq (measurable_collisionEnergyVector hg).aestronglyMeasurable,
-      eLpNorm_two_sq]
+    rw [eLpNorm_two_sq]
     simp_rw [h]
     rw [lintegral_add_left hM]
     rfl

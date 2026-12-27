@@ -125,10 +125,10 @@ theorem eLpNorm_two_lintegral_mul_sub_le {K L : E → ℝ≥0∞} (hK : AEMeasur
 /-- The norm of `L²((1 + ‖ξ‖²)^s dξ)` as a weighted `L²` norm:
 `‖H‖_{L²(⟨ξ⟩^{2s})} = ‖ξ ↦ ⟨ξ⟩ˢ ‖H(ξ)‖‖_{L²}`. -/
 theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul {G : Type*} [NormedAddCommGroup G] (s : ℝ)
-    (H : E → G) : eLpNormWithoutMeasurability H 2 (hsMeasure E s) =
-      eLpNormWithoutMeasurability (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
-  rw [eLpNorm_two_hsMeasure, eLpNormWithoutMeasurability_eq_lintegral two_ne_zero
-    ENNReal.ofNat_ne_top]
+    (H : E → G) : eLpNorm H 2 (hsMeasure E s) =
+      eLpNorm (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
+  rw [eLpNorm_two_hsMeasure, eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero
+    ENNReal.ofNat_ne_top (by fun_prop)]
   simp only [enorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
   congr 1
   refine lintegral_congr fun ξ => ?_
@@ -142,8 +142,7 @@ theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable
     {G : Type*} [NormedAddCommGroup G] (s : ℝ) {H : E → G} (hH : AEStronglyMeasurable H volume) :
     eLpNorm H 2 (hsMeasure E s) =
       eLpNorm (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
-  rw [← eLpNormWithoutMeasurability_eq (hH.mono_ac (hsMeasure_absolutelyContinuous s)),
-    eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul]
+  rw [eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul]
   exact eLpNormWithoutMeasurability_eq ((measurable_ofReal_bracket s).aemeasurable.mul
     hH.enorm).aestronglyMeasurable
 
@@ -277,7 +276,7 @@ theorem ae_convolutionExistsAt_of_memLp {G₁ : E → F₁} {G₂ : E → F₂} 
   have hKi : ∫⁻ η, K η = ∫⁻ η, ‖G₁ η‖ₑ :=
     lintegral_congr_ae (hG₁.1.ae_eq_mk.mono fun η h => by simp only [K, h])
   have hLi : ∫⁻ η, L η ^ 2 = eLpNorm G₂ 2 volume ^ 2 := by
-    rw [← eLpNormWithoutMeasurability_eq hG₂.aestronglyMeasurable, eLpNorm_two_sq]
+    rw [eLpNorm_two_sq]
     exact lintegral_congr_ae (hG₂.aestronglyMeasurable.ae_eq_mk.mono fun η h => by simp only [L, h])
   have hfin : ∫⁻ ξ, (∫⁻ η, K η * L (ξ - η)) ^ 2 ≠ ⊤ := by
     refine ne_top_of_le_ne_top ?_ (lintegral_convolution_sq_le hK.aemeasurable hL)

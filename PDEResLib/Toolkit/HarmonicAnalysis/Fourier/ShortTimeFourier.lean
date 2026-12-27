@@ -96,8 +96,6 @@ theorem lintegral_enorm_sq_fourier_schwartz (h : 𝓢(E, H)) :
   have h1 := SchwartzMap.norm_fourier_toL2_eq h
   rw [SchwartzMap.norm_toLp, SchwartzMap.norm_toLp] at h1
   rw [← eLpNorm_two_sq, ← eLpNorm_two_sq,
-    eLpNormWithoutMeasurability_eq (𝓕 h).continuous.aestronglyMeasurable,
-    eLpNormWithoutMeasurability_eq h.continuous.aestronglyMeasurable,
     (ENNReal.toReal_eq_toReal_iff' ((𝓕 h).memLp 2 volume).eLpNorm_ne_top
       (h.memLp 2 volume).eLpNorm_ne_top).1 h1]
 

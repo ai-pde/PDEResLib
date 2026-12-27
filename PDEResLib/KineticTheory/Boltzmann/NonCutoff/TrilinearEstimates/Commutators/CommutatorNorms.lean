@@ -33,8 +33,6 @@ private theorem AMUXY.JFA.eLpNorm_schwartz_weightedMeasure (p : ℝ) (f : S) :
     (f : V → ℝ)
   have hmul : AEStronglyMeasurable (fun v => √(w v) • f v) (volume : Measure V) :=
     w.continuous_of_top.measurable.sqrt.aestronglyMeasurable.smul f.continuous.aestronglyMeasurable
-  rw [eLpNormWithoutMeasurability_eq hmul,
-    eLpNormWithoutMeasurability_eq f.continuous.aestronglyMeasurable] at h
   have hw (v : V) : Real.sqrt (w v) = bracket v ^ p := by
     rw [show w v = bracket v ^ (2 * p) from rfl, Real.sqrt_eq_rpow,
       ← Real.rpow_mul (bracket_pos v).le, show 2 * p * (1 / 2) = p by ring]

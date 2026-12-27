@@ -148,9 +148,9 @@ theorem lintegral_hsMeasure (s : ℝ) (g : E → ℝ≥0∞) :
 omit [InnerProductSpace ℂ F] [CompleteSpace F] in
 /-- The `L²((1 + ‖ξ‖²)^s dξ)` norm of a function: `(∫ (1 + ‖ξ‖²)^s ‖G(ξ)‖² dξ)^{1/2}`. -/
 theorem eLpNorm_two_hsMeasure (s : ℝ) (G : E → F) :
-    eLpNormWithoutMeasurability G 2 (hsMeasure E s) =
+    eLpNorm G 2 (hsMeasure E s) =
       (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ) := by
-  rw [eLpNormWithoutMeasurability_eq_lintegral two_ne_zero ENNReal.ofNat_ne_top,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop),
     lintegral_hsMeasure]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
 

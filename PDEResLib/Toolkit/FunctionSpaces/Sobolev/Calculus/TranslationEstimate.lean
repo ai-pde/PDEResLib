@@ -277,9 +277,7 @@ theorem MemWkp.eLpNorm_sub_comp_add_le_of_subset (hf : MemWkp μ Ω p 1 f) (hp1 
       (𝓝 (0 + ‖h‖ₑ * (0 + D) + 0)) :=
     (hα.add (ENNReal.Tendsto.const_mul (hβ.add tendsto_const_nhds) (Or.inr enorm_ne_top))).add hα
   rw [zero_add, zero_add, add_zero] at hlim
-  rw [← eLpNormWithoutMeasurability_eq (hf.memLp_weakFDeriv le_rfl).aestronglyMeasurable,
-    eLpNorm_weakFDeriv,
-    eLpNormWithoutMeasurability_eq (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable]
+  rw [eLpNorm_weakFDeriv]
   exact ge_of_tendsto hlim hbound
 
 /-- **The translation estimate for `W^{1,p}`**: let `f ∈ W^{1,p}(Ω; F)`, `1 ≤ p < ∞`, and let
@@ -356,9 +354,8 @@ theorem MemWkp.eLpNorm_sub_comp_add_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 ≤ p)
       hf.aestronglyMeasurable h₁).sub
       (hf.aestronglyMeasurable.mono_measure (Measure.restrict_mono h₀ le_rfl))
   refine (eLpNorm_mono_measure _ (Measure.restrict_mono hAB le_rfl)).trans ?_
-  rw [← eLpNormWithoutMeasurability_eq hm]
   exact eLpNorm_restrict_iUnion_le hp0 hp (fun n => (hBo n).measurableSet) hBmono
-    fun n => eLpNormWithoutMeasurability_le.trans (hpiece n)
+    fun n => (hpiece n)
 
 /-- **The translation estimate for `W^{1,p}`, integrated form**: under the assumptions of
 `MemWkp.eLpNorm_sub_comp_add_le`, `∫_A ‖f (x + h) - f x‖ᵖ ≤ ‖h‖ᵖ ∫_Ω ‖Df‖ᵖ`. -/

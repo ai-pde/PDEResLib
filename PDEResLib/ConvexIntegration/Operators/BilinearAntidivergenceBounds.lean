@@ -74,19 +74,19 @@ theorem sum_supNorm_pd_pd_le_c2Norm (f : (Fin d → ℝ) → ℝ) (i : Fin d) :
 /-- `‖φ F‖_{L^p} ≤ sup|φ| ‖F‖_{L^p}` for bounded `φ`. -/
 theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hb : BddAbove (range fun x => ‖φ x‖))
     (p : ℝ≥0∞) :
-    PDEResLib.eLpNormWithoutMeasurability (fun x => φ x * F x) p (vol (Fin d))
-      ≤ ENNReal.ofReal (supNorm φ) * PDEResLib.eLpNormWithoutMeasurability F p (vol (Fin d)) := by
-  refine PDEResLib.eLpNormWithoutMeasurability_le_mul_of_ae_le_mul
+    eLpNorm (fun x => φ x * F x) p (vol (Fin d))
+      ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) := by
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
     (Eventually.of_forall fun x => ?_)
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (norm_le_supNorm hb x) (norm_nonneg _)
 
 /-- If `φ` is periodic and `φ` is continuous, then the $L^{p}$ seminorm of `fun x => φ x * F x`
-for `vol (Fin d)` is bounded above by `ENNReal.ofReal (supNorm φ) * PDEResLib.eLpNormWithoutMeasurability F p (vol (Fin d))`. -/
+for `vol (Fin d)` is bounded above by `ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d))`. -/
 theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ)
     (hc : Continuous φ) (p : ℝ≥0∞) :
-    PDEResLib.eLpNormWithoutMeasurability (fun x => φ x * F x) p (vol (Fin d))
-      ≤ ENNReal.ofReal (supNorm φ) * PDEResLib.eLpNormWithoutMeasurability F p (vol (Fin d)) :=
+    eLpNorm (fun x => φ x * F x) p (vol (Fin d))
+      ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) :=
   Torus.eLpNorm_mul_le_supNorm_mul (hφ.bddAbove_norm hc) p
 
 private theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul_of_continuous
@@ -95,8 +95,7 @@ private theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul_of_continuous
       ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) := by
   have hm : AEStronglyMeasurable (fun x => φ x * F x) (vol (Fin d)) :=
     (hc.mul hF).aestronglyMeasurable
-  simpa only [PDEResLib.eLpNormWithoutMeasurability_eq hm,
-    PDEResLib.eLpNormWithoutMeasurability_eq hF.aestronglyMeasurable] using
+  simpa only [] using
     hφ.eLpNorm_mul_le_supNorm_mul (F := F) hc p
 
 /-- `‖∇f ⬝ F‖_{L^p} ≤ Σᵢ sup|∂ᵢ f| ‖Fᵢ‖_{L^p}`. -/
@@ -135,9 +134,7 @@ theorem eLpNorm_antidiv_nsmul_apply_le (hg : IsPeriodic g) (hgc : Continuous g) 
   have hd : Continuous (fun x => antidiv g ((n : ℝ) • x) j) :=
     hc.comp (continuous_const_smul (n : ℝ))
   rw [antidiv_nsmul_apply hg hgc hn j, eLpNorm_const_smul,
-    ← PDEResLib.eLpNormWithoutMeasurability_eq hd.aestronglyMeasurable,
-    eLpNorm_nsmul ((hg.antidiv hgc).apply j) hn hp',
-    PDEResLib.eLpNormWithoutMeasurability_eq hc.aestronglyMeasurable, enorm_inv (by exact_mod_cast hn),
+    eLpNorm_nsmul ((hg.antidiv hgc).apply j) hn hp', enorm_inv (by exact_mod_cast hn),
     Real.enorm_natCast]
   gcongr
   exact eLpNorm_antidiv_apply_le hg hgc hp hp' j
@@ -165,9 +162,7 @@ theorem eLpNorm_pd_antidiv_nsmul_apply_le (hg : IsPeriodic g) (hgc : ContDiff �
   have hd : Continuous (fun x => pd i (fun y => antidiv g y j) ((n : ℝ) • x)) :=
     hc.comp (continuous_const_smul (n : ℝ))
   rw [pd_antidiv_nsmul_apply hg hgc hn i j,
-    ← PDEResLib.eLpNormWithoutMeasurability_eq hd.aestronglyMeasurable,
-    eLpNorm_nsmul (((hg.antidiv hgc.continuous).apply j).pd i) hn hp',
-    PDEResLib.eLpNormWithoutMeasurability_eq hc.aestronglyMeasurable]
+    eLpNorm_nsmul (((hg.antidiv hgc.continuous).apply j).pd i) hn hp']
   exact eLpNorm_pd_antidiv_apply_le hg hgc hp hp' i j
 
 end dilated
@@ -381,8 +376,8 @@ section vec
 /-- `‖φ F‖_{L^p} ≤ K ‖F‖_{L^p}` when `|φ| ≤ K` for periodic continuous `φ`. -/
 theorem eLpNorm_mul_le_of_abs_le {d : ℕ} {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ)
     (hc : Continuous φ) {K : ℝ} (hK0 : 0 ≤ K) (hK : ∀ x, |φ x| ≤ K) (p : ℝ≥0∞) :
-    PDEResLib.eLpNormWithoutMeasurability (fun x => φ x * F x) p (vol (Fin d))
-      ≤ ENNReal.ofReal K * PDEResLib.eLpNormWithoutMeasurability F p (vol (Fin d)) := by
+    eLpNorm (fun x => φ x * F x) p (vol (Fin d))
+      ≤ ENNReal.ofReal K * eLpNorm F p (vol (Fin d)) := by
   refine (hφ.eLpNorm_mul_le_supNorm_mul hc p).trans ?_
   gcongr
   exact supNorm_le hK0 fun x => by simpa [Real.norm_eq_abs] using hK x
@@ -394,8 +389,7 @@ theorem eLpNorm_mul_le_of_abs_le_of_continuous {d : ℕ} {φ F : (Fin d → ℝ)
       ≤ ENNReal.ofReal K * eLpNorm F p (vol (Fin d)) := by
   have hm : AEStronglyMeasurable (fun x => φ x * F x) (vol (Fin d)) :=
     (hc.mul hF).aestronglyMeasurable
-  simpa only [PDEResLib.eLpNormWithoutMeasurability_eq hm,
-    PDEResLib.eLpNormWithoutMeasurability_eq hF.aestronglyMeasurable] using
+  simpa only [] using
     eLpNorm_mul_le_of_abs_le (F := F) hφ hc hK0 hK p
 
 end vec

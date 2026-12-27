@@ -98,7 +98,7 @@ theorem dyadicPointEstimate_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : l
       IsPucciSuper lam Lam f Ω v → ContinuousOn f Ω → (∀ x ∈ Ω, 0 ≤ v x) →
       (∀ y ∈ (euclideanUnitCube d).top, closedBall y (1 / (2 * r)) ⊆ Ω) → 0 < a →
       (∀ y ∈ (euclideanUnitCube d).top, a ≤ v y) →
-      ENNReal.ofReal (1 / (2 * r)) * eLpNormWithoutMeasurability f d (volume.restrict Ω) ≤ ENNReal.ofReal (ε₀ * a) →
+      ENNReal.ofReal (1 / (2 * r)) * eLpNorm f d (volume.restrict Ω) ≤ ENNReal.ofReal (ε₀ * a) →
       ∀ v' : E → ℝ, (∀ y ∈ (euclideanUnitCube d).top, v' y = v y) →
       DyadicPointEstimatePointwise (euclideanUnitCube d) v' M μ₀ ∧
       ((∃ y ∈ ball (unitCenter d) (θ / (2 * r)), v y ≤ 1) → a ≤ 1 →
@@ -131,9 +131,9 @@ theorem dyadicPointEstimate_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : l
       exact norm_sub_le_of_mem_dyadicCube hxP (hQP (dyadicCenter_mem _ _))
     have hvx : v x ≤ t := hv' x hxtop ▸ hxt
     have hta : a ≤ t := (hva x hxtop).trans hvx
-    have hf' : ENNReal.ofReal ρ * eLpNormWithoutMeasurability f d (volume.restrict Ω) ≤ ENNReal.ofReal (ε₀ * t) :=
-      calc ENNReal.ofReal ρ * eLpNormWithoutMeasurability f d (volume.restrict Ω)
-          ≤ ENNReal.ofReal (1 / (2 * r)) * eLpNormWithoutMeasurability f d (volume.restrict Ω) := by
+    have hf' : ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω) ≤ ENNReal.ofReal (ε₀ * t) :=
+      calc ENNReal.ofReal ρ * eLpNorm f d (volume.restrict Ω)
+          ≤ ENNReal.ofReal (1 / (2 * r)) * eLpNorm f d (volume.restrict Ω) := by
             gcongr; exact div_le_div_of_nonneg_right hs1 (by positivity)
         _ ≤ ENNReal.ofReal (ε₀ * a) := hf
         _ ≤ ENNReal.ofReal (ε₀ * t) := by gcongr
@@ -262,13 +262,12 @@ theorem lintegral_rpow_le_of_isPucciSuper (hd : 0 < d) (hl : 0 < lam) (hlL : lam
       hU _ (hΩ y hy (mem_closedBall_self (by positivity)))
     have hv := hũ.comp_affine a hσ0
     have hfT : ENNReal.ofReal (1 / (2 * r)) *
-        eLpNormWithoutMeasurability (fun x => σ ^ 2 * (1 / 2 * f (a + σ • x))) d
+        eLpNorm (fun x => σ ^ 2 * (1 / 2 * f (a + σ • x))) d
         (volume.restrict ((fun x => a + σ • x) ⁻¹' ball 0 1)) ≤ ENNReal.ofReal (ε₀ * (1 / 2)) := by
       rw [show (fun x => σ ^ 2 * (1 / 2 * f (a + σ • x))) =
           (σ ^ 2 * (1 / 2)) • fun x => f (a + σ • x)
           by funext x; simp [mul_assoc],
-        eLpNormWithoutMeasurability_const_smul, eLpNorm_comp_affine hd a hσ0,
-        eLpNormWithoutMeasurability_eq (hfc.aestronglyMeasurable measurableSet_ball), Real.enorm_of_nonneg (by positivity),
+        eLpNorm_const_smul, eLpNorm_comp_affine hd a hσ0, Real.enorm_of_nonneg (by positivity),
         ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
         ← ENNReal.ofReal_mul (by positivity)]
       calc _ ≤ ENNReal.ofReal (1 / (2 * r) * (σ ^ 2 * (1 / 2)) * σ⁻¹) * ENNReal.ofReal ε₀ := by

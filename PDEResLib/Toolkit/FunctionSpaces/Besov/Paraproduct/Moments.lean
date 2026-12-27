@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import PDEResLib.Toolkit.FunctionSpaces.Besov.Paraproduct.Function
 
 /-!
@@ -273,10 +273,10 @@ theorem eLpNorm_fderiv_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (e
   field_simp
 
 theorem eLpNorm_fderiv_apply_le (F : V → ℂ) (e : V) :
-    eLpNormWithoutMeasurability (fun t => fderiv ℝ F t e) 1 volume ≤
-      eLpNormWithoutMeasurability (fderiv ℝ F) 1 volume * ‖e‖ₑ := by
+    eLpNorm (fun t => fderiv ℝ F t e) 1 volume ≤
+      eLpNorm (fderiv ℝ F) 1 volume * ‖e‖ₑ := by
   rw [mul_comm, ← ofReal_norm]
-  exact eLpNormWithoutMeasurability_le_mul_of_ae_le_mul
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
     (ae_of_all _ fun t => ((fderiv ℝ F t).le_opNorm e).trans_eq (mul_comm _ _))
 
 theorem eLpNorm_fderiv_apply_le_of_aestronglyMeasurable {F : V → ℂ} (e : V)
@@ -284,7 +284,6 @@ theorem eLpNorm_fderiv_apply_le_of_aestronglyMeasurable {F : V → ℂ} (e : V)
     eLpNorm (fun t => fderiv ℝ F t e) 1 volume ≤ eLpNorm (fderiv ℝ F) 1 volume * ‖e‖ₑ := by
   have he : AEStronglyMeasurable (fun t => fderiv ℝ F t e) volume :=
     hF.apply_continuousLinearMap e
-  rw [← eLpNormWithoutMeasurability_eq he, ← eLpNormWithoutMeasurability_eq hF]
   exact eLpNorm_fderiv_apply_le F e
 
 /-- **Commutator estimate** for a Schwartz kernel and a Lipschitz function:

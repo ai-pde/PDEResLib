@@ -103,8 +103,7 @@ theorem MemWsp.add (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp 
   ⟨hf.1.add hg.1, fun hs => by
     rw [fracDiffENorm_congr_ae (hf.1.weakIteratedFDeriv_add hg.1 le_rfl), fracDiffENorm,
       fracDiffQuot_add]
-    exact eLpNormWithoutMeasurability_le.trans_lt
-      (((memLp_fracDiffQuot (hf.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hf.2 hs)).add
+    exact (((memLp_fracDiffQuot (hf.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hf.2 hs)).add
         (memLp_fracDiffQuot (hg.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hg.2 hs))).eLpNorm_lt_top)⟩
 
 /-- `W^{s,p}(Ω)` is closed under subtraction (every `p`). -/
@@ -142,7 +141,7 @@ theorem homogeneousWspENorm_natCast (k : ℕ) :
 /-- **Order `0`**: the seminorm is `‖f‖_{Lᵖ(Ω)}`, for every `f`. -/
 @[simp]
 theorem homogeneousWspENorm_zero_order :
-    homogeneousWspENorm μ Ω p 0 f = eLpNormWithoutMeasurability f p (μ.restrict Ω) := by
+    homogeneousWspENorm μ Ω p 0 f = eLpNorm f p (μ.restrict Ω) := by
   simpa using homogeneousWspENorm_natCast (μ := μ) (Ω := Ω) (p := p) (f := f) 0
 
 omit [BorelSpace E] in

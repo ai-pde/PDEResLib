@@ -91,7 +91,7 @@ theorem continuousLp_of_limit {F : ℝ → (ι → ℝ) → E} (hF : IsSmoothPer
     rw [hf₁ t ht, hf₁ t₀ hmem]
     have hm : AEStronglyMeasurable (fun x => g t x - g t₀ x) (vol ι) :=
       (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)
-    rw [PDEResLib.eLpNormWithoutMeasurability_eq hm, eLpNorm_coe_sub_coe]
+    rw [eLpNorm_coe_sub_coe]
   · -- endpoint: `t₀ = 0` or `t₀ = 1`
     have hcases : t₀ = 0 ∨ t₀ = 1 := by
       rcases ht₀ with ⟨h0, h1⟩
@@ -111,10 +111,10 @@ theorem continuousLp_of_limit {F : ℝ → (ι → ℝ) → E} (hF : IsSmoothPer
       (Eventually.of_forall fun _ => by simp) ?_
     filter_upwards [hside, self_mem_nhdsWithin] with t ht htI
     by_cases htm : t ∈ Ioo (0 : ℝ) 1
-    · exact PDEResLib.eLpNormWithoutMeasurability_le.trans (hend t₀ hmem t htm ht)
+    · exact (hend t₀ hmem t htm ht)
     · -- `t` is itself an endpoint: both values are those of `F`
       rw [hf₂ t htm, hf₂ t₀ hmem]
-      exact PDEResLib.eLpNormWithoutMeasurability_le.trans le_add_self
+      exact le_add_self
 
 end generic
 

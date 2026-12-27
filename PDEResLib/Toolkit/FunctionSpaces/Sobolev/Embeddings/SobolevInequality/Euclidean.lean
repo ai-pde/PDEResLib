@@ -81,16 +81,16 @@ theorem eLpNorm_le_sum_eLpNorm_apply_single' {A : α → EuclideanSpace ℝ (Fin
 
 /-- `Σᵢ ‖A eᵢ‖_{Lᵖ} ≤ n ‖A‖_{Lᵖ}` for a family `A` of `1`-multilinear maps on `ℝⁿ`. -/
 theorem sum_eLpNorm_apply_single_le (A : α → EuclideanSpace ℝ (Fin n) [×1]→L[ℝ] F) :
-    ∑ i, eLpNormWithoutMeasurability (fun x => A x fun _ => EuclideanSpace.single i 1) p ν ≤
-      n * eLpNormWithoutMeasurability A p ν := by
-  calc ∑ i, eLpNormWithoutMeasurability (fun x => A x fun _ => EuclideanSpace.single i 1) p ν
-      ≤ ∑ _i : Fin n, eLpNormWithoutMeasurability A p ν := by
+    ∑ i, eLpNorm (fun x => A x fun _ => EuclideanSpace.single i 1) p ν ≤
+      n * eLpNorm A p ν := by
+  calc ∑ i, eLpNorm (fun x => A x fun _ => EuclideanSpace.single i 1) p ν
+      ≤ ∑ _i : Fin n, eLpNorm A p ν := by
         refine Finset.sum_le_sum fun i _ =>
-          eLpNormWithoutMeasurability_mono_eNorm_ae (ae_of_all _ fun x => ?_)
+          eLpNorm_mono_eNorm_ae (by fun_prop) (ae_of_all _ fun x => ?_)
         rw [← ofReal_norm, ← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal (by
           simpa using (A x).le_opNorm fun _ => EuclideanSpace.single i (1 : ℝ))
-    _ = n * eLpNormWithoutMeasurability A p ν := by simp
+    _ = n * eLpNorm A p ν := by simp
 
 /-- `Σᵢ ‖A eᵢ‖_{Lᵖ} ≤ n ‖A‖_{Lᵖ}` for a family `A` of continuous linear maps on `ℝⁿ`. -/
 theorem sum_eLpNorm_apply_single_le' (A : α → EuclideanSpace ℝ (Fin n) →L[ℝ] F) :
@@ -130,11 +130,10 @@ theorem MemWkp.sum_eLpNorm_weakPartialDeriv_le (hu : MemWkp μ Ω p 1 u) (r : �
     (continuous_eval_const _).comp_aestronglyMeasurable hm
   calc ∑ i, eLpNorm (fun x => weakIteratedFDeriv μ Ω 1 u x
         (fun _ => EuclideanSpace.single i 1)) r (μ.restrict Ω)
-      = ∑ i, eLpNormWithoutMeasurability (fun x => weakIteratedFDeriv μ Ω 1 u x
+      = ∑ i, eLpNorm (fun x => weakIteratedFDeriv μ Ω 1 u x
           (fun _ => EuclideanSpace.single i 1)) r (μ.restrict Ω) :=
         Finset.sum_congr rfl fun i _ => (eLpNormWithoutMeasurability_eq (hD i)).symm
     _ ≤ _ := by
-      rw [← eLpNormWithoutMeasurability_eq hm]
       exact sum_eLpNorm_apply_single_le _
 
 end Weak

@@ -235,10 +235,10 @@ theorem lintegral_enorm_sq_le_velocityFrequencyEnergy_add_localDeriv
       ‖t‖ₑ ^ 2 * ∫⁻ η in Ω, ‖D η‖ₑ ^ 2 := by
     calc ∫⁻ η in A, ‖F (η + t • k) - F η‖ₑ ^ 2
         = eLpNorm (fun η => F (η + t • k) - F η) 2 (volume.restrict A) ^ 2 :=
-          by rw [← eLpNormWithoutMeasurability_eq hFm, eLpNorm_two_sq]
+          by rw [eLpNorm_two_sq]
       _ ≤ eLpNorm (t • D) 2 (volume.restrict Ω) ^ 2 := by gcongr
       _ = ∫⁻ η in Ω, ‖(t • D) η‖ₑ ^ 2 := by
-        rw [← eLpNormWithoutMeasurability_eq hDm, eLpNorm_two_sq]
+        rw [eLpNorm_two_sq]
       _ = _ := by
         simp only [Pi.smul_apply, enorm_smul, mul_pow]
         exact lintegral_const_mul' _ _ (by simp)

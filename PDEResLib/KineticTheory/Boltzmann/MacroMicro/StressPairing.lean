@@ -34,9 +34,9 @@ private theorem exists_schwartz_weakFDeriv_approximation {g : E → ℝ}
     ((φ n).contDiff.continuous_iteratedFDeriv (by simp)).aestronglyMeasurable
   have hBm : AEStronglyMeasurable B μ :=
     (hg.memLp_weakIteratedFDeriv_top le_rfl).aestronglyMeasurable
-  have hraw : Tendsto (fun n => eLpNormWithoutMeasurability (fun x => A n x - B x) 2 μ)
+  have hraw : Tendsto (fun n => eLpNorm (fun x => A n x - B x) 2 μ)
       atTop (𝓝 0) := by
-    have he (n : ℕ) : eLpNormWithoutMeasurability (fun x => A n x - B x) 2 μ =
+    have he (n : ℕ) : eLpNorm (fun x => A n x - B x) 2 μ =
         eLpNorm (A n - B) 2 μ :=
       eLpNormWithoutMeasurability_eq ((hAm n).sub hBm)
     simpa only [he] using h₁
@@ -53,7 +53,7 @@ private theorem exists_schwartz_weakFDeriv_approximation {g : E → ℝ}
       simpa only [restrict_top_eq] using (hg.memLp_weakFDeriv le_rfl).aestronglyMeasurable
     exact (ContinuousLinearMap.apply ℝ ℝ d).continuous.comp_aestronglyMeasurable hgD
   refine h.congr fun n => ?_
-  rw [eA n, eB, eLpNormWithoutMeasurability_eq ((∂_{d} (Φ n)).continuous.aestronglyMeasurable.sub hm)]
+  rw [eA n, eB]
 
 /-- Directional derivatives of a Sobolev function can be exchanged between
 two factors in their integrated scalar product. Only first derivatives

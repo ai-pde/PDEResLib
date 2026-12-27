@@ -171,7 +171,7 @@ theorem exists_eLpNorm_restrict_le_of_hasBallTranslationEstimate (c : E) {r h s 
         (Measure.restrict_mono hpre le_rfl)
     have hm : AEStronglyMeasurable (fun z => g (z + k) - g z) (μ.restrict S) :=
       hgk.sub (hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hSU le_rfl))
-    rw [← eLpNormWithoutMeasurability_eq hm, eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
+    rw [eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
     refine hest.trans_eq ?_
     rw [ENNReal.mul_rpow_of_nonneg _ _ hP.le, ENNReal.mul_rpow_of_nonneg _ _ hP.le, hK_def,
       ← mul_assoc, ENNReal.ofReal_rpow_of_pos (by positivity),
@@ -229,10 +229,9 @@ theorem exists_eLpNorm_restrict_le_fracDiffENorm_of_coneConditionOn {h θ : ℝ}
   set Y := fracDiffENorm μ U p s g
   have hm : AEStronglyMeasurable g (μ.restrict A) :=
     hg.aestronglyMeasurable.mono_measure (Measure.restrict_mono hAU le_rfl)
-  rw [← eLpNormWithoutMeasurability_eq hm]
   refine (eLpNorm_restrict_le_sum D B hB g (hp1.trans hpq)).trans ?_
   rw [Finset.sum_mul]
-  refine Finset.sum_le_sum fun d _ => eLpNormWithoutMeasurability_le.trans ?_
+  refine Finset.sum_le_sum fun d _ => ?_
   have hT := hasBallTranslationEstimate_fracDiffENorm (μ := μ) (L := L d) hp1 hp he hg.aestronglyMeasurable
   refine (hmain d U (B d) g _
     (hA.inter (isClosed_setOf_finiteCone_subset U d h (θ / 2)).measurableSet)

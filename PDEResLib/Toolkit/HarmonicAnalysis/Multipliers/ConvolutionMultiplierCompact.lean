@@ -1,4 +1,4 @@
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInequality
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
@@ -108,17 +108,15 @@ theorem Tfun_eq (a K g : G → ℝ) (x : G) : Tfun a K g x = a x * ∫ y, K (x -
 
 theorem eLpNorm_Tfun_le {a K g : G → ℝ} {M : ℝ} (ha : ∀ x, |a x| ≤ M)
     (hK : AEStronglyMeasurable K volume) (hg : AEStronglyMeasurable g volume) :
-    eLpNormWithoutMeasurability (Tfun a K g) 2 volume ≤
-      ENNReal.ofReal M * (eLpNormWithoutMeasurability K 1 volume * eLpNormWithoutMeasurability g 2 volume) := by
-  have h1 : eLpNormWithoutMeasurability (Tfun a K g) 2 volume ≤
-      ENNReal.ofReal M * eLpNormWithoutMeasurability (conv K g) 2 volume := by
-    refine eLpNormWithoutMeasurability_le_mul_of_ae_le_mul (g := conv K g)
+    eLpNorm (Tfun a K g) 2 volume ≤
+      ENNReal.ofReal M * (eLpNorm K 1 volume * eLpNorm g 2 volume) := by
+  have h1 : eLpNorm (Tfun a K g) 2 volume ≤
+      ENNReal.ofReal M * eLpNorm (conv K g) 2 volume := by
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (g := conv K g)
       (Filter.Eventually.of_forall fun x => ?_)
     rw [Tfun, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right (ha x) (abs_nonneg _)
   refine h1.trans ?_
-  rw [eLpNormWithoutMeasurability_eq hK, eLpNormWithoutMeasurability_eq hg,
-    eLpNormWithoutMeasurability_eq (aestronglyMeasurable_conv hK hg)]
   exact mul_le_mul_right (eLpNorm_conv_le hK hg) _
 
 theorem aestronglyMeasurable_Tfun {a K g : G → ℝ} (ha : Measurable a)
@@ -131,8 +129,7 @@ private theorem eLpNorm_Tfun_le_of_aestronglyMeasurable {a K g : G → ℝ} {M :
     (haM : ∀ x, |a x| ≤ M) (hK : AEStronglyMeasurable K volume)
     (hg : AEStronglyMeasurable g volume) :
     eLpNorm (Tfun a K g) 2 volume ≤ ENNReal.ofReal M * (eLpNorm K 1 volume * eLpNorm g 2 volume) := by
-  simpa only [eLpNormWithoutMeasurability_eq hm, eLpNormWithoutMeasurability_eq hK,
-    eLpNormWithoutMeasurability_eq hg] using eLpNorm_Tfun_le haM hK hg
+  simpa only [] using eLpNorm_Tfun_le haM hK hg
 
 theorem memLp_Tfun {a K g : G → ℝ} {M : ℝ} (ha : Measurable a) (haM : ∀ x, |a x| ≤ M)
     (hK : Integrable K volume) (hg : MemLp g 2 volume) : MemLp (Tfun a K g) 2 volume :=
@@ -280,9 +277,9 @@ section Multiplier
 variable {a : EuclideanSpace ℝ (Fin n) → ℝ} {M : ℝ}
 
 theorem eLpNorm_mul_le (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} :
-    eLpNormWithoutMeasurability (fun x => a x * g x) 2 volume ≤
-      ENNReal.ofReal M * eLpNormWithoutMeasurability g 2 volume := by
-  refine eLpNormWithoutMeasurability_le_mul_of_ae_le_mul
+    eLpNorm (fun x => a x * g x) 2 volume ≤
+      ENNReal.ofReal M * eLpNorm g 2 volume := by
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
     (g := g) (Filter.Eventually.of_forall fun x => ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_right (haM x) (abs_nonneg _)
@@ -291,7 +288,7 @@ private theorem eLpNorm_mul_le_of_measurable (ha : Measurable a) (haM : ∀ x, |
     {g : G → ℝ} (hg : AEStronglyMeasurable g volume) :
     eLpNorm (fun x => a x * g x) 2 volume ≤ ENNReal.ofReal M * eLpNorm g 2 volume := by
   have hm : AEStronglyMeasurable (fun x => a x * g x) volume := ha.aestronglyMeasurable.mul hg
-  simpa only [eLpNormWithoutMeasurability_eq hm, eLpNormWithoutMeasurability_eq hg]
+  simpa only []
     using eLpNorm_mul_le haM (g := g)
 
 theorem memLp_mul (ha : Measurable a) (haM : ∀ x, |a x| ≤ M) {g : G → ℝ} (hg : MemLp g 2 volume) :

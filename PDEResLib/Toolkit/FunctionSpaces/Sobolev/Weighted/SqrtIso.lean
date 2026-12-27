@@ -45,8 +45,8 @@ theorem absolutelyContinuous_withDensity_ofReal (hw : AEMeasurable w μ)
 /-- `‖√w g‖_{L²(μ)} = ‖g‖_{L²(w μ)}` for an a.e.-measurable weight `w ≥ 0` and every `g`. -/
 theorem eLpNorm_sqrt_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (hw : AEMeasurable w μ) (hnn : ∀ᵐ x ∂μ, 0 ≤ w x) (g : α → E) :
-    eLpNormWithoutMeasurability (fun x => √(w x) • g x) 2 μ =
-      eLpNormWithoutMeasurability g 2 (μ.withDensity fun x => ENNReal.ofReal (w x)) := by
+    eLpNorm (fun x => √(w x) • g x) 2 μ =
+      eLpNorm g 2 (μ.withDensity fun x => ENNReal.ofReal (w x)) := by
   rw [← eLpNorm_rpow_smul hw hnn two_ne_zero ENNReal.ofNat_ne_top g]
   congr 1
   funext x
@@ -64,9 +64,8 @@ theorem memLp_sqrt_smul (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x
   have hm : AEStronglyMeasurable (fun x => √(w x) • g x) μ :=
     hw.sqrt.aestronglyMeasurable.smul
       (hg.aestronglyMeasurable.mono_ac (absolutelyContinuous_withDensity_ofReal hw hpos))
-  rw [memLp_iff, ← eLpNormWithoutMeasurability_eq hm,
-    eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le),
-    eLpNormWithoutMeasurability_eq hg.aestronglyMeasurable]
+  rw [memLp_iff,
+    eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le)]
   exact hg.eLpNorm_lt_top
 
 omit [NormedSpace 𝕜 E] [IsScalarTower ℝ 𝕜 E] in
@@ -76,11 +75,10 @@ theorem memLp_inv_sqrt_smul (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 <
     MemLp (fun x => (√(w x))⁻¹ • g x) 2 (μ.withDensity fun x => ENNReal.ofReal (w x)) := by
   have hm : AEStronglyMeasurable (fun x => (√(w x))⁻¹ • g x) μ :=
     hw.sqrt.inv.aestronglyMeasurable.smul hg.aestronglyMeasurable
-  rw [memLp_iff, ← eLpNormWithoutMeasurability_eq (hm.mono_ac (withDensity_absolutelyContinuous μ _)),
+  rw [memLp_iff,
     ← eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le)]
   have hm' : AEStronglyMeasurable (fun x => √(w x) • ((√(w x))⁻¹ • g x)) μ :=
     hw.sqrt.aestronglyMeasurable.smul hm
-  rw [eLpNormWithoutMeasurability_eq hm']
   refine (eLpNorm_congr_ae (hpos.mono fun x hx => ?_)).trans_lt hg.eLpNorm_lt_top
   rw [smul_smul, mul_inv_cancel₀ (Real.sqrt_pos.2 hx).ne', one_smul]
 
@@ -127,9 +125,8 @@ def sqrtWeightIso (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x) :
   norm_map' f := by
     simp only [LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
     have hm := (memLp_sqrt_smul hw hpos (Lp.memLp f)).aestronglyMeasurable
-    rw [Lp.norm_toLp, ← eLpNormWithoutMeasurability_eq hm,
-      eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le),
-      eLpNormWithoutMeasurability_eq (Lp.memLp f).aestronglyMeasurable, Lp.norm_def]
+    rw [Lp.norm_toLp,
+      eLpNorm_sqrt_smul hw (hpos.mono fun x hx => hx.le), Lp.norm_def]
 
 /-- `sqrtWeightIso` is multiplication by `√w`. -/
 theorem sqrtWeightIso_apply_ae (hw : AEMeasurable w μ) (hpos : ∀ᵐ x ∂μ, 0 < w x)

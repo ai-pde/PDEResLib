@@ -210,8 +210,6 @@ theorem eLpNorm_avg_le (hh : IsPeriodic h) (hc : Continuous h) {p : ENNReal} (hp
         refine lintegral_congr fun t => ?_
         have hm : AEStronglyMeasurable (fun x => h (x + t • unitVec j)) (vol ι) :=
           (hc.comp (continuous_add_const (t • unitVec j))).aestronglyMeasurable
-        rw [← PDEResLib.eLpNormWithoutMeasurability_eq hm,
-          ← PDEResLib.eLpNormWithoutMeasurability_eq hc.aestronglyMeasurable]
         exact eLpNorm_add_right hh (t • unitVec j) hp'
     _ = eLpNorm h p (vol ι) := by
         rw [lintegral_const, ParametricIntegral.μI_univ, mul_one]

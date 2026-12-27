@@ -72,11 +72,11 @@ theorem integral_comp [NormedSpace ℝ E] {f : (ι → ℝ) → E} (hf : IsPerio
 /-- **Invariance of the `L^p` norm** (Lemma 3.3, `k = 0`): `‖f ∘ Φ‖_{L^p} = ‖f‖_{L^p}` for
 periodic `f` and `p < ∞`. -/
 theorem eLpNorm_comp {f : (ι → ℝ) → E} (hf : IsPeriodic f) {p : ℝ≥0∞} (hp : p ≠ ⊤) :
-    PDEResLib.eLpNormWithoutMeasurability (fun x => f (Φ x)) p (vol ι) =
-      PDEResLib.eLpNormWithoutMeasurability f p (vol ι) := by
+    eLpNorm (fun x => f (Φ x)) p (vol ι) =
+      eLpNorm f p (vol ι) := by
   rcases eq_or_ne p 0 with rfl | hp0
-  · simp [PDEResLib.eLpNormWithoutMeasurability]
-  simp only [PDEResLib.eLpNormWithoutMeasurability_eq_lintegral hp0 hp]
+  · simp [eLpNorm]
+  simp only [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop)]
   congr 1
   exact Φ.setLIntegral_cube_comp (hf.comp' fun v => ‖v‖ₑ ^ p.toReal)
 
@@ -86,8 +86,6 @@ theorem eLpNorm_comp_of_continuous {f : (ι → ℝ) → E} (hf : IsPeriodic f)
     eLpNorm (fun x => f (Φ x)) p (vol ι) = eLpNorm f p (vol ι) := by
   have hm : AEStronglyMeasurable (fun x => f (Φ x)) (vol ι) :=
     (hc.comp Φ.continuous).aestronglyMeasurable
-  rw [← PDEResLib.eLpNormWithoutMeasurability_eq hm,
-    ← PDEResLib.eLpNormWithoutMeasurability_eq hc.aestronglyMeasurable]
   exact Φ.eLpNorm_comp hf hp
 
 /-- `∫ f · (g ∘ Φ) = ∫ (f ∘ Ψ) · g` for periodic `f`, `g`. -/

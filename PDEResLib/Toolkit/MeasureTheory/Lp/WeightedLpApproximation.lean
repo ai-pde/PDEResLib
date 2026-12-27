@@ -21,18 +21,18 @@ private theorem eLpNorm_indicator_mul_sub_le {p : ℝ≥0∞} (hp₂ : p ≤ 2)
     {S : Set E} (hS : MeasurableSet S) (w χ f g : E → ℝ) {M : ℝ} (hM : 0 ≤ M)
     (hw : ∀ x ∈ S, ‖w x‖ ≤ M) (hc : ∀ x, ‖χ x‖ ≤ 1)
     (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ) :
-    eLpNormWithoutMeasurability (S.indicator (fun x => w x * (χ x * (f x - g x)))) p μ ≤
+    eLpNorm (S.indicator (fun x => w x * (χ x * (f x - g x)))) p μ ≤
       (ENNReal.ofReal M * (μ S ^ (1 / p.toReal - 1 / (2 : ℝ≥0∞).toReal))) *
-        eLpNormWithoutMeasurability (f - g) 2 μ := by
+        eLpNorm (f - g) 2 μ := by
   let u := S.indicator (fun x => w x * (χ x * (f x - g x)))
   have hs : u.support ⊆ S := by
     intro x hx
     by_contra hxS
     exact (Function.mem_support.1 hx) (indicator_of_notMem hxS _)
-  have hbound : eLpNormWithoutMeasurability u p μ ≤
-      ENNReal.ofReal M * eLpNormWithoutMeasurability (f - g) p (μ.restrict S) := by
-    rw [← eLpNormWithoutMeasurability_restrict_eq_of_support_subset hs]
-    refine eLpNormWithoutMeasurability_le_mul_of_ae_le_mul ((ae_restrict_mem (μ := μ) hS).mono
+  have hbound : eLpNorm u p μ ≤
+      ENNReal.ofReal M * eLpNorm (f - g) p (μ.restrict S) := by
+    rw [← eLpNorm_restrict_eq_of_support_subset (by fun_prop) hs]
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) ((ae_restrict_mem (μ := μ) hS).mono
       fun x hx => ?_)
     rw [show u x = w x * (χ x * (f x - g x)) from indicator_of_mem hx _, Pi.sub_apply, norm_mul,
       norm_mul, ← mul_assoc]
@@ -40,8 +40,7 @@ private theorem eLpNorm_indicator_mul_sub_le {p : ℝ≥0∞} (hp₂ : p ≤ 2)
       ((mul_le_mul_of_nonneg_left (hc x) (norm_nonneg _)).trans
         (by simpa only [mul_one] using hw x hx)) (norm_nonneg _)
   refine hbound.trans ?_
-  rw [eLpNormWithoutMeasurability_eq (hf.sub hg).restrict, eLpNormWithoutMeasurability_eq (hf.sub hg),
-    mul_assoc, mul_comm (μ S ^ _)]
+  rw [mul_assoc, mul_comm (μ S ^ _)]
   apply mul_le_mul_right
   refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp₂ (hf.sub hg).restrict).trans ?_
   rw [Measure.restrict_apply_univ]
@@ -135,8 +134,6 @@ theorem exists_schwartz_weighted_one_two_sub_lt
         (hFm.sub hg.continuous.aestronglyMeasurable))).indicator hSc.measurableSet
     have hb := eLpNorm_indicator_mul_sub_le hp₂ hSc.measurableSet w χ F g hM₀ hw hχ hFm
       hg.continuous.aestronglyMeasurable
-    rw [eLpNormWithoutMeasurability_eq hm,
-      eLpNormWithoutMeasurability_eq (hFm.sub hg.continuous.aestronglyMeasurable)] at hb
     refine hb.trans ?_
     rw [ENNReal.ofReal_toReal hne] at hdist
     exact (mul_le_mul' hM hdist).trans_eq (ENNReal.mul_div_cancel hAp hA)

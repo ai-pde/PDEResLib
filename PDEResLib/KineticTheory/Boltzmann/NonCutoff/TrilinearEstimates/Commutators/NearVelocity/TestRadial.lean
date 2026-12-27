@@ -63,7 +63,7 @@ theorem exists_lintegral_supportedRelativePower_mul_sq_le {a : ℝ} (ha : -(3 / 
       exact le_of_eq (by ac_rfl)
     · simp only [supportedRelativePower, if_neg hv, zero_mul]
       exact bot_le
-  · rw [← eLpNormWithoutMeasurability_eq g.continuous.aestronglyMeasurable, eLpNorm_two_sq]
+  · rw [eLpNorm_two_sq]
     exact lintegral_localRadial_mul_partner_le a f.continuous.measurable
       (g.continuous.measurable.enorm.pow_const 2)
 

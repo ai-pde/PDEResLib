@@ -37,7 +37,7 @@ variable {d : ℕ+}
 /-- `‖f‖_p^p = ∫ f^p` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_ofReal_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ} (hp : 0 < p)
     {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
-    eLpNormWithoutMeasurability f (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ := by
+    eLpNorm f (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ := by
   rw [eLpNormWithoutMeasurability_eq_lintegral (ENNReal.ofReal_pos.mpr hp).ne' ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul, one_div_mul_cancel hp.ne', ENNReal.rpow_one]
   refine lintegral_congr fun x => ?_
@@ -46,7 +46,7 @@ theorem eLpNorm_ofReal_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} 
 /-- `‖f‖_p = (∫ f^p)^{1/p}` for `f ≥ 0`, `0 < p < ∞`. -/
 theorem eLpNorm_eq_lintegral_rpow {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ}
     (hp : 0 < p) {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) :
-    eLpNormWithoutMeasurability f (ENNReal.ofReal p) μ = (∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ) ^ (1 / p) := by
+    eLpNorm f (ENNReal.ofReal p) μ = (∫⁻ x, ENNReal.ofReal (f x ^ p) ∂μ) ^ (1 / p) := by
   rw [← eLpNorm_ofReal_rpow hp hf, ← ENNReal.rpow_mul, mul_one_div_cancel hp.ne',
     ENNReal.rpow_one]
 
@@ -96,8 +96,7 @@ theorem exists_eLpNorm_smoothMul_le {p : ℝ} (hp : 1 ≤ p) :
         have h := hS Ω hΩ _ hw0 A hvA
         have hm := (hw0.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
         have hDm := (hw0.1.memLp_weakFDeriv le_rfl).aestronglyMeasurable
-        rwa [finrank_euclideanSpace_fin, ← eLpNormWithoutMeasurability_eq hm, ← eLpNorm_weakFDeriv,
-          eLpNormWithoutMeasurability_eq hDm] at h
+        rwa [finrank_euclideanSpace_fin, ← eLpNorm_weakFDeriv] at h
     _ ≤ S * volume A ^ (1 / ((d : ℕ) : ℝ)) *
           (ENNReal.ofReal s * eLpNorm (A.indicator G) (ENNReal.ofReal p) (volume.restrict Ω)) := by
         gcongr
@@ -293,7 +292,7 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
   have hI : ∀ {W : Set (EuclideanSpace ℝ (Fin d))}, W ⊆ B →
       eLpNorm f (ENNReal.ofReal p) (volume.restrict W) =
         (∫⁻ y in W, ENNReal.ofReal (max (u y - k) 0 ^ p)) ^ (1 / p) := fun hW => by
-    rw [← eLpNormWithoutMeasurability_eq hfm.aestronglyMeasurable, eLpNorm_eq_lintegral_rpow hp0 hf0]
+    rw [eLpNorm_eq_lintegral_rpow hp0 hf0]
     congr 1
     refine lintegral_congr_ae ((hvu' hW).mono fun y hy => ?_)
     simp only [hf, hy.1]
@@ -306,8 +305,7 @@ theorem exists_lintegral_max_sub_rpow_le_of_memWkp {p : ℝ} (hp : 1 ≤ p) :
     change eLpNorm _ _ _ = _
     have hAB : volume.restrict A ≤ volume.restrict B := Measure.restrict_mono Set.inter_subset_left le_rfl
     have hm := hDvm.mono_measure hAB
-    rw [← eLpNormWithoutMeasurability_eq hm,
-      eLpNorm_eq_lintegral_rpow hp0 (fun _ => norm_nonneg _), Measure.restrict_congr_set hAeq]
+    rw [eLpNorm_eq_lintegral_rpow hp0 (fun _ => norm_nonneg _), Measure.restrict_congr_set hAeq]
     congr 1
     refine lintegral_congr_ae ?_
     filter_upwards [ae_restrict_of_ae_restrict_of_subset Set.inter_subset_left hvg] with y hy

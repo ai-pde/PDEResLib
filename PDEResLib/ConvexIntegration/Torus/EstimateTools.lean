@@ -122,7 +122,7 @@ theorem w1pNorm_const_smul (p : ℝ≥0∞) {v : (Fin d → ℝ) → Fin d → �
   unfold w1pNorm
   have e : (fun x => c • v x) = c • v := rfl
   rw [e]
-  simp_rw [pd_const_smul hv c, PDEResLib.eLpNormWithoutMeasurability_const_smul,
+  simp_rw [pd_const_smul hv c, eLpNorm_const_smul,
     ENNReal.toReal_mul, Real.enorm_eq_ofReal_abs,
     ENNReal.toReal_ofReal (abs_nonneg c), ← Finset.mul_sum, mul_add]
 

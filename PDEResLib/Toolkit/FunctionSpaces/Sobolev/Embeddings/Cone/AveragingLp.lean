@@ -65,11 +65,11 @@ variable {α : Type*} [MeasurableSpace α] {ν : Measure α} {F : Type*} [Normed
 
 /-- `‖f‖_{L^q(S ∪ T)} ≤ ‖f‖_{L^q(S)} + ‖f‖_{L^q(T)}` for `1 ≤ q`. -/
 theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞} (hq : 1 ≤ q) :
-    eLpNormWithoutMeasurability f q (ν.restrict (S ∪ T)) ≤
-      eLpNormWithoutMeasurability f q (ν.restrict S) +
-        eLpNormWithoutMeasurability f q (ν.restrict T) := by
+    eLpNorm f q (ν.restrict (S ∪ T)) ≤
+      eLpNorm f q (ν.restrict S) +
+        eLpNorm f q (ν.restrict T) := by
   rcases eq_or_ne q ⊤ with rfl | hqt
-  · simp only [eLpNormWithoutMeasurability_top]
+  · simp only [eLpNorm_exponent_top (by fun_prop)]
     refine eLpNormEssSup_le_of_ae_enorm_bound ((ae_restrict_union_iff _ _ _).2 ⟨?_, ?_⟩)
     · filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := ν.restrict S)] with x hx
       exact hx.trans le_self_add
@@ -77,7 +77,7 @@ theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞}
       exact hx.trans le_add_self
   have hq0 : q ≠ 0 := (zero_lt_one.trans_le hq).ne'
   have hQ : 1 ≤ q.toReal := by simpa using ENNReal.toReal_mono hqt hq
-  simp only [eLpNormWithoutMeasurability_eq_lintegral hq0 hqt]
+  simp only [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqt (by fun_prop)]
   calc (∫⁻ x in S ∪ T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal)
       ≤ (∫⁻ x in S, ‖f x‖ₑ ^ q.toReal ∂ν + ∫⁻ x in T, ‖f x‖ₑ ^ q.toReal ∂ν) ^ (1 / q.toReal) :=
         ENNReal.rpow_le_rpow (lintegral_union_le _ _ _) (by positivity)
@@ -87,19 +87,19 @@ theorem eLpNorm_restrict_union_le (S T : Set α) (f : α → F) {q : ℝ≥0∞}
 /-- `‖f‖_{L^q(A)} ≤ ∑ᵢ ‖f‖_{L^q(Bᵢ)}` if `A ⊆ ⋃ᵢ Bᵢ` (a finite union), `1 ≤ q`. -/
 theorem eLpNorm_restrict_le_sum {ι : Type*} (s : Finset ι) {A : Set α} (B : ι → Set α)
     (hAB : A ⊆ ⋃ i ∈ s, B i) (f : α → F) {q : ℝ≥0∞} (hq : 1 ≤ q) :
-    eLpNormWithoutMeasurability f q (ν.restrict A) ≤
-      ∑ i ∈ s, eLpNormWithoutMeasurability f q (ν.restrict (B i)) := by
+    eLpNorm f q (ν.restrict A) ≤
+      ∑ i ∈ s, eLpNorm f q (ν.restrict (B i)) := by
   classical
   suffices H : ∀ s : Finset ι,
-      eLpNormWithoutMeasurability f q (ν.restrict (⋃ i ∈ s, B i)) ≤
-        ∑ i ∈ s, eLpNormWithoutMeasurability f q (ν.restrict (B i)) from
-    (eLpNormWithoutMeasurability_mono_measure (Measure.restrict_mono hAB le_rfl)).trans (H s)
+      eLpNorm f q (ν.restrict (⋃ i ∈ s, B i)) ≤
+        ∑ i ∈ s, eLpNorm f q (ν.restrict (B i)) from
+    (eLpNorm_mono_measure _ (Measure.restrict_mono hAB le_rfl)).trans (H s)
   intro s
   induction s using Finset.induction_on with
   | empty =>
     simp only [Finset.notMem_empty, iUnion_of_empty, iUnion_empty, Measure.restrict_empty,
       Finset.sum_empty, nonpos_iff_eq_zero]
-    rw [eLpNormWithoutMeasurability_eq (aestronglyMeasurable_zero_measure f), eLpNorm_measure_zero]
+    rw [eLpNorm_measure_zero]
   | insert a s ha ih =>
     rw [Finset.set_biUnion_insert, Finset.sum_insert ha]
     exact (eLpNorm_restrict_union_le _ _ f hq).trans (add_le_add le_rfl ih)
@@ -241,9 +241,8 @@ theorem exists_eLpNorm_restrict_le_of_coneConditionOn {h θ : ℝ} (hh : 0 < h) 
   have hq1 : 1 ≤ q := hp1.trans hpq
   have hm : AEStronglyMeasurable f (μ.restrict A) :=
     hf.memLp.aestronglyMeasurable.mono_measure (Measure.restrict_mono hAU le_rfl)
-  rw [← eLpNormWithoutMeasurability_eq hm]
   refine (eLpNorm_restrict_le_sum D B hB f hq1).trans ?_
-  refine (Finset.sum_le_sum fun i _ => eLpNormWithoutMeasurability_le).trans ?_
+  refine (Finset.sum_le_sum fun i _ => le_rfl).trans ?_
   rw [Finset.sum_mul]
   refine Finset.sum_le_sum fun d _ => ?_
   exact hmain d U (B d) f

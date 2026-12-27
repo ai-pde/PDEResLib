@@ -165,7 +165,7 @@ theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ 
     (hσ : 0 ≤ σ) {g a : E → F} (hg : MemLp g p (μ.restrict Ω)) {R ρ : ℝ} (hR : 0 ≤ R)
     (hρ : 0 < ρ) (ha : ∀ x ∈ Ω, ∃ y, closedBall y ρ ⊆ Ω ∧ ‖x - y‖ ≤ R * ρ ∧
       a x = ⨍ z in closedBall y ρ, g z ∂μ) :
-    eLpNormWithoutMeasurability (g - a) p (μ.restrict Ω) ^ p.toReal ≤
+    eLpNorm (g - a) p (μ.restrict Ω) ^ p.toReal ≤
       ENNReal.ofReal ((R + 1) ^ (n + σ * p.toReal) * ρ ^ (σ * p.toReal)) /
         μ (closedBall 0 1) * fracDiffENorm μ Ω p σ g ^ p.toReal := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
@@ -209,7 +209,7 @@ theorem eLpNorm_sub_rpow_le_fracDiffENorm (hp : 1 ≤ p) (hp' : p ≠ ∞) (hΩ 
       _ ≤ R * ρ + ρ := (norm_add_le _ _).trans (add_le_add hxy (by rwa [norm_sub_rev]))
       _ = (R + 1) * ρ := by ring
   -- integration
-  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp', ← ENNReal.rpow_mul,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (by fun_prop), ← ENNReal.rpow_mul,
     one_div_mul_cancel hq.ne', ENNReal.rpow_one,
     fracDiffENorm_rpow_eq_lintegral hp0 hp' hg.aestronglyMeasurable,
     ← lintegral_const_mul' _ _ hKt]
@@ -383,7 +383,6 @@ theorem totallyBounded_setOf_fracDiffENorm_le (hp : p ≠ ∞) (hΩm : Measurabl
         _ ≤ ρ + R₀ * ρ := (norm_add_le _ _).trans (add_le_add hi'.le (hxys i'))
         _ ≤ (R + 1) * ρ := by nlinarith [le_max_left R₀ 0]
   have hm := (Lp.aestronglyMeasurable u).sub (hmem (avg u)).aestronglyMeasurable
-  rw [eLpNormWithoutMeasurability_eq hm] at happ
   have hlt : eLpNorm (⇑u - fun x => avg u (j x)) p (μ.restrict Ω) ^ q < ENNReal.ofReal ε ^ q := by
     refine happ.trans_lt ?_
     calc ENNReal.ofReal ((R + 1 + 1) ^ e * ρ ^ (σ * q)) / m * fracDiffENorm μ Ω p σ u ^ q

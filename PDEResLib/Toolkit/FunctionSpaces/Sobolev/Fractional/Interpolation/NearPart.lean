@@ -148,7 +148,7 @@ theorem exists_fracDiffENorm_rpow_le_of_near_bound {Ω : Set E} (hΩ : μ Ω ≠
   have hG₂ : AEMeasurable (fun z : E × E => ‖g z.2‖ₑ ^ q) (ν.prod ν) :=
     (hg.enorm.pow_const q).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
   have hLp : eLpNorm g p ν ^ q = ∫⁻ x, ‖g x‖ₑ ^ q ∂ν := by
-    rw [← eLpNormWithoutMeasurability_eq hg, eLpNorm_rpow_toReal_eq_lintegral hp0 hp]
+    rw [eLpNorm_rpow_toReal_eq_lintegral hp0 hp]
   have hνu : ν univ = μ Ω := Measure.restrict_apply_univ Ω
   have hFar : ∫⁻ z in Far, F z ∂(ν.prod ν) ≤
       2 ^ q * (μ Ω * ENNReal.ofReal (δ ^ (-e))) * eLpNorm g p ν ^ q := by

@@ -59,7 +59,6 @@ theorem exists_bound_initialDefect (hρ : IsSmoothPeriodic ρ₀) (hu : IsSmooth
   have hs := isSmoothPeriodic_residualDefect hρ hu
   obtain ⟨K, hK0, hK⟩ := hs.exists_bound_nonneg 0 1
   refine ⟨K, hK0, fun t ht => ENNReal.toReal_le_of_le_ofReal hK0 ?_⟩
-  rw [← PDEResLib.eLpNormWithoutMeasurability_eq (hs.continuous_slice t).aestronglyMeasurable]
   exact eLpNorm_le_of_forall_le (hK t ht)
 
 end initial

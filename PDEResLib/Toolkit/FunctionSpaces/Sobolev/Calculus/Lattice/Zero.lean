@@ -55,9 +55,9 @@ section Convergence
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] [μ.IsAddHaarMeasure] in
 /-- **Continuity of the positive part in `Lᵖ`**: `|a⁺ - b⁺| ≤ |a - b|`. -/
 theorem tendsto_eLpNorm_posPart_sub {a : ℕ → E → ℝ} {a₀ : E → ℝ}
-    (h : Tendsto (fun n => eLpNormWithoutMeasurability (fun x => a n x - a₀ x) p (μ.restrict Ω))
+    (h : Tendsto (fun n => eLpNorm (fun x => a n x - a₀ x) p (μ.restrict Ω))
       atTop (𝓝 0)) :
-    Tendsto (fun n => eLpNormWithoutMeasurability (fun x => Max.max (a n x) 0 - Max.max (a₀ x) 0) p
+    Tendsto (fun n => eLpNorm (fun x => Max.max (a n x) 0 - Max.max (a₀ x) 0) p
       (μ.restrict Ω)) atTop (𝓝 0) :=
   tendsto_eLpNorm_zero_of_ae_le_mul 1 (fun n => ae_of_all _ fun x => by
     simp only [one_mul, Real.norm_eq_abs]

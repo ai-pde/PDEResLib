@@ -104,7 +104,6 @@ theorem tendsto_eLpNorm_comp_smul_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) {F : E �
     simp only [zero_add, Measure.restrict_univ] at h
     have hcomp : AEStronglyMeasurable (fun x => H (l • x)) μ :=
       hm.comp_quasiMeasurePreserving (Measure.quasiMeasurePreserving_smul μ hl0)
-    rw [eLpNormWithoutMeasurability_eq hcomp, eLpNormWithoutMeasurability_eq hm] at h
     refine h.trans (mul_le_mul_left ?_ _)
     refine ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal ?_) (by positivity)
     rw [abs_of_pos (by positivity), ← inv_pow]

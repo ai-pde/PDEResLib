@@ -1,5 +1,5 @@
 import PDEResLib.ConvexIntegration.Transport.WeakSolution
-import PDEResLib.Toolkit.MeasureTheory.Lp.NormWithoutMeasurability
+import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # Passing to the limit in the weak formulation
@@ -39,7 +39,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 def TendstoLocUnifLp {E : Type*} [NormedAddCommGroup E] (F : ℕ → ℝ → (ι → ℝ) → E)
     (f : ℝ → (ι → ℝ) → E) (p : ℝ≥0∞) : Prop :=
   ∀ a b : ℝ, 0 < a → b < 1 →
-    Tendsto (fun q => ⨆ t ∈ Icc a b, eLpNormWithoutMeasurability (fun x => F q t x - f t x) p (vol ι)) atTop (𝓝 0)
+    Tendsto (fun q => ⨆ t ∈ Icc a b, eLpNorm (fun x => F q t x - f t x) p (vol ι)) atTop (𝓝 0)
 
 omit [DecidableEq ι] in
 /-- Assume `0 < a`, `b < 1`, `0 < ε`, and `TendstoLocUnifLp F f p`. Then eventually along `atTop`
@@ -48,12 +48,12 @@ for `vol ι` is bounded above by `ε`. -/
 theorem TendstoLocUnifLp.eventually {E : Type*} [NormedAddCommGroup E]
     {F : ℕ → ℝ → (ι → ℝ) → E} {f : ℝ → (ι → ℝ) → E} {p : ℝ≥0∞} (h : TendstoLocUnifLp F f p)
     {a b : ℝ} (ha : 0 < a) (hb : b < 1) {ε : ℝ≥0∞} (hε : 0 < ε) :
-    ∀ᶠ q in atTop, ∀ t ∈ Icc a b, eLpNormWithoutMeasurability (fun x => F q t x - f t x) p (vol ι) ≤ ε :=
+    ∀ᶠ q in atTop, ∀ t ∈ Icc a b, eLpNorm (fun x => F q t x - f t x) p (vol ι) ≤ ε :=
   (ENNReal.tendsto_nhds_zero.1 (h a b ha hb) ε hε).mono fun _ hq t ht => iSup₂_le_iff.1 hq t ht
 
 /-- `f` is bounded in `L^p(𝕋^ι)` on every compact `[a, b] ⊆ (0, 1)`. -/
 def LocBddLp {E : Type*} [NormedAddCommGroup E] (f : ℝ → (ι → ℝ) → E) (p : ℝ≥0∞) : Prop :=
-  ∀ a b : ℝ, 0 < a → b < 1 → ∃ B : ℝ, 0 ≤ B ∧ ∀ t ∈ Icc a b, (eLpNormWithoutMeasurability (f t) p (vol ι)).toReal ≤ B
+  ∀ a b : ℝ, 0 < a → b < 1 → ∃ B : ℝ, 0 ≤ B ∧ ∀ t ∈ Icc a b, (eLpNorm (f t) p (vol ι)).toReal ≤ B
 
 /-! ### Sums `∑ᵢ vᵢ gᵢ` with bounded `g` -/
 
@@ -92,9 +92,9 @@ omit [DecidableEq ι] in
 x)` for `vol ι` is bounded above by `ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι)`.
 -/
 theorem eLpNorm_sum_mul_le {C : ℝ} (hC : 0 ≤ C) (hgC : ∀ i x, |g i x| ≤ C) :
-    PDEResLib.eLpNormWithoutMeasurability (fun x => ∑ i, v x i * g i x) r (vol ι)
-      ≤ ENNReal.ofReal (Fintype.card ι * C) * PDEResLib.eLpNormWithoutMeasurability v r (vol ι) :=
-  PDEResLib.eLpNormWithoutMeasurability_le_mul_of_ae_le_mul
+    eLpNorm (fun x => ∑ i, v x i * g i x) r (vol ι)
+      ≤ ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι) :=
+  eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
     (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact abs_sum_mul_le hgC x)
 
 omit [DecidableEq ι] in
@@ -102,8 +102,7 @@ private theorem eLpNorm_sum_mul_le_of_aestronglyMeasurable (hv : AEStronglyMeasu
     (hg : ∀ i, Continuous (g i)) {C : ℝ} (hC : 0 ≤ C) (hgC : ∀ i x, |g i x| ≤ C) :
     eLpNorm (fun x => ∑ i, v x i * g i x) r (vol ι)
       ≤ ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι) := by
-  simpa only [PDEResLib.eLpNormWithoutMeasurability_eq (aestronglyMeasurable_sum_mul hv hg),
-    PDEResLib.eLpNormWithoutMeasurability_eq hv] using eLpNorm_sum_mul_le (v := v) (r := r) hC hgC
+  simpa only [] using eLpNorm_sum_mul_le (v := v) (r := r) hC hgC
 
 omit [DecidableEq ι] in
 /-- Assume `v` belongs to $L^{r}$ with respect to `vol ι`, `∀ i, Continuous (g i)`, `0 ≤ C`, and
@@ -137,8 +136,8 @@ private theorem abs_integral_mul_le {α : Type*} [MeasurableSpace α] {μ : Meas
 omit [DecidableEq ι] in
 /-- The norm of `∫ x, f x ∂(vol ι)` is bounded above by `(eLpNorm f 1 (vol ι)).toReal`. -/
 theorem norm_integral_le_eLpNorm_one {f : (ι → ℝ) → ℝ} :
-    ‖∫ x, f x ∂(vol ι)‖ ≤ (PDEResLib.eLpNormWithoutMeasurability f 1 (vol ι)).toReal := by
-  rw [PDEResLib.eLpNormWithoutMeasurability_eq_lintegral one_ne_zero ENNReal.one_ne_top]
+    ‖∫ x, f x ∂(vol ι)‖ ≤ (eLpNorm f 1 (vol ι)).toReal := by
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal one_ne_zero ENNReal.one_ne_top (by fun_prop)]
   simpa only [ENNReal.toReal_one, one_div_one, ENNReal.rpow_one, ofReal_norm] using
     norm_integral_le_lintegral_norm (μ := vol ι) f
 
@@ -212,7 +211,6 @@ theorem norm_integral_weakIntegrand_sub_le {ρ₁ ρ₂ : ℝ → (ι → ℝ) �
           + eLpNorm (fun x => ∑ i, u₁ t x i * pd i (φ t) x) p' (vol ι) :=
       eLpNorm_add_le hp'1
     have e2 : eLpNorm (dt φ t) p' (vol ι) ≤ ENNReal.ofReal C := by
-      rw [← PDEResLib.eLpNormWithoutMeasurability_eq hdt.aestronglyMeasurable]
       exact eLpNorm_le_of_forall_le fun x => by rw [Real.norm_eq_abs]; exact hφt t x
     have e3 := eLpNorm_sum_mul_le_of_aestronglyMeasurable (r := p') k1.aestronglyMeasurable hpd hC
       fun i x => hφC i t x
@@ -399,18 +397,14 @@ theorem tendstoUniformlyOn_integral_weakIntegrand (φ : TestFunction ι) :
     (hρqm.sub hρm).aestronglyMeasurable
   have hdiff : MemLp (fun x => uq q t x - u t x) p' (vol ι) := huqm.sub hum
   have hBu' := hBu t ht
-  rw [eLpNormWithoutMeasurability_eq hum.aestronglyMeasurable] at hBu'
   have δρ : (eLpNorm (fun x => ρq q t x - ρ t x) p (vol ι)).toReal ≤ r :=
     ENNReal.toReal_le_of_le_ofReal hr.le (by
-      rw [← eLpNormWithoutMeasurability_eq hρdiff]
       exact hρ t ht)
   have δu : (eLpNorm (fun x => uq q t x - u t x) p' (vol ι)).toReal ≤ r :=
     ENNReal.toReal_le_of_le_ofReal hr.le (by
-      rw [← eLpNormWithoutMeasurability_eq hdiff.aestronglyMeasurable]
       exact hu t ht)
   have δu1 : (eLpNorm (fun x => uq q t x - u t x) p' (vol ι)).toReal ≤ 1 :=
     ENNReal.toReal_le_of_le_ofReal zero_le_one (by
-      rw [← eLpNormWithoutMeasurability_eq hdiff.aestronglyMeasurable]
       exact hu1 t ht)
   have huq_le : (eLpNorm (uq q t) p' (vol ι)).toReal ≤ Bu + 1 := by
     have e : uq q t = (fun x => uq q t x - u t x) + u t := by funext x; simp
@@ -428,7 +422,6 @@ theorem tendstoUniformlyOn_integral_weakIntegrand (φ : TestFunction ι) :
     huqm hum
   rw [dist_comm, Real.dist_eq, ← Real.norm_eq_abs]
   have hρt : (eLpNorm (ρ t) p (vol ι)).toReal ≤ Bρ := by
-    rw [← eLpNormWithoutMeasurability_eq hρm.aestronglyMeasurable]
     exact hBρ t ht
   calc ‖(∫ x, weakIntegrand (ρq q) (uq q) φ t x ∂(vol ι))
           - ∫ x, weakIntegrand ρ u φ t x ∂(vol ι)‖
@@ -460,7 +453,7 @@ theorem tendstoUniformlyOn_integral_defectIntegrand (φ : TestFunction ι) :
   have hRm := h.Rq_memLp q t ht'
   have hR' : (eLpNorm (Rq q t) 1 (vol ι)).toReal ≤ ε / (D * C + 1) := by
     have := hR t ht
-    simp only [sub_zero, eLpNormWithoutMeasurability_eq hRm.aestronglyMeasurable] at this
+    simp only [sub_zero] at this
     exact ENNReal.toReal_le_of_le_ofReal hr.le this
   rw [dist_comm, dist_zero_right]
   calc ‖∫ x, defectIntegrand (Rq q) φ t x ∂(vol ι)‖
@@ -528,7 +521,6 @@ theorem isWeakSolution : IsWeakSolution ρ u where
       have hδ : (eLpNorm (fun x => uq q t x - u t x) 1 (vol ι)).toReal ≤ ε / (D * C + 1) :=
         ENNReal.toReal_le_of_le_ofReal hr.le
           ((eLpNorm_le_eLpNorm_of_exponent_le hp'1).trans (by
-            rw [← eLpNormWithoutMeasurability_eq hdiff.aestronglyMeasurable]
             exact hN q hq t (left_mem_Icc.2 le_rfl)))
       have e : W q - ∫ x, ∑ i, u t x i * pd i ψ x ∂(vol ι)
           = ∫ x, ∑ i, (uq q t x - u t x) i * pd i ψ x ∂(vol ι) := by

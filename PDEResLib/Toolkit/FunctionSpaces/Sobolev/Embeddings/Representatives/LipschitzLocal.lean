@@ -48,8 +48,8 @@ omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ F] [Complete
 supremum over `Ω`. -/
 theorem enorm_le_eLpNorm_top_of_continuousOn {g : E → F}
     (hgc : ContinuousOn g Ω) {x : E} (hx : x ∈ Ω) :
-    ‖g x‖ₑ ≤ eLpNormWithoutMeasurability g ⊤ (μ.restrict Ω) := by
-  rw [eLpNormWithoutMeasurability_top]
+    ‖g x‖ₑ ≤ eLpNorm g ⊤ (μ.restrict Ω) := by
+  rw [eLpNorm_exponent_top (by fun_prop)]
   by_contra h
   rw [not_le] at h
   set U := (Ω : Set E) ∩ g ⁻¹' {z | eLpNormEssSup g (μ.restrict Ω) < ‖z‖ₑ}
@@ -157,6 +157,6 @@ theorem MemWkp.exists_segment_lipschitz_ae_eq (hf : MemWkp μ Ω ⊤ 1 f) :
   refine ⟨g, hgc, hgf, fun x hx => ?_, fun x y hseg =>
     hf.enorm_sub_le_of_segment_subset hgc hgf hseg⟩
   rw [← eLpNorm_congr_ae hgf]
-  exact (enorm_le_eLpNorm_top_of_continuousOn hgc hx).trans eLpNormWithoutMeasurability_le
+  exact (enorm_le_eLpNorm_top_of_continuousOn hgc hx).trans le_rfl
 
 end PDEResLib

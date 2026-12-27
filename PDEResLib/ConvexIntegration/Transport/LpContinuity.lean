@@ -30,7 +30,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- `t ↦ f t` is continuous on `s` with values in `L^p(𝕋^ι)`. -/
 def ContinuousLp (f : ℝ → (ι → ℝ) → E) (p : ℝ≥0∞) (s : Set ℝ) : Prop :=
-  ∀ t₀ ∈ s, Tendsto (fun t => PDEResLib.eLpNormWithoutMeasurability (fun x => f t x - f t₀ x) p (vol ι))
+  ∀ t₀ ∈ s, Tendsto (fun t => eLpNorm (fun x => f t x - f t₀ x) p (vol ι))
     (𝓝[s] t₀) (𝓝 0)
 
 /-- Continuity with values in spatial $L^p$ persists on a smaller time set. -/
@@ -70,7 +70,6 @@ theorem exists_forall_eLpNorm_sub_le (t₀ : ℝ) {ε : ℝ} (hε : 0 < ε) (p :
   have hper : IsPeriodic fun x => F t x - F t₀ x := (hF.periodic t).sub (hF.periodic t₀)
   have hm : AEStronglyMeasurable (fun x => F t x - F t₀ x) (vol ι) :=
     ((hF.continuous_slice t).sub (hF.continuous_slice t₀)).aestronglyMeasurable
-  rw [← PDEResLib.eLpNormWithoutMeasurability_eq hm]
   refine eLpNorm_le_of_forall_mem_cube_le hper fun x hx => ?_
   have hx' : x ∈ Icc (0 : ι → ℝ) 1 := cube_subset_Icc hx
   have htm : t ∈ Icc (t₀ - 1) (t₀ + 1) := by
@@ -98,7 +97,7 @@ theorem tendsto_eLpNorm_sub (t₀ : ℝ) (p : ℝ≥0∞) :
 theorem continuousLp (p : ℝ≥0∞) (s : Set ℝ) : ContinuousLp F p s :=
   fun t₀ _ => tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     ((hF.tendsto_eLpNorm_sub t₀ p).mono_left nhdsWithin_le_nhds)
-    (fun _ => bot_le) (fun _ => PDEResLib.eLpNormWithoutMeasurability_le)
+    (fun _ => bot_le) (fun _ => le_rfl)
 
 section toLp
 

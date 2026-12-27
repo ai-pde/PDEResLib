@@ -276,9 +276,7 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le_of_subset (hf : MemWkp μ Ω p 1 f)
     · -- the dilated difference
       have hm : AEStronglyMeasurable (fun x => ψ j (c + a • (x - c)) - f (c + a • (x - c)))
           (μ.restrict A) := (hψTc.aestronglyMeasurable hAm).sub hfT
-      rw [← eLpNormWithoutMeasurability_eq hm]
       refine (eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hAm hAm hTA (ψ j - f)).trans ?_
-      rw [eLpNormWithoutMeasurability_eq ((hψc.aestronglyMeasurable hAm).sub hfA)]
       gcongr
   have hlim : Tendsto (fun j => eLpNorm (ψ j - f) p (μ.restrict K) +
       C * (eLpNorm (fun x => iteratedFDeriv ℝ 1 (ψ j) x - weakIteratedFDeriv μ Ω 1 f x) p
@@ -375,9 +373,8 @@ theorem MemWkp.eLpNorm_sub_comp_homothety_le (hf : MemWkp μ Ω p 1 f) (hp1 : 1 
   have hm : AEStronglyMeasurable (fun x => f x - f (c + a • (x - c))) (μ.restrict Ω) :=
     hf.aestronglyMeasurable.sub (AEStronglyMeasurable.comp_homothety Ω.isOpen.measurableSet
       hf.aestronglyMeasurable c ha0.ne' fun x hx => hΩc.add_smul_sub_mem hc hx ⟨ha0.le, ha1⟩)
-  rw [← eLpNormWithoutMeasurability_eq hm]
   have h := eLpNorm_restrict_iUnion_le hp0 hp (fun k => (hAo k).measurableSet) hAmono
-    (fun k => eLpNormWithoutMeasurability_le.trans (hpiece k))
+    (fun k => (hpiece k))
   rwa [hAU] at h
 
 end Sobolev

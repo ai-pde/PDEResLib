@@ -156,8 +156,6 @@ theorem eLpNorm_scaledKernel_convolution_ball_norm_rpow_le_top
       measurableSet_ball).aestronglyMeasurable
   have h := PDEResLib.eLpNorm_convolution_indicator_ball_norm_rpow_mul_le_top
     hγ (inv_pos.mpr hN) k hφ hM
-  rw [PDEResLib.eLpNormWithoutMeasurability_eq (hk.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf),
-    PDEResLib.eLpNormWithoutMeasurability_eq hk] at h
   refine h.trans ?_
   rw [show k = (fun v => ‖v‖ ^ a * ‖FourierSchwartz.scaledKernel m hN v‖) from rfl,
     FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel]
@@ -327,9 +325,9 @@ theorem eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
     {φ : V → ℂ} (hM : ∀ v, ‖φ v‖ ≤ M) :
     let K : 𝓢(V, ℂ) := FourierSchwartz.scaledKernel m hN
     let K₀ : 𝓢(V, ℂ) := 𝓕⁻ m
-    PDEResLib.eLpNormWithoutMeasurability ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
+    eLpNorm ((fun v => ‖v‖ ^ a * ‖K v‖) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (norm ⁻¹' Ioc N⁻¹ R).indicator (fun v => ‖((‖v‖ ^ γ : ℝ) : ℂ) * φ v‖)) ∞ volume ≤
-      ENNReal.ofReal (N ^ (-a)) * PDEResLib.eLpNormWithoutMeasurability (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
+      ENNReal.ofReal (N ^ (-a)) * eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume *
         ENNReal.ofReal (M * max (N ^ (-γ)) (R ^ γ)) := by
   dsimp only
   let K := FourierSchwartz.scaledKernel m hN
@@ -339,9 +337,7 @@ theorem eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
     (γ := γ) (R := R) (inv_pos.mpr hN) hk.aestronglyMeasurable hM
   have hk₀ : AEStronglyMeasurable (fun v => ‖v‖ ^ a * ‖(𝓕⁻ m) v‖) volume :=
     ((measurable_norm.pow_const a).mul (𝓕⁻ m).continuous.norm.measurable).aestronglyMeasurable
-  rw [PDEResLib.eLpNormWithoutMeasurability_eq hk.aestronglyMeasurable,
-    FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel,
-    ← PDEResLib.eLpNormWithoutMeasurability_eq hk₀,
+  rw [FourierSchwartz.eLpNorm_norm_rpow_mul_norm_scaledKernel,
     Real.inv_rpow hN.le, ← Real.rpow_neg hN.le] at h
   simpa only [div_one, ENNReal.toReal_one, sub_self, mul_zero, zero_sub] using h
 
@@ -404,7 +400,6 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far
     have h := eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
       m (zero_lt_one.trans_le hN) q a (R := R) hM
     dsimp only at h
-    rw [PDEResLib.eLpNormWithoutMeasurability_eq hm, PDEResLib.eLpNormWithoutMeasurability_eq hk₀] at h
     refine h.trans ?_
     let S := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume
     have hM₀ : 0 ≤ M := (norm_nonneg (φ 0)).trans (hM 0)
@@ -513,7 +508,6 @@ theorem exists_norm_scaledKernel_localizedPower_sub_le_near_add_far_top
     have h := eLpNorm_scaledKernel_convolution_annulus_norm_rpow_le_top
       m (zero_lt_one.trans_le hN) q a (R := R) hM
     dsimp only at h
-    rw [PDEResLib.eLpNormWithoutMeasurability_eq hm, PDEResLib.eLpNormWithoutMeasurability_eq hk₀] at h
     refine h.trans ?_
     let S := eLpNorm (fun v => ‖v‖ ^ a * ‖K₀ v‖) 1 volume
     have hM₀ : 0 ≤ M := (norm_nonneg (φ 0)).trans (hM 0)

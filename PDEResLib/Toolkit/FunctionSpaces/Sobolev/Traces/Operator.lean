@@ -128,9 +128,9 @@ private theorem eLpNorm_le_of_lintegral_le {μ : Measure E} {p : ℝ≥0∞} (hp
     (h : ∫⁻ x, ‖u x‖ₑ ^ p.toReal ∂boundaryMeasure Ω ≤
       C * ∫⁻ x in Ω, (‖u x‖ₑ ^ p.toReal + ‖D x‖ₑ ^ p.toReal) ∂μ)
     (hu : AEMeasurable (fun x => ‖u x‖ₑ ^ p.toReal) (μ.restrict Ω)) :
-    eLpNormWithoutMeasurability u p (boundaryMeasure Ω) ≤
-      ((C ^ (1 / p.toReal) : ℝ≥0) : ℝ≥0∞) * (eLpNormWithoutMeasurability u p (μ.restrict Ω) +
-        eLpNormWithoutMeasurability D p (μ.restrict Ω)) := by
+    eLpNorm u p (boundaryMeasure Ω) ≤
+      ((C ^ (1 / p.toReal) : ℝ≥0) : ℝ≥0∞) * (eLpNorm u p (μ.restrict Ω) +
+        eLpNorm D p (μ.restrict Ω)) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp).ne'
   have hq1 : 1 ≤ p.toReal := by
     rw [← ENNReal.toReal_one]
@@ -142,17 +142,17 @@ private theorem eLpNorm_le_of_lintegral_le {μ : Measure E} {p : ℝ≥0∞} (hp
     rw [← ENNReal.rpow_mul, mul_one_div_cancel hq0.ne', ENNReal.rpow_one]
   have hpow' : ∀ a : ℝ≥0∞, (a ^ (1 / p.toReal)) ^ p.toReal = a := fun a => by
     rw [← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
-  rw [eLpNormWithoutMeasurability_eq_lintegral hp0 hp',
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (by fun_prop),
     ENNReal.coe_rpow_of_nonneg _ hr0]
   calc (∫⁻ x, ‖u x‖ₑ ^ p.toReal ∂boundaryMeasure Ω) ^ (1 / p.toReal)
-      ≤ ((C : ℝ≥0∞) * (eLpNormWithoutMeasurability u p (μ.restrict Ω) ^ p.toReal +
-          eLpNormWithoutMeasurability D p (μ.restrict Ω) ^ p.toReal)) ^ (1 / p.toReal) := by
+      ≤ ((C : ℝ≥0∞) * (eLpNorm u p (μ.restrict Ω) ^ p.toReal +
+          eLpNorm D p (μ.restrict Ω) ^ p.toReal)) ^ (1 / p.toReal) := by
         refine ENNReal.rpow_le_rpow (h.trans_eq ?_) hr0
         rw [lintegral_add_left' hu,
-          eLpNormWithoutMeasurability_eq_lintegral hp0 hp',
-          eLpNormWithoutMeasurability_eq_lintegral hp0 hp', hpow', hpow']
-    _ = (C : ℝ≥0∞) ^ (1 / p.toReal) * (eLpNormWithoutMeasurability u p (μ.restrict Ω) ^ p.toReal +
-          eLpNormWithoutMeasurability D p (μ.restrict Ω) ^ p.toReal) ^ (1 / p.toReal) :=
+          eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (by fun_prop),
+          eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp' (by fun_prop), hpow', hpow']
+    _ = (C : ℝ≥0∞) ^ (1 / p.toReal) * (eLpNorm u p (μ.restrict Ω) ^ p.toReal +
+          eLpNorm D p (μ.restrict Ω) ^ p.toReal) ^ (1 / p.toReal) :=
         ENNReal.mul_rpow_of_nonneg _ _ hr0
     _ ≤ _ := by
         refine mul_le_mul_right ((ENNReal.rpow_add_le_add_rpow _ _ hr0 hr1).trans_eq ?_) _
@@ -174,7 +174,7 @@ theorem HasLipschitzBoundary.exists_eLpNorm_boundaryMeasure_le (h : HasLipschitz
   refine ⟨C ^ (1 / p.toReal), fun u hu => ?_⟩
   have h := eLpNorm_le_of_lintegral_le hp hp' (hC u hu)
     (hu.continuous.enorm.measurable.pow_const _).aemeasurable
-  simpa only [eLpNormWithoutMeasurability_eq hu.continuous.aestronglyMeasurable,
+  simpa only [
     eLpNormWithoutMeasurability_eq
       (hu.continuous_fderiv one_ne_zero).aestronglyMeasurable] using h
 

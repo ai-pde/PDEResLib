@@ -143,7 +143,6 @@ theorem ClassicalDefect.norm_w_sub_le (s₀ s₁ : ClassicalDefect ι) (t : ℝ)
   rw [Prod.norm_def]
   refine max_le ?_ ?_
   · rw [Prod.fst_sub, ClassicalDefect.w, ClassicalDefect.w, s₁.u_smooth.norm_toLp_sub pt s₀.u_smooth]
-    rw [← PDEResLib.eLpNormWithoutMeasurability_eq hc.continuous.aestronglyMeasurable]
     exact toReal_eLpNorm_le_w1pNorm pt _
   · rw [Prod.snd_sub, pi_norm_le_iff_of_nonneg hw]
     intro i
@@ -157,8 +156,7 @@ theorem ClassicalDefect.norm_w_sub_le (s₀ s₁ : ClassicalDefect ι) (t : ℝ)
       have := congrFun h x
       simp only [Pi.sub_apply] at this
       exact this.symm
-    rw [hd, ← PDEResLib.eLpNormWithoutMeasurability_eq
-      (continuous_pd hc le_rfl i).aestronglyMeasurable]
+    rw [hd]
     exact toReal_eLpNorm_pd_le_w1pNorm pt _ i
 
 /-- **Proposition 3.1 ⇒ abstract step**: the concrete step estimates `HasStepLp` give the
@@ -169,7 +167,7 @@ theorem hasStep_of_hasStepLp {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' �
   obtain ⟨ρ₁, u₁, R₁, sol, est⟩ := h hη hδ hσ s₀.ρ s₀.u s₀.R s₀.sol
   set s₁ : ClassicalDefect ι := ⟨ρ₁, u₁, R₁, sol⟩ with hs₁
   have hR (s : ClassicalDefect ι) (t : ℝ) :
-      PDEResLib.eLpNormWithoutMeasurability (s.R t) 1 (vol ι) =
+      eLpNorm (s.R t) 1 (vol ι) =
         eLpNorm (s.R t) 1 (vol ι) :=
     PDEResLib.eLpNormWithoutMeasurability_eq (s.R_smooth.continuous_slice t).aestronglyMeasurable
   refine ⟨s₁, ?_⟩
@@ -177,18 +175,18 @@ theorem hasStep_of_hasStepLp {M : ℝ} (hM : 0 < M) (hp : p ≠ ∞) (hp' : p' �
     fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩
   · rw [lpScheme_ρ, lpScheme_ρ, s₁.ρ_smooth.norm_toLp_sub p s₀.ρ_smooth]
     have he := est.ρ_le t ht
-    change _ ≤ M * _ * (PDEResLib.eLpNormWithoutMeasurability (s₀.R t) 1 (vol ι)).toReal ^ _ at he
+    change _ ≤ M * _ * (eLpNorm (s₀.R t) 1 (vol ι)).toReal ^ _ at he
     have hm : AEStronglyMeasurable (fun x => s₁.ρ t x - s₀.ρ t x) (vol ι) :=
       ((s₁.ρ_smooth.continuous_slice t).sub (s₀.ρ_smooth.continuous_slice t)).aestronglyMeasurable
-    rw [PDEResLib.eLpNormWithoutMeasurability_eq hm, hR s₀ t] at he
+    rw [hR s₀ t] at he
     exact he
   · exact s₁.ρ_smooth.toLp_congr p s₀.ρ_smooth (est.ρ_eq t ht)
   · rw [lpScheme_u, lpScheme_u, s₁.u_smooth.norm_toLp_sub p' s₀.u_smooth]
     have he := est.u_le t ht
-    change _ ≤ M * _ * (PDEResLib.eLpNormWithoutMeasurability (s₀.R t) 1 (vol ι)).toReal ^ _ at he
+    change _ ≤ M * _ * (eLpNorm (s₀.R t) 1 (vol ι)).toReal ^ _ at he
     have hm : AEStronglyMeasurable (fun x => s₁.u t x - s₀.u t x) (vol ι) :=
       ((s₁.u_smooth.continuous_slice t).sub (s₀.u_smooth.continuous_slice t)).aestronglyMeasurable
-    rw [PDEResLib.eLpNormWithoutMeasurability_eq hm, hR s₀ t] at he
+    rw [hR s₀ t] at he
     exact he
   · exact s₁.u_smooth.toLp_congr p' s₀.u_smooth (est.u_eq t ht)
   · exact (s₀.norm_w_sub_le s₁ t).trans (est.w_le t)
