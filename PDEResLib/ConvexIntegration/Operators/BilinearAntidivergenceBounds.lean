@@ -83,20 +83,12 @@ theorem eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hb : BddAbo
 
 /-- If `φ` is periodic and `φ` is continuous, then the $L^{p}$ seminorm of `fun x => φ x * F x`
 for `vol (Fin d)` is bounded above by `ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d))`. -/
-theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ)
-    (hc : Continuous φ) (p : ℝ≥0∞) :
+theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul
+    {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ) (hc : Continuous φ)
+    (hF : AEStronglyMeasurable F (vol (Fin d))) (p : ℝ≥0∞) :
     eLpNorm (fun x => φ x * F x) p (vol (Fin d))
       ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) :=
-  Torus.eLpNorm_mul_le_supNorm_mul (hφ.bddAbove_norm hc) p
-
-private theorem IsPeriodic.eLpNorm_mul_le_supNorm_mul_of_continuous
-    {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ) (hc : Continuous φ) (hF : Continuous F) (p : ℝ≥0∞) :
-    eLpNorm (fun x => φ x * F x) p (vol (Fin d))
-      ≤ ENNReal.ofReal (supNorm φ) * eLpNorm F p (vol (Fin d)) := by
-  have hm : AEStronglyMeasurable (fun x => φ x * F x) (vol (Fin d)) :=
-    (hc.mul hF).aestronglyMeasurable
-  simpa only [] using
-    hφ.eLpNorm_mul_le_supNorm_mul (F := F) hc p
+  Torus.eLpNorm_mul_le_supNorm_mul (hφ.bddAbove_norm hc) hF p
 
 /-- `‖∇f ⬝ F‖_{L^p} ≤ Σᵢ sup|∂ᵢ f| ‖Fᵢ‖_{L^p}`. -/
 theorem eLpNorm_dotProduct_grad_le {f : (Fin d → ℝ) → ℝ} {F : (Fin d → ℝ) → Fin d → ℝ}
@@ -375,22 +367,13 @@ section vec
 
 /-- `‖φ F‖_{L^p} ≤ K ‖F‖_{L^p}` when `|φ| ≤ K` for periodic continuous `φ`. -/
 theorem eLpNorm_mul_le_of_abs_le {d : ℕ} {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ)
-    (hc : Continuous φ) {K : ℝ} (hK0 : 0 ≤ K) (hK : ∀ x, |φ x| ≤ K) (p : ℝ≥0∞) :
+    (hc : Continuous φ)
+    (hF : AEStronglyMeasurable F (vol (Fin d))) {K : ℝ} (hK0 : 0 ≤ K) (hK : ∀ x, |φ x| ≤ K) (p : ℝ≥0∞) :
     eLpNorm (fun x => φ x * F x) p (vol (Fin d))
       ≤ ENNReal.ofReal K * eLpNorm F p (vol (Fin d)) := by
-  refine (hφ.eLpNorm_mul_le_supNorm_mul hc p).trans ?_
+  refine (hφ.eLpNorm_mul_le_supNorm_mul hc hF p).trans ?_
   gcongr
   exact supNorm_le hK0 fun x => by simpa [Real.norm_eq_abs] using hK x
-
-/-- The bounded multiplication estimate for continuous inputs. -/
-theorem eLpNorm_mul_le_of_abs_le_of_continuous {d : ℕ} {φ F : (Fin d → ℝ) → ℝ} (hφ : IsPeriodic φ)
-    (hc : Continuous φ) (hF : Continuous F) {K : ℝ} (hK0 : 0 ≤ K) (hK : ∀ x, |φ x| ≤ K) (p : ℝ≥0∞) :
-    eLpNorm (fun x => φ x * F x) p (vol (Fin d))
-      ≤ ENNReal.ofReal K * eLpNorm F p (vol (Fin d)) := by
-  have hm : AEStronglyMeasurable (fun x => φ x * F x) (vol (Fin d)) :=
-    (hc.mul hF).aestronglyMeasurable
-  simpa only [] using
-    eLpNorm_mul_le_of_abs_le (F := F) hφ hc hK0 hK p
 
 end vec
 

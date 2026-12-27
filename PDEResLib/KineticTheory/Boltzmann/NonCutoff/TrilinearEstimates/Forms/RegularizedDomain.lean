@@ -118,9 +118,9 @@ private theorem NonCutoff.IsPowerLawNonCutoff.tendsto_weightedEnergy_of_tendsto_
   have ht := hK.tendsto_weightedL2_of_tendsto_collisionRoot_sub hf
     (fun n => (F n).continuous.measurable) hfE hF
   have h := ht.ennrpow_const 2
-  have hsq (n : ℕ) := weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable
+  have hsq (n : ℕ) := weightedVelocityEnergy_eq_eLpNorm_sq
     (γ + 2 * s) (F n).continuous.aestronglyMeasurable
-  simp only [hsq, weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _ hf.aestronglyMeasurable]
+  simp only [hsq, weightedVelocityEnergy_eq_eLpNorm_sq _ hf.aestronglyMeasurable]
   simpa only [ENNReal.rpow_two] using h
 
 /-- For Corollary 3.5, both redistributed squares retain their bounds on
@@ -218,7 +218,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_symmetricPairing_regularized_le_two
   let X := weightedVelocityEnergy (γ + 2 * s) f * nonIsotropicEnergy K g
   let Y := weightedVelocityEnergy (γ + 2 * s) g * nonIsotropicEnergy K f
   have hN (f : V → ℝ) (hfm : Measurable f) : (weightedVelocityEnergy (γ + 2 * s) f) ^ q = N f := by
-    rw [weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _ hfm.aestronglyMeasurable,
+    rw [weightedVelocityEnergy_eq_eLpNorm_sq _ hfm.aestronglyMeasurable,
       ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     have he : (γ + 2 * s) / 2 = p := by dsimp only [p]; ring
     norm_num [q, N, he]

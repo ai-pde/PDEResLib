@@ -194,7 +194,7 @@ theorem exists_apply_le_mul_apply_add_of_isPucci_ball (hd : 0 < d) (hl : 0 < lam
     (fun y hy => hu0 _ (by rw [← h1] at hy; exact hy)) _ (hmem x hx) _ (hmem y hy)
   rw [hback, hback, ← h1,
     show (fun y => R ^ 2 * f (z + R • y)) = R ^ 2 • fun y => f (z + R • y) from rfl,
-    eLpNorm_const_smul, eLpNorm_comp_affine_of_aestronglyMeasurable hd z hR _
+    eLpNorm_const_smul, eLpNorm_comp_affine hd z hR _
       (hfc.aestronglyMeasurable measurableSet_ball), Real.enorm_of_nonneg (by positivity),
     ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)] at key
   convert key using 4

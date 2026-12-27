@@ -104,23 +104,7 @@ theorem lintegral_eq_comp_affine (f : E → ENNReal) (a : E) {r : ℝ} (hr : 0 <
   simpa using setLIntegral_eq_comp_affine f a hr Set.univ
 
 /-- `‖g ∘ T‖_{L^d(T⁻¹ S)} = r^{−1} ‖g‖_{L^d(S)}` for `T y = a + r y`, `r > 0`. -/
-theorem eLpNorm_comp_affine {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] (hd : 0 < d)
-    (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) (g : E → ε) :
-    eLpNorm (fun y => g (a + r • y)) d
-        (volume.restrict ((fun y => a + r • y) ⁻¹' S)) =
-      ENNReal.ofReal r⁻¹ * eLpNorm g d (volume.restrict S) := by
-  have hd0 : (d : ℝ≥0∞) ≠ 0 := by exact_mod_cast hd.ne'
-  have hdt : (d : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top d
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hd0 hdt (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_eNorm_toReal hd0 hdt (by fun_prop), ENNReal.toReal_natCast,
-    setLIntegral_comp_affine volume a hr S (fun y => ‖g y‖ₑ ^ (d : ℝ)),
-    finrank_euclideanSpace_fin, ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
-  congr 1
-  rw [ENNReal.ofReal_rpow_of_pos (Real.rpow_pos_of_pos hr _), ← Real.rpow_mul hr.le,
-    neg_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr hd.ne'), Real.rpow_neg_one]
-
-/-- The affine change of variables for Mathlib's seminorm of a.e. strongly measurable data. -/
-theorem eLpNorm_comp_affine_of_aestronglyMeasurable {ε : Type*}
+theorem eLpNorm_comp_affine {ε : Type*}
     [TopologicalSpace ε] [ContinuousENorm ε] (hd : 0 < d)
     (a : E) {r : ℝ} (hr : 0 < r) (S : Set E) {g : E → ε}
     (hg : AEStronglyMeasurable g (volume.restrict S)) :
@@ -131,8 +115,15 @@ theorem eLpNorm_comp_affine_of_aestronglyMeasurable {ε : Type*}
     refine hg.comp_quasiMeasurePreserving ⟨(measurableEmbedding_affine a hr.ne').measurable.aemeasurable, ?_⟩
     rw [map_restrict_preimage_affine volume a hr]
     exact (Measure.AbsolutelyContinuous.refl _).smul_left _
-  simpa only [] using
-    eLpNorm_comp_affine hd a hr S g
+  have hd0 : (d : ℝ≥0∞) ≠ 0 := by exact_mod_cast hd.ne'
+  have hdt : (d : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top d
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hd0 hdt hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hd0 hdt hg, ENNReal.toReal_natCast,
+    setLIntegral_comp_affine volume a hr S (fun y => ‖g y‖ₑ ^ (d : ℝ)),
+    finrank_euclideanSpace_fin, ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
+  congr 1
+  rw [ENNReal.ofReal_rpow_of_pos (Real.rpow_pos_of_pos hr _), ← Real.rpow_mul hr.le,
+    neg_mul, mul_one_div_cancel (Nat.cast_ne_zero.mpr hd.ne'), Real.rpow_neg_one]
 
 /-- `|B_r(x)| = rᵈ |B_1|` for `r > 0`. -/
 theorem volume_ball_eq (x : E) {r : ℝ} (hr : 0 < r) :

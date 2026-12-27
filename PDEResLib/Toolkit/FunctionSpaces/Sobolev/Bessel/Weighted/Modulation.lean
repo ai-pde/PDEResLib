@@ -592,25 +592,18 @@ theorem le_rpow_inv_two_mul_of_sq_le {x y K : ℝ≥0∞} (h : x ^ 2 ≤ K * y ^
 
 omit [CompleteSpace F] in
 /-- The weighted `L²` norm `‖⟨y⟩^a f‖_{L²}`. -/
-theorem eLpNorm_bracket_smul_sq (a : ℝ) (g : E → F) :
-    eLpNorm (fun y => bracket y ^ a • g y) 2 volume ^ 2 =
-      ∫⁻ y, ENNReal.ofReal (bracket y ^ (2 * a)) * ‖g y‖ₑ ^ 2 := by
-  rw [eLpNorm_two_sq]
-  congr 1 with y
-  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos y a).le, mul_pow,
-    ← ENNReal.ofReal_pow (bracket_rpow_pos y a).le, ← Real.rpow_natCast,
-    ← Real.rpow_mul (bracket_pos y).le]
-  norm_num [mul_comm]
-
-omit [CompleteSpace F] in
-/-- The weighted square integral expressed using Mathlib's norm for an a.e. measurable function. -/
-theorem eLpNorm_bracket_smul_sq_of_aestronglyMeasurable (a : ℝ) {g : E → F}
+theorem eLpNorm_bracket_smul_sq (a : ℝ) {g : E → F}
     (hg : AEStronglyMeasurable g volume) :
     eLpNorm (fun y => bracket y ^ a • g y) 2 volume ^ 2 =
       ∫⁻ y, ENNReal.ofReal (bracket y ^ (2 * a)) * ‖g y‖ₑ ^ 2 := by
   have hm : AEStronglyMeasurable (fun y => bracket y ^ a • g y) volume :=
     (continuous_bracket_rpow a).aestronglyMeasurable.smul hg
-  rw [eLpNorm_bracket_smul_sq]
+  rw [eLpNorm_two_sq hm]
+  congr 1 with y
+  rw [enorm_smul, Real.enorm_eq_ofReal (bracket_rpow_pos y a).le, mul_pow,
+    ← ENNReal.ofReal_pow (bracket_rpow_pos y a).le, ← Real.rpow_natCast,
+    ← Real.rpow_mul (bracket_pos y).le]
+  norm_num [mul_comm]
 
 /-- The position-weighted phase-space norm as a single integral:
 `‖⟨x⟩^a V_w f‖² = ∫ ‖f(y)‖² (∫ ⟨x⟩^{2a} |w(y - x)|² dx) dy`. -/
@@ -704,7 +697,7 @@ theorem modulationNorm_le_eLpNorm (w : 𝓢(E, ℂ)) (a : ℝ) (f : 𝓢(E, F)) 
         eLpNorm (fun y => bracket y ^ a • f y) 2 volume := by
   refine le_rpow_inv_two_mul_of_sq_le ?_
   rw [modulationNorm_sq_eq,
-    eLpNorm_bracket_smul_sq_of_aestronglyMeasurable a f.continuous.aestronglyMeasurable, ← lintegral_const_mul' _ _ (by
+    eLpNorm_bracket_smul_sq a f.continuous.aestronglyMeasurable, ← lintegral_const_mul' _ _ (by
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (lintegral_bracket_rpow_mul_enorm_sq_ne_top w _))]
   refine lintegral_mono fun y => ?_
@@ -745,7 +738,7 @@ theorem eLpNorm_le_modulationNorm (w : 𝓢(E, ℂ)) (hw : w ≠ 0) (a : ℝ) (f
   have hcm : c * eLpNorm (fun y => bracket y ^ a • f y) 2 volume ^ 2 ≤
       modulationNorm w a 0 f ^ 2 := by
     rw [modulationNorm_sq_eq,
-    eLpNorm_bracket_smul_sq_of_aestronglyMeasurable a f.continuous.aestronglyMeasurable, ← lintegral_const_mul' _ _ hcT]
+    eLpNorm_bracket_smul_sq a f.continuous.aestronglyMeasurable, ← lintegral_const_mul' _ _ hcT]
     refine lintegral_mono fun y => ?_
     have h : ENNReal.ofReal (2 ^ (-(|2 * a| / 2)) * bracket y ^ (2 * a)) *
         ∫⁻ u, ENNReal.ofReal (bracket u ^ (-|2 * a|)) * ‖w u‖ₑ ^ 2 ≤

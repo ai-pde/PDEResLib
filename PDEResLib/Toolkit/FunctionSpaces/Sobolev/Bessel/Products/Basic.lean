@@ -124,11 +124,12 @@ theorem eLpNorm_two_lintegral_mul_sub_le {K L : E → ℝ≥0∞} (hK : AEMeasur
 
 /-- The norm of `L²((1 + ‖ξ‖²)^s dξ)` as a weighted `L²` norm:
 `‖H‖_{L²(⟨ξ⟩^{2s})} = ‖ξ ↦ ⟨ξ⟩ˢ ‖H(ξ)‖‖_{L²}`. -/
-theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul {G : Type*} [NormedAddCommGroup G] (s : ℝ)
-    (H : E → G) : eLpNorm H 2 (hsMeasure E s) =
+theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul
+    {G : Type*} [NormedAddCommGroup G] (s : ℝ) {H : E → G} (hH : AEStronglyMeasurable H volume) :
+    eLpNorm H 2 (hsMeasure E s) =
       eLpNorm (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
   rw [eLpNorm_two_hsMeasure, eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero
-    ENNReal.ofNat_ne_top (by fun_prop)]
+    ENNReal.ofNat_ne_top ((measurable_ofReal_bracket s).aemeasurable.mul hH.enorm).aestronglyMeasurable]
   simp only [enorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
   congr 1
   refine lintegral_congr fun ξ => ?_
@@ -136,13 +137,6 @@ theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul {G : Type*} [NormedAddCommGroup
     rw [← ENNReal.ofReal_pow (bracket_rpow_nonneg ξ s), ← Real.rpow_mul_natCast (bracket_pos ξ).le,
       Nat.cast_ofNat, mul_comm, rpow_bracket_two_mul]
   rw [mul_pow, h]
-
-/-- The weighted norm identity for a.e. strongly measurable inputs. -/
-theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable
-    {G : Type*} [NormedAddCommGroup G] (s : ℝ) {H : E → G} (hH : AEStronglyMeasurable H volume) :
-    eLpNorm H 2 (hsMeasure E s) =
-      eLpNorm (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
-  exact eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul s H
 
 /-! ### Convolution on the Fourier side -/
 
@@ -238,9 +232,9 @@ theorem eLpNorm_convolution_hsMeasure_le {s : ℝ} (hs : 0 ≤ s) {G₁ : E → 
   have s₂ : StronglyMeasurable g₂ := hG₂.stronglyMeasurable_mk
   have hc : AEStronglyMeasurable (g₁ ⋆[B] g₂) volume :=
     s₁.aestronglyMeasurable.convolution B s₂.aestronglyMeasurable
-  rw [eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable s hc,
-    eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable s s₁.aestronglyMeasurable,
-    eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable s s₂.aestronglyMeasurable]
+  rw [eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul s hc,
+    eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul s s₁.aestronglyMeasurable,
+    eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul s s₂.aestronglyMeasurable]
   set w₁ : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η ^ s) * ‖g₁ η‖ₑ
   set w₂ : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η ^ s) * ‖g₂ η‖ₑ
   have m₁ : Measurable w₁ := (measurable_ofReal_bracket s).mul s₁.enorm

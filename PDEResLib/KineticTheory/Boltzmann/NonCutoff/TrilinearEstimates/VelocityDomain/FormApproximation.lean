@@ -54,7 +54,7 @@ theorem _root_.KineticTheory.Boltzmann.NonCutoff.IsPowerLawNonCutoff.exists_velo
       (C * nonIsotropicEnergy K ((F n : V → ℝ) - g)) ^ (1 / 2 : ℝ) := by
     have hh := ENNReal.rpow_le_rpow (hweight ((F n).continuous.measurable.sub hg))
       (by norm_num : (0 : ℝ) ≤ 1 / 2)
-    rw [weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _
+    rw [weightedVelocityEnergy_eq_eLpNorm_sq _
         ((F n).continuous.measurable.sub hg).aestronglyMeasurable,
       ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul,
       show ((2 : ℕ) : ℝ) * (1 / 2) = 1 by norm_num, ENNReal.rpow_one] at hh

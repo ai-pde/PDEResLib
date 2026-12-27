@@ -93,7 +93,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_weightedL2_le_collisionRoot
       N(γ + 2 * s, f) ≤ C * J(K, f) := by
   obtain ⟨A, hA, h⟩ := hK.exists_weightedVelocityEnergy_le
   refine ⟨A ^ (1 / 2 : ℝ), ENNReal.rpow_ne_top_of_nonneg (by norm_num) hA, fun {f} hf => ?_⟩
-  rw [eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ hf.aestronglyMeasurable, two_mul, add_halves,
+  rw [eLpNorm_two_bracket_mul_eq _ hf.aestronglyMeasurable, two_mul, add_halves,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   exact ENNReal.rpow_le_rpow (h hf) (by norm_num)
 

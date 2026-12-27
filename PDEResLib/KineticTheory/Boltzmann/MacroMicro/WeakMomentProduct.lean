@@ -32,7 +32,7 @@ private theorem tendsto_bilin_integral_with_test (B : F →L[ℝ] G →L[ℝ] �
   have ha (n : ℕ) : MemLp (a n) 2 μ := hThetaLp.smul (hp n)
   have hb : MemLp b 2 μ := hThetaLp.smul hf
   have ht : Tendsto (fun n => eLpNorm (a n - b) 2 μ) atTop (𝓝 0) := by
-    refine tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable C
+    refine tendsto_eLpNorm_zero_of_ae_le_mul C
       (fun n => ((ha n).sub hb).aestronglyMeasurable) (fun n => ae_of_all _ fun x => ?_) hP
     change ‖θ x • p n x - θ x • f x‖ ≤ C * ‖p n x - f x‖
     rw [← smul_sub, norm_smul]

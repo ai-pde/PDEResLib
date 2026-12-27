@@ -175,8 +175,8 @@ theorem eLpNorm_besselCommConv_le (hs : 1 ≤ s) {G₁ : E → F₁} {G₂ : E �
   set g₂ := hG₂.mk G₂
   have s₁ : StronglyMeasurable g₁ := hG₁.stronglyMeasurable_mk
   have s₂ : StronglyMeasurable g₂ := hG₂.stronglyMeasurable_mk
-  rw [eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable s s₁.aestronglyMeasurable,
-    eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul_of_aestronglyMeasurable (s - 1) s₂.aestronglyMeasurable]
+  rw [eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul s s₁.aestronglyMeasurable,
+    eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul (s - 1) s₂.aestronglyMeasurable]
   set w₁ : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η ^ s) * ‖g₁ η‖ₑ
   set v₁ : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η) * ‖g₁ η‖ₑ
   set w₂ : E → ℝ≥0∞ := fun η => ENNReal.ofReal (bracket η ^ (s - 1)) * ‖g₂ η‖ₑ

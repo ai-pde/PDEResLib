@@ -97,7 +97,7 @@ private theorem AMUXY.JFA.two_weight_pairing_bound (K : CollisionKernel 3) (hkm 
   have hLp (u : V → ℝ) (hu : Measurable u) :
       (weightedVelocityEnergy β u) ^ p =
         eLpNorm (fun v => bracket v ^ (β / 2) * u v) 2 volume := by
-    rw [eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable (β / 2) hu.aestronglyMeasurable]
+    rw [eLpNorm_two_bracket_mul_eq (β / 2) hu.aestronglyMeasurable]
     simp only [weightedVelocityEnergy, p, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
   have hI' := ENNReal.rpow_le_rpow (mul_le_mul_right hI 2) hp
   have hT' := ENNReal.rpow_le_rpow hT hp

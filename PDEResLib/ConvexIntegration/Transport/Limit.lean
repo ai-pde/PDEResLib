@@ -91,18 +91,12 @@ omit [DecidableEq ι] in
 /-- If `0 ≤ C` and `∀ i x, |g i x| ≤ C`, then the $L^{r}$ seminorm of `(fun x => ∑ i, v x i * g i
 x)` for `vol ι` is bounded above by `ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι)`.
 -/
-theorem eLpNorm_sum_mul_le {C : ℝ} (hC : 0 ≤ C) (hgC : ∀ i x, |g i x| ≤ C) :
-    eLpNorm (fun x => ∑ i, v x i * g i x) r (vol ι)
-      ≤ ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι) :=
-  eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
-    (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact abs_sum_mul_le hgC x)
-
-omit [DecidableEq ι] in
-private theorem eLpNorm_sum_mul_le_of_aestronglyMeasurable (hv : AEStronglyMeasurable v (vol ι))
+theorem eLpNorm_sum_mul_le (hv : AEStronglyMeasurable v (vol ι))
     (hg : ∀ i, Continuous (g i)) {C : ℝ} (hC : 0 ≤ C) (hgC : ∀ i x, |g i x| ≤ C) :
     eLpNorm (fun x => ∑ i, v x i * g i x) r (vol ι)
-      ≤ ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι) := by
-  simpa only [] using eLpNorm_sum_mul_le (v := v) (r := r) hC hgC
+      ≤ ENNReal.ofReal (Fintype.card ι * C) * eLpNorm v r (vol ι) :=
+  eLpNorm_le_mul_eLpNorm_of_ae_le_mul (aestronglyMeasurable_sum_mul hv hg)
+    (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact abs_sum_mul_le hgC x) r
 
 omit [DecidableEq ι] in
 /-- Assume `v` belongs to $L^{r}$ with respect to `vol ι`, `∀ i, Continuous (g i)`, `0 ≤ C`, and
@@ -110,7 +104,7 @@ omit [DecidableEq ι] in
 ι`. -/
 theorem memLp_sum_mul (hv : MemLp v r (vol ι)) (hg : ∀ i, Continuous (g i)) {C : ℝ} (hC : 0 ≤ C)
     (hgC : ∀ i x, |g i x| ≤ C) : MemLp (fun x => ∑ i, v x i * g i x) r (vol ι) :=
-  (eLpNorm_sum_mul_le_of_aestronglyMeasurable hv.aestronglyMeasurable hg hC hgC).trans_lt
+  (eLpNorm_sum_mul_le hv.aestronglyMeasurable hg hC hgC).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hv.eLpNorm_lt_top)
 
 end sum_mul
@@ -164,7 +158,7 @@ theorem norm_integral_defectIntegrand_le {R : ℝ → (ι → ℝ) → ι → �
   have hm : AEStronglyMeasurable (defectIntegrand R φ t) (vol ι) :=
     aestronglyMeasurable_sum_mul hR.aestronglyMeasurable hg
   refine (norm_integral_le_eLpNorm_one).trans ?_
-  have h := eLpNorm_sum_mul_le_of_aestronglyMeasurable (r := 1) hR.aestronglyMeasurable hg hC
+  have h := eLpNorm_sum_mul_le (r := 1) hR.aestronglyMeasurable hg hC
     fun i x => hφC i t x
   calc (eLpNorm (defectIntegrand R φ t) 1 (vol ι)).toReal
       ≤ (ENNReal.ofReal (Fintype.card ι * C) * eLpNorm (R t) 1 (vol ι)).toReal :=
@@ -211,7 +205,7 @@ theorem norm_integral_weakIntegrand_sub_le {ρ₁ ρ₂ : ℝ → (ι → ℝ) �
       eLpNorm_add_le hp'1
     have e2 : eLpNorm (dt φ t) p' (vol ι) ≤ ENNReal.ofReal C := by
       exact eLpNorm_le_of_forall_le fun x => by rw [Real.norm_eq_abs]; exact hφt t x
-    have e3 := eLpNorm_sum_mul_le_of_aestronglyMeasurable (r := p') k1.aestronglyMeasurable hpd hC
+    have e3 := eLpNorm_sum_mul_le (r := p') k1.aestronglyMeasurable hpd hC
       fun i x => hφC i t x
     have hfin : ENNReal.ofReal (D * C) * eLpNorm (u₁ t) p' (vol ι) ≠ ⊤ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top k1.eLpNorm_ne_top
@@ -231,7 +225,7 @@ theorem norm_integral_weakIntegrand_sub_le {ρ₁ ρ₂ : ℝ → (ι → ℝ) �
       simp only [hG₁, hG₂, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib, Pi.sub_apply,
         sub_mul]
     rw [e]
-    have e3 := eLpNorm_sum_mul_le_of_aestronglyMeasurable (r := p') k12.aestronglyMeasurable hpd hC fun i x => hφC i t x
+    have e3 := eLpNorm_sum_mul_le (r := p') k12.aestronglyMeasurable hpd hC fun i x => hφC i t x
     calc (eLpNorm (fun x => ∑ i, (u₁ t x - u₂ t x) i * pd i (φ t) x) p' (vol ι)).toReal
         ≤ (ENNReal.ofReal (D * C) * eLpNorm (fun x => u₁ t x - u₂ t x) p' (vol ι)).toReal :=
           ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top k12.eLpNorm_ne_top) e3
@@ -532,7 +526,7 @@ theorem isWeakSolution : IsWeakSolution ρ u where
             norm_integral_le_eLpNorm_one
         _ ≤ (ENNReal.ofReal (D * C) * eLpNorm (fun x => uq q t x - u t x) 1 (vol ι)).toReal :=
             ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hdiff1.eLpNorm_ne_top)
-              (eLpNorm_sum_mul_le_of_aestronglyMeasurable hdiff1.aestronglyMeasurable hpdc hC0 hCb)
+              (eLpNorm_sum_mul_le hdiff1.aestronglyMeasurable hpdc hC0 hCb)
         _ = D * C * (eLpNorm (fun x => uq q t x - u t x) 1 (vol ι)).toReal := by
             rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)]
         _ ≤ D * C * (ε / (D * C + 1)) := by gcongr

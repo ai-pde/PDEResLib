@@ -121,7 +121,7 @@ theorem totallyBounded_setOf_memWkpZero (hp : p ≠ ∞) (hΩ : Bornology.IsBoun
   rintro u ⟨f, ⟨hW, φ, hφ⟩, hfM, hDfM, hu⟩
   -- convergence of the values and of the differentials of the approximating test functions
   have h0 : Tendsto (fun n => eLpNorm (fun x => φ n x - f x) p (μ.restrict Ω)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable 1
+    tendsto_eLpNorm_zero_of_ae_le_mul 1
       (fun n => (φ n).contDiff.continuous.aestronglyMeasurable.sub hW.aestronglyMeasurable)
       (fun n => Eventually.of_forall fun x => by
         rw [norm_iteratedFDeriv_zero_sub_weakIteratedFDeriv_zero, one_mul])

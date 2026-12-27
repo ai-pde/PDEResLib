@@ -154,7 +154,7 @@ private theorem weightedSchwartz_toL2_le {s : ℝ} (hs : 0 ≤ s) (ℓ : ℝ) (g
   rw [show WeightedBesselPotentialSpace.toBessel U = BesselPotentialSpace.ofSchwartz f
     from WeightedBesselPotentialSpace.toBessel_ofSchwartz _,
     BesselPotentialSpace.toL2_ofSchwartz, Lp.enorm_def,
-    weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _ g.continuous.aestronglyMeasurable]
+    weightedVelocityEnergy_eq_eLpNorm_sq _ g.continuous.aestronglyMeasurable]
   apply pow_le_pow_left'
   rw [← eLpNorm_norm (fun v => bracket v ^ (2 * ℓ / 2) * g v)
       ((continuous_bracket_rpow _).mul g.continuous).aestronglyMeasurable,

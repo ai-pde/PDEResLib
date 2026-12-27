@@ -113,7 +113,7 @@ private theorem weightedSize_le_energySize (K : CollisionKernel 3) {β : ℝ}
     (f : V → ℝ) (hf : Measurable f) :
     weightedSize β f ≤ A ^ (1 / 2 : ℝ) * energySize K f := by
   unfold weightedSize energySize
-  rw [eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ hf.aestronglyMeasurable, two_mul, add_halves,
+  rw [eLpNorm_two_bracket_mul_eq _ hf.aestronglyMeasurable, two_mul, add_halves,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   exact ENNReal.rpow_le_rpow (h f hf) (by norm_num)
 

@@ -204,7 +204,7 @@ private theorem tendsto_eLpNorm_weakFDeriv_comp_sub (hp : 1 ≤ p) (hp' : p ≠ 
   have hAlim : Tendsto (fun n => eLpNorm (fun x =>
       (fderiv ℝ G (g n x)).comp (weakFDeriv μ Ω (g n) x - weakFDeriv μ Ω u x)) p
         (μ.restrict Ω)) atTop (𝓝 0) :=
-    tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable C hA (fun n => ae_of_all _ fun x =>
+    tendsto_eLpNorm_zero_of_ae_le_mul C hA (fun n => ae_of_all _ fun x =>
       (ContinuousLinearMap.opNorm_comp_le _ _).trans
         (mul_le_mul_of_nonneg_right (hC _) (norm_nonneg _))) hconv1
   have hBlim : Tendsto (fun n => eLpNorm (fun x =>
@@ -264,7 +264,7 @@ theorem MemWkpZero.comp_contDiff (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hu : MemWkpZe
   have hm : ∀ n, AEStronglyMeasurable (fun x => G (φ (ns n) x) - G (u x)) (μ.restrict Ω) :=
     fun n => (hG.continuous.comp (φ (ns n)).contDiff.continuous).aestronglyMeasurable.sub
       (hG.continuous.comp_aestronglyMeasurable hW.aestronglyMeasurable)
-  exact tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable (C.toNNReal : ℝ) hm
+  exact tendsto_eLpNorm_zero_of_ae_le_mul (C.toNNReal : ℝ) hm
     (fun n => ae_of_all _ fun x => hL.norm_sub_le _ _) (hφ0.comp hns')
 
 end PDEResLib

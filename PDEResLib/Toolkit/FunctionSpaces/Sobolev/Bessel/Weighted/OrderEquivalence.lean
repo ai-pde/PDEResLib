@@ -68,7 +68,7 @@ theorem enorm_besselPotentialSpace_ofSchwartz (m : ℝ) (f : 𝓢(E, F)) :
       eLpNorm (fun ξ => bracket ξ ^ m • 𝓕 f ξ) 2 volume := by
   refine (ENNReal.pow_right_strictMono two_ne_zero).injective ?_
   rw [BesselPotentialSpace.enorm_sq_ofSchwartz,
-    eLpNorm_bracket_smul_sq_of_aestronglyMeasurable m (𝓕 f).continuous.aestronglyMeasurable]
+    eLpNorm_bracket_smul_sq m (𝓕 f).continuous.aestronglyMeasurable]
   congr 1 with ξ
   rw [bracket_rpow_eq, show 2 * m / 2 = m by ring]
 

@@ -71,22 +71,17 @@ theorem integral_comp [NormedSpace ℝ E] {f : (ι → ℝ) → E} (hf : IsPerio
 
 /-- **Invariance of the `L^p` norm** (Lemma 3.3, `k = 0`): `‖f ∘ Φ‖_{L^p} = ‖f‖_{L^p}` for
 periodic `f` and `p < ∞`. -/
-theorem eLpNorm_comp {f : (ι → ℝ) → E} (hf : IsPeriodic f) {p : ℝ≥0∞} (hp : p ≠ ⊤) :
-    eLpNorm (fun x => f (Φ x)) p (vol ι) =
-      eLpNorm f p (vol ι) := by
-  rcases eq_or_ne p 0 with rfl | hp0
-  · simp [eLpNorm]
-  simp only [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop)]
-  congr 1
-  exact Φ.setLIntegral_cube_comp (hf.comp' fun v => ‖v‖ₑ ^ p.toReal)
-
-/-- Invariance of the Mathlib seminorm for a continuous periodic function. -/
-theorem eLpNorm_comp_of_continuous {f : (ι → ℝ) → E} (hf : IsPeriodic f)
+theorem eLpNorm_comp {f : (ι → ℝ) → E} (hf : IsPeriodic f)
     (hc : Continuous f) {p : ℝ≥0∞} (hp : p ≠ ⊤) :
     eLpNorm (fun x => f (Φ x)) p (vol ι) = eLpNorm f p (vol ι) := by
   have hm : AEStronglyMeasurable (fun x => f (Φ x)) (vol ι) :=
     (hc.comp Φ.continuous).aestronglyMeasurable
-  exact Φ.eLpNorm_comp hf hp
+  rcases eq_or_ne p 0 with rfl | hp0
+  · simp [eLpNorm_exponent_zero, hm, hc.aestronglyMeasurable]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hc.aestronglyMeasurable]
+  congr 1
+  exact Φ.setLIntegral_cube_comp (hf.comp' fun v => ‖v‖ₑ ^ p.toReal)
 
 /-- `∫ f · (g ∘ Φ) = ∫ (f ∘ Ψ) · g` for periodic `f`, `g`. -/
 theorem integral_mul_comp {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic f) (hg : IsPeriodic g) :
@@ -134,7 +129,7 @@ theorem eLpNorm_fderiv_comp_le {f : (ι → ℝ) → E} (hf : IsPeriodic f) (hfc
   have hc := (hfc.comp (Φ.contDiff.of_le (by simp))).continuous_fderiv one_ne_zero
   have h := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := vol ι) hc.aestronglyMeasurable
     (Eventually.of_forall fun x => Φ.norm_fderiv_comp_le hd x) p
-  rwa [Φ.eLpNorm_comp_of_continuous hf.fderiv (hfc.continuous_fderiv one_ne_zero) hp] at h
+  rwa [Φ.eLpNorm_comp hf.fderiv (hfc.continuous_fderiv one_ne_zero) hp] at h
 
 end SDiff
 

@@ -54,7 +54,7 @@ theorem AMUXY.JFA.WeightedVelocityL2.enorm_ofSchwartz (b : ℝ) (f : S) :
   rw [WeightedVelocityL2.ofSchwartz, Lp.enorm_def,
     eLpNorm_congr_ae (MemLp.coeFn_toLp (SchwartzMap.memWeightedVelocityL2 (b / 2) f)),
     eLpNorm_schwartz_weightedMeasure,
-    eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ f.continuous.aestronglyMeasurable]
+    eLpNorm_two_bracket_mul_eq _ f.continuous.aestronglyMeasurable]
   rw [weightedVelocityEnergy, show 2 * (b / 2) = b by ring]
 
 private theorem NonCutoff.IsPowerLawNonCutoff.memLp_schwartz_collisionVector

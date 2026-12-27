@@ -109,18 +109,7 @@ variable {α G H : Type*} {m : MeasurableSpace α} {ν : Measure α} [NormedAddC
   [NormedAddCommGroup H] {p : ℝ≥0∞} {ι : Type*} {l : Filter ι}
 
 /-- Domination: if `‖b n‖ ≤ C ‖a n‖` a.e. and `‖a n‖_{Lᵖ} → 0`, then `‖b n‖_{Lᵖ} → 0`. -/
-theorem tendsto_eLpNorm_zero_of_ae_le_mul {a : ι → α → G} {b : ι → α → H} (C : ℝ)
-    (hle : ∀ n, ∀ᵐ x ∂ν, ‖b n x‖ ≤ C * ‖a n x‖)
-    (ha : Tendsto (fun n => eLpNorm (a n) p ν) l (𝓝 0)) :
-    Tendsto (fun n => eLpNorm (b n) p ν) l (𝓝 0) := by
-  have hlim := ENNReal.Tendsto.const_mul ha (Or.inr (ENNReal.ofReal_ne_top (r := C)))
-  rw [mul_zero] at hlim
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => bot_le)
-    fun n => eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (hle n)
-
-/-- The domination estimate for the Mathlib seminorm when the dominated functions are
-a.e. strongly measurable. -/
-theorem tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable {a : ι → α → G}
+theorem tendsto_eLpNorm_zero_of_ae_le_mul {a : ι → α → G}
     {b : ι → α → H} (C : ℝ) (hb : ∀ n, AEStronglyMeasurable (b n) ν)
     (hle : ∀ n, ∀ᵐ x ∂ν, ‖b n x‖ ≤ C * ‖a n x‖)
     (ha : Tendsto (fun n => eLpNorm (a n) p ν) l (𝓝 0)) :
@@ -309,7 +298,7 @@ theorem continuousLinearMap_comp (A : F →L[ℝ] G) (h : MemWkpZero μ Ω p k f
   obtain ⟨hf, φ, hφ⟩ := h
   refine ⟨hf.continuousLinearMap_comp A, fun n => TestFunction.postcompCLM A (φ n),
     fun j hj => ?_⟩
-  refine tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable ‖A‖
+  refine tendsto_eLpNorm_zero_of_ae_le_mul ‖A‖
     (fun n => (aestronglyMeasurable_iteratedFDeriv_testFunction _ j _).sub
       ((hf.continuousLinearMap_comp A).memLp_weakIteratedFDeriv hj).aestronglyMeasurable)
     (fun n => ?_) (hφ j hj)
@@ -417,21 +406,15 @@ variable {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℝ E₂] [
 
 /-- Convergence in `Lᵖ` of multilinear-map-valued functions does not depend on whether they are
 measured pointwise in the operator norm or in the norm of `FrobeniusMultilinear`. -/
-theorem tendsto_eLpNorm_toFrobenius_iff {a : ι → α → E₂ [×j]→L[ℝ] F₂} :
-    Tendsto (fun i => eLpNorm (fun x => FrobeniusMultilinear.toFrobenius (a i x)) p ν) l (𝓝 0) ↔
-      Tendsto (fun i => eLpNorm (a i) p ν) l (𝓝 0) :=
-  ⟨tendsto_eLpNorm_zero_of_ae_le_mul 1 fun i => ae_of_all _ fun x => by
-      simpa using FrobeniusMultilinear.norm_le_norm_toFrobenius (a i x),
-    tendsto_eLpNorm_zero_of_ae_le_mul _ fun i => ae_of_all _ fun x =>
-      FrobeniusMultilinear.norm_toFrobenius_le (a i x)⟩
-
-/-- The corresponding convergence equivalence for the Mathlib seminorm on measurable terms. -/
-theorem tendsto_eLpNorm_toFrobenius_iff_of_aestronglyMeasurable
+theorem tendsto_eLpNorm_toFrobenius_iff
     {a : ι → α → E₂ [×j]→L[ℝ] F₂} (ha : ∀ i, AEStronglyMeasurable (a i) ν) :
     Tendsto (fun i => eLpNorm (fun x => FrobeniusMultilinear.toFrobenius (a i x)) p ν) l (𝓝 0) ↔
-      Tendsto (fun i => eLpNorm (a i) p ν) l (𝓝 0) := by
-  simpa only [] using
-    (tendsto_eLpNorm_toFrobenius_iff (a := a) (p := p) (l := l) (ν := ν))
+      Tendsto (fun i => eLpNorm (a i) p ν) l (𝓝 0) :=
+  ⟨tendsto_eLpNorm_zero_of_ae_le_mul 1 ha fun i => ae_of_all _ fun x => by
+      simpa using FrobeniusMultilinear.norm_le_norm_toFrobenius (a i x),
+    tendsto_eLpNorm_zero_of_ae_le_mul _
+      (fun i => FrobeniusMultilinear.toFrobenius.continuous.comp_aestronglyMeasurable (ha i)) fun i => ae_of_all _ fun x =>
+      FrobeniusMultilinear.norm_toFrobenius_le (a i x)⟩
 
 end Frobenius
 
@@ -583,7 +566,7 @@ theorem WkpSpace.tendsto_iff_eLpNorm {ι : Type*} {l : Filter ι}
         l (𝓝 0) := by
     intro j hj
     rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-    refine Iff.trans ?_ (tendsto_eLpNorm_toFrobenius_iff_of_aestronglyMeasurable
+    refine Iff.trans ?_ (tendsto_eLpNorm_toFrobenius_iff
       (fun i => ((u i).memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable.sub
         (u₀.memWkp.memLp_weakIteratedFDeriv hj).aestronglyMeasurable))
     refine tendsto_congr fun i => eLpNorm_congr_ae ?_
@@ -913,7 +896,7 @@ private theorem hasWeakFDeriv_indicator_of_tendsto {G₁ G₂ : Type*} [NormedAd
     (ψ.hasCompactSupport.fderiv_apply ℝ v) ha ha₀ hta
   have hR := (tendsto_setIntegral_smul_of_tendsto_eLpNorm ψ.continuous ψ.hasCompactSupport
     (fun n => C.comp_memLp' (hb n)) (C.comp_memLp' hb₀)
-    (tendsto_eLpNorm_zero_of_ae_le_mul_of_aestronglyMeasurable ‖C‖
+    (tendsto_eLpNorm_zero_of_ae_le_mul ‖C‖
       (fun n => ((C.comp_memLp' (hb n)).sub (C.comp_memLp' hb₀)).aestronglyMeasurable)
       (fun n => ae_of_all _ fun x => by
       simp only [Function.comp_apply, ← map_sub]

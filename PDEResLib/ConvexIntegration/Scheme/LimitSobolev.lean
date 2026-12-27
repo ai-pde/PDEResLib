@@ -78,7 +78,7 @@ theorem tendsto_eLpNorm_u_coord_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n + 1
       ≤ (eLpNorm (fun x => (sq q).u t x - g x) pt (vol (Fin (n + 1)))).toReal := by
         refine ENNReal.toReal_mono ?_ ?_
         · rw [(sq q).u_smooth.eLpNorm_sub_coe pt g t]; exact edist_ne_top _ _
-        · exact (Torus.eLpNorm_apply_le_of_aestronglyMeasurable hA j 1).trans
+        · exact (Torus.eLpNorm_apply_le hA j 1).trans
             (eLpNorm_le_eLpNorm_of_le Fact.out hA)
     _ = dist ((sq q).u_smooth.toLp pt t) g := by
         rw [(sq q).u_smooth.eLpNorm_sub_coe pt g t, edist_dist, ENNReal.toReal_ofReal dist_nonneg]
@@ -100,7 +100,7 @@ theorem tendsto_eLpNorm_pd_u_coord_of_tendsto_w {t : ℝ} {L : W1pSpace (Fin (n 
       ≤ (eLpNorm (fun x => pd i ((sq q).u t) x - G x) pt (vol (Fin (n + 1)))).toReal := by
         refine ENNReal.toReal_mono ?_ ?_
         · rw [((sq q).pd_u_smooth i).eLpNorm_sub_coe pt G t]; exact edist_ne_top _ _
-        · exact (Torus.eLpNorm_apply_le_of_aestronglyMeasurable hA j 1).trans
+        · exact (Torus.eLpNorm_apply_le hA j 1).trans
             (eLpNorm_le_eLpNorm_of_le Fact.out hA)
     _ = dist (((sq q).pd_u_smooth i).toLp pt t) G := by
         rw [((sq q).pd_u_smooth i).eLpNorm_sub_coe pt G t, edist_dist,

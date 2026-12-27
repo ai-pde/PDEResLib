@@ -504,10 +504,13 @@ theorem exists_tendsto_symmetricPerturbationPairing_and_enorm_le
 
 /-- The $L^2$ seminorm of `fun v => bracket v ^ a * f v` for `volume` equals `(∫⁻ v : V,
 ENNReal.ofReal (bracket v ^ (2 * a) * f v ^ 2)) ^ (1 / 2 : ℝ)`. -/
-theorem eLpNorm_two_bracket_mul_eq (a : ℝ) (f : V → ℝ) :
+theorem eLpNorm_two_bracket_mul_eq (a : ℝ) {f : V → ℝ}
+    (hf : AEStronglyMeasurable f volume) :
     eLpNorm (fun v => bracket v ^ a * f v) 2 volume =
       (∫⁻ v : V, ENNReal.ofReal (bracket v ^ (2 * a) * f v ^ 2)) ^ (1 / 2 : ℝ) := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (by fun_prop)]
+  have hm : AEStronglyMeasurable (fun v => bracket v ^ a * f v) volume :=
+    (contDiff_bracket_rpow (E := V) a).continuous.aestronglyMeasurable.mul hf
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hm]
   norm_num
   congr 1
   apply lintegral_congr
@@ -517,15 +520,6 @@ theorem eLpNorm_two_bracket_mul_eq (a : ℝ) (f : V → ℝ) :
   congr 2
   norm_num
   ring
-
-/-- The weighted-square identity for an a.e. strongly measurable velocity profile. -/
-theorem eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable (a : ℝ) {f : V → ℝ}
-    (hf : AEStronglyMeasurable f volume) :
-    eLpNorm (fun v => bracket v ^ a * f v) 2 volume =
-      (∫⁻ v : V, ENNReal.ofReal (bracket v ^ (2 * a) * f v ^ 2)) ^ (1 / 2 : ℝ) := by
-  have hm : AEStronglyMeasurable (fun v => bracket v ^ a * f v) volume :=
-    (contDiff_bracket_rpow (E := V) a).continuous.aestronglyMeasurable.mul hf
-  rw [eLpNorm_two_bracket_mul_eq]
 
 /-- Theorem 1.2 of AMUXY JFA (2012) on the finite-energy real Schwartz
 core, with the three input terms in the same norm form as in the paper. -/
@@ -574,11 +568,11 @@ theorem exists_tendsto_symmetricPerturbationPairing_and_enorm_le_weighted
     exact add_le_add (hadd x y) (le_mul_of_one_le_left' hA₁)
   have hN (f : 𝓢(V, ℝ)) : L β f ^ (1 / 2 : ℝ) = N f := by
     unfold N L
-    rw [eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ f.continuous.aestronglyMeasurable,
+    rw [eLpNorm_two_bracket_mul_eq _ f.continuous.aestronglyMeasurable,
       show 2 * (s + γ / 2) = β by dsimp [β]; ring]
   have hL (f : 𝓢(V, ℝ)) : L 0 f ^ (1 / 2 : ℝ) = eLpNorm f 2 volume := by
     simpa only [mul_zero, Real.rpow_zero, one_mul, L] using
-      (eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable 0 f.continuous.aestronglyMeasurable).symm
+      (eLpNorm_two_bracket_mul_eq 0 f.continuous.aestronglyMeasurable).symm
   have hz : z ^ (1 / 2 : ℝ) =
       (min ((L 0 f * L β g) ^ (1 / 2 : ℝ)) ((L β f * L 0 g) ^ (1 / 2 : ℝ))) := by
     dsimp only [z]

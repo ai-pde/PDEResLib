@@ -45,12 +45,12 @@ theorem eLpNorm_mul_comp_nsmul_le {f g : (ι → ℝ) → ℝ} (hf : IsPeriodic 
   -- the change of variables `y = Φ x`
   have e : eLpNorm (fun x => f x * g ((n : ℝ) • Φ x)) (ENNReal.ofReal p) (vol ι)
       = eLpNorm (fun y => ft y * g ((n : ℝ) • y)) (ENNReal.ofReal p) (vol ι) := by
-    have h := Φ.eLpNorm_comp_of_continuous (f := fun y => ft y * g ((n : ℝ) • y))
+    have h := Φ.eLpNorm_comp (f := fun y => ft y * g ((n : ℝ) • y))
       (hftp.mul (hg.nsmul n)) (hftc.continuous.mul (hgc.comp (continuous_const_smul (n : ℝ))))
       (ENNReal.ofReal_ne_top (r := p))
     simpa [hft] using h
   have hnorm : eLpNorm ft (ENNReal.ofReal p) (vol ι) = eLpNorm f (ENNReal.ofReal p) (vol ι) :=
-    Φ.symm.eLpNorm_comp_of_continuous hf hfc.continuous ENNReal.ofReal_ne_top
+    Φ.symm.eLpNorm_comp hf hfc.continuous ENNReal.ofReal_ne_top
   have hsup : supNorm ft = supNorm f := Φ.symm.supNorm_comp f
   have hD : supNorm (fderiv ℝ ft) ≤ supNorm (fderiv ℝ f) * Φ.normDinv :=
     Φ.symm.supNorm_fderiv_comp_le hf hfc

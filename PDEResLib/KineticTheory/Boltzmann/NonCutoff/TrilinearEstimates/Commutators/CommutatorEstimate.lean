@@ -39,7 +39,7 @@ theorem NonCutoff.IsPowerLawNonCutoff.exists_L2_gaussianLocalized_le
     simp only [weightedVelocityEnergy, gaussianLocalized_apply]
     exact hbnd f
   have h₃ := h₂.trans (mul_le_mul' le_rfl (hW f.continuous.measurable))
-  rw [weightedVelocityEnergy_eq_eLpNorm_sq_of_aestronglyMeasurable _
+  rw [weightedVelocityEnergy_eq_eLpNorm_sq _
       (U f).continuous.aestronglyMeasurable, zero_div] at h₃
   simp only [Real.rpow_zero, one_mul] at h₃
   have h₄ := ENNReal.rpow_le_rpow h₃ (by norm_num : 0 ≤ (1 / 2 : ℝ))
@@ -60,7 +60,7 @@ private theorem AMUXY.JFA.exists_gaussianLocalized_L1_add_L2_le (p : ℝ) :
       (U f).continuous.aestronglyMeasurable
       (ae_of_all _ fun v => by simp [SchwartzMap.postcompCLM_apply])
   simpa only [← gaussianLocalized_postcomp_ofReal, he,
-    eLpNorm_two_bracket_mul_eq_of_aestronglyMeasurable _ f.continuous.aestronglyMeasurable,
+    eLpNorm_two_bracket_mul_eq _ f.continuous.aestronglyMeasurable,
     weightedVelocityEnergy, show 2 * (p / 2) = p by ring] using h f
 
 /-- Gaussian localization of any positive width is bounded from the collision energy

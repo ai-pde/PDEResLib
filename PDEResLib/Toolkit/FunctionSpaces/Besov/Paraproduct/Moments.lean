@@ -272,19 +272,14 @@ theorem eLpNorm_fderiv_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (e
   congr 1
   field_simp
 
-theorem eLpNorm_fderiv_apply_le (F : V → ℂ) (e : V) :
-    eLpNorm (fun t => fderiv ℝ F t e) 1 volume ≤
-      eLpNorm (fderiv ℝ F) 1 volume * ‖e‖ₑ := by
-  rw [mul_comm, ← ofReal_norm]
-  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop)
-    (ae_of_all _ fun t => ((fderiv ℝ F t).le_opNorm e).trans_eq (mul_comm _ _))
-
-theorem eLpNorm_fderiv_apply_le_of_aestronglyMeasurable {F : V → ℂ} (e : V)
+theorem eLpNorm_fderiv_apply_le {F : V → ℂ} (e : V)
     (hF : AEStronglyMeasurable (fderiv ℝ F) volume) :
     eLpNorm (fun t => fderiv ℝ F t e) 1 volume ≤ eLpNorm (fderiv ℝ F) 1 volume * ‖e‖ₑ := by
   have he : AEStronglyMeasurable (fun t => fderiv ℝ F t e) volume :=
     hF.apply_continuousLinearMap e
-  exact eLpNorm_fderiv_apply_le F e
+  rw [mul_comm, ← ofReal_norm]
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul he
+    (ae_of_all _ fun t => ((fderiv ℝ F t).le_opNorm e).trans_eq (mul_comm _ _)) _
 
 /-- **Commutator estimate** for a Schwartz kernel and a Lipschitz function:
 `‖φ ⋆ (a h) − a (φ ⋆ h)‖_{L^r} ≤ (∫ |t| |φ(t)| dt) L ‖h‖_{L^r}`. -/
@@ -441,7 +436,7 @@ theorem exists_fderiv_blockFn_le :
       max (D 0) (D 1) * ENNReal.ofReal ((2 : ℝ) ^ (j : ℝ)) * ‖e‖ₑ := by
     rcases j with _ | j
     · rw [Nat.cast_zero, Real.rpow_zero, ENNReal.ofReal_one, mul_one]
-      exact (MomentsAux.eLpNorm_fderiv_apply_le_of_aestronglyMeasurable e
+      exact (MomentsAux.eLpNorm_fderiv_apply_le e
         (((𝓕⁻ (χ.blockSchwartz 0) : 𝓢(V, ℂ)).smooth 1).continuous_fderiv
           one_ne_zero).aestronglyMeasurable).trans
         (mul_le_mul_left (le_max_left (D 0) (D 1)) _)
@@ -450,7 +445,7 @@ theorem exists_fderiv_blockFn_le :
             ((𝓕⁻ (χ.blockSchwartz 1) : 𝓢(V, ℂ)) : V → ℂ) t e) 1 volume
           ≤ ENNReal.ofReal (2 ^ j) * (D 1 * ‖e‖ₑ) := by
             gcongr
-            exact MomentsAux.eLpNorm_fderiv_apply_le_of_aestronglyMeasurable e
+            exact MomentsAux.eLpNorm_fderiv_apply_le e
               (((𝓕⁻ (χ.blockSchwartz 1) : 𝓢(V, ℂ)).smooth 1).continuous_fderiv
                 one_ne_zero).aestronglyMeasurable
         _ ≤ ENNReal.ofReal ((2 : ℝ) ^ ((j + 1 : ℕ) : ℝ)) * (max (D 0) (D 1) * ‖e‖ₑ) := by

@@ -399,7 +399,7 @@ theorem localMax_isPucciSub_ball (hd : 0 < d) (hl : 0 < lam) (hlL : lam ≤ Lam)
   rw [hxz, ← h1,
     setLAverage_comp_affine volume z hR (ball z R) fun y => ENNReal.ofReal (max (u y) 0 ^ p),
     show (fun y => R ^ 2 * f (z + R • y)) = R ^ 2 • fun y => f (z + R • y) from rfl,
-    eLpNorm_const_smul, eLpNorm_comp_affine_of_aestronglyMeasurable hd z hR _
+    eLpNorm_const_smul, eLpNorm_comp_affine hd z hR _
       (hfc.aestronglyMeasurable measurableSet_ball), Real.enorm_of_nonneg (by positivity),
     ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)] at key
   convert key using 4

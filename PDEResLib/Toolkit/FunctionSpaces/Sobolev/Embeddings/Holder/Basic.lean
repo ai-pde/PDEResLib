@@ -56,26 +56,19 @@ namespace PDEResLib
 
 /-- A pointwise triangle bound `‖u x‖ ≤ ‖v x‖ + ‖w x‖` gives `‖u‖_p ≤ ‖v‖_p + ‖w‖_p`
 (`1 ≤ p`), for functions with values in possibly different normed groups. -/
-theorem eLpNorm_le_add_of_norm_le {α G H₁ H₂ : Type*} [MeasurableSpace α] {ν : Measure α}
-    [NormedAddCommGroup G] [NormedAddCommGroup H₁] [NormedAddCommGroup H₂] {u : α → G}
-    {v : α → H₁} {w : α → H₂} (hv : AEStronglyMeasurable v ν) (hw : AEStronglyMeasurable w ν)
+theorem eLpNorm_le_add_of_norm_le {α G H₁ H₂ : Type*}
+    [MeasurableSpace α] {ν : Measure α} [NormedAddCommGroup G]
+    [NormedAddCommGroup H₁] [NormedAddCommGroup H₂] {u : α → G} {v : α → H₁} {w : α → H₂}
+    (hu : AEStronglyMeasurable u ν) (hv : AEStronglyMeasurable v ν) (hw : AEStronglyMeasurable w ν)
     {p : ℝ≥0∞} (hp1 : 1 ≤ p) (h : ∀ x, ‖u x‖ ≤ ‖v x‖ + ‖w x‖) :
     eLpNorm u p ν ≤ eLpNorm v p ν + eLpNorm w p ν := by
   have hb : AEStronglyMeasurable (fun x => ‖v x‖ + ‖w x‖) ν := hv.norm.add hw.norm
   calc eLpNorm u p ν ≤ eLpNorm (fun x => ‖v x‖ + ‖w x‖) p ν := by
-        refine eLpNorm_mono_eNorm_ae (by fun_prop) (Eventually.of_forall fun x => ?_)
+        refine eLpNorm_mono_eNorm_ae hu (Eventually.of_forall fun x => ?_)
         rw [← ofReal_norm, ← ofReal_norm, Real.norm_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
         exact ENNReal.ofReal_le_ofReal (h x)
     _ ≤ eLpNorm (fun x => ‖v x‖) p ν + eLpNorm (fun x => ‖w x‖) p ν := eLpNorm_add_le hp1
     _ = _ := by rw [eLpNorm_norm _ hv, eLpNorm_norm _ hw]
-
-private theorem eLpNorm_le_add_of_norm_le_of_aestronglyMeasurable {α G H₁ H₂ : Type*}
-    [MeasurableSpace α] {ν : Measure α} [NormedAddCommGroup G]
-    [NormedAddCommGroup H₁] [NormedAddCommGroup H₂] {u : α → G} {v : α → H₁} {w : α → H₂}
-    (hu : AEStronglyMeasurable u ν) (hv : AEStronglyMeasurable v ν) (hw : AEStronglyMeasurable w ν)
-    {p : ℝ≥0∞} (hp : 1 ≤ p) (h : ∀ x, ‖u x‖ ≤ ‖v x‖ + ‖w x‖) :
-    eLpNorm u p ν ≤ eLpNorm v p ν + eLpNorm w p ν := by
-  exact eLpNorm_le_add_of_norm_le hv hw hp h
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
@@ -172,7 +165,7 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
     have h1 : eLpNorm (ψ k - ψ m) p (μ.restrict (ball x 1)) ≤
         eLpNorm (fun x => ψ k x - f x) p μ + eLpNorm (fun x => ψ m x - f x) p μ := by
       refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
-        (eLpNorm_le_add_of_norm_le_of_aestronglyMeasurable ((hψm k).sub (hψm m))
+        (eLpNorm_le_add_of_norm_le ((hψm k).sub (hψm m))
           ((hψm k).sub hfm) ((hψm m).sub hfm) hp1 fun y => ?_)
       calc ‖(ψ k - ψ m) y‖ = ‖(ψ k y - f y) - (ψ m y - f y)‖ := by simp
         _ ≤ _ := norm_sub_le _ _
@@ -181,7 +174,7 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
         eLpNorm (fun x => fderiv ℝ (ψ k) x - Df x) p μ +
           eLpNorm (fun x => fderiv ℝ (ψ m) x - Df x) p μ := by
       refine (eLpNorm_mono_measure _ Measure.restrict_le_self).trans
-        (eLpNorm_le_add_of_norm_le_of_aestronglyMeasurable ((hDψm k).sub (hDψm m))
+        (eLpNorm_le_add_of_norm_le ((hDψm k).sub (hDψm m))
           ((hDψm k).sub hDfm) ((hDψm m).sub hDfm) hp1 fun y => ?_)
       calc ‖fderiv ℝ (ψ k) y - fderiv ℝ (ψ m) y‖ =
             ‖(fderiv ℝ (ψ k) y - Df y) - (fderiv ℝ (ψ m) y - Df y)‖ := by
@@ -226,7 +219,7 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
   have hDloc : ∀ S : Set E, ∀ k, eLpNorm (fun y => fderiv ℝ (ψ k) y) p (μ.restrict S) ≤
       eLpNorm Df p (μ.restrict S) + eLpNorm (fun x => fderiv ℝ (ψ k) x - Df x) p μ := by
     intro S k
-    refine (eLpNorm_le_add_of_norm_le_of_aestronglyMeasurable (hDψm k).restrict hDfm.restrict ((hDψm k).sub hDfm).restrict hp1
+    refine (eLpNorm_le_add_of_norm_le (hDψm k).restrict hDfm.restrict ((hDψm k).sub hDfm).restrict hp1
       fun y => ?_).trans (add_le_add le_rfl (eLpNorm_mono_measure _ Measure.restrict_le_self))
     calc ‖fderiv ℝ (ψ k) y‖ = ‖Df y + (fderiv ℝ (ψ k) y - Df y)‖ := by congr 1; abel
       _ ≤ _ := norm_add_le _ _
@@ -239,7 +232,7 @@ theorem MemWkp.exists_continuous_ae_eq_estimates (hf : MemWkp μ ⊤ p 1 f) (hp1
       intro k
       refine (enorm_le_of_ball (μ := μ) isOpen_univ (hψc k).contDiffOn hr (subset_univ _)
         hp1 hnp).trans (add_le_add ?_ (mul_le_mul_right (hDloc _ k) _))
-      refine (eLpNorm_le_add_of_norm_le_of_aestronglyMeasurable (hψm k).restrict hfm.restrict ((hψm k).sub hfm).restrict hp1
+      refine (eLpNorm_le_add_of_norm_le (hψm k).restrict hfm.restrict ((hψm k).sub hfm).restrict hp1
         fun y => ?_).trans (add_le_add le_rfl (eLpNorm_mono_measure _ Measure.restrict_le_self))
       calc ‖ψ k y‖ = ‖f y + (ψ k y - f y)‖ := by congr 1; abel
         _ ≤ _ := norm_add_le _ _
