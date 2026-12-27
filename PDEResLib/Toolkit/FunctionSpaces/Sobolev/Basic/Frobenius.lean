@@ -518,6 +518,15 @@ theorem continuous_toFrobenius :
     Continuous (toFrobenius : _ → FrobeniusMultilinear E₂ F₂ j) :=
   (FrobeniusMultilinear.continuousLinearEquiv E₂ F₂ j).symm.continuous
 
+/-- `toFrobenius ∘ A` is a.e. strongly measurable iff `A` is. -/
+theorem aestronglyMeasurable_toFrobenius_iff {α : Type*} {m : MeasurableSpace α}
+    {ν : MeasureTheory.Measure α} {A : α → E₂ [×j]→L[ℝ] F₂} :
+    MeasureTheory.AEStronglyMeasurable
+      (fun x => (toFrobenius (A x) : FrobeniusMultilinear E₂ F₂ j)) ν ↔
+      MeasureTheory.AEStronglyMeasurable A ν :=
+  (FrobeniusMultilinear.continuousLinearEquiv E₂ F₂
+    j).symm.toHomeomorph.isEmbedding.aestronglyMeasurable_comp_iff
+
 /-- `FrobeniusMultilinear E₂ F₂ j` is a Banach space when `F₂` is (and a Hilbert space when `F₂`
 is one, `instInnerProductSpace`). -/
 instance instCompleteSpace [CompleteSpace F₂] : CompleteSpace (FrobeniusMultilinear E₂ F₂ j) :=

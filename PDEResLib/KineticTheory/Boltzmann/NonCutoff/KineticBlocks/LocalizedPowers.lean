@@ -418,11 +418,11 @@ theorem ae_ball_add_annulus_power_eq_convolution [Nontrivial E]
         ENNReal.ofReal_lt_top)
   have hnear := YoungConvolution.ae_enorm_convolution_eq_lintegral_of_nonneg volume
     (p := 1) (r := 2) (q := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by simpa using FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 2 ha)
+    (by simpa using FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ two_ne_zero ha)
     (by simpa using hb₁) hkn (hfn _)
   have hfar := YoungConvolution.ae_enorm_convolution_eq_lintegral_of_nonneg volume
     (p := 2) (r := 1) (q := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by simpa using FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 1 ha)
+    (by simpa using FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ one_ne_zero ha)
     (by simpa using hb₂) hkn (hfn _)
   filter_upwards [hnear, hfar] with x hx₁ hx₂
   change (∫⁻ y in ball 0 r, ENNReal.ofReal (k (x - y) * f y) ∂volume) +
@@ -538,8 +538,8 @@ theorem eLpNorm_integral_localizedPower_sub_ne_top [Nontrivial E]
   have hC (a q : ℝ) (ha : 0 ≤ a) (hq : -(finrank ℝ E : ℝ) < q) : C a q ≠ ⊤ := by
     have hmeas : AEStronglyMeasurable (k a) volume :=
       ((measurable_norm.pow_const a).mul κ.continuous.norm.measurable).aestronglyMeasurable
-    have h₂ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 2 ha).eLpNorm_ne_top
-    have h₁ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ 1 ha).eLpNorm_ne_top
+    have h₂ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ two_ne_zero ha).eLpNorm_ne_top
+    have h₁ := (FourierSchwartz.memLp_norm_rpow_mul_norm_schwartz κ one_ne_zero ha).eLpNorm_ne_top
     apply ENNReal.add_ne_top.mpr
     refine ⟨ne_top_of_le_ne_top ?_ (eLpNorm_convolution_indicator_ball_norm_rpow_mul_le
       hq zero_lt_one hmeas hφ hM),

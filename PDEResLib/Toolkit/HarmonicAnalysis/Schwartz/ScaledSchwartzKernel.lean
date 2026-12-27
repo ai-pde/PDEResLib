@@ -60,7 +60,7 @@ theorem fourier_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (ξ : V) 
 /-- `‖𝓕⁻ m‖_{L^s} < ∞` for every `s` (`𝓕⁻ m` is a Schwartz function). -/
 theorem eLpNorm_fourierInv_ne_top (m : 𝓢(V, ℂ)) (s : ℝ≥0∞) :
     eLpNorm ((𝓕⁻ m : 𝓢(V, ℂ)) : V → ℂ) s volume ≠ ∞ :=
-  ((𝓕⁻ m : 𝓢(V, ℂ)).memLp s volume).eLpNorm_ne_top
+  ((𝓕⁻ m : 𝓢(V, ℂ)).eLpNorm_lt_top s volume).ne
 
 /-- **Scaling law**: `‖K_N‖_{L^s} = N^{d(1 − 1/s)} ‖𝓕⁻ m‖_{L^s}` (`K_N(x) = N^d (𝓕⁻ m)(Nx)`). -/
 theorem eLpNorm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (s : ℝ≥0∞) :
@@ -94,16 +94,16 @@ theorem eLpNorm_scaledKernel (m : 𝓢(V, ℂ)) {N : ℝ} (hN : 0 < N) (s : ℝ�
   congr 1
   ring_nf
 
-/-- Nonnegative power moments of a Schwartz function belong to every `L^s`. -/
-theorem memLp_norm_rpow_mul_norm_schwartz (f : 𝓢(V, ℂ)) (s : ℝ≥0∞) {a : ℝ}
+/-- Nonnegative power moments of a Schwartz function belong to every `L^s`, `s ≠ 0`. -/
+theorem memLp_norm_rpow_mul_norm_schwartz (f : 𝓢(V, ℂ)) {s : ℝ≥0∞} (hs : s ≠ 0) {a : ℝ}
     (ha : 0 ≤ a) : MemLp (fun x => ‖x‖ ^ a * ‖f x‖) s volume := by
   let b : V → ℂ := fun x => (((1 + ‖x‖ ^ 2) ^ (a / 2) : ℝ) : ℂ)
   have hb : b.HasTemperateGrowth :=
     Function.HasTemperateGrowth.comp Complex.ofRealCLM.hasTemperateGrowth
       (Function.hasTemperateGrowth_one_add_norm_sq_rpow V (a / 2))
   let g : 𝓢(V, ℂ) := SchwartzMap.smulLeftCLM ℂ b f
-  refine (g.memLp s volume).norm.mono'
-    (((measurable_norm.pow_const a).mul f.continuous.norm.measurable).aestronglyMeasurable) ?_
+  refine (g.memLp s hs volume).norm.mono'
+    (AEStronglyMeasurable.congr (g := fun x => ‖x‖ ^ a * ‖f x‖) (((measurable_norm.pow_const a).mul f.continuous.norm.measurable).aestronglyMeasurable) (Filter.Eventually.of_forall fun _ => rfl)) ?_
   filter_upwards with x
   rw [Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (norm_nonneg _)),
     show g x = b x • f x from SchwartzMap.smulLeftCLM_apply_apply hb f x,

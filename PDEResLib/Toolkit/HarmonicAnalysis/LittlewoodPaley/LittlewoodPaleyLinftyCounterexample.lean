@@ -282,9 +282,10 @@ theorem integrable_counterexample {Q : Set V} (hQ : MeasurableSet Q) {b₀ : ℝ
   exact IntegrableOn.integrable_indicator (integrableOn_const hfin) hmeasU
 
 /-- `‖f‖_∞ = 1`. -/
-theorem eLpNorm_top_counterexample {Q : Set V} (hQ : volume Q ≠ 0) (L : ℕ) :
+theorem eLpNorm_top_counterexample {Q : Set V} (hQm : MeasurableSet Q) (hQ : volume Q ≠ 0) (L : ℕ) :
     eLpNorm (counterexample Q L) ∞ volume = 1 := by
-  rw [eLpNorm_exponent_top (by fun_prop), counterexample, eLpNormEssSup_indicator_const_eq _ _ ?_, enorm_one]
+  rw [eLpNorm_exponent_top (measurable_counterexample hQm L).aestronglyMeasurable,
+    counterexample, eLpNormEssSup_indicator_const_eq _ _ ?_, enorm_one]
   refine (measure_pos_of_superset (Set.subset_iUnion (dyadicCopy Q L) 0) ?_).ne'
   rwa [dyadicCopy_zero]
 
@@ -499,7 +500,7 @@ theorem exists_eLpNorm_top_eq_one_essSup_squareFunction_eq_top [Nontrivial V] (�
     nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) L]
   have hdisj := pairwise_disjoint_dyadicCopy ha₀ hQab hLdisj
   refine ⟨counterexample Q L, measurable_counterexample hQmeas L,
-    eLpNorm_top_counterexample hQne L, ?_⟩
+    eLpNorm_top_counterexample hQmeas hQne L, ?_⟩
   have hlow : ∀ j : ℕ, ‖chunkIntegral ψ Q 0‖ / 2 ≤
       ‖proj ψ ((L : ℤ) * j) (counterexample Q L) 0‖ :=
     norm_proj_counterexample_zero_ge hQmeas hL1 hdisj ψ hK0 hK hL6

@@ -99,7 +99,7 @@ theorem convolutionExistsAt_bilin_of_conjugate {k : G → E} {f : G → F} {p r 
   haveI : ENNReal.HolderTriple r p 1 := ⟨by rw [add_comm, hpr, inv_one]⟩
   have hfx : MemLp (fun t => ‖f (x - t)‖) p μ :=
     (hf.comp_measurePreserving (Measure.measurePreserving_sub_left μ x)).norm
-  exact memLp_one_iff_integrable.mp (MemLp.mul' (𝕜 := ℝ) hfx hk.norm)
+  exact memLp_one_iff_integrable.mp (MemLp.mul' (𝕜 := ℝ) hk.norm hfx)
 
 /-- For `k ∈ L^r`, `f ∈ L^p` with `p, r ∈ [1, ∞]`, `1/p + 1/r = 1 + 1/q`, the convolution integral
 `∫ L (k t) (f (x − t)) dt` converges for a.e. `x`. -/
@@ -147,12 +147,12 @@ theorem ae_convolutionExistsAt_bilin {k : G → E} {f : G → F} {p r q : ℝ≥
       ENNReal.toReal_one, ENNReal.toReal_inv, one_div]
   have hkr : ∫⁻ t, ‖k t‖ₑ ^ r.toReal ∂μ ≠ ∞ := by
     have := hk.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt hk.aestronglyMeasurable,
       ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at this
     exact this.ne
   have hfp : ∫⁻ t, ‖f t‖ₑ ^ p.toReal ∂μ ≠ ∞ := by
     have := hf.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (by fun_prop),
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hf.aestronglyMeasurable,
       ENNReal.rpow_lt_top_iff_of_pos (by positivity)] at this
     exact this.ne
   -- the real-valued statement for `‖k‖`, `‖f‖`
@@ -165,10 +165,17 @@ theorem ae_convolutionExistsAt_bilin {k : G → E} {f : G → F} {p r q : ℝ≥
 /-- For `k ∈ L^r`, `f ∈ L^p` with `1/p + 1/r = 1 + 1/q`: `k ⋆[L] f ∈ L^q`. -/
 theorem memLp_convolution_bilin {k : G → E} {f : G → F} {p r q : ℝ≥0∞} (hp : 1 ≤ p) (hr : 1 ≤ r)
     (hpqr : p⁻¹ + r⁻¹ = 1 + q⁻¹) (hk : MemLp k r μ) (hf : MemLp f p μ) :
-    MemLp (k ⋆[L, μ] f) q μ :=
-  ⟨aestronglyMeasurable_convolution μ L hk.1 hf.1,
-    lt_of_le_of_lt (eLpNorm_convolution_le_bilin μ L hk.1 hf.1 hp hr hpqr)
-      (ENNReal.mul_lt_top enorm_lt_top (ENNReal.mul_lt_top hk.2 hf.2))⟩
+    MemLp (k ⋆[L, μ] f) q μ := by
+  have hlt := lt_of_le_of_lt (eLpNorm_convolution_le_bilin μ L hk.aestronglyMeasurable
+    hf.aestronglyMeasurable hp hr hpqr)
+      (ENNReal.mul_lt_top enorm_lt_top (ENNReal.mul_lt_top hk.eLpNorm_lt_top hf.eLpNorm_lt_top))
+  rcases eq_or_ne q 0 with rfl | hq
+  · -- `q = 0` contradicts `1/p + 1/r ≤ 2`
+    have h2 : p⁻¹ + r⁻¹ ≤ 1 + 1 :=
+      add_le_add (ENNReal.inv_le_one.mpr hp) (ENNReal.inv_le_one.mpr hr)
+    rw [hpqr, ENNReal.inv_zero, add_top] at h2
+    exact absurd h2 (by simp)
+  · exact (memLp_iff_eLpNorm_of_ne_zero hq).2 hlt
 
 /-! ### The endpoint `L¹ ∗ L^q → L^q` via Minkowski's integral inequality -/
 
@@ -282,10 +289,11 @@ theorem eLpNorm_convolution_mulC_le_top_of_conjugate {f g : G → ℂ} (hf : AES
 
 /-- **The direct estimate for `q = ∞`**: `‖f ∗ g‖_{L^∞} ≤ ‖f‖_{L¹} ‖g‖_{L^∞}`
 (`|f ∗ g(x)| ≤ ∫ |f(y)| |g(x − y)| dy ≤ ‖f‖_1 ‖g‖_∞`). -/
-theorem eLpNorm_convolution_mulC_le_one_top {f g : G → ℂ} (hf : AEStronglyMeasurable f μ) :
+theorem eLpNorm_convolution_mulC_le_one_top {f g : G → ℂ} (hf : AEStronglyMeasurable f μ)
+    (hg : AEStronglyMeasurable g μ) :
     eLpNorm (f ⋆[ContinuousLinearMap.mul ℂ ℂ, μ] g) ∞ μ ≤ eLpNorm f 1 μ * eLpNorm g ∞ μ := by
   rw [convolution_mulC_eq]
-  refine (eLpNorm_convolution_le_bilin_top_right μ _ hf (by fun_prop)).trans ?_
+  refine (eLpNorm_convolution_le_bilin_top_right μ _ hf hg).trans ?_
   calc ‖ContinuousLinearMap.mul ℝ ℂ‖ₑ * (eLpNorm f 1 μ * eLpNorm g ∞ μ)
       ≤ 1 * (eLpNorm f 1 μ * eLpNorm g ∞ μ) := by gcongr; exact enorm_mul_real_complex_le_one
     _ = eLpNorm f 1 μ * eLpNorm g ∞ μ := one_mul _
@@ -389,7 +397,7 @@ theorem eLpNorm_convolution_le_of_rieszThorin [SigmaFinite μ] {g : G → ℂ} {
       rw [hr0, zero_add] at hpqr
       exact ENNReal.inv_eq_one.mp hpqr
     subst hr_top; subst hp1
-    exact eLpNorm_convolution_mulC_le_one_top μ hf.aestronglyMeasurable
+    exact eLpNorm_convolution_mulC_le_one_top μ hf.aestronglyMeasurable hg.aestronglyMeasurable
   -- `q < ∞`: interpolate the endpoints `(1, q)` and `(q', ∞)` with `(1 − ϑ)/q = 1/r`
   have hq' : 1 ≤ q' := ENNReal.inv_le_one.mp (hqq' ▸ le_add_self)
   obtain ⟨θ, hθ0, hθ1, hpθ, hrθ⟩ := interpolation_exponents hp hq hqt hpqr hqq'

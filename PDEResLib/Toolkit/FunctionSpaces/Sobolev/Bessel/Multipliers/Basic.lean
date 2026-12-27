@@ -166,11 +166,12 @@ theorem ofReal_mul_enorm_sq_le (h : IsMultiplier m s t C) (ξ : E) (a : ℝ≥0�
 
 omit [CompleteSpace F] in
 /-- **The multiplier estimate on the Fourier side**: `‖m G‖_{L²((1 + ‖ξ‖²)^t)} ≤
-C ‖G‖_{L²((1 + ‖ξ‖²)^s)}` for every function `G`. -/
-theorem eLpNorm_smul_le (h : IsMultiplier m s t C) (G : E → F) :
+C ‖G‖_{L²((1 + ‖ξ‖²)^s)}` for an a.e. strongly measurable `G`. -/
+theorem eLpNorm_smul_le (h : IsMultiplier m s t C) {G : E → F}
+    (hG : AEStronglyMeasurable G volume) :
     eLpNorm (fun ξ => m ξ • G ξ) 2 (hsMeasure E t) ≤
       ENNReal.ofReal C * eLpNorm G 2 (hsMeasure E s) := by
-  rw [eLpNorm_two_hsMeasure _ (by fun_prop), eLpNorm_two_hsMeasure _ (by fun_prop)]
+  rw [eLpNorm_two_hsMeasure _ (h.aestronglyMeasurable.fun_smul hG), eLpNorm_two_hsMeasure _ hG]
   calc (∫⁻ ξ, ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ t) * ‖m ξ • G ξ‖ₑ ^ 2) ^ (1 / 2 : ℝ)
       ≤ (∫⁻ ξ, ENNReal.ofReal C ^ 2 *
           (ENNReal.ofReal ((1 + ‖ξ‖ ^ 2) ^ s) * ‖G ξ‖ₑ ^ 2)) ^ (1 / 2 : ℝ) := by
@@ -189,7 +190,8 @@ theorem memLp_smul (h : IsMultiplier m s t C) (G : Lp F 2 (hsMeasure E s)) :
     (h.aestronglyMeasurable.smul ((Lp.aestronglyMeasurable G).mono_ac
       (absolutelyContinuous_hsMeasure s))).mono_ac (hsMeasure_absolutelyContinuous t)
   rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
-  refine (h.eLpNorm_smul_le G).trans_lt ?_
+  refine (h.eLpNorm_smul_le
+    ((Lp.aestronglyMeasurable G).mono_ac (absolutelyContinuous_hsMeasure s))).trans_lt ?_
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Lp.eLpNorm_lt_top G)
 
 end IsMultiplier
@@ -227,7 +229,8 @@ private theorem norm_multLpₗ_le (m : E → ℂ) (hm : IsMultiplier m s t C)
     (G : Lp F 2 (hsMeasure E s)) : ‖multLpₗ F m hm G‖ ≤ C * ‖G‖ := by
   change ‖(hm.memLp_smul G).toLp _‖ ≤ C * ‖G‖
   rw [Lp.norm_toLp, Lp.norm_def, ← ENNReal.toReal_ofReal hm.nonneg, ← ENNReal.toReal_mul]
-  have hmul := hm.eLpNorm_smul_le G
+  have hmul := hm.eLpNorm_smul_le
+    ((Lp.aestronglyMeasurable G).mono_ac (absolutelyContinuous_hsMeasure s))
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.eLpNorm_ne_top G))
     hmul
 

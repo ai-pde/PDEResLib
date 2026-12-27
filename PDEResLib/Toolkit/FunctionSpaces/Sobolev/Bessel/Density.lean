@@ -130,7 +130,7 @@ theorem ofSchwartz_injective :
   rw [toDistribution_ofSchwartz, toDistribution_ofSchwartz,
     ← Lp.toTemperedDistribution_toLp_eq (p := 1) (μ := volume),
     ← Lp.toTemperedDistribution_toLp_eq (p := 1) (μ := volume)] at h'
-  exact SchwartzMap.injective_toLp 1 volume (injective_lp_toTemperedDistribution h')
+  exact SchwartzMap.injective_toLp one_ne_zero volume (injective_lp_toTemperedDistribution h')
 
 /-- **Density of Schwartz functions in `H^{s,p}`** for every real `s` and `1 ≤ p < ∞`. -/
 theorem denseRange_ofSchwartz (hp : p ≠ ⊤) :

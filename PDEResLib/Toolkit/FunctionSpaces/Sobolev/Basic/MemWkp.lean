@@ -338,13 +338,8 @@ theorem norm_weakFDeriv (f : E → F) (x : E) :
 /-- The weak differential and the weak first differential have the same `Lᵖ` norms. -/
 theorem eLpNorm_weakFDeriv (f : E → F) (p : ℝ≥0∞) (ν : Measure E) :
     eLpNorm (weakFDeriv μ Ω f) p ν =
-      eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν := by
-  have hiff : AEStronglyMeasurable (weakFDeriv μ Ω f) ν ↔
-      AEStronglyMeasurable (weakIteratedFDeriv μ Ω 1 f) ν :=
-    (continuousMultilinearCurryFin1 ℝ E F).toHomeomorph.isEmbedding.aestronglyMeasurable_comp_iff
-  by_cases h : AEStronglyMeasurable (weakIteratedFDeriv μ Ω 1 f) ν
-  · exact eLpNorm_congr_norm_ae (hiff.2 h) h (Eventually.of_forall fun x => norm_weakFDeriv f x)
-  · rw [eLpNorm_of_not_aestronglyMeasurable h, eLpNorm_of_not_aestronglyMeasurable (hiff.not.2 h)]
+      eLpNorm (weakIteratedFDeriv μ Ω 1 f) p ν :=
+  eLpNorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin1 ℝ E F) _
 
 section Uniqueness
 

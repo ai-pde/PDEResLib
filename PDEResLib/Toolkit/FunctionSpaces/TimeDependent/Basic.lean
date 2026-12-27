@@ -339,8 +339,8 @@ theorem toReal_eLpNorm_weakFDeriv_one_le (u : W^{k,p}(a, b; X)) (hk : 1 ≤ k) :
       (volume.restrict (Ioo a b))).toReal ≤ ‖u‖ := by
   refine le_trans ?_ (WkpSpace.toReal_eLpNorm_le_norm u hk)
   rw [← eLpNorm_weakFDeriv]
-  refine ENNReal.toReal_mono (u.memWkp.memLp_weakFDeriv hk).2.ne
-    (eLpNorm_mono (by fun_prop) fun t => ?_)
+  refine ENNReal.toReal_mono (u.memWkp.memLp_weakFDeriv hk).eLpNorm_ne_top
+    (eLpNorm_mono ((u.memWkp.memLp_weakFDeriv hk).aestronglyMeasurable.apply_continuousLinearMap _) fun t => ?_)
   simpa using (weakFDeriv volume ⟨Ioo a b, isOpen_Ioo⟩ u t).le_opNorm 1
 
 end OneDimensional

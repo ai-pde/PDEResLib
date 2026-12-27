@@ -181,12 +181,13 @@ theorem iteratedFDeriv_testFunction_eq_zero (φ : 𝓓(Ω, F)) (j : ℕ) {x : E}
 omit [FiniteDimensional ℝ E] [BorelSpace E] [CompleteSpace F] in
 /-- The `L^r` norm over `Ω` of the derivative of a function supported in `Ω` is its `L^r` norm
 over `E`. -/
-theorem eLpNorm_fderiv_restrict_eq_of_tsupport_subset {φ : E → F} (hφ : tsupport φ ⊆ Ω)
+theorem eLpNorm_fderiv_restrict_eq_of_tsupport_subset [OpensMeasurableSpace E] {φ : E → F} (hφ : tsupport φ ⊆ Ω)
     (r : ℝ≥0∞) : eLpNorm (fderiv ℝ φ) r (μ.restrict Ω) =
       eLpNorm (fderiv ℝ φ) r μ := by
   have h : Function.support (fderiv ℝ φ) ⊆ (Ω : Set E) :=
     (subset_tsupport _).trans ((tsupport_fderiv_subset ℝ (f := φ)).trans hφ)
-  exact eLpNorm_restrict_eq_of_support_subset (by fun_prop) h
+  rw [← eLpNorm_indicator_eq_eLpNorm_restrict Ω.isOpen.measurableSet.nullMeasurableSet,
+    Set.indicator_eq_self.2 h]
 
 variable [μ.IsAddHaarMeasure]
 
@@ -413,7 +414,8 @@ theorem tendsto_eLpNorm_toFrobenius_iff
   ⟨tendsto_eLpNorm_zero_of_ae_le_mul 1 ha fun i => ae_of_all _ fun x => by
       simpa using FrobeniusMultilinear.norm_le_norm_toFrobenius (a i x),
     tendsto_eLpNorm_zero_of_ae_le_mul _
-      (fun i => FrobeniusMultilinear.toFrobenius.continuous.comp_aestronglyMeasurable (ha i)) fun i => ae_of_all _ fun x =>
+      (fun i => FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable (ha i))
+      fun i => ae_of_all _ fun x =>
       FrobeniusMultilinear.norm_toFrobenius_le (a i x)⟩
 
 end Frobenius
@@ -426,14 +428,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- `W₀^{k,p}(Ω)` with the convergence measured in the norm of `FrobeniusMultilinear` (for an
 inner-product space `E`), as in the norm of the bundled space `WkpSpace`. -/
-theorem memWkpZero_iff_frobenius :
+theorem memWkpZero_iff_frobenius [BorelSpace E] :
     MemWkpZero μ Ω p k f ↔ MemWkp μ Ω p k f ∧ ∃ φ : ℕ → 𝓓(Ω, F), ∀ j ≤ k,
       Tendsto (fun n => eLpNorm (fun x => FrobeniusMultilinear.toFrobenius
         (iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)) p (μ.restrict Ω))
         atTop (𝓝 0) :=
-  and_congr_right fun _ => exists_congr fun φ => forall₂_congr fun j _ =>
+  and_congr_right fun hf => exists_congr fun φ => forall₂_congr fun j hj =>
     (tendsto_eLpNorm_toFrobenius_iff (a := fun n x =>
-      iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x)).symm
+      iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) fun n =>
+      ((φ n).contDiff.continuous_iteratedFDeriv
+        (by exact_mod_cast le_top)).aestronglyMeasurable.sub
+        (hf.memLp_weakIteratedFDeriv hj).aestronglyMeasurable).symm
 
 end FrobeniusZero
 
@@ -978,7 +983,7 @@ theorem MemWkpZero.indicator (h : MemWkpZero μ Ω p k f) (hΩ : Ω ≤ Ω') :
     (hφ j hj).congr fun n => ?_⟩
   rw [← hres]
   refine (eLpNorm_indicator_eq_eLpNorm_restrict (μ := μ.restrict Ω') (p := p)
-    (f := fun x => iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) hΩm).symm.trans
+    (f := fun x => iteratedFDeriv ℝ j (φ n) x - weakIteratedFDeriv μ Ω j f x) hΩm.nullMeasurableSet).symm.trans
     (eLpNorm_congr_ae ?_)
   filter_upwards [h.weakIteratedFDeriv_indicator_ae_eq hΩ hj] with x hx
   rw [hx, hmono]

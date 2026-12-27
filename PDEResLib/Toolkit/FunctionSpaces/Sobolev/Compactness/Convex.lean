@@ -200,7 +200,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   have hχK : eLpNorm χ p (μ.restrict K) ≤ ENNReal.ofReal (B * (|M| + 1)) := by
     calc eLpNorm χ p (μ.restrict K) ≤ cT * eLpNorm (ψ j) p (μ.restrict TK) :=
           by
-            have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps (g := ψ j) (by fun_prop)
+            have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps hψTKm
             exact hcomp
       _ ≤ ENNReal.ofReal B * (ENNReal.ofReal 1 + ENNReal.ofReal M) := by
           gcongr
@@ -245,7 +245,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
       _ ≤ cT * eLpNorm (fderiv ℝ (ψ j)) p (μ.restrict TK) :=
           by
             have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hKm hTKm hMaps
-              (fderiv ℝ (ψ j))
+              hDψTKm
             exact hcomp
       _ = cT * eLpNorm (iteratedFDeriv ℝ 1 (ψ j)) p (μ.restrict TK) := by
           congr 1
@@ -263,7 +263,7 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
   have hχΩm : AEStronglyMeasurable χ (μ.restrict Ω) :=
     (hχ.continuousOn.mono (hΩK.trans hKU)).aestronglyMeasurable hΩm
   have hχmem : MemLp χ p (μ.restrict Ω) :=
-    ((eLpNorm_mono_measure _ (Measure.restrict_mono hΩK le_rfl)).trans hχK).trans_lt
+    (memLp_iff_eLpNorm_of_ne_zero hp0).2 <| ((eLpNorm_mono_measure _ (Measure.restrict_mono hΩK le_rfl)).trans hχK).trans_lt
       ENNReal.ofReal_lt_top
   refine ⟨hχmem.toLp χ, ⟨χ, hχ, hχK, hDχK, hχmem.coeFn_toLp⟩, ?_⟩
   have hfT : AEStronglyMeasurable (fun x => f (T x)) (μ.restrict Ω) :=
@@ -283,7 +283,8 @@ theorem totallyBounded_setOf_memWkp_of_convex (hp : p ≠ ∞) (hΩc : Convex �
           have hm : AEStronglyMeasurable (fun x => (f - ψ j) (c + a • (x - c)))
               (μ.restrict Ω) := hfT.sub hχΩm
           have hcomp := eLpNorm_comp_homothety_le (μ := μ) c ha0.ne' hp0 hp hΩm hTKm
-            (fun x hx => ⟨x, hΩK hx, rfl⟩) (f - ψ j)
+            (fun x hx => ⟨x, hΩK hx, rfl⟩) (g := f - ψ j)
+            ((hf.aestronglyMeasurable.mono_measure (Measure.restrict_mono hTKΩ le_rfl)).sub hψTKm)
           exact hcomp
       _ ≤ ENNReal.ofReal B * ENNReal.ofReal ε' := by
           gcongr

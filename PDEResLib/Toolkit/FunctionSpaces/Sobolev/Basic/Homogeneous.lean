@@ -124,8 +124,7 @@ theorem HasWeakFTaylorSeriesUpTo.homogeneousWkpENorm_eq (h : HasWeakFTaylorSerie
     homogeneousWkpENorm μ Ω p k f =
       eLpNorm (fun x => FrobeniusMultilinear.toFrobenius (D k x)) p (μ.restrict Ω) := by
   rw [homogeneousWkpENorm_of_exists ⟨D, h⟩]
-  exact eLpNorm_congr_eNorm_ae (by fun_prop) (by fun_prop)
-    ((h.weakIteratedFDeriv_ae_eq le_rfl).mono fun x hx => by rw [hx])
+  exact eLpNorm_congr_ae ((h.weakIteratedFDeriv_ae_eq le_rfl).mono fun x hx => by simp only [hx])
 
 /-- **Order `0`**: `|f|_{Ẇ^{0,p}(Ω)} = ‖f‖_{Lᵖ(Ω)}`, for every `f` (no measurability or local
 integrability is needed: every function has weak differentials up to order `0`). -/
@@ -134,16 +133,20 @@ theorem homogeneousWkpENorm_zero_order :
     homogeneousWkpENorm μ Ω p 0 f = eLpNorm f p (μ.restrict Ω) := by
   rw [(hasWeakFTaylorSeriesUpTo_zero_order (μ := μ) (Ω := Ω) f).homogeneousWkpENorm_eq,
     (hasWeakFTaylorSeriesUpTo_zero_order (μ := μ) (Ω := Ω) f).zero_eq]
-  exact eLpNorm_congr_eNorm_ae (by fun_prop) (by fun_prop) (Eventually.of_forall fun x => by
-    simp only [← ofReal_norm, FrobeniusMultilinear.norm_toFrobenius_continuousMultilinearCurryFin0_symm])
+  refine eLpNorm_congr_norm_ae_of_iff
+    (FrobeniusMultilinear.aestronglyMeasurable_toFrobenius_iff.trans
+      (continuousMultilinearCurryFin0 ℝ E
+        F).symm.toHomeomorph.isEmbedding.aestronglyMeasurable_comp_iff)
+    (Eventually.of_forall fun x => ?_)
+  rw [FrobeniusMultilinear.norm_toFrobenius_continuousMultilinearCurryFin0_symm]
 
 /-! ### Membership -/
 
 omit [BorelSpace E] [CompleteSpace F] in
 /-- The `Lᵖ(Ω)` norm of `toFrobenius ∘ A` is finite iff that of `A` is, for a.e. strongly
-measurable `A`. -/
+measurable `A` and `p ≠ 0`. -/
 private theorem memLp_iff_eLpNorm_toFrobenius_lt_top {A : E → E [×j]→L[ℝ] F}
-    (hA : AEStronglyMeasurable A (μ.restrict Ω)) :
+    (hp0 : p ≠ 0) (hA : AEStronglyMeasurable A (μ.restrict Ω)) :
     MemLp A p (μ.restrict Ω) ↔
       eLpNorm (fun x => FrobeniusMultilinear.toFrobenius (A x)) p (μ.restrict Ω) < ⊤ := by
   let L : (E [×j]→L[ℝ] F) →L[ℝ] FrobeniusMultilinear E F j :=
@@ -151,51 +154,53 @@ private theorem memLp_iff_eLpNorm_toFrobenius_lt_top {A : E → E [×j]→L[ℝ]
   have hm : AEStronglyMeasurable (fun x => FrobeniusMultilinear.toFrobenius (A x))
       (μ.restrict Ω) := L.continuous.comp_aestronglyMeasurable hA
   exact ⟨fun h => (L.comp_memLp' h).eLpNorm_lt_top,
-    fun h => (eLpNorm_mono hA fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius (A x)).trans_lt h⟩
+    fun h => (memLp_iff_eLpNorm_of_ne_zero hp0).2 <|
+      (eLpNorm_mono hA fun x => FrobeniusMultilinear.norm_le_norm_toFrobenius (A x)).trans_lt h⟩
 
-/-- **The homogeneous Sobolev space `Ẇ^{k,p}(Ω)`, `k ≥ 1`**: `|f|_{Ẇ^{k,p}(Ω)} < ∞` iff `f` has
+/-- **The homogeneous Sobolev space `Ẇ^{k,p}(Ω)`, `k ≥ 1`, `p ≠ 0`**: `|f|_{Ẇ^{k,p}(Ω)} < ∞` iff `f` has
 weak differentials up to order `k` on `Ω` with the top one in `Lᵖ(Ω)`. -/
-theorem homogeneousWkpENorm_lt_top_iff (hk : 0 < k) :
+theorem homogeneousWkpENorm_lt_top_iff (hp0 : p ≠ 0) (hk : 0 < k) :
     homogeneousWkpENorm μ Ω p k f < ⊤ ↔
       ∃ D, HasWeakFTaylorSeriesUpTo μ Ω k f D ∧ MemLp (D k) p (μ.restrict Ω) := by
   refine ⟨fun h => ?_, fun ⟨D, hD, hp⟩ => ?_⟩
   · obtain ⟨D, hD⟩ := exists_hasWeakFTaylorSeriesUpTo_of_homogeneousWkpENorm_ne_top h.ne
     rw [hD.homogeneousWkpENorm_eq] at h
-    exact ⟨D, hD, (memLp_iff_eLpNorm_toFrobenius_lt_top (hD.aestronglyMeasurable_top hk)).2 h⟩
+    exact ⟨D, hD, (memLp_iff_eLpNorm_toFrobenius_lt_top hp0 (hD.aestronglyMeasurable_top hk)).2 h⟩
   · rw [hD.homogeneousWkpENorm_eq]
-    exact (memLp_iff_eLpNorm_toFrobenius_lt_top hp.1).1 hp
+    exact (memLp_iff_eLpNorm_toFrobenius_lt_top hp0 hp.aestronglyMeasurable).1 hp
 
 /-- **The homogeneous Sobolev space `Ẇ^{k,p}(Ω)`, all `k`**: for an a.e. strongly measurable `f`
-(automatic for `k ≥ 1`, see `homogeneousWkpENorm_lt_top_iff`), `|f|_{Ẇ^{k,p}(Ω)} < ∞` iff `f`
+(automatic for `k ≥ 1`, see `homogeneousWkpENorm_lt_top_iff`) and `p ≠ 0`, `|f|_{Ẇ^{k,p}(Ω)} < ∞` iff `f`
 has weak differentials up to order `k` on `Ω` with the top one in `Lᵖ(Ω)`. -/
-theorem homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable
+theorem homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable (hp0 : p ≠ 0)
     (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
     homogeneousWkpENorm μ Ω p k f < ⊤ ↔
       ∃ D, HasWeakFTaylorSeriesUpTo μ Ω k f D ∧ MemLp (D k) p (μ.restrict Ω) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · rw [homogeneousWkpENorm_zero_order, ← memWkp_zero_iff.trans
-      ⟨fun h => h.2, fun h => ⟨hf, h⟩⟩, memWkp_iff]
+  · rw [homogeneousWkpENorm_zero_order, ← memLp_iff_eLpNorm_of_ne_zero hp0, ← memWkp_zero_iff,
+      memWkp_iff]
     exact exists_congr fun D => and_congr_right fun _ =>
       ⟨fun h => h 0 le_rfl, fun h i hi => (Nat.le_zero.1 hi) ▸ h⟩
-  · exact homogeneousWkpENorm_lt_top_iff hk
+  · exact homogeneousWkpENorm_lt_top_iff hp0 hk
 
 /-- **`W^{k,p}(Ω) ⊆ Ẇ^{j,p}(Ω)`** for `j ≤ k`. -/
 theorem MemWkp.homogeneousWkpENorm_lt_top (h : MemWkp μ Ω p k f) (hj : j ≤ k) :
     homogeneousWkpENorm μ Ω p j f < ⊤ := by
   obtain ⟨D, hD, hp⟩ := h.exists_hasWeakFTaylorSeriesUpTo
   rw [(hD.of_le hj).homogeneousWkpENorm_eq]
-  exact (memLp_iff_eLpNorm_toFrobenius_lt_top (hp j hj).aestronglyMeasurable).1 (hp j hj)
+  exact ((FrobeniusMultilinear.continuousLinearEquiv E F j).symm.toContinuousLinearMap.comp_memLp'
+    (hp j hj)).eLpNorm_lt_top
 
 /-- **`W^{k,p}(Ω) = ⋂_{j ≤ k} Ẇ^{j,p}(Ω)`**: `f ∈ W^{k,p}(Ω)` iff `f` is a.e. strongly measurable
-on `Ω` and `|f|_{Ẇ^{j,p}(Ω)} < ∞` for all `j ≤ k`. -/
-theorem memWkp_iff_forall_homogeneousWkpENorm_lt_top :
+on `Ω` and `|f|_{Ẇ^{j,p}(Ω)} < ∞` for all `j ≤ k` (`p ≠ 0`). -/
+theorem memWkp_iff_forall_homogeneousWkpENorm_lt_top (hp0 : p ≠ 0) :
     MemWkp μ Ω p k f ↔ AEStronglyMeasurable f (μ.restrict Ω) ∧
       ∀ j ≤ k, homogeneousWkpENorm μ Ω p j f < ⊤ := by
   refine ⟨fun h => ⟨h.aestronglyMeasurable, fun j hj => h.homogeneousWkpENorm_lt_top hj⟩,
     fun ⟨hf, h⟩ => ?_⟩
-  obtain ⟨D, hD, -⟩ := (homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable hf).1 (h k le_rfl)
+  obtain ⟨D, hD, -⟩ := (homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable hp0 hf).1 (h k le_rfl)
   refine memWkp_iff.2 ⟨D, hD, fun j hj => ?_⟩
-  obtain ⟨D', hD', hp⟩ := (homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable hf).1 (h j hj)
+  obtain ⟨D', hD', hp⟩ := (homogeneousWkpENorm_lt_top_iff_of_aestronglyMeasurable hp0 hf).1 (h j hj)
   exact hp.ae_eq (hD'.ae_eq (hD.of_le hj) le_rfl)
 
 /-! ### Seminorm properties -/
@@ -316,7 +321,28 @@ theorem HasWeakFTaylorSeriesUpTo.homogeneousWkpENorm_continuousLinearMap_comp_le
     (h : HasWeakFTaylorSeriesUpTo μ Ω k f D) :
     homogeneousWkpENorm μ Ω p k (fun x => A (f x)) ≤ ‖A‖ₑ * homogeneousWkpENorm μ Ω p k f := by
   rw [(h.continuousLinearMap_comp A).homogeneousWkpENorm_eq, h.homogeneousWkpENorm_eq]
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul' (by fun_prop) (c := ‖A‖₊) (Eventually.of_forall fun x => ?_) p
+  by_cases hDm : AEStronglyMeasurable (D k) (μ.restrict Ω)
+  swap
+  · -- the right side is `∞`, unless `A = 0`
+    rcases eq_or_ne A 0 with rfl | hA
+    · have h0 : (fun x => FrobeniusMultilinear.toFrobenius
+          ((0 : F →L[ℝ] G).compContinuousMultilinearMap (D k x))) =
+          (0 : E → FrobeniusMultilinear E G k) := by
+        funext x
+        ext v
+        simp
+      rw [h0, eLpNorm_zero]
+      exact zero_le
+    · rw [eLpNorm_of_not_aestronglyMeasurable
+        (FrobeniusMultilinear.aestronglyMeasurable_toFrobenius_iff.not.2 hDm),
+        ENNReal.mul_top (by
+          rw [← ofReal_norm]; exact (ENNReal.ofReal_pos.2 (norm_pos_iff.2 hA)).ne')]
+      exact le_top
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul'
+    (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+    ((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin k => E) F G
+      A).continuous.comp_aestronglyMeasurable hDm)) (c := ‖A‖₊)
+    (Eventually.of_forall fun x => ?_) p
   have hx : ‖FrobeniusMultilinear.toFrobenius (A.compContinuousMultilinearMap (D k x))‖ ≤
       ‖A‖ * ‖FrobeniusMultilinear.toFrobenius (D k x)‖ := by
     rw [FrobeniusMultilinear.norm_eq_sqrt_sum_std, FrobeniusMultilinear.norm_eq_sqrt_sum_std,
@@ -361,7 +387,7 @@ theorem homogeneousWkpENorm_eq_zero_of_contDiffOn (hf : ContDiffOn ℝ k f Ω)
       =ᵐ[μ.restrict Ω] (0 : E → FrobeniusMultilinear E F k) := by
     filter_upwards [ae_restrict_mem Ω.isOpen.measurableSet] with x hx
     simp [h0 x hx]
-  rw [eLpNorm_congr_eNorm_ae (by fun_prop) (by fun_prop) (heq.fun_comp eNorm), eLpNorm_zero]
+  rw [eLpNorm_congr_ae heq, eLpNorm_zero]
 
 /-- **Constants** have vanishing homogeneous seminorm of every order `k ≥ 1`. -/
 @[simp]

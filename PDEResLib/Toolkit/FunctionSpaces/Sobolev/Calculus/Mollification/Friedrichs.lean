@@ -265,11 +265,11 @@ theorem enorm_le_boxKernel {G : Type*} [NormedAddCommGroup G] {g : E → G}
 for a.e. `x`, then `‖F‖_p ≤ K |B₁| ‖g‖_p`, `1 ≤ p ≤ ∞`, uniformly in `ε`. -/
 theorem eLpNorm_le_of_enorm_le_boxKernel {G H : Type*} [NormedAddCommGroup G]
     [NormedAddCommGroup H] {p : ℝ≥0∞} (hp : 1 ≤ p) (hK : 0 ≤ K) (hε : 0 < ε) {F : E → G}
-    {g : E → H} (hg : AEStronglyMeasurable g μ)
+    (hF : AEStronglyMeasurable F μ) {g : E → H} (hg : AEStronglyMeasurable g μ)
     (h : ∀ᵐ x ∂μ, ‖F x‖ₑ ≤ ∫⁻ y, boxKernel E K ε (x - y) * ‖g y‖ₑ ∂μ) :
     eLpNorm F p μ ≤ ENNReal.ofReal K * μ (ball (0 : E) 1) * eLpNorm g p μ := by
   rw [← lintegral_boxKernel μ hK hε]
-  exact eLpNorm_le_lintegral_mul_of_enorm_le hp (measurable_boxKernel K ε).aemeasurable hg h
+  exact eLpNorm_le_lintegral_mul_of_enorm_le hp hF (measurable_boxKernel K ε).aemeasurable hg h
 
 end Box
 

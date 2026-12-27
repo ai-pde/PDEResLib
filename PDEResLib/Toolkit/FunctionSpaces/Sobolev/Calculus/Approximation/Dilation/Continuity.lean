@@ -100,7 +100,7 @@ theorem tendsto_eLpNorm_comp_smul_sub (hp : 1 ≤ p) (hp' : p ≠ ⊤) {F : E �
       K * eLpNorm H p μ := fun l hl H hm => by
     have hl0 : l ≠ 0 := by linarith
     have h := eLpNorm_comp_add_smul_le (μ := μ) 0 hl0 hp0 hp' MeasurableSet.univ
-      MeasurableSet.univ (fun x _ => mem_univ _) H
+      MeasurableSet.univ (fun x _ => mem_univ _) hm.restrict
     simp only [zero_add, Measure.restrict_univ] at h
     have hcomp : AEStronglyMeasurable (fun x => H (l • x)) μ :=
       hm.comp_quasiMeasurePreserving (Measure.quasiMeasurePreserving_smul μ hl0)

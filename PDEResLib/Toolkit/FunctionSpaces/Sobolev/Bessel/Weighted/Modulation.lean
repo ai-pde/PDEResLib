@@ -519,15 +519,15 @@ theorem exists_modulationNorm_smulLeftCLM_le (w : 𝓢(E, ℂ)) (hw : w ≠ 0) {
   haveI : (volume : Measure (E × E)).IsAddHaarMeasure := by
     rw [Measure.volume_eq_prod]
     infer_instance
-  have h := eLpNorm_le_lintegral_mul_of_enorm_le (μ := (volume : Measure (E × E))) (p := 2)
-    one_le_two (hLm.const_smul (ENNReal.ofReal C₁)).aemeasurable hgm
-    (Filter.Eventually.of_forall hpt)
   have hm : AEStronglyMeasurable
       (fun z : E × E => (bracket z.1 ^ a * bracket z.2 ^ b) •
         shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f) z) volume :=
     ((((continuous_bracket_rpow a).comp continuous_fst).mul
       ((continuous_bracket_rpow b).comp continuous_snd)).smul
         (continuous_shortTimeFourier w (SchwartzMap.smulLeftCLM F φ f))).aestronglyMeasurable
+  have h := eLpNorm_le_lintegral_mul_of_enorm_le (μ := (volume : Measure (E × E))) (p := 2)
+    one_le_two hm (hLm.const_smul (ENNReal.ofReal C₁)).aemeasurable hgm
+    (Filter.Eventually.of_forall hpt)
   refine h.trans_eq ?_
   simp only [Pi.smul_apply, smul_eq_mul]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]

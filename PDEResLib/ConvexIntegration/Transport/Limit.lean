@@ -104,8 +104,9 @@ omit [DecidableEq ι] in
 ι`. -/
 theorem memLp_sum_mul (hv : MemLp v r (vol ι)) (hg : ∀ i, Continuous (g i)) {C : ℝ} (hC : 0 ≤ C)
     (hgC : ∀ i x, |g i x| ≤ C) : MemLp (fun x => ∑ i, v x i * g i x) r (vol ι) :=
-  (eLpNorm_sum_mul_le hv.aestronglyMeasurable hg hC hgC).trans_lt
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hv.eLpNorm_lt_top)
+  (MemLp.of_le_mul (c := Fintype.card ι * C) hv
+    (aestronglyMeasurable_sum_mul hv.aestronglyMeasurable hg)
+    (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact abs_sum_mul_le hgC x))
 
 end sum_mul
 
@@ -131,7 +132,11 @@ omit [DecidableEq ι] in
 /-- The norm of `∫ x, f x ∂(vol ι)` is bounded above by `(eLpNorm f 1 (vol ι)).toReal`. -/
 theorem norm_integral_le_eLpNorm_one {f : (ι → ℝ) → ℝ} :
     ‖∫ x, f x ∂(vol ι)‖ ≤ (eLpNorm f 1 (vol ι)).toReal := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal one_ne_zero ENNReal.one_ne_top (by fun_prop)]
+  by_cases hf : AEStronglyMeasurable f (vol ι)
+  swap
+  · rw [integral_non_aestronglyMeasurable hf, norm_zero]
+    exact ENNReal.toReal_nonneg
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal one_ne_zero ENNReal.one_ne_top hf]
   simpa only [ENNReal.toReal_one, one_div_one, ENNReal.rpow_one, ofReal_norm] using
     norm_integral_le_lintegral_norm (μ := vol ι) f
 
