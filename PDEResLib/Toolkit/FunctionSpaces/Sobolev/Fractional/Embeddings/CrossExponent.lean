@@ -96,7 +96,7 @@ theorem HasLipschitzBoundary.fracDiffENorm_lt_top_of_fracDiffENorm (hL : HasLips
   · -- Hölder leg
     set α := θ - n / p.toReal
     have hH := hMorrey hθn
-    have h := fracDiffENorm_rpow_le_of_fracDiffENorm_top (μ := μ) (Ω := Ω) (g := g) hp0
+    have h := fracDiffENorm_rpow_le_of_fracDiffENorm_top (μ := μ) (Ω := Ω) (g := g) hg.aestronglyMeasurable hp0
       hpq.le hqt hH.ne σ
     set τ := (σ * q.toReal - α * (q.toReal - p.toReal)) / p.toReal
     have hτθ : τ ≤ θ := by

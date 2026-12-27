@@ -224,22 +224,20 @@ theorem memWkp_succ_iff :
   refine ⟨fun h => ⟨h.memLp, ?_⟩, fun ⟨hf, Df, hDf, h⟩ => ?_⟩
   · obtain ⟨D, hD, hp⟩ := h.exists_hasWeakFTaylorSeriesUpTo
     refine ⟨_, hD.hasWeakFDeriv_one k.succ_pos, memWkp_iff.2 ⟨_, hD.shift_of_succ, fun j hj => ?_⟩⟩
-    refine ⟨(continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable
-      (hp (j + 1) (by omega)).1, ?_⟩
-    rw [eLpNorm_congr_enorm_ae (by fun_prop) (by fun_prop) (g := D (j + 1))
-      (Eventually.of_forall fun x => LinearIsometryEquiv.enorm_map _ _)]
-    exact (hp (j + 1) (by omega)).2
+    exact ((hp (j + 1) (by omega)).congr_norm
+      ((continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable
+        (hp (j + 1) (by omega)).aestronglyMeasurable)
+      (Eventually.of_forall fun x => (LinearIsometryEquiv.norm_map _ _).symm))
   · obtain ⟨D', hD', hp⟩ := h.exists_hasWeakFTaylorSeriesUpTo
     refine memWkp_iff.2 ⟨_, hDf.hasWeakFTaylorSeriesUpTo_succFamily hD', fun i hi => ?_⟩
     cases i with
     | zero => exact ((continuousMultilinearCurryFin0 ℝ E F).symm :
         F →L[ℝ] E [×0]→L[ℝ] F).comp_memLp' hf
     | succ i =>
-      refine ⟨(continuousMultilinearCurryRightEquiv' ℝ i E F).symm.continuous
-        |>.comp_aestronglyMeasurable (hp i (by omega)).1, ?_⟩
-      rw [eLpNorm_congr_enorm_ae (by fun_prop) (by fun_prop) (f := succFamily f D' (i + 1)) (g := D' i)
-        (Eventually.of_forall fun x => LinearIsometryEquiv.enorm_map _ _)]
-      exact (hp i (by omega)).2
+      exact ((hp i (by omega)).congr_norm
+        ((continuousMultilinearCurryRightEquiv' ℝ i E F).symm.continuous.comp_aestronglyMeasurable
+          (hp i (by omega)).aestronglyMeasurable)
+        (Eventually.of_forall fun x => (LinearIsometryEquiv.norm_map _ _).symm))
 
 end Shift
 
@@ -255,10 +253,10 @@ theorem MemWkp.weakFDeriv_memWkp (h : MemWkp μ Ω p (k + 1) f) :
     MemWkp μ Ω p k (weakFDeriv μ Ω f) :=
   memWkp_iff.2 ⟨_, h.hasWeakFTaylorSeriesUpTo.shift_of_succ, fun j hj => by
     have hD := h.memLp_weakIteratedFDeriv (j := j + 1) (by omega)
-    have hDm := hD.aestronglyMeasurable
-    have hm := (continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable hDm
-    exact (eLpNorm_congr_eNorm_ae hm hDm
-      (Eventually.of_forall fun x => LinearIsometryEquiv.eNorm_map _ _)).trans_lt hD⟩
+    exact ((hD).congr_norm
+      ((continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable
+        (hD).aestronglyMeasurable)
+      (Eventually.of_forall fun x => (LinearIsometryEquiv.norm_map _ _).symm))⟩
 
 /-- **The weak differentials of the weak differential**: for `f ∈ W^{k+1,p}(Ω)` and `j ≤ k`,
 `D^j (Df) x (m) (v) = D^{j+1} f x (m, v)` for a.e. `x ∈ Ω`. -/
@@ -396,7 +394,14 @@ theorem homogeneousWkpENorm_weakFDeriv_le (f : E → F) :
   · obtain ⟨D, hD⟩ := h
     rw [homogeneousWkpENorm_congr_ae (hD.hasWeakFDeriv_one j.succ_pos).weakFDeriv_ae_eq,
       hD.shift_of_succ.homogeneousWkpENorm_eq, hD.homogeneousWkpENorm_eq]
-    exact eLpNorm_mono (by fun_prop) fun x => FrobeniusMultilinear.norm_toFrobenius_curryRight_le _
+    by_cases hDm : AEStronglyMeasurable (D (j + 1)) (μ.restrict Ω)
+    · exact eLpNorm_mono (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+        ((continuousMultilinearCurryRightEquiv' ℝ j E F).continuous.comp_aestronglyMeasurable
+          hDm)) fun x => FrobeniusMultilinear.norm_toFrobenius_curryRight_le _
+    · rw [eLpNorm_of_not_aestronglyMeasurable (f := fun x =>
+        FrobeniusMultilinear.toFrobenius (D (j + 1) x))
+        (FrobeniusMultilinear.aestronglyMeasurable_toFrobenius_iff.not.2 hDm)]
+      exact le_top
   · rw [homogeneousWkpENorm_of_not h]
     exact le_top
 
@@ -442,7 +447,7 @@ theorem MemWkp.homogeneousWkpENorm_le_mul (h : MemWkp μ Ω p k f) (hj : j ≤ k
   rw [hD.homogeneousWkpENorm_eq, hD.homogeneousWkpENorm_eq]
   have h₁ := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp
     (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
-      (h.memLp_weakIteratedFDeriv hj).1)
+      (h.memLp_weakIteratedFDeriv hj).aestronglyMeasurable)
   rwa [Measure.restrict_apply_univ] at h₁
 
 /-! #### The bundled spaces -/

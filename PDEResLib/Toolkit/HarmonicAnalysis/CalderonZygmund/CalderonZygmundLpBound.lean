@@ -100,13 +100,26 @@ theorem weakType11_of_bounds (hn : 0 < n) {m : EuclideanSpace ℝ (Fin n) → �
 
 /-! ### `p = 2`: Plancherel -/
 
+/-- `K ∗ f` is a.e. strongly measurable for the kernel `K = 𝓕⁻ m` of an integrable symbol. -/
+theorem aestronglyMeasurable_conv_fourierInv {m : EuclideanSpace ℝ (Fin n) → ℂ}
+    (hm : Integrable m) {f : EuclideanSpace ℝ (Fin n) → ℂ}
+    (hf : AEStronglyMeasurable f volume) :
+    AEStronglyMeasurable (conv (𝓕⁻ m) f) volume := by
+  have h : AEStronglyMeasurable (fun z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) =>
+      𝓕⁻ m (z.1 - z.2) * f z.2) (volume.prod volume) :=
+    ((FourierL2.continuous_fourierInv_of_integrable hm).comp
+      (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul hf.comp_snd
+  exact h.integral_prod_right'
+
 /-- `‖K ∗ f‖₂ ≤ C₀ ‖f‖₂` for integrable `f`. -/
 theorem eLpNorm_conv_two_le {m : EuclideanSpace ℝ (Fin n) → ℂ} (hm : Integrable m) {C₀ : ℝ}
     (hC₀ : ∀ w, ‖m w‖ ≤ C₀) {f : EuclideanSpace ℝ (Fin n) → ℂ} (hf : Integrable f) :
     eLpNorm (conv (𝓕⁻ m) f) 2 volume ≤ ENNReal.ofReal C₀ * eLpNorm f 2 volume := by
   have hC₀0 : 0 ≤ C₀ := nonneg_of_norm_le hC₀
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      (aestronglyMeasurable_conv_fourierInv hm hf.aestronglyMeasurable),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      hf.aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
   have h := lintegral_enorm_conv_fourierInv_sq_le hm hC₀ hf
   calc (∫⁻ x, ‖conv (𝓕⁻ m) f x‖ₑ ^ 2) ^ (1 / (2 : ℝ))
@@ -385,10 +398,11 @@ theorem exists_lintegral_rpow_conv_le_of_two_lt (hn : 0 < n) {p : ℝ} (hp : 2 <
 /-- From `∫ |g|^p ≤ C ∫ |f|^p` to `‖g‖_p ≤ C^{1/p} ‖f‖_p`. -/
 theorem eLpNorm_le_of_lintegral_rpow_le {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp2 : p ≠ ⊤)
     {g f : EuclideanSpace ℝ (Fin n) → ℂ} {C : ℝ} (hC : 0 ≤ C)
+    (hg : AEStronglyMeasurable g volume) (hf : AEStronglyMeasurable f volume)
     (h : ∫⁻ x, ‖g x‖ₑ ^ p.toReal ≤ ENNReal.ofReal C * ∫⁻ x, ‖f x‖ₑ ^ p.toReal) :
     eLpNorm g p volume ≤ ENNReal.ofReal (C ^ (1 / p.toReal)) * eLpNorm f p volume := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2 (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2 (by fun_prop),
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2 hg,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp2 hf,
     ← ENNReal.ofReal_rpow_of_nonneg hC (by positivity),
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   exact ENNReal.rpow_le_rpow h (by positivity)
@@ -437,7 +451,9 @@ theorem exists_eLpNorm_fourierInv_mul_fourier_le (n : ℕ) {p : ℝ≥0∞} (hp1
     intro C hC0 hC
     refine ⟨C ^ (1 / p.toReal), fun m hm hC₀ hK hA f => ?_⟩
     rw [hconv m hm f]
-    exact eLpNorm_le_of_lintegral_rpow_le hp0 hp2 hC0 (hC m hm hC₀ hK hA f f.integrable)
+    exact eLpNorm_le_of_lintegral_rpow_le hp0 hp2 hC0
+      (aestronglyMeasurable_conv_fourierInv hm f.integrable.aestronglyMeasurable)
+      f.integrable.aestronglyMeasurable (hC m hm hC₀ hK hA f f.integrable)
   rcases lt_trichotomy p.toReal 2 with h | h | h
   · obtain ⟨C, hC0, hC⟩ := exists_lintegral_rpow_conv_le hn hr1 h A C₀
     exact key C hC0 hC

@@ -180,7 +180,8 @@ variable [μ.IsAddHaarMeasure]
 `t^{-n} ∫_{S_t} ‖Dψ‖ ≤ t^{-n/p} μ(S)^{1 - 1/p} ‖Dψ‖_{Lᵖ(S)}`. -/
 theorem homothety_lintegral_fderiv_le {ψ : E → F} {S : Set E} (hS : MeasurableSet S) {x : E}
     (hstar : ∀ y ∈ S, ∀ t ∈ Icc (0 : ℝ) 1, x + t • (y - x) ∈ S) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
-    (hq : 1 / p.toReal ≤ 1) {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1) :
+    (hq : 1 / p.toReal ≤ 1) {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1)
+    (hD : AEStronglyMeasurable (fderiv ℝ ψ) (μ.restrict S)) :
     ENNReal.ofReal (t ^ finrank ℝ E)⁻¹ *
         ∫⁻ z in (fun z => x + t⁻¹ • (z - x)) ⁻¹' S, ‖fderiv ℝ ψ z‖ₑ ∂μ ≤
       ENNReal.ofReal (t ^ (-((finrank ℝ E : ℝ) / p.toReal))) *
@@ -197,10 +198,10 @@ theorem homothety_lintegral_fderiv_le {ψ : E → F} {S : Set E} (hS : Measurabl
       (measurable_fderiv ℝ ψ).norm.aestronglyMeasurable hp1).trans ?_
     have heq : eLpNorm (fun z => ‖fderiv ℝ ψ z‖) p (μ.restrict A) =
         eLpNorm (fderiv ℝ ψ) p (μ.restrict A) := by
-      exact eLpNorm_congr_eNorm_ae (by fun_prop) (by fun_prop) (ae_of_all _ fun z => eNorm_norm _)
+      exact eLpNorm_norm _ (hD.mono_measure (Measure.restrict_mono_set _ hAS))
     rw [measure_preimage_homothety_inv hS x ht0, ENNReal.mul_rpow_of_nonneg _ _ hq0, heq]
-    exact mul_le_mul_left (eLpNorm_mono_measure _
-      (f := fderiv ℝ ψ) (p := p) (Measure.restrict_mono_set _ hAS)) _
+    exact mul_le_mul_left (eLpNorm_mono_measure (fderiv ℝ ψ)
+      (Measure.restrict_mono_set _ hAS)) _
   calc ENNReal.ofReal (t ^ n)⁻¹ * ∫⁻ z in A, ‖fderiv ℝ ψ z‖ₑ ∂μ
       ≤ ENNReal.ofReal (t ^ n)⁻¹ * (eLpNorm (fderiv ℝ ψ) p (μ.restrict S) *
           (ENNReal.ofReal (t ^ n) ^ (1 - 1 / p.toReal) * μ S ^ (1 - 1 / p.toReal))) := by gcongr
@@ -248,7 +249,7 @@ theorem setLIntegral_enorm_sub_le_of_starShaped {ψ : E → F} {U : Set E} (hU :
                 (μ := μ) hS
               rw [show L = eLpNorm (fderiv ℝ ψ) p (μ.restrict S) from rfl]
               exact mul_le_mul_right
-                (homothety_lintegral_fderiv_le (μ := μ) (ψ := ψ) hS hstar hp1 hq ht.1 ht.2) _
+                (homothety_lintegral_fderiv_le (μ := μ) (ψ := ψ) hS hstar hp1 hq ht.1 ht.2 hD) _
     _ = ENNReal.ofReal R * μ S ^ (1 - 1 / p.toReal) * ENNReal.ofReal (1 - n / p.toReal)⁻¹ *
           L := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,

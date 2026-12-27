@@ -462,13 +462,15 @@ theorem eLpNorm_rieszPotential_le {α : ℝ} (hα0 : 0 < α) (hα : α < finrank
     (hp : 1 < p) (hpq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - α / finrank ℝ E) {f : E → ℝ≥0∞}
     (hf : AEMeasurable f μ) :
     eLpNorm (rieszPotential μ α f) q μ ≤ rieszPotentialConst μ α p * eLpNorm f p μ := by
+  have hRm : AEStronglyMeasurable (rieszPotential μ α f) μ :=
+    (measurable_rieszPotential_of_aemeasurable hf).aestronglyMeasurable
   rcases eq_or_ne q 0 with rfl | hq0
-  · simp
+  · simp [eLpNorm_exponent_zero hRm]
   have hq : 0 < (q : ℝ) := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hq0)
   have hp' : (1 : ℝ) < p := by exact_mod_cast hp
   have hp0 : (p : ℝ≥0∞) ≠ 0 := by simpa using (zero_lt_one.trans hp).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq0) ENNReal.coe_ne_top (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.coe_ne_top (by fun_prop)]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hq0) ENNReal.coe_ne_top hRm,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.coe_ne_top hf.aestronglyMeasurable]
   simp only [enorm_eq_self, ENNReal.coe_toReal]
   calc (∫⁻ x, rieszPotential μ α f x ^ (q : ℝ) ∂μ) ^ (1 / (q : ℝ))
       ≤ (rieszPotentialConst μ α p ^ (q : ℝ) * (∫⁻ y, f y ^ (p : ℝ) ∂μ) ^ ((q : ℝ) / p)) ^
@@ -488,7 +490,7 @@ theorem eLpNorm_rieszPotential_enorm_le {F : Type*} [NormedAddCommGroup F] {α :
     (hpq : (q : ℝ)⁻¹ = (p : ℝ)⁻¹ - α / finrank ℝ E) {f : E → F}
     (hf : AEStronglyMeasurable f μ) :
     eLpNorm (rieszPotential μ α fun y => ‖f y‖ₑ) q μ ≤ rieszPotentialConst μ α p * eLpNorm f p μ :=
-  by simpa only [eLpNorm_enorm] using eLpNorm_rieszPotential_le hα0 hα hp hpq hf.enorm
+  by simpa only [eLpNorm_enorm f hf] using eLpNorm_rieszPotential_le hα0 hα hp hpq hf.enorm
 
 /-! ### The bilinear form -/
 

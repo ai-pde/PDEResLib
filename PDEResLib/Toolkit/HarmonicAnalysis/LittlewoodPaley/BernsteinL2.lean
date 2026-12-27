@@ -47,7 +47,7 @@ theorem integral_norm_le_sqrt_measure_mul_norm (h : Lp ℂ 2 (volume : Measure V
     ∫ x, ‖h x‖ ≤ Real.sqrt (volume A).toReal * ‖h‖ := by
   have hf : MemLp (A.indicator fun _ : V => (1 : ℝ)) (ENNReal.ofReal 2) volume := by
     rw [ENNReal.ofReal_ofNat]
-    exact memLp_indicator_const 2 hA (1 : ℝ) (Or.inr hAfin.ne)
+    exact memLp_indicator_const 2 hA.nullMeasurableSet (1 : ℝ) (Or.inr hAfin.ne)
   have hg : MemLp (fun x => ‖h x‖) (ENNReal.ofReal 2) volume := by
     rw [ENNReal.ofReal_ofNat]
     exact (Lp.memLp h).norm

@@ -216,12 +216,10 @@ theorem MemWkp.normed_convolution_shrinkOpens (h : MemWkp μ Ω p n f) (hp : 1 �
       (WithTop.coe_le_coe.2 le_top)) fun j hj => ?_
   set D := weakIteratedFDeriv μ Ω j f
   have hD : MemLp ((Ω : Set E).indicator D) p μ :=
-    (memLp_indicator_iff_restrict (ε := E [×j]→L[ℝ] F) Ω.isOpen.measurableSet).2
+    (memLp_indicator_iff_restrict (ε := E [×j]→L[ℝ] F) Ω.isOpen.measurableSet.nullMeasurableSet).2
       (h.memLp_weakIteratedFDeriv hj)
   have hm : MemLp (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] (Ω : Set E).indicator D) p μ :=
-    ⟨(φ.hasCompactSupport_normed.continuous_convolution_left _ φ.continuous_normed
-      (hD.locallyIntegrable hp)).aestronglyMeasurable,
-      (eLpNorm_normed_convolution_le φ hp hD.aestronglyMeasurable).trans_lt hD.eLpNorm_lt_top⟩
+    ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 ((eLpNorm_normed_convolution_le φ hp hD.aestronglyMeasurable).trans_lt hD.eLpNorm_lt_top))
   refine MemLp.ae_eq (ε := E [×j]→L[ℝ] F) ?_ (hm.restrict _)
   refine (ae_restrict_of_forall_mem
     (shrinkOpens Ω φ.rOut).isOpen.measurableSet fun x hx => ?_)
@@ -257,7 +255,7 @@ theorem MemWkp.eLpNorm_iteratedFDeriv_normed_convolution_le (h : MemWkp μ ⊤ p
 theorem MemWkp.memLp_iteratedFDeriv_normed_convolution (h : MemWkp μ ⊤ p n f) (hp : 1 ≤ p)
     (hp' : p ≠ ⊤) (φ : ContDiffBump (0 : E)) (hj : j ≤ n) :
     MemLp (iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f)) p μ :=
-  (h.eLpNorm_iteratedFDeriv_normed_convolution_le hp hp' φ hj).trans_lt
+  (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 <| (h.eLpNorm_iteratedFDeriv_normed_convolution_le hp hp' φ hj).trans_lt
     (h.memLp_weakIteratedFDeriv_top hj).eLpNorm_lt_top
 
 /-- **Mollification in `W^{n,p}(E)`**: the mollification of `f ∈ W^{n,p}(E)`, `1 ≤ p < ∞`, is a

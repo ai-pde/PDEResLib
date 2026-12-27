@@ -168,9 +168,9 @@ theorem tsum_enorm_block_le (v : V) :
 /-! ### Plancherel for a block -/
 
 /-- The square of the extended integral seminorm at exponent two. -/
-theorem eLpNorm_two_sq (f : V → ℂ) :
+theorem eLpNorm_two_sq {f : V → ℂ} (hf : AEStronglyMeasurable f volume) :
     eLpNorm f 2 volume ^ 2 = ∫⁻ ξ, ‖f ξ‖ₑ ^ 2 := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop),
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf,
     ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
@@ -208,7 +208,7 @@ theorem distLpNorm_blockOp_sq (j : ℕ) (h : Lp ℂ 2 (volume : Measure V)) :
     change (χ.blockLinfty j : V → ℂ) ξ * (𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ = _
     rw [show (χ.blockLinfty j : V → ℂ) ξ = χ.blockSchwartz j ξ from h2]
     rfl
-  rw [eLpNorm_congr_ae hae, eLpNorm_two_sq (by fun_prop)]
+  rw [eLpNorm_congr_ae hae, eLpNorm_two_sq ((Lp.aestronglyMeasurable _).congr hae)]
   simp_rw [enorm_mul, mul_pow]
 
 /-! ### The `B^0_{2,2}` norm on the Fourier side -/
@@ -230,7 +230,8 @@ theorem besovNorm_sq (u : 𝓢'(V, ℂ)) :
 /-- `‖h‖ₑ ^ 2` is the integral `∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2`. -/
 theorem enorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :
     ‖h‖ₑ ^ 2 = ∫⁻ ξ, ‖(𝓕 h : Lp ℂ 2 (volume : Measure V)) ξ‖ₑ ^ 2 := by
-  rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def, eLpNorm_two_sq (by fun_prop)]
+  rw [← ofReal_norm, ← MeasureTheory.Lp.norm_fourier_eq h, ofReal_norm, Lp.enorm_def,
+    eLpNorm_two_sq (Lp.aestronglyMeasurable _)]
 
 /-- **Tonelli**: `‖h‖²_{B^0_{2,2}} = ∫ (∑_j |θ_j(ξ)|²) |ĥ(ξ)|² dξ` for `h ∈ L²`. -/
 theorem besovNorm_sq_eq_lintegral (h : Lp ℂ 2 (volume : Measure V)) :

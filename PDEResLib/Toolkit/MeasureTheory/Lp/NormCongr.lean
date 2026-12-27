@@ -10,7 +10,8 @@ simultaneously:
 * `PDEResLib.eLpNorm_congr_norm_ae_of_iff`: `‖f‖ = ‖g‖` a.e. gives `‖f‖_{Lᵖ} = ‖g‖_{Lᵖ}` when `f` is
   a.e. strongly measurable iff `g` is;
 * `PDEResLib.eLpNorm_linearIsometryEquiv_comp`: `‖e ∘ f‖_{Lᵖ} = ‖f‖_{Lᵖ}` for a linear isometric
-  equivalence `e` and every `f`.
+  equivalence `e` and every `f`;
+* `PDEResLib.MemLp.linearIsometryEquiv_comp`: `e ∘ f ∈ Lᵖ` for `f ∈ Lᵖ`.
 -/
 
 open MeasureTheory Filter
@@ -37,5 +38,12 @@ theorem eLpNorm_linearIsometryEquiv_comp {𝕜 : Type*} [NormedField 𝕜] [Norm
     eLpNorm (fun x => e (f x)) p μ = eLpNorm f p μ :=
   eLpNorm_congr_norm_ae_of_iff e.toHomeomorph.isEmbedding.aestronglyMeasurable_comp_iff
     (Eventually.of_forall fun x => e.norm_map (f x))
+
+/-- Composition with a linear isometric equivalence preserves `Lᵖ`. -/
+theorem MemLp.linearIsometryEquiv_comp {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 F]
+    [NormedSpace 𝕜 G] (e : F ≃ₗᵢ[𝕜] G) {f : α → F} (hf : MemLp f p μ) :
+    MemLp (fun x => e (f x)) p μ :=
+  hf.congr_norm (e.continuous.comp_aestronglyMeasurable hf.aestronglyMeasurable)
+    (Eventually.of_forall fun x => (e.norm_map (f x)).symm)
 
 end PDEResLib

@@ -496,7 +496,7 @@ theorem isClosed_inclusion_image_closedBall (h : t ≤ s) (R : ℝ) :
       exact ENNReal.ofReal_le_ofReal (hyR _))
       (fun k => Lp.aestronglyMeasurable _) hm hae
   have hmem : MemLp (fourierRep p : E → F) 2 (hsMeasure E s) :=
-    hR.trans_lt ENNReal.ofReal_lt_top
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| hR.trans_lt ENNReal.ofReal_lt_top
   set z : BesselPotentialSpace E F s 2 := (fourierRepₗᵢ E F s).symm (hmem.toLp _)
   have hz : (fourierRep z : E → F) =ᵐ[volume] fourierRep p :=
     coeFn_fourierRep_fourierRepₗᵢ_symm_toLp hmem

@@ -119,7 +119,9 @@ theorem WspSpace.totallyBounded_toWkpSpace_image_closedBall_of_totallyBounded
     calc fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ v)
         ≤ (1 : ℝ≥0) * fracDiffENorm μ Ω p (Int.fract s)
             (fun x => FrobeniusMultilinear.toFrobenius (weakIteratedFDeriv μ Ω ⌊s⌋₊ v x)) := by
-          refine fracDiffENorm_le_mul_of_norm_sub_le fun x y => ?_
+          refine fracDiffENorm_le_mul_of_norm_sub_le
+            ((v.memWkp.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _)
+            fun x y => ?_
           rw [NNReal.coe_one, one_mul, ← FrobeniusMultilinear.toFrobenius_sub]
           exact FrobeniusMultilinear.norm_le_norm_toFrobenius _
       _ = homogeneousWspENorm μ Ω p s u := by

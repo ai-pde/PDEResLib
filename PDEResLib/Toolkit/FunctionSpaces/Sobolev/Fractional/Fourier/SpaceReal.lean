@@ -106,7 +106,11 @@ private theorem fracDiffENorm_weakIteratedFDeriv_linearIsometry_comp (L : F →�
     fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k fun x => L (f x)) =
       fracDiffENorm μ Ω p σ (weakIteratedFDeriv μ Ω k f) :=
   (fracDiffENorm_congr_ae (hf.weakIteratedFDeriv_linearIsometry_comp L le_rfl)).trans
-    (fracDiffENorm_congr_norm fun _ _ => norm_compContinuousMultilinearMap_sub L _ _)
+    (fracDiffENorm_congr_norm
+      (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin k => E) F G
+        L.toContinuousLinearMap).continuous.comp_aestronglyMeasurable
+        (hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
+      ((hf.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun _ _ => norm_compContinuousMultilinearMap_sub L _ _)
 
 /-- `W^{s,p}` is stable under postcomposition with a linear isometry of the values. -/
 theorem MemWsp.linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : MemWsp μ Ω p s f) :
@@ -145,13 +149,24 @@ theorem homogeneousWspENorm_linearIsometry_comp (L : F →ₗᵢ[ℝ] G) (h : Me
   · rw [homogeneousWspENorm_of_fract_eq_zero hσ, homogeneousWspENorm_of_fract_eq_zero hσ,
       homogeneousWkpENorm_of_exists ⟨_, hL.hasWeakFTaylorSeriesUpTo⟩,
       homogeneousWkpENorm_of_exists ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
-    exact eLpNorm_congr_norm_ae (by fun_prop) (by fun_prop)
+    exact eLpNorm_congr_norm_ae
+      (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+        (hL.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)
+      (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+        (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)
       (h.1.ae_norm_toFrobenius_weakIteratedFDeriv_linearIsometry_comp L le_rfl)
   · rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, hL.hasWeakFTaylorSeriesUpTo⟩,
       homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
     refine (fracDiffENorm_congr_ae ((h.1.weakIteratedFDeriv_linearIsometry_comp
       L le_rfl).mono fun x hx => by rw [hx])).trans
-      (fracDiffENorm_congr_norm fun x y => ?_)
+      (fracDiffENorm_congr_norm
+        ((FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+          ((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin ⌊s⌋₊ => E) F G
+            L.toContinuousLinearMap).continuous.comp_aestronglyMeasurable
+            (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable)).fracDiffQuot _ _)
+        ((FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+          (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
+        fun x y => ?_)
     rw [← FrobeniusMultilinear.toFrobenius_sub, ← FrobeniusMultilinear.toFrobenius_sub,
       ← FrobeniusMultilinear.norm_toFrobenius_linearIsometry_comp L]
     congr 2

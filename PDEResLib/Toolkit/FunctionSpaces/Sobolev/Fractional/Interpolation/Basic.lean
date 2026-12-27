@@ -118,8 +118,9 @@ theorem fracDiffENorm_rpow_le_near_far (hp1 : 1 ≤ p) (hp : p ≠ ⊤) (hσε :
   have hm := hg.stronglyMeasurable_mk
   set g₀ := hg.mk g
   rw [fracDiffENorm_congr_ae hg.ae_eq_mk, fracDiffENorm_congr_ae hg.ae_eq_mk,
-    eLpNorm_congr_ae hg.ae_eq_mk, fracDiffENorm_rpow_eq_lintegral_prod hp0 hp,
-    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp,
+    eLpNorm_congr_ae hg.ae_eq_mk, 
+    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hm.aestronglyMeasurable.fracDiffQuot _ _),
+    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hm.aestronglyMeasurable.fracDiffQuot _ _),
     eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hm.aestronglyMeasurable,
     ← ENNReal.rpow_mul, one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
   set ν := μ.restrict Ω
@@ -336,19 +337,20 @@ theorem enorm_fracDiffQuot_rpow_le_of_enorm_le {q : ℝ≥0∞} (hp0 : p ≠ 0) 
   gcongr
 
 /-- **Lyapunov bound** for bounded functions: if `‖g x‖ ≤ M < ∞` for a.e. `x ∈ Ω` and
-`0 < p ≤ q < ∞`, then `[g]_{W^{s,q}(Ω)}^q ≤ (2M)^{q-p} [g]_{W^{sq/p,p}(Ω)}ᵖ`, for every `s` and
-without measurability (for `p = 2`: `[g]_{s,q}^q ≤ (2M)^{q-2} [g]_{sq/2,2}²`). -/
-theorem fracDiffENorm_rpow_le_of_ae_enorm_le [SFinite μ] {q : ℝ≥0∞} (hp0 : p ≠ 0)
+`0 < p ≤ q < ∞`, then `[g]_{W^{s,q}(Ω)}^q ≤ (2M)^{q-p} [g]_{W^{sq/p,p}(Ω)}ᵖ`, for every `s`
+and a.e. strongly measurable `g` (for `p = 2`: `[g]_{s,q}^q ≤ (2M)^{q-2} [g]_{sq/2,2}²`). -/
+theorem fracDiffENorm_rpow_le_of_ae_enorm_le [SFinite μ] [OpensMeasurableSpace E]
+    [SecondCountableTopology E] {q : ℝ≥0∞} (hp0 : p ≠ 0)
     (hpq : p ≤ q) (hq : q ≠ ⊤) {M : ℝ≥0∞} (hM : M ≠ ⊤) (hgM : ∀ᵐ x ∂μ.restrict Ω, ‖g x‖ₑ ≤ M)
-    (s : ℝ) :
+    (hg : AEStronglyMeasurable g (μ.restrict Ω)) (s : ℝ) :
     fracDiffENorm μ Ω q s g ^ q.toReal ≤
       (2 * M) ^ (q.toReal - p.toReal) *
         fracDiffENorm μ Ω p (s * q.toReal / p.toReal) g ^ p.toReal := by
   have hp : p ≠ ⊤ := ne_top_of_le_ne_top hq hpq
   have hq0 : q ≠ 0 := ((pos_iff_ne_zero.2 hp0).trans_le hpq).ne'
   have hpq' : 0 ≤ q.toReal - p.toReal := sub_nonneg.2 (ENNReal.toReal_mono hq hpq)
-  rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hq,
-    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp,
+  rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hq (hg.fracDiffQuot _ _),
+    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg.fracDiffQuot _ _),
     ← lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hpq'
       (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hM))]
   refine lintegral_mono_ae ?_
@@ -385,8 +387,9 @@ theorem fracDiffENorm_le_eLpNorm_mul [OpensMeasurableSpace E] [SecondCountableTo
   haveI : ENNReal.HolderTriple (q⁻¹ - p⁻¹)⁻¹ p q :=
     ⟨by rw [inv_inv]; exact tsub_add_cancel_of_le (ENNReal.inv_le_inv.2 hqp)⟩
   rw [fracDiffENorm, fracDiffQuot_eq_smul (p := p) (ε := ε)]
-  exact eLpNorm_smul_le_mul_eLpNorm (hg.fracDiffQuot p ε)
+  exact eLpNorm_smul_le_mul_eLpNorm
     ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable
+    (hg.fracDiffQuot p ε)
 
 end Comparison
 
@@ -465,7 +468,8 @@ theorem eLpNorm_norm_sub_rpow_lt_top (hΩ : Bornology.IsBounded Ω) {q : ℝ≥0
   have hr0 : (q⁻¹ - p⁻¹)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 htt
   have hrt : (q⁻¹ - p⁻¹)⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 ht0
   have hr : ((q⁻¹ - p⁻¹)⁻¹).toReal = t⁻¹ := by rw [ENNReal.toReal_inv, ht]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt (by fun_prop), hr]
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr0 hrt
+    ((continuous_fst.sub continuous_snd).norm.measurable.pow_const _).aestronglyMeasurable, hr]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (ne_of_lt ?_)
   have ha : (n * t - (ε - σ)) * t⁻¹ < n := by
     rw [sub_mul, mul_assoc, mul_inv_cancel₀ htpos.ne', mul_one]

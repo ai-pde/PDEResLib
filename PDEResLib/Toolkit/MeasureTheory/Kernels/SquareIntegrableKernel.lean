@@ -3,6 +3,7 @@ import PDEResLib.Toolkit.FunctionalAnalysis.Compactness.SequentialCompactOperato
 import PDEResLib.Toolkit.FunctionalAnalysis.WeakConvergence.HilbertBoundedSeqWeakSubseq
 import PDEResLib.Toolkit.FunctionSpaces.TimeDependent.JointLp
 import PDEResLib.Toolkit.MeasureTheory.Lp.L2NormSqIntegral
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
 /-! # Compact integral operators with square-integrable kernels -/
@@ -179,16 +180,18 @@ theorem inner_squareIntegrableKernelOperator {k : X × Y → ℝ} (hk : MemLp k 
         Measure.quasiMeasurePreserving_fst).mul
         ((Lp.aestronglyMeasurable u).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd)
     have hpow : eLpNorm F 2 (μ.prod ν) ^ 2 < ⊤ := by
-      rw [eLpNorm_two_sq (by fun_prop)]
+      rw [eLpNorm_two_sq hm]
       have he (xy : X × Y) : ‖F xy‖ₑ ^ 2 = ‖v xy.1‖ₑ ^ 2 * ‖u xy.2‖ₑ ^ 2 := by
         simp only [F, enorm_mul, mul_pow]
       simp_rw [he]
       rw [lintegral_prod_mul ((Lp.stronglyMeasurable v).aemeasurable.enorm.pow_const (2 : ℕ))
         ((Lp.stronglyMeasurable u).aemeasurable.enorm.pow_const (2 : ℕ))]
-      rw [← eLpNorm_two_sq (g := (v : X → ℝ)) (by fun_prop), ← eLpNorm_two_sq (g := (u : Y → ℝ)) (by fun_prop)]
+      rw [← eLpNorm_two_sq (Lp.aestronglyMeasurable v),
+        ← eLpNorm_two_sq (Lp.aestronglyMeasurable u)]
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top v).lt_top)
         (ENNReal.pow_lt_top (Lp.eLpNorm_ne_top u).lt_top)
-    exact lt_top_iff_ne_top.mpr fun he => by simp [he] at hpow
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_top_iff_ne_top.mpr fun he => by simp [he] at hpow)
   have hi : Integrable (fun xy => k xy * F xy) (μ.prod ν) := hk.integrable_mul hF
   rw [L2.inner_def, integral_prod _ hi]
   apply integral_congr_ae
@@ -238,9 +241,9 @@ theorem memLp_rnDeriv_of_le_smul_restrict [SigmaFinite μ] [SigmaFinite ν]
         simp
     · rw [lintegral_indicator hS, lintegral_const, Measure.restrict_apply_univ]
       exact ENNReal.mul_lt_top (ENNReal.pow_lt_top hCt.lt_top) hSt.lt_top
-  rw [← eLpNorm_two_sq (by fun_prop)] at ht
-  change eLpNorm (fun xy => (ρ xy).toReal) 2 ζ < ∞
-  exact lt_top_iff_ne_top.mpr fun he => by simp [he] at ht
+  rw [← eLpNorm_two_sq hh.aestronglyMeasurable] at ht
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (lt_top_iff_ne_top.mpr fun he => by simp [ρ, ζ, he] at ht)
 
 /-- A measure with bounded density supported on a set of finite product measure
 defines a compact pairing on the two L² spaces. -/

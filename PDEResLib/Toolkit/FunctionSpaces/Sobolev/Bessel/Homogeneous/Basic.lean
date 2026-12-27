@@ -166,7 +166,8 @@ theorem homogeneousSobolevENorm_eq_eLpNorm (hg : LocallyIntegrable g volume)
     homogeneousSobolevENorm s u =
       eLpNorm g 2 ((volume : Measure E).withDensity fun ξ => ‖ξ‖ₑ ^ (2 * s)) := by
   rw [homogeneousSobolevENorm_eq hg hi H,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      (hg.aestronglyMeasurable.mono_ac (withDensity_absolutelyContinuous _ _)),
     lintegral_withDensity_eq_lintegral_mul₀ (measurable_enorm_rpow s).aemeasurable
       (hg.aestronglyMeasurable.enorm.pow_const _)]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, Pi.mul_apply]
@@ -548,7 +549,9 @@ theorem MemWkp.homogeneousWkpENorm_eq (h : MemWkp volume ⊤ 2 k f) :
     homogeneousWkpENorm volume ⊤ 2 k f =
       ENNReal.ofReal ((2 * π) ^ k) * homogeneousSobolevENorm k (h.memLp_top.toLp f : 𝓢'(E, F)) := by
   rw [h.hasWeakFTaylorSeriesUpTo.homogeneousWkpENorm_eq, homogeneousSobolevENorm_lp,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top (by fun_prop), restrict_top_eq]
+    eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+      (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+        (h.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable), restrict_top_eq]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]
   rw [h.lintegral_enorm_toFrobenius_sq le_rfl]
   simp_rw [ofReal_two_pi_mul_pow, mul_assoc]
@@ -596,7 +599,7 @@ private theorem lintegral_fourier_le_homogeneousWkpENorm_sq (hf : MemLp f 2 volu
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · simp only [mul_zero, pow_zero, ENNReal.ofReal_one, one_mul, homogeneousWkpENorm_zero_order,
       restrict_top_eq]
-    rw [lintegral_enorm_fourier_sq, eLpNorm_two_sq (by fun_prop)]
+    rw [lintegral_enorm_fourier_sq, eLpNorm_two_sq hf.aestronglyMeasurable]
     exact (lintegral_congr_ae (hf.coeFn_toLp.mono fun x hx => by simp only [hx])).le
   by_cases hD : ∃ D, HasWeakFTaylorSeriesUpTo volume ⊤ k f D
   swap
@@ -619,7 +622,8 @@ private theorem lintegral_fourier_le_homogeneousWkpENorm_sq (hf : MemLp f 2 volu
     rw [← h.lintegral_enorm_toFrobenius_sq le_rfl]
     calc _ = homogeneousWkpENorm volume ⊤ 2 k (fn n) ^ 2 := by
           rw [homogeneousWkpENorm_of_exists ⟨_, h.hasWeakFTaylorSeriesUpTo⟩, restrict_top_eq,
-            eLpNorm_two_sq (by fun_prop)]
+            eLpNorm_two_sq (FrobeniusMultilinear.continuous_toFrobenius.comp_aestronglyMeasurable
+              (h.memLp_weakIteratedFDeriv_top le_rfl).aestronglyMeasurable)]
       _ ≤ _ := by
           gcongr
           exact homogeneousWkpENorm_normed_convolution_le _ hf hk hD

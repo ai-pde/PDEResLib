@@ -242,7 +242,13 @@ theorem tsum_fracDiffENorm_rpow_le (hp0 : p ≠ 0) (hp : p ≠ ⊤) {w : ℕ →
     (hw : ∀ k, AEStronglyMeasurable (w k) (μ.restrict Ω)) {u : E → G'}
     (h : ∀ x y, ∑' k, ‖w k x - w k y‖ₑ ^ p.toReal ≤ ‖u x - u y‖ₑ ^ p.toReal) :
     ∑' k, fracDiffENorm μ Ω p s (w k) ^ p.toReal ≤ fracDiffENorm μ Ω p s u ^ p.toReal := by
-  simp only [fracDiffENorm_rpow_eq_lintegral_prod hp0 hp]
+  by_cases hu : AEStronglyMeasurable (fracDiffQuot p s u) ((μ.restrict Ω).prod (μ.restrict Ω))
+  swap
+  · rw [fracDiffENorm_def (g := u), eLpNorm_of_not_aestronglyMeasurable hu,
+      ENNReal.top_rpow_of_pos (ENNReal.toReal_pos hp0 hp)]
+    exact le_top
+  simp only [fun k => fracDiffENorm_rpow_eq_lintegral_prod hp0 hp ((hw k).fracDiffQuot p s),
+    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp hu]
   have hm : ∀ k, AEMeasurable (fun z : E × E => ‖w k z.1 - w k z.2‖ₑ ^ p.toReal /
       ‖z.1 - z.2‖ₑ ^ (n + s * p.toReal)) ((μ.restrict Ω).prod (μ.restrict Ω)) := fun k => by
     simpa only [enorm_fracDiffQuot_rpow hp0 hp] using
@@ -267,6 +273,14 @@ theorem enorm_rpow_mul_div_le_fracDiffENorm_rpow [Nontrivial E] (hp0 : p ≠ 0) 
     (hwS : ∀ y ∉ S, w y = 0) :
     ‖c‖ₑ ^ p.toReal * (μ F / μ S ^ (s * p.toReal / n)) ≤
       (2 / μ (ball 0 1)) ^ (1 + s * p.toReal / n) * fracDiffENorm μ univ p s w ^ p.toReal := by
+  by_cases hw : AEStronglyMeasurable (fracDiffQuot p s w)
+      ((μ.restrict univ).prod (μ.restrict univ))
+  swap
+  · rw [fracDiffENorm_def (g := w), eLpNorm_of_not_aestronglyMeasurable hw,
+      ENNReal.top_rpow_of_pos (ENNReal.toReal_pos hp0 hp), ENNReal.mul_top
+        (ENNReal.rpow_pos (ENNReal.div_pos two_ne_zero measure_ball_lt_top.ne)
+          (ENNReal.div_ne_top ENNReal.ofNat_ne_top (measure_ball_pos μ 0 one_pos).ne')).ne']
+    exact le_top
   set P := p.toReal with hPdef
   set σ := s * P / n with hσ
   set g := μ S
@@ -313,7 +327,7 @@ theorem enorm_rpow_mul_div_le_fracDiffENorm_rpow [Nontrivial E] (hp0 : p ≠ 0) 
   set c₀ := ‖c‖ₑ ^ P / ENNReal.ofReal ρ ^ (n + s * P) with hc₀
   have hα : 0 ≤ n + s * P := by positivity
   have hI : c₀ * (g * μ F) ≤ fracDiffENorm μ univ p s w ^ P := by
-    rw [fracDiffENorm_rpow_eq_lintegral_prod hp0 hp, Measure.restrict_univ]
+    rw [fracDiffENorm_rpow_eq_lintegral_prod hp0 hp hw, Measure.restrict_univ]
     calc c₀ * (g * μ F) ≤ c₀ * (μ.prod μ) T := by gcongr
       _ = ∫⁻ z, T.indicator (fun _ => c₀) z ∂μ.prod μ := (lintegral_indicator_const hT _).symm
       _ ≤ _ := by
@@ -612,7 +626,8 @@ theorem eLpNorm_le_fracSobolevConst_mul_fracDiffENorm (hp : 1 ≤ p) (hs : 0 < s
     rw [fracDiffENorm_congr_ae (g := hu.aestronglyMeasurable.mk u)
       (by rw [Measure.restrict_univ]; exact hu.aestronglyMeasurable.ae_eq_mk)]
     simpa using fracDiffENorm_le_mul_of_norm_sub_le (μ := μ) (Ω := univ) (p := p) (s := s)
-      (C := 1) (f := v) (g := hu.aestronglyMeasurable.mk u) fun x y => by
+      (C := 1) (f := v) (g := hu.aestronglyMeasurable.mk u)
+      (hvm.aestronglyMeasurable.fracDiffQuot p s) fun x y => by
         simpa only [hv, NNReal.coe_one, one_mul, Real.norm_eq_abs] using abs_norm_sub_norm_le _ _
   have hA : ∫⁻ x, ‖v x‖ₑ ^ P ∂μ ≠ ⊤ := by
     have hvL : MemLp v p μ := (hu.ae_eq hu.aestronglyMeasurable.ae_eq_mk).norm

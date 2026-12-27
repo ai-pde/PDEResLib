@@ -284,9 +284,8 @@ theorem not_memWsp_of_ae_eq_indicator {Ω : Opens E} (hs : s < 1) (hsp : 1 < s *
   revert h'
   rw [hfl, imp_false, not_lt, top_le_iff]
   rw [← fracDiffENorm_eq_top_of_ae_eq_indicator hsp Ω.isOpen.measurableSet hΩ hB h₁ h₂ hg]
-  refine fracDiffENorm_congr_norm fun x y => ?_
-  rw [weakIteratedFDeriv_zero_apply, weakIteratedFDeriv_zero_apply, ← map_sub,
-    LinearIsometryEquiv.norm_map]
+  rw [weakIteratedFDeriv_zero]
+  exact fracDiffENorm_linearIsometryEquiv_comp (continuousMultilinearCurryFin0 ℝ E ℝ).symm g
 
 end Indicator
 

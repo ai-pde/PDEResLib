@@ -283,11 +283,11 @@ theorem fderiv_convolution_lsmul_apply {f : E → G} (hf : LocallyIntegrableOn f
     (hx : x ∈ shrinkOpens Ω r) (hr : 0 ≤ r) (v : E) :
     fderiv ℝ (k ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x v =
       ((fun t => fderiv ℝ k t v) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f) x := by
+  have hi : ConvolutionExistsAt (fderiv ℝ k) f x ((ContinuousLinearMap.lsmul ℝ ℝ).precompL E) μ :=
+    convolutionExistsAt_of_locallyIntegrableOn ((ContinuousLinearMap.lsmul ℝ ℝ).precompL E) hf
+      (hk.continuous_fderiv one_ne_zero) (support_fderiv_subset_closedBall hks) hx hr
   rw [(hasFDerivAt_convolution_left_of_locallyIntegrableOn _ hf hk hks hx hr).fderiv,
-    convolution_def, ContinuousLinearMap.integral_apply
-      (convolutionExistsAt_of_locallyIntegrableOn ((ContinuousLinearMap.lsmul ℝ ℝ).precompL E) hf
-        (hk.continuous_fderiv one_ne_zero) (support_fderiv_subset_closedBall hks) hx hr).integrable,
-    convolution_def]
+    convolution_def, ContinuousLinearMap.integral_apply hi, convolution_def]
   rfl
 
 /-- **Derivative of the convolution** on the whole space, applied form: for `f ∈ L¹_loc(E)` and a
@@ -540,7 +540,8 @@ private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [Norm
     [NormedSpace ℝ G₁] [NormedAddCommGroup H₁] [NormedSpace ℝ H₁] [NormedAddCommGroup K₁]
     [NormedSpace ℝ K₁] [CompleteSpace K₁] (L : G₁ →L[ℝ] H₁ →L[ℝ] K₁) {κ : E → G₁} {r : ℝ}
     (hr : 0 < r) (hκs : support κ ⊆ closedBall 0 r) {B : ℝ} (hB : ∀ t, ‖κ t‖ ≤ B) {g : E → H₁}
-    (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemLp g p μ) :
+    (hp : 1 ≤ p) (hp' : p ≠ ⊤) (hg : MemLp g p μ)
+    (hm : AEStronglyMeasurable (κ ⋆[L, μ] g) μ) :
     ∃ C : ℝ, eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal C * eLpNorm g p μ := by
   let ψ : ContDiffBump (0 : E) := ⟨r, 2 * r, hr, by linarith⟩
   have hc : 0 < ∫ x, ψ x ∂μ := ψ.integral_pos
@@ -560,7 +561,7 @@ private theorem eLpNorm_convolution_le_of_bounded {G₁ H₁ K₁ : Type*} [Norm
   refine ⟨c, ?_⟩
   calc eLpNorm (κ ⋆[L, μ] g) p μ ≤ ENNReal.ofReal c *
         eLpNorm (ψ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] fun x => ‖g x‖) p μ := by
-        refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (Eventually.of_forall fun x => ?_) _
+        refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun x => ?_) _
         rw [convolution_def, convolution_def]
         refine (norm_integral_le_of_norm_le ((hex x).integrable.const_mul c)
           (Eventually.of_forall fun t => ?_)).trans ?_
@@ -591,13 +592,15 @@ theorem memLp_iteratedFDeriv_normed_convolution (φ : ContDiffBump (0 : E)) (hp 
     φ.contDiff_normed.continuous_iteratedFDeriv (by exact_mod_cast le_top)
   obtain ⟨B, hB⟩ := hc.bounded_above_of_compact_support
     ((φ.hasCompactSupport_normed (μ := μ)).iteratedFDeriv j)
+  have hm := (hsm.continuous_iteratedFDeriv (m := j) (by exact_mod_cast le_top)).aestronglyMeasurable
+    (μ := μ)
   obtain ⟨C, hC⟩ := eLpNorm_convolution_le_of_bounded
     (ContinuousMultilinearMap.smulRightL ℝ (fun _ : Fin j => E) F) φ.rOut_pos
     ((support_iteratedFDeriv_subset j).trans φ.tsupport_normed_eq.subset) hB hp hp' hf
-  have hm := (hsm.continuous_iteratedFDeriv (m := j) (by exact_mod_cast le_top)).aestronglyMeasurable
-    (μ := μ)
+    (heq ▸ hm)
   rw [← heq] at hC
-  exact hC.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)
+  exact (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2
+    (hC.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top))
 
 end LpDeriv
 

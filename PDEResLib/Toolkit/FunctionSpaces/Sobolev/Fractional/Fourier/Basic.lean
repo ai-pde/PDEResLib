@@ -367,7 +367,12 @@ theorem memWsp_ofReal_iff {μ : Measure E} {Ω : Opens E} {p : ℝ≥0∞} {s : 
         fracDiffENorm μ Ω p (Int.fract s) (weakIteratedFDeriv μ Ω ⌊s⌋₊ g) := fun hg => by
     refine (fracDiffENorm_congr_ae
       (hg.weakIteratedFDeriv_continuousLinearMap_comp Complex.ofRealCLM le_rfl)).trans
-      (fracDiffENorm_congr_norm fun x y => ?_)
+      (fracDiffENorm_congr_norm
+        (((ContinuousLinearMap.compContinuousMultilinearMapL ℝ (fun _ : Fin ⌊s⌋₊ => E) ℝ ℂ
+          Complex.ofRealCLM).continuous.comp_aestronglyMeasurable
+          (hg.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _)
+        ((hg.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _)
+        fun x y => ?_)
     have e : ∀ A B : E [×⌊s⌋₊]→L[ℝ] ℝ, Complex.ofRealCLM.compContinuousMultilinearMap A -
         Complex.ofRealCLM.compContinuousMultilinearMap B =
           Complex.ofRealCLM.compContinuousMultilinearMap (A - B) := fun A B => by

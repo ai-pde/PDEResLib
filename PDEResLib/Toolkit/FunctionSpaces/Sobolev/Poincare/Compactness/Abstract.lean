@@ -190,7 +190,7 @@ theorem exists_eLpNorm_le_of_isClosed_of_compact (hΩ : IsPreconnected (Ω : Set
   obtain ⟨n, hn⟩ := (hfc.eventually (gt_mem_nhds zero_lt_one)).exists
   have hcLp : MemLp (fun _ : E => c) p (μ.restrict Ω) := by
     have h1 : MemLp (f n - fun _ => c) p (μ.restrict Ω) :=
-      hn.trans ENNReal.one_lt_top
+      (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne').2 <| hn.trans ENNReal.one_lt_top
     have h2 := (hf n).memLp.sub h1
     rwa [sub_sub_cancel] at h2
   have hcW : MemWkp μ Ω p 1 (fun _ : E => c) :=

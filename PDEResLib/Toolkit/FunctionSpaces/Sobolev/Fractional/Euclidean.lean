@@ -57,7 +57,20 @@ theorem fracDiffENorm_apply_single_le (D : EuclideanSpace ℝ (Fin n) →
     EuclideanSpace ℝ (Fin n) [×k]→L[ℝ] F) (s : Fin k → Fin n) :
     fracDiffENorm μ Ω p σ (fun x => D x fun m => EuclideanSpace.single (s m) 1) ≤
       fracDiffENorm μ Ω p σ (fun x => toFrobenius (D x)) := by
-  refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1) fun x y => ?_).trans_eq (one_mul _)
+  by_cases hD : AEStronglyMeasurable (fracDiffQuot p σ fun x => toFrobenius (D x))
+      ((μ.restrict Ω).prod (μ.restrict Ω))
+  swap
+  · rw [fracDiffENorm_def (g := fun x => toFrobenius (D x)),
+      eLpNorm_of_not_aestronglyMeasurable hD]
+    exact le_top
+  have hDs : AEStronglyMeasurable (fracDiffQuot p σ fun x => D x fun m =>
+      EuclideanSpace.single (s m) 1) ((μ.restrict Ω).prod (μ.restrict Ω)) := by
+    have h := ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin k => EuclideanSpace ℝ (Fin n)) F
+      fun m => EuclideanSpace.single (s m) 1).continuous.comp
+        FrobeniusMultilinear.continuous_ofFrobenius).comp_aestronglyMeasurable hD
+    refine h.congr (Eventually.of_forall fun z => ?_)
+    simp [fracDiffQuot_apply]
+  refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1) hDs fun x y => ?_).trans_eq (one_mul _)
   rw [NNReal.coe_one, one_mul, ← toFrobenius_sub, ← sub_apply]
   exact norm_apply_single_le_norm_toFrobenius _ s
 
@@ -83,6 +96,7 @@ theorem fracDiffENorm_toFrobenius_le_sum (hp : 1 ≤ p)
   have hC : ENNReal.ofReal √((n : ℝ) ^ k) = C := ENNReal.ofReal_eq_coe_nnreal _
   rw [hC]
   refine fracDiffENorm_le_mul_sum_of_norm_sub_le _ hp
+    ((continuous_toFrobenius.comp_aestronglyMeasurable hD).fracDiffQuot _ _)
     (fun s _ => (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k => EuclideanSpace ℝ (Fin n)) F
       _).continuous.comp_aestronglyMeasurable hD) fun x y => ?_
   rw [← toFrobenius_sub]
@@ -167,7 +181,7 @@ theorem homogeneousWspENorm_le_sum_fracDiffENorm_apply_single (hp : 1 ≤ p)
       ∑ t : Fin ⌊s⌋₊ → Fin n, fracDiffENorm μ Ω p (Int.fract s)
         (fun x => weakIteratedFDeriv μ Ω ⌊s⌋₊ u x fun m => EuclideanSpace.single (t m) 1) := by
   rw [homogeneousWspENorm_of_fract_ne_zero hs ⟨_, h.hasWeakFTaylorSeriesUpTo⟩]
-  exact fracDiffENorm_toFrobenius_le_sum hp (h.memLp_weakIteratedFDeriv le_rfl).1
+  exact fracDiffENorm_toFrobenius_le_sum hp (h.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable
 
 /-- **The homogeneous seminorm is bounded by the partial derivatives**: for `1 ≤ p`, noninteger
 `s` and `u ∈ W^{k,p}(Ω)`, `k = ⌊s⌋₊`, `σ = Int.fract s`,

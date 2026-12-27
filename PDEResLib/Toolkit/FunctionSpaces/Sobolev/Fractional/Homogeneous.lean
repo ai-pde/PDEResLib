@@ -103,8 +103,8 @@ theorem MemWsp.add (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp 
   ⟨hf.1.add hg.1, fun hs => by
     rw [fracDiffENorm_congr_ae (hf.1.weakIteratedFDeriv_add hg.1 le_rfl), fracDiffENorm,
       fracDiffQuot_add]
-    exact (((memLp_fracDiffQuot (hf.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hf.2 hs)).add
-        (memLp_fracDiffQuot (hg.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hg.2 hs))).eLpNorm_lt_top)⟩
+    exact (((memLp_fracDiffQuot hp0 (hf.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hf.2 hs)).add
+        (memLp_fracDiffQuot hp0 (hg.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable (hg.2 hs))).eLpNorm_lt_top)⟩
 
 /-- `W^{s,p}(Ω)` is closed under subtraction (every `p`). -/
 theorem MemWsp.sub (hf : MemWsp μ Ω p s f) (hg : MemWsp μ Ω p s g) : MemWsp μ Ω p s (f - g) := by
@@ -187,9 +187,13 @@ theorem homogeneousWspENorm_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) :
   have h₁ : Int.fract s = s := Int.fract_eq_self.2 ⟨hs.1.le, hs.2⟩
   rw [homogeneousWspENorm, if_neg (h₁.symm ▸ hs.1.ne'), h₀,
     if_pos ⟨_, hasWeakFTaylorSeriesUpTo_zero_order f⟩, h₁]
-  refine fracDiffENorm_congr_norm fun x y => ?_
-  rw [weakIteratedFDeriv_zero_apply, weakIteratedFDeriv_zero_apply, ← toFrobenius_sub, ← map_sub,
-    norm_toFrobenius_continuousMultilinearCurryFin0_symm]
+  rw [weakIteratedFDeriv_zero]
+  let L : F →ₗᵢ[ℝ] FrobeniusMultilinear E F 0 :=
+    { toFun := fun y => toFrobenius ((continuousMultilinearCurryFin0 ℝ E F).symm y)
+      map_add' := fun x y => by rw [map_add, toFrobenius_add]
+      map_smul' := fun c x => by rw [map_smul, toFrobenius_smul]; rfl
+      norm_map' := fun y => norm_toFrobenius_continuousMultilinearCurryFin0_symm y }
+  exact fracDiffENorm_linearIsometry_comp L f
 
 /-! #### Seminorm properties -/
 
@@ -340,13 +344,16 @@ theorem memWsp_iff_memWkp_and_homogeneousWspENorm_lt_top :
   refine ⟨fun h => ⟨h.1, ?_⟩, fun h => ⟨h.1, fun _ => ?_⟩⟩
   · rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩]
     let C : ℝ≥0 := ⟨√((Module.finrank ℝ E : ℝ) ^ ⌊s⌋₊), Real.sqrt_nonneg _⟩
-    refine (fracDiffENorm_le_mul_of_norm_sub_le (C := C) fun x y => ?_).trans_lt
+    refine (fracDiffENorm_le_mul_of_norm_sub_le (C := C)
+      ((continuous_toFrobenius.comp_aestronglyMeasurable
+        (h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable).fracDiffQuot _ _) fun x y => ?_).trans_lt
       (ENNReal.mul_lt_top ENNReal.coe_lt_top (h.2 hσ))
     rw [← toFrobenius_sub]
     exact norm_toFrobenius_le _
   · have h₂ := h.2
     rw [homogeneousWspENorm_of_fract_ne_zero hσ ⟨_, h.1.hasWeakFTaylorSeriesUpTo⟩] at h₂
-    refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1) fun x y => ?_).trans_lt
+    refine (fracDiffENorm_le_mul_of_norm_sub_le (C := 1)
+      ((h.1.memLp_weakIteratedFDeriv le_rfl).aestronglyMeasurable.fracDiffQuot _ _) fun x y => ?_).trans_lt
       (by simpa using h₂)
     rw [← toFrobenius_sub, NNReal.coe_one, one_mul]
     exact norm_le_norm_toFrobenius _

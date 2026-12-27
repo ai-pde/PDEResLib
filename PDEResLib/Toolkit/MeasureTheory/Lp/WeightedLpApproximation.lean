@@ -20,19 +20,22 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 private theorem eLpNorm_indicator_mul_sub_le {p : ℝ≥0∞} (hp₂ : p ≤ 2)
     {S : Set E} (hS : MeasurableSet S) (w χ f g : E → ℝ) {M : ℝ} (hM : 0 ≤ M)
     (hw : ∀ x ∈ S, ‖w x‖ ≤ M) (hc : ∀ x, ‖χ x‖ ≤ 1)
+    (hwm : AEStronglyMeasurable w μ) (hχ : AEStronglyMeasurable χ μ)
     (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ) :
     eLpNorm (S.indicator (fun x => w x * (χ x * (f x - g x)))) p μ ≤
       (ENNReal.ofReal M * (μ S ^ (1 / p.toReal - 1 / (2 : ℝ≥0∞).toReal))) *
         eLpNorm (f - g) 2 μ := by
   let u := S.indicator (fun x => w x * (χ x * (f x - g x)))
+  have hum : AEStronglyMeasurable u μ :=
+    (hwm.fun_mul (hχ.fun_mul (hf.fun_sub hg))).indicator hS
   have hs : u.support ⊆ S := by
     intro x hx
     by_contra hxS
     exact (Function.mem_support.1 hx) (indicator_of_notMem hxS _)
   have hbound : eLpNorm u p μ ≤
       ENNReal.ofReal M * eLpNorm (f - g) p (μ.restrict S) := by
-    rw [← eLpNorm_restrict_eq_of_support_subset (by fun_prop) hs]
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) ((ae_restrict_mem (μ := μ) hS).mono
+    rw [← eLpNorm_restrict_eq_of_support_subset hum hs]
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hum.restrict ((ae_restrict_mem (μ := μ) hS).mono
       fun x hx => ?_) _
     rw [show u x = w x * (χ x * (f x - g x)) from indicator_of_mem hx _, Pi.sub_apply, norm_mul,
       norm_mul, ← mul_assoc]
@@ -132,7 +135,8 @@ theorem exists_schwartz_weighted_one_two_sub_lt
     have hm : AEStronglyMeasurable (S.indicator (fun x => w x * (χ x * (F x - g x)))) μ :=
       (hwc.aestronglyMeasurable.mul (hc.continuous.aestronglyMeasurable.mul
         (hFm.sub hg.continuous.aestronglyMeasurable))).indicator hSc.measurableSet
-    have hb := eLpNorm_indicator_mul_sub_le hp₂ hSc.measurableSet w χ F g hM₀ hw hχ hFm
+    have hb := eLpNorm_indicator_mul_sub_le hp₂ hSc.measurableSet w χ F g hM₀ hw hχ
+      hwc.aestronglyMeasurable hc.continuous.aestronglyMeasurable hFm
       hg.continuous.aestronglyMeasurable
     refine hb.trans ?_
     rw [ENNReal.ofReal_toReal hne] at hdist

@@ -446,8 +446,8 @@ private theorem MemWsp.fracDiffENorm_top_lt_top {f : E → F} {s : ℝ} (hs0 : 0
     rw [Int.fract, Int.floor_eq_zero_iff.2 ⟨hs0.le, hs1⟩, Int.cast_zero, sub_zero]
   have h2 := h.2 (by rw [hfr]; exact hs0.ne')
   rw [hfl, hfr, weakIteratedFDeriv_zero] at h2
-  rwa [fracDiffENorm_congr_norm (g := f) fun x y => by
-    rw [← map_sub, LinearIsometryEquiv.norm_map]] at h2
+  rwa [fracDiffENorm_linearIsometryEquiv_comp
+    (continuousMultilinearCurryFin0 ℝ E F).symm f] at h2
 
 /-- **Hölder representatives of `W^{t,p}(Ω)` functions up to the boundary**: for `Ω` bounded and
 open with Lipschitz boundary, `1 ≤ p < ∞`, real `t` and `0 < α < 1` with `α < t - n/p`, or
@@ -477,16 +477,16 @@ theorem MemWsp.exists_holderOnWith_closure_ae_eq_of_hasLipschitzBoundary [Nontri
       have hfr : Int.fract t = t := by
         rw [Int.fract, Int.floor_eq_zero_iff.2 ⟨ht0.le, ht1⟩, Int.cast_zero, sub_zero]
       have h2 := hf.2 (by rw [hfr]; exact ht0.ne')
-      rw [hfl, hfr, weakIteratedFDeriv_zero, fracDiffENorm_congr_norm (g := f) fun x y => by
-        rw [← map_sub, LinearIsometryEquiv.norm_map]] at h2
+      rw [hfl, hfr, weakIteratedFDeriv_zero, fracDiffENorm_linearIsometryEquiv_comp
+        (continuousMultilinearCurryFin0 ℝ E F).symm f] at h2
       have htn : n < t * p.toReal := by
         rw [← div_lt_iff₀ hP]
         linarith
       obtain ⟨C, hC, hle⟩ := hL.exists_fracDiffENorm_top_le (μ := μ) (G := F) hb
         Ω.isOpen.measurableSet hp1 hp ht0 ht1 htn
       rw [heq]
-      exact (hle f hf.1.memLp.1).trans_lt (ENNReal.mul_lt_top hC.lt_top
-        (ENNReal.add_lt_top.2 ⟨hf.1.memLp.2, h2⟩))
+      exact (hle f hf.1.memLp.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hC.lt_top
+        (ENNReal.add_lt_top.2 ⟨hf.1.memLp.eLpNorm_lt_top, h2⟩))
   obtain ⟨g, hg, hH⟩ := exists_holderOnWith_closure_ae_eq (C := (fracDiffENorm μ Ω ⊤ α f).toNNReal)
     Ω.isOpen hα0 (ENNReal.coe_toNNReal hfin.ne).ge
   exact ⟨g, _, hg, hH⟩

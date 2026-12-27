@@ -281,7 +281,8 @@ theorem eLpNorm_schwartzBlockOp_le_of_le {q : ℝ≥0∞} [Fact (1 ≤ q)]
   have hNorm (r : ℝ≥0∞) [Fact (1 ≤ r)] :
       distLpNorm r (G : 𝓢'(V, ℂ)) = eLpNorm G r volume := by
     rw [← Lp.toTemperedDistribution_toLp_eq (p := r), distLpNorm_coe]
-    exact Lp.enorm_toLp (G.memLp r volume)
+    rw [Lp.enorm_def,
+      eLpNorm_congr_ae (G.coeFn_toLp (zero_lt_one.trans_le (Fact.out : 1 ≤ r)).ne' volume)]
   rw [← hNorm q, ← hNorm p, ← hEq]
   exact χ.distLpNorm_blockOp_le_of_le hpq j f
 

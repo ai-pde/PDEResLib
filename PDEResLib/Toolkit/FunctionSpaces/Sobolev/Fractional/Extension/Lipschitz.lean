@@ -78,10 +78,10 @@ theorem memWsp_iff_of_mem_Ioo (hs : s ∈ Ioo (0 : ℝ) 1) :
     MemWsp μ Ω p s f ↔ MemLp f p (μ.restrict Ω) ∧ fracDiffENorm μ Ω p s f < ⊤ := by
   have h₀ : ⌊s⌋₊ = 0 := Nat.floor_eq_zero.2 hs.2
   have h₁ : Int.fract s = s := Int.fract_eq_self.2 ⟨hs.1.le, hs.2⟩
-  have e : fracDiffENorm μ Ω p s (weakIteratedFDeriv μ Ω 0 f) = fracDiffENorm μ Ω p s f :=
-    fracDiffENorm_congr_norm fun x y => by
-      rw [weakIteratedFDeriv_zero_apply, weakIteratedFDeriv_zero_apply, ← map_sub,
-        LinearIsometryEquiv.norm_map]
+  have e : fracDiffENorm μ Ω p s (weakIteratedFDeriv μ Ω 0 f) = fracDiffENorm μ Ω p s f := by
+    rw [weakIteratedFDeriv_zero]
+    exact fracDiffENorm_linearIsometryEquiv_comp
+      (continuousMultilinearCurryFin0 ℝ E F).symm f
   rw [MemWsp, h₀, h₁, memWkp_zero_iff, e]
   exact and_congr_right fun _ => ⟨fun h => h hs.1.ne', fun h _ => h⟩
 

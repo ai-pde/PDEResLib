@@ -128,8 +128,10 @@ theorem eLpNorm_hsMeasure_eq_eLpNorm_bracket_mul
     {G : Type*} [NormedAddCommGroup G] (s : ℝ) {H : E → G} (hH : AEStronglyMeasurable H volume) :
     eLpNorm H 2 (hsMeasure E s) =
       eLpNorm (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) 2 volume := by
-  rw [eLpNorm_two_hsMeasure _ (by fun_prop), eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero
-    ENNReal.ofNat_ne_top ((measurable_ofReal_bracket s).aemeasurable.mul hH.enorm).aestronglyMeasurable]
+  have hm : AEStronglyMeasurable (fun ξ => ENNReal.ofReal (bracket ξ ^ s) * ‖H ξ‖ₑ) volume :=
+    ((measurable_ofReal_bracket s).aemeasurable.mul hH.enorm).aestronglyMeasurable
+  rw [eLpNorm_two_hsMeasure _ hH, eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero
+    ENNReal.ofNat_ne_top hm]
   simp only [enorm_eq_self, ENNReal.toReal_ofNat, ENNReal.rpow_ofNat, one_div]
   congr 1
   refine lintegral_congr fun ξ => ?_
@@ -268,7 +270,7 @@ theorem ae_convolutionExistsAt_of_memLp {G₁ : E → F₁} {G₂ : E → F₂} 
   have hKi : ∫⁻ η, K η = ∫⁻ η, ‖G₁ η‖ₑ :=
     lintegral_congr_ae (hG₁.1.ae_eq_mk.mono fun η h => by simp only [K, h])
   have hLi : ∫⁻ η, L η ^ 2 = eLpNorm G₂ 2 volume ^ 2 := by
-    rw [eLpNorm_two_sq (by fun_prop)]
+    rw [eLpNorm_two_sq hG₂.aestronglyMeasurable]
     exact lintegral_congr_ae (hG₂.aestronglyMeasurable.ae_eq_mk.mono fun η h => by simp only [L, h])
   have hfin : ∫⁻ ξ, (∫⁻ η, K η * L (ξ - η)) ^ 2 ≠ ⊤ := by
     refine ne_top_of_le_ne_top ?_ (lintegral_convolution_sq_le hK.aemeasurable hL)
@@ -351,8 +353,9 @@ theorem memLp_convolution_fourierRep (hs : 0 ≤ s) {u : BesselPotentialSpace E 
     {v : BesselPotentialSpace E F₂ s 2} (hu : Integrable (fourierRep u : E → F₁))
     (hv : Integrable (fourierRep v : E → F₂)) :
     MemLp ((fourierRep u : E → F₁) ⋆[B] (fourierRep v : E → F₂)) 2 (hsMeasure E s) := by
-  refine (eLpNorm_convolution_hsMeasure_le B hs hu.aestronglyMeasurable
-    hv.aestronglyMeasurable).trans_lt ?_
+  refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((eLpNorm_convolution_hsMeasure_le B hs hu.aestronglyMeasurable
+      hv.aestronglyMeasurable).trans_lt ?_)
   refine ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top enorm_lt_top)
     (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top (Lp.eLpNorm_lt_top _) ?_,
       ENNReal.mul_lt_top ?_ (Lp.eLpNorm_lt_top _)⟩)
@@ -621,8 +624,10 @@ theorem memLp_convolution_fourierRep_zero (v : BesselPotentialSpace E F₂ 0 2) 
   refine (congrArg (fun μ : Measure E => MemLp ((fourierRep u : E → F₁) ⋆[B]
     (fourierRep v : E → F₂)) 2 μ) hsMeasure_zero).mpr ?_
   have hv := memLp_fourierRep_zero v
-  exact (eLpNorm_convolution_le B hu.aestronglyMeasurable hv.aestronglyMeasurable).trans_lt
-    (ENNReal.mul_lt_top (ENNReal.mul_lt_top enorm_lt_top hu.hasFiniteIntegral) hv.eLpNorm_lt_top)
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((eLpNorm_convolution_le B hu.aestronglyMeasurable hv.aestronglyMeasurable).trans_lt
+      (ENNReal.mul_lt_top (ENNReal.mul_lt_top enorm_lt_top hu.hasFiniteIntegral)
+        hv.eLpNorm_lt_top))
 
 omit [CompleteSpace F₃] in
 include hu in

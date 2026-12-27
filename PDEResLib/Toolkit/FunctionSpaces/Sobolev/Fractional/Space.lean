@@ -344,7 +344,7 @@ open FrobeniusMultilinear
 theorem memLp_fracDiffQuot_derivLp (u : WspSpace μ Ω p s F) (hs : Int.fract s ≠ 0) :
     MemLp (fracDiffQuot p (Int.fract s) (u.toWkpSpace.derivLp ⌊s⌋₊ le_rfl)) p
       ((μ.restrict Ω).prod (μ.restrict Ω)) := by
-  refine memLp_fracDiffQuot (Lp.aestronglyMeasurable _) ?_
+  refine memLp_fracDiffQuot (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne' (Lp.aestronglyMeasurable _) ?_
   rw [← u.toWkpSpace.homogeneousWspENorm_eq_fracDiffENorm_derivLp hs]
   exact u.memWsp.homogeneousWspENorm_lt_top
 

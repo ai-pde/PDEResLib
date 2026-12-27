@@ -87,7 +87,7 @@ theorem ae_convolutionExistsAt_lsmul (hK : Integrable K μ) (hg : MemLp g p μ) 
 /-- The convolution of `K ∈ L¹` and `g ∈ Lᵖ` is in `Lᵖ`, `1 ≤ p ≤ ∞`. -/
 theorem memLp_convolution_lsmul (hK : Integrable K μ) (hg : MemLp g p μ) (hp : 1 ≤ p) :
     MemLp (K ⋆[lsm, μ] g) p μ :=
-  (eLpNorm_convolution_lsmul_le hK.1 hg.aestronglyMeasurable hp).trans_lt
+  (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 <| (eLpNorm_convolution_lsmul_le hK.1 hg.aestronglyMeasurable hp).trans_lt
     (ENNReal.mul_lt_top hK.hasFiniteIntegral hg.eLpNorm_lt_top)
 
 end Scalar

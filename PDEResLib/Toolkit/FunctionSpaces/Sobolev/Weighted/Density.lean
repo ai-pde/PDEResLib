@@ -1,5 +1,6 @@
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Weighted.Multiplier
 import PDEResLib.Toolkit.FunctionSpaces.Sobolev.Bessel.Bracket
+import PDEResLib.Toolkit.MeasureTheory.Convolution.YoungInterpolation
 
 /-!
 # Density of test functions in weighted Sobolev spaces on `E`
@@ -297,8 +298,12 @@ theorem eLpNorm_normed_convolution_le (hw : ∀ x y : E, ‖y‖ ≤ 1 → w (x 
           · simp [ht]
           · gcongr; exact hshift t ht
       _ = _ := by rw [lintegral_mul_const _ hρ, hρ1, one_mul]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (by fun_prop),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (by fun_prop),
+  have hfw : AEStronglyMeasurable (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f₀) μ :=
+    YoungConvolution.aestronglyMeasurable_convolution μ _
+      φ.continuous_normed.aestronglyMeasurable hf.stronglyMeasurable_mk.aestronglyMeasurable
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' (hfw.mono_ac
+      (w.measure_absolutelyContinuous_of_top μ)),
+    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp' hf.stronglyMeasurable_mk.aestronglyMeasurable,
     hint, hint, ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
   exact ENNReal.rpow_le_rpow key (by positivity)
 
@@ -405,7 +410,7 @@ theorem tendsto_eLpNorm_normed_convolution_sub (hw : ∀ x y : E, ‖y‖ ≤ 1 
   have hgconv : Tendsto (fun i => eLpNorm ((φ i).normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g -
       g) p (w.measure μ)) l (𝓝 0) :=
     tendsto_eLpNorm_normed_convolution_sub_of_isCompact (isCompact_closedBall _ _) hφ hp hp'
-      (hf.indicator (hS m)) (ae_of_all _ hg0)
+      (hf.indicator (hS m).nullMeasurableSet) (ae_of_all _ hg0)
   filter_upwards [ENNReal.tendsto_nhds_zero.1 hgconv (ε / 2) hε2,
     hφ.eventually (Iic_mem_nhds one_pos)] with i hi hi1
   set ρ := (φ i).normed μ
@@ -492,13 +497,12 @@ theorem MemWeightedWkp.memLp_iteratedFDeriv_normed_convolution
     MemLp (iteratedFDeriv ℝ j (φ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] f)) p
       (w.measure μ) := by
   have hD := hf.memLp_weakIteratedFDeriv hj
-  refine ⟨((hf.contDiff_normed_convolution hp φ).continuous_iteratedFDeriv
-    (WithTop.coe_le_coe.2 le_top)).aestronglyMeasurable, ?_⟩
+  refine ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').2 ?_)
   rw [funext (hf.iteratedFDeriv_normed_convolution φ hj)]
   refine (ContinuousWeight.eLpNorm_normed_convolution_le hw φ hφ hp hp'
-    (hD.1.mono_ac (w.absolutelyContinuous_measure_of_top μ))).trans_lt ?_
+    (hD.aestronglyMeasurable.mono_ac (w.absolutelyContinuous_measure_of_top μ))).trans_lt ?_
   exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top)
-    hD.2
+    hD.eLpNorm_lt_top
 
 /-- **Convergence of mollified weighted Sobolev functions**: for `f ∈ W^{k,p}(E, w)`,
 `1 ≤ p < ∞`, a weight with `w (x + y) ≤ C w x` (`‖y‖ ≤ 1`) and `j ≤ k`,

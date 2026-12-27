@@ -152,7 +152,11 @@ theorem eLpNorm_fourier_eq_of_integrable {H : V → ℂ} (hH : Integrable H) :
 theorem lintegral_enorm_sq_eq_lintegral_enorm_fourier_sq {H : V → ℂ} (hH : Integrable H) :
     ∫⁻ x, ‖H x‖ₑ ^ 2 = ∫⁻ ξ, ‖𝓕 H ξ‖ₑ ^ 2 := by
   have h := eLpNorm_fourier_eq_of_integrable hH
-  rw [ConvolutionL2.eLpNorm_two_eq, ConvolutionL2.eLpNorm_two_eq] at h
+  have hc : Continuous (𝓕 H) :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (by exact continuous_inner (𝕜 := ℝ) (E := V)) hH
+  rw [ConvolutionL2.eLpNorm_two_eq hc.aestronglyMeasurable,
+    ConvolutionL2.eLpNorm_two_eq hH.aestronglyMeasurable] at h
   have h2 : ∀ a : ℝ≥0∞, (a ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = a := fun a => by
     rw [← ENNReal.rpow_mul]; norm_num
   have := congrArg (fun a : ℝ≥0∞ => a ^ (2 : ℝ)) h

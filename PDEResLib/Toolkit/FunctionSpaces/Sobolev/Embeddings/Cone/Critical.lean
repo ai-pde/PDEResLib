@@ -119,7 +119,7 @@ theorem eLpNorm_sobolevConjugate_restrict_le_of_forall_finiteCone_subset (c : E)
   have hBU : ∀ x ∈ A, ∀ y ∈ coneBall c r ρ, x + y ∈ (U : Set E) := fun x hx y hy =>
     hcone x hx (add_mem_finiteCone_of_mem_coneBall hρ (half_lt_self hh) hy)
   have hm : ∀ x ∈ A, ‖T x‖ₑ ≤ M * a := fun x hx =>
-    enorm_coneAverage_le hr hρ (hBU x hx) (integrableOn_comp_add_of_memLp hg hp1 hgW.memLp
+    enorm_coneAverage_le hg.aestronglyMeasurable hr hρ (hBU x hx) (integrableOn_comp_add_of_memLp hg hp1 hgW.memLp
       (measure_coneBall_ne_top μ c r ρ) (hBU x hx)) hp1 hpt
   have hTp : eLpNorm T p (μ.restrict A) ≤ a + K₁ * b := by
     have hTg : T = g - (g - T) := by abel

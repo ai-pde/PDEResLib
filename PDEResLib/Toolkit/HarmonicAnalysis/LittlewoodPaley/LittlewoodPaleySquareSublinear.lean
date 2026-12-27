@@ -46,7 +46,7 @@ theorem squareFunction_le_tsum_enorm (ψ : 𝓢(V, ℂ)) (f : V → ℂ) (x : V)
     refine ENNReal.tsum_le_tsum fun k => ?_
     rw [pow_two]
     gcongr
-    exact ENNReal.le_tsum k
+    exact ENNReal.le_tsum (f := fun k : ℤ => ‖proj ψ k f x‖ₑ) k
   calc (∑' k : ℤ, ‖proj ψ k f x‖ₑ ^ 2) ^ (1 / 2 : ℝ)
       ≤ ((∑' k : ℤ, ‖proj ψ k f x‖ₑ) ^ 2) ^ (1 / 2 : ℝ) := ENNReal.rpow_le_rpow h (by norm_num)
     _ = ∑' k : ℤ, ‖proj ψ k f x‖ₑ := by

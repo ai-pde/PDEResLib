@@ -106,7 +106,7 @@ theorem rpow_mul_measure_lt_enorm_le_of_forall_finiteCone_subset {F : Type*}
     rw [hgx] at hlt
     have hBU : ∀ y ∈ coneBall c r (h / 2), x + y ∈ (U : Set E) := fun y hy =>
       hcone x hxA (add_mem_finiteCone_of_mem_coneBall (half_pos hh) (half_lt_self hh) hy)
-    have ha := enorm_coneAverage_le hr (half_pos hh) hBU (integrableOn_comp_add_of_memLp hg le_rfl
+    have ha := enorm_coneAverage_le hg.aestronglyMeasurable hr (half_pos hh) hBU (integrableOn_comp_add_of_memLp hg le_rfl
       hgW.memLp (measure_coneBall_ne_top μ c r _) hBU) le_rfl ENNReal.one_ne_top
     rw [ENNReal.toReal_one, div_one, ENNReal.rpow_one] at ha
     have htri : ‖g x‖ₑ ≤ ‖coneAverage μ g c r (h / 2) x‖ₑ +

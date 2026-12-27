@@ -183,7 +183,8 @@ theorem integrableOn_comp_add_of_memLp {g : E → F} (hg : StronglyMeasurable g)
     {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hgp : MemLp g p (μ.restrict U)) (hS : μ S ≠ ⊤) {x : E}
     (hxS : ∀ y ∈ S, x + y ∈ U) : IntegrableOn (fun y => g (x + y)) S μ := by
   haveI : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.2 hS
-  refine MemLp.integrable hp1 (lt_of_le_of_lt ?_ hgp.eLpNorm_lt_top)
+  refine MemLp.integrable hp1 ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp1).ne').2
+    (lt_of_le_of_lt ?_ hgp.eLpNorm_lt_top))
   have := eLpNorm_comp_add_right_restrict_le (μ := μ) g (A := S) (h := x)
     (fun y hy => by rw [add_comm]; exact hxS y hy) p
   simpa only [add_comm _ x] using this
@@ -376,11 +377,11 @@ theorem ofReal_mul_rpow_mul_ofReal_mul_rpow {a b : ℝ} (ha : 0 ≤ a) (hb : 0 �
         rw [← ENNReal.rpow_add_of_nonneg _ _ h1 hθ0, sub_add_cancel, ENNReal.rpow_one]
 
 /-- `‖f‖_{Lᵖ} ≤ K` iff `∫ ‖f‖ᵖ ≤ Kᵖ`, for `0 < p < ∞`. -/
-theorem eLpNorm_le_iff_lintegral_rpow_le {f : α → F} {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤)
-    {K : ℝ≥0∞} : eLpNorm f p ν ≤ K ↔
+theorem eLpNorm_le_iff_lintegral_rpow_le {f : α → F} (hf : AEStronglyMeasurable f ν)
+    {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ⊤) {K : ℝ≥0∞} : eLpNorm f p ν ≤ K ↔
       ∫⁻ x, ‖f x‖ₑ ^ p.toReal ∂ν ≤ K ^ p.toReal := by
   have hP0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), ← ENNReal.rpow_le_rpow_iff hP0,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf, ← ENNReal.rpow_le_rpow_iff hP0,
     ← ENNReal.rpow_mul, one_div_mul_cancel hP0.ne', ENNReal.rpow_one]
 
 /-- **Summation of dyadic increments**: if `F j → g` in measure, `‖F 0‖_{L^q} ≤ K₀` and
@@ -431,8 +432,9 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Meas
 
 /-- **(a′) Pointwise bound, norm form**: `‖A_ρ g (x)‖ ≤ μ(coneBall)^{-1/p} ‖g‖_{Lᵖ(U)}` if
 `x + coneBall c r ρ ⊆ U`, `1 ≤ p < ∞`. -/
-theorem enorm_coneAverage_le {g : E → F} {c : E} {r ρ : ℝ} (hr : 0 < r) (hρ : 0 < ρ)
-    {U : Set E} {x : E} (hxU : ∀ y ∈ coneBall c r ρ, x + y ∈ U)
+theorem enorm_coneAverage_le {g : E → F} {U : Set E}
+    (hg : AEStronglyMeasurable g (μ.restrict U)) {c : E} {r ρ : ℝ} (hr : 0 < r) (hρ : 0 < ρ)
+    {x : E} (hxU : ∀ y ∈ coneBall c r ρ, x + y ∈ U)
     (hi : IntegrableOn (fun y => g (x + y)) (coneBall c r ρ) μ) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
     (hp : p ≠ ⊤) :
     ‖coneAverage μ g c r ρ x‖ₑ ≤
@@ -442,7 +444,7 @@ theorem enorm_coneAverage_le {g : E → F} {c : E} {r ρ : ℝ} (hr : 0 < r) (h�
   have hP1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   refine le_rpow_one_div_mul_of_rpow_le (by linarith) ?_
   have h := enorm_coneAverage_rpow_le hr hρ hxU hi hP1
-  rwa [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (by fun_prop), ← ENNReal.rpow_mul,
+  rwa [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hg, ← ENNReal.rpow_mul,
     one_div_mul_cancel (by linarith), ENNReal.rpow_one]
 
 /-- **(b′) Approximation in `Lᵖ`, norm form**: if every translation by `y ∈ coneBall c r ρ`
@@ -455,9 +457,11 @@ theorem eLpNorm_sub_coneAverage_le {g : E → F} (hg : StronglyMeasurable g) {c 
     eLpNorm (g - coneAverage μ g c r ρ) p (μ.restrict A) ≤ K := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
   have hP1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
-  rw [eLpNorm_le_iff_lintegral_rpow_le hp0 hp]
+  rw [eLpNorm_le_iff_lintegral_rpow_le
+    (hg.sub (stronglyMeasurable_coneAverage hg c r ρ)).aestronglyMeasurable hp0 hp]
   exact lintegral_sub_coneAverage_rpow_le hg hr hρ hA hi hP1 fun y hy =>
-    (eLpNorm_le_iff_lintegral_rpow_le hp0 hp).1 ((htr y hy))
+    (eLpNorm_le_iff_lintegral_rpow_le ((hg.comp_measurable (measurable_add_const y)).sub
+      hg).aestronglyMeasurable hp0 hp).1 (htr y hy)
 
 /-- **(c′) Dyadic increments, norm form**: under the translation estimate
 `‖g (· + k) - g‖_{Lᵖ(S_k)} ≤ K` on the sets `S_k` of `enorm_coneAverage_half_sub_rpow_le`,
@@ -475,8 +479,8 @@ theorem enorm_coneAverage_half_sub_le {g : E → F} (hg : StronglyMeasurable g) 
   have hP1 : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hp hp1
   refine le_rpow_one_div_mul_of_rpow_le (by linarith) ?_
   refine (enorm_coneAverage_half_sub_rpow_le hg hr hρ hi₁ hi₂ hP1 (K := K ^ p.toReal)
-    fun k => (eLpNorm_le_iff_lintegral_rpow_le hp0 hp).1
-      ((htr k))).trans (le_of_eq ?_)
+    fun k => (eLpNorm_le_iff_lintegral_rpow_le ((hg.comp_measurable (measurable_add_const k)).sub
+      hg).aestronglyMeasurable hp0 hp).1 (htr k)).trans (le_of_eq ?_)
   ring
 
 /-- `(ρ₁ 2^{-j})^α = ρ₁^α (2^{-α})^j`. -/
@@ -648,7 +652,7 @@ private theorem exists_eLpNorm_restrict_le_aux (c : E) {r h s : ℝ} (hr : 0 < r
       rwa [← add_assoc, add_sub_cancel] at this
   -- (a) for the first average
   have hM0 : ∀ x ∈ A, ‖Fs 0 x‖ₑ ≤ a₀ * Ng := fun x hx =>
-    (enorm_coneAverage_le hr (hρpos 0) (hBU x hx _ (hρpos 0) (by linarith [hρlt 0]))
+    (enorm_coneAverage_le hg.aestronglyMeasurable hr (hρpos 0) (hBU x hx _ (hρpos 0) (by linarith [hρlt 0]))
       (hint x hx _ (hρpos 0) (by linarith [hρlt 0])) hp1 hp).trans
         (mul_le_mul_right le_rfl _)
   -- `Lᵖ` bounds

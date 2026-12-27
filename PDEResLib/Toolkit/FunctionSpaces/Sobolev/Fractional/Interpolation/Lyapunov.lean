@@ -211,7 +211,7 @@ theorem exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow (hΩ : Bornology.IsBou
   simp only [Pi.div_apply, Pi.mul_apply] at hHolder
   have hA : ∫⁻ z, ((‖g' z.1 - g' z.2‖ₑ ^ P / ‖z.1 - z.2‖ₑ ^ (n + θ * P)) ^ l) ^ l⁻¹
       ∂((μ.restrict Ω).prod (μ.restrict Ω)) = A ^ P := by
-    rw [fracDiffENorm_rpow_eq_lintegral_prod hp0 hp]
+    rw [fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg'.aestronglyMeasurable.fracDiffQuot _ _)]
     refine lintegral_congr fun z => ?_
     rw [← ENNReal.rpow_mul, mul_inv_cancel₀ hl0.ne', ENNReal.rpow_one]
   have hB : ∫⁻ z, ((‖g' z.1 - g' z.2‖ₑ ^ Q₂ * ‖z.1 - z.2‖ₑ ^ (-c)) ^ (1 - l)) ^ (1 - l)⁻¹
@@ -225,7 +225,7 @@ theorem exists_fracDiffENorm_le_mul_rpow_mul_eLpNorm_rpow (hΩ : Bornology.IsBou
       ← ENNReal.rpow_mul,
       one_div_mul_cancel (by linarith : Q₂ ≠ 0), ENNReal.rpow_one]
   have hmain : fracDiffENorm μ Ω q σ g' ^ Q ≤ (A ^ P) ^ l * (2 ^ Q₂ * K * B ^ Q₂) ^ (1 - l) := by
-    rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hqt]
+    rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hqt (hg'.aestronglyMeasurable.fracDiffQuot _ _)]
     refine (lintegral_mono fun z => ?_).trans (hHolder.trans ?_)
     · refine rpow_div_rpow_le_mul_rpow enorm_ne_top (fun hD => ?_) enorm_ne_top hl0 hl1 hPQ hcl hQ
       refine enorm_ne_zero.2 (sub_ne_zero.2 fun h => hD ?_)
@@ -270,10 +270,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 
 local notation "n" => (finrank ℝ E : ℝ)
 
-/-- **Lyapunov bound with a Hölder leg**: for `0 < p ≤ q < ∞`, every set `Ω`, every `g` with
-finite a.e. Hölder seminorm `H = [g]_{W^{α,∞}(Ω)}` and every `σ`,
+/-- **Lyapunov bound with a Hölder leg**: for `0 < p ≤ q < ∞`, every set `Ω`, every a.e. strongly
+measurable `g` with finite a.e. Hölder seminorm `H = [g]_{W^{α,∞}(Ω)}` and every `σ`,
 `[g]_{W^{σ,q}(Ω)}^q ≤ H^{q-p} [g]_{W^{τ,p}(Ω)}^p` with `τ p = σ q - α (q - p)`. -/
-theorem fracDiffENorm_rpow_le_of_fracDiffENorm_top {p q : ℝ≥0∞} (hp0 : p ≠ 0) (hpq : p ≤ q)
+theorem fracDiffENorm_rpow_le_of_fracDiffENorm_top [OpensMeasurableSpace E]
+    [SecondCountableTopology E] {p q : ℝ≥0∞} (hg : AEStronglyMeasurable g (μ.restrict Ω)) (hp0 : p ≠ 0) (hpq : p ≤ q)
     (hq : q ≠ ⊤) {α : ℝ} (hH : fracDiffENorm μ Ω ⊤ α g ≠ ⊤) (σ : ℝ) :
     fracDiffENorm μ Ω q σ g ^ q.toReal ≤
       fracDiffENorm μ Ω ⊤ α g ^ (q.toReal - p.toReal) * fracDiffENorm μ Ω p
@@ -284,7 +285,8 @@ theorem fracDiffENorm_rpow_le_of_fracDiffENorm_top {p q : ℝ≥0∞} (hp0 : p �
   have hPQ : 0 ≤ q.toReal - p.toReal := sub_nonneg.2 (ENNReal.toReal_mono hq hpq)
   set H := fracDiffENorm μ Ω ⊤ α g
   have hae := (fracDiffENorm_top_le_iff (μ := μ) (Ω := Ω) (s := α) (g := g) (C := H)).1 le_rfl
-  rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hq, fracDiffENorm_rpow_eq_lintegral_prod hp0 hp,
+  rw [fracDiffENorm_rpow_eq_lintegral_prod hq0 hq (hg.fracDiffQuot _ _),
+    fracDiffENorm_rpow_eq_lintegral_prod hp0 hp (hg.fracDiffQuot _ _),
     ← lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hPQ hH)]
   refine lintegral_mono_ae (hae.mono fun z hz => ?_)
   set D := ‖g z.1 - g z.2‖ₑ
