@@ -927,10 +927,16 @@ import PDEResLib.Toolkit.PDE.LinearEvolution.Positivity.ChainRule
 import PDEResLib.Toolkit.PDE.LinearEvolution.Positivity.Stampacchia
 import PDEResLib.Toolkit.PDE.LinearEvolution.Setting
 import PDEResLib.Toolkit.PDE.LinearEvolution.Uniqueness
+import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.DirectMethod
+import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.LowerSemicontinuity
+import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.Mazur
+import PDEResLib.Toolkit.PDE.WeakLimits.Convexity.Necessity
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Basic
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Lemma
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.Localization
 import PDEResLib.Toolkit.PDE.WeakLimits.DivCurl.WholeSpace
+import PDEResLib.Toolkit.PDE.WeakLimits.Oscillation.Periodic
+import PDEResLib.Toolkit.PDE.WeakLimits.Oscillation.TwoValues
 import PDEResLib.Toolkit.PDE.WeakSolutions.ClosedOperators
 import PDEResLib.Toolkit.PDE.WeakSolutions.EnergyIdentity
 import PDEResLib.Toolkit.PDE.WeakSolutions.RegularizedEnergy
